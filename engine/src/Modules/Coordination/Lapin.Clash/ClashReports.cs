@@ -18,7 +18,8 @@ public static class ClashGroups
     public const string None = "none", Storey = "storey", Element = "element", Classes = "classes", Status = "status";
     /// <summary>The group of clashes no element shares with another (by element).</summary>
     public const string Other = "Other clashes";
-    public static readonly string[] Modes = [None, Storey, Element, Classes, Status];
+    /// <summary>The ways of grouping; "kept" is by the groups the test keeps (KeptGroups, decision 1452), the others worked out when asked.</summary>
+    public static readonly string[] Modes = [None, Storey, Element, Classes, Status, KeptGroups.Mode];
 
     /// <summary>Each clash's group (its number → the group's name, in the order the groups come); empty for none.</summary>
     public static Dictionary<int, string> Of(IReadOnlyList<ClashRecord> clashes, string mode, Func<string, ClashFacts?> facts)
@@ -72,7 +73,7 @@ public static class ClashReportFiles
 {
     static string Num(double v) => v.ToString("0.######", CultureInfo.InvariantCulture);
 
-    public static byte[] Xml(IQueryContext q, ClashTests.Test t, IReadOnlyList<ClashRecord> clashes, IReadOnlyDictionary<int, string> groups, IReadOnlyDictionary<string, SearchSets.Set> sets)
+    public static byte[] Xml(IQueryContext q, ClashTests.Test t, IReadOnlyList<ClashRecord> clashes, IReadOnlyDictionary<int, string> groups, IReadOnlyDictionary<string, SearchSets.Set> sets, IReadOnlyDictionary<string, KeptGroup>? kept = null)
     {
         var settings = new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) };
         using var stream = new MemoryStream();
@@ -156,6 +157,14 @@ public static class ClashReportFiles
                 {
                     x.WriteStartElement("clashgroup");
                     At("name", g.Key); At("count", g.Count().ToString(CultureInfo.InvariantCulture));
+                    // A kept group (decision 1452): its own status and id, as Navisworks writes a group's, who has it and its notes.
+                    if (kept != null && kept.TryGetValue(g.Key, out var kg))
+                    {
+                        At("guid", $"{t.Id}|group|{kg.Id}"); At("status", kg.Status);
+                        El("resultstatus", char.ToUpperInvariant(kg.Status[0]) + kg.Status[1..]);
+                        if (kg.AssignedTo != null) El("assignedto", kg.AssignedTo);
+                        if (kg.Notes != null) { x.WriteStartElement("comments"); x.WriteStartElement("comment"); At("kind", "notes"); El("body", kg.Notes); x.WriteEndElement(); x.WriteEndElement(); }
+                    }
                     x.WriteStartElement("clashresults");
                     foreach (var c in g) Result(c);
                     x.WriteEndElement();
@@ -175,7 +184,7 @@ public static class ClashReportFiles
     static string Safe(string? s) => s == null ? "" : new string(s.Where(ch => ch == '\t' || ch == '\n' || ch == '\r' || ch >= ' ').ToArray());
 
     /// <summary>The list as a PDF: A4 landscape, the project, the test and its run, the counts, then one line a clash under its group.</summary>
-    public static byte[] Pdf(IQueryContext q, ClashTests.Test t, IReadOnlyList<ClashRecord> clashes, IReadOnlyDictionary<int, string> groups, bool stale)
+    public static byte[] Pdf(IQueryContext q, ClashTests.Test t, IReadOnlyList<ClashRecord> clashes, IReadOnlyDictionary<int, string> groups, bool stale, IReadOnlyDictionary<string, KeptGroup>? kept = null)
     {
         const double W = 297, H = 210, M = 15, Line = 5.5;
         var rows = new List<(string? Group, ClashRecord? Clash)>();
@@ -206,7 +215,14 @@ public static class ClashReportFiles
             foreach (var (group, c) in chunks[pi])
             {
                 y += Line;
-                if (c == null) { T(cols[0], group ?? "", 2.8, true); continue; }
+                if (c == null)
+                {
+                    // A kept group's line says its own status and who has it (decision 1452).
+                    var head = group ?? "";
+                    if (group != null && kept != null && kept.TryGetValue(group, out var kg)) head += $" · {kg.Status}" + (kg.AssignedTo != null ? $" · {kg.AssignedTo}" : "");
+                    T(cols[0], head, 2.8, true);
+                    continue;
+                }
                 var pen = c.Status is ClashTests.New or ClashTests.Active ? red : text;
                 T(cols[0], c.Number.ToString(CultureInfo.InvariantCulture), 2.6, true, pen: pen); T(cols[1], c.Status);
                 T(cols[2], Fit(Name(c.A), 34)); T(cols[3], Fit(Name(c.B), 34)); T(cols[4], Math.Round(c.Distance * 1000).ToString("0", CultureInfo.InvariantCulture));

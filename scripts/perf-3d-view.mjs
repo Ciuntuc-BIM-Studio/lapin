@@ -12,6 +12,11 @@
 //     --out f.json   the samples written
 //     --drag         the camera moved on every frame (a drag), not every other one; fps is then 1000 / the frame's time
 //     --size WxH     the page's size (default 1600x900); --dpr 2 a Retina screen's density (default 1)
+//     --shot f.png   a picture of the view after the run (--back k: the camera k times as far first), and the sun's cascades
+//     --zoom         the camera moved in and out on every turn instead of round (the sun's shadows fitted again each frame)
+//   LAPIN_SHADOWS=auto|single|cascades|sharp: the sun's shadows in the medium and realistic displays (localStorage
+//   lapin.render3d.live, decision 1450); unset: the setting (Automatic). A shader that does not compile is reported.
+//   PERF_EVAL='js': evaluated in the page before the picture (--shot); PERF_CONSOLE=1: the page's warnings and errors printed.
 //   LAPIN_MERGE=0 in the page (localStorage lapin.merge3d = '0') draws every element on its own, as before decision 1206.
 //   LAPIN_DYNRES=0|1: the resolution while moving off or on (localStorage lapin.dynRes, decision 1229); unset: the setting
 //   (Automatic). The turning frames' scale is printed (the canvas's width over the full one: median and lowest).
@@ -50,6 +55,8 @@ const dynRes = process.env.LAPIN_DYNRES ?? null;
 const [pageW, pageH] = arg('--size', '1600x900').split('x').map(Number);
 const dpr = Number(arg('--dpr', 1));
 const drag = args.includes('--drag');
+const zoom = args.includes('--zoom');
+const shadows = process.env.LAPIN_SHADOWS ?? null;
 
 const free = () => new Promise((r) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 const temp = mkdtempSync(join(tmpdir(), 'lapin-perf3d-'));
@@ -90,9 +97,10 @@ const page = await browser.newPage({ viewport: { width: pageW, height: pageH }, 
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => void d.accept());
-page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); });
-await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, dynRes]) => {
+page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); if (process.env.PERF_CONSOLE && (m.type() === 'warning' || m.type() === 'error')) console.log('console ' + m.type() + ': ' + m.text().slice(0, 300)); if (/Shader Error|Program Info Log|VALIDATE_STATUS/.test(m.text())) errors.push(m.text().slice(0, 400)); });
+await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows]) => {
   try { if (dynRes !== null) localStorage.setItem('lapin.dynRes', dynRes); } catch { /* kept */ }
+  try { if (shadows !== null) localStorage.setItem('lapin.render3d.live', JSON.stringify({ shadows })); } catch { /* kept */ }
   try { localStorage.setItem('lapin.render3d', display); localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.merge3d', merge ? '1' : '0'); localStorage.setItem('lapin.lod3d', lod ? '1' : '0'); localStorage.setItem('lapin.merge3dWorker', mergeWorker ? '1' : '0'); if (mergeTransparent !== null) localStorage.setItem('lapin.merge3dTransparent', mergeTransparent); } catch { /* kept */ }
   // Every draw counted (instanced ones apart, with their instances), and the time each animation frame's callbacks take.
   const stats = { draws: 0, instanced: 0, triangles: 0, lines: 0, frameMs: 0 };
@@ -113,7 +121,7 @@ await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, d
   wrap(window.WebGLRenderingContext?.prototype);
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) => raf((t) => { const t0 = performance.now(); try { cb(t); } finally { stats.frameMs += performance.now() - t0; } });
-}, [merge, lod, mergeWorker, display, mergeTransparent, dynRes]);
+}, [merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows]);
 await page.goto(`http://localhost:${uiPort}/`);
 await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 120_000 });
 const ev = (fn, a) => page.evaluate(fn, a);
@@ -249,7 +257,7 @@ const mergeTime = await ev(() => { const s = window.__lapinScene?.userData?.merg
 if (mergeTime) console.log(`▸ merge time: ${JSON.stringify(mergeTime)}`);
 
 /** One frame turned (the camera moved, the view drawn): its draw calls and the main thread's time in the frame's callbacks. */
-const turn = (n) => ev(async ([n, drag]) => {
+const turn = (n) => ev(async ([n, drag, zoom]) => {
   const { useCamera } = await import('/src/viewport/camera.ts');
   const api = useCamera.getState().api;
   const out = [];
@@ -259,7 +267,8 @@ const turn = (n) => ev(async ([n, drag]) => {
     const s = window.__draw;
     s.draws = 0; s.instanced = 0; s.triangles = 0; s.lines = 0; s.frameMs = 0;
     const c = useCamera.getState();
-    api?.orbitTo({ azimuth: c.azimuth + 0.03 }, false);
+    if (zoom) api?.orbitTo({ distance: c.distance * (i % 2 ? 1 / 0.97 : 0.97) }, false);
+    else api?.orbitTo({ azimuth: c.azimuth + 0.03 }, false);
     const t0 = performance.now();
     await next();
     if (!drag) await next();
@@ -267,7 +276,7 @@ const turn = (n) => ev(async ([n, drag]) => {
     out.push({ draws: s.draws, instanced: s.instanced, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0, scale: cv ? cv.width / Math.max(1, cv.clientWidth * devicePixelRatio) : 1 });
   }
   return out;
-}, [n, drag]);
+}, [n, drag, zoom]);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const summary = (rows) => ({
   draws: median(rows.map((r) => r.draws)), instanced: median(rows.map((r) => r.instanced)), triangles: median(rows.map((r) => r.triangles)), lines: median(rows.map((r) => r.lines)),
@@ -279,7 +288,7 @@ const summary = (rows) => ({
 const cdp = await page.context().newCDPSession(page);
 if (profileFrames) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
 const first = await turn(frames);
-const result = { gpu: gl.renderer, merge, lod, mergeWorker, display, style, dynRes, size: [pageW, pageH, dpr], mergeTime, turning: summary(first), memory: [] };
+const result = { gpu: gl.renderer, merge, lod, mergeWorker, display, style, dynRes, shadows, zoom, size: [pageW, pageH, dpr], mergeTime, turning: summary(first), memory: [] };
 console.log(`▸ turning: ${JSON.stringify(result.turning)}`);
 // The page's heap after a collection, and the engine's resident size, once the view has turned.
 result.pageHeapMB = await ev(() => { try { window.gc?.(); } catch { /* none */ } return Math.round((performance.memory?.usedJSHeapSize ?? 0) / 2 ** 20); });
@@ -312,6 +321,17 @@ if (minutes > 0) {
   }
   result.memory.push({ s: minutes * 60, engineMB: engineMB() });
   console.log(`  end: engine ${engineMB()} MB`);
+}
+// A picture of the view after turning (--shot f.png), the camera taken back first (--back k: k times as far); whether the sun's cascades drew it.
+const shot = arg('--shot', null);
+if (shot) {
+  const back = Number(arg('--back', 1));
+  await ev(async (k) => { const { useCamera } = await import('/src/viewport/camera.ts'); const c = useCamera.getState(); c.api?.orbitTo({ distance: c.distance * k, pitch: -0.45 }, false); }, back);
+  if (process.env.PERF_EVAL) console.log('▸ eval', await ev(process.env.PERF_EVAL));
+  await page.waitForTimeout(2500);
+  await page.locator('[data-testid=pane-0] canvas').first().screenshot({ path: shot });
+  const sun = await ev(() => { const o = window.__lapinScene?.getObjectByName('sun-cascades'); return o ? { on: o.visible && o.castShadow, radii: o.shadow?.cascades?.map((c) => Math.round(c.radius)), towards: o.position.toArray().map((x) => +x.toFixed(2)) } : null; });
+  console.log(`▸ shot ${shot}: sun cascades ${JSON.stringify(sun)}`);
 }
 if (errors.length) console.log(`page errors: ${[...new Set(errors)].slice(0, 5).join(' | ')}`);
 if (outFile) writeFileSync(outFile, JSON.stringify(result, null, 2));

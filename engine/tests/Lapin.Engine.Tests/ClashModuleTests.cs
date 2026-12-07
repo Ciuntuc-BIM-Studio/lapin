@@ -235,6 +235,8 @@ public class ClashPartBTests
             ((JsonArray)((JsonObject)Query("clash.results", new JsonObject { ["id"] = test, ["groupBy"] = groupBy })!)["clashes"]!).OfType<JsonObject>().ToList();
         public byte[] File(string test, string format, string? groupBy = null) =>
             Convert.FromBase64String((string)((JsonObject)Query("clash.reportFile", new JsonObject { ["id"] = test, ["format"] = format, ["groupBy"] = groupBy })!)["data"]!);
+        public JsonObject List() => (JsonObject)Query("clash.list")!;
+        public string SetId(string name) => (string)List()["sets"]!.AsArray().OfType<JsonObject>().Single(t => (string?)t["name"] == name)["id"]!;
     }
 
     [Fact]
@@ -315,6 +317,136 @@ public class ClashPartBTests
         // Reviewed: no longer marked.
         f.Run("clash.setStatus", new JsonObject { ["id"] = test, ["numbers"] = new JsonArray(1), ["status"] = "reviewed" });
         Assert.Empty(Clouds());
+    }
+
+    // ─── Kept groups with a status of their own (GitHub issue #15, decision 1452) ───
+
+    static JsonObject Answer(F f, string test) => (JsonObject)f.Query("clash.results", new JsonObject { ["id"] = test })!;
+    static List<JsonObject> Kept(F f, string test) => ((JsonArray)Answer(f, test)["groups"]!).OfType<JsonObject>().ToList();
+    static void Lift(F f, string pipe, double elevation) =>
+        f.Session.Edit("move", e => { var p = e.Model.Get(pipe)!; var a = p.CloneAttrs(); a["elevation"] = elevation; e.Replace(p.With(attrs: a)); });
+
+    [Fact]
+    public void Groups_kept_have_a_status_of_their_own_that_follows_the_runs_and_goes_out_in_the_xml()
+    {
+        var f = new F();
+        f.Wall(-2, 1, 8, 1);
+        f.Wall(-2, 2.5, 8, 2.5);
+        var near = f.Pipe(0);
+        var far = f.Pipe(4);
+        var test = f.Test("Architecture × Services");
+        f.Run("clash.run", new JsonObject { ["ids"] = new JsonArray(test) });
+        Assert.Equal(4, f.Results(test).Count);
+
+        // The groups by element kept: two, each a wall's two clashes, new as their members.
+        Assert.Equal(2, (int)f.Run("clash.keepGroups", new JsonObject { ["id"] = test, ["groupBy"] = "element" })!["groups"]!);
+        var groups = Kept(f, test);
+        Assert.Equal(2, groups.Count);
+        Assert.All(groups, g => { Assert.Equal("new", (string?)g["status"]); Assert.Equal(2, g["members"]!.AsArray().Count); Assert.False((bool)g["mixed"]!); });
+        Assert.Equal(2, groups.Select(g => (string?)g["name"]).Distinct().Count());
+        Assert.All(f.Results(test), c => Assert.NotNull(c["keptGroup"]));
+        Assert.Equal(2, (int)f.List()["tests"]!.AsArray().OfType<JsonObject>().Single(t => (string?)t["id"] == test)["groups"]!);
+        // Kept again: nothing more, every clash is in a group.
+        Assert.Equal(0, (int)f.Run("clash.keepGroups", new JsonObject { ["id"] = test, ["groupBy"] = "storey" })!["groups"]!);
+
+        // Run again: found again, the groups turn active as their clashes do.
+        f.Run("clash.run", new JsonObject { ["ids"] = new JsonArray(test) });
+        Assert.All(Kept(f, test), g => Assert.Equal("active", (string?)g["status"]));
+
+        // A group reviewed: every member reviewed with it, and kept so by the next run.
+        var first = (string)Kept(f, test)[0]["id"]!;
+        var members = Kept(f, test)[0]["members"]!.AsArray().Select(n => (int)n!).ToHashSet();
+        f.Run("clash.setGroup", new JsonObject { ["id"] = test, ["group"] = first, ["status"] = "reviewed", ["assignedTo"] = "MEP", ["notes"] = "Sleeves" });
+        Assert.All(f.Results(test).Where(c => members.Contains((int)c["n"]!)), c => Assert.Equal("reviewed", (string?)c["status"]));
+        f.Run("clash.run", new JsonObject { ["ids"] = new JsonArray(test) });
+        var reviewed = Kept(f, test).Single(g => (string?)g["id"] == first);
+        Assert.Equal("reviewed", (string?)reviewed["status"]);
+        Assert.Equal("MEP", (string?)reviewed["assignedTo"]);
+
+        // One member's status changed alone: the group keeps its own and reads mixed.
+        f.Run("clash.setStatus", new JsonObject { ["id"] = test, ["numbers"] = new JsonArray(members.First()), ["status"] = "approved" });
+        reviewed = Kept(f, test).Single(g => (string?)g["id"] == first);
+        Assert.Equal("reviewed", (string?)reviewed["status"]);
+        Assert.True((bool)reviewed["mixed"]!);
+        Assert.Equal(1, (int)reviewed["counts"]!["approved"]!);
+
+        // Both pipes lifted clear: every clash resolved, so is every group; one back: its groups open again, active.
+        Lift(f, near, 4); Lift(f, far, 4);
+        f.Run("clash.run", new JsonObject { ["ids"] = new JsonArray(test) });
+        Assert.All(Kept(f, test), g => Assert.Equal("resolved", (string?)g["status"]));
+        Lift(f, near, 1);
+        f.Run("clash.run", new JsonObject { ["ids"] = new JsonArray(test) });
+        Assert.All(Kept(f, test), g => Assert.Equal("active", (string?)g["status"]));
+
+        // Grouped by the kept groups, and so in the XML: each clashgroup with its status, id and who has it.
+        Assert.Equal(2, f.Results(test, "kept").Select(c => (string?)c["group"]).Distinct().Count());
+        f.Run("clash.setGroup", new JsonObject { ["id"] = test, ["group"] = first, ["status"] = "approved" });
+        var xml = System.Text.Encoding.UTF8.GetString(f.File(test, "xml", "kept"));
+        Assert.Matches("<clashgroup name=\"[^\"]+\" count=\"\\d\" guid=\"[^\"]+\\|group\\|" + first + "\" status=\"approved\"", xml);
+        Assert.Contains("<assignedto>MEP</assignedto>", xml);
+        Assert.Matches("status=\"active\"", xml);
+        Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(f.File(test, "pdf", "kept"), 0, 4));
+    }
+
+    [Fact]
+    public void A_group_made_by_hand_takes_its_clashes_from_others_becomes_one_remark_with_its_status_and_goes_with_a_changed_test()
+    {
+        var f = new F();
+        f.Wall(-2, 1, 8, 1);
+        f.Wall(-2, 2.5, 8, 2.5);
+        var pipe = f.Pipe(0);
+        f.Pipe(4);
+        var test = f.Test("Architecture × Services");
+        f.Run("clash.run", new JsonObject { ["ids"] = new JsonArray(test) });
+        f.Run("clash.setStatus", new JsonObject { ["id"] = test, ["numbers"] = new JsonArray(2), ["status"] = "reviewed" });
+
+        // Made of 1 and 2: the least advanced status of theirs (new), named as asked.
+        var made = (JsonObject)f.Run("clash.group", new JsonObject { ["id"] = test, ["numbers"] = new JsonArray(1, 2), ["name"] = "Sleeves" })!;
+        var sleeves = (string)made["group"]!;
+        Assert.Equal("Sleeves", (string?)made["name"]);
+        Assert.Equal("new", (string?)Assert.Single(Kept(f, test))["status"]);
+        // 2 and 3 in another: 2 leaves Sleeves; a second "Sleeves" is told apart.
+        var other = (JsonObject)f.Run("clash.group", new JsonObject { ["id"] = test, ["numbers"] = new JsonArray(2, 3), ["name"] = "Sleeves" })!;
+        Assert.Equal("Sleeves (2)", (string?)other["name"]);
+        Assert.Equal([1], Kept(f, test).Single(g => (string?)g["id"] == sleeves)["members"]!.AsArray().Select(n => (int)n!));
+        // 1 taken out: Sleeves, left with none, is gone; the clashes stay.
+        f.Run("clash.ungroup", new JsonObject { ["id"] = test, ["numbers"] = new JsonArray(1) });
+        var left = Assert.Single(Kept(f, test));
+        Assert.Equal((string)other["group"]!, (string?)left["id"]);
+        Assert.Equal(4, f.Results(test).Count);
+        Assert.Throws<CommandException>(() => f.Run("clash.group", new JsonObject { ["id"] = test, ["numbers"] = new JsonArray(99) }));
+
+        // One remark for the group: of type Clash, both clashes' elements selected, its status the group's.
+        var group = (string)left["id"]!;
+        Assert.Equal(1, (int)f.Run("clash.remarks", new JsonObject { ["id"] = test, ["groups"] = new JsonArray(group) })!["added"]!);
+        var remark = Remarks.Read(Assert.Single(f.Model.OfClass(Remarks.Class)));
+        Assert.Equal("Clash", remark.Type);
+        Assert.Equal("Open", remark.Status);
+        Assert.StartsWith("Clash group Sleeves (2)", remark.Title);
+        Assert.Contains("Clash group", remark.Labels);
+        Assert.Contains("Clash status: new", remark.Labels);
+        var elements = f.Results(test).Where(c => (int)c["n"]! is 2 or 3).SelectMany(c => new[] { (string)c["a"]!, (string)c["b"]! }).ToHashSet();
+        Assert.True(elements.SetEquals(Assert.Single(remark.Viewpoints).Selection));
+        Assert.NotNull(Assert.Single(Kept(f, test))["remark"]);
+        // Approved: made again, the remark is closed.
+        f.Run("clash.setGroup", new JsonObject { ["id"] = test, ["group"] = group, ["status"] = "approved", ["name"] = "Approved sleeves" });
+        Assert.Equal(1, (int)f.Run("clash.remarks", new JsonObject { ["id"] = test, ["groups"] = new JsonArray(group) })!["updated"]!);
+        remark = Remarks.Read(Assert.Single(f.Model.OfClass(Remarks.Class)));
+        Assert.Equal("Closed", remark.Status);
+        Assert.StartsWith("Clash group Approved sleeves", remark.Title);
+        // The BCF file carries it: its topic's status and labels.
+        var bcf = BcfWriter.Write(Remarks.Export(f.Model, new JsonObject()));
+        using (var zip = new System.IO.Compression.ZipArchive(new MemoryStream(bcf)))
+        {
+            var markup = new StreamReader(zip.Entries.Single(x => x.Name == "markup.bcf").Open()).ReadToEnd();
+            Assert.Contains("TopicStatus=\"Closed\"", markup);
+            Assert.Contains("Clash status: approved", markup);
+        }
+
+        // The test's sets changed: its clashes start afresh, and so do its groups.
+        f.Run("clash.setTest", new JsonObject { ["id"] = test, ["setB"] = f.SetId("Structure") });
+        Assert.Empty(Kept(f, test));
+        _ = pipe;
     }
 }
 

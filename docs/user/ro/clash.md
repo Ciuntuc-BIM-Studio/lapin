@@ -45,6 +45,12 @@ Lista grupează coliziunile **pe niveluri**, **pe elemente** (elementul din cele
 
 ![Coliziuni grupate pe elemente](shots/clash-groups.webp)
 
+Aceste grupe se fac când le ceri, iar o rulare le face din nou. Ca să le păstrezi, cu o stare a lor, **Păstrează grupele** păstrează grupele arătate (pe niveluri, elemente sau clase) cu testul; sau selectează câteva coliziuni și **Grup** le păstrează ca o grupă. Arătate ca **Grupe păstrate**, rândul fiecărei grupe are **starea** ei (Nou, Activă, Verificată, Aprobată, Rezolvată), cine o are și note, iar numele i se poate schimba. Starea dată unei grupe o primește fiecare coliziune din ea; o coliziune schimbată singură lasă starea grupei, iar grupa arată *amestecat*. O rulare păstrează grupele: o grupă cu toate coliziunile rezolvate e rezolvată, iar o grupă rezolvată se redeschide (Activă) când una dintre coliziunile ei e găsită din nou. **Degrupează** scoate coliziunile selectate din grupele lor, iar butonul de pe rândul unei grupe o desface; coliziunile rămân. O coliziune e în cel mult o grupă păstrată.
+
+![Grupe de coliziuni păstrate, fiecare cu starea ei](shots/clash-kept-groups.webp)
+
+Arătate ca grupe păstrate, **BCF** face o observație pe grupă (cele cu o coliziune selectată, altfel toate): starea ei urmează starea grupei (Nou și Activă: deschisă, Verificată: în lucru, Aprobată: închisă, Rezolvată: rezolvată), etichetele ei spun starea grupei, iar punctul ei de vedere selectează toate elementele coliziunilor ei. **XML** și **PDF** scriu fiecare grupă cu starea ei și cine o are.
+
 - **XML** scrie coliziunile cum își scrie Navisworks rapoartele, pe grupe, ca să le citească alte programe de coordonare.
 - **PDF** tipărește lista pe A4, grupată la fel.
 - **HTML** face o pagină cu o imagine a fiecărei coliziuni deschise, încadrată pe rând în vederea 3D.

@@ -19,6 +19,16 @@ export interface RunSummary { date: string; found: number; new: number; reopened
 export interface ClashTest {
   id: string; name: string; kind: 'hard' | 'clearance' | 'openings'; setA: string; setB: string | null; tolerance: number; enabled: boolean;
   counts: Record<ClashStatus, number>; lastRun: RunSummary | null; stale?: boolean;
+  /** How many groups it keeps. */
+  groups?: number;
+}
+/**
+ * A group the test keeps (GitHub issue #15, decision 1452): its own status (setting it sets every member's), who has
+ * it and notes, its clashes by number, their counts by status and whether any differs from the group's (mixed).
+ */
+export interface KeptGroup {
+  id: string; name: string; status: ClashStatus; members: number[]; created: string; updated?: string; assignedTo?: string; notes?: string; remark?: string;
+  counts: Record<ClashStatus, number>; mixed: boolean;
 }
 export interface Clash {
   n: number; key: string; a: string; b: string; at: [number, number, number]; d: number; crossing: boolean; status: ClashStatus;
@@ -27,16 +37,20 @@ export interface Clash {
   bName?: string | null; bClass?: string | null; bStorey?: string | null; bLink?: string | null;
   /** Its group, when the clashes are asked grouped. */
   group?: string;
+  /** The kept group it is in, by id. */
+  keptGroup?: string;
 }
-export type GroupBy = 'none' | 'storey' | 'element' | 'classes' | 'status';
-export const GROUP_LABELS: Record<GroupBy, string> = { none: 'No groups', storey: 'By storey', element: 'By element', classes: 'By classes', status: 'By status' };
+export type GroupBy = 'none' | 'storey' | 'element' | 'classes' | 'status' | 'kept';
+export const GROUP_LABELS: Record<GroupBy, string> = { none: 'No groups', storey: 'By storey', element: 'By element', classes: 'By classes', status: 'By status', kept: 'Kept groups' };
+/** The groupings that can be kept as groups. */
+export const KEEPABLE: GroupBy[] = ['storey', 'element', 'classes'];
 export interface ClashList { sets: SearchSet[]; tests: ClashTest[]; fields: RuleField[]; ops: RuleOp[] }
 
 /** Operators that take several values (one per line or comma). */
 export const isList = (op: RuleOp) => op === 'isOneOf' || op === 'isNotAnyOf' || op === 'between';
 
 export const loadClashes = () => query<ClashList>('clash.list');
-export const loadResults = (id: string, groupBy: GroupBy = 'none') => query<{ test: ClashTest; clashes: Clash[] }>('clash.results', { id, groupBy });
+export const loadResults = (id: string, groupBy: GroupBy = 'none') => query<{ test: ClashTest; clashes: Clash[]; groups?: KeptGroup[] }>('clash.results', { id, groupBy });
 export const reportFile = (id: string, format: 'xml' | 'pdf', groupBy: GroupBy = 'none') => query<{ name: string; data: string }>('clash.reportFile', { id, format, groupBy });
 export const loadMembers = (set: RuleGroup) => query<{ count: number; ids: string[] }>('clash.members', { set });
 export const loadValues = (field: RuleField, parameter?: string) => query<{ value: string; count: number; label: string }[]>('clash.values', { field, parameter });
@@ -48,6 +62,12 @@ export const saveTest = (test: Partial<ClashTest>) => execute('clash.setTest', t
 export const deleteTest = (id: string) => execute('clash.deleteTest', { id });
 export const setStatus = (id: string, numbers: number[], patch: { status?: ClashStatus; assignedTo?: string; notes?: string }) => execute('clash.setStatus', { id, numbers, ...patch });
 export const clashRemarks = (id: string, numbers: number[] | undefined, author: string) => execute('clash.remarks', { id, numbers, author }) as Promise<{ added: number; updated: number; ids: string[] } | null>;
+/** One remark a kept group, its status the group's (decision 1452). */
+export const groupRemarks = (id: string, groups: string[], author: string) => execute('clash.remarks', { id, groups, author }) as Promise<{ added: number; updated: number; ids: string[] } | null>;
+export const makeGroup = (id: string, numbers: number[], name?: string) => execute('clash.group', { id, numbers, ...(name ? { name } : {}) }) as Promise<{ group: string; name: string } | null>;
+export const keepGroups = (id: string, groupBy: GroupBy) => execute('clash.keepGroups', { id, groupBy }) as Promise<{ groups: number } | null>;
+export const setGroup = (id: string, group: string, patch: { name?: string; status?: ClashStatus; assignedTo?: string; notes?: string }) => execute('clash.setGroup', { id, group, ...patch });
+export const ungroup = (id: string, patch: { groups?: string[]; numbers?: number[] }) => execute('clash.ungroup', { id, ...patch });
 
 /** Values typed in a rule's box: one per line or comma for a list ("600, 800"), the text whole otherwise. */
 export function valuesOf(text: string, op: RuleOp): string[] {

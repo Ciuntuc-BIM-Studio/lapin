@@ -332,6 +332,10 @@ Vedere → **Calitate afișare** are și **Strălucire** (un halou moale în jur
 
 ![Aceeași încăpere cu Strălucirea și Lumina reflectată oprite](shots/live-light-before.webp)
 
+În **Mediu** și **Realist** umbrele soarelui ajung peste tot amplasamentul: Vedere → **Calitate afișare** → **Umbre de soare** e **Automat** implicit și le desenează în două hărți, una clară în jurul a ce privești (ca înainte) și una mai grosieră peste restul modelului, așa că și clădirile depărtate ale unui amplasament mare își aruncă umbrele, în loc de niciuna. Cât rotești în jurul modelului amândouă rămân pe loc, deci nu se desenează din nou la fiecare rotire. **Cascade clare** le face pe amândouă mai clare, pentru o placă grafică bună; **Doar lângă cameră** păstrează harta unică în jurul a ce privești. O placă grafică slabă păstrează harta unică, dacă nu alegi cascadele. Setarea rămâne pe acest calculator.
+
+![Un turn și vecinii lui în vederea realistă, fiecare clădire cu umbra ei](shots/view-sun-cascades.webp)
+
 ### Reflexii
 
 În vederile Mediu și Realist o pardoseală lucioasă, un blat lustruit sau un metal reflectă camera în care se află: ferestrele ei acolo unde sunt ferestrele, mobilierul, petele de soare, lămpile noaptea. Lucios înseamnă un material cu **Rugozitate** sub 0,3 sau cu **Metalicitate** peste 0,3 (Gestionare → **Materiale** → Aspect); cu un set de texturi rugozitatea înmulțește harta setului, deci un parchet de stejar lăcuit e setul de stejar cu rugozitatea în jur de 0,15. Sticla își păstrează aspectul. Un proiect cu toate materialele mate arată ca întotdeauna.

@@ -7,7 +7,7 @@
  */
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Cloud, Download, FileCode, FileText, Images, MessageSquareText, Play, Plus, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Cloud, Download, FileCode, FileText, Group, Images, MessageSquareText, Pin, Play, Plus, Trash2, Ungroup, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { isGuest } from '../../engine/share';
@@ -22,9 +22,9 @@ import { author, exportBcf } from '../core/remarks/remarks';
 import { toggleClashMarks, useClashMode } from '../core/coordination/coordination';
 import { CoordinationPanel } from '../core/coordination/CoordinationDialog';
 import {
-  clashCsv, clashHtml, clashRemarks, deleteSet, deleteTest, framing, GROUP_LABELS, loadClashes, loadMembers, loadResults, reportFile, runClashes, saveSet, saveTest,
-  seedClashes, setStatus, STATUS_LABELS, STATUSES,
-  type Clash, type ClashList, type ClashStatus, type ClashTest, type GroupBy, type RuleGroup, type SearchSet,
+  clashCsv, clashHtml, clashRemarks, deleteSet, deleteTest, framing, GROUP_LABELS, groupRemarks, keepGroups, KEEPABLE, loadClashes, loadMembers, loadResults, makeGroup,
+  reportFile, runClashes, saveSet, saveTest, seedClashes, setGroup, setStatus, STATUS_LABELS, STATUSES, ungroup,
+  type Clash, type ClashList, type ClashStatus, type ClashTest, type GroupBy, type KeptGroup, type RuleGroup, type SearchSet,
 } from './clash';
 
 /** A clash in the 3D view: the pair selected (alone when asked), a section box round where they meet, the camera looking at it. */
@@ -57,6 +57,7 @@ export function ClashDialog() {
   const [testId, setTestId] = useState<string | null>(null);
   const [tab, setTab] = useState<'clashes' | 'test' | 'sets'>('clashes');
   const [clashes, setClashes] = useState<Clash[]>([]);
+  const [kept, setKept] = useState<KeptGroup[]>([]);
   const [showResolved, setShowResolved] = useState(false);
   const [current, setCurrent] = useState<number | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
@@ -85,7 +86,7 @@ export function ClashDialog() {
   }, [version]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true;
-    if (testId) void loadResults(testId, groupBy).then((r) => { if (live) setClashes(r?.clashes ?? []); }); else setClashes([]);
+    if (testId) void loadResults(testId, groupBy).then((r) => { if (live) { setClashes(r?.clashes ?? []); setKept(r?.groups ?? []); } }); else { setClashes([]); setKept([]); }
     return () => { live = false; };
   }, [testId, version, groupBy]);
 
@@ -111,7 +112,10 @@ export function ClashDialog() {
   const bcf = async () => {
     if (!test) return;
     setBusy(true);
-    const r = await clashRemarks(test.id, picked.size ? [...picked] : undefined, author());
+    // Shown in their kept groups: one remark a group (those with a clash selected, else every one), its status the group's.
+    const byGroup = groupBy === 'kept' && kept.length > 0;
+    const groups = byGroup ? kept.filter((g) => !picked.size || g.members.some((n) => picked.has(n))).map((g) => g.id) : [];
+    const r = byGroup ? await groupRemarks(test.id, groups, author()) : await clashRemarks(test.id, picked.size ? [...picked] : undefined, author());
     setBusy(false);
     if (r?.ids.length) await exportBcf({ ids: r.ids });
     else notify('No open clash to send.');
@@ -154,6 +158,17 @@ export function ClashDialog() {
     if (r) { setTestId(r.id); setTab('test'); }
   };
   const status = (numbers: number[], s: ClashStatus) => { if (test && numbers.length) void setStatus(test.id, numbers, { status: s }); };
+  // Kept groups (decision 1452): the selected clashes made one, the groups shown kept, the selected taken out of theirs.
+  const group = async () => {
+    if (!test || !picked.size) return;
+    const r = await makeGroup(test.id, [...picked]);
+    if (r) { setPicked(new Set()); setGroupBy('kept'); notify('The group is kept.'); }
+  };
+  const keep = async () => {
+    if (!test) return;
+    const r = await keepGroups(test.id, groupBy);
+    if (r) { notify(r.groups ? 'The groups are kept.' : 'Every open clash is in a kept group already.'); if (r.groups) setGroupBy('kept'); }
+  };
 
   return (
     <div className="dialog-backdrop clash-backdrop">
@@ -185,7 +200,7 @@ export function ClashDialog() {
               <button type="button" className={`btn${tab === 'sets' ? ' active' : ''}`} data-clash-tab="sets" onClick={() => setTab('sets')}>Search sets</button>
             </div>
             {tab === 'clashes' && test && (
-              <ClashList test={test} clashes={shown} current={current} picked={picked} setPicked={setPicked} go={go} status={status}
+              <ClashList test={test} clashes={shown} kept={groupBy === 'kept' ? kept : []} current={current} picked={picked} setPicked={setPicked} go={go} status={status}
                 header={(
                   <div className="row coordination-tools">
                     <button type="button" className="btn small" disabled={!shown.length} onClick={() => stepTo(-1)} title="Previous clash"><ChevronLeft size={13} /></button>
@@ -195,7 +210,10 @@ export function ClashDialog() {
                     <select value={groupBy} aria-label="Group the clashes" data-testid="clash-group-by" onChange={(e) => setGroupBy(e.target.value as GroupBy)}>
                       {(Object.keys(GROUP_LABELS) as GroupBy[]).map((g) => <option key={g} value={g}>{GROUP_LABELS[g]}</option>)}
                     </select>
+                    {KEEPABLE.includes(groupBy) && <button type="button" className="btn small" data-testid="clash-keep-groups" onClick={() => void keep()} title="These groups kept with the test, each with a status of its own, who has it and notes; a run keeps them"><Pin size={12} /> Keep groups</button>}
                     <span className="grow" />
+                    {picked.size > 0 && <button type="button" className="btn small" data-testid="clash-group" onClick={() => void group()} title="The selected clashes kept as one group, with a status of its own"><Group size={12} /> Group</button>}
+                    {picked.size > 0 && clashes.some((c) => picked.has(c.n) && c.keptGroup) && <button type="button" className="btn small" data-testid="clash-ungroup" onClick={() => { if (test) void ungroup(test.id, { numbers: [...picked] }); setPicked(new Set()); }} title="The selected clashes taken out of their groups"><Ungroup size={12} /> Ungroup</button>}
                     {picked.size > 0 && <select value="" onChange={(e) => { status([...picked], e.target.value as ClashStatus); setPicked(new Set()); }} aria-label="Status of the selected clashes">
                       <option value="" disabled>Status…</option>
                       {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
@@ -211,7 +229,7 @@ export function ClashDialog() {
         <footer className="dialog-foot">
           <button type="button" className="btn primary" data-testid="clash-run-test" disabled={busy || !test} onClick={() => test && void run([test.id])}><Play size={13} /> Run test</button>
           <button type="button" className="btn" data-testid="clash-run-all" disabled={busy || !list?.tests.some((t) => t.enabled)} onClick={() => void run()}><Play size={13} /> Run all</button>
-          <button type="button" className="btn" data-testid="clash-bcf" disabled={busy || !test || !clashes.length} onClick={() => void bcf()} title="Each open clash (or those selected) a remark of type Clash with its viewpoint, sent as a BCF file; sent again: the same remarks updated"><MessageSquareText size={13} /> BCF</button>
+          <button type="button" className="btn" data-testid="clash-bcf" disabled={busy || !test || !clashes.length} onClick={() => void bcf()} title="Each open clash (or those selected) a remark of type Clash with its viewpoint, sent as a BCF file; shown in kept groups, one remark a group with its status; sent again: the same remarks updated"><MessageSquareText size={13} /> BCF</button>
           <button type="button" className="btn" disabled={!test || !clashes.length} onClick={() => void csv()}><Download size={13} /> CSV</button>
           <button type="button" className="btn" data-testid="clash-xml" disabled={!test || !clashes.length} onClick={() => void file('xml')} title="The clashes as Navisworks writes its clash reports, in their groups"><FileCode size={13} /> XML</button>
           <button type="button" className="btn" data-testid="clash-pdf" disabled={!test || !clashes.length} onClick={() => void file('pdf')}><FileText size={13} /> PDF</button>
@@ -227,8 +245,8 @@ export function ClashDialog() {
   );
 }
 
-function ClashList({ test, clashes, current, picked, setPicked, go, status, header }: {
-  test: ClashTest; clashes: Clash[]; current: number | null; picked: Set<number>; setPicked: (s: Set<number>) => void;
+function ClashList({ test, clashes, kept, current, picked, setPicked, go, status, header }: {
+  test: ClashTest; clashes: Clash[]; kept: KeptGroup[]; current: number | null; picked: Set<number>; setPicked: (s: Set<number>) => void;
   go: (n: number) => void; status: (numbers: number[], s: ClashStatus) => void; header: React.ReactNode;
 }) {
   return (
@@ -248,7 +266,9 @@ function ClashList({ test, clashes, current, picked, setPicked, go, status, head
                     <td onClick={(e) => e.stopPropagation()}><input type="checkbox" style={{ width: 'auto' }} title="Select the group's clashes"
                       checked={clashes.filter((x) => x.group === c.group).every((x) => picked.has(x.n))}
                       onChange={(e) => { const s = new Set(picked); for (const x of clashes) if (x.group === c.group) { if (e.target.checked) s.add(x.n); else s.delete(x.n); } setPicked(s); }} /></td>
-                    <td colSpan={8}><b>{c.group}</b> <span className="muted small">{`· ${clashes.filter((x) => x.group === c.group).length}`}</span></td>
+                    {kept.some((g) => g.name === c.group) ? <KeptGroupRow test={test} group={kept.find((g) => g.name === c.group)!} /> : (
+                      <td colSpan={8}><b>{c.group}</b> <span className="muted small">{`· ${clashes.filter((x) => x.group === c.group).length}`}</span></td>
+                    )}
                   </tr>
                 )}
                 <tr data-clash-n={c.n} data-clash-status={c.status} className={current === c.n ? 'current' : undefined} onClick={() => go(c.n)}>
@@ -273,6 +293,33 @@ function ClashList({ test, clashes, current, picked, setPicked, go, status, head
       )}
     </div>
   );
+}
+
+/**
+ * A kept group's line (decision 1452): its name, its own status (setting it sets every member's), whether a member
+ * differs, who has it, notes, and Ungroup (the clashes stay).
+ */
+function KeptGroupRow({ test, group }: { test: ClashTest; group: KeptGroup }) {
+  const s = group.status;
+  return (<>
+    <td colSpan={2} data-kept-group={group.id}><Cell value={group.name} onCommit={(t) => { if (t.trim() && t.trim() !== group.name) void setGroup(test.id, group.id, { name: t.trim() }); }} /></td>
+    <td>
+      <select value={s} aria-label="Group status" data-testid="clash-group-status" className={s === 'new' || s === 'active' ? 'cde-block' : s === 'resolved' ? 'cde-ok' : undefined}
+        title="The group's own status: setting it sets every clash in the group" onChange={(e) => void setGroup(test.id, group.id, { status: e.target.value as ClashStatus })}>
+        {STATUSES.map((x) => <option key={x} value={x}>{STATUS_LABELS[x]}</option>)}
+      </select>
+    </td>
+    <td colSpan={3} className="small muted">
+      <span>{group.members.length}</span> <span>clashes</span>
+      {group.mixed && <span title={STATUSES.filter((x) => group.counts[x]).map((x) => `${group.counts[x]} ${STATUS_LABELS[x].toLowerCase()}`).join(', ')}>{' · '}<span>mixed</span></span>}
+      {group.remark && <span>{' · '}<span>remark</span></span>}
+    </td>
+    <td><Cell value={group.assignedTo ?? ''} placeholder="—" onCommit={(t) => { if (t.trim() !== (group.assignedTo ?? '')) void setGroup(test.id, group.id, { assignedTo: t }); }} /></td>
+    <td className="row">
+      <Cell value={group.notes ?? ''} placeholder="—" onCommit={(t) => { if (t.trim() !== (group.notes ?? '')) void setGroup(test.id, group.id, { notes: t }); }} />
+      <button type="button" className="icon" title="Ungroup: the group undone, its clashes kept" data-testid="clash-group-undo" onClick={() => void ungroup(test.id, { groups: [group.id] })}><Ungroup size={12} /></button>
+    </td>
+  </>);
 }
 
 function TestForm({ test, sets, onDelete }: { test: ClashTest; sets: SearchSet[]; onDelete: () => void }) {

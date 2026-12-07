@@ -56,6 +56,7 @@ import { finished, progressOf, readout, setRenderSettings, setRendering, toggleR
 import { projectTitle, saveFile } from '../engine/files';
 import { fixtureGlow, kelvinRgb, LightRig, useLightBudget, whiteBalanceGains, type LightProfileDto, type LightSourceDto } from './lights3d';
 import { onVoxels, placeProbes, probeBudget, weakGpu, type Vec3 as ProbeVec3 } from './probes';
+import { cascadedSun, cascadeKey, cascadeMode, sunCascadeFit, type CascadeMode, type NestedSunShadow } from './sunCascades';
 import { setViewportGl } from '../app/diagnostics';
 import { glossySamples, ReflectionProbes, roomOfObject } from './probes3d';
 import { giActive, giBudget } from './roomLight';
@@ -1039,6 +1040,25 @@ export function Viewport3D() {
     sun.position.set(20, -30, 40);
     s.add(sun);
     s.add(sun.target);
+    // The sun's cascaded shadows (medium and realistic, sunCascades.ts): a second, shadow-casting sun drawn instead of
+    // this one while they are on, taking its light, colour and direction as every drawing of the scene begins, so
+    // whatever sets the sun (the day, a capture turning it off) sets them too. The light counts change only when the
+    // cascades are turned on or off, so the shaders are made again then only.
+    const cascSun = cascadedSun();
+    const cascShadow = cascSun.shadow as NestedSunShadow;
+    s.add(cascSun);
+    let cascades: CascadeMode | null = null;
+    s.onBeforeRender = () => {
+      const on = cascades !== null && sun.castShadow;
+      if (sun.visible === on) sun.visible = !on;
+      if (cascSun.visible !== on) { cascSun.visible = on; cascSun.castShadow = on; }
+      if (!on) return;
+      cascSun.color.copy(sun.color);
+      cascSun.intensity = sun.intensity;
+      cascSun.position.copy(sun.position).sub(sun.target.position).normalize();
+      // The scene's matrices were brought up to date before this: the light's own, again, for its direction now.
+      cascSun.updateMatrixWorld();
+    };
     // A module's sun (the sun study): aimed from its direction over the model, casting shadows; none: the fixed light back.
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap; // three folded PCFSoftShadowMap into it (0.182 already fell back to it with a warning)
@@ -1102,6 +1122,22 @@ export function Viewport3D() {
       const dir = useSunlight.getState().dir;
       if (!dir) return;
       const box = boxOfModel();
+      if (cascades) {
+        const fit = sunCascadeFit(box, controls.target, controls.target.distanceTo(cam.position), cascades.reach);
+        const key = `c${cascades.mapSize};${cascadeKey(fit, dir)}`;
+        if (key === fitted) return;
+        fitted = key;
+        shadowsStale = true;
+        cascShadow.cascades = fit;
+        // The view's sun aimed as ever (the cascades' sun takes its direction from it as each drawing begins, and the
+        // path tracer reads it), over the sharp cascade; the cascades' sun given the day's direction now, before the drawing.
+        const [c0] = fit;
+        sun.target.position.copy(c0.centre);
+        sun.position.set(c0.centre.x + dir[0] * c0.radius * 2, c0.centre.y + dir[1] * c0.radius * 2, c0.centre.z + dir[2] * c0.radius * 2);
+        cascSun.position.set(dir[0], dir[1], dir[2]);
+        cascSun.updateMatrixWorld();
+        return;
+      }
       const whole = box.getBoundingSphere(new THREE.Sphere());
       const near = Math.max(30, controls.target.distanceTo(cam.position) * 1.6);
       const centre = whole.radius <= near ? whole.center.clone() : box.clampPoint(controls.target, new THREE.Vector3());
@@ -1154,6 +1190,15 @@ export function Viewport3D() {
       }
       sun.shadow.bias = -0.0005;
       sun.shadow.normalBias = 0.02;
+      // Cascades or the single map, by the viewer's choice, the display and the graphics chip (sunCascades.ts).
+      cascades = cascadeMode(useLiveLight.getState().shadows, useRenderProfile.getState().profile, weak);
+      if (cascades && cascShadow.mapSize.x !== cascades.mapSize) {
+        cascShadow.mapSize.set(cascades.mapSize, cascades.mapSize);
+        cascShadow.map?.dispose();
+        cascShadow.map = null;
+      }
+      cascShadow.bias = -0.0005;
+      cascShadow.normalBias = 0.02;
       fitShadow();
       traceDirty.current();
       invalidate.current();
@@ -1179,7 +1224,8 @@ export function Viewport3D() {
     };
     const unprofile = useRenderProfile.subscribe(applyProfile);
     const unlook = useCameraLook.subscribe(() => { realism.applyLook(); repaintTrace.current(); invalidate.current(); });
-    const unlive = useLiveLight.subscribe(() => { realism.applyGlow(); roomLight.configure(giBudget(useRenderProfile.getState().profile, weak), useLiveLight.getState().bounce); invalidate.current(); });
+    let liveShadows = useLiveLight.getState().shadows;
+    const unlive = useLiveLight.subscribe(() => { if (useLiveLight.getState().shadows !== liveShadows) { liveShadows = useLiveLight.getState().shadows; aimSun(); } realism.applyGlow(); roomLight.configure(giBudget(useRenderProfile.getState().profile, weak), useLiveLight.getState().bounce); invalidate.current(); });
     const unsunlight = useSunlight.subscribe(aimSun);
     // The project's clouds and landscape (View → Sun and shadows; skyScene.ts): laid on the sky, the sun's light and the probes again.
     let skyKey = '';
@@ -2499,6 +2545,8 @@ export function Viewport3D() {
       // The elements, the lights, the ground grid and the grid's axes.
       shadowOnly.dispose();
       meadow.dispose();
+      s.onBeforeRender = () => undefined;
+      cascSun.dispose();
       dispose(s);
       s.clear();
       live.clear();

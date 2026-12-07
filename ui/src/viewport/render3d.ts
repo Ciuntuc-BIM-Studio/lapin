@@ -25,6 +25,7 @@ import { whiteBalanceGains } from './lights3d';
 import { GlowPass } from './glow';
 import { SkyLayers } from './skyLayers';
 import { DEFAULT_SKY, type SkySettings } from './skyScene';
+import { SUN_SHADOWS, type SunShadows } from './sunCascades';
 
 export type RenderProfile = 'drawing' | 'medium' | 'realistic' | 'diagram';
 export const PROFILES: readonly RenderProfile[] = ['drawing', 'medium', 'realistic', 'diagram'];
@@ -110,9 +111,11 @@ export const detailedVegetation = (profile: RenderProfile, live: { vegetation: b
 /**
  * `vegetation`: the realistic view draws trees and plants detailed (vegetation.ts: trunks, limbs, cards of leaves and
  * needles, blades of grass) instead of their coloured bodies; on by default, off for a weak graphics card.
+ * `shadows`: the sun's shadows in the medium and realistic views (sunCascades.ts): automatic (cascades, the single map
+ * on a weak graphics chip), the single map, cascades, or sharper cascades.
  */
-export interface LiveLight { glow: boolean; bounce: Bounce; vegetation: boolean }
-export const LIVE_DEFAULT: LiveLight = { glow: true, bounce: 'lamps', vegetation: true };
+export interface LiveLight { glow: boolean; bounce: Bounce; vegetation: boolean; shadows: SunShadows }
+export const LIVE_DEFAULT: LiveLight = { glow: true, bounce: 'lamps', vegetation: true, shadows: 'auto' };
 const LIVE_KEY = 'lapin.render3d.live';
 
 /** The live light's settings as kept, each checked (a bad or old value falls back to its default). */
@@ -122,6 +125,7 @@ export function readLiveLight(raw: unknown): LiveLight {
     glow: typeof v.glow === 'boolean' ? v.glow : LIVE_DEFAULT.glow,
     bounce: v.bounce === 'off' || v.bounce === 'lamps' || v.bounce === 'all' ? v.bounce : LIVE_DEFAULT.bounce,
     vegetation: typeof v.vegetation === 'boolean' ? v.vegetation : LIVE_DEFAULT.vegetation,
+    shadows: SUN_SHADOWS.includes(v.shadows as SunShadows) ? (v.shadows as SunShadows) : LIVE_DEFAULT.shadows,
   };
 }
 

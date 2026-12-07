@@ -176,7 +176,7 @@ public sealed class ClashModule : ILapinModule
         var o = new JsonObject
         {
             ["id"] = t.Id, ["name"] = t.Name, ["kind"] = t.Kind, ["setA"] = t.SetA, ["setB"] = t.SetB, ["tolerance"] = t.Tolerance, ["enabled"] = t.Enabled,
-            ["counts"] = ClashTests.Counts(t.Clashes), ["lastRun"] = t.LastRun?.DeepClone(),
+            ["counts"] = ClashTests.Counts(t.Clashes), ["lastRun"] = t.LastRun?.DeepClone(), ["groups"] = t.Groups.Count,
         };
         if (t.LastRun != null) o["stale"] = (string?)t.LastRun["hash"] != hash;
         return o;
@@ -184,9 +184,10 @@ public sealed class ClashModule : ILapinModule
 
     static ClashFacts? FactsOf(IQueryContext q, string id) => q.Model.Get(id) is { } e ? SearchSets.Facts(q, e) : null;
 
-    static Dictionary<int, string> Grouped(IQueryContext q, IReadOnlyList<ClashRecord> clashes, string? mode)
+    static Dictionary<int, string> Grouped(IQueryContext q, IReadOnlyList<ClashRecord> clashes, string? mode, IReadOnlyList<KeptGroup> kept)
     {
         if (mode is null or ClashGroups.None) return [];
+        if (mode == KeptGroups.Mode) return KeptGroups.Names(kept, clashes);
         if (!ClashGroups.Modes.Contains(mode)) throw new CommandException($"Clashes are grouped by {string.Join(", ", ClashGroups.Modes)}.");
         var cache = new Dictionary<string, ClashFacts?>();
         return ClashGroups.Of(clashes, mode, id => cache.TryGetValue(id, out var f) ? f : cache[id] = FactsOf(q, id));
@@ -255,6 +256,81 @@ public sealed class ClashModule : ILapinModule
         ctx.Add(new Entity(ctx.NewId(), ClashTests.Class, "Openings for MEP", new JsonObject { ["kind"] = ClashTests.Openings, ["setA"] = "", ["tolerance"] = 0, ["enabled"] = true }));
     }
 
+    static (Entity Entity, ClashTests.Test Test) TestOf(ICommandContext ctx, JsonObject a) =>
+        ctx.Model.Get((string?)a["id"] ?? "") is { Class: ClashTests.Class } e ? (e, ClashTests.Read(e)) : throw new CommandException("Which clash test?");
+
+    static void SaveGroups(ICommandContext ctx, Entity e, IEnumerable<KeptGroup> groups)
+    {
+        var attrs = e.CloneAttrs();
+        var list = groups.ToList();
+        if (list.Count == 0) attrs.Remove("groups"); else attrs["groups"] = KeptGroups.ToJson(list);
+        ctx.Replace(e.With(attrs: attrs));
+    }
+
+    /// <summary>A new group's name: the element every one of its clashes shares (the first clash's A, else its B), else none ("Group N").</summary>
+    static string? CommonName(IQueryContext q, IReadOnlyList<ClashRecord> clashes, IReadOnlySet<int> numbers)
+    {
+        var members = clashes.Where(c => numbers.Contains(c.Number)).ToList();
+        if (members.Count < 2) return null;
+        foreach (var id in new[] { members[0].A, members[0].B })
+            if (members.All(c => c.A == id || c.B == id))
+                return FactsOf(q, id) is { } f ? f.Entity.Name is { Length: > 0 } n ? n : f.ClassLabel : null;
+        return null;
+    }
+
+    /// <summary>
+    /// One remark (BCF topic of type Clash) a kept group: titled by the group, all its members' elements selected, its
+    /// status the group's (KeptGroups.TopicStatus) and labelled with the test, "Clash group" and the group's status; made
+    /// again, it is updated (title, description, status, who has it).
+    /// </summary>
+    static JsonObject GroupRemarks(ICommandContext ctx, Entity e, ClashTests.Test t, IReadOnlySet<string> wanted, string author)
+    {
+        var now = Bcf.Now();
+        var byNumber = t.Clashes.ToDictionary(c => c.Number);
+        int added = 0, updated = 0;
+        var made = new Dictionary<string, string>();
+        foreach (var g in t.Groups.Where(g => wanted.Contains(g.Id)))
+        {
+            var members = g.Members.Where(byNumber.ContainsKey).Select(n => byNumber[n]).ToList();
+            if (members.Count == 0) continue;
+            var guid = GlobalId.ToGuid(OpeningVoids.DerivedId($"{t.Id}|group|{g.Id}", "clashgroup"));
+            var id = Remarks.IdOf(guid);
+            var title = $"Clash group {g.Name} ({members.Count} clash{(members.Count == 1 ? "" : "es")})";
+            var description = $"{t.Name}: clashes {string.Join(", ", members.Select(c => c.Number))}; group {g.Status}" + (g.Notes is { } notes ? $". {notes}" : "");
+            IReadOnlyList<string> labels = [t.Name, "Clash group", $"Clash status: {g.Status}"];
+            var status = KeptGroups.TopicStatus(g.Status);
+            made[g.Id] = id;
+            if (ctx.Model.Get(id) is { Class: Remarks.Class } existing)
+            {
+                ctx.Replace(Remarks.ToEntity(Remarks.Read(existing) with { Title = title, Description = description, Status = status, Labels = labels, ModifiedDate = now, ModifiedAuthor = author, AssignedTo = g.AssignedTo }));
+                updated++;
+                continue;
+            }
+            // Looking at the group's middle from far enough back to see its clashes.
+            var lo = members.Aggregate(members[0].At, (m, c) => new Vec3(Math.Min(m.X, c.At.X), Math.Min(m.Y, c.At.Y), Math.Min(m.Z, c.At.Z)));
+            var hi = members.Aggregate(members[0].At, (m, c) => new Vec3(Math.Max(m.X, c.At.X), Math.Max(m.Y, c.At.Y), Math.Max(m.Z, c.At.Z)));
+            var centre = (lo + hi) * 0.5;
+            var back = Math.Max(1, (hi - lo).Length * 0.75);
+            var eye = centre + new Vec3(-2.5, -2.5, 1.8) * back;
+            var dir = (centre - eye).Normalized();
+            var right = Vec3.Cross(dir, Vec3.UnitZ).Normalized();
+            var up = Vec3.Cross(right, dir).Normalized();
+            static BcfPoint P(Vec3 v) => new(v.X, v.Y, v.Z);
+            var selection = members.SelectMany(c => new[] { c.A, c.B }).Distinct().ToList();
+            var vp = new BcfViewpoint(Guid.NewGuid(), new BcfCamera(true, P(eye), P(dir), P(up), 60, 1), selection, true, [], [], [], null);
+            var high = members.Any(c => c.Crossing && c.Distance > 0.05);
+            ctx.Add(Remarks.ToEntity(new BcfTopic(guid, title, description, "Clash", status, high ? "High" : "Normal", null, now, author, null, null, g.AssignedTo, null, null, labels, [], [vp])));
+            added++;
+        }
+        if (made.Count > 0)
+        {
+            var attrs = e.CloneAttrs();
+            attrs["groups"] = KeptGroups.ToJson(t.Groups.Select(g => made.TryGetValue(g.Id, out var rid) ? g with { Remark = rid } : g));
+            ctx.Replace(e.With(attrs: attrs));
+        }
+        return new JsonObject { ["added"] = added, ["updated"] = updated, ["ids"] = new JsonArray(made.Values.Select(x => (JsonNode)x).ToArray()) };
+    }
+
     static string Text(JsonObject a, string key, string fallback) => ((string?)a[key])?.Trim() is { Length: > 0 } s ? s : fallback;
 
     public void Register(IModuleRegistry r)
@@ -309,11 +385,21 @@ public sealed class ClashModule : ILapinModule
             var t = q.Model.Get((string?)a["id"] ?? "") is { Class: ClashTests.Class } e ? ClashTests.Read(e) : throw new CommandException("Which clash test?");
             var status = (string?)a["status"];
             var list = t.Clashes.Where(c => status == null || c.Status == status).ToList();
-            var groups = Grouped(q, list, (string?)a["groupBy"]);
+            var groups = Grouped(q, list, (string?)a["groupBy"], t.Groups);
+            var keptOf = new Dictionary<int, string>();
+            foreach (var g in t.Groups) foreach (var n in g.Members) keptOf.TryAdd(n, g.Id);
+            var byNumber = t.Clashes.ToDictionary(c => c.Number);
             return new JsonObject
             {
                 ["test"] = TestJson(q.Model, t, ClashReports.ModelHash(q.Model)),
-                ["clashes"] = new JsonArray(Ordered(list, groups).Select(c => { var o = ClashJson(q, c); if (groups.TryGetValue(c.Number, out var g)) o["group"] = g; return (JsonNode)o; }).ToArray()),
+                ["clashes"] = new JsonArray(Ordered(list, groups).Select(c =>
+                {
+                    var o = ClashJson(q, c);
+                    if (groups.TryGetValue(c.Number, out var g)) o["group"] = g;
+                    if (keptOf.TryGetValue(c.Number, out var k)) o["keptGroup"] = k;
+                    return (JsonNode)o;
+                }).ToArray()),
+                ["groups"] = new JsonArray(t.Groups.Select(g => (JsonNode)KeptGroups.Summary(g, byNumber)).ToArray()),
             };
         });
         // Every test with its clashes in one answer, for a program reading a project without the interface (a CDE server's run,
@@ -330,6 +416,8 @@ public sealed class ClashModule : ILapinModule
                 {
                     var o = TestJson(q.Model, t, hash);
                     o["clashes"] = new JsonArray(t.Clashes.Where(c => resolved || c.Status != ClashTests.Resolved).Select(c => (JsonNode)ClashJson(q, c)).ToArray());
+                    var byNumber = t.Clashes.ToDictionary(c => c.Number);
+                    o["groups"] = new JsonArray(t.Groups.Select(g => (JsonNode)KeptGroups.Summary(g, byNumber)).ToArray());
                     return (JsonNode)o;
                 }).ToArray()),
             };
@@ -340,13 +428,15 @@ public sealed class ClashModule : ILapinModule
             var t = q.Model.Get((string?)a["id"] ?? "") is { Class: ClashTests.Class } e ? ClashTests.Read(e) : throw new CommandException("Which clash test?");
             var resolved = a["resolved"] is JsonValue rv && rv.TryGetValue<bool>(out var rb) && rb;
             var list = t.Clashes.Where(c => resolved || c.Status != ClashTests.Resolved).ToList();
-            var groups = Grouped(q, list, (string?)a["groupBy"]);
+            var groups = Grouped(q, list, (string?)a["groupBy"], t.Groups);
             list = Ordered(list, groups);
+            // Grouped by the kept groups: each group's status, who has it and its id go out with it.
+            var kept = (string?)a["groupBy"] == KeptGroups.Mode ? t.Groups.ToDictionary(g => g.Name) : null;
             var format = (string?)a["format"] ?? "xml";
             var bytes = format switch
             {
-                "xml" => ClashReportFiles.Xml(q, t, list, groups, Sets(q.Model)),
-                "pdf" => ClashReportFiles.Pdf(q, t, list, groups, t.LastRun != null && (string?)t.LastRun["hash"] != ClashReports.ModelHash(q.Model)),
+                "xml" => ClashReportFiles.Xml(q, t, list, groups, Sets(q.Model), kept),
+                "pdf" => ClashReportFiles.Pdf(q, t, list, groups, t.LastRun != null && (string?)t.LastRun["hash"] != ClashReports.ModelHash(q.Model), kept),
                 _ => throw new CommandException("A clash report is written as XML or PDF."),
             };
             return new JsonObject { ["name"] = $"{t.Name}.{format}", ["data"] = Convert.ToBase64String(bytes) };
@@ -406,7 +496,7 @@ public sealed class ClashModule : ILapinModule
             var enabled = a["enabled"] is JsonValue ev && ev.TryGetValue<bool>(out var en) ? en : old?.Enabled ?? true;
             var attrs = existing?.CloneAttrs() ?? new JsonObject();
             attrs["kind"] = kind; attrs["setA"] = setA; attrs["setB"] = setB; attrs["tolerance"] = tolerance; attrs["enabled"] = enabled;
-            if (old != null && (old.Kind != kind || old.SetA != setA || old.SetB != setB)) { attrs.Remove("clashes"); attrs.Remove("runs"); }
+            if (old != null && (old.Kind != kind || old.SetA != setA || old.SetB != setB)) { attrs.Remove("clashes"); attrs.Remove("runs"); attrs.Remove("groups"); }
             var name = Text(a, "name", old?.Name ?? (kind == ClashTests.Openings ? "Openings for MEP" : $"{m.Get(setA)?.Name} × {(setB != null ? m.Get(setB)?.Name : "itself")}"));
             if (existing != null) { ctx.Replace(existing.With(name: name, attrs: attrs)); return new JsonObject { ["id"] = existing.Id }; }
             var made = new Entity(ctx.NewId(), ClashTests.Class, name, attrs);
@@ -443,6 +533,7 @@ public sealed class ClashModule : ILapinModule
                 };
                 var attrs = e.CloneAttrs();
                 attrs["clashes"] = new JsonArray(clashes.Select(c => (JsonNode)c.ToJson()).ToArray());
+                if (t.Groups.Count > 0) attrs["groups"] = KeptGroups.ToJson(KeptGroups.AfterRun(t.Groups, clashes, now));
                 var runs = attrs["runs"] as JsonArray ?? [];
                 var list = runs.Select(x => x?.DeepClone()).Append(summary.DeepClone()).TakeLast(ClashTests.MaxRuns).ToArray();
                 attrs["runs"] = new JsonArray(list);
@@ -471,13 +562,80 @@ public sealed class ClashModule : ILapinModule
             ctx.Replace(e.With(attrs: attrs));
             return null;
         });
+        // A kept group made of a test's clashes (decision 1452): {id, numbers, name?}; each clash leaves the group it was in; {group}.
+        r.Command("clash.group", "Clash group", (ctx, a) =>
+        {
+            var (e, t) = TestOf(ctx, a);
+            var numbers = (a["numbers"] as JsonArray ?? []).Select(n => (int)(Json.Number(n) ?? 0));
+            var name = Text(a, "name", "") is { Length: > 0 } given ? given : CommonName(ctx.Query, t.Clashes, numbers.ToHashSet());
+            var (groups, made) = KeptGroups.Make(t.Groups, t.Clashes, numbers, name, Guid.NewGuid().ToString("N")[..12], ClashTests.Now());
+            if (made == null) throw new CommandException("Which clashes? None of these is in the test.");
+            SaveGroups(ctx, e, groups);
+            return new JsonObject { ["group"] = made.Id, ["name"] = made.Name };
+        });
+        // The groups shown (by storey, element or classes) kept as groups (decision 1452): {id, groupBy}; only the clashes in
+        // no kept group and not resolved; by element the clashes alone stay out. {groups: how many made}.
+        r.Command("clash.keepGroups", "Keep clash groups", (ctx, a) =>
+        {
+            var (e, t) = TestOf(ctx, a);
+            var mode = (string?)a["groupBy"];
+            if (mode is null or ClashGroups.None or ClashGroups.Status or KeptGroups.Mode || !ClashGroups.Modes.Contains(mode))
+                throw new CommandException("Groups by storey, element or classes are kept.");
+            var inGroup = t.Groups.SelectMany(g => g.Members).ToHashSet();
+            var free = t.Clashes.Where(c => !inGroup.Contains(c.Number) && c.Status != ClashTests.Resolved).ToList();
+            var named = Grouped(ctx.Query, free, mode, t.Groups);
+            var groups = t.Groups.ToList();
+            var now = ClashTests.Now();
+            var made = 0;
+            foreach (var g in free.GroupBy(c => named.GetValueOrDefault(c.Number, "")).Where(g => g.Key is { Length: > 0 } && g.Key != ClashGroups.Other))
+            {
+                (groups, var one) = KeptGroups.Make(groups, t.Clashes, g.Select(c => c.Number), g.Key, Guid.NewGuid().ToString("N")[..12], now);
+                if (one != null) made++;
+            }
+            if (made > 0) SaveGroups(ctx, e, groups);
+            return new JsonObject { ["groups"] = made };
+        });
+        // A kept group changed (decision 1452): {id, group, name?, status?, assignedTo?, notes?}; its status set sets every member's.
+        r.Command("clash.setGroup", "Clash group", (ctx, a) =>
+        {
+            var (e, t) = TestOf(ctx, a);
+            var g = t.Groups.FirstOrDefault(x => x.Id == (string?)a["group"]) ?? throw new CommandException("There is no such clash group.");
+            var status = (string?)a["status"];
+            if (status != null && !ClashTests.Statuses.Contains(status)) throw new CommandException($"A clash group is {string.Join(", ", ClashTests.Statuses)}.");
+            string? Opt(string k, string? was) => a.ContainsKey(k) ? ((string?)a[k])?.Trim() is { Length: > 0 } s ? s : null : was;
+            var now = ClashTests.Now();
+            var others = t.Groups.Where(x => x.Id != g.Id).ToList();
+            var name = a.ContainsKey("name") && Text(a, "name", "") is { Length: > 0 } n && n != g.Name ? KeptGroups.Unique(others, n) : g.Name;
+            var changed = g with { Name = name, Status = status ?? g.Status, AssignedTo = Opt("assignedTo", g.AssignedTo), Notes = Opt("notes", g.Notes), Updated = now };
+            var attrs = e.CloneAttrs();
+            attrs["groups"] = KeptGroups.ToJson(t.Groups.Select(x => x.Id == g.Id ? changed : x));
+            if (status != null)
+            {
+                var members = g.Members.ToHashSet();
+                attrs["clashes"] = new JsonArray(t.Clashes.Select(c => (JsonNode)(members.Contains(c.Number)
+                    ? c with { Status = status, Resolved = status == ClashTests.Resolved ? c.Resolved ?? now : null } : c).ToJson()).ToArray());
+            }
+            ctx.Replace(e.With(attrs: attrs));
+            return null;
+        });
+        // Kept groups undone or clashes taken out of theirs (decision 1452): {id, groups?: ids, numbers?}; the clashes stay.
+        r.Command("clash.ungroup", "Ungroup clashes", (ctx, a) =>
+        {
+            var (e, t) = TestOf(ctx, a);
+            var ids = (a["groups"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet() ?? [];
+            var numbers = (a["numbers"] as JsonArray)?.Select(n => (int)(Json.Number(n) ?? 0)).ToHashSet() ?? [];
+            SaveGroups(ctx, e, KeptGroups.Without(t.Groups.Where(g => !ids.Contains(g.Id)), numbers));
+            return null;
+        });
         // Clashes as remarks of type Clash (Manage → Remarks, BCF): {id, numbers?, author?} (none: the test's open ones); a remark made again is updated.
+        // {id, groups: ids}: one remark a kept group, its status the group's (decision 1452).
         r.Command("clash.remarks", "Clashes as remarks", (ctx, a) =>
         {
             var e = ctx.Model.Get((string?)a["id"] ?? "") is { Class: ClashTests.Class } x ? x : throw new CommandException("Which clash test?");
             var t = ClashTests.Read(e);
-            var numbers = (a["numbers"] as JsonArray)?.Select(n => (int)(Json.Number(n) ?? 0)).ToHashSet();
             var author = Text(a, "author", "Lapin");
+            if (a["groups"] is JsonArray wanted) return GroupRemarks(ctx, e, t, wanted.Select(x => (string?)x).OfType<string>().ToHashSet(), author);
+            var numbers = (a["numbers"] as JsonArray)?.Select(n => (int)(Json.Number(n) ?? 0)).ToHashSet();
             int added = 0, updated = 0;
             var now = Bcf.Now();
             var remarks = new Dictionary<int, string>();

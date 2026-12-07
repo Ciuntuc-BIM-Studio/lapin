@@ -61,6 +61,8 @@ public static class ClashTests
     public sealed record Test(string Id, string Name, string Kind, string SetA, string? SetB, double Tolerance, bool Enabled, IReadOnlyList<ClashRecord> Clashes, JsonObject? LastRun)
     {
         public bool IsSelf => SetB == null || SetB == SetA;
+        /// <summary>The groups the test keeps (decision 1452), each with its own status.</summary>
+        public IReadOnlyList<KeptGroup> Groups { get; init; } = [];
     }
 
     /// <summary>The tolerance a test of this kind has when none is given: the clearance distance, or the hard tolerance.</summary>
@@ -71,7 +73,8 @@ public static class ClashTests
         var kind = (string?)e.Attrs["kind"] is Clearance or Openings ? (string)e.Attrs["kind"]! : Hard;
         return new(e.Id, e.Name ?? "", kind, e.Str("setA") ?? "", e.Str("setB") is { Length: > 0 } b ? b : null,
         Json.Number(e.Attrs["tolerance"]) ?? DefaultTolerance(kind), e.Attrs["enabled"] is not JsonValue v || !v.TryGetValue<bool>(out var on) || on,
-        (e.Attrs["clashes"] as JsonArray ?? []).Select(ClashRecord.From).OfType<ClashRecord>().ToList(), (e.Attrs["runs"] as JsonArray)?.LastOrDefault() as JsonObject);
+        (e.Attrs["clashes"] as JsonArray ?? []).Select(ClashRecord.From).OfType<ClashRecord>().ToList(), (e.Attrs["runs"] as JsonArray)?.LastOrDefault() as JsonObject)
+        { Groups = KeptGroups.Read(e) };
     }
 
     public static string KeyOf(string a, string b) => string.CompareOrdinal(a, b) <= 0 ? $"{a}|{b}" : $"{b}|{a}";

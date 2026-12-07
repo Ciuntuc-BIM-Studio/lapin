@@ -11553,6 +11553,43 @@ export const scenes = [
     },
   },
   {
+    // The sun's cascaded shadows (GitHub issue #15, decision 1450): a house and tall blocks far along the street behind it,
+    // the realistic view looking down the street; with the cascades (Automatic) the far blocks cast their shadows too.
+    id: 'views-sun-cascades',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t);
+      for (const [x, y] of [[-22, 70], [22, 95], [-30, 130], [18, 165], [-12, 205], [34, 240]]) {
+        const pts = [[x, y], [x + 12, y], [x + 12, y + 12], [x, y + 12]];
+        for (let i = 0; i < 4; i++) await t.cmd('architecture.addWall', { storeyId: storey, x1: pts[i][0], y1: pts[i][1], x2: pts[(i + 1) % 4][0], y2: pts[(i + 1) % 4][1], height: 24 });
+      }
+      const profile = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/render3d.ts')).setRenderProfile(v), p);
+      const shadows = (v) => t.page.evaluate(async (x) => (await import('/src/viewport/render3d.ts')).setLiveLight({ shadows: x }), v);
+      try {
+        await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ view: '3d', keyPlan: false }));
+        await t.page.waitForSelector('[data-testid=view3d] canvas');
+        await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ date: '2026-06-21', hour: 17.5 }));
+        await shadows('auto');
+        await profile('realistic');
+        await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 1.5, pitch: -0.3, distance: 42, target: { x: 6, y: 42, z: 0 } }, false));
+        await t.wait(3000);
+        const cascades = () => t.page.evaluate(() => { const o = window.__lapinScene?.getObjectByName('sun-cascades'); return o ? { on: o.visible && o.castShadow, radii: o.shadow.cascades.map((c) => Math.round(c.radius)) } : null; });
+        const on = await cascades();
+        t.expect(on?.on && on.radii[1] > on.radii[0], `the sun's shadows in two cascades (${JSON.stringify(on)})`);
+        await t.shot('view-sun-cascades', { of: '[data-testid=view3d]', pad: 0 });
+        // Display quality says so: Sun shadows, Automatic.
+        await t.tool('view.displayQuality');
+        await t.page.waitForSelector('[data-testid=sun-shadows]');
+        t.expect(await t.page.locator('[data-testid=sun-shadows]').inputValue() === 'auto', 'Sun shadows is Automatic');
+        await t.keys('Escape');
+      } finally {
+        await shadows('auto');
+        await profile('drawing');
+      }
+    },
+  },
+  {
     // Manage → Clash detection (docs/plan-visualisation.md, stage 2): heating runs through walls (the cut order's MEP cutting off,
     // so they clash), the starting tests run, a clash framed in 3D, a test's settings and a search set's rules.
     id: 'clash',
@@ -11584,6 +11621,18 @@ export const scenes = [
       await t.page.locator('[data-testid=clash-group-by]').selectOption('element');
       await t.page.waitForSelector('[data-clash-group]');
       await t.shot('clash-groups', { of: '[data-testid=clash-dialog]', pad: 0 });
+      // Kept (decision 1452): each wall's group with a status of its own; the first reviewed, then back to new for the clouds below.
+      await t.page.locator('[data-testid=clash-keep-groups]').click();
+      await t.page.waitForSelector('[data-testid=clash-group-status]');
+      t.expect(await t.page.locator('[data-testid=clash-group-by]').inputValue() === 'kept', 'shown as kept groups');
+      const kept = t.page.locator('[data-testid=clash-group-status]');
+      t.expect(await kept.count() >= 2, 'a kept group a wall');
+      await kept.first().selectOption('reviewed');
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-clash-status=reviewed]').count() >= 2, "the group's status set on its clashes");
+      await t.shot('clash-kept-groups', { of: '[data-testid=clash-dialog]', pad: 0 });
+      await t.page.locator('[data-testid=clash-group-status]').first().selectOption('new');
+      await t.wait(500);
       await t.page.locator('[data-testid=clash-group-by]').selectOption('none');
       await t.page.locator('[data-clash-tab=test]').click();
       await t.wait(400);

@@ -45,6 +45,12 @@ The list groups its clashes **by storey**, **by element** (the element in most c
 
 ![Clashes grouped by element](shots/clash-groups.webp)
 
+These groups are worked out when you ask and a run groups again. To keep them, with a status of their own, **Keep groups** keeps the groups shown (by storey, element or classes) with the test; or select some clashes and **Group** keeps them as one group. Shown as **Kept groups**, each group's line has its own **status** (New, Active, Reviewed, Approved, Resolved), who has it and notes, and its name can be changed. Setting a group's status sets every clash in it; a clash changed alone leaves the group's status and the group reads *mixed*. A run keeps the groups: a group whose clashes are all resolved is resolved, and a resolved group opens again (Active) when one of its clashes is found again. **Ungroup** takes the selected clashes out of their groups, and the button on a group's line undoes it; the clashes stay. A clash is in one kept group at most.
+
+![Kept clash groups, each with its own status](shots/clash-kept-groups.webp)
+
+Shown as kept groups, **BCF** makes one remark a group (those with a clash selected, else every one): its status follows the group's (New and Active open, Reviewed in progress, Approved closed, Resolved resolved), its labels say the group's status, and its viewpoint selects every element of its clashes. **XML** and **PDF** write each group with its status and who has it.
+
 - **XML** writes the clashes as Navisworks writes its clash reports, in their groups, so other coordination tools read them.
 - **PDF** prints the list on A4, grouped the same way.
 - **HTML** makes one page with a picture of each open clash, framed in the 3D view in turn.

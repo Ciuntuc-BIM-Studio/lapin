@@ -14,6 +14,7 @@ import { setDiagram, useDiagram } from '../../viewport/diagram';
 import { SkyFields } from './SkyFields';
 import { setCameraLook, setLiveLight, setRenderProfile, useCameraLook, useLiveLight, useRenderProfile, type Bounce, type RenderProfile } from '../../viewport/render3d';
 import { setDynResMode, useDynRes, type DynResMode } from '../../viewport/dynamicResolution';
+import type { SunShadows } from '../../viewport/sunCascades';
 
 const RENDERING: { id: RenderProfile; label: string; note: string }[] = [
   { id: 'drawing', label: 'Drawing', note: 'The sheet’s palette and an even light: quick on any computer.' },
@@ -31,6 +32,13 @@ const BOUNCES: { id: Bounce; label: string }[] = [
   { id: 'off', label: 'Off' },
   { id: 'lamps', label: 'From the lamps' },
   { id: 'all', label: 'From the sun, the sky and the lamps' },
+];
+
+const SHADOWS: { id: SunShadows; label: string }[] = [
+  { id: 'auto', label: 'Automatic' },
+  { id: 'single', label: 'Near the camera only' },
+  { id: 'cascades', label: 'Cascades, the whole site' },
+  { id: 'sharp', label: 'Sharp cascades' },
 ];
 
 const CHOICES: { id: DisplayQuality; label: string; note: string }[] = [
@@ -97,6 +105,12 @@ export function DisplayQualityDialog() {
               {profile !== 'diagram' && <>
                 <dt title="A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal">Glow</dt>
                 <dd className="row"><label><input type="checkbox" checked={live.glow} onChange={(e) => setLiveLight({ glow: e.target.checked })} aria-label="Glow" /> Lamps and the sun glow</label></dd>
+                <dt title="Automatic draws the sun's shadows in two maps, a sharp one round what you look at and a coarser one over the rest of the site, so far buildings cast shadows too; a weak graphics card keeps one map near the camera">Sun shadows</dt>
+                <dd className="row">
+                  <select value={live.shadows} onChange={(e) => setLiveLight({ shadows: e.target.value as SunShadows })} aria-label="Sun shadows" data-testid="sun-shadows">
+                    {SHADOWS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                  </select>
+                </dd>
                 <dt title="The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes">Bounced light</dt>
                 <dd className="row">
                   <select value={live.bounce} onChange={(e) => setLiveLight({ bounce: e.target.value as Bounce })} aria-label="Bounced light" data-testid="bounce-light">
