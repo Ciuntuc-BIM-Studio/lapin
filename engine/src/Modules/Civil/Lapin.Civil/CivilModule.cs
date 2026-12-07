@@ -606,6 +606,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
                 {
                     var (segs, _) = Lapin.Drawing.Hatch.HatchFill.Segments(loops, pattern, laid);
                     foreach (var sg in segs) mk.Line(sg.A, sg.B, HardscapeLayer, Pens.Default.Hatch, g.HatchColor ?? "#7a7670");
+                    // In a DXF that keeps hatches (decision 1521): one HATCH for the top.
+                    if (DxfExports.Native(pattern, laid, loops, [.. segs.Select(s => (s.A, s.B))]) is { } ph) mk.Hatches.Add(ph);
                 }
             }
             if (mk.Lines.Count > 0) yield return mk;

@@ -251,7 +251,14 @@ public static class SurfaceHatches
                 if (Cat(part.Class)?.Hidden == true) continue;
                 var loops = cells.Select(c => (IReadOnlyList<Vec2>)c).ToList();
                 // A diagram plan's faces are filled (decision 885): soft colours, not ink.
-                if ((!floors || fills) && MaterialGraphics.FillInk(g) is { } fillInk) Get("fill:" + fillInk, () => new Pen(FillLayer, null, 0, fillInk, null)).Loops.AddRange(cells.Select(c => c.Select(Laid).ToArray()));
+                if ((!floors || fills) && MaterialGraphics.FillInk(g) is { } fillInk)
+                {
+                    var fp = Get("fill:" + fillInk, () => new Pen(FillLayer, null, 0, fillInk, null));
+                    var laidCells = cells.Select(c => (IReadOnlyList<Vec2>)c.Select(Laid).ToArray()).ToList();
+                    fp.Loops.AddRange(laidCells);
+                    // In a DXF that keeps hatches (decision 1521): the face's fill as one solid HATCH.
+                    if (DxfExports.Native(null, null, laidCells, []) is { } fh) fp.Hatches.Add(fh);
+                }
                 var category = Cat(part.Class)?.LineColor ?? "#000000";
                 var elementColor = options.ElementColors?.GetValueOrDefault(part.Element);
                 // The background hatch under the hatch (decision 678), then the hatch: each its own colour and weight.
@@ -271,7 +278,10 @@ public static class SurfaceHatches
                     {
                         if (floors) return;
                         var solid = elementColor ?? SolidFill.Of(g, g.Fill, category, background);
-                        Get((background ? "solidbg:" : "solid:") + solid, () => new Pen(layer, null, 0, solid, null)).Loops.AddRange(cells.Select(c => c.Select(Laid).ToArray()));
+                        var sp = Get((background ? "solidbg:" : "solid:") + solid, () => new Pen(layer, null, 0, solid, null));
+                        var solidCells = cells.Select(c => (IReadOnlyList<Vec2>)c.Select(Laid).ToArray()).ToList();
+                        sp.Loops.AddRange(solidCells);
+                        if (DxfExports.Native(null, null, solidCells, []) is { } sh) sp.Hatches.Add(sh);
                         return;
                     }
                     if (budget <= 0) return;
@@ -299,18 +309,25 @@ public static class SurfaceHatches
                         var onFace = loops.Select(l => (IReadOnlyList<Vec2>)l.Select(map.ToFace).ToArray()).ToList();
                         // From the group's bottom left, or the element's own origin carried onto the face.
                         var from = own && HatchOrigins.InView(element, faces.Frame, LowestOf(part.Element), model) is { } vo ? map.ToFace(vo) : groups[gk].Min;
-                        var (segs, _) = HatchFill.Segments(onFace, pattern, new HatchOptions(factor, angle, from, budget));
+                        var faceLaid = new HatchOptions(factor, angle, from, budget);
+                        var (segs, _) = HatchFill.Segments(onFace, pattern, faceLaid);
                         budget -= segs.Count;
                         pen.Segments.AddRange(segs.Select(x => (Laid(map.ToView(x.A)), Laid(map.ToView(x.B)))));
+                        // In a DXF that keeps hatches (decision 1521): laid on the face, carried into the view when that keeps its shape
+                        // (a face square to the view); a face seen at a slant stays lines.
+                        if (DxfExports.Native(pattern, faceLaid, onFace, [.. segs.Select(x => (x.A, x.B))])?.Map(p => Laid(map.ToView(p))) is { } fh) pen.Hatches.Add(fh);
                     }
                     else
                     {
                         // Aligned to the view: a developed section's pieces hatch from the developed drawing's origin, so courses run on across them.
                         // A real-size pattern from the element's base, an element's own origin from there (decision 679); a paper one from the view's origin.
                         var from = HatchOrigins.InView(element, faces.Frame, LowestOf(part.Element), model) is { } vo ? (Vec2?)(own ? Laid(vo) : vo) : null;
-                        var (segs, _) = HatchFill.Segments(loops.Select(l => (IReadOnlyList<Vec2>)l.Select(Laid).ToArray()).ToList(), pattern, new HatchOptions(factor, angle, from, budget));
+                        var viewLaid = new HatchOptions(factor, angle, from, budget);
+                        var laidLoops = loops.Select(l => (IReadOnlyList<Vec2>)l.Select(Laid).ToArray()).ToList();
+                        var (segs, _) = HatchFill.Segments(laidLoops, pattern, viewLaid);
                         budget -= segs.Count;
                         pen.Segments.AddRange(segs.Select(x => (x.A, x.B)));
+                        if (DxfExports.Native(pattern, viewLaid, laidLoops, [.. segs.Select(x => (x.A, x.B))]) is { } vh) pen.Hatches.Add(vh);
                     }
                 }
             }

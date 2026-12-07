@@ -564,6 +564,8 @@ public static class Rooms
             if (HatchScale.Lay(pattern, c.Scale, h.Scale, h.Angle, origin, 40_000, null, minSpacing) is not { } laid) continue;
             var (segs, _) = HatchFill.Segments(loops, pattern, laid);
             foreach (var s in segs) mark.Line(s.A, s.B, FinishLayer, Pens.Default.Hatch, h.Color);
+            // In a DXF that keeps hatches (decision 1521): one HATCH for the region.
+            if (DxfExports.Native(pattern, laid, loops, [.. segs.Select(s => (s.A, s.B))]) is { } ph) mark.Hatches.Add(ph);
         }
         return mark.Lines.Count > 0 ? mark : null;
     }

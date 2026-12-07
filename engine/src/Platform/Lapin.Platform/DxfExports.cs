@@ -32,6 +32,24 @@ public static class DxfExports
         return new Restore(was);
     }
 
+    /// <summary>Whether the DXF write in progress keeps hatches as HATCH (decision 1511): the materials' in <see cref="Pens.Of"/>, and the
+    /// surface, floor, finish and hardscape hatches the views' own code lays (decision 1521). False outside a DXF write: the screen, PDF and classic DXF.</summary>
+    public static bool NativeHatches => Current.Value?.NativeHatches == true;
+
+    /// <summary>
+    /// A hatch laid by a view's own code kept for DXF as one HATCH when the write asks for it (decision 1521): its pattern as laid,
+    /// its loops (each checked: <see cref="HatchBoundary.Valid"/>) and the strokes drawn; a solid fill without a pattern. Nothing
+    /// otherwise: the strokes are written as lines, as always.
+    /// </summary>
+    public static PenHatch? Native(Lapin.Drawing.Hatch.HatchPattern? pattern, Lapin.Drawing.Hatch.HatchOptions? laid, IReadOnlyList<IReadOnlyList<Lapin.Geometry.Vec2>> loops,
+        IReadOnlyList<(Lapin.Geometry.Vec2 A, Lapin.Geometry.Vec2 B)> strokes)
+    {
+        if (!NativeHatches || loops.Count == 0 || !loops.All(l => Lapin.Drawing.Hatch.HatchBoundary.Valid(l))) return null;
+        var boundary = PenHatch.Straight(loops);
+        if (pattern == null || laid == null) return PenHatch.Filled(boundary, loops);
+        return strokes.Count > 0 ? PenHatch.Laid(pattern, laid, boundary, strokes) : null;
+    }
+
     /// <summary>A view's pen options as the DXF write in progress asks (none: as they are).</summary>
     /// <remarks>A plan's elements carry their insertion frames when the profile writes blocks (decision 1515).</remarks>
     public static Pens.Options Apply(IQueryContext q, string kind, Pens.Options o) => Current.Value is { } a
