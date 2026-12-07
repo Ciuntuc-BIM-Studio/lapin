@@ -10458,6 +10458,26 @@ export const IT: Record<string, string> = {
   "Every open clash is in a kept group already.": "Ogni interferenza aperta è già in un gruppo conservato.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Suggerisci strumenti', 'On the floating toolbar': 'Sulla barra mobile', 'Near the cursor when something is selected': 'Vicino al cursore quando qualcosa è selezionato', 'Forget what it learned': 'Dimentica ciò che ha imparato', 'What you press next, counted on this computer only; nothing is sent.': 'Ciò che premi dopo, contato solo su questo computer; non viene inviato nulla.', 'Suggested from what you did before': 'Suggeriti da ciò che hai fatto prima', 'Suggested tools': 'Strumenti suggeriti',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Sistema a facciata continua su una faccia",
+  "Curtain system members": "Profili del sistema a facciata continua",
+  "Grid angle": "Angolo della griglia",
+  "Grid over the whole outline": "Griglia su tutto il contorno",
+  "Grid from the reference corner": "Griglia dall’angolo di riferimento",
+  "The grid laid over the outline's box again": "La griglia di nuovo sul riquadro del contorno",
+  "The grid's lines counted from the reference edge's start, both ways": "Le linee della griglia contate dall’inizio del bordo di riferimento, nei due sensi",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Anche sotto le estremità dei profili di ogni n-esima linea lungo la pendenza (0: solo gli angoli)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Collega al tetto (Architettura → Giunzioni) con la facciata continua selezionata, poi il tetto o il corpo sopra",
+  "Detach": "Scollega",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Qui solo un solaio, un controsoffitto o un sistema a facciata continua ha fori propri.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Una facciata continua curva mantiene la propria sommità: per ora solo una diritta segue un tetto.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Una facciata continua segue un tetto solo se collegata: scollegala con none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "La faccia supera gli 80°: un sistema a facciata continua giace su una faccia di 80° al massimo.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "La faccia non ha un bordo orizzontale da cui salire: disegna invece il contorno del sistema.",
+  "A grid turns −90° to 90°.": "Una griglia ruota da −90° a 90°.",
+  "Which members?": "Quali profili?",
+  "A profile needs a width and a depth.": "Un profilo ha bisogno di una larghezza e di una profondità.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Una facciata continua sale fino a un tetto o a un corpo sopra, non fino a un muro.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

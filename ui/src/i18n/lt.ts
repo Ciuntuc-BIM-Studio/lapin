@@ -16640,6 +16640,26 @@ export const LT: Record<string, string> = {
   "Every open clash is in a kept group already.": "Kiekvienas atviras susidūrimas jau yra išsaugotoje grupėje.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Siūlyti įrankius', 'On the floating toolbar': 'Slankiojoje juostoje', 'Near the cursor when something is selected': 'Prie žymeklio, kai kas nors pasirinkta', 'Forget what it learned': 'Pamiršti išmoktą', 'What you press next, counted on this computer only; nothing is sent.': 'Ką spausite toliau, skaičiuojama tik šiame kompiuteryje; niekas nesiunčiama.', 'Suggested from what you did before': 'Pasiūlyta pagal tai, ką darėte anksčiau', 'Suggested tools': 'Siūlomi įrankiai',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Fasadinė sistema ant paviršiaus",
+  "Curtain system members": "Fasadinės sistemos elementai",
+  "Grid angle": "Tinklelio kampas",
+  "Grid over the whole outline": "Tinklelis per visą kontūrą",
+  "Grid from the reference corner": "Tinklelis nuo atskaitos kampo",
+  "The grid laid over the outline's box again": "Tinklelis vėl per kontūro gaubiamąjį stačiakampį",
+  "The grid's lines counted from the reference edge's start, both ways": "Tinklelio linijos skaičiuojamos nuo atskaitos kraštinės pradžios, į abi puses",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Taip pat po kiekvienos n-tosios linijos išilgai nuolydžio elementų galais (0: tik kampai)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Prijungti prie stogo (Architektūra → Sujungimai) pasirinkus fasadinę sieną, tada stogą ar kūną virš jos",
+  "Detach": "Atjungti",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Čia savų angų turi tik grindys, lubos arba fasadinė sistema.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Lenkta fasadinė siena išlaiko savo viršų: kol kas stogą seka tik tiesi.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Fasadinė siena seka stogą tik prijungta: atjunkite ją su none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "Paviršius statesnis nei 80°: fasadinė sistema guli ant ne statesnio kaip 80° paviršiaus.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "Paviršius neturi horizontalios kraštinės, nuo kurios kiltų: verčiau nubrėžkite sistemos kontūrą.",
+  "A grid turns −90° to 90°.": "Tinklelis sukasi nuo −90° iki 90°.",
+  "Which members?": "Kurie elementai?",
+  "A profile needs a width and a depth.": "Profiliui reikia pločio ir gylio.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Fasadinė siena kyla iki stogo ar kūno virš jos, ne iki sienos.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

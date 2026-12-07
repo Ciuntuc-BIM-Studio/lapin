@@ -88,7 +88,7 @@ public static class CurtainGridCommands
             var dir = Dir(a);
             var cellKey = (string?)a["cell"];
             if (!(cellKey != null ? e.Allows(cellKey) : e.Unlocked)) throw Locked();
-            if (dir == "u" && CurtainWalls.ProfileOf(w) != null) throw new CommandException("Under a drawn boundary a line along is added once the boundary is flat again (stage 1): move a line instead.");
+            if (dir == "u" && CurtainWalls.ProfileOf(ctx.Model, w) != null) throw new CommandException("Under a drawn boundary a line along is added once the boundary is flat again (stage 1): move a line instead.");
             var at = Json.Number(a["at"]) is { } x && double.IsFinite(x) ? x : throw new CommandException("Where? Give at, from the start (along) or the base (up).");
             var (_, _, l) = CurtainWalls.LayoutOf(ctx.Model, w);
             var cell = cellKey != null ? CellsOf(l).FirstOrDefault(c => c.Key == cellKey) : null;
@@ -145,7 +145,7 @@ public static class CurtainGridCommands
             }
             else if (IsDivisionLine(label))
             {
-                if (dir == "u" && CurtainWalls.ProfileOf(w) != null) throw new CommandException("Under a drawn boundary a line along is removed once the boundary is flat again (stage 1).");
+                if (dir == "u" && CurtainWalls.ProfileOf(ctx.Model, w) != null) throw new CommandException("Under a drawn boundary a line along is removed once the boundary is flat again (stage 1).");
                 var (_, _, l) = CurtainWalls.LayoutOf(ctx.Model, w);
                 var (first, last) = CurtainGridEdits.Edges(dir);
                 var pos = dir == "u" ? l.U[Labels(l, dir).IndexOf(label)] : l.V[Labels(l, dir).IndexOf(label)];
@@ -155,7 +155,7 @@ public static class CurtainGridCommands
             }
             else
             {
-                if (dir == "u" && CurtainWalls.ProfileOf(w) != null) throw new CommandException("Under a drawn boundary a line along is removed once the boundary is flat again (stage 1).");
+                if (dir == "u" && CurtainWalls.ProfileOf(ctx.Model, w) != null) throw new CommandException("Under a drawn boundary a line along is removed once the boundary is flat again (stage 1).");
                 var (_, _, l) = CurtainWalls.LayoutOf(ctx.Model, w);
                 var (index, n) = RuleIndex(ctx.Model, w, l, dir, label);
                 var (first, last) = CurtainGridEdits.Edges(dir);
@@ -180,7 +180,7 @@ public static class CurtainGridCommands
             var (_, _, l) = CurtainWalls.LayoutOf(ctx.Model, w);
             var cells = Chosen(l, keys);
             var (i0, i1, j0, j1) = (cells.Min(c => c.I0), cells.Max(c => c.I1), cells.Min(c => c.J0), cells.Max(c => c.J1));
-            var profiled = CurtainWalls.ProfileOf(w) != null;
+            var profiled = CurtainWalls.ProfileOf(ctx.Model, w) != null;
             if (profiled && i0 != i1) throw new CommandException("Under a drawn boundary cells merge up and down in their bay (stage 1).");
             var gaps = e.Gaps.ToList();
             for (var i = i0 + 1; i <= i1; i++) for (var j = j0; j <= j1; j++) gaps.Add($"mullion:{l.UL(i)}:{l.VL(j)}");
@@ -335,7 +335,7 @@ public static class CurtainGridCommands
                     return (JsonNode)o;
                 }).ToArray());
             static JsonArray Poly(IEnumerable<(double U, double V)> pts) => new(pts.Select(p => (JsonNode)new JsonArray(Math.Round(p.U, 6), Math.Round(p.V, 6))).ToArray());
-            var profile = CurtainWalls.ProfileOf(w);
+            var profile = CurtainWalls.ProfileOf(q.Model, w, q.Services);
             // The wall's outline in elevation (forum topic 401): under a drawn boundary its base, then its top back from the end, so the
             // board draws the gable it is, not a rectangle; the cells above the last transom (panel:i:top) as the polygons they are.
             var outline = profile == null ? null : Poly(new[] { (0.0, 0.0), (c.Length, 0.0) }.Concat(Enumerable.Reverse(profile)));
@@ -459,7 +459,7 @@ public static class CurtainGridCommands
         var spec = CurtainWalls.SpecOf(m, w);
         var grid = dir == "u" ? spec.U : spec.V;
         var rule = grid.Lines(Extent(l, dir));
-        if (dir == "u" && CurtainWalls.ProfileOf(w) != null)
+        if (dir == "u" && CurtainWalls.ProfileOf(m, w) != null)
         {
             var e = CurtainGridEdits.Of(w);
             var axis = GridAxis.Resolve("u", grid, Extent(l, dir), e.U, spec.Mullion.Width * 1.01, adds: false);

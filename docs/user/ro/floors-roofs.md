@@ -307,6 +307,12 @@ Elementele și panourile sunt tăiate după contur, deci și un triunghi sau un 
 
 În plan se desenează din corpul lui: ce taie planul de secțiune (stâlpii unei pergole) ca tăiat, ce e deasupra ca deasupra planului, întrerupt, cu o săgeată în sus pe pantă și panta ei. Secțiunile îi taie elementele și panourile așa cum sunt.
 
+**Cadrul propriu al grilei, goluri, arce, stâlpi și elemente.** **Unghiul rețelei** din proprietăți rotește grila în plan (la 90° elementele de pe pantă merg de-a lungul laturii de referință); **Rețea de la colțul de referință** numără liniile grilei de la începutul laturii de referință, în ambele sensuri (`mullion:0`, `mullion:-1`…), așa că un pas fix își păstrează ritmul de la acel colț când conturul se schimbă, iar **Rețea pe tot conturul** o întinde din nou peste contur. Laturile pot fi arce (Space la desenare, sau mânerele), împărțite în coarde după aceeași regulă, cu profilele de contur numite după latură (`edge:2`, `edge:2.1`…). **Gol în contur** cu sistemul cortină selectat îi taie un gol: celulele de acolo sunt lăsate deoparte, iar golul e încadrat de profile de contur proprii. În **Sisteme cortină…**, lângă **Stâlpi la colțuri**, un număr pune stâlpi și sub capetele elementelor de pe fiecare a n-a linie pe pantă; vârful stâlpului urmează panta. Elementele alese primesc un profil sau o așezare (o rotire) proprie cu `architecture.setCurtainSystemMembers` (Python și puntea MCP), după cheie sau după rol.
+
+**Pe o față.** **Sistem cortină pe o față** îl așază pe fața pe care dai clic: planul unui acoperiș, fața de sus a unei plăci, fața plană a unui solid. Conturul și golurile lui sunt copiate în plan, panta este a feței, planul urcă de la latura orizontală a feței, iar elementele stau pe față. E copiat o dată: nu urmează fața când aceasta se schimbă.
+
+![Un acoperiș vitrat așezat pe panta unui acoperiș în două ape, aleasă cu clic](shots/curtain-system-on-face-3d.webp)
+
 ![Sisteme cortină…: o pergolă cu lamele din șablon, dispunerea ei în plan](shots/curtain-system-dialog.webp)
 
 ![Un acoperiș vitrat într-o apă lângă casă și o pergolă cu lamele, în 3D](shots/curtain-system-3d.webp)

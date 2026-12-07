@@ -16650,6 +16650,26 @@ export const RU: Record<string, string> = {
   "Every open clash is in a kept group already.": "Каждая открытая коллизия уже в сохранённой группе.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Предлагать инструменты', 'On the floating toolbar': 'На плавающей панели', 'Near the cursor when something is selected': 'Возле курсора, когда что-то выбрано', 'Forget what it learned': 'Забыть выученное', 'What you press next, counted on this computer only; nothing is sent.': 'Что вы нажимаете дальше, считается только на этом компьютере; ничего не отправляется.', 'Suggested from what you did before': 'Предложено по тому, что вы делали раньше', 'Suggested tools': 'Предложенные инструменты',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Система светопрозрачных конструкций на грани",
+  "Curtain system members": "Элементы системы светопрозрачных конструкций",
+  "Grid angle": "Угол сетки",
+  "Grid over the whole outline": "Сетка по всему контуру",
+  "Grid from the reference corner": "Сетка от опорного угла",
+  "The grid laid over the outline's box again": "Сетка снова по габариту контура",
+  "The grid's lines counted from the reference edge's start, both ways": "Линии сетки отсчитываются от начала опорной кромки в обе стороны",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Также под концами элементов на каждой n-й линии вдоль уклона (0: только углы)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Присоединить к крыше (Архитектура → Соединения) с выбранным витражом, затем крышу или тело над ним",
+  "Detach": "Отсоединить",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Здесь собственные отверстия есть только у перекрытия, потолка или системы светопрозрачных конструкций.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Криволинейный витраж сохраняет собственный верх: пока за крышей следует только прямой.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Витраж следует за крышей, только когда присоединён: отсоедините его с none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "Грань круче 80°: система лежит на грани не круче 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "У грани нет горизонтальной кромки, от которой подниматься: нарисуйте контур системы.",
+  "A grid turns −90° to 90°.": "Сетка поворачивается от −90° до 90°.",
+  "Which members?": "Какие элементы?",
+  "A profile needs a width and a depth.": "Профилю нужны ширина и глубина.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Витраж поднимается до крыши или тела над ним, а не до стены.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

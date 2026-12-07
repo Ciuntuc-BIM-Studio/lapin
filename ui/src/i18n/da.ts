@@ -10492,6 +10492,26 @@ export const DA: Record<string, string> = {
   "Every open clash is in a kept group already.": "Hver åben kollision er allerede i en gemt gruppe.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Foreslå værktøjer', 'On the floating toolbar': 'På den flydende værktøjslinje', 'Near the cursor when something is selected': 'Ved markøren, når noget er valgt', 'Forget what it learned': 'Glem det lærte', 'What you press next, counted on this computer only; nothing is sent.': 'Hvad du trykker på næste gang, talt kun på denne computer; intet sendes.', 'Suggested from what you did before': 'Foreslået ud fra det, du gjorde før', 'Suggested tools': 'Foreslåede værktøjer',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Glassystem på en flade",
+  "Curtain system members": "Glassystemets profiler",
+  "Grid angle": "Gittervinkel",
+  "Grid over the whole outline": "Gitter over hele konturen",
+  "Grid from the reference corner": "Gitter fra referencehjørnet",
+  "The grid laid over the outline's box again": "Gitteret lagt over konturens boks igen",
+  "The grid's lines counted from the reference edge's start, both ways": "Gitterets linjer talt fra referencekantens start, begge veje",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Også under enderne af profilerne på hver n-te linje op ad hældningen (0: kun hjørnerne)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Fastgør til tag (Arkitektur → Samlinger) med glasfacaden valgt, derefter taget eller legemet over den",
+  "Detach": "Frigør",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Kun et gulv, et loft eller et glassystem har egne huller her.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "En buet glasfacade beholder sin egen top: indtil videre følger kun en lige et tag.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "En glasfacade følger kun et tag, når den er fastgjort: frigør den med none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "Fladen er stejlere end 80°: et glassystem ligger på en flade på højst 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "Fladen har ingen vandret kant at stige fra: tegn glassystemets kontur i stedet.",
+  "A grid turns −90° to 90°.": "Et gitter drejes −90° til 90°.",
+  "Which members?": "Hvilke profiler?",
+  "A profile needs a width and a depth.": "En profil skal have en bredde og en dybde.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "En glasfacade rejser sig til et tag eller et legeme over den, ikke til en væg.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

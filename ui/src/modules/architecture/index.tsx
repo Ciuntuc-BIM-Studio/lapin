@@ -58,7 +58,7 @@ import { UnderStairDialog, openUnderStair } from './UnderStairDialog';
 import { UnderStairSection } from './UnderStairSection';
 import { dirOf, footFromTop } from './stairPlacement';
 import { CurtainWallSection } from './CurtainWallSection';
-import { CURTAIN_SYSTEM, CurtainSystemSection, curtainSystem, curtainSystemTypes } from './CurtainSystems';
+import { CURTAIN_SYSTEM, CurtainSystemSection, curtainSystem, curtainSystemOnFace, curtainSystemTypes } from './CurtainSystems';
 import { curtainBase, curtainGridGrips, curtainLineArgs, otherSide, setCurtainLine, useCurtainLine, type CurtainLine } from './curtainGrid';
 import { RoomSection, RoomViewSection } from './RoomSection';
 import { roomGrips, roomRefs } from './rooms';
@@ -633,7 +633,7 @@ const attachRoof: ToolDef = {
   id: 'architecture.attachRoof', label: 'Attach to roof', icon: AttachRoofIcon, shortcut: 'AR',
   gesture: { kind: 'pick', types: ['IfcRoof', 'IfcSlab', 'IfcBeam', 'IfcBuildingElementProxy', 'IfcCovering', 'IfcPlate', 'IfcMember', 'IfcBuildingElementPart', 'IfcStair', 'IfcRamp', 'IfcFooting', 'IfcColumn', 'IfcRailing'] },
   complete: async ({ entity }) => {
-    const ids = useUi.getState().selected.filter((id) => useSession.getState().nodes.get(id)?.type === 'IfcWall');
+    const ids = useUi.getState().selected.filter((id) => ['IfcWall', 'IfcCurtainWall'].includes(useSession.getState().nodes.get(id)?.type ?? ''));
     if (!entity) return;
     if (!ids.length) { notify('Select the walls first, then click the roof, or any body over them, they go up to.'); return; }
     await execute('architecture.attachToRoof', { ids, roofIds: [entity.id] });
@@ -645,7 +645,7 @@ const attachRoof: ToolDef = {
 const detachRoof: ToolDef = {
   id: 'architecture.detachRoof', label: 'Detach from roof', icon: DetachRoofIcon,
   run: () => {
-    const ids = useUi.getState().selected.filter((id) => useSession.getState().nodes.get(id)?.type === 'IfcWall');
+    const ids = useUi.getState().selected.filter((id) => ['IfcWall', 'IfcCurtainWall'].includes(useSession.getState().nodes.get(id)?.type ?? ''));
     if (!ids.length) { notify('Select the walls to detach from the roof.'); return; }
     void execute('architecture.detachFromRoof', { ids }).then(() => { if (!useSession.getState().error) notify(`${ids.length} wall(s) keep their own height.`); });
   },
@@ -821,7 +821,7 @@ const outlineHolePart: ToolDef = {
     if (points.length < 3) return;
     const { selected } = useUi.getState();
     const host = selected.length === 1 ? useSession.getState().nodes.get(selected[0]) : undefined;
-    const id = host && (host.type === 'IfcSlab' || host.type === 'LapinCeiling') ? host.id : undefined;
+    const id = host && (host.type === 'IfcSlab' || host.type === 'LapinCeiling' || host.type === CURTAIN_SYSTEM) ? host.id : undefined;
     await ctx.execute('architecture.addOutlineHole', { storeyId: ctx.storeyId, points: points.map((p) => [p.x, p.y]), ...(arcs ? { arcs } : {}), ...(ellipses ? { ellipses } : {}), ...(id ? { id } : {}) });
   },
 };
@@ -998,7 +998,7 @@ const architecture: LapinModule = {
   tabs: [{
     id: 'architecture', label: 'Architecture', order: 20, include: ['modify', 'groups', 'joins'],
     groups: [
-      { label: 'Build', tools: [wall, opening, slab, roof], small: [wallSecondaryTools, curtainWall, curtainFromLines, curtainSystem, roofConfigurator, downpipe, railing] },
+      { label: 'Build', tools: [wall, opening, slab, roof], small: [wallSecondaryTools, curtainWall, curtainFromLines, curtainSystem, curtainSystemOnFace, roofConfigurator, downpipe, railing] },
       { label: 'Types', tools: [buildingElementTypes] },
       // Sunshades (report #56): on a window, along a facade; their schedule.
       { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeSchedule, rollerShutterSchedule] },

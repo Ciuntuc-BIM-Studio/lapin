@@ -16672,6 +16672,26 @@ export const TH: Record<string, string> = {
   "Every open clash is in a kept group already.": "การชนกันที่เปิดอยู่ทุกรายการอยู่ในกลุ่มที่เก็บไว้แล้ว.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'แนะนำเครื่องมือ', 'On the floating toolbar': 'บนแถบเครื่องมือลอย', 'Near the cursor when something is selected': 'ใกล้เคอร์เซอร์เมื่อเลือกบางสิ่ง', 'Forget what it learned': 'ลืมสิ่งที่เรียนรู้', 'What you press next, counted on this computer only; nothing is sent.': 'สิ่งที่คุณกดต่อไป นับเฉพาะในคอมพิวเตอร์เครื่องนี้ ไม่มีการส่งข้อมูลใด ๆ.', 'Suggested from what you did before': 'แนะนำจากสิ่งที่คุณทำมาก่อน', 'Suggested tools': 'เครื่องมือที่แนะนำ',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "ระบบผนังม่านกระจกบนผิวหน้า",
+  "Curtain system members": "ชิ้นส่วนของระบบผนังม่านกระจก",
+  "Grid angle": "มุมกริด",
+  "Grid over the whole outline": "กริดทั่วทั้งเส้นขอบ",
+  "Grid from the reference corner": "กริดจากมุมอ้างอิง",
+  "The grid laid over the outline's box again": "กริดวางบนกรอบของเส้นขอบอีกครั้ง",
+  "The grid's lines counted from the reference edge's start, both ways": "เส้นกริดนับจากจุดเริ่มของขอบอ้างอิง ทั้งสองทาง",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "ใต้ปลายชิ้นส่วนบนทุกเส้นที่ n ตามแนวลาดด้วย (0: เฉพาะมุม)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "ยึดกับหลังคา (สถาปัตยกรรม → การต่อ) โดยเลือกผนังม่านกระจกไว้ แล้วเลือกหลังคาหรือวัตถุด้านบน",
+  "Detach": "ปลด",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "ที่นี่มีเพียงพื้น ฝ้า หรือระบบผนังม่านกระจกที่มีช่องของตัวเอง.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "ผนังม่านกระจกโค้งคงยอดของตัวเองไว้: ขณะนี้มีเพียงผนังตรงที่ตามหลังคา.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "ผนังม่านกระจกตามหลังคาเมื่อยึดไว้เท่านั้น: ปลดด้วย none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "ผิวหน้าชันเกิน 80°: ระบบผนังม่านกระจกวางบนผิวหน้าได้ไม่เกิน 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "ผิวหน้าไม่มีขอบแนวราบให้ยกขึ้น: ให้วาดเส้นขอบของระบบแทน.",
+  "A grid turns −90° to 90°.": "กริดหมุนได้ −90° ถึง 90°.",
+  "Which members?": "ชิ้นส่วนใด?",
+  "A profile needs a width and a depth.": "โปรไฟล์ต้องมีความกว้างและความลึก.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "ผนังม่านกระจกยกขึ้นถึงหลังคาหรือวัตถุด้านบน ไม่ใช่ถึงผนัง.",
 };
 
 /** Phrases with a number or a name in them. */

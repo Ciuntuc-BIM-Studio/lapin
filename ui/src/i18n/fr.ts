@@ -10459,6 +10459,26 @@ export const FR: Record<string, string> = {
   "Every open clash is in a kept group already.": "Chaque conflit ouvert est déjà dans un groupe conservé.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Suggérer des outils', 'On the floating toolbar': 'Sur la barre flottante', 'Near the cursor when something is selected': 'Près du curseur quand quelque chose est sélectionné', 'Forget what it learned': 'Oublier ce qui a été appris', 'What you press next, counted on this computer only; nothing is sent.': 'Ce que vous utilisez ensuite, compté uniquement sur cet ordinateur ; rien n’est envoyé.', 'Suggested from what you did before': 'Suggérés d’après ce que vous avez fait avant', 'Suggested tools': 'Outils suggérés',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Système de mur-rideau sur une face",
+  "Curtain system members": "Profils du système de mur-rideau",
+  "Grid angle": "Angle de la trame",
+  "Grid over the whole outline": "Trame sur tout le contour",
+  "Grid from the reference corner": "Trame depuis l’angle de référence",
+  "The grid laid over the outline's box again": "La trame de nouveau sur la boîte du contour",
+  "The grid's lines counted from the reference edge's start, both ways": "Les lignes de la trame comptées depuis le début du bord de référence, dans les deux sens",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Aussi sous les extrémités des profils de chaque n-ième ligne dans le sens de la pente (0 : les angles seulement)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Attacher au toit (Architecture → Jonctions) avec le mur-rideau sélectionné, puis le toit ou le corps au-dessus",
+  "Detach": "Détacher",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Ici, seuls un plancher, un plafond ou un système de mur-rideau ont leurs propres trous.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Un mur-rideau courbe garde son propre haut : pour l’instant seul un mur droit suit un toit.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Un mur-rideau ne suit un toit que s’il y est attaché : détachez-le avec none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "La face dépasse 80° : un système de mur-rideau se pose sur une face de 80° au plus.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "La face n’a pas de bord horizontal d’où monter : dessinez plutôt le contour du système.",
+  "A grid turns −90° to 90°.": "Une trame tourne de −90° à 90°.",
+  "Which members?": "Quels profils ?",
+  "A profile needs a width and a depth.": "Un profil a besoin d’une largeur et d’une profondeur.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Un mur-rideau monte jusqu’à un toit ou un corps au-dessus, pas jusqu’à un mur.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

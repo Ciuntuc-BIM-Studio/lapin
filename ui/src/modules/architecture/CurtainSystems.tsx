@@ -54,6 +54,21 @@ export const curtainSystem: ToolDef = {
     await ctx.execute('architecture.addCurtainSystem', { storeyId: ctx.storeyId, points: points.map((p) => [p.x, p.y]), refEdge: 0, pitch, baseHeight, ...(typeId ? { typeId } : {}) });
   },
 };
+/**
+ * A curtain system on a face (S6): click a roof plane, a floor's top or a solid's flat face; the face's outline and holes, its pitch,
+ * its level edge are copied, the members set on it. Copied once: it does not follow the face when that changes.
+ */
+export const curtainSystemOnFace: ToolDef = {
+  id: 'architecture.curtainSystemOnFace', label: 'Curtain system on a face', icon: CurtainWallIcon,
+  gesture: { kind: 'face', types: ['*'] },
+  complete: async ({ entity, face, points }, ctx) => {
+    if (!entity) return;
+    const at = face?.point ?? (points[0] ? [points[0].x, points[0].y] : null);
+    if (!at) return;
+    const typeId = useUi.getState().curtainSystemTypeId;
+    await ctx.execute('architecture.addCurtainSystemOnFace', { hostId: entity.id, x: at[0], y: at[1], ...(typeId ? { typeId } : {}) });
+  },
+};
 export const curtainSystemTypes: ToolDef = { id: 'architecture.curtainSystemTypes', label: 'Curtain systems', icon: Settings2, run: () => useUi.setState({ dialog: 'curtainSystems' }) };
 
 /** A curtain system in the inspector: its type (and the configurator), which edge it rises from, its use. */
@@ -77,9 +92,14 @@ export function CurtainSystemSection({ node }: { node: NodeDto }) {
         </span>
       </label>
       {node.editable && edges > 2 && (
-        <span className="row" style={{ gap: 6 }}>
+        <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
           <button type="button" className="btn" data-action="curtain-system-edge" title="The plane rises from the next edge of the outline"
             onClick={() => void execute('architecture.updateCurtainSystem', { id: node.id, refEdge: (refEdge + 1) % edges })}>Next reference edge</button>
+          {Array.isArray(node.props.gridOrigin)
+            ? <button type="button" className="btn" data-action="curtain-system-origin" title="The grid laid over the outline's box again"
+                onClick={() => void execute('architecture.updateCurtainSystem', { id: node.id, gridOrigin: null })}>Grid over the whole outline</button>
+            : <button type="button" className="btn" data-action="curtain-system-origin" title="The grid's lines counted from the reference edge's start, both ways"
+                onClick={() => { const c = node.props.contour as number[][]; void execute('architecture.updateCurtainSystem', { id: node.id, gridOrigin: c[refEdge] }); }}>Grid from the reference corner</button>}
         </span>
       )}
       <dl className="fields">
@@ -95,7 +115,7 @@ const USE_LABELS: Record<string, string> = { glazing: 'Glazing (a roof in IFC)',
 interface Grid { mode: 'count' | 'spacing' | 'max' | 'offsets'; count?: number; spacing?: number; justify?: string; [k: string]: unknown }
 interface Section { width: number; depth: number; [k: string]: unknown }
 interface Spec { u: Grid; v: Grid; mullion: Section; transom: Section; edge: boolean; panel: { thickness: number; kind: string }; [k: string]: unknown }
-interface System { use: string; join: string; grid: string; panel: string; louvre?: number; posts?: { size: number } | null }
+interface System { use: string; join: string; grid: string; panel: string; louvre?: number; posts?: { size: number; every?: number } | null }
 interface Preset { id: string; name: string; spec: Spec; system: System; pitch: number }
 interface Preview { problem?: string | null; pieces?: { role: string; key: string; points: [number, number][] }[] }
 
@@ -240,7 +260,9 @@ export function CurtainSystemDialog() {
               <label className="field-line"><span className="eyebrow">Posts at the corners</span>
                 <span className="row" style={{ gap: 4 }}>
                   <input type="checkbox" checked={!!system.posts} onChange={(e) => sys({ posts: e.target.checked ? { size: 0.12 } : null })} />
-                  {system.posts && <LengthField metres={system.posts.size} min={0.02} style={{ width: 72 }} onCommit={(m) => { if (m != null) sys({ posts: { size: m } }); }} />}
+                  {system.posts && <LengthField metres={system.posts.size} min={0.02} style={{ width: 72 }} onCommit={(m) => { if (m != null) sys({ posts: { ...system.posts, size: m } }); }} />}
+                  {system.posts && <NumberField value={system.posts.every ?? 0} min={0} max={100} style={{ width: 56 }} testId="curtain-system-post-every"
+                    title="Also under the ends of the members on every n-th line up the slope (0: the corners only)" onCommit={(n) => { if (system.posts) sys({ posts: { ...system.posts, every: Math.max(0, Math.round(n ?? 0)) } }); }} />}
                 </span>
               </label>
             </div>

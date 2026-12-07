@@ -2,7 +2,7 @@
 
 Asked on the forum, topic 332: *"Will there be an option to attach the top of curtain walls to the roof?"*
 
-**Status: designed 02.12.2026, not started; awaiting the user's answers (end of this page).** This is stage A9 of docs/plan-attach-to.md ("curtain walls following `WallTops.Profile` live", 1.5 days there). The estimate there covered only the profile. This plan also covers what the grid, the keys, the host-wall cut and the tools need.
+**Status: designed 02.12.2026; C1, C3 and the parts of C2 that keep every key (the host wall's cut under the boundary, quantities) built 07.12.2026 (decisions 1494–1495) with the recommended answers to questions 1–4 (open to Ionuț's change). Not done: C2's stable bend keys and their `IProjectUpgrade` (question 6, it changes existing GlobalIds: waits for Ionuț's agreement), the snapped profile capped by the true one, C4–C6. Quantities read the roofs only (no services there), not other bodies; the attach messages still say "wall(s)".** This is stage A9 of docs/plan-attach-to.md ("curtain walls following `WallTops.Profile` live", 1.5 days there). The estimate there covered only the profile. This plan also covers what the grid, the keys, the host-wall cut and the tools need.
 
 ## What exists today
 

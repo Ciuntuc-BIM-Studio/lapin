@@ -281,6 +281,12 @@ Under a boundary drawn with **Profile…** a door goes into a trimmed cell where
 
 ![A window at its own sill in a curtain wall cell, a transom and glass under and over it](shots/curtain-window.webp)
 
+### A curtain wall under a roof
+
+A curtain wall can follow a roof as a wall does: select it, then **Attach to roof** (Architecture → Joins) and click the roof, or any body over it (a solid, a slab, a beam). Its boundary is then the roof's underside along both faces of its deepest member, the lower winning, so nothing passes through a slope that falls across it: a grid line under the ridge, the panels clipped to the slopes, sloped head members, mullions cut to the slope. It is worked out on every change, so it follows when the roof does, and its pieces keep their names. Its own drawn boundary (**Profile…**) still counts: the lower of the two wins. **Detach from roof**, or **Detach** in its properties under **Top under a roof**, puts it back at its own height; if the roof is deleted it stands at its own height and says so. A curtain wall that was never attached is as it was, under a roof or not; only straight ones follow a roof for now. Set in a wall, it cuts the wall under its boundary only, so no hole is left above the slopes.
+
+![A curtain wall attached to a gable roof: its panels, mullions and heads follow the slopes](shots/curtain-wall-attach-3d.webp)
+
 ### A curtain wall's reference line
 
 A curtain wall is drawn on a line, as a wall is. In the **Curtain wall** tool's bar choose it before the first click: **Centre** (its axis, as before), **Exterior face** or **Interior face** (the outer or inner face of its deepest member; the exterior is its right as you draw), or **Offset from the centre** with the distance beside it (positive to the left as you draw). <kbd>Space</kbd> or **Other side (Space)** puts the same line on the other side. The curtain wall keeps the line: its grips stand on it, it snaps by it, and when its type changes (deeper mullions) it grows round the line, which stays where you drew it. **Reference line** in its properties changes the line later without moving the wall. **Flip**, beside **Profile…** (or the arrow across it in a plan), turns it so the outside of the building is on the other side: its members' offsets, profiles and panels go with it and its doors open to the other face; one that keeps a face as its line turns round that line. **Profile…** is the same whatever the line. Curtain walls made before keep their centre.

@@ -16616,6 +16616,26 @@ export const EL: Record<string, string> = {
   "Every open clash is in a kept group already.": "Κάθε ανοιχτή σύγκρουση βρίσκεται ήδη σε διατηρημένη ομάδα.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Πρόταση εργαλείων', 'On the floating toolbar': 'Στη μετακινούμενη γραμμή', 'Near the cursor when something is selected': 'Δίπλα στον δρομέα όταν κάτι είναι επιλεγμένο', 'Forget what it learned': 'Ξεχνάει ό,τι έμαθε', 'What you press next, counted on this computer only; nothing is sent.': 'Αυτό που πατάτε στη συνέχεια, μετρημένο μόνο σε αυτόν τον υπολογιστή· δεν στέλνεται τίποτα.', 'Suggested from what you did before': 'Προτεινόμενα από όσα κάνατε πριν', 'Suggested tools': 'Προτεινόμενα εργαλεία',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Σύστημα υαλοπετάσματος σε όψη",
+  "Curtain system members": "Μέλη συστήματος υαλοπετάσματος",
+  "Grid angle": "Γωνία καννάβου",
+  "Grid over the whole outline": "Κάνναβος σε όλο το περίγραμμα",
+  "Grid from the reference corner": "Κάνναβος από τη γωνία αναφοράς",
+  "The grid laid over the outline's box again": "Ο κάνναβος ξανά πάνω στο πλαίσιο του περιγράμματος",
+  "The grid's lines counted from the reference edge's start, both ways": "Οι γραμμές του καννάβου μετρημένες από την αρχή της ακμής αναφοράς, προς τις δύο κατευθύνσεις",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Και κάτω από τα άκρα των μελών σε κάθε ν-οστή γραμμή κατά την κλίση (0: μόνο οι γωνίες)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Σύνδεση με στέγη (Αρχιτεκτονική → Συνδέσεις) με επιλεγμένο το υαλοπέτασμα, μετά τη στέγη ή το σώμα από πάνω",
+  "Detach": "Αποσύνδεση",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Μόνο ένα δάπεδο, μια οροφή ή ένα σύστημα υαλοπετάσματος έχει εδώ δικές του οπές.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Ένα καμπύλο υαλοπέτασμα κρατά τη δική του κορυφή: προς το παρόν μόνο ένα ευθύγραμμο ακολουθεί στέγη.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Ένα υαλοπέτασμα ακολουθεί στέγη μόνο όταν είναι συνδεδεμένο: αποσυνδέστε το με none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "Η όψη είναι πιο απότομη από 80°: ένα σύστημα υαλοπετάσματος βρίσκεται σε όψη έως 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "Η όψη δεν έχει οριζόντια ακμή για να ανυψωθεί: σχεδιάστε αντί αυτού το περίγραμμα του συστήματος.",
+  "A grid turns −90° to 90°.": "Ένας κάνναβος στρέφεται από −90° έως 90°.",
+  "Which members?": "Ποια μέλη?",
+  "A profile needs a width and a depth.": "Ένα προφίλ χρειάζεται πλάτος και βάθος.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Ένα υαλοπέτασμα υψώνεται ως στέγη ή σώμα από πάνω του, όχι ως τοίχο.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

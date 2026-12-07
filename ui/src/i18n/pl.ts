@@ -10497,6 +10497,26 @@ export const PL: Record<string, string> = {
   "Every open clash is in a kept group already.": "Każda otwarta kolizja jest już w zachowanej grupie.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Sugeruj narzędzia', 'On the floating toolbar': 'Na pływającym pasku', 'Near the cursor when something is selected': 'Przy kursorze, gdy coś jest zaznaczone', 'Forget what it learned': 'Zapomnij, czego się nauczył', 'What you press next, counted on this computer only; nothing is sent.': 'To, co naciskasz dalej, liczone tylko na tym komputerze; nic nie jest wysyłane.', 'Suggested from what you did before': 'Podpowiedziane na podstawie tego, co robiłeś wcześniej', 'Suggested tools': 'Sugerowane narzędzia',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "System fasady na powierzchni",
+  "Curtain system members": "Elementy systemu fasady",
+  "Grid angle": "Kąt siatki",
+  "Grid over the whole outline": "Siatka na całym obrysie",
+  "Grid from the reference corner": "Siatka od narożnika odniesienia",
+  "The grid laid over the outline's box again": "Siatka znów na prostokącie obrysu",
+  "The grid's lines counted from the reference edge's start, both ways": "Linie siatki liczone od początku krawędzi odniesienia, w obie strony",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Także pod końcami elementów co n-tej linii wzdłuż spadku (0: tylko narożniki)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Dołącz do dachu (Architektura → Połączenia) z zaznaczoną fasadą, potem dach lub bryłę nad nią",
+  "Detach": "Odłącz",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Tu własne otwory ma tylko strop, sufit lub system fasady.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Łukowa fasada zachowuje własną górę: na razie dach śledzi tylko prosta.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Fasada śledzi dach tylko po dołączeniu: odłącz ją z none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "Powierzchnia jest bardziej stroma niż 80°: system fasady leży na powierzchni do 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "Powierzchnia nie ma poziomej krawędzi, od której by się wznosiła: narysuj zamiast tego obrys systemu.",
+  "A grid turns −90° to 90°.": "Siatka obraca się od −90° do 90°.",
+  "Which members?": "Które elementy?",
+  "A profile needs a width and a depth.": "Profil potrzebuje szerokości i głębokości.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Fasada sięga do dachu lub bryły nad nią, nie do ściany.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

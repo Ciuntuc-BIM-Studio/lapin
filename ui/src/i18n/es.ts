@@ -10497,6 +10497,26 @@ export const ES: Record<string, string> = {
   "Every open clash is in a kept group already.": "Cada colisión abierta ya está en un grupo guardado.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Sugerir herramientas', 'On the floating toolbar': 'En la barra flotante', 'Near the cursor when something is selected': 'Junto al cursor cuando hay algo seleccionado', 'Forget what it learned': 'Olvidar lo aprendido', 'What you press next, counted on this computer only; nothing is sent.': 'Lo que pulsas a continuación, contado solo en este equipo; no se envía nada.', 'Suggested from what you did before': 'Sugeridas según lo que hiciste antes', 'Suggested tools': 'Herramientas sugeridas',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Sistema de muro cortina sobre una cara",
+  "Curtain system members": "Perfiles del sistema de muro cortina",
+  "Grid angle": "Ángulo de la retícula",
+  "Grid over the whole outline": "Retícula sobre todo el contorno",
+  "Grid from the reference corner": "Retícula desde la esquina de referencia",
+  "The grid laid over the outline's box again": "La retícula de nuevo sobre la caja del contorno",
+  "The grid's lines counted from the reference edge's start, both ways": "Las líneas de la retícula contadas desde el inicio del borde de referencia, en ambos sentidos",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "También bajo los extremos de los perfiles de cada n-ésima línea a lo largo de la pendiente (0: solo las esquinas)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Unir a cubierta (Arquitectura → Uniones) con el muro cortina seleccionado, después la cubierta o el cuerpo sobre él",
+  "Detach": "Separar",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Aquí solo un forjado, un techo o un sistema de muro cortina tiene huecos propios.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Un muro cortina curvo conserva su coronación: por ahora solo uno recto sigue una cubierta.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Un muro cortina sigue una cubierta solo si está unido: sepárelo con none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "La cara tiene más de 80°: un sistema de muro cortina se apoya en una cara de 80° como máximo.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "La cara no tiene un borde horizontal desde el que subir: dibuje el contorno del sistema en su lugar.",
+  "A grid turns −90° to 90°.": "Una retícula gira de −90° a 90°.",
+  "Which members?": "¿Qué perfiles?",
+  "A profile needs a width and a depth.": "Un perfil necesita un ancho y una profundidad.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Un muro cortina sube hasta una cubierta o un cuerpo sobre él, no hasta un muro.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

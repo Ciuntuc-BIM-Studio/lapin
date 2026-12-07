@@ -309,6 +309,12 @@ Members and panels are clipped to the outline, so a triangle or an L shape is fi
 
 In plan it is drawn from its body: what the plan's cut crosses (a pergola's posts) as cut, what is above it as overhead, dashed, with an arrow up the slope and its pitch. Sections cut its members and panels as they are.
 
+**The grid's own frame, holes, arcs, posts and members.** **Grid angle** in its properties turns the grid in the plane (90° runs the members up the slope along the reference edge instead); **Grid from the reference corner** counts the grid's lines from the reference edge's start, both ways (`mullion:0`, `mullion:-1`…), so a fixed spacing keeps its rhythm from that corner when the outline changes, and **Grid over the whole outline** lays it over the outline again. Its edges may be arcs (Space while drawing, or the grips), laid in chords by the one rule, their boundary members named by the edge (`edge:2`, `edge:2.1`…). **Hole in the outline** with the curtain system selected cuts a hole in it: the cells there are left out and the hole is framed by boundary members of its own. In **Curtain systems…**, beside **Posts at the corners**, a number puts posts also under the ends of the members on every n-th line up the slope; a post's top follows the slope. Chosen members take a profile or a place (a turn) of their own with `architecture.setCurtainSystemMembers` (Python and the MCP bridge), by their key or by role.
+
+**On a face.** **Curtain system on a face** puts one on a face you click: a roof's plane, a floor's top, a solid's flat face. Its outline and holes are copied in plan, its pitch is the face's, its plane rises from the face's level edge, and its members sit on the face. It is copied once: it does not follow the face when that changes.
+
+![A glazed roof laid on a gable roof's slope, picked](shots/curtain-system-on-face-3d.webp)
+
 ![Curtain systems…: a louvred pergola from its preset, its layout in plan](shots/curtain-system-dialog.webp)
 
 ![A glazed lean-to against the house and a louvred pergola, in 3D](shots/curtain-system-3d.webp)

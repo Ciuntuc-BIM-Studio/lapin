@@ -16650,6 +16650,26 @@ export const UK: Record<string, string> = {
   "Every open clash is in a kept group already.": "Кожна відкрита колізія вже в збереженій групі.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Пропонувати інструменти', 'On the floating toolbar': 'На плаваючій панелі', 'Near the cursor when something is selected': 'Біля курсора, коли щось вибрано', 'Forget what it learned': 'Забути вивчене', 'What you press next, counted on this computer only; nothing is sent.': 'Що ви натискаєте далі, рахується лише на цьому комп’ютері; нічого не надсилається.', 'Suggested from what you did before': 'Запропоновано за тим, що ви робили раніше', 'Suggested tools': 'Запропоновані інструменти',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Система світлопрозорих конструкцій на грані",
+  "Curtain system members": "Елементи системи світлопрозорих конструкцій",
+  "Grid angle": "Кут сітки",
+  "Grid over the whole outline": "Сітка по всьому контуру",
+  "Grid from the reference corner": "Сітка від опорного кута",
+  "The grid laid over the outline's box again": "Сітка знову по габариту контуру",
+  "The grid's lines counted from the reference edge's start, both ways": "Лінії сітки відлічуються від початку опорної кромки в обидва боки",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Також під кінцями елементів на кожній n-й лінії вздовж ухилу (0: лише кути)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Приєднати до даху (Архітектура → З'єднання) з вибраним вітражем, потім дах або тіло над ним",
+  "Detach": "Від'єднати",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Тут власні отвори мають лише перекриття, стеля або система світлопрозорих конструкцій.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Криволінійний вітраж зберігає власний верх: поки що за дахом слідує лише прямий.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Вітраж слідує за дахом, лише коли приєднаний: від'єднайте його з none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "Грань крутіша за 80°: система лежить на грані не крутішій за 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "Грань не має горизонтальної кромки, від якої підніматися: накресліть контур системи.",
+  "A grid turns −90° to 90°.": "Сітка повертається від −90° до 90°.",
+  "Which members?": "Які елементи?",
+  "A profile needs a width and a depth.": "Профілю потрібні ширина і глибина.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Вітраж піднімається до даху або тіла над ним, а не до стіни.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -16672,6 +16672,26 @@ export const SV: Record<string, string> = {
   "Every open clash is in a kept group already.": "Varje öppen kollision finns redan i en sparad grupp.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Föreslå verktyg', 'On the floating toolbar': 'I det flytande verktygsfältet', 'Near the cursor when something is selected': 'Vid markören när något är markerat', 'Forget what it learned': 'Glöm det som lärts', 'What you press next, counted on this computer only; nothing is sent.': 'Vad du trycker på härnäst, räknat bara på den här datorn; inget skickas.', 'Suggested from what you did before': 'Föreslagna utifrån vad du gjort förut', 'Suggested tools': 'Föreslagna verktyg',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Glassystem på en yta",
+  "Curtain system members": "Glassystemets profiler",
+  "Grid angle": "Rutnätsvinkel",
+  "Grid over the whole outline": "Rutnät över hela konturen",
+  "Grid from the reference corner": "Rutnät från referenshörnet",
+  "The grid laid over the outline's box again": "Rutnätet lagt över konturens box igen",
+  "The grid's lines counted from the reference edge's start, both ways": "Rutnätets linjer räknade från referenskantens start, åt båda hållen",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Även under ändarna av profilerna på var n:te linje längs lutningen (0: endast hörnen)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Fäst vid tak (Arkitektur → Fogar) med glasfasaden markerad, sedan taket eller kroppen ovanför",
+  "Detach": "Lossa",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Här har bara ett bjälklag, ett innertak eller ett glassystem egna hål.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "En böjd glasfasad behåller sin egen överkant: än så länge följer bara en rak ett tak.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "En glasfasad följer ett tak bara när den är fäst: lossa den med none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "Ytan är brantare än 80°: ett glassystem ligger på en yta på högst 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "Ytan har ingen vågrät kant att stiga från: rita glassystemets kontur i stället.",
+  "A grid turns −90° to 90°.": "Ett rutnät vrids −90° till 90°.",
+  "Which members?": "Vilka profiler?",
+  "A profile needs a width and a depth.": "En profil behöver en bredd och ett djup.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "En glasfasad når upp till ett tak eller en kropp ovanför, inte till en vägg.",
 };
 
 /** Phrases with a number or a name in them. */

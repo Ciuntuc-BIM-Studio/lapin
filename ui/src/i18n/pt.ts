@@ -10495,6 +10495,26 @@ export const PT: Record<string, string> = {
   "Every open clash is in a kept group already.": "Cada conflito aberto já está em um grupo mantido.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Sugerir ferramentas', 'On the floating toolbar': 'Na barra flutuante', 'Near the cursor when something is selected': 'Junto ao cursor quando algo está selecionado', 'Forget what it learned': 'Esquecer o que aprendeu', 'What you press next, counted on this computer only; nothing is sent.': 'O que prime a seguir, contado apenas neste computador; nada é enviado.', 'Suggested from what you did before': 'Sugeridas pelo que fez antes', 'Suggested tools': 'Ferramentas sugeridas',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Sistema de fachada cortina sobre uma face",
+  "Curtain system members": "Perfis do sistema de fachada cortina",
+  "Grid angle": "Ângulo da grelha",
+  "Grid over the whole outline": "Grelha sobre todo o contorno",
+  "Grid from the reference corner": "Grelha a partir do canto de referência",
+  "The grid laid over the outline's box again": "A grelha de novo sobre a caixa do contorno",
+  "The grid's lines counted from the reference edge's start, both ways": "As linhas da grelha contadas a partir do início da aresta de referência, nos dois sentidos",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Também sob as extremidades dos perfis de cada n-ésima linha ao longo da inclinação (0: só os cantos)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Ligar à cobertura (Arquitetura → Ligações) com a fachada cortina selecionada, depois a cobertura ou o corpo por cima",
+  "Detach": "Desligar",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Aqui só um pavimento, um teto ou um sistema de fachada cortina tem furos próprios.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Uma fachada cortina curva mantém o seu topo: por agora só uma reta segue uma cobertura.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Uma fachada cortina só segue uma cobertura quando ligada: desligue-a com none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "A face tem mais de 80°: um sistema de fachada cortina assenta numa face de 80° no máximo.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "A face não tem aresta horizontal de onde subir: desenhe antes o contorno do sistema.",
+  "A grid turns −90° to 90°.": "Uma grelha roda de −90° a 90°.",
+  "Which members?": "Que perfis?",
+  "A profile needs a width and a depth.": "Um perfil precisa de uma largura e de uma profundidade.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Uma fachada cortina sobe até uma cobertura ou um corpo por cima, não até uma parede.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

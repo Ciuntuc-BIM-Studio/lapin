@@ -85,6 +85,16 @@ export function CurtainWallSection({ node }: { node: NodeDto }) {
             <dd><LengthField metres={kept.offset} testId="curtain-reference-offset" readOnly={!node.editable} onCommit={(m) => { if (m != null) setLine('offset', m); }} /></dd>
           </>
         )}
+        {/* Its top under a roof (forum topic 332): attached with Attach to roof, its panels, mullions and head following the slopes. */}
+        <dt title="Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it">Top under a roof</dt>
+        <dd>
+          {node.props.roofTop === 'attach'
+            ? <span className="row" style={{ gap: 6 }}>
+                <span data-no-i18n>{(Array.isArray(node.props.roofIds) ? (node.props.roofIds as string[]) : []).map((id) => nodes.get(id)?.name ?? id).join(', ')}</span>
+                {node.editable && <button type="button" className="btn small" data-action="curtain-detach-roof" onClick={() => void execute('architecture.detachFromRoof', { ids: sameKind(node) })}>Detach</button>}
+              </span>
+            : <span className="muted">none</span>}
+        </dd>
         <dt>Length</dt><dd className="num">{c ? lengthText(arcLength(c)) : '—'}</dd>
         <dt>Of its type</dt><dd className="num">{type ? relatedOf(model, type.id, 'IfcRelDefinesByType').length : 0}</dd>
         <dt>Doors</dt><dd className="num">{relatedOf(model, node.id, 'IfcRelAggregates').filter((d) => d.type === 'IfcDoor').length}</dd>

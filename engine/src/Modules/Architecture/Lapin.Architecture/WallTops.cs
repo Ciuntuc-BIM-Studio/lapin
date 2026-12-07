@@ -134,7 +134,8 @@ sealed class AttachedLinks : IDeletionFollowers
 {
     public void Deleting(ICommandContext ctx, IReadOnlySet<string> deleting)
     {
-        foreach (var wall in ctx.Model.OfClass(IfcClass.Wall).Where(w => !deleting.Contains(w.Id)).ToList())
+        // Walls, and curtain walls attached the same way (forum topic 332).
+        foreach (var wall in ctx.Model.OfClass(IfcClass.Wall).Concat(ctx.Model.OfClass(CurtainWalls.Class)).Where(w => !deleting.Contains(w.Id)).ToList())
         {
             if (WallTops.Named(wall) is not { } named || !named.Any(deleting.Contains)) continue;
             var attrs = wall.CloneAttrs();

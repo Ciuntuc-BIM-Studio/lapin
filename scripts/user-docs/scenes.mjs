@@ -19394,6 +19394,41 @@ export const scenes = [
     },
   },
   {
+    // A curtain wall attached to a gable roof (forum topic 332, decisions 1494-1495): the glazed gable's panels, mullions and heads
+    // following the slopes; and a glazed roof laid on the roof's other slope, picked (curtain systems S6, decision 1493).
+    id: 'curtain-wall-attach',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const outline = [[0, 0], [10, 0], [10, 6], [0, 6]];
+      for (let i = 1; i < 4; i++) {
+        const [a, b] = [outline[i], outline[(i + 1) % 4]];
+        if (i === 3) continue;
+        await t.cmd('architecture.addWall', { storeyId: s, x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
+      }
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 10, y2: 0 });
+      const roof = (await t.cmd('architecture.addRoof', { storeyId: s, points: outline })).id;
+      await t.cmd('architecture.updateRoof', { id: roof, attrs: { shape: 'gable', ridgeDirection: 'x', pitch: 35 } });
+      const cw = (await t.cmd('architecture.addCurtainWall', { storeyId: s, x1: 0, y1: 6, x2: 0, y2: 0, height: 3 })).id;
+      await t.ui({ view: 'plan', keyPlan: false, selection: cw, selected: [cw] });
+      await t.cmd('architecture.attachToRoof', { ids: [cw], roofIds: [roof] });
+      const after = (await t.nodes()).find((n) => n.id === cw);
+      t.expect(after.props.roofTop === 'attach', 'the curtain wall is attached to the roof');
+      const skylight = (await t.cmd('architecture.createCurtainSystemType', { preset: 'skylight' })).id;
+      const onFace = await t.cmd('architecture.addCurtainSystemOnFace', { hostId: roof, x: 6, y: 1.2, typeId: skylight });
+      t.expect(onFace.pitch > 30 && onFace.pitch < 40, 'the glazed roof lies on the slope it was laid on');
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.6, pitch: -0.3, distance: 19, target: { x: 3, y: 3, z: 3.5 } }, false));
+      await t.wait(1800);
+      await t.shot('curtain-wall-attach-3d', { of: '[data-testid=view3d]', pad: 0 });
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.85, pitch: -0.55, distance: 20, target: { x: 5, y: 2, z: 3.5 } }, false));
+      await t.wait(1500);
+      await t.shot('curtain-system-on-face-3d', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // Curtain systems (forum topics 345 and 332, decisions 1460-1467): the curtain wall's grid on a sloped plane drawn in plan (a
     // glazed lean-to against the house) and a louvred pergola from its preset in Curtain systems…, in 3D and in plan.
     id: 'curtain-system',

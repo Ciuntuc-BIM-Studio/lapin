@@ -418,7 +418,7 @@ public static class CurtainWalls
             new(PathCurve.Key, "Arc rise", "length"),
         ], "#9cc3e6"));
         r.Class(new(TypeClass, "Curtain wall type", [], "#9cc3e6", Kind: "type"));
-        r.Geometry(Class, (e, m, _) => Geometry(e, m));
+        r.Geometry(Class, (e, m, services) => Geometry(e, m, services));
         r.Quantities(Class, (e, g, m) => Quantities(e, g, m));
         // Over a wall (50): a curtain wall drawn in one cuts its way through it.
         r.Cutter(Class, 52, Envelope);
@@ -588,7 +588,7 @@ public static class CurtainWalls
             var w = Spatial.Require(q.Model, (string?)a["id"], Class);
             var spec = SpecOf(q.Model, w);
             var c = PathCurve.Of(w);
-            var profile = ProfileOf(w);
+            var profile = ProfileOf(q.Model, w, q.Services);
             var height = Math.Max(w.Num("height", Walls.DefaultHeight), profile?.Max(p => p.V) ?? 0);
             var layout = Layout(spec, c.Length, height, profile, CurtainGridEdits.Of(w));
             var own = w.Attrs[MemberStylesKey] as JsonObject;
@@ -622,7 +622,7 @@ public static class CurtainWalls
             if (keys.Count == 0) throw new CommandException("Which members?");
             var spec = SpecOf(ctx.Model, w);
             var c = PathCurve.Of(w);
-            var profile = ProfileOf(w);
+            var profile = ProfileOf(ctx.Model, w, ctx.Services);
             var layout = Layout(spec, c.Length, Math.Max(w.Num("height", Walls.DefaultHeight), profile?.Max(p => p.V) ?? 0), profile, CurtainGridEdits.Of(w));
             // By piece, by role, or (decision 1253, D4) every member of a further division (division:b).
             var known = layout.Pieces.Where(p => p.Role != "panel").Select(p => p.Key).Concat(["mullion", "transom"])
@@ -773,7 +773,7 @@ public static class CurtainWalls
         // The type's spec with the divisions of the edits tried (decision 1253), not the wall's as they are.
         var spec = edits.Applied(CurtainSpec.From(m.RelatingOf(w.Id, IfcClass.RelDefinesByType)?.Attrs["spec"]));
         var c = PathCurve.Of(w);
-        var profile = ProfileOf(w);
+        var profile = ProfileOf(m, w);
         return (spec, c, Layout(spec, c.Length, Math.Max(w.Num("height", Walls.DefaultHeight), profile?.Max(p => p.V) ?? 0), profile, edits));
     }
 
@@ -1015,6 +1015,35 @@ public static class CurtainWalls
         o = o.OrderBy(p => p.U).ToList();
         if (o[0].U > 1e-9) o.Insert(0, (0, o[0].V));
         if (o[^1].U < length - 1e-9) o.Add((length, o[^1].V));
+        return o;
+    }
+
+    /// <summary>
+    /// A curtain wall's boundary as built (forum topic 332, decision 1494): its own drawn one (<see cref="ProfileOf(Entity)"/>) and,
+    /// attached to roofs or bodies over it (<c>roofTop</c> attach, <c>roofIds</c>; missing is none for a curtain wall, so every one drawn
+    /// before stays as it was), their underside read as a wall's top is (<see cref="WallTops.Profile"/>) along both faces of its deepest
+    /// member, the lower winning, so nothing passes through a slope that falls across it. Derived on every ask, never stored. A curved
+    /// curtain wall keeps its own boundary (stage C4).
+    /// </summary>
+    public static List<(double U, double V)>? ProfileOf(IModelView m, Entity w, IServices? services = null)
+    {
+        var own = ProfileOf(w);
+        if (w.Str("roofTop") != "attach") return own;
+        var c = PathCurve.Of(w);
+        if (c.IsArc || c.Chord < 0.1) return own;
+        var (start, length) = (c.Start, c.Length);
+        var dir = (c.End - c.Start).Normalized();
+        var spec = SpecOf(m, w);
+        var depth = new[] { spec.Mullion.Depth, spec.Transom.Depth, spec.Boundary?.Depth ?? 0, spec.EdgeRails?.Depth ?? 0 }.Max();
+        var (z, height) = (Base(m, w), w.Num("height", Walls.DefaultHeight));
+        List<(double U, double V)>? Face(double y) => WallTops.Profile(w, new Roofs.RoofTop.WallAxis(start + dir.Perp * y, dir, length, z, height, depth), m, services);
+        var (a, b) = (Face(-depth / 2), Face(depth / 2));
+        var top = a == null ? b : b == null ? a : BodySampler.Merge(a, b);
+        if (top == null) return own;
+        var o = top.Select(p => (Math.Clamp(p.U, 0, length), Math.Max(p.V, 0.05))).ToList();
+        if (o.Count < 2) return own;
+        if (o[0].Item1 > 1e-9) o.Insert(0, (0, o[0].Item2));
+        if (o[^1].Item1 < length - 1e-9) o.Add((length, o[^1].Item2));
         return o;
     }
 
@@ -1322,18 +1351,21 @@ public static class CurtainWalls
         return grid.Further.FirstOrDefault(d => d.Id == id)?.Member is { } m ? m with { Place = m.Place ?? type.Place } : type;
     }
 
-    public static ElementGeometry Geometry(Entity w, IModelView m)
+    public static ElementGeometry Geometry(Entity w, IModelView m, IServices? services = null)
     {
         var c = PathCurve.Of(w);
         var height = w.Num("height", Walls.DefaultHeight);
         if (c.Chord < 0.1) return new ElementGeometry([], Diagnostics: ["The curtain wall has no length."]);
         var spec = SpecOf(m, w);
-        var profile = ProfileOf(w);
+        // Its boundary: its own drawn one and, attached to a roof or a body over it (forum topic 332), their underside, the lower winning.
+        var profile = ProfileOf(m, w, services);
         var z = Base(m, w);
         var grid = Layout(spec, c.Length, height, profile, CurtainGridEdits.Of(w));
         var problems = Fit(spec, grid, c.Length) is { } p ? new List<string> { p } : [];
         // The grid edits that cannot stand now (decision 1175): kept, and said.
         foreach (var waiting in grid.Waiting ?? []) problems.Add($"A grid edit waits: {waiting}");
+        // What its top is attached to (forum topic 332): gone, or a circle of attachments.
+        if ((w.Str("roofTop") == "attach" || w.Attrs[WallTops.GoneKey] != null) && WallTops.Problem(m, w, services) is { } attached) problems.Add(attached);
         // Flipped (decision 1174): out of the building is the axis' left.
         var side = CurtainReference.Side(w);
         // Its doors in their cells (report #133), with the glazing and framing round them.
@@ -1468,6 +1500,19 @@ public static class CurtainWalls
         // A curved one set in a wall (both its ends in the wall: forum topic 380, decision 1165): the wall between its ends goes
         // too, as it does under a straight one; its band and the segment between the arc and its chord, past the chord by the band.
         var footprint = c.IsArc && InWall(m, w, c) ? Segment(c, half) : c.Band(_ => 0, _ => c.Length, -half, half);
+        // Under a boundary (drawn, or a roof's: decision 1495), straight: the elevation under it, so no hole is left above a sloped top.
+        if (!c.IsArc && ProfileOf(m, w) is { } top)
+        {
+            var dir = (c.End - c.Start).Normalized();
+            var z0 = Base(m, w);
+            Vec3 At(double u, double v) { var q = c.Start + dir * u - dir.Perp * half; return new Vec3(q.X, q.Y, z0 + v); }
+            var ring = new List<Vec3> { At(0, 0), At(c.Length, 0) };
+            ring.AddRange(Enumerable.Reverse(top).Select(p => At(p.U, p.V)));
+            var clean = new List<Vec3>();
+            foreach (var q in ring) if (clean.Count == 0 || (q - clean[^1]).Length > 1e-9) clean.Add(q);
+            if (clean.Count > 3 && (clean[0] - clean[^1]).Length < 1e-9) clean.RemoveAt(clean.Count - 1);
+            if (Prism.Extrude(clean, null, new Vec3(dir.Perp.X, dir.Perp.Y, 0) * (2 * half), "curtain") is { } under) return under;
+        }
         return Prism.ExtrudeFootprint(footprint, Base(m, w), w.Num("height", Walls.DefaultHeight), "curtain");
     }
 
@@ -1548,7 +1593,7 @@ public static class CurtainWalls
         var c = PathCurve.Of(w);
         var height = w.Num("height", Walls.DefaultHeight);
         var spec = SpecOf(m, w);
-        var profile = ProfileOf(w);
+        var profile = ProfileOf(m, w);
         var layout = CurtainCells.Built(m, w, spec, Layout(spec, c.Length, height, profile, CurtainGridEdits.Of(w)), c, null);
         // Under a boundary: the height of its highest point, the side area under it.
         var gross = c.Length * height;

@@ -10451,6 +10451,26 @@ export const RO: Record<string, string> = {
   "Every open clash is in a kept group already.": "Fiecare coliziune deschisă e deja într-o grupă păstrată.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Sugerează unelte', 'On the floating toolbar': 'Pe bara plutitoare', 'Near the cursor when something is selected': 'Lângă cursor când ceva e selectat', 'Forget what it learned': 'Uită ce a învățat', 'What you press next, counted on this computer only; nothing is sent.': 'Ce apeși mai departe, numărat doar pe acest calculator; nu se trimite nimic.', 'Suggested from what you did before': 'Sugerate după ce ai făcut înainte', 'Suggested tools': 'Unelte sugerate',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Sistem cortină pe o față",
+  "Curtain system members": "Elementele sistemului cortină",
+  "Grid angle": "Unghiul rețelei",
+  "Grid over the whole outline": "Rețea pe tot conturul",
+  "Grid from the reference corner": "Rețea de la colțul de referință",
+  "The grid laid over the outline's box again": "Rețeaua din nou peste dreptunghiul conturului",
+  "The grid's lines counted from the reference edge's start, both ways": "Liniile rețelei numărate de la începutul laturii de referință, în ambele sensuri",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Și sub capetele elementelor de pe fiecare a n-a linie pe pantă (0: doar colțurile)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "Atașează la acoperiș (Arhitectură → Îmbinări) cu peretele cortină selectat, apoi acoperișul sau corpul de deasupra",
+  "Detach": "Detașează",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Aici doar o placă, un tavan sau un sistem cortină are goluri proprii.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Un perete cortină curb își păstrează propriul vârf: deocamdată doar unul drept urmează un acoperiș.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Un perete cortină urmează un acoperiș doar când e atașat: detașează-l cu none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "Fața e mai abruptă de 80°: un sistem cortină stă pe o față de cel mult 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "Fața nu are o latură orizontală de la care să urce: desenează în schimb conturul sistemului cortină.",
+  "A grid turns −90° to 90°.": "O rețea se rotește între −90° și 90°.",
+  "Which members?": "Care elemente?",
+  "A profile needs a width and a depth.": "Un profil are nevoie de o lățime și o adâncime.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Un perete cortină urcă până la un acoperiș sau un corp de deasupra, nu până la un perete.",
 };
 
 /** Phrases with a number or a name in them. */

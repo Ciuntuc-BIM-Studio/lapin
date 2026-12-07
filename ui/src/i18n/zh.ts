@@ -10489,6 +10489,26 @@ export const ZH: Record<string, string> = {
   "Every open clash is in a kept group already.": "每个未解决的碰撞都已在保留的组中。",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': '建议工具', 'On the floating toolbar': '在浮动工具栏上', 'Near the cursor when something is selected': '选中内容时在光标附近', 'Forget what it learned': '忘记已学内容', 'What you press next, counted on this computer only; nothing is sent.': '您接下来按的工具，仅在此电脑上统计；不会发送任何内容。', 'Suggested from what you did before': '根据您之前的操作建议', 'Suggested tools': '建议的工具',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "面上的幕墙系统",
+  "Curtain system members": "幕墙系统构件",
+  "Grid angle": "网格角度",
+  "Grid over the whole outline": "网格覆盖整个轮廓",
+  "Grid from the reference corner": "网格自参考角起",
+  "The grid laid over the outline's box again": "网格重新覆盖轮廓的外框",
+  "The grid's lines counted from the reference edge's start, both ways": "网格线自参考边起点向两侧计数",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "也在沿坡向每第 n 条线上构件的端部下方（0：仅角部）",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "选中幕墙后使用“连接到屋顶”（建筑 → 连接），再点击其上方的屋顶或实体",
+  "Detach": "分离",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "此处只有楼板、吊顶或幕墙系统有自己的洞口。",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "弧形幕墙保留自身顶部：目前只有直线幕墙可随屋顶。",
+  "A curtain wall follows a roof only when attached: detach it with none.": "幕墙只有在连接后才随屋顶：用 none 分离。",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "该面坡度超过 80°：幕墙系统只能放在不超过 80° 的面上。",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "该面没有可升起的水平边：请改为绘制幕墙系统的轮廓。",
+  "A grid turns −90° to 90°.": "网格可旋转 −90° 至 90°。",
+  "Which members?": "哪些构件？",
+  "A profile needs a width and a depth.": "型材需要宽度和深度。",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "幕墙升至其上方的屋顶或实体，而不是升至墙。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

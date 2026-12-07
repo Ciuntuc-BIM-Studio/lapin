@@ -10550,6 +10550,26 @@ export const LO: Record<string, string> = {
   "Every open clash is in a kept group already.": "ທຸກການຂັດກັນທີ່ເປີດຢູ່ໃນກຸ່ມທີ່ເກັບໄວ້ແລ້ວ.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'ແນະນຳເຄື່ອງມື', 'On the floating toolbar': 'ຢູ່ແຖບລອຍ', 'Near the cursor when something is selected': 'ໃກ້ຕົວຊີ້ເມື່ອເລືອກບາງຢ່າງ', 'Forget what it learned': 'ລືມສິ່ງທີ່ຮຽນຮູ້', 'What you press next, counted on this computer only; nothing is sent.': 'ສິ່ງທີ່ທ່ານກົດຕໍ່ໄປ, ນັບສະເພາະໃນຄອມພິວເຕີນີ້; ບໍ່ມີຫຍັງຖືກສົ່ງອອກ.', 'Suggested from what you did before': 'ແນະນຳຈາກສິ່ງທີ່ທ່ານເຮັດມາກ່ອນ', 'Suggested tools': 'ເຄື່ອງມືທີ່ແນະນຳ',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "ລະບົບຝາແກ້ວເທິງໜ້າ",
+  "Curtain system members": "ໂຄງຂອງລະບົບຝາແກ້ວ",
+  "Grid angle": "ມຸມຕາໜ່າງ",
+  "Grid over the whole outline": "ຕາໜ່າງທົ່ວເສັ້ນຂອບ",
+  "Grid from the reference corner": "ຕາໜ່າງຈາກມຸມອ້າງອີງ",
+  "The grid laid over the outline's box again": "ຕາໜ່າງວາງເທິງກອບຂອງເສັ້ນຂອບອີກຄັ້ງ",
+  "The grid's lines counted from the reference edge's start, both ways": "ເສັ້ນຕາໜ່າງນັບຈາກຈຸດເລີ່ມຂອງຂອບອ້າງອີງ, ທັງສອງທາງ",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "ຢູ່ກ້ອງປາຍຂອງໂຄງທຸກເສັ້ນທີ n ຕາມຄວາມຊັນນຳ (0: ສະເພາະມຸມ)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "ຕິດກັບຫຼັງຄາ (ສະຖາປັດຕະຍະກຳ → ການຕໍ່) ໂດຍເລືອກຝາແກ້ວໄວ້, ແລ້ວເລືອກຫຼັງຄາ ຫຼື ວັດຖຸທີ່ຢູ່ເທິງ",
+  "Detach": "ຖອດອອກ",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "ຢູ່ນີ້ມີແຕ່ພື້ນ, ເພດານ ຫຼື ລະບົບຝາແກ້ວທີ່ມີຮູຂອງຕົນເອງ.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "ຝາແກ້ວໂຄ້ງຮັກສາດ້ານເທິງຂອງຕົນເອງ: ຕອນນີ້ມີແຕ່ຝາຊື່ທີ່ຕາມຫຼັງຄາ.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "ຝາແກ້ວຕາມຫຼັງຄາເມື່ອຕິດໄວ້ເທົ່ານັ້ນ: ຖອດອອກດ້ວຍ none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "ໜ້ານັ້ນຊັນກວ່າ 80°: ລະບົບຝາແກ້ວວາງໄດ້ເທິງໜ້າທີ່ບໍ່ເກີນ 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "ໜ້ານັ້ນບໍ່ມີຂອບແນວນອນທີ່ຈະເລີ່ມສູງຂຶ້ນ: ແຕ້ມເສັ້ນຂອບຂອງລະບົບແທນ.",
+  "A grid turns −90° to 90°.": "ຕາໜ່າງໝູນໄດ້ −90° ຫາ 90°.",
+  "Which members?": "ໂຄງໃດ?",
+  "A profile needs a width and a depth.": "ໂປຣໄຟລ໌ຕ້ອງມີຄວາມກວ້າງ ແລະ ຄວາມເລິກ.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "ຝາແກ້ວສູງຂຶ້ນຮອດຫຼັງຄາ ຫຼື ວັດຖຸທີ່ຢູ່ເທິງ, ບໍ່ແມ່ນຮອດຝາ.",
 };
 
 /** Phrases with a number or a name in them. */

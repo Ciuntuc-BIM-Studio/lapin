@@ -210,6 +210,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IDeletionFollowers>(new AttachedLinks());
         // A wall's top through element.attachTo / detach / attachments (docs/plan-attach-to.md, A1), over roofTop, roofIds and top.
         r.Service<IAttachable>(new WallAttach());
+        r.Service<IAttachable>(new CurtainWallAttach());
         // A height typed on a wall with a top (the inspector's element.update): a height of its own, the wall unconnected.
         r.Service<IElementUpdate>(new WallTopDeletion());
         r.Geometry(IfcClass.Door, (fill, model, _) => Openings.FillGeometry(fill, model));
@@ -680,7 +681,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 : ctx.Model.OfClass(IfcClass.Slab).Concat(ctx.Model.OfClass(Ceilings.Class))
                     .FirstOrDefault(x => ((string?)a["storeyId"] == null || Spatial.StoreyOf(ctx.Model, x.Id)?.Id == (string?)a["storeyId"]) && !StoredBodies.Has(x) && OutlineHoles.Holds(x, pts))
                   ?? throw new CommandException("Draw the hole inside a floor or a ceiling.");
-            if (!(e.Class == IfcClass.Slab || e.Class == Ceilings.Class)) throw new CommandException("Only a floor or a ceiling has holes of its own here.");
+            if (!(e.Class == IfcClass.Slab || e.Class == Ceilings.Class || e.Class == CurtainSystems.Class)) throw new CommandException("Only a floor, a ceiling or a curtain system has holes of its own here.");
             if (StoredBodies.Has(e) || e.Attrs["reference"] != null) throw new CommandException("An element kept as it came from its file is not edited by its outline.");
             ctx.Replace(e.With(attrs: OutlineHoles.Added(e, a)));
             return new JsonObject { ["id"] = e.Id };
@@ -1617,7 +1618,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             }
             foreach (var id in ids)
             {
-                var wall = Spatial.Require(ctx.Model, id, IfcClass.Wall);
+                // A wall, or a curtain wall (forum topic 332, decision 1494): its panels, mullions and head follow the slope.
+                var wall = ctx.Model.Get(id) is { Class: CurtainWalls.Class } cw ? cw : Spatial.Require(ctx.Model, id, IfcClass.Wall);
+                if (wall.Class == CurtainWalls.Class && PathCurve.Of(wall).IsArc) throw new CommandException("A curved curtain wall keeps its own top: only a straight one follows a roof for now.");
                 var attrs = wall.CloneAttrs();
                 attrs["roofTop"] = "attach";
                 if (roofIds.Count > 0) attrs["roofIds"] = new JsonArray(roofIds.Select(x => (JsonNode)x).ToArray()); else attrs.Remove("roofIds");
@@ -1632,7 +1635,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (mode is not ("none" or "auto")) throw new CommandException("A detached wall either ignores roofs (none) or follows its storey's roof (auto).");
             foreach (var id in Args.Ids(a))
             {
-                var wall = Spatial.Require(ctx.Model, id, IfcClass.Wall);
+                var wall = ctx.Model.Get(id) is { Class: CurtainWalls.Class } cw ? cw : Spatial.Require(ctx.Model, id, IfcClass.Wall);
+                // A curtain wall follows no roof unless attached: detached, it ignores them (none), never its storey's (auto).
+                if (wall.Class == CurtainWalls.Class && mode == "auto") throw new CommandException("A curtain wall follows a roof only when attached: detach it with none.");
                 var attrs = wall.CloneAttrs();
                 attrs["roofTop"] = mode;
                 attrs.Remove("roofIds");

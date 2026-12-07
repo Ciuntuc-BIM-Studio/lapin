@@ -10455,6 +10455,26 @@ export const DE: Record<string, string> = {
   "Every open clash is in a kept group already.": "Jede offene Kollision ist bereits in einer gespeicherten Gruppe.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Werkzeuge vorschlagen', 'On the floating toolbar': 'In der schwebenden Werkzeugleiste', 'Near the cursor when something is selected': 'Am Cursor, wenn etwas ausgewählt ist', 'Forget what it learned': 'Gelerntes vergessen', 'What you press next, counted on this computer only; nothing is sent.': 'Was Sie als Nächstes drücken, nur auf diesem Computer gezählt; nichts wird gesendet.', 'Suggested from what you did before': 'Vorgeschlagen nach dem, was Sie zuvor getan haben', 'Suggested tools': 'Vorgeschlagene Werkzeuge',
+  // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
+  "Curtain system on a face": "Vorhangsystem auf einer Fläche",
+  "Curtain system members": "Stäbe des Vorhangsystems",
+  "Grid angle": "Rasterwinkel",
+  "Grid over the whole outline": "Raster über den ganzen Umriss",
+  "Grid from the reference corner": "Raster ab der Bezugsecke",
+  "The grid laid over the outline's box again": "Das Raster wieder über den Rahmen des Umrisses gelegt",
+  "The grid's lines counted from the reference edge's start, both ways": "Die Rasterlinien ab dem Anfang der Bezugskante gezählt, in beide Richtungen",
+  "Also under the ends of the members on every n-th line up the slope (0: the corners only)": "Auch unter den Enden der Stäbe auf jeder n-ten Linie entlang des Gefälles (0: nur die Ecken)",
+  "Attach to roof (Architecture → Joins) with the curtain wall selected, then the roof or the body over it": "An Dach anschließen (Architektur → Verbindungen) mit der gewählten Vorhangfassade, dann das Dach oder den Körper darüber",
+  "Detach": "Lösen",
+  "Only a floor, a ceiling or a curtain system has holes of its own here.": "Nur eine Decke, eine Unterdecke oder ein Vorhangsystem hat hier eigene Löcher.",
+  "A curved curtain wall keeps its own top: only a straight one follows a roof for now.": "Eine gebogene Vorhangfassade behält ihre eigene Oberkante: vorerst folgt nur eine gerade einem Dach.",
+  "A curtain wall follows a roof only when attached: detach it with none.": "Eine Vorhangfassade folgt einem Dach nur, wenn sie angeschlossen ist: lösen Sie sie mit none.",
+  "The face is steeper than 80°: a curtain system lies on a face of 80° at most.": "Die Fläche ist steiler als 80°: ein Vorhangsystem liegt auf einer Fläche von höchstens 80°.",
+  "The face has no level edge to rise from: draw the curtain system's outline instead.": "Die Fläche hat keine waagerechte Kante, von der sie ansteigt: zeichnen Sie stattdessen den Umriss des Vorhangsystems.",
+  "A grid turns −90° to 90°.": "Ein Raster dreht sich um −90° bis 90°.",
+  "Which members?": "Welche Stäbe?",
+  "A profile needs a width and a depth.": "Ein Profil braucht eine Breite und eine Tiefe.",
+  "A curtain wall rises to a roof or to a body over it, not to a wall.": "Eine Vorhangfassade reicht bis zu einem Dach oder einem Körper darüber, nicht bis zu einer Wand.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
