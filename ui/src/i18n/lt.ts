@@ -34,8 +34,8 @@ export const LT: Record<string, string> = {
   "Hide the marker in every view": "Slėpti žymę visuose vaizduose",
   "Show the marker in every view": "Rodyti žymę visuose vaizduose",
   "Marker shown in": "Žymė rodoma",
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Detalių sąrašas",
   "Part list made: it is in the project browser, under Schedules.": "Detalių sąrašas sukurtas: jis projekto naršyklėje, skiltyje Žiniaraščiai.",
   "Part type": "Detalės tipas",

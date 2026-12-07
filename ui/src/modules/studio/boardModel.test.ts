@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { boardLine, grainArg, grainOf } from './boardModel';
 
-describe('a board\'s grain (decision 1571)', () => {
+describe('a board\'s grain (decision 1573)', () => {
   it('reads a stored grain: a word, a drawn direction, or none', () => {
     expect(grainOf('vertical')).toEqual({ mode: 'vertical', direction: [1, 0, 0] });
     expect(grainOf([0, 1, 0])).toEqual({ mode: 'direction', direction: [0, 1, 0] });

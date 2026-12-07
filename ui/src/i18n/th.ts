@@ -24,8 +24,8 @@ export const TH: Record<string, string> = {
   "Hide the marker in every view": "ซ่อนเครื่องหมายในทุกมุมมอง",
   "Show the marker in every view": "แสดงเครื่องหมายในทุกมุมมอง",
   "Marker shown in": "เครื่องหมายแสดงใน",
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "รายการชิ้นส่วน",
   "Part list made: it is in the project browser, under Schedules.": "สร้างรายการชิ้นส่วนแล้ว: อยู่ในเบราว์เซอร์โครงการ ใต้ตาราง.",
   "Part type": "ประเภทชิ้นส่วน",

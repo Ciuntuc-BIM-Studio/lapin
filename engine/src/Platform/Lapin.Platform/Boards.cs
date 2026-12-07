@@ -6,7 +6,7 @@ using Lapin.Model;
 namespace Lapin.Platform;
 
 /// <summary>
-/// A board's grain (docs/plan-woodworking.md §3.1, decision 1571): along the longest side of its face (the default, what nothing set
+/// A board's grain (docs/plan-woodworking.md §3.1, decision 1573): along the longest side of its face (the default, what nothing set
 /// means), vertical, horizontal, or a drawn direction in the part's own axes. Stored as <c>grain</c>: a word, or <c>[x, y, z]</c>.
 /// </summary>
 public sealed record Grain(string Mode, Vec3? Direction = null)
@@ -59,7 +59,7 @@ public interface IBoardFacts
 }
 
 /// <summary>
-/// Boards measured from their bodies (docs/plan-woodworking.md, decision 1571): the thickness through the largest faces, the face's
+/// Boards measured from their bodies (docs/plan-woodworking.md, decision 1573): the thickness through the largest faces, the face's
 /// axes along its own edges where the box is least, the grain on the face as asked; and a board laid flat (STEP for CNC).
 /// </summary>
 public static class Boards

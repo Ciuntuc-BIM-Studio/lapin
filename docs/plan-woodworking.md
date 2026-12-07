@@ -1,10 +1,10 @@
 # Woodworking: parts, part lists, STEP by property, then edging, cutters, sub-assemblies, shop drawings and publishing
 
-Decision 1570 (07.12.2026). Asked by a furniture designer after the parametric furniture and cutter bodies video:
+Decision 1572 (07.12.2026). Asked by a furniture designer after the parametric furniture and cutter bodies video:
 
 > *I have 100+ ideas (rebates, grooves, profile cutters, edging, material, paint, finishing, assemblies, sub-assemblies…), not only 3D modelling but also 2D drafting. Combine TopSolid'Wood features with Archicad BIMx publishing. Part list is important. CNC output can be left for later. STEP export filtered by properties (material, thickness, part type, etc.) would be a great help — many woodworkers use that for CNC. Grain direction is important — vertical, horizontal or along the longest part axis.*
 
-The user approved the plan below with its recommended answers and asked for stage S1 to be built (decision 1571). This plan is about **furniture and joinery made of boards and solid wood**, drawn as Studio parts. It is not `docs/plan-wood.md`, which is timber framing and CLT walls (`wood` module); the two stay apart, and share nothing but the word.
+The user approved the plan below with its recommended answers and asked for stage S1 to be built (decision 1573). This plan is about **furniture and joinery made of boards and solid wood**, drawn as Studio parts. It is not `docs/plan-wood.md`, which is timber framing and CLT walls (`wood` module); the two stay apart, and share nothing but the word.
 
 ## 1. What Lapin has already
 
@@ -114,7 +114,7 @@ The part list's rows are the board quantities: count, sizes, area (length × wid
 
 | Stage | What | Size |
 |---|---|---|
-| **S1** | Grain per body and per part (3D texture, lists); part type; the part list (schedule, CSV); STEP filtered by properties, one file per group, boards flat or as in the model | 1 week (built, decision 1571) |
+| **S1** | Grain per body and per part (3D texture, lists); part type; the part list (schedule, CSV); STEP filtered by properties, one file per group, boards flat or as in the model | 1 week (built, decision 1573) |
 | S2 | Edge banding (cut and finished sizes), finishes per face, the cutter library (rebate, groove, dado, profile bit) | 2 weeks |
 | S3 | Sub-assemblies: parts in parts (P4), groups in groups, the part list as a tree | 2–3 weeks |
 | S4 | Shop drawings per board and per assembly, automatic dimensions and labels | 2 weeks |

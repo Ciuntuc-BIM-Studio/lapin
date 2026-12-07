@@ -26,8 +26,8 @@ export const FR: Record<string, string> = {
   "Hide the marker in every view": "Masquer le repère dans toutes les vues",
   "Show the marker in every view": "Afficher le repère dans toutes les vues",
   "Marker shown in": "Repère affiché dans",
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Liste des pièces",
   "Part list made: it is in the project browser, under Schedules.": "Liste des pièces créée : elle est dans le navigateur du projet, sous Nomenclatures.",
   "Part type": "Type de pièce",

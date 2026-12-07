@@ -26,8 +26,8 @@ export const ZH: Record<string, string> = {
   "Hide the marker in every view": "在所有视图中隐藏标记",
   "Show the marker in every view": "在所有视图中显示标记",
   "Marker shown in": "标记显示于",
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "零件清单",
   "Part list made: it is in the project browser, under Schedules.": "零件清单已创建：在项目浏览器的“明细表”下。",
   "Part type": "零件类型",

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { boxUvSized, grainAxis, grainUv } from './textures';
 
-/** A board's grain in 3D (decision 1571): the texture's width (a wood texture's grain) laid along it; its ends boxed as before. */
+/** A board's grain in 3D (decision 1573): the texture's width (a wood texture's grain) laid along it; its ends boxed as before. */
 describe('grain texture coordinates', () => {
   it('runs u along the grain and v across it on a face along the grain, and leaves an end face to the box', () => {
     const g = grainAxis([0, 0, 2])!;

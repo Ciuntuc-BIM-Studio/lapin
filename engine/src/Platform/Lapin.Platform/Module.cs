@@ -548,7 +548,7 @@ public sealed record GeometryPart
     /// </summary>
     public bool LodKeepsEdges { get; init; }
     /// <summary>
-    /// A board's grain in the part's coordinates (the world's, or a shared body's own), when one is set on it or its part (decision 1571,
+    /// A board's grain in the part's coordinates (the world's, or a shared body's own), when one is set on it or its part (decision 1573,
     /// docs/plan-woodworking.md): the 3D view lays its material's texture along it. Null: the box projection it always had.
     /// </summary>
     public Vec3? Grain { get; init; }

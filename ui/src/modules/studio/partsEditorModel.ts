@@ -27,7 +27,7 @@ export const modeTakesBody = (mode: BodyMode): boolean => mode === 'join' || mod
 export interface BodyInfo {
   name?: string; op?: SolidOp | 'subd'; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string; axis?: string;
   path?: PathInfo; profiles?: string[]; holes?: string | null; material?: string; when?: string;
-  /** A board's grain (a word, or [x, y, z] drawn) and part type (decision 1571). */
+  /** A board's grain (a word, or [x, y, z] drawn) and part type (decision 1573). */
   grain?: string | number[]; partType?: string;
   taper?: Cell; twist?: Cell; scaleEnd?: Cell; rise?: Cell; turns?: Cell; smooth?: boolean;
   /** A free-form body's (`op: 'subd'`) own fields. */
@@ -45,7 +45,7 @@ export interface BodyForm {
   taper: string; twist: string; scaleEnd: string; rise: string; turns: string; smooth: boolean;
   /** A sweep's path: a sketch (and the sketches it goes on through), or rows of x, y, z in the part's space. */
   pathKind: 'sketch' | 'points'; pathMore: string[]; points: string[][]; radius: string; pathSmooth: boolean;
-  /** A board's grain ('' none: along the longest side; 'direction': a drawn one, kept as it is) and part type (decision 1571). */
+  /** A board's grain ('' none: along the longest side; 'direction': a drawn one, kept as it is) and part type (decision 1573). */
   grain?: string; partType?: string;
 }
 

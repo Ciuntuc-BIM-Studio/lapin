@@ -26,8 +26,8 @@ export const ES: Record<string, string> = {
   "Hide the marker in every view": "Ocultar la marca en todas las vistas",
   "Show the marker in every view": "Mostrar la marca en todas las vistas",
   "Marker shown in": "Marca mostrada en",
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Lista de piezas",
   "Part list made: it is in the project browser, under Schedules.": "Lista de piezas creada: está en el navegador del proyecto, en Tablas.",
   "Part type": "Tipo de pieza",

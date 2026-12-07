@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { blankStepChoice, groupFields, severalFiles, stepArgs } from './stepByProperty';
 
-describe('STEP by property (decision 1571)', () => {
+describe('STEP by property (decision 1573)', () => {
   it('sends nothing new when nothing is chosen, so the export is as before', () => {
     expect(stepArgs(blankStepChoice())).toEqual({});
     expect(severalFiles(blankStepChoice())).toBe(false);

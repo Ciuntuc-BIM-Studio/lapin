@@ -1429,7 +1429,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             {
                 // The bodies as STEP AP214 solids (docs/plan-studio-freeform.md §9): `ids` (or every element with a body), less the kinds,
                 // storeys and hidden left out (ModelSurvey); exact surfaces where a module knows them, the facets' planes else.
-                // By property (decision 1571, docs/plan-woodworking.md §3.4): `where` (conditions on each board, `match: "any"` for any of
+                // By property (decision 1573, docs/plan-woodworking.md §3.4): `where` (conditions on each board, `match: "any"` for any of
                 // them), `groupBy` (fields: one file per combination of their values), `boards` (each board a product), `layout: "flat"`.
                 // Several files: into `folder` (the desktop), else one zip; one file as before (to `path`, or delivered).
                 var exclude = Lapin.Ifc.ModelSurvey.Excluded(session, p);

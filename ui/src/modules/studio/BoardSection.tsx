@@ -1,5 +1,5 @@
 /**
- * The Board section of a Studio solid's or a placed part's Properties (decision 1571, docs/plan-woodworking.md): its grain (its part's,
+ * The Board section of a Studio solid's or a placed part's Properties (decision 1573, docs/plan-woodworking.md): its grain (its part's,
  * along the longest side, vertical, horizontal or a drawn direction in the part's axes), its part type (suggested, any word kept), and
  * its boards as the engine measures them (length along the grain × width × thickness). Each change is one `studio.setBoard`.
  */

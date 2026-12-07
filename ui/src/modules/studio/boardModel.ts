@@ -1,5 +1,5 @@
 /**
- * A board's grain and part type (decision 1571, docs/plan-woodworking.md §3.1–3.2): the choices, how a stored grain reads, and the
+ * A board's grain and part type (decision 1573, docs/plan-woodworking.md §3.1–3.2): the choices, how a stored grain reads, and the
  * arguments of `studio.setBoard`. The engine measures the boards (`studio.boards`); this only holds the rules of the Board section.
  */
 

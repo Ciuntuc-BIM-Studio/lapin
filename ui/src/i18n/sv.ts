@@ -24,8 +24,8 @@ export const SV: Record<string, string> = {
   "Hide the marker in every view": "Dölj markören i alla vyer",
   "Show the marker in every view": "Visa markören i alla vyer",
   "Marker shown in": "Markör visad i",
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
-  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Detaljlista",
   "Part list made: it is in the project browser, under Schedules.": "Detaljlistan är skapad: den finns i projektbläddraren under Förteckningar.",
   "Part type": "Detaljtyp",
