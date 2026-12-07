@@ -490,6 +490,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         RoomFinishes.Register(r);
         FinishZones.Register(r);
         RoomOpenings.Register(r);
+        // The rooms as a thermal model for OpenStudio and EnergyPlus (GitHub issue #25): gbXML or an IDF.
+        Energy.EnergyExport.Register(r);
         TypeExchange.Register(r);
         WallProfileEdits.Register(r);
 

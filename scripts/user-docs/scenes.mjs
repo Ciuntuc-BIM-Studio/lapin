@@ -15827,6 +15827,42 @@ export const scenes = [
     },
   },
   {
+    // The energy model for OpenStudio and EnergyPlus (GitHub issue #25, docs/energy-export.md): two rooms behind ETICS walls, a window, the check.
+    id: 'export-energy',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const gf = await t.storey('Ground floor');
+      const etics = await t.cmd('architecture.createWallType', { name: 'ETICS 150', layers: [
+        { material: 'Render', thickness: 0.01 }, { material: 'Mineral wool', thickness: 0.15 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.015 }] });
+      const walls = [];
+      for (const [x1, y1, x2, y2] of [[0, 0, 7, 0], [7, 0, 7, 5], [7, 5, 0, 5], [0, 5, 0, 0]]) walls.push((await t.cmd('architecture.addWall', { storeyId: gf, x1, y1, x2, y2, typeId: etics.id })).id);
+      await t.cmd('architecture.addWall', { storeyId: gf, x1: 4, y1: 0, x2: 4, y2: 5 });
+      const floor = await t.cmd('architecture.createSlabType', { name: 'Ground floor slab', predefinedType: 'BASESLAB', layers: [{ material: 'XPS', thickness: 0.1 }, { material: 'Concrete', thickness: 0.15, core: true }, { material: 'Screed', thickness: 0.05 }] });
+      await t.cmd('architecture.addSlab', { storeyId: gf, typeId: floor.id, points: [[-0.3, -0.3], [7.3, -0.3], [7.3, 5.3], [-0.3, 5.3]], offset: 0 });
+      const win = await t.cmd('architecture.addWindow', { wallId: walls[0], along: 2, sill: 0.9, width: 1.5, height: 1.4 });
+      await t.cmd('architecture.setJoineryData', { ids: [win.id], data: { uValue: '1.1', gValue: '0.5' } });
+      await t.cmd('architecture.addRoom', { storeyId: gf, x: 2, y: 2.5, name: 'Living' });
+      await t.cmd('architecture.addRoom', { storeyId: gf, x: 5.5, y: 2.5, name: 'Kitchen' });
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await t.page.locator('[data-menu="export-energy"]').click();
+      const dialog = t.page.locator('[aria-label="Export energy model"]');
+      await dialog.locator('.jg-counts').waitFor({ timeout: 20_000 });
+      const report = await t.call('doc.query', { name: 'architecture.energyPreview', args: {} });
+      t.expect(report.counts.spaces === 2, `two rooms, two spaces (${report.counts.spaces})`);
+      // Each room: its exterior walls, a floor on the ground, a top; the wall between them once, shared.
+      t.expect(report.counts.openings === 1, `the window on its room's wall (${report.counts.openings})`);
+      t.expect(report.issues.some((i) => i.kind === 'noMaterial' && i.text.startsWith('Nothing over')), 'a room with nothing over it is said');
+      t.expect(report.issues.some((i) => i.kind === 'indicative'), 'materials without their own λ take Lapin\'s indicative ones, said');
+      const file = await t.call('doc.query', { name: 'architecture.energyExport', args: {} });
+      const xml = atob(file.data);
+      t.expect(xml.includes('version="0.37"') && (xml.match(/surfaceType="InteriorWall"/g) ?? []).length === 1, 'the gbXML has one interior wall the two rooms share');
+      await t.shot('export-energy', { of: '[aria-label="Export energy model"]', pad: 0 });
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+    },
+  },
+  {
     // An IFC file cleaned and lightened into a copy (docs/ifc-optimize.md): no project needed, the original never written.
     id: 'optimize-ifc',
     async run(t) {

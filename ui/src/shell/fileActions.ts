@@ -50,6 +50,8 @@ export function baseFileActions(): FileAction[] {
     { id: 'file.exportSelection', label: 'Export selected objects…', run: dialog('exportSelection') },
     // The analytical model for JG Structures' structural analysis (docs/jg-structures.md).
     { id: 'file.exportJg', label: 'Export JG Structures (JSON)…', run: dialog('exportJg') },
+    // The rooms as a thermal model for OpenStudio and EnergyPlus (GitHub issue #25, docs/energy-export.md): where the product has rooms.
+    { id: 'file.exportEnergy', label: 'Energy model…', menu: 'export-energy', shown: () => hasModule('architecture'), run: dialog('exportEnergy') },
     // A file cleaned and lightened into a copy, no project needed (docs/ifc-optimize.md).
     { id: 'file.optimizeIfc', label: 'Optimize IFC…', menu: 'optimize-ifc', run: () => openOptimize() },
     // A scan linked (LAS, LAZ, E57, PLY, XYZ, PTS, CSV; docs/point-clouds.md), kept outside the project.
@@ -103,7 +105,7 @@ export const HOST_SECTIONS: FileSection[] = [
   {
     ids: [
       { sub: 'Import', ids: ['file.importProjectTypes', 'file.importIfc', 'file.importFragments', 'file.importBos', 'file.importSdnf', 'file.linkIfc', 'file.linkLapin', 'file.linkPointCloud', 'file.importDxf', 'file.importTrace', 'file.importMesh', 'file.archicadLibraryParts'] },
-      { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.publish'] },
+      { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportEnergy', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.publish'] },
       { sub: 'Collaborate', ids: ['file.speckleSend', 'file.speckleReceive', 'file.archicadReceive', 'file.archicadUpdate', 'file.archicadSend', 'file.cdeProjects', 'file.collaborate', 'file.saveServer', 'file.getLatest', 'file.openServer', 'file.share', 'file.join'] },
     ],
   },
@@ -145,7 +147,7 @@ export function hostSections(added: readonly ModuleFileAction[] = moduleFileActi
 }
 
 /** A guest works in the host's project: the host opens and saves it; a guest exports what they need, or leaves. */
-export const GUEST_SECTIONS: FileSection[] = [{ ids: ['file.exportExchange', 'file.exportJg', 'file.exportMesh', 'file.exportHtml', 'file.leave'] }];
+export const GUEST_SECTIONS: FileSection[] = [{ ids: ['file.exportExchange', 'file.exportJg', 'file.exportEnergy', 'file.exportMesh', 'file.exportHtml', 'file.leave'] }];
 
 let actions: Map<string, FileAction> | null = null;
 
