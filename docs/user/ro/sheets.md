@@ -10,6 +10,10 @@ summary: Așezi vederile pe planșe cu cartuș și le scoți în PDF sau DXF.
 
 Apasă **+** lângă **Planșe** în navigatorul proiectului. Ca să pui o vedere, trage-o din navigator pe planșă sau alege-o în **Pune o vedere…** din bara planșei. Fiecare vedere își păstrează scara și rămâne legată de model, așa că planșa se schimbă odată cu modelul. Pe planșă, trage o vedere ca s-o muți: se mută doar ea, cu titlul ei, iar chenarul, cartușul și celelalte vederi rămân pe loc; se prinde de marginile și de mijlocul chenarului și de celelalte vederi, iar săgețile o împing cu 1 mm (10 mm cu Shift).
 
+**Titlul unei vederi.** Dă clic pe o vedere de pe planșă: titlul ei arată două mânere. Trage-l pe cel pătrat ca să muți titlul oriunde pe hârtie, pe cel rotund ca să-l rotești în jurul începutului lui (în pași de 15°; ține Shift ca să-l rotești liber). Clic dreapta pe vedere pentru **Ascunde titlul** (și **Arată titlul** ca să-l readuci) și, după ce l-ai mutat sau rotit, **Titlul înapoi la locul lui**. Titlul ține de locul vederii pe planșă, așa că se mută odată cu vederea, titlul unei vederi fixate se mută și el, iar ecranul, tipărirea, PDF-ul și DXF-ul îl arată la fel. Fiecare schimbare e un singur pas de anulare.
+
+![Titlul unei vederi mutat și rotit pe planșă, cu cele două mânere](shots/sheet-view-title.webp)
+
 ![O planșă A3 cu un plan și o secțiune](shots/sheet.webp)
 
 **Aliniază vederile după ce desenează.** Apasă **Align** în bara planșei, apoi dă clic pe un colț sau pe o linie dreaptă dintr-o vedere (un pătrat marchează colțul, o linie se luminează pe toată lungimea ei), apoi pe colțul sau linia dintr-o altă vedere care trebuie să se alinieze cu ea. A doua vedere se mută: două colțuri se întâlnesc, două linii orizontale ajung la aceeași înălțime, două linii verticale la aceeași poziție, iar un colț față de o linie aliniază doar direcția liniei. Folosește-l pentru planul și elevația unui mobilier sau pentru un detaliu lângă vederea din care provine. O linie orizontală nu se poate alinia cu una verticală, o vedere fixată nu se mută (alege-o întâi pe ea și mută-o pe cealaltă), iar <kbd>Esc</kbd> anulează. E un singur pas de undo.

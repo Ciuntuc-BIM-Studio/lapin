@@ -1481,7 +1481,7 @@ public static class Views
         var k = c.Scale / 100;
         if (c.Kind == "plan")
         {
-            foreach (var v in m.OfClass(Class).Where(v => v.Str("kind") == "section" && SectionMarkers.Shows(c.View, v)))
+            foreach (var v in m.OfClass(Class).Where(v => v.Str("kind") == "section" && SectionMarkers.Shows(m, c.View, v)))
             {
                 // Its line (a jogged or curved one as drawn, an alignment as it is now), the strokes and arrows at its ends, each arrow looking left of its piece.
                 var (path, _, _) = SectionPaths.Resolve(m, c.Services, v);
@@ -1856,6 +1856,8 @@ public static class Views
             new("openingSymbols", "Opening symbols", "choice", Choices: ["show", "hide"]),
             // The layer a section's marker is on, so views hide markers by layer (SectionMarkers).
             new("markerLayer", "Marker layer", "text"),
+            // Where a section's marker shows (decision 1571): every view, only the views it lists (markViews), or none (SectionMarkers).
+            new(SectionMarkers.ShownInKey, "Marker shown in", "choice", Choices: SectionMarkers.ShownInChoices),
             // The view's mark of its own (report #167): what its markers write over its name, and its symbols, callouts and title over
             // its number on its sheet; empty: as before (SymbolSlots.OwnMark).
             new(SymbolSlots.MarkKey, "Mark", "text"),

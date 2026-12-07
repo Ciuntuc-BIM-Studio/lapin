@@ -96,6 +96,51 @@ public sealed class SectionMarkerTests
     }
 
     [Fact]
+    public void A_section_says_where_its_marker_shows_for_every_view_at_once()
+    {
+        // In-app report 244 (decision 1571): a section made for a shop drawing was marked on every plan, hidden one plan at a time.
+        var f = F();
+        var (a, b) = House(f);
+        var level = "plan:" + f.Storey;
+        // The level's floor plan (the first made: the level's default plan stands for it) and a plan for a shop drawing.
+        var main = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey })!["id"]!;
+        var other = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey, ["name"] = "Ground floor, joinery" })!["id"]!;
+        var elevation = (string)f.Run("view.create", new JsonObject { ["kind"] = "elevation", ["direction"] = "south" })!["id"]!;
+        // Only in the level's own plan: not in the other plan, the elevation or B-B; one undo step.
+        f.Run("view.sectionMarkShownIn", new JsonObject { ["sectionId"] = a, ["shownIn"] = "views", ["viewIds"] = new JsonArray(level) });
+        Assert.Equal("views", f.Model.Get(a)!.Str(SectionMarkers.ShownInKey));
+        Assert.NotNull(Mark(Drawing(f, level), a));
+        Assert.NotNull(Mark(Drawing(f, main), a));
+        Assert.Null(Mark(Drawing(f, other), a));
+        Assert.Null(Mark(Drawing(f, elevation), a));
+        Assert.Null(Mark(Drawing(f, b), a));
+        // B-B is untouched.
+        Assert.NotNull(Mark(Drawing(f, other), b));
+        // One view added to the list; a view's own hiding still applies over it.
+        f.Run("view.sectionMarkShownIn", new JsonObject { ["sectionId"] = a, ["shownIn"] = "views", ["viewId"] = elevation });
+        Assert.NotNull(Mark(Drawing(f, elevation), a));
+        Assert.NotNull(Mark(Drawing(f, level), a));
+        f.Run("view.showSection", new JsonObject { ["viewId"] = elevation, ["sectionId"] = a, ["shown"] = false });
+        Assert.Null(Mark(Drawing(f, elevation), a));
+        // In no view, and the Sections dialog's query says so.
+        f.Run("view.sectionMarkShownIn", new JsonObject { ["sectionId"] = a, ["shownIn"] = "none" });
+        Assert.Null(Mark(Drawing(f, level), a));
+        Assert.Null(f.Model.Get(a)!.Attrs[SectionMarkers.ViewsKey]);
+        var q = (JsonObject)f.Session.Query("view.sectionMarkers", new JsonObject { ["viewId"] = other })!;
+        var row = ((JsonArray)q["sections"]!).Select(x => (JsonObject)x!).Single(x => (string?)x["id"] == a);
+        Assert.False((bool)row["shown"]!);
+        Assert.Equal("none", (string?)row["shownIn"]);
+        // Back in every view: nothing kept on the section; undo puts "none" back.
+        f.Run("view.sectionMarkShownIn", new JsonObject { ["sectionId"] = a, ["shownIn"] = "all" });
+        Assert.Null(f.Model.Get(a)!.Attrs[SectionMarkers.ShownInKey]);
+        Assert.NotNull(Mark(Drawing(f, other), a));
+        f.Session.Undo();
+        Assert.Null(Mark(Drawing(f, other), a));
+        Assert.Throws<CommandException>(() => f.Run("view.sectionMarkShownIn", new JsonObject { ["sectionId"] = a, ["shownIn"] = "some" }));
+        Assert.Throws<CommandException>(() => f.Run("view.sectionMarkShownIn", new JsonObject { ["sectionId"] = level, ["shownIn"] = "none" }));
+    }
+
+    [Fact]
     public void A_section_across_a_beam_moves_along_it_and_widens_at_either_end()
     {
         var f = F();

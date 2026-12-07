@@ -16,6 +16,16 @@ export const RU: Record<string, string> = {
   "Lever on the left": "Рычаг слева",
   "Lever on the right": "Рычаг справа",
   "Free ventilation area": "Свободная площадь проветривания",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Скрыть заголовок",
+  "Show the title": "Показать заголовок",
+  "Title back in its place": "Вернуть заголовок на место",
+  "Drag to move the view's title (right-click the view to hide it)": "Перетащите, чтобы переместить заголовок вида (щелчок правой кнопкой по виду, чтобы скрыть его)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Перетащите, чтобы повернуть заголовок вида (шаг 15°; Shift: свободно)",
+  "Show the marker only in this view": "Показывать маркер только в этом виде",
+  "Hide the marker in every view": "Скрыть маркер во всех видах",
+  "Show the marker in every view": "Показывать маркер во всех видах",
+  "Marker shown in": "Маркер показан в",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Сопрягается с другими крышами",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Выключено: эта крыша не подрезает другие крыши и не подрезается ими там, где они встречаются",

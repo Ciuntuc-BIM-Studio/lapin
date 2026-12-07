@@ -16,6 +16,16 @@ export const DA: Record<string, string> = {
   "Lever on the left": "Håndtag til venstre",
   "Lever on the right": "Håndtag til højre",
   "Free ventilation area": "Frit ventilationsareal",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Skjul titlen",
+  "Show the title": "Vis titlen",
+  "Title back in its place": "Titlen tilbage på sin plads",
+  "Drag to move the view's title (right-click the view to hide it)": "Træk for at flytte visningens titel (højreklik på visningen for at skjule den)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Træk for at dreje visningens titel (trin på 15°; Shift: frit)",
+  "Show the marker only in this view": "Vis markøren kun i denne visning",
+  "Hide the marker in every view": "Skjul markøren i alle visninger",
+  "Show the marker in every view": "Vis markøren i alle visninger",
+  "Marker shown in": "Markør vist i",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Møder andre tage",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Fra: dette tag skærer hverken de andre tage eller skæres af dem, hvor de mødes",

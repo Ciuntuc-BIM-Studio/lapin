@@ -16,6 +16,16 @@ export const UK: Record<string, string> = {
   "Lever on the left": "Важіль ліворуч",
   "Lever on the right": "Важіль праворуч",
   "Free ventilation area": "Вільна площа провітрювання",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Сховати заголовок",
+  "Show the title": "Показати заголовок",
+  "Title back in its place": "Повернути заголовок на місце",
+  "Drag to move the view's title (right-click the view to hide it)": "Перетягніть, щоб перемістити заголовок виду (клацніть правою кнопкою по виду, щоб сховати його)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Перетягніть, щоб повернути заголовок виду (крок 15°; Shift: вільно)",
+  "Show the marker only in this view": "Показувати маркер лише в цьому виді",
+  "Hide the marker in every view": "Сховати маркер в усіх видах",
+  "Show the marker in every view": "Показувати маркер в усіх видах",
+  "Marker shown in": "Маркер показано в",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Сполучається з іншими дахами",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Вимкнено: цей дах не підрізає інші дахи і не підрізається ними там, де вони зустрічаються",

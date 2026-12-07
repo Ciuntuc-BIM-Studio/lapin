@@ -16,6 +16,16 @@ export const LO: Record<string, string> = {
   "Lever on the left": "ຄັນໂຍກດ້ານຊ້າຍ",
   "Lever on the right": "ຄັນໂຍກດ້ານຂວາ",
   "Free ventilation area": "ພື້ນທີ່ລະບາຍອາກາດ",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "ເຊື່ອງຫົວຂໍ້",
+  "Show the title": "ສະແດງຫົວຂໍ້",
+  "Title back in its place": "ຫົວຂໍ້ກັບຄືນບ່ອນເດີມ",
+  "Drag to move the view's title (right-click the view to hide it)": "ລາກເພື່ອຍ້າຍຫົວຂໍ້ຂອງມຸມມອງ (ຄລິກຂວາໃສ່ມຸມມອງເພື່ອເຊື່ອງມັນ)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "ລາກເພື່ອໝູນຫົວຂໍ້ຂອງມຸມມອງ (ຂັ້ນລະ 15°; Shift: ອິດສະຫຼະ)",
+  "Show the marker only in this view": "ສະແດງເຄື່ອງໝາຍສະເພາະໃນມຸມມອງນີ້",
+  "Hide the marker in every view": "ເຊື່ອງເຄື່ອງໝາຍໃນທຸກມຸມມອງ",
+  "Show the marker in every view": "ສະແດງເຄື່ອງໝາຍໃນທຸກມຸມມອງ",
+  "Marker shown in": "ເຄື່ອງໝາຍສະແດງໃນ",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "ພົບກັບຫຼັງຄາອື່ນ",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "ປິດ: ຫຼັງຄານີ້ບໍ່ຕັດຫຼັງຄາອື່ນ ແລະ ບໍ່ຖືກຫຼັງຄາອື່ນຕັດ ບ່ອນທີ່ພວກມັນພົບກັນ",

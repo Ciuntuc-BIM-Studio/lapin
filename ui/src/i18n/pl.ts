@@ -16,6 +16,16 @@ export const PL: Record<string, string> = {
   "Lever on the left": "Dźwignia po lewej",
   "Lever on the right": "Dźwignia po prawej",
   "Free ventilation area": "Wolna powierzchnia wentylacji",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Ukryj tytuł",
+  "Show the title": "Pokaż tytuł",
+  "Title back in its place": "Tytuł z powrotem na miejsce",
+  "Drag to move the view's title (right-click the view to hide it)": "Przeciągnij, aby przesunąć tytuł widoku (kliknij widok prawym przyciskiem, aby go ukryć)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Przeciągnij, aby obrócić tytuł widoku (kroki co 15°; Shift: swobodnie)",
+  "Show the marker only in this view": "Pokaż znacznik tylko w tym widoku",
+  "Hide the marker in every view": "Ukryj znacznik we wszystkich widokach",
+  "Show the marker in every view": "Pokaż znacznik we wszystkich widokach",
+  "Marker shown in": "Znacznik pokazany w",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Styka się z innymi dachami",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Wyłączone: ten dach nie przycina innych dachów ani nie jest przez nie przycinany tam, gdzie się stykają",

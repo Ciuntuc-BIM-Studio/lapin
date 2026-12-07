@@ -73,38 +73,72 @@ public class PdfRomanianLettersTests
         Assert.Contains("/Subtype /CIDFontType2", raw);
         Assert.Contains("/FontFile2", raw);
         Assert.Contains("/ToUnicode", raw);
-        Assert.Matches(@"/BaseFont /[A-Z]{6}\+LapinRoSans\b", raw);
-        // The other letters stay in the standard Helvetica.
-        Assert.Contains("/BaseFont /Helvetica /Encoding /WinAnsiEncoding", raw);
+        Assert.Matches(@"/Subtype /Type0 /BaseFont /[A-Z]{6}\+LapinSans\b", raw);
+        // The other letters are the same embedded font's, in WinAnsi (decision 1571): no standard font is named.
+        Assert.Matches(@"/Subtype /TrueType /BaseFont /[A-Z]{6}\+LapinSans /FirstChar 32 /LastChar 255 /Widths \[[\d ]+\] /Encoding /WinAnsiEncoding", raw);
+        Assert.DoesNotContain("/Helvetica", raw);
     }
 
     [Fact]
-    public void Each_face_is_embedded_only_when_used_and_a_pdf_without_the_letters_embeds_none()
+    public void Each_face_is_embedded_once_and_only_when_used()
     {
+        // One font file a face, shared by its WinAnsi and its Type0 font, with or without the letters WinAnsi lacks.
         var plain = Encoding.Latin1.GetString(Sheet("sans", text: "Situatia inaltimea ÂÎâî"));
-        Assert.DoesNotContain("/FontFile2", plain);
+        Assert.Single(Regex.Matches(plain, "/FontFile2"));
         var sans = Encoding.Latin1.GetString(Sheet("sans"));
         Assert.Single(Regex.Matches(sans, "/FontFile2"));
-        Assert.DoesNotContain("LapinRoSerif", sans);
+        Assert.DoesNotContain("LapinSerif", sans);
         var times = Encoding.Latin1.GetString(Sheet("times", true));
-        Assert.Contains("+LapinRoSerif-Bold", times);
-        Assert.DoesNotContain("+LapinRoSans", times);
+        Assert.Contains("+LapinSerif-Bold", times);
+        Assert.DoesNotContain("+LapinSans", times);
+        // A page with no text names no font.
+        var empty = Encoding.Latin1.GetString(PdfWriter.Write([new PaperPage(210, 297, [new Pen("LINE", "#000000", 0.18, null, null)])]));
+        Assert.DoesNotContain("/Font", empty);
     }
 
     [Fact]
     public void The_embedded_letters_advance_as_the_text_was_measured()
     {
         // /W gives each glyph the width the layout measured (Adobe's AFM of the base letter), so nothing moves.
-        foreach (var (font, bold, face) in new[] { ("sans", false, "LapinRoSans"), ("sans", true, "LapinRoSans-Bold"), ("times", false, "LapinRoSerif"), ("times", true, "LapinRoSerif-Bold") })
+        foreach (var (font, bold, face) in new[] { ("sans", false, "LapinSans"), ("sans", true, "LapinSans-Bold"), ("times", false, "LapinSerif"), ("times", true, "LapinSerif-Bold") })
         {
             var raw = Encoding.Latin1.GetString(Sheet(font, bold, "ăĂșȘțȚ"));
             var w = Regex.Match(raw, @"/W \[((?:\s*\d+ \[\d+\])+)\s*\]").Groups[1].Value;
             var widths = Regex.Matches(w, @"\[(\d+)\]").Select(m => int.Parse(m.Groups[1].Value)).ToList();
             var expected = "ăĂșȘțȚ".Select(ch => font == "times" ? TimesMetrics.Width(ch, bold) : HelveticaMetrics.Width(ch, bold)).Order().ToList();
-            Assert.Equal(expected, widths.Order().ToList());
+            // The face's Greek letters follow them in /W (decision 1571), at the Symbol widths the layout measures them by.
+            foreach (var e in expected) Assert.True(widths.Remove(e), $"{face}: {e}");
+            Assert.Equal(21, widths.Count);
             Assert.Matches($@"\+{Regex.Escape(face)}[ /]", raw);
         }
         Assert.Equal(TextMeasure.Width("t", 5), TextMeasure.Width("ț", 5));
+    }
+
+    [Theory]
+    [InlineData("sans", false)]
+    [InlineData("sans", true)]
+    [InlineData("times", false)]
+    [InlineData("times", true)]
+    public void A_sheet_names_no_font_the_reader_must_have(string font, bool bold)
+    {
+        // Report 243: Windows readers said the standard Helvetica of a sheet's PDF was missing. Every font a page names is
+        // embedded (a FontDescriptor with a FontFile2), WinAnsi's letters advance as measured, and the text copies back.
+        var text = "Plan parter 1:50 — €, ½ «Ø» ĂăȘș μ";
+        var pdf = Sheet(font, bold, text);
+        var raw = Encoding.Latin1.GetString(pdf);
+        foreach (var standard in new[] { "/Helvetica", "/Times-", "/Symbol", "/Courier", "/Subtype /Type1" }) Assert.DoesNotContain(standard, raw);
+        var fonts = Regex.Matches(raw, @"<< /Type /Font /Subtype /(TrueType|Type0|CIDFontType2) ").Count;
+        Assert.Equal(3, fonts);
+        Assert.Single(Regex.Matches(raw, "/Type /FontDescriptor "));
+        Assert.Matches(@"/FontDescriptor (\d+) 0 R", raw);
+        foreach (Match m in Regex.Matches(raw, @"/FontDescriptor (\d+) 0 R"))
+            Assert.Matches($@"\n{m.Groups[1].Value} 0 obj\n<< /Type /FontDescriptor .*/FontFile2 \d+ 0 R >>", raw);
+        var widths = Regex.Match(raw, @"/FirstChar 32 /LastChar 255 /Widths \[([\d ]+)\]").Groups[1].Value.Split(' ').Select(int.Parse).ToList();
+        Assert.Equal(224, widths.Count);
+        foreach (var ch in "Plan 1:50é½Ø")
+            Assert.Equal(font == "times" ? TimesMetrics.Width(ch, bold) : HelveticaMetrics.Width(ch, bold), widths[ch - 32]);
+        Assert.Equal(font == "times" ? TimesMetrics.Width('—', bold) : HelveticaMetrics.Width('—', bold), widths[0x97 - 32]);
+        Assert.Equal(text, Text(pdf).Trim());
     }
 
     [Fact]
@@ -116,10 +150,34 @@ public class PdfRomanianLettersTests
     [Fact]
     public void Greek_and_Romanian_runs_mix_in_one_text()
     {
-        // λ is the Symbol font's (its copy is the reader's business); the Romanian run after it is the embedded font's.
+        // λ and the Romanian letters are the embedded Type0 font's, by glyph id, and copy back as themselves (decision 1571).
         var pdf = Sheet("sans", text: "λ = 0,04 țiglă");
-        Assert.EndsWith(" = 0,04 țiglă", Text(pdf).Trim());
-        Assert.Matches(@"BT /F5 [\d.]+ Tf [-\d. ]+ Tm \(l\) Tj /F1 [\d.]+ Tf \( = 0,04 \) Tj /F6 [\d.]+ Tf <[0-9A-F]{4}> Tj /F1 [\d.]+ Tf \(igl\) Tj /F6 [\d.]+ Tf <[0-9A-F]{4}> Tj", Streams(pdf)[0]);
+        Assert.Equal("λ = 0,04 țiglă", Text(pdf).Trim());
+        Assert.Matches(@"BT /F6 [\d.]+ Tf [-\d. ]+ Tm <[0-9A-F]{4}> Tj /F1 [\d.]+ Tf \( = 0,04 \) Tj /F6 [\d.]+ Tf <[0-9A-F]{4}> Tj /F1 [\d.]+ Tf \(igl\) Tj /F6 [\d.]+ Tf <[0-9A-F]{4}> Tj", Streams(pdf)[0]);
+    }
+
+    [Fact]
+    public void Poppler_lists_every_font_as_embedded_when_it_is_installed()
+    {
+        // pdffonts' "emb" column (report 243): a font not embedded is one the reader has to find on its machine.
+        var tool = new[] { "/opt/homebrew/bin/pdffonts", "/usr/local/bin/pdffonts", "/usr/bin/pdffonts" }.FirstOrDefault(File.Exists);
+        if (tool == null) return;
+        foreach (var font in new[] { "sans", "times" })
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"lapin-fonts-{Guid.NewGuid():N}.pdf");
+            File.WriteAllBytes(path, Sheet(font, text: "Plan parter — λ " + Phrase));
+            try
+            {
+                var p = Process.Start(new ProcessStartInfo(tool, [path]) { RedirectStandardOutput = true, RedirectStandardError = true })!;
+                var rows = p.StandardOutput.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(2).ToList();
+                p.WaitForExit();
+                Assert.Equal(0, p.ExitCode);
+                Assert.Equal(2, rows.Count);
+                // name, type, encoding, emb, sub, uni, object id: the subset tag and "yes" embedded.
+                Assert.All(rows, r => Assert.Matches(@"^[A-Z]{6}\+Lapin(Sans|Serif)\s+(TrueType|CID TrueType)\s+\S+\s+yes\s+yes", r));
+            }
+            finally { File.Delete(path); }
+        }
     }
 
     [Fact]

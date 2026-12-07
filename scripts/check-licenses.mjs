@@ -143,7 +143,7 @@ if (existsSync(textureRegister)) {
   licences.add('CC0-1.0 (textures)');
 }
 
-// The fonts the PDF writer embeds for the Romanian letters (decision 1066): cut out of Liberation and renamed, under the
+// The fonts the PDF writer embeds for every letter it prints (decisions 1066, 1571): cut out of Liberation and renamed, under the
 // SIL OFL 1.1, which binds the font only (documents made with it and the software beside it are not its terms'); allowed
 // for these fonts alone, each one in the register with its hash as shipped, the licence file beside them, no font unlisted.
 const FONT_ALLOWED = new Set(['OFL-1.1']);

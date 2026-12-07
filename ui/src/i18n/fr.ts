@@ -16,6 +16,16 @@ export const FR: Record<string, string> = {
   "Lever on the left": "Levier à gauche",
   "Lever on the right": "Levier à droite",
   "Free ventilation area": "Surface libre de ventilation",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Masquer le titre",
+  "Show the title": "Afficher le titre",
+  "Title back in its place": "Remettre le titre à sa place",
+  "Drag to move the view's title (right-click the view to hide it)": "Faites glisser pour déplacer le titre de la vue (clic droit sur la vue pour le masquer)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Faites glisser pour tourner le titre de la vue (pas de 15° ; Maj : libre)",
+  "Show the marker only in this view": "Afficher le repère seulement dans cette vue",
+  "Hide the marker in every view": "Masquer le repère dans toutes les vues",
+  "Show the marker in every view": "Afficher le repère dans toutes les vues",
+  "Marker shown in": "Repère affiché dans",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Rencontre les autres toits",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Désactivé : ce toit ne coupe pas les autres toits et n'est pas coupé par eux là où ils se rencontrent",

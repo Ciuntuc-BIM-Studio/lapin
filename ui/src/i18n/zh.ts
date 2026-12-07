@@ -16,6 +16,16 @@ export const ZH: Record<string, string> = {
   "Lever on the left": "左侧手柄",
   "Lever on the right": "右侧手柄",
   "Free ventilation area": "有效通风面积",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "隐藏标题",
+  "Show the title": "显示标题",
+  "Title back in its place": "标题回到原位",
+  "Drag to move the view's title (right-click the view to hide it)": "拖动以移动视图标题（右键单击视图可隐藏）",
+  "Drag to turn the view's title (15° steps; Shift: free)": "拖动以旋转视图标题（15° 步进；Shift：自由）",
+  "Show the marker only in this view": "仅在此视图中显示标记",
+  "Hide the marker in every view": "在所有视图中隐藏标记",
+  "Show the marker in every view": "在所有视图中显示标记",
+  "Marker shown in": "标记显示于",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "与其他屋顶相交",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "关闭：此屋顶在与其他屋顶相交处既不切割它们，也不被它们切割",

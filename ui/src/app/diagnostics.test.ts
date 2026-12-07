@@ -63,7 +63,7 @@ describe('the graphics diagnostics', () => {
       'DISPLAY set: yes',
       'WEBKIT_DISABLE_DMABUF_RENDERER: 1',
       '__NV_DISABLE_EXPLICIT_SYNC: 1',
-      'Set by Lapin (NVIDIA under Wayland): WEBKIT_DISABLE_DMABUF_RENDERER=1, __NV_DISABLE_EXPLICIT_SYNC=1',
+      'Set by Lapin (nouveau, NVIDIA): WEBKIT_DISABLE_DMABUF_RENDERER=1, __NV_DISABLE_EXPLICIT_SYNC=1',
       'Runs in: desktop',
       'User agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15',
     ]);

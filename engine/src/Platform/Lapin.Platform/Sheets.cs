@@ -32,6 +32,9 @@ public sealed record SheetViewport(string Id, string ViewId, double X, double Y,
     /// </summary>
     public IReadOnlyList<Vec2>? Shape { get; init; }
 
+    /// <summary>Its title on the sheet (in-app report 244): shown or not, moved off its place, turned; <see cref="ViewportTitle.Default"/>: as always.</summary>
+    public ViewportTitle Title { get; init; } = ViewportTitle.Default;
+
     public JsonObject ToJson()
     {
         var o = new JsonObject { ["id"] = Id, ["viewId"] = ViewId, ["x"] = X, ["y"] = Y, ["width"] = Width, ["height"] = Height };
@@ -40,6 +43,7 @@ public sealed record SheetViewport(string Id, string ViewId, double X, double Y,
         if (Boundary != null) o["boundary"] = Boundary;
         if (Pinned) o["pinned"] = true;
         if (Shape is { Count: >= 3 } sh) o["shape"] = new JsonArray([.. sh.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 4), Math.Round(p.Y, 4)))]);
+        if (Title.ToJson() is { } t) o["title"] = t;
         return o;
     }
 
@@ -47,8 +51,74 @@ public sealed record SheetViewport(string Id, string ViewId, double X, double Y,
         ? new SheetViewport(id, v, Json.Number(o["x"]) ?? 0, Json.Number(o["y"]) ?? 0, Json.Number(o["width"]) ?? 0, Json.Number(o["height"]) ?? 0,
             Args.TryPoint(o["center"]),
             (int)(Json.Number(o["page"]) ?? 1), (string?)o["boundary"], o["pinned"] is JsonValue pv && pv.TryGetValue<bool>(out var pinned) && pinned)
-        { Shape = o["shape"] is JsonArray sa && sa.Select(Args.TryPoint).OfType<Vec2>().ToList() is { Count: >= 3 } sh ? sh : null }
+        { Shape = o["shape"] is JsonArray sa && sa.Select(Args.TryPoint).OfType<Vec2>().ToList() is { Count: >= 3 } sh ? sh : null, Title = ViewportTitle.From(o["title"]) }
         : null;
+}
+
+/// <summary>
+/// A viewport's title on its sheet (in-app report 244, decision 1571): shown or hidden, moved by (Dx, Dy) paper mm from its
+/// place (under the box's lower-left corner) and turned by Angle degrees anticlockwise on the paper about its insertion
+/// point; kept on the viewport, so the screen, the PDF and the DXF print it the same. Stored as
+/// <c>title: {hidden: true, offset: [dx, dy], angle}</c>, each only when set.
+/// </summary>
+public sealed record ViewportTitle(bool Shown = true, double Dx = 0, double Dy = 0, double Angle = 0)
+{
+    public static readonly ViewportTitle Default = new();
+
+    public JsonObject? ToJson()
+    {
+        if (this == Default) return null;
+        var o = new JsonObject();
+        if (!Shown) o["hidden"] = true;
+        if (Dx != 0 || Dy != 0) o["offset"] = new JsonArray(Math.Round(Dx, 3), Math.Round(Dy, 3));
+        if (Angle != 0) o["angle"] = Math.Round(Angle, 3);
+        return o;
+    }
+
+    public static ViewportTitle From(JsonNode? n)
+    {
+        if (n is not JsonObject o) return Default;
+        var off = Args.TryPoint(o["offset"]) ?? new Vec2(0, 0);
+        return new ViewportTitle(!(o["hidden"] is JsonValue h && h.TryGetValue<bool>(out var hidden) && hidden), off.X, off.Y, Norm(Json.Number(o["angle"]) ?? 0));
+    }
+
+    /// <summary>A turn kept between −180 and 180 degrees.</summary>
+    public static double Norm(double deg)
+    {
+        if (!double.IsFinite(deg)) return 0;
+        var t = ((deg % 360) + 540) % 360 - 180;
+        return t == -180 ? 180 : t;
+    }
+
+    /// <summary>A paper point (mm, y down) turned about <paramref name="c"/> by the angle (anticlockwise on the paper).</summary>
+    public static Vec2 Turn(Vec2 p, Vec2 c, double deg)
+    {
+        var a = deg * Math.PI / 180;
+        var (cos, sin) = (Math.Cos(a), Math.Sin(a));
+        var d = p - c;
+        return new Vec2(c.X + d.X * cos + d.Y * sin, c.Y - d.X * sin + d.Y * cos);
+    }
+
+    /// <summary>
+    /// Pens turned about <paramref name="c"/>: their lines, fills, texts and pictures. The exact curves and hatches DXF reads
+    /// beside the strokes are dropped (the chords stay, turned), as they no longer lie where they were laid.
+    /// </summary>
+    public static void TurnPens(IEnumerable<Pen> pens, Vec2 c, double deg)
+    {
+        if (Math.Abs(deg) < 1e-9) return;
+        foreach (var p in pens)
+        {
+            for (var i = 0; i < p.Segments.Count; i++) p.Segments[i] = (Turn(p.Segments[i].A, c, deg), Turn(p.Segments[i].B, c, deg));
+            for (var i = 0; i < p.Loops.Count; i++) p.Loops[i] = [.. p.Loops[i].Select(q => Turn(q, c, deg))];
+            for (var i = 0; i < p.Texts.Count; i++) p.Texts[i] = p.Texts[i] with { At = Turn(p.Texts[i].At, c, deg), Angle = p.Texts[i].Angle + deg };
+            for (var i = 0; i < p.Images.Count; i++) p.Images[i] = p.Images[i] with { Corners = [.. p.Images[i].Corners.Select(q => Turn(q, c, deg))] };
+            p.Curves.Clear();
+            p.Paths.Clear();
+            p.Hatches.Clear();
+            p.Dimensions.Clear();
+            p.Clip = null;
+        }
+    }
 }
 
 /// <summary>
@@ -295,30 +365,36 @@ public static class Sheets
         if (template == null) Rect(frame, Margin, Margin, W - Margin, H - Margin);
 
         // View titles: the view's name over a rule, its scale beside, under the box's lower-left corner; the view's own pens, so they move with it.
-        foreach (var pl in placements.Where(p => !p.Content))
+        // Each viewport's title shown or hidden, moved and turned as it says (in-app report 244, decision 1571).
+        foreach (var pl in placements.Where(p => !p.Content && p.Viewport.Title.Shown))
         {
+            var tt = pl.Viewport.Title;
+            var at = TitleAt(pl);
             // A symbol of the user's for the title (the view's own, else the project's): its insertion point at the box's lower-left corner.
             if (SymbolSlots.SymbolFor(q.Model, "viewTitle", pl.View) is { } titleSymbol)
             {
                 var titled = pl;
-                var own = SymbolSlots.SheetPens(q, titleSymbol, new Vec2(pl.X0, pl.Y1), titled.View, SymbolSlots.MarkTokens(q.Model, pl.View, key => key switch
+                var own = SymbolSlots.SheetPens(q, titleSymbol, at, titled.View, SymbolSlots.MarkTokens(q.Model, pl.View, key => key switch
                 {
                     "view.name" or "mark.name" => (true, titled.Boundary != null ? $"{titled.View.Name} · {titled.Boundary.Name}" : titled.View.Name),
                     "view.scale" or "mark.scale" => (true, Standards.ScaleText(DraftingResources.Book(q.Model), titled.Drawing.Scale)),
                     _ => (false, null),
                 }));
                 foreach (var p in own) p.Viewport = pl.Viewport.Id;
+                ViewportTitle.TurnPens(own, at, tt.Angle);
                 pens.AddRange(own);
                 continue;
             }
-            var y = pl.Y1 + 7;
+            var y = at.Y + 7;
+            var x0 = at.X;
             var title = new Pen("TEXT", "#000000", 0, null, null) { Viewport = pl.Viewport.Id };
             var rule = new Pen("TITLE", "#000000", RulePen, null, null) { Viewport = pl.Viewport.Id };
             var name = pl.Boundary != null ? $"{pl.View.Name} · {pl.Boundary.Name}" : pl.View.Name;
-            title.Texts.Add(new PenText(new Vec2(pl.X0, y), name, 3.5, Anchor: "start", Bold: true));
+            title.Texts.Add(new PenText(new Vec2(x0, y), name, 3.5, Anchor: "start", Bold: true));
             var nameWidth = TextMeasure.Width(name, 3.5, bold: true);
-            rule.Segments.Add((new(pl.X0, y + 1.5), new(pl.X0 + Math.Max(nameWidth, 30) + 4, y + 1.5)));
-            title.Texts.Add(new PenText(new Vec2(pl.X0 + nameWidth + 4, y), Standards.ScaleText(DraftingResources.Book(q.Model), pl.Drawing.Scale), 2.5, Anchor: "start"));
+            rule.Segments.Add((new(x0, y + 1.5), new(x0 + Math.Max(nameWidth, 30) + 4, y + 1.5)));
+            title.Texts.Add(new PenText(new Vec2(x0 + nameWidth + 4, y), Standards.ScaleText(DraftingResources.Book(q.Model), pl.Drawing.Scale), 2.5, Anchor: "start"));
+            ViewportTitle.TurnPens([rule, title], at, tt.Angle);
             pens.AddRange([rule, title]);
         }
 
@@ -465,6 +541,9 @@ public static class Sheets
         return Cde.CdeTransmittal.Sha256(sb.ToString());
     }
 
+    /// <summary>Where a viewport's title is inserted on the paper: under its box's lower-left corner, moved by its own offset.</summary>
+    public static Vec2 TitleAt(Placement pl) => new(pl.X0 + pl.Viewport.Title.Dx, pl.Y1 + pl.Viewport.Title.Dy);
+
     internal static JsonObject PageJson(IModelView m, PaperPage page, Entity sheet, List<Placement> placements)
     {
         var (W, H) = (page.W, page.H);
@@ -482,6 +561,12 @@ public static class Sheets
                 ["content"] = p.Content, ["page"] = p.Viewport.Page, ["pages"] = p.Pages, ["width"] = p.Viewport.Width,
                 ["pinned"] = p.Viewport.Pinned, ["boundary"] = p.Boundary?.Id, ["boundaryName"] = p.Boundary?.Name, ["name"] = p.View.Name,
                 ["cx"] = p.Middle.X, ["cy"] = p.Middle.Y,
+                // Its title (decision 1571): where it is inserted, its turn, whether it is shown, so the interface puts its grips there.
+                ["title"] = p.Content ? null : new JsonObject
+                {
+                    ["x"] = Math.Round(TitleAt(p).X, 4), ["y"] = Math.Round(TitleAt(p).Y, 4), ["angle"] = p.Viewport.Title.Angle,
+                    ["shown"] = p.Viewport.Title.Shown, ["moved"] = p.Viewport.Title != ViewportTitle.Default,
+                },
                 ["shape"] = p.Shape is { } sh ? new JsonArray([.. sh.Select(q => (JsonNode)new JsonArray(Math.Round(q.X, 4), Math.Round(q.Y, 4)))]) : null,
                 ["warnings"] = new JsonArray(Problems(m, sheet, p).Select(w => (JsonNode)w).ToArray()),
             }).ToArray()),
@@ -853,6 +938,30 @@ public static class Sheets
                     next = next with { Boundary = null, Width = pl.X1 - pl.X0, Height = pl.Y1 - pl.Y0, Center = pl.Middle };
             }
             vps[i] = next;
+            Write(ctx, sheet, vps);
+            return null;
+        });
+
+        // A view's title on the sheet (in-app report 244, decision 1571): {id, viewportId, shown?, offset?: [dx, dy] | null, angle?: deg | null,
+        // reset?: true}; offset in paper mm from its place under the box's lower-left corner, angle anticlockwise on the paper. A pinned
+        // view's title moves too: the pin keeps the view's box. One undo step.
+        r.Command("sheet.viewportTitle", "View title", (ctx, a) =>
+        {
+            var sheet = Require(ctx.Model, (string?)a["id"]);
+            var vps = Viewports(sheet);
+            var i = vps.FindIndex(v => v.Id == (string?)a["viewportId"]);
+            if (i < 0) throw new CommandException("The sheet has no such view.");
+            var t = vps[i].Title;
+            if (a["reset"] is JsonValue rv && rv.TryGetValue<bool>(out var reset) && reset) t = ViewportTitle.Default with { Shown = t.Shown };
+            if (a["shown"] is JsonValue sv) t = t with { Shown = sv.TryGetValue<bool>(out var shown) ? shown : throw new CommandException("Shown, or not?") };
+            if (a.ContainsKey("offset"))
+            {
+                var off = a["offset"] == null ? new Vec2(0, 0) : Args.TryPoint(a["offset"]) ?? throw new CommandException("The title's offset is [dx, dy] in paper mm.");
+                if (!double.IsFinite(off.X) || !double.IsFinite(off.Y) || Math.Abs(off.X) > 5000 || Math.Abs(off.Y) > 5000) throw new CommandException("The title's offset is off the paper.");
+                t = t with { Dx = off.X, Dy = off.Y };
+            }
+            if (a.ContainsKey("angle")) t = t with { Angle = a["angle"] == null ? 0 : ViewportTitle.Norm(Json.Number(a["angle"]) ?? throw new CommandException("The title's angle is a number of degrees.")) };
+            vps[i] = vps[i] with { Title = t };
             Write(ctx, sheet, vps);
             return null;
         });

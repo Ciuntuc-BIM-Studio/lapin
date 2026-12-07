@@ -14,6 +14,16 @@ export const SV: Record<string, string> = {
   "Lever on the left": "Spak till vänster",
   "Lever on the right": "Spak till höger",
   "Free ventilation area": "Fri ventilationsarea",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Dölj titeln",
+  "Show the title": "Visa titeln",
+  "Title back in its place": "Titeln tillbaka på sin plats",
+  "Drag to move the view's title (right-click the view to hide it)": "Dra för att flytta vyns titel (högerklicka på vyn för att dölja den)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Dra för att vrida vyns titel (steg om 15°; Skift: fritt)",
+  "Show the marker only in this view": "Visa markören bara i den här vyn",
+  "Hide the marker in every view": "Dölj markören i alla vyer",
+  "Show the marker in every view": "Visa markören i alla vyer",
+  "Marker shown in": "Markör visad i",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Möter andra tak",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Av: detta tak skär varken de andra taken eller skärs av dem där de möts",

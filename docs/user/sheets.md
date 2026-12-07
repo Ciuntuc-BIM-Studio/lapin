@@ -10,6 +10,10 @@ summary: Lay views out on sheets with a title block, and print them to PDF or DX
 
 Click **+** next to **Sheets** in the project browser. To place a view, drag it from the browser onto the sheet, or choose it in **Place view…** in the sheet's bar. Each view keeps its own scale and stays linked to the model, so the sheet changes when the model does. On the sheet, drag a view to move it: the view goes alone, with its title, while the frame, the title block and the other views stay; it snaps to the frame's edges and middle and to the other views, and the arrow keys nudge it by 1 mm (10 mm with Shift).
 
+**A view's title.** Click a view on the sheet: its title shows two grips. Drag the square one to move the title anywhere on the paper, the round one to turn it about its start (in 15° steps; hold Shift to turn it freely). Right-click the view for **Hide the title** (and **Show the title** to bring it back) and, once moved or turned, **Title back in its place**. The title is kept on the view's place on the sheet, so it moves with the view, a pinned view's title moves too, and the screen, Print, the PDF and the DXF all show it as it is. Each change is one undo step.
+
+![A view's title moved and turned on its sheet, with its two grips](shots/sheet-view-title.webp)
+
 ![An A3 sheet with a plan and a section](shots/sheet.webp)
 
 **Align views by what they draw.** Click **Align** in the sheet's bar, then a corner or a straight line in one view (a square marks a corner, a line is highlighted along its length), then the corner or line in another view that must line up with it. The second view moves: two corners meet, two horizontal lines share their height, two vertical lines their position, and a corner against a line lines up that line's direction only. Use it for the plan and the elevation of a piece of furniture, or a detail beside the view it comes from. A horizontal line cannot line up with a vertical one, a pinned view does not move (pick it first and move the other), and <kbd>Esc</kbd> cancels. It is one undo step.

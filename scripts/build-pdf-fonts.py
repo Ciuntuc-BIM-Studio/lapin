@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""The PDF writer's Romanian fonts (decision 1066): the letters the PDF standard fonts cannot print reliably
-(ă Ă ș Ș ț Ț), cut out of Liberation Sans and Liberation Serif 2.1.x (SIL OFL 1.1) and renamed, as the OFL asks of a
-modified font whose originals carry Reserved Font Names (Liberation, Arimo, Tinos).
+"""The PDF writer's fonts (decisions 1066 and 1571): every letter a sheet or document prints, embedded so a PDF names no
+font the reader must find on its machine (report 243: Windows readers said the standard Helvetica was missing). Cut out of
+Liberation Sans and Liberation Serif 2.1.x (SIL OFL 1.1), metric-compatible with Helvetica/Arial and Times, and renamed, as
+the OFL asks of a modified font whose originals carry Reserved Font Names (Liberation, Arimo, Tinos).
+
+Each face holds WinAnsi's letters (printed through a simple TrueType font, the content streams' text unchanged), and the
+Romanian letters WinAnsi lacks and the Greek letters drawings write (printed through a Type0 font by glyph id).
 
 Dev-only, run by hand when the letters change; needs fontTools (pip install fonttools) and the Liberation 2.1.x TTFs
 (LibreOffice ships them: /Applications/LibreOffice.app/Contents/Resources/fonts/truetype on a Mac).
@@ -20,22 +24,26 @@ from fontTools.ttLib import TTFont
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/Applications/LibreOffice.app/Contents/Resources/fonts/truetype'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'engine/src/Platform/Lapin.Drawing/Export/Fonts')
-LETTERS = [0x0102, 0x0103, 0x0218, 0x0219, 0x021A, 0x021B]
+# WinAnsi: ASCII, Latin-1 and the signs at 0x80-0x9F.
+WINANSI = list(range(0x20, 0x7F)) + list(range(0xA0, 0x100)) + [ord(c) for c in '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ']
+ROMANIAN = [0x0102, 0x0103, 0x0218, 0x0219, 0x021A, 0x021B]
+GREEK = [ord(c) for c in 'αβγδεηθλμνπρστφψωΔΣΦΩ']
+LETTERS = WINANSI + ROMANIAN + GREEK
 FACES = {
-    'LapinRoSans': ('LiberationSans-Regular.ttf', 'Lapin Ro Sans', 'Regular'),
-    'LapinRoSans-Bold': ('LiberationSans-Bold.ttf', 'Lapin Ro Sans', 'Bold'),
-    'LapinRoSerif': ('LiberationSerif-Regular.ttf', 'Lapin Ro Serif', 'Regular'),
-    'LapinRoSerif-Bold': ('LiberationSerif-Bold.ttf', 'Lapin Ro Serif', 'Bold'),
+    'LapinSans': ('LiberationSans-Regular.ttf', 'Lapin Sans', 'Regular'),
+    'LapinSans-Bold': ('LiberationSans-Bold.ttf', 'Lapin Sans', 'Bold'),
+    'LapinSerif': ('LiberationSerif-Regular.ttf', 'Lapin Serif', 'Regular'),
+    'LapinSerif-Bold': ('LiberationSerif-Bold.ttf', 'Lapin Serif', 'Bold'),
 }
 
 register_path = os.path.join(OUT, 'pdf-fonts.json')
-register = json.load(open(register_path)) if os.path.exists(register_path) else {}
 files = {}
 for name, (source, family, style) in FACES.items():
     font = TTFont(os.path.join(SRC, source))
     version = font['name'].getDebugName(5)
     options = subset.Options()
     options.layout_features = []
+    options.hinting = False
     options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
     options.notdef_outline = True
     options.recalc_bounds = True
@@ -52,13 +60,13 @@ for name, (source, family, style) in FACES.items():
     files[name] = {'file': f'{name}.ttf', 'from': source, 'version': version, 'sha256': hashlib.sha256(open(path, 'rb').read()).hexdigest()}
     print(f'{name}.ttf: {os.path.getsize(path)} bytes, {len(font.getGlyphOrder())} glyphs, from {source} {version}')
 
-register.update({
+register = {
     'licence': 'OFL-1.1',
     'licenceFile': 'OFL.txt',
     'source': 'Liberation fonts 2.1.x (https://github.com/liberationfonts/liberation-fonts), renamed: Reserved Font Names Liberation, Arimo, Tinos',
     'letters': ''.join(chr(c) for c in LETTERS),
     'files': files,
-})
+}
 with open(register_path, 'w') as f:
     json.dump(register, f, ensure_ascii=False, indent=2)
     f.write('\n')

@@ -24,6 +24,16 @@ export const LT: Record<string, string> = {
   "Lever on the left": "Svirtis kairėje",
   "Lever on the right": "Svirtis dešinėje",
   "Free ventilation area": "Laisvasis vėdinimo plotas",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Slėpti pavadinimą",
+  "Show the title": "Rodyti pavadinimą",
+  "Title back in its place": "Pavadinimą grąžinti į vietą",
+  "Drag to move the view's title (right-click the view to hide it)": "Vilkite, kad perkeltumėte vaizdo pavadinimą (dešiniuoju pelės mygtuku spustelėkite vaizdą, kad jį paslėptumėte)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Vilkite, kad pasuktumėte vaizdo pavadinimą (15° žingsniais; Shift: laisvai)",
+  "Show the marker only in this view": "Rodyti žymę tik šiame vaizde",
+  "Hide the marker in every view": "Slėpti žymę visuose vaizduose",
+  "Show the marker in every view": "Rodyti žymę visuose vaizduose",
+  "Marker shown in": "Žymė rodoma",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Susitinka su kitais stogais",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Išjungta: šis stogas nei kerpa kitų stogų, nei yra jų kerpamas ten, kur jie susitinka",

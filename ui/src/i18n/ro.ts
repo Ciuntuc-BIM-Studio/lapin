@@ -14,6 +14,16 @@ export const RO: Record<string, string> = {
   "Lever on the left": "Pârghie în stânga",
   "Lever on the right": "Pârghie în dreapta",
   "Free ventilation area": "Aria liberă de ventilare",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Ascunde titlul",
+  "Show the title": "Arată titlul",
+  "Title back in its place": "Titlul înapoi la locul lui",
+  "Drag to move the view's title (right-click the view to hide it)": "Trage ca să muți titlul vederii (clic dreapta pe vedere ca să-l ascunzi)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Trage ca să rotești titlul vederii (pași de 15°; Shift: liber)",
+  "Show the marker only in this view": "Arată marcatorul doar în această vedere",
+  "Hide the marker in every view": "Ascunde marcatorul în toate vederile",
+  "Show the marker in every view": "Arată marcatorul în toate vederile",
+  "Marker shown in": "Marcator arătat în",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Se întâlnește cu alte acoperișuri",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Debifat: acest acoperiș nici nu taie celelalte acoperișuri, nici nu e tăiat de ele acolo unde se întâlnesc",

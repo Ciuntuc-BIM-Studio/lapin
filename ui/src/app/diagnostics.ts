@@ -160,7 +160,7 @@ export function diagnosticsText(d: Diagnostics): string {
     add('GDK_BACKEND', s.gdkBackend);
     add('LIBGL_ALWAYS_SOFTWARE', s.libglAlwaysSoftware);
     add('__NV_DISABLE_EXPLICIT_SYNC', s.nvDisableExplicitSync);
-    if (s.setByLapin?.length) add('Set by Lapin (NVIDIA under Wayland)', s.setByLapin.join(', '));
+    if (s.setByLapin?.length) add('Set by Lapin (nouveau, NVIDIA)', s.setByLapin.join(', '));
   }
   add('Runs in', d.where);
   add('User agent', d.userAgent);

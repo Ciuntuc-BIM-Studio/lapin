@@ -2,31 +2,31 @@
   "licence": "OFL-1.1",
   "licenceFile": "OFL.txt",
   "source": "Liberation fonts 2.1.x (https://github.com/liberationfonts/liberation-fonts), renamed: Reserved Font Names Liberation, Arimo, Tinos",
-  "letters": "ĂăȘșȚț",
+  "letters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸĂăȘșȚțαβγδεηθλμνπρστφψωΔΣΦΩ",
   "files": {
-    "LapinRoSans": {
-      "file": "LapinRoSans.ttf",
+    "LapinSans": {
+      "file": "LapinSans.ttf",
       "from": "LiberationSans-Regular.ttf",
       "version": "Version 2.1.5",
-      "sha256": "5248c14489213e50482e246ed8538ea3900d960b2c0ac486883af5fc8c74e5ad"
+      "sha256": "1ab0eb17c6b51b7fc3c3fbcd295465f94626560226b59273bae41ce845d3153f"
     },
-    "LapinRoSans-Bold": {
-      "file": "LapinRoSans-Bold.ttf",
+    "LapinSans-Bold": {
+      "file": "LapinSans-Bold.ttf",
       "from": "LiberationSans-Bold.ttf",
       "version": "Version 2.1.5",
-      "sha256": "60d10cacb0a6ba0d1e893f7254050bd4fd9349ce75c56efad269dc42d641b9f8"
+      "sha256": "3c4ec0b8ebe8e5bf3773b51b937fbe61eddeb09226d073c5ebded29aa6688f89"
     },
-    "LapinRoSerif": {
-      "file": "LapinRoSerif.ttf",
+    "LapinSerif": {
+      "file": "LapinSerif.ttf",
       "from": "LiberationSerif-Regular.ttf",
       "version": "Version 2.1.5",
-      "sha256": "e6b5e816c199ec690bf8bd59f6e5089ed4a935669c7d8a932513447daf698deb"
+      "sha256": "3397c58926566bd6311be813f952329554441e8bc7a12ae93c24bdf651089dca"
     },
-    "LapinRoSerif-Bold": {
-      "file": "LapinRoSerif-Bold.ttf",
+    "LapinSerif-Bold": {
+      "file": "LapinSerif-Bold.ttf",
       "from": "LiberationSerif-Bold.ttf",
       "version": "Version 2.1.5",
-      "sha256": "d89b84a9cc42825f29c1929f0798d57db59c7e2ffce0b3f3627738a4f9ffff2a"
+      "sha256": "d4b6f28fa41cb7d659b108758fc8cb91b771cc92b57e1ba24bc74c7d00bc2c9e"
     }
   }
 }

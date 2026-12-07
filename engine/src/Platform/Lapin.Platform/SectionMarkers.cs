@@ -11,12 +11,32 @@ namespace Lapin.Platform;
 /// elevation whose window its plane crosses, as a trace (a fine dashed line where the plane cuts the view, the name
 /// and an arrow looking the section's way at the top), never in itself. Each section sits on a marker layer
 /// (<c>markerLayer</c>, "Sections" unless set); each view says what it hides, by section or by layer
-/// (<c>sectionMarkers: {hidden: [ids], hiddenLayers: [names]}</c>; everything shown when absent).
+/// (<c>sectionMarkers: {hidden: [ids], hiddenLayers: [names]}</c>; everything shown when absent). A section says where
+/// its own marker shows (in-app report 244, decision 1571: one made for a shop drawing marked on every plan, hidden one plan
+/// at a time): <c>markShownIn</c> "all" (absent: every view, as always), "views" (only the views in <c>markViews</c>; a level's
+/// default plan <c>plan:&lt;storey&gt;</c> there stands for that level's floor plan, saved or not) or "none"; each view's own
+/// hiding still applies.
 /// </summary>
 public static class SectionMarkers
 {
     public const string DefaultLayer = "Sections";
     public const string Key = "sectionMarkers";
+    public const string ShownInKey = "markShownIn";
+    public const string ViewsKey = "markViews";
+    public static readonly string[] ShownInChoices = ["all", "views", "none"];
+
+    /// <summary>The views a section's marker is limited to (<c>markViews</c>).</summary>
+    public static HashSet<string> MarkViews(Entity section) =>
+        section.Attrs[ViewsKey] is JsonArray a ? a.Select(x => (string?)x).OfType<string>().ToHashSet() : [];
+
+    /// <summary>Whether the section's own setting lets its marker show in the view (<c>markShownIn</c>).</summary>
+    public static bool OwnSettingShows(IModelView m, Entity view, Entity section) => section.Str(ShownInKey) switch
+    {
+        "none" => false,
+        "views" => MarkViews(section) is var only && (only.Contains(view.Id)
+            || view.Str("storeyId") is { } sid && only.Contains(StoreyPlans.Prefix + sid) && StoreyPlans.Of(m, sid)?.Id == view.Id),
+        _ => true,
+    };
 
     /// <summary>
     /// A marker's symbol size and text height (paper mm, decisions 455, 460): the section's or elevation's own
@@ -40,10 +60,11 @@ public static class SectionMarkers
         return (Set(o?["hidden"]), Set(o?["hiddenLayers"]));
     }
 
-    public static bool Shows(Entity view, Entity section)
+    public static bool Shows(IModelView m, Entity view, Entity section)
     {
         // A callout's detail of a section is marked by its callout, not by a line of its own (forum topic 107).
         if (Callouts.IsDetail(section)) return false;
+        if (!OwnSettingShows(m, view, section)) return false;
         var (hidden, layers) = Of(view);
         return !hidden.Contains(section.Id) && !layers.Contains(LayerOf(section));
     }
@@ -71,7 +92,7 @@ public static class SectionMarkers
     {
         var m = c.Model;
         if (c.Kind is not ("section" or "elevation") || c.View.Str("kind") == RefPlanes.Kind || c.Drawing.Bounds is not { } bounds) yield break;
-        var sections = m.OfClass(Views.Class).Where(v => v.Str("kind") == "section" && v.Id != c.View.Id && Shows(c.View, v)).ToList();
+        var sections = m.OfClass(Views.Class).Where(v => v.Str("kind") == "section" && v.Id != c.View.Id && Shows(m, c.View, v)).ToList();
         if (sections.Count == 0) yield break;
         var k = c.Scale / 100;
         var text = Standards.ResolveText(c.Book, []);
@@ -146,6 +167,26 @@ public static class SectionMarkers
             return null;
         });
 
+        // Where a section's marker shows, set on the section (decision 1571): {sectionId, shownIn: "all" | "views" | "none",
+        // viewIds?: [ids] (the views of "views"), viewId?: one view added to them}; a level's default plan is kept as plan:<storey>,
+        // which stands for that level's plans. One undo step.
+        r.Command("view.sectionMarkShownIn", "Section marker shown in", (ctx, a) =>
+        {
+            var s = ctx.Model.Get((string?)a["sectionId"] ?? "") is { Class: Views.Class } x && x.Str("kind") == "section" ? x : throw new CommandException("Not a section.");
+            var shownIn = (string?)a["shownIn"] ?? "all";
+            if (!ShownInChoices.Contains(shownIn)) throw new CommandException("A section's marker shows in all views, in the views listed, or in none.");
+            var only = a["viewIds"] is JsonArray ids ? ids.Select(i => (string?)i).OfType<string>().ToHashSet() : shownIn == "views" ? MarkViews(s) : [];
+            if ((string?)a["viewId"] is { Length: > 0 } one) only.Add(one);
+            foreach (var id in only)
+                if (Views.Find(ctx.Model, id) is not { } v || !(Keeps(v) || id.StartsWith(StoreyPlans.Prefix, StringComparison.Ordinal))) throw new CommandException("A section's marker shows in plans, sections and elevations.");
+            var attrs = s.CloneAttrs();
+            if (shownIn == "all") attrs.Remove(ShownInKey); else attrs[ShownInKey] = shownIn;
+            if (shownIn == "views" && only.Count > 0) attrs[ViewsKey] = new JsonArray(only.Order(StringComparer.Ordinal).Select(i => (JsonNode)i).ToArray());
+            else attrs.Remove(ViewsKey);
+            ctx.Replace(s.With(attrs: attrs));
+            return null;
+        });
+
         // A marker layer shown or hidden in a view: {viewId, layer, shown}.
         r.Command("view.showSectionLayer", "Section marker layer", (ctx, a) =>
         {
@@ -173,7 +214,8 @@ public static class SectionMarkers
                 ["sections"] = new JsonArray(sections.Select(s => (JsonNode)new JsonObject
                 {
                     ["id"] = s.Id, ["name"] = s.Name, ["layer"] = LayerOf(s),
-                    ["shown"] = !hidden.Contains(s.Id) && !hiddenLayers.Contains(LayerOf(s)),
+                    ["shown"] = !hidden.Contains(s.Id) && !hiddenLayers.Contains(LayerOf(s)) && OwnSettingShows(m, v, s),
+                    ["shownIn"] = s.Str(ShownInKey) ?? "all",
                     ["hiddenIn"] = views.Count(w => w.Hidden.Contains(s.Id) || w.HiddenLayers.Contains(LayerOf(s))),
                 }).ToArray()),
                 ["layers"] = new JsonArray(layers.Select(l => (JsonNode)new JsonObject { ["name"] = l, ["shown"] = !hiddenLayers.Contains(l) }).ToArray()),

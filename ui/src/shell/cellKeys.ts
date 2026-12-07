@@ -25,7 +25,17 @@ export function panelKeys(e: React.KeyboardEvent): void {
 }
 export function panelFocus(e: React.FocusEvent): void {
   const t = e.target;
-  if (t instanceof HTMLInputElement && t.closest('.fields') && t.type !== 'checkbox' && t.type !== 'color') requestAnimationFrame(() => t.select());
+  if (t instanceof HTMLInputElement && t.closest('.fields') && t.type !== 'checkbox' && t.type !== 'color') selectWhenStillFocused(t);
+}
+
+/**
+ * A focused cell's text selected a frame later, only while it still has the focus: select() focuses an input, so a cell
+ * left in the meantime (Enter moved down, a button clicked) took the focus back, blurred the cell it went to, and each one
+ * committed what it held, again and again, the stale one with the value before the last edit (the ceiling grid's turn put
+ * back with the default origin after Grid as the type turns it, decision 1571).
+ */
+export function selectWhenStillFocused(t: { select(): void; ownerDocument: { activeElement: unknown } }, frame: (f: () => void) => unknown = requestAnimationFrame): void {
+  frame(() => { if (t.ownerDocument.activeElement === t) t.select(); });
 }
 
 /** A number typed in a cell (a comma or a point, a true minus; a sum or difference allowed), or null. */

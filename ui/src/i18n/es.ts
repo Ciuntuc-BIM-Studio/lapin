@@ -16,6 +16,16 @@ export const ES: Record<string, string> = {
   "Lever on the left": "Palanca a la izquierda",
   "Lever on the right": "Palanca a la derecha",
   "Free ventilation area": "Área libre de ventilación",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Ocultar el título",
+  "Show the title": "Mostrar el título",
+  "Title back in its place": "Título de vuelta a su sitio",
+  "Drag to move the view's title (right-click the view to hide it)": "Arrastra para mover el título de la vista (clic derecho en la vista para ocultarlo)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Arrastra para girar el título de la vista (pasos de 15°; Mayús: libre)",
+  "Show the marker only in this view": "Mostrar la marca solo en esta vista",
+  "Hide the marker in every view": "Ocultar la marca en todas las vistas",
+  "Show the marker in every view": "Mostrar la marca en todas las vistas",
+  "Marker shown in": "Marca mostrada en",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Se encuentra con otras cubiertas",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Desactivado: esta cubierta ni corta las demás cubiertas ni es cortada por ellas donde se encuentran",

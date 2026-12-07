@@ -14,6 +14,16 @@ export const TH: Record<string, string> = {
   "Lever on the left": "คันโยกด้านซ้าย",
   "Lever on the right": "คันโยกด้านขวา",
   "Free ventilation area": "พื้นที่ระบายอากาศ",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "ซ่อนชื่อ",
+  "Show the title": "แสดงชื่อ",
+  "Title back in its place": "ย้ายชื่อกลับที่เดิม",
+  "Drag to move the view's title (right-click the view to hide it)": "ลากเพื่อย้ายชื่อของมุมมอง (คลิกขวาที่มุมมองเพื่อซ่อน)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "ลากเพื่อหมุนชื่อของมุมมอง (ทีละ 15°; Shift: อิสระ)",
+  "Show the marker only in this view": "แสดงเครื่องหมายเฉพาะในมุมมองนี้",
+  "Hide the marker in every view": "ซ่อนเครื่องหมายในทุกมุมมอง",
+  "Show the marker in every view": "แสดงเครื่องหมายในทุกมุมมอง",
+  "Marker shown in": "เครื่องหมายแสดงใน",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "บรรจบกับหลังคาอื่น",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "ปิด: หลังคานี้ไม่ตัดหลังคาอื่นและไม่ถูกหลังคาอื่นตัด ในจุดที่บรรจบกัน",

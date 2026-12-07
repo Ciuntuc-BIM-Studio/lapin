@@ -14860,6 +14860,58 @@ export const scenes = [
     },
   },
   {
+    // A view's title moved, turned and hidden on its sheet (in-app report 244, decision 1571): its grips dragged, the right-click menu.
+    id: 'sheet-view-title',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      await house(t);
+      const plan = await t.cmd('view.create', { kind: 'plan', storeyId: await t.storey(), name: 'Ground floor plan', scale: 100 });
+      const sheet = await t.cmd('sheet.create', { name: 'Plans', number: 'A-101', paper: 'A3' });
+      await t.cmd('sheet.addViewport', { id: sheet.id, viewId: plan.id, x: 150, y: 140 });
+      await t.wait(800);
+      const label = await t.page.locator('nav.browser').getByText(/Plans/).first().textContent();
+      await openFromBrowser(t, label?.trim() || 'Plans', 3000);
+      await t.fit();
+      const vp = () => t.nodes().then((ns) => ns.find((n) => n.id === sheet.id)?.props?.viewports?.[0]);
+      const box = await t.page.locator('[data-testid=sheet] .sheet-viewport > rect:first-child').first().boundingBox();
+      await t.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await t.wait(500);
+      t.expect(await t.page.locator('[data-testid=vp-title-move]').count() === 1 && await t.page.locator('[data-testid=vp-title-turn]').count() === 1, 'a view picked on the sheet shows its title\'s two grips');
+      // The square grip dragged down and right: the title moves.
+      const move = await t.page.locator('[data-testid=vp-title-move]').boundingBox();
+      await t.page.mouse.move(move.x + move.width / 2, move.y + move.height / 2);
+      await t.page.mouse.down();
+      await t.page.mouse.move(move.x + move.width / 2 + 60, move.y + move.height / 2 + 25, { steps: 10 });
+      await t.page.mouse.up();
+      await t.until(async () => (await vp())?.title?.offset != null, 'the title moved');
+      // The round grip dragged up: the title turns, in 15° steps.
+      await t.wait(600);
+      const turn = await t.page.locator('[data-testid=vp-title-turn]').boundingBox();
+      const at = await t.page.locator('[data-testid=vp-title-move]').boundingBox();
+      await t.page.mouse.move(turn.x + turn.width / 2, turn.y + turn.height / 2);
+      await t.page.mouse.down();
+      await t.page.mouse.move(at.x + at.width / 2 + 40, at.y + at.height / 2 - 40, { steps: 10 });
+      await t.page.mouse.up();
+      await t.until(async () => Math.abs(((await vp())?.title?.angle ?? 0) - 45) < 1e-6, 'the title turned by 45°');
+      await t.wait(800);
+      const b2 = await t.page.locator('[data-testid=sheet] .sheet-viewport.active > rect:first-child').first().boundingBox();
+      await t.shot('sheet-view-title', { clip: { x: b2.x - 40, y: b2.y - 30, width: b2.width + 160, height: b2.height + 140 } });
+      // Right-click: hidden, then shown again and back in its place.
+      const menu = async (re) => {
+        await t.page.mouse.click(b2.x + b2.width / 2, b2.y + b2.height / 2, { button: 'right' });
+        await t.wait(300);
+        await t.page.getByRole('menuitem').filter({ hasText: re }).first().click();
+        await t.wait(600);
+      };
+      await menu(/Hide the title|Ascunde titlul/);
+      await t.until(async () => (await vp())?.title?.hidden === true, 'the title hidden');
+      await menu(/Show the title|Arată titlul/);
+      await menu(/Title back in its place|Titlul înapoi la locul lui/);
+      await t.until(async () => (await vp())?.title == null, 'the title shown again in its place');
+    },
+  },
+  {
     id: 'sheets',
     async run(t) {
       await t.fresh();

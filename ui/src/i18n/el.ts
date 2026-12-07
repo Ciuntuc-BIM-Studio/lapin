@@ -14,6 +14,16 @@ export const EL: Record<string, string> = {
   "Lever on the left": "Μοχλός αριστερά",
   "Lever on the right": "Μοχλός δεξιά",
   "Free ventilation area": "Ελεύθερη επιφάνεια αερισμού",
+  // Sheets: a view's title moved, turned, hidden; a section's marker shown in some views (in-app report 244, decision 1571).
+  "Hide the title": "Απόκρυψη του τίτλου",
+  "Show the title": "Εμφάνιση του τίτλου",
+  "Title back in its place": "Ο τίτλος πίσω στη θέση του",
+  "Drag to move the view's title (right-click the view to hide it)": "Σύρετε για να μετακινήσετε τον τίτλο της όψης (δεξί κλικ στην όψη για να τον κρύψετε)",
+  "Drag to turn the view's title (15° steps; Shift: free)": "Σύρετε για να περιστρέψετε τον τίτλο της όψης (βήματα 15°· Shift: ελεύθερα)",
+  "Show the marker only in this view": "Εμφάνιση του δείκτη μόνο σε αυτή την όψη",
+  "Hide the marker in every view": "Απόκρυψη του δείκτη σε όλες τις όψεις",
+  "Show the marker in every view": "Εμφάνιση του δείκτη σε όλες τις όψεις",
+  "Marker shown in": "Δείκτης εμφανίζεται σε",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Συναντά άλλες στέγες",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Απενεργοποιημένο: αυτή η στέγη ούτε κόβει τις άλλες στέγες ούτε κόβεται από αυτές όπου συναντώνται",

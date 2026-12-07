@@ -15,6 +15,8 @@
  * A right-click on a view places it again at another scale beside itself, cropped to the part dragged on it (decision 547).
  * Annotate (or a double-click on the paper outside the views) draws on the sheet itself: its paper in the drawing pane,
  * where the Draft and Annotate tools work in paper millimetres (decision 620).
+ * An active view's title has two grips: the square one moves it, the round one turns it (15° steps, Shift free); a
+ * right-click hides or shows it, or puts it back in its place (in-app report 244, decision 1571).
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -46,6 +48,7 @@ import { byCategory } from '../modules/core/symbols/symbolModel';
 import { currentNavStyle } from '../app/navStyleStore';
 import { modsOf, pansIn2d, wheelFactor } from '../app/navStyle';
 import { boxShape, insertedNode, movedNode, removedNode, shapeOf, sideMiddles, type Pt } from './viewportShape';
+import { titleArgs, titleTurn, titleTurnGrip } from './viewportTitle';
 import { PX_PER_MM, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelZoom, type ZoomHost } from './zoom';
 
 interface Vp {
@@ -53,6 +56,8 @@ interface Vp {
   pinned?: boolean; boundary?: string | null; boundaryName?: string | null; name?: string;
   /** The polygon it is cropped to (paper mm; decision 1311), or none: its box. */
   shape?: number[][] | null;
+  /** Its title (decision 1571): where it is inserted (paper mm), its turn (degrees anticlockwise), shown or not, moved off its place. */
+  title?: { x: number; y: number; angle: number; shown: boolean; moved: boolean } | null;
 }
 interface SheetDrawing { w: number; h: number; pens: PenDto[]; frame: number[]; titleBlock: number[]; viewports: Vp[] }
 type Drag =
@@ -68,7 +73,10 @@ type Drag =
   /** A node of a view's shape dragged (insert: a new node in side `index`'s middle), decision 1311. */
   | { kind: 'node'; x: number; y: number; vp: Vp; pts: Pt[]; index: number; insert: boolean }
   /** A placed symbol dragged: it moves as one undo step when let go (forum topic 106). */
-  | { kind: 'sym'; x: number; y: number; sym: SheetSymbol };
+  | { kind: 'sym'; x: number; y: number; sym: SheetSymbol }
+  /** A view's title moved by its square grip, or turned by its round one (decision 1571). */
+  | { kind: 'title'; x: number; y: number; vp: Vp }
+  | { kind: 'titleTurn'; x: number; y: number; vp: Vp };
 
 /** The crop handles: the corners and the edges' middles. */
 const CROP: [-1 | 0 | 1, -1 | 0 | 1][] = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
@@ -95,6 +103,8 @@ export function SheetView() {
   const [slid, setSlid] = useState<{ id: string; dx: number; dy: number } | null>(null);
   // A view's shape while one of its nodes is dragged (decision 1311).
   const [shaped, setShaped] = useState<{ id: string; pts: Pt[] } | null>(null);
+  // A view's title while its grip is dragged: where it goes and its turn (decision 1571).
+  const [titled, setTitled] = useState<{ id: string; x: number; y: number; angle: number } | null>(null);
   const [active, setActive] = useState<string | null>(null);
   // Views added to the active one with Ctrl or Cmd: Delete takes them all off the sheet, in one undo step (forum topic 91).
   const [also, setAlso] = useState<string[]>([]);
@@ -382,7 +392,12 @@ export function SheetView() {
               void execute('sheet.shapeViewport', { id: sheet.id, viewportId: vp.id, pts: boxShape(vp) }).then(() =>
                 notify('Drag a node to move it, a round handle to add one; double-click a node to take it off.'));
             } }];
-          openContextMenu(e.clientX, e.clientY, [...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
+          // Its title (decision 1571): hidden or shown, and put back in its place when moved or turned.
+          const titleItems = vp.title ? [
+            { label: vp.title.shown ? 'Hide the title' : 'Show the title', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, shown: !vp.title!.shown }) },
+            ...(vp.title.moved && vp.title.shown ? [{ label: 'Title back in its place', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, reset: true }) }] : []),
+          ] : [];
+          openContextMenu(e.clientX, e.clientY, [...titleItems, ...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
             label: placeAgainLabel(scale),
             onSelect: () => {
               setActive(vp.id);
@@ -448,13 +463,19 @@ export function SheetView() {
             } else setShaped({ id: g.vp.id, pts: movedNode(g.pts, g.index, dx, dy) });
           }
           else if (g.kind === 'slide') setSlid({ id: g.vp.id, dx: (e.clientX - g.x) / v.k, dy: (e.clientY - g.y) / v.k });
+          else if (g.kind === 'title' || g.kind === 'titleTurn') {
+            const t = g.vp.title;
+            if (!t) return;
+            if (g.kind === 'title') setTitled({ id: g.vp.id, x: t.x + (e.clientX - g.x) / v.k, y: t.y + (e.clientY - g.y) / v.k, angle: t.angle });
+            else { const p = paperAt(e); setTitled({ id: g.vp.id, x: t.x, y: t.y, angle: titleTurn(t, p, e.shiftKey) }); }
+          }
           else if (g.kind === 'part') setPart(partOf(g.from, paperAt(e)));
           else {
             const dx = (e.clientX - g.x) / v.k * g.side;
             setWidened({ id: g.vp.id, w: Math.max(60, (g.vp.x1 - g.vp.x0) + 2 * dx) });
           }
         }}
-        onPointerCancel={() => { drag.current = null; setSymMoved(null); setMoved(null); setWidened(null); setCropped(null); setSlid(null); setShaped(null); }}
+        onPointerCancel={() => { drag.current = null; setTitled(null); setSymMoved(null); setMoved(null); setWidened(null); setCropped(null); setSlid(null); setShaped(null); }}
         onPointerUp={() => {
           const g = drag.current;
           drag.current = null;
@@ -468,6 +489,11 @@ export function SheetView() {
             void execute('sheet.shapeViewport', { id: sheet.id, viewportId: g.vp.id, pts: shaped.pts.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]) }).then(() => notify(null));
           }
           if (g?.kind === 'slide' && slid && Math.hypot(slid.dx, slid.dy) > 0.5) void execute('sheet.panViewport', { id: sheet.id, viewportId: g.vp.id, dx: slid.dx, dy: slid.dy });
+          if ((g?.kind === 'title' || g?.kind === 'titleTurn') && titled && g.vp.title) {
+            const args = titleArgs(g.vp, titled);
+            if (args) void execute('sheet.viewportTitle', { id: sheet.id, viewportId: g.vp.id, ...args });
+          }
+          setTitled(null);
           if (g?.kind === 'part' && placing) {
             void execute('sheet.placeAtScale', { id: sheet.id, viewportId: placing.vp.id, scale: placing.scale, ...(part ?? {}) }).then((r) => {
               const made = (r as { viewportId?: string } | null)?.viewportId;
@@ -564,6 +590,25 @@ export function SheetView() {
                       <title>{b.boundary ? `Drag to crop: the boundary ${b.boundaryName ?? ''} follows in its view` : 'Drag to crop what the view shows (Shift-drag inside it to slide the drawing)'}</title>
                     </rect>
                   ))}
+                  {/* Its title's grips (decision 1571): the square moves it, the round one turns it; a pinned view's title too. */}
+                  {!b.content && b.title?.shown && active === b.id && !moved && (() => {
+                    const t = titled?.id === b.id ? titled : b.title!;
+                    const at = toScreen(t);
+                    const turnAt = toScreen(titleTurnGrip(t));
+                    return (
+                      <>
+                        <line x1={at.x} y1={at.y} x2={turnAt.x} y2={turnAt.y} stroke="var(--hl-select, var(--accent))" strokeDasharray="3 3" pointerEvents="none" />
+                        <rect className="sheet-handle" data-testid="vp-title-move" x={at.x - 4} y={at.y - 4} width={8} height={8} style={{ cursor: 'move' }}
+                          onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0) return; drag.current = { kind: 'title', x: e.clientX, y: e.clientY, vp: b }; (e.target as Element).setPointerCapture?.(e.pointerId); }}>
+                          <title>Drag to move the view's title (right-click the view to hide it)</title>
+                        </rect>
+                        <circle className="sheet-handle" data-testid="vp-title-turn" cx={turnAt.x} cy={turnAt.y} r={4.5} style={{ cursor: 'grab' }}
+                          onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0) return; drag.current = { kind: 'titleTurn', x: e.clientX, y: e.clientY, vp: b }; (e.target as Element).setPointerCapture?.(e.pointerId); }}>
+                          <title>Drag to turn the view's title (15° steps; Shift: free)</title>
+                        </circle>
+                      </>
+                    );
+                  })()}
                   {b.content && active === b.id && ([-1, 1] as const).map((side) => (
                     <rect key={side} className="sheet-handle" x={(side < 0 ? x : x + w) + dx - 4} y={a.y + dy + h / 2 - 10} width={8} height={20}
                       onPointerDown={(e) => { e.stopPropagation(); drag.current = { kind: 'width', x: e.clientX, y: e.clientY, vp: b, side }; (e.target as Element).setPointerCapture?.(e.pointerId); }}><title>Drag to set the width</title></rect>

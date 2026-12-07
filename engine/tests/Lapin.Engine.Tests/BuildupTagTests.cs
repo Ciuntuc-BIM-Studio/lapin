@@ -267,23 +267,21 @@ public class BuildupTagTests
     }
 
     [Fact]
-    public void A_lambda_prints_on_paper_in_the_symbol_font()
+    public void A_lambda_prints_on_paper_in_the_embedded_font()
     {
         var pen = new Pen("TEXT", "#000000", 0.18, null, null);
         pen.Texts.Add(new PenText(new Vec2(10, 10), "Mineral wool, λ = 0.035 W/mK", 2.5, Anchor: "start"));
         var pdf = PdfWriter.Write([new PaperPage(100, 100, [pen])]);
         var text = System.Text.Encoding.Latin1.GetString(pdf);
-        Assert.Contains("/BaseFont /Symbol", text);
+        // The embedded font's Type0 face prints it by glyph id (decision 1571; it was the standard Symbol font's).
+        Assert.DoesNotContain("/Symbol", text);
         var at = text.IndexOf("stream\n", StringComparison.Ordinal) + 7;
         var length = int.Parse(System.Text.RegularExpressions.Regex.Match(text, @"/Length (\d+) /Filter /FlateDecode").Groups[1].Value);
         using var z = new System.IO.Compression.ZLibStream(new MemoryStream(pdf, at, length), System.IO.Compression.CompressionMode.Decompress);
         var content = new StreamReader(z, System.Text.Encoding.Latin1).ReadToEnd();
-        Assert.Contains("(Mineral wool, ) Tj /F5", content);
-        Assert.Contains("(l) Tj /F1", content);
+        Assert.Contains("(Mineral wool, ) Tj /F6", content);
+        Assert.Matches(@"/F6 [\d.]+ Tf <[0-9A-F]{4}> Tj /F1", content);
         Assert.Contains("( = 0.035 W/mK) Tj ET", content);
-        // A page without Greek letters has no Symbol font.
-        var plain = new Pen("TEXT", "#000000", 0.18, null, null);
-        plain.Texts.Add(new PenText(new Vec2(10, 10), "EXTERIOR", 2.5));
-        Assert.DoesNotContain("/Symbol", System.Text.Encoding.Latin1.GetString(PdfWriter.Write([new PaperPage(100, 100, [plain])])));
+        Assert.Contains("Mineral wool, λ = 0.035 W/mK", Lapin.Platform.Cde.PdfRemarks.PdfPageText.Read(pdf).All);
     }
 }

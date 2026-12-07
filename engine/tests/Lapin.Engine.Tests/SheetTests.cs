@@ -109,6 +109,61 @@ public class SheetTests
         Assert.StartsWith("xref", text[xref..]);
     }
 
+    [Fact]
+    public void A_view_title_moves_turns_and_hides_on_its_viewport_and_prints_as_the_screen_shows_it()
+    {
+        // In-app report 244 (decision 1571): the view title could not be moved, turned or hidden.
+        var f = F();
+        f.Wall(0, 0, 6, 0);
+        var s = Sheet(f, "A3");
+        f.Run("sheet.addViewport", new JsonObject { ["id"] = s, ["viewId"] = "plan:" + f.Storey });
+        var vp = Sheets.Viewports(f.Model.Get(s)!)[0];
+        PenText Name() => Sheets.Compose(f.Session.Reader, f.Model.Get(s)!).Pens.Where(p => p.Viewport == vp.Id).SelectMany(p => p.Texts).Single(t => t.Bold && t.Height == 3.5);
+        var pl = Sheets.Place(f.Session.Reader, f.Model.Get(s)!).Single();
+        var before = Name();
+        Assert.Equal(pl.X0, before.At.X, 6);
+        Assert.Equal(pl.Y1 + 7, before.At.Y, 6);
+        Assert.Equal(0, before.Angle);
+        // Moved 20 mm right and 5 mm down, then turned 90° about its insertion point: the name stands up the paper from there.
+        f.Run("sheet.viewportTitle", new JsonObject { ["id"] = s, ["viewportId"] = vp.Id, ["offset"] = new JsonArray(20, 5) });
+        f.Run("sheet.viewportTitle", new JsonObject { ["id"] = s, ["viewportId"] = vp.Id, ["angle"] = 90 });
+        var turned = Name();
+        Assert.Equal(90, turned.Angle, 6);
+        Assert.Equal(pl.X0 + 20 + 7, turned.At.X, 6);
+        Assert.Equal(pl.Y1 + 5, turned.At.Y, 6);
+        var title = Sheets.Viewports(f.Model.Get(s)!)[0].Title;
+        Assert.Equal(new ViewportTitle(true, 20, 5, 90), title);
+        // The rule turns with it: vertical now.
+        var rule = Sheets.Compose(f.Session.Reader, f.Model.Get(s)!).Pens.Single(p => p.Viewport == vp.Id && p.Layer == "TITLE").Segments.Single();
+        Assert.Equal(rule.A.X, rule.B.X, 6);
+        // The sheet's drawing gives the interface its grips' place.
+        var drawing = (JsonObject)f.Session.Query("sheet.drawing", new JsonObject { ["id"] = s })!;
+        var t = (JsonObject)((JsonArray)drawing["viewports"]!)[0]!["title"]!;
+        Assert.Equal(pl.X0 + 20, (double)t["x"]!, 4);
+        Assert.Equal(90, (double)t["angle"]!);
+        Assert.True((bool)t["moved"]!);
+        // The PDF prints it turned: its text matrix's first row is (cos 90°, sin 90°).
+        var bytes = Sheets.Pdf(f.Session.Reader, [f.Model.Get(s)!]);
+        var raw = Encoding.Latin1.GetString(bytes);
+        var m = Regex.Match(raw, @"/Length (\d+) /Filter /FlateDecode >>\nstream\n");
+        using (var z = new System.IO.Compression.ZLibStream(new MemoryStream(bytes, m.Index + m.Length, int.Parse(m.Groups[1].Value)), System.IO.Compression.CompressionMode.Decompress))
+            Assert.Matches(@"BT /F2 [\d.]+ Tf 0 1 -1 0 [\d.]+ [\d.]+ Tm \(", new StreamReader(z, Encoding.Latin1).ReadToEnd());
+        // Hidden: nothing of it drawn, the view stays; shown again where it was; undo and back in its place.
+        f.Run("sheet.viewportTitle", new JsonObject { ["id"] = s, ["viewportId"] = vp.Id, ["shown"] = false });
+        Assert.DoesNotContain(Sheets.Compose(f.Session.Reader, f.Model.Get(s)!).Pens.Where(p => p.Viewport == vp.Id), p => p.Layer == "TITLE" || p.Texts.Any(x => x.Bold && x.Height == 3.5));
+        Assert.Contains(Sheets.Compose(f.Session.Reader, f.Model.Get(s)!).Pens, p => p.Viewport == vp.Id && p.Segments.Count > 0);
+        f.Session.Undo();
+        Assert.Equal(90, Name().Angle, 6);
+        f.Run("sheet.viewportTitle", new JsonObject { ["id"] = s, ["viewportId"] = vp.Id, ["reset"] = true });
+        Assert.Equal(before, Name());
+        Assert.Null(Sheets.Viewports(f.Model.Get(s)!)[0].ToJson()["title"]);
+        // A pinned view's title still moves; a turn is kept between −180° and 180°.
+        f.Run("sheet.updateViewport", new JsonObject { ["id"] = s, ["viewportId"] = vp.Id, ["pinned"] = true });
+        f.Run("sheet.viewportTitle", new JsonObject { ["id"] = s, ["viewportId"] = vp.Id, ["angle"] = 270 });
+        Assert.Equal(-90, Sheets.Viewports(f.Model.Get(s)!)[0].Title.Angle, 6);
+        Assert.Throws<CommandException>(() => f.Run("sheet.viewportTitle", new JsonObject { ["id"] = s, ["viewportId"] = "none", ["shown"] = false }));
+    }
+
     // ------------------------------------------------------------ DXF R2000 (dxf-r2000.test.ts)
 
     [Fact]

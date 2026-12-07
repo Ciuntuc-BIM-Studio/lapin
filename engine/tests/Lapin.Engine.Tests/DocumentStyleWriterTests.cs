@@ -89,23 +89,24 @@ public class DocumentStyleWriterTests
     public void Pdf_writes_in_times_when_asked_with_the_logo_as_an_image()
     {
         var pdf = Encoding.Latin1.GetString(DocumentPdf.Write(Styled()));
-        Assert.Contains("/BaseFont /Times-Roman", pdf);
-        Assert.Contains("/BaseFont /Times-Bold", pdf);
+        // The serif faces are embedded (decision 1571; they were the standard Times).
+        Assert.Matches(@"/BaseFont /[A-Z]{6}\+LapinSerif /First", pdf);
+        Assert.Matches(@"/BaseFont /[A-Z]{6}\+LapinSerif-Bold /First", pdf);
         Assert.Contains("/Subtype /Image", pdf);
         Assert.Contains("/Im0 Do", Decoded(pdf));
         // Each page's /F3 and /F4 are the Times objects themselves.
-        foreach (var (font, name) in new[] { ("F3", "Times-Roman"), ("F4", "Times-Bold") })
+        foreach (var (font, name) in new[] { ("F3", "LapinSerif"), ("F4", "LapinSerif-Bold") })
         {
             var m = System.Text.RegularExpressions.Regex.Match(pdf, $"/{font} (\\d+) 0 R");
             Assert.True(m.Success, font);
-            Assert.Contains($"\n{m.Groups[1].Value} 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /{name} ", pdf);
+            Assert.Matches($"\n{m.Groups[1].Value} 0 obj\n<< /Type /Font /Subtype /TrueType /BaseFont /[A-Z]{{6}}\\+{name} ", pdf);
         }
         // Helvetica stays the sheets' font, and a document's without a style.
         var plain = Encoding.Latin1.GetString(DocumentPdf.Write(DocumentWriterTests.Sample()));
-        Assert.DoesNotContain("Times-Roman", plain);
+        Assert.DoesNotContain("LapinSerif", plain);
         Assert.DoesNotContain("/Subtype /Image", plain);
         // Helvetica asked for, with a serif font in DOCX.
-        Assert.DoesNotContain("Times-Roman", Encoding.Latin1.GetString(DocumentPdf.Write(Styled(Style("helvetica")))));
+        Assert.DoesNotContain("LapinSerif", Encoding.Latin1.GetString(DocumentPdf.Write(Styled(Style("helvetica")))));
     }
 
     [Fact]
