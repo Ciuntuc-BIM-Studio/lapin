@@ -200,13 +200,13 @@ export function ExchangeExportDialog() {
                     const known = BOARD_FIELDS.some((f) => f.value === c.field);
                     const change = (patch: Partial<typeof c>) => setStep({ where: stepChoice.where.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
                     return (
-                      <div className="row" key={i} data-testid="step-condition">
-                        <select aria-label={tr('Field')} value={known ? c.field : ''} onChange={(e) => change({ field: e.target.value })}>
+                      <div className="row" key={i} data-testid="step-condition" style={{ flexWrap: 'nowrap', gap: 4 }}>
+                        <select aria-label={tr('Field')} style={{ width: 'auto' }} value={known ? c.field : ''} onChange={(e) => change({ field: e.target.value })}>
                           {BOARD_FIELDS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
                           <option value="">{tr('Another field…')}</option>
                         </select>
                         {!known && <input aria-label={tr('Field')} placeholder="Pset_….Name" style={{ width: 110 }} value={c.field} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => change({ field: e.target.value })} />}
-                        <select aria-label={tr('Operator')} value={c.op} onChange={(e) => change({ op: e.target.value as UOp })}>
+                        <select aria-label={tr('Operator')} style={{ width: 'auto' }} value={c.op} onChange={(e) => change({ op: e.target.value as UOp })}>
                           {STEP_OPS.map((o) => <option key={o} value={o}>{OP_LABELS[o]}</option>)}
                         </select>
                         {c.op !== 'exists' && c.op !== 'missing' && <input aria-label={tr('Value')} style={{ width: 90 }} value={c.value} data-no-i18n placeholder={c.op === 'between' ? '300, 900' : c.op === 'one of' ? 'Oak, MDF' : ''} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => change({ value: e.target.value })} />}
