@@ -10408,6 +10408,8 @@ export const DA: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Mindre end dæklaget fra elementets flade ved punkt', 'Outside its host at point': 'Uden for sit element ved punkt', 'Follows its host': 'Følger sit element', 'In its host': 'I sit element', 'Hosted in the element its first point lies in, and following it when it changes': 'Placeret i elementet, som dens første punkt ligger i, og følger det, når det ændres',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Stang til modellen', 'Select bars drawn on a view first.': 'Vælg først stænger tegnet på en visning.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Føj til den flydende værktøjslinje', 'Remove from the floating toolbar': 'Fjern fra den flydende værktøjslinje', 'Remove the floating toolbar': 'Fjern den flydende værktøjslinje', 'Ribbon at the top': 'Bånd øverst', 'Ribbon on the left': 'Bånd til venstre', 'Ribbon on the right': 'Bånd til højre', 'Ribbon position': 'Båndets placering', 'Floating toolbar': 'Flydende værktøjslinje', 'Right-click a ribbon tool → Add to the floating toolbar': 'Højreklik på et værktøj i båndet → Føj til den flydende værktøjslinje', 'Ribbon tabs': 'Båndets faner',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

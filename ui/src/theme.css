@@ -3977,3 +3977,28 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 /* Safe mode's band (report 172): over the bottom of the window, above the status bar. */
 .safe-mode-band { position: fixed; left: 50%; transform: translateX(-50%); bottom: 34px; z-index: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: calc(100vw - 32px); padding: 6px 10px; border-radius: 8px; background: var(--hud, var(--panel)); border: 1px solid var(--accent); color: var(--ink); font-size: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .safe-mode-band svg { color: var(--accent); flex: none; }
+
+/* The ribbon docked at a side and the floating toolbar (decision 1470). */
+.rail-row { flex: 1; min-height: 0; display: flex; }
+.rail-row > .body { flex: 1; min-width: 0; }
+.topbar.ribbon-side .tabs-fill { flex: 1; }
+.ribbon-rail { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px; width: 38px; flex-shrink: 0; background: var(--panel); overflow-y: auto; }
+.ribbon-rail.rail-left { border-right: 1px solid var(--rule); }
+.ribbon-rail.rail-right { border-left: 1px solid var(--rule); }
+.rail-tab { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; }
+.rail-tab:hover { background: var(--hover, rgba(127, 127, 127, 0.15)); }
+.rail-tab.current { box-shadow: inset 2px 0 0 var(--accent); }
+.rail-tab.on { background: var(--accent); color: #fff; }
+.rail-flyout { position: fixed; z-index: 30; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); padding: 6px; max-width: 320px; max-height: calc(100vh - 80px); overflow-y: auto; }
+.rail-flyout-title { font-size: 11px; font-weight: 600; padding: 0 4px 4px; color: var(--muted, var(--ink)); }
+.band.icons.flyout, .rail-flyout .band.icons.drop { position: static; height: auto; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0; box-shadow: none; border: 0; background: transparent; overflow: visible; }
+.band.icons.flyout .group-inline { flex-wrap: wrap; align-items: center; }
+.group-flyout-label { width: 100%; font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.65; padding: 0 2px; }
+.floating-toolbar { position: fixed; z-index: 25; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); max-width: 260px; }
+.floating-toolbar.over { outline: 2px dashed var(--accent); }
+.floating-toolbar .fb-head { display: flex; align-items: center; gap: 2px; padding: 1px 3px; }
+.floating-toolbar .fb-grip { flex: 1; cursor: grab; display: grid; place-items: center; height: 16px; }
+.floating-toolbar.moving .fb-grip { cursor: grabbing; }
+.floating-toolbar .fb-btn { display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: transparent; color: var(--ink); border-radius: 3px; cursor: pointer; }
+.floating-toolbar .fb-btn:hover { background: rgba(127, 127, 127, 0.2); }
+.floating-toolbar .fb-tools { display: flex; flex-wrap: wrap; gap: 1px; padding: 2px 4px 4px; }

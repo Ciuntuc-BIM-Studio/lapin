@@ -16566,6 +16566,8 @@ export const UK: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Менше захисного шару до грані елемента в точці', 'Outside its host at point': 'Поза своїм елементом у точці', 'Follows its host': 'Слідує за елементом', 'In its host': 'У своєму елементі', 'Hosted in the element its first point lies in, and following it when it changes': 'Розміщений в елементі, де лежить його перша точка, і слідує за ним, коли він змінюється',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Стрижень у модель', 'Select bars drawn on a view first.': 'Спершу виберіть стрижні, накреслені на виді.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Додати на плаваючу панель', 'Remove from the floating toolbar': 'Прибрати з плаваючої панелі', 'Remove the floating toolbar': 'Прибрати плаваючу панель', 'Ribbon at the top': 'Стрічка зверху', 'Ribbon on the left': 'Стрічка зліва', 'Ribbon on the right': 'Стрічка справа', 'Ribbon position': 'Розташування стрічки', 'Floating toolbar': 'Плаваюча панель', 'Right-click a ribbon tool → Add to the floating toolbar': 'Правий клік на інструменті стрічки → Додати на плаваючу панель', 'Ribbon tabs': 'Вкладки стрічки',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

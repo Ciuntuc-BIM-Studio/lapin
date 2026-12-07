@@ -16566,6 +16566,8 @@ export const RU: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Меньше защитного слоя до грани элемента в точке', 'Outside its host at point': 'Вне своего элемента в точке', 'Follows its host': 'Следует за элементом', 'In its host': 'В своём элементе', 'Hosted in the element its first point lies in, and following it when it changes': 'Размещён в элементе, где лежит его первая точка, и следует за ним при изменении',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Стержень в модель', 'Select bars drawn on a view first.': 'Сначала выберите стержни, нарисованные на виде.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Добавить на плавающую панель', 'Remove from the floating toolbar': 'Убрать с плавающей панели', 'Remove the floating toolbar': 'Убрать плавающую панель', 'Ribbon at the top': 'Лента сверху', 'Ribbon on the left': 'Лента слева', 'Ribbon on the right': 'Лента справа', 'Ribbon position': 'Положение ленты', 'Floating toolbar': 'Плавающая панель', 'Right-click a ribbon tool → Add to the floating toolbar': 'Правый клик на инструменте ленты → Добавить на плавающую панель', 'Ribbon tabs': 'Вкладки ленты',
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

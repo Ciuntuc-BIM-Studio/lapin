@@ -16532,6 +16532,8 @@ export const EL: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Λιγότερο από την επικάλυψη από την όψη του στοιχείου στο σημείο', 'Outside its host at point': 'Έξω από το στοιχείο της στο σημείο', 'Follows its host': 'Ακολουθεί το στοιχείο της', 'In its host': 'Στο στοιχείο της', 'Hosted in the element its first point lies in, and following it when it changes': 'Τοποθετημένη στο στοιχείο όπου βρίσκεται το πρώτο της σημείο, ακολουθώντας το όταν αλλάζει',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Ράβδος στο μοντέλο', 'Select bars drawn on a view first.': 'Επιλέξτε πρώτα ράβδους σχεδιασμένες σε μια όψη.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Προσθήκη στη μετακινούμενη γραμμή', 'Remove from the floating toolbar': 'Αφαίρεση από τη μετακινούμενη γραμμή', 'Remove the floating toolbar': 'Αφαίρεση της μετακινούμενης γραμμής', 'Ribbon at the top': 'Κορδέλα στο πάνω μέρος', 'Ribbon on the left': 'Κορδέλα αριστερά', 'Ribbon on the right': 'Κορδέλα δεξιά', 'Ribbon position': 'Θέση της κορδέλας', 'Floating toolbar': 'Μετακινούμενη γραμμή εργαλείων', 'Right-click a ribbon tool → Add to the floating toolbar': 'Δεξί κλικ σε εργαλείο της κορδέλας → Προσθήκη στη μετακινούμενη γραμμή', 'Ribbon tabs': 'Καρτέλες της κορδέλας',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

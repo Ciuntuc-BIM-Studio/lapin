@@ -10405,6 +10405,8 @@ export const ZH: Record<string, string> = {
   'Less than the cover from the host\'s face at point': '距宿主构件表面小于保护层，位于点', 'Outside its host at point': '位于宿主构件之外，点', 'Follows its host': '跟随宿主构件', 'In its host': '在宿主构件中', 'Hosted in the element its first point lies in, and following it when it changes': '放入其第一个点所在的构件中，并在该构件改变时跟随',
   // Bar to the model (decision 1425).
   'Bar to the model': '钢筋转入模型', 'Select bars drawn on a view first.': '请先选择在视图上绘制的钢筋。',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': '添加到浮动工具栏', 'Remove from the floating toolbar': '从浮动工具栏中移除', 'Remove the floating toolbar': '移除浮动工具栏', 'Ribbon at the top': '功能区在顶部', 'Ribbon on the left': '功能区在左侧', 'Ribbon on the right': '功能区在右侧', 'Ribbon position': '功能区位置', 'Floating toolbar': '浮动工具栏', 'Right-click a ribbon tool → Add to the floating toolbar': '右键单击功能区工具 → 添加到浮动工具栏', 'Ribbon tabs': '功能区选项卡',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

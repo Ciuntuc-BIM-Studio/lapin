@@ -1,0 +1,148 @@
+/**
+ * The ribbon docked at a side (decision 1470) and the floating toolbar (forum topic 354).
+ *
+ * The rail: one icon per tab of the workspace in a vertical strip at the left or right of the view; its name shows on hover,
+ * a click opens the tab's groups as a flyout beside the rail, which folds after a tool, on Escape or a click elsewhere.
+ * The floating toolbar: the tools the user put there (right-click a ribbon tool → Add to the floating toolbar, or drag it on),
+ * movable by its grip, collapsible, kept per workspace. Neither is there by default.
+ */
+
+import { useEffect, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
+import { ChevronDown, ChevronUp, GripHorizontal, Star, X } from 'lucide-react';
+import { useInterface } from '../app/interface';
+import { MY_TAB } from '../app/myTools';
+import { useUi } from '../app/store';
+import { hint } from '../app/commands';
+import { findTool } from '../platform/modules';
+import type { RibbonTabDef, ToolDef } from '../platform/module';
+import { Band, useRibbonTabs } from './Ribbon';
+import { MyToolsBand, carriesTool, toolOfDrag, toolDragProps } from './MyToolsBand';
+import { pressTool } from './pulldown';
+import { openContextMenu } from './ContextMenu';
+import { addToFloatingBar, barOf, changeBar, clampBar, clearFloatingBar, placeOf, removeFromFloatingBar, setRibbonPlace, useRibbonDock } from '../app/ribbonDock';
+
+/** A tab's icon on the rail: the first tool's icon of its first group (a tab has none of its own). */
+function tabIcon(t: RibbonTabDef): ToolDef['icon'] {
+  if (t.id === MY_TAB) return Star;
+  return t.groups.flatMap((g) => g.tools)[0]?.icon ?? Star;
+}
+
+/** The rail, or nothing while the ribbon is at the top. */
+export function RibbonRail() {
+  const workspace = useInterface((s) => s.workspace);
+  const place = useRibbonDock((d) => placeOf(d, workspace));
+  const { tabs, tab } = useRibbonTabs();
+  const [open, setOpen] = useState<string | null>(null);
+  const [at, setAt] = useState<{ top: number; left: number; right: number } | null>(null);
+  const host = useRef<HTMLElement>(null);
+  const current = useUi((s) => s.tab);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!host.current?.contains(e.target as Node) && !(e.target as HTMLElement).closest?.('.menu, .context-menu')) setOpen(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
+    window.addEventListener('mousedown', away);
+    window.addEventListener('keydown', esc, true);
+    return () => { window.removeEventListener('mousedown', away); window.removeEventListener('keydown', esc, true); };
+  }, [open]);
+  useEffect(() => { setOpen(null); }, [place, workspace]);
+  if (place === 'top') return null;
+  const shown = tabs.find((t) => t.id === open);
+  const pick = (t: RibbonTabDef, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setAt({ top: r.top, left: r.right + 4, right: window.innerWidth - r.left + 4 });
+    useUi.setState({ tab: t.id });
+    setOpen(open === t.id ? null : t.id);
+  };
+  const menu = (e: React.MouseEvent) => {
+    // A tool's own menu (in the flyout) is its own.
+    if ((e.target as HTMLElement).closest('.rail-flyout')) return;
+    e.preventDefault();
+    openContextMenu(e.clientX, e.clientY, [
+      { label: 'Ribbon at the top', onSelect: () => setRibbonPlace(workspace, 'top') },
+      { label: place === 'left' ? 'Ribbon on the right' : 'Ribbon on the left', onSelect: () => setRibbonPlace(workspace, place === 'left' ? 'right' : 'left') },
+    ]);
+  };
+  return (
+    <nav className={`ribbon-rail rail-${place}`} ref={host} aria-label="Ribbon tabs" data-testid="ribbon-rail" onContextMenu={menu}>
+      {tabs.map((t) => {
+        const Icon = tabIcon(t);
+        return (
+          <button type="button" key={t.id} className={`rail-tab${open === t.id ? ' on' : (current ?? tab?.id) === t.id ? ' current' : ''}`} title={t.label} aria-label={t.label} aria-expanded={open === t.id} data-rail-tab={t.id} data-i18n-ctx={t.i18nCtx} onClick={(e) => pick(t, e.currentTarget)}>
+            <Icon size={20} strokeWidth={1.5} />
+          </button>
+        );
+      })}
+      {shown && at && (
+        <div className="rail-flyout" style={{ top: Math.min(at.top, Math.max(0, window.innerHeight - 120)), ...(place === 'left' ? { left: at.left } : { right: at.right }) }}>
+          <div className="rail-flyout-title" data-i18n-ctx={shown.i18nCtx}>{shown.label}</div>
+          {shown.id === MY_TAB ? <MyToolsBand icons drop onPicked={() => setOpen(null)} /> : <Band tab={shown} icons flyout onPicked={() => setOpen(null)} />}
+        </div>
+      )}
+    </nav>
+  );
+}
+
+/** The floating toolbar of the workspace, once it holds a tool. */
+export function FloatingToolbar() {
+  const workspace = useInterface((s) => s.workspace);
+  const bar = useRibbonDock((d) => barOf(d, workspace));
+  const toolId = useUi((s) => s.tool);
+  const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
+  const [over, setOver] = useState(false);
+  const el = useRef<HTMLDivElement>(null);
+  if (!bar || bar.tools.length === 0) return null;
+  const tools = bar.tools.map((id) => findTool(id)).filter((t): t is ToolDef => !!t);
+  const down = (e: RPointerEvent<HTMLElement>) => {
+    if (e.button !== 0) return;
+    const r = el.current!.getBoundingClientRect();
+    const d = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    setDrag(d);
+    const move = (m: PointerEvent) => {
+      const p = clampBar(m.clientX - d.dx, m.clientY - d.dy, { w: window.innerWidth, h: window.innerHeight });
+      el.current!.style.left = `${p.x}px`; el.current!.style.top = `${p.y}px`;
+    };
+    const up = (m: PointerEvent) => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+      const p = clampBar(m.clientX - d.dx, m.clientY - d.dy, { w: window.innerWidth, h: window.innerHeight });
+      changeBar(workspace, (b) => ({ ...b, ...p }));
+      setDrag(null);
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
+  const drop = (e: DragEvent) => {
+    setOver(false);
+    const tool = toolOfDrag(e);
+    if (!tool) return;
+    e.preventDefault();
+    addToFloatingBar(workspace, tool);
+  };
+  const itemMenu = (e: React.MouseEvent, id: string) => {
+    e.preventDefault();
+    openContextMenu(e.clientX, e.clientY, [{ label: 'Remove from the floating toolbar', onSelect: () => removeFromFloatingBar(workspace, id) }]);
+  };
+  const barMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    openContextMenu(e.clientX, e.clientY, [{ label: 'Remove the floating toolbar', onSelect: () => clearFloatingBar(workspace) }]);
+  };
+  return (
+    <div ref={el} className={`floating-toolbar${bar.collapsed ? ' collapsed' : ''}${over ? ' over' : ''}${drag ? ' moving' : ''}`} role="toolbar" aria-label="Floating toolbar" data-testid="floating-toolbar"
+      style={{ left: bar.x, top: bar.y }} onDragOver={(e) => { if (carriesTool(e)) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)} onDrop={drop} onContextMenu={barMenu}>
+      <div className="fb-head">
+        <span className="fb-grip" title="Drag to move" onPointerDown={down}><GripHorizontal size={14} /></span>
+        <button type="button" className="fb-btn" title={bar.collapsed ? 'Expand' : 'Collapse'} aria-label={bar.collapsed ? 'Expand' : 'Collapse'} onClick={() => changeBar(workspace, (b) => ({ ...b, collapsed: !b.collapsed }))}>
+          {bar.collapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
+        </button>
+        <button type="button" className="fb-btn" title="Remove the floating toolbar" aria-label="Remove the floating toolbar" onClick={() => clearFloatingBar(workspace)}><X size={13} /></button>
+      </div>
+      {!bar.collapsed && (
+        <div className="fb-tools">
+          {tools.map((tl) => (
+            <button type="button" key={tl.id} className={`tool icon-only${toolId === tl.id ? ' on' : ''}`} title={hint(tl.id, tl.label)} aria-label={tl.label} {...toolDragProps(tl.id)} onContextMenu={(e) => itemMenu(e, tl.id)} onClick={(e) => pressTool(tl, e.currentTarget)}>
+              <tl.icon size={18} strokeWidth={1.5} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

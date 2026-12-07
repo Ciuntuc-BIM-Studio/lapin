@@ -22,6 +22,8 @@ import {
 } from '../app/myTools';
 import { openContextMenu, type MenuItem } from './ContextMenu';
 import { useFlip } from './flip';
+import { useInterface } from '../app/interface';
+import { addToFloatingBar, barOf, removeFromFloatingBar, useRibbonDock } from '../app/ribbonDock';
 import { pressTool } from './pulldown';
 
 /** The group a tool added by a menu goes to: the one last added to, else the last. */
@@ -64,6 +66,9 @@ export function toolMenu(e: MouseEvent, tl: ToolDef): void {
     }
     items.push({ label: 'Add to a new group in My tools', onSelect: () => addToMyTools(tl.id, 'new') });
   }
+  const ws = useInterface.getState().workspace;
+  if (barOf(useRibbonDock.getState(), ws)?.tools.includes(tl.id)) items.push({ label: 'Remove from the floating toolbar', onSelect: () => removeFromFloatingBar(ws, tl.id) });
+  else items.push({ label: 'Add to the floating toolbar', onSelect: () => addToFloatingBar(ws, tl.id) });
   items.push({ label: 'Customize My tools…', onSelect: dialogOpen });
   openContextMenu(x, y, items);
 }

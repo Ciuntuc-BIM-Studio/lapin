@@ -8,6 +8,8 @@ import { useDialogLayer } from './shell/Dialog';
 import { create } from 'zustand';
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AppWindow, Bot, Box, Columns2, Footprints, Ruler, FolderTree, Layers, ListTree, PanelLeftOpen, PanelRightOpen, Rows2, SlidersHorizontal, Volume2, X } from 'lucide-react';
+import { RibbonRail, FloatingToolbar } from './shell/RibbonRail';
+import { placeOf, useRibbonDock } from './app/ribbonDock';
 import { beginPanelDrag, DockOverlay, FloatingPanel, useKeepFloatsInWindow } from './shell/PanelDock';
 import { closeOverlay, columns, panelsOn, setPanelWidth, setStackRatio, type PanelId, type Side, showOverlay, showPropsTab, syncToolPropsTab, togglePanel, unfoldPropsIfWanted, usePanels, type PanelTab } from './app/panels';
 import { assistantAvailable } from './assistant/available';
@@ -552,6 +554,14 @@ function useOpenPropsOnSelect(): void {
   }, [count, hasToolProps, on]);
 }
 
+/** The view's row: the ribbon rail at its side when the workspace docks the ribbon there (decision 1470), else just the view. */
+function RibbonSide({ children }: { children: React.ReactNode }) {
+  const workspace = useInterface((s) => s.workspace);
+  const place = useRibbonDock((d) => placeOf(d, workspace));
+  if (place === 'top') return <>{children}</>;
+  return <div className={`rail-row rail-row-${place}`}>{place === 'left' && <RibbonRail />}{children}{place === 'right' && <RibbonRail />}</div>;
+}
+
 function Workspace() {
   const open = useUi((s) => s.dialog);
   useOpenPropsOnSelect();
@@ -562,6 +572,7 @@ function Workspace() {
   return (
     <div className={`workspace ui-${ui.preset} rows-${ui.parts.rows}`}>
       <Ribbon />
+      <RibbonSide>
       <div className="body" style={{ gridTemplateColumns: columns(panels) }}>
         <SideColumn side="left" />
         {panelsOn(panels, 'left').some((p) => (p === 'browser' ? panels.browserOpen : panels.propsOpen)) ? <SideSep side="left" /> : <span />}
@@ -570,6 +581,8 @@ function Workspace() {
         <SideColumn side="right" />
         <PanelOverlay />
       </div>
+      </RibbonSide>
+      <PartBoundary part="Floating toolbar" overlay><FloatingToolbar /></PartBoundary>
       <FloatingPanel panel="browser"><BrowserPanel /></FloatingPanel>
       <FloatingPanel panel="props"><RightPanel /></FloatingPanel>
       <DockOverlay />

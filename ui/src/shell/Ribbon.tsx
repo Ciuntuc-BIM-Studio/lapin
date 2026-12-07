@@ -23,6 +23,7 @@ import { MenuSub } from './MenuSub';
 import { TabStrip, WorkspaceSwitch } from './TabStrip';
 import { useInterface, visibleTabIds } from '../app/interface';
 import { MY_TAB } from '../app/myTools';
+import { placeOf, useRibbonDock } from '../app/ribbonDock';
 import { MyToolsBand, toolDragProps, toolMenu } from './MyToolsBand';
 import { pressTool, shownPulldownTool, usePulldownActive } from './pulldown';
 import { bindingText, hint, useBindings } from '../app/commands';
@@ -151,7 +152,7 @@ function useTight(): [React.RefObject<HTMLDivElement>, boolean] {
 }
 
 /** The band of the tab: large tools with their names and keys, or icons only. */
-function Band({ tab: all, icons, onPicked, drop }: { tab: RibbonTabDef; icons: boolean; onPicked?: () => void; drop?: boolean }) {
+export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonTabDef; icons: boolean; onPicked?: () => void; drop?: boolean; flyout?: boolean }) {
   const tool = useUi((s) => s.tool);
   const pulldownLast = usePulldownActive();
   // A tool that works for some selections only (`enabled`) is asked again as the selection or the model changes.
@@ -189,10 +190,10 @@ function Band({ tab: all, icons, onPicked, drop }: { tab: RibbonTabDef; icons: b
   const shownOf = (tl: ToolDef): ToolDef => (tl.items?.length ? shownPulldownTool(tl, tool, pulldownLast) : tl);
   const mark = (tl: ToolDef, size: number) => (tl.items?.length ? <ChevronDown className="pulldown-mark" size={size} strokeWidth={2} aria-hidden /> : null);
   if (icons) return (
-    <div className={`band icons${drop ? ' drop' : ''}`} role="toolbar" aria-label={tab.label} data-i18n-ctx={tab.i18nCtx} onWheel={wheelAcross}>
+    <div className={`band icons${drop ? ' drop' : ''}${flyout ? ' flyout' : ''}`} role="toolbar" aria-label={tab.label} data-i18n-ctx={tab.i18nCtx} onWheel={wheelAcross}>
       {tab.groups.map((g, gi) => (
         <div className="group-inline" key={g.label} role="group" aria-label={g.label}>
-          {gi > 0 && <span className="group-rule" aria-hidden />}
+          {flyout ? <span className="group-flyout-label">{g.label}</span> : gi > 0 && <span className="group-rule" aria-hidden />}
           {[...g.tools, ...(g.small ?? [])].map((tl) => {
             const shown = shownOf(tl);
             return (
@@ -245,19 +246,26 @@ function Band({ tab: all, icons, onPicked, drop }: { tab: RibbonTabDef; icons: b
 /** The My tools tab as the tab strip knows it; its band is MyToolsBand's. */
 const MY_TAB_DEF: RibbonTabDef = { id: MY_TAB, label: 'My tools', groups: [], order: -1 };
 
-export function Ribbon() {
+/** The workspace's tabs in its order (View → Interface…, the start screen), My tools first; the current one gone, the first stands in. */
+export function useRibbonTabs(): { tabs: RibbonTabDef[]; own: RibbonTabDef[]; tab: RibbonTabDef | undefined } {
   const workspace = useInterface((s) => s.workspace);
   const mine = useInterface((s) => s.mine);
   const hiddenTabs = useInterface((s) => s.hiddenTabs);
-  // The workspace's tabs in its order (View → Interface…, the start screen); the current one gone, the first stands in.
   const all = ribbonTabs();
   const own = visibleTabIds({ workspace, mine, hiddenTabs }, all).map((id) => all.find((t) => t.id === id)!);
   // My tools (decision 479) stands first in every workspace; the tab the app opens on stays the first of the workspace.
   const tabs = [MY_TAB_DEF, ...own];
   const tabId = useUi((s) => s.tab) ?? own[0]?.id;
+  return { tabs, own, tab: tabs.find((t) => t.id === tabId) ?? own[0] ?? tabs[0] };
+}
+
+export function Ribbon() {
+  const workspace = useInterface((s) => s.workspace);
+  const { tabs, tab } = useRibbonTabs();
+  // The ribbon docked at a side of the view (decision 1470): its tabs are the rail's (RibbonRail), the top keeps the brand and the commands.
+  const side = useRibbonDock((d) => placeOf(d, workspace)) !== 'top';
   const theme = useUi((s) => s.theme);
   const mode = useInterface((s) => s.parts.ribbon);
-  const tab = tabs.find((t) => t.id === tabId) ?? own[0] ?? tabs[0];
   // Focus: the band drops from its tab, over the view, and folds after a tool, on Escape or a click elsewhere.
   const [dropped, setDropped] = useState(false);
   const host = useRef<HTMLElement>(null);
@@ -302,21 +310,21 @@ export function Ribbon() {
   }, [keyTipsMode]);
   const paletteKeys = bindingText('app.palette');
   return (
-    <header className={`topbar ribbon-${mode}${keytips ? ' keytips' : ''}${keysAlways ? ' keys-always' : ''}`} ref={host}>
+    <header className={`topbar ribbon-${mode}${side ? ' ribbon-side' : ''}${keytips ? ' keytips' : ''}${keysAlways ? ' keys-always' : ''}`} ref={host}>
       <div className="tabs-row">
         <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
         <QuickAccess />
         <FileMenu />
         <WorkspaceSwitch />
-        <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && dropped} onPick={pickTab} />
+        {side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && dropped} onPick={pickTab} />}
         <Participants />
         <button type="button" className="search" onClick={() => useUi.setState({ dialog: 'palette' })}><Search size={14} />Commands… {paletteKeys && <kbd data-no-i18n>{paletteKeys.split(', ')[0]}</kbd>}</button>
         <button type="button" className="icon" title="Theme" onClick={() => { const next = quickToggleTheme(theme, usePrefs.getState().lastLight); setPrefs({ theme: next }); useUi.setState({ theme: next }); }}>{theme !== 'graphite' ? <Moon size={15} /> : <Sun size={15} />}</button>
         <HelpMenu />
       </div>
-      {tab && mode === 'large' && (tab.id === MY_TAB ? <MyToolsBand icons={false} /> : <Band tab={tab} icons={false} />)}
-      {tab && mode === 'icons' && (tab.id === MY_TAB ? <MyToolsBand icons /> : <Band tab={tab} icons />)}
-      {tab && mode === 'dropdown' && dropped && (tab.id === MY_TAB ? <MyToolsBand icons drop onPicked={() => setDropped(false)} /> : <Band tab={tab} icons drop onPicked={() => setDropped(false)} />)}
+      {tab && !side && mode === 'large' && (tab.id === MY_TAB ? <MyToolsBand icons={false} /> : <Band tab={tab} icons={false} />)}
+      {tab && !side && mode === 'icons' && (tab.id === MY_TAB ? <MyToolsBand icons /> : <Band tab={tab} icons />)}
+      {tab && !side && mode === 'dropdown' && dropped && (tab.id === MY_TAB ? <MyToolsBand icons drop onPicked={() => setDropped(false)} /> : <Band tab={tab} icons drop onPicked={() => setDropped(false)} />)}
     </header>
   );
 }

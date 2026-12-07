@@ -10367,6 +10367,8 @@ export const RO: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Sub acoperire față de fața gazdei la punctul', 'Outside its host at point': 'În afara gazdei la punctul', 'Follows its host': 'Urmează gazda', 'In its host': 'În gazda ei', 'Hosted in the element its first point lies in, and following it when it changes': 'Găzduită în elementul în care stă primul ei punct și urmându-l când se schimbă',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Bară în model', 'Select bars drawn on a view first.': 'Selectează întâi bare desenate pe o vedere.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Adaugă la bara plutitoare', 'Remove from the floating toolbar': 'Scoate din bara plutitoare', 'Remove the floating toolbar': 'Scoate bara plutitoare', 'Ribbon at the top': 'Ribon sus', 'Ribbon on the left': 'Ribon în stânga', 'Ribbon on the right': 'Ribon în dreapta', 'Ribbon position': 'Poziția ribonului', 'Floating toolbar': 'Bară plutitoare', 'Right-click a ribbon tool → Add to the floating toolbar': 'Clic dreapta pe o unealtă din ribon → Adaugă la bara plutitoare', 'Ribbon tabs': 'Taburile ribonului',
 };
 
 /** Phrases with a number or a name in them. */

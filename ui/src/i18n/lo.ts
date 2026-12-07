@@ -10466,6 +10466,8 @@ export const LO: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'ໄລຍະຫຸ້ມຈາກໜ້າຂອງອົງປະກອບນ້ອຍກວ່າທີ່ກຳນົດທີ່ຈຸດ', 'Outside its host at point': 'ຢູ່ນອກອົງປະກອບທີ່ຈຸດ', 'Follows its host': 'ຕາມອົງປະກອບຂອງມັນ', 'In its host': 'ໃນອົງປະກອບຂອງມັນ', 'Hosted in the element its first point lies in, and following it when it changes': 'ຢູ່ໃນອົງປະກອບທີ່ຈຸດທຳອິດຂອງມັນຕັ້ງຢູ່ ແລະ ຕາມມັນເມື່ອມັນປ່ຽນ',
   // Bar to the model (decision 1425).
   'Bar to the model': 'ເຫຼັກເສີມເຂົ້າແບບຈຳລອງ', 'Select bars drawn on a view first.': 'ເລືອກເຫຼັກເສີມທີ່ແຕ້ມໃນມຸມມອງກ່ອນ.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'ເພີ່ມໃສ່ແຖບລອຍ', 'Remove from the floating toolbar': 'ເອົາອອກຈາກແຖບລອຍ', 'Remove the floating toolbar': 'ເອົາແຖບລອຍອອກ', 'Ribbon at the top': 'ຣິບບອນຢູ່ເທິງ', 'Ribbon on the left': 'ຣິບບອນຢູ່ຊ້າຍ', 'Ribbon on the right': 'ຣິບບອນຢູ່ຂວາ', 'Ribbon position': 'ຕຳແໜ່ງຂອງຣິບບອນ', 'Floating toolbar': 'ແຖບລອຍ', 'Right-click a ribbon tool → Add to the floating toolbar': 'ຄລິກຂວາທີ່ເຄື່ອງມືຣິບບອນ → ເພີ່ມໃສ່ແຖບລອຍ', 'Ribbon tabs': 'ແຖບຂອງຣິບບອນ',
 };
 
 /** Phrases with a number or a name in them. */

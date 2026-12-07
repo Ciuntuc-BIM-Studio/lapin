@@ -13,6 +13,7 @@ import { ALWAYS_SHOWN_TABS, CHOICES, choosePart, choosePreset, moveTab, showTab,
 import { WorkspacePicker } from './WorkspacePicker';
 import { turnOnFlowExtras } from '../app/prefs';
 import { ribbonTabs } from '../platform/modules';
+import { RIBBON_PLACES, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
 
@@ -40,11 +41,15 @@ const SIDE_LABELS: Record<LayoutName, string> = {
   default: 'Browser left, Properties right', swapped: 'Browser right, Properties left', bothLeft: 'Both panels on the left', bothRight: 'Both panels on the right',
 };
 
+const PLACE_LABELS: Record<RibbonPlace, string> = { top: 'At the top', left: 'On the left', right: 'On the right' };
+
 export function InterfaceDialog() {
   const s = useInterface();
   const close = () => useUi.setState({ dialog: null });
   const keys = bindingText('app.interface');
   const sides = usePanels((p) => layoutName(p));
+  const place = useRibbonDock((d) => placeOf(d, s.workspace));
+  const bar = useRibbonDock((d) => barOf(d, s.workspace));
   const all = ribbonTabs();
   const shownIds = visibleTabIds(s, all);
   return (
@@ -78,6 +83,21 @@ export function InterfaceDialog() {
                 </div>
               </div>
             ))}
+            <div className="part-row" data-testid="ribbon-place">
+              <span className="part-label">Ribbon position</span>
+              <div className="seg small" role="radiogroup" aria-label="Ribbon position">
+                {RIBBON_PLACES.map((v) => (
+                  <button type="button" key={v} role="radio" aria-checked={place === v} className={`seg-item${place === v ? ' on' : ''}`} onClick={() => setRibbonPlace(s.workspace, v)}>{PLACE_LABELS[v]}</button>
+                ))}
+              </div>
+            </div>
+            <div className="part-row" data-testid="floating-bar-row">
+              <span className="part-label">Floating toolbar</span>
+              <div className="seg small" role="group" aria-label="Floating toolbar">
+                <span className="muted small">{bar && bar.tools.length > 0 ? '' : 'Right-click a ribbon tool → Add to the floating toolbar'}</span>
+                {bar && bar.tools.length > 0 && <button type="button" className="btn" onClick={() => clearFloatingBar(s.workspace)}>Remove</button>}
+              </div>
+            </div>
             <div className="part-row" data-testid="panel-sides">
               <span className="part-label">Panel sides</span>
               <div className="seg small" role="radiogroup" aria-label="Panel sides">

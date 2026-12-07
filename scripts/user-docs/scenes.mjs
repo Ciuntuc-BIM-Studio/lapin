@@ -16712,6 +16712,36 @@ export const scenes = [
     },
   },
   {
+    // The ribbon docked at a side and the floating toolbar (decision 1470, forum topic 354 and the chat's point 2).
+    id: 'ribbon-dock',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.tool('app.interface');
+      t.expect(await t.page.locator('[data-testid=ribbon-place]').count() === 1, 'View → Interface… has the ribbon position');
+      t.expect(await t.page.locator('.topbar .tabs-row .tab').count() > 3 && await t.page.locator('[data-testid=ribbon-rail]').count() === 0, 'the default is the top ribbon, with no rail and no floating toolbar');
+      await t.page.locator('[data-testid=ribbon-place] [role=radio]').nth(1).click();
+      await t.page.locator('.interface-dialog .btn.primary').click();
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=ribbon-rail]').count() === 1 && await t.page.locator('.topbar .tabs-row .tab:not(.workspace-switch)').count() <= 1, 'the ribbon stands as a rail on the left');
+      await t.page.locator('[data-rail-tab=architecture]').click();
+      await t.wait(300);
+      t.expect(await t.page.locator('.rail-flyout .tool').count() > 3, 'a rail tab opens its groups as a flyout');
+      await t.shot('ribbon-rail', { clip: { x: 0, y: 0, width: 520, height: 420 } });
+      // A tool right-clicked goes onto the floating toolbar.
+      await t.page.locator('.rail-flyout .tool').first().click({ button: 'right' });
+      await t.page.getByText('Add to the floating toolbar', { exact: true }).click();
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=floating-toolbar] .tool').count() === 1, 'Add to the floating toolbar puts the tool on the bar');
+      await t.keys('Escape');
+      await t.shot('floating-toolbar', { clip: { x: 0, y: 0, width: 760, height: 420 } });
+      // Back to the defaults for the scenes after.
+      await t.page.evaluate(async () => { const m = await import('/src/app/ribbonDock.ts'); m.setRibbonPlace('all', 'top'); m.clearFloatingBar('all'); });
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=ribbon-rail]').count() === 0 && await t.page.locator('[data-testid=floating-toolbar]').count() === 0, 'the top ribbon is back, with no bar');
+    },
+  },
+  {
     // The interface's modes (View → Interface…), the panels folding, the keyboard shortcuts (KS) and their table for the page.
     id: 'interface',
     async run(t) {

@@ -212,6 +212,16 @@ Click an icon on a folded panel's rail to open the panel over the view without u
 
 ![The properties floating over the view](shots/panel-float.webp)
 
+## The ribbon at a side, and the floating toolbar
+
+**The ribbon at the left or right.** **View → Interface… → Ribbon position** puts the ribbon **At the top** (the default), **On the left** or **On the right**, for the workspace you are in (each workspace remembers its own). At a side the tabs become a strip of icons beside the view: hover one for its name, click it and its groups open as a flyout beside the strip; the flyout folds after a tool, on <kbd>Esc</kbd> or a click elsewhere. The top bar keeps the brand, File, the workspace, Commands… and the rest. It works in every mode, Flow and Comfortable included.
+
+**The floating toolbar.** Right-click any ribbon tool → **Add to the floating toolbar** (or drag a tool onto the bar). A small bar appears over the view with the tools you chose: drag it by its grip to move it, press the chevron to collapse it, right-click a tool to take it out, or **×** to remove the whole bar. Lapin keeps it per workspace, on this computer. It is off until you add a tool.
+
+![The ribbon as a strip at the left, a tab open as a flyout](shots/ribbon-rail.webp)
+
+![The floating toolbar over the view](shots/floating-toolbar.webp)
+
 ## Light, dark, Classic and High contrast
 
 The moon at the right end of the ribbon turns the interface dark (graphite); the sun turns it back to the light theme you used last (paper, Classic or High contrast). In the dark theme plans, sections and elevations lie on the dark background, their black pens in light ink; sheets stay paper. The configurators' small drawings (a door's or window's plan, section and elevation, a roof's, a balcony's, an elevator's, a hall's, a stair's…) and the previews of tags, title blocks and materials are drawn on a light paper card in both themes, so their lines, texts and dimensions read as on a printed drawing.

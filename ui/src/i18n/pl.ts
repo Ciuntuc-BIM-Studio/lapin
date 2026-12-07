@@ -10413,6 +10413,8 @@ export const PL: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Mniej niż otulina od lica elementu w punkcie', 'Outside its host at point': 'Poza swoim elementem w punkcie', 'Follows its host': 'Podąża za elementem', 'In its host': 'W swoim elemencie', 'Hosted in the element its first point lies in, and following it when it changes': 'Osadzony w elemencie, w którym leży jego pierwszy punkt, i podąża za nim, gdy się zmienia',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Pręt do modelu', 'Select bars drawn on a view first.': 'Najpierw zaznacz pręty narysowane na widoku.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Dodaj do pływającego paska', 'Remove from the floating toolbar': 'Usuń z pływającego paska', 'Remove the floating toolbar': 'Usuń pływający pasek', 'Ribbon at the top': 'Wstążka u góry', 'Ribbon on the left': 'Wstążka po lewej', 'Ribbon on the right': 'Wstążka po prawej', 'Ribbon position': 'Położenie wstążki', 'Floating toolbar': 'Pływający pasek narzędzi', 'Right-click a ribbon tool → Add to the floating toolbar': 'Kliknij prawym przyciskiem narzędzie we wstążce → Dodaj do pływającego paska', 'Ribbon tabs': 'Karty wstążki',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

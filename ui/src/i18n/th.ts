@@ -16588,6 +16588,8 @@ export const TH: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'ระยะหุ้มจากผิวของชิ้นส่วนน้อยกว่าที่กำหนดที่จุด', 'Outside its host at point': 'อยู่นอกชิ้นส่วนที่จุด', 'Follows its host': 'ตามชิ้นส่วนของมัน', 'In its host': 'ในชิ้นส่วนของมัน', 'Hosted in the element its first point lies in, and following it when it changes': 'อยู่ในชิ้นส่วนที่จุดแรกตั้งอยู่ และตามเมื่อชิ้นส่วนนั้นเปลี่ยน',
   // Bar to the model (decision 1425).
   'Bar to the model': 'เหล็กเสริมเข้าแบบจำลอง', 'Select bars drawn on a view first.': 'เลือกเหล็กเสริมที่วาดบนมุมมองก่อน.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'เพิ่มลงในแถบเครื่องมือลอย', 'Remove from the floating toolbar': 'เอาออกจากแถบเครื่องมือลอย', 'Remove the floating toolbar': 'เอาแถบเครื่องมือลอยออก', 'Ribbon at the top': 'ริบบอนด้านบน', 'Ribbon on the left': 'ริบบอนด้านซ้าย', 'Ribbon on the right': 'ริบบอนด้านขวา', 'Ribbon position': 'ตำแหน่งของริบบอน', 'Floating toolbar': 'แถบเครื่องมือลอย', 'Right-click a ribbon tool → Add to the floating toolbar': 'คลิกขวาที่เครื่องมือบนริบบอน → เพิ่มลงในแถบเครื่องมือลอย', 'Ribbon tabs': 'แท็บของริบบอน',
 };
 
 /** Phrases with a number or a name in them. */

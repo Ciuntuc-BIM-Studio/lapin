@@ -10375,6 +10375,8 @@ export const FR: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Moins que l’enrobage par rapport à la face de l’hôte au point', 'Outside its host at point': 'Hors de son hôte au point', 'Follows its host': 'Suit son hôte', 'In its host': 'Dans son hôte', 'Hosted in the element its first point lies in, and following it when it changes': 'Logée dans l’élément où se trouve son premier point, et le suivant quand il change',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Barre vers la maquette', 'Select bars drawn on a view first.': 'Sélectionnez d’abord des barres dessinées sur une vue.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Ajouter à la barre flottante', 'Remove from the floating toolbar': 'Retirer de la barre flottante', 'Remove the floating toolbar': 'Retirer la barre flottante', 'Ribbon at the top': 'Ruban en haut', 'Ribbon on the left': 'Ruban à gauche', 'Ribbon on the right': 'Ruban à droite', 'Ribbon position': 'Position du ruban', 'Floating toolbar': 'Barre flottante', 'Right-click a ribbon tool → Add to the floating toolbar': 'Clic droit sur un outil du ruban → Ajouter à la barre flottante', 'Ribbon tabs': 'Onglets du ruban',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

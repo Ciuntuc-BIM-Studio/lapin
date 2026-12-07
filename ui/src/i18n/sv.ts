@@ -16588,6 +16588,8 @@ export const SV: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Mindre än täckskiktet från elementets yta vid punkt', 'Outside its host at point': 'Utanför sitt element vid punkt', 'Follows its host': 'Följer sitt element', 'In its host': 'I sitt element', 'Hosted in the element its first point lies in, and following it when it changes': 'Placerad i elementet där dess första punkt ligger, och följer det när det ändras',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Stång till modellen', 'Select bars drawn on a view first.': 'Markera först stänger ritade i en vy.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Lägg till i det flytande verktygsfältet', 'Remove from the floating toolbar': 'Ta bort från det flytande verktygsfältet', 'Remove the floating toolbar': 'Ta bort det flytande verktygsfältet', 'Ribbon at the top': 'Menyflik överst', 'Ribbon on the left': 'Menyflik till vänster', 'Ribbon on the right': 'Menyflik till höger', 'Ribbon position': 'Menyflikens placering', 'Floating toolbar': 'Flytande verktygsfält', 'Right-click a ribbon tool → Add to the floating toolbar': 'Högerklicka på ett verktyg i menyfliken → Lägg till i det flytande verktygsfältet', 'Ribbon tabs': 'Menyflikens flikar',
 };
 
 /** Phrases with a number or a name in them. */

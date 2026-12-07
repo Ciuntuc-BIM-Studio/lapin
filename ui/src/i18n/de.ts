@@ -10371,6 +10371,8 @@ export const DE: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Weniger als die Betondeckung zur Bauteilfläche an Punkt', 'Outside its host at point': 'Außerhalb des Bauteils an Punkt', 'Follows its host': 'Folgt seinem Bauteil', 'In its host': 'Im Bauteil', 'Hosted in the element its first point lies in, and following it when it changes': 'Im Bauteil, in dem sein erster Punkt liegt, und folgt ihm, wenn es sich ändert',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Stab ins Modell', 'Select bars drawn on a view first.': 'Wählen Sie zuerst auf einer Ansicht gezeichnete Stäbe aus.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Zur schwebenden Werkzeugleiste hinzufügen', 'Remove from the floating toolbar': 'Aus der schwebenden Werkzeugleiste entfernen', 'Remove the floating toolbar': 'Schwebende Werkzeugleiste entfernen', 'Ribbon at the top': 'Menüband oben', 'Ribbon on the left': 'Menüband links', 'Ribbon on the right': 'Menüband rechts', 'Ribbon position': 'Position des Menübands', 'Floating toolbar': 'Schwebende Werkzeugleiste', 'Right-click a ribbon tool → Add to the floating toolbar': 'Rechtsklick auf ein Menüband-Werkzeug → Zur schwebenden Werkzeugleiste hinzufügen', 'Ribbon tabs': 'Registerkarten des Menübands',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -16556,6 +16556,8 @@ export const LT: Record<string, string> = {
   'Less than the cover from the host\'s face at point': 'Mažiau nei apsauginis sluoksnis nuo elemento paviršiaus taške', 'Outside its host at point': 'Už savo elemento taške', 'Follows its host': 'Seka savo elementą', 'In its host': 'Savo elemente', 'Hosted in the element its first point lies in, and following it when it changes': 'Įdėtas į elementą, kuriame yra pirmasis jo taškas, ir seka jį, kai jis keičiasi',
   // Bar to the model (decision 1425).
   'Bar to the model': 'Strypas į modelį', 'Select bars drawn on a view first.': 'Pirmiausia pasirinkite strypus, nubraižytus vaizde.',
+  // The ribbon docked at a side and the floating toolbar (decision 1470).
+  'Add to the floating toolbar': 'Pridėti prie slankiosios juostos', 'Remove from the floating toolbar': 'Pašalinti iš slankiosios juostos', 'Remove the floating toolbar': 'Pašalinti slankiąją juostą', 'Ribbon at the top': 'Juosta viršuje', 'Ribbon on the left': 'Juosta kairėje', 'Ribbon on the right': 'Juosta dešinėje', 'Ribbon position': 'Juostos padėtis', 'Floating toolbar': 'Slankioji įrankių juosta', 'Right-click a ribbon tool → Add to the floating toolbar': 'Dešiniuoju pelės klavišu spustelėkite juostos įrankį → Pridėti prie slankiosios juostos', 'Ribbon tabs': 'Juostos skirtukai',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

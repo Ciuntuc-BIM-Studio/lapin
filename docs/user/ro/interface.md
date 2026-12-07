@@ -210,6 +210,16 @@ Apasă o pictogramă de pe bara unui panou pliat ca să-l deschizi peste vedere 
 
 ![Proprietățile plutind peste vedere](shots/panel-float.webp)
 
+## Ribonul pe o parte și bara plutitoare
+
+**Ribonul în stânga sau în dreapta.** **View → Interface… → Poziția ribonului** pune ribonul **Sus** (implicit), **În stânga** sau **În dreapta**, pentru spațiul de lucru în care ești (fiecare își ține poziția). Pe o parte, taburile devin o bandă de pictograme lângă vedere: ține cursorul peste una pentru nume, dă clic și grupurile ei se deschid ca un meniu lângă bandă, care se închide după o unealtă, la <kbd>Esc</kbd> sau la un clic în altă parte. Bara de sus păstrează sigla, File, spațiul de lucru, Commands… și restul. Merge în toate modurile, inclusiv Flow și Comfortable.
+
+**Bara plutitoare.** Clic dreapta pe orice unealtă din ribon → **Adaugă la bara plutitoare** (sau trage o unealtă pe bară). Peste vedere apare o bară mică cu uneltele alese: o muți trăgând de mâner, o strângi cu săgeata, scoți o unealtă cu clic dreapta, sau toată bara cu **×**. Lapin o ține pentru fiecare spațiu de lucru, pe acest calculator. Nu există până nu adaugi o unealtă.
+
+![Ribonul ca bandă în stânga, un tab deschis ca meniu](shots/ribbon-rail.webp)
+
+![Bara plutitoare peste vedere](shots/floating-toolbar.webp)
+
 ## Luminos, întunecat, Clasic și Contrast ridicat
 
 Luna din capătul din dreapta al panglicii face interfața întunecată (grafit); soarele o aduce la ultima temă luminoasă folosită (hârtie, Clasică sau Contrast ridicat). În tema întunecată planurile, secțiunile și fațadele stau pe fundalul întunecat, cu penițele negre în cerneală deschisă; planșele rămân hârtie. Desenele mici ale configuratoarelor (planul, secțiunea și fațada unei uși sau ferestre, ale unui acoperiș, balcon, lift, hale, scări…) și previzualizările etichetelor, cartușelor și materialelor se desenează pe un card de hârtie deschis în ambele teme, ca liniile, textele și cotele să se citească la fel ca pe un desen tipărit.
