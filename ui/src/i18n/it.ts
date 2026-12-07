@@ -27,6 +27,7 @@ export const IT: Record<string, string> = {
   "Show the marker in every view": "Mostra il simbolo in tutte le viste",
   "Marker shown in": "Simbolo mostrato in",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
   "Part list": "Distinta dei pezzi",
   "Part list made: it is in the project browser, under Schedules.": "Distinta dei pezzi creata: è nel browser del progetto, sotto Abachi.",
   "Part type": "Tipo di pezzo",

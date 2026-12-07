@@ -819,7 +819,7 @@ const bimifyTool: ToolDef = { id: 'studio.bimify', label: 'Classify and convert'
 /** Layers named by IFC class (decision 1400): the mapping, and elements moved to their class's layer. */
 const classLayersTool: ToolDef = { id: 'studio.classLayers', label: 'Layers by IFC class', icon: Layers2, run: () => useUi.setState({ dialog: 'classLayers' }) };
 const partsDialogTool: ToolDef = { id: 'studio.parts', label: 'Parts…', icon: Boxes, run: () => openPlaceCatalog('parts') };
-// The part list (decision 1570, docs/plan-woodworking.md §3.3): every board of the placed parts, a schedule in the project browser.
+// The part list (decision 1571, docs/plan-woodworking.md §3.3): every board of the placed parts, a schedule in the project browser.
 const partListTool: ToolDef = {
   id: 'studio.partList', label: 'Part list', icon: ClipboardList,
   run: () => void createScheduleOf('partList').then((r) => { if (r) notify('Part list made: it is in the project browser, under Schedules.'); }),
@@ -937,7 +937,7 @@ const studio: LapinModule = {
     { id: 'studioParams', label: 'Parameters', classes: SOLID_CLASSES, shows: isPlacedPart, component: PublishedParamsSection },
     // Cutter bodies (decision 1233): whether it cuts its assembly, what it cuts or what cuts it, what it follows, Insert into.
     { id: 'studioCutter', label: 'Cutter', classes: SOLID_CLASSES, shows: isSolid, component: CutterSection },
-    // Its grain, part type and boards (decision 1570).
+    // Its grain, part type and boards (decision 1571).
     { id: 'studioBoard', label: 'Board', classes: SOLID_CLASSES, shows: isSolid, component: BoardSection },
     { id: 'studioEditPart', label: 'Part', classes: SOLID_CLASSES, shows: isEditable, component: EditPartSection },
     { id: 'studioSubD', label: 'SubD', classes: SOLID_CLASSES, shows: isSubD, component: SubDCard },

@@ -255,7 +255,7 @@ const byType = schedule('furniture.schedule', 'Furniture schedule', 'furniture',
 const byRoom = schedule('furniture.byRoom', 'Furniture by room', 'furnitureRooms', Table2);
 const kitchenUnits = schedule('furniture.kitchenUnits', 'Kitchen units', 'kitchenUnits', CookingPot);
 const cutList = schedule('furniture.cutList', 'Cut list', 'cutList', Ruler);
-// Studio's part list (decision 1570): the boards of the placed parts, beside the casework's cut list when Studio is in the product.
+// Studio's part list (decision 1571): the boards of the placed parts, beside the casework's cut list when Studio is in the product.
 const partList = schedule('furniture.partList', 'Part list', 'partList', ClipboardList);
 
 /**

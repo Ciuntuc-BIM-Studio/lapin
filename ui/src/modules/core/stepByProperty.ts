@@ -1,5 +1,5 @@
 /**
- * STEP by property (decision 1570, docs/plan-woodworking.md §3.4): the conditions on each board, the fields that split the boards into
+ * STEP by property (decision 1571, docs/plan-woodworking.md §3.4): the conditions on each board, the fields that split the boards into
  * files, each board a part of its own, laid flat or as in the model; what `project.exportStep` is sent. Nothing chosen: the export as
  * it always was.
  */

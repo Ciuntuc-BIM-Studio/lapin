@@ -7,7 +7,7 @@ using static Lapin.Ifc.Step;
 namespace Lapin.Ifc;
 
 /// <summary>
-/// What a STEP export takes: the elements asked for (null: every element with a body), less those left out. By property (decision 1570,
+/// What a STEP export takes: the elements asked for (null: every element with a body), less those left out. By property (decision 1571,
 /// docs/plan-woodworking.md §3.4): <see cref="Where"/> keeps only the boards whose fields hold the conditions, <see cref="GroupBy"/>
 /// writes one file per combination of those fields' values, <see cref="Boards"/> makes each board a product of its own, and
 /// <see cref="Flat"/> lays each board flat (its grain along X, its thickness up) in a row. None given: the export as it always was.
@@ -42,7 +42,7 @@ public sealed record StepPiece(string Name, byte[] Bytes, StepExportResult Resul
 /// advanced faces — on its exact surfaces where a module knows them (<see cref="IIfcExactBodies"/>: Studio's cylinders, revolutions, smooth
 /// lofts, SubD patches), else on the planes of its facets — in its colour (STYLED_ITEM), in millimetres. Written after ISO 10303-42 and -214
 /// as published, with no dependency. CAD programs (FreeCAD, Inventor, SolidWorks, Fusion) read it as solids.
-/// <para>By property (decision 1570): the boards (<see cref="BoardList"/>) filtered and grouped into files (<see cref="Files"/>), each
+/// <para>By property (decision 1571): the boards (<see cref="BoardList"/>) filtered and grouped into files (<see cref="Files"/>), each
 /// board a product of its own or each element one with its boards that hold, as in the model or laid flat.</para>
 /// </summary>
 public static class StepExport
@@ -86,7 +86,7 @@ public static class StepExport
     }
 
     /// <summary>
-    /// The export by property (decision 1570): the boards of the elements chosen whose fields hold <see cref="StepExportOptions.Where"/>
+    /// The export by property (decision 1571): the boards of the elements chosen whose fields hold <see cref="StepExportOptions.Where"/>
     /// (the board's own first: material, thickness, length and width in millimetres, part type, grain, part, board, assembly; then any
     /// field of its element), grouped by <see cref="StepExportOptions.GroupBy"/> into one file each, named <c>stem_value_value.step</c>
     /// with names safe on every system. Each board a product of its own (boards, or laid flat), else each element one with its boards

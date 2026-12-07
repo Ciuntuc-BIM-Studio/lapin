@@ -25,6 +25,7 @@ export const RO: Record<string, string> = {
   "Show the marker in every view": "Arată marcatorul în toate vederile",
   "Marker shown in": "Marcator arătat în",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
   "Part list": "Listă de piese",
   "Part list made: it is in the project browser, under Schedules.": "Lista de piese e făcută: e în browserul proiectului, la Extrase.",
   "Part type": "Tipul piesei",

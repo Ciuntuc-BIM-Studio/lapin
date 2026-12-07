@@ -33,7 +33,7 @@ public sealed partial class StudioModule
     {
         var g = Made(e, m, services, raw);
         if (raw || g == null) return g;
-        // A board's grain, when one is set, laid on its bodies for the 3D view's textures (decision 1570).
+        // A board's grain, when one is set, laid on its bodies for the 3D view's textures (decision 1571).
         g = StudioBoards.WithGrain(e, m, g);
         return Cutters.Ghost(e, g) ?? g;
     }

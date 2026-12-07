@@ -151,7 +151,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // Cutter bodies (decision 1233): their cuts written to IFC as openings voiding what they cut.
         r.Service<IIfcElementVoids>(new CutterVoids());
         Cutters.Register(r);
-        // Boards (decision 1570, docs/plan-woodworking.md): grain and part type, the part list, the board facts STEP by property reads.
+        // Boards (decision 1571, docs/plan-woodworking.md): grain and part type, the part list, the board facts STEP by property reads.
         StudioBoards.Register(r);
         // What its solids are exactly, for the IFC (advanced B-rep) and STEP exports (docs/plan-studio-freeform.md §9).
         r.Service<IIfcExactBodies>(new StudioExactBodies());

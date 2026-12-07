@@ -16,7 +16,7 @@ using Lapin.Studio;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// Woodworking, stage S1 (decision 1570, docs/plan-woodworking.md): a board's grain (longest side by default, vertical, horizontal or
+/// Woodworking, stage S1 (decision 1571, docs/plan-woodworking.md): a board's grain (longest side by default, vertical, horizontal or
 /// drawn) stored on a part's body or on a placed part, measured on the body as built; the part list grouped as the casework cut list
 /// with its thickness from the real body and its length along the grain; the grain laid on the bodies for the 3D view; STEP filtered by
 /// the boards' properties into one file per group with valid ISO 10303-21 files; each command one undo step.

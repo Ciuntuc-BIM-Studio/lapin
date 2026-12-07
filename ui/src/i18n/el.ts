@@ -25,6 +25,7 @@ export const EL: Record<string, string> = {
   "Show the marker in every view": "Εμφάνιση του δείκτη σε όλες τις όψεις",
   "Marker shown in": "Δείκτης εμφανίζεται σε",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
   "Part list": "Λίστα τεμαχίων",
   "Part list made: it is in the project browser, under Schedules.": "Η λίστα τεμαχίων δημιουργήθηκε: βρίσκεται στον περιηγητή του έργου, στους Πίνακες.",
   "Part type": "Τύπος τεμαχίου",

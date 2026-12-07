@@ -431,7 +431,7 @@ export function imageTexture(img: OwnImage, wrap: THREE.Wrapping = THREE.RepeatW
 
 /**
  * Box-projected coordinates for an image <paramref name="width"/> × <paramref name="height"/> metres (as the exports lay it). With a
- * board's `grain` (decision 1570), a face along the grain takes u along it and v across it on the face, so the texture's width (a wood
+ * board's `grain` (decision 1571), a face along the grain takes u along it and v across it on the face, so the texture's width (a wood
  * texture's grain) runs along the board; a face square to the grain (its end) is boxed as before.
  */
 export function boxUvSized(geometry: THREE.BufferGeometry, width: number, height: number, rotation = 0, grain?: ArrayLike<number> | null): void {

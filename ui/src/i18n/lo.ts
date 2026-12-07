@@ -27,6 +27,7 @@ export const LO: Record<string, string> = {
   "Show the marker in every view": "ສະແດງເຄື່ອງໝາຍໃນທຸກມຸມມອງ",
   "Marker shown in": "ເຄື່ອງໝາຍສະແດງໃນ",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
   "Part list": "ລາຍການຊິ້ນສ່ວນ",
   "Part list made: it is in the project browser, under Schedules.": "ສ້າງລາຍການຊິ້ນສ່ວນແລ້ວ: ມັນຢູ່ໃນໂປຣແກຣມທ່ອງໂຄງການ, ພາຍໃຕ້ຕາຕະລາງ.",
   "Part type": "ປະເພດຊິ້ນສ່ວນ",

@@ -244,7 +244,7 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
         g.setIndex(new THREE.BufferAttribute(idx, 1));
         // The material's texture, tinted by its colour, laid on in metres.
         const kind = kinds[face];
-        // A board's grain, when set (decision 1570): the texture along it.
+        // A board's grain, when set (decision 1571): the texture along it.
         if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation, grain);
         else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain); }
         const base = standardMaterial(kind ? 0xffffff : new THREE.Color(color), kind ? textureFor(kind, color) : null, lk);

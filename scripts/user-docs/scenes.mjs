@@ -21948,7 +21948,7 @@ export const scenes = [
     },
   },
   {
-    // Woodworking, stage S1 (decision 1570, docs/plan-woodworking.md): two cabinet carcasses from the Library, one with thicker panels;
+    // Woodworking, stage S1 (decision 1571, docs/plan-woodworking.md): two cabinet carcasses from the Library, one with thicker panels;
     // the carcass's Board section with its grain set vertical and a part type; Studio → Parts → Part list, the boards grouped with their
     // length along the grain; the STEP export by property (each board a part, laid flat, only 18 mm, one file per thickness).
     id: 'woodworking',

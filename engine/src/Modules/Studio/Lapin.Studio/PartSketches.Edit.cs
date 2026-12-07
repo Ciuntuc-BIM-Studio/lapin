@@ -159,7 +159,7 @@ public static partial class PartSketches
             if (a.ContainsKey(key)) { if (a[key] is { } v && !(v is JsonValue s && s.TryGetValue<string>(out var t) && t.Trim().Length == 0)) body[key] = v.DeepClone(); else body.Remove(key); }
         foreach (var key in PartBodies.BodyNumbers)
             if (a.ContainsKey(key)) { if (a[key] == null) body.Remove(key); else body[key] = Formula(a[key], defaults, $"„{name}”'s {key}"); }
-        // A board's grain and part type (decision 1570).
+        // A board's grain and part type (decision 1571).
         StudioBoards.BodyFields(body, a);
     }
 

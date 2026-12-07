@@ -27,6 +27,7 @@ export const DA: Record<string, string> = {
   "Show the marker in every view": "Vis markøren i alle visninger",
   "Marker shown in": "Markør vist i",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1570).
+  // Woodworking: grain, part type, the part list, STEP by property (decision 1571).
   "Part list": "Stykliste",
   "Part list made: it is in the project browser, under Schedules.": "Stykliste oprettet: den ligger i projektbrowseren under Skemaer.",
   "Part type": "Deltype",

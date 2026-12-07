@@ -7,7 +7,7 @@ using Lapin.Platform;
 namespace Lapin.Studio;
 
 /// <summary>
-/// Studio's parts as boards (docs/plan-woodworking.md, decision 1570, stage S1): a <c>grain</c> and a <c>partType</c> on a body of a
+/// Studio's parts as boards (docs/plan-woodworking.md, decision 1571, stage S1): a <c>grain</c> and a <c>partType</c> on a body of a
 /// part's definition, on a placed part or on a solid (the element's own wins, then its body's, then "along the longest side"); the
 /// board facts the part list and STEP by property read (<see cref="IBoardFacts"/>); the grain laid on the bodies for the 3D view's
 /// textures; the part list (<see cref="PartListSchedule"/>); and the set <c>Lapin_Woodworking</c> in IFC. Nothing derived is stored.
@@ -159,7 +159,7 @@ public sealed class StudioBoards : IBoardFacts, IIfcElementSets
 }
 
 /// <summary>
-/// The part list (docs/plan-woodworking.md §3.3, decision 1570): every board of the placed parts and of the solids that are boards
+/// The part list (docs/plan-woodworking.md §3.3, decision 1571): every board of the placed parts and of the solids that are boards
 /// (<see cref="StudioBoards.IsBoardElement"/>), as built (cut by cutters, steps done), grouped as the casework cut list groups: equal
 /// in assembly, part, board, part type, material, sizes and grain, one row with its count. Sizes in whole millimetres, the length
 /// along the grain. Derived on every ask.

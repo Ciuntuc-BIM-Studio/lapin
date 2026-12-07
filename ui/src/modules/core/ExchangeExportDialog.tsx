@@ -7,7 +7,7 @@
  * internal origin or the survey point. A type's properties may go on each occurrence too (issue #30). On the desktop, an IFC can take Bonsai's drawing styles beside it (a stylesheet and its hatch patterns, decision 495). SDNF 3.0 (docs/sdnf.md, decision 463) where the product has the steel module: the columns, beams
  * and steel members of the storeys and kinds chosen, their connections' plates, the grids, for steel detailing programs.
  * STEP (AP214, docs/plan-studio-freeform.md §9): the bodies as solids for CAD programs, on their exact surfaces where Lapin knows them
- * (Studio's); an IFC may write those exactly too (IfcAdvancedBrep, off by default). By property (decision 1570): only the boards whose
+ * (Studio's); an IFC may write those exactly too (IfcAdvancedBrep, off by default). By property (decision 1571): only the boards whose
  * fields hold the conditions, one file per value of the fields chosen (a folder on the desktop, a zip in a browser), each board a part
  * of its own, laid flat on request (stepByProperty.ts).
  * With the section box on, only what is inside it (report #222, decision 1059): the elements any of whose body is in the box,
@@ -81,7 +81,7 @@ export function ExchangeExportDialog() {
   // An IfcOwnerHistory every rooted entity refers to (forum topic 387, issue 138): the project's setting, kept on it when the export runs.
   const [savedOwnerHistory] = useState(() => ownerHistoryOf(useSession.getState().nodes));
   const [ownerHistory, setOwnerHistory] = useState(savedOwnerHistory);
-  // STEP by property (decision 1570): nothing chosen, the export as before.
+  // STEP by property (decision 1571): nothing chosen, the export as before.
   const [stepChoice, setStepChoice] = useState<StepChoice>(blankStepChoice);
   const setStep = (patch: Partial<StepChoice>) => setStepChoice((c) => ({ ...c, ...patch }));
   const [busy, setBusy] = useState(false);
