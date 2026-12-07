@@ -236,6 +236,7 @@ public static class Sheets
         if (o.Segments.Count > 0) o.Paths.AddRange(pen.Paths.Select(x => x.Map(toPaper)).OfType<PenPath>());
         // Its hatches too: DXF writes one as a HATCH only when the box kept all its strokes or loops as they were.
         o.Hatches.AddRange(pen.Hatches.Select(x => x.Map(toPaper)).OfType<PenHatch>());
+        o.Dimensions.AddRange(pen.Dimensions.Select(x => x.Map(toPaper)));
         foreach (var loop in pen.Loops)
             if (ClipLoop(loop.Select(toPaper).ToList(), x0, y0, x1, y1) is { Count: >= 3 } c) o.Loops.Add(c);
         foreach (var t0 in pen.Texts)

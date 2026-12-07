@@ -159,6 +159,7 @@ function ProfileEditor({ p, maps, onCopy, onFile, send }: { p: DxfProfile & { bu
             onChange={(x) => set({ blocks: x.target.checked ? [...blocks, c] : blocks.filter((b) => b !== c) })} />{c[0].toUpperCase() + c.slice(1)}</label>
         ))}
       </div>
+      <label className="row tight"><input type="checkbox" checked={e.dimensions === 'native'} disabled={ro} data-field="dxf-profile-dimensions" onChange={(x) => set({ dimensions: x.target.checked ? 'native' : 'lines' })} />Dimensions as DIMENSION entities</label>
       <label className="row tight"><input type="checkbox" checked={!!e.groups} disabled={ro} data-field="dxf-profile-groups" onChange={(x) => set({ groups: x.target.checked })} />Each element a group</label>
       <label className="row tight"><input type="checkbox" checked={e.xdata} disabled={ro} data-field="dxf-profile-xdata" onChange={(x) => set({ xdata: x.target.checked })} />Element data (IFC class, type, GlobalId) as XDATA</label>
       <div className="row">

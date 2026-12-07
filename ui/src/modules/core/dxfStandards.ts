@@ -15,7 +15,7 @@ export interface DxfMap { id: string; name: string; note?: string; indicative?: 
 export interface DxfProfile {
   id: string; name: string; note?: string; builtIn?: boolean;
   layers: string; colors: 'hybrid' | 'bylayer' | 'byentity'; hatches: 'native' | 'lines'; xdata: boolean; content: 'all' | 'model';
-  blocks?: string[]; groups?: boolean;
+  blocks?: string[]; groups?: boolean; dimensions?: 'native' | 'lines';
 }
 
 /** The categories a profile can write as blocks. */
@@ -56,7 +56,7 @@ export function mapToJson(m: DxfMap): Record<string, unknown> {
 export function profileToJson(p: DxfProfile): Record<string, unknown> {
   return {
     id: p.id, name: p.name, ...(p.note ? { note: p.note } : {}), layers: p.layers, colors: p.colors, hatches: p.hatches, xdata: p.xdata, content: p.content,
-    ...(p.blocks && p.blocks.length ? { blocks: p.blocks } : {}), ...(p.groups ? { groups: true } : {}),
+    ...(p.blocks && p.blocks.length ? { blocks: p.blocks } : {}), ...(p.groups ? { groups: true } : {}), ...(p.dimensions === 'native' ? { dimensions: 'native' } : {}),
   };
 }
 
@@ -137,6 +137,7 @@ export function parseDxfFile(text: string): { map?: DxfMap; profile?: DxfProfile
     id: p.id, name: String(p.name ?? p.id), ...(typeof p.note === 'string' ? { note: p.note } : {}), layers: String(p.layers ?? 'classic'),
     colors: p.colors === 'bylayer' || p.colors === 'byentity' ? p.colors : 'hybrid', hatches: p.hatches === 'native' ? 'native' : 'lines',
     xdata: p.xdata === true, content: p.content === 'model' ? 'model' : 'all', blocks: list(p.blocks), groups: p.groups === true,
+    ...(p.dimensions === 'native' ? { dimensions: 'native' as const } : {}),
   };
   return { profile, ...(map ? { map } : {}) };
 }

@@ -12,6 +12,7 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 
 export const LT: Record<string, string> = {
   // Manage → DXF export profiles (forum topic 361, decision 1517).
+  "Dimensions as DIMENSION entities": "Matmenys kaip DIMENSION objektai",
   "DXF export profiles": "DXF eksporto profiliai",
   "What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.": "Ką rašo plano ir lapo DXF mygtukai: profilis įvardija sluoksnių žemėlapį ir nurodo, kaip spalvos, štrichai, blokai, grupės ir elementų duomenys patenka į failą. Lapin profiliai tik skaitomi: nukopijuokite vieną į projektą, kad jį pakeistumėte.",
   "Layer maps": "Sluoksnių žemėlapiai",

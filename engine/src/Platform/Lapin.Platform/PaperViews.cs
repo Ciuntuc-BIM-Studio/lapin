@@ -60,6 +60,7 @@ public static class PaperViews
         o.Curves.AddRange(pen.Curves.Select(c => c.Map(f)));
         o.Paths.AddRange(pen.Paths.Select(x => x.Map(f)).OfType<PenPath>());
         o.Hatches.AddRange(pen.Hatches.Select(x => x.Map(f)).OfType<PenHatch>());
+        o.Dimensions.AddRange(pen.Dimensions.Select(x => x.Map(f)));
         o.Loops.AddRange(pen.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(f).ToList()));
         o.Texts.AddRange(pen.Texts.Select(t => t with { At = f(t.At) }));
         o.Images.AddRange(pen.Images.Select(i => i with { Corners = [.. i.Corners.Select(f)] }));

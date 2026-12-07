@@ -30,6 +30,8 @@ public sealed class Pen(string layer, string? stroke, double width, string? fill
     public List<PenPath> Paths { get; } = [];
     /// <summary>The hatches some of the segments (a pattern's strokes) or loops (a solid fill) were laid as (a drafted hatch, a filled shape): only DXF reads them, writing one whose strokes or loops are all there as one HATCH (in-app report #216, decision 1054).</summary>
     public List<PenHatch> Hatches { get; } = [];
+    /// <summary>The linear dimensions some of the segments and texts were drawn for (decision 1522): only DXF reads them, writing one whose strokes are all on the page as a DIMENSION entity.</summary>
+    public List<PenDimension> Dimensions { get; } = [];
     /// <summary>Pictures laid on the drawing by their corners (an orthophoto under a site plan).</summary>
     public List<PenImage> Images { get; } = [];
     /// <summary>The box the pen is clipped to (x0, y0, x1, y1), as a sheet's viewport clips its view; null: none.</summary>
@@ -163,6 +165,26 @@ public sealed record PenPath(IReadOnlyList<Vec2> Pts, IReadOnlyList<double> Bulg
     }
 }
 
+/// <summary>
+/// One segment of a linear dimension as DXF's DIMENSION holds it (forum topic 361, decision 1522): its id (its texts name it), the
+/// two measured points, the point where the dimension line meets the second one's extension, the direction it measures along (a
+/// rotated dimension), where its value stands and what it says, and the strokes it was drawn as (its piece of the dimension line,
+/// its extension lines, ticks, leader), so DXF can find them on the page and write them as the DIMENSION's block. The screen,
+/// PDF and SVG draw the strokes and texts as always.
+/// </summary>
+public sealed record PenDimension(string Id, Vec2 P1, Vec2 P2, Vec2 OnLine, Vec2 Dir, Vec2 TextAt, string Text, IReadOnlyList<(Vec2 A, Vec2 B)> Strokes)
+{
+    /// <summary>Through an affine map (a sheet's placing, a turn, the page's flip).</summary>
+    public PenDimension Map(Func<Vec2, Vec2> f)
+    {
+        var p1 = f(P1);
+        return this with { P1 = p1, P2 = f(P2), OnLine = f(OnLine), Dir = f(P1 + Dir) - p1, TextAt = f(TextAt), Strokes = [.. Strokes.Select(s => (f(s.A), f(s.B)))] };
+    }
+
+    /// <summary>What it measures, in the drawing's units: the measured points' distance along its direction.</summary>
+    public double Measure => Dir.Length < 1e-15 ? (P2 - P1).Length : Math.Abs(Vec2.Dot(P2 - P1, Dir.Normalized()));
+}
+
 /// <summary>One line family of a laid hatch, as DXF's HATCH holds it: a point a line passes through, the lines' direction (its
 /// length the map's scale: 1 as laid), the step to the next line (a vector), and the dashes (lengths; negative a gap, 0 a dot).</summary>
 public sealed record PenHatchLine(Vec2 Base, Vec2 Dir, Vec2 Offset, IReadOnlyList<double> Dashes);
@@ -259,6 +281,8 @@ public sealed record PenText(Vec2 At, string Text, double Height, double Angle =
     public MText? Paragraph { get; init; }
     /// <summary>A further line of a text whose first line carries <see cref="Paragraph"/>: DXF leaves it to that MTEXT.</summary>
     public MText? PartOf { get; init; }
+    /// <summary>The id of the dimension segment this text is the value (or an opening's height row) of (<see cref="PenDimension"/>, decision 1522); null: none.</summary>
+    public string? Dimension { get; init; }
 
     public JsonObject ToJson()
     {
@@ -343,6 +367,7 @@ public static class Turning
         o.Curves.AddRange(pen.Curves.Select(c => c.Map(p => Turn(p, radians))));
         o.Paths.AddRange(pen.Paths.Select(x => x.Map(p => Turn(p, radians))).OfType<PenPath>());
         o.Hatches.AddRange(pen.Hatches.Select(x => x.Map(p => Turn(p, radians))).OfType<PenHatch>());
+        o.Dimensions.AddRange(pen.Dimensions.Select(x => x.Map(p => Turn(p, radians))));
         o.Loops.AddRange(pen.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(p => Turn(p, radians)).ToList()));
         o.Texts.AddRange(pen.Texts.Select(t => { var u = Upright(t, deg, unitsPerMm); return u with { At = Turn(u.At, radians) }; }));
         o.Images.AddRange(pen.Images.Select(i => i with { Corners = [.. i.Corners.Select(p => Turn(p, radians))] }));

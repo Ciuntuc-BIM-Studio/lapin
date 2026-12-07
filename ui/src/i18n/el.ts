@@ -2,6 +2,7 @@
 
 export const EL: Record<string, string> = {
   // Manage → DXF export profiles (forum topic 361, decision 1517).
+  "Dimensions as DIMENSION entities": "Διαστάσεις ως οντότητες DIMENSION",
   "DXF export profiles": "Προφίλ εξαγωγής DXF",
   "What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.": "Τι γράφουν τα κουμπιά DXF της κάτοψης και του φύλλου: ένα προφίλ ονομάζει έναν χάρτη επιπέδων και λέει πώς μπαίνουν στο αρχείο τα χρώματα, οι διαγραμμίσεις, τα μπλοκ, οι ομάδες και τα δεδομένα των στοιχείων. Τα προφίλ του Lapin είναι μόνο για ανάγνωση: αντιγράψτε ένα στο έργο για να το αλλάξετε.",
   "Layer maps": "Χάρτες επιπέδων",

@@ -4,6 +4,7 @@ import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
   // Manage → DXF export profiles (forum topic 361, decision 1517).
+  "Dimensions as DIMENSION entities": "尺寸标注为 DIMENSION 实体",
   "DXF export profiles": "DXF 导出配置",
   "What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.": "平面图和图纸的 DXF 按钮写出的内容：配置指定一个图层映射，并规定颜色、填充、块、组和构件数据如何写入文件。Lapin 自带的配置为只读：将其复制到项目中即可修改。",
   "Layer maps": "图层映射",

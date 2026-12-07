@@ -719,6 +719,8 @@ public static class Dimensions
             if (style.Arrow != "arrow") DimArrow.Draw(mk, style, mm, q, u, n, lineW, lineColor);
         }
         var autoAt = new JsonArray();
+        // Each segment's value and where it stands, for DXF's DIMENSION (decision 1522).
+        var dimTexts = new (Vec2 At, string Text)?[pts.Count - 1];
         for (var i = 0; i + 1 < pts.Count; i++)
         {
             if (values[i] < 1e-6 || vals[i] is not { } v) { textAt.Add((JsonNode?)null); autoAt.Add((JsonNode?)null); continue; }
@@ -752,7 +754,8 @@ public static class Dimensions
                         mk.Line(mid, end, "DIMENSION", Pens.Default.Hatch, color);
                 }
             }
-            mk.Text(new PenText(tat, value, text.Height, readable, "middle", baseline, text.Bold, text.Font, text.Italic), textColor);
+            mk.Text(new PenText(tat, value, text.Height, readable, "middle", baseline, text.Bold, text.Font, text.Italic) { Dimension = $"{owner}#{i}" }, textColor);
+            dimTexts[i] = (tat, value);
             textAt.Add((JsonNode)J(tat));
             autoAt.Add(auto.TryGetValue(i, out var a) ? (JsonNode)J(a) : null);
             // A segment across a door, a window or a bare opening: its height under the line (decision 338), moved with the value
@@ -761,9 +764,10 @@ public static class Dimensions
             {
                 var h = text.Height * mm;
                 for (var k = 0; k < rows.Count; k++)
-                    mk.Text(new PenText(mid - up * (v.RowsTop + h + k * h * OpeningHeights.Pitch) + (moved[i] ?? default), rows[k], text.Height, readable, "middle", "bottom", text.Bold, text.Font, text.Italic), textColor);
+                    mk.Text(new PenText(mid - up * (v.RowsTop + h + k * h * OpeningHeights.Pitch) + (moved[i] ?? default), rows[k], text.Height, readable, "middle", "bottom", text.Bold, text.Font, text.Italic) { Dimension = $"{owner}#{i}" }, textColor);
             }
         }
+        DxfSegments(mk, owner, pts, line, u, ts, dimTexts, mm);
         mk.Snaps.AddRange(line);
         // For the grips: the points as drawn now, and where each lands on the dimension line.
         mk.Data = new JsonObject
@@ -776,6 +780,40 @@ public static class Dimensions
         // How far the placement moved each value (null: not moved), so a value's grip dragged moves it from where it is shown.
         if (auto.Count > 0) mk.Data["textAuto"] = autoAt;
         return mk;
+    }
+
+    /// <summary>
+    /// The dimension's segments for DXF (forum topic 361, decision 1522): each one with a value a <see cref="PenDimension"/> (its two
+    /// points, the dimension line at the second, the direction it measures along, its value), and each stroke of the mark given to
+    /// one segment: a stroke at a station (its extension line, its tick) to the segment starting there (the last station's to the
+    /// last segment), any other (a piece of the dimension line, a leader) to the segment whose span along the line holds its middle.
+    /// </summary>
+    static void DxfSegments(ViewMark mk, string owner, IReadOnlyList<Vec2> pts, IReadOnlyList<Vec2> line, Vec2 u, IReadOnlyList<double> ts, (Vec2 At, string Text)?[] texts, double mm)
+    {
+        var n = pts.Count - 1;
+        if (n < 1) return;
+        var strokes = Enumerable.Range(0, n).Select(_ => new List<(Vec2, Vec2)>()).ToArray();
+        int? Valued(int i)
+        {
+            for (var d = 0; d < n; d++)
+                foreach (var k in new[] { i - d, i + d })
+                    if (k >= 0 && k < n && texts[k] != null) return k;
+            return null;
+        }
+        foreach (var (a, b, _, _, _, _) in mk.Lines)
+        {
+            var t = Vec2.Dot((a + b) * 0.5 - line[0], u);
+            int? seg = null;
+            var near = Enumerable.Range(0, pts.Count).MinBy(j => Math.Abs(ts[j] - t));
+            if (Math.Abs(ts[near] - t) < 3 * mm) seg = Valued(Math.Min(near, n - 1));
+            else
+                for (var i = 0; i < n && seg == null; i++)
+                    if (t >= Math.Min(ts[i], ts[i + 1]) - 1e-9 && t <= Math.Max(ts[i], ts[i + 1]) + 1e-9) seg = Valued(i);
+            if (seg is { } sg) strokes[sg].Add((a, b));
+        }
+        for (var i = 0; i < n; i++)
+            if (texts[i] is { } tx)
+                mk.Dimensions.Add(new PenDimension($"{owner}#{i}", pts[i], pts[i + 1], line[i + 1], u, tx.At, tx.Text, strokes[i]));
     }
 
     /// <summary>

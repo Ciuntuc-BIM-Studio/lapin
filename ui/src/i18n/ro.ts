@@ -2,6 +2,7 @@
 
 export const RO: Record<string, string> = {
   // Manage → DXF export profiles (forum topic 361, decision 1517).
+  "Dimensions as DIMENSION entities": "Cotele ca entități DIMENSION",
   "DXF export profiles": "Profiluri de export DXF",
   "What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.": "Ce scriu butoanele DXF ale planului și ale planșei: un profil numește o hartă de layere și spune cum intră în fișier culorile, hașurile, blocurile, grupurile și datele elementelor. Cele ale Lapin sunt doar pentru citire: copiază unul în proiect ca să-l schimbi.",
   "Layer maps": "Hărți de layere",

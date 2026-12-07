@@ -1189,7 +1189,7 @@ public static class Views
                 // A solid hatch goes with the fill pens: DXF finds its loops there (decision 1054).
                 if (mk.Hatches.Count > 0) foreach (var h in mk.Hatches.Where(h => h.Solid)) if (!pen.Hatches.Contains(h)) pen.Hatches.Add(h);
             }
-            HashSet<Pen>? curved = mk.Curves.Count > 0 || mk.Paths.Count > 0 || mk.Hatches.Count > 0 ? [] : null;
+            HashSet<Pen>? curved = mk.Curves.Count > 0 || mk.Paths.Count > 0 || mk.Hatches.Count > 0 || mk.Dimensions.Count > 0 ? [] : null;
             foreach (var (la, lb, layer, width, color, dash) in mk.Lines)
             {
                 if (layer == "PICK" || (print && layer == ConstructionLayer)) continue;
@@ -1199,7 +1199,7 @@ public static class Views
                 curved?.Add(pen);
             }
             // The mark's exact curves go with every pen its lines went to: DXF finds which of their chords lie on them.
-            if (curved != null) foreach (var pen in curved) { pen.Curves.AddRange(mk.Curves); pen.Paths.AddRange(mk.Paths); pen.Hatches.AddRange(mk.Hatches.Where(h => !h.Solid)); }
+            if (curved != null) foreach (var pen in curved) { pen.Curves.AddRange(mk.Curves); pen.Paths.AddRange(mk.Paths); pen.Hatches.AddRange(mk.Hatches.Where(h => !h.Solid)); pen.Dimensions.AddRange(mk.Dimensions); }
             foreach (var (t, color) in mk.Texts)
             {
                 var key = "TEXT:" + color;
@@ -1438,6 +1438,7 @@ public static class Views
             o.Curves.AddRange(p.Curves.Select(c => c.Map(place)));
             o.Paths.AddRange(p.Paths.Select(x => x.Map(place)).OfType<PenPath>());
             o.Hatches.AddRange(p.Hatches.Select(x => x.Map(place)).OfType<PenHatch>());
+            o.Dimensions.AddRange(p.Dimensions.Select(x => x.Map(place)));
             o.Loops.AddRange(p.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(place).ToList()));
             o.Texts.AddRange(p.Texts.Select(t => t with { At = place(t.At), Height = t.Height * r.Scale * unit / 1000, Angle = t.Angle + turn }));
             return o;
@@ -1450,6 +1451,7 @@ public static class Views
             o.Curves.AddRange(p.Curves.Select(c => c.Map(v => new Vec2(v.X, -v.Y))));
             o.Paths.AddRange(p.Paths.Select(x => x.Map(v => new Vec2(v.X, -v.Y))).OfType<PenPath>());
             o.Hatches.AddRange(p.Hatches.Select(x => x.Map(v => new Vec2(v.X, -v.Y))).OfType<PenHatch>());
+            o.Dimensions.AddRange(p.Dimensions.Select(x => x.Map(v => new Vec2(v.X, -v.Y))));
             o.Loops.AddRange(p.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(v => new Vec2(v.X, -v.Y)).ToList()));
             o.Texts.AddRange(p.Texts.Select(t => t with { At = new Vec2(t.At.X, -t.At.Y) }));
             return o;

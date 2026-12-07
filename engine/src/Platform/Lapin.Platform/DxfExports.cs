@@ -139,6 +139,7 @@ public static class DxfExports
             BlockAttributes = id => m.Get(id) is { } e ? BlockAttributes(m, e) : [],
             MaterialOf = id => m.Get(id) is { } mat ? (mat.Name, mat.Str("category")) : null,
             Groups = p.Groups,
+            NativeDimensions = p.NativeDimensions,
             GroupDescription = id => m.Get(id) is { } e ? $"{(e.Name.Length > 0 ? e.Name : e.Class)} ({e.Id})" : null,
         };
     }

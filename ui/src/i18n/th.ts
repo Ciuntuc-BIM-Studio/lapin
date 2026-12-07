@@ -2,6 +2,7 @@
 
 export const TH: Record<string, string> = {
   // Manage → DXF export profiles (forum topic 361, decision 1517).
+  "Dimensions as DIMENSION entities": "มิติเป็นเอนทิตี DIMENSION",
   "DXF export profiles": "โปรไฟล์การส่งออก DXF",
   "What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.": "สิ่งที่ปุ่ม DXF ของแปลนและแผ่นงานเขียนลงไฟล์: โปรไฟล์ระบุแผนที่เลเยอร์และกำหนดว่าสี ลายแฮตช์ บล็อก กลุ่ม และข้อมูลองค์ประกอบจะเข้าไปในไฟล์อย่างไร โปรไฟล์ของ Lapin เป็นแบบอ่านอย่างเดียว: คัดลอกหนึ่งรายการเข้าโปรเจกต์เพื่อแก้ไข.",
   "Layer maps": "แผนที่เลเยอร์",

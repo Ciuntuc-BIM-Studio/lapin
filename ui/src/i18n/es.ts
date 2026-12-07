@@ -4,6 +4,7 @@ import type { Language } from './index';
 
 export const ES: Record<string, string> = {
   // Manage → DXF export profiles (forum topic 361, decision 1517).
+  "Dimensions as DIMENSION entities": "Cotas como entidades DIMENSION",
   "DXF export profiles": "Perfiles de exportación DXF",
   "What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.": "Lo que escriben los botones DXF del plano y de la lámina: un perfil nombra un mapa de capas e indica cómo entran en el archivo los colores, sombreados, bloques, grupos y datos de los elementos. Los de Lapin son de solo lectura: copie uno en el proyecto para cambiarlo.",
   "Layer maps": "Mapas de capas",

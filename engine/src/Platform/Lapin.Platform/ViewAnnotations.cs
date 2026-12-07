@@ -97,6 +97,8 @@ public sealed class ViewMark(string? owner)
     public List<PenPath> Paths { get; } = [];
     /// <summary>The hatches the mark's strokes or fills were laid as (a drafted hatch, a filled shape), for DXF's HATCH (<see cref="PenHatch"/>).</summary>
     public List<PenHatch> Hatches { get; } = [];
+    /// <summary>The linear dimensions the mark draws (decision 1522), for DXF's DIMENSION; each goes with every pen its lines go to.</summary>
+    public List<PenDimension> Dimensions { get; } = [];
     /// <summary>What the mark tells the interface of itself (a dimension string: its points as drawn now, for its grips).</summary>
     public System.Text.Json.Nodes.JsonObject? Data { get; set; }
 

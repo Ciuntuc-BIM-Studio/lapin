@@ -160,15 +160,16 @@ public sealed class DxfWriter(double patternScale)
     /// definitions after them (tag, default value, where, height, alignment); the block's base point is 0,0.
     /// </summary>
     /// <param name="invisible">Its attributes are invisible (a door block's MARK and TYPE, decision 1515: data, not drawing).</param>
-    public void Block(string rawName, Action body, IReadOnlyList<(string Tag, string Value, Vec2 At, double Height, double Rotation, string Align, string Layer)> attributes, bool invisible = false)
+    /// <param name="anonymous">An anonymous block (<c>*D1</c>, a DIMENSION's, decision 1522): its name as given, flag 1.</param>
+    public void Block(string rawName, Action body, IReadOnlyList<(string Tag, string Value, Vec2 At, double Height, double Rotation, string Align, string Layer)> attributes, bool invisible = false, bool anonymous = false)
     {
-        var name = Safe(rawName);
+        var name = anonymous ? rawName : Safe(rawName);
         var record = Next();
         _blockCount++;
         _blockRecords.AddRange(["0", "BLOCK_RECORD", "5", record, "330", BlockRecordTable, "100", "AcDbSymbolTableRecord", "100", "AcDbBlockTableRecord", "2", name, "340", "0"]);
         var list = new List<string>();
         list.AddRange(["0", "BLOCK", "5", Next(), "330", record, "100", "AcDbEntity", "8", "0", "100", "AcDbBlockBegin", "2", name,
-            "70", attributes.Count > 0 ? "2" : "0", "10", "0", "20", "0", "30", "0", "3", name, "1", ""]);
+            "70", anonymous ? "1" : attributes.Count > 0 ? "2" : "0", "10", "0", "20", "0", "30", "0", "3", name, "1", ""]);
         (_target, _owner) = (list, record);
         try
         {
@@ -519,6 +520,19 @@ public sealed class DxfWriter(double patternScale)
             "12", Fmt(c.X), "22", Fmt(c.Y), "32", Fmt(c.Z), "13", Fmt(c.X), "23", Fmt(c.Y), "33", Fmt(c.Z)]);
     }
 
+    /// <summary>
+    /// A rotated linear DIMENSION (decision 1522): its block (the dimension as drawn), the point where its line meets the second
+    /// extension, its value's middle, the two measured points, its direction (°), the text it shows and what it measures.
+    /// </summary>
+    public void Dimension(string block, string layer, Vec2 onLine, Vec2 textAt, Vec2 p1, Vec2 p2, double angleDeg, string text, double measure)
+    {
+        Head("DIMENSION", layer);
+        Target.AddRange(["100", "AcDbDimension", "2", block, "10", Fmt(onLine.X), "20", Fmt(onLine.Y), "30", "0", "11", Fmt(textAt.X), "21", Fmt(textAt.Y), "31", "0",
+            "70", "32", "71", "5", "42", Fmt6(measure), "1", Cp1252(text.Replace("\r", " ").Replace("\n", " ")), "3", "Standard",
+            "100", "AcDbAlignedDimension", "13", Fmt(p1.X), "23", Fmt(p1.Y), "33", "0", "14", Fmt(p2.X), "24", Fmt(p2.Y), "34", "0",
+            "50", Fmt6(angleDeg), "100", "AcDbRotatedDimension"]);
+    }
+
     /// <summary>A text: its height in drawing units, its rotation (°), aligned left, centre or right; slanted (°, italic) when asked.</summary>
     public void Text(Vec2 at, string value, double height, string layer, double rotation = 0, string align = "left", string? color = null, double oblique = 0)
     {
@@ -791,7 +805,10 @@ public sealed class DxfWriter(double patternScale)
             finally { P = onPage; }
         }
         foreach (var (name, local) in blockInserts.Where(b => b.Local != null).Select(b => (b.Name, b.Local!))) Define(name, local);
-        foreach (var pen in page.Pens.Where(p => p.Block == null))
+        // Linear dimensions as DIMENSION entities (decision 1522): each segment whose strokes are all on the page, its strokes and
+        // texts drawn into its anonymous block and left out of the pens.
+        var dims = options?.NativeDimensions == true && !modelOnly ? Dims(page.Pens) : null;
+        foreach (var pen in page.Pens.Where(p => p.Block == null).Select(p => dims?.Without(p) ?? p))
         {
             if (!blocked.Contains(pen)) { Draw(pen, _ => true); continue; }
             // A blocked element's texts stay loose (a number differs per instance).
@@ -799,6 +816,27 @@ public sealed class DxfWriter(double patternScale)
             var texts = new Pen(pen.Layer, pen.Stroke, pen.Width, null, null) { Source = pen.Source };
             texts.Texts.AddRange(pen.Texts);
             Draw(texts, _ => true);
+        }
+        var dimCount = 0;
+        foreach (var d in dims?.Found ?? [])
+        {
+            var name = $"*D{++dimCount}";
+            var layer = L("DIMENSION", d.Strokes.FirstOrDefault().Pen ?? d.Texts.FirstOrDefault().Pen ?? new Pen("DIMENSION", "#000000", 0.13, null, null), "#000000", 0.13, null);
+            w.Block(name, () =>
+            {
+                foreach (var (pen, (a, b)) in d.Strokes) w.Line(P(a), P(b), L(pen.Layer, pen, pen.Stroke ?? "#000000", pen.Width, pen.Dash), pen.Stroke, pen.Width, pen.Dash);
+                foreach (var (pen, t) in d.Texts)
+                {
+                    var (at, align) = Placed(t);
+                    w.Text(at, t.Text, t.Height, L("TEXT", pen, pen.Stroke ?? "#000000", 0.18, null, "DIMENSION"), t.Angle, align, pen.Stroke, t.Italic ? 12 : 0);
+                }
+            }, [], anonymous: true);
+            var p1 = P(d.D.P1);
+            var dir = P(d.D.P1 + d.D.Dir) - p1;
+            var ang = Math.Atan2(dir.Y, dir.X) * 180 / Math.PI;
+            if (ang < 0) ang += 360;
+            var mapped = d.D with { P1 = p1, P2 = P(d.D.P2), Dir = dir };
+            w.Dimension(name, layer, P(d.D.OnLine), P(d.D.TextAt), p1, mapped.P2, ang, d.D.Text, mapped.Measure);
         }
         foreach (var b in blockInserts)
         {
@@ -859,6 +897,79 @@ public sealed class DxfWriter(double patternScale)
             foreach (var p in g) blocked.Add(p);
         }
         return blocked;
+    }
+
+    /// <summary>The dimensions found whole on a page and what they take out of its pens (decision 1522).</summary>
+    sealed class DimsFound
+    {
+        public readonly List<(PenDimension D, List<(Pen Pen, (Vec2 A, Vec2 B) Seg)> Strokes, List<(Pen Pen, PenText Text)> Texts)> Found = [];
+        public readonly Dictionary<Pen, HashSet<int>> Segments = new(ReferenceEqualityComparer.Instance);
+        public readonly HashSet<PenText> TextsTaken = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The pen without what went into the dimensions' blocks (the pen itself when nothing did).</summary>
+        public Pen Without(Pen p)
+        {
+            var segs = Segments.GetValueOrDefault(p);
+            var takesText = p.Texts.Any(TextsTaken.Contains);
+            if (segs == null && !takesText) return p;
+            var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash) { Viewport = p.Viewport, Block = p.Block, Clip = p.Clip, Source = p.Source };
+            o.Segments.AddRange(p.Segments.Where((_, i) => segs == null || !segs.Contains(i)));
+            o.Loops.AddRange(p.Loops); o.Curves.AddRange(p.Curves); o.Paths.AddRange(p.Paths); o.Hatches.AddRange(p.Hatches); o.Images.AddRange(p.Images);
+            o.Texts.AddRange(p.Texts.Where(t => !TextsTaken.Contains(t)));
+            return o;
+        }
+    }
+
+    /// <summary>
+    /// The page's linear dimensions whose strokes are all among its pens' segments (end for end, either way, in the same viewport),
+    /// each once, with its texts (those naming it); a dimension a viewport or a crop cut stays loose.
+    /// </summary>
+    static DimsFound Dims(IReadOnlyList<Pen> pens)
+    {
+        var o = new DimsFound();
+        static ((long, long), (long, long)) Key(Vec2 a, Vec2 b) { var (ka, kb) = (PointKey(a), PointKey(b)); return ka.CompareTo(kb) <= 0 ? (ka, kb) : (kb, ka); }
+        var index = new Dictionary<(string?, ((long, long), (long, long))), List<(Pen, int)>>();
+        var texts = new Dictionary<(string?, string), List<(Pen, PenText)>>();
+        foreach (var p in pens.Where(p => p.Block == null))
+        {
+            for (var i = 0; i < p.Segments.Count; i++)
+                {
+                    var k = (p.Viewport, Key(p.Segments[i].A, p.Segments[i].B));
+                    if (!index.TryGetValue(k, out var l)) index[k] = l = [];
+                    l.Add((p, i));
+                }
+            foreach (var t in p.Texts.Where(t => t.Dimension != null))
+            {
+                var k = (p.Viewport, t.Dimension!);
+                if (!texts.TryGetValue(k, out var l)) texts[k] = l = [];
+                l.Add((p, t));
+            }
+        }
+        var seen = new HashSet<(string?, string)>();
+        foreach (var p in pens.Where(p => p.Block == null))
+            foreach (var d in p.Dimensions)
+            {
+                if (!seen.Add((p.Viewport, d.Id)) || d.Strokes.Count == 0) continue;
+                var take = new List<(Pen Pen, int I)>();
+                var whole = true;
+                foreach (var (a, b) in d.Strokes)
+                {
+                    var hit = index.TryGetValue((p.Viewport, Key(a, b)), out var l)
+                        ? l.FirstOrDefault(x => !(o.Segments.GetValueOrDefault(x.Item1)?.Contains(x.Item2) ?? false) && !take.Contains(x)) : default;
+                    if (hit.Item1 == null) { whole = false; break; }
+                    take.Add(hit);
+                }
+                if (!whole) continue;
+                foreach (var (pen, i) in take)
+                {
+                    if (!o.Segments.TryGetValue(pen, out var set)) o.Segments[pen] = set = [];
+                    set.Add(i);
+                }
+                var mine = texts.GetValueOrDefault((p.Viewport, d.Id)) ?? [];
+                foreach (var (_, t) in mine) o.TextsTaken.Add(t);
+                o.Found.Add((d, [.. take.Select(x => (x.Pen, x.Pen.Segments[x.I]))], mine));
+            }
+        return o;
     }
 
     /// <summary>A pen in an element's frame (its texts left out: they stay loose).</summary>

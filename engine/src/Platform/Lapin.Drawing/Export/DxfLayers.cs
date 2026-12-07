@@ -59,6 +59,8 @@ public sealed record DxfProfile(string Id, string Name, string Layers, string Co
     public IReadOnlyList<string> Blocks { get; init; } = [];
     /// <summary>Each element's entities as an unnamed DXF GROUP (decision 1516): a layered wall's bands and lines kept together.</summary>
     public bool Groups { get; init; }
+    /// <summary>Linear dimensions as DIMENSION entities (decision 1522).</summary>
+    public bool NativeDimensions { get; init; }
 
     public static readonly string[] ColorModes = ["hybrid", "bylayer", "byentity"];
     public static readonly string[] Contents = ["all", "model"];
@@ -78,6 +80,8 @@ public sealed record DxfExportOptions(DxfLayerMap? Map = null, string Colors = "
     /// <summary>Whether each element's entities are a GROUP, and the group's description (its name and GlobalId).</summary>
     public bool Groups { get; init; }
     public Func<string, string?>? GroupDescription { get; init; }
+    /// <summary>Linear dimensions as DIMENSION entities, each with its block (decision 1522); false: their lines and texts.</summary>
+    public bool NativeDimensions { get; init; }
 }
 
 public static class DxfLayers
@@ -259,7 +263,7 @@ public static class DxfLayers
         var content = (string?)o["content"] ?? "all";
         return new DxfProfile((string?)o["id"] ?? "", (string?)o["name"] ?? (string?)o["id"] ?? "", (string?)o["layers"] ?? "classic",
             DxfProfile.ColorModes.Contains(colors) ? colors : "hybrid", (string?)o["hatches"] == "native", o["xdata"] is JsonValue x && x.TryGetValue<bool>(out var xd) && xd,
-            DxfProfile.Contents.Contains(content) ? content : "all", (string?)o["note"]) { Blocks = List(o["blocks"]), Groups = o["groups"] is JsonValue g && g.TryGetValue<bool>(out var gb) && gb };
+            DxfProfile.Contents.Contains(content) ? content : "all", (string?)o["note"]) { Blocks = List(o["blocks"]), Groups = o["groups"] is JsonValue g && g.TryGetValue<bool>(out var gb) && gb, NativeDimensions = (string?)o["dimensions"] == "native" };
     }
 
     public static JsonObject ToJson(DxfProfile p)
@@ -268,6 +272,7 @@ public static class DxfLayers
         if (p.Note != null) o["note"] = p.Note;
         if (p.Blocks.Count > 0) o["blocks"] = new JsonArray(p.Blocks.Select(b => (JsonNode)b).ToArray());
         if (p.Groups) o["groups"] = true;
+        if (p.NativeDimensions) o["dimensions"] = "native";
         return o;
     }
 

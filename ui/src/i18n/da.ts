@@ -4,6 +4,7 @@ import type { Language } from './index';
 
 export const DA: Record<string, string> = {
   // Manage → DXF export profiles (forum topic 361, decision 1517).
+  "Dimensions as DIMENSION entities": "Mål som DIMENSION-objekter",
   "DXF export profiles": "DXF-eksportprofiler",
   "What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.": "Hvad planens og arkets DXF-knapper skriver: en profil navngiver et lagkort og siger, hvordan farver, skraveringer, blokke, grupper og elementdata kommer ind i filen. Lapins egne er skrivebeskyttede: kopiér en ind i projektet for at ændre den.",
   "Layer maps": "Lagkort",

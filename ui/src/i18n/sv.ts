@@ -2,6 +2,7 @@
 
 export const SV: Record<string, string> = {
   // Manage → DXF export profiles (forum topic 361, decision 1517).
+  "Dimensions as DIMENSION entities": "Måttsättning som DIMENSION-objekt",
   "DXF export profiles": "DXF-exportprofiler",
   "What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.": "Vad planens och bladets DXF-knappar skriver: en profil namnger en lagerkarta och anger hur färger, skrafferingar, block, grupper och elementdata hamnar i filen. Lapins egna är skrivskyddade: kopiera en till projektet för att ändra den.",
   "Layer maps": "Lagerkartor",

@@ -449,7 +449,8 @@
    "hatches": "native",
    "xdata": false,
    "content": "all",
-   "note": "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH."
+   "note": "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.",
+   "dimensions": "native"
   },
   {
    "id": "coordination",
@@ -464,7 +465,8 @@
     "doors",
     "windows",
     "furniture"
-   ]
+   ],
+   "dimensions": "native"
   },
   {
    "id": "fabrication",
@@ -490,7 +492,8 @@
     "windows",
     "furniture"
    ],
-   "groups": true
+   "groups": true,
+   "dimensions": "native"
   }
  ]
 }

@@ -142,6 +142,7 @@ public static class ViewportShapes
         o.Curves.AddRange(pen.Curves);
         o.Paths.AddRange(pen.Paths);
         o.Hatches.AddRange(pen.Hatches);
+        o.Dimensions.AddRange(pen.Dimensions);
         // Each fill loop cut to each convex piece: the pieces tile the polygon without overlapping, so the loops' even-odd
         // reading inside each piece is what it was.
         foreach (var loop in pen.Loops)

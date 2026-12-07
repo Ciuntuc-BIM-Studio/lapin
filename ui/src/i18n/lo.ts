@@ -4,6 +4,7 @@ import type { Language } from './index';
 
 export const LO: Record<string, string> = {
   // Manage → DXF export profiles (forum topic 361, decision 1517).
+  "Dimensions as DIMENSION entities": "ຂະໜາດເປັນເອັນທິຕີ DIMENSION",
   "DXF export profiles": "ໂປຣໄຟລ໌ສົ່ງອອກ DXF",
   "What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.": "ສິ່ງທີ່ປຸ່ມ DXF ຂອງແຜນຜັງ ແລະ ແຜ່ນງານຂຽນລົງໄຟລ໌: ໂປຣໄຟລ໌ລະບຸແຜນທີ່ຊັ້ນ ແລະ ກຳນົດວ່າສີ, ລາຍແຮັດ, ບລັອກ, ກຸ່ມ ແລະ ຂໍ້ມູນອົງປະກອບເຂົ້າໄປໃນໄຟລ໌ແນວໃດ. ໂປຣໄຟລ໌ຂອງ Lapin ອ່ານໄດ້ຢ່າງດຽວ: ສຳເນົາອັນໜຶ່ງເຂົ້າໂຄງການເພື່ອແກ້ໄຂ.",
   "Layer maps": "ແຜນທີ່ຊັ້ນ",
