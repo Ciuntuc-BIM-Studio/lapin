@@ -176,6 +176,16 @@ public class SelectionExportTests : IDisposable
         // The model did not change (nothing to undo).
         Assert.Equal(before, f.Session.Model.Entities.Count());
         Assert.Equal("House_Export_002.ifc", (string)Call("project.exportSelectionName", new JsonObject { ["format"] = "ifc" })["name"]!);
+        // A file already there is not replaced unless asked (decision 1560): the reply says it exists and its bytes stay.
+        var path = (string)name["path"]!;
+        File.WriteAllText(path, "mine");
+        var asked = Call("project.exportSelection", new JsonObject { ["ids"] = new JsonArray(wall), ["path"] = path });
+        Assert.True((bool)asked["exists"]!);
+        Assert.Equal("mine", File.ReadAllText(path));
+        var replaced = Call("project.exportSelection", new JsonObject { ["ids"] = new JsonArray(wall), ["path"] = path, ["overwrite"] = true });
+        Assert.Equal("dxf", (string)replaced["format"]!);
+        Assert.Null(replaced["exists"]);
+        Assert.NotEqual("mine", File.ReadAllText(path));
         // A guest of a shared session gets the bytes, never a path on the host, nor the host's folder.
         Assert.Null(EngineDispatcher.AllowedRemote("project.exportSelection", new JsonObject { ["ids"] = new JsonArray(wall) }, "viewer"));
         Assert.NotNull(EngineDispatcher.AllowedRemote("project.exportSelection", new JsonObject { ["ids"] = new JsonArray(wall), ["path"] = "/tmp/x.ifc" }, "editor"));

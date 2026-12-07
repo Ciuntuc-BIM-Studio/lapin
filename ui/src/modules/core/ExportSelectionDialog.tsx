@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useUi } from '../../app/store';
 import { isDesktop } from '../../engine/files';
 import { Dialog } from '../../shell/Dialog';
-import { exportSelection, joinPath, pickFolder, suggest, withExtension, type WblockFormat } from '../../viewport/wblock';
+import { confirmOverwrite, exportSelection, joinPath, pickFolder, suggest, withExtension, type WblockFormat } from '../../viewport/wblock';
 
 export function ExportSelectionDialog() {
   const selected = useUi((s) => s.selected);
@@ -43,9 +43,12 @@ export function ExportSelectionDialog() {
   const go = async () => {
     const file = withExtension(name, format);
     setBusy(true);
-    const ok = await exportSelection(selected, format, desktop && folder ? { path: joinPath(folder, file), name: file } : { name: file });
+    const target = desktop && folder ? { path: joinPath(folder, file), name: file } : { name: file };
+    let done = await exportSelection(selected, format, target);
+    // A file already there (decision 1560): replaced only when confirmed, else the dialog stays for another name.
+    if (done === 'exists' && target.path && await confirmOverwrite(target.path)) done = await exportSelection(selected, format, target, true);
     setBusy(false);
-    if (ok) close();
+    if (done === true) close();
   };
 
   return (

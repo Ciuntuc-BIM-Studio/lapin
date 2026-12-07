@@ -75,6 +75,24 @@ describe('WBLOCK on the command line', () => {
     expect(writeTarget).toHaveBeenCalled();
   });
 
+  it('asks before replacing a file already there: No asks for the name again, Yes writes over it (decision 1560)', async () => {
+    call.mockImplementation((m: string, p?: unknown) => m === 'project.exportSelection'
+      ? Promise.resolve((p as { overwrite?: boolean }).overwrite ? { notes: [] } : { exists: true, path: (p as { path: string }).path })
+      : suggestion('/Users/me/Projects')(m, p));
+    const file = (await formatStep(['wall-1']).enter!()) as Step;
+    const ask = (await file.text!('Facade')) as Step;
+    expect(ask.prompt).toBe('File exists. Overwrite? [Yes/No] <No>');
+    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ids: ['wall-1'], format: 'ifc', path: '/Users/me/Projects/Facade.ifc' }, expect.anything());
+    // No (Enter, the default) is the name prompt again, nothing written.
+    const again = (await ask.enter!()) as Step;
+    expect(again.prompt).toBe('File name or path </Users/me/Projects/House_Export_003.ifc>');
+    expect(((await ask.keywords!.NO()) as Step).prompt).toBe(again.prompt);
+    expect(call.mock.calls.filter(([, p]) => (p as { overwrite?: boolean })?.overwrite)).toHaveLength(0);
+    // Yes writes over it.
+    expect(await ask.keywords!.Y()).toBeNull();
+    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ids: ['wall-1'], format: 'ifc', path: '/Users/me/Projects/Facade.ifc', overwrite: true }, expect.anything());
+  });
+
   it('exports nothing with nothing selected', async () => {
     expect(await exportSelection([], 'ifc', { name: 'x.ifc' })).toBe(false);
     expect(call).not.toHaveBeenCalled();

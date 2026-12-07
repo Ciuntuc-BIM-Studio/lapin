@@ -97,7 +97,7 @@ Only part of the model, for a consultant or another program: select the objects,
 
 ![Export selected objects](shots/export-selection.webp)
 
-The file is named after the project, `House_Export_001.ifc`, the number one past the exports already in the folder (IFC and DXF counted together), in the project's own folder. A project not saved yet asks for a folder first (type one, or `B` for the folder dialog). In the browser the file is downloaded under the name you give.
+The file is named after the project, `House_Export_001.ifc`, the number one past the exports already in the folder (IFC and DXF counted together), in the project's own folder. A project not saved yet asks for a folder first (type one, or `B` for the folder dialog). A file of that name already there is never replaced unasked: the command line asks *File exists. Overwrite? [Yes/No] <No>* (Enter or `N` asks for the name again, `Y` writes over it), the dialog asks you to confirm. In the browser the file is downloaded under the name you give.
 
 What goes with the selection: a group's members; a wall's doors and windows (its openings always cut it); a curtain wall's or a part's own pieces. A door or window selected without its wall goes alone, without the opening (the opening is the wall's), and Lapin says so.
 

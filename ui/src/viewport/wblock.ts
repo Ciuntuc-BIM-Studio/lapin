@@ -5,12 +5,15 @@
  * - File → Export → Export selected objects… and the right-click menu: the dialog (ExportSelectionDialog) with the same choices.
  * The name suggested is `<project>_Export_001`, numbered past the exports already in the folder, the folder the project's own;
  * a project not saved yet asks for a folder first. In the browser the file is downloaded under the name chosen.
+ * A file already there is never replaced unasked (decision 1560): the engine writes over it only with `overwrite`, else says it
+ * exists; the command line then asks `File exists. Overwrite? [Yes/No] <No>` (No: the name again), the dialog a confirmation.
  */
 
 import { notify, notifyProblem } from '../app/store';
 import { engine, useSession } from '../engine/session';
 import { LONG_TIMEOUT_MS } from '../engine/client';
 import { chooseTarget, discardTarget, fileBytes, isDesktop, projectTitle, writeTarget, type SaveTarget } from '../engine/files';
+import { phrase } from '../shell/prompts';
 import { cadLog, registerCommand, withSelection, type Step } from './cad/session';
 
 export type WblockFormat = 'ifc' | 'dxf';
@@ -21,7 +24,9 @@ const MIME: Record<WblockFormat, string> = { ifc: 'application/x-step', dxf: 'ap
 export interface Suggestion { name: string; folder: string | null }
 /** Where an export goes: a path on the desktop, else only a name (the browser downloads it). */
 export interface WblockTarget { path?: string; name: string }
-interface Exported { notes?: string[]; elements?: number; data?: string | Uint8Array }
+interface Exported { notes?: string[]; elements?: number; data?: string | Uint8Array; exists?: boolean }
+/** An export done (true), failed or cancelled (false), or not written because a file is already at its path ('exists'). */
+export type ExportOutcome = boolean | 'exists';
 
 /** The name with the format's extension (another of the two formats' replaced). */
 export function withExtension(name: string, format: WblockFormat): string {
@@ -68,15 +73,30 @@ export async function pickFolder(): Promise<string | null> {
   return typeof r === 'string' ? r : null;
 }
 
-/** The engine's export of the objects, written where the target says (desktop) or downloaded (browser); what it says is told. */
-export async function exportSelection(ids: string[], format: WblockFormat, target: WblockTarget): Promise<boolean> {
+/** The desktop's question before a file is replaced (the dialog's); true to replace it. */
+export async function confirmOverwrite(path: string): Promise<boolean> {
+  const question = phrase('{file} already exists. Overwrite it?', { file: path });
+  try {
+    const dialog = await import('@tauri-apps/plugin-dialog');
+    return await dialog.ask(question, { title: phrase('Export selected objects'), kind: 'warning' });
+  } catch {
+    return window.confirm(question);
+  }
+}
+
+/**
+ * The engine's export of the objects, written where the target says (desktop) or downloaded (browser); what it says is told.
+ * A file already at the desktop's path is replaced only with `overwrite`; else nothing is written and 'exists' comes back.
+ */
+export async function exportSelection(ids: string[], format: WblockFormat, target: WblockTarget, overwrite = false): Promise<ExportOutcome> {
   if (!ids.length) { notifyProblem('Nothing is selected: select the objects to export first.'); return false; }
   let picked: SaveTarget | null = null;
   try {
     let r: Exported;
     let name = target.name;
     if (isDesktop() && target.path) {
-      r = await engine.call<Exported>('project.exportSelection', { ids, format, path: target.path }, { timeoutMs: LONG_TIMEOUT_MS });
+      r = await engine.call<Exported>('project.exportSelection', { ids, format, path: target.path, ...(overwrite ? { overwrite: true } : {}) }, { timeoutMs: LONG_TIMEOUT_MS });
+      if (r?.exists) return 'exists';
     } else {
       picked = await chooseTarget(target.name, MIME[format]);
       if (!picked) return false;
@@ -99,9 +119,15 @@ export async function exportSelection(ids: string[], format: WblockFormat, targe
 
 // ─── The command line ───────────────────────────────────────────────────────
 
-async function finish(ids: string[], format: WblockFormat, target: WblockTarget): Promise<null> {
-  await exportSelection(ids, format, target);
-  return null;
+/** The export; a file already there asks before it is replaced: Yes writes over it, No (Enter) asks for the name again. */
+async function finish(ids: string[], format: WblockFormat, target: WblockTarget, again: () => Step): Promise<Step | null> {
+  if ((await exportSelection(ids, format, target)) !== 'exists') return null;
+  const yes = async () => { await exportSelection(ids, format, target, true); return null; };
+  return {
+    prompt: 'File exists. Overwrite? [Yes/No] <No>', want: 'none',
+    keywords: { Y: yes, YES: yes, N: again, NO: again },
+    enter: again,
+  };
 }
 
 /** A project not saved yet: the folder typed, or chosen in the dialog (Browse, or Enter). */
@@ -123,11 +149,16 @@ export async function fileStep(ids: string[], format: WblockFormat, folder?: str
   const desktop = isDesktop();
   const s = await suggest(format, folder);
   if (desktop && !s.folder) return folderStep(ids, format);
+  return nameStep(ids, format, s, desktop);
+}
+
+function nameStep(ids: string[], format: WblockFormat, s: Suggestion, desktop: boolean): Step {
   const shown = desktop && s.folder ? joinPath(s.folder, s.name) : s.name;
+  const again = () => nameStep(ids, format, s, desktop);
   return {
     prompt: `File name or path <${shown}>`, want: 'text',
-    text: (typed) => finish(ids, format, resolveTarget(typed, s, format, desktop)),
-    enter: () => finish(ids, format, resolveTarget('', s, format, desktop)),
+    text: (typed) => finish(ids, format, resolveTarget(typed, s, format, desktop), again),
+    enter: () => finish(ids, format, resolveTarget('', s, format, desktop), again),
   };
 }
 

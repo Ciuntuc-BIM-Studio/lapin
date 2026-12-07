@@ -95,7 +95,7 @@ Doar o parte din model, pentru un consultant sau pentru alt program: selectează
 
 ![Exportă obiectele selectate](shots/export-selection.webp)
 
-Fișierul poartă numele proiectului, `Casa_Export_001.ifc`, numărul fiind cu unu peste exporturile deja aflate în folder (IFC și DXF numărate împreună), în folderul proiectului. Un proiect încă nesalvat cere întâi un folder (scrie-l, sau `B` pentru dialogul de foldere). În browser fișierul se descarcă sub numele dat de tine.
+Fișierul poartă numele proiectului, `Casa_Export_001.ifc`, numărul fiind cu unu peste exporturile deja aflate în folder (IFC și DXF numărate împreună), în folderul proiectului. Un proiect încă nesalvat cere întâi un folder (scrie-l, sau `B` pentru dialogul de foldere). Un fișier cu același nume aflat deja acolo nu este înlocuit fără să întrebe: linia de comandă întreabă *Fișierul există. Îl suprascrii? [Yes/No] <No>* (Enter sau `N` cere din nou numele, `Y` îl scrie peste el), dialogul îți cere confirmarea. În browser fișierul se descarcă sub numele dat de tine.
 
 Ce merge cu selecția: membrii unui grup; ușile și ferestrele unui perete (golurile lui îl taie mereu); piesele proprii ale unui perete cortină sau ale unei piese. O ușă sau fereastră selectată fără peretele ei merge singură, fără gol (golul este al peretelui), iar Lapin spune asta.
 

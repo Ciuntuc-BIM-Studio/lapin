@@ -1393,8 +1393,11 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 // WBLOCK (in-app report #238, decision 1212): the objects `ids` as a file of their own, IFC (the default) or DXF, with what
                 // they need (SelectionExport); `schema` and `detail` as the IFC export's. Written to `path` on the desktop (never over an
                 // IFC the project read), else delivered as bytes under `name` (the suggested one when none is given). The model is not changed.
+                // A file already at `path` is replaced only with `overwrite`: else nothing is written and the reply says it exists (decision 1560).
                 var ids = (p["ids"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToList() ?? [];
                 var selPath = (string?)p["path"] is { Length: > 0 } sp0 ? sp0 : null;
+                if (selPath != null && File.Exists(RefuseOverRead(HostFiles.Check(selPath))) && !(p["overwrite"] is JsonValue sov && sov.TryGetValue<bool>(out var replace) && replace))
+                    return (new JsonObject { ["exists"] = true, ["path"] = selPath }, null);
                 var format = ((string?)p["format"] ?? (selPath != null && Path.GetExtension(selPath) is { Length: > 1 } ext ? ext[1..] : "ifc")).ToLowerInvariant();
                 var fileName = selPath != null ? Path.GetFileName(selPath) : (string?)p["name"] is { Length: > 0 } given ? given : SelectionExport.SuggestName(SelectionExport.ProjectStem(session), null, format);
                 var (selBytes, selResult) = SelectionExport.Bytes(session, ids, format, fileName, new IfcExportOptions((string?)p["schema"] ?? "IFC4", (string?)p["detail"] ?? "group"));
