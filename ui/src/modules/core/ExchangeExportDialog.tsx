@@ -7,7 +7,9 @@
  * internal origin or the survey point. A type's properties may go on each occurrence too (issue #30). On the desktop, an IFC can take Bonsai's drawing styles beside it (a stylesheet and its hatch patterns, decision 495). SDNF 3.0 (docs/sdnf.md, decision 463) where the product has the steel module: the columns, beams
  * and steel members of the storeys and kinds chosen, their connections' plates, the grids, for steel detailing programs.
  * STEP (AP214, docs/plan-studio-freeform.md §9): the bodies as solids for CAD programs, on their exact surfaces where Lapin knows them
- * (Studio's); an IFC may write those exactly too (IfcAdvancedBrep, off by default).
+ * (Studio's); an IFC may write those exactly too (IfcAdvancedBrep, off by default). By property (decision 1570): only the boards whose
+ * fields hold the conditions, one file per value of the fields chosen (a folder on the desktop, a zip in a browser), each board a part
+ * of its own, laid flat on request (stepByProperty.ts).
  * With the section box on, only what is inside it (report #222, decision 1059): the elements any of whose body is in the box,
  * whole and as they are (their type, layers, axis, quantities and GlobalId kept); File → Export 3D cuts at the box instead.
  * An IFC may carry an IfcOwnerHistory (forum topic 387, issue 138, off by default): the project's setting, kept on it when the export runs.
@@ -16,7 +18,7 @@
 import { backdropClose } from '../../shell/Dialog';
 import { parseDecimal } from '../../shell/parseDecimal';
 import { useEffect, useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { Plus, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { engine, execute, useSession } from '../../engine/session';
 import { LONG_TIMEOUT_MS } from '../../engine/client';
@@ -28,6 +30,10 @@ import { useSectionBox } from '../../viewport/sectionBox';
 import { nothingChosen, SurveyChoice } from './SurveyChoice';
 import { ORIGINS, usePhaseList } from './format';
 import { ownerHistoryOf, ownerHistoryRequest } from './ifcOwnerHistory';
+import { BOARD_FIELDS, GROUP_FIELDS, STEP_OPS, blankStepChoice, severalFiles, stepArgs, type StepChoice } from './stepByProperty';
+import { OP_LABELS, type UOp } from '../../shell/conditionGroup';
+import { pickFolder } from './cde/cde';
+import { t as tr } from '../../i18n';
 
 
 export function ExchangeExportDialog() {
@@ -75,6 +81,9 @@ export function ExchangeExportDialog() {
   // An IfcOwnerHistory every rooted entity refers to (forum topic 387, issue 138): the project's setting, kept on it when the export runs.
   const [savedOwnerHistory] = useState(() => ownerHistoryOf(useSession.getState().nodes));
   const [ownerHistory, setOwnerHistory] = useState(savedOwnerHistory);
+  // STEP by property (decision 1570): nothing chosen, the export as before.
+  const [stepChoice, setStepChoice] = useState<StepChoice>(blankStepChoice);
+  const setStep = (patch: Partial<StepChoice>) => setStepChoice((c) => ({ ...c, ...patch }));
   const [busy, setBusy] = useState(false);
   const close = () => useUi.setState({ dialog: null });
   useEffect(() => {
@@ -113,7 +122,18 @@ export function ExchangeExportDialog() {
       await exportFile('project.exportIfc', { ...common, ...owner.args, entourage: true, schema, detail, geometry, ...(simplify ? { tolerance: mm / 1000 } : {}), ...(bonsai && isDesktop() ? { bonsaiStyles: true } : {}), ...(structural ? { structural: true } : {}), ...(typeProps ? { typePropertiesOnOccurrences: true } : {}), ...(spaceBrep ? { spaceBrep: true } : {}), ...(roofSlopes ? { roofSlopes: true } : {}), ...(floorBody && detail === 'group' ? { floorBody: true, ...(floorEdgeBeams ? { floorBodyEdgeBeams: true } : {}) } : {}), ...(mirroredSameType ? { mirroredSameType: true } : {}), ...(lintelBeams ? { lintelBeams: true } : {}), ...(derivedLoadBearing ? { derivedLoadBearing: true } : {}), ...(advancedBrep ? { advancedBrep: true } : {}) }, `${projectTitle(path)}.ifc`, 'ifc');
     } else if (format === 'step') {
       const { phase: _phase, voids: _voids, ...chosen } = common as Record<string, unknown>;
-      await exportFile('project.exportStep', { ...chosen, entourage: true }, `${projectTitle(path)}.step`, 'step');
+      const byProperty = stepArgs(stepChoice);
+      if (!severalFiles(stepChoice)) await exportFile('project.exportStep', { ...chosen, ...byProperty, entourage: true }, `${projectTitle(path)}.step`, 'step');
+      else if (isDesktop()) {
+        // One file per group: into a folder chosen, each by its name (as Publish does).
+        const folder = await pickFolder(null);
+        if (folder) {
+          try {
+            const r = await engine.call<{ written: string[] }>('project.exportStep', { ...chosen, ...byProperty, entourage: true, folder }, { timeoutMs: LONG_TIMEOUT_MS });
+            notify(`Exported ${r.written.length} files into ${folder.split(/[\\/]/).pop()}.`);
+          } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
+        }
+      } else await exportFile('project.exportStep', { ...chosen, ...byProperty, entourage: true, zip: true }, `${projectTitle(path)}.zip`, 'zip');
     }
     else await exportFile('project.exportMesh', { ...common, format, origin, ...(onlyShown ? { viewId: view3dId ?? '3d' } : {}) }, `${projectTitle(path)}.${format}`, format);
     setBusy(false);
@@ -163,6 +183,47 @@ export function ExchangeExportDialog() {
               <>
                 <dt title="Each opening in a wall, floor or roof also as a solid of its own (IfcBuildingElementProxy PROVISIONFORVOID with Pset_ProvisionForVoid), for clash tools; the kinds and offset of Manage → Openings vs MEP">Opening voids</dt>
                 <dd><label><input type="checkbox" data-testid="export-voids" style={{ width: 'auto', marginRight: 6 }} checked={voids} onChange={(e) => setVoids(e.target.checked)} /> as solids, for clash tools</label></dd>
+              </>
+            )}
+            {format === 'step' && (
+              <>
+                <dt title={tr('Each board (a body of a placed part, the part list\'s rows) a part of its own in the file, instead of each element one part with all its bodies')}>Boards</dt>
+                <dd><label><input type="checkbox" data-testid="step-boards" style={{ width: 'auto', marginRight: 6 }} checked={stepChoice.boards || stepChoice.flat} disabled={stepChoice.flat} onChange={(e) => setStep({ boards: e.target.checked })} /> each board a part of its own</label></dd>
+                <dt title={tr('Where the boards stand in the file: as in the model (on their exact surfaces), or each laid flat with its grain along X and its thickness up, side by side, as a nesting program wants them')}>Placed</dt>
+                <dd><select data-testid="step-layout" value={stepChoice.flat ? 'flat' : 'model'} onChange={(e) => setStep({ flat: e.target.value === 'flat' })}>
+                  <option value="model">as in the model</option>
+                  <option value="flat">laid flat, side by side</option>
+                </select></dd>
+                <dt title={tr('Only the boards whose fields hold every condition: a board\'s material, thickness, length and width (mm), part type, grain, part, board or assembly, or any field of its element (a parameter, Pset_….Name)')}>Only</dt>
+                <dd data-testid="step-where">
+                  {stepChoice.where.map((c, i) => {
+                    const known = BOARD_FIELDS.some((f) => f.value === c.field);
+                    const change = (patch: Partial<typeof c>) => setStep({ where: stepChoice.where.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+                    return (
+                      <div className="row" key={i} data-testid="step-condition">
+                        <select aria-label={tr('Field')} value={known ? c.field : ''} onChange={(e) => change({ field: e.target.value })}>
+                          {BOARD_FIELDS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+                          <option value="">{tr('Another field…')}</option>
+                        </select>
+                        {!known && <input aria-label={tr('Field')} placeholder="Pset_….Name" style={{ width: 110 }} value={c.field} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => change({ field: e.target.value })} />}
+                        <select aria-label={tr('Operator')} value={c.op} onChange={(e) => change({ op: e.target.value as UOp })}>
+                          {STEP_OPS.map((o) => <option key={o} value={o}>{OP_LABELS[o]}</option>)}
+                        </select>
+                        {c.op !== 'exists' && c.op !== 'missing' && <input aria-label={tr('Value')} style={{ width: 90 }} value={c.value} data-no-i18n placeholder={c.op === 'between' ? '300, 900' : c.op === 'one of' ? 'Oak, MDF' : ''} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => change({ value: e.target.value })} />}
+                        <button type="button" className="icon mini" title={tr('Remove the rule')} onClick={() => setStep({ where: stepChoice.where.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
+                      </div>
+                    );
+                  })}
+                  <button type="button" className="btn small" data-testid="step-add-condition" onClick={() => setStep({ where: [...stepChoice.where, { field: 'Thickness', op: '=', value: '' }] })}><Plus size={12} /> Add a condition</button>
+                </dd>
+                <dt title={tr('A file for each value of these fields (Oak 18, MDF 8…), named after them: into a folder on the desktop, one zip in a browser')}>One file per</dt>
+                <dd data-testid="step-group">
+                  {GROUP_FIELDS.map((g) => (
+                    <label key={g} style={{ marginRight: 10 }}><input type="checkbox" style={{ width: 'auto', marginRight: 4 }} checked={stepChoice.groupBy.includes(g)}
+                      onChange={(e) => setStep({ groupBy: e.target.checked ? [...stepChoice.groupBy, g] : stepChoice.groupBy.filter((x) => x !== g) })} /> {g}</label>
+                  ))}
+                  <input aria-label={tr('Another field')} placeholder={tr('Another field')} style={{ width: 120 }} value={stepChoice.otherGroup} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => setStep({ otherGroup: e.target.value })} />
+                </dd>
               </>
             )}
             {format === 'sdnf' || format === 'step' ? null : format === 'ifc' ? (

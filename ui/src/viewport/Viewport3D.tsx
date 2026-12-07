@@ -162,7 +162,7 @@ function groundGrid(theme: keyof typeof GRID, z: number, step = 1, ucs: { x: num
 }
 
 /** A surface's meshes in its material (its own image, or its texture tinted by its colour, per face when they differ) added to `group`. */
-function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null) {
+function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null) {
   const nodes = useSession.getState().nodes;
   {
     if (positions.length) {
@@ -225,7 +225,7 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
         if (normals.length === positions.length) g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
         else g.computeVertexNormals();
         g.setIndex(new THREE.BufferAttribute(new Uint32Array(indices.buffer, indices.byteOffset, indices.length), 1));
-        boxUvSized(g, own.width, own.height, lk.textureRotation);
+        boxUvSized(g, own.width, own.height, lk.textureRotation, grain);
         const mesh = new THREE.Mesh(g, withRelief(standardMaterial(0xffffff, imageTexture(own), lk), relief, lk.normalStrength, lk.bumpStrength, undefined, lk.aoStrength));
         mesh.userData.nodeId = nodeId;
         mesh.castShadow = mesh.receiveShadow = true;
@@ -244,8 +244,9 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
         g.setIndex(new THREE.BufferAttribute(idx, 1));
         // The material's texture, tinted by its colour, laid on in metres.
         const kind = kinds[face];
-        if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation);
-        else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation); }
+        // A board's grain, when set (decision 1570): the texture along it.
+        if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation, grain);
+        else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain); }
         const base = standardMaterial(kind ? 0xffffff : new THREE.Color(color), kind ? textureFor(kind, color) : null, lk);
         const mesh = new THREE.Mesh(g, relieved ? withRelief(base, relief, lk.normalStrength, lk.bumpStrength, undefined, lk.aoStrength) : base);
         mesh.userData.nodeId = nodeId;
@@ -290,8 +291,8 @@ function lineThreshold(cam: THREE.Camera, ray: THREE.Raycaster): number {
 function meshOf(item: RenderItem): THREE.Group {
   const group = new THREE.Group();
   group.userData.nodeId = item.nodeId;
-  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null) => {
-    addSurface(into, item.nodeId, positions, normals, indices, color, material);
+  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null) => {
+    addSurface(into, item.nodeId, positions, normals, indices, color, material, grain);
     if (edges.length) {
       const e = new THREE.BufferGeometry();
       e.setAttribute('position', new THREE.BufferAttribute(edges, 3));
@@ -308,13 +309,13 @@ function meshOf(item: RenderItem): THREE.Group {
     // A part with a key (a layer) in a group of its own, so a look can show it apart (the 4D simulation's layers).
     let into = group;
     if (p.key) { into = new THREE.Group(); into.userData.part = p.key; group.add(into); }
-    if (!p.lods?.length) { add(into, p.positions, p.normals, p.indices, p.edges, p.color, p.material); continue; }
+    if (!p.lods?.length) { add(into, p.positions, p.normals, p.indices, p.edges, p.color, p.material, p.grain); continue; }
     const levels = [p, ...p.lods.map(copyArrays)].map((m, k) => {
       const g = new THREE.Group();
       g.visible = k === 0;
       // A level of detail: hidden for a coarser copy, still the one a click meets (seen3d.ts).
       g.userData.lodLevel = true;
-      add(g, m.positions, m.normals, m.indices, m.edges, p.color, p.material);
+      add(g, m.positions, m.normals, m.indices, m.edges, p.color, p.material, p.grain);
       if (k > 0) g.traverse((c) => { c.raycast = NO_RAYCAST; });
       into.add(g);
       return g;

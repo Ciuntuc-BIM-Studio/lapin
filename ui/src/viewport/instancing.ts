@@ -286,7 +286,7 @@ function geometryOf(part: RenderPart): THREE.BufferGeometry {
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(part.indices.buffer, part.indices.byteOffset, part.indices.length), 1));
   // Its maps laid on in metres of the shared mesh (they go round with each copy, as the copy's own faces do).
   const maps = mapsOf(part);
-  if (maps) boxUvSized(g, maps.size[0], maps.size[1], maps.rotation);
+  if (maps) boxUvSized(g, maps.size[0], maps.size[1], maps.rotation, part.grain);
   return g;
 }
 

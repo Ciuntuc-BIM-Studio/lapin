@@ -52,6 +52,8 @@ export function inWorld(item: RenderItem, meshes: ReadonlyMap<string, SharedMesh
   const parts: RenderPart[] = (mesh?.parts ?? []).map((p) => ({
     // The coarser copies stay with the mesh: what needs the triangles in the world needs the true ones.
     ...p, positions: positionsOf(p.positions, inst.matrix), normals: normalsOf(p.normals, inst.matrix), edges: positionsOf(p.edges, inst.matrix), lods: null,
+    // A board's grain turns with the copy, as its normals do (decision 1570).
+    ...(p.grain ? { grain: Array.from(normalsOf(Float32Array.from(p.grain), inst.matrix)) } : {}),
   }));
   const out = { ...item, parts, instance: null };
   placed.set(item, out);

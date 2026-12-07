@@ -14,6 +14,7 @@ import {
   BODY_MODES, NEW_PATH_POINTS, SOLID_OPS, addBodyArgs, modeTakesBody, axisChoices, blankBodyForm, bodyProblem, formFromBody, moreHolds, ownSketches, shapeIds, updateBodyArgs, type BodyForm, type BodyInfo, type SolidOp,
 } from './partsEditorModel';
 import type { PartTree, TreeSketch } from './partTreeModel';
+import { GRAIN_CHOICES, PART_TYPES } from './boardModel';
 
 /** An engine command; its refusal is the engine's own sentence, shown. */
 async function send(command: string, args: Record<string, unknown>): Promise<boolean> {
@@ -174,6 +175,16 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
       <label><span className="muted small">Material</span>
         <input value={form.material} list="part-materials" data-field="body-material" aria-label={tr('Material')} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => set({ material: e.target.value })} />
         <datalist id="part-materials">{materialNames.map((m) => <option key={m} value={m} />)}</datalist>
+      </label>
+      <label title={tr('Which way the wood\'s grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D')}><span className="muted small">Grain</span>
+        <select value={form.grain ?? ''} data-field="body-grain" aria-label={tr('Grain')} onChange={(e) => set({ grain: e.target.value })}>
+          <option value="">{tr('Along the longest side')}</option>
+          {GRAIN_CHOICES.filter((c) => c.value !== 'longest' && (c.value !== 'direction' || form.grain === 'direction')).map((c) => <option key={c.value} value={c.value} title={tr(c.hint)}>{tr(c.label)}</option>)}
+        </select>
+      </label>
+      <label><span className="muted small">Part type</span>
+        <input value={form.partType ?? ''} list="part-body-types" data-field="body-part-type" aria-label={tr('Part type')} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => set({ partType: e.target.value })} />
+        <datalist id="part-body-types">{PART_TYPES.map((p) => <option key={p} value={p} />)}</datalist>
       </label>
       {edit && (
         <label><span className="muted small">Name</span>

@@ -182,9 +182,9 @@ export function textureFor(kind: TextureKind, color: string): THREE.Texture {
  * Box-projected texture coordinates (metres / the texture's tile) for a geometry with normals; the tile's size given
  * (a material's own, width × height in metres) or the texture's, turned by `rotation` degrees.
  */
-export function boxUv(geometry: THREE.BufferGeometry, kind: TextureKind, size?: [number, number] | null, rotation = 0): void {
+export function boxUv(geometry: THREE.BufferGeometry, kind: TextureKind, size?: [number, number] | null, rotation = 0, grain?: ArrayLike<number> | null): void {
   const [tw, th] = size ?? [TILE[kind], TILE[kind]];
-  boxUvSized(geometry, tw, th, rotation);
+  boxUvSized(geometry, tw, th, rotation, grain);
 }
 
 /** A material's own size for its drawn texture, when it sets one (textureSize). */
@@ -429,22 +429,51 @@ export function imageTexture(img: OwnImage, wrap: THREE.Wrapping = THREE.RepeatW
   return t;
 }
 
-/** Box-projected coordinates for an image <paramref name="width"/> × <paramref name="height"/> metres (as the exports lay it). */
-export function boxUvSized(geometry: THREE.BufferGeometry, width: number, height: number, rotation = 0): void {
+/**
+ * Box-projected coordinates for an image <paramref name="width"/> × <paramref name="height"/> metres (as the exports lay it). With a
+ * board's `grain` (decision 1570), a face along the grain takes u along it and v across it on the face, so the texture's width (a wood
+ * texture's grain) runs along the board; a face square to the grain (its end) is boxed as before.
+ */
+export function boxUvSized(geometry: THREE.BufferGeometry, width: number, height: number, rotation = 0, grain?: ArrayLike<number> | null): void {
   const pos = geometry.getAttribute('position');
   const nrm = geometry.getAttribute('normal');
   if (!pos || !nrm) return;
   const uv = new Float32Array(pos.count * 2);
+  const g = grainAxis(grain);
   for (let i = 0; i < pos.count; i++) {
     const [x, y, z] = [pos.getX(i), pos.getY(i), pos.getZ(i)];
-    const [ax, ay, az] = [Math.abs(nrm.getX(i)), Math.abs(nrm.getY(i)), Math.abs(nrm.getZ(i))];
+    const [nx, ny, nz] = [nrm.getX(i), nrm.getY(i), nrm.getZ(i)];
+    const [ax, ay, az] = [Math.abs(nx), Math.abs(ny), Math.abs(nz)];
     let u: number, v: number;
-    if (az >= ax && az >= ay) { u = x; v = y; } else if (ax >= ay) { u = y; v = z; } else { u = x; v = z; }
+    const along = g ? grainUv(g, x, y, z, nx, ny, nz) : null;
+    if (along) [u, v] = along;
+    else if (az >= ax && az >= ay) { u = x; v = y; } else if (ax >= ay) { u = y; v = z; } else { u = x; v = z; }
     [u, v] = rotateUv(u, v, rotation);
     uv[2 * i] = u / width;
     uv[2 * i + 1] = v / height;
   }
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
+/** A board's grain as a unit vector, or null when there is none (or it is no direction). */
+export function grainAxis(grain?: ArrayLike<number> | null): [number, number, number] | null {
+  if (!grain || grain.length < 3) return null;
+  const l = Math.hypot(grain[0], grain[1], grain[2]);
+  return l > 1e-9 ? [grain[0] / l, grain[1] / l, grain[2] / l] : null;
+}
+
+/**
+ * A point's coordinates along a board's grain on a face of normal n: u along the grain, v across it on the face (n × grain); null on a
+ * face square to the grain (an end grain face, |n · grain| over 0.7), which keeps the box projection.
+ */
+export function grainUv(g: readonly [number, number, number], x: number, y: number, z: number, nx: number, ny: number, nz: number): [number, number] | null {
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  if (Math.abs((nx * g[0] + ny * g[1] + nz * g[2]) / nl) > 0.7) return null;
+  // Across the grain on the face: the face's normal × the grain.
+  let [cx, cy, cz] = [ny * g[2] - nz * g[1], nz * g[0] - nx * g[2], nx * g[1] - ny * g[0]];
+  const cl = Math.hypot(cx, cy, cz) || 1;
+  [cx, cy, cz] = [cx / cl, cy / cl, cz / cl];
+  return [x * g[0] + y * g[1] + z * g[2], x * cx + y * cy + z * cz];
 }
 
 // ─── An orthophoto (Site → Import → Orthophoto): an image laid on the plan by its four corners ───

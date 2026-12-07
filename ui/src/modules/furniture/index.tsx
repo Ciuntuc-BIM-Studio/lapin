@@ -7,7 +7,7 @@
  */
 
 import {
-  Archive, Armchair, Bath, BookHeart, Package, Ruler, BedDouble, BedSingle, Coffee, CookingPot, Droplet, Grip, LampDesk, Layers3, Library, ListOrdered, PanelsTopLeft, RectangleVertical, Settings2, Shapes, Shirt, ShowerHead, Sofa, Table2, Toilet, Users, UtensilsCrossed,
+  Archive, Armchair, ClipboardList, Bath, BookHeart, Package, Ruler, BedDouble, BedSingle, Coffee, CookingPot, Droplet, Grip, LampDesk, Layers3, Library, ListOrdered, PanelsTopLeft, RectangleVertical, Settings2, Shapes, Shirt, ShowerHead, Sofa, Table2, Toilet, Users, UtensilsCrossed,
 } from 'lucide-react';
 import type { Icon } from '../../icons';
 import type { LapinModule, PlaceEntry, ToolDef } from '../../platform/module';
@@ -31,6 +31,7 @@ import { toolForKind, usePlaceKind } from './placeKind';
 // Lapin Extensions: the content packs this module's libraries take (docs/plan-extensions.md).
 import './extensionKind';
 import { createScheduleOf } from '../../shell/fieldSchedule';
+import { hasModule } from '../../platform/brand';
 import { useModelsCatalog } from './ModelEditor';
 import { thumbnailUrl, type FurnitureModelInfo } from './models';
 import { t, useLang } from '../../i18n';
@@ -254,6 +255,8 @@ const byType = schedule('furniture.schedule', 'Furniture schedule', 'furniture',
 const byRoom = schedule('furniture.byRoom', 'Furniture by room', 'furnitureRooms', Table2);
 const kitchenUnits = schedule('furniture.kitchenUnits', 'Kitchen units', 'kitchenUnits', CookingPot);
 const cutList = schedule('furniture.cutList', 'Cut list', 'cutList', Ruler);
+// Studio's part list (decision 1570): the boards of the placed parts, beside the casework's cut list when Studio is in the product.
+const partList = schedule('furniture.partList', 'Part list', 'partList', ClipboardList);
 
 /**
  * The Place catalogue's furniture (S15): the project's types, this computer's library (My furniture), and Lapin's kinds, each a
@@ -312,7 +315,7 @@ const furniture: LapinModule = {
       { label: 'Furniture', tools: [place], small: [chairsAround] },
       { label: 'Kitchen', tools: [kitchen] },
       { label: 'Sanitary', tools: [sanitary] },
-      { label: 'Schedules', tools: [byType], small: [byRoom, kitchenUnits, cutList] },
+      { label: 'Schedules', tools: [byType], small: [byRoom, kitchenUnits, cutList, ...(hasModule('studio') ? [partList] : [])] },
       { label: 'Types', tools: [types], small: [library] },
     ],
   }],

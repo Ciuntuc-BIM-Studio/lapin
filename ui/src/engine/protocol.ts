@@ -42,6 +42,8 @@ export interface RenderPart {
   lods?: RenderLod[] | null;
   /** The part's key (a layered element's layer:<n>): a look may show it apart (the 4D simulation). */
   key?: string | null;
+  /** A board's grain [x, y, z] in the part's coordinates, when one is set (decision 1570): its texture is laid along it. */
+  grain?: number[] | null;
 }
 
 /** A coarser copy of a part: flat shaded, with its edges; `error`, the most it strays from the part (m). */

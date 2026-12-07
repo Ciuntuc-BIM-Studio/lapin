@@ -27,6 +27,8 @@ export const modeTakesBody = (mode: BodyMode): boolean => mode === 'join' || mod
 export interface BodyInfo {
   name?: string; op?: SolidOp | 'subd'; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string; axis?: string;
   path?: PathInfo; profiles?: string[]; holes?: string | null; material?: string; when?: string;
+  /** A board's grain (a word, or [x, y, z] drawn) and part type (decision 1570). */
+  grain?: string | number[]; partType?: string;
   taper?: Cell; twist?: Cell; scaleEnd?: Cell; rise?: Cell; turns?: Cell; smooth?: boolean;
   /** A free-form body's (`op: 'subd'`) own fields. */
   thickness?: Cell; offset?: Cell[]; side?: string; levels?: number; stretch?: ({ by: string; from: number } | null)[];
@@ -43,6 +45,8 @@ export interface BodyForm {
   taper: string; twist: string; scaleEnd: string; rise: string; turns: string; smooth: boolean;
   /** A sweep's path: a sketch (and the sketches it goes on through), or rows of x, y, z in the part's space. */
   pathKind: 'sketch' | 'points'; pathMore: string[]; points: string[][]; radius: string; pathSmooth: boolean;
+  /** A board's grain ('' none: along the longest side; 'direction': a drawn one, kept as it is) and part type (decision 1570). */
+  grain?: string; partType?: string;
 }
 
 /** The sketches a part has of its own, the ones a body may be drawn from. */
@@ -77,6 +81,7 @@ export function formFromBody(b: BodyInfo, sketchId: string, length: (m: number) 
     rise: cellOf(b.rise, 'length', length), turns: cellOf(b.turns, 'number', length), smooth: !!b.smooth,
     pathKind: b.path?.points ? 'points' : 'sketch', pathMore: b.path?.more ?? [], points: (b.path?.points ?? []).map((r) => [0, 1, 2].map((i) => cellOf(r[i], 'length', length))),
     radius: cellOf(b.path?.radius, 'length', length), pathSmooth: !!b.path?.smooth,
+    grain: Array.isArray(b.grain) ? 'direction' : b.grain ?? '', partType: b.partType ?? '',
   };
 }
 
@@ -182,6 +187,7 @@ export function addBodyArgs(partId: string, f: BodyForm, sketches: readonly Tree
     args: {
       partId, sketchId: f.sketchId, op: f.op, mode: f.mode, ...(modeTakesBody(f.mode) && f.of ? { of: f.of } : {}), ...fields,
       ...(f.holes ? { holes: 'auto' } : {}), ...(f.material.trim() ? { material: f.material.trim() } : {}), ...(f.name.trim() ? { name: f.name.trim() } : {}),
+      ...(f.grain && f.grain !== 'direction' ? { grain: f.grain } : {}), ...(f.partType?.trim() ? { partType: f.partType.trim() } : {}),
     },
   };
 }
@@ -191,7 +197,10 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === 
 /** `studio.updatePartBody`'s arguments for what the form changed in a body (a cleared field is null), or null when nothing changed. */
 export function updateBodyArgs(partId: string, original: BodyInfo, f: BodyForm, length: Length): { args: Record<string, unknown> } | { problem: string } | null {
   const name = original.name ?? '';
-  const wanted: Record<string, unknown> = { mode: f.mode, of: modeTakesBody(f.mode) && f.of ? f.of : null, holes: f.holes ? 'auto' : null, material: f.material.trim() || null, ...toolFields(f, length) };
+  const wanted: Record<string, unknown> = {
+    mode: f.mode, of: modeTakesBody(f.mode) && f.of ? f.of : null, holes: f.holes ? 'auto' : null, material: f.material.trim() || null, ...toolFields(f, length),
+    grain: f.grain === 'direction' ? original.grain ?? null : f.grain || null, partType: f.partType?.trim() || null,
+  };
   if (f.op === 'extrude' && wanted.depth == null) return { problem: 'Type the depth: a length, or =formula.' };
   if (f.op === 'revolve' && f.angle.trim() && angleInput(f.angle) == null) return { problem: 'Type the angle in degrees, or =formula.' };
   if (f.op === 'sweep' && f.pathKind === 'sketch' && !f.pathSketch) return { problem: 'Pick the path: another sketch of the part.' };
@@ -200,6 +209,7 @@ export function updateBodyArgs(partId: string, original: BodyInfo, f: BodyForm, 
   if (other) return { problem: other };
   const had: Record<string, unknown> = {
     mode: original.mode ?? 'new', of: original.of ?? null, holes: original.holes ?? null, material: original.material ?? null,
+    grain: original.grain ?? null, partType: original.partType ?? null,
     depth: original.depth ?? null, symmetric: !!original.symmetric, angle: original.angle ?? (f.op === 'revolve' ? 360 : null), axis: original.axis ?? 'u',
     path: canonPath(original.path), profiles: original.profiles ?? [],
     taper: original.taper ?? null, twist: original.twist ?? null, scaleEnd: original.scaleEnd ?? null, rise: original.rise ?? null, turns: original.turns ?? null, smooth: original.smooth ? true : null,
