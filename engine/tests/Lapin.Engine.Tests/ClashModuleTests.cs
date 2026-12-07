@@ -370,13 +370,19 @@ public class ClashPartBTests
         Assert.True((bool)reviewed["mixed"]!);
         Assert.Equal(1, (int)reviewed["counts"]!["approved"]!);
 
-        // Both pipes lifted clear: every clash resolved, so is every group; one back: its groups open again, active.
+        // Both pipes lifted clear: every clash resolved, so is every group; one back: the groups with one of its clashes open
+        // again (active), any other stays resolved. By element each wall and each pipe has two clashes, so whether the groups
+        // are the walls' or the pipes' is a tie the ids break: which group opens is read from its members, not assumed.
         Lift(f, near, 4); Lift(f, far, 4);
         f.Run("clash.run", new JsonObject { ["ids"] = new JsonArray(test) });
         Assert.All(Kept(f, test), g => Assert.Equal("resolved", (string?)g["status"]));
         Lift(f, near, 1);
         f.Run("clash.run", new JsonObject { ["ids"] = new JsonArray(test) });
-        Assert.All(Kept(f, test), g => Assert.Equal("active", (string?)g["status"]));
+        var withNear = f.Results(test).Where(c => (string?)c["a"] == near || (string?)c["b"] == near).Select(c => (int)c["n"]!).ToHashSet();
+        Assert.All(f.Results(test), c => Assert.Equal(withNear.Contains((int)c["n"]!) ? "active" : "resolved", (string?)c["status"]));
+        var opened = Kept(f, test).Where(g => g["members"]!.AsArray().Any(n => withNear.Contains((int)n!))).Select(g => (string)g["id"]!).ToHashSet();
+        Assert.NotEmpty(opened);
+        Assert.All(Kept(f, test), g => Assert.Equal(opened.Contains((string)g["id"]!) ? "active" : "resolved", (string?)g["status"]));
 
         // Grouped by the kept groups, and so in the XML: each clashgroup with its status, id and who has it.
         Assert.Equal(2, f.Results(test, "kept").Select(c => (string?)c["group"]).Distinct().Count());
@@ -384,7 +390,9 @@ public class ClashPartBTests
         var xml = System.Text.Encoding.UTF8.GetString(f.File(test, "xml", "kept"));
         Assert.Matches("<clashgroup name=\"[^\"]+\" count=\"\\d\" guid=\"[^\"]+\\|group\\|" + first + "\" status=\"approved\"", xml);
         Assert.Contains("<assignedto>MEP</assignedto>", xml);
-        Assert.Matches("status=\"active\"", xml);
+        // Every group the report holds (one with an open clash: resolved clashes are left out unless asked) written with its
+        // own status, whichever groups the tie gave.
+        Assert.All(Kept(f, test).Where(g => (string?)g["status"] != "resolved"), g => Assert.Contains($"|group|{(string)g["id"]!}\" status=\"{(string)g["status"]!}\"", xml));
         Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(f.File(test, "pdf", "kept"), 0, 4));
     }
 
