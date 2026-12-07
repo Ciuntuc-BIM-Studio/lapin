@@ -183,6 +183,16 @@ public static partial class AreaPlans
         return s;
     }
 
+    /// <summary>The groups a formula may name when the scheme is checked: those it names and those typed on its areas, each reading 1.</summary>
+    static Dictionary<string, GroupResult> KnownGroups(IModelView m, AreaScheme s)
+    {
+        var names = s.GroupList.Select(g => g.Name).Concat(m.OfClass(Class).Where(a => SchemeIdOf(a) == s.Id).Select(OwnGroup).OfType<string>());
+        var o = new Dictionary<string, GroupResult>(StringComparer.OrdinalIgnoreCase);
+        foreach (var n in names)
+            o.TryAdd(TypeKey(n), new GroupResult(n, TypeKey(n), 1, 1, 1, 1, 1, s.Types.ToDictionary(t => TypeKey(t.Name), _ => 1.0, StringComparer.OrdinalIgnoreCase)));
+        return o;
+    }
+
     /// <summary>Every formula of the scheme reads, names only what it knows and does not go round in a circle; else refused, saying which.</summary>
     static void Validate(IModelView m, AreaScheme s)
     {
@@ -190,7 +200,7 @@ public static partial class AreaPlans
         var r = new Resolver(s, new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
             ["counted"] = 1, ["exempt"] = 1, ["excluded"] = 1, ["void"] = 1, ["total"] = 3, ["areas"] = 1, ["site"] = 1, ["footprint"] = 1,
-        }, s.Types.ToDictionary(t => TypeKey(t.Name), _ => 1.0, StringComparer.OrdinalIgnoreCase), 1);
+        }, s.Types.ToDictionary(t => TypeKey(t.Name), _ => 1.0, StringComparer.OrdinalIgnoreCase), 1, KnownGroups(m, s));
         void Check(string key, string formula, string what)
         {
             if (r.Of(key, formula) is { Error: { } err }) throw new CommandException($"The {what} „{formula}” does not read: {err}");
@@ -204,7 +214,7 @@ public static partial class AreaPlans
     // ─── Working them out ────────────────────────────────────────────────
 
     /// <summary>The names of a scheme's formulas, each formula worked out once, its value or why it does not read kept.</summary>
-    sealed class Resolver(AreaScheme s, Dictionary<string, double> bases, Dictionary<string, double> types, double capped)
+    sealed class Resolver(AreaScheme s, Dictionary<string, double> bases, Dictionary<string, double> types, double capped, IReadOnlyDictionary<string, GroupResult>? groups = null)
     {
         readonly Dictionary<string, (double? Value, string? Error)> _memo = new(StringComparer.OrdinalIgnoreCase);
         readonly HashSet<string> _busy = new(StringComparer.OrdinalIgnoreCase);
@@ -238,6 +248,8 @@ public static partial class AreaPlans
                 if (n.Equals("within", StringComparison.OrdinalIgnoreCase)) return Math.Min(capped, Math.Max(0, Need("pool", cap.Formula)));
             }
             if (s.TotalList.FirstOrDefault(t => t.Name.Equals(n, StringComparison.OrdinalIgnoreCase)) is { } total) return Need(total.Name, total.Formula);
+            // A group's totals (stage 3): Building_1.counted, Garage.footprint, Building_2.type.Counted.
+            if (GroupName(n, groups) is { } gv) return gv;
             var dot = n.IndexOf('.');
             var head = dot < 0 ? n : n[..dot];
             if (s.TargetList.FirstOrDefault(t => t.Name.Equals(head, StringComparison.OrdinalIgnoreCase)) is { } target)
@@ -263,7 +275,10 @@ public static partial class AreaPlans
 
     /// <summary>A scheme worked out: its totals per status, its site and footprint, the pool and overflow, its totals, targets and checks.</summary>
     public sealed record Evaluation(double Counted, double Exempt, double Excluded, double Site, string SiteSource, string? SiteName, double Footprint, string FootprintSource,
-        double? Pool, double? Overflow, List<TotalResult> Totals, List<TargetResult> Targets, List<CheckResult> Checks);
+        double? Pool, double? Overflow, List<TotalResult> Totals, List<TargetResult> Targets, List<CheckResult> Checks, List<GroupResult>? Groups = null)
+    {
+        public List<GroupResult> GroupList => Groups ?? [];
+    }
 
     /// <summary>The parcels the project holds: each terrain's with its area (its arcs taken).</summary>
     public static List<(Entity Terrain, double Area)> Parcels(IModelView m) =>
@@ -296,12 +311,10 @@ public static partial class AreaPlans
         if (flagged.Count > 0)
         {
             var areas = m.OfClass(Class).Where(a => flagged.Any(f => f.Id == SchemeIdOf(a) && string.Equals(f.Name, TypeOf(a), StringComparison.OrdinalIgnoreCase)))
-                .Select(a => Live(a, m, services)?.GrossArea ?? 0).ToList();
+                .Select(a => Live(a, m, services)?.NetArea ?? 0).ToList();
             if (areas.Count > 0) return (AreaRounding.Sum(areas, step, unit), "areas");
         }
-        if (services == null || Ground(m) is not { } ground || RoomBounds.Of(m, services, ground.Id) is not { } free) return (0, "none");
-        var outer = free.Loops.Where(l => Polygon2.SignedArea(l) < 0).ToList();
-        var top = outer.Where(l => !outer.Any(o => !ReferenceEquals(o, l) && Math.Abs(Polygon2.SignedArea(o)) > Math.Abs(Polygon2.SignedArea(l)) && Polygon2.Contains(o, l[0]))).ToList();
+        var top = GroundLoops(m, services);
         return top.Count == 0 ? (0, "none") : (AreaRounding.Sum(top.Select(l => Math.Abs(Polygon2.SignedArea(l))), step, unit), "walls");
     }
 
@@ -323,7 +336,8 @@ public static partial class AreaPlans
         foreach (var g in measured.GroupBy(x => TypeKey(x.Type), StringComparer.OrdinalIgnoreCase))
             types[g.Key] = AreaRounding.Sum(g.Select(x => x.Area2), book.AreaRounding, unit);
         var capped = scheme.Cap?.Category switch { "counted" => counted, "excluded" => excluded, _ => exempt };
-        var r = new Resolver(scheme, bases, types, capped);
+        var groups = Groups(m, services, scheme, measured, book.AreaRounding, unit);
+        var r = new Resolver(scheme, bases, types, capped, groups.GroupBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase));
         double? pool = null, overflow = null;
         if (scheme.Cap is { } cap && r.Of("pool", cap.Formula).Value is { } p) { pool = p; overflow = Math.Max(0, capped - p); }
         var totals = scheme.TotalList.Select(t => r.Of(t.Name, t.Formula) is var (v, e) ? new TotalResult(t, v, e) : null!).ToList();
@@ -334,7 +348,7 @@ public static partial class AreaPlans
             return new TargetResult(t, allowed, used, e1 ?? e2);
         }).ToList();
         var checks = scheme.Checks.Select((c, i) => r.Of("check:" + i, c.Formula) is var (v, e) && v is { } x ? new CheckResult(c, x != 0, null) : new CheckResult(c, null, e ?? "no value")).ToList();
-        return new Evaluation(counted, exempt, excluded, site, siteSource, siteName, footprint, footprintSource, pool, overflow, totals, targets, checks);
+        return new Evaluation(counted, exempt, excluded, site, siteSource, siteName, footprint, footprintSource, pool, overflow, totals, targets, checks, groups);
     }
 
     /// <summary>The legend's lines of stage 2: the site, the pool and its overflow, the scheme's totals, each target met or not with what is left.</summary>
@@ -360,6 +374,11 @@ public static partial class AreaPlans
             ["name"] = t.Target.Name, ["allowed"] = t.Allowed is { } a ? Math.Round(a, 4) : null, ["used"] = t.Used is { } u ? Math.Round(u, 4) : null,
             ["remaining"] = t.Remaining is { } r ? Math.Round(r, 4) : null, ["holds"] = t.Holds, ["error"] = t.Error,
         }).ToArray()),
+        ["groups"] = new JsonArray(ev.GroupList.Select(g => (JsonNode)new JsonObject
+        {
+            ["name"] = g.Name, ["key"] = g.Key, ["counted"] = Math.Round(g.Counted, 4), ["exempt"] = Math.Round(g.Exempt, 4), ["excluded"] = Math.Round(g.Excluded, 4),
+            ["footprint"] = Math.Round(g.Footprint, 4), ["areas"] = g.Areas,
+        }).ToArray()),
     };
 
     /// <summary>The scheme's values as IFC writes them on its zone (Lapin_AreaScheme): the site, footprint, coefficients, pool, totals, targets and checks.</summary>
@@ -377,6 +396,15 @@ public static partial class AreaPlans
             o.Add(new(t.Target.Name + ".Status", null, t.Holds switch { true => "OK", false => "NOT MET", _ => "?" }, "IFCLABEL"));
         }
         foreach (var c in ev.Checks) o.Add(new("Check: " + c.Check.Name, null, c.Holds switch { true => "OK", false => "NOT MET", _ => "?" }, "IFCLABEL"));
+        // Each group's totals (stage 3), when there are two or more or the scheme names its groups.
+        if (ev.GroupList.Count >= 2 || s.GroupList.Count > 0)
+            foreach (var g in ev.GroupList)
+            {
+                o.Add(new(g.Key + ".Counted", g.Counted, null, "IFCAREAMEASURE"));
+                o.Add(new(g.Key + ".Exempt", g.Exempt, null, "IFCAREAMEASURE"));
+                o.Add(new(g.Key + ".Excluded", g.Excluded, null, "IFCAREAMEASURE"));
+                o.Add(new(g.Key + ".Footprint", g.Footprint, null, "IFCAREAMEASURE"));
+            }
         return o;
     }
 }

@@ -10,7 +10,9 @@ namespace Lapin.Platform;
 /// LongName its name; <paramref name="Properties"/> Lapin's own set (never a <c>Pset_</c> name) and its zone the scheme's.
 /// </summary>
 public sealed record IfcArea(Entity Element, string? StoreyId, IReadOnlyList<Vec2> Outline, double Height, string Predefined, string? ObjectType,
-    string? Number, string PropertySet, IReadOnlyList<(string Name, string Value)> Properties, string ZoneKey, string ZoneName, string? ZoneObjectType);
+    string? Number, string PropertySet, IReadOnlyList<(string Name, string Value)> Properties, string ZoneKey, string ZoneName, string? ZoneObjectType,
+    string? GroupZoneKey = null, string? GroupZoneName = null);
+// GroupZoneKey: its group's zone (a building of the scheme, stage 3), an IfcZone of its own assigned to the scheme's zone.
 
 /// <summary>One value of a zone's property set: a number (<paramref name="Measure"/> its IFC type: IFCAREAMEASURE, IFCREAL) or a text (IFCLABEL).</summary>
 public sealed record IfcZoneValue(string Name, double? Number, string? Text, string Measure);

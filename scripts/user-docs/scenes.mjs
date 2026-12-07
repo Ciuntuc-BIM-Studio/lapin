@@ -7449,7 +7449,7 @@ export const scenes = [
     },
   },
   {
-    // Area plans (forum topic 385, decision 1192): a gross area to the walls' outside face, a FAR area with an exempt stair, the legend and its check.
+    // Area plans (forum topic 385, decision 1192): a gross area to the walls' outside face, a FAR area with an exempt stair, the legend and its check; stage 3: by wall role, adjusted.
     id: 'area-plans',
     async run(t) {
       await t.fresh();
@@ -7480,7 +7480,18 @@ export const scenes = [
       await t.wait(600);
       t.expect(await t.page.locator('[aria-label="Area schemes"] .area-totals').count() >= 2, 'the scheme shows its site and targets');
       await t.shot('area-targets', { of: '.dialog', pad: 0 });
-      await t.ui({ dialog: null, keyPlan: true });
+      await t.ui({ dialog: null });
+      // Stage 3 (forum topic 385, Leo9idas): a gross area by wall role with a shaft taken out by hand; its tag says it is adjusted.
+      const byRole = await t.cmd('architecture.addArea', { storeyId: storey, scheme: 'gross', x: 3, y: 4, face: 'scheme' });
+      t.expect(!!byRole?.id, 'a gross area is found by wall role');
+      await t.cmd('architecture.adjustArea', { id: byRole.id, op: 'subtract', points: [[3.5, 3.5], [4.5, 3.5], [4.5, 4.5], [3.5, 4.5]] });
+      const grossPlan = await t.cmd('architecture.createAreaPlan', { schemeId: 'gross', storeyId: storey });
+      await t.ui({ planViewId: grossPlan.id, selected: [byRole.id], selection: byRole.id });
+      await t.wait(1200);
+      await t.fit();
+      t.expect(await t.page.getByText('Adjustments').count() > 0, 'the area shows its adjustments');
+      await t.shot('area-adjusted', { pad: 0 });
+      await t.ui({ dialog: null, keyPlan: true, selected: [], selection: null });
     },
   },
   {

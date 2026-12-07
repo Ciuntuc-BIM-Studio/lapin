@@ -149,6 +149,21 @@ The **area schedule** gives the site area, the footprint, the coefficients, the 
 
 ![Site and targets in Area schemes: the Turkish preset with its targets](shots/area-targets.webp)
 
+### Walls by role, groups and adjustments
+
+**Walls by role.** Regulations often measure each wall its own way: façades to the outside face, party or boundary walls to the centreline, fences and retaining walls not at all. Choose **By wall role** in the Area tool's bar (or as the area's **Wall face**): each outer wall round the click is then measured to the face its role gets in the scheme.
+
+- A wall's **Area role** is in its properties: **External**, **Internal**, **Party or boundary** or **Site (fence, retaining wall)**. Left on automatic, it is worked out each time and shown as *Automatic (external)*: a wall whose IsExternal is set is external, a retaining wall or parapet, or a wall with open ground on both sides (a fence), is a site wall, a wall along the edge of the site's parcel is a party wall, a wall on the building's outer edge is external, the rest are internal. A wall type can carry a role for all its walls (a party-wall type, a fence type).
+- In **Area schemes**, under **Walls by role**, the scheme says which face each role is measured to: Outside face, Centreline, Inside face or Ignored. By default external walls go to the outside face, party walls to the centreline, internal and site walls are ignored. Two regulations are two schemes; the walls stay as they are.
+- An ignored wall closes nothing, so a fence touching two buildings no longer joins them into one area.
+- To leave one wall out of every area search, whatever face the area follows, set its Area role to **Site**.
+
+**Groups.** Each building on the ground storey is a group, numbered west to east (*Building 1*, *Building 2*); an area counts in the building it stands in, on any level. In Area schemes, under **Groups**, give a building a name of its own, or add groups such as *Garage* or a phase, and type one in an area's **Group** (in its properties or in the schedule's Group column; emptied, the area goes back to its building). When a scheme's areas fall in two groups or more, the **area schedule** lists them group by group, each level and type under it, with each group's totals and footprint, then the site's totals. Formulas read a group's totals beside the site's: `Building_1.counted`, `Building_2.footprint`, `Garage.type.Counted`; a target such as *max footprint of building 1* is allowed `300`, used `Building_1.footprint`. The site's FAR, coverage and targets stay the whole site's. In IFC the area's group is in Lapin_Area, and each group is an IfcZone inside its scheme's zone.
+
+**Adjustments.** For the special cases, keep the automatic outline and adjust it: select the area, then **Add to area** (a cantilever that counts) or **Subtract from area** (a void, a shaft) and draw the region over or against its outline. The area's final outline is the automatic one with the regions added and without those taken out, and it still follows the walls. The area's properties show automatic + adjustment = final, with **Reset to automatic**. The tag adds a line *adjusted: …* (or use `{areaAuto}`, `{areaAdjust}` and `{adjusted}` in the scheme's tag), the schedule adds the **Automatic** and **Adjustment** columns, and totals, checks and targets use the final area. If the walls move so that a region no longer touches the outline, the area's tag turns red until you check it.
+
+![An area adjusted by hand: a shaft taken out, its tag says so](shots/area-adjusted.webp)
+
 ## Room dimensions
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) dimensions the inside of the rooms on a plan at once. Each side of a room gets an aligned dimension string just inside it. The string has a point at each corner of the side and at the jambs of each door and window in it.

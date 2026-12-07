@@ -5,7 +5,7 @@
  * excluded; its colour and hatch in the area plans) with how many areas use each and their total, its checks (formulas
  * of counted, exempt, excluded and total, met or not), its area plans per storey and its schedule. Stage 2 (decision 1205):
  * schemes from a ready-made preset (indicative), types marked as the footprint, and the site, coefficients, cap, totals and
- * targets (AreaTargetsPanel).
+ * targets (AreaTargetsPanel). Stage 3: walls by role and groups (AreaRolesGroupsPanel).
  */
 
 import { useState } from 'react';
@@ -25,6 +25,7 @@ import { areaText as area } from '../../engine/unitsStore';
 import { useAreaSchemes, type AreaCategory } from './areas';
 import { area as areaTool, areaLegend } from './areaTools';
 import { AreaTargetsPanel } from './AreaTargetsPanel';
+import { AreaRolesGroupsPanel } from './AreaRolesGroupsPanel';
 
 const CATEGORY_LABEL: Record<AreaCategory, string> = { counted: 'Counted', exempt: 'Exempt', excluded: 'Excluded' };
 
@@ -163,6 +164,7 @@ export function AreaSchemesDialog() {
             </div>
           )}
           {scheme && <AreaTargetsPanel s={s} scheme={scheme} />}
+          {scheme && <AreaRolesGroupsPanel s={s} scheme={scheme} />}
           {scheme && (
             <div className="area-plans">
               <span className="eyebrow">Area plans</span>

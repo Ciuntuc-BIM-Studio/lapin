@@ -27,8 +27,13 @@ public sealed record AreaCheck(string Name, string Formula);
 /// Stage 2 (decision 1205, nothing hard-coded): its site (<see cref="Site"/>), its coefficients, a cap on one status (the pool
 /// and its overflow), its own totals and its targets, all formulas of the user's.
 public sealed record AreaScheme(string Id, string Name, bool Gross, IReadOnlyList<AreaType> Types, string Tag, IReadOnlyList<AreaCheck> Checks,
-    AreaSite? Site = null, IReadOnlyList<AreaCoefficient>? Coefficients = null, AreaCap? Cap = null, IReadOnlyList<AreaTotal>? Totals = null, IReadOnlyList<AreaTarget>? Targets = null)
+    AreaSite? Site = null, IReadOnlyList<AreaCoefficient>? Coefficients = null, AreaCap? Cap = null, IReadOnlyList<AreaTotal>? Totals = null, IReadOnlyList<AreaTarget>? Targets = null,
+    AreaFaces? WallFaces = null, IReadOnlyList<AreaGroup>? Groups = null)
 {
+    /// <summary>Stage 3 (R3): the groups it names (a building, a garage), each optionally the name of the enclosure under its point.</summary>
+    public IReadOnlyList<AreaGroup> GroupList => Groups ?? [];
+    /// <summary>Stage 3 (R1): the face each role of wall is measured to by its areas whose face is <c>scheme</c>.</summary>
+    public AreaFaces FacesOrDefault => WallFaces ?? AreaFaces.Default;
     public AreaType? Type(string? name) => name == null ? null : Types.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
     public IReadOnlyList<AreaCoefficient> CoefficientList => Coefficients ?? [];
     public IReadOnlyList<AreaTotal> TotalList => Totals ?? [];
@@ -59,7 +64,7 @@ public static partial class AreaPlans
     public const string DefaultTag = "{name}|{area}";
 
     public static readonly string[] Categories = ["counted", "exempt", "excluded"];
-    public static readonly string[] Faces = ["outside", "centre", "inside"];
+    public static readonly string[] Faces = ["outside", "centre", "inside", "scheme"];
 
     public static readonly IReadOnlyList<AreaScheme> Defaults =
     [
@@ -93,8 +98,8 @@ public static partial class AreaPlans
         if (n is not JsonObject o || (string?)o["id"] is not { Length: > 0 } id) return null;
         var types = (o["types"] as JsonArray)?.Select(ReadType).OfType<AreaType>().ToList() ?? [];
         var checks = (o["checks"] as JsonArray)?.OfType<JsonObject>().Select(c => ((string?)c["name"])?.Trim() is { Length: > 0 } cn && ((string?)c["formula"])?.Trim() is { Length: > 0 } cf ? new AreaCheck(cn, cf) : null).OfType<AreaCheck>().ToList() ?? [];
-        return ReadTargets(o, new AreaScheme(id, (string?)o["name"] ?? "Area scheme", o["gross"] is JsonValue g && g.TryGetValue<bool>(out var gross) && gross, types,
-            ((string?)o["tag"])?.Trim() is { Length: > 0 } tag ? tag : DefaultTag, checks));
+        return ReadStage3(o, ReadTargets(o, new AreaScheme(id, (string?)o["name"] ?? "Area scheme", o["gross"] is JsonValue g && g.TryGetValue<bool>(out var gross) && gross, types,
+            ((string?)o["tag"])?.Trim() is { Length: > 0 } tag ? tag : DefaultTag, checks)));
     }
 
     public static JsonObject ToJson(AreaType t)
@@ -107,12 +112,12 @@ public static partial class AreaPlans
         return o;
     }
 
-    public static JsonObject ToJson(AreaScheme s) => WriteTargets(s, new()
+    public static JsonObject ToJson(AreaScheme s) => WriteStage3(s, WriteTargets(s, new()
     {
         ["id"] = s.Id, ["name"] = s.Name, ["gross"] = s.Gross, ["tag"] = s.Tag,
         ["types"] = new JsonArray(s.Types.Select(t => (JsonNode)ToJson(t)).ToArray()),
         ["checks"] = new JsonArray(s.Checks.Select(c => (JsonNode)new JsonObject { ["name"] = c.Name, ["formula"] = c.Formula }).ToArray()),
-    });
+    }));
 
     /// <summary>The project's schemes, else the defaults.</summary>
     public static IReadOnlyList<AreaScheme> Of(IModelView m) =>
@@ -161,18 +166,27 @@ public static partial class AreaPlans
         Args.StoredPoints(area.Attrs["contour"]) is { Count: >= 3 } pts ? pts : null;
 
     static readonly RevisionCache<Rooms.Outline?> Cache = new();
+    static readonly RevisionCache<Shape?> ShapeCache = new();
 
     /// <summary>
     /// The area's outline now: a drawn one as it is, one taken from the walls found again round its point (its walls moved,
-    /// it follows them), else the one it stored (then <see cref="Rooms.Outline.Lost"/>).
+    /// it follows them), else the one it stored (then <see cref="Rooms.Outline.Lost"/>); with its adjustments applied (stage 3,
+    /// R4) unless <paramref name="adjusted"/> is false.
     /// </summary>
-    public static Rooms.Outline? Live(Entity area, IModelView m, IServices? services)
+    public static Rooms.Outline? Live(Entity area, IModelView m, IServices? services, bool adjusted = true) =>
+        adjusted ? ShapeOf(area, m, services)?.Final : Automatic(area, m, services);
+
+    /// <summary>The area measured: its final outline, its automatic area, whether it is adjusted and whether an adjustment misses it.</summary>
+    public static Shape? ShapeOf(Entity area, IModelView m, IServices? services) =>
+        area.Attrs[AdjustKey] is JsonArray { Count: > 0 } ? ShapeCache.Get(area, m, t => Shaped(Automatic(area, t, services), area)) : Shaped(Automatic(area, m, services), area);
+
+    static Rooms.Outline? Automatic(Entity area, IModelView m, IServices? services)
     {
         var stored = Stored(area);
         if (!area.Bool("auto") || Args.TryPoint(area.Attrs["seed"]) is not { } seed || services == null) return stored == null ? null : new Rooms.Outline(stored, [], false);
         return Cache.Get(area, m, t =>
         {
-            if (Spatial.StoreyOf(t, area.Id) is { } storey && FromWalls(t, services, storey.Id, seed, area.Str("face") ?? "outside", WallIds(area)) is { Outline: { } found })
+            if (Spatial.StoreyOf(t, area.Id) is { } storey && FromWalls(t, services, storey.Id, seed, area.Str("face") ?? "outside", WallIds(area), Find(t, SchemeIdOf(area))?.WallFaces) is { Outline: { } found })
                 return new Rooms.Outline(found, [], false);
             return stored == null ? null : new Rooms.Outline(stored, [], true);
         });
@@ -217,17 +231,23 @@ public static partial class AreaPlans
     /// partitions inside do not split it; <c>centre</c>, the same between the outer halves of those walls, so it runs along
     /// their centrelines. Null with the reason when nothing closes round the point.
     /// </summary>
-    public static (IReadOnlyList<Vec2>? Outline, string? Problem) FromWalls(IModelView m, IServices services, string storeyId, Vec2 seed, string face, IReadOnlyList<string>? walls = null)
+    /// With face <c>scheme</c> (stage 3, R1), each outer wall is measured to the face its role maps to in <paramref name="faces"/>
+    /// (<see cref="ByRoles"/>). A wall set to the site role (on it or its type) is left out of the search whatever the face.
+    public static (IReadOnlyList<Vec2>? Outline, string? Problem) FromWalls(IModelView m, IServices services, string storeyId, Vec2 seed, string face, IReadOnlyList<string>? walls = null, AreaFaces? faces = null)
     {
         if (m.Get(storeyId) is not { Class: IfcClass.BuildingStorey } storey) return (null, "The area's storey is gone.");
         var z = storey.Num("elevation") + RoomBounds.Height;
         var onStorey = walls != null
             ? walls.Select(m.Get).OfType<Entity>().Where(e => Bounding.Contains(e.Class)).ToList()
             : Bounding.SelectMany(m.OfClass).Where(e => Spatial.StoreyOf(m, e.Id)?.Id == storeyId).ToList();
+        // Walls set to the site role (a fence, a garden wall) close nothing and join nothing.
+        var siteWalls = AnySiteWall(m, onStorey);
+        if (siteWalls) onStorey = onStorey.Where(e => OwnRole(m, e) != "site").ToList();
         var prints = onStorey.Select(e => (Element: e, Print: Footprint(e, m, services, z))).Where(x => x.Print is { Count: >= 3 }).Select(x => (x.Element, Print: x.Print!)).ToList();
         if (prints.Count == 0) return (null, "There are no walls round that point.");
+        if (face == SchemeFace) return ByRoles(m, services, storey, seed, faces ?? AreaFaces.Default, prints, walls != null);
         // The outer edge: round the material of every wall (or of the walls named), the smallest such loop holding the point.
-        var all = walls == null ? RoomBounds.Of(m, services, storeyId) ?? FreeSpace.Of(prints.Select(p => (IReadOnlyList<IReadOnlyList<Vec2>>)[p.Print]))
+        var all = walls == null && !siteWalls ? RoomBounds.Of(m, services, storeyId) ?? FreeSpace.Of(prints.Select(p => (IReadOnlyList<IReadOnlyList<Vec2>>)[p.Print]))
             : FreeSpace.Of(prints.Select(p => (IReadOnlyList<IReadOnlyList<Vec2>>)[p.Print]));
         var outer = all.Loops.Where(l => Polygon2.SignedArea(l) < 0 && Polygon2.Contains(l, seed)).MinBy(l => Math.Abs(Polygon2.SignedArea(l)));
         if (outer == null) return (null, "No walls close round that point: click inside the building, or draw the area.");
@@ -265,7 +285,7 @@ public static partial class AreaPlans
     /// <summary>The area's outline as the views have it (the cache), else as it stores it.</summary>
     public static Rooms.Outline? Of(Entity area, IModelView m, IServices? services) => Live(area, m, services);
 
-    public static double AreaOf(Rooms.Outline o) => o.GrossArea;
+    public static double AreaOf(Rooms.Outline o) => o.NetArea;
 
     static IReadOnlyList<Vec2> CheckOutline(IReadOnlyList<Vec2> pts)
     {
@@ -300,7 +320,7 @@ public static partial class AreaPlans
         if (walls != null)
             foreach (var id in walls)
                 if (ctx.Model.Get(id) is not { } e || !Bounding.Contains(e.Class)) throw new CommandException("An area is found from walls and curtain walls only.");
-        var (outline, problem) = FromWalls(ctx.Model, ctx.Services, storeyId, p, face, walls);
+        var (outline, problem) = FromWalls(ctx.Model, ctx.Services, storeyId, p, face, walls, Find(ctx.Model, (string?)attrs["scheme"])?.WallFaces);
         if (outline == null) throw new CommandException(problem ?? "No area can be found there.");
         attrs["auto"] = true;
         attrs["seed"] = new JsonArray(p.X, p.Y);
@@ -344,6 +364,16 @@ public static partial class AreaPlans
             if (area.Name == TypeOf(area)) area = area.With(name: type);
             attrs["areaType"] = type;
         }
+        // Its group (stage 3, R3): typed, its own; empty or null, the enclosure it stands in again.
+        if (a.ContainsKey(GroupKey))
+        {
+            if (((string?)a[GroupKey])?.Trim() is { Length: > 0 } g)
+            {
+                if (TypeKey(g).Length == 0 || !char.IsLetter(TypeKey(g)[0])) throw new CommandException($"A group's name starts with a letter („{g}”).");
+                attrs[GroupKey] = g;
+            }
+            else attrs.Remove(GroupKey);
+        }
         ctx.Replace(area.With(attrs: attrs));
     }
 
@@ -356,15 +386,21 @@ public static partial class AreaPlans
     /// </summary>
     public static ElementGeometry? Geometry(Entity area, IModelView m, IServices services)
     {
-        var o = Live(area, m, services);
-        if (o == null) return new ElementGeometry([], Diagnostics: ["The area has no outline: draw it, or find it from the walls."]);
-        return new ElementGeometry([], null, [.. o.Outer], o.Lost ? ["No walls close round the area's point any more: it keeps the outline it had. Close them, or move its point."] : null);
+        if (ShapeOf(area, m, services) is not { } shape) return new ElementGeometry([], Diagnostics: ["The area has no outline: draw it, or find it from the walls."]);
+        var o = shape.Final;
+        var notes = new List<string>();
+        if (o.Lost) notes.Add("No walls close round the area's point any more: it keeps the outline it had. Close them, or move its point.");
+        if (shape.Flagged) notes.Add(FlaggedNote);
+        return new ElementGeometry([], null, [.. o.Outer], notes.Count > 0 ? notes : null);
     }
+
+    public const string FlaggedNote = "An adjustment of the area no longer touches its outline (the walls moved under it): check it, or reset the area to automatic.";
 
     public static IEnumerable<QuantitySet> Quantities(Entity area, ElementGeometry? g, IModelView m)
     {
         if ((g?.Snaps is { Count: >= 3 } built ? built : Stored(area)) is not { } pts) yield break;
-        var area2 = Math.Abs(Polygon2.SignedArea(pts));
+        // Its adjustments again over its final outline (stage 3, R4): the same outline, with the islands a region taken out leaves.
+        var area2 = Adjustments(area) is { Count: > 0 } adj && Apply(pts, adj).Final is { } final ? final.NetArea : Math.Abs(Polygon2.SignedArea(pts));
         yield return new QuantitySet("Qto_SpaceBaseQuantities",
         [
             new("GrossFloorArea", area2, "AREA", "Gross floor area"),
@@ -376,19 +412,29 @@ public static partial class AreaPlans
     // ─── Totals and checks ───────────────────────────────────────────────
 
     /// <summary>A scheme's areas measured, each with its storey, type and category.</summary>
-    public sealed record Measured(Entity Area, Entity? Storey, string Type, string Category, double Area2, double Perimeter, bool Lost);
+    /// Stage 3: its group (its own, or the enclosure it stands in; null: none), its automatic area and whether it is adjusted
+    /// or flagged (an adjustment missing it).
+    public sealed record Measured(Entity Area, Entity? Storey, string Type, string Category, double Area2, double Perimeter, bool Lost,
+        string? Group = null, bool GroupDerived = true, double Automatic = 0, bool Adjusted = false, bool Flagged = false)
+    {
+        public double Adjustment => Area2 - Automatic;
+    }
 
     public static List<Measured> Measure(IModelView m, IServices? services, AreaScheme scheme, string? storeyId = null)
     {
         var o = new List<Measured>();
+        var enclosures = Enclosures(m, services, scheme);
         foreach (var a in m.OfClass(Class))
         {
             if (SchemeIdOf(a) != scheme.Id) continue;
             var storey = Spatial.StoreyOf(m, a.Id);
             if (storeyId != null && storey?.Id != storeyId) continue;
-            var outline = Live(a, m, services);
+            var shape = ShapeOf(a, m, services);
+            var outline = shape?.Final;
             var type = TypeOf(a);
-            o.Add(new Measured(a, storey, type, scheme.Type(type)?.Category ?? "counted", outline?.GrossArea ?? 0, outline?.Perimeter ?? 0, outline?.Lost == true));
+            var (group, derived) = GroupOf(a, outline, enclosures);
+            o.Add(new Measured(a, storey, type, scheme.Type(type)?.Category ?? "counted", outline?.NetArea ?? 0, outline?.Perimeter ?? 0, outline?.Lost == true,
+                group, derived, shape?.Automatic ?? 0, shape?.Adjusted == true, shape?.Flagged == true));
         }
         return o;
     }
@@ -449,6 +495,8 @@ public static partial class AreaPlans
             if (a.ContainsKey("types")) s = s with { Types = ParseTypes(a["types"]) };
             if (a.ContainsKey("checks")) s = s with { Checks = ParseChecks(a["checks"]) };
             s = ParseTargets(ctx.Model, s, a);
+            // Stage 3: the face per role of wall (faces {external, party, internal, site}) and the groups ([{name, label?, at?}]).
+            s = ParseStage3(s, a);
             Validate(ctx.Model, s);
             Replace(ctx, s);
             return null;
@@ -528,6 +576,50 @@ public static partial class AreaPlans
             return null;
         });
 
+        // A region added to an area or taken out of it, over its automatic outline ({id, op: add | subtract, points}; stage 3, R4).
+        r.Command("adjustArea", "Adjust area", (ctx, a) =>
+        {
+            Adjust(ctx, Spatial.Require(ctx.Model, (string?)a["id"], Class), a);
+            return null;
+        });
+
+        // An area back to its automatic outline: its adjustments dropped ({id}).
+        r.Command("resetArea", "Reset area to automatic", (ctx, a) =>
+        {
+            var area = Spatial.Require(ctx.Model, (string?)a["id"], Class);
+            if (area.Attrs[AdjustKey] == null) return null;
+            var attrs = area.CloneAttrs();
+            attrs.Remove(AdjustKey);
+            ctx.Replace(area.With(attrs: attrs));
+            return null;
+        });
+
+        // What an area's properties show of stage 3 ({id}): its group (own or the enclosure's), its automatic and final areas, its adjustments.
+        r.Query("areaInfo", (q, a) =>
+        {
+            var area = q.Model.Get((string?)a["id"] ?? "") is { Class: Class } x ? x : throw new CommandException("There is no such area.");
+            var scheme = Find(q.Model, SchemeIdOf(area));
+            var shape = ShapeOf(area, q.Model, q.Services);
+            var enclosures = scheme == null ? [] : Enclosures(q.Model, q.Services, scheme);
+            var (group, derived) = GroupOf(area, shape?.Final, enclosures);
+            return new JsonObject
+            {
+                ["group"] = group, ["groupDerived"] = derived,
+                ["groups"] = new JsonArray((scheme == null ? [] : GroupNames(scheme, enclosures, Measure(q.Model, q.Services, scheme))).Select(n => (JsonNode)n).ToArray()),
+                ["automatic"] = shape is { } sh ? Math.Round(sh.Automatic, 4) : null, ["final"] = shape is { } sf ? Math.Round(sf.Final.NetArea, 4) : null,
+                ["adjusted"] = shape?.Adjusted == true, ["flagged"] = shape?.Flagged == true,
+                ["adds"] = Adjustments(area).Count(j => j.Op == "add"), ["subtracts"] = Adjustments(area).Count(j => j.Op == "subtract"),
+            };
+        });
+
+        // A wall's role for area plans ({id}; stage 3, R1): its own, its type's, else the one its place gives it (never stored).
+        r.Query("wallAreaRole", (q, a) =>
+        {
+            var wall = q.Model.Get((string?)a["id"] ?? "") is { } w && Bounding.Contains(w.Class) ? w : throw new CommandException("Area roles are a wall's.");
+            var (role, derived, typeRole) = RoleOf(q.Model, q.Services, wall);
+            return new JsonObject { ["role"] = role, ["derived"] = derived, ["own"] = RoleValue(wall), ["typeRole"] = typeRole, ["roles"] = new JsonArray(Roles.Select(x => (JsonNode)x).ToArray()) };
+        });
+
         // An area legend where the user clicks on an area plan: its types with their swatches and totals, the categories' totals, the checks.
         r.Command("addAreaLegend", "Area legend", (ctx, a) =>
         {
@@ -558,6 +650,15 @@ public static partial class AreaPlans
                 json["totals"] = new JsonObject { ["counted"] = Math.Round(ev.Counted, 4), ["exempt"] = Math.Round(ev.Exempt, 4), ["excluded"] = Math.Round(ev.Excluded, 4), ["areas"] = measured.Count };
                 json["results"] = new JsonArray(ev.Checks.Select(c => (JsonNode)new JsonObject { ["name"] = c.Check.Name, ["formula"] = c.Check.Formula, ["holds"] = c.Holds, ["error"] = c.Error }).ToArray());
                 json["values"] = ValuesJson(ev);
+                // Stage 3: the faces per role of wall in force (its own or the default), the ground storey's enclosures as its groups name them.
+                var f = s.FacesOrDefault;
+                json["wallFaces"] = new JsonObject { ["external"] = f.External, ["party"] = f.Party, ["internal"] = f.Internal, ["site"] = f.Site, ["own"] = s.WallFaces != null };
+                json["enclosures"] = new JsonArray(Enclosures(m, q.Services, s).Select(e =>
+                {
+                    var c = Centre(new Rooms.Outline(e.Loop, [], false));
+                    return (JsonNode)new JsonObject { ["name"] = e.Name, ["derived"] = e.Derived, ["area"] = Math.Round(e.Area, 4), ["at"] = new JsonArray(Math.Round(c.X, 4), Math.Round(c.Y, 4)) };
+                }).ToArray());
+                json["adjusted"] = measured.Count(x => x.Adjusted);
                 schemes.Add((JsonNode)json);
             }
             var view = (string?)a["viewId"] is { } vid ? Views.Find(m, vid) : null;
@@ -566,6 +667,8 @@ public static partial class AreaPlans
                 ["schemes"] = schemes,
                 ["categories"] = new JsonArray(Categories.Select(c => (JsonNode)c).ToArray()),
                 ["faces"] = new JsonArray(Faces.Select(f => (JsonNode)f).ToArray()),
+                ["roles"] = new JsonArray(Roles.Where(x => x != "auto").Select(x => (JsonNode)x).ToArray()),
+                ["roleFaces"] = new JsonArray(RoleFaces.Select(x => (JsonNode)x).ToArray()),
                 ["palette"] = new JsonArray(ColorSchemes.Palette.Select(p => (JsonNode)p).ToArray()),
                 ["plans"] = new JsonArray(m.OfClass(Views.Class).Where(v => v.Str(ViewKey) != null)
                     .Select(v => (JsonNode)new JsonObject { ["id"] = v.Id, ["name"] = v.Name, ["scheme"] = v.Str(ViewKey), ["storeyId"] = v.Str("storeyId") }).ToArray()),
@@ -581,18 +684,28 @@ public static partial class AreaPlans
 
     // ─── In area plans ───────────────────────────────────────────────────
 
-    static Dictionary<string, string> Values(Entity area, Rooms.Outline o, AreaScheme scheme, StyleBook book)
+    /// Stage 3: <c>{group}</c>, and an adjusted area's <c>{areaAuto}</c> (its automatic area), <c>{areaAdjust}</c> (signed) and
+    /// <c>{adjusted}</c> (the word, empty when it is not).
+    static Dictionary<string, string> Values(Entity area, Shape shape, AreaScheme scheme, StyleBook book, string? group)
     {
         var unit = ProjectQuantities.AreaUnit(book);
         var type = TypeOf(area);
+        var o = shape.Final;
+        string A(double v) => AreaRounding.Text(v, book.AreaRounding, unit);
         return new Dictionary<string, string>
         {
             ["name"] = area.Name, ["number"] = area.Str("number") ?? "", ["areaType"] = type, ["scheme"] = scheme.Name,
             ["category"] = scheme.Type(type)?.Category ?? "counted",
-            ["area"] = AreaRounding.Text(o.GrossArea, book.AreaRounding, unit),
+            ["area"] = A(o.NetArea),
             ["perimeter"] = Standards.FormatFixed(o.Perimeter, 2) + " m",
+            ["group"] = group ?? "",
+            ["areaAuto"] = A(shape.Automatic),
+            ["areaAdjust"] = shape.Adjusted ? (shape.Adjustment >= 0 ? "+" : "−") + A(Math.Abs(shape.Adjustment)) : "",
+            ["adjusted"] = shape.Adjusted ? "adjusted" : "",
         };
     }
+
+    static readonly string[] AdjustTokens = ["{areaAuto}", "{areaAdjust}", "{adjusted}"];
 
     /// <summary>
     /// An area plan's areas: those of its scheme on its storey, each filled as its type says under the model's pens, its outline
@@ -607,11 +720,13 @@ public static partial class AreaPlans
         var hidden = (c.View.Attrs["hiddenElements"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet() ?? [];
         var patterns = DraftingResources.Patterns(m);
         var style = Standards.TextOf(c.Book, null);
+        var enclosures = Enclosures(m, c.Services, scheme);
         foreach (var area in m.OfClass(Class))
         {
             if (SchemeIdOf(area) != scheme.Id || hidden.Contains(area.Id) || Spatial.StoreyOf(m, area.Id)?.Id != storeyId) continue;
-            if (Live(area, m, c.Services) is not { } o) continue;
-            IReadOnlyList<IReadOnlyList<Vec2>> loops = [o.Outer];
+            if (ShapeOf(area, m, c.Services) is not { } shape) continue;
+            var o = shape.Final;
+            var loops = o.Loops;
             var type = scheme.Type(TypeOf(area));
             var fill = new ViewMark(area.Id) { Under = true, Hit = (loops, false) };
             if (type?.Color != null) fill.Fills.Add((loops, type.Color));
@@ -622,21 +737,31 @@ public static partial class AreaPlans
             }
             yield return fill;
             var outline = new ViewMark(area.Id);
-            outline.Polyline(o.Outer, true, Boundary, Pens.Default.Hatch * 2, o.Lost ? "#c0392b" : BoundaryColor);
+            foreach (var loop in loops) outline.Polyline(loop, true, Boundary, Pens.Default.Hatch * 2, o.Lost || shape.Flagged ? "#c0392b" : BoundaryColor);
             outline.Snaps.AddRange(o.Outer);
             yield return outline;
-            yield return Tag(c, area, o, scheme, style);
+            // The regions of an adjusted area, dashed over it (stage 3, R4): what was added or taken out by hand.
+            if (shape.Adjusted)
+            {
+                var regions = new ViewMark(area.Id);
+                foreach (var adj in Adjustments(area)) regions.Polyline(adj.Contour, true, "AREA-ADJUST", Pens.Default.Hatch, adj.Op == "add" ? "#27ae60" : "#c0392b");
+                yield return regions;
+            }
+            yield return Tag(c, area, shape, scheme, style, GroupOf(area, o, enclosures).Group);
         }
     }
 
-    static ViewMark Tag(ViewContext c, Entity area, Rooms.Outline o, AreaScheme scheme, TextStyle style)
+    static ViewMark Tag(ViewContext c, Entity area, Shape shape, AreaScheme scheme, TextStyle style, string? group)
     {
+        var o = shape.Final;
         var at = Args.TryPoint(area.Attrs["stampAt"]) ?? Centre(o);
-        var values = Values(area, o, scheme, c.Book);
+        var values = Values(area, shape, scheme, c.Book, group);
         var lines = TagText.Fill(scheme.Tag, c.Model, area, values, c.Book.Units).Split('|').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+        // An adjusted area says so even when its tag does not ask (a manual figure never looks automatic).
+        if (shape.Adjusted && !AdjustTokens.Any(t => scheme.Tag.Contains(t, StringComparison.Ordinal))) lines.Add($"adjusted: {values["areaAuto"]} {values["areaAdjust"]}");
         var h = style.Height * c.Mm;
         var step = h * 1.5;
-        var color = o.Lost ? "#c0392b" : style.Color ?? "#000000";
+        var color = o.Lost || shape.Flagged ? "#c0392b" : style.Color ?? "#000000";
         var mark = new ViewMark(area.Id);
         var top = at.Y + step * (lines.Count - 1) / 2;
         var width = 0.0;
@@ -726,6 +851,15 @@ public static partial class AreaPlans
             Line($"Counted: {A(counted)}", true);
             if (exempt > 0) Line(counted > 0 ? $"Exempt: {A(exempt)} ({(exempt / counted * 100).ToString("0.0", CultureInfo.InvariantCulture)} % of counted)" : $"Exempt: {A(exempt)}");
             if (excluded > 0) Line($"Excluded: {A(excluded)}");
+            // Stage 3: each group's totals on this storey when the areas fall in two groups or more; the adjusted areas.
+            if (Grouped(scheme, measured))
+                foreach (var g in measured.GroupBy(x => x.Group ?? "—").OrderBy(g => g.Key == "—" ? 1 : 0))
+                {
+                    var (gc, ge, gx) = Sum(g, c.Book.AreaRounding, unit);
+                    Line($"{g.Key}: {A(gc)} counted" + (ge > 0 ? $", {A(ge)} exempt" : "") + (gx > 0 ? $", {A(gx)} excluded" : ""));
+                }
+            if (measured.Count(x => x.Adjusted) is var adjustedCount and > 0)
+                Line($"Adjusted by hand: {adjustedCount} ({A(measured.Where(x => x.Adjusted).Sum(x => x.Automatic))} automatic, {(measured.Where(x => x.Adjusted).Sum(x => x.Adjustment) is var d && d >= 0 ? "+" : "−")}{A(Math.Abs(measured.Where(x => x.Adjusted).Sum(x => x.Adjustment)))})");
             // The checks and targets are the building's (every storey's areas of the scheme), as the schedule works them out.
             var all = Measure(m, c.Services, scheme);
             var ev = Evaluate(m, c.Services, scheme, all);
@@ -760,35 +894,69 @@ public sealed class AreaSchedule : IScheduleSource
         var step = book.AreaRounding;
         string A(double v) => AreaRounding.Text(v, step, unit, withUnit: false);
         var storeys = Spatial.Storeys(m).Select((s, i) => (s.Id, i)).ToDictionary(x => x.Id, x => x.i);
-        var rows = new List<IReadOnlyList<string>>();
-        var keys = new List<string?>();
-        void Total(string scheme, string label, string what, double v) { rows.Add([scheme, label, "", "", what, "", A(v), ""]); keys.Add(null); }
         var schemes = AreaPlans.Of(m).Where(s => schemeId == null || s.Id == schemeId).ToList();
+        var measuredOf = schemes.ToDictionary(s => s.Id, s => AreaPlans.Measure(m, q.Services, s));
+        // Stage 3: a Group column when a scheme's areas fall in two groups or more (or it names its groups); Automatic and
+        // Adjustment columns when an area is adjusted, so a figure set by hand never looks automatic.
+        var grouped = schemes.Any(s => AreaPlans.Grouped(s, measuredOf[s.Id]));
+        var targets = schemes.Any(s => s.TargetList.Count > 0);
+        var adjusted = measuredOf.Values.Any(l => l.Any(x => x.Adjusted));
+        // A row: the eight first cells as ever (scheme, storey, number, name, type, category, area, perimeter), its group, the
+        // targets' three and the adjustments' two.
+        var rows = new List<(string[] Cells, string Group, string[]? Target, string[]? Adjust, string? Key)>();
+        void Add(string[] cells, string group = "", string[]? target = null, string[]? adjust = null, string? key = null) => rows.Add((cells, group, target, adjust, key));
         foreach (var scheme in schemes)
         {
-            var measured = AreaPlans.Measure(m, q.Services, scheme);
+            var measured = measuredOf[scheme.Id];
             var order = scheme.Types.Select((t, i) => (t.Name, i)).ToDictionary(x => x.Name, x => x.i, StringComparer.OrdinalIgnoreCase);
-            foreach (var g in measured.GroupBy(x => x.Storey?.Id).OrderBy(g => g.Key != null && storeys.TryGetValue(g.Key, out var i) ? i : int.MaxValue))
-            {
-                var storeyName = g.First().Storey?.Name ?? "";
-                foreach (var x in g.OrderBy(x => order.TryGetValue(x.Type, out var i) ? i : int.MaxValue).ThenBy(x => x.Area.Str("number") ?? "", StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Area.Name, StringComparer.OrdinalIgnoreCase))
-                {
-                    rows.Add([scheme.Name, storeyName, x.Area.Str("number") ?? "", x.Area.Name, x.Type, x.Category, A(x.Area2), x.Perimeter.ToString("0.00", CultureInfo.InvariantCulture)]);
-                    keys.Add(x.Area.Id);
-                }
-                Total(scheme.Name, storeyName, "Storey total", AreaRounding.Sum(g.Select(x => x.Area2), step, unit));
-            }
-            foreach (var t in measured.GroupBy(x => x.Type, StringComparer.OrdinalIgnoreCase).OrderBy(g => order.TryGetValue(g.Key, out var i) ? i : int.MaxValue))
-                Total(scheme.Name, "", $"Total {t.First().Type}", AreaRounding.Sum(t.Select(x => x.Area2), step, unit));
-            var (counted, exempt, excluded) = AreaPlans.Sum(measured, step, unit);
-            Total(scheme.Name, "", "Counted", counted);
-            Total(scheme.Name, "", "Exempt", exempt);
-            Total(scheme.Name, "", "Excluded", excluded);
-            if (counted > 0 && exempt > 0) { rows.Add([scheme.Name, "", "", "", "Exempt / counted", "", (exempt / counted * 100).ToString("0.0", CultureInfo.InvariantCulture) + " %", ""]); keys.Add(null); }
             var ev = AreaPlans.Evaluate(m, q.Services, scheme, measured);
+            void Total(string label, string what, double v, string group = "") => Add([scheme.Name, label, "", "", what, "", A(v), ""], group);
+            void Areas(IEnumerable<AreaPlans.Measured> list, string group)
+            {
+                foreach (var g in list.GroupBy(x => x.Storey?.Id).OrderBy(g => g.Key != null && storeys.TryGetValue(g.Key, out var i) ? i : int.MaxValue))
+                {
+                    var storeyName = g.First().Storey?.Name ?? "";
+                    foreach (var x in g.OrderBy(x => order.TryGetValue(x.Type, out var i) ? i : int.MaxValue).ThenBy(x => x.Area.Str("number") ?? "", StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Area.Name, StringComparer.OrdinalIgnoreCase))
+                        Add([scheme.Name, storeyName, x.Area.Str("number") ?? "", x.Area.Name, x.Type, x.Category, A(x.Area2), x.Perimeter.ToString("0.00", CultureInfo.InvariantCulture)], group, null,
+                            x.Adjusted ? [A(x.Automatic), (x.Adjustment >= 0 ? "+" : "-") + A(Math.Abs(x.Adjustment)) + (x.Flagged ? " (check)" : "")] : null, x.Area.Id);
+                    Total(storeyName, "Storey total", AreaRounding.Sum(g.Select(x => x.Area2), step, unit), group);
+                }
+            }
+            if (AreaPlans.Grouped(scheme, measured))
+            {
+                // Group → storey → type, a subtotal per group (its statuses and footprint), then the site's totals.
+                var withTargets = scheme.TargetList.Count > 0 || scheme.Types.Any(t => t.Footprint);
+                foreach (var g in ev.GroupList)
+                {
+                    var its = measured.Where(x => x.Group != null && string.Equals(AreaPlans.TypeKey(x.Group), g.Key, StringComparison.OrdinalIgnoreCase)).ToList();
+                    if (its.Count == 0 && !scheme.GroupList.Any(d => string.Equals(AreaPlans.TypeKey(d.Name), g.Key, StringComparison.OrdinalIgnoreCase)) && !withTargets) continue;
+                    var label = scheme.GroupList.FirstOrDefault(d => string.Equals(AreaPlans.TypeKey(d.Name), g.Key, StringComparison.OrdinalIgnoreCase))?.Label ?? g.Name;
+                    Areas(its, label);
+                    Total("", "Group total", g.Total, label);
+                    Total("", "Counted", g.Counted, label);
+                    if (g.Exempt > 0) Total("", "Exempt", g.Exempt, label);
+                    if (g.Excluded > 0) Total("", "Excluded", g.Excluded, label);
+                    if (withTargets) Total("", "Footprint", g.Footprint, label);
+                }
+                var none = measured.Where(x => x.Group == null).ToList();
+                if (none.Count > 0)
+                {
+                    Areas(none, "—");
+                    Total("", "Group total", AreaRounding.Sum(none.Select(x => x.Area2), step, unit), "—");
+                }
+            }
+            else Areas(measured, "");
+            var site = AreaPlans.Grouped(scheme, measured) ? "Site" : "";
+            foreach (var t in measured.GroupBy(x => x.Type, StringComparer.OrdinalIgnoreCase).OrderBy(g => order.TryGetValue(g.Key, out var i) ? i : int.MaxValue))
+                Total("", $"Total {t.First().Type}", AreaRounding.Sum(t.Select(x => x.Area2), step, unit), site);
+            var (counted, exempt, excluded) = AreaPlans.Sum(measured, step, unit);
+            Total("", "Counted", counted, site);
+            Total("", "Exempt", exempt, site);
+            Total("", "Excluded", excluded, site);
+            if (counted > 0 && exempt > 0) Add([scheme.Name, "", "", "", "Exempt / counted", "", (exempt / counted * 100).ToString("0.0", CultureInfo.InvariantCulture) + " %", ""], site);
             // Stage 2 (decision 1205): the site, the footprint, the coefficients, the pool and its overflow, the scheme's own
             // totals and its targets (used in the area column, then allowed, remaining and whether it is met), before the checks.
-            void Value(string label, string what, string detail, string value) { rows.Add([scheme.Name, "", "", label, what, detail, value, ""]); keys.Add(null); }
+            void Value(string label, string what, string detail, string value) => Add([scheme.Name, "", "", label, what, detail, value, ""]);
             string V(double? v) => v is { } x ? A(x) : "?";
             if (scheme.Site != null || scheme.TargetList.Count > 0) Value("", "Site area", ev.SiteSource == "parcel" ? ev.SiteName ?? "parcel" : ev.SiteSource, A(ev.Site));
             if (scheme.TargetList.Count > 0 || scheme.Types.Any(t => t.Footprint)) Value("", "Footprint", ev.FootprintSource, A(ev.Footprint));
@@ -800,22 +968,25 @@ public sealed class AreaSchedule : IScheduleSource
             }
             foreach (var t in ev.Totals) Value(t.Total.Label, "Total", t.Total.Name, V(t.Value));
             foreach (var t in ev.Targets)
-            {
-                rows.Add([scheme.Name, "", "", t.Target.Label, "Target", t.Target.Name, V(t.Used), "", V(t.Allowed), V(t.Remaining), t.Holds switch { true => "OK", false => "NOT MET", _ => "?" }]);
-                keys.Add(null);
-            }
+                Add([scheme.Name, "", "", t.Target.Label, "Target", t.Target.Name, V(t.Used), ""], "", [V(t.Allowed), V(t.Remaining), t.Holds switch { true => "OK", false => "NOT MET", _ => "?" }]);
             foreach (var r in ev.Checks)
-            {
-                rows.Add([scheme.Name, "", "", "", r.Check.Name, r.Check.Formula, r.Holds switch { true => "OK", false => "NOT MET", _ => "?" }, ""]);
-                keys.Add(null);
-            }
+                Add([scheme.Name, "", "", "", r.Check.Name, r.Check.Formula, r.Holds switch { true => "OK", false => "NOT MET", _ => "?" }, ""]);
         }
         var title = schemes.Count == 1 ? $"Area schedule – {schemes[0].Name}" : "Area schedule";
         List<string> columns = ["Scheme", "Storey", "Number", "Name", "Type", "Category", $"Area ({ProjectQuantities.Mark(unit)})", "Perimeter (m)"];
         // The targets' columns only when a scheme listed has targets: allowed, remaining, met or not.
-        if (schemes.Any(s => s.TargetList.Count > 0)) columns.AddRange(["Allowed", "Remaining", "Status"]);
-        var padded = rows.Select(r => r.Count >= columns.Count ? r : (IReadOnlyList<string>)[.. r, .. Enumerable.Repeat("", columns.Count - r.Count)]).ToList();
-        return new ScheduleGrid(title, columns, padded, keys);
+        if (targets) columns.AddRange(["Allowed", "Remaining", "Status"]);
+        if (adjusted) columns.AddRange(["Automatic", "Adjustment"]);
+        if (grouped) columns.Insert(1, "Group");
+        var grid = rows.Select(r =>
+        {
+            var cells = new List<string>(r.Cells);
+            if (targets) cells.AddRange(r.Target ?? ["", "", ""]);
+            if (adjusted) cells.AddRange(r.Adjust ?? ["", ""]);
+            if (grouped) cells.Insert(1, r.Group);
+            return (IReadOnlyList<string>)cells;
+        }).ToList();
+        return new ScheduleGrid(title, columns, grid, rows.Select(r => r.Key).ToList());
     }
 
     /// <summary>A name, number or type typed in the schedule goes into the area.</summary>
@@ -839,6 +1010,10 @@ public sealed class AreaSchedule : IScheduleSource
                 if (value.Length == 0) throw new CommandException("An area keeps a type.");
                 AreaPlans.Update(ctx, area, new JsonObject { ["areaType"] = value });
                 return true;
+            case "Group":
+                // Typed, the area's own group; emptied, the enclosure it stands in again (stage 3).
+                AreaPlans.Update(ctx, area, new JsonObject { [AreaPlans.GroupKey] = value.Length > 0 && value != "—" ? value : null });
+                return true;
             default: return false;
         }
     }
@@ -850,6 +1025,8 @@ sealed class AreaIfc : IIfcAreas
     public IEnumerable<IfcArea> Areas(IModelView m, IServices services)
     {
         var schemes = AreaPlans.Of(m).ToDictionary(s => s.Id);
+        var enclosures = new Dictionary<string, List<AreaPlans.Enclosure>>();
+        var grouped = new Dictionary<string, bool>();
         foreach (var area in m.OfClass(AreaPlans.Class))
         {
             if (AreaPlans.SchemeIdOf(area) is not { } sid || !schemes.TryGetValue(sid, out var scheme)) continue;
@@ -857,9 +1034,15 @@ sealed class AreaIfc : IIfcAreas
             var storey = Spatial.StoreyOf(m, area.Id);
             var type = AreaPlans.TypeOf(area);
             var category = scheme.Type(type)?.Category ?? "counted";
+            // Its group only when the scheme's areas fall in two groups or more, or it names its groups (one building: as before).
+            if (!grouped.TryGetValue(scheme.Id, out var isGrouped)) grouped[scheme.Id] = isGrouped = AreaPlans.Grouped(scheme, AreaPlans.Measure(m, services, scheme));
+            if (!enclosures.TryGetValue(scheme.Id, out var encl)) enclosures[scheme.Id] = encl = AreaPlans.Enclosures(m, services, scheme);
+            var group = isGrouped ? AreaPlans.GroupOf(area, o, encl).Group : null;
+            List<(string, string)> props = [("AreaScheme", scheme.Name), ("AreaType", type), ("AreaCategory", category)];
+            if (group != null) props.Add(("Group", group));
             yield return new IfcArea(area, storey?.Id, o.Outer, storey?.NumOrNull("height") is { } h && h > 0 ? h : 3, scheme.Gross ? "GFA" : "USERDEFINED", type,
-                area.Str("number") is { Length: > 0 } n ? n : null, "Lapin_Area", [("AreaScheme", scheme.Name), ("AreaType", type), ("AreaCategory", category)],
-                scheme.Id, scheme.Name, "AreaScheme");
+                area.Str("number") is { Length: > 0 } n ? n : null, "Lapin_Area", props,
+                scheme.Id, scheme.Name, "AreaScheme", group == null ? null : scheme.Id + ":" + AreaPlans.TypeKey(group), group == null ? null : $"{scheme.Name} – {group}");
         }
     }
 

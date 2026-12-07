@@ -159,8 +159,12 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new(WallTaper.LayerKey, "Layer that tapers", "number", Min: 0, Max: 99, ShowIf: FieldDescriptor.When(WallTaper.LayerKey, "\u0001never")),
             // Its thickness along its length (forum topic 336, decision 1480): its thickness at its end, on the wall only. Set in its Wall section, never here.
             new(WallWedge.Key, "Thickness at end", "length", Min: WallTaper.MinLayer, Max: 10, ShowIf: FieldDescriptor.When(WallWedge.Key, "\u0001never")),
+            // Its role for area plans (stage 3 of docs/plan-area-plans.md): set in its Area role section, which shows the one worked out, never here.
+            new(AreaPlans.RoleKey, "Area role", "choice", Choices: AreaPlans.Roles, ShowIf: FieldDescriptor.When(AreaPlans.RoleKey, "\u0001never")),
         ], "#b5654a"));
-        r.Class(new(IfcClass.WallType, "Wall type", [new("mark", "Mark", "text"), new(OpeningSills.FinishedFloorKey, "Finished floor above base", "length", Min: 0, Max: 1)], "#b5654a", Kind: "type"));
+        r.Class(new(IfcClass.WallType, "Wall type", [new("mark", "Mark", "text"), new(OpeningSills.FinishedFloorKey, "Finished floor above base", "length", Min: 0, Max: 1),
+            // The role its walls take for area plans (a party-wall type, a fence type); auto: each wall's worked out.
+            new(AreaPlans.RoleKey, "Area role", "choice", Choices: AreaPlans.Roles)], "#b5654a", Kind: "type"));
         r.Class(new(IfcClass.OpeningElement, "Opening", [new("width", "Width", "length", Min: 0.01), new("height", "Height", "length", Min: 0.01)], Kind: "element"));
         r.Class(new(IfcClass.Door, "Door", [], "#c8a27a"));
         r.Class(new(IfcClass.Window, "Window", [], "#9cc8e8"));

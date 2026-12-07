@@ -1705,6 +1705,8 @@ public static partial class IfcExport
         void Areas()
         {
             var zones = new Dictionary<string, (string Name, string? ObjectType, List<string> Members)>();
+            // A group of a scheme's areas (a building, stage 3): a zone of its own inside the scheme's.
+            var groupZones = new Dictionary<string, (string Name, string Parent, List<string> Members)>();
             foreach (var a in s.Catalog.All<IIfcAreas>().SelectMany(x => x.Areas(m, s.Catalog)))
             {
                 var e = a.Element;
@@ -1728,7 +1730,13 @@ public static partial class IfcExport
                 Quantities(e, entity, false);
                 if (!zones.TryGetValue(a.ZoneKey, out var z)) zones[a.ZoneKey] = z = (a.ZoneName, a.ZoneObjectType, []);
                 z.Members.Add(entity);
+                if (a.GroupZoneKey != null)
+                {
+                    if (!groupZones.TryGetValue(a.GroupZoneKey, out var gz)) groupZones[a.GroupZoneKey] = gz = (a.GroupZoneName ?? a.GroupZoneKey, a.ZoneKey, []);
+                    gz.Members.Add(entity);
+                }
             }
+            var zoneRefs = new Dictionary<string, string>();
             // A zone's own values (decision 1205: a scheme's site, coefficients, totals, targets): its zone written even with no area yet.
             var values = s.Catalog.All<IIfcAreas>().SelectMany(x => x.Zones(m, s.Catalog)).ToList();
             foreach (var v in values)
@@ -1736,10 +1744,19 @@ public static partial class IfcExport
             foreach (var (key, z) in zones)
             {
                 var zone = f.Add("IFCZONE", Gid(project.Id, "area-scheme:" + key), Null, S(z.Name), Null, S(z.ObjectType), Null);
+                zoneRefs[key] = zone;
                 if (z.Members.Count > 0) f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-scheme-members:" + key), Null, Null, Null, L(z.Members), Null, zone);
                 foreach (var v in values.Where(v => v.ZoneKey == key && v.Values.Count > 0))
                     Define(zone, f.Add("IFCPROPERTYSET", Gid(project.Id, "area-scheme-values:" + key), Null, S(v.PropertySet), Null,
                         L(v.Values.Select(p => Single(p.Name, p.Number is { } n ? Typed(p.Measure, R(n)) : Typed("IFCLABEL", S(p.Text ?? "")))))), Gid(project.Id, "area-scheme-values-rel:" + key));
+            }
+            // Each group's zone, its areas in it, itself in its scheme's zone; GlobalIds from the scheme and the group's name.
+            foreach (var (key, g) in groupZones)
+            {
+                var zone = f.Add("IFCZONE", Gid(project.Id, "area-group:" + key), Null, S(g.Name), Null, S("AreaGroup"), Null);
+                f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-group-members:" + key), Null, Null, Null, L(g.Members), Null, zone);
+                if (zoneRefs.TryGetValue(g.Parent, out var parent))
+                    f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-group-in:" + key), Null, Null, Null, L(new[] { zone }), Null, parent);
             }
         }
 

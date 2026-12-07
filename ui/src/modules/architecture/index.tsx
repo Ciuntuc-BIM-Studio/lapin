@@ -80,9 +80,9 @@ import { finishEdges } from './slabEdgeFinish';
 import { WallSweepSection, WallSweepsOnWall, hasSweeps, revealSelected, sweepSelected, wallReveal, wallSweep, wallSweepSchedule } from './WallSweeps';
 import { ClosuresDialog, closuresTool } from './Closures';
 import { SkirtingSection, SkirtingTypesDialog, skirting, skirtingGrips, skirtingInRoom, skirtingSchedule, skirtingTypes } from './Skirtings';
-import { area, areaLegend, areaOutline, areaSchemes } from './areaTools';
+import { area, areaAdd, areaLegend, areaOutline, areaSchemes, areaSubtract } from './areaTools';
 import { areaGrips } from './areas';
-import { AreaSection, AreaViewSection } from './AreaSection';
+import { AreaSection, AreaViewSection, WallAreaRoleSection } from './AreaSection';
 import { colorLegend, room, roomColors, roomDivider, roomDividerArc, roomDividerCircle, roomDividerPolyline, roomDividerRectangle, roomDividers, roomOutline, roomTag, updateRooms } from './roomTools';
 import { sameKind } from '../../shell/params';
 import { withAutoJoinMenus } from '../core/autoJoin';
@@ -1007,7 +1007,7 @@ const architecture: LapinModule = {
       { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoof, detachRoof, attachBottom, detachBottom, editLayers] },
       { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag] },
       // Area plans (forum topic 385, decision 1192): areas of a scheme from the walls or drawn, the schemes, a legend.
-      { label: 'Area', tools: [area], small: [areaOutline, areaSchemes, areaLegend] },
+      { label: 'Area', tools: [area], small: [areaOutline, areaAdd, areaSubtract, areaSchemes, areaLegend] },
       // Floor slopes and falls (forum topic 157, docs/plan-floor-slopes.md): drains, edge slopes, level points and lines, regions, a room's.
       { label: 'Slopes', tools: [floorDrain, floorEdgeSlope], small: [slopeRoom, floorChannel, floorSlopePoint, floorSlopeLine, floorSlopeArrow, floorSlopeRegion] },
       { label: 'Circulation', tools: [stair, ramp, stairTypes], small: [...(sketchStairs() ? [stairBySketch] : []), entranceSteps, entranceRamp, underStair, underStairSchedule, stairPiecesSchedule] },
@@ -1068,6 +1068,8 @@ const architecture: LapinModule = {
     { id: 'room', label: 'Room', classes: ['IfcSpace'], component: RoomSection, replacesFields: () => true },
     { id: 'roomColors', label: 'Room colours', classes: ['LapinView'], component: RoomViewSection },
     { id: 'area', label: 'Area', classes: ['LapinArea'], component: AreaSection },
+    // A wall's role for area plans (stage 3 of docs/plan-area-plans.md): worked out, its type's, or its own.
+    { id: 'areaRole', label: 'Area role', classes: ['IfcWall', 'IfcCurtainWall'], component: WallAreaRoleSection },
     { id: 'areaPlan', label: 'Area plan', classes: ['LapinView'], component: AreaViewSection },
     { id: 'gate', label: 'Gate', classes: [GATE_CLASS], component: GateSection },
   ],

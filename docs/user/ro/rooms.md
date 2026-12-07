@@ -149,6 +149,21 @@ Formulele pot folosi `counted`, `exempt`, `excluded`, `total`, `areas` (câte su
 
 ![Teren și ținte în Scheme de arii: șablonul turcesc cu țintele lui](shots/area-targets.webp)
 
+### Pereți după rol, grupuri și ajustări
+
+**Pereți după rol.** Regulamentele măsoară adesea fiecare perete altfel: fațadele la fața exterioară, pereții comuni sau de la limita proprietății la axă, gardurile și zidurile de sprijin deloc. Alege **După rolul peretelui** în bara uneltei Arie (sau ca **Fața peretelui** a ariei): fiecare perete exterior din jurul clicului se măsoară atunci la fața pe care schema o dă rolului lui.
+
+- **Rolul în arii** al unui perete e în proprietățile lui: **Exterior**, **Interior**, **Comun sau la limită** sau **Incintă (gard, zid de sprijin)**. Lăsat automat, se calculează de fiecare dată și se arată ca *Automat (Exterior)*: un perete cu IsExternal bifat e exterior, un zid de sprijin sau un parapet, ori un perete cu teren liber de ambele părți (un gard), e de incintă, un perete de-a lungul marginii parcelei e comun, un perete pe conturul exterior al clădirii e exterior, restul sunt interioare. Un tip de perete poate da un rol tuturor pereților lui (un tip de perete comun, un tip de gard).
+- În **Scheme de arii**, la **Pereți după rol**, schema spune la ce față se măsoară fiecare rol: fața exterioară, axă, fața interioară sau ignorat. Implicit pereții exteriori merg la fața exterioară, cei comuni la axă, cei interiori și de incintă se ignoră. Două regulamente înseamnă două scheme; pereții rămân cum sunt.
+- Un perete ignorat nu închide nimic, deci un gard care atinge două clădiri nu le mai unește într-o singură arie.
+- Ca să scoți un perete din orice căutare de contur, oricare ar fi fața ariei, pune-i rolul **Incintă**.
+
+**Grupuri.** Fiecare clădire de la parter e un grup, numerotat de la vest la est (*Building 1*, *Building 2*); o arie se socotește în clădirea în care stă, pe orice nivel. În Scheme de arii, la **Grupuri**, dai unei clădiri un nume propriu sau adaugi grupuri ca *Garaj* ori o etapă, și scrii unul în **Grupul** unei arii (în proprietățile ei sau în coloana Group a extrasului; golit, aria revine la clădirea ei). Când ariile unei scheme sunt în două grupuri sau mai multe, **extrasul ariilor** le arată grup cu grup, cu nivelurile și tipurile sub fiecare, cu totalurile și amprenta fiecărui grup, apoi totalurile terenului. Formulele citesc totalurile unui grup alături de ale terenului: `Building_1.counted`, `Building_2.footprint`, `Garaj.type.Counted`; o țintă ca *amprenta maximă a clădirii 1* are admis `300`, folosit `Building_1.footprint`. CUT-ul, POT-ul și țintele terenului rămân ale întregului teren. În IFC grupul ariei e în Lapin_Area, iar fiecare grup e un IfcZone în zona schemei lui.
+
+**Ajustări.** Pentru cazurile speciale păstrezi conturul automat și îl ajustezi: selectezi aria, apoi **Adaugă la arie** (o consolă care se socotește) sau **Scade din arie** (un gol, o ghenă) și desenezi zona peste conturul ei sau lipită de el. Conturul final al ariei e cel automat cu zonele adăugate și fără cele scoase, și urmează în continuare pereții. Proprietățile ariei arată automat + ajustare = final, cu **Resetează la automat**. Eticheta adaugă o linie *adjusted: …* (sau folosești `{areaAuto}`, `{areaAdjust}` și `{adjusted}` în eticheta schemei), extrasul adaugă coloanele **Automatic** și **Adjustment**, iar totalurile, verificările și țintele folosesc aria finală. Dacă pereții se mută așa încât o zonă nu mai atinge conturul, eticheta ariei se face roșie până o verifici.
+
+![O arie ajustată de mână: o ghenă scoasă, eticheta o spune](shots/area-adjusted.webp)
+
 ## Cotele încăperilor
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) cotează dintr-o dată interiorul încăperilor de pe un plan. Fiecare latură a unei încăperi primește un lanț de cote aliniat, chiar în interiorul ei. Lanțul are câte un punct la fiecare colț al laturii și la golurile fiecărei uși și ferestre din ea.

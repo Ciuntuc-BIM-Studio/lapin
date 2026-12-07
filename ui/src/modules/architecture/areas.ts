@@ -26,7 +26,14 @@ export interface AreaValues {
   pool: number | null; overflow: number | null;
   totals: { name: string; value: number | null; error?: string | null }[];
   targets: { name: string; allowed: number | null; used: number | null; remaining: number | null; holds: boolean | null; error?: string | null }[];
+  /** Stage 3: each group's totals (a building, a garage), as formulas read them (`Building_1.counted`). */
+  groups?: { name: string; key: string; counted: number; exempt: number; excluded: number; footprint: number; areas: number }[];
 }
+/** Stage 3 (R1): the face each role of wall is measured to by the scheme's areas whose face is `scheme`. */
+export type RoleFace = 'outside' | 'centre' | 'inside' | 'ignore';
+export interface AreaWallFaces { external: RoleFace; party: RoleFace; internal: RoleFace; site: RoleFace; own: boolean }
+/** Stage 3 (R3): a group the scheme names, optionally the name of the enclosure under its point. */
+export interface AreaGroup { name: string; label?: string; at?: [number, number] }
 export interface AreaScheme {
   id: string; name: string; gross: boolean; tag: string;
   types: AreaType[];
@@ -39,6 +46,17 @@ export interface AreaScheme {
   ownTotals?: AreaTotal[];
   targets?: AreaTarget[];
   values: AreaValues;
+  wallFaces: AreaWallFaces;
+  groups?: AreaGroup[];
+  /** The ground storey's enclosures, west to east, as the scheme's groups name them. */
+  enclosures: { name: string; derived: string; area: number; at: [number, number] }[];
+  /** How many of its areas are adjusted by hand. */
+  adjusted: number;
+}
+/** What an area's properties show of stage 3: its group (its own or its building's), its automatic and final areas, its adjustments. */
+export interface AreaInfo {
+  group: string | null; groupDerived: boolean; groups: string[];
+  automatic: number | null; final: number | null; adjusted: boolean; flagged: boolean; adds: number; subtracts: number;
 }
 export interface AreaSchemes {
   schemes: AreaScheme[];
@@ -52,6 +70,8 @@ export interface AreaSchemes {
   presets: { id: string; name: string }[];
   parcels: { id: string; name: string; area: number }[];
   reserved: string[];
+  roles: string[];
+  roleFaces: RoleFace[];
 }
 
 /** The project's area schemes, read again whenever the model changes. */
@@ -64,6 +84,18 @@ export function useAreaSchemes(viewId?: string | null): AreaSchemes | null {
     void ask().then((r) => { if (live && r) setS(r); });
     return () => { live = false; };
   }, [ask, nodes]);
+  return s;
+}
+
+/** An area's group and adjustments, read again whenever the model changes. */
+export function useAreaInfo(id: string): AreaInfo | null {
+  const nodes = useSession((s) => s.nodes);
+  const [s, setS] = useState<AreaInfo | null>(null);
+  useEffect(() => {
+    let live = true;
+    void query<AreaInfo>('architecture.areaInfo', { id }).then((r) => { if (live) setS(r); });
+    return () => { live = false; };
+  }, [id, nodes]);
   return s;
 }
 
