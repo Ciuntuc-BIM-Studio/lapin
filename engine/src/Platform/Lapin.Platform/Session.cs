@@ -1010,6 +1010,9 @@ public sealed partial class Session
                 if (c.Before != null) touched.UnionWith(PlaceCells.Of(c.Before));
                 if (c.After != null) touched.UnionWith(PlaceCells.Of(c.After));
             }
+            // Whom it was and is hosted on (a device's wall): that host's build reads its hosted elements (ModelStore.HostedKey).
+            if (c.Before?.Str(ModelStore.HostAttr) is { } wasOn) touched.Add(ModelStore.HostedKey(wasOn));
+            if (c.After?.Str(ModelStore.HostAttr) is { } isOn) touched.Add(ModelStore.HostedKey(isOn));
             // An element's own cut priority: what lower classes it may now cut (or no longer cuts).
             var (was, now) = (c.Before?.NumOrNull("cutPriority"), c.After?.NumOrNull("cutPriority"));
             if (was != now || c.Before?.Str("exportAs") != c.After?.Str("exportAs"))

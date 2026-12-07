@@ -204,6 +204,51 @@ public sealed class MepHostedDeviceTests
         Assert.Equal(full, Volume(near), 6);
     }
 
+    /// <summary>
+    /// A wall reads only the devices hosted on it, under a key stamped by their versions: a run's edit away from the walls builds
+    /// none of them again, and an undo or a redo of a wall's edit takes the builds the walls had (EditingSpeedTests, decision 1503).
+    /// </summary>
+    [Fact]
+    public void A_run_edit_builds_no_wall_by_its_recesses_and_an_undo_takes_the_walls_earlier_builds()
+    {
+        var f = F();
+        var s = f.Session;
+        s.Tuning = SessionTuning.Desktop with { MemoFromEntities = 0 };
+        var near = f.Wall(0, 0, 6, 0);
+        var far = f.Wall(20, 0, 26, 0);
+        static HashSet<string> Built(Diff d) => d.Render.Select(r => r.NodeId).ToHashSet();
+        // The far wall's first: the near wall's last build is then after every element added on the storey (its containment is read).
+        Device(f, "outlet", 22, 0.4, new JsonObject { ["recess"] = true });
+        var o = Device(f, "outlet", 2, 0.4, new JsonObject { ["recess"] = true });
+        // A wall's edit undone and done again: the walls' earlier builds, recesses and all, are taken back, none made
+        // (before any run: a host's build that looked round it at the runs is not kept while there are runs, Session.StampOf).
+        s.Execute("architecture.updateWall", new JsonObject { ["id"] = near, ["height"] = 2.5 }, out _);
+        var made = s.BuildsMade;
+        s.Undo();
+        Assert.Equal(made, s.BuildsMade);
+        s.Redo();
+        Assert.Equal(made, s.BuildsMade);
+        var system = E(f, o).Str("systemId")!;
+        var run = (string)f.Run("mep.drawRun", new JsonObject { ["systemId"] = system, ["points"] = MepFixture.Pts((10, 5), (14, 5)), ["pair"] = false })!["id"]!;
+        // The run moved, by neither wall: no wall is built again.
+        var d = s.Edit("move run", e =>
+        {
+            var x = e.Model.Get(run)!;
+            var a = x.CloneAttrs();
+            a["points"] = MepFixture.Pts((10, 6), (14, 6));
+            e.Replace(x.With(attrs: a));
+        });
+        Assert.Contains(run, Built(d));
+        Assert.DoesNotContain(near, Built(d));
+        Assert.DoesNotContain(far, Built(d));
+        Assert.DoesNotContain(near, s.Reader.DependentsOf(run));
+        // The recess still told apart: let go, its wall is built again (and only it).
+        d = f.RunDiff("element.update", new JsonObject { ["id"] = o, ["attrs"] = new JsonObject { ["recess"] = false } });
+        Assert.Contains(near, Built(d));
+        Assert.DoesNotContain(far, Built(d));
+        Assert.True(s.BuildsMade > made);
+    }
+
     [Fact]
     public void A_switch_leg_draws_arcs_to_its_lights_that_follow_them()
     {

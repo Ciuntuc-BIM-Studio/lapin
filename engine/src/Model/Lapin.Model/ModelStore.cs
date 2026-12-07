@@ -71,6 +71,8 @@ public sealed class ModelStore : IModelView
     readonly Dictionary<string, (ulong A, ulong B)> _classStamp = [];
     // Per cell of PlaceCells, the elements in it.
     readonly Dictionary<string, HashSet<string>> _inCell = [];
+    // Per host, the elements whose `host` names it (a device on a wall), each with the sum of their versions under HostedKey.
+    readonly Dictionary<string, HashSet<string>> _hostedOn = [];
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Relation, object> _relationVersions = [];
     static long _relationVersion;
 
@@ -120,6 +122,8 @@ public sealed class ModelStore : IModelView
             return key == "class:*" ? null : _classStamp.GetValueOrDefault(key[(key.IndexOf(':') + 1)..]);
         // The elements along an axis lying in a cell (PlaceCells), kept under the cell's own key.
         if (PlaceCells.IsKey(key)) return _classStamp.GetValueOrDefault(key);
+        // The elements hosted on one (HostedKey): the sum of their versions, back to what it was on an undo.
+        if (key.StartsWith(HostedPrefix, StringComparison.Ordinal)) return _classStamp.GetValueOrDefault(key);
         if (key.Contains(':')) return null;
         if (_entities.TryGetValue(key, out var e)) return ((ulong)e.Version, Mix2((ulong)e.Version));
         if (_relations.TryGetValue(key, out var rel)) { var v = VersionOf(rel) + (1UL << 62); return (v, Mix2(v)); }
@@ -152,7 +156,34 @@ public sealed class ModelStore : IModelView
             if (ids.Count == 0) { _inCell.Remove(cell); _classStamp.Remove(cell); }
             else _classStamp[cell] = (ca - px, cb - py);
         }
+        // Whom it is hosted on (a device's wall): that host's hosted elements and their stamp.
+        if (e.Str(HostAttr) is { } host)
+        {
+            var key = HostedKey(host);
+            var (ha, hb) = _classStamp.GetValueOrDefault(key);
+            if (!_hostedOn.TryGetValue(host, out var ids)) _hostedOn[host] = ids = [];
+            if (sign > 0) { _classStamp[key] = (ha + x, hb + y); ids.Add(e.Id); }
+            else
+            {
+                ids.Remove(e.Id);
+                if (ids.Count == 0) { _hostedOn.Remove(host); _classStamp.Remove(key); }
+                else _classStamp[key] = (ha - x, hb - y);
+            }
+        }
     }
+
+    /// <summary>The attribute naming the element an element is hosted on (a hosted MEP device's wall, slab or ceiling).</summary>
+    public const string HostAttr = "host";
+    const string HostedPrefix = "hosted:";
+
+    /// <summary>
+    /// The key a build reads for the elements hosted on <paramref name="hostId"/> (<see cref="HostAttr"/>): stamped by their versions, so a
+    /// build that reads it is found again on an undo, and touched by an edit of an element hosted there before or after (<c>Session</c>).
+    /// </summary>
+    public static string HostedKey(string hostId) => HostedPrefix + hostId;
+
+    /// <summary>The ids of the elements whose <see cref="HostAttr"/> names <paramref name="hostId"/>, in no order.</summary>
+    public IReadOnlyCollection<string> HostedOn(string hostId) => _hostedOn.TryGetValue(hostId, out var ids) ? ids : [];
 
     /// <summary>The ids of the elements in a cell (<see cref="PlaceCells"/>), in no order.</summary>
     public IReadOnlyCollection<string> InCell(string cell) => _inCell.TryGetValue(cell, out var ids) ? ids : [];
@@ -234,7 +265,7 @@ public sealed class ModelStore : IModelView
 
     internal void Clear()
     {
-        _entities.Clear(); _relations.Clear(); _order.Clear(); _byClass.Clear(); _touching.Clear(); _relatedIn.Clear(); _classStamp.Clear(); _inCell.Clear();
+        _entities.Clear(); _relations.Clear(); _order.Clear(); _byClass.Clear(); _touching.Clear(); _relatedIn.Clear(); _classStamp.Clear(); _inCell.Clear(); _hostedOn.Clear();
         _next = 0;
         Revision++;
     }

@@ -462,19 +462,10 @@ sealed class DeviceRecesses : IProvisionOpenings
     {
         if (host != null && host.Class != IfcClass.Wall) return [];
         var o = new List<ProvisionOpening>();
-        // A wall's build reads the devices near it only (as the runs, decision 296): the device classes, which runs share,
-        // listed without noting them, the wall's cells noted, and the devices hosted on it read again through the model as
-        // given. Read whole (m.OfClass), every run's edit built every wall again.
-        IEnumerable<Entity> devices;
-        if (host == null) devices = Nodes.All(m);
-        else
-        {
-            if (MepProvisions.PlanBox(m, host) is not { } box) return [];
-            var near = (box.Min.At(0), box.Max.At(0));
-            devices = Nodes.Classes.SelectMany(c => NearReads.Candidates(m, c, near))
-                .Where(e => Nodes.IsNode(e) && e.Str(HostedDevices.HostKey) == host.Id)
-                .Select(e => m.Get(e.Id)).OfType<Entity>().Where(Nodes.IsNode).ToList();
-        }
+        // A wall's build reads the devices hosted on it only, under a key stamped by their versions (HostedReads): a run's edit
+        // builds no wall again by it, and an undo finds the walls' earlier builds (read whole, every run's edit built every wall
+        // again; read by the cells round the wall, which have no stamp, an undo built every wall again).
+        IEnumerable<Entity> devices = host == null ? Nodes.All(m) : HostedReads.On(m, host.Id, Nodes.Classes).Where(Nodes.IsNode);
         foreach (var e in devices)
         {
             if (!HostedDevices.IsHosted(e) || !HostedDevices.OnWall(e) || !DeviceTypes.Recess(m, e) || e.Str("phaseDemolished") != null) continue;

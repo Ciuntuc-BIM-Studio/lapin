@@ -82,3 +82,22 @@ public static class PlaceReads
         return ids.Select(store.Get).OfType<Entity>().Where(e => e.Class == ifcClass).OrderBy(e => store.Order(e.Id)).ToList();
     }
 }
+
+/// <summary>
+/// The elements hosted on one (their <c>host</c> attribute, <see cref="ModelStore.HostAttr"/>): a host's build that looks at what is on it
+/// (a wall's flush boxes, decision 1503) reads them alone, under a key the store stamps by their versions, so it is built again only when
+/// one of them changes, comes or goes, and its earlier build is found again on an undo.
+/// </summary>
+public static class HostedReads
+{
+    /// <summary>The elements of <paramref name="classes"/> hosted on <paramref name="hostId"/>, read through <paramref name="m"/>, in the document's order.</summary>
+    public static IReadOnlyList<Entity> On(IModelView m, string hostId, IReadOnlyCollection<string> classes)
+    {
+        var tv = m as TrackingView;
+        // A view over an edit (a command checking) lists the classes.
+        if ((tv?.Inner ?? m) is not ModelStore store)
+            return [.. classes.SelectMany(m.OfClass).Where(e => e.Str(ModelStore.HostAttr) == hostId)];
+        tv?.Read.Add(ModelStore.HostedKey(hostId));
+        return [.. store.HostedOn(hostId).OrderBy(store.Order).Select(m.Get).OfType<Entity>().Where(e => classes.Contains(e.Class))];
+    }
+}
