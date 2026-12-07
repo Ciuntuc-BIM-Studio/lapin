@@ -319,6 +319,20 @@ function DesignValues() {
             {(o.concreteNdp ?? []).map((n) => <option key={n} value={n} data-no-i18n>{n}</option>)}
           </select>
         </label>
+        <label className="row small" title="EN 1993-1-1's nationally determined parameters the steel checks take (γM0, γM1, γM2, λ̄LT,0, β): the recommended profile, or one the project's rule pack lists (Manage → Rules → Steel NDPs)">
+          <span>Steel NDPs</span>
+          <select aria-label="Steel NDP profile" data-testid="design-steelNdp" value={(own.steelNdp as string | undefined) ?? ''} onChange={(e) => set('steelNdp', e.target.value === '' ? null : e.target.value)}>
+            <option value="">{`Default (${o.steelNdpFallback ?? o.defaults.steelNdp ?? 'recommended'})`}</option>
+            {(o.steelNdp ?? []).map((n) => <option key={n} value={n} data-no-i18n>{n}</option>)}
+          </select>
+        </label>
+        <label className="row small" title="EN 1995-1-1's nationally determined parameters the timber checks take (γM, kcr, the deflection limits, snow's duration): the recommended profile, or one the project's rule pack lists (Manage → Rules → Timber NDPs)">
+          <span>Timber NDPs</span>
+          <select aria-label="Timber NDP profile" data-testid="design-timberNdp" value={(own.timberNdp as string | undefined) ?? ''} onChange={(e) => set('timberNdp', e.target.value === '' ? null : e.target.value)}>
+            <option value="">{`Default (${o.timberNdpFallback ?? o.defaults.timberNdp ?? 'recommended'})`}</option>
+            {(o.timberNdp ?? []).map((n) => <option key={n} value={n} data-no-i18n>{n}</option>)}
+          </select>
+        </label>
         <label className="row small" title="The snow's load duration for timber's kmod (EN 1995-1-1 Table 2.2): short-term, or medium-term for a mountain site">
           <span>Snow on timber</span>
           <select aria-label="Snow on timber" data-testid="design-snowDuration" value={(own.snowDuration as string | undefined) ?? ''} onChange={(e) => set('snowDuration', e.target.value === '' ? null : e.target.value)}>

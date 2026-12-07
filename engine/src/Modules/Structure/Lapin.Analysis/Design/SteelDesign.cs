@@ -19,6 +19,10 @@ public sealed record SteelMember(SectionShape Shape, SectionProps P, double Fy, 
     /// <summary>γM2 (net sections, bolts and welds: EN 1993-1-8 Table 2.1): kept for the connections' checks, none of the member checks takes it.</summary>
     public double GammaM2 { get; init; } = SteelDesign.GammaM2;
     public string LengthsSource { get; init; } = "";
+    /// <summary>λ̄LT,0 and β of 6.3.2.3(1) (0.4 and 0.75 recommended) and whether χLT is modified by f (6.3.2.3(2)): the project's NDP profile's (<see cref="SteelNdp"/>).</summary>
+    public double LambdaLt0 { get; init; } = 0.4;
+    public double BetaLt { get; init; } = 0.75;
+    public bool LtbModification { get; init; } = true;
     /// <summary>The interaction factors of 6.3.3: "A" (Annex A, method 1: the default, the Romanian annex's) or "B" (Annex B, method 2).</summary>
     public string Method { get; init; } = "A";
     /// <summary>The lengths by design set's key when they come from αcr (§14.24): each set's own; null, the lengths above for every set.</summary>
@@ -314,10 +318,13 @@ public static class SteelDesign
             if (rolled)
             {
                 curve = hb <= 2 ? "b" : "c";
-                chiLT = lamLT <= 0.4 ? 1 : Math.Min(1, Math.Min(Chi(lamLT, Alpha[curve], 0.4, 0.75), 1 / (lamLT * lamLT)));
-                var kc = shapeY.Linear ? 1 / (1.33 - 0.33 * shapeY.Psi) : shapeY.SimpleSpan ? (shapeY.Uniform ? 0.94 : 0.90) : 1.0;
-                f1 = Math.Min(1, 1 - 0.5 * (1 - kc) * (1 - 2 * Math.Pow(lamLT - 0.8, 2)));
-                chiLT = Math.Min(Math.Min(1, 1 / (lamLT * lamLT)), chiLT / f1);
+                chiLT = lamLT <= m.LambdaLt0 ? 1 : Math.Min(1, Math.Min(Chi(lamLT, Alpha[curve], m.LambdaLt0, m.BetaLt), 1 / (lamLT * lamLT)));
+                if (m.LtbModification)
+                {
+                    var kc = shapeY.Linear ? 1 / (1.33 - 0.33 * shapeY.Psi) : shapeY.SimpleSpan ? (shapeY.Uniform ? 0.94 : 0.90) : 1.0;
+                    f1 = Math.Min(1, 1 - 0.5 * (1 - kc) * (1 - 2 * Math.Pow(lamLT - 0.8, 2)));
+                    chiLT = Math.Min(Math.Min(1, 1 / (lamLT * lamLT)), chiLT / f1);
+                }
             }
             else
             {
@@ -326,8 +333,9 @@ public static class SteelDesign
             }
             var mbRd = chiLT * wy * fy / m.GammaM1;
             yield return new Check("steel.ltb", "Lateral torsional buckling", $"{Norm} {(rolled ? "6.3.2.3" : "6.3.2.2")}", myMax / mbRd,
-                [new("My,Ed", myMax, "kN·m"), new("L (unrestrained)", m.Llt, "m"), new("C1", c1, ""), new("Mcr", mcr, "kN·m"), new("λ̄LT", lamLT, ""), new($"χLT (curve {curve})", chiLT, ""), new("f", f1, ""), new("Mb,Rd", mbRd, "kN·m")],
-                $"C1: {c1How}; Mcr by NCCI SN003, the load at the shear centre.", done);
+                [new("My,Ed", myMax, "kN·m"), new("L (unrestrained)", m.Llt, "m"), new("C1", c1, ""), new("Mcr", mcr, "kN·m"), new("λ̄LT", lamLT, ""), new($"χLT (curve {curve})", chiLT, ""), new("f", f1, ""), new("Mb,Rd", mbRd, "kN·m"),
+                 .. rolled && (m.LambdaLt0 != 0.4 || m.BetaLt != 0.75) ? new Shown[] { new("λ̄LT,0", m.LambdaLt0, ""), new("β", m.BetaLt, "") } : []],
+                $"C1: {c1How}; Mcr by NCCI SN003, the load at the shear centre." + (rolled && !m.LtbModification ? " χLT not modified by f (the NDP profile's choice)." : ""), done);
         }
         else if (s.Kind is "U" or "T" or "L" or "asymI" && myMax > 1e-9 && m.Llt > 1e-9)
             yield return new Check("steel.ltb", "Lateral torsional buckling", $"{Norm} 6.3.2", 0, [], $"Lateral torsional buckling of a „{s.Kind}” section is not done by Lapin: check it.", false);

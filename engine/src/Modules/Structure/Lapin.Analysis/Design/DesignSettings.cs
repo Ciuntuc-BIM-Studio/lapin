@@ -86,7 +86,31 @@ public static class DesignSettings
         new(DesignStandards.ConcreteKey, () => DesignStandards.Concrete, $"The concrete standard is one of {string.Join(", ", DesignStandards.Concrete)}."),
         new(DesignStandards.SteelKey, () => DesignStandards.Steel, $"The steel standard is one of {string.Join(", ", DesignStandards.Steel)}."),
         new(ConcreteNdp.Key, () => ConcreteNdp.Names, $"The concrete NDP profile is one of {string.Join(", ", ConcreteNdp.Names)} (a pack's own are added to these)."),
+        new(SteelNdp.Key, () => SteelNdp.Names, $"The steel NDP profile is one of {string.Join(", ", SteelNdp.Names)} (a pack's own are added to these)."),
+        new(TimberNdp.Key, () => TimberNdp.Names, $"The timber NDP profile is one of {string.Join(", ", TimberNdp.Names)} (a pack's own are added to these)."),
     ];
+
+    /// <summary>The NDP profiles a project may name for a key (the pack's own with the code's), or null for another choice.</summary>
+    static string[]? ProfileNames(IModelView m, string key) => key switch
+    {
+        ConcreteNdp.Key => ConcreteNdp.NamesFor(m),
+        SteelNdp.Key => SteelNdp.NamesFor(m),
+        TimberNdp.Key => TimberNdp.NamesFor(m),
+        _ => null,
+    };
+
+    /// <summary>The project's steel NDP profile (decision 1410): the one it names, else the recommended one.</summary>
+    public static SteelNdp SteelProfile(IModelView m, JsonObject? project) => SteelNdp.Of(m, Choice(project, SteelNdp.Key, SteelNdp.NamesFor(m)));
+    /// <summary>The project's timber NDP profile (decision 1410): the one it names, else the recommended one.</summary>
+    public static TimberNdp TimberProfile(IModelView m, JsonObject? project) => TimberNdp.Of(m, Choice(project, TimberNdp.Key, TimberNdp.NamesFor(m)));
+
+    /// <summary>The steel's interaction method: the project's own, else its profile's, else Annex A.</summary>
+    public static string SteelMethod(JsonObject? project, SteelNdp ndp) =>
+        (string?)project?["steelInteraction"] is { } v && SteelMethods.Contains(v) ? v : ndp.Interaction is { } i && SteelMethods.Contains(i) ? i : SteelMethods[0];
+
+    /// <summary>Snow's duration for timber: the project's own, else its profile's, else short.</summary>
+    public static string SnowDuration(JsonObject? project, TimberNdp ndp) =>
+        (string?)project?["snowDuration"] is { } v && SnowDurations.Contains(v) ? v : ndp.SnowDuration is { } d && SnowDurations.Contains(d) ? d : SnowDurations[0];
 
     /// <summary>Whether a member's checks take the lengths from αcr (§14.24): its own choice, else the project's.</summary>
     public static bool FromAlpha(JsonObject? project, JsonObject? own) =>
@@ -125,7 +149,7 @@ public static class DesignSettings
                 if ((element ? ElementChoices : ProjectChoices).FirstOrDefault(x => x.Key == k) is { } pc)
                 {
                     // A pack's own NDP profiles (§12.13) are names a project may take too, so they are read from the model.
-                    var choices = pc.Key == ConcreteNdp.Key ? ConcreteNdp.NamesFor(ctx.Model) : pc.Choices();
+                    var choices = ProfileNames(ctx.Model, pc.Key) ?? pc.Choices();
                     if (a[k] is null) own.Remove(k);
                     else if (a[k] is JsonValue jv && jv.TryGetValue<string>(out var s) && choices.Contains(s)) own[k] = s;
                     else throw new CommandException(pc.What);
@@ -168,15 +192,17 @@ public static class DesignSettings
     {
         var project = Project(m);
         var ndp = ConcreteNdp.Of(m, Choice(project, ConcreteNdp.Key, ConcreteNdp.NamesFor(m)));
+        var steel = SteelProfile(m, project);
+        var timber = TimberProfile(m, project);
         return new JsonObject
         {
             ["project"] = project?.DeepClone(), ["indicative"] = true,
             ["defaults"] = new JsonObject
             {
-                ["serviceClass"] = 1, ["cover"] = 0.030, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = "A", ["snowDuration"] = "short", ["bucklingLengths"] = "k", ["fykFrom"] = "setting",
+                ["serviceClass"] = 1, ["cover"] = 0.030, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["fykFrom"] = "setting",
                 ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = ndp.GammaC, ["gammaS"] = ndp.GammaS, ["alphaCc"] = ndp.AlphaCc, [ConcreteNdp.Key] = ndp.Name,
-                ["gammaM0"] = SteelDesign.GammaM0, ["gammaM1"] = SteelDesign.GammaM1, ["gammaM2"] = SteelDesign.GammaM2,
-                ["timberInst"] = TimberDesign.InstLimit, ["timberFin"] = TimberDesign.FinLimit,
+                ["gammaM0"] = steel.GammaM0, ["gammaM1"] = steel.GammaM1, ["gammaM2"] = steel.GammaM2, [SteelNdp.Key] = steel.Name,
+                ["timberInst"] = timber.InstLimit, ["timberFin"] = timber.FinLimit, [TimberNdp.Key] = timber.Name,
                 [DesignStandards.ConcreteKey] = DesignStandards.Ec2, [DesignStandards.SteelKey] = DesignStandards.Ec3,
             },
             // The standards a project may take for each material (docs/plan-aci-aisc.md §2), the Eurocode first (the default).
@@ -191,8 +217,12 @@ public static class DesignSettings
             // The steel the bars take and the fyk the rules give it (null: none known), for "fyk from the steel".
             ["steel"] = ReinforcingSteels.ProjectSteel(m), ["steelFyk"] = ReinforcingSteels.FykOf(m, ReinforcingSteels.ProjectSteel(m)) is { } sf ? sf * 1e6 : null,
             [ConcreteNdp.Key] = new JsonArray(ConcreteNdp.NamesFor(m).Select(s => (JsonNode)s).ToArray()),
+            [SteelNdp.Key] = new JsonArray(SteelNdp.NamesFor(m).Select(s => (JsonNode)s).ToArray()),
+            [TimberNdp.Key] = new JsonArray(TimberNdp.NamesFor(m).Select(s => (JsonNode)s).ToArray()),
             // The profile a project takes when it names none (the checks' own values): the list's empty choice says so.
             ["concreteNdpFallback"] = ConcreteNdp.RecommendedName,
+            ["steelNdpFallback"] = SteelNdp.RecommendedName,
+            ["timberNdpFallback"] = TimberNdp.RecommendedName,
         };
     }
 }

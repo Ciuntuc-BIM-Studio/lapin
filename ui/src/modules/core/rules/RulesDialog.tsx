@@ -29,14 +29,34 @@ import {
   setNdpProfile, addStairSet, addStep, bestPracticeItems, bestPracticeProblem,
   diametersText, findingsByModule, setSteelInfo, type SteelInfo, packReadFor, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel, addSteel, setBestPractice,
   setPitch, setStairValue, setStep, stairProblem, stepsProblem, type Finding, type RulePack, type RulesList, type Section, type Step,
+  STEEL_NDP_SPEC, TIMBER_CLASS_SPEC, TIMBER_NDP_SPEC, addPackItem, packItemProblem, packItems, removePackItem, setPackItem, type PackListSpec,
 } from './rulesModel';
 
-const SECTION_LABELS: Record<string, string> = { stairs: 'Stairs', rebar: 'Reinforcement', roofs: 'Roofs', bolts: 'Bolts', loads: 'Loads', climate: 'Climate', accessibility: 'Accessibility', bestPractices: 'Best practices', concreteNdps: 'Concrete NDPs', notation: 'Notation' };
-const EDITED = ['stairs', 'rebar', 'roofs', 'bolts', 'loads', 'climate', 'accessibility', 'bestPractices', 'concreteNdps', 'notation'];
+const SECTION_LABELS: Record<string, string> = { stairs: 'Stairs', rebar: 'Reinforcement', roofs: 'Roofs', bolts: 'Bolts', loads: 'Loads', climate: 'Climate', accessibility: 'Accessibility', bestPractices: 'Best practices', concreteNdps: 'Concrete NDPs', steelNdps: 'Steel NDPs', timberNdps: 'Timber NDPs', timberClasses: 'Timber classes', notation: 'Notation' };
+const EDITED = ['stairs', 'rebar', 'roofs', 'bolts', 'loads', 'climate', 'accessibility', 'bestPractices', 'concreteNdps', 'steelNdps', 'timberNdps', 'timberClasses', 'notation'];
 // A pack with no such section reads as one with none; one object for every render, so a parent's re-render does not look like a
 // refreshed pack and lift an editor's lock.
 const NO_PRACTICES: Section = { items: [] };
 const NO_NDPS: Section = { profiles: [] };
+const NO_CLASSES: Section = { classes: [] };
+/** What each list section of the steel and timber checks says above its table (decisions 1410, 1411). */
+const PACK_LISTS: { spec: PackListSpec; empty: Section; intro: string; none: string; add: string }[] = [
+  {
+    spec: STEEL_NDP_SPEC, empty: NO_NDPS, add: 'Add a profile',
+    intro: "A nation's annex, a client or an office can give the steel checks their own EN 1993-1-1 NDP values here, as data: a project names one in Analysis results → Checks → Design values of the project → Steel NDPs. A value left out is the recommended one's; every value is the pack writer's, indicative.",
+    none: 'No profile of the project\'s: the checks take the recommended values.',
+  },
+  {
+    spec: TIMBER_NDP_SPEC, empty: NO_NDPS, add: 'Add a profile',
+    intro: "A nation's annex, a client or an office can give the timber checks their own EN 1995-1-1 NDP values here, as data: a project names one in Analysis results → Checks → Design values of the project → Timber NDPs. A value left out is the recommended one's; every value is the pack writer's, indicative.",
+    none: 'No profile of the project\'s: the checks take the recommended values.',
+  },
+  {
+    spec: TIMBER_CLASS_SPEC, empty: NO_CLASSES, add: 'Add a class',
+    intro: "The timber checks' strength classes of the project: a class Lapin ships (EN 338's C, EN 14080's GL) with values of your own, or one it does not (a supplier's, from its declaration of performance), which a timber material names in its name. A class of Lapin's name takes Lapin's values for those left empty; every value is yours to check, indicative.",
+    none: "No class of the project's: the checks take EN 338's and EN 14080's class values (indicative).",
+  },
+];
 
 export function RulesDialog() {
   const version = useSession((s) => s.version);
@@ -188,6 +208,10 @@ export function RulesDialog() {
             {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? NO_PRACTICES} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} readFailures={readFailures} />}
             {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? NO_NDPS} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} readFailures={readFailures} />}
             {section === 'notation' && <NotationPackEditor values={pack.sections.notation} readOnly={readOnly} packId={item.id} />}
+            {PACK_LISTS.filter((l) => l.spec.section === section).map((l) => (
+              <PackListEditor key={l.spec.section} spec={l.spec} intro={l.intro} none={l.none} add={l.add} values={pack.sections[l.spec.section] ?? l.empty} readOnly={readOnly}
+                onChange={(v) => update(l.spec.section, v)} setProblem={setProblem} readFailures={readFailures} />
+            ))}
             {!EDITED.includes(section) && <p className="muted small">This section has no table here: it comes and goes with the pack's file.</p>}
           </main>}
         </div>
@@ -303,6 +327,64 @@ function NdpsEditor({ values, readOnly, onChange, setProblem, readFailures }: { 
       )}
       {!readOnly && profiles.length < 20 && <button type="button" className="btn" disabled={busy} data-field="rule-ndp-add" onClick={() => { const next = addNdpProfile(values); setProblem(ndpProblem(next)); send(next); }}><Plus size={13} />Add a profile</button>}
       <p className="muted small">{"The other values (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, the span table's K, γc, γs, αcc) go in the pack's file or through rules.update."}</p>
+    </div>
+  );
+}
+
+// ─── Steel and timber NDP profiles, timber classes ───────────────────────────
+
+/**
+ * A list section of the steel and timber checks (decisions 1410, 1411): each row a name (what the project's design values or a
+ * material's name take), a label and its values; an empty value is the default's. One edit at a time, as the concrete NDPs' editor.
+ */
+function PackListEditor({ spec, intro, none, add, values, readOnly, onChange, setProblem, readFailures }: {
+  spec: PackListSpec; intro: string; none: string; add: string; values: Section; readOnly: boolean;
+  onChange: (s: Section) => boolean | Promise<boolean>; setProblem: (p: string | null) => void; readFailures: number;
+}) {
+  const items = packItems(values, spec);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setBusy(false); }, [values, readFailures]);
+  const send = (next: Section) => {
+    const problem = packItemProblem(next, spec);
+    setProblem(problem);
+    if (problem) return;
+    setBusy(true);
+    void Promise.resolve(onChange(next)).then((ok) => { if (ok === false) setBusy(false); });
+  };
+  const held = readOnly || busy;
+  return (
+    <div data-testid={`rules-${spec.section}`}>
+      <p className="muted small">{intro}</p>
+      {items.length === 0 && <p className="muted small">{none}</p>}
+      {items.length > 0 && (
+        <div style={{ overflowX: 'auto' }}>
+        <table className="standards-table">
+          <thead><tr><th>Name</th><th>Label</th>{spec.fields.map((f) => <th key={f.key} title={f.title}>{f.label}</th>)}<th /></tr></thead>
+          <tbody>
+            {items.map((p, i) => (
+              <tr key={i} data-pack-item={p.name}>
+                <td><Draft value={p.name} disabled={held} style={{ width: 80 }} testid={`rule-${spec.section}-name-${i}`} onCommit={(t) => send(setPackItem(values, spec, i, { name: t }))} /></td>
+                <td><Draft value={p.label ?? ''} disabled={held} style={{ width: 120 }} testid={`rule-${spec.section}-label-${i}`} onCommit={(t) => send(setPackItem(values, spec, i, { label: t }))} /></td>
+                {spec.fields.map((f) => {
+                  const v = p.values?.[f.key];
+                  return (
+                    <td key={f.key}>
+                      {f.flag
+                        ? <input type="checkbox" disabled={held} data-testid={`rule-${spec.section}-${f.key}-${i}`} checked={v == null ? f.key === 'ltbModification' : v === true}
+                          onChange={(e) => send(setPackItem(values, spec, i, { value: [f.key, e.target.checked] }))} />
+                        : <Draft numeric className="num" disabled={held} style={{ width: (f.max ?? 0) >= 1000 ? 78 : 56 }} placeholder={f.def != null ? String(f.def) : ''} testid={`rule-${spec.section}-${f.key}-${i}`}
+                          value={typeof v === 'number' ? String(v) : ''} onCommit={(t) => send(setPackItem(values, spec, i, { value: [f.key, t.trim() === '' ? null : Number(t)] }))} />}
+                    </td>
+                  );
+                })}
+                <td>{!readOnly && <button type="button" className="btn" title="Remove it" disabled={busy} data-field={`rule-${spec.section}-remove-${i}`} onClick={() => send(removePackItem(values, spec, i))}><Trash2 size={13} /></button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </div>
+      )}
+      {!readOnly && items.length < spec.max && <button type="button" className="btn" disabled={busy} data-field={`rule-${spec.section}-add`} onClick={() => send(addPackItem(values, spec))}><Plus size={13} />{add}</button>}
     </div>
   );
 }

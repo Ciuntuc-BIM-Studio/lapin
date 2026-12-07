@@ -1,4 +1,5 @@
 using Lapin.Analysis.Solver;
+using Lapin.Model;
 using static Lapin.Analysis.Design.Checks;
 
 namespace Lapin.Analysis.Design;
@@ -15,6 +16,10 @@ public sealed record TimberMember(double B, double H, double L, TimberClass T, i
     public string LengthsSource { get; init; } = "";
     /// <summary>A cantilever: its deflection limits on twice its span.</summary>
     public bool Cantilever { get; init; }
+    /// <summary>γM (Table 2.3): the project's NDP profile's (<see cref="TimberNdp"/>); null, the recommended value of the class's kind.</summary>
+    public double? GammaM { get; init; }
+    /// <summary>kcr of 6.1.7(2): the profile's; 0.67 recommended.</summary>
+    public double Kcr { get; init; } = 0.67;
     /// <summary>The span's deflection limits as L over these (EN 1995-1-1 Table 7.2's ranges, the lower ends by default): instantaneous L/300, final L/250; the project's or the element's by analysis.setDesign.</summary>
     public double InstLimit { get; init; } = TimberDesign.InstLimit;
     public double FinLimit { get; init; } = TimberDesign.FinLimit;
@@ -38,12 +43,20 @@ public static class TimberDesign
     /// <summary>The built-in deflection limits, L/300 instantaneous and L/250 final (Table 7.2's ranges' lower ends, indicative).</summary>
     public const double InstLimit = 300, FinLimit = 250;
 
-    /// <summary>EN 338:2016 Table 1 (C16–C30) and EN 14080:2013 Table 5 (GL, through a secondary source).</summary>
+    /// <summary>
+    /// EN 338:2016 Table 1 (C14–C30, the classes the materials read: <c>StructuralMaterials</c>) and EN 14080:2013 Table 5 (GL,
+    /// through a secondary source): the class values commonly published, indicative; a project's rule pack changes them or adds
+    /// its own (<see cref="TimberClassRuleSection"/>, decision 1411).
+    /// </summary>
     public static readonly TimberClass[] Classes =
     [
+        new("C14", 14, 7.2, 16, 3.0, 7000, 4700, 290, false, "EN 338:2016 Table 1"),
         new("C16", 16, 8.5, 17, 3.2, 8000, 5400, 310, false, "EN 338:2016 Table 1"),
+        new("C18", 18, 10, 18, 3.4, 9000, 6000, 320, false, "EN 338:2016 Table 1"),
         new("C20", 20, 11.5, 19, 3.6, 9500, 6400, 330, false, "EN 338:2016 Table 1"),
+        new("C22", 22, 13, 20, 3.8, 10000, 6700, 340, false, "EN 338:2016 Table 1"),
         new("C24", 24, 14.5, 21, 4.0, 11000, 7400, 350, false, "EN 338:2016 Table 1"),
+        new("C27", 27, 16.5, 22, 4.0, 11500, 7700, 360, false, "EN 338:2016 Table 1"),
         new("C30", 30, 19, 24, 4.0, 12000, 8000, 380, false, "EN 338:2016 Table 1"),
         new("GL24h", 24, 19.2, 24, 3.5, 11500, 9600, 385, true, "EN 14080:2013 Table 5"),
         new("GL28h", 28, 22.3, 28, 3.5, 12600, 10500, 425, true, "EN 14080:2013 Table 5"),
@@ -53,7 +66,34 @@ public static class TimberDesign
         new("GL30c", 30, 19.5, 24.5, 3.5, 13000, 10800, 390, true, "EN 14080:2013 Table 5"),
     ];
 
-    public static TimberClass? Find(string? grade) => Classes.FirstOrDefault(c => string.Equals(c.Name, grade, StringComparison.OrdinalIgnoreCase));
+    /// <summary>A class Lapin ships, by name.</summary>
+    public static TimberClass? Builtin(string? name) => Classes.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    public static TimberClass? Find(string? grade) => Builtin(grade);
+
+    /// <summary>
+    /// A material's class (decision 1411): the project's rule pack's of its grade, or the pack's whose name its name holds as a
+    /// word (a supplier's GL32h, a glulam of the user's), then Lapin's of its grade.
+    /// </summary>
+    public static TimberClass? Find(IModelView m, string? grade, string? materialName)
+    {
+        var own = TimberClassRuleSection.Classes(m);
+        if (grade != null && own.FirstOrDefault(c => string.Equals(c.Name, grade, StringComparison.OrdinalIgnoreCase)) is { } g) return g;
+        if (materialName is { Length: > 0 } n && own.Where(c => Word(n, c.Name)).MaxBy(c => c.Name.Length) is { } named) return named;
+        return Builtin(grade);
+    }
+
+    /// <summary>Whether <paramref name="text"/> holds <paramref name="word"/> with no letter or digit either side.</summary>
+    static bool Word(string text, string word)
+    {
+        for (var i = text.IndexOf(word, StringComparison.OrdinalIgnoreCase); i >= 0; i = text.IndexOf(word, i + 1, StringComparison.OrdinalIgnoreCase))
+        {
+            var before = i == 0 || !char.IsLetterOrDigit(text[i - 1]);
+            var after = i + word.Length >= text.Length || !char.IsLetterOrDigit(text[i + word.Length]);
+            if (before && after) return true;
+        }
+        return false;
+    }
 
     /// <summary>kmod (Table 3.1, solid timber and glulam) by service class and load duration.</summary>
     public static double Kmod(int serviceClass, string duration)
@@ -102,7 +142,7 @@ public static class TimberDesign
     {
         var t = m.T;
         var kmod = Kmod(m.ServiceClass, f.Duration);
-        var gm = GammaM(t);
+        var gm = m.GammaM ?? GammaM(t);
         double Fd(double fk) => kmod * fk / gm * 1000; // kN/m²
         var (b, h) = (m.B, m.H);
         var a = b * h;
@@ -131,11 +171,11 @@ public static class TimberDesign
         }
         if (worst != null) yield return worst;
 
-        // Shear (6.1.7): τ = 1.5 V/(kcr b h), kcr = 0.67, both directions.
+        // Shear (6.1.7): τ = 1.5 V/(kcr b h), kcr = 0.67 (the profile's), both directions.
         var vs = f.Sections.MaxBy(s => Math.Max(Math.Abs(s.Vy), Math.Abs(s.Vz)));
         var v = Math.Max(Math.Abs(vs.Vy), Math.Abs(vs.Vz));
-        var tau = 1.5 * v / (0.67 * a);
-        yield return new Check("timber.shear", "Shear", $"{Norm} 6.1.7", tau / fv, [new("VEd", v, "kN"), new("τd", tau / 1000, "MPa"), new("fv,d", fv / 1000, "MPa"), new("kcr", 0.67, ""), .. Base()], Dur) { X = vs.X };
+        var tau = 1.5 * v / (m.Kcr * a);
+        yield return new Check("timber.shear", "Shear", $"{Norm} 6.1.7", tau / fv, [new("VEd", v, "kN"), new("τd", tau / 1000, "MPa"), new("fv,d", fv / 1000, "MPa"), new("kcr", m.Kcr, ""), .. Base()], Dur) { X = vs.X };
 
         // Buckling (6.3.2) under compression with bending (eq. 6.23, 6.24).
         var nc = f.Compression;

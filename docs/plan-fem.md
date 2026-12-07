@@ -793,7 +793,9 @@ Răspunsul utilizatorului la discuția despre practicile de proiect (04.12.2026)
 
 **Testele.** Secțiunea refuză ce trebuie, cu motivul, și se citește la fel a doua oară; un pachet fără profiluri lasă lista și recomandatul neschimbate; un profil `office` cu `kSimple` 1,3 și `leverArmMax` 0,95 apare în `analysis.designOptions`, `analysis.setDesign {concreteNdp: "office"}` îl ia (înainte e refuzat), nota verificărilor îl numește, limita raportului L/d crește cu 1,3; sub greutatea proprie As,min dă armătura fiecărei grinzi, deci practica z ≤ 0,95 d e nemăsurată, iar cu 5 kN/m² grinzile de 6 m citesc 0,95 cu profilul (Pass) și 0,9944 fără el (Fail).
 
-**Ne făcute.** Profilurile pentru oțel, lemn și zidărie ca date (acum numai betonul are profil); tabelul din interfață arată numele, eticheta și plafonul, nu toate cele 19 valori.
+**Oțelul și lemnul (07.12.2026, hotărârile 1410–1412).** Profilurile `SteelNdp` (`gammaM0`, `gammaM1`, `gammaM2`, `lambdaLt0` 0,2–0,4, `betaLt` 0,75–1, `ltbModification`, `interaction` A/B) și `TimberNdp` (`gammaMSolid`, `gammaMGlulam`, `kcr`, `instLimit`, `finLimit`, `snowDuration`), secțiunile `steelNdps` și `timberNdps`, numite de proiect în `steelNdp` și `timberNdp`; valorile proprii ale proiectului rămân peste profil. Secțiunea `timberClasses` dă clasele de lemn ale proiectului (o clasă a Lapin-ului schimbată sau una nouă, găsită după numele materialului). Tabelul `designChecks` dă utilizarea fiecărui element, cel mai solicitat primul.
+
+**Ne făcute.** Profilul zidăriei ca date; tabelul NDP beton din interfață arată numele, eticheta și plafonul, nu toate cele 19 valori (cele de oțel și lemn arată toate valorile).
 
 ## 13. Combinațiile configurabile (specificația, 20.11.2026)
 

@@ -582,3 +582,122 @@ export function ndpProblem(section: Section): string | null {
   }
   return null;
 }
+
+// ─── Steel and timber NDP profiles, timber classes (decisions 1410, 1411) ───
+
+/** A value a list section's item may set: a number within its bounds, or a yes/no; `choices` for one of a few texts. */
+export interface PackField { key: string; label: string; title: string; min?: number; max?: number; flag?: boolean; choices?: string[]; /** The value an empty cell takes. */ def?: number }
+
+/** A list section as the engine reads it: its list's key, the most items, the reserved names, its values, the item a new row starts as. */
+export interface PackListSpec {
+  section: string; list: 'profiles' | 'classes'; max: number; reserved: string[]; fields: PackField[];
+  /** The values a new row starts with (a timber class: C24's, so it reads at once). */
+  start: Record<string, number | boolean>; base: string;
+  /** Built-in names whose rows may leave values out (the built-in's are taken). */
+  builtins?: string[];
+}
+
+export interface PackListItem { name: string; label?: string; values?: Record<string, number | boolean | string | null> }
+
+/** EN 1993-1-1's NDPs a profile may set (the engine's SteelNdpRuleSection.Specs). */
+export const STEEL_NDP_SPEC: PackListSpec = {
+  section: 'steelNdps', list: 'profiles', max: 20, reserved: ['recommended'], base: 'office', start: {},
+  fields: [
+    { key: 'gammaM0', def: 1, label: 'γM0', title: 'Resistance of cross-sections (6.1); 1.0 recommended', min: 1, max: 1.5 },
+    { key: 'gammaM1', def: 1, label: 'γM1', title: 'Resistance of members to instability (6.1); 1.0 recommended', min: 1, max: 1.5 },
+    { key: 'gammaM2', def: 1.25, label: 'γM2', title: 'Net sections and connections (6.1); 1.25 recommended', min: 1, max: 1.5 },
+    { key: 'lambdaLt0', def: 0.4, label: 'λ̄LT,0', title: 'Lateral torsional buckling of rolled sections (6.3.2.3); 0.4 recommended, at most 0.4', min: 0.2, max: 0.4 },
+    { key: 'betaLt', def: 0.75, label: 'β', title: 'Lateral torsional buckling of rolled sections (6.3.2.3); 0.75 recommended, at least 0.75', min: 0.75, max: 1 },
+    { key: 'ltbModification', label: 'f', title: 'χLT modified by f for the moment\'s shape (6.3.2.3(2))', flag: true },
+  ],
+};
+
+/** EN 1995-1-1's NDPs (and the deflection limits) a profile may set (the engine's TimberNdpRuleSection.Specs). */
+export const TIMBER_NDP_SPEC: PackListSpec = {
+  section: 'timberNdps', list: 'profiles', max: 20, reserved: ['recommended'], base: 'office', start: {},
+  fields: [
+    { key: 'gammaMSolid', def: 1.3, label: 'γM solid', title: 'Solid timber (Table 2.3); 1.3 recommended', min: 1, max: 2 },
+    { key: 'gammaMGlulam', def: 1.25, label: 'γM glulam', title: 'Glued laminated timber (Table 2.3); 1.25 recommended', min: 1, max: 2 },
+    { key: 'kcr', def: 0.67, label: 'kcr', title: 'Cracks in shear (6.1.7); 0.67 recommended', min: 0.3, max: 1 },
+    { key: 'instLimit', def: 300, label: 'L/winst', title: 'The instantaneous deflection limit, the span over it (Table 7.2); 300 by default', min: 100, max: 1000 },
+    { key: 'finLimit', def: 250, label: 'L/wfin', title: 'The final deflection limit, the span over it (Table 7.2); 250 by default', min: 100, max: 1000 },
+  ],
+};
+
+/** A timber class's characteristic values (the engine's TimberClassRuleSection.Specs); a new row starts as C24 (EN 338:2016). */
+export const TIMBER_CLASS_SPEC: PackListSpec = {
+  section: 'timberClasses', list: 'classes', max: 40, reserved: [], base: 'class',
+  start: { fmk: 24, ft0k: 14.5, fc0k: 21, fvk: 4, e0mean: 11000, e005: 7400, rhok: 350, glulam: false },
+  builtins: ['C14', 'C16', 'C18', 'C20', 'C22', 'C24', 'C27', 'C30', 'GL24h', 'GL28h', 'GL30h', 'GL24c', 'GL28c', 'GL30c'],
+  fields: [
+    { key: 'fmk', label: 'fm,k', title: 'Bending strength (MPa)', min: 5, max: 80 },
+    { key: 'ft0k', label: 'ft,0,k', title: 'Tension parallel to the grain (MPa)', min: 2, max: 60 },
+    { key: 'fc0k', label: 'fc,0,k', title: 'Compression parallel to the grain (MPa)', min: 5, max: 60 },
+    { key: 'fvk', label: 'fv,k', title: 'Shear strength (MPa)', min: 0.5, max: 10 },
+    { key: 'e0mean', label: 'E0,mean', title: 'Mean modulus of elasticity parallel to the grain (MPa)', min: 3000, max: 25000 },
+    { key: 'e005', label: 'E0,05', title: 'Fifth percentile modulus of elasticity (MPa)', min: 2000, max: 22000 },
+    { key: 'rhok', label: 'ρk', title: 'Characteristic density (kg/m³)', min: 200, max: 900 },
+    { key: 'glulam', label: 'Glulam', title: 'Glued laminated: its γM, kh and βc are glulam\'s', flag: true },
+  ],
+};
+
+export function packItems(section: Section, spec: PackListSpec): PackListItem[] {
+  const items = (section as Record<string, unknown>)[spec.list];
+  return Array.isArray(items) ? (items as PackListItem[]) : [];
+}
+
+/** An item added with the first free name (office, office 2…; class, class 2…) and the spec's starting values. */
+export function addPackItem(section: Section, spec: PackListSpec): Section {
+  const items = packItems(section, spec);
+  if (items.length >= spec.max) return section;
+  const taken = new Set(items.map((p) => p.name.trim().toLowerCase()));
+  let name = spec.base;
+  for (let i = 2; taken.has(name); i++) name = `${spec.base} ${i}`;
+  return { ...section, [spec.list]: [...items, { name, label: '', values: { ...spec.start } }] };
+}
+
+/** An item changed by its place in the list; a value set to null is left out (the default again). */
+export function setPackItem(section: Section, spec: PackListSpec, at: number, patch: { name?: string; label?: string; value?: [string, number | boolean | null] }): Section {
+  return {
+    ...section,
+    [spec.list]: packItems(section, spec).map((p, i) => {
+      if (i !== at) return p;
+      const next: PackListItem = { ...p, ...(patch.name !== undefined ? { name: patch.name } : {}), ...(patch.label !== undefined ? { label: patch.label } : {}) };
+      if (patch.value) {
+        const [key, v] = patch.value;
+        const values = { ...(p.values ?? {}) };
+        if (v === null) delete values[key]; else values[key] = v;
+        next.values = values;
+      }
+      return next;
+    }),
+  };
+}
+
+export function removePackItem(section: Section, spec: PackListSpec, at: number): Section {
+  return { ...section, [spec.list]: packItems(section, spec).filter((_, i) => i !== at) };
+}
+
+/** The first thing the engine would refuse: a name empty, too long, twice or Lapin's own; a value outside its bounds; a new class missing a value. */
+export function packItemProblem(section: Section, spec: PackListSpec): string | null {
+  const names = new Set<string>();
+  for (const p of packItems(section, spec)) {
+    const name = p.name.trim();
+    if (!name) return 'A row needs a name';
+    if (name.length > 40) return `${name}: the name is at most 40 characters`;
+    if (spec.reserved.includes(name.toLowerCase())) return `“${name}” is Lapin's own profile: give the profile another name`;
+    if (names.has(name.toLowerCase())) return `${name}: the name is used twice`;
+    names.add(name.toLowerCase());
+    for (const f of spec.fields) {
+      const v = p.values?.[f.key];
+      if (v == null || f.flag) continue;
+      if (typeof v !== 'number' || !Number.isFinite(v) || v < (f.min ?? -Infinity) || v > (f.max ?? Infinity)) return `${name}: ${f.label} is between ${f.min} and ${f.max}`;
+    }
+    const builtin = (spec.builtins ?? []).some((b) => b.toLowerCase() === name.toLowerCase());
+    if (spec.list === 'classes' && !builtin) {
+      const missing = spec.fields.filter((f) => !f.flag && p.values?.[f.key] == null).map((f) => f.label);
+      if (missing.length > 0) return `${name}: a class Lapin does not ship gives all its values (${missing.join(', ')} missing)`;
+    }
+  }
+  return null;
+}

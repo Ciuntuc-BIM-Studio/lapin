@@ -8732,6 +8732,73 @@ export const scenes = [
     },
   },
   {
+    // Steel and timber NDP profiles, the project's timber classes and the design checks schedule (GitHub #26, decisions 1410–1412):
+    // a steel profile and a supplier's glulam class in the project's rules, the profile named under Design values of the project,
+    // and the members' utilisation as a schedule, the worst first.
+    id: 'analysis-member-ndps',
+    touches: ['core', 'structure', 'analysis', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      // The storey at ±0.00, 3 m high (the template has foundations below it): the columns' tops at 3 m.
+      const ground = (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey' && n.props.elevation === 0 && n.props.height === 3)?.id ?? await t.storey();
+      const steel = (await t.cmd('structure.createColumnType', { section: 'HEB 200', material: 'S235' })).id;
+      for (const x of [0, 6]) {
+        await t.cmd('structure.addColumn', { storeyId: ground, x, y: 0, typeId: steel });
+        await t.cmd('structure.addPadFooting', { storeyId: ground, x, y: 0 });
+      }
+      await t.cmd('analysis.defaultCases', {});
+      const cases = (await t.call('doc.query', { name: 'analysis.loads', args: {} })).cases;
+      for (const x of [0, 6]) {
+        await t.cmd('analysis.addPointLoad', { storeyId: ground, at: [x, 0], z: 3, value: 150, caseId: cases.find((c) => c.code === 'Q-A').id });
+        await t.cmd('analysis.addPointLoad', { storeyId: ground, at: [x, 0], z: 3, value: 4, direction: '+x', caseId: cases.find((c) => c.code === 'W').id });
+      }
+      const builtin = (await t.call('doc.query', { name: 'rules.list', args: {} })).items.find((i) => i.builtin);
+      const mine = (await t.cmd('rules.create', { from: builtin.id, name: 'Office rules', activate: true })).id;
+      await t.cmd('rules.update', { id: mine, section: 'steelNdps', values: { profiles: [{ name: 'office', label: 'Office steel', values: { gammaM1: 1.1 } }] } });
+      await t.cmd('rules.update', { id: mine, section: 'timberClasses', values: { classes: [{ name: 'GL32h', label: "Supplier's declaration", values: { fmk: 32, ft0k: 25.6, fc0k: 32, fvk: 3.5, e0mean: 14200, e005: 11800, rhok: 440, glulam: true } }] } });
+      await t.button('Manage', { exact: true });
+      await t.tool('manage.rules');
+      await page.waitForSelector('[data-dialog=rules]', { timeout: 10_000 });
+      await page.locator(`[data-rules-pack="${mine}"]`).click();
+      await page.locator('[data-rules-section=steelNdps]').click();
+      await t.until(async () => (await page.locator('[data-testid=rules-steelNdps] [data-pack-item=office]').count()) === 1, 'the Steel NDPs tab lists the office profile');
+      await t.wait(400);
+      await t.shot('rules-steel-ndps', { of: '[data-dialog=rules]', pad: 8 });
+      await page.locator('[data-rules-section=timberClasses]').click();
+      await t.until(async () => (await page.locator('[data-testid=rules-timberClasses] [data-pack-item=GL32h]').count()) === 1, 'the Timber classes tab lists the supplier\'s class');
+      await t.wait(400);
+      await t.shot('rules-timber-classes', { of: '[data-dialog=rules]', pad: 8 });
+      await t.ui({ dialog: null });
+      await t.cmd('analysis.setDesign', { steelNdp: 'office' });
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const checks = page.locator('[data-testid=analysis-checks]');
+      await t.until(async () => (await checks.locator('[data-testid=checks-members] tbody tr').count()) >= 2, 'the Checks section lists the columns', 120000);
+      const found = await t.call('doc.query', { name: 'analysis.checks', args: {} });
+      t.expect(found.notes.some((n) => n.includes('„Office steel” NDP profile')), 'the run says it takes the office profile');
+      t.expect(found.members.every((m) => m.utilisation > 0.2), `the columns carry their loads (${found.members.map((m) => `${m.governing?.name} ${m.utilisation}`).join(', ')})`);
+      const values = checks.locator('[data-testid=checks-design-values]');
+      await values.evaluate((e) => { e.open = true; e.scrollIntoView({ block: 'start' }); });
+      await t.wait(400);
+      t.expect(await values.locator('[data-testid=design-steelNdp]').inputValue() === 'office', 'Design values of the project names the steel profile');
+      t.expect(await values.locator('[data-testid=design-timberNdp]').count() === 1, 'and offers the timber profiles');
+      // The values laid out narrower, so the row wraps and the picture shows the NDP lists beside the others.
+      await values.evaluate((e) => { e.style.maxWidth = '1000px'; for (const r of e.querySelectorAll('.row.wrap')) { r.style.flexWrap = 'wrap'; r.style.overflow = 'visible'; } e.scrollIntoView({ block: 'start' }); });
+      await t.wait(400);
+      await tallShot(t, 'analysis-member-ndps', '[data-testid=checks-design-values]');
+      // The design checks schedule: a row per column, the worst first.
+      const kinds = await t.call('doc.query', { name: 'schedule.kinds', args: {} });
+      t.expect(kinds.some((k) => k.kind === 'designChecks'), 'Design checks is a kind of schedule');
+      await t.ui({ dialog: null });
+      const schedule = await t.cmd('architecture.createSchedule', { kind: 'designChecks' });
+      await t.ui({ view: 'schedule', scheduleId: schedule.id, keyPlan: false });
+      await t.until(async () => (await page.locator('.schedule-pane').innerText()).includes('SR EN 1993-1-1'), 'the schedule lists the columns with their clauses', 60000);
+      await t.wait(1000);
+      await t.shot('analysis-design-schedule', { of: '.schedule-pane', pad: 0 });
+    },
+  },
+  {
     // Decision 445: File → Preferences (grid and snaps), the snap menu, a UCS in a plan, the project's points in 3D.
     id: 'preferences',
     touches: ['core', 'drafting'],

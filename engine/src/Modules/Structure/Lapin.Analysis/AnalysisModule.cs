@@ -54,6 +54,12 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         r.Service<IRuleSection>(BestPracticeRuleSection.Instance);
         // A project's own EN 1992-1-1 NDP profiles as data (§12.13), like the loads and the climate.
         r.Service<IRuleSection>(NdpRuleSection.Instance);
+        // The steel and timber NDP profiles and the project's timber classes, as data (decisions 1410, 1411).
+        r.Service<IRuleSection>(SteelNdpRuleSection.Instance);
+        r.Service<IRuleSection>(TimberNdpRuleSection.Instance);
+        r.Service<IRuleSection>(TimberClassRuleSection.Instance);
+        // The checks' utilisation as a schedule, for the members' report on a sheet (decision 1412).
+        r.Service<IScheduleSource>(new Design.DesignSchedule());
         r.Service<IElementUpdate>(this);
         r.Service<IDeletion>(this);
         r.Service<IViewAnnotations>(this);

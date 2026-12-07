@@ -120,7 +120,11 @@ public sealed class DesignRun
             Notes.Add($"The project names the concrete NDP profile „{stored}”, which the rules in use do not list: the recommended values are taken.");
         if (ndp.Name != ConcreteNdp.RecommendedName)
             Notes.Add($"The concrete checks take the „{ndp.Label}” NDP profile (analysis.setDesign {ConcreteNdp.Key}).");
-        Run.SnowDuration = DesignSettings.Choice(project, "snowDuration", DesignSettings.SnowDurations);
+        _steelNdp = DesignSettings.SteelProfile(m, project);
+        _timberNdp = DesignSettings.TimberProfile(m, project);
+        ProfileNotes(project, SteelNdp.Key, "steel", SteelNdp.NamesFor(m), _steelNdp.Name, _steelNdp.Label, SteelNdp.RecommendedName);
+        ProfileNotes(project, TimberNdp.Key, "timber", TimberNdp.NamesFor(m), _timberNdp.Name, _timberNdp.Label, TimberNdp.RecommendedName);
+        Run.SnowDuration = DesignSettings.SnowDuration(project, _timberNdp);
         StandardNotes(m, project);
         try { Bars(m, project); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
@@ -129,6 +133,18 @@ public sealed class DesignRun
         try { Practices(m); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
         Ms = sw.Elapsed.TotalMilliseconds;
+    }
+
+    SteelNdp _steelNdp = SteelNdp.RecommendedProfile;
+    TimberNdp _timberNdp = TimberNdp.RecommendedProfile;
+
+    /// <summary>What the run says of a material's NDP profile (decision 1410): one the rules no longer list, and one not the recommended.</summary>
+    void ProfileNotes(JsonObject? project, string key, string material, string[] names, string name, string label, string recommended)
+    {
+        if (project?[key] is JsonValue nv && nv.TryGetValue<string>(out var named) && named.Trim() is { Length: > 0 } stored && !names.Contains(stored, StringComparer.Ordinal))
+            Notes.Add($"The project names the {material} NDP profile „{stored}”, which the rules in use do not list: the recommended values are taken.");
+        if (name != recommended)
+            Notes.Add($"The {material} checks take the „{label}” NDP profile (analysis.setDesign {key}).");
     }
 
     /// <summary>
@@ -267,9 +283,10 @@ public sealed class DesignRun
                     }
                     var member = new SteelMember(shape, props, fy.Value, es.Value, l, lcrY, lcrZ, llt)
                     {
-                        G = StructuralMaterials.ShearModulus(mm.Mat, es.Value, out _), LengthsSource = lengths, Method = DesignSettings.Choice(project, "steelInteraction", DesignSettings.SteelMethods),
-                        GammaM0 = DesignSettings.Num(project, "gammaM0") ?? SteelDesign.GammaM0, GammaM1 = DesignSettings.Num(project, "gammaM1") ?? SteelDesign.GammaM1,
-                        GammaM2 = DesignSettings.Num(project, "gammaM2") ?? SteelDesign.GammaM2, BySet = bySet,
+                        G = StructuralMaterials.ShearModulus(mm.Mat, es.Value, out _), LengthsSource = lengths, Method = DesignSettings.SteelMethod(project, _steelNdp),
+                        GammaM0 = DesignSettings.Num(project, "gammaM0") ?? _steelNdp.GammaM0, GammaM1 = DesignSettings.Num(project, "gammaM1") ?? _steelNdp.GammaM1,
+                        GammaM2 = DesignSettings.Num(project, "gammaM2") ?? _steelNdp.GammaM2, BySet = bySet,
+                        LambdaLt0 = _steelNdp.LambdaLt0, BetaLt = _steelNdp.BetaLt, LtbModification = _steelNdp.LtbModification,
                     };
                     checks = SteelDesign.Check(member, sets);
                     break;
@@ -305,15 +322,17 @@ public sealed class DesignRun
                 default:
                 {
                     if (shape.Kind != "rectangle") { notes.Add($"A „{shape.Kind}” timber section: only rectangles are checked."); checks = []; break; }
-                    var tc = TimberDesign.Find(mm.Mat.Grade);
-                    if (tc == null) { notes.Add("No strength class (C24, GL24h…) in the material's name: not checked."); checks = []; break; }
+                    var tc = TimberDesign.Find(m, mm.Mat.Grade, mm.Mat.Name);
+                    if (tc == null) { notes.Add("No strength class (C24, GL24h…) in the material's name, nor one of the project's rules (Manage → Rules → Timber classes): not checked."); checks = []; break; }
+                    if (!TimberDesign.Classes.Contains(tc)) notes.Add($"Strength class {tc.Name}: the project's own values ({tc.Source}), indicative: fm,k {Checks.F(tc.Fmk, "0.##")}, fc,0,k {Checks.F(tc.Fc0k, "0.##")}, fv,k {Checks.F(tc.Fvk, "0.##")}, E0,05 {Checks.F(tc.E005, "0")} MPa.");
                     var sc = (int)(DesignSettings.Num(own, "serviceClass") ?? serviceDefault);
                     var lef = DesignSettings.Num(own, "llt");
                     var tm = new TimberMember(shape.Width, shape.Depth, l, tc, sc, lcrY, lcrZ, restrained && lef == null ? 0 : lef)
                     {
                         LengthsSource = lengths, Cantilever = cantilever, BySet = bySet,
-                        InstLimit = DesignSettings.Num(own, "timberInst") ?? DesignSettings.Num(project, "timberInst") ?? TimberDesign.InstLimit,
-                        FinLimit = DesignSettings.Num(own, "timberFin") ?? DesignSettings.Num(project, "timberFin") ?? TimberDesign.FinLimit,
+                        InstLimit = DesignSettings.Num(own, "timberInst") ?? DesignSettings.Num(project, "timberInst") ?? _timberNdp.InstLimit,
+                        FinLimit = DesignSettings.Num(own, "timberFin") ?? DesignSettings.Num(project, "timberFin") ?? _timberNdp.FinLimit,
+                        GammaM = _timberNdp.GammaM(tc), Kcr = _timberNdp.Kcr,
                     };
                     checks = TimberDesign.Check(tm, sets);
                     var snow = Run.SnowDuration;

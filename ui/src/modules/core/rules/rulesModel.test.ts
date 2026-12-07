@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addNdpProfile, ndpProblem, ndpProfiles, removeNdpProfile, setNdpProfile,
+  STEEL_NDP_SPEC, TIMBER_CLASS_SPEC, TIMBER_NDP_SPEC, addPackItem, packItemProblem, packItems, removePackItem, setPackItem,
   addBestPractice, addStairSet, addStep, addSteel, bestPracticeItems, bestPracticeProblem, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel,
   setBestPractice, setPitch, setStairValue, setStep, stairProblem, stepsProblem, findingsByModule, packReadFor,
 } from './rulesModel';
@@ -281,5 +282,35 @@ describe('a steel\'s own symbol, fyk and ductility (docs/plan-national-packs.md 
     expect(d.steelInfo).toBeUndefined();
     expect(d.steels).toEqual(['SD40']);
     expect(setSteelInfo(rebar, 'SD40', { fyk: null }).steelInfo).toBeUndefined();
+  });
+});
+
+describe('steel and timber NDP profiles, timber classes (decisions 1410, 1411)', () => {
+  it('adds a profile with a free name, sets and clears a value, and removes it', () => {
+    const one = addPackItem({}, STEEL_NDP_SPEC);
+    expect(packItems(one, STEEL_NDP_SPEC)).toEqual([{ name: 'office', label: '', values: {} }]);
+    expect(packItems(addPackItem(one, STEEL_NDP_SPEC), STEEL_NDP_SPEC).map((p) => p.name)).toEqual(['office', 'office 2']);
+    const set = setPackItem(one, STEEL_NDP_SPEC, 0, { value: ['gammaM1', 1.1] });
+    expect(packItems(set, STEEL_NDP_SPEC)[0].values).toEqual({ gammaM1: 1.1 });
+    expect(packItems(setPackItem(set, STEEL_NDP_SPEC, 0, { value: ['gammaM1', null] }), STEEL_NDP_SPEC)[0].values).toEqual({});
+    expect(removePackItem(set, STEEL_NDP_SPEC, 0)).toEqual({ profiles: [] });
+  });
+  it('says what the engine would refuse before sending it', () => {
+    const one = addPackItem({}, TIMBER_NDP_SPEC);
+    expect(packItemProblem(one, TIMBER_NDP_SPEC)).toBeNull();
+    expect(packItemProblem(setPackItem(one, TIMBER_NDP_SPEC, 0, { name: 'recommended' }), TIMBER_NDP_SPEC)).toContain("Lapin's own");
+    expect(packItemProblem(setPackItem(one, TIMBER_NDP_SPEC, 0, { value: ['kcr', 0.1] }), TIMBER_NDP_SPEC)).toContain('between 0.3 and 1');
+    expect(packItemProblem(setPackItem(one, STEEL_NDP_SPEC, 0, { value: ['lambdaLt0', 0.5] }), STEEL_NDP_SPEC)).toContain('between 0.2 and 0.4');
+    expect(packItemProblem({ profiles: [{ name: 'a' }, { name: 'A' }] }, TIMBER_NDP_SPEC)).toContain('used twice');
+  });
+  it('starts a timber class as C24 and wants every value of a class Lapin does not ship', () => {
+    const one = addPackItem({}, TIMBER_CLASS_SPEC);
+    expect(packItems(one, TIMBER_CLASS_SPEC)[0]).toMatchObject({ name: 'class', values: { fmk: 24, e005: 7400, glulam: false } });
+    expect(packItemProblem(one, TIMBER_CLASS_SPEC)).toBeNull();
+    const cleared = setPackItem(one, TIMBER_CLASS_SPEC, 0, { value: ['fvk', null] });
+    expect(packItemProblem(cleared, TIMBER_CLASS_SPEC)).toContain('fv,k missing');
+    // A class of Lapin's name takes Lapin's values for those left out.
+    expect(packItemProblem({ classes: [{ name: 'C24', values: { fmk: 22 } }] }, TIMBER_CLASS_SPEC)).toBeNull();
+    expect(packItemProblem({ classes: [{ name: 'C24', values: { fmk: 500 } }] }, TIMBER_CLASS_SPEC)).toContain('between 5 and 80');
   });
 });
