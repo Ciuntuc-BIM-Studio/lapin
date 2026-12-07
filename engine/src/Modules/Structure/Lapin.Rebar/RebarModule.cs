@@ -165,7 +165,7 @@ public static class Rebars
 
     /// <summary>The partitions the model's bars are in, sorted ("" first when some bars have none).</summary>
     public static List<string> Partitions(IModelView m) =>
-        [.. m.OfClass(Class).Concat(m.OfClass(RunClass)).Concat(m.OfClass(RebarSets.Class)).Select(Partition)
+        [.. m.OfClass(Class).Concat(m.OfClass(RunClass)).Concat(m.OfClass(RebarSets.Class)).Concat(FreeBars.Of(m)).Select(Partition)
             .Concat(m.OfClass(IfcClass.BeamType).Concat(m.OfClass(IfcClass.ColumnType)).Where(t => StirrupSpec.Of(t) is { Enabled: true }).Select(t => t.Str(StirrupsPartitionKey)?.Trim() ?? ""))
             .Concat(m.OfClass(IfcClass.ColumnType).Where(t => ColumnBarsSpec.Of(t) is { Enabled: true }).Select(t => t.Str(ColumnBarsPartitionKey)?.Trim() ?? ""))
             .Concat(m.OfClass(IfcClass.PileType).Where(t => PileBarsSpec.Of(t) is { Enabled: true }).Select(t => t.Str(ColumnBarsPartitionKey)?.Trim() ?? ""))
@@ -197,6 +197,8 @@ public sealed class RebarSchedule : IScheduleSource
         public string MarkText { get; init; } = "";
         /// <summary>What the schedule writes and groups by.</summary>
         public string Written => MarkText.Length > 0 ? MarkText : Mark.ToString(CultureInfo.InvariantCulture);
+        /// <summary>What the schedule's note says of these bars when nothing conflicts (a free bar's developed length, decision 928); "" none.</summary>
+        public string Note { get; init; } = "";
         /// <summary>The mark's letters (its prefix and pattern without the number): what sorts R before U, then the number.</summary>
         public string Letters => new([.. Written.Where(c => !char.IsDigit(c))]);
     }
@@ -223,6 +225,16 @@ public sealed class RebarSchedule : IScheduleSource
             var s = Rebars.SpecOf(e);
             var (_, positions, _, _) = Rebars.RunOf(e, s);
             o.Add((e, new Entry(Rebars.Mark(e), s.Diameter, RebarShapes.Def(s.Shape).Label, positions.Count * Rebars.Count(e), RebarShapes.Length(s), Partition: Rebars.Partition(e)) { MarkText = RebarMarks.TextOf(st, e) }));
+        }
+        // The free bars in the model (decision 928): their nominal length, the developed one and what fabrication cannot hold noted.
+        foreach (var e in FreeBars.Of(m))
+        {
+            if (e.Bool("excludeSchedule")) continue;
+            FreeBarShape shape;
+            try { shape = FreeBars.ShapeOf(m, e); } catch (CommandException) { continue; }
+            var (count, length, developed, _) = FreeBars.Totals(m, e, shape);
+            o.Add((e, new Entry(Rebars.Mark(e), e.NumOrNull("diameter") ?? 0.012, FreeBars.LabelOf(shape.Code), count, length, Partition: Rebars.Partition(e))
+                { MarkText = RebarMarks.TextOf(st, e), Note = FreeBars.NoteOf(shape, developed, RebarSettings.Of(m).Notation) }));
         }
         // The sets (decision 730): one entry per length their bars come in, under the set's mark.
         o.AddRange(RebarSets.Owned(m, st, geometry));
@@ -324,7 +336,7 @@ public sealed class RebarSchedule : IScheduleSource
             var conflict = g.Any(x => Math.Abs(x.Diameter - first.Diameter) > 1e-9 || Math.Abs(x.Length - first.Length) > 0.0005);
             var total = g.Sum(x => x.Count * x.Length);
             var mass = g.Sum(x => x.Count * x.Length * RebarShapes.MassPerMetre(x.Diameter));
-            rows.Add(Row(part, g.Key.Written, N(first.Diameter * 1000, 3), first.Shape, count.ToString(CultureInfo.InvariantCulture), N(first.Length), N(total), N(mass), conflict ? differs : ""));
+            rows.Add(Row(part, g.Key.Written, N(first.Diameter * 1000, 3), first.Shape, count.ToString(CultureInfo.InvariantCulture), N(first.Length), N(total), N(mass), conflict ? differs : first.Note));
             var d = (int)Math.Round(first.Diameter * 1000);
             byDia[d] = byDia.TryGetValue(d, out var acc) ? (acc.Length + total, acc.Mass + mass) : (total, mass);
             totalMass += mass;
@@ -432,6 +444,8 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         r.Service<ISplitFollower>(new RebarParts());
         r.Service<IScheduleSource>(new RebarSchedule());
         RebarSchedule.RegisterTemplate(r);
+        // Free-form bars in the model, IfcReinforcingBar with an editable 3D centreline (decision 928, GitHub #169).
+        FreeBars.Register(r);
 
         // A bar on a view: {viewId, shape, at: [x, y], params?: {key: m}, vertices?, diameter?, mark?, count?, rotation?, mirrorX?, mirrorY?, hooks?: {start?: {angle, length, flip}, end?}, view?, steel?, layer?, array?, excludeSchedule?}.
         r.Command("add", "Bar", (ctx, a) =>

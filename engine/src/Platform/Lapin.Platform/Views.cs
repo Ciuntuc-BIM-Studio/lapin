@@ -624,6 +624,8 @@ public static class Views
             var stored = StoredBodies.Has(e);
             // A linked or imported model's bars: thousands of small cuts, drawn only in a fine view.
             if (stored && building < PlanDetail.Lod400 && ReferenceLayers.CategoryOf(e) == "rebar") continue;
+            // The project's own bars in the model (free-form bars, decision 928): from LOD 300.
+            if (!stored && building < PlanDetail.Lod300 && e.Class == "IfcReinforcingBar") continue;
             // Connections (steel nodes, fasteners) from LOD 350.
             if (building < PlanDetail.Lod350 && ReferenceLayers.CategoryOf(e) == "steelConnections") continue;
             // LOD 400 draws a member's real section, its root fillets and sloping flanges (decision 415); every lower level the light one.

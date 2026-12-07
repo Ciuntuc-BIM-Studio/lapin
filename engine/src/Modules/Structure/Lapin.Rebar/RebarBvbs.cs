@@ -112,12 +112,33 @@ public static class RebarBvbs
             for (var i = 0; i < pieces.Count; i++)
                 o.Add((pieces.Count > 1 ? mark + (char)('a' + Math.Min(i, 25)) : mark, Rebars.Mark(e), pieces[i].Spec, pieces[i].Count, e));
         }
+        // The free bars lying in a plane (decision 928), as 2D bars in it; those bent in 3D cannot be written as BF2D (FreeIn3d).
+        foreach (var e in FreeBars.Of(m).Where(e => !e.Bool("excludeSchedule")))
+        {
+            FreeBarShape shape;
+            try { shape = FreeBars.ShapeOf(m, e); } catch (CommandException) { continue; }
+            if (FreeBars.Flat(e, shape) is { } flat) o.Add((RebarMarks.TextOf(st, e), Rebars.Mark(e), flat, FreeBars.Offsets(e, shape).Count, e));
+        }
         return [.. o.GroupBy(x => x.Mark).OrderBy(g => new string([.. g.Key.Where(c => !char.IsDigit(c))]), StringComparer.Ordinal).ThenBy(g => g.First().No).ThenBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => (g.Key, g.First().Spec, g.Sum(x => x.Count), g.First().First))];
     }
 
+    /// <summary>The free bars bent in 3D (decision 928): what BF2D cannot hold, scheduled with their nominal length and no dimensions.</summary>
+    static List<(string Mark, double Diameter, int Count, double Length)> FreeIn3d(IModelView m)
+    {
+        var st = RebarSettings.Of(m);
+        var o = new List<(string, double, int, double)>();
+        foreach (var e in FreeBars.Of(m).Where(e => !e.Bool("excludeSchedule")))
+        {
+            FreeBarShape shape;
+            try { shape = FreeBars.ShapeOf(m, e); } catch (CommandException) { continue; }
+            if (!shape.Planar) o.Add((RebarMarks.TextOf(st, e), e.NumOrNull("diameter") ?? 0.012, FreeBars.Offsets(e, shape).Count, shape.NominalLength));
+        }
+        return o;
+    }
+
     static string CodeOf(RebarSpec s, Entity e) =>
-        e.Attrs["shapeDef"] is JsonObject d ? $"{(string?)d["standard"]} {(string?)d["code"]}".Trim() : s.Shape;
+        FreeBars.Is(e) ? FreeBars.CodeOf(e) : e.Attrs["shapeDef"] is JsonObject d ? $"{(string?)d["standard"]} {(string?)d["code"]}".Trim() : s.Shape;
 
     public static void Register(IModuleRegistry r)
     {
@@ -137,6 +158,13 @@ public static class RebarBvbs
                 var row = new JsonArray((JsonNode)mark, (JsonNode)Math.Round(s.Diameter * 1000), (JsonNode)CodeOf(s, first));
                 for (var i = 0; i < dims.Count; i++) row.Add((JsonNode?)(i < d.Count ? d[i].Mm : null));
                 row.Add((JsonNode)count); row.Add((JsonNode)Math.Round(len, 3)); row.Add((JsonNode)Math.Round(len * count, 3)); row.Add((JsonNode)Math.Round(len * count * RebarShapes.MassPerMetre(s.Diameter), 2));
+                rows.Add((JsonNode)row);
+            }
+            foreach (var (mark, dia, count, len) in FreeIn3d(q.Model))
+            {
+                var row = new JsonArray((JsonNode)mark, (JsonNode)Math.Round(dia * 1000), (JsonNode)"free");
+                for (var i = 0; i < dims.Count; i++) row.Add((JsonNode?)null);
+                row.Add((JsonNode)count); row.Add((JsonNode)Math.Round(len, 3)); row.Add((JsonNode)Math.Round(len * count, 3)); row.Add((JsonNode)Math.Round(len * count * RebarShapes.MassPerMetre(dia), 2));
                 rows.Add((JsonNode)row);
             }
             return new JsonObject
@@ -160,8 +188,12 @@ public static class RebarBvbs
                 count++;
             }
             var laid = TypeStirrups.Entries(m).Count() + ColumnBars.Entries(m).Count() + PileBars.Entries(m).Count();
-            if (count == 0) throw new CommandException(laid > 0 ? "Only bars laid by types: they have no drawn shape to write." : "There are no bars to write.");
-            return new JsonObject { ["text"] = sb.ToString(), ["file"] = (Clean(project) is { Length: > 0 } p ? p : "bars") + ".abs", ["records"] = count, ["leftOut"] = laid };
+            var in3d = FreeIn3d(m).Count;
+            if (count == 0) throw new CommandException(laid > 0 ? "Only bars laid by types: they have no drawn shape to write." : in3d > 0 ? "Only bars bent in 3D: BF2D cannot hold them." : "There are no bars to write.");
+            var result = new JsonObject { ["text"] = sb.ToString(), ["file"] = (Clean(project) is { Length: > 0 } p ? p : "bars") + ".abs", ["records"] = count, ["leftOut"] = laid };
+            // Free bars bent in 3D (decision 928): not in the file, said so.
+            if (in3d > 0) result["leftOut3d"] = in3d;
+            return result;
         });
     }
 }

@@ -1011,6 +1011,8 @@ public static partial class IfcExport
         {
             if (e.Class == IfcClass.Space) { Space(e); return; }
             if (written.ContainsKey(e.Id)) return;
+            // A reinforcing bar of a module's own (a free-form bar, decision 928): swept disks along its centrelines.
+            if (e.Attrs[IfcSource.Key] == null && s.Catalog.All<IIfcReinforcingBars>().Select(x => x.BarOf(m, e)).FirstOrDefault(x => x != null) is { } rebar) { ReinforcingBar(e, rebar); return; }
             var geo = prepared ?? s.Geometry(e.Id, new GeometryOptions(CutOpenings: false));
             var parts = geo?.Parts.Where(p => p.Solid.Faces.Length > 0).ToList() ?? [];
             // What an element hosts that is an element of its own (a wall sweep, decision 297) says its host, so an import puts it back on it.
@@ -1323,6 +1325,79 @@ public static partial class IfcExport
             var list = f.Add("IFCCARTESIANPOINTLIST2D", L(pts.Select(p => L(new[] { R(p.X), R(p.Y) }))), Null);
             return f.Add("IFCSHAPEREPRESENTATION", axis, S("Axis"), S("Curve2D"), L(new[] { f.Add("IFCINDEXEDPOLYCURVE", list, L(segments), False) }));
         }
+
+        /// <summary>
+        /// A module's reinforcing bar (<see cref="IIfcReinforcingBars"/>, decision 928, GitHub #169): an IfcReinforcingBar in its storey whose
+        /// Body (AdvancedSweptSolid) is an IfcSweptDiskSolid of the bar's radius along each bar of its set, the directrix an IfcIndexedPolyCurve
+        /// of its points (storey-local) with IfcLineIndex and IfcArcIndex segments, its Axis (Curve3D) the control polygon; its steel grade,
+        /// diameter, cross-section area, one bar's length, its predefined type and surface; an IfcReinforcingBarType per mark and Ø with its
+        /// bending shape code, its steel an IfcMaterial; its property sets (Lapin_Intent with them) and quantities as any element's.
+        /// </summary>
+        void ReinforcingBar(Entity e, IfcReinforcingBarShape bar)
+        {
+            var storey = Spatial.StoreyOf(m, e.Id);
+            var (spatial, relTo, z0) = storey != null && storeyRef.TryGetValue(storey.Id, out var sr) ? (sr, storeyPlace[storey.Id], storeyZ[storey.Id]) : (siteRef, sitePlace, 0.0);
+            string Xyz(Vec3 p) => L(new[] { R(p.X), R(p.Y), R(p.Z - z0) });
+            var style = Style(bar.Color);
+            var items = new List<string>();
+            foreach (var pieces in bar.Directrices)
+            {
+                if (pieces.Count == 0) continue;
+                var pts = new List<Vec3> { pieces[0].Start };
+                var segments = new List<string>();
+                foreach (var piece in pieces)
+                {
+                    var from = pts.Count;
+                    if (piece.Mid is { } mid)
+                    {
+                        pts.Add(mid);
+                        pts.Add(piece.End);
+                        segments.Add(Typed("IFCARCINDEX", L(new[] { from, from + 1, from + 2 })));
+                    }
+                    else
+                    {
+                        pts.Add(piece.End);
+                        segments.Add(Typed("IFCLINEINDEX", L(new[] { from, from + 1 })));
+                    }
+                }
+                var list = f.Add("IFCCARTESIANPOINTLIST3D", L(pts.Select(Xyz)), Null);
+                var directrix = f.Add("IFCINDEXEDPOLYCURVE", list, L(segments), False);
+                var solid = f.Add("IFCSWEPTDISKSOLID", directrix, R(bar.Radius), Null, Null, Null);
+                f.Add("IFCSTYLEDITEM", solid, L(new[] { style }), Null);
+                items.Add(solid);
+            }
+            var reps = new List<string>();
+            if (items.Count > 0) reps.Add(f.Add("IFCSHAPEREPRESENTATION", body, S("Body"), S("AdvancedSweptSolid"), L(items)));
+            if (bar.Axis.Count >= 2)
+                reps.Add(f.Add("IFCSHAPEREPRESENTATION", axis, S("Axis"), S("Curve3D"), L(new[] { f.Add("IFCPOLYLINE", L(bar.Axis.Select(p => f.Add("IFCCARTESIANPOINT", Xyz(p))).ToArray())) })));
+            var shape = reps.Count > 0 ? f.Add("IFCPRODUCTDEFINITIONSHAPE", Null, Null, L(reps)) : Null;
+            var place = Place(relTo, 0);
+            var kind = new Kind("IfcReinforcingBar", bar.Predefined, null);
+            var tag = e.Str("mark") is { Length: > 0 } ownMark ? ownMark : bar.TypeName is { Length: > 0 } mk ? mk : e.Id;
+            var entity = f.Add("IFCREINFORCINGBAR", Gid(e.Id), Null, S(e.Name), Null, Null, place, shape, S(tag), S(bar.SteelGrade), Opt(bar.NominalDiameter), Opt(bar.CrossSectionArea), Opt(bar.BarLength), E(bar.Predefined), E(bar.Surface));
+            written[e.Id] = entity;
+            placeOf[e.Id] = (place, z0);
+            Contain(spatial, entity);
+            Elements++;
+            var typeKey = "rebar-type:" + bar.TypeKey;
+            if (!types.TryGetValue(typeKey, out var t))
+            {
+                var typeRef = f.Add("IFCREINFORCINGBARTYPE", Gid("lapin-rebar-type", bar.TypeKey), Null, S(bar.TypeName), Null, Null, Null, Null, Null, Null, E(bar.Predefined),
+                    Opt(bar.NominalDiameter), Opt(bar.CrossSectionArea), Null, E(bar.Surface), S(bar.BendingShapeCode), Null);
+                t = types[typeKey] = (typeRef, []);
+            }
+            t.Occurrences.Add(entity);
+            if (bar.SteelGrade is { Length: > 0 } grade)
+            {
+                if (!rebarSteels.TryGetValue(grade, out var steel)) rebarSteels[grade] = steel = (f.Add("IFCMATERIAL", S(grade), Null, S("Steel")), []);
+                steel.Bars.Add(entity);
+            }
+            Properties(e, kind, entity, null);
+            Quantities(e, entity, false);
+        }
+
+        /// <summary>The reinforcing bars' steels (<see cref="ReinforcingBar"/>): each an IfcMaterial associated with its bars once all are written.</summary>
+        readonly Dictionary<string, (string Material, List<string> Bars)> rebarSteels = [];
 
         /// <summary>
         /// An element with no body that is a curve in space (a feature line, T2): an IfcAnnotation in its storey, its curves as the Axis
@@ -3234,6 +3309,7 @@ public static partial class IfcExport
                 ComponentSet(g, group);
             }
             foreach (var (typeId, t) in types) f.Add("IFCRELDEFINESBYTYPE", Gid(typeId, "defines"), Null, Null, Null, L(t.Occurrences), t.Ref);
+            foreach (var (grade, steel) in rebarSteels) f.Add("IFCRELASSOCIATESMATERIAL", Gid("lapin-rebar-steel", grade), Null, Null, Null, L(steel.Bars), steel.Material);
             foreach (var (materialId, list) in materialUses) f.Add("IFCRELASSOCIATESMATERIAL", Gid(materialId, "associates"), Null, Null, Null, L(list), Material(materialId));
             foreach (var (set, gid, users) in constituentSets.Values) f.Add("IFCRELASSOCIATESMATERIAL", gid, Null, Null, Null, L(users), set);
             Classified();

@@ -179,3 +179,24 @@ public interface IIfcAnnotationCurves
 {
     IfcAnnotationCurve? CurveOf(IModelView model, Entity element);
 }
+
+/// <summary>A piece of a bar's centreline (world metres): a straight piece from <see cref="Start"/> to <see cref="End"/>, or, with <see cref="Mid"/>, an arc through it.</summary>
+public sealed record IfcCurvePiece(Vec3 Start, Vec3 End, Vec3? Mid = null);
+
+/// <summary>
+/// A reinforcing bar of a module's own (a free-form bar, decision 928, GitHub #169) as IFC writes it: an IfcReinforcingBar whose body is
+/// one IfcSweptDiskSolid of <see cref="Radius"/> along each of <see cref="Directrices"/> (one per bar of its set; IFC4 an
+/// IfcIndexedPolyCurve of lines and arcs), its control polygon <see cref="Axis"/> as the Axis representation (Curve3D), its
+/// attributes (SteelGrade, NominalDiameter, CrossSectionArea, BarLength one bar's, PredefinedType, BarSurface) and an
+/// IfcReinforcingBarType per <see cref="TypeKey"/> (named <see cref="TypeName"/>, with its BendingShapeCode). Lapin_Intent goes with it,
+/// so Lapin reads it back as the bar it was.
+/// </summary>
+public sealed record IfcReinforcingBarShape(IReadOnlyList<IReadOnlyList<IfcCurvePiece>> Directrices, double Radius, IReadOnlyList<Vec3> Axis,
+    double NominalDiameter, double CrossSectionArea, double BarLength, string? SteelGrade, string Predefined, string Surface,
+    string TypeKey, string TypeName, string? BendingShapeCode, string Color);
+
+/// <summary>The module's elements written as reinforcing bars with swept-disk bodies (<see cref="IfcReinforcingBarShape"/>); null for the others.</summary>
+public interface IIfcReinforcingBars
+{
+    IfcReinforcingBarShape? BarOf(IModelView model, Entity element);
+}

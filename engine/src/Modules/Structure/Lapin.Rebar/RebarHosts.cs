@@ -30,6 +30,13 @@ sealed class RebarHosts : IDeletionFollowers
             }
             ctx.Replace(bar.With(attrs: attrs));
         }
+        // A free bar (decision 928) lets its host go and stays where it is.
+        foreach (var bar in FreeBars.Of(m).Where(b => b.Str("host") is { } h && deleting.Contains(h) && !deleting.Contains(b.Id)).ToList())
+        {
+            var attrs = bar.CloneAttrs();
+            attrs.Remove("host");
+            ctx.Replace(bar.With(attrs: attrs));
+        }
     }
 }
 

@@ -39,7 +39,7 @@ public static class RebarMarks
     public static string PrefixOf(RebarSettings st, Entity e) =>
         e.Str(PrefixKey) is { } own ? own.Trim() : PrefixOf(st, GroupOf(ShapeOf(e)));
 
-    static string? ShapeOf(Entity e) => e.Str("shape") ?? (e.Class == RebarSets.Class ? "straight" : null);
+    static string? ShapeOf(Entity e) => e.Str("shape") ?? (e.Class == RebarSets.Class ? "straight" : FreeBars.Is(e) ? FreeBars.CodeOf(e) : null);
 
     /// <summary>The text of a mark: the pattern with its tokens filled ("" for no mark).</summary>
     public static string Text(RebarSettings st, string prefix, int n, string partition = "", double diameter = 0, string shape = "")
@@ -107,7 +107,7 @@ public static class RebarMarks
     /// </summary>
     public static IEnumerable<int> Held(IModelView m, RebarSettings st, string partition, string prefix)
     {
-        foreach (var e in m.OfClass(Rebars.Class).Concat(m.OfClass(Rebars.RunClass)).Concat(m.OfClass(RebarSets.Class)))
+        foreach (var e in m.OfClass(Rebars.Class).Concat(m.OfClass(Rebars.RunClass)).Concat(m.OfClass(RebarSets.Class)).Concat(FreeBars.Of(m)))
             if (Rebars.Partition(e) == partition && PrefixOf(st, e) == prefix) yield return Rebars.Mark(e);
         if (PrefixOf(st, "stirrup") == prefix) { yield return TypeStirrups.HighestMark(m, partition); yield return PileBars.HighestMark(m, partition, true); }
         if (PrefixOf(st, "straight") == prefix) { yield return ColumnBars.HighestMark(m, partition); yield return PileBars.HighestMark(m, partition, false); }
@@ -124,7 +124,7 @@ public static class RebarMarks
         var st = RebarSettings.Of(m);
         var changed = 0;
         // A bar's copy in another view shares its original's mark, and keeps sharing it.
-        var all = m.OfClass(Rebars.Class).Concat(m.OfClass(Rebars.RunClass)).Concat(m.OfClass(RebarSets.Class)).ToList();
+        var all = m.OfClass(Rebars.Class).Concat(m.OfClass(Rebars.RunClass)).Concat(m.OfClass(RebarSets.Class)).Concat(FreeBars.Of(m)).ToList();
         foreach (var g in all.GroupBy(e => (Part: Rebars.Partition(e), Prefix: PrefixOf(st, e))))
         {
             if (partition != null && g.Key.Part != partition.Trim()) continue;
