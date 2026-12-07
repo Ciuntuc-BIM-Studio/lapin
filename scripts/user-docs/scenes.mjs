@@ -745,6 +745,8 @@ export const scenes = [
       await t.button('Architecture', { exact: true });
       await t.shot('ribbon-architecture', { of: '.topbar', pad: 0 });
       // Drawn as a user draws: WA, a click at each corner, the next one following the mouse (corners kept below the live-input box that opens at the top of the plan).
+      // The key plan put aside while drawing: the last corner lies under it.
+      await t.ui({ keyPlan: false });
       await t.keys('w', 'a');
       for (const [x, y] of [[-1, -1], [8, -1], [8, 3]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(250); }
       const [mx, my] = await t.planPoint(2, 3);
@@ -756,6 +758,7 @@ export const scenes = [
       // And the top of the walls drawn (the forum's topic #45): as the type, the storey above, a storey, or a height.
       t.expect(await t.page.locator('[data-testid=wall-tool-top]').count() > 0, 'the Wall tool offers the top of the walls it draws');
       await t.keys('Escape', 'Escape');
+      await t.ui({ keyPlan: true });
       const walls = (await t.nodes()).filter((n) => n.type === 'IfcWall');
       t.expect(walls.length === 2, `two walls drawn, found ${walls.length}`);
       // A selected wall: its grips, and the properties panel.
@@ -6887,12 +6890,16 @@ export const scenes = [
       await t.wait(400);
       await t.shot('ceiling-grid-origin', { of: '.plan-svg', pad: 0 });
       // Back: centred and laid as the type turns it.
-      await t.page.locator('[data-action=ceiling-grid-centre]').click();
+      // No field left in edit (a field's blur commits what it holds, which would put the turn back after the click).
+      await t.page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
       await t.wait(600);
+      await t.page.locator('[data-action=ceiling-grid-centre]').click();
+      await t.until(async () => (await t.nodes()).find((n) => n.id === id)?.props.origin == null, 'the grid centred');
       await t.page.locator('[data-action=ceiling-grid-unturn]').click();
-      await t.wait(900);
+      await t.until(async () => (await t.nodes()).find((n) => n.id === id)?.props.gridRotation == null, 'the grid laid as the type turns it');
+      await t.wait(600);
       c = (await t.nodes()).find((n) => n.id === id);
-      t.expect(c.props.origin == null && c.props.gridRotation == null, 'Centre the grid and Grid as the type turns it take both back');
+      t.expect(c.props.origin == null && c.props.gridRotation == null, `Centre the grid and Grid as the type turns it take both back (${JSON.stringify(c.props.origin)}, ${c.props.gridRotation})`);
       await t.ui({ keyPlan: true });
     },
   },
