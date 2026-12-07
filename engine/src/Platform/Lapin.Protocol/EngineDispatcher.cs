@@ -1429,10 +1429,65 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             {
                 // The bodies as STEP AP214 solids (docs/plan-studio-freeform.md §9): `ids` (or every element with a body), less the kinds,
                 // storeys and hidden left out (ModelSurvey); exact surfaces where a module knows them, the facets' planes else.
+                // By property (decision 1570, docs/plan-woodworking.md §3.4): `where` (conditions on each board, `match: "any"` for any of
+                // them), `groupBy` (fields: one file per combination of their values), `boards` (each board a product), `layout: "flat"`.
+                // Several files: into `folder` (the desktop), else one zip; one file as before (to `path`, or delivered).
                 var exclude = Lapin.Ifc.ModelSurvey.Excluded(session, p);
                 var ids = (p["ids"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToList();
-                var stepName = $"{(session.Path is { } sp ? Path.GetFileNameWithoutExtension(sp) : "project")}.step";
-                var (step, stepResult) = Lapin.Ifc.StepExport.Bytes(session, stepName, new Lapin.Ifc.StepExportOptions(ids, exclude.Count > 0 ? exclude : null));
+                var stepStem = session.Path is { } sp ? Path.GetFileNameWithoutExtension(sp) : "project";
+                var stepName = $"{stepStem}.step";
+                var layout = (string?)p["layout"] ?? "model";
+                if (layout is not ("model" or "flat")) throw new CommandException($"„{layout}” is not a layout: model or flat.");
+                var stepOptions = new Lapin.Ifc.StepExportOptions(ids, exclude.Count > 0 ? exclude : null)
+                {
+                    Where = p["where"] is JsonArray ? FieldCondition.CheckAll(p["where"]) : null,
+                    AnyCondition = (string?)p["match"] == "any",
+                    GroupBy = (p["groupBy"] as JsonArray)?.Select(x => ((string?)x)?.Trim()).OfType<string>().Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+                    Boards = p["boards"] is JsonValue bv && bv.TryGetValue<bool>(out var byBoards) && byBoards,
+                    Flat = layout == "flat",
+                };
+                if (stepOptions.ByBoard)
+                {
+                    var stepFiles = Lapin.Ifc.StepExport.Files(session, stepStem, stepOptions);
+                    JsonArray Listed() => new([.. stepFiles.Select(x => (JsonNode)new JsonObject
+                    {
+                        ["name"] = x.Name, ["solids"] = x.Result.Solids, ["values"] = new JsonArray([.. x.Values.Select(v => (JsonNode)v)]),
+                    })]);
+                    if ((string?)p["folder"] is { Length: > 0 } into)
+                    {
+                        var folder = HostFiles.Check(into);
+                        Directory.CreateDirectory(folder);
+                        foreach (var x in stepFiles) AtomicFile.Write(RefuseOverRead(Path.Combine(folder, x.Name)), x.Bytes);
+                        return (new JsonObject { ["folder"] = folder, ["written"] = new JsonArray([.. stepFiles.Select(x => (JsonNode)x.Name)]), ["files"] = Listed() }, null);
+                    }
+                    if (stepFiles.Count > 1 || p["zip"] is JsonValue zv && zv.TryGetValue<bool>(out var zip) && zip)
+                    {
+                        var zipped = PublishSets.Zip(stepFiles.Select(x => new PublishSets.Output(x.Name, x.Bytes)));
+                        if ((string?)p["path"] is { Length: > 0 } zipPath)
+                        {
+                            var target = RefuseOverRead(HostFiles.Check(zipPath));
+                            AtomicFile.Write(target, zipped);
+                            return (new JsonObject { ["path"] = target, ["files"] = Listed() }, null);
+                        }
+                        var zd = Deliver(zipped, $"{PublishSets.FileStem(stepStem)}.zip");
+                        zd["files"] = Listed();
+                        return (zd, null);
+                    }
+                    var one = stepFiles[0];
+                    if ((string?)p["path"] is { Length: > 0 } onePath)
+                    {
+                        var target = RefuseOverRead(HostFiles.Check(onePath));
+                        AtomicFile.Write(target, one.Bytes);
+                        var r1 = (one.Result with { Path = target }).ToJson();
+                        r1["files"] = Listed();
+                        return (r1, null);
+                    }
+                    var d1 = Deliver(one.Bytes, one.Name);
+                    foreach (var (k, v) in one.Result.ToJson()) if (k != "path") d1[k] = v?.DeepClone();
+                    d1["files"] = Listed();
+                    return (d1, null);
+                }
+                var (step, stepResult) = Lapin.Ifc.StepExport.Bytes(session, stepName, stepOptions);
                 if ((string?)p["path"] is { Length: > 0 } stepPath)
                 {
                     var target = RefuseOverRead(HostFiles.Check(stepPath));

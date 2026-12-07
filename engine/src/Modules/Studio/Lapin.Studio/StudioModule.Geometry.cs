@@ -32,7 +32,10 @@ public sealed partial class StudioModule
     internal static ElementGeometry? Build(Entity e, IModelView m, IServices? services, bool raw)
     {
         var g = Made(e, m, services, raw);
-        return raw || g == null ? g : Cutters.Ghost(e, g) ?? g;
+        if (raw || g == null) return g;
+        // A board's grain, when one is set, laid on its bodies for the 3D view's textures (decision 1570).
+        g = StudioBoards.WithGrain(e, m, g);
+        return Cutters.Ghost(e, g) ?? g;
     }
 
     static ElementGeometry? Made(Entity e, IModelView m, IServices? services, bool raw)

@@ -548,6 +548,11 @@ public sealed record GeometryPart
     /// </summary>
     public bool LodKeepsEdges { get; init; }
     /// <summary>
+    /// A board's grain in the part's coordinates (the world's, or a shared body's own), when one is set on it or its part (decision 1570,
+    /// docs/plan-woodworking.md): the 3D view lays its material's texture along it. Null: the box projection it always had.
+    /// </summary>
+    public Vec3? Grain { get; init; }
+    /// <summary>
     /// The part in pieces its element knows apart (a roof covering's slopes, issue #139): each a key of its own within the part
     /// ("slope:1") and its body, the part's <see cref="Solid"/> being them together. The IFC export writes each piece an element
     /// of its own when asked; nothing else reads them. A solid given anew drops them (a cut part's pieces are its maker's to give).
