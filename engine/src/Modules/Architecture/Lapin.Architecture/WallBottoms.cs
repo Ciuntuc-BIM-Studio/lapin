@@ -32,13 +32,36 @@ public static class WallBottoms
     /// The wall's bottom as (u along its axis from <paramref name="w"/>'s start, v above its base, negative under it), or null when
     /// its bottom is not attached, the wall is curved, or nothing it names is under it.
     /// </summary>
-    public static List<(double U, double V)>? Profile(Entity wall, RoofTop.WallAxis w, IModelView m, IServices? services)
+    public static List<(double U, double V)>? Profile(Entity wall, RoofTop.WallAxis w, IModelView m, IServices? services) =>
+        Attached(wall, w, m, services) ?? Own(wall, w);
+
+    static List<(double U, double V)>? Attached(Entity wall, RoofTop.WallAxis w, IModelView m, IServices? services)
     {
         if (services == null || Named(wall) is not { } named || PathCurve.Of(wall).IsArc) return null;
         var targets = named.Select(m.Get).OfType<Entity>().Where(t => t.Id != wall.Id).ToList();
         if (targets.Count == 0) return null;
         var tris = BodySampler.Sample(wall, targets, m, services).Tris;
         return tris.Count == 0 ? null : BodySampler.Overside(tris, w.A, w.Dir, w.Length, w.Base, w.Height);
+    }
+
+    /// <summary>
+    /// A wall's own bottom along its axis (forum topic 407, decision 1562): <c>bottomProfile</c>, [[u, v], …] as its top's
+    /// (<see cref="WallTops.TopProfileKey"/>: u from its start, v over its base, negative under it, a step two points at one u),
+    /// drawn on its profile's board or set by <c>architecture.setWallProfile {bottom}</c>: a stepped foundation, a wall on sloping
+    /// ground. Flat past its ends; a curved wall has none. Its base, height and openings stay; only its body follows it, as an
+    /// attached bottom's does, and an attached bottom with bodies under it wins over it.
+    /// </summary>
+    public const string BottomProfileKey = "bottomProfile";
+
+    /// <summary>The wall's own bottom (<see cref="BottomProfileKey"/>) in the frame of <paramref name="w"/>, or null.</summary>
+    public static List<(double U, double V)>? Own(Entity wall, RoofTop.WallAxis w)
+    {
+        if (wall.Attrs[BottomProfileKey] is not JsonArray pts || pts.Count < 2 || PathCurve.Of(wall).IsArc) return null;
+        var shift = Vec2.Dot(w.A - Walls.Start(wall), w.Dir);
+        var o = new List<(double U, double V)>();
+        foreach (var q in pts)
+            if (q is JsonArray { Count: >= 2 } a && Json.Number(a[0]) is { } u && Json.Number(a[1]) is { } v) o.Add((u - shift, v));
+        return o.Count >= 2 ? o : null;
     }
 
     /// <summary>

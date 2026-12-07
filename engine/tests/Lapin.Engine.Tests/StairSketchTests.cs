@@ -224,6 +224,10 @@ public class StairSketchBoardTests
     {
         var f = F();
         var view = (string)f.Run("studio.editStairSketch", new JsonObject { ["storeyId"] = f.Storey })!["viewId"]!;
+        // In sketch mode (forum topic 392, decision 1561): a new stair edits nothing placed, so the whole model is halftone round it.
+        var board = f.Model.Get(view)!;
+        Assert.True(Lapin.Platform.Halftones.IsSketch(board));
+        Assert.Equal([view], board.Attrs[Lapin.Platform.ElementViews.SubjectKey]!.AsArray().Select(x => (string?)x));
         Line(f, view, 0, 0, 5, 0, "boundary");
         Line(f, view, 0, 1, 5, 1, null);           // no role: a side too
         Line(f, view, -1, -1, 6, -1, "draft");      // construction: left out
@@ -245,6 +249,7 @@ public class StairSketchBoardTests
         var again = (string)f.Run("studio.editStairSketch", new JsonObject { ["id"] = id })!["viewId"]!;
         var drafts = Drafts.On(f.Model, again).ToList();
         Assert.Equal(2, drafts.Count(d => d.Str("role") == "boundary"));
+        Assert.Equal([id], f.Model.Get(again)!.Attrs[Lapin.Platform.ElementViews.SubjectKey]!.AsArray().Select(x => (string?)x));
         Assert.Equal("#16a34a", Drafts.RoleColor("boundary"));
         f.Run("studio.cancelStairSketch", new JsonObject { ["viewId"] = again });
         Assert.Null(f.Model.Get(again));

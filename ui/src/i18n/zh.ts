@@ -682,6 +682,21 @@ export const ZH: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "保持其绝对标高（基点的标高）",
   "Raised by the value below": "按下面的数值抬高",
   "How high it stands over this project's ±0.00: the Move button changes it": "它相对于本项目 ±0.00 的高度：用“移动”按钮修改",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "下方的线是墙的底部，在移动之前平放在其底面上：阶梯或坡度，用于阶梯式基础或坡地。虚线是墙的底面，以及在底面偏移时其楼层的标高。",
+  "Bottom (mm)": "底部 (mm)",
+  "Flat bottom": "平底",
+  "The bottom flat on the wall's base again": "底部重新平放在墙的底面上",
+  "Drag up or down: the wall's bottom at this end": "上下拖动：墙在此端的底部",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "拖动：墙底部的此点（Shift 保持其高度）",
+  "Drag up or down: this edge of the wall's bottom": "上下拖动：墙底部的这条边",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "拖动：墙底部的此点（Shift 保持其高度；Ctrl/⌘ 点击将其删除）",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "上下拖动：墙底部的这条边（Ctrl/⌘ 点击添加一个点）",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "返回草图",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "返回草图：在那里点“完成草图”或“取消”即结束草图模式",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "三维视图，草图位于其标高上：同一草图、同样的工具，其点在那里可拖动夹点",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "草图绘制其线条所用的颜色（墙的轮廓、外轮廓、楼梯或构件的草图），叠加在半色调模型之上",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D 视图，轮廓位于墙上方的平面上：同一草图、同一工具，可在那里拖动其点",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "返回墙的轮廓：在那里完成草图或取消即结束草图模式",

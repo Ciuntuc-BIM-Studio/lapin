@@ -682,6 +682,21 @@ export const LO: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "ຮັກສາລະດັບຄວາມສູງຂອງມັນ (ລະດັບຂອງຈຸດຖານ)",
   "Raised by the value below": "ຍົກຂຶ້ນຕາມຄ່າລຸ່ມນີ້",
   "How high it stands over this project's ±0.00: the Move button changes it": "ມັນຢູ່ສູງເທົ່າໃດຈາກ ±0.00 ຂອງໂຄງການນີ້: ປຸ່ມ ຍ້າຍ ປ່ຽນມັນ",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "ເສັ້ນລຸ່ມແມ່ນພື້ນລຸ່ມຂອງຝາ, ຮາບຢູ່ເທິງຖານຈົນກວ່າທ່ານຈະຍ້າຍ: ຂັ້ນໄດ ຫຼື ຄວາມຄ້ອຍສຳລັບຖານຮາກແບບຂັ້ນໄດ ຫຼື ພື້ນທີ່ຄ້ອຍ. ເສັ້ນປະແມ່ນຖານຂອງຝາ ແລະ ເມື່ອຖານຖືກເລື່ອນ, ແມ່ນລະດັບຂອງຊັ້ນ.",
+  "Bottom (mm)": "ລຸ່ມ (mm)",
+  "Flat bottom": "ພື້ນລຸ່ມຮາບ",
+  "The bottom flat on the wall's base again": "ພື້ນລຸ່ມກັບມາຮາບເທິງຖານຂອງຝາ",
+  "Drag up or down: the wall's bottom at this end": "ລາກຂຶ້ນ ຫຼື ລົງ: ພື້ນລຸ່ມຂອງຝາຢູ່ປາຍນີ້",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "ລາກ: ຈຸດນີ້ຂອງພື້ນລຸ່ມຝາ (Shift ຮັກສາຄວາມສູງ)",
+  "Drag up or down: this edge of the wall's bottom": "ລາກຂຶ້ນ ຫຼື ລົງ: ຂອບນີ້ຂອງພື້ນລຸ່ມຝາ",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "ລາກ: ຈຸດນີ້ຂອງພື້ນລຸ່ມຝາ (Shift ຮັກສາຄວາມສູງ; Ctrl/⌘-ຄລິກເພື່ອເອົາອອກ)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "ລາກຂຶ້ນ ຫຼື ລົງ: ຂອບນີ້ຂອງພື້ນລຸ່ມຝາ (Ctrl/⌘-ຄລິກເພື່ອເພີ່ມຈຸດ)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "ກັບໄປທີ່ພາບຮ່າງ",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "ກັບໄປທີ່ພາບຮ່າງ: ຈົບພາບຮ່າງ ຫຼື ຍົກເລີກ ຢູ່ທີ່ນັ້ນຈະຈົບໂໝດພາບຮ່າງ",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "ມຸມມອງ 3D, ພາບຮ່າງຢູ່ເທິງລະດັບຂອງມັນ: ພາບຮ່າງດຽວກັນ, ເຄື່ອງມືດຽວກັນ, ຈຸດຂອງມັນຈັບລາກໄດ້ຢູ່ທີ່ນັ້ນ",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "ສີທີ່ພາບຮ່າງໃຊ້ແຕ້ມເສັ້ນ (ໂປຣໄຟລ໌ຂອງຝາ, ເສັ້ນຂອບ, ພາບຮ່າງຂອງຂັ້ນໄດ ຫຼື ຊິ້ນສ່ວນ), ເທິງແບບຈຳລອງຮາບໂທນ",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "ມຸມມອງ 3D, ໂປຣໄຟລ໌ຢູ່ເທິງລະນາບຂອງມັນເໜືອກຳແພງ: ແບບຮ່າງດຽວກັນ, ເຄື່ອງມືດຽວກັນ, ຈັບຈຸດຂອງມັນຢູ່ທີ່ນັ້ນ",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "ກັບໄປຫາໂປຣໄຟລ໌ຂອງກຳແພງ: ສຳເລັດແບບຮ່າງ ຫຼື ຍົກເລີກຢູ່ທີ່ນັ້ນ ຈະອອກຈາກໂໝດແບບຮ່າງ",

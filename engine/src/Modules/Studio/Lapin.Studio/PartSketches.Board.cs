@@ -70,7 +70,11 @@ public static partial class PartSketches
         attrs[Key] = new JsonObject { ["partId"] = instance?.Id ?? type.Id, ["typeId"] = type.Id, ["sketchId"] = sid };
         // The part is not drawn on its sketch's 2D view: the sketch is what it will be.
         if (instance != null) attrs[ViewHiding.Key] = new JsonArray(instance.Id);
-        var view = new Entity(ctx.NewId(), Views.Class, $"Sketch: {type.Name}, {(string?)sketch["name"] ?? sid}", attrs);
+        var viewId = ctx.NewId();
+        // The sketch mode (forum topic 392, decision 1561): the rest halftone in its 2D view (the part's edit mode fades it in 3D),
+        // its lines in the sketch colour; all of the model halftone for a part opened from its type.
+        Halftones.MarkSketchBoard(attrs, instance?.Id ?? viewId);
+        var view = new Entity(viewId, Views.Class, $"Sketch: {type.Name}, {(string?)sketch["name"] ?? sid}", attrs);
         ctx.Add(view);
         var map = new Dictionary<string, string>();
         var ids = new List<string>();

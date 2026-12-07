@@ -690,6 +690,21 @@ export const LT: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Išlaikyti jo absoliutųjį aukštį (bazinių taškų altitudės)",
   "Raised by the value below": "Pakeltas per toliau nurodytą reikšmę",
   "How high it stands over this project's ±0.00: the Move button changes it": "Kaip aukštai jis stovi virš šio projekto ±0.00: tai keičia mygtukas Perkelti",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "Apatinė linija yra sienos apačia, plokščia ant jos pagrindo, kol jos nepajudinsite: laiptai arba nuolydis laiptuotam pamatui ar nuožulniam reljefui. Brūkšninės linijos yra sienos pagrindas ir, kai pagrindas paslinktas, jos aukšto lygis.",
+  "Bottom (mm)": "Apačia (mm)",
+  "Flat bottom": "Plokščia apačia",
+  "The bottom flat on the wall's base again": "Apačia vėl plokščia ant sienos pagrindo",
+  "Drag up or down: the wall's bottom at this end": "Vilkite aukštyn arba žemyn: sienos apačia šiame gale",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "Vilkite: šis sienos apačios taškas (Shift išlaiko jo aukštį)",
+  "Drag up or down: this edge of the wall's bottom": "Vilkite aukštyn arba žemyn: ši sienos apačios kraštinė",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "Vilkite: šis sienos apačios taškas (Shift išlaiko jo aukštį; Ctrl/⌘-spustelėjimas jį pašalina)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "Vilkite aukštyn arba žemyn: ši sienos apačios kraštinė (Ctrl/⌘-spustelėjimas prideda tašką)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "Atgal į eskizą",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "Atgal į eskizą: Baigti eskizą arba Atšaukti ten užbaigia eskizo režimą",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "3D vaizdas, eskizas savo lygyje: tas pats eskizas, tie patys įrankiai, jo taškai su rankenomis ten",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "Spalva, kuria eskizas piešia savo linijas (sienos profilis, kontūras, laiptų ar detalės eskizas), virš pustoniu rodomo modelio",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D vaizdas, profilis savo plokštumoje virš sienos: tas pats eskizas, tie patys įrankiai, jo taškai griebiami ten",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Atgal į sienos profilį: Baigti eskizą arba Atšaukti ten užbaigia eskizo režimą",

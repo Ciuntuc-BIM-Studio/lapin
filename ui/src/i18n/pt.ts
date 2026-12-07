@@ -682,6 +682,21 @@ export const PT: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Manter a sua altitude (as cotas dos pontos base)",
   "Raised by the value below": "Elevado pelo valor abaixo",
   "How high it stands over this project's ±0.00: the Move button changes it": "A que altura fica em relação ao ±0.00 deste projeto: o botão Mover altera-a",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "A linha de baixo é o pé da parede, plano sobre a sua base até o mover: degraus ou uma inclinação para uma fundação em degraus ou um terreno inclinado. As linhas tracejadas são a base da parede e, quando a base está desviada, o nível do seu piso.",
+  "Bottom (mm)": "Baixo (mm)",
+  "Flat bottom": "Pé plano",
+  "The bottom flat on the wall's base again": "O pé de novo plano sobre a base da parede",
+  "Drag up or down: the wall's bottom at this end": "Arraste para cima ou para baixo: o pé da parede nesta ponta",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "Arraste: este ponto do pé da parede (Shift mantém a sua altura)",
+  "Drag up or down: this edge of the wall's bottom": "Arraste para cima ou para baixo: esta aresta do pé da parede",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "Arraste: este ponto do pé da parede (Shift mantém a sua altura; Ctrl/⌘-clique remove-o)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "Arraste para cima ou para baixo: esta aresta do pé da parede (Ctrl/⌘-clique acrescenta um ponto)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "Voltar ao esboço",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "Voltar ao esboço: Terminar esboço ou Cancelar ali encerra o modo esboço",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "A vista 3D, o esboço no seu nível: o mesmo esboço, as mesmas ferramentas, os seus pontos com alças ali",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "A cor em que um esboço desenha as suas linhas (o perfil de uma parede, um contorno, o esboço de uma escada ou de uma peça), sobre o modelo em meio-tom",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "A vista 3D, o perfil no seu plano sobre a parede: o mesmo esboço, as mesmas ferramentas, seus pontos pegos ali",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Voltar ao perfil da parede: Concluir esboço ou Cancelar ali encerra o modo esboço",

@@ -682,6 +682,21 @@ export const DA: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Bevar dens kote (basispunkternes koter)",
   "Raised by the value below": "Hævet med værdien nedenfor",
   "How high it stands over this project's ±0.00: the Move button changes it": "Hvor højt den står over dette projekts ±0.00: knappen Flyt ændrer det",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "Den nederste linje er væggens fod, flad på dens base, til du flytter den: trin eller et fald for et trappet fundament eller skrånende terræn. De stiplede linjer er væggens base og, når basen er forskudt, dens etages niveau.",
+  "Bottom (mm)": "Bund (mm)",
+  "Flat bottom": "Flad fod",
+  "The bottom flat on the wall's base again": "Foden flad på væggens base igen",
+  "Drag up or down: the wall's bottom at this end": "Træk op eller ned: væggens fod i denne ende",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "Træk: dette punkt på væggens fod (Shift beholder dets højde)",
+  "Drag up or down: this edge of the wall's bottom": "Træk op eller ned: denne kant af væggens fod",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "Træk: dette punkt på væggens fod (Shift beholder dets højde; Ctrl/⌘-klik fjerner det)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "Træk op eller ned: denne kant af væggens fod (Ctrl/⌘-klik tilføjer et punkt)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "Tilbage til skitsen",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "Tilbage til skitsen: Afslut skitse eller Annuller der afslutter skitsetilstanden",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "3D-visningen, skitsen på sit niveau: samme skitse, samme værktøjer, dens punkter med greb der",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "Den farve en skitse tegner sine linjer i (en vægs profil, en kontur, en trappes eller en dels skitse), over den halvtonede model",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D-visningen, profilen på sit plan over væggen: samme skitse, samme værktøjer, dens punkter grebet der",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Tilbage til væggens profil: Afslut skitse eller Annuller der afslutter skitsetilstanden",

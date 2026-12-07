@@ -233,6 +233,31 @@ public static class BodySampler
         return Simplify(profile);
     }
 
+    /// <summary>
+    /// The least height between a top and a bottom (forum topic 407, decision 1562; both [u, v] along a wall, flat past their ends, a step two points at one u):
+    /// at every point of either, the top's lowest there less the bottom's highest there.
+    /// </summary>
+    public static double Clearance(IReadOnlyList<(double U, double V)> top, IReadOnlyList<(double U, double V)> bottom)
+    {
+        static (double Lo, double Hi) At(IReadOnlyList<(double U, double V)> p, double u)
+        {
+            if (u <= p[0].U) return (p[0].V, p[0].V);
+            if (u >= p[^1].U) return (p[^1].V, p[^1].V);
+            double lo = double.MaxValue, hi = double.MinValue;
+            var hit = false;
+            foreach (var q in p) if (Math.Abs(q.U - u) < 1e-9) { lo = Math.Min(lo, q.V); hi = Math.Max(hi, q.V); hit = true; }
+            if (hit) return (lo, hi);
+            for (var i = 1; i < p.Count; i++)
+                if (u > p[i - 1].U && u < p[i].U)
+                {
+                    var v = p[i - 1].V + (p[i].V - p[i - 1].V) * (u - p[i - 1].U) / (p[i].U - p[i - 1].U);
+                    return (v, v);
+                }
+            return (p[^1].V, p[^1].V);
+        }
+        return top.Select(q => q.U).Concat(bottom.Select(q => q.U)).Distinct().Min(u => At(top, u).Lo - At(bottom, u).Hi);
+    }
+
     /// <summary>The value of a profile at u: linear between its points, flat past its ends (a step is read a hair to either side).</summary>
     public static double Eval(List<(double U, double V)> p, double u)
     {

@@ -69,6 +69,10 @@ public sealed class PartSketchBoardTests
         var v = f.Model.Get(view)!;
         Assert.Equal(RefPlanes.Kind, v.Str("kind"));
         Assert.Equal(placed, (string?)v.Attrs[PartSketches.Key]!["partId"]);
+        // In sketch mode (forum topic 392, decision 1561): the rest halftone round the placed part, its lines in the sketch colour.
+        Assert.True(Halftones.IsSketch(v));
+        Assert.Equal([placed], v.Attrs[ElementViews.SubjectKey]!.AsArray().Select(x => (string?)x));
+        Assert.Equal("faded", v.Str(ElementViews.ContextKey));
         // Its plane's x and y are the sketch's u and v as this placed part has them (the tree's frame).
         var frame = f.Session.Query("studio.partTree", new JsonObject { ["id"] = placed })!["sketches"]!.AsArray().Single(s => (string?)s!["id"] == "base")!["stored"]!["frame"]!;
         var plane = RefPlanes.Of(v);

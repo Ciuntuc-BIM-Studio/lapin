@@ -244,6 +244,8 @@ public static class OutlineSketches
             vattrs[OfKey] = e.Id;
             // The element itself is not drawn while its sketch is: the sketch is what it will be.
             vattrs[ViewHiding.Key] = new JsonArray(e.Id);
+            // The sketch mode, as a wall's profile has (forum topic 392, decision 1561): the rest halftone, the outline in the sketch colour.
+            Halftones.MarkSketchBoard(vattrs, e.Id);
             ctx.Replace(view.With(attrs: vattrs));
             var ids = new List<string>();
             var restored = 0;

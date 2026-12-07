@@ -2122,6 +2122,9 @@ export const scenes = [
       t.expect((await bar.locator('[data-action=board-3d]').count()) === 1, 'Show in 3D is on the sketch\'s bar');
       t.expect((await bar.locator('[data-sketch-tool=ARC]').count()) === 1 && (await bar.locator('[data-sketch-constraint=dimension]').count()) === 1, 'the bar has Draft\'s tools and the constraint tools');
       const panel = t.page.locator('[data-testid=wall-profile-panel]');
+      // Its bottom too (forum topic 407, decision 1562): a second line flat on the base, its points in the side form.
+      t.expect((await t.nodes()).filter((n) => n.type === 'IfcAnnotation' && n.props?.viewId === board.id && n.props?.shape?.type === 'polyline').length === 2, 'the top and the bottom are two lines on the sketch');
+      t.expect((await panel.locator('[data-testid=wall-bottom-table]').count()) === 1 && (await panel.locator('[data-action=profile-flat-bottom]').count()) === 1, 'the side form lists the bottom\'s points and has Flat bottom');
       await panel.locator('[data-field=profile-peak]').fill('5200');
       await panel.locator('[data-action=profile-gable]').click();
       await t.until(async () => (await panel.locator('tbody tr').count()) === 3, 'the gable\'s three points are in the side form\'s table');
@@ -4697,6 +4700,9 @@ export const scenes = [
       await t.until(async () => (await t.page.locator('[data-testid=outline-sketch-bar]').count()) > 0, 'the sketch bar over its plan');
       const view = (await t.nodes()).find((n) => n.props?.outlineSketchOf === floor.id);
       t.expect(view, 'the floor\'s sketch has a plan of its own');
+      // The sketch mode (forum topic 392, decision 1561): the rest halftone and unpickable, the outline in the sketch colour, Show in 3D.
+      t.expect(view.props.context === 'faded' && view.props.sketch === true, 'the rest of the model is halftone on the sketch, the outline in the sketch colour');
+      t.expect((await t.page.locator('[data-testid=outline-sketch-bar] [data-action=board-3d]').count()) === 1, 'Show in 3D is on the outline sketch\'s bar');
       await t.fit();
       const lines = (await t.nodes()).filter((n) => n.type === 'IfcAnnotation' && n.props?.viewId === view.id);
       t.expect(lines.length === 4, `the outline drawn as four lines (${lines.length})`);

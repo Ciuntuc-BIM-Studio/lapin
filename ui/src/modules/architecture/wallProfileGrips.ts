@@ -12,6 +12,9 @@
  *
  * While a grip moves in 3D the engine builds the wall as the top would make it (`architecture.previewWallProfile`, drawn as a
  * ghost), in an elevation the top is drawn as it would be; letting go is one `architecture.setWallProfile`, one undo step.
+ *
+ * A wall with a bottom of its own (`bottomProfile`, forum topic 407, decision 1562: drawn on its profile's board) has the same
+ * grips on its bottom's points and edges (keys `bottom:…`), which may go under the base; the engine keeps the top 50 mm over it.
  */
 
 import type { Grip, Grip3D, GripStep, GripView, Vec2, Vec3 } from '../../platform/module';
@@ -38,28 +41,39 @@ export function profileOf(n: NodeDto, length: number, height: number): { pts: Pt
   return { pts: [[0, height], [length, height]], own: false };
 }
 
-/** Point `i` moved to (u, v): kept between its neighbours along the wall (an end point keeps its place), over the base, to the 10 mm. */
-export function pointMoved(pts: Pt[], i: number, u: number, v: number): Pt[] {
+/** The lowest a bottom goes (WallProfileEdits.ParseBottom): within 100 m of the base. */
+const BOTTOM_MIN = -100;
+
+/** The wall's own bottom as points along it, or null when it stands flat on its base (forum topic 407). */
+export function bottomOf(n: NodeDto): Pt[] | null {
+  const raw = n.props.bottomProfile;
+  if (!Array.isArray(raw)) return null;
+  const pts = raw.filter((q): q is [number, number] => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number').map(([u, v]): Pt => [u, v]);
+  return pts.length >= 2 ? pts : null;
+}
+
+/** Point `i` moved to (u, v): kept between its neighbours along the wall (an end point keeps its place), over `min` (the base for a top), to the 10 mm. */
+export function pointMoved(pts: Pt[], i: number, u: number, v: number, min = MIN_V): Pt[] {
   const end = i === 0 || i === pts.length - 1;
   const lo = i > 0 ? pts[i - 1][0] : 0, hi = i < pts.length - 1 ? pts[i + 1][0] : pts[i][0];
   const nu = end ? pts[i][0] : Math.min(hi, Math.max(lo, stepped(u)));
-  const nv = Math.max(MIN_V, stepped(v));
+  const nv = Math.max(min, stepped(v));
   return pts.map((p, j): Pt => (j === i ? [mm(nu), mm(nv)] : p));
 }
 
 /** Edge `i` (from point i to i + 1) moved up or down by `dv`, both its points, over the base. */
-export function edgeMoved(pts: Pt[], i: number, dv: number): Pt[] {
+export function edgeMoved(pts: Pt[], i: number, dv: number, min = MIN_V): Pt[] {
   const d = stepped(dv);
-  return pts.map((p, j): Pt => (j === i || j === i + 1 ? [p[0], mm(Math.max(MIN_V, p[1] + d))] : p));
+  return pts.map((p, j): Pt => (j === i || j === i + 1 ? [p[0], mm(Math.max(min, p[1] + d))] : p));
 }
 
 /** A point put on edge `i` at `u` along the wall (on the edge's line, or at `v` when given). */
-export function pointAdded(pts: Pt[], i: number, u: number, v?: number): Pt[] {
+export function pointAdded(pts: Pt[], i: number, u: number, v?: number, min = MIN_V): Pt[] {
   const [a, b] = [pts[i], pts[i + 1]];
   const cu = Math.min(Math.max(u, a[0]), b[0]);
   const t = b[0] - a[0] > 1e-9 ? (cu - a[0]) / (b[0] - a[0]) : 0.5;
   const nv = v ?? a[1] + (b[1] - a[1]) * t;
-  return [...pts.slice(0, i + 1), [mm(cu), mm(Math.max(MIN_V, nv))], ...pts.slice(i + 1)];
+  return [...pts.slice(0, i + 1), [mm(cu), mm(Math.max(min, nv))], ...pts.slice(i + 1)];
 }
 
 /** Point `i` taken out: an inner one only (the ends hold the wall's ends), two points kept. */
@@ -69,6 +83,7 @@ export function pointRemoved(pts: Pt[], i: number): Pt[] | null {
 }
 
 const setStep = (id: string, pts: Pt[]): GripStep => ({ command: 'architecture.setWallProfile', args: { id, top: pts } });
+const setBottom = (id: string, pts: Pt[]): GripStep => ({ command: 'architecture.setWallProfile', args: { id, bottom: pts } });
 
 /** A straight wall's line, its length and unit direction; null for a curved one (it keeps a flat top) or one too short. */
 export function wallLine(n: NodeDto): { a: Vec2; dir: Vec2; length: number } | null {
@@ -80,13 +95,13 @@ export function wallLine(n: NodeDto): { a: Vec2; dir: Vec2; length: number } | n
 }
 
 /** How the wall's top stands: its line, its base's height, the profile, and the model point of (u, v) at `across` from the axis. */
-export interface ProfileFrame { id: string; line: { a: Vec2; dir: Vec2; length: number }; base: number; pts: Pt[]; own: boolean }
+export interface ProfileFrame { id: string; line: { a: Vec2; dir: Vec2; length: number }; base: number; pts: Pt[]; own: boolean; bottom?: Pt[] | null }
 
 export function profileFrame(n: NodeDto, base: number, height: number): ProfileFrame | null {
   const line = wallLine(n);
   if (!line) return null;
   const { pts, own } = profileOf(n, line.length, height);
-  return { id: n.id, line, base, pts, own };
+  return { id: n.id, line, base, pts, own, bottom: bottomOf(n) };
 }
 
 export const modelPoint = (f: ProfileFrame, u: number, v: number, across: Vec2 = { x: 0, y: 0 }): Vec3 =>
@@ -94,6 +109,42 @@ export const modelPoint = (f: ProfileFrame, u: number, v: number, across: Vec2 =
 
 /** The wall's preview while its top is dragged: the engine's (one query), drawn as a ghost. */
 const previewOf = (id: string, pts: Pt[]) => ({ query: 'architecture.previewWallProfile', args: { id, top: pts } });
+const previewBottom = (id: string, pts: Pt[]) => ({ query: 'architecture.previewWallProfile', args: { id, bottom: pts } });
+
+/** A wall's own bottom's grips in 3D (forum topic 407): its points (the ends up and down) and its edges' middles, as the top's. */
+function bottomGrips3d(f: ProfileFrame, mid: Vec2): Grip3D[] {
+  const pts = f.bottom;
+  if (!pts) return [];
+  const { id } = f;
+  const UP: Vec3 = { x: 0, y: 0, z: 1 };
+  const along: Vec3 = { x: f.line.dir.x, y: f.line.dir.y, z: 0 };
+  const out: Grip3D[] = [];
+  pts.forEach(([u, v], i) => {
+    const end = i === 0 || i === pts.length - 1;
+    const removed = pointRemoved(pts, i);
+    const next = (by: number, by2 = 0) => pointMoved(pts, i, u + by2, v + by, BOTTOM_MIN);
+    out.push({
+      key: `bottom:p${i}`, kind: 'height', at: modelPoint(f, u, v, mid), dir: UP, ...(end ? {} : { across: along }),
+      title: end ? 'Drag up or down: the wall\'s bottom at this end' : 'Drag: this point of the wall\'s bottom (Shift keeps its height)',
+      step: (by, by2) => setBottom(id, next(by, by2)),
+      preview: (by, by2) => previewBottom(id, next(by, by2)),
+      ...(removed ? { menu: [{ label: 'Remove point', run: () => setBottom(id, removed) }] } : {}),
+    });
+  });
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [a, b] = [pts[i], pts[i + 1]];
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-6) continue;
+    const um = (a[0] + b[0]) / 2, vm = (a[1] + b[1]) / 2;
+    out.push({
+      key: `bottom:e${i}`, kind: 'height', at: modelPoint(f, um, vm, mid), dir: UP,
+      title: 'Drag up or down: this edge of the wall\'s bottom',
+      step: (by) => setBottom(id, edgeMoved(pts, i, by, BOTTOM_MIN)),
+      preview: (by) => previewBottom(id, edgeMoved(pts, i, by, BOTTOM_MIN)),
+      ...(b[0] - a[0] > 1e-6 ? { menu: [{ label: 'Add point here', run: () => setBottom(id, pointAdded(pts, i, um, undefined, BOTTOM_MIN)) }] } : {}),
+    });
+  }
+  return out;
+}
 
 /**
  * The top's grips in 3D: each point (an inner one on the wall's plane, the ends up and down), each edge's middle up and down;
@@ -117,6 +168,7 @@ export function profileGrips3d(f: ProfileFrame, mid: Vec2): Grip3D[] {
       ...(removed ? { menu: [{ label: 'Remove point', run: () => setStep(id, removed) }] } : {}),
     });
   });
+  out.push(...bottomGrips3d(f, mid));
   if (!f.own) return out;
   for (let i = 0; i + 1 < pts.length; i++) {
     const [a, b] = [pts[i], pts[i + 1]];
@@ -200,6 +252,43 @@ export function profileGrips2d(f: ProfileFrame, view: GripView, flatTop: (by: nu
         insertAt: (p: Vec2) => { const [nu, nv] = map.uv(p); return setStep(id, pointAdded(pts, i, nu, nv)); },
       } : {}),
     });
+  }
+  // A wall's own bottom (forum topic 407): the same grips on its points and edges, the bottom drawn as it would be while dragged.
+  const bottom = f.bottom;
+  if (bottom) {
+    const line = (next: Pt[]): Vec2[] => next.map(([u, v]) => map.at(u, v));
+    bottom.forEach(([u, v], i) => {
+      const at = map.at(u, v);
+      const end = i === 0 || i === bottom.length - 1;
+      const removed = pointRemoved(bottom, i);
+      const to = (p: Vec2) => { const [nu, nv] = map.uv(p); return pointMoved(bottom, i, nu, nv, BOTTOM_MIN); };
+      out.push({
+        key: `bottom:p${i}`, kind: 'vertex', at, ...viewOpt,
+        title: end ? 'Drag up or down: the wall\'s bottom at this end' : 'Drag: this point of the wall\'s bottom (Shift keeps its height; Ctrl/⌘-click takes it out)',
+        constrain: (p, shift) => (end ? { x: at.x, y: p.y } : shift ? { x: p.x, y: at.y } : p),
+        step: (p) => setBottom(id, to(p)),
+        trace: (p) => line(to(p)),
+        ...(removed ? { remove: () => setBottom(id, removed), removeLabel: 'Remove point' } : {}),
+      });
+    });
+    for (let i = 0; i + 1 < bottom.length; i++) {
+      const [a, b] = [bottom[i], bottom[i + 1]];
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-6) continue;
+      const um = (a[0] + b[0]) / 2, vm = (a[1] + b[1]) / 2;
+      const at = map.at(um, vm);
+      const dv = (p: Vec2) => map.uv(p)[1] - vm;
+      out.push({
+        key: `bottom:e${i}`, kind: 'edgeMid', at, ...viewOpt,
+        title: 'Drag up or down: this edge of the wall\'s bottom (Ctrl/⌘-click adds a point)',
+        constrain: (p) => ({ x: at.x, y: p.y }),
+        step: (p) => setBottom(id, edgeMoved(bottom, i, dv(p), BOTTOM_MIN)),
+        trace: (p) => line(edgeMoved(bottom, i, dv(p), BOTTOM_MIN)),
+        ...(b[0] - a[0] > 1e-6 ? {
+          insert: () => setBottom(id, pointAdded(bottom, i, um, undefined, BOTTOM_MIN)),
+          insertAt: (p: Vec2) => { const [nu, nv] = map.uv(p); return setBottom(id, pointAdded(bottom, i, nu, nv, BOTTOM_MIN)); },
+        } : {}),
+      });
+    }
   }
   return out;
 }

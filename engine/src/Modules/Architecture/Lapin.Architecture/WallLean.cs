@@ -86,6 +86,7 @@ public static class WallLean
         var (verb, stays) = taper ? ("taper", "it keeps its thickness") : ("lean", "it stands plumb");
         if (PathCurve.Of(wall).IsArc) return taper ? "A curved wall cannot taper yet (tapered walls, stage 2): it keeps its thickness." : "A curved wall cannot lean yet (leaning walls, stage 1): it stands plumb.";
         if (wall.Attrs[WallTops.TopProfileKey] is JsonArray { Count: >= 2 }) return $"A wall with a top profile of its own cannot {verb} yet: {stays}.";
+        if (wall.Attrs[WallBottoms.BottomProfileKey] is JsonArray { Count: >= 2 }) return $"A wall with a bottom profile of its own cannot {verb} yet: {stays}.";
         if (WallEndShapes.Any(m, wall)) return $"A wall whose free ends are shaped (wrapped, returned, chamfered and the like) cannot {verb} yet: {stays} (Shape at start and at end: straight).";
         var bands = Walls.SectionPlumb(m, wall);
         if (LayerExtents.Effective(wall, m).Count > 0 || bands.Any(b => b.ExtendDown || b.ExtendUp))

@@ -1830,11 +1830,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             {
                 var wall = Spatial.Require(ctx.Model, id, IfcClass.Wall);
                 if (PathCurve.Of(wall).IsArc) throw new CommandException("A curved wall keeps a flat top: its profile is for straight walls.");
-                var attrs = wall.CloneAttrs();
-                if (a["top"] is not JsonArray top || top.Count == 0) { attrs.Remove(WallTops.TopProfileKey); ctx.Replace(wall.With(attrs: attrs)); continue; }
-                var pts = WallProfileEdits.Parse(top, (Walls.End(wall) - Walls.Start(wall)).Length);
-                attrs[WallTops.TopProfileKey] = WallTops.ProfileJson(pts);
-                ctx.Replace(wall.With(attrs: attrs));
+                // Its bottom too (forum topic 407, decision 1562): {bottom} as the top, a key not given kept.
+                ctx.Replace(wall.With(attrs: WallProfileEdits.Apply(ctx.Model, wall, a)));
             }
             return null;
         });

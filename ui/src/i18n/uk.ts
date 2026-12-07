@@ -682,6 +682,21 @@ export const UK: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Зберегти його абсолютну позначку (позначки базових точок)",
   "Raised by the value below": "Піднято на значення нижче",
   "How high it stands over this project's ±0.00: the Move button changes it": "Наскільки він вище ±0.00 цього проєкту: змінюється кнопкою Перемістити",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "Нижня лінія — низ стіни, плаский на її основі, доки ви його не зсунете: сходинки або ухил для ступінчастого фундаменту чи схилу. Пунктирні лінії — основа стіни і, якщо основу зміщено, рівень її поверху.",
+  "Bottom (mm)": "Низ (мм)",
+  "Flat bottom": "Плаский низ",
+  "The bottom flat on the wall's base again": "Низ знову плаский на основі стіни",
+  "Drag up or down: the wall's bottom at this end": "Тягніть угору або вниз: низ стіни на цьому кінці",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "Тягніть: ця точка низу стіни (Shift зберігає її висоту)",
+  "Drag up or down: this edge of the wall's bottom": "Тягніть угору або вниз: це ребро низу стіни",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "Тягніть: ця точка низу стіни (Shift зберігає її висоту; Ctrl/⌘-клацання прибирає її)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "Тягніть угору або вниз: це ребро низу стіни (Ctrl/⌘-клацання додає точку)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "Назад до ескізу",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "Назад до ескізу: «Завершити ескіз» або «Скасувати» там завершує режим ескізу",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "3D-вигляд, ескіз на своєму рівні: той самий ескіз, ті самі інструменти, його точки з ручками там",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "Колір, яким ескіз малює свої лінії (профіль стіни, контур, ескіз сходів або деталі), поверх моделі в півтоні",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D-вид, профіль на своїй площині над стіною: той самий ескіз, ті самі інструменти, його точки захоплюються там",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Назад до профілю стіни: Завершити ескіз або Скасувати там завершує режим ескізу",

@@ -68,6 +68,10 @@ public static class WallReverse
         var profile = WallTops.TopProfileKey is var pk && wall.Attrs[pk] is JsonArray prof && !curve.IsArc
             ? prof.OfType<JsonArray>().Where(q => q.Count >= 2).Select(q => (At: Plan(Json.Number(q[0]) ?? 0), V: Json.Number(q[1]) ?? 0)).ToList()
             : null;
+        // Its own bottom the same way (forum topic 407, decision 1562).
+        var bottomProfile = wall.Attrs[WallBottoms.BottomProfileKey] is JsonArray bprof && !curve.IsArc
+            ? bprof.OfType<JsonArray>().Where(q => q.Count >= 2).Select(q => (At: Plan(Json.Number(q[0]) ?? 0), V: Json.Number(q[1]) ?? 0)).ToList()
+            : null;
         // The hatches' origin: u along the axis (the same point), v as it was (across in a plan, up in an elevation).
         (Vec2 At, JsonNode? V)? hatch = wall.Attrs[HatchOrigins.Key] is JsonArray { Count: >= 2 } ho && Json.Number(ho[0]) is { } hu ? (Plan(hu), ho[1]?.DeepClone()) : null;
         var bands = Walls.SectionPlumb(m, wall);
@@ -181,6 +185,12 @@ public static class WallReverse
             var total = after.Length;
             var pts = profile.Select(q => (U: Math.Clamp(Along(q.At), 0, total), q.V)).Reverse().ToList();
             la[WallTops.TopProfileKey] = WallTops.ProfileJson(pts);
+            changed = true;
+        }
+        if (bottomProfile != null)
+        {
+            var total = after.Length;
+            la[WallBottoms.BottomProfileKey] = WallTops.ProfileJson(bottomProfile.Select(q => (U: Math.Clamp(Along(q.At), 0, total), q.V)).Reverse());
             changed = true;
         }
         if (hatch is { } h)

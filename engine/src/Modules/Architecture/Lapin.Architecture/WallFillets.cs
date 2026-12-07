@@ -29,7 +29,7 @@ public static class WallFillets
     public static readonly string[] Lines = ["axis", "inside", "outside"];
 
     /// <summary>The attributes a wall keeps of its own that the piece made from it does not take: where it stands, its ends' own cuts, what the file it came from said.</summary>
-    static readonly string[] OwnKeys = ["start", "end", PathCurve.Key, "imported", Walls.LayerEndsKey, Joins.StartAngle, Joins.EndAngle, Joins.AutoKey, WallTops.TopProfileKey, Pins.Key];
+    static readonly string[] OwnKeys = ["start", "end", PathCurve.Key, "imported", Walls.LayerEndsKey, Joins.StartAngle, Joins.EndAngle, Joins.AutoKey, WallTops.TopProfileKey, WallBottoms.BottomProfileKey, Pins.Key];
 
     /// <summary>
     /// The fillet (or chamfer) of walls <c>a</c> and <c>b</c>: {a, b, atA?, atB? (where each was picked: the part kept, as CAD
@@ -52,6 +52,7 @@ public static class WallFillets
             if (w.Attrs["start"] is not JsonArray || w.Attrs["end"] is not JsonArray) throw new CommandException($"„{w.Name}” has no axis to fillet: it is a reference from a file.");
             if (PathCurve.Of(w).IsArc) throw new CommandException($"„{w.Name}” is curved: fillet and chamfer take two straight walls.");
             if (w.Attrs[WallTops.TopProfileKey] != null) throw new CommandException($"„{w.Name}” has a profile of its own along it: make its top flat first.");
+            if (w.Attrs[WallBottoms.BottomProfileKey] != null) throw new CommandException($"„{w.Name}” has a profile of its own along its bottom: make its bottom flat first.");
         }
         if (Spatial.StoreyOf(m, wa.Id)?.Id != Spatial.StoreyOf(m, wb.Id)?.Id) throw new CommandException("The walls stand on different storeys.");
         if (!matchFirst && Differences(m, wa, wb) is { } diff)

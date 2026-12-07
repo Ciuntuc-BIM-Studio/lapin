@@ -74,7 +74,52 @@ vertices and edges, and dragging one reshapes the wall as it moves, one undo ste
 Estimate: stage 2 is about a week (the preview command and its mesh path in the engine, the 3D grip layer, the elevation
 mapping, tests and the guide), so it was not built with stage 1.
 
-## 4. Left after stage 1
+## 4. Stage 3, built: every board's sketch mode (decision 1561)
+
+Built on 07.12.2026, the follow-up of question 2 below. One rule in the engine, `Halftones.MarkSketchBoard(viewAttrs, subject)`
+(the view's subject, `context: faded`, `sketch: true`), and one in the interface, `viewport/sketch/sketchMode.tsx` (the edit scope,
+its bar with **Back to the sketch** seen from another view, leaving it on Finish or Cancel or when the board is undone), used by:
+
+- **a wall's profile** (as before; its scope now the shared one, its way back **Back to the sketch**);
+- **an outline's sketch** (`studio.editOutline`: floors, ceilings, floor openings, drawn rooms, platforms, hardscapes): the rest
+  halftone on its plan, faded in 3D and not picked, still snapped to; the outline in the sketch colour; **Show in 3D** puts the board
+  on its storey's level in the 3D view (Draft3D draws there, `workPlaneView` taking a plan board as the work plane; SketchGrips3D grips
+  its shapes), **Open in 2D** goes back to the plan;
+- **a stair's sketch** (`studio.editStairSketch`): the same, the whole model halftone for a new stair; its boundary and riser lines
+  keep their role colours (green, black), a line with no role takes the sketch colour; Show in 3D as an outline's;
+- **a part's own sketch** (`studio.editPartSketch`): its 2D view halftone round the placed part (the whole model for a part opened
+  from its type) and its lines in the sketch colour; in 3D the part's edit mode already fades and isolates the rest, so no second scope.
+
+Not given the mode: Studio's sketch on a face or a plane (its lines are model lines that stay after Finish, so a sketch colour would
+stay on them, and drawing there means snapping to and picking the bodies round it); the type-level boards with no model round them
+(a section profile, a symbol, a title block, a joinery outline). **Roofs have no outline sketch board** (their outline is edited
+by its grips in plan, each edge keeping its pitch); a roof board would need the edges' pitches carried across a sketch that adds or
+removes corners, left for when it is asked.
+
+## 5. Stage 4, built: the wall's bottom, and its base and level on the board (forum topic 407, decision 1562)
+
+Leo9idas (topic 407): the top takes a gable, a slope or steps, the bottom only an offset; and with a negative base offset the
+board showed no line for the storey's level, so the offset could not be seen. Built on 07.12.2026:
+
+- **`bottomProfile`** on a straight wall, [[u, v], …] as `topProfile` (u from its start, v over its base, negative under it, a
+  step two points at one u), flat by default (none stored). `WallBottoms.Profile` gives the wall's own bottom when no attached
+  bottom (decision 1351) has bodies under it, so the body is built by the same code: the layers go down to its lowest point and
+  everything under it is cut away, the openings cut as before; quantities, sections and elevations (their cut of the body), IFC (the body,
+  and `bottomProfile` in Lapin_Intent, read back native) follow. Base, height and sills do not move.
+- **`architecture.setWallProfile {top?, bottom?}`** (one undo step; a key not given keeps that side, neither makes the top flat as
+  before; a flat bottom removes it) and **`previewWallProfile {top?, bottom?}`** through one `WallProfileEdits.Apply`: the top kept
+  50 mm over the bottom everywhere (`BodySampler.Clearance`, both sides of a step read). Reverse direction mirrors the bottom;
+  fillet, lean/taper and splitting refuse a wall with a bottom of its own, as with a top of its own.
+- **The board** draws the bottom as a second polyline (flat on the base, or the wall's own); two lines each running the whole wall
+  are the top (the higher) and the bottom, one line is the top with a flat bottom; Finish writes only the side that changed. The base
+  stays the board's y = 0 (no stored profile changes meaning, so no upgrade), a construction line labelled **Wall base** (with its
+  offset), and when the base is offset from the storey a second construction line at the storey's level, labelled with its name;
+  the ends run down past them. The side form lists the bottom's points and has **Flat bottom**. A curtain wall's board keeps its
+  top only.
+- **Grips**: a wall with a bottom of its own has grips on its bottom's points and edges in 3D (the engine's preview while dragged)
+  and in elevations seen square on (the bottom traced), keys `bottom:…`; a flat bottom has none (the board starts one).
+
+## 6. Left after stages 1–4
 
 - The wall does not change while its board's points are dragged, in 2D or in 3D: only Finish sketch writes it (the in-place grips of
   stage 2 preview it; the board itself does not).
@@ -83,13 +128,17 @@ mapping, tests and the guide), so it was not built with stage 1.
 - A board opened before this build (saved open, reopened) has no sketch mode until it is opened again.
 - Revit's separate "underlay" brightness (another level shown under a plan) is the same halftone here; one setting serves both.
 
-## 5. Open questions, with recommended answers
+## 7. Open questions, with recommended answers
 
 1. **Should the halftone setting be per project or per user?** Recommended: per project (as Revit), because sheets and PDFs must
    print the same for everyone; a per-user screen-only override can come later if someone asks.
 2. **Sketch colour for every sketch mode (floor and roof outlines, part sketches)?** Recommended: yes, the same magenta and the
-   same halftone round them, in a follow-up once the wall profile has been tried; it is one attribute per board.
+   same halftone round them. Done (§4, decision 1561) for outlines, stairs and parts; roofs have no sketch board.
 3. **Stage 2 in-place grips: build next?** Recommended: yes, 3D first (the request's main gain), elevation second; slabs and
    roofs after, with the same grip layer.
 4. **Should the edited wall show its new top live while the board is open (without the grips of stage 2)?** Recommended: only
    with stage 2's preview command, so the live shape is the engine's and not a UI approximation.
+5. **A roof's outline as a sketch board?** Recommended: only if asked; its grips in plan cover moving and adding corners, and a
+   board would have to say which pitch a new edge takes (the neighbour's, as a split edge does today).
+6. **A plan where the bottom rises over the cut plane: show the wall there or not?** Recommended: not yet; the same holds for an
+   attached bottom (decision 1351), and both should change together when someone needs it.

@@ -682,6 +682,21 @@ export const RU: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Сохранить его абсолютную отметку (отметки базовых точек)",
   "Raised by the value below": "Поднят на значение ниже",
   "How high it stands over this project's ±0.00: the Move button changes it": "Насколько он выше ±0.00 этого проекта: меняется кнопкой Переместить",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "Нижняя линия — низ стены, плоский на её основании, пока вы его не сдвинете: ступени или уклон для ступенчатого фундамента или склона. Пунктирные линии — основание стены и, если основание смещено, уровень её этажа.",
+  "Bottom (mm)": "Низ (мм)",
+  "Flat bottom": "Плоский низ",
+  "The bottom flat on the wall's base again": "Низ снова плоский на основании стены",
+  "Drag up or down: the wall's bottom at this end": "Тяните вверх или вниз: низ стены на этом конце",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "Тяните: эта точка низа стены (Shift сохраняет её высоту)",
+  "Drag up or down: this edge of the wall's bottom": "Тяните вверх или вниз: это ребро низа стены",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "Тяните: эта точка низа стены (Shift сохраняет её высоту; Ctrl/⌘-щелчок удаляет её)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "Тяните вверх или вниз: это ребро низа стены (Ctrl/⌘-щелчок добавляет точку)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "Назад к эскизу",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "Назад к эскизу: «Завершить эскиз» или «Отмена» там завершает режим эскиза",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "3D-вид, эскиз на своём уровне: тот же эскиз, те же инструменты, его точки с ручками там",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "Цвет, которым эскиз рисует свои линии (профиль стены, контур, эскиз лестницы или детали), поверх модели в полутоне",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D-вид, профиль на своей плоскости над стеной: тот же эскиз, те же инструменты, его точки захватываются там",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Назад к профилю стены: Завершить эскиз или Отмена там завершает режим эскиза",

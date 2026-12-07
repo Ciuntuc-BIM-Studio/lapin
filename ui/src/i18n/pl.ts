@@ -682,6 +682,21 @@ export const PL: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Zachowaj jego rzędną bezwzględną (rzędne punktów bazowych)",
   "Raised by the value below": "Podniesiony o wartość poniżej",
   "How high it stands over this project's ±0.00: the Move button changes it": "Jak wysoko stoi względem ±0.00 tego projektu: zmienia to przycisk Przesuń",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "Dolna linia to spód ściany, płaski na jej podstawie, dopóki go nie przesuniesz: stopnie lub spadek dla schodkowego fundamentu albo pochyłego terenu. Linie przerywane to podstawa ściany i, gdy podstawa jest przesunięta, poziom jej kondygnacji.",
+  "Bottom (mm)": "Dół (mm)",
+  "Flat bottom": "Płaski spód",
+  "The bottom flat on the wall's base again": "Spód znów płaski na podstawie ściany",
+  "Drag up or down: the wall's bottom at this end": "Przeciągnij w górę lub w dół: spód ściany na tym końcu",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "Przeciągnij: ten punkt spodu ściany (Shift zachowuje jego wysokość)",
+  "Drag up or down: this edge of the wall's bottom": "Przeciągnij w górę lub w dół: tę krawędź spodu ściany",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "Przeciągnij: ten punkt spodu ściany (Shift zachowuje jego wysokość; Ctrl/⌘-klik go usuwa)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "Przeciągnij w górę lub w dół: tę krawędź spodu ściany (Ctrl/⌘-klik dodaje punkt)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "Powrót do szkicu",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "Powrót do szkicu: Zakończ szkic lub Anuluj tam kończy tryb szkicu",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "Widok 3D, szkic na swoim poziomie: ten sam szkic, te same narzędzia, jego punkty z uchwytami tam",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "Kolor, w którym szkic rysuje swoje linie (profil ściany, obrys, szkic schodów lub części), nad modelem w półtonie",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "Widok 3D, profil na swojej płaszczyźnie nad ścianą: ten sam szkic, te same narzędzia, jego punkty chwytane tam",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Wróć do profilu ściany: Zakończ szkic lub Anuluj tam kończy tryb szkicu",

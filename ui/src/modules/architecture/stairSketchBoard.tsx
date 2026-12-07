@@ -16,6 +16,7 @@ import { lengthText } from '../../engine/unitsStore';
 import { hasModule } from '../../platform/brand';
 import { useCad } from '../../viewport/cad/session';
 import { registerBoard, rememberReturn, SKETCH_TOOLS, takeReturn, type Board } from '../../viewport/sketch/board';
+import { enterSketchMode, leaveSketchMode } from '../../viewport/sketch/sketchMode';
 
 /** Whose sketch a board's view is: a stair's id, or a new stair's storey and type. */
 type StairSketchOf = string | { storeyId: string; typeId?: string };
@@ -39,6 +40,8 @@ async function open(args: Record<string, unknown>, stairId?: string): Promise<vo
   if (!r?.viewId) { const e = useSession.getState().error; if (e) notify(e); return; }
   rememberReturn(r.viewId, { view: u.view, planViewId: u.planViewId, ...(stairId ? { selected: [stairId], selection: stairId } : {}) });
   useUi.setState({ view: 'plan', planViewId: r.viewId, tool: null, selected: [], selection: null, dialog: null });
+  // The sketch mode (forum topic 392, decision 1561): the rest faded and unpickable, snapped to.
+  enterSketchMode({ viewId: r.viewId, board: 'stair-sketch', subject: stairId ? [stairId] : [], name: (stairId && useSession.getState().nodes.get(stairId)?.name) || 'New stair', kind: 'Sketch' });
   // The sides first, as in Revit: lines drawn now are the stair's boundary.
   useCad.setState({ role: r.ids?.length ? 'riser' : 'boundary' });
   notify(r.ids?.length
@@ -62,6 +65,7 @@ export async function editStairSketch(id: string): Promise<void> {
 }
 
 function leave(viewId: string, select?: string) {
+  leaveSketchMode(viewId);
   const back = takeReturn(viewId) ?? { view: 'plan', planViewId: null };
   useCad.setState({ role: '' });
   useUi.setState({ ...back, ...(select && useSession.getState().nodes.has(select) ? { selected: [select], selection: select } : {}) });

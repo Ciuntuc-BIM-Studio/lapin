@@ -682,6 +682,21 @@ export const ES: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Mantener su altitud (las cotas de los puntos base)",
   "Raised by the value below": "Elevado según el valor de abajo",
   "How high it stands over this project's ±0.00: the Move button changes it": "A qué altura está respecto al ±0.00 de este proyecto: el botón Mover la cambia",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "La línea inferior es el pie del muro, plano sobre su base hasta que lo mueva: escalones o una pendiente para una cimentación escalonada o un terreno en pendiente. Las líneas discontinuas son la base del muro y, cuando la base está desplazada, el nivel de su planta.",
+  "Bottom (mm)": "Abajo (mm)",
+  "Flat bottom": "Pie plano",
+  "The bottom flat on the wall's base again": "El pie de nuevo plano sobre la base del muro",
+  "Drag up or down: the wall's bottom at this end": "Arrastre arriba o abajo: el pie del muro en este extremo",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "Arrastre: este punto del pie del muro (Mayús mantiene su altura)",
+  "Drag up or down: this edge of the wall's bottom": "Arrastre arriba o abajo: este borde del pie del muro",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "Arrastre: este punto del pie del muro (Mayús mantiene su altura; Ctrl/⌘-clic lo quita)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "Arrastre arriba o abajo: este borde del pie del muro (Ctrl/⌘-clic añade un punto)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "Volver al boceto",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "Volver al boceto: Terminar boceto o Cancelar allí cierra el modo boceto",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "La vista 3D, el boceto en su nivel: el mismo boceto, las mismas herramientas, sus puntos con pinzamientos allí",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "El color en que un boceto dibuja sus líneas (el perfil de un muro, un contorno, el boceto de una escalera o de una pieza), sobre el modelo en medio tono",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "La vista 3D, el perfil en su plano sobre el muro: el mismo boceto, las mismas herramientas, sus puntos tomados allí",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Volver al perfil del muro: Terminar boceto o Cancelar allí cierra el modo boceto",

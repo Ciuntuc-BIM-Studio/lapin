@@ -44,7 +44,9 @@ export function SketchGrips3D({ camera, canvas, scene }: { camera: React.RefObje
 
   const draft = selected.length === 1 ? nodes.get(selected[0]) : undefined;
   const viewId = typeof draft?.props.viewId === 'string' ? draft.props.viewId : null;
-  const isPlane = viewId ? nodes.get(viewId)?.props.kind === 'plane' : false;
+  // A reference plane's shape, or one on a plan's sketch board shown on its level in 3D (forum topic 392, decision 1561).
+  const board = viewId ? nodes.get(viewId) : undefined;
+  const isPlane = !!board && (board.props.kind === 'plane' || (board.props.sketch === true && (board.props.kind ?? 'plan') === 'plan'));
   const frame = useMemo(() => (viewId && isPlane ? frameOfView(viewId, nodes) : null), [viewId, isPlane, nodes]);
   const shape = draft?.props.shape ? fromJson(draft.props.shape as Record<string, unknown>) : null;
   if (!draft || !frame || !shape || command || direct) return null;

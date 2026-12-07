@@ -680,6 +680,21 @@ export const TH: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "คงระดับความสูงสัมบูรณ์ไว้ (ระดับของจุดฐาน)",
   "Raised by the value below": "ยกขึ้นตามค่าด้านล่าง",
   "How high it stands over this project's ±0.00: the Move button changes it": "สูงเท่าใดจาก ±0.00 ของโครงการนี้: ปุ่ม ย้าย ใช้เปลี่ยน",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "เส้นล่างคือฐานล่างของผนัง ราบอยู่บนฐานจนกว่าคุณจะย้าย: ขั้นบันไดหรือความลาดสำหรับฐานรากแบบขั้นบันไดหรือพื้นที่ลาดเอียง เส้นประคือฐานของผนัง และเมื่อฐานถูกเลื่อน คือระดับของชั้น.",
+  "Bottom (mm)": "ล่าง (mm)",
+  "Flat bottom": "ฐานล่างราบ",
+  "The bottom flat on the wall's base again": "ฐานล่างกลับมาราบบนฐานของผนัง",
+  "Drag up or down: the wall's bottom at this end": "ลากขึ้นหรือลง: ฐานล่างของผนังที่ปลายนี้",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "ลาก: จุดนี้ของฐานล่างผนัง (Shift คงความสูง)",
+  "Drag up or down: this edge of the wall's bottom": "ลากขึ้นหรือลง: ขอบนี้ของฐานล่างผนัง",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "ลาก: จุดนี้ของฐานล่างผนัง (Shift คงความสูง; Ctrl/⌘-คลิกเพื่อนำออก)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "ลากขึ้นหรือลง: ขอบนี้ของฐานล่างผนัง (Ctrl/⌘-คลิกเพื่อเพิ่มจุด)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "กลับไปที่ภาพร่าง",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "กลับไปที่ภาพร่าง: จบภาพร่าง หรือ ยกเลิก ที่นั่นจะจบโหมดภาพร่าง",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "มุมมอง 3D ภาพร่างบนระดับของมัน: ภาพร่างเดิม เครื่องมือเดิม จุดของมันจับลากได้ที่นั่น",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "สีที่ภาพร่างใช้วาดเส้น (โปรไฟล์ของผนัง เส้นขอบ ภาพร่างของบันไดหรือชิ้นส่วน) ทับบนโมเดลแบบฮาล์ฟโทน",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "มุมมอง 3D โปรไฟล์อยู่บนระนาบของมันเหนือผนัง: ภาพร่างเดียวกัน เครื่องมือเดียวกัน จับจุดของมันได้ที่นั่น",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "กลับไปที่โปรไฟล์ของผนัง: เสร็จสิ้นภาพร่าง หรือ ยกเลิก ที่นั่นจะออกจากโหมดภาพร่าง",

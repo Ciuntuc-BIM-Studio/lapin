@@ -45,6 +45,8 @@ export function workPlaneView(o: { selection: string | null; planViewId: string 
   // The active work plane of a sketch (Studio's Sketch on face: decision 374) first, whatever is selected meanwhile.
   const active = o.sketch ? nodes.get(o.sketch) : undefined;
   if (active?.type === 'LapinView' && active.props.kind === 'plane') return { id: active.id, name: active.name };
+  // A plan's sketch board shown in 3D on its level (an outline's, a stair's: forum topic 392, decision 1561).
+  if (active?.type === 'LapinView' && active.props.sketch === true && (active.props.kind ?? 'plan') === 'plan') return { id: active.id, name: active.name };
   const sel = o.selection ? nodes.get(o.selection) : undefined;
   if (sel?.type === 'LapinView' && sel.props.kind === 'plane') return { id: sel.id, name: sel.name };
   if (!o.storeyId) return null;

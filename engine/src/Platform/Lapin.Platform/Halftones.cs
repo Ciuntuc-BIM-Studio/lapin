@@ -57,6 +57,20 @@ public static class Halftones
     /// <summary>Whether a view is a sketch board whose lines take the sketch colour.</summary>
     public static bool IsSketch(Entity view) => view.Attrs[SketchKey] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
+    /// <summary>
+    /// Puts a sketch board's view in sketch mode (forum topic 392, decisions 1217 and 1561): what it edits is its subject, the rest
+    /// of the model drawn halftone round it (still seen and snapped to), its own lines in the project's sketch colour. One rule for
+    /// every board: a wall's profile, an outline's sketch (floors, ceilings, openings, rooms, platforms, hardscapes), a stair's
+    /// sketch and a part's own sketch. A board that edits nothing placed (a new stair, a part opened from its type) passes its own
+    /// view's id, so the whole model is halftone.
+    /// </summary>
+    public static void MarkSketchBoard(JsonObject viewAttrs, params string[] subject)
+    {
+        viewAttrs[ElementViews.SubjectKey] = new JsonArray([.. subject.Select(x => (JsonNode)x)]);
+        viewAttrs[ElementViews.ContextKey] = "faded";
+        viewAttrs[SketchKey] = true;
+    }
+
     /// <summary>Checks and writes the settings into a project's <c>viewDefaults</c>: {halftone?: 0–100 | null, sketchColor?: #rrggbb | null}; null resets.</summary>
     public static void Write(JsonObject defaults, JsonObject a)
     {

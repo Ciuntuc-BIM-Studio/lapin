@@ -36,6 +36,33 @@ public sealed class OutlineSketchTests : IDisposable
     static Shape Of(Fixture f, string id) => Drafts.ShapeOf(f.Model.Get(id)!)!;
 
     [Fact]
+    public void An_outline_sketch_is_in_sketch_mode_the_rest_halftone_its_lines_in_the_sketch_colour()
+    {
+        // Forum topic 392, decision 1561: the wall profile's sketch mode on an outline's board too.
+        var f = F();
+        var slab = Floor(f);
+        f.Wall(0, -1, 6, -1);
+        var (view, _) = Edit(f, slab);
+        var v = f.Model.Get(view)!;
+        Assert.Equal([slab], v.Attrs[ElementViews.SubjectKey]!.AsArray().Select(x => (string?)x));
+        Assert.Equal("faded", v.Str(ElementViews.ContextKey));
+        Assert.True(Halftones.IsSketch(v));
+        List<string?> Strokes() => [.. ((JsonObject)f.Session.Query("view.drawing", new JsonObject { ["id"] = view })!)["pens"]!.AsArray().OfType<JsonObject>().Select(p => (string?)p["stroke"])];
+        var strokes = Strokes();
+        // The wall beside the floor in the project's halftone, the outline in magenta.
+        Assert.Contains(Links.Halftone, strokes);
+        Assert.Contains(Halftones.DefaultSketchColor, strokes);
+        f.Run("view.objectStyle", new JsonObject { ["sketchColor"] = "#00aaff", ["halftone"] = 80 });
+        strokes = Strokes();
+        Assert.Contains("#00aaff", strokes);
+        Assert.Contains(Halftones.ColorAt(80), strokes);
+        // Finished, the floor's own plan draws as before: nothing of the sketch mode is left on the model.
+        f.Run("studio.finishOutline", new JsonObject { ["viewId"] = view });
+        Assert.Null(f.Model.Get(view));
+        Assert.DoesNotContain(f.Model.OfClass(Views.Class), x => Halftones.IsSketch(x));
+    }
+
+    [Fact]
     public void An_outline_opens_as_a_sketch_of_lines_and_arcs_on_a_view_of_its_own_with_the_element_hidden()
     {
         var f = F();

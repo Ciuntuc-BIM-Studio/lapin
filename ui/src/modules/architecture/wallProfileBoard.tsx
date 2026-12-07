@@ -9,27 +9,26 @@
  *
  * The sketch mode (forum topic 392, decision 1217): while the board is open, the rest of the model is halftone on it (the engine's
  * view subject, faded) and in 3D (an edit scope), and cannot be picked or box-selected there, only snapped to; the top draws in
- * the project's sketch colour. Show in 3D puts the same board on its plane over the wall in the 3D view (Draft3D, its grips).
+ * the project's sketch colour. Show in 3D puts the same board on its plane over the wall in the 3D view (Draft3D, its grips). The
+ * mode is every board's (viewport/sketch/sketchMode.tsx, decision 1561).
  */
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { hasModule } from '../../platform/brand';
 import { NumberField } from '../../shell/cells';
-import { enterScope, exitScope, useScope, type Scope } from '../../platform/scope';
-import { clearWorkPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
+import { enterSketchMode, leaveSketchMode } from '../../viewport/sketch/sketchMode';
 import { frameBoard, registerBoard, rememberReturn, SKETCH_TOOLS, takeReturn, type Board } from '../../viewport/sketch/board';
 import { profileShape } from './WallProfileDialog';
 
 type Pt = [number, number];
 
-interface WallProfileOf { id: string; curtain?: boolean; length: number; top: Pt[] }
+interface WallProfileOf { id: string; curtain?: boolean; length: number; top: Pt[]; bottom?: Pt[] }
 
 /** What the board's drafts make now (`studio.profileBoard`). */
-interface BoardTop { kind: 'wall'; length: number; top?: Pt[]; problem?: string }
+interface BoardTop { kind: 'wall'; length: number; top?: Pt[]; bottom?: Pt[]; problem?: string }
 
 /** Whether a wall's profile opens on the canvas: a product with Studio, a straight wall. */
 export const opensOnBoard = (n: NodeDto): boolean => hasModule('studio') && !n.props.arc;
@@ -44,7 +43,7 @@ export async function openWallProfile(id: string): Promise<void> {
   rememberReturn(r.viewId, { view: u.view, planViewId: u.planViewId, drawingViewId: u.drawingViewId });
   useUi.setState({ view: 'drawing', drawingViewId: r.viewId, tool: null, selected: [], selection: null, dialog: null });
   const viewId = r.viewId;
-  enterScope(profileScope(viewId, id, n.name));
+  enterSketchMode({ viewId, board: 'wall-profile', subject: [id], name: n.name, kind: 'Profile' });
   frameBoard(() => {
     const of = useSession.getState().nodes.get(viewId)?.props.wallProfileOf as WallProfileOf | undefined;
     // Room over the top for a gable or a step drawn higher.
@@ -52,38 +51,8 @@ export async function openWallProfile(id: string): Promise<void> {
   }, { panel: true });
 }
 
-/** The scope a wall's profile board holds (forum topic 392): what it draws and the wall picked, the rest halftone in 3D, snapped to only. */
-export function profileScope(viewId: string, wallId: string, name: string): Scope {
-  return {
-    id: `wall-profile:${viewId}`, label: name, kind: 'Profile',
-    includes: (n) => n.id === wallId || n.id === viewId || n.props.viewId === viewId,
-    // The board's bar takes Enter and Esc (sketch/board.ts boardKey); Finish or Cancel leaves the scope.
-    holdsEsc: () => true,
-    head: () => <ProfileScopeHead viewId={viewId} name={name} />,
-  };
-}
-
-/** The scope's bar: none on the board (its own bar is there); elsewhere, the way back to it. */
-function ProfileScopeHead({ viewId, name }: { viewId: string; name: string }) {
-  const view = useUi((s) => s.view);
-  const drawingViewId = useUi((s) => s.drawingViewId);
-  const plane = useWorkPlane((s) => s.plane?.planeId);
-  const open = useSession((s) => s.nodes.has(viewId));
-  // The board gone (undone, dropped by another session): the scope with it.
-  useEffect(() => { if (!open && useScope.getState().scope?.id === `wall-profile:${viewId}`) void exitScope(false); }, [open, viewId]);
-  if (!open || (view === 'drawing' && drawingViewId === viewId) || (view === '3d' && plane === viewId)) return null;
-  return (
-    <div className="scope-bar" role="status" data-testid="wall-profile-scope">
-      <span className="scope-what"><span>Editing</span><span>Profile</span><span>·</span><span data-no-i18n>{name}</span></span>
-      <button type="button" data-action="back-to-profile" title="Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode"
-        onClick={() => useUi.setState({ view: 'drawing', drawingViewId: viewId })}><ArrowLeft size={12} />Back to the profile</button>
-    </div>
-  );
-}
-
 function leave(viewId: string, wallId: string | undefined) {
-  if (useScope.getState().scope?.id === `wall-profile:${viewId}`) void exitScope(false);
-  if (useWorkPlane.getState().plane?.planeId === viewId) clearWorkPlane();
+  leaveSketchMode(viewId);
   const back = takeReturn(viewId) ?? { view: 'plan', drawingViewId: null };
   useUi.setState({ ...back, ...(wallId && useSession.getState().nodes.has(wallId) ? { selected: [wallId], selection: wallId } : {}) });
 }
@@ -115,14 +84,21 @@ function WallProfilePanel({ board }: { board: Board }) {
   }, [board.viewId, version]);
   if (!of) return null;
   const l = of.length, h = of.top?.[0]?.[1] ?? 3;
-  const put = (pts: Pt[]) => void execute('studio.setBoardShapes', { viewId: board.viewId, shapes: [{ type: 'polyline', pts, closed: false }] });
+  // The top and, for a wall, its bottom (forum topic 407, decision 1562): both lines put back, the one not changed as it is.
+  const flatBottom: Pt[] = [[0, 0], [l, 0]];
+  const bottomNow = now?.bottom ?? flatBottom;
+  const lines = (top: Pt[], bottom: Pt[]) => [{ type: 'polyline', pts: top, closed: false }, ...(of.curtain ? [] : [{ type: 'polyline', pts: bottom, closed: false }])];
+  const put = (pts: Pt[]) => void execute('studio.setBoardShapes', { viewId: board.viewId, shapes: lines(pts, bottomNow) });
+  const putBottom = (pts: Pt[]) => { if (now?.top) void execute('studio.setBoardShapes', { viewId: board.viewId, shapes: lines(now.top, pts) }); };
   const shape = (kind: 'gable' | 'slope' | 'steps') => put(profileShape(kind, l, h, Number(peak) / 1000 || h + 1));
   const mm = (v: number) => Math.round(v * 1000);
   const top = now?.top;
   const setPoint = (i: number, p: Pt) => { if (top) put(top.map((q, j) => (j === i ? p : q))); };
+  const setBottomPoint = (i: number, p: Pt) => putBottom(bottomNow.map((q, j) => (j === i ? p : q)));
   return (
     <div className="sketch-board-panel" data-testid="wall-profile-panel" data-i18n-ctx="wallProfile">
       <p className="muted small">Seen from its start to its end. The top is one line from the wall's start to its end; a step is two points one over the other.</p>
+      {!of.curtain && <p className="muted small">The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.</p>}
       <div className="row wrap" style={{ gap: 4 }}>
         <span className="eyebrow">Start from</span>
         <button type="button" className="btn small" data-action="profile-gable" onClick={() => shape('gable')}>Gable</button>
@@ -147,7 +123,22 @@ function WallProfilePanel({ board }: { board: Board }) {
           </tbody>
         </table>
       )}
+      {!of.curtain && now?.top && (
+        <table className="grid small" data-testid="wall-bottom-table">
+          <thead><tr><th>#</th><th>Along (mm)</th><th>Bottom (mm)</th></tr></thead>
+          <tbody>
+            {bottomNow.map(([u, v], i) => (
+              <tr key={`${i}:${u}:${v}`}>
+                <td data-no-i18n>{i + 1}</td>
+                <td><NumberField className="mini" value={mm(u)} onCommit={(x) => { if (x != null) setBottomPoint(i, [x / 1000, v]); }} /></td>
+                <td><NumberField className="mini" value={mm(v)} onCommit={(x) => { if (x != null) setBottomPoint(i, [u, x / 1000]); }} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <div className="row" style={{ gap: 4 }}>
+        {!of.curtain && <button type="button" className="btn small" data-action="profile-flat-bottom" title="The bottom flat on the wall's base again" onClick={() => putBottom(flatBottom)}>Flat bottom</button>}
         <button type="button" className="btn small" data-action="profile-flat" title="Finish with a flat top: the profile taken away" onClick={() => void finish(board.viewId, true)}>Flat top</button>
       </div>
     </div>

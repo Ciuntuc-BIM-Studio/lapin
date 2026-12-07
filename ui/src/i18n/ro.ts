@@ -680,6 +680,21 @@ export const RO: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Își păstrează altitudinea (cotele punctelor de bază)",
   "Raised by the value below": "Ridicat cu valoarea de mai jos",
   "How high it stands over this project's ±0.00: the Move button changes it": "Cât de sus stă față de ±0.00 al acestui proiect: butonul Mută o schimbă",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "Linia de jos este baza peretelui, plată pe baza lui până o muți: trepte sau o pantă pentru o fundație în trepte sau un teren în pantă. Liniile întrerupte sunt baza peretelui și, când baza e decalată, nivelul etajului său.",
+  "Bottom (mm)": "Jos (mm)",
+  "Flat bottom": "Bază plată",
+  "The bottom flat on the wall's base again": "Baza din nou plată pe baza peretelui",
+  "Drag up or down: the wall's bottom at this end": "Trage în sus sau în jos: baza peretelui la acest capăt",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "Trage: acest punct al bazei peretelui (Shift îi păstrează înălțimea)",
+  "Drag up or down: this edge of the wall's bottom": "Trage în sus sau în jos: această latură a bazei peretelui",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "Trage: acest punct al bazei peretelui (Shift îi păstrează înălțimea; Ctrl/⌘-clic îl scoate)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "Trage în sus sau în jos: această latură a bazei peretelui (Ctrl/⌘-clic adaugă un punct)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "Înapoi la schiță",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "Înapoi la schiță: Termină schița sau Renunță acolo închide modul schiță",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "Vederea 3D, schița pe nivelul ei: aceeași schiță, aceleași unelte, punctele ei prinse acolo",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "Culoarea în care o schiță își desenează liniile (profilul unui perete, un contur, schița unei scări sau a unei piese), peste modelul estompat",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "Vederea 3D, profilul pe planul lui peste perete: aceeași schiță, aceleași unelte, punctele lui prinse acolo",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Înapoi la profilul peretelui: Termină schița sau Renunță acolo închide modul schiță",

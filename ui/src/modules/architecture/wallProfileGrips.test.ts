@@ -83,4 +83,28 @@ describe('a wall\'s top edited in place (forum topic 392, decision 1219)', () =>
     expect(gripsOf(flat).some((x) => x.key.startsWith('profile:'))).toBe(false);
     expect(profileGrips2d(f, { view: 'v1', frame: { ...south, right: [0, 1, 0] } }, () => null)).toEqual([]);
   });
+
+  it('gives a wall with a bottom of its own the same grips on its bottom, which may go under the base (forum topic 407)', () => {
+    const stepped: [number, number][] = [[0, -0.5], [3, -0.5], [3, 0], [6, 0]];
+    // A flat bottom has none: the board draws it first.
+    const flat = node('w', 'IfcWall', { start: [0, 0], end: [6, 0], height: 3 });
+    model(flat);
+    expect(architectureGrips3d.IfcWall(flat).some((x) => x.key.startsWith('bottom:'))).toBe(false);
+    const footed = node('w', 'IfcWall', { start: [0, 0], end: [6, 0], height: 3, bottomProfile: stepped });
+    model(footed);
+    const g = architectureGrips3d.IfcWall(footed);
+    const first = g.find((x) => x.key === 'bottom:p0')!;
+    expect(first.at).toMatchObject({ x: 0, z: -0.5 });
+    // Down another 0.3 m: the bottom only, one command; previewed by the engine.
+    expect(first.step(-0.3)).toEqual({ command: 'architecture.setWallProfile', args: { id: 'w', bottom: [[0, -0.8], [3, -0.5], [3, 0], [6, 0]] } });
+    expect(first.preview?.(-0.3, 0)).toEqual({ query: 'architecture.previewWallProfile', args: { id: 'w', bottom: [[0, -0.8], [3, -0.5], [3, 0], [6, 0]] } });
+    const edge = g.find((x) => x.key === 'bottom:e2')!;
+    expect(edge.step(0.2)).toEqual({ command: 'architecture.setWallProfile', args: { id: 'w', bottom: [[0, -0.5], [3, -0.5], [3, 0.2], [6, 0.2]] } });
+    // In an elevation seen square on, the same, the bottom traced while dragged.
+    const grips = gripsOf(footed, { view: 'v1', frame: south });
+    const p1 = grips.find((x) => x.key === 'bottom:p1')!;
+    expect(p1.at).toEqual({ x: 3, y: -0.5 });
+    expect(p1.trace!({ x: 2, y: -1 })).toEqual([{ x: 0, y: -0.5 }, { x: 2, y: -1 }, { x: 3, y: 0 }, { x: 6, y: 0 }]);
+    expect(p1.remove!()).toEqual({ command: 'architecture.setWallProfile', args: { id: 'w', bottom: [[0, -0.5], [3, 0], [6, 0]] } });
+  });
 });

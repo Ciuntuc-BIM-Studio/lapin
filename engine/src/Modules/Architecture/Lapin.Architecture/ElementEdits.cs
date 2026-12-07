@@ -17,7 +17,8 @@ public sealed class WallPieces : IPathPieces
     public bool Handles(Entity e) => e.Class == IfcClass.Wall;
 
     public string? Refuse(IModelView m, Entity e) =>
-        e.Attrs[WallTops.TopProfileKey] != null ? $"„{e.Name}” has a profile of its own along its top: make its top flat first." : null;
+        e.Attrs[WallTops.TopProfileKey] != null ? $"„{e.Name}” has a profile of its own along its top: make its top flat first."
+        : e.Attrs[WallBottoms.BottomProfileKey] != null ? $"„{e.Name}” has a profile of its own along its bottom: make its bottom flat first." : null;
 
     public void Piece(IModelView m, Entity e, JsonObject attrs, double s0, double s1, bool newStart, bool newEnd)
     {

@@ -89,6 +89,9 @@ public static class StairSketches
             var vattrs = view.CloneAttrs();
             vattrs[OfKey] = of.DeepClone();
             if (stair != null) vattrs[ViewHiding.Key] = new JsonArray(stair.Id);
+            // The sketch mode (forum topic 392, decision 1561): the rest halftone round the stair (all of it for a new one); its
+            // boundary and risers keep their own colours, as Revit's.
+            Halftones.MarkSketchBoard(vattrs, stair?.Id ?? view.Id);
             var ids = new List<string>();
             if (stair != null)
             {

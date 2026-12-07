@@ -19,7 +19,11 @@ namespace Lapin.Studio;
 /// <c>studio.finishWallProfile {viewId}</c> chains what is drawn into one line from the wall's start to its end (arcs laid in chords by
 /// the one rule, <see cref="Chords"/>), refuses, saying why and keeping the board open, a shape that is not part of one such line, and
 /// writes it through the wall's own command (<c>architecture.setWallProfile</c>, <c>architecture.setCurtainWallProfile</c>) in one undo
-/// step; <c>flat: true</c> makes the top flat again. A top finished as it was opened leaves the wall untouched (the same JSON).</para>
+/// step; <c>flat: true</c> makes the top flat again. A top finished as it was opened leaves the wall untouched (the same JSON).
+/// A wall's bottom is drawn too (forum topic 407, decision 1562): a second line from its start to its end, flat on the base
+/// unless the wall has a bottom of its own (<c>bottomProfile</c>); the lower of the two lines drawn is the bottom, finished into
+/// the same command (<c>bottom</c>), the top kept 50 mm over it everywhere. The storey's level is a labelled construction line
+/// too when the wall's base is offset from it, and the base is labelled with its offset.</para>
 ///
 /// <para><b>A section profile</b> (report #128). <c>studio.editProfile {profile?, rings?, name, material, library}</c> makes a level
 /// reference plane of its own, far under the model and seeing nothing of it (a blank sheet in the section's metres, its x and y the
@@ -51,6 +55,9 @@ public static class ProfileBoards
 
     /// <summary>The wall's own top (the architecture module's <c>WallTops.TopProfileKey</c>).</summary>
     const string TopProfileKey = "topProfile";
+
+    /// <summary>The wall's own bottom (the architecture module's <c>WallBottoms.BottomProfileKey</c>).</summary>
+    const string BottomProfileKey = "bottomProfile";
 
     static CommandEntry Command(ICommandContext ctx, string name) =>
         (ctx.Services as ModuleCatalog)?.Command(name) ?? throw new CommandException($"This board needs {name}, not in this product.");
@@ -137,7 +144,14 @@ public static class ProfileBoards
     // ─── A wall's profile ──────────────────────────────────────────────────────────────────
 
     /// <summary>The top a wall board's drafts make, from the wall's start to its end, or why they make none.</summary>
-    public static List<Vec2> WallTop(IReadOnlyList<Shape> shapes, double length)
+    public static List<Vec2> WallTop(IReadOnlyList<Shape> shapes, double length) => WallLines(shapes, length, false).Top;
+
+    /// <summary>
+    /// The top and the bottom a wall board's drafts make (forum topic 407, decision 1562): one line from the wall's start to its end is
+    /// the top (the bottom flat on the base: null), two are the top and the bottom, the higher the top; the top kept 50 mm over the base
+    /// and over the bottom everywhere. Refused, saying why, when they make neither. A curtain wall's board has a top only.
+    /// </summary>
+    public static (List<Vec2> Top, List<Vec2>? Bottom) WallLines(IReadOnlyList<Shape> shapes, double length, bool topOnly)
     {
         foreach (var s in shapes)
             if (s is Circle or Ellipse { Whole: true } or Polyline { Closed: true } or Spline { Closed: true })
@@ -145,8 +159,29 @@ public static class ProfileBoards
         var (closed, open) = Paths(shapes);
         if (closed.Count > 0) throw new CommandException("The top is one line from the wall's start to its end: it closes on itself here. Leave its ends open.");
         if (open.Count == 0) throw new CommandException("Draw the wall's top: one line from its start to its end.");
-        if (open.Count > 1) throw new CommandException($"The top is in {open.Count} pieces: join them end to end (Trim, Extend, Fillet).");
-        var pts = open[0];
+        if (topOnly && open.Count > 1) throw new CommandException($"The top is in {open.Count} pieces: join them end to end (Trim, Extend, Fillet).");
+        if (open.Count > 2) throw new CommandException($"The top and the bottom are two lines from the wall's start to its end; here are {open.Count} pieces: join them end to end (Trim, Extend, Fillet).");
+        var lines = open.Select(p => Along(p, length)).ToList();
+        // Two lines are the top and the bottom only when each runs the whole wall, its start to its end: else they are pieces of one.
+        bool Whole(List<Vec2> l) => Math.Abs(l[0].X) <= 0.001 && Math.Abs(l[^1].X - length) <= 0.001;
+        if (lines.Count == 2 && !lines.All(Whole))
+            throw new CommandException("The top is in 2 pieces: join them end to end (Trim, Extend, Fillet). A bottom of its own is a second line from the wall's start to its end.");
+        if (lines.Count == 1)
+        {
+            if (lines[0].Any(p => p.Y < 0.05 - 1e-9)) throw new CommandException("The top stays 50 mm over the wall's base at least.");
+            return (lines[0], null);
+        }
+        // The higher of the two is the top.
+        var (top, bottom) = lines[0].Average(p => p.Y) >= lines[1].Average(p => p.Y) ? (lines[0], lines[1]) : (lines[1], lines[0]);
+        if (top.Any(p => p.Y < 0.05 - 1e-9)) throw new CommandException("The top stays 50 mm over the wall's base at least.");
+        if (BodySampler.Clearance([.. top.Select(p => (p.X, p.Y))], [.. bottom.Select(p => (p.X, p.Y))]) < 0.05 - 1e-9)
+            throw new CommandException("The top stays 50 mm over the bottom at least, all along the wall: they cross or touch here.");
+        return (top, bottom);
+    }
+
+    /// <summary>One line drawn on a wall's board as points along the wall: from its start to its end, a step straight up or down.</summary>
+    static List<Vec2> Along(List<Vec2> pts, double length)
+    {
         if (pts[0].X > pts[^1].X) pts.Reverse();
         var o = new List<Vec2> { pts[0] };
         foreach (var p in pts.Skip(1))
@@ -155,18 +190,17 @@ public static class ProfileBoards
             if ((p - q).Length <= Same) continue;
             // A step straight up or down: the same place along the wall.
             var u = Math.Abs(p.X - q.X) < 1e-6 ? q.X : p.X;
-            if (u < q.X) throw new CommandException("The top turns back along the wall: it runs from the start to the end, a step straight up or down.");
+            if (u < q.X) throw new CommandException("The line turns back along the wall: it runs from the start to the end, a step straight up or down.");
             o.Add(new Vec2(u, p.Y));
         }
         if (o.Count < 2) throw new CommandException("Draw the wall's top: one line from its start to its end.");
         if (o[0].X < -0.001 || o[^1].X > length + 0.001)
-            throw new CommandException($"The top runs past the wall's {(o[0].X < -0.001 ? "start" : "end")}: the wall is {Math.Round(length * 1000)} mm long.");
-        if (o.Any(p => p.Y < 0.05 - 1e-9)) throw new CommandException("The top stays 50 mm over the wall's base at least.");
+            throw new CommandException($"The line runs past the wall's {(o[0].X < -0.001 ? "start" : "end")}: the wall is {Math.Round(length * 1000)} mm long.");
         return [.. o.Select(p => new Vec2(Math.Clamp(p.X, 0, length), p.Y))];
     }
 
     /// <summary>The wall a board stands for: a straight wall or curtain wall, its length, base and the top it has now.</summary>
-    static (Entity Wall, bool Curtain, PathCurve Path, List<Vec2> Top) WallOf(ICommandContext ctx, string? id)
+    static (Entity Wall, bool Curtain, PathCurve Path, List<Vec2> Top, List<Vec2> Bottom) WallOf(ICommandContext ctx, string? id)
     {
         var e = ctx.Model.Get(id ?? "") ?? throw new CommandException("The wall is not in the project.");
         var curtain = e.Class == CurtainClass;
@@ -186,13 +220,16 @@ public static class ProfileBoards
             }
             top = [new Vec2(0, h), new Vec2(path.Chord, h)];
         }
-        return (e, curtain, path, top);
+        // Its bottom (forum topic 407, decision 1562): its own, else flat on its base.
+        var bottom = curtain ? [] : ReadPts(e.Attrs[BottomProfileKey]);
+        if (!curtain && bottom.Count < 2) bottom = [new Vec2(0, 0), new Vec2(path.Chord, 0)];
+        return (e, curtain, path, top, bottom);
     }
 
     /// <summary>{id} → {viewId, ids}: the wall's profile on a board of its own (the same one when it is open).</summary>
     public static JsonNode? EditWallProfile(ICommandContext ctx, JsonObject a)
     {
-        var (wall, curtain, path, top) = WallOf(ctx, (string?)a["id"]);
+        var (wall, curtain, path, top, bottom) = WallOf(ctx, (string?)a["id"]);
         if (ctx.Model.OfClass(Views.Class).FirstOrDefault(v => (string?)v.Attrs[WallKey]?["id"] == wall.Id) is { } open)
             return new JsonObject { ["viewId"] = open.Id, ["ids"] = new JsonArray([.. Drafts.On(ctx.Model, open.Id).Select(d => (JsonNode)d.Id)]) };
         var length = path.Chord;
@@ -203,20 +240,34 @@ public static class ProfileBoards
         var attrs = new JsonObject { ["kind"] = RefPlanes.Kind, ["scale"] = 50 };
         foreach (var (k, v) in RefPlanes.Attrs(origin, Vec3.Cross(along, new Vec3(0, 0, 1)), along)) attrs[k] = v?.DeepClone();
         attrs[WallKey] = new JsonObject { ["id"] = wall.Id, ["curtain"] = curtain, ["length"] = length, ["top"] = Pts(top) };
+        if (!curtain) ((JsonObject)attrs[WallKey]!)["bottom"] = Pts(bottom);
         // The wall is not drawn on its profile's board: the top drawn is what it will be.
         attrs[ViewHiding.Key] = new JsonArray(wall.Id);
         // The sketch mode (forum topic 392, decision 1217): the rest of the model halftone round the wall, still seen and snapped to;
         // the top drawn in the project's sketch colour (Halftones).
-        attrs[ElementViews.SubjectKey] = new JsonArray(wall.Id);
-        attrs[ElementViews.ContextKey] = "faded";
-        attrs[Halftones.SketchKey] = true;
+        Halftones.MarkSketchBoard(attrs, wall.Id);
         var view = new Entity(ctx.NewId(), Views.Class, $"{(curtain ? "Boundary" : "Profile")}: {wall.Name}", attrs);
         ctx.Add(view);
         var ids = new List<string> { Drafts.Add(ctx, view.Id, "0", new Polyline(top, false)).Id };
-        // The wall's base and ends, to snap to: construction lines (shown, never printed, left out at Finish).
+        // Its bottom, a second line to draw (forum topic 407, decision 1562): a curtain wall's boundary has a top only.
+        if (!curtain) ids.Add(Drafts.Add(ctx, view.Id, "0", new Polyline(bottom, false)).Id);
+        // The wall's base, the storey's level when the base is offset from it, and its ends, to snap to: construction lines (shown,
+        // never printed, left out at Finish), the base and the level labelled.
+        var offset = Spatial.Base(ctx.Model, wall) - (Spatial.StoreyOf(ctx.Model, wall.Id)?.Num("elevation") ?? Spatial.Base(ctx.Model, wall));
+        var level = Math.Abs(offset) > 1e-6 ? -offset : (double?)null;
         var high = Math.Max(top.Max(p => p.Y), 0.5) + 0.5;
-        foreach (var guide in new Shape[] { new Line(new Vec2(0, 0), new Vec2(length, 0)), new Line(new Vec2(0, 0), new Vec2(0, high)), new Line(new Vec2(length, 0), new Vec2(length, high)) })
-            ids.Add(Drafts.Add(ctx, view.Id, "0", guide, "draft").Id);
+        var low = Math.Min(Math.Min(0, level ?? 0), bottom.Count > 0 ? bottom.Min(p => p.Y) : 0) - (level != null || bottom.Any(p => p.Y < -1e-9) ? 0.3 : 0);
+        var guides = new List<Shape> { new Line(new Vec2(0, 0), new Vec2(length, 0)), new Line(new Vec2(0, low), new Vec2(0, high)), new Line(new Vec2(length, low), new Vec2(length, high)) };
+        if (level is { } lv) guides.Add(new Line(new Vec2(-0.5, lv), new Vec2(length + 0.5, lv)));
+        foreach (var guide in guides) ids.Add(Drafts.Add(ctx, view.Id, "0", guide, "draft").Id);
+        var storey = Spatial.StoreyOf(ctx.Model, wall.Id);
+        if ((ctx.Services as ModuleCatalog)?.Command("drafting.addText") is { } text)
+        {
+            static string Mm(double v) => $"{(v >= 0 ? "+" : "−")}{Math.Round(Math.Abs(v) * 1000):0} mm";
+            text.Handler(ctx, new JsonObject { ["viewId"] = view.Id, ["text"] = level != null ? $"Wall base {Mm(offset)}" : "Wall base", ["at"] = new JsonArray(-0.15, 0.0), ["anchor"] = "middle-right" });
+            if (level is { } at)
+                text.Handler(ctx, new JsonObject { ["viewId"] = view.Id, ["text"] = $"Level: {storey?.Name ?? "storey"}", ["at"] = new JsonArray(-0.15, at), ["anchor"] = "middle-right" });
+        }
         return new JsonObject { ["viewId"] = view.Id, ["ids"] = new JsonArray([.. ids.Select(x => (JsonNode)x)]) };
     }
 
@@ -225,16 +276,20 @@ public static class ProfileBoards
     {
         var (view, of) = Board(ctx.Model, a, WallKey, "a wall profile's board");
         var id = (string?)of["id"];
-        var (wall, curtain, path, _) = WallOf(ctx, id);
+        var (wall, curtain, path, _, _) = WallOf(ctx, id);
         var command = curtain ? "architecture.setCurtainWallProfile" : "architecture.setWallProfile";
         if (a["flat"] is JsonValue fv && fv.TryGetValue<bool>(out var flat) && flat)
             Command(ctx, command).Handler(ctx, new JsonObject { ["id"] = wall.Id, ["ids"] = new JsonArray(wall.Id), ["top"] = null });
         else
         {
-            var top = WallTop([.. Drawn(ctx.Model, view.Id).Select(x => x.Shape)], path.Chord);
-            // Finished as it was opened: the wall untouched.
-            if (!SamePts(top, ReadPts(of["top"])))
-                Command(ctx, command).Handler(ctx, new JsonObject { ["id"] = wall.Id, ["ids"] = new JsonArray(wall.Id), ["top"] = Pts(top) });
+            var (top, drawnBottom) = WallLines([.. Drawn(ctx.Model, view.Id).Select(x => x.Shape)], path.Chord, curtain);
+            var bottom = drawnBottom ?? [new Vec2(0, 0), new Vec2(path.Chord, 0)];
+            // Finished as it was opened: the wall untouched; each side written only when it changed (forum topic 407, decision 1562).
+            var args = new JsonObject { ["id"] = wall.Id, ["ids"] = new JsonArray(wall.Id) };
+            if (!SamePts(top, ReadPts(of["top"]))) args["top"] = Pts(top);
+            if (!curtain && !SamePts(bottom, ReadPts(of["bottom"])) && !(bottom.All(p => Math.Abs(p.Y) < 1e-9) && ReadPts(of["bottom"]).All(p => Math.Abs(p.Y) < 1e-9)))
+                args["bottom"] = Pts(bottom);
+            if (args.ContainsKey("top") || args.ContainsKey("bottom")) Command(ctx, command).Handler(ctx, args);
         }
         Drop(ctx, view);
         return new JsonObject { ["id"] = wall.Id };
@@ -309,6 +364,8 @@ public static class ProfileBoards
     static void Drop(ICommandContext ctx, Entity view)
     {
         foreach (var d in Drafts.On(ctx.Model, view.Id).ToList()) ctx.Remove(d.Id);
+        // Its labels (a wall's base and level) go with it.
+        foreach (var t in ctx.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TEXT" && x.Str("viewId") == view.Id).ToList()) ctx.Remove(t.Id);
         if (SketchConstraints.CarrierOf(ctx.Model, view.Id) is { } carrier) ctx.Remove(carrier.Id);
         ctx.Remove(view.Id);
     }
@@ -348,7 +405,14 @@ public static class ProfileBoards
             {
                 var length = Json.Number(w["length"]) ?? 0;
                 var o = new JsonObject { ["kind"] = "wall", ["length"] = length, ["id"] = (string?)w["id"], ["curtain"] = (bool?)w["curtain"] ?? false };
-                try { o["top"] = Pts(WallTop(shapes, length)); } catch (CommandException e) { o["problem"] = e.Message; }
+                try
+                {
+                    var (top, bottom) = WallLines(shapes, length, (bool?)w["curtain"] ?? false);
+                    o["top"] = Pts(top);
+                    // Its bottom (forum topic 407): the one drawn, else flat on the base.
+                    if (!((bool?)w["curtain"] ?? false)) o["bottom"] = Pts(bottom ?? [new Vec2(0, 0), new Vec2(length, 0)]);
+                }
+                catch (CommandException e) { o["problem"] = e.Message; }
                 return o;
             }
             var p = new JsonObject { ["kind"] = "profile" };

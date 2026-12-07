@@ -151,7 +151,7 @@ export function ObjectStylesDialog() {
               <span aria-hidden style={{ display: 'inline-block', width: 28, height: 4, background: d.halftoneColor ?? '#9ca3af' }} />
               {(d.halftone ?? 50) !== 50 && <button type="button" className="btn small" data-action="halftone-default" onClick={() => void execute('view.objectStyle', { halftone: null })}>Default</button>}
             </div>
-            <div className="row small" title="The colour a wall profile's sketch draws its lines in, over the halftone model">
+            <div className="row small" title="The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model">
               <span>Sketch lines</span>
               <ColourField title="Sketch lines" value={d.sketchColor ?? '#e6007e'} onChange={(v) => void execute('view.objectStyle', { sketchColor: v })} />
               {d.sketchColor && d.sketchColor !== '#e6007e' && <button type="button" className="btn small" data-action="sketch-color-default" onClick={() => void execute('view.objectStyle', { sketchColor: null })}>Default</button>}

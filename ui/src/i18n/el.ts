@@ -680,6 +680,21 @@ export const EL: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Διατήρηση του υψομέτρου του (τα υψόμετρα των σημείων βάσης)",
   "Raised by the value below": "Ανυψωμένο κατά την τιμή παρακάτω",
   "How high it stands over this project's ±0.00: the Move button changes it": "Πόσο ψηλά βρίσκεται πάνω από το ±0.00 αυτού του έργου: το κουμπί Μετακίνηση το αλλάζει",
+  // A wall's bottom profile on its board and its grips (forum topic 407, decision 1562).
+  "The lower line is the wall's bottom, flat on its base until you move it: steps or a slope for a stepped foundation or sloping ground. The dashed lines are the wall's base and, when the base is offset, its storey's level.": "Η κάτω γραμμή είναι η βάση του τοίχου, επίπεδη στη βάση του μέχρι να τη μετακινήσετε: σκαλοπάτια ή κλίση για κλιμακωτή θεμελίωση ή επικλινές έδαφος. Οι διακεκομμένες γραμμές είναι η βάση του τοίχου και, όταν η βάση είναι μετατοπισμένη, η στάθμη του ορόφου του.",
+  "Bottom (mm)": "Κάτω (mm)",
+  "Flat bottom": "Επίπεδο κάτω μέρος",
+  "The bottom flat on the wall's base again": "Το κάτω μέρος ξανά επίπεδο στη βάση του τοίχου",
+  "Drag up or down: the wall's bottom at this end": "Σύρετε πάνω ή κάτω: το κάτω μέρος του τοίχου σε αυτό το άκρο",
+  "Drag: this point of the wall's bottom (Shift keeps its height)": "Σύρετε: αυτό το σημείο του κάτω μέρους του τοίχου (το Shift κρατά το ύψος του)",
+  "Drag up or down: this edge of the wall's bottom": "Σύρετε πάνω ή κάτω: αυτή η ακμή του κάτω μέρους του τοίχου",
+  "Drag: this point of the wall's bottom (Shift keeps its height; Ctrl/⌘-click takes it out)": "Σύρετε: αυτό το σημείο του κάτω μέρους του τοίχου (το Shift κρατά το ύψος του· Ctrl/⌘-κλικ το αφαιρεί)",
+  "Drag up or down: this edge of the wall's bottom (Ctrl/⌘-click adds a point)": "Σύρετε πάνω ή κάτω: αυτή η ακμή του κάτω μέρους του τοίχου (Ctrl/⌘-κλικ προσθέτει σημείο)",
+  // Every sketch board's sketch mode (forum topic 392, decision 1561).
+  "Back to the sketch": "Πίσω στο σκαρίφημα",
+  "Back to the sketch: Finish sketch or Cancel there ends the sketch mode": "Πίσω στο σκαρίφημα: το Τέλος σκαριφήματος ή η Ακύρωση εκεί τερματίζει τη λειτουργία σκαριφήματος",
+  "The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there": "Η προβολή 3D, το σκαρίφημα στη στάθμη του: το ίδιο σκαρίφημα, τα ίδια εργαλεία, τα σημεία του με λαβές εκεί",
+  "The colour a sketch draws its lines in (a wall's profile, an outline, a stair's or a part's sketch), over the halftone model": "Το χρώμα με το οποίο ένα σκαρίφημα σχεδιάζει τις γραμμές του (το προφίλ ενός τοίχου, ένα περίγραμμα, το σκαρίφημα μιας σκάλας ή ενός τεμαχίου), πάνω από το μοντέλο σε ημιτόνο",
   // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
   "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "Η προβολή 3D, το προφίλ στο επίπεδό του πάνω στον τοίχο: το ίδιο σκαρίφημα, τα ίδια εργαλεία, τα σημεία του πιάνονται εκεί",
   "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Πίσω στο προφίλ του τοίχου: Ολοκλήρωση σκαριφήματος ή Ακύρωση εκεί τερματίζει τη λειτουργία σκαριφήματος",
