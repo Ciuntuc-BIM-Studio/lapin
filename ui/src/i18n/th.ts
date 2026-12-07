@@ -16512,6 +16512,8 @@ export const TH: Record<string, string> = {
   "Default (the fyk field)": "ค่าเริ่มต้น (ช่อง fyk)",
   "The fyk field": "ช่อง fyk",
   "The bars' steel": "เหล็กของเหล็กเส้น",
+  // Free-form bars in the model (decision 1421, GitHub #169).
+  'Free bar': 'เหล็กเสริมอิสระ', 'Bar from a line': 'เหล็กเสริมจากเส้น', 'Free bars': 'เหล็กเสริมอิสระ', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'วาดเหล็กเสริมอิสระในแปลนหรือใน 3D; ในรูปตัด ให้วาดเส้นโพลีไลน์แล้วใช้ เหล็กเสริมจากเส้น.', 'A plan\'s clicks stand this high over the storey\'s level': 'การคลิกในแปลนจะอยู่สูงเท่านี้เหนือระดับชั้น', 'Nominal length': 'ความยาวระบุ', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: ดัดใน 3D ไม่อยู่ใน BF2D', 'Too tight a bend at point': 'การดัดแคบเกินไปที่จุด', 'Bend radius under the mandrel\'s': 'รัศมีการดัดน้อยกว่าของแกนดัด', 'The bar turns back on itself at point': 'เหล็กเสริมพับกลับทับตัวเองที่จุด', 'Empty: the mandrel\'s radius of the project\'s rules': 'ว่าง: รัศมีแกนดัดตามกฎของโครงการ', 'Bars in the set': 'จำนวนเหล็กในชุด', 'Add a point after this one, halfway to the next': 'เพิ่มจุดหลังจุดนี้ ที่กึ่งกลางถึงจุดถัดไป', 'Remove this point': 'ลบจุดนี้', 'Drag: move the bar\'s point': 'ลาก: ย้ายจุดของเหล็กเสริม', 'Drag: a new point here': 'ลาก: จุดใหม่ตรงนี้', 'Drag: the point up or down, and across the bar': 'ลาก: จุดขึ้นหรือลง และขวางเหล็กเสริม', 'Drag: the point out of the bar\'s plane, and up or down': 'ลาก: จุดออกจากระนาบของเหล็กเสริม และขึ้นหรือลง',
 };
 
 /** Phrases with a number or a name in them. */

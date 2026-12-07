@@ -10390,6 +10390,8 @@ export const LO: Record<string, string> = {
   "Default (the fyk field)": "ຄ່າເລີ່ມຕົ້ນ (ຊ່ອງ fyk)",
   "The fyk field": "ຊ່ອງ fyk",
   "The bars' steel": "ເຫຼັກຂອງເຫຼັກເສັ້ນ",
+  // Free-form bars in the model (decision 1421, GitHub #169).
+  'Free bar': 'ເຫຼັກເສີມອິດສະຫຼະ', 'Bar from a line': 'ເຫຼັກເສີມຈາກເສັ້ນ', 'Free bars': 'ເຫຼັກເສີມອິດສະຫຼະ', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'ແຕ້ມເຫຼັກເສີມອິດສະຫຼະໃນແຜນຜັງ ຫຼື ໃນ 3D; ໃນພາກຕັດ, ແຕ້ມເສັ້ນໂພລີໄລນ໌ ແລ້ວໃຊ້ ເຫຼັກເສີມຈາກເສັ້ນ.', 'A plan\'s clicks stand this high over the storey\'s level': 'ການຄລິກໃນແຜນຜັງຢູ່ສູງເທົ່ານີ້ເໜືອລະດັບຊັ້ນ', 'Nominal length': 'ຄວາມຍາວກຳນົດ', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: ງໍໃນ 3D, ບໍ່ຢູ່ໃນ BF2D', 'Too tight a bend at point': 'ການງໍແຄບເກີນໄປທີ່ຈຸດ', 'Bend radius under the mandrel\'s': 'ລັດສະໝີການງໍໜ້ອຍກວ່າຂອງແກນງໍ', 'The bar turns back on itself at point': 'ເຫຼັກເສີມພັບກັບຄືນທີ່ຈຸດ', 'Empty: the mandrel\'s radius of the project\'s rules': 'ຫວ່າງ: ລັດສະໝີແກນງໍຕາມກົດຂອງໂຄງການ', 'Bars in the set': 'ຈຳນວນເຫຼັກໃນຊຸດ', 'Add a point after this one, halfway to the next': 'ເພີ່ມຈຸດຫຼັງຈຸດນີ້, ເຄິ່ງທາງໄປຫາຈຸດຕໍ່ໄປ', 'Remove this point': 'ລຶບຈຸດນີ້', 'Drag: move the bar\'s point': 'ລາກ: ຍ້າຍຈຸດຂອງເຫຼັກເສີມ', 'Drag: a new point here': 'ລາກ: ຈຸດໃໝ່ຢູ່ນີ້', 'Drag: the point up or down, and across the bar': 'ລາກ: ຈຸດຂຶ້ນ ຫຼື ລົງ ແລະ ຂວາງເຫຼັກເສີມ', 'Drag: the point out of the bar\'s plane, and up or down': 'ລາກ: ຈຸດອອກຈາກລະນາບຂອງເຫຼັກເສີມ ແລະ ຂຶ້ນ ຫຼື ລົງ',
 };
 
 /** Phrases with a number or a name in them. */

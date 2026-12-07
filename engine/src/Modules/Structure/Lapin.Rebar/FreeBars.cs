@@ -303,8 +303,8 @@ public static class FreeBars
         catch (CommandException) { return "free"; }
     }
 
-    /// <summary>The shape's label as the schedule writes it: the 2D catalogue's for a standard shape, else "Free".</summary>
-    public static string LabelOf(string code) => code == "free" ? "Free" : RebarShapes.Def(code).Label;
+    /// <summary>The shape's label as the schedule writes it: the 2D catalogue's for a standard shape, else "Free form".</summary>
+    public static string LabelOf(string code) => code == "free" ? "Free form" : RebarShapes.Def(code).Label;
 
     // ------------------------------------------------------------ the set
 

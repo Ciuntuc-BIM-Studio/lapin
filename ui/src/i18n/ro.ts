@@ -10291,6 +10291,8 @@ export const RO: Record<string, string> = {
   "Default (the fyk field)": "Implicit (câmpul fyk)",
   "The fyk field": "Câmpul fyk",
   "The bars' steel": "Oțelul barelor",
+  // Free-form bars in the model (decision 1421, GitHub #169).
+  'Free bar': 'Bară liberă', 'Bar from a line': 'Bară dintr-o linie', 'Free bars': 'Bare libere', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Desenează o bară liberă într-un plan sau în 3D; într-o secțiune, desenează o polilinie și folosește Bară dintr-o linie.', 'A plan\'s clicks stand this high over the storey\'s level': 'Clicurile dintr-un plan stau la această înălțime peste cota nivelului', 'Nominal length': 'Lungime nominală', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: îndoită în 3D, nu intră în BF2D', 'Too tight a bend at point': 'Îndoire prea strânsă la punctul', 'Bend radius under the mandrel\'s': 'Raza de îndoire sub cea a dornului', 'The bar turns back on itself at point': 'Bara se întoarce peste ea însăși la punctul', 'Empty: the mandrel\'s radius of the project\'s rules': 'Gol: raza dornului din regulile proiectului', 'Bars in the set': 'Bare în set', 'Add a point after this one, halfway to the next': 'Adaugă un punct după acesta, la jumătatea drumului spre următorul', 'Remove this point': 'Șterge acest punct', 'Drag: move the bar\'s point': 'Trage: mută punctul barei', 'Drag: a new point here': 'Trage: un punct nou aici', 'Drag: the point up or down, and across the bar': 'Trage: punctul în sus sau în jos și de-a curmezișul barei', 'Drag: the point out of the bar\'s plane, and up or down': 'Trage: punctul în afara planului barei și în sus sau în jos',
 };
 
 /** Phrases with a number or a name in them. */

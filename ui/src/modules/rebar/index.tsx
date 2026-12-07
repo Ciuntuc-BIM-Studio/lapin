@@ -31,6 +31,9 @@ import { exportBvbsFile } from './barShapes';
 import './extensionKind';
 import { insetTool } from '../core/insets';
 import { mapper, viaOf } from '../../viewport/insetMap';
+import { freeBar, freeBarFromLine } from './FreeBarTool';
+import { FreeBarSection } from './FreeBarSection';
+import { freeBarGrips, freeBarGrips3d, isFreeBar } from './freeBar';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const BarShapesDialog = lazyPart(() => import('./BarShapesDialog').then((m) => m.BarShapesDialog), { title: 'Bar shapes' });
@@ -251,6 +254,7 @@ export const rebarModule: LapinModule = {
       { label: 'Sections', tools: [sectionHere, sectionAcross, insetView] },
       { label: 'Bars', tools: [straight, lBar, uBar, stirrup, polylineBar], small: [tie, dot, userShapeBar, alongEdges, asSection, splitBar] },
       { label: 'Distribution', tools: [run] },
+      { label: 'Free bars', tools: [freeBar], small: [freeBarFromLine] },
       { label: 'Sets', tools: [setTool, setInRegion] },
       { label: 'Schedule', tools: [schedule, bendingSchedule, barShapes, settings, bars3d], small: [exportBvbs] },
     ],
@@ -265,14 +269,18 @@ export const rebarModule: LapinModule = {
     },
     LapinRebarRun: () => activate(run),
     LapinRebarSet: () => activate(setTool),
+    IfcReinforcingBar: (n) => { if (isFreeBar(n)) activate(freeBar); },
   },
   // A beam's and a column's grips here are their generated labels' (the stirrups', the column bars'), beside the structure module's own.
-  grips: { LapinRebar: barGrips, LapinRebarRun: runGrips, LapinRebarSet: labelGrips, IfcBeam: labelGrips, IfcColumn: labelGrips },
+  grips: { LapinRebar: barGrips, LapinRebarRun: runGrips, LapinRebarSet: labelGrips, IfcBeam: labelGrips, IfcColumn: labelGrips, IfcReinforcingBar: freeBarGrips },
+  // A free bar's points in 3D (decision 928): out of its plane and up, or across.
+  grips3d: { IfcReinforcingBar: freeBarGrips3d },
   propertySections: [
     { id: 'rebar.bar', label: 'Bar', classes: ['LapinRebar'], component: RebarSection },
     { id: 'rebar.run', label: 'Distribution', classes: ['LapinRebarRun'], component: RebarRunSection },
     { id: 'rebar.set', label: 'Rebar set', classes: ['LapinRebarSet'], component: RebarSetSection },
     { id: 'rebar.pileCage', label: 'Pile cage', classes: ['IfcPile'], component: PileCageSection },
+    { id: 'rebar.freeBar', label: 'Free bar', classes: ['IfcReinforcingBar'], component: FreeBarSection, replacesFields: (n: NodeDto) => isFreeBar(n) },
   ],
   dialogs: { rebarSettings: RebarSettingsDialog, barShapes: BarShapesDialog, bendingSchedule: BendingScheduleDialog },
 };

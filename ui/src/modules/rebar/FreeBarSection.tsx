@@ -1,0 +1,130 @@
+/**
+ * A free bar in the inspector (decision 928, GitHub #169): what it is (its shape, lengths nominal and developed, mass, what the
+ * bend check found), its diameter, steel, bend radius and hooks, its set (count, spacing), mark and partition, and its points
+ * typed one by one, inserted or removed. Every change is one `rebar.updateBar`.
+ */
+
+import { useEffect, useState } from 'react';
+import type { NodeDto } from '../../engine/protocol';
+import { execute, query, useSession } from '../../engine/session';
+import { LengthField, NumberField } from '../../shell/cells';
+import { lengthText } from '../../engine/unitsStore';
+import { PartitionInput } from './partitions';
+import { MarkPrefixField, useRebarCatalog } from './RebarSection';
+import { diameterChoices, useRebarRules } from './rebarRules';
+import { insertPoint, isFreeBar, pointsOf, removePoint, type P3 } from './freeBar';
+
+interface BarDescribed {
+  shape: string; shapeLabel: string; planar: boolean; mark: string; count: number; nominalLength: number; developedLength: number; mass: number;
+  bendRadius: number; mandrelRadius: number; bvbs: string; issues: { code: string; point: number; message: string }[];
+}
+
+function useBarDescribed(id: string): BarDescribed | null {
+  const nodes = useSession((s) => s.nodes);
+  const [d, setD] = useState<BarDescribed | null>(null);
+  useEffect(() => { let live = true; void query<BarDescribed>('rebar.describeBar', { id }).then((r) => { if (live) setD(r ?? null); }); return () => { live = false; }; }, [id, nodes]);
+  return d;
+}
+
+type HookEnd = 'start' | 'end';
+const hookAngle = (p: Record<string, unknown>, end: HookEnd): number => {
+  const h = (p.hooks as Record<string, { angle?: number }> | undefined)?.[end];
+  return typeof h?.angle === 'number' ? h.angle : 0;
+};
+
+export function FreeBarSection({ node }: { node: NodeDto }) {
+  const catalog = useRebarCatalog();
+  const rules = useRebarRules();
+  const d = useBarDescribed(node.id);
+  if (!isFreeBar(node)) return null;
+  const p = node.props;
+  const set = (args: Record<string, unknown>) => void execute('rebar.updateBar', { id: node.id, ...args });
+  const pts = pointsOf(p);
+  const setPoints = (next: P3[]) => set({ points: next });
+  const diameter = typeof p.diameter === 'number' ? p.diameter : 0.012;
+  const count = typeof p.count === 'number' ? p.count : 1;
+  const steels = catalog?.steels ?? [];
+  const steel = typeof p.steel === 'string' ? p.steel : steels[0] ?? '';
+  return (
+    <div className="layers" data-field="free-bar">
+      {d && (
+        <div className="small" data-field="free-bar-facts">
+          <div><span className="eyebrow">Shape</span> <span>{d.shapeLabel}</span>{d.planar ? '' : <span data-no-i18n> (3D)</span>}</div>
+          <div><span className="eyebrow">Nominal length</span> <span data-no-i18n>{lengthText(d.nominalLength)}</span> · <span className="eyebrow">Developed</span> <span data-no-i18n>{lengthText(d.developedLength)}</span></div>
+          <div><span className="eyebrow">Bars</span> <span data-no-i18n>{d.count}</span> · <span className="eyebrow">Mass</span> <span data-no-i18n>{d.mass.toFixed(2)} kg</span></div>
+          <div className="muted">{d.planar ? 'BVBS: BF2D' : 'BVBS: bent in 3D, not in BF2D'}</div>
+          {d.issues.map((x, i) => (
+            <div key={i} className="warn" data-field="free-bar-issue" title={x.message}>
+              {x.code === 'mandrel' ? <span>Bend radius under the mandrel's</span>
+                : <><span>{x.code === 'fold' ? 'The bar turns back on itself at point' : 'Too tight a bend at point'}</span> <span data-no-i18n>{x.point + 1}</span></>}
+            </div>
+          ))}
+        </div>
+      )}
+      <label className="field-line"><span className="eyebrow">Diameter</span>
+        <select value={diameter} data-field="free-bar-diameter" onChange={(e) => set({ diameter: Number(e.target.value) })}>
+          {diameterChoices(rules, catalog?.diameters ?? [], diameter).map((x) => <option key={x} value={x}>Ø{Math.round(x * 1000 * 10) / 10}</option>)}
+        </select>
+      </label>
+      <label className="field-line"><span className="eyebrow">Steel</span>
+        <select value={steel} onChange={(e) => set({ steel: e.target.value })}>
+          {(steels.includes(steel) ? steels : [...steels, steel]).map((s) => <option key={s} value={s} data-no-i18n>{s}</option>)}
+        </select>
+      </label>
+      <div className="row small">
+        <span className="eyebrow">Bend radius</span>
+        <LengthField style={{ width: 64 }} metres={typeof p.bendRadius === 'number' ? p.bendRadius : null} min={0.001} max={2} blank
+          placeholder={d ? lengthText(d.mandrelRadius) : ''} title="Empty: the mandrel's radius of the project's rules" onCommit={(m) => set({ bendRadius: m })} />
+      </div>
+      {(['start', 'end'] as HookEnd[]).map((end) => (
+        <label key={end} className="field-line"><span className="eyebrow">{end === 'start' ? 'Hook at the start' : 'Hook at the end'}</span>
+          <select value={hookAngle(p, end)} data-field={`free-bar-hook-${end}`} onChange={(e) => {
+            const angle = Number(e.target.value);
+            set({ hooks: { [end]: angle > 0 ? { angle } : null } });
+          }}>
+            <option value={0}>None</option><option value={90}>90°</option><option value={135}>135°</option><option value={180}>180°</option>
+          </select>
+        </label>
+      ))}
+      <label className="field-line"><span className="eyebrow">Bars in the set</span>
+        <NumberField style={{ width: 56 }} value={count} min={1} max={1000} integer onCommit={(n) => { if (n != null) set({ count: n }); }} />
+      </label>
+      {count > 1 && (
+        <label className="field-line"><span className="eyebrow">Spacing</span>
+          <LengthField style={{ width: 64 }} metres={typeof p.spacing === 'number' ? p.spacing : 0} min={0} max={10} onCommit={(m) => { if (m != null) set({ spacing: m }); }} />
+        </label>
+      )}
+      <label className="field-line"><span className="eyebrow">Mark</span>
+        <NumberField style={{ width: 56 }} value={typeof p.mark === 'number' ? p.mark : null} min={1} integer onCommit={(n) => { if (n != null) set({ mark: n }); }} />
+        {d && <span className="muted small" data-no-i18n>{d.mark}</span>}
+      </label>
+      <MarkPrefixField node={node} command="rebar.updateBar" />
+      <label className="field-line"><span className="eyebrow">Partition</span>
+        <PartitionInput value={typeof p.partition === 'string' ? p.partition : ''} onCommit={(v) => set({ partition: v })} />
+      </label>
+      <label className="check small"><input type="checkbox" checked={p.excludeSchedule === true} onChange={(e) => set({ excludeSchedule: e.target.checked })} /> Not in the schedule</label>
+      <div className="eyebrow">Points</div>
+      <table className="small" data-field="free-bar-points">
+        <tbody>
+          {pts.map((q, i) => (
+            <tr key={i}>
+              <td data-no-i18n>{i + 1}</td>
+              {[0, 1, 2].map((k) => (
+                <td key={k}>
+                  <LengthField style={{ width: 60 }} metres={q[k]} title={['x', 'y', 'z'][k]} onCommit={(m) => {
+                    if (m == null) return;
+                    setPoints(pts.map((r, j) => (j === i ? (r.map((v, c) => (c === k ? m : v)) as P3) : r)));
+                  }} />
+                </td>
+              ))}
+              <td>
+                {i + 1 < pts.length && <button className="ghost small" title="Add a point after this one, halfway to the next" onClick={() => setPoints(insertPoint(pts, i))}>+</button>}
+                {pts.length > 2 && <button className="ghost small" title="Remove this point" onClick={() => setPoints(removePoint(pts, i))}>−</button>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

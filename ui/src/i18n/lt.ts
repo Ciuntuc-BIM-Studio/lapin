@@ -16480,6 +16480,8 @@ export const LT: Record<string, string> = {
   "Default (the fyk field)": "Numatytasis (fyk laukas)",
   "The fyk field": "Fyk laukas",
   "The bars' steel": "Strypų plienas",
+  // Free-form bars in the model (decision 1421, GitHub #169).
+  'Free bar': 'Laisvas strypas', 'Bar from a line': 'Strypas iš linijos', 'Free bars': 'Laisvi strypai', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Nubraižykite laisvą strypą plane arba 3D; pjūvyje nubraižykite poliliniją ir naudokite Strypas iš linijos.', 'A plan\'s clicks stand this high over the storey\'s level': 'Paspaudimai plane yra tokiame aukštyje virš aukšto lygio', 'Nominal length': 'Nominalus ilgis', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: sulenktas 3D, ne BF2D', 'Too tight a bend at point': 'Per stiprus lenkimas taške', 'Bend radius under the mandrel\'s': 'Lenkimo spindulys mažesnis nei įtvaro', 'The bar turns back on itself at point': 'Strypas apsisuka atgal taške', 'Empty: the mandrel\'s radius of the project\'s rules': 'Tuščia: įtvaro spindulys pagal projekto taisykles', 'Bars in the set': 'Strypai rinkinyje', 'Add a point after this one, halfway to the next': 'Pridėti tašką po šio, pusiaukelėje iki kito', 'Remove this point': 'Pašalinti šį tašką', 'Drag: move the bar\'s point': 'Vilkite: perkelkite strypo tašką', 'Drag: a new point here': 'Vilkite: naujas taškas čia', 'Drag: the point up or down, and across the bar': 'Vilkite: tašką aukštyn arba žemyn ir skersai strypo', 'Drag: the point out of the bar\'s plane, and up or down': 'Vilkite: tašką iš strypo plokštumos ir aukštyn arba žemyn',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

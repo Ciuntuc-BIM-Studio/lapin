@@ -10332,6 +10332,8 @@ export const DA: Record<string, string> = {
   "Default (the fyk field)": "Standard (fyk-feltet)",
   "The fyk field": "Feltet fyk",
   "The bars' steel": "Stængernes stål",
+  // Free-form bars in the model (decision 1421, GitHub #169).
+  'Free bar': 'Fri stang', 'Bar from a line': 'Stang fra en linje', 'Free bars': 'Frie stænger', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Tegn en fri stang i en plan eller i 3D; i et snit tegnes en polylinje, og brug Stang fra en linje.', 'A plan\'s clicks stand this high over the storey\'s level': 'Klik i en plan ligger så højt over etagens kote', 'Nominal length': 'Nominel længde', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: bukket i 3D, ikke i BF2D', 'Too tight a bend at point': 'For skarp bukning ved punkt', 'Bend radius under the mandrel\'s': 'Bukkeradius under dornens', 'The bar turns back on itself at point': 'Stangen vender tilbage over sig selv ved punkt', 'Empty: the mandrel\'s radius of the project\'s rules': 'Tomt: dornens radius fra projektets regler', 'Bars in the set': 'Stænger i sættet', 'Add a point after this one, halfway to the next': 'Tilføj et punkt efter dette, halvvejs til det næste', 'Remove this point': 'Fjern dette punkt', 'Drag: move the bar\'s point': 'Træk: flyt stangens punkt', 'Drag: a new point here': 'Træk: et nyt punkt her', 'Drag: the point up or down, and across the bar': 'Træk: punktet op eller ned og på tværs af stangen', 'Drag: the point out of the bar\'s plane, and up or down': 'Træk: punktet ud af stangens plan og op eller ned',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

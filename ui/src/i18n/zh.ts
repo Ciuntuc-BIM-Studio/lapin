@@ -10329,6 +10329,8 @@ export const ZH: Record<string, string> = {
   "Default (the fyk field)": "默认（fyk 字段）",
   "The fyk field": "fyk 字段",
   "The bars' steel": "钢筋的钢材",
+  // Free-form bars in the model (decision 1421, GitHub #169).
+  'Free bar': '自由钢筋', 'Bar from a line': '由线生成钢筋', 'Free bars': '自由钢筋', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': '请在平面图或三维中绘制自由钢筋；在剖面中，先绘制多段线，再使用“由线生成钢筋”。', 'A plan\'s clicks stand this high over the storey\'s level': '平面图中的点击位于楼层标高以上此高度', 'Nominal length': '名义长度', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS：三维弯折，不属于 BF2D', 'Too tight a bend at point': '弯折过紧，位于点', 'Bend radius under the mandrel\'s': '弯曲半径小于弯芯半径', 'The bar turns back on itself at point': '钢筋折回自身，位于点', 'Empty: the mandrel\'s radius of the project\'s rules': '留空：取项目规则中的弯芯半径', 'Bars in the set': '组内钢筋数', 'Add a point after this one, halfway to the next': '在此点之后、到下一点的中点处添加一个点', 'Remove this point': '删除此点', 'Drag: move the bar\'s point': '拖动：移动钢筋的点', 'Drag: a new point here': '拖动：在此新增一点', 'Drag: the point up or down, and across the bar': '拖动：将点上下移动并横跨钢筋', 'Drag: the point out of the bar\'s plane, and up or down': '拖动：将点移出钢筋平面并上下移动',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
