@@ -100,6 +100,116 @@ scheme, there from the first day of a project, before any plan exists, and usabl
 - Tests: `AreaTargetTests` (the Turkish rule with its overflow, targets before any area from a typed site and from a parcel
   followed, checks reading targets, the footprint from walls and from footprint areas, refusals and undo, legend and IFC).
 
+## Walls measured by role, building groups and adjustments (proposed, decision 1567)
+
+Asked by Leo9idas (forum topic 385, post 6, 07.12.2026, *"Area plans: first feedback"*): the base is right; his points are
+about walls, several buildings and special cases. *"The wall role fixes the geometry, the area group fixes the schedules and
+totals, and the adjustment layer handles special cases."* Stages R1–R4 below; they sit beside the stages left (next
+section), which keep their numbers.
+
+### What is there today, against his points
+
+- **The face is the area's**, chosen once (`face`: outside / centre / inside, `AreaPlans.FromWalls`); every outer wall of
+  the area is measured the same way. Real regulations work per wall: façades to the outside face, party or property walls
+  to the centreline, interior walls ignored, fences and retaining walls closing nothing.
+- **Which walls count**: every `IfcWall` and `IfcCurtainWall` of the storey (`AreaPlans.Bounding`); *outside* takes the
+  smallest loop round all their material holding the point, so a fence or garden wall touching two buildings can merge them
+  into one enclosure. Interior walls already do not split an *inside* or *centre* area (only the walls reaching the outer
+  loop count). A list of walls (`walls`) can be given to `addArea` / `updateArea` (the command, Python, MCP), which answers
+  his second question (*"Is there a way today to exclude a wall from the outline search?"*): yes, by naming the walls
+  that count, but not from the interface, and not by excluding one.
+- **Several buildings**: the site, coefficients, totals and targets are the **scheme's, for the whole site** (stage 2):
+  `counted`, `exempt`… sum every area of the scheme on every storey; the footprint is every outer loop of the ground
+  storey's walls and columns added together (or the areas of the types marked footprint). Nothing is per building. That is
+  the answer to his first question.
+- **Manual edits**: an area is either found from the walls (`auto: true`, not editable but by its point and face) or drawn
+  (`contour`); nothing between. A found area whose walls go keeps its last outline and its tag turns red.
+- **Wall data there already**: `Pset_WallCommon.IsExternal` (a property the user sets), the wall's PredefinedType
+  (`RETAININGWALL`, `PARAPET`…), IfcRailing `FENCE`; the parcel (`Site → Parcel`, `AreaSite.Parcel`).
+
+### His points mapped
+
+| # | Leo9idas | Stage |
+|---|---|---|
+| 1a | Each wall has a **role**: external, internal, party/boundary, site | R1 |
+| 1b | The **scheme maps role → measuring face**: the wall holds the fact, the scheme the rule | R1 |
+| 1c | A **per-wall override**, defaulting to *automatic from role* | R1 (the role on the wall), R2 (the face for one area) |
+| 1d | **Site walls never close an area** (a fence between two buildings) | R1 |
+| 1e | **Measure to the property line** from the parcel, not a fixed half-thickness | R2 |
+| 2 | A **Group** on each area (Building 1, Garage, phase…), filled from the enclosure, names in the scheme; schedules Group → level → type with subtotals and a site total; formulas `Building_1.counted`; the group in `Lapin_Area` | R3 |
+| 3 | **Adjustments** over the automatic outline: regions added (a cantilever) or subtracted (a void, a shaft); final = automatic + adjustments; *Reset to automatic*; tags and schedules show automatic, adjustment and final; flagged when the walls change under one | R4 |
+| Q1 | Footprint, coverage and targets with two buildings | Answered above (site-wide today); per group in R3 |
+| Q2 | Excluding a wall from the outline search | Answered above (`walls` by command); R1 gives *Role: site* or *Ignored by areas* on the wall |
+
+### Design
+
+- **Wall role** (R1), `areaRole` on a wall and on its type: `auto` (default) | `external` | `internal` | `party` | `site`.
+  The instance's wins over the type's (a party-wall type, a fence type). `auto` is **derived on every ask, never stored**:
+  `site` for a wall whose PredefinedType is RETAININGWALL or PARAPET, or which stands outside every enclosure of the storey
+  (it reaches no loop that holds a floor or a room); `party` for a wall lying along the parcel's boundary (its face within
+  its thickness of a parcel edge, when a parcel exists); `external` for a wall reaching the outer loop of the material
+  (today's *envelope*), or whose `IsExternal` is true; `internal` otherwise. Shown on the wall's properties as *Area role:
+  Automatic (external)*, so the derived one is never hidden.
+- **The scheme's rule** (R1), `faces {external, party, internal, site}` on the area scheme: defaults `external: outside`,
+  `party: centre`, `internal: ignore`, `site: ignore` (the gross scheme) and the same for FAR; values `outside`, `centre`,
+  `inside`, `core-centre`, `core-face` (open question 2 of the stage-1 list), `property-line` (R2) and `ignore`. An `ignore`d
+  wall is taken out **before** the loops are found, so it closes nothing and merges nothing (1d). The area's own `face`
+  stays and becomes *By the scheme* (`face: "scheme"`, the default for new areas); an area made before keeps its face as it
+  was (no upgrade: the old value is read as it always was).
+- **The outline from per-wall faces** (R1): `FromWalls` already builds each wall's outer half for the centreline. It becomes
+  one rule: each envelope wall contributes the band from its **measuring line** to its outside (outside face: the whole
+  print; centreline: the outer half; inside face: nothing; core face / core centre: from that line; property line: up to the
+  parcel's edge), each run past its ends by its thickness as today, and the area is the free space round the point among
+  those bands. The three present faces give exactly today's outlines (the tests stay).
+- **Per-wall override for one area** (R2): `wallFaces {wallId: face}` on an area, set in its properties (*Walls…* lists the
+  walls bounding it with their role and face, each changeable) and by command. It replaces the scheme's face for that wall
+  only. The same list offers *Not bounding* for one wall (Q2 from the interface).
+- **Property line** (R2): for a `party` wall measured `property-line`, the boundary is the parcel's edge nearest the wall
+  (within its thickness + 0.05 m), clipped to the wall's run; with no parcel or no edge near, the centreline, and the area's
+  tag and the schedule say *property line not found: centreline used*.
+- **Groups** (R3): `group` on an area; the scheme's `groups [{name, label}]`. When an area has none, it is **derived**: the
+  enclosure (the ground storey's outer loop of material, then the same loop on every storey above by plan position) holding
+  the area's point gives *Building 1*, *Building 2*… ordered west to east, renamed in the scheme by its seed; typed on the
+  area, it is the area's own. Formulas read `<group>.counted`, `<group>.footprint`, `<group>.type.<Name>`… beside the site's;
+  targets take an optional `group` (a max footprint per building). Schedules: rows Group → storey → type, a subtotal per
+  group, the site total; the legend the same. IFC: `Lapin_Area.Group`; each group an IfcZone inside the scheme's zone
+  (`IfcRelAssignsToGroup`), its GlobalId derived from the scheme and the group's name.
+- **Adjustments** (R4): on a found area, `adjust [{op: add | subtract, contour}]`, regions drawn in the area plan (*Add to
+  area*, *Subtract from area* on its bar; a region snapped to edges and walls). Final outline = automatic ∪ adds ∖ subtracts,
+  worked out on every ask. *Reset to automatic* drops them. The tag's template gets `{areaAuto}`, `{areaAdjust}` (signed) and
+  `{adjusted}`; the schedule columns *Automatic*, *Adjustment*, *Final* and an *Adjusted* mark, so a manual figure never
+  looks automatic; checks and targets use the final. A region that no longer touches the automatic outline (the walls moved)
+  is kept, and the area flagged as the tag already is when its walls go. This also covers stage 4's holes (courtyards,
+  voids) for found areas; drawn holes on drawn areas stay stage 4's.
+
+### Stages
+
+| Stage | What | Test |
+|---|---|---|
+| **R1** | `areaRole` on walls and types (auto derived), the scheme's `faces`, the outline from per-wall faces, `ignore` before the loops, *By the scheme* face on areas; the wall's *Area role* field; the scheme dialog's *Walls by role* table | a building with façades (outside) and a party wall (centre): the area's outline along each; a fence touching two buildings: two areas, not one; the three old faces give today's outlines |
+| **R2** | `property-line` from the parcel; an area's own `wallFaces` and *Not bounding*; the *Walls…* list in its properties | a party wall 0.3 m thick 0.1 m off the plot line: the area stops on the line; no parcel: centreline and the warning |
+| **R3** | Groups: derived from enclosures, named in the scheme, typed on areas; formulas and targets per group; schedules and legend grouped; IFC zones per group | two buildings on one site: footprints and FAR per building and for the site; `Building_1.footprint <= 300` as a target |
+| **R4** | Adjustments: add / subtract regions, *Reset to automatic*, automatic / adjustment / final in tags and schedules, flagged when the walls move under them | a cantilever added (+12 m²), a shaft subtracted (−2.4 m²): final, the schedule's three columns, undo |
+
+Guide: docs/user/rooms.md (or the area plans page, wherever stages 1 and 2 put it) and ro: *Walls by role*, *Groups*,
+*Adjusting an area*; the `area-plans` scene in scripts/user-docs/scenes.mjs takes a second building and a fence (R1, R3)
+and a subtracted shaft (R4).
+
+### Open questions, with recommended answers
+
+1. *The automatic role: derived from geometry, from `IsExternal`, or both?* Recommended: both, `IsExternal` set by the user
+   winning over geometry, the type's role over both, the instance's over all; the derived value always shown.
+2. *Is the override on the wall (one fact for every scheme) or on the area (one scheme's exception)?* Recommended: **both**,
+   as he suggests: the role on the wall (a fact), the face for one wall on one area (a scheme's exception, R2).
+3. *Groups derived from enclosures, or from several IfcBuilding?* Recommended: enclosures now (Lapin keeps one building per
+   project); if several buildings come one day, the IfcBuilding wins.
+4. *Should a group be a phase as well (he names phases)?* Recommended: a group is any name the user gives; phases stay the
+   phases module's, and a schedule filter by phase can come with it. Question to Leo9idas in the reply.
+5. *Adjustment regions in the area plan only, or a separate layer view?* Recommended: drawn in the area plan, shown in a
+   distinct hatch on the area's fill (a *Show adjustments* toggle on the view), no separate view.
+6. *Should FAR and coverage be per building by default?* Recommended: no, site-wide (as codes usually are, and as he says);
+   per group only in targets that name a group.
+
 ## Stages left
 
 2. **Rules generating areas (better than Revit).** Per scheme, user rules of the form *rooms where `{formula}` → area of
