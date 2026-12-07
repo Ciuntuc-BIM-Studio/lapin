@@ -76,6 +76,10 @@ public static class ScheduleWords
         ["side-sliding sectional, to the left"] = ["secțională laterală, spre stânga", "seccional lateral, a la izquierda", "Seitensektionaltor, nach links", "sectionnelle latérale, vers la gauche", "sideskydeport, mod venstre", "sezionale laterale, a sinistra", "segmentowa boczna, w lewo", "seccionada lateral, para a esquerda", "ຊິ້ນສ່ວນເລື່ອນຂ້າງ, ໄປຊ້າຍ", "侧滑分节式，向左"],
         ["side-sliding sectional, to the right"] = ["secțională laterală, spre dreapta", "seccional lateral, a la derecha", "Seitensektionaltor, nach rechts", "sectionnelle latérale, vers la droite", "sideskydeport, mod højre", "sezionale laterale, a destra", "segmentowa boczna, w prawo", "seccionada lateral, para a direita", "ຊິ້ນສ່ວນເລື່ອນຂ້າງ, ໄປຂວາ", "侧滑分节式，向右"],
 
+        // A louvre bank's operation (LouvreBanks.Label, forum topic 408).
+        ["louvre"] = ["lamele mobile", "lamas", "Lamellen", "jalousie", "lameller", "gelosia", "żaluzjowe", "lâminas", "ບານເກັດ", "百叶"],
+        ["fixed louvre"] = ["lamele fixe", "lamas fijas", "feste Lamellen", "lames fixes", "faste lameller", "lamelle fisse", "lamele stałe", "lâminas fixas", "ບານເກັດແບບຕາຍ", "固定百叶"],
+
         // ---- the Hanging row (ScheduleLayout.HangingText)
         ["glass hinges"] = ["balamale pentru sticlă", "bisagras para vidrio", "Glastürbänder", "paumelles pour verre", "glashængsler", "cerniere per vetro", "zawiasy do szkła", "dobradiças para vidro", "ບານພັບແກ້ວ", "玻璃合页"],
         ["pivots and patch fittings"] = ["pivoți și accesorii de prindere", "pivotes y herrajes de vidrio", "Zapfenbänder und Beschläge", "pivots et pinces", "tapbånd og beslag", "perni e pinze", "zawiasy czopowe i okucia", "pivôs e ferragens", "ແກນໝຸນ ແລະ ອຸປະກອນຍຶດ", "地轴与夹具"],
@@ -88,6 +92,12 @@ public static class ScheduleWords
         ["heel strap"] = ["papuc inferior", "zapata inferior", "Schuhbeschlag", "sabot bas", "bundbeslag", "scarpetta inferiore", "okucie dolne (stopka)", "sapata inferior", "ແຜ່ນຍຶດລຸ່ມ", "底夹（鞋式）"],
         ["bottom patch"] = ["prindere inferioară", "herraje inferior", "Eckbeschlag unten", "pince basse", "hjørnebeslag forneden", "pinza inferiore", "okucie narożne dolne", "ferragem inferior", "ຕົວຍຶດລຸ່ມ", "底角夹"],
         ["hold-open {0}°"] = ["blocare la {0}°", "retención a {0}°", "Feststellung {0}°", "arrêt à {0}°", "fastholdelse {0}°", "fermo a {0}°", "blokada {0}°", "retenção a {0}°", "ຄ້າງເປີດ {0}°", "定位 {0}°"],
+        // A louvred window's (LouvreBanks.Describe, forum topic 408).
+        ["{0} blades, {1}, {2} mm"] = ["{0} lamele, {1}, {2} mm", "{0} lamas, {1}, {2} mm", "{0} Lamellen, {1}, {2} mm", "{0} lames, {1}, {2} mm", "{0} lameller, {1}, {2} mm", "{0} lamelle, {1}, {2} mm", "lamele: {0}, {1}, {2} mm", "{0} lâminas, {1}, {2} mm", "{0} ແຜ່ນ, {1}, {2} mm", "{0} 片叶片，{1}，{2} mm"],
+        ["glass"] = ["sticlă", "vidrio", "Glas", "verre", "glas", "vetro", "szkło", "vidro", "ແກ້ວ", "玻璃"],
+        ["aluminium"] = ["aluminiu", "aluminio", "Aluminium", "aluminium", "aluminium", "alluminio", "aluminium", "alumínio", "ອາລູມິນຽມ", "铝"],
+        ["timber"] = ["lemn", "madera", "Holz", "bois", "træ", "legno", "drewno", "madeira", "ໄມ້", "木"],
+        ["up to {0}°"] = ["până la {0}°", "hasta {0}°", "bis {0}°", "jusqu'à {0}°", "op til {0}°", "fino a {0}°", "do {0}°", "até {0}°", "ສູງສຸດ {0}°", "最大 {0}°"],
         // A garage door's (GarageDoors.Describe).
         ["{0} panels"] = ["{0} panouri", "{0} paneles", "{0} Sektionen", "{0} panneaux", "{0} sektioner", "{0} pannelli", "segmenty: {0}", "{0} painéis", "{0} ແຜ່ນ", "{0} 块板"],
         ["ribbed"] = ["nervurat", "acanalado", "gesickt", "rainuré", "riflet", "nervato", "przetłoczenia", "nervurado", "ມີຮ່ອງ", "条纹"],

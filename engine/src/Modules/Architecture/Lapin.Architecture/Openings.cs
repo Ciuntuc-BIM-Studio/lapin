@@ -626,7 +626,9 @@ public static class Openings
 
     /// <summary>The id of the project's material a part of the type is made of (its role's), or null.</summary>
     public static string? MaterialOfPart(IModelView m, JoinerySpec spec, string role) =>
-        spec.Materials?.Of(role) is { Length: > 0 } name ? Materials.Find(m, name.Trim())?.Id : null;
+        spec.Materials?.Of(role) is { Length: > 0 } name ? Materials.Find(m, name.Trim())?.Id
+        // A louvre bank's blades without a material of their own (forum topic 408): the glass's for glass blades, else the frame's.
+        : role == "blade" ? MaterialOfPart(m, spec, (spec.Louvre?.Blade ?? "glass") == "glass" ? "glass" : "frame") : null;
 
     /// <summary>A material by name, made in the colour and look given when the project has none; its name.</summary>
     public static string EnsureMaterial(IEdit edit, string name, string color, JsonObject? look = null)
@@ -656,7 +658,10 @@ public static class Openings
         var hardware = Make("Hardware", spec.Hardware?.Color ?? HandleColor["handle"], new JsonObject { ["roughness"] = 0.35, ["metalness"] = 1 });
         string? leaf = door ? Make("Door leaf", spec.Colors.Leaf, new JsonObject { ["roughness"] = 0.6, ["texture"] = "wood" }) : null;
         string? board = door ? null : Make("Window board", HandleColor["board"], new JsonObject { ["roughness"] = 0.5 });
-        return spec with { Materials = new JoineryMaterials(frame, glass, leaf, hardware, board) };
+        // A louvre bank's blades of aluminium or timber (forum topic 408): a material of their own; glass blades are the glass.
+        string? blade = spec.Louvre is { Blade: "aluminium" } ? Make("Aluminium louvre blade", "#c9ccd0", new JsonObject { ["roughness"] = 0.35, ["metalness"] = 0.8 })
+            : spec.Louvre is { Blade: "timber" } ? Make("Timber louvre blade", spec.Colors.Leaf, new JsonObject { ["roughness"] = 0.6, ["texture"] = "wood" }) : null;
+        return spec with { Materials = new JoineryMaterials(frame, glass, leaf, hardware, board, Blade: blade) };
     }
 
     /// <summary>
@@ -790,6 +795,7 @@ public static class Openings
     static string RoleColor(IModelView m, JoinerySpec spec, string role, string? material) => material != null ? Materials.ColorOf(m, material) : role switch
     {
         "glass" => spec.Colors.Glass, "leaf" => spec.Colors.Leaf,
+        "blade" => (spec.Louvre?.Blade ?? "glass") switch { "glass" => spec.Colors.Glass, "timber" => spec.Colors.Leaf, _ => spec.Colors.Frame },
         "handle" or "hardware" => spec.Hardware?.Color ?? HandleColor["handle"],
         _ => HandleColor.GetValueOrDefault(role, spec.Colors.Frame),
     };
@@ -1671,6 +1677,25 @@ public static class JoinerySpecs
                 Panels = [new(0, 0, "tilt-turn-left"), new(1, 0, "side-right")],
             };
         }
+    }
+
+    /// <summary>
+    /// A louvred (jalousie) window (forum topic 408, decision 1569): one bank of glass blades 152 mm wide, lapping 12 mm, in an aluminium
+    /// frame, 600 × 1200, shown closed, opening to 85°; indicative, as makers' catalogues give them.
+    /// </summary>
+    public static JoinerySpec LouvreWindow => Louvred("Louvred window 600×1200", 0.6, 1.2, new JoineryLouvre());
+
+    /// <summary>A louvred window with aluminium blades (forum topic 408): 900 × 1200, blades 152 mm lapping 12 mm, shown open at 45°; indicative.</summary>
+    public static JoinerySpec AluminiumLouvreWindow => Louvred("Aluminium louvred window 900×1200", 0.9, 1.2, new JoineryLouvre(Blade: "aluminium", Angle: 45));
+
+    static JoinerySpec Louvred(string name, double width, double height, JoineryLouvre louvre)
+    {
+        var (frame, sash, _) = Joinery.ProfileSystems["aluminium"];
+        return JoinerySpec.DefaultWindow(name) with
+        {
+            Mark = "LW", Width = width, Height = height, Columns = [1], Rows = [1], Frame = frame, Sash = sash,
+            Panels = [new(0, 0, "louvre")], Louvre = louvre, Colors = new JoineryColors("#c9ccd0", "#9cc8e8", "#c8a27a"),
+        };
     }
 
     public static JoinerySpec FloorSpringDoor =>JoinerySpec.DefaultDoor("Frameless door on floor spring 1000×2100") with

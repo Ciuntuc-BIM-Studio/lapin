@@ -1041,6 +1041,9 @@ public sealed class ForeignElements : IIfcRecognizer
             IsExternal = Flag(fill.Properties, common, "IsExternal") ?? basis.IsExternal,
         };
         if (JoineryIfc.FromIfc(spec, fill.Operation, fill.UserDefined, fill.Panels) is { } told && Joinery.Problem(told) == null) spec = told;
+        // A louvre bank's settings as Lapin writes them in Lapin_Joinery (forum topic 408, decision 1569).
+        if (LouvreBanks.Of(spec) && LouvreBanks.FromProperties(n => Value(fill.Properties, IfcJoineryType.PropertySet, n)?.ToString()) is { } louvre
+            && Joinery.Problem(spec with { Louvre = louvre }) == null) spec = spec with { Louvre = louvre };
         // Read from its body (decision 970, AC1): its frame, sash or leaf and glass as the file's are, one panel, no handle the file has not.
         if (fill.Fit is { } fit && Fitted(spec, fit, kind == "door") is { } fitted && Joinery.Problem(fitted) == null) spec = fitted;
         // Its material per part as the file's constituent set says (report #76: Frame, Sash, Glazing, Panel…; IFC4's Lining and
@@ -1056,7 +1059,7 @@ public sealed class ForeignElements : IIfcRecognizer
                 var shared = Openings.WithDefaultMaterials(edit, spec with { Materials = null }).Materials!;
                 spec = spec with
                 {
-                    Materials = new JoineryMaterials(mats.Frame ?? shared.Frame, mats.Glass ?? shared.Glass, mats.Leaf ?? shared.Leaf, mats.Hardware ?? shared.Hardware, mats.Board ?? shared.Board, mats.Sash),
+                    Materials = new JoineryMaterials(mats.Frame ?? shared.Frame, mats.Glass ?? shared.Glass, mats.Leaf ?? shared.Leaf, mats.Hardware ?? shared.Hardware, mats.Board ?? shared.Board, mats.Sash, mats.Blade),
                 };
             }
         }

@@ -65,6 +65,9 @@ export const WINDOW_SASHES = new Set(['side-left', 'side-right', 'tilt-turn-left
 
 export const isDoorLeaf = (op: string) => DOOR_LEAVES.has(op);
 
+/** A window's louvre banks (forum topic 408): blades turning together, or fixed; a window's, as a sash is. */
+export const LOUVRES = new Set(['louvre', 'louvre-fixed']);
+
 /**
  * The Opens list in groups (forum topic 34): fixed first, then the door leaves, the window sashes and the garage doors' operations,
  * each as given (the order of the catalogue); empty groups left out.
@@ -75,6 +78,7 @@ export function operationGroups(ops: readonly string[], garage: readonly string[
     { label: null, ops: ops.filter((o) => o === 'fixed') },
     { label: 'Door leaves', ops: ops.filter((o) => DOOR_LEAVES.has(o)) },
     { label: 'Window sashes', ops: ops.filter((o) => WINDOW_SASHES.has(o)) },
+    { label: 'Louvres', ops: ops.filter((o) => LOUVRES.has(o)) },
     { label: 'Garage doors', ops: ops.filter((o) => g.has(o)) },
   ];
   const known = new Set(groups.flatMap((x) => x.ops));
@@ -86,7 +90,7 @@ export function operationGroups(ops: readonly string[], garage: readonly string[
 export function kindOf(s: GridSpec & { kind: 'door' | 'window' }): 'door' | 'window' {
   const ops = normalised(s).map((p) => p.operation);
   if (ops.some((o) => DOOR_LEAVES.has(o))) return 'door';
-  return ops.some((o) => WINDOW_SASHES.has(o)) ? 'window' : s.kind;
+  return ops.some((o) => WINDOW_SASHES.has(o) || LOUVRES.has(o)) ? 'window' : s.kind;
 }
 
 /** The part over a door leaf split across: a fixed glazed light (a fanlight), as a leaf is never in two pieces. */

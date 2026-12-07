@@ -1,6 +1,19 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Louvred (jalousie) windows (forum topic 408, decision 1569).
+  "Louvre (jalousie)": "Lamele mobile (jaluzea)",
+  "Fixed louvre": "Lamele fixe",
+  "Louvres": "Lamele",
+  "New louvred window": "Fereastră cu lamele nouă",
+  "Blades": "Lamele",
+  "Blade count": "Număr de lamele",
+  "Largest angle": "Unghiul maxim",
+  "Blade material": "Materialul lamelelor",
+  "Crank": "Manivelă",
+  "Lever on the left": "Pârghie în stânga",
+  "Lever on the right": "Pârghie în dreapta",
+  "Free ventilation area": "Aria liberă de ventilare",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Se întâlnește cu alte acoperișuri",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Debifat: acest acoperiș nici nu taie celelalte acoperișuri, nici nu e tăiat de ele acolo unde se întâlnesc",

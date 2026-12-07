@@ -48,6 +48,11 @@ public sealed class JoineryIfc : IJoineryIfc
             props.Add(("PanelOperations", string.Join("; ", ordered.Select(p => M(Joinery.DoorPanelTerm(p.Operation))))));
         if (ordered.FirstOrDefault(p => Joinery.LiftSlides(p.Operation)) is { } hs) props.Add(("Opening", hs.Operation.StartsWith("lift", StringComparison.Ordinal) ? "lift-and-slide" : "tilt-and-slide"));
         if (spec.Sash.Glazing is { Length: > 0 } glazing && spec.Frameless == null) props.Add(("Glazing", glazing));
+        // A louvred window (forum topic 408, decision 1569): IFC has no louvre operation (OTHEROPERATION on its panels), so each panel's
+        // own term (LOUVRE, LOUVREFIXED) and the blades' settings, read back by Lapin.
+        if (!spec.IsDoor && ordered.Any(p => LouvreBanks.Is(p.Operation)))
+            props.Add(("PanelOperations", string.Join("; ", ordered.Select(p => LouvreBanks.Is(p.Operation) ? LouvreBanks.Term(p.Operation) : M(Joinery.WindowPanelOperation(p.Operation))))));
+        if (ordered.Any(p => LouvreBanks.Is(p.Operation))) props.AddRange(LouvreBanks.Properties(spec).Select(x => x.Name == "LouvreOperator" ? (x.Name, mirrored ? IfcHands.MirrorText("-" + x.Value)[1..] : x.Value) : x));
         // The type's own classification (decision 943), written only when it has one, so a type without exports as before.
         if (spec.Classification is { } cls)
         {
@@ -125,7 +130,8 @@ public sealed class JoineryIfc : IJoineryIfc
         "PIVOTHORIZONTAL" => "pivot-horizontal",
         "PIVOTVERTICAL" => "pivot-vertical",
         "SLIDINGVERTICAL" => "sliding-vertical",
-        _ => null,
+        // Lapin's own terms for a louvre bank (forum topic 408), from Lapin_Joinery's PanelOperations.
+        _ => LouvreBanks.FromTerm(ifc),
     };
 
     /// <summary>The door leaves an OperationType names, left to right; null when it names none Lapin draws.</summary>

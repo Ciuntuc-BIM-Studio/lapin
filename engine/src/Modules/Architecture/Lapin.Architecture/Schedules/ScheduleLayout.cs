@@ -112,7 +112,7 @@ public static class ScheduleLayout
             var pair = W(leaves.All(o => o.StartsWith("double-acting", StringComparison.Ordinal)) ? "double acting, double" : "double swing");
             return string.Join(" + ", ops.Where(o => !leaves.Contains(o)).Distinct().Select(o => W(OperationLabel.GetValueOrDefault(o, o))).Prepend(pair));
         }
-        return string.Join(" + ", ops.Distinct().Select(o => GarageDoors.Is(o) ? GarageDoors.Label(o, lang) : W(OperationLabel.GetValueOrDefault(o, o))));
+        return string.Join(" + ", ops.Distinct().Select(o => GarageDoors.Is(o) ? GarageDoors.Label(o, lang) : LouvreBanks.Is(o) ? LouvreBanks.Label(o, lang) : W(OperationLabel.GetValueOrDefault(o, o))));
     }
 
     /// <summary>
@@ -124,6 +124,8 @@ public static class ScheduleLayout
         string W(string en) => ScheduleWords.Of(en, lang);
         // A garage door (topic #48): its panels, finish, track or box, wicket and the room it needs.
         if (GarageDoors.Of(spec)) return GarageDoors.Describe(spec, lang);
+        // A louvred window (forum topic 408): its blades, their material and width, the largest angle.
+        if (LouvreBanks.Of(spec) && spec.Frameless == null) return LouvreBanks.Describe(spec, lang);
         if (spec.Frameless is not { } f || !spec.IsDoor) return null;
         if (f.Fixing == "hinges") return W("glass hinges");
         // Its fittings not modelled (decision 1184): nothing said of them.

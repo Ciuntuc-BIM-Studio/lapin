@@ -146,7 +146,8 @@ export function CurtainWallDialog() {
                 {spec.mullion.profile && <button type="button" data-testid="curtain-mullion-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ mullion: { width: spec.mullion.width, depth: spec.mullion.depth, place: spec.mullion.place } })}>Plain</button>}</label>
               <label className="field-line"><span className="eyebrow">Transom from a library</span><ProfilePickerField testId="curtain-transom-library" value={spec.transom.profile?.name ?? null} onPick={(p, library) => pickProfile('transom', p, library)} />
                 {spec.transom.profile && <button type="button" data-testid="curtain-transom-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ transom: { width: spec.transom.width, depth: spec.transom.depth, place: spec.transom.place } })}>Plain</button>}</label>
-              {(['mullion', 'transom'] as const).map((key) => (spec[key].profile || spec[key].place) && (
+              {/* A plain member is placed too (forum topic 408): turned, its fins stand at an angle to the wall, a louvred facade. */}
+              {(['mullion', 'transom'] as const).map((key) => (
                 <details key={key} className="place-details" data-testid={`curtain-${key}-place`} open={!!spec[key].place}>
                   <summary className="eyebrow">{key === 'mullion' ? 'Mullion profile: place' : 'Transom profile: place'}</summary>
                   <PlaceFields place={spec[key].place ?? {}} onChange={(p) => set({ [key]: { ...spec[key], place: placeJson(p) } })} />

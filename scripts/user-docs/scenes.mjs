@@ -2968,6 +2968,44 @@ export const scenes = [
     },
   },
   {
+    // Louvred (jalousie) windows (forum topic 408, decision 1569): New louvred window in the configurator, its blades shown at 45°,
+    // the engine's read-out of the blades; placed in a wall and seen in 3D.
+    id: 'louvre-window',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 5, y2: 0 })).id;
+      await t.fit();
+      await t.tool('architecture.joineryTypes');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator('[data-action=new-louvre-window]').click();
+      await dialog.locator('[data-testid=louvre-fields]').waitFor({ timeout: 15000 });
+      await t.wait(600);
+      t.expect(await dialog.locator('select[data-field=louvre-blade]').inputValue() === 'glass', 'a new louvred window has glass blades');
+      await dialog.locator('input[data-field=louvre-angle]').fill('45');
+      await dialog.locator('input[data-field=louvre-angle]').press('Enter');
+      await t.wait(900);
+      t.expect(await dialog.locator('[data-testid=louvre-readout]').count() === 1, 'the engine says how many blades fit');
+      await dialog.locator('[data-testid=louvre-fields]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await t.wait(500);
+      await t.shot('joinery-louvre-window', { of: '.dialog', pad: 0 });
+      await dialog.locator('.btn.primary').first().click();
+      await t.wait(800);
+      await t.keys('Escape');
+      const type = (await t.nodes()).find((n) => n.type === 'IfcWindowType' && n.props?.spec?.panels?.[0]?.operation === 'louvre');
+      t.expect(type, 'the louvred window type is saved');
+      t.expect(type?.props.spec.louvre?.angle === 45, 'its blades shown at 45°');
+      await t.cmd('architecture.addWindow', { wallId: wall, along: 2.5, typeId: type.id });
+      t.expect((await t.nodes()).some((n) => n.type === 'IfcWindow'), 'the louvred window stands in the wall');
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 2.0, pitch: -0.15, distance: 4, target: { x: 2.5, y: 0, z: 1.5 } }, false));
+      await t.wait(1800);
+      await t.shot('louvre-window-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
     // Bay, bow and box windows (report #60): a bay window type from the configurator (New bay window, a bow style), placed
     // with the Bay window tool and by command, in plan (the projection, the roof dashed over it) and in 3D.
     id: 'bay-windows',

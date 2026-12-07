@@ -247,6 +247,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 // and a French window (a window: its sashes reach the floor).
                 ["balcony-door-window"] = JoinerySpecs.BalconyDoorWindow.ToJson(), ["door-sidelights"] = JoinerySpecs.DoorWithSidelights.ToJson(),
                 ["lift-slide"] = JoinerySpecs.LiftSlidePortal.ToJson(), ["french-window"] = JoinerySpecs.FrenchWindow.ToJson(),
+                // Louvred (jalousie) windows (forum topic 408, decision 1569), indicative.
+                ["louvre-window"] = JoinerySpecs.LouvreWindow.ToJson(), ["louvre-window-aluminium"] = JoinerySpecs.AluminiumLouvreWindow.ToJson(),
             },
             // Garage doors: their operations, finishes, tracks, and the common sizes (indicative: Australia's and Europe's).
             ["garage"] = new JsonObject
@@ -258,6 +260,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 ["indicative"] = true,
             },
             // The floor springs a frameless leaf may hang on (topic #28; indicative): the heaviest and widest leaf, the closing force.
+            // Louvre banks (forum topic 408): their blades, operators and the blade widths makers offer (indicative).
+            ["louvre"] = new JsonObject
+            {
+                ["blades"] = new JsonArray(LouvreBanks.Blades.Select(x => (JsonNode)x).ToArray()),
+                ["operators"] = new JsonArray(LouvreBanks.Operators.Select(x => (JsonNode)x).ToArray()),
+                ["widths"] = new JsonArray(LouvreBanks.Widths.Select(x => (JsonNode)x).ToArray()),
+                ["indicative"] = true,
+            },
             ["floorSprings"] = new JsonArray(Frameless.Springs.Select(m => (JsonNode)new JsonObject
             {
                 ["id"] = m.Id, ["maxMass"] = m.MaxMass, ["maxWidth"] = m.MaxWidth, ["strength"] = m.Strength, ["length"] = m.Length, ["width"] = m.Width, ["depth"] = m.Depth,
@@ -331,6 +341,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 {
                     ["panels"] = GarageDoors.SectionCount(spec), ["headroom"] = GarageDoors.HeadroomOf(spec), ["backroom"] = GarageDoors.BackroomOf(spec), ["sideroom"] = GarageDoors.SideroomOf(spec),
                 },
+                // A louvred window's banks as the engine lays them out (forum topic 408): blades, pitch, overlap, what is left, the free area.
+                ["louvre"] = problem != null || !LouvreBanks.Of(spec) ? null : LouvreJson(spec),
             };
         });
 
@@ -2100,6 +2112,24 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         if (details.Count > 0) yield return new QuantitySet("Lapin_Details", details);
         // A garage door's own (topic #48): its curtain's area, its panels, the headroom, backroom and sideroom it needs.
         if (GarageDoors.Of(spec)) yield return new QuantitySet("Lapin_GarageDoor", [.. GarageDoors.Quantities(spec).Select(q => new Quantity(q.Name, q.Value, q.Unit))]);
+        // A louvred window's (forum topic 408): its blades, their length and area, the free ventilation area.
+        if (LouvreBanks.Of(spec) && Joinery.Problem(spec) == null) yield return new QuantitySet("Lapin_Louvre", [.. LouvreBanks.Quantities(spec).Select(q => new Quantity(q.Name, q.Value, q.Unit))]);
+    }
+
+    /// <summary>A louvred window's banks for the configurator's read-out (forum topic 408): each bank's blades, pitch, overlap and what is left over; the quantities; a warning.</summary>
+    static JsonObject LouvreJson(JoinerySpec spec)
+    {
+        var banks = Joinery.Normalised(spec).Where(p => LouvreBanks.Is(p.Operation)).Select(p => LouvreBanks.Layout(spec, p)).ToList();
+        return new JsonObject
+        {
+            ["banks"] = new JsonArray(banks.Select(b => (JsonNode)new JsonObject
+            {
+                ["blades"] = b.Count, ["pitch"] = b.Pitch, ["overlap"] = b.Overlap, ["length"] = b.Length,
+                ["left"] = Math.Max(0, b.Cell.Z1 - b.Cell.Z0 - ((b.Count - 1) * b.Pitch + b.Width)),
+            }).ToArray()),
+            ["quantities"] = new JsonObject(LouvreBanks.Quantities(spec).Select(q => new KeyValuePair<string, JsonNode?>(q.Name, q.Value))),
+            ["warning"] = LouvreBanks.Warning(spec),
+        };
     }
 
     /// <summary>

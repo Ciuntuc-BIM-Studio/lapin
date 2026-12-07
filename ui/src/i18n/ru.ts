@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Louvred (jalousie) windows (forum topic 408, decision 1569).
+  "Louvre (jalousie)": "Жалюзи (поворотные ламели)",
+  "Fixed louvre": "Неподвижные ламели",
+  "Louvres": "Ламели",
+  "New louvred window": "Новое жалюзийное окно",
+  "Blades": "Ламели",
+  "Blade count": "Число ламелей",
+  "Largest angle": "Наибольший угол",
+  "Blade material": "Материал ламелей",
+  "Crank": "Ворот",
+  "Lever on the left": "Рычаг слева",
+  "Lever on the right": "Рычаг справа",
+  "Free ventilation area": "Свободная площадь проветривания",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Сопрягается с другими крышами",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Выключено: эта крыша не подрезает другие крыши и не подрезается ими там, где они встречаются",

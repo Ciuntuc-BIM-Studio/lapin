@@ -174,6 +174,8 @@ public static class JoinerySymbols
             {
                 if (b.Role is "handle" or "hardware" or "muntin" || (openMode != "closed" && (b.Role == "leaf" || b.Leaf))) continue;
                 if (level <= PlanDetail.Medium && b.Role is "sash" or "board") continue;
+                // A louvre bank's blades (forum topic 408): drawn by the bank below, cut with their true section.
+                if (b.Role == "blade") continue;
                 // A jamb through a library profile (decision 417): its real outline.
                 if (b.Member is { Upright: true } jamb)
                 {
@@ -185,6 +187,9 @@ public static class JoinerySymbols
                     o.Add(level <= PlanDetail.Medium && b.Role == "glass" ? Line(new(x0, (b.Min.Y + b.Max.Y) / 2), new(x1, (b.Min.Y + b.Max.Y) / 2), "thin")
                         : Rect(x0, b.Min.Y, x1, b.Max.Y, b.Role == "glass" ? "thin" : "cut"));
             }
+        // A louvre bank (forum topic 408, decision 1569): the blade the cut crosses (LOD 300), or the blades' sweep (LOD 200).
+        if (level > PlanDetail.Coarse)
+            foreach (var p in Joinery.Normalised(s).Where(p => LouvreBanks.Is(p.Operation))) o.AddRange(LouvreBanks.Plan(s, p, z, level));
         if (level >= PlanDetail.Fine)
             foreach (var b in boxes.Where(b => b.Role == "board" && b.Max.Z < z && !(sillsApart && (b.Min.Y < 0 ? s.Details?.SillInside is { On: true } : s.Details?.SillOutside is { On: true })))) o.Add(Rect(b.Min.X, b.Min.Y, b.Max.X, b.Max.Y, "outline"));
         // A floor spring's cover plate, seen on the floor (topic #28).
@@ -433,6 +438,8 @@ public static class JoinerySymbols
             // A pane following an arched head (report #112) is drawn by its outline, each inset of it too.
             JStroke Loop(double inset, string w) => JoineryShapes.PaneOutline(s, r, inset) is { } loop ? new(loop, w, true) : Rect(r.X0 + inset, r.Z0 + inset, r.X1 - inset, r.Z1 - inset, w);
             o.Add(Loop(0, "outline"));
+            // A louvre bank (forum topic 408): its carriers and the jalousie's lines, no sash and no swing.
+            if (LouvreBanks.Is(p.Operation)) { o.AddRange(LouvreBanks.Elevation(s, p, hardware && s.Frameless == null)); continue; }
             var sash = s.Frameless == null && p.Operation != "fixed" && (!Joinery.IsDoorLeaf(p.Operation) || Joinery.InfillOf(p) == "glass" || Joinery.LiftSlides(p.Operation));
             var sw = sash ? s.Sash.Width : 0;
             if (sash) o.Add(Loop(sw, "thin"));

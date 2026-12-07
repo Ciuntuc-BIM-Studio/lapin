@@ -165,7 +165,7 @@ The **Active leaf** (**Left** or **Right**, as the grid reads, the left one hing
 
 ### Doors and windows in one frame
 
-Door leaves and window sashes can share one frame: a balcony door with its window, an entrance door with side lights and a transom, a lift-and-slide portal. In **Opens**, the list is grouped into **Door leaves**, **Window sashes** and, on a door, **Garage doors**, and every pane of a door or a window may take any of them. It stays one object with one mark and one line in the schedule:
+Door leaves and window sashes can share one frame: a balcony door with its window, an entrance door with side lights and a transom, a lift-and-slide portal. In **Opens**, the list is grouped into **Door leaves**, **Window sashes**, **Louvres** and, on a door, **Garage doors**, and every pane of a door or a window may take any of them. It stays one object with one mark and one line in the schedule:
 
 - With at least one door leaf it is a **door** (an IfcDoor). A new window type given a leaf becomes a door; the line under the drawings says which, **IfcDoor** or **IfcWindow**.
 - With window sashes and no leaf it is a **window**. A pane that is only fixed keeps what it was made as.
@@ -269,6 +269,18 @@ A garage door hangs behind its opening: its frame's inner face on the wall's int
 ![The garage door in plan: the tracks dashed back to the backroom](shots/garage-door-plan.webp)
 
 ![The sectional garage door in 3D](shots/garage-door-3d.webp)
+
+### Louvred (jalousie) windows
+
+**New louvred window** starts a window of one louvre bank, 600 × 1200: glass blades 152 mm wide lapping 12 mm, in an aluminium frame, shown closed. Any pane of any window can be a bank: in **Opens**, the group **Louvres** has **Louvre (jalousie)** (the blades turn together on a lever or a crank) and **Fixed louvre** (a ventilation panel), so a bank can stand under a fixed light, beside a casement or two side by side. Under **Louvres**: **Blades** (**Glass**, **Aluminium** or **Timber**), **Blade width** (102, 127 and 152 mm are the makers' usual), **Blade thickness** (6 mm glass, 12 mm aluminium, 18 mm timber unless typed), **Overlap** when closed, **Blade count** (empty: as many as fit at the width less the overlap; typed: spread over the bank, the overlap following), **Angle** (the blades as the type shows them, 0° closed) and **Largest angle** (85° unless typed), and the **Operator** (a lever on the left or the right seen from inside, a crank at the bottom, or none). Under them the engine says how many blades fit, their spacing and the free ventilation area; a glass blade longer than 1 m (1.5 m for aluminium or timber) gets a note: a mullion shortens it. **Blade material** names the blades' material (glass blades are the type's glass otherwise). The values are indicative: check the maker's.
+
+The blades are built by the same code everywhere: in 3D and in the configurator's preview each blade is its true section at its angle between two carriers, closed they lap as shingles (the upper blade's lower edge outside the lower one's upper edge, so rain runs off outside). Plans at LOD 300 cut the blade the plan's height crosses through its true section (thin for glass), at LOD 200 the front and back of the blades' sweep; elevations draw the jalousie's symbol, a line at each blade's edge between the carriers; sections each blade cut at its angle. The schedule names the operation **louvre** and, in its Hanging row, the blades (how many, of what, how wide) and the largest angle; the quantities add the set `Lapin_Louvre` (blade count, blade length, total length and area, the free ventilation area at the largest angle and at the angle shown). The classification is **W-73 Louvre**. In IFC it is an IfcWindow whose louvre panels are OTHEROPERATION (IFC has no louvre term); `Lapin_Joinery` says LOUVRE or LOUVREFIXED per panel and the blades' settings, the blades are the constituent `Blade` of its material set, and Lapin reads its own file back whole.
+
+For a façade of turned fins rather than a window, a curtain wall type's **Mullion profile: place** (in **Curtain walls…**) turns its mullions by a **Rotation**, plain ones too; **Members…** turns chosen ones. The sunshade **Louvres (brise-soleil)** stays the fixed louvre outside a window.
+
+![A louvred window in the configurator: glass blades at 45°](shots/joinery-louvre-window.webp)
+
+![The louvred window in 3D](shots/louvre-window-3d.webp)
 
 ### Bay, bow and box windows
 

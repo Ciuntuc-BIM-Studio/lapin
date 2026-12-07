@@ -1,6 +1,19 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Louvred (jalousie) windows (forum topic 408, decision 1569).
+  "Louvre (jalousie)": "Περσίδα (ζαλουζί)",
+  "Fixed louvre": "Σταθερή περσίδα",
+  "Louvres": "Περσίδες",
+  "New louvred window": "Νέο παράθυρο με περσίδες",
+  "Blades": "Λάμες",
+  "Blade count": "Αριθμός λαμών",
+  "Largest angle": "Μέγιστη γωνία",
+  "Blade material": "Υλικό λαμών",
+  "Crank": "Μανιβέλα",
+  "Lever on the left": "Μοχλός αριστερά",
+  "Lever on the right": "Μοχλός δεξιά",
+  "Free ventilation area": "Ελεύθερη επιφάνεια αερισμού",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Συναντά άλλες στέγες",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Απενεργοποιημένο: αυτή η στέγη ούτε κόβει τις άλλες στέγες ούτε κόβεται από αυτές όπου συναντώνται",

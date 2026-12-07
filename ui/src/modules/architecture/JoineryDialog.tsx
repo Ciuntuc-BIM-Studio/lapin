@@ -34,6 +34,7 @@ import { JoineryDataButton } from './JoineryData';
 import { withThresholdOffset, withThresholdWidth, type Threshold } from './joineryThreshold';
 import { ProfilePickerField } from '../core/profileLibraries/ProfilePickerField';
 import { GARAGE_LABELS, GARAGE_OPERATIONS, garageName, garageOf, sizeLabel, withGarageKind, type Garage, type GarageOperation } from './garageDoors';
+import { BLADE_LABELS, BLADES, bladeThickness, hasLouvres, LOUVRE_DEFAULTS, LOUVRE_LABELS, OPERATOR_LABELS, OPERATORS, withLouvre, type Louvre, type LouvreReadout } from './louvres';
 import { TypeListActions, endsOf } from '../../shell/TypeListActions';
 import { openTypeDialog, typeToEdit } from '../../shell/typeToEdit';
 import { familyOf, offeredOperations, useJoineryTaxonomy, type JoineryClass, type Representations } from './joineryTaxonomy';
@@ -61,6 +62,8 @@ const HAND_LABELS: Record<string, string> = {
   'tilt-slide-left': 'Tilt & slide (PSK), runs left', 'tilt-slide-right': 'Tilt & slide (PSK), runs right',
   // Garage doors (topic #48): one panel filling the opening.
   ...GARAGE_LABELS,
+  // Louvred (jalousie) banks (forum topic 408): blades turning together, or fixed.
+  ...LOUVRE_LABELS,
 };
 /** Two leaves meeting: butt, a rebated meeting stile or a cover strip (astragal); the active leaf opens first with the handle, the passive one has flush bolts. */
 export interface Meeting { kind: 'butt' | 'rebated' | 'astragal'; active: 'left' | 'right'; width?: number | null; thickness?: number | null; bolts: boolean;
@@ -112,6 +115,8 @@ interface Spec {
   noFrame?: boolean | null;
   /** A garage door's settings (topic #48, decision 530), on a door whose panel is a garage door's operation. */
   garage?: Garage | null;
+  /** A louvred window's banks (forum topic 408, decision 1569): the blades, their overlap or count, the angle shown, the operator. */
+  louvre?: Louvre | null;
   /** Its classification of its own and its plan symbols by LOD (decision 943), set in Door and window styles; kept as they are here. */
   classification?: JoineryClass | null;
   representations?: Representations | null;
@@ -128,7 +133,7 @@ const FRAMELESS_DOOR_OPS = ['swing-left', 'swing-right', 'double-acting-left', '
 /** From the wall's exterior finish face, its core's exterior face or its middle plane, the frame (its outer face; from the middle, its centre) this far back. */
 export interface Position { from: 'exterior' | 'core' | 'centre' | 'interior'; distance: number }
 /** The parts' materials by name (report #76); a part without one keeps its colour. */
-interface Materials { frame?: string | null; sash?: string | null; glass?: string | null; leaf?: string | null; board?: string | null; hardware?: string | null }
+interface Materials { frame?: string | null; sash?: string | null; glass?: string | null; leaf?: string | null; board?: string | null; hardware?: string | null; blade?: string | null }
 type MaterialPart = keyof Materials;
 /** `transom: false` (report #112): no transom at the spring line, the top row of panes following the arch. */
 /** `outline`: a window's outline of its own, drawn on its board (audit S11 stage 2), its loop in the unit box (`profile`), kept as it is. */
@@ -228,7 +233,9 @@ export type Preview2 = Preview & { drawings?: Drawings | null; symbols?: { conve
   /** The glazing's build-up as read: its thickness (mm), panes, laminated or not. */
   glazing?: { thickness: number; panes: number; laminated: boolean } | null;
   /** A garage door's panels and the room it needs, as the engine works them out (topic #48). */
-  garage?: { panels: number; headroom: number; backroom: number; sideroom: number } | null };
+  garage?: { panels: number; headroom: number; backroom: number; sideroom: number } | null;
+  /** A louvred window's banks as the engine lays them out (forum topic 408): blades, pitch, what is left, the free area. */
+  louvre?: LouvreReadout | null };
 
 /**
  * One of the symbol engine's drawings in a box: X across, Y up, fitted; strokes by weight (cut, outline, thin), dashed where asked.
@@ -255,7 +262,7 @@ export function Strokes({ drawing, w, h, flipX = false, label, children }: { dra
   );
 }
 
-const ROLE_ORDER: Record<string, number> = { board: 0, frame: 1, leaf: 2, sash: 3, glass: 4, muntin: 5, hardware: 6, handle: 7 };
+const ROLE_ORDER: Record<string, number> = { board: 0, frame: 1, carrier: 1, leaf: 2, sash: 3, glass: 4, blade: 4, muntin: 5, hardware: 6, handle: 7 };
 /** An outline (X, Z pairs) as an SVG path in the elevation's scale. */
 const loopPath = (pts: number[], sx: (x: number) => number, sy: (y: number) => number) =>
   pts.length < 6 ? '' : 'M' + Array.from({ length: pts.length / 2 }, (_, i) => `${sx(pts[2 * i]).toFixed(1)},${sy(pts[2 * i + 1]).toFixed(1)}`).join('L') + 'Z';
@@ -283,6 +290,8 @@ function Num({ label, value, onChange, integer, min }: { label: string; value: n
 const PARTS: { part: MaterialPart; label: string; door?: boolean; window?: boolean }[] = [
   { part: 'frame', label: 'Frame material' }, { part: 'sash', label: 'Sash material', window: true }, { part: 'glass', label: 'Glass material' },
   { part: 'leaf', label: 'Leaf material', door: true }, { part: 'board', label: 'Board material', window: true }, { part: 'hardware', label: 'Hardware material' },
+  // A louvre bank's blades (forum topic 408): shown only on a type with a bank.
+  { part: 'blade', label: 'Blade material' },
 ];
 
 /**
@@ -292,7 +301,7 @@ const PARTS: { part: MaterialPart; label: string; door?: boolean; window?: boole
 function PartMaterials({ spec, onChange }: { spec: Spec; onChange: (m: Materials) => void }) {
   const mats = spec.materials ?? {};
   // Frameless glass (tester's question 7) has only its glass, its fittings and a window's boards.
-  const parts = PARTS.filter((p) => (spec.kind === 'door' ? !p.window : !p.door) && (!spec.frameless || ['glass', 'hardware', 'board'].includes(p.part)));
+  const parts = PARTS.filter((p) => (spec.kind === 'door' ? !p.window : !p.door) && (!spec.frameless || ['glass', 'hardware', 'board'].includes(p.part)) && (p.part !== 'blade' || hasLouvres(spec)));
   const applyAll = async () => {
     const args: Record<string, unknown> = { kind: spec.kind };
     for (const { part } of parts) args[part] = mats[part] ?? '';
@@ -479,6 +488,45 @@ function ShapeFields({ spec, onChange, typeId }: { spec: Spec; onChange: (patch:
       {sh.kind !== 'circle' && mu.pattern === 'prairie' && <Mm label="Margin" value={mu.margin} onChange={(v) => setMuntins({ margin: v })} />}
       {sh.kind !== 'circle' && mu.pattern !== 'none' && <Mm label="Bar width" value={mu.width} onChange={(v) => setMuntins({ width: v })} />}
     </>
+  );
+}
+
+/**
+ * A louvred window's banks (forum topic 408, decision 1569): the blades (glass, aluminium or timber), their width, thickness and overlap
+ * (or a count of their own), the angle the type shows them at and the largest they open to, the operator; the engine's read-out of
+ * how many blades fit, their pitch, what is left, and the free ventilation area at the largest angle.
+ */
+function LouvreFields({ spec, preview, onChange }: { spec: Spec; preview: Preview2 | null; onChange: (patch: Partial<Spec>) => void }) {
+  const l: Louvre = spec.louvre ?? {};
+  const setL = (p: Partial<Louvre>) => onChange({ louvre: withLouvre(spec.louvre, p) });
+  const read = preview?.louvre;
+  const bank = read?.banks[0];
+  const free = read?.quantities.FreeArea;
+  return (
+    <div className="pane-editor" data-testid="louvre-fields">
+      <p className="eyebrow">Louvres</p>
+      <label className="field-line"><span className="eyebrow">Blades</span>
+        <select data-field="louvre-blade" value={l.blade ?? LOUVRE_DEFAULTS.blade} onChange={(e) => setL({ blade: e.target.value as Louvre['blade'], thickness: null })}>
+          {BLADES.map((b) => <option key={b} value={b}>{BLADE_LABELS[b]}</option>)}
+        </select></label>
+      <Mm label="Blade width" value={l.width ?? LOUVRE_DEFAULTS.width} onChange={(v) => setL({ width: v })} />
+      <Mm label="Blade thickness" value={bladeThickness(l)} onChange={(v) => setL({ thickness: v })} />
+      <Mm label="Overlap" value={l.overlap ?? LOUVRE_DEFAULTS.overlap} onChange={(v) => setL({ overlap: v, count: null })} />
+      <label className="field-line"><span className="eyebrow">Blade count</span>
+        <NumberField value={l.count ?? null} placeholder={bank ? String(bank.blades) : 'auto'} integer min={1} blank testId="louvre-count" onCommit={(n) => setL({ count: n })} /></label>
+      <label className="field-line"><span className="eyebrow">Angle</span>
+        <NumberField value={l.angle ?? LOUVRE_DEFAULTS.angle} suffix="°" min={0} max={90} testId="louvre-angle" onCommit={(n) => setL({ angle: n ?? 0 })} /></label>
+      <label className="field-line"><span className="eyebrow">Largest angle</span>
+        <NumberField value={l.maxAngle ?? LOUVRE_DEFAULTS.maxAngle} suffix="°" min={0} max={90} testId="louvre-max-angle" onCommit={(n) => setL({ maxAngle: n ?? LOUVRE_DEFAULTS.maxAngle })} /></label>
+      <label className="field-line"><span className="eyebrow">Operator</span>
+        <select data-field="louvre-operator" value={l.operator ?? LOUVRE_DEFAULTS.operator} onChange={(e) => setL({ operator: e.target.value as Louvre['operator'] })}>
+          {OPERATORS.map((o) => <option key={o} value={o}>{OPERATOR_LABELS[o]}</option>)}
+        </select></label>
+      {bank && <p className="muted small" data-testid="louvre-readout">
+        <span>Blade count</span> <span data-no-i18n>{read!.banks.reduce((n, b) => n + b.blades, 0)}</span> · <span>Blade spacing</span> <span data-no-i18n>{Math.round(bank.pitch * 1000)} mm</span>
+        {free != null && <> · <span>Free ventilation area</span> <span data-no-i18n>{free.toFixed(2)} m²</span></>}</p>}
+      {read?.warning && <p className="muted small" data-testid="louvre-warning">{read.warning}</p>}
+    </div>
   );
 }
 
@@ -1056,12 +1104,12 @@ export function JoineryDialog() {
   // A part's colour in the preview: its material's (report #76), else the type's colour for it.
   const materialColor = (role: string): string | null => {
     const m = spec.materials;
-    const name = !m ? null : role === 'frame' ? m.frame : role === 'sash' || role === 'muntin' ? m.sash ?? m.frame : role === 'glass' ? m.glass : role === 'leaf' ? m.leaf : role === 'board' ? m.board : role === 'handle' || role === 'hardware' ? m.hardware : null;
+    const name = !m ? null : role === 'frame' ? m.frame : role === 'sash' || role === 'muntin' ? m.sash ?? m.frame : role === 'glass' ? m.glass : role === 'leaf' ? m.leaf : role === 'board' ? m.board : role === 'handle' || role === 'hardware' ? m.hardware : role === 'carrier' ? m.frame : role === 'blade' ? m.blade ?? ((spec.louvre?.blade ?? 'glass') === 'glass' ? m.glass : m.frame) : null;
     const mat = name ? ofClass(model, 'IfcMaterial').find((x) => x.name.toLowerCase() === name.toLowerCase()) : undefined;
     return typeof mat?.props.color === 'string' ? mat.props.color : null;
   };
   const fill = (role: string) => materialColor(role) ?? colorOf(role);
-  const colorOf = (role: string) => role === 'glass' ? spec.colors.glass : role === 'leaf' ? spec.colors.leaf : role === 'handle' || role === 'hardware' ? spec.hardware?.color ?? '#5a5a5a' : role === 'board' ? '#dcdcdc' : spec.colors.frame;
+  const colorOf = (role: string) => role === 'glass' || (role === 'blade' && (spec.louvre?.blade ?? 'glass') === 'glass') ? spec.colors.glass : role === 'leaf' ? spec.colors.leaf : role === 'handle' || role === 'hardware' ? spec.hardware?.color ?? '#5a5a5a' : role === 'board' ? '#dcdcdc' : spec.colors.frame;
 
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Doors and windows">
@@ -1088,6 +1136,7 @@ export function JoineryDialog() {
             {catalog.doorPresets?.['door-sidelights'] && <li><button type="button" className="tree-item" data-action="new-door-sidelights" onClick={() => startNew('door', false, 'door-sidelights')}><Plus size={12} /> New door with sidelights and transom</button></li>}
             {catalog.doorPresets?.['lift-slide'] && <li><button type="button" className="tree-item" data-action="new-lift-slide" onClick={() => startNew('door', false, 'lift-slide')}><Plus size={12} /> New lift-and-slide (HS) portal</button></li>}
             <li><button type="button" className="tree-item" onClick={() => startNew('window')}><Plus size={12} /> New window</button></li>
+            {catalog.doorPresets?.['louvre-window'] && <li><button type="button" className="tree-item" data-action="new-louvre-window" onClick={() => startNew('window', false, 'louvre-window')}><Plus size={12} /> New louvred window</button></li>}
             {catalog.doorPresets?.['french-window'] && <li><button type="button" className="tree-item" data-action="new-french-window" onClick={() => startNew('window', false, 'french-window')}><Plus size={12} /> New French window</button></li>}
             <li><button type="button" className="tree-item" data-action="new-bay-window" onClick={() => startNew('window', true)}><Plus size={12} /> New bay window</button></li>
           </ul>
@@ -1119,6 +1168,7 @@ export function JoineryDialog() {
                 if (patch.columns) setCols(patch.columns.join(' '));
                 if (patch.rows) setRows(patch.rows.join(' '));
               }} />
+              {hasLouvres(spec) && !spec.frameless && <LouvreFields spec={spec} preview={preview} onChange={set} />}
               {!spec.bay && !garageOf(spec) && <FramelessFields spec={spec} springs={catalog.floorSprings} onChange={set} />}
               {!spec.bay && !spec.frameless && !garageOf(spec) && <ShapeFields spec={spec} onChange={set} typeId={editing} />}
               {spec.kind === 'window' && !spec.frameless && <BayFields spec={spec} onChange={(patch) => set(patch as Partial<Spec>)} onGrid={(c) => setCols(c.join(' '))} />}

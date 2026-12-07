@@ -1,6 +1,19 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Louvred (jalousie) windows (forum topic 408, decision 1569).
+  "Louvre (jalousie)": "บานเกล็ด (ปรับได้)",
+  "Fixed louvre": "บานเกล็ดติดตาย",
+  "Louvres": "บานเกล็ด",
+  "New louvred window": "หน้าต่างบานเกล็ดใหม่",
+  "Blades": "ใบเกล็ด",
+  "Blade count": "จำนวนใบเกล็ด",
+  "Largest angle": "มุมสูงสุด",
+  "Blade material": "วัสดุใบเกล็ด",
+  "Crank": "มือหมุน",
+  "Lever on the left": "คันโยกด้านซ้าย",
+  "Lever on the right": "คันโยกด้านขวา",
+  "Free ventilation area": "พื้นที่ระบายอากาศ",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "บรรจบกับหลังคาอื่น",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "ปิด: หลังคานี้ไม่ตัดหลังคาอื่นและไม่ถูกหลังคาอื่นตัด ในจุดที่บรรจบกัน",

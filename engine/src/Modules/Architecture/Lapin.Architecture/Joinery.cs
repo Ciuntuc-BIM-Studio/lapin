@@ -158,22 +158,24 @@ public sealed record JoineryColors(string Frame, string Glass, string Leaf);
 /// blue glass, as a renderer swaps them by name). <see cref="Sash"/> and the glazing bars follow the frame unless given; a part
 /// whose material is not set, or not in the project, keeps its colour (<see cref="JoineryColors"/>).
 /// </summary>
-public sealed record JoineryMaterials(string? Frame = null, string? Glass = null, string? Leaf = null, string? Hardware = null, string? Board = null, string? Sash = null)
+public sealed record JoineryMaterials(string? Frame = null, string? Glass = null, string? Leaf = null, string? Hardware = null, string? Board = null, string? Sash = null,
+    /// <summary>A louvre bank's blades (forum topic 408, decision 1569); null: the glass's for glass blades, else the frame's.</summary>
+    string? Blade = null)
 {
     /// <summary>The material of a part of the body by its role (frame, sash, muntin, glass, leaf, board, handle, hardware).</summary>
     public string? Of(string role) => role switch
     {
-        "frame" => Frame, "sash" or "muntin" => Sash ?? Frame, "glass" => Glass, "leaf" => Leaf, "board" => Board,
-        "handle" or "hardware" => Hardware, _ => null,
+        "frame" or "carrier" => Frame, "sash" or "muntin" => Sash ?? Frame, "glass" => Glass, "leaf" => Leaf, "board" => Board,
+        "handle" or "hardware" => Hardware, "blade" => Blade, _ => null,
     };
 
     /// <summary>The parts a type names materials for, as the configurator and Set for all… offer them.</summary>
-    public static readonly string[] Parts = ["frame", "sash", "glass", "leaf", "board", "hardware"];
+    public static readonly string[] Parts = ["frame", "sash", "glass", "leaf", "board", "hardware", "blade"];
 
     public JoineryMaterials With(string part, string? name) => part switch
     {
         "frame" => this with { Frame = name }, "sash" => this with { Sash = name }, "glass" => this with { Glass = name }, "leaf" => this with { Leaf = name },
-        "board" => this with { Board = name }, "hardware" => this with { Hardware = name },
+        "board" => this with { Board = name }, "hardware" => this with { Hardware = name }, "blade" => this with { Blade = name },
         _ => throw new CommandException($"„{part}” is not a part of a door or window: {string.Join(", ", Parts)}."),
     };
 }
@@ -331,7 +333,9 @@ public sealed record JoinerySpec(
     /// stiles and rails round its glass) and fill the opening from side to side and from the floor to the head; no jambs, head or threshold.
     /// <see cref="Frame"/> keeps only where the leaves stand across the wall (its offset) and how deep they are. Null or false: framed, as before.
     /// </summary>
-    bool? NoFrame = null)
+    bool? NoFrame = null,
+    /// <summary>The louvre banks' settings (forum topic 408, decision 1569), for a type with a panel whose operation is a louvre's; null: the defaults.</summary>
+    JoineryLouvre? Louvre = null)
 {
     public static JoinerySpec DefaultWindow(string name = "Window") => new(
         "window", name, "W", 1.2, 1.5, 0.9,
@@ -453,6 +457,8 @@ public static class Joinery
     [
         "fixed", "side-left", "side-right", "tilt-turn-left", "tilt-turn-right", "bottom-hung", "top-hung",
         "pivot-horizontal", "pivot-vertical", "sliding-left", "sliding-right", "sliding-vertical",
+        // Louvred (jalousie) banks (forum topic 408, decision 1569): blades turning together, or fixed.
+        "louvre", "louvre-fixed",
     ];
 
     public static readonly string[] DoorOperations =
@@ -730,6 +736,7 @@ public static class Joinery
             Columns = [.. s.Columns.Reverse()],
             Mullions = s.Mullions == null ? null : [.. Enumerable.Range(0, Math.Max(0, nc - 1)).Select(i => i < s.Mullions.Length ? s.Mullions[i] : null).Reverse()],
             Meeting = s.Meeting?.Mirrored(),
+            Louvre = s.Louvre?.Mirrored(),
             Panels = [.. s.Panels.Select(p =>
             {
                 var span = Math.Max(1, Math.Min(p.ColSpan, nc - p.Col));
@@ -813,10 +820,12 @@ public static class Joinery
         if (JoineryShapes.ArchedPanes(s) && cols.SelectMany(c => new[] { c.A, c.B }).Any(x => JoineryShapes.Top(s, x, s.Frame.Width) - rows[^1].A < 0.1))
             return "The head comes down onto the top row of panes: lower that row, add the transom at the spring line or lower the rise.";
         if (cols.Any(c => c.B - c.A < minCell) || rows.Any(r => r.B - r.A < minCell)) return "The frame, mullions and transoms leave no room for the panels.";
+        // Louvre banks (forum topic 408): their blades and carriers instead of a sash.
+        if (Normalised(s).Any(p => LouvreBanks.Is(p.Operation)) && LouvreBanks.Problem(s) is { } louvre) return louvre;
         foreach (var p in Normalised(s))
         {
             var r = PanelRect(s, p);
-            if (p.Operation != "fixed" && !IsDoorLeaf(p.Operation) && (r.X1 - r.X0 < 2 * s.Sash.Width + minCell || r.Z1 - r.Z0 < 2 * s.Sash.Width + minCell))
+            if (p.Operation != "fixed" && !IsDoorLeaf(p.Operation) && !LouvreBanks.Is(p.Operation) && (r.X1 - r.X0 < 2 * s.Sash.Width + minCell || r.Z1 - r.Z0 < 2 * s.Sash.Width + minCell))
                 return "A sash is too small for its profile: widen the panel or slim the sash.";
         }
         return null;
@@ -875,7 +884,7 @@ public static class Joinery
     /// their door panel's term.
     /// </summary>
     public static string DoorPanelTerm(string op) =>
-        IsSash(op) ? WindowPanelOperation(op) : op.StartsWith("lift-slide", StringComparison.Ordinal) ? "LIFTANDSLIDE" : op.StartsWith("tilt-slide", StringComparison.Ordinal) ? "TILTANDSLIDE" : DoorPanelOperation(op);
+        LouvreBanks.Is(op) ? LouvreBanks.Term(op) : IsSash(op) ? WindowPanelOperation(op) : op.StartsWith("lift-slide", StringComparison.Ordinal) ? "LIFTANDSLIDE" : op.StartsWith("tilt-slide", StringComparison.Ordinal) ? "TILTANDSLIDE" : DoorPanelOperation(op);
 
     public static string PanelPosition(JoinerySpec s, JoineryPanel p, string kind)
     {
@@ -1252,6 +1261,8 @@ public static class Joinery
                     panel.AddRange(HandleBoxes(s, hr, p.Operation, ly1, +1, true));
                 }
             }
+            // A louvre bank (forum topic 408, decision 1569): its carriers, its blades at the type's angle, its operator.
+            else if (LouvreBanks.Is(p.Operation)) panel.AddRange(LouvreBanks.Boxes(s, p, r));
             else if (p.Operation == "fixed")
             {
                 // Glazed straight into the frame (a rebate holds it, beads inside), or an opaque panel; beside a lift-and-slide

@@ -11,6 +11,19 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Louvred (jalousie) windows (forum topic 408, decision 1569).
+  "Louvre (jalousie)": "Žaliuzės (pasukamos lamelės)",
+  "Fixed louvre": "Nejudamos lamelės",
+  "Louvres": "Lamelės",
+  "New louvred window": "Naujas žaliuzinis langas",
+  "Blades": "Lamelės",
+  "Blade count": "Lamelių skaičius",
+  "Largest angle": "Didžiausias kampas",
+  "Blade material": "Lamelių medžiaga",
+  "Crank": "Rankena-suktukas",
+  "Lever on the left": "Svirtis kairėje",
+  "Lever on the right": "Svirtis dešinėje",
+  "Free ventilation area": "Laisvasis vėdinimo plotas",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Susitinka su kitais stogais",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Išjungta: šis stogas nei kerpa kitų stogų, nei yra jų kerpamas ten, kur jie susitinka",

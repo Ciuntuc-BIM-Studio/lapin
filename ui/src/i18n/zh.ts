@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Louvred (jalousie) windows (forum topic 408, decision 1569).
+  "Louvre (jalousie)": "百叶（可调）",
+  "Fixed louvre": "固定百叶",
+  "Louvres": "百叶",
+  "New louvred window": "新建百叶窗",
+  "Blades": "叶片",
+  "Blade count": "叶片数量",
+  "Largest angle": "最大角度",
+  "Blade material": "叶片材料",
+  "Crank": "摇柄",
+  "Lever on the left": "左侧手柄",
+  "Lever on the right": "右侧手柄",
+  "Free ventilation area": "有效通风面积",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "与其他屋顶相交",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "关闭：此屋顶在与其他屋顶相交处既不切割它们，也不被它们切割",

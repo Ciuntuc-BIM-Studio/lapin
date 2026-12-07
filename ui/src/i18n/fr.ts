@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Louvred (jalousie) windows (forum topic 408, decision 1569).
+  "Louvre (jalousie)": "Jalousie (lames orientables)",
+  "Fixed louvre": "Lames fixes",
+  "Louvres": "Lames",
+  "New louvred window": "Nouvelle fenêtre à jalousie",
+  "Blades": "Lames",
+  "Blade count": "Nombre de lames",
+  "Largest angle": "Angle maximal",
+  "Blade material": "Matériau des lames",
+  "Crank": "Manivelle",
+  "Lever on the left": "Levier à gauche",
+  "Lever on the right": "Levier à droite",
+  "Free ventilation area": "Surface libre de ventilation",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Rencontre les autres toits",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Désactivé : ce toit ne coupe pas les autres toits et n'est pas coupé par eux là où ils se rencontrent",

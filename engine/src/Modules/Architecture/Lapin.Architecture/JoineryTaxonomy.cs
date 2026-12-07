@@ -178,6 +178,8 @@ public static class JoineryTaxonomy
         var ops = panels.Select(p => p.Operation).ToList();
         int Count(Func<string, bool> f) => ops.Count(f);
         var fixedToo = ops.Contains("fixed");
+        // A louvred window (forum topic 408, decision 1569): its banks, with fixed lights or alone.
+        if (ops.Any(LouvreBanks.Is) && ops.All(o => o == "fixed" || LouvreBanks.Is(o))) return new("window", "specialty", "W-73");
         if (ops.Contains("sliding-vertical")) return new("window", "double-hung", Count(o => o == "sliding-vertical") > 1 ? "W-61" : "W-60");
         if (ops.Any(o => o is "sliding-left" or "sliding-right")) return new("window", "sliding", panels.Count >= 3 ? "W-41" : "W-40");
         if (ops.Contains("pivot-horizontal")) return new("window", "pivot", "W-50");
@@ -195,14 +197,14 @@ public static class JoineryTaxonomy
     /// <summary>
     /// The codes the panels tell apart (<see cref="Derive"/> gives them from the panels alone): a classification with one of these
     /// is checked against what the panels make. The others (a centre or offset pivot on framed leaves, an opposing double, a
-    /// pocket, a barn door, a revolving door, a tilt-wash sash, a louvre, a corner light…) the panels cannot tell, so only their
+    /// pocket, a barn door, a revolving door, a tilt-wash sash, a corner light…) the panels cannot tell, so only their
     /// family's leaves and sashes are checked.
     /// </summary>
     static readonly HashSet<string> Told =
     [
         "D-01", "D-02", "D-03", "D-05", "D-20", "D-21", "D-24", "D-40", "D-41", "D-42", "D-51", "D-60",
         "W-01", "W-02", "W-10", "W-11", "W-12", "W-13", "W-20", "W-21", "W-22", "W-30", "W-31", "W-32", "W-40", "W-41",
-        "W-50", "W-51", "W-60", "W-61", "W-70", "W-71", "W-72",
+        "W-50", "W-51", "W-60", "W-61", "W-70", "W-71", "W-72", "W-73",
     ];
 
     /// <summary>

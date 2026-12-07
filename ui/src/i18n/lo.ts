@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Louvred (jalousie) windows (forum topic 408, decision 1569).
+  "Louvre (jalousie)": "ບານເກັດ (ປັບໄດ້)",
+  "Fixed louvre": "ບານເກັດແບບຕາຍ",
+  "Louvres": "ບານເກັດ",
+  "New louvred window": "ປ່ອງຢ້ຽມບານເກັດໃໝ່",
+  "Blades": "ແຜ່ນບານເກັດ",
+  "Blade count": "ຈຳນວນແຜ່ນ",
+  "Largest angle": "ມຸມສູງສຸດ",
+  "Blade material": "ວັດສະດຸແຜ່ນບານເກັດ",
+  "Crank": "ມືໝຸນ",
+  "Lever on the left": "ຄັນໂຍກດ້ານຊ້າຍ",
+  "Lever on the right": "ຄັນໂຍກດ້ານຂວາ",
+  "Free ventilation area": "ພື້ນທີ່ລະບາຍອາກາດ",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "ພົບກັບຫຼັງຄາອື່ນ",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "ປິດ: ຫຼັງຄານີ້ບໍ່ຕັດຫຼັງຄາອື່ນ ແລະ ບໍ່ຖືກຫຼັງຄາອື່ນຕັດ ບ່ອນທີ່ພວກມັນພົບກັນ",

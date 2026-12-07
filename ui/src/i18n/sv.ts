@@ -1,6 +1,19 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Louvred (jalousie) windows (forum topic 408, decision 1569).
+  "Louvre (jalousie)": "Lameller (jalusi)",
+  "Fixed louvre": "Fasta lameller",
+  "Louvres": "Lameller",
+  "New louvred window": "Nytt lamellfönster",
+  "Blades": "Lameller",
+  "Blade count": "Antal lameller",
+  "Largest angle": "Största vinkel",
+  "Blade material": "Lamellmaterial",
+  "Crank": "Vev",
+  "Lever on the left": "Spak till vänster",
+  "Lever on the right": "Spak till höger",
+  "Free ventilation area": "Fri ventilationsarea",
   // Roofs: Meets other roofs (decision 1565).
   "Meets other roofs": "Möter andra tak",
   "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Av: detta tak skär varken de andra taken eller skärs av dem där de möts",

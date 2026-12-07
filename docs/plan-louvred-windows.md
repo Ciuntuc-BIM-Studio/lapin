@@ -5,7 +5,8 @@ tropics, louvered windows are preferred over sliding windows. In Revit, there ar
 use that a lot."* Leo9idas answered in the topic: no such window today; the sunshade style *Louvres (brise-soleil)* is the
 nearest thing, or a curtain wall whose mullions could take an angle.
 
-**Status: proposed 07.12.2026 (decision 1566), nothing built.** Values a type ships with (blade widths, overlaps, the largest
+**Status: proposed 07.12.2026 (decision 1566); S1 built with the elevation, plan, section and quantities of S2–S3, and S5,
+07.12.2026 (decision 1569, §8).** Values a type ships with (blade widths, overlaps, the largest
 opening angle) are indicative, as makers' catalogues give them; the user's own product sets them.
 
 ## 1. What exists today
@@ -29,8 +30,9 @@ opening angle) are indicative, as makers' catalogues give them; the user's own p
     (`CurtainSystemSettings.Louvre`, *Louvre angle* in `CurtainSystems.tsx`) turning the members across the slope about
     their axis through `MemberPlace.Rotate`; the *louvred pergola* and *brise-soleil canopy* presets; use `shading` exported
     as IfcShadingDevice LOUVER.
-  - *Curtain walls*: their member styles already carry `MemberPlace.Rotate` (`CurtainWalls.cs`), but no dialog field sets
-    it on a vertical wall's mullions or transoms (the curtain grid and members dialogs offer none).
+  - *Curtain walls*: their member styles already carry `MemberPlace.Rotate` (`CurtainWalls.cs`): **Members…** turns chosen
+    mullions or transoms (*Rotation*, report #128), and *Curtain walls…* has the same place fields for a type's members, shown
+    only for a member with a library profile until decision 1569 (§8).
 
 ## 2. The request mapped
 
@@ -127,7 +129,38 @@ room's ventilation check (a later rules stage: openable area ≥ x % of the floo
 
 S1 alone gives Edem a louvred window that schedules and exports; S2 makes it draw as one.
 
-## 8. Open questions, with recommended answers
+## 8. Built (decision 1569, 07.12.2026)
+
+- **S1** as §3 has it, with these choices: the operations `louvre` and `louvre-fixed` are window operations (a type with a bank
+  is a window); `JoineryLouvre` (`LouvreBanks.cs`): blade `glass` | `aluminium` | `timber` (acrylic left out), width, thickness
+  (null: the blade's), overlap or a count of its own, the angle shown, the largest angle, the operator (`left`, `right`: a lever
+  on that carrier seen from inside; `crank`; `none`), the carriers' width and depth. The count: as many blades as fit,
+  `floor((h − w) / pitch) + 1`, centred in the bank. The tilt: the angle, never under `asin(t / pitch)`, the least at which
+  closed blades lap without meeting; the upper edge turns in, so closed they lap as shingles shedding rain outside. Each blade
+  is a `JoineryBox` carrying its true section (`JoineryMember` lying along X), so 3D, the preview, the IFC body and sections take
+  it from one place. Roles `blade` (its material: `JoineryMaterials.Blade`, else the glass for glass blades, the frame's for the
+  others; aluminium and timber blades get a material of their own on a new type) and `carrier` (the frame's).
+- **Drawings** (from S2): plan at LOD 300 the blade the cut crosses through its true section, at LOD 200 the sweep's front and
+  back lines; elevation the carriers and a line at each blade's lower edge and over the top blade, the operator with the
+  hardware; section each blade's true section. Left for S2: the element's own angle, the view style's open/closed switch,
+  the drawn symbol (decision 1022).
+- **Quantities** (from S3): `Lapin_Louvre` (BladeCount, BladeLength, BladeLengthTotal, BladeArea, FreeArea at the largest
+  angle, FreeAreaShown); free area = blade length × (n − 1) gaps of `pitch · sin(tilt) − t`, capped by the bank. Schedules:
+  Opening *louvre* / *fixed louvre*, Hanging *7 blades, glass, 152 mm, up to 85°*, in the drawing language.
+- **IFC**: panels OTHEROPERATION; the type's `Lapin_Joinery` (not a set of its own: one set already carries what IFC's terms
+  lose) holds `PanelOperations` (LOUVRE, LOUVREFIXED) and `LouvreBlade`, `LouvreBladeWidth`, `LouvreBladeThickness`,
+  `LouvreOverlap`, `LouvreBladeCount`, `LouvrePitch`, `LouvreAngle`, `LouvreMaxAngle`, `LouvreOperator`; the blades are the
+  constituent `Blade`. Read back: Lapin's own file through its intent; a file's PanelOperations and the Louvre properties
+  through `JoineryIfc.FromIfc` and recognition (still through the fidelity gate).
+- **Classification**: W-73 derived for a window of banks and fixed lights, and checked (W-73 is now one the panels tell).
+- **Configurator**: **New louvred window** (preset `louvre-window`; `louvre-window-aluminium` in the catalogue), the group
+  *Louvres* in Opens, the *Louvres* fields with the engine's read-out (blade count, spacing, free area) and the long-blade note.
+- **S5**: the type's *Mullion profile: place* and *Transom profile: place* fields show for plain members too, so a type's
+  mullions turn into fins (the engine already placed plain members); tested at 30°.
+- Not built: drawn or library blade sections, formulas on the fields, screen and bars, the element's own angle, recognition
+  of foreign louvred windows by their parts (S4).
+
+## 9. Open questions, with recommended answers
 
 1. *An operation of a panel, or a new kind of window?* Recommended: **a panel operation** with type-level settings, as garage
    doors are: a bank under a fixed light or beside a casement is common, and the grid, frame, sills and reveals stay the
