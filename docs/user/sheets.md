@@ -115,7 +115,7 @@ The **PDF** and **DXF** buttons in the sheet's bar export the sheet. A PDF is re
 
 - **Publish set** opens a set you saved. **Save set** keeps your changes to it, **Save as new set** keeps what is ticked as a new set, and the bin deletes the set. The sheets and views stay in the project.
 - The sheets are listed by number. The views are grouped by kind: floor plans, site, sections, elevations, reference planes and 3D views. Each group has **All** and **None**.
-- Choose the formats: **Each as a PDF**, **All in one PDF** (every sheet, then every view, named after the set) and **Each as a DXF**. The dialog says how many files that makes.
+- Choose the formats: **Each as a PDF**, **All in one PDF** (every sheet, then every view, named after the set) and **Each as a DXF**, with its **DXF profile** (see [DXF export profiles](import-export.md#dxf-export-profiles); kept with the set). The dialog says how many files that makes.
 - A view exported on its own gets a page as large as its drawing at its scale, with a 10 mm margin and its name and scale under it. Its crop region counts.
 - A sheet's file is named after its number and name (*A-101 Ground floor.pdf*), a view's after the view. Two files with the same name are numbered *(2)*.
 - **Export…** on the desktop writes into a folder you pick. In a browser one file comes as itself, and more than one come as a single zip named after the set.

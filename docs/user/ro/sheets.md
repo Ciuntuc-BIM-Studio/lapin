@@ -115,7 +115,7 @@ Butoanele **PDF** și **DXF** din bara planșei o exportă. Un PDF e gata de tip
 
 - **Set de publicare** deschide un set salvat. **Salvează setul** păstrează schimbările tale, **Salvează ca set nou** păstrează ce e bifat ca set nou, iar coșul șterge setul. Planșele și vederile rămân în proiect.
 - Planșele sunt listate după număr. Vederile sunt grupate după fel: planuri de etaj, amplasament, secțiuni, fațade, plane de referință și vederi 3D. Fiecare grup are **Toate** și **Niciunul**.
-- Alege formatele: **Fiecare ca PDF**, **Toate într-un singur PDF** (fiecare planșă, apoi fiecare vedere, cu numele setului) și **Fiecare ca DXF**. Fereastra spune câte fișiere ies.
+- Alege formatele: **Fiecare ca PDF**, **Toate într-un singur PDF** (fiecare planșă, apoi fiecare vedere, cu numele setului) și **Fiecare ca DXF**, cu **profilul DXF** al lui (vezi [Profiluri de export DXF](import-export.md#profiluri-de-export-dxf); ținut cu setul). Fereastra spune câte fișiere ies.
 - O vedere exportată singură primește o pagină cât desenul ei la scara ei, cu o margine de 10 mm și cu numele și scara dedesubt. Zona ei decupată contează.
 - Fișierul unei planșe poartă numărul și numele ei (*A-101 Parter.pdf*), cel al unei vederi, numele vederii. Două fișiere cu același nume se numerotează *(2)*.
 - **Exportă…** pe desktop scrie într-un folder pe care îl alegi. Într-un browser, un singur fișier vine ca atare, iar mai multe vin într-un singur zip cu numele setului.

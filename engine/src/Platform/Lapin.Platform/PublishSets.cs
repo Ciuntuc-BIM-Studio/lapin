@@ -21,15 +21,24 @@ public static class PublishSets
     {
         public static readonly Formats Default = new(true, false, false);
         public bool Any => Pdf || Combined || Dxf;
+        /// <summary>The DXF export profile the DXFs are written with (forum topic 361, decision 1520); null: the classic DXF.</summary>
+        public string? DxfProfile { get; init; }
 
         public static Formats Of(JsonNode? n, Formats? fallback = null)
         {
             var d = fallback ?? Default;
             if (n is not JsonObject o) return d;
-            return new(Flag(o, "pdf") ?? d.Pdf, Flag(o, "combined") ?? d.Combined, Flag(o, "dxf") ?? d.Dxf);
+            // "dxfProfile": a profile's id; "" or "classic": none; not given: the set's.
+            var profile = o.ContainsKey("dxfProfile") ? (string?)o["dxfProfile"] is { Length: > 0 } pr && pr != "classic" ? pr : null : d.DxfProfile;
+            return new(Flag(o, "pdf") ?? d.Pdf, Flag(o, "combined") ?? d.Combined, Flag(o, "dxf") ?? d.Dxf) { DxfProfile = profile };
         }
 
-        public JsonObject ToJson() => new() { ["pdf"] = Pdf, ["combined"] = Combined, ["dxf"] = Dxf };
+        public JsonObject ToJson()
+        {
+            var o = new JsonObject { ["pdf"] = Pdf, ["combined"] = Combined, ["dxf"] = Dxf };
+            if (DxfProfile != null) o["dxfProfile"] = DxfProfile;
+            return o;
+        }
     }
 
     public sealed record Set(string Id, string Name, List<string> Sheets, List<string> Views, Formats Formats);
@@ -118,7 +127,7 @@ public static class PublishSets
             var page = Sheets.Compose(q, sheet);
             pages.Add(page);
             if (f.Pdf) outs.Add(new(Unique(stem, "pdf"), PdfWriter.Write([page], images)));
-            if (f.Dxf) outs.Add(new(Unique(stem, "dxf"), Sheets.Dxf(q, sheet)));
+            if (f.Dxf) outs.Add(new(Unique(stem, "dxf"), Sheets.Dxf(q, sheet, profile: f.DxfProfile)));
         }
         foreach (var view in views)
         {
@@ -126,7 +135,7 @@ public static class PublishSets
             var page = ViewPages.Page(q, view);
             pages.Add(page);
             if (f.Pdf) outs.Add(new(Unique(stem, "pdf"), PdfWriter.Write([page], images)));
-            if (f.Dxf) outs.Add(new(Unique(stem, "dxf"), Views.Dxf(q, view)));
+            if (f.Dxf) outs.Add(new(Unique(stem, "dxf"), Views.Dxf(q, view, "internal", f.DxfProfile)));
         }
         if (f.Combined) outs.Add(new(Unique(FileStem(combinedName), "pdf"), PdfWriter.Write(pages, images)));
         return outs;
@@ -196,6 +205,8 @@ public static class PublishSets
             var views = a.ContainsKey("views") ? Ids(a["views"]) : old.Views;
             if (a.ContainsKey("sheets") || a.ContainsKey("views")) CheckIds(ctx.Model, a.ContainsKey("sheets") ? sheets : [], a.ContainsKey("views") ? views : []);
             var next = old with { Name = string.IsNullOrEmpty(name) ? old.Name : name, Sheets = sheets, Views = views, Formats = Formats.Of(a["formats"], old.Formats) };
+            // A profile the project does not have is refused now, not when the set is published.
+            DxfExports.Find(ctx.Model, next.Formats.DxfProfile);
             if (sets.Any(s => s.Id != next.Id && string.Equals(s.Name, next.Name, StringComparison.OrdinalIgnoreCase)))
                 throw new CommandException($"There is a publish set named “{next.Name}” already.");
             if (at >= 0) sets[at] = next; else sets.Add(next);

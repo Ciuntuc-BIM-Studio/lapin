@@ -16,7 +16,8 @@ import { implicitPlan, itemOf, THREE_D, type BrowserItem, type ItemKind } from '
 import { storeyPlanView } from '../../../viewport/storeyPlan';
 import { pickFolder } from '../cde/cde';
 
-export interface PublishFormats { pdf: boolean; combined: boolean; dxf: boolean }
+/** The formats; `dxfProfile` the DXF export profile its DXFs are written with (decision 1520), empty or absent: the classic DXF. */
+export interface PublishFormats { pdf: boolean; combined: boolean; dxf: boolean; dxfProfile?: string }
 export interface PublishSet { id: string; name: string; sheets: string[]; views: string[]; missing: number; formats: PublishFormats }
 export interface PublishChoice { sheets: string[]; views: string[]; formats: PublishFormats }
 
@@ -49,7 +50,8 @@ export function fileCount(c: PublishChoice): number {
 export function sameAs(set: PublishSet | null | undefined, c: PublishChoice): boolean {
   if (!set) return false;
   const eq = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
-  return eq(set.sheets, c.sheets) && eq(set.views, c.views) && set.formats.pdf === c.formats.pdf && set.formats.combined === c.formats.combined && set.formats.dxf === c.formats.dxf;
+  return eq(set.sheets, c.sheets) && eq(set.views, c.views) && set.formats.pdf === c.formats.pdf && set.formats.combined === c.formats.combined && set.formats.dxf === c.formats.dxf
+    && (set.formats.dxfProfile || '') === (c.formats.dxfProfile || '');
 }
 
 /** A name for a new set that no set has yet: "Set 1", "Set 2"… */

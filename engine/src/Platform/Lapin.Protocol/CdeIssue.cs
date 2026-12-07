@@ -38,6 +38,9 @@ public static class CdeIssue
         var folder = !toFolder ? null : (string?)p["folder"] is { Length: > 0 } given ? HostFiles.Check(given) : Cde.Folder(m);
         var sheets = Cde.SheetsOf(m, p["sheets"]);
         var model = Flag(p, "model");
+        // The sheets' DXFs written with a profile (forum topic 361, decision 1520); none: the classic DXF. Checked before anything is written.
+        var dxfProfile = (string?)p["dxfProfile"] is { Length: > 0 } dp && dp != "classic" ? dp : null;
+        if (Flag(p, "dxf")) DxfExports.Find(q.Model, dxfProfile);
         // The written documents only when asked (docs/plan-documents.md): each as a PDF, and as a DOCX too with documentsDocx.
         var documents = p["documents"] is JsonArray ? Cde.DocumentsOf(m, p["documents"]) : [];
         var references = Cde.ReferencesOf(m, p["references"], p["referenceFolders"]);
@@ -105,7 +108,7 @@ public static class CdeIssue
             var stem = byId[sheet.Id];
             var hash = Sheets.DrawingHash(q, sheet);
             Put(CdeNaming.WithRevision(stem, status, revision, "pdf"), Sheets.Pdf(q, [sheet], issuing), "pdf", sheet, hash);
-            if (dxf) Put(CdeNaming.WithRevision(stem, status, revision, "dxf"), Sheets.Dxf(q, sheet, issuing), "dxf", sheet, hash);
+            if (dxf) Put(CdeNaming.WithRevision(stem, status, revision, "dxf"), Sheets.Dxf(q, sheet, issuing, dxfProfile), "dxf", sheet, hash);
         }
         if (sheets.Count > 1 && Flag(p, "set"))
             Put((string)names["set"]!, Sheets.Pdf(q, sheets, issuing), "pdf", null);

@@ -30,6 +30,7 @@ import {
   type CdeSettings, type CheckResult, type Names, type Series,
 } from './cde';
 import { PendingDialog } from '../PendingDialog';
+import { DxfProfileSelect } from '../../../viewport/DxfProfileSelect';
 import { documentPictures } from '../documents/documents';
 import { IssueOnServer } from '../CdePublish';
 import { t } from '../../../i18n';
@@ -50,6 +51,7 @@ export function IssueDialog() {
   const [keepModel, setKeepModel] = useState(false);
   const [toFolder, setToFolder] = useState(true);
   const [dxf, setDxf] = useState(false);
+  const [dxfProfile, setDxfProfile] = useState('');
   const [set, setSet] = useState(false);
   const [name, setName] = useState('');
   const [revision, setRevision] = useState('');
@@ -181,7 +183,7 @@ export function IssueDialog() {
         if (got?.data) referenceData[f.sha256] = got.data;
       }
       const r = await issue({
-        name: name.trim(), revision, status, container, sheets: ids, model, keepModel: model && keepModel, dxf, set, note: note.trim(), documents: docIds, documentsDocx: withDocx,
+        name: name.trim(), revision, status, container, sheets: ids, model, keepModel: model && keepModel, dxf, ...(dxf && dxfProfile ? { dxfProfile } : {}), set, note: note.trim(), documents: docIds, documentsDocx: withDocx,
         ...(documentImages ? { documentImages } : {}),
         toFolder: folderHere && toFolder, ...(engineInBrowser ? { bytes: true } : {}), ...(target ? { of: target } : {}),
         ...(sendRefs.length ? { references: sendRefs.map((d) => d.id) } : {}), ...(Object.keys(referenceData).length ? { referenceData } : {}),
@@ -287,6 +289,7 @@ export function IssueDialog() {
               {model && <label className="row small indent" title="A large model is tens of MB an issue: unticked, the IFC goes to the project folder only, and the project file keeps its name and hash"><input type="checkbox" checked={keepModel} onChange={(e) => setKeepModel(e.target.checked)} /> <span>Keep the IFC in the project file</span></label>}
               {model && !keepModel && !(folderHere && toFolder) && <p className="muted small indent">Without a project folder, an IFC not kept in the project file goes nowhere: only its name and hash are recorded.</p>}
               <label className="row small"><input type="checkbox" checked={dxf} onChange={(e) => setDxf(e.target.checked)} /> <span>Each sheet as DXF too</span></label>
+              {dxf && <DxfProfileSelect value={dxfProfile} field="issue-dxf-profile" onChange={(id) => setDxfProfile(id === 'classic' ? '' : id)} />}
               {ids.length > 1 && <label className="row small"><input type="checkbox" checked={set} onChange={(e) => setSet(e.target.checked)} /> <span>All the sheets in one PDF too</span>{names && set && <code className="muted">{names.set}</code>}</label>}
               {docs.length > 0 && (
                 <div className="cde-documents" data-field="issue-documents">

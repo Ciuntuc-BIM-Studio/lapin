@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Printer, Save, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
 import { useSession } from '../../../engine/session';
+import { DxfProfileSelect } from '../../../viewport/DxfProfileSelect';
 import {
   DEFAULT_FORMATS, KIND_LABEL, PUBLISHABLE, fileCount, newSetName, publishSets, publishableViews, removePublishSet, runPublish, sameAs, savePublishSet, sheetsOf,
   type PublishChoice, type PublishFormats, type PublishSet,
@@ -147,6 +148,7 @@ export function PublishDialog() {
           <label className="row small"><input type="checkbox" checked={formats.pdf} onChange={(e) => setFormats({ ...formats, pdf: e.target.checked })} data-field="publish-pdf" /> <span>Each as a PDF</span></label>
           <label className="row small"><input type="checkbox" checked={formats.combined} onChange={(e) => setFormats({ ...formats, combined: e.target.checked })} data-field="publish-combined" /> <span>All in one PDF</span></label>
           <label className="row small"><input type="checkbox" checked={formats.dxf} onChange={(e) => setFormats({ ...formats, dxf: e.target.checked })} data-field="publish-dxf" /> <span>Each as a DXF</span></label>
+          {formats.dxf && <DxfProfileSelect value={formats.dxfProfile} field="publish-dxf-profile" onChange={(id) => setFormats({ ...formats, dxfProfile: id === 'classic' ? '' : id })} />}
           <p className="muted small" data-field="publish-count">{count === 0 ? <span>Tick a sheet or a view and a format.</span> : <><span data-no-i18n>{count}</span> <span>{count === 1 ? 'file' : 'files'}</span></>}</p>
         </div>
         <footer className="dialog-foot">
