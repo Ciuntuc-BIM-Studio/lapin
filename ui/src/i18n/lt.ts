@@ -58,7 +58,7 @@ export const LT: Record<string, string> = {
   "Unswitch lights": "Nebevaldyti šviestuvų",
   "Pick a switch.": "Pasirinkite jungiklį.",
   "A wall device goes on a wall: click near a wall's face.": "Sieninis įrenginys dedamas ant sienos: spustelėkite prie sienos paviršiaus.",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Sluoksniai pagal IFC klasę, užbrūkšniavimai kaip HATCH, durys, langai ir baldai kaip blokai, o kiekvieno elemento IFC klasė, tipas ir GlobalId kaip XDATA.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "Sluoksniai pagal IFC klasę, užbrūkšniavimai kaip HATCH, durys, langai ir baldai kaip blokai, kiekvienas elementas kaip grupė, o jo IFC klasė, tipas ir GlobalId kaip XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "Plieno NDP",
   "Timber NDPs": "Medienos NDP",

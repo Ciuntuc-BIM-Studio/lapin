@@ -50,7 +50,7 @@ export const DA: Record<string, string> = {
   "Unswitch lights": "Fjern styring af lamper",
   "Pick a switch.": "Vælg en afbryder.",
   "A wall device goes on a wall: click near a wall's face.": "En vægenhed sidder på en væg: klik nær en vægflade.",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Lag efter IFC-klasse, skraveringer som HATCH, døre, vinduer og møbler som blokke, og hvert elements IFC-klasse, type og GlobalId som XDATA.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "Lag efter IFC-klasse, skraveringer som HATCH, døre, vinduer og møbler som blokke, hvert element en gruppe, og dets IFC-klasse, type og GlobalId som XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "Stål-NDP",
   "Timber NDPs": "Træ-NDP",

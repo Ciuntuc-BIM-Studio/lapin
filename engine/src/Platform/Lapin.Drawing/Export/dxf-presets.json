@@ -109,8 +109,16 @@
   {
    "id": "hybrid",
    "name": "Element and presentation",
-   "note": "A layer per kind of element and line role: Walls-Cut, Walls-Projection, Walls-Hatch, Doors-Projection…",
+   "note": "A layer per kind of element and line role: Walls-Cut, Walls-Projection, Walls-Hatch, Doors-Projection…; a layered element's hatches and fills by their material's category (Walls-Insulation-Hatch).",
    "rows": [
+    {
+     "kind": "model",
+     "layer": [
+      "HATCH",
+      "FILL"
+     ],
+     "name": "{Category}-{materialCategory}-{role}"
+    },
     {
      "kind": "model",
      "name": "{Category}-{role}"
@@ -476,12 +484,13 @@
    "hatches": "native",
    "xdata": true,
    "content": "all",
-   "note": "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.",
+   "note": "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.",
    "blocks": [
     "doors",
     "windows",
     "furniture"
-   ]
+   ],
+   "groups": true
   }
  ]
 }

@@ -48,7 +48,7 @@ export const EL: Record<string, string> = {
   "Unswitch lights": "Κατάργηση ελέγχου φωτιστικών",
   "Pick a switch.": "Επιλέξτε έναν διακόπτη.",
   "A wall device goes on a wall: click near a wall's face.": "Μια συσκευή τοίχου μπαίνει σε τοίχο: κάντε κλικ κοντά σε όψη τοίχου.",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Επίπεδα ανά κλάση IFC, διαγραμμίσεις ως HATCH, πόρτες, παράθυρα και έπιπλα ως μπλοκ, και η κλάση IFC, ο τύπος και το GlobalId κάθε στοιχείου ως XDATA.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "Επίπεδα ανά κλάση IFC, διαγραμμίσεις ως HATCH, πόρτες, παράθυρα και έπιπλα ως μπλοκ, κάθε στοιχείο μια ομάδα, και η κλάση IFC, ο τύπος και το GlobalId του ως XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP χάλυβα",
   "Timber NDPs": "NDP ξυλείας",

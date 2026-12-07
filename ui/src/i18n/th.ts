@@ -48,7 +48,7 @@ export const TH: Record<string, string> = {
   "Unswitch lights": "เลิกควบคุมโคมไฟ",
   "Pick a switch.": "เลือกสวิตช์.",
   "A wall device goes on a wall: click near a wall's face.": "อุปกรณ์ติดผนังต้องอยู่บนผนัง: คลิกใกล้ผิวผนัง.",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "เลเยอร์ตามคลาส IFC ลายแรเงาเป็น HATCH ประตู หน้าต่าง และเฟอร์นิเจอร์เป็นบล็อก และคลาส IFC ชนิด และ GlobalId ของแต่ละองค์ประกอบเป็น XDATA.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "เลเยอร์ตามคลาส IFC ลายแรเงาเป็น HATCH ประตู หน้าต่าง และเฟอร์นิเจอร์เป็นบล็อก แต่ละองค์ประกอบเป็นกลุ่ม และคลาส IFC ชนิด และ GlobalId ขององค์ประกอบเป็น XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP เหล็ก",
   "Timber NDPs": "NDP ไม้",

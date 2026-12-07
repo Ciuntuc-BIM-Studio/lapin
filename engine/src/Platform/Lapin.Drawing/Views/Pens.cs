@@ -68,6 +68,9 @@ public sealed record PenSource(string? Element, string Class)
     public string? Category => LineStyles.CategoryOf(Class);
     /// <summary>The element's insertion frame in the pen's coordinates (a door's, a piece of furniture's: decision 1515), for a DXF block; null: none.</summary>
     public PenFrame? Frame { get; init; }
+    /// <summary>A layered element's band the pen draws (its part key, <c>layer:&lt;n&gt;</c>) and its material (an IfcMaterial id), for component layers (decision 1516); null: the element as a whole.</summary>
+    public string? Component { get; init; }
+    public string? Material { get; init; }
     /// <summary>The source as a map carries its pen (the frame mapped with the geometry).</summary>
     public PenSource Map(Func<Vec2, Vec2> f) => Frame == null ? this : this with { Frame = Frame.Map(f) };
 }
@@ -464,12 +467,12 @@ public static class Pens
         var pens = new Dictionary<string, Pen>();
         Pen Get(string key, Func<Pen> make) => pens.TryGetValue(key, out var p) ? p : pens[key] = make();
         // Kept apart by what the pen draws when a DXF write asks (decision 1510): its class, and its element for metadata.
-        Pen Of(string key, string? element, string? cls, Func<Pen> make)
+        Pen Of(string key, string? element, string? cls, Func<Pen> make, string? component = null, string? material = null)
         {
             if (o.Sources == SourceLevel.None || cls == null) return Get(key, make);
             var el = o.Sources == SourceLevel.Element ? element : null;
-            var pen = Get($"{key}|src:{cls}|{el}", make);
-            pen.Source ??= new PenSource(el, cls) { Frame = el != null ? o.Frames?.Invoke(el) : null };
+            var pen = Get($"{key}|src:{cls}|{el}|{component}|{material}", make);
+            pen.Source ??= new PenSource(el, cls) { Frame = el != null ? o.Frames?.Invoke(el) : null, Component = component, Material = material };
             return pen;
         }
         CategoryGraphics? Cat(string cls) => LineStyles.CategoryOf(cls) is { } c && o.Categories != null && o.Categories.TryGetValue(c, out var g) ? g : null;
@@ -486,7 +489,7 @@ public static class Pens
             // A view filter's own fill (stage 5) over its colour for the element's lines, paled.
             var fill = (look?.FilterFill != true && o.ElementColors?.GetValueOrDefault(p.Element) is { } ec ? Pale(ec) : null) ?? (keeps ? null : Cat(p.Class)?.FillColor) ?? (m != null && m.Fills.TryGetValue(i, out var f) ? f : null);
             if (fill == null) continue;
-            var pen = Of("fill:" + fill, p.Element, p.Class, () => new Pen(PenLayer.Fill, null, 0, fill, null));
+            var pen = Of("fill:" + fill, p.Element, p.Class, () => new Pen(PenLayer.Fill, null, 0, fill, null), p.Key, p.Material);
             pen.Loops.AddRange(p.Loops);
             if (o.NativeHatches) Native(pen, null, p.Loops);
         }
@@ -537,7 +540,7 @@ public static class Pens
                 if (batt.Count > Math.Max(0, budget)) batt = batt.GetRange(0, Math.Max(0, budget));
                 budget -= batt.Count;
                 var bw = WidthOf(h.Pen);
-                Of($"{prefix}:{color}:{bw}:{DashKey(dash)}", h.Element, h.Class, () => new Pen(PenLayer.Hatch, color, bw, null, dash)).Segments.AddRange(batt.Select(s => (s.A, s.B)));
+                Of($"{prefix}:{color}:{bw}:{DashKey(dash)}", h.Element, h.Class, () => new Pen(PenLayer.Hatch, color, bw, null, dash), h.Component, h.Material).Segments.AddRange(batt.Select(s => (s.A, s.B)));
                 continue;
             }
             if (pattern.Solid)
@@ -546,7 +549,7 @@ public static class Pens
                 // a hatch colour the material gives over all of them (decision 678).
                 var solid = look?.HatchColor != null || bg?.HatchColor != null ? color : ((look?.KeepsFill == true ? null : Cat(h.Class)?.FillColor) ?? h.Fill ?? category);
                 if (look != null && look.HatchColor == null && bg?.HatchColor == null) solid = ResolvedMaterial.Ink(solid, look.Halftone, look.HatchOpacity);
-                var sp = Of($"{(h.Background ? "solidbg" : "solid")}:" + solid, h.Element, h.Class, () => new Pen(PenLayer.Hatch, null, 0, solid, null));
+                var sp = Of($"{(h.Background ? "solidbg" : "solid")}:" + solid, h.Element, h.Class, () => new Pen(PenLayer.Hatch, null, 0, solid, null), h.Component, h.Material);
                 sp.Loops.AddRange(h.Loops);
                 if (o.NativeHatches) Native(sp, null, h.Loops);
                 continue;
@@ -557,7 +560,7 @@ public static class Pens
             var (segs, _) = HatchFill.Segments(h.Loops.Select(l => (IReadOnlyList<Vec2>)l).ToList(), pattern, laid);
             budget -= segs.Count;
             var width = WidthOf(h.Pen);
-            var hp = Of($"{prefix}:{color}:{width}:{DashKey(dash)}", h.Element, h.Class, () => new Pen(PenLayer.Hatch, color, width, null, dash));
+            var hp = Of($"{prefix}:{color}:{width}:{DashKey(dash)}", h.Element, h.Class, () => new Pen(PenLayer.Hatch, color, width, null, dash), h.Component, h.Material);
             var strokes = segs.Select(s => (s.A, s.B)).ToList();
             hp.Segments.AddRange(strokes);
             if (o.NativeHatches && strokes.Count > 0) Native(hp, (pattern, laid, strokes), h.Loops);

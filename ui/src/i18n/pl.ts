@@ -50,7 +50,7 @@ export const PL: Record<string, string> = {
   "Unswitch lights": "Usuń sterowanie opraw",
   "Pick a switch.": "Wybierz łącznik.",
   "A wall device goes on a wall: click near a wall's face.": "Urządzenie ścienne idzie na ścianę: kliknij blisko lica ściany.",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Warstwy według klasy IFC, kreskowania jako HATCH, drzwi, okna i meble jako bloki oraz klasa IFC, typ i GlobalId każdego elementu jako XDATA.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "Warstwy według klasy IFC, kreskowania jako HATCH, drzwi, okna i meble jako bloki, każdy element jako grupa oraz jego klasa IFC, typ i GlobalId jako XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP stali",
   "Timber NDPs": "NDP drewna",

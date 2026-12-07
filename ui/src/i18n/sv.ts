@@ -48,7 +48,7 @@ export const SV: Record<string, string> = {
   "Unswitch lights": "Ta bort styrning av armaturer",
   "Pick a switch.": "Välj en strömbrytare.",
   "A wall device goes on a wall: click near a wall's face.": "En väggenhet sitter på en vägg: klicka nära en väggyta.",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Lager efter IFC-klass, skrafferingar som HATCH, dörrar, fönster och möbler som block, och varje elements IFC-klass, typ och GlobalId som XDATA.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "Lager efter IFC-klass, skrafferingar som HATCH, dörrar, fönster och möbler som block, varje element en grupp, och dess IFC-klass, typ och GlobalId som XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "Stål-NDP",
   "Timber NDPs": "Trä-NDP",

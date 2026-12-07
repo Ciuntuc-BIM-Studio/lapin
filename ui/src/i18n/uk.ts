@@ -50,7 +50,7 @@ export const UK: Record<string, string> = {
   "Unswitch lights": "Зняти керування світильниками",
   "Pick a switch.": "Виберіть вимикач.",
   "A wall device goes on a wall: click near a wall's face.": "Настінний пристрій ставиться на стіну: клацніть біля грані стіни.",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Шари за класом IFC, штрихування як HATCH, двері, вікна й меблі як блоки, а клас IFC, тип і GlobalId кожного елемента як XDATA.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "Шари за класом IFC, штрихування як HATCH, двері, вікна й меблі як блоки, кожен елемент — група, а його клас IFC, тип і GlobalId як XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP сталі",
   "Timber NDPs": "NDP деревини",

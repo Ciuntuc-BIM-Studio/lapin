@@ -50,7 +50,7 @@ export const LO: Record<string, string> = {
   "Unswitch lights": "ຍົກເລີກສະວິດໄຟ",
   "Pick a switch.": "ເລືອກສະວິດ.",
   "A wall device goes on a wall: click near a wall's face.": "ອຸປະກອນຕິດຝາຕ້ອງຢູ່ເທິງຝາ: ຄລິກໃກ້ໜ້າຝາ.",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "ຊັ້ນຕາມຄລາສ IFC, ລາຍແຮເງົາເປັນ HATCH, ປະຕູ, ປ່ອງຢ້ຽມ ແລະ ເຟີນິເຈີເປັນບລັອກ, ແລະ ຄລາສ IFC, ຊະນິດ ແລະ GlobalId ຂອງແຕ່ລະອົງປະກອບເປັນ XDATA.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "ຊັ້ນຕາມຄລາສ IFC, ລາຍແຮເງົາເປັນ HATCH, ປະຕູ, ປ່ອງຢ້ຽມ ແລະ ເຟີນິເຈີເປັນບລັອກ, ແຕ່ລະອົງປະກອບເປັນກຸ່ມ, ແລະ ຄລາສ IFC, ຊະນິດ ແລະ GlobalId ຂອງມັນເປັນ XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP ເຫຼັກ",
   "Timber NDPs": "NDP ໄມ້",

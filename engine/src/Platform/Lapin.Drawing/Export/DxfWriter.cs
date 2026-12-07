@@ -112,7 +112,16 @@ public sealed class DxfWriter(double patternScale)
     void Head(string kind, string layer, string? color = null, double? width = null, double[]? dash = null)
     {
         Flush();
-        Target.AddRange(["0", kind, "5", Next(), "330", _owner, "100", "AcDbEntity", "8", layer, .. Own(layer, color, width, dash)]);
+        var handle = Next();
+        Target.AddRange(["0", kind, "5", handle]);
+        // An element's entity in model space in its group (decision 1516): the group as its reactor, its handle in the group.
+        if (Group != null && _target == null)
+        {
+            if (!_groups.TryGetValue(Group, out var g)) _groups[Group] = g = (Next(), []);
+            g.Members.Add(handle);
+            Target.AddRange(["102", "{ACAD_REACTORS", "330", g.Handle, "102", "}"]);
+        }
+        Target.AddRange(["330", _owner, "100", "AcDbEntity", "8", layer, .. Own(layer, color, width, dash)]);
         if (XData is { Count: > 0 } x) _pending = (Target, x);
     }
 
@@ -121,6 +130,11 @@ public sealed class DxfWriter(double patternScale)
     /// <c>class=IfcDoor</c>, <c>guid=…</c>; null or empty: none. Set per pen by <see cref="Page"/>.
     /// </summary>
     public IReadOnlyList<string>? XData { get; set; }
+    /// <summary>The element whose GROUP the entities written next join (decision 1516); null: none.</summary>
+    public string? Group { get; set; }
+    /// <summary>The groups by element, in the order met: each one's handle and its entities' handles; their descriptions by element.</summary>
+    readonly Dictionary<string, (string Handle, List<string> Members)> _groups = [];
+    public Func<string, string?>? GroupDescription { get; set; }
     (List<string> Into, IReadOnlyList<string> Strings)? _pending;
     bool _wroteXData;
 
@@ -625,6 +639,24 @@ public sealed class DxfWriter(double patternScale)
             text = text.Replace(head, head[..^2] + "4\n").Replace(tail, "EZDXF\n 70\n0\n" + Pairs(["0", "APPID", "5", Next(), "330", "3", "100", "AcDbSymbolTableRecord", "100", "AcDbRegAppTableRecord", "2", AppId, "70", "0"]) + "  0\nENDTAB\n");
             text = System.Text.RegularExpressions.Regex.Replace(text, "(\\$HANDSEED\n  5\n)[0-9A-F]+", m => m.Groups[1].Value + _handle.ToString("X"));
         }
+        // The elements' groups (decision 1516): unnamed (*A1, *A2…) in the ACAD_GROUP dictionary, each GROUP before the OBJECTS' end.
+        if (_groups.Count > 0)
+        {
+            const string dict = "  0\nDICTIONARY\n  5\nC\n330\nA\n100\nAcDbDictionary\n281\n1\n";
+            var entries = new List<string>();
+            var objects = new List<string>();
+            var n = 0;
+            foreach (var (element, g) in _groups)
+            {
+                entries.AddRange(["3", $"*A{++n}", "350", g.Handle]);
+                objects.AddRange(["0", "GROUP", "5", g.Handle, "102", "{ACAD_REACTORS", "330", "C", "102", "}", "330", "C", "100", "AcDbGroup",
+                    "300", Cp1252(GroupDescription?.Invoke(element) ?? element), "70", "1", "71", "1"]);
+                foreach (var h in g.Members) objects.AddRange(["340", h]);
+            }
+            text = text.Replace(dict, dict + Pairs(entries));
+            var end = text.LastIndexOf("  0\nENDSEC\n", StringComparison.Ordinal);
+            text = text[..end] + Pairs(objects) + text[end..];
+        }
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         return Encoding.GetEncoding(1252).GetBytes(text);
     }
@@ -637,7 +669,7 @@ public sealed class DxfWriter(double patternScale)
     /// <param name="options">A profile's layer map, colour mode, content and metadata (forum topic 361, decisions 1510–1513); null: Lapin's classic DXF.</param>
     public static byte[] Page(PaperPage page, string comment, int units = 4, List<string>? warnings = null, DxfExportOptions? options = null)
     {
-        var w = new DxfWriter { Units = units, Colors = options?.Colors ?? "hybrid" };
+        var w = new DxfWriter { Units = units, Colors = options?.Colors ?? "hybrid", GroupDescription = options?.GroupDescription };
         var map = options?.Map;
         Func<Vec2, Vec2> onPage = p => new(p.X, page.H - p.Y);
         // A point as the file has it: on the page (y up), or as it is inside a block's definition (its own frame, decision 1515).
@@ -646,7 +678,9 @@ public sealed class DxfWriter(double patternScale)
         string L(string raw, Pen pen, string color, double width, double[]? dash, string? textOf = null)
         {
             if (map == null || map.Classic) return w.Layer(raw, color, width, dash);
-            var spec = DxfLayers.Resolve(map, new DxfLayerKey(raw, pen.Source?.Class, pen.Source?.Category, textOf));
+            var mat = pen.Source?.Material is { } mid ? options?.MaterialOf?.Invoke(mid) : null;
+            var spec = DxfLayers.Resolve(map, new DxfLayerKey(raw, pen.Source?.Class, pen.Source?.Category, textOf)
+                { Material = mat?.Name, MaterialCategory = mat?.Category, Component = pen.Source?.Component });
             var c = spec.Color is { } sc ? int.TryParse(sc, NumberStyles.Integer, CultureInfo.InvariantCulture, out var aci) && aci is > 0 and < 256 ? Lapin.Drawing.Import.DxfColors.Aci(aci) : sc : color;
             return w.Layer(spec.Name, c, spec.Weight ?? width, dash);
         }
@@ -656,8 +690,9 @@ public sealed class DxfWriter(double patternScale)
             // The model's lines alone (a fabrication profile): no annotations, drafting, texts, hatches or fills.
             if (modelOnly && (pen.Source == null || pen.Layer is PenLayer.Hatch or PenLayer.Fill)) return;
             w.XData = pen.Source?.Element is { } element ? options?.XData?.Invoke(element) : null;
+            w.Group = options?.Groups == true ? pen.Source?.Element : null;
             try { DrawPen(pen, keep); }
-            finally { w.XData = null; }
+            finally { w.XData = null; w.Group = null; }
         }
         void DrawPen(Pen pen, Func<PenText, bool> keep)
         {

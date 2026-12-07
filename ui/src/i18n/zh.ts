@@ -50,7 +50,7 @@ export const ZH: Record<string, string> = {
   "Unswitch lights": "取消控制灯具",
   "Pick a switch.": "请选择一个开关。",
   "A wall device goes on a wall: click near a wall's face.": "墙装设备应放在墙上：请在墙面附近点击。",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "按 IFC 类分图层，填充图案为 HATCH，门、窗和家具为图块，并以 XDATA 写入每个构件的 IFC 类、类型和 GlobalId。",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "按 IFC 类分图层，填充图案为 HATCH，门、窗和家具为图块，每个构件为一个编组，并以 XDATA 写入其 IFC 类、类型和 GlobalId。",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "钢材 NDP",
   "Timber NDPs": "木材 NDP",

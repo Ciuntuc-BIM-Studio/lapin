@@ -119,6 +119,9 @@ public static class DxfExports
             Blocks = p.Blocks.ToHashSet(StringComparer.OrdinalIgnoreCase),
             BlockName = id => m.Get(id) is { } e ? BlockName(m, services, e) : null,
             BlockAttributes = id => m.Get(id) is { } e ? BlockAttributes(m, e) : [],
+            MaterialOf = id => m.Get(id) is { } mat ? (mat.Name, mat.Str("category")) : null,
+            Groups = p.Groups,
+            GroupDescription = id => m.Get(id) is { } e ? $"{(e.Name.Length > 0 ? e.Name : e.Class)} ({e.Id})" : null,
         };
     }
 

@@ -13,6 +13,11 @@ namespace Lapin.Drawing.Export;
 /// </summary>
 public sealed record DxfLayerKey(string Layer, string? IfcClass = null, string? Category = null, string? Pen = null)
 {
+    /// <summary>A layered element's band (decision 1516): its material's name and category, and its part key (<c>layer:&lt;n&gt;</c>) as the band's number.</summary>
+    public string? Material { get; init; }
+    public string? MaterialCategory { get; init; }
+    public string? Component { get; init; }
+
     public string Kind => IfcClass != null ? "model" : "annotation";
 }
 
@@ -52,6 +57,8 @@ public sealed record DxfProfile(string Id, string Name, string Layers, string Co
 {
     /// <summary>The categories whose elements are written as BLOCKs and INSERTs in a plan (decision 1515: doors, windows, furniture…); none: all loose.</summary>
     public IReadOnlyList<string> Blocks { get; init; } = [];
+    /// <summary>Each element's entities as an unnamed DXF GROUP (decision 1516): a layered wall's bands and lines kept together.</summary>
+    public bool Groups { get; init; }
 
     public static readonly string[] ColorModes = ["hybrid", "bylayer", "byentity"];
     public static readonly string[] Contents = ["all", "model"];
@@ -66,6 +73,11 @@ public sealed record DxfExportOptions(DxfLayerMap? Map = null, string Colors = "
     public Func<string, string?>? BlockName { get; init; }
     /// <summary>An element's attributes on its INSERT (MARK, TYPE: invisible ATTDEFs in the block, their values on each INSERT).</summary>
     public Func<string, IReadOnlyList<(string Tag, string Value)>>? BlockAttributes { get; init; }
+    /// <summary>A material's name and category by its id (decision 1516), for component layers.</summary>
+    public Func<string, (string Name, string? Category)?>? MaterialOf { get; init; }
+    /// <summary>Whether each element's entities are a GROUP, and the group's description (its name and GlobalId).</summary>
+    public bool Groups { get; init; }
+    public Func<string, string?>? GroupDescription { get; init; }
 }
 
 public static class DxfLayers
@@ -90,6 +102,9 @@ public static class DxfLayers
             case "category": return k.Category;
             case "Category": return k.Category is { Length: > 0 } c ? char.ToUpperInvariant(c[0]) + c[1..] : null;
             case "role": return Roles.TryGetValue(k.Layer, out var r) ? r : Title(k.Layer);
+            case "material": return k.Material;
+            case "materialCategory": return k.MaterialCategory is { Length: > 0 } mc ? Title(mc) : null;
+            case "component": return k.Component is { } comp && comp.StartsWith("layer:", StringComparison.Ordinal) ? comp[6..] : null;
         }
         // A table of the map, read by the key's category (then by its IFC class, then its classic layer).
         if (map.Tables.TryGetValue(name, out var t))
@@ -118,11 +133,12 @@ public static class DxfLayers
 
     static string? Field(string name, DxfLayerKey k) => name switch
     {
-        "layer" => k.Layer, "ifcClass" => k.IfcClass, "category" => k.Category, "pen" => k.Pen, "kind" => k.Kind, _ => null,
+        "layer" => k.Layer, "ifcClass" => k.IfcClass, "category" => k.Category, "pen" => k.Pen, "kind" => k.Kind,
+        "material" => k.Material, "materialCategory" => k.MaterialCategory, "component" => k.Component, _ => null,
     };
 
     /// <summary>The fields a row's conditions may name.</summary>
-    public static readonly string[] Conditions = ["layer", "kind", "category", "ifcClass", "pen"];
+    public static readonly string[] Conditions = ["layer", "kind", "category", "ifcClass", "pen", "material", "materialCategory", "component"];
 
     /// <summary>The layer a key lands on under a map: the first matching row whose name resolves; none (or a classic map): the classic layer.</summary>
     public static DxfLayerSpec Resolve(DxfLayerMap? map, DxfLayerKey key)
@@ -243,7 +259,7 @@ public static class DxfLayers
         var content = (string?)o["content"] ?? "all";
         return new DxfProfile((string?)o["id"] ?? "", (string?)o["name"] ?? (string?)o["id"] ?? "", (string?)o["layers"] ?? "classic",
             DxfProfile.ColorModes.Contains(colors) ? colors : "hybrid", (string?)o["hatches"] == "native", o["xdata"] is JsonValue x && x.TryGetValue<bool>(out var xd) && xd,
-            DxfProfile.Contents.Contains(content) ? content : "all", (string?)o["note"]) { Blocks = List(o["blocks"]) };
+            DxfProfile.Contents.Contains(content) ? content : "all", (string?)o["note"]) { Blocks = List(o["blocks"]), Groups = o["groups"] is JsonValue g && g.TryGetValue<bool>(out var gb) && gb };
     }
 
     public static JsonObject ToJson(DxfProfile p)
@@ -251,6 +267,7 @@ public static class DxfLayers
         var o = new JsonObject { ["id"] = p.Id, ["name"] = p.Name, ["layers"] = p.Layers, ["colors"] = p.Colors, ["hatches"] = p.NativeHatches ? "native" : "lines", ["xdata"] = p.XData, ["content"] = p.Content };
         if (p.Note != null) o["note"] = p.Note;
         if (p.Blocks.Count > 0) o["blocks"] = new JsonArray(p.Blocks.Select(b => (JsonNode)b).ToArray());
+        if (p.Groups) o["groups"] = true;
         return o;
     }
 

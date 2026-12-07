@@ -48,7 +48,7 @@ export const RO: Record<string, string> = {
   "Unswitch lights": "Scoate corpurile din comandă",
   "Pick a switch.": "Alege un întrerupător.",
   "A wall device goes on a wall: click near a wall's face.": "Un aparat de perete se pune pe un perete: dă clic lângă fața unui perete.",
-  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Straturi după clasa IFC, hașurile ca HATCH, ușile, ferestrele și mobilierul ca blocuri și, ca XDATA, clasa IFC, tipul și GlobalId-ul fiecărui element.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, each element a group, and its IFC class, type and GlobalId as XDATA.": "Straturi după clasa IFC, hașurile ca HATCH, ușile, ferestrele și mobilierul ca blocuri, fiecare element un grup și, ca XDATA, clasa IFC, tipul și GlobalId-ul lui.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP oțel",
   "Timber NDPs": "NDP lemn",
