@@ -50,12 +50,23 @@ public sealed record DxfLayerMap(string Id, string Name, IReadOnlyList<DxfLayerR
 /// </summary>
 public sealed record DxfProfile(string Id, string Name, string Layers, string Colors = "hybrid", bool NativeHatches = false, bool XData = false, string Content = "all", string? Note = null)
 {
+    /// <summary>The categories whose elements are written as BLOCKs and INSERTs in a plan (decision 1515: doors, windows, furniture…); none: all loose.</summary>
+    public IReadOnlyList<string> Blocks { get; init; } = [];
+
     public static readonly string[] ColorModes = ["hybrid", "bylayer", "byentity"];
     public static readonly string[] Contents = ["all", "model"];
 }
 
 /// <summary>What a DXF write takes from a profile: the resolved map, the colour mode, what goes in, and each element's XDATA strings (null: none).</summary>
-public sealed record DxfExportOptions(DxfLayerMap? Map = null, string Colors = "hybrid", string Content = "all", Func<string, IReadOnlyList<string>?>? XData = null);
+public sealed record DxfExportOptions(DxfLayerMap? Map = null, string Colors = "hybrid", string Content = "all", Func<string, IReadOnlyList<string>?>? XData = null)
+{
+    /// <summary>The categories written as blocks (decision 1515).</summary>
+    public IReadOnlySet<string> Blocks { get; init; } = new HashSet<string>();
+    /// <summary>An element's block's name before its variants are told apart (<c>Door 900×2100</c>); null: its class.</summary>
+    public Func<string, string?>? BlockName { get; init; }
+    /// <summary>An element's attributes on its INSERT (MARK, TYPE: invisible ATTDEFs in the block, their values on each INSERT).</summary>
+    public Func<string, IReadOnlyList<(string Tag, string Value)>>? BlockAttributes { get; init; }
+}
 
 public static class DxfLayers
 {
@@ -232,13 +243,14 @@ public static class DxfLayers
         var content = (string?)o["content"] ?? "all";
         return new DxfProfile((string?)o["id"] ?? "", (string?)o["name"] ?? (string?)o["id"] ?? "", (string?)o["layers"] ?? "classic",
             DxfProfile.ColorModes.Contains(colors) ? colors : "hybrid", (string?)o["hatches"] == "native", o["xdata"] is JsonValue x && x.TryGetValue<bool>(out var xd) && xd,
-            DxfProfile.Contents.Contains(content) ? content : "all", (string?)o["note"]);
+            DxfProfile.Contents.Contains(content) ? content : "all", (string?)o["note"]) { Blocks = List(o["blocks"]) };
     }
 
     public static JsonObject ToJson(DxfProfile p)
     {
         var o = new JsonObject { ["id"] = p.Id, ["name"] = p.Name, ["layers"] = p.Layers, ["colors"] = p.Colors, ["hatches"] = p.NativeHatches ? "native" : "lines", ["xdata"] = p.XData, ["content"] = p.Content };
         if (p.Note != null) o["note"] = p.Note;
+        if (p.Blocks.Count > 0) o["blocks"] = new JsonArray(p.Blocks.Select(b => (JsonNode)b).ToArray());
         return o;
     }
 

@@ -10,9 +10,8 @@ export const RO: Record<string, string> = {
   "BIM round-trip": "Schimb BIM dus-întors",
   "As Lapin has always written DXF.": "Cum a scris Lapin dintotdeauna DXF-ul.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Se plotează după straturi (culori și grosimi ByLayer pentru un CTB), hașurile ca HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "Un strat pe fiecare fel de element, adnotările separat, hașurile ca HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "Un strat pe fiecare fel de element, adnotările separat, hașurile ca HATCH, ușile, ferestrele și mobilierul ca blocuri.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Doar liniile modelului la 1:1: fără adnotări, texte, hașuri sau umpleri.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Straturi după clasa IFC, hașurile ca HATCH și, ca XDATA, clasa IFC, tipul și GlobalId-ul fiecărui element.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "Aparat",
   "Switch lights": "Comandă corpuri de iluminat",
@@ -49,6 +48,7 @@ export const RO: Record<string, string> = {
   "Unswitch lights": "Scoate corpurile din comandă",
   "Pick a switch.": "Alege un întrerupător.",
   "A wall device goes on a wall: click near a wall's face.": "Un aparat de perete se pune pe un perete: dă clic lângă fața unui perete.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Straturi după clasa IFC, hașurile ca HATCH, ușile, ferestrele și mobilierul ca blocuri și, ca XDATA, clasa IFC, tipul și GlobalId-ul fiecărui element.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP oțel",
   "Timber NDPs": "NDP lemn",

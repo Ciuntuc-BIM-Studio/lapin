@@ -10,9 +10,8 @@ export const TH: Record<string, string> = {
   "BIM round-trip": "BIM ไป-กลับ",
   "As Lapin has always written DXF.": "แบบที่ Lapin เขียน DXF มาตลอด.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "พิมพ์ตามเลเยอร์ (สีและความหนาเส้นแบบ ByLayer สำหรับ CTB) ลายแรเงาเป็น HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "หนึ่งเลเยอร์ต่อชนิดองค์ประกอบ คำอธิบายแยกต่างหาก ลายแรเงาเป็น HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "หนึ่งเลเยอร์ต่อชนิดองค์ประกอบ คำอธิบายแยกต่างหาก ลายแรเงาเป็น HATCH ประตู หน้าต่าง และเฟอร์นิเจอร์เป็นบล็อก.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "เฉพาะเส้นของแบบจำลองที่ 1:1: ไม่มีคำอธิบาย ข้อความ ลายแรเงา หรือการเติมสี.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "เลเยอร์ตามคลาส IFC ลายแรเงาเป็น HATCH และคลาส IFC ชนิด และ GlobalId ของแต่ละองค์ประกอบเป็น XDATA.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "อุปกรณ์",
   "Switch lights": "สวิตช์ควบคุมโคมไฟ",
@@ -49,6 +48,7 @@ export const TH: Record<string, string> = {
   "Unswitch lights": "เลิกควบคุมโคมไฟ",
   "Pick a switch.": "เลือกสวิตช์.",
   "A wall device goes on a wall: click near a wall's face.": "อุปกรณ์ติดผนังต้องอยู่บนผนัง: คลิกใกล้ผิวผนัง.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "เลเยอร์ตามคลาส IFC ลายแรเงาเป็น HATCH ประตู หน้าต่าง และเฟอร์นิเจอร์เป็นบล็อก และคลาส IFC ชนิด และ GlobalId ของแต่ละองค์ประกอบเป็น XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP เหล็ก",
   "Timber NDPs": "NDP ไม้",

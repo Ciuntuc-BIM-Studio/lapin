@@ -12,9 +12,8 @@ export const UK: Record<string, string> = {
   "BIM round-trip": "BIM туди й назад",
   "As Lapin has always written DXF.": "Як Lapin завжди записував DXF.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Друк за шарами (кольори й товщини ЗаШаром для таблиці CTB), штрихування як HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "Шар на кожен вид елементів, анотації окремо, штрихування як HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "Шар на кожен вид елементів, анотації окремо, штрихування як HATCH, двері, вікна й меблі як блоки.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Лише лінії моделі в 1:1: без анотацій, текстів, штрихувань і заливок.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Шари за класом IFC, штрихування як HATCH, а клас IFC, тип і GlobalId кожного елемента як XDATA.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "Пристрій",
   "Switch lights": "Керування світильниками",
@@ -51,6 +50,7 @@ export const UK: Record<string, string> = {
   "Unswitch lights": "Зняти керування світильниками",
   "Pick a switch.": "Виберіть вимикач.",
   "A wall device goes on a wall: click near a wall's face.": "Настінний пристрій ставиться на стіну: клацніть біля грані стіни.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Шари за класом IFC, штрихування як HATCH, двері, вікна й меблі як блоки, а клас IFC, тип і GlobalId кожного елемента як XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP сталі",
   "Timber NDPs": "NDP деревини",

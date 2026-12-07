@@ -16,7 +16,7 @@ public static class DxfExports
 {
     public const string MapsKey = "dxfLayerMaps", ProfilesKey = "dxfProfiles";
 
-    sealed record Asked(Pens.SourceLevel Sources, bool NativeHatches);
+    sealed record Asked(Pens.SourceLevel Sources, bool NativeHatches, bool Blocks);
     static readonly AsyncLocal<Asked?> Current = new();
 
     sealed class Restore(Asked? was) : IDisposable { public void Dispose() => Current.Value = was; }
@@ -27,12 +27,44 @@ public static class DxfExports
         var was = Current.Value;
         var map = profile?.Layers;
         Current.Value = profile == null ? null
-            : new Asked(profile.XData ? Pens.SourceLevel.Element : map is "classic" && profile.Content == "all" ? Pens.SourceLevel.None : Pens.SourceLevel.Class, profile.NativeHatches);
+            : new Asked(profile.XData || profile.Blocks.Count > 0 ? Pens.SourceLevel.Element : map is "classic" && profile.Content == "all" ? Pens.SourceLevel.None : Pens.SourceLevel.Class,
+                profile.NativeHatches, profile.Blocks.Count > 0);
         return new Restore(was);
     }
 
     /// <summary>A view's pen options as the DXF write in progress asks (none: as they are).</summary>
-    public static Pens.Options Apply(Pens.Options o) => Current.Value is { } a ? o with { Sources = a.Sources, NativeHatches = a.NativeHatches } : o;
+    /// <remarks>A plan's elements carry their insertion frames when the profile writes blocks (decision 1515).</remarks>
+    public static Pens.Options Apply(IQueryContext q, string kind, Pens.Options o) => Current.Value is { } a
+        ? o with { Sources = a.Sources, NativeHatches = a.NativeHatches, Frames = a.Blocks && kind == "plan" ? FramesOf(q.Model, q.Services) : null }
+        : o;
+
+    /// <summary>
+    /// Each element's insertion frame in plan (decision 1515): a module's (<see cref="IPlanInsertions"/>: a door's or window's
+    /// opening on its wall's axis, turned by its hand and side), else one placed by a point and a rotation (<c>at</c>,
+    /// <c>rotation</c>: furniture, columns); null: none, the element stays loose. Asked once per element.
+    /// </summary>
+    public static Func<string, PenFrame?> FramesOf(IModelView m, IServices services)
+    {
+        var cache = new Dictionary<string, PenFrame?>();
+        var modules = services.All<IPlanInsertions>();
+        return id =>
+        {
+            if (cache.TryGetValue(id, out var hit)) return hit;
+            PenFrame? f = null;
+            if (m.Get(id) is { } e)
+            {
+                foreach (var s in modules)
+                    if (s.FrameOf(m, e) is { } x) { f = new PenFrame(x.At, x.X, x.Y); break; }
+                if (f == null && Args.TryPoint(e.Attrs["at"]) is { } at)
+                {
+                    var r = e.Num("rotation") * Math.PI / 180;
+                    var dx = new Lapin.Geometry.Vec2(Math.Cos(r), Math.Sin(r));
+                    f = new PenFrame(at, dx, dx.Perp);
+                }
+            }
+            return cache[id] = f;
+        };
+    }
 
     static Entity? Project(IModelView m) => Spatial.Project(m);
 
@@ -63,7 +95,7 @@ public static class DxfExports
     /// The writer's options for a profile: its map, colour mode and content, and, when it asks for XDATA, each element's: <c>v=1</c>,
     /// <c>class</c>, <c>guid</c> (its id, the GlobalId), <c>name</c>, <c>type</c> and <c>typeId</c> when it has a type.
     /// </summary>
-    public static DxfExportOptions Options(IModelView m, DxfProfile p, DxfLayerMap map)
+    public static DxfExportOptions Options(IModelView m, DxfProfile p, DxfLayerMap map, IServices? services = null)
     {
         Func<string, IReadOnlyList<string>?>? xdata = null;
         if (p.XData)
@@ -82,7 +114,34 @@ public static class DxfExports
                 return cache[id] = o;
             };
         }
-        return new DxfExportOptions(map, p.Colors, p.Content, xdata);
+        return new DxfExportOptions(map, p.Colors, p.Content, xdata)
+        {
+            Blocks = p.Blocks.ToHashSet(StringComparer.OrdinalIgnoreCase),
+            BlockName = id => m.Get(id) is { } e ? BlockName(m, services, e) : null,
+            BlockAttributes = id => m.Get(id) is { } e ? BlockAttributes(m, e) : [],
+        };
+    }
+
+    /// <summary>
+    /// A block's name before its variants are told apart (decision 1515): a door's or window's type and its width × height in mm
+    /// (<c>Door_900x2100</c>), else the element's type's name, else its class.
+    /// </summary>
+    public static string BlockName(IModelView m, IServices? services, Entity e)
+    {
+        var type = Types.Of(m, e);
+        var name = type?.Name is { Length: > 0 } tn ? tn : e.Class.StartsWith("Ifc", StringComparison.Ordinal) ? e.Class[3..] : e.Class;
+        foreach (var s in services?.All<IPlanInsertions>() ?? [])
+            if (s.SizeOf(m, e) is { } size) return $"{name}_{Math.Round(size.Width * 1000)}x{Math.Round(size.Height * 1000)}";
+        return name;
+    }
+
+    /// <summary>What each INSERT says of its element (decision 1515): its mark (its own, else its rule's) and its type's name, as attributes.</summary>
+    public static IReadOnlyList<(string Tag, string Value)> BlockAttributes(IModelView m, Entity e)
+    {
+        var o = new List<(string, string)>();
+        if (TagText.Mark(m, e) is { Length: > 0 } mark) o.Add(("MARK", mark));
+        if (Types.Of(m, e)?.Name is { Length: > 0 } t) o.Add(("TYPE", t));
+        return o;
     }
 
     /// <summary>The header comment's words for a profile (so an import can tell which profile and map wrote the file).</summary>
@@ -149,4 +208,15 @@ public static class DxfExports
             return null;
         });
     }
+}
+
+/// <summary>
+/// Where a module's elements are inserted in plan, for DXF blocks (decision 1515): the insertion point and the element's axes
+/// (X along, Y across; a left-handed pair for a mirrored one), in model metres; and a size for the block's name (a door's width
+/// and height). Null: not one of its elements.
+/// </summary>
+public interface IPlanInsertions
+{
+    (Lapin.Geometry.Vec2 At, Lapin.Geometry.Vec2 X, Lapin.Geometry.Vec2 Y)? FrameOf(IModelView m, Entity e);
+    (double Width, double Height)? SizeOf(IModelView m, Entity e) => null;
 }

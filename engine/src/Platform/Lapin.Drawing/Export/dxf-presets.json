@@ -451,7 +451,12 @@
    "hatches": "native",
    "xdata": false,
    "content": "all",
-   "note": "A layer per kind of element, annotations apart, hatches as HATCH."
+   "note": "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.",
+   "blocks": [
+    "doors",
+    "windows",
+    "furniture"
+   ]
   },
   {
    "id": "fabrication",
@@ -471,7 +476,12 @@
    "hatches": "native",
    "xdata": true,
    "content": "all",
-   "note": "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA."
+   "note": "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.",
+   "blocks": [
+    "doors",
+    "windows",
+    "furniture"
+   ]
   }
  ]
 }

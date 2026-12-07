@@ -12,9 +12,8 @@ export const LO: Record<string, string> = {
   "BIM round-trip": "BIM ໄປ-ກັບ",
   "As Lapin has always written DXF.": "ແບບທີ່ Lapin ຂຽນ DXF ມາຕະຫຼອດ.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "ພິມຕາມຊັ້ນ (ສີ ແລະ ຄວາມໜາເສັ້ນ ByLayer ສຳລັບ CTB), ລາຍແຮເງົາເປັນ HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "ໜຶ່ງຊັ້ນຕໍ່ຊະນິດອົງປະກອບ, ຄຳອະທິບາຍແຍກຕ່າງຫາກ, ລາຍແຮເງົາເປັນ HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "ໜຶ່ງຊັ້ນຕໍ່ຊະນິດອົງປະກອບ, ຄຳອະທິບາຍແຍກຕ່າງຫາກ, ລາຍແຮເງົາເປັນ HATCH, ປະຕູ, ປ່ອງຢ້ຽມ ແລະ ເຟີນິເຈີເປັນບລັອກ.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "ສະເພາະເສັ້ນຂອງແບບຈຳລອງທີ່ 1:1: ບໍ່ມີຄຳອະທິບາຍ, ຂໍ້ຄວາມ, ລາຍແຮເງົາ ຫຼື ການຕື່ມສີ.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "ຊັ້ນຕາມຄລາສ IFC, ລາຍແຮເງົາເປັນ HATCH, ແລະ ຄລາສ IFC, ຊະນິດ ແລະ GlobalId ຂອງແຕ່ລະອົງປະກອບເປັນ XDATA.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "ອຸປະກອນ",
   "Switch lights": "ສະວິດໄຟ",
@@ -51,6 +50,7 @@ export const LO: Record<string, string> = {
   "Unswitch lights": "ຍົກເລີກສະວິດໄຟ",
   "Pick a switch.": "ເລືອກສະວິດ.",
   "A wall device goes on a wall: click near a wall's face.": "ອຸປະກອນຕິດຝາຕ້ອງຢູ່ເທິງຝາ: ຄລິກໃກ້ໜ້າຝາ.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "ຊັ້ນຕາມຄລາສ IFC, ລາຍແຮເງົາເປັນ HATCH, ປະຕູ, ປ່ອງຢ້ຽມ ແລະ ເຟີນິເຈີເປັນບລັອກ, ແລະ ຄລາສ IFC, ຊະນິດ ແລະ GlobalId ຂອງແຕ່ລະອົງປະກອບເປັນ XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP ເຫຼັກ",
   "Timber NDPs": "NDP ໄມ້",

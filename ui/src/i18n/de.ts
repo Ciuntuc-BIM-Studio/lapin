@@ -12,9 +12,8 @@ export const DE: Record<string, string> = {
   "BIM round-trip": "BIM-Rundreise",
   "As Lapin has always written DXF.": "So, wie Lapin DXF immer geschrieben hat.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Plottet nach Layern (Farben und Linienstärken ByLayer für eine CTB), Schraffuren als HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "Ein Layer je Elementart, Beschriftungen getrennt, Schraffuren als HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "Ein Layer je Elementart, Beschriftungen getrennt, Schraffuren als HATCH, Türen, Fenster und Möbel als Blöcke.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Nur die Linien des Modells im Maßstab 1:1: keine Beschriftungen, Texte, Schraffuren oder Füllungen.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Layer nach IFC-Klasse, Schraffuren als HATCH und IFC-Klasse, Typ und GlobalId jedes Elements als XDATA.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "Gerät",
   "Switch lights": "Leuchten schalten",
@@ -51,6 +50,7 @@ export const DE: Record<string, string> = {
   "Unswitch lights": "Leuchten nicht mehr schalten",
   "Pick a switch.": "Wähle einen Schalter.",
   "A wall device goes on a wall: click near a wall's face.": "Ein Wandgerät gehört an eine Wand: klicke nahe einer Wandfläche.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Layer nach IFC-Klasse, Schraffuren als HATCH, Türen, Fenster und Möbel als Blöcke und IFC-Klasse, Typ und GlobalId jedes Elements als XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "Stahl-NDP",
   "Timber NDPs": "Holz-NDP",

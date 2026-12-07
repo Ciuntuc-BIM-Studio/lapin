@@ -66,6 +66,31 @@ public sealed record PenSource(string? Element, string Class)
 {
     /// <summary>The Visibility / Graphics category of the class (walls, doors…); null when it has none.</summary>
     public string? Category => LineStyles.CategoryOf(Class);
+    /// <summary>The element's insertion frame in the pen's coordinates (a door's, a piece of furniture's: decision 1515), for a DXF block; null: none.</summary>
+    public PenFrame? Frame { get; init; }
+    /// <summary>The source as a map carries its pen (the frame mapped with the geometry).</summary>
+    public PenSource Map(Func<Vec2, Vec2> f) => Frame == null ? this : this with { Frame = Frame.Map(f) };
+}
+
+/// <summary>
+/// Where an element is inserted, in a pen's coordinates (decision 1515): its insertion point and its axes (X along it, Y across;
+/// a left-handed pair is a mirrored element, a door of the other hand). Maps with its pen, so a sheet's or a DXF's placing moves it too.
+/// </summary>
+public sealed record PenFrame(Vec2 Origin, Vec2 X, Vec2 Y)
+{
+    public PenFrame Map(Func<Vec2, Vec2> f)
+    {
+        var o = f(Origin);
+        return new PenFrame(o, f(Origin + X) - o, f(Origin + Y) - o);
+    }
+
+    /// <summary>A point in the frame's own unit axes (its X and Y made unit length: the drawing's units, not the frame's scale).</summary>
+    public Vec2 Local(Vec2 p)
+    {
+        var d = p - Origin;
+        var (x, y) = (X.Normalized(), Y.Normalized());
+        return new Vec2(Vec2.Dot(d, x), Vec2.Dot(d, y));
+    }
 }
 
 /// <summary>
@@ -310,7 +335,7 @@ public static class Turning
     {
         if (radians == 0) return pen;
         var deg = radians * 180 / Math.PI;
-        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = pen.Clip, Source = pen.Source };
+        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = pen.Clip, Source = pen.Source?.Map(p => Turn(p, radians)) };
         o.Segments.AddRange(pen.Segments.Select(s => (Turn(s.A, radians), Turn(s.B, radians))));
         o.Curves.AddRange(pen.Curves.Select(c => c.Map(p => Turn(p, radians))));
         o.Paths.AddRange(pen.Paths.Select(x => x.Map(p => Turn(p, radians))).OfType<PenPath>());
@@ -397,6 +422,8 @@ public static class Pens
         /// boundary checks out as one HATCH; the strokes drawn are the same either way.
         /// </summary>
         public bool NativeHatches { get; init; }
+        /// <summary>Each element's insertion frame in the view's coordinates (decision 1515), for DXF blocks; kept on its pens' source when pens are kept apart by element.</summary>
+        public Func<string, PenFrame?>? Frames { get; init; }
     }
 
     /// <summary>How far pens are kept apart by what they draw (<see cref="Options.Sources"/>).</summary>
@@ -442,7 +469,7 @@ public static class Pens
             if (o.Sources == SourceLevel.None || cls == null) return Get(key, make);
             var el = o.Sources == SourceLevel.Element ? element : null;
             var pen = Get($"{key}|src:{cls}|{el}", make);
-            pen.Source ??= new PenSource(el, cls);
+            pen.Source ??= new PenSource(el, cls) { Frame = el != null ? o.Frames?.Invoke(el) : null };
             return pen;
         }
         CategoryGraphics? Cat(string cls) => LineStyles.CategoryOf(cls) is { } c && o.Categories != null && o.Categories.TryGetValue(c, out var g) ? g : null;

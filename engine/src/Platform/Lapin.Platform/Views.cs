@@ -1056,7 +1056,7 @@ public static class Views
         var diagram = viewMaterials.Diagram != null;
         var styles = LineStyles.For(diagram ? null : project?.Attrs["objectStyles"] as JsonObject, graphics?["categories"] as JsonObject, elementLines, table, scale, lineTypes);
         // A DXF write with a profile (decision 1510) keeps pens apart by class or element, and the materials' hatches as HATCH.
-        var penOptions = DxfExports.Apply(new Pens.Options(scale, spec.Hidden, styles, categories, DraftingResources.Patterns(m), ElementColors: colors, Table: table, LineTypes: lineTypes,
+        var penOptions = DxfExports.Apply(q, spec.Kind, new Pens.Options(scale, spec.Hidden, styles, categories, DraftingResources.Patterns(m), ElementColors: colors, Table: table, LineTypes: lineTypes,
             MinHatchSpacing: ViewStyles.Of(m, view).MinHatchSpacing, TextHeight: Standards.TextOf(DraftingResources.Book(m), Standards.Standard).Height,
             Diagram: diagram ? new Pens.DiagramLines(DiagramLook.CutColor, DiagramLook.CutWidth, DiagramLook.SeenColor, DiagramLook.SeenWidth) : null));
         var pens = Pens.Of(drawing, materials, penOptions);
@@ -1433,7 +1433,7 @@ public static class Views
         var source = viewTurn == 0 ? r.Pens : r.Pens.Select(p => Turning.Turned(p, viewTurn, r.Scale / 1000)).ToList();
         var pens = source.Select(p =>
         {
-            var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash?.Select(v => v * r.Scale * unit / 1000).ToArray()) { Source = p.Source };
+            var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash?.Select(v => v * r.Scale * unit / 1000).ToArray()) { Source = p.Source?.Map(place) };
             o.Segments.AddRange(p.Segments.Select(s => (place(s.A), place(s.B))));
             o.Curves.AddRange(p.Curves.Select(c => c.Map(place)));
             o.Paths.AddRange(p.Paths.Select(x => x.Map(place)).OfType<PenPath>());
@@ -1445,7 +1445,7 @@ public static class Views
         // DxfWriter.Page flips y on a page; a model drawing is y up already: give it a page of height 0 mirrored back.
         var flipped = pens.Select(p =>
         {
-            var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash) { Source = p.Source };
+            var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash) { Source = p.Source?.Map(v => new Vec2(v.X, -v.Y)) };
             o.Segments.AddRange(p.Segments.Select(s => (new Vec2(s.A.X, -s.A.Y), new Vec2(s.B.X, -s.B.Y))));
             o.Curves.AddRange(p.Curves.Select(c => c.Map(v => new Vec2(v.X, -v.Y))));
             o.Paths.AddRange(p.Paths.Select(x => x.Map(v => new Vec2(v.X, -v.Y))).OfType<PenPath>());
@@ -1462,7 +1462,7 @@ public static class Views
         };
         var comment = $"Lapin · {view.Name} · 1:{r.Scale:0}{where}" + (chosen is { } c ? DxfExports.Comment(c.Profile, c.Map) : "");
         return Lapin.Drawing.Export.DxfWriter.Page(new Lapin.Drawing.Export.PaperPage(0, 0, flipped), comment, coords == "map" ? 6 : 4,
-            options: chosen is { } o ? DxfExports.Options(q.Model, o.Profile, o.Map) : null);
+            options: chosen is { } o ? DxfExports.Options(q.Model, o.Profile, o.Map, q.Services) : null);
     }
 
     /// <summary>

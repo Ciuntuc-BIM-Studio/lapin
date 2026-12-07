@@ -12,9 +12,8 @@ export const FR: Record<string, string> = {
   "BIM round-trip": "Aller-retour BIM",
   "As Lapin has always written DXF.": "Comme Lapin a toujours écrit le DXF.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Trace selon les calques (couleurs et épaisseurs DuCalque pour un CTB), hachures en HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "Un calque par type d'élément, annotations à part, hachures en HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "Un calque par type d'élément, annotations à part, hachures en HATCH, portes, fenêtres et mobilier en blocs.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Les seules lignes du modèle à 1:1 : ni annotations, ni textes, ni hachures, ni remplissages.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Calques par classe IFC, hachures en HATCH, et la classe IFC, le type et le GlobalId de chaque élément en XDATA.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "Appareil",
   "Switch lights": "Commander des luminaires",
@@ -51,6 +50,7 @@ export const FR: Record<string, string> = {
   "Unswitch lights": "Ne plus commander les luminaires",
   "Pick a switch.": "Choisissez un interrupteur.",
   "A wall device goes on a wall: click near a wall's face.": "Un appareil mural se pose sur un mur : cliquez près de la face d'un mur.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Calques par classe IFC, hachures en HATCH, portes, fenêtres et mobilier en blocs, et la classe IFC, le type et le GlobalId de chaque élément en XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP acier",
   "Timber NDPs": "NDP bois",

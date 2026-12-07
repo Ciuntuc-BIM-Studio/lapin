@@ -77,6 +77,8 @@ public sealed record DxfInsert(string Block, Vec2 At, double Sx, double Sy, doub
 {
     /// <summary>The insertion point's height (a survey point's block standing at it).</summary>
     public double? Z { get; init; }
+    /// <summary>Every attribute's value by its tag, the invisible ones too (a Lapin block's MARK and TYPE, decision 1515): data, where <see cref="Attribs"/> are what is drawn.</summary>
+    public IReadOnlyDictionary<string, string> Values { get; init; } = new Dictionary<string, string>();
     /// <summary>
     /// The insertion point's height in world coordinates (the OCS's 30, negated when the insert's extrusion is −Z, as its x is),
     /// and the z scale (43) the same way: what a block's 3D surfaces stand at and are stretched by.
@@ -476,11 +478,16 @@ public static class DxfReader
                 case "INSERT":
                 {
                     var attribs = new List<DxfText>();
+                    var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                     if (Int(r, 66) == 1)
                     {
                         var j = i + 1;
                         for (; j < raws.Count && raws[j].Type != "SEQEND"; j++)
-                            if (raws[j].Type == "ATTRIB" && ((Int(raws[j], 70) ?? 0) & 1) == 0 && Text(raws[j]) is { } t) attribs.Add(t);
+                        {
+                            if (raws[j].Type != "ATTRIB") continue;
+                            if (Str(raws[j], 2) is { Length: > 0 } tag) values[tag] = Plain(Str(raws[j], 1) ?? "");
+                            if (((Int(raws[j], 70) ?? 0) & 1) == 0 && Text(raws[j]) is { } t) attribs.Add(t);
+                        }
                         i = j;
                     }
                     var at = Pt(r, 10);
@@ -488,7 +495,7 @@ public static class DxfReader
                     var (z, sz) = (Num(r, 30) ?? 0, Num(r, 43) is { } s43 && s43 != 0 ? s43 : 1);
                     // A −Z extrusion: the OCS's x and z axes point the other way (its y does not), so x and z are negated.
                     if (Mirrored(r)) { at = at with { X = -at.X }; rot = -rot; sx = -sx; z = -z; sz = -sz; }
-                    o.Add(With(r, new DxfInsert(Str(r, 2) ?? "", at, sx == 0 ? 1 : sx, sy == 0 ? 1 : sy, rot, Math.Max(1, Int(r, 70) ?? 1), Math.Max(1, Int(r, 71) ?? 1), Num(r, 44) ?? 0, Num(r, 45) ?? 0, attribs) { Z = Num(r, 30), WorldZ = z, Sz = sz }));
+                    o.Add(With(r, new DxfInsert(Str(r, 2) ?? "", at, sx == 0 ? 1 : sx, sy == 0 ? 1 : sy, rot, Math.Max(1, Int(r, 70) ?? 1), Math.Max(1, Int(r, 71) ?? 1), Num(r, 44) ?? 0, Num(r, 45) ?? 0, attribs) { Z = Num(r, 30), WorldZ = z, Sz = sz, Values = values }));
                     break;
                 }
                 case "SOLID":

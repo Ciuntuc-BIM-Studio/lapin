@@ -12,9 +12,8 @@ export const ZH: Record<string, string> = {
   "BIM round-trip": "BIM 往返",
   "As Lapin has always written DXF.": "与 Lapin 一直以来写出的 DXF 相同。",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "按图层出图（颜色和线宽随层，供 CTB 使用），填充图案为 HATCH。",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "每类构件一个图层，注释单独放置，填充图案为 HATCH。",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "每类构件一个图层，注释单独放置，填充图案为 HATCH，门、窗和家具为图块。",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "仅模型线条，1:1：无注释、文字、填充图案或填充。",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "按 IFC 类分图层，填充图案为 HATCH，并以 XDATA 写入每个构件的 IFC 类、类型和 GlobalId。",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "设备",
   "Switch lights": "开关控制灯具",
@@ -51,6 +50,7 @@ export const ZH: Record<string, string> = {
   "Unswitch lights": "取消控制灯具",
   "Pick a switch.": "请选择一个开关。",
   "A wall device goes on a wall: click near a wall's face.": "墙装设备应放在墙上：请在墙面附近点击。",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "按 IFC 类分图层，填充图案为 HATCH，门、窗和家具为图块，并以 XDATA 写入每个构件的 IFC 类、类型和 GlobalId。",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "钢材 NDP",
   "Timber NDPs": "木材 NDP",

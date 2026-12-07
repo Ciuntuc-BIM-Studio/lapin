@@ -12,9 +12,8 @@ export const ES: Record<string, string> = {
   "BIM round-trip": "Ida y vuelta BIM",
   "As Lapin has always written DXF.": "Como Lapin ha escrito siempre el DXF.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Se traza por capas (colores y grosores PorCapa para un CTB), sombreados como HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "Una capa por tipo de elemento, anotaciones aparte, sombreados como HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "Una capa por tipo de elemento, anotaciones aparte, sombreados como HATCH, puertas, ventanas y mobiliario como bloques.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Solo las líneas del modelo a 1:1: sin anotaciones, textos, sombreados ni rellenos.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Capas por clase IFC, sombreados como HATCH, y la clase IFC, el tipo y el GlobalId de cada elemento como XDATA.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "Dispositivo",
   "Switch lights": "Conmutar luminarias",
@@ -51,6 +50,7 @@ export const ES: Record<string, string> = {
   "Unswitch lights": "Desconmutar luminarias",
   "Pick a switch.": "Elige un interruptor.",
   "A wall device goes on a wall: click near a wall's face.": "Un dispositivo de muro va en un muro: haz clic cerca de la cara de un muro.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Capas por clase IFC, sombreados como HATCH, puertas, ventanas y mobiliario como bloques, y la clase IFC, el tipo y el GlobalId de cada elemento como XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP de acero",
   "Timber NDPs": "NDP de madera",

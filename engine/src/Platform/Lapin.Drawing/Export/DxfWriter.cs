@@ -91,7 +91,8 @@ public sealed class DxfWriter(double patternScale)
     {
         if (Colors == "bylayer") yield break;
         var all = Colors == "byentity";
-        var l = _layers[layer];
+        // A layer the writer did not define (the skeleton's 0, which a block's attribute definitions take): nothing to differ from.
+        if (!_layers.TryGetValue(layer, out var l)) yield break;
         if (all)
         {
             if (color != null) { yield return "62"; yield return AciOf(color).ToString(CultureInfo.InvariantCulture); yield return "420"; yield return TrueColor(color).ToString(CultureInfo.InvariantCulture); }
@@ -144,7 +145,8 @@ public sealed class DxfWriter(double patternScale)
     /// A block of the user's: its entities written by <paramref name="body"/> (as model space's would be), its attributes'
     /// definitions after them (tag, default value, where, height, alignment); the block's base point is 0,0.
     /// </summary>
-    public void Block(string rawName, Action body, IReadOnlyList<(string Tag, string Value, Vec2 At, double Height, double Rotation, string Align, string Layer)> attributes)
+    /// <param name="invisible">Its attributes are invisible (a door block's MARK and TYPE, decision 1515: data, not drawing).</param>
+    public void Block(string rawName, Action body, IReadOnlyList<(string Tag, string Value, Vec2 At, double Height, double Rotation, string Align, string Layer)> attributes, bool invisible = false)
     {
         var name = Safe(rawName);
         var record = Next();
@@ -162,7 +164,7 @@ public sealed class DxfWriter(double patternScale)
             {
                 Head("ATTDEF", at.Layer);
                 list.AddRange(TextBody(at.At, Cp1252(at.Value), at.Height, at.Rotation, at.Align));
-                list.AddRange(["100", "AcDbAttributeDefinition", "3", at.Tag, "2", at.Tag, "70", "0"]);
+                list.AddRange(["100", "AcDbAttributeDefinition", "3", at.Tag, "2", at.Tag, "70", invisible ? "1" : "0"]);
             }
         }
         finally { Flush(); (_target, _owner) = (null, ModelSpace); }
@@ -171,20 +173,32 @@ public sealed class DxfWriter(double patternScale)
     }
 
     /// <summary>A block inserted at 0,0 in model space with its attributes' values (as its definitions place them).</summary>
-    public void Insert(string rawName, string layer, IReadOnlyList<(string Tag, string Value, Vec2 At, double Height, double Rotation, string Align, string Layer)> attributes)
+    /// <param name="where">Where (a door's insertion point, decision 1515); null: 0,0.</param>
+    /// <param name="rotation">Its turn (°).</param>
+    /// <param name="sx">Its X scale (−1: mirrored, a door of the other hand).</param>
+    /// <param name="xdata">Its element's XDATA (decision 1513), on the INSERT itself.</param>
+    public void Insert(string rawName, string layer, IReadOnlyList<(string Tag, string Value, Vec2 At, double Height, double Rotation, string Align, string Layer)> attributes,
+        Vec2? where = null, double rotation = 0, double sx = 1, bool invisible = false, IReadOnlyList<string>? xdata = null)
     {
         Flush();
         var name = Safe(rawName);
         var insert = Next();
         _out.AddRange(["0", "INSERT", "5", insert, "330", ModelSpace, "100", "AcDbEntity", "8", layer, "100", "AcDbBlockReference"]);
         if (attributes.Count > 0) _out.AddRange(["66", "1"]);
-        _out.AddRange(["2", name, "10", "0", "20", "0", "30", "0"]);
+        _out.AddRange(["2", name, "10", Fmt(where?.X ?? 0), "20", Fmt(where?.Y ?? 0), "30", "0"]);
+        if (sx != 1) _out.AddRange(["41", Fmt6(sx), "42", "1", "43", "1"]);
+        if (Math.Abs(rotation) > 1e-12) _out.AddRange(["50", Fmt6(rotation)]);
+        if (xdata is { Count: > 0 })
+        {
+            _pending = (_out, xdata);
+            Flush();
+        }
         if (attributes.Count == 0) return;
         foreach (var at in attributes)
         {
             _out.AddRange(["0", "ATTRIB", "5", Next(), "330", insert, "100", "AcDbEntity", "8", at.Layer]);
             _out.AddRange(TextBody(at.At, Cp1252(at.Value), at.Height, at.Rotation, at.Align));
-            _out.AddRange(["100", "AcDbAttribute", "2", at.Tag, "70", "0"]);
+            _out.AddRange(["100", "AcDbAttribute", "2", at.Tag, "70", invisible ? "1" : "0"]);
         }
         _out.AddRange(["0", "SEQEND", "5", Next(), "330", insert, "100", "AcDbEntity", "8", layer]);
     }
@@ -625,7 +639,9 @@ public sealed class DxfWriter(double patternScale)
     {
         var w = new DxfWriter { Units = units, Colors = options?.Colors ?? "hybrid" };
         var map = options?.Map;
-        Vec2 P(Vec2 p) => new(p.X, page.H - p.Y);
+        Func<Vec2, Vec2> onPage = p => new(p.X, page.H - p.Y);
+        // A point as the file has it: on the page (y up), or as it is inside a block's definition (its own frame, decision 1515).
+        var P = onPage;
         // A pen's layer as the map names it (its classic name, its element's class and category; a text's, the pen it came with); a row's colour and weight define the layer.
         string L(string raw, Pen pen, string color, double width, double[]? dash, string? textOf = null)
         {
@@ -726,10 +742,118 @@ public sealed class DxfWriter(double patternScale)
             w.Block(group.Key, () => { foreach (var pen in group) Draw(pen, t => t.Tag == null); }, attributes);
             inserts.Add((group.Key, attributes));
         }
-        foreach (var pen in page.Pens.Where(p => p.Block == null)) Draw(pen, _ => true);
+        // Elements of the profile's block categories (doors, windows, furniture: decision 1515) as BLOCKs and INSERTs: each one's pens
+        // in its own frame, one BLOCK per distinct drawing (hashed at 0.01 units), an INSERT for each with its turn and hand.
+        var blocked = Blocks(page.Pens, options, modelOnly, out var blockInserts);
+        void Define(string name, List<Pen> local)
+        {
+            P = p => p;
+            try
+            {
+                var defs = new List<(string, string, Vec2, double, double, string, string)> { ("MARK", "", new Vec2(0, 0), 1, 0, "left", "0"), ("TYPE", "", new Vec2(0, 0), 1, 0, "left", "0") };
+                w.Block(name, () => { foreach (var lp in local) DrawPen(lp, _ => false); }, defs, invisible: true);
+            }
+            finally { P = onPage; }
+        }
+        foreach (var (name, local) in blockInserts.Where(b => b.Local != null).Select(b => (b.Name, b.Local!))) Define(name, local);
+        foreach (var pen in page.Pens.Where(p => p.Block == null))
+        {
+            if (!blocked.Contains(pen)) { Draw(pen, _ => true); continue; }
+            // A blocked element's texts stay loose (a number differs per instance).
+            if (pen.Texts.Count == 0) continue;
+            var texts = new Pen(pen.Layer, pen.Stroke, pen.Width, null, null) { Source = pen.Source };
+            texts.Texts.AddRange(pen.Texts);
+            Draw(texts, _ => true);
+        }
+        foreach (var b in blockInserts)
+        {
+            var src = b.Source;
+            var o = P(b.Frame.Origin);
+            var (xd, yd) = (P(b.Frame.Origin + b.Frame.X.Normalized()) - o, P(b.Frame.Origin + b.Frame.Y.Normalized()) - o);
+            var mirrored = Vec2.Cross(xd, yd) < 0;
+            var dir = mirrored ? xd * -1 : xd;
+            var rot = Math.Atan2(dir.Y, dir.X) * 180 / Math.PI;
+            if (rot < 0) rot += 360;
+            var values = options?.BlockAttributes?.Invoke(src.Element!) ?? [];
+            var layer = L(PenLayer.Seen, new Pen(PenLayer.Seen, null, 0, null, null) { Source = src }, "#000000", 0.25, null);
+            var attribs = new List<(string, string, Vec2, double, double, string, string)>();
+            foreach (var tag in new[] { "MARK", "TYPE" })
+                attribs.Add((tag, values.FirstOrDefault(v => v.Tag == tag).Value ?? "", o, 1, 0, "left", layer));
+            w.Insert(b.Name, layer, attribs, o, rot, mirrored ? -1 : 1, invisible: true, xdata: options?.XData?.Invoke(src.Element!));
+        }
         var title = new Pen("TITLE", "#000000", 0.25, null, null);
         foreach (var (name, attributes) in inserts) w.Insert(name, L("TITLE", title, "#000000", 0.25, null), attributes);
         return w.Bytes(comment);
+    }
+
+    /// <summary>One element written as a block (decision 1515): the block's name, its element's source and frame, and the pens in that frame when this one defines the block (null: a block defined before).</summary>
+    sealed record BlockUse(string Name, PenSource Source, PenFrame Frame, List<Pen>? Local);
+
+    /// <summary>
+    /// The pens drawn as blocks, and the blocks: an element of a block category with a frame (on a sheet, once per viewport), its pens
+    /// taken into its frame (unit axes, so in the drawing's units); a drawing hashed at 0.01 units (layers, pens, every segment,
+    /// curve, loop and hatch, in any order) that matches an earlier one reuses its block, else defines a new one named after the
+    /// element (<see cref="DxfExportOptions.BlockName"/>), <c>_2</c>, <c>_3</c> for the next variants of a name.
+    /// </summary>
+    static HashSet<Pen> Blocks(IReadOnlyList<Pen> pens, DxfExportOptions? options, bool modelOnly, out List<BlockUse> uses)
+    {
+        uses = [];
+        var blocked = new HashSet<Pen>();
+        if (options is not { Blocks.Count: > 0 }) return blocked;
+        var byHash = new Dictionary<string, string>();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var groups = pens.Where(p => p.Block == null && p.Source is { Element: not null, Frame: not null } s && s.Category is { } c && options.Blocks.Contains(c))
+            .GroupBy(p => (p.Source!.Element!, p.Viewport));
+        foreach (var g in groups)
+        {
+            var src = g.First().Source!;
+            var frame = src.Frame!;
+            var local = g.Where(p => !modelOnly || p.Layer is not (PenLayer.Hatch or PenLayer.Fill)).Select(p => Local(p, frame)).Where(p => p.Segments.Count > 0 || p.Loops.Count > 0).ToList();
+            if (local.Count == 0) continue;
+            var hash = Hash(local);
+            List<Pen>? defines = null;
+            if (!byHash.TryGetValue(hash, out var name))
+            {
+                var stem = Safe(options.BlockName?.Invoke(src.Element!) ?? src.Class).Replace(' ', '_');
+                name = stem;
+                for (var n = 2; !names.Add(name); n++) name = $"{stem}_{n}";
+                byHash[hash] = name;
+                defines = local;
+            }
+            uses.Add(new BlockUse(name, src, frame, defines));
+            foreach (var p in g) blocked.Add(p);
+        }
+        return blocked;
+    }
+
+    /// <summary>A pen in an element's frame (its texts left out: they stay loose).</summary>
+    static Pen Local(Pen pen, PenFrame f)
+    {
+        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Source = pen.Source };
+        o.Segments.AddRange(pen.Segments.Select(s => (f.Local(s.A), f.Local(s.B))));
+        o.Curves.AddRange(pen.Curves.Select(c => c.Map(f.Local)));
+        o.Paths.AddRange(pen.Paths.Select(x => x.Map(f.Local)).OfType<PenPath>());
+        o.Hatches.AddRange(pen.Hatches.Select(x => x.Map(f.Local)).OfType<PenHatch>());
+        o.Loops.AddRange(pen.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(f.Local).ToList()));
+        return o;
+    }
+
+    static string Hash(List<Pen> local)
+    {
+        static string R(double v) => ((long)Math.Round(v * 100)).ToString(CultureInfo.InvariantCulture);
+        static string Pt(Vec2 p) => R(p.X) + "," + R(p.Y);
+        static string Seg(Vec2 a, Vec2 b) { var (x, y) = (Pt(a), Pt(b)); return string.CompareOrdinal(x, y) <= 0 ? x + ";" + y : y + ";" + x; }
+        var parts = new List<string>();
+        foreach (var p in local)
+        {
+            var head = $"{p.Layer}|{p.Stroke}|{p.Fill}|{R(p.Width)}|{string.Join(",", p.Dash ?? [])}";
+            parts.AddRange(p.Segments.Select(s => head + "|s|" + Seg(s.A, s.B)));
+            parts.AddRange(p.Loops.Select(l => head + "|l|" + string.Join(";", l.Select(Pt))));
+            parts.AddRange(p.Curves.Select(c => head + "|c|" + Pt(c.C) + Pt(c.M) + Pt(c.N) + R(c.T0) + R(c.Sweep)));
+            parts.AddRange(p.Hatches.Select(h => head + "|h|" + h.Pattern + string.Join(";", h.Boundary.SelectMany(b => b.Pts).Select(Pt))));
+        }
+        parts.Sort(StringComparer.Ordinal);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", parts))));
     }
 
     /// <summary>

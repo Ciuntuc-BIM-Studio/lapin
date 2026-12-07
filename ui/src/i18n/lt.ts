@@ -20,9 +20,8 @@ export const LT: Record<string, string> = {
   "BIM round-trip": "BIM mainai pirmyn ir atgal",
   "As Lapin has always written DXF.": "Kaip Lapin visada rašė DXF.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Spausdinama pagal sluoksnius (spalvos ir storiai ByLayer CTB lentelei), užbrūkšniavimai kaip HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "Po sluoksnį kiekvienai elementų rūšiai, anotacijos atskirai, užbrūkšniavimai kaip HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "Po sluoksnį kiekvienai elementų rūšiai, anotacijos atskirai, užbrūkšniavimai kaip HATCH, durys, langai ir baldai kaip blokai.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Tik modelio linijos 1:1: be anotacijų, tekstų, užbrūkšniavimų ir užpildų.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Sluoksniai pagal IFC klasę, užbrūkšniavimai kaip HATCH, o kiekvieno elemento IFC klasė, tipas ir GlobalId kaip XDATA.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "Įrenginys",
   "Switch lights": "Šviestuvų valdymas",
@@ -59,6 +58,7 @@ export const LT: Record<string, string> = {
   "Unswitch lights": "Nebevaldyti šviestuvų",
   "Pick a switch.": "Pasirinkite jungiklį.",
   "A wall device goes on a wall: click near a wall's face.": "Sieninis įrenginys dedamas ant sienos: spustelėkite prie sienos paviršiaus.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Sluoksniai pagal IFC klasę, užbrūkšniavimai kaip HATCH, durys, langai ir baldai kaip blokai, o kiekvieno elemento IFC klasė, tipas ir GlobalId kaip XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "Plieno NDP",
   "Timber NDPs": "Medienos NDP",

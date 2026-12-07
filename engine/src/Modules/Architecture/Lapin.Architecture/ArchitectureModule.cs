@@ -107,6 +107,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     {
         // The opening symbols on elevations.
         r.Service<IViewAnnotations>(this);
+        r.Service<IPlanInsertions>(new OpeningInsertions());
         // Unfolded roof covering plans (2D flat sheet layouts) and their element view role.
         r.Service<IViewAnnotations>(new RoofUnfoldMarks());
         r.Service<IElementViewRoles>(new RoofViewRoles());

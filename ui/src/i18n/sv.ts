@@ -10,9 +10,8 @@ export const SV: Record<string, string> = {
   "BIM round-trip": "BIM tur och retur",
   "As Lapin has always written DXF.": "Som Lapin alltid har skrivit DXF.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Plottar efter lagren (färger och linjetjocklekar ByLayer för en CTB), skrafferingar som HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "Ett lager per elementtyp, anteckningar för sig, skrafferingar som HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "Ett lager per elementtyp, anteckningar för sig, skrafferingar som HATCH, dörrar, fönster och möbler som block.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Bara modellens linjer i 1:1: inga anteckningar, texter, skrafferingar eller fyllningar.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Lager efter IFC-klass, skrafferingar som HATCH, och varje elements IFC-klass, typ och GlobalId som XDATA.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "Enhet",
   "Switch lights": "Styr armaturer",
@@ -49,6 +48,7 @@ export const SV: Record<string, string> = {
   "Unswitch lights": "Ta bort styrning av armaturer",
   "Pick a switch.": "Välj en strömbrytare.",
   "A wall device goes on a wall: click near a wall's face.": "En väggenhet sitter på en vägg: klicka nära en väggyta.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Lager efter IFC-klass, skrafferingar som HATCH, dörrar, fönster och möbler som block, och varje elements IFC-klass, typ och GlobalId som XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "Stål-NDP",
   "Timber NDPs": "Trä-NDP",

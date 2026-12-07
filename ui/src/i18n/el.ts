@@ -10,9 +10,8 @@ export const EL: Record<string, string> = {
   "BIM round-trip": "BIM πήγαινε-έλα",
   "As Lapin has always written DXF.": "Όπως έγραφε πάντα το Lapin το DXF.",
   "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Εκτυπώνει από τα επίπεδα (χρώματα και πάχη ByLayer για ένα CTB), διαγραμμίσεις ως HATCH.",
-  "A layer per kind of element, annotations apart, hatches as HATCH.": "Ένα επίπεδο ανά είδος στοιχείου, σχολιασμοί χωριστά, διαγραμμίσεις ως HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH, doors, windows and furniture as blocks.": "Ένα επίπεδο ανά είδος στοιχείου, σχολιασμοί χωριστά, διαγραμμίσεις ως HATCH, πόρτες, παράθυρα και έπιπλα ως μπλοκ.",
   "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Μόνο οι γραμμές του μοντέλου σε 1:1: χωρίς σχολιασμούς, κείμενα, διαγραμμίσεις ή γεμίσματα.",
-  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Επίπεδα ανά κλάση IFC, διαγραμμίσεις ως HATCH, και η κλάση IFC, ο τύπος και το GlobalId κάθε στοιχείου ως XDATA.",
   // Hosted MEP devices and switch legs (forum topic 329, decisions 1500–1507).
   "Device": "Συσκευή",
   "Switch lights": "Έλεγχος φωτιστικών",
@@ -49,6 +48,7 @@ export const EL: Record<string, string> = {
   "Unswitch lights": "Κατάργηση ελέγχου φωτιστικών",
   "Pick a switch.": "Επιλέξτε έναν διακόπτη.",
   "A wall device goes on a wall: click near a wall's face.": "Μια συσκευή τοίχου μπαίνει σε τοίχο: κάντε κλικ κοντά σε όψη τοίχου.",
+  "IFC-class layers, hatches as HATCH, doors, windows and furniture as blocks, and each element's IFC class, type and GlobalId as XDATA.": "Επίπεδα ανά κλάση IFC, διαγραμμίσεις ως HATCH, πόρτες, παράθυρα και έπιπλα ως μπλοκ, και η κλάση IFC, ο τύπος και το GlobalId κάθε στοιχείου ως XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP χάλυβα",
   "Timber NDPs": "NDP ξυλείας",
