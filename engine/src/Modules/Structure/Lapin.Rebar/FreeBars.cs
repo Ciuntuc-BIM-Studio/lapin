@@ -520,7 +520,8 @@ public static class FreeBars
         r.Service<IElementPlacement>(new FreeBarPlacement());
 
         // A free bar: {points: [[x, y, z]…] (model m), diameter?, steel?, bendRadius?, hooks?: {start?, end?: {angle, length?, toward?}},
-        // mark?, markPrefix?, partition?, host?, storeyId?, count?, spacing?, direction?: [x, y, z], path?: [[x, y, z]…], name?}.
+        // mark?, markPrefix?, partition?, host?, storeyId?, count?, spacing?, direction?: [x, y, z], path?: [[x, y, z]…], name?};
+        // fromCurve: a drafted line's id instead of points (its points copied).
         r.Command("addBar", "Free bar", (ctx, a) =>
         {
             var m = ctx.Model;
@@ -567,6 +568,17 @@ public static class FreeBars
     static void Write(ICommandContext ctx, JsonObject attrs, JsonObject a, bool creating)
     {
         var m = ctx.Model;
+        // From a drafted line, polyline or arc (on any view: a section's lies in its plane), its points copied, no link kept (S2).
+        if (a["points"] == null && (string?)a["fromCurve"] is { Length: > 0 } curveId)
+        {
+            var curve = m.Get(curveId) ?? throw new CommandException("There is no such line.");
+            var run = ctx.Services.All<IDraftedGeometry>().Select(x => x.RunsOf(m, ctx.Services, curve)).FirstOrDefault(x => x is { Count: > 0 })?[0]
+                ?? throw new CommandException("A bar follows a drafted line, polyline or arc.");
+            var from = run.Points.Concat(run.Closed ? [run.Points[0]] : []).ToList();
+            a = (JsonObject)a.DeepClone();
+            a.Remove("fromCurve");
+            a["points"] = new JsonArray([.. from.Select(p => (JsonNode)J(p))]);
+        }
         if (a["points"] != null || creating)
         {
             var pts = a["points"] is JsonArray pa ? pa.Select(x => V(x) ?? throw new CommandException("A bar's point is [x, y, z] in metres.")).ToList() : throw new CommandException("A bar is given its points: [[x, y, z]…].");
@@ -644,7 +656,7 @@ public static class FreeBars
         }
         if (a.ContainsKey("excludeSchedule")) { if (a["excludeSchedule"] is JsonValue ev && ev.TryGetValue<bool>(out var ex) && ex) attrs["excludeSchedule"] = true; else attrs.Remove("excludeSchedule"); }
         foreach (var k in a.Select(kv => kv.Key))
-            if (k != "id" && k != "storeyId" && !Keys.Contains(k)) throw new CommandException($"A free bar has no „{k}”.");
+            if (k != "id" && k != "storeyId" && k != "fromCurve" && !Keys.Contains(k)) throw new CommandException($"A free bar has no „{k}”.");
     }
 }
 

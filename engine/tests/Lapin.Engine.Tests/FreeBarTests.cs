@@ -290,6 +290,29 @@ public class FreeBarTests
         Assert.Equal(new Vec3(1, 2, 1), FreeBars.V(f.Model.Get(id)!.Attrs["path"]![0]));
     }
 
+    [Fact]
+    public void A_bar_follows_a_polyline_drafted_in_a_section_its_points_put_in_the_section_s_plane()
+    {
+        var f = F();
+        // A section along x at y = 0, looking north: its drawing's x runs along the model's x, its y is height.
+        var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, 0), ["end"] = new JsonArray(8, 0) })!["id"]!;
+        var line = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = view, ["shapes"] = new JsonArray(new JsonObject
+        {
+            ["type"] = "polyline", ["pts"] = new JsonArray(new JsonArray(1, 1), new JsonArray(3, 1), new JsonArray(3, 2)), ["closed"] = false,
+        }) })!["ids"]![0]!;
+        var id = (string)f.Run("rebar.addBar", new JsonObject { ["fromCurve"] = line, ["diameter"] = 0.012 })!["id"]!;
+        var pts = FreeBars.SpecOf(f.Model.Get(id)!).Points;
+        Assert.Equal(3, pts.Count);
+        Assert.All(pts, p => Assert.Equal(0, p.Y, 6));
+        Assert.Equal(2, (pts[1] - pts[0]).Length, 6);
+        Assert.Equal(1, (pts[2] - pts[1]).Length, 6);
+        Assert.Equal(1, pts[2].Z - pts[1].Z, 6);
+        Assert.Equal("L", (string)Describe(f, id)["shape"]!);
+        // No link kept: the line deleted, the bar stays.
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(line) });
+        Assert.NotNull(f.Model.Get(id));
+    }
+
     static int CountOf(string text, string what)
     {
         var n = 0;
