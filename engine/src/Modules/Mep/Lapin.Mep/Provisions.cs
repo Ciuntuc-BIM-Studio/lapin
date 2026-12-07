@@ -121,7 +121,7 @@ sealed class MepProvisions : IProvisionOpenings
     }
 
     /// <summary>A host's box in plan: a wall's band (curved or not), a floor's outline, a roof's eaves.</summary>
-    static (Vec2 Min, Vec2 Max)? PlanBox(IModelView m, Entity host)
+    internal static (Vec2 Min, Vec2 Max)? PlanBox(IModelView m, Entity host)
     {
         IReadOnlyList<Vec2> pts;
         if (host.Class == IfcClass.Wall)

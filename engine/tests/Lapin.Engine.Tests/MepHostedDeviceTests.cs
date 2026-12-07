@@ -172,6 +172,39 @@ public sealed class MepHostedDeviceTests
     }
 
     [Fact]
+    public void A_recess_builds_again_its_own_wall_alone_and_a_far_wall_reads_no_device()
+    {
+        var f = F();
+        var near = f.Wall(0, 0, 6, 0);
+        var far = f.Wall(20, 0, 26, 0);
+        double Volume(string id) => f.Session.Geometry(id)!.Parts.Sum(p => Measure.Volume(p.Solid));
+        static HashSet<string> Built(Diff d) => d.Render.Select(r => r.NodeId).ToHashSet();
+        var full = Volume(near);
+        // The electrical system made first (a new system is read by every wall's provisions).
+        Device(f, "outlet", 12, 5, new JsonObject { ["host"] = "none" });
+        // A flush box cuts its own wall, built again; the far wall is not, and does not depend on it.
+        var d = f.Session.Execute("mep.placeDevice", new JsonObject { ["role"] = "outlet", ["storeyId"] = f.Storey, ["x"] = 2, ["y"] = 0.4, ["recess"] = true }, out var placed);
+        var o = (string)placed!["id"]!;
+        Assert.Contains(near, Built(d));
+        Assert.DoesNotContain(far, Built(d));
+        Assert.True(Volume(near) < full - 1e-4);
+        Assert.DoesNotContain(far, f.Session.Reader.DependentsOf(o));
+        // Its recess let go: its wall whole again, the far one untouched.
+        d = f.RunDiff("element.update", new JsonObject { ["id"] = o, ["attrs"] = new JsonObject { ["recess"] = false } });
+        Assert.Contains(near, Built(d));
+        Assert.DoesNotContain(far, Built(d));
+        Assert.Equal(full, Volume(near), 6);
+        // Put on the far wall with its recess: that wall is built again and cut, the first stays whole.
+        f.Run("element.update", new JsonObject { ["id"] = o, ["attrs"] = new JsonObject { ["recess"] = true } });
+        Assert.True(Volume(near) < full - 1e-4);
+        d = f.RunDiff("mep.setHost", new JsonObject { ["ids"] = new JsonArray(o), ["host"] = far });
+        Assert.Contains(far, Built(d));
+        Assert.Contains(near, Built(d));
+        Assert.True(Volume(far) < full - 1e-4);
+        Assert.Equal(full, Volume(near), 6);
+    }
+
+    [Fact]
     public void A_switch_leg_draws_arcs_to_its_lights_that_follow_them()
     {
         var f = F();
