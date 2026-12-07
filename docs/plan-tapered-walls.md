@@ -1,6 +1,6 @@
 # Walls whose thickness varies along their length: plan
 
-Decision 1060, **proposed** (03.12.2026). Forum topic 336, "Muri a spessore variabile" (an Italian user, historic buildings).
+Decision 1060, **proposed** (03.12.2026); stages L3a–L3e **done** on 07.12.2026 (decisions 1480–1482, see the stages table). Forum topic 336, "Muri a spessore variabile" (an Italian user, historic buildings).
 
 ## Where this comes from
 
@@ -239,11 +239,11 @@ These continue the L3 stages of `docs/plan-wall-lean-taper.md`.
 
 | Stage | Content | Effort | Status |
 |---|---|---|---|
-| L3a | Data (`thicknessEnd`, `plumbFace: centre`, the default from the reference line), `Taper` along the axis, `JoinWall` and `WallJoins` with general face lines | M | Not started |
-| L3b | Layout: layer corners, crossings, nodes, wraps, extents, zones on sloped band edges; plan; 3D | L | Not started |
-| L3c | Readers of a constant thickness: openings (frame, reveals, lintels), rooms, faces and finishes, skirtings, sweeps, footings, MEP sleeves; quantities | M | Not started |
-| L3d | IFC export **without usage** (bare layer set, arbitrary-profile extrusions, Lapin_Intent) and import of foreign wedges through the gate | M | Not started |
-| L3e | UI (properties, option bar, temporary dimensions), strings in every language, guide EN and RO, scene `wall-taper-along` | S | Not started |
+| L3a | Data (`thicknessEnd`, `plumbFace: centre`, the default from the reference line), `Taper` along the axis, `JoinWall` and `WallJoins` with general face lines | M | Done (1480: `WallWedge`, sloped `Band` edges, `JoinWall.KMin/KMax`) |
+| L3b | Layout: layer corners, crossings, nodes, wraps, extents, zones on sloped band edges; plan; 3D | L | Done for corners, T, crossings, nodes, plan and 3D (1480); wraps, extents and zones follow the edges approximately |
+| L3c | Readers of a constant thickness: openings (frame, reveals, lintels), rooms, faces and finishes, skirtings, sweeps, footings, MEP sleeves; quantities | M | Partly (1480): openings (frame at the opening, the hole right through), lintels, rooms, quantities; reveals, finishes, skirtings, sweeps, footings and sleeves still read the start thickness |
+| L3d | IFC export **without usage** (bare layer set, arbitrary-profile extrusions, Lapin_Intent) and import of foreign wedges through the gate | M | Done (1481, 1482) |
+| L3e | UI (properties, option bar, temporary dimensions), strings in every language, guide EN and RO, scene `wall-taper-along` | S | Done for the properties, strings, guide and scene (1480); the option bar and temporary dimensions later |
 | L3f | Surveyed walls: a wall chain with a thickness per vertex; "Walls from outline" fitting a survey within 1 mm; `WallsFromSolids` gets the wedge fit | M | Not started |
 | **L3g** | **The four-corner wall: `faceEnds`, free end cuts, corner grips, import of four-point polygonal walls; guide and scene `wall-corners`** | **S–M** | Not started |
 | **L3h** | **Archicad: the trapezoid and four-point polygonal walls through the bridge (begin and end thickness from Archicad's API), checked on a real Archicad IFC** | **S** | Not started |

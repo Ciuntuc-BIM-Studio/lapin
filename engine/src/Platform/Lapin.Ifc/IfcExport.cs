@@ -95,6 +95,8 @@ public static partial class IfcExport
 {
     // Lapin's own sets: no "Pset_" prefix, which IFC keeps for the sets its specification declares (IfcPropertySet).
     public const string IntentSetName = "Lapin_Intent";
+    /// <summary>A wall written with its bare layer set (its thickness varying along it, decision 1480): its layer set usage's direction sense and offset, in its intent.</summary>
+    public const string LayerSenseKey = "LapinLayerSense", LayerOffsetKey = "LapinLayerOffset";
 
     /// <summary>
     /// The elements that name another one they stand by, written also as IfcRelConnectsElements (the one named relating, the
@@ -2155,6 +2157,14 @@ public static partial class IfcExport
             }
             if (LayerSets.UsageOf(m, e.Id) is { } u && Layers.ReadUsage(u) is { } usage && m.Get(usage.ForLayerSet) is { } set)
             {
+                // A wall whose thickness varies along its length (forum topic 336, decision 1480): IFC 4.3 keeps the usage for walls of one
+                // thickness along their path, so it is associated with its layer set itself (its layers as they are at its start).
+                if (e.Class == IfcClass.Wall && VariesAlong(e))
+                {
+                    var bare = m.RelationsOf(e.Id, IfcClass.RelAssociatesMaterial).FirstOrDefault(r => r.Relating == u.Id);
+                    f.Add("IFCRELASSOCIATESMATERIAL", bare != null ? Gid(bare.Id) : Gid(e.Id, "material"), Null, Null, Null, L(new[] { entity }), LayerSet(set));
+                    return;
+                }
                 // A floor's, a roof's, or another element's laid through its thickness (a hardscape's, docs/plan-site-grading.md T4).
                 var direction = e.Class is IfcClass.Slab or IfcClass.Roof || u.Str("layerSetDirection") == "AXIS3" ? "AXIS3" : "AXIS2";
                 var usageRef = f.Add("IFCMATERIALLAYERSETUSAGE", LayerSet(set), E(direction), E(usage.DirectionSense), R(usage.Offset), Null);
@@ -2169,6 +2179,11 @@ public static partial class IfcExport
             if (mats.Count == 1) UseMaterial(mats[0], entity);
             else if (mats.Count > 1 && ExternalBodies.IsOwned(e) && PartConstituentsOf(e, parts, ownMaterial) is { } partSet) Associate(partSet, entity);
         }
+
+        /// <summary>Whether a wall's thickness varies along its length (<c>thicknessEnd</c> other than its layers' total, decision 1480).</summary>
+        bool VariesAlong(Entity e) =>
+            e.NumOrNull("thicknessEnd") is { } end && LayerSets.BandsOf(m, e.Id) is { Count: > 0 } bands
+            && Math.Abs(end - (bands.Max(b => b.To) - bands.Min(b => b.From))) > 1e-9;
 
         /// <summary>
         /// A script's element of several materials (element.createBody, its parts' own): an IfcMaterialConstituentSet, one constituent per
@@ -2889,6 +2904,12 @@ public static partial class IfcExport
             if (kind != null && kind.Class != e.Class) props.Add(Single("LapinClass", Typed("IFCLABEL", S(e.Class))));
             if (e.PredefinedType != null) props.Add(Single("LapinPredefinedType", Typed("IFCLABEL", S(e.PredefinedType))));
             foreach (var (name, value) in extra ?? []) props.Add(Single(name, Typed("IFCLABEL", S(value))));
+            // A wall whose thickness varies along its length is written with no usage (decision 1480): its sense and offset ride here, so it comes back as it was.
+            if (e.Class == IfcClass.Wall && VariesAlong(e) && LayerSets.UsageOf(m, e.Id) is { } u && Layers.ReadUsage(u) is { } usage)
+            {
+                props.Add(Single(LayerSenseKey, Typed("IFCLABEL", S(usage.DirectionSense))));
+                props.Add(Single(LayerOffsetKey, Typed("IFCLENGTHMEASURE", R(usage.Offset))));
+            }
             props.Add(Single("LapinVersion", Typed("IFCLABEL", S(Version))));
             return props;
         }

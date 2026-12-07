@@ -505,7 +505,8 @@ public static class Openings
     // ------------------------------------------------------------ geometry
 
     /// <summary>The wall's frame for what it hosts: its start, direction, left normal, base height, body across it.</summary>
-    public readonly record struct WallFrame(Vec2 Start, Vec2 Dir, Vec2 Left, double Base, double YMin, double YMax)
+    /// <remarks>In a wall whose thickness varies along its length (decision 1480): its faces where the opening is, and how far each moves across per metre along (<see cref="KMin"/>, <see cref="KMax"/>).</remarks>
+    public readonly record struct WallFrame(Vec2 Start, Vec2 Dir, Vec2 Left, double Base, double YMin, double YMax, double KMin = 0, double KMax = 0)
     {
         public Vec3 At(double x, double y, double z) => (Start + Dir * x + Left * y).At(Base + z);
         public double Centre => (YMin + YMax) / 2;
@@ -525,6 +526,9 @@ public static class Openings
         var z = Spatial.Base(m, wall);
         // A tapered wall's (plan-wall-lean-taper, L2): its faces over its whole height, so its openings go right through it.
         if (WallTaper.Of(m, wall) is { } taper && taper.Envelope is var (lo, hi)) return new WallFrame(start, dir, dir.Perp, z, lo, hi);
+        // One whose thickness varies along its length (forum topic 336, decision 1480): its faces at along.
+        if (bands.Any(b => b.Sloped) && bands.MinBy(b => b.From) is var lo0 && bands.MaxBy(b => b.To) is var hi0)
+            return new WallFrame(start, dir, dir.Perp, z, lo0.FromAt(along), hi0.ToAt(along), lo0.KFrom, hi0.KTo);
         return new WallFrame(start, dir, dir.Perp, z, bands.Min(b => b.From), bands.Max(b => b.To));
     }
 
@@ -606,13 +610,14 @@ public static class Openings
         if (shaped is { } spec && JoineryShapes.Shaped(spec))
         {
             var sized = spec with { Width = p.Width, Height = p.Height };
-            var near = f.YMin - 0.05;
+            var near = f.YMin - 0.05 - Math.Abs(f.KMin) * p.Width / 2;
             var outline = JoineryShapes.Outline(sized, 0, 0).Select(q => f.At(p.Along + q.X, near, p.Sill + q.Y)).ToList();
-            return Prism.Extrude(outline, null, f.At(0, f.YMax + 0.05, 0) - f.At(0, near, 0), "opening");
+            return Prism.Extrude(outline, null, f.At(0, f.YMax + 0.05 + Math.Abs(f.KMax) * p.Width / 2, 0) - f.At(0, near, 0), "opening");
         }
         // A recess of its own outline (decision 1103): what reaches a face runs on a little past it, so the face is cut clean.
         if (RecessOutline(f, p) is { } recessRing) return Prism.ExtrudeFootprint(recessRing, f.Base + p.Sill, p.Height, "opening");
-        double x0 = p.Along - p.Width / 2, x1 = p.Along + p.Width / 2, y0 = f.YMin - 0.05, y1 = f.YMax + 0.05;
+        // A face that is not parallel to the axis (decision 1480) moves across over the opening's width: the box goes past it all along.
+        double x0 = p.Along - p.Width / 2, x1 = p.Along + p.Width / 2, y0 = f.YMin - 0.05 - Math.Abs(f.KMin) * p.Width / 2, y1 = f.YMax + 0.05 + Math.Abs(f.KMax) * p.Width / 2;
         Vec2[] footprint = [(f.Start + f.Dir * x0 + f.Left * y0), (f.Start + f.Dir * x1 + f.Left * y0), (f.Start + f.Dir * x1 + f.Left * y1), (f.Start + f.Dir * x0 + f.Left * y1)];
         return Prism.ExtrudeFootprint(footprint, f.Base + p.Sill, p.Height, "opening");
     }

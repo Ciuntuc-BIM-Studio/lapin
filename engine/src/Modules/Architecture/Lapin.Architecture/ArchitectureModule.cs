@@ -154,8 +154,10 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new(WallLean.CutKey, "Openings in a leaning wall", "choice", Choices: WallLean.Cuts, ShowIf: FieldDescriptor.When(WallLean.CutKey, "\u0001never")),
             // Its taper (plan-wall-lean-taper, L2): its thickness at its top, the face that stays plumb, the layer that takes the change. Set in its Wall section, never here.
             new(WallTaper.Key, "Thickness at top", "length", Min: WallTaper.MinLayer, Max: 10, ShowIf: FieldDescriptor.When(WallTaper.Key, "\u0001never")),
-            new(WallTaper.FaceKey, "Face that stays plumb", "choice", Choices: WallTaper.Faces, ShowIf: FieldDescriptor.When(WallTaper.FaceKey, "\u0001never")),
+            new(WallTaper.FaceKey, "Face that stays plumb", "choice", Choices: WallWedge.Faces, ShowIf: FieldDescriptor.When(WallTaper.FaceKey, "\u0001never")),
             new(WallTaper.LayerKey, "Layer that tapers", "number", Min: 0, Max: 99, ShowIf: FieldDescriptor.When(WallTaper.LayerKey, "\u0001never")),
+            // Its thickness along its length (forum topic 336, decision 1480): its thickness at its end, on the wall only. Set in its Wall section, never here.
+            new(WallWedge.Key, "Thickness at end", "length", Min: WallTaper.MinLayer, Max: 10, ShowIf: FieldDescriptor.When(WallWedge.Key, "\u0001never")),
         ], "#b5654a"));
         r.Class(new(IfcClass.WallType, "Wall type", [new("mark", "Mark", "text"), new(OpeningSills.FinishedFloorKey, "Finished floor above base", "length", Min: 0, Max: 1)], "#b5654a", Kind: "type"));
         r.Class(new(IfcClass.OpeningElement, "Opening", [new("width", "Width", "length", Min: 0.01), new("height", "Height", "length", Min: 0.01)], Kind: "element"));
@@ -1694,6 +1696,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             WallLean.Set(attrs, a);
             // Its own taper (plan-wall-lean-taper, L2; null: its type's again).
             WallTaper.Set(attrs, a);
+            // Its thickness at its end (forum topic 336, decision 1480; null: one thickness along it).
+            WallWedge.Set(attrs, a);
             ctx.Replace(wall.With(attrs: attrs));
             if (floorGiven) OpeningSills.CheckWall(ctx.Model, ctx.Model.Get(wall.Id)!);
             var moveJoined = a["moveJoinedEnds"] is not JsonValue mj || !mj.TryGetValue<bool>(out var keep) || keep;
@@ -2143,6 +2147,13 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         {
             var attrs = wall.CloneAttrs();
             WallTaper.Set(attrs, a);
+            ctx.Replace(wall = wall.With(attrs: attrs));
+        }
+        // Drawn tapered along its length (forum topic 336, decision 1480): its thickness at its end.
+        if (a.ContainsKey(WallWedge.Key))
+        {
+            var attrs = wall.CloneAttrs();
+            WallWedge.Set(attrs, a);
             ctx.Replace(wall = wall.With(attrs: attrs));
         }
         return wall;

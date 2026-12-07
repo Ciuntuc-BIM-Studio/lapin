@@ -16,10 +16,18 @@ public readonly record struct EndCut(double Left, double Right)
 /// A straight wall reduced to what a join needs: its axis in plan and the
 /// band its body covers across the axis, in the axis frame (Y grows to the
 /// left of Start → End), plus whatever cuts its ends already carry.
+/// A wall whose thickness varies along its length (forum topic 336, decision 1480) has faces that are not parallel to its axis:
+/// <paramref name="KMin"/> and <paramref name="KMax"/> are how far each face moves across per metre along the axis, from
+/// <paramref name="YMin"/> and <paramref name="YMax"/> at <paramref name="Start"/>. Both 0 for every other wall, whose joins are
+/// worked out exactly as before.
 /// </summary>
-public sealed record JoinWall(Vec2 Start, Vec2 End, double YMin, double YMax, EndCut? StartCut = null, EndCut? EndCut = null)
+public sealed record JoinWall(Vec2 Start, Vec2 End, double YMin, double YMax, EndCut? StartCut = null, EndCut? EndCut = null, double KMin = 0, double KMax = 0)
 {
+    /// <summary>Its thickness at its start.</summary>
     public double Thickness => YMax - YMin;
+
+    /// <summary>Whether a face is not parallel to the axis.</summary>
+    public bool Tapered => KMin != 0 || KMax != 0;
 
     /// <summary>A body <paramref name="thickness"/> wide placed on its axis by <paramref name="alignment"/> (centre, left face or right face on the axis) and pushed <paramref name="offset"/> to the left.</summary>
     public static JoinWall FromThickness(Vec2 start, Vec2 end, double thickness, string alignment = "center", double offset = 0)
@@ -128,8 +136,10 @@ public static class WallJoins
         public Vec2 FarTip(Connection end) => end == Connection.AtStart ? Wall.End : Wall.Start;
         /// <summary>How far a point is to the left of the axis (negative: to the right).</summary>
         public double Lateral(Vec2 p) => Vec2.Dot(p - Wall.Start, Left);
-        /// <summary>The line of the face at lateral position <paramref name="y"/>.</summary>
-        public Line Face(double y) => new(Wall.Start + Left * y, Along);
+        /// <summary>The line of the face at lateral position <paramref name="y"/> (at the start: <see cref="JoinWall.YMin"/> or <see cref="JoinWall.YMax"/>, sloped as that face is).</summary>
+        public Line Face(double y) => Slope(y) is var k && k == 0 ? new(Wall.Start + Left * y, Along) : new(Wall.Start + Left * y, (Along + Left * k).Normalized());
+        /// <summary>How far the face at <paramref name="y"/> (at the start) moves across per metre along the axis.</summary>
+        public double Slope(double y) => !Wall.Tapered ? 0 : y == Wall.YMax ? Wall.KMax : y == Wall.YMin ? Wall.KMin : 0;
         /// <summary>The face on the same side of the axis as <paramref name="p"/>.</summary>
         public Line FaceNear(Vec2 p) => Face(Lateral(p) >= 0 ? Wall.YMax : Wall.YMin);
         /// <summary>The face on the other side of the axis from <paramref name="p"/>.</summary>
@@ -181,9 +191,12 @@ public static class WallJoins
         public JoinWall CutBy(Connection end, Vec2 joint, Line cutter)
         {
             var outward = end == Connection.AtEnd ? Along : -Along;
+            // A face not parallel to the axis is where it is at the joint's station.
+            var station = Vec2.Dot(joint - Wall.Start, Along);
             double Reach(double y)
             {
-                var face = new Line(joint + Left * y, Along);
+                var k = Slope(y);
+                var face = k == 0 ? new Line(joint + Left * y, Along) : new Line(joint + Left * (y + k * station), (Along + Left * k).Normalized());
                 var hit = face.Meet(cutter) ?? throw new CommandException("The cut runs along the wall; it cannot end it.");
                 return Vec2.Dot(hit - face.Point, outward);
             }
@@ -196,6 +209,9 @@ public static class WallJoins
             var moved = end == Connection.AtStart
                 ? Wall with { Start = joint, StartCut = cut }
                 : Wall with { End = joint, EndCut = cut };
+            // Faces not parallel to the axis: across as they are at the new start.
+            if (end == Connection.AtStart && Wall.Tapered && Vec2.Dot(joint - Wall.Start, Along) is var s)
+                moved = moved with { YMin = Wall.YMin + Wall.KMin * s, YMax = Wall.YMax + Wall.KMax * s };
             Outline(moved);
             return moved;
         }
@@ -204,7 +220,7 @@ public static class WallJoins
     static void Validate(JoinWall w, string label)
     {
         var name = label.Length == 0 ? "The wall" : $"Wall {label}";
-        double[] numbers = [w.Start.X, w.Start.Y, w.End.X, w.End.Y, w.YMin, w.YMax,
+        double[] numbers = [w.Start.X, w.Start.Y, w.End.X, w.End.Y, w.YMin, w.YMax, w.KMin, w.KMax,
             w.StartCut?.Left ?? 0, w.StartCut?.Right ?? 0, w.EndCut?.Left ?? 0, w.EndCut?.Right ?? 0];
         if (numbers.Any(n => !double.IsFinite(n))) throw new CommandException($"{name} has a non-finite coordinate or size.");
         if (!(w.Thickness > 0)) throw new CommandException($"{name} needs a positive thickness.");
@@ -221,12 +237,13 @@ public static class WallJoins
         var rightFace = length + start.Right + end.Right;
         var leftFace = length + start.Left + end.Left;
         if (rightFace <= Tiny || leftFace <= Tiny) throw new CommandException("The wall is too short for this join: its cut ends would cross.");
+        if (w.Tapered && w.YMax + w.KMax * length - (w.YMin + w.KMin * length) <= Tiny) throw new CommandException("The wall needs a positive thickness at its end.");
         Vec2[] corners =
         [
-            new(-start.Right, w.YMin),
-            new(length + end.Right, w.YMin),
-            new(length + end.Left, w.YMax),
-            new(-start.Left, w.YMax),
+            new(-start.Right, w.YMin - w.KMin * start.Right),
+            new(length + end.Right, w.YMin + w.KMin * (length + end.Right)),
+            new(length + end.Left, w.YMax + w.KMax * (length + end.Left)),
+            new(-start.Left, w.YMax - w.KMax * start.Left),
         ];
         var square = Math.Abs(start.Left - start.Right) <= Tiny && Math.Abs(end.Left - end.Right) <= Tiny;
         return new WallOutline(corners, square, length);

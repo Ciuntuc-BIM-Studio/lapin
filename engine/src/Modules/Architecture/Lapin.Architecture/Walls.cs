@@ -104,12 +104,21 @@ public static partial class Walls
     }
 
     /// <summary>A layer band of the wall's section: across the axis (left of it positive), its material, whether it is the core, its priority at joins (<see cref="Layers.Rank"/>).</summary>
+    /// <remarks>In a wall whose thickness varies along its length (<see cref="WallWedge"/>), <see cref="From"/> and <see cref="To"/> are at its
+    /// drawn start and <see cref="KFrom"/>, <see cref="KTo"/> how far each edge moves across per metre along the axis; both 0 for every other wall.</remarks>
     public readonly record struct Band(double From, double To, string? Material, string Name, bool Core = false, int Index = 0, double? Z0 = null, double? Z1 = null, IReadOnlyList<LayerPart>? Parts = null, int Rank = Layers.CoreRank,
-        bool ExtendDown = false, bool ExtendUp = false);
+        bool ExtendDown = false, bool ExtendUp = false, double KFrom = 0, double KTo = 0)
+    {
+        /// <summary>An edge's place across the axis at <paramref name="x"/> along it from the wall's drawn start.</summary>
+        public double FromAt(double x) => KFrom == 0 ? From : From + KFrom * x;
+        public double ToAt(double x) => KTo == 0 ? To : To + KTo * x;
+        public bool Sloped => KFrom != 0 || KTo != 0;
+    }
 
     /// <summary>The wall's section, first layer to last; one centred band for a wall without layers.</summary>
     /// <remarks>While a level is in force (<see cref="WallLean.At"/>), a leaning wall's bands as they are at that height.</remarks>
-    public static IReadOnlyList<Band> Section(IModelView m, Entity wall) => WallLean.Sectioned(m, wall, SectionPlumb(m, wall));
+    /// <remarks>A wall whose thickness varies along its length: its bands at its drawn start, each edge with its slope (<see cref="WallWedge"/>).</remarks>
+    public static IReadOnlyList<Band> Section(IModelView m, Entity wall) => WallWedge.Sectioned(m, wall, WallLean.Sectioned(m, wall, SectionPlumb(m, wall)));
 
     /// <summary>The wall's section as its layers lay it, whatever its lean.</summary>
     public static IReadOnlyList<Band> SectionPlumb(IModelView m, Entity wall)
@@ -128,7 +137,9 @@ public static partial class Walls
     public static JoinWall? Frame(Entity wall, IModelView m)
     {
         var bands = Section(m, wall);
-        return (End(wall) - Start(wall)).Length < MinLength ? null : new JoinWall(Start(wall), End(wall), bands.Min(b => b.From), bands.Max(b => b.To));
+        if ((End(wall) - Start(wall)).Length < MinLength) return null;
+        var (lo, hi) = (bands.MinBy(b => b.From), bands.MaxBy(b => b.To));
+        return new JoinWall(Start(wall), End(wall), lo.From, hi.To, KMin: lo.KFrom, KMax: hi.KTo);
     }
 
     /// <summary>
@@ -161,16 +172,20 @@ public static partial class Walls
         var yMin = bands.Min(b => b.From);
         var yMax = bands.Max(b => b.To);
         double At(EndCut c, double y) => yMax - yMin < 1e-12 ? c.Right : c.Right + (c.Left - c.Right) * (y - yMin) / (yMax - yMin);
-        Vec2 P(double x, double y) => start + dir * x + left * y;
+        // A wall whose thickness varies along its length (decision 1480): each edge on its own line, cut where it meets the end's cut.
+        var shiftAlong = Vec2.Dot(start - Start(wall), dir);
+        var sloped = bands.Any(b => b.Sloped);
+        double AtEnd(int end, double y) => sloped ? SlopedCut(end == 0 ? startCut : endCut, end, y, bands, shiftAlong, length) : At(end == 0 ? startCut : endCut, y);
+        Vec2 P(double x, double y) => start + dir * x + left * (sloped ? y + WallWedge.SlopeAt(bands, y) * (x + shiftAlong) : y);
         var cutOrder = services?.Get<ICutters>();
         Func<Entity, int?> ranked = x => cutOrder?.PriorityOf(x, m);
         var corners = paths != null ? LayerCorners(m, wall, paths, start, dir, length, bands, ranked) : new Func<Band, (double From, double To)>?[2];
         var crossings = paths != null ? LayerCrossings(m, wall, paths, start, dir, bands, ranked) : _ => [];
         var extents = LayerExtents.Effective(wall, m);
         // The free ends' shapes (forum topic 396, decision 1280; a finish wrapped round them, report #192): what each layer loses there.
-        var wrap = WallEndShapes.Of(m, wall, bands, joined, corners, extents, length, (k, y) => k == 0 ? -At(startCut, y) : length + At(endCut, y), P, start, dir, problems);
+        var wrap = WallEndShapes.Of(m, wall, bands, joined, corners, extents, length, (k, y) => k == 0 ? -AtEnd(0, y) : length + AtEnd(1, y), P, start, dir, problems);
         double BaseReach(int end, Band b, bool atFrom) =>
-            corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : At(end == 0 ? startCut : endCut, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b) ?? 0);
+            corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b) ?? 0);
         // A layer's own extent short of an end (forum topic 89); one past it is a piece of its own (ExtentPieces).
         double Reach(int end, Band b, bool atFrom) => BaseReach(end, b, atFrom) + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End);
         var fills = paths != null ? new[] { NodeFill(m, wall, 0, ranked), NodeFill(m, wall, 1, ranked) } : new (int Band, Vec2[] Insert)?[2];
@@ -184,6 +199,24 @@ public static partial class Walls
             return Shaped(WithFill(whole, band, fills, wrap), wrap, fp => Pieces(fp, [.. crossings(band).Select(g => g.Lines)], start, dir, length));
         }
         return new Layout(start, end, dir, length, z, HeightOf(m, wall), bands, Footprints, BaseReach);
+    }
+
+    /// <summary>
+    /// How far a sloped band edge (at <paramref name="y"/> across the axis at the wall's drawn start, <see cref="WallWedge"/>) reaches past
+    /// an end (0 start, 1 end) cut by <paramref name="c"/>: where it meets the straight cut through the faces' corners there.
+    /// <paramref name="shift"/>: the layout's start along the axis from the drawn start.
+    /// </summary>
+    internal static double SlopedCut(EndCut c, int end, double y, IReadOnlyList<Band> bands, double shift, double length)
+    {
+        var (lo, hi) = (bands.MinBy(b => b.From), bands.MaxBy(b => b.To));
+        var k = WallWedge.SlopeAt(bands, y);
+        var (sgn, x0) = end == 0 ? (-1d, 0d) : (1d, length);
+        var (xR, xL) = (x0 + sgn * c.Right, x0 + sgn * c.Left);
+        var (yR, yL) = (lo.From + lo.KFrom * (xR + shift), hi.To + hi.KTo * (xL + shift));
+        var den = yL - yR - k * (xL - xR);
+        if (Math.Abs(den) < 1e-12) return c.Right;
+        var t = (y + k * (xR + shift) - yR) / den;
+        return sgn * (xR + t * (xL - xR) - x0);
     }
 
     /// <summary>
@@ -281,6 +314,8 @@ public static partial class Walls
         // A tapered wall (L2) likewise, one face plumb; one it cannot build keeps its thickness and says why.
         if (WallLean.Problem(m, wall, services) is { } leanProblem) problems.Add(leanProblem);
         if (WallTaper.Problem(m, wall, services) is { } taperProblem) problems.Add(taperProblem);
+        // One whose thickness varies along its length (forum topic 336, decision 1480); one it cannot build keeps its thickness and says why.
+        if (WallWedge.Problem(m, wall) is { } wedgeProblem) problems.Add(wedgeProblem);
         if (WallLean.Touches(m, wall) && LeanGeometry(wall, m, services, problems) is { } leaning) return leaning;
         var paths = services?.Get<IPathElements>();
         // Its ends where its joins put them; a free end cut at its own angle (startAngle, endAngle).
@@ -303,7 +338,11 @@ public static partial class Walls
         var yMax = bands.Max(b => b.To);
         // A cut at a face: Right at yMin, Left at yMax, straight in between.
         double At(EndCut c, double y) => yMax - yMin < 1e-12 ? c.Right : c.Right + (c.Left - c.Right) * (y - yMin) / (yMax - yMin);
-        Vec2 P(double x, double y) => start + dir * x + left * y;
+        // A wall whose thickness varies along its length (decision 1480): each edge on its own line, cut where it meets the end's cut.
+        var shiftAlong = Vec2.Dot(start - Start(wall), dir);
+        var sloped = bands.Any(b => b.Sloped);
+        double AtEnd(int end, double y) => sloped ? SlopedCut(end == 0 ? startCut : endCut, end, y, bands, shiftAlong, length) : At(end == 0 ? startCut : endCut, y);
+        Vec2 P(double x, double y) => start + dir * x + left * (sloped ? y + WallWedge.SlopeAt(bands, y) * (x + shiftAlong) : y);
         // At a corner, each layer turns it on its own (report #49): finishes meet their like, the cores meet as the join's style says.
         // Where a wall ends on this one or crosses it, the layers stop short of its core, or go through it (decision 255), each by its priority (report #81).
         var cutOrder = services?.Get<ICutters>();
@@ -315,9 +354,9 @@ public static partial class Walls
         var extents = LayerExtents.Effective(wall, m);
         // The free ends' shapes (forum topic 396, decision 1280; a finish wrapped round them, report #192): a turned finish caps
         // the end and the other layers stop its thickness short, a chamfer, a bullnose, a point or a drawn profile cuts every layer.
-        var wrap = WallEndShapes.Of(m, wall, bands, joinedEnds, corners, extents, length, (k, y) => k == 0 ? -At(startCut, y) : length + At(endCut, y), P, start, dir, problems);
+        var wrap = WallEndShapes.Of(m, wall, bands, joinedEnds, corners, extents, length, (k, y) => k == 0 ? -AtEnd(0, y) : length + AtEnd(1, y), P, start, dir, problems);
         double Reach(int end, Band b, bool atFrom) =>
-            (corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : At(end == 0 ? startCut : endCut, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b) ?? 0))
+            (corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b) ?? 0))
             + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End);
 
         var zones = TypeOf(m, wall.Id) is { } type ? WallZones.Bands(WallZones.Of(type), height) : [];
@@ -335,11 +374,12 @@ public static partial class Walls
         // Openings take their boxes out of every part they reach; the plan shows the gaps where they cross the cut.
         var openings = Openings.PlacedOn(m, wall.Id);
         var frame = new Openings.WallFrame(start, dir, left, z, yMin, yMax);
-        var cutters = openings.SelectMany(o => Openings.Cutters(m, wall, frame, o with { Along = o.Along - Vec2.Dot(start - Start(wall), dir) })).Select(c => (o: c.Reach, Box: (Solid?)c.Box)).ToList();
+        // In a wall whose thickness varies along its length (decision 1480), each through its faces where it is.
+        var cutters = openings.SelectMany(o => sloped ? Openings.Cutters(m, wall, Openings.FrameOf(m, wall, o.Along), o) : Openings.Cutters(m, wall, frame, o with { Along = o.Along - Vec2.Dot(start - Start(wall), dir) })).Select(c => (o: c.Reach, Box: (Solid?)c.Box)).ToList();
         // The openings of the walls along this one that pass through it (forum topic 64): their box, through this wall's thickness.
         var through = ThroughOpenings.Into(m, wall).Select(x => x.Placed).ToList();
         foreach (var o in through)
-            if (Openings.Cutter(frame, o with { Along = o.Along - Vec2.Dot(start - Start(wall), dir) }) is { } box) cutters.Add((o, box));
+            if ((sloped ? Openings.Cutter(Openings.FrameOf(m, wall, o.Along), o) : Openings.Cutter(frame, o with { Along = o.Along - Vec2.Dot(start - Start(wall), dir) })) is { } box) cutters.Add((o, box));
         // An export wants the body the openings have not cut: IFC writes the openings and subtracts them itself.
         if (!(services?.Get<GeometryOptions>()?.CutOpenings ?? true)) cutters.Clear();
         var booleans = services?.Get<ISolidBooleans>();
@@ -800,7 +840,7 @@ public static partial class Walls
             else if (at == "ATEND") asBodies[1] = true;
         }
         for (var i = 0; i < 2; i++)
-            if (!asBodies[i] && Joins.NodeOf(m, wall, i) is { } node) o[i] = NodeCorner(m, i, start, dir, length, bands, node);
+            if (!asBodies[i] && Joins.NodeOf(m, wall, i) is { } node) o[i] = NodeCorner(m, i, start, dir, length, bands, node, Vec2.Dot(start - Start(wall), dir));
         foreach (var r in Joins.Of(m, wall.Id))
         {
             if (Joins.AsBodies(r)) continue;
@@ -812,7 +852,7 @@ public static partial class Walls
             // A node the layers could not be paired at (a wall of no length among them): the body's fan cut (Joins.Fan).
             if (Joins.IsNode(m, wall, i)) continue;
             var elements = Math.Sign((ranked(wall) ?? 0) - (ranked(other) ?? 0));
-            o[i] = LayerCorner(m, start, dir, length, i == 0, bands, other, join.Style, side.RunsThrough, join.Kind == JoinKind.T, elements);
+            o[i] = LayerCorner(m, start, dir, length, i == 0, bands, other, join.Style, side.RunsThrough, join.Kind == JoinKind.T, elements, Vec2.Dot(start - Start(wall), dir));
         }
         return o;
     }
@@ -826,9 +866,9 @@ public static partial class Walls
     /// at the node is filled by one of them (<see cref="NodeFill"/>), so the cores meet. Null when it cannot be paired so.
     /// </summary>
     static Func<Band, (double From, double To)>? NodeCorner(IModelView m, int end, Vec2 start, Vec2 dir, double length, IReadOnlyList<Band> bands,
-        IReadOnlyList<(Entity E, int End)> partners)
+        IReadOnlyList<(Entity E, int End)> partners, double shift = 0)
     {
-        if (NodeEdges(m, end, start, dir, length, bands, partners) is not { } edge) return null;
+        if (NodeEdges(m, end, start, dir, length, bands, partners, shift) is not { } edge) return null;
         return band => band.To - band.From < 1e-12 ? (0, 0) : (edge(band.From), edge(band.To));
     }
 
@@ -846,7 +886,7 @@ public static partial class Walls
     /// the wall's end there. The wall's frame is <paramref name="start"/>, <paramref name="dir"/>, <paramref name="length"/>.
     /// </summary>
     static Func<double, double>? NodeEdges(IModelView m, int end, Vec2 start, Vec2 dir, double length, IReadOnlyList<Band> bands,
-        IReadOnlyList<(Entity E, int End)> partners)
+        IReadOnlyList<(Entity E, int End)> partners, double shift = 0)
     {
         if (bands.Count == 0) return null;
         var mine = end == 0 ? dir : -dir;
@@ -866,15 +906,28 @@ public static partial class Walls
         Func<double, double> Facing((Entity? E, int End, Vec2 Dir, double Angle) n, int mySide, int theirSide)
         {
             var me = new CornerEdges(bands, mySide);
-            var them = new CornerEdges(Section(m, n.E!), theirSide);
+            var theirBands = Section(m, n.E!);
+            var them = new CornerEdges(theirBands, theirSide);
             var (os, od) = (Start(n.E!), n.Dir);
             var cross = Vec2.Cross(dir, od);
             return y =>
             {
                 // In line: square at the node.
                 if (Math.Abs(cross) < 1e-6) return 0;
-                var p = start + left * y;
-                var s = Vec2.Cross(os + od.Perp * them.Partner(me, y) - p, od) / cross;
+                var yo = them.Partner(me, y);
+                var (k, ko) = (WallWedge.SlopeAt(bands, y), WallWedge.SlopeAt(theirBands, yo));
+                double s;
+                if (k != 0 || ko != 0)
+                {
+                    // Edges not parallel to their axes (decision 1480).
+                    var (dk, ek) = (dir + left * k, od + od.Perp * ko);
+                    s = Vec2.Cross(os + od.Perp * yo - (start + left * (y + k * shift)), ek) / Vec2.Cross(dk, ek);
+                }
+                else
+                {
+                    var p = start + left * y;
+                    s = Vec2.Cross(os + od.Perp * yo - p, od) / cross;
+                }
                 return Math.Min(end == 0 ? -s : s - length, 2 * thickness);
             };
         }
@@ -915,7 +968,7 @@ public static partial class Walls
             var bands = Section(m, e);
             if (bands.Count == 0 || length < MinLength) return null;
             var others = all.Where((_, k) => k != i).ToList();
-            if (NodeEdges(m, pe, s, dir, length, bands, others) is not { } edge) return null;
+            if (NodeEdges(m, pe, s, dir, length, bands, others, Vec2.Dot(s - Start(e), dir)) is not { } edge) return null;
             o.Add((e, pe, half, s, dir, length, Math.Atan2(u.Y, u.X), bands, edge));
         }
         return o;
@@ -1038,7 +1091,8 @@ public static partial class Walls
     }
 
     /// <summary>One corner's layer ends (see <see cref="LayerCorners"/>); null when the other wall is curved or parallel.</summary>
-    static Func<Band, (double From, double To)>? LayerCorner(IModelView m, Vec2 start, Vec2 dir, double length, bool atStart, IReadOnlyList<Band> bands, Entity other, JoinStyle style, bool runsThrough, bool tee, int elements)
+    /// <remarks><paramref name="shift"/>: <paramref name="start"/> along the axis from the wall's drawn start, where sloped band edges are reckoned from (<see cref="WallWedge"/>).</remarks>
+    static Func<Band, (double From, double To)>? LayerCorner(IModelView m, Vec2 start, Vec2 dir, double length, bool atStart, IReadOnlyList<Band> bands, Entity other, JoinStyle style, bool runsThrough, bool tee, int elements, double shift = 0)
     {
         if (PathCurve.Of(other) is { IsArc: true }) return null;
         var (os, oe) = (Start(other), End(other));
@@ -1062,6 +1116,14 @@ public static partial class Walls
         double ReachTo(double y, double yOther)
         {
             // Where my edge line at y crosses the other wall's at yOther, as a reach past my end.
+            var (k, ko) = (WallWedge.SlopeAt(bands, y), WallWedge.SlopeAt(theirBands, yOther));
+            if (k != 0 || ko != 0)
+            {
+                // Edges not parallel to their axes (decision 1480): each on its own line.
+                var (pk, dk, ek) = (start + left * (y + k * shift), dir + left * k, od + od.Perp * ko);
+                var sk = Vec2.Cross(Theirs(yOther) - pk, ek) / Vec2.Cross(dk, ek);
+                return atStart ? -sk : sk - length;
+            }
             var p = Mine(y);
             var s = Vec2.Cross(Theirs(yOther) - p, od) / cross;
             return atStart ? -s : s - length;
@@ -1137,7 +1199,7 @@ public static partial class Walls
             var od = (oe - os).Normalized();
             if (Math.Abs(Vec2.Cross(dir, od)) < 1e-6) continue;
             var theirBands = Section(m, other);
-            Cutter Theirs(double y) => new(os + od.Perp * y, od);
+            Cutter Theirs(double y) => WallWedge.SlopeAt(theirBands, y) is var k && k != 0 ? new(os + od.Perp * y, (od + od.Perp * k).Normalized()) : new(os + od.Perp * y, od);
             // A wall lower than mine (a parapet ending on a storey-high wall) or standing higher interrupts my layers only over its own height.
             var theirBase = Spatial.Base(m, other);
             var theirTop = theirBase + HeightOf(m, other);
@@ -1202,7 +1264,9 @@ public static partial class Walls
         var left = dir.Perp;
         Vec2 P(double x, double y) => start + dir * x + left * y;
         var far = length + 10;
-        IReadOnlyList<Vec2> region = [P(-10, band.From - 0.01), P(far, band.From - 0.01), P(far, band.To + 0.01), P(-10, band.To + 0.01)];
+        // A sloped band (decision 1480): the region wide enough to hold it all along (only this band's body is cut by it).
+        var spread = band.Sloped ? (Math.Abs(band.KFrom) + Math.Abs(band.KTo)) * (far + 10) : 0;
+        IReadOnlyList<Vec2> region = [P(-10, band.From - 0.01 - spread), P(far, band.From - 0.01 - spread), P(far, band.To + 0.01 + spread), P(-10, band.To + 0.01 + spread)];
         var mid = start + left * ((band.From + band.To) / 2);
         var (behind, ahead) = (mid - dir * (length + 20), mid + dir * (2 * length + 20));
         static double Side(Cutter c, Vec2 q) => Vec2.Cross(c.Dir, q - c.Point);
@@ -1317,6 +1381,7 @@ public static partial class Walls
         if (WallTops.Problem(m, wall, services) is { } attachProblem) problems.Add(attachProblem);
         if (WallLean.Problem(m, wall, services) is { } leanProblem) problems.Add(leanProblem);
         if (WallTaper.Problem(m, wall, services) is { } taperProblem) problems.Add(taperProblem);
+        if (WallWedge.Problem(m, wall) is { } wedgeProblem) problems.Add(wedgeProblem);
         var paths = services?.Get<IPathElements>();
         var ends = paths != null ? Joins.EndsOf(m, wall, paths, problems) : new (Vec2 Point, EndCut Cut)?[2];
         var length = c.Length;
@@ -1494,7 +1559,10 @@ public static partial class Walls
         // A tapered wall's is its section lofted from its base to its top.
         if (WallTaper.Of(m, wall) is { } taper) return WallTaper.Envelope(taper, start, end, z);
         var c = PathCurve.Of(wall);
-        IReadOnlyList<Vec2> fp = c.IsArc ? c.Band(_ => 0, _ => c.Length, y0, y1) : [start + left * y0, end + left * y0, end + left * y1, start + left * y1];
+        // One whose thickness varies along its length (decision 1480): its trapezoid.
+        var (lo, hi) = (bands.MinBy(b => b.From), bands.MaxBy(b => b.To));
+        var len = (end - start).Length;
+        IReadOnlyList<Vec2> fp = c.IsArc ? c.Band(_ => 0, _ => c.Length, y0, y1) : [start + left * y0, end + left * lo.FromAt(len), end + left * hi.ToAt(len), start + left * y1];
         var body = Prism.ExtrudeFootprint(fp, z, HeightOf(m, wall), "wall");
         // A leaning wall's leans with it.
         return body != null && WallLean.Of(m, wall) is { } lean ? WallLean.Mapped(body, WallLean.Map(lean, start, (end - start).Normalized(), z)) : body;
@@ -1539,6 +1607,19 @@ public static partial class Walls
         var pieces = new List<LintelPiece>();
         foreach (var l in lintels)
         {
+            if (core.Sloped && l.X1 - l.X0 > 1e-9)
+            {
+                // A core whose thickness varies along the wall (decision 1480): the slices at the lintel's two ends, straight between.
+                List<(double From, double To)> SlicesAt(double x) => l.Kind == "downstand" ? [(core.FromAt(x + shift), core.ToAt(x + shift))] : Lintels.Slices(l.Rule, core.FromAt(x + shift), core.ToAt(x + shift), outerAtMin: true);
+                var (a, b) = (SlicesAt(l.X0), SlicesAt(l.X1));
+                for (var i = 0; i < Math.Min(a.Count, b.Count); i++)
+                {
+                    var (k0, k1) = ((b[i].From - a[i].From) / (l.X1 - l.X0), (b[i].To - a[i].To) / (l.X1 - l.X0));
+                    pieces.Add(new LintelPiece(l, i, start, dir, l.X0, l.X1, a[i].From - k0 * l.X0, a[i].To - k1 * l.X0, z + l.Z0, z + l.Z1,
+                        ends[0] != null && l.X0 <= x0 + 1e-6, ends[1] != null && l.X1 >= x1 - 1e-6, k0, k1));
+                }
+                continue;
+            }
             var slices = l.Kind == "downstand" ? [(core.From, core.To)] : Lintels.Slices(l.Rule, core.From, core.To, outerAtMin: true);
             for (var i = 0; i < slices.Count; i++)
                 pieces.Add(new LintelPiece(l, i, start, dir, l.X0, l.X1, slices[i].From, slices[i].To, z + l.Z0, z + l.Z1,
@@ -1641,6 +1722,9 @@ public static partial class Walls
         // A tapered wall's width is its mean thickness (IFC's "nominal or average"), each layer's its normal one, the tapering layer's its mean.
         var taper = WallTaper.Of(m, wall);
         if (taper != null) width = taper.MeanThickness;
+        // One whose thickness varies along its length likewise (decision 1480).
+        var wedge = taper == null ? WallWedge.Of(m, wall) : null;
+        if (wedge != null) width = wedge.MeanThickness;
         // A layer interrupted by a wall crossing it is several parts of one key: measured together.
         var volumes = geometry.Parts.GroupBy(p => p.Key ?? p.Name).ToDictionary(g => g.Key, g => g.Sum(p => Measure.Volume(p.Solid)));
         var net = volumes.Values.Sum();
@@ -1658,6 +1742,13 @@ public static partial class Walls
             new("GrossVolume", grossSide * width, "VOLUME", "Gross volume"),
             new("NetVolume", net, "VOLUME", "Net volume"),
         ]);
+        // Its thickness at each end (decision 1480).
+        if (wedge != null)
+            yield return new QuantitySet("Lapin_WallQuantities",
+            [
+                new("ThicknessStart", wedge.Start, "LENGTH", "Thickness at start"),
+                new("ThicknessEnd", wedge.End, "LENGTH", "Thickness at end"),
+            ]);
         var core = bands.FirstOrDefault(b => b.Core);
         var zones = TypeOf(m, wall.Id) is { } type ? WallZones.Bands(WallZones.Of(type), height) : [];
         foreach (var zb in zones)
@@ -1682,7 +1773,8 @@ public static partial class Walls
         {
             if (band.Core && zones.Count > 0) continue;
             if (!volumes.TryGetValue($"layer:{band.Index}", out var v)) continue;
-            var t = taper != null && bands.ToList().IndexOf(band) is var bi and >= 0 ? taper.Width(bi) : band.To - band.From;
+            var t = taper != null && bands.ToList().IndexOf(band) is var bi and >= 0 ? taper.Width(bi)
+                : wedge != null && bands.ToList().IndexOf(band) is var wi and >= 0 ? wedge.Width(wi) : band.To - band.From;
             // A layer of several materials in its height (decision 264): a set per material, its own pieces measured.
             var byMaterial = geometry.Parts.Where(p => p.Key == $"layer:{band.Index}").GroupBy(p => p.Material).ToList();
             foreach (var g in byMaterial)

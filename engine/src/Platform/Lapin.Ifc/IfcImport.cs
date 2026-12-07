@@ -182,7 +182,7 @@ public static partial class IfcImport
     }
 
     /// <summary>What an intent set says: the attributes, and the Lapin class, predefined type and host it names.</summary>
-    sealed record Intent(JsonObject Attrs, string? Class, string? Predefined, string? Host, string? LapinId);
+    sealed record Intent(JsonObject Attrs, string? Class, string? Predefined, string? Host, string? LapinId, (bool Negative, double Offset)? LayerUsage = null);
 
     /// <summary>
     /// An element of the file: a rooted product with a placement or a shape, not the spatial structure, an opening, an annotation, a space (those are read apart)
@@ -516,7 +516,8 @@ public static partial class IfcImport
         Intent Parse(IEnumerable<StepEntity> properties)
         {
             var attrs = new JsonObject();
-            string? cls = null, pre = null, host = null, lapinId = null;
+            string? cls = null, pre = null, host = null, lapinId = null, usageSense = null;
+            double? usageOffset = null;
             foreach (var p in properties)
             {
                 if (p.Type != "IFCPROPERTYSINGLEVALUE" || Str(p[0]) is not { } name) continue;
@@ -528,12 +529,15 @@ public static partial class IfcImport
                     case "LapinHost": host = value as string; break;
                     case "LapinId": lapinId = value as string; break;
                     case "LapinVersion": break;
+                    // A wall's usage written beside its bare layer set (decision 1480): read with its material.
+                    case IfcExport.LayerSenseKey: usageSense = value as string; break;
+                    case IfcExport.LayerOffsetKey: usageOffset = value is double od ? od : null; break;
                     // A part's id beside its definition (decision 520 P3): the type's GlobalId and tag carry it already.
                     case "LapinPartId": break;
                     default: attrs[name] = value switch { JsonNode n => n, bool b => b, double d => d, string t => t, _ => null }; break;
                 }
             }
-            return new Intent(attrs, cls, pre, host, lapinId);
+            return new Intent(attrs, cls, pre, host, lapinId, usageSense != null && usageOffset != null ? (usageSense == "NEGATIVE", usageOffset.Value) : null);
         }
 
         /// <summary>A property's value as Lapin held it: a bool, a number, text, or the JSON a list or object was written as.</summary>
@@ -1237,12 +1241,15 @@ public static partial class IfcImport
             foreach (var rel in Rels.TypeOf[e.Id])
                 if (typeIds.TryGetValue(Ref(rel[5]), out var typeId)) relations.Add(x => Relate(x, null, IfcClass.RelDefinesByType, typeId, gid));
             foreach (var rel in Rels.MaterialOf[e.Id])
-                if (f.Get(rel[5]) is { Type: "IFCMATERIALLAYERSETUSAGE" } usage && f.Get(usage[0]) is { } set)
+                if ((f.Get(rel[5]) is { Type: "IFCMATERIALLAYERSETUSAGE" } usage && f.Get(usage[0]) is { } set)
+                    // Lapin's wall whose thickness varies along it (decision 1480): its bare layer set, its usage from its intent.
+                    || (f.Get(rel[5]) is { Type: "IFCMATERIALLAYERSET" } bare && intent.LayerUsage != null && (usage = null) == null && (set = bare) != null))
                 {
                     var owner = Rels.TypeOf[e.Id].FirstOrDefault() is { } byType && typeIds.TryGetValue(Ref(byType[5]), out var tid) ? tid : gid;
                     var setId = LayerSet(edit, set.Id, owner);
-                    var attrs = Layers.WriteUsage(new LayerUsage(setId, Enum(usage[2]) == "NEGATIVE", Length(usage[3])));
-                    attrs["layerSetDirection"] = Enum(usage[1]) ?? "AXIS2";
+                    var attrs = usage != null ? Layers.WriteUsage(new LayerUsage(setId, Enum(usage[2]) == "NEGATIVE", Length(usage[3])))
+                        : Layers.WriteUsage(new LayerUsage(setId, intent.LayerUsage!.Value.Negative, intent.LayerUsage.Value.Offset));
+                    attrs["layerSetDirection"] = usage != null ? Enum(usage[1]) ?? "AXIS2" : "AXIS2";
                     var usageId = Step.Guid(gid, "usage");
                     Put(edit, usageId, IfcClass.MaterialLayerSetUsage, "", attrs, null, counts: false);
                     var relId = Str(rel[0]);

@@ -227,11 +227,23 @@ A straight wall can be thinner (or thicker) at its top than at its base, as a re
 
 Corners follow the line where the faces cross, with a plumb wall, a leaning wall or another tapered one, so the walls meet with no gap and no overlap. Doors and windows go right through and stand on the middle of the wall at their mid-height; lintels stay inside the core. A plan cuts the wall at its cut height and draws the leaning face's base line where it lies outside the cut. The quantities give **Width** as the mean thickness, each layer its own thickness (the tapering one its mean), and the volume of the solid. An IFC export writes the wall's true body with its layer set at the base and the taper in Lapin's intent, so Lapin reads it back as the same tapered wall.
 
-Not yet: what cannot lean cannot taper either (curved walls, a wall with its own top profile, under or attached to a roof, layer extents, wrapped ends), nor a taper that leaves its tapering layer thinner than 10 mm; a tapered wall does not lean as well. Those keep their thickness and the Problems panel says why. A taper along the wall's length comes later.
+Not yet: what cannot lean cannot taper either (curved walls, a wall with its own top profile, under or attached to a roof, layer extents, wrapped ends), nor a taper that leaves its tapering layer thinner than 10 mm; a tapered wall does not lean as well. Those keep their thickness and the Problems panel says why. A taper along the wall's length is the next section.
 
 ![A wall selected, 300 mm typed in Thickness at top, the plumb face and the tapering layer beside it](shots/wall-taper-properties.webp)
 
 ![The tapered retaining wall at its corner, seen from inside: its inner face leans, its exterior stays plumb](shots/wall-taper-3d.webp)
+
+### A wall whose thickness varies along its length
+
+A straight wall can be thicker at one end than at the other, as old masonry walls often are: their two faces are not parallel in plan (Archicad calls it a trapezoid wall). **Thickness at end** in its properties takes the thickness it has at its end; it changes evenly from its start, which keeps the thickness its type's layers give it. Its faces stay vertical. **Face that stays as drawn** says which face keeps the line you drew: **Layer 1's face (R)** (the wall's right as drawn, usually its exterior), **Last layer's face (L)**, or **Both faces by half** (the axis stays on the core's middle all along). Left empty, it follows the wall's kept reference line, as Archicad does: a wall drawn on its exterior face keeps that face straight, one drawn on its interior face keeps that one, one drawn on its core's centre moves both faces by half; a wall that keeps no reference line keeps its exterior face. **Layer that tapers** says which layer takes the whole change: the core unless you choose another. The finishes keep their thickness and follow their face, so plaster on the slanted face stays as thick as it was. Select several walls and type the thickness once: they all change, in one undo step; empty makes each one thickness again. The thickness at the end is on the wall only, never on its type: a type has no length.
+
+Corners, T joins and walls crossing it follow the slanted face's real line, layer by layer, so the walls meet with no gap and no overlap, and a room against it has its true outline and area. Doors and windows go right through the wall, placed on its thickness where they stand. The plan, sections and 3D show the true trapezoid. The quantities give **Width** as the mean thickness, **Thickness at start** and **Thickness at end** (Lapin_WallQuantities), each layer its own thickness (the tapering one its mean), and the volume of the solid. An IFC export writes it as IFC 4.3 asks for a wall whose thickness changes along its path: an IfcWall with its layer set and no layer set usage, its true body, and the taper in Lapin's intent, so Lapin reads it back as the same wall. An IFC wall from another program whose footprint is such a trapezoid (its ends square to one face) comes in as a native wall of this kind when it passes the import's 1 mm check.
+
+Not yet: curved walls, a wall that also leans or tapers over its height, and a thickness that leaves the tapering layer thinner than 10 mm; those keep their thickness and the Problems panel says why. A wall whose four corners move freely comes later; until then a surveyed outline of more corners is a chain of walls, or a Studio solid classed as IfcWall.
+
+![A wall selected, 400 mm typed in Thickness at end, the face that stays as drawn and the tapering layer beside it](shots/wall-taper-along-properties.webp)
+
+![In plan: the stone wall from 640 mm at its start to 400 mm at its end, its exterior face straight, the brick walls meeting its slanted face](shots/wall-taper-along-plan.webp)
 
 ### A curtain wall's boundary and members
 

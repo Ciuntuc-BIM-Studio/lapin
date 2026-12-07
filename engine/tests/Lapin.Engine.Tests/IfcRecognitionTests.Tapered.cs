@@ -50,3 +50,39 @@ public partial class IfcRecognitionTests
         }
     }
 }
+
+public partial class IfcRecognitionTests
+{
+    /// <summary>
+    /// Forum topic 336, decision 1480: a wall whose footprint is a trapezoid (Archicad's trapezoid wall, a surveyed historic wall: one
+    /// face straight, the other not parallel to it, the ends square to the straight one) comes in native as Lapin's wall whose
+    /// thickness varies along its length, through the fidelity gate; one whose end is not square to either side stays the file's.
+    /// </summary>
+    [Fact]
+    public void A_trapezoid_wall_comes_in_as_a_native_wall_whose_thickness_varies_along_it()
+    {
+        var x = new Foreign();
+        // 600 mm at x = 0, 400 at x = 5000: the face at y = 0 straight; then the mirror image, its straight face at y = 3600 on the other side.
+        FootprintWall(x, "a", (0, 0), (5000, 0), (5000, 400), (0, 600));
+        FootprintWall(x, "b", (0, 3000), (5000, 3200), (5000, 3600), (0, 3600));
+        // An end 2 mm off square: not a trapezoid Lapin draws.
+        FootprintWall(x, "c", (0, 8000), (5000, 8000), (5002, 8400), (0, 8600));
+        var (f, r, _) = Imported(x, "trapezoid.ifc");
+        // b is drawn from its thin end, so its straight face is on its right.
+        foreach (var (key, plumbY, end) in new[] { ("a", 0.0, 0.4), ("b", 3.6, 0.6) })
+        {
+            var w = f.Model.Get(Guid("foreign-test", key))!;
+            Assert.Equal(IfcClass.Wall, w.Class);
+            Assert.False(StoredBodies.Has(w));
+            Assert.Equal(end, w.Num(WallWedge.Key), 6);
+            Assert.NotNull(WallWedge.Of(f.Model, w));
+            var g = f.Session.Geometry(w.Id)!;
+            Assert.Equal(5.0 * 2.8 * 0.5, g.Parts.Sum(p => Measure.Volume(p.Solid)), 6);
+            Assert.Contains(g.Parts.SelectMany(p => p.Solid.Vertices), v => Math.Abs(v.Y - plumbY) < 1e-9 && Math.Abs(v.X - 5) < 1e-9);
+        }
+        var c = f.Model.Get(Guid("foreign-test", "c"))!;
+        Assert.True(StoredBodies.Has(c) || c.Attrs[WallWedge.Key] == null);
+        foreach (var check in r.Fidelity!.Checks.Where(k => k.Id == Guid("foreign-test", "a") || k.Id == Guid("foreign-test", "b")))
+            Assert.True(check.Pass, $"{check.Name}: {check.Reason}");
+    }
+}

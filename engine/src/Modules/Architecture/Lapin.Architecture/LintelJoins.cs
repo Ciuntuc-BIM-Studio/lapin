@@ -11,10 +11,11 @@ namespace Lapin.Architecture;
 /// from <see cref="Z0"/> to <see cref="Z1"/> (absolute). <see cref="AtStart"/>
 /// and <see cref="AtEnd"/>: it reaches a joined end of its wall.
 /// </summary>
-public sealed record LintelPiece(Lintel Lintel, int Piece, Vec2 Origin, Vec2 Dir, double X0, double X1, double Y0, double Y1, double Z0, double Z1, bool AtStart, bool AtEnd)
+/// <remarks>In a wall whose thickness varies along its length (decision 1480), <see cref="K0"/> and <see cref="K1"/>: how far its sides move across per metre along, from <see cref="Y0"/> and <see cref="Y1"/> at <see cref="Origin"/>.</remarks>
+public sealed record LintelPiece(Lintel Lintel, int Piece, Vec2 Origin, Vec2 Dir, double X0, double X1, double Y0, double Y1, double Z0, double Z1, bool AtStart, bool AtEnd, double K0 = 0, double K1 = 0)
 {
     Vec2 P(double x, double y) => Origin + Dir * x + Dir.Perp * y;
-    public Vec2[] Plan => [P(X0, Y0), P(X1, Y0), P(X1, Y1), P(X0, Y1)];
+    public Vec2[] Plan => K0 == 0 && K1 == 0 ? [P(X0, Y0), P(X1, Y0), P(X1, Y1), P(X0, Y1)] : [P(X0, Y0 + K0 * X0), P(X1, Y0 + K0 * X1), P(X1, Y1 + K1 * X1), P(X0, Y1 + K1 * X0)];
     public Solid? Box() => Prism.ExtrudeFootprint(Plan, Z0, Z1 - Z0, "lintel");
 }
 

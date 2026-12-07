@@ -109,6 +109,14 @@ public static class RoomBounds
         var (sc, ec) = (ends[0]?.Cut ?? EndCut.Square, ends[1]?.Cut ?? EndCut.Square);
         Vec2 P(double x, double y) => start + dir * x + left * y;
         // A cut's Right is at the right face (YMin), its Left at the left face (YMax).
+        if (f.Tapered)
+        {
+            // Faces not parallel to the axis (a wall whose thickness varies along it, decision 1480): each where it is.
+            var shift = Vec2.Dot(start - f.Start, dir);
+            double Lo(double x) => f.YMin + f.KMin * (x + shift);
+            double Hi(double x) => f.YMax + f.KMax * (x + shift);
+            return [P(-sc.Right, Lo(-sc.Right)), P(length + ec.Right, Lo(length + ec.Right)), P(length + ec.Left, Hi(length + ec.Left)), P(-sc.Left, Hi(-sc.Left))];
+        }
         return [P(-sc.Right, f.YMin), P(length + ec.Right, f.YMin), P(length + ec.Left, f.YMax), P(-sc.Left, f.YMax)];
     }
 

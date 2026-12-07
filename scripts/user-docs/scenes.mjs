@@ -2337,6 +2337,41 @@ export const scenes = [
     },
   },
   {
+    // Walls whose thickness varies along their length (forum topic 336, decision 1480): a plastered 600 mm stone wall joined at a
+    // corner and at a T to two plastered brick walls, 400 mm typed in Thickness at end in its properties; its exterior face stays as
+    // drawn, the stone tapers, the inner plaster follows the slanted face, the brick walls meet it on that face. Seen in plan.
+    id: 'wall-taper-along',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const stone = (await t.cmd('architecture.createWallType', { name: 'Plastered stone 640', layers: [{ material: 'Plaster', thickness: 0.02 }, { material: 'Stone', thickness: 0.6, core: true }, { material: 'Plaster', thickness: 0.02 }] })).id;
+      const brick = (await t.cmd('architecture.createWallType', { name: 'Plastered brick 290', layers: [{ material: 'Plaster', thickness: 0.02 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.02 }] })).id;
+      const a = (await t.cmd('architecture.addWall', { storeyId: s, typeId: stone, x1: 0, y1: 0, x2: 7, y2: 0, height: 3 })).id;
+      await t.cmd('architecture.addWall', { storeyId: s, typeId: brick, x1: 7, y1: 0, x2: 7, y2: 4, height: 3 });
+      await t.cmd('architecture.addWall', { storeyId: s, typeId: brick, x1: 3.5, y1: 4, x2: 3.5, y2: 0, height: 3 });
+      await t.ui({ view: 'plan', keyPlan: false, selection: a, selected: [a] });
+      await t.wait(800);
+      const field = t.page.locator('[data-field=wall-thickness-end]');
+      await field.fill('400');
+      await field.press('Enter');
+      await t.until(async () => (await t.nodes()).some((n) => n.id === a && Math.abs(Number(n.props.thicknessEnd) - 0.4) < 1e-9), 'the wall is 400 mm at its end');
+      t.expect((await t.page.locator('[data-testid=wall-plumb-face]').count()) === 1, 'Face that stays as drawn shows once the wall tapers along');
+      t.expect((await t.page.locator('[data-testid=wall-plumb-face] option[value=centre]').count()) === 1, 'Both faces by half is offered along the wall');
+      // The wall's taper fields, at the foot of its Wall section: the panel scrolled to them, the picture round them.
+      await field.scrollIntoViewIfNeeded();
+      await t.wait(300);
+      const panel = await t.page.locator('aside.props').boundingBox();
+      const at = await field.boundingBox();
+      const top = Math.max(panel.y, at.y - 330);
+      await t.shot('wall-taper-along-properties', { clip: { x: panel.x, y: top, width: panel.width, height: Math.min(520, panel.y + panel.height - top) } });
+      await t.ui({ selection: null, selected: [] });
+      await t.fit();
+      await t.wait(1200);
+      await t.shot('wall-taper-along-plan', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // Tracing over a PDF (a tester's wish, #89, decision 371): a page drawn by Lapin itself (a plan sheet as PDF) brought back
     // into an empty plan at 1:100, its lines as drafting and as one group.
     id: 'trace-pdf',

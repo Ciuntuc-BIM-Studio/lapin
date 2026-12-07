@@ -538,6 +538,8 @@ public sealed class ForeignElements : IIfcRecognizer
         double? lean = null;
         // A wall whose body tapers (decision 1151): its thickness at its top, the face that leans.
         ForeignTaper? taper = null;
+        // Its thickness at its end when its footprint is a trapezoid (forum topic 336, decision 1480).
+        double? wedgeEnd = null;
         // A curved wall its program describes (Archicad's arc wall, decision 882 A4: ForeignElement.Intent): its axis's ends, the rise
         // of its arc off the chord (left positive, as Lapin's arc), its base and height, its layers against the axis.
         double? rise = null;
@@ -553,6 +555,19 @@ public sealed class ForeignElements : IIfcRecognizer
             height = Json.Number(wi["height"]) ?? 0;
             flatTop = true;
             rise = wr;
+        }
+        else if (OnePrismOrNull(e, p => p.Vertical) is { } tzPrism && e.Taper == null && !tzPrism.Clipped && Trapezoid(Footprints.Plan(tzPrism.Outer)) is { } tz)
+        {
+            // A footprint of four corners whose long sides are not parallel, its ends square to one of them (forum topic 336, decision 1480):
+            // Lapin's wall whose thickness varies along its length, that side its face as drawn (the first layer's), the axis on the core's
+            // middle at its start, parallel to it. The fidelity gate checks it against the file's body.
+            (start, end, thickness) = (tz.Start, tz.End, tz.T0);
+            layers = Layers(e, thickness, e.Material ?? "Masonry");
+            usage = (false, -thickness / 2);
+            wedgeEnd = tz.T1;
+            baseZ = tzPrism.BaseZ; height = tzPrism.Height;
+            footprint = Footprints.Plan(tzPrism.Outer);
+            flatTop = true;
         }
         else if (OnePrismOrNull(e, p => p.Vertical) is { } prism)
         {
@@ -684,6 +699,7 @@ public sealed class ForeignElements : IIfcRecognizer
         if (layerEnds != null) wallAttrs[Walls.LayerEndsKey] = new JsonArray([.. layerEnds.Select(x => (JsonNode)new JsonArray([.. x.Select(v => (JsonNode)v)]))]);
         if (lean is { } leans && Math.Abs(leans) > 1e-9) wallAttrs[WallLean.Key] = leans;
         if (taper != null) wallAttrs[WallTaper.Key] = Math.Round(taper.Top, 6);
+        if (wedgeEnd is { } we) wallAttrs[WallWedge.Key] = Math.Round(we, 6);
         if (rise is { } arcRise) wallAttrs[PathCurve.Key] = Math.Round(arcRise, 9);
         var wall = new Entity(e.GlobalId, IfcClass.Wall, e.Name ?? type.Name, wallAttrs, predefined);
         edit.Add(wall);
@@ -781,6 +797,51 @@ public sealed class ForeignElements : IIfcRecognizer
         var o = top.Select(p => (U: Math.Round(Vec2.Dot(new Vec2(p.X, p.Y) - start, dir), 6), V: Math.Round(p.Z - baseZ, 6))).ToList();
         if (o[0].U > o[^1].U) o.Reverse();
         return o;
+    }
+
+    /// <summary>
+    /// A wall's footprint read as a trapezoid (forum topic 336, decision 1480): four corners, its two long sides at most 20° apart and
+    /// not parallel (their ends' thicknesses more than a millimetre apart), its two ends square to one of them, which is its face as
+    /// drawn. The axis parallel to that face, through the middle of the thickness at the start, running so the face is on its right
+    /// (the first layer's); the thickness at each end. Null for any other footprint.
+    /// </summary>
+    internal static (Vec2 Start, Vec2 End, double T0, double T1)? Trapezoid(IReadOnlyList<Vec2> plan)
+    {
+        var pts = new List<Vec2>();
+        foreach (var q in plan) if (pts.Count == 0 || (q - pts[^1]).Length > 1e-6) pts.Add(q);
+        if (pts.Count > 1 && (pts[0] - pts[^1]).Length <= 1e-6) pts.RemoveAt(pts.Count - 1);
+        // Corners only: points on a straight run left out.
+        for (var changed = true; changed && pts.Count > 3;)
+        {
+            changed = false;
+            for (var i = 0; i < pts.Count; i++)
+            {
+                var (a, b, c) = (pts[(i + pts.Count - 1) % pts.Count], pts[i], pts[(i + 1) % pts.Count]);
+                if (Math.Abs(Vec2.Cross((b - a).Normalized(), (c - b).Normalized())) < 1e-7) { pts.RemoveAt(i); changed = true; break; }
+            }
+        }
+        if (pts.Count != 4) return null;
+        var len = Enumerable.Range(0, 4).Select(i => (pts[(i + 1) % 4] - pts[i]).Length).ToArray();
+        var k = len[0] + len[2] >= len[1] + len[3] ? 0 : 1;
+        foreach (var side in new[] { k, k + 2 })
+        {
+            var (a, b) = (pts[side], pts[(side + 1) % 4]);
+            var dir = (b - a).Normalized();
+            var (other0, other1) = (pts[(side + 2) % 4], pts[(side + 3) % 4]);
+            // Its ends square to this side.
+            if (Math.Abs(Vec2.Dot((other1 - a).Normalized(), dir)) > 1e-6 || Math.Abs(Vec2.Dot((other0 - b).Normalized(), dir)) > 1e-6) continue;
+            var od = (other0 - other1).Normalized();
+            if (Math.Abs(Vec2.Cross(dir, od)) > Math.Sin(20 * Math.PI / 180) || Vec2.Dot(dir, od) < 0) continue;
+            // The thickness at each end: how far the other side is across from this one.
+            var (t0, t1) = (Math.Abs(Vec2.Cross(dir, other1 - a)), Math.Abs(Vec2.Cross(dir, other0 - a)));
+            if (Math.Abs(t1 - t0) <= 1e-3 || Math.Min(t0, t1) < 0.01) return null;
+            // The face on the axis's right: the other side to its left.
+            var left = Vec2.Cross(dir, other1 - a) > 0;
+            var (s, e, u0, u1) = left ? (a, b, t0, t1) : (b, a, t1, t0);
+            var d = (e - s).Normalized();
+            return (s + d.Perp * (u0 / 2), e + d.Perp * (u0 / 2), u0, u1);
+        }
+        return null;
     }
 
     /// <summary>The polygon's extent across a line: the least and the greatest distance left of it (negative right).</summary>

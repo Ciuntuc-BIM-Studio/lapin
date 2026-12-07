@@ -205,8 +205,9 @@ public static class WallTaper
         if (a.ContainsKey("plumbFace"))
         {
             if (a["plumbFace"] is null) attrs.Remove(FaceKey);
-            else if (a["plumbFace"] is JsonValue fv && fv.TryGetValue<string>(out var s) && Faces.Contains(s)) attrs[FaceKey] = s;
-            else throw new CommandException($"Face that stays plumb is one of {string.Join(", ", Faces)}.");
+            // centre: both faces move by half, along a wall's length (WallWedge); over the height the first layer's face stays plumb.
+            else if (a["plumbFace"] is JsonValue fv && fv.TryGetValue<string>(out var s) && WallWedge.Faces.Contains(s)) attrs[FaceKey] = s;
+            else throw new CommandException($"Face that stays plumb is one of {string.Join(", ", WallWedge.Faces)}.");
         }
         if (a.ContainsKey("taperLayer"))
         {
