@@ -12,7 +12,7 @@
 import { pulldownTool } from '../../shell/pulldown';
 import { Box, Container, CookingPot, Cylinder, Filter, Fuel, GitBranchPlus, Heater, ShieldCheck, Waypoints } from 'lucide-react';
 import { AlarmSmoke, BellRing, CloudDrizzle, Cog, Droplet, FireExtinguisher, GitMerge, Hand, PanelTop, RefreshCw, Siren, ThermometerSun } from 'lucide-react';
-import { ListOrdered, Shapes } from 'lucide-react';
+import { LayoutGrid, ListOrdered, Shapes } from 'lucide-react';
 import { AirVent, ArrowDownToLine, Ban, Bath, CircleDot, Droplets, Fan, Flame, Gauge, GitFork, Lightbulb, Link2, Milestone, PencilLine, Route, SquarePen, Waves, MoveVertical, Plug, ScanSearch, ShowerHead, Spline, Thermometer, ToggleLeft, Toilet, Unlink, Utensils, Wind, Workflow, Wrench, Zap, Map as MapIcon } from 'lucide-react';
 import type { Icon } from '../../icons';
 import type { Grip, LapinModule, PlaceEntry, RefLine, ToolDef, Vec2 } from '../../platform/module';
@@ -46,12 +46,14 @@ import { cableTray, carrierSchedule, layInCarrier } from './carriers/tools';
 import { useCarrierPrefs } from './carriers/carriers';
 import { CarrierSection } from './carriers/CarrierSection';
 import { CLASS as CARRIER_CLASS, carrierPoints } from './carriers/carriers';
-import { CoverageOverlay, mepLegend, tagSystem } from './planGraphics';
-import { device, switchLights } from './devices';
+import { CoverageOverlay, devicesAbove, mepLegend, tagDevices, tagSystem } from './planGraphics';
+import { alongWall, device, deviceGrips3d, deviceOnFace, deviceTypes, editDeviceType, lightsInRoom, switchLights, twoWay } from './devices';
+import { TYPE_CLASS as DEVICE_TYPE } from './DeviceTypesDialog';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const SystemsDialog = lazyPart(() => import('./SystemsDialog').then((m) => m.SystemsDialog), { title: 'Systems' });
 const FanTypesDialog = lazyPart(() => import('./fans/FanTypesDialog').then((m) => m.FanTypesDialog), { title: 'Exhaust fan types' });
+const DeviceTypesDialog = lazyPart(() => import('./DeviceTypesDialog').then((m) => m.DeviceTypesDialog), { title: 'Device types' });
 const SymbolSetsDialog = lazyPart(() => import('./SymbolSetsDialog').then((m) => m.SymbolSetsDialog), { title: 'MEP symbols' });
 
 /** A role as its tool places it: its id in the engine's catalogue, the services it takes ("*": any), whether it sits on a run. */
@@ -563,7 +565,8 @@ const mep: LapinModule = {
       {
         label: 'Devices',
         tools: [device],
-        small: [switchLights],
+        small: [deviceOnFace, switchLights, twoWay, tagDevices, deviceTypes,
+          pulldownTool('mep.more.deviceLayouts', 'Layout', LayoutGrid, [alongWall, lightsInRoom, devicesAbove])],
       },
       // Cable trays, ladders, trunking and conduit (report #147); exhaust fans and ventilators (report #55), configured by type.
       {
@@ -582,11 +585,12 @@ const mep: LapinModule = {
     { id: 'fan', label: 'Exhaust fan', classes: [FAN_CLASS], component: FanSection },
     { id: 'carrier', label: 'Cable carrier', classes: [CARRIER_CLASS], component: CarrierSection },
   ],
-  dialogs: { mepSystems: SystemsDialog, fanTypes: FanTypesDialog, mepSymbols: SymbolSetsDialog },
+  dialogs: { mepSystems: SystemsDialog, fanTypes: FanTypesDialog, mepSymbols: SymbolSetsDialog, mepDeviceTypes: DeviceTypesDialog },
   background: Background,
   // The selected devices' coverage circles, where the plan or the system draws them on the selected only (the default),
   // and every open end of the system being edited (and in an MEP plan), a red mark on the screen only (openEnds.tsx).
   planOverlays: [CoverageOverlay, OpenEndsOverlay],
+  grips3d: { IfcOutlet: deviceGrips3d, IfcSwitchingDevice: deviceGrips3d, IfcLightFixture: deviceGrips3d, IfcAirTerminal: deviceGrips3d, IfcFireSuppressionTerminal: deviceGrips3d, IfcSensor: deviceGrips3d, IfcAlarm: deviceGrips3d },
   grips: { ...byClass(grips), [FAN_CLASS]: fanGrips, [CARRIER_CLASS]: carrierGrips },
   // Create similar: a node by its role (its classes are many), a run on its system, a fan of its kind and type, a carrier of its type.
   similarFor: (n) => {
@@ -605,7 +609,7 @@ const mep: LapinModule = {
     if (!r) return null;
     return () => { usePlaceRole.setState({ role: r.id }); if (useUi.getState().tool !== place.id) activate(place); };
   },
-  editType: { [FAN_TYPE]: (id) => { useFanTypesDialog.setState({ typeId: id }); useUi.setState({ dialog: 'fanTypes' }); } },
+  editType: { [FAN_TYPE]: (id) => { useFanTypesDialog.setState({ typeId: id }); useUi.setState({ dialog: 'fanTypes' }); }, [DEVICE_TYPE]: editDeviceType },
   setType: { [FAN_CLASS]: (ids, typeId) => execute('mep.setFanType', { ids, typeId }) },
   references: { ...byClass(references), [CARRIER_CLASS]: (n: NodeDto): RefLine[] => [{ points: carrierPoints(n), closed: false, kind: 'axis' }] },
 };

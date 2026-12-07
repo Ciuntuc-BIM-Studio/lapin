@@ -89,6 +89,14 @@ On the plan a wall device's symbol touches the face and opens into the room, the
 
 **Switch lights** (SL) draws a **switch leg**: click a switch, then the lights it switches (Esc ends). The plan draws a dashed arc from the switch to the nearest light, then from light to light, with the leg's letter by each; move a light and its arc follows. In Properties a device shows what it is **mounted on** (Flip side, Unhost, or Pick host when it has none) and a switch its leg (Unswitch).
 
+**Device types.** What the Device tool places is a type: Lapin's socket outlet, double socket, one-way and two-gang switches, dimmer, downlight, pendant, linear luminaire and wall light (indicative), or one of the project's. **Device types…** lists the project's types: a new one from a kind, a duplicate, and for each its mounting (wall, ceiling, floor), size, mounting height and what it is measured from, flush box, gangs, power, and a **symbol** of your own (draw it, **Save as symbol**, pick it here) that draws the type on plans instead of the MEP symbols. A device's own value wins over its type's; change the type and every device of it moves. Each kind has its body in 3D (a plate with its sockets or rockers, a downlight's trim, a pendant's cable and shade) and its symbol on plans.
+
+![The Device types dialog: a double socket's mounting, size, height, flush box and gangs](shots/mep-device-types.webp)
+
+**Device on a face** places by clicking a wall's face, a ceiling or a floor in the 3D view: the device goes on what you clicked, its height where you clicked (to 5 mm). In 3D a selected device has a **height grip**: drag it up or down to change its mounting height. **Tag devices** tags every device on the plan with its height, all but those flat against a ceiling or floor ("h=1.10 FFL", the tag type *MEP device height*, yours to change; `{mepMountLevel}` writes it over ±0.00). **Two-way switch**: pick a switch, then a second one; both switch the leg's lights and an arc joins them.
+
+**Layout** has **Devices along a wall** (pick a wall on the side they go: a number spread evenly, or @ and a spacing), **Lights in a room** (click in a room: rows × columns under its ceiling) and **Devices above the cut** (each click: drawn whole, dashed, or hidden on this plan). Visibility / Graphics has MEP subcategories, **Lighting**, **Power**, **Switching** and **Switch legs**, so a power plan can hide the lights and a lighting plan the outlets.
+
 **Schedules → Lights, switches and outlets** lists every device with its room, what it is mounted on, its height ("1.10 FFL") and its switch leg. In IFC a device keeps its class (IfcOutlet, IfcSwitchingDevice, IfcLightFixture…), says what it is mounted on with an IfcRelConnectsElements named "Mounted on", and each switch leg is an IfcDistributionCircuit of type LIGHTING grouping the switch and its lights; a Lapin file read back has its devices hosted again.
 
 ## Systems

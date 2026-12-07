@@ -24,14 +24,16 @@ public sealed class MepEquipmentSchedule : IScheduleSource
         {
             DerivedFields.Add(cls, new("mepRole", "MEP: role", (m, n) => System(m, n) != null ? Nodes.RoleOf(n)?.Label ?? n.Str("role") : null));
             DerivedFields.Add(cls, new("mepSystem", "MEP: system", (m, n) => System(m, n)?.Name));
-            DerivedFields.Add(cls, new("mepDuty", "MEP: duty", (m, n) => System(m, n) != null && Duty(n) > 0 ? Duty(n).ToString("0.##", CultureInfo.InvariantCulture) : null));
+            // A device type's power when the device has no duty of its own (decision 1507).
+            DerivedFields.Add(cls, new("mepDuty", "MEP: duty", (m, n) => System(m, n) != null && (DeviceTypes.Power(m, n) ?? Duty(n)) is > 0 and var d ? d.ToString("0.##", CultureInfo.InvariantCulture) : null));
+            DerivedFields.Add(cls, new("mepDeviceType", "MEP: device type", (m, n) => DeviceTypes.TypeOf(m, n)?.Name));
             DerivedFields.Add(cls, new("mepDutyUnit", "MEP: duty's unit", (m, n) => System(m, n) != null && Duty(n) > 0 ? Nodes.RoleOf(n)?.DutyUnit : null));
         }
         // Hosted devices (decision 1506): what each is mounted on, at what height from what, and the switch leg it is in.
         foreach (var cls in Nodes.Classes)
         {
             DerivedFields.Add(cls, new("mepHost", "MEP: mounted on", (m, n) => HostedDevices.IsHosted(n) ? m.Get(n.Str(HostedDevices.HostKey)!)?.Name : null));
-            DerivedFields.Add(cls, new("mepMount", "MEP: mounting height", (m, n) => HostedDevices.IsHosted(n) && Nodes.RoleOf(n) is { } role ? MountText(n, role) : null));
+            DerivedFields.Add(cls, new("mepMount", "MEP: mounting height", (m, n) => HostedDevices.IsHosted(n) && Nodes.RoleOf(n) is { } role ? MountText(m, n, role) : null));
             DerivedFields.Add(cls, new("mepSwitchLeg", "MEP: switch leg", (m, n) => SwitchLegs.IsSwitch(n) ? n.Str(SwitchLegs.LetterKey)
                 : SwitchLegs.IsLight(n) ? string.Join(", ", Nodes.All(m).Where(x => SwitchLegs.LightsOf(x).Contains(n.Id)).Select(x => x.Str(SwitchLegs.LetterKey)).OfType<string>().Distinct().Order()) is { Length: > 0 } t ? t : null : null));
         }
@@ -43,6 +45,7 @@ public sealed class MepEquipmentSchedule : IScheduleSource
             ["columns"] = JsonNode.Parse("""
                 [
                   { "field": "mepRole", "heading": "Device", "aggregate": "first" },
+                  { "field": "mepDeviceType", "heading": "Type", "aggregate": "first" },
                   { "field": "name", "heading": "Name", "aggregate": "first" },
                   { "field": "storey.name", "heading": "Storey", "aggregate": "first" },
                   { "field": "room.name", "heading": "Room", "aggregate": "first" },
@@ -75,14 +78,14 @@ public sealed class MepEquipmentSchedule : IScheduleSource
     }
 
     /// <summary>A hosted device's height as a drawing says it: „1.10 FFL” (from the finished floor), „1.10 SSL” (the storey's level), „0.50 under” a ceiling, „0.00 on” a floor.</summary>
-    public static string MountText(Entity n, Role role)
+    public static string MountText(IModelView m, Entity n, Role role)
     {
-        var mount = HostedDevices.Mount(n, role).ToString("0.00", CultureInfo.InvariantCulture);
+        var mount = HostedDevices.Mount(m, n, role).ToString("0.00", CultureInfo.InvariantCulture);
         return n.Str(HostedDevices.FaceKey) switch
         {
             "under" => $"{mount} under",
             "top" => $"{mount} on",
-            _ => $"{mount} {(n.Str(HostedDevices.FromKey) == "level" ? "SSL" : "FFL")}",
+            _ => $"{mount} {(HostedDevices.MountFrom(m, n) == "level" ? "SSL" : "FFL")}",
         };
     }
 

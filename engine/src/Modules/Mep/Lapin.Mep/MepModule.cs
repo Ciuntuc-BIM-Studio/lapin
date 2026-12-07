@@ -44,6 +44,8 @@ public sealed class MepModule : ILapinModule
         r.Service<IElementRise>(hosted);
         r.Service<Lapin.Platform.Coordination.IProvisionOpenings>(new DeviceRecesses());
         SwitchLegs.Register(r);
+        DeviceTypes.Register(r);
+        DeviceLayouts.Register(r);
         RegisterDevices(r);
         var placement = new MepPlacement();
         r.Service<IElementPlacement>(placement);
@@ -177,44 +179,7 @@ public sealed class MepModule : ILapinModule
         // A device placed on its host (decision 1500): {role, storeyId?, x, y, host? (auto | wall | ceiling | floor | none | an id),
         // face?, mount?, mountFrom?, mountAt?, faceOffset?, recess?, recessDepth?, systemId?, name?} → {id, host}. In the system
         // given, else the current one of a service its role takes (made when there is none); it joins no run.
-        r.Command("placeDevice", "Place device", (ctx, a) =>
-        {
-            var m = ctx.Model;
-            var role = Roles.Require((string?)a["role"]);
-            var storey = (string?)a["storeyId"] is { } sid ? Spatial.Require(m, sid, IfcClass.BuildingStorey) : Spatial.Storeys(m).FirstOrDefault() ?? throw new CommandException("The project has no storey.");
-            var p = Args.Point(a, "x", "y");
-            Entity system;
-            if ((string?)a["systemId"] is { } given) system = Systems.Require(m, given);
-            else
-            {
-                var services = role.Ports.Select(x => x.Service).Where(x => x != "*").Distinct().ToList();
-                system = Systems.All(m).FirstOrDefault(s => services.Contains(Systems.Service(s)))
-                    ?? Systems.Create(ctx, services.FirstOrDefault() ?? Services.Electrical);
-            }
-            var host = new JsonObject();
-            var hosted = HostedDevices.Host(m, host, role, storey.Id, p, (string?)a["host"], (string?)a["face"]);
-            if (!hosted && (string?)a["host"] is "wall" or "ceiling" or "floor")
-                throw new CommandException((string?)a["host"] == "wall" ? "A wall device goes on a wall: click near a wall's face." : $"There is no {(string?)a["host"]} there.");
-            var args = new JsonObject { ["x"] = p.X, ["y"] = p.Y, ["rotation"] = Json.Number(a["rotation"]) ?? 0 };
-            foreach (var k in new[] { "width", "depth", "height", "duty", "name" }) if (a[k] != null) args[k] = a[k]!.DeepClone();
-            var node = Nodes.Place(ctx, system, role, storey.Id, args);
-            var attrs = node.CloneAttrs();
-            foreach (var (k, v) in host) attrs[k] = v?.DeepClone();
-            if (hosted)
-            {
-                var face = (string?)attrs[HostedDevices.FaceKey] ?? "left";
-                attrs[HostedDevices.MountKey] = Json.Number(a["mount"]) ?? HostedDevices.DefaultMount(role, face);
-                if ((string?)a["mountFrom"] is { } from && HostedDevices.From.Contains(from)) attrs[HostedDevices.FromKey] = from;
-                if ((string?)a["mountAt"] is { } at && HostedDevices.At.Contains(at)) attrs[HostedDevices.AtKey] = at;
-                if (Json.Number(a["faceOffset"]) is { } off) attrs[HostedDevices.FaceOffsetKey] = off;
-                if (a["recess"] is JsonValue rv && rv.TryGetValue<bool>(out var recess) && recess) attrs[HostedDevices.RecessKey] = true;
-                if (Json.Number(a["recessDepth"]) is { } rd) attrs[HostedDevices.RecessDepthKey] = rd;
-            }
-            var placed = node.With(attrs: attrs);
-            ctx.Replace(placed);
-            if (hosted) HostedDevices.Settle(ctx, placed);
-            return new JsonObject { ["id"] = node.Id, ["host"] = (string?)attrs[HostedDevices.HostKey], ["systemId"] = system.Id };
-        });
+        r.Command("placeDevice", "Place device", (ctx, a) => PlaceDevice(ctx, a));
         // Devices put on a host ({ids, host: an id | auto | wall | ceiling | floor, face?}), each where it is.
         r.Command("setHost", "Pick host", (ctx, a) =>
         {
@@ -258,6 +223,64 @@ public sealed class MepModule : ILapinModule
                 }
             return null;
         });
+    }
+
+    /// <summary>A device placed on its host (decision 1500): what <c>mep.placeDevice</c> does, the layout helpers too.</summary>
+    public static JsonObject PlaceDevice(ICommandContext ctx, JsonObject a)
+    {
+        var m = ctx.Model;
+        // A device type (decision 1507): its kind says the role; its mounting, the host it goes on by default.
+        var type = (string?)a["typeId"] != null || (string?)a["kind"] != null ? DeviceTypes.For(ctx, (string?)a["typeId"], (string?)a["kind"]) : null;
+        var typeSpec = type?.Attrs["spec"] as JsonObject;
+        var role = type != null ? Roles.Require(DeviceTypes.Kind((string?)typeSpec?["kind"])!.Role) : Roles.Require((string?)a["role"]);
+        // A face clicked in 3D (decision 1530): the host given by its id, its storey the device's, its height from the point's z.
+        var hostEntity = (string?)a["host"] is { } hid && m.Get(hid) is { } he ? he : null;
+        var storey = (string?)a["storeyId"] is { } sid ? Spatial.Require(m, sid, IfcClass.BuildingStorey)
+            : (hostEntity != null && hostEntity.Class != IfcClass.Slab ? Spatial.StoreyOf(m, hostEntity.Id) : null) ?? Spatial.Storeys(m).FirstOrDefault() ?? throw new CommandException("The project has no storey.");
+        var p = Args.Point(a, "x", "y");
+        Entity system;
+        if ((string?)a["systemId"] is { } given) system = Systems.Require(m, given);
+        else
+        {
+            var services = role.Ports.Select(x => x.Service).Where(x => x != "*").Distinct().ToList();
+            system = Systems.All(m).FirstOrDefault(s => services.Contains(Systems.Service(s)))
+                ?? Systems.Create(ctx, services.FirstOrDefault() ?? Services.Electrical);
+        }
+        var host = new JsonObject();
+        var hosted = HostedDevices.Host(m, host, role, storey.Id, p, (string?)a["host"], (string?)a["face"], (string?)typeSpec?["mounting"]);
+        if (!hosted && (string?)a["host"] is "wall" or "ceiling" or "floor")
+            throw new CommandException((string?)a["host"] == "wall" ? "A wall device goes on a wall: click near a wall's face." : $"There is no {(string?)a["host"]} there.");
+        var args = new JsonObject { ["x"] = p.X, ["y"] = p.Y, ["rotation"] = Json.Number(a["rotation"]) ?? 0 };
+        foreach (var k in new[] { "width", "depth", "height", "duty", "name" }) if (a[k] != null) args[k] = a[k]!.DeepClone();
+        if (type != null && args["name"] == null) args["name"] = $"{type.Name} {Nodes.All(m).Count(n => DeviceTypes.TypeOf(m, n)?.Id == type.Id) + 1}";
+        var node = Nodes.Place(ctx, system, role, storey.Id, args);
+        if (type != null) ctx.Relate(IfcClass.RelDefinesByType, type.Id, node.Id);
+        var attrs = node.CloneAttrs();
+        foreach (var (k, v) in host) attrs[k] = v?.DeepClone();
+        if (hosted)
+        {
+            var face = (string?)attrs[HostedDevices.FaceKey] ?? "left";
+            if (Json.Number(a["mount"]) is { } mount) attrs[HostedDevices.MountKey] = mount;
+            else if (Json.Number(a["z"]) is { } z && face is "left" or "right")
+            {
+                // Its centre where the face was clicked, measured from its reference, to 5 mm.
+                var size = Nodes.Size(m, ctx.Model.Get(node.Id)!, role);
+                var reference = (string?)a["mountFrom"] == "level" || (string?)a["mountFrom"] == null && type != null && DeviceTypes.MountFrom(m, ctx.Model.Get(node.Id)!) == "level"
+                    ? storey.Num("elevation") : HostedDevices.FinishedFloor(m, storey.Id, p);
+                var height = z - reference - ((string?)a["mountAt"] == "bottom" ? size.Z / 2 : 0);
+                attrs[HostedDevices.MountKey] = Math.Round(height / 0.005) * 0.005;
+            }
+            else if (type == null) attrs[HostedDevices.MountKey] = HostedDevices.DefaultMount(role, face);
+            if ((string?)a["mountFrom"] is { } from && HostedDevices.From.Contains(from)) attrs[HostedDevices.FromKey] = from;
+            if ((string?)a["mountAt"] is { } at && HostedDevices.At.Contains(at)) attrs[HostedDevices.AtKey] = at;
+            if (Json.Number(a["faceOffset"]) is { } off) attrs[HostedDevices.FaceOffsetKey] = off;
+            if (a["recess"] is JsonValue rv && rv.TryGetValue<bool>(out var recess) && recess) attrs[HostedDevices.RecessKey] = true;
+            if (Json.Number(a["recessDepth"]) is { } rd) attrs[HostedDevices.RecessDepthKey] = rd;
+        }
+        var placed = ctx.Model.Get(node.Id)!.With(attrs: attrs);
+        ctx.Replace(placed);
+        if (hosted) HostedDevices.Settle(ctx, placed);
+        return new JsonObject { ["id"] = node.Id, ["host"] = (string?)attrs[HostedDevices.HostKey], ["systemId"] = system.Id, ["typeId"] = type?.Id };
     }
 
     static void RegisterLayout(IModuleRegistry r)

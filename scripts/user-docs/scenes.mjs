@@ -7923,12 +7923,13 @@ export const scenes = [
       await t.tool('mep.device');
       await t.wait(400);
       const role = async (r) => { await t.page.locator('[data-testid=mep-device-role]').selectOption(r); await t.wait(200); };
-      await role('switch');
+      // Lapin's device types: a one-way switch, double sockets, downlights (decision 1507); each kind's first click makes the project's type.
+      await role('kind:switch');
       await click(4.3, 0.4);
-      await role('outlet');
+      await role('kind:doubleSocket');
       await click(1.5, 7.6);
       await click(6.6, 4);
-      await role('light');
+      await role('kind:downlight');
       await click(2, 3);
       await click(5, 5);
       await t.keys('Escape');
@@ -7950,7 +7951,12 @@ export const scenes = [
       t.expect(Array.isArray(leg.props.lights) && leg.props.lights.length === 2, `the switch switches both lights (${JSON.stringify(leg.props.lights)})`);
       await t.ui({ selection: null, selected: [], keyPlan: false });
       await t.fit();
+      await t.wait(800);
+      // Every device's height tagged on the plan (decision 1532).
+      await t.tool('mep.tagDevices');
       await t.wait(1200);
+      const tags = (await t.nodes()).filter((n) => n.type === 'IfcAnnotation' && n.props.tagType === 'mep-device');
+      t.expect(tags.length === 3, `Tag devices tags the three wall devices (the downlights against the ceiling say no height), found ${tags.length}`);
       await t.shot('mep-devices-plan', { of: '[data-testid=plan]', pad: 0 });
       // The inner wall moved half a metre: its outlet goes with it.
       const before = inner.props.x;
@@ -7958,6 +7964,13 @@ export const scenes = [
       const after = (await t.nodes()).find((n) => n.id === inner.id);
       t.expect(Math.abs(after.props.x - before - 0.5) < 1e-6, `the outlet follows its wall (${before} → ${after.props.x})`);
       await t.cmd('element.transform', { ids: [walls.inner], op: 'move', by: [-0.5, 0] });
+      // The project's device types, made by the kinds placed.
+      await t.tool('mep.deviceTypes');
+      await t.wait(600);
+      t.expect(await t.page.locator('.dialog [data-field=device-type] option').count() === 3, 'three device types');
+      await t.shot('mep-device-types', { of: '.dialog', pad: 0 });
+      await t.page.locator('.dialog button[title="Close"]').first().click();
+      await t.wait(300);
       await select(t, sw.id);
       await t.wait(800);
       t.expect(await t.page.locator('[data-mep-host]').count() === 1, 'the switch shows what it is mounted on');

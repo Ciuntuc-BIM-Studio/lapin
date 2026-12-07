@@ -45,7 +45,7 @@ public sealed class MepHostedDeviceTests
         // 0.30 m to its centre over the storey's level (no room there): its bottom at 0.26.
         Assert.Equal(0.30, e.Num("mount"), 6);
         Assert.Equal(0.26, e.Num("elevation"), 6);
-        Assert.Equal("0.30 FFL", MepEquipmentSchedule.MountText(e, Roles.Require("outlet")));
+        Assert.Equal("0.30 FFL", MepEquipmentSchedule.MountText(f.Model, e, Roles.Require("outlet")));
         // A device is a node of an electrical system, made when the project has none.
         Assert.Equal(Services.Electrical, Systems.Service(E(f, e.Str("systemId")!)));
         // The other side of the wall: the right face, facing −y.

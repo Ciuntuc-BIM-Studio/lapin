@@ -81,6 +81,31 @@ export function CoverageOverlay({ toScreen, scale, view }: PlanOverlayProps) {
 }
 
 /** Tag system: the plan in front's runs, rises and terminals of the system being edited (else the current one, else every one), in one step. */
+/** Devices above the cut (decision 1535): how this plan draws hosted devices over its cut plane, whole, dashed or not at all (one click each). */
+export const devicesAbove: ToolDef = {
+  id: 'mep.devicesAbove', label: 'Devices above the cut', icon: Tags,
+  run: () => {
+    const viewId = front2dView();
+    if (!viewId || useUi.getState().view !== 'plan') { notify('Open a plan first.'); return; }
+    const now = String(useSession.getState().nodes.get(viewId)?.props.devicesAbove ?? 'whole');
+    const next = now === 'whole' ? 'dashed' : now === 'dashed' ? 'hidden' : 'whole';
+    void execute('mep.setDevicesAbove', { viewId, mode: next }).then(() => notify(next === 'whole' ? 'Devices above the cut: drawn whole.' : next === 'dashed' ? 'Devices above the cut: dashed.' : 'Devices above the cut: hidden.'));
+  },
+};
+
+/** Tag devices (decision 1532): every hosted device on the plan tagged with its mounting height (h=1.10 FFL), once. */
+export const tagDevices: ToolDef = {
+  id: 'mep.tagDevices', label: 'Tag devices', icon: Tags,
+  run: () => {
+    const viewId = front2dView();
+    if (!viewId || useUi.getState().view !== 'plan') { notify('Open a plan to tag its devices.'); return; }
+    void execute('mep.tagDevices', { viewId }).then((r) => {
+      const n = (r as { tagged?: number } | null)?.tagged;
+      if (n != null) notify(n === 0 ? 'Everything on this plan has its tag already.' : `${n} tag(s) placed.`);
+    });
+  },
+};
+
 export const tagSystem: ToolDef = {
   id: 'mep.tagSystem', label: 'Tag system', icon: Tags,
   run: () => {

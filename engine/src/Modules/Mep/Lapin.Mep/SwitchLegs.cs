@@ -16,6 +16,14 @@ namespace Lapin.Mep;
 public static class SwitchLegs
 {
     public const string LightsKey = "lights", LetterKey = "legLetter";
+    /// <summary>Two-way switching (decision 1533): each of the two switches names the other; the leg's lights stay on the first.</summary>
+    public const string PartnerKey = "twoWayWith";
+
+    public static string? PartnerOf(Entity e) => e.Str(PartnerKey);
+
+    /// <summary>The switch whose leg this one is in: its own, or its two-way partner's when that one holds the lights.</summary>
+    public static Entity LegOwner(IModelView m, Entity sw) =>
+        LightsOf(sw).Count == 0 && PartnerOf(sw) is { } p && m.Get(p) is { } other && LightsOf(other).Count > 0 ? other : sw;
     /// <summary>The plan items' sub-category: a view's switch legs (Visibility / Graphics may turn them off).</summary>
     public const string Sub = "switchLegs";
 
@@ -27,6 +35,15 @@ public static class SwitchLegs
         var a = e.CloneAttrs();
         if (lights.Count == 0) { a.Remove(LightsKey); a.Remove(LetterKey); }
         else a[LightsKey] = new JsonArray([.. lights.Distinct().Select(x => (JsonNode)x)]);
+        return a;
+    }
+
+    /// <summary>A switch's attributes with no two-way partner and no leg of its own left.</summary>
+    public static JsonObject Unpaired(Entity e)
+    {
+        var a = e.CloneAttrs();
+        a.Remove(PartnerKey);
+        if (LightsOf(e).Count == 0) a.Remove(LetterKey);
         return a;
     }
 
@@ -77,11 +94,16 @@ public static class SwitchLegs
         var turn = Cross(first, front) >= 0 ? 1 : -1;
         foreach (var a in arcs)
             if (Bulged(a.A, a.B, 0.2 * turn) is { Count: >= 2 } pts) o.Add(new PlanItem("symbol", false, pts, Style: style, Sub: Sub));
+        // Two-way: an arc between the two switches too, the partner lettered as the leg.
+        var partner = PartnerOf(sw) is { } pid && m.Get(pid) is { } pe && Nodes.IsNode(pe) ? pe : null;
+        if (partner != null && Bulged(Nodes.Position(sw), Nodes.Position(partner), -0.2 * turn) is { Count: >= 2 } between)
+            o.Add(new PlanItem("symbol", false, between, Style: style, Sub: Sub));
         var letter = sw.Str(LetterKey) ?? "";
         if (letter.Length > 0)
         {
             const double h = 0.125; // 2.5 mm at 1:50
             var at = new List<Vec2> { Nodes.Position(sw) };
+            if (partner != null) at.Add(Nodes.Position(partner));
             at.AddRange(arcs.Select(a => a.B));
             foreach (var p in at)
                 o.Add(new PlanItem("text", false, [p + new Vec2(0.1, 0.1)], Style: style, Sub: Sub)
@@ -131,12 +153,41 @@ public static class SwitchLegs
             ctx.Replace(sw.With(attrs: attrs));
             return new JsonObject { ["letter"] = (string?)attrs[LetterKey], ["count"] = lights.Count };
         });
+        // A second switch for a leg (two-way switching, decision 1533): {switchId, otherId}; the other's own lights join the leg.
+        r.Command("twoWay", "Two-way switch", (ctx, a) =>
+        {
+            var m = ctx.Model;
+            var sw = m.Get((string?)a["switchId"] ?? "") is { } s && IsSwitch(s) ? s : throw new CommandException("Pick a switch first.");
+            var other = m.Get((string?)a["otherId"] ?? "") is { } o && IsSwitch(o) && o.Id != sw.Id ? o : throw new CommandException("Pick the second switch.");
+            sw = LegOwner(m, sw);
+            if (PartnerOf(sw) is { } was && was != other.Id && m.Get(was) is { } old) ctx.Replace(old.With(attrs: Unpaired(old)));
+            var lights = LightsOf(sw).Concat(LightsOf(other)).Distinct().ToList();
+            var attrs = WithLights(sw, lights);
+            var letter = sw.Str(LetterKey) ?? other.Str(LetterKey) ?? NextLetter(m, Spatial.StoreyOf(m, sw.Id)?.Id);
+            attrs[LetterKey] = letter;
+            attrs[PartnerKey] = other.Id;
+            ctx.Replace(sw.With(attrs: attrs));
+            var oa = WithLights(other, []);
+            oa[PartnerKey] = sw.Id;
+            oa[LetterKey] = letter;
+            ctx.Replace(other.With(attrs: oa));
+            return new JsonObject { ["letter"] = letter };
+        });
         // Lights taken out of a switch's leg ({switchId, lightIds?}: none given, all of them).
         r.Command("unswitch", "Unswitch lights", (ctx, a) =>
         {
             var sw = ctx.Model.Get((string?)a["switchId"] ?? "") is { } s && IsSwitch(s) ? s : throw new CommandException("Pick a switch.");
             var take = a["lightIds"] is JsonArray ? IdList(a["lightIds"]).ToHashSet() : null;
-            ctx.Replace(sw.With(attrs: WithLights(sw, take == null ? [] : [.. LightsOf(sw).Where(x => !take.Contains(x))])));
+            sw = LegOwner(ctx.Model, sw);
+            var left = take == null ? [] : LightsOf(sw).Where(x => !take.Contains(x)).ToList();
+            var attrs = WithLights(sw, left);
+            if (left.Count == 0)
+            {
+                // The whole leg gone: the two-way partner lets go too.
+                if (PartnerOf(sw) is { } pid && ctx.Model.Get(pid) is { } partner) ctx.Replace(partner.With(attrs: Unpaired(partner)));
+                attrs.Remove(PartnerKey);
+            }
+            ctx.Replace(sw.With(attrs: attrs));
             return null;
         });
     }

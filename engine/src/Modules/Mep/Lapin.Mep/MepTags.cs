@@ -18,7 +18,7 @@ namespace Lapin.Mep;
 /// </summary>
 public static class MepTags
 {
-    public const string RunType = "mep-run", RiseType = "mep-rise", TerminalType = "mep-terminal";
+    public const string RunType = "mep-run", RiseType = "mep-rise", TerminalType = "mep-terminal", DeviceType = "mep-device";
 
     /// <summary>The tag types the MEP module brings: a project gets them the first time it tags a system, as its own to change.</summary>
     public static readonly IReadOnlyList<TagType> Types =
@@ -26,6 +26,8 @@ public static class MepTags
         new(RunType, "MEP run", "{mepSize}|{mepSlope}", [], LeaderShape: "elbow", Underline: "none", Unit: "mm"),
         new(RiseType, "MEP rise / drop", "{mepRise}", [], LeaderShape: "elbow", Unit: "mm"),
         new(TerminalType, "MEP terminal", "{mepDutyText}", [], LeaderShape: "elbow", Unit: "mm"),
+        // A hosted device's height (decision 1532): h=1.10 FFL, the project's to change ({mepMountLevel} gives +1.18).
+        new(DeviceType, "MEP device height", "{mepMountText}", [], LeaderShape: "elbow", Unit: "mm"),
     ];
 
     static Vec2? Pt(JsonNode? n) => n is JsonArray { Count: >= 2 } a && Json.Number(a[0]) is { } x && Json.Number(a[1]) is { } y ? new Vec2(x, y) : null;
@@ -79,6 +81,24 @@ public static class MepTags
         return unit switch { "W" or "kW" => $"P={v} {unit}", "L/s" or "m³/h" or "L/h" => $"Q={v} {unit}", _ => $"{v} {unit}" };
     }
 
+    /// <summary>A hosted device's height as a drawing writes it: h=1.10 FFL (from the finished floor), SSL (the storey's level), h=0.50 under a ceiling.</summary>
+    public static string? MountText(IModelView m, Entity e)
+    {
+        if (!HostedDevices.IsHosted(e) || Nodes.RoleOf(e) is not { } role) return null;
+        // Against its ceiling or on its floor (no drop): nothing to say of its height.
+        if (!HostedDevices.OnWall(e) && Math.Abs(HostedDevices.Mount(m, e, role)) < 1e-9) return null;
+        return "h=" + MepEquipmentSchedule.MountText(m, e, role);
+    }
+
+    /// <summary>A hosted device's height over ±0.00 where it is measured to (its centre, or its bottom), as levels write it.</summary>
+    public static string? MountLevel(IModelView m, Entity e)
+    {
+        if (!HostedDevices.IsHosted(e) || Nodes.RoleOf(e) is not { } role) return null;
+        var size = Nodes.Size(m, e, role);
+        var z = Nodes.StoreyZ(m, e) + e.Num("elevation") + (e.Str(HostedDevices.AtKey) == "bottom" ? 0 : size.Z / 2);
+        return Level(z);
+    }
+
     /// <summary>The fields a tag, a live text or a formula reads of a run or a node ({mepSize}, {mepSlope}, {mepRise}, {mepDutyText}).</summary>
     public static void RegisterFields(IEnumerable<string> classes)
     {
@@ -88,6 +108,8 @@ public static class MepTags
             DerivedFields.Add(cls, new("mepSlope", "MEP: a run's fall (i=2 %), where it falls", Slope));
             DerivedFields.Add(cls, new("mepRise", "MEP: where a rise goes (↑ +2.40)", Rise));
             DerivedFields.Add(cls, new("mepDutyText", "MEP: a terminal's power or flow (P=1200 W)", Duty));
+            DerivedFields.Add(cls, new("mepMountText", "MEP: a device's mounting height (h=1.10 FFL)", MountText));
+            DerivedFields.Add(cls, new("mepMountLevel", "MEP: a device's height over ±0.00 (+1.18)", MountLevel));
         }
     }
 
@@ -124,6 +146,27 @@ public static class MepTags
             foreach (var node in Nodes.Of(m, system.Id).Where(Here).OrderBy(n => n.Name, StringComparer.Ordinal))
                 if ((Nodes.RoleOf(node) is { IsRise: true } ? RiseType : Duty(m, node) != null ? TerminalType : null) is { } type) todo.Add((node, type));
         }
+        return Tag(ctx, view, todo);
+    }
+
+    /// <summary>
+    /// Every hosted device on a plan's storey tagged with its height (decision 1532), those tagged there already left; a filter by
+    /// role or type. The same placing as <see cref="TagSystem"/>.
+    /// </summary>
+    public static int TagDevices(ICommandContext ctx, Entity view, string? role = null, string? typeId = null)
+    {
+        var m = ctx.Model;
+        if (view.Str("kind") is not ("plan" or null) || view.Str("storeyId") is not { } storeyId) throw new CommandException("Tag devices tags a plan: open a plan of the storey.");
+        var tagged = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "TAG" && a.Str("viewId") == view.Id).Select(a => a.Str("element")).OfType<string>().ToHashSet();
+        var todo = Nodes.All(m).Where(n => HostedDevices.IsHosted(n) && Spatial.StoreyOf(m, n.Id)?.Id == storeyId && !tagged.Contains(n.Id) && MountText(m, n) != null
+                && (role == null || n.Str("role") == role) && (typeId == null || DeviceTypes.TypeOf(m, n)?.Id == typeId))
+            .OrderBy(n => n.Name, StringComparer.Ordinal).Select(n => (n, DeviceType)).ToList();
+        return Tag(ctx, view, todo);
+    }
+
+    static int Tag(ICommandContext ctx, Entity view, List<(Entity Element, string Type)> todo)
+    {
+        var m = ctx.Model;
         if (todo.Count == 0) return 0;
         var book = DraftingResources.Book(m);
         var mm = (view.NumOrNull("scale") ?? 100) / 1000;
@@ -292,6 +335,22 @@ public static class MepTags
     public static void Register(IModuleRegistry r)
     {
         // A plan's MEP tags in one step: the system's (systemId), else every system's; what has a tag on the view already is left.
+        // How a plan draws the hosted devices above its cut (decision 1535): {viewId, mode: whole | dashed | hidden}.
+        r.Command("setDevicesAbove", "Devices above the cut", (ctx, a) =>
+        {
+            var view = Views.Find(ctx.Model, (string?)a["viewId"] ?? "") ?? throw new CommandException("Which plan? (viewId)");
+            var mode = (string?)a["mode"] ?? "whole";
+            if (!MepPlanInView.AboveModes.Contains(mode)) throw new CommandException("Devices above the cut are drawn whole, dashed or hidden.");
+            var attrs = view.CloneAttrs();
+            if (mode == "whole") attrs.Remove("devicesAbove"); else attrs["devicesAbove"] = mode;
+            ctx.Replace(view.With(attrs: attrs));
+            return null;
+        });
+        r.Command("tagDevices", "Tag devices", (ctx, a) =>
+        {
+            var view = Views.Find(ctx.Model, (string?)a["viewId"] ?? "") ?? throw new CommandException("Which plan? (viewId)");
+            return new JsonObject { ["tagged"] = TagDevices(ctx, view, (string?)a["role"], (string?)a["typeId"]) };
+        });
         r.Command("tagSystem", "Tag system", (ctx, a) =>
         {
             var view = Views.Find(ctx.Model, (string?)a["viewId"] ?? "") ?? throw new CommandException("Which plan? (viewId)");
@@ -319,12 +378,35 @@ public sealed class MepPlanInView : IPlanInView
 {
     public bool Handles(Entity e) => Nodes.IsNode(e);
 
+    /// <summary>A device's MEP subcategory (decision 1534): a light's lighting, an outlet's power, a switch's switching; null for the rest.</summary>
+    public static string? SubOf(Entity e) => Nodes.RoleOf(e)?.IfcClass switch
+    {
+        "IfcLightFixture" => "lighting", "IfcOutlet" => "power", "IfcSwitchingDevice" => "switching", _ => null,
+    };
+
+    /// <summary>How a plan draws devices above its cut plane (decision 1535): whole (the default), dashed as overhead, or not at all.</summary>
+    public static readonly string[] AboveModes = ["whole", "dashed", "hidden"];
+
     public IReadOnlyList<PlanItem> PlanIn(IModelView m, Entity view, Entity e, IReadOnlyList<PlanItem> items)
     {
+        // Visibility / Graphics' MEP subcategories: a device's kind hidden, or the switch legs' arcs and letters.
+        if (VisibilityGraphics.Of(m, view).HiddenSubs(e) is { } subs)
+        {
+            static bool Hidden(JsonNode? n) => n?["hidden"] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+            if (SubOf(e) is { } sub && Hidden(subs[sub])) return [];
+            if (Hidden(subs[SwitchLegs.Sub])) items = items.Where(i => i.Sub != SwitchLegs.Sub).ToList();
+        }
+        // A hosted device above the plan's cut: as the view says (not in a reflected ceiling plan, which looks up at them).
+        if (view.Str("look") != "up" && view.Str("devicesAbove") is "dashed" or "hidden" && HostedDevices.IsHosted(e) && view.Str("storeyId") != null
+            && Nodes.StoreyZ(m, e) + e.Num("elevation") > Lapin.Platform.Views.Range(m, view).Cut + 1e-6)
+        {
+            if (view.Str("devicesAbove") == "hidden") return [];
+            items = items.Select(i => i.Kind is "symbol" or "heavy" ? i with { Style = (i.Style ?? new Lapin.Drawing.LineStyleSpec()) with { Pattern = "dashed" } } : i).ToList();
+        }
         // A reflected ceiling plan (decision 1505) draws what is on or under the ceiling, the wall lights and the switches that
         // switch them (with their legs); outlets, switches with no leg and what stands on a floor are left out.
         if (view.Str("look") == "up" && Nodes.RoleOf(e) is { } role
-            && (role.IfcClass == "IfcOutlet" || e.Str(HostedDevices.FaceKey) == "top" || SwitchLegs.IsSwitch(e) && SwitchLegs.LightsOf(e).Count == 0))
+            && (role.IfcClass == "IfcOutlet" || e.Str(HostedDevices.FaceKey) == "top" || SwitchLegs.IsSwitch(e) && SwitchLegs.LightsOf(e).Count == 0 && SwitchLegs.PartnerOf(e) == null))
             return [];
         if (!items.Any(i => i.Kind == "reach")) return items;
         var system = m.Get(e.Str("systemId") ?? "") is { Class: Systems.Class } s ? s : null;

@@ -27,6 +27,8 @@ public static class Nodes
 
     public static Vec2 Position(Entity e) => new(e.Num("x"), e.Num("y"));
     public static double Rotation(Entity e) => e.Num("rotation") * Math.PI / 180;
+    /// <summary>A node's size: its own, else its device type's (decision 1507), else its role's.</summary>
+    public static Vec3 Size(IModelView m, Entity e, Role role) => DeviceTypes.Size(m, e, role);
     public static Vec3 Size(Entity e, Role role) => new(e.NumOrNull("width") ?? role.Size.X, e.NumOrNull("depth") ?? role.Size.Y, e.NumOrNull("height") ?? role.Size.Z);
     public static double Elevation(Entity e, Role role) => e.NumOrNull("elevation") ?? role.Elevation;
 
@@ -79,7 +81,7 @@ public static class Nodes
         var role = RoleOf(e);
         if (role == null) return new ElementGeometry([], Diagnostics: ["A node needs its role."]);
         var parts = new List<GeometryPart>();
-        var size = Size(e, role);
+        var size = Size(m, e, role);
         if (role.IsRise)
         {
             // The riser: a vertical tube between its bottom and the elevation it goes to.
@@ -93,7 +95,7 @@ public static class Nodes
         else
         {
             // Its schematic volume, turned and raised as the node is.
-            foreach (var piece in Bodies.Of(m, e, role, size)) parts.Add(new GeometryPart(piece.Label, piece.Color, piece.Solid, null, piece.Key));
+            foreach (var piece in DeviceTypes.Body(m, e, role, size) ?? Bodies.Of(m, e, role, size)) parts.Add(new GeometryPart(piece.Label, piece.Color, piece.Solid, null, piece.Key));
             // A stub at each port, so the port shows and a run has something to meet.
             foreach (var p in Ports(m, e))
                 if (Pipes.Tube(p.At, p.At + p.Dir * 0.05, Math.Max(0.008, (p.Port.Size > 0 ? p.Port.Size : 0.02) / 2), 8, "port") is { } stub)
@@ -117,6 +119,12 @@ public static class Nodes
         o.Add(new PlanItem("hit", true, box));
         var up = !role.IsRise || RiseTop(m, e) > ToWorld(m, e, role, Vec3.Zero).Z;
         var choice = MepSymbols.For(m, MepSymbols.KeyOf(role, !up));
+        // A device type's own symbol (drawn with Drafting, Save as symbol) over its set's; else its kind's variant of Lapin's drawing (decision 1507).
+        if (DeviceTypes.SpecOf(m, e) is { } typeSpec)
+        {
+            if ((string?)typeSpec["symbol"] is { Length: > 0 } sid && Symbols.DefOf(m, sid) is { } own) choice = new(choice.Key, choice.Entry, own, "type");
+            else if (choice.Def == null && DeviceTypes.Kind((string?)typeSpec["kind"]) is { } kind) choice = choice with { Entry = choice.Entry with { Coded = kind.Symbol } };
+        }
         // A device on a wall's face (decision 1502): its symbol touches the face and opens into the room, sized on paper round
         // the point on the face, so 1:50 and 1:100 both draw it against the wall. Lapin's drawing is laid with its back (the
         // side towards local +y) on the face (a switch's turned so its lever points into the room); a symbol of the user's own
@@ -218,6 +226,39 @@ public static class Nodes
                 o.Add(new PlanItem("symbol", true, Circle(0.04)));
                 o.Add(new PlanItem("symbol", false, [P(0.028, 0.028), P(0.1, 0.1)]));
                 o.Add(new PlanItem("symbol", false, [P(0.1, 0.1), P(0.14, 0.07)]));
+                break;
+            // Device types' variants (decision 1507), IEC 60617-11 in spirit, drawn on paper as the others.
+            case "outlet2":
+                o.Add(new PlanItem("symbol", true, Circle(0.05)));
+                o.Add(new PlanItem("symbol", false, [P(0, 0.05), P(0, 0.12)]));
+                o.Add(new PlanItem("symbol", false, [P(-0.05, 0.12), P(0.05, 0.12)]));
+                o.Add(new PlanItem("symbol", false, [P(-0.05, 0.095), P(0.05, 0.095)]));
+                break;
+            case "switch2":
+                o.Add(new PlanItem("symbol", true, Circle(0.04)));
+                o.Add(new PlanItem("symbol", false, [P(0.028, 0.028), P(0.1, 0.1)]));
+                o.Add(new PlanItem("symbol", false, [P(0.1, 0.1), P(0.14, 0.07)]));
+                o.Add(new PlanItem("symbol", false, [P(0.072, 0.072), P(0.112, 0.042)]));
+                break;
+            case "dimmer":
+                o.Add(new PlanItem("symbol", true, Circle(0.04)));
+                o.Add(new PlanItem("symbol", false, [P(0.028, 0.028), P(0.1, 0.1)]));
+                o.Add(new PlanItem("symbol", false, [P(0.1, 0.1), P(0.14, 0.07)]));
+                o.Add(new PlanItem("symbol", false, [P(-0.04, -0.04), P(0.04, 0.04)]));
+                break;
+            case "downlight":
+                o.Add(new PlanItem("symbol", true, Circle(0.05)));
+                o.Add(new PlanItem("heavy", true, Circle(0.02)));
+                break;
+            case "linear":
+                o.Add(new PlanItem("symbol", true, [P(-0.15, -0.03), P(0.15, -0.03), P(0.15, 0.03), P(-0.15, 0.03)]));
+                o.Add(new PlanItem("symbol", false, [P(-0.15, 0), P(0.15, 0)]));
+                break;
+            case "wallLight":
+                o.Add(new PlanItem("symbol", true, Circle(0.05)));
+                o.Add(new PlanItem("symbol", false, [P(-0.035, -0.035), P(0.035, 0.035)]));
+                o.Add(new PlanItem("symbol", false, [P(-0.035, 0.035), P(0.035, -0.035)]));
+                o.Add(new PlanItem("symbol", false, [P(-0.07, 0.065), P(0.07, 0.065)]));
                 break;
             case "fan":
                 o.Add(new PlanItem("symbol", true, Circle(Math.Min(w, d))));

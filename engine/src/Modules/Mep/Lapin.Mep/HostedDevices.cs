@@ -47,6 +47,10 @@ public static class HostedDevices
     /// <summary>A device's mount when it has none of its own: a wall device at its role's height, one under a ceiling or on a floor against it.</summary>
     public static double DefaultMount(Role role, string face) => face is "left" or "right" ? role.Elevation : 0;
     public static double Mount(Entity e, Role role) => e.NumOrNull(MountKey) ?? DefaultMount(role, e.Str(FaceKey) ?? "left");
+    /// <summary>The mount: its own, else its device type's (decision 1507), else its role's.</summary>
+    public static double Mount(IModelView m, Entity e, Role role) => e.NumOrNull(MountKey) ?? DeviceTypes.Mount(m, e) ?? DefaultMount(role, e.Str(FaceKey) ?? "left");
+    /// <summary>What its height is measured from: its own, else its type's, else the finished floor.</summary>
+    public static string MountFrom(IModelView m, Entity e) => e.Str(FromKey) ?? DeviceTypes.MountFrom(m, e) ?? "floor";
 
     // ─── Finding a host ─────────────────────────────────────────────────────
 
@@ -128,11 +132,11 @@ public static class HostedDevices
     /// ceiling over it, any other on the wall face within reach), <c>wall</c>, <c>ceiling</c>, <c>floor</c>, or a host's id
     /// (with <paramref name="face"/> for its side); <c>none</c> or nothing found: unhosted. False when nothing hosts it.
     /// </summary>
-    public static bool Host(IModelView m, JsonObject attrs, Role role, string storeyId, Vec2 p, string? kind, string? face)
+    public static bool Host(IModelView m, JsonObject attrs, Role role, string storeyId, Vec2 p, string? kind, string? face, string? mounting = null)
     {
         kind ??= "auto";
         if (kind == "none") return false;
-        if (kind == "auto") kind = CeilingRoles.Contains(role.Id) ? "ceiling" : "wall";
+        if (kind == "auto") kind = mounting ?? (CeilingRoles.Contains(role.Id) ? "ceiling" : "wall");
         if (m.Get(kind) is { } given)
         {
             if (given.Class == IfcClass.Wall)
@@ -188,9 +192,9 @@ public static class HostedDevices
     public static (double X, double Y, double Rotation, double Elevation)? Placed(IModelView m, Entity e)
     {
         if (Nodes.RoleOf(e) is not { } role || m.Get(e.Str(HostKey) ?? "") is not { } host) return null;
-        var size = Nodes.Size(e, role);
+        var size = Nodes.Size(m, e, role);
         var storeyZ = Nodes.StoreyZ(m, e);
-        var mount = Mount(e, role);
+        var mount = Mount(m, e, role);
         if (host.Class == IfcClass.Wall && OnWall(e))
         {
             if (Walls.Section(m, host).Count == 0) return null;
@@ -200,7 +204,7 @@ public static class HostedDevices
             var n = left ? f.Left : -f.Left;
             var at = f.Start + f.Dir * along + f.Left * (left ? f.YMax : f.YMin) + n * (size.Y / 2 + e.Num(FaceOffsetKey));
             var rotation = ((Math.Atan2(n.X, -n.Y) * 180 / Math.PI) % 360 + 360) % 360;
-            var reference = e.Str(FromKey) == "level" ? storeyZ : FinishedFloor(m, Spatial.StoreyOf(m, e.Id)?.Id, at);
+            var reference = MountFrom(m, e) == "level" ? storeyZ : FinishedFloor(m, Spatial.StoreyOf(m, e.Id)?.Id, at);
             var bottom = reference + mount - (e.Str(AtKey) == "bottom" ? 0 : size.Z / 2);
             return (at.X, at.Y, rotation, bottom - storeyZ);
         }
@@ -239,7 +243,7 @@ public static class HostedDevices
         var storeyId = Spatial.StoreyOf(m, e.Id)?.Id;
         var host = m.Get(e.Str(HostKey) ?? "");
         var role = Nodes.RoleOf(e)!;
-        var size = Nodes.Size(e, role);
+        var size = Nodes.Size(m, e, role);
         if (host == null) { ctx.Replace(e.With(attrs: Unhosted(e))); return; }
         var sameStorey = Spatial.StoreyOf(m, host.Id)?.Id == storeyId;
         if (host.Class == IfcClass.Wall && OnWall(e))
@@ -321,11 +325,13 @@ sealed class HostedDeviceFollowers : ICommandFollowUp, IDeletionFollowers, ISpli
                 // A height given as an elevation (Properties, a profile's grip): the mount moves by as much.
                 var e2 = ctx.Model.Get(e.Id)!;
                 if (c.Before.NumOrNull("elevation") is { } was && e2.NumOrNull("elevation") is { } now && Math.Abs(was - now) > 1e-9
-                    && c.Before.NumOrNull(HostedDevices.MountKey) == e2.NumOrNull(HostedDevices.MountKey) && Nodes.RoleOf(e2) is { } role)
+                    && c.Before.NumOrNull(HostedDevices.MountKey) == e2.NumOrNull(HostedDevices.MountKey) && Nodes.RoleOf(e2) is { } role
+                    // Not where its host puts it (a command that settled it, as a type's change does, wrote it there itself).
+                    && HostedDevices.Placed(ctx.Model, e2) is { } placed && Math.Abs(placed.Elevation - now) > 1e-9)
                 {
                     var a = e2.CloneAttrs();
                     var under = e2.Str(HostedDevices.FaceKey) == "under";
-                    a[HostedDevices.MountKey] = Math.Round(HostedDevices.Mount(e2, role) + (under ? was - now : now - was), 9);
+                    a[HostedDevices.MountKey] = Math.Round(HostedDevices.Mount(ctx.Model, e2, role) + (under ? was - now : now - was), 9);
                     ctx.Replace(e2.With(attrs: a));
                 }
             }
@@ -379,6 +385,12 @@ sealed class HostedDeviceFollowers : ICommandFollowUp, IDeletionFollowers, ISpli
                 e = e.With(attrs: HostedDevices.Unhosted(e));
                 ctx.Replace(e);
             }
+            // A two-way partner deleted: the switch lets go of it.
+            if (SwitchLegs.PartnerOf(e) is { } partner && deleting.Contains(partner))
+            {
+                e = e.With(attrs: SwitchLegs.Unpaired(e));
+                ctx.Replace(e);
+            }
             // A light deleted is out of its switch's leg.
             if (SwitchLegs.LightsOf(e) is { Count: > 0 } lights && lights.Any(deleting.Contains))
                 ctx.Replace(e.With(attrs: SwitchLegs.WithLights(e, [.. lights.Where(l => !deleting.Contains(l))])));
@@ -411,6 +423,12 @@ sealed class HostedDeviceFollowers : ICommandFollowUp, IDeletionFollowers, ISpli
             var a = c.CloneAttrs();
             var changed = false;
             if (c.Str(HostedDevices.HostKey) is { } h && copies.TryGetValue(h, out var hostCopy)) { a[HostedDevices.HostKey] = hostCopy; changed = true; }
+            if (SwitchLegs.PartnerOf(c) is { } partner)
+            {
+                // A two-way partner copied too pairs with the copy; else the copy is a switch of its own.
+                if (copies.TryGetValue(partner, out var pc)) a[SwitchLegs.PartnerKey] = pc; else a.Remove(SwitchLegs.PartnerKey);
+                changed = true;
+            }
             if (SwitchLegs.LightsOf(c) is { Count: > 0 } lights && lights.Any(copies.ContainsKey))
             {
                 a = SwitchLegs.WithLights(c.With(attrs: a), [.. lights.Select(l => copies.TryGetValue(l, out var lc) ? lc : l)]);
@@ -428,7 +446,7 @@ sealed class HostedDeviceFollowers : ICommandFollowUp, IDeletionFollowers, ISpli
         if (Nodes.RoleOf(e) is not { } role) return false;
         var a = e.CloneAttrs();
         var under = e.Str(HostedDevices.FaceKey) == "under";
-        a[HostedDevices.MountKey] = Math.Round(HostedDevices.Mount(e, role) + (under ? -dz : dz), 9);
+        a[HostedDevices.MountKey] = Math.Round(HostedDevices.Mount(ctx.Model, e, role) + (under ? -dz : dz), 9);
         ctx.Replace(e.With(attrs: a));
         return true;
     }
@@ -446,10 +464,10 @@ sealed class DeviceRecesses : IProvisionOpenings
         var o = new List<ProvisionOpening>();
         foreach (var e in Nodes.All(m))
         {
-            if (!HostedDevices.IsHosted(e) || !HostedDevices.OnWall(e) || !e.Bool(HostedDevices.RecessKey) || e.Str("phaseDemolished") != null) continue;
+            if (!HostedDevices.IsHosted(e) || !HostedDevices.OnWall(e) || !DeviceTypes.Recess(m, e) || e.Str("phaseDemolished") != null) continue;
             if (m.Get(e.Str(HostedDevices.HostKey)!) is not { Class: IfcClass.Wall } wall || (host != null && wall.Id != host.Id)) continue;
             if (Nodes.RoleOf(e) is not { } role || Walls.Section(m, wall).Count == 0) continue;
-            var size = Nodes.Size(e, role);
+            var size = Nodes.Size(m, e, role);
             var along = Math.Clamp(e.Num(HostedDevices.AlongKey), 0, PathCurve.Of(wall).Length);
             var f = Openings.FrameOf(m, wall, along);
             var left = e.Str(HostedDevices.FaceKey) == "left";
