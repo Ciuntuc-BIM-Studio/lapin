@@ -1,6 +1,18 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // DXF export profiles (forum topic 361, decisions 1510–1514).
+  "DXF profile": "DXF-profil",
+  "Lapin (classic)": "Lapin (klassisk)",
+  "Clean plot": "Ren plott",
+  "Consultant coordination": "Samordning med konsulter",
+  "Fabrication": "Tillverkning",
+  "BIM round-trip": "BIM tur och retur",
+  "As Lapin has always written DXF.": "Som Lapin alltid har skrivit DXF.",
+  "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Plottar efter lagren (färger och linjetjocklekar ByLayer för en CTB), skrafferingar som HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH.": "Ett lager per elementtyp, anteckningar för sig, skrafferingar som HATCH.",
+  "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Bara modellens linjer i 1:1: inga anteckningar, texter, skrafferingar eller fyllningar.",
+  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Lager efter IFC-klass, skrafferingar som HATCH, och varje elements IFC-klass, typ och GlobalId som XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "Stål-NDP",
   "Timber NDPs": "Trä-NDP",

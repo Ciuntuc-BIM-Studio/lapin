@@ -38,6 +38,11 @@ public sealed class Pen(string layer, string? stroke, double width, string? fill
     public string? Viewport { get; set; }
     /// <summary>On a sheet, the DXF block the pen belongs to (a title block's, decision 340); null: none. Only DXF reads it.</summary>
     public string? Block { get; set; }
+    /// <summary>
+    /// What the pen draws for, kept only when a DXF write asks (<see cref="Pens.Options.Sources"/>, decision 1510): the IFC class of
+    /// its lines and, when elements are kept apart, the element; null: a pen of a view's own marks or of a drawing made without it.
+    /// </summary>
+    public PenSource? Source { get; set; }
 
     public JsonObject ToJson()
     {
@@ -51,6 +56,16 @@ public sealed class Pen(string layer, string? stroke, double width, string? fill
         if (Loops.Count > 0) o["loops"] = new JsonArray(Loops.Select(l => (JsonNode)new JsonArray(l.SelectMany(p => new[] { p.X, p.Y }).Select(v => (JsonNode)Math.Round(v, 5)).ToArray())).ToArray());
         return o;
     }
+}
+
+/// <summary>
+/// What a pen's lines belong to, for a DXF write's layer map and metadata (forum topic 361, decisions 1510–1512): the element
+/// (its id, which is its GlobalId; null when pens were kept apart only by class) and its IFC class. The screen, PDF and SVG never see it.
+/// </summary>
+public sealed record PenSource(string? Element, string Class)
+{
+    /// <summary>The Visibility / Graphics category of the class (walls, doors…); null when it has none.</summary>
+    public string? Category => LineStyles.CategoryOf(Class);
 }
 
 /// <summary>
@@ -295,7 +310,7 @@ public static class Turning
     {
         if (radians == 0) return pen;
         var deg = radians * 180 / Math.PI;
-        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = pen.Clip };
+        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = pen.Clip, Source = pen.Source };
         o.Segments.AddRange(pen.Segments.Select(s => (Turn(s.A, radians), Turn(s.B, radians))));
         o.Curves.AddRange(pen.Curves.Select(c => c.Map(p => Turn(p, radians))));
         o.Paths.AddRange(pen.Paths.Select(x => x.Map(p => Turn(p, radians))).OfType<PenPath>());
@@ -370,7 +385,22 @@ public static class Pens
     public sealed record Options(double Scale = 100, bool HiddenLines = true, LineStyles.Resolver? LineStyle = null,
         IReadOnlyDictionary<string, CategoryGraphics>? Categories = null, IReadOnlyList<HatchPattern>? Patterns = null, int MaxHatchSegments = 60_000,
         IReadOnlyDictionary<string, string>? ElementColors = null, LineStyles.PenTable? Table = null, IReadOnlyList<LineTypeDef>? LineTypes = null,
-        double MinHatchSpacing = HatchScale.DefaultMinSpacing, double TextHeight = 2.5, DiagramLines? Diagram = null);
+        double MinHatchSpacing = HatchScale.DefaultMinSpacing, double TextHeight = 2.5, DiagramLines? Diagram = null)
+    {
+        /// <summary>
+        /// Whether pens are kept apart by what they draw (decision 1510), for a DXF write's layer map: <see cref="SourceLevel.None"/>
+        /// (the screen, PDF, SVG and a classic DXF: pens by style alone), by IFC class, or by element (for metadata).
+        /// </summary>
+        public SourceLevel Sources { get; init; } = SourceLevel.None;
+        /// <summary>
+        /// Whether the materials' hatches and solid fills carry a <see cref="PenHatch"/> (decision 1511), so a DXF writes each one whose
+        /// boundary checks out as one HATCH; the strokes drawn are the same either way.
+        /// </summary>
+        public bool NativeHatches { get; init; }
+    }
+
+    /// <summary>How far pens are kept apart by what they draw (<see cref="Options.Sources"/>).</summary>
+    public enum SourceLevel { None, Class, Element }
 
     /// <summary>
     /// A diagram drawing's cut and seen lines (decision 885): the colour and weight they take where nothing more particular gives
@@ -406,6 +436,15 @@ public static class Pens
     {
         var pens = new Dictionary<string, Pen>();
         Pen Get(string key, Func<Pen> make) => pens.TryGetValue(key, out var p) ? p : pens[key] = make();
+        // Kept apart by what the pen draws when a DXF write asks (decision 1510): its class, and its element for metadata.
+        Pen Of(string key, string? element, string? cls, Func<Pen> make)
+        {
+            if (o.Sources == SourceLevel.None || cls == null) return Get(key, make);
+            var el = o.Sources == SourceLevel.Element ? element : null;
+            var pen = Get($"{key}|src:{cls}|{el}", make);
+            pen.Source ??= new PenSource(el, cls);
+            return pen;
+        }
         CategoryGraphics? Cat(string cls) => LineStyles.CategoryOf(cls) is { } c && o.Categories != null && o.Categories.TryGetValue(c, out var g) ? g : null;
         string DashKey(double[]? dash) => dash == null ? "" : string.Join(" ", dash);
 
@@ -420,8 +459,9 @@ public static class Pens
             // A view filter's own fill (stage 5) over its colour for the element's lines, paled.
             var fill = (look?.FilterFill != true && o.ElementColors?.GetValueOrDefault(p.Element) is { } ec ? Pale(ec) : null) ?? (keeps ? null : Cat(p.Class)?.FillColor) ?? (m != null && m.Fills.TryGetValue(i, out var f) ? f : null);
             if (fill == null) continue;
-            var pen = Get("fill:" + fill, () => new Pen(PenLayer.Fill, null, 0, fill, null));
+            var pen = Of("fill:" + fill, p.Element, p.Class, () => new Pen(PenLayer.Fill, null, 0, fill, null));
             pen.Loops.AddRange(p.Loops);
+            if (o.NativeHatches) Native(pen, null, p.Loops);
         }
 
         // The fills of elements' own 2D (an IFC file's annotation fill areas): their colour, under the category's and a module's.
@@ -429,7 +469,7 @@ public static class Pens
         {
             var fill = (o.ElementColors?.GetValueOrDefault(f.Element) is { } ec ? Pale(ec) : null) ?? Cat(f.Class)?.FillColor ?? f.Color;
             if (fill == null || Cat(f.Class)?.Hidden == true) continue;
-            Get("fill:" + fill, () => new Pen(PenLayer.Fill, null, 0, fill, null)).Loops.AddRange(f.Loops);
+            Of("fill:" + fill, f.Element, f.Class, () => new Pen(PenLayer.Fill, null, 0, fill, null)).Loops.AddRange(f.Loops);
         }
 
         // Hatches: the materials', unless the category lays its own over the cut (and then no background hatch either).
@@ -442,7 +482,7 @@ public static class Pens
             for (var i = 0; i < d.Cuts.Count; i++)
                 if (Cat(d.Cuts[i].Class)?.CutHatch is { } ch && !(m?.Hatches.Any(h => ReferenceEquals(h.Loops, d.Cuts[i].Loops)) ?? false)
                     && !(m != null && m.Graphics.TryGetValue(i, out var kg) && kg.KeepsHatch))
-                    hatches.Add(new MaterialHatch(d.Cuts[i].Loops, ch, 1, null, d.Cuts[i].Class));
+                    hatches.Add(new MaterialHatch(d.Cuts[i].Loops, ch, 1, null, d.Cuts[i].Class) { Element = d.Cuts[i].Element });
         }
         var budget = o.MaxHatchSegments;
         var batts = Batts(hatches, o, budget);
@@ -470,7 +510,7 @@ public static class Pens
                 if (batt.Count > Math.Max(0, budget)) batt = batt.GetRange(0, Math.Max(0, budget));
                 budget -= batt.Count;
                 var bw = WidthOf(h.Pen);
-                Get($"{prefix}:{color}:{bw}:{DashKey(dash)}", () => new Pen(PenLayer.Hatch, color, bw, null, dash)).Segments.AddRange(batt.Select(s => (s.A, s.B)));
+                Of($"{prefix}:{color}:{bw}:{DashKey(dash)}", h.Element, h.Class, () => new Pen(PenLayer.Hatch, color, bw, null, dash)).Segments.AddRange(batt.Select(s => (s.A, s.B)));
                 continue;
             }
             if (pattern.Solid)
@@ -479,7 +519,9 @@ public static class Pens
                 // a hatch colour the material gives over all of them (decision 678).
                 var solid = look?.HatchColor != null || bg?.HatchColor != null ? color : ((look?.KeepsFill == true ? null : Cat(h.Class)?.FillColor) ?? h.Fill ?? category);
                 if (look != null && look.HatchColor == null && bg?.HatchColor == null) solid = ResolvedMaterial.Ink(solid, look.Halftone, look.HatchOpacity);
-                Get($"{(h.Background ? "solidbg" : "solid")}:" + solid, () => new Pen(PenLayer.Hatch, null, 0, solid, null)).Loops.AddRange(h.Loops);
+                var sp = Of($"{(h.Background ? "solidbg" : "solid")}:" + solid, h.Element, h.Class, () => new Pen(PenLayer.Hatch, null, 0, solid, null));
+                sp.Loops.AddRange(h.Loops);
+                if (o.NativeHatches) Native(sp, null, h.Loops);
                 continue;
             }
             // Paper patterns are paper millimetres at 1:1 (at 1:scale a millimetre is scale/1000 m), model ones the object's
@@ -488,7 +530,10 @@ public static class Pens
             var (segs, _) = HatchFill.Segments(h.Loops.Select(l => (IReadOnlyList<Vec2>)l).ToList(), pattern, laid);
             budget -= segs.Count;
             var width = WidthOf(h.Pen);
-            Get($"{prefix}:{color}:{width}:{DashKey(dash)}", () => new Pen(PenLayer.Hatch, color, width, null, dash)).Segments.AddRange(segs.Select(s => (s.A, s.B)));
+            var hp = Of($"{prefix}:{color}:{width}:{DashKey(dash)}", h.Element, h.Class, () => new Pen(PenLayer.Hatch, color, width, null, dash));
+            var strokes = segs.Select(s => (s.A, s.B)).ToList();
+            hp.Segments.AddRange(strokes);
+            if (o.NativeHatches && strokes.Count > 0) Native(hp, (pattern, laid, strokes), h.Loops);
         }
 
         var separations = Separations(d);
@@ -531,19 +576,19 @@ public static class Pens
                 case LineRole.Hidden:
                 {
                     var c = color ?? "#666666"; var w = styled?.WidthMm ?? Default.Hidden; var dash = styled?.Dash ?? Dashes.Of("hidden");
-                    pen = Get(Key($"hidden:{c}:{w}:{DashKey(dash)}"), () => new Pen(PenLayer.Hidden, c, w, null, Dash(dash)));
+                    pen = Of(Key($"hidden:{c}:{w}:{DashKey(dash)}"), l.Element, l.Class, () => new Pen(PenLayer.Hidden, c, w, null, Dash(dash)));
                     break;
                 }
                 case LineRole.Overhead:
                 {
                     var c = color ?? "#888888"; var w = styled?.WidthMm ?? Default.Seen * 0.7; var dash = styled?.Dash ?? [2, 1];
-                    pen = Get(Key($"overhead:{c}:{w}:{DashKey(dash)}"), () => new Pen(PenLayer.Overhead, c, w, null, Dash(dash)));
+                    pen = Of(Key($"overhead:{c}:{w}:{DashKey(dash)}"), l.Element, l.Class, () => new Pen(PenLayer.Overhead, c, w, null, Dash(dash)));
                     break;
                 }
                 case LineRole.Beyond:
                 {
                     var c = color ?? "#9ca3af"; var w = styled?.WidthMm ?? Default.Hatch; var dash = styled?.Dash;
-                    pen = Get(Key($"beyond:{c}:{w}:{DashKey(dash)}"), () => new Pen(PenLayer.Beyond, c, w, null, Dash(dash is { Length: > 0 } ? dash : null)));
+                    pen = Of(Key($"beyond:{c}:{w}:{DashKey(dash)}"), l.Element, l.Class, () => new Pen(PenLayer.Beyond, c, w, null, Dash(dash is { Length: > 0 } ? dash : null)));
                     break;
                 }
                 default:
@@ -553,7 +598,7 @@ public static class Pens
                     var w = styled?.WidthMm ?? (WeightMm(g?.LineWeight) is { } mm ? (separation ? SeenWeight(mm) : cut ? mm : SeenWeight(mm))
                         : o.Diagram is { } dw ? (cut && !separation ? dw.CutWidth : dw.SeenWidth) : separation ? Separation : cut ? Default.Cut : Default.Seen);
                     var dash = styled?.Dash is { Length: > 0 } sd ? sd : null;
-                    pen = Get(Key($"{(cut ? "cut" : "seen")}:{c}:{w}:{DashKey(dash)}"), () => new Pen(cut ? PenLayer.Cut : PenLayer.Seen, c, w, null, Dash(dash)));
+                    pen = Of(Key($"{(cut ? "cut" : "seen")}:{c}:{w}:{DashKey(dash)}"), l.Element, l.Class, () => new Pen(cut ? PenLayer.Cut : PenLayer.Seen, c, w, null, Dash(dash)));
                     break;
                 }
             }
@@ -570,11 +615,25 @@ public static class Pens
             if (Cat(t.Class)?.Hidden == true) continue;
             var c = o.ElementColors?.GetValueOrDefault(t.Element) ?? Cat(t.Class)?.LineColor ?? t.Color ?? "#000000";
             var mm = t.Height is { } h && h > 0 ? h * 1000 / o.Scale : o.TextHeight;
-            Get("text:" + c, () => new Pen("TEXT", c, 0, null, null)).Texts.Add(new PenText(t.At, t.Text, Math.Round(mm, 3), t.Angle, "start", "bottom"));
+            Of("text:" + c, t.Element, t.Class, () => new Pen("TEXT", c, 0, null, null)).Texts.Add(new PenText(t.At, t.Text, Math.Round(mm, 3), t.Angle, "start", "bottom"));
         }
         if (m != null && m.Membranes.Count > 0)
             Get("membrane", () => new Pen(PenLayer.Membrane, "#000000", Default.Membrane, null, Dashes.Of("dashed"))).Segments.AddRange(m.Membranes);
         return Ordered(pens);
+    }
+
+    /// <summary>
+    /// A material's hatch or a cut's solid fill kept for DXF as one HATCH (decision 1511): a pattern laid as drawn (<paramref name="laid"/>,
+    /// its strokes those just added to the pen) or, without one, a solid fill of <paramref name="loops"/>. A loop that is not a
+    /// closed, simple, non-empty polygon (<see cref="HatchBoundary.Valid"/>) keeps the hatch as its strokes (or triangles) instead.
+    /// Tiles and batts are not DXF patterns: <see cref="PenHatch.Laid"/> gives none, so they stay lines.
+    /// </summary>
+    static void Native(Pen pen, (HatchPattern Pattern, HatchOptions Laid, List<(Vec2 A, Vec2 B)> Strokes)? laid, IReadOnlyList<Vec2[]> loops)
+    {
+        if (loops.Count == 0 || !loops.All(l => HatchBoundary.Valid(l))) return;
+        var boundary = PenHatch.Straight(loops);
+        if (laid is { } x) { if (PenHatch.Laid(x.Pattern, x.Laid, boundary, x.Strokes) is { } ph) pen.Hatches.Add(ph); }
+        else pen.Hatches.Add(PenHatch.Filled(boundary, [.. loops]));
     }
 
     /// <summary>

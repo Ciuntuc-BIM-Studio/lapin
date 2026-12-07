@@ -8,7 +8,9 @@ composite walls, floors and roofs grouped with their components on their own lay
 separate layers; ByLayer or ByEntity pens; saved export profiles (Clean plot, Consultant coordination, Fabrication, BIM
 round-trip); opt-in XDATA (IFC class, type, GlobalId, object id); later, an import that reads these signals back.
 
-This plan says, for each proposal, what Lapin already does, what is missing, and how to build it. No product code yet.
+This plan says, for each proposal, what Lapin already does, what is missing, and how to build it.
+
+**Status (07.12.2026, decisions 1510–1514).** Done: D1 (pens kept apart by class or element for a DXF write, `PenSource`), D2's resolver, map format, built-in presets and ISO 13567 checks (`DxfLayers`, `dxf-presets.json`; the project's own maps and profiles through `view.dxfStandards`, no editor in Manage yet), D3's profiles for plans and sheets (`export.dxf {profile}`, the DXF buttons' menus; not yet in publish sets and CDE issues), D4 for the materials' cut hatches and cut fills (surface, floor and finish hatches still lines), D7 (XDATA `LAPIN`, read back by `DxfReader`). Left: the map editor and `.lapinmapping` `dxf-layers`, D5, D6, D8, profiles in publish sets and CDE issues.
 
 ## 1. What exists today
 

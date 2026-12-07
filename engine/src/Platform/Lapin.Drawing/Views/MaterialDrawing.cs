@@ -24,6 +24,9 @@ public sealed record MaterialHatch(IReadOnlyList<Vec2[]> Loops, string Pattern, 
     /// </summary>
     public (string Key, string Element, bool Own)? Join { get; init; }
 
+    /// <summary>The element whose band this hatch fills (null: not known); only a DXF write that keeps elements apart reads it (decision 1510).</summary>
+    public string? Element { get; init; }
+
     /// <summary>Whether this hatch's band goes on into <paramref name="other"/>'s (the drawing draws no line between them).</summary>
     public bool Joins(MaterialHatch other) => Join is { } a && other.Join is { } b && a.Key == b.Key && (a.Own || a.Element != b.Element);
 
@@ -330,13 +333,13 @@ public static class MaterialDrawing
                 var bgAngle = bg.HatchAngle ?? 0;
                 o.Hatches.Add((mine is { } bo
                     ? new MaterialHatch(p.Loops, bh, bgScale, null, p.Class, (bo.Angle ?? 0) + bgAngle, bo.Origin)
-                    : MaterialHatch.Aligned(p.Loops, bh, bgScale, null, p.Class, bgAngle, g.HatchAlign, g.HatchFace, faceWay, eo)) with { Fill = g.Fill, Look = g, Background = true, Axis = axis?.Axis, Join = join });
+                    : MaterialHatch.Aligned(p.Loops, bh, bgScale, null, p.Class, bgAngle, g.HatchAlign, g.HatchFace, faceWay, eo)) with { Fill = g.Fill, Look = g, Background = true, Axis = axis?.Axis, Join = join, Element = p.Element });
             }
             if (g.Hatch == null) continue;
             var look = g.Flex ? g : null;
             if (mine is { } own)
-                o.Hatches.Add(new MaterialHatch(p.Loops, g.Hatch, g.HatchScale, g.HatchPen, p.Class, (own.Angle ?? 0) + g.HatchAngle, own.Origin, g.Fill, look, Units: g.HatchUnits) { Axis = axis?.Axis, Join = join });
-            else o.Hatches.Add(MaterialHatch.Aligned(p.Loops, g.Hatch, g.HatchScale, g.HatchPen, p.Class, g.HatchAngle, g.HatchAlign, g.HatchFace, faceWay, eo) with { Fill = g.Fill, Look = look, Units = g.HatchUnits, Axis = axis?.Axis, Join = join });
+                o.Hatches.Add(new MaterialHatch(p.Loops, g.Hatch, g.HatchScale, g.HatchPen, p.Class, (own.Angle ?? 0) + g.HatchAngle, own.Origin, g.Fill, look, Units: g.HatchUnits) { Axis = axis?.Axis, Join = join, Element = p.Element });
+            else o.Hatches.Add(MaterialHatch.Aligned(p.Loops, g.Hatch, g.HatchScale, g.HatchPen, p.Class, g.HatchAngle, g.HatchAlign, g.HatchFace, faceWay, eo) with { Fill = g.Fill, Look = look, Units = g.HatchUnits, Axis = axis?.Axis, Join = join, Element = p.Element });
         }
 
         // Edges of every band, by join key.

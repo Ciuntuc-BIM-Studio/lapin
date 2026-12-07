@@ -11,6 +11,18 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // DXF export profiles (forum topic 361, decisions 1510–1514).
+  "DXF profile": "DXF profilis",
+  "Lapin (classic)": "Lapin (klasikinis)",
+  "Clean plot": "Švarus spausdinimas",
+  "Consultant coordination": "Derinimas su konsultantais",
+  "Fabrication": "Gamyba",
+  "BIM round-trip": "BIM mainai pirmyn ir atgal",
+  "As Lapin has always written DXF.": "Kaip Lapin visada rašė DXF.",
+  "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Spausdinama pagal sluoksnius (spalvos ir storiai ByLayer CTB lentelei), užbrūkšniavimai kaip HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH.": "Po sluoksnį kiekvienai elementų rūšiai, anotacijos atskirai, užbrūkšniavimai kaip HATCH.",
+  "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Tik modelio linijos 1:1: be anotacijų, tekstų, užbrūkšniavimų ir užpildų.",
+  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Sluoksniai pagal IFC klasę, užbrūkšniavimai kaip HATCH, o kiekvieno elemento IFC klasė, tipas ir GlobalId kaip XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "Plieno NDP",
   "Timber NDPs": "Medienos NDP",

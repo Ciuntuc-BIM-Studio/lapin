@@ -23184,6 +23184,36 @@ export const scenes = [
       await t.shot('issue-references', { of: '.dialog .cde-sheets', pad: 6 });
       await t.page.locator('.dialog-head button[title=Close]').click(); await t.wait(300);
     },
+  },  {
+    // DXF export profiles (forum topic 361, decisions 1510–1514): the plan's DXF menu with its profiles, the engine listing Lapin's
+    // five (classic first) and writing a coordination file with the walls on their own layer and the brick hatch as HATCH.
+    id: 'dxf-export-profiles',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      const s = await t.storey();
+      const list = await t.page.evaluate(async () => (await import('/src/engine/session.ts')).query('export.dxfProfiles'));
+      t.expect(list?.profiles?.[0]?.id === 'classic' && list.profiles.length >= 5, 'Lapin lists its DXF profiles, classic first');
+      const layers = await t.page.evaluate(async (id) => {
+        const { engine } = await import('/src/engine/session.ts');
+        const r = await engine.call('export.dxf', { id, profile: 'coordination' });
+        const text = typeof r?.data === 'string' ? atob(r.data) : '';
+        return { walls: text.includes('\n  8\nWalls\n'), hatch: text.includes('\nHATCH\n') };
+      }, `plan:${s}`);
+      t.expect(layers.walls, 'the coordination profile puts the walls on the Walls layer');
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true });
+      await t.wait(1200);
+      await t.fit();
+      await t.until(async () => (await t.page.locator('[data-testid=plan-export-dxf]').count()) > 0, 'the plan\'s DXF button');
+      await t.page.locator('[data-testid=plan-export-dxf]').first().click();
+      await t.until(async () => (await t.page.locator('.context-menu .context-item', { hasText: 'DXF profile' }).count()) > 0, 'the DXF menu offers DXF profile');
+      await t.page.locator('.context-menu .context-item', { hasText: 'DXF profile' }).first().click();
+      await t.until(async () => (await t.page.locator('.context-sub .context-item').count()) >= 5, 'its submenu lists the profiles');
+      await t.wait(300);
+      await t.shot('dxf-export-profiles', { clip: await t.page.evaluate(() => { const m = document.querySelector('.context-menu'); const sub = document.querySelector('.context-sub'); const a = (m ?? document.body).getBoundingClientRect(); const b = (sub ?? m ?? document.body).getBoundingClientRect(); const x = Math.max(0, Math.min(a.left, b.left) - 40), y = Math.max(0, Math.min(a.top, b.top) - 40); return { x, y, width: Math.min(window.innerWidth - x, Math.max(a.right, b.right) - x + 40), height: Math.min(window.innerHeight - y, Math.max(a.bottom, b.bottom) - y + 40) }; }) });
+      await t.page.keyboard.press('Escape');
+    },
   },
 ];
 

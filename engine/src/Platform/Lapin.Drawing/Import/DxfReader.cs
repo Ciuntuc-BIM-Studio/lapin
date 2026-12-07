@@ -33,6 +33,11 @@ public abstract record DxfEntity
     public int Aci { get; init; } = 256;
     public int? TrueColor { get; init; }
     public string? LineType { get; init; }
+    /// <summary>
+    /// The entity's extended data (group 1001 and what follows it) by application name: its strings (1000) and other values as
+    /// text, the control strings (1002 braces) left out; null when it has none. Lapin's own is under <c>LAPIN</c> (decision 1513).
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? XData { get; init; }
 
     public bool ByLayer => Aci == 256 && TrueColor == null;
     public bool ByBlock => Aci == 0 && TrueColor == null;
@@ -656,7 +661,21 @@ public static class DxfReader
         Aci = Int(r, 62) ?? 256,
         TrueColor = Int(r, 420),
         LineType = Str(r, 6),
+        XData = XDataOf(r),
     };
+
+    static Dictionary<string, IReadOnlyList<string>>? XDataOf(Raw r)
+    {
+        Dictionary<string, IReadOnlyList<string>>? o = null;
+        List<string>? into = null;
+        foreach (var p in r.Pairs)
+        {
+            if (p.Code == 1001) { o ??= new(StringComparer.OrdinalIgnoreCase); o[p.Value.Trim()] = into = []; continue; }
+            if (into == null || p.Code < 1000 || p.Code == 1002) continue;
+            into.Add(p.Value);
+        }
+        return o;
+    }
 
     static DxfText? Text(Raw r)
     {

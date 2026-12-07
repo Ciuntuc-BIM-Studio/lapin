@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
 import { Compass, FileDown, Footprints, Layers, Maximize, MousePointer2, PenLine, RotateCw } from 'lucide-react';
 import { openContextMenu } from '../shell/ContextMenu';
+import { currentDxfProfile, dxfProfiles, profileArg, profileItems } from './dxfProfiles';
 import { selectionItems } from '../shell/selectionMenu';
 import { viewHideItems } from '../shell/viewHideMenu';
 import { regionOf, viewSheetItems } from '../shell/browserFind';
@@ -1518,18 +1519,27 @@ export function PlanView() {
         )}
         <button type="button" className="icon" title="Fit the model (ZE: everything)" onClick={fitModel}><Maximize size={14} /></button>
         {storey && <button type="button" className="icon" data-testid="plan-export-dxf" title="Export the plan as DXF: in the plan's, the base point's or the map's coordinates"
-          onClick={(e) => {
+          onClick={async (e) => {
             const r = e.currentTarget.getBoundingClientRect();
             const id = ownPlan ?? `plan:${storey.id}`;
             // The view's own name (a named plan, a site plan); the storey's for the storey's plan (filming, decision 1154).
             const name = planFileName(ownPlan ? nodes.get(ownPlan)?.name : null, storey.name, 'dxf');
-            const run = (coords: 'internal' | 'project' | 'map') => void exportFile('export.dxf', { id, coords }, name, 'dxf');
+            // The export profile last chosen (forum topic 361, decision 1512): its layers, colours, hatches and metadata.
+            const profiles = await dxfProfiles();
             const loc = useLocation.getState().loc;
-            openContextMenu(r.left, r.bottom + 4, [
-              { label: oriented ? 'In the plan’s coordinates, turned as it shows (mm)' : 'In the plan’s coordinates (mm)', onSelect: () => run('internal') },
-              { label: 'From the project base point (mm)', onSelect: () => run('project') },
-              { label: 'In map coordinates (E, N in metres)', disabled: !surveyPoint(loc), onSelect: () => run('map') },
-            ]);
+            // Choosing a profile in its submenu keeps it and opens the menu again, to choose the coordinates.
+            const show = (profile: string) => {
+              const run = (coords: 'internal' | 'project' | 'map') => void exportFile('export.dxf', { id, coords, ...profileArg(profile) }, name, 'dxf');
+              const chosen = profiles.find((p) => p.id === profile);
+              openContextMenu(r.left, r.bottom + 4, [
+                { label: oriented ? 'In the plan’s coordinates, turned as it shows (mm)' : 'In the plan’s coordinates (mm)', onSelect: () => run('internal') },
+                { label: 'From the project base point (mm)', onSelect: () => run('project') },
+                { label: 'In map coordinates (E, N in metres)', disabled: !surveyPoint(loc), onSelect: () => run('map') },
+                ...(profiles.length ? [{ label: 'DXF profile', hint: chosen && !chosen.builtIn ? undefined : chosen?.name, onSelect: () => {},
+                  submenu: profileItems(profiles, profile, show, false) }] : []),
+              ]);
+            };
+            show(currentDxfProfile(profiles));
           }}><FileDown size={14} /><span className="small">DXF</span></button>}
       </div>
       <KeyPlan mode="plan" frame={measured ? screenCorners(toWorld, size.w, size.h) : null} onLookAt={(p) => go({ ...view, cx: p.x, cy: p.y })} />

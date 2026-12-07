@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // DXF export profiles (forum topic 361, decisions 1510–1514).
+  "DXF profile": "DXF 配置",
+  "Lapin (classic)": "Lapin（经典）",
+  "Clean plot": "清洁出图",
+  "Consultant coordination": "顾问协调",
+  "Fabrication": "加工制造",
+  "BIM round-trip": "BIM 往返",
+  "As Lapin has always written DXF.": "与 Lapin 一直以来写出的 DXF 相同。",
+  "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "按图层出图（颜色和线宽随层，供 CTB 使用），填充图案为 HATCH。",
+  "A layer per kind of element, annotations apart, hatches as HATCH.": "每类构件一个图层，注释单独放置，填充图案为 HATCH。",
+  "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "仅模型线条，1:1：无注释、文字、填充图案或填充。",
+  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "按 IFC 类分图层，填充图案为 HATCH，并以 XDATA 写入每个构件的 IFC 类、类型和 GlobalId。",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "钢材 NDP",
   "Timber NDPs": "木材 NDP",

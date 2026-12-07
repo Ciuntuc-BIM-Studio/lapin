@@ -186,6 +186,22 @@ Desenul stă și în **vederea 3D**, pe planul vederii în care a intrat: pe un 
 
 Un DXF importat face parte din proiect: **File → Save** îl păstrează în fișierul `.lapin` cu straturile, hașurile, textele și orice grup făcut din el, iar la redeschiderea proiectului e acolo, pe planul nivelului. Vederea de plan în care a intrat e de atunci planul nivelului, cea listată în browserul proiectului, iar ce era desenat înainte pe nivel trece pe ea. Lapin întreabă dacă salvezi înainte să se închidă cu modificări nesalvate. Ca desenul să rămână un fișier separat, bifează **As a link** în dialogul de import: rămâne legat, needitabil, iar **Manage → Links** îl reîncarcă atunci când fișierul se schimbă.
 
+### Profiluri de export DXF
+
+Butonul **DXF** al unui plan și cel al unei planșe scriu fișierul după un **profil de export**: pe ce straturi merge desenul, cum își poartă entitățile culorile și grosimile, dacă hașurile rămân hașuri și dacă fiecare element spune ce este. Meniul planului are **Profil DXF** sub cele trei alegeri de coordonate: alegeți acolo un profil și meniul se deschide din nou, ca să alegeți coordonatele. **DXF**-ul unei planșe listează profilurile și scrie planșa cu cel pe care faceți clic. Ultimul profil ales este ținut minte pe acest calculator.
+
+![Meniul DXF al planului și profilurile lui](shots/dxf-export-profiles.webp)
+
+- **Lapin (clasic)**: DXF-ul pe care Lapin l-a scris dintotdeauna, implicit. Liniile modelului merg pe `CUT`, `SEEN`, `HIDDEN`, `OVERHEAD`, `BEYOND`, `HATCH` și `FILL`, adnotările pe `DIMENSION`, `TAG`, `ROOM-TAG`, `TEXT` și așa mai departe, iar hașurile materialelor sunt linii.
+- **Plot curat**: straturile clasice, dar fiecare entitate este **ByLayer** (fără culoare sau grosime proprie), ca stilul de plotare (CTB) al unui birou CAD să o ploteze după straturi. Hașurile și umplerile de secțiune ale materialelor sunt scrise ca entități **HATCH** adevărate, cu modelul, scara și unghiul lor.
+- **Coordonare cu consultanții**: un strat pe fiecare fel de element (`Walls`, `Doors`, `Windows`, `Slabs`, `Columns`…), cu **Dimensions** (textele cotelor cu ele), **Tags** și **Annotations** pe straturi proprii; ByLayer, hașurile ca HATCH.
+- **Fabricație**: doar liniile modelului la 1:1, pe feluri de elemente: fără adnotări, texte, hașuri sau umpleri.
+- **Schimb BIM dus-întors**: un strat pe fiecare clasă IFC (`IfcWall`, `IfcDoor`…), hașurile ca HATCH și, pe fiecare entitate desenată pentru un element, **clasa IFC, tipul, numele și GlobalId-ul** lui ca date extinse (XDATA ale aplicației `LAPIN`), ca un alt program, un script sau un import ulterior să știe cărui element îi aparține o linie.
+
+O hașură de material al cărei contur nu este o formă închisă simplă, și un model de vată sau de plăci (pe care DXF nu îl poate descrie), rămâne linii. Fără profil, seturile de publicare și emiterile CDE scriu DXF-ul clasic.
+
+**Hărți de straturi.** Fiecare profil numește o hartă de straturi: un tabel ordonat în care primul rând potrivit dă stratul. Un rând se potrivește după stratul clasic (`CUT`, `HATCH`, `DIMENSION`, un prefix ca `ROOM-TAG*`), după fel (`model` sau `annotation`), după categoria sau clasa IFC a elementului sau, pentru un text, după stratul cu care a venit (valoarea unei cote: `DIMENSION`). Numele stratului e text viu: `{Category}`, `{ifcClass}`, `{role}` (*Cut*, *Projection*, *Hatch*…), `{layer}` sau un cod dintr-un tabel al hărții. Pe lângă *Element*, *Clasă IFC* și *Element și prezentare* (`Walls-Cut`, `Walls-Hatch`), Lapin are două hărți după standarde, amândouă marcate **orientative**: **AIA / NCS** (`A-WALL`, `A-WALL-PATT`, `A-DOOR`, `S-COLS`, `A-ANNO-DIMS`, `A-AREA-IDEN`…) și **ISO 13567** (câmpurile obligatorii agent, element și prezentare, completate cu `-`: `A-21----E-` pentru liniile unui perete, `A-21----H-` pentru hașura lui). Verificați-le după standardul după care lucrați. Un proiect își poate păstra hărțile și profilurile proprii (o hartă cu câmpuri ISO prea lungi sau cu alte caractere decât A–Z, 0–9 și `-` este refuzată, cu rândul și câmpul numite); deocamdată se pun cu comanda `view.dxfStandards` dintr-un script sau din consola Python, un editor în Gestionare urmează.
+
 ## Tabele
 
 Încărcările, cazurile de încărcare, parametrii elementelor și codurile de clasificare intră dintr-un fișier CSV sau Excel, ori din celule lipite dintr-un tabel, cu **Gestionare → Importă tabel…**: coloanele sunt ghicite, unitățile citite, fiecare rând arătat înainte de import, iar importul este un singur pas de anulat. Vezi [Importul tabelelor](tables.md).

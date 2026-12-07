@@ -84,9 +84,22 @@ public sealed class DxfWriter(double patternScale)
         return name;
     }
 
+    /// <summary>How entities carry colour, weight and line type (decision 1512): <c>hybrid</c> (only where they differ from their layer), <c>bylayer</c> (never), <c>byentity</c> (always).</summary>
+    public string Colors { get; init; } = "hybrid";
+
     IEnumerable<string> Own(string layer, string? color, double? width, double[]? dash)
     {
+        if (Colors == "bylayer") yield break;
+        var all = Colors == "byentity";
         var l = _layers[layer];
+        if (all)
+        {
+            if (color != null) { yield return "62"; yield return AciOf(color).ToString(CultureInfo.InvariantCulture); yield return "420"; yield return TrueColor(color).ToString(CultureInfo.InvariantCulture); }
+            if (dash != null) { yield return "6"; yield return LineType(dash); }
+            if (width is { } ew) { yield return "370"; yield return LineWeight(ew).ToString(CultureInfo.InvariantCulture); }
+            if (color != null && HexColor.Alpha(color) is var ea && ea < 0.999) { yield return "440"; yield return (0x02000000 | (int)Math.Round(ea * 255)).ToString(CultureInfo.InvariantCulture); }
+            yield break;
+        }
         if (color != null && (AciOf(color) != AciOf(l.Color) || TrueColor(color) != TrueColor(l.Color))) { yield return "62"; yield return AciOf(color).ToString(CultureInfo.InvariantCulture); yield return "420"; yield return TrueColor(color).ToString(CultureInfo.InvariantCulture); }
         var lt = LineType(dash);
         if (dash != null && lt != l.LineType) { yield return "6"; yield return lt; }
@@ -95,8 +108,35 @@ public sealed class DxfWriter(double patternScale)
         if (color != null && HexColor.Alpha(color) is var alpha && alpha < 0.999) { yield return "440"; yield return (0x02000000 | (int)Math.Round(alpha * 255)).ToString(CultureInfo.InvariantCulture); }
     }
 
-    void Head(string kind, string layer, string? color = null, double? width = null, double[]? dash = null) =>
+    void Head(string kind, string layer, string? color = null, double? width = null, double[]? dash = null)
+    {
+        Flush();
         Target.AddRange(["0", kind, "5", Next(), "330", _owner, "100", "AcDbEntity", "8", layer, .. Own(layer, color, width, dash)]);
+        if (XData is { Count: > 0 } x) _pending = (Target, x);
+    }
+
+    /// <summary>
+    /// The metadata the entities written next carry as XDATA of the application <c>LAPIN</c> (decision 1513): strings such as
+    /// <c>class=IfcDoor</c>, <c>guid=…</c>; null or empty: none. Set per pen by <see cref="Page"/>.
+    /// </summary>
+    public IReadOnlyList<string>? XData { get; set; }
+    (List<string> Into, IReadOnlyList<string> Strings)? _pending;
+    bool _wroteXData;
+
+    /// <summary>The last entity's XDATA, at its end (XDATA is an entity's last group): written when the next one starts, or the block or file ends.</summary>
+    void Flush()
+    {
+        if (_pending is not { } p) return;
+        _pending = null;
+        _wroteXData = true;
+        p.Into.AddRange(["1001", AppId, "1002", "{"]);
+        // R2000: a string of at most 255 characters.
+        foreach (var v in p.Strings) p.Into.AddRange(["1000", Cp1252(v.Replace("\r", " ").Replace("\n", " ")) is var c && c.Length > 255 ? c[..255] : c]);
+        p.Into.AddRange(["1002", "}"]);
+    }
+
+    /// <summary>The application name Lapin's XDATA is registered under (decision 1513).</summary>
+    public const string AppId = "LAPIN";
 
     List<string> Target => _target ?? _out;
 
@@ -117,6 +157,7 @@ public sealed class DxfWriter(double patternScale)
         try
         {
             body();
+            Flush();
             foreach (var at in attributes)
             {
                 Head("ATTDEF", at.Layer);
@@ -124,7 +165,7 @@ public sealed class DxfWriter(double patternScale)
                 list.AddRange(["100", "AcDbAttributeDefinition", "3", at.Tag, "2", at.Tag, "70", "0"]);
             }
         }
-        finally { (_target, _owner) = (null, ModelSpace); }
+        finally { Flush(); (_target, _owner) = (null, ModelSpace); }
         list.AddRange(["0", "ENDBLK", "5", Next(), "330", record, "100", "AcDbEntity", "8", "0", "100", "AcDbBlockEnd"]);
         _blocks.AddRange(list);
     }
@@ -132,6 +173,7 @@ public sealed class DxfWriter(double patternScale)
     /// <summary>A block inserted at 0,0 in model space with its attributes' values (as its definitions place them).</summary>
     public void Insert(string rawName, string layer, IReadOnlyList<(string Tag, string Value, Vec2 At, double Height, double Rotation, string Align, string Layer)> attributes)
     {
+        Flush();
         var name = Safe(rawName);
         var insert = Next();
         _out.AddRange(["0", "INSERT", "5", insert, "330", ModelSpace, "100", "AcDbEntity", "8", layer, "100", "AcDbBlockReference"]);
@@ -549,6 +591,7 @@ public sealed class DxfWriter(double patternScale)
 
     public byte[] Bytes(string comment)
     {
+        Flush();
         var lt = LineTypes();
         var layers = LayerTableRecords();
         var layerCount = SkeletonLayers.Length + _layers.Keys.Count(n => !SkeletonLayers.Contains(n, StringComparer.OrdinalIgnoreCase));
@@ -561,6 +604,13 @@ public sealed class DxfWriter(double patternScale)
             .Replace("{{BLOCKRECORDCOUNT}}", (2 + _blockCount).ToString(CultureInfo.InvariantCulture));
         text = text.Replace("{{LTYPES}}\n", Pairs(lt)).Replace("{{LAYERS}}\n", Pairs(layers)).Replace("{{ENTITIES}}\n", Pairs(_out)).Replace("{{HANDSEED}}", _handle.ToString("X"))
             .Replace("{{LTYPECOUNT}}", (SkeletonLineTypes + _lineTypes.Count).ToString(CultureInfo.InvariantCulture)).Replace("{{LAYERCOUNT}}", layerCount.ToString(CultureInfo.InvariantCulture));
+        // Lapin's application registered when an entity carries its XDATA (decision 1513): one more APPID record after the skeleton's.
+        if (_wroteXData)
+        {
+            const string head = "APPID\n  5\n3\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n", tail = "EZDXF\n 70\n0\n  0\nENDTAB\n";
+            text = text.Replace(head, head[..^2] + "4\n").Replace(tail, "EZDXF\n 70\n0\n" + Pairs(["0", "APPID", "5", Next(), "330", "3", "100", "AcDbSymbolTableRecord", "100", "AcDbRegAppTableRecord", "2", AppId, "70", "0"]) + "  0\nENDTAB\n");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "(\\$HANDSEED\n  5\n)[0-9A-F]+", m => m.Groups[1].Value + _handle.ToString("X"));
+        }
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         return Encoding.GetEncoding(1252).GetBytes(text);
     }
@@ -570,15 +620,34 @@ public sealed class DxfWriter(double patternScale)
     /// written as that block's definition, inserted at 0,0, their live texts (a tag) as its attributes.
     /// </summary>
     /// <param name="warnings">Where what could not be written as drawn is reported (a fill that would not triangulate, written as its outline).</param>
-    public static byte[] Page(PaperPage page, string comment, int units = 4, List<string>? warnings = null)
+    /// <param name="options">A profile's layer map, colour mode, content and metadata (forum topic 361, decisions 1510–1513); null: Lapin's classic DXF.</param>
+    public static byte[] Page(PaperPage page, string comment, int units = 4, List<string>? warnings = null, DxfExportOptions? options = null)
     {
-        var w = new DxfWriter { Units = units };
+        var w = new DxfWriter { Units = units, Colors = options?.Colors ?? "hybrid" };
+        var map = options?.Map;
         Vec2 P(Vec2 p) => new(p.X, page.H - p.Y);
+        // A pen's layer as the map names it (its classic name, its element's class and category; a text's, the pen it came with); a row's colour and weight define the layer.
+        string L(string raw, Pen pen, string color, double width, double[]? dash, string? textOf = null)
+        {
+            if (map == null || map.Classic) return w.Layer(raw, color, width, dash);
+            var spec = DxfLayers.Resolve(map, new DxfLayerKey(raw, pen.Source?.Class, pen.Source?.Category, textOf));
+            var c = spec.Color is { } sc ? int.TryParse(sc, NumberStyles.Integer, CultureInfo.InvariantCulture, out var aci) && aci is > 0 and < 256 ? Lapin.Drawing.Import.DxfColors.Aci(aci) : sc : color;
+            return w.Layer(spec.Name, c, spec.Weight ?? width, dash);
+        }
+        var modelOnly = options?.Content == "model";
         void Draw(Pen pen, Func<PenText, bool> keep)
+        {
+            // The model's lines alone (a fabrication profile): no annotations, drafting, texts, hatches or fills.
+            if (modelOnly && (pen.Source == null || pen.Layer is PenLayer.Hatch or PenLayer.Fill)) return;
+            w.XData = pen.Source?.Element is { } element ? options?.XData?.Invoke(element) : null;
+            try { DrawPen(pen, keep); }
+            finally { w.XData = null; }
+        }
+        void DrawPen(Pen pen, Func<PenText, bool> keep)
         {
             if (pen.Fill != null && pen.Loops.Count > 0)
             {
-                var layer = w.Layer(pen.Layer, pen.Fill, 0, null);
+                var layer = L(pen.Layer, pen, pen.Fill, 0, null);
                 var failed = new List<Vec2[]>();
                 // A filled shape's or a solid hatch's loops, all there: one solid HATCH on its boundary (decision 1054); the rest as triangles.
                 var (solids, loops) = Filled(pen.Loops, pen.Hatches);
@@ -590,7 +659,7 @@ public sealed class DxfWriter(double patternScale)
             }
             if (pen.Stroke != null && pen.Segments.Count > 0)
             {
-                var layer = w.Layer(pen.Layer, pen.Stroke, pen.Width, pen.Dash);
+                var layer = L(pen.Layer, pen, pen.Stroke, pen.Width, pen.Dash);
                 // A drafted polyline whose chords are all still there as one LWPOLYLINE with its bulges (forum topic 344, decision 998);
                 // the chords along an exact curve as that curve (a CIRCLE, an ARC, an ELLIPSE); the rest as lines.
                 // A hatch's strokes, all there, as one HATCH (decision 1054).
@@ -604,9 +673,9 @@ public sealed class DxfWriter(double patternScale)
                 foreach (var (k, from, to) in runs) w.Curve(k.Map(P), from, to, layer, pen.Stroke, pen.Width, pen.Dash);
                 foreach (var (a, b) in lines) w.Line(P(a), P(b), layer, pen.Stroke, pen.Width, pen.Dash);
             }
-            if (pen.Texts.Count > 0)
+            if (pen.Texts.Count > 0 && !modelOnly)
             {
-                var layer = w.Layer("TEXT", pen.Stroke ?? "#000000", 0.18, null);
+                var layer = L("TEXT", pen, pen.Stroke ?? "#000000", 0.18, null, pen.Layer);
                 // A drafted text's lines as one MTEXT (decision 1310), when its first line is here; a line whose first is not (cut off by a
                 // viewport's frame) is written on its own.
                 var heads = pen.Texts.Where(keep).Select(t => t.Paragraph).OfType<MText>().ToHashSet();
@@ -621,13 +690,13 @@ public sealed class DxfWriter(double patternScale)
                         var (top, align0) = Placed(t);
                         top += new Vec2(-Math.Sin(r), Math.Cos(r)) * t.Height;
                         var column = align0 switch { "center" => 2, "right" => 3, _ => 1 };
-                        w.MText(top, para.Lines, t.Height, para.WidthInHeights * t.Height * 1.1, column, t.Layer is { Length: > 0 } pl ? w.Layer(pl, pen.Stroke ?? "#000000", 0.18, null) : layer,
+                        w.MText(top, para.Lines, t.Height, para.WidthInHeights * t.Height * 1.1, column, t.Layer is { Length: > 0 } pl ? L(pl, pen, pen.Stroke ?? "#000000", 0.18, null, pen.Layer) : layer,
                             t.Angle, pen.Stroke, para.Bold, para.Italic);
                         continue;
                     }
                     var (at, align) = Placed(t);
                     // A text with a layer of its own (a room stamp's line, report #215) goes there; the others to TEXT, as always.
-                    var own = t.Layer is { Length: > 0 } tl ? w.Layer(tl, pen.Stroke ?? "#000000", 0.18, null) : layer;
+                    var own = t.Layer is { Length: > 0 } tl ? L(tl, pen, pen.Stroke ?? "#000000", 0.18, null, pen.Layer) : layer;
                     w.Text(at, t.Text, t.Height, own, t.Angle, align, pen.Stroke, t.Italic ? 12 : 0);
                 }
             }
@@ -640,7 +709,7 @@ public sealed class DxfWriter(double patternScale)
             return (at, t.Anchor switch { "middle" => "center", "end" => "right", _ => "left" });
         }
         var inserts = new List<(string Name, List<(string, string, Vec2, double, double, string, string)> Attributes)>();
-        foreach (var group in page.Pens.Where(p => p.Block != null).GroupBy(p => p.Block!))
+        foreach (var group in page.Pens.Where(p => p.Block != null && !modelOnly).GroupBy(p => p.Block!))
         {
             var attributes = new List<(string Tag, string Value, Vec2 At, double Height, double Rotation, string Align, string Layer)>();
             var tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -652,13 +721,14 @@ public sealed class DxfWriter(double patternScale)
                     var tag = clean;
                     for (var n = 2; !tags.Add(tag); n++) tag = $"{clean}_{n}";
                     var (at, align) = Placed(t);
-                    attributes.Add((tag, t.Text.Replace("\r", " ").Replace("\n", " ").Trim(), at, t.Height, t.Angle, align, w.Layer("TEXT", pen.Stroke ?? "#000000", 0.18, null)));
+                    attributes.Add((tag, t.Text.Replace("\r", " ").Replace("\n", " ").Trim(), at, t.Height, t.Angle, align, L("TEXT", pen, pen.Stroke ?? "#000000", 0.18, null, pen.Layer)));
                 }
             w.Block(group.Key, () => { foreach (var pen in group) Draw(pen, t => t.Tag == null); }, attributes);
             inserts.Add((group.Key, attributes));
         }
         foreach (var pen in page.Pens.Where(p => p.Block == null)) Draw(pen, _ => true);
-        foreach (var (name, attributes) in inserts) w.Insert(name, w.Layer("TITLE", "#000000", 0.25, null), attributes);
+        var title = new Pen("TITLE", "#000000", 0.25, null, null);
+        foreach (var (name, attributes) in inserts) w.Insert(name, L("TITLE", title, "#000000", 0.25, null), attributes);
         return w.Bytes(comment);
     }
 

@@ -1,6 +1,18 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // DXF export profiles (forum topic 361, decisions 1510–1514).
+  "DXF profile": "Προφίλ DXF",
+  "Lapin (classic)": "Lapin (κλασικό)",
+  "Clean plot": "Καθαρή εκτύπωση",
+  "Consultant coordination": "Συντονισμός με συμβούλους",
+  "Fabrication": "Κατασκευή",
+  "BIM round-trip": "BIM πήγαινε-έλα",
+  "As Lapin has always written DXF.": "Όπως έγραφε πάντα το Lapin το DXF.",
+  "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Εκτυπώνει από τα επίπεδα (χρώματα και πάχη ByLayer για ένα CTB), διαγραμμίσεις ως HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH.": "Ένα επίπεδο ανά είδος στοιχείου, σχολιασμοί χωριστά, διαγραμμίσεις ως HATCH.",
+  "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Μόνο οι γραμμές του μοντέλου σε 1:1: χωρίς σχολιασμούς, κείμενα, διαγραμμίσεις ή γεμίσματα.",
+  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Επίπεδα ανά κλάση IFC, διαγραμμίσεις ως HATCH, και η κλάση IFC, ο τύπος και το GlobalId κάθε στοιχείου ως XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP χάλυβα",
   "Timber NDPs": "NDP ξυλείας",

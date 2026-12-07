@@ -1,0 +1,477 @@
+{
+ "maps": [
+  {
+   "id": "classic",
+   "name": "Lapin (classic)",
+   "note": "The layers Lapin has always written: CUT, SEEN, HIDDEN, HATCH, FILL… for the model, DIMENSION, TAG, TEXT… for annotations.",
+   "rows": []
+  },
+  {
+   "id": "element",
+   "name": "Element",
+   "note": "One layer per kind of element (Walls, Doors, Slabs…); dimensions, tags and other annotations on layers of their own.",
+   "rows": [
+    {
+     "kind": "model",
+     "name": "{Category}"
+    },
+    {
+     "kind": "model",
+     "name": "Other"
+    },
+    {
+     "layer": "DIMENSION",
+     "name": "Dimensions"
+    },
+    {
+     "pen": "DIMENSION",
+     "name": "Dimensions"
+    },
+    {
+     "layer": [
+      "ROOM-TAG*",
+      "TAG*"
+     ],
+     "name": "Tags"
+    },
+    {
+     "pen": [
+      "ROOM-TAG*",
+      "TAG*"
+     ],
+     "name": "Tags"
+    },
+    {
+     "layer": [
+      "TEXT",
+      "ANNOTATION",
+      "LEADER"
+     ],
+     "name": "Annotations"
+    },
+    {
+     "layer": [
+      "TITLE",
+      "FRAME"
+     ],
+     "name": "Sheet"
+    }
+   ]
+  },
+  {
+   "id": "ifc",
+   "name": "IFC class",
+   "note": "One layer per IFC class (IfcWall, IfcDoor…); dimensions, tags and other annotations on layers of their own.",
+   "rows": [
+    {
+     "kind": "model",
+     "name": "{ifcClass}"
+    },
+    {
+     "layer": "DIMENSION",
+     "name": "Dimensions"
+    },
+    {
+     "pen": "DIMENSION",
+     "name": "Dimensions"
+    },
+    {
+     "layer": [
+      "ROOM-TAG*",
+      "TAG*"
+     ],
+     "name": "Tags"
+    },
+    {
+     "pen": [
+      "ROOM-TAG*",
+      "TAG*"
+     ],
+     "name": "Tags"
+    },
+    {
+     "layer": [
+      "TEXT",
+      "ANNOTATION",
+      "LEADER"
+     ],
+     "name": "Annotations"
+    },
+    {
+     "layer": [
+      "TITLE",
+      "FRAME"
+     ],
+     "name": "Sheet"
+    }
+   ]
+  },
+  {
+   "id": "hybrid",
+   "name": "Element and presentation",
+   "note": "A layer per kind of element and line role: Walls-Cut, Walls-Projection, Walls-Hatch, Doors-Projection…",
+   "rows": [
+    {
+     "kind": "model",
+     "name": "{Category}-{role}"
+    },
+    {
+     "kind": "model",
+     "name": "Other-{role}"
+    },
+    {
+     "layer": "DIMENSION",
+     "name": "Dimensions"
+    },
+    {
+     "pen": "DIMENSION",
+     "name": "Dimensions"
+    },
+    {
+     "layer": [
+      "ROOM-TAG*",
+      "TAG*"
+     ],
+     "name": "Tags"
+    },
+    {
+     "pen": [
+      "ROOM-TAG*",
+      "TAG*"
+     ],
+     "name": "Tags"
+    },
+    {
+     "layer": [
+      "TEXT",
+      "ANNOTATION",
+      "LEADER"
+     ],
+     "name": "Annotations"
+    },
+    {
+     "layer": [
+      "TITLE",
+      "FRAME"
+     ],
+     "name": "Sheet"
+    }
+   ]
+  },
+  {
+   "id": "aia-ncs",
+   "name": "AIA / NCS (indicative)",
+   "indicative": true,
+   "note": "Indicative: short layer identifiers in the AIA CAD Layer Guidelines / US National CAD Standard form (discipline-major-minor). Check them against the standard you work to and edit the table.",
+   "tables": {
+    "code": {
+     "walls": "A-WALL",
+     "slabs": "A-FLOR",
+     "roofs": "A-ROOF",
+     "columns": "S-COLS",
+     "beams": "S-BEAM",
+     "doors": "A-DOOR",
+     "windows": "A-GLAZ",
+     "stairs": "A-FLOR-STRS",
+     "railings": "A-FLOR-HRAL",
+     "spaces": "A-AREA",
+     "topography": "C-TOPO",
+     "furniture": "A-FURN",
+     "coverings": "A-FLOR-FINS",
+     "rebar": "S-REIN",
+     "mep": "M-EQPM",
+     "entourage": "L-PLNT",
+     "linework": "A-DETL",
+     "voids": "A-WALL-OPNG",
+     "*": "A-GENM"
+    }
+   },
+   "rows": [
+    {
+     "kind": "model",
+     "layer": [
+      "HATCH",
+      "FILL"
+     ],
+     "name": "{code}-PATT"
+    },
+    {
+     "kind": "model",
+     "layer": [
+      "HIDDEN",
+      "OVERHEAD",
+      "BEYOND"
+     ],
+     "name": "{code}-OVHD"
+    },
+    {
+     "kind": "model",
+     "name": "{code}"
+    },
+    {
+     "layer": "DIMENSION",
+     "name": "A-ANNO-DIMS"
+    },
+    {
+     "pen": "DIMENSION",
+     "name": "A-ANNO-DIMS"
+    },
+    {
+     "layer": "ROOM-TAG*",
+     "name": "A-AREA-IDEN"
+    },
+    {
+     "pen": "ROOM-TAG*",
+     "name": "A-AREA-IDEN"
+    },
+    {
+     "layer": [
+      "TAG*",
+      "SECTION",
+      "ELEVATION",
+      "CALLOUT",
+      "LEVEL*"
+     ],
+     "name": "A-ANNO-SYMB"
+    },
+    {
+     "pen": "TAG*",
+     "name": "A-ANNO-SYMB"
+    },
+    {
+     "layer": "GRID",
+     "name": "S-GRID"
+    },
+    {
+     "layer": [
+      "TITLE",
+      "FRAME"
+     ],
+     "name": "G-ANNO-TTLB"
+    },
+    {
+     "layer": [
+      "TEXT",
+      "ANNOTATION",
+      "LEADER"
+     ],
+     "name": "A-ANNO-TEXT"
+    }
+   ]
+  },
+  {
+   "id": "iso13567",
+   "name": "ISO 13567 (indicative)",
+   "indicative": true,
+   "note": "Indicative: the mandatory fields of ISO 13567-2, agent responsible (2), element (6) and presentation (2), padded with '-'. The element codes here follow CI/SfB-style numbers as an example; bring your own classification and edit the tables.",
+   "tables": {
+    "agent": {
+     "columns": "S",
+     "beams": "S",
+     "rebar": "S",
+     "mep": "M",
+     "topography": "L",
+     "entourage": "L",
+     "*": "A"
+    },
+    "element": {
+     "walls": "21",
+     "slabs": "23",
+     "stairs": "24",
+     "roofs": "27",
+     "columns": "28",
+     "beams": "28",
+     "doors": "31",
+     "windows": "31",
+     "railings": "34",
+     "coverings": "43",
+     "furniture": "82",
+     "spaces": "ROOM",
+     "*": "GEN"
+    }
+   },
+   "rows": [
+    {
+     "kind": "model",
+     "layer": [
+      "HATCH",
+      "FILL"
+     ],
+     "fields": [
+      {
+       "name": "agent",
+       "value": "{agent}",
+       "length": 2
+      },
+      {
+       "name": "element",
+       "value": "{element}",
+       "length": 6
+      },
+      {
+       "name": "presentation",
+       "value": "H",
+       "length": 2
+      }
+     ]
+    },
+    {
+     "kind": "model",
+     "fields": [
+      {
+       "name": "agent",
+       "value": "{agent}",
+       "length": 2
+      },
+      {
+       "name": "element",
+       "value": "{element}",
+       "length": 6
+      },
+      {
+       "name": "presentation",
+       "value": "E",
+       "length": 2
+      }
+     ]
+    },
+    {
+     "layer": "DIMENSION",
+     "fields": [
+      {
+       "name": "agent",
+       "value": "A",
+       "length": 2
+      },
+      {
+       "name": "element",
+       "value": "",
+       "length": 6
+      },
+      {
+       "name": "presentation",
+       "value": "D",
+       "length": 2
+      }
+     ]
+    },
+    {
+     "pen": "DIMENSION",
+     "fields": [
+      {
+       "name": "agent",
+       "value": "A",
+       "length": 2
+      },
+      {
+       "name": "element",
+       "value": "",
+       "length": 6
+      },
+      {
+       "name": "presentation",
+       "value": "D",
+       "length": 2
+      }
+     ]
+    },
+    {
+     "layer": [
+      "TEXT",
+      "ROOM-TAG*",
+      "TAG*"
+     ],
+     "fields": [
+      {
+       "name": "agent",
+       "value": "A",
+       "length": 2
+      },
+      {
+       "name": "element",
+       "value": "",
+       "length": 6
+      },
+      {
+       "name": "presentation",
+       "value": "T",
+       "length": 2
+      }
+     ]
+    },
+    {
+     "kind": "annotation",
+     "fields": [
+      {
+       "name": "agent",
+       "value": "A",
+       "length": 2
+      },
+      {
+       "name": "element",
+       "value": "",
+       "length": 6
+      },
+      {
+       "name": "presentation",
+       "value": "A",
+       "length": 2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "profiles": [
+  {
+   "id": "classic",
+   "name": "Lapin (classic)",
+   "layers": "classic",
+   "colors": "hybrid",
+   "hatches": "lines",
+   "xdata": false,
+   "content": "all",
+   "note": "As Lapin has always written DXF."
+  },
+  {
+   "id": "clean-plot",
+   "name": "Clean plot",
+   "layers": "classic",
+   "colors": "bylayer",
+   "hatches": "native",
+   "xdata": false,
+   "content": "all",
+   "note": "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH."
+  },
+  {
+   "id": "coordination",
+   "name": "Consultant coordination",
+   "layers": "element",
+   "colors": "bylayer",
+   "hatches": "native",
+   "xdata": false,
+   "content": "all",
+   "note": "A layer per kind of element, annotations apart, hatches as HATCH."
+  },
+  {
+   "id": "fabrication",
+   "name": "Fabrication",
+   "layers": "element",
+   "colors": "bylayer",
+   "hatches": "lines",
+   "xdata": false,
+   "content": "model",
+   "note": "The model's lines alone at 1:1: no annotations, texts, hatches or fills."
+  },
+  {
+   "id": "round-trip",
+   "name": "BIM round-trip",
+   "layers": "ifc",
+   "colors": "hybrid",
+   "hatches": "native",
+   "xdata": true,
+   "content": "all",
+   "note": "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA."
+  }
+ ]
+}

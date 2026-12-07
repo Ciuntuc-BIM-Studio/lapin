@@ -130,7 +130,7 @@ public static class ViewportShapes
     /// </summary>
     public static Pen? Clip(Pen pen, IReadOnlyList<Vec2> shape, IReadOnlyList<List<Vec2>> pieces)
     {
-        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = pen.Clip };
+        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = pen.Clip, Source = pen.Source };
         Vec2[][] rings = [[.. shape]];
         var spans = new List<(double, double)>();
         foreach (var (a, b) in pen.Segments)

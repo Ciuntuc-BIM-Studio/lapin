@@ -1,6 +1,18 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // DXF export profiles (forum topic 361, decisions 1510–1514).
+  "DXF profile": "โปรไฟล์ DXF",
+  "Lapin (classic)": "Lapin (แบบดั้งเดิม)",
+  "Clean plot": "พิมพ์สะอาด",
+  "Consultant coordination": "ประสานงานกับที่ปรึกษา",
+  "Fabrication": "การผลิต",
+  "BIM round-trip": "BIM ไป-กลับ",
+  "As Lapin has always written DXF.": "แบบที่ Lapin เขียน DXF มาตลอด.",
+  "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "พิมพ์ตามเลเยอร์ (สีและความหนาเส้นแบบ ByLayer สำหรับ CTB) ลายแรเงาเป็น HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH.": "หนึ่งเลเยอร์ต่อชนิดองค์ประกอบ คำอธิบายแยกต่างหาก ลายแรเงาเป็น HATCH.",
+  "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "เฉพาะเส้นของแบบจำลองที่ 1:1: ไม่มีคำอธิบาย ข้อความ ลายแรเงา หรือการเติมสี.",
+  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "เลเยอร์ตามคลาส IFC ลายแรเงาเป็น HATCH และคลาส IFC ชนิด และ GlobalId ของแต่ละองค์ประกอบเป็น XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP เหล็ก",
   "Timber NDPs": "NDP ไม้",

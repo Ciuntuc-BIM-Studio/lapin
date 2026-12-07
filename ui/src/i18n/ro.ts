@@ -1,6 +1,18 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // DXF export profiles (forum topic 361, decisions 1510–1514).
+  "DXF profile": "Profil DXF",
+  "Lapin (classic)": "Lapin (clasic)",
+  "Clean plot": "Plot curat",
+  "Consultant coordination": "Coordonare cu consultanții",
+  "Fabrication": "Fabricație",
+  "BIM round-trip": "Schimb BIM dus-întors",
+  "As Lapin has always written DXF.": "Cum a scris Lapin dintotdeauna DXF-ul.",
+  "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Se plotează după straturi (culori și grosimi ByLayer pentru un CTB), hașurile ca HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH.": "Un strat pe fiecare fel de element, adnotările separat, hașurile ca HATCH.",
+  "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Doar liniile modelului la 1:1: fără adnotări, texte, hașuri sau umpleri.",
+  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Straturi după clasa IFC, hașurile ca HATCH și, ca XDATA, clasa IFC, tipul și GlobalId-ul fiecărui element.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "NDP oțel",
   "Timber NDPs": "NDP lemn",

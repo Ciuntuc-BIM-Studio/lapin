@@ -1,0 +1,152 @@
+using System.Text.Json.Nodes;
+using Lapin.Drawing.Export;
+using Lapin.Drawing.Views;
+using Lapin.Model;
+
+namespace Lapin.Platform;
+
+/// <summary>
+/// DXF export profiles and layer maps (forum topic 361, docs/plan-dxf-interop.md, decisions 1510–1514): Lapin's built-in ones
+/// (<see cref="DxfLayers.BuiltIn"/>) and the project's own (<c>dxfLayerMaps</c>, <c>dxfProfiles</c> on the project, an id of its
+/// own replacing a built-in one of that id), what a profile asks of the drawing (pens kept apart by class or element, the
+/// materials' hatches kept as HATCH) and of the writer (the map, the colour mode, what goes in, each element's XDATA).
+/// Without a profile, or with <c>classic</c>, a DXF is written exactly as before.
+/// </summary>
+public static class DxfExports
+{
+    public const string MapsKey = "dxfLayerMaps", ProfilesKey = "dxfProfiles";
+
+    sealed record Asked(Pens.SourceLevel Sources, bool NativeHatches);
+    static readonly AsyncLocal<Asked?> Current = new();
+
+    sealed class Restore(Asked? was) : IDisposable { public void Dispose() => Current.Value = was; }
+
+    /// <summary>While the scope lasts, the views drawn (<see cref="Views.Render"/>) keep their pens apart as <paramref name="profile"/> needs.</summary>
+    public static IDisposable Scope(DxfProfile? profile)
+    {
+        var was = Current.Value;
+        var map = profile?.Layers;
+        Current.Value = profile == null ? null
+            : new Asked(profile.XData ? Pens.SourceLevel.Element : map is "classic" && profile.Content == "all" ? Pens.SourceLevel.None : Pens.SourceLevel.Class, profile.NativeHatches);
+        return new Restore(was);
+    }
+
+    /// <summary>A view's pen options as the DXF write in progress asks (none: as they are).</summary>
+    public static Pens.Options Apply(Pens.Options o) => Current.Value is { } a ? o with { Sources = a.Sources, NativeHatches = a.NativeHatches } : o;
+
+    static Entity? Project(IModelView m) => Spatial.Project(m);
+
+    /// <summary>The layer maps: Lapin's, then the project's (one of a built-in's id replaces it).</summary>
+    public static List<DxfLayerMap> Maps(IModelView m)
+    {
+        var own = (Project(m)?.Attrs[MapsKey] as JsonArray ?? []).OfType<JsonObject>().Select(DxfLayers.MapFrom).Where(x => x.Id.Length > 0).ToList();
+        return [.. DxfLayers.BuiltIn().Maps.Where(b => own.All(o => o.Id != b.Id)), .. own];
+    }
+
+    /// <summary>The profiles: Lapin's, then the project's (one of a built-in's id replaces it).</summary>
+    public static List<DxfProfile> Profiles(IModelView m)
+    {
+        var own = (Project(m)?.Attrs[ProfilesKey] as JsonArray ?? []).OfType<JsonObject>().Select(DxfLayers.ProfileFrom).Where(x => x.Id.Length > 0).ToList();
+        return [.. DxfLayers.BuiltIn().Profiles.Where(b => own.All(o => o.Id != b.Id)), .. own];
+    }
+
+    /// <summary>A profile by its id (null or empty: none, the classic DXF) and its layer map.</summary>
+    public static (DxfProfile Profile, DxfLayerMap Map)? Find(IModelView m, string? id)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+        var p = Profiles(m).FirstOrDefault(x => x.Id == id) ?? throw new CommandException($"There is no DXF export profile \"{id}\" (Manage → DXF export profiles lists them).");
+        var map = Maps(m).FirstOrDefault(x => x.Id == p.Layers) ?? throw new CommandException($"The DXF profile \"{p.Name}\" names a layer map \"{p.Layers}\" the project does not have.");
+        return (p, map);
+    }
+
+    /// <summary>
+    /// The writer's options for a profile: its map, colour mode and content, and, when it asks for XDATA, each element's: <c>v=1</c>,
+    /// <c>class</c>, <c>guid</c> (its id, the GlobalId), <c>name</c>, <c>type</c> and <c>typeId</c> when it has a type.
+    /// </summary>
+    public static DxfExportOptions Options(IModelView m, DxfProfile p, DxfLayerMap map)
+    {
+        Func<string, IReadOnlyList<string>?>? xdata = null;
+        if (p.XData)
+        {
+            var cache = new Dictionary<string, IReadOnlyList<string>?>();
+            xdata = id =>
+            {
+                if (cache.TryGetValue(id, out var hit)) return hit;
+                List<string>? o = null;
+                if (m.Get(id) is { } e)
+                {
+                    o = ["v=1", $"class={e.Class}", $"guid={e.Id}"];
+                    if (e.Name.Length > 0) o.Add($"name={e.Name}");
+                    if (Types.Of(m, e) is { } t) { o.Add($"type={t.Name}"); o.Add($"typeId={t.Id}"); }
+                }
+                return cache[id] = o;
+            };
+        }
+        return new DxfExportOptions(map, p.Colors, p.Content, xdata);
+    }
+
+    /// <summary>The header comment's words for a profile (so an import can tell which profile and map wrote the file).</summary>
+    public static string Comment(DxfProfile p, DxfLayerMap map) => $" · profile {p.Name} ({p.Id}) · layers {map.Name} ({map.Id})";
+
+    public static void Register(IModuleRegistry r)
+    {
+        // The profiles and maps an export can take: Lapin's and the project's, each said whether it is Lapin's (built in) and indicative.
+        r.Query("export.dxfProfiles", (q, _) =>
+        {
+            var builtIn = DxfLayers.BuiltIn();
+            var own = new HashSet<string>((Project(q.Model)?.Attrs[ProfilesKey] as JsonArray ?? []).OfType<JsonObject>().Select(o => (string?)o["id"] ?? ""));
+            var ownMaps = new HashSet<string>((Project(q.Model)?.Attrs[MapsKey] as JsonArray ?? []).OfType<JsonObject>().Select(o => (string?)o["id"] ?? ""));
+            return new JsonObject
+            {
+                ["profiles"] = new JsonArray(Profiles(q.Model).Select(p => { var o = DxfLayers.ToJson(p); o["builtIn"] = !own.Contains(p.Id); return (JsonNode)o; }).ToArray()),
+                ["maps"] = new JsonArray(Maps(q.Model).Select(x => { var o = DxfLayers.ToJson(x); o["builtIn"] = !ownMaps.Contains(x.Id); return (JsonNode)o; }).ToArray()),
+                ["conditions"] = new JsonArray(DxfLayers.Conditions.Select(c => (JsonNode)c).ToArray()),
+            };
+        });
+
+        // The project's own maps and profiles, each set whole (`map` or `profile`: its JSON, replacing one of its id) or removed
+        // (`removeMap`, `removeProfile`: an id); a map is checked first (ISO 13567 fields, conditions), refused with its rows named. One undo step.
+        r.Command("view.dxfStandards", "DXF export profiles", (ctx, a) =>
+        {
+            var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
+            var attrs = project.CloneAttrs();
+            var maps = attrs[MapsKey] as JsonArray ?? [];
+            var profiles = attrs[ProfilesKey] as JsonArray ?? [];
+            static void Put(JsonArray list, JsonObject item, string id)
+            {
+                var at = list.Select((x, i) => ((string?)x?["id"], i)).FirstOrDefault(t => t.Item1 == id, (null, -1)).Item2;
+                if (at >= 0) list[at] = item; else list.Add((JsonNode)item);
+            }
+            static void Drop(JsonArray list, string id)
+            {
+                foreach (var x in list.Where(x => (string?)x?["id"] == id).ToList()) list.Remove(x);
+            }
+            if (a["map"] is JsonObject mo)
+            {
+                var map = DxfLayers.MapFrom(mo);
+                if (map.Id is "" or "classic") throw new CommandException("A layer map needs an id of its own (not classic).");
+                if (DxfLayers.Check(map) is { Count: > 0 } wrong) throw new CommandException("The layer map has problems: " + string.Join(" ", wrong));
+                Put(maps, DxfLayers.ToJson(map), map.Id);
+            }
+            if (a["profile"] is JsonObject po)
+            {
+                var p = DxfLayers.ProfileFrom(po);
+                if (p.Id.Length == 0) throw new CommandException("A profile needs an id.");
+                var known = DxfLayers.BuiltIn().Maps.Select(x => x.Id).Concat(maps.Select(x => (string?)x?["id"] ?? ""));
+                if (!known.Contains(p.Layers)) throw new CommandException($"There is no layer map \"{p.Layers}\".");
+                Put(profiles, DxfLayers.ToJson(p), p.Id);
+            }
+            if ((string?)a["removeMap"] is { } rm)
+            {
+                if (profiles.Any(x => (string?)x?["layers"] == rm) && DxfLayers.BuiltIn().Maps.All(x => x.Id != rm))
+                    throw new CommandException($"A profile still uses the layer map \"{rm}\".");
+                Drop(maps, rm);
+            }
+            if ((string?)a["removeProfile"] is { } rp) Drop(profiles, rp);
+            if (maps.Count > 0) attrs[MapsKey] = maps.DeepClone(); else attrs.Remove(MapsKey);
+            if (profiles.Count > 0) attrs[ProfilesKey] = profiles.DeepClone(); else attrs.Remove(ProfilesKey);
+            ctx.Replace(project.With(attrs: attrs));
+            return null;
+        });
+    }
+}

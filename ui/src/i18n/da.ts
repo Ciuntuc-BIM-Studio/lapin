@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // DXF export profiles (forum topic 361, decisions 1510–1514).
+  "DXF profile": "DXF-profil",
+  "Lapin (classic)": "Lapin (klassisk)",
+  "Clean plot": "Rent plot",
+  "Consultant coordination": "Koordinering med rådgivere",
+  "Fabrication": "Fabrikation",
+  "BIM round-trip": "BIM tur-retur",
+  "As Lapin has always written DXF.": "Som Lapin altid har skrevet DXF.",
+  "Plots from the layers (ByLayer colours and weights for a CTB), hatches as HATCH.": "Plotter efter lagene (farver og stregtykkelser ByLayer til en CTB), skraveringer som HATCH.",
+  "A layer per kind of element, annotations apart, hatches as HATCH.": "Et lag pr. elementtype, annoteringer for sig, skraveringer som HATCH.",
+  "The model's lines alone at 1:1: no annotations, texts, hatches or fills.": "Kun modellens linjer i 1:1: ingen annoteringer, tekster, skraveringer eller udfyldninger.",
+  "IFC-class layers, hatches as HATCH, and each element's IFC class, type and GlobalId as XDATA.": "Lag efter IFC-klasse, skraveringer som HATCH, og hvert elements IFC-klasse, type og GlobalId som XDATA.",
   // Steel and timber NDP profiles, timber classes, the design checks schedule (GitHub #26, decisions 1410–1412).
   "Steel NDPs": "Stål-NDP",
   "Timber NDPs": "Træ-NDP",

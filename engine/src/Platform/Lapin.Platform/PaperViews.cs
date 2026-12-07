@@ -55,7 +55,7 @@ public static class PaperViews
     /// <summary>A pen with its points mapped (widths, dashes and text heights are paper mm either way; a text's angle reads the same).</summary>
     public static Pen Map(Pen pen, Func<Vec2, Vec2> f, (double X0, double Y0, double X1, double Y1)? clip = null)
     {
-        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = clip };
+        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = clip, Source = pen.Source };
         o.Segments.AddRange(pen.Segments.Select(s => (f(s.A), f(s.B))));
         o.Curves.AddRange(pen.Curves.Select(c => c.Map(f)));
         o.Paths.AddRange(pen.Paths.Select(x => x.Map(f)).OfType<PenPath>());

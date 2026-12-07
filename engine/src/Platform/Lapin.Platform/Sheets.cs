@@ -225,7 +225,7 @@ public static class Sheets
     /// <param name="unitsPerMm">Drawing units per paper mm (the view's scale / 1000), for a text turned over on its footprint.</param>
     public static Pen? ClipToBox(Pen pen, Func<Vec2, Vec2> toPaper, double x0, double y0, double x1, double y1, string? viewport = null, double turnDeg = 0, double unitsPerMm = 0)
     {
-        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = viewport };
+        var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = viewport, Source = pen.Source };
         foreach (var (a, b) in pen.Segments)
         {
             var (pa, pb) = (toPaper(a), toPaper(b));
@@ -493,7 +493,15 @@ public static class Sheets
     /// <summary>A picture's file by its id, as the PDF writer asks for it (the project's images).</summary>
     public static Func<string, byte[]?> ImageOf(IQueryContext q) => id => q.Model.Get(id) is { Class: Images.Class } image ? Images.Bytes(image) : null;
 
-    public static byte[] Dxf(IQueryContext q, Entity sheet, Issuing? issuing = null) => DxfWriter.Page(Compose(q, sheet, null, issuing), $"Lapin · {sheet.Str("number")} {sheet.Name}");
+    /// <param name="profile">A DXF export profile's id (forum topic 361, decision 1512); null: the classic DXF.</param>
+    public static byte[] Dxf(IQueryContext q, Entity sheet, Issuing? issuing = null, string? profile = null)
+    {
+        var chosen = DxfExports.Find(q.Model, profile);
+        PaperPage page;
+        using (DxfExports.Scope(chosen?.Profile)) page = Compose(q, sheet, null, issuing);
+        var comment = $"Lapin · {sheet.Str("number")} {sheet.Name}" + (chosen is { } c ? DxfExports.Comment(c.Profile, c.Map) : "");
+        return DxfWriter.Page(page, comment, options: chosen is { } o ? DxfExports.Options(q.Model, o.Profile, o.Map) : null);
+    }
 
     // ------------------------------------------------------------ commands
 

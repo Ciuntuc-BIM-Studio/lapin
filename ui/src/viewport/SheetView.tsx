@@ -32,6 +32,7 @@ import { printSheet } from './printSheet';
 import { VIEW_DRAG } from '../shell/browserSets';
 import { ScalePicker, StructurePicker } from './ScaleChip';
 import { openContextMenu } from '../shell/ContextMenu';
+import { currentDxfProfile, dxfProfiles, profileArg, profileItems } from './dxfProfiles';
 import { useStandards } from '../engine/unitsStore';
 import { otherScales, partOf, placeAgainLabel, sheetOfWholeView } from './placeAtScale';
 import { sheetLabel } from '../shell/browserFind';
@@ -268,10 +269,10 @@ export function SheetView() {
     return { dx: dx + (bx?.d ?? 0), dy: dy + (by?.d ?? 0), guides };
   };
 
-  const exportAs = async (kind: 'pdf' | 'dxf') => {
+  const exportAs = async (kind: 'pdf' | 'dxf', profile?: string) => {
     if (!sheet) return;
     const base = `${sheet.props.number ?? ''} ${sheet.name}`.trim();
-    await exportFile(kind === 'pdf' ? 'export.pdf' : 'export.dxf', kind === 'pdf' ? { sheets: [sheet.id] } : { id: sheet.id }, `${base}.${kind}`, kind);
+    await exportFile(kind === 'pdf' ? 'export.pdf' : 'export.dxf', kind === 'pdf' ? { sheets: [sheet.id] } : { id: sheet.id, ...profileArg(profile ?? '') }, `${base}.${kind}`, kind);
   };
 
   /** A schedule's next page on a new sheet. */
@@ -313,7 +314,13 @@ export function SheetView() {
           title="Align views by what they draw: click a corner or a straight line in one view, then the one in another that must line up with it; the second view moves (Esc cancels)"
           onClick={() => (aligning ? (setAligning(null), setAlignHover(null), notify(null)) : startAlign())}><AlignHorizontalJustifyStart size={14} /><span className="small">Align</span></button>
         <button type="button" className="icon" title="Export PDF" onClick={() => void exportAs('pdf')}><FileDown size={14} /><span className="small">PDF</span></button>
-        <button type="button" className="icon" title="Export DXF" onClick={() => void exportAs('dxf')}><FileDown size={14} /><span className="small">DXF</span></button>
+        <button type="button" className="icon" title="Export DXF" data-testid="sheet-export-dxf" onClick={async (e) => {
+          // The export profiles (forum topic 361, decision 1512): one click on a profile writes the sheet with it, and it is remembered.
+          const r = e.currentTarget.getBoundingClientRect();
+          const profiles = await dxfProfiles();
+          if (!profiles.length) { void exportAs('dxf'); return; }
+          openContextMenu(r.left, r.bottom + 4, profileItems(profiles, currentDxfProfile(profiles), (id) => void exportAs('dxf', id)));
+        }}><FileDown size={14} /><span className="small">DXF</span></button>
         <button type="button" className="icon" title="Print the sheet (a plotter at its paper size, 1:1)" data-testid="sheet-print" disabled={!d}
           onClick={() => d && printSheet(d, `${String(sheet.props.number ?? '')} ${sheet.name}`.trim())}><Printer size={14} /><span className="small">Print</span></button>
         {remarksDrawn && (

@@ -188,6 +188,22 @@ The drawing also lies in the **3D view**, on the plane of the view it came into:
 
 An imported DXF is part of the project: **File → Save** keeps it in the `.lapin` file with its layers, hatches, texts and any group you made of it, and it is there when the project opens again, on the level's plan. The plan view it came into is the level's plan from then on, the one the project browser lists, and what was drawn on the level before goes onto it. Lapin asks to save before it closes on unsaved changes. To keep the drawing as a file of its own instead, tick **As a link** in the import dialog: it stays linked, read-only, and **Manage → Links** reloads it when the file changes.
 
+### DXF export profiles
+
+A plan's **DXF** button and a sheet's **DXF** button write the file with an **export profile**: which layers the drawing goes on, how entities carry their colours and weights, whether hatches stay hatches, and whether each element says what it is. The plan's menu has **DXF profile** under the three choices of coordinates: pick a profile there and the menu opens again to choose the coordinates. A sheet's **DXF** lists the profiles and writes the sheet with the one you click. The last profile chosen is remembered on this computer.
+
+![The plan's DXF menu and its profiles](shots/dxf-export-profiles.webp)
+
+- **Lapin (classic)**: the DXF Lapin has always written, the default. The model's lines go on `CUT`, `SEEN`, `HIDDEN`, `OVERHEAD`, `BEYOND`, `HATCH` and `FILL`, the annotations on `DIMENSION`, `TAG`, `ROOM-TAG`, `TEXT` and so on, and the materials' hatches are lines.
+- **Clean plot**: the classic layers, but every entity is **ByLayer** (no colour or weight of its own), so a CAD office's plot style (CTB) plots it from the layers. The materials' cut hatches and fills are written as real **HATCH** entities, with their pattern, scale and angle.
+- **Consultant coordination**: a layer per kind of element (`Walls`, `Doors`, `Windows`, `Slabs`, `Columns`…), with **Dimensions** (their texts with them), **Tags** and **Annotations** on layers of their own; ByLayer, hatches as HATCH.
+- **Fabrication**: the model's lines alone at 1:1, by kind of element: no annotations, texts, hatches or fills.
+- **BIM round-trip**: a layer per IFC class (`IfcWall`, `IfcDoor`…), hatches as HATCH, and on every entity drawn for an element its **IFC class, type, name and GlobalId** as extended data (XDATA of the application `LAPIN`), so another program, a script or a later import can tell which element a line belongs to.
+
+A material hatch whose outline is not a simple closed shape, and a batt or tile pattern (which DXF cannot describe), stays as lines. Without a profile, publish sets and CDE issues write the classic DXF.
+
+**Layer maps.** Each profile names a layer map: an ordered table whose first matching row names the layer. A row matches on the classic layer (`CUT`, `HATCH`, `DIMENSION`, a prefix such as `ROOM-TAG*`), on the kind (`model` or `annotation`), the element's category or IFC class, or, for a text, the layer it came with (a dimension's value: `DIMENSION`). It names the layer with live text: `{Category}`, `{ifcClass}`, `{role}` (*Cut*, *Projection*, *Hatch*…), `{layer}`, or a code from one of the map's own tables. Besides *Element*, *IFC class* and *Element and presentation* (`Walls-Cut`, `Walls-Hatch`), Lapin has two maps after standards, both marked **indicative**: **AIA / NCS** (`A-WALL`, `A-WALL-PATT`, `A-DOOR`, `S-COLS`, `A-ANNO-DIMS`, `A-AREA-IDEN`…) and **ISO 13567** (the mandatory fields agent, element and presentation, padded with `-`: `A-21----E-` for a wall's lines, `A-21----H-` for its hatch). Check them against the standard you work to. A project can keep its own maps and profiles (a map whose ISO fields are too long or hold other characters than A–Z, 0–9 and `-` is refused, its row and field named); for now they are set with the `view.dxfStandards` command from a script or the Python console, an editor in Manage is to come.
+
 ## Links
 
 **Link IFC…** keeps another file linked instead of importing it (a scan: **Link point cloud…**, below). It is read-only and reloaded when it changes. This works for a DXF too. **Manage → Links** shows, reloads, converts or removes the links. A linked DXF lies in 3D as an imported one does; its **3D** box in **Manage → Links** turns that off. **Visibility / Graphics** (<kbd>VV</kbd>) hides a link, halftones it or gives it its own categories in one view alone (*Sections, elevations and 3D*, Visibility / Graphics).

@@ -93,7 +93,7 @@ public static class ViewCrops
         /// <summary>A pen cut to a box: segments and fills clipped, texts kept when their point is inside, pictures clipped where drawn (a turned box: kept whole); null when nothing is left.</summary>
         public Pen? Clip(Pen pen, (Vec2 Min, Vec2 Max) box)
         {
-            var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = pen.Clip };
+            var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = pen.Clip, Source = pen.Source };
             foreach (var (a0, b0) in pen.Segments)
             {
                 var (a, b) = (a0, b0);

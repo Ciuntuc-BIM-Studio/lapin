@@ -1055,9 +1055,10 @@ public static class Views
         // the view's own Visibility / Graphics lines, line edits and elements' colours still win.
         var diagram = viewMaterials.Diagram != null;
         var styles = LineStyles.For(diagram ? null : project?.Attrs["objectStyles"] as JsonObject, graphics?["categories"] as JsonObject, elementLines, table, scale, lineTypes);
-        var penOptions = new Pens.Options(scale, spec.Hidden, styles, categories, DraftingResources.Patterns(m), ElementColors: colors, Table: table, LineTypes: lineTypes,
+        // A DXF write with a profile (decision 1510) keeps pens apart by class or element, and the materials' hatches as HATCH.
+        var penOptions = DxfExports.Apply(new Pens.Options(scale, spec.Hidden, styles, categories, DraftingResources.Patterns(m), ElementColors: colors, Table: table, LineTypes: lineTypes,
             MinHatchSpacing: ViewStyles.Of(m, view).MinHatchSpacing, TextHeight: Standards.TextOf(DraftingResources.Book(m), Standards.Standard).Height,
-            Diagram: diagram ? new Pens.DiagramLines(DiagramLook.CutColor, DiagramLook.CutWidth, DiagramLook.SeenColor, DiagramLook.SeenWidth) : null);
+            Diagram: diagram ? new Pens.DiagramLines(DiagramLook.CutColor, DiagramLook.CutWidth, DiagramLook.SeenColor, DiagramLook.SeenWidth) : null));
         var pens = Pens.Of(drawing, materials, penOptions);
         // The faces the drawing sees, worked out once for its shadows and its surface hatches: a developed section's on each
         // piece (its own cut areas hiding what is behind them), the parts' faces gathered once for all of them.
@@ -1406,9 +1407,12 @@ public static class Views
     /// a plan of a georeferenced project, the map's (decision 447): eastings and northings in metres through the
     /// survey point, turned to true north (<see cref="GeoRef.ToMap"/>), so the drawing lands on a cadastral DXF.
     /// </summary>
-    public static byte[] Dxf(IQueryContext q, Entity view, string coords = "internal")
+    /// <param name="profile">A DXF export profile's id (forum topic 361, decision 1512): its layer map, colours, hatches, metadata; null: the classic DXF.</param>
+    public static byte[] Dxf(IQueryContext q, Entity view, string coords = "internal", string? profile = null)
     {
-        var r = Render(q, view);
+        var chosen = DxfExports.Find(q.Model, profile);
+        Rendered r;
+        using (DxfExports.Scope(chosen?.Profile)) r = Render(q, view);
         if (!DxfCoords.Contains(coords)) throw new CommandException($"A DXF is written in internal, project or map coordinates, not {coords}.");
         if (coords != "internal" && r.Kind != "plan") throw new CommandException("Only a plan is written in project or map coordinates: a section or elevation has no place on the map.");
         if (coords == "map" && Location.Survey(q.Model) == null) throw new CommandException("The project has no survey point: Manage → Location ties it to the map first.");
@@ -1429,7 +1433,7 @@ public static class Views
         var source = viewTurn == 0 ? r.Pens : r.Pens.Select(p => Turning.Turned(p, viewTurn, r.Scale / 1000)).ToList();
         var pens = source.Select(p =>
         {
-            var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash?.Select(v => v * r.Scale * unit / 1000).ToArray());
+            var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash?.Select(v => v * r.Scale * unit / 1000).ToArray()) { Source = p.Source };
             o.Segments.AddRange(p.Segments.Select(s => (place(s.A), place(s.B))));
             o.Curves.AddRange(p.Curves.Select(c => c.Map(place)));
             o.Paths.AddRange(p.Paths.Select(x => x.Map(place)).OfType<PenPath>());
@@ -1441,7 +1445,7 @@ public static class Views
         // DxfWriter.Page flips y on a page; a model drawing is y up already: give it a page of height 0 mirrored back.
         var flipped = pens.Select(p =>
         {
-            var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash);
+            var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash) { Source = p.Source };
             o.Segments.AddRange(p.Segments.Select(s => (new Vec2(s.A.X, -s.A.Y), new Vec2(s.B.X, -s.B.Y))));
             o.Curves.AddRange(p.Curves.Select(c => c.Map(v => new Vec2(v.X, -v.Y))));
             o.Paths.AddRange(p.Paths.Select(x => x.Map(v => new Vec2(v.X, -v.Y))).OfType<PenPath>());
@@ -1456,7 +1460,9 @@ public static class Views
             "project" => " · from the project base point, mm",
             _ => "",
         };
-        return Lapin.Drawing.Export.DxfWriter.Page(new Lapin.Drawing.Export.PaperPage(0, 0, flipped), $"Lapin · {view.Name} · 1:{r.Scale:0}{where}", coords == "map" ? 6 : 4);
+        var comment = $"Lapin · {view.Name} · 1:{r.Scale:0}{where}" + (chosen is { } c ? DxfExports.Comment(c.Profile, c.Map) : "");
+        return Lapin.Drawing.Export.DxfWriter.Page(new Lapin.Drawing.Export.PaperPage(0, 0, flipped), comment, coords == "map" ? 6 : 4,
+            options: chosen is { } o ? DxfExports.Options(q.Model, o.Profile, o.Map) : null);
     }
 
     /// <summary>
@@ -1956,6 +1962,7 @@ public static class Views
         Insets.Register(r);
         Callouts.Register(r);
         ElementViews.Register(r);
+        DxfExports.Register(r);
         ShopDrawings.Register(r);
         ViewBoundaries.Register(r);
         ViewCrops.Register(r);
