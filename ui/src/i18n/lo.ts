@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "ສ້າງໂດຍ Lapin",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin ຂຽນໄຟລ໌ນີ້: ແປງຊັ້ນ… ຈະຖືກຕື່ມຈາກແຜນທີ່ຊັ້ນຂອງມັນ, ແລະ GlobalId ຂອງອົງປະກອບຍັງຢູ່ໃນແບບ",
+  "profile {0}, layer map {1}": "ໂປຣໄຟລ໌ {0}, ແຜນທີ່ຊັ້ນ {1}",
+  "layer map {0}": "ແຜນທີ່ຊັ້ນ {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "ອົງປະກອບຂອງໂຄງການນີ້ {0} ລາຍການ, ພົບຈາກ GlobalId (ບໍ່ມີຫຍັງໃນແບບຈຳລອງປ່ຽນ)",
+  "{0} elements of another project": "ອົງປະກອບຂອງໂຄງການອື່ນ {0} ລາຍການ",
+  "Convert layers… proposes: {0}": "ແປງຊັ້ນ… ສະເໜີ: {0}",
+  "{0} blocks match the project's types: {1}": "ບລັອກ {0} ລາຍການກົງກັບຊະນິດຂອງໂຄງການ: {1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "ຂະໜາດເປັນເອັນທິຕີ DIMENSION",
   "DXF export profiles": "ໂປຣໄຟລ໌ສົ່ງອອກ DXF",

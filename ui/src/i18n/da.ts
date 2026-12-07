@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "Lavet af Lapin",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin skrev denne fil: Konvertér lag… udfyldes fra dens lagkort, og elementernes GlobalId bevares på tegningen",
+  "profile {0}, layer map {1}": "profil {0}, lagkort {1}",
+  "layer map {0}": "lagkort {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "{0} elementer fra dette projekt, fundet ud fra deres GlobalId (intet i modellen ændres)",
+  "{0} elements of another project": "{0} elementer fra et andet projekt",
+  "Convert layers… proposes: {0}": "Konvertér lag… foreslår: {0}",
+  "{0} blocks match the project's types: {1}": "{0} blokke passer til projektets typer: {1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "Mål som DIMENSION-objekter",
   "DXF export profiles": "DXF-eksportprofiler",

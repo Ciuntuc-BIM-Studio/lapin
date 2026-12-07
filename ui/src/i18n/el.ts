@@ -1,6 +1,15 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "Δημιουργήθηκε από το Lapin",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Το Lapin έγραψε αυτό το αρχείο: η Μετατροπή επιπέδων… συμπληρώνεται από τον χάρτη επιπέδων του, και τα GlobalId των στοιχείων διατηρούνται στο σχέδιο",
+  "profile {0}, layer map {1}": "προφίλ {0}, χάρτης επιπέδων {1}",
+  "layer map {0}": "χάρτης επιπέδων {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "{0} στοιχεία αυτού του έργου, που βρέθηκαν από τα GlobalId τους (τίποτα δεν αλλάζει στο μοντέλο)",
+  "{0} elements of another project": "{0} στοιχεία άλλου έργου",
+  "Convert layers… proposes: {0}": "Η Μετατροπή επιπέδων… προτείνει: {0}",
+  "{0} blocks match the project's types: {1}": "{0} μπλοκ ταιριάζουν με τους τύπους του έργου: {1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "Διαστάσεις ως οντότητες DIMENSION",
   "DXF export profiles": "Προφίλ εξαγωγής DXF",

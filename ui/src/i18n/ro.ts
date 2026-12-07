@@ -1,6 +1,15 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "Făcut de Lapin",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin a scris acest fișier: Convertește straturile… se completează din harta lui de straturi, iar GlobalId-urile elementelor rămân pe desen",
+  "profile {0}, layer map {1}": "profilul {0}, harta de straturi {1}",
+  "layer map {0}": "harta de straturi {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "{0} elemente ale acestui proiect, găsite după GlobalId-urile lor (nimic din model nu se schimbă)",
+  "{0} elements of another project": "{0} elemente ale altui proiect",
+  "Convert layers… proposes: {0}": "Convertește straturile… propune: {0}",
+  "{0} blocks match the project's types: {1}": "{0} blocuri se potrivesc cu tipurile proiectului: {1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "Cotele ca entități DIMENSION",
   "DXF export profiles": "Profiluri de export DXF",

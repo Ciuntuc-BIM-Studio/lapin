@@ -353,6 +353,8 @@ public static class DxfImport
             ["unsupported"] = new JsonObject(other.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))),
             ["layers"] = layers,
             ["blocks"] = doc.Blocks.Count,
+            // A file Lapin wrote (decision 1523): its profile and layer map, the layers' conversions they imply, its elements by GlobalId.
+            ["lapin"] = LapinDxf.Recognise(m, doc),
             ["view"] = view == null ? null : new JsonObject { ["kind"] = view.Str("kind") ?? "plan", ["scale"] = view.NumOrNull("scale") ?? 100, ["flip"] = FlipFor(view) },
             // Whether it is in map coordinates (a cadastral plan): its corner far from zero, as metres; and whether the project is tied to the map.
             ["map"] = new JsonObject
@@ -389,9 +391,13 @@ public static class DxfImport
         /// <summary>While a block is read into a symbol: what is made is kept here too, to be read into the symbol and taken away.</summary>
         public List<string>? Capture { get; set; }
 
+        /// <summary>The GlobalId the entity being read carries in Lapin's XDATA (decision 1523), kept on what it becomes as <c>dxfGuid</c>.</summary>
+        public string? Guid { get; set; }
+
         void Put(Entity e)
         {
             Capture?.Add(e.Id);
+            if (Guid != null) { var ga = e.CloneAttrs(); ga[LapinDxf.GuidKey] = Guid; e = e.With(attrs: ga); }
             if (linkId != null) { var attrs = e.CloneAttrs(); attrs[Links.Key] = linkId; e = e.With(attrs: attrs); }
             else if (importId != null) { var attrs = e.CloneAttrs(); attrs[Underlays3d.ImportKey] = importId; e = e.With(attrs: attrs); }
             ctx.Add(e);
@@ -687,11 +693,13 @@ public static class DxfImport
         // The 3D faces and meshes, gathered as the walk meets them and made into the model's references once it is done.
         var surfaces = new List<(Placed P, string Layer)>();
         foreach (var p in walked) Emit(p);
+        run.Guid = null;
         void Emit(Placed p)
         {
             if (o.Layers != null && !o.Layers.Contains(p.Entity.Layer) && !o.Layers.Contains(p.Layer)) return;
             if (p.Entity is DxfOther other) { run.Skip(other.Type); return; }
             total++;
+            run.Guid = LapinDxf.GuidOf(p.Entity);
             var layer = run.Layer(p.Layer);
             var f = p.Frame;
             switch (p.Entity)
@@ -1080,6 +1088,7 @@ public static class DxfImport
                         ["angle"] = Math.Round(((angle % 360) + 360) % 360, 9), ["layer"] = run.Layer(ins.Layer), ["dxf"] = true,
                     };
                     if (Math.Abs(Math.Abs(ins.Sx) - 1) > 1e-9) attrs["scale"] = Math.Abs(ins.Sx);
+                    if (LapinDxf.GuidOf(ins) is { } insGuid) attrs[LapinDxf.GuidKey] = insGuid;
                     if (a < 0 && b > 0) attrs["flipX"] = true;
                     if (a > 0 && b < 0) attrs["flipY"] = true;
                     if (ins.Color != null) attrs["color"] = ins.Color;

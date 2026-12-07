@@ -139,3 +139,23 @@ describe('the units read from a DXF', () => {
     expect(sizeInMetres(null, 1, r)).toBeNull();
   });
 });
+
+import { proposedLayers, type LapinDxfInfo } from './dxfInfo';
+
+/** A DXF Lapin wrote: its proposed conversions as Convert layers… remembers them (forum topic 361, decision 1523). */
+describe('a Lapin DXF', () => {
+  const info: LapinDxfInfo = {
+    byLapin: true, profile: 'BIM round-trip', profileId: 'round-trip', map: 'IFC class', mapId: 'ifc',
+    proposals: [{ layer: 'IfcWall', converter: 'walls', category: 'walls' }, { layer: 'IfcColumn', converter: 'columns', category: 'columns' }],
+    elements: [], otherElements: 0, types: [],
+  };
+  it('proposes each layer its converter, keeping the options already chosen for that converter', () => {
+    const mem: Record<string, { converter: string | null; options: Record<string, unknown> }> = {
+      IfcWall: { converter: 'walls', options: { height: 3 } }, IfcColumn: { converter: 'beams', options: { x: 1 } },
+    };
+    expect(proposedLayers(info, (l) => mem[l] ?? null)).toEqual([
+      { layer: 'IfcWall', converter: 'walls', options: { height: 3 } },
+      { layer: 'IfcColumn', converter: 'columns', options: {} },
+    ]);
+  });
+});

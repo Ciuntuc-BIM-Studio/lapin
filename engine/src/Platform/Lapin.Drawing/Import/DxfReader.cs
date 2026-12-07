@@ -110,6 +110,8 @@ public sealed record DxfOther(string Type) : DxfEntity;
 public sealed class DxfDocument
 {
     public string Version { get; init; } = "";
+    /// <summary>The file's first comment (group 999), where Lapin writes what wrote it (its view, profile and layer map, decision 1523); null: none.</summary>
+    public string? Comment { get; init; }
     /// <summary>How many sections the file had (HEADER, TABLES, BLOCKS, ENTITIES…): none, and it was no DXF.</summary>
     public int Sections { get; init; }
     /// <summary>Whether it ends as a DXF does (0 / EOF): an empty drawing, still a DXF.</summary>
@@ -253,7 +255,7 @@ public static class DxfReader
         var f = DxfUnits.Factor(units) ?? 1;
         foreach (var (name, body) in deferred)
             if (name == "BLOCKS") blocks.AddRange(Blocks(body, f)); else entities.AddRange(Entities(Rawn(body), f));
-        var d = new DxfDocument { Version = version, Units = units, Sections = sections, Ended = pairs.Any(p => p.Code == 0 && p.Value == "EOF") };
+        var d = new DxfDocument { Version = version, Units = units, Sections = sections, Comment = pairs.FirstOrDefault(p => p.Code == 999)?.Value.Trim(), Ended = pairs.Any(p => p.Code == 0 && p.Value == "EOF") };
         foreach (var l in layers) d.Layers.TryAdd(l.Name, l);
         foreach (var (k, v) in ltypes) d.LineTypes.TryAdd(k, v);
         foreach (var b in blocks) d.Blocks.TryAdd(b.Name, b);

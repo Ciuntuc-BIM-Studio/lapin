@@ -11,6 +11,15 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "Sukurta Lapin",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Šį failą parašė Lapin: Konvertuoti sluoksnius… užpildomas pagal jo sluoksnių žemėlapį, o elementų GlobalId lieka brėžinyje",
+  "profile {0}, layer map {1}": "profilis {0}, sluoksnių žemėlapis {1}",
+  "layer map {0}": "sluoksnių žemėlapis {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "{0} šio projekto elementų, rastų pagal jų GlobalId (modelyje niekas nesikeičia)",
+  "{0} elements of another project": "{0} kito projekto elementų",
+  "Convert layers… proposes: {0}": "Konvertuoti sluoksnius… siūlo: {0}",
+  "{0} blocks match the project's types: {1}": "{0} blokų atitinka projekto tipus: {1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "Matmenys kaip DIMENSION objektai",
   "DXF export profiles": "DXF eksporto profiliai",

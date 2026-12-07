@@ -1,6 +1,15 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "Skapad av Lapin",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin skrev den här filen: Konvertera lager… fylls i från dess lagerkarta, och elementens GlobalId behålls på ritningen",
+  "profile {0}, layer map {1}": "profil {0}, lagerkarta {1}",
+  "layer map {0}": "lagerkarta {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "{0} element i detta projekt, hittade via sina GlobalId (inget i modellen ändras)",
+  "{0} elements of another project": "{0} element från ett annat projekt",
+  "Convert layers… proposes: {0}": "Konvertera lager… föreslår: {0}",
+  "{0} blocks match the project's types: {1}": "{0} block matchar projektets typer: {1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "Måttsättning som DIMENSION-objekt",
   "DXF export profiles": "DXF-exportprofiler",

@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "Feito pelo Lapin",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "O Lapin escreveu este ficheiro: Converter camadas… é preenchido a partir do seu mapa de camadas, e os GlobalId dos elementos ficam no desenho",
+  "profile {0}, layer map {1}": "perfil {0}, mapa de camadas {1}",
+  "layer map {0}": "mapa de camadas {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "{0} elementos deste projeto, encontrados pelos seus GlobalId (nada muda no modelo)",
+  "{0} elements of another project": "{0} elementos de outro projeto",
+  "Convert layers… proposes: {0}": "Converter camadas… propõe: {0}",
+  "{0} blocks match the project's types: {1}": "{0} blocos correspondem aos tipos do projeto: {1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "Cotas como entidades DIMENSION",
   "DXF export profiles": "Perfis de exportação DXF",

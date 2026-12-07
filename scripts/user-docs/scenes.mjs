@@ -23314,6 +23314,34 @@ export const scenes = [
       await t.page.locator('[data-dialog=dxfStandards] .dialog-head button[title=Close]').click();
     },
   },
+  {
+    // A DXF Lapin wrote, recognised on import (forum topic 361, decision 1523): the house exported with BIM round-trip, then the
+    // import dialog with it: its profile and map, its walls and doors found by GlobalId, Convert layers… proposed from its map.
+    id: 'dxf-import-lapin',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      const s = await t.storey();
+      await t.ui({ view: 'plan', keyPlan: false });
+      await t.wait(800);
+      const data = await t.page.evaluate(async (id) => {
+        const { engine } = await import('/src/engine/session.ts');
+        const r = await engine.call('export.dxf', { id, profile: 'round-trip' });
+        return typeof r?.data === 'string' ? r.data : null;
+      }, `plan:${s}`);
+      t.expect(!!data, 'the plan exports with BIM round-trip');
+      await t.page.evaluate(async (d) => {
+        (await import('/src/engine/files.ts')).dxfFile.current = { name: 'house-round-trip.dxf', data: d };
+        (await import('/src/app/store.ts')).useUi.setState({ dialog: 'importDxf' });
+      }, data);
+      await t.until(async () => (await t.page.locator('[role=dialog][aria-label="Import DXF"] [data-field=dxf-lapin]').count()) > 0, 'the dialog says Lapin made the file');
+      t.expect((await t.page.locator('[data-field=dxf-lapin-proposals]').innerText()).includes('IfcWall'), 'Convert layers… is proposed for the walls\' layer');
+      t.expect(await t.page.locator('[data-field=dxf-convert]').isChecked(), 'convert its layers to elements is ticked');
+      await t.shot('dxf-import-lapin', { of: '[role=dialog][aria-label="Import DXF"]', pad: 4 });
+      await t.ui({ dialog: null });
+    },
+  },
 ];
 
 /** A one-page PDF whose page shows the lines given, in Helvetica, one under the other (text a reader can extract). */

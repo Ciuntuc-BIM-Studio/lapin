@@ -76,3 +76,24 @@ export function sizeInMetres(extents: { min: number[]; max: number[] } | null, f
   if (!extents) return null;
   return `${round((extents.max[0] - extents.min[0]) * factor)} × ${round((extents.max[1] - extents.min[1]) * factor)} m`;
 }
+
+/**
+ * What the engine recognised of a DXF Lapin wrote (forum topic 361, decision 1523): its profile and layer map (from its comment, or
+ * the map whose layers it holds), the conversions its layers imply, the project's elements it holds by GlobalId (nothing in the
+ * model is changed by them), how many are another project's, and its blocks matched to the project's types.
+ */
+export interface LapinDxfInfo {
+  byLapin: boolean; profile: string | null; profileId: string | null; map: string | null; mapId: string | null;
+  proposals: { layer: string; converter: string; category: string }[];
+  elements: { id: string; name: string; class: string; entities: number }[];
+  otherElements: number;
+  types: { block: string; typeId: string; type: string; inserts: number }[];
+}
+
+/** The proposals as Convert layers… remembers them: each layer's converter, its options kept when it already had that converter. */
+export function proposedLayers(l: LapinDxfInfo, recall: (layer: string) => { converter: string | null; options: Record<string, unknown> } | null): { layer: string; converter: string | null; options: Record<string, unknown> }[] {
+  return l.proposals.map((p) => {
+    const had = recall(p.layer);
+    return { layer: p.layer, converter: p.converter, options: had?.converter === p.converter ? had.options : {} };
+  });
+}

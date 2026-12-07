@@ -1,6 +1,15 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "สร้างโดย Lapin",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin เขียนไฟล์นี้: แปลงเลเยอร์… จะถูกเติมจากแผนที่เลเยอร์ของไฟล์ และ GlobalId ขององค์ประกอบจะคงอยู่บนแบบ",
+  "profile {0}, layer map {1}": "โปรไฟล์ {0}, แผนที่เลเยอร์ {1}",
+  "layer map {0}": "แผนที่เลเยอร์ {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "องค์ประกอบของโครงการนี้ {0} รายการ พบจาก GlobalId (ไม่มีอะไรในแบบจำลองเปลี่ยน)",
+  "{0} elements of another project": "องค์ประกอบของโครงการอื่น {0} รายการ",
+  "Convert layers… proposes: {0}": "แปลงเลเยอร์… เสนอ: {0}",
+  "{0} blocks match the project's types: {1}": "บล็อก {0} รายการตรงกับชนิดของโครงการ: {1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "มิติเป็นเอนทิตี DIMENSION",
   "DXF export profiles": "โปรไฟล์การส่งออก DXF",

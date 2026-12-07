@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "Створено Lapin",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Цей файл записав Lapin: «Перетворити шари…» заповнюється за його картою шарів, а GlobalId елементів зберігаються на кресленні",
+  "profile {0}, layer map {1}": "профіль {0}, карта шарів {1}",
+  "layer map {0}": "карта шарів {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "Елементів цього проєкту, знайдених за їхніми GlobalId: {0} (у моделі нічого не змінюється)",
+  "{0} elements of another project": "Елементів іншого проєкту: {0}",
+  "Convert layers… proposes: {0}": "«Перетворити шари…» пропонує: {0}",
+  "{0} blocks match the project's types: {1}": "Блоків, що відповідають типам проєкту: {0} — {1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "Розміри як об’єкти DIMENSION",
   "DXF export profiles": "Профілі експорту DXF",

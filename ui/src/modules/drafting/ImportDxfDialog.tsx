@@ -14,12 +14,13 @@ import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { dxfFile } from '../../engine/files';
 import { execute, useSession } from '../../engine/session';
-import { readDxfInfo, sizeInMetres, surfaceCounts, surfacesTo, terrainSummary, unitFactor, unitsReading, type DxfTerrain, type DxfUnitsInfo, type SurfacesTo } from './dxfInfo';
+import { proposedLayers, readDxfInfo, sizeInMetres, type LapinDxfInfo, surfaceCounts, surfacesTo, terrainSummary, unitFactor, unitsReading, type DxfTerrain, type DxfUnitsInfo, type SurfacesTo } from './dxfInfo';
 import { tp } from '../../viewport/cad/prompts';
 import { hasModule } from '../../platform/brand';
 import { frontView } from '../../viewport/frontView';
 import { zoomHost } from '../../viewport/zoom';
 import { openConvertLayers } from './convert/convert';
+import { recallLayer, rememberLayers } from '../core/tables/tableModel';
 import { shortNumber } from '../../platform/vec';
 
 interface Info {
@@ -33,6 +34,8 @@ interface Info {
   view: { kind: string; scale: number; flip: boolean } | null;
   /** Whether the drawing looks like map coordinates, and whether the project is tied to the map. */
   map?: { likely: boolean; units?: string; georeferenced: boolean; crs: string | null };
+  /** A file Lapin wrote (decision 1523): its profile, map, proposed conversions, elements by GlobalId; null: not one. */
+  lapin?: LapinDxfInfo | null;
 }
 
 /** The 3D faces and meshes brought into the model: the DXF entities read, the faces made, the references they became. */
@@ -81,6 +84,8 @@ export function ImportDxfDialog() {
       if (!alive) return;
       if ('problem' in r) { setProblem(r.problem); setDetail(r.detail ?? null); return; }
       setInfo(r.info);
+      // A Lapin file whose layers imply conversions (decision 1523): Convert layers… offered after the import, filled with them.
+      if ((r.info as Info).lapin?.proposals.length) setConvertAfter(true);
       if (r.info.map?.likely && r.info.view?.kind === 'plan') setPlace('map');
     })().catch((e: unknown) => { if (alive) setProblem(e instanceof Error ? e.message : String(e)); });
     return () => { alive = false; };
@@ -126,7 +131,10 @@ export function ImportDxfDialog() {
       }
       close();
       // The layers offered for conversion to walls, columns, bars… (Convert layers…), when asked.
-      if (convertAfter && viewId) openConvertLayers(viewId);
+      if (convertAfter && viewId) {
+        if (info?.lapin?.proposals.length) rememberLayers(proposedLayers(info.lapin, recallLayer));
+        openConvertLayers(viewId);
+      }
       // The drawing framed: a map's lies far from where the plan was looking.
       setTimeout(() => zoomHost()?.fitAll(), 250);
     } catch (e) {
@@ -212,6 +220,17 @@ export function ImportDxfDialog() {
                   <dd>
                     <label><input type="checkbox" data-field="dxf-blocks" checked={blocks} onChange={(e) => setBlocks(e.target.checked)} /> keep as symbols</label>
                     {blocks && (found.faces3d > 0 || found.meshes > 0) && <span className="muted small" data-field="dxf-blocks-surfaces"> 3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.</span>}
+                  </dd>
+                </>}
+                {info.lapin && <>
+                  <dt title="Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting">Made by Lapin</dt>
+                  <dd data-field="dxf-lapin">
+                    {info.lapin.profile ? <span>{tp('profile {0}, layer map {1}', info.lapin.profile, info.lapin.map ?? '?')}</span>
+                      : info.lapin.map ? <span>{tp('layer map {0}', info.lapin.map)}</span> : null}
+                    {info.lapin.elements.length > 0 && <div className="muted small">{tp('{0} elements of this project, found by their GlobalIds (nothing in the model changes)', String(info.lapin.elements.length))}</div>}
+                    {info.lapin.otherElements > 0 && <div className="muted small">{tp('{0} elements of another project', String(info.lapin.otherElements))}</div>}
+                    {info.lapin.proposals.length > 0 && <div className="muted small" data-field="dxf-lapin-proposals">{tp('Convert layers… proposes: {0}', info.lapin.proposals.map((p) => `${p.layer} → ${p.converter}`).join(', '))}</div>}
+                    {info.lapin.types.length > 0 && <div className="muted small">{tp("{0} blocks match the project's types: {1}", String(info.lapin.types.length), info.lapin.types.map((t) => t.type).join(', '))}</div>}
                   </dd>
                 </>}
                 <dt title="Opens Convert layers… after the import: A-WALL to walls, A-COLS to columns, steel layers to bars">Then</dt>

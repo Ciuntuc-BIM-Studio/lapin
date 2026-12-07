@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
+  "Made by Lapin": "由 Lapin 创建",
+  "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "此文件由 Lapin 写出：“转换图层…”将按其图层映射填写，构件的 GlobalId 保留在图形上",
+  "profile {0}, layer map {1}": "配置 {0}，图层映射 {1}",
+  "layer map {0}": "图层映射 {0}",
+  "{0} elements of this project, found by their GlobalIds (nothing in the model changes)": "本项目的 {0} 个构件，按其 GlobalId 找到（模型不作任何更改）",
+  "{0} elements of another project": "另一项目的 {0} 个构件",
+  "Convert layers… proposes: {0}": "“转换图层…”建议：{0}",
+  "{0} blocks match the project's types: {1}": "{0} 个图块与项目类型匹配：{1}",
   // Manage → DXF export profiles (forum topic 361, decision 1517).
   "Dimensions as DIMENSION entities": "尺寸标注为 DIMENSION 实体",
   "DXF export profiles": "DXF 导出配置",
