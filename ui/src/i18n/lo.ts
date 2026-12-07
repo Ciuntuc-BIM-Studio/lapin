@@ -500,6 +500,11 @@ export const LO: Record<string, string> = {
   "a void cuts, it is no element": "ຊ່ອງວ່າງຕັດ, ມັນບໍ່ແມ່ນອົງປະກອບ",
   "no recogniser took it": "ບໍ່ມີຕົວຮັບຮູ້ໃດຮັບມັນ",
   "its body is no prism": "ຕົວຂອງມັນບໍ່ແມ່ນປຣິຊຶມ",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "ແຜ່ນໃນຝາ",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "ແຕ່ລະກ້ອນແຂງຖືກອ່ານຕາມຮູບຮ່າງຂອງມັນ. ກວດຄລາສ, ແລ້ວກົດຈັດຄລາສ. ຝາ, ພື້ນ, ເສົາ ແລະ ຄານກາຍເປັນແບບເດີມ, ແລະ ປະຕູ ແລະ ປ່ອງຢ້ຽມກາຍເປັນຂອງແທ້ໃນຝາທີ່ມັນຢູ່; ຄລາສອື່ນໆມອບໃຫ້ກ້ອນແຂງ.",
+  "it stands in no straight native wall": "ມັນບໍ່ໄດ້ຢູ່ໃນຝາແບບເດີມທີ່ຊື່ໃດເລີຍ",
+  "no module places doors and windows in walls": "ບໍ່ມີໂມດູນໃດວາງປະຕູ ແລະ ປ່ອງຢ້ຽມໃນຝາ",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "ຊັ້ນຕາມຄລາສ IFC",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "ອົງປະກອບແຕ່ລະອັນຂອງຄລາສ IFC ໄປຢູ່ຊັ້ນທີ່ຕັ້ງຊື່ໄວ້ນີ້; ຊັ້ນທີ່ຂາດຈະຖືກສ້າງ. ມີແຕ່ຊັ້ນທີ່ປ່ຽນ: ຄລາສ ແລະ ອື່ນໆຄືເກົ່າ. ຄລາສທີ່ບໍ່ມີໃນລາຍການຮັກສາຊັ້ນຂອງມັນ.",

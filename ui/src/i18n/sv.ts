@@ -500,6 +500,11 @@ export const SV: Record<string, string> = {
   "a void cuts, it is no element": "ett urtag skär, det är inget element",
   "no recogniser took it": "ingen igenkännare tog den",
   "its body is no prism": "dess kropp är inget prisma",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "Skiva i en vägg",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Varje kropp läses efter sin form. Kontrollera klasserna och klicka sedan på Klassificera. Väggar, bjälklag, pelare och balkar görs inbyggda, och dörrar och fönster blir riktiga i väggen de står i; de andra klasserna ges till kropparna.",
+  "it stands in no straight native wall": "den står inte i någon rak inbyggd vägg",
+  "no module places doors and windows in walls": "ingen modul placerar dörrar och fönster i väggar",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "Lager efter IFC-klass",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "Varje element av en IFC-klass hamnar på lagret som anges här; lager som saknas skapas. Bara lagret ändras: klassen och allt annat behålls. En klass som inte finns i listan behåller sitt lager.",

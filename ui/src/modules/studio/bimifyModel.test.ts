@@ -13,6 +13,7 @@ describe('Classify and convert', () => {
   it('names the shape the engine read', () => {
     expect(shapeLabel({ shape: 'plate', stands: 'standing', classed: false })).toBe('Standing plate');
     expect(shapeLabel({ shape: 'plate', stands: 'leaning', classed: false })).toBe('Leaning plate');
+    expect(shapeLabel({ shape: 'plate', stands: 'standing', classed: false, inWall: true })).toBe('Plate in a wall');
     expect(shapeLabel({ shape: 'bar', stands: 'upright', classed: false })).toBe('Upright bar');
     expect(shapeLabel({ shape: 'block', stands: '', classed: false })).toBe('Block');
     expect(shortClass('IfcColumn')).toBe('Column');

@@ -498,6 +498,11 @@ export const EL: Record<string, string> = {
   "a void cuts, it is no element": "ένα κενό κόβει, δεν είναι στοιχείο",
   "no recogniser took it": "κανένας αναγνωριστής δεν το πήρε",
   "its body is no prism": "το σώμα του δεν είναι πρίσμα",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "Πλάκα μέσα σε τοίχο",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Κάθε στερεό διαβάζεται από το σχήμα του. Έλεγξε τις κλάσεις και μετά Ταξινόμηση. Οι τοίχοι, οι πλάκες, τα υποστυλώματα και οι δοκοί γίνονται εγγενή, ενώ οι πόρτες και τα παράθυρα γίνονται πραγματικά στον τοίχο όπου στέκονται· οι άλλες κλάσεις δίνονται στα στερεά.",
+  "it stands in no straight native wall": "δεν στέκεται σε κανέναν ευθύ εγγενή τοίχο",
+  "no module places doors and windows in walls": "καμία ενότητα δεν τοποθετεί πόρτες και παράθυρα σε τοίχους",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "Επίπεδα ανά κλάση IFC",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "Κάθε στοιχείο μιας κλάσης IFC πηγαίνει στο επίπεδο που ορίζεται εδώ· τα επίπεδα που λείπουν δημιουργούνται. Αλλάζει μόνο το επίπεδο: η κλάση και όλα τα άλλα μένουν. Μια κλάση που δεν υπάρχει στη λίστα κρατά το επίπεδό της.",

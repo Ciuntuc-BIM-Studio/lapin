@@ -14,8 +14,14 @@ namespace Lapin.Studio;
 /// </summary>
 public sealed partial class StudioModule
 {
-    /// <summary>The classes stage 1 makes native from a free solid: those the recognisers rebuild from a prism.</summary>
-    public static readonly string[] BimifyNative = [IfcClass.Wall, IfcClass.Slab, IfcClass.Column, IfcClass.Beam];
+    /// <summary>
+    /// The classes made native from a free solid: those the recognisers rebuild from a prism, and doors and windows, placed in the
+    /// wall they stand in (decision 1401).
+    /// </summary>
+    public static readonly string[] BimifyNative = [IfcClass.Wall, IfcClass.Slab, IfcClass.Column, IfcClass.Beam, IfcClass.Door, IfcClass.Window];
+
+    /// <summary>A door's underside within this of its wall's base: lower, a window's sill (decision 1401).</summary>
+    const double DoorSill = 0.05;
 
     static void RegisterBimify(IModuleRegistry r)
     {
@@ -25,6 +31,7 @@ public sealed partial class StudioModule
         {
             var items = new JsonArray();
             var skipped = new Dictionary<string, int>();
+            var plates = new List<(string Id, List<Vec3> Points)>();
             var ids = Args.Ids(a).Distinct().ToList();
             // A group or a component selected is one unit (decision 1203): one row, its members not rows of their own.
             var inGroups = ids.Select(q.Model.Get).OfType<Entity>().Where(e => e.Class == Groups.Class).SelectMany(g => Groups.MembersOf(q.Model, g.Id)).ToHashSet();
@@ -37,11 +44,14 @@ public sealed partial class StudioModule
                 if (kind == null) { skipped[IsVoid(e) ? "void" : "native"] = skipped.GetValueOrDefault(IsVoid(e) ? "void" : "native") + 1; continue; }
                 var current = e.Str("exportAs") ?? e.Class;
                 var solids = q.Geometry(id)?.Parts.Select(p => p.Solid).ToList() ?? [];
+                // Cut away whole by what it stands in (a door's solid in a wall): read by its own body.
+                if (solids.Count == 0 && kind == "solid") solids = Build(e, q.Model, q.Services, raw: true)?.Parts.Select(p => p.Solid).ToList() ?? [];
                 var s = BimifyShapes.Suggest(solids);
                 // Already classed (by its file, or by the user): its class stays the suggestion.
                 var classed = current != IfcClass.BuildingElementProxy;
                 var cls = classed ? current : s.Class;
                 var why = ConvertRefusal(q.Model, e);
+                if (!classed && s.Shape == BimifyShapes.Plate && s.Stands == "standing") plates.Add((id, [.. solids.SelectMany(x => x.Vertices)]));
                 items.Add((JsonNode)new JsonObject
                 {
                     ["id"] = id, ["name"] = e.Name, ["kind"] = kind, ["current"] = current, ["class"] = cls,
@@ -55,6 +65,7 @@ public sealed partial class StudioModule
                     ["why"] = why,
                 });
             }
+            DoorsAndWindows(q, items, plates);
             var sk = new JsonObject();
             foreach (var (k, v) in skipped) sk[k] = v;
             return new JsonObject { ["items"] = items, ["skipped"] = sk, ["native"] = new JsonArray([.. BimifyNative.Select(x => (JsonNode)x)]) };
@@ -63,6 +74,40 @@ public sealed partial class StudioModule
         // The classes confirmed, and the solids made native where they fit: {items: [{id, class, predefinedType?, native?}], convert?: true}.
         // One undo step; every element keeps its id (its GlobalId), native or not.
         r.Command("bimify", "Classify and convert", Bimify);
+    }
+
+    /// <summary>
+    /// Standing plates read as doors or windows (decision 1401): one whose box lies mostly inside a wall, a native one or another
+    /// standing plate selected that is larger, is a door when its underside is at the wall's base (within <see cref="DoorSill"/>),
+    /// else a window; the user confirms it as any other row.
+    /// </summary>
+    static void DoorsAndWindows(IQueryContext q, JsonArray items, List<(string Id, List<Vec3> Points)> plates)
+    {
+        if (plates.Count == 0) return;
+        static (Vec3 Min, Vec3 Max) Box(IEnumerable<Vec3> pts)
+        {
+            var l = pts.ToList();
+            return (new Vec3(l.Min(p => p.X), l.Min(p => p.Y), l.Min(p => p.Z)), new Vec3(l.Max(p => p.X), l.Max(p => p.Y), l.Max(p => p.Z)));
+        }
+        static double Volume((Vec3 Min, Vec3 Max) b) => Math.Max(0, b.Max.X - b.Min.X) * Math.Max(0, b.Max.Y - b.Min.Y) * Math.Max(0, b.Max.Z - b.Min.Z);
+        static (Vec3, Vec3) Common((Vec3 Min, Vec3 Max) a, (Vec3 Min, Vec3 Max) b) =>
+            (new Vec3(Math.Max(a.Min.X, b.Min.X), Math.Max(a.Min.Y, b.Min.Y), Math.Max(a.Min.Z, b.Min.Z)), new Vec3(Math.Min(a.Max.X, b.Max.X), Math.Min(a.Max.Y, b.Max.Y), Math.Min(a.Max.Z, b.Max.Z)));
+        var fills = q.Services.Get<IWallFills>();
+        var boxes = plates.Where(p => p.Points.Count > 0).Select(p => (p.Id, Box: Box(p.Points), p.Points)).ToList();
+        foreach (var (id, box, points) in boxes)
+        {
+            // Its wall: a larger standing plate selected holding most of it, else the native wall it stands in.
+            double? baseZ = null;
+            var hosts = boxes.Where(o => o.Id != id && Volume(o.Box) > 2 * Volume(box) && Volume(Common(box, o.Box)) >= 0.5 * Volume(box)).ToList();
+            if (hosts.Count > 0) baseZ = hosts.MaxBy(o => Volume(Common(box, o.Box))).Box.Min.Z;
+            else if (fills?.HostOf(q.Model, points, out _) is { } wallId && q.Geometry(wallId)?.Parts is { Count: > 0 } wp) baseZ = wp.SelectMany(x => x.Solid.Vertices).Min(v => v.Z);
+            if (baseZ is not { } z || items.OfType<JsonObject>().FirstOrDefault(i => (string?)i["id"] == id) is not { } row) continue;
+            var cls = box.Min.Z - z <= DoorSill ? IfcClass.Door : IfcClass.Window;
+            row["class"] = cls;
+            row["suggested"] = cls;
+            row["confidence"] = Math.Max(0.8, (double?)row["confidence"] ?? 0);
+            row["inWall"] = true;
+        }
     }
 
     /// <summary>
@@ -198,9 +243,16 @@ public sealed partial class StudioModule
         }
         // Each solid offered to the recognisers as a reference of its body (as the view drew it when the command began), in its class.
         var offered = new List<(Entity Classed, List<Relation> Rels, string Storey, List<string> Sketches)>();
+        // A door's or window's own body, not cut by the wall it stands in (a wall cuts a Studio solid inside it away whole).
+        var fillBodies = new Dictionary<string, List<Vec3>>();
         foreach (var s in solids)
         {
             var parts = ctx.Query.Geometry(s.Classed.Id)?.Parts.ToList() ?? [];
+            if ((s.Classed.Str("exportAs") ?? s.Classed.Class) is IfcClass.Door or IfcClass.Window && Build(s.Classed, ctx.Model, ctx.Services, raw: true)?.Parts is { Count: > 0 } own)
+            {
+                parts = [.. own];
+                fillBodies[s.Classed.Id] = [.. own.SelectMany(p => p.Solid.Vertices)];
+            }
             if (parts.Count == 0 || s.Storey.Length == 0) { Keep(s.Classed, "it has no body"); continue; }
             var body = StoredBodies.Write(parts.Select(p => (p.Name, p.Color, (IReadOnlyList<Vec3>)p.Solid.Vertices, (IReadOnlyList<(int, int, int)>)Measure.Triangles(p.Solid).ToList())));
             var cls = s.Classed.Str("exportAs") ?? s.Classed.Class;
@@ -218,22 +270,12 @@ public sealed partial class StudioModule
             report.Fidelity?.Checks.FirstOrDefault(c => c.Id == id && c.Reverted) is { } c ? $"it differs from the solid more than the gate allows: {c.Reason}"
             : report.SkippedWhy.GetValueOrDefault(id) ?? "no recogniser took it";
         var converted = new JsonArray();
-        foreach (var s in offered)
+        var wallFills = ctx.Services.Get<IWallFills>();
+        static bool IsFill(string? cls) => cls is IfcClass.Door or IfcClass.Window;
+        // The solid it was, classed, with why.
+        void Restore((Entity Classed, List<Relation> Rels, string Storey, List<string> Sketches) s, string why)
         {
             var id = s.Classed.Id;
-            if (ctx.Model.Get(id) is { } native && !StoredBodies.Has(native))
-            {
-                // Native: what an import notes of a file's element is not this one's; its groups as they were; the sketch it alone drew from goes.
-                var attrs = native.CloneAttrs();
-                if (attrs.Remove("imported")) ctx.Replace(native.With(attrs: attrs));
-                foreach (var x in s.Rels.Where(x => x.Related.Contains(id) && x.Class is IfcClass.RelAggregates or Groups.Rel && x.Relating != id))
-                    if (ctx.Model.Get(x.Relating) is { } owner && owner.Class != Boxes.AssemblyClass) ctx.Relate(x.Class, x.Relating, id);
-                foreach (var sk in s.Sketches) if (ctx.Model.Get(sk) != null) ctx.Remove(sk);
-                converted.Add((JsonNode)id);
-                continue;
-            }
-            // Not made native, or measured off the solid: the solid it was, classed.
-            var why = Why(id);
             if (ctx.Model.Get(id) != null) ctx.Remove(id);
             ctx.Add(s.Classed);
             Spatial.Contain(ctx, s.Storey, id);
@@ -248,10 +290,62 @@ public sealed partial class StudioModule
             }
             Keep(s.Classed, why);
         }
+        // Native: what an import notes of a file's element is not this one's; its groups and its layer as they were; the sketch it alone drew from goes.
+        void Settle(string id, List<Relation> rels, List<string> sketches, string? layer)
+        {
+            if (ctx.Model.Get(id) is not { } native) return;
+            var attrs = native.CloneAttrs();
+            var changed = attrs.Remove("imported");
+            if (layer != null && native.Str(ClassLayers.ElementKey) != layer) { attrs[ClassLayers.ElementKey] = layer; changed = true; }
+            if (changed) ctx.Replace(native.With(attrs: attrs));
+            foreach (var x in rels.Where(x => x.Related.Contains(id) && x.Class is IfcClass.RelAggregates or Groups.Rel && x.Relating != id))
+                if (ctx.Model.Get(x.Relating) is { } owner && owner.Class != Boxes.AssemblyClass && !ctx.Model.Relations.Any(r => r.Class == x.Class && r.Relating == x.Relating && r.Related.Contains(id)))
+                    ctx.Relate(x.Class, x.Relating, id);
+            foreach (var sk in sketches) if (ctx.Model.Get(sk) != null) ctx.Remove(sk);
+            converted.Add((JsonNode)id);
+        }
+        // A door or a window the walls' recognition did not take (no hole of its own in a wall offered with it): placed in the native
+        // wall it stands in, a real opening of it (decision 1401); walls made native above first, so it finds them.
+        string? PlaceFill(string id, string cls, out string? why)
+        {
+            why = "no module places doors and windows in walls";
+            if (wallFills == null) return null;
+            var body = fillBodies.GetValueOrDefault(id) ?? ctx.Query.Geometry(id)?.Parts.SelectMany(p => p.Solid.Vertices).ToList() ?? [];
+            if (body.Count == 0) { why = "it has no body"; return null; }
+            if (wallFills.HostOf(ctx.Model, body, out why) == null) return null;
+            if (ctx.Model.Get(id) != null) ctx.Remove(id);
+            return wallFills.Place(ctx, id, cls == IfcClass.Door, body, out why);
+        }
+        var fills = new List<(Entity Classed, List<Relation> Rels, string Storey, List<string> Sketches)>();
+        foreach (var s in offered)
+        {
+            var id = s.Classed.Id;
+            if (ctx.Model.Get(id) is { } native && !StoredBodies.Has(native)) { Settle(id, s.Rels, s.Sketches, null); continue; }
+            if (IsFill(s.Classed.Str("exportAs") ?? s.Classed.Class)) { fills.Add(s); continue; }
+            // Not made native, or measured off the solid: the solid it was, classed.
+            Restore(s, Why(id));
+        }
+        foreach (var s in fills)
+        {
+            var id = s.Classed.Id;
+            if (PlaceFill(id, s.Classed.Str("exportAs") ?? s.Classed.Class, out var why) != null) Settle(id, s.Rels, s.Sketches, s.Classed.Str(ClassLayers.ElementKey));
+            else Restore(s, why ?? Why(id));
+        }
         foreach (var id in references)
         {
-            if (ctx.Model.Get(id) is { } now && !StoredBodies.Has(now)) converted.Add((JsonNode)id);
-            else if (ctx.Model.Get(id) is { } still) Keep(still, Why(id));
+            if (ctx.Model.Get(id) is { } now && !StoredBodies.Has(now)) { converted.Add((JsonNode)id); continue; }
+            if (ctx.Model.Get(id) is not { } still) continue;
+            var cls = still.Str("exportAs") ?? still.Class;
+            if (IsFill(cls))
+            {
+                var rels = ctx.Model.Relations.Where(x => x.Touches(id)).ToList();
+                var storey = Spatial.StoreyOf(ctx.Model, id)?.Id ?? "";
+                if (PlaceFill(id, cls, out var fillWhy) != null) { Settle(id, rels, [], still.Str(ClassLayers.ElementKey)); continue; }
+                if (ctx.Model.Get(id) == null) Restore((still, rels, storey, []), fillWhy ?? Why(id));
+                else Keep(still, fillWhy ?? Why(id));
+                continue;
+            }
+            Keep(still, Why(id));
         }
         var counts = new JsonObject();
         foreach (var (k, v) in byClass.OrderByDescending(x => x.Value)) counts[k] = v;

@@ -82,9 +82,16 @@ conversion of **Studio solids** (not only references) to native elements, and th
 3. **Stage 3 — more shapes made native.** Roofs from leaning plates (a roof plane of the roof configurator, or a sloped
    slab), stepped and L-shaped walls (a wall per straight run, joined), slabs with holes and sloped edges (a slab's edge
    angle), round and polygonal columns, beams on a slope (a member), footings (a block under a column or wall).
-4. **Stage 4 — doors and windows.** A thin solid standing inside a wall's thickness, or a hole through a wall-shaped solid
-   with a solid in it: the hole made an opening, the solid a door or window of a type sized to it (the joinery recogniser's
-   `JoineryFits`, decision 1098), measured by its parts.
+4. **Stage 4 — doors and windows (done, 07.12.2026, decision 1401).** `studio.classify` reads a standing plate whose box lies
+   mostly inside a larger standing plate selected, or inside a native wall (`IWallFills.HostOf`), as a door when its underside is
+   on the wall's base (within 5 cm), else a window (row `inWall`, at least 80 %); a solid cut away whole by the wall it stands in
+   is read by its own body. Door and window are among `BimifyNative`: `studio.bimify` offers them to the walls' recognition with
+   their walls (a mesh wall with a hole takes the mesh door in it as its fill, decision 214); one not taken is placed after every
+   wall is native (`IWallFills.Place`, Architecture's `SolidFills`): the straight native wall it overlaps most (half its box along,
+   up and across at least), a hole as wide along it and as high as the solid from its underside, the project's first door or window
+   type at that size (`Openings.AddFill`, the solid's GlobalId kept), its groups and layer kept. One in no wall or not fitting stays
+   a classed solid with why. Read by parts (`JoineryFits`, decision 1098) only for meshes taken by a wall's hole; a Studio solid's
+   door is the type's. Tests: `BimifyFillTests` (3).
 5. **Stage 5 — whole models.** Classify a whole imported model (a DWG of 3D solids, a SketchUp or Blender export) in one go:
    the survey sorted by confidence, filters by class and by source layer (a DXF layer name hinting the class: "WALL", "MUR",
    "PERETE"…), select-similar from a row; the source layer kept as a property.

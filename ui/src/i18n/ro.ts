@@ -498,6 +498,11 @@ export const RO: Record<string, string> = {
   "a void cuts, it is no element": "un gol taie, nu este un element",
   "no recogniser took it": "niciun recunoscător nu l-a preluat",
   "its body is no prism": "corpul lui nu este o prismă",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "Placă într-un perete",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Fiecare corp este citit după forma lui. Verifică clasele, apoi Clasifică. Pereții, plăcile, stâlpii și grinzile devin native, iar ușile și ferestrele devin adevărate în peretele în care stau; celelalte clase sunt date corpurilor.",
+  "it stands in no straight native wall": "nu stă în niciun perete nativ drept",
+  "no module places doors and windows in walls": "niciun modul nu pune uși și ferestre în pereți",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "Layere după clasa IFC",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "Fiecare element al unei clase IFC merge pe layerul numit aici; layerele care lipsesc sunt create. Se schimbă doar layerul: clasa și restul rămân. O clasă care nu e în listă își păstrează layerul.",

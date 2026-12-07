@@ -500,6 +500,11 @@ export const DE: Record<string, string> = {
   "a void cuts, it is no element": "eine Aussparung schneidet, sie ist kein Element",
   "no recogniser took it": "kein Erkenner hat es übernommen",
   "its body is no prism": "sein Körper ist kein Prisma",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "Platte in einer Wand",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Jeder Körper wird nach seiner Form gelesen. Prüfen Sie die Klassen und klicken Sie dann auf Klassifizieren. Wände, Decken, Stützen und Träger werden nativ, Türen und Fenster werden echte in der Wand, in der sie stehen; die anderen Klassen erhalten die Körper.",
+  "it stands in no straight native wall": "sie steht in keiner geraden nativen Wand",
+  "no module places doors and windows in walls": "kein Modul setzt Türen und Fenster in Wände",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "Layer nach IFC-Klasse",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "Jedes Element einer IFC-Klasse kommt auf den hier genannten Layer; fehlende Layer werden angelegt. Nur der Layer ändert sich: Klasse und alles andere bleiben. Eine nicht aufgeführte Klasse behält ihren Layer.",

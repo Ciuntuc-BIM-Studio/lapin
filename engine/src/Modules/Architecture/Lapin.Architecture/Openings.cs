@@ -361,7 +361,7 @@ public static class Openings
     /// does not fit.
     /// </summary>
     /// <remarks><paramref name="sillFrom"/> (forum topic 192): what <paramref name="sill"/> (else the type's) is measured from; null: the wall's base.</remarks>
-    public static Entity AddFill(IEdit edit, Entity wall, Entity type, double along, double? sill, double? width = null, double? height = null, string? sillFrom = null)
+    public static Entity AddFill(IEdit edit, Entity wall, Entity type, double along, double? sill, double? width = null, double? height = null, string? sillFrom = null, string? id = null)
     {
         var spec = JoinerySpec.From(type.Attrs["spec"]) ?? throw new CommandException($"„{type.Name}” has no configuration.");
         var s = sill ?? spec.SillHeight;
@@ -380,7 +380,8 @@ public static class Openings
         edit.AddRelation(new Relation(edit.NewId(), IfcClass.RelVoidsElement, wall.Id, [opening.Id]));
         var cls = spec.IsDoor ? IfcClass.Door : IfcClass.Window;
         var marks = Numbering.Next(edit.Model.OfClass(cls));
-        var fill = new Entity(edit.NewId(), cls, $"{spec.Mark}{marks}", own, spec.IsDoor ? "DOOR" : "WINDOW");
+        // Its id given (a free solid made a door, decision 1401: its GlobalId kept), else a new one.
+        var fill = new Entity(id is { Length: > 0 } && edit.Model.Get(id) == null ? id : edit.NewId(), cls, $"{spec.Mark}{marks}", own, spec.IsDoor ? "DOOR" : "WINDOW");
         edit.Add(fill);
         edit.AddRelation(new Relation(edit.NewId(), IfcClass.RelFillsElement, opening.Id, [fill.Id]));
         edit.Relate(IfcClass.RelDefinesByType, type.Id, fill.Id);

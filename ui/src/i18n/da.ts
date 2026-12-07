@@ -500,6 +500,11 @@ export const DA: Record<string, string> = {
   "a void cuts, it is no element": "en udsparing skærer, den er intet element",
   "no recogniser took it": "ingen genkender tog den",
   "its body is no prism": "dens legeme er intet prisme",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "Plade i en væg",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Hvert legeme læses efter sin form. Kontrollér klasserne, og klik derefter på Klassificér. Vægge, dæk, søjler og bjælker gøres native, og døre og vinduer bliver rigtige i den væg, de står i; de andre klasser gives til legemerne.",
+  "it stands in no straight native wall": "den står ikke i nogen lige native væg",
+  "no module places doors and windows in walls": "intet modul placerer døre og vinduer i vægge",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "Lag efter IFC-klasse",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "Hvert element af en IFC-klasse kommer på det lag, der er angivet her; manglende lag oprettes. Kun laget ændres: klassen og alt andet bevares. En klasse, der ikke er på listen, beholder sit lag.",

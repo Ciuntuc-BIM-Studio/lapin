@@ -229,13 +229,15 @@ Model freely first, and say what each solid is afterwards. Select Studio solids,
 - a **bar**, at least twice as long as it is wide or deep: **upright**, a column; **level**, a beam; **leaning**, a member (a brace, a rafter);
 - anything else is a **block**: a proxy, its shape says nothing.
 
+A thin plate standing inside a wall (a selected wall-shaped solid, or a native wall) is read as a **door** when it stands on the wall's base, else as a **window**.
+
 Each row shows the class suggested and how sure Lapin is: the share of its box the solid fills, how clearly it is thin or long, and how square it stands. A row under 60 % starts unticked, for you to look at first. A solid already classed (by you, or by its file) keeps its class. Change any class in the list: a door, a window, a footing, a covering and the other classes of a Studio solid are offered too.
 
 A group or a component is one row, its pieces read together: several pieces making a block, or filling little of their box (a desk's top on its sides), are suggested as **Furniture**. **Classify** gives the group its class, so schedules and IFC take it as one element of that class (see [A group as one element](groups.md#a-group-as-one-element-its-ifc-class)). A group is never made native.
 
 ![Classify and convert, each box with the class its shape suggests](shots/studio-bimify-dialog.webp)
 
-**Classify** gives each ticked solid its class: its quantities, cut priority and IFC export follow it. Where **Native** is ticked, a wall, slab, column or beam is also made a native Lapin element, editable as one drawn with its own tool, with the same GlobalId. It is made only when the native element is the solid within 1 mm and 0.5 % of its volume, as an imported IFC element is; otherwise the solid stays, classed, and the result says why (a tapered edge, a body that is no prism). A solid in a boolean, a placed part and a box's walls are classed but not made native. A sketch on a plan only the solid used goes with it. Everything is one undo step.
+**Classify** gives each ticked solid its class: its quantities, cut priority and IFC export follow it. Where **Native** is ticked, a wall, slab, column or beam is also made a native Lapin element, editable as one drawn with its own tool, with the same GlobalId. A door or window becomes a real one: a hole is cut through the native wall it stands in (one made native in the same click, or one already there), as wide and as high as the solid, from its underside, and filled with the project's first door or window type at that size, with the solid's GlobalId. One that stands in no straight native wall, or does not fit in it, stays a classed solid, saying why. It is made only when the native element is the solid within 1 mm and 0.5 % of its volume, as an imported IFC element is; otherwise the solid stays, classed, and the result says why (a tapered edge, a body that is no prism). A solid in a boolean, a placed part and a box's walls are classed but not made native. A sketch on a plan only the solid used goes with it. Everything is one undo step.
 
 ![What was classified and made native](shots/studio-bimify-result.webp)
 

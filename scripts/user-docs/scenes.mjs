@@ -12519,27 +12519,28 @@ export const scenes = [
     },
   },
   {
-    // 3D to BIM (docs/plan-bimify.md, decision 1193; in-app idea #232): four boxes modelled freely beside the house, read by their
-    // shape in Classify and convert (a wall, a slab, a column, a beam), then classed and made native walls, slabs, columns and beams.
+    // 3D to BIM (docs/plan-bimify.md, decisions 1193, 1401; in-app idea #232): five boxes modelled freely beside the house, read by
+    // their shape in Classify and convert (a wall, a slab, a column, a beam, a door in the wall), then classed and made native.
     id: 'studio-bimify',
     touches: ['studio', 'architecture', 'structure'],
     async run(t) {
       await t.fresh();
       await house(t, { roof: false });
       const box = async (x, y, width, length, height, z = 0) => (await t.cmd('studio.primitive', { shape: 'box', at: [x, y, z], width, length, height })).id;
-      const ids = [await box(16, 2, 5, 0.3, 3), await box(16, 7, 6, 4, 0.2), await box(21, 2, 0.4, 0.4, 3), await box(16, 11, 0.3, 6, 0.5, 2.5)];
+      // A thin box standing in the wall's box, on its base: read as a door (decision 1401), made a real one in the wall made native.
+      const ids = [await box(16, 2, 5, 0.3, 3), await box(16, 7, 6, 4, 0.2), await box(21, 2, 0.4, 0.4, 3), await box(16, 11, 0.3, 6, 0.5, 2.5), await box(15, 2, 0.9, 0.1, 2.1)];
       await t.button('Studio', { exact: true });
       await t.ui({ selection: ids[0], selected: ids });
       await t.tool('studio.bimify');
       const dialog = t.page.locator('.dialog[aria-label="Classify and convert"]');
       await dialog.locator('table tbody tr').first().waitFor({ timeout: 10000 });
-      t.expect(await dialog.locator('table tbody tr').count() === 4, 'the four boxes listed, each with the class its shape suggests');
+      t.expect(await dialog.locator('table tbody tr').count() === 5, 'the five boxes listed, each with the class its shape suggests');
       await t.shot('studio-bimify-dialog', { of: '.dialog', pad: 0 });
       await dialog.getByRole('button', { name: 'Classify', exact: true }).click();
-      const madeNative = async () => (await t.nodes()).filter((n) => ids.includes(n.id) && ['IfcWall', 'IfcSlab', 'IfcColumn', 'IfcBeam'].includes(n.type));
-      await t.until(async () => (await madeNative()).length === 4, 'the four boxes become native elements'); // the intro text also says "made native", so the text proves nothing
+      const madeNative = async () => (await t.nodes()).filter((n) => ids.includes(n.id) && ['IfcWall', 'IfcSlab', 'IfcColumn', 'IfcBeam', 'IfcDoor'].includes(n.type));
+      await t.until(async () => (await madeNative()).length === 5, 'the five boxes become native elements'); // the intro text also says "made native", so the text proves nothing
       const made = await madeNative();
-      t.expect(made.length === 4, `the four boxes made a native wall, slab, column and beam, found ${made.length}`);
+      t.expect(made.length === 5, `the five boxes made a native wall, slab, column, beam and a door in the wall, found ${made.length}`);
       await t.shot('studio-bimify-result', { of: '.dialog', pad: 0 });
     },
   },

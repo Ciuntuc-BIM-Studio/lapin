@@ -180,6 +180,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IWallOpenings>(new ArchitectureWallOpenings());
         // Openings made from the clash report round an MEP element (decision 293).
         r.Service<Lapin.Platform.Coordination.IOpeningMaker>(new OpeningMaker());
+        // A free solid classed a door or window made a real one in the wall it stands in (decision 1401; in-app idea #232).
+        r.Service<IWallFills>(new SolidFills());
         r.Service<IJoineryIfc>(new JoineryIfc());
         r.Service<IIfcRecognizer>(new ForeignElements());
         r.Service<ITypeAssigner>(new TypeAssigner());

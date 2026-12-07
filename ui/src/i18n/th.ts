@@ -500,6 +500,11 @@ export const TH: Record<string, string> = {
   "a void cuts, it is no element": "ช่องว่างใช้ตัด ไม่ใช่องค์ประกอบ",
   "no recogniser took it": "ไม่มีตัวจดจำใดรับมัน",
   "its body is no prism": "ตัวของมันไม่ใช่ปริซึม",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "แผ่นในผนัง",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "ของแข็งแต่ละชิ้นถูกอ่านตามรูปทรง ตรวจคลาส แล้วกดจัดคลาส ผนัง พื้น เสา และคานจะกลายเป็นแบบเนทีฟ ส่วนประตูและหน้าต่างจะกลายเป็นของจริงในผนังที่มันอยู่ คลาสอื่นจะให้กับของแข็ง.",
+  "it stands in no straight native wall": "มันไม่ได้อยู่ในผนังเนทีฟแนวตรงใดเลย",
+  "no module places doors and windows in walls": "ไม่มีโมดูลใดวางประตูและหน้าต่างในผนัง",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "เลเยอร์ตามคลาส IFC",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "แต่ละองค์ประกอบของคลาส IFC จะไปอยู่บนเลเยอร์ที่ระบุไว้ที่นี่ เลเยอร์ที่ขาดจะถูกสร้างขึ้น เปลี่ยนเฉพาะเลเยอร์ คลาสและสิ่งอื่นคงเดิม คลาสที่ไม่อยู่ในรายการจะคงเลเยอร์เดิม.",

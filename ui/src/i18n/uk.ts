@@ -502,6 +502,11 @@ export const UK: Record<string, string> = {
   "a void cuts, it is no element": "проріз вирізає, це не елемент",
   "no recogniser took it": "жоден розпізнавач його не прийняв",
   "its body is no prism": "його тіло не призма",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "Пластина в стіні",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Кожне тіло читається за його формою. Перевірте класи, потім Класифікувати. Стіни, перекриття, колони й балки стають нативними, а двері й вікна — справжніми в стіні, де стоять; інші класи даються тілам.",
+  "it stands in no straight native wall": "воно не стоїть у жодній прямій нативній стіні",
+  "no module places doors and windows in walls": "жоден модуль не ставить двері й вікна у стіни",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "Шари за класом IFC",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "Кожен елемент класу IFC переноситься на вказаний тут шар; відсутні шари створюються. Змінюється лише шар: клас і все інше зберігаються. Клас, якого немає в списку, лишається на своєму шарі.",

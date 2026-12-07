@@ -500,6 +500,11 @@ export const ZH: Record<string, string> = {
   "a void cuts, it is no element": "空洞用于切割，不是图元",
   "no recogniser took it": "没有识别器接受它",
   "its body is no prism": "它的实体不是棱柱",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "墙中的板",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "每个实体按其形状读取。检查类别，然后点击分类。墙、楼板、柱和梁变为原生构件，门和窗在其所在的墙中变为真正的门窗；其他类别赋给实体。",
+  "it stands in no straight native wall": "它不在任何直的原生墙中",
+  "no module places doors and windows in walls": "没有模块能把门窗放进墙",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "按 IFC 类别分图层",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "IFC 类别的每个构件都放到此处指定的图层上；缺少的图层会被创建。只改变图层：类别和其他一切保持不变。未列出的类别保留其图层。",

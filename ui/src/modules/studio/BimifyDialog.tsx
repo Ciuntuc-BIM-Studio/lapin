@@ -70,7 +70,7 @@ export function BimifyDialog() {
             : survey.items.length === 0 ? <p className="muted">Nothing to classify: select Studio solids or imported elements.</p>
             : (
               <>
-                <p className="muted small">Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.</p>
+                <p className="muted small">Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.</p>
                 {survey.items.some((i) => i.kind === 'group' || i.kind === 'component') && <p className="muted small">A group or a component is classed as one element: its members are its body.</p>}
                 {Object.keys(survey.skipped).length > 0 && <p className="muted small">Native elements and voids are left out.</p>}
                 <table className="cde-members">

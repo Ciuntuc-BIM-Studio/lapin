@@ -25,6 +25,8 @@ export interface ClassifyItem {
   why?: string | null;
   /** A group's or a component's: how many elements it holds. */
   members?: number;
+  /** A standing plate inside a wall (decision 1401): read as a door or a window. */
+  inWall?: boolean;
 }
 
 export interface ClassifySurvey { items: ClassifyItem[]; skipped: Record<string, number>; native: string[] }
@@ -36,14 +38,15 @@ export interface Choice { on: boolean; cls: string; native: boolean }
 export const SURE = 0.6;
 
 /** The shape as the dialog names it (an English phrase, translated by the interface); a group's as one, a block of several pieces. */
-export function shapeLabel(item: Pick<ClassifyItem, 'shape' | 'stands' | 'classed'> & { kind?: ClassifyItem['kind'] }): string {
+export function shapeLabel(item: Pick<ClassifyItem, 'shape' | 'stands' | 'classed'> & { kind?: ClassifyItem['kind']; inWall?: boolean }): string {
+  if (item.inWall) return 'Plate in a wall';
   if ((item.kind === 'group' || item.kind === 'component') && item.shape === 'block') return item.kind === 'component' ? 'Component of several pieces' : 'Group of several pieces';
   if (item.shape === 'plate') return item.stands === 'standing' ? 'Standing plate' : item.stands === 'lying' ? 'Lying plate' : 'Leaning plate';
   if (item.shape === 'bar') return item.stands === 'upright' ? 'Upright bar' : item.stands === 'level' ? 'Level bar' : 'Leaning bar';
   return 'Block';
 }
 
-/** Whether a class can be made native from a free solid (the engine's list: walls, slabs, columns, beams). */
+/** Whether a class can be made native from a free solid (the engine's list: walls, slabs, columns, beams, doors and windows in their walls). */
 export function canBeNative(item: ClassifyItem, cls: string, native: string[]): boolean {
   return item.convertible && native.includes(cls);
 }

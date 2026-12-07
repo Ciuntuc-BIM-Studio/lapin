@@ -502,6 +502,11 @@ export const RU: Record<string, string> = {
   "a void cuts, it is no element": "проём вырезает, это не элемент",
   "no recogniser took it": "ни один распознаватель его не принял",
   "its body is no prism": "его тело не призма",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "Пластина в стене",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Каждое тело читается по его форме. Проверьте классы, затем Классифицировать. Стены, перекрытия, колонны и балки становятся нативными, а двери и окна — настоящими в стене, в которой стоят; остальные классы даются телам.",
+  "it stands in no straight native wall": "оно не стоит ни в одной прямой нативной стене",
+  "no module places doors and windows in walls": "ни один модуль не ставит двери и окна в стены",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "Слои по классу IFC",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "Каждый элемент класса IFC переносится на указанный здесь слой; недостающие слои создаются. Меняется только слой: класс и всё остальное сохраняются. Класс, которого нет в списке, остаётся на своём слое.",

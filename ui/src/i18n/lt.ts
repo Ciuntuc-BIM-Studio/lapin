@@ -510,6 +510,11 @@ export const LT: Record<string, string> = {
   "a void cuts, it is no element": "anga pjauna, ji nėra elementas",
   "no recogniser took it": "joks atpažintuvas jo nepriėmė",
   "its body is no prism": "jo kūnas nėra prizmė",
+  // Doors and windows from free solids (in-app idea #232, decision 1401).
+  "Plate in a wall": "Plokštė sienoje",
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Kiekvienas kūnas skaitomas pagal formą. Patikrinkite klases, tada Klasifikuoti. Sienos, perdangos, kolonos ir sijos tampa natyvios, o durys ir langai tampa tikri sienoje, kurioje stovi; kitos klasės suteikiamos kūnams.",
+  "it stands in no straight native wall": "jis nestovi jokioje tiesioje natyvioje sienoje",
+  "no module places doors and windows in walls": "joks modulis nededa durų ir langų į sienas",
   // Layers by IFC class (in-app idea #232, decision 1400).
   "Layers by IFC class": "Sluoksniai pagal IFC klasę",
   "Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.": "Kiekvienas IFC klasės elementas perkeliamas į čia nurodytą sluoksnį; trūkstami sluoksniai sukuriami. Keičiasi tik sluoksnis: klasė ir visa kita lieka. Klasė, kurios nėra sąraše, išlaiko savo sluoksnį.",
