@@ -9,6 +9,9 @@ using Lapin.Protocol;
 // 14912, 14913, … (EnginePort); with --port N on N, exactly. It prints one line the shell waits for:
 //   LAPIN_HOST_READY {"port":14912}
 
+// Each phase of the start timed, said in one line once ready (StartupClock, in-app report #239).
+var clock = new StartupClock();
+
 string Arg(string name, string? fallback = null)
 {
     var i = Array.IndexOf(args, name);
@@ -16,7 +19,9 @@ string Arg(string name, string? fallback = null)
 }
 
 var product = ModuleLoader.ReadProduct(Arg("--product"));
+clock.Mark("product");
 var modules = ModuleLoader.Load(Arg("--modules-dir"), product.Modules);
+clock.Mark("modules");
 
 // Without a window (docs/headless-run.md): --run <job.json | -> [--out <answer.json>] opens a project, runs the job's steps,
 // answers and ends; no port, no recovery journal, nothing kept in a user folder (the run's own temporary one, removed after).
@@ -50,6 +55,7 @@ PointCloudLinks.CacheDir ??= Path.Combine(userDir, "PointClouds");
 // those of Lapins that ended, which no journal starts from, go (before this session's first is taken).
 Lapin.Package.PackageBases.Folder ??= Path.Combine(userDir, "recovery", "bases");
 Lapin.Package.PackageBases.Sweep(new FileJournalStore(Path.Combine(userDir, "recovery")).Starts());
+clock.Mark("user folder");
 // Extension modules (docs/plan-extension-modules.md §2.1): after the product's, each checked whole (the store's signature, every file's
 // hash, its contract and requirements) and loaded into its own context; one that fails, or whose Register throws, is turned off with why,
 // and the engine starts.
@@ -74,13 +80,16 @@ catch (Exception e) when (e is IOException or UnauthorizedAccessException)
     Console.Error.WriteLine($"lapin: extension modules not loaded: {e.Message}");
     extensions = [];
 }
+clock.Mark("extensions");
 var catalog = ModuleCatalog.Create(modules, extensions.Where(x => x.Module != null).Select(x => x.Module!), (m, e) => ExtensionLoader.Failed(extensions, m, e));
 // The modules an extension brought are marked, so the projects saved here name their extension (docs/plan-extension-modules.md §4.4).
 foreach (var x in extensions.Where(x => x.Module != null && catalog.Modules.Any(m => m.Id == x.Module.Id))) catalog.MarkExtension(x.Module!.Id, x.Id, x.Version);
 foreach (var x in extensions.Where(x => x.Problem != null)) Console.Error.WriteLine($"lapin: extension {x.Id} {x.Version} not loaded: {x.Problem}");
 foreach (var x in extensions.Where(x => x.Dev && x.Problem == null)) Console.Error.WriteLine($"lapin: DEVELOPER MODE: extension {x.Id} {x.Version} {x.Status}, unsigned, from {devExtensions}");
+clock.Mark("catalog");
 var session = new Session(catalog, product);
 using var recovery = new Recovery(userDir, session);
+clock.Mark("session");
 
 // The server collector's slack given back once the engine rests (decision 1206, IdleTrim.cs).
 using var idleTrim = IdleTrim.Enabled ? new IdleTrim() : null;
@@ -88,6 +97,7 @@ var hub = new EngineHub(session, PackageFiles.Create(), recovery, userDir) { Ext
 // The lapinbim package the Script panel's Python runs (docs/plan-python-scripting.md): named, else beside the modules (the app's resources/python), else the checkout's python/.
 hub.ModulesDir = Arg("--modules-dir");
 hub.Scripts.PackageDir = Arg("--python-dir", "") is { Length: > 0 } pythonDir ? pythonDir : ScriptHost.FindPackage(Arg("--modules-dir"));
+clock.Mark("hub");
 
 // The server on one port; built again for the next when another program took the port first (EnginePort.StartAsync).
 WebApplication Build(int listenPort)
@@ -157,6 +167,9 @@ Lapin.Protocol.BrowserSignIn.OpenBrowser = url =>
     if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme is not ("https" or "http")) return;
     Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true });
 };
+clock.Mark("server");
+Console.Error.WriteLine(clock.Line() + "; slowest modules to register: "
+    + string.Join(", ", catalog.RegisterMs.OrderByDescending(x => x.Value).Take(5).Select(x => $"{x.Key} {Math.Round(x.Value)}")));
 Console.WriteLine($"LAPIN_HOST_READY {{\"port\":{bound}}}");
 Console.Out.Flush();
 

@@ -9,14 +9,30 @@
   </PropertyGroup>
 
   <!--
+    A module published ReadyToRun (scripts/build-product.mjs: its code compiled ahead of time for the platform built for, so the
+    engine does not JIT it at every start; in-app report #239): crossgen2 needs the assemblies it is built against, and the
+    platform's are not in a module's publish (Private=false). They are given to it as references only: compiled against, never
+    compiled into or shipped with the module.
+  -->
+  <Target Name="LapinReadyToRunReferences" BeforeTargets="_PrepareForReadyToRunCompilation" Condition="'$(LapinModuleId)' != '' And '$(PublishReadyToRun)' == 'true'">
+    <PropertyGroup>
+      <PublishReadyToRunCrossgen2ExtraArgs>$(PublishReadyToRunCrossgen2ExtraArgs);@(_ResolvedProjectReferencePaths->'-r:&quot;%(FullPath)&quot;')</PublishReadyToRunCrossgen2ExtraArgs>
+    </PropertyGroup>
+  </Target>
+
+  <!--
     A module is a project that sets <LapinModuleId>. After each build its own
     assemblies (never the platform's: those references are Private=false) and
     its module.json are copied to artifacts/modules/<id>/: the folder layout
-    the host loads and a product build ships, one folder per module.
+    the host loads and a product build ships, one folder per module. The
+    platform's own libraries a module reaches through Lapin.Platform (Drawing,
+    PointClouds) are left out too: the host carries them and loads those, so a
+    copy in every module folder was never used (22 copies, 35 MB). Not when
+    LapinModuleCopy is false (a product build's ReadyToRun publish).
   -->
-  <Target Name="CopyLapinModule" AfterTargets="Build" Condition="'$(LapinModuleId)' != ''">
+  <Target Name="CopyLapinModule" AfterTargets="Build" Condition="'$(LapinModuleId)' != '' And '$(LapinModuleCopy)' != 'false'">
     <ItemGroup>
-      <_LapinModuleFiles Include="$(OutDir)*.dll;$(OutDir)*.pdb" Exclude="$(OutDir)Lapin.Model.*;$(OutDir)Lapin.Platform.*;$(OutDir)Lapin.Geometry.*;$(OutDir)Lapin.Booleans.*;$(OutDir)Lapin.Alignments.*" />
+      <_LapinModuleFiles Include="$(OutDir)*.dll;$(OutDir)*.pdb" Exclude="$(OutDir)Lapin.Model.*;$(OutDir)Lapin.Platform.*;$(OutDir)Lapin.Geometry.*;$(OutDir)Lapin.Booleans.*;$(OutDir)Lapin.Alignments.*;$(OutDir)Lapin.Drawing.*;$(OutDir)Lapin.PointClouds.*" />
     </ItemGroup>
     <!--
       A module that brings packages of its own (CopyLocalLockFileAssemblies: the Speckle connector's SDK) brings their

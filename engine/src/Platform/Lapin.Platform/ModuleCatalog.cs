@@ -31,6 +31,9 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     readonly Dictionary<string, string> _hostOnly = new(StringComparer.Ordinal);
 
     public IReadOnlyList<ILapinModule> Modules => _modules;
+    readonly Dictionary<string, double> _registerMs = new(StringComparer.Ordinal);
+    /// <summary>How long each of the product's modules took to register, in milliseconds (the host says the slowest when it starts, in-app report #239).</summary>
+    public IReadOnlyDictionary<string, double> RegisterMs => _registerMs;
     /// <summary>What the modules override of each other's (<see cref="IModuleRegistry.Override"/>), in load order: none in the editions of this repository.</summary>
     public IReadOnlyList<OverrideInfo> Overrides => _overrides;
     public IEnumerable<(ClassDescriptor Descriptor, string Module)> Classes => _classes.Values;
@@ -86,7 +89,9 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         {
             if (c._modules.Any(x => x.Id == m.Id)) throw new InvalidOperationException($"Module „{m.Id}” is loaded twice.");
             c._modules.Add(m);
+            var t = System.Diagnostics.Stopwatch.GetTimestamp();
             m.Register(new Registry(c, m.Id));
+            c._registerMs[m.Id] = System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds;
         }
         foreach (var x in extensions)
         {

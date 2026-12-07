@@ -87,9 +87,42 @@ mkdirSync(out, { recursive: true });
 sh('dotnet', ['build', 'engine/Lapin.slnx', '-c', 'Release', '-v', 'q', '-nologo']);
 // A private module from a sibling repository, built against this checkout (LapinProDir), not a lapin-pro beside it.
 for (const csproj of product.engineProjects ?? []) sh('dotnet', ['build', csproj, '-c', 'Release', '-v', 'q', '-nologo', `-p:LapinProDir=${root}/`]);
+// ReadyToRun (in-app report #239: a start of 15 s on Linux, most of it the JIT compiling the modules' Register and the platform):
+// the host, the platform and this repository's modules compiled ahead of time for the platform built for, so a start runs
+// native code instead of compiling it again each time (measured 07.12.2026, edition lapin: the engine ready in 0.43 s instead of 0.78 s
+// on an M-series Mac, the modules' registration 0.42 → 0.09 s; 1.3 s instead of 2.2 s for linux-x64 under emulation). Its cost: the
+// host 122 → 195 MB, a module's own assemblies about 2.5× (the modules' folders a little smaller than before all the same, without
+// the platform's copies), the packed app about +21 MB. Cross-compiles (win-x64, linux-x64 from a Mac) work: crossgen2 runs on the
+// building machine. LAPIN_READY_TO_RUN=0 leaves it out (a quicker build to test). A module of a sibling repository ships as it was
+// built (IL, compiled when run).
+const readyToRun = process.env.LAPIN_READY_TO_RUN !== '0';
+// The product's modules of this repository published ReadyToRun in one go (a solution of them, built in parallel), each into its
+// project's bin/Release/net10.0/<rid>/publish; their assemblies replace the built ones below. LapinModuleCopy=false: the module
+// folders of engine/artifacts stay as the build left them. Before the host's publish, whose DebugType=none rebuilds the platform
+// without the symbols a module's publish copies.
+const readyToRunDirs = {};
+if (readyToRun) {
+  const projects = {};
+  (function walk(dir) {
+    for (const f of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, f.name);
+      if (f.isDirectory()) { if (f.name !== 'bin' && f.name !== 'obj') walk(p); }
+      else if (f.name.endsWith('.csproj')) { const m = readFileSync(p, 'utf8').match(/<LapinModuleId>([^<]+)<\/LapinModuleId>/); if (m) projects[m[1]] = p; }
+    }
+  })(join(root, 'engine/src/Modules'));
+  const ids = product.engine.filter((m) => projects[m]);
+  if (ids.length) {
+    const slnx = join(out, 'ready-to-run.slnx');
+    writeFileSync(slnx, `<Solution>\n${ids.map((m) => `  <Project Path="${relative(out, projects[m]).split(sep).join('/')}" />`).join('\n')}\n</Solution>\n`);
+    sh('dotnet', ['publish', slnx, '-c', 'Release', '-r', rid, '--self-contained', 'false', '-p:PublishReadyToRun=true', `-p:LapinNativeRid=${rid}`,
+      '-p:LapinModuleCopy=false', '-v', 'q', '-nologo']);
+    for (const m of ids) readyToRunDirs[m] = join(dirname(projects[m]), 'bin', 'Release', 'net10.0', rid, 'publish');
+  }
+}
 // LapinNativeRid: the native libraries of the platform built for, in every project (the runtime id itself does not reach a referenced library).
 sh('dotnet', ['publish', 'engine/src/Host/Lapin.Host', '-c', 'Release', '-r', rid, '--self-contained', 'true', `-p:LapinNativeRid=${rid}`,
-  `-p:InformationalVersion=${version}`, '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:DebugType=none', '-o', join(out, 'host'), '-v', 'q', '-nologo']);
+  `-p:InformationalVersion=${version}`, '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:DebugType=none',
+  `-p:PublishReadyToRun=${readyToRun}`, '-o', join(out, 'host'), '-v', 'q', '-nologo']);
 mkdirSync(join(tauriDir, 'binaries'), { recursive: true });
 cpSync(join(out, 'host', `Lapin.Host${exe}`), join(tauriDir, 'binaries', `lapin-host-${triple}${exe}`));
 
@@ -106,7 +139,12 @@ for (const m of product.engine.filter((id) => id !== 'core')) {
   const src = join(root, 'engine/artifacts/modules', m);
   if (!existsSync(src)) { console.error(`Module ${m} was not built (${src}).`); process.exit(1); }
   mkdirSync(join(res, 'modules', m), { recursive: true });
-  for (const f of readdirSync(src).filter((f) => !f.endsWith('.pdb') && f !== 'runtimes')) cpSync(join(src, f), join(res, 'modules', m, f));
+  // Its own assemblies (Lapin.*) ReadyToRun where they were published so (above), else as built; the packages a module brings
+  // (the Speckle SDK) are not loaded at start and ship as their makers built them.
+  const r2r = readyToRunDirs[m];
+  if (r2r && !existsSync(join(r2r, `${JSON.parse(readFileSync(join(src, 'module.json'), 'utf8')).assembly}`))) { console.error(`Module ${m} was not published ReadyToRun (${r2r}).`); process.exit(1); }
+  for (const f of readdirSync(src).filter((f) => !f.endsWith('.pdb') && f !== 'runtimes'))
+    cpSync(r2r && /^Lapin\..*\.dll$/.test(f) && existsSync(join(r2r, f)) ? join(r2r, f) : join(src, f), join(res, 'modules', m, f));
   // A module's native libraries (the Speckle SDK's SQLite, runtimes/<rid>/native): only those of the platform built for.
   const native = join(src, 'runtimes', rid, 'native');
   if (existsSync(native)) cpSync(native, join(res, 'modules', m, 'runtimes', rid, 'native'), { recursive: true });
