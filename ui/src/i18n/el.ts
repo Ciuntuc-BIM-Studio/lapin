@@ -16526,6 +16526,10 @@ export const EL: Record<string, string> = {
   "The bars' steel": "Ο χάλυβας των ράβδων",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Ελεύθερη ράβδος', 'Bar from a line': 'Ράβδος από γραμμή', 'Free bars': 'Ελεύθερες ράβδοι', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Σχεδιάστε μια ελεύθερη ράβδο σε κάτοψη ή σε 3D· σε τομή, σχεδιάστε μια πολυγραμμή και χρησιμοποιήστε Ράβδος από γραμμή.', 'A plan\'s clicks stand this high over the storey\'s level': 'Τα κλικ σε κάτοψη τοποθετούνται σε αυτό το ύψος πάνω από τη στάθμη του ορόφου', 'Nominal length': 'Ονομαστικό μήκος', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: καμπτόμενη σε 3D, όχι σε BF2D', 'Too tight a bend at point': 'Πολύ στενή κάμψη στο σημείο', 'Bend radius under the mandrel\'s': 'Ακτίνα κάμψης κάτω από του τυμπάνου', 'The bar turns back on itself at point': 'Η ράβδος γυρίζει πίσω στον εαυτό της στο σημείο', 'Empty: the mandrel\'s radius of the project\'s rules': 'Κενό: η ακτίνα του τυμπάνου από τους κανόνες του έργου', 'Bars in the set': 'Ράβδοι στο σύνολο', 'Add a point after this one, halfway to the next': 'Προσθήκη σημείου μετά από αυτό, στη μέση της απόστασης ως το επόμενο', 'Remove this point': 'Αφαίρεση αυτού του σημείου', 'Drag: move the bar\'s point': 'Σύρετε: μετακίνηση του σημείου της ράβδου', 'Drag: a new point here': 'Σύρετε: νέο σημείο εδώ', 'Drag: the point up or down, and across the bar': 'Σύρετε: το σημείο πάνω ή κάτω και εγκάρσια στη ράβδο', 'Drag: the point out of the bar\'s plane, and up or down': 'Σύρετε: το σημείο έξω από το επίπεδο της ράβδου, και πάνω ή κάτω',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Σημείωση: αναπτυγμένο μήκος ελεύθερης ράβδου', 'Note: a free bar bent in 3D': 'Σημείωση: ελεύθερη ράβδος καμπτόμενη σε 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Λιγότερο από την επικάλυψη από την όψη του στοιχείου στο σημείο', 'Outside its host at point': 'Έξω από το στοιχείο της στο σημείο', 'Follows its host': 'Ακολουθεί το στοιχείο της', 'In its host': 'Στο στοιχείο της', 'Hosted in the element its first point lies in, and following it when it changes': 'Τοποθετημένη στο στοιχείο όπου βρίσκεται το πρώτο της σημείο, ακολουθώντας το όταν αλλάζει',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -17154,4 +17158,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Ανυψώθηκε κατά ${m[1]} m για να διατηρήσει το υψόμετρό του: το ±0.00 του είναι στα ${m[2]} m, του έργου στα ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Ανυψώθηκε κατά ${m[1]} m.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Τοποθετήθηκε αρχή σε αρχή: ${m[1] === 'the linked project' ? "το συνδεδεμένο έργο" : "αυτό το έργο"} δεν έχει υψόμετρο (Διαχείριση → Τοποθεσία, το υψόμετρο του σημείου βάσης).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `αναπτυγμένο ${m[1]} m${m[2] ? '; 3D, όχι σε BF2D' : ''}`],
 ];

@@ -16560,6 +16560,10 @@ export const RU: Record<string, string> = {
   "The bars' steel": "Сталь стержней",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Свободный стержень', 'Bar from a line': 'Стержень по линии', 'Free bars': 'Свободные стержни', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Нарисуйте свободный стержень на плане или в 3D; в разрезе начертите полилинию и используйте Стержень по линии.', 'A plan\'s clicks stand this high over the storey\'s level': 'Щелчки на плане ложатся на эту высоту над уровнем этажа', 'Nominal length': 'Номинальная длина', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: изогнут в 3D, не в BF2D', 'Too tight a bend at point': 'Слишком крутой изгиб в точке', 'Bend radius under the mandrel\'s': 'Радиус гиба меньше радиуса оправки', 'The bar turns back on itself at point': 'Стержень разворачивается назад в точке', 'Empty: the mandrel\'s radius of the project\'s rules': 'Пусто: радиус оправки по правилам проекта', 'Bars in the set': 'Стержней в наборе', 'Add a point after this one, halfway to the next': 'Добавить точку после этой, на полпути к следующей', 'Remove this point': 'Удалить эту точку', 'Drag: move the bar\'s point': 'Тяните: переместить точку стержня', 'Drag: a new point here': 'Тяните: новая точка здесь', 'Drag: the point up or down, and across the bar': 'Тяните: точку вверх или вниз и поперёк стержня', 'Drag: the point out of the bar\'s plane, and up or down': 'Тяните: точку из плоскости стержня и вверх или вниз',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Примечание: развёрнутая длина свободного стержня', 'Note: a free bar bent in 3D': 'Примечание: свободный стержень, изогнутый в 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Меньше защитного слоя до грани элемента в точке', 'Outside its host at point': 'Вне своего элемента в точке', 'Follows its host': 'Следует за элементом', 'In its host': 'В своём элементе', 'Hosted in the element its first point lies in, and following it when it changes': 'Размещён в элементе, где лежит его первая точка, и следует за ним при изменении',
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -17225,4 +17229,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Поднят на ${m[1]} м, чтобы сохранить абсолютную отметку: его ±0.00 на ${m[2]} м, проекта на ${m[3]} м.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Поднят на ${m[1]} м.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Размещён начало к началу: у ${m[1] === 'the linked project' ? "связанного проекта" : "этого проекта"} нет абсолютной отметки (Управление → Расположение, отметка базовой точки).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `развёрнутая ${m[1]} m${m[2] ? '; 3D, не в BF2D' : ''}`],
 ];

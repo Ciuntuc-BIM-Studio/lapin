@@ -35,6 +35,8 @@ public static class RebarNotation
         new("heading.note", "Heading: note", "Note", []),
         new("schedule.total", "Total row", "Total", []),
         new("schedule.differs", "Note: a mark that differs", "{symbol} or length differs", ["symbol"]),
+        new("schedule.developed", "Note: a free bar's developed length", "developed {length} m", ["length"]),
+        new("schedule.in3d", "Note: a free bar bent in 3D", "3D, not in BF2D", []),
     ],
     [
         new("ro", "Romania, Eurocode (Lapin's)", "SR EN 1992-1-1, Romanian practice", new Dictionary<string, string>()),

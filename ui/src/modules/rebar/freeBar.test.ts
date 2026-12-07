@@ -34,8 +34,8 @@ describe('a free bar', () => {
   });
 
   it('is laid as a set when the tool asks for more than one bar', () => {
-    expect(addBarArgs(arch, { diameter: 0.016, count: 1, spacing: 0.12, height: 0 })).toEqual({ points: arch, diameter: 0.016 });
-    expect(addBarArgs(arch, { diameter: 0.016, count: 4, spacing: 0.12, height: 0 })).toMatchObject({ count: 4, spacing: 0.12 });
+    expect(addBarArgs(arch, { diameter: 0.016, count: 1, spacing: 0.12, height: 0, inHost: false })).toEqual({ points: arch, diameter: 0.016 });
+    expect(addBarArgs(arch, { diameter: 0.016, count: 4, spacing: 0.12, height: 0, inHost: true })).toMatchObject({ count: 4, spacing: 0.12, host: 'auto' });
   });
 });
 

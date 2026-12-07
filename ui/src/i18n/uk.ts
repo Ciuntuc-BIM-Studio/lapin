@@ -16560,6 +16560,10 @@ export const UK: Record<string, string> = {
   "The bars' steel": "Сталь стрижнів",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Вільний стрижень', 'Bar from a line': 'Стрижень за лінією', 'Free bars': 'Вільні стрижні', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Намалюйте вільний стрижень на плані або в 3D; у розрізі накресліть полілінію й використайте Стрижень за лінією.', 'A plan\'s clicks stand this high over the storey\'s level': 'Клацання на плані лягають на цю висоту над рівнем поверху', 'Nominal length': 'Номінальна довжина', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: зігнутий у 3D, не в BF2D', 'Too tight a bend at point': 'Надто крутий згин у точці', 'Bend radius under the mandrel\'s': 'Радіус згину менший за радіус оправки', 'The bar turns back on itself at point': 'Стрижень розвертається назад у точці', 'Empty: the mandrel\'s radius of the project\'s rules': 'Порожньо: радіус оправки за правилами проєкту', 'Bars in the set': 'Стрижнів у наборі', 'Add a point after this one, halfway to the next': 'Додати точку після цієї, на півдорозі до наступної', 'Remove this point': 'Видалити цю точку', 'Drag: move the bar\'s point': 'Тягніть: перемістити точку стрижня', 'Drag: a new point here': 'Тягніть: нова точка тут', 'Drag: the point up or down, and across the bar': 'Тягніть: точку вгору чи вниз і впоперек стрижня', 'Drag: the point out of the bar\'s plane, and up or down': 'Тягніть: точку з площини стрижня і вгору чи вниз',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Примітка: розгорнута довжина вільного стрижня', 'Note: a free bar bent in 3D': 'Примітка: вільний стрижень, зігнутий у 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Менше захисного шару до грані елемента в точці', 'Outside its host at point': 'Поза своїм елементом у точці', 'Follows its host': 'Слідує за елементом', 'In its host': 'У своєму елементі', 'Hosted in the element its first point lies in, and following it when it changes': 'Розміщений в елементі, де лежить його перша точка, і слідує за ним, коли він змінюється',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -17227,4 +17231,6 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Піднято на ${m[1]} м, щоб зберегти абсолютну позначку: його ±0.00 на ${m[2]} м, проєкту на ${m[3]} м.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Піднято на ${m[1]} м.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Розміщено початок до початку: ${m[1] === 'the linked project' ? "зв’язаний проєкт" : "цей проєкт"} не має абсолютної позначки (Керування → Розташування, позначка базової точки).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `розгорнута ${m[1]} m${m[2] ? '; 3D, не в BF2D' : ''}`],
 ];

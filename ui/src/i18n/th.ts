@@ -16582,6 +16582,10 @@ export const TH: Record<string, string> = {
   "The bars' steel": "เหล็กของเหล็กเส้น",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'เหล็กเสริมอิสระ', 'Bar from a line': 'เหล็กเสริมจากเส้น', 'Free bars': 'เหล็กเสริมอิสระ', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'วาดเหล็กเสริมอิสระในแปลนหรือใน 3D; ในรูปตัด ให้วาดเส้นโพลีไลน์แล้วใช้ เหล็กเสริมจากเส้น.', 'A plan\'s clicks stand this high over the storey\'s level': 'การคลิกในแปลนจะอยู่สูงเท่านี้เหนือระดับชั้น', 'Nominal length': 'ความยาวระบุ', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: ดัดใน 3D ไม่อยู่ใน BF2D', 'Too tight a bend at point': 'การดัดแคบเกินไปที่จุด', 'Bend radius under the mandrel\'s': 'รัศมีการดัดน้อยกว่าของแกนดัด', 'The bar turns back on itself at point': 'เหล็กเสริมพับกลับทับตัวเองที่จุด', 'Empty: the mandrel\'s radius of the project\'s rules': 'ว่าง: รัศมีแกนดัดตามกฎของโครงการ', 'Bars in the set': 'จำนวนเหล็กในชุด', 'Add a point after this one, halfway to the next': 'เพิ่มจุดหลังจุดนี้ ที่กึ่งกลางถึงจุดถัดไป', 'Remove this point': 'ลบจุดนี้', 'Drag: move the bar\'s point': 'ลาก: ย้ายจุดของเหล็กเสริม', 'Drag: a new point here': 'ลาก: จุดใหม่ตรงนี้', 'Drag: the point up or down, and across the bar': 'ลาก: จุดขึ้นหรือลง และขวางเหล็กเสริม', 'Drag: the point out of the bar\'s plane, and up or down': 'ลาก: จุดออกจากระนาบของเหล็กเสริม และขึ้นหรือลง',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'หมายเหตุ: ความยาวคลี่ของเหล็กเสริมอิสระ', 'Note: a free bar bent in 3D': 'หมายเหตุ: เหล็กเสริมอิสระที่ดัดใน 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'ระยะหุ้มจากผิวของชิ้นส่วนน้อยกว่าที่กำหนดที่จุด', 'Outside its host at point': 'อยู่นอกชิ้นส่วนที่จุด', 'Follows its host': 'ตามชิ้นส่วนของมัน', 'In its host': 'ในชิ้นส่วนของมัน', 'Hosted in the element its first point lies in, and following it when it changes': 'อยู่ในชิ้นส่วนที่จุดแรกตั้งอยู่ และตามเมื่อชิ้นส่วนนั้นเปลี่ยน',
 };
 
 /** Phrases with a number or a name in them. */
@@ -17242,4 +17246,6 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `ยกขึ้น ${m[1]} m เพื่อคงระดับความสูง: ±0.00 ของมันอยู่ที่ ${m[2]} m ของโครงการอยู่ที่ ${m[3]} m`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `ยกขึ้น ${m[1]} m`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `วางจุดกำเนิดตรงจุดกำเนิด: ${m[1] === 'the linked project' ? "โครงการที่ลิงก์" : "โครงการนี้"}ไม่มีระดับความสูง (จัดการ → ตำแหน่งที่ตั้ง, ระดับของจุดฐาน)`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `ความยาวคลี่ ${m[1]} m${m[2] ? '; 3D ไม่อยู่ใน BF2D' : ''}`],
 ];

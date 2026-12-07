@@ -10365,6 +10365,10 @@ export const DE: Record<string, string> = {
   "The bars' steel": "Der Stahl der Stäbe",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Freier Stab', 'Bar from a line': 'Stab aus einer Linie', 'Free bars': 'Freie Stäbe', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Zeichnen Sie einen freien Stab in einem Grundriss oder in 3D; in einem Schnitt zeichnen Sie eine Polylinie und verwenden Stab aus einer Linie.', 'A plan\'s clicks stand this high over the storey\'s level': 'Die Klicks in einem Grundriss liegen so hoch über der Geschosshöhe', 'Nominal length': 'Nennlänge', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: in 3D gebogen, nicht in BF2D', 'Too tight a bend at point': 'Zu enge Biegung an Punkt', 'Bend radius under the mandrel\'s': 'Biegeradius unter dem des Biegedorns', 'The bar turns back on itself at point': 'Der Stab kehrt an Punkt um', 'Empty: the mandrel\'s radius of the project\'s rules': 'Leer: der Dornradius aus den Regeln des Projekts', 'Bars in the set': 'Stäbe im Set', 'Add a point after this one, halfway to the next': 'Einen Punkt nach diesem einfügen, auf halbem Weg zum nächsten', 'Remove this point': 'Diesen Punkt entfernen', 'Drag: move the bar\'s point': 'Ziehen: den Punkt des Stabs verschieben', 'Drag: a new point here': 'Ziehen: ein neuer Punkt hier', 'Drag: the point up or down, and across the bar': 'Ziehen: den Punkt nach oben oder unten und quer zum Stab', 'Drag: the point out of the bar\'s plane, and up or down': 'Ziehen: den Punkt aus der Ebene des Stabs heraus und nach oben oder unten',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Hinweis: abgewickelte Länge eines freien Stabs', 'Note: a free bar bent in 3D': 'Hinweis: ein in 3D gebogener freier Stab',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Weniger als die Betondeckung zur Bauteilfläche an Punkt', 'Outside its host at point': 'Außerhalb des Bauteils an Punkt', 'Follows its host': 'Folgt seinem Bauteil', 'In its host': 'Im Bauteil', 'Hosted in the element its first point lies in, and following it when it changes': 'Im Bauteil, in dem sein erster Punkt liegt, und folgt ihm, wenn es sich ändert',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -11028,4 +11032,6 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Um ${m[1]} m angehoben, um seine Höhe über NN zu behalten: sein ±0.00 liegt bei ${m[2]} m, das des Projekts bei ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Um ${m[1]} m angehoben.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Ursprung auf Ursprung platziert: ${m[1] === 'the linked project' ? "das verknüpfte Projekt" : "dieses Projekt"} hat keine Höhe über NN (Verwalten → Standort, die Höhe des Projektbasispunkts).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `abgewickelt ${m[1]} m${m[2] ? '; 3D, nicht in BF2D' : ''}`],
 ];

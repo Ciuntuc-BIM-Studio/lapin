@@ -10407,6 +10407,10 @@ export const PL: Record<string, string> = {
   "The bars' steel": "Stal prętów",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Pręt dowolny', 'Bar from a line': 'Pręt z linii', 'Free bars': 'Pręty dowolne', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Narysuj pręt dowolny w rzucie lub w 3D; w przekroju narysuj polilinię i użyj Pręt z linii.', 'A plan\'s clicks stand this high over the storey\'s level': 'Kliknięcia w rzucie leżą na tej wysokości nad poziomem kondygnacji', 'Nominal length': 'Długość nominalna', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: gięty w 3D, poza BF2D', 'Too tight a bend at point': 'Zbyt ciasne gięcie w punkcie', 'Bend radius under the mandrel\'s': 'Promień gięcia mniejszy niż trzpienia', 'The bar turns back on itself at point': 'Pręt zawraca na siebie w punkcie', 'Empty: the mandrel\'s radius of the project\'s rules': 'Puste: promień trzpienia z reguł projektu', 'Bars in the set': 'Pręty w zestawie', 'Add a point after this one, halfway to the next': 'Dodaj punkt za tym, w połowie drogi do następnego', 'Remove this point': 'Usuń ten punkt', 'Drag: move the bar\'s point': 'Przeciągnij: przesuń punkt pręta', 'Drag: a new point here': 'Przeciągnij: nowy punkt tutaj', 'Drag: the point up or down, and across the bar': 'Przeciągnij: punkt w górę lub w dół i w poprzek pręta', 'Drag: the point out of the bar\'s plane, and up or down': 'Przeciągnij: punkt poza płaszczyznę pręta oraz w górę lub w dół',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Uwaga: długość rozwinięta pręta dowolnego', 'Note: a free bar bent in 3D': 'Uwaga: pręt dowolny gięty w 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Mniej niż otulina od lica elementu w punkcie', 'Outside its host at point': 'Poza swoim elementem w punkcie', 'Follows its host': 'Podąża za elementem', 'In its host': 'W swoim elemencie', 'Hosted in the element its first point lies in, and following it when it changes': 'Osadzony w elemencie, w którym leży jego pierwszy punkt, i podąża za nim, gdy się zmienia',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -11075,4 +11079,6 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Podniesiony o ${m[1]} m, aby zachować rzędną: jego ±0.00 jest na ${m[2]} m, projektu na ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Podniesiony o ${m[1]} m.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Umieszczony początek do początku: ${m[1] === 'the linked project' ? "projekt połączony" : "ten projekt"} nie ma rzędnej (Zarządzaj → Lokalizacja, rzędna punktu bazowego).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `rozwinięta ${m[1]} m${m[2] ? '; 3D, poza BF2D' : ''}`],
 ];

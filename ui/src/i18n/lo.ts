@@ -10460,6 +10460,10 @@ export const LO: Record<string, string> = {
   "The bars' steel": "ເຫຼັກຂອງເຫຼັກເສັ້ນ",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'ເຫຼັກເສີມອິດສະຫຼະ', 'Bar from a line': 'ເຫຼັກເສີມຈາກເສັ້ນ', 'Free bars': 'ເຫຼັກເສີມອິດສະຫຼະ', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'ແຕ້ມເຫຼັກເສີມອິດສະຫຼະໃນແຜນຜັງ ຫຼື ໃນ 3D; ໃນພາກຕັດ, ແຕ້ມເສັ້ນໂພລີໄລນ໌ ແລ້ວໃຊ້ ເຫຼັກເສີມຈາກເສັ້ນ.', 'A plan\'s clicks stand this high over the storey\'s level': 'ການຄລິກໃນແຜນຜັງຢູ່ສູງເທົ່ານີ້ເໜືອລະດັບຊັ້ນ', 'Nominal length': 'ຄວາມຍາວກຳນົດ', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: ງໍໃນ 3D, ບໍ່ຢູ່ໃນ BF2D', 'Too tight a bend at point': 'ການງໍແຄບເກີນໄປທີ່ຈຸດ', 'Bend radius under the mandrel\'s': 'ລັດສະໝີການງໍໜ້ອຍກວ່າຂອງແກນງໍ', 'The bar turns back on itself at point': 'ເຫຼັກເສີມພັບກັບຄືນທີ່ຈຸດ', 'Empty: the mandrel\'s radius of the project\'s rules': 'ຫວ່າງ: ລັດສະໝີແກນງໍຕາມກົດຂອງໂຄງການ', 'Bars in the set': 'ຈຳນວນເຫຼັກໃນຊຸດ', 'Add a point after this one, halfway to the next': 'ເພີ່ມຈຸດຫຼັງຈຸດນີ້, ເຄິ່ງທາງໄປຫາຈຸດຕໍ່ໄປ', 'Remove this point': 'ລຶບຈຸດນີ້', 'Drag: move the bar\'s point': 'ລາກ: ຍ້າຍຈຸດຂອງເຫຼັກເສີມ', 'Drag: a new point here': 'ລາກ: ຈຸດໃໝ່ຢູ່ນີ້', 'Drag: the point up or down, and across the bar': 'ລາກ: ຈຸດຂຶ້ນ ຫຼື ລົງ ແລະ ຂວາງເຫຼັກເສີມ', 'Drag: the point out of the bar\'s plane, and up or down': 'ລາກ: ຈຸດອອກຈາກລະນາບຂອງເຫຼັກເສີມ ແລະ ຂຶ້ນ ຫຼື ລົງ',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'ໝາຍເຫດ: ຄວາມຍາວຄີ່ຂອງເຫຼັກເສີມອິດສະຫຼະ', 'Note: a free bar bent in 3D': 'ໝາຍເຫດ: ເຫຼັກເສີມອິດສະຫຼະທີ່ງໍໃນ 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'ໄລຍະຫຸ້ມຈາກໜ້າຂອງອົງປະກອບນ້ອຍກວ່າທີ່ກຳນົດທີ່ຈຸດ', 'Outside its host at point': 'ຢູ່ນອກອົງປະກອບທີ່ຈຸດ', 'Follows its host': 'ຕາມອົງປະກອບຂອງມັນ', 'In its host': 'ໃນອົງປະກອບຂອງມັນ', 'Hosted in the element its first point lies in, and following it when it changes': 'ຢູ່ໃນອົງປະກອບທີ່ຈຸດທຳອິດຂອງມັນຕັ້ງຢູ່ ແລະ ຕາມມັນເມື່ອມັນປ່ຽນ',
 };
 
 /** Phrases with a number or a name in them. */
@@ -11121,4 +11125,6 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `ຍົກຂຶ້ນ ${m[1]} m ເພື່ອຮັກສາລະດັບຄວາມສູງ: ±0.00 ຂອງມັນຢູ່ທີ່ ${m[2]} m, ຂອງໂຄງການຢູ່ທີ່ ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `ຍົກຂຶ້ນ ${m[1]} m.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `ວາງຈຸດເລີ່ມຕົ້ນຫາຈຸດເລີ່ມຕົ້ນ: ${m[1] === 'the linked project' ? "ໂຄງການທີ່ເຊື່ອມໂຍງ" : "ໂຄງການນີ້"} ບໍ່ມີລະດັບຄວາມສູງ (ຈັດການ → ທີ່ຕັ້ງ, ລະດັບຂອງຈຸດຖານ).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `ຄວາມຍາວຄີ່ ${m[1]} m${m[2] ? '; 3D, ບໍ່ຢູ່ໃນ BF2D' : ''}`],
 ];

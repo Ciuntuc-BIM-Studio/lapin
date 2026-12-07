@@ -10369,6 +10369,10 @@ export const FR: Record<string, string> = {
   "The bars' steel": "L’acier des barres",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Barre libre', 'Bar from a line': 'Barre depuis une ligne', 'Free bars': 'Barres libres', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Dessinez une barre libre dans un plan ou en 3D ; dans une coupe, dessinez une polyligne et utilisez Barre depuis une ligne.', 'A plan\'s clicks stand this high over the storey\'s level': 'Les clics dans un plan se placent à cette hauteur au-dessus du niveau de l’étage', 'Nominal length': 'Longueur nominale', 'BVBS: BF2D': 'BVBS : BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS : pliée en 3D, hors BF2D', 'Too tight a bend at point': 'Pliage trop serré au point', 'Bend radius under the mandrel\'s': 'Rayon de pliage inférieur à celui du mandrin', 'The bar turns back on itself at point': 'La barre revient sur elle-même au point', 'Empty: the mandrel\'s radius of the project\'s rules': 'Vide : le rayon du mandrin des règles du projet', 'Bars in the set': 'Barres de l’ensemble', 'Add a point after this one, halfway to the next': 'Ajouter un point après celui-ci, à mi-chemin du suivant', 'Remove this point': 'Supprimer ce point', 'Drag: move the bar\'s point': 'Glisser : déplacer le point de la barre', 'Drag: a new point here': 'Glisser : un nouveau point ici', 'Drag: the point up or down, and across the bar': 'Glisser : le point vers le haut ou le bas, et en travers de la barre', 'Drag: the point out of the bar\'s plane, and up or down': 'Glisser : le point hors du plan de la barre, et vers le haut ou le bas',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Note : longueur développée d’une barre libre', 'Note: a free bar bent in 3D': 'Note : une barre libre pliée en 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Moins que l’enrobage par rapport à la face de l’hôte au point', 'Outside its host at point': 'Hors de son hôte au point', 'Follows its host': 'Suit son hôte', 'In its host': 'Dans son hôte', 'Hosted in the element its first point lies in, and following it when it changes': 'Logée dans l’élément où se trouve son premier point, et le suivant quand il change',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -11032,4 +11036,6 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Surélevé de ${m[1]} m pour garder son altitude : son ±0.00 est à ${m[2]} m, celui du projet à ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Surélevé de ${m[1]} m.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Placé origine sur origine : ${m[1] === 'the linked project' ? "le projet lié" : "ce projet"} n’a pas d’altitude (Gérer → Emplacement, la cote du point de base).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `développée ${m[1]} m${m[2] ? '; 3D, hors BF2D' : ''}`],
 ];

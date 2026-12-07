@@ -41,6 +41,9 @@ export function FreeBarOptions() {
           <LengthField style={{ width: 60 }} metres={prefs.height} min={-50} max={50} onCommit={(m) => { if (m != null) useFreeBarPrefs.setState({ height: m }); }} />
         </span>
       )}
+      <label className="cad-layer on small" title="Hosted in the element its first point lies in, and following it when it changes">
+        <input type="checkbox" checked={prefs.inHost} data-field="free-bar-tool-host" onChange={(e) => useFreeBarPrefs.setState({ inHost: e.target.checked })} /> In its host
+      </label>
       <PartitionOptions />
     </>
   );
@@ -85,7 +88,7 @@ export const freeBarFromLine: ToolDef = {
   complete: async ({ entity }, ctx) => {
     if (!entity) return;
     const prefs = useFreeBarPrefs.getState();
-    const args: Record<string, unknown> = { fromCurve: entity.id, diameter: prefs.diameter, ...partitionArg() };
+    const args: Record<string, unknown> = { fromCurve: entity.id, diameter: prefs.diameter, ...(prefs.inHost ? { host: 'auto' } : {}), ...partitionArg() };
     if (prefs.count > 1) { args.count = prefs.count; args.spacing = prefs.spacing; }
     await placed(await ctx.execute('rebar.addBar', args));
   },

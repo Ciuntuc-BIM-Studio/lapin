@@ -110,7 +110,10 @@ public static class FreeBars
     public static FreeBarShape ShapeOf(IModelView m, Entity e)
     {
         var s = SpecOf(e);
-        return Shape(s, RebarRuleSection.BendRadius(m, s.Diameter));
+        var shape = Shape(s, RebarRuleSection.BendRadius(m, s.Diameter));
+        // In its host: the cover check against the box it follows (decision 1424).
+        var cover = FreeBarHosts.Check(m, e, s.Points).ToList();
+        return cover.Count == 0 ? shape : shape with { Issues = [.. shape.Issues, .. cover] };
     }
 
     static Vec3 Unit(Vec3 v) => v.Normalized();
@@ -450,8 +453,13 @@ public static class FreeBars
     }
 
     /// <summary>What the schedule notes of a free bar: its developed length beside the nominal one, and, bent in 3D, that BVBS's BF2D cannot hold it.</summary>
-    public static string NoteOf(FreeBarShape shape, double developed, Notation? notation = null) =>
-        FormattableString.Invariant($"developed {developed:0.00} m") + (shape.Planar ? "" : "; 3D, not in BF2D");
+    public static string NoteOf(FreeBarShape shape, double developed, Notation? notation = null)
+    {
+        // Written as the project's notation says (decision 1423), Lapin's by default: „developed 4.64 m; 3D, not in BF2D”.
+        var n = notation ?? RebarNotation.Default;
+        var text = n.Format("schedule.developed", k => k == "length" ? developed.ToString("0.00", CultureInfo.InvariantCulture) : null);
+        return shape.Planar ? text : text + "; " + n.Format("schedule.in3d", _ => null);
+    }
 
     /// <summary>A planar bar as a 2D bar of the rebar module in its plane (a polyline, its half-turn hooks as 2D hooks), for BVBS's BF2D and the bending schedule; null when it is not planar.</summary>
     public static RebarSpec? Flat(Entity e, FreeBarShape shape)
@@ -502,7 +510,7 @@ public static class FreeBars
 
     // ------------------------------------------------------------ registration
 
-    static readonly HashSet<string> Keys = ["points", "diameter", "steel", "bendRadius", "hooks", "mark", RebarMarks.PrefixKey, Rebars.PartitionKey, "host", "count", "spacing", "direction", "path", "excludeSchedule", "name"];
+    static readonly HashSet<string> Keys = [FreeBarHosts.CoverKey, FreeBarHosts.FollowKey, "points", "diameter", "steel", "bendRadius", "hooks", "mark", RebarMarks.PrefixKey, Rebars.PartitionKey, "host", "count", "spacing", "direction", "path", "excludeSchedule", "name"];
 
     public static void Register(IModuleRegistry r)
     {
@@ -518,6 +526,8 @@ public static class FreeBars
         r.Service<IIfcReinforcingBars>(ifc);
         r.Service<IIfcElementSets>(ifc);
         r.Service<IElementPlacement>(new FreeBarPlacement());
+        // Bars that follow their host, carried when it changes (decision 1424).
+        r.Service<ICommandFollowUp>(new FreeBarFollowUp());
 
         // A free bar: {points: [[x, y, z]…] (model m), diameter?, steel?, bendRadius?, hooks?: {start?, end?: {angle, length?, toward?}},
         // mark?, markPrefix?, partition?, host?, storeyId?, count?, spacing?, direction?: [x, y, z], path?: [[x, y, z]…], name?};
@@ -533,6 +543,7 @@ public static class FreeBars
             if (Count(new Entity("", Class, "", attrs)) > 1 && attrs["direction"] == null && attrs["path"] == null) attrs["direction"] = J(shape.Normal);
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } given ? given : $"{LabelOf(shape.Code)} bar {Rebars.Mark(new Entity("", Class, "", attrs))}";
             attrs.Remove("name");
+            FreeBarHosts.Sync(m, ctx.Services, attrs);
             var e = new Entity(ctx.NewId(), Class, name, attrs, "MAIN");
             ctx.Add(e);
             var storey = StoreyFor(m, a, attrs);
@@ -548,6 +559,8 @@ public static class FreeBars
             Shape(SpecOf(new Entity("", Class, "", attrs)), RebarRuleSection.BendRadius(ctx.Model, Json.Number(attrs["diameter"]) ?? 0.012));
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } given ? given : e.Name;
             attrs.Remove("name");
+            // Its points as given now are laid against its host as it is now (decision 1424).
+            FreeBarHosts.Sync(ctx.Model, ctx.Services, attrs);
             ctx.Replace(e.With(attrs: attrs, name: name));
             return null;
         });
@@ -627,7 +640,14 @@ public static class FreeBars
             if (a.ContainsKey(key)) { if (((string?)a[key])?.Trim() is { Length: > 0 } t) attrs[key] = t; else attrs.Remove(key); }
         if (a.ContainsKey("host"))
         {
-            if ((string?)a["host"] is { Length: > 0 } hostId)
+            if ((string?)a["host"] == "auto")
+            {
+                // The concrete element its first point lies in (decision 1424): the smallest whose box holds it; none: no host.
+                var first = V((attrs["points"] as JsonArray)?[0]);
+                var found = first is { } p0 ? FreeBarHosts.HostAt(m, ctx.Services, p0) : null;
+                if (found != null) attrs["host"] = found.Id; else attrs.Remove("host");
+            }
+            else if ((string?)a["host"] is { Length: > 0 } hostId)
             {
                 var host = m.Get(hostId) ?? throw new CommandException("There is no such host.");
                 if (host.Class.EndsWith("Type", StringComparison.Ordinal) || Is(host)) throw new CommandException("A bar's host is an element: a beam, a column, a slab, a wall, a footing.");
@@ -654,6 +674,12 @@ public static class FreeBars
             }
             else attrs.Remove("path");
         }
+        if (a.ContainsKey(FreeBarHosts.CoverKey))
+        {
+            if (Json.Number(a[FreeBarHosts.CoverKey]) is { } cv) attrs[FreeBarHosts.CoverKey] = cv >= 0 && cv <= 0.2 ? cv : throw new CommandException("The cover is 0 to 200 mm.");
+            else attrs.Remove(FreeBarHosts.CoverKey);
+        }
+        if (a.ContainsKey(FreeBarHosts.FollowKey)) { if (a[FreeBarHosts.FollowKey] is JsonValue fv && fv.TryGetValue<bool>(out var follow) && !follow) attrs[FreeBarHosts.FollowKey] = false; else attrs.Remove(FreeBarHosts.FollowKey); }
         if (a.ContainsKey("excludeSchedule")) { if (a["excludeSchedule"] is JsonValue ev && ev.TryGetValue<bool>(out var ex) && ex) attrs["excludeSchedule"] = true; else attrs.Remove("excludeSchedule"); }
         foreach (var k in a.Select(kv => kv.Key))
             if (k != "id" && k != "storeyId" && k != "fromCurve" && !Keys.Contains(k)) throw new CommandException($"A free bar has no „{k}”.");

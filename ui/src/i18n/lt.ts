@@ -16550,6 +16550,10 @@ export const LT: Record<string, string> = {
   "The bars' steel": "Strypų plienas",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Laisvas strypas', 'Bar from a line': 'Strypas iš linijos', 'Free bars': 'Laisvi strypai', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Nubraižykite laisvą strypą plane arba 3D; pjūvyje nubraižykite poliliniją ir naudokite Strypas iš linijos.', 'A plan\'s clicks stand this high over the storey\'s level': 'Paspaudimai plane yra tokiame aukštyje virš aukšto lygio', 'Nominal length': 'Nominalus ilgis', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: sulenktas 3D, ne BF2D', 'Too tight a bend at point': 'Per stiprus lenkimas taške', 'Bend radius under the mandrel\'s': 'Lenkimo spindulys mažesnis nei įtvaro', 'The bar turns back on itself at point': 'Strypas apsisuka atgal taške', 'Empty: the mandrel\'s radius of the project\'s rules': 'Tuščia: įtvaro spindulys pagal projekto taisykles', 'Bars in the set': 'Strypai rinkinyje', 'Add a point after this one, halfway to the next': 'Pridėti tašką po šio, pusiaukelėje iki kito', 'Remove this point': 'Pašalinti šį tašką', 'Drag: move the bar\'s point': 'Vilkite: perkelkite strypo tašką', 'Drag: a new point here': 'Vilkite: naujas taškas čia', 'Drag: the point up or down, and across the bar': 'Vilkite: tašką aukštyn arba žemyn ir skersai strypo', 'Drag: the point out of the bar\'s plane, and up or down': 'Vilkite: tašką iš strypo plokštumos ir aukštyn arba žemyn',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Pastaba: laisvo strypo išskleistas ilgis', 'Note: a free bar bent in 3D': 'Pastaba: laisvas strypas, sulenktas 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Mažiau nei apsauginis sluoksnis nuo elemento paviršiaus taške', 'Outside its host at point': 'Už savo elemento taške', 'Follows its host': 'Seka savo elementą', 'In its host': 'Savo elemente', 'Hosted in the element its first point lies in, and following it when it changes': 'Įdėtas į elementą, kuriame yra pirmasis jo taškas, ir seka jį, kai jis keičiasi',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -17158,4 +17162,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Pakeltas ${m[1]} m, kad išlaikytų absoliutųjį aukštį: jo ±0.00 yra ${m[2]} m, projekto ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Pakeltas ${m[1]} m.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Padėtas pradžia į pradžią: ${m[1] === 'the linked project' ? "susietas projektas" : "šis projektas"} neturi absoliutaus aukščio (Tvarkyti → Vieta, bazinio taško altitudė).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `išskleistas ${m[1]} m${m[2] ? '; 3D, ne BF2D' : ''}`],
 ];

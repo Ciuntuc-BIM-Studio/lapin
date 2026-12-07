@@ -27,6 +27,11 @@ function useBarDescribed(id: string): BarDescribed | null {
 }
 
 type HookEnd = 'start' | 'end';
+/** What the bend and cover checks say, by their code, each followed by the point's number. */
+const ISSUE: Record<string, string> = {
+  fold: 'The bar turns back on itself at point', tight: 'Too tight a bend at point',
+  cover: 'Less than the cover from the host\'s face at point', outside: 'Outside its host at point',
+};
 const hookAngle = (p: Record<string, unknown>, end: HookEnd): number => {
   const h = (p.hooks as Record<string, { angle?: number }> | undefined)?.[end];
   return typeof h?.angle === 'number' ? h.angle : 0;
@@ -56,7 +61,7 @@ export function FreeBarSection({ node }: { node: NodeDto }) {
           {d.issues.map((x, i) => (
             <div key={i} className="warn" data-field="free-bar-issue" title={x.message}>
               {x.code === 'mandrel' ? <span>Bend radius under the mandrel's</span>
-                : <><span>{x.code === 'fold' ? 'The bar turns back on itself at point' : 'Too tight a bend at point'}</span> <span data-no-i18n>{x.point + 1}</span></>}
+                : <><span>{ISSUE[x.code] ?? 'Too tight a bend at point'}</span> <span data-no-i18n>{x.point + 1}</span></>}
             </div>
           ))}
         </div>
@@ -86,6 +91,16 @@ export function FreeBarSection({ node }: { node: NodeDto }) {
           </select>
         </label>
       ))}
+      {typeof p.host === 'string' && (
+        <>
+          <label className="check small"><input type="checkbox" data-field="free-bar-follow" checked={p.followHost !== false} onChange={(e) => set({ followHost: e.target.checked })} /> Follows its host</label>
+          <div className="row small">
+            <span className="eyebrow">Cover</span>
+            <LengthField style={{ width: 64 }} metres={typeof p.cover === 'number' ? p.cover : null} min={0} max={0.2} blank placeholder="" title="Empty: the cover of the settings" onCommit={(m) => set({ cover: m })} />
+            {typeof p.cover !== 'number' && <span className="muted small">from the settings</span>}
+          </div>
+        </>
+      )}
       <label className="field-line"><span className="eyebrow">Bars in the set</span>
         <NumberField style={{ width: 56 }} value={count} min={1} max={1000} integer onCommit={(n) => { if (n != null) set({ count: n }); }} />
       </label>

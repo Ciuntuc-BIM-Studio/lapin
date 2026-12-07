@@ -10361,6 +10361,10 @@ export const RO: Record<string, string> = {
   "The bars' steel": "Oțelul barelor",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Bară liberă', 'Bar from a line': 'Bară dintr-o linie', 'Free bars': 'Bare libere', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Desenează o bară liberă într-un plan sau în 3D; într-o secțiune, desenează o polilinie și folosește Bară dintr-o linie.', 'A plan\'s clicks stand this high over the storey\'s level': 'Clicurile dintr-un plan stau la această înălțime peste cota nivelului', 'Nominal length': 'Lungime nominală', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: îndoită în 3D, nu intră în BF2D', 'Too tight a bend at point': 'Îndoire prea strânsă la punctul', 'Bend radius under the mandrel\'s': 'Raza de îndoire sub cea a dornului', 'The bar turns back on itself at point': 'Bara se întoarce peste ea însăși la punctul', 'Empty: the mandrel\'s radius of the project\'s rules': 'Gol: raza dornului din regulile proiectului', 'Bars in the set': 'Bare în set', 'Add a point after this one, halfway to the next': 'Adaugă un punct după acesta, la jumătatea drumului spre următorul', 'Remove this point': 'Șterge acest punct', 'Drag: move the bar\'s point': 'Trage: mută punctul barei', 'Drag: a new point here': 'Trage: un punct nou aici', 'Drag: the point up or down, and across the bar': 'Trage: punctul în sus sau în jos și de-a curmezișul barei', 'Drag: the point out of the bar\'s plane, and up or down': 'Trage: punctul în afara planului barei și în sus sau în jos',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Notă: lungimea desfășurată a unei bare libere', 'Note: a free bar bent in 3D': 'Notă: o bară liberă îndoită în 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Sub acoperire față de fața gazdei la punctul', 'Outside its host at point': 'În afara gazdei la punctul', 'Follows its host': 'Urmează gazda', 'In its host': 'În gazda ei', 'Hosted in the element its first point lies in, and following it when it changes': 'Găzduită în elementul în care stă primul ei punct și urmându-l când se schimbă',
 };
 
 /** Phrases with a number or a name in them. */
@@ -11022,4 +11026,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Ridicat cu ${m[1]} m ca să își păstreze altitudinea: ±0.00 al lui e la ${m[2]} m, al proiectului la ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Ridicat cu ${m[1]} m.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Așezat origine la origine: ${m[1] === 'the linked project' ? "proiectul legat" : "acest proiect"} nu are altitudine (Gestionare → Amplasament, cota punctului de bază).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `desfășurată ${m[1]} m${m[2] ? '; 3D, nu intră în BF2D' : ''}`],
 ];

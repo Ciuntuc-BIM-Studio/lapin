@@ -313,6 +313,68 @@ public class FreeBarTests
         Assert.NotNull(f.Model.Get(id));
     }
 
+    /// <summary>A beam along x from 0 to 6 and a bottom bar laid in it at 40 mm from its bottom and 35 mm in from its ends (decision 1424).</summary>
+    static (Fixture F, string Beam, string Bar, HostBox Box) Hosted()
+    {
+        var f = F();
+        var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0 })!["id"]!;
+        var box = HostBox.Of(f.Model, f.Session.Catalog, f.Model.Get(beam)!)!;
+        var y = (box.Min.Y + box.Max.Y) / 2;
+        var bar = (string)f.Run("rebar.addBar", new JsonObject
+        {
+            ["points"] = new JsonArray(new JsonArray(box.Min.X + 0.035, y, box.Min.Z + 0.04), new JsonArray(box.Max.X - 0.035, y, box.Min.Z + 0.04)), ["diameter"] = 0.016, ["host"] = beam,
+        })!["id"]!;
+        return (f, beam, bar, box);
+    }
+
+    [Fact]
+    public void A_bar_follows_its_host_when_it_moves_grows_and_deepens_keeping_its_cover()
+    {
+        var (f, beam, bar, box) = Hosted();
+        Vec3 P(int i) => FreeBars.SpecOf(f.Model.Get(bar)!).Points[i];
+        Assert.NotNull(f.Model.Get(bar)!.Attrs[FreeBarHosts.FrameKey]);
+        // Moved 1 m along x and 2 m along y: the bar with it, one undo step.
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(beam), ["op"] = "move", ["by"] = new JsonArray(1, 2) });
+        Assert.Equal(box.Min.X + 1.035, P(0).X, 6);
+        Assert.Equal((box.Min.Y + box.Max.Y) / 2 + 2, P(0).Y, 6);
+        f.Session.Undo();
+        Assert.Equal(box.Min.X + 0.035, P(0).X, 6);
+        // Longer by 2 m at its end: the far end follows, the near end stays.
+        f.Run("structure.updatePath", new JsonObject { ["id"] = beam, ["x2"] = 8, ["y2"] = 0 });
+        var grown = HostBox.Of(f.Model, f.Session.Catalog, f.Model.Get(beam)!)!;
+        Assert.Equal(grown.Max.X - 0.035, P(1).X, 6);
+        Assert.Equal(box.Min.X + 0.035, P(0).X, 6);
+        // Deeper by its type: a bottom bar keeps its 40 mm from the bottom.
+        var type = f.Model.RelatingOf(beam, IfcClass.RelDefinesByType)!;
+        f.Run("structure.updateType", new JsonObject { ["id"] = type.Id, ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.8 } });
+        var deep = HostBox.Of(f.Model, f.Session.Catalog, f.Model.Get(beam)!)!;
+        Assert.Equal(deep.Min.Z + 0.04, P(0).Z, 6);
+        Assert.Empty(Describe(f, bar)["issues"]!.AsArray());
+    }
+
+    [Fact]
+    public void A_bar_moved_with_its_host_moves_once_and_one_too_near_a_face_is_listed()
+    {
+        var (f, beam, bar, box) = Hosted();
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(beam, bar), ["op"] = "move", ["by"] = new JsonArray(1, 0) });
+        Assert.Equal(box.Min.X + 1.035, FreeBars.SpecOf(f.Model.Get(bar)!).Points[0].X, 6);
+        // 35 mm from each end to its axis, Ø16: 27 mm of cover there; asking 35 lists both points.
+        f.Run("rebar.updateBar", new JsonObject { ["id"] = bar, ["cover"] = 0.035 });
+        var issues = Describe(f, bar)["issues"]!.AsArray();
+        Assert.Equal(["cover", "cover"], issues.Select(x => (string)x!["code"]!));
+        Assert.Contains("27 mm of cover", (string)issues[0]!["message"]!);
+        // Hosted by itself: the beam its first point lies in; out of every element, none.
+        var b = FreeBars.SpecOf(f.Model.Get(bar)!).Points;
+        var auto = (string)f.Run("rebar.addBar", new JsonObject { ["points"] = new JsonArray(FreeBars.J(b[0]), FreeBars.J(b[1])), ["host"] = "auto" })!["id"]!;
+        Assert.Equal(beam, f.Model.Get(auto)!.Str("host"));
+        var loose = (string)f.Run("rebar.addBar", new JsonObject { ["points"] = new JsonArray(new JsonArray(0, 5, 5), new JsonArray(1, 5, 5)), ["host"] = "auto" })!["id"]!;
+        Assert.Null(f.Model.Get(loose)!.Str("host"));
+        // Told not to follow: no box kept, no check.
+        f.Run("rebar.updateBar", new JsonObject { ["id"] = bar, ["followHost"] = false });
+        Assert.Null(f.Model.Get(bar)!.Attrs[FreeBarHosts.FrameKey]);
+        Assert.Empty(Describe(f, bar)["issues"]!.AsArray());
+    }
+
     static int CountOf(string text, string what)
     {
         var n = 0;

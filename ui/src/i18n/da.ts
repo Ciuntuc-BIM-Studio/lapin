@@ -10402,6 +10402,10 @@ export const DA: Record<string, string> = {
   "The bars' steel": "Stængernes stål",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Fri stang', 'Bar from a line': 'Stang fra en linje', 'Free bars': 'Frie stænger', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Tegn en fri stang i en plan eller i 3D; i et snit tegnes en polylinje, og brug Stang fra en linje.', 'A plan\'s clicks stand this high over the storey\'s level': 'Klik i en plan ligger så højt over etagens kote', 'Nominal length': 'Nominel længde', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: bukket i 3D, ikke i BF2D', 'Too tight a bend at point': 'For skarp bukning ved punkt', 'Bend radius under the mandrel\'s': 'Bukkeradius under dornens', 'The bar turns back on itself at point': 'Stangen vender tilbage over sig selv ved punkt', 'Empty: the mandrel\'s radius of the project\'s rules': 'Tomt: dornens radius fra projektets regler', 'Bars in the set': 'Stænger i sættet', 'Add a point after this one, halfway to the next': 'Tilføj et punkt efter dette, halvvejs til det næste', 'Remove this point': 'Fjern dette punkt', 'Drag: move the bar\'s point': 'Træk: flyt stangens punkt', 'Drag: a new point here': 'Træk: et nyt punkt her', 'Drag: the point up or down, and across the bar': 'Træk: punktet op eller ned og på tværs af stangen', 'Drag: the point out of the bar\'s plane, and up or down': 'Træk: punktet ud af stangens plan og op eller ned',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Note: en fri stangs udfoldede længde', 'Note: a free bar bent in 3D': 'Note: en fri stang bukket i 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Mindre end dæklaget fra elementets flade ved punkt', 'Outside its host at point': 'Uden for sit element ved punkt', 'Follows its host': 'Følger sit element', 'In its host': 'I sit element', 'Hosted in the element its first point lies in, and following it when it changes': 'Placeret i elementet, som dens første punkt ligger i, og følger det, når det ændres',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -11065,4 +11069,6 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Hævet ${m[1]} m for at bevare koten: dens ±0.00 ligger på ${m[2]} m, projektets på ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Hævet ${m[1]} m.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Placeret origo til origo: ${m[1] === 'the linked project' ? "det sammenkædede projekt" : "dette projekt"} har ingen kote (Administrer → Placering, basispunktets kote).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `udfoldet ${m[1]} m${m[2] ? '; 3D, ikke i BF2D' : ''}`],
 ];

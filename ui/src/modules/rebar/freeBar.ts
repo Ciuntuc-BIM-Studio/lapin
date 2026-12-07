@@ -131,12 +131,12 @@ export function freeBarGrips3d(node: NodeDto): Grip3D[] {
 }
 
 /** What the Free bar tool lays: its diameter, the set (count and spacing), and the height over the storey's level a plan's clicks stand at. */
-export interface FreeBarPrefs { diameter: number; count: number; spacing: number; height: number }
-export const useFreeBarPrefs = create<FreeBarPrefs>(() => ({ diameter: 0.012, count: 1, spacing: 0.15, height: 0.05 }));
+export interface FreeBarPrefs { diameter: number; count: number; spacing: number; height: number; /** Hosted in the element its first point lies in, which it then follows (decision 1424). */ inHost: boolean }
+export const useFreeBarPrefs = create<FreeBarPrefs>(() => ({ diameter: 0.012, count: 1, spacing: 0.15, height: 0.05, inHost: true }));
 
 /** The command a tool's points make: the bar, with its set when there is more than one. */
 export function addBarArgs(points: P3[], prefs: FreeBarPrefs, extra: Record<string, unknown> = {}): Record<string, unknown> {
-  const args: Record<string, unknown> = { points, diameter: prefs.diameter, ...extra };
+  const args: Record<string, unknown> = { points, diameter: prefs.diameter, ...(prefs.inHost ? { host: 'auto' } : {}), ...extra };
   if (prefs.count > 1) { args.count = prefs.count; args.spacing = prefs.spacing; }
   return args;
 }

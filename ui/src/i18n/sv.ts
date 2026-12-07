@@ -16582,6 +16582,10 @@ export const SV: Record<string, string> = {
   "The bars' steel": "Stängernas stål",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Fri stång', 'Bar from a line': 'Stång från en linje', 'Free bars': 'Fria stänger', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Rita en fri stång i en plan eller i 3D; i en sektion ritar du en polylinje och använder Stång från en linje.', 'A plan\'s clicks stand this high over the storey\'s level': 'Klick i en plan hamnar så här högt över våningens nivå', 'Nominal length': 'Nominell längd', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: bockad i 3D, inte i BF2D', 'Too tight a bend at point': 'För snäv bockning vid punkt', 'Bend radius under the mandrel\'s': 'Bockningsradie under dornens', 'The bar turns back on itself at point': 'Stången vänder tillbaka över sig själv vid punkt', 'Empty: the mandrel\'s radius of the project\'s rules': 'Tomt: dornens radie enligt projektets regler', 'Bars in the set': 'Stänger i setet', 'Add a point after this one, halfway to the next': 'Lägg till en punkt efter denna, halvvägs till nästa', 'Remove this point': 'Ta bort denna punkt', 'Drag: move the bar\'s point': 'Dra: flytta stångens punkt', 'Drag: a new point here': 'Dra: en ny punkt här', 'Drag: the point up or down, and across the bar': 'Dra: punkten upp eller ned och tvärs över stången', 'Drag: the point out of the bar\'s plane, and up or down': 'Dra: punkten ut ur stångens plan och upp eller ned',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Anmärkning: en fri stångs utvecklade längd', 'Note: a free bar bent in 3D': 'Anmärkning: en fri stång bockad i 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Mindre än täckskiktet från elementets yta vid punkt', 'Outside its host at point': 'Utanför sitt element vid punkt', 'Follows its host': 'Följer sitt element', 'In its host': 'I sitt element', 'Hosted in the element its first point lies in, and following it when it changes': 'Placerad i elementet där dess första punkt ligger, och följer det när det ändras',
 };
 
 /** Phrases with a number or a name in them. */
@@ -17242,4 +17246,6 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Höjd ${m[1]} m för att behålla sin höjd över havet: dess ±0.00 ligger på ${m[2]} m, projektets på ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Höjd ${m[1]} m.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Placerad origo mot origo: ${m[1] === 'the linked project' ? "det länkade projektet" : "detta projekt"} har ingen höjd över havet (Hantera → Plats, baspunktens höjd).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `utvecklad ${m[1]} m${m[2] ? '; 3D, inte i BF2D' : ''}`],
 ];

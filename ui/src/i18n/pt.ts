@@ -10405,6 +10405,10 @@ export const PT: Record<string, string> = {
   "The bars' steel": "O aço das barras",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': 'Varão livre', 'Bar from a line': 'Varão a partir de uma linha', 'Free bars': 'Varões livres', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': 'Desenhe um varão livre numa planta ou em 3D; num corte, desenhe uma polilinha e use Varão a partir de uma linha.', 'A plan\'s clicks stand this high over the storey\'s level': 'Os cliques numa planta ficam a esta altura acima do nível do piso', 'Nominal length': 'Comprimento nominal', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS: dobrado em 3D, fora do BF2D', 'Too tight a bend at point': 'Dobra demasiado apertada no ponto', 'Bend radius under the mandrel\'s': 'Raio de dobragem abaixo do do mandril', 'The bar turns back on itself at point': 'O varão volta sobre si mesmo no ponto', 'Empty: the mandrel\'s radius of the project\'s rules': 'Vazio: o raio do mandril das regras do projeto', 'Bars in the set': 'Varões do conjunto', 'Add a point after this one, halfway to the next': 'Adicionar um ponto depois deste, a meio caminho do seguinte', 'Remove this point': 'Remover este ponto', 'Drag: move the bar\'s point': 'Arrastar: mover o ponto do varão', 'Drag: a new point here': 'Arrastar: um novo ponto aqui', 'Drag: the point up or down, and across the bar': 'Arrastar: o ponto para cima ou para baixo, e através do varão', 'Drag: the point out of the bar\'s plane, and up or down': 'Arrastar: o ponto para fora do plano do varão, e para cima ou para baixo',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': 'Nota: comprimento desenvolvido de um varão livre', 'Note: a free bar bent in 3D': 'Nota: um varão livre dobrado em 3D',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': 'Menos que o recobrimento à face do elemento no ponto', 'Outside its host at point': 'Fora do seu elemento no ponto', 'Follows its host': 'Segue o seu elemento', 'In its host': 'No seu elemento', 'Hosted in the element its first point lies in, and following it when it changes': 'Alojado no elemento onde está o seu primeiro ponto, e seguindo-o quando muda',
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -11067,4 +11071,6 @@ export const PT_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Elevado ${m[1]} m para manter a sua altitude: o seu ±0.00 está a ${m[2]} m, o do projeto a ${m[3]} m.`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Elevado ${m[1]} m.`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Posicionado origem a origem: ${m[1] === 'the linked project' ? "o projeto vinculado" : "este projeto"} não tem altitude (Gerenciar → Localização, a cota do ponto base).`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `desenvolvido ${m[1]} m${m[2] ? '; 3D, fora do BF2D' : ''}`],
 ];

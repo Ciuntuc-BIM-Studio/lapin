@@ -10399,6 +10399,10 @@ export const ZH: Record<string, string> = {
   "The bars' steel": "钢筋的钢材",
   // Free-form bars in the model (decision 1421, GitHub #169).
   'Free bar': '自由钢筋', 'Bar from a line': '由线生成钢筋', 'Free bars': '自由钢筋', 'Draw a free bar in a plan or in 3D; in a section, draft a polyline and use Bar from a line.': '请在平面图或三维中绘制自由钢筋；在剖面中，先绘制多段线，再使用“由线生成钢筋”。', 'A plan\'s clicks stand this high over the storey\'s level': '平面图中的点击位于楼层标高以上此高度', 'Nominal length': '名义长度', 'BVBS: BF2D': 'BVBS: BF2D', 'BVBS: bent in 3D, not in BF2D': 'BVBS：三维弯折，不属于 BF2D', 'Too tight a bend at point': '弯折过紧，位于点', 'Bend radius under the mandrel\'s': '弯曲半径小于弯芯半径', 'The bar turns back on itself at point': '钢筋折回自身，位于点', 'Empty: the mandrel\'s radius of the project\'s rules': '留空：取项目规则中的弯芯半径', 'Bars in the set': '组内钢筋数', 'Add a point after this one, halfway to the next': '在此点之后、到下一点的中点处添加一个点', 'Remove this point': '删除此点', 'Drag: move the bar\'s point': '拖动：移动钢筋的点', 'Drag: a new point here': '拖动：在此新增一点', 'Drag: the point up or down, and across the bar': '拖动：将点上下移动并横跨钢筋', 'Drag: the point out of the bar\'s plane, and up or down': '拖动：将点移出钢筋平面并上下移动',
+  // A free bar's schedule note (decision 1423).
+  'Note: a free bar\'s developed length': '注：自由钢筋的展开长度', 'Note: a free bar bent in 3D': '注：三维弯折的自由钢筋',
+  // Free bars in their host (decision 1424).
+  'Less than the cover from the host\'s face at point': '距宿主构件表面小于保护层，位于点', 'Outside its host at point': '位于宿主构件之外，点', 'Follows its host': '跟随宿主构件', 'In its host': '在宿主构件中', 'Hosted in the element its first point lies in, and following it when it changes': '放入其第一个点所在的构件中，并在该构件改变时跟随',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -11059,4 +11063,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `抬高 ${m[1]} m 以保持其绝对标高：它的 ±0.00 在 ${m[2]} m，本项目的在 ${m[3]} m。`],
   [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `抬高 ${m[1]} m。`],
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `原点对原点放置：${m[1] === 'the linked project' ? "链接的项目" : "本项目"}没有绝对标高（管理 → 位置，基点的标高）。`],
+  // A free bar's schedule note (decision 1423).
+  [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `展开 ${m[1]} m${m[2] ? '; 3D，不属于 BF2D' : ''}`],
 ];
