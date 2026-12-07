@@ -4,6 +4,8 @@
  * snapping to the grid and to the other items, and the templates kept on this computer.
  */
 
+import { fontSizeOf } from '../../../viewport/drawingText';
+
 /** An item of a template, in mm from the block's bottom-left corner, y up. */
 export type TbItem =
   | { type: 'line'; a: [number, number]; b: [number, number]; w?: number; color?: string; dash?: number[] }
@@ -124,7 +126,8 @@ export function bounds(item: TbItem): [number, number, number, number] {
     }
     case 'text': {
       const h = item.h ?? 2.5;
-      const w = Math.max(1, item.text.length) * h * 0.55;
+      // About 0.55 em a letter, its font size its height over the capitals' (drawingText.ts), as it prints.
+      const w = Math.max(1, item.text.length) * fontSizeOf(h) * 0.55;
       const x0 = item.align === 'middle' ? item.at[0] - w / 2 : item.align === 'end' ? item.at[0] - w : item.at[0];
       const y0 = item.valign === 'middle' ? item.at[1] - h / 2 : item.at[1];
       return [x0, y0, x0 + w, y0 + h];

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cssColor, dashSegments, penPixels, drawingPoint, evenOddShapes, onCut, paperToModel, sectionPlanes, sectionPose, textFont, textQuad, type DrawingText, type ViewFrameDto } from './section3d';
+import { CAP_HEIGHT } from './drawingText';
 
 // The engine's frame of a section drawn north from (3, −2) to (3, 2) (AnnotationTests): it looks west, its x runs north.
 const F: ViewFrameDto = { origin: [3, -2, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [-1, 0, 0] };
@@ -62,25 +63,26 @@ describe('a section seen in 3D', () => {
   it('sizes a text as on paper at the view\'s scale: 2.5 mm at 1:100 is 0.25 m', () => {
     expect(paperToModel(2.5, 100)).toBeCloseTo(0.25);
     expect(paperToModel(2.5, 50)).toBeCloseTo(0.125);
-    // A level's name (anchor start, on its baseline) at (14.6, 3.1), 4 ems wide, 0.9 over and 0.2 under its baseline, at 1:100.
-    const q = textQuad(text({ x: 14.6, y: 3.1, anchor: 'start' }), 100, 4, 0.9, 0.2);
+    // A level's name (anchor start, on its baseline) at (14.6, 3.1), 4 ems wide, 0.9 over and 0.2 under its baseline, at 1:100:
+    // its 2.5 mm are its capitals', so an em is 0.25 m / 0.718 (the PDF's font size).
+    const q = textQuad(text({ x: 14.6, y: 3.1, anchor: 'start' }), 100, 4 * CAP_HEIGHT, 0.9 * CAP_HEIGHT, 0.2 * CAP_HEIGHT);
     const r = q.map((p) => [+p.x.toFixed(4), +p.y.toFixed(4)]);
     expect(r).toEqual([[14.6, 3.05], [15.6, 3.05], [15.6, 3.325], [14.6, 3.325]]);
   });
 
   it('anchors a text at its start, middle or end, on its baseline or its middle, as the 2D drawing does', () => {
-    const xs = (anchor: string) => textQuad(text({ anchor }), 100, 4, 0.5, 0.5).map((p) => +p.x.toFixed(4));
+    const xs = (anchor: string) => textQuad(text({ anchor }), 100, 4 * CAP_HEIGHT, 0.5, 0.5).map((p) => +p.x.toFixed(4));
     expect(xs('start')).toEqual([0, 1, 1, 0]);
     expect(xs('middle')).toEqual([-0.5, 0.5, 0.5, -0.5]);
     expect(xs('end')).toEqual([-1, 0, 0, -1]);
     // Centred on its line: as far over as under.
-    const m = textQuad(text({ baseline: 'middle' }), 100, 2, 0.6, 0.6);
+    const m = textQuad(text({ baseline: 'middle' }), 100, 2, 0.6 * CAP_HEIGHT, 0.6 * CAP_HEIGHT);
     expect(m[0].y).toBeCloseTo(-0.15);
     expect(m[3].y).toBeCloseTo(0.15);
   });
 
   it('turns a text round its anchor, anticlockwise: a vertical dimension\'s text reads bottom to top', () => {
-    const q = textQuad(text({ x: 2, y: 1, anchor: 'start', angle: 90 }), 100, 4, 1, 0);
+    const q = textQuad(text({ x: 2, y: 1, anchor: 'start', angle: 90 }), 100, 4 * CAP_HEIGHT, CAP_HEIGHT, 0);
     // Its way runs up the drawing, its top towards −x (to the left, as on paper).
     expect(q[1].x).toBeCloseTo(2);
     expect(q[1].y).toBeCloseTo(2);
@@ -104,8 +106,8 @@ describe('a section seen in 3D', () => {
   });
 
   it('sets a text\'s font as the 2D drawing does', () => {
-    expect(textFont(text({ bold: true }), 64)).toBe('700 64px ui-sans-serif, system-ui, sans-serif');
-    expect(textFont(text({ font: 'serif' }), 32)).toBe('400 32px ui-serif, Georgia, serif');
+    expect(textFont(text({ bold: true }), 64)).toBe('700 64px Helvetica, Arial, sans-serif');
+    expect(textFont(text({ font: 'times' }), 32)).toBe('400 32px "Times New Roman", Times, serif');
   });
 
   it('reads pen colours with their opacity', () => {

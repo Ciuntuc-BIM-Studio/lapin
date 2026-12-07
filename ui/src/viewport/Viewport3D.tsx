@@ -92,6 +92,7 @@ import { useVoids3d, VOIDS_GROUP } from './voids3d';
 import { boxPlanes, modelBounds, planesKey, toggleSectionBoxHidden, useSectionBox, type SectionBox } from './sectionBox';
 import { alignSectionBox, commitBox, cutAtPlan, fitSectionBox, fitSectionBoxToSelection, toggleSectionBox } from './sectionBoxTools';
 import { useDrawing, type DrawingDto } from './drawing';
+import { CAP_HEIGHT } from './drawingText';
 import { CUT_LAYERS, cssColor, dashSegments, drawingPoint, penPixels, evenOddShapes, onCut, sectionPieces, sectionPlanes, sectionPose, textFont, textQuad, useClip3d, useSection3d, type ClipPlane, type DrawingText, type ViewFrameDto } from './section3d';
 import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep, walkWish, EYE_HEIGHT, WALK_KEYS, type WalkStart } from './walk';
 import { TICK, Walker, worldOf } from './walkPhysics';
@@ -623,21 +624,22 @@ function textMesh(t: DrawingText, scale: number | undefined, f: ViewFrameDto, co
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  const middle = t.baseline === 'middle';
-  const setup = () => { ctx.font = textFont(t, TEXT_PX); ctx.textBaseline = middle ? 'middle' : 'alphabetic'; ctx.textAlign = 'left'; };
+  const setup = () => { ctx.font = textFont(t, TEXT_PX); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; };
   setup();
   const m = ctx.measureText(t.text);
-  // The font's box over and under the line the text stands on (or is centred on).
-  const ascent = m.fontBoundingBoxAscent ?? TEXT_PX * (middle ? 0.6 : 0.95);
-  const descent = m.fontBoundingBoxDescent ?? TEXT_PX * (middle ? 0.6 : 0.25);
+  // The font's box over and under the line the text stands on.
+  const ascent = m.fontBoundingBoxAscent ?? TEXT_PX * 0.95;
+  const descent = m.fontBoundingBoxDescent ?? TEXT_PX * 0.25;
   const pad = 2;
   canvas.width = Math.ceil(m.width + 2 * pad);
   canvas.height = Math.ceil(ascent + descent + 2 * pad);
   setup();
   ctx.fillStyle = cssColor(color)?.hex ?? '#000000';
   ctx.fillText(t.text, pad, pad + ascent);
+  // A text centred on its point stands its baseline half its capitals lower, as the PDF does (drawingText.ts).
+  const drop = t.baseline === 'middle' ? (CAP_HEIGHT / 2) * TEXT_PX : 0;
   // The quad as large as the canvas (its rounding up, under a pixel, taken in), the anchor where the text stands.
-  const q = textQuad(t, scale, (canvas.width - 2 * pad) / TEXT_PX, ascent / TEXT_PX, (canvas.height - 2 * pad - ascent) / TEXT_PX, pad / TEXT_PX);
+  const q = textQuad(t, scale, (canvas.width - 2 * pad) / TEXT_PX, (ascent - drop) / TEXT_PX, (canvas.height - 2 * pad - ascent + drop) / TEXT_PX, pad / TEXT_PX);
   const pos = new Float32Array(12);
   q.forEach((p, i) => { const w = drawingPoint(f, p.x, p.y, 0.001); pos.set([w.x, w.y, w.z], i * 3); });
   const geo = new THREE.BufferGeometry();

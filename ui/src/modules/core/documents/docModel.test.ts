@@ -88,7 +88,8 @@ describe('a picture\'s pens as SVG', () => {
   });
 
   it('writes texts escaped, at their height, bold and turned', () => {
-    expect(svg).toContain('font-size="25"');
+    // Its 25 units are its capitals', so its font is 25 / 0.718 (the PDF's size).
+    expect(svg).toContain('font-size="34.8"');
     expect(svg).toContain('font-weight="700"');
     expect(svg).toContain('transform="rotate(-90 50 60)"');
     expect(svg).toContain('>Cameră &lt;1&gt; &amp; „hol”</text>');

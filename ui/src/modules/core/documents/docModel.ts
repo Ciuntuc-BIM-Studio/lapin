@@ -5,6 +5,7 @@
  */
 
 import { splitAlpha, type PenDto } from '../../../viewport/drawing';
+import { drawingFontFamily, fontSizeOf, middleDrop } from '../../../viewport/drawingText';
 
 /** A piece of text: bold, italic, a page field ("page", "pages") or a field the project leaves empty (its key as text). */
 export interface DocRun { text: string; bold?: boolean; italic?: boolean; field?: 'page' | 'pages'; missing?: boolean; note?: string }
@@ -159,11 +160,12 @@ export function pensToSvg(img: { w: number; h: number; pens: PenDto[] }, image?:
     if (p.texts?.length) {
       out.push(`<g fill="${esc(p.stroke ?? '#000000')}">`);
       for (const t of p.texts) {
-        const family = t.font === 'serif' ? 'Georgia, serif' : t.font === 'mono' ? 'Menlo, monospace' : 'Arial, Helvetica, sans-serif';
+        // Its height is its capitals', its font Helvetica (Times for "times"), as the PDF prints it (drawingText.ts).
+        const family = drawingFontFamily(t.font).replace(/"/g, "'");
         const anchor = t.anchor === 'start' ? 'start' : t.anchor === 'end' ? 'end' : 'middle';
-        const base = t.baseline === 'middle' ? 'central' : 'alphabetic';
+        const drop = middleDrop(t.height, t.baseline);
         const rot = t.angle ? ` transform="rotate(${-t.angle} ${n(t.x)} ${n(t.y)})"` : '';
-        out.push(`<text x="${n(t.x)}" y="${n(t.y)}" font-size="${n(t.height)}" font-family="${family}" font-weight="${t.bold ? 700 : 400}"${t.italic ? ' font-style="italic"' : ''} text-anchor="${anchor}" dominant-baseline="${base}"${rot}>${esc(t.text)}</text>`);
+        out.push(`<text x="${n(t.x)}" y="${n(t.y)}"${drop ? ` dy="${n(drop)}"` : ''} font-size="${n(fontSizeOf(t.height))}" font-family="${family}" font-weight="${t.bold ? 700 : 400}"${t.italic ? ' font-style="italic"' : ''} text-anchor="${anchor}"${rot}>${esc(t.text)}</text>`);
       }
       out.push('</g>');
       continue;

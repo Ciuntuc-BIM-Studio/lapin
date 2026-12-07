@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { dashSegments, type LineElement } from './lineTypeModel';
 import { previewLineType, type LinePreview } from './lineTypes';
+import { drawingFontFamily, fontSizeOf } from '../../../viewport/drawingText';
 
 export function LineSample({ dashes, elements, repeat, width = 150, scale = 4, stroke = 1.6, corner = false }: {
   dashes: number[]; elements?: LineElement[] | null; repeat?: number | null; width?: number; scale?: number; stroke?: number; corner?: boolean;
@@ -50,7 +51,7 @@ function ComplexSample({ dashes, elements, repeat, width, scale, stroke, corner 
       {laid?.texts.map((t, i) => {
         const [x, y] = [ox + t.x * scale, oy - t.y * scale];
         return (
-          <text key={`t${i}`} x={x} y={y} fontSize={t.height * scale / 0.718} fill="currentColor"
+          <text key={`t${i}`} x={x} y={y} fontSize={fontSizeOf(t.height * scale)} fontFamily={drawingFontFamily()} fill="currentColor"
             textAnchor={t.anchor === 'end' ? 'end' : t.anchor === 'middle' ? 'middle' : 'start'}
             transform={t.angle ? `rotate(${-t.angle} ${x} ${y})` : undefined}>{t.text}</text>
         );

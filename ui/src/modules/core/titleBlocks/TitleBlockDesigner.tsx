@@ -21,6 +21,7 @@ import { getTitleBlock, titleBlockFields, updateTitleBlock, type TbFields } from
 import {
   ANCHORS, bounds, dragHandle, handles, insertToken, itemAt, moveItem, newItem, round, snap, textRuns, type Pt, type TbItem, type TbTemplate, type TbType,
 } from './titleBlockModel';
+import { drawingFontFamily, fontSizeOf, middleDrop } from '../../../viewport/drawingText';
 
 type Tool = 'select' | TbType;
 
@@ -282,8 +283,8 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
         const h = it.h ?? style?.height ?? 2.5;
         const runs = textRuns(it.text, values);
         return (
-          <text key={i} x={it.at[0]} y={Y(it.at[1])} fontSize={h} fontWeight={(it.bold ?? style?.bold) ? 700 : 400} fontStyle={(it.italic ?? style?.italic) ? 'italic' : undefined}
-            textAnchor={it.align ?? 'start'} dominantBaseline={it.valign === 'middle' ? 'central' : 'alphabetic'} fill={it.color ?? '#000'} fontFamily="Arial, Helvetica, sans-serif"
+          <text key={i} x={it.at[0]} y={Y(it.at[1])} fontSize={fontSizeOf(h)} fontWeight={(it.bold ?? style?.bold) ? 700 : 400} fontStyle={(it.italic ?? style?.italic) ? 'italic' : undefined}
+            textAnchor={it.align ?? 'start'} dominantBaseline="alphabetic" dy={middleDrop(h, it.valign) || undefined} fill={it.color ?? '#000'} fontFamily={drawingFontFamily(it.font ?? style?.font)}
             transform={it.angle ? `rotate(${-it.angle} ${it.at[0]} ${Y(it.at[1])})` : undefined} data-no-i18n>
             {runs.map((r, k) => <tspan key={k} className={`tb-run-${r.kind}`}>{r.text}</tspan>)}
           </text>
@@ -306,9 +307,9 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
             {Array.from({ length: rows }, (_, k) => <line key={k} x1={it.x} x2={it.x + it.w} y1={Y(top - (k + 1) * rowH)} y2={Y(top - (k + 1) * rowH)} />)}
             {cols.slice(1).map((c, k) => <line key={`c${k}`} x1={it.x + c} x2={it.x + c} y1={Y(it.y)} y2={Y(top)} />)}
             {[labels.revision ?? 'REV', labels.date ?? 'DATE', labels.status ?? 'STATUS', labels.description ?? 'DESCRIPTION'].map((l, k) =>
-              <text key={`h${k}`} x={it.x + cols[k] + 1.2} y={Y(top - rowH + rowH * 0.3)} fontSize={Math.min(1.8, rowH * 0.5)} stroke="none" fill="#000" data-no-i18n>{l}</text>)}
+              <text key={`h${k}`} x={it.x + cols[k] + 1.2} y={Y(top - rowH + rowH * 0.3)} fontSize={fontSizeOf(Math.min(1.8, rowH * 0.5))} fontFamily={drawingFontFamily()} stroke="none" fill="#000" data-no-i18n>{l}</text>)}
             {rows > 0 && ['P01', '06.11.2026', 'S2', tr('For information')].map((l, k) =>
-              <text key={`r${k}`} x={it.x + cols[k] + 1.2} y={Y(top - 2 * rowH + rowH * 0.3)} fontSize={Math.min(2.5, rowH * 0.5)} stroke="none" fill="#8a8f98">{l}</text>)}
+              <text key={`r${k}`} x={it.x + cols[k] + 1.2} y={Y(top - 2 * rowH + rowH * 0.3)} fontSize={fontSizeOf(Math.min(2.5, rowH * 0.5))} fontFamily={drawingFontFamily()} stroke="none" fill="#8a8f98">{l}</text>)}
           </g>
         );
       }

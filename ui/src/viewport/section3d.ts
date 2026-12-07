@@ -13,6 +13,7 @@ import { PX_PER_MM } from './zoom';
 import { create } from 'zustand';
 import type { CameraPose, Vec3 } from './camera';
 import type { PenDto } from './drawing';
+import { drawingFontFamily, fontSizeOf } from './drawingText';
 
 export interface ViewFrameDto { origin: number[]; right: number[]; up: number[]; dir: number[] }
 
@@ -127,7 +128,7 @@ export type DrawingText = NonNullable<PenDto['texts']>[number];
 
 /**
  * Where a drawing's text lies on its plane, as the 2D drawing sets it
- * (DrawingLayer): its height is the font's size on paper, its anchor the
+ * (DrawingLayer): its height is its capitals' on paper, its anchor the
  * start, middle or end of its line, on its baseline or (baseline "middle")
  * its middle, turned by its angle (degrees, anticlockwise) round the anchor.
  * `width` and the font's box are in ems (`ascent` over the anchor's line,
@@ -136,7 +137,8 @@ export type DrawingText = NonNullable<PenDto['texts']>[number];
  * along the text's way.
  */
 export function textQuad(t: DrawingText, scale: number | undefined, width: number, ascent: number, descent: number, pad = 0): { x: number; y: number }[] {
-  const em = paperToModel(t.height, scale);
+  // Its height is its cap height (drawingText.ts): an em is the height over it.
+  const em = paperToModel(fontSizeOf(t.height), scale);
   const x0 = (t.anchor === 'start' ? 0 : t.anchor === 'end' ? -width : -width / 2) - pad;
   const x1 = x0 + width + 2 * pad;
   const a = ((t.angle ?? 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
@@ -146,8 +148,7 @@ export function textQuad(t: DrawingText, scale: number | undefined, width: numbe
 
 /** A text's font on the canvas, as the 2D drawing's (DrawingLayer) at `px` pixels to the em. */
 export function textFont(t: DrawingText, px: number): string {
-  const family = t.font === 'serif' ? 'ui-serif, Georgia, serif' : t.font === 'mono' ? 'ui-monospace, Menlo, monospace' : 'ui-sans-serif, system-ui, sans-serif';
-  return `${t.italic ? 'italic ' : ''}${t.bold ? 700 : 400} ${px}px ${family}`;
+  return `${t.italic ? 'italic ' : ''}${t.bold ? 700 : 400} ${px}px ${drawingFontFamily(t.font)}`;
 }
 
 /** A loop's x y pairs as points. */

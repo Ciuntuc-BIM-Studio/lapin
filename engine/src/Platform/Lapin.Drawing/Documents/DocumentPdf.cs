@@ -132,7 +132,7 @@ sealed class DocumentLayout(FilledDocument doc, IReadOnlyList<int>? headingPages
     sealed record Line(List<Seg> Segs, double W);
 
     static double LineH(double pt) => pt * 1.3 * PtMm;
-    static double Cap(double pt) => pt * PtMm * 0.718;
+    static double Cap(double pt) => pt * PtMm * TextMeasure.CapHeight;
 
     /// <summary>Runs wrapped on words into lines no wider than <paramref name="maxW"/> mm; a word wider than a line is broken by letters.</summary>
     List<Line> Wrap(IEnumerable<DocRun> runs, double pt, double maxW, bool bold = false, bool italic = false)

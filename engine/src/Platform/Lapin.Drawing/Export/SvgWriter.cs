@@ -120,7 +120,7 @@ public static class SvgWriter
     static void Text(StringBuilder o, PenText t)
     {
         // The cap height is the text's height (paper mm): Helvetica's is 0.718 em, as the PDF sets it.
-        var size = t.Height / 0.718;
+        var size = t.Height / TextMeasure.CapHeight;
         var anchor = t.Anchor switch { "middle" => "middle", "end" => "end", _ => "start" };
         // A text centred on its point: its baseline half its height below, along the text's own up.
         var at = t.At;

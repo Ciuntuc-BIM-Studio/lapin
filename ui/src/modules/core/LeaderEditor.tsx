@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { execute, query, useSession } from '../../engine/session';
+import { drawingFontFamily, fontSizeOf } from '../../viewport/drawingText';
 
 /** The leader fields of a tag type entry. */
 export interface LeaderEntry { id: string; name?: string; leaderShape?: string; underline?: string; extension?: number }
@@ -63,7 +64,7 @@ export function LeaderPreview({ entry, sample }: { entry: LeaderEntry; sample?: 
   if (!p) return null;
   const [x0, y0, x1, y1] = p.bounds;
   const m = 3;
-  const fs = p.textHeight / 0.718;
+  const fs = fontSizeOf(p.textHeight);
   return (
     <svg className="buildup-preview-svg" viewBox={`${x0 - m} ${y0 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}`} data-field="tag-preview" role="img" aria-label="Preview">
       <rect x={x0 - m} y={y0 - m} width={x1 - x0 + 2 * m} height={y1 - y0 + 2 * m} className="paper" />
@@ -73,7 +74,7 @@ export function LeaderPreview({ entry, sample }: { entry: LeaderEntry; sample?: 
       <path d={p.segments.map((s) => `M${s[0]} ${s[1]}L${s[2]} ${s[3]}`).join('')} stroke="#111" strokeWidth={0.18} fill="none" />
       {p.texts.map((t, i) => (
         <text key={i} x={t.x} y={t.y} fontSize={fs} textAnchor={t.anchor} dominantBaseline={t.anchor === 'middle' ? 'middle' : undefined}
-          fontFamily="Helvetica, Arial, sans-serif" fontWeight={p.bold ? 700 : 400} fill="#111" data-no-i18n>{t.text}</text>
+          fontFamily={drawingFontFamily()} fontWeight={p.bold ? 700 : 400} fill="#111" data-no-i18n>{t.text}</text>
       ))}
     </svg>
   );

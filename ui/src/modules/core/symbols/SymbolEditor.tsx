@@ -18,6 +18,7 @@ import {
   CATEGORY_FALLBACK, attributeKey, camFit, camZoomAt, defaultValues, evalLayerOpacity, evalLayerVisible, missingAttributes, newSymItem, previewImage, round, sweepDeg, symBounds, symDragHandle, symHandles, symItemAt, symMove, symSnap, turned,
   type Pt, type SymAttr, type SymCam, type SymDef, type SymItem, type SymLayer, type SymPreview, type SymType,
 } from './symbolModel';
+import { drawingFontFamily, fontSizeOf, middleDrop } from '../../../viewport/drawingText';
 
 type Tool = 'select' | SymType;
 
@@ -324,8 +325,8 @@ export function SymbolEditor({ title, name: initialName, def: initialDef, catego
         case 'text': {
           const h = it.h ?? 2.5;
           return (
-            <text key={i} x={it.at[0]} y={Y(it.at[1])} fontSize={h} fontWeight={it.bold ? 700 : 400} fontStyle={it.italic ? 'italic' : undefined}
-              textAnchor={it.align ?? 'start'} dominantBaseline={it.valign === 'middle' ? 'central' : 'alphabetic'} fill={it.color ?? '#000'} fontFamily="Arial, Helvetica, sans-serif"
+            <text key={i} x={it.at[0]} y={Y(it.at[1])} fontSize={fontSizeOf(h)} fontWeight={it.bold ? 700 : 400} fontStyle={it.italic ? 'italic' : undefined}
+              textAnchor={it.align ?? 'start'} dominantBaseline="alphabetic" dy={middleDrop(h, it.valign) || undefined} fill={it.color ?? '#000'} fontFamily={drawingFontFamily(it.font)}
               transform={it.angle ? `rotate(${-it.angle} ${it.at[0]} ${Y(it.at[1])})` : undefined} data-no-i18n>{it.text}</text>
           );
         }

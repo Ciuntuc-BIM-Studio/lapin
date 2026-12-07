@@ -10,6 +10,7 @@ import { screenWidth, useDisplay } from '../app/display';
 import { screenFill, screenInk, splitAlpha, type DrawingDto, type PenDto } from './drawing';
 import { imageUrl, visibleCrop } from './imageCrop';
 import { uprightText } from './orientation';
+import { drawingFontFamily, fontSizeOf, middleDrop } from './drawingText';
 import { clipSegment, outside, screenRect } from './screenClip';
 
 type ToScreen = (p: { x: number; y: number }) => { x: number; y: number };
@@ -59,8 +60,9 @@ export const DrawingLayer = memo(function DrawingLayer({ drawing, toScreen, pxPe
       return (
         <g key={i} className="pen-text" fill={stroke ?? '#000'} fillOpacity={line.opacity < 1 ? line.opacity : undefined}>
           {p.texts.map((t, k) => {
-            const size = t.height * pxPerMm;
-            if (size < minText) return null;
+            // A text's height is its cap height, as the engine and the PDF print it (drawingText.ts).
+            const capPx = t.height * pxPerMm, size = fontSizeOf(capPx);
+            if (capPx < minText) return null;
             // A turned plan (decision 526, or true north up) keeps its texts readable: upright within ±90°, as the engine prints them.
             const u = uprightText(t, turnDeg, (drawing.scale ?? 100) / 1000);
             const at = toScreen({ x: u.x, y: u.y });
@@ -68,9 +70,9 @@ export const DrawingLayer = memo(function DrawingLayer({ drawing, toScreen, pxPe
             if (rect && outside([at.x, at.y], [rect[0] - size * (t.text.length + 1), rect[1] - size * (t.text.length + 1), rect[2] + size * (t.text.length + 1), rect[3] + size * (t.text.length + 1)])) return null;
             return (
               <text key={k} x={at.x} y={at.y} fontSize={size} fontWeight={t.bold ? 700 : 400} fontStyle={t.italic ? 'italic' : undefined}
-                fontFamily={t.font === 'serif' ? 'ui-serif, Georgia, serif' : t.font === 'mono' ? 'ui-monospace, Menlo, monospace' : 'ui-sans-serif, system-ui, sans-serif'}
+                fontFamily={drawingFontFamily(t.font)}
                 textAnchor={u.anchor === 'start' ? 'start' : u.anchor === 'end' ? 'end' : 'middle'}
-                dominantBaseline={t.baseline === 'middle' ? 'central' : 'alphabetic'}
+                dominantBaseline="alphabetic" dy={middleDrop(capPx, t.baseline) || undefined}
                 transform={u.angle ? `rotate(${-u.angle} ${at.x} ${at.y})` : undefined}>{t.text}</text>
             );
           })}
