@@ -354,19 +354,35 @@ public sealed class WallTaperTests : IDisposable
         var type = f.Type("Retaining", ("Plaster", 0.015, false), ("Concrete", 0.4, true), ("Plaster", 0.02, false));
         var w = f.Wall(0, 0, Length, 0, type, height: Height);
         Set(f, w, new JsonObject { [WallTaper.Key] = 0.3, [WallTaper.FaceKey] = WallTaper.Last });
-        var volume = Volume(f, w);
+        var plain = f.Wall(0, 5, Length, 5, type, height: Height);
+        // Tapered by its type (decision 1060 question 6, decision 1555): written the same way.
+        var byType = f.Type("Retaining by type", ("Concrete", 0.5, true));
+        f.Run("architecture.updateWallType", new JsonObject { ["id"] = byType, [WallTaper.Key] = 0.3 });
+        var typed = f.Wall(0, 10, Length, 10, byType, height: Height);
+        // Its taper refused (a curved wall keeps its thickness): of one thickness, so written with its usage.
+        var curved = f.Wall(0, 15, Length, 15, type, height: Height);
+        f.Session.Edit("set", e => { var x = e.Model.Get(curved)!; var a = x.CloneAttrs(); a[PathCurve.Key] = 0.8; e.Replace(x.With(attrs: a)); });
+        Taper(f, 0.3, curved);
+        var (volume, typedVolume) = (Volume(f, w), Volume(f, typed));
+        var usageOf = new Dictionary<string, LayerUsage?>();
+        foreach (var id in new[] { w, plain, typed, curved })
+            usageOf[id] = LayerSets.UsageOf(f.Model, id) is { } u ? Layers.ReadUsage(u) : null;
         var path = Path.Combine(_dir, "taper.ifc");
         IfcExport.Write(f.Session, path, null);
         var text = File.ReadAllText(path);
-        // The intent in Lapin_Intent; the layers' usage with their nominal thicknesses (the build-up at the base).
+        var lines = text.Split('\n');
+        // The intent in Lapin_Intent, with the usage's sense and offset beside it.
         Assert.Contains("'thicknessTop'", text);
         Assert.Contains("'plumbFace'", text);
-        Assert.Contains("IFCMATERIALLAYERSETUSAGE", text);
-        Assert.Contains(text.Split('\n'), l => l.StartsWith('#') && l.Contains("IFCMATERIALLAYER(") && l.Contains(",0.4,"));
+        Assert.Contains("'" + IfcExport.LayerSenseKey + "'", text);
+        Assert.Contains("'" + IfcExport.LayerOffsetKey + "'", text);
+        // IFC 4.3: a wall whose thickness is not constant has no IfcMaterialLayerSetUsage; its layer set is associated itself (its
+        // nominal layers, the build-up at the base). The plain wall and the curved one keep theirs: two in the file.
+        Assert.Equal(2, lines.Count(l => l.Contains("IFCMATERIALLAYERSETUSAGE(")));
+        Assert.Contains(lines, l => l.StartsWith('#') && l.Contains("IFCMATERIALLAYER(") && l.Contains(",0.4,"));
         // IFC4's IfcMaterialLayerWithOffsets moves a layer's edges (a layer ending short of the top or running past it, AXIS3),
         // it does not taper one: a tapered wall is not written with it (plan-wall-lean-taper, L2).
         Assert.DoesNotContain("IFCMATERIALLAYERWITHOFFSETS", text);
-        // No oblique extrusion: a tapered wall is not a prism.
         var g = new Fixture();
         IfcImport.Run(g.Session, path, null, out _);
         var back = g.Model.Get(w)!;
@@ -374,6 +390,16 @@ public sealed class WallTaperTests : IDisposable
         Assert.Equal(WallTaper.Last, WallTaper.FaceOf(g.Model, back));
         Assert.False(StoredBodies.Has(back));
         Assert.Equal(volume, Volume(g, w), 6);
+        Assert.Equal(0.3, WallTaper.TopOf(g.Model, g.Model.Get(typed)!));
+        Assert.Equal(typedVolume, Volume(g, typed), 6);
+        // Read back as the same walls: each its usage as it was (its sense and offset), from the file's usage or from its intent.
+        foreach (var id in new[] { w, plain, typed, curved })
+        {
+            var u = LayerSets.UsageOf(g.Model, id) is { } x ? Layers.ReadUsage(x) : null;
+            Assert.NotNull(u);
+            Assert.Equal(usageOf[id]!.Negative, u!.Negative);
+            Assert.Equal(usageOf[id]!.Offset, u.Offset, 9);
+        }
     }
 
     sealed class Close : IEqualityComparer<(double, double)>

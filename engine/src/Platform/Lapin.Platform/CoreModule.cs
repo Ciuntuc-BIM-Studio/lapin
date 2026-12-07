@@ -957,7 +957,7 @@ public static class Spatial
         var project = Project(edit.Model);
         if (project == null)
         {
-            project = new Entity(IdOf(edit, seed?.Project.Id), IfcClass.Project, seed?.Project.Name ?? "Project", new JsonObject { ["lengthUnit"] = "METRE", [ViewDetail.RevKey] = 1, [MaterialHatchUpgrade.RevKey] = MaterialHatchUpgrade.Rev, [ViewFilterUpgrade.RevKey] = ViewFilterUpgrade.Rev, [ViewStyles.StructureRevKey] = ViewStyles.StructureRev, [ViewStyles.FloorHatchRevKey] = ViewStyles.FloorHatchRev, [ViewStyles.FurnitureMaskRevKey] = ViewStyles.FurnitureMaskRev, [MaterialStandards.LookRevKey] = MaterialStandards.LookRev });
+            project = new Entity(IdOf(edit, seed?.Project.Id), IfcClass.Project, seed?.Project.Name ?? "Project", new JsonObject { ["lengthUnit"] = "METRE", [ViewDetail.RevKey] = 1, [MaterialHatchUpgrade.RevKey] = MaterialHatchUpgrade.Rev, [ViewFilterUpgrade.RevKey] = ViewFilterUpgrade.Rev, [ViewStyles.StructureRevKey] = ViewStyles.StructureRev, [ViewStyles.FloorHatchRevKey] = ViewStyles.FloorHatchRev, [ViewStyles.FurnitureMaskRevKey] = ViewStyles.FurnitureMaskRev, [MaterialStandards.LookRevKey] = MaterialStandards.LookRev, [ProjectRevs.CurtainKeysKey] = ProjectRevs.CurtainKeys });
             edit.Add(project);
         }
         var site = edit.Model.OfClass(IfcClass.Site).FirstOrDefault();

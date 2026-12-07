@@ -84,6 +84,12 @@ public interface IIfcLayerSets
 {
     IfcLayerSet? ElementLayers(IModelView model, Entity element);
     IfcLayerSet? TypeLayers(IModelView model, Entity type) => null;
+    /// <summary>
+    /// Whether an element with a layer set usage is built with a thickness that is not constant (a wall tapered over its height,
+    /// decision 1060 question 6, decision 1555): IFC 4.3 then asks for its layer set associated itself, no usage, the usage's sense and offset
+    /// in its intent (as a wall varying along its length, decision 1480).
+    /// </summary>
+    bool ThicknessVaries(IModelView model, Entity element) => false;
 }
 
 /// <summary>A layer: its material's id, its thickness (0: measured by its area), its name, a note (IfcMaterialLayer.Description) and its category.</summary>

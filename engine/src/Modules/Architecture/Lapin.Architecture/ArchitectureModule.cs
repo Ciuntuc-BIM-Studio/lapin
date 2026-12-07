@@ -831,6 +831,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IElementUpdate>(new RoofCoveringUpdate());
         r.Service<IProjectUpgrade>(new RoofCoveringUpgrade());
         r.Service<IProjectUpgrade>(new RoofDeckUpgrade());
+        r.Service<IProjectUpgrade>(new CurtainBendKeysUpgrade());
         r.Service<IElementBuildUps>(new RoofBuildUps());
         r.Service<IScheduleSource>(new Roofs.RoofTimberSchedule());
         Roofs.RoofTimberSchedule.RegisterTemplate(r);
@@ -987,6 +988,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         Drainage.Register(r);
         // A flat roof of its own layers writes them as an IFC layer set (decision 1153).
         r.Service<IIfcLayerSets>(new RoofLayerSets());
+        r.Service<IIfcLayerSets>(new WallTaperLayerSets());
         // A railing of its own along a line in plan (decision 238), in the stair railings' designs.
         Stairs.Railings.Register(r);
         // Balconies (a tester's report, #96): styles, the configurator, loggias cut into their wall.

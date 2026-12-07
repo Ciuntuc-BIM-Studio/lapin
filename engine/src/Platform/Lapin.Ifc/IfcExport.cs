@@ -2181,9 +2181,11 @@ public static partial class IfcExport
         }
 
         /// <summary>Whether a wall's thickness varies along its length (<c>thicknessEnd</c> other than its layers' total, decision 1480).</summary>
+        /// <remarks>Also a wall a module builds of a thickness that is not constant, as one tapered over its height (decision 1060 question 6, decision 1555).</remarks>
         bool VariesAlong(Entity e) =>
-            e.NumOrNull("thicknessEnd") is { } end && LayerSets.BandsOf(m, e.Id) is { Count: > 0 } bands
-            && Math.Abs(end - (bands.Max(b => b.To) - bands.Min(b => b.From))) > 1e-9;
+            (e.NumOrNull("thicknessEnd") is { } end && LayerSets.BandsOf(m, e.Id) is { Count: > 0 } bands
+            && Math.Abs(end - (bands.Max(b => b.To) - bands.Min(b => b.From))) > 1e-9)
+            || s.Catalog.All<IIfcLayerSets>().Any(x => x.ThicknessVaries(m, e));
 
         /// <summary>
         /// A script's element of several materials (element.createBody, its parts' own): an IfcMaterialConstituentSet, one constituent per
@@ -2220,12 +2222,14 @@ public static partial class IfcExport
             {
                 var p = parts[i];
                 var key = p.Key ?? $"part:{i}";
+                // The key its ids come from: its own, or the one it was exported under before an upgrade renamed it (decision 1557).
+                var idKey = p.IdKey ?? key;
                 var pk = PartKind(kind.Class, key, p, zones);
                 // A part its module knows exactly (an abutment's warped wing) as an IfcAdvancedBrep, when the export asks.
                 var exactPart = o.AdvancedBrep && items?[i] == null && p.Unit == null ? ExactOfPart(e, key, p.Solid) : null;
                 var shape = f.Add("IFCPRODUCTDEFINITIONSHAPE", Null, Null, L(new[] { p.Unit != null && p.Instances is { Count: > 0 } copies ? Mapped(p.Unit, copies, StyleKey(p), fr)
                     : exactPart != null ? AdvancedRep(exactPart, StyleKey(p), fr) : BodyOf([items?[i] ?? Brep(p.Solid, StyleKey(p), fr)]) }));
-                var r = Product(pk, Gid(e.Id, key), p.Name, pk.ObjectType, Place(place, 0), shape, $"{e.Id}/{key}", flight: pk.Class == IfcClass.StairFlight ? FlightOf(e, key) : null);
+                var r = Product(pk, Gid(e.Id, idKey), p.Name, pk.ObjectType, Place(place, 0), shape, $"{e.Id}/{key}", flight: pk.Class == IfcClass.StairFlight ? FlightOf(e, key) : null);
                 if (p.Material != null) UseMaterial(p.Material, r);
                 // A part made of a type (a lintel of a beam type, report #135): typed by it, IfcBeamType LINTEL.
                 if (p.TypeId != null && m.Get(p.TypeId) is { } partType) TypeOf(partType, pk, r);
@@ -2233,11 +2237,11 @@ public static partial class IfcExport
                 else if (o.LintelBeams && kind.Class == IfcClass.Wall && IsLintel(p)) LintelType(p, r);
                 StandardSets(e, p, r, $"{e.Id}/{key}");
                 if ((p.Properties?.Count ?? 0) + (p.Measures?.Count ?? 0) > 0)
-                    Define(r, f.Add("IFCPROPERTYSET", Gid(e.Id, key + "/pset"), Null, S(p.PropertySet ?? "Lapin_Part"), Null, L(PartProperties(p.Properties, p.Measures))), Gid(e.Id, key + "/pset-rel"));
+                    Define(r, f.Add("IFCPROPERTYSET", Gid(e.Id, idKey + "/pset"), Null, S(p.PropertySet ?? "Lapin_Part"), Null, L(PartProperties(p.Properties, p.Measures))), Gid(e.Id, idKey + "/pset-rel"));
                 // The part's own quantities (a roof panel's Qto_CoveringBaseQuantities), on its element only.
                 foreach (var set in p.Quantities ?? [])
                     if (QuantityItems(set) is { Count: > 0 } q)
-                        Define(r, f.Add("IFCELEMENTQUANTITY", Gid(e.Id, key + "/qto/" + set.Name), Null, S(set.Name), Null, Null, L(q)), Gid(e.Id, key + "/qto-rel/" + set.Name));
+                        Define(r, f.Add("IFCELEMENTQUANTITY", Gid(e.Id, idKey + "/qto/" + set.Name), Null, S(set.Name), Null, Null, L(q)), Gid(e.Id, idKey + "/qto-rel/" + set.Name));
                 // The group it is assigned to (a roof panel's plane): an IfcGroup per key, made once, its members in the parts' order.
                 if (p.Group is { } pg)
                 {

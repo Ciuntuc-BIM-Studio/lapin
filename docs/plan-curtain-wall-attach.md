@@ -2,7 +2,7 @@
 
 Asked on the forum, topic 332: *"Will there be an option to attach the top of curtain walls to the roof?"*
 
-**Status: designed 02.12.2026; C1, C3 and the parts of C2 that keep every key (the host wall's cut under the boundary, quantities) built 07.12.2026 (decisions 1494–1495) with the recommended answers to questions 1–4 (open to Ionuț's change). Not done: C2's stable bend keys and their `IProjectUpgrade` (question 6, it changes existing GlobalIds: waits for Ionuț's agreement), the snapped profile capped by the true one, C4–C6. Quantities read the roofs only (no services there), not other bodies; the attach messages still say "wall(s)".** This is stage A9 of docs/plan-attach-to.md ("curtain walls following `WallTops.Profile` live", 1.5 days there). The estimate there covered only the profile. This plan also covers what the grid, the keys, the host-wall cut and the tools need.
+**Status: designed 02.12.2026; C1, C3 and the parts of C2 that keep every key (the host wall's cut under the boundary, quantities) built 07.12.2026 (decisions 1494–1495) with the recommended answers to questions 1–4 (open to Ionuț's change). C2's stable bend keys and their `IProjectUpgrade` built 07.12.2026 (decisions 1556–1557, question 6 agreed by Ionuț), with the existing GlobalIds kept rather than changed once: the upgrade records each renamed piece's former label (`idLabels`) and the IFC export derives its GlobalId from it. Not done: the snapped profile capped by the true one, C4–C6. Quantities read the roofs only (no services there), not other bodies; the attach messages still say "wall(s)".** This is stage A9 of docs/plan-attach-to.md ("curtain walls following `WallTops.Profile` live", 1.5 days there). The estimate there covered only the profile. This plan also covers what the grid, the keys, the host-wall cut and the tools need.
 
 ## What exists today
 
@@ -152,4 +152,4 @@ C1 to C3 answer forum 332: **M + M + S, about 4 days**. The answer to post on th
 3. **Bend lines:** a roof's ridge or hip adds a mullion where it bends (recommended, as `topProfile` does), or the head member bends inside a bay with no mullion under it (fewer members, a kinked head)?
 4. **Across the depth:** the top is level across the depth at the lower face (recommended for C1), with the true 3D cut later (C6). Is C6 wanted at all?
 5. **Bottom attach** (a curtain wall on a sloping slab, a stair or terrain): only after walls' A8 (recommended), or sooner?
-6. **The key upgrade** (C2): accept that a profiled curtain wall's part GlobalIds change once, at the upgrade, so that they never change again when the roof moves?
+6. **The key upgrade** (C2): accept that a profiled curtain wall's part GlobalIds change once, at the upgrade, so that they never change again when the roof moves? **Answered 07.12.2026: yes, and better: the upgrade keeps them (decision 1557).**

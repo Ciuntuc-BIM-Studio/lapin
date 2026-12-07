@@ -507,6 +507,11 @@ public sealed record GeometryPart
     public string Color { get; init; }
     public string? Material { get; init; }
     public string? Key { get; init; }
+    /// <summary>
+    /// The key its IFC GlobalId is derived from when that is not <see cref="Key"/>: a piece renamed by an upgrade that keeps the id it
+    /// was exported with (a curtain wall's piece right of a bend line, decision 1557). Null: its key.
+    /// </summary>
+    public string? IdKey { get; init; }
     /// <summary>A part made of copies of one body (a track's sleepers): the body once, in its own frame, and where each copy stands; IFC writes it as a representation map.</summary>
     public Solid? Unit { get; init; }
     public IReadOnlyList<PartInstance>? Instances { get; init; }

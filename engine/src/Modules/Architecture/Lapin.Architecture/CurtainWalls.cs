@@ -819,12 +819,20 @@ public static class CurtainWalls
     public static CurtainLayout Layout(CurtainSpec spec, double length, double height, IReadOnlyList<(double U, double V)>? top) => Layout(spec, length, height, top, null);
 
     /// <summary>The layout with the wall's own grid edits on it (decision 1175, <see cref="CurtainGridEdits"/>); none: the type's grid as it lays it.</summary>
-    public static CurtainLayout Layout(CurtainSpec spec, double length, double height, IReadOnlyList<(double U, double V)>? top, CurtainGridEdits? edits)
+    public static CurtainLayout Layout(CurtainSpec spec, double length, double height, IReadOnlyList<(double U, double V)>? top, CurtainGridEdits? edits) =>
+        Layout(spec, length, height, top, edits, legacyKeys: false);
+
+    /// <summary>
+    /// <paramref name="legacyKeys"/>: the keys a build before decision 1556 gave a grid of one division under a boundary, a bend line
+    /// counted among the lines by its place (so every bay after it renumbered when a bend came or went); only the upgrade of those
+    /// projects' stored keys (<see cref="CurtainBendKeysUpgrade"/>) asks for them.
+    /// </summary>
+    public static CurtainLayout Layout(CurtainSpec spec, double length, double height, IReadOnlyList<(double U, double V)>? top, CurtainGridEdits? edits, bool legacyKeys)
     {
         // The wall's own divisions, when it took a copy of its type's (decision 1253).
         if (edits != null) spec = edits.Applied(spec);
         var e = edits is { Edits: true } ? edits : null;
-        if (top is { Count: >= 2 }) return Profiled(spec, length, Math.Max(height, top.Max(p => p.V)), top, e);
+        if (top is { Count: >= 2 }) return Profiled(spec, length, Math.Max(height, top.Max(p => p.V)), top, e, legacyKeys);
         return Plain(spec, length, height, e);
     }
 
@@ -1060,7 +1068,7 @@ public static class CurtainWalls
         return side < 0 ? p[0].V : p[^1].V;
     }
 
-    static CurtainLayout Profiled(CurtainSpec spec, double length, double height, IReadOnlyList<(double U, double V)> profile, CurtainGridEdits? edits)
+    static CurtainLayout Profiled(CurtainSpec spec, double length, double height, IReadOnlyList<(double U, double V)> profile, CurtainGridEdits? edits, bool legacyKeys = false)
     {
         var (mw, tw) = (spec.Mullion.Width, spec.Transom.Width);
         // The grid edits (decision 1175): lines along moved (added and removed ones wait: the bays keep their places' keys under a
@@ -1068,11 +1076,15 @@ public static class CurtainWalls
         var waiting = new List<string>();
         var lines = spec.U.Lines(length);
         var moved = new List<double>();
-        // Several divisions along (decision 1253): their lines keep their labels and a bend line is keyed after the line before it
-        // (i.1, docs/plan-curtain-wall-attach.md), so a bend never renames a division's pieces. One division as ever: keys by place.
-        var stable = !spec.U.Plainly;
+        // The grid's lines keep their labels and a bend line is keyed after the line before it (i.1, i.2 for a second one in the bay;
+        // docs/plan-curtain-wall-attach.md C2, decision 1556), so a bend that comes, goes or moves (a roof changed) never renames the
+        // pieces right of it: every grid, of one division (by the rule's places, 0 … n + 1, as ever) or several (decision 1253).
+        // Before decision 1556 a grid of one division keyed every line by its place, the bend lines among them (legacyKeys).
+        var stable = !legacyKeys || !spec.U.Plainly;
         var labelAt = new List<(double At, string Label)>();
-        if (edits != null || stable)
+        if (edits == null && spec.U.Plainly)
+            labelAt = lines.Prepend(0).Append(length).Select((x, k) => (x, $"{k}")).ToList();
+        else
         {
             var ua = GridAxis.Resolve("u", spec.U, length, edits?.U ?? [], mw * 1.01, adds: false);
             lines = ua.At.Skip(1).SkipLast(1).ToList();
@@ -1182,7 +1194,7 @@ public static class CurtainWalls
                 pieces.Add(new CurtainPiece("transom", $"transom:{uL[i]}:top", i, i + 1, Right(i), Left(i + 1), Math.Min(ya, yb), Math.Max(ya + off, yb + off), spec.Transom.Depth, band));
             }
         }
-        return new CurtainLayout(u, v, pieces, stable ? uL : null, vL, waiting, uKinds, va.Kinds);
+        return new CurtainLayout(u, v, pieces, uL, vL, waiting, uKinds, va.Kinds);
     }
 
     /// <summary>The part of the quadrilateral under the line from (<paramref name="ua"/>, <paramref name="ya"/>) to (<paramref name="ub"/>, <paramref name="yb"/>) and over <paramref name="z"/>; null when under 20 mm remains.</summary>
@@ -1400,9 +1412,35 @@ public static class CurtainWalls
             if (piece.Role == "mullion") plan.Add(new PlanItem("cut", true, fp));
             else if (piece.Role == "panel" && piece.Z0 <= PlanCut && piece.Z1 > PlanCut) plan.Add(new PlanItem("symbol", true, fp));
         }
+        // Pieces renamed by the upgrade to stable bend keys keep the GlobalIds they were exported with (decision 1557).
+        if (w.Attrs[IdLabelsKey] is JsonObject idLabels && idLabels.Count > 0)
+            for (var i = 0; i < parts.Count; i++)
+                if (parts[i].Key is { } key && IdKeyOf(idLabels, key) is var idKey && idKey != key) parts[i] = parts[i] with { IdKey = idKey };
         // The axis, where a click picks it.
         plan.Add(new PlanItem("hit", false, c.Line(0, c.Length, 0)));
         return new ElementGeometry(parts, plan, [c.Start, c.End, c.PointAt(c.Length / 2)], problems.Count > 0 ? problems : null);
+    }
+
+    /// <summary>
+    /// The labels along a curtain wall's pieces were exported under before the upgrade to stable bend keys renamed them (decision 1557):
+    /// { label now: label then }, so <c>panel:3.1:0</c>, once <c>panel:4:0</c>, keeps its GlobalId. Written once, by
+    /// <see cref="CurtainBendKeysUpgrade"/>, only on a wall whose labels it changed.
+    /// </summary>
+    public const string IdLabelsKey = "idLabels";
+
+    /// <summary>
+    /// The key a piece's GlobalId comes from (<see cref="GeometryPart.IdKey"/>): its line's or bay's label as it was before the upgrade
+    /// (<see cref="IdLabelsKey"/>); a label that is not renamed but was then another line's (one laid since) is marked apart, so no two
+    /// pieces ever share an id.
+    /// </summary>
+    internal static string IdKeyOf(JsonObject idLabels, string key)
+    {
+        var parts = key.Split(':');
+        if (parts.Length < 2 || parts[0] is not ("mullion" or "transom" or "panel" or "frame")) return key;
+        if ((string?)idLabels[parts[1]] is { } then) parts[1] = then;
+        else if (idLabels.Any(x => (string?)x.Value == parts[1])) parts[1] += "~";
+        else return key;
+        return string.Join(':', parts);
     }
 
     /// <summary>

@@ -220,3 +220,14 @@ public static class WallTaper
     /// <summary>Whether a command's arguments set any of the taper settings.</summary>
     public static bool Given(JsonObject a) => a.ContainsKey("thicknessTop") || a.ContainsKey("plumbFace") || a.ContainsKey("taperLayer");
 }
+
+/// <summary>
+/// A wall tapered over its height in IFC (decision 1060, question 6; decision 1555): its thickness is not constant, so IFC 4.3 has its layer set
+/// associated itself with no IfcMaterialLayerSetUsage, as a wall varying along its length (decision 1480); the usage's sense and
+/// offset go in its Lapin_Intent and come back from there. A taper stage 2 refuses (the wall keeping its thickness) is written as before.
+/// </summary>
+public sealed class WallTaperLayerSets : IIfcLayerSets
+{
+    public IfcLayerSet? ElementLayers(IModelView model, Entity element) => null;
+    public bool ThicknessVaries(IModelView model, Entity element) => element.Class == IfcClass.Wall && WallTaper.Of(model, element) != null;
+}
