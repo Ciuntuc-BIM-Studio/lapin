@@ -15,7 +15,12 @@
     "residential": { "riserMax": 0.19, "treadMin": 0.25 }
   },
   "rebar": {
-    "steels": ["Fe415", "Fe500", "Fe500D"],
+    "steels": [
+      { "name": "Fe415", "fyk": 415 },
+      { "name": "Fe500", "fyk": 500, "ductility": "example" },
+      { "name": "Example plain bar", "symbol": "RB", "fyk": 240 },
+      "Fe500D"
+    ],
     "defaultSteel": "Fe500",
     "diameters": [8, 10, 12, 16, 20, 25, 32]
   },

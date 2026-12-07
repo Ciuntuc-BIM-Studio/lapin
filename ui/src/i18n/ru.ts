@@ -16437,6 +16437,17 @@ export const RU: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Обозначения набора лежат под обозначениями проекта: шаблон или текст, выбранный в настройках «Обозначений» проекта, имеет приоритет.",
   "From the rules": "Из правил",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Наборы правил проекта дают этот текст (Управление → Правила → Обозначения); введённый текст имеет приоритет",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Пластичность",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Символ, которым записываются стержни этой стали (RB, DB, H…); пусто: из обозначений проекта",
+  "The ductility class (A, B, C…), for the record": "Класс пластичности (A, B, C…), для справки",
+  "A steel's symbol is 8 characters at most, without tokens.": "Символ стали содержит не более 8 символов, без токенов.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Сталь со своим символом записывает им свои стержни (4-RB9 и 4-DB16 в одном проекте); её fyk берётся в проверках бетона, когда Расчётные значения указывают fyk из стали стержней. Собственные стали Lapin сохраняют fyk, который Lapin всегда брал. Ориентировочно: проверять вам.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "Откуда проверки бетона берут fyk: из поля fyk выше или из стали, которую берут стержни проекта (Настройки арматуры, иначе значение правил по умолчанию), как её задаёт Управление → Правила → Арматура",
+  "fyk from": "fyk из",
+  "Default (the fyk field)": "По умолчанию (поле fyk)",
+  "The fyk field": "Поле fyk",
+  "The bars' steel": "Сталь стержней",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

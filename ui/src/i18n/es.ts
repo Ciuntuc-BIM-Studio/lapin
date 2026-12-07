@@ -10284,6 +10284,17 @@ export const ES: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "La notación de un paquete queda bajo la del proyecto: un preajuste o texto elegido en los ajustes de Notación del proyecto va por encima.",
   "From the rules": "De las reglas",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Los paquetes de reglas del proyecto dan este texto (Gestionar → Reglas → Notación); un texto que escribas va por encima",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Ductilidad",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "El símbolo con el que se escriben las barras de este acero (RB, DB, H…); vacío: el de la notación del proyecto",
+  "The ductility class (A, B, C…), for the record": "La clase de ductilidad (A, B, C…), a título informativo",
+  "A steel's symbol is 8 characters at most, without tokens.": "El símbolo de un acero tiene como máximo 8 caracteres, sin tokens.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Un acero con símbolo propio escribe sus barras con él (4-RB9 y 4-DB16 en un mismo proyecto); su fyk es el que toman las comprobaciones de hormigón cuando Valores de cálculo dice fyk del acero de las barras. Los aceros propios de Lapin conservan el fyk que Lapin siempre tomó. Indicativo: a comprobar por usted.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "De dónde toman fyk las comprobaciones de hormigón: del campo fyk de arriba, o del acero que toman las barras del proyecto (Ajustes de armado, si no el predeterminado de las reglas), tal como lo da Gestionar → Reglas → Armadura",
+  "fyk from": "fyk de",
+  "Default (the fyk field)": "Predeterminado (el campo fyk)",
+  "The fyk field": "El campo fyk",
+  "The bars' steel": "El acero de las barras",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

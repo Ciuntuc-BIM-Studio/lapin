@@ -29,14 +29,21 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
     /// <summary>How the project writes the diameter, the step, the length and the schedule's headings (decision 864; kept in the project's <c>notations</c>, not here).</summary>
     public Notation Notation { get; init; } = RebarNotation.Default;
 
+    /// <summary>The symbol the project's rule packs give a steel (docs/plan-national-packs.md P2: RB for SR24, DB for SD40); none: the notation's.</summary>
+    public IReadOnlyDictionary<string, string> SteelSymbols { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>A steel's own symbol, when the rules give it one.</summary>
+    public string? SymbolOf(string? steel) => steel != null && SteelSymbols.TryGetValue(steel, out var s) ? s : null;
+
     /// <summary>The lap (m) for a bar of this diameter: the project's, or 50Ø.</summary>
     public double LapOf(double diameter) => LapLength ?? LapDiameters * diameter;
 
     public static RebarSettings Of(IModelView m)
     {
         var notation = Notation.Of(m, RebarNotation.Domain);
+        var symbols = ReinforcingSteels.All(m).Where(x => x.Value.Symbol != null).ToDictionary(x => x.Key, x => x.Value.Symbol!, StringComparer.OrdinalIgnoreCase);
         var o = Spatial.Project(m)?.Attrs[Key] as JsonObject;
-        if (o == null) return new RebarSettings { Notation = notation };
+        if (o == null) return new RebarSettings { Notation = notation, SteelSymbols = symbols };
         var labels = new Dictionary<string, JsonObject>();
         if (o["labels"] is JsonObject lo)
             foreach (var (k, v) in lo) if (v is JsonObject so && LabelStyle.Kinds.Contains(k)) labels[k] = so;
@@ -48,7 +55,7 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
             Json.Number(o["textHeight"]) ?? 2.5, Json.Number(o["balloon"]) ?? 7.5, (string?)o["steel"] ?? RebarShapes.DefaultSteel,
             o["segmentLengths"] is JsonValue sv && sv.TryGetValue<bool>(out var sl) && sl, Json.Number(o["cover"]) ?? 0.025, labels,
             Json.Number(o["stockLength"]) is { } stock && stock > 0 ? stock : DefaultStock, Json.Number(o["lapLength"]) is { } lap && lap > 0 ? lap : null,
-            ((string?)o["marks"]?["pattern"])?.Trim() is { Length: > 0 } pattern ? pattern : RebarMarks.DefaultPattern, prefixes) { Notation = notation };
+            ((string?)o["marks"]?["pattern"])?.Trim() is { Length: > 0 } pattern ? pattern : RebarMarks.DefaultPattern, prefixes) { Notation = notation, SteelSymbols = symbols };
     }
 
     public JsonObject ToJson() => new()

@@ -10279,6 +10279,17 @@ export const DA: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "En pakkes notation ligger under projektets: en forudindstilling eller tekst valgt i projektets Notation-indstillinger går over den.",
   "From the rules": "Fra reglerne",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Projektets regelpakker giver denne tekst (Administrer → Regler → Notation); en tekst, du skriver, går over den",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Duktilitet",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Symbolet, dette ståls stænger skrives med (RB, DB, H…); tomt: projektets notations",
+  "The ductility class (A, B, C…), for the record": "Duktilitetsklassen (A, B, C…), til registrering",
+  "A steel's symbol is 8 characters at most, without tokens.": "Et ståls symbol er højst 8 tegn, uden tokens.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Et stål med eget symbol skriver sine stænger med det (4-RB9 og 4-DB16 i samme projekt); dets fyk er det, betonkontrollerne bruger, når Dimensioneringsværdier siger fyk fra stængernes stål. Lapins egne stål beholder det fyk, Lapin altid har brugt. Vejledende: det er op til dig at kontrollere.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "Hvor betonkontrollerne henter fyk fra: fyk-feltet ovenfor eller det stål, projektets stænger bruger (Armeringsindstillinger, ellers reglernes standard), som Administrer → Regler → Armering angiver det",
+  "fyk from": "fyk fra",
+  "Default (the fyk field)": "Standard (fyk-feltet)",
+  "The fyk field": "Feltet fyk",
+  "The bars' steel": "Stængernes stål",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

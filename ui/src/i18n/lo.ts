@@ -10337,6 +10337,17 @@ export const LO: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "ການຂຽນສັນຍາລັກຂອງຊຸດກົດຢູ່ໃຕ້ຂອງໂຄງການ: ຄ່າທີ່ຕັ້ງໄວ້ລ່ວງໜ້າ ຫຼື ຂໍ້ຄວາມທີ່ເລືອກໃນການຕັ້ງຄ່າການຂຽນສັນຍາລັກຂອງໂຄງການຈະຢູ່ເໜືອກວ່າ.",
   "From the rules": "ຈາກກົດ",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "ຊຸດກົດຂອງໂຄງການໃຫ້ຂໍ້ຄວາມນີ້ (ຈັດການ → ກົດເກນ → ການຂຽນສັນຍາລັກ); ຂໍ້ຄວາມທີ່ທ່ານພິມຢູ່ເໜືອກວ່າ",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "ຄວາມໜຽວ",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "ສັນຍາລັກທີ່ໃຊ້ຂຽນເຫຼັກເສັ້ນຂອງເຫຼັກນີ້ (RB, DB, H…); ຫວ່າງ: ຂອງການຂຽນສັນຍາລັກຂອງໂຄງການ",
+  "The ductility class (A, B, C…), for the record": "ຊັ້ນຄວາມໜຽວ (A, B, C…), ເພື່ອບັນທຶກ",
+  "A steel's symbol is 8 characters at most, without tokens.": "ສັນຍາລັກຂອງເຫຼັກມີໄດ້ສູງສຸດ 8 ຕົວອັກສອນ, ບໍ່ມີໂທເຄັນ.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "ເຫຼັກທີ່ມີສັນຍາລັກຂອງຕົນເອງຂຽນເຫຼັກເສັ້ນຂອງມັນດ້ວຍສັນຍາລັກນັ້ນ (4-RB9 ແລະ 4-DB16 ໃນໂຄງການດຽວ); fyk ຂອງມັນແມ່ນຄ່າທີ່ການກວດສອບຄອນກຣີດໃຊ້ເມື່ອຄ່າອອກແບບບອກວ່າ fyk ຈາກເຫຼັກຂອງເຫຼັກເສັ້ນ. ເຫຼັກຂອງ Lapin ເອງຮັກສາ fyk ທີ່ Lapin ໃຊ້ມາສະເໝີ. ຄ່າປະມານ: ທ່ານເປັນຜູ້ກວດສອບ.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "ການກວດສອບຄອນກຣີດເອົາ fyk ມາຈາກບ່ອນໃດ: ຊ່ອງ fyk ຂ້າງເທິງ, ຫຼືເຫຼັກທີ່ເຫຼັກເສັ້ນຂອງໂຄງການໃຊ້ (ການຕັ້ງຄ່າເຫຼັກເສີມ, ຖ້າບໍ່ດັ່ງນັ້ນຄ່າເລີ່ມຕົ້ນຂອງກົດ), ຕາມທີ່ ຈັດການ → ກົດ → ເຫຼັກເສີມ ໃຫ້ໄວ້",
+  "fyk from": "fyk ຈາກ",
+  "Default (the fyk field)": "ຄ່າເລີ່ມຕົ້ນ (ຊ່ອງ fyk)",
+  "The fyk field": "ຊ່ອງ fyk",
+  "The bars' steel": "ເຫຼັກຂອງເຫຼັກເສັ້ນ",
 };
 
 /** Phrases with a number or a name in them. */

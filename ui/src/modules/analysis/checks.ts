@@ -63,6 +63,8 @@ export interface WallsDto { ok: boolean; indicative: boolean; storeys: WallStore
 
 export interface DesignOptionsDto {
   project: Record<string, number | string> | null;
+  /** The steel the project's bars take, and the fyk the rules give it (Pa; null: none known), for "fyk from the bars' steel". */
+  steel?: string; steelFyk?: number | null;
   defaults: { serviceClass: number; cover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; concreteStandard?: string; steelStandard?: string };
   /** The standards a project may take, each material's Eurocode first (the default). */
   standards?: DesignStandardDto[];

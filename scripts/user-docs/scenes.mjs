@@ -20471,6 +20471,39 @@ export const scenes = [
     },
   },
   {
+    // Steels with their own symbol and fyk (docs/plan-national-packs.md P2, P6; GitHub #170): a plain and a deformed steel, each
+    // writing its bars with its symbol (4-RB9, 4-DB16 in one project). The values are examples, not any country's.
+    id: 'rules-steels',
+    touches: ['core', 'rebar', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      const pack = (await t.cmd('rules.create', {
+        name: 'Steels (example)', activate: true,
+        def: {
+          rebar: { steels: [{ name: 'SR24', symbol: 'RB', fyk: 240 }, { name: 'SD40', symbol: 'DB', fyk: 390 }, 'B500C'], defaultSteel: 'SD40' },
+          notation: { rebar: { values: { count: '{count}-' } } },
+        },
+      })).id;
+      const view = (await t.cmd('view.create', { kind: 'section', start: [0, 0], end: [8, 0] })).id;
+      await t.cmd('rebar.add', { viewId: view, shape: 'straight', at: [1, 1], params: { length: 2.5 }, count: 4, steel: 'SR24', diameter: 0.009 });
+      await t.cmd('rebar.add', { viewId: view, shape: 'straight', at: [1, 3], params: { length: 3 }, count: 4, steel: 'SD40', diameter: 0.016 });
+      const drawing = await t.call('doc.query', { name: 'view.drawing', args: { id: view } });
+      const texts = drawing.pens.flatMap((p) => (p.texts ?? []).map((x) => x.text));
+      t.expect(texts.includes('4-RB9 L=2500') && texts.includes('4-DB16 L=3000'), 'each bar is written with its steel\'s symbol');
+      await t.button('Manage', { exact: true });
+      await t.tool('manage.rules');
+      await page.waitForSelector('[data-dialog=rules]', { timeout: 10_000 });
+      await page.locator(`[data-rules-pack="${pack}"]`).click();
+      await page.locator('[data-rules-section=rebar]').click();
+      await t.until(async () => (await page.locator('[data-testid=rules-steel-info] [data-steel]').count()) === 3, 'the three steels are listed with their own');
+      await page.locator('[data-testid=rules-steel-info]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await t.wait(400);
+      await t.shot('rules-steels', { of: '[data-dialog=rules]', pad: 8 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // National packs stacked (docs/plan-national-packs.md P1, P3, P4; GitHub #161, #170): a country part and an office's over it,
     // each holding only what it changes; where each value comes from; the country part's notation (4-DB12) and its listed
     // combinations. The values are made-up examples, not any country's.

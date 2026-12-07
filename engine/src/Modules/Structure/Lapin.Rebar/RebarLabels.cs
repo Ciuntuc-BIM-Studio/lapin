@@ -146,7 +146,8 @@ public sealed record LabelStyle(IReadOnlyList<string> Parts, bool Balloon, strin
             string? s = part switch
             {
                 "count" => f.Count.Length > 0 ? n.Format("count", k => k == "count" ? f.Count : null) : null,
-                "diameter" => RebarShapes.Dia(f.Diameter, n),
+                // A steel with its own symbol (RB, DB) writes it in the notation's diameter template instead of the notation's symbol.
+                "diameter" => f.Symbol is { } sym ? n.Format("diameter", k => k == "d" ? Lapin.Model.Numbers.Mm(f.Diameter) : k == "symbol" ? sym : null) : RebarShapes.Dia(f.Diameter, n),
                 "step" => f.Step != null ? n.Format("step", k => k == "step" ? f.Step : null) : null,
                 "length" => f.Length is { } len ? n.Format("length", k => k == "length" ? RebarShapes.Mm(len) : null) : null,
                 "mark" => f.Mark.Length > 0 ? f.Mark : null,
@@ -168,7 +169,8 @@ public sealed record LabelStyle(IReadOnlyList<string> Parts, bool Balloon, strin
 
 /// <summary>What a label can say of a group: how many ("41", "2×41"), the diameter, the step text, the length of one, the mark, the steel.</summary>
 /// <remarks>The mark as written (decision 729: its prefix and pattern), "" for none; the layer of a set (B1, T2…), null for any other group.</remarks>
-public sealed record LabelFacts(string Count, double Diameter, string? Step, double? Length, string Mark, string Steel, string? Layer = null);
+/// <remarks><paramref name="Symbol"/>: the steel's own symbol when the rules give it one (docs/plan-national-packs.md P2), null for the notation's.</remarks>
+public sealed record LabelFacts(string Count, double Diameter, string? Step, double? Length, string Mark, string Steel, string? Layer = null, string? Symbol = null);
 
 /// <summary>
 /// Where the user put a label, each part null when left to the engine: its point (the balloon's, or the text's without one),
@@ -250,7 +252,7 @@ public static class RebarLabels
 
     /// <summary>The facts a bar or a distribution drawn by hand gives its label.</summary>
     public static LabelFacts FactsOf(Entity e, RebarSpec s, RebarSettings st, string count, string? step = null) =>
-        new(count, s.Diameter, step, RebarShapes.Length(s), RebarMarks.TextOf(st, e), e.Str("steel") ?? st.Steel);
+        new(count, s.Diameter, step, RebarShapes.Length(s), RebarMarks.TextOf(st, e), e.Str("steel") ?? st.Steel, Symbol: st.SymbolOf(e.Str("steel") ?? st.Steel));
 
     /// <summary>The partial style kept on a bar or a distribution (<c>label.style</c>).</summary>
     public static JsonObject? StyleOf(Entity e) => e.Attrs[LabelStyle.Key] is JsonObject o ? o["style"] as JsonObject : null;

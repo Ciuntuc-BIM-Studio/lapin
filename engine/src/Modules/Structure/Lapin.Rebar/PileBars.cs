@@ -46,7 +46,7 @@ public sealed record PileBarsSpec(bool Enabled, int Count, double Diameter, doub
 public static class PileBars
 {
     /// <summary>The characteristic yield strength of a steel by name (MPa): B500 and BST 500S 500, PC52 345, OB37 235 (indicative).</summary>
-    public static double Fyk(string steel) => steel switch { "PC52" => 345, "OB37" => 235, _ => 500 };
+    public static double Fyk(string steel) => ReinforcingSteels.BuiltinFyk(steel);
 
     /// <summary>
     /// The bars' design anchorage length into the footing by SR EN 1992-1-1 8.4.3–8.4.4 (indicative): lb,rqd = (Ø/4)(σsd/fbd) with

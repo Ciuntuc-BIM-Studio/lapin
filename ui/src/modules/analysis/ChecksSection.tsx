@@ -273,6 +273,15 @@ function DesignValues() {
             {[1, 2, 3].map((c) => <option key={c} value={c} data-no-i18n>{c}</option>)}
           </select>
         </label>
+        <label className="row small" title="Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it">
+          <span>fyk from</span>
+          <select aria-label="fyk from" data-testid="design-fykFrom" value={(own.fykFrom as string | undefined) ?? ''} onChange={(e) => set('fykFrom', e.target.value === '' ? null : e.target.value)}>
+            <option value="">Default (the fyk field)</option>
+            <option value="setting">The fyk field</option>
+            <option value="steel">The bars' steel</option>
+          </select>
+          {own.fykFrom === 'steel' && <span className="muted" data-no-i18n>{o.steel}: {o.steelFyk != null ? `${Math.round(o.steelFyk / 1e6)} MPa` : '—'}</span>}
+        </label>
         <label className="row small" title="The standard the concrete bars are checked by: the Eurocode (EN 1992-1-1), or ACI 318-25 (beams: flexure, shear, the torsion threshold; columns and slabs not yet)">
           <span>Concrete standard</span>
           <select aria-label="Concrete standard" data-testid="design-concreteStandard" value={(own.concreteStandard as string | undefined) ?? ''} onChange={(e) => set('concreteStandard', e.target.value === '' ? null : e.target.value)}>

@@ -27,7 +27,7 @@ import type { AccessibilitySection, ClimateSection } from './rulesModel';
 import {
   BEST_PRACTICE_METRICS, BUILTIN_SETS, STAIR_FIELDS, addBestPractice, addGrade, addNdpProfile, ndpProblem, ndpProfiles, removeGrade, removeNdpProfile, renameGrade,
   setNdpProfile, addStairSet, addStep, bestPracticeItems, bestPracticeProblem,
-  diametersText, findingsByModule, packReadFor, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel, addSteel, setBestPractice,
+  diametersText, findingsByModule, setSteelInfo, type SteelInfo, packReadFor, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel, addSteel, setBestPractice,
   setPitch, setStairValue, setStep, stairProblem, stepsProblem, type Finding, type RulePack, type RulesList, type Section, type Step,
 } from './rulesModel';
 
@@ -445,6 +445,25 @@ function RebarEditor({ values, readOnly, onChange, setProblem }: { values: Secti
           <button type="button" className="icon" title="Add the steel" disabled={!steel.trim()} onClick={() => { onChange({ ...values, steels: addSteel(steels, steel) }); setSteel(''); }}><Plus size={13} /></button>
         </>}
       </div>
+      <table className="layer-table rules-table" data-testid="rules-steel-info">
+        <thead><tr><th>Steel</th><th>Symbol</th><th>fyk</th><th>Ductility</th></tr></thead>
+        <tbody>
+          {steels.map((s) => {
+            const info = ((values.steelInfo ?? {}) as Record<string, SteelInfo>)[s] ?? {};
+            return (
+              <tr key={s} data-steel={s}>
+                <td data-no-i18n>{s}</td>
+                <td><input key={s + (info.symbol ?? '')} defaultValue={info.symbol ?? ''} readOnly={readOnly} placeholder="—" style={{ width: 70 }} data-field={`rules-steel-symbol-${s}`} title="The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's" data-no-i18n
+                  onBlur={(e) => { const v = e.target.value.trim(); if (v !== (info.symbol ?? '')) { if (v.length > 8 || v.includes('{')) { setProblem('A steel\'s symbol is 8 characters at most, without tokens.'); return; } onChange(setSteelInfo(values, s, { symbol: v || null })); } }} /></td>
+                <td><NumberField value={info.fyk ?? null} suffix="MPa" testId={`rules-steel-fyk-${s}`} readOnly={readOnly} min={100} max={1000} onCommit={(n) => onChange(setSteelInfo(values, s, { fyk: n ?? null }))} /></td>
+                <td><input key={s + (info.ductility ?? '')} defaultValue={info.ductility ?? ''} readOnly={readOnly} placeholder="—" style={{ width: 70 }} title="The ductility class (A, B, C…), for the record" data-no-i18n
+                  onBlur={(e) => { const v = e.target.value.trim(); if (v !== (info.ductility ?? '')) onChange(setSteelInfo(values, s, { ductility: v || null })); }} /></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="muted small">A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.</p>
       <label className="field-line"><span className="eyebrow">Steel of a new bar</span>
         <select value={String(values.defaultSteel ?? '')} disabled={readOnly} data-field="rules-default-steel" onChange={(e) => onChange({ ...values, defaultSteel: e.target.value })}>{steels.map((s) => <option key={s} value={s}>{s}</option>)}</select>
       </label>

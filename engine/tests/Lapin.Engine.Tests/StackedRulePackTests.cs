@@ -278,6 +278,8 @@ public sealed class StackedRulePackTests
         Assert.Equal("IN", f.Model.Get(id)!.Str("country"));
         Assert.Equal(5, LoadRuleSection.Sets(f.Model)["example"].Listed.Count);
         Assert.Equal("DB", RebarSettings.Of(f.Model).Notation["symbol"]);
+        Assert.Equal("RB", RebarSettings.Of(f.Model).SymbolOf("Example plain bar"));
+        Assert.Equal(415, ReinforcingSteels.FykOf(f.Model, "Fe415"));
         Assert.DoesNotContain(f.Session.Query("rules.check", [])!["findings"]!.AsArray(), x => (string?)x!["module"] == "Notation");
     }
 }

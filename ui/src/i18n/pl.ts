@@ -10284,6 +10284,17 @@ export const PL: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Notacja pakietu leży pod notacją projektu: ustawienie wstępne lub tekst wybrany w ustawieniach Notacji projektu ma pierwszeństwo.",
   "From the rules": "Z reguł",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Pakiety reguł projektu dają ten tekst (Zarządzaj → Reguły → Notacja); wpisany tekst ma pierwszeństwo",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Ciągliwość",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Symbol, którym zapisuje się pręty tej stali (RB, DB, H…); puste: z notacji projektu",
+  "The ductility class (A, B, C…), for the record": "Klasa ciągliwości (A, B, C…), do wiadomości",
+  "A steel's symbol is 8 characters at most, without tokens.": "Symbol stali ma najwyżej 8 znaków, bez tokenów.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Stal z własnym symbolem zapisuje nim swoje pręty (4-RB9 i 4-DB16 w jednym projekcie); jej fyk to ten, który biorą sprawdzenia betonu, gdy Wartości obliczeniowe mówią fyk ze stali prętów. Własne stale Lapin zachowują fyk, który Lapin zawsze brał. Orientacyjnie: do sprawdzenia przez Ciebie.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "Skąd sprawdzenia betonu biorą fyk: z pola fyk powyżej albo ze stali, którą biorą pręty projektu (Ustawienia zbrojenia, w przeciwnym razie domyślna z reguł), tak jak podaje ją Zarządzaj → Reguły → Zbrojenie",
+  "fyk from": "fyk ze",
+  "Default (the fyk field)": "Domyślna (pole fyk)",
+  "The fyk field": "Pole fyk",
+  "The bars' steel": "Stal prętów",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

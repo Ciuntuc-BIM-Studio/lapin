@@ -187,11 +187,32 @@ export function addSteel(steels: string[], name: string): string[] {
   return n && n.length <= 30 && !steels.includes(n) ? [...steels, n] : steels;
 }
 
-/** A steel taken off; the default moves to the first left when it was the one removed (one steel at least stays). */
+/** A steel taken off (its own info with it); the default moves to the first left when it was the one removed (one steel at least stays). */
 export function removeSteel(rebar: Section, name: string): Section {
   const steels = (rebar.steels as string[]).filter((s) => s !== name);
   if (steels.length === 0) return rebar;
-  return { ...rebar, steels, defaultSteel: rebar.defaultSteel === name ? steels[0] : rebar.defaultSteel };
+  const next: Section = { ...rebar, steels, defaultSteel: rebar.defaultSteel === name ? steels[0] : rebar.defaultSteel };
+  const info = { ...((rebar.steelInfo ?? {}) as Record<string, SteelInfo>) };
+  if (name in info) { delete info[name]; if (Object.keys(info).length) next.steelInfo = info; else delete next.steelInfo; }
+  return next;
+}
+
+/** What a steel says of itself (docs/plan-national-packs.md P2, P6): the symbol its bars are written with, fyk in MPa, its ductility class. */
+export interface SteelInfo { symbol?: string; fyk?: number; ductility?: string }
+
+/** A steel's own info changed: an empty text or a missing number takes it out; a steel that says nothing has no entry. */
+export function setSteelInfo(rebar: Section, name: string, patch: { symbol?: string | null; fyk?: number | null; ductility?: string | null }): Section {
+  const all = { ...((rebar.steelInfo ?? {}) as Record<string, SteelInfo>) };
+  const one: SteelInfo = { ...(all[name] ?? {}) };
+  for (const [k, v] of Object.entries(patch) as [keyof SteelInfo, string | number | null | undefined][]) {
+    if (v === undefined) continue;
+    if (v === null || v === '' || (typeof v === 'string' && !v.trim())) delete one[k];
+    else (one as Record<string, unknown>)[k] = typeof v === 'string' ? v.trim() : v;
+  }
+  if (Object.keys(one).length) all[name] = one; else delete all[name];
+  const next: Section = { ...rebar };
+  if (Object.keys(all).length) next.steelInfo = all; else delete next.steelInfo;
+  return next;
 }
 
 // ─── Roofs ───────────────────────────────────────────────────────────────────

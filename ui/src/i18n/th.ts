@@ -16459,6 +16459,17 @@ export const TH: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "สัญกรณ์ของชุดกฎอยู่ใต้สัญกรณ์ของโครงการ: ค่าที่ตั้งไว้ล่วงหน้าหรือข้อความที่เลือกในการตั้งค่าสัญกรณ์ของโครงการจะอยู่เหนือกว่า.",
   "From the rules": "จากกฎ",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "ชุดกฎของโครงการให้ข้อความนี้ (จัดการ → กฎ → สัญกรณ์) ข้อความที่คุณพิมพ์จะอยู่เหนือกว่า",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "ความเหนียว",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "สัญลักษณ์ที่ใช้เขียนเหล็กเส้นของเหล็กนี้ (RB, DB, H…); ว่าง: ของสัญกรณ์ของโครงการ",
+  "The ductility class (A, B, C…), for the record": "ชั้นความเหนียว (A, B, C…), เพื่อบันทึก",
+  "A steel's symbol is 8 characters at most, without tokens.": "สัญลักษณ์ของเหล็กยาวได้ไม่เกิน 8 ตัวอักษร และไม่มีโทเคน.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "เหล็กที่มีสัญลักษณ์ของตัวเองจะเขียนเหล็กเส้นของมันด้วยสัญลักษณ์นั้น (4-RB9 และ 4-DB16 ในโครงการเดียว); fyk ของมันคือค่าที่การตรวจสอบคอนกรีตใช้เมื่อค่าออกแบบระบุ fyk จากเหล็กของเหล็กเส้น เหล็กของ Lapin เองคง fyk ที่ Lapin ใช้มาตลอด เป็นค่าบ่งชี้: คุณต้องตรวจสอบเอง.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "การตรวจสอบคอนกรีตเอา fyk จากที่ใด: ช่อง fyk ด้านบน หรือเหล็กที่เหล็กเส้นของโครงการใช้ (การตั้งค่าเหล็กเสริม มิฉะนั้นค่าเริ่มต้นของกฎ) ตามที่ จัดการ → กฎ → เหล็กเสริม ระบุ",
+  "fyk from": "fyk จาก",
+  "Default (the fyk field)": "ค่าเริ่มต้น (ช่อง fyk)",
+  "The fyk field": "ช่อง fyk",
+  "The bars' steel": "เหล็กของเหล็กเส้น",
 };
 
 /** Phrases with a number or a name in them. */

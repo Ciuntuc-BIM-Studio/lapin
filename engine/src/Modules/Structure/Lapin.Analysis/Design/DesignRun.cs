@@ -190,6 +190,7 @@ public sealed class DesignRun
         var slabNodes = sp.Model.Shells.Where(s => s.Source.Kind == "slab").SelectMany(s => s.Nodes).ToHashSet();
         var serviceDefault = (int)(DesignSettings.Num(project, "serviceClass") ?? 1);
         var cv = Values(m, project);
+        if (DesignSettings.Fyk(m, project, cv.Fyk).Note is { } fykNote) Notes.Add(fykNote);
         var concreteStd = DesignStandards.ConcreteOf(project);
         var steelStd = DesignStandards.SteelOf(project);
         var unchecked_ = new HashSet<string>();
@@ -438,7 +439,7 @@ public sealed class DesignRun
         var d = new ConcreteValues(25e6) { Ndp = ndp };
         return d with
         {
-            Fyk = DesignSettings.Num(project, "fyk") ?? d.Fyk, Cover = DesignSettings.Num(project, "cover") ?? d.Cover, Bar = DesignSettings.Num(project, "bar") ?? d.Bar,
+            Fyk = DesignSettings.Fyk(m, project, d.Fyk).Fyk, Cover = DesignSettings.Num(project, "cover") ?? d.Cover, Bar = DesignSettings.Num(project, "bar") ?? d.Bar,
             Stirrup = DesignSettings.Num(project, "stirrup") ?? d.Stirrup, GammaC = DesignSettings.Num(project, "gammaC") ?? ndp.GammaC,
             GammaS = DesignSettings.Num(project, "gammaS") ?? ndp.GammaS, AlphaCc = DesignSettings.Num(project, "alphaCc") ?? ndp.AlphaCc,
         };
@@ -563,7 +564,7 @@ public sealed class DesignRun
     AciBeam AciBeamOf(IModelView m, JsonObject? project, JsonObject? own, string sourceId, SectionShape shape, double l, double fc, int k, FrameElement e, bool cantilever,
         List<FrameElement> members, ConcreteNdp ndp)
     {
-        var fy = DesignSettings.Num(project, "fyk") ?? 420e6;
+        var fy = DesignSettings.Fyk(m, project, 420e6).Fyk;
         var layout = m.RelatingOf(sourceId, IfcClass.RelDefinesByType) is { } type && type.Attrs[StirrupLayout.Key] is JsonObject so && StirrupLayout.From(so) is { Enabled: true } sl ? sl : null;
         var cover = layout?.Cover ?? DesignSettings.Num(project, "cover") ?? 0.040;
         var stirrup = layout?.Diameter ?? DesignSettings.Num(project, "stirrup") ?? 0.010;

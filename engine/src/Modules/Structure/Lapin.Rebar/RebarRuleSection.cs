@@ -53,13 +53,31 @@ public sealed class RebarRuleSection : IRuleSection, IRuleCheck
     {
         var d = Default;
         var given = section as JsonObject ?? new JsonObject();
-        var steels = given["steels"] is JsonArray sa ? sa.Select(x => ((string?)x)?.Trim()).OfType<string>().Where(s => s.Length is > 0 and <= 30).Distinct().ToList() : RebarShapes.Steels.ToList();
+        // A steel is its name, or an object {name, symbol?, fyk?, ductility?} (docs/plan-national-packs.md P2): what it says goes to steelInfo.
+        var info = new JsonObject();
+        if (given[ReinforcingSteels.InfoKey] is JsonObject gi)
+            foreach (var (k, v) in gi) info[k] = SteelInfo(k, v);
+        else if (given[ReinforcingSteels.InfoKey] is not null) throw new CommandException("The steels' info is {steel: {symbol, fyk, ductility}}.");
+        List<string> steels;
+        if (given["steels"] is JsonArray sa)
+        {
+            steels = [];
+            foreach (var x in sa)
+            {
+                var name = x is JsonObject xo ? (xo["name"] as JsonValue)?.TryGetValue<string>(out var n) == true ? n.Trim() : throw new CommandException("A steel written as an object has its name.")
+                    : x is JsonValue xv && xv.TryGetValue<string>(out var t) ? t.Trim() : throw new CommandException("A steel is a name, or {name, symbol, fyk, ductility}.");
+                if (name.Length is 0 or > 30) continue;
+                if (!steels.Contains(name)) steels.Add(name);
+                if (x is JsonObject so && so.Count > 1) info[name] = SteelInfo(name, new JsonObject(so.Where(p => p.Key != "name").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))));
+            }
+        }
+        else steels = RebarShapes.Steels.ToList();
         if (steels.Count == 0) throw new CommandException("The rules offer one steel at least.");
         var def = ((string?)given["defaultSteel"])?.Trim() is { Length: > 0 } ds ? ds : steels.Contains(RebarShapes.DefaultSteel) ? RebarShapes.DefaultSteel : steels[0];
         if (!steels.Contains(def)) throw new CommandException($"The default steel „{def}” is not one the rules offer.");
         var diameters = given["diameters"] is JsonArray da ? da.Select(x => Json.Number(x) ?? double.NaN).ToList() : RebarShapes.Diameters.Select(x => Math.Round(x * 1000, 3)).ToList();
         if (diameters.Count == 0 || diameters.Any(x => !(x >= 4 && x <= 50))) throw new CommandException("Each diameter offered is 4 to 50 mm.");
-        return new JsonObject
+        var o = new JsonObject
         {
             ["steels"] = new JsonArray(steels.Select(s => (JsonNode)s).ToArray()), ["defaultSteel"] = def,
             ["diameters"] = new JsonArray(diameters.Distinct().Order().Select(x => (JsonNode)x).ToArray()),
@@ -67,6 +85,33 @@ public sealed class RebarRuleSection : IRuleSection, IRuleCheck
             ["hooks"] = Steps(given["hooks"], (JsonArray)d["hooks"]!, "hooks' tails", 180),
             ["minHook"] = RulePacks.Num(given, d, "minHook", 0, 500, "The least hook tail (mm)"),
         };
+        // Only when a steel says something of its own, so Lapin's pack and every pack before reads as it did.
+        var said = new JsonObject(info.Where(x => x.Value is JsonObject io && io.Count > 0).Select(x => KeyValuePair.Create(x.Key, x.Value?.DeepClone())));
+        if (said.Count > 0) o[ReinforcingSteels.InfoKey] = said;
+        return o;
+    }
+
+    /// <summary>One steel's own as a pack gives it, checked: the symbol its bars are written with, fyk (MPa), the ductility class.</summary>
+    static JsonObject SteelInfo(string name, JsonNode? v)
+    {
+        if (v is not JsonObject x) throw new CommandException($"„{name}”: a steel's info is {{symbol, fyk, ductility}}.");
+        foreach (var (k, _) in x)
+            if (k is not ("symbol" or "fyk" or "ductility")) throw new CommandException($"„{name}”: a steel says its symbol, fyk and ductility, not „{k}”.");
+        var o = new JsonObject();
+        if (x["symbol"] is { } sy)
+        {
+            var t = sy is JsonValue sv && sv.TryGetValue<string>(out var st) ? st.Trim() : throw new CommandException($"„{name}”: the symbol is a text.");
+            if (t.Length > ReinforcingSteels.MaxSymbol || t.Contains('{')) throw new CommandException($"„{name}”: the symbol is {ReinforcingSteels.MaxSymbol} characters at most, without tokens.");
+            if (t.Length > 0) o["symbol"] = t;
+        }
+        if (x["fyk"] is not null) o["fyk"] = RulePacks.Num(x, new JsonObject(), "fyk", 100, 1000, $"„{name}”: fyk (MPa)");
+        if (x["ductility"] is { } du)
+        {
+            var t = du is JsonValue dv && dv.TryGetValue<string>(out var dt) ? dt.Trim() : throw new CommandException($"„{name}”: the ductility is a text (A, B, C…).");
+            if (t.Length > 8) throw new CommandException($"„{name}”: the ductility class is 8 characters at most.");
+            if (t.Length > 0) o["ductility"] = t;
+        }
+        return o;
     }
 
     static JsonObject Rules(IModelView m) { var s = new RebarRuleSection(); try { return s.Check(RulePacks.RawSection(m, SectionKey)); } catch (CommandException) { return s.Default; } }
@@ -124,7 +169,7 @@ public sealed class RebarRuleSection : IRuleSection, IRuleCheck
     public IEnumerable<RuleFinding> Check(IQueryContext q)
     {
         var r = Rules(q.Model);
-        var steels = (r["steels"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var steels = (r["steels"] as JsonArray ?? []).Select(x => (x as JsonValue)?.TryGetValue<string>(out var t) == true ? t : null).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         var diameters = (r["diameters"] as JsonArray ?? []).Select(x => Json.Number(x) ?? 0).ToList();
         foreach (var b in q.Model.OfClass(Rebars.Class))
         {

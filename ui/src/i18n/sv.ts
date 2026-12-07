@@ -16459,6 +16459,17 @@ export const SV: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Ett pakets beteckningar ligger under projektets: en förinställning eller text vald i projektets Beteckningsinställningar går före.",
   "From the rules": "Från reglerna",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Projektets regelpaket ger den här texten (Hantera → Regler → Beteckningar); en text du skriver går före",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Duktilitet",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Symbolen som det här stålets stänger skrivs med (RB, DB, H…); tomt: projektets beteckningar",
+  "The ductility class (A, B, C…), for the record": "Duktilitetsklassen (A, B, C…), för protokollet",
+  "A steel's symbol is 8 characters at most, without tokens.": "Ett ståls symbol är högst 8 tecken, utan token.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Ett stål med egen symbol skriver sina stänger med den (4-RB9 och 4-DB16 i ett projekt); dess fyk är det som betongkontrollerna tar när Dimensioneringsvärden säger fyk från stängernas stål. Lapins egna stål behåller det fyk som Lapin alltid tagit. Vägledande: du kontrollerar.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "Varifrån betongkontrollerna tar fyk: fältet fyk ovan, eller det stål som projektets stänger tar (Armeringsinställningar, annars reglernas standard), som Hantera → Regler → Armering anger det",
+  "fyk from": "fyk från",
+  "Default (the fyk field)": "Standard (fältet fyk)",
+  "The fyk field": "Fältet fyk",
+  "The bars' steel": "Stängernas stål",
 };
 
 /** Phrases with a number or a name in them. */

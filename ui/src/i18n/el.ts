@@ -16403,6 +16403,17 @@ export const EL: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Ο συμβολισμός ενός πακέτου βρίσκεται κάτω από αυτόν του έργου: μια προεπιλογή ή ένα κείμενο που επιλέγεται στις ρυθμίσεις Συμβολισμού του έργου υπερισχύει.",
   "From the rules": "Από τους κανόνες",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Τα πακέτα κανόνων του έργου δίνουν αυτό το κείμενο (Διαχείριση → Κανόνες → Συμβολισμός)· ένα κείμενο που πληκτρολογείτε υπερισχύει",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Πλαστιμότητα",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Το σύμβολο με το οποίο γράφονται οι ράβδοι αυτού του χάλυβα (RB, DB, H…)· κενό: αυτό του συμβολισμού του έργου",
+  "The ductility class (A, B, C…), for the record": "Η κατηγορία πλαστιμότητας (A, B, C…), για καταγραφή",
+  "A steel's symbol is 8 characters at most, without tokens.": "Το σύμβολο ενός χάλυβα έχει το πολύ 8 χαρακτήρες, χωρίς tokens.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Ένας χάλυβας με δικό του σύμβολο γράφει τις ράβδους του με αυτό (4-RB9 και 4-DB16 στο ίδιο έργο)· το fyk του είναι αυτό που παίρνουν οι έλεγχοι σκυροδέματος όταν οι Τιμές σχεδιασμού λένε fyk από τον χάλυβα των ράβδων. Οι χάλυβες του ίδιου του Lapin κρατούν το fyk που πάντα έπαιρνε το Lapin. Ενδεικτικό: δικός σας ο έλεγχος.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "Από πού παίρνουν το fyk οι έλεγχοι σκυροδέματος: από το πεδίο fyk παραπάνω ή από τον χάλυβα που παίρνουν οι ράβδοι του έργου (Ρυθμίσεις οπλισμού, αλλιώς η προεπιλογή των κανόνων), όπως τον δίνει το Διαχείριση → Κανόνες → Οπλισμός",
+  "fyk from": "fyk από",
+  "Default (the fyk field)": "Προεπιλογή (το πεδίο fyk)",
+  "The fyk field": "Το πεδίο fyk",
+  "The bars' steel": "Ο χάλυβας των ράβδων",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

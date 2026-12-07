@@ -266,3 +266,20 @@ describe('national packs: the stack, notation and listed combinations (docs/plan
     expect('error' in parseCombinations('x | G=1.5 and more')).toBe(true);
   });
 });
+
+describe('a steel\'s own symbol, fyk and ductility (docs/plan-national-packs.md P2, P6)', () => {
+  it('sets, clears and removes a steel\'s info, leaving no entry for a steel that says nothing', async () => {
+    const { setSteelInfo, removeSteel } = await import('./rulesModel');
+    const rebar = { steels: ['SR24', 'SD40'], defaultSteel: 'SD40' };
+    const a = setSteelInfo(rebar, 'SR24', { symbol: ' RB ', fyk: 240 });
+    expect(a.steelInfo).toEqual({ SR24: { symbol: 'RB', fyk: 240 } });
+    const b = setSteelInfo(a, 'SD40', { symbol: 'DB' });
+    expect(b.steelInfo).toEqual({ SR24: { symbol: 'RB', fyk: 240 }, SD40: { symbol: 'DB' } });
+    const c = setSteelInfo(b, 'SD40', { symbol: '' });
+    expect(c.steelInfo).toEqual({ SR24: { symbol: 'RB', fyk: 240 } });
+    const d = removeSteel(c, 'SR24');
+    expect(d.steelInfo).toBeUndefined();
+    expect(d.steels).toEqual(['SD40']);
+    expect(setSteelInfo(rebar, 'SD40', { fyk: null }).steelInfo).toBeUndefined();
+  });
+});

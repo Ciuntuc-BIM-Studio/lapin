@@ -10276,6 +10276,17 @@ export const ZH: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "规则包的标注法位于项目的标注法之下：在项目标注法设置中选择的预设或文字会覆盖它。",
   "From the rules": "来自规则",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "项目的规则包提供此文字（管理 → 规则 → 标注法）；你输入的文字会覆盖它",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "延性",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "本钢材的钢筋所用的写法符号（RB、DB、H…）；留空：用项目标注法的符号",
+  "The ductility class (A, B, C…), for the record": "延性等级（A、B、C…），仅作记录",
+  "A steel's symbol is 8 characters at most, without tokens.": "钢材的符号最多 8 个字符，不含令牌。",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "带有自己符号的钢材用该符号写其钢筋（同一项目中的 4-RB9 和 4-DB16）；当设计值设为 fyk 取自钢筋的钢材时，混凝土校核取用的就是它的 fyk。Lapin 自己的钢材保持 Lapin 一贯取用的 fyk。仅供参考：由您自行核对。",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "混凝土校核从何处取 fyk：上面的 fyk 字段，或项目钢筋所取的钢材（钢筋设置，否则取规则的默认值），如 管理 → 规则 → 配筋 所给出",
+  "fyk from": "fyk 取自",
+  "Default (the fyk field)": "默认（fyk 字段）",
+  "The fyk field": "fyk 字段",
+  "The bars' steel": "钢筋的钢材",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

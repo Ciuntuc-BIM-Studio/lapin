@@ -16427,6 +16427,17 @@ export const LT: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Paketo žymėjimas yra po projekto žymėjimu: projekto Žymėjimo nustatymuose pasirinktas šablonas ar tekstas jį viršija.",
   "From the rules": "Iš taisyklių",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Projekto taisyklių paketai pateikia šį tekstą (Valdymas → Taisyklės → Žymėjimas); įvestas tekstas jį viršija",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Plastiškumas",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Simbolis, kuriuo rašomi šio plieno strypai (RB, DB, H…); tuščia: projekto žymėjimo",
+  "The ductility class (A, B, C…), for the record": "Plastiškumo klasė (A, B, C…), įrašui",
+  "A steel's symbol is 8 characters at most, without tokens.": "Plieno simbolis yra iki 8 simbolių, be žetonų.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Plienas su savo simboliu savo strypus rašo juo (4-RB9 ir 4-DB16 viename projekte); jo fyk yra tai, ką betono patikros ima, kai Skaičiuotinės reikšmės sako fyk iš strypų plieno. Paties Lapin plienai išlaiko fyk, kurį Lapin visada ėmė. Orientacinė reikšmė: patikrinti jums.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "Iš kur betono patikros ima fyk: iš aukščiau esančio fyk lauko arba iš plieno, kurį ima projekto strypai (Armatūros nustatymai, kitaip taisyklių numatytasis), kaip jį pateikia Tvarkyti → Taisyklės → Armavimas",
+  "fyk from": "fyk iš",
+  "Default (the fyk field)": "Numatytasis (fyk laukas)",
+  "The fyk field": "Fyk laukas",
+  "The bars' steel": "Strypų plienas",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

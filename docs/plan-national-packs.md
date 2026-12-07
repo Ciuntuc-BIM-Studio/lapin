@@ -101,11 +101,11 @@ The base holds only what no single country owns: **EN recommended values without
 | Stage | Content | Effort |
 |---|---|---|
 | P1 | N6: notation presets in a pack (`notation` section), the built-in presets as data with the same output (golden). **Done 07.12.2026 (1381)**: the built-in presets stay in code, a pack's notation sits under the project's | S |
-| P2 | Steels as objects (`symbol`, `fyk`, `ductility`), the symbol by steel in labels and schedules; `steel` token | S |
+| P2 | Steels as objects (`symbol`, `fyk`, `ductility`), the symbol by steel in labels and schedules; `steel` token. **Done 07.12.2026 (1384)** in labels; the schedule's heading keeps the notation's symbol, and no `steel` token was needed | S |
 | P3 | Stacked packs per project (`rulePacks` list, value-level fallback, source shown in Manage → Rules). **Done 07.12.2026 (1380)** | M |
 | P4 | Explicit load combinations in `loads` sets. **Done 07.12.2026 (1382)** | M |
 | P5 | Store: `country-xx` tag and filter; the `examples/national-pack/` template in `lapin-extensions` (manifest + a `.lapinrules` with every section empty and commented). **In part 07.12.2026 (1383)**: the template is in lapin-pro's `docs/examples/national-pack/` (JSON has no comments: example values marked as such), validated by `lapin-extensions/tools/lib.mjs`; the tag is used, the store's country filter is not built | S |
-| P6 | fyk from the bar's steel (opt-in) | M |
+| P6 | fyk from the bar's steel (opt-in). **Done 07.12.2026 (1385)**: `fykFrom: steel` takes the project's bar steel's fyk | M |
 | P7 | **The split**: `builtin:rules:base` (neutral) and `builtin:rules:ro` (Romania) as two built-in packs, `RulePackBaseUpgrade`, the country list on a new project; golden tests over the test projects | M |
 | P8 | Romanian content moved into `ro` beyond rules (notation preset `ro`, MN75, Romanian hatches set if any differs from ISO, indicative prices in `cost`), each item checked against the inventory | S–M |
 | P9 | The `ro` pack also published in the store as `ro.lapinbim.rules-ro` (so a stack can take it), and the Indian and Thai packs from their contributors (N7-like) | S |
@@ -175,5 +175,12 @@ What was built for #161 and #170, and the path a contributor follows. Lapin ship
 3. Copy `docs/examples/national-pack/manifest.json` into `lapin-extensions/extensions/<id>/`, fill it in (kind `rules`, `indicative: true`, licence CC0-1.0 or CC-BY-4.0, tag `country-xx`, `languages`), and open a pull request with the `.lapinrules`; `node tools/validate.mjs` must pass. One part per package (`in-loads`, `in-stairs`, `th-rebar-notation`…), so users take only what they need.
 4. Never copy a standard's text or tables; single values with their source named.
 
-**Still to build:** P2 (steels as objects, the symbol by steel: RB and DB in one project), P6 (fyk from the bar's steel), P7–P9 (the base split, the `ro` pack), the store's country filter and the `collection` kind.
+**Still to build:** P7–P9 (the base split, the `ro` pack), the store's country filter and the `collection` kind.
+
+### Steels with their own symbol and fyk (P2, P6; 07.12.2026, decisions 1384–1385)
+
+- **In a pack.** The `rebar` section's `steels` may hold objects beside names: `{name, symbol?, fyk?, ductility?}` (symbol at most 8 characters, no tokens; fyk in MPa, 100–1000; ductility a short text, for the record). Checked, they read back as the names in `steels` and the rest in `steelInfo: {name: {symbol, fyk, ductility}}`, which a pack may also give directly (an office pack over a country's may give only `steelInfo`). A pack of names only has no `steelInfo`, so Lapin's pack and every pack before read as they did. `Lapin.Platform.ReinforcingSteels` reads it from the model alone (the analysis has no reference to the rebar module).
+- **The symbol by steel.** A bar's label takes its steel's symbol in the notation's diameter template (`{symbol}{d}`), over the notation's own symbol (the steel's is what tells plain and deformed bars apart), so `4-RB9` and `4-DB16` sit in one project; a steel without a symbol keeps the notation's. Every label kind goes through it (bars, runs, distributions, type stirrups, column bars). The bar bending schedule's diameter heading keeps the notation's symbol.
+- **fyk from the steel.** `analysis.setDesign {fykFrom: "steel" | "setting"}` (default `setting`: the project's fyk, 500 MPa as before). With `steel`, the concrete checks (Eurocode and ACI 318) take the fyk of the steel the project's bars take (Rebar settings, else the rules' default steel): the pack's, else Lapin's for its own steels (B500 500, PC52 345, OB37 235, the values the piles' anchorage always used, now in one place); a steel with no fyk known leaves the project's, and the run's notes say which. Per-bar fyk in a check is not possible yet: the design sizes reinforcement for a member, not for the bars drawn.
+- No project changes and no upgrade: without a pack that says these, labels and checks are as before (golden tests).
 

@@ -10245,6 +10245,17 @@ export const IT: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "La notazione di un pacchetto sta sotto quella del progetto: un preset o un testo scelto nelle impostazioni di Notazione del progetto passa sopra.",
   "From the rules": "Dalle regole",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "I pacchetti di regole del progetto danno questo testo (Gestisci → Regole → Notazione); un testo che scrivi passa sopra",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Duttilità",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Il simbolo con cui si scrivono le barre di questo acciaio (RB, DB, H…); vuoto: quello della notazione del progetto",
+  "The ductility class (A, B, C…), for the record": "La classe di duttilità (A, B, C…), per memoria",
+  "A steel's symbol is 8 characters at most, without tokens.": "Il simbolo di un acciaio ha al massimo 8 caratteri, senza token.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Un acciaio con un simbolo proprio scrive le sue barre con esso (4-RB9 e 4-DB16 in un unico progetto); il suo fyk è quello che le verifiche del calcestruzzo prendono quando i Valori di calcolo dicono fyk dall'acciaio delle barre. Gli acciai propri di Lapin mantengono il fyk che Lapin ha sempre preso. Indicativo: da verificare da parte tua.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "Da dove le verifiche del calcestruzzo prendono fyk: dal campo fyk qui sopra, o dall'acciaio che prendono le barre del progetto (Impostazioni armature, altrimenti il predefinito delle regole), come lo dà Gestisci → Regole → Armatura",
+  "fyk from": "fyk da",
+  "Default (the fyk field)": "Predefinito (il campo fyk)",
+  "The fyk field": "Il campo fyk",
+  "The bars' steel": "L'acciaio delle barre",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

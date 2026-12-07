@@ -10242,6 +10242,17 @@ export const DE: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Die Notation eines Pakets liegt unter der des Projekts: eine Vorlage oder ein Text aus den Notation-Einstellungen des Projekts gilt darüber.",
   "From the rules": "Aus den Regeln",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Die Regelpakete des Projekts liefern diesen Text (Verwalten → Regeln → Notation); ein eingegebener Text hat Vorrang",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Duktilität",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Das Symbol, mit dem die Stäbe dieses Stahls geschrieben werden (RB, DB, H…); leer: das der Notation des Projekts",
+  "The ductility class (A, B, C…), for the record": "Die Duktilitätsklasse (A, B, C…), zur Dokumentation",
+  "A steel's symbol is 8 characters at most, without tokens.": "Das Symbol eines Stahls hat höchstens 8 Zeichen, ohne Token.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Ein Stahl mit eigenem Symbol schreibt seine Stäbe damit (4-RB9 und 4-DB16 in einem Projekt); sein fyk ist das, was die Betonnachweise verwenden, wenn die Bemessungswerte fyk aus dem Stahl der Stäbe vorgeben. Lapins eigene Stähle behalten das fyk, das Lapin immer verwendet hat. Richtwert: von Ihnen zu prüfen.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "Woher die Betonnachweise fyk nehmen: aus dem Feld fyk oben oder aus dem Stahl, den die Stäbe des Projekts verwenden (Bewehrungseinstellungen, sonst der Standard der Regeln), wie ihn Verwalten → Regeln → Bewehrung angibt",
+  "fyk from": "fyk aus",
+  "Default (the fyk field)": "Standard (das Feld fyk)",
+  "The fyk field": "Das Feld fyk",
+  "The bars' steel": "Der Stahl der Stäbe",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

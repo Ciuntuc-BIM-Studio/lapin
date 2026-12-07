@@ -10246,6 +10246,17 @@ export const FR: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "La notation d’un pack se place sous celle du projet : un préréglage ou un texte choisi dans les réglages de Notation du projet passe par-dessus.",
   "From the rules": "Des règles",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Les packs de règles du projet donnent ce texte (Gérer → Règles → Notation) ; un texte saisi passe par-dessus",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Ductilité",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Le symbole avec lequel les barres de cet acier sont écrites (RB, DB, H…) ; vide : celui de la notation du projet",
+  "The ductility class (A, B, C…), for the record": "La classe de ductilité (A, B, C…), pour mémoire",
+  "A steel's symbol is 8 characters at most, without tokens.": "Le symbole d’un acier compte 8 caractères au plus, sans jetons.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Un acier doté de son propre symbole écrit ses barres avec lui (4-RB9 et 4-DB16 dans un même projet) ; son fyk est celui que prennent les vérifications du béton quand les Valeurs de calcul disent fyk de l’acier des barres. Les aciers propres à Lapin gardent le fyk que Lapin a toujours pris. Indicatif : à vérifier par vous.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "D’où les vérifications du béton prennent fyk : du champ fyk ci-dessus, ou de l’acier que prennent les barres du projet (Réglages du ferraillage, sinon le défaut des règles), comme le donne Gérer → Règles → Armature",
+  "fyk from": "fyk de",
+  "Default (the fyk field)": "Par défaut (le champ fyk)",
+  "The fyk field": "Le champ fyk",
+  "The bars' steel": "L’acier des barres",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

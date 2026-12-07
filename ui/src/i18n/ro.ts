@@ -10238,6 +10238,17 @@ export const RO: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Notația unui pachet stă sub cea a proiectului: o presetare sau un text ales în setările de Notație ale proiectului trece peste ea.",
   "From the rules": "Din reguli",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Pachetele de reguli ale proiectului dau acest text (Gestionare → Reguli → Notație); un text scris de tine trece peste el",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Ductilitate",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Simbolul cu care se scriu barele acestui oțel (RB, DB, H…); gol: cel al notației proiectului",
+  "The ductility class (A, B, C…), for the record": "Clasa de ductilitate (A, B, C…), pentru evidență",
+  "A steel's symbol is 8 characters at most, without tokens.": "Simbolul unui oțel are cel mult 8 caractere, fără jetoane.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Un oțel cu simbol propriu își scrie barele cu el (4-RB9 și 4-DB16 în același proiect); fyk-ul lui este cel pe care îl iau verificările betonului când Valorile de calcul spun fyk din oțelul barelor. Oțelurile proprii ale Lapin păstrează fyk-ul pe care Lapin l-a luat mereu. Orientativ: de verificat de dumneavoastră.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "De unde iau verificările betonului fyk: din câmpul fyk de mai sus, sau din oțelul pe care îl iau barele proiectului (Setări armare, altfel implicitul regulilor), așa cum îl dă Gestionare → Reguli → Armare",
+  "fyk from": "fyk din",
+  "Default (the fyk field)": "Implicit (câmpul fyk)",
+  "The fyk field": "Câmpul fyk",
+  "The bars' steel": "Oțelul barelor",
 };
 
 /** Phrases with a number or a name in them. */

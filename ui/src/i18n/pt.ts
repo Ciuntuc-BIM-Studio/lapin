@@ -10282,6 +10282,17 @@ export const PT: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "A notação de um pacote fica sob a do projeto: uma predefinição ou texto escolhido nas configurações de Notação do projeto passa por cima.",
   "From the rules": "Das regras",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Os pacotes de regras do projeto dão este texto (Gerenciar → Regras → Notação); um texto que digitar passa por cima",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Ductilidade",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "O símbolo com que se escrevem as barras deste aço (RB, DB, H…); vazio: o da notação do projeto",
+  "The ductility class (A, B, C…), for the record": "A classe de ductilidade (A, B, C…), para registo",
+  "A steel's symbol is 8 characters at most, without tokens.": "O símbolo de um aço tem no máximo 8 caracteres, sem tokens.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Um aço com símbolo próprio escreve as suas barras com ele (4-RB9 e 4-DB16 num só projeto); o seu fyk é o que as verificações do betão tomam quando os Valores de cálculo dizem fyk do aço das barras. Os aços do próprio Lapin mantêm o fyk que o Lapin sempre tomou. Indicativo: a verificar por si.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "De onde as verificações do betão tomam o fyk: do campo fyk acima, ou do aço que as barras do projeto tomam (Configurações de armadura, senão o predefinido das regras), como o dá Gerenciar → Regras → Armadura",
+  "fyk from": "fyk de",
+  "Default (the fyk field)": "Predefinido (o campo fyk)",
+  "The fyk field": "O campo fyk",
+  "The bars' steel": "O aço das barras",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

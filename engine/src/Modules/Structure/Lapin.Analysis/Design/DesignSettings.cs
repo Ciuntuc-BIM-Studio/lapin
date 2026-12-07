@@ -56,6 +56,12 @@ public static class DesignSettings
     /// The project's, and a member's own over it.
     /// </summary>
     public static readonly string[] BucklingLengths = ["k", "alpha"];
+    /// <summary>
+    /// Where the concrete checks take fyk from (docs/plan-national-packs.md P6): "setting", the project's fyk (500 MPa by default,
+    /// as before), or "steel", the fyk of the steel the project's bars take (Reinforcement settings, else the rules' default),
+    /// as the rule packs give it (Lapin's own steels: the values Lapin always took).
+    /// </summary>
+    public static readonly string[] FykFroms = ["setting", "steel"];
 
     /// <summary>A project's choice by name, or its default.</summary>
     public static string Choice(JsonObject? project, string key, string[] choices) => (string?)project?[key] is { } v && choices.Contains(v) ? v : choices[0];
@@ -76,6 +82,7 @@ public static class DesignSettings
         new("steelInteraction", () => SteelMethods, "The steel interaction method is A (EN 1993-1-1 Annex A, method 1) or B (Annex B, method 2)."),
         new("snowDuration", () => SnowDurations, "The snow's load duration for timber is short or medium."),
         new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
+        new("fykFrom", () => FykFroms, "fyk comes from the setting (the project's fyk) or the steel (the bars' steel, as the rules give it)."),
         new(DesignStandards.ConcreteKey, () => DesignStandards.Concrete, $"The concrete standard is one of {string.Join(", ", DesignStandards.Concrete)}."),
         new(DesignStandards.SteelKey, () => DesignStandards.Steel, $"The steel standard is one of {string.Join(", ", DesignStandards.Steel)}."),
         new(ConcreteNdp.Key, () => ConcreteNdp.Names, $"The concrete NDP profile is one of {string.Join(", ", ConcreteNdp.Names)} (a pack's own are added to these)."),
@@ -86,6 +93,20 @@ public static class DesignSettings
         ((string?)own?["bucklingLengths"] is { } o && BucklingLengths.Contains(o) ? o : Choice(project, "bucklingLengths", BucklingLengths)) == "alpha";
 
     public static double? Num(JsonObject? o, string key) => o?[key] is JsonNode n && Json.Number(n) is { } v && double.IsFinite(v) ? v : null;
+
+    /// <summary>
+    /// The project's fyk (Pa) and, when it comes from the bars' steel, what the notes say: the steel's fyk when the project takes it
+    /// from the steel and the rules know it, else the project's own, else <paramref name="fallback"/>.
+    /// </summary>
+    public static (double Fyk, string? Note) Fyk(IModelView m, JsonObject? project, double fallback)
+    {
+        var own = Num(project, "fyk");
+        if (Choice(project, "fykFrom", FykFroms) != "steel") return (own ?? fallback, null);
+        var steel = ReinforcingSteels.ProjectSteel(m);
+        if (ReinforcingSteels.FykOf(m, steel) is { } mpa)
+            return (mpa * 1e6, $"fyk {mpa:0.#} MPa, the bars' steel {steel}'s (the rules', indicative).");
+        return (own ?? fallback, $"fyk from the steel: the rules give {steel} no fyk, so the project's {(own ?? fallback) / 1e6:0.#} MPa is taken (Manage → Rules → Reinforcement).");
+    }
 
     public static JsonObject? Project(IModelView m) => Spatial.Project(m)?.Attrs[Key] as JsonObject;
     public static JsonObject? Element(IModelView m, string? id) => id != null ? m.Get(id)?.Attrs[Key] as JsonObject : null;
@@ -152,7 +173,7 @@ public static class DesignSettings
             ["project"] = project?.DeepClone(), ["indicative"] = true,
             ["defaults"] = new JsonObject
             {
-                ["serviceClass"] = 1, ["cover"] = 0.030, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = "A", ["snowDuration"] = "short", ["bucklingLengths"] = "k",
+                ["serviceClass"] = 1, ["cover"] = 0.030, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = "A", ["snowDuration"] = "short", ["bucklingLengths"] = "k", ["fykFrom"] = "setting",
                 ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = ndp.GammaC, ["gammaS"] = ndp.GammaS, ["alphaCc"] = ndp.AlphaCc, [ConcreteNdp.Key] = ndp.Name,
                 ["gammaM0"] = SteelDesign.GammaM0, ["gammaM1"] = SteelDesign.GammaM1, ["gammaM2"] = SteelDesign.GammaM2,
                 ["timberInst"] = TimberDesign.InstLimit, ["timberFin"] = TimberDesign.FinLimit,
@@ -166,6 +187,9 @@ public static class DesignSettings
             ["steelInteraction"] = new JsonArray(SteelMethods.Select(s => (JsonNode)s).ToArray()),
             ["snowDuration"] = new JsonArray(SnowDurations.Select(s => (JsonNode)s).ToArray()),
             ["bucklingLengths"] = new JsonArray(BucklingLengths.Select(s => (JsonNode)s).ToArray()),
+            ["fykFrom"] = new JsonArray(FykFroms.Select(s => (JsonNode)s).ToArray()),
+            // The steel the bars take and the fyk the rules give it (null: none known), for "fyk from the steel".
+            ["steel"] = ReinforcingSteels.ProjectSteel(m), ["steelFyk"] = ReinforcingSteels.FykOf(m, ReinforcingSteels.ProjectSteel(m)) is { } sf ? sf * 1e6 : null,
             [ConcreteNdp.Key] = new JsonArray(ConcreteNdp.NamesFor(m).Select(s => (JsonNode)s).ToArray()),
             // The profile a project takes when it names none (the checks' own values): the list's empty choice says so.
             ["concreteNdpFallback"] = ConcreteNdp.RecommendedName,

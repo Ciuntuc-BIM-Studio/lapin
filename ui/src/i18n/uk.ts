@@ -16437,6 +16437,17 @@ export const UK: Record<string, string> = {
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Позначення набору лежать під позначеннями проєкту: шаблон або текст, вибраний у налаштуваннях «Позначень» проєкту, має пріоритет.",
   "From the rules": "З правил",
   "The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it": "Набори правил проєкту дають цей текст (Керування → Правила → Позначення); введений текст має пріоритет",
+  // Steels with their own symbol and fyk, fyk from the bars' steel (decisions 1384–1385).
+  "Ductility": "Пластичність",
+  "The symbol this steel's bars are written with (RB, DB, H…); empty: the project's notation's": "Символ, яким записуються стрижні цієї сталі (RB, DB, H…); порожньо: з позначень проєкту",
+  "The ductility class (A, B, C…), for the record": "Клас пластичності (A, B, C…), для довідки",
+  "A steel's symbol is 8 characters at most, without tokens.": "Символ сталі містить не більше 8 символів, без токенів.",
+  "A steel with a symbol of its own writes its bars with it (4-RB9 and 4-DB16 in one project); its fyk is what the concrete checks take when Design values say fyk from the bars' steel. Lapin's own steels keep the fyk Lapin always took. Indicative: yours to check.": "Сталь зі своїм символом записує ним свої стрижні (4-RB9 і 4-DB16 в одному проєкті); її fyk беруть перевірки бетону, коли Розрахункові значення вказують fyk зі сталі стрижнів. Власні сталі Lapin зберігають fyk, який Lapin завжди брав. Орієнтовно: перевіряти вам.",
+  "Where the concrete checks take fyk from: the fyk field above, or the steel the project's bars take (Rebar settings, else the rules' default), as Manage → Rules → Reinforcement gives it": "Звідки перевірки бетону беруть fyk: з поля fyk вище або зі сталі, яку беруть стрижні проєкту (Налаштування арматури, інакше типове значення правил), як її задає Керування → Правила → Арматура",
+  "fyk from": "fyk зі",
+  "Default (the fyk field)": "Типово (поле fyk)",
+  "The fyk field": "Поле fyk",
+  "The bars' steel": "Сталь стрижнів",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
