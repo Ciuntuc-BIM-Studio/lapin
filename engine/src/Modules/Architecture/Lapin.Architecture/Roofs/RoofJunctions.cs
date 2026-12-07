@@ -18,6 +18,8 @@ namespace Lapin.Architecture.Roofs;
 /// </list>
 /// What is taken away is the roof's whole depth over that part of the plan: covering, battens or deck, rafters, plates and
 /// gutters (its downpipes stay). A roof recognised from a file is never cut (an import reproduces the file), though it cuts.
+/// A roof whose <see cref="MeetsKey"/> is off (a user's report: a completion roof cut the one above it, decision 1565) neither cuts the
+/// other roofs nor is cut by them; on, the default (absent), it meets them as above.
 /// </summary>
 public static class RoofJunctions
 {
@@ -27,6 +29,17 @@ public static class RoofJunctions
     const double Tol = 0.001;
     /// <summary>A cut reaches this far past its own region, so its sides never lie on the roof's own (m).</summary>
     const double Proud = 0.001;
+
+    /// <summary>The roof's switch: Meets other roofs; absent or true, it does; false, it is kept apart from them.</summary>
+    public const string MeetsKey = "meetsRoofs";
+
+    /// <summary>Whether the roof meets the other roofs (cuts them and is cut by them): unless its <see cref="MeetsKey"/> is off.</summary>
+    public static bool Meets(Entity roof) => roof.Attrs[MeetsKey] switch
+    {
+        System.Text.Json.Nodes.JsonValue v when v.TryGetValue<bool>(out var b) => b,
+        System.Text.Json.Nodes.JsonValue v when v.TryGetValue<string>(out var t) => !string.Equals(t, "false", StringComparison.OrdinalIgnoreCase),
+        _ => true,
+    };
 
     /// <summary>A height over the plan, linear: z = A x + B y + C.</summary>
     readonly record struct Lin(double A, double B, double C)
@@ -50,14 +63,14 @@ public static class RoofJunctions
         public double Area => ProjectedArea / Cos;
     }
 
-    /// <summary>The parts of roof <paramref name="r"/>'s plan taken away by the other roofs of the model; none for a roof recognised from a file.</summary>
+    /// <summary>The parts of roof <paramref name="r"/>'s plan taken away by the other roofs of the model; none for a roof recognised from a file or kept apart (<see cref="Meets"/>), and none by a roof kept apart.</summary>
     public static List<Cut> Cuts(Roof.Resolved r, RoofShape? shape, IModelView m)
     {
         var o = new List<Cut>();
-        if (r.Roof.Attrs["imported"] != null || BodyOf(r, shape) is not { } me) return o;
+        if (r.Roof.Attrs["imported"] != null || !Meets(r.Roof) || BodyOf(r, shape) is not { } me) return o;
         foreach (var other in m.OfClass(IfcClass.Roof))
         {
-            if (other.Id == r.Roof.Id || Roof.Resolve(other, m) is not { } or) continue;
+            if (other.Id == r.Roof.Id || !Meets(other) || Roof.Resolve(other, m) is not { } or) continue;
             // The other's plates clearly higher: it is over this one (the soffit rule); clearly lower: it never cuts this one.
             var dz = or.PlateZ - r.PlateZ;
             if (dz < -Stacked) continue;

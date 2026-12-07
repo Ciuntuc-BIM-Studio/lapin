@@ -456,7 +456,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
                     foreach (var line in Terrains.ChainedContours(t, z, padAreas))
                     {
                         if (MidpointTangent(line) is not { } mid || mid.Length < Math.Max(1.5, text.Height * 4)) continue;
-                        var angle = -Standards.ReadableDeg(-Math.Atan2(mid.Dir.Y, mid.Dir.X) * 180 / Math.PI);
+                        var angle = Standards.ReadableUpDeg(Math.Atan2(mid.Dir.Y, mid.Dir.X) * 180 / Math.PI);
                         mk.Text(new PenText(mid.Pos, datum.Text(z, c.Book), text.Height * 0.8, angle, "middle", "middle", true, text.Font), "#5d7a3e");
                     }
                 }
@@ -741,7 +741,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             {
                 var p = ch.PointAt(st);
                 var d = ch.DirectionAt(st) * (st == 0 ? -1 : 1);
-                mk.Text(new PenText(p + d * (2.5 * c.Mm), $"{DrawingWords.Of("IL", c.Book.DrawingLang)} {LevelDatum.Text(c, l.Invert[at])}", text.Height * 0.8, -Standards.ReadableDeg(-Math.Atan2(d.Y, d.X) * 180 / Math.PI), "middle", "middle", false, text.Font), color);
+                mk.Text(new PenText(p + d * (2.5 * c.Mm), $"{DrawingWords.Of("IL", c.Book.DrawingLang)} {LevelDatum.Text(c, l.Invert[at])}", text.Height * 0.8, Standards.ReadableUpDeg(Math.Atan2(d.Y, d.X) * 180 / Math.PI), "middle", "middle", false, text.Font), color);
                 mk.Snaps.Add(p);
             }
             // Its gullies: their invert; a low point with none ringed red.
@@ -771,7 +771,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         mk.Line(a, b, "LEVELS", Pens.Default.Seen, "#2d5a27");
         mk.Line(b, b - dir * head + perp * (head * 0.45), "LEVELS", Pens.Default.Seen, "#2d5a27");
         mk.Line(b, b - dir * head - perp * (head * 0.45), "LEVELS", Pens.Default.Seen, "#2d5a27");
-        var angle = -Standards.ReadableDeg(-Math.Atan2(dir.Y, dir.X) * 180 / Math.PI);
+        var angle = Standards.ReadableUpDeg(Math.Atan2(dir.Y, dir.X) * 180 / Math.PI);
         mk.Text(new PenText((a + b) * 0.5 + perp * (1.1 * mm), label, textHeight * 0.8, angle, "middle", "middle", true, font), "#2d5a27");
     }
 }

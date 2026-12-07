@@ -251,7 +251,7 @@ sealed class RoofUnfoldMarks : IViewAnnotations
                 if (len < 0.15) continue;
                 var mid = (a + b) * 0.5;
                 var rawDeg = Math.Atan2(d.Y, d.X) * 180 / Math.PI;
-                var angle = Standards.ReadableDeg(rawDeg);
+                var angle = Standards.ReadableUpDeg(rawDeg);
                 var outward = new Vec2(d.Y, -d.X).Normalized();
                 // Beside the edge, not on it: half the label's height (about 1 mm on paper) and a gap.
                 mk.Text(new PenText(mid + outward * (2.0 * mm), $"{len.ToString("0.00", CultureInfo.InvariantCulture)} m", hLabel * 0.85, angle, Baseline: "middle", Font: text.Font), dimColor);

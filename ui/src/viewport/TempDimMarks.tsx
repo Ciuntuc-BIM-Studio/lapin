@@ -11,6 +11,7 @@ import { useSession } from '../engine/session';
 import { formatLength, parseLength } from '../engine/unitsStore';
 import { t } from '../i18n';
 import { usePrefs } from '../app/prefs';
+import { readableScreenDeg } from './orientation';
 
 /** How far out from the wall's face (or the opening's head or side) the dimension lines run, px: the nearest wall's first, a neighbouring opening's further out. */
 export const ROW_PX = [22, 42];
@@ -76,8 +77,8 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
           return `M${p.x - (v.x + m.x) * 3.5} ${p.y - (v.y + m.y) * 3.5}L${p.x + (v.x + m.x) * 3.5} ${p.y + (v.y + m.y) * 3.5}`;
         };
         const mid = { x: pm.x + n.x * 8, y: pm.y + n.y * 8 };
-        let angle = (Math.atan2(u.y, u.x) * 180) / Math.PI;
-        if (angle > 90) angle -= 180; else if (angle < -90) angle += 180;
+        // Reading upright, a vertical value from bottom to top (it read top to bottom on a line drawn downwards).
+        const angle = readableScreenDeg((Math.atan2(u.y, u.x) * 180) / Math.PI);
         const value = d.format ? d.format(d.value) : formatLength(d.value);
         const half = value.length * 3.4 + 4;
         // The padlock after the value, along the line the way the text reads.

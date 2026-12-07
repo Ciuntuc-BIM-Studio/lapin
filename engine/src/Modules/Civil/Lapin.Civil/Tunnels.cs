@@ -1027,7 +1027,7 @@ sealed class TunnelMarks : IViewAnnotations
                 var n = ch.DirectionAt(s).Perp;
                 var (a, b) = (p + n * (box.MaxX + 0.5), p + n * (box.MaxX + 2.0));
                 mk.Line(c.Map(a), c.Map(b), "STATIONS", Pens.Default.Seen);
-                var angle = -Standards.ReadableDeg(-Math.Atan2(n.Y, n.X) * 180 / Math.PI);
+                var angle = Standards.ReadableUpDeg(Math.Atan2(n.Y, n.X) * 180 / Math.PI);
                 mk.Text(new PenText(c.Map(b + n * 0.3), Chain.Label(s), text.Height * 0.8, angle, "start", "middle", false, text.Font));
             }
             yield return mk;

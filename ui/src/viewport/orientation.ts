@@ -48,6 +48,17 @@ export function readable(deg: number): boolean {
   return a > -90 + 1e-6 && a <= 90 + 1e-6;
 }
 
+/**
+ * A screen angle (degrees, y down, clockwise) a text along a line reads at: left to right, and bottom to top when the line
+ * is vertical, from the right of the drawing (ISO 129-1): folded into [−90°, 90°), a vertical one −90° whichever way it was drawn.
+ */
+export function readableScreenDeg(deg: number): number {
+  let d = ((((deg % 360) + 540) % 360) - 180);
+  if (d >= 90 - 1e-6) d -= 180;
+  else if (d < -90 - 1e-6) d += 180;
+  return d + 0;
+}
+
 export interface TurnedText { x: number; y: number; angle: number; anchor: string }
 
 /**

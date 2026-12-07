@@ -570,7 +570,7 @@ public static class Dimensions
             var su = Vec2.Dot(qb - qa, u) >= 0 ? u : -u;
             var value = texts[i] ?? Standards.FormatDimension(Math.Abs(Vec2.Dot(qb - qa, u)), style.Unit, style.Precision, style.SuppressesZeros);
             var angle = Math.Atan2(su.Y, su.X) * 180 / Math.PI;
-            var readable = -Standards.ReadableDeg(-angle);
+            var readable = Standards.ReadableUpDeg(angle);
             var up = new Vec2(-Math.Sin(readable * Math.PI / 180), Math.Cos(readable * Math.PI / 180));
             var mid = (qa + qb) * 0.5;
             var (tat, baseline) = style.Placement switch

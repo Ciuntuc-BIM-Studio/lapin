@@ -167,6 +167,52 @@ public class RoofJunctionTests
         OneCoveringOver(mc, wc, 2.5, 7.5, -0.5, -0.01);
     }
 
+    /// <summary>
+    /// Meets other roofs (a user's report: "the roof completion cuts the one above it, how do I stop it?"): switched off on
+    /// either roof, neither cuts the other nor is cut by it; on (the default, absent) the cuts are today's; one undo step.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_roof_kept_apart_neither_cuts_nor_is_cut(bool offOnWing)
+    {
+        var (f, main, wing) = LShape(3);
+        int Cuts(string id)
+        {
+            var r = Roof.Resolve(f.Model.Get(id)!, f.Model)!;
+            return RoofJunctions.Cuts(r, Roof.Solve(r).Shape, f.Model).Count;
+        }
+        var off = offOnWing ? wing : main;
+        Assert.True(RoofJunctions.Meets(f.Model.Get(main)!));
+        Assert.True(Cuts(main) > 0 && Cuts(wing) > 0);
+        var ridge = Q(f, wing, "RidgeLength");
+        f.Run("architecture.updateRoof", new JsonObject { ["id"] = off, ["attrs"] = new JsonObject { [RoofJunctions.MeetsKey] = false } });
+        Assert.False(RoofJunctions.Meets(f.Model.Get(off)!));
+        Assert.Equal(0, Cuts(main));
+        Assert.Equal(0, Cuts(wing));
+        // Both coverings whole over the overlap, as each is with no other roof.
+        var (mc, wc) = (Covering(f, main), Covering(f, wing));
+        Assert.True(Over(mc, new Vec2(5, 1.0)) && Over(wc, new Vec2(5, 1.0)));
+        Assert.True(Over(mc, new Vec2(5, 2.5)) && Over(wc, new Vec2(5, 2.5)));
+        Assert.True(Q(f, wing, "RidgeLength") > ridge + 0.5);
+        // Undone in one step: the cuts are back as they were.
+        f.Session.Undo();
+        Assert.True(RoofJunctions.Meets(f.Model.Get(off)!));
+        Assert.True(Cuts(main) > 0 && Cuts(wing) > 0);
+        Assert.Equal(ridge, Q(f, wing, "RidgeLength"), 6);
+        Assert.False(Over(Covering(f, main), new Vec2(5, 1.0)));
+    }
+
+    [Fact]
+    public void Meets_other_roofs_switched_on_again_keeps_nothing_stored()
+    {
+        var (f, main, _) = LShape(3);
+        f.Run("architecture.updateRoof", new JsonObject { ["id"] = main, ["attrs"] = new JsonObject { [RoofJunctions.MeetsKey] = false } });
+        f.Run("architecture.updateRoof", new JsonObject { ["id"] = main, ["attrs"] = new JsonObject { [RoofJunctions.MeetsKey] = null } });
+        Assert.Null(f.Model.Get(main)!.Attrs[RoofJunctions.MeetsKey]);
+        Assert.True(RoofJunctions.Meets(f.Model.Get(main)!));
+    }
+
     static void OneCoveringOver(Solid a, Solid b, double x0, double x1, double y0, double y1)
     {
         // Off the lines the cuts run along (the valleys at 45°, the ridges), by a step that never lands on them.

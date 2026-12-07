@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Roofs: Meets other roofs (decision 1565).
+  "Meets other roofs": "与其他屋顶相交",
+  "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "关闭：此屋顶在与其他屋顶相交处既不切割它们，也不被它们切割",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "由 Lapin 创建",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "此文件由 Lapin 写出：“转换图层…”将按其图层映射填写，构件的 GlobalId 保留在图形上",

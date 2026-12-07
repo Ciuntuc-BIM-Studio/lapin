@@ -459,7 +459,7 @@ public static class FloorSlopes
         mk.Line(a, b, Layer, Pens.Default.Seen, Green);
         mk.Line(b, b - dir * head + perp * (head * 0.45), Layer, Pens.Default.Seen, Green);
         mk.Line(b, b - dir * head - perp * (head * 0.45), Layer, Pens.Default.Seen, Green);
-        var angle = -Standards.ReadableDeg(-Math.Atan2(dir.Y, dir.X) * 180 / Math.PI);
+        var angle = Standards.ReadableUpDeg(Math.Atan2(dir.Y, dir.X) * 180 / Math.PI);
         mk.Text(new PenText((a + b) * 0.5 + perp * (2.2 * mm), label, textHeight * 0.8, angle, "middle", "middle", true, font), Green);
     }
 

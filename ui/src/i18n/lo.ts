@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Roofs: Meets other roofs (decision 1565).
+  "Meets other roofs": "ພົບກັບຫຼັງຄາອື່ນ",
+  "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "ປິດ: ຫຼັງຄານີ້ບໍ່ຕັດຫຼັງຄາອື່ນ ແລະ ບໍ່ຖືກຫຼັງຄາອື່ນຕັດ ບ່ອນທີ່ພວກມັນພົບກັນ",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "ສ້າງໂດຍ Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin ຂຽນໄຟລ໌ນີ້: ແປງຊັ້ນ… ຈະຖືກຕື່ມຈາກແຜນທີ່ຊັ້ນຂອງມັນ, ແລະ GlobalId ຂອງອົງປະກອບຍັງຢູ່ໃນແບບ",

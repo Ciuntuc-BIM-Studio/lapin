@@ -111,6 +111,12 @@ export function RoofSection({ node }: { node: NodeDto }) {
           })}
         </tbody>
       </table>
+      {/* Where two roofs meet (decision 847): on by default (nothing stored); off, this roof neither cuts the others nor is cut by them. */}
+      <label className="check" title="Off: this roof neither cuts the other roofs nor is cut by them where they meet">
+        <input type="checkbox" data-testid="roof-meets-roofs" checked={node.props.meetsRoofs !== false} disabled={!node.editable}
+          onChange={(e) => void execute('architecture.updateRoof', { id: node.id, attrs: { meetsRoofs: e.target.checked ? null : false } })} />
+        Meets other roofs
+      </label>
       {Array.isArray(node.props.layers) && node.props.layers.length > 0 && (
         <p className="muted small">
           Layers: {node.props.layers.length} · {lengthText((node.props.layers as { thickness?: number }[]).reduce((s, l) => s + (l.thickness ?? 0), 0))}

@@ -1,6 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Roofs: Meets other roofs (decision 1565).
+  "Meets other roofs": "Συναντά άλλες στέγες",
+  "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Απενεργοποιημένο: αυτή η στέγη ούτε κόβει τις άλλες στέγες ούτε κόβεται από αυτές όπου συναντώνται",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Δημιουργήθηκε από το Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Το Lapin έγραψε αυτό το αρχείο: η Μετατροπή επιπέδων… συμπληρώνεται από τον χάρτη επιπέδων του, και τα GlobalId των στοιχείων διατηρούνται στο σχέδιο",

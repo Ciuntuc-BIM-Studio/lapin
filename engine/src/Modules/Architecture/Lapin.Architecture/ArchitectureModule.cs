@@ -941,6 +941,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new(RoofFalls.LayerKey, "Falls: layer", "number", Min: 0, Max: 99, ShowIf: FieldDescriptor.When(RoofFalls.LayerKey, "\u0001never")),
             new(RoofFalls.EdgeKey, "Falls: edge", "number", Min: 0, Max: 999, ShowIf: FieldDescriptor.When(RoofFalls.EdgeKey, "\u0001never")),
             new("cutPriority", "Cut priority", "number", Min: 0, Max: 100),
+            // Where two roofs meet (decisions 847, 1565): off, the roof neither cuts the other roofs nor is cut by them. Absent: on,
+            // so it has its own tick in the roof's Properties and the configurator rather than a box unticked here.
+            new(RoofJunctions.MeetsKey, "Meets other roofs", "bool", ShowIf: FieldDescriptor.When(RoofJunctions.MeetsKey, "\u0001never")),
             new("rafterSection", "Rafters and chords (cm, or mm)", "choice", Choices: Roof.RafterSections, ShowIf: Framed),
             new("rafterSpacing", "Rafter spacing", "length", Min: 0.3, Max: 2, ShowIf: Framed),
             new("webSection", "Truss webs", "choice", Choices: Roof.RafterSections, ShowIf: FramedAs("trusses")),
@@ -1892,6 +1895,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         // catalogue attrs: list replaces the roof's layers whole; [] or null goes back to the covering and its structure. Example:
         // catalogue attrs: {"layers": [{"material": "OSB", "thickness": 0.022, "role": "sheathing"}, {"material": "Mineral wool",
         // catalogue attrs: "thickness": 0.2, "role": "insulation"}, {"material": "EPDM", "thickness": 0.002, "role": "membrane"}]}.
+        // catalogue attrs: attrs.meetsRoofs false keeps the roof apart from the other roofs (it neither cuts them nor is cut by
+        // catalogue attrs: them where they meet); null (or true) meets them again, the default.
         foreach (var (k, v) in a["attrs"] as JsonObject ?? [])
         {
             if (k == "layers")

@@ -11,6 +11,9 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Roofs: Meets other roofs (decision 1565).
+  "Meets other roofs": "Susitinka su kitais stogais",
+  "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Išjungta: šis stogas nei kerpa kitų stogų, nei yra jų kerpamas ten, kur jie susitinka",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Sukurta Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Šį failą parašė Lapin: Konvertuoti sluoksnius… užpildomas pagal jo sluoksnių žemėlapį, o elementų GlobalId lieka brėžinyje",

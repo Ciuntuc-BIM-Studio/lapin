@@ -964,6 +964,13 @@ public static class Standards
         return d + 0.0;
     }
 
+    /// <summary>
+    /// Text in a drawing (y up, angles anticlockwise, as <c>PenText</c> holds them) reads left to right, and bottom to top
+    /// when it runs vertically, from the right of the drawing (ISO 129-1): an angle folded into (−90°, 90°], a vertical one
+    /// (within 1e-6°) +90° whichever way its line was drawn (decision 1565).
+    /// </summary>
+    public static double ReadableUpDeg(double deg) => -ReadableDeg(-deg) + 0.0;
+
     /// <summary>A line type's dashes on paper (mm); continuous: none.</summary>
     public static double[] DashOf(string? lineType) => Dashes.Of(lineType);
 

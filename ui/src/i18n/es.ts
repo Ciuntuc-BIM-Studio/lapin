@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Roofs: Meets other roofs (decision 1565).
+  "Meets other roofs": "Se encuentra con otras cubiertas",
+  "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Desactivado: esta cubierta ni corta las demás cubiertas ni es cortada por ellas donde se encuentran",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Hecho por Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin escribió este archivo: Convertir capas… se rellena con su mapa de capas, y los GlobalId de los elementos se conservan en el dibujo",

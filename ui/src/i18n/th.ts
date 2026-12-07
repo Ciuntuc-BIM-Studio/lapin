@@ -1,6 +1,9 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Roofs: Meets other roofs (decision 1565).
+  "Meets other roofs": "บรรจบกับหลังคาอื่น",
+  "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "ปิด: หลังคานี้ไม่ตัดหลังคาอื่นและไม่ถูกหลังคาอื่นตัด ในจุดที่บรรจบกัน",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "สร้างโดย Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin เขียนไฟล์นี้: แปลงเลเยอร์… จะถูกเติมจากแผนที่เลเยอร์ของไฟล์ และ GlobalId ขององค์ประกอบจะคงอยู่บนแบบ",

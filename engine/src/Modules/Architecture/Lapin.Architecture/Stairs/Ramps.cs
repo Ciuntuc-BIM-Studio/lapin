@@ -343,8 +343,8 @@ public static class RampMarks
                 // Beside the arrow, along the flight, reading upright.
                 var at = c.Map(place.World(fl.Start + fl.Dir * (fl.Length / 2) + fl.Left * Math.Min(0.25, fl.Width / 4)), place.Z0);
                 var d = c.Map(place.World(fl.End), place.Z0) - c.Map(place.World(fl.Start), place.Z0);
-                var angle = Math.Atan2(d.Y, d.X) * 180 / Math.PI;
-                if (angle > 90) angle -= 180; else if (angle < -90) angle += 180;
+                // A vertical flight's reads bottom to top, from the right of the drawing.
+                var angle = Lapin.Drawing.Standards.ReadableUpDeg(Math.Atan2(d.Y, d.X) * 180 / Math.PI);
                 mark.Text(new PenText(at, text, h, angle, "middle", "middle", false, style.Font), color);
             }
             if (mark.Texts.Count > 0) yield return mark;

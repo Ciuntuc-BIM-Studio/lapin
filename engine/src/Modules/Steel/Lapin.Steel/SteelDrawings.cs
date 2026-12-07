@@ -156,7 +156,7 @@ public static class SteelDrawings
             var dir = (b - a).Normalized();
             var tick = new Vec2(dir.X + dir.Perp.X, dir.Y + dir.Perp.Y).Normalized() * (1.2 * mm);
             var raw = Math.Atan2(dir.Y, dir.X) * 180 / Math.PI;
-            var angle = Lapin.Drawing.Standards.ReadableDeg(raw);
+            var angle = Lapin.Drawing.Standards.ReadableUpDeg(raw);
             // Turned to read, a value past the far end runs back from its anchor: it is anchored at its end.
             var flipped = Math.Abs(((raw - angle) % 360 + 540) % 360 - 180) > 90;
             foreach (var t in v) { var q = Q(t); mk.Line(q - tick, q + tick, "DIMENSION", 0.25, color); }
@@ -245,7 +245,7 @@ public static class SteelDrawings
             mk.Line(a, b, "DIMENSION", 0.18);
             var dir = (b - a).Normalized();
             var tick = new Vec2(dir.X + dir.Perp.X, dir.Y + dir.Perp.Y).Normalized() * (1.2 * mm);
-            var angle = Lapin.Drawing.Standards.ReadableDeg(Math.Atan2(dir.Y, dir.X) * 180 / Math.PI);
+            var angle = Lapin.Drawing.Standards.ReadableUpDeg(Math.Atan2(dir.Y, dir.X) * 180 / Math.PI);
             foreach (var (x, z) in pts) { var q = P(x, z); mk.Line(q - tick, q + tick, "DIMENSION", 0.25); }
             for (var k = 0; k + 1 < pts.Count; k++)
             {

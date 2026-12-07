@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignAngle, edgeAngle, normalizeDeg, orientationOf, planToScreen, readable, screenAxes, screenCorners, screenToPlan, turnOf, uprightText } from './orientation';
+import { alignAngle, edgeAngle, normalizeDeg, orientationOf, planToScreen, readable, readableScreenDeg, screenAxes, screenCorners, screenToPlan, turnOf, uprightText } from './orientation';
 import { resolveAim } from './cad/aim';
 
 const close = (a: number, b: number, eps = 1e-9) => expect(Math.abs(a - b)).toBeLessThan(eps);
@@ -80,5 +80,18 @@ describe('a plan view’s orientation (decision 526)', () => {
     const a = resolveAim(raw, { base, ortho: true, polar: false, snap: null, acquired: [], tol: 0.01, frame: axes });
     close(Math.atan2(a.point.y, a.point.x), Math.PI / 6, 1e-9);
     expect(screenAxes(0)).toBeNull();
+  });
+});
+
+describe('a value along a line on the screen', () => {
+  it('reads bottom to top on a vertical line drawn either way, and keeps the folding elsewhere', () => {
+    expect(readableScreenDeg(90)).toBe(-90);
+    expect(readableScreenDeg(-90)).toBe(-90);
+    expect(readableScreenDeg(90 + 1e-9)).toBeCloseTo(-90, 6);
+    expect(readableScreenDeg(0)).toBe(0);
+    expect(readableScreenDeg(180)).toBe(0);
+    expect(readableScreenDeg(89)).toBe(89);
+    expect(readableScreenDeg(91)).toBe(-89);
+    expect(readableScreenDeg(-91)).toBe(89);
   });
 });

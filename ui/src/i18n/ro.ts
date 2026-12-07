@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Roofs: Meets other roofs (decision 1565).
+  "Meets other roofs": "Se întâlnește cu alte acoperișuri",
+  "Off: this roof neither cuts the other roofs nor is cut by them where they meet": "Debifat: acest acoperiș nici nu taie celelalte acoperișuri, nici nu e tăiat de ele acolo unde se întâlnesc",
   // DXF import: a file Lapin wrote (forum topic 361, decision 1523).
   "Made by Lapin": "Făcut de Lapin",
   "Lapin wrote this file: Convert layers… is filled from its layer map, and its elements' GlobalIds are kept on the drafting": "Lapin a scris acest fișier: Convertește straturile… se completează din harta lui de straturi, iar GlobalId-urile elementelor rămân pe desen",
