@@ -958,6 +958,23 @@ fn keep_on_screen(window: &WebviewWindow) -> tauri::Result<()> {
     ))
 }
 
+/// The kernel drivers of the machine's display cards (`/sys/class/drm/card*/device/driver`), e.g. `nouveau`, `i915`.
+#[cfg(target_os = "linux")]
+fn drm_drivers() -> Vec<String> {
+    let Ok(dir) = std::fs::read_dir("/sys/class/drm") else { return Vec::new() };
+    dir.flatten()
+        .filter(|e| e.file_name().to_string_lossy().starts_with("card"))
+        .filter_map(|e| std::fs::read_link(e.path().join("device/driver")).ok())
+        .filter_map(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
+        .collect()
+}
+
+/// Whether to switch WebKitGTK's DMA-BUF renderer off: the user did not set the switch and a card runs on nouveau.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn needs_dmabuf_off(user_set: bool, drivers: &[String]) -> bool {
+    !user_set && drivers.iter().any(|d| d == "nouveau")
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let context = tauri::generate_context!();
@@ -986,6 +1003,12 @@ pub fn run() {
         let name = context.config().product_name.clone().unwrap_or_else(|| "Lapin".into());
         glib::set_prgname(Some(name.as_str()));
         glib::set_application_name(&name);
+        // WebKitGTK's DMA-BUF renderer draws the window as smeared horizontal stripes on the nouveau driver
+        // (issue #193: Quadro 600, Mesa 25.2, X11). Its own switch fixes it; it must be set before WebKit starts.
+        // Only when the user has not set it, and only on nouveau, so every other driver keeps the faster path.
+        if needs_dmabuf_off(std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_some(), &drm_drivers()) {
+            std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+        }
     }
     let engine = Arc::new(Engine::default());
     let app = tauri::Builder::default()
@@ -1041,7 +1064,7 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::{
-        secret_key_allowed,
+        needs_dmabuf_off, secret_key_allowed,
         configured_ollama_port, file_of_kind, merged_settings, ollama_port_allowed, openable, read_lines, read_settings, ready_port,
         os_release_name, safe_requested, system_info_from, wayland_nvidia_switches, write_atomic, Engine, PROJECT_FILES,
     };
@@ -1062,6 +1085,16 @@ mod tests {
             vec![("__NV_DISABLE_EXPLICIT_SYNC", "1")]
         );
         assert!(wayland_nvidia_switches(env(&[("XDG_SESSION_TYPE", "wayland"), ("LAPIN_NO_GPU_SWITCHES", "1")]), true).is_empty());
+    }
+
+    #[test]
+    fn dmabuf_renderer_goes_off_only_on_nouveau_and_only_when_the_user_left_it() {
+        let s = |v: &[&str]| v.iter().map(|d| d.to_string()).collect::<Vec<_>>();
+        assert!(needs_dmabuf_off(false, &s(&["nouveau"])));
+        assert!(needs_dmabuf_off(false, &s(&["i915", "nouveau"])));
+        assert!(!needs_dmabuf_off(true, &s(&["nouveau"])));
+        assert!(!needs_dmabuf_off(false, &s(&["i915", "amdgpu", "nvidia"])));
+        assert!(!needs_dmabuf_off(false, &[]));
     }
 
     #[test]
