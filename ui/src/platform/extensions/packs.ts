@@ -207,9 +207,17 @@ export function readParameters(bytes: Uint8Array): { names: string[]; text: stri
   return { names: (o.parameters as { name: string }[]).map((p) => p.name), text: utf8(bytes) };
 }
 
-/** A .lapinmapping: a table's columns (`kind: "table"`, its target and the headings' meanings) or a drafting layer map (`kind: "layers"`). */
-export function readMapping(bytes: Uint8Array): { kind: 'table' | 'layers'; names: string[]; text: string } {
+/**
+ * A .lapinmapping: a table's columns (`kind: "table"`, its target and the headings' meanings), a drafting layer map (`kind: "layers"`),
+ * or a DXF export's layer map or profile (`kind: "dxf-layers"`, `"dxf-profile"`, decision 1517).
+ */
+export function readMapping(bytes: Uint8Array): { kind: 'table' | 'layers' | 'dxf-layers' | 'dxf-profile'; names: string[]; text: string } {
   const o = json(bytes, 'a Lapin mapping file');
+  if (o.app === 'lapin' && (o.kind === 'dxf-layers' || o.kind === 'dxf-profile')) {
+    const item = (o.kind === 'dxf-layers' ? o.map : o.profile) as Record<string, unknown> | undefined;
+    if (!item || !text(item.id)) throw new Error(o.kind === 'dxf-layers' ? 'The file has no layer map.' : 'The file has no export profile.');
+    return { kind: o.kind, names: [text(item.name) ? (item.name as string) : (item.id as string)], text: utf8(bytes) };
+  }
   if (o.app !== 'lapin' || (o.kind !== 'table' && o.kind !== 'layers')) throw new Error('The file is not a Lapin mapping file.');
   if (typeof o.version === 'number' && o.version > 1) throw new Error('This mapping file was written by a newer Lapin: update Lapin to read it.');
   if (o.kind === 'table') {

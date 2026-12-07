@@ -23276,6 +23276,31 @@ export const scenes = [
       await t.page.keyboard.press('Escape');
     },
   },
+  {
+    // Manage → DXF export profiles (forum topic 361, decision 1517): Lapin's AIA / NCS map copied into the project, a row changed
+    // and saved (the engine keeps it), the editor with its rows and code tables.
+    id: 'dxf-standards-dialog',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      await t.tool('manage.dxfProfiles');
+      await t.page.waitForSelector('[data-dialog=dxfStandards]', { timeout: 10_000 });
+      await t.page.locator('[data-field=dxf-map-aia-ncs]').click();
+      await t.page.locator('[data-field=dxf-map-copy]').click();
+      await t.until(async () => (await t.page.locator('[data-field=dxf-map-save]').count()) > 0, 'the copy opens to edit');
+      await t.page.locator('[data-field=dxf-row-0-name]').fill('{code}-HATCH');
+      await t.page.locator('[data-field=dxf-map-save]').click();
+      await t.wait(600);
+      const list = await t.page.evaluate(async () => (await import('/src/engine/session.ts')).query('export.dxfProfiles'));
+      const own = (list?.maps ?? []).find((m) => m.id === 'aia-ncs-copy');
+      t.expect(own && !own.builtIn && own.rows?.[0]?.name === '{code}-HATCH', 'the project keeps its edited copy of the AIA / NCS map');
+      await t.page.evaluate(() => document.querySelector('[data-dialog=dxfStandards] .dialog-body')?.scrollTo(0, 0));
+      await t.wait(200);
+      await t.shot('dxf-standards-dialog', { of: '[data-dialog=dxfStandards]', pad: 0, maxHeight: 900 });
+      await t.page.locator('[data-dialog=dxfStandards] .dialog-head button[title=Close]').click();
+    },
+  },
 ];
 
 /** A one-page PDF whose page shows the lines given, in Helvetica, one under the other (text a reader can extract). */
