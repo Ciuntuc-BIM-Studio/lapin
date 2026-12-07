@@ -193,6 +193,23 @@ The browser's **Library** tab (it was called Catalog) lists the parts under the 
 
 A part nobody placed is edited on a **temporary object**, which goes when the editor closes; the part stays.
 
+## Grain, part type and the part list
+
+A part's bodies are its **boards** when you make furniture: a carcass's sides, bottom, top and back. Each board has a **grain** and a **part type**, and the part list counts them.
+
+- **Grain**: which way the wood's grain runs on the board. **Along the longest side** is what every board has until you set something else. **Vertical** runs up a standing board and front to back on a lying one (a shelf, a top); **Horizontal** runs across a standing board and across the cabinet on a lying one; a **Drawn direction** is three numbers in the part's own axes (x, y, z), laid on each board's face.
+- **Part type**: a word for what the board is (Carcass side, Shelf, Back, Door, Drawer front…). Lapin suggests a few; any word of yours is kept.
+
+Set them for one board in the Parts editor: the body's form has **Grain** and **Part type**, so every placed copy of the part has them. Set them for a placed part (or any Studio solid) in its **Board** section in Properties: its grain there goes for all its boards and wins over its part's. The section also lists its boards as Lapin measures them, length along the grain × width × thickness. A board with a grain set shows its material's texture laid along it in 3D; a board with none is drawn as it always was.
+
+![The Board section of a cabinet carcass: its grain vertical, its part type, its five boards measured](shots/woodworking-board.webp)
+
+**Studio → Parts → Part list** (and **Interior → Part list**) makes a schedule of every board of the placed parts, and of the Studio solids that are furniture or have a grain or part type of their own: its assembly (the group it stands in), part, board, part type, material, length along the grain, width and thickness in millimetres, grain, and how many. Equal boards are one row with their count, as the casework's cut list has them. The sizes are measured on each board as it is built, so a thicker panel or a board cut by a cutter lists its real size. Export it to CSV or XLSX as any schedule.
+
+![The part list: two carcasses, one with thicker panels, their boards grouped](shots/woodworking-part-list.webp)
+
+To send the boards to a CNC program, export them as STEP by property: see [STEP by property](import-export.md#step-by-property).
+
 ## Constrain part: a part's own sketches
 
 

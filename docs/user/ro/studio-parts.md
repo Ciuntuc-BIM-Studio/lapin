@@ -191,6 +191,23 @@ Fila **Bibliotecă** a browserului (se numea Catalog) listează piesele sub chip
 
 O piesă pe care n-a plasat-o nimeni se editează pe un **obiect temporar**, care dispare când se închide editorul; piesa rămâne.
 
+## Fibra lemnului, tipul piesei și lista de piese
+
+Corpurile unei piese sunt **plăcile** ei când faci mobilier: lateralele, fundul, capacul și spatele unui corp. Fiecare placă are o **fibră** și un **tip de piesă**, iar lista de piese le numără.
+
+- **Fibra lemnului**: încotro merge fibra pe placă. **În lungul laturii celei mai lungi** e ce are orice placă până pui altceva. **Vertical** merge în sus pe o placă în picioare și din față în spate pe una culcată (un raft, un blat); **Orizontal** merge de-a curmezișul unei plăci în picioare și de-a lungul corpului pe una culcată; o **Direcție desenată** e formată din trei numere în axele proprii ale piesei (x, y, z), așezată pe fața fiecărei plăci.
+- **Tipul piesei**: un cuvânt pentru ce e placa (Lateral, Raft, Spate, Ușă, Front de sertar…). Lapin sugerează câteva; orice cuvânt al tău rămâne.
+
+Le pui pentru o placă în Editorul de piese: formularul corpului are **Fibra lemnului** și **Tipul piesei**, așa că orice copie plasată a piesei le are. Le pui pentru o piesă plasată (sau pentru orice solid Studio) în secțiunea ei **Placă** din Proprietăți: fibra de acolo e pentru toate plăcile ei și are întâietate față de a piesei. Secțiunea listează și plăcile așa cum le măsoară Lapin, lungimea în lungul fibrei × lățimea × grosimea. O placă cu fibra dată își arată textura materialului așezată în lungul ei în 3D; una fără se desenează ca întotdeauna.
+
+![Secțiunea Placă a unui corp de dulap: fibra verticală, tipul piesei, cele cinci plăci măsurate](shots/woodworking-board.webp)
+
+**Studio → Piese → Listă de piese** (și **Interior → Listă de piese**) face un extras cu fiecare placă a pieselor plasate și a solidelor Studio care sunt mobilier sau au o fibră ori un tip de piesă al lor: ansamblul (grupul în care stă), piesa, placa, tipul piesei, materialul, lungimea în lungul fibrei, lățimea și grosimea în milimetri, fibra și câte sunt. Plăcile egale sunt un singur rând cu numărul lor, ca în lista de debitare a mobilierului. Dimensiunile sunt măsurate pe fiecare placă așa cum e construită, așa că un panou mai gros sau o placă tăiată de un decupaj apare cu dimensiunea ei reală. Îl exporți în CSV sau XLSX ca pe orice extras.
+
+![Lista de piese: două corpuri, unul cu panouri mai groase, plăcile lor grupate](shots/woodworking-part-list.webp)
+
+Ca să trimiți plăcile la un program CNC, exportă-le ca STEP după proprietăți: vezi [STEP după proprietăți](import-export.md#step-dupa-proprietati).
+
 ## Constrânge piesa: schițele proprii ale piesei
 
 O piesă ale cărei corpuri sunt scrise ca colțuri (`[W, D]`, `[W - L, L]`…) poate deveni o piesă cu **schițe proprii**. În navigator apasă **Constrânge piesa**, sub Corpuri. Conturul fiecărui corp devine o schiță pe planul lui, fiecare colț ținut de cote orizontale și verticale care poartă aceleași formule, așa că piesa își păstrează exact forma și volumul. Navigatorul listează apoi schițele, cu cât de libere sunt, iar butonul dispare. Este un singur pas de anulare.

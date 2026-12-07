@@ -20,6 +20,19 @@ The export asks for the schema (**IFC4**, read everywhere, or **IFC4X3**), the d
 
 **STEP** in the same dialog writes the bodies as solids for CAD programs (FreeCAD, Inventor, SolidWorks, Fusion): an AP214 file in millimetres, each element a part of its own named after it, in its colour, on its exact surfaces where Lapin knows them (as above) and on the planes of its facets otherwise. The kinds, storeys and what the 3D view hides are chosen as for IFC.
 
+### STEP by property
+
+Many woodworkers send STEP to their CNC programs one material and thickness at a time. With **STEP** chosen, the dialog offers:
+
+- **Boards: each board a part of its own**: each body of a placed part (the part list's rows) a part of the file, named after its part and board, instead of each element one part with all its bodies.
+- **Placed**: **as in the model** (the default: where they stand, on their exact surfaces) or **laid flat, side by side**: each board flat at the origin, its grain along X and its thickness up, in a row 50 mm apart, as a nesting program wants them (written by their facets).
+- **Only**: conditions each board must hold: its **Material**, **Thickness**, **Length** and **Width** (in millimetres), **Part type**, **Grain**, **Part**, **Board** or **Assembly**, or **Another field…** of its element (a parameter, a property such as `Pset_….Name`). **Add a condition** adds one; all must hold.
+- **One file per**: **Material**, **Thickness**, **Part type**, **Assembly** or another field typed: a file for each combination of their values, named after them (`House_Oak_18.step`, `House_MDF_8.step`), with names any system accepts. On the desktop you choose a folder and the files go into it; in a browser they come as one zip.
+
+Nothing of this chosen, the STEP export is as it always was. Grain and part types are set as [Grain, part type and the part list](studio-parts.md#grain-part-type-and-the-part-list) shows.
+
+![STEP by property: each board laid flat, only the 18 mm boards, one file per material](shots/export-step-boards.webp)
+
 Beams, columns and steel members are written by their parametric profile, named, with its mechanical values ([Profile libraries](profiles.md)).
 
 **Import IFC…** reads another program's IFC. Before anything comes in, Lapin reads the file and shows what it holds: its elements by discipline (architecture, structure, MEP, furniture and equipment, site), each discipline by kind with how many there are, and its storeys with how many elements stand on each. Untick what you do not need, for example MEP and furniture when you work on the structure, or keep only the storeys you work on. **How** brings the elements recognised as Lapin elements, all of them as references, or linked. While the file is read and imported, Lapin shows what it is doing and how far along it is; a large file takes a while.

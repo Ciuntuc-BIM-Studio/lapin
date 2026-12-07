@@ -21948,6 +21948,62 @@ export const scenes = [
     },
   },
   {
+    // Woodworking, stage S1 (decision 1570, docs/plan-woodworking.md): two cabinet carcasses from the Library, one with thicker panels;
+    // the carcass's Board section with its grain set vertical and a part type; Studio → Parts → Part list, the boards grouped with their
+    // length along the grain; the STEP export by property (each board a part, laid flat, only 18 mm, one file per thickness).
+    id: 'woodworking',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.ui({ selection: null, selected: [], keyPlan: false });
+      const part = (await t.cmd('studio.addBuiltinPart', { key: 'cabinet-carcass' }))?.ids?.[0];
+      t.expect(part, "the Library's carcass is in the project");
+      const storey = (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey');
+      const a = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey.id, at: [1, 1] }))?.id;
+      const b = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey.id, at: [2, 1] }))?.id;
+      await t.cmd('studio.setPartValues', { ids: [b], values: { T: 0.025 } });
+      // The first carcass: its grain vertical, its part type, in its Board section.
+      await t.cmd('studio.setBoard', { ids: [a], grain: 'vertical', partType: 'Carcass' });
+      await t.ui({ view: '3d', selection: a, selected: [a] });
+      const section = page.locator('[data-section=board]');
+      await section.waitFor({ timeout: 15_000 });
+      t.expect(await section.locator('[data-field=board-grain]').inputValue() === 'vertical', 'the Board section shows the grain set');
+      await t.until(async () => (await section.locator('[data-board]').count()) === 5, "the Board section lists the carcass's five boards");
+      t.expect((await section.locator('[data-board="Bottom"]').innerText()).includes('552'), "a lying board's vertical grain runs front to back: the bottom is 552 long");
+      await section.scrollIntoViewIfNeeded();
+      await t.wait(800);
+      await t.shot('woodworking-board', { of: '[data-section=board]', pad: 10 });
+      // Studio → Parts → Part list: a schedule of the boards.
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('studio.partList');
+      await t.wait(1200);
+      const schedule = (await t.nodes()).find((n) => n.type === 'LapinSchedule' && n.name === 'Part list');
+      t.expect(schedule, 'Part list makes a schedule');
+      await t.ui({ view: 'schedule', scheduleId: schedule.id });
+      await t.wait(1500);
+      t.expect(await page.locator('[data-testid=schedule] text', { hasText: 'Thickness (mm)' }).count() >= 1, 'the part list has its columns');
+      await t.shot('woodworking-part-list', { of: '.schedule-pane', pad: 0 });
+      // STEP by property: each board a part, laid flat, only 18 mm, one file per thickness.
+      await t.ui({ view: '3d' });
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await page.getByRole('menuitem', { name: 'Export IFC, Fragments or BOS…' }).click();
+      const dialog = page.locator('[aria-label="Export IFC, Fragments or BOS"]');
+      await dialog.locator('[data-discipline]').first().waitFor({ timeout: 20_000 });
+      await dialog.locator('[data-testid=export-step]').check();
+      await dialog.locator('[data-testid=step-layout]').selectOption('flat');
+      await dialog.locator('[data-testid=step-add-condition]').click();
+      await dialog.locator('[data-testid=step-condition] input[aria-label=Value]').fill('18');
+      await dialog.locator('[data-testid=step-group] label', { hasText: 'Material' }).locator('input').check();
+      await t.wait(600);
+      await t.shot('export-step-boards', { of: '[aria-label="Export IFC, Fragments or BOS"]', pad: 0 });
+      const out = await t.call('project.exportStep', { where: [{ field: 'Thickness', op: '=', value: '18' }], groupBy: ['Thickness'], boards: true, layout: 'flat' });
+      t.expect((out?.files ?? []).length === 1 && out.files[0].solids === 4, 'only the four 18 mm boards of the first carcass go, in one file');
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+    },
+  },
+  {
     // Special shapes in the Parts editor (decision 1104, docs/plan-part-shapes.md): a closed Spline outline, one of its points dimensioned,
     // extruded; an extrusion with Taper and Twist under More; a sweep that rises (a spiral); the Free form tool, its cage and a formula.
     id: 'parts-shapes',

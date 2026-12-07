@@ -30,6 +30,19 @@ Exportul întreabă schema (**IFC4**, citit peste tot, sau **IFC4X3**), detaliul
 
 **STEP**, din același dialog, scrie corpurile ca solide pentru programe CAD (FreeCAD, Inventor, SolidWorks, Fusion): un fișier AP214 în milimetri, fiecare element o piesă a lui cu numele lui, în culoarea lui, pe suprafețele lui exacte unde Lapin le știe (ca mai sus) și pe planele fațetelor lui în rest. Tipurile, nivelurile și ce ascunde vederea 3D se aleg ca la IFC.
 
+### STEP după proprietăți
+
+Mulți tâmplari trimit STEP la programele lor CNC câte un material și o grosime pe rând. Cu **STEP** ales, dialogul oferă:
+
+- **Plăci: fiecare placă o piesă proprie**: fiecare corp al unei piese plasate (rândurile listei de piese) e o piesă a fișierului, cu numele piesei și al plăcii, în loc ca fiecare element să fie o piesă cu toate corpurile lui.
+- **Așezat**: **ca în model** (implicit: unde stau, pe suprafețele lor exacte) sau **culcate, una lângă alta**: fiecare placă culcată în origine, cu fibra pe X și grosimea în sus, într-un rând la 50 mm una de alta, cum le vrea un program de nesting (scrise prin fațetele lor).
+- **Doar**: condițiile pe care trebuie să le îndeplinească fiecare placă: **Material**, **Grosime**, **Lungime** și **Lățime** (în milimetri), **Tipul piesei**, **Fibra lemnului**, **Piesă**, **Placă** sau **Ansamblu**, ori **Alt câmp…** al elementului ei (un parametru, o proprietate ca `Pset_….Name`). **Adaugă o condiție** mai pune una; toate trebuie îndeplinite.
+- **Un fișier pentru fiecare**: **Material**, **Grosime**, **Tipul piesei**, **Ansamblu** sau alt câmp scris: câte un fișier pentru fiecare combinație de valori, numit după ele (`Casa_Stejar_18.step`, `Casa_MDF_8.step`), cu nume pe care le acceptă orice sistem. Pe desktop alegi un dosar și fișierele merg în el; în browser vin într-un singur zip.
+
+Fără nimic din acestea, exportul STEP e ca întotdeauna. Fibra și tipurile de piesă se pun cum arată [Fibra lemnului, tipul piesei și lista de piese](studio-parts.md#fibra-lemnului-tipul-piesei-si-lista-de-piese).
+
+![STEP după proprietăți: fiecare placă culcată, doar plăcile de 18 mm, un fișier pentru fiecare material](shots/export-step-boards.webp)
+
 ![Exportă IFC](shots/export-ifc.webp)
 
 Grinzile, stâlpii și barele metalice se scriu prin profilul lor parametric, cu nume și cu valorile mecanice ([Biblioteci de profile](profiles.md)).
