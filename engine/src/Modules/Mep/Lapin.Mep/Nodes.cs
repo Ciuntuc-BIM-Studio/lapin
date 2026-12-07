@@ -117,7 +117,27 @@ public static class Nodes
         o.Add(new PlanItem("hit", true, box));
         var up = !role.IsRise || RiseTop(m, e) > ToWorld(m, e, role, Vec3.Zero).Z;
         var choice = MepSymbols.For(m, MepSymbols.KeyOf(role, !up));
-        var drawn = SymbolItems(m, role, choice, size, P, up, e.Num("rotation"));
+        // A device on a wall's face (decision 1502): its symbol touches the face and opens into the room, sized on paper round
+        // the point on the face, so 1:50 and 1:100 both draw it against the wall. Lapin's drawing is laid with its back (the
+        // side towards local +y) on the face (a switch's turned so its lever points into the room); a symbol of the user's own
+        // has its insertion point on the face and its +y into the room.
+        var symbolAt = P;
+        var anchor = Position(e);
+        if (HostedDevices.IsHosted(e) && HostedDevices.OnWall(e))
+        {
+            var off = size.Y / 2 + e.Num(HostedDevices.FaceOffsetKey);
+            if (choice.Def != null) symbolAt = (x, y) => P(x, off - y);
+            else
+            {
+                var flip = choice.Coded == "switch";
+                double Y(double y) => flip ? -y : y;
+                var local = SymbolItems(m, role, choice, size, (x, y) => new Vec2(x, Y(y)), up, 0).SelectMany(i => i.Points).ToList();
+                var back = local.Count > 0 ? local.Max(q => q.Y) : 0;
+                symbolAt = (x, y) => P(x, off + Y(y) - back);
+            }
+            anchor = P(0, off);
+        }
+        var drawn = SymbolItems(m, role, choice, size, symbolAt, up, e.Num("rotation"));
         o.AddRange(drawn);
         // A drawn symbol larger than the role's box is picked where it draws.
         if (choice.Def != null && drawn.SelectMany(i => i.Points).ToList() is { Count: > 0 } all)
@@ -130,7 +150,7 @@ public static class Nodes
             if (Math.Abs(p.Dir.Z) < 0.9) o.Add(new PlanItem("symbol", false, [p.At.Xy, p.At.Xy + p.Dir.Xy * 0.06]));
         // Sized on paper as a text is, so 1:50 and 1:100 print it the same size (its ticks with it), unless the role's symbol is
         // its body's real outline (a boiler, a radiator's length, a tank): drawn as at 1:50 round the node's point.
-        if (choice.Paper) for (var i = 0; i < o.Count; i++) o[i] = o[i] with { Paper = new PaperAnchor(Position(e), SymbolScale) };
+        if (choice.Paper) for (var i = 0; i < o.Count; i++) o[i] = o[i] with { Paper = new PaperAnchor(anchor, SymbolScale) };
         // In its system's colour, drawn whole wherever it is mounted (an MEP plan's symbols: their heights are for the tags).
         var system = m.Get(e.Str("systemId") ?? "") is { Class: Systems.Class } sys ? sys : null;
         var look = (system != null ? Systems.StyleOf(system) : SystemStyle.For(role.Ports.FirstOrDefault()?.Service ?? Services.Heating)).Line;
@@ -139,6 +159,8 @@ public static class Nodes
             if (o[i].Kind != "hit") o[i] = o[i] with { Style = spec };
         // What a detector or a hydrant covers, a circle round it, pale and thin: a "reach", never picked, boxed or framed; drawn
         // in a view as its coverage setting says (MepPlanInView: on the selected devices only, by default).
+        // A switch's leg: dashed arcs to the lights it switches, its letter by each (decision 1504).
+        if (SwitchLegs.LightsOf(e).Count > 0) o.AddRange(SwitchLegs.Plan(m, e, look.Color));
         if (Coverage(e, role) is > 0 and var reach) o.Add(new PlanItem("reach", true, [.. Chords.Ring(new Vec2(0, 0), reach).Select(q => P(q.X, q.Y))], Style: new(1, Pale(look.Color), null)));
         return o;
     }
@@ -441,6 +463,8 @@ public static class Nodes
         new("consumption", "Consumption", "number", Min: 0), new("flue", "Appliance type (flue)", "choice", Choices: ["A", "B", "C"]),
         new("placement", "Placement", "choice", Choices: ["indoor", "outdoor", "buried"]), new("capacity", "Capacity (L)", "number", Min: 0),
         new("coverage", "Coverage radius", "length", Min: 0), new("hoseLength", "Hose length", "length", Min: 0), new("jetLength", "Compact jet", "length", Min: 0),
+        // A hosted device's host and where it is on it (decision 1500).
+        .. HostedDevices.Fields,
     ];
 
     public static string Label(string cls) => Roles.All.First(x => x.IfcClass == cls).Label;

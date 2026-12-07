@@ -27,6 +27,32 @@ public sealed class MepEquipmentSchedule : IScheduleSource
             DerivedFields.Add(cls, new("mepDuty", "MEP: duty", (m, n) => System(m, n) != null && Duty(n) > 0 ? Duty(n).ToString("0.##", CultureInfo.InvariantCulture) : null));
             DerivedFields.Add(cls, new("mepDutyUnit", "MEP: duty's unit", (m, n) => System(m, n) != null && Duty(n) > 0 ? Nodes.RoleOf(n)?.DutyUnit : null));
         }
+        // Hosted devices (decision 1506): what each is mounted on, at what height from what, and the switch leg it is in.
+        foreach (var cls in Nodes.Classes)
+        {
+            DerivedFields.Add(cls, new("mepHost", "MEP: mounted on", (m, n) => HostedDevices.IsHosted(n) ? m.Get(n.Str(HostedDevices.HostKey)!)?.Name : null));
+            DerivedFields.Add(cls, new("mepMount", "MEP: mounting height", (m, n) => HostedDevices.IsHosted(n) && Nodes.RoleOf(n) is { } role ? MountText(n, role) : null));
+            DerivedFields.Add(cls, new("mepSwitchLeg", "MEP: switch leg", (m, n) => SwitchLegs.IsSwitch(n) ? n.Str(SwitchLegs.LetterKey)
+                : SwitchLegs.IsLight(n) ? string.Join(", ", Nodes.All(m).Where(x => SwitchLegs.LightsOf(x).Contains(n.Id)).Select(x => x.Str(SwitchLegs.LetterKey)).OfType<string>().Distinct().Order()) is { Length: > 0 } t ? t : null : null));
+        }
+        string[] devices = ["IfcOutlet", "IfcSwitchingDevice", "IfcLightFixture"];
+        r.Service(ShippedScheduleTemplate.Of("mep-devices", "Lights, switches and outlets", "mep-devices", new JsonObject
+        {
+            ["filter"] = new JsonObject { ["classes"] = new JsonArray([.. devices.Select(c => (JsonNode)c)]) },
+            ["sort"] = new JsonArray("mepRole", "storey.name", "name"), ["totals"] = "always",
+            ["columns"] = JsonNode.Parse("""
+                [
+                  { "field": "mepRole", "heading": "Device", "aggregate": "first" },
+                  { "field": "name", "heading": "Name", "aggregate": "first" },
+                  { "field": "storey.name", "heading": "Storey", "aggregate": "first" },
+                  { "field": "room.name", "heading": "Room", "aggregate": "first" },
+                  { "field": "mepHost", "heading": "Mounted on", "aggregate": "first" },
+                  { "field": "mepMount", "heading": "Height", "aggregate": "first" },
+                  { "field": "mepSwitchLeg", "heading": "Switch leg", "aggregate": "first" },
+                  { "field": "mepDuty", "heading": "Load", "aggregate": "rows" }
+                ]
+                """),
+        }.ToJsonString()));
         r.Service(ShippedScheduleTemplate.Of("mep-equipment", "MEP equipment schedule", "mep-equipment", new JsonObject
         {
             ["filter"] = new JsonObject
@@ -46,6 +72,18 @@ public sealed class MepEquipmentSchedule : IScheduleSource
                 ]
                 """),
         }.ToJsonString()));
+    }
+
+    /// <summary>A hosted device's height as a drawing says it: „1.10 FFL” (from the finished floor), „1.10 SSL” (the storey's level), „0.50 under” a ceiling, „0.00 on” a floor.</summary>
+    public static string MountText(Entity n, Role role)
+    {
+        var mount = HostedDevices.Mount(n, role).ToString("0.00", CultureInfo.InvariantCulture);
+        return n.Str(HostedDevices.FaceKey) switch
+        {
+            "under" => $"{mount} under",
+            "top" => $"{mount} on",
+            _ => $"{mount} {(n.Str(HostedDevices.FromKey) == "level" ? "SSL" : "FFL")}",
+        };
     }
 
     public ScheduleGrid Grid(IQueryContext q)

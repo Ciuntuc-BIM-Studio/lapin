@@ -7905,6 +7905,67 @@ export const scenes = [
     },
   },
   {
+    // Hosted devices (forum topic 329, decisions 1500–1507): a switch by the door and outlets on the wall faces, lights under the
+    // living room's ceiling, all placed with the Device tool; a switch leg drawn with Switch lights; the inner wall moved and its
+    // outlet following it; the switch's properties.
+    id: 'mep-devices',
+    touches: ['mep', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey, walls } = await house(t, { roof: false });
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 3, y: 4, name: 'Living' });
+      await t.cmd('architecture.addCeiling', { storeyId: storey, x: 3, y: 4 });
+      await t.button('MEP', { exact: true });
+      await t.ui({ keyPlan: false });
+      await t.fit();
+      await t.wait(600);
+      const click = async (x, y) => { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(700); };
+      await t.tool('mep.device');
+      await t.wait(400);
+      const role = async (r) => { await t.page.locator('[data-testid=mep-device-role]').selectOption(r); await t.wait(200); };
+      await role('switch');
+      await click(4.3, 0.4);
+      await role('outlet');
+      await click(1.5, 7.6);
+      await click(6.6, 4);
+      await role('light');
+      await click(2, 3);
+      await click(5, 5);
+      await t.keys('Escape');
+      const devices = async () => (await t.nodes()).filter((n) => ['IfcSwitchingDevice', 'IfcOutlet', 'IfcLightFixture'].includes(n.type));
+      const all = await devices();
+      const sw = all.find((n) => n.type === 'IfcSwitchingDevice');
+      const lights = all.filter((n) => n.type === 'IfcLightFixture');
+      const inner = all.find((n) => n.type === 'IfcOutlet' && n.props.host === walls.inner);
+      t.expect(all.length === 5 && all.every((n) => typeof n.props.host === 'string'), `five devices, each on a host (${all.map((n) => `${n.type}:${n.props.host}`).join(', ')})`);
+      t.expect(lights.every((n) => n.props.hostFace === 'under'), 'the lights hang under the ceiling');
+      t.expect(!!inner, 'an outlet is on the inner wall');
+      // The switch leg: the switch, then its two lights.
+      await t.tool('mep.switchLights');
+      await t.wait(300);
+      await click(sw.props.x, sw.props.y);
+      for (const l of lights) await click(l.props.x, l.props.y);
+      await t.keys('Escape');
+      const leg = (await t.nodes()).find((n) => n.id === sw.id);
+      t.expect(Array.isArray(leg.props.lights) && leg.props.lights.length === 2, `the switch switches both lights (${JSON.stringify(leg.props.lights)})`);
+      await t.ui({ selection: null, selected: [], keyPlan: false });
+      await t.fit();
+      await t.wait(1200);
+      await t.shot('mep-devices-plan', { of: '[data-testid=plan]', pad: 0 });
+      // The inner wall moved half a metre: its outlet goes with it.
+      const before = inner.props.x;
+      await t.cmd('element.transform', { ids: [walls.inner], op: 'move', by: [0.5, 0] });
+      const after = (await t.nodes()).find((n) => n.id === inner.id);
+      t.expect(Math.abs(after.props.x - before - 0.5) < 1e-6, `the outlet follows its wall (${before} → ${after.props.x})`);
+      await t.cmd('element.transform', { ids: [walls.inner], op: 'move', by: [-0.5, 0] });
+      await select(t, sw.id);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-mep-host]').count() === 1, 'the switch shows what it is mounted on');
+      t.expect(await t.page.locator('[data-mep-switch-leg]').count() === 1, 'the switch shows its leg');
+      await t.ui({ selection: null, selected: [], keyPlan: true });
+    },
+  },
+  {
     id: 'structure',
     async run(t) {
       await t.fresh();

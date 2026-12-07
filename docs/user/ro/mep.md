@@ -77,6 +77,20 @@ Fiecare nod are un **rol**: centrală, radiator, distribuitor, apometru, lavoar,
 
 Un **corp de iluminat** pus de acum luminează vederile 3D Mediu și Realist, 1000 lm la 3500 K de sub el; secțiunea lui **Corp de iluminat** îi stabilește lumenii, temperatura de culoare, felul (punct, spot, panou) și distribuția, inclusiv un fișier IES. Vezi [Lumini și noaptea](views.md#lumini-și-noaptea).
 
+## Corpuri de iluminat, întrerupătoare și prize
+
+Un corp de iluminat, un întrerupător, o priză, o gură de refulare, un sprinkler sau un detector pot sta **pe o gazdă**: fața unui perete, un tavan sau o placă. **Instalații → Aparate → Aparat** (DV) așază unul dintr-un clic: în bara lui alegi ce așază, **Gazda** (Auto pune un corp de iluminat, un terminal sau un detector sub tavanul de deasupra clicului, iar orice alt aparat pe fața de perete cea mai apropiată de clic, până la 0,6 m), **Înălțimea** și **Doză îngropată** pentru o doză tăiată în peretele din spate. Fără gazdă acolo, stă liber.
+
+![Un întrerupător lângă ușă și prize pe fețele pereților, două corpuri de iluminat sub tavanul livingului, circuitul de comandă al întrerupătorului desenat până la ele](shots/mep-devices-plan.webp)
+
+Un aparat pe perete își ține spatele pe față și fața spre cameră, la **înălțimea de montaj**: până la centrul lui, peste pardoseala finită a camerei în care se află (prizele la 0,30 m, întrerupătoarele la 1,10 m implicit; **Înălțime de la** o poate măsura de la cota nivelului, **Înălțime până la** până la baza lui). Sub un tavan stă lipit de fața lui de jos, sau atârnă cât spune înălțimea de montaj (o pendulă). Își urmează gazda: muți sau rotești peretele și merge cu el, îngroși peretele și rămâne pe față, împarți peretele și rămâne pe partea lui, scurtezi peretele și rămâne unde e. Muți aparatul însuși și alunecă de-a lungul peretelui; îl urci sau cobori și i se schimbă înălțimea de montaj. Ștergi gazda și aparatul rămâne unde era, fără gazdă.
+
+Pe plan, simbolul unui aparat de perete atinge fața și se deschide spre cameră, de aceeași mărime pe hârtie la orice scară. Un plan de tavan reflectat arată corpurile de iluminat și terminalele de sub tavan și întrerupătoarele care le comandă, nu și prizele.
+
+**Comandă corpuri de iluminat** (SL) desenează un **circuit de comandă**: dai clic pe un întrerupător, apoi pe corpurile de iluminat pe care le comandă (Esc încheie). Planul desenează un arc punctat de la întrerupător la cel mai apropiat corp, apoi de la corp la corp, cu litera circuitului lângă fiecare; muți un corp și arcul lui îl urmează. În Proprietăți un aparat arată pe ce e **montat** (Schimbă partea, Desprinde de gazdă, sau Alege gazda când n-are) iar un întrerupător circuitul lui (Scoate din comandă).
+
+**Extrase → Corpuri de iluminat, întrerupătoare și prize** dă fiecare aparat cu camera lui, pe ce e montat, înălțimea („1.10 FFL”) și circuitul de comandă. În IFC un aparat își păstrează clasa (IfcOutlet, IfcSwitchingDevice, IfcLightFixture…), spune pe ce e montat printr-un IfcRelConnectsElements numit „Mounted on”, iar fiecare circuit de comandă e un IfcDistributionCircuit de tip LIGHTING care grupează întrerupătorul și corpurile lui; un fișier Lapin citit înapoi își are aparatele din nou pe gazde.
+
 ## Sisteme
 
 **Sisteme…** arată sistemele proiectului și valorile implicite ale celui curent: dimensiunea, planul și cota fiecărui plan, panta (canalizare), dacă traseele se desenează în pereche (încălzire: tur și retur) și la ce distanță, materialul și izolația. Schimbă o valoare implicită și fiecare nod și traseu fără o valoare proprie urmează.

@@ -47,6 +47,7 @@ import { useCarrierPrefs } from './carriers/carriers';
 import { CarrierSection } from './carriers/CarrierSection';
 import { CLASS as CARRIER_CLASS, carrierPoints } from './carriers/carriers';
 import { CoverageOverlay, mepLegend, tagSystem } from './planGraphics';
+import { device, switchLights } from './devices';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const SystemsDialog = lazyPart(() => import('./SystemsDialog').then((m) => m.SystemsDialog), { title: 'Systems' });
@@ -218,7 +219,9 @@ const run: ToolDef = {
 
 /** The class fields a run and a node have (one class may hold both: a stack is an IfcPipeSegment). */
 const RUN_FIELDS = ['size', 'height', 'elevation', 'plane', 'pair', 'separation', 'slope', 'material', 'cover', 'warningTape'];
-const NODE_FIELDS = ['role', 'x', 'y', 'rotation', 'elevation', 'width', 'depth', 'height', 'duty', 'toElevation', 'consumption', 'flue', 'placement', 'capacity', 'coverage', 'hoseLength', 'jetLength'];
+const NODE_FIELDS = ['role', 'x', 'y', 'rotation', 'elevation', 'width', 'depth', 'height', 'duty', 'toElevation', 'consumption', 'flue', 'placement', 'capacity', 'coverage', 'hoseLength', 'jetLength',
+  // A hosted device's place on its host (decision 1500).
+  'hostFace', 'along', 'faceOffset', 'mount', 'mountFrom', 'mountAt', 'recess', 'recessDepth'];
 
 /** Connect: a run (its end nearer the click), then the node or run it joins. */
 const connect: ToolDef = {
@@ -468,6 +471,7 @@ const closeLoop: ToolDef = {
 };
 const equipmentSchedule = schedule('mep.scheduleEquipment', 'Equipment list', 'mep-equipment');
 const runSchedule = schedule('mep.scheduleRuns', 'Run list', 'mep-runs');
+const deviceSchedule = schedule('mep.scheduleDevices', 'Lights, switches and outlets', 'mep-devices');
 
 /** A node: its point to move, a handle 0.6 m out along its rotation to turn it. */
 function nodeGrips(node: NodeDto): Grip[] {
@@ -546,7 +550,7 @@ const mep: LapinModule = {
         label: 'System',
         tools: [pulldownTool('mep.more.newSystem', 'New system', Workflow, newSystems), edit],
         small: [systems, symbolSets, mepPlan, openPorts, tagSystem, mepLegend,
-          pulldownTool('mep.more.schedules', 'Schedules', ListOrdered, [equipmentSchedule, runSchedule, gasSchedule, fireSchedule, carrierSchedule, fanSchedule, fanRoomCheck])],
+          pulldownTool('mep.more.schedules', 'Schedules', ListOrdered, [equipmentSchedule, deviceSchedule, runSchedule, gasSchedule, fireSchedule, carrierSchedule, fanSchedule, fanRoomCheck])],
       },
       {
         label: 'Runs',
@@ -554,6 +558,12 @@ const mep: LapinModule = {
         small: [connect, disconnect, addHandle, detour, redraw,
           // The fire alarm's loop, and what runs in the street to the building (gas mains, the service connection).
           closeLoop, pulldownTool('mep.more.street', 'Street', Route, [gasMain, gasMainDrawn, serviceConnection])],
+      },
+      // Lights, switches and outlets on walls and ceilings, and the switch legs (forum topic 329).
+      {
+        label: 'Devices',
+        tools: [device],
+        small: [switchLights],
       },
       // Cable trays, ladders, trunking and conduit (report #147); exhaust fans and ventilators (report #55), configured by type.
       {

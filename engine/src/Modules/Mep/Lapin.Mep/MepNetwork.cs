@@ -57,7 +57,10 @@ public sealed class MepNetwork : IIfcNetwork
 
     public IEnumerable<IfcSystemGroup> Systems(IModelView m) =>
         Lapin.Mep.Systems.All(m).Select(s => new IfcSystemGroup(s.Id, s.Name, SystemTypeOf(Lapin.Mep.Systems.Service(s)),
-            [.. Nodes.Of(m, s.Id).Select(n => n.Id), .. Runs.Of(m, s.Id).Select(r => r.Id)]));
+            [.. Nodes.Of(m, s.Id).Select(n => n.Id), .. Runs.Of(m, s.Id).Select(r => r.Id)]))
+        // A switch's leg (decision 1504): an IfcDistributionCircuit LIGHTING grouping the switch and the lights it switches.
+        .Concat(Nodes.All(m).Where(n => SwitchLegs.IsSwitch(n) && SwitchLegs.LightsOf(n).Count > 0).Select(n => new IfcSystemGroup(
+            n.Id + "/leg", $"{n.Name} ({n.Str(SwitchLegs.LetterKey)})", "LIGHTING", [n.Id, .. SwitchLegs.LightsOf(n).Where(l => m.Get(l) != null)], "IFCDISTRIBUTIONCIRCUIT")));
 
     static string FlowOf(Flow flow) => flow switch { Flow.In => "SINK", Flow.Out => "SOURCE", _ => "SOURCEANDSINK" };
 

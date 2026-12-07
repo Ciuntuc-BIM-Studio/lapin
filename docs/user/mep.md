@@ -77,6 +77,20 @@ In the properties panel a node shows its system, its role and its ports (open or
 
 A **light** placed now lights the Medium and Realistic 3D views, 1000 lm at 3500 K out of its underside; its **Light** section sets its lumens, colour temperature, kind (point, spot, panel) and distribution, an IES file among them. See [Lights and the night](views.md#lights-and-the-night).
 
+## Lights, switches and outlets
+
+A light, a switch, an outlet, a diffuser, a sprinkler or a detector can sit **on a host**: a wall's face, a ceiling, or a floor. **MEP → Devices → Device** (DV) places one with a click: in its bar choose what it places, its **Host** (Auto puts a light, a terminal or a detector under the ceiling over the click, and any other device on the wall face nearest the click, within 0.6 m), its **Height**, and **Flush box** for a box cut into the wall behind it. With no host there, it stands free.
+
+![A switch by the door and outlets on the walls' faces, two lights under the living room's ceiling, the switch's leg drawn to them](shots/mep-devices-plan.webp)
+
+A device on a wall keeps its back on the face and its front to the room, at its **mounting height**: to its centre over the finished floor of the room it is in (outlets 0.30 m, switches 1.10 m by default; **Height from** can make it the storey's level, **Height to** its bottom). Under a ceiling it hangs against the ceiling's underside, or as far under it as its mounting height says (a pendant). It follows its host: move or turn the wall and it goes with it, make the wall thicker and it stays on its face, split the wall and it stays on its part, trim the wall and it stays where it is. Move the device itself and it slides along its wall; move it up or down and its mounting height changes. Delete the host and the device stays where it was, unhosted.
+
+On the plan a wall device's symbol touches the face and opens into the room, the same size on paper at every scale. A reflected ceiling plan shows the lights and terminals under the ceiling and the switches that switch them, not the outlets.
+
+**Switch lights** (SL) draws a **switch leg**: click a switch, then the lights it switches (Esc ends). The plan draws a dashed arc from the switch to the nearest light, then from light to light, with the leg's letter by each; move a light and its arc follows. In Properties a device shows what it is **mounted on** (Flip side, Unhost, or Pick host when it has none) and a switch its leg (Unswitch).
+
+**Schedules → Lights, switches and outlets** lists every device with its room, what it is mounted on, its height ("1.10 FFL") and its switch leg. In IFC a device keeps its class (IfcOutlet, IfcSwitchingDevice, IfcLightFixture…), says what it is mounted on with an IfcRelConnectsElements named "Mounted on", and each switch leg is an IfcDistributionCircuit of type LIGHTING grouping the switch and its lights; a Lapin file read back has its devices hosted again.
+
 ## Systems
 
 **Systems…** lists the systems of the project and the defaults of the current one: the size, the plane and the elevations of each plane, the slope (drainage), whether runs are drawn as a pair (heating: supply and return) and how far apart, the material and the insulation. Change a default and every node and run without a value of its own follows.

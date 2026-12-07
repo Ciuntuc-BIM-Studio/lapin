@@ -14,8 +14,11 @@ public sealed record IfcPort(string Key, Vec3 At, Vec3 Dir, string Flow, string 
 /// <summary>Two ports joined (IfcRelConnectsPorts): an element's port and another's.</summary>
 public sealed record IfcPortConnection(string ElementA, string PortA, string ElementB, string PortB);
 
-/// <summary>A system (IfcDistributionSystem): its id (a GlobalId), name, type and the elements it groups; it serves the building.</summary>
-public sealed record IfcSystemGroup(string Id, string Name, string Predefined, IReadOnlyList<string> Members);
+/// <summary>
+/// A system (IfcDistributionSystem): its id (a GlobalId), name, type and the elements it groups; it serves the building.
+/// <paramref name="Entity"/>: the IFC entity written, IFCDISTRIBUTIONSYSTEM or its subtype IFCDISTRIBUTIONCIRCUIT (a switch leg, decision 1504).
+/// </summary>
+public sealed record IfcSystemGroup(string Id, string Name, string Predefined, IReadOnlyList<string> Members, string Entity = "IFCDISTRIBUTIONSYSTEM");
 
 /// <summary>
 /// What a module adds to the IFC distribution network on export: the ports of

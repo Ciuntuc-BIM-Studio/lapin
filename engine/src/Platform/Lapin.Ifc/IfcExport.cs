@@ -3300,7 +3300,7 @@ public static partial class IfcExport
                     var members = sys.Members.Where(written.ContainsKey).Select(x => written[x]).ToList();
                     // A selection's file: only the systems its elements are in (decision 1212).
                     if (o.Selection != null && members.Count == 0) continue;
-                    var system = f.Add("IFCDISTRIBUTIONSYSTEM", Gid(sys.Id), Null, S(sys.Name), Null, Null, Null, E(sys.Predefined.Length > 0 ? sys.Predefined : "NOTDEFINED"));
+                    var system = f.Add(sys.Entity, Gid(sys.Id), Null, S(sys.Name), Null, Null, Null, E(sys.Predefined.Length > 0 ? sys.Predefined : "NOTDEFINED"));
                     if (members.Count > 0) f.Add("IFCRELASSIGNSTOGROUP", Gid(sys.Id, "members"), Null, Null, Null, L(members), Null, system);
                     f.Add("IFCRELSERVICESBUILDINGS", Gid(sys.Id, "serves"), Null, Null, Null, system, L(new[] { buildingRef }));
                 }
