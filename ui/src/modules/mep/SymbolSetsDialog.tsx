@@ -45,17 +45,17 @@ export function SymbolSetsDialog() {
   const stas = info.sets.find((s) => s.pending);
 
   const newSet = async (from?: string) => {
-    const name = from ? undefined : promptText('Name of the new symbol set', 'Office symbols');
+    const name = from ? undefined : await promptText('Name of the new symbol set', 'Office symbols');
     if (!from && !name?.trim()) return;
     await execute('mep.createSymbolSet', from ? { from } : { name: name!.trim(), base: chosen?.id ?? 'iso' });
   };
   const rename = async () => {
     if (!chosen || chosen.builtin) return;
-    const name = promptText('Name of the symbol set', chosen.name);
+    const name = await promptText('Name of the symbol set', chosen.name);
     if (name?.trim()) await execute('mep.updateSymbolSet', { id: chosen.id, name: name.trim() });
   };
   const remove = async () => {
-    if (!chosen || chosen.builtin || !confirmAction('Delete the symbol set „{name}”? Its symbols stay in the project.', { name: chosen.name })) return;
+    if (!chosen || chosen.builtin || !(await confirmAction('Delete the symbol set „{name}”? Its symbols stay in the project.', { name: chosen.name }))) return;
     await execute('mep.deleteSymbolSet', { id: chosen.id });
   };
   const exportSet = async () => {

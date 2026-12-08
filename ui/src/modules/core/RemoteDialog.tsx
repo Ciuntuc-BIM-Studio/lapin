@@ -91,7 +91,7 @@ export function RemoteDialog() {
   });
   const pull = (resolve?: 'branch' | 'discard') => run(async () => tell(await writingCall<Outcome>('remote.pull', resolve ? { resolve } : {}, server), 'Pulled: the project is the remote\'s.'));
   const push = () => run(async () => tell(await remoteCall<Outcome>('remote.push', {}, server), 'Pushed.'));
-  const remove = () => { if (confirmAction('Remove the remote from this project? Nothing on the remote is deleted.')) void run(() => writingCall('remote.remove', {}, null)); };
+  const remove = async () => { if (await confirmAction('Remove the remote from this project? Nothing on the remote is deleted.')) void run(() => writingCall('remote.remove', {}, null)); };
 
   const remote = status?.remotes[0] ?? null;
   return (
@@ -139,7 +139,7 @@ export function RemoteDialog() {
             <div className="remote-diverged">
               <p>Someone pushed before you. Pull cannot merge yet: keep your work as a branch on the remote, or discard your commits (they stay in the project's file). Either way the project becomes the remote's.</p>
               <button type="button" className="btn primary" disabled={busy} onClick={() => void pull('branch')}>Keep my work as a branch</button>
-              <button type="button" disabled={busy} onClick={() => { if (confirmAction('Discard your commits? They stay in the file as a local branch.')) void pull('discard'); }}>Discard my commits</button>
+              <button type="button" disabled={busy} onClick={async () => { if (await confirmAction('Discard your commits? They stay in the file as a local branch.')) void pull('discard'); }}>Discard my commits</button>
             </div>
           )}
           {log.length > 0 && (
@@ -463,7 +463,7 @@ function CloneForm({ busy, setBusy }: { busy: boolean; setBusy: (b: boolean) => 
   useEffect(() => { if (target) void signedIn(target).then(setAccount); else setAccount(false); }, [target]);
   const server = kind === 'server' ? url.trim().replace(/\/+$/, '') : null;
   const go = async () => {
-    if (useSession.getState().doc?.dirty && !confirmAction('The project open now has changes not saved. Clone anyway (they are lost)?')) return;
+    if (useSession.getState().doc?.dirty && !(await confirmAction('The project open now has changes not saved. Clone anyway (they are lost)?'))) return;
     const file = await pickPath('save', 'clone.lapin');
     if (!file) return;
     setBusy(true);

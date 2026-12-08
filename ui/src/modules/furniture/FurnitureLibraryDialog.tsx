@@ -44,15 +44,15 @@ async function exportTo(ids: string[] | null, name: string) {
 function Card({ e, templates }: { e: LibraryEntry; templates: { id: string; name: string }[] }) {
   const [template, setTemplate] = useState('');
   const rename = async () => {
-    const name = promptText('The furniture’s new name:', e.name)?.trim();
+    const name = (await promptText('The furniture’s new name:', e.name))?.trim();
     if (name && name !== e.name) await updateEntry(e.id, { name }).catch((err) => notify(message(err)));
   };
   const retag = async () => {
-    const text = promptText('Its tags, separated by commas:', e.tags.join(', '));
+    const text = await promptText('Its tags, separated by commas:', e.tags.join(', '));
     if (text != null) await updateEntry(e.id, { tags: parseTags(text) }).catch((err) => notify(message(err)));
   };
   const remove = async () => {
-    if (confirmAction('Delete „{name}” from your library? Projects that have it keep it.', { name: e.name })) await deleteEntry(e.id).catch((err) => notify(message(err)));
+    if (await confirmAction('Delete „{name}” from your library? Projects that have it keep it.', { name: e.name })) await deleteEntry(e.id).catch((err) => notify(message(err)));
   };
   const toTemplate = async () => {
     if (!template) return;

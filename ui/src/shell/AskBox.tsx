@@ -22,9 +22,10 @@ export interface Field {
 /** What is wrong with the answers: the field to change and why; null when nothing is. */
 export type AskProblem = { key: string; message: string } | null;
 export type AskCheck = (answers: Record<string, string | number>) => AskProblem;
-interface Asking { title: string; fields: Field[]; x: number; y: number; check?: AskCheck; n: number; resolve: (v: Record<string, string | number> | null) => void }
+interface Asking { title: string; message?: string; fields: Field[]; x: number; y: number; check?: AskCheck; n: number; resolve: (v: Record<string, string | number> | null) => void }
 
-const useAsk = create<{ asking: Asking | null }>(() => ({ asking: null }));
+/** The question open, if any (exported so the helpers' tests can answer it). */
+export const useAsk = create<{ asking: Asking | null }>(() => ({ asking: null }));
 let asked = 0;
 
 /** Where the pointer was last: the box opens there. */
@@ -44,9 +45,9 @@ export async function askLength(title: string, label: string, initial: number): 
  * Several values at once: lengths parsed in the project's unit, numbers as numbers, texts and choices as they are. A field
  * hidden by its `show` is answered too when it reads, else left out; `check` keeps the box open on a problem, said by the field.
  */
-export function ask(title: string, fields: Field[], opts: { check?: AskCheck } = {}): Promise<Record<string, string | number> | null> {
+export function ask(title: string, fields: Field[], opts: { check?: AskCheck; message?: string } = {}): Promise<Record<string, string | number> | null> {
   useAsk.getState().asking?.resolve(null);
-  return new Promise((resolve) => useAsk.setState({ asking: { title, fields, x: last.x, y: last.y, check: opts.check, n: ++asked, resolve } }));
+  return new Promise((resolve) => useAsk.setState({ asking: { title, message: opts.message, fields, x: last.x, y: last.y, check: opts.check, n: ++asked, resolve } }));
 }
 
 export function lengthField(key: string, label: string, metres: number): Field { return { key, label, value: formatLength(metres), length: true }; }
@@ -117,6 +118,8 @@ export function AskBox() {
     // The first field takes the keys: a text in it selected, ready to be typed over.
     setTimeout(() => {
       const first = box.current?.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea');
+      // A question with no field (OK / Cancel): OK takes the keys, so Enter answers it and Esc drops it.
+      if (!first) box.current?.querySelector<HTMLButtonElement>('button.primary')?.focus();
       first?.focus();
       if (first instanceof HTMLInputElement || first instanceof HTMLTextAreaElement) first.select();
     }, 0);
@@ -150,10 +153,11 @@ export function AskBox() {
         e.stopPropagation();
         // In a text of several lines, Enter is a new line: Ctrl/⌘+Enter takes the answers.
         const lines = e.target instanceof HTMLTextAreaElement && !(e.ctrlKey || e.metaKey);
-        if (e.key === 'Enter' && !lines) { e.preventDefault(); done(); }
+        if (e.key === 'Enter' && !lines && !(e.target instanceof HTMLButtonElement && !e.target.classList.contains('primary'))) { e.preventDefault(); done(); }
         if (e.key === 'Escape') close(null);
       }}>
       <div className="ask-title" title="Drag to move">{asking.title}</div>
+      {asking.message && <p className="ask-message">{asking.message}</p>}
       {shown.map((f) => (
         <label key={f.key} className={`ask-row${problem?.key === f.key ? ' wrong' : ''}`}>
           <span>{f.label}</span>

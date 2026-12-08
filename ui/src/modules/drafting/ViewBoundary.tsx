@@ -17,7 +17,7 @@ export const viewBoundary: ToolDef = {
   id: 'drafting.viewBoundary', label: 'View boundary', icon: SquareDashed, shortcut: 'VB',
   gesture: { kind: 'rectangle' },
   complete: async ({ points: [a, b] }, ctx) => {
-    const name = promptText('Name of the view boundary (unique in the project; empty: one is given)', '');
+    const name = await promptText('Name of the view boundary (unique in the project; empty: one is given)', '');
     if (name === null) return;
     await ctx.execute('view.addBoundary', { viewId: ctx.viewId, a: [a.x, a.y], b: [b.x, b.y], ...(name.trim() ? { name: name.trim() } : {}) });
   },

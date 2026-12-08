@@ -245,7 +245,7 @@ export function RoofDialog() {
   const draftArgs = () => ({ id: node.id, ...(draft.style ? { style: draft.style } : {}), attrs: draft.attrs, ...(draft.edges ? { edges: draft.edges } : {}), ...(draft.arcs ? { arcs: draft.arcs } : {}) });
   // Saved as the project's own style: a new one under a name, or the one it has saved again (its roofs follow).
   const saveAs = async () => {
-    const name = promptText(t('Name of the roof style'), node.props.style && own.some((s) => s.id === node.props.style) ? '' : `${node.name}`);
+    const name = await promptText(t('Name of the roof style'), node.props.style && own.some((s) => s.id === node.props.style) ? '' : `${node.name}`);
     if (!name?.trim()) return;
     await execute('architecture.saveRoofStyle', { ...draftArgs(), name });
     if (!useSession.getState().error) setDraft({ attrs: {} });
@@ -257,14 +257,14 @@ export function RoofDialog() {
     await execute('architecture.saveRoofStyle', { ...draftArgs(), name: ownStyle.label, styleId: ownStyle.id });
     if (!useSession.getState().error) setDraft({ attrs: {} });
   };
-  const saveAsTemplate = () => {
+  const saveAsTemplate = async () => {
     const defaultName = ownStyle?.label ?? activeTemplate?.label ?? node.name;
-    const name = promptText(t('Name of the roof template'), defaultName);
+    const name = await promptText(t('Name of the roof template'), defaultName);
     if (!name?.trim()) return;
     const source: Record<string, unknown> = { ...node.props, ...(preview?.attrs ?? {}), ...draft.attrs };
     let res = saveRoofTemplate(name, source, { contour });
     if (res.status === 'exists') {
-      if (!confirmAction(t('A user template with this name already exists. Replace it?'))) return;
+      if (!(await confirmAction(t('A user template with this name already exists. Replace it?')))) return;
       res = saveRoofTemplate(name, source, { overwrite: true, contour });
     }
     if (res.status === 'full') {
@@ -288,7 +288,7 @@ export function RoofDialog() {
     const firstPass = importRoofTemplates(incoming, false);
     let totalAdded = firstPass.added;
     let totalUpdated = firstPass.updated;
-    if (firstPass.skipped > 0 && confirmAction(t(`${firstPass.skipped} template(s) already exist. Replace them?`))) {
+    if (firstPass.skipped > 0 && await confirmAction(t(`${firstPass.skipped} template(s) already exist. Replace them?`))) {
       const secondPass = importRoofTemplates(incoming, true);
       totalAdded += secondPass.added;
       totalUpdated += secondPass.updated;
@@ -356,7 +356,7 @@ export function RoofDialog() {
       <div className="dialog wide roof-dialog">
         <header className="dialog-head">
           <span className="panel-title">Roof configurator <span className="muted small">· {node.name}</span></span>
-          <button type="button" className="icon" onClick={() => { if (!dirty || confirmAction('Close without applying the changes?')) close(); }} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction('Close without applying the changes?')) close(); }} title="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="type-list roof-styles">
@@ -369,8 +369,8 @@ export function RoofDialog() {
                   <span className="grow">{s.label}</span>
                   <span className="muted small">{t(s.shape)}{s.shape === 'barrel' ? '' : ` ${s.pitch}°`}{s.structure && s.structure !== 'rafters' ? ` · ${s.structure}` : ''}</span>
                 </button>
-                <button type="button" className="icon mini" title="Rename" onClick={() => { const n = promptText(t('Name of the roof style'), s.label); if (n?.trim()) void execute('architecture.renameRoofStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
-                <button type="button" className="icon mini" title="Delete the style (its roofs keep how they look)" onClick={() => { if (confirmAction(t('Delete this roof style? Its roofs keep how they look.'))) void execute('architecture.deleteRoofStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the roof style'), s.label); if (n?.trim()) void execute('architecture.renameRoofStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Delete the style (its roofs keep how they look)" onClick={async () => { if (await confirmAction(t('Delete this roof style? Its roofs keep how they look.'))) void execute('architecture.deleteRoofStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
               </div>
             ))}
             <div className="row roof-own">
@@ -385,9 +385,9 @@ export function RoofDialog() {
                   <span className="grow">{tpl.label}</span>
                   <span className="muted small">{t(tpl.shape)}{tpl.shape === 'barrel' ? '' : ` ${tpl.pitch}°`}{tpl.structure && tpl.structure !== 'rafters' ? ` · ${tpl.structure}` : ''}</span>
                 </button>
-                <button type="button" className="icon mini" title="Rename" onClick={() => { const n = promptText(t('Name of the roof template'), tpl.label); if (n?.trim()) renameRoofTemplate(tpl.id, n); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the roof template'), tpl.label); if (n?.trim()) renameRoofTemplate(tpl.id, n); }}><Pencil size={12} /></button>
                 <button type="button" className="icon mini" title="Export template to JSON…" onClick={() => void exportUserTemplates([tpl], tpl.label)}><FileDown size={12} /></button>
-                <button type="button" className="icon mini" title="Delete user template" onClick={() => { if (confirmAction(t('Delete this user roof template?'))) { forgetRoofTemplate(tpl.id); if (draft.templateId === tpl.id) setDraft({ attrs: {} }); } }}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Delete user template" onClick={async () => { if (await confirmAction(t('Delete this user roof template?'))) { forgetRoofTemplate(tpl.id); if (draft.templateId === tpl.id) setDraft({ attrs: {} }); } }}><Trash2 size={12} /></button>
               </div>
             ))}
             {families.map((fam) => (

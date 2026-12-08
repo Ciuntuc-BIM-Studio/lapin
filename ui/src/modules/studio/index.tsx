@@ -746,11 +746,11 @@ const move3d: ToolDef = {
 /** The selected elements (walls, references, imported meshes…) made into Studio solids that take steps. */
 const makeSolid: ToolDef = {
   id: 'studio.fromElement', label: 'Make Studio solid', icon: Blocks,
-  run: () => {
+  run: async () => {
     const nodes = useSession.getState().nodes;
     const ids = useUi.getState().selected.filter((id) => { const n = nodes.get(id); return n && n.storeyId && n.props.predefinedType !== 'DRAFT' && !isSolid(n); });
     if (!ids.length) { notify('Select the elements to make into Studio solids (a reference from IFC, an imported mesh, a wall…).'); return; }
-    if (!confirmAction('Make {length} element(s) into Studio solids? Each takes the element\'s place, name and IFC class, its body as it is now; what made it (a wall\'s type and layers, a reference\'s file) is not kept.', { length: ids.length })) return;
+    if (!(await confirmAction('Make {length} element(s) into Studio solids? Each takes the element\'s place, name and IFC class, its body as it is now; what made it (a wall\'s type and layers, a reference\'s file) is not kept.', { length: ids.length }))) return;
     void execute('studio.fromElement', { ids }).then((r) => { const made = (r as { ids?: string[] } | null)?.ids; if (made?.length) { useUi.setState({ selected: made, selection: made[0] }); notify(`${made.length} Studio solid(s): push/pull, fillet, shell and the rest work on them now.`); } });
   },
 };

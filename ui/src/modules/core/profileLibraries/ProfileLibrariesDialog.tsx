@@ -188,7 +188,7 @@ export function ProfileLibrariesDialog() {
     setOutline(null);
   };
   const addFolder = async () => {
-    const path = isDesktop() ? await pickFolder(null) : promptText('The folder (full path):')?.trim() || null;
+    const path = isDesktop() ? await pickFolder(null) : (await promptText('The folder (full path):'))?.trim() || null;
     if (path && !folders.some((f) => f.path === path)) setSharedFolders([...folders, { path, writable: false }]);
   };
   const saveToFolder = async (path: string) => {

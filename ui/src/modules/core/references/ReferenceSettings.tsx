@@ -35,12 +35,12 @@ export function ReferenceSettings({ tree, types, guest, onDone }: { tree: Folder
   const saveFolders = async () => { await setFolders({ folders: draft }); onDone(); };
   const changeType = (id: string, patch: Partial<RefType>) => setList((l) => l.map((t) => (t.id === id ? { ...t, ...patch } : t)));
   const saveTypes = async () => { await setTypes(list); onDone(); };
-  const addType = () => {
-    const name = promptText('Name of the new document type:')?.trim();
+  const addType = async () => {
+    const name = (await promptText('Name of the new document type:'))?.trim();
     if (name) setList((l) => [...l, { id: typeIdOf(name, l.map((t) => t.id)), name: { en: name, ro: name }, fields: [] }]);
   };
-  const addTypeFieldTo = (id: string) => {
-    const label = promptText('Name of the extra field:')?.trim();
+  const addTypeFieldTo = async (id: string) => {
+    const label = (await promptText('Name of the extra field:'))?.trim();
     if (label) setList((l) => addTypeField(l, id, label, ui === 'ro' ? 'ro' : 'en'));
   };
 
@@ -51,10 +51,10 @@ export function ReferenceSettings({ tree, types, guest, onDone }: { tree: Folder
           ? <span className="muted small grow" title="Shows what this project issued">{n.name[lang] ?? n.name.en} <span>(derived: holds no documents)</span></span>
           : <input className="grow" aria-label="Folder name" key={`${n.id}:${n.name[lang] ?? ''}`} defaultValue={n.name[lang] ?? n.name.en ?? ''} disabled={guest}
               onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== (n.name[lang] ?? n.name.en)) setDraft((d) => renameFolder(d, n.id, lang, v)); }} />}
-        {!guest && !n.derived && <button type="button" className="icon mini" title="New subfolder" onClick={() => { const name = promptText('Name of the new folder:')?.trim(); if (name) setDraft((d) => addFolder(d, n.id, name)); }}><FolderPlus size={11} /></button>}
+        {!guest && !n.derived && <button type="button" className="icon mini" title="New subfolder" onClick={async () => { const name = (await promptText('Name of the new folder:'))?.trim(); if (name) setDraft((d) => addFolder(d, n.id, name)); }}><FolderPlus size={11} /></button>}
         {!guest && <button type="button" className="icon mini" title="Move up" disabled={i === 0} onClick={() => setDraft((d) => moveFolder(d, n.id, -1))}><ArrowUp size={11} /></button>}
         {!guest && <button type="button" className="icon mini" title="Move down" disabled={i === nodes.length - 1} onClick={() => setDraft((d) => moveFolder(d, n.id, 1))}><ArrowDown size={11} /></button>}
-        {!guest && <button type="button" className="icon mini" title="Remove the folder: only an empty one can go" onClick={() => { if (confirmAction('Remove the folder {name} and its subfolders? A folder that holds documents stays: move them first.', { name: n.name[lang] ?? n.name.en ?? n.id })) setDraft((d) => removeFolder(d, n.id)); }}><Trash2 size={11} /></button>}
+        {!guest && <button type="button" className="icon mini" title="Remove the folder: only an empty one can go" onClick={async () => { if (await confirmAction('Remove the folder {name} and its subfolders? A folder that holds documents stays: move them first.', { name: n.name[lang] ?? n.name.en ?? n.id })) setDraft((d) => removeFolder(d, n.id)); }}><Trash2 size={11} /></button>}
       </div>
       {rows(n.children, depth + 1)}
     </div>
@@ -79,7 +79,7 @@ export function ReferenceSettings({ tree, types, guest, onDone }: { tree: Folder
           <div className="refs-edit">{rows(draft, 0)}</div>
           {!guest && (
             <div className="row">
-              <button type="button" className="btn small" onClick={() => { const name = promptText('Name of the new folder:')?.trim(); if (name) setDraft((d) => addFolder(d, null, name)); }}><FolderPlus size={12} /> New folder</button>
+              <button type="button" className="btn small" onClick={async () => { const name = (await promptText('Name of the new folder:'))?.trim(); if (name) setDraft((d) => addFolder(d, null, name)); }}><FolderPlus size={12} /> New folder</button>
               <span className="grow" />
               <button type="button" className="btn small" disabled={!dirtyFolders} onClick={() => setDraft(saved)}>Revert</button>
               <button type="button" className="btn small primary" disabled={!dirtyFolders} data-testid="refs-save-folders" onClick={() => void saveFolders()}>Save folders</button>
@@ -139,10 +139,10 @@ function ChecklistOffered({ types, folders, guest, onDone }: { types: TypeList; 
   const [items, setItems] = useState<ChecklistOption[]>(() => plainOptions(types.checklist ?? []));
   useEffect(() => { setItems(plainOptions(types.checklist ?? [])); }, [types]);
   const dirty = JSON.stringify(items) !== JSON.stringify(plainOptions(types.checklist ?? []));
-  const add = () => { const label = promptText('Name of the permit or study:')?.trim(); if (label) setItems((l) => addOption(l, label, lang)); };
+  const add = async () => { const label = (await promptText('Name of the permit or study:'))?.trim(); if (label) setItems((l) => addOption(l, label, lang)); };
   const save = async () => { await adapter.setChecklist(plainOptions(items)); onDone(); };
   const defaults = async () => {
-    if (!confirmAction('Take the indicative list again? The certificates keep the items they ticked.')) return;
+    if (!(await confirmAction('Take the indicative list again? The certificates keep the items they ticked.'))) return;
     await adapter.setChecklist(null);
     onDone();
   };

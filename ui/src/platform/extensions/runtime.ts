@@ -271,7 +271,7 @@ export async function install(m: Manifest, key?: string): Promise<InstalledExten
   try {
     const base = useExtensions.getState().from ?? undefined;
     const signature = { keys: STORE_KEYS, required: base === DEFAULT_INDEX && STORE_KEYS.length > 0 };
-    const x = await installExtension(m, { app: appFacts(), fetchBytes, installers, store: installedStore, confirm: (q) => confirmAction(q), base, signature, licence: { key: useKey, post: postJson } });
+    const x = await installExtension(m, { app: appFacts(), fetchBytes, installers, store: installedStore, confirm: async (q) => await confirmAction(q), base, signature, licence: { key: useKey, post: postJson } });
     if (isPaid(m) && useKey) putLicence(m.id, { key: useKey, provider: m.purchase.provider, status: 'active', checkedAt: new Date().toISOString() });
     return x;
   } catch (e) {

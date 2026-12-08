@@ -112,7 +112,7 @@ export const floorDrain: ToolDef = {
     const p = points[0];
     const at = p && picked(p, ctx.storeyId);
     if (!at) return;
-    const answer = promptText('How far below the floor round it ({unit})?', formatLength(0.02), { unit: unitName() });
+    const answer = await promptText('How far below the floor round it ({unit})?', formatLength(0.02), { unit: unitName() });
     const depth = answer == null ? null : parseLength(answer);
     if (depth == null || !(depth > 0)) return;
     await ctx.execute('architecture.addFloorSlope', { id: at.floor.id, ...withRegion(at.region), kind: 'drain', at: [p.x, p.y], depth });
@@ -128,7 +128,7 @@ export const floorChannel: ToolDef = {
     const [a, b] = points;
     const at = picked(a, ctx.storeyId);
     if (!at) return;
-    const answer = promptText('How far below the floor round it ({unit})?', formatLength(0.02), { unit: unitName() });
+    const answer = await promptText('How far below the floor round it ({unit})?', formatLength(0.02), { unit: unitName() });
     const depth = answer == null ? null : parseLength(answer);
     if (depth == null || !(depth > 0)) return;
     await ctx.execute('architecture.addFloorSlope', { id: at.floor.id, ...withRegion(at.region), kind: 'drain', at: [a.x, a.y], to: [b.x, b.y], depth });
@@ -143,7 +143,7 @@ export const floorSlopePoint: ToolDef = {
     const p = points[0];
     const at = p && picked(p, ctx.storeyId);
     if (!at) return;
-    const answer = promptText('Its height: an offset from the floor\'s top ({unit}, -20), or a level after = (=3.18 m):', formatLength(-0.02), { unit: unitName() });
+    const answer = await promptText('Its height: an offset from the floor\'s top ({unit}, -20), or a level after = (=3.18 m):', formatLength(-0.02), { unit: unitName() });
     if (answer == null) return;
     const t = answer.trim();
     const level = t.startsWith('=') ? parseLength(t.slice(1), 'm') : null;
@@ -162,7 +162,7 @@ export const floorSlopeLine: ToolDef = {
     const [a, b] = points;
     const at = picked(a, ctx.storeyId);
     if (!at) return;
-    const answer = promptText('Its offsets from the floor\'s top at the start and the end ({unit}; one value for both):', '0; 0', { unit: unitName() });
+    const answer = await promptText('Its offsets from the floor\'s top at the start and the end ({unit}; one value for both):', '0; 0', { unit: unitName() });
     if (answer == null) return;
     const parts = answer.split(/[;\s]+/).filter(Boolean).map((x) => parseLength(x));
     if (!parts.length || parts.some((x) => x == null)) { notify('Those heights do not read.'); return; }
@@ -184,7 +184,7 @@ export const floorEdgeSlope: ToolDef = {
     const loop = r ? (r.roomId ? cornersOf(useSession.getState().nodes.get(r.roomId)?.props.contour) : cornersOf(r.outline)) : cornersOf(at.floor.props.contour);
     const edge = nearestEdge(loop, p);
     if (!edge) return;
-    const answer = promptText('Its slope from this edge (1.5 %, 1:50); a minus to fall towards the edge instead:', '1.5 %');
+    const answer = await promptText('Its slope from this edge (1.5 %, 1:50); a minus to fall towards the edge instead:', '1.5 %');
     if (answer == null) return;
     const out = answer.trim().startsWith('-');
     const grade = parseGrade(answer.trim().replace(/^-/, ''));
@@ -202,7 +202,7 @@ export const floorSlopeArrow: ToolDef = {
     const [a, b] = points;
     const at = picked(a, ctx.storeyId);
     if (!at) return;
-    const answer = promptText('Its grade (1.5 %, 1:50):', '1.5 %');
+    const answer = await promptText('Its grade (1.5 %, 1:50):', '1.5 %');
     if (answer == null) return;
     const grade = parseGrade(answer);
     if (grade == null || !(grade > 0)) { notify('That grade does not read: type 1.5 %, 1:50 or 0.015.'); return; }
@@ -219,7 +219,7 @@ export const floorSlopeRegion: ToolDef = {
     const mid = { x: points.reduce((s, p) => s + p.x, 0) / points.length, y: points.reduce((s, p) => s + p.y, 0) / points.length };
     const floor = floorAt(useSession.getState().nodes.values(), mid, ctx.storeyId, useUi.getState().selected);
     if (!floor) { notify('Draw the region inside a floor.'); return; }
-    const answer = promptText('Its offset from the floor\'s top ({unit}):', formatLength(-0.02), { unit: unitName() });
+    const answer = await promptText('Its offset from the floor\'s top ({unit}):', formatLength(-0.02), { unit: unitName() });
     const elevation = answer == null ? null : parseLength(answer);
     if (elevation == null) return;
     await ctx.execute('architecture.addFloorSlopeRegion', { id: floor.id, points: points.map((p) => [p.x, p.y]), elevation });
@@ -234,7 +234,7 @@ export const slopeRoom: ToolDef = {
     const p = points[0];
     const room = p && roomAt(useSession.getState().nodes.values(), p, ctx.storeyId);
     if (!room) { notify('Click in a room.'); return; }
-    const answer = promptText('The drain at its middle, how far below the floor round it ({unit})?', formatLength(0.02), { unit: unitName() });
+    const answer = await promptText('The drain at its middle, how far below the floor round it ({unit})?', formatLength(0.02), { unit: unitName() });
     const depth = answer == null ? null : parseLength(answer);
     if (depth == null || !(depth > 0)) return;
     await ctx.execute('architecture.slopeRoom', { roomId: room.id, drain: { depth } });

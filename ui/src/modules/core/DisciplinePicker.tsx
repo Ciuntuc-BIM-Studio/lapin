@@ -20,13 +20,13 @@ export function DisciplinePicker({ node, onPick }: { node: NodeDto; onPick?: (di
   const known = knownDisciplines(nodes, styles);
   const current = typeof node.props.discipline === 'string' && node.props.discipline.trim() ? node.props.discipline.trim() : 'Architecture';
   const set = (discipline: string) => onPick ? onPick(discipline) : void execute('element.update', { ids: sameKind(node), attrs: { discipline } });
-  const pick = (v: string) => {
+  const pick = async (v: string) => {
     if (v !== OTHER) { set(v); return; }
-    const typed = promptText('The discipline (the browser groups views and sheets by it)', current)?.trim();
+    const typed = (await promptText('The discipline (the browser groups views and sheets by it)', current))?.trim();
     if (typed) set(typed);
   };
   return (
-    <select value={known.includes(current) ? current : OTHER + current} onChange={(e) => pick(e.target.value)} disabled={!node.editable} title="The browser files the view under this discipline's set; a view takes its discipline's style">
+    <select value={known.includes(current) ? current : OTHER + current} onChange={(e) => void pick(e.target.value)} disabled={!node.editable} title="The browser files the view under this discipline's set; a view takes its discipline's style">
       {known.map((d) => <option key={d} value={d}>{d}</option>)}
       {!known.includes(current) && <option value={OTHER + current}>{current}</option>}
       <option value={OTHER}>Other…</option>

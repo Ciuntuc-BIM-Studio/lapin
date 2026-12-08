@@ -123,7 +123,7 @@ describe('checks before saving', () => {
 
 describe('deleting a pattern', () => {
   const deps = (count: number | null, yes: boolean) => ({
-    usage: vi.fn(async () => count), confirm: vi.fn(() => yes), remove: vi.fn(async () => true),
+    usage: vi.fn(async () => count), confirm: vi.fn(async () => yes), remove: vi.fn(async () => true),
   });
 
   it('asks plainly about a pattern nobody names, and sends no force', async () => {

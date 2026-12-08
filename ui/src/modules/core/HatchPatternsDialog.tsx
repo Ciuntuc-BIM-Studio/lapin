@@ -117,7 +117,7 @@ export function HatchPatternsDialog() {
     if (!name) return;
     const result = await deletePattern(name, {
       usage: async (n) => ((await query<{ count: number }>('hatch.usage', { name: n }))?.count ?? null),
-      confirm: (text, vars) => confirmAction(text, vars),
+      confirm: confirmAction,
       remove: async (n, force) => (await execute('hatch.delete', { name: n, ...(force ? { force: true } : {}) })) != null,
     });
     if (result === 'deleted') { refresh(); if (!fresh && selected === name) { setSelected(null); setDef(null); setDraft(null); } }

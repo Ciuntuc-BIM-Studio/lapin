@@ -150,17 +150,17 @@ export function DocumentsDialog() {
     setBusy(what);
     try { await f(); } finally { setBusy(null); }
   };
-  const rename = () => {
+  const rename = async () => {
     if (!current) return;
-    const name = promptText(t('The document\'s name'), current.name)?.trim();
+    const name = (await promptText(t('The document\'s name'), current.name))?.trim();
     if (name && name !== current.name) void updateDocument(current.id, { name });
   };
-  const remove = () => {
-    if (!current || !confirmAction(t('Delete this document? Undo brings it back.'))) return;
+  const remove = async () => {
+    if (!current || !(await confirmAction(t('Delete this document? Undo brings it back.')))) return;
     void deleteDocument(current.id).then(() => choose(null));
   };
-  const refresh = () => {
-    if (!current || !confirmAction(t('Take the template\'s text and layout again? Your inputs are kept.'))) return;
+  const refresh = async () => {
+    if (!current || !(await confirmAction(t('Take the template\'s text and layout again? Your inputs are kept.')))) return;
     void refreshDocument(current.id);
   };
   const duplicate = async () => {

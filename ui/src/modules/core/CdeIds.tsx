@@ -47,8 +47,7 @@ export function IdsServerPanel({ server, project, owner, model = false }: { serv
       if (e instanceof AtriumError && e.code === 'bad_ids') setProblems((e.body?.problems as string[] | undefined) ?? []); else throw e;
     } finally { if (input.current) input.current.value = ''; }
   });
-  const remove = (name: string) => confirmAction('Delete this IDS file? Submissions are no longer checked against it.')
-    && void work(async () => { await deleteIds(server, project, name); notify('IDS file deleted.'); load(); });
+  const remove = async (name: string) => { if (await confirmAction('Delete this IDS file? Submissions are no longer checked against it.')) void work(async () => { await deleteIds(server, project, name); notify('IDS file deleted.'); load(); }); };
   const specs = (name: string) => {
     if (open?.name === name) { setOpen(null); return; }
     setOpen({ name, specs: null });
@@ -183,7 +182,7 @@ function IdsCopy({ rows, go }: { rows: { name: string; state: CopyState }[]; go:
   const [busy, setBusy] = useState(false);
   const names = rows.filter((r) => r.state !== 'same' && !off.includes(r.name)).map((r) => r.name);
   const send = async () => {
-    if (rows.some((r) => r.state === 'differs' && names.includes(r.name)) && !confirmAction('Replace the files of the same name with these copies?')) return;
+    if (rows.some((r) => r.state === 'differs' && names.includes(r.name)) && !(await confirmAction('Replace the files of the same name with these copies?'))) return;
     setBusy(true);
     try { setSent((await go(names)) ?? []); } catch (e) { notify(message(e)); } finally { setBusy(false); }
   };

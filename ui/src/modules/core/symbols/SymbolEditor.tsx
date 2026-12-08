@@ -258,7 +258,7 @@ export function SymbolEditor({ title, name: initialName, def: initialDef, catego
     if (missing.length) setD(def);
     setDirty(false);
   };
-  const close = () => { if (!dirty || confirmAction(tr('Close the editor without saving your changes?'))) onClose(); };
+  const close = async () => { if (!dirty || (await confirmAction(tr('Close the editor without saving your changes?')))) onClose(); };
 
   const pickField = (key: string) => {
     if (sel != null && d.items[sel].type === 'text') {

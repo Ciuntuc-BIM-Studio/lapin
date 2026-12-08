@@ -171,7 +171,7 @@ export function HelpMenu() {
             {safeOn
               ? <button type="button" role="menuitem" data-action="help-restart-normal" onClick={() => { setOpen(false); void restartNormally(); }}>Restart normally</button>
               : <button type="button" role="menuitem" data-action="help-safe-mode" title="Lapin starts again with no extensions and its default workspace and preferences; yours are kept for the next normal start" onClick={() => { setOpen(false); void restartInSafeMode(); }}>Restart in safe mode</button>}
-            <button type="button" role="menuitem" data-action="help-reset-prefs" onClick={() => { setOpen(false); if (confirmAction(RESET_QUESTION)) void resetPreferences(); }}>Reset preferences…</button>
+            <button type="button" role="menuitem" data-action="help-reset-prefs" onClick={async () => { setOpen(false); if (await confirmAction(RESET_QUESTION)) void resetPreferences(); }}>Reset preferences…</button>
           </MenuSub>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); setAbout(true); }}>About Lapin…</button>
           <span className="muted small menu-note">Lapin {info?.engineVersion ?? ''}</span>

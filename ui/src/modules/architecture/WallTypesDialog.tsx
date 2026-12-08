@@ -162,8 +162,8 @@ export function WallTypesDialog() {
   const close = () => useUi.setState({ dialog: null });
   const set = (i: number, patch: Partial<Row>) => setRows(rows.map((r, k) => (k === i ? { ...r, ...patch } : patch.core ? { ...r, core: false } : r)));
   const move = (i: number, d: number) => setRows(moveLayer(rows, i, d));
-  const reverse = () => {
-    if (confirmAction(t('Reverse the order of the layers? Once the type is saved, its walls swap faces: what is exterior becomes interior.'))) setRows(reverseLayers(rows));
+  const reverse = async () => {
+    if (await confirmAction(t('Reverse the order of the layers? Once the type is saved, its walls swap faces: what is exterior becomes interior.'))) setRows(reverseLayers(rows));
   };
   // Opening a material in Manage → Materials keeps all of this for the way back.
   const hatchFrom = { kind: 'wallTypes', snapshot: (): Kept => ({ editing, name, rows, zones, lintels, sweeps, params: draft, finishedFloor, endShape, lean, taper }) };

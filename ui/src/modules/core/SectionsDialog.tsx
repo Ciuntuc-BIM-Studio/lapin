@@ -43,10 +43,10 @@ export function SectionsDialog() {
   const view = nodes.get(target);
   const groups = groupByLayer(d);
 
-  const setLayer = (s: SectionMarker, value: string) => {
+  const setLayer = async (s: SectionMarker, value: string) => {
     let layer: string | null = value;
     if (value === NEW_LAYER) {
-      const name = promptText("New layer's name");
+      const name = await promptText("New layer's name");
       if (!name?.trim()) return;
       layer = name.trim();
     }

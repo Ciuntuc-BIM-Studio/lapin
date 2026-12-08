@@ -16,9 +16,9 @@ export function LayerSection({ node }: { node: NodeDto }) {
   const current = typeof node.props.layer === 'string' ? node.props.layer : '';
   const names = layers.map((l) => l.name).filter((n) => n !== '0');
   if (current && !names.includes(current)) names.push(current);
-  const pick = (value: string) => {
+  const pick = async (value: string) => {
     if (value === NEW) {
-      const name = promptText('New layer');
+      const name = await promptText('New layer');
       if (name?.trim()) void execute('layers.set', { ids: [node.id], layer: name.trim() });
       return;
     }

@@ -328,7 +328,7 @@ export function VisibilityDialog() {
               <option value="">{v.fromStyle ? "the style's set" : "this view's own"}</option>
               {v.sets.map((s) => <option key={s.id} value={s.id}>set: {s.name}</option>)}
             </select>
-            <button type="button" className="btn" onClick={() => { const name = promptText('The new set\'s name'); if (name?.trim()) void execute('view.saveGraphicsSet', { id: target, name: name.trim() }); }}>Save as a set…</button>
+            <button type="button" className="btn" onClick={async () => { const name = await promptText('The new set\'s name'); if (name?.trim()) void execute('view.saveGraphicsSet', { id: target, name: name.trim() }); }}>Save as a set…</button>
             {v.graphicsSet && !v.fromStyle && <button type="button" className="btn" title="Its views keep its settings as their own" onClick={() => void execute('view.removeGraphicsSet', { setId: v.graphicsSet })}><Trash2 size={13} />Remove the set</button>}
             {v.fromStyle && <button type="button" className="btn" title="Graphics of this view's own, starting from the style's set" onClick={() => void execute('view.useGraphicsSet', { id: target, setId: null })}>Make them this view's own</button>}
             {v.styleSet && !v.fromStyle && v.graphicsSet !== v.styleSet && <button type="button" className="btn" data-testid="vv-reset-style" title="The view follows its style's graphics set again; its own settings are dropped" onClick={() => void execute('view.resetGraphicsToStyle', { id: target })}>Reset to style</button>}
@@ -565,7 +565,7 @@ function FiltersTab({ target, rows, fields, hatches, defs, counts, editing, setE
             <input aria-label="Filter name" key={edited.name} defaultValue={edited.name} onBlur={(e) => { const n = e.target.value.trim(); if (n && n !== edited.name) void execute('viewFilter.update', { id: edited.id, name: n }); }} />
             <span className="muted small">{counts[edited.id] ?? '…'} elements</span>
             <span className="grow" />
-            <button type="button" className="btn" title="Delete: the views that use it forget it" onClick={() => { if (confirmAction('Delete the filter {name}?', { name: edited.name })) { void execute('viewFilter.delete', { id: edited.id }); setEditing(null); } }}><Trash2 size={13} />Delete</button>
+            <button type="button" className="btn" title="Delete: the views that use it forget it" onClick={async () => { if (await confirmAction('Delete the filter {name}?', { name: edited.name })) { void execute('viewFilter.delete', { id: edited.id }); setEditing(null); } }}><Trash2 size={13} />Delete</button>
           </div>
           <DraftGroupEditor key={edited.id} testPrefix="vv-rule" value={fromViewFilter(edited.match, edited.rules)} encode={toViewFilter}
             newCondition={() => ({ field: '@type', op: 'contains', value: '' })} onCommit={(g) => void execute('viewFilter.update', { id: edited.id, ...toViewFilter(g) })} />

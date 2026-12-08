@@ -50,7 +50,7 @@ export function ClassificationsDialog() {
   };
   const remove = async () => {
     if (!current) return;
-    if (!confirmAction(current.uses > 0 ? 'Delete this classification? Its codes are taken off {n} elements and types.' : 'Delete this classification?', { n: current.uses })) return;
+    if (!(await confirmAction(current.uses > 0 ? 'Delete this classification? Its codes are taken off {n} elements and types.' : 'Delete this classification?', { n: current.uses }))) return;
     await deleteSystem(current.id);
   };
 

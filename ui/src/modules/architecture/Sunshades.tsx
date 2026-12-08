@@ -274,8 +274,8 @@ export function SunshadeTypesDialog() {
   const name = draft.id === type?.id ? draft.name : type?.name ?? '';
   const kind = kinds.find((k) => k.key === spec.kind) ?? kinds[0];
   const dirty = !!type && draft.id === type.id && (draft.name.trim() !== type.name || JSON.stringify(draft.spec) !== JSON.stringify(saved));
-  const leave = () => !dirty || confirmAction(t('Discard the unsaved changes to this type?'));
-  const select = (id: string) => { if (id !== type?.id && leave()) useShadeDialog.setState({ typeId: id }); };
+  const leave = async () => !dirty || await confirmAction(t('Discard the unsaved changes to this type?'));
+  const select = async (id: string) => { if (id !== type?.id && await leave()) useShadeDialog.setState({ typeId: id }); };
   // A field changed: into the draft; another kind starts from its defaults, as the engine does on saving.
   const change = (patch: Spec) => setDraft((d) => ({ ...d, spec: patch.kind && patch.kind !== d.spec.kind ? { kind: patch.kind } : { ...d.spec, ...patch } }));
   const save = async () => {
@@ -284,18 +284,18 @@ export function SunshadeTypesDialog() {
     await execute('architecture.updateSunshadeType', { id: type.id, ...(n && n !== type.name ? { name: n } : {}), spec: { ...spec, kind: kind.key } });
   };
   const create = async () => {
-    if (!leave()) return;
+    if (!(await leave())) return;
     const r = (await execute('architecture.createSunshadeType', { style: newStyle })) as { id?: string } | null;
     if (r?.id) { useShadeDialog.setState({ typeId: r.id }); useShadePrefs.setState({ typeId: r.id }); }
   };
   const saveStyle = async () => {
     if (!type) return;
-    const styleName = promptText(t('Name of the sunshade style'), type.name);
+    const styleName = await promptText(t('Name of the sunshade style'), type.name);
     if (!styleName?.trim()) return;
     const r = await execute('architecture.saveSunshadeStyle', { typeId: type.id, name: styleName });
     if (r) notify(t('Saved as a style of the project.'));
   };
-  const close = () => { if (leave()) useUi.setState({ dialog: null }); };
+  const close = async () => { if (await leave()) useUi.setState({ dialog: null }); };
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Sunshade types">
       <div className="dialog wide" data-dialog="sunshade-types">
@@ -314,7 +314,7 @@ export function SunshadeTypesDialog() {
             </div>
             <ul className="type-list">
               {types.map((x) => (
-                <li key={x.id} className={`tree-item${x.id === type?.id ? ' on' : ''}`} data-sunshade-type={x.name} onClick={() => select(x.id)}>
+                <li key={x.id} className={`tree-item${x.id === type?.id ? ' on' : ''}`} data-sunshade-type={x.name} onClick={() => void select(x.id)}>
                   <span data-no-i18n>{x.name}</span>
                   <span className="muted small" data-no-i18n> · {relatedOf({ nodes, relations }, x.id, 'IfcRelDefinesByType').length}</span>
                 </li>
@@ -327,8 +327,8 @@ export function SunshadeTypesDialog() {
                 {own.map((x) => (
                   <li key={x.id} className="row" style={{ gap: 4 }}>
                     <span className="grow small" data-no-i18n>{x.label}</span>
-                    <button type="button" className="icon mini" title="Rename" onClick={() => { const n = promptText(t('Name of the sunshade style'), x.label); if (n?.trim()) void execute('architecture.renameSunshadeStyle', { styleId: x.id, name: n }); }}><Pencil size={11} /></button>
-                    <button type="button" className="icon mini" title="Delete the style (the types made with it stay as they are)" onClick={() => { if (confirmAction(t('Delete this sunshade style?'))) void execute('architecture.deleteSunshadeStyle', { styleId: x.id }); }}><Trash2 size={11} /></button>
+                    <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the sunshade style'), x.label); if (n?.trim()) void execute('architecture.renameSunshadeStyle', { styleId: x.id, name: n }); }}><Pencil size={11} /></button>
+                    <button type="button" className="icon mini" title="Delete the style (the types made with it stay as they are)" onClick={async () => { if (await confirmAction(t('Delete this sunshade style?'))) void execute('architecture.deleteSunshadeStyle', { styleId: x.id }); }}><Trash2 size={11} /></button>
                   </li>
                 ))}
               </ul>
@@ -340,7 +340,7 @@ export function SunshadeTypesDialog() {
                 <label className="field-line"><span className="eyebrow">Name</span>
                   <input data-field="sunshade-type-name" value={name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} /></label>
                 {/* Duplicate, and the type's place in the list of sunshade types (as every type dialog has them). */}
-                <TypeListActions id={type.id} onDuplicated={(id) => { if (leave()) useShadeDialog.setState({ typeId: id }); }} {...endsOf(types, type.id)} />
+                <TypeListActions id={type.id} onDuplicated={async (id) => { if (await leave()) useShadeDialog.setState({ typeId: id }); }} {...endsOf(types, type.id)} />
                 <label className="field-line"><span className="eyebrow">Kind</span>
                   <select data-field="sunshade-kind" value={kind.key} onChange={(e) => change({ kind: e.target.value })}>
                     {kinds.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}

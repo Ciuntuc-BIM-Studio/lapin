@@ -39,7 +39,7 @@ async function openPath(path: string): Promise<void> {
 
 /** "Rename materials in renderer…": what it does said first, then done (one undo step), what was renamed said after. */
 async function renameMaterials(link: RenderLinkDto): Promise<void> {
-  if (!confirmAction('Give the file the materials\' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.', { renderer: targetName(link.target) })) return;
+  if (!(await confirmAction('Give the file the materials\' current Lapin names? {renderer} will see each renamed material as a new one at the next reload: what was set on it there is not carried over. Undo takes it back.', { renderer: targetName(link.target) }))) return;
   const r = await execute('render.renameMaterials', { id: link.id }) as { renamed?: { from: string; to: string }[]; warning?: string | null } | null;
   if (!r) return;
   const renamed = r.renamed ?? [];

@@ -32,18 +32,18 @@ describe('an extension module in Installed', () => {
 });
 
 describe('the terms at install', () => {
-  it('shows the permission and the licence, then the agreement to accept; no at either step installs nothing', () => {
+  it('shows the permission and the licence, then the agreement to accept; no at either step installs nothing', async () => {
     const asked: string[] = [];
     const yes = (q: string) => { asked.push(q); return true; };
-    expect(acceptTerms({ name: 'Planning+' }, { license: 'LicenseRef-X', licenseText: 'Terms.', eula: { version: '2', text: 'Agreement.' } }, yes)).toBe(true);
+    expect(await acceptTerms({ name: 'Planning+' }, { license: 'LicenseRef-X', licenseText: 'Terms.', eula: { version: '2', text: 'Agreement.' } }, yes)).toBe(true);
     expect(asked[0]).toContain(FULL_ACCESS);
     expect(asked[0]).toContain('LicenseRef-X');
     expect(asked[1]).toContain('Agreement.');
     expect(asked[1]).toContain('I accept');
-    expect(acceptTerms({ name: 'P' }, { license: 'L', eula: { version: '1' } }, (q) => !q.includes('agreement'))).toBe(false);
-    expect(acceptTerms({ name: 'P' }, { license: 'L' }, () => false)).toBe(false);
+    expect(await acceptTerms({ name: 'P' }, { license: 'L', eula: { version: '1' } }, (q) => !q.includes('agreement'))).toBe(false);
+    expect(await acceptTerms({ name: 'P' }, { license: 'L' }, () => false)).toBe(false);
     let n = 0;
-    expect(acceptTerms({ name: 'P' }, { license: 'L' }, () => { n++; return true; })).toBe(true);
+    expect(await acceptTerms({ name: 'P' }, { license: 'L' }, () => { n++; return true; })).toBe(true);
     expect(n).toBe(1);
   });
 });

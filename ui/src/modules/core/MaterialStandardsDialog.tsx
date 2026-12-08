@@ -84,7 +84,7 @@ export function MaterialStandardsDialog() {
   useEffect(() => () => { if (from?.dialog === 'materials' && useUi.getState().dialog !== 'materials') dropStash(); }, [from]);
 
   const remove = async (s: StandardSummary) => {
-    if (!confirmAction(`Remove the standard „${s.name}” from the project?`)) return;
+    if (!(await confirmAction(`Remove the standard „${s.name}” from the project?`))) return;
     if (await run('standards.materialRemove', { id: s.id })) await reload();
   };
   const duplicate = async (s: StandardSummary) => {

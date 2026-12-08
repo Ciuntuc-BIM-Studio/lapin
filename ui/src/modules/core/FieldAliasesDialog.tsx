@@ -53,7 +53,7 @@ export function FieldAliasesDialog() {
   const keep = async () => {
     const r = await exported();
     if (!r) return;
-    const name = promptText('Name of this set of field names', 'Field names');
+    const name = await promptText('Name of this set of field names', 'Field names');
     if (name?.trim()) { await keepAliasesFile(name.trim(), r.text); notify('Kept in this computer\'s library.'); }
   };
   return (

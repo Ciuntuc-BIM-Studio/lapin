@@ -102,10 +102,10 @@ export function TitleBlocksDialog() {
 
   const remove = async (t: TbSummary) => {
     if (t.origin === 'project') {
-      if (!confirmAction(tr('Delete this title block from the project? Its sheets take the project\'s default; Undo brings it back.'))) return;
+      if (!(await confirmAction(tr('Delete this title block from the project? Its sheets take the project\'s default; Undo brings it back.')))) return;
       await deleteTitleBlock(t.id);
     } else if (t.origin === 'library') {
-      if (!confirmAction(tr('Delete this title block from this computer\'s library?'))) return;
+      if (!(await confirmAction(tr('Delete this title block from this computer\'s library?')))) return;
       forgetBlock(t.id);
       reload();
     }

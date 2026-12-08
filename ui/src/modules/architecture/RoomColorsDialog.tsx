@@ -82,7 +82,7 @@ export function RoomColorsDialog() {
             <button type="button" className="btn" title="A new scheme, its values filled from the rooms" onClick={() => void create()}><Plus size={13} />New</button>
             {scheme && <button type="button" className="btn" title="A copy of this scheme" onClick={() => void create(scheme.id)}><Copy size={13} />Duplicate</button>}
             {scheme && <button type="button" className="btn" title="Delete the scheme: the views that show it fill no rooms"
-              onClick={() => { if (confirmAction('Delete the colour scheme {name}?', { name: scheme.name })) { void execute('architecture.deleteColorScheme', { id: scheme.id }); setPicked(null); } }}><Trash2 size={13} />Delete</button>}
+              onClick={async () => { if (await confirmAction('Delete the colour scheme {name}?', { name: scheme.name })) { void execute('architecture.deleteColorScheme', { id: scheme.id }); setPicked(null); } }}><Trash2 size={13} />Delete</button>}
           </div>
           {scheme && (
             <div className="room-colors-head">

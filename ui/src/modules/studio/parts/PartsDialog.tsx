@@ -61,7 +61,7 @@ export function PartsDialog() {
 
   const remove = async () => {
     if (!current) return;
-    if (!confirmAction(tr('Delete this part from the project? Undo brings it back.'))) return;
+    if (!(await confirmAction(tr('Delete this part from the project? Undo brings it back.')))) return;
     await deletePart(current.id);
     if (!problem()) setSelected(null);
   };

@@ -79,8 +79,8 @@ export function ReferenceDetail({ doc, docs, types, tree, lang, phases, guest, c
     if (!r) { notify('The file could not be read.'); return; }
     await saveFile(Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0)), r.name, r.mime ?? 'application/octet-stream');
   };
-  const detach = (f: RefFile) => {
-    if (confirmAction('Take the file {name} off this document? The document and its other files stay.', { name: f.name })) void adapter.detach(doc.id, f.name).then(onChanged);
+  const detach = async (f: RefFile) => {
+    if (await confirmAction('Take the file {name} off this document? The document and its other files stay.', { name: f.name })) void adapter.detach(doc.id, f.name).then(onChanged);
   };
   const attachPicked = async (files: File[]) => {
     if (!files.length) return;
@@ -88,12 +88,12 @@ export function ReferenceDetail({ doc, docs, types, tree, lang, phases, guest, c
     r?.warnings.forEach((w) => notify(w));
     onChanged();
   };
-  const withdraw = () => {
-    const reason = promptText('Why is this document withdrawn?')?.trim();
+  const withdraw = async () => {
+    const reason = (await promptText('Why is this document withdrawn?'))?.trim();
     if (reason) void adapter.withdraw(doc.id, reason).then(onChanged);
   };
-  const remove = () => {
-    if (confirmAction('Delete {title} for good? Its record and its files leave the project; withdrawing keeps them. This is for a file added by mistake.', { title: doc.title })) void adapter.remove(doc.id).then(onChanged);
+  const remove = async () => {
+    if (await confirmAction('Delete {title} for good? Its record and its files leave the project; withdrawing keeps them. This is for a file added by mistake.', { title: doc.title })) void adapter.remove(doc.id).then(onChanged);
   };
   const others = docs.filter((d) => d.id !== doc.id && d.status !== 'withdrawn');
   const relates = (doc.relatesTo ?? []).filter((id) => docs.some((d) => d.id === id));

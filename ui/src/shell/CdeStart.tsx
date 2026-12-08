@@ -340,8 +340,8 @@ function Members({ project }: { project: ServerProject }) {
                     {ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
                   </select>
                 : roleLabel(m.role)}</td>
-              <td>{owner && <button type="button" className="icon" title="Remove from the project" disabled={busy} onClick={() => {
-                if (confirmAction('Remove {who} from the project?', { who: m.name })) void run(() => removeMember(project.id, m.email), 'Removed from the project.');
+              <td>{owner && <button type="button" className="icon" title="Remove from the project" disabled={busy} onClick={async () => {
+                if (await confirmAction('Remove {who} from the project?', { who: m.name })) void run(() => removeMember(project.id, m.email), 'Removed from the project.');
               }}><Trash2 size={13} /></button>}</td>
             </tr>
           ))}

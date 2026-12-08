@@ -81,7 +81,7 @@ const terrainFromFile: ToolDef = {
     if (!file) return;
     const low = lowest(file.text);
     if (low == null) { notify('No points found: one per line, x y z or number northing easting elevation.'); return; }
-    const answer = promptText('The surveyed elevation of the project\'s ±0.00 ({unit}):', formatLength(low, levelUnit()), { unit: unitName(levelUnit()) });
+    const answer = await promptText('The surveyed elevation of the project\'s ±0.00 ({unit}):', formatLength(low, levelUnit()), { unit: unitName(levelUnit()) });
     if (answer == null) return;
     const datum = datumOf(answer, low);
     if (datum === null) { refuseDatum(); return; }
@@ -96,7 +96,7 @@ const terrainFromLandXml: ToolDef = {
   id: 'civil.landxml', label: 'Terrain from LandXML', icon: FileUp,
   run: () => void pickText('.xml,.landxml').then(async (file) => {
     if (!file) return;
-    const answer = promptText('The surveyed elevation of the project\'s ±0.00 ({unit}):', '0', { unit: unitName(levelUnit()) });
+    const answer = await promptText('The surveyed elevation of the project\'s ±0.00 ({unit}):', '0', { unit: unitName(levelUnit()) });
     if (answer == null) return;
     const datum = datumOf(answer, 0);
     if (datum === null) { refuseDatum(); return; }
@@ -119,7 +119,7 @@ const terrainFromDxf: ToolDef = {
     if (!layers) { notify('The drawing could not be read as DXF.'); return; }
     let chosen: string[] | undefined;
     if (layers && layers.length > 1) {
-      const answer = promptText('Layers with surveyed points: {layers}.\nWhich to take (comma separated; empty: all)?', '', { layers: layers.map((l) => `${l.layer} (${l.points})`).join(', ') });
+      const answer = await promptText('Layers with surveyed points: {layers}.\nWhich to take (comma separated; empty: all)?', '', { layers: layers.map((l) => `${l.layer} (${l.points})`).join(', ') });
       if (answer == null) return;
       chosen = answer.split(',').map((x) => x.trim()).filter(Boolean);
     }
@@ -188,7 +188,7 @@ const terrainFromDem: ToolDef = {
     const tiff = files.find((f) => /\.tiff?$/i.test(f.file.name));
     const world = files.find((f) => /\.(tfw|wld)$/i.test(f.file.name));
     if (!tiff) { notify('Pick a GeoTIFF DEM file (.tif or .tiff).'); return; }
-    const tolStr = promptText('Vertical tolerance for TIN simplification ({unit}):', formatLength(0.25, levelUnit()), { unit: unitName(levelUnit()) });
+    const tolStr = await promptText('Vertical tolerance for TIN simplification ({unit}):', formatLength(0.25, levelUnit()), { unit: unitName(levelUnit()) });
     if (tolStr == null) return;
     const maxError = Math.max(0.01, parseLevel(tolStr) ?? 0.25);
     const data = await toBase64(tiff.file);
@@ -210,7 +210,7 @@ const terrainFromHeightmap: ToolDef = {
     const image = files.find((f) => /\.(png|jpe?g)$/i.test(f.file.name));
     const world = files.find((f) => /\.(pgw|jgw|wld)$/i.test(f.file.name));
     if (!image) { notify('Pick a grayscale heightmap image (PNG or JPEG).'); return; }
-    const rangeStr = promptText('Min and max elevation (m, e.g. 0, 50):', '0, 50');
+    const rangeStr = await promptText('Min and max elevation (m, e.g. 0, 50):', '0, 50');
     if (rangeStr == null) return;
     const [minZ, maxZ] = rangeStr.split(/[\s,;]+/).map(Number);
     if (!Number.isFinite(minZ) || !Number.isFinite(maxZ) || maxZ <= minZ) { notify('Enter two numbers: min, max elevation (max > min).'); return; }
@@ -218,7 +218,7 @@ const terrainFromHeightmap: ToolDef = {
     let worldFile: string | undefined;
     if (world) worldFile = await world.file.text();
     else {
-      const sizeStr = promptText('Ground width and height (m, e.g. 200, 200):', '200, 200');
+      const sizeStr = await promptText('Ground width and height (m, e.g. 200, 200):', '200, 200');
       if (sizeStr == null) return;
       const [wM, hM] = sizeStr.split(/[\s,;]+/).map(Number);
       if (!(wM > 0 && hM > 0)) { notify('Enter positive width and height in metres.'); return; }
@@ -249,7 +249,7 @@ const terrainFromPointCloud: ToolDef = {
     const info = await query<{ name: string; points: number; groundPoints: number; hasClassification: boolean }>('civil.pointCloudTerrainInfo', { linkId: link.id });
     if (!info) return;
     const groundNote = info.groundPoints >= 3 ? `${info.groundPoints.toLocaleString()} ground points` : `${info.points.toLocaleString()} points (no ground class)`;
-    const stepStr = promptText(`Point cloud „${info.name}” (${groundNote}).\nGrid step (m) for ground binning:`, '1');
+    const stepStr = await promptText(`Point cloud „${info.name}” (${groundNote}).\nGrid step (m) for ground binning:`, '1');
     if (stepStr == null) return;
     const gridStep = Math.max(0.1, Number(stepStr.replace(',', '.')) || 1);
     const storeyId = useUi.getState().storeyId;
@@ -273,7 +273,7 @@ const buildingsFromPointCloud: ToolDef = {
     const info = await query<{ name: string; buildingPoints?: number }>('civil.pointCloudTerrainInfo', { linkId: link.id });
     if (!info) return;
     if (!info.buildingPoints || info.buildingPoints < 3) { notify(`Point cloud „${info.name}” has no building-classified points (ASPRS class 6).`); return; }
-    const stepStr = promptText(`Point cloud „${info.name}” (${info.buildingPoints.toLocaleString()} building points).\nGrid resolution (m) for footprint extraction:`, '1');
+    const stepStr = await promptText(`Point cloud „${info.name}” (${info.buildingPoints.toLocaleString()} building points).\nGrid resolution (m) for footprint extraction:`, '1');
     if (stepStr == null) return;
     const gridStep = Math.max(0.25, Number(stepStr.replace(',', '.')) || 1);
     const storeyId = useUi.getState().storeyId;
@@ -297,7 +297,7 @@ const flatTerrain: ToolDef = {
   id: 'civil.flatTerrain', label: 'Flat terrain', icon: Mountain, shortcut: 'TF',
   gesture: { kind: 'rectangle' },
   complete: async ({ points: [a, b] }, ctx) => {
-    const answer = promptText('The ground\'s elevation ({unit}, ±0.00 = 0):', '0', { unit: unitName(levelUnit()) });
+    const answer = await promptText('The ground\'s elevation ({unit}, ±0.00 = 0):', '0', { unit: unitName(levelUnit()) });
     if (answer == null) return;
     await ctx.execute('civil.addFlatTerrain', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, elevation: parseLevel(answer) ?? 0 });
   },
@@ -320,8 +320,8 @@ function OutlineTerrainBar() {
 }
 
 /** The ground's elevation asked: a number in the level unit, or empty (`empty` says what that means); undefined when cancelled or unread. */
-function askElevation(text: string, initial: string): number | null | undefined {
-  const answer = promptText(text, initial, { unit: unitName(levelUnit()) });
+async function askElevation(text: string, initial: string): Promise<number | null | undefined> {
+  const answer = await promptText(text, initial, { unit: unitName(levelUnit()) });
   if (answer == null) return undefined;
   if (answer.trim() === '') return null;
   const v = parseLevel(answer);
@@ -342,7 +342,7 @@ const terrainOnOutline: ToolDef = {
   complete: async ({ points, arcs }, ctx) => {
     if (points.length < 3) return;
     const ground = useOutlineHeights.getState().ground;
-    const z = ground ? null : askElevation('The ground\'s elevation ({unit}, ±0.00 = 0):', '0');
+    const z = ground ? null : await askElevation('The ground\'s elevation ({unit}, ±0.00 = 0):', '0');
     if (z === undefined) return;
     await ctx.execute('civil.addTerrainOnOutline', { storeyId: ctx.storeyId, points: points.map((p) => [p.x, p.y]), ...(arcs ? { arcs } : {}), ...(ground ? { ground: true } : { elevation: z ?? 0 }) });
   },
@@ -360,7 +360,7 @@ const terrainOnPicked: ToolDef = {
       return;
     }
     // A platform gives its level; the others ask, empty taking the ground under it.
-    const z = entity.type === 'IfcEarthworksCut' ? null : askElevation('The ground\'s elevation ({unit}, ±0.00 = 0; empty: the ground under it):', '');
+    const z = entity.type === 'IfcEarthworksCut' ? null : await askElevation('The ground\'s elevation ({unit}, ±0.00 = 0; empty: the ground under it):', '');
     if (z === undefined) return;
     const r = await ctx.execute('civil.addTerrainOnOutline', { fromId: entity.id, ...(z == null ? (entity.type === 'IfcEarthworksCut' ? {} : { ground: true }) : { elevation: z }) });
     if (r) notify('A terrain on the outline picked: each of its vertices is a point with a grip.');
@@ -368,7 +368,7 @@ const terrainOnPicked: ToolDef = {
 };
 
 /** A point's elevation asked (model height, ±0.00 = 0), its present one offered; null when cancelled or unread. */
-const askPointElevation = (now: number): number | null => askElevation('The point\'s elevation ({unit}, ±0.00 = 0):', formatLength(now, levelUnit())) ?? null;
+const askPointElevation = async (now: number): Promise<number | null> => (await askElevation('The point\'s elevation ({unit}, ±0.00 = 0):', formatLength(now, levelUnit()))) ?? null;
 
 /** A spot level at a click: the designed ground's height, written on the plan beside a cross. */
 const spot: ToolDef = {

@@ -141,7 +141,7 @@ function ProfileEditor({ p, onDuplicate, onGone }: { p: ProjectProfileDto; onDup
   };
   const remove = async () => {
     if (p.uses > 0) { notify(phrase('{name} covers {roofs}: choose another profile for them first.', { name: p.name, roofs: p.roofs.join(', ') })); return; }
-    if (!confirmAction('Delete the profile {name}?', { name: p.name })) return;
+    if (!(await confirmAction('Delete the profile {name}?', { name: p.name }))) return;
     if (await deleteProfile(p.id)) onGone();
   };
   return (

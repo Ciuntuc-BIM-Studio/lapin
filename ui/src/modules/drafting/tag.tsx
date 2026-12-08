@@ -133,8 +133,8 @@ export function buildupTags(type: Pick<TagTypeDto, 'classes'>, cls: string | und
 }
 
 /** Asks for a parameter's name; null when none is given. */
-function askField(): string | null {
-  const t = promptText('The parameter to show: its name (Fire rating) or a standard one (Pset_WallCommon.FireRating)');
+async function askField(): Promise<string | null> {
+  const t = await promptText('The parameter to show: its name (Fire rating) or a standard one (Pset_WallCommon.FireRating)');
   return t?.trim().replace(/^\{|\}$/g, '').trim() || null;
 }
 
@@ -216,7 +216,7 @@ function ElementShows({ types }: { types: TagTypeDto[] }) {
     <>
       <select className={`cad-layer${field !== 'mark' && !tagType ? ' on' : ''}`} value={tagType ? '' : field} data-tag-field title="What the tag shows: a field of the element, or any of its parameters"
         disabled={!!tagType} onChange={(e) => {
-          if (e.target.value === '*') { const f = askField(); if (f) useTagPrefs.setState({ field: f }); return; }
+          if (e.target.value === '*') { void askField().then((f) => { if (f) useTagPrefs.setState({ field: f }); }); return; }
           useTagPrefs.setState({ field: e.target.value });
         }}>
         {QUICK_FIELDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -569,7 +569,7 @@ export function TagFields({ node }: { node: NodeDto }) {
       {!marker && freeText == null && <>
         <dt title="A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is)">Shows</dt>
         <dd><select className="cell" value={template || tagType ? '' : field} data-tag-shows onChange={(e) => {
-          if (e.target.value === '*') { const f = askField(); if (f) set({ field: f }); return; }
+          if (e.target.value === '*') { void askField().then((f) => { if (f) set({ field: f }); }); return; }
           if (e.target.value) set({ field: e.target.value });
         }}>
           {(template || tagType) && <option value="">{template ? 'its own text' : 'its tag type'}</option>}

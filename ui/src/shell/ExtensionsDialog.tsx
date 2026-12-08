@@ -201,8 +201,8 @@ function Browse() {
 /** The work open before Lapin restarts: saved, or let go when the user says so. */
 async function letWorkGo(): Promise<boolean> {
   if (!useSession.getState().doc?.dirty) return true;
-  if (confirmAction('Save the changes to the project before Lapin restarts?')) return saveProject();
-  return confirmAction('Restart without saving? The changes will be lost.');
+  if (await confirmAction('Save the changes to the project before Lapin restarts?')) return saveProject();
+  return await confirmAction('Restart without saving? The changes will be lost.');
 }
 
 /** An extension module's line in Installed: its permission, what this start made of it, and its On switch. */
@@ -234,12 +234,12 @@ function Installed() {
   useEffect(() => { if (hasModules && !engineInBrowser) void refreshEngineModules(); }, [hasModules]);
   const updates = new Set(updatesHere(installed, list).map((m) => m.id));
   const app = appFacts();
-  const forget = (x: InstalledExtension) => {
-    if (!confirmAction('Forget the licence key kept for {name}? What is installed stays; an update will ask for the key again.', { name: x.name })) return;
+  const forget = async (x: InstalledExtension) => {
+    if (!(await confirmAction('Forget the licence key kept for {name}? What is installed stays; an update will ask for the key again.', { name: x.name }))) return;
     forgetLicence(x.id);
   };
   const remove = async (x: InstalledExtension) => {
-    if (!confirmAction('Uninstall {name}? What it added to your libraries is taken away; what you made with it in your projects stays.', { name: x.name })) return;
+    if (!(await confirmAction('Uninstall {name}? What it added to your libraries is taken away; what you made with it in your projects stays.', { name: x.name }))) return;
     try { await uninstall(x.id); notify(`${x.name} uninstalled.`); } catch (e) { notify(message(e)); }
   };
   if (!installed.length) return <p className="muted small">No extension is installed on this computer yet: Browse lists what the catalogue has.</p>;
@@ -268,7 +268,7 @@ function Installed() {
               })()}
               {isRevoked(licences, x.id) && <span className="small ext-revoked" role="note" data-testid="installed-revoked">{REVOKED_NOTE}</span>}
             </span>
-            {licences[x.id] && <button type="button" className="btn small" data-action="extension-forget-key" onClick={() => forget(x)}><KeyRound size={12} />Forget licence key</button>}
+            {licences[x.id] && <button type="button" className="btn small" data-action="extension-forget-key" onClick={() => void forget(x)}><KeyRound size={12} />Forget licence key</button>}
             {open && <button type="button" className="btn small" data-action="extension-open" onClick={() => open.run(x)}>{open.label}</button>}
             {updates.has(x.id) && next && <button type="button" className="btn small primary" disabled={busy === x.id} onClick={() => void installIt(next, true)}>Update to <span data-no-i18n>{next.version}</span></button>}
             <button type="button" className="icon" title="Uninstall" data-action="extension-uninstall" disabled={busy === x.id} onClick={() => void remove(x)}><Trash2 size={14} /></button>

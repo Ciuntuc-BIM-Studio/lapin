@@ -26,12 +26,12 @@ export function DraftParams({ typeClass, params, onChange }: { typeClass: string
   const defs = defsFor(useParamDefs(), typeClass);
   const shared = defs.filter((d) => !params.some((p) => (p.pset ?? null) === (d.pset ?? null) && p.name.toLowerCase() === d.name.toLowerCase()));
   const set = (p: Param, patch: Partial<Param>) => onChange(patchDraft(params, paramKey(p), patch));
-  const add = () => {
+  const add = async () => {
     if (!name.trim()) return;
     // A shared definition's name: its kind, property set and choices are its (as the type's own section does).
     const def = defNamed(defs, name);
     if (def) { onChange(addDef(params, def)); setName(''); return; }
-    const options = kind === 'choice' ? (promptText('The choices, separated by commas') ?? '').split(',').map((x) => x.trim()).filter(Boolean) : undefined;
+    const options = kind === 'choice' ? ((await promptText('The choices, separated by commas')) ?? '').split(',').map((x) => x.trim()).filter(Boolean) : undefined;
     onChange(addDraft(params, name, kind, undefined, options));
     setName('');
   };
@@ -63,10 +63,10 @@ export function DraftParams({ typeClass, params, onChange }: { typeClass: string
         </dl>
       )}
       <div className="param-add">
-        <input placeholder="New parameter" value={name} list="draft-param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} />
+        <input placeholder="New parameter" value={name} list="draft-param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void add(); }} />
         <datalist id="draft-param-suggestions">{[...new Set([...defs.map((d) => d.name), ...SUGGESTED])].map((x) => <option key={x} value={x} />)}</datalist>
         <select value={kind} onChange={(e) => setKind(e.target.value)} title="Kind">{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select>
-        <button type="button" className="icon" title="Add the parameter" onClick={add} disabled={!name.trim()}><Plus size={14} /></button>
+        <button type="button" className="icon" title="Add the parameter" onClick={() => void add()} disabled={!name.trim()}><Plus size={14} /></button>
       </div>
       {shared.length > 0 && (
         <div className="param-add">

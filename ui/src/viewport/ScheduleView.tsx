@@ -127,13 +127,13 @@ export function ScheduleView() {
   // The type assemblies schedule draws each type's build-up after its table (reports #65–#67), at its scale.
   const types = kind === 'types';
   const buildUps = types && (d?.drawings ?? []).includes('buildup');
-  const addRow = () => {
+  const addRow = async () => {
     if (!joinery) { void execute('architecture.addScheduleManualRow', { id: node.id }); return; }
-    const l = promptText('Row label');
+    const l = await promptText('Row label');
     if (l?.trim()) void execute('architecture.addScheduleRow', { id: node.id, label: l.trim() });
   };
-  const addColumn = () => {
-    const l = promptText(joinery ? 'Mark of the new column' : 'Column name');
+  const addColumn = async () => {
+    const l = await promptText(joinery ? 'Mark of the new column' : 'Column name');
     if (l?.trim()) void execute('architecture.addScheduleColumn', { id: node.id, label: l.trim() });
   };
   const sortBy = (key: string) => {

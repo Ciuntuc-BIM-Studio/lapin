@@ -11,7 +11,7 @@
 import { create } from 'zustand';
 import { engine, engineInBrowser } from '../../engine/session';
 import { toBase64 } from '../../engine/files';
-import { phrase } from '../../shell/prompts';
+import { confirmAction, phrase } from '../../shell/prompts';
 import type { ContentInstaller, Receipt } from './install';
 import type { ExtensionKind, Manifest } from './manifest';
 
@@ -93,10 +93,10 @@ export interface Agreement { license: string; licenseText?: string | null; eula?
  * Whether the user accepts an extension module's terms: the permission, its licence and, when it has one, its licence agreement
  * (I accept / Cancel). Pure: the question is asked through `ask`.
  */
-export function acceptTerms(m: Pick<Manifest, 'name'>, a: Agreement, ask: (text: string) => boolean): boolean {
+export async function acceptTerms(m: Pick<Manifest, 'name'>, a: Agreement, ask: (text: string) => boolean | Promise<boolean>): Promise<boolean> {
   const licence = `${m.name}: ${phrase(FULL_ACCESS)}\n\n${phrase('Licence:')} ${a.license}${a.licenseText ? `\n\n${a.licenseText.trim()}` : ''}`;
-  if (!ask(licence)) return false;
-  if (a.eula) return ask(`${phrase('Licence agreement of {name} (version {version}):', { name: m.name, version: a.eula.version })}\n\n${(a.eula.text ?? '').trim()}\n\n${phrase('I accept')}`);
+  if (!(await ask(licence))) return false;
+  if (a.eula) return await ask(`${phrase('Licence agreement of {name} (version {version}):', { name: m.name, version: a.eula.version })}\n\n${(a.eula.text ?? '').trim()}\n\n${phrase('I accept')}`);
   return true;
 }
 
@@ -108,7 +108,7 @@ export const moduleInstaller: ContentInstaller = {
     const args = { manifest: m, data: toBase64(file.bytes) };
     const seen = await engine.call<{ license: string; licenseText?: string | null; eula?: { version: string; text?: string | null } | null; problem?: string }>('extensions.inspect', args, { timeoutMs: 120_000 });
     if (seen.problem) throw new Error(seen.problem);
-    if (!acceptTerms(m, seen, (q) => window.confirm(q))) throw new Error('Not installed: the terms were not accepted.');
+    if (!(await acceptTerms(m, seen, (q) => confirmAction(q)))) throw new Error('Not installed: the terms were not accepted.');
     const eulaAccepted = seen.eula?.version;
     await engine.call('extensions.install', { ...args, ...(eulaAccepted ? { eulaAccepted } : {}) }, { timeoutMs: 120_000 });
     await refreshEngineModules();

@@ -196,7 +196,7 @@ export async function pickPath(mode: 'open' | 'save', defaultName?: string, filt
     return typeof r === 'string' ? r : null;
   }
   const ext = filters[0]?.extensions[0] ?? 'lapin';
-  const p = promptText(mode === 'open' ? 'Path of the .{ext} file to open:' : 'Save as (full path, .{ext}):', defaultName ?? '', { ext });
+  const p = await promptText(mode === 'open' ? 'Path of the .{ext} file to open:' : 'Save as (full path, .{ext}):', defaultName ?? '', { ext });
   return p?.trim() || null;
 }
 
@@ -206,7 +206,7 @@ export async function confirmDiscard(question: string): Promise<boolean> {
     const dialog = await import('@tauri-apps/plugin-dialog');
     return dialog.ask(phrase(question), { title: brand.name, kind: 'warning' });
   }
-  return confirmAction(question);
+  return await confirmAction(question);
 }
 
 /** The project's name: its file's, without the folder and the extension. */

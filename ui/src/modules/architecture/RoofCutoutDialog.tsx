@@ -77,7 +77,7 @@ export function RoofCutoutDialog() {
     if (!useSession.getState().error) setDraft({});
   };
   const remove = async () => {
-    if (!confirmAction(t('Remove this roof cut-out and its back wall?'))) return;
+    if (!(await confirmAction(t('Remove this roof cut-out and its back wall?')))) return;
     await execute('architecture.removeRoofOpening', { roofId: node.id, id });
     close();
   };
@@ -99,7 +99,7 @@ export function RoofCutoutDialog() {
       <div className="dialog wide roof-dialog" data-testid="roof-cutout-dialog">
         <header className="dialog-head">
           <span className="panel-title">Roof cut-out <span className="muted small" data-no-i18n>· {entry.name ?? ''}</span></span>
-          <button type="button" className="icon" onClick={() => { if (!dirty || confirmAction(t('Close without applying the changes?'))) close(); }} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="type-list roof-styles">

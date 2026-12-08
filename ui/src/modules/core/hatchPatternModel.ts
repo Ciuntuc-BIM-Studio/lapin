@@ -181,7 +181,7 @@ export function renameImpact(was: string, name: string, uses: number): { renamed
 export interface DeleteDeps {
   usage: (name: string) => Promise<number | null>;
   /** Asks the user; the phrase is the interface's, with `{name}` and `{count}` places. */
-  confirm: (text: string, vars: Record<string, string | number>) => boolean;
+  confirm: (text: string, vars: Record<string, string | number>) => Promise<boolean>;
   remove: (name: string, force: boolean) => Promise<boolean>;
 }
 export type DeleteResult = 'deleted' | 'cancelled' | 'failed';
@@ -194,10 +194,10 @@ export async function deletePattern(name: string, d: DeleteDeps): Promise<Delete
   const count = await d.usage(name);
   if (count === null) return 'failed';
   if (count > 0) {
-    if (!d.confirm('The pattern {name} is named in {count} place(s). Delete it anyway? Materials and standards lose the hatch, and drafted hatches take LINES45.', { name, count })) return 'cancelled';
+    if (!(await d.confirm('The pattern {name} is named in {count} place(s). Delete it anyway? Materials and standards lose the hatch, and drafted hatches take LINES45.', { name, count }))) return 'cancelled';
     return (await d.remove(name, true)) ? 'deleted' : 'failed';
   }
-  if (!d.confirm('Delete the pattern {name}?', { name })) return 'cancelled';
+  if (!(await d.confirm('Delete the pattern {name}?', { name }))) return 'cancelled';
   return (await d.remove(name, false)) ? 'deleted' : 'failed';
 }
 

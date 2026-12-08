@@ -23,6 +23,10 @@ import { arcsOf, fromPairs, outlinePoints } from '../../viewport/contour';
 import { inLoop } from '../../viewport/outlineShape';
 import { pickedOf, togglePicked, useTerrainEdit } from './prefs';
 import { elevationText } from '../../viewport/elevationReadout';
+import { runSteps } from '../../viewport/grips';
+
+/** A point's elevation asked: at once, or (Lapin's own box) later; null when cancelled or unread. */
+export type Ask = (now: number) => number | null | Promise<number | null>;
 
 /** The most survey points that get a grip at once. */
 export const MAX_POINT_GRIPS = 400;
@@ -205,7 +209,7 @@ export function elevationStep(n: NodeDto, index: number, z: number): { command: 
  * or picks it; a point on a corner of the boundary takes no grip of its own (the corner's grip there gets the same menu, by
  * `decorate`). Not dragged: a point is moved in plan by its outline, or in 3D up and down.
  */
-export function terrainPlanPointGrips(n: NodeDto, centre: { x: number; y: number }, ask: (now: number) => number | null, max = MAX_POINT_GRIPS): Grip[] {
+export function terrainPlanPointGrips(n: NodeDto, centre: { x: number; y: number }, ask: Ask, max = MAX_POINT_GRIPS): Grip[] {
   const datum = typeof n.props.datum === 'number' ? n.props.datum : 0;
   const corners = fromPairs(n.props.boundary);
   const picked = new Set(pickedOf(n.id));
@@ -224,10 +228,15 @@ function pointElevation(n: NodeDto, index: number, z: number, picked: boolean): 
 }
 
 /** What a point's grip offers on a right-click: its elevation typed, it picked or let go. */
-function pointMenu(n: NodeDto, index: number, now: number, ask: (now: number) => number | null): NonNullable<Grip['menu']> {
+function pointMenu(n: NodeDto, index: number, now: number, ask: Ask): NonNullable<Grip['menu']> {
   const picked = pickedOf(n.id).includes(index);
   return [
-    { label: 'Set elevation…', run: () => { const z = ask(now); return z == null ? null : elevationStep(n, index, z); } },
+    { label: 'Set elevation…', run: () => {
+      const z = ask(now);
+      // Asked in Lapin's own box: run once answered (the menu gets null: nothing to run at once).
+      if (z instanceof Promise) { void z.then((v) => (v == null ? null : runSteps([elevationStep(n, index, v)]))); return null; }
+      return z == null ? null : elevationStep(n, index, z);
+    }  },
     { label: picked ? 'Unpick point' : 'Pick point', run: () => { togglePicked(n.id, index); return null; } },
   ];
 }
@@ -236,7 +245,7 @@ function pointMenu(n: NodeDto, index: number, now: number, ask: (now: number) =>
  * The boundary's corner grips with the point standing there (a terrain whose outline is its points): its elevation, typed in the
  * edge palette a click opens (forum topic 230), and, while its points are edited (`menu`), the point's right-click menu.
  */
-export function decorateCornerGrips(n: NodeDto, grips: Grip[], ask: (now: number) => number | null, menu = true): Grip[] {
+export function decorateCornerGrips(n: NodeDto, grips: Grip[], ask: Ask, menu = true): Grip[] {
   if (!Array.isArray(n.props.points)) return grips;
   const datum = typeof n.props.datum === 'number' ? n.props.datum : 0;
   const pts = n.props.points as unknown[];

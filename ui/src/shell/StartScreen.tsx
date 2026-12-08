@@ -60,7 +60,7 @@ function LocalStart({ cde }: { cde: boolean }) {
   const fromTemplate = defaultTemplateOf(usePrefs((p) => p.defaultTemplate), saved);
   const choosing = useUi((s) => s.dialog === 'projectTemplates');
   const fromSaved = async (id: string) => {
-    if (doc?.dirty && !confirmAction('The project has unsaved changes. Start a new one anyway?')) return;
+    if (doc?.dirty && !(await confirmAction('The project has unsaved changes. Start a new one anyway?'))) return;
     try { await startFromTemplate(id); await applyNewProjectStandard(); enter(); } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
   };
   // A project is open behind this screen: its button comes first, and Escape goes back to it too (app/keys.ts).

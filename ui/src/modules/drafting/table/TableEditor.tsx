@@ -160,10 +160,10 @@ export function TableEditor() {
   /** The elements selected in the views linked (stage 4), the editor back. */
   const els = linkable(selected, (x) => nodes.get(x)?.type, id ?? '');
   const link = (kind: 'cells' | 'rows' | 'table' | 'unlink') => { void edit(...linkOps(kind, n, els)); setLinking(false); };
-  const saveStyle = () => {
-    const styleName = promptText('The table style\'s name', styles.find((st) => st.id === table?.preset)?.name ?? '');
+  const saveStyle = async () => {
+    const styleName = await promptText('The table style\'s name', styles.find((st) => st.id === table?.preset)?.name ?? '');
     if (!styleName?.trim()) return;
-    const cells = confirmAction('Keep its cells too, so a new table in this style starts as a copy of it?');
+    const cells = await confirmAction('Keep its cells too, so a new table in this style starts as a copy of it?');
     void execute('drafting.saveTableStyle', { id: node.id, name: styleName.trim(), cells });
   };
   const split = (table as { split?: { rows?: number; height?: number; gap?: number; dir?: string } } | undefined)?.split;
@@ -238,7 +238,7 @@ export function TableEditor() {
               {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               {styles.map((st) => <option key={st.id} value={st.id} data-no-i18n>{st.name}</option>)}
             </select>
-            <button type="button" className="btn" data-testid="table-save-style" title="This table's look, sizes and header rows kept in the drafting standards, for new tables and to restyle others" onClick={saveStyle}>Save as style…</button>
+            <button type="button" className="btn" data-testid="table-save-style" title="This table's look, sizes and header rows kept in the drafting standards, for new tables and to restyle others" onClick={() => void saveStyle()}>Save as style…</button>
             <button type="button" className="btn" data-testid="table-link" title="Link the selected cells, rows or the table to elements of the model: el.<field> reads them" onClick={() => setLinking(true)}>Link elements…</button>
             <button type="button" className="btn" data-testid="table-unlink" title="The selected cells and their rows read no element of their own any more" onClick={() => link('unlink')}>Unlink</button>
             <label title="The selected rows are header rows: a style's header, repeated when a long table breaks"><input type="checkbox" data-testid="table-header-rows" checked={headerRows} onChange={(e) => void edit({ op: 'header', range, on: e.target.checked })} /> header row</label>

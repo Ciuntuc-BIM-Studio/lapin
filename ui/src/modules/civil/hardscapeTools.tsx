@@ -17,6 +17,7 @@ import { promptText } from '../../shell/prompts';
 import { NumberField } from '../../shell/cells';
 import { PlainShapeBar, toggleOutlineArcs, PLAIN_OUTLINE_METHODS } from '../../viewport/outlineShape';
 import { curvedOutlineGrips, outlineRef, toPairs } from '../../viewport/gripKit';
+import { runSteps } from '../../viewport/grips';
 import { arcsOf, fromPairs } from '../../viewport/contour';
 import { formatLength, lengthText, levelUnit, parseLength, parseLevel } from '../../engine/unitsStore';
 import { MaterialPicker } from '../core/MaterialPicker';
@@ -102,7 +103,7 @@ export const hardscapeSlope: ToolDef = {
     const [a, b] = points;
     const h = hardscapeAt(useSession.getState().nodes.values(), a, useUi.getState().selected);
     if (!h) { notify('Start the arrow on a hardscape.'); return; }
-    const answer = promptText('Its grade (2 %, 1:50):', '2 %');
+    const answer = await promptText('Its grade (2 %, 1:50):', '2 %');
     if (answer == null) return;
     const grade = parseGrade(answer);
     if (grade == null) { notify('That grade does not read: type 2 %, 1:50 or 0.02.'); return; }
@@ -157,12 +158,16 @@ export function hardscapeGrips3d(n: NodeDto): Grip3D[] {
     step: (by: number) => g.corner == null
       ? { command: 'civil.updateHardscape', args: { id: n.id, elevation: Math.round((g.at.z + by) * 1e6) / 1e6 } }
       : { command: 'civil.updateHardscape', args: { id: n.id, cornerZ: raisedCorners(n, g.corner, by) } },
+    // Typed in Lapin's own box, then run: the grip gets null (nothing to run at once).
     click: () => {
-      const answer = promptText('The elevation ({unit}, ±0.00 = 0):', formatLength(g.at.z, levelUnit()));
-      const z = answer == null ? null : parseLevel(answer);
-      if (z == null || !Number.isFinite(z)) return null;
-      return g.corner == null ? { command: 'civil.updateHardscape', args: { id: n.id, elevation: z } }
-        : { command: 'civil.updateHardscape', args: { id: n.id, cornerZ: raisedCorners(n, g.corner, z - g.at.z) } };
+      void (async () => {
+        const answer = await promptText('The elevation ({unit}, ±0.00 = 0):', formatLength(g.at.z, levelUnit()));
+        const z = answer == null ? null : parseLevel(answer);
+        if (z == null || !Number.isFinite(z)) return;
+        await runSteps([g.corner == null ? { command: 'civil.updateHardscape', args: { id: n.id, elevation: z } }
+        : { command: 'civil.updateHardscape', args: { id: n.id, cornerZ: raisedCorners(n, g.corner, z - g.at.z) } }]);
+      })();
+      return null;
     },
   }));
 }

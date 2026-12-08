@@ -194,7 +194,7 @@ export function MaterialStandardEditor({ id, initial, onClose, onSaved, onDuplic
     const r = await run<{ id: string }>('standards.materialSet', { standard: draft });
     if (r) { notify(`Saved „${draft.name}”.`); setOriginal(JSON.stringify(draft)); onSaved(r.id); }
   };
-  const close = () => { if (!dirty || confirmAction('Close without saving the changes?')) onClose(); };
+  const close = async () => { if (!dirty || (await confirmAction('Close without saving the changes?'))) onClose(); };
   const importPat = async () => {
     const f = await pickFile('Hatch patterns (.pat)', 'pat');
     if (f) edit((s) => withPatterns(s, addPatterns(s.patterns, new TextDecoder().decode(f.bytes))));

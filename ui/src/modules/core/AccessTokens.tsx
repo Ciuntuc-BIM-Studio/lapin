@@ -51,7 +51,7 @@ function ConnectedApps({ server }: { server: string }) {
   const load = useCallback(() => { connectedApps(server).then(setApps).catch((e) => { notify(message(e)); setApps([]); }); }, [server]);
   useEffect(load, [load]);
   const revoke = async (a: ConnectedApp) => {
-    if (busy || !confirmAction('Revoke {name}? It stops at once, and works again only if you connect it again.', { name: a.name })) return;
+    if (busy || !(await confirmAction('Revoke {name}? It stops at once, and works again only if you connect it again.', { name: a.name }))) return;
     setBusy(true);
     try { await revokeConnectedApp(server, a.id); notify('App revoked.'); load(); } catch (e) { notify(message(e)); } finally { setBusy(false); }
   };
@@ -117,7 +117,7 @@ export default function AccessTokensPanel({ server }: { server: string }) {
     } finally { setBusy(false); }
   };
   const revoke = async (t: AccessToken) => {
-    if (busy || !confirmAction('Revoke the token {name}? Clients using it stop at once.', { name: t.name })) return;
+    if (busy || !(await confirmAction('Revoke the token {name}? Clients using it stop at once.', { name: t.name }))) return;
     setBusy(true);
     try { await revokeAccessToken(server, t.id); notify('Token revoked.'); load(); } catch (e) { notify(message(e)); } finally { setBusy(false); }
   };

@@ -247,7 +247,7 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
     setDirty(false);
     notify('Title block saved.');
   };
-  const close = () => { if (!dirty || confirmAction(tr('Close the designer without saving your changes?'))) onClose(); };
+  const close = async () => { if (!dirty || (await confirmAction(tr('Close the designer without saving your changes?')))) onClose(); };
 
   /** A field clicked: into the selected text, else a new text placed by the next click. */
   const pickField = (key: string) => {

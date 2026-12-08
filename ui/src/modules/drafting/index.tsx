@@ -1112,7 +1112,9 @@ const scaleImage: ToolDef = {
     const { nodes, relations } = useSession.getState();
     const id = scaleTarget(useUi.getState().selected, nodes, relations);
     if (!id) { notify('Select the image to scale first.'); return; }
-    const length = trueDistance(typed, () => promptText('Their true distance apart (m)', (Math.hypot(b.x - a.x, b.y - a.y)).toFixed(3)), (s) => parseLength(s, 'm'));
+    // Asked only when nothing was typed at the cursor (the AskBox is async; trueDistance stays sync).
+    const asked = typed === undefined ? await promptText('Their true distance apart (m)', (Math.hypot(b.x - a.x, b.y - a.y)).toFixed(3)) : null;
+    const length = trueDistance(typed, () => asked, (s) => parseLength(s, 'm'));
     if (length == null) return;
     await ctx.execute('drafting.calibrateImage', { id, a: [a.x, a.y], b: [b.x, b.y], length });
     useUi.setState({ tool: null });

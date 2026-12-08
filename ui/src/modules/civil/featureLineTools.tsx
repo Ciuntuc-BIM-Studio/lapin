@@ -14,6 +14,7 @@ import { query } from '../../engine/session';
 import { formatLength, levelUnit, parseLevel, unitName } from '../../engine/unitsStore';
 import { axisLine, isArc, middle, riseThrough } from '../../viewport/arc';
 import { nearestOnSegment } from '../../viewport/gripKit';
+import { runSteps } from '../../viewport/grips';
 import { toggleOutlineArcs, useOutlineShape } from '../../viewport/outlineShape';
 import { bendSegment, draggedContour, insertCorner, lineOf, moveCorner, readHeights, readReach, removeCorner, saveLine, type FLine } from './featureLines';
 
@@ -76,8 +77,8 @@ export function risesOf(n: number, arcs: number[] | undefined, closed: boolean):
 }
 
 /** An elevation asked (model height, ±0.00 = 0), the present one offered; null when cancelled or unread. */
-export function askHeight(text: string, initial: string): number | null {
-  const answer = promptText(text, initial, { unit: unitName(levelUnit()) });
+export async function askHeight(text: string, initial: string): Promise<number | null> {
+  const answer = await promptText(text, initial, { unit: unitName(levelUnit()) });
   if (answer == null) return null;
   const v = parseLevel(answer);
   if (v == null || !Number.isFinite(v)) { notify('That elevation does not read: type a number in the project\'s unit.'); return null; }
@@ -96,7 +97,7 @@ export const featureLine: ToolDef = {
     const closed = o.closed && points.length >= 3;
     let heights: (number | null)[] = points.map(() => null);
     if (!o.ground) {
-      const answer = promptText('The corners\' heights ({unit}, ±0.00 = 0), in order, separated by ; (empty: the ground\'s there):', '', { unit: unitName(levelUnit()) });
+      const answer = await promptText('The corners\' heights ({unit}, ±0.00 = 0), in order, separated by ; (empty: the ground\'s there):', '', { unit: unitName(levelUnit()) });
       if (answer == null) return;
       const read = readHeights(answer, points.length);
       if (!read) { notify('That elevation does not read: type a number in the project\'s unit.'); return; }
@@ -121,7 +122,7 @@ export const contourAt: ToolDef = {
     if (o.elevation.trim() !== '') {
       z = parseLevel(o.elevation);
       if (z == null || !Number.isFinite(z)) { notify('That elevation does not read: type a number in the project\'s unit.'); return; }
-    } else z = askHeight('The contour\'s elevation ({unit}, ±0.00 = 0):', '0');
+    } else z = await askHeight('The contour\'s elevation ({unit}, ±0.00 = 0):', '0');
     if (z == null) return;
     const closed = o.closed && points.length >= 3;
     const rises = risesOf(points.length, arcs, closed);
@@ -187,10 +188,13 @@ export function flatten(l: FLine): Vec2[] {
   return out;
 }
 
-/** A corner's height typed, as one engine command. */
+/** A corner's height typed, as one engine command: asked in Lapin's own box, then run (the grip gets null: nothing to run at once). */
 const heightStep = (id: string, i: number, now: number | null): GripStep | null => {
-  const z = askHeight('The corner\'s elevation ({unit}, ±0.00 = 0):', now == null ? '' : formatLength(now, levelUnit()));
-  return z == null ? null : { command: 'civil.setFeatureLinePoints', args: { id, indices: [i], z } };
+  void (async () => {
+    const z = await askHeight('The corner\'s elevation ({unit}, ±0.00 = 0):', now == null ? '' : formatLength(now, levelUnit()));
+    if (z != null) await runSteps([{ command: 'civil.setFeatureLinePoints', args: { id, indices: [i], z } }]);
+  })();
+  return null;
 };
 
 /**

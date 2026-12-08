@@ -78,7 +78,7 @@ export function RemarkCard({ sheetId }: { sheetId: string }) {
 export function RemarkActions({ remark, onDeleted }: { remark: Remark; onDeleted?: () => void }) {
   const set = async (status: Remark['status']) => { try { await setRemarkStatus([remark.id], status); } catch (e) { notify(e instanceof Error ? e.message : String(e)); } };
   const del = async () => {
-    if (!confirmAction('Delete this remark? Reading the PDF again would bring it back.')) return;
+    if (!(await confirmAction('Delete this remark? Reading the PDF again would bring it back.'))) return;
     try { await deleteRemarks([remark.id]); onDeleted?.(); } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
   };
   return (

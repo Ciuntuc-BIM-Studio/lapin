@@ -47,7 +47,7 @@ async function confirmOverwrite(target: string): Promise<boolean> {
     const dialog = await import('@tauri-apps/plugin-dialog');
     return dialog.ask(question, { title: t('Optimize IFC'), kind: 'warning' });
   }
-  return confirmAction(question);
+  return await confirmAction(question);
 }
 
 const PRESETS: [OptimizePreset, string][] = [['fast', 'Fast (5 mm)'], ['balanced', 'Balanced (1 mm)'], ['precise', 'Precise (0.1 mm)'], ['custom', 'Custom tolerance']];

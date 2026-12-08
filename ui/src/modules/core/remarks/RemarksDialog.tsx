@@ -163,7 +163,7 @@ export function RemarksDialog() {
 
   const send = () => remark && comment.trim() && run(() => commentRemark(remark.id, comment.trim(), commentWithView && view === '3d' && hasCamera), () => { setComment(''); setCommentWithView(false); });
 
-  const remove = () => remark && confirmAction('Delete the remark “{title}”?', { title: remark.title }) && run(() => deleteRemarks([remark.id]), () => setCurrent(null));
+  const remove = async () => { if (remark && await confirmAction('Delete the remark “{title}”?', { title: remark.title })) await run(() => deleteRemarks([remark.id]), () => setCurrent(null)); };
 
   const show = () => { if (viewpoint) void openViewpoint(viewpoint).catch((e) => notify(e instanceof Error ? e.message : String(e))); };
 

@@ -264,7 +264,7 @@ export function RegisterPanel({ server, project, owner }: { server: string; proj
     } catch (e) { notify(message(e)); } finally { setBusy(false); if (input.current) input.current.value = ''; }
   };
   const remove = async () => {
-    if (!confirmAction('Delete the document register? The checks stop comparing codes, titles and revisions with it.')) return;
+    if (!(await confirmAction('Delete the document register? The checks stop comparing codes, titles and revisions with it.'))) return;
     setBusy(true);
     try { await deleteRegister(server, project); setReg(null); notify('Register deleted.'); } catch (e) { notify(message(e)); } finally { setBusy(false); }
   };

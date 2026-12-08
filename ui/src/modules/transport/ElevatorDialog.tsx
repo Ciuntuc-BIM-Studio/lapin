@@ -125,7 +125,7 @@ export function ElevatorDialog() {
   const current = draft.style ?? (dirty ? undefined : (node.props.style as string | undefined));
   const ownStyle = own.find((s) => s.id === (draft.style ?? node.props.style));
   const saveAs = async () => {
-    const name = promptText(t('Name of the elevator style'), '');
+    const name = await promptText(t('Name of the elevator style'), '');
     if (!name?.trim()) return;
     await execute('transport.saveStyle', { ...args(), name });
     if (!useSession.getState().error) setDraft({ attrs: {} });
@@ -166,7 +166,7 @@ export function ElevatorDialog() {
       <div className="dialog wide roof-dialog elevator-dialog">
         <header className="dialog-head">
           <span className="panel-title">Elevator configurator <span className="muted small" data-no-i18n>· {node.name}</span></span>
-          <button type="button" className="icon" onClick={() => { if (!dirty || confirmAction(t('Close without applying the changes?'))) close(); }} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="type-list roof-styles">
@@ -179,8 +179,8 @@ export function ElevatorDialog() {
                   <span className="grow" data-no-i18n>{s.label}</span>
                   <span className="muted small" data-no-i18n>{styleAbout(s.attrs)}</span>
                 </button>
-                <button type="button" className="icon mini" title="Rename" onClick={() => { const n = promptText(t('Name of the elevator style'), s.label); if (n?.trim()) void execute('transport.renameStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
-                <button type="button" className="icon mini" title="Delete the style (its elevators keep how they are)" onClick={() => { if (confirmAction(t('Delete this elevator style? Its elevators keep how they are.'))) void execute('transport.deleteStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the elevator style'), s.label); if (n?.trim()) void execute('transport.renameStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Delete the style (its elevators keep how they are)" onClick={async () => { if (await confirmAction(t('Delete this elevator style? Its elevators keep how they are.'))) void execute('transport.deleteStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
               </div>
             ))}
             {groupStyles(styles).map(([group, list]) => (

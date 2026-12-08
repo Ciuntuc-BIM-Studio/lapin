@@ -59,8 +59,7 @@ export function AdminPanel({ server, onProject }: { server: string; onProject?: 
     if (r.password) setShown({ email: r.user.email, password: r.password });
     setEmail(''); setName(''); setAdmin(false);
   }, 'Account created.');
-  const reset = (u: AdminUser) => confirmAction('A new password for {who}? Their sign-ins end.', { who: u.name || u.email })
-    && void run(async () => setShown({ email: u.email, password: await resetPassword(server, u.email) }), 'Password reset.');
+  const reset = async (u: AdminUser) => { if (await confirmAction('A new password for {who}? Their sign-ins end.', { who: u.name || u.email })) void run(async () => setShown({ email: u.email, password: await resetPassword(server, u.email) }), 'Password reset.'); };
   const newProject = () => run(async () => {
     const p = await createProject(server, project);
     setProject('');
@@ -84,11 +83,11 @@ export function AdminPanel({ server, onProject }: { server: string; onProject?: 
                 <td className="small">{u.projects.length}</td>
                 <td><input type="checkbox" aria-label="Administrator" checked={u.isAdmin} disabled={busy} onChange={(e) => void run(() => changeUser(server, u.email, { isAdmin: e.target.checked }), e.target.checked ? 'Now an administrator.' : 'No longer an administrator.')} /></td>
                 <td className="cde-row-actions">
-                  <button type="button" className="btn" disabled={busy} data-cde-disable={u.email} onClick={() => {
-                    if (u.disabled || confirmAction('Disable {who}? Their sign-ins end; their projects, commits and issues stay.', { who: u.name || u.email }))
+                  <button type="button" className="btn" disabled={busy} data-cde-disable={u.email} onClick={async () => {
+                    if (u.disabled || await confirmAction('Disable {who}? Their sign-ins end; their projects, commits and issues stay.', { who: u.name || u.email }))
                       void run(() => changeUser(server, u.email, { disabled: !u.disabled }), u.disabled ? 'Account enabled.' : 'Account disabled.');
                   }}>{u.disabled ? 'Enable' : 'Disable'}</button>
-                  <button type="button" className="icon" title="Reset the password" disabled={busy} onClick={() => reset(u)}><KeyRound size={13} /></button>
+                  <button type="button" className="icon" title="Reset the password" disabled={busy} onClick={() => void reset(u)}><KeyRound size={13} /></button>
                 </td>
               </tr>
             ))}

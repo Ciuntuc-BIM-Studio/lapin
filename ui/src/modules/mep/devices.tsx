@@ -219,7 +219,7 @@ export const alongWall: ToolDef = {
   options: DeviceOptions,
   complete: async ({ entity, points: [p] }) => {
     if (!entity) return;
-    const answer = promptText('How many, or a spacing in metres (e.g. 4 or @1.5)', '3');
+    const answer = await promptText('How many, or a spacing in metres (e.g. 4 or @1.5)', '3');
     if (!answer) return;
     const spacing = answer.trim().startsWith('@') ? Number(answer.trim().slice(1).replace(',', '.')) : null;
     const count = spacing == null ? Math.round(Number(answer)) : null;
@@ -237,7 +237,7 @@ export const lightsInRoom: ToolDef = {
   gesture: { kind: 'point' },
   options: DeviceOptions,
   complete: async ({ points: [p] }, ctx) => {
-    const answer = promptText('Rows × columns (e.g. 2x3)', '2x2');
+    const answer = await promptText('Rows × columns (e.g. 2x3)', '2x2');
     const m = answer ? /^\s*(\d+)\s*[x×*]\s*(\d+)\s*$/i.exec(answer) : null;
     if (!m) { if (answer) notify('Give rows × columns, as 2x3.'); return; }
     const what = whatArgs();

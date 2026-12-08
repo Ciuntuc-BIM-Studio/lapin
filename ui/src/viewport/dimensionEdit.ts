@@ -55,13 +55,13 @@ export async function editDimension(id: string, at?: Vec2): Promise<boolean> {
   if (!d.driving) { useSession.setState({ error: 'Neither end of this segment holds on an element: there is nothing to move.' }); return true; }
   // An angle held on two elements (decision 738): typed in degrees, the second element turns about where they meet.
   if (d.kind === 'angular') {
-    const answer = promptText('Angle (°): the element turns to match', formatAngle(d.value));
+    const answer = await promptText('Angle (°): the element turns to match', formatAngle(d.value));
     const v = answer == null ? null : parseAngle(answer);
     if (v != null && v > 0) await execute('drafting.setDimensionValue', { id, value: v });
     return true;
   }
   const which = (d.segments ?? 1) > 1 ? ` (segment ${(d.segment ?? 0) + 1} of ${d.segments})` : '';
-  const answer = promptText('Dimension value ({unit}){which}: the element moves to match', formatLength(d.value), { unit: unitName(), which });
+  const answer = await promptText('Dimension value ({unit}){which}: the element moves to match', formatLength(d.value), { unit: unitName(), which });
   const v = answer == null ? null : parseLength(answer);
   if (v != null && v > 0) await execute('drafting.setDimensionValue', { id, value: v, ...(d.segment != null ? { segment: d.segment } : {}) });
   return true;

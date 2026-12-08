@@ -126,16 +126,16 @@ export function SymbolsDialog() {
 
   const remove = async (r: Row) => {
     if (r.origin === 'library') {
-      if (!confirmAction(tr('Delete this symbol from this computer\'s library?'))) return;
+      if (!(await confirmAction(tr('Delete this symbol from this computer\'s library?')))) return;
       forgetSymbol(r.id); reload(); setSelected(null);
       return;
     }
     if (r.origin !== 'project') return;
     if (r.uses > 0) {
-      if (!confirmAction(r.uses === 1 ? 'This symbol is placed once. Delete the symbol and its placed copy too? Undo brings it back.' : 'This symbol is placed {uses} times. Delete the symbol and its placed copies too? Undo brings them back.', { uses: r.uses })) return;
+      if (!(await confirmAction(r.uses === 1 ? 'This symbol is placed once. Delete the symbol and its placed copy too? Undo brings it back.' : 'This symbol is placed {uses} times. Delete the symbol and its placed copies too? Undo brings them back.', { uses: r.uses }))) return;
       await deleteSymbol(r.id, true);
     } else {
-      if (!confirmAction(tr('Delete this symbol from the project? Undo brings it back.'))) return;
+      if (!(await confirmAction(tr('Delete this symbol from the project? Undo brings it back.')))) return;
       await deleteSymbol(r.id);
     }
     setSelected(null);

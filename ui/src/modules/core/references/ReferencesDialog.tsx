@@ -126,7 +126,7 @@ export function ReferencesWorkspace({ adapter, perms, reloadOn, onClose, embedde
   };
 
   const request = async () => {
-    const title = promptText('What is asked for (the title of the document)?')?.trim();
+    const title = (await promptText('What is asked for (the title of the document)?'))?.trim();
     if (!title) return;
     const folder = filter.folder && !isDerived(tree?.folders ?? [], filter.folder) ? filter.folder : undefined;
     const r = await adapter.add({ title, ...(folder ? { folder } : {}), ...(filter.type ? { type: filter.type } : {}) });

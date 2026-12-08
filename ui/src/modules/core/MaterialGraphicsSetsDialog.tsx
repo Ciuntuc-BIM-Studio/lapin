@@ -103,7 +103,7 @@ function SetEditor({ set, categories, onClose }: { set: GraphicsSetInfo; categor
     const r = await run('materialGraphicsSet.update', { id: set.id, name: name.trim(), entries });
     if (r !== null) { notify(`Saved „${name.trim()}”.`); setOriginal(JSON.stringify([name, entries])); }
   };
-  const close = () => { if (!dirty || confirmAction('Close without saving the changes?')) onClose(); };
+  const close = async () => { if (!dirty || (await confirmAction('Close without saving the changes?'))) onClose(); };
   return (
     <div className="standard-editor" data-testid="set-editor">
       <div className="row">
@@ -152,19 +152,19 @@ export function MaterialGraphicsSetsDialog() {
   const editedSet = sets.find((s) => s.id === editing);
 
   const create = async (from?: GraphicsSetInfo) => {
-    const name = promptText(from ? 'The copy\'s name' : 'The new set\'s name', from ? copyName(from.name, names) : '')?.trim();
+    const name = (await promptText(from ? 'The copy\'s name' : 'The new set\'s name', from ? copyName(from.name, names) : ''))?.trim();
     if (!name) return;
     const r = await run<{ id: string }>('materialGraphicsSet.create', { name, ...(from ? { from: from.id } : { entries: [emptyEntry()] }) });
     if (r?.id) setEditing(r.id);
   };
   const rename = async (s: GraphicsSetInfo) => {
-    const name = promptText('The set\'s new name', s.name)?.trim();
+    const name = (await promptText('The set\'s new name', s.name))?.trim();
     if (name && name !== s.name) await run('materialGraphicsSet.update', { id: s.id, name });
   };
   const remove = async (s: GraphicsSetInfo) => {
     const used = usedBy(s, styleName);
     const text = used.length ? 'Delete the set „{name}”, used by {styles}? Those styles will draw materials as the materials say.' : 'Delete the set „{name}”?';
-    if (confirmAction(text, { name: s.name, styles: used.join(', ') })) await run('materialGraphicsSet.delete', { id: s.id });
+    if (await confirmAction(text, { name: s.name, styles: used.join(', ') })) await run('materialGraphicsSet.delete', { id: s.id });
   };
   const exportOne = async (s: GraphicsSetInfo) => {
     const r = await ask<{ text: string; file: string }>('standards.export', { name: s.name, materialGraphicsSets: [s.id], only: 'materialGraphics' });

@@ -106,7 +106,7 @@ function ShapeEditor({ shape, onSaved, onGone }: { shape: UserShape | null; onSa
   };
   const remove = async () => {
     if (!shape) return;
-    if (shape.uses > 0 && !confirmAction('{uses} bars are of this shape: they keep their own copy of it.', { uses: shape.uses })) return;
+    if (shape.uses > 0 && !(await confirmAction('{uses} bars are of this shape: they keep their own copy of it.', { uses: shape.uses }))) return;
     await deleteShape(shape.id);
     onGone();
   };

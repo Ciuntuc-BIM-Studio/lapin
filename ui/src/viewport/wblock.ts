@@ -15,7 +15,7 @@ import { notify, notifyProblem } from '../app/store';
 import { engine, useSession } from '../engine/session';
 import { LONG_TIMEOUT_MS } from '../engine/client';
 import { chooseTarget, discardTarget, fileBytes, isDesktop, projectTitle, writeTarget, type SaveTarget } from '../engine/files';
-import { phrase } from '../shell/prompts';
+import { confirmAction, phrase } from '../shell/prompts';
 import { ifcOptionArgs, startingIfcOptions } from '../modules/core/IfcExportOptions';
 import { cadLog, registerCommand, withSelection, type Step } from './cad/session';
 
@@ -83,7 +83,8 @@ export async function confirmOverwrite(path: string): Promise<boolean> {
     const dialog = await import('@tauri-apps/plugin-dialog');
     return await dialog.ask(question, { title: phrase('Export selected objects'), kind: 'warning' });
   } catch {
-    return window.confirm(question);
+    // Not the desktop's dialog (the browser): Lapin's own box, never window.confirm (decision 1820).
+    return await confirmAction(question);
   }
 }
 

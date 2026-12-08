@@ -69,10 +69,10 @@ export function ScalePicker({ viewId, scale }: { viewId: string | null; scale: n
     const { command, args } = scaleCommand(viewId, next);
     void execute(command, args);
   };
-  const pick = (value: string) => {
+  const pick = async (value: string) => {
     if (value === DEFAULTS) { openStandards('project'); return; }
     if (value === CUSTOM) {
-      const typed = promptText(t('Scale (1:50, or 1/4" = 1\'-0")'), scaleText(scale, units));
+      const typed = await promptText(t('Scale (1:50, or 1/4" = 1\'-0")'), scaleText(scale, units));
       if (typed == null) return;
       const n = parseScale(typed);
       if (n == null) { notify('A scale is 1:1 to 1:10000 (1/4" = 1\'-0" is 1:48).'); return; }
@@ -83,7 +83,7 @@ export function ScalePicker({ viewId, scale }: { viewId: string | null; scale: n
   };
   return (
     <select className="chip scale-pick" data-testid="view-scale" aria-label="View scale" value={String(scale)} disabled={!viewId}
-      title="The view's scale: one of the project's standard scales, or your own (one undo step)" onChange={(e) => pick(e.target.value)}>
+      title="The view's scale: one of the project's standard scales, or your own (one undo step)" onChange={(e) => void pick(e.target.value)}>
       {scaleOptions(choices, scale).map((s) => <option key={s} value={String(s)} data-no-i18n>{scaleText(s, units)}</option>)}
       <option value={CUSTOM}>Custom…</option>
       <option value={DEFAULTS}>Default scales…</option>

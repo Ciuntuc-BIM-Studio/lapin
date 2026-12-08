@@ -71,7 +71,7 @@ export function TemplatesDialog() {
     const copy = title ? { ...json, id: freeId(title, taken()), title } : json;
     let r = keepTemplate(copy);
     if (r === 'exists') {
-      if (!confirmAction(tr('This computer\'s library has a template with this id. Replace it?'))) return;
+      if (!(await confirmAction(tr('This computer\'s library has a template with this id. Replace it?')))) return;
       r = keepTemplate(copy, true);
     }
     if (r === 'full') { notify("This computer's library is full: the template was not kept there."); return; }
@@ -84,17 +84,17 @@ export function TemplatesDialog() {
     const json = await whole(t);
     if (!json) return;
     const exists = !title && engine.some((x) => x.origin === 'project' && x.id === json.id);
-    const overwrite = exists && confirmAction(tr('The project has a template with this id. Replace it? (Cancel keeps both.)'));
+    const overwrite = exists && (await confirmAction(tr('The project has a template with this id. Replace it? (Cancel keeps both.)')));
     const r = await importTemplate(json, { overwrite, ...(title ? { title } : {}) });
     if (r?.templateId) { setSelected(keyOf({ origin: 'project', id: r.templateId })); notify('Template added to the project.'); }
   };
 
   const remove = async (t: DocTemplate) => {
     if (t.origin === 'project') {
-      if (!confirmAction(tr('Delete this template from the project? Undo brings it back; documents made from it keep their text.'))) return;
+      if (!(await confirmAction(tr('Delete this template from the project? Undo brings it back; documents made from it keep their text.')))) return;
       await deleteTemplate(t.id);
     } else if (t.origin === 'library') {
-      if (!confirmAction(tr('Delete this template from this computer\'s library?'))) return;
+      if (!(await confirmAction(tr('Delete this template from this computer\'s library?')))) return;
       forgetTemplate(t.id);
       reload();
     }
@@ -126,7 +126,7 @@ export function TemplatesDialog() {
       let kept: TemplateJson = json;
       let r = keepTemplate(kept);
       if (r === 'exists') {
-        if (confirmAction(tr('This computer\'s library has a template with this id. Replace it?'))) r = keepTemplate(kept, true);
+        if (await confirmAction(tr('This computer\'s library has a template with this id. Replace it?'))) r = keepTemplate(kept, true);
         else { kept = { ...json, id: freeId(json.title || json.id, taken()) }; r = keepTemplate(kept); }
       }
       if (r === 'full') { notify("This computer's library is full: the template was not kept there."); return; }
@@ -135,7 +135,7 @@ export function TemplatesDialog() {
       notify('Template imported.');
     } else {
       const exists = engine.some((x) => x.origin === 'project' && x.id === json.id);
-      const overwrite = exists && confirmAction(tr('The project has a template with this id. Replace it? (Cancel keeps both.)'));
+      const overwrite = exists && (await confirmAction(tr('The project has a template with this id. Replace it? (Cancel keeps both.)')));
       const r = await importTemplate(json, { overwrite });
       if (r?.templateId) { setSelected(keyOf({ origin: 'project', id: r.templateId })); notify('Template imported.'); }
     }

@@ -148,8 +148,8 @@ export function ShortcutsDialog() {
   const categories = [...new Set(shown.map((c) => c.category))];
   const name = (id: string) => findCommandDef(id)?.label ?? id;
 
-  const choosePreset = (p: PresetId) => {
-    if (Object.keys(state.overrides).length && !confirmAction('Your own changes to the shortcuts go, and the preset’s come. Go on?')) return;
+  const choosePreset = async (p: PresetId) => {
+    if (Object.keys(state.overrides).length && !(await confirmAction('Your own changes to the shortcuts go, and the preset’s come. Go on?'))) return;
     setKeymap(withPreset(p, state));
   };
   const exportFile = () => { void saveFile(new TextEncoder().encode(exportKeymap(state)), 'lapin-shortcuts.json', 'application/json'); };
@@ -177,7 +177,7 @@ export function ShortcutsDialog() {
         <div className="shortcuts-bar">
           <label className="props-filter"><Search size={12} /><input placeholder="Find a command or a key" value={filter} autoFocus onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { if (filter) { e.stopPropagation(); setFilter(''); } else close(); } }} /></label>
           <label className="row small"><span className="eyebrow">Preset</span>
-            <select value={state.preset} onChange={(e) => choosePreset(e.target.value as PresetId)} aria-label="Preset">
+            <select value={state.preset} onChange={(e) => void choosePreset(e.target.value as PresetId)} aria-label="Preset">
               {(Object.keys(PRESETS) as PresetId[]).map((p) => <option key={p} value={p}>{PRESETS[p].label}</option>)}
             </select>
           </label>

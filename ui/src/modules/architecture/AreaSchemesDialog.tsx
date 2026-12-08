@@ -82,7 +82,7 @@ export function AreaSchemesDialog() {
               </select>
             )}
             {scheme && <button type="button" className="btn" title="Delete the scheme and its areas: its area plans become ordinary plans"
-              onClick={() => { if (confirmAction('Delete the area scheme {name} and its areas?', { name: scheme.name })) { void execute('architecture.deleteAreaScheme', { id: scheme.id }); setPicked(null); } }}><Trash2 size={13} />Delete</button>}
+              onClick={async () => { if (await confirmAction('Delete the area scheme {name} and its areas?', { name: scheme.name })) { void execute('architecture.deleteAreaScheme', { id: scheme.id }); setPicked(null); } }}><Trash2 size={13} />Delete</button>}
           </div>
           {scheme && (
             <div className="room-colors-head">

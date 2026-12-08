@@ -63,7 +63,7 @@ export function ParamsSection({ node, ids: who, shadowed, isType = node.type.end
   const evaluated = useEvaluated(node.id, params.some((p) => !!p.formula));
   const ids = who ?? (() => sameKind(node));
   const set = (p: Param, value: unknown) => void execute('element.setParam', { ids: ids(), name: p.name, value, ...(p.pset ? { pset: p.pset } : {}) });
-  const add = () => {
+  const add = async () => {
     const n = name.trim();
     if (!n) return;
     // A shared definition's name: its kind, property set and choices are its (docs/plan-user-extensibility.md §7.3).
@@ -73,7 +73,7 @@ export function ParamsSection({ node, ids: who, shadowed, isType = node.type.end
         value: def.kind === 'bool' ? false : def.kind === 'text' || def.kind === 'choice' ? (def.options?.[0] ?? '') : 0 }).then(() => setName(''));
       return;
     }
-    const options = kind === 'choice' ? (promptText('The choices, separated by commas') ?? '').split(',').map((x) => x.trim()).filter(Boolean) : undefined;
+    const options = kind === 'choice' ? ((await promptText('The choices, separated by commas')) ?? '').split(',').map((x) => x.trim()).filter(Boolean) : undefined;
     void execute('element.setParam', { ids: ids(), name: n, kind, value: kind === 'bool' ? false : kind === 'text' || kind === 'choice' ? (options?.[0] ?? '') : 0, ...(options ? { options } : {}) }).then(() => setName(''));
   };
   const standard = useStandardProps(node.type).filter(([set, n]) => !params.some((p) => p.pset === set && p.name === n));
@@ -129,10 +129,10 @@ export function ParamsSection({ node, ids: who, shadowed, isType = node.type.end
         </div>
       )}
       <div className="param-add">
-        <input placeholder="New parameter" value={name} list="param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} />
+        <input placeholder="New parameter" value={name} list="param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void add(); }} />
         <datalist id="param-suggestions">{[...new Set([...defs.map((d) => d.name), ...SUGGESTED])].map((x) => <option key={x} value={x} />)}</datalist>
         <select value={kind} onChange={(e) => setKind(e.target.value)} title="Kind">{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select>
-        <button type="button" className="icon" title="Add the parameter" onClick={add} disabled={!name.trim()}><Plus size={14} /></button>
+        <button type="button" className="icon" title="Add the parameter" onClick={() => void add()} disabled={!name.trim()}><Plus size={14} /></button>
       </div>
       <div className="param-add">
         <button type="button" className="btn small" data-action="fields-inspector" title="Every field its tags, texts and formulas can read ({name}, {storey.code}, {room.number}…), with its value now: click one to copy it"
