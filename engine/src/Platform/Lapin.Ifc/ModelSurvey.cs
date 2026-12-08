@@ -6,7 +6,7 @@ namespace Lapin.Ifc;
 
 /// <summary>
 /// The project before an export, in the import survey's shape (File → Export IFC or Fragments): its elements by kind
-/// and discipline, its storeys with how many each holds, so an export is chosen as an import is. The kinds and storeys
+/// and discipline, its storeys (every one, the empty ones marked `off`) with how many each holds, so an export is chosen as an import is. The kinds and storeys
 /// left out become the elements the export leaves out (<see cref="Excluded"/>).
 /// </summary>
 public static class ModelSurvey
@@ -35,8 +35,12 @@ public static class ModelSurvey
             kinds[kind] = kinds.GetValueOrDefault(kind) + 1;
             if (Spatial.StoreyOf(m, e.Id) is { } st) per[st.Id] = per.GetValueOrDefault(st.Id) + 1; else none++;
         }
-        var storeys = Spatial.Storeys(m).Where(st => per.ContainsKey(st.Id)).Select(st => (st.Id, st.Name, st.Num("elevation"), per[st.Id]));
+        // Every storey, those with no element too (GitHub issue #196, decision 1610): an empty one starts unticked (`off`), and a storey
+        // not chosen is not written (IfcExportOptions.Storeys).
+        var storeys = Spatial.Storeys(m).Select(st => (st.Id, st.Name, st.Num("elevation"), per.GetValueOrDefault(st.Id)));
         var o = IfcSurvey.Shape(Spatial.Project(m)?.Name ?? "Project", 0, "Lapin", null, kinds, storeys, none);
+        foreach (var st in (o["storeys"] as JsonArray ?? []).OfType<JsonObject>())
+            if ((int?)st["count"] == 0) st["off"] = true;
         // The kinds left out unless chosen start unticked.
         foreach (var k in (o["groups"] as JsonArray ?? []).SelectMany(g => g?["kinds"] as JsonArray ?? []).OfType<JsonObject>())
             if (OffByDefault.Contains((string?)k["key"] ?? "")) { k["off"] = true; k["label"] = "Entourage"; }

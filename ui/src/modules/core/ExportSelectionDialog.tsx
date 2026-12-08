@@ -2,12 +2,15 @@
  * Export selected objects (in-app report #238, WBLOCK's dialog; decisions 1212–1213): the format (IFC, the default, or DXF),
  * the file's name and its folder (Browse on the desktop), and how many objects go. The same engine export as the command
  * line's WBLOCK (viewport/wblock.ts). From File → Export and the right-click menu of a selection.
+ * An IFC takes the options of File → Export IFC (GitHub issue #197, decision 1611): the same fields and the same options object
+ * (IfcExportOptions.tsx), starting from the last used, less what only the whole project's file has (Bonsai's styles, the structural view).
  */
 
 import { useEffect, useRef, useState } from 'react';
 import { useUi } from '../../app/store';
 import { isDesktop } from '../../engine/files';
 import { Dialog } from '../../shell/Dialog';
+import { IfcOptionFields, commitIfcOptions, ifcOptionArgs, ifcOptionsValid, startingIfcOptions } from './IfcExportOptions';
 import { confirmOverwrite, exportSelection, joinPath, pickFolder, suggest, withExtension, type WblockFormat } from '../../viewport/wblock';
 
 export function ExportSelectionDialog() {
@@ -17,6 +20,7 @@ export function ExportSelectionDialog() {
   const [name, setName] = useState('');
   const [folder, setFolder] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [ifc, setIfc] = useState(startingIfcOptions);
   // The name typed by the user is kept when the format or the folder changes (only its extension follows the format).
   const edited = useRef(false);
   const close = () => useUi.setState({ dialog: null });
@@ -39,14 +43,16 @@ export function ExportSelectionDialog() {
     setFolder(f);
     if (!edited.current) void suggest(format, f).then((s) => setName(s.name));
   };
-  const ready = selected.length > 0 && name.trim().length > 0 && (!desktop || !!folder) && !busy;
+  const ready = selected.length > 0 && name.trim().length > 0 && (!desktop || !!folder) && !busy && (format !== 'ifc' || ifcOptionsValid(ifc));
   const go = async () => {
     const file = withExtension(name, format);
     setBusy(true);
+    if (format === 'ifc') await commitIfcOptions(ifc);
+    const options = format === 'ifc' ? ifcOptionArgs(ifc, true) : undefined;
     const target = desktop && folder ? { path: joinPath(folder, file), name: file } : { name: file };
-    let done = await exportSelection(selected, format, target);
+    let done = await exportSelection(selected, format, target, false, options);
     // A file already there (decision 1560): replaced only when confirmed, else the dialog stays for another name.
-    if (done === 'exists' && target.path && await confirmOverwrite(target.path)) done = await exportSelection(selected, format, target, true);
+    if (done === 'exists' && target.path && await confirmOverwrite(target.path)) done = await exportSelection(selected, format, target, true, options);
     setBusy(false);
     if (done === true) close();
   };
@@ -71,6 +77,10 @@ export function ExportSelectionDialog() {
           <button type="button" className="btn compact" onClick={() => void browse()}>Browse…</button>
         </div>}
         {desktop && !folder && <p className="muted small">The project is not saved yet: choose a folder.</p>}
+        {format === 'ifc' && <>
+          <span className="eyebrow">Options</span>
+          <dl className="fields" data-testid="export-selection-ifc-options"><IfcOptionFields value={ifc} onChange={setIfc} selection /></dl>
+        </>}
         <p className="muted small">A wall goes with its doors and windows; a door or window selected without its wall goes without the opening.</p>
       </>}
     </Dialog>

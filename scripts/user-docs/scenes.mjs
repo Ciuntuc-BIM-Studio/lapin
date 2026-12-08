@@ -15937,6 +15937,8 @@ export const scenes = [
       const wblock = t.page.locator('[data-testid="export-selection-dialog"]');
       await wblock.waitFor({ timeout: 10_000 });
       await t.page.waitForFunction(() => /_Export_\d{3}\.ifc$/.test(document.querySelector('[data-testid="export-selection-name"]')?.value ?? ''), null, { timeout: 10_000 });
+      // The IFC options of Export IFC (issue #197): the same fields.
+      await wblock.locator('[data-testid="export-selection-ifc-options"] [data-testid="export-roof-slopes"]').waitFor({ timeout: 10_000 });
       await t.shot('export-selection', { of: '[data-testid="export-selection-dialog"]', pad: 0 });
       const part = await t.call('project.exportSelection', { ids: [built.walls[0]], format: 'ifc' });
       t.expect(typeof part?.data === 'string' && atob(part.data).includes('IFCDOOR') && part.elements === 3, 'the selection export takes the wall with its door and window');

@@ -15,7 +15,7 @@ import { fitAfterImport, poseKey } from '../viewport/camera';
 
 export interface SurveyKind { key: string; class: string; category?: string | null; label: string; count: number; /** Left out unless ticked (entourage). */ off?: boolean }
 export interface SurveyGroup { discipline: string; label: string; count: number; kinds: SurveyKind[] }
-export interface SurveyStorey { id: string; name: string; elevation: number; count: number }
+export interface SurveyStorey { id: string; name: string; elevation: number; count: number; /** An export's storey with no element (issue #196): unticked to start with. */ off?: boolean }
 export interface Survey {
   name: string; size: number; schema: string; application?: string | null; products: number;
   storeys: SurveyStorey[]; noStorey: number; groups: SurveyGroup[];

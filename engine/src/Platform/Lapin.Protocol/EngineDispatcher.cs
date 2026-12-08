@@ -1353,36 +1353,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             {
                 // The project as IFC (docs/spec-ifc.md): IFC4, or IFC4X3; parts grouped under their element, or one body each; a phase, or everything;
                 // bodies as B-reps or face sets, simplified within a tolerance (metres) or exact; the kinds, storeys and hidden left out (ModelSurvey).
-                var exclude = Lapin.Ifc.ModelSurvey.Excluded(session, p);
-                // `voids`: the openings also as solid voids for clash tools (PROVISIONFORVOID, decision 289), of `voidKinds` grown by `voidOffset` (the project's settings when not sent).
-                var voidOptions = Lapin.Platform.Coordination.VoidOptions.From(session.Model, new JsonObject { ["kinds"] = p["voidKinds"]?.DeepClone(), ["offset"] = p["voidOffset"]?.DeepClone() });
-                var options = new IfcExportOptions((string?)p["schema"] ?? "IFC4", (string?)p["detail"] ?? "group", (string?)p["phase"],
-                    (string?)p["geometry"] ?? "brep", Math.Clamp(Json.Number(p["tolerance"]) ?? 0, 0, 0.1), exclude.Count > 0 ? exclude : null,
-                    p["voids"] is JsonValue vv && vv.TryGetValue<bool>(out var withVoids) && withVoids, voidOptions.Kinds, voidOptions.Offset,
-                    // `bonsaiStyles`: Bonsai's drawing styles (a stylesheet and its patterns) written beside the file, on the desktop (a path given).
-                    p["bonsaiStyles"] is JsonValue bv && bv.TryGetValue<bool>(out var bonsai) && bonsai,
-                    // `structural`: IFC's structural analysis view (the analytical model, the load cases, actions and combinations; docs/plan-fem.md §8.7).
-                    p["structural"] is JsonValue sv && sv.TryGetValue<bool>(out var structural) && structural,
-                    // `typePropertiesOnOccurrences` (issue #30): the type's properties also on each of its elements, the element's own value winning.
-                    p["typePropertiesOnOccurrences"] is JsonValue tv && tv.TryGetValue<bool>(out var onOccurrences) && onOccurrences,
-                    // `spaceBrep` (issue #28): spaces as faceted B-rep instead of extrusions.
-                    p["spaceBrep"] is JsonValue sbv && sbv.TryGetValue<bool>(out var spaceBrep) && spaceBrep,
-                    // `advancedBrep` (docs/plan-studio-freeform.md §9): bodies known exactly (Studio's) as IfcAdvancedBrep on their exact surfaces.
-                    p["advancedBrep"] is JsonValue abv && abv.TryGetValue<bool>(out var advanced) && advanced,
-                    // `derivedLoadBearing` (docs/plan-structural-usage.md): Pset_…Common.LoadBearing also where only the rule says it.
-                    p["derivedLoadBearing"] is JsonValue dlv && dlv.TryGetValue<bool>(out var derived) && derived,
-                    // `roofSlopes` (issue #139): a sloped roof's covering one IfcSlab ROOF per slope.
-                    p["roofSlopes"] is JsonValue rsv && rsv.TryGetValue<bool>(out var roofSlopes) && roofSlopes,
-                    // `floorBody` (#140): a floor of parts (beam and block, timber, CLT) also with a plain body of its own, its outline by its depth.
-                    p["floorBody"] is JsonValue fbv && fbv.TryGetValue<bool>(out var floorBody) && floorBody,
-                    // `mirroredSameType` (issue #141): a door or window flipped on one axis keeps its type, its hand in its own OperationType.
-                    p["mirroredSameType"] is JsonValue mtv && mtv.TryGetValue<bool>(out var sameType) && sameType,
-                    // `lintelBeams` (issue #150): lintels IfcBeam LINTEL of their own in either detail, with their quantities and a type.
-                    p["lintelBeams"] is JsonValue lbv && lbv.TryGetValue<bool>(out var lintelBeams) && lintelBeams,
-                    // `floorBodyEdgeBeams` (issue #188): with `floorBody`, the plain body out to the outer faces of the beams along the floor's edges.
-                    p["floorBodyEdgeBeams"] is JsonValue fev && fev.TryGetValue<bool>(out var edgeBeams) && edgeBeams,
-                    // `ownerHistory` (forum topic 387, issue 138): one IfcOwnerHistory every rooted entity refers to; not sent: the project's setting.
-                    p["ownerHistory"] is JsonValue ohv && ohv.TryGetValue<bool>(out var ownerHistory) ? ownerHistory : null);
+                // `storeys`: also the storeys written (issue #196); the options read alike for a selection's export (IfcExportOptions.From, issue #197).
+                var options = IfcExportOptions.From(session, p);
                 if ((string?)p["path"] is { Length: > 0 } ifcPath) return (IfcExport.Write(session, RefuseOverRead(HostFiles.Check(ifcPath)), options).ToJson(), null);
                 // The file made once, of its size: a hall of 33 bays is 150 MB of IFC (report #156).
                 var (ifc, _) = IfcExport.Bytes(session, "project.ifc", options);
@@ -1391,7 +1363,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "project.exportSelection":
             {
                 // WBLOCK (in-app report #238, decision 1212): the objects `ids` as a file of their own, IFC (the default) or DXF, with what
-                // they need (SelectionExport); `schema` and `detail` as the IFC export's. Written to `path` on the desktop (never over an
+                // they need (SelectionExport); every option of the IFC export's as it reads them (IfcExportOptions.From, issue #197), the selection
+                // deciding what goes instead of the kinds and storeys. Written to `path` on the desktop (never over an
                 // IFC the project read), else delivered as bytes under `name` (the suggested one when none is given). The model is not changed.
                 // A file already at `path` is replaced only with `overwrite`: else nothing is written and the reply says it exists (decision 1560).
                 var ids = (p["ids"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToList() ?? [];
@@ -1400,7 +1373,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                     return (new JsonObject { ["exists"] = true, ["path"] = selPath }, null);
                 var format = ((string?)p["format"] ?? (selPath != null && Path.GetExtension(selPath) is { Length: > 1 } ext ? ext[1..] : "ifc")).ToLowerInvariant();
                 var fileName = selPath != null ? Path.GetFileName(selPath) : (string?)p["name"] is { Length: > 0 } given ? given : SelectionExport.SuggestName(SelectionExport.ProjectStem(session), null, format);
-                var (selBytes, selResult) = SelectionExport.Bytes(session, ids, format, fileName, new IfcExportOptions((string?)p["schema"] ?? "IFC4", (string?)p["detail"] ?? "group"));
+                var (selBytes, selResult) = SelectionExport.Bytes(session, ids, format, fileName, IfcExportOptions.From(session, p) with { Exclude = null, Storeys = null });
                 if (selPath != null)
                 {
                     Lapin.Platform.AtomicFile.Write(RefuseOverRead(HostFiles.Check(selPath)), selBytes);
