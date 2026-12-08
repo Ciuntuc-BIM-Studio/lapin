@@ -13,14 +13,15 @@
  * With the section box on, only what is inside it (report #222, decision 1059): the elements any of whose body is in the box,
  * whole and as they are (their type, layers, axis, quantities and GlobalId kept); File → Export 3D cuts at the box instead.
  * An IFC may carry an IfcOwnerHistory (forum topic 387, issue 138, off by default): the project's setting, kept on it when the export runs.
+ * The IFC options are one object and one set of fields shared with Export selected objects (IfcExportOptions.tsx, issue #197).
+ * The storeys list every storey, an empty one unticked; a storey unticked is not in the IFC at all (issue #196, decision 1610).
  */
 
 import { backdropClose } from '../../shell/Dialog';
-import { parseDecimal } from '../../shell/parseDecimal';
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
-import { engine, execute, useSession } from '../../engine/session';
+import { engine, useSession } from '../../engine/session';
 import { LONG_TIMEOUT_MS } from '../../engine/client';
 import { exportFile, isDesktop, projectTitle, saveFile } from '../../engine/files';
 import { hasModule } from '../../platform/brand';
@@ -29,7 +30,7 @@ import { useLooks } from '../../platform/looks';
 import { useSectionBox } from '../../viewport/sectionBox';
 import { nothingChosen, SurveyChoice } from './SurveyChoice';
 import { ORIGINS, usePhaseList } from './format';
-import { ownerHistoryOf, ownerHistoryRequest } from './ifcOwnerHistory';
+import { IfcOptionFields, commitIfcOptions, ifcOptionArgs, ifcOptionsValid, startingIfcOptions } from './IfcExportOptions';
 import { BOARD_FIELDS, GROUP_FIELDS, STEP_OPS, blankStepChoice, severalFiles, stepArgs, type StepChoice } from './stepByProperty';
 import { OP_LABELS, type UOp } from '../../shell/conditionGroup';
 import { pickFolder } from './cde/cde';
@@ -51,36 +52,11 @@ export function ExchangeExportDialog() {
   // The section box as it is now: only the elements inside it, when ticked (off: the export is as it was).
   const [box] = useState(() => useSectionBox.getState().box);
   const [inBox, setInBox] = useState(false);
-  const [schema, setSchema] = useState('IFC4');
-  const [detail, setDetail] = useState('group');
-  const [geometry, setGeometry] = useState('brep');
-  const [simplify, setSimplify] = useState(false);
-  const [tolerance, setTolerance] = useState('2');
   const [origin, setOrigin] = useState('base');
   // The openings also as solid voids for clash tools (decision 289): off, the export is as it always was.
   const [voids, setVoids] = useState(false);
-  // Bonsai's drawing styles beside the IFC (docs/spec-ifc.md, decision 495): a stylesheet and its hatches, on the desktop.
-  const [bonsai, setBonsai] = useState(false);
-  // The analytical model and the loads as an IFC Structural Analysis View (docs/plan-fem.md §8.7).
-  const [structural, setStructural] = useState(false);
-  // A type's properties also on each of its elements (issue #30), for programs that read only the element: off, the export is as it was.
-  const [typeProps, setTypeProps] = useState(false);
-  const [spaceBrep, setSpaceBrep] = useState(false);
-  const [roofSlopes, setRoofSlopes] = useState(false);
-  const [floorBody, setFloorBody] = useState(false);
-  // Issue #188: the plain body out to the outer faces of the floor's edge beams.
-  const [floorEdgeBeams, setFloorEdgeBeams] = useState(false);
-  // Pset_…Common.LoadBearing also where only the rule says it (docs/plan-structural-usage.md): off, written where the Structural tick or a Pset value says it.
-  const [derivedLoadBearing, setDerivedLoadBearing] = useState(false);
-  // Studio solids known exactly as IfcAdvancedBrep (docs/plan-studio-freeform.md §9): off, every body is written as its facets, as before.
-  const [advancedBrep, setAdvancedBrep] = useState(false);
-  // A mirrored door or window an occurrence of its own type, its hand in its OperationType (issue #141): off, a "(mirrored)" type of its own, as before.
-  const [mirroredSameType, setMirroredSameType] = useState(false);
-  // Lintels IfcBeam LINTEL of their own with a type and their quantities in either detail (issue #150): off, as before.
-  const [lintelBeams, setLintelBeams] = useState(false);
-  // An IfcOwnerHistory every rooted entity refers to (forum topic 387, issue 138): the project's setting, kept on it when the export runs.
-  const [savedOwnerHistory] = useState(() => ownerHistoryOf(useSession.getState().nodes));
-  const [ownerHistory, setOwnerHistory] = useState(savedOwnerHistory);
+  // The IFC options (shared with Export selected objects, issue #197): the last used in this session, owner history the project's.
+  const [ifc, setIfc] = useState(startingIfcOptions);
   // STEP by property (decision 1573): nothing chosen, the export as before.
   const [stepChoice, setStepChoice] = useState<StepChoice>(blankStepChoice);
   const setStep = (patch: Partial<StepChoice>) => setStepChoice((c) => ({ ...c, ...patch }));
@@ -93,12 +69,13 @@ export function ExchangeExportDialog() {
       setSurvey(s);
       // What is left out unless chosen (entourage) starts unticked.
       setOffKinds(new Set(s.groups.flatMap((g) => g.kinds.filter((k) => k.off).map((k) => k.key))));
+      // So do the storeys with no element (issue #196): unticked, they are not written.
+      setOffStoreys(new Set(s.storeys.filter((st) => st.off).map((st) => st.id)));
     }).catch(() => { if (live) setSurvey(null); });
     return () => { live = false; };
   }, []);
   const choice = useMemo(() => (survey ? choiceOf(survey, offKinds, offStoreys) : { kinds: null, storeys: null }), [survey, offKinds, offStoreys]);
-  const mm = parseDecimal(tolerance, { min: 0, max: 100 }) ?? NaN;
-  const valid = format !== 'ifc' || !simplify || (Number.isFinite(mm) && mm > 0);
+  const valid = format !== 'ifc' || ifcOptionsValid(ifc);
   const run = async () => {
     setBusy(true);
     const common = {
@@ -117,9 +94,8 @@ export function ExchangeExportDialog() {
         notify(e instanceof Error ? e.message : String(e));
       }
     } else if (format === 'ifc') {
-      const owner = ownerHistoryRequest(ownerHistory, savedOwnerHistory);
-      if (owner.save) await execute('project.setIfcOwnerHistory', { on: ownerHistory });
-      await exportFile('project.exportIfc', { ...common, ...owner.args, entourage: true, schema, detail, geometry, ...(simplify ? { tolerance: mm / 1000 } : {}), ...(bonsai && isDesktop() ? { bonsaiStyles: true } : {}), ...(structural ? { structural: true } : {}), ...(typeProps ? { typePropertiesOnOccurrences: true } : {}), ...(spaceBrep ? { spaceBrep: true } : {}), ...(roofSlopes ? { roofSlopes: true } : {}), ...(floorBody && detail === 'group' ? { floorBody: true, ...(floorEdgeBeams ? { floorBodyEdgeBeams: true } : {}) } : {}), ...(mirroredSameType ? { mirroredSameType: true } : {}), ...(lintelBeams ? { lintelBeams: true } : {}), ...(derivedLoadBearing ? { derivedLoadBearing: true } : {}), ...(advancedBrep ? { advancedBrep: true } : {}) }, `${projectTitle(path)}.ifc`, 'ifc');
+      await commitIfcOptions(ifc);
+      await exportFile('project.exportIfc', { ...common, ...ifcOptionArgs(ifc), entourage: true }, `${projectTitle(path)}.ifc`, 'ifc');
     } else if (format === 'step') {
       const { phase: _phase, voids: _voids, ...chosen } = common as Record<string, unknown>;
       const byProperty = stepArgs(stepChoice);
@@ -227,64 +203,7 @@ export function ExchangeExportDialog() {
               </>
             )}
             {format === 'sdnf' || format === 'step' ? null : format === 'ifc' ? (
-              <>
-                <dt>Schema</dt>
-                <dd><select value={schema} onChange={(e) => setSchema(e.target.value)}>
-                  <option value="IFC4">IFC4: read everywhere</option>
-                  <option value="IFC4X3">IFC4X3: terrain and infrastructure as IFC 4.3 names them</option>
-                </select></dd>
-                <dt title="A layered wall's layers, a window's frame and glass: parts under their element, or one body each">Parts</dt>
-                <dd><select value={detail} onChange={(e) => setDetail(e.target.value)}><option value="group">grouped under their element</option><option value="simple">one body each</option></select></dd>
-                <dt>Geometry</dt>
-                <dd><select className="export-geometry" value={geometry} onChange={(e) => setGeometry(e.target.value)}>
-                  <option value="brep">faceted B-rep: exact, a face entity per face</option>
-                  <option value="faceset">face sets: the same faces, a much smaller file</option>
-                </select></dd>
-                {isDesktop() && (
-                  <>
-                    <dt title="Bonsai (BlenderBIM) draws its drawings with a CSS stylesheet: the project's materials (cut hatches, fills), pens and text written beside the IFC as name.css and name-patterns.svg, and named in the file so Bonsai's new drawings take them">Bonsai drawing styles</dt>
-                    <dd><label><input type="checkbox" data-testid="export-bonsai" style={{ width: 'auto', marginRight: 6 }} checked={bonsai} onChange={(e) => setBonsai(e.target.checked)} /> a stylesheet and its hatches beside the file</label></dd>
-                  </>
-                )}
-                <dt title="A type's property sets (Pset_WallCommon.IsExternal on the wall type) also written on each element of the type, for programs that read only the element; an element's own value wins">Type properties</dt>
-                <dd><label><input type="checkbox" data-testid="export-type-properties" style={{ width: 'auto', marginRight: 6 }} checked={typeProps} onChange={(e) => setTypeProps(e.target.checked)} /> Also write type properties on each occurrence</label></dd>
-                <dt title="A door or window flipped on one axis written as an occurrence of its own type, its hand said by its own OperationType and panels; unticked, it is of the type's mirror image, a type of its own named '… (mirrored)'">Mirrored doors and windows</dt>
-                <dd><label><input type="checkbox" data-testid="export-mirrored-same-type" style={{ width: 'auto', marginRight: 6 }} checked={mirroredSameType} onChange={(e) => setMirroredSameType(e.target.checked)} /> Mirrored doors keep the same type (the hand only in OperationType)</label></dd>
-                <dt title="Each lintel an IfcBeam LINTEL of its own under its wall, also with one body each, with its Qto_BeamBaseQuantities, and typed: by its beam type, else by a generic IfcBeamType LINTEL by its name and material">Lintels</dt>
-                <dd><label><input type="checkbox" data-testid="export-lintel-beams" style={{ width: 'auto', marginRight: 6 }} checked={lintelBeams} onChange={(e) => setLintelBeams(e.target.checked)} /> Lintels as their own beams</label></dd>
-                <dt title="LoadBearing in each element's Pset_…Common also where nothing says it, from the rule: a wall unless it is a partition, floors, roofs, columns, beams and footings; the elements whose Structural tick or LoadBearing property says it are written so either way">Load-bearing</dt>
-                <dd><label><input type="checkbox" data-testid="export-derived-load-bearing" style={{ width: 'auto', marginRight: 6 }} checked={derivedLoadBearing} onChange={(e) => setDerivedLoadBearing(e.target.checked)} /> Write derived LoadBearing</label></dd>
-                <dt title="The analytical model (bearing walls, floors, columns and beams as structural members) with the load cases, the loads and the combinations, as an IFC Structural Analysis View">Structural analysis</dt>
-                <dd><label><input type="checkbox" data-testid="export-structural" style={{ width: 'auto', marginRight: 6 }} checked={structural} onChange={(e) => setStructural(e.target.checked)} /> Structural analysis view (analytical model and loads)</label></dd>
-                <dt title="Export IfcSpace geometry as faceted B-rep (or face set) instead of SweptSolid extrusions, for IFC readers such as CYPECAD MEP that fail on extruded space profiles">Spaces</dt>
-                <dd><label><input type="checkbox" data-testid="export-space-brep" style={{ width: 'auto', marginRight: 6 }} checked={spaceBrep} onChange={(e) => setSpaceBrep(e.target.checked)} /> export as faceted B-rep (instead of SweptSolid)</label></dd>
-                <dt title="A sloped roof's covering (its deck, its layers) written as one IfcSlab ROOF per slope under the IfcRoof, for IFC readers such as CYPECAD MEP that fit one plane to each slab; timber, gutters and downpipes as before">Roofs</dt>
-                <dd><label><input type="checkbox" data-testid="export-roof-slopes" style={{ width: 'auto', marginRight: 6 }} checked={roofSlopes} onChange={(e) => setRoofSlopes(e.target.checked)} /> one slab per slope</label></dd>
-                {detail === 'group' && (
-                  <>
-                    <dt title="A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own">Floors of parts</dt>
-                    <dd><label><input type="checkbox" data-testid="export-floor-body" style={{ width: 'auto', marginRight: 6 }} checked={floorBody} onChange={(e) => setFloorBody(e.target.checked)} /> also a plain body: the outline extruded by the floor's depth</label></dd>
-                    {floorBody && (
-                      <>
-                        <dt title="The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are">Edge beams</dt>
-                        <dd><label><input type="checkbox" data-testid="export-floor-edge-beams" style={{ width: 'auto', marginRight: 6 }} checked={floorEdgeBeams} onChange={(e) => setFloorEdgeBeams(e.target.checked)} /> the plain body covers the floor's edge beams (it overlaps them)</label></dd>
-                      </>
-                    )}
-                  </>
-                )}
-                <dt title="One IfcOwnerHistory that every object, type, relationship and property set refers to: the owning user from the project information (author, designer), the application Lapin and its version, the export's time. IFC4 leaves it optional; some programs (CYPECAD MEP) stop on a file without it. Kept with the project">Owner history</dt>
-                <dd><label><input type="checkbox" data-testid="export-owner-history" style={{ width: 'auto', marginRight: 6 }} checked={ownerHistory} onChange={(e) => setOwnerHistory(e.target.checked)} /> write IfcOwnerHistory (Lapin and its version)</label></dd>
-                <dt title="Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before">Exact surfaces</dt>
-                <dd><label><input type="checkbox" data-testid="export-advanced-brep" style={{ width: 'auto', marginRight: 6 }} checked={advancedBrep} onChange={(e) => setAdvancedBrep(e.target.checked)} /> Studio solids as advanced B-rep on their exact surfaces</label></dd>
-                <dt>Simplify</dt>
-                <dd><label><input type="checkbox" className="export-simplify" style={{ width: 'auto', marginRight: 6 }} checked={simplify} onChange={(e) => setSimplify(e.target.checked)} /> fewer triangles where a body is meshed, never further from it than the tolerance</label></dd>
-                {simplify && (
-                  <>
-                    <dt>Tolerance (mm)</dt>
-                    <dd><input className="export-tolerance" inputMode="decimal" value={tolerance} onChange={(e) => setTolerance(e.target.value)} /></dd>
-                  </>
-                )}
-              </>
+              <IfcOptionFields value={ifc} onChange={setIfc} />
             ) : (
               <>
                 <dt>Origin</dt>

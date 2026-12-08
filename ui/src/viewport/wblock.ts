@@ -5,6 +5,8 @@
  * - File → Export → Export selected objects… and the right-click menu: the dialog (ExportSelectionDialog) with the same choices.
  * The name suggested is `<project>_Export_001`, numbered past the exports already in the folder, the folder the project's own;
  * a project not saved yet asks for a folder first. In the browser the file is downloaded under the name chosen.
+ * An IFC takes the IFC export's options (issue #197): the dialog's, and on the command line the last used in this session
+ * (IfcExportOptions.tsx; owner history the project's setting).
  * A file already there is never replaced unasked (decision 1560): the engine writes over it only with `overwrite`, else says it
  * exists; the command line then asks `File exists. Overwrite? [Yes/No] <No>` (No: the name again), the dialog a confirmation.
  */
@@ -14,6 +16,7 @@ import { engine, useSession } from '../engine/session';
 import { LONG_TIMEOUT_MS } from '../engine/client';
 import { chooseTarget, discardTarget, fileBytes, isDesktop, projectTitle, writeTarget, type SaveTarget } from '../engine/files';
 import { phrase } from '../shell/prompts';
+import { ifcOptionArgs, startingIfcOptions } from '../modules/core/IfcExportOptions';
 import { cadLog, registerCommand, withSelection, type Step } from './cad/session';
 
 export type WblockFormat = 'ifc' | 'dxf';
@@ -88,20 +91,22 @@ export async function confirmOverwrite(path: string): Promise<boolean> {
  * The engine's export of the objects, written where the target says (desktop) or downloaded (browser); what it says is told.
  * A file already at the desktop's path is replaced only with `overwrite`; else nothing is written and 'exists' comes back.
  */
-export async function exportSelection(ids: string[], format: WblockFormat, target: WblockTarget, overwrite = false): Promise<ExportOutcome> {
+export async function exportSelection(ids: string[], format: WblockFormat, target: WblockTarget, overwrite = false, options?: Record<string, unknown>): Promise<ExportOutcome> {
+  // The IFC export's options (issue #197): the dialog's, else the last used in this session.
+  const ifc = format === 'ifc' ? options ?? ifcOptionArgs(startingIfcOptions(), true) : {};
   if (!ids.length) { notifyProblem('Nothing is selected: select the objects to export first.'); return false; }
   let picked: SaveTarget | null = null;
   try {
     let r: Exported;
     let name = target.name;
     if (isDesktop() && target.path) {
-      r = await engine.call<Exported>('project.exportSelection', { ids, format, path: target.path, ...(overwrite ? { overwrite: true } : {}) }, { timeoutMs: LONG_TIMEOUT_MS });
+      r = await engine.call<Exported>('project.exportSelection', { ...ifc, ids, format, path: target.path, ...(overwrite ? { overwrite: true } : {}) }, { timeoutMs: LONG_TIMEOUT_MS });
       if (r?.exists) return 'exists';
     } else {
       picked = await chooseTarget(target.name, MIME[format]);
       if (!picked) return false;
       name = picked.name;
-      r = await engine.call<Exported>('project.exportSelection', { ids, format, name, binary: true }, { timeoutMs: LONG_TIMEOUT_MS });
+      r = await engine.call<Exported>('project.exportSelection', { ...ifc, ids, format, name, binary: true }, { timeoutMs: LONG_TIMEOUT_MS });
       const bytes = fileBytes(r?.data);
       if (!bytes) throw new Error('The engine sent back no file.');
       await writeTarget(picked, bytes, MIME[format]);

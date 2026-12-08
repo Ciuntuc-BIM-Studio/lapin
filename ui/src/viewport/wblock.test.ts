@@ -20,6 +20,9 @@ import { useUi } from '../app/store';
 import { findCommand, type Step } from './cad/session';
 import { exportSelection, formatStep, joinPath, resolveTarget, wblockCommand, withExtension } from './wblock';
 
+// The IFC export's options a selection takes by default (issue #197): the same as File → Export IFC's.
+const IFC = { schema: 'IFC4', detail: 'group', geometry: 'brep', ownerHistory: false };
+
 const suggestion = (folder: string | null, name = 'House_Export_003.ifc') => (m: string, p?: unknown) =>
   Promise.resolve(m === 'project.exportSelectionName' ? { name: name.replace(/\.\w+$/, `.${(p as { format: string }).format}`), folder: (p as { folder?: string }).folder ?? folder } : { notes: [] });
 
@@ -40,7 +43,7 @@ describe('WBLOCK on the command line', () => {
     expect(file.prompt).toBe('File name or path </Users/me/Projects/House_Export_003.ifc>');
     expect(file.want).toBe('text');
     expect(await file.enter!()).toBeNull();
-    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ids: ['wall-1', 'door-1'], format: 'ifc', path: '/Users/me/Projects/House_Export_003.ifc' }, expect.anything());
+    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ...IFC, ids: ['wall-1', 'door-1'], format: 'ifc', path: '/Users/me/Projects/House_Export_003.ifc' }, expect.anything());
   });
 
   it('takes DXF by its keyword and a name typed in the suggested folder', async () => {
@@ -71,7 +74,7 @@ describe('WBLOCK on the command line', () => {
     expect(file.prompt).toBe('File name or path <House_Export_003.ifc>');
     await file.enter!();
     expect(chooseTarget).toHaveBeenCalledWith('House_Export_003.ifc');
-    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ids: ['wall-1'], format: 'ifc', name: 'House_Export_003.ifc', binary: true }, expect.anything());
+    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ...IFC, ids: ['wall-1'], format: 'ifc', name: 'House_Export_003.ifc', binary: true }, expect.anything());
     expect(writeTarget).toHaveBeenCalled();
   });
 
@@ -82,7 +85,7 @@ describe('WBLOCK on the command line', () => {
     const file = (await formatStep(['wall-1']).enter!()) as Step;
     const ask = (await file.text!('Facade')) as Step;
     expect(ask.prompt).toBe('File exists. Overwrite? [Yes/No] <No>');
-    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ids: ['wall-1'], format: 'ifc', path: '/Users/me/Projects/Facade.ifc' }, expect.anything());
+    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ...IFC, ids: ['wall-1'], format: 'ifc', path: '/Users/me/Projects/Facade.ifc' }, expect.anything());
     // No (Enter, the default) is the name prompt again, nothing written.
     const again = (await ask.enter!()) as Step;
     expect(again.prompt).toBe('File name or path </Users/me/Projects/House_Export_003.ifc>');
@@ -90,7 +93,7 @@ describe('WBLOCK on the command line', () => {
     expect(call.mock.calls.filter(([, p]) => (p as { overwrite?: boolean })?.overwrite)).toHaveLength(0);
     // Yes writes over it.
     expect(await ask.keywords!.Y()).toBeNull();
-    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ids: ['wall-1'], format: 'ifc', path: '/Users/me/Projects/Facade.ifc', overwrite: true }, expect.anything());
+    expect(call).toHaveBeenLastCalledWith('project.exportSelection', { ...IFC, ids: ['wall-1'], format: 'ifc', path: '/Users/me/Projects/Facade.ifc', overwrite: true }, expect.anything());
   });
 
   it('exports nothing with nothing selected', async () => {

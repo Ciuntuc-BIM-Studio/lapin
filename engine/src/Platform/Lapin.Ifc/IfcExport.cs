@@ -25,8 +25,12 @@ namespace Lapin.Ifc;
 public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "group", string? Phase = null, string Geometry = "brep", double Tolerance = 0, IReadOnlySet<string>? Exclude = null,
     bool Voids = false, IReadOnlySet<string>? VoidKinds = null, double VoidOffset = 0, bool BonsaiStyles = false, bool Structural = false, bool TypePropertiesOnOccurrences = false, bool SpaceBrep = false,
     bool AdvancedBrep = false, bool DerivedLoadBearing = false, bool RoofSlopes = false, bool FloorBody = false, bool MirroredSameType = false, bool LintelBeams = false,
-    bool FloorBodyEdgeBeams = false, bool? OwnerHistory = null, IReadOnlySet<string>? Selection = null)
+    bool FloorBodyEdgeBeams = false, bool? OwnerHistory = null, IReadOnlySet<string>? Selection = null, IReadOnlySet<string>? Storeys = null)
 {
+    // Storeys (GitHub issue #196, decision 1610): the storeys written, by id; the others are not in the file, nor anything standing on
+    // them (an element, a space, an area, a door by its wall's storey: <see cref="Writer"/>'s LeftOut), and the grids go on the lowest
+    // storey written. A storey with no element is then left out when it is not chosen (CYPECAD MEP makes a floor group of each storey).
+    // Null: every storey, as before.
     // Selection (in-app report #238, WBLOCK, decision 1212): only these elements (<see cref="SelectionExport.Closure"/>: the selection
     // with its doors and windows, its parts and its groups' members) and what they need: their storeys (the others left out), the
     // project, site and building, their types, materials, property sets, classifications and the relationships among them. The
@@ -62,6 +66,29 @@ public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "g
     // Structural: IFC's structural analysis view beside the building (docs/plan-fem.md §8.7): the analytical model, the load cases, their actions and combinations.
     // BonsaiStyles: the project's drawing styles for Bonsai beside the file (<see cref="Ifc.BonsaiStyles"/>), named in BBIM_Documentation on IfcProject.
     public bool Ifc43 => Schema.StartsWith("IFC4X3", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The options of an IFC export request (project.exportIfc, project.exportSelection: one reading for both, GitHub issue #197,
+    /// decision 1611): `schema`, `detail`, `phase`, `geometry`, `tolerance` (metres), `voids` (`voidKinds`, `voidOffset`), `bonsaiStyles`,
+    /// `structural`, `typePropertiesOnOccurrences`, `spaceBrep`, `advancedBrep`, `derivedLoadBearing`, `roofSlopes`, `floorBody`,
+    /// `floorBodyEdgeBeams`, `mirroredSameType`, `lintelBeams`, `ownerHistory` (not sent: the project's setting); the kinds, storeys,
+    /// hidden and section box chosen as the elements left out (<see cref="ModelSurvey.Excluded"/>) and `storeys` as those written.
+    /// </summary>
+    public static IfcExportOptions From(Session session, JsonObject p)
+    {
+        static bool On(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+        var exclude = ModelSurvey.Excluded(session, p);
+        var voids = Lapin.Platform.Coordination.VoidOptions.From(session.Model, new JsonObject { ["kinds"] = p["voidKinds"]?.DeepClone(), ["offset"] = p["voidOffset"]?.DeepClone() });
+        var storeys = p["storeys"] is JsonArray chosen ? chosen.Select(x => (string?)x).OfType<string>().Where(x => x.Length > 0).ToHashSet() : null;
+        return new IfcExportOptions((string?)p["schema"] ?? "IFC4", (string?)p["detail"] ?? "group", (string?)p["phase"],
+            (string?)p["geometry"] ?? "brep", Math.Clamp(Json.Number(p["tolerance"]) ?? 0, 0, 0.1), exclude.Count > 0 ? exclude : null,
+            On(p["voids"]), voids.Kinds, voids.Offset, On(p["bonsaiStyles"]), On(p["structural"]), On(p["typePropertiesOnOccurrences"]),
+            On(p["spaceBrep"]), On(p["advancedBrep"]), On(p["derivedLoadBearing"]), On(p["roofSlopes"]), On(p["floorBody"]),
+            On(p["mirroredSameType"]), On(p["lintelBeams"]), On(p["floorBodyEdgeBeams"]),
+            p["ownerHistory"] is JsonValue ohv && ohv.TryGetValue<bool>(out var ownerHistory) ? ownerHistory : null,
+            Storeys: storeys);
+    }
+
     public bool Grouped => !string.Equals(Detail, "simple", StringComparison.OrdinalIgnoreCase);
     public bool FaceSet => string.Equals(Geometry, "faceset", StringComparison.OrdinalIgnoreCase);
     public string SchemaName => Ifc43 ? "IFC4X3_ADD2" : "IFC4";
@@ -361,7 +388,14 @@ public static partial class IfcExport
         }
 
         /// <summary>Whether the element is left out: by the kinds, storeys and hidden given, or outside the selection exported (decision 1212).</summary>
-        bool LeftOut(string id) => o.Exclude?.Contains(id) == true || o.Selection?.Contains(id) == false;
+        bool LeftOut(string id) => o.Exclude?.Contains(id) == true || o.Selection?.Contains(id) == false || OnStoreyLeftOut(id);
+
+        /// <summary>The storeys not chosen (<see cref="IfcExportOptions.Storeys"/>, issue #196): not written.</summary>
+        readonly HashSet<string> storeysLeftOut = [];
+
+        /// <summary>Whether the element stands on a storey not written (a door or window by its wall's).</summary>
+        bool OnStoreyLeftOut(string id) =>
+            storeysLeftOut.Count > 0 && m.Get(id) is { } e && (Spatial.StoreyOf(m, id) ?? HostStorey(e)) is { } st && storeysLeftOut.Contains(st.Id);
 
         /// <summary>
         /// The file's IfcOwnerHistory (IFC4 ADD2 TC1 §8.1.3.3; IFC 4.3 the same): the owning user an IfcPersonAndOrganization of the
@@ -737,6 +771,12 @@ public static partial class IfcExport
             {
                 var used = o.Selection.Select(m.Get).OfType<Entity>().Select(e => (Spatial.StoreyOf(m, e.Id) ?? HostStorey(e))?.Id).OfType<string>().ToHashSet();
                 storeys = storeys.Where(st => used.Contains(st.Id)).ToList();
+            }
+            // The storeys chosen (issue #196): the others not written, nor what stands on them.
+            if (o.Storeys != null)
+            {
+                foreach (var st in storeys.Where(st => !o.Storeys.Contains(st.Id))) storeysLeftOut.Add(st.Id);
+                storeys = storeys.Where(st => o.Storeys.Contains(st.Id)).ToList();
             }
             foreach (var st in storeys)
             {
@@ -1710,7 +1750,7 @@ public static partial class IfcExport
             foreach (var a in s.Catalog.All<IIfcAreas>().SelectMany(x => x.Areas(m, s.Catalog)))
             {
                 var e = a.Element;
-                if (a.Outline.Count < 3 || !InPhase(e) || LeftOut(e.Id)) continue;
+                if (a.Outline.Count < 3 || !InPhase(e) || LeftOut(e.Id) || a.StoreyId != null && storeysLeftOut.Contains(a.StoreyId)) continue;
                 var (spatial, relTo) = a.StoreyId != null && storeyRef.TryGetValue(a.StoreyId, out var sr) ? (sr, storeyPlace[a.StoreyId]) : (buildingRef, sitePlace);
                 var curve = f.Add("IFCPOLYLINE", L(Polygon2.EnsureCcw(a.Outline).Append(Polygon2.EnsureCcw(a.Outline)[0]).Select(P2)));
                 var profile = f.Add("IFCARBITRARYCLOSEDPROFILEDEF", E("AREA"), Null, curve);
