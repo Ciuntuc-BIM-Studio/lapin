@@ -14,7 +14,7 @@ import { DEFAULT_PREFS, usePrefs } from '../../app/prefs';
 import { fromFrame, isIdentity, toFrame, ucsOf, useLocation, type Frame } from '../../app/location';
 import { fromJson, intersectPrims, keyPoints, nearestOnShape, prims, type Shape } from './shapes';
 import { applyOrtho } from './input';
-import { track, trackOnOrtho, type Guide } from './tracking';
+import { hvHold, track, trackOnOrtho, type Guide } from './tracking';
 import { acquireExtensions, extensionAim, extensionsAt, type ExtSource } from './extension';
 import { parallelHold, relatables, tangentHold, type CurveRef, type SideRef } from './relations';
 import type { Ref } from './constraints';
@@ -29,7 +29,7 @@ import { registerCadHost } from './hosts';
 /** What holds an aimed point that no object snap took: the ortho line from the base (on, or Shift held), a polar angle from the base, or a tracking guide through an acquired point. */
 export type AimLock = 'ortho' | 'polar' | 'tracking' | 'parallel' | 'tangent' | 'own';
 
-export interface Aimed { point: Vec2; kind: 'point' | 'grid' | 'free'; mode?: SnapMode; guides: Guide[]; lock?: AimLock; /** The drafted shape the object snap took the point from (its id), when it is one. */ shapeId?: string; /** With a parallel or tangent lock: the drafted side or curve that holds it. */ to?: Ref; /** An object snap at a point of its own (an end, a middle, a crossing), not slid along a line: what is placed along a wall goes there exactly (forum topic 226). */ exact?: boolean }
+export interface Aimed { /** The pointer's own point, before any snap: what a pick step's click takes (decision 1791). */ raw?: Vec2; point: Vec2; kind: 'point' | 'grid' | 'free'; mode?: SnapMode; guides: Guide[]; lock?: AimLock; /** The drafted shape the object snap took the point from (its id), when it is one. */ shapeId?: string; /** With a parallel or tangent lock: the drafted side or curve that holds it. */ to?: Ref; /** An object snap at a point of its own (an end, a middle, a crossing), not slid along a line: what is placed along a wall goes there exactly (forum topic 226). */ exact?: boolean }
 
 /**
  * The aim's rule, with the snap already found: an object snap (other than
@@ -38,7 +38,7 @@ export interface Aimed { point: Vec2; kind: 'point' | 'grid' | 'free'; mode?: Sn
  * angle; then the nearest snap; then the grid or the raw point (squared to
  * the base with ortho). `lock` says which constraint actually holds the point.
  */
-export interface AimInput { base: Vec2 | null; ortho: boolean; polar: boolean; snap: { point: Vec2; mode: SnapMode; shape?: Shape; /** A wall axis taken along its line, not at its ends or middle. */ along?: boolean } | null; acquired: readonly Vec2[]; tol: number; grid?: number; polarStep?: number; frame?: Frame | null; /** The drafted sides and curves a line may be held parallel or tangent to, and how near the cursor they must pass (metres). */ relate?: { sides: readonly SideRef[]; curves: readonly CurveRef[]; reach: number }; /** An end grip's own line (decision 865): kept to when `locked` (Ctrl/⌘ held), else offered as a soft "own angle" guide with polar on; with `round`, an arc's end kept on its circle (issue #189, decision 1132). */ along?: OwnGuide; /** The Extension snap's acquired continuations (issue #189, decision 1133): held on when near, after the object snaps' points. */ extensions?: readonly ExtSource[] }
+export interface AimInput { base: Vec2 | null; ortho: boolean; polar: boolean; snap: { point: Vec2; mode: SnapMode; shape?: Shape; /** A wall axis taken along its line, not at its ends or middle. */ along?: boolean } | null; acquired: readonly Vec2[]; tol: number; grid?: number; polarStep?: number; frame?: Frame | null; /** The drafted sides and curves a line may be held parallel or tangent to, and how near the cursor they must pass (metres). */ relate?: { sides: readonly SideRef[]; curves: readonly CurveRef[]; reach: number }; /** An end grip's own line (decision 865): kept to when `locked` (Ctrl/⌘ held), else offered as a soft "own angle" guide with polar on; with `round`, an arc's end kept on its circle (issue #189, decision 1132). */ along?: OwnGuide; /** The Extension snap's acquired continuations (issue #189, decision 1133): held on when near, after the object snaps' points. */ extensions?: readonly ExtSource[]; /** The horizontal and vertical hold (forum topic 421, decision 1790): its pixel reach in metres and the points the segment runs from (the base when none). */ hv?: { tol: number; anchors?: readonly Vec2[] } }
 
 /** An end grip's own line, or (`round`) an arc end's own circle. */
 export interface OwnGuide { from: Vec2; dir: Vec2; locked: boolean; round?: { c: Vec2; r: number } }
@@ -109,14 +109,26 @@ export function resolveAim(raw: Vec2, c: AimInput): Aimed {
   if (c.frame && !isIdentity(c.frame)) {
     const f = c.frame;
     const L = (p: Vec2) => toFrame(f, p), W = (q: Vec2) => fromFrame(f, q);
-    const a = resolveAim(L(raw), { ...c, extensions: undefined, frame: null, base: c.base ? L(c.base) : null, snap: c.snap ? { ...c.snap, point: L(c.snap.point), shape: c.snap.shape ? shapeIn(c.snap.shape, L, f.angle) : undefined } : null, acquired: c.acquired.map(L), along: c.along ? { from: L(c.along.from), dir: unit(L({ x: c.along.from.x + c.along.dir.x, y: c.along.from.y + c.along.dir.y }), L(c.along.from)), locked: c.along.locked } : undefined });
+    const a = resolveAim(L(raw), { ...c, extensions: undefined, frame: null, hv: c.hv ? { ...c.hv, anchors: c.hv.anchors?.map(L) } : undefined, base: c.base ? L(c.base) : null, snap: c.snap ? { ...c.snap, point: L(c.snap.point), shape: c.snap.shape ? shapeIn(c.snap.shape, L, f.angle) : undefined } : null, acquired: c.acquired.map(L), along: c.along ? { from: L(c.along.from), dir: unit(L({ x: c.along.from.x + c.along.dir.x, y: c.along.from.y + c.along.dir.y }), L(c.along.from)), locked: c.along.locked } : undefined });
     return { ...a, point: W(a.point), guides: a.guides.map((g) => ({ ...g, from: W(g.from), to: W(g.to) })) };
   }
   const { base, snap: s, tol } = c;
   const ortho = c.ortho && !!base;
-  if (s && !isLineSnap(s)) return { point: s.point, kind: 'point', mode: s.mode, guides: [], exact: true };
   // Guide lines: the orthogonal lines through acquired points (and the base), the polar angles.
   const pool = base ? [...c.acquired, base] : c.acquired;
+  // Horizontal or vertical from the point the segment runs from (forum topic 421, decision 1790): ahead of a point snap off
+  // that line unless the cursor is nearer the point; in a UCS, its axes (the recursion above).
+  if (!ortho && c.hv) {
+    const anchors = c.hv.anchors?.length ? c.hv.anchors : base ? [base] : [];
+    const h = hvHold(raw, anchors, c.hv.tol, s && !isLineSnap(s) ? s.point : null);
+    if (h) {
+      // Where an acquired point's guide crosses the line, with no snap taken: held there too.
+      const cross = h.guides.length === 1 ? trackOnOrtho(h.point, h.anchor, pool.filter((q) => q !== h.anchor), tol) : null;
+      const point = cross?.point ?? h.point;
+      return { point, kind: 'point', guides: [{ ...h.guides[0], to: point }, ...h.guides.slice(1), ...(cross?.guides ?? [])], lock: 'ortho' };
+    }
+  }
+  if (s && !isLineSnap(s)) return { point: s.point, kind: 'point', mode: s.mode, guides: [], exact: true };
   if (ortho && base) {
     const t = trackOnOrtho(applyOrtho(base, raw), base, pool, tol);
     if (t) return { point: t.point, kind: 'point', guides: t.guides, lock: 'ortho' };
@@ -350,7 +362,7 @@ export function useCadCanvas(o: {
   useEffect(() => { acquired.current = []; extended.current = []; }, [command]);
 
   /** Where a raw cursor point lands: a snap, a guide, the ortho line, the grid. */
-  const aim = useLeanCallback((raw: Vec2, from?: Vec2 | null, o2: { grid?: number; orthoHeld?: boolean; along?: OwnGuide } = {}): Aimed => {
+  const aim = useLeanCallback((raw: Vec2, from?: Vec2 | null, o2: { grid?: number; orthoHeld?: boolean; along?: OwnGuide; /** A dragged grip's neighbours, which the H and V hold is taken from (decision 1790). */ square?: readonly Vec2[] } = {}): Aimed => {
     const cad = useCad.getState();
     const tol = 10 / scaleRef.current;
     const base = from ?? cad.step?.base ?? null;
@@ -374,10 +386,12 @@ export function useCadCanvas(o: {
     const frame = planRef.current ? ucsOf(useLocation.getState().loc) ?? axesRef.current : null;
     // "Grid only": no guides, no relations, no grid snapping: the point is on a grid axis or where the cursor is (ortho and polar stay the user's).
     const gridOnlyNow = cad.gridOnly && !cad.snapOverride;
-    const aimed = resolveAim(raw, { base, ortho: cad.ortho || !!o2.orthoHeld, polar: cad.polar, polarStep: prefs.polarStep, snap: s ? { point: s.point, mode: s.mode, shape: s.on ?? shapes[s.shape], along: s.along } : null, acquired: gridOnlyNow ? [] : acquired.current, tol, grid: gridOnlyNow ? undefined : o2.grid, frame, along: o2.along, relate: gridOnlyNow ? undefined : { ...related, reach: 40 / scaleRef.current }, extensions: !cad.step?.raw && snapsOn(cad.snapOverride, cad.osnap, cad.gridOnly) && modes.has('extension') ? extended.current : undefined });
+    const aimed = resolveAim(raw, { base, ortho: cad.ortho || !!o2.orthoHeld, polar: cad.polar, polarStep: prefs.polarStep, snap: s ? { point: s.point, mode: s.mode, shape: s.on ?? shapes[s.shape], along: s.along } : null, acquired: gridOnlyNow ? [] : acquired.current, tol, grid: gridOnlyNow ? undefined : o2.grid, frame, along: o2.along, relate: gridOnlyNow ? undefined : { ...related, reach: 40 / scaleRef.current }, extensions: !cad.step?.raw && snapsOn(cad.snapOverride, cad.osnap, cad.gridOnly) && modes.has('extension') ? extended.current : undefined,
+      // H and V (decision 1790): not on a pick, not with a snap armed, not in "Grid only".
+      hv: cad.step?.raw || cad.step?.want === 'pick' || cad.snapOverride || gridOnlyNow ? undefined : { tol, anchors: o2.square ?? (o2.along && !o2.along.round ? [o2.along.from] : undefined) } });
     // The drafted shape the point lies on: the snap's own, else the first drafted shape through the point (the model's lines may be found first where they coincide).
     const owner = aimed.mode ? (s && aimed.mode === s.mode && s.shape >= 0 ? owners[s.shape] : null) ?? draftThrough(drafts, aimed.point, aimed.mode) : null;
-    return owner ? { ...aimed, shapeId: owner } : aimed;
+    return owner ? { ...aimed, raw, shapeId: owner } : { ...aimed, raw };
   }, [shapes, index, owners, drafts, related]);
 
   /** A point the gesture placed: acquired for the guides. */

@@ -1,5 +1,6 @@
 /** The overlay a 2D view draws for drafting: the snap, the guides, the running command's preview and a move's trace (the aim itself is in aim.ts). */
 
+import { useEffect } from 'react';
 import { t } from '../../i18n';
 import type { Vec2 } from '../../platform/module';
 import type { SnapMode } from './snaps';
@@ -10,6 +11,7 @@ import type { Aimed } from './aim';
 import { livePoint, useLive } from '../liveInput';
 import { traceClass, traceState, useTrace } from '../moveTrace';
 import { usePrefs } from '../../app/prefs';
+import { askPreview, shownPreview, useCommandPreview } from './commandPreview';
 
 type ToScreen = (p: Vec2) => { x: number; y: number };
 const pointsOf = (s: Shape, toScreen: ToScreen) => polylines(s).map((pl) => pl.map((p) => { const q = toScreen(p); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' '));
@@ -78,14 +80,39 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
   const live = useLive();
   // The marker's size (Grid and snaps → Snap markers, forum topic 403): its glyph scaled round the point, its lines kept as thick.
   const k = usePrefs((p) => p.snapLook.markerSize);
-  if (!aimed) return null;
+  // A pick takes what is under the pointer itself (session.feed), not the snapped point: what it lights and previews too.
+  const picking = step?.want === 'pick' && !step.snap;
+  const at = aimed ? (picking ? aimed.raw ?? aimed.point : aimed.point) : null;
+  // The click's result in halftone, worked out by the engine (forum topic 421, decision 1792).
+  const outcome = at && step?.outcome ? step.outcome(at) : null;
+  const outcomeKey = outcome ? JSON.stringify(outcome) : null;
+  useEffect(() => { askPreview(outcomeKey ? (JSON.parse(outcomeKey) as typeof outcome) : null); }, [outcomeKey]);
+  useEffect(() => () => askPreview(null), []);
+  const result = useCommandPreview(shownPreview);
+  if (!aimed || !at) return null;
   const c = toScreen(aimed.point);
   const typed = live.owner && (live.len || live.ang || live.rel) ? livePoint({ ...live, cursor: aimed.point }) : null;
   const to = typed ?? aimed.point;
-  const preview = step?.preview ? step.preview(to) : [];
+  const preview = step?.preview ? step.preview(picking ? at : to) : [];
   const labels = step?.labels ? step.labels(to) : [];
+  // What a click takes, lit with what it is (ALIGN, decision 1791).
+  const lit = step?.highlight ? step.highlight(at) : null;
+  const litAt = toScreen(at);
+  const cue = aimed.guides.find((g) => g.cue)?.cue;
   return (
     <g className="cad-overlay">
+      {outcomeKey && result && (
+        <g className="cad-result-preview" data-testid="command-preview">
+          {result.before.flatMap((s, i) => pointsOf(s, toScreen).map((pts, j) => <polyline key={`b${i}:${j}`} className="cad-result-was" points={pts} />))}
+          {result.after.flatMap((s, i) => pointsOf(s, toScreen).map((pts, j) => <polyline key={`a${i}:${j}`} className="cad-result" points={pts} />))}
+        </g>
+      )}
+      {lit && (
+        <g data-testid="pick-highlight" data-kind={lit.label}>
+          {lit.shapes.flatMap((s, i) => pointsOf(s, toScreen).map((pts, j) => <polyline key={`h${i}:${j}`} className="cad-pick-line" points={pts} />))}
+          {lit.label && <text className="cad-preview-text" x={litAt.x + 12} y={litAt.y + 22}>{t(lit.label)}</text>}
+        </g>
+      )}
       <MoveTrace aimed={aimed} to={to} toScreen={toScreen} />
       {aimed.guides.map((g, i) => {
         const a = toScreen(g.from), b = toScreen(g.to);
@@ -98,6 +125,7 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
       })}
       {preview.flatMap((s, i) => pointsOf(s, toScreen).map((pts, j) => <polyline key={`${i}:${j}`} className="cad-preview" points={pts} />))}
       {labels.map((l, i) => { const q = toScreen(l.at); return <text key={`t${i}`} className="cad-preview-text" x={q.x} y={q.y - 4} textAnchor="middle">{l.text}</text>; })}
+      {cue && !aimed.mode && <text className="cad-preview-text cad-hv-cue" data-testid="hv-cue" x={c.x + 9} y={c.y - 9}>{cue}</text>}
       {!aimed.mode && (aimed.lock === 'parallel' || aimed.lock === 'tangent') && <text className="cad-preview-text" x={c.x + 9} y={c.y - 9}>{t(aimed.lock === 'parallel' ? 'Parallel' : 'Tangent')}</text>}
       {override && <text className="cad-preview-text cad-snap-override" data-testid="snap-override" x={c.x + 9} y={c.y + 22}>{`${t('Snap')}: ${t(overrideLabel(override))} · ${t('Esc cancels')}`}</text>}
       {closeAt && onClosePoint(c, toScreen(closeAt))

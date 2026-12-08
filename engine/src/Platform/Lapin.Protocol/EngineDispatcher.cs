@@ -855,6 +855,10 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 return editor ? null : "You joined to look: ask the host to let you edit.";
             case "doc.undo" or "doc.redo" or "project.convertToNative":
                 return editor ? null : "You joined to look: ask the host to let you edit.";
+            // A command tried on a copy (decision 1792): what the guest could run, for the halftone before the click.
+            case "doc.preview":
+                if (HostOnly(p)) return "Only the host can do that.";
+                return editor ? null : "You joined to look: ask the host to let you edit.";
             case "project.importIfc" or "project.importFragments" or "project.importBos" or "project.importBcf" or "project.importMesh":
                 if (!editor) return "You joined to look: ask the host to let you edit.";
                 return p["data"] is JsonValue ? null : "A guest imports a file from their own computer.";
@@ -900,7 +904,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     {
         if (catalog.HostOnlyNames.Count == 0) return false;
         if (method == "doc.query") return catalog.IsHostOnly((string?)p["name"]);
-        if (method != "doc.execute") return false;
+        if (method is not ("doc.execute" or "doc.preview")) return false;
         return CommandsIn(p).Any(catalog.IsHostOnly);
     }
 
@@ -916,7 +920,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// </summary>
     public static bool ExtensionCommand(string method, JsonObject p, ModuleCatalog catalog)
     {
-        if (method != "doc.execute" || catalog.ExtensionModules.Count == 0) return false;
+        if (method is not ("doc.execute" or "doc.preview") || catalog.ExtensionModules.Count == 0) return false;
         return CommandsIn(p).Any(catalog.IsExtensionCommand);
     }
 
@@ -1054,6 +1058,9 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 var diff = session.Execute(command, p["args"] as JsonObject ?? [], out var result);
                 return (result?.DeepClone(), diff);
             }
+            // A command tried before it is made (forum topic 421, decision 1792): what it would change, the model left as it is.
+            case "doc.preview":
+                return (session.Preview((string?)p["command"] ?? throw new CommandException("The command is missing."), p["args"] as JsonObject ?? []), null);
             // A step held open by a script's run (docs/plan-python-scripting.md §8): its commands one undo step, the connection's own;
             // the host's alone (a guest is refused by AllowedRemote), rolled back by the host when the connection is lost.
             // A begin inside the connection's own open step joins it ({joined: true}): only the outermost commit or rollback ends it.

@@ -79,7 +79,8 @@ export interface GripEditorOptions {
   storeyId?: string | null;
   toScreen: ToScreen;
   /** Where the cursor aims (snapped), measured from a base point (on the plane at height z, in 3D). */
-  aim: (clientX: number, clientY: number, from: Vec2, z?: number, along?: OwnGuide) => Vec2;
+  /** `square`: the points the dragged grip is held horizontal or vertical to (its neighbours, decision 1790). */
+  aim: (clientX: number, clientY: number, from: Vec2, z?: number, along?: OwnGuide, square?: readonly Vec2[]) => Vec2;
   /** Where a point of the window is on the drawing, unsnapped and with no side effect (a right-click's "Add corner here"); else `aim` is asked. */
   raw?: (clientX: number, clientY: number) => Vec2;
   /** The height an element's grips stand at (3D); none in 2D. */
@@ -422,7 +423,10 @@ export function useGripEditor(o: GripEditorOptions) {
     const own = ownGuideOf(members[0], { ctrl: ctrl.current, alt: e.altKey, copy: !!drag.copy || !!drag.insert });
     // An arc's end kept on its circle (issue #189) takes no line for the typed length: its centre measures it (`center`).
     liveLock(own?.locked && !own.round ? { from: own.from, dir: own.dir } : null, !!own && !own.round);
-    const aimed = o.aim(e.clientX, e.clientY, drag.group.at, zOf(drag.group), own ?? undefined);
+    // Held horizontal or vertical to its neighbours (an outline corner's), else to its element's other end (decision 1790).
+    const one = members.length === 1 && !drag.insert ? members[0] : undefined;
+    const square = one?.square ?? (one?.along ? [one.along.from] : undefined);
+    const aimed = o.aim(e.clientX, e.clientY, drag.group.at, zOf(drag.group), own ?? undefined, square);
     liveCursor(aimed);
     // A grip that keeps its own angles (a tag's knee): on them unless Shift frees it.
     const typed = livePoint({ ...useLive.getState(), cursor: aimed }) ?? aimed;

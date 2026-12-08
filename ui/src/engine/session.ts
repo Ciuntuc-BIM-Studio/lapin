@@ -153,6 +153,15 @@ export function stepsOf(run: () => unknown): { command: string; args: Record<str
   return steps;
 }
 
+/**
+ * A command tried before it is made (forum topic 421, decision 1792): what it would change, the model left as it is (the engine
+ * runs it on a copy). Null when the engine cannot answer; `{problem}` when the command refuses.
+ */
+export async function previewCommand<T = unknown>(command: string, args: Record<string, unknown> = {}): Promise<T | null> {
+  for (const f of executeRewriters) { const to = f(command, args); if (to) { ({ command, args } = to); break; } }
+  try { return await engine.call<T>('doc.preview', { command, args }); } catch { return null; }
+}
+
 /** Ask the engine a question (no edit): null when it cannot answer. */
 export async function query<T = unknown>(name: string, args: Record<string, unknown> = {}): Promise<T | null> {
   try { return await engine.call<T>('doc.query', { name, args }); } catch { return null; }

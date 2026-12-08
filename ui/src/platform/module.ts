@@ -289,6 +289,11 @@ export interface Grip {
    * line is always offered as the "own angle" guide.
    */
   along?: { from: Vec2; dir: Vec2 };
+  /**
+   * The points a dragged grip is held horizontal or vertical to (forum topic 421, decision 1790): an outline corner's neighbours.
+   * None: its `along.from` (the other end), else where the drag started.
+   */
+  square?: Vec2[];
   /** The element's line as the drag would make it, drawn while it is dragged (a wall's top in an elevation; forum topic 392). */
   trace?: (at: Vec2) => Vec2[] | null;
   /** Where a drag puts it, kept to its own angles (a tag's knee, decision 331); `free` while Shift is held. */

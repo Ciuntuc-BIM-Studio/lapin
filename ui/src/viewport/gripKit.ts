@@ -176,6 +176,8 @@ export function outlineGrips<E>(o: Outline<E>, save: (next: Outline<E>) => GripS
   const stretch = { set: `${prefix}outline`, move: (keys: string[], by: Vec2) => save({ ...o, pts: o.pts.map((q, i) => (keys.includes(`${prefix}v${i}`) ? { x: q.x + by.x, y: q.y + by.y } : q)) }) };
   const grips: Grip[] = o.pts.map((p, i) => ({
     key: `${prefix}v${i}`, kind: 'vertex' as const, at: p, stretch,
+    // Held horizontal or vertical to either neighbour while dragged (decision 1790).
+    square: [o.pts[(i - 1 + n) % n], o.pts[(i + 1) % n]],
     title: o.pts.length > 3 ? 'Drag to move the corner · Ctrl/⌘-click: remove this corner' : 'Drag to move the corner (an outline keeps three corners at least)',
     step: (to: Vec2, mods?: { ctrl?: boolean }) => save(moveVertex(o, i, to, !!mods?.ctrl)),
     // Ctrl/⌘ held while dragging keeps it on the edge before it (decision 865), on its circle when that edge is an arc (issue #189).

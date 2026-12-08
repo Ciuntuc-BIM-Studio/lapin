@@ -112,3 +112,30 @@ describe('nearestLine and parallel', () => {
     expect(parallel([P(0, 0), P(1, 0)], [P(0, 0), P(1, 0.01)])).toBe(false);
   });
 });
+
+describe('ALIGN lights what a click takes (forum topic 421, decision 1791)', () => {
+  it('lights the face or the axis under the cursor and says which, then the line on the element to move, never the reference', async () => {
+    await startCommand('AL');
+    const step = () => useCad.getState().step!;
+    pickAt('w1');
+    const face = step().highlight!(P(0.14, 3));
+    expect(face?.label).toBe('Wall face');
+    expect(face?.shapes[0]).toMatchObject({ type: 'line' });
+    expect(step().highlight!(P(0.01, 3))?.label).toBe('Wall axis');
+    pickAt(null);
+    expect(step().highlight!(P(10, 10))).toBeNull();
+    // The click takes what was lit.
+    pickAt('w1'); await feedPoint(P(0.14, 3));
+    expect(step().highlight!(P(0.14, 3))).toBeNull();
+    pickAt('w2');
+    expect(step().highlight!(P(2.86, 2))?.label).toBe('Wall face');
+    expect(step().preview!(P(2.86, 2))).toEqual([{ type: 'line', a: P(0.15, 0), b: P(0.15, 6) }]);
+  });
+
+  it('names a grid axis and a column edge as such', async () => {
+    const { lineKind } = await import('./align');
+    expect(lineKind('g#A', [P(8, -1), P(8, 10)], nodes as never)).toBe('Grid axis');
+    expect(lineKind('c1', [P(4.8, 4.8), P(5.2, 4.8)], nodes as never)).toBe('Edge');
+    expect(lineKind('w2', [P(3, 4), P(3, 1)], nodes as never)).toBe('Wall axis');
+  });
+});

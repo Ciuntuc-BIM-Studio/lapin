@@ -4,7 +4,8 @@ import { Armchair, ArrowDownToLine, Unlink, Magnet, PenTool, ArrowLeftRight, Arr
 import { AttachRoofIcon, CurtainWallIcon, CurvedWallIcon, DetachRoofIcon, DoorIcon, DormerIcon, RoofCutoutIcon, RoofIcon, RampIcon, RoofWindowIcon, SlabIcon, SlabOpeningIcon, StairIcon, WallIcon, WallTypesIcon, WindowIcon } from '../../icons';
 import type { Grip, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
 import { flipAcross, frameAt, holeGrips, holeRefs, outlineGrips, outlineRef, pathGrips, pathRef, toPairs, withEllipses, withSplit } from '../../viewport/gripKit';
-import { architectureGrips3d, wallHeights, wallTopStep } from './grips3d';
+import { architectureGrips3d, wallFaces, wallHeights, wallTopStep } from './grips3d';
+import { bandAbout, registerPreviewOutline } from '../../viewport/cad/commandPreview';
 import { profileFrame, profileGrips2d } from './wallProfileGrips';
 import { arcOf, project, type Arc } from '../../viewport/arc';
 import { arcsOf, fromPairs } from '../../viewport/contour';
@@ -370,6 +371,10 @@ function joinWallsCommand(first?: string): Step {
   });
   return first ? second(first) : firstStep();
 }
+// A wall in the halftone of Trim, Extend and Fillet (decision 1792): its two faces about the axis the engine's preview gives; a new
+// one (a fillet's curved wall) takes the faces of the wall it is made like.
+registerPreviewOutline('IfcWall', (n, like) => { const c = arcOf(n.props); if (!c) return null; const f = wallFaces(like ?? n); return [bandAbout(c, f.left, f.right)]; });
+
 registerCommand({ names: ['JOINWALLS'], label: 'Join walls', start: () => {
   const walls = selectedWalls();
   return joinWallsCommand(walls.length === 1 ? walls[0] : undefined);

@@ -33,6 +33,7 @@ import { pt, xy } from '../../platform/vec';
 import { isPathElement } from '../../modules/core/autoJoin';
 import { usePrefs } from '../../app/prefs';
 import type { Aimed } from './aim';
+import type { Outcome } from './commandPreview';
 import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, sketchViews, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
 import { viewHasConstraints } from './sketchStore';
 import type { ViewFrame } from '../viewFrame';
@@ -126,6 +127,36 @@ export interface Step {
    * imported DXF is split, not refused for the drawing's line on its face (forum topic 248). Says which elements it wants.
    */
   elementsFirst?: (id: string) => boolean;
+  /**
+   * The command a click at this point of a pick step would send (Trim, Extend, Fillet; forum topic 421, decision 1792): the engine
+   * runs it on a copy and its result shows in halftone before the click (commandPreview.ts). Null: nothing to show there.
+   */
+  outcome?: (at: Vec2) => Outcome | null;
+  /**
+   * What a click at this point takes, lit before it, and what it is (ALIGN's face, axis or line; decision 1791). A step with it
+   * does not light whole elements under the cursor.
+   */
+  highlight?: (at: Vec2) => { shapes: Shape[]; label?: string } | null;
+}
+
+/**
+ * What a pick step's click at `p` takes (decision 498's pick, the one the click uses): an element (`element`), or a drafted shape
+ * (`hit`); null when nothing. The halftone of the click's outcome asks the same (decision 1792).
+ */
+export function pickUnder(step: Step, host: CadHost, p: Vec2): { element: string } | { hit: { id: string; shape: Shape } } | null {
+  const canElement = !!step.pickElement && (host.isPlan?.() !== false || !!step.pickInViews);
+  const model = canElement && step.elementsFirst ? host.pickModel?.(p) ?? null : null;
+  const wanted = model && step.elementsFirst!(model) ? model : null;
+  const hit = wanted ? null : host.pickDraft(p);
+  const element = wanted ?? (!hit && canElement ? host.pickAny(p) : null);
+  if (element) return { element };
+  return hit ? { hit } : null;
+}
+
+/** What the running pick step's click at `p` takes. */
+export function pickedAt(p: Vec2): ReturnType<typeof pickUnder> {
+  const s = useCad.getState();
+  return s.step && s.host ? pickUnder(s.step, s.host, p) : null;
 }
 
 interface CadState {
@@ -903,6 +934,13 @@ function trimOrExtend(kind: 'trim' | 'extend'): Step {
     prompt: kind === 'trim' ? 'Pick the piece to cut away [Boundary] (Enter to finish)' : 'Pick the end to extend [Boundary] (Enter to finish)', want: 'pick',
     keywords: { B: () => trimExtendElements(), BOUNDARY: () => trimExtendElements() },
     pick: async (hit, at) => { await execute(`drafting.${kind}`, { id: hit.id, at: xy(at) }); return step(); },
+    // The piece cut away, or the end carried on, in halftone before the click (forum topic 421, decision 1792).
+    outcome: (at) => {
+      const u = pickedAt(at);
+      if (!u) return null;
+      if ('hit' in u) return { command: `drafting.${kind}`, args: { id: u.hit.id, at: xy(at) } };
+      return nodeOf(u.element)?.type === 'IfcWall' ? { command: `architecture.${kind}Wall`, args: { id: u.element, at: xy(at) } } : null;
+    },
     pickElement: async (id, at) => {
       if (nodeOf(id)?.type === 'IfcWall') await execute(`architecture.${kind}Wall`, { id, at: xy(at) });
       else log('Other elements are trimmed or extended to a boundary: Trim/Extend elements (TRIMEXTEND).');
@@ -1002,6 +1040,15 @@ function trimExtendElements(): Step {
   const target = (boundary: { boundary: string } | DraftBoundary, line: [Vec2, Vec2] | null): Step => ({
     prompt: `Pick an element or a line to trim or extend, on the part to keep [Axis/Near/Far: ${faceWord()}] (Enter to finish)`, want: 'pick',
     keywords: faceKeys(() => target(boundary, line)),
+    // What the click brings to the boundary, in halftone first (decision 1792): the same commands as the click's.
+    outcome: (at) => {
+      const u = pickedAt(at);
+      if (!u) return null;
+      if ('hit' in u) return u.hit.shape.type === 'line' || (u.hit.shape.type === 'polyline' && !u.hit.shape.closed) ? { command: 'drafting.trimExtend', args: { id: u.hit.id, at: xy(at), ...boundary, ...faceOf(boundary) } } : null;
+      const id = u.element;
+      if (isOutlineElement(id)) return line ? { command: outlineCommand(id, 'trim'), args: { id, a: xy(line[0]), b: xy(line[1]), keep: xy(at) } } : null;
+      return isEditableLine(id) ? { command: 'element.trimExtend', args: { id, at: xy(at), ...boundary, ...faceOf(boundary) } } : null;
+    },
     pick: async (hit, at) => {
       if (hit.shape.type === 'line' || (hit.shape.type === 'polyline' && !hit.shape.closed)) await execute('drafting.trimExtend', { id: hit.id, at: xy(at), ...boundary, ...faceOf(boundary) });
       else log('Drafted lines and open polylines are trimmed or extended to a boundary; pick an element, or a line.');
@@ -1097,8 +1144,7 @@ function corner(kind: 'fillet' | 'chamfer'): Step {
     if (!what) { log('Fillet and chamfer take two lines, two walls or a railing.'); return first(); }
     const send = async (b: string, atB: Vec2 | null, matchFirst = false): Promise<Step | null> => {
       if (kinds[classOf(b) ?? ''] !== what) { log(what === 'Walls' ? 'Pick another wall.' : 'Pick the railing again on another segment, or another railing.'); return second; }
-      const args: Record<string, unknown> = { a, b, ...(atA ? { atA: xy(atA) } : {}), ...(atB ? { atB: xy(atB) } : {}), ...(fillet ? { radius: size() } : { distance: size() }) };
-      if (what === 'Walls' && fillet) args.line = useCad.getState().filletLine;
+      const args = argsFor(b, atB);
       if (matchFirst) args.matchFirst = true;
       const done = await execute(`architecture.${kind}${what}`, args);
       const error = useSession.getState().error ?? '';
@@ -1109,8 +1155,18 @@ function corner(kind: 'fillet' | 'chamfer'): Step {
       }
       return null;
     };
+    const argsFor = (b: string, atB: Vec2 | null): Record<string, unknown> => {
+      const args: Record<string, unknown> = { a, b, ...(atA ? { atA: xy(atA) } : {}), ...(atB ? { atB: xy(atB) } : {}), ...(fillet ? { radius: size() } : { distance: size() }) };
+      if (what === 'Walls' && fillet) args.line = useCad.getState().filletLine;
+      return args;
+    };
     const second: Step = {
       prompt: what === 'Walls' ? 'Second wall' : 'The railing\'s other segment, or another railing', want: 'pick',
+      // The corner made, in halftone before the click (decision 1792).
+      outcome: (at) => {
+        const u = pickedAt(at);
+        return u && 'element' in u && kinds[classOf(u.element) ?? ''] === what ? { command: `architecture.${kind}${what}`, args: argsFor(u.element, at) } : null;
+      },
       pick: () => { log(what === 'Walls' ? 'Pick another wall.' : 'Pick a railing.'); return second; },
       pickElement: (b, atB) => send(b, atB),
       element: (b) => send(b, null),
@@ -1142,14 +1198,21 @@ function corner(kind: 'fillet' | 'chamfer'): Step {
       O: () => { useCad.setState({ filletLine: 'outside' }); return first(); }, OUTSIDE: () => { useCad.setState({ filletLine: 'outside' }); return first(); },
       P: whole, POLYLINE: whole,
     } : { P: whole, POLYLINE: whole },
-    pick: (a, atA) => ({
-      prompt: 'Second line', want: 'pick',
-      pick: async (b, atB) => {
+    pick: (a, atA) => {
+      const argsFor = (b: string, atB: Vec2) => {
         const s = useCad.getState();
-        await execute(`drafting.${kind}`, fillet ? { a: a.id, atA: xy(atA), b: b.id, atB: xy(atB), radius: s.radius } : { a: a.id, atA: xy(atA), b: b.id, atB: xy(atB), d1: s.chamfer, d2: s.chamfer });
-        return null;
-      },
-    }),
+        return fillet ? { a: a.id, atA: xy(atA), b, atB: xy(atB), radius: s.radius } : { a: a.id, atA: xy(atA), b, atB: xy(atB), d1: s.chamfer, d2: s.chamfer };
+      };
+      return {
+        prompt: 'Second line', want: 'pick',
+        // The arc (or the chamfer's line) and both lines brought to it, in halftone before the click (decision 1792).
+        outcome: (at) => { const u = pickedAt(at); return u && 'hit' in u ? { command: `drafting.${kind}`, args: argsFor(u.hit.id, at) } : null; },
+        pick: async (b, atB) => {
+          await execute(`drafting.${kind}`, argsFor(b.id, atB));
+          return null;
+        },
+      };
+    },
     pickElement: (id, at) => elementCorner(id, at),
     element: (id) => elementCorner(id, null),
   });
@@ -1489,15 +1552,11 @@ const feed = serial(async (p: Vec2, typed: { length?: number; angle?: number } |
   useCad.setState({ lastPoint: p, snapOverride: null });
   log(answered(s));
   if (s.step.want === 'pick' && s.host) {
-    const canElement = !!s.step.pickElement && (s.host.isPlan?.() !== false || !!s.step.pickInViews);
-    const model = canElement && s.step.elementsFirst ? s.host.pickModel?.(p) ?? null : null;
-    const wanted = model && s.step.elementsFirst!(model) ? model : null;
-    const hit = wanted ? null : s.host.pickDraft(p);
-    const element = wanted ?? (!hit && canElement ? s.host.pickAny(p) : null);
+    const under = pickUnder(s.step, s.host, p);
     const at = s.step.snap && snapped ? snapped : p;
-    if (element) { await advance(s.step.pickElement!(element, at)); return; }
-    if (!hit) { log(s.step.pickElement ? 'Nothing to pick there.' : 'Nothing drafted there.'); return; }
-    await advance(s.step.pick?.(hit, at));
+    if (under && 'element' in under) { await advance(s.step.pickElement!(under.element, at)); return; }
+    if (!under) { log(s.step.pickElement ? 'Nothing to pick there.' : 'Nothing drafted there.'); return; }
+    await advance(s.step.pick?.(under.hit, at));
     return;
   }
   if (s.step.lengthIsValue && s.step.value && typed?.length != null && typed.angle == null) { await advance(s.step.value(typed.length)); return; }

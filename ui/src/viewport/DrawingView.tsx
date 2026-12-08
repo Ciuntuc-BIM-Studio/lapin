@@ -411,9 +411,9 @@ export function DrawingView() {
     viewIds: [id], mode: 'drawing', toScreen, scale: v.scale, disabled: !!cadStep, svg: ref, marks: drawing?.marks,
     raw: (cx, cy) => { const r = ref.current!.getBoundingClientRect(); return toWorld(cx - r.left, cy - r.top); },
     frame: drawing?.frame, viewKind: drawing?.kind, developed: (drawing?.frames?.length ?? 0) > 0,
-    aim: (cx, cy, from, _z, along) => {
+    aim: (cx, cy, from, _z, along, square) => {
       const r = ref.current!.getBoundingClientRect();
-      const a = aim(toWorld(cx - r.left, cy - r.top), from, { orthoHeld: false, along });
+      const a = aim(toWorld(cx - r.left, cy - r.top), from, { orthoHeld: false, along, square });
       setHover(a);
       liveCursor(a.point);
       return a.point;
@@ -526,7 +526,7 @@ export function DrawingView() {
           setHover(here.aimed);
           {
             const step = useCad.getState().step;
-            const idle = useHighlight.getState().preselect && !tool?.gesture && !d && !editor.dragging && (!step || step.want === 'pick' || step.want === 'select');
+            const idle = useHighlight.getState().preselect && !tool?.gesture && !d && !editor.dragging && (!step || (step.want === 'pick' && !step.highlight) || step.want === 'select');
             const id = idle ? pickAny(here.raw) : null;
             setHoverId((cur) => (cur === id ? cur : id));
           }

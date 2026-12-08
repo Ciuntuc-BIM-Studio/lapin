@@ -490,11 +490,11 @@ export function PlanView() {
   const refArming = useRefDirection((st) => st.arming);
   const cadCommand = useCad((st) => st.command);
   const refServed = takesRefDirection(tool?.gesture?.kind) || (!!cadCommand && REF_COMMANDS.includes(cadCommand));
-  const snapAt = useLeanCallback((clientX: number, clientY: number, from?: Vec2, along?: OwnGuide): Aimed => {
+  const snapAt = useLeanCallback((clientX: number, clientY: number, from?: Vec2, along?: OwnGuide, square?: readonly Vec2[]): Aimed => {
     const rect = svgRef.current!.getBoundingClientRect();
     const raw = toWorld(clientX - rect.left, clientY - rect.top);
     const held = !along && from && refLock ? { from, dir: refLock.dir, locked: true } : along;
-    const a = aim(raw, from ?? null, { grid: gridSnapStep(view.scale), orthoHeld: ortho, along: held });
+    const a = aim(raw, from ?? null, { grid: gridSnapStep(view.scale), orthoHeld: ortho, along: held, square });
     useCad.setState({ cursor: a.point, aim: a });
     liveCursor(a.point);
     return a;
@@ -894,7 +894,7 @@ export function PlanView() {
   // Direct editing: the selection's axes, outlines and grips (none while a tool or a command is busy).
   const editor = useGripEditor({
     viewIds: [ownPlan, storey ? `plan:${storey.id}` : null], mode: 'plan', storeyId: storey?.id, toScreen, scale: view.scale,
-    aim: (cx, cy, from, _z, along) => { const s = snapAt(cx, cy, from, along); setHover(s); return s.point; },
+    aim: (cx, cy, from, _z, along, square) => { const s = snapAt(cx, cy, from, along, square); setHover(s); return s.point; },
     raw: (cx, cy) => { const r = svgRef.current!.getBoundingClientRect(); return toWorld(cx - r.left, cy - r.top); },
     disabled: !!tool?.gesture || !!cadStep, svg: svgRef, marks: drawing?.marks,
   });
@@ -1008,7 +1008,7 @@ export function PlanView() {
     {
       // Idle, or a step asking for a pick or a selection: what a click would take is lit (the same pick the click uses: decision 498).
       const step = useCad.getState().step;
-      const idle = useHighlight.getState().preselect && !tool?.gesture && !d && !editor.dragging && (!step || step.want === 'pick' || step.want === 'select');
+      const idle = useHighlight.getState().preselect && !tool?.gesture && !d && !editor.dragging && (!step || (step.want === 'pick' && !step.highlight) || step.want === 'select');
       const hit = idle ? pick(rawHover.current) : null;
       const id = hit ? pickTarget(hit.id) ?? hit.id : null;
       setHoverId((cur) => (cur === id ? cur : id));

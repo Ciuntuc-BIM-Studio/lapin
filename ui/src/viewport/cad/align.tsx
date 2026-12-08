@@ -49,16 +49,45 @@ export function elementLines(id: string): Shape[] {
   return out;
 }
 
-/** What lies under the cursor to align by: a drafted shape's straight piece, else an element's line nearest it. */
-function lineUnder(at: Vec2): { id: string; line: Line } | null {
+/**
+ * What lies under the cursor to align by, as the click takes it (the same picks): a drafted shape's straight piece, else an
+ * element's line nearest it; and what that line is (decision 1791).
+ */
+export function lineUnder(at: Vec2): { id: string; line: Line; kind: AlignLineKind } | null {
   const h = cadHost();
   if (!h) return null;
   const draft = h.pickDraft(at);
-  if (draft) { const l = nearestLine([draft.shape], at); return l ? { id: draft.id, line: l } : null; }
+  if (draft) { const l = nearestLine([draft.shape], at); return l ? { id: draft.id, line: l, kind: 'Line' } : null; }
   const id = h.pickAny(at);
   const l = id ? nearestLine(elementLines(id), at) : null;
-  return id && l ? { id, line: l } : null;
+  return id && l ? { id, line: l, kind: lineKind(id, l) } : null;
 }
+
+/** What a line Align takes is, as the cursor's label says it (decision 1791). */
+export type AlignLineKind = 'Wall face' | 'Wall axis' | 'Axis' | 'Reference line' | 'Grid axis' | 'Reference plane' | 'Edge' | 'Line';
+
+/**
+ * What an element's line is: a grid's axis, a reference plane, the element's axis or its kept reference line (the same line, either
+ * way round), else a wall's face or another element's edge.
+ */
+export function lineKind(id: string, line: Line, nodes = useSession.getState().nodes): AlignLineKind {
+  const hash = id.indexOf('#');
+  const n = nodes.get(hash > 0 ? id.slice(0, hash) : id);
+  if (!n) return 'Edge';
+  if (n.type === 'IfcGrid') return 'Grid axis';
+  if (n.type === 'LapinView' && n.props.kind === 'plane') return 'Reference plane';
+  const near = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y) < 1e-6;
+  const same = (a: Vec2, b: Vec2) => (near(a, line[0]) && near(b, line[1])) || (near(a, line[1]) && near(b, line[0]));
+  const wall = n.type.startsWith('IfcWall');
+  const axis = arcOf(n.props);
+  if (axis && !isArc(axis) && same(axis.a, axis.b)) return wall ? 'Wall axis' : 'Axis';
+  const ref = referenceArc(n.props);
+  if (ref && !isArc(ref.arc) && same(ref.arc.a, ref.arc.b)) return 'Reference line';
+  return wall ? 'Wall face' : 'Edge';
+}
+
+/** The line under the cursor, lit with what it is (decision 1791); `except`: the reference's element, which is not aligned to itself. */
+const lit = (at: Vec2, except?: string) => { const u = lineUnder(at); return u && u.id !== except ? { shapes: [asShape(u.line)], label: u.kind } : null; };
 
 /** Whether an alignment to this reference can be locked (element.lockTo): a grid's axis (grid#tag) or a reference plane. */
 export function lockable(refId: string): boolean {
@@ -83,7 +112,8 @@ export function alignCommand(): Step {
     prompt: `Align: pick the reference line (a face, an axis, a grid axis, an edge, a drafted line) ${flags()}`, want: 'pick',
     hint: 'Align: click the reference line (a wall\'s face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels',
     keywords: keys(reference), pickInViews: true,
-    preview: (c) => { const u = lineUnder(c); return u ? [asShape(u.line)] : []; },
+    // The face, axis or line a click takes, lit before it with what it is (forum topic 421, decision 1791), not the whole element.
+    highlight: (c) => lit(c),
     pick: (hit, at) => take(hit.id, nearestLine([hit.shape], at)),
     pickElement: (id, at) => take(id, nearestLine(elementLines(id), at)),
     element: () => { cadLog('Align works in a plan, a section or an elevation: pick the lines there.'); return reference(); },
@@ -118,7 +148,9 @@ export function alignCommand(): Step {
         ? 'Align: click the next element\'s line, parallel to the reference · Enter or Esc finishes'
         : 'Align: click the line on the element to move (it turns parallel to the reference if it is not) · Ctrl: several · Esc cancels',
       keywords: keys(() => target(refId, ref, again)),
-      preview: (c) => { const u = lineUnder(c); return [asShape(ref), ...(u && u.id !== refId ? [asShape(u.line)] : [])]; },
+      // The reference stays drawn; the line on the element to move is lit as the reference's was (decision 1791).
+      preview: () => [asShape(ref)],
+      highlight: (c) => lit(c, refId),
       pick: (hit, at) => go(hit.id, nearestLine([hit.shape], at), at),
       pickElement: (id, at) => go(id, nearestLine(elementLines(id), at), at),
       element: () => { cadLog('Align works in a plan, a section or an elevation: pick the lines there.'); return target(refId, ref, again); },
