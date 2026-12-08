@@ -3,7 +3,7 @@
 Forum topics 411 and 412 (Andras, 07.12.2026): wall types should carry their performance data (U-value, Rw, fire
 classification, vapour control, rows of the user's own), overridable per wall, read by schedules and tags and written to
 IFC; and the U-value should be worked out from the layer stack, with the typed value winning, plus a correction for layers
-bridged by studs (EN ISO 6946). Decisions 1670 (stage 1, built) and 1671 (the rest, proposed).
+bridged by studs (EN ISO 6946). Decisions 1670 (stage 1, built), 1671 (the rest, proposed) and 1880–1882 (stage 3, built).
 
 ## What already existed
 
@@ -50,23 +50,46 @@ So topic 412 was mostly there already; topic 411 needed the data layer for walls
 - IFC import: `Pset_WallCommon.FireRating` / `AcousticRating` / `ThermalTransmittance` of a recognised wall type become
   its data, so the round trip is lossless (today they are kept as the imported sets and tags read them).
 
-## Stage 3: layers bridged by studs (EN ISO 6946 §6.7, proposed)
+## Stage 3: layers bridged by studs (EN ISO 6946 § 6.7, built, decisions 1880–1882)
 
-- A layer may say it is **bridged**: the bridging material (timber, steel profile) and its **fraction** of the area
-  (e.g. 15 % for 45 mm studs at 300 mm), or the stud width and spacing from which Lapin works the fraction out.
-- The calculation then follows EN ISO 6946's combined method: the upper limit R'T (parallel paths through the
-  insulation and through the studs, each a full Rsi + Σ R + Rse, combined by area fraction) and the lower limit R''T
-  (each bridged layer's equivalent λ = Σ fₘ λₘ, layers in series), RT = (R'T + R''T) / 2, U = 1 / RT; the relative
-  error e = (R'T − R''T) / (2 RT) is shown, as the standard asks.
-- Metal studs through the insulation (where 6946 does not apply) are flagged, not computed.
-- Shown in the Thermal section per layer (fraction, both limits); the Type assemblies schedule marks a bridged layer.
-- Linear thermal bridges at junctions (Ψ) stay out, as Andras proposed; a typed U-value remains the way to give a
-  certified or measured value.
+Andras answered the question of the input (topic 412, post 3, 08.12.2026): *"I would give the input as stud width and
+centre-to-centre spacing, derived fraction displayed, direct-fraction entry as a labelled fallback. Where the wall is a configured
+timber-frame type, derive both from the framing so the correction follows the module."* Built that way:
+
+- **The data**: a layer's `bridge` (`MaterialLayer.Bridge`, `LayerBridge`): the studs' material (an IfcMaterial), their **width**
+  and **centre-to-centre spacing**, or the **fraction** typed as the fallback. Width and spacing win: given with them, a fraction is
+  dropped, since it is worked out from them on every ask (`Share = width / spacing`), never stored. Commands take it in a layer as
+  `bridge: {material, width, spacing}` or `{material, fraction}` (`LayerSets.ParseBridge`: material required; width and spacing
+  together, spacing over width; a fraction between 0 and 1), so `architecture.createWallType` / `updateWallType` set it, one undo
+  step; the type files (JSON) carry it.
+- **The calculation** (`Thermal.Of`, `Thermal.Limits`): the stud's λ as a layer's (its material's own, else Lapin's indicative one
+  by name, marked). The upper limit R'T: one section through the whole depth for each way of meeting the bridged layers (insulation
+  or stud), each Rsi + Σ R + Rse, combined in parallel by area (1/R'T = Σ fq / RTq; with several bridged layers the fractions
+  multiply). The lower limit R''T: each bridged layer's resistance in parallel (1/R''j = (1 − f)/Rins + f/Rstud), the layers in
+  series. RT = (R'T + R''T) / 2, U = 1/RT, e = (R'T − R''T) / (2 RT); all derived on every ask. A worked example computed by hand
+  is the test (`UValueStudBridgeTests`: 12.5 gypsum / 150 wool λ 0.04 with studs 50 at 625, λ 0.12 / 60 fibreboard λ 0.05:
+  R'T 4.8097, R''T 4.6528, U 0.2114, e 1.66 %).
+- **Metal studs** (λ ≥ 10 W/mK: steel, aluminium, stainless): flagged, not computed (§ 6.7.1 excludes them); U incomplete with a
+  note, the layer listed as missing "(metal studs)"; the typed U-value of the wall data remains the way to give one.
+- **Timber-frame types** (the `wood` module, `FrameSpec`): `Thermal.AddFraming` lets a module give the studs; `WoodModule.StudBridge`
+  bridges the core of a wall (or wall type) whose type has a timber frame with the frame's stud width (the section's first size,
+  along the wall) and spacing, live: changing the frame changes U at once. The studs' material is the one the core's own bridge
+  names, else the project's timber material, else "Timber" (Lapin's indicative softwood). Without the frame, the layer's own
+  bridge (if any) applies again.
+- **Shown**: Wall types → the layer's **Studs through the layer** button opens a row under it (material, stud width, spacing,
+  *Or the fraction* as the fallback, "Studs take 7.5 %"); on a timber-frame core the width and spacing are the frame's, shown,
+  not typed. The properties' **Thermal** section names the studs under the layer and shows R'T, R''T and e. The **Type assemblies**
+  schedule marks a bridged layer in its λ cell ("0.04 + studs 0.13 (7.5 %)"). IFC's ThermalTransmittance and the fields
+  `{UValue}`, `{RValue}`, `{ThermalTransmittance}` take the bridged value.
+- **Left out**: linear thermal bridges at junctions (Ψ), as Andras proposed; the energy export (gbXML, IDF) still writes the layers
+  as homogeneous (a bridged layer's equivalent λ there is a later step); floors and roofs (joists) can take the same `bridge` once
+  their dialogs offer it.
 
 ## Open questions for the user
 
 1. Rw also as `Pset_WallCommon.AcousticRating` (done) — keep it, or only in `Lapin_Wall` as the poster asked?
    Recommended: keep it; IFC defines AcousticRating as a label, other tools read it, and `Lapin_Wall` keeps Rw as typed.
 2. Stage 2 before stage 3? Recommended: stage 3 first (it changes numbers users see; floors can reuse the layer later).
-3. Bridged layers as a fraction typed by the user, or stud width/spacing? Recommended: both, the fraction derived from
-   width/spacing when given, typed otherwise.
+3. Bridged layers as a fraction typed by the user, or stud width/spacing? **Answered by Andras (topic 412, post 3):** width and
+   spacing, the fraction derived and shown, the fraction typed as a labelled fallback; a timber-frame type's from its framing. Built
+   (decisions 1880–1882).

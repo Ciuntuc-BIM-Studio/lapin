@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Stolper gennem laget (isoleringen i et træskelet): U-værdien medtager dem ved den øvre og nedre grænse i EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "Den del af laget, stolperne optager, indtastet når deres bredde og afstand ikke kendes",
+  "Studs through the layer": "Stolper gennem laget",
+  "From the timber frame:": "Fra træskelettet:",
+  "Stud width": "Stolpebredde",
+  "Spacing (centre to centre)": "Afstand (centerafstand)",
+  "Or the fraction": "Eller andelen",
+  "Studs take": "Stolperne optager",
+  "Give the width and spacing, or the fraction": "Angiv bredde og afstand, eller andelen",
+  "No studs": "Ingen stolper",
+  "studs of the timber frame": "træskelettets stolper",
+  "studs": "stolper",
+  "(fraction typed)": "(andel indtastet)",
+  "metal: not computed": "metal: ikke beregnet",
+  "Upper limit R′T": "Øvre grænse R′T",
+  "Lower limit R″T": "Nedre grænse R″T",
+  "Relative error e": "Relativ fejl e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: R i alt er middelværdien af øvre og nedre grænse",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "Brugerdefineret (PROJ-streng eller parametre)…",
   "My library": "Mit bibliotek",

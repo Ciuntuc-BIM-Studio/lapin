@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Montantes a través de la capa (el aislamiento de un entramado de madera): el valor U los tiene en cuenta mediante los límites superior e inferior de la EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "La parte de la capa que ocupan los montantes, introducida cuando no se conocen su anchura y su separación",
+  "Studs through the layer": "Montantes a través de la capa",
+  "From the timber frame:": "Del entramado de madera:",
+  "Stud width": "Anchura del montante",
+  "Spacing (centre to centre)": "Separación (entre ejes)",
+  "Or the fraction": "O la fracción",
+  "Studs take": "Los montantes ocupan",
+  "Give the width and spacing, or the fraction": "Indique la anchura y la separación, o la fracción",
+  "No studs": "Sin montantes",
+  "studs of the timber frame": "montantes del entramado de madera",
+  "studs": "montantes",
+  "(fraction typed)": "(fracción introducida)",
+  "metal: not computed": "metal: no calculado",
+  "Upper limit R′T": "Límite superior R′T",
+  "Lower limit R″T": "Límite inferior R″T",
+  "Relative error e": "Error relativo e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: R total es la media de los límites superior e inferior",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "Personalizado (cadena PROJ o parámetros)…",
   "My library": "Mi biblioteca",

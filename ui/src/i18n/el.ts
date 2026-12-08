@@ -1,6 +1,25 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Ορθοστάτες μέσα από τη στρώση (η μόνωση ενός ξύλινου σκελετού): η τιμή U τους λαμβάνει υπόψη με το άνω και το κάτω όριο του EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "Το μέρος της στρώσης που καταλαμβάνουν οι ορθοστάτες, όταν το πλάτος και η απόστασή τους δεν είναι γνωστά",
+  "Studs through the layer": "Ορθοστάτες μέσα από τη στρώση",
+  "From the timber frame:": "Από τον ξύλινο σκελετό:",
+  "Stud width": "Πλάτος ορθοστάτη",
+  "Spacing (centre to centre)": "Απόσταση (αξονική)",
+  "Or the fraction": "Ή το ποσοστό",
+  "Studs take": "Οι ορθοστάτες καταλαμβάνουν",
+  "Give the width and spacing, or the fraction": "Δώστε πλάτος και απόσταση, ή το ποσοστό",
+  "No studs": "Χωρίς ορθοστάτες",
+  "studs of the timber frame": "ορθοστάτες του ξύλινου σκελετού",
+  "studs": "ορθοστάτες",
+  "(fraction typed)": "(ποσοστό πληκτρολογημένο)",
+  "metal: not computed": "μέταλλο: δεν υπολογίζεται",
+  "Upper limit R′T": "Άνω όριο R′T",
+  "Lower limit R″T": "Κάτω όριο R″T",
+  "Relative error e": "Σχετικό σφάλμα e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: το συνολικό R είναι ο μέσος όρος του άνω και του κάτω ορίου",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "Προσαρμοσμένο (συμβολοσειρά PROJ ή παράμετροι)…",
   "My library": "Η βιβλιοθήκη μου",

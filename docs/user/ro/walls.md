@@ -534,6 +534,26 @@ Exportul IFC scrie *ThermalTransmittance* în *Pset_WallCommon*, *Pset_SlabCommo
 
 ![Setările termice: Rsi și Rse ale fiecărui caz](shots/thermal-settings.webp)
 
+### Straturi cu montanți
+
+Într-un perete pe cadre din lemn sau metal, izolația e întreruptă de montanți, iar montanții lasă să treacă mai multă căldură. În **Tipuri de pereți**, butonul **Montanți prin strat** de lângă un strat adaugă un rând sub el: **materialul** montanților, **Lățimea montantului** și **Interaxul (de la ax la ax)**. Lapin arată fracțiunea pe care o ocupă (45 mm la 600 mm: **7,5 %**). Dacă nu știi lățimea și interaxul, lasă-le goale și scrie fracțiunea în **Sau fracțiunea**.
+
+![Stratul de vată al unui tip de perete cu montanți din lemn de 45 mm la 600 mm: fracțiunea calculată, 7,5 %](shots/layer-studs.webp)
+
+Valoarea U urmează atunci metoda EN ISO 6946 pentru astfel de straturi:
+
+- **limita superioară R′T**: căi drepte prin perete, una prin izolație și una printr-un montant, combinate după partea lor din suprafață;
+- **limita inferioară R″T**: fiecare strat întrerupt e mediat întâi (izolația și montanții alăturați), apoi straturile se adună unul după altul;
+- **R total** este media celor două, **U** = 1 ÷ R total, iar **eroarea relativă e** = (R′T − R″T) ÷ (2 R total) este afișată.
+
+Secțiunea Termic numește montanții sub strat (material, lățime/interax, fracțiune, λ) și arată cele două limite și eroarea. În tabelul **Type assemblies**, λ-ul unui strat întrerupt se citește, de exemplu, *0.04 + studs 0.13 (7.5 %)*.
+
+![Secțiunea Termic a unui perete pe cadre din lemn: montanții sub vată, limitele superioară și inferioară și eroarea relativă](shots/thermal-studs.webp)
+
+- **Un tip pe cadre din lemn** (Wood → Timber frame): miezul e întrerupt de montanții cadrului, cu lățimea și interaxul luate din cadru, deci schimbarea secțiunii sau a interaxului cadrului schimbă imediat valoarea U. Alegi doar materialul montanților; fără el, Lapin ia lemnul proiectului.
+- **Montanții metalici** prin izolație nu sunt calculați: metoda EN ISO 6946 nu li se aplică. Valoarea U apare incompletă, cu o notă; scrie în datele peretelui o valoare dintr-un calcul sau o încercare.
+- Punțile termice de la îmbinări (colțuri, planșee, ferestre) nu sunt incluse.
+
 ### Datele de alcătuire
 
 Un tip de perete își poartă datele de performanță ca text liber: **Tipuri de pereți → Date de alcătuire → Date…** deschide o casetă cu **Valoare U**, **Izolare acustică Rw** (52 dB), **Rezistență la foc** (REI 60, EI 90, A2-s1,d0…) și **Control al vaporilor**; **Alte date** adaugă rânduri proprii, de exemplu *Reacție la foc* sau *Raport de încercare*. Pereții selectați au același buton **Date…** în proprietăți: valoarea proprie a unui perete are prioritate față de a tipului, iar un câmp gol revine la cea a tipului (arătată estompat).

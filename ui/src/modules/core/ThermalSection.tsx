@@ -8,7 +8,7 @@ import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { sameKind } from '../../shell/params';
-import { caseChoice, caseLabel, fmtLambda, fmtMm, fmtR, fmtU, isIndicative, type Thermal, type ThermalSettings } from './thermal';
+import { caseChoice, caseLabel, fmtLambda, fmtMm, fmtPercent, fmtR, fmtU, isIndicative, type Thermal, type ThermalSettings } from './thermal';
 
 const INDICATIVE_TITLE = 'An indicative value of Lapin’s: check it.';
 
@@ -61,6 +61,17 @@ export function ThermalSection({ node }: { node: NodeDto }) {
                 {l.name}
                 {l.source === 'indicative' && l.as && <span className="muted small"> <span>taken as</span> <em>{l.as}</em></span>}
                 {l.source === 'air' && <span className="muted small"> <span>air layer</span></span>}
+                {/* Forum topic 412: the studs through it, their share and λ; a timber frame's from its frame. */}
+                {l.bridge && (
+                  <span className="muted small" data-testid="thermal-bridge"> <span>{l.bridge.from === 'framing' ? 'studs of the timber frame' : 'studs'}</span>{' '}
+                    {l.bridge.material ?? '—'}
+                    {l.bridge.width != null && l.bridge.spacing != null && <> {fmtMm(l.bridge.width)}/{fmtMm(l.bridge.spacing)} mm</>}
+                    {l.bridge.fraction != null && <> · {fmtPercent(l.bridge.fraction)}</>}
+                    {l.bridge.fractionTyped && <> <span>(fraction typed)</span></>}
+                    {l.bridge.lambda != null && <> · λ {fmtLambda(l.bridge.lambda)}{l.bridge.source === 'indicative' && <span title={INDICATIVE_TITLE}>*</span>}</>}
+                    {l.bridge.metal && <> · <strong>metal: not computed</strong></>}
+                  </span>
+                )}
               </td>
               <td className="num">{fmtMm(l.thickness)}</td>
               <td className="num">
@@ -74,6 +85,13 @@ export function ThermalSection({ node }: { node: NodeDto }) {
           <tr className="total"><td>R total</td><td /><td /><td className="num">{fmtR(t.rTotal)}</td></tr>
         </tbody>
       </table>
+      {t.rUpper != null && t.rLower != null && (
+        <dl className="fields" data-testid="thermal-limits" title="EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits">
+          <span className="qrow"><dt>Upper limit R′T</dt><dd className="num">{fmtR(t.rUpper)}</dd></span>
+          <span className="qrow"><dt>Lower limit R″T</dt><dd className="num">{fmtR(t.rLower)}</dd></span>
+          {t.error != null && <span className="qrow"><dt>Relative error e</dt><dd className="num" data-testid="thermal-error">{fmtPercent(t.error)}</dd></span>}
+        </dl>
+      )}
       {t.indicative && <p className="muted small"><span>*</span> <span>Includes values that are Lapin’s indicative ones: check them.</span></p>}
       {t.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
       <button type="button" className="btn" data-field="thermal-settings" onClick={() => useUi.setState({ dialog: 'thermalSettings' })}>Surface resistances…</button>

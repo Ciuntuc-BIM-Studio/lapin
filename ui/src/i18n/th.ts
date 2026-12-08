@@ -1,6 +1,25 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "เสาเคร่าที่ผ่านชั้น (ฉนวนของโครงไม้): ค่า U คิดรวมด้วยขีดจำกัดบนและล่างตาม EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "สัดส่วนของชั้นที่เสาเคร่าครอบครอง ใส่เมื่อไม่ทราบความกว้างและระยะห่าง",
+  "Studs through the layer": "เสาเคร่าที่ผ่านชั้น",
+  "From the timber frame:": "จากโครงไม้:",
+  "Stud width": "ความกว้างเสาเคร่า",
+  "Spacing (centre to centre)": "ระยะห่าง (ศูนย์กลางถึงศูนย์กลาง)",
+  "Or the fraction": "หรือสัดส่วน",
+  "Studs take": "เสาเคร่าครอบครอง",
+  "Give the width and spacing, or the fraction": "ใส่ความกว้างและระยะห่าง หรือสัดส่วน",
+  "No studs": "ไม่มีเสาเคร่า",
+  "studs of the timber frame": "เสาเคร่าของโครงไม้",
+  "studs": "เสาเคร่า",
+  "(fraction typed)": "(สัดส่วนที่ใส่)",
+  "metal: not computed": "โลหะ: ไม่คำนวณ",
+  "Upper limit R′T": "ขีดจำกัดบน R′T",
+  "Lower limit R″T": "ขีดจำกัดล่าง R″T",
+  "Relative error e": "ความคลาดเคลื่อนสัมพัทธ์ e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: R รวมคือค่าเฉลี่ยของขีดจำกัดบนและล่าง",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "กำหนดเอง (สตริง PROJ หรือพารามิเตอร์)…",
   "My library": "ไลบรารีของฉัน",

@@ -6,19 +6,41 @@ using Lapin.Model;
 
 namespace Lapin.Platform;
 
-/// <summary>One layer as the thermal calculation reads it: its name, its material (an IfcMaterial's id, null when it has none), its thickness (m).</summary>
-public sealed record ThermalLayerInput(string Name, string? MaterialId, double Thickness);
+/// <summary>
+/// The studs bridging a layer as the calculation reads them (forum topic 412): their material (an IfcMaterial's id), its name, their
+/// width and centre-to-centre spacing (m) or the fraction typed as a fallback, and where they come from: the layer's own ("layer") or a
+/// timber-frame type's framing ("framing"), which a module gives live.
+/// </summary>
+public sealed record ThermalBridgeInput(string? MaterialId, string Name, double? Width, double? Spacing, double? Fraction, string From = "layer")
+{
+    /// <summary>The studs' share of the layer's area: width / spacing when both are given, else the fraction typed.</summary>
+    public double? Share => Width is { } w && Spacing is { } s && s > 0 ? w / s : Fraction;
+}
 
-/// <summary>One layer worked out: its λ (W/mK) and where it came from (material, indicative, air, none, skipped), what Lapin took it for, its R (m²K/W).</summary>
-public sealed record ThermalLayer(int Index, string Name, string? Material, string? MaterialId, double Thickness, double? Lambda, string Source, string? As, double? R);
+/// <summary>One layer as the thermal calculation reads it: its name, its material (an IfcMaterial's id, null when it has none), its thickness (m), the studs bridging it, whether it is the core.</summary>
+public sealed record ThermalLayerInput(string Name, string? MaterialId, double Thickness, ThermalBridgeInput? Bridge = null, bool Core = false);
+
+/// <summary>A bridged layer's studs worked out: their material, width, spacing and share (the fraction, derived or typed), their λ and its source, their R across the layer, where they come from, whether they are metal (flagged, not computed).</summary>
+public sealed record ThermalBridge(string? Material, string? MaterialId, double? Width, double? Spacing, double? Fraction, bool FractionTyped, double? Lambda, string Source, string? As, double? R, string From, bool Metal);
+
+/// <summary>One layer worked out: its λ (W/mK) and where it came from (material, indicative, air, none, skipped), what Lapin took it for, its R (m²K/W); the studs bridging it.</summary>
+public sealed record ThermalLayer(int Index, string Name, string? Material, string? MaterialId, double Thickness, double? Lambda, string Source, string? As, double? R, ThermalBridge? Bridge = null);
 
 /// <summary>A surface resistances case (EN ISO 6946 Table 7): its id, label, heat flow and Lapin's indicative Rsi and Rse (m²K/W).</summary>
 public sealed record ThermalCase(string Id, string Label, string Flow, double Rsi, double Rse);
 
-/// <summary>An element's or a type's thermal resistance and U-value, as <see cref="Thermal.Of"/> works it out.</summary>
+/// <summary>
+/// An element's or a type's thermal resistance and U-value, as <see cref="Thermal.Of"/> works it out. With layers bridged by studs
+/// (EN ISO 6946 § 6.7), <see cref="RUpper"/> and <see cref="RLower"/> are the standard's upper and lower limits R'T and R''T,
+/// <see cref="RTotal"/> their mean and <see cref="Error"/> the relative error e = (R'T − R''T) / (2 RT).
+/// </summary>
 public sealed record ThermalResult(string Id, string Kind, string Case, string? CaseOwn, string From, double Rsi, double Rse, IReadOnlyList<ThermalLayer> Layers,
-    double RLayers, double RTotal, double? U, IReadOnlyList<string> Missing, double? Typed, bool Indicative, IReadOnlyList<string> Notes)
+    double RLayers, double RTotal, double? U, IReadOnlyList<string> Missing, double? Typed, bool Indicative, IReadOnlyList<string> Notes,
+    double? RUpper = null, double? RLower = null, double? Error = null)
 {
+    /// <summary>Whether a layer is bridged by studs.</summary>
+    public bool Bridged => Layers.Any(l => l.Bridge != null);
+
     public bool Complete => Missing.Count == 0;
     /// <summary>What tags and IFC take: the value the user typed, else the worked-out one.</summary>
     public double? Effective => Typed ?? U;
@@ -30,10 +52,18 @@ public sealed record ThermalResult(string Id, string Kind, string Case, string? 
         {
             ["index"] = l.Index, ["name"] = l.Name, ["material"] = l.Material, ["materialId"] = l.MaterialId, ["thickness"] = l.Thickness,
             ["lambda"] = l.Lambda, ["source"] = l.Source, ["as"] = l.As, ["r"] = l.R is { } r ? Math.Round(r, 4) : null,
+            ["bridge"] = l.Bridge is { } b ? new JsonObject
+            {
+                ["material"] = b.Material, ["materialId"] = b.MaterialId, ["width"] = b.Width, ["spacing"] = b.Spacing,
+                ["fraction"] = b.Fraction is { } bf ? Math.Round(bf, 6) : null, ["fractionTyped"] = b.FractionTyped,
+                ["lambda"] = b.Lambda, ["source"] = b.Source, ["as"] = b.As, ["r"] = b.R is { } br ? Math.Round(br, 4) : null, ["from"] = b.From, ["metal"] = b.Metal,
+            } : null,
         })]),
         ["rLayers"] = Math.Round(RLayers, 4), ["rTotal"] = Math.Round(RTotal, 4), ["u"] = U is { } u ? Math.Round(u, 4) : null, ["complete"] = Complete,
         ["missing"] = new JsonArray([.. Missing.Select(x => (JsonNode)x)]), ["typed"] = Typed, ["effective"] = Effective is { } ef ? Math.Round(ef, 4) : null,
         ["indicative"] = Indicative, ["notes"] = new JsonArray([.. Notes.Select(x => (JsonNode)x)]),
+        ["bridged"] = Bridged, ["rUpper"] = RUpper is { } ru ? Math.Round(ru, 4) : null, ["rLower"] = RLower is { } rl ? Math.Round(rl, 4) : null,
+        ["error"] = Error is { } er ? Math.Round(er, 4) : null,
     };
 }
 
@@ -156,8 +186,21 @@ public static class Thermal
     /// <summary>The classes worked out.</summary>
     public static IEnumerable<string> Classes => new[] { IfcClass.Wall, IfcClass.WallType, IfcClass.Slab, IfcClass.SlabType }.Concat(Providers.Keys).Distinct();
 
-    static IReadOnlyList<ThermalLayerInput> Inputs(IModelView m, IReadOnlyList<MaterialLayer> layers) =>
-        layers.Select((l, i) => new ThermalLayerInput(l.Name is { Length: > 0 } n ? n : m.Get(l.Material)?.Name ?? $"Layer {i + 1}", l.Material, l.Thickness)).ToList();
+    static IReadOnlyList<ThermalLayerInput> Inputs(IModelView m, IReadOnlyList<MaterialLayer> layers)
+    {
+        var core = Layers.CoreIndex(layers);
+        return layers.Select((l, i) => new ThermalLayerInput(l.Name is { Length: > 0 } n ? n : m.Get(l.Material)?.Name ?? $"Layer {i + 1}", l.Material, l.Thickness,
+            l.Bridge is { } b ? new ThermalBridgeInput(b.Material, m.Get(b.Material)?.Name ?? "Studs", b.Width, b.Spacing, b.Fraction) : null, i == core)).ToList();
+    }
+
+    static readonly ConcurrentDictionary<string, Func<IModelView, Entity, IReadOnlyList<ThermalLayerInput>, IReadOnlyList<ThermalLayerInput>?>> Framings = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// A module's framing (forum topic 412: a configured timber-frame wall type): given an element or a type and its layers, the
+    /// layers with the studs its framing puts through them (their width and spacing taken from the framing, live), or null when it
+    /// frames nothing there. Registered once per key.
+    /// </summary>
+    public static void AddFraming(string key, Func<IModelView, Entity, IReadOnlyList<ThermalLayerInput>, IReadOnlyList<ThermalLayerInput>?> framing) => Framings[key] = framing;
 
     /// <summary>The kind and the layers of a wall, a slab or their types (the element's own set through its usage, else its type's).</summary>
     static (string Kind, IReadOnlyList<ThermalLayerInput> Layers, string From, IReadOnlyList<string> Notes)? LayersOf(IModelView m, Entity e)
@@ -230,6 +273,8 @@ public static class Thermal
     public static ThermalResult? Of(IModelView m, Entity e)
     {
         if (LayersOf(m, e) is not { } found || found.Layers.Count == 0 || found.Layers.Sum(l => l.Thickness) <= 0) return null;
+        foreach (var framing in Framings.Values)
+            if (framing(m, e, found.Layers) is { } framed) found = (found.Kind, framed, found.From, found.Notes);
         var own = OwnCase(m, e);
         var caseId = own ?? DefaultCase(m, e, found.Kind);
         var flow = Cases.First(x => x.Id == caseId).Flow;
@@ -239,41 +284,95 @@ public static class Thermal
         var layers = new List<ThermalLayer>();
         var missing = new List<string>();
         var sum = 0.0;
+        var notes = found.Notes.ToList();
         for (var i = 0; i < found.Layers.Count; i++)
         {
             var l = found.Layers[i];
             var mat = l.MaterialId != null ? m.Get(l.MaterialId) : null;
             var name = mat?.Name;
             if (l.Thickness <= 1e-9) { layers.Add(new(i, l.Name, name, l.MaterialId, l.Thickness, null, "skipped", null, 0)); continue; }
+            ThermalLayer layer;
             if (OwnLambda(mat) is { } lambda)
-            {
-                var r = l.Thickness / lambda;
-                sum += r;
-                layers.Add(new(i, l.Name, name, l.MaterialId, l.Thickness, lambda, "material", null, r));
-            }
+                layer = new(i, l.Name, name, l.MaterialId, l.Thickness, lambda, "material", null, l.Thickness / lambda);
             else if (IsAir(name) || IsAir(l.Name))
             {
-                var r = AirResistance(l.Thickness, flow);
-                sum += r;
                 indicative = true;
-                layers.Add(new(i, l.Name, name, l.MaterialId, l.Thickness, null, "air", "unventilated air layer", r));
+                layer = new(i, l.Name, name, l.MaterialId, l.Thickness, null, "air", "unventilated air layer", AirResistance(l.Thickness, flow));
             }
             else if (useIndicative && (IndicativeLambda(name) ?? IndicativeLambda(l.Name)) is { } ind)
             {
-                var r = l.Thickness / ind.Lambda;
-                sum += r;
                 indicative = true;
-                layers.Add(new(i, l.Name, name, l.MaterialId, l.Thickness, ind.Lambda, "indicative", ind.As, r));
+                layer = new(i, l.Name, name, l.MaterialId, l.Thickness, ind.Lambda, "indicative", ind.As, l.Thickness / ind.Lambda);
             }
             else
             {
                 missing.Add(l.Name);
-                layers.Add(new(i, l.Name, name, l.MaterialId, l.Thickness, null, "none", null, null));
+                layer = new(i, l.Name, name, l.MaterialId, l.Thickness, null, "none", null, null);
             }
+            if (layer.R is { } lr) sum += lr;
+            // The studs through it (forum topic 412): their λ as a layer's (their material's own, else Lapin's indicative one by name).
+            if (l.Bridge is { } b)
+            {
+                var smat = b.MaterialId != null ? m.Get(b.MaterialId) : null;
+                double? slam = null; string source = "none"; string? sAs = null;
+                if (OwnLambda(smat) is { } own2) { slam = own2; source = "material"; }
+                else if (useIndicative && (IndicativeLambda(smat?.Name) ?? IndicativeLambda(b.Name)) is { } sind) { slam = sind.Lambda; source = "indicative"; sAs = sind.As; indicative = true; }
+                // Metal studs through the insulation: EN ISO 6946's combined method does not apply (§ 6.7.1); flagged, not computed.
+                var metal = slam >= MetalLambda;
+                var share = b.Share;
+                if (slam == null) missing.Add($"{l.Name} (studs: {smat?.Name ?? b.Name})");
+                else if (metal)
+                {
+                    missing.Add($"{l.Name} (metal studs)");
+                    notes.Add($"{l.Name}: metal studs bridge the layer; EN ISO 6946's method does not apply to them. Type the U-value from a calculation or a test.");
+                }
+                if (share is not (> 0 and < 1)) missing.Add($"{l.Name} (studs' fraction)");
+                layer = layer with { Bridge = new ThermalBridge(smat?.Name ?? b.Name, b.MaterialId, b.Width, b.Spacing, share, b.Width == null || b.Spacing == null,
+                    slam, source, sAs, slam is { } sl && !metal ? l.Thickness / sl : null, b.From, metal) };
+            }
+            layers.Add(layer);
         }
         var total = rsi + sum + rse;
+        double? upper = null, lower = null, error = null;
+        if (missing.Count == 0 && layers.Any(x => x.Bridge != null))
+        {
+            (upper, lower) = Limits(rsi, rse, layers);
+            total = (upper.Value + lower.Value) / 2;
+            error = (upper.Value - lower.Value) / (2 * total);
+            sum = total - rsi - rse;
+        }
         double? u = missing.Count == 0 && total > 0 ? 1 / total : null;
-        return new ThermalResult(e.Id, found.Kind, caseId, own, found.From, rsi, rse, layers, sum, total, u, missing, Typed(m, e), indicative, found.Notes);
+        return new ThermalResult(e.Id, found.Kind, caseId, own, found.From, rsi, rse, layers, sum, total, u, missing, Typed(m, e), indicative, notes, upper, lower, error);
+    }
+
+    /// <summary>A stud's λ (W/mK) from which it is metal: steel 50, aluminium 160, stainless 17; timber and the rest far under it.</summary>
+    public const double MetalLambda = 10;
+
+    /// <summary>
+    /// EN ISO 6946 § 6.7.2's limits for layers bridged by studs, every R known. The upper limit R'T: the element cut into sections
+    /// through its whole depth, one for each way of meeting the bridged layers (the insulation or a stud in each), each a full
+    /// Rsi + Σ R + Rse, combined in parallel by their area fractions (1/R'T = Σ fq / RTq; with several bridged layers, the fractions
+    /// multiply). The lower limit R''T: each bridged layer's equivalent resistance in parallel (1/R''j = Σ fm / Rmj), the layers in series.
+    /// </summary>
+    public static (double Upper, double Lower) Limits(double rsi, double rse, IReadOnlyList<ThermalLayer> layers)
+    {
+        var bridged = layers.Where(l => l.Bridge is { R: not null, Fraction: not null } && l.R != null).ToList();
+        var plain = rsi + rse + layers.Where(l => !bridged.Contains(l)).Sum(l => l.R ?? 0);
+        var lower = plain + bridged.Sum(l => 1 / ((1 - l.Bridge!.Fraction!.Value) / l.R!.Value + l.Bridge.Fraction.Value / l.Bridge.R!.Value));
+        var conductance = 0.0;
+        for (var mask = 0; mask < 1 << bridged.Count; mask++)
+        {
+            double fraction = 1, r = plain;
+            for (var k = 0; k < bridged.Count; k++)
+            {
+                var stud = (mask >> k & 1) == 1;
+                var b = bridged[k].Bridge!;
+                fraction *= stud ? b.Fraction!.Value : 1 - b.Fraction!.Value;
+                r += stud ? b.R!.Value : bridged[k].R!.Value;
+            }
+            conductance += fraction / r;
+        }
+        return (1 / conductance, lower);
     }
 
     static string N(double v, int digits = 3) => Math.Round(v, digits).ToString("0.###", CultureInfo.InvariantCulture);

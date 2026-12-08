@@ -1,6 +1,25 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Reglar genom skiktet (isoleringen i en träregelstomme): U-värdet räknar med dem genom övre och undre gränsvärdet enligt EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "Den andel av skiktet som reglarna tar, angiven när deras bredd och avstånd inte är kända",
+  "Studs through the layer": "Reglar genom skiktet",
+  "From the timber frame:": "Från träregelstommen:",
+  "Stud width": "Regelbredd",
+  "Spacing (centre to centre)": "Centrumavstånd",
+  "Or the fraction": "Eller andelen",
+  "Studs take": "Reglarna tar",
+  "Give the width and spacing, or the fraction": "Ange bredd och avstånd, eller andelen",
+  "No studs": "Inga reglar",
+  "studs of the timber frame": "träregelstommens reglar",
+  "studs": "reglar",
+  "(fraction typed)": "(andel angiven)",
+  "metal: not computed": "metall: inte beräknat",
+  "Upper limit R′T": "Övre gränsvärde R′T",
+  "Lower limit R″T": "Undre gränsvärde R″T",
+  "Relative error e": "Relativt fel e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: R totalt är medelvärdet av övre och undre gränsvärdet",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "Egen (PROJ-sträng eller parametrar)…",
   "My library": "Mitt bibliotek",

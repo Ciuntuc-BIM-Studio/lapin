@@ -24,9 +24,21 @@ namespace Lapin.Model;
 /// Its <see cref="Graphics"/> (decision 758; the forum: "for each scale, a set of pens for the core and for the cladding, as in
 /// ArchiCAD"): how the layer draws where it is cut in this build-up, over its material's graphics, as a material's kind of view
 /// holds them (its cut outline, its separator lines, hatch, fill… and their steps by scale, <c>byScale</c>). Null: its material's alone (as before).
+/// Its <see cref="Bridge"/> (forum topic 412, decisions 1880–1881): the studs that interrupt it (EN ISO 6946 § 6.7), which the U-value
+/// takes by the standard's upper and lower limits. Null: a homogeneous layer (as before).
 /// </summary>
 public sealed record MaterialLayer(string Material, double Thickness, bool Core = false, string? Name = null, double? From = null, double? To = null, List<LayerPart>? Parts = null, int? Priority = null, string? Note = null,
-    string? Category = null, bool? ExtendDown = null, bool? ExtendUp = null, JsonObject? Graphics = null);
+    string? Category = null, bool? ExtendDown = null, bool? ExtendUp = null, JsonObject? Graphics = null, LayerBridge? Bridge = null);
+
+/// <summary>
+/// The studs bridging a layer (forum topic 412): their material (an IfcMaterial id), their width and centre-to-centre spacing (m), from
+/// which the fraction they take is worked out on every ask; or, as a fallback, the fraction typed (0–1) when width and spacing are not given.
+/// </summary>
+public sealed record LayerBridge(string Material, double? Width = null, double? Spacing = null, double? Fraction = null)
+{
+    /// <summary>The studs' share of the layer's area: width / spacing when both are given, else the fraction typed; null without either.</summary>
+    public double? Share => Width is { } w && Spacing is { } s && s > 0 ? w / s : Fraction;
+}
 
 /// <summary>A piece of a layer in its height (decision 264): its material (an IfcMaterial id), how high it is, its own name.</summary>
 public sealed record LayerPart(string Material, double Height, string? Name = null);

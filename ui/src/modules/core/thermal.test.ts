@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { caseChoice, fmtLambda, fmtMm, fmtR, fmtU, isIndicative, parseResistance, type Thermal, type ThermalLayer } from './thermal';
+import { caseChoice, fmtLambda, fmtMm, fmtPercent, fmtR, fmtU, isIndicative, parseResistance, type Thermal, type ThermalLayer } from './thermal';
 
 describe('thermal formatting', () => {
   it('shows U and R to three decimals', () => {
     expect(fmtU(0.2134)).toBe('0.213');
     expect(fmtU(1)).toBe('1.000');
     expect(fmtR(4.6875)).toBe('4.688');
+  });
+  it('shows a stud fraction and the relative error as a percentage (forum topic 412)', () => {
+    expect(fmtPercent(0.075)).toBe('7.5 %');
+    expect(fmtPercent(0.016588)).toBe('1.7 %');
   });
   it('drops the zeros of λ and of millimetres', () => {
     expect(fmtLambda(0.04)).toBe('0.04');

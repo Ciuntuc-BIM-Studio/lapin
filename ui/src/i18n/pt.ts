@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Montantes através da camada (o isolamento de uma estrutura de madeira): o valor U considera-os pelos limites superior e inferior da EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "A parte da camada ocupada pelos montantes, introduzida quando a largura e o espaçamento não são conhecidos",
+  "Studs through the layer": "Montantes através da camada",
+  "From the timber frame:": "Da estrutura de madeira:",
+  "Stud width": "Largura do montante",
+  "Spacing (centre to centre)": "Espaçamento (entre eixos)",
+  "Or the fraction": "Ou a fração",
+  "Studs take": "Os montantes ocupam",
+  "Give the width and spacing, or the fraction": "Indique a largura e o espaçamento, ou a fração",
+  "No studs": "Sem montantes",
+  "studs of the timber frame": "montantes da estrutura de madeira",
+  "studs": "montantes",
+  "(fraction typed)": "(fração introduzida)",
+  "metal: not computed": "metal: não calculado",
+  "Upper limit R′T": "Limite superior R′T",
+  "Lower limit R″T": "Limite inferior R″T",
+  "Relative error e": "Erro relativo e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: R total é a média dos limites superior e inferior",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "Personalizado (string PROJ ou parâmetros)…",
   "My library": "Minha biblioteca",

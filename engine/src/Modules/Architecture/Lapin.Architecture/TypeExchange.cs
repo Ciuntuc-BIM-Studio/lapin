@@ -84,6 +84,16 @@ public static class TypeExchange
             if (l.ExtendUp == true) o["extendUp"] = true;
             // Its own graphics over its material's (decision 758): its pens by scale travel with the type.
             if (l.Graphics is { Count: > 0 } lg) o["graphics"] = lg.DeepClone();
+            // The studs bridging it (forum topic 412): their material by name, width and spacing, or the fraction.
+            if (l.Bridge is { } br)
+            {
+                var b = new JsonObject { ["material"] = m.Get(br.Material)?.Name ?? br.Material };
+                if (br.Width is { } bw) b["width"] = Math.Round(bw, 6);
+                if (br.Spacing is { } bs) b["spacing"] = Math.Round(bs, 6);
+                if (br.Fraction is { } bf) b["fraction"] = Math.Round(bf, 6);
+                if (m.Get(br.Material)?.Str("color") is { } bc) b["color"] = bc;
+                o["bridge"] = b;
+            }
             if (l.Parts is { Count: > 0 } parts)
                 o["parts"] = new JsonArray(parts.Select(p => (JsonNode)new JsonObject
                 {
@@ -456,9 +466,14 @@ public sealed class TypeAssemblies : IScheduleSource
             {
                 var tl = th?.Layers.FirstOrDefault(x => x.Index == i);
                 rows.Add(["", "", "", layers[i].Name is { Length: > 0 } n ? n : (i + 1).ToString(CultureInfo.InvariantCulture), m.Get(layers[i].Material)?.Name ?? "", Mm(layers[i].Thickness), layers[i].Core ? "core" : "", "",
-                    tl?.Lambda is { } lam ? N(lam, "0.0##") + (tl.Source == "indicative" ? "*" : "") : tl?.Source == "air" ? "air" : "", tl?.Source == "skipped" ? "" : N(tl?.R), ""]);
+                    (tl?.Lambda is { } lam ? N(lam, "0.0##") + (tl.Source == "indicative" ? "*" : "") : tl?.Source == "air" ? "air" : "") + Studs(tl?.Bridge), tl?.Source == "skipped" ? "" : N(tl?.R), ""]);
             }
         }
         return new ScheduleGrid(Label, ["Kind", "Type", "Mark", "Layer", "Material", "Thickness (mm)", "Core", "Elements", "λ (W/mK)", "R (m²K/W)", "U (W/m²K)"], rows);
     }
+
+    /// <summary>A bridged layer marked in its λ cell (forum topic 412): " + studs 0.13 (7.5 %)", the studs' λ and their share.</summary>
+    static string Studs(ThermalBridge? b) => b == null ? "" :
+        " + studs " + (b.Lambda is { } l ? l.ToString("0.0##", CultureInfo.InvariantCulture) + (b.Source == "indicative" ? "*" : "") : "?")
+        + (b.Fraction is { } f ? $" ({(f * 100).ToString("0.#", CultureInfo.InvariantCulture)} %)" : "");
 }

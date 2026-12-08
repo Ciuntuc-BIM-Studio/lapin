@@ -33,6 +33,9 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
         r.Service<IScheduleSource>(new CltSchedule());
         CltSchedule.RegisterTemplate(r);
         r.Service<IScheduleSource>(new PanelSchedule());
+        // Forum topic 412 (decisions 1880–1882): a timber-frame wall's U-value takes its core as bridged by the frame's studs, their
+        // width and spacing from the type's frame, live; the studs' material is the one the core's own bridge names, else the project's timber.
+        Thermal.AddFraming(Id, StudBridge);
 
         // A joisted floor type (decision 244): {id (a floor type), spec (null: built of its layers)}.
         r.Command("setFloorJoists", "Floor joists", (ctx, a) =>
@@ -394,6 +397,29 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
         return o;
     }
 
+    /// <summary>The project's timber material, the members' (the first whose name says timber, wood or lemn); null when it has none.</summary>
+    public static string? Timber(IModelView model) =>
+        model.OfClass(IfcClass.Material).FirstOrDefault(x => x.Name.Contains("timber", StringComparison.OrdinalIgnoreCase) || x.Name.Contains("wood", StringComparison.OrdinalIgnoreCase) || x.Name.Contains("lemn", StringComparison.OrdinalIgnoreCase))?.Id;
+
+    /// <summary>
+    /// The layers of a wall or wall type with a timber frame, its core bridged by the frame's studs (forum topic 412): their width (the
+    /// section's, along the wall) and centre-to-centre spacing from the frame, the material the core's own bridge names, else the
+    /// project's timber, else "Timber" (Lapin's indicative softwood λ); null when it is not a timber frame.
+    /// </summary>
+    public static IReadOnlyList<ThermalLayerInput>? StudBridge(IModelView m, Entity e, IReadOnlyList<ThermalLayerInput> layers)
+    {
+        var type = e.Class switch { IfcClass.WallType => e, IfcClass.Wall => Walls.TypeOf(m, e.Id), _ => null };
+        if (FrameSpec.Of(type) is not { } spec) return null;
+        var core = layers.ToList().FindIndex(l => l.Core);
+        if (core < 0) return null;
+        var l = layers[core];
+        var material = l.Bridge?.MaterialId ?? Timber(m);
+        var name = (material != null ? m.Get(material)?.Name : null) ?? "Timber";
+        var o = layers.ToList();
+        o[core] = l with { Bridge = new ThermalBridgeInput(material, name, spec.Stud.W, spec.Spacing, null, "framing") };
+        return o;
+    }
+
     /// <summary>Each framed body the filter returns, with the frame it was built from (read back by the queries and the schedule).</summary>
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ElementGeometry, WallFrame> Built = new();
 
@@ -410,7 +436,7 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
         var core = Walls.Section(model, entity).First(b => b.Core);
         var parts = geometry.Parts.Where(p => p.Key != $"layer:{core.Index}" && !(p.Key?.StartsWith("lintel", StringComparison.Ordinal) ?? false)).ToList();
         var counts = new Dictionary<string, int>();
-        var timber = model.OfClass(IfcClass.Material).FirstOrDefault(x => x.Name.Contains("timber", StringComparison.OrdinalIgnoreCase) || x.Name.Contains("wood", StringComparison.OrdinalIgnoreCase) || x.Name.Contains("lemn", StringComparison.OrdinalIgnoreCase))?.Id;
+        var timber = Timber(model);
         foreach (var mb in f.Result.Members)
         {
             var face = mb.Face.Select(p => f.At(p.U, p.Z, mb.Y0)).ToList();

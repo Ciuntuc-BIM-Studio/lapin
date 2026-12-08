@@ -1,6 +1,25 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Montanți prin strat (izolația unui cadru din lemn): valoarea U îi ia în calcul prin limitele superioară și inferioară din EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "Partea din strat ocupată de montanți, scrisă când lățimea și interaxul lor nu se cunosc",
+  "Studs through the layer": "Montanți prin strat",
+  "From the timber frame:": "Din cadrul din lemn:",
+  "Stud width": "Lățimea montantului",
+  "Spacing (centre to centre)": "Interax (de la ax la ax)",
+  "Or the fraction": "Sau fracțiunea",
+  "Studs take": "Montanții ocupă",
+  "Give the width and spacing, or the fraction": "Dă lățimea și interaxul, sau fracțiunea",
+  "No studs": "Fără montanți",
+  "studs of the timber frame": "montanții cadrului din lemn",
+  "studs": "montanți",
+  "(fraction typed)": "(fracțiune scrisă)",
+  "metal: not computed": "metal: necalculat",
+  "Upper limit R′T": "Limita superioară R′T",
+  "Lower limit R″T": "Limita inferioară R″T",
+  "Relative error e": "Eroarea relativă e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: R total este media limitelor superioară și inferioară",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "Personalizat (șir PROJ sau parametri)…",
   "My library": "Biblioteca mea",

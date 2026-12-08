@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Стійки через шар (утеплювач дерев’яного каркаса): значення U враховує їх за верхньою та нижньою межами EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "Частка шару, яку займають стійки, вводиться, коли їхня ширина та крок невідомі",
+  "Studs through the layer": "Стійки через шар",
+  "From the timber frame:": "З дерев’яного каркаса:",
+  "Stud width": "Ширина стійки",
+  "Spacing (centre to centre)": "Крок (по осях)",
+  "Or the fraction": "Або частка",
+  "Studs take": "Стійки займають",
+  "Give the width and spacing, or the fraction": "Вкажіть ширину й крок або частку",
+  "No studs": "Без стійок",
+  "studs of the timber frame": "стійки дерев’яного каркаса",
+  "studs": "стійки",
+  "(fraction typed)": "(частку введено)",
+  "metal: not computed": "метал: не розраховується",
+  "Upper limit R′T": "Верхня межа R′T",
+  "Lower limit R″T": "Нижня межа R″T",
+  "Relative error e": "Відносна похибка e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: загальний R — середнє верхньої та нижньої меж",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "Власна (рядок PROJ або параметри)…",
   "My library": "Моя бібліотека",

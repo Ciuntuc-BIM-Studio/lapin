@@ -13171,6 +13171,30 @@ export const scenes = [
       await t.shot('wall-data', { of: '[aria-label="Wall data"] .dialog', pad: 0 });
       await t.page.locator('[aria-label="Wall data"] button[title="Close"]').first().click();
       await t.wait(300);
+      // Studs through a layer (forum topic 412): a frame wall's wool bridged by timber studs 45 mm at 600 mm, the fraction derived;
+      // the U-value by EN ISO 6946's upper and lower limits, shown in the Thermal section; the studs' row in Wall types.
+      const frame = await t.cmd('architecture.createWallType', { name: 'Timber frame 145', layers: [
+        { material: 'Gypsum board', thickness: 0.0125 },
+        { material: 'Mineral wool', thickness: 0.145, core: true, bridge: { material: 'Timber', width: 0.045, spacing: 0.6 } },
+        { material: 'Wood fibre board', thickness: 0.06 }] });
+      const framed = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 3, x2: 8, y2: 3, typeId: frame.id })).id;
+      await select(t, framed);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      t.expect(await section.locator('[data-testid=thermal-bridge]').count() === 1, 'the bridged layer names its studs and their share');
+      t.expect(await section.locator('[data-testid=thermal-limits]').count() === 1, 'the upper and lower limits and the relative error are shown');
+      await section.scrollIntoViewIfNeeded();
+      await t.shot('thermal-studs', { of: '[data-testid=thermal-section]', pad: 8 });
+      await t.ui({ wallTypeId: frame.id });
+      await t.tool('architecture.wallTypes');
+      await t.wait(800);
+      const studs = t.page.locator('.dialog [data-testid=layer-bridge]');
+      t.expect(await studs.count() === 1, 'Wall types shows the studs under the wool');
+      t.expect(/7\.5/.test((await studs.locator('[data-testid=layer-bridge-share]').textContent()) ?? ''), 'the fraction is derived from width and spacing: 45 / 600 = 7.5 %');
+      await studs.scrollIntoViewIfNeeded();
+      await t.shot('layer-studs', { of: '.dialog .layer-edit', pad: 4 });
+      await t.page.locator('.dialog button[title="Close"]').first().click();
+      await t.wait(300);
     },
   },
   {

@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "穿过该层的龙骨（木框架的保温层）：U 值按 EN ISO 6946 的上限和下限计入",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "龙骨所占该层的比例，在不知道龙骨宽度和间距时填写",
+  "Studs through the layer": "穿过该层的龙骨",
+  "From the timber frame:": "来自木框架：",
+  "Stud width": "龙骨宽度",
+  "Spacing (centre to centre)": "间距（中到中）",
+  "Or the fraction": "或比例",
+  "Studs take": "龙骨占比",
+  "Give the width and spacing, or the fraction": "请填写宽度和间距，或比例",
+  "No studs": "无龙骨",
+  "studs of the timber frame": "木框架的龙骨",
+  "studs": "龙骨",
+  "(fraction typed)": "（填写的比例）",
+  "metal: not computed": "金属：不计算",
+  "Upper limit R′T": "上限 R′T",
+  "Lower limit R″T": "下限 R″T",
+  "Relative error e": "相对误差 e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2：总 R 为上限与下限的平均值",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "自定义（PROJ 字符串或参数）…",
   "My library": "我的库",

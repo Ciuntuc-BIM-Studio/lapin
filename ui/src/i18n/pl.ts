@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Słupki przechodzące przez warstwę (izolacja szkieletu drewnianego): współczynnik U uwzględnia je przez górną i dolną granicę wg EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "Udział warstwy zajęty przez słupki, wpisywany, gdy ich szerokość i rozstaw nie są znane",
+  "Studs through the layer": "Słupki przez warstwę",
+  "From the timber frame:": "Ze szkieletu drewnianego:",
+  "Stud width": "Szerokość słupka",
+  "Spacing (centre to centre)": "Rozstaw (osiowy)",
+  "Or the fraction": "Lub udział",
+  "Studs take": "Słupki zajmują",
+  "Give the width and spacing, or the fraction": "Podaj szerokość i rozstaw albo udział",
+  "No studs": "Bez słupków",
+  "studs of the timber frame": "słupki szkieletu drewnianego",
+  "studs": "słupki",
+  "(fraction typed)": "(udział wpisany)",
+  "metal: not computed": "metal: nie obliczono",
+  "Upper limit R′T": "Górna granica R′T",
+  "Lower limit R″T": "Dolna granica R″T",
+  "Relative error e": "Błąd względny e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: R całkowite to średnia górnej i dolnej granicy",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "Własny (ciąg PROJ lub parametry)…",
   "My library": "Moja biblioteka",

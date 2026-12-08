@@ -11,6 +11,25 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Statramsčiai per sluoksnį (medinio karkaso šiltinimas): U vertė juos įvertina pagal EN ISO 6946 viršutinę ir apatinę ribas",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "Sluoksnio dalis, kurią užima statramsčiai, įvedama, kai jų plotis ir žingsnis nežinomi",
+  "Studs through the layer": "Statramsčiai per sluoksnį",
+  "From the timber frame:": "Iš medinio karkaso:",
+  "Stud width": "Statramsčio plotis",
+  "Spacing (centre to centre)": "Žingsnis (tarp ašių)",
+  "Or the fraction": "Arba dalis",
+  "Studs take": "Statramsčiai užima",
+  "Give the width and spacing, or the fraction": "Nurodykite plotį ir žingsnį arba dalį",
+  "No studs": "Be statramsčių",
+  "studs of the timber frame": "medinio karkaso statramsčiai",
+  "studs": "statramsčiai",
+  "(fraction typed)": "(dalis įvesta)",
+  "metal: not computed": "metalas: neapskaičiuota",
+  "Upper limit R′T": "Viršutinė riba R′T",
+  "Lower limit R″T": "Apatinė riba R″T",
+  "Relative error e": "Santykinė paklaida e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: bendra R yra viršutinės ir apatinės ribų vidurkis",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "Pasirinktinė (PROJ eilutė arba parametrai)…",
   "My library": "Mano biblioteka",

@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Layers bridged by studs (forum topic 412, decisions 1880–1882).
+  "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "ເສົາຄານຜ່ານຊັ້ນ (ສນວນຂອງໂຄງໄມ້): ຄ່າ U ຄິດໄລ່ພວກມັນດ້ວຍຂີດຈຳກັດເທິງ ແລະ ລຸ່ມຕາມ EN ISO 6946",
+  "The share of the layer the studs take, typed when their width and spacing are not known": "ສ່ວນຂອງຊັ້ນທີ່ເສົາຄານຄອບຄອງ, ໃສ່ເມື່ອບໍ່ຮູ້ຄວາມກວ້າງ ແລະ ໄລຍະຫ່າງ",
+  "Studs through the layer": "ເສົາຄານຜ່ານຊັ້ນ",
+  "From the timber frame:": "ຈາກໂຄງໄມ້:",
+  "Stud width": "ຄວາມກວ້າງເສົາຄານ",
+  "Spacing (centre to centre)": "ໄລຍະຫ່າງ (ກາງຫາກາງ)",
+  "Or the fraction": "ຫຼື ສ່ວນ",
+  "Studs take": "ເສົາຄານຄອບຄອງ",
+  "Give the width and spacing, or the fraction": "ໃສ່ຄວາມກວ້າງ ແລະ ໄລຍະຫ່າງ, ຫຼື ສ່ວນ",
+  "No studs": "ບໍ່ມີເສົາຄານ",
+  "studs of the timber frame": "ເສົາຄານຂອງໂຄງໄມ້",
+  "studs": "ເສົາຄານ",
+  "(fraction typed)": "(ສ່ວນທີ່ໃສ່)",
+  "metal: not computed": "ໂລຫະ: ບໍ່ຄິດໄລ່",
+  "Upper limit R′T": "ຂີດຈຳກັດເທິງ R′T",
+  "Lower limit R″T": "ຂີດຈຳກັດລຸ່ມ R″T",
+  "Relative error e": "ຄວາມຜິດພາດສົມທຽບ e",
+  "EN ISO 6946 § 6.7.2: R total is the mean of the upper and lower limits": "EN ISO 6946 § 6.7.2: R ລວມແມ່ນຄ່າສະເລ່ຍຂອງຂີດຈຳກັດເທິງ ແລະ ລຸ່ມ",
   // Custom coordinate systems in Location (forum topic 427).
   "Custom (PROJ string or parameters)…": "ກຳນົດເອງ (ສະຕຣິງ PROJ ຫຼື ພາຣາມິເຕີ)…",
   "My library": "ຫ້ອງສະໝຸດຂອງຂ້ອຍ",

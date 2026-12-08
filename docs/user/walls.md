@@ -500,6 +500,26 @@ The IFC export writes *ThermalTransmittance* in *Pset_WallCommon*, *Pset_SlabCom
 
 ![The thermal settings: Rsi and Rse of each case](shots/thermal-settings.webp)
 
+### Layers with studs
+
+In a timber or light frame wall the insulation is interrupted by studs, and the studs let more heat through. In **Wall types**, the **Studs through the layer** button beside a layer adds a row under it: the studs' **material**, their **Stud width** and their **Spacing (centre to centre)**. Lapin shows the fraction they take (45 mm at 600 mm: **7.5 %**). If you do not know the width and spacing, leave them empty and type the fraction in **Or the fraction** instead.
+
+![A wall type's wool layer with timber studs 45 mm at 600 mm: the fraction derived, 7.5 %](shots/layer-studs.webp)
+
+The U-value then follows EN ISO 6946's method for such layers:
+
+- the **upper limit R′T**: paths straight through the wall, one through the insulation and one through a stud, combined by their share of the area;
+- the **lower limit R″T**: each bridged layer averaged first (insulation and studs side by side), then the layers added one after the other;
+- **R total** is the mean of the two, **U** = 1 ÷ R total, and the **relative error e** = (R′T − R″T) ÷ (2 R total) is shown.
+
+The Thermal section names the studs under the layer (material, width/spacing, share, λ) and shows the two limits and the error. In the **Type assemblies** schedule a bridged layer's λ reads, for example, *0.04 + studs 0.13 (7.5 %)*.
+
+![The Thermal section of a timber frame wall: the studs under the wool, the upper and lower limits and the relative error](shots/thermal-studs.webp)
+
+- **A timber frame type** (Wood → Timber frame): the core is bridged by the frame's own studs, their width and spacing taken from the frame, so changing the frame's section or spacing changes the U-value at once. You only choose the studs' material; without one, Lapin takes the project's timber.
+- **Metal studs** through the insulation are not computed: EN ISO 6946's method does not apply to them. The U-value shows as incomplete with a note; type a value from a calculation or a test in the wall's data.
+- Thermal bridges at junctions (corners, floors, windows) are not included.
+
 ### Assembly data
 
 A wall type carries its performance data as free text: **Wall types → Assembly data → Data…** opens a box with **U-value**, **Sound reduction Rw** (52 dB), **Fire rating** (REI 60, EI 90, A2-s1,d0…) and **Vapour control**; **More data** adds rows of your own, such as *Reaction to fire* or *Test report*. Selected walls have the same **Data…** button in their properties: a wall's own value wins over its type's, and an empty field falls back to the type's (shown greyed).

@@ -1769,6 +1769,9 @@ button.mode-chip:hover { color: var(--accent); }
 .layer-edit tr.layer-parts td > * { margin-right: 8px; vertical-align: middle; }
 .layer-edit .layer-part { display: inline-flex; gap: 3px; align-items: center; }
 .layer-edit .layer-part input { width: auto; }
+/* A layer's studs (forum topic 412): material, width, spacing or the fraction, the share they take. */
+.layer-edit .layer-bridge { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.layer-edit .layer-bridge label { display: inline-flex; gap: 3px; align-items: center; }
 /* A layer's own pens by scale (decision 758), under its row in Wall types. */
 .layer-edit .layer-pens { display: block; margin: 4px 0 6px; }
 .layer-pens-table { border-collapse: collapse; margin: 4px 0; }

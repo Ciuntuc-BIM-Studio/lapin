@@ -14,7 +14,7 @@ import { NO_TAPER, taperValues, TypeTaperFields, type TaperValues } from './Wall
 import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, typeEndOf, type EndShape, type TopWrap } from './EndShapeField';
 import { confirmAction } from '../../shell/prompts';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, Layers, PenLine, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Layers, PenLine, Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { t } from '../../i18n';
 import { execute, useSession } from '../../engine/session';
@@ -51,10 +51,12 @@ import { TypeMarkField } from '../core/MarkField';
 import { TypeStructuralField } from '../core/StructuralSection';
 import { typeToEdit } from '../../shell/typeToEdit';
 import { CLOSURE_TIP, ClosureField } from './Closures';
+import { BRIDGE_TIP, LayerBridgeRow } from './LayerBridge';
+import { bridgeJson, bridgeRow, frameStuds, newBridge, type BridgeRow } from './studBridge';
 
 /** A layer as the editor holds it: lengths in metres; from and to null for the whole height. */
 /** `graphics`: the layer's own graphics in this type (decision 758: its pens by scale), null for its material's. */
-interface Row extends LayerFlags { material: string; thickness: number; core: boolean; from: number | null; to: number | null; parts: Part[]; priority: number | null; note: string; graphics: LayerGraphics | null }
+interface Row extends LayerFlags { material: string; thickness: number; core: boolean; from: number | null; to: number | null; parts: Part[]; priority: number | null; note: string; graphics: LayerGraphics | null; bridge: BridgeRow | null }
 
 /** A piece of a layer in its height, from the layer's bottom up (decision 264); above the last, the layer's own material. */
 interface Part { material: string; height: number }
@@ -85,7 +87,7 @@ const fromRow = (r: ZoneRow) => ({
 });
 
 // A new type's core goes down onto the floor's structure (topic #30); a type saved before keeps what it says.
-const layer = (material: string, thickness: number, core = false): Row => ({ material, thickness, core, from: null, to: null, parts: [], priority: null, note: '', graphics: null, ...newWallFlags(core) });
+const layer = (material: string, thickness: number, core = false): Row => ({ material, thickness, core, from: null, to: null, parts: [], priority: null, note: '', graphics: null, bridge: null, ...newWallFlags(core) });
 /** What the Into floors column says (topic #30). */
 const EXTEND_TIP = 'Whether the layer goes on into the floors\' layers ranked under it, as where walls join: down from the wall\'s base to the first floor layer ranked as high or higher (the brick onto the concrete, through the finish and the screed), up to the underside of the first such layer of the floor over it';
 const blank = (): Row[] => [layer('Render', 0.02), layer('Brick', 0.25, true), layer('Plaster', 0.015)];
@@ -153,7 +155,7 @@ export function WallTypesDialog() {
     setLintels((t.props.lintels as unknown as Rule | undefined) ?? DEFAULT_RULE);
     setName(t.name);
     setRows(typeLayers(model, t.id).map((l) => ({ material: materialName(model, l.material), thickness: l.thickness, core: l.core === true, from: l.from || null, to: l.to || null,
-      parts: (l.parts ?? []).map((p) => ({ material: materialName(model, p.material), height: p.height })), priority: typeof l.priority === 'number' ? l.priority : null, note: l.note ?? '', graphics: graphicsOf(l.graphics), ...flagsOf(l) })));
+      parts: (l.parts ?? []).map((p) => ({ material: materialName(model, p.material), height: p.height })), priority: typeof l.priority === 'number' ? l.priority : null, note: l.note ?? '', graphics: graphicsOf(l.graphics), bridge: bridgeRow(l.bridge, (id) => materialName(model, id)), ...flagsOf(l) })));
     const stored = Array.isArray(t.props.zones) ? (t.props.zones as unknown as ZoneJson[]) : [];
     setZones(stored.map((z) => toRow(z, (id) => materialName(model, id))));
   }, [editing]);
@@ -179,7 +181,11 @@ export function WallTypesDialog() {
     ...(r.note.trim() ? { note: r.note.trim() } : {}),
     ...flagsJson(r, true),
     ...(layerGraphicsJson(r.graphics) ? { graphics: layerGraphicsJson(r.graphics) } : {}),
+    // The studs through it (forum topic 412): width and spacing, or the fraction as the fallback.
+    ...(r.bridge ? { bridge: bridgeJson(r.bridge) } : {}),
   }));
+  // A timber-frame type's studs (the wood module): its core's width and spacing come from the frame.
+  const framing = frameStuds(editing ? model.nodes.get(editing)?.props.wood : undefined);
   const setPart = (i: number, k: number, patch: Partial<Part>) => set(i, { parts: rows[i].parts.map((p, j) => (j === k ? { ...p, ...patch } : p)) });
 
   const zoneJson = zones.map(fromRow);
@@ -274,6 +280,9 @@ export function WallTypesDialog() {
                         onClick={() => set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] })}><Layers size={12} /></button>}
                       <button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
                         onClick={() => setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })}><PenLine size={12} /></button>
+                      {/* Forum topic 412: studs through the layer, for its U-value. */}
+                      {!(framing && r.core) && <button type="button" className={`icon mini${r.bridge ? ' on' : ''}`} data-testid="layer-bridge-toggle" title={BRIDGE_TIP} aria-label="Studs through the layer"
+                        onClick={() => set(i, { bridge: r.bridge ? null : newBridge() })}><Columns3 size={12} /></button>}
                       <button type="button" className="icon mini" title="Remove" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
                     </td>
                   </tr>,
@@ -283,6 +292,11 @@ export function WallTypesDialog() {
                         <span className="eyebrow" title={LAYER_PENS_TIP}>{t('Pens by scale')} · {r.material || '—'}</span>
                         <LayerPens id={`${editing ?? 'new'}:${i}`} graphics={r.graphics} onChange={(graphics) => set(i, { graphics })} />
                       </td>
+                    </tr>
+                  ),
+                  (r.bridge || (framing && r.core)) && (
+                    <tr key={`${i}-bridge`} className="layer-parts">
+                      <td colSpan={10}><LayerBridgeRow value={r.bridge} framing={r.core ? framing : null} onChange={(bridge) => set(i, { bridge })} /></td>
                     </tr>
                   ),
                   !r.core && r.parts.length > 0 && (

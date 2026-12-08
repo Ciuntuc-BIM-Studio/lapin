@@ -3,12 +3,21 @@
 export interface ThermalLayer {
   index: number; name: string; material: string | null; materialId: string | null; thickness: number;
   lambda: number | null; source: 'material' | 'indicative' | 'air' | 'none' | 'skipped'; as: string | null; r: number | null;
+  /** The studs bridging it (forum topic 412): their width, spacing and fraction (derived, or typed as the fallback), their λ and R, from the layer or a timber frame; metal ones flagged. */
+  bridge?: ThermalBridge | null;
+}
+
+export interface ThermalBridge {
+  material: string | null; materialId: string | null; width: number | null; spacing: number | null; fraction: number | null; fractionTyped: boolean;
+  lambda: number | null; source: 'material' | 'indicative' | 'none'; as: string | null; r: number | null; from: 'layer' | 'framing'; metal: boolean;
 }
 
 export interface Thermal {
   id: string; kind: 'wall' | 'floor' | 'roof'; case: string; caseOwn: string | null; from: 'type' | 'element';
   rsi: number; rse: number; layers: ThermalLayer[]; rLayers: number; rTotal: number; u: number | null; complete: boolean;
   missing: string[]; typed: number | null; effective: number | null; indicative: boolean; notes: string[];
+  /** With studs (EN ISO 6946 § 6.7.2): the upper and lower limits R'T and R''T (R total is their mean) and the relative error e. */
+  bridged?: boolean; rUpper?: number | null; rLower?: number | null; error?: number | null;
 }
 
 export interface ThermalCase { id: string; label: string; flow: 'horizontal' | 'upward' | 'downward'; rsi: number; rse: number; defaultRsi: number; defaultRse: number; own: boolean }
@@ -23,6 +32,8 @@ export const fmtU = (u: number) => u.toFixed(3);
 export const fmtR = (r: number) => r.toFixed(3);
 /** λ in W/mK: up to three decimals, trailing zeros dropped (0.04, 2.3, 0.135). */
 export const fmtLambda = (l: number) => String(Number(l.toFixed(3)));
+/** A fraction as a percentage, one decimal at most: 0.075 → "7.5 %" (a bridged layer's studs, the relative error). */
+export const fmtPercent = (f: number) => `${Number((f * 100).toFixed(1))} %`;
 /** A thickness in metres as millimetres, one decimal at most (10, 15, 7.5). */
 export const fmtMm = (m: number) => String(Math.round(m * 10000) / 10);
 
