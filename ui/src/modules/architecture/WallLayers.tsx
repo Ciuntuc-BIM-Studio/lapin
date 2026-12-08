@@ -19,6 +19,7 @@ import { openTypeDialog } from '../../shell/typeToEdit';
 import { END_TIP, EndShapeField, wallEndOf } from './EndShapeField';
 import { WallLeanFields } from './WallLeanFields';
 import { WallTaperFields } from './WallTaperFields';
+import { WallDataButton } from './JoineryData';
 
 /** The finished floor field's tip, one phrase for the translations. */
 export const FLOOR_TIP = 'The top of the finished floor over this wall\'s base (0 to 1 m), where a window or door sill measured from the finished floor starts. Empty: its wall type\'s, else 0.';
@@ -124,6 +125,8 @@ export function WallLayers({ node }: { node: NodeDto }) {
           {!node.props.arc && <button type="button" className="btn" data-action="wall-profile" title="Its top drawn in elevation: a gable, a slope, steps (decision 372)" onClick={() => void openWallProfile(node.id)}>
             <Mountain size={14} />Profile…
           </button>}
+          {/* Forum topic 411 (decision 1670): U-value, Rw, fire rating, vapour control; the selected walls' own over their type's. */}
+          <WallDataButton ids={sameKind(node)} typeNode={type ?? null} own={node} />
         </span>
       )}
     </div>

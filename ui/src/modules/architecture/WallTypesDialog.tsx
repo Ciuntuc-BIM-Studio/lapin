@@ -40,6 +40,7 @@ import { SaveTypeToLibrary } from '../core/SaveTypeToLibrary';
 import { WallLayersLegend } from './WallLayersLegend';
 import { FLOOR_TIP } from './WallLayers';
 import { TypePreview } from '../core/TypePreview';
+import { WallDataButton } from './JoineryData';
 import { WallTypeSweeps, sweepJson, sweepRows, type TypeSweepRow } from './WallTypeSweeps';
 import { TypeListActions, endsOf } from '../../shell/TypeListActions';
 import { ParamsSection } from '../../shell/ParamsSection';
@@ -237,6 +238,8 @@ export function WallTypesDialog() {
             <TypeMarkField typeId={editing} />
             {/* The Structural tick on the type (docs/plan-structural-usage.md): its elements that say nothing take it. */}
             <TypeStructuralField typeId={editing} />
+            {/* Its assembly data (forum topics 411 and 412, decision 1670): U-value (empty: the layers' own, greyed), Rw, fire rating, vapour control. */}
+            {editing && nodes.get(editing) ? <div className="field-line"><span className="eyebrow">Assembly data</span><WallDataButton type={nodes.get(editing)!} /></div> : null}
             {/* Duplicate, and the type's place in every list of wall types (forum #71). */}
             <TypeListActions id={editing} onDuplicated={setEditing} {...endsOf(types, editing)} />
             <p className="muted small" data-testid="wall-face-note">Layers 1 to n from the R face (right of the drawn direction) to the L face, as in the picture. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.</p>

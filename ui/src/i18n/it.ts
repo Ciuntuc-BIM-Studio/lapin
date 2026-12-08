@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "Dati della stratigrafia",
+  "Sound reduction Rw": "Potere fonoisolante Rw",
+  "Vapour control": "Controllo del vapore",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K. Vuoto: il valore calcolato dagli strati, mostrato in grigio; un numero scritto qui prevale nelle etichette e in ThermalTransmittance dell’IFC",
+  "Weighted sound reduction index, e.g. 52 dB": "Indice di potere fonoisolante ponderato, es. 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "Testo libero, es. REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Testo libero, es. barriera al vapore interna, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "Valore U, Rw, resistenza al fuoco, controllo del vapore e parametri propri",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Testo libero. Negli abachi e nelle etichette come {U-value}, {Rw}, {Fire rating}…; in IFC la resistenza al fuoco e un valore U numerico sono di Pset_WallCommon, Rw è anche il suo AcousticRating, il resto è in Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Gelosia (lamelle orientabili)",
   "Fixed louvre": "Lamelle fisse",

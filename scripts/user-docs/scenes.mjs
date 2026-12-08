@@ -13128,6 +13128,20 @@ export const scenes = [
       await t.shot('thermal-settings', { of: '.dialog', pad: 0 });
       await dialog.locator('button[title="Close"]').first().click();
       await t.wait(300);
+      // The wall's assembly data (forum topics 411 and 412): the U-value worked out, greyed in its empty field; Rw, fire rating, vapour control.
+      await t.cmd('architecture.setWallData', { typeId: type.id, data: { rw: '48 dB', fireRating: 'REI 120', vapourControl: 'none (vapour-open)' } });
+      await select(t, wall);
+      await t.wait(600);
+      await propsTab(t, 'model');
+      await t.page.locator('[data-testid=wall-data]').first().click();
+      await t.page.waitForSelector('[data-testid=wall-data-form]', { timeout: 10000 });
+      await t.wait(500);
+      const u = t.page.locator('[data-testid=wall-data-form] [data-field=uValue]');
+      t.expect(/^0\.\d{3}$/.test((await u.getAttribute('placeholder')) ?? ''), 'an empty U-value shows the one worked out from the layers');
+      t.expect(await t.page.locator('[data-testid=wall-data-form] [data-field=fireRating]').getAttribute('placeholder') === 'REI 120', 'the type\'s fire rating shows greyed on the wall');
+      await t.shot('wall-data', { of: '[aria-label="Wall data"] .dialog', pad: 0 });
+      await t.page.locator('[aria-label="Wall data"] button[title="Close"]').first().click();
+      await t.wait(300);
     },
   },
   {

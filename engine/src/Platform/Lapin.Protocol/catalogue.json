@@ -210,6 +210,7 @@
     {"name":"architecture.setSlabKind","module":"architecture","label":"Floor use in IFC","args":[{"name":"kind","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.setSlabType","module":"architecture","label":"Change type","args":[{"name":"typeId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.setSunshadeType","module":"architecture","label":"Change type","args":[{"name":"typeId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
+    {"name":"architecture.setWallData","module":"architecture","label":"Wall data","args":[{"name":"data","type":"dict"},{"name":"extras","type":"list"},{"name":"typeId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.setWallEndShape","module":"architecture","label":"Wall end shape","args":[{"name":"end","type":"str"},{"name":"shape"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.setWallProfile","module":"architecture","label":"Wall profile","args":[{"name":"ids","type":"list"},{"name":"id","type":"str"},{"name":"top","type":"list"},{"name":"bottom","type":"list"}]},
     {"name":"architecture.setWallReference","module":"architecture","label":"Reference line","args":[{"name":"reference"},{"name":"kind"},{"name":"offset"},{"name":"layer"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},

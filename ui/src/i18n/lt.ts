@@ -11,6 +11,16 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "Konstrukcijos duomenys",
+  "Sound reduction Rw": "Garso izoliacija Rw",
+  "Vapour control": "Garų kontrolė",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K. Tuščia: iš sluoksnių apskaičiuota vertė, rodoma pilkai; čia įrašytas skaičius galioja žymose ir IFC ThermalTransmittance",
+  "Weighted sound reduction index, e.g. 52 dB": "Svertinis garso izoliavimo rodiklis, pvz., 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "Laisvas tekstas, pvz., REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Laisvas tekstas, pvz., garų izoliacija vidinėje pusėje, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "U vertė, Rw, atsparumas ugniai, garų kontrolė ir savi parametrai",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Laisvas tekstas. Žiniaraščiuose ir žymose kaip {U-value}, {Rw}, {Fire rating}…; IFC faile atsparumas ugniai ir skaitinė U vertė priklauso Pset_WallCommon, Rw yra ir jo AcousticRating, kita – Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Žaliuzės (pasukamos lamelės)",
   "Fixed louvre": "Nejudamos lamelės",

@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "Opbygningsdata",
+  "Sound reduction Rw": "Lydisolation Rw",
+  "Vapour control": "Dampspærre",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K. Tom: værdien beregnet ud fra lagene, vist nedtonet; et tal skrevet her gælder i mærker og i IFC’s ThermalTransmittance",
+  "Weighted sound reduction index, e.g. 52 dB": "Vægtet lydreduktionstal, f.eks. 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "Fritekst, f.eks. REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Fritekst, f.eks. dampspærre indvendigt, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "U-værdi, Rw, brandmodstand, dampspærre og egne parametre",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Fritekst. I skemaer og mærker som {U-value}, {Rw}, {Fire rating}…; i IFC hører brandmodstanden og en U-værdi, der er et tal, til Pset_WallCommon, Rw er også dens AcousticRating, resten ligger i Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lameller (jalousi)",
   "Fixed louvre": "Faste lameller",

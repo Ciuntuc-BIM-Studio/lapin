@@ -1,6 +1,16 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "Δεδομένα δόμησης",
+  "Sound reduction Rw": "Ηχομείωση Rw",
+  "Vapour control": "Έλεγχος υδρατμών",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K. Κενό: η τιμή που υπολογίζεται από τις στρώσεις, σε γκρι· ένας αριθμός που γράφεται εδώ υπερισχύει στις ετικέτες και στο ThermalTransmittance του IFC",
+  "Weighted sound reduction index, e.g. 52 dB": "Σταθμισμένος δείκτης ηχομείωσης, π.χ. 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "Ελεύθερο κείμενο, π.χ. REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Ελεύθερο κείμενο, π.χ. φράγμα υδρατμών εσωτερικά, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "Τιμή U, Rw, πυραντίσταση, έλεγχος υδρατμών και δικές σας παράμετροι",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Ελεύθερο κείμενο. Στους πίνακες και στις ετικέτες ως {U-value}, {Rw}, {Fire rating}…· στο IFC η πυραντίσταση και μια αριθμητική τιμή U ανήκουν στο Pset_WallCommon, το Rw είναι και το AcousticRating του, τα υπόλοιπα στο Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Περσίδα (ζαλουζί)",
   "Fixed louvre": "Σταθερή περσίδα",

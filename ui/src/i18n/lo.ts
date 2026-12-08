@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "ຂໍ້ມູນໂຄງສ້າງຝາ",
+  "Sound reduction Rw": "ການຫຼຸດສຽງ Rw",
+  "Vapour control": "ການຄວບຄຸມໄອນ້ຳ",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K ວ່າງ: ຄ່າທີ່ຄິດໄລ່ຈາກຊັ້ນວັດສະດຸ ສະແດງເປັນສີຈາງ; ຕົວເລກທີ່ພິມຢູ່ນີ້ຈະໃຊ້ແທນໃນປ້າຍ ແລະ ໃນ ThermalTransmittance ຂອງ IFC",
+  "Weighted sound reduction index, e.g. 52 dB": "ດັດຊະນີການຫຼຸດສຽງແບບຖ່ວງນ້ຳໜັກ ເຊັ່ນ 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "ຂໍ້ຄວາມອິດສະຫຼະ ເຊັ່ນ REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "ຂໍ້ຄວາມອິດສະຫຼະ ເຊັ່ນ ແຜ່ນກັນໄອນ້ຳດ້ານໃນ, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "ຄ່າ U, Rw, ອັດຕາທົນໄຟ, ການຄວບຄຸມໄອນ້ຳ ແລະ ພາຣາມິເຕີຂອງທ່ານເອງ",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "ຂໍ້ຄວາມອິດສະຫຼະ. ໃນຕາຕະລາງ ແລະ ປ້າຍເປັນ {U-value}, {Rw}, {Fire rating}…; ໃນ IFC ອັດຕາທົນໄຟ ແລະ ຄ່າ U ທີ່ເປັນຕົວເລກຢູ່ໃນ Pset_WallCommon, Rw ກໍ່ເປັນ AcousticRating ຂອງມັນ, ສ່ວນທີ່ເຫຼືອຢູ່ໃນ Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "ບານເກັດ (ປັບໄດ້)",
   "Fixed louvre": "ບານເກັດແບບຕາຍ",

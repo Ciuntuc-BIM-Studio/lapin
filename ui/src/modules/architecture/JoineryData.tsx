@@ -1,17 +1,30 @@
 /**
- * A door's or window's data as free text (report #76): U-value, g-value, safety glass, fire rating, fittings, and a few
- * parameters of the user's own ("sauna window", "frosted glass"). On a type, or on some elements, whose own value then wins
- * over the type's. They are the user's parameters (the schedules, the tags and the properties panel read them as any),
- * the fire rating in IFC's common set, the rest in Lapin_Joinery.
+ * A type's data as free text, on a type or on some elements, whose own value then wins over the type's. They are the user's
+ * parameters (the schedules, the tags and the properties panel read them as any), a fire rating in IFC's common set, the rest
+ * in a set of Lapin's. A door's or window's (report #76): U-value, g-value, safety glass, fire rating, fittings. A wall's
+ * (forum topic 411, decision 1670): U-value (empty: the one worked out from its layers, forum topic 412), Rw, fire rating,
+ * vapour control. Both with parameters of the user's own.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Database, Plus, Trash2, X } from 'lucide-react';
-import { execute } from '../../engine/session';
+import { execute, query } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 
-/** The set the data is written to in IFC; the fire rating is the class's common set's. */
-const SET = 'Lapin_Joinery';
+interface DataField { key: string; name: string; label: string; hint: string }
+
+/** One kind of data: its set in IFC, its fixed fields, which common sets hold the fire rating, its command and its words. */
+export interface DataKind {
+  set: string;
+  fields: readonly DataField[];
+  common: RegExp;
+  command: string;
+  title: string;
+  aria: string;
+  note: string;
+  /** Whether an empty U-value shows the one worked out from the layers (`thermal.of`). */
+  workedOutU?: boolean;
+}
 
 export const DATA_FIELDS = [
   { key: 'uValue', name: 'U-value', label: 'U-value', hint: 'W/m²K: a number is written to IFC as ThermalTransmittance, any text is kept as it is' },
@@ -21,57 +34,104 @@ export const DATA_FIELDS = [
   { key: 'fittings', name: 'Fittings', label: 'Fittings', hint: 'Hinges, locks, handles, closers' },
 ] as const;
 
+export const JOINERY_DATA: DataKind = {
+  set: 'Lapin_Joinery',
+  fields: DATA_FIELDS,
+  common: /^Pset_(Door|Window)Common$/,
+  command: 'architecture.setJoineryData',
+  title: 'U-value, g-value, safety glass, fire rating, fittings and parameters of your own',
+  aria: 'Door and window data',
+  note: 'Free text. In the schedules and in tags as {U-value}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WindowCommon / Pset_DoorCommon’s, the rest is in Lapin_Joinery.',
+};
+
+export const WALL_DATA: DataKind = {
+  set: 'Lapin_Wall',
+  fields: [
+    { key: 'uValue', name: 'U-value', label: 'U-value', hint: 'W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance' },
+    { key: 'rw', name: 'Rw', label: 'Sound reduction Rw', hint: 'Weighted sound reduction index, e.g. 52 dB' },
+    { key: 'fireRating', name: 'FireRating', label: 'Fire rating', hint: 'Free text, e.g. REI 60, EI 90, A2-s1,d0' },
+    { key: 'vapourControl', name: 'Vapour control', label: 'Vapour control', hint: 'Free text, e.g. vapour barrier inside, sd ≥ 100 m' },
+  ],
+  common: /^Pset_WallCommon$/,
+  command: 'architecture.setWallData',
+  title: 'U-value, Rw, fire rating, vapour control and parameters of your own',
+  aria: 'Wall data',
+  note: 'Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.',
+  workedOutU: true,
+};
+
 interface Stored { name: string; value?: unknown; pset?: string }
 const paramsOf = (n: NodeDto | undefined): Stored[] => (Array.isArray(n?.props.params) ? n!.props.params as unknown as Stored[] : []);
 const text = (p: Stored | undefined): string => (p?.value == null ? '' : String(p.value));
 
-/** The data an entity holds itself: the fixed fields by key, and the extras in order. */
-export function dataOf(n: NodeDto | undefined): { fixed: Record<string, string>; extras: { name: string; value: string }[] } {
+/** The data an entity holds itself: the fixed fields by key, and the extras in order (a door's or window's unless told). */
+export function dataOf(n: NodeDto | undefined, kind: DataKind = JOINERY_DATA): { fixed: Record<string, string>; extras: { name: string; value: string }[] } {
   const list = paramsOf(n);
   const squash = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
   const fixed: Record<string, string> = {};
-  for (const f of DATA_FIELDS) fixed[f.key] = text(list.find((p) => squash(p.name) === squash(f.name) && (f.key === 'fireRating' ? /^Pset_(Door|Window)Common$/.test(p.pset ?? '') : p.pset === SET)));
-  const extras = list.filter((p) => p.pset === SET && !DATA_FIELDS.some((f) => squash(f.name) === squash(p.name))).map((p) => ({ name: p.name, value: text(p) }));
+  for (const f of kind.fields) fixed[f.key] = text(list.find((p) => squash(p.name) === squash(f.name) && (f.key === 'fireRating' ? kind.common.test(p.pset ?? '') : p.pset === kind.set)));
+  const extras = list.filter((p) => p.pset === kind.set && !kind.fields.some((f) => squash(f.name) === squash(p.name))).map((p) => ({ name: p.name, value: text(p) }));
   return { fixed, extras };
 }
 
+interface DataProps { type?: NodeDto | null; ids?: string[]; typeNode?: NodeDto | null; own?: NodeDto }
+
 /** The "Data…" button and, when pressed, its box. `type`: editing a type; else `ids`, elements whose own value wins over `typeNode`'s. */
-export function JoineryDataButton({ type, ids, typeNode, own }: { type?: NodeDto | null; ids?: string[]; typeNode?: NodeDto | null; own?: NodeDto }) {
+export function TypeDataButton({ kind, ...props }: DataProps & { kind: DataKind }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="btn" data-testid="joinery-data" title="U-value, g-value, safety glass, fire rating, fittings and parameters of your own" onClick={() => setOpen(true)}><Database size={14} />Data…</button>
-      {open && <JoineryDataDialog type={type} ids={ids} typeNode={typeNode} own={own} onClose={() => setOpen(false)} />}
+      <button type="button" className="btn" data-testid={kind === JOINERY_DATA ? 'joinery-data' : 'wall-data'} title={kind.title} onClick={() => setOpen(true)}><Database size={14} />Data…</button>
+      {open && <DataDialog kind={kind} {...props} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function JoineryDataDialog({ type, ids, typeNode, own, onClose }: { type?: NodeDto | null; ids?: string[]; typeNode?: NodeDto | null; own?: NodeDto; onClose: () => void }) {
+/** A door's or window's data (report #76). */
+export const JoineryDataButton = (props: DataProps) => <TypeDataButton kind={JOINERY_DATA} {...props} />;
+
+/** A wall's or a wall type's data (forum topic 411). */
+export const WallDataButton = (props: DataProps) => <TypeDataButton kind={WALL_DATA} {...props} />;
+
+/** A U-value as the dialog shows it greyed: three decimals. */
+export const uText = (u: number | null | undefined): string => (typeof u === 'number' && Number.isFinite(u) ? u.toFixed(3) : '');
+
+function DataDialog({ kind, type, ids, typeNode, own, onClose }: DataProps & { kind: DataKind; onClose: () => void }) {
   const onType = Boolean(type);
-  const held = dataOf(onType ? type! : own);
-  const inherited = onType ? null : dataOf(typeNode ?? undefined);
+  const held = dataOf(onType ? type! : own, kind);
+  const inherited = onType ? null : dataOf(typeNode ?? undefined, kind);
   const [fixed, setFixed] = useState<Record<string, string>>(held.fixed);
   const [extras, setExtras] = useState(held.extras);
+  // The U-value its layers give (EN ISO 6946), greyed in an empty field: what tags and IFC take while nothing is typed.
+  const [workedOut, setWorkedOut] = useState('');
+  const subject = onType ? type?.id : own?.id;
+  useEffect(() => {
+    if (!kind.workedOutU || !subject) return;
+    let live = true;
+    void query<{ u?: number | null }>('thermal.of', { id: subject }).then((r) => { if (live) setWorkedOut(uText(r?.u)); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [kind.workedOutU, subject]);
   const save = async () => {
     // An element keeps only what differs from its type's; the rest falls back to it.
     const data: Record<string, string> = {};
-    for (const f of DATA_FIELDS) data[f.key] = inherited && fixed[f.key] === inherited.fixed[f.key] ? '' : fixed[f.key]!.trim();
+    for (const f of kind.fields) data[f.key] = inherited && fixed[f.key] === inherited.fixed[f.key] ? '' : fixed[f.key]!.trim();
     const args = { data, extras: extras.filter((x) => x.name.trim()).map((x) => ({ name: x.name.trim(), value: x.value })) };
-    await execute('architecture.setJoineryData', onType ? { typeId: type!.id, ...args } : { ids, ...args });
+    await execute(kind.command, onType ? { typeId: type!.id, ...args } : { ids, ...args });
     onClose();
   };
+  const placeholder = (key: string) => inherited?.fixed[key] || (key === 'uValue' ? workedOut : '');
   return (
-    <div className="dialog-backdrop" role="dialog" aria-label="Door and window data" style={{ zIndex: 60 }}>
+    <div className="dialog-backdrop" role="dialog" aria-label={kind.aria} style={{ zIndex: 60 }}>
       <div className="dialog">
         <header className="dialog-head">
           <span className="panel-title">{onType ? 'Data of the type' : 'Data of the selected'}</span>
           <button type="button" className="icon" onClick={onClose} title="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
-          <div className="joinery-form" data-testid="joinery-data-form">
-            {DATA_FIELDS.map((f) => (
+          <div className="joinery-form" data-testid={kind === JOINERY_DATA ? 'joinery-data-form' : 'wall-data-form'}>
+            {kind.fields.map((f) => (
               <label key={f.key} className="field-line" title={f.hint}><span className="eyebrow">{f.label}</span>
-                <input data-field={f.key} value={fixed[f.key]} placeholder={inherited?.fixed[f.key] || ''} onChange={(e) => setFixed({ ...fixed, [f.key]: e.target.value })} />
+                <input data-field={f.key} value={fixed[f.key]} placeholder={placeholder(f.key)} onChange={(e) => setFixed({ ...fixed, [f.key]: e.target.value })} />
               </label>
             ))}
             <p className="eyebrow">More data</p>
@@ -83,7 +143,7 @@ function JoineryDataDialog({ type, ids, typeNode, own, onClose }: { type?: NodeD
               </div>
             ))}
             <button type="button" className="btn" data-testid="joinery-extra-add" onClick={() => setExtras([...extras, { name: '', value: '' }])}><Plus size={13} />Add data</button>
-            <p className="muted small">{'Free text. In the schedules and in tags as {U-value}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WindowCommon / Pset_DoorCommon’s, the rest is in Lapin_Joinery.'}</p>
+            <p className="muted small">{kind.note}</p>
           </div>
           <div className="row joinery-actions">
             <span className="grow" />

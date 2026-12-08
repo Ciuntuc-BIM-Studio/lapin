@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "构造数据",
+  "Sound reduction Rw": "隔声量 Rw",
+  "Vapour control": "隔汽",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K。留空：按各层算出的值，以灰色显示；在此填写的数字在标注和 IFC 的 ThermalTransmittance 中优先",
+  "Weighted sound reduction index, e.g. 52 dB": "计权隔声量，例如 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "自由文本，例如 REI 60、EI 90、A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "自由文本，例如内侧隔汽层，sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "U 值、Rw、耐火等级、隔汽及自定义参数",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "自由文本。在明细表和标注中写作 {U-value}、{Rw}、{Fire rating}…；在 IFC 中，耐火等级和数字形式的 U 值属于 Pset_WallCommon，Rw 也写作其 AcousticRating，其余在 Lapin_Wall 中。",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "百叶（可调）",
   "Fixed louvre": "固定百叶",

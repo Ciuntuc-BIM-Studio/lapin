@@ -483,9 +483,19 @@ Lapin works out the thermal resistance **R** and the transmittance **U** of ever
 
 The values are also fields you can use in tags, schedules and formulas: **{UValue}** (W/m²K, empty while incomplete), **{RValue}** (the total R), **{UValueMissing}** (the layers without λ) and **{ThermalTransmittance}** (the typed value if there is one, else the derived one). The **Tag** type *Thermal transmittance* (U = {ThermalTransmittance}) now shows the derived value. The **Type assemblies** schedule has the columns **λ**, **R** and **U**.
 
-The IFC export writes the derived value as *ThermalTransmittance* in *Pset_WallCommon*, *Pset_SlabCommon* and *Pset_RoofCommon* when it is complete and you typed none.
+The IFC export writes *ThermalTransmittance* in *Pset_WallCommon*, *Pset_SlabCommon* and *Pset_RoofCommon*: the value you typed as a number, else the derived one when it is complete.
 
 ![The thermal settings: Rsi and Rse of each case](shots/thermal-settings.webp)
+
+### Assembly data
+
+A wall type carries its performance data as free text: **Wall types → Assembly data → Data…** opens a box with **U-value**, **Sound reduction Rw** (52 dB), **Fire rating** (REI 60, EI 90, A2-s1,d0…) and **Vapour control**; **More data** adds rows of your own, such as *Reaction to fire* or *Test report*. Selected walls have the same **Data…** button in their properties: a wall's own value wins over its type's, and an empty field falls back to the type's (shown greyed).
+
+![A wall's data: the U-value worked out from its layers greyed, its type's Rw, fire rating and vapour control](shots/wall-data.webp)
+
+- **The U-value** left empty is the one worked out from the layers, shown greyed in the field. Type a number (*0,24* or *0.24 W/m²K*) for a measured or certified value: it wins in tags and in IFC, and the derived **{UValue}** stays beside it. A text that is not a number is kept as you wrote it.
+- **In tags and schedules** the fields read by name: **{U-value}**, **{Rw}**, **{Fire rating}**, **{Vapour control}** and your own rows; the tag type *Acoustic rating* shows Rw. A field schedule of walls takes them as columns.
+- **In IFC** the fire rating goes to *Pset_WallCommon.FireRating*, a numeric U-value to *ThermalTransmittance*, Rw also to *AcousticRating*; the rest is in the set *Lapin_Wall*.
 
 ## Wall sweeps and reveals
 
