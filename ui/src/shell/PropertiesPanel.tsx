@@ -23,7 +23,7 @@ import { elevationOf, offsetFor, raisedBy } from '../engine/elevation';
 import { useLiveRise } from '../viewport/viewFrame';
 import { fieldShown, type FieldDescriptor, type NodeDto } from '../engine/protocol';
 import type { PropertySectionDef } from '../platform/module';
-import { findTool, propertySections, subSelectionPanel, typeFieldsOf } from '../platform/modules';
+import { findTool, propertySections, subSelectionPanel, typeFieldsOf, usePropertySectionsVersion } from '../platform/modules';
 import { ClassificationSection } from '../modules/core/classifications/ClassificationSection';
 import { QuantitiesSection } from './QuantitiesSection';
 import { DependenciesSection } from './DependenciesSection';
@@ -342,6 +342,8 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
   const model = { nodes, relations };
   const type = typeOf(model, node.id);
   const storey = relatingOf(model, node.id, 'IfcRelContainedInSpatialStructure');
+  // A module's sections asked again when what they read changed (usePropertySectionsVersion).
+  usePropertySectionsVersion((s) => s.v);
   const sections = propertySections(node.type).filter((s) => !s.shows || s.shows(node));
   const modelBasic = sections.filter((s) => propsTabOf(s.id) === 'model' && !isAdvancedModelSection(s.id));
   const modelAdvanced = sections.filter((s) => propsTabOf(s.id) === 'model' && isAdvancedModelSection(s.id));

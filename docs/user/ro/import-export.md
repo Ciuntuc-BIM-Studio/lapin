@@ -334,6 +334,28 @@ O captură are în jurul subiectului fragmente plutitoare și grădinile vecinil
 
 Un PLY cu fețe (o rețea, cum e rezultatul MeshSplatting) nu e un nor de puncte: **Leagă nor de puncte…** spune asta și propune să-l imporți ca rețea 3D sau să-i legi vârfurile ca puncte.
 
+### Verifică un model față de o scanare
+
+**Manage → Check against scan** măsoară cât de departe sunt elementele selectate de norii de puncte afișați: selectează elementele (pereți, plăci, stâlpi, orice element cu un corp), apoi apasă butonul. Pentru fiecare element, Lapin ia punctele scanate aflate la cel mult 10 cm de el și măsoară distanța fiecăruia până la suprafața exactă a elementului. Dialogul **Scan deviation**, așezat în dreapta ca vederea 3D să rămână la vedere, dă câte un rând pentru fiecare element:
+
+- **Points**: punctele scanate din apropierea lui;
+- **Mean**, **Median**, **P95** și **Max**: distanțele lor până la suprafața lui, în milimetri (P95: 95 % din puncte sunt cel mult la această distanță);
+- **Within**: ponderea punctelor aflate în toleranță;
+- **Coverage**: ponderea suprafeței lui care are puncte scanate pe ea, ca un element abia văzut de scaner să nu treacă drept unul care se potrivește bine;
+- **Verdict**: o bifă când 95 % din punctele lui sunt în toleranță, **Check against scan** în galben-portocaliu când nu sunt și **No scan points** în gri când scanarea nu ajunge la el. Săgeata unui rând îi desface notele (niciun nor afișat, un nor încă în indexare, o citire rărită pe o scanare foarte densă).
+
+Un clic pe rând îi selectează elementul. **Tolerance** e a proiectului, 20 mm implicit: scrie alta (în milimetri) și elementele se măsoară din nou; **Default** o readuce. Schimbarea ei e un pas de anulare. Cifrele se calculează la fiecare verificare și nu se salvează niciodată în model.
+
+![Dialogul Scan deviation: un perete de verificat, unul în toleranță, unul fără puncte scanate](shots/scan-deviation-dialog.webp)
+
+**Show** pe un rând desenează în vederea 3D punctele scanate ale acelui element, colorate după distanța lor până la el: verde în toleranță, de la portocaliu la roșu unde scanarea stă în afara elementului, de la albastru deschis la închis unde e în interior, culorile mergând până la trei toleranțe. Cartela din stânga vederii arată elementul, toleranța și scara; **Stop** scoate culorile. O bucată de tencuială umflată, un perete ieșit din verticală sau o placă lăsată se văd imediat.
+
+![Harta de culori: bucata umflată din perete în roșu, restul peretelui verde](shots/scan-deviation-map.webp)
+
+Cât timp e selectat un element verificat în această sesiune, panoul de proprietăți arată secțiunea lui **Scan**: media, P95, acoperirea și verdictul, cu **Check again** ca să-l măsori din nou după ce e mutat sau scanarea e reașezată.
+
+![Secțiunea Scan din panoul de proprietăți](shots/scan-deviation-properties.webp)
+
 ## Modele 3D
 
 **Export 3D (glTF, USD, DAE)…** scrie modelul ca suprafețe pentru randare, vizualizare și realitate augmentată (AR):

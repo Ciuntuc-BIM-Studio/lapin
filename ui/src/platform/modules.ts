@@ -26,6 +26,13 @@ import { setBuiltInModules } from './builtInModules';
  * The product's modules, then the extensions' (their interface plug-ins, loaded before this file is evaluated: main.tsx,
  * platform/extensions/host.ts; docs/plan-extension-modules.md §3.1). None in the browser edition.
  */
+/**
+ * Bumped by a module when what its property sections' `shows` read has changed outside the model (a scan check's figures), so
+ * the properties panel asks them again.
+ */
+export const usePropertySectionsVersion = create<{ v: number }>(() => ({ v: 0 }));
+export const refreshPropertySections = (): void => usePropertySectionsVersion.setState((s) => ({ v: s.v + 1 }));
+
 setBuiltInModules(builtIn);
 const loaded: readonly LapinModule[] = [...builtIn, ...extensionModules()];
 

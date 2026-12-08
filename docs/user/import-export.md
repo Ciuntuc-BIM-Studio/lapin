@@ -332,6 +332,28 @@ The 3D view's **Fit** frames a cloud the same way: where its points are dense, i
 
 A PLY that holds faces (a mesh, such as MeshSplatting's output) is not a point cloud: **Link point cloud…** says so and offers to import it as a 3D mesh instead, or to link its vertices as points.
 
+### Check a model against a scan
+
+**Manage → Check against scan** measures how far the selected elements lie from the point clouds shown: select the elements (walls, slabs, columns, any element with a body), then press it. For each element Lapin takes the scanned points within 10 cm of it and measures each one's distance to the element's exact surface. The **Scan deviation** dialog, docked at the right so the 3D view stays in sight, gives one row per element:
+
+- **Points**: the scanned points near it;
+- **Mean**, **Median**, **P95** and **Max**: their distances to its surface, in millimetres (P95: 95 % of the points lie this close or closer);
+- **Within**: the share of the points within the tolerance;
+- **Coverage**: the share of its surface that has scanned points on it, so an element the scanner barely saw is not taken for a good fit;
+- **Verdict**: a tick when 95 % of its points are within the tolerance, **Check against scan** in amber when they are not, and **No scan points** in grey when the scan does not reach it. A row's arrow unfolds its notes (no cloud shown, a cloud still being indexed, a reading thinned on a very dense scan).
+
+Click a row to select its element. The **Tolerance** is the project's, 20 mm by default: type another (in millimetres) and the elements are measured again; **Default** puts it back. Changing it is one undo step. The figures are worked out on every check and never stored in the model.
+
+![The Scan deviation dialog: a wall to check, one within the tolerance, one without scan points](shots/scan-deviation-dialog.webp)
+
+**Show** on a row draws that element's scanned points in the 3D view, coloured by their distance to it: green within the tolerance, orange to red where the scan stands outside the element, light to dark blue where it is inside, the colours going as far as three tolerances. The card at the left of the view gives the element, the tolerance and the scale; **Stop** takes the colours off. A patch of render that bulges, a wall out of plumb or a slab that sags shows at once.
+
+![The colour map: the patch bulging out of the wall in red, the rest of the wall green](shots/scan-deviation-map.webp)
+
+While an element checked in this session is selected, the properties panel shows its **Scan** section: its mean, P95, coverage and verdict, with **Check again** to measure it once more after it is moved or the scan is placed again.
+
+![The Scan section in the properties panel](shots/scan-deviation-properties.webp)
+
 ## 3D models
 
 **Export 3D (glTF, USD, DAE)…** writes the model as surfaces for rendering, visualisation and augmented reality (AR):

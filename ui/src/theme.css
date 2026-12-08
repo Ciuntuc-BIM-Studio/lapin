@@ -4031,3 +4031,22 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .floating-toolbar .fb-suggested { border-top: 1px dashed var(--rule); align-items: center; opacity: 0.92; }
 .floating-toolbar .fb-spark { color: var(--accent); margin: 0 2px; flex-shrink: 0; }
 .floating-toolbar.suggest-near { z-index: 26; padding: 2px; }
+/* Scan deviation (docs/plan-scan-to-bim.md, S0): docked at the right as clash detection; the colour map's card at the left of the 3D view. */
+.dialog-backdrop.scan-backdrop { background: transparent; pointer-events: none; place-items: stretch end; padding: 64px 12px 36px 0; }
+.scan-backdrop .scan-dialog { pointer-events: auto; width: min(760px, 56vw); min-width: 0; max-height: none; }
+.scan-dialog .scan-body { overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.scan-dialog .scan-tolerance { align-items: center; gap: 8px; }
+.scan-dialog .scan-tolerance input.num { width: 64px; }
+.scan-table td.num { text-align: right; white-space: nowrap; }
+.scan-table tbody tr[data-scan-row] { cursor: pointer; }
+.scan-table tbody tr.selected > td { background: var(--accent-wash); }
+.scan-table tr.scan-notes ul { margin: 0; padding-left: 16px; }
+.scan-verdict-ok { color: var(--ok); }
+.scan-verdict-check { color: #c47a00; font-weight: 600; }
+.scan-verdict-none { color: var(--ink-muted); }
+.sel-card.scan-card { right: auto; left: 12px; width: 220px; }
+.sel-card.scan-card p { margin: 0; }
+.sel-card.scan-card .scan-bands { display: flex; flex-direction: column; gap: 1px; }
+.sel-card.scan-card .scan-band { gap: 6px; line-height: 1.1; }
+.sel-card.scan-card .scan-swatch { width: 18px; height: 10px; border-radius: 2px; flex: none; }
+.scan-section .row { gap: 6px; margin-top: 4px; }

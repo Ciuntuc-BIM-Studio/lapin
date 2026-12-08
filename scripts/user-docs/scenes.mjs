@@ -317,6 +317,31 @@ function scanLas() {
   return buf;
 }
 /**
+ * A scan of two walls for Check against scan (docs/plan-scan-to-bim.md, S0), as points in text (XYZ, metres): each wall's two long
+ * faces sampled at random, 5 000 points a square metre, with a scanner's noise of 3 mm on every axis. Each face is given by its
+ * line (`a` to `b`, the face's outward normal on the line's left) and its height; `bulge` moves a patch of it out (render 45 mm
+ * proud), so that wall is to check and the other within the tolerance.
+ */
+function wallScanXyz(faces) {
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+  const lines = [];
+  for (const { a, b, height, bulge } of faces) {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+    const nx = -uy, ny = ux;
+    const n = Math.round(5000 * len * height);
+    for (let i = 0; i < n; i++) {
+      const u = rnd() * len, z = rnd() * height;
+      const out = bulge && u > bulge.u0 && u < bulge.u1 && z > bulge.z0 && z < bulge.z1 ? bulge.by : 0;
+      const x = a[0] + ux * u + nx * out + 0.003 * gauss(), y = a[1] + uy * u + ny * out + 0.003 * gauss();
+      lines.push(`${x.toFixed(4)} ${y.toFixed(4)} ${(z + 0.003 * gauss()).toFixed(4)}`);
+    }
+  }
+  return Buffer.from(`${lines.join('\n')}\n`, 'utf8');
+}
+/**
  * A Gaussian splat capture of a garden pavilion (docs/plan-gaussian-splats.md), as a 3D Gaussian splatting trainer writes it:
  * a binary PLY in INRIA's layout (x y z, normals, f_dc, opacity as a logit, log scales, a quaternion w x y z), in the
  * reconstruction's axes (y down, z forward: the project's (X, Y, Z) is the file's (X, −Z, Y)). A lawn of flat Gaussians, the
@@ -12554,6 +12579,72 @@ export const scenes = [
       t.expect(JSON.stringify(vis.graphics?.pointClouds?.[r.id]?.hiddenClasses) === '[5]', 'the vegetation hidden in this view');
       await t.shot('point-cloud-vg', { of: '[data-testid=vv-dialog]', pad: 0, maxHeight: 640 });
       await t.ui({ dialog: null });
+    },
+  },
+  {
+    // Check against scan (docs/plan-scan-to-bim.md, S0, decisions 1693–1694): three walls, a scan of two of them linked as XYZ
+    // (one with a patch of 2 m × 1.5 m bulging 45 mm out of its face); Manage → Check against scan measures the three, the Scan deviation
+    // dialog says one is to check, one within the tolerance and one without points; Show colours the first's points in 3D.
+    id: 'scan-deviation',
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const height = 2.7;
+      const wall = async (x1, y1, x2, y2) => (await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2, height, join: false })).id;
+      const a = await wall(0, 0, 5, 0);
+      const b = await wall(7, 0, 7, 4);
+      const c = await wall(0, 6, 5, 6);
+      // The walls' faces as the model has them: each wall's thickness (its type's layers), centred on its line.
+      const half = (id) => t.page.evaluate(async (id) => {
+        const { useSession } = await import('/src/engine/session.ts');
+        const { typeOf, typeLayers } = await import('/src/engine/model.ts');
+        const m = { nodes: useSession.getState().nodes, relations: useSession.getState().relations };
+        const type = typeOf(m, id);
+        return type ? typeLayers(m, type.id).reduce((sum, l) => sum + l.thickness, 0) / 2 : 0;
+      }, id);
+      const ha = await half(a), hb = await half(b);
+      t.expect(ha > 0.03 && hb > 0.03, `the walls have a thickness (${2 * ha}, ${2 * hb})`);
+      const xyz = wallScanXyz([
+        { a: [5, -ha], b: [0, -ha], height, bulge: { u0: 1.0, u1: 3.0, z0: 0.6, z1: 2.1, by: 0.045 } },
+        { a: [0, ha], b: [5, ha], height },
+        { a: [7 + hb, 0], b: [7 + hb, 4], height },
+        { a: [7 - hb, 4], b: [7 - hb, 0], height },
+      ]);
+      const r = await t.cmd('pointcloud.link', { name: 'walls-scan.xyz', data: xyz.toString('base64'), placement: { mode: 'origin', units: 'm' } });
+      t.expect(typeof r?.id === 'string', 'the scan is linked');
+      let st = null;
+      for (let k = 0; k < 120 && st?.state !== 'ready'; k++) { st = await t.call('doc.query', { name: 'pointcloud.status', args: { id: r.id } }); await t.wait(250); }
+      t.expect(st?.state === 'ready', `the scan is indexed (${st?.state})`);
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -2.0, pitch: -0.32, distance: 13, target: { x: 3.6, y: 2, z: 1.2 } }, false));
+      await t.wait(1500);
+      // The three walls selected, then Manage → Check against scan.
+      await t.ui({ selection: a, selected: [a, b, c] });
+      await t.wait(300);
+      await t.tool('scan.check');
+      await t.page.waitForSelector('[data-testid=scan-dialog] [data-scan-row]', { timeout: 30_000 });
+      await t.until(async () => (await t.page.locator('[data-scan-row]').count()) === 3, 'a row for each wall');
+      const verdict = async (id) => t.page.locator(`tr[data-scan-row="${id}"]`).getAttribute('data-verdict');
+      t.expect(await verdict(a) === 'check', `the wall with the bulge is to check (${await verdict(a)})`);
+      t.expect(await verdict(b) === 'ok', `the wall the scan matches is within the tolerance (${await verdict(b)})`);
+      t.expect(await verdict(c) === 'none', `the wall without scan points says so (${await verdict(c)})`);
+      const meanB = await t.page.locator(`tr[data-scan-row="${b}"] td`).nth(3).textContent();
+      t.expect(parseFloat(meanB) < 4, `the scan matches the second wall to its noise (mean ${meanB})`);
+      await t.shot('scan-deviation-dialog', { of: '[data-testid=scan-dialog]', pad: 0 });
+      // Show: the first wall's scanned points coloured by their distance, the legend card over the view.
+      await t.page.locator(`tr[data-scan-row="${a}"] [data-testid=scan-show]`).click();
+      await t.until(async () => Number(await t.page.locator('[data-scan-deviation]').first().getAttribute('data-scan-deviation').catch(() => 0) ?? 0) > 1000, 'the colour map is drawn in 3D');
+      await t.ui({ dialog: null });
+      await t.wait(1200);
+      await t.shot('scan-deviation-map', { of: '[data-testid=view3d]', pad: 0 });
+      // The properties panel keeps the wall's figures for this session.
+      await t.ui({ selection: a, selected: [a] });
+      await t.page.waitForSelector('[data-testid=scan-section]', { timeout: 10_000 });
+      await t.page.locator('[data-testid=scan-section]').scrollIntoViewIfNeeded();
+      await t.wait(300);
+      await t.shot('scan-deviation-properties', { of: '[data-testid=scan-section]', pad: 8 });
+      await t.page.locator('[data-testid=scan-stop]').click();
+      await t.until(async () => (await t.page.locator('[data-scan-deviation]').count()) === 0, 'Stop takes the colour map off');
     },
   },
   {
