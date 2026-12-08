@@ -10827,6 +10827,10 @@ export const PL: Record<string, string> = {
   "Depth measured from": "Głębokość mierzona od",
   "The wall's face (fits walls of any thickness)": "Lica ściany (pasuje do ścian dowolnej grubości)",
   "The frame (a fixed overall depth)": "Ościeżnicy (stała całkowita głębokość)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "Utworzono {made} otwór(y) w stropach i zamknięto {closed}, dla {lifts} dźwigu(ów) lub schodów ruchomych.",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Każdy strop, przez który przechodzą szyby, jest już otwarty: strop narysowany po swoim dźwigu otwiera się tutaj.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Nie ma dźwigu ani schodów ruchomych, dla których można otworzyć stropy: najpierw umieść jeden (Architektura → Dźwigi).",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

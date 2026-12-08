@@ -10781,6 +10781,10 @@ export const RO: Record<string, string> = {
   "Depth measured from": "Adâncimea măsurată de la",
   "The wall's face (fits walls of any thickness)": "Fața peretelui (se potrivește în pereți de orice grosime)",
   "The frame (a fixed overall depth)": "Toc (o adâncime totală fixă)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "{made} goluri în plăci făcute și {closed} închise, pentru {lifts} lifturi sau scări rulante.",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Toate plăcile prin care trec puțurile sunt deja deschise: o placă desenată după liftul ei se deschide de aici.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Nu există niciun lift sau scară rulantă pentru care să se deschidă plăcile: pune întâi unul (Arhitectură → Lifturi).",
 };
 
 /** Phrases with a number or a name in them. */

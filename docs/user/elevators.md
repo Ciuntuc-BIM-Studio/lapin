@@ -69,7 +69,7 @@ The tube stands on its base ring on the lowest floor and opens a round hole in e
 
 ![An elevator in plan: the shaft cut, the car with its cross, the counterweight and the landing doors](shots/elevator-plan.webp)
 
-The shaft opens every floor it passes through, with an opening of its own in each floor. When you move, turn or copy the elevator, or change its storeys, the openings follow. A floor drawn after the elevator: **Architecture → Shaft openings** opens it.
+The shaft opens every floor it passes through, with an opening of its own in each floor. When you move, turn or copy the elevator, or change its storeys, the openings follow. A floor drawn after the elevator: **Architecture → Shaft openings** opens it, and says how many openings it made (or that every floor is open already). It opens the floors for elevators and escalators already placed; it does not draw a shaft by itself.
 
 Every plan of a storey the elevator reaches draws it: the shaft walls cut, the car with its diagonal cross, the counterweight with its diagonal (a hydraulic lift's jack as a circle), and on the storeys it stops on the landing door's and the car door's panels, dashed where they slide when open. Sections and elevations draw the whole shaft, the pit, the cap, the machine room, the car at the lowest stop and the landing doors. In 3D the car stands at the lowest stop with its doors closed.
 

@@ -10822,6 +10822,10 @@ export const DA: Record<string, string> = {
   "Depth measured from": "Dybde målt fra",
   "The wall's face (fits walls of any thickness)": "Vægfladen (passer i vægge af enhver tykkelse)",
   "The frame (a fixed overall depth)": "Karmen (en fast samlet dybde)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "{made} dækåbning(er) lavet og {closed} lukket, for {lifts} elevator(er) eller rulletrappe(r).",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Hvert dæk, skakterne går igennem, er allerede åbnet: et dæk tegnet efter sin elevator åbnes her.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Der er ingen elevator eller rulletrappe at åbne dækkene for: placer en først (Arkitektur → Elevatorer).",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

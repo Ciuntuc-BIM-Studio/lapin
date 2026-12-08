@@ -110,6 +110,26 @@ public sealed class ElevatorTests
     }
 
     [Fact]
+    public void Shaft_openings_opens_the_floors_drawn_after_the_lift_and_says_what_it_did()
+    {
+        // Forum topic 421, item 11: the ribbon's Shaft openings seemed to do nothing; it opens the floors drawn after a lift and says so.
+        var f = F();
+        Assert.Throws<CommandException>(() => f.Run("transport.syncOpenings", new JsonObject()));
+        for (var i = 0; i < 3; i++) f.Run("storey.create", new JsonObject { ["height"] = 3.0 });
+        var id = Place(f, "passenger-medium", new JsonObject { ["topStoreyId"] = Spatial.Storeys(f.Model).Last().Id });
+        Assert.Empty(TransportModule.OpeningsOf(f.Model, id));
+        foreach (var s in Spatial.Storeys(f.Model).ToList())
+            f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = s.Id, ["points"] = new JsonArray(new JsonArray(-5, -4), new JsonArray(5, -4), new JsonArray(5, 4), new JsonArray(-5, 4)) });
+        var r = f.Run("transport.syncOpenings", new JsonObject())!;
+        Assert.Equal(1, (int)r["lifts"]!);
+        Assert.Equal(4, (int)r["made"]!);
+        Assert.Equal(4, TransportModule.OpeningsOf(f.Model, id).Count());
+        // Again: nothing more to open.
+        Assert.Equal(0, (int)f.Run("transport.syncOpenings", new JsonObject())!["made"]!);
+        Assert.Equal(4, TransportModule.OpeningsOf(f.Model, id).Count());
+    }
+
+    [Fact]
     public void The_shaft_opens_the_floors_it_passes_through_and_follows_the_lift()
     {
         var f = F();

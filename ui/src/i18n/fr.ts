@@ -10789,6 +10789,10 @@ export const FR: Record<string, string> = {
   "Depth measured from": "Profondeur mesurée depuis",
   "The wall's face (fits walls of any thickness)": "Le nu du mur (convient aux murs de toute épaisseur)",
   "The frame (a fixed overall depth)": "Le dormant (une profondeur totale fixe)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "{made} trémie(s) de plancher créée(s) et {closed} fermée(s), pour {lifts} ascenseur(s) ou escalier(s) mécanique(s).",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Tous les planchers que traversent les gaines sont déjà ouverts : un plancher dessiné après son ascenseur s'ouvre ici.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Il n'y a aucun ascenseur ni escalier mécanique pour lequel ouvrir les planchers : placez-en d'abord un (Architecture → Ascenseurs).",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

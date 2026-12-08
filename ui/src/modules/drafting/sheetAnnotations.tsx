@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import type { NodeDto } from '../../engine/protocol';
 import { execute, useSession } from '../../engine/session';
 import { notify, useUi } from '../../app/store';
-import { promptText } from '../../shell/prompts';
+import { askText } from '../../shell/AskBox';
 import { NumberField } from '../../shell/cells';
 import { cadHost, cadLog, registerCommand, startCommand, useCad, type Step } from '../../viewport/cad/session';
 import { toJson, type Shape } from '../../viewport/cad/shapes';
@@ -57,7 +57,7 @@ export const leaderNote: ToolDef = {
   id: 'drafting.leaderNote', label: 'Leader note', icon: MessageSquareText, shortcut: 'LN',
   gesture: { kind: 'twoPoints' },
   complete: async ({ points: [tip, at] }, ctx) => {
-    const body = promptText('Text');
+    const body = await askText('Text', 'What it says');
     if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at: [at.x, at.y], text: body.trim(), leader: [[tip.x, tip.y]] });
   },
 };

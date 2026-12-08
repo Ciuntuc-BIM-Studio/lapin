@@ -19,6 +19,7 @@ import { escalatorAbout, escalatorGrips, escalatorOutline, escalatorSize, isConv
 import { openConfigurator } from './openConfigurator';
 import { lazyPart } from '../../platform/lazyPart';
 import { createScheduleOf } from '../../shell/fieldSchedule';
+import { phrase } from '../../shell/prompts';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const ElevatorDialog = lazyPart(() => import('./ElevatorDialog').then((m) => m.ElevatorDialog), { title: 'Elevator' });
@@ -161,7 +162,14 @@ const schedule: ToolDef = {
 
 const openings: ToolDef = {
   id: 'transport.syncOpenings', label: 'Shaft openings', icon: SquareDashed,
-  run: () => void execute('transport.syncOpenings', {}),
+  // What it did, said (forum topic 421): it seemed to do nothing when every floor was open already.
+  run: () => void execute('transport.syncOpenings', {}).then((r) => {
+    const x = r as { lifts?: number; made?: number; closed?: number } | null;
+    if (!x?.lifts) return;
+    notify(x.made || x.closed
+      ? phrase('{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).', { made: x.made ?? 0, closed: x.closed ?? 0, lifts: x.lifts })
+      : phrase('Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.'));
+  }),
 };
 
 const transport: LapinModule = {

@@ -72,9 +72,23 @@ a wheelchair (Ø 1300, 240 kg, a swing door); all values indicative (the maker's
 - Checks: a door wider than 0.9 of the tube or higher than the cabin, over 0.15 m/s, 250 kg, 15 m or five stops, columns
   left out, a head unit rising above the next floor (which it then opens).
 
+## A shaft's plan representation, by standard (forum topic 421, item 11; proposed, decision 1763)
+
+Today a plan draws the lift's own symbols (`ElevatorLayout.PlanOn`): the car with its diagonal cross, the counterweight,
+a hydraulic jack's circle, the landing and car doors; the shaft walls are cut as walls. Offices draw a shaft differently:
+one diagonal or two across the whole shaft (DIN 1356 and most European offices), a cross only on storeys the car does not
+stop at, the shaft hatched or filled, a note (`LIFT 630 kg / 8 pers.`) in the shaft. Proposed, after the extensibility rule
+(docs/plan-user-extensibility.md): a project setting `shaftPlan` in Drafting standards with built-in presets (Lapin's of
+today, the default and unchanged output; DIN 1356; a single diagonal; none), each a short list of what is drawn (the car's
+cross, the shaft's cross, the counterweight, the doors, a fill by material key, a text with `{…}` tokens of the lift), and
+a user's own saved symbol drawn in the shaft's box instead, as a door's symbols can be. A bare shaft without a lift (a
+service or smoke shaft through the floors) is a separate element: today an opening drawn floor by floor; a `Shaft`
+spanning storeys that opens every floor it crosses as a lift's shaft does is not built.
+
 ## Open
 
-- A floor drawn after an elevator is not opened by itself.
+- A floor drawn after an elevator is not opened by itself: Architecture → Shaft openings opens it, and says how many
+  openings it made or closed (forum topic 421).
 - Escalators and moving walkways: built, docs/plan-escalators.md (the same class, ESCALATOR and MOVINGWALKWAY).
 - Car and landing door finishes, guide rails, buffers, a machine room larger than the shaft.
 - Traffic analysis (handling capacity, interval) to choose how many elevators.

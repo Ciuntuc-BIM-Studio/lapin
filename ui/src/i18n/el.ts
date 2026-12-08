@@ -16946,6 +16946,10 @@ export const EL: Record<string, string> = {
   "Depth measured from": "Βάθος μετρημένο από",
   "The wall's face (fits walls of any thickness)": "Την όψη του τοίχου (ταιριάζει σε τοίχους κάθε πάχους)",
   "The frame (a fixed overall depth)": "Την κάσα (σταθερό συνολικό βάθος)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "Δημιουργήθηκαν {made} ανοίγματα πλακών και έκλεισαν {closed}, για {lifts} ανελκυστήρες ή κυλιόμενες σκάλες.",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Κάθε πλάκα από την οποία περνούν τα φρεάτια είναι ήδη ανοιχτή: μια πλάκα που σχεδιάστηκε μετά τον ανελκυστήρα της ανοίγει εδώ.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Δεν υπάρχει ανελκυστήρας ή κυλιόμενη σκάλα για να ανοίξουν οι πλάκες: τοποθετήστε πρώτα έναν (Αρχιτεκτονική → Ανελκυστήρες).",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

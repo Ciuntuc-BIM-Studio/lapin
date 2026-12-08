@@ -10819,6 +10819,10 @@ export const ZH: Record<string, string> = {
   "Depth measured from": "深度起算于",
   "The wall's face (fits walls of any thickness)": "墙面（适用于任意厚度的墙）",
   "The frame (a fixed overall depth)": "窗框（固定的总深度）",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "已为 {lifts} 部电梯或自动扶梯开出 {made} 个楼板洞口，封闭 {closed} 个。",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "井道穿过的每块楼板都已开洞：在电梯之后绘制的楼板在此开洞。",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "没有可为其开设楼板洞口的电梯或自动扶梯：请先放置一部（建筑 → 电梯）。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

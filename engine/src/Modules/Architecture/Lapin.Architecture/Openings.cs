@@ -1497,6 +1497,9 @@ public static class Openings
 
     internal static Solid? Box(JoineryBox b, Func<double, double, double, Vec3> map)
     {
+        // A leaf's or sash's part shown open (GitHub #199): the closed part, every point turned about the hinge.
+        if (b.Opened is { } turn)
+            return Box(turn.Closed, (x, y, z) => { var q = turn.At(x, y); return map(q.X, q.Y, z); });
         // A library profile's real outline along the member (decision 417), through the box from end to end.
         if (b.Member is { } member)
         {

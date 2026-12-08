@@ -2629,6 +2629,9 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .props-content { flex: 1; min-height: 0; overflow-y: auto; }
 .props-pane-hidden { display: none; }
 .props-vtabs { width: 26px; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-left: 1px solid var(--rule); background: var(--wash); }
+/* The side panel's fold (or dock, or keep-open) button sits in its top right corner, over this strip: the strip starts below it and the button is centred on it (in-app report #256). */
+.side > .panel-fold ~ .props-tabbed .props-vtabs { padding-top: 32px; }
+.side:has(> .props-tabbed) > .panel-fold { right: 3px; }
 .props-vtab { position: relative; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; font-weight: 500; padding: 10px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 0 4px 4px 0; transition: background 0.12s, color 0.12s; }
 .props-vtab-label { writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; } /* on the label, not the button: WebKitGTK (Linux) and older WebKit keep a form control horizontal */
 .props-vtab:hover { background: var(--panel); color: var(--ink); }

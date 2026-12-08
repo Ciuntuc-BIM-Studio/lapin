@@ -16980,6 +16980,10 @@ export const RU: Record<string, string> = {
   "Depth measured from": "Глубина от",
   "The wall's face (fits walls of any thickness)": "Поверхности стены (подходит для стен любой толщины)",
   "The frame (a fixed overall depth)": "Рамы (постоянная общая глубина)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "Создано проёмов в перекрытиях: {made}, закрыто: {closed}, для лифтов или эскалаторов: {lifts}.",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Все перекрытия, через которые проходят шахты, уже открыты: перекрытие, нарисованное после своего лифта, открывается здесь.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Нет лифта или эскалатора, для которого нужно открыть перекрытия: сначала разместите его (Архитектура → Лифты).",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -16980,6 +16980,10 @@ export const UK: Record<string, string> = {
   "Depth measured from": "Глибина від",
   "The wall's face (fits walls of any thickness)": "Поверхні стіни (підходить для стін будь-якої товщини)",
   "The frame (a fixed overall depth)": "Рами (стала загальна глибина)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "Створено прорізів у перекриттях: {made}, закрито: {closed}, для ліфтів або ескалаторів: {lifts}.",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Усі перекриття, крізь які проходять шахти, уже відкриті: перекриття, накреслене після свого ліфта, відкривається тут.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Немає ліфта чи ескалатора, для якого треба відкрити перекриття: спершу розмістіть його (Архітектура → Ліфти).",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

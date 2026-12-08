@@ -3,6 +3,7 @@
 import { hatchOriginGrip } from './draftHatch';
 import { withEdgeVisibility } from './draftEdges';
 import { promptText } from '../../shell/prompts';
+import { askText } from '../../shell/AskBox';
 import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, PencilLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage, SquaresUnite, SquaresSubtract, SquaresIntersect, Combine, MoveDiagonal2 } from 'lucide-react';
 import { openTempDimProperties } from '../../viewport/tempDimProps';
 import { AngleIcon, ArcLengthIcon, DiameterIcon, DimensionIcon, EllipseIcon, GridAxisIcon, LevelIcon, OrdinateIcon, RadiusIcon, SlopeIcon } from '../../icons';
@@ -78,7 +79,7 @@ const text: ToolDef = {
   id: 'drafting.text', label: 'Text', icon: Type, shortcut: 'TX',
   gesture: { kind: 'point' },
   complete: async ({ points: [p], rotation }, ctx) => {
-    const body = promptText('Text');
+    const body = await askText('Text', 'What it says');
     const angle = rotation ? -rotation : 0;
     if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at: [p.x, p.y], text: body.trim(), ...(angle ? { angle } : {}), ...textStyleArg() });
   },
@@ -89,7 +90,7 @@ const textBox: ToolDef = {
   complete: async ({ points: [a, b], rotation }, ctx) => {
     const width = Math.abs(b.x - a.x);
     if (width < 1e-3) return;
-    const body = promptText('Text');
+    const body = await askText('Text', 'What it says');
     const angle = rotation ? -rotation : 0;
     const at = [Math.min(a.x, b.x), Math.max(a.y, b.y)];
     if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at, width, text: body.trim(), ...(angle ? { angle } : {}), ...textStyleArg() });

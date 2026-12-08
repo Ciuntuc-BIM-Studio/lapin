@@ -273,6 +273,8 @@ O formă cu umplere acoperă ce e sub ea, inclusiv conturul: o umplere plină (*
 
 Tabul **Adnotări** are cotele, textele, axele, cotele de nivel și etichetele. O cotă citește modelul, așa că se actualizează când se mută un perete. Cum arată textele, cotele, axele și etichetele se setează în **Gestionare → Standarde de desen**.
 
+**Text** (Adnotări → Text): clic unde începe textul (o **Casetă de text**: trage-i caseta; o **Notă cu indicator**: vârful săgeții, apoi locul textului) și scrie cuvintele în caseta care se deschide lângă cursor. <kbd>Enter</kbd> începe un rând nou; <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> sau **OK** pune textul, <kbd>Esc</kbd> sau **Renunță** nu pune nimic.
+
 **TEXT în linia de comandă.** `TEXT` (sau `T`, `DT`) cere punctul de început și apoi cuvintele, ca înainte; la prima cerere mai primește, ca în AutoCAD:
 
 - **J** (Justify), sau justificarea tastată direct: **L** (stânga), **C** (centru) și **R** (dreapta) pun punctul la începutul, mijlocul sau capătul liniei de bază a primului rând; **M** (mijloc) și **TL**, **TC**, **TR**, **ML**, **MC**, **MR**, **BL**, **BC**, **BR** pun acel punct al casetei textului pe el (**Ancora** textului în proprietăți).

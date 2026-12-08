@@ -167,4 +167,36 @@ public class JoineryShapeTests
         Assert.Equal("window", Joinery.HandleStyle(JoinerySpec.DefaultWindow()));
         Assert.Equal("lever", Joinery.HandleStyle(JoinerySpec.DefaultDoor()));
     }
+
+    [Theory]
+    [InlineData("knob", "swing-left")]
+    [InlineData("knob", "swing-right")]
+    [InlineData("lever", "swing-left")]
+    [InlineData("pull", "swing-right")]
+    [InlineData("knob", "door-sliding-left")]
+    public void A_door_shown_open_carries_all_its_hardware_with_its_leaf(string style, string op)
+    {
+        // GitHub #199: the knob (an octagonal rose, neck and grip, outlines through the leaf) stayed where the closed leaf was.
+        var spec = JoinerySpec.DefaultDoor() with { Hardware = new JoineryHardware(style), Panels = [new(0, 0, op)] };
+        var f = new Fixture();
+        var wall = f.Wall(0, 0, 6, 0);
+        var type = (string)f.Run("architecture.createJoineryType", new JsonObject { ["spec"] = spec.ToJson() })!["id"]!;
+        var door = (string)f.Run("architecture.addDoor", new JsonObject { ["wallId"] = wall, ["along"] = 3, ["typeId"] = type })!["id"]!;
+        (Vec3 Min, Vec3 Max) Of(string role) => Measure.Bounds(f.Session.Geometry(door)!.Parts.Where(p => p.Key == role).Select(p => p.Solid))!.Value;
+        var closedGrip = Of("handle");
+        f.Run("architecture.setJoineryOpen", new JsonObject { ["ids"] = new JsonArray(door), ["mode"] = "open" });
+        var leaf = Of("leaf");
+        var openGrip = Of("handle");
+        Assert.True((closedGrip.Min - openGrip.Min).Length > 0.3, "the grip moved with the leaf");
+        // Every piece of hardware stays on the open leaf: within a grip's reach of the leaf's own bounds.
+        foreach (var role in new[] { "handle", "hardware" })
+            foreach (var v in f.Session.Geometry(door)!.Parts.Where(p => p.Key == role).SelectMany(p => p.Solid.Vertices))
+                Assert.True(v.X > leaf.Min.X - 0.15 && v.X < leaf.Max.X + 0.15 && v.Y > leaf.Min.Y - 0.15 && v.Y < leaf.Max.Y + 0.15,
+                    $"{role} at {v} is off the open leaf {leaf.Min}..{leaf.Max}");
+        // The grips keep their size: their bounds turned a quarter (or slid).
+        var (dc, dov) = (closedGrip.Max - closedGrip.Min, openGrip.Max - openGrip.Min);
+        if (op.StartsWith("swing", StringComparison.Ordinal)) { Assert.Equal(dc.X, dov.Y, 6); Assert.Equal(dc.Y, dov.X, 6); }
+        else { Assert.Equal(dc.X, dov.X, 6); Assert.Equal(dc.Y, dov.Y, 6); }
+        Assert.Equal(dc.Z, dov.Z, 6);
+    }
 }

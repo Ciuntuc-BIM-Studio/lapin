@@ -273,6 +273,8 @@ A shape with a fill covers what lies under it, its outline included: a solid fil
 
 The **Annotate** tab has the dimensions, text, grid axes, levels and tags. A dimension reads the model, so it updates when a wall moves. How text, dimensions, axes and tags look is set in **Manage → Drafting standards**.
 
+**Text** (Annotate → Text): click where the text starts (a **Text box**: drag its box; a **Leader note**: the arrow's point, then the text's) and type the words in the box that opens beside the cursor. <kbd>Enter</kbd> starts a new line; <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> or **OK** places the text, <kbd>Esc</kbd> or **Cancel** places nothing.
+
 **TEXT on the command line.** `TEXT` (or `T`, `DT`) asks for the start point and then the words, as before; at its first prompt it also takes, as AutoCAD's does:
 
 - **J** (Justify), or the justification typed straight away: **L**eft, **C**enter and **R**ight put the point at the start, middle or end of the first line's baseline; **M**iddle and **TL**, **TC**, **TR**, **ML**, **MC**, **MR**, **BL**, **BC**, **BR** put that point of the text's box on it (the text's **Anchor** in its properties).

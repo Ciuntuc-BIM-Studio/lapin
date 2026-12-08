@@ -17002,6 +17002,10 @@ export const TH: Record<string, string> = {
   "Depth measured from": "วัดความลึกจาก",
   "The wall's face (fits walls of any thickness)": "ผิวผนัง (ใช้ได้กับผนังทุกความหนา)",
   "The frame (a fixed overall depth)": "วงกบ (ความลึกรวมคงที่)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "สร้างช่องเปิดพื้น {made} ช่อง และปิด {closed} ช่อง สำหรับลิฟต์หรือบันไดเลื่อน {lifts} ตัว.",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "พื้นทุกแผ่นที่ปล่องผ่านเปิดอยู่แล้ว: พื้นที่วาดหลังลิฟต์จะถูกเปิดที่นี่.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "ไม่มีลิฟต์หรือบันไดเลื่อนที่จะเปิดพื้นให้: วางก่อนหนึ่งตัว (สถาปัตยกรรม → ลิฟต์).",
 };
 
 /** Phrases with a number or a name in them. */

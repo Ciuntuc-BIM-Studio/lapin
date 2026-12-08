@@ -459,8 +459,25 @@ public sealed record JoineryBox(string Role, Vec3 Min, Vec3 Max, IReadOnlyList<V
     /// <summary>A part that moves with a door leaf (frameless glass, its fittings and handles): a plan draws the leaf open by its swing, not this closed.</summary>
     public bool Leaf { get; init; }
 
+    /// <summary>
+    /// A part of a leaf or sash shown open on its hinges (GitHub #199): its shape as it stands closed, turned a quarter about
+    /// the hinge; <see cref="Min"/> and <see cref="Max"/> are then its bounds open. The body is built from the closed part,
+    /// turned (<see cref="JoineryTurn.At"/>), so an outline or a library profile (a knob, a rose) turns with its leaf.
+    /// </summary>
+    public JoineryTurn? Opened { get; init; }
+
     /// <summary>A part let into the floor under the door (a floor spring's box and its cover plate, topic #28): elevations draw it dashed, plans its cover plate seen.</summary>
     public bool Underfloor { get; init; }
+}
+
+/// <summary>
+/// A closed part turned open a quarter about the vertical through its hinge (<see cref="X"/>, <see cref="Y"/> in the type frame):
+/// clockwise seen from above for a leaf hinged on the left, anticlockwise on the right (GitHub #199).
+/// </summary>
+public sealed record JoineryTurn(JoineryBox Closed, double X, double Y, bool Left)
+{
+    /// <summary>A point of the closed part, (x, y) in the type frame, where it stands open.</summary>
+    public Vec2 At(double x, double y) => Left ? new(X + (y - Y), Y - (x - X)) : new(X - (y - Y), Y + (x - X));
 }
 
 /// <summary>
@@ -1355,23 +1372,29 @@ public static class Joinery
         if (slides)
         {
             double dx = (r.X1 - r.X0) * 0.85 * (left ? -1 : 1);
+            // An outline (a knob's rose and grip) slides with its box (GitHub #199); a library profile's member is set out from the box.
+            static List<Vec2>? Slid(IEnumerable<Vec2>? pts, double dx) => pts?.Select(q => new Vec2(q.X + dx, q.Y)).ToList();
             return panel.Select(b => b.Role == "frame" ? b : b with
             {
                 Min = new(b.Min.X + dx, b.Min.Y, b.Min.Z),
                 Max = new(b.Max.X + dx, b.Max.Y, b.Max.Z),
+                Profile = Slid(b.Profile, dx),
+                Holes = b.Holes?.Select(h => (IReadOnlyList<Vec2>)Slid(h, dx)!).ToList(),
             });
         }
         double hx = left ? r.X0 : r.X1, hy = y0;
-        Vec2 Rot(double x, double y) => left ? new(hx + (y - hy), hy - (x - hx)) : new(hx - (y - hy), hy + (x - hx));
         return panel.Select(b =>
         {
             if (b.Role == "frame") return b;
-            var p0 = Rot(b.Min.X, b.Min.Y);
-            var p1 = Rot(b.Max.X, b.Max.Y);
+            // The closed part, turned whole about the hinge when the body is built (GitHub #199); its bounds turned here.
+            var turn = new JoineryTurn(b, hx, hy, left);
+            var p0 = turn.At(b.Min.X, b.Min.Y);
+            var p1 = turn.At(b.Max.X, b.Max.Y);
             return b with
             {
                 Min = new(Math.Min(p0.X, p1.X), Math.Min(p0.Y, p1.Y), b.Min.Z),
                 Max = new(Math.Max(p0.X, p1.X), Math.Max(p0.Y, p1.Y), b.Max.Z),
+                Opened = turn,
             };
         });
     }

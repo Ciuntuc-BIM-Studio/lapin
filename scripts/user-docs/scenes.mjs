@@ -15101,15 +15101,15 @@ export const scenes = [
       };
       const click = async (x, y) => { const [px, py] = await at(x, y); await t.page.mouse.click(px, py); await t.wait(250); };
       const on = async () => (await t.nodes()).filter((n) => n.props?.viewId === paper);
-      // A leader note with its tool: the arrow on the east wall, then where the text goes, then its words.
-      const answers = t.page.listeners('dialog');
-      t.page.removeAllListeners('dialog');
-      t.page.once('dialog', (d) => void d.accept('Check this wall on site'));
+      // A leader note with its tool: the arrow on the east wall, then where the text goes, then its words in Lapin's box (in-app report #255).
       await t.tool('drafting.leaderNote');
       await click(210, 140);
       await click(232, 122);
+      const words = t.page.locator('.ask-box');
+      await words.waitFor({ timeout: 5000 });
+      await words.locator('textarea').first().fill('Check this wall on site');
+      await words.locator('.btn.primary').click();
       await t.wait(900);
-      for (const l of answers) t.page.on('dialog', l);
       t.expect((await on()).some((n) => n.props.predefinedType === 'TEXT' && Array.isArray(n.props.leader)), 'the leader note is drawn on the sheet\'s paper with its arrow');
       await t.keys('Escape');
       // A revision cloud round the front window: REVCLOUD, two corners.

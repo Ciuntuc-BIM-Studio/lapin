@@ -176,17 +176,27 @@ public static class JoinerySymbols
                 if (level <= PlanDetail.Medium && b.Role is "sash" or "board") continue;
                 // A louvre bank's blades (forum topic 408): drawn by the bank below, cut with their true section.
                 if (b.Role == "blade") continue;
-                // A jamb through a library profile (decision 417): its real outline.
-                if (b.Member is { Upright: true } jamb)
+                // A sash shown open (GitHub #199): cut as it stands closed, turned about its hinge.
+                if (b.Opened is { } turn)
                 {
-                    foreach (var loop in jamb.Outline.Holes.Prepend(jamb.Outline.Outer)) o.Add(new([.. loop.Select(q => { var (a, y) = jamb.On(b, q); return new Vec2(a, y); })], "cut", true));
+                    foreach (var st in CutStrokes(turn.Closed)) o.Add(st with { Pts = [.. st.Pts.Select(q => turn.At(q.X, q.Y))] });
                     continue;
                 }
-                // An outline (an arch, a round frame) is cut where the plane crosses it; the glass a line at medium.
-                foreach (var (x0, x1) in JoineryShapes.Spans(b, z))
-                    o.Add(level <= PlanDetail.Medium && b.Role == "glass" ? Line(new(x0, (b.Min.Y + b.Max.Y) / 2), new(x1, (b.Min.Y + b.Max.Y) / 2), "thin")
-                        : Rect(x0, b.Min.Y, x1, b.Max.Y, b.Role == "glass" ? "thin" : "cut"));
+                o.AddRange(CutStrokes(b));
             }
+        IEnumerable<JStroke> CutStrokes(JoineryBox b)
+        {
+            // A jamb through a library profile (decision 417): its real outline.
+            if (b.Member is { Upright: true } jamb)
+            {
+                foreach (var loop in jamb.Outline.Holes.Prepend(jamb.Outline.Outer)) yield return new([.. loop.Select(q => { var (a, y) = jamb.On(b, q); return new Vec2(a, y); })], "cut", true);
+                yield break;
+            }
+            // An outline (an arch, a round frame) is cut where the plane crosses it; the glass a line at medium.
+            foreach (var (x0, x1) in JoineryShapes.Spans(b, z))
+                yield return level <= PlanDetail.Medium && b.Role == "glass" ? Line(new(x0, (b.Min.Y + b.Max.Y) / 2), new(x1, (b.Min.Y + b.Max.Y) / 2), "thin")
+                    : Rect(x0, b.Min.Y, x1, b.Max.Y, b.Role == "glass" ? "thin" : "cut");
+        }
         // A louvre bank (forum topic 408, decision 1569): the blade the cut crosses (LOD 300), or the blades' sweep (LOD 200).
         if (level > PlanDetail.Coarse)
             foreach (var p in Joinery.Normalised(s).Where(p => LouvreBanks.Is(p.Operation))) o.AddRange(LouvreBanks.Plan(s, p, z, level));

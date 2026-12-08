@@ -10880,6 +10880,10 @@ export const LO: Record<string, string> = {
   "Depth measured from": "ຄວາມເລິກວັດຈາກ",
   "The wall's face (fits walls of any thickness)": "ໜ້າຝາ (ໃຊ້ໄດ້ກັບຝາທຸກຄວາມໜາ)",
   "The frame (a fixed overall depth)": "ວົງກົບ (ຄວາມເລິກລວມຄົງທີ່)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "ສ້າງຊ່ອງເປີດພື້ນ {made} ຊ່ອງ ແລະ ປິດ {closed} ຊ່ອງ ສຳລັບລິຟ ຫຼື ຂັ້ນໄດເລື່ອນ {lifts} ໜ່ວຍ.",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "ພື້ນທຸກແຜ່ນທີ່ປ່ອງຜ່ານໄດ້ເປີດແລ້ວ: ພື້ນທີ່ແຕ້ມຫຼັງລິຟຂອງມັນຈະຖືກເປີດຢູ່ນີ້.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "ບໍ່ມີລິຟ ຫຼື ຂັ້ນໄດເລື່ອນທີ່ຈະເປີດພື້ນໃຫ້: ວາງອັນໜຶ່ງກ່ອນ (ສະຖາປັດຕະຍະກຳ → ລິຟ).",
 };
 
 /** Phrases with a number or a name in them. */

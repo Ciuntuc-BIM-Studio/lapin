@@ -16970,6 +16970,10 @@ export const LT: Record<string, string> = {
   "Depth measured from": "Gylis matuojamas nuo",
   "The wall's face (fits walls of any thickness)": "Sienos paviršiaus (tinka bet kokio storio sienoms)",
   "The frame (a fixed overall depth)": "Rėmo (fiksuotas bendras gylis)",
+  // Shaft openings says what it did (forum topic 421, decision 1763).
+  "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "Padaryta {made} perdangos angų ir uždaryta {closed}, {lifts} liftui (-ams) ar eskalatoriui (-iams).",
+  "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Kiekviena perdanga, per kurią eina šachtos, jau atidaryta: po savo lifto nubraižyta perdanga atidaroma čia.",
+  "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Nėra lifto ar eskalatoriaus, kuriam atidaryti perdangas: pirmiausia padėkite vieną (Architektūra → Liftai).",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

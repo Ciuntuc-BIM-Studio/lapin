@@ -157,9 +157,14 @@ public sealed class TransportModule : ILapinModule
         // The floors' openings made again for every lift (or those asked): a floor drawn after its lift opens for it.
         r.Command("syncOpenings", "Shaft openings", (ctx, a) =>
         {
+            // What it did, said back (forum topic 421): the lifts and escalators seen, the openings made and those closed.
             var ids = Args.Ids(a).ToList();
-            foreach (var e in ctx.Model.OfClass(Class).Where(x => ids.Count == 0 || ids.Contains(x.Id)).ToList()) Sync(ctx, e.Id);
-            return null;
+            var lifts = ctx.Model.OfClass(Class).Where(x => ids.Count == 0 || ids.Contains(x.Id)).ToList();
+            if (lifts.Count == 0) throw new CommandException("There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).");
+            var before = lifts.SelectMany(e => OpeningsOf(ctx.Model, e.Id)).Select(o => o.Id).ToHashSet();
+            foreach (var e in lifts) Sync(ctx, e.Id);
+            var after = lifts.SelectMany(e => OpeningsOf(ctx.Model, e.Id)).Select(o => o.Id).ToHashSet();
+            return new JsonObject { ["lifts"] = lifts.Count, ["made"] = after.Count(x => !before.Contains(x)), ["closed"] = before.Count(x => !after.Contains(x)) };
         });
 
         // A project style from a lift as configured: {id, name, styleId? (an own style saved again: its lifts follow), style?, attrs?} → {styleId}.

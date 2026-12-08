@@ -69,7 +69,7 @@ Tubul stă pe inelul de bază pe placa de jos și deschide o gaură rotundă în
 
 ![Un lift în plan: puțul secționat, cabina cu crucea ei, contragreutatea și ușile de palier](shots/elevator-plan.webp)
 
-Puțul deschide fiecare placă prin care trece, cu un gol propriu în fiecare placă. Când muți, rotești sau copiezi liftul ori îi schimbi nivelurile, golurile îl urmează. O placă desenată după lift: **Arhitectură → Goluri de puț** o deschide.
+Puțul deschide fiecare placă prin care trece, cu un gol propriu în fiecare placă. Când muți, rotești sau copiezi liftul ori îi schimbi nivelurile, golurile îl urmează. O placă desenată după lift: **Arhitectură → Goluri de puț** o deschide și spune câte goluri a făcut (sau că toate plăcile sunt deja deschise). Deschide plăcile pentru lifturile și scările rulante deja puse; nu desenează singur un puț.
 
 Fiecare plan al unui nivel la care ajunge liftul îl desenează: pereții puțului secționați, cabina cu crucea pe diagonale, contragreutatea cu diagonala ei (pistonul unui lift hidraulic ca cerc), iar pe nivelurile unde oprește foile ușii de palier și ale ușii cabinei, întrerupt unde glisează când se deschid. Secțiunile și fațadele desenează tot puțul, groapa, capacul, camera mașinii, cabina la oprirea cea mai de jos și ușile de palier. În 3D cabina stă la oprirea cea mai de jos, cu ușile închise.
 
