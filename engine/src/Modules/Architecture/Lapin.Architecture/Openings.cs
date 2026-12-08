@@ -41,14 +41,26 @@ public static class Openings
     /// <see cref="Drop"/> (GitHub #149, <see cref="OpeningSills.ReachKey"/>): how far a door's or window's hole was taken down below
     /// its sill to the structure, the finished floor's height; it is in Sill, Height and FillOffset already, so the fill stands where it did.
     /// </remarks>
-    public readonly record struct Placed(Entity Opening, Entity? Fill, JoinerySpec? Spec, double Along, double Sill, double Width, double Height, JoineryShape? Shape = null, double FillOffset = 0, double SillBase = 0, double Drop = 0)
+    public readonly record struct Placed(Entity Opening, Entity? Fill, JoinerySpec? Spec, double Along, double Sill, double Width, double Height, JoineryShape? Shape = null, double FillOffset = 0, double SillBase = 0, double Drop = 0,
+        MonoblockCover? Cover = null)
     {
+        /// <summary>The top of what goes right through the wall: under a monoblock box the wall covers in front, the box's bottom.</summary>
+        public double ThroughTop => Sill + Height - (Cover?.BoxHeight ?? 0);
+
         /// <summary>Where the door or window stands, over the wall's base: the hole's sill, raised by its offset.</summary>
         public double FillSill => Sill + FillOffset;
 
         /// <summary>The door's or window's sill (a bare opening's) over what it is measured from: what architecture.moveOpening's sill is.</summary>
         public double OwnSill => (Fill != null ? FillSill : Sill) - SillBase;
     }
+
+    /// <summary>
+    /// The wall running on in front of a monoblock roller shutter's box (forum topic 388, decision 1624): over the opening's top
+    /// <see cref="BoxHeight"/> high, the hole stops <see cref="Depth"/> short of the outer face (the box's „Set into the reveal”),
+    /// so the outer layers (the finish, then the brick when the box sits deeper) close the recess; <see cref="OnMax"/>: that face is
+    /// the wall's left one (YMax), else its right one (YMin).
+    /// </summary>
+    public readonly record struct MonoblockCover(double BoxHeight, double Depth, bool OnMax);
 
     public static IEnumerable<Entity> Of(IModelView m, string wallId) => m.RelatedOf(wallId, IfcClass.RelVoidsElement).Where(o => o.Class == IfcClass.OpeningElement);
 
@@ -162,8 +174,11 @@ public static class Openings
         var offset = spec == null ? 0 : opening.Num(FillOffsetKey);
         // Its hole down to the structure (GitHub #149): the finished floor's height below the door, which stays on the floor.
         var drop = spec != null && OpeningSills.ReachesStructure(opening) ? Math.Clamp(sillBase, 0, Math.Max(0, sill)) : 0;
+        // The wall in front of a monoblock box set into the reveal (decision 1624): only where the opening grew by it.
+        var cover = spec != null && opening.NumOrNull(HoleHeightKey) == null && !JoineryShapes.Shaped(spec) && Sunshades.CoverOf(m, fill!) is { } c
+            && c.BoxHeight < height - 1e-6 ? c : (MonoblockCover?)null;
         return new Placed(opening, fill, spec, opening.Num("along"), sill - drop, width, height + drop, fill == null ? BareShape(opening) : spec?.Shape,
-            offset + drop, sillBase, drop);
+            offset + drop, sillBase, drop, cover);
     }
 
     /// <summary>The head kinds a bare opening takes (decision 253): "round" is the semicircle.</summary>
@@ -575,6 +590,23 @@ public static class Openings
         return o;
     }
 
+    /// <summary>How deep the wall stays in front of a monoblock box: its set-back, never the whole wall.</summary>
+    public static double CoverDepth(WallFrame f, MonoblockCover c) => Math.Clamp(c.Depth, 0, Math.Max(0, f.YMax - f.YMin - 0.01));
+
+    /// <summary>
+    /// What a plan cut through a monoblock box the wall covers in front finds of the hole (decision 1624): its footprint behind the
+    /// covering, across the box's width, its face side run on a little past the inner face; null when the cut is not in the box.
+    /// </summary>
+    public static List<Vec2>? CoverOutline(WallFrame f, Placed p, double cut)
+    {
+        if (p.Cover is not { } c || !(cut > p.ThroughTop && cut < p.Sill + p.Height) || CoverDepth(f, c) is not (> 1e-4 and var d)) return null;
+        var (x0, x1) = (p.Along - p.Width / 2, p.Along + p.Width / 2);
+        var (a, b) = c.OnMax ? (f.YMin - 0.05, f.YMax - d) : (f.YMin + d, f.YMax + 0.05);
+        var ring = new List<Vec2> { f.Start + f.Dir * x0 + f.Left * a, f.Start + f.Dir * x1 + f.Left * a, f.Start + f.Dir * x1 + f.Left * b, f.Start + f.Dir * x0 + f.Left * b };
+        if (Polygon2.SignedArea(ring) < 0) ring.Reverse();
+        return ring;
+    }
+
     /// <summary>The box an opening takes out of its wall, through the whole thickness and a little past it.</summary>
     /// <summary>A recess's outline in plan (decision 1103), anticlockwise, its corners on a face run on past it along their edge; null without one.</summary>
     public static List<Vec2>? RecessOutline(WallFrame f, Placed p)
@@ -618,6 +650,17 @@ public static class Openings
         if (RecessOutline(f, p) is { } recessRing) return Prism.ExtrudeFootprint(recessRing, f.Base + p.Sill, p.Height, "opening");
         // A face that is not parallel to the axis (decision 1480) moves across over the opening's width: the box goes past it all along.
         double x0 = p.Along - p.Width / 2, x1 = p.Along + p.Width / 2, y0 = f.YMin - 0.05 - Math.Abs(f.KMin) * p.Width / 2, y1 = f.YMax + 0.05 + Math.Abs(f.KMax) * p.Width / 2;
+        // Over a monoblock box set into the reveal (decision 1624): through the wall up to the box, then short of the outer face by
+        // its set-back, so the outer layers run on in front of the box; one stepped body, so the opening is one solid in IFC too.
+        if (p.Cover is { } cover && CoverDepth(f, cover) is var d && d > 1e-4)
+        {
+            var (zLow, zTop) = (p.ThroughTop, p.Sill + p.Height);
+            var stopY = cover.OnMax ? f.YMax - d : f.YMin + d;
+            var (backY, frontY) = cover.OnMax ? (y0, y1) : (y1, y0);
+            (double Y, double Z)[] section = [(backY, p.Sill), (frontY, p.Sill), (frontY, zLow), (stopY, zLow), (stopY, zTop), (backY, zTop)];
+            var profile = section.Select(q => f.At(x0, q.Y, q.Z)).ToList();
+            return Prism.Extrude(profile, null, f.At(x1, 0, 0) - f.At(x0, 0, 0), "opening");
+        }
         Vec2[] footprint = [(f.Start + f.Dir * x0 + f.Left * y0), (f.Start + f.Dir * x1 + f.Left * y0), (f.Start + f.Dir * x1 + f.Left * y1), (f.Start + f.Dir * x0 + f.Left * y1)];
         return Prism.ExtrudeFootprint(footprint, f.Base + p.Sill, p.Height, "opening");
     }

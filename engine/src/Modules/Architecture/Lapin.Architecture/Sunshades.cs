@@ -136,6 +136,8 @@ public static class Sunshades
             C("position", "Box", ["monoblock", "front", "reveal"]),
             L("boxHeight", "Box height", 0.08, 0.5), L("boxDepth", "Box depth", 0.06, 0.5), C("boxShape", "Box shape", ["rect", "rounded"], ("position", ["front"])),
             L("inset", "Set into the reveal", 0, 0.4, ("position", ["monoblock", "reveal"])),
+            // The wall's outer layers run on in front of a monoblock box set into the reveal, closing the recess (forum topic 388, decision 1624).
+            B("wallInFront", "Wall in front of the box", ("position", ["monoblock"])),
             L("railWidth", "Guide rail width", 0.01, 0.1), L("railDepth", "Guide rail depth", 0.012, 0.12),
             L("slatHeight", "Slat height", 0.02, 0.12), L("slatThickness", "Slat thickness", 0.005, 0.03), L("bottomSlat", "Bottom slat height", 0.02, 0.15),
             N("lowered", "Lowered (0–1)", 0, 1),
@@ -144,7 +146,7 @@ public static class Sunshades
             N("boxU", "Box U-value (W/m²K)", 0.05, 10), N("boxRw", "Box sound reduction Rw (dB)", 0, 80),
             M("material", "Curtain"), M("boxMaterial", "Box's material"), M("supportMaterial", "Guide rails' material"),
         ],
-            D(("position", "monoblock"), ("boxHeight", 0.2), ("boxDepth", 0.22), ("boxShape", "rect"), ("inset", 0.03), ("railWidth", 0.025), ("railDepth", 0.04),
+            D(("position", "monoblock"), ("boxHeight", 0.2), ("boxDepth", 0.22), ("boxShape", "rect"), ("inset", 0.03), ("wallInFront", true), ("railWidth", 0.025), ("railDepth", 0.04),
               ("slatHeight", 0.04), ("slatThickness", 0.012), ("bottomSlat", 0.05), ("lowered", 0.3), ("overhangLeft", 0.025), ("overhangRight", 0.025), ("height", 1.5),
               ("boxU", 0.85), ("boxRw", 40), ("material", "PVC white"), ("boxMaterial", "PVC white"), ("supportMaterial", "Aluminium grey"))),
     ];
@@ -170,6 +172,29 @@ public static class Sunshades
             if (s.Kind.Key == Shutter && s.Str("position") == "monoblock") h = Math.Max(h, s.Num("boxHeight"));
         }
         return h;
+    }
+
+    /// <summary>
+    /// What of the wall runs on in front of a monoblock roller shutter's box on a door or window (forum topic 388, decision 1624): the
+    /// box's height at the opening's top, the depth from the outer face it is set back by (its „Set into the reveal”), and whether
+    /// that face is the wall's left one (YMax); null when none is set back or its type says the wall stays open in front of it.
+    /// The box with the most height (the one the opening grows by, <see cref="BoxInWall"/>) decides.
+    /// </summary>
+    public static Openings.MonoblockCover? CoverOf(IModelView m, Entity fill)
+    {
+        Openings.MonoblockCover? best = null;
+        var top = 0.0;
+        foreach (var e in m.OfClass(Class))
+        {
+            if (e.Str("host") != fill.Id) continue;
+            var s = SpecOf(m, e);
+            if (s.Kind.Key != Shutter || s.Str("position") != "monoblock") continue;
+            var (bh, inset) = (s.Num("boxHeight"), s.Num("inset"));
+            if (bh <= top) continue;
+            top = bh;
+            best = inset > 1e-4 && s.Bool("wallInFront") ? new Openings.MonoblockCover(bh, inset, fill.Bool("flipSide") ^ e.Bool("flip")) : null;
+        }
+        return best;
     }
 
     /// <summary>The roller shutter on a door or window, if any (the first).</summary>
@@ -1009,7 +1034,7 @@ public static class Sunshades
         });
 
         // A sunshade: {typeId? | kind? | style?} and where — {hostId} (a door or window), {wallId, x1, y1, x2, y2, z?} (along a wall),
-        // or {storeyId, x1, y1, x2, y2, z?} (free on a facade line, out to its right); flip? to the other face. → {id}.
+        // or {storeyId, x1, y1, x2, y2, z?} (free on a facade line, out to its right); flip? to the other face; projection?, lowered?: its own. → {id}.
         r.Command("addSunshade", "Sunshade", (ctx, a) =>
         {
             var type = TypeFor(ctx, (string?)a["typeId"], (string?)a["kind"], (string?)a["style"]);
@@ -1057,6 +1082,9 @@ public static class Sunshades
                 if (Json.Number(a["z"]) is { } z) attrs["z"] = z;
             }
             if (a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip) attrs["flip"] = true;
+            // Its own values set before it is placed (GitHub #198, decision 1621): a projection, how far it is lowered.
+            if (Json.Number(a["projection"]) is { } pr) attrs["projection"] = pr >= 0.05 && pr <= 8 ? pr : throw new CommandException("A projection runs from 50 mm to 8 m.");
+            if (Json.Number(a["lowered"]) is { } lw) attrs["lowered"] = lw >= 0 && lw <= 1 ? lw : throw new CommandException("Lowered runs from 0 (up) to 1 (down).");
             var added = Add(ctx, storey, type, attrs);
             CheckBoxFits(ctx, added.Id);
             return new JsonObject { ["id"] = added.Id };
