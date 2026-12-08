@@ -322,6 +322,9 @@ function tools(page, url, folder, lang) {
     async fresh() {
       await t.start();
       await page.getByRole('button', { name: /new project/i }).first().click();
+      // The last scene's unsaved project: Lapin asks in its own box (decision 1820), answered as the browser's confirm was.
+      await page.waitForSelector('.plan-svg, .ask-box', { timeout: 30_000 });
+      if (await page.locator('.ask-box').count() > 0) await page.locator('.ask-box .btn.primary').click();
       await page.waitForSelector('.plan-svg', { timeout: 30_000 });
       await t.wait(600);
     },
