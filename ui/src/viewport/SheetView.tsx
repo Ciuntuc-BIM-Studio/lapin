@@ -49,6 +49,7 @@ import { currentNavStyle } from '../app/navStyleStore';
 import { modsOf, pansIn2d, wheelFactor } from '../app/navStyle';
 import { boxShape, insertedNode, movedNode, removedNode, shapeOf, sideMiddles, type Pt } from './viewportShape';
 import { titleArgs, titleTurn, titleTurnGrip } from './viewportTitle';
+import { turnItems } from './elementViewTurn';
 import { PX_PER_MM, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelZoom, type ZoomHost } from './zoom';
 
 interface Vp {
@@ -397,7 +398,7 @@ export function SheetView() {
             { label: vp.title.shown ? 'Hide the title' : 'Show the title', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, shown: !vp.title!.shown }) },
             ...(vp.title.moved && vp.title.shown ? [{ label: 'Title back in its place', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, reset: true }) }] : []),
           ] : [];
-          openContextMenu(e.clientX, e.clientY, [...titleItems, ...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
+          openContextMenu(e.clientX, e.clientY, [...titleItems, ...turnItems(vp.viewId, nodes.get(vp.viewId)), ...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
             label: placeAgainLabel(scale),
             onSelect: () => {
               setActive(vp.id);

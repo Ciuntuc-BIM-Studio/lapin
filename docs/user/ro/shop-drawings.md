@@ -44,6 +44,14 @@ Alegerile pornesc de la regulă, așa că de cele mai multe ori poți apăsa **C
 
 Vederile sunt vederi obișnuite pe o planșă obișnuită: mută-le, schimbă-le scara, completează cartușul. Vederile **arată doar elementul lor**: restul modelului nu se desenează în spatele lui.
 
+### Întoarce o vedere
+
+O vedere a piesei (nu cea izometrică) se poate întoarce pe hârtie, de exemplu ca o bară lungă să stea în picioare. Deschide vederea și apasă săgeata de rotire din bara ei, sau clic dreapta pe vedere pe planșă, și alege **Întoarce vederea 90° în sens antiorar**, **Întoarce vederea 90° în sens orar**, **Întoarce vederea 180°** sau **Întoarce vederea cu un unghi…**; **Vedere neîntoarsă** o pune înapoi. Cu vederea deschisă, comanda **PLAN** cere și ea unghiul. Vederea se întoarce pe ecran, pe planșă, în PDF și în DXF, cu cotele ei, iar planșa se așază din nou în jurul ei. Întoarcerea rămâne când actualizezi desenul.
+
+### Marcatorii secțiunilor
+
+Secțiunile pe care le face un desen sunt marcate doar în vederile desenului, niciodată pe planurile proiectului. Ca să arăți una și în altă parte, selecteaz-o și pune **Marcator arătat în** pe **all** în proprietățile ei.
+
 ## Bare metalice: găuri, degajări și capete tăiate
 
 O bară metalică (o bară, sau o grindă ori un stâlp din profil metalic) se desenează după regula **Steel member**: vederile din față și de sus, o izometrie, și **elementele** ei cotate. O placă metalică se desenează după regula **Steel plate**: fața și muchia ei.

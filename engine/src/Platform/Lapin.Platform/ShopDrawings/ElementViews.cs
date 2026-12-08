@@ -40,6 +40,12 @@ public static class ElementViews
     /// </summary>
     public const string AxesKey = "axes";
     public static readonly string[] AxesModes = ["element", "ucs"];
+    /// <summary>
+    /// How far an element view's drawing is turned on the paper (in-app report 244, decision 1630): <c>of.turn</c>, degrees
+    /// anticlockwise about the way it looks, in (−180°, 180°], absent when it is not. The view's own right and up turn with it, so
+    /// the screen, its sheet, the PDF, the DXF and its dimensions all draw it turned; the iso is not turned.
+    /// </summary>
+    public const string TurnKey = "turn";
     public static readonly string[] Ortho = ["front", "back", "top", "bottom", "left", "right"];
     public static readonly string[] SectionRoles = ["section:x", "section:y", "section:z"];
     public const string Iso = "iso";
@@ -70,6 +76,29 @@ public static class ElementViews
     public static string ContextOf(Entity view) => view.Str(ContextKey) == "faded" ? "faded" : "none";
 
     static JsonObject Of(Entity view) => (JsonObject)view.Attrs[Key]!;
+
+    /// <summary>The turn (degrees anticlockwise) an element view's drawing takes: its <c>of.turn</c>, 0 when it has none or is an iso.</summary>
+    public static double TurnOf(Entity view) => Is(view) && RoleOf(view) != Iso ? TurnOf(Of(view)) : 0;
+
+    static double TurnOf(JsonObject of) => Json.Number(of[TurnKey]) is { } t && double.IsFinite(t) ? Turning.Normalize(t) : 0;
+
+    /// <summary>An angle kept as a turn: normalized to (−180°, 180°], rounded; null when it is (about) none.</summary>
+    public static double? TurnValue(double deg)
+    {
+        var t = Math.Round(Turning.Normalize(deg), 9);
+        return Math.Abs(t) < 1e-9 ? null : t;
+    }
+
+    /// <summary>A drawing's right and up turned anticlockwise by <paramref name="deg"/> degrees about the way it looks.</summary>
+    public static (Vec3 Right, Vec3 Up) Turned(Vec3 right, Vec3 up, double deg)
+    {
+        if (Math.Abs(deg) < 1e-12) return (right, up);
+        var (c, s) = (Math.Cos(deg * Math.PI / 180), Math.Sin(deg * Math.PI / 180));
+        // A point at (x, y) on the drawing goes to (x c − y s, x s + y c): its new right and up in the frame.
+        static double Snap(double v) => Math.Abs(v) < 1e-12 ? 0 : Math.Abs(v - 1) < 1e-12 ? 1 : Math.Abs(v + 1) < 1e-12 ? -1 : v;
+        Vec3 S(Vec3 v) => new(Snap(v.X), Snap(v.Y), Snap(v.Z));
+        return (S(right * c - up * s), S(right * s + up * c));
+    }
 
     /// <summary>The element's frame as the view sees it: its box round the element's parts the view gathered (else its geometry's).</summary>
     public static ElementFrame? FrameOf(IModelView m, IServices? services, Entity view, IReadOnlyList<DrawPart> parts)
@@ -135,6 +164,7 @@ public static class ElementViews
     {
         var flip = of["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var fl) && fl;
         var (r, u, d) = Axes(role, flip);
+        (r, u) = Turned(r, u, TurnOf(of));
         var margin = Json.Number(of["margin"]) is { } mg && mg >= 0 ? mg : DefaultMargin;
         var c = f.Centre;
         var half = (f.Max - f.Min) * 0.5;
@@ -162,10 +192,11 @@ public static class ElementViews
         return (frame, depth, (-hr - margin, hr + margin), (-hu - margin, hu + margin));
     }
 
-    /// <summary>How large a role's drawing of the frame's box is (m): along the drawing's right and up.</summary>
-    public static (double W, double H) Size(ElementFrame f, string role)
+    /// <summary>How large a role's drawing of the frame's box is (m): along the drawing's right and up, turned by <paramref name="turn"/> degrees.</summary>
+    public static (double W, double H) Size(ElementFrame f, string role, double turn = 0)
     {
-        var (r, u, _) = Axes(role);
+        var (r0, u0, _) = Axes(role);
+        var (r, u) = Turned(r0, u0, turn);
         var d = f.Max - f.Min;
         double Along(Vec3 a) => Math.Abs(a.X) * d.X + Math.Abs(a.Y) * d.Y + Math.Abs(a.Z) * d.Z;
         return (Along(r), Along(u));
@@ -235,6 +266,7 @@ public static class ElementViews
         if (a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip) of["flip"] = true;
         if (Json.Number(a["margin"]) is { } mg) of["margin"] = mg >= 0 && mg <= 20 ? mg : throw new CommandException("The margin is between 0 and 20 m.");
         if (Json.Number(a["depth"]) is { } dp && dp > 0) of["depth"] = dp;
+        if (role != Iso && Json.Number(a[TurnKey]) is { } turn && TurnValue(turn) is { } kept) of[TurnKey] = kept;
         if ((string?)a[AxesKey] is { } ax)
         {
             if (!AxesModes.Contains(ax)) throw new CommandException("A view is taken in the element's own axes (element) or the project's UCS (ucs).");

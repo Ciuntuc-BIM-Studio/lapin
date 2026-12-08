@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
-import { FileText, Maximize } from 'lucide-react';
+import { FileText, Maximize, RotateCw } from 'lucide-react';
 import { select, setTool, useUi } from '../app/store';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
@@ -67,6 +67,7 @@ import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, useLi
 import { actualScale, boundsOf, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type View2, type ZoomHost } from './zoom';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { KeyPlan } from './KeyPlan';
+import { elementViewTurn, turnableElementView, turnItems } from './elementViewTurn';
 import { isPaperView, openSheetOf, sheetOfPaper } from './paperView';
 import { insetUnder as insetUnderMarks, PLACES_INSETS } from './insetMap';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
@@ -438,6 +439,11 @@ export function DrawingView() {
         {!paperSheet && node?.props.kind !== 'paper' && <ScalePicker viewId={id} scale={drawing?.scale ?? Number(node?.props.scale ?? 100)} />}
         {!paperSheet && node?.props.kind !== 'plane' && node?.props.kind !== 'paper' && <StructurePicker viewId={id} kind={typeof node?.props.kind === 'string' ? node.props.kind : null} />}
         <ScaleChip pxPerMetre={v.scale} scale={drawing?.scale ?? 100} onActual={host.actual} />
+        {id && turnableElementView(node) && (
+          <button type="button" className={`icon${Math.abs(elementViewTurn(node)) > 1e-9 ? ' on' : ''}`} data-testid="element-view-turn"
+            title="Turn view: turn this shop drawing view on screen and on its sheet"
+            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openContextMenu(r.left, r.bottom + 4, turnItems(id, node)); }}><RotateCw size={14} /></button>
+        )}
         <button type="button" className="icon" title="Fit (ZE)" onClick={fit}><Maximize size={14} /></button>
       </div>
       {!paperSheet && node?.props.kind !== 'paper' && <KeyPlan mode="drawing" viewId={id} />}

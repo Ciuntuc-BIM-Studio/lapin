@@ -74,6 +74,17 @@ export const TH: Record<string, string> = {
   "Hide the marker in every view": "ซ่อนเครื่องหมายในทุกมุมมอง",
   "Show the marker in every view": "แสดงเครื่องหมายในทุกมุมมอง",
   "Marker shown in": "เครื่องหมายแสดงใน",
+  // A shop drawing's view turned on the paper (in-app report 244, decision 1630).
+  "Turn view": "หมุนมุมมอง",
+  "Turn view 90° anticlockwise": "หมุนมุมมอง 90° ทวนเข็มนาฬิกา",
+  "Turn view 90° clockwise": "หมุนมุมมอง 90° ตามเข็มนาฬิกา",
+  "Turn view 180°": "หมุนมุมมอง 180°",
+  "Turn view by an angle…": "หมุนมุมมองตามมุม…",
+  "View not turned": "มุมมองไม่ได้หมุน",
+  "Turn (° anticlockwise)": "การหมุน (° ทวนเข็มนาฬิกา)",
+  "Turn view: turn this shop drawing view on screen and on its sheet": "หมุนมุมมอง: หมุนมุมมองแบบช็อปดรอว์อิ้งนี้บนหน้าจอและบนแผ่นงาน",
+  "Turn the view by (degrees anticlockwise; 90, -90, 180)": "หมุนมุมมองเป็น (องศาทวนเข็มนาฬิกา; 90, -90, 180)",
+  "View turned.": "หมุนมุมมองแล้ว.",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
   // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "รายการชิ้นส่วน",

@@ -76,6 +76,17 @@ export const RU: Record<string, string> = {
   "Hide the marker in every view": "Скрыть маркер во всех видах",
   "Show the marker in every view": "Показывать маркер во всех видах",
   "Marker shown in": "Маркер показан в",
+  // A shop drawing's view turned on the paper (in-app report 244, decision 1630).
+  "Turn view": "Повернуть вид",
+  "Turn view 90° anticlockwise": "Повернуть вид на 90° против часовой стрелки",
+  "Turn view 90° clockwise": "Повернуть вид на 90° по часовой стрелке",
+  "Turn view 180°": "Повернуть вид на 180°",
+  "Turn view by an angle…": "Повернуть вид на угол…",
+  "View not turned": "Вид не повёрнут",
+  "Turn (° anticlockwise)": "Поворот (° против часовой стрелки)",
+  "Turn view: turn this shop drawing view on screen and on its sheet": "Повернуть вид: повернуть этот вид рабочего чертежа на экране и на его листе",
+  "Turn the view by (degrees anticlockwise; 90, -90, 180)": "Повернуть вид на (градусы против часовой стрелки; 90, -90, 180)",
+  "View turned.": "Вид повёрнут.",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
   // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Список деталей",

@@ -76,6 +76,17 @@ export const ZH: Record<string, string> = {
   "Hide the marker in every view": "在所有视图中隐藏标记",
   "Show the marker in every view": "在所有视图中显示标记",
   "Marker shown in": "标记显示于",
+  // A shop drawing's view turned on the paper (in-app report 244, decision 1630).
+  "Turn view": "旋转视图",
+  "Turn view 90° anticlockwise": "将视图逆时针旋转 90°",
+  "Turn view 90° clockwise": "将视图顺时针旋转 90°",
+  "Turn view 180°": "将视图旋转 180°",
+  "Turn view by an angle…": "按角度旋转视图…",
+  "View not turned": "视图未旋转",
+  "Turn (° anticlockwise)": "旋转（逆时针 °）",
+  "Turn view: turn this shop drawing view on screen and on its sheet": "旋转视图：在屏幕和图纸上旋转此加工图视图",
+  "Turn the view by (degrees anticlockwise; 90, -90, 180)": "视图旋转角度（逆时针度数；90、-90、180）",
+  "View turned.": "视图已旋转。",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
   // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "零件清单",
