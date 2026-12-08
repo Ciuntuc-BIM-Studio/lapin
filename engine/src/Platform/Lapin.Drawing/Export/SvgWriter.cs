@@ -117,6 +117,14 @@ public static class SvgWriter
         o.Append("</g>");
     }
 
+    /// <summary>A text's font-family: an installed font it prints in first (decision 1601), then Helvetica's or Times' stand-ins.</summary>
+    static string Family(PenText t)
+    {
+        var printed = Fonts.InstalledFonts.Printed(t.Font, t.Bold, t.Italic);
+        if (t.Font == "times") return "Times New Roman,Times,serif";
+        return Fonts.InstalledFonts.IsBuiltin(printed) ? "Helvetica,Arial,sans-serif" : $"'{Escape(printed.Replace("'", ""))}',Helvetica,Arial,sans-serif";
+    }
+
     static void Text(StringBuilder o, PenText t)
     {
         // The cap height is the text's height (paper mm): Helvetica's is 0.718 em, as the PDF sets it.
@@ -130,7 +138,7 @@ public static class SvgWriter
             at = new Vec2(at.X + Math.Sin(rad) * t.Height / 2, at.Y + Math.Cos(rad) * t.Height / 2);
         }
         o.Append("<text x=\"").Append(F(at.X)).Append("\" y=\"").Append(F(at.Y)).Append("\" font-size=\"").Append(F(size))
-         .Append("\" font-family=\"").Append(t.Font == "times" ? "Times New Roman,Times,serif" : "Helvetica,Arial,sans-serif").Append('"');
+         .Append("\" font-family=\"").Append(Family(t)).Append('"');
         if (anchor != "start") o.Append(" text-anchor=\"").Append(anchor).Append('"');
         if (t.Bold) o.Append(" font-weight=\"bold\"");
         // Italic: the same lean as the PDF's (12°).

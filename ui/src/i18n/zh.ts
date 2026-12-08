@@ -47,6 +47,12 @@ export const ZH: Record<string, string> = {
   "Changes not saved yet: Save type keeps them.": "更改尚未保存：“保存类型”会保留它们。",
   "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "高于墙底或楼层地面；留空：外挑的为 2.4 m，否则为 0.9 m",
   "The sunshade tools put this type down from now on": "遮阳工具从现在起放置此类型",
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "Lapin 的 sans、serif 或 mono（均以 Lapin Sans 打印），或本机已安装字体的名称，嵌入 PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "字体：sans、serif 和 mono 是 Lapin 自带字体（均以 Lapin Sans 打印）。输入或选择本机已安装的字体，即可在屏幕上、PDF 中（仅嵌入用到的字符）和 DXF 中（字体名称）使用。本机没有的字体，或许可不允许嵌入的字体，将以 Lapin Sans 打印。",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "本机未安装此字体：此处文字以 Lapin Sans 打印。请安装该字体或选择其他字体。",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "此字体的许可不允许嵌入 PDF：文字以 Lapin Sans 打印。",
+  "not embeddable": "不可嵌入",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "百叶（可调）",
   "Fixed louvre": "固定百叶",

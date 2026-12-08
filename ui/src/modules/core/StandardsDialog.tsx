@@ -11,7 +11,7 @@ import { ColourField } from '../../shell/ColourField';
 import { clearStandardsTab, standardsFocus, standardsTab } from './standardsTab';
 import { openMaterialStandards } from './materialStandardsOpen';
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { PendingDialog } from './PendingDialog';
@@ -38,11 +38,17 @@ import { parseScaleText, scaleText, type Unit } from '../../engine/unitsStore';
 import { openingFormat } from './openingFormat';
 import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg } from './drawingOptions';
 import { DEFAULT_KEY_FORMAT, isKeyFormat, keyFormatArg, writeKey } from './materialKeys';
-import { LANGUAGES } from '../../i18n';
+import { LANGUAGES, t as tr } from '../../i18n';
 
 type Entry = Record<string, string | number | boolean | null | undefined> & { id: string; name: string };
+/** The fonts installed here and what becomes of each font the text styles name (engine's standards.fonts, decision 1601). */
+type FontList = { installed: { family: string; embeddable: boolean; styles: string[] }[]; used: { family: string; status: 'installed' | 'restricted' | 'missing' }[] };
+const fontStatus = (fonts: FontList | null, font: string) => fonts?.used.find((u) => u.family.toLowerCase() === font.trim().toLowerCase())?.status ?? null;
+const FONT_HELP = "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.";
+const FONT_MISSING = 'This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.';
+const FONT_RESTRICTED = 'The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.';
 type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; scales?: number[]; scaleChoices?: number[]; areaUnit?: string; volumeUnit?: string; areaUnitShown?: string; volumeUnitShown?: string; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
-type Col = { key: string; label: string; title?: string; kind: 'text' | 'mm' | 'number' | 'decimals' | 'bool' | 'color' | 'choice' | 'style' | 'group'; choices?: string[]; lineType?: boolean; labels?: Record<string, string> };
+type Col = { key: string; label: string; title?: string; kind: 'text' | 'mm' | 'number' | 'decimals' | 'bool' | 'color' | 'choice' | 'style' | 'group' | 'font'; choices?: string[]; lineType?: boolean; labels?: Record<string, string> };
 type Tab = { id: 'text' | 'dim' | 'axis' | 'tag' | 'layer'; label: string; list: keyof Book; cols: Col[]; fresh: Record<string, unknown> };
 
 /** How a dimension writes an opening's height under its line (decision 338; one line and custom: forum topic 229). */
@@ -80,7 +86,7 @@ const NULLABLE = new Set(['textLeader', 'extFixed', 'extWeight', 'dimLineWeight'
 const CLEARABLE = new Set(['extColor', 'dimLineColor', 'textColor']);
 const TABS: Tab[] = [
   { id: 'text', label: 'Text', list: 'textStyles', fresh: { name: 'Text', height: 2.5 }, cols: [
-    { key: 'name', label: 'Name', kind: 'text' }, { key: 'height', label: 'Height mm', kind: 'mm' }, { key: 'font', label: 'Font', kind: 'choice', choices: ['sans', 'serif', 'mono'] },
+    { key: 'name', label: 'Name', kind: 'text' }, { key: 'height', label: 'Height mm', kind: 'mm' }, { key: 'font', label: 'Font', title: "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF", kind: 'font' },
     { key: 'bold', label: 'B', kind: 'bool' }, { key: 'italic', label: 'I', kind: 'bool' }, { key: 'color', label: 'Colour', kind: 'color' }] },
   { id: 'dim', label: 'Dimensions', list: 'dimStyles', fresh: { name: 'Dimension' }, cols: [
     { key: 'name', label: 'Name', kind: 'text' }, { key: 'textStyle', label: 'Text', kind: 'style' }, { key: 'arrow', label: 'Arrow', kind: 'choice', choices: ['tick', 'arrow', 'dot', 'none'] },
@@ -207,6 +213,13 @@ export function StandardsDialog() {
     void query<{ sillFrom?: string }>('architecture.openingDefaults').then((d) => { if (live && d) setOpeningSillFrom(d.sillFrom === 'finished' ? 'finished' : 'structural'); }).catch(() => undefined);
     return () => { live = false; };
   }, []);
+  // The fonts installed on this computer and what becomes of the ones the text styles name (decision 1601).
+  const [fonts, setFonts] = useState<FontList | null>(null);
+  useEffect(() => {
+    let live = true;
+    void query<FontList>('standards.fonts').then((f) => { if (live && f) setFonts(f); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [nodes]);
   useEffect(() => {
     let live = true;
     void query<{ id: string; name: string }[]>('standards.tagPresets').then((p) => { if (live && Array.isArray(p)) setPresets(p); }).catch(() => undefined);
@@ -245,6 +258,16 @@ export function StandardsDialog() {
         const unset = isLine && (tab.id === 'layer' || c.lineType === true);
         const names = isLine ? withCurrent(lineTypeNames(lineTypes, c.choices), String(v ?? '') || null).filter((x) => !(unset && x === 'continuous')) : c.choices!;
         return <select value={String(v ?? (c.key === 'extSuppress' ? 'none' : ''))} onChange={(ev) => put(c.lineType && !ev.target.value ? null : ev.target.value)}>{unset && <option value="">continuous</option>}{names.map((x) => <option key={x} value={x}>{c.labels?.[x] ?? CHOICE_LABELS[x] ?? x}</option>)}</select>;
+      }
+      // Lapin's three, or an installed font typed or picked from the list (decision 1601); one missing here or kept out of a PDF by its licence is flagged.
+      case 'font': {
+        const status = fontStatus(fonts, String(v ?? ''));
+        return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <input list="standards-fonts" key={`${e.id}font${v}`} defaultValue={String(v ?? 'sans')} data-field="text-font" spellCheck={false} style={{ width: '12em' }}
+            onKeyDown={(ev) => { if (ev.key === 'Enter') ev.currentTarget.blur(); }}
+            onBlur={(ev) => { const t = ev.target.value.trim(); if (!t) ev.target.value = String(v ?? 'sans'); else if (t !== String(v ?? '')) put(t); }} />
+          {(status === 'missing' || status === 'restricted') && <span className="warn" data-field="text-font-warning" title={status === 'missing' ? FONT_MISSING : FONT_RESTRICTED}><AlertTriangle size={12} /></span>}
+        </span>;
       }
       case 'style': return <select value={String(v ?? 'standard')} onChange={(ev) => put(ev.target.value)}>{book.textStyles.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>;
       case 'group': return <select value={String(v ?? '')} onChange={(ev) => put(ev.target.value || null)}><option value="">—</option>{book.layerGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>;
@@ -491,6 +514,11 @@ export function StandardsDialog() {
           {tab.id === 'tag' && <p className="muted small" data-tag-build-help>{TAG_BUILD_HELP}</p>}
           {tab.id === 'tag' && <p className="muted small">{BUILDUP_HELP}</p>}
           {tab.id === 'layer' && <p className="muted small" data-layer-help>{LAYER_HELP}</p>}
+          {tab.id === 'text' && <p className="muted small" data-font-help>{FONT_HELP}</p>}
+          {tab.id === 'text' && <datalist id="standards-fonts">
+            {['sans', 'serif', 'mono'].map((f) => <option key={f} value={f} />)}
+            {(fonts?.installed ?? []).map((f) => <option key={f.family} value={f.family} data-no-i18n>{f.embeddable ? f.family : `${f.family} (${tr('not embeddable')})`}</option>)}
+          </datalist>}
           {tab.id === 'tag' && systems.length > 0 && <p className="muted small">{'A tag may also read the classification: {classification.code}, {classification.title} or a system\'s own code, {classification.<System>}; the + Classification… list adds one.'}</p>}
           <div className="row">
             <button type="button" className="btn" onClick={() => set({ ...tab.fresh, name: `${tab.fresh.name} ${rows.length + 1}` })}><Plus size={14} />New</button>

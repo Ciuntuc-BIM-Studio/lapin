@@ -49,17 +49,21 @@ public static class PdfWriter
             if (k < 0) { alphas.Add(a); k = alphas.Count - 1; }
             return k;
         }
-        var streams = pages.Select(p => Deflate(Encoding.Latin1.GetBytes(Content(p, Picture, Alpha)))).ToList();
-        // The faces the texts use, each embedded once.
-        var faces = pages.SelectMany(p => p.Pens).SelectMany(pen => pen.Texts).Select(t => PdfEmbeddedFont.Face(t.Font == "times", t.Bold)).Distinct().Order().ToList();
-        return File(pages, streams, pictures, alphas, info, faces);
+        var own = new PdfOwnFonts();
+        var streams = pages.Select(p => Deflate(Encoding.Latin1.GetBytes(Content(p, Picture, Alpha, own)))).ToList();
+        // The faces the texts use, each embedded once: Lapin's, for the texts in Lapin's fonts and for the letters an installed
+        // font a text is written in lacks (decision 1601).
+        var faces = pages.SelectMany(p => p.Pens).SelectMany(pen => pen.Texts)
+            .Where(t => Fonts.InstalledFonts.Resolve(t.Font, t.Bold, t.Italic) is not { } f || t.Text.Any(ch => f.Glyph(ch) == 0))
+            .Select(t => PdfEmbeddedFont.Face(t.Font == "times", t.Bold)).Distinct().Order().ToList();
+        return File(pages, streams, pictures, alphas, info, faces, own);
     }
 
     static string F(double v) => double.IsFinite(v) ? v.ToString("0.###", CultureInfo.InvariantCulture) : "0";
 
     static (double R, double G, double B) Rgb(string? css) => HexColor.Unit(css);
 
-    static string Content(PaperPage page, Func<string, int?> picture, Func<double, int> alpha)
+    static string Content(PaperPage page, Func<string, int?> picture, Func<double, int> alpha, PdfOwnFonts own)
     {
         // Paper y runs down; PDF's runs up.
         string X(double mm) => F(mm * Pt);
@@ -122,15 +126,16 @@ public static class PdfWriter
                 var seeText = HexColor.Alpha(pen.Stroke);
                 if (seeText < 0.999) c.Append("q /GS").Append(alpha(seeText)).Append(" gs\n");
                 c.Append("[] 0 d ").Append(F(r)).Append(' ').Append(F(g)).Append(' ').Append(F(b)).Append(" rg\n");
-                foreach (var t in pen.Texts) Text(c, t, X, Y);
+                foreach (var t in pen.Texts) Text(c, t, X, Y, own);
                 if (seeText < 0.999) c.Append("Q\n");
             }
         }
         return c.ToString();
     }
 
-    static void Text(StringBuilder c, PenText t, Func<double, string> X, Func<double, string> Y)
+    static void Text(StringBuilder c, PenText t, Func<double, string> X, Func<double, string> Y, PdfOwnFonts ownFonts)
     {
+        if (Fonts.InstalledFonts.Resolve(t.Font, t.Bold, t.Italic) is { } own) { OwnText(c, t, X, Y, own, ownFonts); return; }
         // The cap height is the text's height (paper mm): Helvetica's is 0.718 em.
         var size = t.Height / TextMeasure.CapHeight;
         var times = t.Font == "times";
@@ -158,6 +163,52 @@ public static class PdfWriter
             if (i > 0) c.Append(" /").Append(FontOf(runs[i].Script)).Append(' ').Append(F(size * Pt)).Append(" Tf");
             c.Append(' ').Append(runs[i].Script == Script.Extra ? PdfEmbeddedFont.Get(face).Encode(runs[i].Text) : "(" + Encode(runs[i].Text) + ")").Append(" Tj");
         }
+        c.Append(" ET\n");
+    }
+
+    /// <summary>
+    /// A text in an installed font (decision 1601): the letters the font draws by their glyph ids in it, the others in Lapin
+    /// Sans as any text (their widths Helvetica's, as the layout measured them); slanted for italic only when the face found
+    /// is upright.
+    /// </summary>
+    static void OwnText(StringBuilder c, PenText t, Func<double, string> X, Func<double, string> Y, Fonts.OpenTypeFont own, PdfOwnFonts ownFonts)
+    {
+        var size = F(t.Height / TextMeasure.CapHeight * Pt);
+        var width = TextMeasure.Width(t.Text, t.Height, t.Font, t.Bold, t.Italic);
+        var rad = t.Angle * Math.PI / 180;
+        double cos = Math.Cos(rad), sin = Math.Sin(rad);
+        var ox = t.Anchor switch { "middle" => -width / 2, "end" => -width, _ => 0 };
+        var oy = t.Baseline == "middle" ? -t.Height / 2 : 0;
+        var x = t.At.X + ox * cos - oy * sin;
+        var y = t.At.Y - (ox * sin + oy * cos);
+        var k = t.Italic && !own.Face.Italic ? Math.Tan(12 * Math.PI / 180) : 0;
+        c.Append("BT ").Append(F(cos)).Append(' ').Append(F(sin)).Append(' ').Append(F(k * cos - sin)).Append(' ').Append(F(k * sin + cos)).Append(' ')
+         .Append(X(x)).Append(' ').Append(Y(y)).Append(" Tm");
+        var face = PdfEmbeddedFont.Face(false, t.Bold);
+        var b = new StringBuilder();
+        bool? drawn = null;
+        void Flush()
+        {
+            if (b.Length == 0) return;
+            if (drawn == true)
+            {
+                var (res, hex) = ownFonts.Encode(own, b.ToString());
+                c.Append(" /").Append(res).Append(' ').Append(size).Append(" Tf ").Append(hex).Append(" Tj");
+            }
+            else
+                foreach (var (run, script) in Runs(b.ToString()))
+                    c.Append(" /F").Append(script == Script.Extra ? 6 + face : 1 + face).Append(' ').Append(size).Append(" Tf ")
+                     .Append(script == Script.Extra ? PdfEmbeddedFont.Get(face).Encode(run) : "(" + Encode(run) + ")").Append(" Tj");
+            b.Clear();
+        }
+        foreach (var ch in t.Text)
+        {
+            var has = own.Glyph(ch) > 0;
+            if (drawn != has) Flush();
+            drawn = has;
+            b.Append(ch);
+        }
+        Flush();
         c.Append(" ET\n");
     }
 
@@ -233,7 +284,7 @@ public static class PdfWriter
     /// <summary>A page's object (from 1): the catalog and the page tree come first, then each page and its content.</summary>
     static int PageObject(int page) => 3 + 2 * page;
 
-    static byte[] File(IReadOnlyList<PaperPage> pages, List<byte[]> streams, List<Raster> pictures, List<double> alphas, PdfInfo? info, IReadOnlyList<int> faces)
+    static byte[] File(IReadOnlyList<PaperPage> pages, List<byte[]> streams, List<Raster> pictures, List<double> alphas, PdfInfo? info, IReadOnlyList<int> faces, PdfOwnFonts own)
     {
         // 1 catalog, 2 pages, then a page and its content for each, then the pictures (each with its alpha, if any), the
         // Info and the bookmarks, and last the fonts the texts use.
@@ -253,8 +304,10 @@ public static class PdfWriter
         // The fonts last, after the Info and the bookmarks: each face the texts use, its WinAnsi font /F1-/F4 and its
         // Type0 font for the Romanian and Greek letters /F6-/F9 (/F5 was the standard Symbol's).
         var fontsFirst = afterPictures + (info != null ? 1 + (outline.Count > 0 ? 1 + outline.Count : 0) : 0);
-        var fonts = faces.Count == 0 ? "" : " /Font <<" + string.Concat(faces.Select((face, k) =>
-            $" /F{1 + face} {fontsFirst + PdfEmbeddedFont.ObjectCount * k} 0 R /F{6 + face} {fontsFirst + PdfEmbeddedFont.ObjectCount * k + 1} 0 R")) + " >>";
+        // The installed fonts' (decision 1601) after Lapin's, /C0, /C1…
+        var ownFirst = fontsFirst + PdfEmbeddedFont.ObjectCount * faces.Count;
+        var fonts = faces.Count == 0 && !own.Any ? "" : " /Font <<" + string.Concat(faces.Select((face, k) =>
+            $" /F{1 + face} {fontsFirst + PdfEmbeddedFont.ObjectCount * k} 0 R /F{6 + face} {fontsFirst + PdfEmbeddedFont.ObjectCount * k + 1} 0 R")) + own.Resources(ownFirst) + " >>";
         byte[] Stream(string dict, byte[] data) => [.. Encoding.ASCII.GetBytes($"<< /Length {data.Length} {dict} >>\nstream\n"), .. data, .. Encoding.ASCII.GetBytes("\nendstream")];
         for (var i = 0; i < pages.Count; i++)
         {
@@ -283,9 +336,10 @@ public static class PdfWriter
         }
         for (var k = 0; k < faces.Count; k++)
             objects.AddRange(PdfEmbeddedFont.Get(faces[k]).Objects(fontsFirst + PdfEmbeddedFont.ObjectCount * k, "LAPIN" + (char)('A' + faces[k])));
+        objects.AddRange(own.Objects(ownFirst));
         using var f = new MemoryStream();
         void W(string s) => f.Write(Encoding.ASCII.GetBytes(s));
-        W("%PDF-1.4\n");
+        W(own.NeedsPdf16 ? "%PDF-1.6\n" : "%PDF-1.4\n");
         f.Write([(byte)'%', 0xE2, 0xE3, 0xCF, 0xD3, (byte)'\n']);
         var offsets = new List<long>();
         for (var i = 0; i < objects.Count; i++)

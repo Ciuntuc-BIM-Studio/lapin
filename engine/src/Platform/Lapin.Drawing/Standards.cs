@@ -366,7 +366,17 @@ public static class Standards
     /// <summary>A marker size or text height within its range, or null.</summary>
     public static double? MarkValue(JsonNode? v, double min, double max) => Lapin.Model.Json.Number(v) is { } d && double.IsFinite(d) && d >= min && d <= max ? d : null;
 
+    /// <summary>Lapin's own fonts a text style offers (all print in Lapin Sans); a style may also name an installed font (decision 1601).</summary>
     public static readonly string[] Fonts = ["sans", "serif", "mono"];
+    /// <summary>The longest font name a style keeps.</summary>
+    public const int MaxFontName = 64;
+
+    /// <summary>
+    /// A text style's font as kept: one of Lapin's own, or the name of an installed font (trimmed, at most <see cref="MaxFontName"/>
+    /// characters, no control characters; decision 1601); anything else the fallback.
+    /// </summary>
+    public static string FontOf(JsonNode? v, string fallback) =>
+        v is JsonValue j && j.TryGetValue<string>(out var s) && s.Trim() is { Length: > 0 and <= MaxFontName } t && !t.Any(char.IsControl) ? t : fallback;
     public static readonly string[] Arrows = ["tick", "arrow", "dot", "none"];
     public static readonly string[] Placements = ["above", "centered", "below"];
     /// <summary>How a dimension writes an opening's height under its line (decision 338): not at all, 150, h=150, h=150 with p=90 under it, 150/90.</summary>
@@ -438,7 +448,7 @@ public static class Standards
     static TextStyle ReadText(JsonObject v)
     {
         var d = DefaultText;
-        return new(Str(v["id"], d.Id), Str(v["name"], d.Name), Positive(v["height"], d.Height), OneOf(v["font"], Fonts, d.Font), True(v["bold"]), True(v["italic"]), Color(v["color"]));
+        return new(Str(v["id"], d.Id), Str(v["name"], d.Name), Positive(v["height"], d.Height), FontOf(v["font"], d.Font), True(v["bold"]), True(v["italic"]), Color(v["color"]));
     }
 
     static DimStyle ReadDim(JsonObject v) => ReadDim(v, LineTypes);

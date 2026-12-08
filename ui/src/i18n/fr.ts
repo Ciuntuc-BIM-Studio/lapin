@@ -47,6 +47,12 @@ export const FR: Record<string, string> = {
   "Changes not saved yet: Save type keeps them.": "Changements pas encore enregistrés : Enregistrer le type les garde.",
   "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Au-dessus de la base du mur ou du sol de l'étage ; vide : 2,4 m pour une protection en saillie, sinon 0,9 m",
   "The sunshade tools put this type down from now on": "Les outils de protection solaire posent désormais ce type",
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "Les sans, serif ou mono de Lapin (toutes imprimées en Lapin Sans), ou le nom d'une police installée sur cet ordinateur, incorporée au PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Police : sans, serif et mono sont propres à Lapin (toutes imprimées en Lapin Sans). Saisissez ou choisissez une police installée sur cet ordinateur pour l'utiliser à l'écran, dans le PDF (seuls les caractères utilisés sont incorporés) et dans le DXF (son nom). Une police absente de cet ordinateur, ou dont la licence n'autorise pas l'incorporation, s'imprime en Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Cette police n'est pas installée sur cet ordinateur : les textes s'impriment ici en Lapin Sans. Installez-la ou choisissez-en une autre.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "La licence de cette police n'autorise pas son incorporation dans un PDF : les textes s'impriment en Lapin Sans.",
+  "not embeddable": "non incorporable",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Jalousie (lames orientables)",
   "Fixed louvre": "Lames fixes",

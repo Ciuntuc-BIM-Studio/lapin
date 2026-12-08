@@ -47,6 +47,12 @@ export const DA: Record<string, string> = {
   "Changes not saved yet: Save type keeps them.": "Ændringer ikke gemt endnu: Gem type beholder dem.",
   "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Over væggens fod eller etagens gulv; tom: 2,4 m for en udkragende, ellers 0,9 m",
   "The sunshade tools put this type down from now on": "Solafskærmningsværktøjerne placerer denne type fra nu af",
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "Lapins sans, serif eller mono (alle udskrives i Lapin Sans), eller navnet på en skrifttype installeret på denne computer, indlejret i PDF'en",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Skrifttype: sans, serif og mono er Lapins egne (alle udskrives i Lapin Sans). Skriv eller vælg en skrifttype installeret på denne computer for at bruge den på skærmen, i PDF'en (kun de brugte bogstaver indlejres) og i DXF (dens navn). En skrifttype, der ikke findes på denne computer, eller hvis licens ikke tillader indlejring, udskrives i Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Denne skrifttype er ikke installeret på denne computer: teksterne udskrives her i Lapin Sans. Installer den, eller vælg en anden.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "Licensen for denne skrifttype tillader ikke indlejring i en PDF: teksterne udskrives i Lapin Sans.",
+  "not embeddable": "kan ikke indlejres",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lameller (jalousi)",
   "Fixed louvre": "Faste lameller",

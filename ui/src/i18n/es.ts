@@ -47,6 +47,12 @@ export const ES: Record<string, string> = {
   "Changes not saved yet: Save type keeps them.": "Cambios aún sin guardar: Guardar tipo los conserva.",
   "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Sobre la base del muro o el suelo de la planta; vacío: 2,4 m para uno que vuela, si no 0,9 m",
   "The sunshade tools put this type down from now on": "Las herramientas de parasol colocan este tipo desde ahora",
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "Las sans, serif o mono de Lapin (todas se imprimen en Lapin Sans) o el nombre de una fuente instalada en este ordenador, incrustada en el PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Fuente: sans, serif y mono son propias de Lapin (todas se imprimen en Lapin Sans). Escriba o elija una fuente instalada en este ordenador para usarla en pantalla, en el PDF (solo se incrustan las letras usadas) y en DXF (su nombre). Una fuente que no está en este ordenador, o cuya licencia no permite incrustarla, se imprime en Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Esta fuente no está instalada en este ordenador: los textos se imprimen aquí en Lapin Sans. Instálela o elija otra.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "La licencia de esta fuente no permite incrustarla en un PDF: los textos se imprimen en Lapin Sans.",
+  "not embeddable": "no incrustable",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lamas (celosía)",
   "Fixed louvre": "Lamas fijas",

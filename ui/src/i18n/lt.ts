@@ -55,6 +55,12 @@ export const LT: Record<string, string> = {
   "Changes not saved yet: Save type keeps them.": "Pakeitimai dar neišsaugoti: Išsaugoti tipą juos išlaiko.",
   "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Virš sienos pagrindo arba aukšto grindų; tuščia: 2,4 m išsikišusiai, kitaip 0,9 m",
   "The sunshade tools put this type down from now on": "Apsaugos nuo saulės įrankiai nuo šiol deda šį tipą",
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "Lapin sans, serif arba mono (visi spausdinami Lapin Sans šriftu) arba šiame kompiuteryje įdiegto šrifto pavadinimas, įterpto į PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Šriftas: sans, serif ir mono yra paties Lapin (visi spausdinami Lapin Sans). Įveskite arba pasirinkite šiame kompiuteryje įdiegtą šriftą, kad jį naudotumėte ekrane, PDF (įterpiamos tik naudojamos raidės) ir DXF (jo pavadinimas). Šriftas, kurio nėra šiame kompiuteryje arba kurio licencija neleidžia įterpti, spausdinamas Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Šis šriftas neįdiegtas šiame kompiuteryje: tekstai čia spausdinami Lapin Sans. Įdiekite jį arba pasirinkite kitą.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "Šio šrifto licencija neleidžia jo įterpti į PDF: tekstai spausdinami Lapin Sans.",
+  "not embeddable": "neįterpiamas",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Žaliuzės (pasukamos lamelės)",
   "Fixed louvre": "Nejudamos lamelės",

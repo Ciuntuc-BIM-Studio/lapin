@@ -1492,6 +1492,7 @@
     {"name":"standards.applyPreview","module":"core","args":[{"name":"id","type":"str"},{"name":"overwrite","type":"bool"},{"name":"scale","type":"float"}]},
     {"name":"standards.export","module":"core","args":[{"name":"materialStandards","type":"list"},{"name":"materialGraphicsSets","type":"list"},{"name":"name","type":"str"},{"name":"only","type":"str"}]},
     {"name":"standards.exportLin","module":"core","args":[{"name":"names","type":"list"}]},
+    {"name":"standards.fonts","module":"core","args":[]},
     {"name":"standards.get","module":"core","args":[]},
     {"name":"standards.lineTypePreview","module":"core","args":[{"name":"def","type":"dict"},{"name":"name","type":"str"},{"name":"length","type":"float"},{"name":"corner","type":"bool"}]},
     {"name":"standards.lineTypes","module":"core","args":[]},
