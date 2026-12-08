@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "ປະຫວັດຄຳສັ່ງ",
+  "Copy all": "ສຳເນົາທັງໝົດ",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "ຍັງບໍ່ມີ: ຄຳສັ່ງ, ຄຳຖາມຂອງມັນ ແລະ ສິ່ງທີ່ພິມຈະປາກົດຢູ່ນີ້.",
+  "The prompt history is on the clipboard.": "ປະຫວັດຄຳສັ່ງຢູ່ໃນຄລິບບອດແລ້ວ.",
+  "The clipboard could not be written: select the lines and copy them.": "ບໍ່ສາມາດຂຽນຄລິບບອດໄດ້: ເລືອກແຖວແລ້ວສຳເນົາ.",
+  "Command line: Prompt history": "ແຖວຄຳສັ່ງ: ປະຫວັດຄຳສັ່ງ",
+  "Snap markers": "ເຄື່ອງໝາຍສະແນັບ",
+  "Text size px": "ຂະໜາດຕົວອັກສອນ px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "ຕົວອັກສອນຂອງປ້າຍເທິງໜ້າຈໍ; ວ່າງ: ຄືເກົ່າ (10 px ໃນແຜນ, 11 ໃນ 3D)",
+  "as before": "ຄືເກົ່າ",
+  "as the marker": "ຄືເຄື່ອງໝາຍ",
+  "Outline px": "ເສັ້ນຂອບ px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "ແຖບອ້ອມຕົວອັກສອນທີ່ເຮັດໃຫ້ອ່ານໄດ້ເທິງແບບແຕ້ມທີ່ໜາແໜ້ນ; 0: ບໍ່ມີ",
+  "Outline colour": "ສີເສັ້ນຂອບ",
+  "Outline opacity %": "ຄວາມທຶບຂອງເສັ້ນຂອບ %",
+  "Marker size ×": "ຂະໜາດເຄື່ອງໝາຍ ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "ເຄື່ອງໝາຍ (ສີ່ຫຼ່ຽມ, ສາມຫຼ່ຽມ, ວົງມົນ…) ເປັນສ່ວນຂອງ 10 px ປົກກະຕິ",
+  "Marker line px": "ເສັ້ນເຄື່ອງໝາຍ px",
+  "Marker colour": "ສີເຄື່ອງໝາຍ",
+  "green": "ສີຂຽວ",
+  "As before": "ຄືເກົ່າ",
+  "Sample": "ຕົວຢ່າງ",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "ບານເກັດ (ປັບໄດ້)",
   "Fixed louvre": "ບານເກັດແບບຕາຍ",

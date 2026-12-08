@@ -150,6 +150,28 @@ public sealed class OpeningMarkerTests
     }
 
     [Fact]
+    public void A_tag_writes_decimetres_and_an_office_s_notation_with_each_window_s_own_sill()
+    {
+        // In-app report #246: Nordic sizes in decimetres (a door 9×21, a window 10×13), the sill after a slash: W10×13/8.
+        Assert.Equal(["mm", "cm", "dm", "m", "ft-in", "in", "project"], Standards.TagUnits);
+        Assert.Equal("12", TagText.Length(1.2, "dm"));
+        Assert.Equal("8.5", TagText.Length(0.85, "dm"));
+        Assert.Equal("12.0", Standards.FormatDimension(1.2, "dm", -1));
+        Assert.Equal("12", Standards.FormatDimension(1.2, "dm", -1, suppressZeros: true));
+        var own = Standards.Read(new JsonObject { ["tagTypes"] = new JsonArray(new JsonObject { ["id"] = "w", ["template"] = "{mark}", ["unit"] = "dm" }) }).TagTypes.Single();
+        Assert.Equal("dm", own.Unit);
+
+        var (f, wall, _, window, plan) = Project();
+        f.Run("standards.set", new JsonObject { ["kind"] = "tag", ["entry"] = new JsonObject { ["id"] = "window", ["unit"] = "dm", ["inner"] = "W{width}×{height}/{sillFinished}" } });
+        f.Run("architecture.tagOpenings", new JsonObject { ["viewId"] = plan });
+        var p = Lapin.Architecture.Openings.Place(f.Model, Lapin.Architecture.Openings.OpeningOf(f.Model, window)!);
+        var sizes = Lapin.Architecture.OpeningMarkers.Sizes(f.Model, p, f.Model.Get(wall));
+        var expected = $"W{TagText.Length(sizes["width"], "dm")}×{TagText.Length(sizes["height"], "dm")}/{TagText.Length(sizes["sillFinished"], "dm")}";
+        Assert.Matches(@"^W\d+(\.\d)?×\d+(\.\d)?/\d+(\.\d)?$", expected);
+        Assert.Contains(Texts(Render(f, plan)), t => t.Text == expected);
+    }
+
+    [Fact]
     public void A_marker_takes_its_tag_type_s_text_style_italic_included_on_screen_on_paper_and_in_dxf()
     {
         // Report #58: the studio's style for tags, bold italic and blue, given to the window's tag type.

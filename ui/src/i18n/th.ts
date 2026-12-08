@@ -1,6 +1,29 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "ประวัติคำสั่ง",
+  "Copy all": "คัดลอกทั้งหมด",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "ยังไม่มี: คำสั่ง คำถามของคำสั่ง และสิ่งที่พิมพ์จะแสดงที่นี่.",
+  "The prompt history is on the clipboard.": "ประวัติคำสั่งอยู่ในคลิปบอร์ดแล้ว.",
+  "The clipboard could not be written: select the lines and copy them.": "เขียนคลิปบอร์ดไม่ได้: เลือกบรรทัดแล้วคัดลอก.",
+  "Command line: Prompt history": "บรรทัดคำสั่ง: ประวัติคำสั่ง",
+  "Snap markers": "เครื่องหมายสแนป",
+  "Text size px": "ขนาดตัวอักษร px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "ตัวอักษรของป้ายบนหน้าจอ; ว่าง: เหมือนเดิม (10 px ในแปลน, 11 ใน 3D)",
+  "as before": "เหมือนเดิม",
+  "as the marker": "เหมือนเครื่องหมาย",
+  "Outline px": "เส้นขอบ px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "แถบรอบตัวอักษรที่ช่วยให้อ่านได้บนแบบที่หนาแน่น; 0: ไม่มี",
+  "Outline colour": "สีเส้นขอบ",
+  "Outline opacity %": "ความทึบของเส้นขอบ %",
+  "Marker size ×": "ขนาดเครื่องหมาย ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "เครื่องหมาย (สี่เหลี่ยม สามเหลี่ยม วงกลม…) เป็นสัดส่วนของ 10 px ปกติ",
+  "Marker line px": "เส้นเครื่องหมาย px",
+  "Marker colour": "สีเครื่องหมาย",
+  "green": "สีเขียว",
+  "As before": "เหมือนเดิม",
+  "Sample": "ตัวอย่าง",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "บานเกล็ด (ปรับได้)",
   "Fixed louvre": "บานเกล็ดติดตาย",

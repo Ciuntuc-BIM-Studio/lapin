@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Histórico de comandos",
+  "Copy all": "Copiar tudo",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Nada ainda: os comandos, os seus pedidos e o que foi digitado aparecem aqui.",
+  "The prompt history is on the clipboard.": "O histórico de comandos está na área de transferência.",
+  "The clipboard could not be written: select the lines and copy them.": "Não foi possível escrever na área de transferência: selecione as linhas e copie-as.",
+  "Command line: Prompt history": "Linha de comandos: histórico de comandos",
+  "Snap markers": "Marcadores de snap",
+  "Text size px": "Tamanho do texto px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "As letras da etiqueta no ecrã; vazio: como antes (10 px em planta, 11 em 3D)",
+  "as before": "como antes",
+  "as the marker": "como o marcador",
+  "Outline px": "Contorno px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "Uma faixa à volta das letras que as mantém legíveis sobre um desenho carregado; 0: nenhuma",
+  "Outline colour": "Cor do contorno",
+  "Outline opacity %": "Opacidade do contorno %",
+  "Marker size ×": "Tamanho do marcador ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "O marcador (quadrado, triângulo, círculo…) como fração dos seus 10 px habituais",
+  "Marker line px": "Linha do marcador px",
+  "Marker colour": "Cor do marcador",
+  "green": "verde",
+  "As before": "Como antes",
+  "Sample": "Exemplo",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Basculante de lâminas (veneziana)",
   "Fixed louvre": "Lâminas fixas",

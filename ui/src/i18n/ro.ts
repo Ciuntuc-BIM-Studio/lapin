@@ -1,6 +1,29 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Istoricul comenzilor",
+  "Copy all": "Copiază tot",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Nimic încă: comenzile, cererile lor și ce s-a tastat apar aici.",
+  "The prompt history is on the clipboard.": "Istoricul comenzilor e în clipboard.",
+  "The clipboard could not be written: select the lines and copy them.": "Clipboardul nu a putut fi scris: selectați rândurile și copiați-le.",
+  "Command line: Prompt history": "Linia de comandă: istoricul comenzilor",
+  "Snap markers": "Markerele de prindere",
+  "Text size px": "Mărimea textului px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "Literele etichetei pe ecran; gol: ca înainte (10 px în planuri, 11 în 3D)",
+  "as before": "ca înainte",
+  "as the marker": "ca markerul",
+  "Outline px": "Contur px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "O bandă în jurul literelor care le păstrează lizibile peste un desen încărcat; 0: fără",
+  "Outline colour": "Culoarea conturului",
+  "Outline opacity %": "Opacitatea conturului %",
+  "Marker size ×": "Mărimea markerului ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "Markerul (pătrat, triunghi, cerc…) ca parte din cei 10 px obișnuiți",
+  "Marker line px": "Linia markerului px",
+  "Marker colour": "Culoarea markerului",
+  "green": "verde",
+  "As before": "Ca înainte",
+  "Sample": "Exemplu",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lamele mobile (jaluzea)",
   "Fixed louvre": "Lamele fixe",

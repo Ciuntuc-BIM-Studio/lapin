@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Historia poleceń",
+  "Copy all": "Kopiuj wszystko",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Na razie nic: tu pojawiają się polecenia, ich monity i to, co wpisano.",
+  "The prompt history is on the clipboard.": "Historia poleceń jest w schowku.",
+  "The clipboard could not be written: select the lines and copy them.": "Nie udało się zapisać schowka: zaznacz wiersze i skopiuj je.",
+  "Command line: Prompt history": "Wiersz poleceń: historia poleceń",
+  "Snap markers": "Znaczniki przyciągania",
+  "Text size px": "Rozmiar tekstu px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "Litery etykiety na ekranie; puste: jak dotąd (10 px w rzutach, 11 w 3D)",
+  "as before": "jak dotąd",
+  "as the marker": "jak znacznik",
+  "Outline px": "Obrys px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "Pasek wokół liter, który zachowuje ich czytelność na gęstym rysunku; 0: brak",
+  "Outline colour": "Kolor obrysu",
+  "Outline opacity %": "Krycie obrysu %",
+  "Marker size ×": "Rozmiar znacznika ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "Znacznik (kwadrat, trójkąt, okrąg…) jako część jego zwykłych 10 px",
+  "Marker line px": "Linia znacznika px",
+  "Marker colour": "Kolor znacznika",
+  "green": "zielony",
+  "As before": "Jak dotąd",
+  "Sample": "Przykład",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Żaluzja (lamele obrotowe)",
   "Fixed louvre": "Lamele stałe",

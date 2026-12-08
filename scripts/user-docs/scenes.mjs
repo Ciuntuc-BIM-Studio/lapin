@@ -9057,6 +9057,13 @@ export const scenes = [
       // Decision 733: where temporary dimensions measure from (core faces, faces, axis, reference line).
       // Decision 738: the same as Annotate → Temporary dimensions…: five for walls, two for doors and windows.
       t.expect(await t.page.locator('[data-testid=prefs-temp-dim-ref] input[type=radio]').count() === 7, 'the temporary dimensions\' references, five for walls and two for doors and windows');
+      // Forum topic 403: the snap markers' look, a larger callout set here and taken by the views (a variable on the page's root).
+      t.expect(await t.page.locator('[data-testid=prefs-snap-look]').count() === 1, 'the snap markers\' look is under Grid and snaps');
+      await t.page.locator('[data-field=prefs-snap-text-size]').fill('14');
+      await t.page.locator('[data-field=prefs-snap-text-size]').press('Enter');
+      await t.wait(200);
+      t.expect(await t.page.evaluate(() => document.documentElement.style.getPropertyValue('--snap-text-size')) === '14px', 'a callout text size reaches the views');
+      await t.page.locator('[data-testid=prefs-snap-look-reset]').click();
       await t.shot('preferences', { of: '.prefs-dialog', pad: 0 });
       await t.page.getByRole('radio').nth(0).check();
       await t.ui({ dialog: null });
@@ -12141,6 +12148,16 @@ export const scenes = [
       t.expect(/point/i.test(asks), `the command line asks for the next point (it says: ${asks.replace(/\s+/g, ' ').slice(0, 120)})`);
       await t.shot('command-line', { clip: { x: 250, y: 120, width: 860, height: 730 } });
       await t.keys('Escape', 'Escape');
+      // In-app report #248: F2 opens the prompt history (the command, its prompts, what was clicked), selectable; F2 again closes it.
+      await t.page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await t.page.keyboard.press('F2');
+      await t.page.waitForSelector('[data-testid=prompt-history]', { timeout: 5_000 });
+      const said = await t.page.locator('[data-testid=prompt-history] pre').innerText();
+      t.expect(/copy/i.test(said) && /point/i.test(said), `the prompt history holds the copy and its prompts (it says: ${said.replace(/\s+/g, ' ').slice(0, 120)})`);
+      await t.shot('prompt-history', { of: '[data-testid=prompt-history]', pad: 8 });
+      await t.page.keyboard.press('F2');
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=prompt-history]').count() === 0, 'F2 again closes the prompt history');
       // Rectangle: the box by the cursor opens on width and height (report #173), Space switches it to length and angle and back
       // (the mode is remembered per tool), Tab goes to the height.
       await t.page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());

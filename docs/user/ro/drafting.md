@@ -8,6 +8,10 @@ summary: Scrii comenzi ca în CAD, te prinzi de puncte, muți și copiezi, desen
 
 Scrie oriunde în fereastră literele unei unelte, apoi apasă <kbd>Enter</kbd>. De exemplu <kbd>WA</kbd> pentru perete, <kbd>CO</kbd> pentru copiere, <kbd>M</kbd> pentru mutare sau <kbd>L</kbd> pentru linie. Linia de comandă de jos arată ce îi trebuie uneltei mai departe. Poți da clic pe un punct sau poți scrie o lungime, un unghi sau coordonate.
 
+**Istoricul comenzilor (F2).** <kbd>F2</kbd> deschide o fereastră cu tot istoricul liniei de comandă, ca în AutoCAD și BricsCAD: fiecare comandă pornită, fiecare cerere cu ce ai tastat sau faptul că ai dat clic, și ce a răspuns comanda. Selectează rânduri cu mouse-ul și copiază-le, sau copiază tot cu butonul de sus; <kbd>F2</kbd> din nou, <kbd>Esc</kbd> sau × o închide. Tasta se poate schimba în scurtături (**Command line: Prompt history**). Linia de sub vedere arată în continuare ultimele două rânduri.
+
+![Istoricul comenzilor (F2): comenzile, cererile lor și ce s-a tastat sau unde s-a dat clic](shots/prompt-history.webp)
+
 Coordonatele tastate sunt în unitatea proiectului, ca lungimile de lângă cursor: într-un proiect în milimetri, `@4000,4000` după primul colț al unui dreptunghi îl face de 4 m pe 4 m, iar `4000<90` înseamnă 4 m drept în sus.
 
 ![Copierea unui perete: după punctul de bază, linia de comandă și căsuțele arată lungimea și unghiul până la mouse](shots/command-line.webp)
@@ -268,6 +272,15 @@ O formă cu umplere acoperă ce e sub ea, inclusiv conturul: o umplere plină (*
 ## Adnotări
 
 Tabul **Adnotări** are cotele, textele, axele, cotele de nivel și etichetele. O cotă citește modelul, așa că se actualizează când se mută un perete. Cum arată textele, cotele, axele și etichetele se setează în **Gestionare → Standarde de desen**.
+
+**TEXT în linia de comandă.** `TEXT` (sau `T`, `DT`) cere punctul de început și apoi cuvintele, ca înainte; la prima cerere mai primește, ca în AutoCAD:
+
+- **J** (Justify), sau justificarea tastată direct: **L** (stânga), **C** (centru) și **R** (dreapta) pun punctul la începutul, mijlocul sau capătul liniei de bază a primului rând; **M** (mijloc) și **TL**, **TC**, **TR**, **ML**, **MC**, **MR**, **BL**, **BC**, **BR** pun acel punct al casetei textului pe el (**Ancora** textului în proprietăți).
+- **S** (Style): un stil de text al proiectului, după nume; **?** le listează.
+- **A** (Align): două puncte pe linia de bază; textul merge de la primul la al doilea, rotit după ele, cu înălțimea potrivită ca să încapă.
+- **F** (Fit): două puncte și o înălțime pe hârtie (<kbd>Enter</kbd>: a stilului); textul e rotit după ele și centrat între ele, mai mic dacă e mai lung decât distanța dintre ele (textele Lapin nu au încă un factor de lățime care să le întindă).
+
+Justificarea și stilul rămân pentru următorul TEXT, iar cererea le arată.
 
 **Proprietățile unui text.** Selectează un text ca să-l schimbi în panoul de proprietăți: **Text**, **Stil de text** (stilurile de text ale proiectului, după nume, din **Gestionare → Standarde de desen → Text**; **implicit** e cel Standard), **Aliniere** (**Stânga**, **Centru** sau **Dreapta**), **Unghi** și **Lățime**. Fără lățime, punctul textului e locul unde încep rândurile, mijlocul sau capătul lor, după aliniere; cu lățime, rândurile se rup la ea și se aliniază în caseta aceea, care rămâne unde ai desenat-o (o casetă de text, **Text box**, are lățimea de la început). Golește lățimea ca rândurile să nu se mai rupă. Tot acolo i se poate scoate unei note **Linia de indicație** (**scoate**). Cu mai multe texte selectate, stilul, alinierea, unghiul și lățimea merg la toate. Fiecare schimbare e un singur pas de anulare, iar planșele, PDF-ul și DXF-ul tipăresc textul cum îl vezi.
 

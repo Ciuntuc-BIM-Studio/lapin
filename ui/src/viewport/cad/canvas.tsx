@@ -9,6 +9,7 @@ import { movedShape, useCad } from './session';
 import type { Aimed } from './aim';
 import { livePoint, useLive } from '../liveInput';
 import { traceClass, traceState, useTrace } from '../moveTrace';
+import { usePrefs } from '../../app/prefs';
 
 type ToScreen = (p: Vec2) => { x: number; y: number };
 const pointsOf = (s: Shape, toScreen: ToScreen) => polylines(s).map((pl) => pl.map((p) => { const q = toScreen(p); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' '));
@@ -59,6 +60,11 @@ const GLYPH: Record<SnapMode, (x: number, y: number) => JSX.Element> = {
   wallAxis: (x, y) => <g><circle cx={x} cy={y} r={3.5} /><path d={`M${x - 11},${y}H${x - 6}M${x - 4},${y}H${x - 3}M${x + 3},${y}H${x + 4}M${x + 6},${y}H${x + 11}`} /></g>,
 };
 
+/** A snap's glyph at (x, y), `k` times its usual size. */
+function Glyph({ mode, x, y, k }: { mode: SnapMode; x: number; y: number; k: number }) {
+  return k === 1 ? GLYPH[mode](x, y) : <g transform={`translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`}>{GLYPH[mode](x, y)}</g>;
+}
+
 /** What the marker says beside it: the snap's name (a wall axis's in two words). */
 const TIP: Partial<Record<SnapMode, string>> = { wallAxis: 'wall axis', gridAxis: 'grid axis' };
 
@@ -70,6 +76,8 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
   const step = useCad((s) => s.step);
   const override = useCad((s) => s.snapOverride);
   const live = useLive();
+  // The marker's size (Grid and snaps → Snap markers, forum topic 403): its glyph scaled round the point, its lines kept as thick.
+  const k = usePrefs((p) => p.snapLook.markerSize);
   if (!aimed) return null;
   const c = toScreen(aimed.point);
   const typed = live.owner && (live.len || live.ang || live.rel) ? livePoint({ ...live, cursor: aimed.point }) : null;
@@ -93,8 +101,8 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
       {!aimed.mode && (aimed.lock === 'parallel' || aimed.lock === 'tangent') && <text className="cad-preview-text" x={c.x + 9} y={c.y - 9}>{t(aimed.lock === 'parallel' ? 'Parallel' : 'Tangent')}</text>}
       {override && <text className="cad-preview-text cad-snap-override" data-testid="snap-override" x={c.x + 9} y={c.y + 22}>{`${t('Snap')}: ${t(overrideLabel(override))} · ${t('Esc cancels')}`}</text>}
       {closeAt && onClosePoint(c, toScreen(closeAt))
-        ? <g className="cad-snap cad-snap-close" data-testid="snap-close">{GLYPH.endpoint(c.x, c.y)}<text x={c.x + 9} y={c.y - 9}>{t('Close')}</text></g>
-        : aimed.mode && <g className="cad-snap">{GLYPH[aimed.mode](c.x, c.y)}<text x={c.x + 9} y={c.y - 9}>{TIP[aimed.mode] ?? aimed.mode}</text></g>}
+        ? <g className="cad-snap cad-snap-close" data-testid="snap-close"><Glyph mode="endpoint" x={c.x} y={c.y} k={k} /><text x={c.x + 9 * k} y={c.y - 9 * k}>{t('Close')}</text></g>
+        : aimed.mode && <g className="cad-snap"><Glyph mode={aimed.mode} x={c.x} y={c.y} k={k} /><text x={c.x + 9 * k} y={c.y - 9 * k}>{TIP[aimed.mode] ?? aimed.mode}</text></g>}
     </g>
   );
 }

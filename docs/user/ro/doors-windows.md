@@ -430,6 +430,8 @@ Textele unui marcaj (**Text (exterior)**, **Interior**) citesc aceste dimensiuni
 - `{sill}`: parapetul față de reperul de la care se măsoară; `{sillFinished}`: față de pardoseala finită a peretelui, oricare ar fi reperul.
 - `{frameWidth}`, `{frameDepth}`: lățimea feței tocului (cât iau din gol fiecare montant și tocul de sus) și adâncimea lui pe grosimea peretelui. Sticla fără toc nu are față (0) și e cât sticla de adâncă. O formulă scade tocul dintr-o dimensiune: `{= openingHeight - frameWidth}` scrie 2040 pentru o ușă de 2100 cu toc de 60 mm.
 
+**Unitatea** tipului de etichetă e **mm**, **cm**, **dm**, **m**, **ft-in**, **in** sau **ca proiectul**. Decimetrii scriu dimensiunile cum le dau desenele nordice: o ușă de 900 × 2100 e *9×21*, o fereastră de 1000 × 1300 *10×13*. Parapetul fiecărei ferestre intră în același text: un **Interior** `W{width}×{height}/{sillFinished}` în decimetri scrie *W10×13/8* pentru o fereastră cu parapetul la 800 mm peste pardoseala finită, iar fiecare fereastră a tipului își scrie propriul parapet.
+
 Un simbol desenat ca marcaj le citește și el. Regulile de etichetare le citesc în metri (`clearWidth < 0.8`). În rest (etichete cu chenar, etichete de text, extrase, formule) `clearWidth`, `clearHeight`, `openingWidth`, `openingHeight`, `sillFinished`, `frameWidth` și `frameDepth` sunt câmpuri calculate, în milimetri, oferite în listele de câmpuri.
 
 ### Marcaje gata făcute și marcajul cu bulă

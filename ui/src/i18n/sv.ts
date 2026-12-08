@@ -1,6 +1,29 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Kommandohistorik",
+  "Copy all": "Kopiera allt",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Inget ännu: kommandona, deras frågor och det som skrevs visas här.",
+  "The prompt history is on the clipboard.": "Kommandohistoriken finns i urklipp.",
+  "The clipboard could not be written: select the lines and copy them.": "Det gick inte att skriva till urklipp: markera raderna och kopiera dem.",
+  "Command line: Prompt history": "Kommandorad: kommandohistorik",
+  "Snap markers": "Snäppmarkörer",
+  "Text size px": "Textstorlek px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "Etikettens bokstäver på skärmen; tomt: som förut (10 px i planer, 11 i 3D)",
+  "as before": "som förut",
+  "as the marker": "som markören",
+  "Outline px": "Kontur px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "Ett band runt bokstäverna som håller dem läsbara över en tät ritning; 0: inget",
+  "Outline colour": "Konturfärg",
+  "Outline opacity %": "Konturens opacitet %",
+  "Marker size ×": "Markörstorlek ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "Markören (kvadrat, triangel, cirkel…) som andel av dess vanliga 10 px",
+  "Marker line px": "Markörlinje px",
+  "Marker colour": "Markörfärg",
+  "green": "grön",
+  "As before": "Som förut",
+  "Sample": "Exempel",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lameller (jalusi)",
   "Fixed louvre": "Fasta lameller",

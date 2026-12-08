@@ -12,7 +12,7 @@ import type { DrawMethods } from '../../platform/drawMethods';
 import { create } from 'zustand';
 import type { Vec2 } from '../../platform/module';
 import { notify, select, useUi } from '../../app/store';
-import { execute, undo, useSession } from '../../engine/session';
+import { execute, query, undo, useSession } from '../../engine/session';
 import { beginMove3d } from '../moveIn3d';
 import { useWorkPlane } from '../sketch/sketch3d';
 import { deleteElements } from '../../engine/dependents';
@@ -186,7 +186,12 @@ export const useCad = create<CadState>(() => ({
   offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, hatchUnits: null, plineArc: false, rectRotated: false, fill: null, pen: null,
 }));
 
-const log = (line: string) => useCad.setState((s) => ({ history: [...s.history, line].slice(-50) }));
+/** The lines the command line keeps: its last two under a view, all of them in the Prompt history (F2, in-app report #248). */
+export const HISTORY_LINES = 2000;
+const log = (line: string) => useCad.setState((s) => ({ history: [...s.history, line].slice(-HISTORY_LINES) }));
+/** A step's answer as the history keeps it, after its prompt as AutoCAD writes it ("LINE: Next point: @3,0"; a click: the prompt alone). */
+const answered = (s: { command: string | null; step: Step | null }, input = ''): string =>
+  s.step ? `${s.command ? `${s.command}: ` : ''}${s.step.prompt}${input ? ` ${input}` : ''}` : input;
 const fmt = (v: number) => String(Math.round(v * 1000) / 1000);
 /** A length as the prompt shows it, in the project's unit with its label ("500 mm"). */
 const len = (m: number) => lengthText(m);
@@ -1207,14 +1212,95 @@ function hatch(byPoints = false): Step {
   return byPoints ? draw() : step();
 }
 
+/**
+ * TEXT's justifications (in-app report #249), by AutoCAD's names: Left, Center and Right on the first line's baseline (a text's
+ * alignment), Middle and the nine points of its box (its anchor). Align and Fit lay it between two points (the engine's `to`).
+ */
+export const TEXT_JUSTIFY: Readonly<Record<string, { label: string; align?: 'center' | 'right'; anchor?: string }>> = {
+  L: { label: 'Left' }, C: { label: 'Center', align: 'center' }, R: { label: 'Right', align: 'right' }, M: { label: 'Middle', anchor: 'middle-center' },
+  TL: { label: 'TL', anchor: 'top-left' }, TC: { label: 'TC', anchor: 'top-center' }, TR: { label: 'TR', anchor: 'top-right' },
+  ML: { label: 'ML', anchor: 'middle-left' }, MC: { label: 'MC', anchor: 'middle-center' }, MR: { label: 'MR', anchor: 'middle-right' },
+  BL: { label: 'BL', anchor: 'bottom-left' }, BC: { label: 'BC', anchor: 'bottom-center' }, BR: { label: 'BR', anchor: 'bottom-right' },
+};
+/** The words a justification is typed as (LEFT, CENTER, CENTRE, RIGHT, MIDDLE, or its letters): its key in TEXT_JUSTIFY. */
+export function justifyOf(word: string): string | null {
+  const w = word.trim().toUpperCase();
+  if (TEXT_JUSTIFY[w]) return w;
+  return ({ LEFT: 'L', CENTER: 'C', CENTRE: 'C', RIGHT: 'R', MIDDLE: 'M' } as Record<string, string>)[w] ?? null;
+}
+/** What the next TEXT starts with, kept from the last one as AutoCAD keeps it: its justification and its text style (null: the Standard style). */
+const textSetup: { justify: string; style: { id: string; name: string } | null } = { justify: 'L', style: null };
+
+/** The arguments addText takes for a text at `at` as TEXT is set up (its justification, its style). */
+export function textArgs(viewId: string, at: Vec2, body: string, justify = textSetup.justify, style = textSetup.style): Record<string, unknown> {
+  const j = TEXT_JUSTIFY[justify] ?? TEXT_JUSTIFY.L;
+  return { viewId, at: xy(at), text: body, ...(j.align ? { align: j.align } : {}), ...(j.anchor ? { anchor: j.anchor } : {}), ...(style ? { textStyle: style.id } : {}) };
+}
+
 function text(): Step {
-  return {
-    prompt: 'Where?', want: 'point',
-    point: (p) => ({
-      prompt: 'Text (Enter to place)', want: 'text',
-      text: async (t) => { const h = host(); if (h && t.trim()) await execute('drafting.addText', { viewId: h.viewId, at: xy(p), text: t.trim() }); return null; },
-    }),
+  const place = (args: (body: string) => Record<string, unknown>): Step => ({
+    prompt: 'Text (Enter to place)', want: 'text',
+    text: async (t) => { if (t.trim() && host()) await execute('drafting.addText', args(t.trim())); return null; },
+  });
+  const start = (): Step => ({
+    prompt: `Start point [Justify/Style/Align/Fit] <${TEXT_JUSTIFY[textSetup.justify].label}, ${textSetup.style?.name ?? 'Standard'}>`, want: 'point',
+    hint: 'Click where the text starts · J justification (L, C, R, M, TL … BR) · S text style · A along two points · F fitted between two points',
+    point: (p) => place((body) => textArgs(host()!.viewId, p, body)),
+    keywords: {
+      J: justify, JUSTIFY: justify, S: style, STYLE: style, A: () => between(false), ALIGN: () => between(false), F: () => between(true), FIT: () => between(true),
+      // A justification typed straight away, as AutoCAD takes it.
+      ...Object.fromEntries(['L', 'C', 'R', 'M', 'TL', 'TC', 'TR', 'ML', 'MC', 'MR', 'BL', 'BC', 'BR', 'LEFT', 'CENTER', 'CENTRE', 'RIGHT', 'MIDDLE'].map((w) => [w, () => { textSetup.justify = justifyOf(w)!; return start(); }])),
+    },
+    enter: () => null,
+  });
+  const justify = (): Step => ({
+    prompt: 'Justification [Left/Center/Right/Middle/Align/Fit/TL/TC/TR/ML/MC/MR/BL/BC/BR]', want: 'text',
+    text: (t) => {
+      const w = t.trim().toUpperCase();
+      if (w === 'A' || w === 'ALIGN') return between(false);
+      if (w === 'F' || w === 'FIT') return between(true);
+      const j = justifyOf(w);
+      if (!j) { log(`„${t.trim()}”? Left, Center, Right, Middle, Align, Fit, or TL, TC, TR, ML, MC, MR, BL, BC, BR.`); return justify(); }
+      textSetup.justify = j;
+      return start();
+    },
+    enter: () => start(),
+  });
+  const style = async (): Promise<Step | null> => {
+    const book = await query<{ textStyles?: { id: string; name: string; height?: number }[] }>('standards.get');
+    const styles = book?.textStyles ?? [];
+    const ask = (): Step => ({
+      prompt: `Text style name or [?] <${textSetup.style?.name ?? 'Standard'}>`, want: 'text',
+      text: (t) => {
+        const w = t.trim();
+        if (w === '?') { log(styles.map((x) => `${x.name}${x.height ? ` (${x.height} mm)` : ''}`).join(', ') || 'The project has no text styles.'); return ask(); }
+        const hit = styles.find((x) => x.name.toLowerCase() === w.toLowerCase()) ?? styles.find((x) => x.id === w);
+        if (!hit) { log(`No text style „${w}”: type ? for the project's.`); return ask(); }
+        textSetup.style = hit.id === 'standard' ? null : { id: hit.id, name: hit.name };
+        return start();
+      },
+      enter: () => start(),
+    });
+    return ask();
   };
+  // Align: its height so that it runs from the first point to the second; Fit: the height given, between them (lower if it is longer).
+  const between = (fit: boolean): Step => ({
+    prompt: 'First endpoint of the text baseline', want: 'point',
+    point: (a) => ({
+      prompt: 'Second endpoint of the text baseline', want: 'point', base: a,
+      preview: (b) => [{ type: 'line', a, b }],
+      point: (b) => {
+        const laid = (height: number | null) => place((body) => ({ ...textArgs(host()!.viewId, a, body, 'L'), to: xy(b), between: fit ? 'fit' : 'align', ...(height ? { textHeight: height } : {}) }));
+        if (!fit) return laid(null);
+        return {
+          prompt: 'Height on paper, mm <the style\'s>', want: 'none',
+          scalar: (h) => (h > 0 ? laid(h) : (log('A height is more than 0.'), laid(null))),
+          enter: () => laid(null),
+        };
+      },
+    }),
+  });
+  return start();
 }
 
 function layer(): Step {
@@ -1384,7 +1470,7 @@ export const doubleClickStep = serial(async (): Promise<boolean> => {
   const s = useCad.getState();
   if (!finishesOnDoubleClick(s.step)) return false;
   lastClick = null;
-  log('');
+  log(answered(s));
   await advance(s.step!.enter!());
   return true;
 });
@@ -1401,6 +1487,7 @@ const feed = serial(async (p: Vec2, typed: { length?: number; angle?: number } |
     lastClick = second ? null : { p, t };
   }
   useCad.setState({ lastPoint: p, snapOverride: null });
+  log(answered(s));
   if (s.step.want === 'pick' && s.host) {
     const canElement = !!s.step.pickElement && (s.host.isPlan?.() !== false || !!s.step.pickInViews);
     const model = canElement && s.step.elementsFirst ? s.host.pickModel?.(p) ?? null : null;
@@ -1430,7 +1517,7 @@ export function feedElement(id: string): boolean {
 export const finishStep = serial(async (): Promise<boolean> => {
   const s = useCad.getState();
   if (!s.step?.enter) return false;
-  log('');
+  log(answered(s));
   await advance(s.step.enter());
   return true;
 });
@@ -1440,7 +1527,7 @@ export const spaceStep = serial(async (): Promise<boolean> => {
   const s = useCad.getState();
   if (!s.step) return false;
   if (!s.step.space) { await submit(''); return true; }
-  log('');
+  log(answered(s));
   await advance(s.step.space());
   return true;
 });
@@ -1458,8 +1545,8 @@ export const submit = serial(async (raw: string): Promise<void> => {
     return;
   }
   const step = s.step;
-  if (!text) { log(''); await advance(step.enter ? step.enter() : null); return; }
-  log(text);
+  if (!text) { log(answered(s)); await advance(step.enter ? step.enter() : null); return; }
+  log(answered(s, text));
   if (step.want === 'text' && step.text) { await advance(step.text(raw)); return; }
   const kw = text.toUpperCase();
   if (step.keywords?.[kw]) { await advance(step.keywords[kw]()); return; }

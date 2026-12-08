@@ -43,6 +43,7 @@ import { BOOKMARK_SLOTS, gotoCameraBookmark, saveCameraBookmark } from './camera
 import { openOnboarding } from './onboarding';
 import { togglePieMenu } from '../shell/PieMenu';
 import { openBuildReplay } from '../shell/BuildReplay';
+import { togglePromptHistory } from '../viewport/cad/PromptHistory';
 import { playSound, toggleTactileSounds } from './sounds';
 
 /**
@@ -118,6 +119,8 @@ function appCommands(): CommandDef[] {
       notify(keys ? `Camera bookmark ${slot} is empty: ${keys} in 3D keeps the current view there.` : `Camera bookmark ${slot} is empty.`);
     } })),
     { id: 'app.commandLine', label: 'Command line: take all typing', category: general, defaults: ['Backquote'], run: () => useCad.setState((s) => ({ takeAll: !s.takeAll })) },
+    // The command line's whole history in a window of its own, selectable and copyable, as AutoCAD's F2 (in-app report #248).
+    { id: 'app.promptHistory', label: 'Command line: Prompt history', category: general, defaults: ['F2'], run: togglePromptHistory },
     { id: 'app.shortcuts', label: 'Keyboard shortcuts…', category: general, defaults: [], run: dialog('shortcuts') },
     { id: 'app.interface', label: 'Interface…', category: general, defaults: ['Ctrl+.'], run: dialog('interface') },
     { id: 'app.preferences', label: 'Preferences…', category: general, defaults: ['Ctrl+,'], run: dialog('preferences') },

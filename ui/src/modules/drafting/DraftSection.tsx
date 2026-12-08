@@ -362,7 +362,7 @@ function TextFields({ node }: { node: NodeDto }) {
         ))}
       </dd>
       <dt title="On the paper; empty: the text style's">Text height</dt>
-      <dd><NumberField value={typeof node.props.textHeight === 'number' ? node.props.textHeight : null} placeholder="by style" suffix="mm" min={0.5} max={50}
+      <dd><NumberField value={typeof node.props.textHeight === 'number' ? node.props.textHeight : null} blank placeholder="by style" suffix="mm" min={0.5} max={50}
         onCommit={(h) => set({ textHeight: h })} /></dd>
       <dt>Angle</dt><dd><Num value={typeof node.props.angle === 'number' ? node.props.angle : 0} onCommit={(a) => set({ angle: a })} suffix="°" /></dd>
       <dt title="Wrap lines at this width; empty: no wrapping">Width</dt><dd data-field="text-width"><LengthCell metres={typeof node.props.width === 'number' ? node.props.width : null} placeholder="auto" onCommit={(w) => set({ width: w && w > 0 ? w : null })} /></dd>
@@ -414,7 +414,7 @@ function DimensionFields({ node }: { node: NodeDto }) {
       <dt>Dimension style</dt><dd className="pair"><StylePick list={styles.dimStyles} value={node.props.dimStyle} field="dimStyle" onPick={(id) => void execute('element.update', { ids: alike(node), attrs: { dimStyle: id } })} /><EditStyleButton tab="dim" styleId={node.props.dimStyle} /></dd>
       {/* Its own text height on the paper (decision 271); empty: the dimension style's. */}
       <dt title="On the paper; empty: the dimension style's">Text height</dt>
-      <dd><NumberField value={typeof node.props.textHeight === 'number' ? node.props.textHeight : null} placeholder="by style" suffix="mm" min={0.5} max={50}
+      <dd><NumberField value={typeof node.props.textHeight === 'number' ? node.props.textHeight : null} blank placeholder="by style" suffix="mm" min={0.5} max={50}
         onCommit={(h) => void execute('element.update', { ids: alike(node), attrs: { textHeight: h } })} /></dd>
       {/* Its own extension lines left out (issue #66): empty, as its dimension style says. */}
       <dt title="Leave out its first extension line, its last, or both; empty: as its dimension style says">Extension lines off</dt>

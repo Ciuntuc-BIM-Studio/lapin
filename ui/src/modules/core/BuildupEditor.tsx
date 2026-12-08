@@ -99,8 +99,8 @@ export function BuildupEditor({ entry, onClose }: { entry: BuildupEntry; onClose
           <dd><input className="num" data-field="tag-width" key={`w${draft.width ?? ''}`} defaultValue={String(draft.width ?? BUILDUP_DEFAULTS.width)}
             onBlur={(e) => { const n = parseWidth(e.target.value); if (n != null && n !== draft.width) commit({ width: n }); }} /></dd>
           <dt title="The unit {thickness} is written in">Thickness in</dt>
-          <dd><select data-field="tag-unit" value={draft.unit === 'cm' ? 'cm' : draft.unit === 'm' ? 'm' : 'mm'} onChange={(e) => commit({ unit: e.target.value })}>
-            <option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option>
+          <dd><select data-field="tag-unit" value={draft.unit === 'cm' || draft.unit === 'dm' || draft.unit === 'm' ? draft.unit : 'mm'} onChange={(e) => commit({ unit: e.target.value })}>
+            <option value="mm">mm</option><option value="cm">cm</option><option value="dm">dm</option><option value="m">m</option>
           </select></dd>
           <dt>Preview on</dt>
           <dd><select data-field="tag-sample" value={sample || preview?.sample?.id || ''} onChange={(e) => setSample(e.target.value)}>

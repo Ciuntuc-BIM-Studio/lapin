@@ -85,7 +85,7 @@ const TABS: Tab[] = [
   { id: 'dim', label: 'Dimensions', list: 'dimStyles', fresh: { name: 'Dimension' }, cols: [
     { key: 'name', label: 'Name', kind: 'text' }, { key: 'textStyle', label: 'Text', kind: 'style' }, { key: 'arrow', label: 'Arrow', kind: 'choice', choices: ['tick', 'arrow', 'dot', 'none'] },
     { key: 'arrowSize', label: 'Arrow mm', kind: 'mm' }, { key: 'extGap', label: 'Gap mm', kind: 'mm' }, { key: 'extOver', label: 'Over mm', kind: 'mm' },
-    { key: 'placement', label: 'Value', kind: 'choice', choices: ['above', 'centered', 'below'] }, { key: 'unit', label: 'Unit', kind: 'choice', choices: ['project', 'm', 'cm', 'mm', 'ft-in', 'in'] },
+    { key: 'placement', label: 'Value', kind: 'choice', choices: ['above', 'centered', 'below'] }, { key: 'unit', label: 'Unit', kind: 'choice', choices: ['project', 'mm', 'cm', 'dm', 'm', 'ft-in', 'in'] },
     { key: 'precision', label: 'Decimals', kind: 'decimals' },
     // Trailing zeros dropped (2.500 → 2.5, 3.000 → 3) or kept, or as the project's standards say (forum #81).
     { key: 'zeros', label: 'Trailing zeros', title: 'Whether a value drops its trailing zeros (2.500 → 2.5, 3.000 → 3) or keeps them; as the project: the Project tab says', kind: 'choice', choices: ['project', 'keep', 'suppress'] },
@@ -110,7 +110,7 @@ const TABS: Tab[] = [
     { key: 'template', label: 'Text (outside)', kind: 'text' },
     { key: 'suffix', label: 'Suffix', title: 'Written after the text (its last line); plain text', kind: 'text' },
     { key: 'inner', label: 'Inside', kind: 'text' },
-    { key: 'unit', label: 'Unit', kind: 'choice', choices: ['cm', 'mm', 'm', 'ft-in', 'in', 'project'] }, { key: 'reach', label: 'Past faces mm', kind: 'mm' },
+    { key: 'unit', label: 'Unit', kind: 'choice', choices: ['mm', 'cm', 'dm', 'm', 'ft-in', 'in', 'project'] }, { key: 'reach', label: 'Past faces mm', kind: 'mm' },
     // A door's or window's marker: its texts across its line (along the wall) or along it, always upright (decision 292).
     { key: 'textOrientation', label: 'Text direction', kind: 'choice', choices: ['across', 'along'] },
     { key: 'textStyle', label: 'Text', kind: 'style' }, { key: 'classes', label: 'Classes', kind: 'text' }] },

@@ -645,6 +645,19 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var attrs = new JsonObject { ["viewId"] = viewId, ["at"] = J(P(a["at"])), ["text"] = body, ["angle"] = Json.Number(a["angle"]) ?? 0 };
             if (Json.Number(a["width"]) is { } w && w > 0) attrs["width"] = w;
             if ((string?)a["textStyle"] is { } ts) attrs["textStyle"] = ts;
+            // Its own height on the paper (mm, decision 271), over its style's.
+            if (Json.Number(a["textHeight"]) is { } th) attrs["textHeight"] = th > 0 && th <= 500 ? th : throw new CommandException("A text's height is more than 0 and at most 500 mm on paper.");
+            // Laid between its point and a second one (in-app report #249, TEXT's Align and Fit): turned along them, its height worked out.
+            if (a["to"] is JsonArray)
+            {
+                var view = Views.Find(ctx.Model, viewId)!;
+                var fit = (string?)a["between"] == "fit";
+                var (at, angle, height, align) = Texts.Between(DraftingResources.Book(ctx.Model), (string?)a["textStyle"], body, view.NumOrNull("scale") ?? 100, P(a["at"]), P(a["to"]), fit, Json.Number(a["textHeight"]));
+                attrs["at"] = J(at);
+                attrs["angle"] = Math.Round(angle, 6);
+                attrs["textHeight"] = height;
+                if (align != null) attrs["align"] = align;
+            }
             // Its anchor and box (GitHub issue 95), as the tool's options set them.
             if ((string?)a["anchor"] is { } an) attrs["anchor"] = Texts.Anchors.Contains(an) ? an : throw new CommandException($"An anchor is one of {string.Join(", ", Texts.Anchors)}.");
             if ((string?)a["align"] is { } al) attrs["align"] = Texts.Alignments.Contains(al) ? al : throw new CommandException($"An alignment is one of {string.Join(", ", Texts.Alignments)}.");

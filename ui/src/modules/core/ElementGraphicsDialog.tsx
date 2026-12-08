@@ -67,9 +67,9 @@ export function ElementGraphicsDialog() {
         <option value="">as the material</option><option value="none">none</option><PatternOptions patterns={patterns} current={row[h] && row[h] !== 'none' ? row[h] : undefined} />
       </select></dd>
       <dt title="1: the pattern's own size; 2: twice as large">Scale</dt>
-      <dd><NumberField testId={`${kind}-hatch-scale`} value={row[s]} min={0.01} placeholder="as the material" onCommit={(v) => put({ [s]: v ?? undefined })} /></dd>
+      <dd><NumberField testId={`${kind}-hatch-scale`} value={row[s]} min={0.01} blank placeholder="as the material" onCommit={(v) => put({ [s]: v ?? undefined })} /></dd>
       <dt>Angle</dt>
-      <dd><NumberField testId={`${kind}-hatch-angle`} value={row[a]} suffix="°" placeholder="as the material" onCommit={(v) => put({ [a]: v ?? undefined })} /></dd>
+      <dd><NumberField testId={`${kind}-hatch-angle`} value={row[a]} suffix="°" blank placeholder="as the material" onCommit={(v) => put({ [a]: v ?? undefined })} /></dd>
       <dt>Fill</dt>
       <dd>
         <select data-field={`${kind}-fill`} value={fillMode} onChange={(e) => put({ [f]: e.target.value === 'none' ? 'none' : e.target.value === 'colour' ? (fill && fill !== 'none' ? fill : '#d0d0d0') : undefined })}>

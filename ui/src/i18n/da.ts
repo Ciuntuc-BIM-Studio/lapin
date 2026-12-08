@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Kommandohistorik",
+  "Copy all": "Kopiér alt",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Intet endnu: kommandoerne, deres forespørgsler og det indtastede vises her.",
+  "The prompt history is on the clipboard.": "Kommandohistorikken er i udklipsholderen.",
+  "The clipboard could not be written: select the lines and copy them.": "Udklipsholderen kunne ikke skrives: markér linjerne og kopiér dem.",
+  "Command line: Prompt history": "Kommandolinje: kommandohistorik",
+  "Snap markers": "Snapmarkører",
+  "Text size px": "Tekststørrelse px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "Etikettens bogstaver på skærmen; tom: som før (10 px i planer, 11 i 3D)",
+  "as before": "som før",
+  "as the marker": "som markøren",
+  "Outline px": "Kontur px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "Et bånd om bogstaverne, der holder dem læselige over en tæt tegning; 0: intet",
+  "Outline colour": "Konturfarve",
+  "Outline opacity %": "Konturens opacitet %",
+  "Marker size ×": "Markørstørrelse ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "Markøren (kvadrat, trekant, cirkel…) som andel af dens sædvanlige 10 px",
+  "Marker line px": "Markørlinje px",
+  "Marker colour": "Markørfarve",
+  "green": "grøn",
+  "As before": "Som før",
+  "Sample": "Eksempel",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lameller (jalousi)",
   "Fixed louvre": "Faste lameller",
