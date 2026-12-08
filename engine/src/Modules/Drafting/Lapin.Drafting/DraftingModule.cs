@@ -384,7 +384,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             return null;
         });
 
-        // The text written over a segment instead of its measure (empty: the measure again).
+        // The text written over a segment instead of its measure (empty: the measure again); with <> or {value} in it, the
+        // measure goes there, so a prefix or a suffix keeps the value live (forum topic 415).
         r.Command("setDimensionText", "Dimension text", (ctx, a) =>
         {
             var dim = Linear(ctx.Model, a);
@@ -393,6 +394,36 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var i = a["segment"] == null ? 0 : Json.Number(a["segment"]) is { } sg && sg >= 0 && sg < texts.Count ? (int)sg : throw new CommandException("The dimension has no such segment.");
             texts[i] = ((string?)a["text"])?.Trim() is { Length: > 0 } t ? t : null;
             Save(ctx, dim, st, texts);
+            return null;
+        });
+
+        // How segments of a string are drawn (forum topic 415, decision 1780): {id, segment | segments, hide?, line?, arrows?}.
+        // hide: the segment left out of the drawing (its value, its piece of line, the ticks and extension lines no other
+        // segment needs), the string one object still; line: "first", "second" or "both" halves of its dimension line left
+        // out, its value kept ("" or null: whole); arrows: "inside" or "outside" its extension lines ("" or null: as the
+        // style's arrow fit). What is not given stays; one undo step. A string keeps one segment drawn.
+        r.Command("setDimensionSegment", "Dimension segment", (ctx, a) =>
+        {
+            var dim = Linear(ctx.Model, a);
+            var n = Dimensions.Stations(dim).Count - 1;
+            var which = a["segments"] is JsonArray sa ? sa.Select(x => Json.Number(x)).ToList() : [a["segment"] == null ? 0 : Json.Number(a["segment"])];
+            if (which.Count == 0 || which.Any(x => x is not { } v || v < 0 || v >= n || v != Math.Floor(v))) throw new CommandException($"The dimension has segments 0 to {n - 1}.");
+            var looks = DimensionSegments.Of(dim.Attrs, n);
+            static string? Choice(string? v, string key, string[] choices) =>
+                v is { Length: > 0 } ? choices.Contains(v) ? v : throw new CommandException($"{key} is one of {string.Join(", ", choices)}, or empty.") : null;
+            var (line, arrows) = ((string?)a["line"], (string?)a["arrows"]);
+            foreach (var i in which.Select(x => (int)x!.Value).Distinct())
+            {
+                var l = looks[i] ?? new SegLook();
+                if (a["hide"] is JsonValue hv && hv.TryGetValue<bool>(out var hide)) l = l with { Hide = hide };
+                if (a.ContainsKey("line")) l = l with { Line = Choice(line, "line", SegLook.LineChoices) };
+                if (a.ContainsKey("arrows")) l = l with { Arrows = Choice(arrows, "arrows", SegLook.ArrowChoices) };
+                looks[i] = l.IsPlain ? null : l;
+            }
+            if (looks.All(l => l?.Hide == true)) throw new CommandException("A dimension keeps one segment drawn: delete it instead.");
+            var attrs = dim.CloneAttrs();
+            DimensionSegments.Write(attrs, looks);
+            ctx.Replace(dim.With(attrs: attrs));
             return null;
         });
 
@@ -431,6 +462,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var st = Current(ctx.Query, dim);
             var texts = Dimensions.TextsOf(dim.Attrs, st.Count - 1);
             var offsets = Dimensions.OffsetsOf(dim.Attrs, st.Count - 1);
+            var looks = DimensionSegments.Of(dim.Attrs, st.Count - 1);
             var hold = Associator(ctx, View(ctx.Model, dim));
             var pts = a["points"] is JsonArray pa ? pa.Select(P).ToList() : [P(a["point"])];
             var u = Dimensions.Along(dim.Attrs, st[0].P, st[^1].P);
@@ -458,6 +490,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
                 if (i == 0) { texts.Insert(0, null); offsets.Insert(0, null); }
                 else if (i == st.Count - 1) { texts.Add(null); offsets.Add(null); }
                 else { texts.RemoveAt(i - 1); texts.InsertRange(i - 1, [null, null]); offsets.RemoveAt(i - 1); offsets.InsertRange(i - 1, [null, null]); }
+                DimensionSegments.Insert(looks, i, st.Count);
                 added.Add((JsonNode)(r != null));
             }
             if (added.Count == 0) throw new CommandException("The string measures that point already.");
@@ -468,7 +501,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
                 attrs["dir"] = J(keep);
                 dim = dim.With(attrs: attrs);
             }
-            Save(ctx, dim, st, texts, offsets);
+            Save(ctx, dim, st, texts, offsets, looks);
             return new JsonObject { ["associated"] = added };
         });
 
@@ -481,11 +514,15 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             if (st.Count <= 2) throw new CommandException("A dimension keeps two points at least.");
             var texts = Dimensions.TextsOf(dim.Attrs, st.Count - 1);
             var offsets = Dimensions.OffsetsOf(dim.Attrs, st.Count - 1);
+            var looks = DimensionSegments.Of(dim.Attrs, st.Count - 1);
+            DimensionSegments.Remove(looks, i, st.Count - 1);
+            // A string keeps one segment drawn.
+            if (looks.All(l => l?.Hide == true)) looks[0] = null;
             st.RemoveAt(i);
             if (i == 0) { texts.RemoveAt(0); offsets.RemoveAt(0); }
             else if (i == texts.Count) { texts.RemoveAt(texts.Count - 1); offsets.RemoveAt(offsets.Count - 1); }
             else { texts.RemoveAt(i); texts[i - 1] = null; offsets.RemoveAt(i); offsets[i - 1] = null; }
-            Save(ctx, dim, st, texts, offsets);
+            Save(ctx, dim, st, texts, offsets, looks);
             return null;
         });
 
@@ -787,11 +824,12 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         return st.Select(s => s.Ref != null && Dimensions.Resolve(q.Model, spec.Kind, drawing, s.Ref, s.P) is { } p ? (p, s.Ref) : s).ToList();
     }
 
-    static void Save(ICommandContext ctx, Entity dim, List<(Vec2 P, DimEndRef? Ref)> stations, List<string?> texts, List<Vec2?>? offsets = null)
+    static void Save(ICommandContext ctx, Entity dim, List<(Vec2 P, DimEndRef? Ref)> stations, List<string?> texts, List<Vec2?>? offsets = null, List<SegLook?>? looks = null)
     {
         var attrs = dim.CloneAttrs();
         Dimensions.Write(attrs, stations, texts);
         if (offsets != null) Dimensions.WriteOffsets(attrs, offsets);
+        if (looks != null) DimensionSegments.Write(attrs, looks);
         ctx.Replace(dim.With(attrs: attrs));
     }
 

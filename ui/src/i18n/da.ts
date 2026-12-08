@@ -3219,7 +3219,7 @@ export const DA: Record<string, string> = {
   "Vertical · Tab": "Lodret · Tab",
   "Tab flips it": "Tab skifter",
   "Make the string (Enter, right-click, or the last point again)": "Lav kæden (Enter, højreklik eller det sidste punkt igen)",
-  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway": "Træk: målelinjen går gennem punktet · Ctrl/⌘-træk: et nyt punkt, hvor det slippes · Ctrl/⌘-klik: ét halvvejs",
+  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway · Right-click: hide the segment, its line, its arrows": "Træk: målelinjen går gennem punktet · Ctrl/⌘-træk: et nyt punkt, hvor det slippes · Ctrl/⌘-klik: ét halvvejs · Højreklik: skjul segmentet, dets linje, dets pile",
   // Decision 447: plans of a georeferenced project (DXF in map coordinates, the spot coordinate, true north up)
   "True north up: click for project north": "Sand nord op: klik for projektnord",
   "Project north up: click to turn the plan to true north": "Projektnord op: klik for at dreje planen mod sand nord",
@@ -3696,7 +3696,7 @@ export const DA: Record<string, string> = {
   'Lapin asks nothing for itself and takes no donations. This is a request, not a condition of the licence.': 'Lapin beder ikke om noget for sig selv og tager ikke imod donationer. Dette er en opfordring, ikke en licensbetingelse.',
   'Split into single dimensions': 'Opdel i enkeltmål', 'Join into a string': 'Saml til en målekæde', 'One single dimension per segment': 'Ét enkeltmål pr. segment',
   'The selected dimensions, going on from one another on one dimension line, as one string': 'De valgte mål, der fortsætter fra hinanden på én målelinje, som én målekæde',
-  'Written over the segment instead of its measure (empty: the measure)': 'Skrevet over segmentet i stedet for dets mål (tom: målet)', 'text': 'tekst',
+  "Written over the segment instead of its measure (empty: the measure); <> or {value} in it stands for the measure, so a prefix or a suffix keeps the value live (<> typ.)": "Skrevet over segmentet i stedet for dets mål (tom: målet); <> eller {value} i den står for målet, så et præfiks eller suffiks holder værdien levende (<> typ.)", 'text': 'tekst',
   'Type a value: the element it measures moves (and, in a string, what follows)': 'Skriv en værdi: elementet, den måler, flytter sig (og i en målekæde det, der følger)',
   'Neither end holds on an element': 'Ingen af enderne holder fast på et element', 'Continued': 'Fortsatte', 'joined into strings': 'samlet til målekæder',
   'AutoCAD\'s continued dimensions (one per segment) on one dimension line, each starting where another ends, become one string of points, edited as one object': 'AutoCADs fortsatte mål (ét pr. segment) på én målelinje, hvor hvert starter, hvor et andet slutter, bliver én kæde af punkter, redigeret som ét objekt',
@@ -10867,6 +10867,23 @@ export const DA: Record<string, string> = {
   "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "{made} dækåbning(er) lavet og {closed} lukket, for {lifts} elevator(er) eller rulletrappe(r).",
   "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Hvert dæk, skakterne går igennem, er allerede åbnet: et dæk tegnet efter sin elevator åbnes her.",
   "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Der er ingen elevator eller rulletrappe at åbne dækkene for: placer en først (Arkitektur → Elevatorer).",
+  // A dimension string's segments drawn each its own way (forum topic 415, decision 1780).
+  "Show segment": "Vis segment",
+  "Hide segment": "Skjul segment",
+  "Drawn": "Tegnet",
+  "Line off: first half": "Linje fra: første halvdel",
+  "Line off: second half": "Linje fra: anden halvdel",
+  "Line off, value kept": "Linje fra, værdi beholdt",
+  "Whole dimension line": "Hel målelinje",
+  "Arrows as the style": "Pile som stilen",
+  "Arrows inside": "Pile indvendigt",
+  "Arrows outside": "Pile udvendigt",
+  "How the segment is drawn: hidden (its value, line and ticks left out, the string still one), or half or all of its dimension line left out with its value kept": "Hvordan segmentet tegnes: skjult (dets værdi, linje og streger udeladt, kæden stadig én) eller halvdelen eller hele dets målelinje udeladt med værdien beholdt",
+  "Where the segment's arrows stand (a style with arrows): as the style's arrow fit says, inside or outside its extension lines": "Hvor segmentets pile står (en stil med pile): som stilens piletilpasning siger, indvendigt eller udvendigt for hjælpelinjerne",
+  "Arrow fit": "Piletilpasning",
+  "Where a segment's arrows stand: always inside its extension lines, or outside them (pointing in) when its value or its two arrows do not fit; a segment's own choice in its properties goes before": "Hvor et segments pile står: altid mellem hjælpelinjerne eller udenfor dem (pegende ind), når værdien eller de to pile ikke er plads til; segmentets eget valg i dets egenskaber går forud",
+  "always inside": "altid indvendigt",
+  "outside when they do not fit": "udvendigt når de ikke er plads til",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

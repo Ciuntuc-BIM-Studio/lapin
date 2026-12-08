@@ -1,6 +1,6 @@
 # Automatic dimensions: one line per building side, room chains, dimension groups: plan
 
-Asked on the forum, topic 415 (Rychlas, 07.12.2026), after Exterior dimensions and Room dimensions had been in use for a while. Topic 413 (Leo9idas) adds one point: generated dimensions that stay up to date when an opening is added. Decision 1660. This is a plan; nothing in `engine/` or `ui/` was changed for it. File references are to `main` at e86c0f5af.
+Asked on the forum, topic 415 (Rychlas, 07.12.2026), after Exterior dimensions and Room dimensions had been in use for a while. Topic 413 (Leo9idas) adds one point: generated dimensions that stay up to date when an opening is added. Decision 1660. This is a plan; nothing in `engine/` or `ui/` was changed for it, except stage D5 (each segment drawn its own way), built after it. File references are to `main` at e86c0f5af.
 
 ## The requests
 
@@ -56,6 +56,20 @@ Asked on the forum, topic 415 (Rychlas, 07.12.2026), after Exterior dimensions a
 - **Keep generated dimensions up to date** (`liveGenerated` in Dimension rules, default off; off keeps today's run-again behaviour): an `ICommandFollowUp` regenerates, in the same undo step, the groups whose walls, openings or rooms the command changed.
 - What the user did to a generated string survives: a value moved by hand (`textAt`) stays on the segment with the same two references; a point taken out stays out; a string taken out of the group is left alone.
 - Big models: only the touched groups are made again; a project measured slow turns it off.
+
+### D5. Each segment drawn its own way (Leo9idas, same topic, 08.12.2026; decisions 1780–1783)
+
+Leo asked for graphic control per segment of a chain, without breaking the associative chain. Built on `r1207/dimseg` (D5a–c); the breaks (D5d) are staged.
+
+- **D5a Segment suppression, done (1780).** `segs` on a string, one entry per segment as `texts` and `textAt` are: `{hide, line, arrows}` (`SegLook`, `DimensionSegments.cs`). A hidden segment draws no value, no piece of line, no tick, and no extension line that no drawn segment needs; its points stay held. `drafting.setDimensionSegment {id, segment | segments, hide?, line?, arrows?}`, one undo step; a string keeps one segment drawn. Points put in or taken out, split and join keep the looks in step (a hidden segment split: both halves hidden; a segment on its own after a split is drawn).
+- **D5b Partial line suppression, done (1780).** `line`: `first`, `second` or `both` halves of the segment's dimension line left out, its value kept (AutoCAD's DIMSD1/DIMSD2 per segment); a tick stands only where a drawn half reaches the point, the extension lines stay.
+- **D5c Text override with the value, done (1781); arrows outside, done (1782).** A segment's text with `<>` or `{value}` writes the measure there (`<> typ.`, `≈{value}`), so a prefix or a suffix keeps the value live and the opening height under it; a text without a token replaces the value as before. The dimension style's new `arrowFit` (`inside`, the default: as before; `auto`: outside, pointing in, with a short line beyond, when the value or the two arrows do not fit between the extension lines); a segment's `arrows` (`inside`, `outside`) goes before. Only a style with arrows moves them (ticks and dots stay on the point).
+- **Regeneration (1780).** Exterior and room dimensions made again carry what the user set (hidden, text, moved value, look) to the new segment whose two points hold on the same things: `DimensionSegments.Key` (the element and the face line in its frame to the mm, the opening and which jamb, the grid axis, the wall's centre line). This is the first part of D4's "what the user did survives".
+- **UI.** The segment's middle grip: right-click → Hide segment / Show segment, Line off (first half, second half, value kept), Whole dimension line, Arrows inside / outside / as the style. Properties: two lists on each segment's row; the text field's tooltip names the tokens. Drafting standards → Dimensions → Values that do not fit → Arrow fit.
+- **D5d Dimension line breaks, staged (1783).** Gaps in a string's dimension and extension lines where they cross other lines (AutoCAD's DIMBREAK):
+  - *Manual:* `breaks` per segment, pairs of distances (paper mm) along the segment from its first point; drawn as gaps by the same `LinePieces`; a grip on each gap's ends, right-click on the segment grip → Add break here, Remove breaks.
+  - *Automatic:* a style setting `breakGap` (paper mm, empty: off) and a per-dimension switch; the engine cuts the string's extension lines (and the dimension line) where they cross the view's cut edges, drafted lines and other dimensions' lines, a gap of `breakGap` centred on each crossing, computed when the view is drawn (only for strings that ask, so large plans pay nothing).
+  - Both keyed by segment as `segs` is, so regeneration keeps manual breaks on a segment whose references persist. Tests: a string crossing a wall face gets a gap there; a manual break survives a point put into another segment.
 
 ## 3. Open questions (with recommendations)
 

@@ -3219,7 +3219,7 @@ export const FR: Record<string, string> = {
   "Vertical · Tab": "Verticale · Tab",
   "Tab flips it": "Tab la bascule",
   "Make the string (Enter, right-click, or the last point again)": "Créer la chaîne (Entrée, clic droit ou le dernier point à nouveau)",
-  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway": "Glisser : la ligne de cote passe par le point · Ctrl/⌘-glisser : un nouveau point là où on le lâche · Ctrl/⌘-clic : un à mi-chemin",
+  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway · Right-click: hide the segment, its line, its arrows": "Glisser : la ligne de cote passe par le point · Ctrl/⌘-glisser : un nouveau point là où on le lâche · Ctrl/⌘-clic : un à mi-chemin · Clic droit : masquer le segment, sa ligne, ses flèches",
   // Decision 447: plans of a georeferenced project (DXF in map coordinates, the spot coordinate, true north up)
   "True north up: click for project north": "Nord géographique en haut : clic pour le nord du projet",
   "Project north up: click to turn the plan to true north": "Nord du projet en haut : clic pour tourner le plan vers le nord géographique",
@@ -3696,7 +3696,7 @@ export const FR: Record<string, string> = {
   'Lapin asks nothing for itself and takes no donations. This is a request, not a condition of the licence.': 'Lapin ne demande rien pour lui-même et n’accepte aucun don. C’est une demande, pas une condition de la licence.',
   'Split into single dimensions': 'Scinder en cotes simples', 'Join into a string': 'Joindre en une chaîne', 'One single dimension per segment': 'Une cote simple par segment',
   'The selected dimensions, going on from one another on one dimension line, as one string': 'Les cotes sélectionnées, qui se suivent sur une même ligne de cote, en une seule chaîne',
-  'Written over the segment instead of its measure (empty: the measure)': 'Écrit sur le segment au lieu de sa mesure (vide : la mesure)', 'text': 'texte',
+  "Written over the segment instead of its measure (empty: the measure); <> or {value} in it stands for the measure, so a prefix or a suffix keeps the value live (<> typ.)": "Écrit sur le segment au lieu de sa mesure (vide : la mesure); <> ou {value} dedans tient lieu de la mesure, ainsi un préfixe ou un suffixe garde la valeur vivante (<> typ.)", 'text': 'texte',
   'Type a value: the element it measures moves (and, in a string, what follows)': 'Tapez une valeur : l’élément qu’elle mesure se déplace (et, dans une chaîne, ce qui suit)',
   'Neither end holds on an element': 'Aucune extrémité n’est accrochée à un élément', 'Continued': 'Continues', 'joined into strings': 'jointes en chaînes',
   'AutoCAD\'s continued dimensions (one per segment) on one dimension line, each starting where another ends, become one string of points, edited as one object': 'Les cotes continues d’AutoCAD (une par segment) sur une même ligne de cote, chacune commençant où finit une autre, deviennent une seule chaîne de points, modifiée comme un seul objet',
@@ -10834,6 +10834,23 @@ export const FR: Record<string, string> = {
   "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "{made} trémie(s) de plancher créée(s) et {closed} fermée(s), pour {lifts} ascenseur(s) ou escalier(s) mécanique(s).",
   "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Tous les planchers que traversent les gaines sont déjà ouverts : un plancher dessiné après son ascenseur s'ouvre ici.",
   "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Il n'y a aucun ascenseur ni escalier mécanique pour lequel ouvrir les planchers : placez-en d'abord un (Architecture → Ascenseurs).",
+  // A dimension string's segments drawn each its own way (forum topic 415, decision 1780).
+  "Show segment": "Afficher le segment",
+  "Hide segment": "Masquer le segment",
+  "Drawn": "Dessiné",
+  "Line off: first half": "Ligne ôtée : première moitié",
+  "Line off: second half": "Ligne ôtée : seconde moitié",
+  "Line off, value kept": "Ligne ôtée, valeur gardée",
+  "Whole dimension line": "Ligne de cote entière",
+  "Arrows as the style": "Flèches selon le style",
+  "Arrows inside": "Flèches à l'intérieur",
+  "Arrows outside": "Flèches à l'extérieur",
+  "How the segment is drawn: hidden (its value, line and ticks left out, the string still one), or half or all of its dimension line left out with its value kept": "Comment le segment est dessiné : masqué (sa valeur, sa ligne et ses traits ôtés, la chaîne reste une) ou la moitié ou toute sa ligne de cote ôtée, sa valeur gardée",
+  "Where the segment's arrows stand (a style with arrows): as the style's arrow fit says, inside or outside its extension lines": "Où se trouvent les flèches du segment (un style à flèches) : selon l'ajustement des flèches du style, à l'intérieur ou à l'extérieur de ses lignes d'attache",
+  "Arrow fit": "Ajustement des flèches",
+  "Where a segment's arrows stand: always inside its extension lines, or outside them (pointing in) when its value or its two arrows do not fit; a segment's own choice in its properties goes before": "Où se trouvent les flèches d'un segment : toujours entre ses lignes d'attache, ou à l'extérieur (pointant vers l'intérieur) quand sa valeur ou ses deux flèches ne tiennent pas ; le choix propre du segment dans ses propriétés passe avant",
+  "always inside": "toujours à l'intérieur",
+  "outside when they do not fit": "à l'extérieur quand elles ne tiennent pas",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

@@ -3213,7 +3213,7 @@ export const RO: Record<string, string> = {
   "Vertical · Tab": "Vertical · Tab",
   "Tab flips it": "Tab o răstoarnă",
   "Make the string (Enter, right-click, or the last point again)": "Fă lanțul (Enter, clic dreapta sau ultimul punct din nou)",
-  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway": "Trage: linia de cotă trece prin punct · Ctrl/⌘-trage: un punct nou unde îl lași · Ctrl/⌘-clic: unul la jumătate",
+  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway · Right-click: hide the segment, its line, its arrows": "Trage: linia de cotă trece prin punct · Ctrl/⌘-trage: un punct nou unde îl lași · Ctrl/⌘-clic: unul la jumătate · Clic dreapta: ascunde segmentul, linia lui, săgețile lui",
   // Decision 447: plans of a georeferenced project (DXF in map coordinates, the spot coordinate, true north up)
   "True north up: click for project north": "Nordul geografic în sus: clic pentru nordul proiectului",
   "Project north up: click to turn the plan to true north": "Nordul proiectului în sus: clic ca planul să se rotească spre nordul geografic",
@@ -3690,7 +3690,7 @@ export const RO: Record<string, string> = {
   'Lapin asks nothing for itself and takes no donations. This is a request, not a condition of the licence.': 'Lapin nu cere nimic pentru sine și nu primește donații. E o rugăminte, nu o condiție a licenței.',
   'Split into single dimensions': 'Împarte în cote simple', 'Join into a string': 'Unește într-un lanț de cote', 'One single dimension per segment': 'O cotă simplă pentru fiecare segment',
   'The selected dimensions, going on from one another on one dimension line, as one string': 'Cotele selectate, care se continuă una pe alta pe aceeași linie de cotă, ca un singur lanț',
-  'Written over the segment instead of its measure (empty: the measure)': 'Scris peste segment în locul măsurii (gol: măsura)', 'text': 'text',
+  "Written over the segment instead of its measure (empty: the measure); <> or {value} in it stands for the measure, so a prefix or a suffix keeps the value live (<> typ.)": "Scris peste segment în locul măsurii (gol: măsura); <> sau {value} din el ține locul măsurii, deci un prefix sau un sufix păstrează valoarea vie (<> tip.)", 'text': 'text',
   'Type a value: the element it measures moves (and, in a string, what follows)': 'Scrie o valoare: elementul măsurat se mută (și, într-un lanț, ce urmează)',
   'Neither end holds on an element': 'Niciun capăt nu e legat de un element', 'Continued': 'Continue', 'joined into strings': 'unite în lanțuri',
   "AutoCAD's continued dimensions (one per segment) on one dimension line, each starting where another ends, become one string of points, edited as one object": 'Cotele continue din AutoCAD (câte una pe segment) de pe aceeași linie de cotă, fiecare pornind de unde se termină alta, devin un singur lanț de puncte, editat ca un obiect',
@@ -10826,6 +10826,23 @@ export const RO: Record<string, string> = {
   "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "{made} goluri în plăci făcute și {closed} închise, pentru {lifts} lifturi sau scări rulante.",
   "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Toate plăcile prin care trec puțurile sunt deja deschise: o placă desenată după liftul ei se deschide de aici.",
   "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Nu există niciun lift sau scară rulantă pentru care să se deschidă plăcile: pune întâi unul (Arhitectură → Lifturi).",
+  // A dimension string's segments drawn each its own way (forum topic 415, decision 1780).
+  "Show segment": "Arată segmentul",
+  "Hide segment": "Ascunde segmentul",
+  "Drawn": "Desenat",
+  "Line off: first half": "Linie oprită: prima jumătate",
+  "Line off: second half": "Linie oprită: a doua jumătate",
+  "Line off, value kept": "Linie oprită, valoarea păstrată",
+  "Whole dimension line": "Linia de cotă întreagă",
+  "Arrows as the style": "Săgeți ca în stil",
+  "Arrows inside": "Săgeți înăuntru",
+  "Arrows outside": "Săgeți în afară",
+  "How the segment is drawn: hidden (its value, line and ticks left out, the string still one), or half or all of its dimension line left out with its value kept": "Cum e desenat segmentul: ascuns (valoarea, linia și bifele lăsate afară, lanțul rămâne unul) sau jumătate ori toată linia de cotă lăsată afară, cu valoarea păstrată",
+  "Where the segment's arrows stand (a style with arrows): as the style's arrow fit says, inside or outside its extension lines": "Unde stau săgețile segmentului (un stil cu săgeți): cum spune potrivirea săgeților din stil, înăuntru sau în afara liniilor ajutătoare",
+  "Arrow fit": "Potrivirea săgeților",
+  "Where a segment's arrows stand: always inside its extension lines, or outside them (pointing in) when its value or its two arrows do not fit; a segment's own choice in its properties goes before": "Unde stau săgețile unui segment: mereu între liniile ajutătoare sau în afara lor (spre interior) când valoarea ori cele două săgeți nu încap; alegerea segmentului din proprietățile lui are întâietate",
+  "always inside": "mereu înăuntru",
+  "outside when they do not fit": "în afară când nu încap",
 };
 
 /** Phrases with a number or a name in them. */

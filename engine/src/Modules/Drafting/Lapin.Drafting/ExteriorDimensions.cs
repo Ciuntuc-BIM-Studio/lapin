@@ -255,9 +255,12 @@ public static class ExteriorDimensions
     public static (int Facades, int Strings) Add(ICommandContext ctx, Entity view, IReadOnlyCollection<string>? wallIds, DimensionRules rules, ViewDrawing? drawing, double tolerance)
     {
         var m = ctx.Model;
-        foreach (var old in m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && a.Str(Key) != null
-                     && (wallIds == null || (a.Attrs[WallsKey] as JsonArray ?? []).Any(w => wallIds.Contains((string?)w ?? "")))).ToList())
-            ctx.Remove(old.Id);
+        var olds = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && a.Str(Key) != null
+                     && (wallIds == null || (a.Attrs[WallsKey] as JsonArray ?? []).Any(w => wallIds.Contains((string?)w ?? "")))).ToList();
+        // What the user set on the old strings' segments (hidden, a text, a value moved, arrows: forum topic 415) goes to the
+        // segments made again that hold on the same two things.
+        var kept = DimensionSegments.Collect(olds);
+        foreach (var old in olds) ctx.Remove(old.Id);
         if (drawing == null) return (0, 0);
         var storey = view.Str("storeyId");
         var openings = ctx.Services.All<IWallOpenings>().SelectMany(s => s.Openings(m)).Where(o => storey == null || o.StoreyId == null || o.StoreyId == storey).ToList();
@@ -351,6 +354,7 @@ public static class ExteriorDimensions
                 };
                 if (rules.DimStyle != null) attrs["dimStyle"] = rules.DimStyle;
                 Dimensions.Write(attrs, pts);
+                DimensionSegments.Carry(kept, attrs);
                 ctx.Add(new Entity(ctx.NewId(), IfcClass.Annotation, "Exterior dimension", attrs, "DIMENSION"));
             }
             if (strings.Count > 0) made++;

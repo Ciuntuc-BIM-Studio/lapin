@@ -3219,7 +3219,7 @@ export const PL: Record<string, string> = {
   "Vertical · Tab": "Pionowy · Tab",
   "Tab flips it": "Tab go zmienia",
   "Make the string (Enter, right-click, or the last point again)": "Utwórz łańcuch (Enter, prawy przycisk lub ponownie ostatni punkt)",
-  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway": "Przeciągnij: linia wymiarowa przechodzi przez punkt · Ctrl/⌘-przeciągnij: nowy punkt tam, gdzie go upuścisz · Ctrl/⌘-klik: jeden w połowie",
+  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway · Right-click: hide the segment, its line, its arrows": "Przeciągnij: linia wymiarowa przechodzi przez punkt · Ctrl/⌘-przeciągnij: nowy punkt tam, gdzie go upuścisz · Ctrl/⌘-klik: jeden w połowie · Prawy klik: ukryj odcinek, jego linię, jego strzałki",
   // Decision 447: plans of a georeferenced project (DXF in map coordinates, the spot coordinate, true north up)
   "True north up: click for project north": "Północ geograficzna u góry: kliknij, by wybrać północ projektu",
   "Project north up: click to turn the plan to true north": "Północ projektu u góry: kliknij, by obrócić rzut ku północy geograficznej",
@@ -3693,7 +3693,7 @@ export const PL: Record<string, string> = {
   'Lapin asks nothing for itself and takes no donations. This is a request, not a condition of the licence.': 'Lapin nie prosi o nic dla siebie i nie przyjmuje darowizn. To prośba, nie warunek licencji.',
   'Split into single dimensions': 'Rozdziel na pojedyncze wymiary', 'Join into a string': 'Połącz w łańcuch', 'One single dimension per segment': 'Jeden pojedynczy wymiar na segment',
   'The selected dimensions, going on from one another on one dimension line, as one string': 'Zaznaczone wymiary, następujące po sobie na jednej linii wymiarowej, jako jeden łańcuch',
-  'Written over the segment instead of its measure (empty: the measure)': 'Wpisywane nad segmentem zamiast jego miary (puste: miara)', 'text': 'tekst',
+  "Written over the segment instead of its measure (empty: the measure); <> or {value} in it stands for the measure, so a prefix or a suffix keeps the value live (<> typ.)": "Wpisywane nad segmentem zamiast jego miary (puste: miara); <> lub {value} w nim oznacza wymiar, więc przedrostek lub przyrostek zachowuje wartość żywą (<> typ.)", 'text': 'tekst',
   'Type a value: the element it measures moves (and, in a string, what follows)': 'Wpisz wartość: mierzony element przesunie się (a w łańcuchu także to, co następuje)',
   'Neither end holds on an element': 'Żaden koniec nie jest zaczepiony o element', 'Continued': 'Ciągłe', 'joined into strings': 'połączone w łańcuchy',
   'AutoCAD\'s continued dimensions (one per segment) on one dimension line, each starting where another ends, become one string of points, edited as one object': 'Wymiary ciągłe AutoCAD-a (jeden na segment) na jednej linii wymiarowej, każdy zaczynający się tam, gdzie kończy się inny, stają się jednym łańcuchem punktów, edytowanym jako jeden obiekt',
@@ -10872,6 +10872,23 @@ export const PL: Record<string, string> = {
   "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "Utworzono {made} otwór(y) w stropach i zamknięto {closed}, dla {lifts} dźwigu(ów) lub schodów ruchomych.",
   "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Każdy strop, przez który przechodzą szyby, jest już otwarty: strop narysowany po swoim dźwigu otwiera się tutaj.",
   "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Nie ma dźwigu ani schodów ruchomych, dla których można otworzyć stropy: najpierw umieść jeden (Architektura → Dźwigi).",
+  // A dimension string's segments drawn each its own way (forum topic 415, decision 1780).
+  "Show segment": "Pokaż odcinek",
+  "Hide segment": "Ukryj odcinek",
+  "Drawn": "Rysowany",
+  "Line off: first half": "Linia wyłączona: pierwsza połowa",
+  "Line off: second half": "Linia wyłączona: druga połowa",
+  "Line off, value kept": "Linia wyłączona, wartość zachowana",
+  "Whole dimension line": "Cała linia wymiarowa",
+  "Arrows as the style": "Strzałki jak w stylu",
+  "Arrows inside": "Strzałki wewnątrz",
+  "Arrows outside": "Strzałki na zewnątrz",
+  "How the segment is drawn: hidden (its value, line and ticks left out, the string still one), or half or all of its dimension line left out with its value kept": "Jak rysowany jest odcinek: ukryty (jego wartość, linia i kreski pominięte, łańcuch nadal jeden) albo połowa lub cała jego linia wymiarowa pominięta z zachowaniem wartości",
+  "Where the segment's arrows stand (a style with arrows): as the style's arrow fit says, inside or outside its extension lines": "Gdzie stoją strzałki odcinka (styl ze strzałkami): jak mówi dopasowanie strzałek stylu, wewnątrz lub na zewnątrz linii pomocniczych",
+  "Arrow fit": "Dopasowanie strzałek",
+  "Where a segment's arrows stand: always inside its extension lines, or outside them (pointing in) when its value or its two arrows do not fit; a segment's own choice in its properties goes before": "Gdzie stoją strzałki odcinka: zawsze między liniami pomocniczymi albo na zewnątrz (skierowane do środka), gdy wartość lub dwie strzałki się nie mieszczą; własny wybór odcinka w jego właściwościach ma pierwszeństwo",
+  "always inside": "zawsze wewnątrz",
+  "outside when they do not fit": "na zewnątrz, gdy się nie mieszczą",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

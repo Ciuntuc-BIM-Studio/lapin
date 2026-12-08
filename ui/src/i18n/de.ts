@@ -3219,7 +3219,7 @@ export const DE: Record<string, string> = {
   "Vertical · Tab": "Vertikal · Tab",
   "Tab flips it": "Tab wechselt",
   "Make the string (Enter, right-click, or the last point again)": "Kette erstellen (Eingabe, Rechtsklick oder den letzten Punkt noch einmal)",
-  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway": "Ziehen: die Maßlinie geht durch den Punkt · Strg/⌘-Ziehen: ein neuer Punkt, wo losgelassen · Strg/⌘-Klick: einer in der Mitte",
+  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway · Right-click: hide the segment, its line, its arrows": "Ziehen: die Maßlinie geht durch den Punkt · Strg/⌘-Ziehen: ein neuer Punkt, wo losgelassen · Strg/⌘-Klick: einer in der Mitte · Rechtsklick: Segment, seine Linie, seine Pfeile ausblenden",
   // Decision 447: plans of a georeferenced project (DXF in map coordinates, the spot coordinate, true north up)
   "True north up: click for project north": "Geografisch Nord oben: Klick für Projektnord",
   "Project north up: click to turn the plan to true north": "Projektnord oben: Klick, um den Grundriss nach geografisch Nord zu drehen",
@@ -3696,7 +3696,7 @@ export const DE: Record<string, string> = {
   'Lapin asks nothing for itself and takes no donations. This is a request, not a condition of the licence.': 'Lapin verlangt nichts für sich und nimmt keine Spenden an. Dies ist eine Bitte, keine Lizenzbedingung.',
   'Split into single dimensions': 'In Einzelmaße aufteilen', 'Join into a string': 'Zu einer Maßkette verbinden', 'One single dimension per segment': 'Ein Einzelmaß pro Segment',
   'The selected dimensions, going on from one another on one dimension line, as one string': 'Die ausgewählten Maße, die auf einer Maßlinie aneinander anschließen, als eine Maßkette',
-  'Written over the segment instead of its measure (empty: the measure)': 'Über das Segment geschrieben statt seines Maßes (leer: das Maß)', 'text': 'Text',
+  "Written over the segment instead of its measure (empty: the measure); <> or {value} in it stands for the measure, so a prefix or a suffix keeps the value live (<> typ.)": "Über das Segment geschrieben statt seines Maßes (leer: das Maß); <> oder {value} darin steht für das Maß, so hält ein Präfix oder Suffix den Wert lebendig (<> typ.)", 'text': 'Text',
   'Type a value: the element it measures moves (and, in a string, what follows)': 'Wert eingeben: das gemessene Element wird verschoben (und in einer Maßkette, was folgt)',
   'Neither end holds on an element': 'Kein Ende ist an einem Element verankert', 'Continued': 'Kettenmaße', 'joined into strings': 'zu Maßketten verbunden',
   'AutoCAD\'s continued dimensions (one per segment) on one dimension line, each starting where another ends, become one string of points, edited as one object': 'Die Kettenmaße von AutoCAD (eines pro Segment) auf einer Maßlinie, jedes dort beginnend, wo ein anderes endet, werden zu einer Punktekette, die als ein Objekt bearbeitet wird',
@@ -10830,6 +10830,23 @@ export const DE: Record<string, string> = {
   "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "{made} Deckenöffnung(en) erstellt und {closed} geschlossen, für {lifts} Aufzug/Aufzüge oder Fahrtreppe(n).",
   "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Jede Decke, durch die die Schächte gehen, ist bereits geöffnet: eine nach ihrem Aufzug gezeichnete Decke wird hier geöffnet.",
   "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Es gibt keinen Aufzug und keine Fahrtreppe, für die Decken geöffnet werden könnten: platzieren Sie zuerst einen (Architektur → Aufzüge).",
+  // A dimension string's segments drawn each its own way (forum topic 415, decision 1780).
+  "Show segment": "Segment zeigen",
+  "Hide segment": "Segment ausblenden",
+  "Drawn": "Gezeichnet",
+  "Line off: first half": "Linie aus: erste Hälfte",
+  "Line off: second half": "Linie aus: zweite Hälfte",
+  "Line off, value kept": "Linie aus, Wert bleibt",
+  "Whole dimension line": "Ganze Maßlinie",
+  "Arrows as the style": "Pfeile wie der Stil",
+  "Arrows inside": "Pfeile innen",
+  "Arrows outside": "Pfeile außen",
+  "How the segment is drawn: hidden (its value, line and ticks left out, the string still one), or half or all of its dimension line left out with its value kept": "Wie das Segment gezeichnet wird: ausgeblendet (Wert, Linie und Striche weggelassen, die Kette bleibt eine) oder die Hälfte oder die ganze Maßlinie weggelassen, der Wert bleibt",
+  "Where the segment's arrows stand (a style with arrows): as the style's arrow fit says, inside or outside its extension lines": "Wo die Pfeile des Segments stehen (ein Stil mit Pfeilen): wie die Pfeilanpassung des Stils sagt, innen oder außerhalb der Maßhilfslinien",
+  "Arrow fit": "Pfeilanpassung",
+  "Where a segment's arrows stand: always inside its extension lines, or outside them (pointing in) when its value or its two arrows do not fit; a segment's own choice in its properties goes before": "Wo die Pfeile eines Segments stehen: immer zwischen den Maßhilfslinien oder außerhalb (nach innen zeigend), wenn der Wert oder die zwei Pfeile nicht passen; die eigene Wahl des Segments in seinen Eigenschaften geht vor",
+  "always inside": "immer innen",
+  "outside when they do not fit": "außen, wenn sie nicht passen",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

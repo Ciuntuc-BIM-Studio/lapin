@@ -16,6 +16,7 @@ import type { DimensionInfo } from '../../viewport/dimensionEdit';
 import { LengthField, NumberField } from '../../shell/cells';
 import { VIEW_LEVEL_MODES, viewDatumChoice } from '../../shell/levelDatum';
 import { SpotMarkPicker } from '../core/symbols/SpotMarkPicker';
+import { SEG_ARROWS, SEG_ARROW_LABELS, SEG_DRAWN, SEG_DRAWN_LABELS, drawnArgs, drawnOf, segLooks, type SegDrawn } from './dimSegments';
 
 export function DimensionSection({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
@@ -40,6 +41,9 @@ export function DimensionSection({ node }: { node: NodeDto }) {
   const texts = Array.isArray(node.props.texts) ? (node.props.texts as unknown[]) : [];
   const textOf = (i: number) => String((values.length > 1 ? texts[i] : texts[i] ?? node.props.text) ?? '');
   const string = !d.kind && values.length > 1;
+  // How each segment is drawn (forum topic 415): hidden, half its line off, its arrows; a string keeps one segment drawn.
+  const looks = segLooks(node.props.segs, values.length);
+  const segment = (i: number, args: Record<string, unknown>) => void execute('drafting.setDimensionSegment', { id: node.id, segment: i, ...args });
   // The segments whose value was moved by hand (dragged by its grip).
   const moved = (Array.isArray(node.props.textAt) ? (node.props.textAt as unknown[]) : []).flatMap((o, i) => (Array.isArray(o) ? [i] : []));
   // Other linear dimensions selected with this one: offered to join into one string.
@@ -71,7 +75,17 @@ export function DimensionSection({ node }: { node: NodeDto }) {
         <SegmentRow key={`${i}:${v}`} label={unit ? (string ? `Segment ${i + 1} (${unit})` : `Value (${unit})`) : string ? <>Segment {i + 1}</> : 'Value'}
           value={v} length={!unit} disabled={d.orphan || !(d.drives?.[i] ?? d.driving)} title={title}
           onValue={(n) => drive(n, i)} text={d.kind ? null : textOf(i)}
-          onText={(t) => void execute('drafting.setDimensionText', { id: node.id, segment: i, text: t })} />
+          onText={(t) => void execute('drafting.setDimensionText', { id: node.id, segment: i, text: t })}
+          look={d.kind ? null : <>
+            <select data-field={`dimension-segment-drawn-${i}`} value={drawnOf(looks[i])} title="How the segment is drawn: hidden (its value, line and ticks left out, the string still one), or half or all of its dimension line left out with its value kept"
+              onChange={(e) => segment(i, drawnArgs(e.target.value as SegDrawn))}>
+              {SEG_DRAWN.map((k) => <option key={k} value={k} disabled={k === 'hide' && looks.filter((x) => !x.hide).length <= 1 && !looks[i].hide}>{SEG_DRAWN_LABELS[k]}</option>)}
+            </select>
+            <select data-field={`dimension-segment-arrows-${i}`} value={looks[i].arrows ?? ''} title="Where the segment's arrows stand (a style with arrows): as the style's arrow fit says, inside or outside its extension lines"
+              onChange={(e) => segment(i, { arrows: e.target.value })}>
+              {SEG_ARROWS.map((k) => <option key={k} value={k}>{SEG_ARROW_LABELS[k]}</option>)}
+            </select>
+          </>} />
       ))}
       {!d.kind && <>
         <dt />
@@ -96,8 +110,8 @@ export function DimensionSection({ node }: { node: NodeDto }) {
   );
 }
 
-function SegmentRow({ label, value, length, disabled, title, onValue, text, onText }: {
-  label: ReactNode; value: number | null; length: boolean; disabled: boolean; title: string; onValue: (n: number | null) => void; text: string | null; onText: (t: string) => void;
+function SegmentRow({ label, value, length, disabled, title, onValue, text, onText, look }: {
+  label: ReactNode; value: number | null; length: boolean; disabled: boolean; title: string; onValue: (n: number | null) => void; text: string | null; onText: (t: string) => void; look?: ReactNode;
 }) {
   return <>
     <dt>{label}</dt>
@@ -105,8 +119,9 @@ function SegmentRow({ label, value, length, disabled, title, onValue, text, onTe
       {length
         ? <LengthField metres={value} placeholder="∞" readOnly={disabled} title={title} min={1e-6} onCommit={onValue} />
         : <NumberField value={value == null ? null : Math.round(value * 1000) / 1000} placeholder="∞" readOnly={disabled} title={title} onCommit={onValue} />}
-      {text != null && <input defaultValue={text} placeholder="text" title="Written over the segment instead of its measure (empty: the measure)"
+      {text != null && <input defaultValue={text} placeholder="text" title="Written over the segment instead of its measure (empty: the measure); <> or {value} in it stands for the measure, so a prefix or a suffix keeps the value live (<> typ.)"
         onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} onBlur={(e) => { if (e.target.value !== text) onText(e.target.value); }} />}
+      {look}
     </dd>
   </>;
 }

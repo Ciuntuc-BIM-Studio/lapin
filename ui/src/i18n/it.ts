@@ -3219,7 +3219,7 @@ export const IT: Record<string, string> = {
   "Vertical · Tab": "Verticale · Tab",
   "Tab flips it": "Tab la inverte",
   "Make the string (Enter, right-click, or the last point again)": "Crea la catena (Invio, clic destro o di nuovo l’ultimo punto)",
-  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway": "Trascina: la linea di quota passa per il punto · Ctrl/⌘-trascina: un nuovo punto dove lo rilasci · Ctrl/⌘-clic: uno a metà",
+  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway · Right-click: hide the segment, its line, its arrows": "Trascina: la linea di quota passa per il punto · Ctrl/⌘-trascina: un nuovo punto dove lo rilasci · Ctrl/⌘-clic: uno a metà · Clic destro: nascondi il segmento, la sua linea, le sue frecce",
   // Decision 447: plans of a georeferenced project (DXF in map coordinates, the spot coordinate, true north up)
   "True north up: click for project north": "Nord geografico in alto: clic per il nord di progetto",
   "Project north up: click to turn the plan to true north": "Nord di progetto in alto: clic per ruotare la pianta verso il nord geografico",
@@ -3696,7 +3696,7 @@ export const IT: Record<string, string> = {
   'Lapin asks nothing for itself and takes no donations. This is a request, not a condition of the licence.': 'Lapin non chiede nulla per sé e non accetta donazioni. È una richiesta, non una condizione della licenza.',
   'Split into single dimensions': 'Dividi in quote singole', 'Join into a string': 'Unisci in una catena', 'One single dimension per segment': 'Una quota singola per segmento',
   'The selected dimensions, going on from one another on one dimension line, as one string': 'Le quote selezionate, che proseguono l’una dall’altra su una linea di quota, come un’unica catena',
-  'Written over the segment instead of its measure (empty: the measure)': 'Scritto sul segmento al posto della sua misura (vuoto: la misura)', 'text': 'testo',
+  "Written over the segment instead of its measure (empty: the measure); <> or {value} in it stands for the measure, so a prefix or a suffix keeps the value live (<> typ.)": "Scritto sul segmento al posto della sua misura (vuoto: la misura); <> o {value} al suo interno sta per la misura, così un prefisso o un suffisso mantiene il valore vivo (<> tip.)", 'text': 'testo',
   'Type a value: the element it measures moves (and, in a string, what follows)': 'Digita un valore: l’elemento che misura si sposta (e, in una catena, ciò che segue)',
   'Neither end holds on an element': 'Nessuna estremità è agganciata a un elemento', 'Continued': 'Continue', 'joined into strings': 'unite in catene',
   'AutoCAD\'s continued dimensions (one per segment) on one dimension line, each starting where another ends, become one string of points, edited as one object': 'Le quote continue di AutoCAD (una per segmento) su una linea di quota, ciascuna che inizia dove finisce un’altra, diventano un’unica catena di punti, modificata come un solo oggetto',
@@ -10833,6 +10833,23 @@ export const IT: Record<string, string> = {
   "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "{made} aperture nei solai create e {closed} chiuse, per {lifts} ascensori o scale mobili.",
   "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "Ogni solaio attraversato dai vani è già aperto: un solaio disegnato dopo il suo ascensore si apre da qui.",
   "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "Non c'è alcun ascensore o scala mobile per cui aprire i solai: posizionane prima uno (Architettura → Ascensori).",
+  // A dimension string's segments drawn each its own way (forum topic 415, decision 1780).
+  "Show segment": "Mostra segmento",
+  "Hide segment": "Nascondi segmento",
+  "Drawn": "Disegnato",
+  "Line off: first half": "Linea tolta: prima metà",
+  "Line off: second half": "Linea tolta: seconda metà",
+  "Line off, value kept": "Linea tolta, valore tenuto",
+  "Whole dimension line": "Linea di quota intera",
+  "Arrows as the style": "Frecce come lo stile",
+  "Arrows inside": "Frecce dentro",
+  "Arrows outside": "Frecce fuori",
+  "How the segment is drawn: hidden (its value, line and ticks left out, the string still one), or half or all of its dimension line left out with its value kept": "Come è disegnato il segmento: nascosto (valore, linea e trattini tolti, la catena resta una) o metà o tutta la sua linea di quota tolta con il valore tenuto",
+  "Where the segment's arrows stand (a style with arrows): as the style's arrow fit says, inside or outside its extension lines": "Dove stanno le frecce del segmento (uno stile con frecce): come dice l'adattamento frecce dello stile, dentro o fuori le linee di riferimento",
+  "Arrow fit": "Adattamento frecce",
+  "Where a segment's arrows stand: always inside its extension lines, or outside them (pointing in) when its value or its two arrows do not fit; a segment's own choice in its properties goes before": "Dove stanno le frecce di un segmento: sempre tra le linee di riferimento, o fuori (rivolte verso l'interno) quando il valore o le due frecce non ci stanno; la scelta propria del segmento nelle sue proprietà viene prima",
+  "always inside": "sempre dentro",
+  "outside when they do not fit": "fuori quando non ci stanno",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

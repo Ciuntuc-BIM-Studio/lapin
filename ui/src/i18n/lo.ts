@@ -3219,7 +3219,7 @@ export const LO: Record<string, string> = {
   "Vertical · Tab": "ແນວຕັ້ງ · Tab",
   "Tab flips it": "Tab ສະລັບ",
   "Make the string (Enter, right-click, or the last point again)": "ສ້າງຕ່ອງໂສ້ (Enter, ຄລິກຂວາ ຫຼື ຈຸດສຸດທ້າຍອີກຄັ້ງ)",
-  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway": "ລາກ: ເສັ້ນຂະໜາດຜ່ານຈຸດ · Ctrl/⌘-ລາກ: ຈຸດໃໝ່ບ່ອນປ່ອຍ · Ctrl/⌘-ຄລິກ: ໜຶ່ງຈຸດເຄິ່ງກາງ",
+  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway · Right-click: hide the segment, its line, its arrows": "ລາກ: ເສັ້ນຂະໜາດຜ່ານຈຸດ · Ctrl/⌘-ລາກ: ຈຸດໃໝ່ບ່ອນປ່ອຍ · Ctrl/⌘-ຄລິກ: ໜຶ່ງຈຸດເຄິ່ງກາງ · ຄລິກຂວາ: ເຊື່ອງທ່ອນ, ເສັ້ນຂອງມັນ, ລູກສອນຂອງມັນ",
   // Decision 447: plans of a georeferenced project (DXF in map coordinates, the spot coordinate, true north up)
   "True north up: click for project north": "ທິດເໜືອແທ້ຢູ່ເທິງ: ຄລິກເພື່ອທິດເໜືອຂອງໂຄງການ",
   "Project north up: click to turn the plan to true north": "ທິດເໜືອຂອງໂຄງການຢູ່ເທິງ: ຄລິກເພື່ອໝູນແຜນຜັງໄປຫາທິດເໜືອແທ້",
@@ -3679,7 +3679,7 @@ export const LO: Record<string, string> = {
   'Lapin asks nothing for itself and takes no donations. This is a request, not a condition of the licence.': 'Lapin ບໍ່ຮຽກຮ້ອງສິ່ງໃດຕອບແທນ ແລະ ບໍ່ຮັບເງິນບໍລິຈາກ. ນີ້ເປັນພຽງຄຳຂໍຮ້ອງ, ບໍ່ແມ່ນເງື່ອນໄຂຂອງສັນຍາອະນຸຍາດ.',
   'Split into single dimensions': 'ແຍກອອກເປັນເສັ້ນວັດແທກດ່ຽວ', 'Join into a string': 'ລວມເຂົ້າເປັນສາຍວັດແທກ', 'One single dimension per segment': 'ເສັ້ນວັດແທກໜຶ່ງເສັ້ນຕໍ່ໜຶ່ງທ່ອນ',
   'The selected dimensions, going on from one another on one dimension line, as one string': 'ເສັ້ນວັດແທກທີ່ເລືອກ, ຕໍ່ເນື່ອງກັນເທິງເສັ້ນວັດແທກດຽວ, ເປັນສາຍດຽວກັນ',
-  'Written over the segment instead of its measure (empty: the measure)': 'ຂຽນທັບທ່ອນແທນຄ່າວັດແທກ (ວ່າງເປົ່າ: ສະແດງຄ່າວັດແທກ)', 'text': 'ຂໍ້ຄວາມ',
+  "Written over the segment instead of its measure (empty: the measure); <> or {value} in it stands for the measure, so a prefix or a suffix keeps the value live (<> typ.)": "ຂຽນທັບທ່ອນແທນຄ່າວັດແທກ (ວ່າງເປົ່າ: ສະແດງຄ່າວັດແທກ); <> ຫຼື {value} ໃນນັ້ນແທນຄ່າວັດ, ດັ່ງນັ້ນຄຳນຳໜ້າ ຫຼື ຄຳຕໍ່ທ້າຍຮັກສາຄ່າໃຫ້ມີຊີວິດ (<> typ.)", 'text': 'ຂໍ້ຄວາມ',
   'Type a value: the element it measures moves (and, in a string, what follows)': 'ພິມຄ່າໃສ່: ອົງປະກອບທີ່ຖືກວັດແທກຈະຍ້າຍ (ແລະ ໃນສາຍວັດແທກ, ອົງປະກອບຕໍ່ໆໄປກໍຈະຍ້າຍຕາມ)',
   'Neither end holds on an element': 'ບໍ່ມີສົ້ນໃດຍຶດຕິດກັບອົງປະກອບ', 'Continued': 'ວັດແທກຕໍ່ເນື່ອງ', 'joined into strings': 'ລວມເປັນສາຍວັດແທກ',
   'AutoCAD\'s continued dimensions (one per segment) on one dimension line, each starting where another ends, become one string of points, edited as one object': 'ການວັດແທກຕໍ່ເນື່ອງແບບ AutoCAD (ໜຶ່ງຄ່າຕໍ່ທ່ອນ) ເທິງເສັ້ນວັດແທກດຽວ, ໂດຍແຕ່ລະອັນເລີ່ມຈາກຈຸດທີ່ອັນກ່ອນໜ້າສິ້ນສຸດ, ຈະກາຍເປັນສາຍຈຸດດຽວ ທີ່ແກ້ໄຂເປັນວັດຖຸດຽວ',
@@ -10925,6 +10925,23 @@ export const LO: Record<string, string> = {
   "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "ສ້າງຊ່ອງເປີດພື້ນ {made} ຊ່ອງ ແລະ ປິດ {closed} ຊ່ອງ ສຳລັບລິຟ ຫຼື ຂັ້ນໄດເລື່ອນ {lifts} ໜ່ວຍ.",
   "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "ພື້ນທຸກແຜ່ນທີ່ປ່ອງຜ່ານໄດ້ເປີດແລ້ວ: ພື້ນທີ່ແຕ້ມຫຼັງລິຟຂອງມັນຈະຖືກເປີດຢູ່ນີ້.",
   "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "ບໍ່ມີລິຟ ຫຼື ຂັ້ນໄດເລື່ອນທີ່ຈະເປີດພື້ນໃຫ້: ວາງອັນໜຶ່ງກ່ອນ (ສະຖາປັດຕະຍະກຳ → ລິຟ).",
+  // A dimension string's segments drawn each its own way (forum topic 415, decision 1780).
+  "Show segment": "ສະແດງທ່ອນ",
+  "Hide segment": "ເຊື່ອງທ່ອນ",
+  "Drawn": "ແຕ້ມແລ້ວ",
+  "Line off: first half": "ປິດເສັ້ນ: ເຄິ່ງທຳອິດ",
+  "Line off: second half": "ປິດເສັ້ນ: ເຄິ່ງທີສອງ",
+  "Line off, value kept": "ປິດເສັ້ນ, ຮັກສາຄ່າ",
+  "Whole dimension line": "ເສັ້ນບອກຂະໜາດທັງໝົດ",
+  "Arrows as the style": "ລູກສອນຕາມຮູບແບບ",
+  "Arrows inside": "ລູກສອນຢູ່ໃນ",
+  "Arrows outside": "ລູກສອນຢູ່ນອກ",
+  "How the segment is drawn: hidden (its value, line and ticks left out, the string still one), or half or all of its dimension line left out with its value kept": "ທ່ອນຖືກແຕ້ມແນວໃດ: ເຊື່ອງ (ຄ່າ, ເສັ້ນ ແລະ ຂີດຂອງມັນຖືກປະອອກ, ສາຍຍັງເປັນອັນດຽວ) ຫຼື ເຄິ່ງໜຶ່ງ ຫຼື ທັງໝົດຂອງເສັ້ນບອກຂະໜາດຖືກປະອອກ ໂດຍຮັກສາຄ່າໄວ້",
+  "Where the segment's arrows stand (a style with arrows): as the style's arrow fit says, inside or outside its extension lines": "ລູກສອນຂອງທ່ອນຢູ່ໃສ (ຮູບແບບທີ່ມີລູກສອນ): ຕາມການພໍດີຂອງລູກສອນໃນຮູບແບບ, ຢູ່ໃນ ຫຼື ຢູ່ນອກເສັ້ນຕໍ່",
+  "Arrow fit": "ການພໍດີຂອງລູກສອນ",
+  "Where a segment's arrows stand: always inside its extension lines, or outside them (pointing in) when its value or its two arrows do not fit; a segment's own choice in its properties goes before": "ລູກສອນຂອງທ່ອນຢູ່ໃສ: ຢູ່ລະຫວ່າງເສັ້ນຕໍ່ສະເໝີ, ຫຼື ຢູ່ນອກ (ຊີ້ເຂົ້າ) ເມື່ອຄ່າ ຫຼື ລູກສອນທັງສອງບໍ່ພໍ; ການເລືອກຂອງທ່ອນເອງໃນຄຸນສົມບັດມາກ່ອນ",
+  "always inside": "ຢູ່ໃນສະເໝີ",
+  "outside when they do not fit": "ຢູ່ນອກເມື່ອບໍ່ພໍ",
 };
 
 /** Phrases with a number or a name in them. */

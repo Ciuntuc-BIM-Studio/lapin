@@ -584,26 +584,29 @@ public static class Dimensions
         }
         var room = new TextRoom();
         foreach (var s in strings)
-            Obstacles(c, s.Dim.Id, s.Pts, s.Lay, ParamsOf(s.Dim), TextsOf(s.Dim.Attrs, s.Pts.Count - 1), OffsetsOf(s.Dim.Attrs, s.Pts.Count - 1), room, ref openings);
+            Obstacles(c, s.Dim.Id, s.Pts, s.Lay, ParamsOf(s.Dim), TextsOf(s.Dim.Attrs, s.Pts.Count - 1), OffsetsOf(s.Dim.Attrs, s.Pts.Count - 1), room, ref openings, DimensionSegments.Of(s.Dim.Attrs, s.Pts.Count - 1));
         foreach (var s in strings)
-            if (Draw(c, s.Dim.Id, s.Pts, s.Lay, ParamsOf(s.Dim), TextsOf(s.Dim.Attrs, s.Pts.Count - 1), OffsetsOf(s.Dim.Attrs, s.Pts.Count - 1), s.Orphan, ref openings, room) is { } mk) yield return mk;
+            if (Draw(c, s.Dim.Id, s.Pts, s.Lay, ParamsOf(s.Dim), TextsOf(s.Dim.Attrs, s.Pts.Count - 1), OffsetsOf(s.Dim.Attrs, s.Pts.Count - 1), s.Orphan, ref openings, room, DimensionSegments.Of(s.Dim.Attrs, s.Pts.Count - 1)) is { } mk) yield return mk;
     }
 
     /// <summary>One segment's value as its style places it: the text, its angle, its place and baseline, its opening's height rows.</summary>
     sealed record SegValue(string Text, double Readable, Vec2 Up, Vec2 Su, Vec2 Mid, Vec2 At, string Baseline, List<string>? Rows, double RowsTop);
 
-    /// <summary>Each segment's value (null: a segment of no length) as the style puts it, before anything is moved.</summary>
-    static List<SegValue?> SegValues(ViewContext c, IReadOnlyList<Vec2> pts, Layout lay, DimStyle style, TextStyle text, IReadOnlyList<string?> texts, ref List<WallOpening>? openings)
+    /// <summary>
+    /// Each segment's value (null: a segment of no length, or one left out of the drawing) as the style puts it, before anything
+    /// is moved: the measure, the segment's text instead, or its text with the measure in it (forum topic 415).
+    /// </summary>
+    static List<SegValue?> SegValues(ViewContext c, IReadOnlyList<Vec2> pts, Layout lay, DimStyle style, TextStyle text, IReadOnlyList<string?> texts, ref List<WallOpening>? openings, IReadOnlyList<SegLook?>? looks = null)
     {
         var (u, line) = (lay.U, lay.Line);
         var mm = c.Mm;
         var o = new List<SegValue?>();
         for (var i = 0; i + 1 < pts.Count; i++)
         {
-            if (Math.Abs(Vec2.Dot(line[i + 1] - line[i], u)) < 1e-6) { o.Add(null); continue; }
+            if (Math.Abs(Vec2.Dot(line[i + 1] - line[i], u)) < 1e-6 || looks?[i]?.Hide == true) { o.Add(null); continue; }
             var (qa, qb) = (line[i], line[i + 1]);
             var su = Vec2.Dot(qb - qa, u) >= 0 ? u : -u;
-            var value = texts[i] ?? Standards.FormatDimension(Math.Abs(Vec2.Dot(qb - qa, u)), style.Unit, style.Precision, style.SuppressesZeros);
+            var value = DimensionSegments.Shown(texts[i], Standards.FormatDimension(Math.Abs(Vec2.Dot(qb - qa, u)), style.Unit, style.Precision, style.SuppressesZeros));
             var angle = Math.Atan2(su.Y, su.X) * 180 / Math.PI;
             var readable = Standards.ReadableUpDeg(angle);
             var up = new Vec2(-Math.Sin(readable * Math.PI / 180), Math.Cos(readable * Math.PI / 180));
@@ -617,7 +620,7 @@ public static class Dimensions
             List<string>? rows = null;
             double top = 0;
             // A segment across a door, a window or a bare opening: its height under the line (decision 338).
-            if (style.OpeningHeight != "off" && texts[i] == null && OpeningHeights.Spanned(c, openings ??= OpeningHeights.Of(c), pts[i], pts[i + 1], u) is { } opening)
+            if (style.OpeningHeight != "off" && (texts[i] == null || DimensionSegments.HasValue(texts[i])) && OpeningHeights.Spanned(c, openings ??= OpeningHeights.Of(c), pts[i], pts[i + 1], u) is { } opening)
             {
                 var h = text.Height * mm;
                 top = style.Placement switch { "centered" => h * 0.5 + style.TextGap * mm, "below" => style.TextGap * mm + h * OpeningHeights.Pitch, _ => style.TextGap * mm };
@@ -676,7 +679,7 @@ public static class Dimensions
     /// What a string puts in the view's <paramref name="room"/> before any value moves: its dimension line, its extension
     /// lines, the values that stay where they are (they fit, or were moved by hand) and its opening heights.
     /// </summary>
-    public static void Obstacles(ViewContext c, string owner, IReadOnlyList<Vec2> pts, Layout lay, JsonObject styleParams, IReadOnlyList<string?>? texts, IReadOnlyList<Vec2?>? moved, TextRoom room, ref List<WallOpening>? openings)
+    public static void Obstacles(ViewContext c, string owner, IReadOnlyList<Vec2> pts, Layout lay, JsonObject styleParams, IReadOnlyList<string?>? texts, IReadOnlyList<Vec2?>? moved, TextRoom room, ref List<WallOpening>? openings, IReadOnlyList<SegLook?>? looks = null)
     {
         var (u, n, line, offs) = (lay.U, lay.N, lay.Line, lay.Off);
         texts ??= Enumerable.Repeat<string?>(null, pts.Count - 1).ToList();
@@ -688,12 +691,12 @@ public static class Dimensions
         room.Boxes.Add(TextRoom.Box.Segment(owner, TextRoom.Kind.Line, line[0] + u * ts.Min(), line[0] + u * ts.Max()));
         for (var i = 0; i < pts.Count; i++)
         {
-            if (style.SuppressesExtension(i, pts.Count)) continue;
+            if (style.SuppressesExtension(i, pts.Count) || !Needed(looks, i, pts.Count)) continue;
             var side = offs[i] >= 0 ? 1 : -1;
             if (style.Extension(pts[i], line[i], n * side, Math.Abs(offs[i]), mm) is { } ext)
                 room.Boxes.Add(TextRoom.Box.Segment(owner, TextRoom.Kind.Extension, ext.A, ext.B));
         }
-        var values = SegValues(c, pts, lay, style, text, texts, ref openings);
+        var values = SegValues(c, pts, lay, style, text, texts, ref openings, looks);
         foreach (var s in Segs(values, lay, text, moved, mm))
         {
             if (s.Fits || s.Moved || !style.PlacesTexts) room.Boxes.Add(DimensionTextPlacement.Box(owner, s, moved[s.Index] ?? default));
@@ -708,11 +711,12 @@ public static class Dimensions
     /// what a part's derived dimensions draw (decision 581), so both look alike. Values that do not fit move clear of
     /// <paramref name="room"/> (the view's, filled by <see cref="Obstacles"/> for every string first), else of the string's own.
     /// </summary>
-    public static ViewMark? Draw(ViewContext c, string owner, IReadOnlyList<Vec2> pts, Layout lay, JsonObject styleParams, IReadOnlyList<string?>? texts, IReadOnlyList<Vec2?>? moved, bool orphan, ref List<WallOpening>? openings, TextRoom? room = null)
+    public static ViewMark? Draw(ViewContext c, string owner, IReadOnlyList<Vec2> pts, Layout lay, JsonObject styleParams, IReadOnlyList<string?>? texts, IReadOnlyList<Vec2?>? moved, bool orphan, ref List<WallOpening>? openings, TextRoom? room = null, IReadOnlyList<SegLook?>? looks = null)
     {
         var (u, n, line, offs) = (lay.U, lay.N, lay.Line, lay.Off);
         var values = Enumerable.Range(0, pts.Count - 1).Select(i => Math.Abs(Vec2.Dot(line[i + 1] - line[i], u))).ToList();
         if (values.All(v => v < 1e-6)) return null;
+        looks ??= Enumerable.Repeat<SegLook?>(null, pts.Count - 1).ToList();
         texts ??= Enumerable.Repeat<string?>(null, pts.Count - 1).ToList();
         moved ??= Enumerable.Repeat<Vec2?>(null, pts.Count - 1).ToList();
         var style = Standards.ResolveDim(c.Book, styleParams);
@@ -731,27 +735,30 @@ public static class Dimensions
         // The values as the style places them (in the style's unit, or the text written over it, reading left to right or
         // bottom to top, above, on or below the line), then those that do not fit moved clear (forum topic 78): of the
         // view's other dimensions when the view's room is given, else of this string's own.
-        var vals = SegValues(c, pts, lay, style, text, texts, ref openings);
+        var vals = SegValues(c, pts, lay, style, text, texts, ref openings, looks);
         var auto = new Dictionary<int, Vec2>();
         var segs = style.PlacesTexts ? Segs(vals, lay, text, moved, mm) : [];
         if (segs.Any(x => !x.Fits && !x.Moved))
         {
-            if (room == null) { room = new TextRoom(); Obstacles(c, owner, pts, lay, styleParams, texts, moved, room, ref openings); }
+            if (room == null) { room = new TextRoom(); Obstacles(c, owner, pts, lay, styleParams, texts, moved, room, ref openings, looks); }
             auto = DimensionTextPlacement.Place(owner, segs, room, style.Placement, style.TextGap * mm, mm);
         }
         // One dimension line, from the first point to the last as they lie along it, broken around each value that stands on it
         // (a style that centres them: forum topic 400), so the line never runs through the digits, on screen, sheets and the PDF alike.
         var ts = line.Select(q => Vec2.Dot(q - line[0], u)).ToList();
-        foreach (var (from, to) in LinePieces(ts.Min(), ts.Max(), OnLineGaps(line[0], u, n, vals, values, moved, auto, text, style, mm)))
+        // A segment left out, or a half of its line left out (forum topic 415): a gap in the dimension line there.
+        foreach (var (from, to) in LinePieces(ts.Min(), ts.Max(), OnLineGaps(line[0], u, n, vals, values, moved, auto, text, style, mm).Concat(LookGaps(ts, looks))))
             mk.Line(line[0] + u * from, line[0] + u * to, "DIMENSION", lineW, lineColor, lineDash);
         // Each point once: its extension line (a gap from the measured point, or a fixed length back from the dimension line;
-        // past it by the overshoot; none where the style or the dimension leaves it out), its tick or dot.
+        // past it by the overshoot; none where the style or the dimension leaves it out, nor where every segment at the point
+        // is left out), its tick or dot (none where no segment at the point draws its line to it).
         for (var i = 0; i < pts.Count; i++)
         {
             var (p, q, off) = (pts[i], line[i], offs[i]);
             var side = off >= 0 ? 1 : -1;
-            if (!style.SuppressesExtension(i, pts.Count) && style.Extension(p, q, n * side, Math.Abs(off), mm) is { } ext) mk.Line(ext.A, ext.B, "DIMENSION", extW, extColor, extDash);
-            if (style.Arrow != "arrow") DimArrow.Draw(mk, style, mm, q, u, n, lineW, lineColor);
+            if (!style.SuppressesExtension(i, pts.Count) && Needed(looks, i, pts.Count) && style.Extension(p, q, n * side, Math.Abs(off), mm) is { } ext) mk.Line(ext.A, ext.B, "DIMENSION", extW, extColor, extDash);
+            var lineHere = (i > 0 && !(looks[i - 1]?.HidesHalf(false) ?? false)) || (i < pts.Count - 1 && !(looks[i]?.HidesHalf(true) ?? false));
+            if (style.Arrow != "arrow" && lineHere) DimArrow.Draw(mk, style, mm, q, u, n, lineW, lineColor);
         }
         var autoAt = new JsonArray();
         // Each segment's value and where it stands, for DXF's DIMENSION (decision 1522).
@@ -761,10 +768,21 @@ public static class Dimensions
             if (values[i] < 1e-6 || vals[i] is not { } v) { textAt.Add((JsonNode?)null); autoAt.Add((JsonNode?)null); continue; }
             var (qa, qb) = (line[i], line[i + 1]);
             var su = v.Su;
-            // Arrows: each segment's, at both its ends, pointing in.
+            // Arrows: each segment's, at both its ends, pointing in; outside its extension lines (a short piece of line beyond
+            // each) when the segment says so, or the style's arrow fit is automatic and its value or arrows do not fit (forum
+            // topic 415). None at a half of line left out.
             if (style.Arrow == "arrow")
-                foreach (var (q, inward) in new[] { (qa, su), (qb, -su) })
-                    DimArrow.Draw(mk, style, mm, q, inward, n, lineW, lineColor);
+            {
+                var s = style.ArrowSize * mm;
+                var outside = DimensionSegments.ArrowsOutside(looks[i], style.ArrowFit, values[i], s, BuildupText.Measure(v.Text, text.Height, text.Bold) * mm, mm);
+                foreach (var (q, inward, first) in new[] { (qa, su, true), (qb, -su, false) })
+                {
+                    if (looks[i]?.HidesHalf(first) == true) continue;
+                    if (!outside) { DimArrow.Draw(mk, style, mm, q, inward, n, lineW, lineColor); continue; }
+                    DimArrow.Draw(mk, style, mm, q, -inward, n, lineW, lineColor);
+                    mk.Line(q, q - inward * (2 * s), "DIMENSION", lineW, lineColor, lineDash);
+                }
+            }
             var (value, readable, up, mid, tat, baseline) = (v.Text, v.Readable, v.Up, v.Mid, v.At, v.Baseline);
             // Moved by hand (close values kept clear of one another): a leader back to its segment once it stands off it.
             if (moved[i] is { } by)
@@ -872,6 +890,27 @@ public static class Dimensions
         }
         return gaps;
     }
+
+    /// <summary>
+    /// Where along the dimension line (as <paramref name="ts"/>, each point's place along it) the segments' looks leave the
+    /// line out (forum topic 415): a segment left out, its whole span; a half of its line left out, from its point to its middle.
+    /// </summary>
+    static IEnumerable<(double From, double To)> LookGaps(IReadOnlyList<double> ts, IReadOnlyList<SegLook?> looks)
+    {
+        for (var i = 0; i + 1 < ts.Count && i < looks.Count; i++)
+        {
+            if (looks[i] is not { } l) continue;
+            var (a, b) = (ts[i], ts[i + 1]);
+            var mid = (a + b) / 2;
+            if (l.HidesHalf(true) && l.HidesHalf(false)) yield return (Math.Min(a, b), Math.Max(a, b));
+            else if (l.HidesHalf(true)) yield return (Math.Min(a, mid), Math.Max(a, mid));
+            else if (l.HidesHalf(false)) yield return (Math.Min(mid, b), Math.Max(mid, b));
+        }
+    }
+
+    /// <summary>Whether point <paramref name="i"/> of a string of <paramref name="count"/> needs its extension line: a segment at it is drawn.</summary>
+    static bool Needed(IReadOnlyList<SegLook?>? looks, int i, int count) =>
+        looks == null || (i > 0 && looks[i - 1]?.Hide != true) || (i < count - 1 && looks[i]?.Hide != true);
 
     /// <summary>The stretch from <paramref name="lo"/> to <paramref name="hi"/> less the gaps, in order; pieces shorter than a micron dropped.</summary>
     public static List<(double From, double To)> LinePieces(double lo, double hi, IEnumerable<(double From, double To)> gaps)

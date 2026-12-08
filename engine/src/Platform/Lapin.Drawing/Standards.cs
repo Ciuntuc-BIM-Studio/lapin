@@ -48,7 +48,8 @@ public sealed record TextStyle(string Id, string Name, double Height, string Fon
 public sealed record DimStyle(string Id, string Name, string TextStyle, string Arrow, double ArrowSize, double ExtGap, double ExtOver, string Placement, double TextGap, int Precision, string Unit, string? Color = null, string OpeningHeight = "off", string Zeros = "project",
     string AutoText = "project", double? TextLeader = null,
     string? ExtSuppress = null, double? ExtFixed = null, double? ExtWeight = null, string? ExtColor = null, string? ExtLineType = null,
-    double? DimLineWeight = null, string? DimLineColor = null, string? DimLineType = null, string? TextColor = null, double? TickWeight = null, string? OpeningText = null)
+    double? DimLineWeight = null, string? DimLineColor = null, string? DimLineType = null, string? TextColor = null, double? TickWeight = null, string? OpeningText = null,
+    string ArrowFit = "inside")
 {
     /// <summary>The pen a tick or a dot is drawn with (paper mm, audit 22.11.2026 §5.3): the style's own, else 0.25 mm as always.</summary>
     public const double DefaultTickWeight = 0.25;
@@ -409,6 +410,11 @@ public static class Standards
     public static readonly string[] AutoTextChoices = ["project", "on", "off"];
     /// <summary>Which extension lines a dimension style or a dimension leaves out (issue #66): none, a string's first, its last, both.</summary>
     public static readonly string[] ExtSuppressChoices = ["none", "first", "second", "both"];
+    /// <summary>
+    /// Where a segment's arrows stand (forum topic 415, decision 1782): always between its extension lines ("inside", as
+    /// before), or outside them, pointing in, when its value or the two arrows do not fit between them ("auto").
+    /// </summary>
+    public static readonly string[] ArrowFits = ["inside", "auto"];
     /// <summary>The most a dimension style's pens (paper mm) and its fixed extension line length may be.</summary>
     public const double MaxDimPen = 5, MaxExtFixed = 100;
     /// <summary>An extension-line suppression as stored: first, second, both; null (none) for anything else.</summary>
@@ -435,7 +441,7 @@ public static class Standards
     public static readonly string[] TextOverrides = ["height", "font", "bold", "italic", "color"];
     // The extension lines' and the dimension line's pens of issue #66, and the ticks' (audit 22.11.2026), may be overridden too.
     public static readonly string[] DimOverrides = ["arrow", "arrowSize", "placement", "textGap", "precision", "unit", "color", "openingHeight", "zeros", "autoText", "textLeader", "extSuppress", "extFixed",
-        "extWeight", "extColor", "extLineType", "dimLineWeight", "dimLineColor", "dimLineType", "tickWeight", "openingText"];
+        "extWeight", "extColor", "extLineType", "dimLineWeight", "dimLineColor", "dimLineType", "tickWeight", "openingText", "arrowFit"];
     public static readonly string[] AxisOverrides = ["bubble", "ends", "size", "lineType"];
 
     static string Str(JsonNode? v, string fallback) => v is JsonValue j && j.TryGetValue<string>(out var s) && s.Length > 0 ? s : fallback;
@@ -462,7 +468,8 @@ public static class Standards
             v["precision"] is JsonValue pv && Lapin.Model.Json.Number(pv) is { } pn && double.IsFinite(pn) ? Math.Max(-1, (int)Math.Round(pn)) : d.Precision, OneOf(v["unit"], Units, d.Unit), Color(v["color"]), OneOf(v["openingHeight"], OpeningHeights, d.OpeningHeight),
             OneOf(v["zeros"], ZeroChoices, d.Zeros), OneOf(v["autoText"], AutoTextChoices, d.AutoText), TextLeaderOf(v["textLeader"]),
             ExtSuppressOf(v["extSuppress"]), Within(v["extFixed"], MaxExtFixed), Within(v["extWeight"], MaxDimPen), Color(v["extColor"]), LineType(v["extLineType"]),
-            Within(v["dimLineWeight"], MaxDimPen), Color(v["dimLineColor"]), LineType(v["dimLineType"]), Color(v["textColor"]), Within(v["tickWeight"], MaxDimPen), OpeningTextOf(v["openingText"]));
+            Within(v["dimLineWeight"], MaxDimPen), Color(v["dimLineColor"]), LineType(v["dimLineType"]), Color(v["textColor"]), Within(v["tickWeight"], MaxDimPen), OpeningTextOf(v["openingText"]),
+            OneOf(v["arrowFit"], ArrowFits, d.ArrowFit));
     }
 
     static AxisStyle ReadAxis(JsonObject v) => ReadAxis(v, LineTypes);
@@ -825,6 +832,7 @@ public static class Standards
         // A dimension's own suppression (issue #66) over its style's, "none" too; a fixed length of 0 or below: from the gap.
         if (s.ExtSuppress is not ("first" or "second" or "both")) s = s with { ExtSuppress = null };
         if (s.ExtFixed is not > 0) s = s with { ExtFixed = null };
+        if (s.ArrowFit is not "auto") s = s with { ArrowFit = "inside" };
         return s;
     }
 

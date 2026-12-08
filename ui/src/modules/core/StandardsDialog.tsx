@@ -102,6 +102,8 @@ const TABS: Tab[] = [
     // Values that do not fit between their witness lines moved clear of their neighbours, with a leader past a distance (forum #78).
     { key: 'autoText', label: 'Text placement', title: 'A value that does not fit between its witness lines moves just outside its segment, or above and below the line in turn, clear of the other values; as the project: Annotate → Dimension rules… says', kind: 'choice', choices: ['project', 'on', 'off'] },
     { key: 'textLeader', label: 'Leader beyond mm', title: 'A value moved further than this (mm on paper) from its place gets a leader to its segment; empty: as the project', kind: 'mm' },
+    // Arrows outside the extension lines when the value or the arrows do not fit (forum topic 415); a segment may say otherwise.
+    { key: 'arrowFit', label: 'Arrow fit', title: "Where a segment's arrows stand: always inside its extension lines, or outside them (pointing in) when its value or its two arrows do not fit; a segment's own choice in its properties goes before", kind: 'choice', choices: ['inside', 'auto'], labels: { inside: 'always inside', auto: 'outside when they do not fit' } },
     // The extension lines and the dimension line as AutoCAD's dimension styles have them (issue #66); empty: as before.
     ...DIM_LINE_COLS] },
   { id: 'axis', label: 'Grid axes', list: 'axisStyles', fresh: { name: 'Axis' }, cols: [
@@ -133,7 +135,7 @@ const DIM_GROUPS: { label: string; keys: string[] }[] = [
   { label: 'Text and value', keys: ['name', 'textStyle', 'textColor', 'placement', 'unit', 'precision', 'zeros'] },
   { label: 'Arrows and extension lines', keys: ['arrow', 'arrowSize', 'extGap', 'extOver', 'extSuppress', 'extFixed', 'extWeight', 'extColor', 'extLineType'] },
   { label: 'Dimension line', keys: ['dimLineWeight', 'dimLineColor', 'dimLineType'] },
-  { label: 'Values that do not fit', keys: ['autoText', 'textLeader'] },
+  { label: 'Values that do not fit', keys: ['autoText', 'textLeader', 'arrowFit'] },
   { label: 'Openings', keys: ['openingHeight', 'openingText'] },
 ];
 /** A column's label where the form says it better than the table's short heading. */

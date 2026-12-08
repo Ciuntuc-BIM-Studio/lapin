@@ -3224,7 +3224,7 @@ export const ZH: Record<string, string> = {
   "Vertical · Tab": "垂直 · Tab",
   "Tab flips it": "Tab 切换",
   "Make the string (Enter, right-click, or the last point again)": "生成标注链（回车、右键，或再次点击最后一点）",
-  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway": "拖动：标注线经过该点 · Ctrl/⌘-拖动：在放开处新增一点 · Ctrl/⌘-单击：在中间新增一点",
+  "Drag: the dimension line goes through the point · Ctrl/⌘-drag: a new point where it is dropped · Ctrl/⌘-click: one halfway · Right-click: hide the segment, its line, its arrows": "拖动：标注线经过该点 · Ctrl/⌘-拖动：在放开处新增一点 · Ctrl/⌘-单击：在中间新增一点 · 右键：隐藏分段、其尺寸线、其箭头",
   // Decision 447: plans of a georeferenced project (DXF in map coordinates, the spot coordinate, true north up)
   "True north up: click for project north": "正北朝上：点击切换为项目北",
   "Project north up: click to turn the plan to true north": "项目北朝上：点击将平面图旋转至正北",
@@ -3694,7 +3694,7 @@ export const ZH: Record<string, string> = {
   'Lapin asks nothing for itself and takes no donations. This is a request, not a condition of the licence.': 'Lapin 本身不索取任何回报，也不接受捐赠。这只是一个请求，不是许可证的条件。',
   'Split into single dimensions': '拆分为单个标注', 'Join into a string': '合并为标注串', 'One single dimension per segment': '每段一个单独标注',
   'The selected dimensions, going on from one another on one dimension line, as one string': '所选标注在同一标注线上首尾相接，合并为一个标注串',
-  'Written over the segment instead of its measure (empty: the measure)': '写在该段上以替代实测值（留空：显示实测值）', 'text': '文字',
+  "Written over the segment instead of its measure (empty: the measure); <> or {value} in it stands for the measure, so a prefix or a suffix keeps the value live (<> typ.)": "写在该段上以替代实测值（留空：显示实测值）; 其中的 <> 或 {value} 代表测量值，因此前缀或后缀保持数值实时（<> 典型）", 'text': '文字',
   'Type a value: the element it measures moves (and, in a string, what follows)': '输入数值：被标注的构件随之移动（在标注串中，后续部分也一起移动）',
   'Neither end holds on an element': '两端均未锚定在构件上', 'Continued': '连续标注', 'joined into strings': '已合并为标注串',
   'AutoCAD\'s continued dimensions (one per segment) on one dimension line, each starting where another ends, become one string of points, edited as one object': 'AutoCAD 的连续标注（每段一个）位于同一标注线上、首尾相接，将合并为一个点串，作为一个对象编辑',
@@ -10864,6 +10864,23 @@ export const ZH: Record<string, string> = {
   "{made} floor opening(s) made and {closed} closed, for {lifts} elevator(s) or escalator(s).": "已为 {lifts} 部电梯或自动扶梯开出 {made} 个楼板洞口，封闭 {closed} 个。",
   "Every floor the shafts pass through is open already: a floor drawn after its elevator is opened here.": "井道穿过的每块楼板都已开洞：在电梯之后绘制的楼板在此开洞。",
   "There is no elevator or escalator to open the floors for: place one first (Architecture → Elevators).": "没有可为其开设楼板洞口的电梯或自动扶梯：请先放置一部（建筑 → 电梯）。",
+  // A dimension string's segments drawn each its own way (forum topic 415, decision 1780).
+  "Show segment": "显示分段",
+  "Hide segment": "隐藏分段",
+  "Drawn": "绘制",
+  "Line off: first half": "关闭尺寸线：前一半",
+  "Line off: second half": "关闭尺寸线：后一半",
+  "Line off, value kept": "关闭尺寸线，保留数值",
+  "Whole dimension line": "完整尺寸线",
+  "Arrows as the style": "箭头按样式",
+  "Arrows inside": "箭头在内",
+  "Arrows outside": "箭头在外",
+  "How the segment is drawn: hidden (its value, line and ticks left out, the string still one), or half or all of its dimension line left out with its value kept": "分段的绘制方式：隐藏（省略其数值、尺寸线和标记，尺寸链仍为一个），或省略其尺寸线的一半或全部而保留数值",
+  "Where the segment's arrows stand (a style with arrows): as the style's arrow fit says, inside or outside its extension lines": "分段箭头的位置（带箭头的样式）：按样式的箭头适配，在尺寸界线之内或之外",
+  "Arrow fit": "箭头适配",
+  "Where a segment's arrows stand: always inside its extension lines, or outside them (pointing in) when its value or its two arrows do not fit; a segment's own choice in its properties goes before": "分段箭头的位置：始终在尺寸界线之间，或在数值或两个箭头放不下时放在外面（指向内）；分段在其属性中的选择优先",
+  "always inside": "始终在内",
+  "outside when they do not fit": "放不下时在外",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -48,8 +48,10 @@ public static class RoomDimensions
         {
             if (ctx.Query.Geometry(room.Id)?.Plan?.FirstOrDefault(p => p.Kind == "room") is not { } outline || outline.Points.Count < 3) continue;
             // Dimensioned again: the old strings go.
-            foreach (var old in m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && a.Str(RoomKey) == room.Id).ToList())
-                ctx.Remove(old.Id);
+            var olds = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && a.Str(RoomKey) == room.Id).ToList();
+            // What the user set on their segments goes to the segments made again on the same two things (forum topic 415).
+            var kept = DimensionSegments.Collect(olds);
+            foreach (var old in olds) ctx.Remove(old.Id);
             var first = offset ?? rules.Offset * scale / 1000;
             var made = Strings(outline.Points, corners, first);
             var n = 0;
@@ -68,6 +70,7 @@ public static class RoomDimensions
                     if (kind != "details") attrs[StringKey] = kind;
                     if (rules.DimStyle != null) attrs["dimStyle"] = rules.DimStyle;
                     Dimensions.Write(attrs, these.Select(p => (p, hold(p, u))).ToList());
+                    DimensionSegments.Carry(kept, attrs);
                     ctx.Add(new Entity(ctx.NewId(), IfcClass.Annotation, $"Dimension {room.Name}".Trim(), attrs, "DIMENSION"));
                     k++;
                     n++;
