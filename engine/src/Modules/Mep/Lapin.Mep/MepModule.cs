@@ -189,14 +189,24 @@ public sealed class MepModule : ILapinModule
                 var role = Nodes.RoleOf(e)!;
                 var attrs = HostedDevices.Unhosted(e);
                 var storeyId = Spatial.StoreyOf(ctx.Model, e.Id)?.Id ?? throw new CommandException("The device stands on no storey.");
-                if (!HostedDevices.Host(ctx.Model, attrs, role, storeyId, Nodes.Position(e), (string?)a["host"] ?? "auto", (string?)a["face"]))
+                if (!HostedDevices.Host(ctx.Model, attrs, role, storeyId, Nodes.Position(e), (string?)a["host"] ?? "auto", (string?)a["face"], TerminalMounting.Of(e)))
                     throw new CommandException($"Nothing to host „{e.Name}” there.");
-                if (attrs[HostedDevices.MountKey] == null)
+                var with = e.With(attrs: attrs);
+                // An air terminal put on a host of another kind is mounted as that host's face says (GitHub #194), at that mounting's height.
+                var face = (string?)attrs[HostedDevices.FaceKey] ?? "left";
+                if (TerminalMounting.Of(e) is { } was && TerminalMounting.ForFace(face) is var now && now != was)
+                {
+                    with = TerminalMounting.Turn(with, was, now);
+                    attrs = with.CloneAttrs();
+                    attrs[HostedDevices.MountKey] = now == TerminalMounting.Wall ? TerminalMounting.WallMount(ctx.Model, storeyId, Nodes.Position(e), Nodes.Size(ctx.Model, with, role), role)
+                        : now == TerminalMounting.Floor ? -Nodes.Size(ctx.Model, with, role).Z : 0;
+                }
+                else if (attrs[HostedDevices.MountKey] == null)
                 {
                     // At its role's height on the host (a wall device), against it (a ceiling or floor one).
-                    attrs[HostedDevices.MountKey] = HostedDevices.DefaultMount(role, (string?)attrs[HostedDevices.FaceKey] ?? "left");
+                    attrs[HostedDevices.MountKey] = HostedDevices.DefaultMount(role, face);
                 }
-                var with = e.With(attrs: attrs);
+                with = with.With(attrs: attrs);
                 ctx.Replace(with);
                 HostedDevices.Settle(ctx, with);
             }
@@ -247,11 +257,16 @@ public sealed class MepModule : ILapinModule
                 ?? Systems.Create(ctx, services.FirstOrDefault() ?? Services.Electrical);
         }
         var host = new JsonObject();
-        var hosted = HostedDevices.Host(m, host, role, storey.Id, p, (string?)a["host"], (string?)a["face"], (string?)typeSpec?["mounting"]);
+        // An air terminal's mounting (GitHub #194) chooses its host as a type's does: on a wall, the wall face within reach.
+        var terminal = TerminalMounting.Takes(role);
+        var mounting = (string?)typeSpec?["mounting"] ?? (terminal && (string?)a[TerminalMounting.Key] is TerminalMounting.Wall or TerminalMounting.Floor or TerminalMounting.Ceiling ? (string?)a[TerminalMounting.Key] : null);
+        var hosted = HostedDevices.Host(m, host, role, storey.Id, p, (string?)a["host"], (string?)a["face"], mounting);
         if (!hosted && (string?)a["host"] is "wall" or "ceiling" or "floor")
             throw new CommandException((string?)a["host"] == "wall" ? "A wall device goes on a wall: click near a wall's face." : $"There is no {(string?)a["host"]} there.");
         var args = new JsonObject { ["x"] = p.X, ["y"] = p.Y, ["rotation"] = Json.Number(a["rotation"]) ?? 0 };
         foreach (var k in new[] { "width", "depth", "height", "duty", "name" }) if (a[k] != null) args[k] = a[k]!.DeepClone();
+        // A terminal is mounted as its host's face says (a wall's side: on the wall), else as asked.
+        if (terminal) args[TerminalMounting.Key] = hosted ? TerminalMounting.ForFace((string?)host[HostedDevices.FaceKey]) : mounting;
         if (type != null && args["name"] == null) args["name"] = $"{type.Name} {Nodes.All(m).Count(n => DeviceTypes.TypeOf(m, n)?.Id == type.Id) + 1}";
         var node = Nodes.Place(ctx, system, role, storey.Id, args);
         if (type != null) ctx.Relate(IfcClass.RelDefinesByType, type.Id, node.Id);
@@ -270,6 +285,8 @@ public sealed class MepModule : ILapinModule
                 var height = z - reference - ((string?)a["mountAt"] == "bottom" ? size.Z / 2 : 0);
                 attrs[HostedDevices.MountKey] = Math.Round(height / 0.005) * 0.005;
             }
+            else if (terminal && face is "left" or "right") attrs[HostedDevices.MountKey] = TerminalMounting.WallMount(m, storey.Id, p, Nodes.Size(m, ctx.Model.Get(node.Id)!, role), role);
+            else if (terminal && face == "top") attrs[HostedDevices.MountKey] = -Nodes.Size(m, ctx.Model.Get(node.Id)!, role).Z;
             else if (type == null) attrs[HostedDevices.MountKey] = HostedDevices.DefaultMount(role, face);
             if ((string?)a["mountFrom"] is { } from && HostedDevices.From.Contains(from)) attrs[HostedDevices.FromKey] = from;
             if ((string?)a["mountAt"] is { } at && HostedDevices.At.Contains(at)) attrs[HostedDevices.AtKey] = at;

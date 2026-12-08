@@ -183,6 +183,8 @@ export const PT: Record<string, string> = {
   "Unswitch": "Deixar de comandar",
   "Host face": "Face do hospedeiro",
   "Mounting height": "Altura de montagem",
+  "Sidewall register (supply)": "Grelha de insuflação de parede",
+  "Sidewall grille (extract)": "Grelha de parede (extração)",
   "Height from": "Altura a partir de",
   "Height to": "Altura até",
   "Flush box (recess)": "Caixa de embutir (roço)",

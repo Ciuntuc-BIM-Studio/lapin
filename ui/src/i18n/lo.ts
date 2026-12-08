@@ -183,6 +183,8 @@ export const LO: Record<string, string> = {
   "Unswitch": "ຍົກເລີກສະວິດ",
   "Host face": "ໜ້າຂອງໂຮສ",
   "Mounting height": "ຄວາມສູງຕິດຕັ້ງ",
+  "Sidewall register (supply)": "ຊ່ອງລົມສົ່ງຕິດຝາ",
+  "Sidewall grille (extract)": "ຕະແກງລົມດູດຕິດຝາ",
   "Height from": "ຄວາມສູງຈາກ",
   "Height to": "ຄວາມສູງຮອດ",
   "Flush box (recess)": "ກ່ອງຝັງ (ຮ່ອງ)",

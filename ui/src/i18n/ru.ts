@@ -183,6 +183,8 @@ export const RU: Record<string, string> = {
   "Unswitch": "Снять управление",
   "Host face": "Грань основы",
   "Mounting height": "Высота установки",
+  "Sidewall register (supply)": "Настенная приточная решётка",
+  "Sidewall grille (extract)": "Настенная вытяжная решётка",
   "Height from": "Высота от",
   "Height to": "Высота до",
   "Flush box (recess)": "Подрозетник (ниша)",

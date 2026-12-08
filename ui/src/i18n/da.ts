@@ -183,6 +183,8 @@ export const DA: Record<string, string> = {
   "Unswitch": "Fjern styring",
   "Host face": "Værtens flade",
   "Mounting height": "Monteringshøjde",
+  "Sidewall register (supply)": "Vægindblæsningsrist (tilluft)",
+  "Sidewall grille (extract)": "Vægrist (udsugning)",
   "Height from": "Højde fra",
   "Height to": "Højde til",
   "Flush box (recess)": "Indbygningsdåse (udsparing)",

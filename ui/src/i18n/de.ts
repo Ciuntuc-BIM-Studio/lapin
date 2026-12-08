@@ -183,6 +183,8 @@ export const DE: Record<string, string> = {
   "Unswitch": "Nicht mehr schalten",
   "Host face": "Trägerfläche",
   "Mounting height": "Montagehöhe",
+  "Sidewall register (supply)": "Wandauslass (Zuluft)",
+  "Sidewall grille (extract)": "Wandgitter (Abluft)",
   "Height from": "Höhe ab",
   "Height to": "Höhe bis",
   "Flush box (recess)": "Unterputzdose (Aussparung)",

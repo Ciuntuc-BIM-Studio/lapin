@@ -29,7 +29,11 @@ public static class Nodes
     public static double Rotation(Entity e) => e.Num("rotation") * Math.PI / 180;
     /// <summary>A node's size: its own, else its device type's (decision 1507), else its role's.</summary>
     public static Vec3 Size(IModelView m, Entity e, Role role) => DeviceTypes.Size(m, e, role);
-    public static Vec3 Size(Entity e, Role role) => new(e.NumOrNull("width") ?? role.Size.X, e.NumOrNull("depth") ?? role.Size.Y, e.NumOrNull("height") ?? role.Size.Z);
+    public static Vec3 Size(Entity e, Role role)
+    {
+        var d = TerminalMounting.DefaultSize(e, role);
+        return new(e.NumOrNull("width") ?? d.X, e.NumOrNull("depth") ?? d.Y, e.NumOrNull("height") ?? d.Z);
+    }
     public static double Elevation(Entity e, Role role) => e.NumOrNull("elevation") ?? role.Elevation;
 
     /// <summary>The storey's elevation under the node (0 when it stands on none).</summary>
@@ -55,8 +59,11 @@ public static class Nodes
         var role = RoleOf(e);
         if (role == null) return [];
         var o = new List<NodePort>();
-        foreach (var p in role.Ports)
+        // An air terminal's ports as it is mounted (on a wall: at its back; on a floor: under it).
+        var mounted = TerminalMounting.Takes(role) ? Size(m, e, role) : (Vec3?)null;
+        foreach (var rp in role.Ports)
         {
+            var p = mounted is { } ms ? TerminalMounting.Port(e, role, rp, ms) : rp;
             var at = ToWorld(m, e, role, p.At);
             if (role.IsRise && p.Key == "top") at = new Vec3(at.X, at.Y, RiseTop(m, e));
             o.Add(new NodePort(e.Id, p, at, TurnDir(e, p.Dir)));
@@ -118,7 +125,7 @@ public static class Nodes
         Vec2[] box = [P(-w, -d), P(w, -d), P(w, d), P(-w, d)];
         o.Add(new PlanItem("hit", true, box));
         var up = !role.IsRise || RiseTop(m, e) > ToWorld(m, e, role, Vec3.Zero).Z;
-        var choice = MepSymbols.For(m, MepSymbols.KeyOf(role, !up));
+        var choice = MepSymbols.For(m, MepSymbols.KeyOf(e, role, !up));
         // A device type's own symbol (drawn with Drafting, Save as symbol) over its set's; else its kind's variant of Lapin's drawing (decision 1507).
         if (DeviceTypes.SpecOf(m, e) is { } typeSpec)
         {
@@ -269,6 +276,19 @@ public static class Nodes
                 o.Add(new PlanItem("symbol", false, [P(-w, -d), P(w, d)]));
                 o.Add(new PlanItem("symbol", false, [P(-w, d), P(w, -d)]));
                 break;
+            // An air terminal on a wall (GitHub #194): its body's outline against the face, and an arrow the way the air goes,
+            // out into the room from a supply register, in to the wall at an extract grille. Its back is local +y (the wall).
+            case "diffuserWall":
+            case "grilleWall":
+            {
+                o.Add(new PlanItem("symbol", true, box));
+                const double reach = 0.25, head = 0.07;
+                o.Add(new PlanItem("symbol", false, [P(0, -d), P(0, -d - reach)]));
+                var tip = code == "diffuserWall" ? -d - reach : -d;
+                var back = code == "diffuserWall" ? head : -head;
+                o.Add(new PlanItem("symbol", false, [P(-head * 0.7, tip + back), P(0, tip), P(head * 0.7, tip + back)]));
+                break;
+            }
             case "stack":
                 o.Add(new PlanItem("heavy", true, Circle(0.055)));
                 break;
@@ -480,6 +500,10 @@ public static class Nodes
         foreach (var k in new[] { "elevation", "width", "depth", "height", "duty", "toElevation", "consumption", "capacity", "coverage", "hoseLength", "jetLength" }) if (Json.Number(a[k]) is { } v) attrs[k] = v;
         if ((string?)a["flue"] is "A" or "B" or "C") attrs["flue"] = (string)a["flue"]!;
         if ((string?)a["placement"] is "indoor" or "outdoor" or "buried") attrs["placement"] = (string)a["placement"]!;
+        // An air terminal on a wall or a floor (GitHub #194): its body, ports, symbol and predefined type follow; on a floor, unhosted, its top flush with the storey.
+        var mounting = TerminalMounting.Takes(role) && (string?)a[TerminalMounting.Key] is TerminalMounting.Wall or TerminalMounting.Floor ? (string)a[TerminalMounting.Key]! : null;
+        if (mounting != null) attrs[TerminalMounting.Key] = mounting;
+        if (mounting == TerminalMounting.Floor && attrs["elevation"] == null) attrs["elevation"] = -(Json.Number(a["height"]) ?? role.Size.Z);
         // A buried tank lies under the ground, its top 0.6 m down, unless an elevation is given.
         if ((string?)attrs["placement"] == "buried" && attrs["elevation"] == null) attrs["elevation"] = -(Json.Number(a["height"]) ?? role.Size.Z) - 0.6;
         if (role.ObjectType != null) attrs["objectType"] = role.ObjectType;
@@ -488,7 +512,7 @@ public static class Nodes
         if ((string?)a["toStoreyId"] is { } to) attrs["toStoreyId"] = Spatial.Require(ctx.Model, to, IfcClass.BuildingStorey).Id;
         if ((string?)a["name"] is { Length: > 0 } nm) attrs["name"] = nm;
         var count = Of(ctx.Model, system.Id).Count(n => n.Str("role") == role.Id) + 1;
-        var node = new Entity(ctx.NewId(), role.IfcClass, (string?)a["name"] is { Length: > 0 } name ? name : $"{role.Label} {count}", attrs, role.Predefined);
+        var node = new Entity(ctx.NewId(), role.IfcClass, (string?)a["name"] is { Length: > 0 } name ? name : $"{role.Label} {count}", attrs, TerminalMounting.Predefined(role, mounting));
         ctx.Add(node);
         Spatial.Contain(ctx, storeyId, node.Id);
         return node;
@@ -504,6 +528,8 @@ public static class Nodes
         new("consumption", "Consumption", "number", Min: 0), new("flue", "Appliance type (flue)", "choice", Choices: ["A", "B", "C"]),
         new("placement", "Placement", "choice", Choices: ["indoor", "outdoor", "buried"]), new("capacity", "Capacity (L)", "number", Min: 0),
         new("coverage", "Coverage radius", "length", Min: 0), new("hoseLength", "Hose length", "length", Min: 0), new("jetLength", "Compact jet", "length", Min: 0),
+        // An air terminal's mounting (GitHub #194): ceiling, wall (a sidewall register or grille) or floor.
+        new(TerminalMounting.Key, "Mounted on", "choice", Choices: TerminalMounting.Values),
         // A hosted device's host and where it is on it (decision 1500).
         .. HostedDevices.Fields,
     ];
@@ -543,7 +569,12 @@ sealed class MepPlacement : IElementPlacement, IElementUpdate
 
     public void Updated(ICommandContext ctx, Entity before, Entity after)
     {
-        if (Nodes.IsNode(after)) Runs.RefollowOn(ctx, after.Id);
+        if (Nodes.IsNode(after))
+        {
+            // An air terminal's mounting changed: turned, and put on a host of that kind where it is (GitHub #194).
+            if (TerminalMounting.Of(after) is { } now && now != TerminalMounting.Of(before)) TerminalMounting.Remount(ctx, before, after);
+            Runs.RefollowOn(ctx, after.Id);
+        }
         else if (Runs.IsRun(after)) Runs.Refollow(ctx, after.Id);
     }
 }

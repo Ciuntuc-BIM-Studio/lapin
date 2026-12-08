@@ -183,6 +183,8 @@ export const UK: Record<string, string> = {
   "Unswitch": "Зняти керування",
   "Host face": "Грань основи",
   "Mounting height": "Висота встановлення",
+  "Sidewall register (supply)": "Настінна припливна решітка",
+  "Sidewall grille (extract)": "Настінна витяжна решітка",
   "Height from": "Висота від",
   "Height to": "Висота до",
   "Flush box (recess)": "Підрозетник (ніша)",

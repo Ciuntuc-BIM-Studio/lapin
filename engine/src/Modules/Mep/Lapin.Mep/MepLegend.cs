@@ -54,7 +54,7 @@ public sealed class MepLegend : ILegendKind
             else if (Nodes.IsNode(e) && Nodes.RoleOf(e) is { } role)
             {
                 var down = role.IsRise && Nodes.RiseTop(m, e) <= Nodes.StoreyZ(m, e) + Nodes.Elevation(e, role);
-                var key = MepSymbols.KeyOf(role, down);
+                var key = MepSymbols.KeyOf(e, role, down);
                 var color = (system != null ? Systems.StyleOf(system) : SystemStyle.For(role.Ports.FirstOrDefault()?.Service ?? Services.Heating)).Line.Color;
                 var k = (keys.IndexOf(key), color);
                 if (symbols.ContainsKey(k)) continue;

@@ -45,7 +45,9 @@ public static class DeviceTypes
     public static Vec3 Size(IModelView m, Entity e, Role role)
     {
         var s = SpecOf(m, e);
-        return new(e.NumOrNull("width") ?? N(s, "width") ?? role.Size.X, e.NumOrNull("depth") ?? N(s, "depth") ?? role.Size.Y, e.NumOrNull("height") ?? N(s, "height") ?? role.Size.Z);
+        // The role's box as the node is mounted (an air terminal on a wall: its face turned up, GitHub #194).
+        var d = TerminalMounting.DefaultSize(e, role);
+        return new(e.NumOrNull("width") ?? N(s, "width") ?? d.X, e.NumOrNull("depth") ?? N(s, "depth") ?? d.Y, e.NumOrNull("height") ?? N(s, "height") ?? d.Z);
     }
 
     /// <summary>The type's default mounting height, null when it has no type (the role's then).</summary>

@@ -16,9 +16,11 @@ public static class MepGlyphs
 {
     public static List<MepGlyph> Of(IModelView m, string key, string? setId, double scale)
     {
-        var role = key == MepSymbols.Drop ? Roles.Require("rise") : Roles.Require(key);
+        var role = MepSymbols.RoleOfKey(key);
         var choice = setId != null ? MepSymbols.For(m, key, setId) : MepSymbols.For(m, key);
-        var items = Nodes.SymbolItems(m, role, choice, role.Size, (x, y) => new Vec2(x, y), key != MepSymbols.Drop, 0);
+        // A wall terminal's key draws its terminal's box turned up (its depth the wall's way).
+        var size = TerminalMounting.RoleOfKey(key) != null ? TerminalMounting.Turned(role.Size) : role.Size;
+        var items = Nodes.SymbolItems(m, role, choice, size, (x, y) => new Vec2(x, y), key != MepSymbols.Drop, 0);
         var k = 1000 / (choice.Paper ? Nodes.SymbolScale : Math.Max(1, scale));
         return [.. items.Where(i => i.Points.Count > 0).Select(i => new MepGlyph([.. i.Points.Select(p => p * k)], i.Closed, i.Kind == "heavy", i.Kind == "fill", i.Text, i.TextHeight * k, i.TextAngle))];
     }

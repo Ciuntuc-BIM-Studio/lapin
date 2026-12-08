@@ -101,11 +101,16 @@ public static class MepSymbols
     }
 
     /// <summary>The keys a set draws: every role's, and the drop's.</summary>
-    public static IEnumerable<string> Keys => Roles.All.Select(r => r.Id).Append(Drop);
-    public static bool IsKey(string? key) => key == Drop || Roles.Get(key) != null;
-    public static string Label(string key) => key == Drop ? "Drop (going down)" : key == "rise" ? "Rise (going up)" : Roles.Get(key)?.Label ?? key;
+    public static IEnumerable<string> Keys => Roles.All.Select(r => r.Id).Append(Drop).Concat(TerminalMounting.WallKeys);
+    public static bool IsKey(string? key) => key == Drop || Roles.Get(key) != null || TerminalMounting.WallKeys.Contains(key);
+    public static string Label(string key) => key == Drop ? "Drop (going down)" : key == "rise" ? "Rise (going up)"
+        : TerminalMounting.RoleOfKey(key) != null ? TerminalMounting.Label(key) : Roles.Get(key)?.Label ?? key;
     /// <summary>The key a node's symbol is drawn by: its role's, a rise going down a drop's.</summary>
     public static string KeyOf(Role role, bool down = false) => role.IsRise && down ? Drop : role.Id;
+    /// <summary>The key a placed node draws by: an air terminal on a wall its wall key (GitHub #194), else its role's.</summary>
+    public static string KeyOf(Entity e, Role role, bool down = false) => TerminalMounting.SymbolKey(e, role) ?? KeyOf(role, down);
+    /// <summary>The role a key draws: its own, a drop's the rise's, a wall terminal's its terminal's.</summary>
+    public static Role RoleOfKey(string key) => key == Drop ? Roles.Require("rise") : TerminalMounting.RoleOfKey(key) ?? Roles.Require(key);
 
     static JsonObject? Settings(IModelView m) => Spatial.Project(m)?.Attrs[Key] as JsonObject;
 
@@ -310,7 +315,7 @@ public static class MepSymbols
                     ["key"] = key, ["label"] = Label(key), ["from"] = c.SetId, ["paper"] = c.Paper,
                     ["symbolId"] = c.Entry.SymbolId, ["symbolName"] = c.Entry.SymbolId != null ? Symbols.NameOf(m, c.Entry.SymbolId) : null,
                     ["own"] = c.SetId == setId && c.Entry.Coded == null,
-                    ["services"] = key == Drop ? new JsonArray("*") : new JsonArray(Roles.Require(key).Ports.Select(x => x.Service).Distinct().Select(x => (JsonNode)x).ToArray()),
+                    ["services"] = key == Drop ? new JsonArray("*") : new JsonArray(RoleOfKey(key).Ports.Select(x => x.Service).Distinct().Select(x => (JsonNode)x).ToArray()),
                 };
                 if (previews) o["glyph"] = MepGlyphs.ToJson(MepGlyphs.Of(m, key, setId, 100));
                 keys.Add((JsonNode)o);

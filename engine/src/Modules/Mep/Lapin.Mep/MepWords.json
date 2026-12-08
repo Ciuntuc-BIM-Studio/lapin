@@ -61,6 +61,30 @@
       "lo": "ສາຍກັບ",
       "zh": "回水线"
     },
+    "Sidewall register (supply)": {
+      "ro": "Gură de refulare pe perete (introducere)",
+      "es": "Rejilla de impulsión de pared",
+      "de": "Wandauslass (Zuluft)",
+      "fr": "Bouche de soufflage murale",
+      "da": "Vægindblæsningsrist (tilluft)",
+      "it": "Bocchetta a parete (mandata)",
+      "pl": "Kratka nawiewna ścienna",
+      "pt": "Grelha de insuflação de parede",
+      "lo": "ຊ່ອງລົມສົ່ງຕິດຝາ",
+      "zh": "侧墙送风口"
+    },
+    "Sidewall grille (extract)": {
+      "ro": "Grilă pe perete (evacuare)",
+      "es": "Rejilla de retorno de pared (extracción)",
+      "de": "Wandgitter (Abluft)",
+      "fr": "Grille murale (extraction)",
+      "da": "Vægrist (udsugning)",
+      "it": "Griglia a parete (ripresa)",
+      "pl": "Kratka wywiewna ścienna",
+      "pt": "Grelha de parede (extração)",
+      "lo": "ຕະແກງລົມດູດຕິດຝາ",
+      "zh": "侧墙回风格栅（排风）"
+    },
     "Heating": {
       "ro": "Încălzire",
       "es": "Calefacción",

@@ -22,7 +22,7 @@ const roles = [...readFileSync(join(mep, 'Roles.cs'), 'utf8').matchAll(/new\("(\
 const servicesSrc = readFileSync(join(mep, 'Systems.cs'), 'utf8');
 const labelFn = servicesSrc.slice(servicesSrc.indexOf('public static string Label(string service)'), servicesSrc.indexOf('_ => service'));
 const services = [...labelFn.matchAll(/=> "([^"]+)"/g)].map((m) => m[1]);
-const fixed = ['MEP LEGEND', 'Rise (going up)', 'Drop (going down)', 'Supply line', 'Return line'];
+const fixed = ['MEP LEGEND', 'Rise (going up)', 'Drop (going down)', 'Supply line', 'Return line', 'Sidewall register (supply)', 'Sidewall grille (extract)'];
 const words = [...new Set([...fixed, ...services, ...roles])];
 
 const table = {};
