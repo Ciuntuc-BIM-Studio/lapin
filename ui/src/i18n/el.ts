@@ -1,6 +1,17 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "Τοίχος μπροστά από το κουτί",
+  "A type is made from this style as you place the first one.": "Ένας τύπος δημιουργείται από αυτό το στυλ όταν τοποθετήσετε το πρώτο.",
+  "Make the type now": "Δημιουργία του τύπου τώρα",
+  "Changes here go to the type: every sunshade of it follows.": "Οι αλλαγές εδώ πάνε στον τύπο: κάθε σκίαστρο αυτού του τύπου ακολουθεί.",
+  "This sunshade": "Αυτό το σκίαστρο",
+  "Type's values": "Τιμές του τύπου",
+  "Discard the unsaved changes to this type?": "Απόρριψη των μη αποθηκευμένων αλλαγών αυτού του τύπου?",
+  "Changes not saved yet: Save type keeps them.": "Οι αλλαγές δεν αποθηκεύτηκαν ακόμη: η Αποθήκευση τύπου τις κρατά.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Πάνω από τη βάση του τοίχου ή το δάπεδο του ορόφου· κενό: 2,4 m για προεξέχον, αλλιώς 0,9 m",
+  "The sunshade tools put this type down from now on": "Τα εργαλεία σκίαστρων τοποθετούν αυτόν τον τύπο από τώρα",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Περσίδα (ζαλουζί)",
   "Fixed louvre": "Σταθερή περσίδα",

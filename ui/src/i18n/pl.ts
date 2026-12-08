@@ -3,6 +3,17 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "Ściana przed skrzynką",
+  "A type is made from this style as you place the first one.": "Typ powstaje z tego stylu, gdy wstawisz pierwszy.",
+  "Make the type now": "Utwórz typ teraz",
+  "Changes here go to the type: every sunshade of it follows.": "Zmiany tutaj trafiają do typu: każda osłona tego typu je przejmuje.",
+  "This sunshade": "Ta osłona",
+  "Type's values": "Wartości typu",
+  "Discard the unsaved changes to this type?": "Odrzucić niezapisane zmiany tego typu?",
+  "Changes not saved yet: Save type keeps them.": "Zmiany jeszcze niezapisane: Zapisz typ je zachowa.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Nad podstawą ściany lub posadzką kondygnacji; puste: 2,4 m dla wysuniętej, w przeciwnym razie 0,9 m",
+  "The sunshade tools put this type down from now on": "Narzędzia osłon przeciwsłonecznych wstawiają odtąd ten typ",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Żaluzja (lamele obrotowe)",
   "Fixed louvre": "Lamele stałe",

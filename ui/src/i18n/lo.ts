@@ -3,6 +3,17 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "ຝາດ້ານໜ້າກ່ອງ",
+  "A type is made from this style as you place the first one.": "ປະເພດຈະຖືກສ້າງຈາກແບບນີ້ເມື່ອທ່ານວາງອັນທຳອິດ.",
+  "Make the type now": "ສ້າງປະເພດດຽວນີ້",
+  "Changes here go to the type: every sunshade of it follows.": "ການປ່ຽນແປງຢູ່ນີ້ໄປຫາປະເພດ: ອຸປະກອນບັງແດດທຸກອັນຂອງປະເພດນີ້ຈະປ່ຽນຕາມ.",
+  "This sunshade": "ອຸປະກອນບັງແດດນີ້",
+  "Type's values": "ຄ່າຂອງປະເພດ",
+  "Discard the unsaved changes to this type?": "ຖິ້ມການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກຂອງປະເພດນີ້ບໍ?",
+  "Changes not saved yet: Save type keeps them.": "ການປ່ຽນແປງຍັງບໍ່ໄດ້ບັນທຶກ: ບັນທຶກປະເພດຈະເກັບໄວ້.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "ເໜືອພື້ນຖານຝາ ຫຼື ພື້ນຂອງຊັ້ນ; ຫວ່າງ: 2.4 ມ ສຳລັບອັນທີ່ຍື່ນອອກ, ບໍ່ດັ່ງນັ້ນ 0.9 ມ",
+  "The sunshade tools put this type down from now on": "ເຄື່ອງມືບັງແດດຈະວາງປະເພດນີ້ຕັ້ງແຕ່ນີ້ໄປ",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "ບານເກັດ (ປັບໄດ້)",
   "Fixed louvre": "ບານເກັດແບບຕາຍ",

@@ -1,6 +1,17 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "ผนังด้านหน้ากล่อง",
+  "A type is made from this style as you place the first one.": "ประเภทจะถูกสร้างจากสไตล์นี้เมื่อคุณวางชิ้นแรก.",
+  "Make the type now": "สร้างประเภทตอนนี้",
+  "Changes here go to the type: every sunshade of it follows.": "การเปลี่ยนแปลงที่นี่ใช้กับประเภท: อุปกรณ์บังแดดทุกชิ้นของประเภทนี้จะเปลี่ยนตาม.",
+  "This sunshade": "อุปกรณ์บังแดดนี้",
+  "Type's values": "ค่าของประเภท",
+  "Discard the unsaved changes to this type?": "ทิ้งการเปลี่ยนแปลงที่ยังไม่บันทึกของประเภทนี้หรือไม่?",
+  "Changes not saved yet: Save type keeps them.": "ยังไม่ได้บันทึกการเปลี่ยนแปลง: บันทึกประเภทจะเก็บไว้.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "เหนือฐานผนังหรือพื้นของชั้น; ว่าง: 2.4 ม. สำหรับแบบยื่นออก มิฉะนั้น 0.9 ม.",
+  "The sunshade tools put this type down from now on": "เครื่องมือบังแดดจะวางประเภทนี้ตั้งแต่นี้ไป",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "บานเกล็ด (ปรับได้)",
   "Fixed louvre": "บานเกล็ดติดตาย",

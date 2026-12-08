@@ -3130,8 +3130,8 @@ export const scenes = [
     },
   },
   {
-    // Sunshades (report #56): a concrete canopy put on a window with the Sunshade tool, louvres, fins, an awning, a pergola and
-    // an external blind; the noon helper on the canopy; the types dialog; in plan (overhead dashed) and in 3D.
+    // Sunshades (report #56): a concrete canopy put on a window with the Sunshade tool (its Properties before the click, GitHub
+    // #198), louvres, fins, an awning, a pergola and an external blind; the noon helper on the canopy; the types dialog; in plan (overhead dashed) and in 3D.
     id: 'sunshades',
     async run(t) {
       await t.fresh();
@@ -3142,7 +3142,9 @@ export const scenes = [
       // The Sunshade tool, with a style in its bar: a click on the south window.
       await t.tool('architecture.sunshade');
       await t.wait(300);
-      await t.page.locator('[data-testid=sunshade-type]').selectOption('style:concrete-canopy');
+      await t.page.locator('[data-testid=sunshade-type]').first().selectOption('style:concrete-canopy');
+      // Properties shows what the tool puts down before the click (GitHub #198): the type or style, this sunshade's own values.
+      t.expect(await t.page.locator('[data-field=new-sunshade]').count() === 1, 'the Sunshade tool shows what it puts down in Properties');
       { const [px, py] = await t.planPoint(9.5, 0); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(1000); }
       await t.keys('Escape');
       const shades = async () => (await t.nodes()).filter((n) => n.type === 'IfcShadingDevice');
@@ -3171,6 +3173,9 @@ export const scenes = [
       await t.wait(1200);
       t.expect(await dialog.locator('[data-testid=sunshade-preview] svg polyline').count() > 4, 'the dialog previews the type');
       t.expect(await dialog.locator('[data-param=angle]').count() === 1, 'the louvres\' own parameters are edited there');
+      // The same buttons as Floor types (GitHub #198): Save to library, Delete type, Draw with it, Save type.
+      for (const a of ['save-type-library', 'sunshade-delete-type', 'sunshade-draw-with', 'sunshade-save-type'])
+        t.expect(await dialog.locator(`[data-action=${a}]`).count() === 1, `the types dialog has ${a}`);
       await t.shot('sunshade-types', { of: '.dialog', pad: 0 });
       await dialog.locator('button[title="Close"]').first().click();
       await t.wait(300);

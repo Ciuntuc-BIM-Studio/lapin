@@ -3,6 +3,17 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "Стіна перед коробом",
+  "A type is made from this style as you place the first one.": "Тип створюється з цього стилю, коли ви розміщуєте перший.",
+  "Make the type now": "Створити тип зараз",
+  "Changes here go to the type: every sunshade of it follows.": "Зміни тут ідуть у тип: кожен сонцезахист цього типу слідує їм.",
+  "This sunshade": "Цей сонцезахист",
+  "Type's values": "Значення типу",
+  "Discard the unsaved changes to this type?": "Відкинути незбережені зміни цього типу?",
+  "Changes not saved yet: Save type keeps them.": "Зміни ще не збережено: «Зберегти тип» збереже їх.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Над низом стіни або підлогою поверху; порожньо: 2,4 м для виступного, інакше 0,9 м",
+  "The sunshade tools put this type down from now on": "Інструменти сонцезахисту відтепер ставлять цей тип",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Жалюзі (поворотні ламелі)",
   "Fixed louvre": "Нерухомі ламелі",
