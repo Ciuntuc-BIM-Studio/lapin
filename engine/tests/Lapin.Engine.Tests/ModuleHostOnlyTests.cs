@@ -57,8 +57,8 @@ public sealed class ModuleHostOnlyTests
         Assert.True(EngineDispatcher.HostOnlyByModule("doc.query", Query("conn.open"), one));
         Assert.False(EngineDispatcher.HostOnlyByModule("doc.query", Query("conn.accounts"), one));
         Assert.False(EngineDispatcher.HostOnlyByModule("doc.query", Query("conn.opened"), one));
-        // Nothing said: nothing kept.
-        Assert.Empty(ModuleCatalog.Create([new Connector("conn")]).HostOnlyNames);
+        // Nothing said: nothing kept (core keeps names of its own, fonts.keep among them).
+        Assert.DoesNotContain(ModuleCatalog.Create([new Connector("conn")]).HostOnlyNames, x => x.Value == "conn");
     }
 
     [Fact]
@@ -79,13 +79,13 @@ public sealed class ModuleHostOnlyTests
         var failed = new List<string>();
         var catalog = ModuleCatalog.Create([], [new Connector("conn", r => r.HostOnly("core."))], (m, e) => failed.Add($"{m.Id}: {e.Message}"));
         Assert.Contains("outside its own id", Assert.Single(failed));
-        Assert.Empty(catalog.HostOnlyNames);
+        Assert.DoesNotContain(catalog.HostOnlyNames, x => x.Value == "conn");
 
         // An extension that fails after saying it leaves nothing kept (the recording registry's undo).
         failed.Clear();
         catalog = ModuleCatalog.Create([], [new Connector("conn", r => { r.HostOnly("conn."); r.Query("conn.accounts", (_, _) => null); })], (m, e) => failed.Add(e.Message));
         Assert.Contains("registered twice", Assert.Single(failed));
-        Assert.Empty(catalog.HostOnlyNames);
+        Assert.DoesNotContain(catalog.HostOnlyNames, x => x.Value == "conn");
         Assert.False(catalog.IsHostOnly("conn.accounts"));
 
         // A product module may name what it keeps as it names its queries.
