@@ -17244,7 +17244,6 @@ export const SV: Record<string, string> = {
   "The mean distance to the surface": "Medelavståndet till ytan",
   "95 % of the points lie this close or closer": "95 % av punkterna ligger så nära eller närmare",
   "The share of the points within the tolerance": "Andelen punkter inom toleransen",
-  "The share of the surface with scanned points on it": "Andelen av ytan med skannade punkter på",
   "Within tolerance": "Inom toleransen",
   "No scan points": "Inga skanningspunkter",
   "Colour the scanned points round the element by their distance to it, in 3D": "Färga de skannade punkterna runt elementet efter deras avstånd till det, i 3D",
@@ -17259,6 +17258,21 @@ export const SV: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "Inget punktmoln visas: visa ett, eller ange dess namn.",
   "The element has no body to measure.": "Elementet har ingen kropp att mäta.",
   "Not in the model.": "Inte i modellen.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "utsida",
+  "interior side": "insida",
+  "top face": "ovansida",
+  "bottom face": "undersida",
+  "end faces": "ändytor",
+  "+X side": "sida +X",
+  "−X side": "sida −X",
+  "+Y side": "sida +Y",
+  "−Y side": "sida −Y",
+  "touching other elements": "rör andra element",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "Täckningen av varje yta en skanning kan nå; ytor som rör andra element utesluts",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Andelen av de ytor en skanning kan nå med skannade punkter på (ytor som rör andra element uteslutna)",
+  "Every face of the element touches another element: none can be scanned.": "Varje yta av elementet rör ett annat element: ingen kan skannas.",
+  "Coverage by face": "Täckning per yta",
 };
 
 /** Phrases with a number or a name in them. */
@@ -17294,6 +17308,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "utsidan", "interior": "insidan", "+x": "sidan +X", "-x": "sidan −X", "+y": "sidan +Y", "-y": "sidan −Y" }; return `Skannad från bara en sida: ${n[m[1]!]} är täckt till ${m[2]} %, ${n[m[3]!]} till ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Sträckt: ${m[1]} flyttade, ${m[2]} omformade, ${m[3]} lämnade som de var (kan inte sträckas)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Sträckt: ${m[1]} flyttade, ${m[2]} omformade`],

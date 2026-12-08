@@ -11069,7 +11069,6 @@ export const PL: Record<string, string> = {
   "The mean distance to the surface": "Średnia odległość od powierzchni",
   "95 % of the points lie this close or closer": "95 % punktów leży tak blisko lub bliżej",
   "The share of the points within the tolerance": "Udział punktów w tolerancji",
-  "The share of the surface with scanned points on it": "Udział powierzchni z zeskanowanymi punktami",
   "Within tolerance": "W tolerancji",
   "No scan points": "Brak punktów skanu",
   "Colour the scanned points round the element by their distance to it, in 3D": "Pokoloruj zeskanowane punkty wokół elementu według ich odległości od niego, w 3D",
@@ -11084,6 +11083,21 @@ export const PL: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "Żadna chmura punktów nie jest pokazana: pokaż jedną lub podaj jej nazwę.",
   "The element has no body to measure.": "Element nie ma bryły do zmierzenia.",
   "Not in the model.": "Nie ma w modelu.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "strona zewnętrzna",
+  "interior side": "strona wewnętrzna",
+  "top face": "powierzchnia górna",
+  "bottom face": "powierzchnia dolna",
+  "end faces": "powierzchnie czołowe",
+  "+X side": "strona +X",
+  "−X side": "strona −X",
+  "+Y side": "strona +Y",
+  "−Y side": "strona −Y",
+  "touching other elements": "styka się z innymi elementami",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "Pokrycie każdej powierzchni, do której może dotrzeć skan; powierzchnie stykające się z innymi elementami są pominięte",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Udział powierzchni dostępnych dla skanu z zeskanowanymi punktami (bez powierzchni stykających się z innymi elementami)",
+  "Every face of the element touches another element: none can be scanned.": "Każda powierzchnia elementu styka się z innym elementem: żadnej nie można zeskanować.",
+  "Coverage by face": "Pokrycie według powierzchni",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -11126,6 +11140,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "powyżej 0.3, niedopuszczalne: usztywnij konstrukcję.",
 };
 export const PL_PATTERNS: Language['patterns'] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "strona zewnętrzna", "interior": "strona wewnętrzna", "+x": "strona +X", "-x": "strona −X", "+y": "strona +Y", "-y": "strona −Y" }; return `Zeskanowano tylko z jednej strony: ${n[m[1]!]} pokryta w ${m[2]} %, ${n[m[3]!]} w ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Rozciągnięto: ${m[1]} przesuniętych, ${m[2]} przekształconych, ${m[3]} pozostawionych bez zmian (nie da się ich rozciągnąć)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Rozciągnięto: ${m[1]} przesuniętych, ${m[2]} przekształconych`],

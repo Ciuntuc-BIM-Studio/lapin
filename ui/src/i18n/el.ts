@@ -17188,7 +17188,6 @@ export const EL: Record<string, string> = {
   "The mean distance to the surface": "Η μέση απόσταση από την επιφάνεια",
   "95 % of the points lie this close or closer": "Το 95 % των σημείων βρίσκεται τόσο κοντά ή πιο κοντά",
   "The share of the points within the tolerance": "Το ποσοστό των σημείων εντός ανοχής",
-  "The share of the surface with scanned points on it": "Το ποσοστό της επιφάνειας με σαρωμένα σημεία πάνω της",
   "Within tolerance": "Εντός ανοχής",
   "No scan points": "Χωρίς σημεία σάρωσης",
   "Colour the scanned points round the element by their distance to it, in 3D": "Χρωματισμός των σαρωμένων σημείων γύρω από το στοιχείο κατά την απόστασή τους από αυτό, σε 3D",
@@ -17203,6 +17202,21 @@ export const EL: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "Κανένα νέφος σημείων δεν εμφανίζεται: εμφανίστε ένα ή ονομάστε το.",
   "The element has no body to measure.": "Το στοιχείο δεν έχει σώμα για μέτρηση.",
   "Not in the model.": "Δεν υπάρχει στο μοντέλο.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "εξωτερική πλευρά",
+  "interior side": "εσωτερική πλευρά",
+  "top face": "άνω όψη",
+  "bottom face": "κάτω όψη",
+  "end faces": "ακραίες όψεις",
+  "+X side": "πλευρά +X",
+  "−X side": "πλευρά −X",
+  "+Y side": "πλευρά +Y",
+  "−Y side": "πλευρά −Y",
+  "touching other elements": "σε επαφή με άλλα στοιχεία",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "Η κάλυψη κάθε όψης που μπορεί να φτάσει μια σάρωση· οι όψεις σε επαφή με άλλα στοιχεία εξαιρούνται",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Το ποσοστό των όψεων που μπορεί να φτάσει μια σάρωση με σαρωμένα σημεία πάνω τους (χωρίς τις όψεις σε επαφή με άλλα στοιχεία)",
+  "Every face of the element touches another element: none can be scanned.": "Κάθε όψη του στοιχείου αγγίζει άλλο στοιχείο: καμία δεν μπορεί να σαρωθεί.",
+  "Coverage by face": "Κάλυψη ανά όψη",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -17236,6 +17250,8 @@ const S5D_TAILS_EL: Record<string, string> = {
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "η εξωτερική πλευρά", "interior": "η εσωτερική πλευρά", "+x": "η πλευρά +X", "-x": "η πλευρά −X", "+y": "η πλευρά +Y", "-y": "η πλευρά −Y" }; return `Σαρώθηκε από μία μόνο πλευρά: ${n[m[1]!]} καλύπτεται κατά ${m[2]} %, ${n[m[3]!]} κατά ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Έκταση: ${m[1]} μετακινήθηκαν, ${m[2]} αναμορφώθηκαν, ${m[3]} έμειναν ως είχαν (δεν μπορούν να εκταθούν)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Έκταση: ${m[1]} μετακινήθηκαν, ${m[2]} αναμορφώθηκαν`],

@@ -4041,6 +4041,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .scan-table tbody tr[data-scan-row] { cursor: pointer; }
 .scan-table tbody tr.selected > td { background: var(--accent-wash); }
 .scan-table tr.scan-notes ul { margin: 0; padding-left: 16px; }
+.scan-faces { font-size: 11px; line-height: 1.35; }
 .scan-verdict-ok { color: var(--ok); }
 .scan-verdict-check { color: #c47a00; font-weight: 600; }
 .scan-verdict-none { color: var(--ink-muted); }

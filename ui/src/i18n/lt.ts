@@ -17212,7 +17212,6 @@ export const LT: Record<string, string> = {
   "The mean distance to the surface": "Vidutinis atstumas iki paviršiaus",
   "95 % of the points lie this close or closer": "95 % taškų yra tiek arti arba arčiau",
   "The share of the points within the tolerance": "Taškų dalis leistinojo nuokrypio ribose",
-  "The share of the surface with scanned points on it": "Paviršiaus dalis, kurioje yra nuskenuotų taškų",
   "Within tolerance": "Leistinojo nuokrypio ribose",
   "No scan points": "Nėra skenavimo taškų",
   "Colour the scanned points round the element by their distance to it, in 3D": "Nuspalvinti nuskenuotus taškus aplink elementą pagal jų atstumą iki jo, 3D",
@@ -17227,6 +17226,21 @@ export const LT: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "Nerodomas joks taškų debesis: parodykite vieną arba nurodykite jo pavadinimą.",
   "The element has no body to measure.": "Elementas neturi kūno, kurį būtų galima išmatuoti.",
   "Not in the model.": "Nėra modelyje.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "išorinė pusė",
+  "interior side": "vidinė pusė",
+  "top face": "viršutinis paviršius",
+  "bottom face": "apatinis paviršius",
+  "end faces": "galų paviršiai",
+  "+X side": "pusė +X",
+  "−X side": "pusė −X",
+  "+Y side": "pusė +Y",
+  "−Y side": "pusė −Y",
+  "touching other elements": "liečiasi su kitais elementais",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "Kiekvieno paviršiaus, kurį gali pasiekti skenavimas, padengimas; paviršiai, besiliečiantys su kitais elementais, neįskaičiuojami",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Paviršių, kuriuos gali pasiekti skenavimas, dalis su nuskenuotais taškais (be paviršių, besiliečiančių su kitais elementais)",
+  "Every face of the element touches another element: none can be scanned.": "Kiekvienas elemento paviršius liečiasi su kitu elementu: nė vieno negalima nuskenuoti.",
+  "Coverage by face": "Padengimas pagal paviršių",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -17254,6 +17268,8 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "išorinė pusė", "interior": "vidinė pusė", "+x": "pusė +X", "-x": "pusė −X", "+y": "pusė +Y", "-y": "pusė −Y" }; return `Nuskenuota tik iš vienos pusės: ${n[m[1]!]} padengta ${m[2]} %, ${n[m[3]!]} ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Ištempta: ${m[1]} perkelta, ${m[2]} performuota, ${m[3]} palikta kaip buvo (jų negalima ištempti)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Ištempta: ${m[1]} perkelta, ${m[2]} performuota`],

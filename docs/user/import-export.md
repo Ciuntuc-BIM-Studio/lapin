@@ -339,7 +339,7 @@ A PLY that holds faces (a mesh, such as MeshSplatting's output) is not a point c
 - **Points**: the scanned points near it;
 - **Mean**, **Median**, **P95** and **Max**: their distances to its surface, in millimetres (P95: 95 % of the points lie this close or closer);
 - **Within**: the share of the points within the tolerance;
-- **Coverage**: the share of its surface that has scanned points on it, so an element the scanner barely saw is not taken for a good fit;
+- **Coverage**: the share of its surface that has scanned points on it, so an element the scanner barely saw is not taken for a good fit. Only the faces a scanner can reach count: a face another element touches (a wall's end against the wall it meets, its bottom on the floor, its top under a slab) is left out, so a wall scanned well on both sides shows close to 100 %. A small line under the element's name gives the coverage face by face (for a wall its exterior side, interior side and top; for other elements their top, bottom and sides) and names the faces touching other elements; a note says when a wall was scanned from one side only;
 - **Verdict**: a tick when 95 % of its points are within the tolerance, **Check against scan** in amber when they are not, and **No scan points** in grey when the scan does not reach it. A row's arrow unfolds its notes (no cloud shown, a cloud still being indexed, a reading thinned on a very dense scan).
 
 Click a row to select its element. The **Tolerance** is the project's, 20 mm by default: type another (in millimetres) and the elements are measured again; **Default** puts it back. Changing it is one undo step. The figures are worked out on every check and never stored in the model.
@@ -350,7 +350,7 @@ Click a row to select its element. The **Tolerance** is the project's, 20 mm by 
 
 ![The colour map: the patch bulging out of the wall in red, the rest of the wall green](shots/scan-deviation-map.webp)
 
-While an element checked in this session is selected, the properties panel shows its **Scan** section: its mean, P95, coverage and verdict, with **Check again** to measure it once more after it is moved or the scan is placed again.
+While an element checked in this session is selected, the properties panel shows its **Scan** section: its mean, P95, coverage (and its coverage by face) and verdict, with **Check again** to measure it once more after it is moved or the scan is placed again.
 
 ![The Scan section in the properties panel](shots/scan-deviation-properties.webp)
 

@@ -11064,7 +11064,6 @@ export const DA: Record<string, string> = {
   "The mean distance to the surface": "Middelafstanden til overfladen",
   "95 % of the points lie this close or closer": "95 % af punkterne ligger så tæt eller tættere",
   "The share of the points within the tolerance": "Andelen af punkter inden for tolerancen",
-  "The share of the surface with scanned points on it": "Andelen af overfladen med scannede punkter på",
   "Within tolerance": "Inden for tolerancen",
   "No scan points": "Ingen scanningspunkter",
   "Colour the scanned points round the element by their distance to it, in 3D": "Farv de scannede punkter omkring elementet efter deres afstand til det, i 3D",
@@ -11079,6 +11078,21 @@ export const DA: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "Ingen punktsky vises: vis en, eller navngiv den.",
   "The element has no body to measure.": "Elementet har intet legeme at måle.",
   "Not in the model.": "Ikke i modellen.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "yderside",
+  "interior side": "inderside",
+  "top face": "overside",
+  "bottom face": "underside",
+  "end faces": "endeflader",
+  "+X side": "side +X",
+  "−X side": "side −X",
+  "+Y side": "side +Y",
+  "−Y side": "side −Y",
+  "touching other elements": "rører andre elementer",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "Dækningen af hver flade en scanning kan nå; flader der rører andre elementer er udeladt",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Andelen af de flader en scanning kan nå med scannede punkter på (flader der rører andre elementer udeladt)",
+  "Every face of the element touches another element: none can be scanned.": "Hver flade af elementet rører et andet element: ingen kan scannes.",
+  "Coverage by face": "Dækning pr. flade",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -11116,6 +11130,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
 };
 export const DA_PATTERNS: Language['patterns'] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "ydersiden", "interior": "indersiden", "+x": "siden +X", "-x": "siden −X", "+y": "siden +Y", "-y": "siden −Y" }; return `Kun scannet fra én side: ${n[m[1]!]} er dækket ${m[2]} %, ${n[m[3]!]} ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Strakt: ${m[1]} flyttet, ${m[2]} omformet, ${m[3]} lader som de var (kan ikke strækkes)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Strakt: ${m[1]} flyttet, ${m[2]} omformet`],

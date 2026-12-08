@@ -12,12 +12,44 @@ import { refreshPropertySections } from '../../platform/modules';
 
 export type Verdict = 'ok' | 'check' | 'none';
 
-/** One element's deviation from the scan (lengths in metres, shares 0–1, area in m²). */
+/**
+ * One main face of an element (decision 1695): a wall's `exterior`, `interior`, `top`, `bottom`, `ends`; any other element's
+ * `top`, `bottom`, `+x`, `-x`, `+y`, `-y`. Its area, the part of it other elements touch, the share of the rest the scan
+ * supports, and whether it is hidden as a whole (another element touches nearly all of it: no scanner reaches it).
+ */
+export interface FaceCoverage { name: string; area: number; hiddenArea: number; coverage: number; hidden: boolean }
+
+/**
+ * One element's deviation from the scan (lengths in metres, shares 0–1, area in m²). `coverage` is over the faces a scan can
+ * reach (`scannableArea`), those touching other elements left out; `faces` gives it face by face.
+ */
 export interface ElementDeviation {
   id: string; name: string; points: number;
   mean: number | null; median: number | null; p95: number | null; max: number | null;
   within: number | null; coverage: number | null; area: number | null;
+  scannableArea?: number | null; faces?: FaceCoverage[];
   verdict: Verdict; notes: string[];
+}
+
+/** The words a face is shown by (each a phrase of its own, translated). */
+const FACE_LABELS: Record<string, string> = {
+  exterior: 'exterior side', interior: 'interior side', top: 'top face', bottom: 'bottom face', ends: 'end faces',
+  '+x': '+X side', '-x': '−X side', '+y': '+Y side', '-y': '−Y side',
+};
+
+/** A face's label: its words, or its engine name when it has none. */
+export const faceLabel = (name: string): string => FACE_LABELS[name] ?? name;
+
+/**
+ * An element's faces for the compact line: those a scan can reach, and the names of those other elements hide, each in the
+ * engine's order (a wall's exterior, interior, top, bottom, ends).
+ */
+export function faceSummary(faces: readonly FaceCoverage[] | undefined): { open: FaceCoverage[]; hidden: string[] } {
+  const all = faces ?? [];
+  return {
+    open: all.filter((f) => !f.hidden),
+    hidden: all.filter((f) => f.hidden).map((f) => f.name),
+  };
 }
 
 export interface DeviationDto { tolerance: number; radius: number; links: string[]; seconds: number; elements: ElementDeviation[] }

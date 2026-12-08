@@ -17222,7 +17222,6 @@ export const UK: Record<string, string> = {
   "The mean distance to the surface": "Середня відстань до поверхні",
   "95 % of the points lie this close or closer": "95 % точок лежать так близько або ближче",
   "The share of the points within the tolerance": "Частка точок у межах допуску",
-  "The share of the surface with scanned points on it": "Частка поверхні, на якій є точки скану",
   "Within tolerance": "У допуску",
   "No scan points": "Немає точок скану",
   "Colour the scanned points round the element by their distance to it, in 3D": "Розфарбувати точки скану навколо елемента за їхньою відстанню до нього, у 3D",
@@ -17237,6 +17236,21 @@ export const UK: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "Хмару точок не показано: покажіть одну або вкажіть її назву.",
   "The element has no body to measure.": "Елемент не має тіла для вимірювання.",
   "Not in the model.": "Немає в моделі.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "зовнішня сторона",
+  "interior side": "внутрішня сторона",
+  "top face": "верхня грань",
+  "bottom face": "нижня грань",
+  "end faces": "торцеві грані",
+  "+X side": "сторона +X",
+  "−X side": "сторона −X",
+  "+Y side": "сторона +Y",
+  "−Y side": "сторона −Y",
+  "touching other elements": "торкаються інших елементів",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "Покриття кожної грані, доступної для сканування; грані, що торкаються інших елементів, не враховуються",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Частка доступних для сканування граней, на яких є точки скану (без граней, що торкаються інших елементів)",
+  "Every face of the element touches another element: none can be scanned.": "Кожна грань елемента торкається іншого елемента: жодну не можна відсканувати.",
+  "Coverage by face": "Покриття за гранями",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -17281,6 +17295,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "понад 0.3, неприпустимо: підсильте жорсткість конструкції.",
 };
 export const UK_PATTERNS: Language['patterns'] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "зовнішня сторона", "interior": "внутрішня сторона", "+x": "сторона +X", "-x": "сторона −X", "+y": "сторона +Y", "-y": "сторона −Y" }; return `Відскановано лише з одного боку: ${n[m[1]!]} покрита на ${m[2]} %, ${n[m[3]!]} — на ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Розтягнуто: ${m[1]} переміщено, ${m[2]} змінено за формою, ${m[3]} залишено як було (їх не можна розтягнути)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Розтягнуто: ${m[1]} переміщено, ${m[2]} змінено за формою`],

@@ -7,8 +7,10 @@ namespace Lapin.Scan;
 /// (<see cref="ScanSurface"/>), the points within the search radius kept; their mean, median, 95th percentile and largest
 /// distance, the share within the tolerance; and the <b>coverage</b>, the share of the surface's area the scan supports: the
 /// surface sampled on a grid of <see cref="Spacing"/>, a sample supported when a point lies within the tolerance of it (the
-/// points near the surface filed in a grid of cells as large as the tolerance, so each sample looks at 27 cells). Pure, no
-/// model: the module gathers the points.
+/// points near the surface filed in a grid of cells as large as the tolerance, so each sample looks at 27 cells). Only what a
+/// scanner can reach counts (decision 1695): the samples another element hides (<see cref="ScanFaces.Hidden"/>: a wall's end
+/// against another wall, its bottom on a floor) are left out, and the coverage is given for each main face too
+/// (<see cref="ScanFaces"/>). Pure, no model: the module gathers the points and the elements round.
 /// </summary>
 public static class ScanDeviation
 {
@@ -17,7 +19,12 @@ public static class ScanDeviation
     /// <summary>The most samples a surface gets: a larger one is sampled more coarsely.</summary>
     public const int MaxSamples = 2_000_000;
 
-    public sealed record Stats(int Points, double Mean, double Median, double P95, double Max, double Within, double Coverage, double Area, double Spacing);
+    /// <summary>
+    /// What the points say: <see cref="Coverage"/> over the faces a scan can reach (<see cref="ScannableArea"/>), the element's
+    /// whole surface <see cref="Area"/>, and each main face's (<see cref="Faces"/>).
+    /// </summary>
+    public sealed record Stats(int Points, double Mean, double Median, double P95, double Max, double Within, double Coverage, double Area, double Spacing,
+        double ScannableArea, IReadOnlyList<ScanFaces.Face> Faces);
 
     /// <summary>
     /// The signed distance (m, outside +) of every point of <paramref name="xyz"/> (x y z a point, relative to the surface's
@@ -46,11 +53,14 @@ public static class ScanDeviation
     }
 
     /// <summary>The statistics of the distances found, and the surface's coverage by the points within <paramref name="tolerance"/> of it.</summary>
-    public static Stats Measure(ScanSurface s, float[] xyz, float[] signed, int[] index, double tolerance)
+    /// <remarks><paramref name="faces"/>: the surface's faces and what hides them; none, its faces by the model's axes, nothing hidden.</remarks>
+    public static Stats Measure(ScanSurface s, float[] xyz, float[] signed, int[] index, double tolerance, ScanFaces? faces = null)
     {
         var n = signed.Length;
         var spacing = Math.Max(Spacing, Math.Sqrt(s.Area / MaxSamples));
-        if (n == 0) return new Stats(0, 0, 0, 0, 0, 0, 0, s.Area, spacing);
+        faces ??= ScanFaces.ByAxes(s);
+        var (coverage, scannable, perFace) = Coverage(s, xyz, signed, index, tolerance, spacing, faces);
+        if (n == 0) return new Stats(0, 0, 0, 0, 0, 0, 0, s.Area, spacing, scannable, perFace);
         var abs = new float[n];
         double sum = 0;
         var within = 0;
@@ -61,7 +71,7 @@ public static class ScanDeviation
             if (abs[i] <= tolerance) within++;
         }
         Array.Sort(abs);
-        return new Stats(n, sum / n, Quantile(abs, 0.5), Quantile(abs, 0.95), abs[^1], (double)within / n, Coverage(s, xyz, signed, index, tolerance, spacing), s.Area, spacing);
+        return new Stats(n, sum / n, Quantile(abs, 0.5), Quantile(abs, 0.95), abs[^1], (double)within / n, coverage, s.Area, spacing, scannable, perFace);
     }
 
     /// <summary>The value at <paramref name="q"/> (0–1) of sorted values, between the two nearest.</summary>
@@ -74,15 +84,48 @@ public static class ScanDeviation
         return sorted[i] + (sorted[i + 1] - sorted[i]) * (at - i);
     }
 
-    /// <summary>The share of the surface's area within <paramref name="tolerance"/> of a point that is itself within it of the surface.</summary>
-    public static double Coverage(ScanSurface s, float[] xyz, float[] signed, int[] index, double tolerance, double spacing)
+    /// <summary>
+    /// The share of the surface's area a scan can reach (none of <paramref name="faces"/>' hidden points) within
+    /// <paramref name="tolerance"/> of a point that is itself within it of the surface; that area; and each face's.
+    /// </summary>
+    public static (double Coverage, double Scannable, IReadOnlyList<ScanFaces.Face> Faces) Coverage(ScanSurface s, float[] xyz, float[] signed, int[] index, double tolerance, double spacing, ScanFaces faces)
     {
-        if (!(s.Area > 0)) return 0;
-        var (samples, weights) = s.Samples(spacing);
+        var (samples, weights, on) = s.Samples(spacing);
+        var hidden = new bool[samples.Length];
+        Parallel.For(0, (samples.Length + 4095) / 4096, chunk =>
+        {
+            var end = Math.Min(samples.Length, (chunk + 1) * 4096);
+            for (var q = chunk * 4096; q < end; q++) hidden[q] = faces.Hidden(samples[q], s.Tris[on[q]].Normal);
+        });
+        var supported = Supported(s, xyz, signed, index, tolerance, samples);
+        var g = faces.Names.Count;
+        double[] area = new double[g], hid = new double[g], yes = new double[g];
+        for (var q = 0; q < samples.Length; q++)
+        {
+            var f = faces.Of[on[q]];
+            area[f] += weights[q];
+            if (hidden[q]) hid[f] += weights[q];
+            else if (supported[q]) yes[f] += weights[q];
+        }
+        var list = new List<ScanFaces.Face>();
+        for (var f = 0; f < g; f++)
+            if (area[f] > 1e-9)
+            {
+                var open = area[f] - hid[f];
+                list.Add(new ScanFaces.Face(faces.Names[f], area[f], hid[f], open > 1e-9 ? yes[f] / open : 0, hid[f] >= ScanFaces.HiddenShare * area[f]));
+            }
+        double total = area.Sum() - hid.Sum(), covered = yes.Sum();
+        return (total > 1e-9 ? covered / total : 0, Math.Max(0, total), list);
+    }
+
+    /// <summary>Which samples lie within <paramref name="tolerance"/> of a point that is itself within it of the surface.</summary>
+    static bool[] Supported(ScanSurface s, float[] xyz, float[] signed, int[] index, double tolerance, Vec3[] samples)
+    {
+        var supported = new bool[samples.Length];
         // The points near enough to support a sample (one farther than the tolerance from the surface is farther from every sample on it).
         var near = new List<int>();
         for (var i = 0; i < signed.Length; i++) if (Math.Abs(signed[i]) <= tolerance) near.Add(index[i]);
-        if (near.Count == 0 || samples.Length == 0) return 0;
+        if (near.Count == 0 || samples.Length == 0) return supported;
         // Filed by cell, the cells as large as the tolerance: a key per point, sorted, each cell's run found by its key.
         var cell = Math.Max(tolerance, 1e-3);
         var lo = s.Min - new Vec3(2 * cell, 2 * cell, 2 * cell);
@@ -109,7 +152,6 @@ public static class ScanDeviation
             a = b;
         }
         var tol2 = tolerance * tolerance;
-        var supported = new bool[samples.Length];
         Parallel.For(0, (samples.Length + 4095) / 4096, chunk =>
         {
             var end = Math.Min(samples.Length, (chunk + 1) * 4096);
@@ -131,8 +173,6 @@ public static class ScanDeviation
                         }
             }
         });
-        double total = 0, yes = 0;
-        for (var q = 0; q < samples.Length; q++) { total += weights[q]; if (supported[q]) yes += weights[q]; }
-        return total > 0 ? yes / total : 0;
+        return supported;
     }
 }

@@ -11,7 +11,7 @@ namespace Lapin.Scan;
 /// Scan to BIM (docs/plan-scan-to-bim.md, decision 1691), open: stage S0, the measure every later stage is judged by. How far
 /// the model's elements stand from the linked point clouds and Gaussian splats (their centres): <c>scan.deviation</c> per
 /// element (points used, mean, median, 95th percentile and largest distance, the share within the tolerance, the coverage of
-/// its surface, a verdict) and <c>scan.deviationPoints</c> for one element's colour map (each point with its signed distance).
+/// the faces a scanner can reach, those another element touches left out, overall and per main face; a verdict) and <c>scan.deviationPoints</c> for one element's colour map (each point with its signed distance).
 /// The project's tolerance (<c>scan.options</c>, <c>scan.setOptions</c>, one undo step; 2 cm by default, the user's answer)
 /// decides the verdict: <c>ok</c> when the 95th percentile is within it, else <c>check</c>. Everything is derived on every ask;
 /// the points never enter the model.
@@ -86,6 +86,107 @@ public sealed class ScanModule : ILapinModule
 
     static JsonNode R(double v, int digits = 4) => Math.Round(v, digits);
 
+    /// <summary>What never hides a face: spaces, voids, annotations, grids, the spatial structure, entourage.</summary>
+    static readonly HashSet<string> NotPhysical = [IfcClass.Space, IfcClass.OpeningElement, IfcClass.Annotation, "IfcGrid", "IfcVirtualElement", IfcClass.BuildingStorey, IfcClass.Site, IfcClass.Building, IfcClass.Project, "LapinEntourage"];
+
+    /// <summary>
+    /// The elements round those measured, for telling which of their faces another element hides (decision 1695): every
+    /// physical element of the model (as clash detection takes them), its box found once a call from its geometry and its
+    /// triangles made only when it is near one measured.
+    /// </summary>
+    sealed class Round(IQueryContext q)
+    {
+        sealed record Item(string Id, Vec3 Min, Vec3 Max, ElementGeometry Geometry);
+        List<Item>? _items;
+        readonly Dictionary<string, List<List<(Vec3 A, Vec3 B, Vec3 C)>>> _parts = [];
+
+        static bool IsElement(IQueryContext q, Entity e)
+        {
+            if (NotPhysical.Contains(e.Class) || !Superseded.Counts(q.Model, e)) return false;
+            var kind = q.Describe(e.Class)?.Kind;
+            if (kind != null) return kind == "element";
+            return e.Class.StartsWith("Ifc", StringComparison.Ordinal) && !e.Class.EndsWith("Type", StringComparison.Ordinal) && (Spatial.StoreyOf(q.Model, e.Id) != null || e.Attrs[Links.Key] != null);
+        }
+
+        /// <summary>Every physical element with a body and its box (its solids' bounds, its meshes' points): nothing tessellated yet.</summary>
+        List<Item> Items()
+        {
+            if (_items != null) return _items;
+            _items = [];
+            foreach (var e in q.Model.Entities)
+            {
+                if (!IsElement(q, e)) continue;
+                ElementGeometry? g;
+                try { g = q.Geometry(e.Id); }
+                catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { continue; }
+                if (g == null) continue;
+                Vec3 min = new(double.MaxValue, double.MaxValue, double.MaxValue), max = -min;
+                foreach (var p in g.Parts)
+                {
+                    if (p.Mesh is { } m)
+                        for (var i = 0; i + 2 < m.Xyz.Length; i += 3) { var v = new Vec3(m.Xyz[i], m.Xyz[i + 1], m.Xyz[i + 2]); min = Collisions.Min(min, v); max = Collisions.Max(max, v); }
+                    else if (p.Solid.Faces.Length > 0 && Measure.Bounds(p.Solid) is { } box) { min = Collisions.Min(min, box.Min); max = Collisions.Max(max, box.Max); }
+                }
+                if (min.X <= max.X) _items.Add(new Item(e.Id, min, max, g));
+            }
+            return _items;
+        }
+
+        /// <summary>The bodies of the elements touching <paramref name="s"/>'s box (grown a little), itself and its aggregate's parts or whole left out.</summary>
+        public List<ScanFaces.Body> Near(string id, ScanSurface s)
+        {
+            var g = 2 * ScanFaces.Contact;
+            Vec3 lo = s.Origin + s.Min - new Vec3(g, g, g), hi = s.Origin + s.Max + new Vec3(g, g, g);
+            var kin = new HashSet<string> { id };
+            foreach (var r in q.Model.RelationsOf(id, IfcClass.RelAggregates)) { kin.Add(r.Relating); foreach (var x in r.Related) kin.Add(x); }
+            var o = new List<ScanFaces.Body>();
+            foreach (var it in Items())
+            {
+                if (kin.Contains(it.Id)) continue;
+                if (it.Max.X < lo.X || it.Max.Y < lo.Y || it.Max.Z < lo.Z || it.Min.X > hi.X || it.Min.Y > hi.Y || it.Min.Z > hi.Z) continue;
+                if (!_parts.TryGetValue(it.Id, out var parts)) _parts[it.Id] = parts = ScanSurface.PartsOf(it.Geometry);
+                if (ScanFaces.Body.Of(parts, s.Origin) is { } b) o.Add(b);
+            }
+            return o;
+        }
+    }
+
+    /// <summary>The element's faces (a wall's by its axis and layers, any other's by the model's axes) and what hides them.</summary>
+    static ScanFaces FacesOf(IQueryContext q, string id, ScanSurface s, Round round)
+    {
+        var others = round.Near(id, s);
+        var e = q.Model.Get(id);
+        if (e != null && e.Class is IfcClass.Wall or "IfcWallStandardCase" && e.Attrs["start"] != null && e.Attrs["end"] != null)
+        {
+            // The exterior: the first layer's side (the right of the axis, unless the wall is flipped), as a wall's reference line takes it.
+            var bands = LayerSets.BandsOf(q.Model, id);
+            var exteriorRight = bands is not { Count: > 0 } || bands[0].From <= bands[^1].From;
+            try { return ScanFaces.ForWall(s, PathCurve.Of(e), exteriorRight, others); }
+            catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { }
+        }
+        return ScanFaces.ByAxes(s, others);
+    }
+
+    static readonly (string, string)[] Opposite = [("exterior", "interior"), ("+x", "-x"), ("+y", "-y")];
+
+    /// <summary>The notes the faces call for: none reachable, or a wall (or a side) scanned from one side only.</summary>
+    static IEnumerable<string> FaceNotes(ScanDeviation.Stats s)
+    {
+        if (s.Faces.Count > 0 && s.ScannableArea < 1e-6) { yield return "Every face of the element touches another element: none can be scanned."; yield break; }
+        if (s.Points == 0) yield break;
+        foreach (var (a, b) in Opposite)
+        {
+            var fa = s.Faces.FirstOrDefault(f => f.Name == a);
+            var fb = s.Faces.FirstOrDefault(f => f.Name == b);
+            if (fa == null || fb == null || fa.Hidden || fb.Hidden) continue;
+            // Each a main face: a tenth of what can be scanned at least.
+            if (fa.Area - fa.HiddenArea < 0.1 * s.ScannableArea || fb.Area - fb.HiddenArea < 0.1 * s.ScannableArea) continue;
+            var (hi, lo) = fa.Coverage >= fb.Coverage ? (fa, fb) : (fb, fa);
+            if (hi.Coverage >= 0.6 && lo.Coverage <= 0.1)
+                yield return $"Scanned from one side only: the {hi.Name} face is {hi.Coverage * 100:0} % covered, the {lo.Name} face {lo.Coverage * 100:0} %.";
+        }
+    }
+
     static JsonObject Deviation(IQueryContext q, JsonObject a)
     {
         var ids = (a["ids"] as JsonArray ?? (a["id"] is JsonValue ? new JsonArray(a["id"]!.DeepClone()) : throw new CommandException("Which elements (ids)?")))
@@ -95,6 +196,7 @@ public sealed class ScanModule : ILapinModule
         var radius = RadiusOf(a, tolerance);
         var links = LinksOf(q, a);
         var clock = Stopwatch.StartNew();
+        var round = new Round(q);
         var elements = new JsonArray();
         var used = new HashSet<string>();
         foreach (var id in ids)
@@ -108,11 +210,16 @@ public sealed class ScanModule : ILapinModule
             }
             else
             {
-                var s = ScanDeviation.Measure(m.Surface, m.Cloud?.Xyz ?? [], m.Signed, m.Index, tolerance);
+                var s = ScanDeviation.Measure(m.Surface, m.Cloud?.Xyz ?? [], m.Signed, m.Index, tolerance, FacesOf(q, id, m.Surface, round));
                 o["points"] = s.Points;
                 o["mean"] = R(s.Mean); o["median"] = R(s.Median); o["p95"] = R(s.P95); o["max"] = R(s.Max);
-                o["within"] = R(s.Within); o["coverage"] = R(s.Coverage); o["area"] = R(s.Area, 3);
+                o["within"] = R(s.Within); o["coverage"] = R(s.Coverage); o["area"] = R(s.Area, 3); o["scannableArea"] = R(s.ScannableArea, 3);
+                o["faces"] = new JsonArray(s.Faces.Select(f => (JsonNode)new JsonObject
+                {
+                    ["name"] = f.Name, ["area"] = R(f.Area, 3), ["hiddenArea"] = R(f.HiddenArea, 3), ["coverage"] = R(f.Coverage), ["hidden"] = f.Hidden,
+                }).ToArray());
                 o["verdict"] = s.Points == 0 ? "none" : s.P95 <= tolerance ? "ok" : "check";
+                m.Notes.AddRange(FaceNotes(s));
             }
             o["notes"] = new JsonArray(m.Notes.Select(x => (JsonNode)x).ToArray());
             elements.Add((JsonNode)o);

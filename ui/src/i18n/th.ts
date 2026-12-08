@@ -17244,7 +17244,6 @@ export const TH: Record<string, string> = {
   "The mean distance to the surface": "ระยะห่างเฉลี่ยถึงผิว",
   "95 % of the points lie this close or closer": "95 % ของจุดอยู่ใกล้เท่านี้หรือใกล้กว่า",
   "The share of the points within the tolerance": "สัดส่วนของจุดที่อยู่ในค่าเผื่อ",
-  "The share of the surface with scanned points on it": "สัดส่วนของผิวที่มีจุดสแกนอยู่",
   "Within tolerance": "อยู่ในค่าเผื่อ",
   "No scan points": "ไม่มีจุดสแกน",
   "Colour the scanned points round the element by their distance to it, in 3D": "ระบายสีจุดที่สแกนรอบองค์ประกอบตามระยะห่างถึงองค์ประกอบ ใน 3D",
@@ -17259,6 +17258,21 @@ export const TH: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "ไม่มีพอยต์คลาวด์ที่แสดง: แสดงหนึ่งรายการ หรือระบุชื่อ.",
   "The element has no body to measure.": "องค์ประกอบไม่มีตัววัตถุให้วัด.",
   "Not in the model.": "ไม่อยู่ในแบบจำลอง.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "ด้านนอก",
+  "interior side": "ด้านใน",
+  "top face": "ผิวบน",
+  "bottom face": "ผิวล่าง",
+  "end faces": "ผิวปลาย",
+  "+X side": "ด้าน +X",
+  "−X side": "ด้าน −X",
+  "+Y side": "ด้าน +Y",
+  "−Y side": "ด้าน −Y",
+  "touching other elements": "สัมผัสกับองค์ประกอบอื่น",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "ความครอบคลุมของแต่ละผิวที่การสแกนเข้าถึงได้; ผิวที่สัมผัสกับองค์ประกอบอื่นไม่นับรวม",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "สัดส่วนของผิวที่การสแกนเข้าถึงได้ซึ่งมีจุดสแกนอยู่ (ไม่รวมผิวที่สัมผัสกับองค์ประกอบอื่น)",
+  "Every face of the element touches another element: none can be scanned.": "ทุกผิวขององค์ประกอบสัมผัสกับองค์ประกอบอื่น: ไม่มีผิวใดสแกนได้.",
+  "Coverage by face": "ความครอบคลุมตามผิว",
 };
 
 /** Phrases with a number or a name in them. */
@@ -17294,6 +17308,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "ด้านนอก", "interior": "ด้านใน", "+x": "ด้าน +X", "-x": "ด้าน −X", "+y": "ด้าน +Y", "-y": "ด้าน −Y" }; return `สแกนจากด้านเดียวเท่านั้น: ${n[m[1]!]} ครอบคลุม ${m[2]} %, ${n[m[3]!]} ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `ยืดแล้ว: ย้าย ${m[1]}, ปรับรูปร่าง ${m[2]}, ${m[3]} คงไว้ตามเดิม (ยืดไม่ได้)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `ยืดแล้ว: ย้าย ${m[1]}, ปรับรูปร่าง ${m[2]}`],

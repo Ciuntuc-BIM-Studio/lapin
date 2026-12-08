@@ -1,10 +1,11 @@
 /**
  * The properties panel's Scan section (docs/plan-scan-to-bim.md, S0): for an element checked against the scan in this session,
- * its mean, 95th percentile, coverage and verdict, and Check again. The figures are the session's (scan.ts), never the model's.
+ * its mean, 95th percentile, coverage (over the faces a scan can reach, and face by face) and verdict, and Check again. The figures are the session's (scan.ts), never the model's.
  */
 
 import { RefreshCw } from 'lucide-react';
 import type { NodeDto } from '../../engine/protocol';
+import { FaceCoverageLine } from './FaceCoverageLine';
 import { checkElements, formatMm, formatShare, showMap, useScan, verdictDisplay } from './scan';
 
 export function ScanSection({ node }: { node: NodeDto }) {
@@ -19,6 +20,7 @@ export function ScanSection({ node }: { node: NodeDto }) {
         <dt>Mean</dt><dd data-no-i18n>{formatMm(none ? null : r.mean)}</dd>
         <dt data-no-i18n>P95</dt><dd data-no-i18n>{formatMm(none ? null : r.p95)}</dd>
         <dt>Coverage</dt><dd data-no-i18n>{formatShare(none ? null : r.coverage)}</dd>
+        {!none && r.faces && r.faces.length > 0 && <><dt>Coverage by face</dt><dd><FaceCoverageLine faces={r.faces} /></dd></>}
         <dt>Verdict</dt><dd className={v.className}><span>{v.label}</span></dd>
       </dl>
       <div className="row">

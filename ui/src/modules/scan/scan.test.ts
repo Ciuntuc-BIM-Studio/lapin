@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BATCH, SCAN_COLOURS, batches, decodeFloat32, deviationColour, deviationOf, formatMm, formatShare, legendRows, verdictDisplay, type DeviationDto, type ElementDeviation } from './scan';
+import { BATCH, SCAN_COLOURS, batches, decodeFloat32, deviationColour, deviationOf, faceLabel, faceSummary, formatMm, formatShare, legendRows, verdictDisplay, type DeviationDto, type ElementDeviation, type FaceCoverage } from './scan';
 
 const b64 = (values: number[]): string => {
   const f = new Float32Array(values);
@@ -100,5 +100,28 @@ describe('the verdict and the figures shown', () => {
     expect(formatMm(null)).toBe('–');
     expect(formatShare(0.987)).toBe('99 %');
     expect(formatShare(null)).toBe('–');
+  });
+});
+
+describe('the coverage face by face (decision 1695)', () => {
+  // A wall between two others on a floor, scanned from its exterior only: its ends and bottom touch other elements.
+  const faces: FaceCoverage[] = [
+    { name: 'exterior', area: 9.55, hiddenArea: 0.263, coverage: 0.9995, hidden: false },
+    { name: 'interior', area: 9.419, hiddenArea: 0.131, coverage: 0, hidden: false },
+    { name: 'top', area: 1.068, hiddenArea: 0, coverage: 0.07, hidden: false },
+    { name: 'bottom', area: 1.068, hiddenArea: 1.068, coverage: 0, hidden: true },
+    { name: 'ends', area: 1.46, hiddenArea: 1.46, coverage: 0, hidden: true },
+  ];
+  it('lists the faces a scan can reach and names those other elements touch, in the engine\'s order', () => {
+    const { open, hidden } = faceSummary(faces);
+    expect(open.map((f) => f.name)).toEqual(['exterior', 'interior', 'top']);
+    expect(open.map((f) => formatShare(f.coverage))).toEqual(['100 %', '0 %', '7 %']);
+    expect(hidden).toEqual(['bottom', 'ends']);
+    expect(faceSummary(undefined)).toEqual({ open: [], hidden: [] });
+  });
+  it('labels a wall\'s faces and any other element\'s by their sides', () => {
+    expect(['exterior', 'interior', 'top', 'bottom', 'ends'].map(faceLabel)).toEqual(['exterior side', 'interior side', 'top face', 'bottom face', 'end faces']);
+    expect(['+x', '-x', '+y', '-y'].map(faceLabel)).toEqual(['+X side', '−X side', '+Y side', '−Y side']);
+    expect(faceLabel('other')).toBe('other');
   });
 });

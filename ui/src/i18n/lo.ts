@@ -11122,7 +11122,6 @@ export const LO: Record<string, string> = {
   "The mean distance to the surface": "ໄລຍະຫ່າງສະເລ່ຍຫາໜ້າ",
   "95 % of the points lie this close or closer": "95 % ຂອງຈຸດຢູ່ໃກ້ເທົ່ານີ້ ຫຼື ໃກ້ກວ່າ",
   "The share of the points within the tolerance": "ສ່ວນຂອງຈຸດທີ່ຢູ່ໃນຄວາມຄາດເຄື່ອນ",
-  "The share of the surface with scanned points on it": "ສ່ວນຂອງໜ້າທີ່ມີຈຸດສະແກນຢູ່",
   "Within tolerance": "ຢູ່ໃນຄວາມຄາດເຄື່ອນ",
   "No scan points": "ບໍ່ມີຈຸດສະແກນ",
   "Colour the scanned points round the element by their distance to it, in 3D": "ໃສ່ສີຈຸດທີ່ສະແກນອ້ອມອົງປະກອບຕາມໄລຍະຫ່າງຫາມັນ, ໃນ 3D",
@@ -11137,6 +11136,21 @@ export const LO: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "ບໍ່ມີກຸ່ມຈຸດທີ່ສະແດງ: ສະແດງອັນໜຶ່ງ ຫຼື ຕັ້ງຊື່ມັນ.",
   "The element has no body to measure.": "ອົງປະກອບບໍ່ມີຮູບຮ່າງໃຫ້ວັດແທກ.",
   "Not in the model.": "ບໍ່ຢູ່ໃນແບບຈຳລອງ.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "ດ້ານນອກ",
+  "interior side": "ດ້ານໃນ",
+  "top face": "ໜ້າເທິງ",
+  "bottom face": "ໜ້າລຸ່ມ",
+  "end faces": "ໜ້າປາຍ",
+  "+X side": "ດ້ານ +X",
+  "−X side": "ດ້ານ −X",
+  "+Y side": "ດ້ານ +Y",
+  "−Y side": "ດ້ານ −Y",
+  "touching other elements": "ຕິດກັບອົງປະກອບອື່ນ",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "ການປົກຄຸມຂອງແຕ່ລະໜ້າທີ່ການສະແກນເຂົ້າເຖິງໄດ້; ໜ້າທີ່ຕິດກັບອົງປະກອບອື່ນຖືກຍົກເວັ້ນ",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "ສ່ວນຂອງໜ້າທີ່ການສະແກນເຂົ້າເຖິງໄດ້ທີ່ມີຈຸດສະແກນຢູ່ (ບໍ່ລວມໜ້າທີ່ຕິດກັບອົງປະກອບອື່ນ)",
+  "Every face of the element touches another element: none can be scanned.": "ທຸກໜ້າຂອງອົງປະກອບຕິດກັບອົງປະກອບອື່ນ: ບໍ່ມີໜ້າໃດສະແກນໄດ້.",
+  "Coverage by face": "ການປົກຄຸມຕາມໜ້າ",
 };
 
 /** Phrases with a number or a name in them. */
@@ -11172,6 +11186,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "ດ້ານນອກ", "interior": "ດ້ານໃນ", "+x": "ດ້ານ +X", "-x": "ດ້ານ −X", "+y": "ດ້ານ +Y", "-y": "ດ້ານ −Y" }; return `ສະແກນຈາກດ້ານດຽວເທົ່ານັ້ນ: ${n[m[1]!]} ຖືກປົກຄຸມ ${m[2]} %, ${n[m[3]!]} ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `ຢືດແລ້ວ: ຍ້າຍ ${m[1]}, ປັບຮູບຮ່າງ ${m[2]}, ${m[3]} ປະໄວ້ຕາມເກົ່າ (ຢືດບໍ່ໄດ້)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `ຢືດແລ້ວ: ຍ້າຍ ${m[1]}, ປັບຮູບຮ່າງ ${m[2]}`],

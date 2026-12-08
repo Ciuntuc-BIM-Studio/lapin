@@ -11061,7 +11061,6 @@ export const ZH: Record<string, string> = {
   "The mean distance to the surface": "到表面的平均距离",
   "95 % of the points lie this close or closer": "95 % 的点在此距离以内",
   "The share of the points within the tolerance": "在容差内的点所占比例",
-  "The share of the surface with scanned points on it": "有扫描点的表面所占比例",
   "Within tolerance": "在容差内",
   "No scan points": "无扫描点",
   "Colour the scanned points round the element by their distance to it, in 3D": "按扫描点到构件的距离为其周围的扫描点着色，在 3D 中",
@@ -11076,6 +11075,21 @@ export const ZH: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "未显示点云：请显示一个，或指定其名称。",
   "The element has no body to measure.": "该构件没有可测量的实体。",
   "Not in the model.": "不在模型中。",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "外侧",
+  "interior side": "内侧",
+  "top face": "顶面",
+  "bottom face": "底面",
+  "end faces": "端面",
+  "+X side": "+X 侧",
+  "−X side": "−X 侧",
+  "+Y side": "+Y 侧",
+  "−Y side": "−Y 侧",
+  "touching other elements": "与其他构件接触",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "扫描可到达的每个面的覆盖率；与其他构件接触的面不计入",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "扫描可到达且有扫描点的面所占比例（不含与其他构件接触的面）",
+  "Every face of the element touches another element: none can be scanned.": "构件的每个面都与其他构件接触：没有可扫描的面。",
+  "Coverage by face": "按面覆盖率",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -11110,6 +11124,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "外侧", "interior": "内侧", "+x": "+X 侧", "-x": "−X 侧", "+y": "+Y 侧", "-y": "−Y 侧" }; return `仅从一侧扫描：${n[m[1]!]}覆盖 ${m[2]} %，${n[m[3]!]} ${m[4]} %。`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `已拉伸：移动 ${m[1]} 个，重塑 ${m[2]} 个, ${m[3]} 个保持原样（无法拉伸）`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `已拉伸：移动 ${m[1]} 个，重塑 ${m[2]} 个`],

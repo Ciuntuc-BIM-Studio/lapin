@@ -17222,7 +17222,6 @@ export const RU: Record<string, string> = {
   "The mean distance to the surface": "Среднее расстояние до поверхности",
   "95 % of the points lie this close or closer": "95 % точек лежат так близко или ближе",
   "The share of the points within the tolerance": "Доля точек в пределах допуска",
-  "The share of the surface with scanned points on it": "Доля поверхности, на которой есть точки скана",
   "Within tolerance": "В допуске",
   "No scan points": "Нет точек скана",
   "Colour the scanned points round the element by their distance to it, in 3D": "Окрасить точки скана вокруг элемента по их расстоянию до него, в 3D",
@@ -17237,6 +17236,21 @@ export const RU: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "Облако точек не показано: покажите одно или укажите его имя.",
   "The element has no body to measure.": "У элемента нет тела для измерения.",
   "Not in the model.": "Нет в модели.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "наружная сторона",
+  "interior side": "внутренняя сторона",
+  "top face": "верхняя грань",
+  "bottom face": "нижняя грань",
+  "end faces": "торцевые грани",
+  "+X side": "сторона +X",
+  "−X side": "сторона −X",
+  "+Y side": "сторона +Y",
+  "−Y side": "сторона −Y",
+  "touching other elements": "касаются других элементов",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "Покрытие каждой грани, доступной для сканирования; грани, касающиеся других элементов, не учитываются",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Доля доступных для сканирования граней, на которых есть точки скана (без граней, касающихся других элементов)",
+  "Every face of the element touches another element: none can be scanned.": "Каждая грань элемента касается другого элемента: ни одну нельзя отсканировать.",
+  "Coverage by face": "Покрытие по граням",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -17279,6 +17293,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
 };
 export const RU_PATTERNS: Language['patterns'] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "наружная сторона", "interior": "внутренняя сторона", "+x": "сторона +X", "-x": "сторона −X", "+y": "сторона +Y", "-y": "сторона −Y" }; return `Отсканировано только с одной стороны: ${n[m[1]!]} покрыта на ${m[2]} %, ${n[m[3]!]} — на ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Растянуто: ${m[1]} перемещено, ${m[2]} изменено по форме, ${m[3]} оставлено как было (их нельзя растянуть)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Растянуто: ${m[1]} перемещено, ${m[2]} изменено по форме`],

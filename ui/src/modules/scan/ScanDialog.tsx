@@ -1,6 +1,7 @@
 /**
  * Scan deviation (docs/plan-scan-to-bim.md, S0): the elements of the last check, one row each with their distances to the scan,
- * the share within the tolerance, the coverage and the verdict, their notes folded; the project's tolerance (one undo step, the
+ * the share within the tolerance, the coverage (over the faces a scan can reach, and face by face on a small line under the
+ * element's name) and the verdict, their notes folded; the project's tolerance (one undo step, the
  * check run again); Show draws a row's colour map in 3D. A row clicked selects its element. Docked at the right, as clash
  * detection, so the 3D view stays in sight.
  */
@@ -9,6 +10,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, Eye, EyeOff, RefreshCw, X } from 'lucide-react';
 import { select, useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
+import { FaceCoverageLine } from './FaceCoverageLine';
 import { checkElements, formatMm, formatShare, scanOptions, setTolerance, showMap, stopMap, useScan, verdictDisplay, type ScanOptions } from './scan';
 
 export function ScanDialog() {
@@ -70,7 +72,7 @@ export function ScanDialog() {
                   <th title="95 % of the points lie this close or closer"><span data-no-i18n>P95</span></th>
                   <th>Max</th>
                   <th title="The share of the points within the tolerance">Within</th>
-                  <th title="The share of the surface with scanned points on it">Coverage</th>
+                  <th title="The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)">Coverage</th>
                   <th>Verdict</th>
                   <th />
                 </tr>
@@ -92,7 +94,7 @@ export function ScanDialog() {
                             </button>
                           )}
                         </td>
-                        <td data-no-i18n>{r.name}</td>
+                        <td><span data-no-i18n>{r.name}</span>{!none && r.faces && r.faces.length > 0 && <><br /><FaceCoverageLine faces={r.faces} /></>}</td>
                         <td className="num" data-no-i18n>{r.points.toLocaleString()}</td>
                         <td className="num" data-no-i18n>{formatMm(none ? null : r.mean)}</td>
                         <td className="num" data-no-i18n>{formatMm(none ? null : r.median)}</td>

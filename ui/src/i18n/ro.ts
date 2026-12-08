@@ -11023,7 +11023,6 @@ export const RO: Record<string, string> = {
   "The mean distance to the surface": "Distanța medie până la suprafață",
   "95 % of the points lie this close or closer": "95 % din puncte sunt cel mult la această distanță",
   "The share of the points within the tolerance": "Ponderea punctelor aflate în toleranță",
-  "The share of the surface with scanned points on it": "Ponderea suprafeței care are puncte scanate pe ea",
   "Within tolerance": "În toleranță",
   "No scan points": "Fără puncte scanate",
   "Colour the scanned points round the element by their distance to it, in 3D": "Colorează punctele scanate din jurul elementului după distanța lor până la el, în 3D",
@@ -11038,6 +11037,21 @@ export const RO: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "Niciun nor de puncte nu este afișat: afișează unul sau numește-l.",
   "The element has no body to measure.": "Elementul nu are un corp de măsurat.",
   "Not in the model.": "Nu este în model.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "latura exterioară",
+  "interior side": "latura interioară",
+  "top face": "fața de sus",
+  "bottom face": "fața de jos",
+  "end faces": "fețele de capăt",
+  "+X side": "latura +X",
+  "−X side": "latura −X",
+  "+Y side": "latura +Y",
+  "−Y side": "latura −Y",
+  "touching other elements": "în contact cu alte elemente",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "Acoperirea fiecărei fețe la care ajunge o scanare; fețele în contact cu alte elemente sunt lăsate deoparte",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Ponderea fețelor la care ajunge o scanare care au puncte scanate pe ele (fără fețele în contact cu alte elemente)",
+  "Every face of the element touches another element: none can be scanned.": "Fiecare față a elementului atinge alt element: niciuna nu poate fi scanată.",
+  "Coverage by face": "Acoperire pe fețe",
 };
 
 /** Phrases with a number or a name in them. */
@@ -11073,6 +11087,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "fața exterioară", "interior": "fața interioară", "+x": "latura +X", "-x": "latura −X", "+y": "latura +Y", "-y": "latura −Y" }; return `Scanat dintr-o singură parte: ${n[m[1]!]} e acoperită ${m[2]} %, ${n[m[3]!]} ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Întins: ${m[1]} mutate, ${m[2]} remodelate, ${m[3]} lăsate cum erau (nu se pot întinde)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Întins: ${m[1]} mutate, ${m[2]} remodelate`],

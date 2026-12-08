@@ -151,12 +151,14 @@ public sealed class ScanSurface
 
     /// <summary>
     /// Points on the surface about <paramref name="spacing"/> apart (each face's own grid in its plane, the cells' middles that
-    /// fall in it; a face too small for one gets its middle), each with the area it stands for, relative to <see cref="Origin"/>.
+    /// fall in it; a face too small for one gets its middle), each with the area it stands for and the triangle it lies on,
+    /// relative to <see cref="Origin"/>.
     /// </summary>
-    public (Vec3[] At, double[] Weight) Samples(double spacing)
+    public (Vec3[] At, double[] Weight, int[] Tri) Samples(double spacing)
     {
         var at = new List<Vec3>();
         var w = new List<double>();
+        var on = new List<int>();
         for (var t = 0; t < Tris.Length; t++)
         {
             if (Internal[t]) continue;
@@ -182,15 +184,17 @@ public sealed class ScanSurface
                 }
             if (at.Count == first) at.Add((tr.A + tr.B + tr.C) * (1.0 / 3));
             var each = area / (at.Count - first);
-            for (var i = first; i < at.Count; i++) w.Add(each);
+            for (var i = first; i < at.Count; i++) { w.Add(each); on.Add(t); }
         }
-        return ([.. at], [.. w]);
+        return ([.. at], [.. w], [.. on]);
     }
 
     /// <summary>An element's surface from its geometry's parts; null when it has none to measure.</summary>
-    public static ScanSurface? Of(ElementGeometry? g, double radius)
+    public static ScanSurface? Of(ElementGeometry? g, double radius) => g == null ? null : Of(PartsOf(g), radius);
+
+    /// <summary>An element's parts' triangles (world coordinates): each part's mesh, or its solid tessellated.</summary>
+    public static List<List<(Vec3 A, Vec3 B, Vec3 C)>> PartsOf(ElementGeometry g)
     {
-        if (g == null) return null;
         var parts = new List<List<(Vec3 A, Vec3 B, Vec3 C)>>();
         foreach (var p in g.Parts)
         {
@@ -208,7 +212,7 @@ public sealed class ScanSurface
             }
             if (list.Count > 0) parts.Add(list);
         }
-        return Of(parts, radius);
+        return parts;
     }
 
     /// <summary>A surface from its parts' triangles (world coordinates); null when there are none.</summary>

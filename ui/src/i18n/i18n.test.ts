@@ -261,6 +261,9 @@ describe('the languages', () => {
     // A free bar's schedule note (decision 1423).
     'developed 4.64 m',
     'developed 4.64 m; 3D, not in BF2D',
+    // A wall scanned from one side only (decision 1695).
+    'Scanned from one side only: the exterior face is 100 % covered, the interior face 0 %.',
+    'Scanned from one side only: the -y face is 97 % covered, the +y face 3 %.',
   ];
   const first =(patterns: [RegExp, unknown][], s: string) => patterns.findIndex(([re]) => re.test(s));
 

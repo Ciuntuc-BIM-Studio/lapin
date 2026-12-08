@@ -11031,7 +11031,6 @@ export const FR: Record<string, string> = {
   "The mean distance to the surface": "La distance moyenne à la surface",
   "95 % of the points lie this close or closer": "95 % des points sont à cette distance ou plus près",
   "The share of the points within the tolerance": "La part des points dans la tolérance",
-  "The share of the surface with scanned points on it": "La part de la surface portant des points scannés",
   "Within tolerance": "Dans la tolérance",
   "No scan points": "Aucun point scanné",
   "Colour the scanned points round the element by their distance to it, in 3D": "Colorer les points scannés autour de l'élément selon leur distance à lui, en 3D",
@@ -11046,6 +11045,21 @@ export const FR: Record<string, string> = {
   "No point cloud is shown: show one, or name it.": "Aucun nuage de points n'est affiché : affichez-en un, ou nommez-le.",
   "The element has no body to measure.": "L'élément n'a pas de corps à mesurer.",
   "Not in the model.": "Pas dans le modèle.",
+  // Scan to BIM, S0: coverage over the faces a scan can reach, face by face (decision 1695).
+  "exterior side": "côté extérieur",
+  "interior side": "côté intérieur",
+  "top face": "face supérieure",
+  "bottom face": "face inférieure",
+  "end faces": "faces d'extrémité",
+  "+X side": "côté +X",
+  "−X side": "côté −X",
+  "+Y side": "côté +Y",
+  "−Y side": "côté −Y",
+  "touching other elements": "en contact avec d'autres éléments",
+  "Coverage of each face a scan can reach; faces touching other elements are left out": "La couverture de chaque face qu'un scan peut atteindre ; les faces en contact avec d'autres éléments sont exclues",
+  "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "La part des faces qu'un scan peut atteindre portant des points scannés (hors faces en contact avec d'autres éléments)",
+  "Every face of the element touches another element: none can be scanned.": "Chaque face de l'élément touche un autre élément : aucune ne peut être scannée.",
+  "Coverage by face": "Couverture par face",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -11083,6 +11097,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "au-delà de 0.3, non admis : rigidifiez la structure.",
 };
 export const FR_PATTERNS: Language['patterns'] = [
+  // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
+  [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "le côté extérieur", "interior": "le côté intérieur", "+x": "le côté +X", "-x": "le côté −X", "+y": "le côté +Y", "-y": "le côté −Y" }; return `Scanné d'un seul côté : ${n[m[1]!]} est couvert à ${m[2]} %, ${n[m[3]!]} à ${m[4]} %.`; }],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Étiré : ${m[1]} déplacés, ${m[2]} remodelés, ${m[3]} laissés tels quels (impossibles à étirer)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Étiré : ${m[1]} déplacés, ${m[2]} remodelés`],
