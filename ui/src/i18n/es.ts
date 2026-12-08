@@ -183,6 +183,8 @@ export const ES: Record<string, string> = {
   "Unswitch": "Desconmutar",
   "Host face": "Cara del anfitrión",
   "Mounting height": "Altura de montaje",
+  "Sidewall register (supply)": "Rejilla de impulsión de pared",
+  "Sidewall grille (extract)": "Rejilla de retorno de pared (extracción)",
   "Height from": "Altura desde",
   "Height to": "Altura hasta",
   "Flush box (recess)": "Caja empotrada (rebaje)",

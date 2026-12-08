@@ -55,7 +55,9 @@
     "rise",
     "cap",
     "coupling",
-    "drop"
+    "drop",
+    "diffuserWall",
+    "grilleWall"
   ],
   "symbols": {}
 }

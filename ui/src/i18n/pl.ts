@@ -183,6 +183,8 @@ export const PL: Record<string, string> = {
   "Unswitch": "Usuń sterowanie",
   "Host face": "Lico nośnika",
   "Mounting height": "Wysokość montażu",
+  "Sidewall register (supply)": "Kratka nawiewna ścienna",
+  "Sidewall grille (extract)": "Kratka wywiewna ścienna",
   "Height from": "Wysokość od",
   "Height to": "Wysokość do",
   "Flush box (recess)": "Puszka podtynkowa (wnęka)",

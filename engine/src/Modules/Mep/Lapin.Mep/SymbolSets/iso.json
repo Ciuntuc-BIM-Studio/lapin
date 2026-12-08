@@ -80,6 +80,14 @@
       "coded": "grille",
       "size": "model"
     },
+    "diffuserWall": {
+      "coded": "diffuserWall",
+      "size": "model"
+    },
+    "grilleWall": {
+      "coded": "grilleWall",
+      "size": "model"
+    },
     "meterBox": {
       "coded": "meterBox",
       "size": "model"

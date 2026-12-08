@@ -137,6 +137,29 @@ public static class Bodies
                 Tube(detail, new(-w * 0.2, 0, h / 2), new(w * 0.2, 0, h / 2), Math.Min(d, h) / 5, 12);
                 color = Steel;
                 break;
+            case "diffuser" or "grille" when TerminalMounting.Of(e) == TerminalMounting.Wall:
+            {
+                // A sidewall register or grille (GitHub #194): its frame on the wall's face (its front local −y, to the room), its
+                // blades across the face (a register's level, a grille's upright), its plenum back into the wall to the port.
+                Block(body, -w, w, -d, -d + 0.02, 0, h);
+                if (role.Symbol == "diffuser")
+                    for (var k = 1; k <= 4; k++) Block(detail, -w * 0.9, w * 0.9, -d - 0.015, -d, h * k / 5 - 0.004, h * k / 5 + 0.004);
+                else
+                    for (var k = 1; k <= 7; k++) Block(detail, -w + 2 * w * k / 8 - 0.004, -w + 2 * w * k / 8 + 0.004, -d - 0.015, -d, h * 0.1, h * 0.9);
+                Tube(detail, new(0, -d + 0.02, h / 2), new(0, d, h / 2), Math.Min(0.06, Math.Min(w, h / 2) * 0.8), 14);
+                color = White;
+                break;
+            }
+            case "diffuser" or "grille" when TerminalMounting.Of(e) == TerminalMounting.Floor:
+            {
+                // A floor register: its plate at the top (face up, its top the node's), the core on it, the boot down to the port.
+                Block(body, -w, w, -d, d, h - 0.02, h);
+                if (role.Symbol == "diffuser") Block(detail, -w * 0.6, w * 0.6, -d * 0.6, d * 0.6, h, h + 0.004);
+                else for (var k = 0; k < 5; k++) Block(detail, -w * 0.9, w * 0.9, -d * 0.8 + k * d * 0.4 - 0.005, -d * 0.8 + k * d * 0.4 + 0.005, h, h + 0.004);
+                Tube(detail, new(0, 0, 0), new(0, 0, h - 0.02), Math.Min(0.06, Math.Min(w, d) * 0.8), 14);
+                color = White;
+                break;
+            }
             case "diffuser":
             case "grille":
                 Block(body, -w, w, -d, d, 0, 0.02);

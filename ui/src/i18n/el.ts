@@ -181,6 +181,8 @@ export const EL: Record<string, string> = {
   "Unswitch": "Κατάργηση ελέγχου",
   "Host face": "Όψη φορέα",
   "Mounting height": "Ύψος τοποθέτησης",
+  "Sidewall register (supply)": "Στόμιο προσαγωγής τοίχου",
+  "Sidewall grille (extract)": "Γρίλια τοίχου (απαγωγή)",
   "Height from": "Ύψος από",
   "Height to": "Ύψος έως",
   "Flush box (recess)": "Χωνευτό κουτί (εγκοπή)",

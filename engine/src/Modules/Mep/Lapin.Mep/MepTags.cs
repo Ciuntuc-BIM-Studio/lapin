@@ -406,7 +406,7 @@ public sealed class MepPlanInView : IPlanInView
         // A reflected ceiling plan (decision 1505) draws what is on or under the ceiling, the wall lights and the switches that
         // switch them (with their legs); outlets, switches with no leg and what stands on a floor are left out.
         if (view.Str("look") == "up" && Nodes.RoleOf(e) is { } role
-            && (role.IfcClass == "IfcOutlet" || e.Str(HostedDevices.FaceKey) == "top" || SwitchLegs.IsSwitch(e) && SwitchLegs.LightsOf(e).Count == 0 && SwitchLegs.PartnerOf(e) == null))
+            && (role.IfcClass == "IfcOutlet" || e.Str(HostedDevices.FaceKey) == "top" || TerminalMounting.Of(e) == TerminalMounting.Floor || SwitchLegs.IsSwitch(e) && SwitchLegs.LightsOf(e).Count == 0 && SwitchLegs.PartnerOf(e) == null))
             return [];
         if (!items.Any(i => i.Kind == "reach")) return items;
         var system = m.Get(e.Str("systemId") ?? "") is { Class: Systems.Class } s ? s : null;

@@ -224,6 +224,9 @@ const RUN_FIELDS = ['size', 'height', 'elevation', 'plane', 'pair', 'separation'
 const NODE_FIELDS = ['role', 'x', 'y', 'rotation', 'elevation', 'width', 'depth', 'height', 'duty', 'toElevation', 'consumption', 'flue', 'placement', 'capacity', 'coverage', 'hoseLength', 'jetLength',
   // A hosted device's place on its host (decision 1500).
   'hostFace', 'along', 'faceOffset', 'mount', 'mountFrom', 'mountAt', 'recess', 'recessDepth'];
+/** An air terminal's fields add its mounting: ceiling, wall (a sidewall register or grille) or floor. */
+const TERMINAL_FIELDS = [...NODE_FIELDS, 'mounting'];
+const isTerminal = (n: NodeDto): boolean => n.props.role === 'diffuser' || n.props.role === 'grille';
 
 /** Connect: a run (its end nearer the click), then the node or run it joins. */
 const connect: ToolDef = {
@@ -581,7 +584,7 @@ const mep: LapinModule = {
   placeSources: [{ id: 'mep', label: 'MEP equipment', order: 60, useEntries: useMepEntries }],
   hotbar: [run, oldNode('radiator'), oldNode('valve')],
   propertySections: [
-    { id: 'mep', label: 'MEP', classes: PICKABLE, component: MepSection, fieldKeys: (n) => (isRun(n) ? RUN_FIELDS : isNode(n) ? NODE_FIELDS : null) },
+    { id: 'mep', label: 'MEP', classes: PICKABLE, component: MepSection, fieldKeys: (n) => (isRun(n) ? RUN_FIELDS : isNode(n) ? (isTerminal(n) ? TERMINAL_FIELDS : NODE_FIELDS) : null) },
     { id: 'fan', label: 'Exhaust fan', classes: [FAN_CLASS], component: FanSection },
     { id: 'carrier', label: 'Cable carrier', classes: [CARRIER_CLASS], component: CarrierSection },
   ],

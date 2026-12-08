@@ -181,6 +181,8 @@ export const SV: Record<string, string> = {
   "Unswitch": "Ta bort styrning",
   "Host face": "Värdens yta",
   "Mounting height": "Monteringshöjd",
+  "Sidewall register (supply)": "Väggdon (tilluft)",
+  "Sidewall grille (extract)": "Väggaller (frånluft)",
   "Height from": "Höjd från",
   "Height to": "Höjd till",
   "Flush box (recess)": "Infälld dosa (urtag)",

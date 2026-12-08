@@ -181,6 +181,8 @@ export const TH: Record<string, string> = {
   "Unswitch": "เลิกควบคุม",
   "Host face": "ผิวของโฮสต์",
   "Mounting height": "ความสูงติดตั้ง",
+  "Sidewall register (supply)": "หัวจ่ายลมติดผนัง",
+  "Sidewall grille (extract)": "หน้ากากลมกลับติดผนัง (ดูดออก)",
   "Height from": "ความสูงจาก",
   "Height to": "ความสูงถึง",
   "Flush box (recess)": "กล่องฝัง (ร่อง)",

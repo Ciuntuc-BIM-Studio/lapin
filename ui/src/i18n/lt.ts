@@ -191,6 +191,8 @@ export const LT: Record<string, string> = {
   "Unswitch": "Nebevaldyti",
   "Host face": "Pagrindo paviršius",
   "Mounting height": "Montavimo aukštis",
+  "Sidewall register (supply)": "Sieninės tiekimo grotelės",
+  "Sidewall grille (extract)": "Sieninės ištraukimo grotelės",
   "Height from": "Aukštis nuo",
   "Height to": "Aukštis iki",
   "Flush box (recess)": "Potinkinė dėžutė (išpjova)",

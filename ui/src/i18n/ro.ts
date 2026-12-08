@@ -181,6 +181,8 @@ export const RO: Record<string, string> = {
   "Unswitch": "Scoate din comandă",
   "Host face": "Fața gazdei",
   "Mounting height": "Înălțimea de montaj",
+  "Sidewall register (supply)": "Gură de refulare pe perete (introducere)",
+  "Sidewall grille (extract)": "Grilă pe perete (evacuare)",
   "Height from": "Înălțime de la",
   "Height to": "Înălțime până la",
   "Flush box (recess)": "Doză îngropată (nișă)",

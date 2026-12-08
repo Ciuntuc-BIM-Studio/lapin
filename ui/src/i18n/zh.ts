@@ -183,6 +183,8 @@ export const ZH: Record<string, string> = {
   "Unswitch": "取消控制",
   "Host face": "宿主面",
   "Mounting height": "安装高度",
+  "Sidewall register (supply)": "侧墙送风口",
+  "Sidewall grille (extract)": "侧墙回风格栅（排风）",
   "Height from": "高度起点",
   "Height to": "高度终点",
   "Flush box (recess)": "暗装底盒（凹槽）",
