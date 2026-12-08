@@ -47,6 +47,9 @@
   <Folder Name="/src/Modules/Environment/">
     <Project Path="src/Modules/Environment/Lapin.Daylight/Lapin.Daylight.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Survey/">
+    <Project Path="src/Modules/Survey/Lapin.Scan/Lapin.Scan.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Phases/">
     <Project Path="src/Modules/Phases/Lapin.Phases/Lapin.Phases.csproj" />
   </Folder>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Scan to BIM (docs/plan-scan-to-bim.md, decision 1691), stage S0: the deviation of the model's elements from the linked
+    point clouds (Gaussian splats' centres too): per element the distances of the scan's points to its exact surface, their
+    mean, median, 95th percentile and largest, the share within the project's tolerance, and the share of its surface the
+    scan supports. Point clouds are the platform's (Lapin.PointClouds, read through PointCloudLinks).
+  -->
+  <PropertyGroup>
+    <LapinModuleId>scan</LapinModuleId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Model/Lapin.Model/Lapin.Model.csproj" Private="false" />
+    <ProjectReference Include="../../../Platform/Lapin.Platform/Lapin.Platform.csproj" Private="false" />
+    <ProjectReference Include="../../../Platform/Lapin.PointClouds/Lapin.PointClouds.csproj" Private="false" />
+    <ProjectReference Include="$(LapinGeometryDir)Lapin.Geometry/Lapin.Geometry.csproj" Private="false" />
+  </ItemGroup>
+</Project>
