@@ -143,6 +143,39 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_column_that_beams_frame_into_both_ways_gets_no_punching_check()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.4, ["depth"] = 0.4 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2, ["typeId"] = type });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        JsonObject Slab() => Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        static List<JsonObject> Punching(JsonObject slab) =>
+            slab["checks"]!.AsArray().Select(c => c!.AsObject()).Where(c => ((string?)c["key"])?.StartsWith("concrete.punching") == true).ToList();
+
+        // A beam through the column along y only: the slab still bears on the column across it, so the check stays, on the safe side
+        // with the column's whole reaction, and its note says so.
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = t.Ground, ["x1"] = 3, ["y1"] = 0, ["x2"] = 3, ["y2"] = 4, ["typeId"] = t.BeamType });
+        var one = Slab();
+        var check = Assert.Single(Punching(one));
+        Assert.Contains("Beams frame into the column along one direction only", (string?)check["note"]);
+        Assert.DoesNotContain(one["notes"]!.AsArray(), n => ((string?)n)!.Contains("beams frame into the column"));
+
+        // A second beam along x: a beam-and-slab floor at that column, not a flat slab; 6.4 is left out and the surface's note says why.
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = t.Ground, ["x1"] = 0, ["y1"] = 2, ["x2"] = 6, ["y2"] = 2, ["typeId"] = t.BeamType });
+        var both = Slab();
+        Assert.Empty(Punching(both));
+        Assert.Contains(both["notes"]!.AsArray(), n => (string?)n == "Punching (6.4) is not checked at 1 column (C40x40): beams frame into the column, so the slab is not a flat slab there (EN 1992-1-1 6.4 is for slabs on columns); the beams carry its load to the column and are checked for it.");
+        // The corner columns are still the edge ones' note.
+        Assert.Contains(both["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 edge or corner columns"));
+    }
+
+    [Fact]
     public void The_slab_a_concrete_frame_beam_carries_counts_as_its_compression_flange()
     {
         var t = AnalysisRunTests.Frame6x4();

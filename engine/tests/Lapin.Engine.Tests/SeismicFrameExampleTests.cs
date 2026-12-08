@@ -142,6 +142,24 @@ public class SeismicFrameExampleTests(ITestOutputHelper output)
         Assert.Equal("Axial force and biaxial bending", (string?)columns[0]["governing"]!["name"]);
         Assert.Equal("G1 + AEd", (string?)columns[0]["governing"]!["combinationName"]);
         Assert.InRange(D(beams[0]["utilisation"]), 0.144 - 0.005, 0.144 + 0.005);
+        output.WriteLine($"columns max {D(columns[0]["utilisation"]):0.###} {(string?)columns[0]["governing"]!["name"]} ({(string?)columns[0]["governing"]!["combinationName"]}); " +
+            $"beams max {D(beams[0]["utilisation"]):0.###} {(string?)beams[0]["governing"]!["name"]} ({(string?)beams[0]["governing"]!["combinationName"]})");
+
+        // The slabs sit on beams on every grid line: a beam-and-slab floor, not a flat slab, so no punching check at the two interior
+        // columns of each (6.4 is for slabs on columns; the beams carry the slab's load to them), and each slab's note says why.
+        var slabs = checks["surfaces"]!.AsArray().Select(x => x!.AsObject()).Where(x => (string?)x["kind"] == "slab").ToList();
+        Assert.Equal(3, slabs.Count);
+        foreach (var summary in slabs)
+        {
+            var s = Q(f, "check", new JsonObject { ["id"] = (string)summary["sourceId"]! })["surfaces"]!.AsArray()[0]!.AsObject();
+            var lines = s["checks"]!.AsArray().Select(c => c!.AsObject()).ToList();
+            Assert.DoesNotContain(lines, c => ((string?)c["key"])?.StartsWith("concrete.punching") == true);
+            Assert.Contains(s["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is not checked at 2 columns (C45x45): beams frame into the column"));
+            var worst = lines.OrderByDescending(c => D(c["utilisation"])).First();
+            output.WriteLine($"slab {(string?)s["name"]}: max {D(s["utilisation"]):0.###}, {(string?)worst["name"]} {D(worst["utilisation"]):0.###} ({(string?)worst["combinationName"]})");
+        }
+        // What governs them then is the one-way shear off the beams' lines, under G1 + AEd.
+        Assert.InRange(slabs.Max(s => D(s["utilisation"])), 0.263 - 0.005, 0.263 + 0.005);
         output.WriteLine($"{sw.ElapsedMilliseconds} ms; modal {D(modal["ms"]):0} ms, {(int)modal["dofs"]!} dofs");
     }
 }

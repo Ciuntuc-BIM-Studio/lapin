@@ -917,7 +917,9 @@ public sealed class DesignRun
     /// for ρl. The reaction is the column below's compression at the slab less the one above's (N tension positive in the solver), so
     /// a storey's slab gets the load it actually passes down. β is the simplified 1.15 of an interior column (6.4.3(3), Figure
     /// 6.21N): edge and corner columns, openings by the column, σcp and the punching reinforcement itself (6.4.5, 6.4.8, uout) are
-    /// out of this check, and its note says so.
+    /// out of this check, and its note says so. A column that beams frame into along two plan directions on this slab is left out
+    /// (a beam-and-slab floor, not a flat slab: the beams carry the slab's load to it), named in the surface's notes; beams along one
+    /// direction only keep the check, with the whole reaction, on the safe side.
     /// </summary>
     void Punching(ConcreteValues c, string sourceId, int[] nodes, double[][] layers, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, double t,
         List<Check> checks, List<string> notes)
@@ -945,7 +947,32 @@ public sealed class DesignRun
                 list.Add((k, e));
             }
         }
+        // The beam pieces that frame into a column on this slab: an end on the column's node (a beam under a meshed slab sits on the
+        // slab's nodes and keeps its own axis below by rigid arms, so its end is still the column's node), with its plan direction
+        // away from it. Where beams frame in along two plan directions the slab is not a flat slab there: the beams carry its load to
+        // the column and the control perimeter would cross them, so 6.4 is not checked (the column's reaction holds the beams' shear
+        // as well, which the slab never hands it). Beams along one direction only (a beam line through the column, or a single beam)
+        // leave the slab bearing on the column across them: the check stays, on the safe side, with the whole reaction, and says so.
+        var beamDirs = new Dictionary<int, List<(double X, double Y)>>();
+        for (var k = 0; k < sp.Frames.Count; k++)
+        {
+            var f = sp.Frames[k];
+            if (f.Source.Kind != "beam") continue;
+            for (var e = 0; e < 2; e++)
+            {
+                if (!sp.NodeIndex.TryGetValue(e == 0 ? f.I : f.J, out var node) || !ends.ContainsKey(node)) continue;
+                var (from, to) = e == 0 ? (f.I.At, f.J.At) : (f.J.At, f.I.At);
+                var (dx, dy) = (to.X - from.X, to.Y - from.Y);
+                var len = Math.Sqrt(dx * dx + dy * dy);
+                if (len < 1e-6) continue;
+                if (!beamDirs.TryGetValue(node, out var dirs)) beamDirs[node] = dirs = [];
+                dirs.Add((dx / len, dy / len));
+            }
+        }
+        // Two directions: some pair of the beams more than 30° off parallel.
+        static bool TwoWays(List<(double X, double Y)> dirs) => dirs.Any(a => dirs.Any(b => Math.Abs(a.X * b.Y - a.Y * b.X) > 0.5));
         var skipped = new List<string>();
+        var onBeams = new List<string>();
         // Each check is keyed by the support node and named after the column's own name (what the element list shows), so every
         // interior column of one type keeps its own check and is told apart; two columns that still share a name get the node id.
         var nameOf = ends.ToDictionary(x => x.Key, x => sp.Frames[x.Value[0].Member].Source.Name);
@@ -960,6 +987,12 @@ public sealed class DesignRun
             if (PlanDistance(outline, centre) < h / 2 + 2 * d)
             {
                 skipped.Add(sp.Frames[list[0].Member].Source.Name);
+                continue;
+            }
+            var framed = beamDirs.GetValueOrDefault(n);
+            if (framed != null && TwoWays(framed))
+            {
+                onBeams.Add(sp.Frames[list[0].Member].Source.Name);
                 continue;
             }
             var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();
@@ -993,7 +1026,8 @@ public sealed class DesignRun
             var note = (res.VEd1 > res.VRdc ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
                 + (res.VEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
                 + ". β = 1.15, the simplified interior column (Figure 6.21N); ρl from the top bars the design needs here. "
-                + "Not checked: edge and corner columns, openings by the column, σcp, and the punching reinforcement itself (6.4.5, 6.4.8).";
+                + "Not checked: edge and corner columns, openings by the column, σcp, and the punching reinforcement itself (6.4.5, 6.4.8)."
+                + (framed != null ? " Beams frame into the column along one direction only: checked as a flat slab with the column's whole reaction, the beams' shear included (on the safe side)." : "");
             checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{ConcreteDesign.Norm} 6.4", worstUtil,
                 [new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""), new("ρl", res.RhoL * 100, "%"),
                  new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²")], note)
@@ -1001,6 +1035,8 @@ public sealed class DesignRun
         }
         if (skipped.Count > 0)
             notes.Add($"Punching (6.4) is checked at the interior columns only: {skipped.Count} edge or corner {(skipped.Count == 1 ? "column" : "columns")} ({string.Join(", ", skipped.Distinct())}) left out, as the reduced control perimeter is not worked out.");
+        if (onBeams.Count > 0)
+            notes.Add($"Punching (6.4) is not checked at {onBeams.Count} {(onBeams.Count == 1 ? "column" : "columns")} ({string.Join(", ", onBeams.Distinct())}): beams frame into the column, so the slab is not a flat slab there (EN 1992-1-1 6.4 is for slabs on columns); the beams carry its load to the column and are checked for it.");
     }
 
     /// <summary>The simplified moment-transfer factor of an interior column (6.4.3(3), Figure 6.21N): β = 1.15.</summary>
