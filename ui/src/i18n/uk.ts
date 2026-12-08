@@ -16976,6 +16976,10 @@ export const UK: Record<string, string> = {
   "Which members?": "Які елементи?",
   "A profile needs a width and a depth.": "Профілю потрібні ширина і глибина.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "Вітраж піднімається до даху або тіла над ним, а не до стіни.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "Глибина від",
+  "The wall's face (fits walls of any thickness)": "Поверхні стіни (підходить для стін будь-якої товщини)",
+  "The frame (a fixed overall depth)": "Рами (стала загальна глибина)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -10777,6 +10777,10 @@ export const RO: Record<string, string> = {
   "Which members?": "Care elemente?",
   "A profile needs a width and a depth.": "Un profil are nevoie de o lățime și o adâncime.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "Un perete cortină urcă până la un acoperiș sau un corp de deasupra, nu până la un perete.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "Adâncimea măsurată de la",
+  "The wall's face (fits walls of any thickness)": "Fața peretelui (se potrivește în pereți de orice grosime)",
+  "The frame (a fixed overall depth)": "Toc (o adâncime totală fixă)",
 };
 
 /** Phrases with a number or a name in them. */

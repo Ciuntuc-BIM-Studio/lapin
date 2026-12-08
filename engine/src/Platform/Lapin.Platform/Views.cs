@@ -675,7 +675,7 @@ public static class Views
                 // A roof seen from above: what lies on top (the covering, gutters, roof windows), drawn where seen; its framing
                 // under the covering is the roof framing plan's (docs/plan-roof-drawings.md, stage 2).
                 if (fromAbove && PlanRoofs.Framing(p.Key)) continue;
-                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan || fromAbove || inRange) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || inRange) && !stored });
+                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan && (!p.CutInPlanWithLayers || style.Layers == "all") || fromAbove || inRange) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || inRange) && !stored || plan && p.CutInPlanWithLayers, Covers = p.CoversInPlan && building >= PlanDetail.Lod300 });
             }
             if (bySilhouette && silhouettes != null)
                 foreach (var sh in g.Silhouettes!)

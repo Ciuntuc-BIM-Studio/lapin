@@ -144,7 +144,8 @@ interface Keystone { on: boolean; width: number; height: number; projection: num
 interface Head { on: boolean; style: 'cornice' | 'pediment' | 'segmental' | 'hood'; overhang: number; height: number; projection: number; rise: number; gap: number; material?: string | null; color: string }
 interface Apron { on: boolean; height: number; projection: number; consoles: boolean; material?: string | null; color: string }
 interface Reveal { mode: 'wall' | 'material' | 'none'; material?: string | null; thickness: number }
-interface Sill { on: boolean; projection: number; thickness: number; overhang: number; slope: number; material?: string | null }
+/** `from` (decision 1642): the projection past the wall's face (null, 'face': one type for walls of any thickness) or the sill's whole depth from the frame ('frame'). */
+interface Sill { on: boolean; projection: number; thickness: number; overhang: number; slope: number; material?: string | null; from?: 'face' | 'frame' | null }
 interface Surround { on: boolean; width: number; projection: number; sill: boolean; material?: string | null }
 interface Shutters { on: boolean; style: 'louvred' | 'panel' | 'planks'; leaves: number; open: boolean; thickness: number; gap: number; overlap: number; along: number; rise: number; height?: number | null; pitch: number; material?: string | null; color: string }
 interface Grille { on: boolean; side: 'revealInside' | 'reveal' | 'outside' | 'inside'; pattern: 'horizontal' | 'vertical' | 'grid'; bar: number; spacing: number; frameWidth: number; gap: number; overlap: number; along: number; rise: number; material?: string | null; color: string }
@@ -690,12 +691,20 @@ function HardwareFields({ spec, onChange }: { spec: Spec; onChange: (patch: Part
 function SillFields({ label, sill, fallback, slope = false, board = 0, onChange, onBoard }: { label: string; sill: Sill | null; fallback: Sill; slope?: boolean; board?: number; onChange: (s: Sill) => void; onBoard?: (m: number) => void }) {
   // On when the detailed sill is, or (none set) when the type's plain board is drawn; off takes both away (a tester's wish: no sills).
   const on = sill ? sill.on : board > 0;
-  const cur = sill ?? fallback;
+  // The plain board is a depth from the frame: shown and kept as one, so editing a field does not move its front edge.
+  const cur = sill ?? (board > 0 ? { ...fallback, projection: board, from: 'frame' as const } : fallback);
+  const fromFrame = cur.from === 'frame';
   return (
     <>
       <label className="field-line check"><input type="checkbox" data-sill={label} checked={on} onChange={(e) => { onChange({ ...cur, on: e.target.checked }); if (!e.target.checked) onBoard?.(0); }} /><span>{label}</span></label>
       {on && <>
-        <Mm label="Projection" value={cur.projection} onChange={(v) => onChange({ ...cur, projection: v })} />
+        {/* Forum topic 393 (decision 1642): past the wall's face fits one type to walls of any thickness; from the frame, a fixed depth. */}
+        <label className="field-line"><span className="eyebrow">Depth measured from</span>
+          <select data-field={`sill-from-${label}`} value={fromFrame ? 'frame' : 'face'} onChange={(e) => onChange({ ...cur, from: e.target.value === 'frame' ? 'frame' : null })}>
+            <option value="face">The wall's face (fits walls of any thickness)</option>
+            <option value="frame">The frame (a fixed overall depth)</option>
+          </select></label>
+        <Mm label={fromFrame ? 'Depth' : 'Projection'} value={cur.projection} onChange={(v) => onChange({ ...cur, projection: v })} />
         <Mm label="Thickness" value={cur.thickness} onChange={(v) => onChange({ ...cur, thickness: v })} />
         <Mm label="Past the jambs" value={cur.overhang} onChange={(v) => onChange({ ...cur, overhang: v })} />
         {slope && <Num label="Slope (°)" value={cur.slope} onChange={(v) => onChange({ ...cur, slope: v })} />}

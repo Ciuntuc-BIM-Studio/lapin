@@ -16966,6 +16966,10 @@ export const LT: Record<string, string> = {
   "Which members?": "Kurie elementai?",
   "A profile needs a width and a depth.": "Profiliui reikia pločio ir gylio.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "Fasadinė siena kyla iki stogo ar kūno virš jos, ne iki sienos.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "Gylis matuojamas nuo",
+  "The wall's face (fits walls of any thickness)": "Sienos paviršiaus (tinka bet kokio storio sienoms)",
+  "The frame (a fixed overall depth)": "Rėmo (fiksuotas bendras gylis)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

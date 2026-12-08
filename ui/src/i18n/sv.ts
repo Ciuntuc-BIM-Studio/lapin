@@ -16998,6 +16998,10 @@ export const SV: Record<string, string> = {
   "Which members?": "Vilka profiler?",
   "A profile needs a width and a depth.": "En profil behöver en bredd och ett djup.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "En glasfasad når upp till ett tak eller en kropp ovanför, inte till en vägg.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "Djup mätt från",
+  "The wall's face (fits walls of any thickness)": "Väggens yta (passar väggar av alla tjocklekar)",
+  "The frame (a fixed overall depth)": "Karmen (ett fast totalt djup)",
 };
 
 /** Phrases with a number or a name in them. */

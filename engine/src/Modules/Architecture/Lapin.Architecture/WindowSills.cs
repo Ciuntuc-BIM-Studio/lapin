@@ -49,7 +49,7 @@ public static class WindowSills
         var (yInt, yExt) = (-t / 2, t / 2);
         var (yFI, yFE) = (spec.Frame.Offset - spec.Frame.Depth / 2, spec.Frame.Offset + spec.Frame.Depth / 2);
         var w = spec.Width;
-        var d = spec.Details ?? new JoineryDetails();
+        var d = (spec.Details ?? new JoineryDetails()).SillsIn(t, yFI, yFE);
         // The detailed sills stand where the wall is straight (Openings.Dressing); else, and when none is set, the plain boards.
         var detailed = PathCurve.Of(wall) is not { IsArc: true };
         var boardMaterial = spec.Materials?.Board;

@@ -10785,6 +10785,10 @@ export const FR: Record<string, string> = {
   "Which members?": "Quels profils ?",
   "A profile needs a width and a depth.": "Un profil a besoin d’une largeur et d’une profondeur.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "Un mur-rideau monte jusqu’à un toit ou un corps au-dessus, pas jusqu’à un mur.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "Profondeur mesurée depuis",
+  "The wall's face (fits walls of any thickness)": "Le nu du mur (convient aux murs de toute épaisseur)",
+  "The frame (a fixed overall depth)": "Le dormant (une profondeur totale fixe)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

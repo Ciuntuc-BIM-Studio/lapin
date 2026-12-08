@@ -22,6 +22,11 @@ public sealed record DrawPart(Solid Solid, string Element, string Class, string?
     /// whose covering's underside and the layers under it would otherwise draw dashed under every slope.
     /// </summary>
     public bool NoHidden { get; init; }
+    /// <summary>
+    /// A part of an element a plan draws by its symbol that still hides what lies under it there (a window's sill over the parapet,
+    /// decision 1640): the bodies' lines seen in its footprint (in its cut, where the plan cuts it) are not drawn (<see cref="Generator"/>'s Covered).
+    /// </summary>
+    public bool Covers { get; init; }
 }
 
 /// <summary>One stroke of a silhouette, in its own (across, up) metres from the figure's foot: a closed contour or an open line.</summary>
@@ -214,9 +219,11 @@ public static class Generator
             return z0 < cutZ - 1e-9 && z1 > cutZ - v.Below - 1e-9;
         }).ToList();
         var (seen, areas, behind) = HiddenLines.Draw(primary.Select((p, i) => (p.Solid, i)).ToList(), v.Frame, v.Cut, v.Below, v.Hidden, primary.Select(seamKey).ToList(), v.Span, v.Rise, primary.Select(p => p.Smooth).ToList(), chords: true);
+        var areaOwner = new List<int>();
         foreach (var a in areas)
         {
             var p = primary[a.Owner];
+            areaOwner.Add(a.Owner);
             cuts.Add(new DPolygon(a.Loops, p.Element, p.Class, p.Key, p.Material));
             foreach (var loop in a.Loops)
                 for (var i = 0; i < loop.Length; i++) lines.Add(new DLine(loop[i], loop[(i + 1) % loop.Length], LineRole.Cut, p.Element, p.Class));
@@ -263,6 +270,7 @@ public static class Generator
                 }
             }
         }
+        if (plan) lines = Covered(lines, parts, v, Z, cuts.Where((c, i) => primary[areaOwner[i]].Covers).Select(c => c.Loops.ToArray()));
         // Stray lines: projection longer than the drawing could hold (docs/transfer.md). Symbols are drawn, never stray.
         (Vec2, Vec2)? Box(IEnumerable<Vec2> ps) { var l = ps.ToList(); return l.Count == 0 ? null : (new Vec2(l.Min(p => p.X), l.Min(p => p.Y)), new Vec2(l.Max(p => p.X), l.Max(p => p.Y))); }
         var cutBox = Box(cuts.SelectMany(c => c.Loops).SelectMany(l => l));
@@ -314,6 +322,51 @@ public static class Generator
         List<DFill>? fills = null;
         if (!plan && !v.CutOnly && silhouettes is { Count: > 0 }) DrawSilhouettes(silhouettes, v, lines, ref fills);
         return new ViewDrawing(cuts, lines, fills);
+    }
+
+    /// <summary>
+    /// A plan's lines seen under the parts that cover them (<see cref="DrawPart.Covers"/>, forum topic 393, decisions 1640–1641). A
+    /// window's sill is drawn by its element's symbol, so the hidden-line pass never sees its body and what it lies over (the
+    /// parapet's layers under an exterior sill) would show through its outline: one under the cut and within the range masks its
+    /// footprint (its outline from above, convex). A covering part the plan cuts (a reveal's piece) masks its cut areas
+    /// (<paramref name="cutCovers"/>): the parapet's edges under it are not drawn dashed through its hatch. The seen, hidden and
+    /// beyond lines of the bodies go there; cut and overhead lines stay, and the symbols, drawn after, are the element's own.
+    /// </summary>
+    static List<DLine> Covered(List<DLine> lines, IReadOnlyList<DrawPart> parts, ViewSpec v, Func<Solid, (double Min, double Max)> z, IEnumerable<Vec2[][]> cutCovers)
+    {
+        var cutZ = v.Frame.Origin.Z;
+        var covers = new List<(Vec2[][] Rings, Vec2 Min, Vec2 Max)>();
+        void Add(Vec2[][] rings)
+        {
+            var all = rings.SelectMany(r => r).ToList();
+            if (all.Count >= 3) covers.Add((rings, new Vec2(all.Min(q => q.X), all.Min(q => q.Y)), new Vec2(all.Max(q => q.X), all.Max(q => q.Y))));
+        }
+        foreach (var p in parts)
+        {
+            if (!p.Covers || p.CutInPlan || !SymbolicInPlan.Contains(p.Class) || p.Solid.Vertices.Length < 3) continue;
+            var (z0, z1) = z(p.Solid);
+            if (z1 > cutZ + 1e-9 || z1 < cutZ - v.Below - 1e-9) continue;
+            var hull = Polygon2.ConvexHull(p.Solid.Vertices.Select(v.Frame.Map));
+            if (hull.Length >= 3) Add([hull]);
+        }
+        foreach (var rings in cutCovers) Add(rings);
+        if (covers.Count == 0) return lines;
+        var o = new List<DLine>(lines.Count);
+        var inside = new List<(double, double)>();
+        foreach (var l in lines)
+        {
+            if (l.Role is not (LineRole.Projection or LineRole.Hidden or LineRole.Beyond)) { o.Add(l); continue; }
+            inside.Clear();
+            double x0 = Math.Min(l.A.X, l.B.X), x1 = Math.Max(l.A.X, l.B.X), y0 = Math.Min(l.A.Y, l.B.Y), y1 = Math.Max(l.A.Y, l.B.Y);
+            foreach (var c in covers)
+                if (x1 >= c.Min.X && x0 <= c.Max.X && y1 >= c.Min.Y && y0 <= c.Max.Y)
+                    Polygon2.InsideIntervals(c.Rings, l.A, l.B, 0, 1, inside);
+            if (inside.Count == 0) { o.Add(l); continue; }
+            var d = l.B - l.A;
+            foreach (var (t0, t1) in Polygon2.Outside([.. inside]))
+                if ((t1 - t0) * d.Length > 1e-6) o.Add(l with { A = l.A + d * t0, B = l.A + d * t1 });
+        }
+        return o;
     }
 
     /// <summary>A segment clipped to x within <paramref name="x0"/>..<paramref name="x1"/>; false when nothing of it lies there.</summary>
@@ -391,9 +444,11 @@ public static class Generator
         static Vec2 F(Vec2 p) => new(p.X, -p.Y);
         var cuts = new List<DPolygon>();
         var lines = new List<DLine>();
+        var areaOwner = new List<int>();
         foreach (var a in areas)
         {
             var p = primary[a.Owner];
+            areaOwner.Add(a.Owner);
             var loops = a.Loops.Select(l => l.Select(F).Reverse().ToArray()).ToList();
             cuts.Add(new DPolygon(loops, p.Element, p.Class, p.Key, p.Material));
             foreach (var loop in loops)

@@ -537,6 +537,18 @@ public sealed record GeometryPart
     /// <summary>A part plans cut as any other although its class draws by its symbols there (a lift's shaft walls round its car's symbol).</summary>
     public bool CutInPlan { get; init; }
     /// <summary>
+    /// A part of an element plans draw by its symbols that hides, in plan, what lies under it (a window's sill over the parapet's
+    /// layers, decision 1640; a reveal's piece where the plan cuts it): the bodies' lines seen in its footprint are left out, in views at LOD 300
+    /// and up, where the sills are drawn (<c>DrawPart.Covers</c>).
+    /// </summary>
+    public bool CoversInPlan { get; init; }
+    /// <summary>
+    /// A part cut in plan (<see cref="CutInPlan"/>) only where the view draws every layer (its style's layers "all"): a door's or
+    /// window's reveal lining the wall's layers (decision 1641), which a plan showing the walls without their finishes leaves out as
+    /// it leaves out theirs. Drawn by its cut and what is seen, never its hidden lines (its foot under its own cut).
+    /// </summary>
+    public bool CutInPlanWithLayers { get; init; }
+    /// <summary>
     /// Its flats stand for a smooth surface (a free-form SubD body, <see cref="SmoothBodies"/>): plans, sections and elevations draw its
     /// outline and real edges, not the folds between its flats (decision 1154), as a member's fillets at LOD 400 are drawn.
     /// </summary>
