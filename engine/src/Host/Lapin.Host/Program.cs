@@ -11,6 +11,10 @@ using Lapin.Protocol;
 
 // Each phase of the start timed, said in one line once ready (StartupClock, in-app report #239).
 var clock = new StartupClock();
+// An error nothing caught is said in one line the desktop shows in its window (`lapin: error: …`), not only as a stack
+// trace in lapin-host.log (forum topic 406).
+AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+    Console.Error.WriteLine($"lapin: error: {(e.ExceptionObject is Exception x ? $"{x.GetType().Name}: {x.Message}" : e.ExceptionObject)}");
 
 string Arg(string name, string? fallback = null)
 {
@@ -47,7 +51,8 @@ if (Array.IndexOf(args, "--run") >= 0)
 var port = EnginePort.Parse(Arg("--port", "auto"));
 var parentPid = int.Parse(Arg("--parent-pid", "0"));
 // The user's own data on this computer: the recovery journals and the project templates. The shell passes its app data folder.
-var userDir = Arg("--user-dir", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lapin"));
+// Never the folder the engine is installed in; one that cannot be written gives way to the temporary folder for this run (UserFolder).
+var userDir = UserFolder.Resolve(Arg("--user-dir", ""), Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Path.GetTempPath(), Console.Error);
 Views.UseProduct(product);
 // Point clouds' indexes (docs/point-clouds.md) in the user's folder too, never in a project.
 PointCloudLinks.CacheDir ??= Path.Combine(userDir, "PointClouds");

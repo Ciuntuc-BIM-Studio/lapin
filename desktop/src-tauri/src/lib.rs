@@ -769,12 +769,130 @@ struct EngineLog {
 
 static ENGINE_LOG: std::sync::OnceLock<Mutex<Option<EngineLog>>> = std::sync::OnceLock::new();
 
+/// The first of `dirs` where `name` can be created (emptied when it is there), and the file. Only the user's own folders
+/// are tried (the app's log folder, its local data folder, the temporary folder), never the folder the app is installed
+/// in: under Program Files that needs an administrator (forum topic 406).
+fn first_writable(dirs: &[PathBuf], name: &str) -> Option<(PathBuf, std::fs::File)> {
+    dirs.iter().find_map(|dir| {
+        std::fs::create_dir_all(dir).ok()?;
+        let path = dir.join(name);
+        std::fs::File::create(&path).ok().map(|f| (path, f))
+    })
+}
+
+/// The user's own folders a log may go to, in order: the app's log folder, its local data folder, the temporary folder.
+fn log_dirs(app: &AppHandle) -> Vec<PathBuf> {
+    let p = app.path();
+    [p.app_log_dir().ok(), p.app_local_data_dir().ok(), Some(std::env::temp_dir().join("Lapin"))].into_iter().flatten().collect()
+}
+
 fn engine_log_start(app: &AppHandle) {
-    let dir = app.path().app_log_dir().or_else(|_| app.path().app_data_dir()).unwrap_or_else(|_| std::env::temp_dir());
-    let _ = std::fs::create_dir_all(&dir);
-    let path = dir.join("lapin-host.log");
-    let log = std::fs::File::create(&path).ok().map(|file| EngineLog { file, path, written: 0 });
+    let log = first_writable(&log_dirs(app), "lapin-host.log").map(|(path, file)| EngineLog { file, path, written: 0 });
     let _ = ENGINE_LOG.set(Mutex::new(log));
+    if running_elevated() {
+        engine_log("lapin: the app runs as administrator (elevated); it needs no such rights, its files are the user's own");
+    }
+}
+
+/// Whether this process runs elevated (Windows: "Run as administrator"); said in the log, for a report (forum topic 406).
+#[cfg(windows)]
+fn running_elevated() -> bool {
+    #[link(name = "shell32")]
+    extern "system" {
+        fn IsUserAnAdmin() -> i32;
+    }
+    // SAFETY: no arguments; true only for an elevated token.
+    unsafe { IsUserAnAdmin() != 0 }
+}
+
+#[cfg(not(windows))]
+fn running_elevated() -> bool {
+    false
+}
+
+/// What a failed start of the engine means, from the system's error code, said plainly (forum topic 406): Windows' codes
+/// for a program its policies blocked, or that asks for an administrator. None for the others (the system's text says).
+fn spawn_hint(code: Option<i32>) -> Option<&'static str> {
+    match code? {
+        // ERROR_ELEVATION_REQUIRED
+        740 => Some("Windows asks for administrator rights to start the engine. Lapin needs none: in the Properties of Lapin.exe and lapin-host.exe, Compatibility, turn off \"Run this program as an administrator\" (and in \"Change settings for all users\"), then reopen Lapin."),
+        // ERROR_ACCESS_DENIED
+        5 => Some("Windows refused to start the engine (access denied). An antivirus or a security policy is the usual cause: allow lapin-host.exe, or reinstall Lapin for the current user (the installer's default, in your own AppData folder)."),
+        // ERROR_SYSTEM_INTEGRITY_POLICY_VIOLATION (Smart App Control, App Control for Business), ERROR_ACCESS_DISABLED_BY_POLICY (AppLocker, Software Restriction Policies)
+        4551 | 1260 => Some("A Windows policy blocked the engine (lapin-host.exe): Smart App Control (Windows Security, App & browser control) or a company policy. Lapin's Windows builds are not signed yet, and Smart App Control refuses unsigned programs."),
+        // ERROR_VIRUS_INFECTED, ERROR_VIRUS_DELETED
+        225 | 226 => Some("The antivirus blocked the engine (lapin-host.exe). Restore it from quarantine and allow it, then reopen Lapin."),
+        // ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND
+        2 | 3 => Some("The engine (lapin-host.exe) is missing beside Lapin.exe: an antivirus may have removed it. Reinstall Lapin."),
+        _ => None,
+    }
+}
+
+/// The variables the engine is started with. On Windows the .NET runtime unpacks the engine's native libraries (a
+/// single-file bundle) into a folder of the user's own, the app's local data folder, instead of the temporary folder,
+/// which cleaners and antiviruses empty under a running program; a value the user set is kept.
+fn engine_env(windows: bool, local_data: Option<&std::path::Path>, set: impl Fn(&str) -> bool) -> Vec<(&'static str, PathBuf)> {
+    let mut v = Vec::new();
+    if windows && !set("DOTNET_BUNDLE_EXTRACT_BASE_DIR") {
+        if let Some(dir) = local_data {
+            v.push(("DOTNET_BUNDLE_EXTRACT_BASE_DIR", dir.join("runtime")));
+        }
+    }
+    v
+}
+
+/// The desktop's own start log (lapin-desktop.log, beside lapin-host.log): what stopped the app before its window
+/// opened, which a Windows build has no console to show. Found without the app's handle: Tauri's log folder on Windows and
+/// Linux is <local data>/<identifier>/logs, on macOS ~/Library/Logs/<identifier>; else the temporary folder.
+fn desktop_log_dirs(os: &str, env: impl Fn(&str) -> Option<String>, identifier: &str) -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    match os {
+        "windows" => {
+            if let Some(local) = env("LOCALAPPDATA") {
+                v.push(PathBuf::from(local).join(identifier).join("logs"));
+            }
+        }
+        "macos" => {
+            if let Some(home) = env("HOME") {
+                v.push(PathBuf::from(home).join("Library/Logs").join(identifier));
+            }
+        }
+        _ => {
+            if let Some(d) = env("XDG_DATA_HOME").or_else(|| env("HOME").map(|h| format!("{h}/.local/share"))) {
+                v.push(PathBuf::from(d).join(identifier).join("logs"));
+            }
+        }
+    }
+    v.push(std::env::temp_dir().join("Lapin"));
+    v
+}
+
+static DESKTOP_IDENTIFIER: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+/// The app could not start: said in lapin-desktop.log and, on Windows, in a message box (a release build has no console,
+/// so otherwise nothing at all would show: forum topic 406).
+fn start_failed(what: &str) {
+    use std::io::Write;
+    let id = DESKTOP_IDENTIFIER.get().map(String::as_str).unwrap_or("ro.ciuntucbimstudio.lapin");
+    let dirs = desktop_log_dirs(std::env::consts::OS, |k| std::env::var(k).ok().filter(|v| !v.is_empty()), id);
+    let mut log = first_writable(&dirs, "lapin-desktop.log");
+    if let Some((_, f)) = log.as_mut() {
+        let _ = writeln!(f, "{what}");
+    }
+    eprintln!("lapin: {what}");
+    #[cfg(windows)]
+    {
+        #[link(name = "user32")]
+        extern "system" {
+            fn MessageBoxW(hwnd: *mut std::ffi::c_void, text: *const u16, caption: *const u16, kind: u32) -> i32;
+        }
+        let where_ = log.map(|(p, _)| format!("\n\nThis is also written in {}.", p.display())).unwrap_or_default();
+        let text: Vec<u16> = format!("Lapin could not start.\n\n{what}{where_}\n\nIf Windows Security or an antivirus blocked Lapin, allow it. Lapin needs no administrator rights: install it for the current user (the installer's default).")
+            .encode_utf16().chain(std::iter::once(0)).collect();
+        let caption: Vec<u16> = "Lapin".encode_utf16().chain(std::iter::once(0)).collect();
+        // SAFETY: both strings are NUL-terminated UTF-16 and live across the call; no owner window. MB_OK | MB_ICONERROR.
+        unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), caption.as_ptr(), 0x10) };
+    }
 }
 
 fn engine_log(line: &str) {
@@ -809,6 +927,10 @@ fn spawn_engine(app: &AppHandle) -> Result<Child, String> {
     if safe_mode_on(app) {
         cmd.arg("--safe");
     }
+    let local = app.path().app_local_data_dir().ok();
+    for (k, v) in engine_env(cfg!(windows), local.as_deref(), |k| std::env::var_os(k).is_some_and(|v| !v.is_empty())) {
+        cmd.env(k, v);
+    }
     // On Windows the engine is a console program: started without a console window of its own.
     #[cfg(windows)]
     {
@@ -820,18 +942,29 @@ fn spawn_engine(app: &AppHandle) -> Result<Child, String> {
     let mut child = cmd.spawn().map_err(|e| {
         let msg = format!("Cannot start the engine ({}): {e}", host.display());
         engine_log(&msg);
-        format!("{msg}. Log: {}", engine_log_path())
+        let hint = spawn_hint(e.raw_os_error()).map(|h| format!(" {h}")).unwrap_or_default();
+        format!("{msg}.{hint} Log: {}", engine_log_path())
     })?;
+    *ENGINE_SAID.lock().unwrap() = None;
     if let Some(err) = child.stderr.take() {
         std::thread::spawn(move || {
             for line in BufReader::new(err).lines().map_while(Result::ok) {
                 eprintln!("{line}");
                 engine_log(&line);
+                if line.starts_with(ENGINE_ERROR) {
+                    *ENGINE_SAID.lock().unwrap() = Some(line);
+                }
             }
         });
     }
     Ok(child)
 }
+
+/// How the engine starts the line that says why it could not start (Lapin.Host's Program.cs, `StartupFailure`).
+const ENGINE_ERROR: &str = "lapin: error: ";
+
+/// The engine's last such line: added to the error shown, so the window says why.
+static ENGINE_SAID: Mutex<Option<String>> = Mutex::new(None);
 
 /// One run of the engine: start it, settle its address from the ready line,
 /// read its output to the end, and wait for it to exit. Ok(how long it ran)
@@ -871,7 +1004,13 @@ fn run_engine(app: &AppHandle, engine: &Engine, restart: bool) -> Result<Duratio
     eprintln!("lapin: the engine stopped ({how})");
     engine_log(&format!("the engine stopped ({how})"));
     engine.unsettle();
-    if settled { Ok(started.elapsed()) } else { Err(format!("The engine stopped before it started ({how}). Log: {}", engine_log_path())) }
+    if settled {
+        return Ok(started.elapsed());
+    }
+    // The error stream's reader may still hold the last line: a moment for it.
+    std::thread::sleep(Duration::from_millis(200));
+    let said = ENGINE_SAID.lock().unwrap().clone().map(|l| format!(" It said: {}", l.trim_start_matches(ENGINE_ERROR))).unwrap_or_default();
+    Err(format!("The engine stopped before it started ({how}).{said} Log: {}", engine_log_path()))
 }
 
 fn start_engine(app: &AppHandle, engine: Arc<Engine>) {
@@ -981,6 +1120,15 @@ fn drm_drivers() -> Vec<String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let context = tauri::generate_context!();
+    // A start that fails before the window opens is said (lapin-desktop.log, and a message box on Windows), never a silent
+    // exit (forum topic 406): a panic until the window is made, or the window or its WebView2 not created.
+    let _ = DESKTOP_IDENTIFIER.set(context.config().identifier.clone());
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        static ONCE: std::sync::Once = std::sync::Once::new();
+        ONCE.call_once(|| start_failed(&format!("It stopped on an internal error: {info}")));
+        default_hook(info);
+    }));
     // Linux: GTK gives the window the program name as its Wayland app_id (and X11 WM_CLASS). GNOME, KDE and the other
     // docks find the app's .desktop entry, and so its icon, by that name: through the entry's StartupWMClass, or an
     // entry named <app_id>.desktop. Left alone, the name was not the entry's and Fedora's dock showed Wayland's generic
@@ -1043,8 +1191,16 @@ pub fn run() {
                 Ok(())
             }
         })
-        .build(context)
-        .expect("error while building Lapin");
+        .build(context);
+    let app = match app {
+        Ok(app) => app,
+        Err(e) => {
+            start_failed(&format!("Its window could not be created: {e}. On Windows the window is drawn by Microsoft Edge WebView2: if it is missing or damaged, repair it (Settings, Apps, Microsoft Edge WebView2 Runtime, Modify), and end any Lapin still running in the Task Manager (Lapin.exe, lapin-host.exe), then open Lapin again."));
+            std::process::exit(1);
+        }
+    };
+    // The window is made: from here a panic is the default's (the engine's own failures are said in the window).
+    let _ = std::panic::take_hook();
 
     app.run(move |app, event| match event {
         RunEvent::Exit => engine.stop(),
@@ -1064,6 +1220,7 @@ mod tests {
         gpu_switches, secret_key_allowed,
         configured_ollama_port, file_of_kind, merged_settings, ollama_port_allowed, openable, read_lines, read_settings, ready_port,
         os_release_name, safe_requested, system_info_from, write_atomic, Engine, PROJECT_FILES,
+        desktop_log_dirs, engine_env, first_writable, spawn_hint,
     };
 
     #[test]
@@ -1257,5 +1414,62 @@ mod tests {
         assert_eq!(ready_port("LAPIN_HOST_READY {\"port\":0}"), Some(0));
         assert_eq!(ready_port("something else"), None);
         assert_eq!(ready_port("LAPIN_HOST_READY nonsense"), None);
+    }
+
+    /// Forum topic 406: the logs go to the first of the user's folders that takes them, never beside the program.
+    #[test]
+    fn writes_the_log_in_the_first_folder_that_takes_it() {
+        let base = std::env::temp_dir().join(format!("lapin-log-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        // A file where a folder is expected: nothing can be created under it, as under a folder without rights.
+        let blocked = base.join("blocked");
+        std::fs::write(&blocked, b"x").unwrap();
+        let fallback = base.join("user").join("logs");
+        let (path, _) = first_writable(&[blocked.join("logs"), fallback.clone()], "lapin-host.log").unwrap();
+        assert_eq!(path, fallback.join("lapin-host.log"));
+        assert!(path.is_file());
+        // The first folder that works wins; none: no log, and no error.
+        let (first, _) = first_writable(&[base.join("a"), base.join("b")], "x.log").unwrap();
+        assert_eq!(first, base.join("a").join("x.log"));
+        assert!(first_writable(&[blocked.join("x")], "x.log").is_none());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn finds_the_desktop_log_where_tauri_keeps_the_app_logs() {
+        let env = |pairs: &'static [(&'static str, &'static str)]| move |k: &str| pairs.iter().find(|(n, _)| *n == k).map(|(_, v)| v.to_string());
+        let id = "ro.ciuntucbimstudio.lapin";
+        let tmp = std::env::temp_dir().join("Lapin");
+        let win = desktop_log_dirs("windows", env(&[("LOCALAPPDATA", r"C:\Users\u\AppData\Local")]), id);
+        assert_eq!(win, vec![std::path::PathBuf::from(r"C:\Users\u\AppData\Local").join(id).join("logs"), tmp.clone()]);
+        let mac = desktop_log_dirs("macos", env(&[("HOME", "/Users/u")]), id);
+        assert_eq!(mac[0], std::path::PathBuf::from("/Users/u/Library/Logs").join(id));
+        let linux = desktop_log_dirs("linux", env(&[("HOME", "/home/u")]), id);
+        assert_eq!(linux[0], std::path::PathBuf::from("/home/u/.local/share").join(id).join("logs"));
+        // Nothing known: the temporary folder only.
+        assert_eq!(desktop_log_dirs("windows", env(&[]), id), vec![tmp]);
+    }
+
+    #[test]
+    fn unpacks_the_engines_runtime_in_the_users_folder_on_windows_only() {
+        let local = std::path::Path::new("/data/ro.ciuntucbimstudio.lapin");
+        assert_eq!(engine_env(true, Some(local), |_| false), vec![("DOTNET_BUNDLE_EXTRACT_BASE_DIR", local.join("runtime"))]);
+        // The user's own value is kept; elsewhere, and without the folder, nothing is set.
+        assert!(engine_env(true, Some(local), |k| k == "DOTNET_BUNDLE_EXTRACT_BASE_DIR").is_empty());
+        assert!(engine_env(false, Some(local), |_| false).is_empty());
+        assert!(engine_env(true, None, |_| false).is_empty());
+    }
+
+    #[test]
+    fn says_plainly_why_windows_refused_to_start_the_engine() {
+        assert!(spawn_hint(Some(740)).unwrap().contains("administrator"));
+        assert!(spawn_hint(Some(4551)).unwrap().contains("Smart App Control"));
+        assert!(spawn_hint(Some(1260)).unwrap().contains("policy"));
+        assert!(spawn_hint(Some(225)).unwrap().contains("antivirus"));
+        assert!(spawn_hint(Some(5)).unwrap().contains("current user"));
+        assert!(spawn_hint(Some(2)).unwrap().contains("missing"));
+        assert_eq!(spawn_hint(Some(10048)), None);
+        assert_eq!(spawn_hint(None), None);
     }
 }
