@@ -10,6 +10,10 @@ import { PendingDialog } from './PendingDialog';
 import { NotationFields } from '../../shell/NotationFields';
 import { LEVEL_MODES, levelDatumPatch, type LevelDatumDto } from '../../shell/levelDatum';
 import { storeys } from '../../engine/model';
+import { computerFiles, useLibraryFiles, type ComputerFile } from '../../platform/libraries';
+import { CustomCrs, isCustomCrs } from './CustomCrs';
+import { CRS_EXT, readCrsFile } from './crs';
+import { bringCrs } from './libraryKinds';
 
 /**
  * How levels are written (decision 867): relative to ±0.00, as altitudes or both; the storey ±0.00 is at; the tie „±0.00 = 650.00”,
@@ -59,7 +63,7 @@ function LevelsBlock() {
 }
 
 type P = Record<string, number>;
-interface Loc { base?: P; survey?: P; tie?: P; show?: boolean; crs?: string }
+interface Loc { base?: P; survey?: P; tie?: P; show?: boolean; crs?: string; crsName?: string }
 interface CrsInfo { id: string; name: string }
 
 export function LocationDialog() {
@@ -72,8 +76,21 @@ export function LocationDialog() {
     void query<Loc>('project.location').then((r) => { if (live) setL(r ?? {}); });
     return () => { live = false; };
   }, [nodes]);
+  // The custom systems kept in the user's library (.lapincrs files on this computer).
+  const libVersion = useLibraryFiles((s) => s.version);
+  const [kept, setKept] = useState<ComputerFile[]>([]);
+  useEffect(() => { void computerFiles(CRS_EXT).then(setKept).catch(() => setKept([])); }, [libVersion]);
+  const [editing, setEditing] = useState(false);
   const systems = (useSession.getState().info?.catalogs['core.crs'] as unknown as CrsInfo[] | undefined) ?? [];
   if (!l) return <PendingDialog title="Location" />;
+  const custom = isCustomCrs(l.crs);
+  const pick = (v: string) => {
+    if (v === 'custom') { setEditing(true); return; }
+    const file = v.startsWith('lib:') ? kept.find((f) => f.id === v.slice(4)) : null;
+    if (file) { void bringCrs(file.text); return; }
+    setEditing(false);
+    void execute('project.location', { crs: v || null });
+  };
   // A length in the project's unit; an easting or northing in the coordinate system's metres; an angle in degrees. Sent only when it changes.
   const field = (point: 'base' | 'survey', key: string, label: string, kind: 'length' | 'map' | 'angle' = 'length') => {
     const value = l[point]?.[key] ?? 0;
@@ -97,12 +114,18 @@ export function LocationDialog() {
         <div className="dialog-body loc">
           <label className="row"><input type="checkbox" checked={!!l.show} onChange={(e) => void execute('project.location', { show: e.target.checked })} /> Show the internal origin, the base point and the survey point in plans and 3D</label>
           <label className="row"><span className="muted small loc-label">Coordinate system</span>
-            <select value={l.crs ?? ''} title="What the survey point's eastings and northings are in; imports in another system are converted to it"
-              onChange={(e) => void execute('project.location', { crs: e.target.value || null })}>
+            <select data-field="crs" value={editing && !custom ? 'custom' : l.crs ?? ''} title="What the survey point's eastings and northings are in; imports in another system are converted to it"
+              onChange={(e) => pick(e.target.value)}>
               <option value="">None (local)</option>
               {systems.map((c) => <option key={c.id} value={c.id}>{c.id} · {c.name}</option>)}
+              {custom && <option value={l.crs} data-no-i18n>{l.crsName ?? 'Custom'}</option>}
+              {kept.length > 0 && <optgroup label="My library">
+                {kept.map((f) => { let name = f.name; try { name = readCrsFile(f.text).name; } catch { /* the file's own name */ } return <option key={f.id} value={`lib:${f.id}`} data-no-i18n>{name}</option>; })}
+              </optgroup>}
+              <option value="custom">Custom (PROJ string or parameters)…</option>
             </select>
           </label>
+          {(custom || editing) && <CustomCrs key={l.crs ?? 'new'} proj={custom ? l.crs! : null} name={l.crsName ?? null} place={{ lat: l.base?.latitude, lon: l.base?.longitude }} />}
           <h4>Base point</h4>
           {field('base', 'x', 'x')}{field('base', 'y', 'y')}{field('base', 'elevation', '±0.00 at')}{field('base', 'northAngle', 'True north', 'angle')}
           {place('latitude', 'Latitude')}{place('longitude', 'Longitude')}

@@ -51,8 +51,29 @@ public static class Location
         return double.IsFinite(e) && double.IsFinite(n) ? new Point(b.At, b.Elevation, e, n) : null;
     }
 
-    /// <summary>The project's coordinate system ("EPSG:3844"…), or null.</summary>
+    /// <summary>The project's coordinate system ("EPSG:3844"…; a custom one by its PROJ string), or null.</summary>
     public static string? Crs(IModelView m) => (string?)Of(m)["crs"] is { Length: > 0 } c ? c : (string?)Spatial.Project(m)?.Attrs["crs"] is { Length: > 0 } old ? old : null;
+
+    /// <summary>The name the project gives its custom coordinate system ("GGRS87 / Greek Grid (survey)"), or null.</summary>
+    public static string? CrsName(IModelView m) => (string?)Of(m)["crsName"] is { Length: > 0 } n ? n : null;
+
+    /// <summary>The project's coordinate system as people read it: its EPSG id, or a custom one's name; null when it has none.</summary>
+    public static string? CrsLabel(IModelView m) => Crs(m) is not { } c ? null : GeoRef.Get(c) is { Custom: true } custom ? CrsName(m) ?? custom.Name : GeoRef.Get(c)?.Id ?? c;
+
+    /// <summary>What Lapin computes of a system: its id and name, its projection, ellipsoid and parameters, its shift to WGS 84 and its PROJ string.</summary>
+    public static JsonObject Describe(Lapin.Platform.Crs c)
+    {
+        var d = GeoRef.Def(c.Id)!;
+        return new JsonObject
+        {
+            ["id"] = c.Id, ["name"] = c.Name, ["custom"] = c.Custom, ["datum"] = c.Datum, ["projection"] = c.Projection, ["proj"] = d.Proj,
+            ["kind"] = d.Kind switch { ProjectionKind.LongLat => "longlat", ProjectionKind.TransverseMercator => d.UtmZone != null ? "utm" : "tmerc", ProjectionKind.ObliqueStereographic => "sterea", ProjectionKind.LambertConic => "lcc", _ => "merc" },
+            ["ellipsoid"] = d.EllipsoidCode, ["a"] = d.Ellipsoid.A, ["rf"] = double.IsFinite(d.Ellipsoid.InvF) ? d.Ellipsoid.InvF : 0,
+            ["lat0"] = d.Lat0, ["lon0"] = d.Lon0, ["k"] = d.K0, ["x0"] = d.X0, ["y0"] = d.Y0, ["lat1"] = d.Lat1, ["lat2"] = d.Lat2,
+            ["zone"] = d.UtmZone, ["south"] = d.South,
+            ["towgs84"] = d.ToWgs84 is { } t ? new JsonArray(t.Select(v => (JsonNode)v).ToArray()) : null,
+        };
+    }
 
     /// <summary>
     /// Ties the project to the map when it is not yet (an import in real
@@ -116,12 +137,28 @@ public static class Location
                 }
                 else loc.Remove("ucs");
             }
-            // The coordinate system eastings and northings are in ("EPSG:3844"…; null or empty: none).
+            // The coordinate system eastings and northings are in ("EPSG:3844"…, or a custom one by its PROJ string; null or
+            // empty: none), and a custom one's name (crsName; kept only with a custom system).
             if (a.ContainsKey("crs"))
             {
                 if ((string?)a["crs"] is { Length: > 0 } crs)
-                    loc["crs"] = GeoRef.Get(crs)?.Id ?? throw new CommandException($"Lapin does not know the coordinate system {crs}: {string.Join(", ", GeoRef.Offered)}.");
-                else loc.Remove("crs");
+                {
+                    Lapin.Platform.Crs known;
+                    try { known = GeoRef.Resolve(crs); }
+                    catch (ArgumentException e) { throw new CommandException(e.Message); }
+                    loc["crs"] = known.Id;
+                    if (!known.Custom) loc.Remove("crsName");
+                }
+                else { loc.Remove("crs"); loc.Remove("crsName"); }
+            }
+            if (a.ContainsKey("crsName"))
+            {
+                if ((string?)a["crsName"] is { } name && name.Trim() is { Length: > 0 } trimmed)
+                {
+                    if (GeoRef.Get((string?)loc["crs"]) is not { Custom: true }) throw new CommandException("Only a custom coordinate system takes a name of its own.");
+                    loc["crsName"] = trimmed.Length > 120 ? trimmed[..120] : trimmed;
+                }
+                else loc.Remove("crsName");
             }
             attrs["location"] = loc;
             ctx.Replace(project.With(attrs: attrs));
@@ -145,6 +182,24 @@ public static class Location
             var o = new JsonObject { ["x"] = p.X, ["y"] = p.Y, ["e"] = me, ["n"] = mn, ["crs"] = Crs(m), ["georeferenced"] = GeoRef.Georeferenced(m) };
             if (GeoRef.LonLat(m, p) is { } ll) { o["lon"] = ll.Lon; o["lat"] = ll.Lat; }
             return o;
+        });
+        // A coordinate system checked ({crs}: an id or a PROJ string): what Lapin computes of it, or {error} saying why it cannot;
+        // with {lon, lat} (WGS 84, degrees) also that point's eastings and northings in it, for checking against a known point.
+        r.Query("geo.crs", (q, a) =>
+        {
+            var id = (string?)a["crs"] ?? "";
+            try
+            {
+                var c = GeoRef.Resolve(id);
+                var o = Describe(c);
+                if (Json.Number(a["lon"]) is { } lon && Json.Number(a["lat"]) is { } lat && double.IsFinite(lon) && double.IsFinite(lat))
+                {
+                    var (e, n) = GeoRef.FromWgs84(c.Id, lon, lat);
+                    o["e"] = e; o["n"] = n;
+                }
+                return o;
+            }
+            catch (ArgumentException e) { return new JsonObject { ["error"] = e.Message }; }
         });
         r.Catalog("crs", new JsonArray(GeoRef.Offered.Select(id => (JsonNode)new JsonObject { ["id"] = id, ["name"] = GeoRef.Get(id)!.Name }).ToArray()));
     }

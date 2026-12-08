@@ -40,7 +40,7 @@ public sealed class ParcelCoordinates : IScheduleSource
             }
             rows.Add(["S", "", "", $"{N(Math.Abs(Polygon2.SignedArea(parcel)), "0.00")} m²"]);
         }
-        var (nh, eh) = map ? ($"N (m, {Location.Crs(m) ?? "map"})", "E (m)") : ("Y (m, plan)", "X (m, plan)");
+        var (nh, eh) = map ? ($"N (m, {Location.CrsLabel(m) ?? "map"})", "E (m)") : ("Y (m, plan)", "X (m, plan)");
         return new ScheduleGrid(Label, ["Point", nh, eh, "Side to next (m)"], rows);
     }
 }

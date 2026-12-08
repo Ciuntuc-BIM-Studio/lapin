@@ -72,14 +72,17 @@ public sealed record Helmert(double Tx, double Ty, double Tz, double Rx, double 
 }
 
 /// <summary>
-/// A coordinate reference system Lapin reads and writes: geographic WGS 84,
-/// Stereo 70 (Romania's, oblique stereographic on Krassowsky with the
-/// datum shift EPSG uses for the country), UTM on WGS 84, Web Mercator.
+/// A coordinate reference system Lapin reads and writes: one of its table (<see cref="GeoRef.Table"/>: geographic WGS 84,
+/// Stereo 70, Lambert-93, the Greek Grid, Web Mercator; UTM on WGS 84 by its zone) or a custom one given by its PROJ string
+/// (<see cref="Custom"/>: its <see cref="Id"/> is that string, its name the project's). <see cref="Proj"/>: its definition.
 /// </summary>
-public sealed record Crs(string Id, string Name, string Datum, string Projection, bool Geographic = false)
+public sealed record Crs(string Id, string Name, string Datum, string Projection, bool Geographic = false, string? Proj = null, bool Custom = false)
 {
     public override string ToString() => $"{Id} {Name}";
 }
+
+/// <summary>A system of Lapin's table: its EPSG code, EPSG's name, its datum's and its projection's, and its PROJ definition (EPSG's parameters and the usual transformation to WGS 84).</summary>
+public sealed record KnownCrs(int Code, string Name, string Datum, string Proj);
 
 /// <summary>
 /// Map projections and datum shifts, and the project's plan against its map:
@@ -88,30 +91,76 @@ public sealed record Crs(string Id, string Name, string Datum, string Projection
 /// </summary>
 public static class GeoRef
 {
-    public const string Wgs84 = "EPSG:4326", Stereo70 = "EPSG:3844", WebMercator = "EPSG:3857", Lambert93 = "EPSG:2154";
+    public const string Wgs84 = "EPSG:4326", Stereo70 = "EPSG:3844", WebMercator = "EPSG:3857", Lambert93 = "EPSG:2154", GreekGrid = "EPSG:2100";
 
-    /// <summary>Pulkovo 1942(58) to WGS 84 for Romania (EPSG:15993, about 3 m).</summary>
-    static readonly Helmert Stereo70Shift = new(2.329, -147.042, -92.08, 0.309, -0.325, -0.497, 5.69);
-
-    /// <summary>The systems Lapin knows by id ("EPSG:3844", "3844" or "epsg:32635"), or null.</summary>
-    public static Crs? Get(string? id)
-    {
-        if (string.IsNullOrWhiteSpace(id)) return null;
-        var code = Code(id);
-        return code switch
-        {
-            4326 => new(Wgs84, "WGS 84", "WGS 84", "Geographic", true),
-            3844 => new(Stereo70, "Pulkovo 1942(58) / Stereo 70", "Pulkovo 1942(58)", "Oblique Stereographic"),
-            2154 => new(Lambert93, "RGF93 v1 / Lambert-93", "RGF93 v1", "Lambert Conic Conformal (2SP)"),
-            3857 => new(WebMercator, "WGS 84 / Pseudo-Mercator", "WGS 84", "Popular Visualisation Pseudo Mercator"),
-            >= 32601 and <= 32660 => new($"EPSG:{code}", $"WGS 84 / UTM zone {code - 32600}N", "WGS 84", "Transverse Mercator"),
-            >= 32701 and <= 32760 => new($"EPSG:{code}", $"WGS 84 / UTM zone {code - 32700}S", "WGS 84", "Transverse Mercator"),
-            _ => null,
-        };
-    }
+    /// <summary>
+    /// The national grids and other systems Lapin knows by their EPSG code, each by its PROJ definition: no EPSG database
+    /// ships with Lapin, so a code is known when it is here. Extendable: a grid is one row (its parameters and its usual
+    /// shift to WGS 84 as epsg.io gives them, and a test against PROJ's numbers); <see cref="Offered"/> lists it in Location.
+    /// UTM zones on WGS 84 (EPSG:32601–32660, 32701–32760) are known by their code without a row.
+    /// </summary>
+    public static readonly IReadOnlyList<KnownCrs> Table =
+    [
+        new(4326, "WGS 84", "WGS 84", "+proj=longlat +datum=WGS84 +no_defs"),
+        // Pulkovo 1942(58) to WGS 84 for Romania (EPSG:15993, about 3 m).
+        new(3844, "Pulkovo 1942(58) / Stereo 70", "Pulkovo 1942(58)",
+            "+proj=sterea +lat_0=46 +lon_0=25 +k=0.99975 +x_0=500000 +y_0=500000 +ellps=krass +towgs84=2.329,-147.042,-92.08,-0.309,0.325,0.497,5.69 +units=m +no_defs"),
+        // RGF93 is GRS 80 and WGS 84 to the centimetre: PROJ takes the longitude and latitude as they are.
+        new(2154, "RGF93 v1 / Lambert-93", "RGF93 v1", "+proj=lcc +lat_0=46.5 +lon_0=3 +lat_1=49 +lat_2=44 +x_0=700000 +y_0=6600000 +ellps=GRS80 +units=m +no_defs"),
+        // Greece's (forum topic 427): GGRS87 to WGS 84 by EPSG:1272, three translations, about 1–2 m.
+        new(2100, "GGRS87 / Greek Grid", "Greek Geodetic Reference System 1987",
+            "+proj=tmerc +lat_0=0 +lon_0=24 +k=0.9996 +x_0=500000 +y_0=0 +ellps=GRS80 +towgs84=-199.87,74.79,246.62,0,0,0,0 +units=m +no_defs"),
+        new(3857, "WGS 84 / Pseudo-Mercator", "WGS 84", "+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs"),
+    ];
 
     /// <summary>The systems offered for a project.</summary>
-    public static readonly string[] Offered = [Stereo70, Lambert93, "EPSG:32634", "EPSG:32635", "EPSG:32632", "EPSG:32633", Wgs84, WebMercator];
+    public static readonly string[] Offered = [Stereo70, Lambert93, GreekGrid, "EPSG:32634", "EPSG:32635", "EPSG:32632", "EPSG:32633", Wgs84, WebMercator];
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (Crs Crs, CrsDef Def)?> cache = new();
+
+    /// <summary>
+    /// The systems Lapin knows by id ("EPSG:3844", "3844" or "epsg:32635"), or a custom one by its PROJ string (its id the
+    /// string as Lapin writes it, <see cref="ProjString.Write"/>); null when it is neither (<see cref="Resolve"/> says why).
+    /// </summary>
+    public static Crs? Get(string? id) => Lookup(id)?.Crs;
+
+    /// <summary>A system's definition, or null when Lapin does not know it.</summary>
+    public static CrsDef? Def(string? id) => Lookup(id)?.Def;
+
+    /// <summary>A system by its id or PROJ string, or <see cref="ArgumentException"/> saying why Lapin cannot compute it.</summary>
+    public static Crs Resolve(string id)
+    {
+        if (ProjString.Looks(id)) { var d = ProjString.Parse(id); return Custom(d); }
+        return Get(id) ?? throw new ArgumentException($"Lapin does not know the coordinate system {id}: {string.Join(", ", Offered)}, or a custom one by its PROJ string.");
+    }
+
+    static Crs Custom(CrsDef d) => new(d.Proj, $"Custom ({d.ProjectionName})", $"Custom ({d.Ellipsoid.Name}{(d.ToWgs84 != null ? ", +towgs84" : "")})", d.ProjectionName, d.Kind == ProjectionKind.LongLat, d.Proj, true);
+
+    static (Crs Crs, CrsDef Def)? Lookup(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return null;
+        return cache.GetOrAdd(id, static id =>
+        {
+            if (ProjString.Looks(id))
+            {
+                try { var d = ProjString.Parse(id); return (Custom(d), d); }
+                catch (ArgumentException) { return null; }
+            }
+            var code = Code(id);
+            if (Table.FirstOrDefault(k => k.Code == code) is { } row)
+            {
+                var d = ProjString.Parse(row.Proj);
+                return (new Crs($"EPSG:{code}", row.Name, row.Datum, d.ProjectionName, d.Kind == ProjectionKind.LongLat, d.Proj), d);
+            }
+            if (code is >= 32601 and <= 32660 or >= 32701 and <= 32760)
+            {
+                var (zone, south) = code > 32700 ? (code - 32700, true) : (code - 32600, false);
+                var d = ProjString.Parse($"+proj=utm +zone={zone}{(south ? " +south" : "")} +datum=WGS84 +units=m +no_defs");
+                return (new Crs($"EPSG:{code}", $"WGS 84 / UTM zone {zone}{(south ? "S" : "N")}", "WGS 84", "Transverse Mercator", false, d.Proj), d);
+            }
+            return null;
+        });
+    }
 
     static int Code(string id)
     {
@@ -121,77 +170,81 @@ public static class GeoRef
         return int.TryParse(s, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : 0;
     }
 
+    static CrsDef Need(string crs) => Def(crs) ?? throw new ArgumentException(ProjString.Looks(crs) ? Why(crs) : $"Lapin does not know the coordinate system {crs}.");
+
+    static string Why(string proj) { try { ProjString.Parse(proj); return "Lapin cannot compute this system."; } catch (ArgumentException e) { return e.Message; } }
+
     /// <summary>A system's coordinates (easting, northing; or longitude, latitude in degrees) to WGS 84 longitude and latitude (degrees).</summary>
-    public static (double Lon, double Lat) ToWgs84(string crs, double x, double y)
-    {
-        var code = Code(crs);
-        switch (code)
-        {
-            case 4326: return (x, y);
-            // RGF93 is GRS 80 and WGS 84 to the centimetre: PROJ takes the longitude and latitude as they are.
-            case 2154: { var (lat, lon) = LccInverse(Ellipsoid.Grs80, Lambert93Params, x, y); return (Deg(lon), Deg(lat)); }
-            case 3857: return (x / Ellipsoid.Wgs84.A * 180 / Math.PI, (2 * Math.Atan(Math.Exp(y / Ellipsoid.Wgs84.A)) - Math.PI / 2) * 180 / Math.PI);
-            case 3844:
-            {
-                var (lat, lon) = StereoInverse(x, y);
-                var k = Ellipsoid.Krassowsky.ToCartesian(lat, lon);
-                var w = Stereo70Shift.Forward(k.X, k.Y, k.Z);
-                var g = Ellipsoid.Wgs84.FromCartesian(w.X, w.Y, w.Z);
-                return (Deg(g.Lon), Deg(g.Lat));
-            }
-            case >= 32601 and <= 32760:
-            {
-                var (zone, south) = code > 32700 ? (code - 32700, true) : (code - 32600, false);
-                var (lat, lon) = TmInverse(Ellipsoid.Wgs84, Rad(zone * 6 - 183), 0.9996, 500000, south ? 10000000 : 0, x, y);
-                return (Deg(lon), Deg(lat));
-            }
-            default: throw new ArgumentException($"Lapin does not know the coordinate system {crs}.");
-        }
-    }
+    public static (double Lon, double Lat) ToWgs84(string crs, double x, double y) => ToWgs84(Need(crs), x, y);
 
     /// <summary>WGS 84 longitude and latitude (degrees) to a system's coordinates.</summary>
-    public static (double X, double Y) FromWgs84(string crs, double lon, double lat)
+    public static (double X, double Y) FromWgs84(string crs, double lon, double lat) => FromWgs84(Need(crs), lon, lat);
+
+    /// <summary>A definition's coordinates to WGS 84 longitude and latitude (degrees): the projection inverted on its ellipsoid, then the datum shift through earth-centred coordinates.</summary>
+    public static (double Lon, double Lat) ToWgs84(CrsDef d, double x, double y)
     {
-        var code = Code(crs);
-        switch (code)
+        var (lat, lon) = Inverse(d, x, y);
+        if (d.Shift is not { } shift) return (Deg(lon), Deg(lat));
+        var c = d.Ellipsoid.ToCartesian(lat, lon);
+        var w = shift.Forward(c.X, c.Y, c.Z);
+        var g = Ellipsoid.Wgs84.FromCartesian(w.X, w.Y, w.Z);
+        return (Deg(g.Lon), Deg(g.Lat));
+    }
+
+    /// <summary>WGS 84 longitude and latitude (degrees) to a definition's coordinates.</summary>
+    public static (double X, double Y) FromWgs84(CrsDef d, double lon, double lat)
+    {
+        var (la, lo) = (Rad(lat), Rad(lon));
+        if (d.Shift is { } shift)
         {
-            case 4326: return (lon, lat);
-            case 2154: return LccForward(Ellipsoid.Grs80, Lambert93Params, Rad(lat), Rad(lon));
-            case 3857: return (Rad(lon) * Ellipsoid.Wgs84.A, Math.Log(Math.Tan(Math.PI / 4 + Rad(lat) / 2)) * Ellipsoid.Wgs84.A);
-            case 3844:
-            {
-                var w = Ellipsoid.Wgs84.ToCartesian(Rad(lat), Rad(lon));
-                var k = Stereo70Shift.Inverse(w.X, w.Y, w.Z);
-                var g = Ellipsoid.Krassowsky.FromCartesian(k.X, k.Y, k.Z);
-                return StereoForward(g.Lat, g.Lon);
-            }
-            case >= 32601 and <= 32760:
-            {
-                var (zone, south) = code > 32700 ? (code - 32700, true) : (code - 32600, false);
-                return TmForward(Ellipsoid.Wgs84, Rad(zone * 6 - 183), 0.9996, 500000, south ? 10000000 : 0, Rad(lat), Rad(lon));
-            }
-            default: throw new ArgumentException($"Lapin does not know the coordinate system {crs}.");
+            var w = Ellipsoid.Wgs84.ToCartesian(la, lo);
+            var c = shift.Inverse(w.X, w.Y, w.Z);
+            var g = d.Ellipsoid.FromCartesian(c.X, c.Y, c.Z);
+            (la, lo) = (g.Lat, g.Lon);
         }
+        return Forward(d, la, lo);
     }
 
     /// <summary>Coordinates from one system to another (through WGS 84; the same system: unchanged).</summary>
     public static (double X, double Y) Convert(string from, string to, double x, double y)
     {
-        if (Code(from) == Code(to)) return (x, y);
+        if (Same(from, to)) return (x, y);
         var (lon, lat) = ToWgs84(from, x, y);
         return FromWgs84(to, lon, lat);
     }
 
+    /// <summary>Whether two ids name the same system ("3844" and "EPSG:3844"; two PROJ strings that read the same).</summary>
+    public static bool Same(string? a, string? b) => a == b || (Get(a)?.Id is { } x && x == Get(b)?.Id);
+
     static double Rad(double d) => d * Math.PI / 180;
     static double Deg(double r) => r * 180 / Math.PI;
 
+    /// <summary>A definition's coordinates to latitude and longitude (radians) on its own ellipsoid.</summary>
+    static (double Lat, double Lon) Inverse(CrsDef d, double x, double y) => d.Kind switch
+    {
+        ProjectionKind.LongLat => (Rad(y), Rad(x)),
+        ProjectionKind.TransverseMercator => TmInverse(d.Ellipsoid, Rad(d.Lon0), d.K0, d.X0, d.Y0 - TmOffset(d), x, y),
+        ProjectionKind.ObliqueStereographic => StereoInverse(d, x, y),
+        ProjectionKind.LambertConic => LccInverse(d, x, y),
+        _ => MercInverse(d, x, y),
+    };
+
+    /// <summary>Latitude and longitude (radians) on a definition's ellipsoid to its coordinates.</summary>
+    static (double X, double Y) Forward(CrsDef d, double lat, double lon) => d.Kind switch
+    {
+        ProjectionKind.LongLat => (Deg(lon), Deg(lat)),
+        ProjectionKind.TransverseMercator => TmForward(d.Ellipsoid, Rad(d.Lon0), d.K0, d.X0, d.Y0 - TmOffset(d), lat, lon),
+        ProjectionKind.ObliqueStereographic => StereoForward(d, lat, lon),
+        ProjectionKind.LambertConic => LccForward(d, lat, lon),
+        _ => MercForward(d, lat, lon),
+    };
+
+    /// <summary>The meridian's length (scaled) to the latitude of origin, which a transverse Mercator with one other than the equator counts its northings from.</summary>
+    static double TmOffset(CrsDef d) => Math.Abs(d.Lat0) < 1e-15 ? 0 : TmForward(d.Ellipsoid, 0, d.K0, 0, 0, Rad(d.Lat0), 0).Y;
+
     // ─── Oblique stereographic (EPSG 9809, PROJ's sterea): a conformal sphere (Gauss), then a stereographic projection of it ───
 
-    const double Lat0 = 46 * Math.PI / 180, Lon0 = 25 * Math.PI / 180, K0 = 0.99975, Fe = 500000, Fn = 500000;
-
     sealed record Gauss(double C, double K, double RatExp, double E, double Chi0, double R);
-
-    static readonly Gauss G = GaussOf(Ellipsoid.Krassowsky.E, Lat0);
 
     static Gauss GaussOf(double e, double phi0)
     {
@@ -207,22 +260,24 @@ public static class GeoRef
 
     static double Srat(double esinp, double exp) => Math.Pow((1 - esinp) / (1 + esinp), exp);
 
-    static (double X, double Y) StereoForward(double lat, double lon)
+    static (double X, double Y) StereoForward(CrsDef d, double lat, double lon)
     {
-        var a = Ellipsoid.Krassowsky.A;
+        var G = GaussOf(d.Ellipsoid.E, Rad(d.Lat0));
+        var a = d.Ellipsoid.A;
         var phi = 2 * Math.Atan(G.K * Math.Pow(Math.Tan(0.5 * lat + Math.PI / 4), G.C) * Srat(G.E * Math.Sin(lat), G.RatExp)) - Math.PI / 2;
-        var lam = G.C * (lon - Lon0);
+        var lam = G.C * (lon - Rad(d.Lon0));
         var (sinc, cosc, cosl) = (Math.Sin(phi), Math.Cos(phi), Math.Cos(lam));
         var (sinc0, cosc0) = (Math.Sin(G.Chi0), Math.Cos(G.Chi0));
-        var k = K0 * 2 * G.R / (1 + sinc0 * sinc + cosc0 * cosc * cosl);
-        return (Fe + a * k * cosc * Math.Sin(lam), Fn + a * k * (cosc0 * sinc - sinc0 * cosc * cosl));
+        var k = d.K0 * 2 * G.R / (1 + sinc0 * sinc + cosc0 * cosc * cosl);
+        return (d.X0 + a * k * cosc * Math.Sin(lam), d.Y0 + a * k * (cosc0 * sinc - sinc0 * cosc * cosl));
     }
 
-    static (double Lat, double Lon) StereoInverse(double e, double n)
+    static (double Lat, double Lon) StereoInverse(CrsDef d, double e, double n)
     {
-        var a = Ellipsoid.Krassowsky.A;
-        var x = (e - Fe) / a / K0;
-        var y = (n - Fn) / a / K0;
+        var G = GaussOf(d.Ellipsoid.E, Rad(d.Lat0));
+        var a = d.Ellipsoid.A;
+        var x = (e - d.X0) / a / d.K0;
+        var y = (n - d.Y0) / a / d.K0;
         var (sinc0, cosc0) = (Math.Sin(G.Chi0), Math.Cos(G.Chi0));
         var rho = Math.Sqrt(x * x + y * y);
         double phi, lam;
@@ -243,46 +298,40 @@ public static class GeoRef
             if (Math.Abs(next - lat) < 1e-14) { lat = next; break; }
             lat = next;
         }
-        return (lat, lam / G.C + Lon0);
+        return (lat, lam / G.C + Rad(d.Lon0));
     }
 
-    // ─── Lambert conformal conic, two standard parallels (EPSG 9802; Snyder, Map Projections 15-1 to 15-11) ───
-
-    /// <summary>Latitude of origin, longitude of origin, first and second standard parallels (degrees), false easting and northing (m).</summary>
-    public readonly record struct Lcc(double Lat0, double Lon0, double Lat1, double Lat2, double Fe, double Fn);
-
-    /// <summary>RGF93 / Lambert-93 (EPSG:2154), France's.</summary>
-    static readonly Lcc Lambert93Params = new(46.5, 3, 44, 49, 700000, 6600000);
+    // ─── Lambert conformal conic, one or two standard parallels (EPSG 9801, 9802; Snyder, Map Projections 15-1 to 15-11) ───
 
     static double LccM(double e, double phi) { var s = Math.Sin(phi); return Math.Cos(phi) / Math.Sqrt(1 - e * e * s * s); }
     static double LccT(double e, double phi) { var s = e * Math.Sin(phi); return Math.Tan(Math.PI / 4 - phi / 2) / Math.Pow((1 - s) / (1 + s), e / 2); }
 
-    static (double N, double F, double Rho0) LccConstants(Ellipsoid el, Lcc p)
+    static (double N, double F, double Rho0) LccConstants(CrsDef p)
     {
-        var e = el.E;
+        var e = p.Ellipsoid.E;
         var (m1, m2) = (LccM(e, Rad(p.Lat1)), LccM(e, Rad(p.Lat2)));
         var (t1, t2, t0) = (LccT(e, Rad(p.Lat1)), LccT(e, Rad(p.Lat2)), LccT(e, Rad(p.Lat0)));
-        var n = (Math.Log(m1) - Math.Log(m2)) / (Math.Log(t1) - Math.Log(t2));
+        var n = Math.Abs(p.Lat1 - p.Lat2) < 1e-12 ? Math.Sin(Rad(p.Lat1)) : (Math.Log(m1) - Math.Log(m2)) / (Math.Log(t1) - Math.Log(t2));
         var f = m1 / (n * Math.Pow(t1, n));
-        return (n, f, el.A * f * Math.Pow(t0, n));
+        return (n, f, p.Ellipsoid.A * f * p.K0 * Math.Pow(t0, n));
     }
 
-    static (double X, double Y) LccForward(Ellipsoid el, Lcc p, double lat, double lon)
+    static (double X, double Y) LccForward(CrsDef p, double lat, double lon)
     {
-        var (n, f, rho0) = LccConstants(el, p);
-        var rho = el.A * f * Math.Pow(LccT(el.E, lat), n);
+        var (n, f, rho0) = LccConstants(p);
+        var rho = p.Ellipsoid.A * f * p.K0 * Math.Pow(LccT(p.Ellipsoid.E, lat), n);
         var theta = n * (lon - Rad(p.Lon0));
-        return (p.Fe + rho * Math.Sin(theta), p.Fn + rho0 - rho * Math.Cos(theta));
+        return (p.X0 + rho * Math.Sin(theta), p.Y0 + rho0 - rho * Math.Cos(theta));
     }
 
-    static (double Lat, double Lon) LccInverse(Ellipsoid el, Lcc p, double x, double y)
+    static (double Lat, double Lon) LccInverse(CrsDef p, double x, double y)
     {
-        var (n, f, rho0) = LccConstants(el, p);
-        var (dx, dy) = (x - p.Fe, rho0 - (y - p.Fn));
+        var (n, f, rho0) = LccConstants(p);
+        var (dx, dy) = (x - p.X0, rho0 - (y - p.Y0));
         var rho = Math.Sign(n) * Math.Sqrt(dx * dx + dy * dy);
         var theta = Math.Atan2(Math.Sign(n) * dx, Math.Sign(n) * dy);
-        var t = Math.Pow(rho / (el.A * f), 1 / n);
-        var e = el.E;
+        var t = Math.Pow(rho / (p.Ellipsoid.A * f * p.K0), 1 / n);
+        var e = p.Ellipsoid.E;
         var lat = Math.PI / 2 - 2 * Math.Atan(t);
         for (var i = 0; i < 12; i++)
         {
@@ -290,6 +339,28 @@ public static class GeoRef
             lat = Math.PI / 2 - 2 * Math.Atan(t * Math.Pow((1 - s) / (1 + s), e / 2));
         }
         return (lat, theta / n + Rad(p.Lon0));
+    }
+
+    // ─── Mercator (EPSG 9804; on a sphere, Web Mercator's) ───
+
+    static (double X, double Y) MercForward(CrsDef d, double lat, double lon)
+    {
+        var (a, e) = (d.Ellipsoid.A, d.Ellipsoid.E);
+        var s = e * Math.Sin(lat);
+        return (d.X0 + a * d.K0 * (lon - Rad(d.Lon0)), d.Y0 + a * d.K0 * Math.Log(Math.Tan(Math.PI / 4 + lat / 2) * Math.Pow((1 - s) / (1 + s), e / 2)));
+    }
+
+    static (double Lat, double Lon) MercInverse(CrsDef d, double x, double y)
+    {
+        var (a, e) = (d.Ellipsoid.A, d.Ellipsoid.E);
+        var t = Math.Exp(-(y - d.Y0) / (a * d.K0));
+        var lat = Math.PI / 2 - 2 * Math.Atan(t);
+        for (var i = 0; i < 15; i++)
+        {
+            var s = e * Math.Sin(lat);
+            lat = Math.PI / 2 - 2 * Math.Atan(t * Math.Pow((1 - s) / (1 + s), e / 2));
+        }
+        return (lat, (x - d.X0) / (a * d.K0) + Rad(d.Lon0));
     }
 
     // ─── Transverse Mercator (Krüger's series to n⁶, as Karney gives them) ───
@@ -443,9 +514,11 @@ public static class GeoRef
         var e0 = (sv.Easting ?? 0) - (c * sv.At.X - sn * sv.At.Y);
         var n0 = (sv.Northing ?? 0) - (sn * sv.At.X + c * sv.At.Y);
         var known = Get(crs);
-        var code = crs != null ? Code(crs) : 0;
+        var code = crs != null && known is not { Custom: true } ? Code(crs) : 0;
         string? zone = code is >= 32601 and <= 32660 ? $"{code - 32600}N" : code is >= 32701 and <= 32760 ? $"{code - 32700}S" : null;
-        return new MapTie(known?.Id ?? crs ?? "Site grid", known, zone, e0, n0, b.Elevation, c, sn, Location.SetSurvey(m) == null, utm);
+        // A custom system goes by the name the project gives it (its PROJ string is its description).
+        if (known is { Custom: true }) known = known with { Name = Location.CrsName(m) ?? known.Name };
+        return new MapTie(known is { Custom: true } ? known.Name : known?.Id ?? crs ?? "Site grid", known, zone, e0, n0, b.Elevation, c, sn, Location.SetSurvey(m) == null, utm);
     }
 
     /// <summary>The EPSG code of the WGS 84 UTM zone a place is in (Norway's and Svalbard's exceptions left out).</summary>

@@ -1464,7 +1464,7 @@ public static class Views
         }).ToList();
         var where = coords switch
         {
-            "map" => $" · {Location.Crs(q.Model) ?? "map"} coordinates, metres",
+            "map" => $" · {Location.CrsLabel(q.Model) ?? "map"} coordinates, metres",
             "project" => " · from the project base point, mm",
             _ => "",
         };

@@ -9162,6 +9162,13 @@ export const scenes = [
       await t.tool('manage.location');
       t.expect(await t.page.locator('[aria-label="Location"]').count() > 0, 'the Location dialog opens');
       await t.shot('site-location', { of: '.dialog', pad: 0 });
+      // Coordinate system → Custom (forum topic 427): a grid by its PROJ string, checked by the engine against a known point.
+      await t.page.locator('.dialog select[data-field=crs]').selectOption('custom');
+      await t.page.locator('[data-field=custom-crs-name]').fill('GGRS87 / Greek Grid (surveyor)');
+      await t.page.locator('[data-field=custom-crs-proj]').fill('+proj=tmerc +lat_0=0 +lon_0=24 +k=0.9996 +x_0=500000 +y_0=0 +ellps=GRS80 +towgs84=-199.87,74.79,246.62,0,0,0,0 +units=m');
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-field=custom-crs-check]').count() === 1, 'the custom system is read by the engine');
+      await t.shot('site-location-custom', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null, keyPlan: true });
       await open3d(t);
       await t.page.locator('button[title="Frame everything"]').first().click();

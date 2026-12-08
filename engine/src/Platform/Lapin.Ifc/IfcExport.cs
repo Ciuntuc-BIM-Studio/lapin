@@ -799,13 +799,15 @@ public static partial class IfcExport
         /// as IfcMapConversion from the Model context to an IfcProjectedCRS, after buildingSMART's User Guide for
         /// Geo-referencing in IFC: the map coordinates and height of the plan's origin, the plan's X axis on the map (the
         /// base point's angle to true north), scale 1; the system by its EPSG name with its datum, projection, zone and
-        /// unit (the metre). The geometry stays where it is. Nothing when nothing ties the project to the map.
+        /// unit (the metre); a custom system by the project's name for it, its PROJ string as the description. The geometry
+        /// stays where it is. Nothing when nothing ties the project to the map.
         /// </summary>
         void MapConversion()
         {
             if (GeoRef.Tie(m) is not { } tie) return;
             var known = tie.Known;
-            var crs = f.Add("IFCPROJECTEDCRS", S(tie.Name), known != null ? S(known.Name) : Null, known != null ? S(known.Datum) : Null, Null,
+            // A custom system: its name, and its PROJ string as the description (what a reader needs to compute it; Lapin's import takes it back).
+            var crs = f.Add("IFCPROJECTEDCRS", S(tie.Name), known != null ? S(known.Custom ? known.Proj! : known.Name) : Null, known != null ? S(known.Datum) : Null, Null,
                 known != null ? S(known.Projection) : Null, tie.Zone != null ? S(tie.Zone) : Null, metre);
             // IFC 4.3 adds ScaleY and ScaleZ (unset: the same as Scale).
             var scales = o.Ifc43 ? new[] { R(1), Null, Null } : new[] { R(1) };

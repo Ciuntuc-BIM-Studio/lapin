@@ -29,7 +29,7 @@ public sealed class CoreDocumentFields : IDocumentFields
         yield return new("site.cadastral", "Cadastral number", ProjectInfo.Get(m, "cadastral"));
         yield return new("site.landBook", "Land book", ProjectInfo.Get(m, "landBook"));
         var crs = Location.Crs(m);
-        yield return new("site.crs", "Coordinate system", crs == null ? null : GeoRef.Get(crs)?.Name ?? crs);
+        yield return new("site.crs", "Coordinate system", crs == null ? null : GeoRef.Get(crs) is { Custom: true } ? Location.CrsLabel(m) : GeoRef.Get(crs)?.Name ?? crs);
         // The altitude of ±0.00 and the tie note (decision 867), as the drawings write them.
         var datum = f.Datum ?? LevelDatum.Of(m);
         yield return new("project.altitude", "Altitude of ±0.00", DocNumbers.Level(datum.Zero, f with { Datum = datum }, LevelDatum.Absolute));

@@ -15,7 +15,7 @@ namespace Lapin.Ifc;
 public static partial class IfcImport
 {
     /// <summary>A file's tie to the map: its system's name, the plan origin's eastings, northings and height (metres), the plan's X axis on the map, the scale.</summary>
-    public sealed record FileTie(string? Crs, double Eastings, double Northings, double Height, double XAxisAbscissa, double XAxisOrdinate, double Scale)
+    public sealed record FileTie(string? Crs, double Eastings, double Northings, double Height, double XAxisAbscissa, double XAxisOrdinate, double Scale, string? Description = null)
     {
         /// <summary>The angle to true north (degrees) the plan's X axis on the map makes: (cos θ, −sin θ).</summary>
         public double NorthAngle => Math.Abs(XAxisAbscissa) < 1e-12 && Math.Abs(XAxisOrdinate) < 1e-12 ? 0 : Math.Atan2(-XAxisOrdinate, XAxisAbscissa) * 180 / Math.PI;
@@ -36,7 +36,7 @@ public static partial class IfcImport
             var target = f.Get(mc[1]);
             var unit = target is { Type: "IFCPROJECTEDCRS" } && f.Get(target[6]) is { } u ? IfcModel.UnitFactor(f, u, 0) : projectUnit;
             double N(int i, double none) => mc[i] is double or long or StepTyped ? IfcModel.Num(mc[i]) : none;
-            return new FileTie(IfcModel.Str(target?[0]), N(2, 0) * unit, N(3, 0) * unit, N(4, 0) * unit, N(5, 1), N(6, 0), N(7, 1));
+            return new FileTie(IfcModel.Str(target?[0]), N(2, 0) * unit, N(3, 0) * unit, N(4, 0) * unit, N(5, 1), N(6, 0), N(7, 1), target != null ? IfcModel.Str(target[1]) : null);
         }
         // IFC2X3: the same as property sets (on the site, as the guide asks; some writers put them on the project).
         var holders = f.OfType("IFCSITE").Concat(f.OfType("IFCPROJECT")).ToList();
@@ -63,7 +63,7 @@ public static partial class IfcImport
             };
             double Get(string name, double none) => conversion.GetValueOrDefault(name) is double or long or StepTyped ? IfcModel.Num(conversion[name]) : none;
             return new FileTie(IfcModel.Str(crs.GetValueOrDefault("Name")), Get("Eastings", 0) * unit, Get("Northings", 0) * unit, Get("OrthogonalHeight", 0) * unit,
-                Get("XAxisAbscissa", 1), Get("XAxisOrdinate", 0), Get("Scale", 1));
+                Get("XAxisAbscissa", 1), Get("XAxisOrdinate", 0), Get("Scale", 1), IfcModel.Str(crs.GetValueOrDefault("Description")));
         }
         return null;
     }
@@ -132,10 +132,13 @@ public static partial class IfcImport
                 if (Math.Abs(Lapin.Model.Json.Number(basePoint["northAngle"]) ?? 0) < 1e-12) basePoint["northAngle"] = Math.Round(tie.NorthAngle, 9);
                 if (Math.Abs(Lapin.Model.Json.Number(basePoint["elevation"]) ?? 0) < 1e-12) basePoint["elevation"] = tie.Height;
                 var known = GeoRef.Get(tie.Crs);
+                // A system by its name only Lapin does not know, described by a PROJ string Lapin can compute (a custom one Lapin wrote): taken with its name.
+                var custom = known == null && ProjString.Looks(tie.Description) && GeoRef.Get(tie.Description) is { Custom: true } c ? c : null;
+                if (custom != null && (string?)loc["crs"] is not { Length: > 0 }) { loc["crs"] = custom.Id; if (tie.Crs is { Length: > 0 } n) loc["crsName"] = n; known = custom; }
                 if (known != null && (string?)loc["crs"] is not { Length: > 0 }) loc["crs"] = known.Id;
                 if (known == null && tie.Crs is { Length: > 0 } name) notes.Add($"The file's coordinate system {name} is not one Lapin knows: the survey point keeps its eastings and northings, with no system (Manage → Location).");
                 if (Math.Abs(tie.Scale - 1) > 1e-9) notes.Add($"The file's map conversion has a scale of {tie.Scale.ToString("0.######", CultureInfo.InvariantCulture)}: Lapin keeps the model at its own size (scale 1).");
-                notes.Add($"The project is tied to the map as the file is: E {F(tie.Eastings)} N {F(tie.Northings)}{(known != null ? $" in {known.Id}" : "")}.");
+                notes.Add($"The project is tied to the map as the file is: E {F(tie.Eastings)} N {F(tie.Northings)}{(known != null ? $" in {(known.Custom ? tie.Crs ?? known.Name : known.Id)}" : "")}.");
             }
             else if (place is var (lat, lon) && basePoint["latitude"] == null && basePoint["longitude"] == null)
             {

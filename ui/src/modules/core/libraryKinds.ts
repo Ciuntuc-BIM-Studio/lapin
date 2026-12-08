@@ -16,6 +16,8 @@ import { importLibraryText, tallySentence } from '../../platform/ImportPreview';
 import { forgetMappingReceipt, parseMappingFile, rememberMappingFile, type MappingReceipt } from './tables/tableModel';
 import { keepPatterns } from './myPatterns';
 import { forgetHatchPreviews } from './hatchCache';
+import { execute, useSession } from '../../engine/session';
+import { CRS_EXT, readCrsFile } from './crs';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
@@ -83,6 +85,14 @@ registerLibraryKind({ ext: 'lin', label: 'Line types', names: names(readLineType
 registerLibraryKind({ ext: 'lapinstandards', label: 'Drafting standards', names: (t) => [readStandards(bytes(t)).name ?? 'Standards'], bring: said(bringStandards) });
 registerLibraryKind({ ext: 'lapinrules', label: 'Rule packs', names: (t) => [readRulePack(bytes(t)).name], bring: said(bringRules) });
 registerLibraryKind({ ext: 'lapinparams', label: 'Shared parameters', names: names(readParameters), bring: said(bringParameters) });
+
+/** A custom coordinate system from the library made the project's (one undo step); null, with the engine's sentence shown, when it cannot be computed. */
+export async function bringCrs(text: string): Promise<string | null> {
+  const { name, proj } = readCrsFile(text);
+  await execute('project.location', { crs: proj, crsName: name });
+  return useSession.getState().error ? null : "The coordinate system is now the project's.";
+}
+registerLibraryKind({ ext: CRS_EXT, label: 'Coordinate systems', names: (t) => [readCrsFile(t).name], bring: (t) => bringCrs(t) });
 registerLibraryKind({ ext: 'pat', label: 'Hatch patterns', names: names(readPatterns), bring: said(bringPatterns) });
 registerLibraryKind({ ext: 'lapintitleblock', label: 'Title blocks', names: (t) => [readTitleBlock(bytes(t)).name], bring: said(bringTitleBlock) });
 registerLibraryKind({ ext: 'lapinmapping', label: 'Mappings', names: names(readMapping) });
