@@ -24,6 +24,16 @@ export const TH: Record<string, string> = {
   "green": "สีเขียว",
   "As before": "เหมือนเดิม",
   "Sample": "ตัวอย่าง",
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "ข้อมูลองค์ประกอบผนัง",
+  "Sound reduction Rw": "การลดเสียง Rw",
+  "Vapour control": "การควบคุมไอน้ำ",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K ว่างไว้: ใช้ค่าที่คำนวณจากชั้นวัสดุ แสดงเป็นสีจาง ตัวเลขที่พิมพ์ที่นี่จะใช้แทนในป้ายกำกับและใน ThermalTransmittance ของ IFC",
+  "Weighted sound reduction index, e.g. 52 dB": "ดัชนีการลดเสียงแบบถ่วงน้ำหนัก เช่น 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "ข้อความอิสระ เช่น REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "ข้อความอิสระ เช่น แผ่นกันไอน้ำด้านใน, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "ค่า U, Rw, อัตราการทนไฟ, การควบคุมไอน้ำ และพารามิเตอร์ของคุณเอง",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "ข้อความอิสระ ในตารางและป้ายกำกับเป็น {U-value}, {Rw}, {Fire rating}… ใน IFC อัตราการทนไฟและค่า U ที่เป็นตัวเลขอยู่ใน Pset_WallCommon, Rw เป็น AcousticRating ของมันด้วย ส่วนที่เหลืออยู่ใน Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "บานเกล็ด (ปรับได้)",
   "Fixed louvre": "บานเกล็ดติดตาย",

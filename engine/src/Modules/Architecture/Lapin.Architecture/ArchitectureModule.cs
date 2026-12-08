@@ -172,6 +172,10 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Class(new(IfcClass.WindowType, "Window type", [], "#9cc8e8", Kind: "type"));
         r.Service<IVoidShapes>(new VoidShapes());
         r.Service<IIfcElementSets>(new JoineryDataSets());
+        r.Service<IIfcElementSets>(new WallDataSets());
+        // The built-in Acoustic rating tag ({AcousticRating}) reads a wall's Rw when it has no AcousticRating of its own (forum topic 411).
+        foreach (var cls in new[] { IfcClass.Wall, IfcClass.WallType })
+            DerivedFields.Add(cls, new("AcousticRating", "Acoustic rating (Rw)", (m, e) => WallData.Layer.Get(m, e, "rw")));
         r.Service<IIfcElementSets>(new FloorSpringSets());
         // A roof's own build-up for its R and U-value (issue #67): its custom layers; a framed roof's rafter zone under them is not counted.
         Thermal.AddLayers(IfcClass.Roof, (m, roof) =>
@@ -1435,6 +1439,22 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 : Ids(a).Select(id => ctx.Model.Get(id)).OfType<Entity>().Where(x => x.Class is IfcClass.Door or IfcClass.Window).ToList();
             if (targets.Count == 0) throw new CommandException("Select doors or windows, or a type.");
             foreach (var target in targets) JoineryData.Apply(ctx, target, data, extras);
+            return null;
+        });
+
+        // A wall type's assembly data, or some walls' own (forum topic 411, decision 1670): free text for U-value, Rw, fire rating
+        // and vapour control (uValue, rw, fireRating, vapourControl; empty takes one off), and extras [{name, value}]: the user's
+        // parameters in Lapin_Wall. {typeId} for a type, else the walls (ids). An empty U-value is the one worked out from the layers.
+        r.Command("setWallData", "Wall data", (ctx, a) =>
+        {
+            var data = a["data"] as JsonObject;
+            var extras = a["extras"] as JsonArray;
+            if (data == null && extras == null) throw new CommandException("Nothing to change.");
+            var targets = (string?)a["typeId"] is { } typeId
+                ? [ctx.Model.Get(typeId) is { Class: IfcClass.WallType } found ? found : throw new CommandException("There is no such wall type.")]
+                : Ids(a).Select(id => ctx.Model.Get(id)).OfType<Entity>().Where(x => x.Class == IfcClass.Wall).ToList();
+            if (targets.Count == 0) throw new CommandException("Select walls, or a wall type.");
+            foreach (var target in targets) WallData.Layer.Apply(ctx, target, data, extras);
             return null;
         });
 

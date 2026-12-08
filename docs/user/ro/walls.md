@@ -517,9 +517,19 @@ Lapin calculează rezistența termică **R** și transmitanța **U** a fiecărui
 
 Valorile sunt și câmpuri pe care le poți folosi în etichete, tabele și formule: **{UValue}** (W/m²K, gol cât e incomplet), **{RValue}** (R total), **{UValueMissing}** (straturile fără λ) și **{ThermalTransmittance}** (valoarea introdusă dacă există, altfel cea calculată). Tipul de etichetă *Thermal transmittance* (U = {ThermalTransmittance}) arată acum valoarea calculată. Tabelul **Type assemblies** are coloanele **λ**, **R** și **U**.
 
-Exportul IFC scrie valoarea calculată ca *ThermalTransmittance* în *Pset_WallCommon*, *Pset_SlabCommon* și *Pset_RoofCommon* când e completă și nu ai introdus una.
+Exportul IFC scrie *ThermalTransmittance* în *Pset_WallCommon*, *Pset_SlabCommon* și *Pset_RoofCommon*: valoarea introdusă ca număr, altfel cea calculată când e completă.
 
 ![Setările termice: Rsi și Rse ale fiecărui caz](shots/thermal-settings.webp)
+
+### Datele de alcătuire
+
+Un tip de perete își poartă datele de performanță ca text liber: **Tipuri de pereți → Date de alcătuire → Date…** deschide o casetă cu **Valoare U**, **Izolare acustică Rw** (52 dB), **Rezistență la foc** (REI 60, EI 90, A2-s1,d0…) și **Control al vaporilor**; **Alte date** adaugă rânduri proprii, de exemplu *Reacție la foc* sau *Raport de încercare*. Pereții selectați au același buton **Date…** în proprietăți: valoarea proprie a unui perete are prioritate față de a tipului, iar un câmp gol revine la cea a tipului (arătată estompat).
+
+![Datele unui perete: valoarea U calculată din straturi, estompată, și Rw, rezistența la foc și controlul vaporilor ale tipului](shots/wall-data.webp)
+
+- **Valoarea U** lăsată goală este cea calculată din straturi, arătată estompat în câmp. Scrie un număr (*0,24* sau *0.24 W/m²K*) pentru o valoare măsurată sau certificată: are prioritate în etichete și în IFC, iar **{UValue}** calculat rămâne alături. Un text care nu e număr rămâne cum l-ai scris.
+- **În etichete și tabele** câmpurile se citesc după nume: **{U-value}**, **{Rw}**, **{Fire rating}**, **{Vapour control}** și rândurile tale; tipul de etichetă *Acoustic rating* arată Rw. Un tabel de câmpuri al pereților le ia drept coloane.
+- **În IFC** rezistența la foc merge în *Pset_WallCommon.FireRating*, o valoare U numerică în *ThermalTransmittance*, Rw și în *AcousticRating*; restul e în setul *Lapin_Wall*.
 
 ## Pereți sub acoperiș
 

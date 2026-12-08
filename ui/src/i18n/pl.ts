@@ -26,6 +26,16 @@ export const PL: Record<string, string> = {
   "green": "zielony",
   "As before": "Jak dotąd",
   "Sample": "Przykład",
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "Dane przegrody",
+  "Sound reduction Rw": "Izolacyjność akustyczna Rw",
+  "Vapour control": "Kontrola pary wodnej",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K. Puste: wartość obliczona z warstw, pokazana na szaro; liczba wpisana tutaj ma pierwszeństwo w etykietach i w ThermalTransmittance w IFC",
+  "Weighted sound reduction index, e.g. 52 dB": "Ważony wskaźnik izolacyjności akustycznej, np. 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "Dowolny tekst, np. REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Dowolny tekst, np. paroizolacja od wewnątrz, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "Wartość U, Rw, odporność ogniowa, kontrola pary wodnej i własne parametry",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Dowolny tekst. W zestawieniach i etykietach jako {U-value}, {Rw}, {Fire rating}…; w IFC odporność ogniowa i wartość U będąca liczbą należą do Pset_WallCommon, Rw jest też jego AcousticRating, reszta jest w Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Żaluzja (lamele obrotowe)",
   "Fixed louvre": "Lamele stałe",

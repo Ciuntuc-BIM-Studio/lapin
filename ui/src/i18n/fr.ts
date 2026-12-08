@@ -26,6 +26,16 @@ export const FR: Record<string, string> = {
   "green": "vert",
   "As before": "Comme avant",
   "Sample": "Aperçu",
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "Données de composition",
+  "Sound reduction Rw": "Indice d’affaiblissement Rw",
+  "Vapour control": "Pare-vapeur",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K. Vide : la valeur calculée à partir des couches, affichée en grisé ; un nombre saisi ici prévaut dans les étiquettes et dans ThermalTransmittance de l’IFC",
+  "Weighted sound reduction index, e.g. 52 dB": "Indice d’affaiblissement acoustique pondéré, p. ex. 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "Texte libre, p. ex. REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Texte libre, p. ex. pare-vapeur côté intérieur, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "Valeur U, Rw, résistance au feu, pare-vapeur et paramètres personnels",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Texte libre. Dans les nomenclatures et les étiquettes comme {U-value}, {Rw}, {Fire rating}… ; dans l’IFC, la résistance au feu et une valeur U numérique vont dans Pset_WallCommon, Rw est aussi son AcousticRating, le reste est dans Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Jalousie (lames orientables)",
   "Fixed louvre": "Lames fixes",

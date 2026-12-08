@@ -26,6 +26,16 @@ export const UK: Record<string, string> = {
   "green": "зелений",
   "As before": "Як раніше",
   "Sample": "Зразок",
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "Дані конструкції",
+  "Sound reduction Rw": "Звукоізоляція Rw",
+  "Vapour control": "Пароізоляція",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "Вт/м²К. Порожньо: значення, обчислене за шарами, показане сірим; число, введене тут, діє в марках і в ThermalTransmittance в IFC",
+  "Weighted sound reduction index, e.g. 52 dB": "Індекс ізоляції повітряного шуму, напр. 52 дБ",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "Вільний текст, напр. REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Вільний текст, напр. пароізоляція зсередини, sd ≥ 100 м",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "Коефіцієнт U, Rw, вогнестійкість, пароізоляція і власні параметри",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Вільний текст. У специфікаціях і марках як {U-value}, {Rw}, {Fire rating}…; в IFC вогнестійкість і числове значення U належать до Pset_WallCommon, Rw — також його AcousticRating, решта — в Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Жалюзі (поворотні ламелі)",
   "Fixed louvre": "Нерухомі ламелі",

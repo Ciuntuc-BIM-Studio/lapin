@@ -24,6 +24,16 @@ export const SV: Record<string, string> = {
   "green": "grön",
   "As before": "Som förut",
   "Sample": "Exempel",
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "Uppbyggnadsdata",
+  "Sound reduction Rw": "Ljudreduktion Rw",
+  "Vapour control": "Ångspärr",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K. Tomt: värdet beräknat från skikten, visat nedtonat; ett tal som skrivs här gäller i etiketter och i IFC:s ThermalTransmittance",
+  "Weighted sound reduction index, e.g. 52 dB": "Vägt reduktionstal, t.ex. 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "Fritext, t.ex. REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Fritext, t.ex. ångspärr på insidan, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "U-värde, Rw, brandmotstånd, ångspärr och egna parametrar",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Fritext. I förteckningar och etiketter som {U-value}, {Rw}, {Fire rating}…; i IFC hör brandmotståndet och ett U-värde som är ett tal till Pset_WallCommon, Rw är också dess AcousticRating, resten ligger i Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lameller (jalusi)",
   "Fixed louvre": "Fasta lameller",

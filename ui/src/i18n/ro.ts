@@ -24,6 +24,16 @@ export const RO: Record<string, string> = {
   "green": "verde",
   "As before": "Ca înainte",
   "Sample": "Exemplu",
+  // Wall data (forum topics 411 and 412, decision 1670).
+  "Assembly data": "Date de alcătuire",
+  "Sound reduction Rw": "Izolare acustică Rw",
+  "Vapour control": "Control al vaporilor",
+  "W/m²K. Empty: the value worked out from the layers, shown greyed; a number typed here wins in tags and in IFC’s ThermalTransmittance": "W/m²K. Gol: valoarea calculată din straturi, arătată estompat; un număr scris aici are prioritate în etichete și în ThermalTransmittance din IFC",
+  "Weighted sound reduction index, e.g. 52 dB": "Indicele ponderat de reducere a zgomotului, de ex. 52 dB",
+  "Free text, e.g. REI 60, EI 90, A2-s1,d0": "Text liber, de ex. REI 60, EI 90, A2-s1,d0",
+  "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Text liber, de ex. barieră de vapori la interior, sd ≥ 100 m",
+  "U-value, Rw, fire rating, vapour control and parameters of your own": "Valoare U, Rw, rezistență la foc, control al vaporilor și parametri proprii",
+  "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Text liber. În extrase și în etichete ca {U-value}, {Rw}, {Fire rating}…; în IFC rezistența la foc și o valoare U care e număr sunt ale lui Pset_WallCommon, Rw e și AcousticRating al lui, restul e în Lapin_Wall.",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lamele mobile (jaluzea)",
   "Fixed louvre": "Lamele fixe",

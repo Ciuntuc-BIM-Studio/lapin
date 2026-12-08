@@ -137,8 +137,13 @@ public static class Thermal
         return null;
     }
 
-    static double? Number(JsonNode? v) =>
-        v is JsonValue jv && jv.TryGetValue<string>(out var s) ? FieldValue.StrictNumber(s.Replace("W/mK", "").Replace("W/m²K", "").Trim()) : Json.Number(v);
+    static double? Number(JsonNode? v)
+    {
+        if (v is not JsonValue jv || !jv.TryGetValue<string>(out var s)) return Json.Number(v);
+        var t = s.Replace("W/mK", "").Replace("W/m²K", "").Replace("W/(m²K)", "").Replace("W/(m²·K)", "").Trim();
+        // A decimal comma, as a typed U-value often has it (forum topic 411: "0,24 W/m²K").
+        return FieldValue.StrictNumber(t) ?? (t.Count(c => c == ',') == 1 && !t.Contains('.') ? FieldValue.StrictNumber(t.Replace(',', '.')) : null);
+    }
 
     // ─── the layers of each class
 
@@ -357,13 +362,16 @@ public static class Thermal
     }
 }
 
-/// <summary>Pset_WallCommon / Pset_SlabCommon / Pset_RoofCommon's ThermalTransmittance from the worked-out U, when nothing was typed and every layer has its λ.</summary>
+/// <summary>
+/// Pset_WallCommon / Pset_SlabCommon / Pset_RoofCommon's ThermalTransmittance: the U-value typed as a number on the element or its
+/// type (a wall type's data, forum topic 411), else the worked-out one when every layer has its λ.
+/// </summary>
 public sealed class ThermalIfcSets : IIfcElementSets
 {
     public IEnumerable<IfcStandardSet> Sets(IModelView model, Entity element)
     {
         if (element.Class is not (IfcClass.Wall or IfcClass.Slab or IfcClass.Roof)) yield break;
-        if (Thermal.Of(model, element) is not { U: { } u, Typed: null }) yield break;
+        if ((Thermal.Typed(model, element) ?? Thermal.Of(model, element)?.U) is not { } u) yield break;
         yield return new IfcStandardSet($"Pset_{element.Class[3..]}Common", [new("ThermalTransmittance", "IFCTHERMALTRANSMITTANCEMEASURE", Math.Round(u, 4))]);
     }
 }
