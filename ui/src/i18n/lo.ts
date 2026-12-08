@@ -26,6 +26,17 @@ export const LO: Record<string, string> = {
   "Hide the marker in every view": "ເຊື່ອງເຄື່ອງໝາຍໃນທຸກມຸມມອງ",
   "Show the marker in every view": "ສະແດງເຄື່ອງໝາຍໃນທຸກມຸມມອງ",
   "Marker shown in": "ເຄື່ອງໝາຍສະແດງໃນ",
+  // A shop drawing's view turned on the paper (in-app report 244, decision 1630).
+  "Turn view": "ໝຸນມຸມມອງ",
+  "Turn view 90° anticlockwise": "ໝຸນມຸມມອງ 90° ທວນເຂັມໂມງ",
+  "Turn view 90° clockwise": "ໝຸນມຸມມອງ 90° ຕາມເຂັມໂມງ",
+  "Turn view 180°": "ໝຸນມຸມມອງ 180°",
+  "Turn view by an angle…": "ໝຸນມຸມມອງຕາມມຸມ…",
+  "View not turned": "ມຸມມອງບໍ່ໄດ້ໝຸນ",
+  "Turn (° anticlockwise)": "ການໝຸນ (° ທວນເຂັມໂມງ)",
+  "Turn view: turn this shop drawing view on screen and on its sheet": "ໝຸນມຸມມອງ: ໝຸນມຸມມອງແບບລາຍລະອຽດນີ້ເທິງໜ້າຈໍ ແລະ ເທິງແຜ່ນງານ",
+  "Turn the view by (degrees anticlockwise; 90, -90, 180)": "ໝຸນມຸມມອງເປັນ (ອົງສາທວນເຂັມໂມງ; 90, -90, 180)",
+  "View turned.": "ໝຸນມຸມມອງແລ້ວ.",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
   // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "ລາຍການຊິ້ນສ່ວນ",

@@ -3,12 +3,15 @@
  * screen and on its sheets, PDF and DXF (the view's orientation, one undo step). Current UCS (Enter): the view follows
  * the UCS's X axis, as it changes; World: north up again; Angle: the model direction typed (degrees) shown horizontal;
  * Edge: two points picked, their direction horizontal; True north: the project's true north up. ALIGNVIEW starts at Edge.
- * A section or an elevation is not turned: it looks where its line or side says.
+ * A section or an elevation is not turned: it looks where its line or side says; a shop drawing's view is turned by the angle
+ * typed (decision 1630), on screen and on its sheet.
  */
 
 import { registerCommand, cadHost, cadLog, type Step } from './session';
 import { basePoint, ucsOf, useLocation } from '../../app/location';
 import { alignAngle, FOLLOW_UCS, setOrientation } from '../orientation';
+import { useSession } from '../../engine/session';
+import { turnableElementView, turnBy } from '../elementViewTurn';
 
 /** The plan the command line works on, or null (said why). */
 function planId(): string | null {
@@ -35,7 +38,20 @@ function edgeStep(id: string): Step {
   };
 }
 
+/** A shop drawing's view open: PLAN turns it by the angle typed (anticlockwise), on screen and on its sheet. */
+function elementViewStep(): Step | null {
+  const h = cadHost();
+  if (!h?.viewId || h.isPlan?.() || !turnableElementView(useSession.getState().nodes.get(h.viewId))) return null;
+  const id = h.viewId;
+  return {
+    prompt: 'Turn the view by (degrees anticlockwise; 90, -90, 180)', want: 'none',
+    scalar: async (a: number) => { await turnBy(id, a); cadLog('View turned.'); return null; },
+  };
+}
+
 export function planStart(): Step | null {
+  const turning = elementViewStep();
+  if (turning) return turning;
   const id = planId();
   if (!id) return null;
   const toUcs = () => {

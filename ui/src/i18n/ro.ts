@@ -24,6 +24,17 @@ export const RO: Record<string, string> = {
   "Hide the marker in every view": "Ascunde marcatorul în toate vederile",
   "Show the marker in every view": "Arată marcatorul în toate vederile",
   "Marker shown in": "Marcator arătat în",
+  // A shop drawing's view turned on the paper (in-app report 244, decision 1630).
+  "Turn view": "Întoarce vederea",
+  "Turn view 90° anticlockwise": "Întoarce vederea 90° în sens antiorar",
+  "Turn view 90° clockwise": "Întoarce vederea 90° în sens orar",
+  "Turn view 180°": "Întoarce vederea 180°",
+  "Turn view by an angle…": "Întoarce vederea cu un unghi…",
+  "View not turned": "Vedere neîntoarsă",
+  "Turn (° anticlockwise)": "Întoarcere (° în sens antiorar)",
+  "Turn view: turn this shop drawing view on screen and on its sheet": "Întoarce vederea: întoarce această vedere de atelier pe ecran și pe planșa ei",
+  "Turn the view by (degrees anticlockwise; 90, -90, 180)": "Întoarce vederea cu (grade în sens antiorar; 90, -90, 180)",
+  "View turned.": "Vederea a fost întoarsă.",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
   // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Listă de piese",

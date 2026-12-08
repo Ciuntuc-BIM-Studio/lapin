@@ -46,6 +46,14 @@ The choices start from the rule, so most of the time you can click **Create** at
 
 The views are ordinary views on an ordinary sheet: move them, change their scale, edit the title block. The views **show only their element**: the rest of the model is not drawn behind it.
 
+### Turn a view
+
+A view of the part (not the iso) can be turned on the paper, for instance to stand a long member upright. Open the view and click the turning arrow in its bar, or right-click the view on the sheet, and choose **Turn view 90° anticlockwise**, **Turn view 90° clockwise**, **Turn view 180°** or **Turn view by an angle…**; **View not turned** puts it back. With the view open, the **PLAN** command asks for the angle too. The view turns on screen, on the sheet, in the PDF and the DXF, its dimensions with it, and the sheet is laid out again round it. The turn is kept when you update the drawing.
+
+### Section markers
+
+The sections a drawing makes are marked only in the drawing's own views, never on the project's plans. To show one elsewhere, select it and set **Marker shown in** to **all** in its properties.
+
 ## Steel members: holes, copes and cut ends
 
 A steel member (a member, or a steel beam or column) is drawn by the **Steel member** rule: its front and top views, an iso, and its **features** dimensioned. A steel plate is drawn by the **Steel plate** rule: its face and its edge.

@@ -24,6 +24,17 @@ export const EL: Record<string, string> = {
   "Hide the marker in every view": "Απόκρυψη του δείκτη σε όλες τις όψεις",
   "Show the marker in every view": "Εμφάνιση του δείκτη σε όλες τις όψεις",
   "Marker shown in": "Δείκτης εμφανίζεται σε",
+  // A shop drawing's view turned on the paper (in-app report 244, decision 1630).
+  "Turn view": "Περιστροφή όψης",
+  "Turn view 90° anticlockwise": "Περιστροφή όψης 90° αριστερόστροφα",
+  "Turn view 90° clockwise": "Περιστροφή όψης 90° δεξιόστροφα",
+  "Turn view 180°": "Περιστροφή όψης 180°",
+  "Turn view by an angle…": "Περιστροφή όψης κατά γωνία…",
+  "View not turned": "Όψη χωρίς περιστροφή",
+  "Turn (° anticlockwise)": "Περιστροφή (° αριστερόστροφα)",
+  "Turn view: turn this shop drawing view on screen and on its sheet": "Περιστροφή όψης: περιστρέψτε αυτή την όψη κατασκευαστικού σχεδίου στην οθόνη και στο φύλλο της",
+  "Turn the view by (degrees anticlockwise; 90, -90, 180)": "Περιστροφή όψης κατά (μοίρες αριστερόστροφα· 90, -90, 180)",
+  "View turned.": "Η όψη περιστράφηκε.",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
   // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Λίστα τεμαχίων",

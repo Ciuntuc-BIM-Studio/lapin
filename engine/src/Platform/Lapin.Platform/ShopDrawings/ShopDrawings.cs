@@ -147,7 +147,8 @@ public static class ShopDrawings
     /// (prefer <c>scale</c>: the scale first, then the next paper). The orthographic views round the front by the projection
     /// method, the sections in a row under them, the iso at the top right, the part's data over the title block.
     /// </summary>
-    public static Arrangement Arrange(IModelView m, Entity sheetProto, ElementFrame f, Options o, IReadOnlyList<string> papers, int dataRows, Func<string, string>? titles = null)
+    public static Arrangement Arrange(IModelView m, Entity sheetProto, ElementFrame f, Options o, IReadOnlyList<string> papers, int dataRows, Func<string, string>? titles = null,
+        Func<string, double>? turns = null)
     {
         var size = Math.Max(f.Length, Math.Max(f.Width, f.Height));
         // Auto: the part about 110 mm long, its features' dimensions about 250 mm, so they read.
@@ -161,14 +162,14 @@ public static class ShopDrawings
         {
             foreach (var p in paperList)
                 foreach (var s in scales)
-                    if (Try(m, sheetProto, f, o, p, s, dataRows, titles, out last)) return last!;
+                    if (Try(m, sheetProto, f, o, p, s, dataRows, titles, turns, out last)) return last!;
         }
         else
         {
             // A scale asked for is kept while some paper holds it; only then does it go down the series.
             foreach (var s in scales)
                 foreach (var p in paperList)
-                    if (Try(m, sheetProto, f, o, p, s, dataRows, titles, out last)) return last!;
+                    if (Try(m, sheetProto, f, o, p, s, dataRows, titles, turns, out last)) return last!;
         }
         return last! with { Fits = false };
     }
@@ -196,8 +197,10 @@ public static class ShopDrawings
     /// tiny view's its own (the next of the shop series that draws it about <see cref="Detail"/> mm, never smaller than the drawing's);
     /// the iso's half the drawing's.
     /// </summary>
-    static List<Item> Items(ElementFrame f, Options o, double scale, Func<string, string>? titles)
+    static List<Item> Items(ElementFrame f, Options o, double scale, Func<string, string>? titles, Func<string, double>? turns)
     {
+        // A view turned on the paper (decision 1630) takes the room of its turned drawing.
+        double Turn(string key) => turns?.Invoke(key) ?? 0;
         var dims = o.Dims != "none";
         var items = new List<Item>();
         double TitleW(string key, double sc) => titles?.Invoke(key) is { } t
@@ -205,21 +208,21 @@ public static class ShopDrawings
         double Own(double w, double h) => Math.Min(scale, ElementViews.AutoScale(Math.Max(w, h), Detail));
         foreach (var v in o.Views)
         {
-            var (w, h) = ElementViews.Size(f, v);
+            var (w, h) = ElementViews.Size(f, v, Turn(v));
             var sc = Math.Max(w, h) * 1000 / scale < Tiny ? Own(w, h) : scale;
             items.Add(new Item(v, v, null, false, w, h, sc, dims, TitleW(v, sc), o.Dims == "features"));
         }
         for (var i = 0; i < o.Sections.Count; i++)
         {
             var (role, station) = o.Sections[i];
-            var (w, h) = ElementViews.Size(f, role);
             var key = $"{role}#{i}";
+            var (w, h) = ElementViews.Size(f, role, Turn(key));
             var sc = Own(w, h);
             items.Add(new Item(key, role, station, false, w, h, sc, dims, TitleW(key, sc)));
         }
         foreach (var (key, station) in o.FeatureSections)
         {
-            var (w, h) = ElementViews.Size(f, "section:x");
+            var (w, h) = ElementViews.Size(f, "section:x", Turn($"feature:{key}"));
             var sc = Own(w, h);
             items.Add(new Item($"feature:{key}", "section:x", station, false, w, h, sc, dims, TitleW($"feature:{key}", sc)));
         }
@@ -227,7 +230,7 @@ public static class ShopDrawings
         return items;
     }
 
-    static bool Try(IModelView m, Entity sheetProto, ElementFrame f, Options o, string paper, double scale, int dataRows, Func<string, string>? titles, out Arrangement? result)
+    static bool Try(IModelView m, Entity sheetProto, ElementFrame f, Options o, string paper, double scale, int dataRows, Func<string, string>? titles, Func<string, double>? turns, out Arrangement? result)
     {
         var (pw, ph) = Sheets.Papers[paper];
         var (W, H) = pw >= ph ? (pw, ph) : (ph, pw);
@@ -241,7 +244,7 @@ public static class ShopDrawings
         // The title block and the part's data over its right end: nothing goes on them.
         var dataW = Math.Min(DataWidth, bx1 - bx0);
         (double X0, double Y0, double X1, double Y1)[] reserved = [(bx0, by0, bx1, by1), (bx1 - dataW, by0 - dataH - 3, bx1, by0)];
-        var items = Items(f, o, scale, titles);
+        var items = Items(f, o, scale, titles, turns);
         var grid = items.Where(i => !i.Iso && !i.Role.StartsWith("section:", StringComparison.Ordinal)).ToList();
         var sections = items.Where(i => i.Role.StartsWith("section:", StringComparison.Ordinal)).ToList();
         var iso = items.FirstOrDefault(i => i.Iso);
@@ -390,7 +393,9 @@ public static class ShopDrawings
         names[ElementViews.Iso] = $"{e.Name} · {ElementViews.Title(ElementViews.Iso)}";
         foreach (var key in names.Keys.ToList())
             if ((string?)keptViews[key] is { } kid && m.Get(kid) is { Class: Views.Class } kv) names[key] = kv.Name;
-        var arr = Arrange(m, sheetProto, layout, opts, rule.PaperList, rows, key => names.GetValueOrDefault(key, key));
+        // Each kept view's turn on the paper (decision 1630), so the layout makes room for it turned.
+        double TurnOfKey(string key) => (string?)keptViews[key] is { } tid && m.Get(tid) is { Class: Views.Class } tv ? ElementViews.TurnOf(tv) : 0;
+        var arr = Arrange(m, sheetProto, layout, opts, rule.PaperList, rows, key => names.GetValueOrDefault(key, key), TurnOfKey);
         var views = new List<Entity>();
         var byKey = new JsonObject();
         foreach (var slot in arr.Slots)
@@ -406,11 +411,19 @@ public static class ShopDrawings
                 // Kept: the user's own settings (hidden elements, graphics, crop, line edits, a name of their own) stay; the role's fields are set again.
                 var attrs = had.CloneAttrs();
                 foreach (var key in new[] { "kind", ElementViews.Key, "scale", "discipline", "shopDrawing" }) attrs[key] = fresh[key]?.DeepClone();
+                // Its turn on the paper (decision 1630) is the user's: it stays.
+                if (ElementViews.TurnValue(ElementViews.TurnOf(had)) is { } turn && attrs[ElementViews.Key] is JsonObject keptOf) keptOf[ElementViews.TurnKey] = turn;
                 if (fresh["hiddenLines"] != null && attrs["hiddenLines"] == null) attrs["hiddenLines"] = fresh["hiddenLines"]!.DeepClone();
                 if (attrs["styleOverrides"] == null) attrs["styleOverrides"] = fresh["styleOverrides"]!.DeepClone();
                 views.Add(had.With(attrs: attrs));
             }
-            else views.Add(new Entity(newId(), Views.Class, names[slot.Key], fresh));
+            else
+            {
+                // A new section of the drawing marks itself only in the drawing's own views, never on the project's plans (in-app
+                // report 244, decision 1631); "Marker shown in" on it says otherwise.
+                if ((string?)fresh["kind"] == "section") fresh[SectionMarkers.ShownInKey] = "views";
+                views.Add(new Entity(newId(), Views.Class, names[slot.Key], fresh));
+            }
             byKey[slot.Key] = views[^1].Id;
         }
         var gone = keptViews.Where(kv => !byKey.ContainsKey(kv.Key) && (string?)kv.Value is { } id && m.Get(id) != null).Select(kv => (string)kv.Value!).ToList();
@@ -437,8 +450,10 @@ public static class ShopDrawings
             var k = 1000 / slot.Scale;
             var (bx, by) = ((slot.X0 + slot.X1) / 2, (slot.Y0 + slot.Y1) / 2);
             var center = new Vec2((bx - slot.Cx) / k, -(by - slot.Cy) / k);
-            var vpId = oldVps.FirstOrDefault(x => x.ViewId == v.Id)?.Id ?? newId();
-            vps.Add(new SheetViewport(vpId, v.Id, Math.Round(bx, 3), Math.Round(by, 3), Math.Round(slot.X1 - slot.X0, 3), Math.Round(slot.Y1 - slot.Y0, 3), new Vec2(Math.Round(center.X, 6), Math.Round(center.Y, 6))));
+            var old = oldVps.FirstOrDefault(x => x.ViewId == v.Id);
+            var placed = new SheetViewport(old?.Id ?? newId(), v.Id, Math.Round(bx, 3), Math.Round(by, 3), Math.Round(slot.X1 - slot.X0, 3), Math.Round(slot.Y1 - slot.Y0, 3), new Vec2(Math.Round(center.X, 6), Math.Round(center.Y, 6)));
+            // Its title as the user left it (moved, turned or hidden: decisions 1571, 1632) stays when the sheet is laid out again.
+            vps.Add(old != null ? placed with { Title = old.Title } : placed);
         }
         // The part's data over the title block.
         var dataVp = oldVps.FirstOrDefault(x => x.ViewId == drawingId)?.Id ?? newId();
@@ -512,6 +527,28 @@ public static class ShopDrawings
             var d = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Class } x ? x : throw new CommandException("There is no such drawing.");
             var e = ctx.Model.Get(d.Str("element") ?? "") ?? throw new CommandException("The drawing's element is gone.");
             return Result(Apply(ctx, e, a, d));
+        });
+
+        // An element view turned on the paper (in-app report 244, decision 1630): {viewId, angle: ° anticlockwise (0 or null: not
+        // turned)} or {viewId, by: ° added to its turn}. Its drawing turns on screen, on its sheet, in the PDF and the DXF; a shop
+        // drawing's view lays its sheet out again round the turned view, in the same step. The iso is not turned.
+        r.Command("elementView.turn", "Turn view", (ctx, a) =>
+        {
+            var view = ctx.Model.Get((string?)a["viewId"] ?? "") is { Class: Views.Class } v && ElementViews.Is(v) ? v : throw new CommandException("Only a shop drawing's view (an element view) is turned this way; a plan turns with Rotate view.");
+            if (ElementViews.RoleOf(view) == ElementViews.Iso) throw new CommandException("The iso is not turned: it looks at the part from its corner.");
+            Pins.Refuse([view]);
+            double angle;
+            if (Json.Number(a["by"]) is { } by && double.IsFinite(by)) angle = ElementViews.TurnOf(view) + by;
+            else if (a["angle"] is null) angle = 0;
+            else angle = Json.Number(a["angle"]) is { } an && double.IsFinite(an) ? an : throw new CommandException("A view's turn is an angle in degrees.");
+            var attrs = view.CloneAttrs();
+            var of = (JsonObject)attrs[ElementViews.Key]!;
+            if (ElementViews.TurnValue(angle) is { } t) of[ElementViews.TurnKey] = t; else of.Remove(ElementViews.TurnKey);
+            ctx.Replace(view.With(attrs: attrs));
+            // Its drawing's sheet laid out again, the turned view given the room it now takes.
+            if (ctx.Model.Get(view.Str("shopDrawing") ?? "") is { Class: Class } d && ctx.Model.Get(d.Str("element") ?? "") is { } e)
+                Apply(ctx, e, new JsonObject(), d);
+            return new JsonObject { ["turn"] = ElementViews.TurnOf(ctx.Model.Get(view.Id)!) };
         });
 
         // A part's derived dimension string moved (decision 582): {viewId, key (its partDim key: overall:x, holes:chain…), by: [dx, dy] (drawing m)}

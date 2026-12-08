@@ -24,6 +24,17 @@ export const SV: Record<string, string> = {
   "Hide the marker in every view": "Dölj markören i alla vyer",
   "Show the marker in every view": "Visa markören i alla vyer",
   "Marker shown in": "Markör visad i",
+  // A shop drawing's view turned on the paper (in-app report 244, decision 1630).
+  "Turn view": "Vrid vy",
+  "Turn view 90° anticlockwise": "Vrid vyn 90° moturs",
+  "Turn view 90° clockwise": "Vrid vyn 90° medurs",
+  "Turn view 180°": "Vrid vyn 180°",
+  "Turn view by an angle…": "Vrid vyn en vinkel…",
+  "View not turned": "Vyn inte vriden",
+  "Turn (° anticlockwise)": "Vridning (° moturs)",
+  "Turn view: turn this shop drawing view on screen and on its sheet": "Vrid vy: vrid denna verkstadsvy på skärmen och på dess ritningsblad",
+  "Turn the view by (degrees anticlockwise; 90, -90, 180)": "Vrid vyn med (grader moturs; 90, -90, 180)",
+  "View turned.": "Vyn vriden.",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
   // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Detaljlista",

@@ -15,7 +15,8 @@ namespace Lapin.Platform;
 /// its own marker shows (in-app report 244, decision 1571: one made for a shop drawing marked on every plan, hidden one plan
 /// at a time): <c>markShownIn</c> "all" (absent: every view, as always), "views" (only the views in <c>markViews</c>; a level's
 /// default plan <c>plan:&lt;storey&gt;</c> there stands for that level's floor plan, saved or not) or "none"; each view's own
-/// hiding still applies.
+/// hiding still applies. A section a shop drawing makes starts at "views" (decision 1631), its drawing's own views counting as
+/// listed, so it never marks the project's plans unless the user says so.
 /// </summary>
 public static class SectionMarkers
 {
@@ -34,7 +35,9 @@ public static class SectionMarkers
     {
         "none" => false,
         "views" => MarkViews(section) is var only && (only.Contains(view.Id)
-            || view.Str("storeyId") is { } sid && only.Contains(StoreyPlans.Prefix + sid) && StoreyPlans.Of(m, sid)?.Id == view.Id),
+            || view.Str("storeyId") is { } sid && only.Contains(StoreyPlans.Prefix + sid) && StoreyPlans.Of(m, sid)?.Id == view.Id
+            // A shop drawing's section (decision 1631): the drawing's own views count as listed.
+            || section.Str("shopDrawing") is { Length: > 0 } sd && view.Str("shopDrawing") == sd),
         _ => true,
     };
 

@@ -26,6 +26,17 @@ export const DE: Record<string, string> = {
   "Hide the marker in every view": "Markierung in allen Ansichten ausblenden",
   "Show the marker in every view": "Markierung in allen Ansichten zeigen",
   "Marker shown in": "Markierung gezeigt in",
+  // A shop drawing's view turned on the paper (in-app report 244, decision 1630).
+  "Turn view": "Ansicht drehen",
+  "Turn view 90° anticlockwise": "Ansicht um 90° gegen den Uhrzeigersinn drehen",
+  "Turn view 90° clockwise": "Ansicht um 90° im Uhrzeigersinn drehen",
+  "Turn view 180°": "Ansicht um 180° drehen",
+  "Turn view by an angle…": "Ansicht um einen Winkel drehen…",
+  "View not turned": "Ansicht nicht gedreht",
+  "Turn (° anticlockwise)": "Drehung (° gegen den Uhrzeigersinn)",
+  "Turn view: turn this shop drawing view on screen and on its sheet": "Ansicht drehen: diese Werkstattansicht auf dem Bildschirm und auf ihrem Plan drehen",
+  "Turn the view by (degrees anticlockwise; 90, -90, 180)": "Ansicht drehen um (Grad gegen den Uhrzeigersinn; 90, -90, 180)",
+  "View turned.": "Ansicht gedreht.",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
   // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Stückliste",

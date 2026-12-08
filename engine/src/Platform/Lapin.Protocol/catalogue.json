@@ -549,6 +549,7 @@
     {"name":"element.trimOutline","module":"core","label":"Trim outline","args":[{"name":"id","type":"str"},{"name":"a","type":"list"},{"name":"b","type":"list"},{"name":"keep","type":"list"}]},
     {"name":"element.update","module":"core","label":"Change","args":[{"name":"attrs","type":"dict"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"elementView.create","module":"core","label":"Element view","args":[{"name":"element","type":"str"},{"name":"role","type":"str"}]},
+    {"name":"elementView.turn","module":"core","label":"Turn view","args":[{"name":"viewId","type":"str"},{"name":"by","type":"float"},{"name":"angle","type":"float"}]},
     {"name":"fields.importAliases","module":"core","label":"Import field aliases","args":[{"name":"text"},{"name":"aliases","type":"list"},{"name":"keep","type":"bool"},{"name":"choices","type":"dict"},{"name":"all","type":"str"}]},
     {"name":"fields.removeAlias","module":"core","label":"Remove field alias","args":[{"name":"name","type":"str"}]},
     {"name":"fields.setAlias","module":"core","label":"Field alias","args":[{"name":"name","type":"str"},{"name":"sources","type":"list"},{"name":"description","type":"str"},{"name":"rename","type":"str"}]},

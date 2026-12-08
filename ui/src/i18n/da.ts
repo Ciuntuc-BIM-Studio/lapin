@@ -26,6 +26,17 @@ export const DA: Record<string, string> = {
   "Hide the marker in every view": "Skjul markøren i alle visninger",
   "Show the marker in every view": "Vis markøren i alle visninger",
   "Marker shown in": "Markør vist i",
+  // A shop drawing's view turned on the paper (in-app report 244, decision 1630).
+  "Turn view": "Drej visning",
+  "Turn view 90° anticlockwise": "Drej visningen 90° mod uret",
+  "Turn view 90° clockwise": "Drej visningen 90° med uret",
+  "Turn view 180°": "Drej visningen 180°",
+  "Turn view by an angle…": "Drej visningen en vinkel…",
+  "View not turned": "Visning ikke drejet",
+  "Turn (° anticlockwise)": "Drejning (° mod uret)",
+  "Turn view: turn this shop drawing view on screen and on its sheet": "Drej visning: drej denne værkstedsvisning på skærmen og på dens ark",
+  "Turn the view by (degrees anticlockwise; 90, -90, 180)": "Drej visningen med (grader mod uret; 90, -90, 180)",
+  "View turned.": "Visningen er drejet.",
   // Woodworking: grain, part type, the part list, STEP by property (decision 1572).
   // Woodworking: grain, part type, the part list, STEP by property (decision 1573).
   "Part list": "Stykliste",
