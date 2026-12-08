@@ -94,7 +94,7 @@ The history of what was built, decision by decision, is in `docs/history.md`; th
 - Proposed (decisions 1660–1662): automatic dimensions on one line per side, room chains, dimension groups `docs/plan-dimension-chains.md`; plan regions (a part of a plan with its own view range) `docs/plan-plan-regions.md`; one host system, host snaps, EQ, a Host category `docs/plan-hosting.md`
 - Sections, site plans, rooms: `docs/sections.md`, `docs/site-plans.md`, `docs/rooms.md`, `docs/spec-site.md`
 - Escape routes (travel distances, dead ends, exit widths; proposed): `docs/plan-escape-routes.md`; wall type assembly data (built) and bridged layers in the U-value (proposed): `docs/plan-assembly-data.md`
-- Visibility / Graphics, point clouds: `docs/plan-visibility-graphics.md`
+- Visibility / Graphics, point clouds: `docs/plan-visibility-graphics.md`; native elements from scans and splats, guided by a local AI (proposed): `docs/plan-scan-to-bim.md`
 - Stairs, terrain, CAD drafting: `docs/spec-stairs.md`, `docs/spec-terrain.md`, `docs/spec-drafting-cad.md`
 - Rich text on views and sheets (in-place editing, runs, lists; proposed): `docs/plan-rich-text.md`
 - Studio (solids, sketches, thick solids): `docs/spec-studio.md`, `docs/plan-studio-editor.md`, `docs/plan-studio-sketch.md`, `docs/plan-studio-thick.md`, `docs/plan-3d-modelling.md`; parametric parts, sketch constraints, STEP and FreeCAD interop (proposed): `docs/plan-studio-parametric.md`; free-form surfaces, SubD and NURBS (ideas from a reference add-on, none built): `docs/plan-studio-freeform.md`
