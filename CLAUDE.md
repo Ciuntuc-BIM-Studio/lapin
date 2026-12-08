@@ -92,8 +92,10 @@ The history of what was built, decision by decision, is in `docs/history.md`; th
 - Walls, joins, layers, seams, view styles: `docs/view-styles.md`, `docs/plan-direct-editing.md`; curtain grids on horizontal and sloped planes (pergolas, louvres, skylights; proposed): `docs/plan-curtain-systems.md`
 - Doors, windows, views, sheets: `docs/plan-views-and-joinery.md`, `docs/plan-title-blocks.md`
 - Sections, site plans, rooms: `docs/sections.md`, `docs/site-plans.md`, `docs/rooms.md`, `docs/spec-site.md`
+- Escape routes (travel distances, dead ends, exit widths; proposed): `docs/plan-escape-routes.md`; wall type assembly data (built) and bridged layers in the U-value (proposed): `docs/plan-assembly-data.md`
 - Visibility / Graphics, point clouds: `docs/plan-visibility-graphics.md`
 - Stairs, terrain, CAD drafting: `docs/spec-stairs.md`, `docs/spec-terrain.md`, `docs/spec-drafting-cad.md`
+- Rich text on views and sheets (in-place editing, runs, lists; proposed): `docs/plan-rich-text.md`
 - Studio (solids, sketches, thick solids): `docs/spec-studio.md`, `docs/plan-studio-editor.md`, `docs/plan-studio-sketch.md`, `docs/plan-studio-thick.md`, `docs/plan-3d-modelling.md`; parametric parts, sketch constraints, STEP and FreeCAD interop (proposed): `docs/plan-studio-parametric.md`; free-form surfaces, SubD and NURBS (ideas from a reference add-on, none built): `docs/plan-studio-freeform.md`
 - Groups, components, links, versions: `docs/groups.md`, `docs/components.md`, `docs/links.md`, `docs/versions.md`
 - IFC (import, recognition, the fidelity gate, export): `docs/spec-ifc.md`, `docs/ifc-optimize.md`
