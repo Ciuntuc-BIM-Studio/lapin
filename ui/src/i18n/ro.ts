@@ -34,6 +34,17 @@ export const RO: Record<string, string> = {
   "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Text liber, de ex. barieră de vapori la interior, sd ≥ 100 m",
   "U-value, Rw, fire rating, vapour control and parameters of your own": "Valoare U, Rw, rezistență la foc, control al vaporilor și parametri proprii",
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Text liber. În extrase și în etichete ca {U-value}, {Rw}, {Fire rating}…; în IFC rezistența la foc și o valoare U care e număr sunt ale lui Pset_WallCommon, Rw e și AcousticRating al lui, restul e în Lapin_Wall.",
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "Peretele în fața casetei",
+  "A type is made from this style as you place the first one.": "Un tip se face din acest stil când îl pui pe primul.",
+  "Make the type now": "Fă tipul acum",
+  "Changes here go to the type: every sunshade of it follows.": "Schimbările de aici merg la tip: fiecare parasolar de acest tip urmează.",
+  "This sunshade": "Acest parasolar",
+  "Type's values": "Valorile tipului",
+  "Discard the unsaved changes to this type?": "Renunți la schimbările nesalvate ale acestui tip?",
+  "Changes not saved yet: Save type keeps them.": "Schimbări nesalvate încă: Salvează tipul le păstrează.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Peste baza peretelui sau pardoseala etajului; gol: 2,4 m pentru unul care iese din perete, altfel 0,9 m",
+  "The sunshade tools put this type down from now on": "Uneltele de parasolar pun de acum acest tip",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lamele mobile (jaluzea)",
   "Fixed louvre": "Lamele fixe",

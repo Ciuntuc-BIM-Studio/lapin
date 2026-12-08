@@ -36,6 +36,17 @@ export const IT: Record<string, string> = {
   "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Testo libero, es. barriera al vapore interna, sd ≥ 100 m",
   "U-value, Rw, fire rating, vapour control and parameters of your own": "Valore U, Rw, resistenza al fuoco, controllo del vapore e parametri propri",
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Testo libero. Negli abachi e nelle etichette come {U-value}, {Rw}, {Fire rating}…; in IFC la resistenza al fuoco e un valore U numerico sono di Pset_WallCommon, Rw è anche il suo AcousticRating, il resto è in Lapin_Wall.",
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "Muro davanti al cassonetto",
+  "A type is made from this style as you place the first one.": "Un tipo viene creato da questo stile quando si posiziona il primo.",
+  "Make the type now": "Crea il tipo ora",
+  "Changes here go to the type: every sunshade of it follows.": "Le modifiche qui vanno al tipo: ogni frangisole di questo tipo le segue.",
+  "This sunshade": "Questo frangisole",
+  "Type's values": "Valori del tipo",
+  "Discard the unsaved changes to this type?": "Scartare le modifiche non salvate a questo tipo?",
+  "Changes not saved yet: Save type keeps them.": "Modifiche non ancora salvate: Salva tipo le conserva.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Sopra la base del muro o il pavimento del piano; vuoto: 2,4 m per uno a sbalzo, altrimenti 0,9 m",
+  "The sunshade tools put this type down from now on": "Gli strumenti frangisole posizionano questo tipo d'ora in poi",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Gelosia (lamelle orientabili)",
   "Fixed louvre": "Lamelle fisse",

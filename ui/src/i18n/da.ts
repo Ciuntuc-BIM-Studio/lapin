@@ -36,6 +36,17 @@ export const DA: Record<string, string> = {
   "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Fritekst, f.eks. dampspærre indvendigt, sd ≥ 100 m",
   "U-value, Rw, fire rating, vapour control and parameters of your own": "U-værdi, Rw, brandmodstand, dampspærre og egne parametre",
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Fritekst. I skemaer og mærker som {U-value}, {Rw}, {Fire rating}…; i IFC hører brandmodstanden og en U-værdi, der er et tal, til Pset_WallCommon, Rw er også dens AcousticRating, resten ligger i Lapin_Wall.",
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "Væg foran kassen",
+  "A type is made from this style as you place the first one.": "En type laves ud fra denne stil, når du placerer den første.",
+  "Make the type now": "Lav typen nu",
+  "Changes here go to the type: every sunshade of it follows.": "Ændringer her går til typen: hver solafskærmning af typen følger.",
+  "This sunshade": "Denne solafskærmning",
+  "Type's values": "Typens værdier",
+  "Discard the unsaved changes to this type?": "Kassér de ikke-gemte ændringer af denne type?",
+  "Changes not saved yet: Save type keeps them.": "Ændringer ikke gemt endnu: Gem type beholder dem.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Over væggens fod eller etagens gulv; tom: 2,4 m for en udkragende, ellers 0,9 m",
+  "The sunshade tools put this type down from now on": "Solafskærmningsværktøjerne placerer denne type fra nu af",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lameller (jalousi)",
   "Fixed louvre": "Faste lameller",

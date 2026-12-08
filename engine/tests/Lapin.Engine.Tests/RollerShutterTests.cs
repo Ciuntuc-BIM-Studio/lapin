@@ -268,4 +268,87 @@ public sealed class RollerShutterTests
         // Every style of a shutter starts a type of the kind.
         Assert.Equal(3, Sunshades.Styles.Count(x => x.Kind == "shutter"));
     }
+
+    /// <summary>
+    /// A monoblock box set into the reveal (forum topic 388, decision 1624): the wall's outer layers run on in front of it over the
+    /// box's height, closing the recess (the render 20 mm, then 10 mm of the brick when the box sits 30 mm deep), in the body, the
+    /// outer face and the opening's solid; the wall left open in front of it when its type says so, or with no set-back.
+    /// </summary>
+    [Fact]
+    public void The_wall_runs_on_in_front_of_a_monoblock_box_set_into_the_reveal()
+    {
+        var f = new Fixture();
+        var type = (string)f.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "Rendered brick",
+            ["layers"] = new JsonArray(
+                new JsonObject { ["material"] = "Render", ["thickness"] = 0.02 },
+                new JsonObject { ["material"] = "Brick", ["thickness"] = 0.25, ["core"] = true },
+                new JsonObject { ["material"] = "Plaster", ["thickness"] = 0.015 }),
+        })!["id"]!;
+        var wall = f.Wall(0, 0, 6, 0, type);
+        var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 3 })!["id"]!;
+        var bands = Walls.Section(f.Model, f.Model.Get(wall)!);
+        var render = bands.Single(b => b.Name.Contains("Render", StringComparison.OrdinalIgnoreCase) || f.Model.Get(b.Material ?? "")?.Name == "Render");
+        var renderOnMax = render.To >= bands.Max(b => b.To) - 1e-9;
+
+        var shutter = Shutter(f, window, new JsonObject { ["inset"] = 0.03 });
+        // The shutter on the rendered face.
+        if (renderOnMax != Placed(f, window).Cover!.Value.OnMax) f.Run("element.update", new JsonObject { ["ids"] = new JsonArray(shutter), ["attrs"] = new JsonObject { ["flip"] = true } });
+        var p = Placed(f, window);
+        var cover = p.Cover!.Value;
+        Assert.Equal(renderOnMax, cover.OnMax);
+        var bh = Sunshades.SpecOf(f.Model, f.Model.Get(shutter)!).Num("boxHeight");
+        Assert.Equal(bh, cover.BoxHeight, 9);
+        Assert.Equal(0.03, cover.Depth, 9);
+        Assert.Equal(p.Sill + p.Height - bh, p.ThroughTop, 9);
+
+        double Volume(string material) => f.Session.Geometry(wall)!.Parts
+            .Where(x => x.Name.Contains(material, StringComparison.OrdinalIgnoreCase) || f.Model.Get(x.Material ?? "")?.Name == material).Sum(x => Measure.Volume(x.Solid));
+        var closed = (Render: Volume("Render"), Brick: Volume("Brick"));
+        var face = ElementFaces.Of((IServices)f.Session.Catalog, f.Model.Get(wall)!, f.Model).Single(x => x.Role == (renderOnMax ? "Face.Left" : "Face.Right"));
+        var other = ElementFaces.Of((IServices)f.Session.Catalog, f.Model.Get(wall)!, f.Model).Single(x => x.Role == (renderOnMax ? "Face.Right" : "Face.Left"));
+        var z0 = Spatial.Base(f.Model, f.Model.Get(wall)!);
+        // The outer face's hole stops under the box; the inner face's goes up over it.
+        Assert.Equal(z0 + p.ThroughTop, face.Holes!.Single().Max(q => q.Z), 6);
+        Assert.Equal(z0 + p.Sill + p.Height, other.Holes!.Single().Max(q => q.Z), 6);
+        // The opening's solid (what IFC writes) is one stepped body: the box's height behind the covering.
+        var cutter = Openings.CutterIn(f.Model, f.Model.Get(wall)!, p)!;
+        var frame = Openings.FrameOf(f.Model, f.Model.Get(wall)!, p.Along);
+        var through = frame.YMax - frame.YMin + 0.1;
+        Assert.Equal(p.Width * ((p.Height - bh) * through + bh * (through - 0.05 - 0.03)), Measure.Volume(cutter), 6);
+
+        // Its type leaves the wall open in front: the render and the brick lose the box's height across that depth.
+        SetType(f, shutter, new JsonObject { ["wallInFront"] = false });
+        Assert.Null(Placed(f, window).Cover);
+        var open = (Render: Volume("Render"), Brick: Volume("Brick"));
+        Assert.True(closed.Render - open.Render > 1e-6, $"the render runs in front: {closed.Render} > {open.Render}");
+        Assert.True(closed.Brick - open.Brick > 1e-6, $"10 mm of the brick runs in front: {closed.Brick} > {open.Brick}");
+        Assert.True(closed.Render - open.Render <= p.Width * bh * 0.02 + 1e-6);
+        // 10 mm of the brick over the box's height, less the slot the window's reveal finish takes under the covering (it wraps the soffit).
+        Assert.InRange(closed.Brick - open.Brick, p.Width * (bh - 0.05) * 0.01, p.Width * bh * 0.01 + 1e-6);
+
+        // Set flush with the face: nothing in front of it.
+        SetType(f, shutter, new JsonObject { ["wallInFront"] = true, ["inset"] = 0 });
+        Assert.Null(Placed(f, window).Cover);
+        // Back to 30 mm: the same body again.
+        SetType(f, shutter, new JsonObject { ["inset"] = 0.03 });
+        Assert.Equal(closed.Brick, Volume("Brick"), 9);
+        Assert.Equal(closed.Render, Volume("Render"), 9);
+    }
+
+    /// <summary>A sunshade's own projection and state set before it is placed (GitHub #198, decision 1621) come with it; out of range, refused.</summary>
+    [Fact]
+    public void A_sunshade_takes_its_own_values_when_it_is_placed()
+    {
+        var (f, _, window) = Setup();
+        var type = (string)f.Run("architecture.createSunshadeType", new JsonObject { ["kind"] = "shutter" })!["id"]!;
+        var id = On(f, window, new JsonObject { ["typeId"] = type, ["lowered"] = 0.75, ["projection"] = 0.4, ["flip"] = true });
+        var e = f.Model.Get(id)!;
+        Assert.Equal(0.75, e.Num("lowered"), 9);
+        Assert.Equal(0.4, e.Num("projection"), 9);
+        Assert.True(e.Bool("flip"));
+        Assert.Equal(0.75, Sunshades.Lowered(e, Sunshades.SpecOf(f.Model, e)), 9);
+        Assert.ThrowsAny<Exception>(() => On(f, window, new JsonObject { ["typeId"] = type, ["lowered"] = 2 }));
+    }
 }

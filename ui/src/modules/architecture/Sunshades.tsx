@@ -10,16 +10,18 @@
 
 import { confirmAction, promptText } from '../../shell/prompts';
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, Pencil, Plus, Save, Settings2, Sun, Table2, Trash2, Umbrella, X } from 'lucide-react';
+import { Pencil, Plus, Save, Settings2, Sun, Table2, Trash2, Umbrella, X } from 'lucide-react';
 import { create } from 'zustand';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
-import { relatedOf, relatingOf } from '../../engine/model';
-import type { Grip, ToolDef, Vec2 } from '../../platform/module';
+import { ofClass, relatedOf, relatingOf } from '../../engine/model';
+import type { Grip, ToolDef, TypedTool, Vec2 } from '../../platform/module';
 import { LengthField, NumberField } from '../../shell/cells';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { deleteType } from '../core/deleteType';
+import { SaveTypeToLibrary } from '../core/SaveTypeToLibrary';
+import { TypeListActions, endsOf } from '../../shell/TypeListActions';
 import { t } from '../../i18n';
 import { Strokes, type Drawing } from './JoineryDialog';
 import { sameKind } from '../../shell/params';
@@ -51,14 +53,22 @@ export function shown(p: ShadeParam, spec: Spec, k: ShadeKind | undefined): bool
   return Object.entries(p.showIf).every(([key, values]) => values.includes(String(valueOf(spec, k, key) ?? '')));
 }
 
-/** What the tools put down: a type, or a style a type is made from. */
-export const useShadePrefs = create<{ typeId: string | null; style: string }>(() => ({ typeId: null, style: 'concrete-canopy' }));
+/**
+ * What the tools put down: a type, or a style a type is made from; and the new sunshade's own values, set in Properties before
+ * it is placed (GitHub #198): on the other face, its own projection and state (null: its type's), its height along a facade.
+ */
+export const useShadePrefs = create<{ typeId: string | null; style: string; flip: boolean; projection: number | null; lowered: number | null; z: number | null }>(() => ({
+  typeId: null, style: 'concrete-canopy', flip: false, projection: null, lowered: null, z: null,
+}));
 /** The types dialog's selection, set from outside (a sunshade's Edit type…). */
 const useShadeDialog = create<{ typeId: string | null }>(() => ({ typeId: null }));
 
-function typeArgs(): Record<string, unknown> {
-  const { typeId, style } = useShadePrefs.getState();
-  return typeId && useSession.getState().nodes.has(typeId) ? { typeId } : { style };
+function typeArgs(along = false): Record<string, unknown> {
+  const { typeId, style, flip, projection, lowered, z } = useShadePrefs.getState();
+  return {
+    ...(typeId && useSession.getState().nodes.has(typeId) ? { typeId } : { style }),
+    ...(flip ? { flip: true } : {}), ...(projection != null ? { projection } : {}), ...(lowered != null ? { lowered } : {}), ...(along && z != null ? { z } : {}),
+  };
 }
 
 /** After a sunshade is made from a style, its type is the one the tools put down from then on. */
@@ -74,7 +84,7 @@ function ShadeOptions() {
   const nodes = useSession((s) => s.nodes);
   const styles = (useSession((s) => s.info?.catalogs['architecture.sunshadeStyles']) as unknown as ShadeStyle[] | undefined) ?? [];
   const prefs = useShadePrefs();
-  const types = [...nodes.values()].filter((n) => n.type === SHADE_TYPE).sort((a, b) => a.name.localeCompare(b.name));
+  const types = ofClass({ nodes, relations: useSession.getState().relations }, SHADE_TYPE);
   const value = prefs.typeId && nodes.has(prefs.typeId) ? prefs.typeId : `style:${prefs.style}`;
   return (
     <span className="cad-layer on">
@@ -90,11 +100,81 @@ function ShadeOptions() {
   );
 }
 
+/**
+ * What a sunshade tool puts down, in Properties while it is on (GitHub #198), as a wall's or a floor's tool shows its type: the
+ * type (or a style one is made from), its parameters (the type's: every sunshade of it follows), the new sunshade's own values
+ * and the types' dialog.
+ */
+function NewSunshade({ along }: { along: boolean }) {
+  const nodes = useSession((s) => s.nodes);
+  const relations = useSession((s) => s.relations);
+  const kinds = useShadeKinds();
+  const prefs = useShadePrefs();
+  const type = prefs.typeId ? nodes.get(prefs.typeId) : undefined;
+  const styles = (useSession((s) => s.info?.catalogs['architecture.sunshadeStyles']) as unknown as ShadeStyle[] | undefined) ?? [];
+  const style = styles.find((x) => x.id === prefs.style);
+  const spec: Spec = type ? specOf(type) : (style?.spec as Spec | undefined) ?? {};
+  const kind = kinds.find((k) => k.key === (spec.kind ?? style?.kind)) ?? kinds[0];
+  const update = (patch: Spec) => type && void execute('architecture.updateSunshadeType', { id: type.id, spec: patch });
+  const makeType = async () => {
+    const r = (await execute('architecture.createSunshadeType', { style: prefs.style })) as { id?: string } | null;
+    if (r?.id) useShadePrefs.setState({ typeId: r.id });
+  };
+  const projects = !!kind && (kind.over || kind.params.some((p) => p.key === 'projection'));
+  const lowers = !!kind?.params.some((p) => p.key === 'lowered');
+  return (
+    <div className="pad new-element" data-field="new-sunshade">
+      <label className="field-line"><span className="eyebrow">Type</span><ShadeOptions /></label>
+      {kind && <p className="small"><span>{kind.label}</span>{type && <span className="muted"> · <span>Elements of this type:</span> {relatedOf({ nodes, relations }, type.id, 'IfcRelDefinesByType').length}</span>}</p>}
+      {!type && <>
+        <p className="muted small">A type is made from this style as you place the first one.</p>
+        <button type="button" className="btn small" data-action="sunshade-make-type" onClick={() => void makeType()}><Plus size={13} /> Make the type now</button>
+      </>}
+      {type && kind && <>
+        <p className="muted small">Changes here go to the type: every sunshade of it follows.</p>
+        {kind.params.filter((p) => shown(p, spec, kind)).map((p) => (
+          <label key={p.key} className="field-line" data-param={p.key}><span className="eyebrow">{p.label}</span>
+            <ParamField p={p} value={valueOf(spec, kind, p.key)} onCommit={(v) => update({ [p.key]: v })} />
+          </label>
+        ))}
+      </>}
+      <p className="eyebrow">This sunshade</p>
+      <dl className="fields" data-testid="new-sunshade-own">
+        <dt>On the other face</dt><dd><input type="checkbox" data-field="new-sunshade-flip" checked={prefs.flip} onChange={(e) => useShadePrefs.setState({ flip: e.target.checked })} /></dd>
+        {projects && <>
+          <dt title="Its own projection; empty: its type's">Projection</dt>
+          <dd><LengthField testId="new-sunshade-projection" metres={prefs.projection ?? Number(valueOf(spec, kind, 'projection') ?? 0.5)} min={0.05} max={8}
+            onCommit={(v) => useShadePrefs.setState({ projection: v && v > 0 ? v : null })} /></dd>
+        </>}
+        {lowers && <>
+          <dt title="0 up (open), 1 down (closed), between: partly lowered; empty: its type's">Lowered</dt>
+          <dd><NumberField testId="new-sunshade-lowered" value={prefs.lowered ?? Number(valueOf(spec, kind, 'lowered') ?? 1)} min={0} max={1} onCommit={(v) => useShadePrefs.setState({ lowered: v ?? null })} /></dd>
+        </>}
+        {along && <>
+          <dt title="Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m">Height</dt>
+          <dd><LengthField testId="new-sunshade-z" metres={prefs.z ?? (kind?.over ? 2.4 : 0.9)} onCommit={(v) => useShadePrefs.setState({ z: v ?? null })} /></dd>
+        </>}
+      </dl>
+      {(prefs.projection != null || prefs.lowered != null || prefs.z != null) && (
+        <button type="button" className="btn small" data-action="new-sunshade-type-values" onClick={() => useShadePrefs.setState({ projection: null, lowered: null, z: null })}>Type's values</button>
+      )}
+      <button type="button" className="btn small" onClick={() => editShadeType(type?.id)}><Settings2 size={13} /> Edit types…</button>
+    </div>
+  );
+}
+const NewSunshadeOn = () => <NewSunshade along={false} />;
+const NewSunshadeAlong = () => <NewSunshade along />;
+
+/** The sunshade tools' types, for a quick slot and the catalog (decision 260): the one the tools put down. */
+const shadeTyped: TypedTool = {
+  cls: SHADE_TYPE, get: () => useShadePrefs.getState().typeId, set: (id) => useShadePrefs.setState({ typeId: id }), dialog: 'sunshades',
+};
+
 /** A sunshade on a door or window: click it. */
 export const sunshade: ToolDef = {
   id: 'architecture.sunshade', label: 'Sunshade', icon: Umbrella, shortcut: 'SN',
   gesture: { kind: 'pick', types: ['IfcWindow', 'IfcDoor'] },
-  options: ShadeOptions,
+  options: ShadeOptions, properties: NewSunshadeOn, typed: shadeTyped,
   complete: async ({ entity }, ctx) => {
     if (!entity) return;
     const r = (await ctx.execute('architecture.addSunshade', { hostId: entity.id, ...typeArgs() })) as { id?: string } | null;
@@ -105,9 +185,9 @@ export const sunshade: ToolDef = {
 export const sunshadeAlong: ToolDef = {
   id: 'architecture.sunshadeAlong', label: 'Sunshade along a facade', icon: Umbrella,
   gesture: { kind: 'twoPoints' },
-  options: ShadeOptions,
+  options: ShadeOptions, properties: NewSunshadeAlong, typed: shadeTyped,
   complete: async ({ points: [a, b] }, ctx) => {
-    const r = (await ctx.execute('architecture.addSunshade', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...typeArgs() })) as { id?: string } | null;
+    const r = (await ctx.execute('architecture.addSunshade', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...typeArgs(true) })) as { id?: string } | null;
     await remember(r?.id);
   },
 };
@@ -165,6 +245,11 @@ function ShadePreview({ spec }: { spec: Spec }) {
   );
 }
 
+/**
+ * The sunshade types (GitHub #198: as Floor types is): the list, a type's kind and parameters edited beside the engine's preview,
+ * kept as a draft until Save type (one undo step; every sunshade of the type follows), Duplicate and its place in the list, Save
+ * as style…, Save to library, Delete type and Draw with it. Leaving a type, or the dialog, with changes not saved asks first.
+ */
 export function SunshadeTypesDialog() {
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
@@ -175,41 +260,55 @@ export function SunshadeTypesDialog() {
   const own = (project?.props.sunshadeStyles as ShadeStyle[] | undefined) ?? [];
   const selected = useShadeDialog((s) => s.typeId);
   const [newStyle, setNewStyle] = useState('concrete-canopy');
-  const types = useMemo(() => [...nodes.values()].filter((n) => n.type === SHADE_TYPE).sort((a, b) => a.name.localeCompare(b.name)), [nodes]);
+  const types = useMemo(() => ofClass({ nodes, relations }, SHADE_TYPE), [nodes, relations]);
   const type = types.find((x) => x.id === selected) ?? types[0];
-  const spec = specOf(type);
+  const saved = specOf(type);
+  // The type as it is being changed: its name and spec, loaded when another type is chosen (or this one saved), never on every diff.
+  const [draft, setDraft] = useState<{ id: string | null; name: string; spec: Spec }>({ id: null, name: '', spec: {} });
+  const savedKey = type ? `${type.id}|${type.name}|${JSON.stringify(saved)}` : '';
+  useEffect(() => {
+    setDraft(type ? { id: type.id, name: type.name, spec: saved } : { id: null, name: '', spec: {} });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedKey]);
+  const spec = draft.id === type?.id ? draft.spec : saved;
+  const name = draft.id === type?.id ? draft.name : type?.name ?? '';
   const kind = kinds.find((k) => k.key === spec.kind) ?? kinds[0];
-  const select = (id: string) => useShadeDialog.setState({ typeId: id });
-  const update = (patch: Spec, name?: string) => type && void execute('architecture.updateSunshadeType', { id: type.id, ...(name ? { name } : {}), spec: patch });
-  const create = async () => {
-    const r = (await execute('architecture.createSunshadeType', { style: newStyle })) as { id?: string } | null;
-    if (r?.id) { select(r.id); useShadePrefs.setState({ typeId: r.id }); }
-  };
-  const duplicate = async () => {
+  const dirty = !!type && draft.id === type.id && (draft.name.trim() !== type.name || JSON.stringify(draft.spec) !== JSON.stringify(saved));
+  const leave = () => !dirty || confirmAction(t('Discard the unsaved changes to this type?'));
+  const select = (id: string) => { if (id !== type?.id && leave()) useShadeDialog.setState({ typeId: id }); };
+  // A field changed: into the draft; another kind starts from its defaults, as the engine does on saving.
+  const change = (patch: Spec) => setDraft((d) => ({ ...d, spec: patch.kind && patch.kind !== d.spec.kind ? { kind: patch.kind } : { ...d.spec, ...patch } }));
+  const save = async () => {
     if (!type) return;
-    const r = (await execute('architecture.duplicateSunshadeType', { id: type.id })) as { id?: string } | null;
-    if (r?.id) select(r.id);
+    const n = draft.name.trim();
+    await execute('architecture.updateSunshadeType', { id: type.id, ...(n && n !== type.name ? { name: n } : {}), spec: { ...spec, kind: kind.key } });
+  };
+  const create = async () => {
+    if (!leave()) return;
+    const r = (await execute('architecture.createSunshadeType', { style: newStyle })) as { id?: string } | null;
+    if (r?.id) { useShadeDialog.setState({ typeId: r.id }); useShadePrefs.setState({ typeId: r.id }); }
   };
   const saveStyle = async () => {
     if (!type) return;
-    const name = promptText(t('Name of the sunshade style'), type.name);
-    if (!name?.trim()) return;
-    const r = await execute('architecture.saveSunshadeStyle', { typeId: type.id, name });
+    const styleName = promptText(t('Name of the sunshade style'), type.name);
+    if (!styleName?.trim()) return;
+    const r = await execute('architecture.saveSunshadeStyle', { typeId: type.id, name: styleName });
     if (r) notify(t('Saved as a style of the project.'));
   };
+  const close = () => { if (leave()) useUi.setState({ dialog: null }); };
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Sunshade types">
       <div className="dialog wide" data-dialog="sunshade-types">
         <header className="dialog-head">
           <span className="panel-title">Sunshade types</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div>
             <div style={{ display: 'grid', gap: 6 }}>
               <select value={newStyle} data-field="sunshade-new-style" onChange={(e) => setNewStyle(e.target.value)}>
-                <optgroup label={t('Lapin')}>{styles.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</optgroup>
-                {own.length > 0 && <optgroup label={t('This project')}>{own.map((s) => <option key={s.id} value={s.id} data-no-i18n>{s.label}</option>)}</optgroup>}
+                <optgroup label={t('Lapin')}>{styles.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</optgroup>
+                {own.length > 0 && <optgroup label={t('This project')}>{own.map((x) => <option key={x.id} value={x.id} data-no-i18n>{x.label}</option>)}</optgroup>}
               </select>
               <button type="button" className="btn small" data-action="sunshade-new-type" onClick={() => void create()}><Plus size={13} /> New type</button>
             </div>
@@ -218,7 +317,6 @@ export function SunshadeTypesDialog() {
                 <li key={x.id} className={`tree-item${x.id === type?.id ? ' on' : ''}`} data-sunshade-type={x.name} onClick={() => select(x.id)}>
                   <span data-no-i18n>{x.name}</span>
                   <span className="muted small" data-no-i18n> · {relatedOf({ nodes, relations }, x.id, 'IfcRelDefinesByType').length}</span>
-                  <button type="button" className="icon mini" title="Delete the type (refused while sunshades use it)" onClick={(e) => { e.stopPropagation(); void deleteType(x.id); }}><Trash2 size={11} /></button>
                 </li>
               ))}
             </ul>
@@ -226,11 +324,11 @@ export function SunshadeTypesDialog() {
             {own.length > 0 && <>
               <p className="eyebrow">The project's styles</p>
               <ul className="type-list compact">
-                {own.map((s) => (
-                  <li key={s.id} className="row" style={{ gap: 4 }}>
-                    <span className="grow small" data-no-i18n>{s.label}</span>
-                    <button type="button" className="icon mini" title="Rename" onClick={() => { const n = promptText(t('Name of the sunshade style'), s.label); if (n?.trim()) void execute('architecture.renameSunshadeStyle', { styleId: s.id, name: n }); }}><Pencil size={11} /></button>
-                    <button type="button" className="icon mini" title="Delete the style (the types made with it stay as they are)" onClick={() => { if (confirmAction(t('Delete this sunshade style?'))) void execute('architecture.deleteSunshadeStyle', { styleId: s.id }); }}><Trash2 size={11} /></button>
+                {own.map((x) => (
+                  <li key={x.id} className="row" style={{ gap: 4 }}>
+                    <span className="grow small" data-no-i18n>{x.label}</span>
+                    <button type="button" className="icon mini" title="Rename" onClick={() => { const n = promptText(t('Name of the sunshade style'), x.label); if (n?.trim()) void execute('architecture.renameSunshadeStyle', { styleId: x.id, name: n }); }}><Pencil size={11} /></button>
+                    <button type="button" className="icon mini" title="Delete the style (the types made with it stay as they are)" onClick={() => { if (confirmAction(t('Delete this sunshade style?'))) void execute('architecture.deleteSunshadeStyle', { styleId: x.id }); }}><Trash2 size={11} /></button>
                   </li>
                 ))}
               </ul>
@@ -240,24 +338,31 @@ export function SunshadeTypesDialog() {
             <div className="type-edit joinery-edit" data-testid="sunshade-type-edit">
               <div className="joinery-form">
                 <label className="field-line"><span className="eyebrow">Name</span>
-                  <input key={type.id + type.name} data-field="sunshade-type-name" defaultValue={type.name} onBlur={(e) => { const n = e.target.value.trim(); if (n && n !== type.name) update({}, n); }} /></label>
+                  <input data-field="sunshade-type-name" value={name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} /></label>
+                {/* Duplicate, and the type's place in the list of sunshade types (as every type dialog has them). */}
+                <TypeListActions id={type.id} onDuplicated={(id) => { if (leave()) useShadeDialog.setState({ typeId: id }); }} {...endsOf(types, type.id)} />
                 <label className="field-line"><span className="eyebrow">Kind</span>
-                  <select data-field="sunshade-kind" value={kind.key} onChange={(e) => update({ kind: e.target.value })}>
+                  <select data-field="sunshade-kind" value={kind.key} onChange={(e) => change({ kind: e.target.value })}>
                     {kinds.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
                   </select></label>
                 {kind.params.filter((p) => shown(p, spec, kind)).map((p) => (
                   <label key={p.key} className="field-line" data-param={p.key}><span className="eyebrow">{p.label}</span>
-                    <ParamField p={p} value={valueOf(spec, kind, p.key)} onCommit={(v) => update({ [p.key]: v })} />
+                    <ParamField p={p} value={valueOf(spec, kind, p.key)} onCommit={(v) => change({ [p.key]: v })} />
                   </label>
                 ))}
-                <div className="row wrap" style={{ gap: 6 }}>
-                  <button type="button" className="btn small" onClick={() => void duplicate()} title="A copy of this type, to change"><Copy size={13} /> Duplicate</button>
-                  <button type="button" className="btn small" data-action="sunshade-save-style" onClick={() => void saveStyle()} title="Keep this type's shape as a style of the project"><Save size={13} /> Save as style…</button>
-                </div>
               </div>
               <ShadePreview spec={{ ...kind.defaults, ...spec, kind: kind.key }} />
               <p className="muted small" data-no-i18n>IFC: IfcShadingDevice · {kind.predefined}{kind.objectType ? ` (${kind.objectType})` : ''}</p>
               <p className="muted small">Every sunshade of this type follows a change.</p>
+              <div className="row wrap" style={{ gap: 6 }}>
+                <button type="button" className="btn" data-action="sunshade-save-style" onClick={() => void saveStyle()} title="Keep this type's shape as a style of the project"><Save size={14} /> Save as style…</button>
+                <span className="grow" />
+                <SaveTypeToLibrary ids={[type.id]} />
+                <button type="button" className="btn" data-action="sunshade-delete-type" title="Delete the type (refused while sunshades use it)" onClick={() => void deleteType(type.id)}><Trash2 size={14} />Delete type</button>
+                <button type="button" className="btn" data-action="sunshade-draw-with" title="The sunshade tools put this type down from now on" onClick={() => useShadePrefs.setState({ typeId: type.id })}>Draw with it</button>
+                <button type="button" className="btn primary" data-action="sunshade-save-type" disabled={!dirty} onClick={() => void save()}>Save type</button>
+              </div>
+              {dirty && <p className="muted small" data-testid="sunshade-type-unsaved">Changes not saved yet: Save type keeps them.</p>}
               {error && <p className="error-text" role="alert">{error}</p>}
             </div>
           ) : <div className="type-edit" />}
@@ -275,7 +380,7 @@ export function SunshadeSection({ node }: { node: NodeDto }) {
   const type = relatingOf({ nodes, relations }, node.id, 'IfcRelDefinesByType') ?? undefined;
   const spec = specOf(type);
   const kind = kinds.find((k) => k.key === spec.kind);
-  const types = [...nodes.values()].filter((n) => n.type === SHADE_TYPE).sort((a, b) => a.name.localeCompare(b.name));
+  const types = ofClass({ nodes, relations: useSession.getState().relations }, SHADE_TYPE);
   const update = (attrs: Record<string, unknown>) => void execute('element.update', { ids: sameKind(node), attrs });
   const host = typeof node.props.host === 'string' ? nodes.get(node.props.host) : undefined;
   const wall = typeof node.props.wall === 'string' ? nodes.get(node.props.wall) : undefined;

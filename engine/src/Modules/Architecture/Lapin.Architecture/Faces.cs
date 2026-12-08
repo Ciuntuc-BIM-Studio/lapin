@@ -74,9 +74,13 @@ public sealed class ArchitectureFaces : IElementFaces
         var roofTop = WallTops.Profile(wall, new RoofTop.WallAxis(f.Start, dir, (f.End - f.Start).Length, z0, z1 - z0, f.YMax - f.YMin), m, services);
         Vec2 P(Vec2 at, double y) => at + left * y;
         // The openings through it, as holes in both faces.
-        var holes = Openings.PlacedOn(m, wall.Id).Select(o => (A: f.Start + dir * (o.Along - o.Width / 2), B: f.Start + dir * (o.Along + o.Width / 2), Z0: z0 + o.Sill, Z1: z0 + o.Sill + o.Height)).ToList();
+        // On the face in front of a monoblock box the wall covers (decision 1624), the hole stops under the box.
+        var placed = Openings.PlacedOn(m, wall.Id);
+        List<(Vec2 A, Vec2 B, double Z0, double Z1)> HolesOn(bool onMax) => [.. placed.Select(o => (A: f.Start + dir * (o.Along - o.Width / 2), B: f.Start + dir * (o.Along + o.Width / 2), Z0: z0 + o.Sill,
+            Z1: z0 + (o.Cover is { } c && c.OnMax == onMax ? o.ThroughTop : o.Sill + o.Height)))];
         ElementFace Face(string role, string label, double y, Vec2 outward)
         {
+            var holes = HolesOn(y >= f.YMax - 1e-9);
             if (roofTop is { Count: >= 2 })
             {
                 var n = new Vec3(outward.X, outward.Y, 0).Normalized();

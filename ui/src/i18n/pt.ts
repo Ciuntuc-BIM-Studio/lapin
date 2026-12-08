@@ -36,6 +36,17 @@ export const PT: Record<string, string> = {
   "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Texto livre, p. ex. barreira de vapor interior, sd ≥ 100 m",
   "U-value, Rw, fire rating, vapour control and parameters of your own": "Valor U, Rw, resistência ao fogo, controlo de vapor e parâmetros próprios",
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Texto livre. Nos mapas e nas etiquetas como {U-value}, {Rw}, {Fire rating}…; no IFC a resistência ao fogo e um valor U numérico são do Pset_WallCommon, Rw é também o seu AcousticRating, o resto está em Lapin_Wall.",
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "Parede à frente da caixa",
+  "A type is made from this style as you place the first one.": "Um tipo é criado a partir deste estilo ao colocar o primeiro.",
+  "Make the type now": "Criar o tipo agora",
+  "Changes here go to the type: every sunshade of it follows.": "As alterações aqui vão para o tipo: cada sombreador deste tipo segue-as.",
+  "This sunshade": "Este sombreador",
+  "Type's values": "Valores do tipo",
+  "Discard the unsaved changes to this type?": "Descartar as alterações não guardadas deste tipo?",
+  "Changes not saved yet: Save type keeps them.": "Alterações ainda não guardadas: Guardar tipo mantém-nas.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Acima da base da parede ou do piso do andar; vazio: 2,4 m para um em balanço, senão 0,9 m",
+  "The sunshade tools put this type down from now on": "As ferramentas de sombreador colocam este tipo a partir de agora",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Basculante de lâminas (veneziana)",
   "Fixed louvre": "Lâminas fixas",

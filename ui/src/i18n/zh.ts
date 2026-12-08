@@ -36,6 +36,17 @@ export const ZH: Record<string, string> = {
   "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "自由文本，例如内侧隔汽层，sd ≥ 100 m",
   "U-value, Rw, fire rating, vapour control and parameters of your own": "U 值、Rw、耐火等级、隔汽及自定义参数",
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "自由文本。在明细表和标注中写作 {U-value}、{Rw}、{Fire rating}…；在 IFC 中，耐火等级和数字形式的 U 值属于 Pset_WallCommon，Rw 也写作其 AcousticRating，其余在 Lapin_Wall 中。",
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "卷帘箱前的墙体",
+  "A type is made from this style as you place the first one.": "放置第一个时将根据此样式创建类型。",
+  "Make the type now": "立即创建类型",
+  "Changes here go to the type: every sunshade of it follows.": "此处的更改应用于类型：该类型的每个遮阳构件都会随之改变。",
+  "This sunshade": "此遮阳构件",
+  "Type's values": "类型的值",
+  "Discard the unsaved changes to this type?": "放弃此类型未保存的更改？",
+  "Changes not saved yet: Save type keeps them.": "更改尚未保存：“保存类型”会保留它们。",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "高于墙底或楼层地面；留空：外挑的为 2.4 m，否则为 0.9 m",
+  "The sunshade tools put this type down from now on": "遮阳工具从现在起放置此类型",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "百叶（可调）",
   "Fixed louvre": "固定百叶",

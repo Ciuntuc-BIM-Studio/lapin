@@ -36,6 +36,17 @@ export const UK: Record<string, string> = {
   "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Вільний текст, напр. пароізоляція зсередини, sd ≥ 100 м",
   "U-value, Rw, fire rating, vapour control and parameters of your own": "Коефіцієнт U, Rw, вогнестійкість, пароізоляція і власні параметри",
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Вільний текст. У специфікаціях і марках як {U-value}, {Rw}, {Fire rating}…; в IFC вогнестійкість і числове значення U належать до Pset_WallCommon, Rw — також його AcousticRating, решта — в Lapin_Wall.",
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "Стіна перед коробом",
+  "A type is made from this style as you place the first one.": "Тип створюється з цього стилю, коли ви розміщуєте перший.",
+  "Make the type now": "Створити тип зараз",
+  "Changes here go to the type: every sunshade of it follows.": "Зміни тут ідуть у тип: кожен сонцезахист цього типу слідує їм.",
+  "This sunshade": "Цей сонцезахист",
+  "Type's values": "Значення типу",
+  "Discard the unsaved changes to this type?": "Відкинути незбережені зміни цього типу?",
+  "Changes not saved yet: Save type keeps them.": "Зміни ще не збережено: «Зберегти тип» збереже їх.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Над низом стіни або підлогою поверху; порожньо: 2,4 м для виступного, інакше 0,9 м",
+  "The sunshade tools put this type down from now on": "Інструменти сонцезахисту відтепер ставлять цей тип",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Жалюзі (поворотні ламелі)",
   "Fixed louvre": "Нерухомі ламелі",

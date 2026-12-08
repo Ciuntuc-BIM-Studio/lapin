@@ -44,6 +44,17 @@ export const LT: Record<string, string> = {
   "Free text, e.g. vapour barrier inside, sd ≥ 100 m": "Laisvas tekstas, pvz., garų izoliacija vidinėje pusėje, sd ≥ 100 m",
   "U-value, Rw, fire rating, vapour control and parameters of your own": "U vertė, Rw, atsparumas ugniai, garų kontrolė ir savi parametrai",
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Laisvas tekstas. Žiniaraščiuose ir žymose kaip {U-value}, {Rw}, {Fire rating}…; IFC faile atsparumas ugniai ir skaitinė U vertė priklauso Pset_WallCommon, Rw yra ir jo AcousticRating, kita – Lapin_Wall.",
+  // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
+  "Wall in front of the box": "Siena priešais dėžę",
+  "A type is made from this style as you place the first one.": "Tipas sukuriamas iš šio stiliaus, kai padedate pirmąjį.",
+  "Make the type now": "Sukurti tipą dabar",
+  "Changes here go to the type: every sunshade of it follows.": "Pakeitimai čia taikomi tipui: kiekviena šio tipo apsauga nuo saulės juos perima.",
+  "This sunshade": "Ši apsauga nuo saulės",
+  "Type's values": "Tipo reikšmės",
+  "Discard the unsaved changes to this type?": "Atmesti neišsaugotus šio tipo pakeitimus?",
+  "Changes not saved yet: Save type keeps them.": "Pakeitimai dar neišsaugoti: Išsaugoti tipą juos išlaiko.",
+  "Over the wall's base or the storey's floor; empty: 2.4 m for one that projects, else 0.9 m": "Virš sienos pagrindo arba aukšto grindų; tuščia: 2,4 m išsikišusiai, kitaip 0,9 m",
+  "The sunshade tools put this type down from now on": "Apsaugos nuo saulės įrankiai nuo šiol deda šį tipą",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Žaliuzės (pasukamos lamelės)",
   "Fixed louvre": "Nejudamos lamelės",

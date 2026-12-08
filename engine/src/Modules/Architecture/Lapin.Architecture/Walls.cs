@@ -418,7 +418,10 @@ public static partial class Walls
         bool Recess(Openings.Placed o) => o.Fill == null && o.Opening.Attrs[Openings.OutlineKey] is JsonArray { Count: >= 3 };
         var atCut = openings.Concat(through).Where(o => o.Sill < PlanCutAbove(m, wall) && o.Sill + o.Height > PlanCutAbove(m, wall)).ToList();
         var recesses = atCut.Where(Recess).Select(o => Openings.RecessOutline(Openings.FrameOf(m, wall), o)).OfType<List<Vec2>>().ToList();
-        var gaps = atCut.Where(o => !Recess(o))
+        // A cut through a monoblock box the wall covers in front (decision 1624): the hole behind the covering, as a recess is taken out.
+        bool Covered(Openings.Placed o) => o.Cover != null && PlanCutAbove(m, wall) > o.ThroughTop;
+        recesses.AddRange(atCut.Where(o => !Recess(o) && Covered(o)).Select(o => Openings.CoverOutline(Openings.FrameOf(m, wall), o, PlanCutAbove(m, wall))).OfType<List<Vec2>>());
+        var gaps = atCut.Where(o => !Recess(o) && !Covered(o))
             .Select(o => (From: o.Along - o.Width / 2 - Vec2.Dot(start - Start(wall), dir), To: o.Along + o.Width / 2 - Vec2.Dot(start - Start(wall), dir))).OrderBy(g => g.From).ToList();
         foreach (var band in bands)
         {
