@@ -131,6 +131,12 @@ public class GeometryPinTests(ITestOutputHelper output)
     // what follows it (under-stair, skirtings, the lines it hides) retaken 22.11.2026: a new stair type's tread aims at its
     // target (0.28, audit G10), where the step rule's middle gave 0.285.
     // The roof's lines retaken 24.11.2026 (decision 844): its gutters, downpipes and snow bars, round, draw no line per flat.
+    // view1 (the section at x = 2.5) retaken 08.12.2026 (decision 1770): HiddenLines.Draw now tests the seam on each face of an
+    // edge that faces the eye, not only when one does. Lost, 0.3094 m in all, each a seam between faces of one material: the
+    // stair's stringer, two pieces whose soffits go on in one plane, no longer draws the 4 cm joint across its soffit where both
+    // the soffit and the buried end face turn to the eye (0.01 m seen, 0.03 m hidden); the roof's projection lines lying in the
+    // cut plane on the timber cut's own outline, which is still drawn (two rafters' ends at the beam's top, 2 × 0.08 m, and the
+    // covering's 0.0547 m edge at either side, which was drawn twice: 0.2694 m). No cut line changed.
     static readonly Dictionary<string, double> Before = new()
     {
         ["00.IfcWall.parts"] = 4,
@@ -489,11 +495,11 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["view1.lines.IfcDoor.projection.length"] = 4.085000000000001,
         ["view1.lines.IfcRoof.cut.length"] = 28.52831014974269,
         ["view1.lines.IfcRoof.hidden.length"] = 63.381197783354835,
-        ["view1.lines.IfcRoof.projection.length"] = 107.34893886331433,
+        ["view1.lines.IfcRoof.projection.length"] = 107.07951975833224,
         ["view1.lines.IfcSlab.cut.length"] = 42.44,
         ["view1.lines.IfcStair.cut.length"] = 4.796509788165997,
-        ["view1.lines.IfcStair.hidden.length"] = 15.283721993047749,
-        ["view1.lines.IfcStair.projection.length"] = 5.392732928591496,
+        ["view1.lines.IfcStair.hidden.length"] = 15.253721993047751,
+        ["view1.lines.IfcStair.projection.length"] = 5.382732928591496,
         ["view1.lines.IfcWall.cut.length"] = 38.120000000000005,
         ["view1.lines.IfcWall.hidden.length"] = 107.50214207252613,
         ["view1.lines.IfcWall.projection.length"] = 17.4278579274739,
@@ -508,7 +514,7 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["view1.lines.LapinUnderStair.cut.length"] = 3.326590016861429,
         ["view1.lines.LapinUnderStair.hidden.length"] = 0.7705455454220744,
         ["view1.lines.LapinUnderStair.projection.length"] = 0.7945455454220753,
-        ["view1.lines.length"] = 683.3392678065572,
+        ["view1.lines.length"] = 683.0298487015752,
         ["view1.outlines.length"] = 0,
         ["view2.cuts"] = 29,
         ["view2.cuts.area"] = 4.935377681906614,
