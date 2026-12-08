@@ -124,6 +124,11 @@ export const ZH: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "自由文本。在明细表和标注中写作 {U-value}、{Rw}、{Fire rating}…；在 IFC 中，耐火等级和数字形式的 U 值属于 Pset_WallCommon，Rw 也写作其 AcousticRating，其余在 Lapin_Wall 中。",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "卷帘箱前的墙体",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "顶部包覆",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "自由的墙顶（女儿墙、独立墙）由一侧的外层覆盖，厚度与该层相同；其他各层在其下方截止。不适用于屋顶、楼板或其上立墙之下。",
+  "Not wrapped": "不包覆",
+  "Finish returned under the box": "抹灰返到卷帘箱下方",
   "A type is made from this style as you place the first one.": "放置第一个时将根据此样式创建类型。",
   "Make the type now": "立即创建类型",
   "Changes here go to the type: every sunshade of it follows.": "此处的更改应用于类型：该类型的每个遮阳构件都会随之改变。",
@@ -7777,7 +7782,7 @@ export const ZH: Record<string, string> = {
   'ETICS, insulation over the frame': 'ETICS,保温层盖过框',
   'ETICS, insulation return': 'ETICS,保温层回包',
   'Fair-faced outside, plaster inside': '外侧清水,内侧抹灰',
-  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join\'s.': '墙体在自由端(此处无墙连接)的形状,按其各层构建:体现在三维、平面、剖面和工程量中。已连接的端部由连接决定。',
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "墙在自由端（那里没有连接墙）的形状，按其各层构建：用于三维、平面、剖面和工程量。连接端在连接墙的顶部以下由连接决定；当连接墙较矮时，其上方按端部形状构建。",
   'Each layer shows its own end, as IFC lays it.': '每一层显示各自的端部,与 IFC 的放置方式一致。',
   'Wrapped': '包边',
   'The outer layer of one face caps the end; the other layers stop its thickness short.': '一侧面的外层包住端部;其余各层在其厚度处提前终止。',

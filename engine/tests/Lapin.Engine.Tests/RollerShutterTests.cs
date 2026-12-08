@@ -337,6 +337,59 @@ public sealed class RollerShutterTests
         Assert.Equal(closed.Render, Volume("Render"), 9);
     }
 
+    /// <summary>
+    /// The render returned under the wall covering a monoblock box (forum topic 388, post 8; decision 1832): the window's exterior
+    /// reveal lines the covering's underside from the facade to the box's front, never into the box (the box's front piece is an
+    /// inspection cover, not the render's place); its type's Finish returned under the box off leaves the covering's underside bare
+    /// and the wall over it uncut; a box the wall does not cover takes the head's finish away on its side (nothing to line there).
+    /// </summary>
+    [Fact]
+    public void The_render_returns_under_the_covering_to_the_boxs_front()
+    {
+        var f = new Fixture();
+        var type = (string)f.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "Rendered brick",
+            ["layers"] = new JsonArray(
+                new JsonObject { ["material"] = "Render", ["thickness"] = 0.02 },
+                new JsonObject { ["material"] = "Brick", ["thickness"] = 0.25, ["core"] = true },
+                new JsonObject { ["material"] = "Plaster", ["thickness"] = 0.015 }),
+        })!["id"]!;
+        var wall = f.Wall(0, 0, 6, 0, type);
+        var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 3 })!["id"]!;
+        var shutter = Shutter(f, window, new JsonObject { ["inset"] = 0.03 });
+        Assert.True(Sunshades.SpecOf(f.Model, f.Model.Get(shutter)!).Bool("returnUnder"), "on by default");
+        var box = Part(f, shutter, "shutter:box")!.Value;
+        var head = box.Min.Z;
+        var bands = Walls.Section(f.Model, f.Model.Get(wall)!);
+        // The box's face: the one the box's front is nearer to.
+        var (faceLo, faceHi) = (bands.Min(b => b.From), bands.Max(b => b.To));
+        var onLow = box.Min.Y - faceLo < faceHi - box.Max.Y;
+        var face = onLow ? faceLo : faceHi;
+        var front = onLow ? box.Min.Y : box.Max.Y;
+        Assert.Equal(0.03, Math.Abs(front - face), 6);
+        var reveal = f.Session.Geometry(window)!.Parts.Single(p => p.Key == (onLow ? "reveal:outside" : "reveal:inside")).Solid;
+        // Over the window's head: only between the face and the box's front, 20 mm of render under the covering.
+        var over = reveal.Vertices.Where(v => v.Z > head + 1e-6).ToList();
+        Assert.NotEmpty(over);
+        Assert.Equal(head + 0.02, over.Max(v => v.Z), 6);
+        Assert.All(over.Where(v => v.X > box.Min.X + 1e-6 && v.X < box.Max.X - 1e-6), v => Assert.InRange(v.Y, Math.Min(face, front) - 1e-6, Math.Max(face, front) + 1e-6));
+        double Volume(string material) => f.Session.Geometry(wall)!.Parts
+            .Where(x => f.Model.Get(x.Material ?? "")?.Name == material).Sum(x => Measure.Volume(x.Solid));
+        var returned = (Render: Volume("Render"), Brick: Volume("Brick"));
+
+        // Off: no head under the covering, the jambs stop at the window's head, the covering's brick not cut for the return.
+        SetType(f, shutter, new JsonObject { ["returnUnder"] = false });
+        reveal = f.Session.Geometry(window)!.Parts.Single(p => p.Key == (onLow ? "reveal:outside" : "reveal:inside")).Solid;
+        Assert.Equal(head, Measure.Bounds(reveal)!.Value.Max.Z, 6);
+        Assert.True(Volume("Brick") > returned.Brick + 1e-7, "the covering keeps its brick");
+
+        // A box the wall does not cover: no head finish on its side (it would float in the recess, or run into the box).
+        SetType(f, shutter, new JsonObject { ["returnUnder"] = true, ["wallInFront"] = false });
+        reveal = f.Session.Geometry(window)!.Parts.Single(p => p.Key == (onLow ? "reveal:outside" : "reveal:inside")).Solid;
+        Assert.Equal(head, Measure.Bounds(reveal)!.Value.Max.Z, 6);
+    }
+
     /// <summary>A sunshade's own projection and state set before it is placed (GitHub #198, decision 1621) come with it; out of range, refused.</summary>
     [Fact]
     public void A_sunshade_takes_its_own_values_when_it_is_placed()

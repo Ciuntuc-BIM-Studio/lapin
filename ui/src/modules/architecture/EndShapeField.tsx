@@ -2,7 +2,8 @@
  * The shape of a wall's free end (forum topic 396, decision 1280): on a wall type (both ends of its walls) and on each end of a
  * wall (its own, or as its type). The engine builds it in the wall's layers (`WallEndShapes`): straight, wrapped (one face's
  * finish caps the end, decision 862), layers returned (a face's layers turn the end one inside the other), chamfered, bullnose,
- * pointed, cased (a casing of its own material), or a drawn profile (Manage → Profiles, use Wall end). Joined ends are the join's.
+ * pointed, cased (a casing of its own material), or a drawn profile (Manage → Profiles, use Wall end). Joined ends are the join's,
+ * up to the top of lower walls joined there (decision 1830). The wrap at the top (decision 1831) is here too.
  */
 
 import { useSession } from '../../engine/session';
@@ -26,7 +27,31 @@ export interface EndShape {
   profile?: unknown;
 }
 
-export const END_TIP = 'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join\'s.';
+export const END_TIP = 'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.';
+
+/** Forum topic 426 (decision 1831): which face's outer layer caps a wall's free top. */
+export const TOP_TIP = 'A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.';
+
+export type TopWrap = 'none' | 'first' | 'last';
+
+/** A stored `wrapTop` read back, else null (none set). */
+export function topWrapOf(v: unknown): TopWrap | null {
+  return v === 'none' || v === 'first' || v === 'last' ? v : null;
+}
+
+/** The wrap at a wall's top: `inherit` adds "As its type" (the value null), for a wall's own. */
+export function TopWrapField({ value, onChange, inherit, disabled, testId = 'wrap-top' }: {
+  value: TopWrap | null; onChange: (v: TopWrap | null) => void; inherit?: boolean; disabled?: boolean; testId?: string;
+}) {
+  return (
+    <select data-testid={testId} title={TOP_TIP} value={value ?? (inherit ? '' : 'none')} disabled={disabled} onChange={(e) => onChange(e.target.value === '' ? null : e.target.value as TopWrap)}>
+      {inherit && <option value="">As its type</option>}
+      <option value="none">Not wrapped</option>
+      <option value="first">Layer 1's face (R)</option>
+      <option value="last">Last layer's face (L)</option>
+    </select>
+  );
+}
 
 export const KINDS: { id: EndKind; label: string; tip: string }[] = [
   { id: 'straight', label: 'Straight', tip: 'Each layer shows its own end, as IFC lays it.' },

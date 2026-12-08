@@ -124,6 +124,11 @@ export const LO: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "ຂໍ້ຄວາມອິດສະຫຼະ. ໃນຕາຕະລາງ ແລະ ປ້າຍເປັນ {U-value}, {Rw}, {Fire rating}…; ໃນ IFC ອັດຕາທົນໄຟ ແລະ ຄ່າ U ທີ່ເປັນຕົວເລກຢູ່ໃນ Pset_WallCommon, Rw ກໍ່ເປັນ AcousticRating ຂອງມັນ, ສ່ວນທີ່ເຫຼືອຢູ່ໃນ Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "ຝາດ້ານໜ້າກ່ອງ",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "ຫຸ້ມດ້ານເທິງ",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "ຍອດຝາອິດສະຫຼະ (ຝາກັນຕົກ, ຝາຕັ້ງອິດສະຫຼະ) ທີ່ປົກດ້ວຍຊັ້ນນອກຂອງດ້ານໜຶ່ງ ໜາເທົ່າຊັ້ນນັ້ນ; ຊັ້ນອື່ນຢຸດຢູ່ລຸ່ມມັນ. ບໍ່ໃຊ້ຢູ່ລຸ່ມຫຼັງຄາ, ພື້ນ ຫຼື ຝາທີ່ຕັ້ງຢູ່ເທິງມັນ.",
+  "Not wrapped": "ບໍ່ຫຸ້ມ",
+  "Finish returned under the box": "ປູນສາບພັບເຂົ້າລຸ່ມກ່ອງ",
   "A type is made from this style as you place the first one.": "ປະເພດຈະຖືກສ້າງຈາກແບບນີ້ເມື່ອທ່ານວາງອັນທຳອິດ.",
   "Make the type now": "ສ້າງປະເພດດຽວນີ້",
   "Changes here go to the type: every sunshade of it follows.": "ການປ່ຽນແປງຢູ່ນີ້ໄປຫາປະເພດ: ອຸປະກອນບັງແດດທຸກອັນຂອງປະເພດນີ້ຈະປ່ຽນຕາມ.",
@@ -7838,7 +7843,7 @@ export const LO: Record<string, string> = {
   'ETICS, insulation over the frame': 'ETICS, ສນວນເທິງກອບ',
   'ETICS, insulation return': 'ETICS, ສນວນມ້ວນເຂົ້າ',
   'Fair-faced outside, plaster inside': 'ເຫັນພື້ນຜິວດ້ານນອກ, ປູນສານດ້ານໃນ',
-  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join\'s.': 'ຮູບຮ່າງຂອງຝາທີ່ປາຍອິດສະຫຼະ (ບໍ່ມີຝາອື່ນຕໍ່ຢູ່ບ່ອນນັ້ນ), ສ້າງຈາກຊັ້ນວັດສະດຸຂອງມັນ: ໃນ 3D, ແປນ, ໜ້າຕັດ ແລະ ປະລິມານ. ປາຍທີ່ຕໍ່ກັນແມ່ນຂຶ້ນກັບການຕໍ່.',
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "ຮູບຮ່າງຂອງຝາຢູ່ປາຍອິດສະຫຼະ (ບໍ່ມີຝາຕໍ່ຢູ່ບ່ອນນັ້ນ) ສ້າງໃນຊັ້ນຂອງມັນ: ໃນ 3D, ແຜນຜັງ, ຮູບຕັດ ແລະ ປະລິມານ. ປາຍທີ່ຕໍ່ກັນເປັນໄປຕາມຮອຍຕໍ່ຈົນເຖິງຍອດຂອງຝາທີ່ຕໍ່ຢູ່ບ່ອນນັ້ນ ແລະ ມີຮູບຮ່າງຢູ່ເທິງພວກມັນເມື່ອພວກມັນຕ່ຳກວ່າ.",
   'Each layer shows its own end, as IFC lays it.': 'ແຕ່ລະຊັ້ນສະແດງປາຍຂອງຕົນເອງ ຕາມທີ່ IFC ວາງໄວ້.',
   'Wrapped': 'ຫໍ່ປາຍ',
   'The outer layer of one face caps the end; the other layers stop its thickness short.': 'ຊັ້ນນອກຂອງໜ້າໜຶ່ງປົກປາຍໄວ້; ຊັ້ນອື່ນຢຸດສັ້ນກວ່າໜຶ່ງຄວາມໜາຂອງມັນ.',

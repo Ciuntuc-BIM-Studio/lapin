@@ -122,6 +122,11 @@ export const RO: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Text liber. În extrase și în etichete ca {U-value}, {Rw}, {Fire rating}…; în IFC rezistența la foc și o valoare U care e număr sunt ale lui Pset_WallCommon, Rw e și AcousticRating al lui, restul e în Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "Peretele în fața casetei",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "Înfășurare la vârf",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "Un vârf liber (un parapet, un perete de sine stătător) acoperit de stratul exterior al unei fețe, gros cât acel strat; celelalte straturi se opresc sub el. Nu sub un acoperiș, un planșeu sau un perete așezat pe el.",
+  "Not wrapped": "Neînfășurat",
+  "Finish returned under the box": "Finisaj întors sub casetă",
   "A type is made from this style as you place the first one.": "Un tip se face din acest stil când îl pui pe primul.",
   "Make the type now": "Fă tipul acum",
   "Changes here go to the type: every sunshade of it follows.": "Schimbările de aici merg la tip: fiecare parasolar de acest tip urmează.",
@@ -7739,7 +7744,7 @@ export const RO: Record<string, string> = {
   'ETICS, insulation over the frame': 'ETICS, izolația peste toc',
   'ETICS, insulation return': 'ETICS, izolația întoarsă în glaf',
   'Fair-faced outside, plaster inside': 'Aparent la exterior, tencuială la interior',
-  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join\'s.': 'Forma peretelui la un capăt liber (fără alt perete racordat acolo), construită din straturile lui: în 3D, planuri, secțiuni și cantități. Capetele racordate țin de racordare.',
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "Forma peretelui la un capăt liber (fără perete îmbinat acolo), construită în straturile lui: în 3D, planuri, secțiuni și cantități. Un capăt îmbinat e al îmbinării până la vârful pereților îmbinați acolo și e format deasupra lor când sunt mai joși.",
   'Each layer shows its own end, as IFC lays it.': 'Fiecare strat își arată propriul capăt, cum îl așază IFC.',
   'Wrapped': 'Înfășurată',
   'The outer layer of one face caps the end; the other layers stop its thickness short.': 'Stratul exterior al unei fețe acoperă capătul; celelalte straturi se opresc la grosimea lui înainte.',

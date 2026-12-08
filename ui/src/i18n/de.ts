@@ -124,6 +124,11 @@ export const DE: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Freitext. In Listen und Beschriftungen als {U-value}, {Rw}, {Fire rating}…; in IFC gehören der Feuerwiderstand und ein U-Wert, der eine Zahl ist, zu Pset_WallCommon, Rw ist auch dessen AcousticRating, der Rest steht in Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "Wand vor dem Kasten",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "Oben umschließen",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "Eine freie Oberkante (eine Brüstung, eine freistehende Wand), abgedeckt von der äußeren Schicht einer Seite, so dick wie diese Schicht; die übrigen Schichten enden darunter. Nicht unter einem Dach, einer Decke oder einer darauf stehenden Wand.",
+  "Not wrapped": "Nicht umschlossen",
+  "Finish returned under the box": "Putz unter dem Kasten zurückgeführt",
   "A type is made from this style as you place the first one.": "Ein Typ wird aus diesem Stil erstellt, wenn Sie den ersten platzieren.",
   "Make the type now": "Typ jetzt erstellen",
   "Changes here go to the type: every sunshade of it follows.": "Änderungen hier gehen an den Typ: jeder Sonnenschutz dieses Typs folgt.",
@@ -7743,7 +7748,7 @@ export const DE: Record<string, string> = {
   'ETICS, insulation over the frame': 'ETICS, Dämmung über dem Rahmen',
   'ETICS, insulation return': 'ETICS, Dämmung in der Laibung',
   'Fair-faced outside, plaster inside': 'Außen Sichtfläche, innen Putz',
-  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join\'s.': 'Die Form der Wand an einem freien Ende (dort ist keine Wand angeschlossen), aus ihren Schichten aufgebaut: in 3D, Grundrissen, Schnitten und Mengen. Angeschlossene Enden gehören zum Anschluss.',
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "Die Form der Wand an einem freien Ende (dort keine Wand angeschlossen), in ihren Schichten gebaut: in 3D, Grundrissen, Schnitten und Mengen. Ein angeschlossenes Ende folgt dem Anschluss bis zur Oberkante der dort angeschlossenen Wände und wird darüber geformt, wenn diese niedriger sind.",
   'Each layer shows its own end, as IFC lays it.': 'Jede Schicht zeigt ihr eigenes Ende, wie IFC es ablegt.',
   'Wrapped': 'Umschlagen',
   'The outer layer of one face caps the end; the other layers stop its thickness short.': 'Die äußere Schicht einer Seite schließt das Ende ab; die anderen Schichten enden um deren Dicke früher.',

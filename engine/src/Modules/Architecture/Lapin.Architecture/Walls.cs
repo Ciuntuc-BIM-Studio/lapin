@@ -359,6 +359,40 @@ public static partial class Walls
             (corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b) ?? 0))
             + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End);
 
+        // A joined end free above the lower walls joined there (forum topic 426, decision 1830): over their top, every layer squared
+        // at the farthest its layers reach at that end, and the end shaped as a free one (a wrapped finish caps it).
+        var freeAbove = sloped ? new double?[2] : WallEndsAbove.Of(m, wall, height, [joinedEnds[0] != null || corners[0] != null, joinedEnds[1] != null || corners[1] != null]);
+        var levels = freeAbove.OfType<double>().Distinct().OrderBy(h => h).ToList();
+        // A height's variant of the layout: the ends free there, their shapes, each band's reach.
+        var variants = new List<(double From, double To, Func<int, Band, bool, double> Reach, WallEndShapes.Shaping? Wrap, bool[] Freed)>();
+        if (levels.Count > 0)
+        {
+            var thick = bands.Where(b => b.To - b.From > 1e-9).ToList();
+            double Farthest(int end) => thick.SelectMany(b => new[] { true, false }.Select(at =>
+                corners[end] is { } f ? (at ? f(b).From : f(b).To) : AtEnd(end, at ? b.From : b.To))).Max();
+            var far = new[] { Farthest(0), Farthest(1) };
+            var bounds = new List<double> { double.NegativeInfinity };
+            bounds.AddRange(levels);
+            bounds.Add(double.PositiveInfinity);
+            for (var i = 0; i < bounds.Count - 1; i++)
+            {
+                var (lo, hi) = (bounds[i], bounds[i + 1]);
+                var freed = new[] { freeAbove[0] is { } h0 && h0 <= lo, freeAbove[1] is { } h1 && h1 <= lo };
+                if (!freed[0] && !freed[1]) { variants.Add((lo, hi, Reach, wrap, freed)); continue; }
+                var joinedU = new[] { freed[0] ? null : joinedEnds[0], freed[1] ? null : joinedEnds[1] };
+                var cornersU = new[] { freed[0] ? null : corners[0], freed[1] ? null : corners[1] };
+                double EndX(int k, double y) => freed[k] ? (k == 0 ? -far[0] : length + far[1]) : k == 0 ? -AtEnd(0, y) : length + AtEnd(1, y);
+                var own = new List<string>();
+                var wrapU = WallEndShapes.Of(m, wall, bands, joinedU, cornersU, extents, length, EndX, P, start, dir, own);
+                foreach (var p in own) if (!problems.Contains(p)) problems.Add(p);
+                double ReachU(int end, Band b, bool atFrom) => freed[end]
+                    ? far[end] - (wrapU?.Short(end, b) ?? 0) + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End)
+                    : (corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : AtEnd(end, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrapU?.Short(end, b) ?? 0))
+                      + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End);
+                variants.Add((lo, hi, ReachU, wrapU, freed));
+            }
+        }
+
         var zones = TypeOf(m, wall.Id) is { } type ? WallZones.Bands(WallZones.Of(type), height) : [];
         var parts = new List<GeometryPart>();
         var plan = new List<PlanItem>();
@@ -423,84 +457,123 @@ public static partial class Walls
         recesses.AddRange(atCut.Where(o => !Recess(o) && Covered(o)).Select(o => Openings.CoverOutline(Openings.FrameOf(m, wall), o, PlanCutAbove(m, wall))).OfType<List<Vec2>>());
         var gaps = atCut.Where(o => !Recess(o) && !Covered(o))
             .Select(o => (From: o.Along - o.Width / 2 - Vec2.Dot(start - Start(wall), dir), To: o.Along + o.Width / 2 - Vec2.Dot(start - Start(wall), dir))).OrderBy(g => g.From).ToList();
+        // One height of the band's (the join's ends) unless an end stands free over the lower walls joined there (decision 1830).
+        var heights = variants.Count > 0 ? variants : [(double.NegativeInfinity, double.PositiveInfinity, Reach, wrap, new bool[2])];
+        var planCut0 = PlanCutAbove(m, wall);
+        // A finish wrapped over a free top (forum topic 426, decision 1831): that layer caps the top, the others stop its thickness under it.
+        var cap = WallTopWrap.Of(m, wall, bands, extents, z, height, roofTop != null || built > height + 1e-9 || WallTopPlanes.Of(wall) != null, Start(wall), End(wall), problems);
+        bool Capped(Band b) => cap is { } c && b.Index != c.Band && b.Z1 == null;
         foreach (var band in bands)
         {
             if (!(band.To - band.From > 1e-9)) continue;
-            Vec2[] whole =
-            [
-                P(-Reach(0, band, true), band.From), P(length + Reach(1, band, true), band.From),
-                P(length + Reach(1, band, false), band.To), P(-Reach(0, band, false), band.To),
-            ];
-            // In plan, the band with its extents past the ends too (its body's strips past them are added below, ExtentPieces).
-            var (past0, past1) = (Math.Max(0, LayerExtents.Offset(extents, band.Index, LayerExtents.Start)), Math.Max(0, LayerExtents.Offset(extents, band.Index, LayerExtents.End)));
-            Vec2[] planWhole = past0 + past1 <= 1e-9 ? whole :
-            [
-                P(-Reach(0, band, true) - past0, band.From), P(length + Reach(1, band, true) + past1, band.From),
-                P(length + Reach(1, band, false) + past1, band.To), P(-Reach(0, band, false) - past0, band.To),
-            ];
             // A wall meeting this one lower than it (forum topic 268) interrupts the band only up to its top: the plan as the cut
             // finds it, the body in one piece over it with the gap taken out under it (the whole height without the boolean library).
             var crossing = crossings(band);
             var planCut = PlanCutAbove(m, wall);
-            var planPieces = Shaped(WithFill(planWhole, band, fills, wrap), wrap, fp => Pieces(fp, [.. crossing.Where(g => g.At(planCut)).Select(g => g.Lines)], start, dir, length));
             List<(Solid Body, double Z0, double Z1)> gapBodies = booleans == null ? [] : [.. crossing.Where(g => !g.Whole)
                 .Select(g => (Body: GapBody(g, band, start, dir, length, z, built), g.Z0, g.Z1)).Where(g => g.Body != null).Select(g => (g.Body!, g.Z0, g.Z1))];
-            // The band in the pieces the walls meeting this one leave of it (one, when none interrupts it).
-            var bandPieces = Shaped(WithFill(whole, band, fills, wrap), wrap, fp => Pieces(fp, [.. crossing.Where(g => g.Whole || booleans == null).Select(g => g.Lines)], start, dir, length));
-            for (var pi = 0; pi < bandPieces.Count; pi++)
+            var first = parts.Count;
+            foreach (var (vFrom, vTo, vReach, vWrap, vFreed) in heights)
             {
-                var footprint = bandPieces[pi];
-                // The core of a zoned wall is its zones, bottom to top; every other layer runs the whole height.
-                // Under a roof a layer going up to it follows it, its top extent moving the roof's cut (stage 3).
-                var (below, above) = HeightExtents(extents, band, height, roofTop != null);
-                if (drop > 0 && (band.Z0 ?? 0) <= 1e-9) below += drop;
-                if (band.Core && zones.Count > 0)
+                (int Band, Vec2[] Insert)?[] vFills = [vFreed[0] ? null : fills[0], vFreed[1] ? null : fills[1]];
+                // Within this height only: a span clipped to it, null when it has nothing there.
+                (double, double)? Within(double a, double b) => Math.Min(b, vTo) - Math.Max(a, vFrom) > 1e-6 ? (Math.Max(a, vFrom), Math.Min(b, vTo)) : null;
+                Vec2[] whole =
+                [
+                    P(-vReach(0, band, true), band.From), P(length + vReach(1, band, true), band.From),
+                    P(length + vReach(1, band, false), band.To), P(-vReach(0, band, false), band.To),
+                ];
+                // The band in the pieces the walls meeting this one leave of it (one, when none interrupts it).
+                var bandPieces = Shaped(WithFill(whole, band, vFills, vWrap), vWrap, fp => Pieces(fp, [.. crossing.Where(g => g.Whole || booleans == null).Select(g => g.Lines)], start, dir, length));
+                for (var pi = 0; pi < bandPieces.Count; pi++)
                 {
-                    for (var zi = 0; zi < zones.Count; zi++)
+                    var footprint = bandPieces[pi];
+                    // The core of a zoned wall is its zones, bottom to top; every other layer runs the whole height.
+                    // Under a roof a layer going up to it follows it, its top extent moving the roof's cut (stage 3).
+                    var (below, above) = HeightExtents(extents, band, height, roofTop != null);
+                    if (drop > 0 && (band.Z0 ?? 0) <= 1e-9) below += drop;
+                    // Under a cap over the top, its thickness short of it; the cap over this band's footprint.
+                    if (Capped(band))
                     {
-                        var zb = zones[zi];
-                        // The extents go with the first zone down and the last one up.
-                        var (zz0, zz1) = (zb.Z0 - (zi == 0 ? below : 0), zb.Z1 + (zi == zones.Count - 1 && built <= height + 1e-9 ? above : 0));
-                        if (zz1 - zz0 > 1e-6 && Prism.ExtrudeFootprint(footprint, z + zz0, zz1 - zz0, zb.Zone.Name) is { } piece)
-                            parts.Add(Cut(new GeometryPart(zb.Zone.Name, Materials.ColorOf(m, zb.Zone.Material), piece, zb.Zone.Material, "zone:" + zb.Zone.Key), zz0, zz1, isCore: true, gapBodies));
+                        above -= cap!.Value.T;
+                        if (Within(height - cap.Value.T, height) is var (k0, k1) && Prism.ExtrudeFootprint(footprint, z + k0, k1 - k0, cap.Value.Name) is { } over)
+                            parts.Add(Cut(new GeometryPart(cap.Value.Name, Materials.ColorOf(m, cap.Value.Material), over, cap.Value.Material, $"layer:{cap.Value.Band}"), k0, k1, gapBodies: gapBodies));
                     }
-                    // A gable rising over the storey: the masonry goes on above the ring beam.
-                    if (built > height + 1e-9 && (zones.LastOrDefault(zb => zb.Zone.Role == "masonry") ?? zones[^1]).Zone is var gz
-                        && Prism.ExtrudeFootprint(footprint, z + height, built + above - height, "gable") is { } gable)
-                        parts.Add(Cut(new GeometryPart($"Gable ({gz.Name})", Materials.ColorOf(m, gz.Material), gable, gz.Material, "zone:gable"), height, built + above, isCore: true, gapBodies));
+                    if (band.Core && zones.Count > 0)
+                    {
+                        for (var zi = 0; zi < zones.Count; zi++)
+                        {
+                            var zb = zones[zi];
+                            // The extents go with the first zone down and the last one up.
+                            if (Within(zb.Z0 - (zi == 0 ? below : 0), zb.Z1 + (zi == zones.Count - 1 && built <= height + 1e-9 ? above : 0)) is not var (zz0, zz1)) continue;
+                            if (Prism.ExtrudeFootprint(footprint, z + zz0, zz1 - zz0, zb.Zone.Name) is { } piece)
+                                parts.Add(Cut(new GeometryPart(zb.Zone.Name, Materials.ColorOf(m, zb.Zone.Material), piece, zb.Zone.Material, "zone:" + zb.Zone.Key), zz0, zz1, isCore: true, gapBodies));
+                        }
+                        // A gable rising over the storey: the masonry goes on above the ring beam.
+                        if (built > height + 1e-9 && (zones.LastOrDefault(zb => zb.Zone.Role == "masonry") ?? zones[^1]).Zone is var gz
+                            && Within(height, built + above) is var (g0, g1)
+                            && Prism.ExtrudeFootprint(footprint, z + g0, g1 - g0, "gable") is { } gable)
+                            parts.Add(Cut(new GeometryPart($"Gable ({gz.Name})", Materials.ColorOf(m, gz.Material), gable, gz.Material, "zone:gable"), g0, g1, isCore: true, gapBodies));
+                    }
+                    // A layer of its own height (report #44): from its bottom to its top over the wall's base, never above the wall.
+                    else if (LayerSpan(band, built, below, above) is var (lz0, lz1))
+                    {
+                        // Its pieces in height (decision 264), each in its own material; one, of the layer's, for most layers.
+                        foreach (var h in HeightPieces(m, band, lz0, lz1))
+                            if (Within(h.Z0, h.Z1) is var (h0, h1) && Prism.ExtrudeFootprint(footprint, z + h0, h1 - h0, h.Name) is { } solid)
+                                parts.Add(Cut(new GeometryPart(h.Name, Materials.ColorOf(m, h.Material), solid, h.Material, $"layer:{band.Index}"), h0, h1, isCore: band.Core, gapBodies));
+                    }
                 }
-                // A layer of its own height (report #44): from its bottom to its top over the wall's base, never above the wall.
-                else if (LayerSpan(band, built, below, above) is var (lz0, lz1))
+                // In plan, the height the cut passes through.
+                if (!(planCut >= vFrom && planCut < vTo)) continue;
+                // In plan, the band with its extents past the ends too (its body's strips past them are added below, ExtentPieces).
+                var (past0, past1) = (Math.Max(0, LayerExtents.Offset(extents, band.Index, LayerExtents.Start)), Math.Max(0, LayerExtents.Offset(extents, band.Index, LayerExtents.End)));
+                Vec2[] planWhole = past0 + past1 <= 1e-9 ? whole :
+                [
+                    P(-vReach(0, band, true) - past0, band.From), P(length + vReach(1, band, true) + past1, band.From),
+                    P(length + vReach(1, band, false) + past1, band.To), P(-vReach(0, band, false) - past0, band.To),
+                ];
+                var planPieces = Shaped(WithFill(planWhole, band, vFills, vWrap), vWrap, fp => Pieces(fp, [.. crossing.Where(g => g.At(planCut)).Select(g => g.Lines)], start, dir, length));
+                foreach (var planFootprint in planPieces)
                 {
-                    // Its pieces in height (decision 264), each in its own material; one, of the layer's, for most layers.
-                    foreach (var h in HeightPieces(m, band, lz0, lz1))
-                        if (Prism.ExtrudeFootprint(footprint, z + h.Z0, h.Z1 - h.Z0, h.Name) is { } solid)
-                            parts.Add(Cut(new GeometryPart(h.Name, Materials.ColorOf(m, h.Material), solid, h.Material, $"layer:{band.Index}"), h.Z0, h.Z1, isCore: band.Core, gapBodies));
+                    // In plan, the band between the gaps the openings leave at the cut.
+                    var x0 = planFootprint.Min(q => Vec2.Dot(q - start, dir));
+                    var x1 = planFootprint.Max(q => Vec2.Dot(q - start, dir));
+                    var at = x0;
+                    foreach (var g in gaps.Append((From: x1, To: x1)))
+                    {
+                        var piece = ClipX(planFootprint, start, dir, at, g.From);
+                        // With its layer's subcategory, so a plan without the finishes snaps to what it draws (topic #30).
+                        if (piece.Count >= 3)
+                            foreach (var rest in Recessed(piece, recesses))
+                                plan.Add(new PlanItem("cut", true, rest, Sub: layered != null && band.Index < layered.Count ? LayerSets.SubOf(m, layered[band.Index]) : null));
+                        at = Math.Max(at, g.To);
+                    }
                 }
             }
-            foreach (var planFootprint in planPieces)
-            {
-                // In plan, the band between the gaps the openings leave at the cut.
-                var x0 = planFootprint.Min(q => Vec2.Dot(q - start, dir));
-                var x1 = planFootprint.Max(q => Vec2.Dot(q - start, dir));
-                var at = x0;
-                foreach (var g in gaps.Append((From: x1, To: x1)))
-                {
-                    var piece = ClipX(planFootprint, start, dir, at, g.From);
-                    // With its layer's subcategory, so a plan without the finishes snaps to what it draws (topic #30).
-                    if (piece.Count >= 3)
-                        foreach (var rest in Recessed(piece, recesses))
-                            plan.Add(new PlanItem("cut", true, rest, Sub: layered != null && band.Index < layered.Count ? LayerSets.SubOf(m, layered[band.Index]) : null));
-                    at = Math.Max(at, g.To);
-                }
-            }
+            // A layer built in two heights (an end free over a lower wall): each piece one body with the one under it.
+            if (heights.Count > 1 && booleans != null) MergeHeights(parts, first, booleans);
         }
+        // The cap one body with its layer (decision 1831).
+        if (cap is { } capped && booleans != null) MergeTouching(parts, $"layer:{capped.Band}", capped.Material, booleans);
         // A cased end (forum topic 396): the casing across the end, and over the faces when it has legs, the wall's whole height.
-        foreach (var (atEnd, outline, material) in wrap?.Casings() ?? [])
+        // Over a lower wall joined at an end (decision 1830), the casing of that end from the lower wall's top up.
+        var casings = new List<(int End, List<Vec2> Outline, string? Material, double Z0, double Z1)>();
+        foreach (var v in heights)
+            foreach (var (atEnd, outline, material) in v.Wrap?.Casings() ?? [])
+            {
+                var (c0, c1) = (Math.Max(0, v.From), Math.Min(built, v.To));
+                if (c1 - c0 <= 1e-6) continue;
+                // The same casing in the height under it (a free end's, in each height): one, taller.
+                var i = casings.FindIndex(x => x.End == atEnd && Math.Abs(x.Z1 - c0) < 1e-9 && x.Outline.Count == outline.Count && x.Outline.Zip(outline).All(q => (q.First - q.Second).Length < 1e-9));
+                if (i >= 0) casings[i] = casings[i] with { Z1 = c1 };
+                else casings.Add((atEnd, outline, material, c0, c1));
+            }
+        foreach (var (atEnd, outline, material, c0, c1) in casings)
         {
-            if (Prism.ExtrudeFootprint(outline, z, built, "casing") is not { } casing) continue;
-            parts.Add(Cut(new GeometryPart("End casing", Materials.ColorOf(m, material), casing, material, WallEndShapes.CasingKey(atEnd)), 0, built));
-            plan.Add(new PlanItem("cut", true, outline));
+            if (Prism.ExtrudeFootprint(outline, z + c0, c1 - c0, "casing") is not { } casing) continue;
+            parts.Add(Cut(new GeometryPart("End casing", Materials.ColorOf(m, material), casing, material, WallEndShapes.CasingKey(atEnd)), c0, c1));
+            if (c0 <= 1e-9 && c1 >= built - 1e-9 || planCut0 >= c0 && planCut0 < c1) plan.Add(new PlanItem("cut", true, outline));
         }
         // The roof first: the wall comes down under it, so the cut priorities after it have only what is left to settle (cut the other way round,
         // a wall built up to the ridge was first cut by the roof's framing into slivers the roof's own cut could not take).
@@ -1031,6 +1104,59 @@ public static partial class Walls
         var pool = (cores.Count > 0 ? cores : bandsOf.Where(b => b.To - b.From > 1e-12)).ToList();
         if (pool.Count == 0) return null;
         return (pool.OrderByDescending(b => b.To - b.From).First().Index, insert.ToArray());
+    }
+
+    /// <summary>The parts of one layer key and material that touch, each group made one body (a cap over the top with its layer, decision 1831).</summary>
+    static void MergeTouching(List<GeometryPart> parts, string key, string? material, ISolidBooleans booleans)
+    {
+        static bool Touch((Vec3 Min, Vec3 Max) a, (Vec3 Min, Vec3 Max) b) =>
+            a.Min.X <= b.Max.X + 1e-6 && b.Min.X <= a.Max.X + 1e-6 && a.Min.Y <= b.Max.Y + 1e-6 && b.Min.Y <= a.Max.Y + 1e-6 && a.Min.Z <= b.Max.Z + 1e-6 && b.Min.Z <= a.Max.Z + 1e-6;
+        var merged = true;
+        while (merged)
+        {
+            merged = false;
+            for (var i = 0; i < parts.Count && !merged; i++)
+            {
+                if (parts[i].Key != key || parts[i].Material != material || Measure.Bounds(parts[i].Solid) is not { } a) continue;
+                for (var j = i + 1; j < parts.Count && !merged; j++)
+                {
+                    if (parts[j].Key != key || parts[j].Material != material || Measure.Bounds(parts[j].Solid) is not { } b || !Touch(a, b)) continue;
+                    Solid? one;
+                    try { one = booleans.Union([parts[i].Solid, parts[j].Solid], parts[i].Solid.Tag); }
+                    catch (InvalidOperationException) { one = null; }
+                    // Touching only at an edge or corner: two bodies still, left apart.
+                    if (one == null || Math.Abs(Measure.Volume(one) - Measure.Volume(parts[i].Solid) - Measure.Volume(parts[j].Solid)) > 1e-9) continue;
+                    parts[i] = parts[i] with { Solid = one };
+                    parts.RemoveAt(j);
+                    merged = true;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A band built in heights (an end free over a lower wall, decision 1830): each part added from <paramref name="first"/> on made
+    /// one body with the part of its layer and material right under it, so no seam shows at the lower wall's top.
+    /// </summary>
+    static void MergeHeights(List<GeometryPart> parts, int first, ISolidBooleans booleans)
+    {
+        for (var i = parts.Count - 1; i > first; i--)
+        {
+            var up = parts[i];
+            if (Measure.Bounds(up.Solid) is not { } ub) continue;
+            var at = -1;
+            for (var j = first; j < i && at < 0; j++)
+                if (parts[j].Key == up.Key && parts[j].Material == up.Material && parts[j].Name == up.Name && Measure.Bounds(parts[j].Solid) is { } lb
+                    && Math.Abs(lb.Max.Z - ub.Min.Z) < 1e-6 && lb.Min.X < ub.Max.X - 1e-6 && lb.Max.X > ub.Min.X + 1e-6 && lb.Min.Y < ub.Max.Y - 1e-6 && lb.Max.Y > ub.Min.Y + 1e-6)
+                    at = j;
+            if (at < 0) continue;
+            Solid? one;
+            try { one = booleans.Union([parts[at].Solid, up.Solid], parts[at].Solid.Tag); }
+            catch (InvalidOperationException) { one = null; }
+            if (one == null) continue;
+            parts[at] = parts[at] with { Solid = one };
+            parts.RemoveAt(i);
+        }
     }
 
     /// <summary>

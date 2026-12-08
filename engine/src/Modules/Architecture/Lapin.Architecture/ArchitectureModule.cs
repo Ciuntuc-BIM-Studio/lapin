@@ -1490,6 +1490,13 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 WallEndWraps.Set(attrs, a["wrapEnds"]);
                 ctx.Replace(type = type.With(attrs: attrs));
             }
+            // wrapTop (forum topic 426, decision 1831): which face's finish caps its walls' free tops (none, first, last).
+            if (a["wrapTop"] is not null)
+            {
+                var attrs = type.CloneAttrs();
+                WallTopWrap.Set(attrs, a["wrapTop"]);
+                ctx.Replace(type = type.With(attrs: attrs));
+            }
             // endShape (forum topic 396, decision 1280): the shape of its walls' free ends ({shape, …}: WallEndShapes).
             if (a["endShape"] is not null)
             {
@@ -1535,6 +1542,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 var current = ctx.Model.Get(type.Id)!;
                 var attrs = current.CloneAttrs();
                 WallEndWraps.Set(attrs, a["wrapEnds"]);
+                ctx.Replace(current.With(attrs: attrs));
+            }
+            // wrapTop (forum topic 426, decision 1831): none, first or last; null clears it (the top not wrapped).
+            if (a.ContainsKey("wrapTop"))
+            {
+                var current = ctx.Model.Get(type.Id)!;
+                var attrs = current.CloneAttrs();
+                WallTopWrap.Set(attrs, a["wrapTop"]);
                 ctx.Replace(current.With(attrs: attrs));
             }
             // endShape (forum topic 396, decision 1280): its walls' free ends; null clears it (straight, or as wrapEnds says).
@@ -1735,6 +1750,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (floorGiven) OpeningSills.SetFinishedFloor(attrs, a["finishedFloor"]);
             // Its own wrap at free ends (report #192; null: its type's again).
             if (a.ContainsKey("wrapEnds")) WallEndWraps.Set(attrs, a["wrapEnds"]);
+            // Its own wrap at the top (forum topic 426, decision 1831; null: its type's again).
+            if (a.ContainsKey("wrapTop")) WallTopWrap.Set(attrs, a["wrapTop"]);
             // Its own end shapes (forum topic 396; {start?, end?}, a null end: its type's again).
             if (a[WallEndShapes.Key] is JsonObject shapes)
                 foreach (var (which, shape) in shapes.ToList())

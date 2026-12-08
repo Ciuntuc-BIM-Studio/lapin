@@ -16,7 +16,7 @@ import { WallTopFields } from './WallTop';
 import { openWallProfile } from './wallProfileBoard';
 import { WallReferenceField } from './WallReferenceField';
 import { openTypeDialog } from '../../shell/typeToEdit';
-import { END_TIP, EndShapeField, wallEndOf } from './EndShapeField';
+import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, wallEndOf } from './EndShapeField';
 import { WallLeanFields } from './WallLeanFields';
 import { WallTaperFields } from './WallTaperFields';
 import { WallDataButton } from './JoineryData';
@@ -103,6 +103,12 @@ export function WallLayers({ node }: { node: NodeDto }) {
               onChange={(v) => void execute('architecture.setWallEndShape', { ids: sameKind(node), end, shape: v })} /></dd>
           </Fragment>
         ))}
+        {/* Forum topic 426 (decision 1831): the finish capping its free top; empty: its type's. A straight wall's only. */}
+        {straight && <>
+          <dt title={TOP_TIP}>Wrap at top</dt>
+          <dd><TopWrapField inherit testId="wall-wrap-top" value={topWrapOf(node.props.wrapTop)} disabled={!node.editable}
+            onChange={(v) => void execute('architecture.updateWall', { id: node.id, wrapTop: v })} /></dd>
+        </>}
         {/* In-app report #191: its lean from vertical (several walls at once); empty: its type's. A straight wall's only. */}
         {straight && <WallLeanFields node={node} type={type} />}
         {/* Its thickness at the top (plan-wall-lean-taper, L2), one face plumb, one layer taking the change; several walls at once. */}

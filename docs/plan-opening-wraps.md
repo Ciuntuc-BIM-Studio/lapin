@@ -45,6 +45,8 @@ thickness, one material), part of the wall's body (`lining:<opening>`).
 outer layer of one face caps the end, the others stop short; Lapin's intent in `Lapin_Intent`, the IFC layer set untouched) and
 layer extents (decisions 575 and 578, `docs/plan-layer-extents.md`: a layer past or short of an edge, the element's own). Neither
 reaches an opening's edges.
+Since decisions 1830–1831 (forum topic 426, 08.12.2026) a joined end is free, and shaped, above lower walls joined there
+(`WallEndsAbove`), and `wrapTop` on a wall type or wall caps a free top with one face's outer layer (`WallTopWrap`).
 
 **Plan graphics of an opening** (`Openings.Symbol`, `JoinerySymbols.Plan`, `SillsPlan`): the wall's cut bands stop at the
 opening's gap (`Walls.cs`: "the band between the gaps the openings leave at the cut"); the wall below the cut inside the
@@ -201,4 +203,6 @@ drawn and a typed closure are one thing.
    the joint is measured (length, foam volume) and hatched from LOD 300.
 10. **Heads with a lintel or a roller-shutter box: does the head rule wrap them?** Recommended: yes, the head's returns line the
     lintel's underside (fixing today's overlap), and a roller-shutter box (decision 1199) takes the head's exterior rule over its
-    front.
+    front. Done for a monoblock box the wall covers in front (decision 1832, forum topic 388): the head's finish (the reveal's or a
+    closure's) lines only the covering's underside, from the face to the box's front, never the box; the box type's **Finish
+    returned under the box** (on by default) turns it off. A box with no wall in front of it has no head finish on its side.

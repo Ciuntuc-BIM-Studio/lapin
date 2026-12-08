@@ -138,6 +138,9 @@ public static class Sunshades
             L("inset", "Set into the reveal", 0, 0.4, ("position", ["monoblock", "reveal"])),
             // The wall's outer layers run on in front of a monoblock box set into the reveal, closing the recess (forum topic 388, decision 1624).
             B("wallInFront", "Wall in front of the box", ("position", ["monoblock"])),
+            // The wall's finish returned under that covering, from the facade to the box's front (forum topic 388, decision 1832): the box's
+            // front piece is an inspection cover, not the render's place.
+            B("returnUnder", "Finish returned under the box", ("position", ["monoblock"])),
             L("railWidth", "Guide rail width", 0.01, 0.1), L("railDepth", "Guide rail depth", 0.012, 0.12),
             L("slatHeight", "Slat height", 0.02, 0.12), L("slatThickness", "Slat thickness", 0.005, 0.03), L("bottomSlat", "Bottom slat height", 0.02, 0.15),
             N("lowered", "Lowered (0–1)", 0, 1),
@@ -146,7 +149,7 @@ public static class Sunshades
             N("boxU", "Box U-value (W/m²K)", 0.05, 10), N("boxRw", "Box sound reduction Rw (dB)", 0, 80),
             M("material", "Curtain"), M("boxMaterial", "Box's material"), M("supportMaterial", "Guide rails' material"),
         ],
-            D(("position", "monoblock"), ("boxHeight", 0.2), ("boxDepth", 0.22), ("boxShape", "rect"), ("inset", 0.03), ("wallInFront", true), ("railWidth", 0.025), ("railDepth", 0.04),
+            D(("position", "monoblock"), ("boxHeight", 0.2), ("boxDepth", 0.22), ("boxShape", "rect"), ("inset", 0.03), ("wallInFront", true), ("returnUnder", true), ("railWidth", 0.025), ("railDepth", 0.04),
               ("slatHeight", 0.04), ("slatThickness", 0.012), ("bottomSlat", 0.05), ("lowered", 0.3), ("overhangLeft", 0.025), ("overhangRight", 0.025), ("height", 1.5),
               ("boxU", 0.85), ("boxRw", 40), ("material", "PVC white"), ("boxMaterial", "PVC white"), ("supportMaterial", "Aluminium grey"))),
     ];
@@ -180,19 +183,25 @@ public static class Sunshades
     /// that face is the wall's left one (YMax); null when none is set back or its type says the wall stays open in front of it.
     /// The box with the most height (the one the opening grows by, <see cref="BoxInWall"/>) decides.
     /// </summary>
-    public static Openings.MonoblockCover? CoverOf(IModelView m, Entity fill)
+    public static Openings.MonoblockCover? CoverOf(IModelView m, Entity fill) =>
+        MonoblockOf(m, fill) is { Inset: > 1e-4, WallInFront: true } mb ? new Openings.MonoblockCover(mb.BoxHeight, mb.Inset, mb.OnMax) : null;
+
+    /// <summary>
+    /// The monoblock roller shutter box set into a door's or window's wall (forum topic 388, decisions 1624, 1832): its height, how far
+    /// it is set back from the face it is on, that face (the wall's left one, YMax, or not), whether its type has the wall run on in
+    /// front of it and the finish returned under that covering; null without one. The box with the most height decides.
+    /// </summary>
+    public static Openings.Monoblock? MonoblockOf(IModelView m, Entity fill)
     {
-        Openings.MonoblockCover? best = null;
-        var top = 0.0;
+        Openings.Monoblock? best = null;
         foreach (var e in m.OfClass(Class))
         {
             if (e.Str("host") != fill.Id) continue;
             var s = SpecOf(m, e);
             if (s.Kind.Key != Shutter || s.Str("position") != "monoblock") continue;
-            var (bh, inset) = (s.Num("boxHeight"), s.Num("inset"));
-            if (bh <= top) continue;
-            top = bh;
-            best = inset > 1e-4 && s.Bool("wallInFront") ? new Openings.MonoblockCover(bh, inset, fill.Bool("flipSide") ^ e.Bool("flip")) : null;
+            var bh = s.Num("boxHeight");
+            if (best is { } b && bh <= b.BoxHeight) continue;
+            best = new Openings.Monoblock(bh, Math.Max(0, s.Num("inset")), fill.Bool("flipSide") ^ e.Bool("flip"), s.Bool("wallInFront"), s.Bool("returnUnder"));
         }
         return best;
     }

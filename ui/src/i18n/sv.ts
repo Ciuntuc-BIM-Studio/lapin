@@ -122,6 +122,11 @@ export const SV: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Fritext. I förteckningar och etiketter som {U-value}, {Rw}, {Fire rating}…; i IFC hör brandmotståndet och ett U-värde som är ett tal till Pset_WallCommon, Rw är också dess AcousticRating, resten ligger i Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "Vägg framför lådan",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "Omslag vid krönet",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "Ett fritt krön (en bröstning, en fristående vägg) täckt av det yttersta skiktet på en sida, lika tjockt som det skiktet; övriga skikt slutar under det. Inte under ett tak, ett bjälklag eller en vägg som står på det.",
+  "Not wrapped": "Inget omslag",
+  "Finish returned under the box": "Puts vikt in under lådan",
   "A type is made from this style as you place the first one.": "En typ skapas av denna stil när du placerar den första.",
   "Make the type now": "Skapa typen nu",
   "Changes here go to the type: every sunshade of it follows.": "Ändringar här går till typen: varje solskydd av typen följer.",
@@ -14649,7 +14654,7 @@ export const SV: Record<string, string> = {
   "ETICS, insulation over the frame": "ETICS, isolering över karmen",
   "ETICS, insulation return": "ETICS, isolering med indrag",
   "Fair-faced outside, plaster inside": "Synlig utvändigt, puts invändigt",
-  "The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join's.": "Väggens form vid en fri ände (ingen vägg ansluter där), uppbyggd i dess skikt: i 3D, planer, sektioner och mängder. Anslutna ändar hör till anslutningen.",
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "Väggens form vid en fri ände (ingen vägg ansluten där), byggd i dess skikt: i 3D, planer, sektioner och mängder. En ansluten ände följer anslutningen upp till krönet på väggarna som är anslutna där, och formas ovanför dem när de är lägre.",
   "Each layer shows its own end, as IFC lays it.": "Varje skikt visar sin egen ände, som IFC lägger den.",
   "Wrapped": "Omvikt",
   "The outer layer of one face caps the end; the other layers stop its thickness short.": "Det yttersta skiktet på en sida täcker änden; de andra skikten slutar en tjocklek före.",

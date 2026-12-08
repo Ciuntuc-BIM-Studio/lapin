@@ -124,6 +124,11 @@ export const IT: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Testo libero. Negli abachi e nelle etichette come {U-value}, {Rw}, {Fire rating}…; in IFC la resistenza al fuoco e un valore U numerico sono di Pset_WallCommon, Rw è anche il suo AcousticRating, il resto è in Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "Muro davanti al cassonetto",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "Risvolto in sommità",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "Una sommità libera (un parapetto, un muro isolato) coperta dallo strato esterno di una faccia, spesso quanto quello strato; gli altri strati si fermano sotto. Non sotto un tetto, un solaio o un muro che vi poggia.",
+  "Not wrapped": "Senza risvolto",
+  "Finish returned under the box": "Intonaco risvoltato sotto il cassonetto",
   "A type is made from this style as you place the first one.": "Un tipo viene creato da questo stile quando si posiziona il primo.",
   "Make the type now": "Crea il tipo ora",
   "Changes here go to the type: every sunshade of it follows.": "Le modifiche qui vanno al tipo: ogni frangisole di questo tipo le segue.",
@@ -7746,7 +7751,7 @@ export const IT: Record<string, string> = {
   'ETICS, insulation over the frame': 'ETICS, isolante sul telaio',
   'ETICS, insulation return': 'ETICS, isolante a risvolto',
   'Fair-faced outside, plaster inside': 'A vista all\'esterno, intonaco all\'interno',
-  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join\'s.': 'La forma del muro a un\'estremità libera (nessun muro collegato lì), costruita nei suoi strati: in 3D, piante, sezioni e quantità. Le estremità collegate sono quelle del collegamento.',
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "La forma del muro a un’estremità libera (nessun muro collegato lì), costruita nei suoi strati: in 3D, piante, sezioni e quantità. Un’estremità collegata segue il collegamento fino alla sommità dei muri collegati lì, e prende la forma sopra di essi quando sono più bassi.",
   'Each layer shows its own end, as IFC lays it.': 'Ogni strato mostra la propria estremità, come la dispone IFC.',
   'Wrapped': 'Risvoltata',
   'The outer layer of one face caps the end; the other layers stop its thickness short.': 'Lo strato esterno di una faccia copre l\'estremità; gli altri strati si fermano a un suo spessore di distanza.',

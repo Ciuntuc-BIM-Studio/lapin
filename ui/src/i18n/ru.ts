@@ -124,6 +124,11 @@ export const RU: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Свободный текст. В спецификациях и марках как {U-value}, {Rw}, {Fire rating}…; в IFC огнестойкость и числовое значение U относятся к Pset_WallCommon, Rw — также его AcousticRating, остальное — в Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "Стена перед коробом",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "Обернуть верх",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "Свободный верх (парапет, отдельно стоящая стена), закрытый наружным слоем одной стороны толщиной в этот слой; остальные слои заканчиваются под ним. Не под крышей, перекрытием или стоящей на нём стеной.",
+  "Not wrapped": "Без обёртки",
+  "Finish returned under the box": "Штукатурка заведена под короб",
   "A type is made from this style as you place the first one.": "Тип создаётся из этого стиля, когда вы размещаете первый.",
   "Make the type now": "Создать тип сейчас",
   "Changes here go to the type: every sunshade of it follows.": "Изменения здесь идут в тип: каждое солнцезащитное устройство этого типа следует им.",
@@ -13894,7 +13899,7 @@ export const RU: Record<string, string> = {
   "ETICS, insulation over the frame": "ETICS, утеплитель поверх коробки",
   "ETICS, insulation return": "ETICS, заворот утеплителя",
   "Fair-faced outside, plaster inside": "Открытая снаружи, штукатурка внутри",
-  "The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join's.": "Форма стены на свободном торце (там не примыкает другая стена), построенная из её слоёв: в 3D, на планах, разрезах и в ведомостях объёмов. Примыкающие торцы определяются примыканием.",
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "Форма стены на свободном конце (там не примыкает стена), построенная в её слоях: в 3D, планах, разрезах и объёмах. Примыкающий конец следует примыканию до верха примыкающих там стен и формируется выше них, когда они ниже.",
   "Each layer shows its own end, as IFC lays it.": "Каждый слой показывает свой торец, как его укладывает IFC.",
   "Wrapped": "Обёрнутый",
   "The outer layer of one face caps the end; the other layers stop its thickness short.": "Наружный слой одной грани закрывает торец; остальные слои заканчиваются на его толщину раньше.",

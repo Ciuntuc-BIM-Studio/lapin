@@ -132,6 +132,11 @@ export const LT: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Laisvas tekstas. Žiniaraščiuose ir žymose kaip {U-value}, {Rw}, {Fire rating}…; IFC faile atsparumas ugniai ir skaitinė U vertė priklauso Pset_WallCommon, Rw yra ir jo AcousticRating, kita – Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "Siena priešais dėžę",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "Apgaubti viršų",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "Laisvas viršus (parapetas, laisvai stovinti siena), uždengtas vienos pusės išoriniu sluoksniu, tokio storio kaip tas sluoksnis; kiti sluoksniai baigiasi po juo. Ne po stogu, perdanga ar ant jo stovinčia siena.",
+  "Not wrapped": "Neapgaubta",
+  "Finish returned under the box": "Tinkas užlenktas po dėže",
   "A type is made from this style as you place the first one.": "Tipas sukuriamas iš šio stiliaus, kai padedate pirmąjį.",
   "Make the type now": "Sukurti tipą dabar",
   "Changes here go to the type: every sunshade of it follows.": "Pakeitimai čia taikomi tipui: kiekviena šio tipo apsauga nuo saulės juos perima.",
@@ -13919,7 +13924,7 @@ export const LT: Record<string, string> = {
   "ETICS, insulation over the frame": "ETICS, izoliacija ant staktos",
   "ETICS, insulation return": "ETICS, izoliacijos atvartas",
   "Fair-faced outside, plaster inside": "Atvira išorėje, tinkas viduje",
-  "The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join's.": "Sienos forma laisvajame gale (ten nejungiama kita siena), sudaryta iš jos sluoksnių: 3D, planuose, pjūviuose ir kiekiuose. Sujungti galai priklauso jungčiai.",
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "Sienos forma laisvame gale (ten nesujungta jokia siena), sukurta jos sluoksniuose: 3D, planuose, pjūviuose ir kiekiuose. Sujungtas galas priklauso sujungimui iki ten sujungtų sienų viršaus, o virš jų suformuojamas, kai jos žemesnės.",
   "Each layer shows its own end, as IFC lays it.": "Kiekvienas sluoksnis rodo savo galą, kaip jį deda IFC.",
   "Wrapped": "Apgaubtas",
   "The outer layer of one face caps the end; the other layers stop its thickness short.": "Išorinis vienos pusės sluoksnis uždengia galą; kiti sluoksniai baigiasi per jo storį anksčiau.",

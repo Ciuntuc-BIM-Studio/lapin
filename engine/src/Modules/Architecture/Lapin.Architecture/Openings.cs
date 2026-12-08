@@ -62,6 +62,13 @@ public static class Openings
     /// </summary>
     public readonly record struct MonoblockCover(double BoxHeight, double Depth, bool OnMax);
 
+    /// <summary>
+    /// A monoblock roller shutter box in a door's or window's wall (<see cref="Sunshades.MonoblockOf"/>): its height, its set-back from
+    /// the face it is on (<see cref="OnMax"/>: the wall's left one), whether its type has the wall run on in front of it
+    /// (<see cref="WallInFront"/>) and the finish returned under that covering to the box's front (<see cref="Return"/>, decision 1832).
+    /// </summary>
+    public readonly record struct Monoblock(double BoxHeight, double Inset, bool OnMax, bool WallInFront, bool Return);
+
     public static IEnumerable<Entity> Of(IModelView m, string wallId) => m.RelatedOf(wallId, IfcClass.RelVoidsElement).Where(o => o.Class == IfcClass.OpeningElement);
 
     public static Entity? WallOf(IModelView m, string openingId) => m.RelatingOf(openingId, IfcClass.RelVoidsElement);
@@ -929,12 +936,19 @@ public static class Openings
         readonly WallFrame _f;
         readonly double _along, _z;
         readonly int _sx, _sy;
+        // A monoblock roller shutter box over the door or window (forum topic 388, decision 1832): the side it is on (0 the exterior,
+        // 1 the interior, -1 none), its set-back from that face, whether the wall covers it in front and the finish returns under that.
+        readonly int _boxSide = -1;
+        readonly double _boxInset;
+        readonly bool _boxCovered, _boxReturn;
 
         public Dressing(IModelView m, Entity wall, WallFrame f, Placed p, JoinerySpec spec, int sx, int sy, bool revealOnly = false)
         {
             _m = m;
             _arc = PathCurve.Of(wall) is { IsArc: true } c ? c : null;
             (_f, _along, _z, _sx, _sy) = (f, p.Along, f.Base + p.FillSill, sx, sy);
+            if (p.Fill is { } fe && _arc == null && !JoineryShapes.Shaped(spec) && Sunshades.MonoblockOf(m, fe) is { } mb)
+                (_boxSide, _boxInset, _boxCovered, _boxReturn) = (mb.OnMax == (sy < 0) ? 0 : 1, mb.Inset, p.Cover != null, mb.Return);
             // A bay, bow or box window (report #60) keeps only the reveal: its sills, seat and roof are its own.
             if (revealOnly) spec = spec with { Details = new JoineryDetails(Reveal: spec.Details?.Reveal) };
             _spec = spec;
@@ -1011,7 +1025,7 @@ public static class Openings
         /// A closure's ring round the opening (decision 1282), each edge (left, right, head, sill) from its U0 to its U1 into the
         /// opening: the jambs own the corners, the head and the bottom run between them; no bottom when the sill is left open.
         /// </summary>
-        IEnumerable<Solid?> AroundOpening(double[] u0, double[] u1, double y0, double y1, bool bottom, string role)
+        IEnumerable<Solid?> AroundOpening(double[] u0, double[] u1, double y0, double y1, bool bottom, string role, int side = -1)
         {
             double xl0 = -W / 2 + u0[0], xl1 = -W / 2 + u1[0], xr0 = W / 2 - u0[1], xr1 = W / 2 - u1[1];
             double zt0 = H - u0[2], zt1 = H - u1[2], zb0 = bottom ? u0[3] : 0, zb1 = bottom ? u1[3] : 0;
@@ -1019,7 +1033,8 @@ public static class Openings
             var (hx0, hx1) = (left ? xl1 : xl0, right ? xr1 : xr0);
             if (left) yield return Box(xl0, xl1, y0, y1, zb0, zt0, role);
             if (right) yield return Box(xr1, xr0, y0, y1, zb0, zt0, role);
-            yield return Box(hx0, hx1, y0, y1, zt1, zt0, role);
+            // Over a monoblock box, only under the wall covering it (decision 1832).
+            if ((side < 0 ? (y0, y1) : HeadY(side, y0, y1)) is var (ha, hb)) yield return Box(hx0, hx1, ha, hb, zt1, zt0, role);
             if (bottom) yield return Box(hx0, hx1, y0, y1, zb0, zb1, role);
         }
 
@@ -1041,6 +1056,19 @@ public static class Openings
 
         double YExt => _t / 2;
         double YInt => -_t / 2;
+
+        /// <summary>
+        /// The head's finish on a side across the wall (the type's Y): the whole of it, or, on the side of a monoblock roller shutter's
+        /// box (decision 1832), only under the wall covering the box in front, from the face to the box's front, when the finish
+        /// returns there; null when nothing lines the head on that side (the box is not covered, or its type leaves the covering bare).
+        /// </summary>
+        (double Y0, double Y1)? HeadY(int side, double y0, double y1)
+        {
+            if (side != _boxSide) return (y0, y1);
+            if (!_boxCovered || !_boxReturn) return null;
+            var (a, b) = side == 0 ? (Math.Max(y0, YExt - _boxInset), y1) : (y0, Math.Min(y1, YInt + _boxInset));
+            return b - a > 1e-6 ? (a, b) : null;
+        }
         double W => _spec.Width;
         double H => _spec.Height;
 
@@ -1212,8 +1240,11 @@ public static class Openings
             foreach (var (side, (t, material), y0, y1) in new[] { ("outside", _finish[0], _yFE, YExt), ("inside", _finish[1], YInt, _yFI) })
             {
                 if (t <= 0 || y1 - y0 < 1e-3) continue;
+                // Over a monoblock box, the head lined only under the wall covering it (decision 1832); the jambs then stop at the head.
+                var head = HeadY(side == "outside" ? 0 : 1, y0, y1);
+                var jambTop = head == null ? H : H + t;
                 var solids = (_arc == null
-                    ? new[] { Box(-W / 2 - t, -W / 2, y0, y1, 0, H + t, "reveal"), Box(W / 2, W / 2 + t, y0, y1, 0, H + t, "reveal"), Box(-W / 2, W / 2, y0, y1, H, H + t, "reveal") }
+                    ? new[] { Box(-W / 2 - t, -W / 2, y0, y1, 0, jambTop, "reveal"), Box(W / 2, W / 2 + t, y0, y1, 0, jambTop, "reveal"), head is var (hy0, hy1) ? Box(-W / 2, W / 2, hy0, hy1, H, H + t, "reveal") : null }
                     : ArcReveal(t, side == "outside" ? y0 : y1, side == "outside" ? y1 : y0, "reveal")).OfType<Solid>().ToList();
                 if (solids.Count > 0) yield return new GeometryPart($"Reveal ({side})", ColorOf(material, null, "#e8e2d6"), Combine(solids, "reveal"), material, "reveal:" + side);
             }
@@ -1224,7 +1255,7 @@ public static class Openings
                 var n = 0;
                 foreach (var g in _closure[side].Rings.GroupBy(x => x.Place).OrderBy(g => g.Key))
                 {
-                    var solids = g.SelectMany(x => { var (y0, y1) = ClosureY(side, x.D0, x.D1); return AroundOpening(x.U0, x.U1, y0, y1, _closure[side].Bottom, "reveal"); }).OfType<Solid>().ToList();
+                    var solids = g.SelectMany(x => { var (y0, y1) = ClosureY(side, x.D0, x.D1); return AroundOpening(x.U0, x.U1, y0, y1, _closure[side].Bottom, "reveal", side); }).OfType<Solid>().ToList();
                     if (solids.Count == 0) continue;
                     var material = g.First().Material;
                     var label = material != null && _m.Get(material) is { } mat ? $"Reveal ({name}): {mat.Name}" : $"Reveal ({name})";
@@ -1367,6 +1398,8 @@ public static class Openings
             foreach (var ((t, _), y0, y1, past) in new[] { (_finish[0], _yFE, YExt, 0.05), (_finish[1], YInt, _yFI, -0.05) })
             {
                 if (t <= 0 || y1 - y0 < 1e-3) continue;
+                // No head lined on a monoblock box's side (decision 1832): the wall over it is not cut back for one.
+                var top = HeadY(past > 0 ? 0 : 1, y0, y1) == null ? H : H + t;
                 // A curved wall's: beside each jamb and over the head, out past the face (forum topic 288).
                 if (_arc != null)
                 {
@@ -1374,8 +1407,8 @@ public static class Openings
                         if (piece != null) yield return (Reach(0, t), piece);
                     continue;
                 }
-                var box = past > 0 ? Box(-W / 2 - t, W / 2 + t, y0, y1 + past, 0, H + t, "opening") : Box(-W / 2 - t, W / 2 + t, y0 + past, y1, 0, H + t, "opening");
-                if (box != null) yield return (Reach(0, t), box);
+                var box = past > 0 ? Box(-W / 2 - t, W / 2 + t, y0, y1 + past, 0, top, "opening") : Box(-W / 2 - t, W / 2 + t, y0 + past, y1, 0, top, "opening");
+                if (box != null) yield return (Reach(0, top - H), box);
             }
             // A closure's: each layer cut back by what lines it (forum topic 393), the outermost on out past the face.
             for (var side = 0; side < 2 && _closure != null; side++)

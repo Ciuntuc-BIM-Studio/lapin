@@ -124,6 +124,11 @@ export const PL: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Dowolny tekst. W zestawieniach i etykietach jako {U-value}, {Rw}, {Fire rating}…; w IFC odporność ogniowa i wartość U będąca liczbą należą do Pset_WallCommon, Rw jest też jego AcousticRating, reszta jest w Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "Ściana przed skrzynką",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "Zawinięcie na koronie",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "Wolna korona (attyka, ściana wolnostojąca) przykryta zewnętrzną warstwą jednej strony, tak grubą jak ta warstwa; pozostałe warstwy kończą się pod nią. Nie pod dachem, stropem ani ścianą na niej stojącą.",
+  "Not wrapped": "Bez zawinięcia",
+  "Finish returned under the box": "Tynk zawinięty pod skrzynką",
   "A type is made from this style as you place the first one.": "Typ powstaje z tego stylu, gdy wstawisz pierwszy.",
   "Make the type now": "Utwórz typ teraz",
   "Changes here go to the type: every sunshade of it follows.": "Zmiany tutaj trafiają do typu: każda osłona tego typu je przejmuje.",
@@ -7785,7 +7790,7 @@ export const PL: Record<string, string> = {
   'ETICS, insulation over the frame': 'ETICS, izolacja na ościeżnicy',
   'ETICS, insulation return': 'ETICS, izolacja zawinięta',
   'Fair-faced outside, plaster inside': 'Licowe na zewnątrz, tynk wewnątrz',
-  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join\'s.': 'Kształt ściany na wolnym końcu (bez dołączonej tam ściany), zbudowany z jej warstw: w 3D, na rzutach, przekrojach i w przedmiarach. Końce połączone należą do połączenia.',
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "Kształt ściany na wolnym końcu (bez dołączonej tam ściany), zbudowany w jej warstwach: w 3D, rzutach, przekrojach i ilościach. Połączony koniec należy do połączenia do wierzchu dołączonych tam ścian i ma kształt powyżej nich, gdy są niższe.",
   'Each layer shows its own end, as IFC lays it.': 'Każda warstwa pokazuje własny koniec, tak jak układa go IFC.',
   'Wrapped': 'Owinięty',
   'The outer layer of one face caps the end; the other layers stop its thickness short.': 'Zewnętrzna warstwa jednego lica zakrywa koniec; pozostałe warstwy kończą się o jej grubość wcześniej.',

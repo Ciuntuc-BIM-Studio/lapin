@@ -122,6 +122,11 @@ export const EL: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "Ελεύθερο κείμενο. Στους πίνακες και στις ετικέτες ως {U-value}, {Rw}, {Fire rating}…· στο IFC η πυραντίσταση και μια αριθμητική τιμή U ανήκουν στο Pset_WallCommon, το Rw είναι και το AcousticRating του, τα υπόλοιπα στο Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "Τοίχος μπροστά από το κουτί",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "Περιτύλιξη στην κορυφή",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "Μια ελεύθερη κορυφή (στηθαίο, ελεύθερος τοίχος) που καλύπτεται από την εξωτερική στρώση μιας όψης, πάχους όσο αυτή η στρώση· οι άλλες στρώσεις σταματούν κάτω από αυτήν. Όχι κάτω από στέγη, πλάκα ή τοίχο που πατά επάνω της.",
+  "Not wrapped": "Χωρίς περιτύλιξη",
+  "Finish returned under the box": "Επίχρισμα γυρισμένο κάτω από το κουτί",
   "A type is made from this style as you place the first one.": "Ένας τύπος δημιουργείται από αυτό το στυλ όταν τοποθετήσετε το πρώτο.",
   "Make the type now": "Δημιουργία του τύπου τώρα",
   "Changes here go to the type: every sunshade of it follows.": "Οι αλλαγές εδώ πάνε στον τύπο: κάθε σκίαστρο αυτού του τύπου ακολουθεί.",
@@ -13861,7 +13866,7 @@ export const EL: Record<string, string> = {
   'ETICS, insulation over the frame': 'ETICS, μόνωση πάνω από το κούφωμα',
   'ETICS, insulation return': 'ETICS, επιστροφή μόνωσης',
   'Fair-faced outside, plaster inside': 'Ακάλυπτο εξωτερικά, σοβάς εσωτερικά',
-  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join\'s.': 'Το σχήμα του τοίχου σε ελεύθερο άκρο (χωρίς συνδεδεμένο τοίχο εκεί), χτισμένο στις στρώσεις του: σε 3D, κατόψεις, τομές και ποσότητες. Τα συνδεδεμένα άκρα ανήκουν στη σύνδεση.',
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "Το σχήμα του τοίχου σε ελεύθερο άκρο (χωρίς τοίχο ενωμένο εκεί), χτισμένο στις στρώσεις του: σε 3D, κατόψεις, τομές και ποσότητες. Ένα ενωμένο άκρο ακολουθεί την ένωση ως την κορυφή των τοίχων που ενώνονται εκεί, και παίρνει το σχήμα του πάνω από αυτούς όταν είναι χαμηλότεροι.",
   'Each layer shows its own end, as IFC lays it.': 'Κάθε στρώση δείχνει το δικό της άκρο, όπως το τοποθετεί το IFC.',
   'Wrapped': 'Περιτυλιγμένο',
   'The outer layer of one face caps the end; the other layers stop its thickness short.': 'Η εξωτερική στρώση της μίας παρειάς καλύπτει το άκρο· οι άλλες στρώσεις σταματούν ένα πάχος νωρίτερα.',

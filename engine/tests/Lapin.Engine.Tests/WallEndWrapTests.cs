@@ -171,8 +171,9 @@ public sealed class WallEndWrapTests : IDisposable
     }
 
     /// <summary>
-    /// A lower wall at the wrapped wall's end, turning a corner: the end is the join's (not wrapped), the other end still is,
-    /// and the lower wall's top does not change what the join makes of the end.
+    /// A lower wall at the wrapped wall's end, turning a corner: the end is the join's (not wrapped) up to the lower wall's top, the
+    /// other end still is. Above the lower wall the end is free (forum topic 426, decision 1830): there it is wrapped, the plaster
+    /// capping it at the farthest the corner's layers reach.
     /// </summary>
     [Fact]
     public void A_lower_wall_at_a_wrapped_end_takes_that_end_and_the_free_one_stays_wrapped()
@@ -187,9 +188,13 @@ public sealed class WallEndWrapTests : IDisposable
         Assert.NotEmpty(Joins.Of(f.Model, wall));
         var brick = Vertices(f, wall, "layer:1");
         Assert.Equal(Plaster, brick.Min(p => p.X), 6);
-        // The joined end as a storey-high wall's corner makes it.
-        Assert.Equal(Vertices(tall, reference, "layer:1").Max(p => p.X), brick.Max(p => p.X), 6);
-        Assert.Equal(Vertices(tall, reference, "layer:0").Max(p => p.X), Vertices(f, wall, "layer:0").Max(p => p.X), 6);
+        // Under the lower wall's top, the joined end as a storey-high wall's corner makes it.
+        Assert.Equal(Vertices(tall, reference, "layer:1").Max(p => p.X), brick.Where(p => p.Z < 1 - 1e-6).Max(p => p.X), 6);
+        Assert.Equal(Vertices(tall, reference, "layer:0").Max(p => p.X), Vertices(f, wall, "layer:0").Where(p => p.Z < 1 - 1e-6).Max(p => p.X), 6);
+        // Above it, wrapped: the plaster at the corner's farthest reach, the brick its thickness short of it.
+        var far = new[] { "layer:0", "layer:1", "layer:2" }.Max(k => Vertices(tall, reference, k).Max(p => p.X));
+        Assert.Equal(far, Vertices(f, wall, "layer:0").Where(p => p.Z > 1 + 1e-6).Max(p => p.X), 6);
+        Assert.Equal(far - Plaster, brick.Where(p => p.Z > 1 + 1e-6).Max(p => p.X), 6);
     }
 
     [Fact]

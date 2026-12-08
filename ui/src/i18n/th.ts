@@ -122,6 +122,11 @@ export const TH: Record<string, string> = {
   "Free text. In the schedules and in tags as {U-value}, {Rw}, {Fire rating}…; in IFC the fire rating and a U-value that is a number are Pset_WallCommon’s, Rw is also its AcousticRating, the rest is in Lapin_Wall.": "ข้อความอิสระ ในตารางและป้ายกำกับเป็น {U-value}, {Rw}, {Fire rating}… ใน IFC อัตราการทนไฟและค่า U ที่เป็นตัวเลขอยู่ใน Pset_WallCommon, Rw เป็น AcousticRating ของมันด้วย ส่วนที่เหลืออยู่ใน Lapin_Wall.",
   // Sunshades: the tool's Properties, the types dialog's buttons, the wall in front of a monoblock box (GitHub #198, forum topic 388, decisions 1620-1629).
   "Wall in front of the box": "ผนังด้านหน้ากล่อง",
+  // Forum topics 426 and 388 (decisions 1830-1832): the wrap at a wall's top, the finish under a monoblock box.
+  "Wrap at top": "หุ้มด้านบน",
+  "A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.": "ยอดผนังอิสระ (ผนังกันตก ผนังตั้งอิสระ) ที่ปิดด้วยชั้นนอกของด้านหนึ่ง หนาเท่าชั้นนั้น ชั้นอื่นหยุดใต้ชั้นนั้น ไม่ใช้ใต้หลังคา พื้น หรือผนังที่ตั้งอยู่บนนั้น.",
+  "Not wrapped": "ไม่หุ้ม",
+  "Finish returned under the box": "ปูนฉาบพับเข้าใต้กล่อง",
   "A type is made from this style as you place the first one.": "ประเภทจะถูกสร้างจากสไตล์นี้เมื่อคุณวางชิ้นแรก.",
   "Make the type now": "สร้างประเภทตอนนี้",
   "Changes here go to the type: every sunshade of it follows.": "การเปลี่ยนแปลงที่นี่ใช้กับประเภท: อุปกรณ์บังแดดทุกชิ้นของประเภทนี้จะเปลี่ยนตาม.",
@@ -14649,7 +14654,7 @@ export const TH: Record<string, string> = {
   "ETICS, insulation over the frame": "ETICS ฉนวนเหนือกรอบ",
   "ETICS, insulation return": "ETICS ฉนวนม้วนกลับ",
   "Fair-faced outside, plaster inside": "เปลือยด้านนอก ฉาบปูนด้านใน",
-  "The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. Joined ends are the join's.": "รูปร่างของผนังที่ปลายอิสระ (ไม่มีผนังอื่นต่ออยู่ตรงนั้น) สร้างจากชั้นวัสดุของผนัง: ใน 3D แปลน ภาพตัด และปริมาณงาน ปลายที่เชื่อมต่อเป็นของการเชื่อมต่อ.",
+  'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.': "รูปร่างของผนังที่ปลายอิสระ (ไม่มีผนังต่อที่นั่น) สร้างในชั้นของผนัง: ในสามมิติ แปลน รูปตัด และปริมาณ ปลายที่ต่อกันเป็นไปตามรอยต่อจนถึงยอดของผนังที่ต่ออยู่ที่นั่น และมีรูปร่างเหนือผนังเหล่านั้นเมื่อผนังเหล่านั้นต่ำกว่า.",
   "Each layer shows its own end, as IFC lays it.": "แต่ละชั้นแสดงปลายของตัวเอง ตามที่ IFC วางไว้.",
   "Wrapped": "หุ้มปลาย",
   "The outer layer of one face caps the end; the other layers stop its thickness short.": "ชั้นนอกสุดของผิวด้านหนึ่งปิดปลาย ชั้นอื่นหยุดสั้นกว่าความหนาของมัน.",
