@@ -697,6 +697,8 @@ public static class ElementTransform
     {
         var o = (JsonObject)a.DeepClone();
         o.Remove("repeat");
+        // The drop point is the first copy's: the rows' copies go by their displacement alone.
+        o.Remove("at");
         foreach (var key in new[] { "by", "world" })
             if (o[key] is JsonArray arr) o[key] = new JsonArray(arr.Select(x => (JsonNode)((Json.Number(x) ?? 0) * k)).ToArray());
         foreach (var key in new[] { "up", "rise" })
@@ -800,13 +802,15 @@ public static class ElementTransform
         var twins = new Dictionary<string, string>();
         // In a section or an elevation the view's edit is given in the model too: what is placed in a host moves by it.
         var inHost = inModel ?? t;
+        // Where a plan's drag was let go (`at`): a door grabbed by its leaf goes into the wall under it (in-app report #251).
+        var drop = op is "move" or "copy" && frame == null && given == null && Args.TryPoint(a["at"]) is { } dp ? dp : (Lapin.Geometry.Vec2?)null;
         // What follows the elements without being selected (their tags, report #93) is told before and after.
         var selected = all.Select(e => e.Id).ToHashSet();
         var followers = ctx.Services.All<ITransformFollowers>().Select(f => (f, State: f.Before(ctx, moving, selected))).ToList();
         foreach (var e in entities)
         {
             if (ctx.Model.Get(e.Id) is not { } now) continue;
-            if (copy) { var c = Placement.Copy(ctx, now, Of(now)); made.Add((JsonNode)c); copies[e.Id] = c; }
+            if (copy) { var c = Placement.Copy(ctx, now, Of(now), moving); made.Add((JsonNode)c); copies[e.Id] = c; }
             else
             {
                 var tr = Of(now);
@@ -817,14 +821,15 @@ public static class ElementTransform
         foreach (var own in ctx.Services.All<IHostedPlacement>())
             if (hosted.Where(e => own.Handles(ctx.Model, e)).ToList() is { Count: > 0 } mine)
             {
-                var theirs = own.Transform(ctx, mine, inHost, copy);
+                var theirs = own.Transform(ctx, mine, inHost, copy, drop);
                 foreach (var c in theirs) made.Add((JsonNode)c);
                 // Their copies keep their graphics in views: one copy per element, in order (IHostedPlacement.Transform).
                 if (copy && theirs.Count == mine.Count) ElementGraphics.Carry(ctx, mine.Zip(theirs, (o, c) => KeyValuePair.Create(o.Id, c)));
             }
         // Copied together, a copy names the copies of what its original named (a finish its room, a wall its roof; audit 15.11.2026).
-        if (copy) CopyLinks.Remap(ctx, copies, keepLinks);
-        foreach (var (f, state) in followers) f.After(ctx, state, t, inHost, moving, selected, copies);
+        // The followers are told what the copies host too (a door's tag copied with its wall tags the copy's door; in-app report #250).
+        var named = copy ? CopyLinks.Remap(ctx, copies, keepLinks) : copies;
+        foreach (var (f, state) in followers) f.After(ctx, state, t, inHost, moving, selected, named);
         // Elements copied together keep their joins: a corner or a T between two of them joins their copies the same way.
         if (copy)
             foreach (var r in copies.Keys.SelectMany(id => ctx.Model.RelationsOf(id, IfcClass.RelConnectsPathElements)).DistinctBy(r => r.Id).Where(r => copies.ContainsKey(r.Relating) && r.Related.All(copies.ContainsKey)).ToList())

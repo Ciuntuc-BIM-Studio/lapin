@@ -442,7 +442,13 @@ public static class JoinerySymbols
             if (LouvreBanks.Is(p.Operation)) { o.AddRange(LouvreBanks.Elevation(s, p, hardware && s.Frameless == null)); continue; }
             var sash = s.Frameless == null && p.Operation != "fixed" && (!Joinery.IsDoorLeaf(p.Operation) || Joinery.InfillOf(p) == "glass" || Joinery.LiftSlides(p.Operation));
             var sw = sash ? s.Sash.Width : 0;
-            if (sash) o.Add(Loop(sw, "thin"));
+            // A glazed door leaf's glass set in more at the bottom or the top (decision 972; in-app report #252: a solid bottom
+            // panel under the glass): the glass where the leaf's 3D has it (Joinery.Boxes), the rails below and above it solid.
+            var (gb, gt) = (Math.Max(sw, s.Sash.GlassBottom ?? sw), Math.Max(sw, s.Sash.GlassTop ?? sw));
+            if (sash && Joinery.IsDoorLeaf(p.Operation) && !Joinery.LiftSlides(p.Operation) && Joinery.InfillOf(p) == "glass"
+                && (gb > sw + 1e-9 || gt > sw + 1e-9) && JoineryShapes.PaneOutline(s, r, sw) == null && r.Z1 - gt > r.Z0 + gb + 1e-6)
+                o.Add(Rect(r.X0 + sw, r.Z0 + gb, r.X1 - sw, r.Z1 - gt, "thin"));
+            else if (sash) o.Add(Loop(sw, "thin"));
             // An opaque panel in a window's pane or a fixed side panel (decision 370): its moulding, a rectangle inside.
             if (Joinery.InfillOf(p) == "solid" && !Joinery.IsDoorLeaf(p.Operation))
             {

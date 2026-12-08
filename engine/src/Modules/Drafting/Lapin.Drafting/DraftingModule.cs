@@ -761,7 +761,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         var (drawing, spec, _) = Views.Generate(ctx.Query, view);
         if (drawing == null || spec == null) return _ => null;
         var tolerance = Tolerance(view);
-        return p => Dimensions.Associate(ctx.Model, spec.Kind, drawing, p, tolerance, viewId: view.Id);
+        // A point on a door's or window's jamb holds on its opening (in-app report #250).
+        var openings = spec.Kind == "plan" ? ctx.Services.All<IWallOpenings>().SelectMany(s => s.Openings(ctx.Model)).ToList() : null;
+        return p => Dimensions.Associate(ctx.Model, spec.Kind, drawing, p, tolerance, viewId: view.Id, openings: openings);
     }
 
     /// <summary>A plan of any sort (a floor plan, a site or location plan, a ceiling plan): they all share the model's x and y.</summary>

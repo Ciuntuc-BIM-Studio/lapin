@@ -936,7 +936,8 @@ export function PlanView() {
     const a = d.base ?? snapAt(d.x, d.y).point;
     const by = carryBy(a, snapAt(e.clientX, e.clientY, a).point);
     carryEnd();
-    if (by) void execute('element.transform', { ids: d.carry, op: d.copy || e.ctrlKey || e.metaKey || e.altKey ? 'copy' : 'move', by });
+    // `at`: where it was let go, so a door grabbed by its leaf goes into the wall under the pointer (in-app report #251).
+    if (by) void execute('element.transform', { ids: d.carry, op: d.copy || e.ctrlKey || e.metaKey || e.altKey ? 'copy' : 'move', by, at: [a.x + by[0], a.y + by[1]] });
   };
   const onPointerDown = (e: React.PointerEvent) => {
     if (overridePress(e)) { drag.current = null; return; }
@@ -983,7 +984,7 @@ export function PlanView() {
             drag.current = null;
             carryEnd();
             const by = [p.x - base.x, p.y - base.y];
-            if (Math.hypot(by[0], by[1]) > 1e-9) void execute('element.transform', { ids, op: copy ? 'copy' : 'move', by });
+            if (Math.hypot(by[0], by[1]) > 1e-9) void execute('element.transform', { ids, op: copy ? 'copy' : 'move', by, at: [p.x, p.y] });
           });
         }
         setHover(snapAt(e.clientX, e.clientY, d.base));
@@ -1054,7 +1055,7 @@ export function PlanView() {
         const a = d.base ?? snapAt(d.x, d.y).point;
         const by = carryBy(a, snapAt(e.clientX, e.clientY, a).point);
         carryEnd();
-        if (by) void execute('element.transform', { ids: d.carry, op: d.copy || e.ctrlKey || e.metaKey || e.altKey ? 'copy' : 'move', by });
+        if (by) void execute('element.transform', { ids: d.carry, op: d.copy || e.ctrlKey || e.metaKey || e.altKey ? 'copy' : 'move', by, at: [a.x + by[0], a.y + by[1]] });
         return;
       }
       // A drag tool: let go where the drag ends (Esc while it is down dropped its first point: nothing happens).

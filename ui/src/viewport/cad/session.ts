@@ -757,7 +757,7 @@ function moveOnPlane(copy: boolean, ids: string[]): Step {
         prompt: copy ? 'Second point (Enter to finish)' : 'Second point', want: 'point', base, trace: ghost,
         preview: (c) => ghost.map((s) => moved(s, { x: c.x - base.x, y: c.y - base.y })),
         point: async (p) => {
-          await execute('element.transform', { ids, op: copy ? 'copy' : 'move', by: [p.x - base.x, p.y - base.y], ...frameArg(base) });
+          await execute('element.transform', { ids, op: copy ? 'copy' : 'move', by: [p.x - base.x, p.y - base.y], at: [p.x, p.y], ...frameArg(base) });
           return copy ? second() : null;
         },
         enter: () => null,

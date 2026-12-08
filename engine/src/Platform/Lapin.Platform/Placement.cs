@@ -50,6 +50,11 @@ public interface IElementPlacement
     void Transform(ICommandContext ctx, Entity e, Placement2D t, IReadOnlySet<string> moving);
     /// <summary>A copy carried by <paramref name="t"/>: its new id (null: the platform's own copy will do).</summary>
     string? Copy(ICommandContext ctx, Entity e, Placement2D t) => null;
+    /// <summary>
+    /// The same, knowing what is copied with it (<paramref name="copied"/>, the originals' ids): a dimension keeps its points on
+    /// them, named again for their copies afterwards (<see cref="CopyLinks.Remap"/>; in-app report #250). By default the plain copy.
+    /// </summary>
+    string? Copy(ICommandContext ctx, Entity e, Placement2D t, IReadOnlySet<string> copied) => Copy(ctx, e, t);
     /// <summary>What belongs to the element without being it, and goes with its copy (a solid's sketch on a plan).</summary>
     IEnumerable<string> Dependents(IModelView m, Entity e) => [];
     /// <summary>The element's attributes as <see cref="Transform"/> would carry them, without an edit (a component's detail drawn where a view sees its instance); null: not known without one.</summary>
@@ -71,6 +76,12 @@ public interface IHostedPlacement
     /// per element in the elements' order (element.transform gives each its original's graphics in views by that order).
     /// </summary>
     IReadOnlyList<string> Transform(ICommandContext ctx, IReadOnlyList<Entity> elements, Placement2D t, bool copy);
+    /// <summary>
+    /// The same, given where a drag (or MOVE's and COPY's second point) was let go in plan (<paramref name="drop"/>): one
+    /// grabbed away from its host (a door by its leaf or its swing) whose carried place lands in no host goes into the host
+    /// under the drop (in-app report #251). Without a drop, or for a module that does not use it, the plain transform.
+    /// </summary>
+    IReadOnlyList<string> Transform(ICommandContext ctx, IReadOnlyList<Entity> elements, Placement2D t, bool copy, Vec2? drop) => Transform(ctx, elements, t, copy);
 }
 
 /// <summary>
@@ -291,9 +302,10 @@ public static class Placement
     }
 
     /// <summary>A copy, by its module or <see cref="DeepCopy"/>; it and what it hosts keep their graphics in views (<see cref="ElementGraphics.Carry(ICommandContext, string, string)"/>).</summary>
-    public static string Copy(ICommandContext ctx, Entity e, Placement2D t)
+    public static string Copy(ICommandContext ctx, Entity e, Placement2D t, IReadOnlySet<string>? copied = null)
     {
-        var id = ctx.Services.All<IElementPlacement>().FirstOrDefault(p => p.Handles(e)) is { } own && own.Copy(ctx, e, t) is { } mine ? mine : DeepCopy(ctx, e, t);
+        var id = ctx.Services.All<IElementPlacement>().FirstOrDefault(p => p.Handles(e)) is { } own
+            && (copied != null ? own.Copy(ctx, e, t, copied) : own.Copy(ctx, e, t)) is { } mine ? mine : DeepCopy(ctx, e, t);
         ElementGraphics.Carry(ctx, e.Id, id);
         return id;
     }
