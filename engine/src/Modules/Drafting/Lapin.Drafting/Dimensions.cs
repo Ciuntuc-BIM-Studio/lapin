@@ -203,9 +203,11 @@ public static class Dimensions
     /// than the tolerance (two axes 0.04 m apart, a face beside an axis; in-app report #240) each keep the points placed on
     /// them, not the first one within reach. With <paramref name="along"/> (the direction the string measures), of the
     /// edges as near, the one most across it: at a corner, the face of the wall that closes the side, which moves the point
-    /// when that wall moves, not the end of the wall measured.
+    /// when that wall moves, not the end of the wall measured. With <paramref name="openings"/>, a point on a door's, a
+    /// window's or a bare opening's jamb (the wall's cut face across it there, or the fill's own) holds on the opening
+    /// (<see cref="HoldOnOpening"/>): it follows the door slid along its wall, a wider one, the wall moved (in-app report #250).
     /// </summary>
-    public static DimEndRef? Associate(IModelView m, string viewKind, ViewDrawing d, Vec2 p, double tolerance, Vec2? along = null, string? viewId = null)
+    public static DimEndRef? Associate(IModelView m, string viewKind, ViewDrawing d, Vec2 p, double tolerance, Vec2? along = null, string? viewId = null, IReadOnlyList<WallOpening>? openings = null)
     {
         (DimEndRef Ref, double Dist)? found = null;
         // Candidates come in order of preference: a later one wins only when it is nearer by more than a hundredth of a millimetre.
@@ -228,7 +230,8 @@ public static class Dimensions
                     if (best == null || dist < best.Value.Dist - 1e-6 || (dist <= best.Value.Dist + 1e-6 && across > best.Value.Across + 1e-9)) best = (poly, a, b, dist, across);
                 }
         if (best is { } hit && Middle(d, hit.Poly.Element) is { })
-            Offer(HoldOn(m, viewKind, d, hit.Poly.Element, p, hit.B - hit.A), hit.Dist);
+            Offer((viewKind == "plan" && openings != null ? OnJamb(m, openings, hit.Poly.Element, p, hit.B - hit.A, tolerance) : null)
+                ?? HoldOn(m, viewKind, d, hit.Poly.Element, p, hit.B - hit.A), hit.Dist);
         if (viewKind != "plan") return found?.Ref;
         foreach (var grid in m.OfClass(IfcClass.Grid))
             foreach (var ax in Grids.Axes(grid))
@@ -339,6 +342,38 @@ public static class Dimensions
         var centre = f.O + f.U * o.Num("along");
         var l = ToLocal((centre, f.U), p);
         return new DimEndRef("opening", o.Id, default, default, l, jamb is { } j ? DirToLocal(f, j.Normalized()) : null);
+    }
+
+    /// <summary>
+    /// A point on an edge across a wall (<paramref name="edge"/>) of <paramref name="element"/> (the wall, or a door or window
+    /// itself) where one of its openings' jambs is: held on that opening, the jamb's face direction with it; null: none there.
+    /// </summary>
+    static DimEndRef? OnJamb(IModelView m, IReadOnlyList<WallOpening> openings, string element, Vec2 p, Vec2 edge, double tolerance)
+    {
+        if (edge.Length < 1e-9) return null;
+        var e = edge.Normalized();
+        foreach (var o in openings)
+        {
+            if (o.WallId != element && o.FillId != element && o.OpeningId != element) continue;
+            var (left, right) = (new Vec2(o.Left.X, o.Left.Y), new Vec2(o.Right.X, o.Right.Y));
+            var w = right - left;
+            if (w.Length < 1e-6) continue;
+            var u = w.Normalized();
+            // A face across the wall: the jamb's, not one along the wall.
+            if (Math.Abs(Vec2.Dot(e, u)) > 0.2) continue;
+            var s = Vec2.Dot(p - left, u);
+            if (Math.Abs(s) > tolerance && Math.Abs(s - w.Length) > tolerance) continue;
+            // Within the opening's box across the wall (its corners), with the tolerance.
+            if (o.Corners.Count > 0)
+            {
+                var n = u.Perp;
+                var across = o.Corners.Select(c => Vec2.Dot(new Vec2(c.X, c.Y) - left, n)).ToList();
+                var at = Vec2.Dot(p - left, n);
+                if (at < across.Min() - tolerance || at > across.Max() + tolerance) continue;
+            }
+            if (HoldOnOpening(m, o.OpeningId, p, e) is { } r) return r;
+        }
+        return null;
     }
 
     static Vec2? OnOpening(IModelView m, ViewDrawing d, DimEndRef r)

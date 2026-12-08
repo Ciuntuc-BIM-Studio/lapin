@@ -72,6 +72,37 @@ public sealed class DoorReportsTests
         Assert.True(d.Bool("flipSide"));
     }
 
+    [Theory]
+    [InlineData("door")]
+    [InlineData("window")]
+    public void Copied_by_a_drag_let_go_over_another_wall_it_goes_into_that_wall(string kind)
+    {
+        // In-app report #251: a door grabbed by its leaf (0.7 m into the room) and let go over the north wall stayed in its own.
+        var f = Room(out var south, out var north);
+        var one = Add(f, kind, south, 2);
+        var grab = new Vec2(2.3, 0.7);
+        var drop = new Vec2(5.3, 6);
+        JsonNode? Copy(bool withDrop) => f.Run("element.transform", new JsonObject
+        {
+            ["ids"] = new JsonArray(one), ["op"] = "copy", ["by"] = new JsonArray(drop.X - grab.X, drop.Y - grab.Y),
+            ["at"] = withDrop ? new JsonArray(drop.X, drop.Y) : null,
+        });
+        // Without where it was let go: its middle lands in the room, so the copy stays in its own wall, slid along it.
+        var plain = (string)Copy(false)!["ids"]![0]!;
+        Assert.Equal(south, WallOf(f, plain));
+        Assert.Equal(5, Along(f, plain), 9);
+        // With it: into the north wall, at its middle's place along that one (running east to west: 10 − 5 = 5).
+        var copy = (string)Copy(true)!["ids"]![0]!;
+        Assert.Equal(north, WallOf(f, copy));
+        Assert.Equal(5, Along(f, copy), 9);
+        Assert.Equal(f.Model.Get(one)!.Class, f.Model.Get(copy)!.Class);
+        Assert.Equal(south, WallOf(f, one));
+        // Let go over its own wall: it stays in it, as before.
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(one), ["op"] = "move", ["by"] = new JsonArray(5, 0.7), ["at"] = new JsonArray(7.3, 0) });
+        Assert.Equal(south, WallOf(f, one));
+        Assert.Equal(7, Along(f, one), 9);
+    }
+
     [Fact]
     public void A_move_that_leaves_no_room_is_refused_and_nothing_moves()
     {
@@ -173,6 +204,32 @@ public sealed class DoorReportsTests
         Assert.Equal([(1, "tilt-turn-right"), (0, "side-left")], m.Panels.Select(p => (p.Col, p.Operation)));
         Assert.Equal(JoinerySpec.DefaultWindow().Panels.Select(p => p.Operation), Joinery.Mirrored(Joinery.Mirrored(JoinerySpec.DefaultWindow())).Panels.Select(p => p.Operation));
     }
+
+    [Fact]
+    public void A_leaf_glazed_above_a_solid_bottom_panel_is_drawn_so_in_its_elevation_and_a_solid_leaf_without_glass()
+    {
+        // In-app report #252: glass set in 500 mm at the bottom drew as a leaf glazed to its bottom rail.
+        var glazed = GlazedDoor(0.5);
+        var thin = JoinerySymbols.Elevation(glazed).Where(x => x.Weight == "thin" && x.Closed).ToList();
+        var glass = Assert.Single(thin);
+        var r = Joinery.PanelRect(glazed, Joinery.Normalised(glazed).Single());
+        // The glass where the leaf's 3D has it: from 500 mm up its leaf, the sides' and the top's rails as wide as the sash.
+        Assert.Equal(r.Z0 + 0.5, glass.Pts.Min(q => q.Y), 9);
+        Assert.Equal(r.Z1 - glazed.Sash.Width, glass.Pts.Max(q => q.Y), 9);
+        Assert.Equal(r.X0 + glazed.Sash.Width, glass.Pts.Min(q => q.X), 9);
+        var pane = Joinery.Boxes(glazed).Single(b => b.Role == "glass");
+        Assert.Equal(pane.Min.Z, glass.Pts.Min(q => q.Y), 9);
+        Assert.Equal(pane.Max.Z, glass.Pts.Max(q => q.Y), 9);
+        // Glass set in no more than at the sides: the ring as before.
+        var plain = Assert.Single(JoinerySymbols.Elevation(GlazedDoor(null)), x => x.Weight == "thin" && x.Closed);
+        Assert.Equal(r.Z0 + glazed.Sash.Width, plain.Pts.Min(q => q.Y), 9);
+        // A solid leaf (a timber door): no glass, no ring.
+        var solid = JoinerySpec.DefaultDoor() with { Panels = [new(0, 0, "swing-left", Infill: "solid")] };
+        Assert.DoesNotContain(JoinerySymbols.Elevation(solid), x => x.Weight == "thin" && x.Closed);
+    }
+
+    static JoinerySpec GlazedDoor(double? bottom) =>
+        JoinerySpec.DefaultDoor() with { Panels = [new(0, 0, "swing-left", Infill: "glass")], Sash = JoinerySpec.DefaultDoor().Sash with { GlassBottom = bottom } };
 
     [Fact]
     public void The_cards_elevation_shows_the_door_as_it_stands_seen_from_the_side_it_opens_to()

@@ -41,7 +41,7 @@ public sealed class AnnotationPlacement : IElementPlacement
     }
     static JsonArray J(Vec2 p) => new(p.X, p.Y);
 
-    public static JsonObject Carry(IModelView m, Entity e, Placement2D t, IReadOnlySet<string> moving)
+    public static JsonObject Carry(IModelView m, Entity e, Placement2D t, IReadOnlySet<string> moving, bool copying = false)
     {
         var attrs = e.CloneAttrs();
         if (e.Class == IfcClass.Grid)
@@ -95,14 +95,14 @@ public sealed class AnnotationPlacement : IElementPlacement
                 }
                 attrs["angle"] = turned;
                 break;
-            case "DIMENSION" when Dimensions.IsLinear(e) && Held(e, t, moving) is { } shift:
+            case "DIMENSION" when Dimensions.IsLinear(e) && !copying && Held(m, e, t, moving) is { } shift:
                 // Moved on its own while it measures elements that stay: it keeps measuring them, and only its line slides square to it (report #37).
                 attrs["at"] = J(P(attrs["at"]) + shift);
                 break;
             case "DIMENSION" when Dimensions.IsLinear(e):
             {
                 // The whole string: every point, its line, its direction; a point whose element stays behind measures where it is now.
-                var stations = Dimensions.Stations(e).Select(s => (t.Point(s.P), s.Ref is { } r && moving.Contains(r.Element) ? r : null)).ToList();
+                var stations = Dimensions.Stations(e).Select(s => (t.Point(s.P), s.Ref is { } r && Goes(m, r.Element, moving) ? r : null)).ToList();
                 Dimensions.Write(attrs, stations);
                 if (attrs["at"] is JsonArray) attrs["at"] = J(t.Point(P(attrs["at"])));
                 if (attrs["dir"] is JsonArray) attrs["dir"] = J(t.Dir(P(attrs["dir"])));
@@ -121,16 +121,23 @@ public sealed class AnnotationPlacement : IElementPlacement
     /// A move of a string some of whose points hang on elements that are not moving with it: the part of the move
     /// square to the string, which is all that moving it may do; null for a turn, a mirror, a copy or a free string.
     /// </summary>
-    static Vec2? Held(Entity e, Placement2D t, IReadOnlySet<string> moving)
+    static Vec2? Held(IModelView m, Entity e, Placement2D t, IReadOnlySet<string> moving)
     {
         if (t.Turn != 0 || t.Mirrored || moving.Count == 0 || e.Attrs["at"] is not JsonArray) return null;
         var stations = Dimensions.Stations(e);
-        if (stations.Count < 2 || !stations.Any(s => s.Ref is { } r && !moving.Contains(r.Element))) return null;
+        if (stations.Count < 2 || !stations.Any(s => s.Ref is { } r && !Goes(m, r.Element, moving))) return null;
         if (Dimensions.Along(e.Attrs, stations[0].P, stations[^1].P) is not { } u) return null;
         var by = t.Point(default);
         var n = u.Perp;
         return n * Vec2.Dot(by, n);
     }
+
+    /// <summary>
+    /// Whether what a dimension's point holds on goes with <paramref name="moving"/>: it, or the wall a door, window or
+    /// opening is in (a jamb's point copied with its wall measures the copy's door; in-app report #250).
+    /// </summary>
+    static bool Goes(IModelView m, string id, IReadOnlySet<string> moving) =>
+        moving.Contains(id) || (Dimensions.HostOf(m, id) is { } wall && moving.Contains(wall.Id));
 
     /// <summary>Carried as a whole with everything it hangs on (a component's detail drawn where a view sees its instance).</summary>
     public JsonObject? Carried(IModelView m, Entity e, Placement2D t) => Carry(m, e, t, Everything.Set);
@@ -156,9 +163,12 @@ public sealed class AnnotationPlacement : IElementPlacement
         ctx.Replace(e.With(attrs: Carry(ctx.Model, e, t, moving)));
     }
 
-    public string? Copy(ICommandContext ctx, Entity e, Placement2D t)
+    public string? Copy(ICommandContext ctx, Entity e, Placement2D t) => Copy(ctx, e, t, new HashSet<string>());
+
+    /// <summary>A copy whose dimension points stay on what is copied with it (still the originals' ids, named again for their copies by element.transform).</summary>
+    public string? Copy(ICommandContext ctx, Entity e, Placement2D t, IReadOnlySet<string> copied)
     {
-        var copy = new Entity(ctx.NewId(), e.Class, e.Name, Carry(ctx.Model, e, t, new HashSet<string>()), e.PredefinedType);
+        var copy = new Entity(ctx.NewId(), e.Class, e.Name, Carry(ctx.Model, e, t, copied, copying: true), e.PredefinedType);
         ctx.Add(copy);
         return copy.Id;
     }

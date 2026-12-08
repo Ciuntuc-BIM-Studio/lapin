@@ -11,7 +11,9 @@ namespace Lapin.Architecture;
 /// their wall staying: each goes where the transformation takes the middle of
 /// its opening on the wall's axis. Landing inside another wall of the storey (in
 /// its thickness), it goes into that wall; anywhere else it stays in its own,
-/// at the point's place along it, so a move keeps only its part along the wall.
+/// at the point's place along it, so a move keeps only its part along the wall. A drag let go over another wall (a
+/// door grabbed by its leaf or its swing, away from its wall) puts it into that wall when its middle lands in none,
+/// at its middle's place along it (in-app report #251).
 /// Its sill stays. A door or window keeps the way it opens in the world: what
 /// the transformation turns against its new wall's direction or faces flips it
 /// (a mirror changes its hand). Refused, as a whole, where one does not fit.
@@ -25,10 +27,12 @@ sealed class HostedOpenings : IHostedPlacement
 
     readonly record struct Target(Entity Opening, Entity? Fill, Entity Wall, Entity Host, double Along, double Sill, double Width, double Height, bool FlipHand, bool FlipSide);
 
-    public IReadOnlyList<string> Transform(ICommandContext ctx, IReadOnlyList<Entity> elements, Placement2D t, bool copy)
+    public IReadOnlyList<string> Transform(ICommandContext ctx, IReadOnlyList<Entity> elements, Placement2D t, bool copy) => Transform(ctx, elements, t, copy, null);
+
+    public IReadOnlyList<string> Transform(ICommandContext ctx, IReadOnlyList<Entity> elements, Placement2D t, bool copy, Vec2? drop)
     {
         var m = ctx.Model;
-        var targets = elements.Select(e => TargetOf(m, e, t)).DistinctBy(x => x.Opening.Id).ToList();
+        var targets = elements.Select(e => TargetOf(m, e, t, drop)).DistinctBy(x => x.Opening.Id).ToList();
         if (copy) return targets.Select(x => Copy(ctx, x)).ToList();
         // Moved together, then checked where they all are: two windows moved along their wall do not meet on the way.
         foreach (var x in targets)
@@ -49,7 +53,7 @@ sealed class HostedOpenings : IHostedPlacement
     }
 
     /// <summary>Where one goes: its middle on the wall's axis carried, the wall it lands in (else its own), its place along that one, the flips.</summary>
-    static Target TargetOf(IModelView m, Entity e, Placement2D t)
+    static Target TargetOf(IModelView m, Entity e, Placement2D t, Vec2? drop)
     {
         var opening = e.Class == IfcClass.OpeningElement ? e : Openings.OpeningOf(m, e.Id)!;
         var fill = e.Class == IfcClass.OpeningElement ? Openings.FillOf(m, e.Id) : e;
@@ -57,7 +61,9 @@ sealed class HostedOpenings : IHostedPlacement
         var placed = Openings.Place(m, opening);
         var f = Openings.FrameOf(m, wall, placed.Along);
         var to = t.Point(f.Start + f.Dir * placed.Along);
-        var host = Inside(m, wall, to) ? wall : WallAt(m, wall, to) ?? wall;
+        // Its middle in a wall: that one; else the wall the drag was let go over (its own one included), else its own.
+        var host = Inside(m, wall, to) ? wall : WallAt(m, wall, to)
+            ?? (drop is { } p && !Inside(m, wall, p) ? WallAt(m, wall, p) : null) ?? wall;
         var along = Openings.AlongOf(host, to);
         var g = Openings.FrameOf(m, host, along);
         // Its frame carried, against its new wall's: along the wall turned back flips the hand, across it the side.
