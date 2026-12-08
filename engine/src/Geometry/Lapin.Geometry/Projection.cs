@@ -289,23 +289,33 @@ public static class HiddenLines
             if ((b - a).Length < 1e-7) continue;
 
             covered.Clear();
-            // A seam: the edge's one visible face goes on, in the same plane, as another face of the same material (the
-            // next wall of the same facade, the storey above). Where the other side of the edge lies in such a face, it is no edge.
-            var face = (front.GetValueOrDefault((e.Solid, e.FaceA)), e.FaceB >= 0 ? front.GetValueOrDefault((e.Solid, e.FaceB)) : null) switch
+            // A seam: a visible face of the edge goes on, in the same plane (or tangentially), as another face of the same material
+            // (the next wall of the same facade, the storey above). Where the other side of the edge lies in such a face, it is no
+            // edge. Both faces may face the eye (in-app report #254, decision 1770): seen at an angle, a wall's end face buried
+            // against the next wall's end turns to the eye too, and its front face still goes on into the next wall's: each face
+            // that faces the eye is tested, as the 3D's edges test each face of the edge (Seams.Edges).
+            var fa = front.GetValueOrDefault((e.Solid, e.FaceA));
+            var fb = e.FaceB >= 0 ? front.GetValueOrDefault((e.Solid, e.FaceB)) : null;
+            // Whether occluder o is a face one of the edge's visible faces goes on into (then it hides nothing of the edge: it is the
+            // same surface), and the stretches of the edge it takes as a seam.
+            bool Seam(Occluder o, List<(double, double)> into)
             {
-                ({ } x, null) => x, (null, { } y) => y, _ => null,
-            };
-            Vec2 outA = a, outB = b;
-            if (face != null)
-            {
-                var off = (b - a).Perp.Normalized() * 1e-4;
-                if (Polygon2.Inside(face.Rings, (a + b) * 0.5 + off)) off = -off;
-                (outA, outB) = (a + off, b + off);
+                if (o.Solid == e.Solid && (o.Face == e.FaceA || o.Face == e.FaceB) || !Joins(e.Solid, o.Solid)) return false;
+                var any = false;
+                foreach (var face in new[] { fa, fb })
+                {
+                    if (face == null || !(Coplanar(o, face, (a + b) * 0.5) || Tangent(o, face, a, b, dA, dB, creaseCos))) continue;
+                    var off = (b - a).Perp.Normalized() * 1e-4;
+                    if (Polygon2.Inside(face.Rings, (a + b) * 0.5 + off)) off = -off;
+                    Polygon2.InsideIntervals(o.Rings, a + off, b + off, 0, 1, into);
+                    any = true;
+                }
+                return any;
             }
             foreach (var o in grid.Near(a, b))
             {
                 if (o.Solid == e.Solid && (o.Face == e.FaceA || o.Face == e.FaceB)) continue;
-                if (face != null && Joins(e.Solid, o.Solid) && (Coplanar(o, face, (a + b) * 0.5) || Tangent(o, face, a, b, dA, dB, creaseCos))) { Polygon2.InsideIntervals(o.Rings, outA, outB, 0, 1, covered); continue; }
+                if (Seam(o, covered)) continue;
                 if (o.MinDepth > Math.Max(dA, dB) - DepthEps) continue;
                 Covered(o, a, b, dA, dB, covered);
             }
@@ -317,9 +327,7 @@ public static class HiddenLines
             {
                 // What is neither shown nor a seam: the same edge's covered parts, minus where a coplanar face goes on.
                 var seam = new List<(double, double)>();
-                if (face != null)
-                    foreach (var o in grid.Near(a, b))
-                        if (!(o.Solid == e.Solid && (o.Face == e.FaceA || o.Face == e.FaceB)) && Joins(e.Solid, o.Solid) && (Coplanar(o, face, (a + b) * 0.5) || Tangent(o, face, a, b, dA, dB, creaseCos))) Polygon2.InsideIntervals(o.Rings, outA, outB, 0, 1, seam);
+                foreach (var o in grid.Near(a, b)) Seam(o, seam);
                 var notShown = Polygon2.Outside([.. shown]);
                 foreach (var (s0, s1) in notShown)
                     foreach (var (h0, h1) in Polygon2.Outside(seam).Select(v => (Math.Max(v.Item1, s0), Math.Min(v.Item2, s1))))

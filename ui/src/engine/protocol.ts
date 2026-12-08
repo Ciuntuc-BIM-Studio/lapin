@@ -44,6 +44,11 @@ export interface RenderPart {
   key?: string | null;
   /** A board's grain [x, y, z] in the part's coordinates, when one is set (decision 1573): its texture is laid along it. */
   grain?: number[] | null;
+  /**
+   * Its soft edges (the seams between a curve's flats), 12 numbers a segment: A, B and the normals of its two faces; the 3D
+   * view draws one where the faces turn differently from the camera, the surface's outline (silhouettes.ts, decision 1773).
+   */
+  soft?: Float32Array | null;
 }
 
 /** A coarser copy of a part: flat shaded, with its edges; `error`, the most it strays from the part (m). */

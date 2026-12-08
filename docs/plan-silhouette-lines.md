@@ -7,7 +7,8 @@ the end, the line is missing."* His screenshot: the 3D view, orthographic, looki
 goes on tangentially into a quarter-circle wall turning away from the eye; the wall's top and bottom are drawn, its right end,
 where the curve turns out of sight, is not. From above, the same wall shows no line down the curve either.
 
-**Status: proposed 07.12.2026 (decision 1568), nothing built.** The kernel allows it: every curve is made of flats by one rule
+**Status: proposed 07.12.2026 (decision 1568); S0 and S1 built 08.12.2026 (in-app report #254, decisions 1770 and 1773), S2 and S3
+left (§7).** The kernel allows it: every curve is made of flats by one rule
 (`Lapin.Geometry/Chords`, at most 1 mm from the true curve), and a silhouette is where those flats turn from the eye.
 
 ## 1. What exists today
@@ -113,3 +114,28 @@ drawing carries them as lines (S2's layer); an IFC export carries the bodies as 
    everywhere in 3D; terrain has its contour lines of its own); point clouds have no faces.
 6. *Free-form meshes with very many soft edges (SubD, imported meshes)?* Recommended: carried at the coarser screen levels
    only past a size (measured in S1), the nearest level keeping all; drawings always use the parts.
+
+## 7. What was built (08.12.2026, in-app report #254)
+
+The same tester asked again (report #254, Lapin 0.1.2851): the coplanar and tangent joints between one material, hidden in 3D,
+still showed on sheets, and the curve's outline showed on sheets but not in 3D.
+
+- **S0, the drawings (decision 1770).** His case drawn as a 3D view on a sheet, seen at an angle, orthographic and in perspective,
+  showed the joint lines: seen obliquely, a wall's end face buried against the next wall's end turns to the eye too, and
+  `HiddenLines.Draw` tested the seam only when exactly one face of the edge faced the eye. Now each face of the edge that faces the
+  eye is tested (as `Seams.Edges` tests each face for the 3D view), and a neighbour that is a seam for either hides nothing of the
+  edge. Test: `SeamTests.A_3D_view_on_a_sheet_seen_at_an_angle_draws_no_line_between_walls_that_go_on_in_one_surface` (two straight
+  walls in line and a half circle going on tangentially; the free end keeps its line; *Draw joints* brings the joint back).
+- **S1, the 3D view (decision 1773).** `Lapin.Geometry/Silhouettes.Soft`: a part's soft edges (between coplanar and the crease, on
+  the welded body), 12 floats a segment with both normals, sent as `RenderPart.Soft` (`Session.SoftOf`: none for a body read as
+  triangles, the terrain and the site's long bodies, §6.5; none past 20 000 faces, §6.6). The interface
+  (`ui/src/viewport/silhouettes.ts`) draws them as one line set per part with a shared shader material: the vertex shader collapses a
+  segment unless its faces turn differently from the camera (orthographic: the view axis; perspective: the eye to the segment's
+  middle), clipped by the section planes, in the edges' colour (the diagram's too), shown and hidden with the edges by the visual
+  style. Tests: `SilhouetteTests` (a curved wall's outline seen along it, none face on, none for a straight wall),
+  `ui/src/viewport/silhouettes.test.ts` (the facing test orthographic and in perspective, the geometry, not merged).
+
+**Left from S1:** instanced parts (`instancing.ts`: shared meshes send no soft edges yet), the coarser screen levels (`lod.ts`: only
+the finest level draws silhouettes), the merged drawing (an element with silhouettes is drawn as itself, not merged: measure on a
+model with many curved elements), and the payload measured on Bloc-P-4 and testLapin. S2 (the view style's *Silhouettes* switch and
+weight, the drawings' line role and DXF layer) and S3 (the guide's scene) as in §4.

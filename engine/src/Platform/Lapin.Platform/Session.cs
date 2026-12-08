@@ -722,7 +722,7 @@ public sealed partial class Session
             items.Add(new FineBody(id, other.Parts.Select(p =>
             {
                 var m = p.Tessellate();
-                return new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(_store, e.Id, p, bands), null, p.Key, RenderPart.GrainOf(p));
+                return new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(_store, e.Id, p, bands), null, p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class));
             }).ToList()));
         }
         return new FineBodies(lod, items) { Vegetation = vg.Vegetation };
@@ -1364,6 +1364,12 @@ public sealed partial class Session
     /// </summary>
     const int SeamedUpTo = 20_000;
 
+    /// <summary>
+    /// A part's soft edges for the 3D view's silhouettes (decision 1773): none for a body read as triangles (an IFC reference's)
+    /// nor for a site's long bodies and the terrain, whose soft edges would draw contour-like lines everywhere (plan §6.5).
+    /// </summary>
+    static float[]? SoftOf(GeometryPart p, string cls) => p.Mesh != null || Unseamed.Contains(cls) ? null : Silhouettes.Soft(p.Solid);
+
     static bool Seamed(Entity? e) => e != null && !StoredBodies.Has(e) && !Unseamed.Contains(e.Class);
 
     /// <summary>
@@ -1491,7 +1497,7 @@ public sealed partial class Session
         foreach (var p in g?.Parts ?? [])
         {
             var m = p.Tessellate();
-            parts.Add(new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, p.LodKeepsEdges), p.Key, RenderPart.GrainOf(p)));
+            parts.Add(new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, p.LodKeepsEdges), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class)));
         }
         // The interface's plan lines (picking, snapping, the selection): an entourage's outline symbols, whatever a view draws; a
         // piece's mask (forum topic 294) is no line of its own: the engine's drawings use it.

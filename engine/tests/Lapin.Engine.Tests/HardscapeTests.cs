@@ -569,4 +569,37 @@ public sealed class HardscapeTests
                 if (cx > x0 + 0.5 && cx < x1 - 0.5 && cy > y0 + 0.5 && cy < y1 - 0.5) Assert.True(cz < top - 0.05, $"ground at {cz:0.000} under a hardscape at {top}");
             }
     }
+    /// <summary>The paving hatch's segments of a plan, as (x0, y0, x1, y1).</summary>
+    static List<(double X0, double Y0, double X1, double Y1)> PavingHatch(Fixture f, string view) => [.. ((JsonObject)f.Session.Query("view.drawing", new JsonObject { ["id"] = view })!)["pens"]!.AsArray().OfType<JsonObject>()
+        .Where(p => (string?)p["layer"] == CivilModule.HardscapeLayer && p["segments"] is JsonArray)
+        .SelectMany(p => p["segments"]!.AsArray().Select(x => (double)x!).Chunk(4).Select(c => (c[0], c[1], c[2], c[3])))];
+
+    /// <summary>Whether any of the segments runs through the open box (sampled along each).</summary>
+    static bool Through(List<(double X0, double Y0, double X1, double Y1)> segs, double x0, double y0, double x1, double y1) =>
+        segs.Any(s => Enumerable.Range(1, 19).Select(k => k / 20.0).Any(t =>
+        {
+            double x = s.X0 + (s.X1 - s.X0) * t, y = s.Y0 + (s.Y1 - s.Y0) * t;
+            return x > x0 && x < x1 && y > y0 && y < y1;
+        }));
+
+    /// <summary>
+    /// Forum topic 421, item 8 (decision 1771): a plan hides a hardscape's paving hatch under what it sees standing over it, by
+    /// depth in its range (a concrete slab over the paving); what lies above the plan's cut hides nothing, and the rest of the
+    /// paving stays hatched.
+    /// </summary>
+    [Fact]
+    public void A_plan_hides_the_paving_hatch_under_a_slab_it_sees_over_the_hardscape()
+    {
+        var f = F();
+        Add(f, new JsonObject { ["points"] = Rect(0, 0, 12, 6), ["type"] = "pavers", ["elevation"] = 0, ["storeyId"] = f.Storey });
+        var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey })!["id"]!;
+        Assert.True(Through(PavingHatch(f, view), 2.05, 1.05, 4.95, 3.95), "the paving is hatched where the slab will stand");
+        // A slab over the paving, under the plan's cut; another wholly above the cut, over the paving too.
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Rect(2, 1, 5, 4), ["offset"] = 0.4 });
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Rect(7, 1, 10, 4), ["offset"] = 2.6 });
+        var hatch = PavingHatch(f, view);
+        Assert.False(Through(hatch, 2.05, 1.05, 4.95, 3.95), "the hatch shows through the slab over it");
+        Assert.True(Through(hatch, 7.05, 1.05, 9.95, 3.95), "a slab over the plan's cut hid the paving");
+        Assert.True(Through(hatch, 0.05, 4.2, 11.95, 5.95), "the paving beside the slab lost its hatch");
+    }
 }

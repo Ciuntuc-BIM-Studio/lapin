@@ -72,6 +72,12 @@ public sealed class ViewMark(string? owner)
     /// <summary>Drawn under the model's own pens, not over them: a room's colour fill and hatch, which walls and furniture stand on.</summary>
     public bool Under { get; init; }
     /// <summary>
+    /// For a mark drawn under the model on a surface (a hardscape's paving hatch, a path's, a grading's): the surface's highest
+    /// level (m). A plan hides the mark where it sees the model standing over that level within its range (forum topic 421,
+    /// decision 1771: <see cref="PlanMasks.Over"/>); null: never hidden so.
+    /// </summary>
+    public double? Top { get; init; }
+    /// <summary>
     /// Its fill masks what is drawn under it (a text's background, GitHub issue 95): drawn after the other annotations not
     /// given a place in the draw order, its fill over their lines, not with the other fills under them.
     /// </summary>

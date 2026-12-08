@@ -1277,6 +1277,12 @@ public static class Views
         }
         // A mark that masks (a text's background) after the others, each its own pens: its fill covers their lines and the masks before it.
         var maskPens = new List<Pen>();
+        // A surface's marks drawn under the model hidden where the plan sees the model over the surface (forum topic 421, decision 1771).
+        if (withMarks && spec.Kind == "plan" && laid == null && free.Any(mk => mk.Under && mk.Top != null))
+        {
+            var over = new PlanMasks.Over(drawnParts, spec);
+            foreach (var mk in free) if (mk.Under) over.Hide(mk);
+        }
         foreach (var mk in withMarks ? free : [])
             if (mk.Masks && !mk.Under)
             {

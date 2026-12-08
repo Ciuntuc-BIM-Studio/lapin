@@ -222,7 +222,8 @@ export function mergeable(object: THREE.Object3D): Mergeable | null {
     const c = stack.pop()!;
     const lv = level(c);
     if (lv === 'coarser' || (!c.visible && lv !== 'finest')) continue;
-    if (c.userData.lit || c.onBeforeRender !== BASE_BEFORE) return null;
+    // A curved surface's silhouettes (silhouettes.ts) carry the faces' normals the merged batches have no room for.
+    if (c.userData.lit || c.userData.silhouette || c.onBeforeRender !== BASE_BEFORE) return null;
     const x = c as THREE.Object3D & { isMesh?: boolean; isLine?: boolean; isLineSegments?: boolean; isPoints?: boolean; isSprite?: boolean; isInstancedMesh?: boolean; isLineSegments2?: boolean; isSkinnedMesh?: boolean; isBatchedMesh?: boolean };
     if (x.isPoints || x.isSprite || x.isInstancedMesh || x.isLineSegments2 || x.isSkinnedMesh || x.isBatchedMesh || (x.isLine && !x.isLineSegments)) return null;
     if (x.isMesh || x.isLineSegments) {

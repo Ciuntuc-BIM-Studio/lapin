@@ -54,6 +54,7 @@ Vezi §5.
 - Subregiunile existente se pot transforma în Hardscape la cerere (`civil.subregionToHardscape`); proiectele vechi rămân neschimbate.
 - Teste: volume pe straturi, aria, terenul scăzut cu corpul, bordura pe laturile alese, conversia subregiunii cu aceeași arie, IFC 4.3 și IFC4.
 - **Aleea poate folosi un tip de pavaj** (întrebarea 1 a lui T4, hotărâtă pe 23.11.2026, §6 Î9; făcut, §5): o alegere pe fiecare alee, „Use a hardscape type”, oprită implicit.
+- **În plan (forum, subiectul 421, punctele 8–9; 08.12.2026, deciziile 1771–1772):** hașura pavajului (și a aleii, a terasării) se oprește sub ce vede planul deasupra feței ei în intervalul vederii (o placă de beton peste pavaj, sub tăietură; `PlanMasks.Over`, `ViewMark.Top`); o alee cu tip de pavaj își hașurează carosabilul ca un pavaj de acel tip (grafica de suprafață a stratului de sus; `CivilModule.PathMarks`), o alee cu straturile ei nu are hașură, ca înainte. Rămâne: conturul pavajului (simbolul lui în plan) e încă desenat și sub placă.
 
 ### T3. Editorul de profil (grafic) pentru orice linie — **făcut (23.11.2026)**
 Vezi §5.

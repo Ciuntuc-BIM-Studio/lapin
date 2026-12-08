@@ -423,6 +423,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         var text = Standards.ResolveText(c.Book, new JsonObject());
         // The hardscapes (T4): their paving hatched as its material's surface looks, their level or their fall written in them.
         foreach (var mk in HardscapeMarks(c, storey, text)) yield return mk;
+        // The paths built of a hardscape type (forum topic 421, item 9): their carriageway hatched as a hardscape of that type.
+        foreach (var mk in PathMarks(c, storey)) yield return mk;
         // The gradings (T5): their material hatched, a slope's hachures from its top down.
         foreach (var mk in GradingMarks(c, storey)) yield return mk;
         // The channels (T6): their fall, their inverts at the ends, their gullies and low points.
@@ -595,21 +597,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         {
             if (hidden.Contains(e.Id) || graphics.Hides(e) || (!site && Spatial.StoreyOf(m, e.Id)?.Id != storey) || Hardscapes.Corners(e).Count < 3) continue;
             var top = Hardscapes.Top(e);
-            var loops = new List<IReadOnlyList<Vec2>> { top.Points };
-            var mk = new ViewMark(null) { Under = true };
-            if (Hardscapes.LayersOf(m, e).FirstOrDefault() is { } layer)
-            {
-                var material = m.Get(layer.Material);
-                var g = Lapin.Drawing.MaterialGraphics.Resolve(material, "elevation", material == null ? layer.Material : null, standard: standard);
-                if (g.Hatch is { } name && Lapin.Drawing.Hatch.HatchLibrary.Find(name, patterns) is { Solid: false } pattern
-                    && Lapin.Drawing.Hatch.HatchScale.Lay(pattern, c.Scale, g.HatchScale, g.HatchAngle, null, 40_000, null, minSpacing) is { } laid)
-                {
-                    var (segs, _) = Lapin.Drawing.Hatch.HatchFill.Segments(loops, pattern, laid);
-                    foreach (var sg in segs) mk.Line(sg.A, sg.B, HardscapeLayer, Pens.Default.Hatch, g.HatchColor ?? "#7a7670");
-                    // In a DXF that keeps hatches (decision 1521): one HATCH for the top.
-                    if (DxfExports.Native(pattern, laid, loops, [.. segs.Select(s => (s.A, s.B))]) is { } ph) mk.Hatches.Add(ph);
-                }
-            }
+            var mk = new ViewMark(null) { Under = true, Top = top.Max };
+            if (Hardscapes.LayersOf(m, e).FirstOrDefault() is { } layer) PavingHatch(c, mk, [top.Points], layer.Material, patterns, standard, minSpacing);
             if (mk.Lines.Count > 0) yield return mk;
             var label = new ViewMark(e.Id);
             var mid = Polygon2.InteriorPoint(top.Points);
@@ -629,6 +618,57 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
                     label.Text(new PenText(top.Points[i] + (mid - top.Points[i]).Normalized() * (2.5 * c.Mm), LevelDatum.Text(c, top.Z[i]), text.Height * 0.7, 0, "middle", "middle", false, text.Font), "#000000");
             label.Snaps.Add(mid);
             yield return label;
+        }
+    }
+
+    /// <summary>The highest level of an element's body (m), for its marks drawn under the model (<see cref="ViewMark.Top"/>); null without one.</summary>
+    static double? TopOf(ViewContext c, Entity e, string? key = null)
+    {
+        if (c.Geometry?.Invoke(e.Id) is not { Parts.Count: > 0 } g) return null;
+        var top = double.NegativeInfinity;
+        foreach (var p in g.Parts) if ((key == null || p.Key == key) && Measure.Bounds(p.Solid) is { } b) top = Math.Max(top, b.Max.Z);
+        return double.IsFinite(top) ? top : null;
+    }
+
+    /// <summary>
+    /// A paving's hatch over its loops (the view's coordinates) as its top material's surface looks (its elevation graphics: what
+    /// is seen from above), on <see cref="HardscapeLayer"/>; one native HATCH for a DXF that keeps hatches (decision 1521).
+    /// </summary>
+    static void PavingHatch(ViewContext c, ViewMark mk, List<IReadOnlyList<Vec2>> loops, string materialId, IReadOnlyList<Lapin.Drawing.Hatch.HatchPattern> patterns, Lapin.Drawing.MaterialStandard? standard, double minSpacing)
+    {
+        var material = c.Model.Get(materialId);
+        var g = Lapin.Drawing.MaterialGraphics.Resolve(material, "elevation", material == null ? materialId : null, standard: standard);
+        if (g.Hatch is not { } name || Lapin.Drawing.Hatch.HatchLibrary.Find(name, patterns) is not { Solid: false } pattern
+            || Lapin.Drawing.Hatch.HatchScale.Lay(pattern, c.Scale, g.HatchScale, g.HatchAngle, null, 40_000, null, minSpacing) is not { } laid) return;
+        var (segs, _) = Lapin.Drawing.Hatch.HatchFill.Segments(loops, pattern, laid);
+        foreach (var sg in segs) mk.Line(sg.A, sg.B, HardscapeLayer, Pens.Default.Hatch, g.HatchColor ?? "#7a7670");
+        if (DxfExports.Native(pattern, laid, loops, [.. segs.Select(s => (s.A, s.B))]) is { } ph) mk.Hatches.Add(ph);
+    }
+
+    /// <summary>
+    /// A path built of a hardscape type (forum topic 421, item 9, decision 1772) in a plan or a site plan: its carriageway hatched
+    /// as a hardscape of that type is (its top layer's surface hatch), under the model's lines. A path with its own courses draws
+    /// no hatch, as before. A plan shows its storey's; a site plan every one.
+    /// </summary>
+    static IEnumerable<ViewMark> PathMarks(ViewContext c, string? storey)
+    {
+        var m = c.Model;
+        var site = SitePlans.Of(c.View) != null;
+        var hidden = (c.View.Attrs["hiddenElements"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet() ?? [];
+        VisibilityGraphics? graphics = null;
+        foreach (var e in m.OfClass(IfcClass.Pavement))
+        {
+            if (PathTypes.LayersOf(m, e) is not { Count: > 0 } layers) continue;
+            graphics ??= VisibilityGraphics.Of(m, c.View);
+            if (hidden.Contains(e.Id) || graphics.Hides(e) || (!site && Spatial.StoreyOf(m, e.Id)?.Id != storey)) continue;
+            var chain = Corridors.ChainOf(e);
+            if (chain.Segments == 0) continue;
+            var t = Paths.TemplateOf(e, m);
+            var outline = Corridors.Outline(chain, t.Half, -t.Half);
+            if (outline.Count < 3) continue;
+            var mk = new ViewMark(null) { Under = true, Top = TopOf(c, e, PathTypes.LayerKey(0)) };
+            PavingHatch(c, mk, [outline], layers[0].Material, DraftingResources.Patterns(m), MaterialStandards.Of(m), ViewStyles.Of(m, c.View).MinHatchSpacing);
+            if (mk.Lines.Count > 0) yield return mk;
         }
     }
 
@@ -656,7 +696,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             if (Gradings.IsDeck(e)) continue;
             var s = Gradings.ShapeOf(m, e);
             if (s.Surface == null) continue;
-            var under = new ViewMark(null) { Under = true };
+            var under = new ViewMark(null) { Under = true, Top = TopOf(c, e) };
             var material = m.Get(e.Str("material") ?? "");
             var g = Lapin.Drawing.MaterialGraphics.Resolve(material, "elevation", material == null ? Gradings.Material : null, standard: standard);
             if (g.Hatch is { } name && Lapin.Drawing.Hatch.HatchLibrary.Find(name, patterns) is { Solid: false } pattern

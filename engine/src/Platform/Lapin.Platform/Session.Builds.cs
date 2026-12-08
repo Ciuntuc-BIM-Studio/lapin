@@ -103,7 +103,7 @@ public sealed partial class Session
             foreach (var i in item.Plan) bytes += 120 + i.Points.Length * 8L;
             foreach (var p in item.Parts ?? [])
             {
-                bytes += 200 + (p.Positions.Length + p.Normals.Length + p.Edges.Length + p.Indices.Length) * 4L;
+                bytes += 200 + (p.Positions.Length + p.Normals.Length + p.Edges.Length + p.Indices.Length + (p.Soft?.Length ?? 0)) * 4L;
                 foreach (var l in p.Lods ?? []) bytes += 100 + (l.Positions.Length + l.Normals.Length + l.Edges.Length + l.Indices.Length) * 4L;
             }
         }

@@ -43,6 +43,7 @@ import { lookOf } from './look';
 import { xrayLooks } from './xray';
 import { glassThrough, reflections, standardMaterial } from './materialLook';
 import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures } from './diagram';
+import { setSilhouetteColour, silhouetteGeometry, SILHOUETTES } from './silhouettes';
 import { useDiagramSettings } from './diagramProject';
 import { detailedVegetation, nightOf, Realism, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
 import { skySettingsOf } from './skyScene';
@@ -291,7 +292,7 @@ function lineThreshold(cam: THREE.Camera, ray: THREE.Raycaster): number {
 function meshOf(item: RenderItem): THREE.Group {
   const group = new THREE.Group();
   group.userData.nodeId = item.nodeId;
-  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null) => {
+  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, soft?: Float32Array | null) => {
     addSurface(into, item.nodeId, positions, normals, indices, color, material, grain);
     if (edges.length) {
       const e = new THREE.BufferGeometry();
@@ -302,6 +303,15 @@ function meshOf(item: RenderItem): THREE.Group {
       lines.raycast = NO_RAYCAST;
       into.add(lines);
     }
+    // A curved surface's outline where it turns from the camera (silhouettes.ts, decision 1773): picked by nothing, as the edges.
+    const sg = silhouetteGeometry(soft);
+    if (sg) {
+      const lines = new THREE.LineSegments(sg, SILHOUETTES);
+      lines.raycast = NO_RAYCAST;
+      lines.frustumCulled = true;
+      lines.userData.silhouette = true;
+      into.add(lines);
+    }
   };
   add(group, item.positions, item.normals, item.indices, item.edges, item.color);
   const lods: LodSet[] = [];
@@ -309,13 +319,14 @@ function meshOf(item: RenderItem): THREE.Group {
     // A part with a key (a layer) in a group of its own, so a look can show it apart (the 4D simulation's layers).
     let into = group;
     if (p.key) { into = new THREE.Group(); into.userData.part = p.key; group.add(into); }
-    if (!p.lods?.length) { add(into, p.positions, p.normals, p.indices, p.edges, p.color, p.material, p.grain); continue; }
+    if (!p.lods?.length) { add(into, p.positions, p.normals, p.indices, p.edges, p.color, p.material, p.grain, p.soft); continue; }
     const levels = [p, ...p.lods.map(copyArrays)].map((m, k) => {
       const g = new THREE.Group();
       g.visible = k === 0;
       // A level of detail: hidden for a coarser copy, still the one a click meets (seen3d.ts).
       g.userData.lodLevel = true;
-      add(g, m.positions, m.normals, m.indices, m.edges, p.color, p.material, p.grain);
+      // The silhouettes on the finest level only: a coarser copy draws its edges alone (docs/plan-silhouette-lines.md, what is left).
+      add(g, m.positions, m.normals, m.indices, m.edges, p.color, p.material, p.grain, k === 0 ? p.soft : null);
       if (k > 0) g.traverse((c) => { c.raycast = NO_RAYCAST; });
       into.add(g);
       return g;
@@ -1220,6 +1231,7 @@ export function Viewport3D() {
       // The diagram's light background and light edges (viewport/diagram.ts); the other displays keep the theme's.
       rendererRef.current?.setClearColor(profile === 'diagram' ? DIAGRAM_BACKGROUND : CLEAR[currentViewTheme()]);
       EDGES.color.setHex(profile === 'diagram' ? DIAGRAM_EDGES : EDGES_COLOUR);
+      setSilhouetteColour(profile === 'diagram' ? DIAGRAM_EDGES : EDGES_COLOUR);
       invalidate.current();
       aimSun();
       fetchLights();

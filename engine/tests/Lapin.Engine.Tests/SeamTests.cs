@@ -249,4 +249,58 @@ public class SeamTests
         var snap = f.Session.Snapshot();
         Assert.True(VerticalInside(Part(Item(snap, a), "Render"), 5.5, 6.5, -0.5, 0.5) + VerticalInside(Part(Item(snap, b), "Render"), 5.5, 6.5, -0.5, 0.5) > 0);
     }
+    /// <summary>
+    /// In-app report #254 (decision 1770): a 3D view on a sheet, seen at an angle, drew the line between two walls of one type
+    /// going on in one plane and the one where a straight wall goes on tangentially into a curved one, which the 3D view hides.
+    /// Seen obliquely, each wall's end face buried against the next wall's end turns to the eye too; the front face still goes
+    /// on into the next wall's, so the edge is a seam in the drawing as in 3D. The free end keeps its line; a material whose
+    /// joints are drawn keeps the joint.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_3D_view_on_a_sheet_seen_at_an_angle_draws_no_line_between_walls_that_go_on_in_one_surface(bool ortho)
+    {
+        var f = Full();
+        var type = Rendered(f);
+        var a = f.Wall(0, 0, 4, 0, type);
+        f.Wall(4, 0, 8, 0, type);
+        var arc = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 8, ["y1"] = 0, ["x2"] = 8, ["y2"] = 4, ["arc"] = -2, ["typeId"] = type })!["id"]!;
+        // A half circle bulging east, going on tangentially from the straight walls (as the report's wall).
+        Assert.True(f.Bounds(arc).Max.X > 9.9, "the curve bulges west, over the straight wall");
+        f.Wall(8, 4, 4, 4, type);
+        var face = f.Bounds(a).Min.Y;
+        var camera = new View3dDrawings.Camera3d(Math.PI / 4 + 0.3, -0.4, 20, new Lapin.Geometry.Vec3(5, 2, 1.5), ortho);
+        var view = (string)f.Run("view.create", new JsonObject
+        {
+            ["kind"] = "3d",
+            ["camera"] = new JsonObject { ["azimuth"] = camera.Azimuth, ["pitch"] = camera.Pitch, ["distance"] = camera.Distance, ["target"] = new JsonArray(5, 2, 1.5), ["ortho"] = ortho },
+        })!["id"]!;
+        // Where a world point lands in the view's drawing (the perspective's plane through the target, as View3dDrawings maps it).
+        Lapin.Geometry.Vec2 At(Lapin.Geometry.Vec3 p)
+        {
+            if (ortho) { var q = p - camera.Target; return new(Lapin.Geometry.Vec3.Dot(q, camera.Right), Lapin.Geometry.Vec3.Dot(q, camera.Up)); }
+            var e = p - camera.Eye;
+            var z = Lapin.Geometry.Vec3.Dot(e, camera.Look);
+            return new(Lapin.Geometry.Vec3.Dot(e, camera.Right) * camera.Distance / z, Lapin.Geometry.Vec3.Dot(e, camera.Up) * camera.Distance / z);
+        }
+        static double Dist(Lapin.Geometry.Vec2 p, Lapin.Drawing.Views.DLine l)
+        {
+            var d = l.B - l.A;
+            var t = Math.Clamp(Lapin.Geometry.Vec2.Dot(p - l.A, d) / Math.Max(1e-12, Lapin.Geometry.Vec2.Dot(d, d)), 0, 1);
+            return (l.A + d * t - p).Length;
+        }
+        bool LineThrough(Lapin.Drawing.Views.ViewDrawing d, double x) =>
+            d.Lines.Any(l => Dist(At(new Lapin.Geometry.Vec3(x, face, 1.5)), l) < 1e-3);
+        Lapin.Drawing.Views.ViewDrawing Drawing() => Views.Generate(f.Session.Reader, Views.Find(f.Model, view)!).Drawing!;
+
+        var drawn = Drawing();
+        Assert.True(LineThrough(drawn, 0), "the free end is drawn");
+        Assert.False(LineThrough(drawn, 4), "the joint between the two straight walls is drawn");
+        Assert.False(LineThrough(drawn, 8), "the tangent joint into the curved wall is drawn");
+
+        foreach (var name in new[] { "Render", "Plaster" })
+            f.Run("material.update", new JsonObject { ["id"] = Part(Item(f.Session.Snapshot(), a), name).Material!, ["drawJoints"] = true });
+        Assert.True(LineThrough(Drawing(), 4), "a material whose joints are drawn keeps the joint");
+    }
 }

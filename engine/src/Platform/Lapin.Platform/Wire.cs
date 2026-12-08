@@ -27,9 +27,12 @@ public sealed record PlanItemDto(string Kind, bool Closed, double[] Points, stri
 /// <para><see cref="Lods"/>: coarser copies for the screen (docs/plan-display-precision.md), finest first, each with the
 /// most it strays from the part (m); the interface draws one when that is under a pixel or so. Only a part of many triangles has them.</para>
 /// <para><see cref="Key"/>: the part's key (a layered element's <c>layer:&lt;n&gt;</c>), so a look may show one layer and not another (the 4D simulation).</para>
+/// <para><see cref="Soft"/>: its soft edges, the seams between a curve's flats (<see cref="Lapin.Geometry.Silhouettes.Soft"/>), 12 floats a
+/// segment (A, B, both faces' normals): the 3D view draws one where its faces turn differently from the camera, the surface's
+/// outline (decision 1773); null when it has none.</para>
 /// <para><see cref="Grain"/>: a board's grain [x, y, z] in the part's coordinates when one is set (decision 1573): its texture is laid along it.</para>
 /// </summary>
-public sealed record RenderPart(string Name, string Color, float[] Positions, float[] Normals, int[] Indices, float[] Edges, string? Material = null, string[]? HiddenBy = null, IReadOnlyList<RenderLod>? Lods = null, string? Key = null, double[]? Grain = null)
+public sealed record RenderPart(string Name, string Color, float[] Positions, float[] Normals, int[] Indices, float[] Edges, string? Material = null, string[]? HiddenBy = null, IReadOnlyList<RenderLod>? Lods = null, string? Key = null, double[]? Grain = null, float[]? Soft = null)
 {
     /// <summary>A part's grain as it travels: three numbers, or null when none is set.</summary>
     public static double[]? GrainOf(GeometryPart p) => p.Grain is { } g ? [Math.Round(g.X, 6), Math.Round(g.Y, 6), Math.Round(g.Z, 6)] : null;

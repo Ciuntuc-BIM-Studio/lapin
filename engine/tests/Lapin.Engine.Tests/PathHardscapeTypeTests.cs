@@ -145,4 +145,26 @@ public sealed class PathHardscapeTypeTests
         Assert.Equal(Keys(f, id), Keys(g, id));
         foreach (var k in Keys(f, id)) Assert.Equal(Vol(f, id, k), Vol(g, id, k), 6);
     }
+    /// <summary>
+    /// Forum topic 421, item 9 (decision 1772): a path built of a hardscape type hatches its carriageway in plan as a hardscape of
+    /// that type does (its top layer's surface hatch); a path with its own courses draws no paving hatch, as before.
+    /// </summary>
+    [Fact]
+    public void With_a_type_a_plan_hatches_the_path_as_a_hardscape_of_its_type()
+    {
+        var f = F();
+        var id = Alley(f);
+        var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey })!["id"]!;
+        List<double[]> Hatch() => [.. ((JsonObject)f.Session.Query("view.drawing", new JsonObject { ["id"] = view })!)["pens"]!.AsArray().OfType<JsonObject>()
+            .Where(p => (string?)p["layer"] == CivilModule.HardscapeLayer && p["segments"] is JsonArray)
+            .SelectMany(p => p["segments"]!.AsArray().Select(x => (double)x!).Chunk(4))];
+        Assert.Empty(Hatch());
+        f.Run("civil.updatePath", new JsonObject { ["id"] = id, ["hardscapeType"] = "pavers" });
+        var hatch = Hatch();
+        // The pavers' 200 × 100 bond over the 20 × 2 m carriageway, and nothing outside it.
+        Assert.True(hatch.Count > 100, $"{hatch.Count} hatch lines");
+        Assert.All(hatch, s => Assert.True(s[0] >= -1e-6 && s[2] <= 20 + 1e-6 && Math.Min(s[1], s[3]) >= -1 - 1e-6 && Math.Max(s[1], s[3]) <= 1 + 1e-6, $"a hatch line at ({s[0]:0.00}, {s[1]:0.00})–({s[2]:0.00}, {s[3]:0.00})"));
+        f.Run("civil.updatePath", new JsonObject { ["id"] = id, ["useHardscapeType"] = false });
+        Assert.Empty(Hatch());
+    }
 }
