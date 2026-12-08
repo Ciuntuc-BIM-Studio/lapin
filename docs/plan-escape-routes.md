@@ -3,7 +3,7 @@
 Forum topic 410 (Andras, 07.12.2026; Rychlas: "a very welcome addition"). Fire safety documentation asks storey and
 building questions no single element answers: is the travel distance from the most remote point of every room to a
 storey or final exit within the limit; are dead ends within theirs; do a storey's exits together give the clear width its
-occupant load needs; does every room have a usable route at all. Proposed in decision 1672; nothing built yet.
+occupant load needs; does every room have a usable route at all. Proposed in decision 1672; **E1 built 08.12.2026 (decisions 1870–1876)**, E2–E6 staged.
 
 ## What exists to build on
 
@@ -59,7 +59,7 @@ any example values marked indicative):
 
 ## Stages
 
-- **E1 — exits, occupant load, widths (no geometry).** The `egress` rule section; exit flags on doors and stairs (and a
+- **E1 — exits, occupant load, widths (no geometry). Built 08.12.2026 (decisions 1870–1876), see "Stage E1 as built" below.** The `egress` rule section; exit flags on doors and stairs (and a
   safe-area flag on rooms); occupant load per room (typed or from density); per storey: occupants against the sum of the
   clear widths of its exits, each exit door against the least width; stairs against the storeys they serve. Findings in
   Check against rules, clickable. Schedule **Escape capacities** per storey. IFC: FireExit, OccupancyNumber, `Lapin_Egress`.
@@ -83,3 +83,58 @@ any example values marked indicative):
 3. Clearance from walls for the routes (0.3 m)? Recommended: a pack value, 0.3 m by default.
 4. E1 alone first (capacities, no geometry), as a quick win? Recommended: yes; E2–E4 follow as one piece of work.
 5. Open (non-protected) stairs: does the distance run on to the storey below? Recommended: yes, per the pack.
+
+## The user's answers (08.12.2026)
+
+Andras (topic 410, post 4) answered the three questions of the reply; they stand as the user's answers for this plan.
+
+1. **The code: the Hungarian OTSZ**, 54/2014. (XII. 5.) BM rendelet in its consolidated form, amended notably by 30/2019. (VII. 26.)
+   BM and 8/2022. (IV. 14.) BM (which replaced the escape annexes 1–3 whole). Travel distances: §54 and the escape annexes, the
+   check defined as the *geometric method* ("kiürítés geometriai módszerrel"), which is what E2–E4 describe. Exit widths: §53 (1)
+   and table 3 of annex 7 — 0–100 persons 1.2 m (or 2 × 0.9 m), over 100 1.2 m + 0.6 m for each 100 begun, no door under 0.9 m,
+   rooms over 50 persons doors 1.95 m clear high. Occupant factors per room use (m² of free floor area a person, by
+   "rendeltetés"). **The limits scale with the building's fire class (A–E) and the route category: project-level data the rules'
+   schema must hold** — the most useful thing the Hungarian pack gave back to the schema. Accessibility comes from a separate
+   decree (25/2008. (VIII. 21.) ÖTM), possibly a second pack.
+2. **Walking distance is the default** pass / fail metric, measured along a **walk line offset from the walls** (wall faces or a
+   corridor's centre line), not the raw graph edges; **both numbers in the overlay**: walking first, the straight line × a factor
+   (1.5–2.0 common, the factor in the pack) shown for screening, useful in massing before doors are placed.
+3. **E1 alone is useful** (occupants per room from area factors, aggregate clear exit width per storey against what is needed,
+   each door's clear width), **with one condition**: without routes, exit independence cannot be verified, so a route-free stage
+   must apply the conservative discount by default — the largest exit taken as blocked — and say on each storey that
+   reachability and exit independence are not verified, or it passes designs the authorities refuse.
+
+The plan's open questions 1, 2 and 4 are answered by these; 3 (the clearance) is a pack value, 0.3 m by default; 5 (open stairs)
+stays for E5.
+
+## Stage E1 as built (08.12.2026, decisions 1870–1876)
+
+- **The rules (1870).** The section `egress` (`EgressRuleSection`): `uses` (function → `areaPerPerson` or `persons`),
+  `defaultAreaPerPerson`; the width as `widthPerPerson` and steps (`widthBase` up to `widthBaseUpTo` persons, then `widthStep`
+  for each `widthStepPersons` begun; the larger of the two); `doorClearWidth`, `stairClearWidth`, `roomDoorsFrom`,
+  `largeRoomPersons` + `largeRoomDoorHeight`; `discount` (`largest` by default, `none`); `distanceMethod` (walking by default,
+  straight), `distanceFactor`, `clearance` (0.3 m); `fireClasses`, `routeCategories` and `travel` rows (class, category, one way
+  out, more ways out, dead end). Lapin's own pack is empty: nothing is checked. Manage → Rules → Escape routes edits it.
+- **The project's classification (1871).** `egress.setClassification` (fire class, route category, sprinklers) on the IfcProject;
+  the pack's travel row is picked by class and category (both, else the class alone, else the category alone). A class the pack
+  does not list is kept and reported.
+- **The model (1872).** `egress.setExit` (a door: storey, final, none = not an escape door; nothing = an ordinary door on the way),
+  `egress.setRoom` (a typed count, a safe area), `egress.setStair` (protected); each one undo step. Properties → Escape.
+- **Derived, never stored (1873).** A room's occupants: none in a safe area, else its typed count, else its function's fixed
+  count, else ⌈net area to the finishes / m² per person⌉ (the pack's default density for an unlisted function, else unknown). Per
+  storey: the occupants, the exits (storey and final exit doors on it), the width needed, the exits' clear widths less the widest
+  when there are two or more and the pack says `largest`; status enough / too narrow / no exit / no occupants / not checked.
+- **The check (1874).** Check against rules: a storey too narrow or without exits, every escape door against its least clear
+  width, a large room's doors together (from `roomDoorsFrom`) and their clear height, a protected stair's width, the project's
+  class; and on each storey checked an *info* line "reachability and exit independence not verified (stage 1)" (Andras's
+  condition). Escape capacities… (Architecture → Room) shows it all; schedules **Escape capacities** (per storey) and **Occupant
+  loads** (per room). IFC: `Pset_DoorCommon.FireExit`, `Pset_StairCommon.FireExit`, `Pset_SpaceOccupancyRequirements.OccupancyNumber`
+  and `Lapin_Egress` (ExitKind, Protected, SafeArea); reading them back is E6.
+- **The packs (1875).** Lapin's own: neutral, empty. `docs/examples/escape-routes/hu-otsz-egress.lapinrules`: an indicative
+  Hungarian pack from Andras's values only (the width table, 0.9 m doors, 1.95 m for rooms over 50 persons, rooms' doors sized
+  from 50, classes A–E, walking with 1.5 for screening); the occupant factors, route categories and travel limits are left for
+  the user to type from the consolidated text.
+- **Left for later (1876).** E2 (the route graph, reachability), E3 (walk line offset from walls, travel distances, dead ends,
+  the straight × factor beside), E4 (the overlay drawn by the engine), E5 (stairs' capacity from the storeys they serve,
+  discharge at the final exits, open stairs), E6 (IFC read back). Sprinklers are held on the project, not yet read by any limit.
+

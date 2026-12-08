@@ -504,6 +504,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         Stairs.StairsModule.Register(r);
         // Accessibility in the project's rule pack (docs/plan-national-packs.md N3): doors, corridors, turning circles, ramps.
         AccessibilityRuleSection.Register(r);
+        // Escape routes, stage E1 (docs/plan-escape-routes.md, decisions 1870–1876): exits, occupant loads, exit widths per storey.
+        Egress.Register(r);
         Stairs.UnderStairs.Register(r);
         Ceilings.Register(r);
         Skirtings.Register(r);

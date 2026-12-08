@@ -23,6 +23,8 @@ import {
   formatCombinations, moveInStack, notationRows, onTopOfStack, originRows, parseCombinations, type EffectiveRules, type RulesList as RulesListT,
 } from './rulesModel';
 import { AccessibilityEditor, ClimateEditor } from './ClimateAccessEditors';
+import { EgressEditor } from './EgressEditor';
+import type { EgressSection } from './egressModel';
 import type { AccessibilitySection, ClimateSection } from './rulesModel';
 import {
   BEST_PRACTICE_METRICS, BUILTIN_SETS, STAIR_FIELDS, addBestPractice, addGrade, addNdpProfile, ndpProblem, ndpProfiles, removeGrade, removeNdpProfile, renameGrade,
@@ -32,8 +34,8 @@ import {
   STEEL_NDP_SPEC, TIMBER_CLASS_SPEC, TIMBER_NDP_SPEC, addPackItem, packItemProblem, packItems, removePackItem, setPackItem, type PackListSpec,
 } from './rulesModel';
 
-const SECTION_LABELS: Record<string, string> = { stairs: 'Stairs', rebar: 'Reinforcement', roofs: 'Roofs', bolts: 'Bolts', loads: 'Loads', climate: 'Climate', accessibility: 'Accessibility', bestPractices: 'Best practices', concreteNdps: 'Concrete NDPs', steelNdps: 'Steel NDPs', timberNdps: 'Timber NDPs', timberClasses: 'Timber classes', notation: 'Notation' };
-const EDITED = ['stairs', 'rebar', 'roofs', 'bolts', 'loads', 'climate', 'accessibility', 'bestPractices', 'concreteNdps', 'steelNdps', 'timberNdps', 'timberClasses', 'notation'];
+const SECTION_LABELS: Record<string, string> = { stairs: 'Stairs', rebar: 'Reinforcement', roofs: 'Roofs', bolts: 'Bolts', loads: 'Loads', climate: 'Climate', accessibility: 'Accessibility', egress: 'Escape routes', bestPractices: 'Best practices', concreteNdps: 'Concrete NDPs', steelNdps: 'Steel NDPs', timberNdps: 'Timber NDPs', timberClasses: 'Timber classes', notation: 'Notation' };
+const EDITED = ['stairs', 'rebar', 'roofs', 'bolts', 'loads', 'climate', 'accessibility', 'egress', 'bestPractices', 'concreteNdps', 'steelNdps', 'timberNdps', 'timberClasses', 'notation'];
 // A pack with no such section reads as one with none; one object for every render, so a parent's re-render does not look like a
 // refreshed pack and lift an editor's lock.
 const NO_PRACTICES: Section = { items: [] };
@@ -205,6 +207,7 @@ export function RulesDialog() {
             {section === 'loads' && pack.sections.loads && <LoadsEditor values={pack.sections.loads as unknown as LoadsSection} readOnly={readOnly} onChange={(v) => void update('loads', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'climate' && pack.sections.climate && <ClimateEditor values={pack.sections.climate as unknown as ClimateSection} readOnly={readOnly} onChange={(v) => void update('climate', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'accessibility' && pack.sections.accessibility && <AccessibilityEditor values={pack.sections.accessibility as unknown as AccessibilitySection} readOnly={readOnly} onChange={(v) => void update('accessibility', v as unknown as Section)} setProblem={setProblem} />}
+            {section === 'egress' && pack.sections.egress && <EgressEditor values={pack.sections.egress as unknown as EgressSection} readOnly={readOnly} onChange={(v) => void update('egress', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? NO_PRACTICES} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} readFailures={readFailures} />}
             {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? NO_NDPS} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} readFailures={readFailures} />}
             {section === 'notation' && <NotationPackEditor values={pack.sections.notation} readOnly={readOnly} packId={item.id} />}

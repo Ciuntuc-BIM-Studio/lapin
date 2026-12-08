@@ -1731,6 +1731,18 @@ public static partial class IfcExport
             Elements++;
             var common = new List<(string Name, string Value)> { ("IsExternal", Typed("IFCBOOLEAN", False)) };
             if (number != null) common.Insert(0, ("Reference", Typed("IFCIDENTIFIER", S(number))));
+            // The standard sets the modules give a room (its occupants, decision 1874): into the common set, or sets of their own
+            // unless the user wrote a set of that name (theirs is written).
+            var roomSets = s.Catalog.All<IIfcElementSets>().SelectMany(x => x.Sets(m, e)).ToList();
+            foreach (var rs in roomSets.Where(x => x.Name == "Pset_SpaceCommon"))
+                foreach (var p in rs.Properties)
+                    if (!common.Any(c => c.Name == p.Name)) common.Add((p.Name, StandardValue(p)));
+            var userSets = NamedParams(e).Select(x => x.Set).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var rs in roomSets.Where(x => x.Name != "Pset_SpaceCommon" && !userSets.Contains(x.Name)))
+            {
+                var props = rs.Properties.Select(p => Single(p.Name, StandardValue(p), p.Description)).ToList();
+                if (props.Count > 0) Define(entity, f.Add("IFCPROPERTYSET", Gid(e.Id, "pset/" + rs.Name), Null, S(rs.Name), Null, L(props)), Gid(e.Id, "pset-rel/" + rs.Name));
+            }
             Define(entity, f.Add("IFCPROPERTYSET", Gid(e.Id, "common"), Null, S("Pset_SpaceCommon"), Null, L(CommonWith(e, "Pset_SpaceCommon", common))), Gid(e.Id, "common-rel"));
             Define(entity, IntentOf(e, Gid(e.Id, IntentKey), new Kind(IfcClass.Space, "SPACE", null)), Gid(e.Id, "intent-rel"));
             if (ParamsOf(e, Gid(e.Id, ParamsKey)) is { } set) Define(entity, set, Gid(e.Id, "params-rel"));

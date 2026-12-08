@@ -61,6 +61,8 @@ A tab for each part of the pack the project's modules read:
 
 ![The Accessibility tab of a pack](shots/rules-accessibility.webp)
 
+- **Escape routes.** What your fire code says of exits and widths (stage 1 of the escape routes: capacities, no routes traced yet). **Occupants by room function**: the floor area a person takes (m² per person) or a fixed count, by the rooms' functions; add a function, or **Paste a list…** (function, m² per person, or persons in a third column). **Widths**: the clear width the occupants need, per person and in steps (a least width up to so many persons, then a width added for each so many persons begun; the larger of the two is taken), an escape door's least clear width, a protected stair's least width, the persons from which a room's doors are sized together, and a large room's doors' least clear height. **The exits of a storey**: the widest taken as blocked when a storey has two or more (the cautious default while the routes are not traced), or all counted. **Distances** (measured from stage 3): along the walk line, at a clearance from the walls, or straight × a factor. **The building's classes and their travel limits**: the fire classes and route categories your code tells apart, and for each class (and category) the longest travel with one way out, with more, and the longest dead end. Lapin's own pack holds none of it, so nothing is checked until your pack says so. An example of a Hungarian pack (OTSZ, indicative, from a user's values: the width table, the 900 mm door, the 1.95 m doors of rooms over 50 persons, the classes A–E) is in `docs/examples/escape-routes/` of Lapin's repository: import it and fill in the occupant factors and travel limits from the text in force.
+
 - **Notation.** The texts drawings and schedules write, for a country or an office: the bar symbol and how a label writes the count (`4-DB16`), the spacing (`@ 150 c/c`), a schedule's headings, a level's sign. The pack's texts sit under the project's own (the **Notation** block of Rebar settings and of Levels: a preset or a text chosen there goes over the pack's; a text the pack gives is marked *From the rules* there). **Take the project's notation** copies what the project's notation holds into the pack, so you set the notation once where you see it drawn, then keep it in the pack. Lapin's own pack holds none.
 
 ![The Notation tab of a pack](shots/rules-notation.webp)
@@ -69,7 +71,19 @@ A tab for each part of the pack the project's modules read:
 
 ## Check the project
 
-**Check the project** lists what the project has that differs from the rules in use, grouped by module: a stair type whose riser is not the pack's, a bar of a steel the pack does not offer, a roof under its least pitch, a steel connection with a bolt grade the pack lacks, and, when the pack's Accessibility says so, a door narrower than its least clear width, a ramp steeper (or narrower) than the ramp set, a corridor narrower than its least width, a room that cannot hold the turning circle. Click a line to select the element it speaks of. The check changes nothing.
+**Check the project** lists what the project has that differs from the rules in use, grouped by module: a stair type whose riser is not the pack's, a bar of a steel the pack does not offer, a roof under its least pitch, a steel connection with a bolt grade the pack lacks, and, when the pack's Accessibility says so, a door narrower than its least clear width, a ramp steeper (or narrower) than the ramp set, a corridor narrower than its least width, a room that cannot hold the turning circle, and, when the pack's Escape routes say so, a storey whose exits are too narrow for its occupants (or that has none), an escape door narrower than its least width, a large room's doors too narrow together or too low, a protected stair too narrow, a project fire class the pack does not list, and for each storey checked a note that reachability and exit independence are not verified yet. Click a line to select the element it speaks of. The check changes nothing.
+
+## Escape capacities
+
+**Architecture → Room → Escape capacities…** shows the escape routes' stage 1 for the whole project, worked out from the rules in use every time it opens (nothing is stored):
+
+- **The building**: the project's **Fire class**, **Route category** and **Sprinklers**, which the rules' travel limits are read by; the limits for that class are shown (they are checked once the routes are traced). A class the pack does not list is kept, and Check the project says so.
+- **Storeys**: each storey's occupants (the rooms of an unlisted function shown as `+n ?`), its exits with their clear widths, the width its occupants need, what the exits give (less the widest, when it is taken as blocked) and whether it is enough.
+- **Escape capacities schedule** and **Occupant loads schedule** make the two tables as schedules (the project browser, under Schedules), for sheets and exports.
+
+The data comes from the elements' properties, in their **Escape** section, each change one step of undo: a door is a **Storey exit**, a **Final exit**, **Not an escape door** (a lift's, a cupboard's: left out of the checks) or an ordinary door on the way, with its clear opening shown; a room shows its occupants and where they come from, takes a count of its own (**Persons, typed**) and may be a **Safe area** (a protected lobby, the outside: it counts no one); a stair may be a **Protected stair**. In IFC, an exit door writes `Pset_DoorCommon.FireExit`, a protected stair `Pset_StairCommon.FireExit`, a room its `Pset_SpaceOccupancyRequirements.OccupancyNumber`, and Lapin's `Lapin_Egress` set the exit's kind and the safe area.
+
+Whether every room reaches an exit, the travel distances and the dead ends come with the next stages (docs/plan-escape-routes.md); until then the check says that reachability and exit independence are not verified.
 
 ## Apply to stair types
 

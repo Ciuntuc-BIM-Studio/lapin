@@ -1,0 +1,33 @@
+{
+  "format": "lapin-rules",
+  "version": 1,
+  "name": "Hungary OTSZ: escape routes (indicative)",
+  "description": "Escape routes after the Hungarian OTSZ, from the values a user gave on the Lapin forum (topic 410, 08.12.2026): the exit width table, the least door width, the door height of rooms over 50 persons, the fire classes A to E. INDICATIVE: check every value against the consolidated text in force before use. The occupant-load factors per room use (the rendeltetés table), the route categories and the travel-distance limits per fire class are not filled in: type them from the regulation (Manage → Rules → Escape routes). Room doors are sized from 50 persons up here (the user's reading of the large-room clause): change it if your reading differs.",
+  "indicative": true,
+  "country": "HU",
+  "edition": "54/2014. (XII. 5.) BM rendelet (OTSZ), consolidated, as amended by 30/2019. (VII. 26.) BM and 8/2022. (IV. 14.) BM",
+  "language": "en",
+  "sources": [
+    "54/2014. (XII. 5.) BM rendelet az Országos Tűzvédelmi Szabályzatról (OTSZ), §53 (1), §54 and the escape annexes (melléklet 1–3, replaced by 8/2022. BM)",
+    "30/2019. (VII. 26.) BM rendelet; 8/2022. (IV. 14.) BM rendelet",
+    "Values as given by Andras on forum.lapinbim.com, topic 410, post 4 (08.12.2026); not checked against the official text by Lapin"
+  ],
+  "egress": {
+    "uses": [],
+    "widthBase": 1.2,
+    "widthBaseUpTo": 100,
+    "widthStep": 0.6,
+    "widthStepPersons": 100,
+    "doorClearWidth": 0.9,
+    "roomDoorsFrom": 50,
+    "largeRoomPersons": 50,
+    "largeRoomDoorHeight": 1.95,
+    "discount": "largest",
+    "distanceMethod": "walking",
+    "distanceFactor": 1.5,
+    "clearance": 0.3,
+    "fireClasses": ["A", "B", "C", "D", "E"],
+    "routeCategories": [],
+    "travel": []
+  }
+}
