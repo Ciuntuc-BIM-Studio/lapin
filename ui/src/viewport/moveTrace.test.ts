@@ -116,7 +116,8 @@ describe('the trace’s lifecycle', () => {
     const pv = useCad.getState().step!.preview!(P(3, 1)) as Extract<Shape, { type: 'polyline' }>[];
     expect(pv[0].pts[0]).toEqual(P(2, 0));
     await feedPoint(P(3, 1));
-    expect(engine.execute).toHaveBeenCalledWith('element.transform', { ids: ['wall'], op: 'move', by: [2, 0] });
+    // The drop point goes with it, so a door dropped on another wall lands in it (in-app report #251).
+    expect(engine.execute).toHaveBeenCalledWith('element.transform', expect.objectContaining({ ids: ['wall'], op: 'move', by: [2, 0] }));
     expect(useTrace.getState().trace).toBeNull();
     expect(useLive.getState().delta).toBe(false);
   });
