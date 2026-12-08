@@ -85,7 +85,7 @@ describe('the Spanish interface', () => {
 
 describe('the languages', () => {
   it('are offered each named in itself, English first', () => {
-    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย', 'Русский', 'Українська', 'Lietuvių']);
+    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português (Brasil)', 'Português (Portugal)', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย', 'Русский', 'Українська', 'Lietuvių']);
   });
 
   it('English is the interface as written', () => {
@@ -447,12 +447,12 @@ describe('the analysis refusing a bar without E (report #189)', () => {
 describe('the helper tables beside a dictionary (issue #156)', () => {
   // translate() reads a language's exported dictionary and its patterns only: a phrase put into a helper table after it stays English.
   const files = import.meta.glob('./*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-  const languages = Object.entries(files).filter(([path]) => /^\.\/[a-z]{2}\.ts$/.test(path));
+  const languages = Object.entries(files).filter(([path]) => /^\.\/[a-z]{2}(?:-[A-Z]{2})?\.ts$/.test(path));
   it('are read for every language', () => {
-    expect(languages.map(([path]) => path.slice(2, 4)).sort()).toEqual(LANGUAGES.filter((l) => l.id !== 'en').map((l) => l.id).sort());
+    expect(languages.map(([path]) => path.slice(2, -3)).sort()).toEqual(LANGUAGES.filter((l) => l.id !== 'en').map((l) => l.id).sort());
   });
   for (const [path, source] of languages) {
-    it(`${path.slice(2, 4)}: S5D_TAILS (LT5D_TAILS in Lithuanian) holds only the θ note's three endings`, () => {
+    it(`${path.slice(2, -3)}: S5D_TAILS (LT5D_TAILS in Lithuanian) holds only the θ note's three endings`, () => {
       const block = /\nconst (?:S|LT)5D_TAILS\w*: Record<string, string> = \{\n([\s\S]*?)\n\};/.exec(source)?.[1];
       expect(block, path).toBeDefined();
       const keys = block!.split('\n').filter((l) => /^\s*['"]/.test(l)).map((l) => /^\s*(['"])((?:\\.|(?!\1).)*)\1/.exec(l)?.[2]);
