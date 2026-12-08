@@ -91,6 +91,7 @@ The history of what was built, decision by decision, is in `docs/history.md`; th
 
 - Walls, joins, layers, seams, view styles: `docs/view-styles.md`, `docs/plan-direct-editing.md`; curtain grids on horizontal and sloped planes (pergolas, louvres, skylights; proposed): `docs/plan-curtain-systems.md`
 - Doors, windows, views, sheets: `docs/plan-views-and-joinery.md`, `docs/plan-title-blocks.md`
+- Proposed (decisions 1660–1662): automatic dimensions on one line per side, room chains, dimension groups `docs/plan-dimension-chains.md`; plan regions (a part of a plan with its own view range) `docs/plan-plan-regions.md`; one host system, host snaps, EQ, a Host category `docs/plan-hosting.md`
 - Sections, site plans, rooms: `docs/sections.md`, `docs/site-plans.md`, `docs/rooms.md`, `docs/spec-site.md`
 - Visibility / Graphics, point clouds: `docs/plan-visibility-graphics.md`
 - Stairs, terrain, CAD drafting: `docs/spec-stairs.md`, `docs/spec-terrain.md`, `docs/spec-drafting-cad.md`
