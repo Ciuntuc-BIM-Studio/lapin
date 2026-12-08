@@ -64,6 +64,40 @@ public sealed record FrameSpec(
     public static readonly string[] Constructions = ["timberFrame"];
     public static readonly string[] HeaderKinds = ["none", "solid", "lvl", "glulam"];
     public static readonly string[] Sections = ["45x95 mm", "45x120 mm", "45x145 mm", "45x170 mm", "45x195 mm", "45x220 mm", "45x245 mm", "50x100 mm", "50x150 mm", "50x200 mm", "70x220 mm", "90x315 mm", "90x360 mm", "115x360 mm"];
+
+    /// <summary>
+    /// The sections a configurator offers (in-app report #150, decision 2120): the built-in presets, then every section the
+    /// project's timber-frame wall types, openings' own rules and joisted floor types use, in their order, each once. A
+    /// section typed once (38x89 mm, 38x184 mm) is offered again in every list, and is saved with the project by being used.
+    /// </summary>
+    public static IReadOnlyList<string> InProject(IModelView m)
+    {
+        var all = new List<string>(Sections);
+        var seen = new HashSet<string>(Sections.Select(Normal));
+        void Add(string? s)
+        {
+            if (string.IsNullOrWhiteSpace(s) || Size(s, (0, 0)).W <= 0 || !seen.Add(Normal(s))) return;
+            all.Add(s.Trim());
+        }
+        foreach (var e in m.Entities)
+        {
+            if (e.Attrs[Key] is JsonObject o)
+            {
+                Add((string?)o["studSection"]);
+                Add((string?)o["section"]);
+                foreach (var r in (o["openings"] as JsonArray)?.OfType<JsonObject>() ?? []) Add((string?)(r["header"] as JsonObject)?["section"]);
+            }
+            if (e.Attrs["woodFraming"] is JsonObject own) Add((string?)(own["header"] as JsonObject)?["section"]);
+        }
+        return all;
+    }
+
+    /// <summary>A section's text compared: "38x89 mm", "38 x 89mm" and "3.8x8.9 cm" are one.</summary>
+    static string Normal(string s)
+    {
+        var (w, d) = Size(s, (0, 0));
+        return w > 0 ? FormattableString.Invariant($"{Math.Round(w * 1000, 1)}x{Math.Round(d * 1000, 1)}") : s.Trim().ToLowerInvariant();
+    }
     public static readonly string[] Grades = ["C14", "C16", "C18", "C24", "C30", "GL24h", "GL28h", "GL30c"];
 
     /// <summary>The rules for a load-bearing wall, by width: up to 900 mm, up to 1800 mm, beyond.</summary>

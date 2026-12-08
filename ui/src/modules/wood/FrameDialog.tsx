@@ -35,6 +35,25 @@ export const SECTIONS = ['45x95 mm', '45x120 mm', '45x145 mm', '45x170 mm', '45x
 export const GRADES = ['C14', 'C16', 'C18', 'C24', 'C30', 'GL24h', 'GL28h', 'GL30c'];
 export const HEADERS = ['none', 'solid', 'lvl', 'glulam'];
 
+/**
+ * The sections offered for studs, headers and joists (in-app report #150, decision 2121): the presets, then every section
+ * the project's types and openings already use (the engine's `wood.sections`), so one typed once is offered everywhere.
+ * Any W×D mm section may still be typed; the lists only suggest.
+ */
+export function useWoodSections(): string[] {
+  const nodes = useSession((s) => s.nodes);
+  const [sections, setSections] = useState<string[]>(SECTIONS);
+  useEffect(() => {
+    let live = true;
+    void query<string[]>('wood.sections', {}).then((r) => { if (live && Array.isArray(r) && r.length > 0) setSections(r); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [nodes]);
+  return sections;
+}
+
+/** The datalist the section fields share; its id is passed to each field's `list`. */
+export const SectionList = ({ id, sections }: { id: string; sections: string[] }) => <datalist id={id}>{sections.map((s) => <option key={s} value={s} />)}</datalist>;
+
 const NORDIC: Spec = {
   construction: 'timberFrame', studSection: '45x145 mm', spacing: 0.6, grade: 'C24', bottomPlates: 1, topPlates: 2, endStuds: 2, noggins: [], layoutFrom: 'start', loadBearing: true,
   gapSide: 0.01, gapTop: 0.01, gapBottom: 0.01, minGap: 0.05, minPier: 0.2,
@@ -153,6 +172,7 @@ export function FrameDialog() {
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
   const error = useSession((s) => s.error);
+  const sections = useWoodSections();
   const model = useMemo(() => ({ nodes, relations }), [nodes, relations]);
   const types = [...ofClass(model, 'IfcWallType'), ...ofClass(model, 'IfcSlabType')];
   const [editing, setEditing] = useState<string | null>(useUi.getState().wallTypeId ?? types[0]?.id ?? null);
@@ -213,6 +233,7 @@ export function FrameDialog() {
           <span className="panel-title">Timber frame</span>
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
         </header>
+        <SectionList id="wood-sections" sections={sections} />
         <div className="dialog-body split">
           <ul className="type-list">
             {types.map((t) => (
@@ -239,8 +260,8 @@ export function FrameDialog() {
                 </label>}
                 {mode === 'joists' && (
                   <>
-                    <label className="field-line wood-field"><span className="eyebrow">Joists</span>
-                      <select value={joists.section} onChange={(e) => setJ({ section: e.target.value })}>{SECTIONS.map((s) => <option key={s}>{s}</option>)}</select>
+                    <label className="field-line wood-field" title="Pick a preset or type any W×D mm section (e.g. 38x139 mm)"><span className="eyebrow">Joists</span>
+                      <input list="wood-sections" data-testid="wood-joist-section" value={joists.section} onChange={(e) => setJ({ section: e.target.value })} placeholder="45x220 mm" />
                     </label>
                     <Mm label="Spacing" min={0.05} value={joists.spacing} onChange={(v) => setJ({ spacing: v })} />
                     <label className="field-line wood-field"><span className="eyebrow">Grade</span>
@@ -297,8 +318,7 @@ export function FrameDialog() {
                       <button type="button" className="btn compact" onClick={() => setSpec(structuredClone(ROMANIAN))}>Romanian 50×150 / 625</button>
                     </div>
                     <label className="field-line wood-field" title="Pick a preset or type any W×D mm section (e.g. 38x139 mm)"><span className="eyebrow">Studs</span>
-                      <input list="wood-stud-sections" value={spec.studSection} onChange={(e) => set({ studSection: e.target.value })} placeholder="45x145 mm" />
-                      <datalist id="wood-stud-sections">{SECTIONS.map((s) => <option key={s} value={s} />)}</datalist>
+                      <input list="wood-sections" value={spec.studSection} onChange={(e) => set({ studSection: e.target.value })} placeholder="45x145 mm" />
                     </label>
                     <Mm label="Spacing" min={0.05} value={spec.spacing} onChange={(v) => set({ spacing: v })} />
                     <label className="field-line wood-field"><span className="eyebrow">Grade</span>
@@ -369,7 +389,7 @@ export function FrameDialog() {
                             <td><NumberField min={0} max={4} integer value={r.kings} onCommit={(v) => { if (v != null) setRule(i, { kings: v }); }} /></td>
                             <td><NumberField min={0} max={4} integer value={r.jacks} onCommit={(v) => { if (v != null) setRule(i, { jacks: v }); }} /></td>
                             <td><select value={r.header.kind} onChange={(e) => setHeader(i, { kind: e.target.value })}>{HEADERS.map((h) => <option key={h}>{h}</option>)}</select></td>
-                            <td><select value={r.header.section} onChange={(e) => setHeader(i, { section: e.target.value })}>{[...new Set([...SECTIONS, r.header.section])].map((s) => <option key={s}>{s}</option>)}</select></td>
+                            <td><input list="wood-sections" className="wood-section" data-testid="wood-header-section" title="Pick a preset or type any W×D mm section (e.g. 38x184 mm)" value={r.header.section} onChange={(e) => setHeader(i, { section: e.target.value })} placeholder="38x184 mm" /></td>
                             <td><NumberField min={1} max={4} integer value={r.header.plies} onCommit={(v) => { if (v != null) setHeader(i, { plies: v }); }} /></td>
                             <td><NumberField min={0} max={3} integer value={r.sill} onCommit={(v) => { if (v != null) setRule(i, { sill: v }); }} /></td>
                             <td>{spec.openings.length > 1 && <button type="button" className="icon mini" title="Remove the band" onClick={() => set({ openings: spec.openings.filter((_, k) => k !== i) })}><Trash2 size={11} /></button>}</td>
@@ -390,7 +410,7 @@ export function FrameDialog() {
                       ? <p className="muted small">A sample wall, 10 m × 2.7 m: two windows and a door, cut into panels.</p>
                       : <p className="muted small">A sample wall, 6 m × 2.7 m: a window 1200 × 1300, a door 900 × 2100.</p>}
                     <p className="muted small">{Object.entries(preview.counts).map(([k, v]) => `${v} ${k}`).join(' · ')}</p>
-                    {preview.warnings.map((w, i) => <p key={i} className="error-text">{w}</p>)}
+                    {preview.warnings.map((w, i) => <p key={i} className="warn-text" data-testid="wood-warning">{w}</p>)}
                   </>
                 )}
                 {mode === 'clt' && !isSlab && cltPreview && !cltPreview.problem && (

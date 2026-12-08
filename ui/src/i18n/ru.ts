@@ -2550,6 +2550,7 @@ export const RU: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "Укладываются листами: вертикально, швы на модуле стоек, вырезы по черновым проёмам",
   "No joint closer than this to an opening's side": "Ни один шов не ближе этого расстояния к боковой стороне проёма",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "Выберите шаблон или введите любое сечение Ш×Г мм (например, 38x139 mm)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "Выберите шаблон или введите любое сечение Ш×Г мм (например, 38x184 mm)",
   "The rough opening is the door or window and these gaps": "Черновой проём — это дверь или окно плюс эти зазоры",
   "The rough opening's width, up to": "Ширина чернового проёма, до",
   "Two openings closer than this share one header": "Два проёма ближе этого расстояния имеют общую перемычку",
@@ -17867,4 +17868,7 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Размещён начало к началу: у ${m[1] === 'the linked project' ? "связанного проекта" : "этого проекта"} нет абсолютной отметки (Управление → Расположение, отметка базовой точки).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `развёрнутая ${m[1]} m${m[2] ? '; 3D, не в BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} слоя по ${m[3]} мм (${m[4]} мм) не помещаются в сердечник ${m[5]} мм; уложено ${m[6]}. Выберите более узкое сечение перемычки или меньше слоёв.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: перемычка ${m[2]} мм шире сердечника ${m[3]} мм. Выберите более узкое сечение перемычки.`],
 ];

@@ -2588,6 +2588,7 @@ export const ZH: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "按板材铺设：竖放，接缝落在立柱模数上，在毛洞口处切割",
   "No joint closer than this to an opening's side": "接缝距洞口侧边不得小于此值",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "选择预设或输入任意 宽×厚 毫米截面（例如 38x139 mm）",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "选择预设或输入任意 宽×厚 毫米截面（例如 38x184 mm）",
   "The rough opening is the door or window and these gaps": "毛洞口等于门或窗加上这些间隙",
   "The rough opening's width, up to": "毛洞口宽度，不超过",
   "Two openings closer than this share one header": "相距小于此值的两个洞口共用一根过梁",
@@ -11701,4 +11702,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `原点对原点放置：${m[1] === 'the linked project' ? "链接的项目" : "本项目"}没有绝对标高（管理 → 位置，基点的标高）。`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `展开 ${m[1]} m${m[2] ? '; 3D，不属于 BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}：${m[2]} 层 ${m[3]} mm（共 ${m[4]} mm）放不进 ${m[5]} mm 的芯层；已按 ${m[6]} 层布置。请选择更窄的过梁截面或减少层数。`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}：${m[2]} mm 的过梁比 ${m[3]} mm 的芯层更宽。请选择更窄的过梁截面。`],
 ];

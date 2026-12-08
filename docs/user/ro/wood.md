@@ -20,6 +20,8 @@ Ușile și ferestrele rămân ale arhitectului: muți una sau îi schimbi tipul,
 
 Fiecare gol ia regula **treptei lui de lățime** (tabelul de sub **Openings**: până la 900 mm, până la 1800 mm, peste, implicit): montanții întregi și de sprijin pe fiecare parte, buiandrugul (niciunul, masiv, LVL sau lamelar, secțiunea și bucățile alăturate) și pervazul. În golul brut nu stă niciun montant; cei scurți de deasupra buiandrugului și de sub pervaz păstrează modulul, ca rosturile plăcilor să cadă tot pe montanți. Două goluri mai apropiate decât **spaletul minim** au un buiandrug comun și montanții întregi de la capete. Un gol prea aproape de capătul peretelui apare în proprietățile peretelui, nu se mută.
 
+**Secțiunile tale.** Secțiunile montanților, buiandrugilor și grinzilor de planșeu au liste de presetări, dar poți scrie orice secțiune lățime × înălțime în mm (38x89 mm, 38x184 mm, 4.5x19.5 cm): lemnul care se vinde unde construiești. O secțiune scrisă o dată se salvează în proiect și apare din nou în toate listele, și la celelalte tipuri de pereți, și la regulile proprii ale golurilor. Un buiandrug e cât de lat sunt bucățile lui alăturate: când nu încap în miez (două bucăți de 45 mm într-un perete de 89 mm), cadrul pune câte încap, centrate, iar configuratorul și secțiunea **Wood** a golului o spun, cu ce e de schimbat; nimic nu e refuzat. Alege o secțiune mai îngustă (bucăți de 38 mm) sau mai puține bucăți ca să ai buiandrugul dorit.
+
 Selectezi o ușă sau o fereastră: secțiunea **Wood** arată golul brut, regula pe care o ia și ce primește. Bifezi **Regulă proprie** ca doar golul acela să aibă alți montanți, alt buiandrug sau alt pervaz.
 
 ## Colțuri, plăci și elevația de cadru

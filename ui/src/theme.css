@@ -725,6 +725,7 @@ table.layer-edit:not(.zones):not(.material-params) > tbody > tr:not(.layer-parts
 .wood-rules td { padding: 2px 3px; }
 .wood-rules select { min-width: 72px; }
 .wood-rules td:nth-child(5) select { min-width: 110px; }
+.wood-rules input.wood-section { width: 110px; }
 .wood-rules input.num { width: 4.2em; }
 .roof-field select, .roof-field input.num { min-width: 0; max-width: 180px; }
 .roof-summary { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }

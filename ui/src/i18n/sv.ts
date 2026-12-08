@@ -2565,6 +2565,7 @@ export const SV: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "Läggs som skivor: stående, med skarvarna på regelmåttet, utskurna vid råöppningarna",
   "No joint closer than this to an opening's side": "Ingen skarv närmare än så här en öppnings sida",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "Välj en förinställning eller ange valfri sektion B×D mm (t.ex. 38x139 mm)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "Välj en förinställning eller ange valfri sektion B×D mm (t.ex. 38x184 mm)",
   "The rough opening is the door or window and these gaps": "Råöppningen är dörren eller fönstret plus de här spalterna",
   "The rough opening's width, up to": "Råöppningens bredd, upp till",
   "Two openings closer than this share one header": "Två öppningar närmare än så här delar en bjälke över öppning",
@@ -17884,4 +17885,7 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Placerad origo mot origo: ${m[1] === 'the linked project' ? "det länkade projektet" : "detta projekt"} har ingen höjd över havet (Hantera → Plats, baspunktens höjd).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `utvecklad ${m[1]} m${m[2] ? '; 3D, inte i BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} lager à ${m[3]} mm (${m[4]} mm) ryms inte i den ${m[5]} mm kärnan; lagt som ${m[6]}. Välj en smalare överliggarsektion eller färre lager.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: överliggaren på ${m[2]} mm är bredare än den ${m[3]} mm kärnan. Välj en smalare överliggarsektion.`],
 ];

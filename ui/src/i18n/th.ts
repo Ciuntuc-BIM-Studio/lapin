@@ -2565,6 +2565,7 @@ export const TH: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "วางเป็นแผ่น: ตั้งตรง รอยต่อตามโมดูลของเสาเคร่า ตัดตามช่องเปิดหยาบ",
   "No joint closer than this to an opening's side": "ไม่มีรอยต่อใดใกล้ด้านข้างของช่องเปิดเกินระยะนี้",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "เลือกค่าตั้งล่วงหน้า หรือพิมพ์หน้าตัด กว้าง×ลึก mm ใดก็ได้ (เช่น 38x139 mm)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "เลือกค่าตั้งล่วงหน้า หรือพิมพ์หน้าตัด กว้าง×ลึก mm ใดก็ได้ (เช่น 38x184 mm)",
   "The rough opening is the door or window and these gaps": "ช่องเปิดหยาบคือประตูหรือหน้าต่างรวมกับช่องว่างเหล่านี้",
   "The rough opening's width, up to": "ความกว้างของช่องเปิดหยาบ ไม่เกิน",
   "Two openings closer than this share one header": "ช่องเปิดสองช่องที่ใกล้กันกว่านี้ใช้คานเหนือช่องเปิดร่วมกัน",
@@ -17884,4 +17885,7 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `วางจุดกำเนิดตรงจุดกำเนิด: ${m[1] === 'the linked project' ? "โครงการที่ลิงก์" : "โครงการนี้"}ไม่มีระดับความสูง (จัดการ → ตำแหน่งที่ตั้ง, ระดับของจุดฐาน)`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `ความยาวคลี่ ${m[1]} m${m[2] ? '; 3D ไม่อยู่ใน BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} ชั้น ชั้นละ ${m[3]} mm (${m[4]} mm) ใส่ไม่พอดีในแกน ${m[5]} mm; วางเป็น ${m[6]} ชั้น เลือกหน้าตัดคานเหนือช่องเปิดที่แคบกว่า หรือลดจำนวนชั้น`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: คานเหนือช่องเปิด ${m[2]} mm กว้างกว่าแกน ${m[3]} mm เลือกหน้าตัดคานเหนือช่องเปิดที่แคบกว่า`],
 ];

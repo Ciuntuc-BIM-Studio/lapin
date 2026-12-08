@@ -12504,6 +12504,7 @@ export const EL: Record<string, string> = {
   'Laid as sheets: upright, their joints on the studs\' module, cut at the rough openings': 'Τοποθετημένα ως πάνελ: όρθια, με τους αρμούς στο πλέγμα των ορθοστατών, κομμένα στα ακατέργαστα ανοίγματα',
   'No joint closer than this to an opening\'s side': 'Κανένας αρμός πιο κοντά σε πλευρά ανοίγματος από αυτό',
   'Pick a preset or type any W×D mm section (e.g. 38x139 mm)': 'Επιλέξτε μια προεπιλογή ή πληκτρολογήστε οποιαδήποτε διατομή Π×Β σε mm (π.χ. 38x139 mm)',
+  'Pick a preset or type any W×D mm section (e.g. 38x184 mm)': 'Επιλέξτε μια προεπιλογή ή πληκτρολογήστε οποιαδήποτε διατομή Π×Β σε mm (π.χ. 38x184 mm)',
   'The rough opening is the door or window and these gaps': 'Το ακατέργαστο άνοιγμα είναι η πόρτα ή το παράθυρο συν αυτά τα διάκενα',
   'The rough opening\'s width, up to': 'Το πλάτος του ακατέργαστου ανοίγματος, έως',
   'Two openings closer than this share one header': 'Δύο ανοίγματα πιο κοντά από αυτό μοιράζονται ένα υπέρθυρο',
@@ -17796,4 +17797,7 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Τοποθετήθηκε αρχή σε αρχή: ${m[1] === 'the linked project' ? "το συνδεδεμένο έργο" : "αυτό το έργο"} δεν έχει υψόμετρο (Διαχείριση → Τοποθεσία, το υψόμετρο του σημείου βάσης).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `αναπτυγμένο ${m[1]} m${m[2] ? '; 3D, όχι σε BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} στρώσεις των ${m[3]} mm (${m[4]} mm) δεν χωρούν στον πυρήνα των ${m[5]} mm· τοποθετήθηκαν ${m[6]}. Επιλέξτε στενότερη διατομή πρεκιού ή λιγότερες στρώσεις.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: το πρέκι των ${m[2]} mm είναι φαρδύτερο από τον πυρήνα των ${m[3]} mm. Επιλέξτε στενότερη διατομή πρεκιού.`],
 ];

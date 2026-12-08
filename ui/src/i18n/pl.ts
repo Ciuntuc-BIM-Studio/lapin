@@ -2588,6 +2588,7 @@ export const PL: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "Układane jako płyty: pionowo, ze spoinami na module słupków, przycięte przy otworach surowych",
   "No joint closer than this to an opening's side": "Żadnego złącza bliżej niż tu od boku otworu",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "Wybierz ustawienie lub wpisz dowolny przekrój S×G w mm (np. 38x139 mm)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "Wybierz ustawienie lub wpisz dowolny przekrój S×G w mm (np. 38x184 mm)",
   "The rough opening is the door or window and these gaps": "Otwór surowy to drzwi lub okno plus te luzy",
   "The rough opening's width, up to": "Szerokość otworu surowego, do",
   "Two openings closer than this share one header": "Dwa otwory bliżej niż tu mają wspólne nadproże",
@@ -11717,4 +11718,7 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Umieszczony początek do początku: ${m[1] === 'the linked project' ? "projekt połączony" : "ten projekt"} nie ma rzędnej (Zarządzaj → Lokalizacja, rzędna punktu bazowego).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `rozwinięta ${m[1]} m${m[2] ? '; 3D, poza BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} warstwy po ${m[3]} mm (${m[4]} mm) nie mieszczą się w rdzeniu ${m[5]} mm; ułożono ${m[6]}. Wybierz węższy przekrój nadproża lub mniej warstw.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: nadproże ${m[2]} mm jest szersze niż rdzeń ${m[3]} mm. Wybierz węższy przekrój nadproża.`],
 ];

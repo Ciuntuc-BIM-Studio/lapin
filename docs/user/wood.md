@@ -20,6 +20,8 @@ The doors and windows stay the architect's: move one, or change its type, and it
 
 Each opening takes the rule of its **width band** (the table under **Openings**: up to 900 mm, up to 1800 mm, beyond, by default): its king and jack studs a side, its header (none, solid, LVL or glulam, its section and plies) and its sill plies. Studs never stand in a rough opening; the short ones above the header and under the sill (cripples) keep the module, so the boards' joints still land on studs. Two openings closer than the **narrowest pier** share one header and their outer king studs. An opening too close to the wall's end is reported in the wall's properties, never moved.
 
+**Your own sections.** The studs', headers' and joists' sections are lists of presets, but any section can be typed as width × depth in mm (38x89 mm, 38x184 mm, 4.5x19.5 cm): the timber sold where you build. A section typed once is saved with the project and offered again in every list, for the other wall types and the openings' own rules too. A header is as wide as its plies side by side: when they do not fit in the core (two 45 mm plies in an 89 mm wall), the frame lays as many as fit, centred, and the configurator and the opening's **Wood** section say so, with what to change; nothing is refused. Pick a narrower section (38 mm plies) or fewer plies to have the header you want.
+
 Select a door or window: its **Wood** section shows its rough opening, the rule it takes and what it gets. Tick **Own rule** to give that opening alone other king or jack studs, another header or sill.
 
 ## Corners, boards and the frame elevation

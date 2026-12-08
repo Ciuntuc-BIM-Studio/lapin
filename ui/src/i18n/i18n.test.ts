@@ -465,3 +465,17 @@ describe('the helper tables beside a dictionary (issue #156)', () => {
     }
   });
 });
+
+describe('a timber-frame header fitted to its core (report #150, decision 2122)', () => {
+  it('says the fitted plies and the wide header in every language', () => {
+    const fit = 'Window 1: 2 plies of 45 mm (90 mm) do not fit in the 89 mm core; laid as 1. Pick a narrower header section or fewer plies.';
+    const wide = 'Window 1: the 115 mm header is wider than the 89 mm core. Pick a narrower header section.';
+    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt'] as Lang[]) {
+      expect(translate(fit, lang)).toContain('Window 1');
+      expect(translate(fit, lang)).toContain('89');
+      expect(translate(wide, lang)).toContain('115');
+      expect(translate('Pick a preset or type any W×D mm section (e.g. 38x184 mm)', lang)).toContain('38x184');
+    }
+    expect(translate(fit, 'ro')).toBe('Window 1: 2 straturi de 45 mm (90 mm) nu încap în miezul de 89 mm; s-au pus 1. Alege o secțiune de buiandrug mai îngustă sau mai puține straturi.');
+  });
+});

@@ -2588,6 +2588,7 @@ export const LO: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "ວາງເປັນແຜ່ນ: ຕັ້ງຂຶ້ນ, ຮອຍຕໍ່ຢູ່ໂມດູນຂອງເສົາ, ຕັດຢູ່ຊ່ອງເປີດດິບ",
   "No joint closer than this to an opening's side": "ບໍ່ມີຮອຍຕໍ່ໃກ້ກວ່ານີ້ກັບຂ້າງຂອງຊ່ອງເປີດ",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "ເລືອກຄ່າທີ່ຕັ້ງໄວ້ ຫຼື ພິມໜ້າຕັດ ກ×ຫ ໃດໆເປັນ ມມ (ເຊັ່ນ 38x139 ມມ)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "ເລືອກຄ່າທີ່ຕັ້ງໄວ້ ຫຼື ພິມໜ້າຕັດ ກ×ຫ ໃດໆເປັນ ມມ (ເຊັ່ນ 38x184 ມມ)",
   "The rough opening is the door or window and these gaps": "ຊ່ອງເປີດດິບແມ່ນປະຕູ ຫຼື ປ່ອງຢ້ຽມບວກຊ່ອງຫວ່າງເຫຼົ່ານີ້",
   "The rough opening's width, up to": "ຄວາມກວ້າງຂອງຊ່ອງເປີດດິບ, ເຖິງ",
   "Two openings closer than this share one header": "ສອງຊ່ອງເປີດທີ່ໃກ້ກວ່ານີ້ໃຊ້ຂື່ເທິງຮ່ວມກັນ",
@@ -11763,4 +11764,7 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `ວາງຈຸດເລີ່ມຕົ້ນຫາຈຸດເລີ່ມຕົ້ນ: ${m[1] === 'the linked project' ? "ໂຄງການທີ່ເຊື່ອມໂຍງ" : "ໂຄງການນີ້"} ບໍ່ມີລະດັບຄວາມສູງ (ຈັດການ → ທີ່ຕັ້ງ, ລະດັບຂອງຈຸດຖານ).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `ຄວາມຍາວຄີ່ ${m[1]} m${m[2] ? '; 3D, ບໍ່ຢູ່ໃນ BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} ຊັ້ນ ຂະໜາດ ${m[3]} ມມ (${m[4]} ມມ) ບໍ່ພໍດີກັບແກນ ${m[5]} ມມ; ວາງເປັນ ${m[6]}. ເລືອກໜ້າຕັດຄານທັບໜ້າປ່ອງທີ່ແຄບກວ່າ ຫຼື ຊັ້ນໜ້ອຍກວ່າ.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: ຄານທັບໜ້າປ່ອງ ${m[2]} ມມ ກວ້າງກວ່າແກນ ${m[3]} ມມ. ເລືອກໜ້າຕັດຄານທັບໜ້າປ່ອງທີ່ແຄບກວ່າ.`],
 ];

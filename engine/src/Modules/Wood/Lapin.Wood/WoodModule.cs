@@ -191,6 +191,9 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
             return ToJson(result, length, height);
         });
 
+        // The sections the configurator and an opening's rule offer for studs, headers and joists: the presets, then the project's own (report #150).
+        r.Query("sections", (q, a) => new JsonArray([.. FrameSpec.InProject(q.Model).Select(s => (JsonNode)s)]));
+
         // A wall type's layers, first to last, for the configurator's boards: {id} → [{index, name, thickness, core}].
         r.Query("layers", (q, a) =>
         {

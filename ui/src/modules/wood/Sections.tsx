@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
-import { CLT_FLOOR, GRADES, HEADERS, SECTIONS, type CltSpec, type Rule } from './FrameDialog';
+import { CLT_FLOOR, GRADES, HEADERS, SectionList, useWoodSections, type CltSpec, type Rule } from './FrameDialog';
 
 type WallInfo = { framed: boolean; clt?: boolean; label?: string; counts?: Record<string, number>; warnings?: string[]; panels?: [number, number][] | number };
 type OpeningInfo = { framed: boolean; own?: boolean; rule?: Rule; roughWidth?: number; roughHeight?: number; members?: { role: string; count: number; section: string }[]; warnings?: string[] };
@@ -35,7 +35,7 @@ export function WallWoodSection({ node }: { node: NodeDto }) {
         {Object.entries(info.counts ?? {}).map(([k, v]) => <div key={k} className="contents"><dt>{k}</dt><dd className="num">{v}</dd></div>)}
         {panels.length > 0 && <div className="contents"><dt title="Prefabricated panels, first to last along the wall">Panels</dt><dd className="num">{panels.map(([a, b]) => Math.round((b - a) * 1000)).join(' + ')}</dd></div>}
       </dl>
-      {(info.warnings ?? []).map((w, i) => <p key={i} className="error-text small">{w}</p>)}
+      {(info.warnings ?? []).map((w, i) => <p key={i} className="warn-text small">{w}</p>)}
       {elevation}
       {node.props.frameStuds != null && (
         <button type="button" className="btn compact" data-testid="wood-reset-studs" title="Studs moved, added or taken out on this wall (in its frame elevation) go back to its type's module"
@@ -92,6 +92,7 @@ export function RoofWoodSection({ node }: { node: NodeDto }) {
 
 export function OpeningWoodSection({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
+  const sections = useWoodSections();
   const [info, setInfo] = useState<OpeningInfo | null>(null);
   useEffect(() => { let live = true; void query<OpeningInfo>('wood.opening', { id: node.id }).then((r) => { if (live) setInfo(r); }); return () => { live = false; }; }, [node.id, nodes]);
   if (!info?.framed || !info.rule) return <p className="muted small pad">Its wall is not a timber frame.</p>;
@@ -110,12 +111,30 @@ export function OpeningWoodSection({ node }: { node: NodeDto }) {
         <dt>Header</dt>
         <dd><select className="cell" value={r.header.kind} disabled={disabled} onChange={(e) => send({ header: { ...r.header, kind: e.target.value } })}>{HEADERS.map((h) => <option key={h}>{h}</option>)}</select></dd>
         <dt>Section</dt>
-        <dd><select className="cell" value={r.header.section} disabled={disabled} onChange={(e) => send({ header: { ...r.header, section: e.target.value } })}>{[...new Set([...SECTIONS, r.header.section])].map((s) => <option key={s}>{s}</option>)}</select></dd>
+        <dd><SectionField value={r.header.section} disabled={disabled} sections={sections} onCommit={(section) => send({ header: { ...r.header, section } })} /></dd>
         <dt>Plies</dt><dd><NumberField min={1} max={4} integer value={r.header.plies} readOnly={disabled} onCommit={(v) => { if (v != null) send({ header: { ...r.header, plies: v } }); }} /></dd>
         <dt>Sill plies</dt><dd><NumberField min={0} max={3} integer value={r.sill} readOnly={disabled} onCommit={(v) => { if (v != null) send({ sill: v }); }} /></dd>
       </dl>
       <p className="muted small pad">{(info.members ?? []).map((m) => `${m.count} ${m.role} ${m.section}`).join(' · ')}</p>
-      {(info.warnings ?? []).map((w, i) => <p key={i} className="error-text small">{w}</p>)}
+      {(info.warnings ?? []).map((w, i) => <p key={i} className="warn-text small">{w}</p>)}
     </div>
+  );
+}
+
+/**
+ * A header's section on one opening (in-app report #150): a preset or the project's own picked from the list, or any W×D mm
+ * typed; sent once, on Enter or on leaving the field, so typing is one undo step and not one per key.
+ */
+function SectionField({ value, disabled, sections, onCommit }: { value: string; disabled: boolean; sections: string[]; onCommit: (section: string) => void }) {
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  const commit = () => { const t = text.trim(); if (t && t !== value) onCommit(t); else setText(value); };
+  return (
+    <>
+      <input className="cell" list="wood-opening-sections" data-testid="wood-opening-header-section" value={text} disabled={disabled}
+        title="Pick a preset or type any W×D mm section (e.g. 38x184 mm)" placeholder="38x184 mm"
+        onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setText(value); }} />
+      <SectionList id="wood-opening-sections" sections={sections} />
+    </>
   );
 }

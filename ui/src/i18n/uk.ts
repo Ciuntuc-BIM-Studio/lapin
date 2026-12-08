@@ -2550,6 +2550,7 @@ export const UK: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "Укладаються аркушами: вертикально, шви на модулі стояків, вирізи за чорновими отворами",
   "No joint closer than this to an opening's side": "Жоден шов не ближче за цю відстань до бічної сторони отвору",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "Виберіть шаблон або введіть будь-який переріз Ш×Г мм (наприклад, 38x139 mm)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "Виберіть шаблон або введіть будь-який переріз Ш×Г мм (наприклад, 38x184 mm)",
   "The rough opening is the door or window and these gaps": "Чорновий отвір — це двері або вікно плюс ці зазори",
   "The rough opening's width, up to": "Ширина чорнового отвору, до",
   "Two openings closer than this share one header": "Два отвори ближче за цю відстань мають спільну перемичку",
@@ -17869,4 +17870,7 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Розміщено початок до початку: ${m[1] === 'the linked project' ? "зв’язаний проєкт" : "цей проєкт"} не має абсолютної позначки (Керування → Розташування, позначка базової точки).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `розгорнута ${m[1]} m${m[2] ? '; 3D, не в BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} шари по ${m[3]} мм (${m[4]} мм) не вміщуються в осердя ${m[5]} мм; укладено ${m[6]}. Виберіть вужчий переріз перемички або менше шарів.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: перемичка ${m[2]} мм ширша за осердя ${m[3]} мм. Виберіть вужчий переріз перемички.`],
 ];

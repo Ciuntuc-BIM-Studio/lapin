@@ -2588,6 +2588,7 @@ export const DA: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "Lagt som plader: stående, med samlinger på stolpemodulet, skåret ved råhullerne",
   "No joint closer than this to an opening's side": "Ingen samling tættere end dette på en åbnings side",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "Vælg en forudindstilling eller skriv et vilkårligt B×D-tværsnit i mm (f.eks. 38x139 mm)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "Vælg en forudindstilling eller skriv et vilkårligt B×D-tværsnit i mm (f.eks. 38x184 mm)",
   "The rough opening is the door or window and these gaps": "Råhullet er døren eller vinduet plus disse fuger",
   "The rough opening's width, up to": "Råhullets bredde, op til",
   "Two openings closer than this share one header": "To åbninger tættere end dette deler en overligger",
@@ -11707,4 +11708,7 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Placeret origo til origo: ${m[1] === 'the linked project' ? "det sammenkædede projekt" : "dette projekt"} har ingen kote (Administrer → Placering, basispunktets kote).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `udfoldet ${m[1]} m${m[2] ? '; 3D, ikke i BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} lag à ${m[3]} mm (${m[4]} mm) kan ikke være i den ${m[5]} mm kerne; lagt som ${m[6]}. Vælg et smallere overliggertværsnit eller færre lag.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: den ${m[2]} mm overligger er bredere end den ${m[3]} mm kerne. Vælg et smallere overliggertværsnit.`],
 ];

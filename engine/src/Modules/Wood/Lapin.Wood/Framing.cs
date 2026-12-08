@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Lapin.Model;
 using Lapin.Platform;
@@ -285,8 +286,20 @@ public static class Framing
                 else
                 {
                     var plies = Math.Max(1, rule.Header.Plies);
+                    // A header wider than the core is fitted (in-app report #150, decision 2122): as many plies as the core holds,
+                    // at least one, said plainly with what to change; a single ply wider than the core stays, centred, and is said too.
+                    var core = y1 - y0;
+                    if (plies * hw > core + 0.0005)
+                    {
+                        var fit = Math.Max(1, (int)Math.Floor((core + 0.0005) / hw));
+                        string Mm(double x) => Math.Round(x * 1000, 1).ToString(CultureInfo.InvariantCulture);
+                        if (fit < plies)
+                            warnings.Add($"{first.Hole.Id}: {plies} plies of {Mm(hw)} mm ({Mm(plies * hw)} mm) do not fit in the {Mm(core)} mm core; laid as {fit}. Pick a narrower header section or fewer plies.");
+                        if (fit * hw > core + 0.0005)
+                            warnings.Add($"{first.Hole.Id}: the {Mm(hw)} mm header is wider than the {Mm(core)} mm core. Pick a narrower header section.");
+                        plies = fit;
+                    }
                     var total = plies * hw;
-                    if (total > (y1 - y0) + 1e-6) warnings.Add($"{first.Hole.Id}: {plies} × {Math.Round(hw * 1000)} mm of header is wider than the core.");
                     var ya = (y0 + y1) / 2 - total / 2;
                     for (var p = 0; p < plies; p++) Add("header", Rect(span0, span1, hz0, hz0 + hh), rule.Header.Section, openingId, ya + p * hw, ya + (p + 1) * hw);
                 }

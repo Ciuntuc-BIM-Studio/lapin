@@ -119,3 +119,4 @@ Etapa 1 făcută (decizia 239), colțurile, T-urile, plăcile și elevația de c
 - Ce e liber și ce e premium. Propunerea: etapele 1–5 libere (în `lapin`), etapa 6 premium, într-un depozit-frate ca `rebar-pro`.
 - Practica de pornire pentru tabelele implicite (secțiuni, interaxe, buiandrugi): cea nordică, cea românească sau ambele, ca presetări.
 - Punctul de referință implicit al modulului montanților: capătul peretelui sau colțul clădirii.
+- Secțiunile utilizatorului (raportul #150, deciziile 2120–2124): montanții, buiandrugii și grinzile primesc orice L×Î, iar proiectul își oferă secțiunile folosite în toate listele; un buiandrug mai lat decât miezul e potrivit cu avertisment. De decis: o bibliotecă de secțiuni editabilă separat, buiandrugul cu distanțier (2 × 38 + 12 mm), o presetare nord-americană (38 × 89/140/184/235/286).

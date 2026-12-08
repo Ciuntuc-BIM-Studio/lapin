@@ -1602,6 +1602,7 @@
     {"name":"wood.layers","module":"wood","args":[{"name":"id","type":"str"}]},
     {"name":"wood.opening","module":"wood","args":[{"name":"id","type":"str"}]},
     {"name":"wood.preview","module":"wood","args":[{"name":"spec"},{"name":"length","type":"float"},{"name":"height","type":"float"},{"name":"openings","type":"list"}]},
+    {"name":"wood.sections","module":"wood","args":[]},
     {"name":"wood.wall","module":"wood","args":[{"name":"id","type":"str"}]}
   ]
 }

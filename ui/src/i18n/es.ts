@@ -2588,6 +2588,7 @@ export const ES: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "Colocados como láminas: en vertical, con sus juntas en el módulo de los montantes, cortados en los huecos en bruto",
   "No joint closer than this to an opening's side": "Ninguna junta más cerca que esto del lado de un hueco",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "Elija un preajuste o escriba cualquier sección A×P en mm (p. ej. 38x139 mm)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "Elija un preajuste o escriba cualquier sección A×P en mm (p. ej. 38x184 mm)",
   "The rough opening is the door or window and these gaps": "El hueco en bruto es la puerta o ventana más estas holguras",
   "The rough opening's width, up to": "El ancho del hueco en bruto, hasta",
   "Two openings closer than this share one header": "Dos huecos más cerca que esto comparten un dintel",
@@ -11712,4 +11713,7 @@ export const ES_PATTERNS: Language['patterns'] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Colocado origen a origen: ${m[1] === 'the linked project' ? "el proyecto vinculado" : "este proyecto"} no tiene altitud (Gestionar → Ubicación, la cota del punto base).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `desarrollada ${m[1]} m${m[2] ? '; 3D, no cabe en BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} capas de ${m[3]} mm (${m[4]} mm) no caben en el núcleo de ${m[5]} mm; colocadas ${m[6]}. Elija una sección de dintel más estrecha o menos capas.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: el dintel de ${m[2]} mm es más ancho que el núcleo de ${m[3]} mm. Elija una sección de dintel más estrecha.`],
 ];

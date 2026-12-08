@@ -2586,6 +2586,7 @@ export const RO: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "Montate ca plăci: în picioare, cu rosturile pe modulul montanților, tăiate la golurile brute",
   "No joint closer than this to an opening's side": "Nicio îmbinare mai aproape de latura unui gol decât atât",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "Alege o presetare sau scrie orice secțiune L×A în mm (de ex. 38x139 mm)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "Alege o presetare sau scrie orice secțiune L×A în mm (de ex. 38x184 mm)",
   "The rough opening is the door or window and these gaps": "Golul brut este ușa sau fereastra plus aceste jocuri",
   "The rough opening's width, up to": "Lățimea golului brut, până la",
   "Two openings closer than this share one header": "Două goluri mai apropiate decât atât au un singur buiandrug",
@@ -11664,4 +11665,7 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Așezat origine la origine: ${m[1] === 'the linked project' ? "proiectul legat" : "acest proiect"} nu are altitudine (Gestionare → Amplasament, cota punctului de bază).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `desfășurată ${m[1]} m${m[2] ? '; 3D, nu intră în BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} straturi de ${m[3]} mm (${m[4]} mm) nu încap în miezul de ${m[5]} mm; s-au pus ${m[6]}. Alege o secțiune de buiandrug mai îngustă sau mai puține straturi.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: buiandrugul de ${m[2]} mm e mai lat decât miezul de ${m[3]} mm. Alege o secțiune de buiandrug mai îngustă.`],
 ];

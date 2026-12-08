@@ -2588,6 +2588,7 @@ export const DE: Record<string, string> = {
   "Laid as sheets: upright, their joints on the studs' module, cut at the rough openings": "Als Platten verlegt: stehend, ihre Stöße auf dem Ständerraster, an den Rohbauöffnungen zugeschnitten",
   "No joint closer than this to an opening's side": "Kein Stoß näher als dies an der Seite einer Öffnung",
   "Pick a preset or type any W×D mm section (e.g. 38x139 mm)": "Wählen Sie eine Vorgabe oder geben Sie einen beliebigen Querschnitt B×T in mm ein (z. B. 38x139 mm)",
+  "Pick a preset or type any W×D mm section (e.g. 38x184 mm)": "Wählen Sie eine Vorgabe oder geben Sie einen beliebigen Querschnitt B×T in mm ein (z. B. 38x184 mm)",
   "The rough opening is the door or window and these gaps": "Die Rohbauöffnung ist die Tür oder das Fenster plus diese Fugen",
   "The rough opening's width, up to": "Die Breite der Rohbauöffnung, bis zu",
   "Two openings closer than this share one header": "Zwei Öffnungen, die näher beieinander liegen als dies, teilen sich einen Sturz",
@@ -11670,4 +11671,7 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Ursprung auf Ursprung platziert: ${m[1] === 'the linked project' ? "das verknüpfte Projekt" : "dieses Projekt"} hat keine Höhe über NN (Verwalten → Standort, die Höhe des Projektbasispunkts).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `abgewickelt ${m[1]} m${m[2] ? '; 3D, nicht in BF2D' : ''}`],
+  // A timber-frame header fitted to its core (in-app report #150, decision 2122).
+  [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} Lagen zu ${m[3]} mm (${m[4]} mm) passen nicht in den ${m[5]} mm Kern; als ${m[6]} verlegt. Wählen Sie einen schmaleren Sturzquerschnitt oder weniger Lagen.`],
+  [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: der ${m[2]} mm Sturz ist breiter als der ${m[3]} mm Kern. Wählen Sie einen schmaleren Sturzquerschnitt.`],
 ];

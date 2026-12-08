@@ -5229,6 +5229,14 @@ export const scenes = [
       await t.wait(900);
       t.expect(await dialog.locator('svg[aria-label="Frame elevation"] polygon').count() > 20, 'the sample wall is framed');
       await t.shot('wood-frame', { of: '.dialog', pad: 0 });
+      // A header's own section (in-app report #150, decision 2121): typed in the 900–1800 mm band's field (the sample's window and door), framed in the sample wall, then put back.
+      const headerField = dialog.locator('[data-testid=wood-header-section]').nth(1);
+      const presetHeader = await headerField.inputValue();
+      await headerField.fill('38x184 mm');
+      await t.wait(900);
+      t.expect((await dialog.locator('svg[aria-label="Frame elevation"] title').allTextContents()).includes('header 38x184 mm'), 'a typed header section frames the sample wall');
+      await headerField.fill(presetHeader);
+      await t.wait(600);
       // Prefabricated panels (decision 245): a longer sample wall, its joints clear of the openings.
       await dialog.locator('[data-testid=wood-panels]').check();
       await t.wait(900);
