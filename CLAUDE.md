@@ -95,10 +95,10 @@ The history of what was built, decision by decision, is in `docs/history.md`; th
 - Sections, site plans, rooms: `docs/sections.md`, `docs/site-plans.md`, `docs/rooms.md`, `docs/spec-site.md`
 - Escape routes (travel distances, dead ends, exit widths; proposed): `docs/plan-escape-routes.md`; wall type assembly data (built) and bridged layers in the U-value (proposed): `docs/plan-assembly-data.md`
 - Visibility / Graphics, point clouds: `docs/plan-visibility-graphics.md`; native elements from scans and splats, guided by a local AI (proposed): `docs/plan-scan-to-bim.md`
-- Stairs, terrain, CAD drafting: `docs/spec-stairs.md`, `docs/spec-terrain.md`, `docs/spec-drafting-cad.md`
+- Stairs, terrain, CAD drafting: `docs/spec-stairs.md`, `docs/spec-terrain.md`, `docs/spec-drafting-cad.md`; align to faces in 3D, grid ends and scope boxes, holes in hardscapes, continue path, path junctions, temporary dimensions re-referenced (forum topic 421; proposed): `docs/plan-modelling-workflow-421.md`
 - Rich text on views and sheets (in-place editing, runs, lists; proposed): `docs/plan-rich-text.md`
 - Studio (solids, sketches, thick solids): `docs/spec-studio.md`, `docs/plan-studio-editor.md`, `docs/plan-studio-sketch.md`, `docs/plan-studio-thick.md`, `docs/plan-3d-modelling.md`; parametric parts, sketch constraints, STEP and FreeCAD interop (proposed): `docs/plan-studio-parametric.md`; free-form surfaces, SubD and NURBS (ideas from a reference add-on, none built): `docs/plan-studio-freeform.md`
-- Groups, components, links, versions: `docs/groups.md`, `docs/components.md`, `docs/links.md`, `docs/versions.md`
+- Groups, components, links, versions: `docs/groups.md`, `docs/components.md`, `docs/links.md`, `docs/versions.md`; design options (option sets with a primary, per view and schedule; proposed): `docs/plan-design-options.md`
 - IFC (import, recognition, the fidelity gate, export): `docs/spec-ifc.md`, `docs/ifc-optimize.md`
 - Archicad (through Tapir and Archicad's JSON API; proposed): `docs/plan-archicad.md`
 - Revit and Archicad to Lapin (one bridge: per-category translators into native elements, shared name maps for family/GDL parameters, Revit and GDL formulas as Lapin formulas, the fidelity gate against the source's own geometry; Revit through Speckle only, no `.rvt` reader of Lapin's: rvt-rs and `../lapin-revit` are a local development bench, never published or pointed to by anything users see (decision 1095); Archicad: Tapir live then `.gsm`/`.pln` offline; proposed): `docs/plan-bim-bridge.md`
@@ -109,6 +109,7 @@ The history of what was built, decision by decision, is in `docs/history.md`; th
 - CDE, documents, tags: `docs/plan-cde.md`, `docs/plan-documents.md`, `docs/plan-buildup-tags.md`; reference documents (certificates, permits), folders, the generator's CDE fields and MCP on Atrium Server (proposed): `docs/plan-cde-references.md`
 - 4D and 5D (`planning`, `cost`): `docs/plan-4d5d.md`
 - Roofs, timber, steel, rebar, site works: `docs/plan-roof-framing.md`, `docs/plan-wood.md`, `docs/plan-steel.md`, `docs/plan-rebar.md`, `docs/plan-site-works.md`
+- Profiles: libraries `docs/plan-profile-libraries.md`; one profile manager with material families, parametric profiles, usage flags, and the elements still without custom profiles (railings, skirtings, beads, drawer channels; proposed): `docs/plan-profile-manager.md`
 - Earth buildings (rammed earth, adobe, cob, CSEB, earth plasters: checks over `analysis`, code values as user profiles; proposed, decision 1211): `docs/plan-earth-buildings.md`
 - MEP, furniture, elevators: `docs/plan-mep.md`, `docs/plan-furniture.md`, `docs/plan-elevators.md`; a type's symbols per view and LOD (decision 1022): `docs/plan-multiview-symbols.md`
 - Urban: `docs/plan-urban.md`
