@@ -660,5 +660,6 @@ export function App() {
     if (isDesktop()) void import('@tauri-apps/api/window').then((w) => w.getCurrentWindow().setTitle(title)).catch(() => undefined);
   }, [screen, doc, doc?.path, doc?.dirty, lang]);
   if (screen === 'join') return <JoinGate onJoin={() => void connect()} />;
-  return <>{screen === 'start' ? <StartScreen /> : role === 'view' ? <ViewWindow /> : <Workspace />}<SafeModeBand /><EngineNotice /><BusyOverlay /><ContextMenuHost /></>;
+  // The start screen asks in Lapin's own box too (New project over unsaved changes, decision 1820).
+  return <>{screen === 'start' ? <><StartScreen /><AskBox /></> : role === 'view' ? <ViewWindow /> : <Workspace />}<SafeModeBand /><EngineNotice /><BusyOverlay /><ContextMenuHost /></>;
 }
