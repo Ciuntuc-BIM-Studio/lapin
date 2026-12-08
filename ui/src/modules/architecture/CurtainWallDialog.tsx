@@ -33,6 +33,8 @@ export interface CurtainSpec {
   frameColor: string; glassColor: string; opaqueColor: string;
   /** The materials by name (report #76); without one, the colour. */
   frameMaterial?: string | null; glassMaterial?: string | null; opaqueMaterial?: string | null;
+  /** The edge members' own section (decision 979: a boundary frame), with its profile and place (forum topic 420, U1); none: the mullions' and transoms'. */
+  boundary?: Section | null;
   /** The bottom and top members' own section (decision 1094), `outside` how far they stand out past the base and the top; none: the edge members' as before. */
   edgeRails?: (Section & { outside?: number }) | null;
 }
@@ -84,11 +86,15 @@ export function CurtainWallDialog() {
   if (!spec) return <PendingDialog title="Curtain walls" />;
   const set = (patch: Partial<CurtainSpec>) => setSpec({ ...spec, ...patch });
   // A library profile for a member (decision 417): copied into the project, its real outline the member's body, with its size.
-  const pickProfile = (key: 'mullion' | 'transom', profile: unknown, library: string | null) => {
+  // The boundary and the bottom and top members take one too (forum topic 420, U1), keeping how far the latter stand out.
+  const pickProfile = (key: 'mullion' | 'transom' | 'boundary' | 'edgeRails', profile: unknown, library: string | null) => {
     void (execute('profiles.use', { profile, library }) as Promise<{ section?: NonNullable<Section['profile']> } | null>).then((r) => {
-      if (r?.section) set({ [key]: { width: r.section.width, depth: r.section.depth, profile: r.section, place: spec[key].place } });
+      const was = spec[key];
+      if (r?.section) set({ [key]: { ...(was ?? {}), width: r.section.width, depth: r.section.depth, profile: r.section, place: was?.place } });
     });
   };
+  /** A member's section without its profile: a plain rectangle of the same size. */
+  const plain = <S extends Section>(sec: S): S => { const { profile: _drop, ...rest } = sec; return rest as S; };
   const close = () => useUi.setState({ dialog: null });
   const fresh = () => { setEditing(null); setFreshTick((n) => n + 1); };
   const save = async () => {
@@ -154,6 +160,20 @@ export function CurtainWallDialog() {
                 </details>
               ))}
               <label className="field-line"><span className="eyebrow">Edge members</span><input type="checkbox" checked={spec.edge} onChange={(e) => set({ edge: e.target.checked })} /></label>
+              {/* A boundary frame of its own (decision 979): its size, a library profile and its place (forum topic 420, U1). */}
+              {spec.edge && <label className="field-line"><span className="eyebrow">Boundary frame of its own</span>
+                <input type="checkbox" data-testid="curtain-boundary" checked={!!spec.boundary}
+                  onChange={(e) => set({ boundary: e.target.checked ? { width: spec.mullion.width, depth: spec.mullion.depth } : null })} /></label>}
+              {spec.edge && spec.boundary && <>
+                <Mm label="Boundary frame width" value={spec.boundary.width} onChange={(v) => set({ boundary: { ...spec.boundary!, width: v } })} />
+                <Mm label="Boundary frame depth" value={spec.boundary.depth} onChange={(v) => set({ boundary: { ...spec.boundary!, depth: v } })} />
+                <label className="field-line"><span className="eyebrow">Boundary frame from a library</span><ProfilePickerField testId="curtain-boundary-library" value={spec.boundary.profile?.name ?? null} onPick={(p, library) => pickProfile('boundary', p, library)} />
+                  {spec.boundary.profile && <button type="button" data-testid="curtain-boundary-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ boundary: plain(spec.boundary!) })}>Plain</button>}</label>
+                <details className="place-details" data-testid="curtain-boundary-place" open={!!spec.boundary.place}>
+                  <summary className="eyebrow">Boundary frame profile: place</summary>
+                  <PlaceFields place={spec.boundary.place ?? {}} onChange={(p) => set({ boundary: { ...spec.boundary!, place: placeJson(p) } })} />
+                </details>
+              </>}
               {/* The bottom and top members of a section of their own, which may stand out past the base and the top (decision 1094). */}
               {spec.edge && <label className="field-line"><span className="eyebrow">Bottom and top members of their own</span>
                 <input type="checkbox" data-testid="curtain-edge-rails" checked={!!spec.edgeRails}
@@ -163,6 +183,12 @@ export function CurtainWallDialog() {
                 <Mm label="Bottom and top member depth" value={spec.edgeRails.depth} onChange={(v) => set({ edgeRails: { ...spec.edgeRails!, depth: v } })} />
                 <label className="field-line"><span className="eyebrow">Standing out past the base and the top</span>
                   <LengthField metres={spec.edgeRails.outside ?? 0} min={0} onCommit={(m) => { if (m != null) set({ edgeRails: { ...spec.edgeRails!, outside: m } }); }} /></label>
+                <label className="field-line"><span className="eyebrow">Bottom and top members from a library</span><ProfilePickerField testId="curtain-edge-rails-library" value={spec.edgeRails.profile?.name ?? null} onPick={(p, library) => pickProfile('edgeRails', p, library)} />
+                  {spec.edgeRails.profile && <button type="button" data-testid="curtain-edge-rails-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ edgeRails: plain(spec.edgeRails!) })}>Plain</button>}</label>
+                <details className="place-details" data-testid="curtain-edge-rails-place" open={!!spec.edgeRails.place}>
+                  <summary className="eyebrow">Bottom and top members profile: place</summary>
+                  <PlaceFields place={spec.edgeRails.place ?? {}} onChange={(p) => set({ edgeRails: { ...spec.edgeRails!, place: placeJson(p) } })} />
+                </details>
               </>}
               <label className="field-line"><span className="eyebrow">Panels</span>
                 <select value={spec.panel.kind} onChange={(e) => set({ panel: { ...spec.panel, kind: e.target.value as 'glass' | 'opaque' } })}>

@@ -91,9 +91,14 @@ public sealed record CurtainPlane(Vec2 A, Vec2 Along, Vec2 In, double Z, double 
 /// its centre <see cref="Offset"/> out of the plane. A panel or a boundary member is its <see cref="Outline"/> (u, v), as thick as
 /// <see cref="Depth"/>, its middle at <see cref="Offset"/>. A post is its square <see cref="Outline"/> in plan, up from the floor to <see cref="Top"/>. A panel's <see cref="Infill"/>: glass or opaque.
 /// </remarks>
+/// <para>
+/// <see cref="Swept"/> (forum topic 420, U1): a boundary member or a post with a style of its own (a profile, a place), swept as a member is
+/// (a boundary member along its band's middle line, a post up from the floor) instead of its band or square. <see cref="PanelSpec"/> (U2):
+/// the curtain panel type a cell takes; its <see cref="Infill"/> then <c>louvre</c> for a louvre bank.
+/// </para>
 public sealed record CurtainSystemPiece(string Role, string Key, Vec2 From = default, Vec2 To = default, CurtainSection Section = default, MemberPlace? Place = null,
     IReadOnlyList<Vec2>? Outline = null, double Depth = 0, double Offset = 0, double Top = 0, string? Infill = null,
-    IReadOnlyList<IReadOnlyList<Vec2>>? Holes = null)
+    IReadOnlyList<IReadOnlyList<Vec2>>? Holes = null, bool Swept = false, CurtainPanelSpec? PanelSpec = null)
 {
     public double Length => (To - From).Length;
 }
@@ -234,7 +239,8 @@ public static class CurtainSystems
             return null;
         });
 
-        // {id, keys: ["panel:1:2", …], kind: glass | opaque | empty | null}: chosen cells' infill, by their stable keys; null: the type's.
+        // {id, keys: ["panel:1:2", …], kind: glass | opaque | empty | null, typeId? (a curtain panel type, as a curtain wall's cells take;
+        // forum topic 420, U2)}: chosen cells' infill, by their stable keys; null: the type's.
         r.Command("setCurtainSystemPanels", "Curtain system panels", (ctx, a) =>
         {
             var e = Spatial.Require(ctx.Model, (string?)a["id"], Class);
@@ -242,6 +248,8 @@ public static class CurtainSystems
             if (keys.Count == 0) throw new CommandException("Which panels?");
             var kind = (string?)a["kind"];
             if (kind != null && !CurtainSystemSettings.Panels.Contains(kind)) throw new CommandException("A panel is glass, opaque or empty.");
+            if ((string?)a["typeId"] is { } typeId)
+                kind = CurtainCells.PanelSpecOf(ctx.Model, typeId) != null ? typeId : throw new CommandException("There is no such curtain panel type.");
             var known = LayoutOf(ctx.Model, e)?.Pieces.Where(p => p.Role == "panel").Select(p => CellOf(p.Key)).ToHashSet() ?? [];
             if (keys.FirstOrDefault(k => !known.Contains(k)) is { } bad) throw new CommandException($"The curtain system has no panel „{bad}”.");
             var attrs = e.CloneAttrs();
@@ -249,7 +257,11 @@ public static class CurtainSystems
             attrs.Remove(CellsKey);
             foreach (var k in keys) { cells.Remove(k); if (kind != null) cells[k] = kind; }
             if (cells.Count > 0) attrs[CellsKey] = cells;
-            ctx.Replace(e.With(attrs: attrs));
+            var next = e.With(attrs: attrs);
+            // A louvre panel only where its bank stands (two blades at least).
+            foreach (var p in LayoutOf(ctx.Model, next)?.Pieces.Where(p => p.Infill == "louvre" && keys.Contains(CellOf(p.Key))) ?? [])
+                if (LouvreLaid(p).Problem is { } why) throw new CommandException($"{p.Key}: {why}");
+            ctx.Replace(next);
             return null;
         });
 
@@ -260,7 +272,8 @@ public static class CurtainSystems
             var e = Spatial.Require(ctx.Model, (string?)a["id"], Class);
             var keys = (a["keys"] as JsonArray)?.Select(x => (string?)x).OfType<string>().Distinct().ToList() ?? [];
             if (keys.Count == 0) throw new CommandException("Which members?");
-            var known = (LayoutOf(ctx.Model, e)?.Pieces.Where(p => p.Role is "mullion" or "transom").Select(p => p.Key) ?? []).Concat(["mullion", "transom"]).ToHashSet();
+            // By piece or role; the boundary members (edge:e, hole:h:k) and posts too (forum topic 420, U1), and their roles edge and post.
+            var known = (LayoutOf(ctx.Model, e)?.Pieces.Where(p => p.Role is "mullion" or "transom" or "edge" or "post").Select(p => p.Key) ?? []).Concat(["mullion", "transom", "edge", "post"]).ToHashSet();
             if (keys.FirstOrDefault(k => !known.Contains(k)) is { } bad) throw new CommandException($"The curtain system has no member „{bad}”.");
             var attrs = e.CloneAttrs();
             var styles = attrs[StylesKey] as JsonObject ?? new JsonObject();
@@ -509,7 +522,7 @@ public static class CurtainSystems
         if (type == null) return null;
         var (ring, labels) = Built(e);
         return Lay(CurtainSpec.From(type.Attrs["spec"]), CurtainSystemSettings.From(type.Attrs["system"]), PlaneOf(m, e), ring, e.Attrs[CellsKey] as JsonObject,
-            Holes(e), e.Attrs[StylesKey] as JsonObject, labels);
+            Holes(e), e.Attrs[StylesKey] as JsonObject, labels, id => CurtainCells.PanelSpecOf(m, id));
     }
 
     /// <summary>The key a curtain system keeps its chosen members' own styles under (S5): by piece key or by role, as a curtain wall's.</summary>
@@ -575,7 +588,7 @@ public static class CurtainSystems
     /// n-th line, at the ends of the members along it (<c>post:k</c>, <c>post:i:k</c>), their tops following the slope.
     /// </summary>
     public static CurtainSystemLayout Lay(CurtainSpec spec, CurtainSystemSettings s, CurtainPlane plane, IReadOnlyList<Vec2> contour, JsonObject? cells,
-        IReadOnlyList<IReadOnlyList<Vec2>>? holes = null, JsonObject? styles = null, IReadOnlyList<string>? edgeLabels = null)
+        IReadOnlyList<IReadOnlyList<Vec2>>? holes = null, JsonObject? styles = null, IReadOnlyList<string>? edgeLabels = null, Func<string, CurtainPanelSpec?>? panelTypes = null)
     {
         var problems = new List<string>();
         var ring = contour.Select(plane.ToPlane).ToList();
@@ -608,6 +621,8 @@ public static class CurtainSystems
         var (mullionAt, transomAt) = stacked ? (-spec.Mullion.Depth / 2, spec.Transom.Depth / 2) : (0.0, 0.0);
         var louvre = Math.Abs(s.Louvre) > 1e-9 ? (spec.Transom.Place ?? new MemberPlace()) with { Rotate = ((s.Louvre + (spec.Transom.Place?.Rotate ?? 0)) % 360 + 360) % 360 } : spec.Transom.Place;
 
+        // Whether a member has a style of its own on the system (by its key, its line's first stretch, its role).
+        bool HasStyle(string role, string key) => styles != null && new[] { key, key.Split('/')[0], role }.Any(k => styles[k] != null);
         // A member's own style on the system (by its key, else its line's first stretch, else its role), over its type's.
         (CurtainSection, MemberPlace?) Styled(string role, string key, CurtainSection section, MemberPlace? place)
         {
@@ -691,7 +706,12 @@ public static class CurtainSystems
             for (var j = 0; j + 1 < v.Count; j++)
             {
                 var key = $"panel:{uL[i]}:{vL[j]}";
-                var kind = (string?)cells?[key] is { } own && CurtainSystemSettings.Panels.Contains(own) ? own : s.Panel;
+                // The cell's own infill: a kind, or a curtain panel type (forum topic 420, U2) by its id; else the type's.
+                var own = cells?[key] is JsonValue ov && ov.TryGetValue<string>(out var ovs) ? ovs : null;
+                var ps = own != null && !CurtainSystemSettings.Panels.Contains(own) ? panelTypes?.Invoke(own) : null;
+                var kind = own != null && CurtainSystemSettings.Panels.Contains(own) ? own
+                    : ps != null ? ps.Kind switch { "empty" => "empty", "louvre" => "louvre", "solid" => "opaque", "framed" => ps.Infill == "solid" ? "opaque" : "glass", _ => "glass" }
+                    : s.Panel;
                 if (kind == "empty") continue;
                 double Half(int line) => !alongU || stacked || line == 0 || line == u.Count - 1 ? 0 : CurtainWalls.MemberOf(spec, "mullion", uL[line]).Width / 2;
                 double HalfV(int level) => !alongV || stacked || level == 0 || level == v.Count - 1 ? 0 : CurtainWalls.MemberOf(spec, "transom", vL[level]).Width / 2;
@@ -723,7 +743,8 @@ public static class CurtainSystems
                 {
                     if (outer.Max(p => p.X) - outer.Min(p => p.X) < MinCell || outer.Max(p => p.Y) - outer.Min(p => p.Y) < MinCell) continue;
                     if (Math.Abs(Polygon2.SignedArea(outer)) - inside.Sum(h => Math.Abs(Polygon2.SignedArea(h))) < 1e-6) continue;
-                    pieces.Add(new("panel", K(key, n++), Outline: outer, Depth: thickness, Offset: panelAt, Infill: kind, Holes: inside.Count > 0 ? inside : null));
+                    pieces.Add(new("panel", K(key, n++), Outline: outer, Depth: ps != null && ps.Kind != "louvre" ? ps.Thickness : thickness, Offset: panelAt + (ps?.Offset ?? 0), Infill: kind,
+                        Holes: inside.Count > 0 ? inside : null, PanelSpec: ps));
                 }
             }
 
@@ -735,7 +756,15 @@ public static class CurtainSystems
                 var n = a.Count;
                 var quad = new List<Vec2> { a[k], a[(k + 1) % n], b[(k + 1) % n], b[k] };
                 if (Math.Abs(Polygon2.SignedArea(quad)) < 1e-6) return;
-                pieces.Add(new("edge", key, a[k], a[(k + 1) % n], boundary, Outline: Polygon2.SignedArea(quad) >= 0 ? quad : [.. Enumerable.Reverse(quad)], Depth: boundary.Depth, Offset: boundary.Offset));
+                var outline = Polygon2.SignedArea(quad) >= 0 ? quad : [.. Enumerable.Reverse(quad)];
+                // With a style of its own (U1: a profile, a place), swept along its band's middle line as a member.
+                if (HasStyle("edge", key))
+                {
+                    var (sec, place) = Styled("edge", key, boundary, boundary.Place);
+                    pieces.Add(new("edge", key, (a[k] + b[k]) * 0.5, (a[(k + 1) % n] + b[(k + 1) % n]) * 0.5, sec, place, Outline: outline, Depth: boundary.Depth, Offset: boundary.Offset, Swept: true));
+                    return;
+                }
+                pieces.Add(new("edge", key, a[k], a[(k + 1) % n], boundary, Outline: outline, Depth: boundary.Depth, Offset: boundary.Offset));
             }
             for (var k = 0; k < ring.Count; k++) Band($"edge:{(edgeLabels != null && k < edgeLabels.Count ? edgeLabels[k] : $"{k}")}", ring, inner, k);
             for (var h = 0; h < holeRings.Count; h++)
@@ -754,7 +783,10 @@ public static class CurtainSystems
                 placed.Add(c);
                 var (d, w) = (plane.Along * (size / 2), plane.Along.Perp * (size / 2));
                 var square = new List<Vec2> { c - d - w, c + d - w, c + d + w, c - d + w };
-                pieces.Add(new("post", key, Section: new CurtainSection(size, size), Outline: square, Top: plane.ZAt(c) - plane.Upright(below), Depth: below));
+                // A post with a style of its own (U1): its profile or place, up from the floor.
+                var swept = HasStyle("post", key);
+                var (sec, place) = swept ? Styled("post", key, new CurtainSection(size, size), null) : (new CurtainSection(size, size), null);
+                pieces.Add(new("post", key, Section: sec, Place: place, Outline: square, Top: plane.ZAt(c) - plane.Upright(below), Depth: below, Swept: swept));
             }
             var planCcw = Polygon2.SignedArea(contour) >= 0;
             var at = Polygon2.Offset(contour, [planCcw ? -size / 2 : size / 2]);
@@ -871,6 +903,8 @@ public static class CurtainSystems
     internal static Solid? Body(CurtainPlane plane, CurtainSystemPiece p, double floor) => p.Role switch
     {
         "mullion" or "transom" => Member(plane, p),
+        "edge" when p.Swept => Member(plane, p),
+        "post" when p.Swept => StyledPost(plane, p, floor),
         "post" => Post(plane, p, floor),
         _ => Prism.Extrude(p.Outline!.Select(q => plane.At(q.X, q.Y, p.Offset - p.Depth / 2)).ToList(),
             p.Holes?.Select(h => (IReadOnlyList<Vec3>)h.Select(q => plane.At(q.X, q.Y, p.Offset - p.Depth / 2)).ToList()).ToList(), plane.N * p.Depth, p.Role),
@@ -892,6 +926,34 @@ public static class CurtainSystems
         Vec3 At(Vec2 q, double z) => new(q.X + start.X, q.Y + start.Y, z);
         var side = new List<Vec3> { At(w0, floor), At(w1, floor), At(w1, Top(w1)), At(w0, Top(w0)) };
         return Prism.Extrude(side, null, new Vec3(plane.Along.X, plane.Along.Y, 0) * size, "post");
+    }
+
+    /// <summary>
+    /// A post with a style of its own (forum topic 420, U1): its profile (else its square) placed as its place says, x along the reference
+    /// edge and y into the outline, up from the floor to the members' underside at its lower side.
+    /// </summary>
+    static Solid? StyledPost(CurtainPlane plane, CurtainSystemPiece p, double floor)
+    {
+        var sq = p.Outline!;
+        var c = new Vec2(sq.Average(q => q.X), sq.Average(q => q.Y));
+        var size = (sq[1] - sq[0]).Length;
+        double Top(Vec2 q) => plane.ZAt(q) - plane.Upright(p.Depth);
+        var height = Math.Min(Top(c - plane.In * (size / 2)), Top(c + plane.In * (size / 2))) - floor;
+        if (height < 0.05) return null;
+        var (w, d) = (p.Section.Width, p.Section.Depth);
+        var outlines = MemberOutline.Of(p.Section.Profile);
+        if (outlines.Count == 0) outlines = [new MemberOutline([new(-w / 2, -d / 2), new(w / 2, -d / 2), new(w / 2, d / 2), new(-w / 2, d / 2)], [])];
+        if (p.Place is { IsDefault: false } place) outlines = place.Apply(outlines);
+        Vec3 At(Vec2 q) { var o = c + plane.Along * q.X + plane.In * q.Y; return new Vec3(o.X, o.Y, floor); }
+        var solids = outlines.Select(o => Prism.Extrude(o.Outer.Select(At).ToList(), o.Holes.Select(h => (IReadOnlyList<Vec3>)h.Select(At).ToList()).ToList(), new Vec3(0, 0, height), "post")).OfType<Solid>().ToList();
+        return solids.Count > 0 ? Openings.Combine(solids, "post") : null;
+    }
+
+    /// <summary>A louvre panel in a system's cell (forum topic 420, U2): laid in the cell's bounding rectangle in the grid's terms, its blades cut to its outline.</summary>
+    internal static CurtainLouvres.Laid LouvreLaid(CurtainSystemPiece p)
+    {
+        var o = p.Outline!;
+        return CurtainLouvres.Lay(p.PanelSpec!, new CellRect(o.Min(q => q.X), o.Max(q => q.X), o.Min(q => q.Y), o.Max(q => q.Y)), o);
     }
 
     /// <summary>A piece's outline in plan (a member's box, a panel's polygon), for the preview.</summary>
@@ -938,7 +1000,8 @@ public static class CurtainSystems
         var plane = PlaneOf(m, e);
         var cells = e.Attrs[CellsKey] as JsonObject;
         var (built, labels) = Built(e);
-        var layout = Lay(spec, s, plane, built, cells, Holes(e), e.Attrs[StylesKey] as JsonObject, labels);
+        var layout = Lay(spec, s, plane, built, cells, Holes(e), e.Attrs[StylesKey] as JsonObject, labels, id => CurtainCells.PanelSpecOf(m, id));
+        var problems = layout.Problems.ToList();
         var floor = Spatial.Base(m, e);
         string? Mat(string? name) => name != null ? Materials.Find(m, name)?.Id : null;
         var frameMat = Mat(spec.FrameMaterial);
@@ -948,8 +1011,35 @@ public static class CurtainSystems
         var parts = new List<GeometryPart>();
         var plan = new List<PlanItem>();
         var cut = floor + Openings.PlanCut;
+        void Plan(Solid solid, IReadOnlyList<Vec2>? outline = null, IReadOnlyList<IReadOnlyList<Vec2>>? holes = null)
+        {
+            // In plan, from the body: what the plan's cut crosses as cut, what lies under it as seen, what is over it as overhead.
+            var (z0, z1) = (solid.Vertices.Min(q => q.Z), solid.Vertices.Max(q => q.Z));
+            var hull = outline != null ? outline.Select(q => plane.At(q.X, q.Y).Xy).ToArray() : Polygon2.ConvexHull(solid.Vertices.Select(q => q.Xy));
+            if (hull.Length < 3) return;
+            var planKind = z0 <= cut && z1 >= cut ? "heavy" : z1 < cut ? "symbol" : "overhead";
+            plan.Add(new PlanItem(planKind, true, hull));
+            foreach (var h in holes ?? []) plan.Add(new PlanItem(planKind, true, [.. h.Select(q => plane.At(q.X, q.Y).Xy)]));
+        }
         foreach (var p in layout.Pieces)
         {
+            // A louvre panel (forum topic 420, U2): its blades and carriers, laid by LouvreBanks in the cell, up the slope.
+            if (p.Role == "panel" && p.Infill == "louvre" && p.PanelSpec is { } louvre)
+            {
+                var laid = LouvreLaid(p);
+                if (laid.Problem != null) { problems.Add($"{p.Key}: {laid.Problem}"); continue; }
+                var at = p.Offset - louvre.Offset;
+                var glassBlade = louvre.LouvreOf.Blade == "glass";
+                var bladeMat = glassBlade ? Mat(louvre.Material) ?? glassMat : Mat(louvre.Material) ?? frameMat;
+                var bladeColor = bladeMat != null ? Materials.ColorOf(m, bladeMat) : glassBlade ? spec.GlassColor : frameColor;
+                foreach (var (role, k, body) in CurtainLouvres.Solids(laid, (x, y, up) => plane.At(x, up, at + y)))
+                {
+                    parts.Add(new GeometryPart(role == "blade" ? "Louvre blade" : "Louvre carrier", role == "blade" ? bladeColor : frameColor, body, role == "blade" ? bladeMat : frameMat,
+                        $"{p.Key}:{role}:{k}") { Ifc = CurtainLouvres.IfcOf(role) });
+                    Plan(body);
+                }
+                continue;
+            }
             if (Body(plane, p, floor) is not { } solid) continue;
             var kind = p.Role == "panel" ? p.Infill : null;
             var (mat, color) = kind switch
@@ -958,14 +1048,10 @@ public static class CurtainSystems
                 "opaque" => (opaqueMat, opaqueMat != null ? Materials.ColorOf(m, opaqueMat) : spec.OpaqueColor),
                 _ => (frameMat, frameColor),
             };
+            // A panel of a curtain panel type with a material of its own (U2).
+            if (p.PanelSpec?.Material is { } own && Mat(own) is { } ownMat) (mat, color) = (ownMat, Materials.ColorOf(m, ownMat));
             parts.Add(new GeometryPart(NameOf(p.Role, s, kind ?? ""), color, solid, mat, p.Key) { Ifc = PartKind(p.Role, s) });
-            // In plan, from the body: what the plan's cut crosses as cut, what lies under it as seen, what is over it as overhead.
-            var (z0, z1) = (solid.Vertices.Min(q => q.Z), solid.Vertices.Max(q => q.Z));
-            var hull = p.Role == "panel" || p.Role == "edge" ? p.Outline!.Select(q => plane.At(q.X, q.Y).Xy).ToArray() : Polygon2.ConvexHull(solid.Vertices.Select(q => q.Xy));
-            if (hull.Length < 3) continue;
-            var planKind = z0 <= cut && z1 >= cut ? "heavy" : z1 < cut ? "symbol" : "overhead";
-            plan.Add(new PlanItem(planKind, true, hull));
-            foreach (var h in p.Holes ?? []) plan.Add(new PlanItem(planKind, true, [.. h.Select(q => plane.At(q.X, q.Y).Xy)]));
+            Plan(solid, p.Role == "panel" || p.Role == "edge" ? p.Outline : null, p.Holes);
         }
         // The outline, where a click picks it; the slope arrow with its pitch, up from the reference edge's middle.
         plan.Insert(0, new PlanItem("hit", true, built));
@@ -983,8 +1069,7 @@ public static class CurtainSystems
             plan.Add(new PlanItem(kind, false, [tip - plane.In * 0.15 + plane.Along * 0.06, tip, tip - plane.In * 0.15 - plane.Along * 0.06]));
             plan.Add(new PlanItem("text", false, [tail + plane.Along * 0.12]) { Text = $"{Math.Round(pitch, 1)}°", TextHeight = 0.15, TextAngle = Math.Atan2(plane.In.Y, plane.In.X) * 180 / Math.PI });
         }
-        var problems = layout.Problems.Count > 0 ? layout.Problems.ToList() : null;
-        return new ElementGeometry(parts, plan, contour, problems);
+        return new ElementGeometry(parts, plan, contour, problems.Count > 0 ? problems : null);
     }
 
     /// <summary>
@@ -1031,7 +1116,7 @@ public static class CurtainSystems
         var plane = PlaneOf(m, e);
         var (built, labels) = Built(e);
         var holes = Holes(e);
-        var layout = Lay(spec, s, plane, built, e.Attrs[CellsKey] as JsonObject, holes, e.Attrs[StylesKey] as JsonObject, labels);
+        var layout = Lay(spec, s, plane, built, e.Attrs[CellsKey] as JsonObject, holes, e.Attrs[StylesKey] as JsonObject, labels, id => CurtainCells.PanelSpecOf(m, id));
         var planArea = ArcOutline.AreaOf(e) - holes.Sum(h => Math.Abs(Polygon2.SignedArea(h)));
         var pitch = e.Num("pitch");
         // In the plane: the plan's area over the cosine of the pitch (the plane's projection).
@@ -1046,7 +1131,8 @@ public static class CurtainSystems
         ]);
         var floor = Spatial.Base(m, e);
         var members = layout.Pieces.Where(p => p.Role is "mullion" or "transom").ToList();
-        var panels = layout.Pieces.Where(p => p.Role == "panel").ToList();
+        var panels = layout.Pieces.Where(p => p.Role == "panel" && p.Infill != "louvre").ToList();
+        var louvres = layout.Pieces.Where(p => p.Role == "panel" && p.Infill == "louvre" && p.PanelSpec != null).Select(LouvreLaid).Where(x => x.Problem == null).ToList();
         var posts = layout.Pieces.Where(p => p.Role == "post" && p.Top - floor > 0.05).ToList();
         var edges = layout.Pieces.Where(p => p.Role == "edge").ToList();
         double PanelArea(CurtainSystemPiece p) => Math.Abs(Polygon2.SignedArea(p.Outline!)) - (p.Holes ?? []).Sum(h => Math.Abs(Polygon2.SignedArea(h)));
@@ -1059,7 +1145,7 @@ public static class CurtainSystems
             return p.Length * (Math.Abs(w * Math.Cos(turn)) + Math.Abs(d * Math.Sin(turn)));
         }
         // Where members cross (stacked), the shadow of one falls on the other: counted once by the cells between the lines.
-        var covered = panelArea + edges.Sum(PanelArea) + members.Sum(Cover);
+        var covered = panelArea + edges.Sum(PanelArea) + members.Sum(Cover) + louvres.Sum(x => (x.Bank.Cell.X1 - x.Bank.Cell.X0) * (x.Bank.Cell.Z1 - x.Bank.Cell.Z0) - x.FreeArea);
         if (s.Join == "stacked" && s.Grid == "both") covered -= Overlaps(members, Cover);
         var open = trueArea > 1e-9 ? Math.Clamp(1 - covered / trueArea, 0, 1) : 0;
         var q = new List<Quantity>
@@ -1076,6 +1162,15 @@ public static class CurtainSystems
             new("PostLength", posts.Sum(p => p.Top - floor), "LENGTH", "Post length"),
             new("OpenAreaRatio", open, "REAL", "Open area ratio"),
         };
+        // Louvre panels (forum topic 420, U2): their blades, length, area and free ventilation area.
+        if (louvres.Count > 0)
+        {
+            q.Add(new("LouvrePanels", louvres.Count, "COUNT", "Louvre panels"));
+            q.Add(new("LouvreBlades", louvres.Sum(x => x.Blades.Count), "COUNT", "Louvre blades"));
+            q.Add(new("LouvreBladeLength", louvres.Sum(x => x.BladeLength), "LENGTH", "Louvre blade length"));
+            q.Add(new("LouvreBladeArea", louvres.Sum(x => x.BladeArea), "AREA", "Louvre blade area"));
+            q.Add(new("LouvreFreeArea", louvres.Sum(x => x.FreeArea), "AREA", "Louvre free area"));
+        }
         yield return new QuantitySet("Lapin_CurtainSystemParts", q);
         // The members by profile: a cutting list's lines (count and total length per section).
         var byProfile = members.GroupBy(p => (p.Role, Name: (string?)p.Section.Profile?["name"] ?? $"{Math.Round(p.Section.Width * 1000)}×{Math.Round(p.Section.Depth * 1000)}"))

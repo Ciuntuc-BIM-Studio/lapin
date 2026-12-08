@@ -2,7 +2,7 @@
 
 Asked on the forum, topic 420 (Leo9idas, 08.12.2026): *"Curtain walls as the base for windows and doors"*, "one object to rule them all".
 
-**Status: proposed 08.12.2026 (decision 1690). Nothing built.** The user's decision of 08.12.2026 (below) sets the direction: the curtain wall and the curtain system grow; the door and window engines stay as they are.
+**Status: U0–U3 built 08.12.2026 (decisions 1810–1813, after decision 1690's plan); U4–U7 proposed.** The user's decision of 08.12.2026 (below) sets the direction: the curtain wall and the curtain system grow; the door and window engines stay as they are. The open questions of §9 take their recommended answers, the user's of 08.12.2026 (§9).
 
 ## 1. What was asked
 
@@ -191,6 +191,8 @@ U0 to U3 (about 4 days) answer the cells and members points of the topic; U4 (ab
 
 ## 9. Open questions, with recommended answers
 
+**The user's answers (08.12.2026): every question takes its recommended answer.** The operable sash is a curtain window filling its cell (1); fixed louvres are a panel kind, operable louvres a window (2); nested parts both ways (3), aggregated under the curtain element (4); `use: shading` optional (5); the window type made from a curtain layout a snapshot (6); vents in sloped glazing later (7); a grid on a face copied once (8); lattices in the curtain grid engine for planar façades (9); the `planted` panel kind and planters as nested parts (10); the open `architecture` module (11).
+
 1. **An operable sash: a panel kind, or a curtain window in the cell?** Recommended: the **curtain window** (4.2): no second sash builder, IfcWindow in IFC and schedules, and the cells dialog makes it as fast as a panel kind.
 2. **A louvre bank: a panel kind, or a window?** Recommended: **fixed louvres as a panel kind** (U2; a screen or a ventilation panel is part of the façade), **operable louvres as a window** (they open, have an operator and belong in the window schedule).
 3. **Nested parts: hosted elements, rules, or both?** Recommended: **both**: rules for repetition (pieces derived, never stored), a Grid host mode for one-off elements; both keyed by the grid's labels.
@@ -202,3 +204,14 @@ U0 to U3 (about 4 days) answer the cells and members points of the topic; U4 (ab
 9. **Lattices: in the curtain grid engine, or only in Studio?** Recommended: **in the curtain grid engine for planar façades**, with the net generator in `Lapin.Geometry` shared with Studio's domes; curved surfaces stay Studio's panelled shells.
 10. **Green façades: a panel kind, nested planters, or a module of their own?** Recommended: the **`planted` panel kind and planters as nested parts** in `architecture`; plants only through the garden extension's hook.
 11. **Where it lives**: recommended the open **`architecture`** module (curtain walls, systems and sunshades are there), Studio parts through the platform's `ITypeBodies`, so no module requires another it does not today.
+
+## 10. What was built (U0–U3, 08.12.2026)
+
+Tests first, in `engine/tests/Lapin.Engine.Tests/CurtainUnifiedTests.cs` (14 cases); every existing `CurtainWall*`, `CurtainSystem*`, louvre, joinery, sunshade and IFC export test passes unchanged, keys and GlobalIds as they were. No project upgrade: a project without the new fields builds byte for byte as before.
+
+- **U0.** A louvre window type fills a cell of a one-bay 1.2 × 2.4 m wall: an IfcWindow, OTHEROPERATION, `PanelOperations` LOUVRE, its blades in 3D (the joinery's, unchanged). **The gap was confirmed and fixed**: `CurtainWalls.StyleOf` took the mullion's or transom's section for the end, bottom and top members, so a boundary's own profile and place never reached their bodies (the layout already used its width). A piece now knows its `Side` (start, end, bottom, top) and takes `Boundary`'s or `EdgeRails`' section and place. A sunshade on a curtain window is refused ("The window is in no wall."), pinned until U5.
+- **U1.** Boundary and edge rails' place and profile in **Curtain walls…**; role keys `boundary`, `sill`, `head` for `setCurtainMembers` (piece key > its line > division > sill/head > boundary > role); `curtainMembers` says each piece's `side`. Curtain systems: `setCurtainSystemMembers` takes `edge:e`, `hole:h:k`, `post:…` and the roles `edge`, `post`; a styled boundary member is swept along its band's middle line, a styled post is its profile up from the floor (only a member's own style does this: a system type's `Boundary` profile stays as drawn before). A curtain wall's own `louvre` angle (`updateCurtainWall {louvre, louvreOn: transom | mullion}`) turns its inner transoms or mullions over the type's place; `Lapin_CurtainWallParts.OpenAreaRatio` by the system's formula, given once the wall has an angle, open cells or louvre panels.
+- **U2.** `CurtainPanelSpec.Kind = louvre` with a `JoineryLouvre` (`CurtainLouvres.cs`, the adapter: a `JoinerySpec` with one `louvre-fixed` pane, `LouvreBanks.Layout`, `Bank.Section`, `Cut`, called, not changed). A trimmed cell lays the bank in its bounding rectangle and cuts each blade to where its whole section is inside; fewer than two blades are refused. Parts `panel:i:j:blade:n` (IfcMember USERDEFINED LOUVRE) and `panel:i:j:carrier:0|1` (IfcMember MEMBER), GlobalIds from the key. Plan: the cut blade's true section at LOD 300, two lines below. Quantities: `LouvrePanels`, `LouvreBlades`, `LouvreBladeLength`, `LouvreBladeArea`, `LouvreFreeArea` (by `Bank.Gap`); louvre panels are not counted as glass. `curtainCells` gives each louvre cell its read-out. Curtain systems take curtain panel types (`setCurtainSystemPanels {typeId}`), the same louvre panel up a slope.
+- **U3.** **Sash** and **Louvre (operable)** in the cells dialog: `addCurtainWindow {window: {lights: 1, operation, reuse: true}, fit: true}`, the type found again by its lights, operation and frame section (`curtainSash`). `architecture.curtainWindowFromLight {typeId, col, row, id?, keys?}`: a one-light curtain window type copied from that light (operation, sash, glazing, louvres, profile system, frame at offset 0), `fromLight` recorded; with a wall and cells, placed filling them in the same undo step.
+
+**Not done in these stages:** louvre panels' own elevation strokes (elevations draw their bodies), Visibility / Graphics subcategories for louvres (curtain walls have no subcategories yet), `Lapin_Louvre` on the IfcPlateType, and the curtain systems' interface for panel types and boundary/post styles (the commands exist; the system dialog has no cell or member picker yet).

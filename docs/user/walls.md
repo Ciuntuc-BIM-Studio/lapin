@@ -261,6 +261,10 @@ Not yet: curved walls, a wall that also leans or tapers over its height, and a t
 
 **Bottom and top members of their own**, in **Curtain walls…** under **Edge members**, gives a type's sill and head a section of their own (their width and depth), apart from the mullions at its ends, and how far they **stand out past the base and the top** (a storefront's sill reaching below the floor line). The end mullions still run the wall's height, the panels stop at the sill's and head's inner faces. Unticked, the edge members are one section, as before. A Revit storefront received from Speckle comes in this way.
 
+**Boundary frame of its own**, under **Edge members** too, gives the end mullions (and the bottom and top members, unless they have a section of their own) their width and depth apart from the inner mullions. The boundary frame and the bottom and top members each take a profile **from a library** (**Plain** keeps the size as a rectangle) and a **profile: place** of their own, with the same fields as the mullions' and transoms' (rotation, mirror, alignment across and along, offsets): a channel turned at the ends, a sill set out of the plane.
+
+In **Members…**, **All boundary members**, **All sill members** and **All head members** choose by role, beside **All mullions** and **All transoms**: the boundary is the end mullions, and the bottom and top members too when the type gives them no section of their own; the sill members are the bottom ones, the head members the top ones. A role chosen this way and applied keeps to what the grid becomes (a longer wall's new end mullion takes it); a member chosen by itself wins over its role. **Louvre angle**, above the fields, turns every inner transom of this wall (or every inner mullion, with **Turned members** set to **Mullions**) by that angle over its type's place: a louvred façade from any curtain wall type, the boundary left as it is. 0 takes it off; it is one step to undo.
+
 ![Members: a profile placed on the mullions chosen](shots/curtain-members-dialog.webp)
 
 ![Two mullions with a profile of their own, in 3D](shots/curtain-members-3d.webp)
@@ -284,6 +288,15 @@ Under a boundary drawn with **Profile…** a door goes into a trimmed cell where
 ![Window in the chosen: a window at its own size, 900 mm over its cell's bottom](shots/curtain-window-dialog.webp)
 
 ![A window at its own sill in a curtain wall cell, a transom and glass under and over it](shots/curtain-window.webp)
+
+**Louvres, sashes and lights.** A fixed louvre is a panel; an operable one is a window.
+
+- **Louvre (fixed blades)** is a kind of panel type (**New panel type…**): a bank of horizontal blades between carriers filling the cell between its members' faces, a ventilation or screen panel. Its **Blade** (glass, aluminium or timber), **Blade width**, **Overlap** (how far each blade laps over the next when closed), **Blade count** (empty: as many as the overlap gives) and **Angle** (0: closed). Under the panel buttons each chosen louvre cell reads its blades and free area (*8 blades · free area 0.12 m²*), and the elevation draws its blades as lines. A cell too small for two blades is refused, with the reason. The blades are in 3D, plans, sections and the IFC export.
+- **Sash**, beside **Door** and **Window**, puts a one-light curtain window filling each chosen cell, of the opening chosen under **Opens** (side hung, tilt and turn, top or bottom hung, pivot, sliding, or fixed). **Sash in the chosen** makes its window type the first time and uses it again for the same opening, so a façade of vents is one type.
+- **Louvre (operable)** does the same with a louvred (jalousie) window: its blades turn together with their operator, and it counts as a window in schedules and IFC.
+- **Light of a window type…** takes one light of any window type of the project: choose the **Window type**, its **Column of the light** and **Row of the light** (counted from 1, from the left seen from outside and from the bottom), then **Light in the chosen**. A one-light curtain window type is copied from that light (its opening, sash, glazing and louvres) and fills the chosen cells; the window type itself is left as it is.
+
+They fill their cells and follow them when the grid changes, as a window with **Fill the cell** does; **Take the window out** removes them.
 
 ### A curtain wall under a roof
 

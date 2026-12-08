@@ -8,18 +8,20 @@
 
 import { backdropClose } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
-import { AppWindow, DoorOpen, Plus, Save, Trash2, X } from 'lucide-react';
+import { AppWindow, Blinds, DoorOpen, Layers, PanelTop, Plus, Save, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { ofClass } from '../../engine/model';
-import { LengthField } from '../../shell/cells';
+import { LengthField, NumberField } from '../../shell/cells';
 import { PendingDialog } from '../core/PendingDialog';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { ProfilePickerField } from '../core/profileLibraries/ProfilePickerField';
-import { CELL_NEW, clearKeys, CURTAIN_WINDOW_OPS, panelJson, PANEL_KINDS, placeArgs, SILL_TIP, type PanelSpec } from './curtainCells';
+import { CELL_NEW, clearKeys, CURTAIN_WINDOW_OPS, fillArgs, lightArgs, LOUVRE_DEFAULT, panelJson, PANEL_KINDS, placeArgs, SASH_OPS, SILL_TIP, type LouvreSpec, type PanelSpec } from './curtainCells';
 
 interface Rect { key: string; role: string; x0: number; x1: number; z0: number; z1: number; outline?: [number, number][] }
-interface CellInfo extends Rect { panelType: string | null; own: boolean; door: string | null }
+/** A louvre panel's read-out (forum topic 420, U2): its blades and free area as the engine lays them in the cell, or why it cannot stand. */
+interface LouvreInfo { blades: number; bladeLength: number; freeArea: number; problem: string | null }
+interface CellInfo extends Rect { panelType: string | null; own: boolean; door: string | null; louvre?: LouvreInfo | null }
 interface DoorInfo { id: string; name: string; key: string; kind?: 'door' | 'window'; problem: string | null; fit: boolean; align: string; offset: number; sill?: number; type: string | null; x0?: number; x1?: number; z0?: number; z1?: number }
 interface Cells { length: number; height: number; cells: CellInfo[]; pieces: Rect[]; doors: DoorInfo[] }
 interface Section { name?: string; width: number; depth: number }
@@ -44,7 +46,12 @@ export function CurtainCellsDialog() {
   const [align, setAlign] = useState('center');
   const [offset, setOffset] = useState(0);
   // A door or a window for the chosen cells (forum topic 380): the same settings, a window's sill besides.
-  const [kind, setKind] = useState<'door' | 'window'>('door');
+  // Besides (forum topic 420, U3): a sash or an operable louvre filling the cell, or a light taken from a window type of the project's.
+  const [kind, setKind] = useState<'door' | 'window' | 'sash' | 'louvre' | 'light'>('door');
+  const [sashOp, setSashOp] = useState('tilt-turn-left');
+  const [lightTypeId, setLightTypeId] = useState('');
+  const [light, setLight] = useState({ col: 1, row: 1 });
+  const error = useSession((s) => s.error);
   const [windowTypeId, setWindowTypeId] = useState(NEW);
   const [win, setWin] = useState({ lights: 1, operation: 'tilt-turn-left', width: 1.0, height: 1.2 });
   const [sill, setSill] = useState(0.9);
@@ -94,9 +101,20 @@ export function CurtainCellsDialog() {
     const free = chosen.filter((c) => !c.door).map((c) => c.key);
     if (!free.length) return;
     const terms = { ...(kind === 'door' ? door : win), ...(frame ? { frameSection: frame } : {}) };
-    const { command, args } = placeArgs(kind, wall.id, free, kind === 'door' ? doorTypeId : windowTypeId, terms, { fit, align, offset, sill });
+    const { command, args } = placeArgs(kind === 'door' ? 'door' : 'window', wall.id, free, kind === 'door' ? doorTypeId : windowTypeId, terms, { fit, align, offset, sill });
     await execute(command, args);
   };
+  const freeKeys = () => chosen.filter((c) => !c.door).map((c) => c.key);
+  const fillWith = async (operation: string) => {
+    const free = freeKeys();
+    if (free.length) await execute('architecture.addCurtainWindow', fillArgs(wall.id, free, operation));
+  };
+  const fromLight = async () => {
+    const free = freeKeys();
+    if (free.length && lightTypeId) await execute('architecture.curtainWindowFromLight', lightArgs(lightTypeId, light.col, light.row, wall.id, free));
+  };
+  const louvre = (patch: Partial<LouvreSpec>) => { if (draft) setDraft({ ...draft, louvre: { ...LOUVRE_DEFAULT, ...(draft.louvre ?? {}), ...patch } }); };
+  const louvred = chosen.filter((c) => c.louvre);
   const removeDoors = () => { if (doorsChosen.length) void execute('element.delete', { ids: doorsChosen.map((d) => d.id) }); };
   const pickFrame = async (profile: unknown, library: string | null) => {
     const used = await execute('profiles.use', { profile, library }) as { section?: Section } | null;
@@ -121,6 +139,15 @@ export function CurtainCellsDialog() {
                 <text x={sx((d.x0! + d.x1!) / 2)} y={sy((d.z0! + d.z1!) / 2)} textAnchor="middle" fontSize={11} fill="#1e2a3a" data-no-i18n>{d.name}</text>
               </g>
             ))}
+            {/* A louvre panel's blades as lines across its cell (U2), as many as the engine lays. */}
+            {cells.filter((c) => c.louvre && c.louvre.blades > 0).map((c) => {
+              const n = Math.min(c.louvre!.blades, 60);
+              return (
+                <g key={`louvre-${c.key}`} data-louvre={c.key} stroke="#1e2a3a" strokeWidth={0.6} pointerEvents="none">
+                  {Array.from({ length: n }, (_, i) => { const z = c.z0 + ((i + 0.5) / n) * (c.z1 - c.z0); return <line key={i} x1={sx(c.x0)} x2={sx(c.x1)} y1={sy(z)} y2={sy(z)} />; })}
+                </g>
+              );
+            })}
             {cells.map((c) => (
               <rect key={c.key} x={sx(c.x0)} y={sy(c.z1)} width={Math.max(2, (c.x1 - c.x0) * k)} height={Math.max(2, (c.z1 - c.z0) * k)}
                 fill={selected.has(c.key) ? 'var(--accent)' : c.own ? '#2f7f7a' : 'transparent'} fillOpacity={selected.has(c.key) ? 0.45 : c.own ? 0.3 : 0}
@@ -150,16 +177,23 @@ export function CurtainCellsDialog() {
                 <button type="button" className="btn small primary" data-action="cells-panel-apply" disabled={!chosen.length || !panelTypeId} onClick={givePanel}>Give to the chosen</button>
                 <button type="button" className="btn small" data-action="cells-panel-reset" disabled={!chosen.some((c) => c.own)} onClick={clearPanel} title="The chosen cells go back to the curtain wall type's panel">The type&apos;s panel</button>
               </div>
+              {louvred.slice(0, 4).map((c) => (
+                <p key={c.key} className={`small ${c.louvre!.problem ? 'warn' : 'muted'}`} data-testid="cell-louvre-readout">
+                  <span data-no-i18n>{c.key}</span>: {c.louvre!.problem
+                    ? <span>{c.louvre!.problem}</span>
+                    : <><span data-no-i18n>{c.louvre!.blades}</span> <span>blades</span> · <span>free area</span> <span data-no-i18n>{c.louvre!.freeArea.toFixed(2)} m²</span></>}
+                </p>
+              ))}
               {draft && (
                 <div className="fields-grid" data-testid="panel-type-editor" style={{ marginTop: 6 }}>
                   <label className="field-line"><span className="eyebrow">Name</span><input data-field="panel-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
                   <label className="field-line"><span className="eyebrow">Kind</span>
-                    <select data-field="panel-kind" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as PanelSpec['kind'] })}>
+                    <select data-field="panel-kind" value={draft.kind} onChange={(e) => { const k = e.target.value as PanelSpec['kind']; setDraft({ ...draft, kind: k, ...(k === 'louvre' && !draft.louvre ? { louvre: { ...LOUVRE_DEFAULT } } : {}) }); }}>
                       {PANEL_KINDS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
                     </select>
                   </label>
                   {draft.kind !== 'empty' && <>
-                    <label className="field-line"><span className="eyebrow">Thickness</span><LengthField metres={draft.thickness} min={0.001} onCommit={(v) => { if (v != null) setDraft({ ...draft, thickness: v }); }} /></label>
+                    {draft.kind !== 'louvre' && <label className="field-line"><span className="eyebrow">Thickness</span><LengthField metres={draft.thickness} min={0.001} onCommit={(v) => { if (v != null) setDraft({ ...draft, thickness: v }); }} /></label>}
                     <label className="field-line" title="Its middle out of the curtain wall's axis, towards the outside"><span className="eyebrow">Offset out</span><LengthField metres={draft.offset} onCommit={(v) => { if (v != null) setDraft({ ...draft, offset: v }); }} /></label>
                     <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={draft.material ?? ''} allowEmpty placeholder="the type's" onChange={(m) => setDraft({ ...draft, material: m || null })} /></label>
                   </>}
@@ -172,6 +206,21 @@ export function CurtainCellsDialog() {
                     <label className="field-line" title="How far the infill sits back from the frame's outer face"><span className="eyebrow">Inset</span><LengthField metres={draft.inset} min={0} onCommit={(v) => { if (v != null) setDraft({ ...draft, inset: v }); }} /></label>
                     <label className="field-line"><span className="eyebrow">Frame material</span><MaterialPicker value={draft.frameMaterial ?? ''} allowEmpty placeholder="the type's" onChange={(m) => setDraft({ ...draft, frameMaterial: m || null })} /></label>
                   </>}
+                  {/* A fixed louvre bank (forum topic 420, U2): its blades between carriers in the cell; an operable one is a window (Louvre, operable). */}
+                  {draft.kind === 'louvre' && (() => {
+                    const l = { ...LOUVRE_DEFAULT, ...(draft.louvre ?? {}) };
+                    return <>
+                      <label className="field-line"><span className="eyebrow">Blade</span>
+                        <select data-field="louvre-blade" value={l.blade} onChange={(e) => louvre({ blade: e.target.value as LouvreSpec['blade'] })}>
+                          <option value="glass">Glass</option><option value="aluminium">Aluminium</option><option value="timber">Timber</option>
+                        </select>
+                      </label>
+                      <label className="field-line"><span className="eyebrow">Blade width</span><LengthField testId="louvre-width" metres={l.width} min={0.02} onCommit={(v) => { if (v != null) louvre({ width: v }); }} /></label>
+                      <label className="field-line" title="How far each blade laps over the next when closed"><span className="eyebrow">Overlap</span><LengthField testId="louvre-overlap" metres={l.overlap} min={0} onCommit={(v) => { if (v != null) louvre({ overlap: v }); }} /></label>
+                      <label className="field-line" title="Empty: as many as the overlap gives"><span className="eyebrow">Blade count</span><NumberField testId="louvre-count" value={l.count ?? null} min={2} max={200} integer placeholder="from the overlap" onCommit={(n) => louvre({ count: n != null && n > 0 ? Math.round(n) : null })} /></label>
+                      <label className="field-line" title="0: closed"><span className="eyebrow">Angle</span><NumberField testId="louvre-angle" value={l.angle} suffix="°" min={-90} max={90} onCommit={(n) => louvre({ angle: n ?? 0 })} /></label>
+                    </>;
+                  })()}
                   <div className="row" style={{ gap: 6 }}>
                     <button type="button" className="btn small primary" data-action="panel-type-save" onClick={() => void saveDraft()}><Save size={13} />Save the panel type</button>
                     <button type="button" className="btn small" onClick={() => setDraft(null)}>Cancel</button>
@@ -184,9 +233,37 @@ export function CurtainCellsDialog() {
                 <span className="seg small" role="radiogroup" aria-label="Door or window">
                   <button type="button" role="radio" aria-checked={kind === 'door'} className={`seg-item${kind === 'door' ? ' on' : ''}`} data-action="cells-kind-door" onClick={() => setKind('door')}><DoorOpen size={13} />Door</button>
                   <button type="button" role="radio" aria-checked={kind === 'window'} className={`seg-item${kind === 'window' ? ' on' : ''}`} data-action="cells-kind-window" onClick={() => setKind('window')}><AppWindow size={13} />Window</button>
+                  <button type="button" role="radio" aria-checked={kind === 'sash'} className={`seg-item${kind === 'sash' ? ' on' : ''}`} data-action="cells-kind-sash" onClick={() => setKind('sash')}><PanelTop size={13} />Sash</button>
+                  <button type="button" role="radio" aria-checked={kind === 'louvre'} className={`seg-item${kind === 'louvre' ? ' on' : ''}`} data-action="cells-kind-louvre" onClick={() => setKind('louvre')}><Blinds size={13} />Louvre (operable)</button>
+                  <button type="button" role="radio" aria-checked={kind === 'light'} className={`seg-item${kind === 'light' ? ' on' : ''}`} data-action="cells-kind-light" onClick={() => setKind('light')}><Layers size={13} />Light of a window type…</button>
                 </span>
               </legend>
-              {kind === 'door' ? <>
+              {kind === 'sash' || kind === 'louvre' || kind === 'light' ? <>
+                {kind === 'sash' && <label className="field-line"><span className="eyebrow">Opens</span>
+                  <select data-field="sash-operation" value={sashOp} onChange={(e) => setSashOp(e.target.value)}>
+                    {SASH_OPS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                  </select>
+                </label>}
+                {kind === 'light' && <>
+                  <label className="field-line"><span className="eyebrow">Window type</span>
+                    <select data-field="light-window-type" value={lightTypeId} onChange={(e) => setLightTypeId(e.target.value)}>
+                      <option value="">—</option>
+                      {windowTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="field-line" title="Counted from 1 at the left, seen from outside"><span className="eyebrow">Column of the light</span><NumberField testId="light-col" value={light.col} min={1} max={50} integer onCommit={(n) => setLight({ ...light, col: Math.max(1, Math.round(n ?? 1)) })} /></label>
+                  <label className="field-line" title="Counted from 1 at the bottom"><span className="eyebrow">Row of the light</span><NumberField testId="light-row" value={light.row} min={1} max={50} integer onCommit={(n) => setLight({ ...light, row: Math.max(1, Math.round(n ?? 1)) })} /></label>
+                </>}
+                <div className="row wrap" style={{ gap: 6 }}>
+                  {kind === 'sash' && <button type="button" className="btn small primary" data-action="cells-sash-place" disabled={!chosen.some((c) => !c.door)} onClick={() => void fillWith(sashOp)}><PanelTop size={13} />Sash in the chosen</button>}
+                  {kind === 'louvre' && <button type="button" className="btn small primary" data-action="cells-louvre-place" disabled={!chosen.some((c) => !c.door)} onClick={() => void fillWith('louvre')}><Blinds size={13} />Operable louvre in the chosen</button>}
+                  {kind === 'light' && <button type="button" className="btn small primary" data-action="cells-light-place" disabled={!chosen.some((c) => !c.door) || !lightTypeId} onClick={() => void fromLight()}><Layers size={13} />Light in the chosen</button>}
+                  <button type="button" className="btn small" data-action="cells-fill-remove" disabled={!doorsChosen.length} onClick={removeDoors}><Trash2 size={13} />Take the window out</button>
+                </div>
+                {kind === 'light'
+                  ? <p className="muted small">A one-light curtain window type is copied from that light (its opening, sash, glazing and louvres) and fills the chosen cells; the window type itself is left as it is.</p>
+                  : <p className="muted small">A one-light curtain window fills each chosen cell and follows it when the grid changes; its type is made once and used again. A fixed louvre is a panel: a panel type of the kind Louvre (fixed blades).</p>}
+              </> : kind === 'door' ? <>
                 <label className="field-line"><span className="eyebrow">Door type</span>
                   <select data-field="cell-door-type" value={doorTypeId} onChange={(e) => setDoorTypeId(e.target.value)}>
                     <option value={NEW}>New curtain wall door</option>
@@ -224,6 +301,7 @@ export function CurtainCellsDialog() {
                   <label className="field-line"><span className="eyebrow">Height</span><LengthField metres={win.height} min={0.3} onCommit={(v) => { if (v != null) setWin({ ...win, height: v }); }} /></label>
                 </>}
               </>}
+              {(kind === 'door' || kind === 'window') && <>
               {(kind === 'door' ? doorTypeId : windowTypeId) === NEW && (
                 <label className="field-line"><span className="eyebrow">Frame profile</span>
                   <ProfilePickerField testId="curtain-door-frame" value={frame?.name ?? null} onPick={(p, library) => void pickFrame(p, library)} />
@@ -246,9 +324,11 @@ export function CurtainCellsDialog() {
               {kind === 'door'
                 ? <p className="muted small">Hand, side and type: select the door. A door smaller than its cell gets a transom over it and a mullion beside it, glazed with the cell&apos;s panel.</p>
                 : <p className="muted small">Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell&apos;s panel.</p>}
+              </>}
             </fieldset>
           </div>
         </div>
+        {error && <p className="error-text" role="alert" style={{ margin: '0 12px' }}>{error}</p>}
         <footer className="dialog-foot">
           <span className="grow" />
           <button type="button" className="btn" onClick={close}>Close</button>

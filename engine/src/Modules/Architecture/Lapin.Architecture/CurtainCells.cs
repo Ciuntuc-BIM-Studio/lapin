@@ -13,15 +13,21 @@ namespace Lapin.Architecture;
 /// outer face), or "empty" (the cell left open). <see cref="Offset"/>: the panel's centre across the wall, metres, + out of the
 /// building. <see cref="Material"/> the infill's and <see cref="FrameMaterial"/> the frame's, by name; null: the curtain wall
 /// type's glass, opaque or frame material.
+/// <para>"louvre" (forum topic 420, U2): a fixed louvre bank filling the cell, its blades and carriers laid by <see cref="LouvreBanks"/>
+/// from <see cref="Louvre"/> (null: its defaults), its pivots' plane at <see cref="Offset"/>; a ventilation or screen panel of the façade.
+/// Operable louvres are a window in the cell, not a panel.</para>
 /// </summary>
 public sealed record CurtainPanelSpec(string Kind = "glass", double Thickness = 0.024, double Offset = 0, double FrameWidth = 0.05, double FrameDepth = 0.06,
-    double Inset = 0.01, string Infill = "glass", string? Material = null, string? FrameMaterial = null)
+    double Inset = 0.01, string Infill = "glass", string? Material = null, string? FrameMaterial = null, JoineryLouvre? Louvre = null)
 {
-    public static readonly string[] Kinds = ["glass", "solid", "framed", "empty"];
+    public static readonly string[] Kinds = ["glass", "solid", "framed", "empty", "louvre"];
     public static readonly string[] Infills = ["glass", "solid"];
 
-    /// <summary>What fills the cell: the sheet's kind, glass or solid (a framed panel's infill); null when it is empty.</summary>
-    public string? Sheet => Kind == "empty" ? null : Kind == "framed" ? Infill : Kind;
+    /// <summary>What fills the cell: the sheet's kind, glass or solid (a framed panel's infill); null when it is empty or a louvre bank.</summary>
+    public string? Sheet => Kind is "empty" or "louvre" ? null : Kind == "framed" ? Infill : Kind;
+
+    /// <summary>A louvre panel's bank settings: its own, else the defaults.</summary>
+    public JoineryLouvre LouvreOf => Louvre ?? new JoineryLouvre();
 
     public static CurtainPanelSpec From(JsonNode? n, CurtainPanelSpec? fallback = null)
     {
@@ -37,7 +43,20 @@ public sealed record CurtainPanelSpec(string Kind = "glass", double Thickness = 
             Json.Number(o["inset"]) ?? d.Inset,
             (string?)o["infill"] is { } i && Infills.Contains(i) ? i : d.Infill,
             o.ContainsKey("material") ? Named(o["material"]) : d.Material,
-            o.ContainsKey("frameMaterial") ? Named(o["frameMaterial"]) : d.FrameMaterial);
+            o.ContainsKey("frameMaterial") ? Named(o["frameMaterial"]) : d.FrameMaterial,
+            o["louvre"] is JsonObject lo ? LouvreFrom(lo, d.Louvre) : d.Louvre);
+    }
+
+    static JoineryLouvre? LouvreFrom(JsonObject o, JoineryLouvre? fallback)
+    {
+        try
+        {
+            // What it does not say is the fallback's, else the defaults.
+            var merged = fallback != null ? (JsonObject)System.Text.Json.JsonSerializer.SerializeToNode(fallback, ArchitectureJson.Default.JoineryLouvre)! : new JsonObject();
+            foreach (var (k, v) in o) merged[k] = v?.DeepClone();
+            return System.Text.Json.JsonSerializer.Deserialize(merged, ArchitectureJson.Default.JoineryLouvre);
+        }
+        catch (System.Text.Json.JsonException) { return fallback; }
     }
 
     public JsonObject ToJson()
@@ -46,6 +65,7 @@ public sealed record CurtainPanelSpec(string Kind = "glass", double Thickness = 
         if (Kind == "framed") { o["frameWidth"] = FrameWidth; o["frameDepth"] = FrameDepth; o["inset"] = Inset; o["infill"] = Infill; }
         if (Material != null) o["material"] = Material;
         if (FrameMaterial != null && Kind == "framed") o["frameMaterial"] = FrameMaterial;
+        if (Kind == "louvre") o["louvre"] = System.Text.Json.JsonSerializer.SerializeToNode(LouvreOf, ArchitectureJson.Default.JoineryLouvre);
         return o;
     }
 
@@ -54,6 +74,11 @@ public sealed record CurtainPanelSpec(string Kind = "glass", double Thickness = 
     {
         static bool Ok(double v) => double.IsFinite(v);
         if (Kind == "empty") return null;
+        if (Kind == "louvre")
+        {
+            if (!Ok(Offset) || Math.Abs(Offset) > 0.5) return "A panel stands at most 500 mm out of the curtain wall's axis.";
+            return LouvreBanks.Problem(CurtainLouvres.SpecFor(this) with { Panels = [] });
+        }
         if (!(Thickness > 0) || Thickness > 0.5) return "A panel is more than nothing and at most 500 mm thick.";
         if (!Ok(Offset) || Math.Abs(Offset) > 0.5) return "A panel stands at most 500 mm out of the curtain wall's axis.";
         if (Kind == "framed")
@@ -125,6 +150,13 @@ public static class CurtainCells
             if (keys.FirstOrDefault(k => !known.Contains(k)) is { } bad) throw new CommandException($"The curtain wall has no cell „{bad}”.");
             var clear = a["clear"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c;
             var typeId = clear ? null : PanelType(ctx.Model, (string?)a["typeId"])?.Id ?? throw new CommandException("Which curtain panel type?");
+            // A louvre panel (forum topic 420, U2) only where its bank stands: two blades at least between the carriers.
+            if (typeId != null && CurtainPanelSpec.From(ctx.Model.Get(typeId)!.Attrs["panel"]) is { Kind: "louvre" } louvre)
+            {
+                var (_, curve, _) = CurtainWalls.LayoutOf(ctx.Model, w);
+                foreach (var p in layout.Pieces.Where(p => p.Role == "panel" && (keys.Contains("panel") || keys.Contains(p.Key))))
+                    if (CurtainWalls.LouvreLaid(curve, layout, p, louvre).Problem is { } why) throw new CommandException($"{p.Key}: {why}");
+            }
             var attrs = w.CloneAttrs();
             var own = attrs[PanelTypesKey] as JsonObject ?? new JsonObject();
             foreach (var k in keys)
@@ -147,8 +179,24 @@ public static class CurtainCells
         // A window type made for curtain walls (forum topic 380): {lights 1 | 2, operation (a window's: fixed, side-left, tilt-turn-left…), width, height, frameSection?, name?}.
         r.Command("createCurtainWindowType", "New curtain wall window type", (ctx, a) => new JsonObject { ["id"] = CreateWindowType(ctx, a).Id });
 
-        // {id, keys, typeId? | window? (createCurtainWindowType's terms), fit?, align?, offset?, sill?}: a window in each cell, as a door is (forum topic 380).
+        // {id, keys, typeId? | window? (createCurtainWindowType's terms; reuse: the type made once for those terms, forum topic 420 U3), fit?, align?,
+        // offset?, sill?}: a window in each cell, as a door is (forum topic 380). An operable sash or louvre in a cell is one of these.
         r.Command("addCurtainWindow", "Curtain wall window", (ctx, a) => AddFills(ctx, a, door: false));
+
+        // A light of any window type as a cell's window (forum topic 420, U3): {typeId (a window type), col, row (a cell of its grid), name?,
+        // id? and keys? (a curtain wall's cells to fill with it)}: a one-light curtain window type copied from that light (its operation,
+        // sash, glazing build-up, louvre settings, profile system and frame), written as a new spec; the source type is left as it is.
+        r.Command("curtainWindowFromLight", "Curtain window from a light", (ctx, a) =>
+        {
+            var type = FromLight(ctx, a);
+            var o = new JsonObject { ["typeId"] = type.Id };
+            if ((string?)a["id"] != null)
+            {
+                var fill = new JsonObject { ["id"] = a["id"]!.DeepClone(), ["keys"] = a["keys"]?.DeepClone(), ["key"] = a["key"]?.DeepClone(), ["typeId"] = type.Id, ["fit"] = a["fit"]?.DeepClone() ?? true };
+                o["ids"] = AddFills(ctx, fill, door: false)["ids"]!.DeepClone();
+            }
+            return o;
+        });
 
         // {id | ids (curtain wall doors or windows), key?, fit?, align?, offset?, onSill? (a door's), sill? (a window's)}: another cell, or its size and place in its own.
         r.Command("updateCurtainDoor", "Change curtain wall door", (ctx, a) => UpdateFills(ctx, a));
@@ -187,6 +235,16 @@ public static class CurtainCells
                     var (_, type) = PanelOf(m, w, p.Key);
                     o["panelType"] = type?.Id;
                     o["own"] = own?[p.Key] != null;
+                    // A louvre panel's read-out (U2): its blades and free area as laid in the cell, or why it cannot stand.
+                    if (PanelOf(m, w, p.Key).Spec is { Kind: "louvre" } louvre)
+                    {
+                        var laid = CurtainWalls.LouvreLaid(c, layout, p, louvre);
+                        o["louvre"] = new JsonObject
+                        {
+                            ["blades"] = laid.Problem == null ? laid.Blades.Count : 0, ["bladeLength"] = laid.BladeLength, ["freeArea"] = laid.Problem == null ? laid.FreeArea : 0,
+                            ["problem"] = laid.Problem,
+                        };
+                    }
                     // Its door or window (forum topic 380: either, one a cell).
                     o["door"] = seats.FirstOrDefault(s => s.Key == p.Key)?.Fill.Id;
                     return (JsonNode)o;
@@ -230,7 +288,7 @@ public static class CurtainCells
         var terms = door ? a["door"] as JsonObject : a["window"] as JsonObject;
         var type = (string?)a["typeId"] is { } tid
             ? ctx.Model.Get(tid) is { } t && t.Class == typeClass ? t : throw new CommandException($"There is no such {what} type.")
-            : terms != null ? door ? CreateDoorType(ctx, terms) : CreateWindowType(ctx, terms) : door ? EnsureDoorType(ctx) : EnsureWindowType(ctx);
+            : terms != null ? door ? CreateDoorType(ctx, terms) : ReusedWindowType(ctx, terms) : door ? EnsureDoorType(ctx) : EnsureWindowType(ctx);
         var fit = a["fit"] is JsonValue fv && fv.TryGetValue<bool>(out var f) ? f : a["typeId"] == null && terms == null;
         var spec = JoinerySpec.From(type.Attrs["spec"]) is { } s && s.IsDoor == door ? s : throw new CommandException($"„{type.Name}” is not a {what} type with a configuration.");
         var cls = door ? IfcClass.Door : IfcClass.Window;
@@ -300,6 +358,9 @@ public static class CurtainCells
     }
 
     public static IEnumerable<Entity> PanelTypes(IModelView m) => m.OfClass(PanelTypeClass).Where(t => t.Attrs["panel"] is JsonObject);
+
+    /// <summary>A curtain panel type's spec by its id (forum topic 420: curtain systems take them too); null for no such type.</summary>
+    public static CurtainPanelSpec? PanelSpecOf(IModelView m, string? id) => PanelType(m, id) is { } t ? CurtainPanelSpec.From(t.Attrs["panel"]) : null;
 
     static Entity? PanelType(IModelView m, string? id) => id != null && m.Get(id) is { Class: PanelTypeClass } t && t.Attrs["panel"] is JsonObject ? t : null;
 
@@ -642,6 +703,54 @@ public static class CurtainCells
     /// <summary>The project's window type for curtain walls (<c>curtainWindow</c>), made when it has none: an aluminium tilt-and-turn window, one light.</summary>
     static Entity EnsureWindowType(ICommandContext ctx) =>
         ctx.Model.OfClass(IfcClass.WindowType).FirstOrDefault(t => t.Bool("curtainWindow")) ?? CreateWindowType(ctx, new JsonObject());
+
+    /// <summary>
+    /// A window type for a cell made once and found again (forum topic 420, U3: the cells dialog's Sash and operable Louvre): terms with
+    /// <c>reuse</c> look for the curtain window type made before for the same lights, operation and frame section; else a new one, as ever.
+    /// </summary>
+    static Entity ReusedWindowType(ICommandContext ctx, JsonObject terms)
+    {
+        if (terms["reuse"] is not JsonValue rv || !rv.TryGetValue<bool>(out var reuse) || !reuse) return CreateWindowType(ctx, terms);
+        var key = $"{(int)(Json.Number(terms["lights"]) ?? 1)}|{(string?)terms["operation"] ?? "tilt-turn-left"}|{terms["frameSection"]?.ToJsonString() ?? ""}";
+        if (ctx.Model.OfClass(IfcClass.WindowType).FirstOrDefault(t => t.Str(SashKey) == key && JoinerySpec.From(t.Attrs["spec"]) != null) is { } found) return found;
+        var made = CreateWindowType(ctx, terms);
+        var attrs = made.CloneAttrs();
+        attrs[SashKey] = key;
+        ctx.Replace(made.With(attrs: attrs));
+        return ctx.Model.Get(made.Id)!;
+    }
+
+    /// <summary>What a window type made for a cell by the cells dialog was made for (lights, operation, frame section), so it is found again.</summary>
+    public const string SashKey = "curtainSash";
+
+    /// <summary>The one-light curtain window type copied from a light of a window type (U3): its panel's operation and infill, its sash, glazing, louvres, profiles and frame.</summary>
+    static Entity FromLight(ICommandContext ctx, JsonObject a)
+    {
+        var source = ctx.Model.Get((string?)a["typeId"] ?? "") is { Class: IfcClass.WindowType } t ? t : throw new CommandException("Which window type?");
+        var spec = JoinerySpec.From(source.Attrs["spec"]) is { IsDoor: false } s ? s : throw new CommandException($"„{source.Name}” is not a window type with a configuration.");
+        var (col, row) = ((int)(Json.Number(a["col"]) ?? 0), (int)(Json.Number(a["row"]) ?? 0));
+        var panel = Joinery.Normalised(spec).FirstOrDefault(p => col >= p.Col && col < p.Col + p.ColSpan && row >= p.Row && row < p.Row + p.RowSpan)
+            ?? throw new CommandException($"„{source.Name}” has no light at column {col + 1}, row {row + 1}.");
+        var r = Joinery.PanelRect(spec, panel);
+        var (width, height) = (r.X1 - r.X0 + 2 * spec.Frame.Width, r.Z1 - r.Z0 + 2 * spec.Frame.Width);
+        var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : $"{source.Name}, light {col + 1}.{row + 1}";
+        var light = spec with
+        {
+            Name = name, Width = width, Height = height, SillHeight = 0,
+            Frame = spec.Frame with { Offset = 0 },
+            Columns = [1], Rows = [1],
+            Panels = [panel with { Col = 0, Row = 0, ColSpan = 1, RowSpan = 1 }],
+            Mullions = null, Transoms = null, Meeting = null, Bay = null, Shape = null, Position = null,
+            Board = new JoineryBoard(0, 0), Classification = null, Representations = null, Style = null,
+        };
+        var type = Openings.CreateType(ctx, NormalisedSpec(light));
+        var attrs = type.CloneAttrs();
+        attrs["curtainWindow"] = true;
+        // Where it came from (Lapin_Intent's FromLight): a snapshot, not a link.
+        attrs["fromLight"] = new JsonObject { ["typeId"] = source.Id, ["col"] = col, ["row"] = row };
+        ctx.Replace(type.With(attrs: attrs));
+        return ctx.Model.Get(type.Id)!;
+    }
 
     /// <summary>The other hand's operation of a window's light (a fixed or a hung one is its own).</summary>
     static string Mirrored(string op) => op.EndsWith("-left", StringComparison.Ordinal) ? op[..^5] + "-right" : op.EndsWith("-right", StringComparison.Ordinal) ? op[..^6] + "-left" : op;

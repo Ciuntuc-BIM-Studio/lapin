@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL_NEW, clearKeys, panelJson, placeArgs } from './curtainCells';
+import { CELL_NEW, clearKeys, fillArgs, lightArgs, panelJson, placeArgs, SASH_OPS } from './curtainCells';
 
 describe('curtain panel types (report #133)', () => {
   it('send their kind\'s own fields only', () => {
@@ -29,5 +29,23 @@ describe('a door or window in the chosen cells (forum topic 380)', () => {
     expect(r.args.window).toEqual({ lights: 2, operation: 'fixed' });
     expect(r.args).not.toHaveProperty('typeId');
     expect(placeArgs('door', 'w', ['panel:0:0'], CELL_NEW, { leaves: 1 }, place)).toMatchObject({ command: 'architecture.addCurtainDoor', args: { door: { leaves: 1 } } });
+  });
+});
+
+describe('louvres, sashes and lights in the chosen cells (forum topic 420)', () => {
+  it('sends a fixed louvre panel with its blades, a count only when one is given', () => {
+    expect(panelJson({ kind: 'louvre', thickness: 0.03, offset: 0.01 })).toEqual({ kind: 'louvre', offset: 0.01, louvre: { blade: 'glass', width: 0.152, overlap: 0.012, angle: 0 }, material: null });
+    expect(panelJson({ kind: 'louvre', thickness: 0.03, offset: 0, louvre: { blade: 'timber', width: 0.1, overlap: 0.01, angle: 30, count: 7 } }).louvre)
+      .toEqual({ blade: 'timber', width: 0.1, overlap: 0.01, angle: 30, count: 7 });
+  });
+
+  it('fills a cell with a one-light window of the operation, its type reused', () => {
+    expect(fillArgs('w', ['panel:0:0'], 'louvre')).toEqual({ id: 'w', keys: ['panel:0:0'], fit: true, window: { lights: 1, operation: 'louvre', reuse: true } });
+    expect(SASH_OPS.map((o) => o.id)).not.toContain('louvre');
+    expect(SASH_OPS.map((o) => o.id)).toContain('tilt-turn-left');
+  });
+
+  it('counts a light\'s column and row from 1 in the dialog, from 0 for the engine', () => {
+    expect(lightArgs('t', 2, 1, 'w', ['panel:1:0'])).toEqual({ typeId: 't', col: 1, row: 0, id: 'w', keys: ['panel:1:0'] });
   });
 });
