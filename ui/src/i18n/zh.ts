@@ -10752,6 +10752,10 @@ export const ZH: Record<string, string> = {
   "Which members?": "哪些构件？",
   "A profile needs a width and a depth.": "型材需要宽度和深度。",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "幕墙升至其上方的屋顶或实体，而不是升至墙。",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "深度起算于",
+  "The wall's face (fits walls of any thickness)": "墙面（适用于任意厚度的墙）",
+  "The frame (a fixed overall depth)": "窗框（固定的总深度）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

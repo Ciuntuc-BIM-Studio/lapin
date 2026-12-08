@@ -188,8 +188,21 @@ public sealed record JoineryMaterials(string? Frame = null, string? Glass = null
 /// </summary>
 public sealed record JoineryReveal(string Mode = "wall", string? Material = null, double Thickness = 0.015);
 
-/// <summary>A sill board: how far it projects past the wall face, its thickness, how far it runs past the jambs, its slope (degrees, the outside one), its material.</summary>
-public sealed record JoinerySill(bool On = true, double Projection = 0.03, double Thickness = 0.02, double Overhang = 0.02, double Slope = 0, string? Material = null);
+/// <summary>
+/// A sill board: how far it projects past the wall face, its thickness, how far it runs past the jambs, its slope (degrees, the
+/// outside one), its material. <see cref="From"/> (forum topic 393, decision 1642): what <see cref="Projection"/> is measured from;
+/// null or "face", past the wall's face, so one type fits walls of any thickness (as always); "frame", the sill's whole depth from
+/// the frame's face, the same in every wall (a sill of a fixed size). The builders read it through <see cref="JoineryDetails.SillsIn"/>.
+/// </summary>
+public sealed record JoinerySill(bool On = true, double Projection = 0.03, double Thickness = 0.02, double Overhang = 0.02, double Slope = 0, string? Material = null, string? From = null)
+{
+    /// <summary>
+    /// The sill with its <see cref="Projection"/> past the wall's face, for a face <paramref name="faceFromFrame"/> beyond the frame's
+    /// face (on the sill's side): a fixed depth from the frame less the wall's part of it (negative when it stops short of the face,
+    /// which the builders read as reaching the face). A sill measured from the face is itself.
+    /// </summary>
+    public JoinerySill AtFace(double faceFromFrame) => From == "frame" ? this with { Projection = Projection - faceFromFrame, From = null } : this;
+}
 
 /// <summary>A surround on the facade: a band of <see cref="Width"/> around the opening, standing <see cref="Projection"/> proud, with or without its sill side.</summary>
 public sealed record JoinerySurround(bool On = false, double Width = 0.08, double Projection = 0.02, bool Sill = true, string? Material = null);
@@ -239,7 +252,17 @@ public sealed record JoineryWings(bool Exterior = true, double Past = 0.025, dou
 public sealed record JoineryDetails(JoineryReveal? Reveal = null, JoinerySill? SillInside = null, JoinerySill? SillOutside = null, JoinerySurround? Surround = null, JoineryThreshold? Threshold = null,
     JoineryShutters? Shutters = null, JoineryGrille? Grille = null, JoineryWindowBox? WindowBox = null, JoineryCanopy? Canopy = null,
     JoineryKeystone? Keystone = null, JoineryHead? Head = null, JoineryApron? Apron = null,
-    JoineryLining? Lining = null, JoineryArchitrave? Architrave = null, JoineryWings? Wings = null);
+    JoineryLining? Lining = null, JoineryArchitrave? Architrave = null, JoineryWings? Wings = null)
+{
+    /// <summary>
+    /// The details in a wall <paramref name="thickness"/> thick, the frame's faces at <paramref name="yFI"/> and <paramref name="yFE"/>
+    /// (the type's frame, the exterior at +y): each sill's projection past the wall's face (<see cref="JoinerySill.AtFace"/>), so a
+    /// sill of a fixed depth reads as any other. Itself when no sill is measured from the frame.
+    /// </summary>
+    public JoineryDetails SillsIn(double thickness, double yFI, double yFE) =>
+        SillInside?.From != "frame" && SillOutside?.From != "frame" ? this
+            : this with { SillInside = SillInside?.AtFace(yFI + thickness / 2), SillOutside = SillOutside?.AtFace(thickness / 2 - yFE) };
+}
 
 /// <summary>
 /// A door or window type as the configurator edits it (the old Lapin's

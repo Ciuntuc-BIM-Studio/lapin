@@ -16935,6 +16935,10 @@ export const TH: Record<string, string> = {
   "Which members?": "ชิ้นส่วนใด?",
   "A profile needs a width and a depth.": "โปรไฟล์ต้องมีความกว้างและความลึก.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "ผนังม่านกระจกยกขึ้นถึงหลังคาหรือวัตถุด้านบน ไม่ใช่ถึงผนัง.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "วัดความลึกจาก",
+  "The wall's face (fits walls of any thickness)": "ผิวผนัง (ใช้ได้กับผนังทุกความหนา)",
+  "The frame (a fixed overall depth)": "วงกบ (ความลึกรวมคงที่)",
 };
 
 /** Phrases with a number or a name in them. */

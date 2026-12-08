@@ -10755,6 +10755,10 @@ export const DA: Record<string, string> = {
   "Which members?": "Hvilke profiler?",
   "A profile needs a width and a depth.": "En profil skal have en bredde og en dybde.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "En glasfacade rejser sig til et tag eller et legeme over den, ikke til en væg.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "Dybde målt fra",
+  "The wall's face (fits walls of any thickness)": "Vægfladen (passer i vægge af enhver tykkelse)",
+  "The frame (a fixed overall depth)": "Karmen (en fast samlet dybde)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

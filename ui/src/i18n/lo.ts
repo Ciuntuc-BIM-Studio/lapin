@@ -10813,6 +10813,10 @@ export const LO: Record<string, string> = {
   "Which members?": "ໂຄງໃດ?",
   "A profile needs a width and a depth.": "ໂປຣໄຟລ໌ຕ້ອງມີຄວາມກວ້າງ ແລະ ຄວາມເລິກ.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "ຝາແກ້ວສູງຂຶ້ນຮອດຫຼັງຄາ ຫຼື ວັດຖຸທີ່ຢູ່ເທິງ, ບໍ່ແມ່ນຮອດຝາ.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "ຄວາມເລິກວັດຈາກ",
+  "The wall's face (fits walls of any thickness)": "ໜ້າຝາ (ໃຊ້ໄດ້ກັບຝາທຸກຄວາມໜາ)",
+  "The frame (a fixed overall depth)": "ວົງກົບ (ຄວາມເລິກລວມຄົງທີ່)",
 };
 
 /** Phrases with a number or a name in them. */

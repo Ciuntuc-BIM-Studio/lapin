@@ -16913,6 +16913,10 @@ export const RU: Record<string, string> = {
   "Which members?": "Какие элементы?",
   "A profile needs a width and a depth.": "Профилю нужны ширина и глубина.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "Витраж поднимается до крыши или тела над ним, а не до стены.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "Глубина от",
+  "The wall's face (fits walls of any thickness)": "Поверхности стены (подходит для стен любой толщины)",
+  "The frame (a fixed overall depth)": "Рамы (постоянная общая глубина)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

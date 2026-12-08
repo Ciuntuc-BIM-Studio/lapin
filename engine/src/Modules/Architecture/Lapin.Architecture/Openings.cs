@@ -735,7 +735,8 @@ public static class Openings
         var dressing = new Dressing(m, wall, f, p, spec, sx, sy, bay);
         if (bay) return BayGeometry(fill, m, spec, wall, f, p, sx, sy, dressing);
         var openMode = fill.Str("openMode") ?? "auto";
-        parts.AddRange(BodyParts(m, spec, Joinery.Boxes(spec, open: openMode == "open").Where(b => !dressing.Replaces(b)), Map));
+        // The plain boards cover the parapet under them in plan as the detailed sills do (decision 1640).
+        parts.AddRange(BodyParts(m, spec, Joinery.Boxes(spec, open: openMode == "open").Where(b => !dressing.Replaces(b)), Map).Select(x => x.Key == "board" ? x with { CoversInPlan = true } : x));
         parts.AddRange(dressing.Parts());
         // A curved wall's door or window has no facade dressings (shutters, a grille, a box, a canopy: flat pieces), so none in plan either.
         return new ElementGeometry(parts, Symbol(m, spec, f, p, sx, sy, !dressing.Curved, Joinery.WindowSwing(m), openMode, CutOverSill(wall, p, PlanCut)), [f.At(p.Along, f.Centre, 0).Xy],
@@ -894,11 +895,12 @@ public static class Openings
             // A bay, bow or box window (report #60) keeps only the reveal: its sills, seat and roof are its own.
             if (revealOnly) spec = spec with { Details = new JoineryDetails(Reveal: spec.Details?.Reveal) };
             _spec = spec;
-            _d = spec.Details ?? new JoineryDetails();
             _map = (x, y, z) => f.At(p.Along + sx * x, f.Centre - sy * y, p.FillSill + z);
             _t = f.YMax - f.YMin;
             _yFE = spec.Frame.Offset + spec.Frame.Depth / 2;
             _yFI = spec.Frame.Offset - spec.Frame.Depth / 2;
+            // A sill of a fixed depth from the frame reads as one past the wall's face (decision 1642).
+            _d = (spec.Details ?? new JoineryDetails()).SillsIn(_t, _yFI, _yFE);
             // A shaped opening's reveal stays the wall's own cut faces: a finish box would square its head again.
             _finish = JoineryShapes.Shaped(spec) ? [(0, null), (0, null)] : Finishes(m, wall, sy, _d.Reveal ?? new JoineryReveal());
             // A closure (forum topic 393): each layer's own rule at the jambs and head, on a straight wall's rectangular opening; it
@@ -1153,7 +1155,15 @@ public static class Openings
             return [(yb, 0), (yOut, -drop), (yOut, -drop - sill.Thickness), (yb, -sill.Thickness)];
         }
 
-        public IEnumerable<GeometryPart> Parts()
+        /// <summary>
+        /// The pieces, the reveal's cut in plans as the wall is (forum topic 393, decision 1641), where the plan draws every layer: a
+        /// reveal of the wall's material joins its layer there as in 3D, a closure's returns show at the jambs; the layer laid under a
+        /// sill stays under it, never cut.
+        /// </summary>
+        public IEnumerable<GeometryPart> Parts() => Made().Select(p => p.Key is { } k && k.StartsWith("reveal", StringComparison.Ordinal)
+            && !k.StartsWith("reveal:under", StringComparison.Ordinal) ? p with { CutInPlan = true, CutInPlanWithLayers = true, CoversInPlan = true } : p);
+
+        IEnumerable<GeometryPart> Made()
         {
             // The reveal's finish: the jambs and the head, each side from the frame's face to the wall's.
             foreach (var (side, (t, material), y0, y1) in new[] { ("outside", _finish[0], _yFE, YExt), ("inside", _finish[1], YInt, _yFI) })
@@ -1204,7 +1214,7 @@ public static class Openings
                 var id = MaterialNamed(_m, sill.Material);
                 var (x0, x1, yIn) = (-W / 2 - sill.Overhang, W / 2 + sill.Overhang, YInt - Math.Max(0, sill.Projection));
                 if ((_arc == null ? Box(x0, x1, yIn, _yFI, -sill.Thickness, 0, "sill") : _yFI - yIn > 1e-6 ? Between(x0, x1, _yFI, yIn, -sill.Thickness, 0, "sill") : null) is { } b)
-                    yield return new GeometryPart("Sill (inside)", ColorOf(id, sill.Material, "#dcdcdc"), b, id, "sill:inside");
+                    yield return new GeometryPart("Sill (inside)", ColorOf(id, sill.Material, "#dcdcdc"), b, id, "sill:inside") { CoversInPlan = true };
             }
             if (SillOutsideOn)
             {
@@ -1212,7 +1222,7 @@ public static class Openings
                 var id = MaterialNamed(_m, sill.Material);
                 var (x0, x1) = (-W / 2 - sill.Overhang, W / 2 + sill.Overhang);
                 if ((_arc == null ? Swept(x0, x1, OutsideSillProfile(sill, 0), "sill") : SweptArc(x0, x1, back => OutsideSillProfile(sill, 0, back: back), "sill")) is { } b)
-                    yield return new GeometryPart("Sill (outside)", ColorOf(id, sill.Material, "#b8b8b8"), b, id, "sill:outside");
+                    yield return new GeometryPart("Sill (outside)", ColorOf(id, sill.Material, "#b8b8b8"), b, id, "sill:outside") { CoversInPlan = true };
             }
             if (_d.Surround is { On: true } sur)
             {

@@ -231,8 +231,8 @@ public static class JoinerySymbols
     {
         if (s.Frameless != null || BayWindows.Projecting(s)) return [];
         var o = new List<JStroke>();
-        var d = s.Details;
         var (yFI, yFE) = (s.Frame.Offset - s.Frame.Depth / 2, s.Frame.Offset + s.Frame.Depth / 2);
+        var d = s.Details?.SillsIn(thickness, yFI, yFE);
         var (half, face) = (s.Width / 2, thickness / 2);
         if (d?.SillInside is { On: true } si && SillOutline(yFI, -face, -face - Math.Max(0, si.Projection), si.Overhang) is { } inside) o.Add(inside);
         if (d?.SillOutside is { On: true } so && SillOutline(yFE, face, face + Math.Max(0, so.Projection), so.Overhang) is { } outside) o.Add(outside);

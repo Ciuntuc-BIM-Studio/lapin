@@ -16879,6 +16879,10 @@ export const EL: Record<string, string> = {
   "Which members?": "Ποια μέλη?",
   "A profile needs a width and a depth.": "Ένα προφίλ χρειάζεται πλάτος και βάθος.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "Ένα υαλοπέτασμα υψώνεται ως στέγη ή σώμα από πάνω του, όχι ως τοίχο.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "Βάθος μετρημένο από",
+  "The wall's face (fits walls of any thickness)": "Την όψη του τοίχου (ταιριάζει σε τοίχους κάθε πάχους)",
+  "The frame (a fixed overall depth)": "Την κάσα (σταθερό συνολικό βάθος)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

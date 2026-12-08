@@ -10760,6 +10760,10 @@ export const PL: Record<string, string> = {
   "Which members?": "Które elementy?",
   "A profile needs a width and a depth.": "Profil potrzebuje szerokości i głębokości.",
   "A curtain wall rises to a roof or to a body over it, not to a wall.": "Fasada sięga do dachu lub bryły nad nią, nie do ściany.",
+  // A sill measured from the wall's face or the frame (forum topic 393, decision 1642).
+  "Depth measured from": "Głębokość mierzona od",
+  "The wall's face (fits walls of any thickness)": "Lica ściany (pasuje do ścian dowolnej grubości)",
+  "The frame (a fixed overall depth)": "Ościeżnicy (stała całkowita głębokość)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
