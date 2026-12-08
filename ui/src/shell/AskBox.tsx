@@ -30,9 +30,11 @@ let asked = 0;
 
 /** Where the pointer was last: the box opens there. */
 const last = { x: 400, y: 300 };
+// Guarded piece by piece: a window that is only part of one (a test's stub with its storage and location) must not stop
+// the import of everything that asks a question.
 if (typeof window !== 'undefined') {
-  last.x = window.innerWidth / 2; last.y = window.innerHeight / 2;
-  window.addEventListener('pointermove', (e) => { last.x = e.clientX; last.y = e.clientY; }, { capture: true, passive: true });
+  if (Number.isFinite(window.innerWidth) && Number.isFinite(window.innerHeight)) { last.x = window.innerWidth / 2; last.y = window.innerHeight / 2; }
+  if (typeof window.addEventListener === 'function') window.addEventListener('pointermove', (e) => { last.x = e.clientX; last.y = e.clientY; }, { capture: true, passive: true });
 }
 
 /** One length (metres in and out); null when dropped. */
