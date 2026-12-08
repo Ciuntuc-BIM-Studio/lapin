@@ -79,6 +79,7 @@ public sealed class CoreModule : ILapinModule
         Thermal.Register(r);
         r.Service<IIfcElementSets>(new ThermalIfcSets());
         Images.Register(r);
+        ProjectFonts.Register(r);
         // Light fixtures, lamps and glowing materials as lights (docs/plan-render.md, S2).
         Lighting.Lights.Register(r);
         Views.Register(r);

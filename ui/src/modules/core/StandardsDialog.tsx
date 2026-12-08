@@ -11,7 +11,7 @@ import { ColourField } from '../../shell/ColourField';
 import { clearStandardsTab, standardsFocus, standardsTab } from './standardsTab';
 import { openMaterialStandards } from './materialStandardsOpen';
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Plus, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Package, Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { PendingDialog } from './PendingDialog';
@@ -39,13 +39,20 @@ import { openingFormat } from './openingFormat';
 import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg } from './drawingOptions';
 import { DEFAULT_KEY_FORMAT, isKeyFormat, keyFormatArg, writeKey } from './materialKeys';
 import { LANGUAGES, t as tr } from '../../i18n';
+import { ProjectFontsPanel, type KeptFontRow, type LibraryFontRow } from './ProjectFontsPanel';
 
 type Entry = Record<string, string | number | boolean | null | undefined> & { id: string; name: string };
 /** The fonts installed here and what becomes of each font the text styles name (engine's standards.fonts, decision 1601). */
-type FontList = { installed: { family: string; embeddable: boolean; styles: string[] }[]; used: { family: string; status: 'installed' | 'restricted' | 'missing' }[] };
+type FontList = {
+  installed: { family: string; embeddable: boolean; styles: string[] }[];
+  /** The fonts the project keeps and those in the user's own fonts folder (decision 1860). */
+  project?: KeptFontRow[]; library?: LibraryFontRow[]; libraryAvailable?: boolean;
+  used: { family: string; status: 'installed' | 'library' | 'project' | 'restricted' | 'missing' }[];
+};
 const fontStatus = (fonts: FontList | null, font: string) => fonts?.used.find((u) => u.family.toLowerCase() === font.trim().toLowerCase())?.status ?? null;
 const FONT_HELP = "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.";
 const FONT_MISSING = 'This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.';
+const FONT_KEEP = 'Keep this font in the project, so it opens with it on any computer and in the browser';
 const FONT_RESTRICTED = 'The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.';
 type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; scales?: number[]; scaleChoices?: number[]; areaUnit?: string; volumeUnit?: string; areaUnitShown?: string; volumeUnitShown?: string; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
 type Col = { key: string; label: string; title?: string; kind: 'text' | 'mm' | 'number' | 'decimals' | 'bool' | 'color' | 'choice' | 'style' | 'group' | 'font'; choices?: string[]; lineType?: boolean; labels?: Record<string, string> };
@@ -217,11 +224,12 @@ export function StandardsDialog() {
   }, []);
   // The fonts installed on this computer and what becomes of the ones the text styles name (decision 1601).
   const [fonts, setFonts] = useState<FontList | null>(null);
+  const [fontsAsked, setFontsAsked] = useState(0);
   useEffect(() => {
     let live = true;
     void query<FontList>('standards.fonts').then((f) => { if (live && f) setFonts(f); }).catch(() => undefined);
     return () => { live = false; };
-  }, [nodes]);
+  }, [nodes, fontsAsked]);
   useEffect(() => {
     let live = true;
     void query<{ id: string; name: string }[]>('standards.tagPresets').then((p) => { if (live && Array.isArray(p)) setPresets(p); }).catch(() => undefined);
@@ -269,6 +277,7 @@ export function StandardsDialog() {
             onKeyDown={(ev) => { if (ev.key === 'Enter') ev.currentTarget.blur(); }}
             onBlur={(ev) => { const t = ev.target.value.trim(); if (!t) ev.target.value = String(v ?? 'sans'); else if (t !== String(v ?? '')) put(t); }} />
           {(status === 'missing' || status === 'restricted') && <span className="warn" data-field="text-font-warning" title={status === 'missing' ? FONT_MISSING : FONT_RESTRICTED}><AlertTriangle size={12} /></span>}
+          {status === 'installed' && <button type="button" className="icon-btn" data-field="text-font-keep" title={FONT_KEEP} onClick={() => void execute('fonts.keep', { family: String(v) })}><Package size={12} /></button>}
         </span>;
       }
       case 'style': return <select value={String(v ?? 'standard')} onChange={(ev) => put(ev.target.value)}>{book.textStyles.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>;
@@ -519,8 +528,10 @@ export function StandardsDialog() {
           {tab.id === 'text' && <p className="muted small" data-font-help>{FONT_HELP}</p>}
           {tab.id === 'text' && <datalist id="standards-fonts">
             {['sans', 'serif', 'mono'].map((f) => <option key={f} value={f} />)}
+            {[...new Set([...(fonts?.project ?? []).flatMap((f) => f.families?.length ? f.families : [f.family]), ...(fonts?.library ?? []).map((f) => f.family)])].map((f) => <option key={`own-${f}`} value={f} data-no-i18n />)}
             {(fonts?.installed ?? []).map((f) => <option key={f.family} value={f.family} data-no-i18n>{f.embeddable ? f.family : `${f.family} (${tr('not embeddable')})`}</option>)}
           </datalist>}
+          {tab.id === 'text' && <ProjectFontsPanel project={fonts?.project ?? []} library={fonts?.library ?? []} libraryAvailable={Boolean(fonts?.libraryAvailable)} onChanged={() => setFontsAsked((n) => n + 1)} />}
           {tab.id === 'tag' && systems.length > 0 && <p className="muted small">{'A tag may also read the classification: {classification.code}, {classification.title} or a system\'s own code, {classification.<System>}; the + Classification… list adds one.'}</p>}
           <div className="row">
             <button type="button" className="btn" onClick={() => set({ ...tab.fresh, name: `${tab.fresh.name} ${rows.length + 1}` })}><Plus size={14} />New</button>

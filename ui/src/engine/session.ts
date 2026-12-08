@@ -12,6 +12,7 @@ import { ENGINE_PART_FAILED, workerTransport, type PartState } from './workerTra
 import { invitation, relayTransport, savedName, setPresenceSender, useShare, type Participant, type ShareStatus } from './share';
 import { notify } from '../app/store';
 import { projectOpenedHooks } from './projectOpened';
+import { syncProjectFonts } from './projectFonts';
 import { t } from '../i18n';
 import type { Diff, DocState, NodeDto, RelationDto, RenderItem, SessionInfo, SharedMesh } from './protocol';
 import { storeys } from './model';
@@ -78,6 +79,8 @@ export function applyDiff(d: Diff): void {
   useSession.setState({ nodes, relations, render, meshes, doc: d.state, version: d.version });
   // The standards live on the project node: asked again only when the diff brings it (or everything), not on every drag step.
   if (d.reset || d.nodes.some((n) => n.type === 'IfcProject')) void refreshStandards();
+  // The fonts the project keeps (decision 1860), drawn on screen from their files.
+  void syncProjectFonts(d, nodes, (id) => query<{ data?: string | null }>('fonts.data', { id }));
   // A selection the edit took away goes too.
   const { selection: sel, selected } = useUi.getState();
   // A grid axis is selected as grid#tag: it stays while its grid does.

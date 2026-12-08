@@ -75,6 +75,7 @@ public sealed record PackageBuild(PackageManifest Manifest, IReadOnlyList<(Packa
 /// issues/blobs/&lt;sha256&gt;                 a file an issue made, kept in the project (docs/plan-cde.md), once however many issues share it
 /// references/index.json                  the project's reference documents and their files, for whoever opens the zip (docs/plan-cde-references.md)
 /// references/blobs/&lt;sha256&gt;             a reference document's file (a certificate, a permit), once however many documents name it
+/// fonts/&lt;sha256&gt;.&lt;ext&gt;                 a font file the project keeps (decision 1860; its LapinFont entity's row names it by hash, <see cref="PackageFonts"/>)
 /// scripts/&lt;name&gt;.py                      a project's script as text (the scripting module's, decision 489; its LapinScript entity is what Lapin reads)
 /// &lt;anything else&gt;                        another tool's entries (dag/, source/…, a file of its own in scripts/), kept byte for byte (<see cref="PackageForeign"/>)
 /// </code>
@@ -167,7 +168,9 @@ public static class LapinPackage
         // so a commit's tree (docs/spec-lapin-remote.md) and a version's parts stay the same until the project changes.
         var entityRank = Ranks(model.Entities.Select(e => e.Id), model.Order);
         var relationRank = Ranks(model.Relations.Select(r => r.Id), model.Order);
-        var chunks = model.Entities
+        // The fonts the project keeps (decision 1860): their files as parts of their own, their rows without the bytes.
+        var fonts = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var chunks = model.Entities.Select(e => PackageFonts.Strip(e, fonts))
             .GroupBy(e => (Module: moduleOf(e.Class), e.Class, Storey: storeyOf(e.Id) ?? "_"))
             .OrderBy(g => g.Key.Module, StringComparer.Ordinal).ThenBy(g => g.Key.Class, StringComparer.Ordinal).ThenBy(g => g.Key.Storey, StringComparer.Ordinal);
         foreach (var chunk in chunks)
@@ -176,6 +179,7 @@ public static class LapinPackage
             Add($"model/{Safe(chunk.Key.Module)}/{Safe(chunk.Key.Class)}/{Safe(chunk.Key.Storey)}.arrow", ArrowTables.WriteEntities(chunk.ToList(), id => entityRank[id]), chunk.Key.Module);
         }
         Add(RelationsPath, ArrowTables.WriteRelations(model.Relations.ToList(), id => relationRank[id]));
+        foreach (var (path, bytes) in fonts.OrderBy(f => f.Key, StringComparer.Ordinal)) Add(path, bytes);
         var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var t in (texts ?? []).OrderBy(t => t.Path, StringComparer.Ordinal))
         {
@@ -348,17 +352,19 @@ public static class LapinPackage
         var entities = new List<(Entity Entity, int Order)>();
         var relations = new List<(Relation Relation, int Order)>();
         JsonObject document = [];
+        var fonts = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         foreach (var part in manifest.Parts)
         {
             var bytes = bytesOf(part);
             if (bytes.Length != part.Size || Hash(bytes) != part.Sha256) throw new InvalidDataException($"The project is damaged: {part.Path} is not what was saved.");
             if (part.Path == DocumentPath) document = JsonNode.Parse(bytes) as JsonObject ?? [];
+            else if (PackageFonts.IsFontPart(part.Path)) fonts[part.Sha256] = bytes;
             else if (part.Path == RelationsPath) relations.AddRange(ArrowTables.ReadRelations(bytes));
             else if (part.Path.StartsWith("model/", StringComparison.Ordinal) && part.Path.EndsWith(".arrow", StringComparison.Ordinal)) entities.AddRange(ArrowTables.ReadEntities(bytes));
         }
         // Creation order survives the chunks: every row carries its place.
         return new PackageContent(
-            entities.OrderBy(x => x.Order).Select(x => x.Entity).ToList(),
+            PackageFonts.Restore(entities.OrderBy(x => x.Order).Select(x => x.Entity).ToList(), fonts),
             relations.OrderBy(x => x.Order).Select(x => x.Relation).ToList(),
             manifest.Classes, document, manifest);
     }

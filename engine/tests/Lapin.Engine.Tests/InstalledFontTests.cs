@@ -18,8 +18,12 @@ namespace Lapin.Engine.Tests;
 /// permitting) and names it in DXF; a font missing here, or one whose licence forbids embedding, prints in Lapin Sans with
 /// Helvetica's widths, as before. The fonts here are Lapin Sans (Liberation Sans, OFL) copied into a folder of the test's own.
 /// </summary>
+[Collection(Fonts)]
 public sealed class InstalledFontTests : IDisposable
 {
+    /// <summary>The tests that change which fonts the engine finds (its folders, the user's library): one at a time.</summary>
+    public const string Fonts = "Fonts";
+
     readonly string _dir = Directory.CreateTempSubdirectory("lapin-fonts-").FullName;
     readonly byte[] _sans;
     readonly string _family;

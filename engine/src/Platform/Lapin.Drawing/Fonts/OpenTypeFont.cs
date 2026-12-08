@@ -18,6 +18,18 @@ public sealed record FontFace(string Path, int Index, string Family, string Styl
 
     /// <summary>Whether the licence lets a document carry only the letters it uses (else the whole font: fsType 0x0100).</summary>
     public bool Subsettable => (FsType & 0x0100) == 0;
+
+    /// <summary>
+    /// Whether the licence lets an editable document carry the font (decision 1860): installable (fsType 0) or editable (bit 8),
+    /// and not bitmap only. A project is such a document: a font only for preview and print (4) stays on this computer.
+    /// </summary>
+    public bool Keepable => (FsType & 0x0200) == 0 && ((FsType & 0x000F) == 0 || (FsType & 0x0008) != 0);
+
+    /// <summary>The file's bytes when the face is not read from a file on disk (a font kept in the project, decision 1860).</summary>
+    public byte[]? Bytes { get; init; }
+
+    /// <summary>Where the face comes from: "installed" (the computer's folders), "library" (the user's own fonts folder) or "project".</summary>
+    public string Source { get; init; } = "installed";
 }
 
 /// <summary>
@@ -68,7 +80,7 @@ public sealed class OpenTypeFont
     /// <summary>The face read from its file; null when the file cannot be read as a font.</summary>
     public static OpenTypeFont? Load(FontFace face)
     {
-        try { return new OpenTypeFont(File.ReadAllBytes(face.Path), face); }
+        try { return new OpenTypeFont(face.Bytes ?? File.ReadAllBytes(face.Path), face); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException or InvalidDataException) { return null; }
     }
 

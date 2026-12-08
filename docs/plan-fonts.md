@@ -2,7 +2,9 @@
 
 GitHub issue #195 (a studio's house font in text styles, dimensions and title blocks, embedded in the PDF, with a fallback) and
 in-app report #247 (installed TTF/OTF fonts, and AutoCAD's single-stroke SHX fonts such as romans.shx and simplex.shx, also for
-DWG drawings). Decisions 1600–1609; stage 1 done (decision 1601).
+DWG drawings). Decisions 1600–1609; stage 1 done (decision 1601). The user's decision of 08.12.2026: users load their own fonts
+from wherever they want, not only installed ones; stage 2 (fonts kept in the project, and the user's own fonts folder) done and
+stage 3's upload with it (decisions 1860–1861).
 
 ## What there was
 
@@ -51,26 +53,56 @@ DWG drawings). Decisions 1600–1609; stage 1 done (decision 1601).
 
 What is the same: projects that name sans, serif or mono measure, draw, print and export byte for byte as before.
 
-## Stage 2: the font travels with the project (proposed)
+## Stage 2: fonts loaded from any file, kept in the project (decision 1860, done)
 
-- **What the project stores** today: the family name in the text style. Proposed: optionally the font file itself, in the
-  `.lapin` package as a part (`fonts/<family>/<style>.ttf`, SHA-256 like every part), only when its fsType is installable (0) or
-  editable (8) — the licences that allow carrying a font inside an editable document — and only when the user ticks "Keep the
-  font in the project" on the style. Preview-and-print fonts are embedded in PDFs only, never in the project.
-- On opening, a font kept in the project is used when the computer has none of that family (engine registry: project fonts
-  before installed ones), so the drawing measures the same on every computer.
-- The Text tab's warning offers "Use Lapin Sans" (rewrite the styles) or "Choose another font".
-- A warning at PDF export when a style's font is missing or restricted (today: only in the Text tab).
+- **Load font files…** (Manage → Drafting standards → Text, under the table): .ttf, .otf, .ttc and .otc, several at once (a whole
+  family: Nimbus Sans' eight files in one go). Command `fonts.load` ({files: [{name, data}]}), one undo step for all of them. A
+  file already kept (the same bytes) is skipped; a file that is not a font, is larger than 32 MB, or does not read whole as a
+  font (cmap, advances, metrics) is refused with why; when none could be kept the command is refused with the reasons.
+- **What the project stores:** a resource per font file (`LapinFont`, core): its family, file name, SHA-256, size, the faces it
+  holds (family, style, weight, italic, fsType, outlines, index in a collection) and the file itself (base64 in `data`). As a model
+  entity it undoes, is versioned, goes into templates, travels in shared sessions and the browser. The interface's node goes
+  without the file (`Session.Dto`); it asks for it with `fonts.data` when it draws texts in the font.
+- **The package** (docs/format-lapin.md): the file as it came under `fonts/<sha256>.<ext>`, a part of its own listed in the
+  manifest with its hash; the entity's Arrow row without the bytes (its `sha256` names the part). Reading puts them back
+  (`Lapin.Package.PackageFonts`). The same file twice is one part; a version shares it with the live project like any unchanged
+  part, and keeps it in `versions/blobs/` once the live project drops it. `fonts` is a top-level name Lapin owns now. Format 3
+  stays: a project without fonts writes exactly as before, so no `IProjectUpgrade`.
+- **Licence (fsType):** a project is an editable document, so it carries only fonts that are installable (0) or editable (bit 8),
+  and not bitmap only (`FontFace.Keepable`). Restricted (2) or bitmap only: refused everywhere ("does not allow embedding it in
+  documents"). Preview and print only (4): refused in the project with the reason, and offered for the user's own fonts on this
+  computer instead, from where PDFs embed it as an installed font.
+- **The user's own fonts** (desktop): `<user data>/fonts` (`InstalledFonts.LibraryDirectory`, set by the host), read with the
+  installed fonts and before them. **Add to my fonts…** (query `fonts.libraryAdd`, host only: it writes the host's disk) and the
+  bin beside each file (`fonts.libraryRemove`). Not a change to the project, so not an undo step. The browser has none.
+- **Keep an installed font in the project:** the box icon beside a style's installed font (and "Keep in project" beside a font of
+  the library) runs `fonts.keep` ({family}, host only): the family's files read from disk and kept as if loaded, when their licence
+  allows it.
+- **Engine use:** `ProjectFonts.Sync` gives the model's fonts to `InstalledFonts.UseProject` (on every snapshot, after an edit
+  that touches a font, and wherever the drafting standards are read). A family the project keeps resolves to the project's faces
+  first, then the library's, then the installed ones; measuring (`TextMeasure`), PDF embedding (a TrueType subset, a CFF face
+  whole; `PdfOwnFonts`), DXF (a STYLE named after the family, the file name of the face) and SVG work exactly as for an installed
+  font. `standards.fonts` lists the project's fonts and the library's, and a style's font status may be `project` or `library`.
+- **Screen:** `ui/src/engine/projectFonts.ts` registers each kept face with the browser (`FontFace` from the file's bytes, its weight
+  and slant) after a diff that touches a font, and deletes it when the font goes; `drawingFontFamily` names the family first, so
+  the screen draws what the PDF prints, in the desktop app and in the browser.
+- **Removing a font** (the bin beside it, `fonts.remove` by id or family, one undo step): the styles keep its name and print in
+  an installed font of that family, else in Lapin Sans, with the Text tab's warning, as stage 1.
+- Tests: `ProjectFontTests` (9: load, measure, PDF, DXF and one undo step; save, the part, reopen and PDF; .otf CFF embedded whole;
+  a .ttc with Regular and Bold; a family of three files, a copy skipped; fsType 2 refused, 4 refused in the project and taken by the
+  library, 8 kept; not a font; removing falls back; a version keeps and restores it), fonts made by `TestFonts` (OpenType's table
+  layouts, no font copied); `projectFonts.test.ts`.
 
-## Stage 3: the browser (proposed)
+What is left of stage 2: the PDF export's warning when a style's font is missing or restricted (today the Text tab's); a
+collection's faces after its first are measured and printed but drawn on screen in Lapin Sans (a FontFace reads a collection's
+first face only).
 
-- The web engine runs in a Web Worker and cannot read the computer's fonts: today every installed font is Lapin Sans there.
-- **Uploaded fonts** (Manage → Drafting standards → Text → Add a font file…): the file goes into the project (stage 2's part),
-  the engine reads it from there, and the interface registers it with the FontFace API so the screen draws it. Works in every
-  browser and on the desktop too.
-- **Local Font Access API** (`window.queryLocalFonts()`, Chromium only, after a permission prompt): lists the computer's fonts
-  and hands their bytes (`FontData.blob()`); the interface passes the chosen faces' bytes to the engine for the session (not
-  stored unless the user keeps them in the project). Safari and Firefox do not have it: they get the upload.
+## Stage 3: the browser (upload done with stage 2)
+
+- The web engine runs in a Web Worker and cannot read the computer's fonts. **Fonts loaded into the project** (stage 2) work there
+  as on the desktop: the engine reads them from the project, the interface draws them with FontFace.
+- **Local Font Access API** (`window.queryLocalFonts()`, Chromium only, after a permission prompt), proposed: list the computer's
+  fonts and hand the chosen faces' bytes to `fonts.load`. Safari and Firefox do not have it: they load the files.
 
 ## Stage 4: SHX fonts (proposed)
 
@@ -99,7 +131,8 @@ What is the same: projects that name sans, serif or mono measure, draw, print an
    2.5 mm text in another font has capitals near but not exactly 2.5 mm. Should the height be the font's own cap height instead
    (the PDF, the screen and DXF would all follow; DXF's TEXT height is close to the cap height in CAD programs)? Recommendation:
    yes, in stage 2, since it changes nothing for Lapin's own fonts.
-2. Stage 2: keep fonts in the project only for installable/editable licences, and only when the user ticks it? Recommendation: yes.
+2. Stage 2: keep fonts in the project only for installable/editable licences? Done so (decision 1860): print-only fonts go to the
+   user's own fonts; the user loads a font into the project on purpose (Load font files…, or Keep in project), so no tick.
 3. SHX: ship a public-domain single-stroke font (Hershey) as Lapin's own? Recommendation: yes; it is the fallback that makes
    SHX projects portable.
 4. Should sans, serif and mono become three real fonts (Lapin Sans, Lapin Serif, and a monospace one) instead of three names for

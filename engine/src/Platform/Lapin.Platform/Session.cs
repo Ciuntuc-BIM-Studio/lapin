@@ -940,6 +940,8 @@ public sealed partial class Session
     public Diff Snapshot()
     {
         ForgetAll();
+        // The fonts the project keeps (decision 1860), before anything measures a text.
+        ProjectFonts.Sync(_store);
         var todo = _store.Entities.Where(e => ProducerOf(e) != null).ToList();
         var built = BuildMany(todo);
         var ids = new List<string>();
@@ -995,6 +997,7 @@ public sealed partial class Session
 
     Diff DiffOf(Transaction t)
     {
+        if (t.Entities.Any(c => (c.Before ?? c.After)?.Class == ProjectFonts.Class)) ProjectFonts.Sync(_store);
         // An entity's attributes, its relationships (whom a relationship change concerns), its class.
         var touched = t.Entities.Select(c => c.Id)
             .Concat(t.Relations.Select(c => c.Id))
@@ -1143,6 +1146,8 @@ public sealed partial class Session
         props.Remove(StoredBodies.XfKey);
         // What the file said of a foreign element, kept for the export only.
         props.Remove(IfcSource.Key);
+        // A font file the project keeps (decision 1860): asked for by the interface when it draws texts in it (fonts.data).
+        if (e.Class == ProjectFonts.Class) props.Remove("data");
         // A remark's snapshots (a PNG each) are asked for when shown.
         Cde.Remarks.Remarks.Strip(e, props);
         if (e.PredefinedType != null) props["predefinedType"] = e.PredefinedType;

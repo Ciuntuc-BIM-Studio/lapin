@@ -56,6 +56,8 @@ var userDir = UserFolder.Resolve(Arg("--user-dir", ""), Environment.GetFolderPat
 Views.UseProduct(product);
 // Point clouds' indexes (docs/point-clouds.md) in the user's folder too, never in a project.
 PointCloudLinks.CacheDir ??= Path.Combine(userDir, "PointClouds");
+// The user's own fonts, for every project on this computer (decision 1860).
+Lapin.Drawing.Fonts.InstalledFonts.LibraryDirectory ??= Path.Combine(userDir, "fonts");
 // The copies of the open projects' files (what a save carries over and a journal starts from, audit 15.11.2026 G1) beside the journals;
 // those of Lapins that ended, which no journal starts from, go (before this session's first is taken).
 Lapin.Package.PackageBases.Folder ??= Path.Combine(userDir, "recovery", "bases");

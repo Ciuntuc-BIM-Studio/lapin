@@ -24,6 +24,8 @@ public static class DraftingResources
     /// <summary>The project's drafting standards; their layers the project's one list of drafting layers (<see cref="DraftLayers"/>, decision 714).</summary>
     public static StyleBook Book(IModelView m)
     {
+        // The fonts the project keeps (decision 1860): what its texts measure and print in from here.
+        ProjectFonts.Sync(m);
         var attrs = Spatial.Project(m)?.Attrs;
         var book = Standards.Read(attrs?["drafting"]);
         var names = Standards.LineTypeNames(book);
@@ -873,15 +875,31 @@ public static class DraftingResources
         // The fonts a text style may name (decision 1601): the families installed on this computer, whether their licence lets a
         // PDF embed them, and what becomes of each font the project's text styles name here (installed, restricted, missing:
         // the last two print in Lapin Sans).
+        // The fonts the project keeps (decision 1860: loaded from any file, each with its file, size and styles) and those in the
+        // user's own fonts folder (`library`, the desktop's; `libraryAvailable` false in the browser) come with them; a font's status
+        // is then also "project" or "library".
         r.Query("standards.fonts", (q, _) =>
         {
             var used = Book(q.Model).TextStyles.Select(t => t.Font).Where(f => !Lapin.Drawing.Fonts.InstalledFonts.IsBuiltin(f)).Distinct(StringComparer.OrdinalIgnoreCase);
+            var faces = Lapin.Drawing.Fonts.InstalledFonts.Faces;
             return new JsonObject
             {
-                ["installed"] = new JsonArray([.. Lapin.Drawing.Fonts.InstalledFonts.Families().Select(f => (JsonNode)new JsonObject
+                ["installed"] = new JsonArray([.. Lapin.Drawing.Fonts.InstalledFonts.Families(faces.Where(f => f.Source == "installed")).Select(f => (JsonNode)new JsonObject
                 {
                     ["family"] = f.Family, ["embeddable"] = f.Embeddable, ["styles"] = new JsonArray([.. f.Styles.Select(s => (JsonNode)s)]),
                 })]),
+                ["project"] = new JsonArray([.. q.Model.OfClass(ProjectFonts.Class).Select(e => (JsonNode)new JsonObject
+                {
+                    ["id"] = e.Id, ["family"] = e.Str("family"), ["fileName"] = e.Str("fileName"), ["size"] = e.NumOrNull("size"), ["sha256"] = e.Str("sha256"),
+                    ["families"] = new JsonArray([.. ProjectFonts.Families(e).Select(f => (JsonNode)f)]),
+                    ["faces"] = e.Attrs["faces"]?.DeepClone(),
+                })]),
+                ["library"] = new JsonArray([.. faces.Where(f => f.Source == "library").GroupBy(f => f.Path).Select(g => (JsonNode)new JsonObject
+                {
+                    ["fileName"] = Path.GetFileName(g.Key), ["family"] = g.First().Family, ["embeddable"] = g.Any(f => f.Embeddable), ["keepable"] = g.All(f => f.Keepable),
+                    ["styles"] = new JsonArray([.. g.Select(f => (JsonNode)f.Style)]),
+                })]),
+                ["libraryAvailable"] = !OperatingSystem.IsBrowser() && Lapin.Drawing.Fonts.InstalledFonts.LibraryDirectory != null,
                 ["used"] = new JsonArray([.. used.Select(f => (JsonNode)new JsonObject { ["family"] = f, ["status"] = Lapin.Drawing.Fonts.InstalledFonts.Status(f) })]),
             };
         });
