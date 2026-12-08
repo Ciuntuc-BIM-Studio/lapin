@@ -89,7 +89,7 @@ Subagents default to Sonnet. Every code change in `engine/`, geometry, licence a
 
 The history of what was built, decision by decision, is in `docs/history.md`; the register is `docs/decisions-pending.md` (both are long: search them, never read them whole). Add a finished piece of work as a paragraph at the end of `docs/history.md` and a row in `docs/decisions-pending.md`, not here.
 
-- Walls, joins, layers, seams, view styles: `docs/view-styles.md`, `docs/plan-direct-editing.md`; curtain grids on horizontal and sloped planes (pergolas, louvres, skylights; proposed): `docs/plan-curtain-systems.md`
+- Walls, joins, layers, seams, view styles: `docs/view-styles.md`, `docs/plan-direct-editing.md`; curtain grids on horizontal and sloped planes (pergolas, louvres, skylights; proposed): `docs/plan-curtain-systems.md`; curtain walls extended toward windows, doors, nested parts, Studio faces and lattices, one grid vocabulary with the joinery engines unchanged (proposed): `docs/plan-curtain-unified.md`
 - Doors, windows, views, sheets: `docs/plan-views-and-joinery.md`, `docs/plan-title-blocks.md`
 - Proposed (decisions 1660–1662): automatic dimensions on one line per side, room chains, dimension groups `docs/plan-dimension-chains.md`; plan regions (a part of a plan with its own view range) `docs/plan-plan-regions.md`; one host system, host snaps, EQ, a Host category `docs/plan-hosting.md`
 - Sections, site plans, rooms: `docs/sections.md`, `docs/site-plans.md`, `docs/rooms.md`, `docs/spec-site.md`
