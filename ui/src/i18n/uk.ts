@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Історія команд",
+  "Copy all": "Копіювати все",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Поки нічого: тут з’являються команди, їхні запити та те, що було введено.",
+  "The prompt history is on the clipboard.": "Історію команд скопійовано в буфер обміну.",
+  "The clipboard could not be written: select the lines and copy them.": "Не вдалося записати в буфер обміну: виділіть рядки й скопіюйте їх.",
+  "Command line: Prompt history": "Командний рядок: історія команд",
+  "Snap markers": "Маркери прив’язки",
+  "Text size px": "Розмір тексту px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "Літери підпису на екрані; порожньо: як раніше (10 px на планах, 11 у 3D)",
+  "as before": "як раніше",
+  "as the marker": "як у маркера",
+  "Outline px": "Обведення px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "Смуга навколо літер, що зберігає їх читабельними на щільному кресленні; 0: немає",
+  "Outline colour": "Колір обведення",
+  "Outline opacity %": "Непрозорість обведення %",
+  "Marker size ×": "Розмір маркера ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "Маркер (квадрат, трикутник, коло…) як частка його звичайних 10 px",
+  "Marker line px": "Лінія маркера px",
+  "Marker colour": "Колір маркера",
+  "green": "зелений",
+  "As before": "Як раніше",
+  "Sample": "Зразок",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Жалюзі (поворотні ламелі)",
   "Fixed louvre": "Нерухомі ламелі",

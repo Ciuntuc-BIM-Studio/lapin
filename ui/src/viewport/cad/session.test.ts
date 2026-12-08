@@ -3,10 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Vec2 } from '../../platform/module';
 
-const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), useSession: { getState: vi.fn(() => ({ nodes: new Map(), error: null })), setState: vi.fn() } }));
+const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: { getState: vi.fn(() => ({ nodes: new Map(), error: null })), setState: vi.fn() } }));
 vi.mock('../../engine/session', () => engine);
 
-import { cancel, feedPoint, startCommand, submit, useCad } from './session';
+import { cancel, feedPoint, HISTORY_LINES, startCommand, submit, useCad } from './session';
 import { useStandards } from '../../engine/unitsStore';
 import { useUi } from '../../app/store';
 
@@ -711,5 +711,74 @@ describe('ELLIPSE with dynamic input', () => {
     await feedPoint(P(0.3, 0));
     await feedPoint(P(0.1, 0.15));
     expect(ellipses()[0].ratio).toBeCloseTo(0.5);
+  });
+});
+
+describe('TEXT (in-app report #249)', () => {
+  const added = () => engine.execute.mock.calls.filter(([cmd]) => cmd === 'drafting.addText').map(([, a]) => a as Record<string, unknown>);
+
+  it('places a text at a point as before, and keeps a justification typed at its first prompt for the next one', async () => {
+    await startCommand('TEXT');
+    await feedPoint(P(1, 2));
+    await submit('Note');
+    expect(added()[0]).toEqual({ viewId: 'v', at: [1, 2], text: 'Note' });
+    await startCommand('TEXT');
+    await submit('MC');
+    expect(useCad.getState().step?.prompt).toContain('<MC, Standard>');
+    await feedPoint(P(0, 0));
+    await submit('Centred');
+    expect(added()[1]).toMatchObject({ at: [0, 0], text: 'Centred', anchor: 'middle-center' });
+    // J, then Right: the baseline's end on the point; kept for the next TEXT, as AutoCAD keeps it.
+    await startCommand('TEXT');
+    await submit('J');
+    await submit('right');
+    await feedPoint(P(3, 3));
+    await submit('End');
+    expect(added()[2]).toMatchObject({ align: 'right' });
+    expect(added()[2].anchor).toBeUndefined();
+    await startCommand('TEXT');
+    expect(useCad.getState().step?.prompt).toContain('<Right,');
+    await submit('L');
+  });
+
+  it('chooses a text style by its name (? lists them) and lays Align and Fit between two points', async () => {
+    engine.query.mockResolvedValue({ textStyles: [{ id: 'standard', name: 'Standard', height: 2.5 }, { id: 'big', name: 'Titles', height: 5 }] });
+    await startCommand('TEXT');
+    await submit('S');
+    await submit('?');
+    expect(useCad.getState().history.at(-1)).toContain('Titles (5 mm)');
+    await submit('titles');
+    expect(useCad.getState().step?.prompt).toContain('Titles>');
+    await submit('A');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(4, 0));
+    await submit('Along');
+    expect(added().at(-1)).toMatchObject({ at: [0, 0], to: [4, 0], between: 'align', textStyle: 'big', text: 'Along' });
+    await startCommand('TEXT');
+    await submit('F');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(4, 0));
+    await submit('3');
+    await submit('Fitted');
+    expect(added().at(-1)).toMatchObject({ to: [4, 0], between: 'fit', textHeight: 3 });
+    await startCommand('TEXT');
+    await submit('S');
+    await submit('Standard');
+    await submit('L');
+  });
+});
+
+describe('the prompt history (in-app report #248)', () => {
+  it('keeps each command, each prompt with what was typed or clicked, and what the commands answered', async () => {
+    await startCommand('LINE');
+    await submit('0,0');
+    await feedPoint(P(1, 0));
+    await submit('');
+    const h = useCad.getState().history;
+    expect(h[0]).toBe('> LINE');
+    expect(h[1]).toMatch(/^LINE: .+ 0,0$/);
+    expect(h[2]).toMatch(/^LINE: /);
+    expect(h.length).toBeGreaterThanOrEqual(4);
+    expect(HISTORY_LINES).toBeGreaterThanOrEqual(1000);
   });
 });

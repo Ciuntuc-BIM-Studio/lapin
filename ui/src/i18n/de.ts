@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Befehlsverlauf",
+  "Copy all": "Alles kopieren",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Noch nichts: Hier erscheinen die Befehle, ihre Eingabeaufforderungen und was eingegeben wurde.",
+  "The prompt history is on the clipboard.": "Der Befehlsverlauf ist in der Zwischenablage.",
+  "The clipboard could not be written: select the lines and copy them.": "Die Zwischenablage konnte nicht beschrieben werden: Zeilen markieren und kopieren.",
+  "Command line: Prompt history": "Befehlszeile: Befehlsverlauf",
+  "Snap markers": "Fangmarken",
+  "Text size px": "Textgröße px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "Die Buchstaben der Fangbeschriftung am Bildschirm; leer: wie bisher (10 px in Grundrissen, 11 in 3D)",
+  "as before": "wie bisher",
+  "as the marker": "wie die Marke",
+  "Outline px": "Kontur px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "Ein Band um die Buchstaben, das sie über einer dichten Zeichnung lesbar hält; 0: keines",
+  "Outline colour": "Konturfarbe",
+  "Outline opacity %": "Konturdeckkraft %",
+  "Marker size ×": "Markengröße ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "Die Marke (Quadrat, Dreieck, Kreis…) als Anteil ihrer üblichen 10 px",
+  "Marker line px": "Markenlinie px",
+  "Marker colour": "Markenfarbe",
+  "green": "grün",
+  "As before": "Wie bisher",
+  "Sample": "Beispiel",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lamellen (Jalousie)",
   "Fixed louvre": "Feste Lamellen",

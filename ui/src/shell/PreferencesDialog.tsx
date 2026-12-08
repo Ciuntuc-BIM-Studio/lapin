@@ -38,6 +38,7 @@ import { DEFAULT_RELAY } from '../engine/share';
 import { isDesktop } from '../engine/files';
 import { pickFolder } from '../modules/core/cde/cde';
 import { TempDimSettings } from '../viewport/TempDimSettings';
+import { SnapMarkerSettings } from './SnapMarkerSettings';
 import { firmFoldersAvailable, prefsStart, setFirmFolders, useFirmFiles } from '../modules/core/firmFolders';
 import { chosenRow, loadPythons, shortPath, sourceLabel, usePythons } from '../app/pythons';
 
@@ -332,6 +333,9 @@ export function PreferencesDialog() {
                 <dd><LengthField metres={p.snapDistance} min={0.001} testId="prefs-snap-distance" onCommit={(v) => { if (v != null && v > 0) setPrefs({ snapDistance: v }); }} /></dd>
               </dl>
               <p className="muted small">F3 turns snapping on and off; a right click on SNAP under the view opens this list. Divisions and Distance from an end are off until you tick them: they add points along every edge.</p>
+              {/* The markers' and their callouts' look (forum topic 403). */}
+              <h4>Snap markers</h4>
+              <SnapMarkerSettings />
               <h4>Cursor</h4>
               <label className="row small"><input type="checkbox" data-field="prefs-crosshair" checked={p.crosshair} onChange={(e) => setPrefs({ crosshair: e.target.checked })} /> Crosshair across the whole view (as in AutoCAD)</label>
               <label className="row small">The cursor while a tool is on <select value={p.toolCursor} data-field="prefs-tool-cursor" onChange={(e) => setPrefs({ toolCursor: e.target.value === 'thin' ? 'thin' : 'crosshair' })}>

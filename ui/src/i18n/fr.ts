@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Historique des commandes",
+  "Copy all": "Tout copier",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Rien pour l'instant : les commandes, leurs invites et ce qui a été tapé apparaissent ici.",
+  "The prompt history is on the clipboard.": "L'historique des commandes est dans le presse-papiers.",
+  "The clipboard could not be written: select the lines and copy them.": "Le presse-papiers n'a pas pu être écrit : sélectionnez les lignes et copiez-les.",
+  "Command line: Prompt history": "Ligne de commande : historique des commandes",
+  "Snap markers": "Marqueurs d’accrochage",
+  "Text size px": "Taille du texte px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "Les lettres de l’étiquette à l’écran ; vide : comme avant (10 px en plan, 11 en 3D)",
+  "as before": "comme avant",
+  "as the marker": "comme le marqueur",
+  "Outline px": "Contour px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "Une bande autour des lettres qui les garde lisibles sur un dessin chargé ; 0 : aucune",
+  "Outline colour": "Couleur du contour",
+  "Outline opacity %": "Opacité du contour %",
+  "Marker size ×": "Taille du marqueur ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "Le marqueur (carré, triangle, cercle…) en part de ses 10 px habituels",
+  "Marker line px": "Trait du marqueur px",
+  "Marker colour": "Couleur du marqueur",
+  "green": "vert",
+  "As before": "Comme avant",
+  "Sample": "Aperçu",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Jalousie (lames orientables)",
   "Fixed louvre": "Lames fixes",

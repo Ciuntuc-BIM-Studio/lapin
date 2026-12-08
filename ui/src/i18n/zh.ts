@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "命令历史",
+  "Copy all": "全部复制",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "暂无内容：命令、其提示和输入的内容会显示在这里。",
+  "The prompt history is on the clipboard.": "命令历史已复制到剪贴板。",
+  "The clipboard could not be written: select the lines and copy them.": "无法写入剪贴板：请选中各行后复制。",
+  "Command line: Prompt history": "命令行：命令历史",
+  "Snap markers": "捕捉标记",
+  "Text size px": "文字大小 px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "屏幕上标注的文字；留空：与以前相同（平面中 10 px，3D 中 11 px）",
+  "as before": "与以前相同",
+  "as the marker": "与标记相同",
+  "Outline px": "轮廓 px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "围绕文字的描边，使其在密集的图纸上仍清晰可读；0：无",
+  "Outline colour": "轮廓颜色",
+  "Outline opacity %": "轮廓不透明度 %",
+  "Marker size ×": "标记大小 ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "标记（方形、三角形、圆形…）相对于常规 10 px 的比例",
+  "Marker line px": "标记线宽 px",
+  "Marker colour": "标记颜色",
+  "green": "绿色",
+  "As before": "与以前相同",
+  "Sample": "示例",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "百叶（可调）",
   "Fixed louvre": "固定百叶",

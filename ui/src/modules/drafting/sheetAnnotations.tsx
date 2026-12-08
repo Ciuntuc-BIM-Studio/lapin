@@ -189,9 +189,9 @@ export function KeyFields({ node }: { node: NodeDto }) {
       </select></dd>
       {position}
       <dt title="Its length in metres of the model; empty: a round length about 80 mm long on paper">Length</dt>
-      <dd><NumberField value={num(node.props.length)} placeholder="auto" suffix="m" min={0.01} onCommit={(v) => set({ length: v && v > 0 ? v : null })} /></dd>
+      <dd><NumberField value={num(node.props.length)} blank placeholder="auto" suffix="m" min={0.01} onCommit={(v) => set({ length: v && v > 0 ? v : null })} /></dd>
       <dt>Divisions</dt>
-      <dd><NumberField value={num(node.props.divisions)} placeholder="auto" min={1} max={20} onCommit={(v) => set({ divisions: v ?? null })} /></dd>
+      <dd><NumberField value={num(node.props.divisions)} blank placeholder="auto" min={1} max={20} onCommit={(v) => set({ divisions: v ?? null })} /></dd>
       <dt title="On a sheet: its own scale when it follows no view; empty: the sheet's first view's">Scale 1:</dt>
       <dd><NumberField value={num(node.props.scale)} placeholder="by view" min={1} onCommit={(v) => set({ scale: v && v > 0 ? v : null })} /></dd>
     </dl>

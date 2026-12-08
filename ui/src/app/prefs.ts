@@ -11,6 +11,7 @@
 
 import { create } from 'zustand';
 import type { SnapMode } from '../viewport/cad/snaps';
+import { DEFAULT_SNAP_LOOK, readSnapLook, type SnapLook } from '../viewport/cad/snapLook';
 import { DIM_REFS, OPENING_DIM_REFS, type DimRef, type OpeningDimRef } from '../viewport/lineDims';
 import { DEFAULT_NAV_STYLE, NAV_STYLE_IDS, type NavStyleId } from './navStyle';
 
@@ -102,6 +103,8 @@ export interface Prefs {
   dynamicInput: boolean;
   /** Permanently show circle and arc centerpoints with snapping (forum topic 293); off shows them on hover/selection. */
   showArcCenters: boolean;
+  /** How the snap markers and their callouts look (forum topic 403): text size, colour, bold, outline, marker size and line. */
+  snapLook: SnapLook;
   /**
    * The drawing methods palette (forum topic 352, decision 1021): while a tool with geometry methods is on (a wall's Line or Arc
    * kinds, a floor's shapes, PLINE's), their icons float over the view. Shown or not; fixed where it was dragged (`methodPalettePos`,
@@ -191,6 +194,7 @@ export const DEFAULT_PREFS: Prefs = {
   toolCursor: 'crosshair',
   dynamicInput: true,
   showArcCenters: false,
+  snapLook: DEFAULT_SNAP_LOOK,
   methodPalette: true,
   methodPaletteFollow: false,
   methodPaletteFolded: false,
@@ -260,6 +264,7 @@ export function readPrefs(stored: unknown): Prefs {
     toolCursor: pick(o.toolCursor, ['crosshair', 'thin'] as const, d.toolCursor),
     dynamicInput: o.dynamicInput !== false,
     showArcCenters: o.showArcCenters === true,
+    snapLook: readSnapLook(o.snapLook),
     methodPalette: o.methodPalette !== false,
     methodPaletteFollow: o.methodPaletteFollow === true,
     methodPaletteFolded: o.methodPaletteFolded === true,

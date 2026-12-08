@@ -41,6 +41,32 @@ public static class Texts
     /// </summary>
     public static readonly string[] Anchors = ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"];
 
+    /// <summary>
+    /// A text laid between two points as AutoCAD's TEXT does (in-app report #249): turned along them, its baseline from the first.
+    /// <c>Align</c> (fit false): its height (paper mm) so that its widest line runs from one point to the other, its point the first.
+    /// <c>Fit</c>: the height given (none: its style's), its line centred between the two; a line longer than the two are apart is
+    /// made lower until it fits (Lapin's texts have no width factor to stretch them by, as AutoCAD's Fit does).
+    /// </summary>
+    public static (Vec2 At, double Angle, double Height, string? Align) Between(StyleBook book, string? textStyle, string body, double scale, Vec2 a, Vec2 b, bool fit, double? height)
+    {
+        var d = b - a;
+        var length = Math.Sqrt(d.X * d.X + d.Y * d.Y);
+        if (length < 1e-9) throw new CommandException("The two points are one: pick two points apart.");
+        var p = new JsonObject();
+        if (textStyle != null) p["textStyle"] = textStyle;
+        if (height is { } given) p["o.height"] = given;
+        var style = Standards.ResolveText(book, p);
+        var mm = scale / 1000;
+        var h = style.Height;
+        // The widest line at the style's height, in metres on the view.
+        var wide = body.Split('\n').Max(l => TextMeasure.Width(l.TrimEnd('\r'), h * mm, style.Font, style.Bold, style.Italic));
+        if (wide <= 0) throw new CommandException("A text cannot be empty.");
+        var angle = Math.Atan2(d.Y, d.X) * 180 / Math.PI;
+        if (!fit) return (a, angle, Math.Round(h * length / wide, 3), null);
+        if (wide > length) h = Math.Round(h * length / wide, 3);
+        return (a + d * 0.5, angle, h, "center");
+    }
+
     /// <summary>A text's own formatting, over its style's (GitHub issue 95): bold, italic, and the lines along its words.</summary>
     public static readonly string[] Decorations = ["underline", "overline", "strike"];
 

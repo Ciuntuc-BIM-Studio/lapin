@@ -53,6 +53,8 @@ import { StartScreen } from './shell/StartScreen';
 import { useHudFacts, ViewportHud } from './shell/ViewportHud';
 import { TabHoldList } from './viewport/TabHoldList';
 import { CadPrompt } from './viewport/cad/CommandLine';
+import { PromptHistory } from './viewport/cad/PromptHistory';
+import { applySnapLook } from './viewport/cad/snapLook';
 import { BusyOverlay } from './shell/BusyOverlay';
 import { CommandPalette } from './shell/CommandPalette';
 import { lazyPart } from './platform/lazyPart';
@@ -598,6 +600,7 @@ function Workspace() {
       <PartBoundary part="Missions" overlay><OnboardingMissions /></PartBoundary>
       <PartBoundary part="Radial menu" overlay><PieMenu /></PartBoundary>
       <PartBoundary part="Build replay" overlay><BuildReplay /></PartBoundary>
+      <PartBoundary part="Prompt history" overlay><PromptHistory /></PartBoundary>
       {backgrounds().map((B, i) => <B key={i} />)}
     </div>
   );
@@ -633,6 +636,9 @@ export function App() {
   const objectCursor = usePrefs((p) => p.objectCursor);
   const toolCursor = usePrefs((p) => p.toolCursor);
   useEffect(() => { document.documentElement.dataset.objectCursor = objectCursor; document.documentElement.dataset.toolCursor = toolCursor; }, [objectCursor, toolCursor]);
+  // The snap markers' look (Grid and snaps → Snap markers, forum topic 403): theme.css reads it off the page's root too.
+  const snapLook = usePrefs((p) => p.snapLook);
+  useEffect(() => applySnapLook(snapLook), [snapLook]);
   // The theme chosen is kept for the next start (a tester's report: dark came back light every time); a system choice follows the system.
   useEffect(() => { const p = usePrefs.getState(); if (p.theme !== 'system' && p.theme !== theme) setPrefs({ theme }); }, [theme]);
   const themeChoice = usePrefs((s) => s.theme);

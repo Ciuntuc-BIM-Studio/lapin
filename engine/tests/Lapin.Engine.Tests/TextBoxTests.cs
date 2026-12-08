@@ -37,6 +37,35 @@ public class TextBoxTests
         }).ToList();
 
     [Fact]
+    public void TEXT_s_align_and_fit_lay_a_text_between_two_points()
+    {
+        // In-app report #249: Align runs the text from one point to the other, its height worked out; Fit keeps the height given,
+        // centred between them, lower when it is longer than they are apart.
+        var f = F();
+        var view = "plan:" + f.Storey;
+        var aligned = Text(f, view, "Wall", 0, 0, new JsonObject { ["to"] = J(3, 3), ["between"] = "align" });
+        var e = f.Model.Get(aligned)!;
+        Assert.Equal(45, e.Num("angle"), 6);
+        var t = Drawn(f, view, "Wall").Single();
+        var h = (double)t["height"]!;
+        Assert.Equal(e.Num("textHeight"), h, 3);
+        // At 1:100 its printed width is the 4.243 m between the points.
+        var width = TextMeasure.Width("Wall", h * 0.1, (string?)t["font"] ?? "sans", t["bold"] is JsonValue b && (bool)b, false);
+        Assert.Equal(Math.Sqrt(18), width, 2);
+        Assert.Equal((0.0, 0.0), ((double)t["x"]!, (double)t["y"]!));
+
+        // Fit at 2 mm between points 10 m apart: 2 mm, centred on the middle; between points 0.2 m apart: lower, to fit.
+        var fitted = Text(f, view, "Door", 0, 5, new JsonObject { ["to"] = J(10, 5), ["between"] = "fit", ["textHeight"] = 2 });
+        Assert.Equal((2.0, "center", 0.0), (f.Model.Get(fitted)!.Num("textHeight"), f.Model.Get(fitted)!.Str("align"), f.Model.Get(fitted)!.Num("angle")));
+        var d = Drawn(f, view, "Door").Single();
+        Assert.Equal((5.0, "middle"), (Math.Round((double)d["x"]!, 6), (string)d["anchor"]!));
+        var tight = f.Model.Get(Text(f, view, "Window", 0, 8, new JsonObject { ["to"] = J(0.2, 8), ["between"] = "fit", ["textHeight"] = 2 }))!;
+        Assert.True(tight.Num("textHeight") < 2);
+        Assert.Equal(0.2, TextMeasure.Width("Window", tight.Num("textHeight") * 0.1), 2);
+        Assert.Throws<CommandException>(() => Text(f, view, "x", 1, 1, new JsonObject { ["to"] = J(1, 1), ["between"] = "align" }));
+    }
+
+    [Fact]
     public void A_text_s_anchor_puts_that_point_of_its_box_on_its_point()
     {
         var f = F();

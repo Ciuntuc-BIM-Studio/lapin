@@ -11,6 +11,29 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Komandų istorija",
+  "Copy all": "Kopijuoti viską",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Kol kas nieko: čia rodomos komandos, jų užklausos ir tai, kas įvesta.",
+  "The prompt history is on the clipboard.": "Komandų istorija nukopijuota į iškarpinę.",
+  "The clipboard could not be written: select the lines and copy them.": "Nepavyko įrašyti į iškarpinę: pažymėkite eilutes ir nukopijuokite jas.",
+  "Command line: Prompt history": "Komandų eilutė: komandų istorija",
+  "Snap markers": "Pritraukimo žymekliai",
+  "Text size px": "Teksto dydis px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "Užrašo raidės ekrane; tuščia: kaip anksčiau (10 px planuose, 11 – 3D)",
+  "as before": "kaip anksčiau",
+  "as the marker": "kaip žymeklis",
+  "Outline px": "Kontūras px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "Juosta aplink raides, kad jos būtų įskaitomos tankiame brėžinyje; 0: nėra",
+  "Outline colour": "Kontūro spalva",
+  "Outline opacity %": "Kontūro nepermatomumas %",
+  "Marker size ×": "Žymeklio dydis ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "Žymeklis (kvadratas, trikampis, apskritimas…) kaip įprastų 10 px dalis",
+  "Marker line px": "Žymeklio linija px",
+  "Marker colour": "Žymeklio spalva",
+  "green": "žalia",
+  "As before": "Kaip anksčiau",
+  "Sample": "Pavyzdys",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Žaliuzės (pasukamos lamelės)",
   "Fixed louvre": "Nejudamos lamelės",

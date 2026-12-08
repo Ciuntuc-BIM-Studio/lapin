@@ -8,6 +8,10 @@ summary: Type commands as in CAD, snap to points, move and copy, draw lines, and
 
 Type a tool's letters anywhere in the window, then press <kbd>Enter</kbd>. For example, type <kbd>WA</kbd> for a wall, <kbd>CO</kbd> to copy, <kbd>M</kbd> to move, or <kbd>L</kbd> for a line. The command line at the bottom shows what the tool needs next. You can click a point or type a length, an angle or coordinates.
 
+**Prompt history (F2).** <kbd>F2</kbd> opens a window with the command line's whole history, as AutoCAD's and BricsCAD's: each command started, each prompt with what you typed or that you clicked, and what the command answered. Select lines with the mouse and copy them, or copy it all with the button at its top; <kbd>F2</kbd> again, <kbd>Esc</kbd> or its × closes it. The key can be changed in the shortcuts (**Command line: Prompt history**). The line under the view still shows the last two lines.
+
+![The prompt history (F2): the commands, their prompts and what was typed or clicked](shots/prompt-history.webp)
+
 Typed coordinates are in the project's unit, as the lengths beside the cursor are: in a project in millimetres, `@4000,4000` after the first corner of a rectangle makes it 4 m by 4 m, and `4000<90` is 4 m straight up.
 
 ![Copying a wall: after the base point, the command line and the live input show the length and angle to the mouse](shots/command-line.webp)
@@ -268,6 +272,15 @@ A shape with a fill covers what lies under it, its outline included: a solid fil
 ## Annotating
 
 The **Annotate** tab has the dimensions, text, grid axes, levels and tags. A dimension reads the model, so it updates when a wall moves. How text, dimensions, axes and tags look is set in **Manage → Drafting standards**.
+
+**TEXT on the command line.** `TEXT` (or `T`, `DT`) asks for the start point and then the words, as before; at its first prompt it also takes, as AutoCAD's does:
+
+- **J** (Justify), or the justification typed straight away: **L**eft, **C**enter and **R**ight put the point at the start, middle or end of the first line's baseline; **M**iddle and **TL**, **TC**, **TR**, **ML**, **MC**, **MR**, **BL**, **BC**, **BR** put that point of the text's box on it (the text's **Anchor** in its properties).
+- **S** (Style): a text style of the project by its name; **?** lists them.
+- **A** (Align): two points on the baseline; the text runs from the first to the second, turned along them, its height made to fit.
+- **F** (Fit): two points and a height on paper (<kbd>Enter</kbd>: the style's); the text is turned along them and centred between them, made lower if it is longer than they are apart (Lapin's texts have no width factor to stretch them).
+
+The justification and the style stay for the next TEXT, and the prompt shows them.
 
 **A text's properties.** Select a text to change it in the properties panel: its **Text**, its **Text style** (the project's text styles by name, from **Manage → Drafting standards → Text**; **default** is the Standard one), its **Alignment** (**Left**, **Centre** or **Right**), its **Angle** and its **Width**. Without a width, the text's point is where its lines start, their middle or their end, by its alignment; with a width, the lines wrap at it and are aligned in that box, which stays where you drew it (a **Text box** has its width from the start). Empty the width to stop wrapping. A leader note's **Leader** can be taken off there too (**remove**). With several texts selected, the style, alignment, angle and width go to all of them. Each change is one step to undo, and sheets, the PDF and the DXF print the text as you see it.
 

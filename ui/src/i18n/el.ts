@@ -1,6 +1,29 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Prompt history (F2) and the snap markers' look (in-app report #248, forum topic 403).
+  "Prompt history": "Ιστορικό εντολών",
+  "Copy all": "Αντιγραφή όλων",
+  "Nothing yet: the commands, their prompts and what was typed appear here.": "Τίποτα ακόμη: εδώ εμφανίζονται οι εντολές, οι ερωτήσεις τους και ό,τι πληκτρολογήθηκε.",
+  "The prompt history is on the clipboard.": "Το ιστορικό εντολών είναι στο πρόχειρο.",
+  "The clipboard could not be written: select the lines and copy them.": "Δεν ήταν δυνατή η εγγραφή στο πρόχειρο: επιλέξτε τις γραμμές και αντιγράψτε τες.",
+  "Command line: Prompt history": "Γραμμή εντολών: ιστορικό εντολών",
+  "Snap markers": "Δείκτες έλξης",
+  "Text size px": "Μέγεθος κειμένου px",
+  "The callout's letters on the screen; empty: as before (10 px in plans, 11 in 3D)": "Τα γράμματα της ετικέτας στην οθόνη· κενό: όπως πριν (10 px σε κατόψεις, 11 σε 3D)",
+  "as before": "όπως πριν",
+  "as the marker": "όπως ο δείκτης",
+  "Outline px": "Περίγραμμα px",
+  "A band round the letters that keeps them readable over a busy drawing; 0: none": "Μια ζώνη γύρω από τα γράμματα που τα κρατά ευανάγνωστα πάνω σε πυκνό σχέδιο· 0: καμία",
+  "Outline colour": "Χρώμα περιγράμματος",
+  "Outline opacity %": "Αδιαφάνεια περιγράμματος %",
+  "Marker size ×": "Μέγεθος δείκτη ×",
+  "The marker (square, triangle, circle…) as a share of its usual 10 px": "Ο δείκτης (τετράγωνο, τρίγωνο, κύκλος…) ως μέρος των συνηθισμένων 10 px",
+  "Marker line px": "Γραμμή δείκτη px",
+  "Marker colour": "Χρώμα δείκτη",
+  "green": "πράσινο",
+  "As before": "Όπως πριν",
+  "Sample": "Δείγμα",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Περσίδα (ζαλουζί)",
   "Fixed louvre": "Σταθερή περσίδα",

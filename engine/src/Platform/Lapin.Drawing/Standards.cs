@@ -412,7 +412,7 @@ public static class Standards
     public const string NewProjectOpeningHeight = "number";
     /// <summary>A dimension's unit: metric, or feet and inches / inches (fractions of an inch).</summary>
     /// <summary>A dimension style's units: "project" is the project's, whatever they are.</summary>
-    public static readonly string[] Units = ["project", "m", "cm", "mm", "ft-in", "in"];
+    public static readonly string[] Units = ["project", "mm", "cm", "dm", "m", "ft-in", "in"];
     /// <summary>The unit the interface shows and takes lengths in (the project's).</summary>
     public static readonly string[] ProjectUnits = ["mm", "cm", "m", "ft-in", "in"];
     /// <summary>How a drawing's lines end and meet on screen and on paper: round, or square (projecting caps, mitred corners).</summary>
@@ -606,7 +606,7 @@ public static class Standards
     /// <summary>How a marker's texts lie to its line: across it (along the wall), or along it.</summary>
     public static readonly string[] TagOrientations = ["across", "along"];
     /// <summary>The unit a tag writes sizes in.</summary>
-    public static readonly string[] TagUnits = ["cm", "mm", "m", "ft-in", "in", "project"];
+    public static readonly string[] TagUnits = ["mm", "cm", "dm", "m", "ft-in", "in", "project"];
 
     /// <summary>A room's stamp in plan (shape "room"): its name, number and net area, one line each; what a project without a room tag type uses.</summary>
     public static readonly TagType DefaultRoomTag = new("room", "Room stamp", "{name}|{number}|{area}", ["IfcSpace"], "room");
@@ -832,8 +832,8 @@ public static class Standards
         return p["o.lineColor"] is JsonValue c && c.TryGetValue<string>(out var color) ? s with { Color = color } : s;
     }
 
-    /// <summary>The decimals a unit is usually written with: none in millimetres, one in centimetres, two in metres; 1/16" in imperial.</summary>
-    public static int UsualPrecision(string unit) => unit switch { "mm" => 0, "cm" => 1, _ => 2 };
+    /// <summary>The decimals a unit is usually written with: none in millimetres, one in centimetres and decimetres, two in metres; 1/16" in imperial.</summary>
+    public static int UsualPrecision(string unit) => unit switch { "mm" => 0, "cm" or "dm" => 1, _ => 2 };
 
     /// <summary>
     /// A length (metres) in a dimension style's unit and precision (below 0: the unit's usual); with
@@ -844,7 +844,7 @@ public static class Standards
     {
         if (precision < 0) precision = UsualPrecision(unit);
         if (unit is "ft-in" or "in") return FormatImperial(metres, unit == "ft-in", precision);
-        var factor = unit == "mm" ? 1000 : unit == "cm" ? 100 : 1;
+        var factor = unit switch { "mm" => 1000, "cm" => 100, "dm" => 10, _ => 1 };
         var text = FormatFixed(metres * factor, precision);
         return suppressZeros ? TrimZeros(text) : text;
     }

@@ -430,6 +430,8 @@ A marker's texts (**Text (outside)**, **Inside**) read these sizes of the door o
 - `{sill}`: the sill over what it is measured from; `{sillFinished}`: over the wall's finished floor, whatever the sill is measured from.
 - `{frameWidth}`, `{frameDepth}`: the frame's face width (what each jamb and the head take off the opening) and its depth across the wall. Frameless glass has no face (0) and is as deep as its glass. A formula takes the frame off a size: `{= openingHeight - frameWidth}` writes 2040 for a 2100 door with a 60 mm frame.
 
+The tag type's **Unit** is **mm**, **cm**, **dm**, **m**, **ft-in**, **in** or **as the project**. Decimetres write the sizes as Nordic drawings give them: a 900 × 2100 door is *9×21*, a 1000 × 1300 window *10×13*. Each window's own sill goes in the same text: an **Inside** of `W{width}×{height}/{sillFinished}` in decimetres writes *W10×13/8* for a window whose sill is 800 mm over the finished floor, and each window of the type writes its own sill.
+
 A symbol drawn as the marker reads them too. Tag rules read them in metres (`clearWidth < 0.8`). Elsewhere (box tags, labels, schedules, formulas) `clearWidth`, `clearHeight`, `openingWidth`, `openingHeight`, `sillFinished`, `frameWidth` and `frameDepth` are worked-out fields in millimetres, listed in the field pickers.
 
 ### Built-in markers and the bubble layout
