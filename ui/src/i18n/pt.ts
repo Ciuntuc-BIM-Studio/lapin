@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "As sans, serif ou mono do Lapin (todas impressas em Lapin Sans) ou o nome de uma fonte instalada neste computador, incorporada no PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Fonte: sans, serif e mono são próprias do Lapin (todas impressas em Lapin Sans). Escreva ou escolha uma fonte instalada neste computador para a usar no ecrã, no PDF (só as letras usadas são incorporadas) e no DXF (o seu nome). Uma fonte que não está neste computador, ou cuja licença não permite incorporá-la, é impressa em Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Esta fonte não está instalada neste computador: os textos são impressos aqui em Lapin Sans. Instale-a ou escolha outra.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "A licença desta fonte não permite incorporá-la num PDF: os textos são impressos em Lapin Sans.",
+  "not embeddable": "não incorporável",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Basculante de lâminas (veneziana)",
   "Fixed louvre": "Lâminas fixas",

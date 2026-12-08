@@ -1,6 +1,12 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "Οι sans, serif ή mono του Lapin (όλες τυπώνονται σε Lapin Sans) ή το όνομα μιας γραμματοσειράς εγκατεστημένης σε αυτόν τον υπολογιστή, ενσωματωμένης στο PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Γραμματοσειρά: οι sans, serif και mono είναι του ίδιου του Lapin (όλες τυπώνονται σε Lapin Sans). Πληκτρολογήστε ή επιλέξτε μια γραμματοσειρά εγκατεστημένη σε αυτόν τον υπολογιστή για να τη χρησιμοποιήσετε στην οθόνη, στο PDF (ενσωματώνονται μόνο οι χαρακτήρες που χρησιμοποιούνται) και στο DXF (το όνομά της). Μια γραμματοσειρά που δεν υπάρχει σε αυτόν τον υπολογιστή ή της οποίας η άδεια δεν επιτρέπει την ενσωμάτωση τυπώνεται σε Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Αυτή η γραμματοσειρά δεν είναι εγκατεστημένη σε αυτόν τον υπολογιστή: τα κείμενα τυπώνονται εδώ σε Lapin Sans. Εγκαταστήστε την ή επιλέξτε άλλη.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "Η άδεια αυτής της γραμματοσειράς δεν επιτρέπει την ενσωμάτωσή της σε PDF: τα κείμενα τυπώνονται σε Lapin Sans.",
+  "not embeddable": "δεν ενσωματώνεται",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Περσίδα (ζαλουζί)",
   "Fixed louvre": "Σταθερή περσίδα",

@@ -1,6 +1,12 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "sans, serif หรือ mono ของ Lapin (ทั้งหมดพิมพ์เป็น Lapin Sans) หรือชื่อแบบอักษรที่ติดตั้งในคอมพิวเตอร์เครื่องนี้ ฝังใน PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "แบบอักษร: sans, serif และ mono เป็นของ Lapin เอง (ทั้งหมดพิมพ์เป็น Lapin Sans) พิมพ์หรือเลือกแบบอักษรที่ติดตั้งในคอมพิวเตอร์เครื่องนี้เพื่อใช้บนหน้าจอ ใน PDF (ฝังเฉพาะตัวอักษรที่ใช้) และใน DXF (ชื่อของแบบอักษร) แบบอักษรที่ไม่มีในคอมพิวเตอร์เครื่องนี้ หรือที่สัญญาอนุญาตไม่อนุญาตให้ฝัง จะพิมพ์เป็น Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "แบบอักษรนี้ไม่ได้ติดตั้งในคอมพิวเตอร์เครื่องนี้: ข้อความจะพิมพ์เป็น Lapin Sans ที่นี่ ติดตั้งแบบอักษรนี้ หรือเลือกแบบอื่น.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "สัญญาอนุญาตของแบบอักษรนี้ไม่อนุญาตให้ฝังใน PDF: ข้อความจะพิมพ์เป็น Lapin Sans.",
+  "not embeddable": "ฝังไม่ได้",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "บานเกล็ด (ปรับได้)",
   "Fixed louvre": "บานเกล็ดติดตาย",

@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "Czcionki sans, serif lub mono Lapina (wszystkie drukowane jako Lapin Sans) albo nazwa czcionki zainstalowanej na tym komputerze, osadzonej w PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Czcionka: sans, serif i mono są własnymi czcionkami Lapina (wszystkie drukowane jako Lapin Sans). Wpisz lub wybierz czcionkę zainstalowaną na tym komputerze, aby używać jej na ekranie, w PDF (osadzane są tylko użyte znaki) i w DXF (jej nazwa). Czcionka, której nie ma na tym komputerze lub której licencja nie pozwala na osadzanie, drukuje się jako Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Ta czcionka nie jest zainstalowana na tym komputerze: teksty drukują się tutaj jako Lapin Sans. Zainstaluj ją lub wybierz inną.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "Licencja tej czcionki nie pozwala na osadzenie jej w PDF: teksty drukują się jako Lapin Sans.",
+  "not embeddable": "nie do osadzenia",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Żaluzja (lamele obrotowe)",
   "Fixed louvre": "Lamele stałe",

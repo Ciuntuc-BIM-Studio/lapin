@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "Шрифти sans, serif або mono Lapin (усі друкуються як Lapin Sans) або назва шрифту, встановленого на цьому комп'ютері, вбудованого в PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Шрифт: sans, serif і mono — власні шрифти Lapin (усі друкуються як Lapin Sans). Введіть або виберіть шрифт, встановлений на цьому комп'ютері, щоб використовувати його на екрані, у PDF (вбудовуються лише використані символи) і в DXF (його назва). Шрифт, якого немає на цьому комп'ютері або ліцензія якого не дозволяє вбудовування, друкується як Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Цей шрифт не встановлено на цьому комп'ютері: тексти тут друкуються як Lapin Sans. Встановіть його або виберіть інший.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "Ліцензія цього шрифту не дозволяє вбудовувати його в PDF: тексти друкуються як Lapin Sans.",
+  "not embeddable": "не вбудовується",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Жалюзі (поворотні ламелі)",
   "Fixed louvre": "Нерухомі ламелі",

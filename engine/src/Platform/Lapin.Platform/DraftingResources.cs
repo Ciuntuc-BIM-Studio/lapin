@@ -870,6 +870,22 @@ public static class DraftingResources
             return null;
         });
 
+        // The fonts a text style may name (decision 1601): the families installed on this computer, whether their licence lets a
+        // PDF embed them, and what becomes of each font the project's text styles name here (installed, restricted, missing:
+        // the last two print in Lapin Sans).
+        r.Query("standards.fonts", (q, _) =>
+        {
+            var used = Book(q.Model).TextStyles.Select(t => t.Font).Where(f => !Lapin.Drawing.Fonts.InstalledFonts.IsBuiltin(f)).Distinct(StringComparer.OrdinalIgnoreCase);
+            return new JsonObject
+            {
+                ["installed"] = new JsonArray([.. Lapin.Drawing.Fonts.InstalledFonts.Families().Select(f => (JsonNode)new JsonObject
+                {
+                    ["family"] = f.Family, ["embeddable"] = f.Embeddable, ["styles"] = new JsonArray([.. f.Styles.Select(s => (JsonNode)s)]),
+                })]),
+                ["used"] = new JsonArray([.. used.Select(f => (JsonNode)new JsonObject { ["family"] = f, ["status"] = Lapin.Drawing.Fonts.InstalledFonts.Status(f) })]),
+            };
+        });
+
         // The ready-made door and window markers after national conventions (forum topic 205) a project may add to its tag types.
         r.Query("standards.tagPresets", (q, _) => new JsonArray([.. Standards.TagTypePresets.Select(t =>
         {

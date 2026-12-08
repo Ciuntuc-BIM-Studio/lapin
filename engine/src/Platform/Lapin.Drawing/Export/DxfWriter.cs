@@ -534,12 +534,12 @@ public sealed class DxfWriter(double patternScale)
     }
 
     /// <summary>A text: its height in drawing units, its rotation (°), aligned left, centre or right; slanted (°, italic) when asked.</summary>
-    public void Text(Vec2 at, string value, double height, string layer, double rotation = 0, string align = "left", string? color = null, double oblique = 0)
+    public void Text(Vec2 at, string value, double height, string layer, double rotation = 0, string align = "left", string? color = null, double oblique = 0, string? font = null)
     {
         var clean = Cp1252(value.Replace("\r", " ").Replace("\n", " ").Trim());
         if (clean.Length == 0 || !(height > 0)) return;
         Head("TEXT", layer, color);
-        Target.AddRange(["100", "AcDbText", "10", Fmt(at.X), "20", Fmt(at.Y), "30", "0", "40", Fmt(height), "1", clean, "50", Fmt(rotation), "7", "Standard"]);
+        Target.AddRange(["100", "AcDbText", "10", Fmt(at.X), "20", Fmt(at.Y), "30", "0", "40", Fmt(height), "1", clean, "50", Fmt(rotation), "7", StyleOf(font)]);
         if (oblique != 0) Target.AddRange(["51", Fmt(oblique)]);
         var h = align == "center" ? 1 : align == "right" ? 2 : 0;
         if (h != 0) Target.AddRange(["72", h.ToString(CultureInfo.InvariantCulture), "11", Fmt(at.X), "21", Fmt(at.Y), "31", "0"]);
@@ -552,12 +552,13 @@ public sealed class DxfWriter(double patternScale)
     /// the text (<paramref name="attach"/>: 1 top left … 9 bottom right), its direction (°), bold or italic. Line spacing is
     /// exact, as the drawing's (<see cref="TextMeasure.LinePitch"/> heights; MTEXT's own is 5/3 of the height at factor 1).
     /// </summary>
-    public void MText(Vec2 at, IReadOnlyList<string> lines, double height, double width, int attach, string layer, double rotation = 0, string? color = null, bool bold = false, bool italic = false)
+    public void MText(Vec2 at, IReadOnlyList<string> lines, double height, double width, int attach, string layer, double rotation = 0, string? color = null, bool bold = false, bool italic = false, string? font = null)
     {
+        var style = StyleOf(font);
         if (lines.Count == 0 || !(height > 0)) return;
         static string Escape(string l) => l.Replace("\\", "\\\\").Replace("{", "\\{").Replace("}", "\\}").Replace("\r", "");
         var body = string.Join("\\P", lines.Select(l => Cp1252(Escape(l))));
-        if (bold || italic) body = $"{{\\fArial|b{(bold ? 1 : 0)}|i{(italic ? 1 : 0)}|c0|p34;{body}}}";
+        if (bold || italic) body = $"{{\\f{(style == "Standard" ? "Arial" : _styles[style].Family)}|b{(bold ? 1 : 0)}|i{(italic ? 1 : 0)}|c0|p34;{body}}}";
         if (body.Length == 0) return;
         var rad = rotation * Math.PI / 180;
         Head("MTEXT", layer, color);
@@ -566,7 +567,7 @@ public sealed class DxfWriter(double patternScale)
         // A value longer than 250 characters in pieces of 250 (group 3), the rest last (group 1).
         var k = 0;
         for (; body.Length - k > 250; k += 250) Target.AddRange(["3", body.Substring(k, 250)]);
-        Target.AddRange(["1", body[k..], "7", "Standard", "11", Fmt(Math.Cos(rad)), "21", Fmt(Math.Sin(rad)), "31", "0",
+        Target.AddRange(["1", body[k..], "7", style, "11", Fmt(Math.Cos(rad)), "21", Fmt(Math.Sin(rad)), "31", "0",
             "73", "2", "44", Fmt(TextMeasure.LinePitch * 3 / 5)]);
     }
 
@@ -623,6 +624,34 @@ public sealed class DxfWriter(double patternScale)
         return new StreamReader(s).ReadToEnd().ReplaceLineEndings("\n");
     }
 
+    /// <summary>The text styles of installed fonts the texts named (decision 1601), by style name: the family and its file.</summary>
+    readonly Dictionary<string, (string Family, string File)> _styles = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The text style a text in this font is written with: Standard (txt) for Lapin's own fonts, as always; an installed font's
+    /// family names a STYLE of its own (decision 1601) whose font file is the face's file name (the family's with ".ttf" when
+    /// the font is not on this computer), with AutoCAD's ACAD XDATA naming the family, so a CAD program finds the same font.
+    /// </summary>
+    string StyleOf(string? font)
+    {
+        if (Fonts.InstalledFonts.IsBuiltin(font)) return "Standard";
+        var name = Safe(font!.Trim());
+        if (name.Length == 0 || name.Equals("Standard", StringComparison.OrdinalIgnoreCase)) return "Standard";
+        if (!_styles.ContainsKey(name))
+            _styles[name] = (font.Trim(), Fonts.InstalledFonts.Resolve(font, false, false) is { } f ? Path.GetFileName(f.Face.Path) : font.Trim() + ".ttf");
+        return name;
+    }
+
+    List<string> StyleRecords()
+    {
+        var o = new List<string>();
+        foreach (var (name, (family, file)) in _styles)
+            o.AddRange(["0", "STYLE", "5", Next(), "330", "5", "100", "AcDbSymbolTableRecord", "100", "AcDbTextStyleTableRecord",
+                "2", name, "70", "0", "40", "0.0", "41", "1.0", "50", "0.0", "71", "0", "42", "2.5", "3", Cp1252(file), "4", "",
+                "1001", "ACAD", "1000", Cp1252(family), "1071", "34"]);
+        return o;
+    }
+
     /// <summary>The layers the skeleton has already.</summary>
     static readonly string[] SkeletonLayers = ["0", "Defpoints"];
     const int SkeletonLineTypes = 3;
@@ -636,6 +665,7 @@ public sealed class DxfWriter(double patternScale)
         Flush();
         var lt = LineTypes();
         var layers = LayerTableRecords();
+        var styles = StyleRecords();
         var layerCount = SkeletonLayers.Length + _layers.Keys.Count(n => !SkeletonLayers.Contains(n, StringComparer.OrdinalIgnoreCase));
         static string Pairs(List<string> l) => string.Concat(l.Select((v, i) => (i % 2 == 0 ? v.PadLeft(3) : v) + "\n"));
         var text = Skeleton();
@@ -644,6 +674,13 @@ public sealed class DxfWriter(double patternScale)
         if (Units != 4) text = text.Replace("$INSUNITS\n 70\n4\n", $"$INSUNITS\n 70\n{Units.ToString(CultureInfo.InvariantCulture)}\n");
         text = text.Replace("{{BLOCKRECORDS}}\n", Pairs(_blockRecords)).Replace("{{BLOCKS}}\n", Pairs(_blocks))
             .Replace("{{BLOCKRECORDCOUNT}}", (2 + _blockCount).ToString(CultureInfo.InvariantCulture));
+        // The installed fonts' text styles after Standard (decision 1601).
+        if (styles.Count > 0)
+        {
+            const string styleHead = "STYLE\n  5\n5\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n", styleTail = "  3\ntxt\n  4\n\n  0\nENDTAB\n";
+            text = text.Replace(styleHead, styleHead[..^2] + (1 + _styles.Count).ToString(CultureInfo.InvariantCulture) + "\n")
+                .Replace(styleTail, "  3\ntxt\n  4\n\n" + Pairs(styles) + "  0\nENDTAB\n");
+        }
         text = text.Replace("{{LTYPES}}\n", Pairs(lt)).Replace("{{LAYERS}}\n", Pairs(layers)).Replace("{{ENTITIES}}\n", Pairs(_out)).Replace("{{HANDSEED}}", _handle.ToString("X"))
             .Replace("{{LTYPECOUNT}}", (SkeletonLineTypes + _lineTypes.Count).ToString(CultureInfo.InvariantCulture)).Replace("{{LAYERCOUNT}}", layerCount.ToString(CultureInfo.InvariantCulture));
         // Lapin's application registered when an entity carries its XDATA (decision 1513): one more APPID record after the skeleton's.
@@ -756,13 +793,13 @@ public sealed class DxfWriter(double patternScale)
                         top += new Vec2(-Math.Sin(r), Math.Cos(r)) * t.Height;
                         var column = align0 switch { "center" => 2, "right" => 3, _ => 1 };
                         w.MText(top, para.Lines, t.Height, para.WidthInHeights * t.Height * 1.1, column, t.Layer is { Length: > 0 } pl ? L(pl, pen, pen.Stroke ?? "#000000", 0.18, null, pen.Layer) : layer,
-                            t.Angle, pen.Stroke, para.Bold, para.Italic);
+                            t.Angle, pen.Stroke, para.Bold, para.Italic, t.Font);
                         continue;
                     }
                     var (at, align) = Placed(t);
                     // A text with a layer of its own (a room stamp's line, report #215) goes there; the others to TEXT, as always.
                     var own = t.Layer is { Length: > 0 } tl ? L(tl, pen, pen.Stroke ?? "#000000", 0.18, null, pen.Layer) : layer;
-                    w.Text(at, t.Text, t.Height, own, t.Angle, align, pen.Stroke, t.Italic ? 12 : 0);
+                    w.Text(at, t.Text, t.Height, own, t.Angle, align, pen.Stroke, t.Italic ? 12 : 0, t.Font);
                 }
             }
         }

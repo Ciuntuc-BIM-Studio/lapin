@@ -289,7 +289,8 @@ public sealed record PenText(Vec2 At, string Text, double Height, double Angle =
         var o = new JsonObject
         {
             ["x"] = Math.Round(At.X, 5), ["y"] = Math.Round(At.Y, 5), ["text"] = Text, ["height"] = Height, ["angle"] = Math.Round(Angle, 3),
-            ["anchor"] = Anchor, ["baseline"] = Baseline, ["bold"] = Bold, ["font"] = Font,
+            // The font it prints in (decision 1601): an installed font missing here, or one its licence keeps out of a PDF, is Lapin Sans on screen too.
+            ["anchor"] = Anchor, ["baseline"] = Baseline, ["bold"] = Bold, ["font"] = Fonts.InstalledFonts.Printed(Font, Bold, Italic),
         };
         if (Italic) o["italic"] = true;
         return o;

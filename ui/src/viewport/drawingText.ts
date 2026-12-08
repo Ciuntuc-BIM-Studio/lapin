@@ -11,8 +11,19 @@ export const CAP_HEIGHT = 0.718;
 /** A text's font size from its height (cap height), in the height's unit. */
 export const fontSizeOf = (height: number) => height / CAP_HEIGHT;
 
-/** The font family a drawing's text prints in: Times for "times", Helvetica (Arial where it is missing) for the rest. */
-export const drawingFontFamily = (font?: string | null) => (font === 'times' ? '"Times New Roman", Times, serif' : 'Helvetica, Arial, sans-serif');
+/** Lapin's own fonts: "times" prints in Times, the others (sans, serif, mono) in Helvetica. */
+const BUILTIN = new Set(['', 'sans', 'serif', 'mono', 'times']);
+
+/** Whether a text style's font is one of Lapin's own (else an installed font named, decision 1601). */
+export const isBuiltinFont = (font?: string | null) => BUILTIN.has(font ?? '');
+
+/**
+ * The font family a drawing's text prints in: Times for "times", Helvetica (Arial where it is missing) for Lapin's other
+ * fonts, and an installed font by its name (decision 1601) before Helvetica. The engine sends "sans" for a font it cannot
+ * print (missing here, or its licence keeps it out of a PDF), so the screen shows what the PDF prints.
+ */
+export const drawingFontFamily = (font?: string | null) =>
+  font === 'times' ? '"Times New Roman", Times, serif' : isBuiltinFont(font) ? 'Helvetica, Arial, sans-serif' : `"${font!.replace(/["\\]/g, '')}", Helvetica, Arial, sans-serif`;
 
 /**
  * How far below its point a text centred on it (baseline "middle") stands its baseline, in the height's unit: half its cap

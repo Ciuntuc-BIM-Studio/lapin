@@ -10,6 +10,9 @@ namespace Lapin.Drawing;
 /// the height over Helvetica's cap height (0.718 em), for both its fonts. "times" prints in Times; every other font ("sans",
 /// "serif", "mono") in Helvetica, as the PDF and the SVG print them. Italic is the upright slanted, so it has the upright's
 /// widths. Everything that sizes a box, a column or a wrap around a text, and the PDF's centred and end-anchored texts, use it.
+/// A font installed on the computer that a style names (decision 1601) is measured by its own advances, in the face nearest the
+/// text's weight and slant; a letter it lacks, and every letter of a font missing here, by Helvetica's widths, as the PDF prints
+/// them in Lapin Sans. Its height is its cap height too, at the same ratio (the font size is the height over 0.718).
 /// </summary>
 public static class TextMeasure
 {
@@ -23,12 +26,14 @@ public static class TextMeasure
     public static bool IsTimes(string? font) => font == "times";
 
     /// <summary>A text's advance in em of its font (one line; a newline measures nothing).</summary>
-    public static double Em(string s, string? font = null, bool bold = false)
+    public static double Em(string s, string? font = null, bool bold = false, bool italic = false)
     {
         var times = IsTimes(font);
+        var own = Fonts.InstalledFonts.Resolve(font, bold, italic);
         var w = 0.0;
         foreach (var ch in s)
         {
+            if (own != null && own.Glyph(ch) is var gid && gid > 0) { w += own.Advance(gid) / 1000.0; continue; }
             if (PdfWriter.GreekWidth(ch) is { } g) { w += g; continue; }
             w += (times ? TimesMetrics.Width(ch, bold) : HelveticaMetrics.Width(ch, bold)) / 1000.0;
         }
@@ -36,7 +41,7 @@ public static class TextMeasure
     }
 
     /// <summary>A line's width at cap height <paramref name="h"/>, in h's unit.</summary>
-    public static double Width(string s, double h, string? font = null, bool bold = false, bool italic = false) => Em(s, font, bold) * h / CapHeight;
+    public static double Width(string s, double h, string? font = null, bool bold = false, bool italic = false) => Em(s, font, bold, italic) * h / CapHeight;
 
     /// <summary>The widest of a text's lines (split on its newlines) at cap height <paramref name="h"/>.</summary>
     public static double Widest(string text, double h, string? font = null, bool bold = false, bool italic = false) =>

@@ -23,6 +23,11 @@ describe('a drawing text on screen as the PDF prints it', () => {
     expect(drawingFontFamily('times')).toMatch(/Times/);
   });
 
+  it('draws an installed font by its name before Helvetica (decision 1601)', () => {
+    expect(drawingFontFamily('Inter')).toBe('"Inter", Helvetica, Arial, sans-serif');
+    expect(drawingFontFamily('My "Font"')).toBe('"My Font", Helvetica, Arial, sans-serif');
+  });
+
   it('centres a text on its point by its capitals: the baseline half its height lower', () => {
     expect(middleDrop(2.5, 'middle')).toBeCloseTo(1.25);
     expect(middleDrop(2.5, 'bottom')).toBe(0);

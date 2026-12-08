@@ -1,6 +1,12 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "Fonturile sans, serif sau mono ale Lapin (toate se tipăresc în Lapin Sans) sau numele unui font instalat pe acest calculator, înglobat în PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Font: sans, serif și mono sunt ale Lapin (toate se tipăresc în Lapin Sans). Scrie sau alege un font instalat pe acest calculator pentru a-l folosi pe ecran, în PDF (se înglobează doar literele folosite) și în DXF (numele lui). Un font care nu este pe acest calculator sau a cărui licență nu permite înglobarea se tipărește în Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Acest font nu este instalat pe acest calculator: textele se tipăresc aici în Lapin Sans. Instalează-l sau alege altul.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "Licența acestui font nu permite înglobarea lui într-un PDF: textele se tipăresc în Lapin Sans.",
+  "not embeddable": "neînglobabil",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Lamele mobile (jaluzea)",
   "Fixed louvre": "Lamele fixe",

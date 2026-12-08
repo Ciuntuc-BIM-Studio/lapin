@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "sans, serif ຫຼື mono ຂອງ Lapin (ທັງໝົດພິມເປັນ Lapin Sans) ຫຼືຊື່ຂອງຟອນທີ່ຕິດຕັ້ງໃນຄອມພິວເຕີນີ້, ຝັງໃນ PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "ຟອນ: sans, serif ແລະ mono ເປັນຂອງ Lapin ເອງ (ທັງໝົດພິມເປັນ Lapin Sans). ພິມ ຫຼື ເລືອກຟອນທີ່ຕິດຕັ້ງໃນຄອມພິວເຕີນີ້ເພື່ອໃຊ້ໃນໜ້າຈໍ, ໃນ PDF (ຝັງສະເພາະຕົວອັກສອນທີ່ໃຊ້) ແລະ ໃນ DXF (ຊື່ຂອງມັນ). ຟອນທີ່ບໍ່ມີໃນຄອມພິວເຕີນີ້ ຫຼື ທີ່ໃບອະນຸຍາດບໍ່ອະນຸຍາດໃຫ້ຝັງ ຈະພິມເປັນ Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "ຟອນນີ້ບໍ່ໄດ້ຕິດຕັ້ງໃນຄອມພິວເຕີນີ້: ຂໍ້ຄວາມຈະພິມເປັນ Lapin Sans ຢູ່ນີ້. ຕິດຕັ້ງມັນ ຫຼື ເລືອກຟອນອື່ນ.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "ໃບອະນຸຍາດຂອງຟອນນີ້ບໍ່ອະນຸຍາດໃຫ້ຝັງໃນ PDF: ຂໍ້ຄວາມຈະພິມເປັນ Lapin Sans.",
+  "not embeddable": "ຝັງບໍ່ໄດ້",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "ບານເກັດ (ປັບໄດ້)",
   "Fixed louvre": "ບານເກັດແບບຕາຍ",

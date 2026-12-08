@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Text styles: installed fonts (GitHub issue #195, in-app report #247, decision 1601).
+  "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF": "I sans, serif o mono di Lapin (tutti stampati in Lapin Sans) o il nome di un font installato su questo computer, incorporato nel PDF",
+  "Font: sans, serif and mono are Lapin's own (all print in Lapin Sans). Type or pick a font installed on this computer to use it on screen, in the PDF (only the letters used are embedded) and in DXF (its name). A font not on this computer, or one whose licence does not allow embedding, prints in Lapin Sans.": "Font: sans, serif e mono sono propri di Lapin (tutti stampati in Lapin Sans). Digita o scegli un font installato su questo computer per usarlo a schermo, nel PDF (vengono incorporati solo i caratteri usati) e nel DXF (il suo nome). Un font non presente su questo computer, o la cui licenza non consente l'incorporamento, viene stampato in Lapin Sans.",
+  "This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.": "Questo font non è installato su questo computer: qui i testi vengono stampati in Lapin Sans. Installalo o scegline un altro.",
+  "The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.": "La licenza di questo font non consente di incorporarlo in un PDF: i testi vengono stampati in Lapin Sans.",
+  "not embeddable": "non incorporabile",
   // Louvred (jalousie) windows (forum topic 408, decision 1569).
   "Louvre (jalousie)": "Gelosia (lamelle orientabili)",
   "Fixed louvre": "Lamelle fisse",
