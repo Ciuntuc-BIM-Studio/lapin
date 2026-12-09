@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "ຕາມທີ່ຈັບໄດ້",
+  "Near face": "ໜ້າໃກ້",
+  "Far face": "ໜ້າໄກ",
+  "Near core face": "ໜ້າໃກ້ຂອງແກນ",
+  "Far core face": "ໜ້າໄກຂອງແກນ",
+  "Holds on the near face (↓ ↑ to change)": "ຍຶດໃສ່ໜ້າໃກ້ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the far face (↓ ↑ to change)": "ຍຶດໃສ່ໜ້າໄກ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the near core face (↓ ↑ to change)": "ຍຶດໃສ່ໜ້າໃກ້ຂອງແກນ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the far core face (↓ ↑ to change)": "ຍຶດໃສ່ໜ້າໄກຂອງແກນ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the centre of the core (↓ ↑ to change)": "ຍຶດໃສ່ກາງແກນ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the axis (↓ ↑ to change)": "ຍຶດໃສ່ເສັ້ນແກນ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "ຈຸດຍຶດໃສ່ຫຍັງເມື່ອຢູ່ເທິງຝາ, ເສົາ ຫຼື ຄານ: ຕາມທີ່ຈັບໄດ້, ຫຼື ອ້າງອີງທີ່ເລືອກ, ຄືກັບທີ່ມິຕິຊົ່ວຄາວວັດ (↓ ↑ ປ່ຽນມັນໃນຂະນະທີ່ຖາມຫາຈຸດ)",
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "ຄວາມທຶບຂອງພື້ນຫຼັງ",
+  "Underlay colour": "ສີຂອງພື້ນຫຼັງ",
+  "Underlay in grey (no tint)": "ພື້ນຫຼັງສີເທົາ (ບໍ່ມີສີ)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "ວັດຕາມແນວ",
   "symbol {0}{1}": "ສັນຍາລັກ {0}{1}",
@@ -4395,6 +4412,8 @@ export const LO: Record<string, string> = {
   'Pin': 'ປັກໝຸດ', 'Unpin': 'ຖອດໝຸດ', 'Pinned': 'ປັກໝຸດແລ້ວ', 'A pinned element stays where it is: it is not moved, turned, mirrored, sent to another storey nor deleted until it is unpinned. Its other fields still change': 'ອົງປະກອບທີ່ປັກໝຸດຢູ່ບ່ອນເດີມ: ບໍ່ຖືກຍ້າຍ, ໝຸນ, ສະທ້ອນ, ຍ້າຍໄປຊັ້ນອື່ນ ຫຼື ລຶບ ຈົນກວ່າຈະຖອດໝຸດ. ຊ່ອງອື່ນຍັງປ່ຽນໄດ້', 'Pinned: unpin it to delete it': 'ປັກໝຸດແລ້ວ: ຖອດໝຸດກ່ອນຈຶ່ງລຶບໄດ້', 'Select what to pin first.': 'ເລືອກສິ່ງທີ່ຈະປັກໝຸດກ່ອນ.', 'Select what to unpin first.': 'ເລືອກສິ່ງທີ່ຈະຖອດໝຸດກ່ອນ.',
   // Moving in a section or an elevation (decision 453).
   'Elements turn in a plan or in 3D: in a section or an elevation a turn would tip them over (drafted shapes turn here).': 'ອົງປະກອບໝູນໄດ້ໃນແຜນຜັງ ຫຼື ໃນ 3D: ໃນຮູບໜ້າຕັດ ຫຼື ຮູບດ້ານ ການໝູນຈະເຮັດໃຫ້ມັນລົ້ມ (ຮູບທີ່ແຕ້ມໝູນໄດ້ທີ່ນີ້).', 'In a section or an elevation, elements mirror about a vertical line (across the plane through it, square to the view).': 'ໃນຮູບໜ້າຕັດ ຫຼື ຮູບດ້ານ, ອົງປະກອບສະທ້ອນກັບເສັ້ນຕັ້ງ (ຜ່ານລະນາບທີ່ຜ່ານເສັ້ນນັ້ນ, ຕັ້ງສາກກັບມຸມມອງ).',
+  'A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.': 'ລະດັບເລື່ອນໄດ້ແຕ່ຂຶ້ນ ຫຼື ລົງ: ລາກ ຫຼື ຍ້າຍມັນໃນຮູບຕັດ ຫຼື ຮູບດ້ານ, ຫຼື ພິມລະດັບຂອງມັນໃນຄຸນສົມບັດ.',
+  'A level is not copied by Copy: the duplicate button beside it in the project browser makes one above it.': 'ລະດັບບໍ່ຖືກສຳເນົາດ້ວຍຄຳສັ່ງສຳເນົາ: ປຸ່ມເຮັດຊ້ຳຂ້າງມັນໃນໂປຣແກຣມທ່ອງໂຄງການຈະສ້າງລະດັບໄວ້ເທິງມັນ.',
   'Angle filled (°)': 'ມຸມທີ່ຄອບຄຸມ (°)',
   'Centre x': 'ຈຸດສູນກາງ x',
   'Centre y': 'ຈຸດສູນກາງ y',
@@ -11280,6 +11299,37 @@ export const LO: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "ການລາກຕາມຄວາມສູງຂອງມຸມມອງ 3D ໝູນມັນ",
   "Slower close up": "ຊ້າລົງເມື່ອຢູ່ໃກ້",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "ຄ່າເລີ່ມຕົ້ນ 180°; ກ່ອນໜ້ານີ້ Lapin ໝູນ 360°. ຊ້າລົງເມື່ອຢູ່ໃກ້: ພາຍໃນ 10 m ຈາກຈຸດທີ່ມຸມມອງໝູນອ້ອມ, ມັນໝູນຢ່າງນຸ່ມນວນຂຶ້ນ, ຫຼຸດລົງເຖິງໜຶ່ງສ່ວນສາມຂອງຄວາມໄວ, ເພື່ອບໍ່ໃຫ້ມຸມມອງໃກ້ໝູນອອກຈາກສາຍຕາ.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'ຍ້າຍ: ຄລິກບ່ອນທີ່ຈະວາງ · C, Enter ເພື່ອສຳເນົາແທນ (Ctrl+Shift+D ເລີ່ມສຳເນົາ) · Esc ຍົກເລີກ',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'ສຳເນົາ: ຄລິກບ່ອນຂອງແຕ່ລະສຳເນົາ · C, Enter ເພື່ອຍ້າຍແທນ · Enter ຫຼື Esc ສຳເລັດ',
+  'This port takes several runs, as a box takes several conduits': 'ພອດນີ້ຮັບໄດ້ຫຼາຍເສັ້ນທາງ, ຄືກັບກ່ອງທີ່ຮັບທໍ່ໄດ້ຫຼາຍທໍ່',
+  'The port of the node this end is on: another free one moves it there': 'ພອດຂອງໂນດທີ່ປາຍນີ້ຢູ່: ພອດອື່ນທີ່ຫວ່າງຈະຍ້າຍມັນໄປທີ່ນັ້ນ',
+  'Add port': 'ເພີ່ມພອດ',
+  'Click a face of an MEP node.': 'ຄລິກໃສ່ໜ້າຂອງໂນດ MEP.',
+  'Click the node\'s face in a 3D view.': 'ຄລິກໃສ່ໜ້າຂອງໂນດໃນມຸມມອງ 3D.',
+  'Port added to the node\'s type.': 'ເພີ່ມພອດໃສ່ປະເພດຂອງໂນດແລ້ວ.',
+  'Port added to the node.': 'ເພີ່ມພອດໃສ່ໂນດແລ້ວ.',
+  'Remove the port from the node\'s type (every node of it)': 'ລຶບພອດອອກຈາກປະເພດຂອງໂນດ (ທຸກໂນດຂອງມັນ)',
+  'Remove the port': 'ລຶບພອດ',
+  'Click a face of the node in 3D where the port goes: on its type when it has one, else on the node': 'ຄລິກໃສ່ໜ້າຂອງໂນດໃນ 3D ບ່ອນທີ່ພອດຈະຢູ່: ໃສ່ປະເພດຂອງມັນຖ້າມີ, ບໍ່ດັ່ງນັ້ນໃສ່ໂນດ',
+  'What the node is: its IFC class and its part in its system': 'ໂນດແມ່ນຫຍັງ: ຄລາສ IFC ແລະ ບົດບາດໃນລະບົບ',
+  'From a part': 'ຈາກຊິ້ນສ່ວນ',
+  'A part made in the Parts editor: its body, the node\'s': 'ຊິ້ນສ່ວນທີ່ສ້າງໃນຕົວແກ້ໄຂຊິ້ນສ່ວນ: ຮູບຮ່າງຂອງມັນເປັນຂອງໂນດ',
+  'New node type': 'ປະເພດໂນດໃໝ່',
+  'A part made in the Parts editor drawn as the body; none: the kind\'s': 'ຊິ້ນສ່ວນຈາກຕົວແກ້ໄຂເປັນຮູບຮ່າງ; ບໍ່ມີ: ຂອງຊະນິດ',
+  'The kind\'s': 'ຂອງຊະນິດ',
+  'A device\'s own value wins over its type\'s. Lapin\'s types are indicative. A port is also placed by a click on a device\'s face in 3D (MEP → Add port).': 'ຄ່າຂອງອຸປະກອນເອງມີຜົນກວ່າຂອງປະເພດ. ປະເພດຂອງ Lapin ເປັນພຽງແນວທາງ. ພອດຍັງວາງໄດ້ໂດຍຄລິກໃສ່ໜ້າຂອງອຸປະກອນໃນ 3D (MEP → ເພີ່ມພອດ).',
+  'Back to the role\'s ports; the runs on a port gone let go of it': 'ກັບໄປໃຊ້ພອດຂອງບົດບາດ; ເສັ້ນທາງເທິງພອດທີ່ຖືກລຶບຈະຫຼຸດອອກ',
+  'The role\'s': 'ຂອງບົດບາດ',
+  'This type\'s own ports, starting from its role\'s': 'ພອດຂອງປະເພດນີ້ເອງ, ເລີ່ມຈາກຂອງບົດບາດ',
+  'Own ports': 'ພອດຂອງຕົນເອງ',
+  'Takes several runs, as a box takes several conduits': 'ຮັບໄດ້ຫຼາຍເສັ້ນທາງ, ຄືກ່ອງຮັບທໍ່ໄດ້ຫຼາຍທໍ່',
+  'Any': 'ໃດກໍໄດ້',
+  'Its face': 'ໜ້າຂອງມັນ',
+  '+ Port': '+ ພອດ',
+  'Custom node': 'ໂນດກຳນົດເອງ',
+  'Node type from part': 'ປະເພດໂນດຈາກຊິ້ນສ່ວນ',
+  'Remove port': 'ລຶບພອດ',
 };
 
 /** Phrases with a number or a name in them. */

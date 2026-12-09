@@ -108,7 +108,8 @@ public static class DimensionSegments
     public static string RefKey(DimEndRef r) => r.Kind switch
     {
         "grid" => $"g:{r.Element}:{r.Tag}",
-        "axis" => $"a:{r.Element}",
+        "axis" => Math.Abs(r.Off) > 1e-9 ? $"a:{r.Element}:{R(r.Off)}" : $"a:{r.Element}",
+        "local" => $"p:{r.Element}:{R(r.Local?.X ?? 0)},{R(r.Local?.Y ?? 0)}",
         "vertex" => $"v:{r.Element}#{(int)r.S}",
         "opening" => $"o:{r.Element}:{(r.LocalDir == null ? "c" : (r.Local?.X ?? 0) < 0 ? "l" : "r")}",
         _ when r.Local is { } l && r.LocalDir is { } ld && ld.Length > 1e-12 => $"e:{r.Element}:{Way(ld)}:{R(Vec2.Dot(l, ld.Normalized().Perp))}",

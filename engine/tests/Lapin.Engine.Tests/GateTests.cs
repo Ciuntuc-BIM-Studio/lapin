@@ -112,6 +112,28 @@ public sealed class GateTests
     }
 
     [Fact]
+    public void A_wall_asks_whether_it_hosts_a_gate_as_the_search_over_every_wall_answers()
+    {
+        // Forum topic 391 (decision 2273): a wall's build asked HostOf of every gate, which searched every wall; IsHostOf tests the
+        // wall itself first. Same answers: the host, a second wall over the same line (the first found keeps the gate), a wall
+        // across, a wall elsewhere; only the host is cut.
+        var f = F();
+        var wall = f.Wall(0, 0, 12, 0);
+        var twin = f.Wall(0, 0, 12, 0);
+        var across = f.Wall(2, -3, 2, 3);
+        var far = f.Wall(0, 10, 12, 10);
+        var before = new[] { wall, twin, across, far }.ToDictionary(id => id, id => Volume(f, id));
+        var gate = f.Model.Get((string)f.Run("architecture.placeGate", new JsonObject { ["storeyId"] = f.Storey, ["kind"] = "doubleSwing", ["x"] = 6, ["y"] = 0.3 })!["id"]!)!;
+        var host = Gates.HostOf(f.Model, gate)?.Id;
+        Assert.NotNull(host);
+        foreach (var id in new[] { wall, twin, across, far })
+            Assert.Equal(host == id, Gates.IsHostOf(f.Model, gate, f.Model.Get(id)!));
+        foreach (var id in new[] { wall, twin, across, far })
+            if (id == host) Assert.True(Volume(f, id) < before[id] - 1e-3, "the host is cut");
+            else Assert.Equal(before[id], Volume(f, id), 6);
+    }
+
+    [Fact]
     public void A_gate_clicked_by_a_parcel_edge_stands_on_it()
     {
         var f = new Fixture(new ArchitectureModule(), new Lapin.Civil.CivilModule());

@@ -3,7 +3,7 @@ import { FLOW_EXTRAS, readPrefs, setPrefs, turnOffFlowExtras, turnOnFlowExtras, 
 import { playSound, toggleTactileSounds } from '../app/sounds';
 import { scanModelHealth } from '../app/modelHealth';
 import { buildSequence } from './BuildReplay';
-import { cubeTransform } from '../viewport/ViewCube3D';
+import { cubeTransform, cubeFaces } from '../viewport/ViewCube3D';
 import type { NodeDto } from '../engine/protocol';
 
 const node = (id: string, type: string, storeyId: string | null, props: NodeDto['props'] = {}, name = id): NodeDto => ({
@@ -55,6 +55,17 @@ describe('Phase 3 game-like UX', () => {
   it('computes 3D ViewCube CSS transform from camera azimuth and pitch', () => {
     expect(cubeTransform(Math.PI / 2, 0)).toBe('rotateX(90deg) rotateZ(0deg)');
     expect(cubeTransform(Math.PI / 2, -Math.PI / 2)).toBe('rotateX(0deg) rotateZ(0deg)');
+  });
+
+  it('projects the ViewCube faces by hand so every view stays offered without CSS preserve-3d (GitHub #203)', () => {
+    const facing = (az: number, pitch: number) => cubeFaces(az, pitch).filter((f) => f.facing).map((f) => f.key).sort();
+    expect(cubeFaces(Math.PI / 4, -0.5)).toHaveLength(6);
+    expect(facing(Math.PI / 4, -0.5)).toEqual(['left', 'front', 'top'].sort());
+    expect(facing(Math.PI / 2, -Math.PI / 2 + 1e-4)).toEqual(['top']);
+    expect(facing(Math.PI / 2, 0)).toEqual(['front']);
+    // Seen from above the faces are not one flat sliver: the side faces have an area of their own.
+    const area = (pts: string) => { const p = pts.split(' ').map((q) => q.split(',').map(Number)); let a = 0; for (let i = 0; i < 4; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % 4]; a += x1 * y2 - x2 * y1; } return Math.abs(a / 2); };
+    for (const f of cubeFaces(Math.PI / 4, -0.5).filter((q) => q.facing)) expect(area(f.points), f.key).toBeGreaterThan(100);
   });
 
   it('detects sliver walls, duplicate overlapping walls/columns, and missing storeys', () => {

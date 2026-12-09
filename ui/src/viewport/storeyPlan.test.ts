@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../engine/protocol';
-import { ownPlanOf, planViewIdOf, storeyPlanView } from './storeyPlan';
+import { ownPlanOf, planViewIdOf, storeyPlanView, underlayViewIdOf } from './storeyPlan';
 
 const node = (id: string, props: Record<string, unknown>, type = 'LapinView'): NodeDto => ({ id, type, name: id, props } as unknown as NodeDto);
 
@@ -22,5 +22,14 @@ describe('a level’s plan (report #113)', () => {
     expect(planViewIdOf(nodes, 'st', 'v2')).toBe('v2');
     nodes.set('v3', node('v3', { kind: 'plan', storeyId: 'other' }));
     expect(planViewIdOf(nodes, 'st', 'v3')).toBe('v1');
+  });
+
+  it('is what an underlay shows: the level’s floor plan view, where its imported DXF lies (forum topic 434)', () => {
+    const nodes = new Map<string, NodeDto>([['st', node('st', {}, 'IfcBuildingStorey')]]);
+    expect(underlayViewIdOf(nodes, 'st')).toBe('plan:st');
+    nodes.set('detail', node('detail', { kind: 'plan', storeyId: 'st', calloutOf: 'x' }));
+    expect(underlayViewIdOf(nodes, 'st')).toBe('plan:st');
+    nodes.set('v1', node('v1', { kind: 'plan', storeyId: 'st' }));
+    expect(underlayViewIdOf(nodes, 'st')).toBe('v1');
   });
 });

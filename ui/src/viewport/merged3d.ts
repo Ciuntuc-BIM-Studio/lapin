@@ -143,13 +143,16 @@ const idOf = (o: object): number => { let n = ids.get(o); if (n === undefined) {
 const SKIP = new Set(['uuid', 'id', 'name', 'version', 'userData', '_listeners', 'isMaterial', 'type']);
 const KEEP_OUT = new Set(['own', 'look', 'lampGlowKey']);
 
-/** What a material draws, as a key: every own value (colours, numbers, textures by identity), not its name or version. */
-export function materialKey(m: THREE.Material): string {
+/**
+ * What a material draws, as a key: every own value (colours, numbers, textures by identity), not its name or version.
+ * `untinted`: without its colour (a tinted batch gives it to each corner: `tintable`).
+ */
+export function materialKey(m: THREE.Material, untinted = false): string {
   if (m.userData.shared) return `S${idOf(m)}`;
   const out: (string | number)[] = [m.type];
   const rec = m as unknown as Record<string, unknown>;
   for (const k of Object.keys(rec).sort()) {
-    if (SKIP.has(k)) continue;
+    if (SKIP.has(k) || (untinted && k === 'color')) continue;
     const v = rec[k];
     if (v === null || v === undefined) out.push(k, 'n');
     else if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') out.push(k, typeof v === 'number' ? Math.round(v * 1e5) / 1e5 : String(v));
@@ -181,6 +184,18 @@ function keyOf(v: unknown, depth: number): string {
   const proto = Object.getPrototypeOf(o);
   if (proto !== Object.prototype && proto !== null) return `o${idOf(o)}`;
   return `{${Object.keys(o).sort().map((k) => `${k}:${keyOf(o[k], depth + 1)}`).join(',')}}`;
+}
+
+/**
+ * Whether a material's colour can go to the corners of a batch instead (three multiplies its colour by the corners' colour,
+ * the same product; the opacity stays the material's, so it is in the key): the lit and basic materials that have no corner colours of their own and no
+ * shader of their own. Used for see-through parts merged in drawing order, where a window's glass and a table's glass in
+ * different tints would otherwise each keep their batch off (forum topic 391, decision 2271).
+ */
+export function tintable(m: THREE.Material): boolean {
+  const x = m as THREE.MeshStandardMaterial & { isMeshBasicMaterial?: boolean; isMeshLambertMaterial?: boolean; isMeshPhongMaterial?: boolean };
+  if (m.userData.shared || x.vertexColors || !x.color) return false;
+  return !!(x.isMeshStandardMaterial || x.isMeshBasicMaterial || x.isMeshLambertMaterial || x.isMeshPhongMaterial);
 }
 
 /** A material's copy for a batch: the same values, its shader hooks too. */
@@ -222,8 +237,10 @@ export function mergeable(object: THREE.Object3D): Mergeable | null {
     const c = stack.pop()!;
     const lv = level(c);
     if (lv === 'coarser' || (!c.visible && lv !== 'finest')) continue;
-    // A curved surface's silhouettes (silhouettes.ts) carry the faces' normals the merged batches have no room for.
-    if (c.userData.lit || c.userData.silhouette || c.onBeforeRender !== BASE_BEFORE) return null;
+    if (c.userData.lit || c.onBeforeRender !== BASE_BEFORE) return null;
+    // A curved surface's silhouettes (silhouettes.ts) merge into batches of their own, which carry each corner's other end and
+    // the two faces' normals (forum topic 391, decision 2270: a tower's furniture drew 30,000 line sets of its own).
+    if (c.userData.silhouette && !silhouetteOk(c as THREE.LineSegments)) return null;
     const x = c as THREE.Object3D & { isMesh?: boolean; isLine?: boolean; isLineSegments?: boolean; isPoints?: boolean; isSprite?: boolean; isInstancedMesh?: boolean; isLineSegments2?: boolean; isSkinnedMesh?: boolean; isBatchedMesh?: boolean };
     if (x.isPoints || x.isSprite || x.isInstancedMesh || x.isLineSegments2 || x.isSkinnedMesh || x.isBatchedMesh || (x.isLine && !x.isLineSegments)) return null;
     if (x.isMesh || x.isLineSegments) {
@@ -255,6 +272,20 @@ export function mergeable(object: THREE.Object3D): Mergeable | null {
   if (object.userData.lods && triangles > LOD_MERGE_TRIANGLES) return null;
   return leaves;
 }
+
+/** Whether a silhouette line set carries its attributes as the merged batches take them (plain, three numbers a corner). */
+function silhouetteOk(l: THREE.LineSegments): boolean {
+  if (!(l as THREE.LineSegments).isLineSegments) return false;
+  const g = l.geometry, n = g?.getAttribute('position')?.count ?? -1;
+  for (const name of SIL_ATTRS) {
+    const a = g.getAttribute(name) as THREE.BufferAttribute | undefined;
+    if (!a || (a as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || a.itemSize !== 3 || a.count !== n) return false;
+  }
+  return true;
+}
+const SIL_ATTRS = ['other', 'nA', 'nB'] as const;
+/** Whether a leaf is a silhouette line set (its own attributes merged with it). */
+const isSil = (l: Leaf): boolean => !!l.userData.silhouette;
 
 /**
  * Whether a see-through mesh can be merged in drawing order: not mirrored (three turns a mirrored object's front faces, which
@@ -322,8 +353,8 @@ function floats(a: THREE.BufferAttribute): Float32Array {
 /** A view into a bigger buffer copied, so the structured clone sends only its own bytes to the worker. */
 const own = <T extends Float32Array | Uint16Array | Uint32Array>(a: T): T => (a.byteOffset !== 0 || a.byteLength !== a.buffer.byteLength ? a.slice() as T : a);
 
-/** A leaf's arrays and its world matrix, for mergeParts (`send`: copied out of shared buffers, for the worker). */
-function partOf(l: Leaf, lines: boolean, uv: boolean, send = false): PartArrays {
+/** A leaf's arrays and its world matrix, for mergeParts (`send`: copied out of shared buffers, for the worker; `tint`: its colour). */
+function partOf(l: Leaf, lines: boolean, uv: boolean, send = false, sil = false, tint = false): PartArrays {
   l.updateWorldMatrix(true, false);
   const g = l.geometry;
   const pick = <T extends Float32Array | Uint16Array | Uint32Array>(a: T): T => (send ? own(a) : a);
@@ -335,28 +366,44 @@ function partOf(l: Leaf, lines: boolean, uv: boolean, send = false): PartArrays 
     const a = g.index.array;
     index = pick(a instanceof Uint16Array || a instanceof Uint32Array ? a : Uint32Array.from(a as ArrayLike<number>));
   }
-  return { position, normal, uv: tex, index, matrix: l.matrixWorld.equals(IDENTITY) ? null : l.matrixWorld.elements.slice() };
+  const extra = (name: string) => (sil ? pick(floats(g.getAttribute(name) as THREE.BufferAttribute)) : null);
+  return { position, normal, uv: tex, index, matrix: l.matrixWorld.equals(IDENTITY) ? null : l.matrixWorld.elements.slice(), other: extra('other'), nA: extra('nA'), nB: extra('nB'), tint: tint ? tintOf(l.material as THREE.MeshStandardMaterial) : null };
 }
 
-/** Whether a batch of these leaves is lines, and whether it keeps texture coordinates. */
-function kindOf(leaves: readonly Leaf[]): { lines: boolean; uv: boolean } {
+/** A material's colour (three keeps it linear), for a tinted batch's corners. */
+function tintOf(m: THREE.MeshStandardMaterial): [number, number, number] {
+  return [m.color.r, m.color.g, m.color.b];
+}
+
+/** Whether a batch of these leaves is lines, whether it keeps texture coordinates, and whether it is silhouettes. */
+function kindOf(leaves: readonly Leaf[]): { lines: boolean; uv: boolean; sil: boolean } {
   const lines = !(leaves[0] as THREE.Mesh).isMesh || (leaves[0] as THREE.LineSegments).isLineSegments === true;
-  return { lines, uv: !lines && leaves.every((l) => !!l.geometry.getAttribute('uv')) };
+  return { lines, uv: !lines && leaves.every((l) => !!l.geometry.getAttribute('uv')), sil: lines && isSil(leaves[0]) };
 }
 
-/** One batch made from its leaves' merged arrays (mergeArrays.ts, here or in the worker). */
+/** One batch made from its leaves' merged arrays (mergeArrays.ts, here or in the worker); a tinted one's colour from its corners. */
 export function batchFrom(key: string, chunk: string, leaves: readonly Leaf[], a: MergedArrays, size = Infinity): { batch: Batch; ranges: { start: number; count: number }[] } {
   const { lines } = kindOf(leaves);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(a.position, 3));
   if (a.normal) geo.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
   if (a.uv) geo.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2));
+  if (a.other) geo.setAttribute('other', new THREE.BufferAttribute(a.other, 3));
+  if (a.nA) geo.setAttribute('nA', new THREE.BufferAttribute(a.nA, 3));
+  if (a.nB) geo.setAttribute('nB', new THREE.BufferAttribute(a.nB, 3));
   geo.setIndex(new THREE.BufferAttribute(a.index, 1));
   geo.boundingBox = new THREE.Box3(new THREE.Vector3(a.box[0], a.box[1], a.box[2]), new THREE.Vector3(a.box[3], a.box[4], a.box[5]));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(a.sphere[0], a.sphere[1], a.sphere[2]), a.sphere[3]);
   const first = leaves[0];
   const shared = !!first.material && !Array.isArray(first.material) && !!(first.material as THREE.Material).userData.shared;
   const material = shared ? first.material as THREE.Material : copyMaterial(first.material as THREE.Material);
+  if (a.color && !shared) {
+    geo.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
+    const m = material as THREE.MeshStandardMaterial;
+    m.vertexColors = true;
+    m.color.setRGB(1, 1, 1);
+    m.userData.tinted = true;
+  }
   const object = lines ? new THREE.LineSegments(geo, material) : new THREE.Mesh(geo, material);
   object.castShadow = first.castShadow;
   object.receiveShadow = first.receiveShadow;
@@ -364,6 +411,7 @@ export function batchFrom(key: string, chunk: string, leaves: readonly Leaf[], a
   object.raycast = NO_RAYCAST;
   object.matrixAutoUpdate = false;
   object.userData.merged = key;
+  if (a.other) object.userData.silhouette = true;
   const ranges: { start: number; count: number }[] = [];
   for (let i = 0; i < a.ranges.length; i += 2) ranges.push({ start: a.ranges[i], count: a.ranges[i + 1] });
   const sizeClass = Number(/#z(\d)#/.exec(key)?.[1] ?? 2) as SizeClass;
@@ -373,23 +421,32 @@ export function batchFrom(key: string, chunk: string, leaves: readonly Leaf[], a
   };
 }
 
-/** One batch built from its leaves, here: positions (and normals, coordinates) in world space, the index offset per leaf. */
-export function buildBatch(key: string, chunk: string, leaves: Leaf[], size = Infinity): { batch: Batch; ranges: { start: number; count: number }[] } {
-  const { lines, uv } = kindOf(leaves);
-  return batchFrom(key, chunk, leaves, mergeParts(leaves.map((l) => partOf(l, lines, uv)), lines, uv), size);
+/**
+ * One batch built from its leaves, here: positions (and normals, coordinates) in world space, the index offset per leaf;
+ * `tint`: each leaf's colour given to its corners (leaves whose materials differ only by it, `tintable`).
+ */
+export function buildBatch(key: string, chunk: string, leaves: Leaf[], size = Infinity, tint = false): { batch: Batch; ranges: { start: number; count: number }[] } {
+  const { lines, uv, sil } = kindOf(leaves);
+  const t = tint && !lines;
+  return batchFrom(key, chunk, leaves, mergeParts(leaves.map((l) => partOf(l, lines, uv, false, sil, t)), lines, uv, sil, t), size);
 }
 const IDENTITY = new THREE.Matrix4();
 
-/** A see-through mesh's key for a through batch (the whole view's): kind, material, shadows, render order, captures. */
+/**
+ * A see-through mesh's key for a through batch (the whole view's): kind, material, shadows, render order, captures. A material
+ * that can be tinted is keyed without its colour (`#t#`), so glass of several tints shares one batch (decision 2271).
+ */
 function throughKey(l: THREE.Mesh, skip: boolean): string {
-  return `T#${skip ? 'k#' : ''}${l.geometry.getAttribute('uv') ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
+  const m = l.material as THREE.Material;
+  const t = tintable(m) && !l.geometry.getAttribute('color');
+  return `T#${skip ? 'k#' : ''}${t ? 't#' : ''}${l.geometry.getAttribute('uv') ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(m, t)}`;
 }
 
 /** A leaf's key: its chunk, its element's size class (mergedLod.ts), kind, material and how it casts and takes shadows. */
 function leafKey(chunk: string, size: number, l: Leaf, skip = false): string {
   const lines = (l as THREE.LineSegments).isLineSegments === true;
   const uv = !lines && !!l.geometry.getAttribute('uv');
-  return `${chunk}#z${sizeClassOf(size)}#${skip ? 'k#' : ''}${lines ? 'L' : uv ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
+  return `${chunk}#z${sizeClassOf(size)}#${skip ? 'k#' : ''}${lines ? (isSil(l) ? 'LS' : 'L') : uv ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
 }
 
 /** The merged drawing of the view's elements. */
@@ -689,7 +746,7 @@ export class MergedLayer {
     const version = (): number => this.version;
     for (const [k, list] of byKey) {
       if ((keysAt.get(list[0].leaf.renderOrder)?.size ?? 0) > 1) continue;
-      const { batch, ranges } = buildBatch(k, 'through', list.map((x) => x.leaf));
+      const { batch, ranges } = buildBatch(k, 'through', list.map((x) => x.leaf), Infinity, k.includes('#t#'));
       const members: Owned[] = list.map((x, i) => ({ rec: x.rec.id, owner: x.rec, start: ranges[i].start, count: ranges[i].count, centre: centreOf(x.leaf), id: x.leaf.id }));
       batch.object.name = 'merged-through';
       const tb = new ThroughBatch(k, batch.object as THREE.Mesh, batch.pristine, members, active, version);
@@ -710,8 +767,8 @@ export class MergedLayer {
     const merged = new Map<string, MergedArrays>();
     for (const [k, list] of g.byKey) {
       const leaves = list.map((x) => x.leaf);
-      const { lines, uv } = kindOf(leaves);
-      merged.set(k, mergeParts(leaves.map((l) => partOf(l, lines, uv)), lines, uv));
+      const { lines, uv, sil } = kindOf(leaves);
+      merged.set(k, mergeParts(leaves.map((l) => partOf(l, lines, uv, false, sil)), lines, uv, sil));
     }
     this.apply(chunk, g, merged);
   }
@@ -726,8 +783,8 @@ export class MergedLayer {
     const req: MergeBatchRequest[] = [];
     for (const [k, list] of g.byKey) {
       const leaves = list.map((x) => x.leaf);
-      const { lines, uv } = kindOf(leaves);
-      req.push({ key: k, lines, uv, parts: leaves.map((l) => partOf(l, lines, uv, true)) });
+      const { lines, uv, sil } = kindOf(leaves);
+      req.push({ key: k, lines, uv, sil, parts: leaves.map((l) => partOf(l, lines, uv, true, sil)) });
     }
     const p = this.runner.run(chunk, req);
     this.stats.sendMs += this.now() - ts;

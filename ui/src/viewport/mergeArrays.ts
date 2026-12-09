@@ -16,12 +16,27 @@ export interface PartArrays {
   index?: Uint16Array | Uint32Array | null;
   /** The part's world matrix (column-major, three's), or null when it is the identity. */
   matrix?: ArrayLike<number> | null;
+  /**
+   * A silhouette line set's own attributes (silhouettes.ts): each corner's other end (a point, moved as the positions are) and
+   * the two faces' normals (turned as the normals are). Present only in a silhouette batch.
+   */
+  other?: Float32Array | null;
+  nA?: Float32Array | null;
+  nB?: Float32Array | null;
+  /** Its material's colour (linear), given to each of its corners in a tinted batch (r, g, b). */
+  tint?: readonly [number, number, number] | null;
 }
 
 export interface MergedArrays {
   position: Float32Array;
   normal: Float32Array | null;
   uv: Float32Array | null;
+  /** A silhouette batch's other ends and faces' normals, in world space (null otherwise). */
+  other?: Float32Array | null;
+  nA?: Float32Array | null;
+  nB?: Float32Array | null;
+  /** A tinted batch's corner colours (r, g, b: each part's material colour; null otherwise). */
+  color?: Float32Array | null;
   index: Uint16Array | Uint32Array;
   /** Per part: where its indices start and how many (start, count, start, count…). */
   ranges: Uint32Array;
@@ -34,11 +49,36 @@ export interface MergedArrays {
 /** Corners a 16-bit index can number. */
 export const MAX_16 = 65536;
 
+/** Points moved by a world matrix (column-major), from `src` into `out` at `o`. */
+function movePoints(src: Float32Array, out: Float32Array, o: number, m: ArrayLike<number> | null): void {
+  if (!m) { out.set(src, o); return; }
+  const a0 = m[0], a1 = m[1], a2 = m[2], a4 = m[4], a5 = m[5], a6 = m[6], a8 = m[8], a9 = m[9], a10 = m[10], a12 = m[12], a13 = m[13], a14 = m[14];
+  for (let i = 0; i < src.length; i += 3) {
+    const x = src[i], y = src[i + 1], z = src[i + 2];
+    out[o + i] = a0 * x + a4 * y + a8 * z + a12;
+    out[o + i + 1] = a1 * x + a5 * y + a9 * z + a13;
+    out[o + i + 2] = a2 * x + a6 * y + a10 * z + a14;
+  }
+}
+
+/** Directions turned by a normal matrix (or copied when there is none), made unit, from `src` into `out` at `o`. */
+function turnNormals(src: Float32Array, out: Float32Array, o: number, nm: Float64Array | null): void {
+  if (!nm) { out.set(src, o); return; }
+  for (let i = 0; i < src.length; i += 3) {
+    const x = src[i], y = src[i + 1], z = src[i + 2];
+    const nx = nm[0] * x + nm[3] * y + nm[6] * z, ny = nm[1] * x + nm[4] * y + nm[7] * z, nz = nm[2] * x + nm[5] * y + nm[8] * z;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    out[o + i] = nx / l; out[o + i + 1] = ny / l; out[o + i + 2] = nz / l;
+  }
+}
+
 /**
- * The parts merged. `lines`: positions and indices only; `uv`: texture coordinates kept (every part must have them).
- * A part without an index is numbered in order.
+ * The parts merged. `lines`: positions and indices only; `uv`: texture coordinates kept (every part must have them);
+ * `sil`: silhouette line sets, whose other ends and faces' normals are moved into world space with them (forum topic 391,
+ * decision 2270); `tint`: each part's colour written to its corners (a see-through batch over materials that differ only by
+ * it, decision 2271). A part without an index is numbered in order.
  */
-export function mergeParts(parts: readonly PartArrays[], lines: boolean, uv: boolean): MergedArrays {
+export function mergeParts(parts: readonly PartArrays[], lines: boolean, uv: boolean, sil = false, tint = false): MergedArrays {
   let verts = 0, idx = 0;
   for (const p of parts) {
     const n = p.position.length / 3;
@@ -48,6 +88,8 @@ export function mergeParts(parts: readonly PartArrays[], lines: boolean, uv: boo
   const pos = new Float32Array(verts * 3);
   const nor = lines ? null : new Float32Array(verts * 3);
   const tex = uv && !lines ? new Float32Array(verts * 2) : null;
+  const col = tint ? new Float32Array(verts * 3) : null;
+  const oth = sil ? new Float32Array(verts * 3) : null, na = sil ? new Float32Array(verts * 3) : null, nb = sil ? new Float32Array(verts * 3) : null;
   const index = verts <= MAX_16 ? new Uint16Array(idx) : new Uint32Array(idx);
   const ranges = new Uint32Array(parts.length * 2);
   let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
@@ -58,15 +100,12 @@ export function mergeParts(parts: readonly PartArrays[], lines: boolean, uv: boo
     const n = src.length / 3;
     const m = p.matrix && !isIdentity(p.matrix) ? p.matrix : null;
     const o = vo * 3;
-    if (!m) pos.set(src, o);
-    else {
-      const [a0, a1, a2, , a4, a5, a6, , a8, a9, a10, , a12, a13, a14] = Array.from(m) as number[];
-      for (let i = 0; i < n * 3; i += 3) {
-        const x = src[i], y = src[i + 1], z = src[i + 2];
-        pos[o + i] = a0 * x + a4 * y + a8 * z + a12;
-        pos[o + i + 1] = a1 * x + a5 * y + a9 * z + a13;
-        pos[o + i + 2] = a2 * x + a6 * y + a10 * z + a14;
-      }
+    movePoints(src, pos, o, m);
+    if (oth && na && nb) {
+      const nm = m ? normalMatrix(m) : null;
+      if (p.other?.length === n * 3) movePoints(p.other, oth, o, m); else oth.set(pos.subarray(o, o + n * 3), o);
+      if (p.nA?.length === n * 3) turnNormals(p.nA, na, o, nm);
+      if (p.nB?.length === n * 3) turnNormals(p.nB, nb, o, nm);
     }
     for (let i = o; i < o + n * 3; i += 3) {
       const x = pos[i], y = pos[i + 1], z = pos[i + 2];
@@ -76,20 +115,10 @@ export function mergeParts(parts: readonly PartArrays[], lines: boolean, uv: boo
     }
     if (nor) {
       const ns = p.normal;
-      if (ns && ns.length === n * 3) {
-        if (!m) nor.set(ns, o);
-        else {
-          const nm = normalMatrix(m);
-          for (let i = 0; i < n * 3; i += 3) {
-            const x = ns[i], y = ns[i + 1], z = ns[i + 2];
-            const nx = nm[0] * x + nm[3] * y + nm[6] * z, ny = nm[1] * x + nm[4] * y + nm[7] * z, nz = nm[2] * x + nm[5] * y + nm[8] * z;
-            const l = Math.hypot(nx, ny, nz) || 1;
-            nor[o + i] = nx / l; nor[o + i + 1] = ny / l; nor[o + i + 2] = nz / l;
-          }
-        }
-      }
+      if (ns && ns.length === n * 3) turnNormals(ns, nor, o, m ? normalMatrix(m) : null);
     }
     if (tex && p.uv) tex.set(p.uv.subarray(0, n * 2), vo * 2);
+    if (col) { const t = p.tint ?? [1, 1, 1]; for (let i = vo * 3; i < (vo + n) * 3; i += 3) { col[i] = t[0]; col[i + 1] = t[1]; col[i + 2] = t[2]; } }
     const start = io;
     if (p.index) { const a = p.index; for (let i = 0; i < a.length; i++) index[io++] = a[i] + vo; }
     else for (let i = 0; i < n; i++) index[io++] = vo + i;
@@ -106,7 +135,7 @@ export function mergeParts(parts: readonly PartArrays[], lines: boolean, uv: boo
     const d = dx * dx + dy * dy + dz * dz;
     if (d > r2) r2 = d;
   }
-  return { position: pos, normal: nor, uv: tex, index, ranges, box, sphere: new Float64Array([cx, cy, cz, Math.sqrt(r2)]) };
+  return { position: pos, normal: nor, uv: tex, other: oth, nA: na, nB: nb, color: col, index, ranges, box, sphere: new Float64Array([cx, cy, cz, Math.sqrt(r2)]) };
 }
 
 function isIdentity(m: ArrayLike<number>): boolean {
@@ -131,11 +160,12 @@ export function buffersOf(a: MergedArrays): ArrayBuffer[] {
   const out = [a.position.buffer, a.index.buffer, a.ranges.buffer, a.box.buffer, a.sphere.buffer] as ArrayBuffer[];
   if (a.normal) out.push(a.normal.buffer as ArrayBuffer);
   if (a.uv) out.push(a.uv.buffer as ArrayBuffer);
+  for (const x of [a.other, a.nA, a.nB, a.color]) if (x) out.push(x.buffer as ArrayBuffer);
   return out;
 }
 
 /** The worker's protocol. */
-export interface MergeBatchRequest { key: string; lines: boolean; uv: boolean; parts: PartArrays[] }
+export interface MergeBatchRequest { key: string; lines: boolean; uv: boolean; sil?: boolean; parts: PartArrays[] }
 export interface MergeRequest { job: number; chunk: string; batches: MergeBatchRequest[] }
 export interface MergeReply { job: number; chunk: string; batches: { key: string; arrays: MergedArrays }[]; ms: number; error?: string }
 
@@ -145,7 +175,7 @@ export function handleMerge(req: MergeRequest, now: () => number = () => perform
   const transfer: ArrayBuffer[] = [];
   try {
     const batches = req.batches.map((b) => {
-      const arrays = mergeParts(b.parts, b.lines, b.uv);
+      const arrays = mergeParts(b.parts, b.lines, b.uv, b.sil ?? false);
       transfer.push(...buffersOf(arrays));
       return { key: b.key, arrays };
     });

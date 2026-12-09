@@ -131,6 +131,32 @@ describe('the trace’s lifecycle', () => {
     expect(useTrace.getState().trace).toBeNull();
   });
 
+  it('MOVE (Ctrl+D) turns into a copy with C, and says so in its prompt and banner (forum topic 435)', async () => {
+    await startCommand('MOVE');
+    expect(useCad.getState().step?.prompt).toContain('(Copy: no)');
+    expect(useCad.getState().step?.hint).toContain('C, Enter copies instead');
+    await feedPoint(P(0, 0));
+    await submit('C');
+    expect(useCad.getState().step?.prompt).toContain('(Copy: yes)');
+    expect(useCad.getState().step?.hint).toContain('C, Enter moves instead');
+    await feedPoint(P(2, 0));
+    expect(engine.execute).toHaveBeenCalledWith('element.transform', expect.objectContaining({ ids: ['wall'], op: 'copy', by: [2, 0] }));
+    // A copy goes on: the next click is another copy, Enter ends it.
+    expect(useCad.getState().step?.prompt).toContain('Second point');
+    await submit('');
+    expect(useCad.getState().step).toBeNull();
+  });
+
+  it('COPY switched back with C at the base point moves once', async () => {
+    await startCommand('COPY');
+    await submit('C');
+    expect(useCad.getState().step?.prompt).toContain('(Copy: no)');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(0, 3));
+    expect(engine.execute).toHaveBeenCalledWith('element.transform', expect.objectContaining({ op: 'move', by: [0, 3] }));
+    expect(useCad.getState().step).toBeNull();
+  });
+
   it('Enter ends a COPY and its trace', async () => {
     await startCommand('COPY');
     await feedPoint(P(0, 0));

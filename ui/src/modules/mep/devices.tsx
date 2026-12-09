@@ -46,7 +46,7 @@ function DeviceOptions() {
   const { role, host, mount, recess } = useDevicePrefs();
   const nodes = useSession((s) => s.nodes);
   const types = [...nodes.values()].filter((n) => n.type === TYPE_CLASS).sort((a, b) => a.name.localeCompare(b.name));
-  const kinds = deviceKinds().filter((k) => !types.some((t) => (t.props.spec as { kind?: string } | undefined)?.kind === k.key));
+  const kinds = deviceKinds().filter((k) => k.key !== 'node' && !types.some((t) => (t.props.spec as { kind?: string } | undefined)?.kind === k.key));
   return (
     <span className="row" data-mep-device-options>
       <select value={role} data-testid="mep-device-role" title="What it places: a device type, or a device of a role with no type" onChange={(e) => useDevicePrefs.setState({ role: e.target.value })}>

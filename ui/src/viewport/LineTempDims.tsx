@@ -126,7 +126,10 @@ export function TempDimSet({ testId, className, sets, live, drawing, pick, toScr
       onMenu: live ? (p) => menu(p.x, p.y, refOfPlace(d.options[d.opt].what, d.ownWhat)) : undefined,
       permanent: live && hasModule('drafting') ? () => {
         const [a, b, at] = [world(d, d.a, 0), world(d, d.b, 0), world(d, (d.a + d.b) / 2, ROW_PX[0])];
-        void execute('drafting.addDimension', { viewId, a: [a.x, a.y], b: [b.x, b.y], at: [at.x, at.y] });
+        // Each end held on the element it measured (forum topic 432): a centre of core or a reference line too, not only a drawn face.
+        const other = d.kind !== 'length' && d.target.kind !== 'axis' ? d.target.id : null;
+        const own = d.kind === 'across' ? host.id ?? null : null;
+        void execute('drafting.addDimension', { viewId, a: [a.x, a.y], b: [b.x, b.y], at: [at.x, at.y], ...(other || own ? { holds: [other, own] } : {}) });
       } : undefined,
     });
   }

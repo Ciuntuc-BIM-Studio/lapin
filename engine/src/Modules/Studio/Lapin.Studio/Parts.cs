@@ -955,8 +955,21 @@ public static class Parts
         _ => char.ToUpperInvariant(op[0]) + op[1..],
     };
 
+    /// <summary>A part's bodies for another module (an MEP device type's body, decision 2324), at its defaults.</summary>
+    sealed class Shared : IPartBodies
+    {
+        public IReadOnlyList<(string Name, string? Material, Solid Solid)>? Bodies(IModelView model, string partId, IServices? services)
+        {
+            if (model.Get(partId) is not { Class: TypeClass } t || DefOf(t) is not { } def) return null;
+            PartBodies.Use(services);
+            try { return Parts.Bodies(def, Values(def, null)); }
+            catch (CommandException) { return null; }
+        }
+    }
+
     public static void Register(IModuleRegistry r)
     {
+        PartBodySource.Current = new Shared();
         // Every part type of the project: the formula ones with their definition, the plain solid types without.
         r.Query("parts", (q, _) => new JsonObject
         {

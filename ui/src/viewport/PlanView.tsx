@@ -28,7 +28,7 @@ import { notify, select, setTool, useUi } from '../app/store';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
 import { activeStorey, execute, query, useSession } from '../engine/session';
-import { ownPlanOf } from './storeyPlan';
+import { ownPlanOf, underlayViewIdOf } from './storeyPlan';
 import type { NodeDto, RenderItem } from '../engine/protocol';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { askPlacement, findTool, useToolTick } from '../platform/modules';
@@ -65,7 +65,7 @@ import { planViewAttr } from './planMapping';
 import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, trueNorthTurn, turn, ucsOf, useLocation, useTrueNorth } from '../app/location';
 import { UcsIcon } from './UcsIcon';
 import { drawnFrom, drawsOnDark, useDrawing } from './drawing';
-import { setUnderlay, useUnderlay } from './underlay';
+import { normalizeUnderlayStyle, setUnderlay, setUnderlayStyle, tintMatrix, useUnderlay, useUnderlayStyle } from './underlay';
 import { doubleClickEdit } from './doubleClickEdit';
 import { CadOverlay } from './cad/canvas';
 import { Crosshair } from './Crosshair';
@@ -196,7 +196,10 @@ export function PlanView() {
   const ownUnder = ownPlan ? nodes.get(ownPlan)?.props.underlay : undefined;
   const underId = typeof ownUnder === 'string' ? ownUnder : ownPlan ? undefined : remembered;
   const under = underId && underId !== storey?.id && nodes.get(underId) && !(ownPlan && typeof nodes.get(ownPlan)?.props.site === 'string') ? underId : null;
-  const underDrawing = useDrawing(under ? `plan:${under}` : null);
+  const underDrawing = useDrawing(under ? underlayViewIdOf(nodes, under) : null);
+  // Its look (a tint colour, its opacity), remembered in this browser per plan (forum topic 436).
+  const underStyleKey = ownPlan ?? (storey ? storey.id : 'none');
+  const underStyle = normalizeUnderlayStyle(useUnderlayStyle((u) => u.of[underStyleKey]));
   // The view (centre, zoom) is remembered per plan for the session, so the tab comes back as it was left.
   const key = ownPlan ?? (storey ? `plan:${storey.id}` : 'plan:none');
   const [view, setView] = useState<View>(() => recall<View>(key) ?? { cx: 4, cy: 2, scale: 60 });
@@ -1495,6 +1498,14 @@ export function PlanView() {
             .sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0))
             .map((n) => <option key={n.id} value={n.id}>{`Underlay: ${n.name}`}</option>)}
         </select>}
+        {under && !siteView && <>
+          <input type="color" className="underlay-color" title="Underlay colour" aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
+            onChange={(e) => setUnderlayStyle(underStyleKey, { color: e.target.value })} />
+          {underStyle.color && <button type="button" className="icon" title="Underlay in grey (no tint)" aria-label="Underlay in grey (no tint)"
+            onClick={() => setUnderlayStyle(underStyleKey, { color: null })}>×</button>}
+          <input type="range" className="underlay-opacity" min={5} max={100} step={5} title="Underlay opacity" aria-label="Underlay opacity" value={Math.round(underStyle.opacity * 100)}
+            onChange={(e) => setUnderlayStyle(underStyleKey, { opacity: Number(e.target.value) / 100 })} />
+        </>}
         {!siteView && <button type="button" className="icon" title="View range" onClick={() => useUi.setState({ dialog: 'viewRange' })}><Layers size={14} /></button>}
         <button type="button" className={`icon${planDrawing ? ' on' : ''}`} title={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'}
           onClick={() => useUi.setState({ planDrawing: !planDrawing })}><PenLine size={14} /></button>
@@ -1573,7 +1584,8 @@ export function PlanView() {
           return <image key={`ortho:${o.id}`} href={o.image.url} x={0} y={0} width={1} height={1} preserveAspectRatio="none" opacity={o.opacity} className="plan-orthophoto"
             transform={`matrix(${tr.x - tl.x} ${tr.y - tl.y} ${bl.x - tl.x} ${bl.y - tl.y} ${tl.x} ${tl.y})`} />;
         })}
-        {underDrawing && <g className="plan-underlay" aria-label="Underlay"><DrawingLayer drawing={underDrawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
+        {underDrawing && <g className="plan-underlay" aria-label="Underlay" style={{ opacity: underStyle.opacity, filter: underStyle.color ? 'url(#plan-underlay-tint)' : 'grayscale(1)' }}>
+          {underStyle.color && <defs><filter id="plan-underlay-tint" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={tintMatrix(underStyle.color)} /></filter></defs>}<DrawingLayer drawing={underDrawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
         {drawing && (planDrawing || siteView) && <g className={fadesDrawing(scope, ownPlan) ? 'scoped-out' : inside ? 'drill-out' : undefined}><DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
         <g className={`plan-items${drawing && (planDrawing || siteView) ? ' ghost' : ''}${scope ? ' scoped' : ''}${inside ? ' drilled' : ''}`}>
           {drawn.map(({ key, r, kind, d, closed, text, at, pattern }) => kind === 'hit' && !shown.has(r.nodeId) ? null : kind === 'label' ? (

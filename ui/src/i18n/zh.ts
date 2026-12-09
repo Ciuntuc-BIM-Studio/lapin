@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "按捕捉所得",
+  "Near face": "近侧面",
+  "Far face": "远侧面",
+  "Near core face": "近侧核心面",
+  "Far core face": "远侧核心面",
+  "Holds on the near face (↓ ↑ to change)": "附着于近侧面（↓ ↑ 切换）",
+  "Holds on the far face (↓ ↑ to change)": "附着于远侧面（↓ ↑ 切换）",
+  "Holds on the near core face (↓ ↑ to change)": "附着于近侧核心面（↓ ↑ 切换）",
+  "Holds on the far core face (↓ ↑ to change)": "附着于远侧核心面（↓ ↑ 切换）",
+  "Holds on the centre of the core (↓ ↑ to change)": "附着于核心中心（↓ ↑ 切换）",
+  "Holds on the axis (↓ ↑ to change)": "附着于轴线（↓ ↑ 切换）",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "点在墙、柱或梁上方时附着于什么：按捕捉所得，或所选参照，与临时尺寸的测量方式相同（请求点时用 ↓ ↑ 切换）",
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "底图不透明度",
+  "Underlay colour": "底图颜色",
+  "Underlay in grey (no tint)": "灰色底图（无色调）",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "沿线定距等分",
   "symbol {0}{1}": "符号 {0}{1}",
@@ -4433,6 +4450,8 @@ export const ZH: Record<string, string> = {
   'Pin': '固定', 'Unpin': '取消固定', 'Pinned': '已固定', 'A pinned element stays where it is: it is not moved, turned, mirrored, sent to another storey nor deleted until it is unpinned. Its other fields still change': '已固定的元素保持原位：在取消固定之前，不会被移动、旋转、镜像、移到其他楼层或删除。其他字段仍可修改', 'Pinned: unpin it to delete it': '已固定：取消固定后才能删除', 'Select what to pin first.': '请先选择要固定的对象。', 'Select what to unpin first.': '请先选择要取消固定的对象。',
   // Moving in a section or an elevation (decision 453).
   'Elements turn in a plan or in 3D: in a section or an elevation a turn would tip them over (drafted shapes turn here).': '元素在平面图或三维中旋转：在剖面或立面中旋转会使其倾覆（绘制的图形可在此旋转）。', 'In a section or an elevation, elements mirror about a vertical line (across the plane through it, square to the view).': '在剖面或立面中，元素以竖直线为镜像线（沿穿过该线并垂直于视图的平面镜像）。',
+  'A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.': '标高只能上下移动：在剖面或立面中拖动或移动它，或在属性中输入其标高。',
+  'A level is not copied by Copy: the duplicate button beside it in the project browser makes one above it.': '标高不能用复制命令复制：项目浏览器中其旁边的复制按钮会在其上方创建一个。',
   'Primitives': '基本体', 'Cuboid': '长方体', 'Cylinder': '圆柱体', 'Sphere': '球体', 'Cone': '圆锥体', 'Torus': '圆环体', 'Wedge': '楔形体', 'Pyramid': '棱锥', 'Push/Pull': '推/拉', 'Fillet edge': '边圆角', 'Chamfer edge': '边倒角', 'Shell': '抽壳', 'Slice': '切片', 'Polar array': '环形阵列', 'Rotate 3D': '三维旋转', 'Mirror 3D': '三维镜像', 'Move 3D': '三维移动', 'Make Studio solid': '转为 Studio 实体', 'Extrude up to face': '拉伸至面', 'Distance (negative pushes in)': '距离（负值向内推）', 'Distance': '距离', 'the edge picked': '所选的边', 'all round the face': '面的四周', 'Plane into the face by': '平面进入面内', 'Keep': '保留', 'behind the plane': '平面后方', 'in front of it': '平面前方', 'Rotate about the edge picked': '绕所选边旋转', 'Wall thickness': '壁厚', 'Left open': '保持开口', 'at its end (the top of one drawn in plan)': '在其末端（平面图中绘制的为顶部）', 'at its sketch': '在其草图处', 'at both ends': '两端', 'nowhere (closed)': '无（封闭）', 'Array in a row': '线性阵列', 'Copies (with the first)': '副本数（含第一个）', 'Step x': '间距 x', 'Step y': '间距 y', 'Step z': '间距 z', 'Array round an upright': '绕竖直轴阵列', 'Angle filled (°)': '填充角度 (°)', 'Centre x': '中心 x', 'Centre y': '中心 y', 'Move in 3D': '三维移动', 'z (up)': 'z（向上）', 'OK': '确定', 'Its unit': '其单位', 'metres': '米', 'centimetres': '厘米', 'millimetres': '毫米', 'inches': '英寸', 'Up is its': '向上为其', 'z (CAD, BIM)': 'z（CAD、BIM）', 'y (most 3D programs)': 'y（大多数三维程序）', 'a face…': '一个面…', 'its depth': '其深度', 'its element is gone': '其图元已不存在', 'Placed at': '放置于', 'The middle of its base': '其底面中心', 'Pulled from': '拉自', 'Pushed into': '推入', '(negative pushes in)': '（负值向内推）', '(cuts only, not drawn)': '（仅剪切，不绘制）', 'Steps': '步骤', 'Problems': '问题', 'None yet: push/pull a face, fillet an edge, shell it, split it… in 3D, from the Studio tab.': '暂无：在三维中通过 Studio 选项卡推/拉面、圆角边、抽壳、拆分等…', 'Switched off: switch it on': '已关闭：点击开启', 'Switch it off (kept, not done)': '关闭（保留，但不执行）', 'Later': '稍后', 'Remove the step': '删除步骤', 'open at its end': '末端开口', 'open at its sketch': '草图处开口', 'open at both': '两端开口', 'behind': '后方', 'The side kept': '保留的一侧', 'Where it is open': '开口位置', 'Copies': '副本数', 'Primitive': '基本体', 'Body': '主体', 'What is done to it after its operation, in order: each redone when the sketch changes': '其操作之后依次执行的步骤：草图变化时每步都会重做', 'The extrusion runs to a face of another element, and follows it': '拉伸至另一图元的面，并随之变化', 'Both ways from the sketch': '从草图向两个方向', 'Taper (°)': '锥度 (°)', 'Twist along the path (°)': '沿路径扭转 (°)', 'Scale at the end': '末端缩放', 'Rise along the path': '沿路径上升', 'Turns (a rising ring)': '圈数（上升的环）', 'Smooth through the profiles': '平滑通过各轮廓', 'Second radius': '第二半径', 'Import mesh (OBJ, STL, glTF, PLY, DAE)…': '导入网格（OBJ、STL、glTF、PLY、DAE）…', 'Type a length: the side\'s end moves along it, the sides after it follow up to the next one running the same way': '输入长度：边的端点沿其移动，其后的边随之移动，直到下一条同向的边', 'Pick the face in a 3D view: Studio works on the faces the body has.': '在三维视图中选取面：Studio 作用于主体已有的面。', 'The extrusion is deeper or shallower: its depth changed.': '拉伸变深或变浅：其深度已改变。', 'The side moved: the sketch\'s edge under it went with it.': '边已移动：其下的草图边随之移动。', 'Done as a step of the solid: it is in its Studio steps, and redone when the sketch changes.': '已作为实体的一个步骤完成：位于其 Studio 步骤中，草图变化时会重做。', 'A solid stands on the face, in its material: edit its distance in its properties.': '面上生成了一个实体，使用其材料：可在其属性中编辑距离。', 'The face is pushed in: a cut the element is less, kept live.': '面被推入：相当于从图元中减去一个切口，并保持动态关联。', 'Pushed or pulled.': '已推或拉。', 'Chamfers and fillets go on Studio solids: make the element one first (Make Studio solid).': '倒角和圆角作用于 Studio 实体：请先将图元转为 Studio 实体（转为 Studio 实体）。', 'Select the Studio solid first, then pick the face whose plane cuts it (a face of the solid itself, or of any element).': '请先选择 Studio 实体，然后选取其切割平面所在的面（实体自身的面，或任意图元的面）。', 'There is no flat face there.': '该处没有平面。', 'On face': '在面上', 'Rectangle on face': '面上矩形', 'Circle on face': '面上圆', 'Polygon on face': '面上多边形', 'Click the opposite corner, or type width, height': '单击对角点，或输入宽度、高度', 'Click a point on the circle, or type the radius': '单击圆上一点，或输入半径', 'Click the corners · a click on the first or Enter closes it · Backspace takes one back': '单击各角点 · 单击第一点或按 Enter 闭合 · Backspace 回退一点', 'Esc cancels': 'Esc 取消', 'Size on the face': '面上的尺寸', 'Corner': '角点', 'Middle of edge': '边中点', 'Middle of face': '面中心', 'Close the shape': '闭合图形', 'A solid stands on the face, from the shape drawn on it: Push/Pull its end, or change the sketch, and it follows.': '根据面上绘制的图形生成一个实体：推/拉其端面或修改草图，实体会随之变化。', 'Cut into the face, from the shape drawn on it: Push/Pull the pocket\'s floor to make it deeper or shallower.': '根据面上绘制的图形向面内切削：推/拉凹槽底面可使其变深或变浅。', 'The shape stays on the face as a sketch: extrude it later, or draw over it.': '图形作为草图保留在面上：可稍后拉伸，或在其上继续绘制。', 'Done.': '完成。', 'Apply (Enter)': '应用 (Enter)', 'Cancel (Esc)': '取消 (Esc)', 'Out adds, in takes away': '向外为增加，向内为减去', 'The plane, into the face': '平面，进入面内', 'Keep behind': '保留后方', 'Keep in front': '保留前方', 'Move the mouse or type a distance · click or Enter applies · Esc cancels': '移动鼠标或输入距离 · 单击或按 Enter 应用 · Esc 取消', 'Drag an arrow or type a distance · Tab: next axis · Enter applies · Esc cancels': '拖动箭头或输入距离 · Tab：下一轴 · Enter 应用 · Esc 取消', 'Split in two: both keep the sketch, so changing it changes both.': '已拆分为二：两者共用同一草图，修改草图会同时改变两者。', 'Select the Studio solid first, then pick the face it is mirrored in.': '请先选择 Studio 实体，然后选取作为镜像面的面。', 'Select the elements to make into Studio solids (a reference from IFC, an imported mesh, a wall…).': '请选择要转为 Studio 实体的图元（IFC 引用、导入的网格、墙等）。', 'Select the extrusion first, then pick the face it runs up to.': '请先选择拉伸体，然后选取其要拉伸到的面。', 'Pick a face of another element.': '请选取另一图元的面。', 'The extrusion runs up to that face, and follows it.': '拉伸体延伸到该面，并随之变化。', 'Pick, in 3D, the face of another element the extrusion runs up to.': '在三维中选取拉伸体要延伸到的另一图元的面。',
   'The wall type the preview builds it in': '预览用来构建它的墙体类型',
   'The project\'s first wall type': '项目的第一个墙体类型',
@@ -11219,6 +11238,37 @@ export const ZH: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "在 3D 视图中拖过其高度，视图旋转",
   "Slower close up": "近处更慢",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "默认 180°；Lapin 以前旋转 360°。近处更慢：距旋转中心点 10 m 以内时，视图旋转更柔和，最低降至三分之一速度，使近景不会转出视野。",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': '移动：点击放置位置 · C、Enter 改为复制（Ctrl+Shift+D 启动复制） · Esc 取消',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': '复制：点击每个副本的位置 · C、Enter 改为移动 · Enter 或 Esc 结束',
+  'This port takes several runs, as a box takes several conduits': '此端口可接多条管线，如同接线盒可接多根导管',
+  'The port of the node this end is on: another free one moves it there': '此端所在节点的端口：选另一个空闲端口即移到那里',
+  'Add port': '添加端口',
+  'Click a face of an MEP node.': '单击 MEP 节点的一个面。',
+  'Click the node\'s face in a 3D view.': '在三维视图中单击节点的面。',
+  'Port added to the node\'s type.': '已将端口添加到节点类型。',
+  'Port added to the node.': '已将端口添加到节点。',
+  'Remove the port from the node\'s type (every node of it)': '从节点类型中删除端口（该类型的所有节点）',
+  'Remove the port': '删除端口',
+  'Click a face of the node in 3D where the port goes: on its type when it has one, else on the node': '在三维中单击节点上端口所在的面：有类型时加到类型，否则加到节点',
+  'What the node is: its IFC class and its part in its system': '节点是什么：其 IFC 类及其在系统中的作用',
+  'From a part': '来自零件',
+  'A part made in the Parts editor: its body, the node\'s': '在零件编辑器中制作的零件：其实体即节点的实体',
+  'New node type': '新建节点类型',
+  'A part made in the Parts editor drawn as the body; none: the kind\'s': '以零件编辑器中的零件作为实体；无：按种类',
+  'The kind\'s': '按种类',
+  'A device\'s own value wins over its type\'s. Lapin\'s types are indicative. A port is also placed by a click on a device\'s face in 3D (MEP → Add port).': '设备自身的值优先于其类型的值。Lapin 的类型仅供参考。也可在三维中单击设备的面来放置端口（MEP → 添加端口）。',
+  'Back to the role\'s ports; the runs on a port gone let go of it': '恢复为角色的端口；已删除端口上的管线将断开',
+  'The role\'s': '角色的',
+  'This type\'s own ports, starting from its role\'s': '此类型自己的端口，以角色的端口为起点',
+  'Own ports': '自有端口',
+  'Takes several runs, as a box takes several conduits': '可接多条管线，如同接线盒可接多根导管',
+  'Any': '任意',
+  'Its face': '其所在面',
+  '+ Port': '+ 端口',
+  'Custom node': '自定义节点',
+  'Node type from part': '由零件创建节点类型',
+  'Remove port': '删除端口',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

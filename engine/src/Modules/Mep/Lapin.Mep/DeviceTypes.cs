@@ -31,11 +31,33 @@ public static class DeviceTypes
         new("pendant", "Pendant", "light", "pendant", "light", "ceiling", 0.35, 0.35, 0.8, 0, 40),
         new("linear", "Linear luminaire", "light", "linear", "linear", "ceiling", 1.2, 0.07, 0.06, 0, 36),
         new("wallLight", "Wall light", "light", "wallLight", "wallLight", "wall", 0.2, 0.12, 0.15, 2.0, 15),
+        // A node of the user's own (decisions 2324–2326): any role (a cabinet, a junction box, a pump), its body a part of the Parts
+        // editor, its ports placed on it once; the role says its IFC class and what it is in its system.
+        new(NodeKind, "Custom node", "panel", "role", "", "wall", 0.4, 0.15, 0.5, 1.2, 0),
     ];
+
+    public const string NodeKind = "node";
+
+    /// <summary>The role a type's devices are: a custom node's own, else its kind's.</summary>
+    public static Role? RoleOfSpec(JsonObject? spec) =>
+        (string?)spec?["kind"] == NodeKind && Roles.Get((string?)spec?["role"]) is { } own ? own : Kind((string?)spec?["kind"]) is { } k ? Roles.Get(k.Role) : null;
+
+    /// <summary>
+    /// A type's part (made in the Parts editor) as its body, at the part's defaults: its bodies and their box in the part's frame. Null
+    /// when the type names none, or Studio is not there to build it.
+    /// </summary>
+    public static (IReadOnlyList<(string Name, string? Material, Solid Solid)> Bodies, Vec3 Min, Vec3 Max)? PartOf(IModelView m, JsonObject? spec, IServices? services = null)
+    {
+        if ((string?)spec?["part"] is not { Length: > 0 } id || PartBodySource.Current?.Bodies(m, id, services) is not { Count: > 0 } bodies) return null;
+        var boxes = bodies.Select(b => Measure.Bounds(b.Solid)).OfType<(Vec3 Min, Vec3 Max)>().ToList();
+        if (boxes.Count == 0) return null;
+        return (bodies, new Vec3(boxes.Min(b => b.Min.X), boxes.Min(b => b.Min.Y), boxes.Min(b => b.Min.Z)), new Vec3(boxes.Max(b => b.Max.X), boxes.Max(b => b.Max.Y), boxes.Max(b => b.Max.Z)));
+    }
 
     public static DeviceKind? Kind(string? key) => Kinds.FirstOrDefault(k => k.Key == key);
 
     public static Entity? TypeOf(IModelView m, Entity e) => Types.Of(m, e, Class);
+    static int Uses(IModelView m, Entity t) => m.RelatedOf(t.Id, IfcClass.RelDefinesByType).Count();
     public static JsonObject? SpecOf(IModelView m, Entity e) => TypeOf(m, e)?.Attrs["spec"] as JsonObject;
     public static DeviceKind? KindOf(IModelView m, Entity e) => Kind((string?)SpecOf(m, e)?["kind"]);
 
@@ -45,6 +67,8 @@ public static class DeviceTypes
     public static Vec3 Size(IModelView m, Entity e, Role role)
     {
         var s = SpecOf(m, e);
+        // A part's body (decision 2324): its own box, whatever the type or the node say.
+        if (PartOf(m, s) is { } part) return part.Max - part.Min;
         // The role's box as the node is mounted (an air terminal on a wall: its face turned up, GitHub #194).
         var d = TerminalMounting.DefaultSize(e, role);
         return new(e.NumOrNull("width") ?? N(s, "width") ?? d.X, e.NumOrNull("depth") ?? N(s, "depth") ?? d.Y, e.NumOrNull("height") ?? N(s, "height") ?? d.Z);
@@ -67,6 +91,13 @@ public static class DeviceTypes
             ["mount"] = k.Mount, ["power"] = k.Power, ["gangs"] = k.Gangs, ["recess"] = k.Recess,
         };
         foreach (var (key, v) in given ?? []) if (key != "kind" && v != null) s[key] = v.DeepClone();
+        // A custom node is of the role given (a consumer unit's by default), its ports its role's until the user places its own.
+        if (k.Key == NodeKind)
+        {
+            var role = Roles.Get((string?)s["role"]) ?? Roles.Require(k.Role);
+            s["role"] = role.Id;
+            if (s["ports"] == null) s["ports"] = NodePorts.ToJson(role.Ports);
+        }
         return Check(s);
     }
 
@@ -76,6 +107,13 @@ public static class DeviceTypes
             if (N(s, k) is not { } v || v < 0.005 || v > 5) throw new CommandException("A device's width, depth and height are between 5 mm and 5 m.");
         if ((string?)s["mounting"] is not ("wall" or "ceiling" or "floor")) throw new CommandException("A device type is mounted on a wall, a ceiling or a floor.");
         if ((string?)s["mountFrom"] is { } f && !HostedDevices.From.Contains(f)) throw new CommandException("A height is measured from the floor or the level.");
+        if ((string?)s["kind"] == NodeKind && Roles.Get((string?)s["role"]) is not { IsRise: false }) throw new CommandException($"A custom node is of a role: {string.Join(", ", Roles.All.Where(r => !r.IsRise).Select(r => r.Id))}.");
+        if (s["ports"] is { } ports)
+        {
+            var service = RoleOfSpec(s)?.Ports.FirstOrDefault()?.Service;
+            s["ports"] = NodePorts.ToJson(NodePorts.Parse(ports, service is "*" ? null : service));
+        }
+        if (s["part"] is { } part && part.GetValueKind() != System.Text.Json.JsonValueKind.String) throw new CommandException("A type's part is named by its id.");
         return s;
     }
 
@@ -108,8 +146,15 @@ public static class DeviceTypes
     /// switch's or socket's plate on the face with its rocker or sockets; a downlight's trim; a pendant's cable and shade; a
     /// linear luminaire's profile; a wall light's backplate and shade. Null: no typed body (the role's).
     /// </summary>
-    public static List<Bodies.Piece>? Body(IModelView m, Entity e, Role role, Vec3 size)
+    public static List<Bodies.Piece>? Body(IModelView m, Entity e, Role role, Vec3 size, IServices? services = null)
     {
+        // A part of the Parts editor (decision 2324): its bodies centred on the node's point across and back, standing on its bottom.
+        if (PartOf(m, SpecOf(m, e), services) is { } part)
+        {
+            var shift = new Vec3(-(part.Min.X + part.Max.X) / 2, -(part.Min.Y + part.Max.Y) / 2, -part.Min.Z);
+            return [.. part.Bodies.Select((b, i) => new Bodies.Piece($"part:{i}", b.Name, b.Material == "glass" ? "#a9c6d6" : "#b9bdc3",
+                SolidBuilder.Transform(b.Solid, p => Nodes.ToWorld(m, e, role, p + shift))))];
+        }
         if (KindOf(m, e) is not { } k) return null;
         double w = size.X / 2, d = size.Y / 2, h = size.Z;
         Vec3 L(double x, double y, double z) => Nodes.ToWorld(m, e, role, new Vec3(x, y, z));
@@ -196,31 +241,54 @@ public static class DeviceTypes
             ctx.Add(copy);
             return new JsonObject { ["id"] = copy.Id };
         });
+        // A part of the Parts editor made a node (decisions 2324–2326): {partId, role, name?, mounting?} → {id}, a custom node type with the
+        // part as its body and the role's ports moved onto the part's box in proportion, to be placed again where they belong.
+        r.Command("deviceTypeFromPart", "Node type from part", (ctx, a) =>
+        {
+            var partId = (string?)a["partId"] ?? throw new CommandException("Which part?");
+            var role = Roles.Require((string?)a["role"]);
+            var given = new JsonObject { ["role"] = role.Id, ["part"] = partId, ["mounting"] = (string?)a["mounting"] ?? "floor", ["mount"] = 0 };
+            var part = PartOf(ctx.Model, given, ctx.Services) ?? throw new CommandException("That is not a part of the Parts editor with a body (Studio makes it).");
+            var size = part.Max - part.Min;
+            given["width"] = Math.Max(0.005, size.X); given["depth"] = Math.Max(0.005, size.Y); given["height"] = Math.Max(0.005, size.Z);
+            Vec3 Scale(Vec3 p) => new(p.X * size.X / Math.Max(1e-6, role.Size.X), p.Y * size.Y / Math.Max(1e-6, role.Size.Y), p.Z * size.Z / Math.Max(1e-6, role.Size.Z));
+            given["ports"] = NodePorts.ToJson(role.Ports.Select(p => p with { At = Scale(p.At) }));
+            var name = (string?)a["name"] is { Length: > 0 } n ? n : ctx.Model.Get(partId)?.Name;
+            return new JsonObject { ["id"] = Create(ctx, Kind(NodeKind)!, name, given).Id };
+        });
         // A type changed ({id, name?, spec?}: the keys given over its spec): every device of the type is placed again.
         r.Command("updateDeviceType", "Change device type", (ctx, a) =>
         {
             var t = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Class } x ? x : throw new CommandException("There is no such device type.");
             var attrs = t.CloneAttrs();
             var spec = (attrs["spec"] as JsonObject)?.DeepClone() as JsonObject ?? new JsonObject();
-            foreach (var (k, v) in a["spec"] as JsonObject ?? []) if (k != "kind") { if (v == null) spec.Remove(k); else spec[k] = v.DeepClone(); }
+            foreach (var (k, v) in a["spec"] as JsonObject ?? [])
+            {
+                if (k == "kind") continue;
+                if (k == "role" && (string?)v != (string?)spec["role"] && Uses(ctx.Model, t) > 0) throw new CommandException($"„{t.Name}” has devices placed: its role stays (a new type takes another).");
+                if (v == null) spec.Remove(k); else spec[k] = v.DeepClone();
+            }
             attrs["spec"] = Check(spec);
             var name = (string?)a["name"] is { Length: > 0 } nm ? nm.Trim() : t.Name;
             ctx.Replace(new Entity(t.Id, t.Class, name, attrs, t.PredefinedType));
             foreach (var n in Nodes.All(ctx.Model).Where(n => TypeOf(ctx.Model, n)?.Id == t.Id).ToList())
                 if (HostedDevices.IsHosted(n)) HostedDevices.Settle(ctx, n);
+            // Its ports changed: the runs on a port gone let go of it, the others follow theirs.
+            NodePorts.SettleType(ctx, t.Id);
             return null;
         });
         // Devices given a type ({ids, typeId}): its kind's role must be theirs.
         r.Command("setDeviceType", "Change type", (ctx, a) =>
         {
             var t = ctx.Model.Get((string?)a["typeId"] ?? "") is { Class: Class } x ? x : throw new CommandException("There is no such device type.");
-            var k = Kind((string?)(t.Attrs["spec"] as JsonObject)?["kind"])!;
+            var role = RoleOfSpec(t.Attrs["spec"] as JsonObject)!;
             foreach (var id in Args.Ids(a))
             {
                 var e = ctx.Model.Get(id) is { } n && Nodes.IsNode(n) ? n : throw new CommandException("Only an MEP device takes a device type.");
-                if (e.Str("role") != k.Role) throw new CommandException($"„{t.Name}” is a type of {k.Role}, not of „{e.Name}”.");
+                if (e.Str("role") != role.Id) throw new CommandException($"„{t.Name}” is a type of {role.Id}, not of „{e.Name}”.");
                 ctx.Relate(IfcClass.RelDefinesByType, t.Id, e.Id);
                 if (ctx.Model.Get(e.Id) is { } now && HostedDevices.IsHosted(now)) HostedDevices.Settle(ctx, now);
+                NodePorts.Settle(ctx, e.Id);
             }
             return null;
         });

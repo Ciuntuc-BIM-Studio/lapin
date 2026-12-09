@@ -500,7 +500,7 @@ Acestea sunt scurtăturile în stil Revit, așa cum le are Lapin acum:
 
 <!-- shortcuts -->
 
-Patru combinații în plus sunt la uneltele Modifică, în ambele seturi: <kbd>Ctrl</kbd> <kbd>D</kbd> trage (Mută), <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>D</kbd> trage o copie (Copiază), <kbd>Ctrl</kbd> <kbd>E</kbd> rotește (Rotește) și <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>E</kbd> rotește o copie (**Rotește o copie**, la fel cu Copiază deja pornit). Pe Mac, <kbd>⌘</kbd> ia locul lui <kbd>Ctrl</kbd>. Le poți schimba ca pe oricare altă scurtătură.
+Patru combinații în plus sunt la uneltele Modifică, în ambele seturi: <kbd>Ctrl</kbd> <kbd>D</kbd> trage (Mută), <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>D</kbd> trage o copie (Copiază), <kbd>Ctrl</kbd> <kbd>E</kbd> rotește (Rotește) și <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>E</kbd> rotește o copie (**Rotește o copie**, la fel cu Copiază deja pornit). Mută și Copiază trec una în alta cât timp rulează: tastează <kbd>C</kbd> și <kbd>Enter</kbd> la punctul de bază sau la al doilea punct, iar banda de deasupra vederii spune care e pornită, așa că o mutare începută cu <kbd>Ctrl</kbd> <kbd>D</kbd> poate lăsa totuși originalul pe loc. Pe Mac, <kbd>⌘</kbd> ia locul lui <kbd>Ctrl</kbd>. Le poți schimba ca pe oricare altă scurtătură.
 
 ### Alte aranjamente de tastatură
 

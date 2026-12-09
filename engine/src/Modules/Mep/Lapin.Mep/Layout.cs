@@ -57,7 +57,8 @@ public static class Layout
     static (NodePort Port, bool Against)? FreePort(IModelView m, Entity node, string service)
     {
         var drain = service == Services.Drainage;
-        var free = Nodes.Ports(m, node).Where(p => Roles.Takes(p.Port, service) && !Runs.PortTaken(m, node, p.Port.Key)).ToList();
+        // A port that takes several runs (an electrical box's) is free for one more.
+        var free = Nodes.Ports(m, node).Where(p => Roles.Takes(p.Port, service) && Runs.PortAvailable(m, node, p.Port)).ToList();
         if (free.FirstOrDefault(p => p.Port.Flow == Flow.Both || (drain ? p.Port.Flow == Flow.Out : p.Port.Flow == Flow.In)) is { } own) return (own, false);
         return free.FirstOrDefault() is { } other ? (other, true) : null;
     }
@@ -81,10 +82,19 @@ public static class Layout
         // A device on a loop goes on from the loop's open end: a device whose cable came in and has not gone on (the nearest, when there are several).
         if (Nodes.RoleOf(node) is { Chain: true } && LoopEnd(m, system, node, storey, to) is { } end)
             return Draw(ctx, system, storey, end.At.Xy, to, new JsonObject { ["nodeId"] = end.NodeId, ["port"] = end.Port.Key }, new JsonObject { ["nodeId"] = node.Id, ["port"] = port.Port.Key }, false);
-        // A source's free port, or an inline fitting's (a meter where the supply enters), of the same tag (a tank's fill for a fill point).
-        var source = Nodes.Of(m, system.Id).Where(n => n.Id != node.Id && Nodes.RoleOf(n)?.KindIn(service) is "source" or "inline" && Spatial.StoreyOf(m, n.Id)?.Id == storey)
-            .SelectMany(n => Nodes.Ports(m, n).Where(p => Roles.Takes(p.Port, service) && !Runs.PortTaken(m, n, p.Port.Key) && p.Port.Link == port.Port.Link
-                && (p.Port.Flow == Flow.Both || (drain ? p.Port.Flow == Flow.In : p.Port.Flow == Flow.Out))).Select(p => (Node: n, Port: p)))
+        // A source's free port, or an inline fitting's (a meter where the supply enters), of the same tag (a tank's fill for a fill point);
+        // one that takes several runs (a consumer unit's, a switch's) is free for one more. A device of a box's kind goes on from the
+        // nearest of its kind already on the network (an outlet looped on from the last outlet, decision 2321), never by a tee.
+        var role = Nodes.RoleOf(node);
+        var source = Nodes.Of(m, system.Id).Where(n => n.Id != node.Id && Spatial.StoreyOf(m, n.Id)?.Id == storey)
+            .SelectMany(n =>
+            {
+                var kind = Nodes.RoleOf(n)?.KindIn(service);
+                var chain = port.Port.Many && n.Str("role") == role?.Id;
+                if (kind is not ("source" or "inline") && !chain) return [];
+                return Nodes.Ports(m, n).Where(p => Roles.Takes(p.Port, service) && p.Port.Link == port.Port.Link && Runs.PortAvailable(m, n, p.Port)
+                    && (chain ? p.Port.Many && Runs.PortTaken(m, n, p.Port.Key) : p.Port.Flow == Flow.Both || (drain ? p.Port.Flow == Flow.In : p.Port.Flow == Flow.Out))).Select(p => (Node: n, Port: p));
+            })
             .OrderBy(x => (x.Port.At.Xy - to).Length).FirstOrDefault();
         if (source.Node != null) { other = new JsonObject { ["nodeId"] = source.Node.Id, ["port"] = source.Port.Port.Key }; from = source.Port.At.Xy; }
         else

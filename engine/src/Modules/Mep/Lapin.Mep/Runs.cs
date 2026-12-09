@@ -78,37 +78,52 @@ public static partial class Runs
             .Where(x => x.Item1 != null && IsRun(x.Item1!)).Select(x => (x.Item1!, x.Item2));
 
     /// <summary>Whether a node's port has a run on it (a paired port counts with its pair).</summary>
-    public static bool PortTaken(IModelView m, Entity node, string key)
+    public static bool PortTaken(IModelView m, Entity node, string key) => RunsOnPort(m, node, key).Any();
+
+    /// <summary>The runs on a node's port (a paired port's with its pair's), each with the end that is on it, oldest connection first.</summary>
+    public static IEnumerable<(Entity Run, string End)> RunsOnPort(IModelView m, Entity node, string key)
     {
-        var role = Nodes.RoleOf(node);
-        var pair = role?.Ports.FirstOrDefault(p => p.Key == key)?.Pair;
-        return OnNode(m, node.Id).Any(x => x.Port == key || (pair != null && x.Port == pair));
+        var pair = Nodes.LocalPorts(m, node).FirstOrDefault(p => p.Key == key)?.Pair;
+        return OnNode(m, node.Id).Where(x => x.Port == key || (pair != null && x.Port == pair)).Select(x => (x.Run, x.End));
     }
 
     /// <summary>
-    /// The port a run's end takes on a node: the one named, else the free port
-    /// of the run's service facing the right way (a run's start leaves a port
-    /// that gives out; its end arrives at one that takes in); a paired run
-    /// takes the supply port and its pair.
+    /// Whether a port can take one more run: it has none, or it takes several (<see cref="RolePort.Many"/>, an electrical box's).
+    /// The run's own end (<paramref name="runId"/>, <paramref name="end"/>) does not count: it may be put back where it is.
     /// </summary>
-    public static RolePort PickPort(IModelView m, Entity node, string service, string end, string? key)
+    public static bool PortAvailable(IModelView m, Entity node, RolePort port, string? runId = null, string? end = null) =>
+        port.Many || !RunsOnPort(m, node, port.Key).Any(x => x.Run.Id != runId || x.End != end);
+
+    /// <summary>
+    /// The port a run's end takes on a node: the one named, else the first available port of the run's service, in this
+    /// order: the right way (a run's start leaves a port that gives out; its end arrives at one that takes in), a free one, else one
+    /// that takes several runs (an electrical box's: a consumer unit's circuits all leave its "out"); then the other way, the same.
+    /// A paired run takes the supply port and its pair.
+    /// </summary>
+    public static RolePort PickPort(IModelView m, Entity node, string service, string end, string? key, string? runId = null)
     {
-        var role = Nodes.RoleOf(node) ?? throw new CommandException("Not a node.");
-        var ports = role.Ports.Where(p => Roles.Takes(p, service)).ToList();
+        if (!Nodes.IsNode(node)) throw new CommandException("Not a node.");
+        var ports = Nodes.LocalPorts(m, node).Where(p => Roles.Takes(p, service)).ToList();
         if (ports.Count == 0) throw new CommandException($"„{node.Name}” has no port for {Services.Label(service).ToLowerInvariant()}.");
         if (key != null) return ports.FirstOrDefault(p => p.Key == key) ?? throw new CommandException($"„{node.Name}” has no port „{key}” for that service.");
         var want = end == "start" ? Flow.Out : Flow.In;
-        var free = ports.Where(p => !PortTaken(m, node, p.Key)).ToList();
-        return free.FirstOrDefault(p => p.Flow == want || p.Flow == Flow.Both) ?? free.FirstOrDefault()
+        bool Way(RolePort p) => p.Flow == want || p.Flow == Flow.Both;
+        var free = ports.Where(p => !RunsOnPort(m, node, p.Key).Any(x => x.Run.Id != runId || x.End != end)).ToList();
+        var many = ports.Where(p => p.Many).ToList();
+        return free.FirstOrDefault(Way) ?? many.FirstOrDefault(Way) ?? free.FirstOrDefault() ?? many.FirstOrDefault()
             ?? throw new CommandException($"Every port of „{node.Name}” has a run on it already.");
     }
 
+    /// <summary>
+    /// A run's end put on a node's port (the one named, else the first available, <see cref="PickPort"/>); an end already on
+    /// something is moved there (a port changed: the same command), in one step.
+    /// </summary>
     public static void Connect(ICommandContext ctx, Entity run, string end, Entity node, string? key)
     {
         if (end is not ("start" or "end")) throw new CommandException("A run connects at its start or its end.");
         var setting = SettingOf(ctx.Model, run);
-        var port = PickPort(ctx.Model, node, setting.Service, end, key);
-        if (PortTaken(ctx.Model, node, port.Key) && Connection(ctx.Model, run.Id, end) is not { } own) throw new CommandException($"Port „{port.Key}” of „{node.Name}” has a run on it already.");
+        var port = PickPort(ctx.Model, node, setting.Service, end, key, run.Id);
+        if (!PortAvailable(ctx.Model, node, port, run.Id, end)) throw new CommandException($"Port „{port.Key}” of „{node.Name}” has a run on it already.");
         Disconnect(ctx, run, end);
         ctx.AddRelation(new Relation(ctx.NewId(), Connects, run.Id, [node.Id], new JsonObject { ["end"] = end, ["port"] = port.Key }));
     }
@@ -267,7 +282,7 @@ public static partial class Runs
             {
                 // A paired run meets the middle of the pair; a single one its port.
                 at = port.At;
-                var pair = Nodes.RoleOf(node)?.Ports.FirstOrDefault(p => p.Key == port.Port.Pair);
+                var pair = Nodes.LocalPorts(m, node).FirstOrDefault(p => p.Key == port.Port.Pair);
                 if (s.Pair && pair != null && Nodes.Port(m, node, pair.Key) is { } other) at = (port.At + other.At) * 0.5;
             }
             else if (e.RunId != null && !visiting.Contains(e.RunId) && m.Get(e.RunId) is { } trunk && IsRun(trunk))
@@ -583,10 +598,10 @@ public static partial class Runs
             na["station"] = st - station;
             ctx.AddRelation(new Relation(ctx.NewId(), Connects, rel.Relating, [tail.Id], na));
         }
-        var role = Nodes.RoleOf(node)!;
+        var ports = Nodes.LocalPorts(ctx.Model, node);
         var service = SettingOf(ctx.Model, run).Service;
-        var inPort = role.Ports.FirstOrDefault(p => Roles.Takes(p, service) && p.Flow == Flow.In) ?? role.Ports[0];
-        var outPort = role.Ports.FirstOrDefault(p => Roles.Takes(p, service) && p.Flow == Flow.Out) ?? role.Ports[^1];
+        var inPort = ports.FirstOrDefault(p => Roles.Takes(p, service) && p.Flow == Flow.In) ?? ports[0];
+        var outPort = ports.FirstOrDefault(p => Roles.Takes(p, service) && p.Flow == Flow.Out) ?? ports[^1];
         Connect(ctx, ctx.Model.Get(run.Id)!, "end", node, inPort.Key);
         Connect(ctx, ctx.Model.Get(tail.Id)!, "start", node, outPort.Key);
     }

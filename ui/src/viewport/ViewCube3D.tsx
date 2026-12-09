@@ -17,6 +17,46 @@ export function cubeTransform(azimuth: number, pitch: number): string {
   return `rotateX(${rx}deg) rotateZ(${rz}deg)`;
 }
 
+type V3 = [number, number, number];
+
+export interface CubeFace { key: 'top' | 'bottom' | 'front' | 'back' | 'right' | 'left'; label: string; points: string; cx: number; cy: number; depth: number; facing: boolean }
+
+/**
+ * The six faces projected by hand (orthographic, same rotation as `cubeTransform`), back to front.
+ * Drawn as SVG polygons because CSS `preserve-3d` is dropped by some desktop webviews (WebKitGTK),
+ * which flattened the CSS cube to its top face only (GitHub #203). Faces turned away are kept
+ * (dimmed, clickable) so every view stays reachable, as before.
+ */
+export function cubeFaces(azimuth: number, pitch: number, half = 19, cx = 26, cy = 26): CubeFace[] {
+  const rx = ((90 + (pitch * 180) / Math.PI) * Math.PI) / 180;
+  const rz = (((azimuth - Math.PI / 2) * 180) / Math.PI) * (Math.PI / 180);
+  // CSS rotateX(rx) rotateZ(rz): the point is turned about Z first, then about X.
+  const rot = ([x, y, z]: V3): V3 => {
+    const x1 = x * Math.cos(rz) - y * Math.sin(rz);
+    const y1 = x * Math.sin(rz) + y * Math.cos(rz);
+    return [x1, y1 * Math.cos(rx) - z * Math.sin(rx), y1 * Math.sin(rx) + z * Math.cos(rx)];
+  };
+  const defs: { key: CubeFace['key']; label: string; n: V3; u: V3; v: V3 }[] = [
+    { key: 'top', label: 'TOP', n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] },
+    { key: 'bottom', label: 'BTM', n: [0, 0, -1], u: [1, 0, 0], v: [0, 1, 0] },
+    { key: 'front', label: 'S', n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1] },
+    { key: 'back', label: 'N', n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
+    { key: 'right', label: 'E', n: [1, 0, 0], u: [0, 1, 0], v: [0, 0, 1] },
+    { key: 'left', label: 'W', n: [-1, 0, 0], u: [0, 1, 0], v: [0, 0, 1] },
+  ];
+  const faces = defs.map((d) => {
+    const corner = (su: number, sv: number): V3 => rot([0, 1, 2].map((i) => (d.n[i] + su * d.u[i] + sv * d.v[i]) * half) as V3);
+    const pts = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+    const c = rot(d.n.map((q) => q * half) as V3);
+    return {
+      key: d.key, label: d.label,
+      points: pts.map((p) => `${(cx + p[0]).toFixed(2)},${(cy + p[1]).toFixed(2)}`).join(' '),
+      cx: cx + c[0], cy: cy + c[1], depth: c[2], facing: c[2] > 0.05,
+    };
+  });
+  return faces.sort((a, b) => a.depth - b.depth);
+}
+
 export function ViewCube3D() {
   const azimuth = useCamera((c) => c.azimuth);
   const pitch = useCamera((c) => c.pitch);
@@ -29,20 +69,26 @@ export function ViewCube3D() {
     playSound('click');
     api?.orbitTo(pose, true);
   };
+  const POSES = {
+    top: STANDARD.plan, bottom: { azimuth: Math.PI / 2, pitch: Math.PI / 2 - POLE },
+    front: STANDARD.S, back: STANDARD.N, right: STANDARD.E, left: STANDARD.W,
+  } as const;
+  const TITLES = { top: 'Top view', bottom: 'Bottom view', front: 'Front (South)', back: 'Back (North)', right: 'Right (East)', left: 'Left (West)' } as const;
 
   if (!shown) return null;
   return (
     <div className="viewcube-host" aria-label="3D view cube" data-testid="viewcube-3d">
-      <div className="viewcube-scene">
-        <div className="viewcube" style={{ transform: cubeTransform(azimuth, pitch) }}>
-          <button type="button" className="vc-face vc-top" title="Top view" onClick={() => go(STANDARD.plan)}>TOP</button>
-          <button type="button" className="vc-face vc-bottom" title="Bottom view" onClick={() => go({ azimuth: Math.PI / 2, pitch: Math.PI / 2 - POLE })}>BTM</button>
-          <button type="button" className="vc-face vc-front" title="Front (South)" onClick={() => go(STANDARD.S)}>S</button>
-          <button type="button" className="vc-face vc-back" title="Back (North)" onClick={() => go(STANDARD.N)}>N</button>
-          <button type="button" className="vc-face vc-right" title="Right (East)" onClick={() => go(STANDARD.E)}>E</button>
-          <button type="button" className="vc-face vc-left" title="Left (West)" onClick={() => go(STANDARD.W)}>W</button>
-        </div>
-      </div>
+      <svg className="viewcube-scene" width={52} height={52} viewBox="0 0 52 52">
+        {cubeFaces(azimuth, pitch).map((f) => (
+          <g key={f.key} className={`vc-face vc-${f.key}${f.facing ? ' facing' : ''}`} role="button" tabIndex={0}
+            data-face={f.key} aria-label={TITLES[f.key]} onClick={() => go(POSES[f.key])}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(POSES[f.key]); } }}>
+            <title>{TITLES[f.key]}</title>
+            <polygon points={f.points} />
+            {f.facing && <text x={f.cx} y={f.cy} textAnchor="middle" dominantBaseline="central">{f.label}</text>}
+          </g>
+        ))}
+      </svg>
       <div className="viewcube-bar">
         <button type="button" className="vc-chip" title="Isometric view" onClick={() => go(STANDARD.SW)}>ISO</button>
         <button type="button" className={`vc-chip${ortho ? ' on' : ''}`} title="Toggle perspective / orthographic"

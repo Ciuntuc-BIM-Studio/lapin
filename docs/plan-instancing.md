@@ -590,3 +590,56 @@ Metal, Edges, canvas 998 × 811, 60 frames turned):
   object would have to allow for it: a separate step.
 - The engine is not the cause: once the file is open nothing is sent while the view turns. Opening it took 18 s in the
   Debug engine, which then held 1.7–1.9 GB.
+
+## The user's own tower: furniture, glass, matrices (forum topic 391, decisions 2270–2274, 09.12.2026)
+
+Alex's own project (28 storeys, 16,353 render items: 6,444 wall pieces, 2,554 pieces of furniture drawn from CAD, 1,513
+doors, 919 windows, 1,558 rooms; a 2.8 MB file) was still slow on 0.1.2897 after decisions 1206–1229: the generated tower of
+`perf-3d-view.mjs` had no curved furniture, no glass in other tints and no grid. Measured with
+`perf-3d-view.mjs --project 28F.lapin --gpu` (M1 Max, Metal, 998 × 811 canvas, Release engine; frame = the main thread's
+time in the frame's callbacks, median of 40 turning frames):
+
+| Display, style | draws before → after | triangles before → after | frame CPU ms before → after | fps before → after |
+|---|---|---|---|---|
+| Drawing, Edges | 25,990 → 1,044 | 1.49 M → 1.90 M | 155.7 → 15.9 | 11.9 → 60 |
+| Drawing, Shaded | 4,335 → 945 | 1.96 M → 1.90 M | 60.8 → 13.1 | 29.9 → 60 |
+| Diagram, Edges | 36,488 → 1,737 | 2.92 M → 3.77 M | 270.2 → 51.4 | 7.0 → 30 |
+| Medium, Edges | 36,587 → 1,976 | 2.92 M → 3.77 M | 327.7 → 55.1 | 5.6 → 29.8 |
+| Medium, Shaded | 5,822 → 1,877 | 3.86 M → 3.77 M | 128.0 → 50.1 | 14.4 → 32.1 |
+| Realistic, Edges | 68,114 → 3,157 | 5.80 M → 5.67 M | 362.0 → 64.4 | 5.0 → 26.4 |
+| Drawing, Edges, quality Fast | 25,990 → 1,044 | 1.49 M → 1.90 M | 148.6 → 15.2 | 12.2 → 60 |
+
+(More triangles after: the furniture's faces now merge with its finest level, where the elements drawn alone showed a
+coarser copy far away. They cost the graphics chip little; the draw calls were the cost.) Line segments drawn a frame in
+Edges: 1.28 M → 0.40 M (the furniture's outlines now in batches that the distance levels leave out far away).
+
+What the profile found, in order:
+
+1. **Furniture with curved faces was never merged** (decision 2270). Its silhouette lines (decision 1773) carry each
+   corner's other end and the two faces' normals, which the merged batches had no room for, so `mergeable` refused the whole
+   element: 2,554 pieces, ~30,000 meshes and line sets drawn one by one. The batches now carry those attributes:
+   silhouettes merge in batches of their own (`LS` in the key), their other ends moved and normals turned into world space as
+   the positions and normals are (`mergeArrays.ts`), drawn by the same shared material, so the shader's test is the same.
+2. **Glass in three tints kept the glass batch off** (decision 2271). Windows and doors had one glass colour, the furniture
+   two more: a render order with more than one see-through material is not merged (the panes would be sorted among
+   themselves per material), so all 1,418 panes drew one by one, each in two passes, each pass a `getProgram` because
+   three flips the material's side and marks it changed (most of `getParameters` in the profile). Materials that differ only
+   by colour now share one batch whose corners carry the colour, the batch's material white with the panes' opacity: three
+   multiplies the two, so the fragments and the order are the same (the opacity stays in the key; the user's three glass
+   materials share 0.4). A first try that also put the opacity on the corners (rgba) drew the generated block's panes darker
+   in the render guard's near cases and was dropped; with the colour alone the guard passes as on main. The grid's axis labels (60 sprites,
+   tested against no depth) were the other blended things of render order 0 that kept the batch off; they are drawn after
+   it now (render order 1): a label over a pane reads over it instead of being blended under the panes in front of it.
+3. **Matrices** (decision 2272): with the draws gone, three's `updateMatrixWorld` was 8 ms a frame (the scene composes its
+   matrix and forces all 60,000 objects to multiply theirs). An element's outer group now passes its subtree by while its
+   own place and its parent's world matrix are unchanged (`heldMatrices.ts`); Move3D, which carries an element by its outer
+   group's position, is seen at once.
+4. **The engine** (decision 2273): opening the file took 64–84 s (Release) because each wall's build asked every gate for
+   its host, a search over all 6,444 walls (`Gates.HostOf` from `GateCuts`): 6,444 × 3 × 6,444 tests. The wall is tested
+   first now (`Gates.IsHostOf`): 22 s. After opening the engine's GC heap holds ~2.6 GB live (gen 2 1.3 GB, large objects
+   1.3 GB) and ~4.8 GB committed, resident 5.1–5.8 GB; it does not grow while the view turns. What holds the large objects
+   was not found (dotnet-gcdump fails on a heap this size with .NET 10's lossy buffering): left.
+
+Left: Diagram, Medium and Realistic still spend 50–65 ms a frame on the main thread with under 3,200 draws (not profiled
+yet; their extra passes are the likely cost); `held` itself costs ~2 ms a frame over 16,000 elements; the
+engine's memory after opening.

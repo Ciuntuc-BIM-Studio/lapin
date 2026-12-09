@@ -98,6 +98,7 @@ import { CUT_LAYERS, cssColor, dashSegments, drawingPoint, penPixels, evenOddSha
 import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep, walkWish, EYE_HEIGHT, WALK_KEYS, type WalkStart } from './walk';
 import { TICK, Walker, worldOf } from './walkPhysics';
 import { MergedLayer, mergeWanted } from './merged3d';
+import { holdMatrices } from './heldMatrices';
 import { DynamicResolution, dynResWanted, SCALES, useDynRes } from './dynamicResolution';
 import { lodWanted, type CameraPose as LodPose } from './mergedLod';
 import { InstanceLayer } from './instancing';
@@ -361,6 +362,8 @@ function meshOf(item: RenderItem): THREE.Group {
       group.add(hit);
     }
   }
+  // Its matrices worked out again only when it moves (heldMatrices.ts, decision 2272): a tower's spent 8 ms a frame.
+  holdMatrices(group);
   return group;
 }
 
@@ -2646,6 +2649,9 @@ export function Viewport3D() {
           const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false }));
           sprite.position.set(end[0], end[1], base + 0.3);
           sprite.scale.set(0.7, 0.7, 1);
+          // Drawn after the blended things of render order 0 (it tests no depth, so it reads over them): sorted among the glass
+          // by depth it kept the glass merged in drawing order off, every pane drawn on its own (forum topic 391, decision 2271).
+          sprite.renderOrder = 1;
           sprite.userData = { gridAxis: axisId };
           group.add(sprite);
         }

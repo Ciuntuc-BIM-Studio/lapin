@@ -2,12 +2,12 @@
 
 import { toolForRole } from './placeRole';
 import { useEffect, useState } from 'react';
-import { Plus, Settings2, SquarePen, Unlink } from 'lucide-react';
+import { CirclePlus, Plus, Settings2, SquarePen, Trash2, Unlink } from 'lucide-react';
 import { setTool, useUi } from '../../app/store';
 import { useScope } from '../../platform/scope';
 import { execute, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
-import { describeEnd, isRun, networkQuery, roleOf, serviceLabel, systemsOf, type NetworkSystem } from './network';
+import { available, describeEnd, isRun, networkQuery, roleOf, serviceLabel, systemsOf, type NetworkPort, type NetworkSystem } from './network';
 import { joinTargets } from './gas';
 import { mepHooks } from './hooks';
 import { setMep } from './prefs';
@@ -57,15 +57,32 @@ export function MepSection({ node }: { node: NodeDto }) {
             <dt>Ports</dt>
             <dd>
               <ul className="plain">
-                {ports.map((p) => <li key={p.key}>{p.key} <span className="muted">· {serviceLabel(p.service)} · {p.flow} · </span>{p.taken ? 'connected' : 'open'}</li>)}
+                {ports.map((p) => (
+                  <li key={p.key} data-port={p.key}>{p.key} <span className="muted">· {serviceLabel(p.service)} · {p.flow} · </span>{portState(p)}{p.many && <span className="muted" title="This port takes several runs, as a box takes several conduits"> · ⧉</span>}
+                    {/* A port of the user's own (decisions 2325–2326): taken out here, from the node or from its type. */}
+                    {p.source && p.source !== 'role' && (
+                      <button type="button" className="icon mini" title={p.source === 'type' ? "Remove the port from the node's type (every node of it)" : 'Remove the port'} disabled={!node.editable}
+                        onClick={() => void execute('mep.removePort', { id: node.id, key: p.key })}><Trash2 size={11} /></button>
+                    )}
+                  </li>
+                ))}
               </ul>
+              <button type="button" className="btn small" data-mep-add-port disabled={!node.editable} title="Click a face of the node in 3D where the port goes: on its type when it has one, else on the node"
+                onClick={() => setTool('mep.addPort')}><CirclePlus size={13} /> Add port</button>
             </dd>
           </>
         )}
-        {run && me && (['start', 'end'] as const).map((end) => (
-          <EndRow key={end} label={end === 'start' ? 'Start' : 'End'} text={describeEnd(me[end], nodes)} open={!me[end]} disabled={!node.editable}
-            onDisconnect={() => void execute('mep.disconnect', { runId: node.id, end })} />
-        ))}
+        {run && me && (['start', 'end'] as const).map((end) => {
+          const on = me[end];
+          // An end on a node: the node's ports it may move to (free, or one taking several runs), its own among them (decision 2322).
+          const choices = on && 'nodeId' in on ? (net?.nodes.find((n) => n.id === on.nodeId)?.ports ?? []).filter((p) => p.key === on.port || ((p.service === '*' || p.service === service) && available(p))) : [];
+          return (
+            <EndRow key={end} label={end === 'start' ? 'Start' : 'End'} text={describeEnd(on, nodes)} open={!on} disabled={!node.editable}
+              port={on && 'nodeId' in on ? on.port : null} ports={choices}
+              onPort={(port) => { if (on && 'nodeId' in on) void execute('mep.connect', { runId: node.id, end, to: { nodeId: on.nodeId, port } }); }}
+              onDisconnect={() => void execute('mep.disconnect', { runId: node.id, end })} />
+          );
+        })}
         {run && node.type === 'IfcCableSegment' && (
           <>
             <dt>Carrier</dt>
@@ -92,13 +109,28 @@ export function MepSection({ node }: { node: NodeDto }) {
   );
 }
 
-function EndRow({ label, text, open, disabled, onDisconnect }: { label: string; text: string; open: boolean; disabled: boolean; onDisconnect: () => void }) {
+/** A port's state in the list: open, connected, and how many runs when it takes several. */
+function portState(p: NetworkPort) {
+  const n = p.runs?.length ?? (p.taken ? 1 : 0);
+  if (n === 0) return 'open';
+  return <>connected{n > 1 && <span className="muted" data-no-i18n> ×{n}</span>}</>;
+}
+
+function EndRow({ label, text, open, disabled, port, ports, onPort, onDisconnect }: {
+  label: string; text: string; open: boolean; disabled: boolean; port: string | null; ports: NetworkPort[]; onPort: (key: string) => void; onDisconnect: () => void;
+}) {
   return (
     <>
       <dt>{label}</dt>
       <dd>
         <span className="row">
           <span className={open ? 'muted' : ''}>{text}</span>
+          {port != null && ports.length > 1 && (
+            <select value={port} data-field="run-port" disabled={disabled} title="The port of the node this end is on: another free one moves it there"
+              onChange={(e) => onPort(e.target.value)}>
+              {ports.map((p) => <option key={p.key} value={p.key} data-no-i18n>{p.key}</option>)}
+            </select>
+          )}
           {!open && <button type="button" className="icon" title="Disconnect" disabled={disabled} onClick={onDisconnect}><Unlink size={13} /></button>}
         </span>
       </dd>

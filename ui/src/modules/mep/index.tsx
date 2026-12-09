@@ -13,6 +13,7 @@ import { pulldownTool } from '../../shell/pulldown';
 import { Box, Container, CookingPot, Cylinder, Filter, Fuel, GitBranchPlus, Heater, ShieldCheck, Waypoints } from 'lucide-react';
 import { AlarmSmoke, BellRing, CloudDrizzle, Cog, Droplet, FireExtinguisher, GitMerge, Hand, PanelTop, RefreshCw, Siren, ThermometerSun } from 'lucide-react';
 import { LayoutGrid, ListOrdered, Shapes } from 'lucide-react';
+import { CirclePlus } from 'lucide-react';
 import { AirVent, ArrowDownToLine, Ban, Bath, CircleDot, Droplets, Fan, Flame, Gauge, GitFork, Lightbulb, Link2, Milestone, PencilLine, Route, SquarePen, Waves, MoveVertical, Plug, ScanSearch, ShowerHead, Spline, Thermometer, ToggleLeft, Toilet, Unlink, Utensils, Wind, Workflow, Wrench, Zap, Map as MapIcon } from 'lucide-react';
 import type { Icon } from '../../icons';
 import type { Grip, LapinModule, PlaceEntry, RefLine, ToolDef, Vec2 } from '../../platform/module';
@@ -246,6 +247,22 @@ const connect: ToolDef = {
     if (entity.id === pending.runId) return;
     const to = isRun(entity) ? { runId: entity.id, at: [p.x, p.y] } : { nodeId: entity.id };
     await execute('mep.connect', { runId: pending.runId, end: pending.end, to });
+  },
+};
+
+/**
+ * Add port (forum chat #70, point 3; decisions 2325–2326): a click on a node's face in 3D puts a port there, facing out of the face:
+ * on the node's type when it has one (every node of the type gets it, placed once), else on the node. Its service is its system's,
+ * its flow both ways; Properties and Device types… change the rest.
+ */
+const addPort: ToolDef = {
+  id: 'mep.addPort', label: 'Add port', icon: CirclePlus,
+  gesture: { kind: 'face', types: PICKABLE.filter((c) => !RUN_CLASSES.includes(c)) },
+  complete: async ({ entity, face }) => {
+    if (!entity || !isNode(entity)) { notify('Click a face of an MEP node.'); return; }
+    if (!face || face.point.length < 3) { notify('Click the node\'s face in a 3D view.'); return; }
+    const r = await execute('mep.addPort', { id: entity.id, at: face.point, ...(face.normal ? { normal: face.normal } : {}) }) as { key: string; onType: boolean } | null;
+    if (r) notify(r.onType ? "Port added to the node's type." : 'Port added to the node.');
   },
 };
 
@@ -560,7 +577,7 @@ const mep: LapinModule = {
       {
         label: 'Runs',
         tools: [run, place],
-        small: [connect, disconnect, addHandle, detour, redraw,
+        small: [connect, disconnect, addPort, addHandle, detour, redraw,
           // The fire alarm's loop, and what runs in the street to the building (gas mains, the service connection).
           closeLoop, pulldownTool('mep.more.street', 'Street', Route, [gasMain, gasMainDrawn, serviceConnection])],
       },

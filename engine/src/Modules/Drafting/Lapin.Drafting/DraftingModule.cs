@@ -247,15 +247,22 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
                 var added = Extend(ctx, prev, pts);
                 return new JsonObject { ["id"] = prev.Id, ["associated"] = added };
             }
-            pts = Distinct(pts);
+            // holds: per point, the element the Dimension tool was told it holds on (forum topic 432), or null; kept with its point.
+            // Consecutive points that are one point (within a tenth of a millimetre, what a dimension can tell apart) are taken once.
+            var holdsIn = a["holds"] as JsonArray;
+            var told = new List<(Vec2 P, string? Element)>();
+            for (var i = 0; i < pts.Count; i++)
+                if (told.Count == 0 || (pts[i] - told[^1].P).Length > 1e-4) told.Add((pts[i], holdsIn != null && i < holdsIn.Count ? (string?)holdsIn[i] : null));
+            pts = told.Select(x => x.P).ToList();
             if (pts.Count < 2) throw new CommandException("A dimension needs two different points.");
             var attrs = new JsonObject { ["viewId"] = viewId, ["at"] = J(P(a["at"])) };
             if ((string?)a["dimStyle"] is { } ds) attrs["dimStyle"] = ds;
             // Linear: measured along a direction (horizontal, vertical…) rather than end to end.
             if (a["dir"] is JsonArray) { var d = P(a["dir"]); if (d.Length > 1e-9) attrs["dir"] = J(d.Normalized()); }
-            // Each point on an edge the view cuts, a grid axis or a wall's centre line follows it.
-            var hold = Associator(ctx, view);
-            var stations = pts.Select(p => (p, hold(p))).ToList();
+            // Each point on an edge the view cuts, a grid axis or a wall's centre line follows it: at a corner or a T, the face
+            // across the string (forum topic 432), as the exterior dimensions take it.
+            var hold = Holder(ctx, view, Dimensions.Along(attrs, pts[0], pts[^1]));
+            var stations = told.Select(x => (x.P, hold(x.P, x.Element))).ToList();
             Dimensions.Write(attrs, stations);
             var dim = new Entity(ctx.NewId(), IfcClass.Annotation, "Dimension", attrs, "DIMENSION");
             ctx.Add(dim);
@@ -449,7 +456,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var st = Current(ctx.Query, dim);
             var i = Index(a, st.Count);
             var p = P(a["point"]);
-            st[i] = (p, Associator(ctx, View(ctx.Model, dim))(p));
+            st[i] = (p, Associator(ctx, View(ctx.Model, dim), Dimensions.Along(dim.Attrs, st[0].P, st[^1].P))(p));
             Save(ctx, dim, st, Dimensions.TextsOf(dim.Attrs, st.Count - 1));
             return null;
         });
@@ -463,9 +470,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var texts = Dimensions.TextsOf(dim.Attrs, st.Count - 1);
             var offsets = Dimensions.OffsetsOf(dim.Attrs, st.Count - 1);
             var looks = DimensionSegments.Of(dim.Attrs, st.Count - 1);
-            var hold = Associator(ctx, View(ctx.Model, dim));
-            var pts = a["points"] is JsonArray pa ? pa.Select(P).ToList() : [P(a["point"])];
             var u = Dimensions.Along(dim.Attrs, st[0].P, st[^1].P);
+            var hold = Associator(ctx, View(ctx.Model, dim), u);
+            var pts = a["points"] is JsonArray pa ? pa.Select(P).ToList() : [P(a["point"])];
             var added = new JsonArray();
             foreach (var p in pts)
             {
@@ -789,18 +796,32 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
     static int Index(JsonObject a, int count) =>
         Json.Number(a["index"]) is { } ix && ix >= 0 && ix < count ? (int)ix : throw new CommandException("The dimension has no such point.");
 
-    /// <summary>Consecutive points that are one point (within a tenth of a millimetre, what a dimension can tell apart), once.</summary>
-    static List<Vec2> Distinct(List<Vec2> pts) => Polyline2.Dedupe(pts, tolerance: 1e-4);
 
-    /// <summary>What a point placed on <paramref name="view"/> holds on: a drafted line's point on the view, an edge the view cuts (as drawn when the command began), a grid axis, a wall's centre line; null: nothing.</summary>
-    static Func<Vec2, DimEndRef?> Associator(ICommandContext ctx, Entity view)
+    /// <summary>
+    /// What a point placed on <paramref name="view"/> holds on: a drafted line's point on the view, an edge the view cuts (as drawn
+    /// when the command began), a grid axis, a wall's centre line; null: nothing. With <paramref name="along"/> (the direction the
+    /// string measures), of two faces as near (a corner, a T), the one across it: the wall that closes the side, not the wall
+    /// measured along (forum topic 432: a point on a T's corner held on the wall it ends on, so typing the value moved nothing).
+    /// </summary>
+    static Func<Vec2, DimEndRef?> Associator(ICommandContext ctx, Entity view, Vec2? along = null)
+    {
+        var hold = Holder(ctx, view, along);
+        return p => hold(p, null);
+    }
+
+    /// <summary>
+    /// <see cref="Associator"/>, and a point the Dimension tool says holds on an element (its id: the reference chosen at the
+    /// cursor, forum topic 432) held on that element (<see cref="Dimensions.HoldAt"/>), else found as any point is.
+    /// </summary>
+    static Func<Vec2, string?, DimEndRef?> Holder(ICommandContext ctx, Entity view, Vec2? along = null)
     {
         var (drawing, spec, _) = Views.Generate(ctx.Query, view);
-        if (drawing == null || spec == null) return _ => null;
+        if (drawing == null || spec == null) return (_, _) => null;
         var tolerance = Tolerance(view);
         // A point on a door's or window's jamb holds on its opening (in-app report #250).
         var openings = spec.Kind == "plan" ? ctx.Services.All<IWallOpenings>().SelectMany(s => s.Openings(ctx.Model)).ToList() : null;
-        return p => Dimensions.Associate(ctx.Model, spec.Kind, drawing, p, tolerance, viewId: view.Id, openings: openings);
+        return (p, element) => (element != null ? Dimensions.HoldAt(ctx.Model, spec.Kind, drawing, element, p, along) : null)
+            ?? Dimensions.Associate(ctx.Model, spec.Kind, drawing, p, tolerance, along, viewId: view.Id, openings: openings);
     }
 
     /// <summary>A plan of any sort (a floor plan, a site or location plan, a ceiling plan): they all share the model's x and y.</summary>
@@ -839,7 +860,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         var st = Current(ctx.Query, dim);
         var texts = Dimensions.TextsOf(dim.Attrs, st.Count - 1);
         var stored = Dimensions.Stations(dim)[^1].P;
-        var hold = Associator(ctx, View(ctx.Model, dim));
+        var hold = Associator(ctx, View(ctx.Model, dim), Dimensions.Along(dim.Attrs, st[0].P, pts.Count > 0 ? pts[^1] : st[^1].P));
         var added = new JsonArray();
         foreach (var p in pts)
         {

@@ -69,11 +69,15 @@ public class OpeningHeightTests
         var dim = Dim(f, Plan(f), (2.4, -0.1), (3.6, -0.1));
         f.Run("architecture.updateWallOpening", new JsonObject { ["id"] = opening, ["height"] = 1.8 });
         Assert.Equal(["1200", "1800"], Texts(f, Plan(f), dim).Select(t => t.Text));
-        // Moved 1 m along: the dimension's points stay on the wall's face, measuring nothing it spans.
+        // Moved 1 m along: the points on its jambs' corners hold on the opening (the face across the string, forum topic 432,
+        // as a point on a jamb does: report #250), so the dimension goes with it and still spans it.
         f.Run("architecture.updateWallOpening", new JsonObject { ["id"] = opening, ["along"] = 4 });
+        Assert.Equal(["1200", "1800"], Texts(f, Plan(f), dim).Select(t => t.Text));
+        // A point moved off the jamb, onto the wall's face: the segment no longer spans the opening, and its height goes.
+        f.Run("drafting.moveDimensionPoint", new JsonObject { ["id"] = dim, ["index"] = 1, ["point"] = new JsonArray(5.5, -0.1) });
         Assert.DoesNotContain(Texts(f, Plan(f), dim), t => t.Text == "1800");
         // A segment's own text (typed over its measure) writes no height either.
-        f.Run("architecture.updateWallOpening", new JsonObject { ["id"] = opening, ["along"] = 3 });
+        f.Run("drafting.moveDimensionPoint", new JsonObject { ["id"] = dim, ["index"] = 1, ["point"] = new JsonArray(4.6, -0.1) });
         f.Run("drafting.setDimensionText", new JsonObject { ["id"] = dim, ["text"] = "120" });
         Assert.Equal(["120"], Texts(f, Plan(f), dim).Select(t => t.Text));
     }

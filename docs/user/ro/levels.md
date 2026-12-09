@@ -8,7 +8,7 @@ summary: Adaugi niveluri, le setezi cotele și vezi alt nivel sub planul pe care
 
 ## Niveluri
 
-Navigatorul proiectului listează nivelurile sus, cel mai înalt primul. **+** de lângă **Niveluri** adaugă un nivel peste cel mai înalt.
+Navigatorul proiectului listează nivelurile sus, cel mai înalt primul. **+** de lângă **Niveluri** adaugă un nivel peste cel mai înalt. Săgeata dinaintea **Niveluri** strânge lista și o deschide din nou (păstrat pe acest calculator, ca la celelalte secțiuni ale navigatorului); de la treisprezece niveluri în sus lista deschisă se derulează singură, înaltă de vreo douăsprezece rânduri, ca vederile și planșele de dedesubt să rămână la îndemână, iar nivelul pe care lucrezi rămâne la vedere.
 
 **Mai multe niveluri deodată.** Butonul de lângă **+** (sau **Adnotări → Repere → Niveluri noi…**) deschide **Niveluri noi**. Scrie **Înălțimile de etaje** de jos în sus, despărțite prin spații, cum se scriu distanțele în Rețea de axe: `3*3000 2800` face patru etaje, trei de 3000 și unul de 2800. Primul stă pe **Cota de bază** (partea de sus a celui mai înalt nivel, dacă nu scrii alta); fiecare următor stă pe cel de dedesubt. **Nume** e un model în care `{n}` e numărul, numărat de la **Primul număr**: `Level {n}` de la 3 dă Level 3, Level 4…. Lista de alături arată fiecare nivel nou cu cota lui. Nivelurile care există rămân cum sunt, iar cele noi sunt un singur pas de anulare.
 
@@ -20,7 +20,7 @@ Selectează un nivel ca să vezi **cota de bază** și **cota superioară**. Ori
 
 Fiecare nivel are planul lui sub **Planuri**. Dublu clic pe un plan ca să desenezi pe acel nivel. Nivelul pe care desenezi apare în caseta din stânga sus a vederii.
 
-În secțiuni și fațade fiecare nivel e marcat în dreapta cu numele și cota lui. **Gestionare → Stiluri de obiecte → Linii ascunse** stabilește și **semnul cotei de nivel**: triunghi gol, triunghi cu jumătatea stângă neagră (cum îl desenează standardul românesc), triunghi negru sau liniuță, și mărimea lui pe hârtie.
+În secțiuni și fațade fiecare nivel e marcat în dreapta cu numele și cota lui. Clic pe linia unui nivel acolo îl selectează; trageți-l apoi în sus sau în jos (sau folosiți **Move**, <kbd>M</kbd>): nivelul și tot ce stă pe el urcă sau coboară cu atât, cu înălțimea păstrată, într-un singur pas de anulare. Un nivel se mută doar în sus sau în jos; pentru o copie, folosiți butonul de duplicare de lângă el din browserul proiectului. **Gestionare → Stiluri de obiecte → Linii ascunse** stabilește și **semnul cotei de nivel**: triunghi gol, triunghi cu jumătatea stângă neagră (cum îl desenează standardul românesc), triunghi negru sau liniuță, și mărimea lui pe hârtie.
 
 Cotele de nivel se scriu în unitățile proiectului: în metri (+3.00) într-un proiect metric, cum le scriu planșele, și în picioare și țoli (+9'-10 1/8") într-unul imperial. Le urmează browserul, caseta din stânga sus a vederii, marcajele de nivel din secțiuni și fațade și cotele de nivel.
 
@@ -50,7 +50,9 @@ Nimic nu se salvează până nu schimbi ceva: un proiect făcut de o versiune ma
 
 ## Nivelul de dedesubt
 
-Ca să vezi alt nivel în timp ce desenezi, alege-l în lista **Fundal** din bara planului. Planul acelui nivel se desenează dedesubt, estompat și gri. Te poți prinde (snap) de el, dar nu-l poți selecta.
+Ca să vezi alt nivel în timp ce desenezi, alege-l în lista **Fundal** din bara planului. Planul acelui nivel se desenează dedesubt, estompat și gri, așa cum îl arată vederea lui de plan: cu ce e desenat pe ea și cu un DXF importat în ea. Te poți prinde (snap) de el, dar nu-l poți selecta.
+
+Ca să vezi dacă pereții și golurile se aliniază, colorează fundalul: lângă lista **Fundal**, butonul de culoare îl pictează într-o singură culoare (**×** de lângă el revine la gri), iar cursorul îi fixează intensitatea, de la 5 la 100 %. Aspectul se ține pe acest calculator, pentru fiecare plan, nu în proiect.
 
 ![Etajul desenat peste parter, cu parterul ca fundal](shots/underlay.webp)
 

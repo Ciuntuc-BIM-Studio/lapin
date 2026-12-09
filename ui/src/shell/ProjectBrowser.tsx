@@ -33,6 +33,7 @@ import { otherScales, placeAgainLabel, sheetOfView } from '../viewport/placeAtSc
 import { createScheduleOf } from './fieldSchedule';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
 import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind } from './browserFind';
+import { LEVELS_FOLD, levelsShown } from './levelList';
 
 const TAB_KEY = 'lapin.browser.tab';
 
@@ -86,6 +87,23 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     setCollapsed(next);
     try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next])); } catch { /* a convenience only */ }
   };
+
+  // The Levels section folds like the others and, with many levels, scrolls in a list of its own (forum topic 391, decision 2274).
+  const levelsFolded = collapsed.has(LEVELS_FOLD);
+  const levelRows = levelsShown(levels.length, levelsFolded, levelsOnly);
+  const levelsRef = useRef<HTMLDivElement>(null);
+  // The active level kept in sight in a scrolling list (when it changes, or the list opens).
+  const activeId = active?.id ?? null;
+  useEffect(() => {
+    if (!levelRows.scroll || !activeId) return;
+    const list = levelsRef.current;
+    const row = list?.querySelector<HTMLElement>('.tree-item.on');
+    if (!list || !row) return;
+    // The list is positioned (theme.css), so a row's offset is within it.
+    const top = row.offsetTop, bottom = top + row.offsetHeight;
+    if (top < list.scrollTop) list.scrollTop = top;
+    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+  }, [activeId, levelRows.scroll]);
 
   const sets = setsOf(nodes);
   const documents = [...nodes.values()].filter((n) => n.type === 'LapinDocument').sort((a, b) => a.name.localeCompare(b.name));
@@ -344,19 +362,21 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
       </div>
       {tab === 'ifc' && <IfcTree />}
       {tab === 'catalog' && <Catalog />}
-      {tab === 'project' && <div className="tree-group">
-        <div className="tree-label"><ChevronDown size={12} /><Layers size={13} />Levels<span className="count">{levels.length}</span>
+      {tab === 'project' && <div className="tree-group" data-testid="browser-levels">
+        <div className="tree-label">
+          {!levelsOnly && <button type="button" className="icon mini fold" title={levelsFolded ? 'Expand' : 'Collapse'} aria-expanded={!levelsFolded} onClick={() => toggle(LEVELS_FOLD)}>{levelsFolded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>}
+          <Layers size={13} />Levels<span className="count">{levels.length}</span>
           <button type="button" className="icon mini" title="New level above" onClick={() => void execute('storey.create', {})}><Plus size={14} /></button>
           <button type="button" className="icon mini" title="New levels… (several at once, from their heights)" data-new-levels-open onClick={() => useUi.setState({ dialog: 'newLevels' })}><ListPlus size={14} /></button>
         </div>
-        {levels.map((s) => (
+        {levelRows.rows && <div className={levelRows.scroll ? 'tree-scroll levels-list' : undefined} ref={levelsRef}>{levels.map((s) => (
           <span key={s.id} className="tree-row">
             <button type="button" className={`tree-item${active?.id === s.id ? ' on' : ''}`} onClick={() => useUi.setState({ storeyId: s.id, selection: s.id })} onContextMenu={levelMenu(s.id)}>
               {s.name} · {level(num(s, 'elevation'))}
             </button>
             <button type="button" className="icon mini" title="Duplicate the level with everything on it (Alt: an empty level)" onClick={(e) => duplicateLevel(s.id, !e.altKey)}><Copy size={13} /></button>
           </span>
-        ))}
+        ))}</div>}
       </div>}
       {tab === 'project' && !levelsOnly && (
         <div className="tree-group" data-testid="browser-site">

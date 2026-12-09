@@ -8,7 +8,7 @@ summary: Add levels, set their heights, and see another level under the plan you
 
 ## Levels
 
-The project browser lists the levels at the top, the highest first. **+** next to **Levels** adds a level above the highest one.
+The project browser lists the levels at the top, the highest first. **+** next to **Levels** adds a level above the highest one. The arrow before **Levels** folds the list away and opens it again (kept on this computer, as the browser's other sections); from thirteen levels up the open list scrolls on its own, about twelve rows high, so the views and sheets below stay in reach, and the level you work on is kept in sight.
 
 **Several levels at once.** The button beside **+** (or **Annotate → Datum → New levels…**) opens **New levels**. Type the **Storey heights** bottom up, separated by spaces, as the Axis grid's spacings are typed: `3*3000 2800` makes four storeys, three 3000 high and one 2800. The first stands on the **Base level** (the top of the highest level, unless you type another); each next one stands on the one below. **Names** is a pattern where `{n}` is the number, counted from **First number**: `Level {n}` from 3 gives Level 3, Level 4…. The list beside shows each new level with its elevation. The levels already there are left as they are, and the new ones are one undo step.
 
@@ -20,7 +20,7 @@ Select a level to see its **base level** and **top level**. Either can be above 
 
 Each level has its own plan under **Floor plans**. Double-click a plan to draw on that level. The level you draw on is shown in the box at the top left of the view.
 
-In sections and elevations every level is marked at the right with its name and elevation. **Manage → Object styles → Hidden lines** also sets the **level marker**: an open triangle, a triangle with its left half black (as the Romanian standard draws it), a black triangle or a tick, and its size on paper.
+In sections and elevations every level is marked at the right with its name and elevation. Click a level's line there to select it, then drag it up or down (or use **Move**, <kbd>M</kbd>): the level and everything on it go up or down by that much, its height kept, in one undo step. A level only moves up or down; to copy one, use the duplicate button beside it in the project browser. **Manage → Object styles → Hidden lines** also sets the **level marker**: an open triangle, a triangle with its left half black (as the Romanian standard draws it), a black triangle or a tick, and its size on paper.
 
 Elevations are written in the project's units: in metres (+3.00) in a metric project, as drawings write levels, and in feet and inches (+9'-10 1/8") in an imperial one. The browser, the box at the top left of the view, the level marks in sections and elevations, and level dimensions all follow.
 
@@ -50,7 +50,9 @@ Nothing is stored until you change something: a project made by an older build w
 
 ## Seeing the level below
 
-To see another level while you draw, choose it in **Underlay** in the plan's bar. That level's plan is drawn beneath, faded and grey. You can snap to it, but you cannot select it.
+To see another level while you draw, choose it in **Underlay** in the plan's bar. That level's plan is drawn beneath, faded and grey, as its plan view shows it: what is drafted on it and a DXF imported into it too. You can snap to it, but you cannot select it.
+
+To check that walls and openings line up, tint the underlay: beside the **Underlay** list, the colour button paints it in one colour (the **×** beside it goes back to grey) and the slider sets how strong it is, from 5 to 100 %. The look is remembered on this computer for each plan, not kept in the project.
 
 ![The first floor drawn over the ground floor, shown as an underlay](shots/underlay.webp)
 

@@ -16,11 +16,15 @@ Sub **Sistem nou**, alege serviciul (**Încălzire**, **Apă**, **Apă caldă**,
 
 ![Un sistem de încălzire pe planul parterului: centrala, două radiatoare sub ferestre și traseele dintre ele](shots/mep-plan.webp)
 
-În modul de editare tot ce nu e sistemul e estompat și doar nodurile și traseele lui pot fi alese. Trage sursa și consumatorul unde trebuie: traseul lor urmează. Adaugă consumatori cu **+ Radiator**, **+ Lavoar**… din panoul de proprietăți, sau cu **Noduri → Plasează nod**, care pune orice rol alegi în bara liniei de comandă (încălzire, sanitare, electrice, aer, fitinguri, gaz, păcură, alarmă de incendiu, hidranți; fiecare rol își păstrează literele, de exemplu <kbd>RA</kbd> pentru radiator): fiecare consumator nou se leagă la sistem printr-un traseu propriu, de la cel mai apropiat port liber al sursei, sau de la cel mai apropiat traseu (un teu). **Gata** (sau <kbd>Esc</kbd>) iese din editare și îți spune câte coturi și teuri face sistemul și ce a rămas liber. **Editează sistemul** (<kbd>ES</kbd>) îl deschide din nou.
+În modul de editare tot ce nu e sistemul e estompat și doar nodurile și traseele lui pot fi alese. Trage sursa și consumatorul unde trebuie: traseul lor urmează. Adaugă consumatori cu **+ Radiator**, **+ Lavoar**… din panoul de proprietăți, sau cu **Noduri → Plasează nod**, care pune orice rol alegi în bara liniei de comandă (încălzire, sanitare, electrice, aer, fitinguri, gaz, păcură, alarmă de incendiu, hidranți; fiecare rol își păstrează literele, de exemplu <kbd>RA</kbd> pentru radiator): fiecare consumator nou se leagă la sistem printr-un traseu propriu, de la cel mai apropiat port liber al sursei, sau de la cel mai apropiat traseu (un teu). O priză sau un corp de iluminat se leagă în continuare de la cel mai apropiat de felul lui deja cablat (sau de la tablou ori de la un întrerupător, care e mai aproape), niciodată printr-un teu: o doză electrică primește mai multe cabluri. **Gata** (sau <kbd>Esc</kbd>) iese din editare și îți spune câte coturi și teuri face sistemul și ce a rămas liber. **Editează sistemul** (<kbd>ES</kbd>) îl deschide din nou.
 
 ## Trasee
 
-**Traseu** (<kbd>RN</kbd>) desenează un traseu punct cu punct; apasă <kbd>Enter</kbd> ca să termini. Un capăt care cade pe un port liber se conectează la el; un capăt care cade pe un traseu al aceluiași sistem se ramifică din el.
+**Traseu** (<kbd>RN</kbd>) desenează un traseu punct cu punct; apasă <kbd>Enter</kbd> ca să termini. Un capăt care cade pe un port care îl poate primi se conectează la el; un capăt care cade pe un traseu al aceluiași sistem se ramifică din el. Unde două porturi ale unui nod sunt cam la fel de aproape (*in* și *out* ale unui întrerupător), traseul ia primul port disponibil al nodului în sensul potrivit: un traseu care pleacă dintr-un nod ia un port care dă, unul care sosește ia un port care primește.
+
+### Mai multe trasee pe un nod
+
+Un port de țeavă sau de tubulatură primește un singur traseu: o ramificație e un teu. Un port **electric** (al tabloului, al prizei, al corpului de iluminat, al întrerupătorului) primește **mai multe trasee**, cum o doză primește mai multe tuburi prin preștanțări: desenează alimentarea până la o priză, apoi traseul următor din aceeași priză la următoarea, și prizele se leagă una după alta fără teu. Portul *out* al tabloului primește toate circuitele care pleacă din el. În panoul de proprietăți un astfel de port e marcat ⧉ și spune câte trasee are (**conectat ×3**). O buclă de alarmă de incendiu rămâne un traseu care intră și unul care iese din fiecare aparat.
 
 ### Desenarea pe înălțime
 
@@ -47,7 +51,9 @@ Tronsoanele unui traseu rămân în unghi drept față de axele planului, dacă 
 
 ### Capete libere
 
-**Conectează** leagă capătul unui traseu la un nod sau la alt traseu; **Deconectează** îl eliberează. **Porturi libere** selectează tot ce e încă neconectat.
+**Conectează** leagă capătul unui traseu la un nod sau la alt traseu; **Deconectează** îl eliberează. Pe un nod, Conectează ia primul lui port disponibil. **Porturi libere** selectează tot ce e încă neconectat.
+
+Ca să muți capătul unui traseu pe **alt port** al aceluiași nod, selectează traseul: în panoul de proprietăți fiecare capăt aflat pe un nod are o listă cu porturile nodului pe care poate merge (cele libere și cele care primesc mai multe trasee); alege unul și traseul îl urmează, într-un singur pas de anulare. Scripturile fac același lucru cu `mep.connect` și portul numit.
 
 Cât un sistem e în modul de editare, și în orice plan al disciplinei instalații, fiecare port liber și fiecare capăt de traseu neconectat are un mic semn roșu. Bara de editare le numără (**2 capete libere**); dă clic pe număr ca să le selectezi. Semnele apar doar pe ecran: planșele, PDF-ul și exporturile nu le arată niciodată.
 
@@ -73,9 +79,23 @@ Fiecare nod are un **rol**: centrală, radiator, distribuitor, apometru, lavoar,
 
 ![Proprietățile unui radiator: sistemul, rolul și porturile, dimensiunea și puterea](shots/mep-radiator-properties.webp)
 
-În panoul de proprietăți un nod arată sistemul, rolul și porturile lui (libere sau conectate); un traseu arată cele două capete. Amândouă iau valorile implicite ale sistemului dacă nu le dai o valoare proprie: dimensiune, cotă, planul în care merg (pardoseală, tavan, perete), pereche sau simplu, material, pantă.
+În panoul de proprietăți un nod arată sistemul, rolul și porturile lui (libere sau conectate, și câte trasee are un port care primește mai multe); un traseu arată cele două capete, cu portul pe care e fiecare. Amândouă iau valorile implicite ale sistemului dacă nu le dai o valoare proprie: dimensiune, cotă, planul în care merg (pardoseală, tavan, perete), pereche sau simplu, material, pantă.
 
 Un **corp de iluminat** pus de acum luminează vederile 3D Mediu și Realist, 1000 lm la 3500 K de sub el; secțiunea lui **Corp de iluminat** îi stabilește lumenii, temperatura de culoare, felul (punct, spot, panou) și distribuția, inclusiv un fișier IES. Vezi [Lumini și noaptea](views.md#lumini-și-noaptea).
+
+### Noduri ale tale: o piesă cu porturile ei
+
+Un nod nu se oprește la cutiile rolurilor Lapin. Modelează-i corpul în **editorul de piese** (un tablou, o doză de derivație, un distribuitor al producătorului tău), apoi în **Instalații → Tipuri de aparate…**, la **Dintr-o piesă**, alege piesa și **rolul** pe care îl are (tablou, priză, robinet, centrală…: rolul îi dă clasa IFC și ce este în sistem) și **Tip nou de nod**. Tipul ia piesa drept corp, dimensiunea din piesă și porturile rolului mutate pe cutia piesei; **Corp** schimbă mai târziu piesa oricărui tip de aparat.
+
+Porturile se pun **oriunde pe corp**: selectează un nod într-o vedere 3D, **Adaugă port** în proprietățile lui (sau **Instalații → Adaugă port**) și dă clic pe fața lui unde intră tubul sau țeava; portul privește în afara feței, ia serviciul sistemului și ambele sensuri. Pe un nod cu tip merge pe **tip**, pus o dată pentru toate nodurile lui; pe un nod fără tip, doar pe acel nod. În **Tipuri de aparate…** lista **Porturi** le editează pe fiecare (cheie, serviciu, intrare, ieșire sau ambele, locul pe lățime, adâncime și înălțime de la bază, direcția, dimensiunea și **⧉**, mai multe trasee pe el); **Porturi proprii** pornește lista tipului de la a rolului, **Ale rolului** se întoarce la ele. Un port scos eliberează traseele de pe el (capetele lor rămân libere); totul e un singur pas de anulare.
+
+Tipurile tale de noduri sunt **biblioteca** ta: **Gestionare → Pachete de tipuri…** exportă tipurile alese într-un fișier `.lapintypes`, cu piesele și porturile lor, și le aduce în orice alt proiect.
+
+### Datele tale pe un nod
+
+Un nod poartă date ale tale pentru sarcini, antemăsurători sau calculul unui plugin: în panoul lui de proprietăți, **Parametri** → adaugă un parametru (un nume, felul: număr, lungime, text, da/nu, alegere) și scrie **setul de proprietăți** în care intră, de exemplu `Acme_Electrical` cu *Rated current* și *Circuits*. Un set al tău nu începe niciodată cu `Pset_` (IFC păstrează prefixul pentru seturile lui standard); fără set, merge în `Lapin_Parameters`. Pe un **tip de aparat** (selectează un aparat, apoi parametrii tipului) un parametru e al tipului pentru toate aparatele lui sau, cu **Implicită pentru instanțe** bifat, ce primește fiecare aparat pus cu tipul și apoi păstrează ca al lui (sarcina unei prize, schimbată pe o singură priză). O formulă îl calculează din celelalte valori ale nodului.
+
+Exportul IFC scrie fiecare set cu numele lui pe element (pe al tipului, pe IfcOutletType…), iar rețeaua pe care o citesc scripturile, clienții MCP și pluginurile (`mep.network`) dă fiecărui nod `properties` pe seturi și `typeId`, așa că un plugin adună sarcinile unui circuit sau numără articolele fără să deschidă fișierul.
 
 ## Corpuri de iluminat, întrerupătoare și prize
 
@@ -154,7 +174,7 @@ Lapin nu desenează încă simbolurile STAS românești. **Începe un set român
 
 ![Un plan de instalații cu legenda lui: turul și returul încălzirii, apa rece, radiatoarele, apometrul și robinetul desenat cu simbolul proiectului](shots/mep-legend.webp)
 
-La exportul IFC fiecare sistem e un IfcDistributionSystem, fiecare nod și traseu își are porturile IfcDistributionPort, iar conexiunile se scriu între porturi, așa că rețeaua ajunge în alt program conectată de la sursă la ultimul consumator.
+La exportul IFC fiecare sistem e un IfcDistributionSystem, fiecare nod și traseu își are porturile IfcDistributionPort, iar conexiunile se scriu între porturi, așa că rețeaua ajunge în alt program conectată de la sursă la ultimul consumator. Un port cu mai multe trasee se scrie ca un IfcDistributionPort pentru fiecare traseu (primul traseu pe portul însuși, celelalte pe `in/<traseu>`), fiindcă IFC leagă un port de un singur alt port.
 
 ## Gaze și motorină
 
