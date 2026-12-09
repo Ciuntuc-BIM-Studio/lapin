@@ -50,7 +50,7 @@ Nimic nu se salvează până nu schimbi ceva: un proiect făcut de o versiune ma
 
 ## Nivelul de dedesubt
 
-Ca să vezi alt nivel în timp ce desenezi, alege-l în lista **Fundal** din bara planului. Planul acelui nivel se desenează dedesubt, estompat și gri. Te poți prinde (snap) de el, dar nu-l poți selecta.
+Ca să vezi alt nivel în timp ce desenezi, alege-l în lista **Fundal** din bara planului. Planul acelui nivel se desenează dedesubt, estompat și gri, așa cum îl arată vederea lui de plan: cu ce e desenat pe ea și cu un DXF importat în ea. Te poți prinde (snap) de el, dar nu-l poți selecta.
 
 Ca să vezi dacă pereții și golurile se aliniază, colorează fundalul: lângă lista **Fundal**, butonul de culoare îl pictează într-o singură culoare (**×** de lângă el revine la gri), iar cursorul îi fixează intensitatea, de la 5 la 100 %. Aspectul se ține pe acest calculator, pentru fiecare plan, nu în proiect.
 

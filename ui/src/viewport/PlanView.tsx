@@ -28,7 +28,7 @@ import { notify, select, setTool, useUi } from '../app/store';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
 import { activeStorey, execute, query, useSession } from '../engine/session';
-import { ownPlanOf } from './storeyPlan';
+import { ownPlanOf, underlayViewIdOf } from './storeyPlan';
 import type { NodeDto, RenderItem } from '../engine/protocol';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { askPlacement, findTool, useToolTick } from '../platform/modules';
@@ -196,7 +196,7 @@ export function PlanView() {
   const ownUnder = ownPlan ? nodes.get(ownPlan)?.props.underlay : undefined;
   const underId = typeof ownUnder === 'string' ? ownUnder : ownPlan ? undefined : remembered;
   const under = underId && underId !== storey?.id && nodes.get(underId) && !(ownPlan && typeof nodes.get(ownPlan)?.props.site === 'string') ? underId : null;
-  const underDrawing = useDrawing(under ? `plan:${under}` : null);
+  const underDrawing = useDrawing(under ? underlayViewIdOf(nodes, under) : null);
   // Its look (a tint colour, its opacity), remembered in this browser per plan (forum topic 436).
   const underStyleKey = ownPlan ?? (storey ? storey.id : 'none');
   const underStyle = normalizeUnderlayStyle(useUnderlayStyle((u) => u.of[underStyleKey]));

@@ -17252,6 +17252,9 @@ export const EL: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "Ένα σύρσιμο σε όλο το ύψος της προβολής 3D την περιστρέφει κατά",
   "Slower close up": "Πιο αργά από κοντά",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "180° από προεπιλογή· πριν το Lapin περιέστρεφε 360°. Πιο αργά από κοντά: σε απόσταση έως 10 m από το σημείο γύρω από το οποίο περιστρέφεται, η προβολή περιστρέφεται πιο ήπια, έως το ένα τρίτο της ταχύτητας, ώστε μια κοντινή προβολή να μη φεύγει από το βλέμμα.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Μετακίνηση: κάντε κλικ εκεί που πηγαίνει · C, Enter αντιγράφει αντί γι\' αυτό (Ctrl+Shift+D ξεκινά την Αντιγραφή) · Esc ακυρώνει',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Αντιγραφή: κάντε κλικ εκεί που πηγαίνει κάθε αντίγραφο · C, Enter μετακινεί αντί γι\' αυτό · Enter ή Esc τερματίζει',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

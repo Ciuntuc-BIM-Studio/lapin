@@ -17276,6 +17276,9 @@ export const LT: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "Vilkimas per visą 3D vaizdo aukštį pasuka jį",
   "Slower close up": "Lėčiau iš arti",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "Pagal numatytuosius 180°; anksčiau Lapin sukdavo 360°. Lėčiau iš arti: arčiau nei 10 m nuo taško, apie kurį sukasi vaizdas, jis sukasi švelniau, iki trečdalio greičio, kad artimas vaizdas neišsisuktų iš akių.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Perkelti: spustelėkite, kur turi atsidurti · C, Enter vietoj to kopijuoja (Ctrl+Shift+D paleidžia Kopijuoti) · Esc atšaukia',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Kopijuoti: spustelėkite, kur turi atsidurti kiekviena kopija · C, Enter vietoj to perkelia · Enter arba Esc baigia',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -21,14 +21,21 @@ public sealed class TextRoom
         /// <summary>Whether two rectangles overlap (separating axes).</summary>
         public bool Overlaps(in Box o)
         {
-            foreach (var ax in new[] { R, Up, o.R, o.Up })
-            {
-                var d = Math.Abs(Vec2.Dot(o.C - C, ax));
-                var ra = Hw * Math.Abs(Vec2.Dot(R, ax)) + Hh * Math.Abs(Vec2.Dot(Up, ax));
-                var rb = o.Hw * Math.Abs(Vec2.Dot(o.R, ax)) + o.Hh * Math.Abs(Vec2.Dot(o.Up, ax));
-                if (d >= ra + rb) return false;
-            }
-            return true;
+            // Far apart (their bounding circles apart, as Hw + Hh bounds each half-diagonal): no overlap, nothing else asked. A
+            // view's every dimension value is tried against every other's boxes, so this keeps a DXF's many dimensions quick (forum topic 434).
+            var gap = o.C - C;
+            var reach = Hw + Hh + o.Hw + o.Hh;
+            if (gap.X * gap.X + gap.Y * gap.Y >= reach * reach) return false;
+            return !Apart(o, R) && !Apart(o, Up) && !Apart(o, o.R) && !Apart(o, o.Up);
+        }
+
+        /// <summary>Whether the axis <paramref name="ax"/> separates this box from <paramref name="o"/>.</summary>
+        bool Apart(in Box o, Vec2 ax)
+        {
+            var d = Math.Abs(Vec2.Dot(o.C - C, ax));
+            var ra = Hw * Math.Abs(Vec2.Dot(R, ax)) + Hh * Math.Abs(Vec2.Dot(Up, ax));
+            var rb = o.Hw * Math.Abs(Vec2.Dot(o.R, ax)) + o.Hh * Math.Abs(Vec2.Dot(o.Up, ax));
+            return d >= ra + rb;
         }
 
         /// <summary>The point of the rectangle nearest <paramref name="p"/>.</summary>
@@ -62,6 +69,19 @@ public sealed class TextRoom
             s += o.What == Kind.Extension ? 1 : 10;
         }
         return s;
+    }
+
+    /// <summary>The boxes that may reach within <paramref name="radius"/> of <paramref name="at"/>: the same scores for whatever lies there.</summary>
+    public TextRoom Near(Vec2 at, double radius)
+    {
+        var o = new TextRoom();
+        foreach (var b in Boxes)
+        {
+            var d = b.C - at;
+            var r = radius + b.Hw + b.Hh;
+            if (d.X * d.X + d.Y * d.Y < r * r) o.Boxes.Add(b);
+        }
+        return o;
     }
 
     /// <summary>How many other dimensions' lines <paramref name="path"/> crosses.</summary>
@@ -138,10 +158,14 @@ public static class DimensionTextPlacement
                 foreach (var side in sides) candidates.Add((s.Up * rows[k] + s.R * (side * outside), far + 2));
             }
             var (best, score) = (candidates[0].By, int.MaxValue);
+            // Only what lies within reach of the places tried is asked about: a view with many dimensions (an imported DXF's)
+            // scores each place against its neighbours, not against every box of the view (forum topic 434).
+            var reach = candidates.Max(x => x.By.Length) + (s.Mid - s.Centre).Length + s.W / 2 + s.H / 2 + Margin * mm;
+            var near = room.Near(s.Centre, reach);
             foreach (var (c, cost) in candidates)
             {
                 // Never across another dimension's line: a value stays on its own string's side of its neighbours.
-                var sc = cost + room.Score(Box(owner, s, c).Grown(Margin * mm)) + 10 * room.Crossings(TextRoom.Box.Segment(owner, TextRoom.Kind.Text, s.Mid, s.Centre + c));
+                var sc = cost + near.Score(Box(owner, s, c).Grown(Margin * mm)) + 10 * near.Crossings(TextRoom.Box.Segment(owner, TextRoom.Kind.Text, s.Mid, s.Centre + c));
                 if (sc < score) (best, score) = (c, sc);
                 if (sc == 0) break;
             }

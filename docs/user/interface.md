@@ -504,7 +504,7 @@ These are the Revit-style shortcuts, as Lapin has them now:
 
 The number keys <kbd>1</kbd>–<kbd>9</kbd> pick the quick tools.
 
-Four more are on the Modify tools in both presets: <kbd>Ctrl</kbd> <kbd>D</kbd> drags (Move), <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>D</kbd> drags a copy (Copy), <kbd>Ctrl</kbd> <kbd>E</kbd> rotates (Rotate) and <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>E</kbd> rotates a copy (**Rotate a copy**, the same with Copy already on). On a Mac, <kbd>⌘</kbd> takes the place of <kbd>Ctrl</kbd>. Change them like any other shortcut.
+Four more are on the Modify tools in both presets: <kbd>Ctrl</kbd> <kbd>D</kbd> drags (Move), <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>D</kbd> drags a copy (Copy), <kbd>Ctrl</kbd> <kbd>E</kbd> rotates (Rotate) and <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>E</kbd> rotates a copy (**Rotate a copy**, the same with Copy already on). Move and Copy switch into each other while they run: type <kbd>C</kbd> and <kbd>Enter</kbd> at the base point or the second point, and the banner over the view says which one is on, so a move started with <kbd>Ctrl</kbd> <kbd>D</kbd> can still leave the original where it was. On a Mac, <kbd>⌘</kbd> takes the place of <kbd>Ctrl</kbd>. Change them like any other shortcut.
 
 ### Other keyboard layouts
 

@@ -17308,6 +17308,9 @@ export const TH: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "การลากตลอดความสูงของมุมมอง 3D จะหมุนมัน",
   "Slower close up": "ช้าลงเมื่ออยู่ใกล้",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "ค่าเริ่มต้น 180° ก่อนหน้านี้ Lapin หมุน 360° ช้าลงเมื่ออยู่ใกล้: ภายใน 10 m จากจุดที่มุมมองหมุนรอบ มุมมองจะหมุนนุ่มนวลขึ้น ลดลงถึงหนึ่งในสามของความเร็ว เพื่อไม่ให้มุมมองระยะใกล้หมุนหลุดจากสายตา.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'ย้าย: คลิกตำแหน่งที่จะวาง · C, Enter เพื่อคัดลอกแทน (Ctrl+Shift+D เริ่มคัดลอก) · Esc ยกเลิก',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'คัดลอก: คลิกตำแหน่งของแต่ละสำเนา · C, Enter เพื่อย้ายแทน · Enter หรือ Esc เพื่อจบ',
 };
 
 /** Phrases with a number or a name in them. */

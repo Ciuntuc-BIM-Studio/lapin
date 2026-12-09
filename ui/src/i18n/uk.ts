@@ -17286,6 +17286,9 @@ export const UK: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "Перетягування на всю висоту 3D-вигляду повертає його на",
   "Slower close up": "Повільніше зблизька",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "Типово 180°; раніше Lapin повертав на 360°. Повільніше зблизька: ближче 10 м до точки, навколо якої повертається вигляд, він повертається м'якше, до третини швидкості, щоб близький вигляд не зникав з поля зору.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Перемістити: клацніть, куди поставити · C, Enter — копіювати натомість (Ctrl+Shift+D запускає Копіювати) · Esc — скасувати',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Копіювати: клацніть, куди поставити кожну копію · C, Enter — перемістити натомість · Enter або Esc — завершити',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

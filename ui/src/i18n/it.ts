@@ -11094,6 +11094,9 @@ export const IT: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "Un trascinamento lungo l'altezza della vista 3D la ruota di",
   "Slower close up": "Più lento da vicino",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "180° per impostazione predefinita; prima Lapin ruotava di 360°. Più lento da vicino: entro 10 m dal punto attorno a cui ruota, la vista ruota più dolcemente, fino a un terzo della velocità, così una vista ravvicinata non gira fuori dallo sguardo.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Sposta: clic dove va · C, Invio copia invece (Ctrl+Shift+D avvia Copia) · Esc annulla',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Copia: clic dove va ogni copia · C, Invio sposta invece · Invio o Esc termina',
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -17308,6 +17308,9 @@ export const SV: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "Ett drag över 3D-vyns höjd vrider den",
   "Slower close up": "Långsammare på nära håll",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "180° som standard; tidigare vred Lapin 360°. Långsammare på nära håll: inom 10 m från punkten vyn vrids kring vrids den mjukare, ned till en tredjedel av hastigheten, så att en nära vy inte snurrar ur sikte.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Flytta: klicka där det ska hamna · C, Enter kopierar i stället (Ctrl+Shift+D startar Kopiera) · Esc avbryter',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Kopiera: klicka där varje kopia ska hamna · C, Enter flyttar i stället · Enter eller Esc avslutar',
 };
 
 /** Phrases with a number or a name in them. */

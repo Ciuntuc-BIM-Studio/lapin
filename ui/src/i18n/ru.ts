@@ -17286,6 +17286,9 @@ export const RU: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "Перетаскивание на всю высоту 3D-вида поворачивает его на",
   "Slower close up": "Медленнее вблизи",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "По умолчанию 180°; раньше Lapin поворачивал на 360°. Медленнее вблизи: ближе 10 м к точке, вокруг которой поворачивается вид, он поворачивается мягче, до трети скорости, чтобы близкий вид не уходил из поля зрения.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Переместить: щёлкните, куда поставить · C, Enter — копировать вместо этого (Ctrl+Shift+D запускает Копировать) · Esc — отмена',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Копировать: щёлкните, куда поставить каждую копию · C, Enter — переместить вместо этого · Enter или Esc — завершить',
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -28,3 +28,10 @@ export function ownPlanOf(nodes: ReadonlyMap<string, NodeDto>, storeyId: string,
   const id = planViewIdOf(nodes, storeyId, planViewId);
   return id.startsWith('plan:') ? null : id;
 }
+
+/**
+ * The drawing a plan's underlay shows for a level: the level's plan as it is shown (its own floor plan view, else its default
+ * plan). Its default plan alone left out what is drawn on its view, so an imported DXF (put on the floor plan view the import
+ * makes) never showed as an underlay (forum topic 434, decision 2291).
+ */
+export const underlayViewIdOf = (nodes: ReadonlyMap<string, NodeDto>, storeyId: string): string => planViewIdOf(nodes, storeyId, null);

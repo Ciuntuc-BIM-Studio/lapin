@@ -11087,6 +11087,9 @@ export const RO: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "O tragere pe toată înălțimea vederii 3D o rotește cu",
   "Slower close up": "Mai lent de aproape",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "180° implicit; înainte Lapin rotea 360°. Mai lent de aproape: la mai puțin de 10 m de punctul în jurul căruia se rotește, vederea se rotește mai blând, până la o treime din viteză, ca o vedere de aproape să nu se învârtă în afara privirii.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Mută: clic unde ajunge · C, Enter copiază în loc (Ctrl+Shift+D pornește Copiază) · Esc anulează',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Copiază: clic unde merge fiecare copie · C, Enter mută în loc · Enter sau Esc termină',
 };
 
 /** Phrases with a number or a name in them. */

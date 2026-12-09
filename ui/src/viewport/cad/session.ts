@@ -778,24 +778,39 @@ const in3dModel = () => useUi.getState().view === '3d' && !useWorkPlane.getState
 /** Drafted shapes and annotations only: they lie on their view's plane. */
 const draftsOnly = (ids: readonly string[]) => { const nodes = useSession.getState().nodes; return ids.every((id) => nodes.get(id)?.type === 'IfcAnnotation'); };
 
-function moveOnPlane(copy: boolean, ids: string[]): Step {
-  return {
-    prompt: 'Base point', want: 'point',
-    point: (base) => {
-      // What is moved, where it is now: the ghost left at the start, and what the preview carries.
-      const ghost = shapesOf(ids);
-      const second = (): Step => ({
-        prompt: copy ? 'Second point (Enter to finish)' : 'Second point', want: 'point', base, trace: ghost,
-        preview: (c) => ghost.map((s) => moved(s, { x: c.x - base.x, y: c.y - base.y })),
-        point: async (p) => {
-          await execute('element.transform', { ids, op: copy ? 'copy' : 'move', by: [p.x - base.x, p.y - base.y], at: [p.x, p.y], ...frameArg(base) });
-          return copy ? second() : null;
-        },
-        enter: () => null,
-      });
-      return second();
-    },
+/** What the banner says while MOVE or COPY waits: how to switch to the other (forum topic 435: Ctrl+D moves, Ctrl+Shift+D copies). */
+export const moveHint = (copy: boolean): string => copy
+  ? 'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends'
+  : 'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels';
+
+function moveOnPlane(copyFirst: boolean, ids: string[]): Step {
+  // C switches between moving and copying at either step, as ROTATE's [Copy] does (forum topic 435, decision 2290).
+  let copy = copyFirst;
+  const flag = () => `[Copy] (Copy: ${copy ? 'yes' : 'no'})`;
+  const first = (): Step => {
+    const toggle = () => { copy = !copy; return first(); };
+    return {
+      prompt: `Base point ${flag()}`, want: 'point', hint: moveHint(copy),
+      keywords: { C: toggle, COPY: toggle },
+      point: (base) => {
+        // What is moved, where it is now: the ghost left at the start, and what the preview carries.
+        const ghost = shapesOf(ids);
+        const again = () => { copy = !copy; return second(); };
+        const second = (): Step => ({
+          prompt: `${copy ? 'Second point (Enter to finish)' : 'Second point'} ${flag()}`, want: 'point', base, trace: ghost, hint: moveHint(copy),
+          preview: (c) => ghost.map((s) => moved(s, { x: c.x - base.x, y: c.y - base.y })),
+          point: async (p) => {
+            await execute('element.transform', { ids, op: copy ? 'copy' : 'move', by: [p.x - base.x, p.y - base.y], at: [p.x, p.y], ...frameArg(base) });
+            return copy ? second() : null;
+          },
+          keywords: { C: again, COPY: again },
+          enter: () => null,
+        });
+        return second();
+      },
+    };
   };
+  return first();
 }
 
 /** The UCS's X axis in the plan (degrees), for a typed direction; 0 outside a plan. */

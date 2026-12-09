@@ -11125,6 +11125,9 @@ export const ZH: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "在 3D 视图中拖过其高度，视图旋转",
   "Slower close up": "近处更慢",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "默认 180°；Lapin 以前旋转 360°。近处更慢：距旋转中心点 10 m 以内时，视图旋转更柔和，最低降至三分之一速度，使近景不会转出视野。",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': '移动：点击放置位置 · C、Enter 改为复制（Ctrl+Shift+D 启动复制） · Esc 取消',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': '复制：点击每个副本的位置 · C、Enter 改为移动 · Enter 或 Esc 结束',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

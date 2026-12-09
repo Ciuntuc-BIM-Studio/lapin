@@ -11133,6 +11133,9 @@ export const PL: Record<string, string> = {
   "A drag across the 3D view's height turns it by": "Przeciągnięcie przez wysokość widoku 3D obraca go o",
   "Slower close up": "Wolniej z bliska",
   "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "Domyślnie 180°; wcześniej Lapin obracał o 360°. Wolniej z bliska: w odległości do 10 m od punktu, wokół którego obraca się widok, obrót jest łagodniejszy, do jednej trzeciej prędkości, aby bliski widok nie uciekał z oczu.",
+  // MOVE and COPY switch with C (forum topic 435, decision 2290).
+  'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Przesuń: kliknij, gdzie ma trafić · C, Enter kopiuje zamiast tego (Ctrl+Shift+D uruchamia Kopiuj) · Esc anuluje',
+  'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Kopiuj: kliknij, gdzie ma trafić każda kopia · C, Enter przesuwa zamiast tego · Enter lub Esc kończy',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
