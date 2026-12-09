@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "Conforme o snap",
+  "Near face": "Face próxima",
+  "Far face": "Face afastada",
+  "Near core face": "Face próxima do núcleo",
+  "Far core face": "Face afastada do núcleo",
+  "Holds on the near face (↓ ↑ to change)": "Prende-se à face próxima (↓ ↑ para mudar)",
+  "Holds on the far face (↓ ↑ to change)": "Prende-se à face afastada (↓ ↑ para mudar)",
+  "Holds on the near core face (↓ ↑ to change)": "Prende-se à face próxima do núcleo (↓ ↑ para mudar)",
+  "Holds on the far core face (↓ ↑ to change)": "Prende-se à face afastada do núcleo (↓ ↑ para mudar)",
+  "Holds on the centre of the core (↓ ↑ to change)": "Prende-se ao centro do núcleo (↓ ↑ para mudar)",
+  "Holds on the axis (↓ ↑ to change)": "Prende-se ao eixo (↓ ↑ para mudar)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "A que se prende um ponto sobre uma parede, um pilar ou uma viga: conforme o snap, ou a referência escolhida, como medem as cotas temporárias (↓ ↑ mudam-na enquanto se pede um ponto)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Opacidade do fundo",
   "Underlay colour": "Cor do fundo",

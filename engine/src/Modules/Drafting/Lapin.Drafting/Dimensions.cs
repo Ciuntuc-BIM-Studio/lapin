@@ -26,7 +26,7 @@ namespace Lapin.Drafting;
 /// is an orphan.</item>
 /// </list>
 /// </summary>
-public sealed record DimEndRef(string Kind, string Element, Vec2 Offset, Vec2 Dir, Vec2? Local = null, Vec2? LocalDir = null, string? Tag = null, double S = 0, double? S2 = null, double? Len = null, int FrameRev = 0)
+public sealed record DimEndRef(string Kind, string Element, Vec2 Offset, Vec2 Dir, Vec2? Local = null, Vec2? LocalDir = null, string? Tag = null, double S = 0, double? S2 = null, double? Len = null, int FrameRev = 0, double Off = 0)
 {
     /// <summary>The frame an edge's local point is kept in now (<see cref="Dimensions.Frame(Entity?)"/>): the rotation in degrees, outlines and paths too.</summary>
     public const int CurrentFrame = 2;
@@ -40,7 +40,11 @@ public sealed record DimEndRef(string Kind, string Element, Vec2 Offset, Vec2 Di
         switch (Kind)
         {
             case "grid": o["grid"] = Element; o["tag"] = Tag; o["s"] = S; if (S2 is { } g2) o["s2"] = g2; break;
-            case "axis": o["element"] = Element; o["s"] = S; if (S2 is { } a2) o["s2"] = a2; break;
+            case "axis":
+                o["element"] = Element; o["s"] = S; if (S2 is { } a2) o["s2"] = a2;
+                if (Math.Abs(Off) > 1e-12) o["off"] = Off;
+                break;
+            case "local": o["element"] = Element; o["local"] = J(Local ?? default); break;
             case "vertex": o["element"] = Element; o["index"] = (int)S; break;
             case "opening":
                 o["element"] = Element; o["local"] = J(Local ?? default);
@@ -65,7 +69,8 @@ public sealed record DimEndRef(string Kind, string Element, Vec2 Offset, Vec2 Di
         switch ((string?)o["kind"] ?? "edge")
         {
             case "grid" when (string?)o["grid"] is { } g && (string?)o["tag"] is { } t: return new("grid", g, default, default, Tag: t, S: Json.Number(o["s"]) ?? 0, S2: Json.Number(o["s2"]));
-            case "axis" when (string?)o["element"] is { } e: return new("axis", e, default, default, S: Json.Number(o["s"]) ?? 0, S2: Json.Number(o["s2"]));
+            case "axis" when (string?)o["element"] is { } e: return new("axis", e, default, default, S: Json.Number(o["s"]) ?? 0, S2: Json.Number(o["s2"]), Off: Json.Number(o["off"]) ?? 0);
+            case "local" when (string?)o["element"] is { Length: > 0 } e && V(o["local"]) is { } l: return new("local", e, default, default, l);
             case "vertex" when (string?)o["element"] is { Length: > 0 } e && Json.Number(o["index"]) is { } ix && ix >= 0: return new("vertex", e, default, default, S: Math.Floor(ix));
             case "opening" when (string?)o["element"] is { Length: > 0 } e && V(o["local"]) is { } l: return new("opening", e, default, default, l, V(o["localDir"]));
             case "edge" when (string?)o["element"] is { Length: > 0 } e && V(o["offset"]) is { } off && V(o["dir"]) is { } d:
@@ -265,7 +270,10 @@ public static class Dimensions
                 return OnLine(ax.A, ax.B, r, hint);
             }
             case "axis":
-                return m.Get(r.Element) is { } w && Frame(w) is { } f ? OnLine(f.O, P(w.Attrs["end"]), r, hint) : null;
+                // Off: a line parallel to the axis (a core's centre, a face the view does not draw; forum topic 432), as far left of it.
+                return m.Get(r.Element) is { } w && Frame(w) is { } f ? OnLine(f.O, P(w.Attrs["end"]), r, hint is { } h0 ? h0 - f.U.Perp * r.Off : null) + f.U.Perp * r.Off : null;
+            case "local":
+                return m.Get(r.Element) is { } el && Frame(el) is { } lf && r.Local is { } lp ? FromLocal(lf, lp) : null;
             case "opening":
                 return OnOpening(m, d, r);
             case "vertex":
@@ -412,6 +420,37 @@ public static class Dimensions
     /// <summary>A point held on a wall's (or beam's) centre line: how far along it it lies.</summary>
     public static DimEndRef? HoldOnAxis(IModelView m, string element, Vec2 p) =>
         m.Get(element) is { } e && Frame(e) is { } f ? new DimEndRef("axis", e.Id, default, default, S: Vec2.Dot(p - f.O, f.U), S2: Vec2.Dot(P(e.Attrs["end"]) - p, f.U)) : null;
+
+    /// <summary>
+    /// A point the Dimension tool was told to hold on <paramref name="element"/> (forum topic 432: a face, a core face, the centre
+    /// of the core or the axis, chosen at the cursor, as a temporary dimension measures): on a face the view draws there (within a
+    /// millimetre; of two, the one across <paramref name="along"/>), which it follows as any face; else, for a wall or a beam, on
+    /// the line parallel to its axis through the point (its axis, the centre of its core, a face the view leaves out), so it keeps
+    /// its distance from the axis; else (a column) at the point in the element's frame. Null when the element has none of them, or
+    /// the point lies farther than <see cref="Reach"/> from what the view draws of it.
+    /// </summary>
+    public static DimEndRef? HoldAt(IModelView m, string viewKind, ViewDrawing d, string element, Vec2 p, Vec2? along = null)
+    {
+        if (m.Get(element) is not { } e) return null;
+        // Only on (or about) the element as the view draws it: a face it leaves out lies within reach of what it draws.
+        if (!HeldOf(d).Boxes.TryGetValue(element, out var box) || p.X < box.Min.X - Reach || p.Y < box.Min.Y - Reach || p.X > box.Max.X + Reach || p.Y > box.Max.Y + Reach) return null;
+        (Vec2 A, Vec2 B, double Across)? face = null;
+        foreach (var (a, b) in Edges(d, element))
+        {
+            if ((b - a).Length < 1e-6 || Foot(p, a, b).Dist > 1e-3) continue;
+            var across = along is { } u ? Math.Abs(Vec2.Cross((b - a).Normalized(), u)) : 0;
+            if (face == null || across > face.Value.Across + 1e-9) face = (a, b, across);
+        }
+        if (face is { } hit && HoldOn(m, viewKind, d, element, p, hit.B - hit.A) is { } onFace) return onFace;
+        if (viewKind != "plan" || Frame(e) is not { } f) return null;
+        if (e.Attrs["start"] is JsonArray && e.Attrs["end"] is JsonArray)
+        {
+            var off = Vec2.Dot(p - f.O, f.U.Perp);
+            var foot = p - f.U.Perp * off;
+            return new DimEndRef("axis", e.Id, default, default, S: Vec2.Dot(foot - f.O, f.U), S2: Vec2.Dot(P(e.Attrs["end"]) - foot, f.U), Off: Math.Abs(off) < 1e-9 ? 0 : off);
+        }
+        return new DimEndRef("local", e.Id, default, default, ToLocal(f, p));
+    }
 
     /// <summary>A point held on a grid axis: how far along it it lies.</summary>
     public static DimEndRef HoldOnGrid(string gridId, Axis ax, Vec2 p) =>

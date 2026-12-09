@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "ຕາມທີ່ຈັບໄດ້",
+  "Near face": "ໜ້າໃກ້",
+  "Far face": "ໜ້າໄກ",
+  "Near core face": "ໜ້າໃກ້ຂອງແກນ",
+  "Far core face": "ໜ້າໄກຂອງແກນ",
+  "Holds on the near face (↓ ↑ to change)": "ຍຶດໃສ່ໜ້າໃກ້ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the far face (↓ ↑ to change)": "ຍຶດໃສ່ໜ້າໄກ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the near core face (↓ ↑ to change)": "ຍຶດໃສ່ໜ້າໃກ້ຂອງແກນ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the far core face (↓ ↑ to change)": "ຍຶດໃສ່ໜ້າໄກຂອງແກນ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the centre of the core (↓ ↑ to change)": "ຍຶດໃສ່ກາງແກນ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "Holds on the axis (↓ ↑ to change)": "ຍຶດໃສ່ເສັ້ນແກນ (↓ ↑ ເພື່ອປ່ຽນ)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "ຈຸດຍຶດໃສ່ຫຍັງເມື່ອຢູ່ເທິງຝາ, ເສົາ ຫຼື ຄານ: ຕາມທີ່ຈັບໄດ້, ຫຼື ອ້າງອີງທີ່ເລືອກ, ຄືກັບທີ່ມິຕິຊົ່ວຄາວວັດ (↓ ↑ ປ່ຽນມັນໃນຂະນະທີ່ຖາມຫາຈຸດ)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "ຄວາມທຶບຂອງພື້ນຫຼັງ",
   "Underlay colour": "ສີຂອງພື້ນຫຼັງ",

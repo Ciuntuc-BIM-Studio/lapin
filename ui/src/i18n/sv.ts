@@ -1,6 +1,19 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "Som fångad",
+  "Near face": "Närmaste sida",
+  "Far face": "Bortre sida",
+  "Near core face": "Närmaste kärnsida",
+  "Far core face": "Bortre kärnsida",
+  "Holds on the near face (↓ ↑ to change)": "Håller i närmaste sidan (↓ ↑ för att byta)",
+  "Holds on the far face (↓ ↑ to change)": "Håller i bortre sidan (↓ ↑ för att byta)",
+  "Holds on the near core face (↓ ↑ to change)": "Håller i närmaste kärnsidan (↓ ↑ för att byta)",
+  "Holds on the far core face (↓ ↑ to change)": "Håller i bortre kärnsidan (↓ ↑ för att byta)",
+  "Holds on the centre of the core (↓ ↑ to change)": "Håller i kärnans mitt (↓ ↑ för att byta)",
+  "Holds on the axis (↓ ↑ to change)": "Håller i axeln (↓ ↑ för att byta)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "Vad en punkt håller i över en vägg, en pelare eller en balk: som fångad, eller den valda referensen, så som de tillfälliga måtten mäter (↓ ↑ byter den medan en punkt efterfrågas)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Underlagets täckning",
   "Underlay colour": "Underlagets färg",

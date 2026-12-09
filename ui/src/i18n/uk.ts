@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "Як прив'язано",
+  "Near face": "Ближня грань",
+  "Far face": "Дальня грань",
+  "Near core face": "Ближня грань ядра",
+  "Far core face": "Дальня грань ядра",
+  "Holds on the near face (↓ ↑ to change)": "Тримається ближньої грані (↓ ↑ — змінити)",
+  "Holds on the far face (↓ ↑ to change)": "Тримається дальньої грані (↓ ↑ — змінити)",
+  "Holds on the near core face (↓ ↑ to change)": "Тримається ближньої грані ядра (↓ ↑ — змінити)",
+  "Holds on the far core face (↓ ↑ to change)": "Тримається дальньої грані ядра (↓ ↑ — змінити)",
+  "Holds on the centre of the core (↓ ↑ to change)": "Тримається центру ядра (↓ ↑ — змінити)",
+  "Holds on the axis (↓ ↑ to change)": "Тримається осі (↓ ↑ — змінити)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "Чого тримається точка над стіною, колоною чи балкою: як прив'язано, або обраної опори, як вимірюють тимчасові розміри (↓ ↑ змінюють її, поки запитується точка)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Непрозорість підкладки",
   "Underlay colour": "Колір підкладки",

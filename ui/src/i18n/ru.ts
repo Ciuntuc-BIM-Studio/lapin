@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "Как привязано",
+  "Near face": "Ближняя грань",
+  "Far face": "Дальняя грань",
+  "Near core face": "Ближняя грань ядра",
+  "Far core face": "Дальняя грань ядра",
+  "Holds on the near face (↓ ↑ to change)": "Держится за ближнюю грань (↓ ↑ — сменить)",
+  "Holds on the far face (↓ ↑ to change)": "Держится за дальнюю грань (↓ ↑ — сменить)",
+  "Holds on the near core face (↓ ↑ to change)": "Держится за ближнюю грань ядра (↓ ↑ — сменить)",
+  "Holds on the far core face (↓ ↑ to change)": "Держится за дальнюю грань ядра (↓ ↑ — сменить)",
+  "Holds on the centre of the core (↓ ↑ to change)": "Держится за центр ядра (↓ ↑ — сменить)",
+  "Holds on the axis (↓ ↑ to change)": "Держится за ось (↓ ↑ — сменить)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "За что держится точка над стеной, колонной или балкой: как привязано, или за выбранную опору, как измеряют временные размеры (↓ ↑ меняют её, пока запрашивается точка)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Непрозрачность подложки",
   "Underlay colour": "Цвет подложки",

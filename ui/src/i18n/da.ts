@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "Som fanget",
+  "Near face": "Nærmeste side",
+  "Far face": "Fjerneste side",
+  "Near core face": "Nærmeste kerneside",
+  "Far core face": "Fjerneste kerneside",
+  "Holds on the near face (↓ ↑ to change)": "Holder fast i nærmeste side (↓ ↑ for at skifte)",
+  "Holds on the far face (↓ ↑ to change)": "Holder fast i fjerneste side (↓ ↑ for at skifte)",
+  "Holds on the near core face (↓ ↑ to change)": "Holder fast i nærmeste kerneside (↓ ↑ for at skifte)",
+  "Holds on the far core face (↓ ↑ to change)": "Holder fast i fjerneste kerneside (↓ ↑ for at skifte)",
+  "Holds on the centre of the core (↓ ↑ to change)": "Holder fast i kernens midte (↓ ↑ for at skifte)",
+  "Holds on the axis (↓ ↑ to change)": "Holder fast i aksen (↓ ↑ for at skifte)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "Hvad et punkt holder fast i over en væg, en søjle eller en bjælke: som fanget, eller den valgte reference, som de midlertidige mål måler (↓ ↑ skifter den, mens der bedes om et punkt)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Underlagets uigennemsigtighed",
   "Underlay colour": "Underlagets farve",

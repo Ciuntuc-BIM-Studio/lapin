@@ -1,6 +1,19 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "ตามที่สแนปได้",
+  "Near face": "ผิวด้านใกล้",
+  "Far face": "ผิวด้านไกล",
+  "Near core face": "ผิวแกนด้านใกล้",
+  "Far core face": "ผิวแกนด้านไกล",
+  "Holds on the near face (↓ ↑ to change)": "ยึดกับผิวด้านใกล้ (↓ ↑ เพื่อเปลี่ยน)",
+  "Holds on the far face (↓ ↑ to change)": "ยึดกับผิวด้านไกล (↓ ↑ เพื่อเปลี่ยน)",
+  "Holds on the near core face (↓ ↑ to change)": "ยึดกับผิวแกนด้านใกล้ (↓ ↑ เพื่อเปลี่ยน)",
+  "Holds on the far core face (↓ ↑ to change)": "ยึดกับผิวแกนด้านไกล (↓ ↑ เพื่อเปลี่ยน)",
+  "Holds on the centre of the core (↓ ↑ to change)": "ยึดกับกึ่งกลางแกน (↓ ↑ เพื่อเปลี่ยน)",
+  "Holds on the axis (↓ ↑ to change)": "ยึดกับเส้นแกน (↓ ↑ เพื่อเปลี่ยน)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "จุดยึดกับอะไรเมื่ออยู่เหนือผนัง เสา หรือคาน: ตามที่สแนปได้ หรือจุดอ้างอิงที่เลือก แบบที่มิติชั่วคราววัด (↓ ↑ เปลี่ยนได้ขณะที่ขอจุด)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "ความทึบของพื้นหลัง",
   "Underlay colour": "สีของพื้นหลัง",

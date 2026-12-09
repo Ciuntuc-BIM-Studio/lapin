@@ -11,6 +11,19 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "Kaip pritraukta",
+  "Near face": "Artimoji pusė",
+  "Far face": "Tolimoji pusė",
+  "Near core face": "Artimoji šerdies pusė",
+  "Far core face": "Tolimoji šerdies pusė",
+  "Holds on the near face (↓ ↑ to change)": "Laikosi artimosios pusės (↓ ↑ pakeisti)",
+  "Holds on the far face (↓ ↑ to change)": "Laikosi tolimosios pusės (↓ ↑ pakeisti)",
+  "Holds on the near core face (↓ ↑ to change)": "Laikosi artimosios šerdies pusės (↓ ↑ pakeisti)",
+  "Holds on the far core face (↓ ↑ to change)": "Laikosi tolimosios šerdies pusės (↓ ↑ pakeisti)",
+  "Holds on the centre of the core (↓ ↑ to change)": "Laikosi šerdies vidurio (↓ ↑ pakeisti)",
+  "Holds on the axis (↓ ↑ to change)": "Laikosi ašies (↓ ↑ pakeisti)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "Ko laikosi taškas virš sienos, kolonos ar sijos: kaip pritraukta, arba pasirinktos atskaitos, kaip matuoja laikinieji matmenys (↓ ↑ ją keičia, kol prašoma taško)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Pagrindo nepermatomumas",
   "Underlay colour": "Pagrindo spalva",

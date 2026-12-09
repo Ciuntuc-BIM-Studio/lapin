@@ -1,6 +1,19 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "Cum a prins snap-ul",
+  "Near face": "Fața apropiată",
+  "Far face": "Fața depărtată",
+  "Near core face": "Fața apropiată a miezului",
+  "Far core face": "Fața depărtată a miezului",
+  "Holds on the near face (↓ ↑ to change)": "Se ține de fața apropiată (↓ ↑ ca s-o schimbi)",
+  "Holds on the far face (↓ ↑ to change)": "Se ține de fața depărtată (↓ ↑ ca s-o schimbi)",
+  "Holds on the near core face (↓ ↑ to change)": "Se ține de fața apropiată a miezului (↓ ↑ ca s-o schimbi)",
+  "Holds on the far core face (↓ ↑ to change)": "Se ține de fața depărtată a miezului (↓ ↑ ca s-o schimbi)",
+  "Holds on the centre of the core (↓ ↑ to change)": "Se ține de centrul miezului (↓ ↑ ca să-l schimbi)",
+  "Holds on the axis (↓ ↑ to change)": "Se ține de axă (↓ ↑ ca s-o schimbi)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "De ce se ține un punct deasupra unui perete, stâlp sau grinzi: cum a prins snap-ul, sau referința aleasă, cum măsoară cotele temporare (↓ ↑ o schimbă cât se cere un punct)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Opacitatea fundalului",
   "Underlay colour": "Culoarea fundalului",

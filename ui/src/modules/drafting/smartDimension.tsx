@@ -9,7 +9,7 @@
  */
 import { create } from 'zustand';
 import { startCommand, useCad } from '../../viewport/cad/session';
-import { stringMode, StringModePicker, StringTail, useDimTool } from './dimensionTool';
+import { HoldPicker, stringMode, StringModePicker, StringTail, useDimTool } from './dimensionTool';
 
 export type DimKind = 'smart' | 'aligned' | 'linear' | 'angular' | 'radial' | 'diameter' | 'arc' | 'ordinate' | 'slope' | 'level' | 'coordinate';
 /** What a circle or an arc clicked in the smart mode is given. */
@@ -81,6 +81,7 @@ export function SmartDimensionOptions() {
         </>
       )}
       {takesString(kind) && <StringModePicker mode={mode} />}
+      {takesString(kind) && <HoldPicker hold={dim.hold} />}
       {takesString(kind) && <StringTail orient={linearNow ? dim.orient : null} count={mode === 'chain' ? dim.count : 0} />}
       {extras.map((x) => (
         <button key={x.testId} type="button" className="cad-toggle" data-dim-extra={x.testId} title={x.title} onClick={x.run}>{x.label}</button>

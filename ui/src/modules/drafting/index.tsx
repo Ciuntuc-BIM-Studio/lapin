@@ -21,7 +21,7 @@ import { importDxf, importTrace } from '../../engine/files';
 import { DimensionSection } from './DimensionSection';
 import { stackedAt, stackSpacingMm } from './dimStack';
 import { segLooks, segmentMenu } from './dimSegments';
-import { DimensionOptions, isSamePoint, pickDirection, segmentLabels, setStringMode, stringMode, useDimTool, type StringMode } from './dimensionTool';
+import { DimensionOptions, heldAt, holdHighlight, isSamePoint, pickDirection, placed, segmentLabels, setStringMode, stringMode, useDimTool, type StringMode } from './dimensionTool';
 import { DIM_KINDS, SmartDimensionOptions, setDimensionExtras, startDimension, useSmartDim, type DimKind } from './smartDimension';
 import { DraftSection } from './DraftSection';
 import { arcThrough, bulgeOf, bulgeThrough, ellipseAt, fromJson, hasArcs, keyPoints, sideCount, sideMiddle, toJson, type Shape } from '../../viewport/cad/shapes';
@@ -137,12 +137,26 @@ function dimCommand(linear: boolean): Step {
     useDimTool.setState({ orient: null, forced: false, count: 0 });
     return {
       prompt: `First point [Chain/Baseline/Single: ${stringMode()}]`, want: 'point',
-      keywords: modeWords(first),
-      point: (a) => dimFrom(a, linear, first),
+      keywords: modeWords(first), highlight: holdHighlight(),
+      point: (a) => dimFrom(hold(a), linear, first),
     };
   };
   return first();
 }
+
+/**
+ * The elements the string's points were told to hold on (forum topic 432): a point put on a reference of a wall, a column or a
+ * beam by the choice ↓ and ↑ cycle (`placed`) is kept with its element, which `drafting.addDimension` is given as `holds`.
+ */
+const holdOf = new WeakMap<Vec2, string>();
+/** A point clicked, put on the reference chosen of the element under it (unchanged when none is chosen or nothing is there). */
+function hold(p: Vec2, base?: Vec2 | null, along?: Vec2 | null): Vec2 {
+  const q = placed(p, base, along);
+  if (q.hold) holdOf.set(q.p, q.hold);
+  return q.p;
+}
+/** Where the cursor's point goes while a point is asked: on the reference chosen, if there is one under it. */
+const heldPoint = (c: Vec2, base?: Vec2 | null, along?: Vec2 | null): Vec2 => heldAt(c, base, along)?.point ?? c;
 
 /** The string modes typed at a dimension's first point: C a chain (again: single), B a baseline, S single. */
 const modeWords = (again: () => Step): Record<string, () => Step> => {
@@ -167,9 +181,11 @@ const clickTol = () => 6 / (cadHost()?.pxPerMetre?.() || 1e6);
 /** After a dimension's first point: its second, then its line (`enter`: what Enter does there, the smart tool's level). */
 function dimFrom(a: Vec2, linear: boolean, again: () => Step, enter?: () => Step): Step {
   return {
-    prompt: enter ? 'Second point (Enter: the level of the first)' : 'Second point', want: 'point', base: a, preview: (c) => [{ type: 'line', a, b: c }],
-    labels: (c) => [{ at: { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }, text: formatLength(Math.hypot(c.x - a.x, c.y - a.y)) }],
-    point: (b) => dimLine(a, b, linear, again),
+    prompt: enter ? 'Second point (Enter: the level of the first)' : 'Second point', want: 'point', base: a,
+    preview: (c) => [{ type: 'line', a, b: heldPoint(c, a) }],
+    labels: (c) => { const q = heldPoint(c, a); return [{ at: { x: (a.x + q.x) / 2, y: (a.y + q.y) / 2 }, text: formatLength(Math.hypot(q.x - a.x, q.y - a.y)) }]; },
+    highlight: holdHighlight(a),
+    point: (b) => dimLine(a, hold(b, a), linear, again),
     ...(enter ? { enter } : {}),
   };
 }
@@ -198,11 +214,12 @@ function dimLine(a: Vec2, b: Vec2, linear: boolean, again: () => Step): Step {
       const finish = async () => { tool.setState({ count: 0 }); await make(); return null; };
       const next = (): Step => ({
         prompt: 'Next point [Undo] (Enter or right-click to finish)', want: 'point', base: pts[pts.length - 1],
-        preview: (c) => stringPreview([...pts, c], at, along),
-        labels: (c) => segmentLabels([...pts, c], at, along),
+        preview: (c) => stringPreview([...pts, heldPoint(c, pts[pts.length - 1], along)], at, along),
+        labels: (c) => segmentLabels([...pts, heldPoint(c, pts[pts.length - 1], along)], at, along),
+        highlight: holdHighlight(pts[pts.length - 1], along),
         point: (p) => {
           if (isSamePoint(p, pts[pts.length - 1], clickTol())) return finish();
-          pts.push(p);
+          pts.push(hold(p, pts[pts.length - 1], along));
           tool.setState({ count: pts.length });
           return next();
         },
@@ -240,12 +257,13 @@ function baselineNext(a: Vec2, b: Vec2, at: Vec2, u: Vec2, again: () => Step): S
   const lineAt = (i: number): Vec2 => ({ x: at.x + out.x * baselineGap() * i, y: at.y + out.y * baselineGap() * i });
   const next = (): Step => ({
     prompt: 'Next point, measured from the first (Enter to finish)', want: 'point', base: a,
-    preview: (c) => stringPreview([a, c], lineAt(k + 1), u),
-    labels: (c) => segmentLabels([a, c], lineAt(k + 1), u),
+    preview: (c) => stringPreview([a, heldPoint(c, a, u)], lineAt(k + 1), u),
+    labels: (c) => segmentLabels([a, heldPoint(c, a, u)], lineAt(k + 1), u),
+    highlight: holdHighlight(a, u),
     point: async (p) => {
       if (isSamePoint(p, a, clickTol()) || isSamePoint(p, b, clickTol())) return next();
       k++;
-      await addString([a, p], lineAt(k), u);
+      await addString([a, hold(p, a, u)], lineAt(k), u);
       return next();
     },
     enter: () => again(),
@@ -260,11 +278,12 @@ const collinear = (pts: Vec2[]): boolean => {
   return pts.every((p) => Math.abs((p.x - pts[0].x) * u.y - (p.y - pts[0].y) * u.x) < 1e-6);
 };
 
-/** A string of points made as one dimension (one engine command). */
+/** A string of points made as one dimension (one engine command), with the elements its points were told to hold on. */
 async function addString(pts: Vec2[], at: Vec2, dir: Vec2 | null): Promise<void> {
   const h = cadHost();
   if (!h) return;
-  await execute('drafting.addDimension', { viewId: h.viewId, pts: pts.map(xy), at: xy(at), ...(dir ? { dir: xy(dir) } : {}) });
+  const holds = pts.map((p) => holdOf.get(p) ?? null);
+  await execute('drafting.addDimension', { viewId: h.viewId, pts: pts.map(xy), at: xy(at), ...(dir ? { dir: xy(dir) } : {}), ...(holds.some((x) => x) ? { holds } : {}) });
 }
 
 /** How a string will look: its dimension line through `at` along `u`, and each point's extension line onto it. */
@@ -579,7 +598,7 @@ function smartFirst(): Step {
   const linear = () => useSmartDim.getState().linear;
   return {
     prompt: `A point, a drafted line, circle or arc [Chain/Baseline/Single: ${stringMode()}]`, want: 'point',
-    keywords: { ...modeWords(smartFirst), ...kindWords() },
+    keywords: { ...modeWords(smartFirst), ...kindWords() }, highlight: holdHighlight(),
     point: (p) => {
       const hit = roundSnapped() ?? (snappedClick() ? null : cadHost()?.pickDraft(p) ?? null);
       if (hit && (hit.shape.type === 'circle' || hit.shape.type === 'arc')) {
@@ -592,7 +611,8 @@ function smartFirst(): Step {
       // A level's line clicked in a section or an elevation (no object snap, nothing drafted there): its spot elevation.
       const level = !hit && !snappedClick() && cadHost()?.isPlan?.() === false ? cadHost()?.pickLevel?.(p) ?? null : null;
       if (level) return levelFrom({ x: p.x, y: level.y }, smartFirst);
-      return dimFrom(p, linear(), smartFirst, () => levelFrom(p, smartFirst));
+      const q = hold(p);
+      return dimFrom(q, linear(), smartFirst, () => levelFrom(q, smartFirst));
     },
   };
 }
@@ -634,7 +654,7 @@ function dimensionStart(): Step | null {
     case 'aligned': case 'linear': {
       const first = (): Step => {
         useDimTool.setState({ orient: null, forced: false, count: 0 });
-        return { prompt: `First point [Chain/Baseline/Single: ${stringMode()}]`, want: 'point', keywords: { ...words, ...modeWords(first) }, point: (a) => dimFrom(a, kind === 'linear', first) };
+        return { prompt: `First point [Chain/Baseline/Single: ${stringMode()}]`, want: 'point', keywords: { ...words, ...modeWords(first) }, highlight: holdHighlight(), point: (a) => dimFrom(hold(a), kind === 'linear', first) };
       };
       return first();
     }

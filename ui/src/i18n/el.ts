@@ -1,6 +1,19 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "Όπως έπιασε η έλξη",
+  "Near face": "Κοντινή όψη",
+  "Far face": "Μακρινή όψη",
+  "Near core face": "Κοντινή όψη πυρήνα",
+  "Far core face": "Μακρινή όψη πυρήνα",
+  "Holds on the near face (↓ ↑ to change)": "Κρατιέται στην κοντινή όψη (↓ ↑ για αλλαγή)",
+  "Holds on the far face (↓ ↑ to change)": "Κρατιέται στη μακρινή όψη (↓ ↑ για αλλαγή)",
+  "Holds on the near core face (↓ ↑ to change)": "Κρατιέται στην κοντινή όψη του πυρήνα (↓ ↑ για αλλαγή)",
+  "Holds on the far core face (↓ ↑ to change)": "Κρατιέται στη μακρινή όψη του πυρήνα (↓ ↑ για αλλαγή)",
+  "Holds on the centre of the core (↓ ↑ to change)": "Κρατιέται στο κέντρο του πυρήνα (↓ ↑ για αλλαγή)",
+  "Holds on the axis (↓ ↑ to change)": "Κρατιέται στον άξονα (↓ ↑ για αλλαγή)",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "Από τι κρατιέται ένα σημείο πάνω από τοίχο, υποστύλωμα ή δοκό: όπως έπιασε η έλξη, ή η αναφορά που επιλέχθηκε, όπως μετρούν οι προσωρινές διαστάσεις (↓ ↑ την αλλάζουν όσο ζητείται σημείο)",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Αδιαφάνεια υποβάθρου",
   "Underlay colour": "Χρώμα υποβάθρου",

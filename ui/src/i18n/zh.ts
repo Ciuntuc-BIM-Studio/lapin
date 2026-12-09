@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // What a Dimension tool point holds on (forum topic 432).
+  "As snapped": "按捕捉所得",
+  "Near face": "近侧面",
+  "Far face": "远侧面",
+  "Near core face": "近侧核心面",
+  "Far core face": "远侧核心面",
+  "Holds on the near face (↓ ↑ to change)": "附着于近侧面（↓ ↑ 切换）",
+  "Holds on the far face (↓ ↑ to change)": "附着于远侧面（↓ ↑ 切换）",
+  "Holds on the near core face (↓ ↑ to change)": "附着于近侧核心面（↓ ↑ 切换）",
+  "Holds on the far core face (↓ ↑ to change)": "附着于远侧核心面（↓ ↑ 切换）",
+  "Holds on the centre of the core (↓ ↑ to change)": "附着于核心中心（↓ ↑ 切换）",
+  "Holds on the axis (↓ ↑ to change)": "附着于轴线（↓ ↑ 切换）",
+  "What a point holds on over a wall, a column or a beam: as snapped, or the reference chosen, as the temporary dimensions measure (↓ ↑ change it while a point is asked)": "点在墙、柱或梁上方时附着于什么：按捕捉所得，或所选参照，与临时尺寸的测量方式相同（请求点时用 ↓ ↑ 切换）",
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "底图不透明度",
   "Underlay colour": "底图颜色",
