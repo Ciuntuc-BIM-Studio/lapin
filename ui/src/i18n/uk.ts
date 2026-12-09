@@ -17431,6 +17431,11 @@ export const UK: Record<string, string> = {
   'Custom node': 'Власний вузол',
   'Node type from part': 'Тип вузла з деталі',
   'Remove port': 'Вилучити порт',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Перетягніть: ширина рамки; рядки переносяться всередині неї",
+  "Text formatting": "Форматування тексту",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Готово: зберегти текст (Ctrl/⌘+Enter або клацання поза ним)",
+  "Cancel: drop the changes (Esc)": "Скасувати: відкинути зміни (Esc)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

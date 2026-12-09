@@ -17397,6 +17397,11 @@ export const EL: Record<string, string> = {
   'Custom node': 'Προσαρμοσμένος κόμβος',
   'Node type from part': 'Τύπος κόμβου από εξάρτημα',
   'Remove port': 'Αφαίρεση θύρας',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Σύρετε: το πλάτος του πλαισίου· οι γραμμές του αναδιπλώνονται μέσα του",
+  "Text formatting": "Μορφοποίηση κειμένου",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Τέλος: κράτηση του κειμένου (Ctrl/⌘+Enter ή κλικ έξω)",
+  "Cancel: drop the changes (Esc)": "Άκυρο: απόρριψη των αλλαγών (Esc)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

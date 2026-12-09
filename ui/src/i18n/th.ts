@@ -17453,6 +17453,11 @@ export const TH: Record<string, string> = {
   'Custom node': 'โหนดกำหนดเอง',
   'Node type from part': 'ประเภทโหนดจากชิ้นส่วน',
   'Remove port': 'ลบพอร์ต',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "ลาก: ความกว้างของกรอบ ข้อความจะตัดบรรทัดภายในกรอบ",
+  "Text formatting": "การจัดรูปแบบข้อความ",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "เสร็จ: เก็บข้อความ (Ctrl/⌘+Enter หรือคลิกด้านนอก)",
+  "Cancel: drop the changes (Esc)": "ยกเลิก: ทิ้งการเปลี่ยนแปลง (Esc)",
 };
 
 /** Phrases with a number or a name in them. */

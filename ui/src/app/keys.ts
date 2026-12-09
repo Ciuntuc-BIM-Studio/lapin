@@ -29,6 +29,7 @@ import { valueOwner } from './valueOwner';
 import { installClickOut } from './clickOut';
 import { autoholdCancel, autoholdOn, autoholdTab, enterEffect, tabMeaning } from './autohold';
 import { isNudgeCommand, nudgeReady, OWN_KEYS } from './nudge';
+import { editTextInPlace, isEditableText } from '../viewport/inPlaceText/store';
 import { nudgeState } from '../viewport/nudge';
 import { holdCancel, holdPointer, holdWheel, tabHoldDown, tabHoldUp } from '../viewport/tabHold';
 import { chainLetters } from '../viewport/chainClose';
@@ -87,6 +88,8 @@ export interface KeySnapshot {
   nudge?: boolean;
   /** A project is open behind the start screen (it has a file or edits): Escape goes back to it. */
   project?: boolean;
+  /** The selection is one text that can be edited on the drawing (forum topic 409): Enter edits it. */
+  textSelected?: boolean;
 }
 
 export type KeyIntent =
@@ -100,6 +103,8 @@ export type KeyIntent =
   | { kind: 'cmdMode' }
   /** Escape on the start screen with a project open: back to the project. */
   | { kind: 'backToProject' }
+  /** Enter on a selected text: its words edited on the drawing (forum topic 409). */
+  | { kind: 'editText' }
   | { kind: 'closeDialog' } | { kind: 'deselect' } | { kind: 'cancel' } | { kind: 'submit' } | { kind: 'stepSpace' } | { kind: 'backspace' }
   | { kind: 'type'; buffer: string }
   | { kind: 'valueType'; key: string } | { kind: 'valueBack' } | { kind: 'valueEnter' }
@@ -199,6 +204,8 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
   if (e.key === ' ' && !typing && s.toolSpace) return { kind: 'toolSpace' };
   // A step with a Space of its own (a symbol's turn) takes it when nothing is typed; Enter then finishes.
   if (e.key === ' ' && !s.buffer && s.step?.space) return { kind: 'stepSpace' };
+  // Enter on one selected text, nothing typed and no tool on: its words edited where it is (forum topic 409).
+  if (e.key === 'Enter' && !typing && !s.tool && !all && s.textSelected) return { kind: 'editText' };
   if (e.key === 'Enter' || (e.key === ' ' && (typing || s.hasLast) && s.step?.want !== 'text')) {
     // Plan gestures (a floor's outline) take their own Enter.
     // The command line given all typing: Enter with nothing typed gives it back.
@@ -248,6 +255,7 @@ function snapshot(): KeySnapshot {
     toolLetters: (ui.tool ? chainLetters(findTool(ui.tool))?.keys : undefined) || undefined,
     nudge: nudgeReady(nudgeState()),
     project: (() => { const d = useSession.getState().doc; return !!d && (!!d.path || d.canUndo); })(),
+    textSelected: ui.selected.length === 1 && isEditableText(useSession.getState().nodes.get(ui.selected[0])),
   };
 }
 
@@ -273,6 +281,7 @@ export function carryOut(intent: KeyIntent): void {
     case 'toolLetter': { const t = useUi.getState().tool; if (t) chainLetters(findTool(t))?.take(intent.key); break; }
     case 'toolSpace': { const t = useUi.getState().tool; if (t) findTool(t)?.space?.(); useToolTick.setState((s) => ({ n: s.n + 1 })); break; }
     case 'backToProject': useUi.setState({ screen: 'workspace' }); break;
+    case 'editText': { const id = useUi.getState().selected[0]; if (id) editTextInPlace(id); break; }
     case 'closeDialog': useUi.setState({ dialog: null }); break;
     case 'deselect': select(null); break;
     case 'cancel':
@@ -318,7 +327,7 @@ export function handleKeydown(e: KeyEventLike, snap: () => KeySnapshot = snapsho
   const target = e.target as HTMLElement | null;
   const press: KeyPress = {
     key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey,
-    inField: !!target?.closest?.('input, select, textarea'),
+    inField: !!target?.closest?.('input, select, textarea, [contenteditable="true"]'),
     inDialog: !!target?.closest?.('[role="dialog"]'),
     inWidget: !!target?.closest?.(OWN_KEYS),
     composing: !!(e as { isComposing?: boolean }).isComposing,

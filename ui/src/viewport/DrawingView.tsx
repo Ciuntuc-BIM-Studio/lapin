@@ -64,6 +64,7 @@ import { boxOutcome, dragTo, regionTestOf, SelectRegion, useLassoKey, type Selec
 import { useGripEditor } from './GripLayer';
 import { DrawingOverlays } from './DrawingOverlays';
 import { LiveBar, LiveBox } from './LiveBox';
+import { InPlaceText } from './inPlaceText/InPlaceText';
 import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, useLive } from './liveInput';
 import { actualScale, boundsOf, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type View2, type ZoomHost } from './zoom';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
@@ -661,6 +662,8 @@ export function DrawingView() {
         {(cadStep || editor.dragging || dragTrace || (tool?.gesture && hover)) && <CadOverlay aimed={hover} toScreen={toScreen} />}
       </svg>
       {drawing?.problem && <div className="error-text view-problem">{drawing.problem}</div>}
+      {/* A text edited on the drawing (forum topic 409). */}
+      <InPlaceText toScreen={toScreen} pxPerMetre={v.scale} marks={drawing?.marks} viewIds={[id]} />
       {active && <LiveBox toScreen={toScreen} />}
       {active && <LiveBar />}
       <CommandLine />

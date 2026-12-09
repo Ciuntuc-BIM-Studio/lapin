@@ -38,6 +38,7 @@ import { previousRef } from './angleDims';
 import { placedAt, reasonLines, requestFor, resetPlacement, setPlacing, usePlacement, verdictFor } from '../platform/placement';
 import { useGripEditor } from './GripLayer';
 import { LiveBar, LiveBox } from './LiveBox';
+import { InPlaceText } from './inPlaceText/InPlaceText';
 import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, parseLength, useLive } from './liveInput';
 import { useHighlight } from '../app/highlight';
 import { markSelected, nearestOf, pickAllAt, pickAt, regionIds } from './planPick';
@@ -1700,6 +1701,8 @@ export function PlanView() {
         {marker && <CadOverlay aimed={hover} toScreen={toScreen} closeAt={closesAt} />}
         {box && <SelectRegion d={box} />}
       </svg>
+      {/* A text edited on the drawing (forum topic 409). */}
+      <InPlaceText toScreen={toScreen} pxPerMetre={view.scale} marks={drawing?.marks} viewIds={[ownPlan, storey ? `plan:${storey.id}` : null]} />
       {active && <LiveBox toScreen={toScreen} />}
       {active && <LiveBar />}
       <CommandLine />

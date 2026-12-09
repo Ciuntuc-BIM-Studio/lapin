@@ -11277,6 +11277,11 @@ export const ES: Record<string, string> = {
   'Custom node': 'Nodo propio',
   'Node type from part': 'Tipo de nodo desde pieza',
   'Remove port': 'Quitar puerto',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Arrastrar: el ancho del cuadro; sus líneas se ajustan a él",
+  "Text formatting": "Formato de texto",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Hecho: conservar el texto (Ctrl/⌘+Intro o clic fuera)",
+  "Cancel: drop the changes (Esc)": "Cancelar: descartar los cambios (Esc)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -15661,14 +15661,15 @@ export const scenes = [
       };
       const click = async (x, y) => { const [px, py] = await at(x, y); await t.page.mouse.click(px, py); await t.wait(250); };
       const on = async () => (await t.nodes()).filter((n) => n.props?.viewId === paper);
-      // A leader note with its tool: the arrow on the east wall, then where the text goes, then its words in Lapin's box (in-app report #255).
+      // A leader note with its tool: the arrow on the east wall, then where the text goes, then its words typed there, on the
+      // sheet's paper itself (forum topic 409), kept with the editor's ✓.
       await t.tool('drafting.leaderNote');
       await click(210, 140);
       await click(232, 122);
-      const words = t.page.locator('.ask-box');
+      const words = t.page.locator('[data-testid=inplace-text]');
       await words.waitFor({ timeout: 5000 });
-      await words.locator('textarea').first().fill('Check this wall on site');
-      await words.locator('.btn.primary').click();
+      await t.page.keyboard.type('Check this wall on site');
+      await t.page.locator('[data-testid=inplace-text-done]').click();
       await t.wait(900);
       t.expect((await on()).some((n) => n.props.predefinedType === 'TEXT' && Array.isArray(n.props.leader)), 'the leader note is drawn on the sheet\'s paper with its arrow');
       await t.keys('Escape');

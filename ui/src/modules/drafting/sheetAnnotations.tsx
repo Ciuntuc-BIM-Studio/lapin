@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import type { NodeDto } from '../../engine/protocol';
 import { execute, useSession } from '../../engine/session';
 import { notify, useUi } from '../../app/store';
-import { askText } from '../../shell/AskBox';
+import { askInPlace } from '../../viewport/inPlaceText/store';
 import { NumberField } from '../../shell/cells';
 import { scaleText } from '../../engine/unitsStore';
 import { cadHost, cadLog, registerCommand, startCommand, useCad, type Step } from '../../viewport/cad/session';
@@ -58,8 +58,9 @@ export const leaderNote: ToolDef = {
   id: 'drafting.leaderNote', label: 'Leader note', icon: MessageSquareText, shortcut: 'LN',
   gesture: { kind: 'twoPoints' },
   complete: async ({ points: [tip, at] }, ctx) => {
-    const body = await askText('Text', 'What it says');
-    if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at: [at.x, at.y], text: body.trim(), leader: [[tip.x, tip.y]] });
+    // Its words typed where the text goes (forum topic 409).
+    const typed = await askInPlace({ viewId: ctx.viewId, at });
+    if (typed?.text.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at: [at.x, at.y], text: typed.text.trim(), ...(typed.rich ? { rich: typed.rich } : {}), ...(typed.width ? { width: typed.width } : {}), leader: [[tip.x, tip.y]] });
   },
 };
 
