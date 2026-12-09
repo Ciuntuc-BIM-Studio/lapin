@@ -84,6 +84,10 @@ Desenul importat e desen al proiectului: se salvează în `.lapin` cu straturile
 
 Dialogul de import întreabă motorul `drafting.dxfInfo` și arată fie rezumatul, fie de ce nu îl are (`ui/src/modules/drafting/dxfInfo.ts`); nu rămâne niciodată pe „Reading the file…”. Așteaptă cât un import (10 minute), cu secundele scurse arătate după 3 s. Motorul refuză cu o frază: un DXF binar (santinela `AutoCAD Binary DXF`: de salvat ca text), un DWG redenumit `.dxf`, un fișier fără nicio secțiune DXF, și un desen ale cărui blocuri se desfac în peste 2.000.000 de entități (`DxfImport.MaxPlaced`: blocuri în blocuri sau un MINSERT de mii de rânduri și coloane; numește blocul). Un BOM UTF-8 la început e ignorat (ascundea antetul: versiunea și unitățile); unghiurile absurde ale unui arc (1e17°) nu mai țin bucla de normalizare la nesfârșit (`DxfCurves.Sweep`). Teste: `DxfReadingTests`, `dxfInfo.test.ts`.
 
+## Legat fără import (XREF)
+
+File → Link DXF… (decizia 2400) leagă un DXF fără să-l importe: o singură legătură în model, desenul citit de motor în dale și desenat de plan sub desenul lui; Import it now îl trece prin importul de aici. Vezi docs/links.md, „DXF legat fără import”.
+
 ## Rămase
 
 - DXF binar citit direct (acum: refuzat cu motivul).

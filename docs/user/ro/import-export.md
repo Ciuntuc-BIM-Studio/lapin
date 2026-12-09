@@ -241,6 +241,16 @@ La fel hașurile pe care vederile le pun singure: o pardoseală văzută de sus 
 
 Un IFC legat păstrează ce spune fișierul despre materialele elementelor lui. Pereții, planșeele și acoperișurile cu seturi de straturi se desenează în straturile lor chiar ca referințe, așa că un inginer ascunde finisajele legăturii de arhitectură (**Pereți ▸ Finisaje**, **Plăci ▸ Finisaje**), iar un stil de vedere de structură le desenează doar miezurile; barele unui model de structură legat sunt în categoria **Armături**, pe care orice vedere 3D o lasă deoparte până o arăți. O legătură făcută cu o versiune mai veche își primește straturile pereților când e reîncărcată (ale planșeelor imediat).
 
+### Un DXF legat fără să fie importat
+
+**Fișier → Import → Leagă DXF…** leagă un DXF pe nivelul planului din față, cum leagă Archicad și AutoCAD un XREF: nimic din el nu intră în proiect. Un desen mare (o ridicare sau un proiect vechi de câteva sute de mii de obiecte) rămâne ușor: fiecare editare merge la fel de repede ca fără el, pentru că desenul nu se mai redesenează și nu se mai trimite. Dialogul e al importului: unitățile (sau o ghicire), unde ajunge originea (sau după coordonatele hărții), rotirea, un factor de scară și ce straturi se văd. **Link** îl citește o dată.
+
+- Planul îl desenează sub tot restul, în culorile lui, iar snap-urile (capăt, mijloc, intersecție, perpendicular, cel mai apropiat…) îi iau liniile, așa că poți schița pereți și linii direct peste el. Depărtat, bucățile lui cele mai mici sunt lăsate afară doar pe ecran; apropiat, e tot acolo.
+- E doar pentru citire și nu se scrie niciodată în el. Când programul CAD salvează fișierul din nou, Lapin îl recitește când fereastra lui revine în față, sau cu butonul de recitire.
+- În **Gestionare → Legături**, rândul lui (tipul **XREF**) îl așază din nou (unitate, origine, rotire, factor), îi aprinde și stinge straturile, îl tipărește sau nu pe planșe, îl recitește, îi alege din nou fișierul când s-a mutat, iar **Import it now** îl face desenul propriu al proiectului, exact cum l-ar face **Import DXF…** (un pas de anulare); legătura pleacă. **Shown**, **Halftone** și **3D** merg ca la orice legătură (3D e oprit la început: un desen mare înseamnă multe linii pentru vederea 3D).
+- Planșele și PDF-ul lor îl tipăresc complet, sub model, dacă **Printed on sheets** nu e debifat.
+- Proiectul îi ține calea și calea relativă la proiect: mutate împreună în alt folder sau pe alt calculator, proiectul găsește fișierul lângă el. Legat dintr-un browser, fișierul nu are cale: în altă sesiune, alege-l din nou.
+
 ### Legarea altui proiect Lapin
 
 **Fișier → Importă → Leagă proiect Lapin…** pune alt fișier `.lapin` în acest proiect ca modul doar pentru citire, cum face un hotlink în ArchiCAD. Spui unde stă (**Plasat la x**, **Plasat la y**, **Rotit**) și dacă e **Oglindit**, cu stânga și dreapta schimbate, ca apartamentul de pe cealaltă parte a casei scării. Pereții, ușile și plăcile lui vin ca elemente Lapin, cu simbolurile lor în plan, iar același proiect se poate lega de câte ori vrei, fiecare așezare separat: un apartament tip sau un bloc repetat, desenat într-un singur fișier.

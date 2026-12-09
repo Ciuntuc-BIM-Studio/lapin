@@ -239,6 +239,16 @@ The same goes for the hatches the views lay themselves: a floor seen from above 
 
 A linked IFC keeps what its file says of its elements' materials. Walls, floors and roofs with layer sets are drawn in their layers even as references, so an engineer hides the architectural link's finishes (**Walls ▸ Finishes**, **Slabs ▸ Finishes**) and a structural view style draws only their cores; a linked structural model's bars are in the **Rebar** category, which every 3D view leaves out until it is shown. A link made with an older version gets its walls' layers when it is reloaded (its floors' at once).
 
+### Linking a DXF without importing it
+
+**File → Import → Link DXF…** links a DXF onto the level of the plan in front, the way Archicad and AutoCAD link an XREF: nothing of it enters the project. A big drawing (a survey or an old project of a few hundred thousand objects) stays light: every edit is as fast as without it, because the drawing is never redrawn or sent again. The dialog is the import's: its units (or a guess), where its origin lands (or by the map's coordinates), its turn, a scale factor, and which layers are shown. **Link** reads it once.
+
+- The plan draws it under everything else, in its colours, and the object snaps (endpoint, midpoint, intersection, perpendicular, nearest…) take its lines, so you can sketch walls and lines straight over it. Zoomed out, its smallest pieces are left out on screen only; zoomed in, all of it is there.
+- It is read-only and is never written to. When the CAD program saves the file again, Lapin reads it again when its window comes back to the front, or with the reload button.
+- In **Manage → Links**, its row (kind **XREF**) places it again (unit, origin, turn, factor), turns its layers on and off, prints it on sheets or not, reloads it, chooses its file again when it moved, and **Import it now** makes it the project's own drafting, exactly as **Import DXF…** would (one undo step); the link goes. **Shown**, **Halftone** and **3D** work as for any link (3D is off at first: a big drawing is many lines for the 3D view).
+- Sheets and their PDF print it at full detail under the model, unless **Printed on sheets** is off.
+- The project keeps its path, and the path relative to the project: moved together to another folder or computer, the project finds the file beside it. Linked in a browser, the file has no path: in another session, choose it again.
+
 ### Linking another Lapin project
 
 **File → Import → Link Lapin project…** places another `.lapin` file in this project as a read-only module, as a hotlink does in ArchiCAD. Say where it goes (**Placed at x**, **Placed at y**, **Turned**) and whether it is **Mirrored**, left and right swapped, as for the apartment on the other side of a staircase. Its walls, doors and floors come in as Lapin elements, with their plan symbols, and you can link the same project as many times as you want, each placement apart: a typical apartment or a repeated block, drawn in one file.
