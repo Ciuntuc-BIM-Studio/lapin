@@ -3,6 +3,7 @@ using Lapin.Analysis;
 using Lapin.Architecture;
 using Lapin.Model;
 using Lapin.Platform;
+using Lapin.Rebar;
 using Lapin.Structure;
 
 namespace Lapin.Engine.Tests;
@@ -13,7 +14,13 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class LoadCaseTests
 {
-    internal static Fixture F() => new(new ArchitectureModule(), new StructureModule(), new AnalysisModule());
+    /// <summary>
+    /// The project's modules, and the rebar module beside them when a test lays bars: the design reads a slab's rebar sets by
+    /// their class name, so they have to be made by the module that owns them.
+    /// </summary>
+    internal static Fixture F(bool rebar = false) => new(rebar
+        ? [new ArchitectureModule(), new StructureModule(), new AnalysisModule(), new RebarModule()]
+        : [new ArchitectureModule(), new StructureModule(), new AnalysisModule()]);
 
     internal static JsonObject Cases(Fixture f) => f.Session.Query("analysis.loads", [])!.AsObject();
 

@@ -1,0 +1,122 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Lapin.Geometry;
+using Lapin.Model;
+using Lapin.Platform;
+
+namespace Lapin.Analysis.Design;
+
+/// <summary>
+/// The top steel a slab's rebar sets lay where the punching check needs it (GitHub #176): per plan direction, the bars per metre in
+/// the strip 6.4.4(1) counts ρl over — the column's width plus 3d either side — read from the <c>LapinRebarSet</c> elements the rebar
+/// module lays on the slab, as <c>DesignRun.ModelledBars</c> reads an ACI beam's bars. A set counts only in a top layer (T1, T2) and
+/// only along x (0°) or y (90°) within <see cref="AngleTolerance"/>: a skew set's bars lie in neither direction the check assumes,
+/// so it is left out and named in the surface's notes, as is a set whose region does not hold the column's strip. A set is measured
+/// as the rebar module lays it: by its step, or by its count spread over the covered extent; its bars' own diameter and its region
+/// are read, its legs ignored (a leg stands in the slab's depth, not in the ratio).
+/// <para>
+/// Nothing of the rebar module's types is referenced, only the class name and the attributes it writes, so the analysis module keeps
+/// needing nothing but core (its module.json). A product without the rebar module therefore reads no sets and keeps the required
+/// steel, as before.
+/// </para>
+/// </summary>
+public static class ProvidedSlabSteel
+{
+    public const string Class = "LapinRebarSet";
+
+    /// <summary>How far off 0° or 90° a set may run and still count as that direction: a detailer's half-degree, not a skew lay-up.</summary>
+    public const double AngleTolerance = 1;
+
+    /// <summary>The rebar module's default cover, for a set that names none and a project that sets none.</summary>
+    public const double DefaultCover = 0.025;
+
+    /// <summary>A set's bars, as the rebar module clamps its count (<c>RebarSets.MaxPositions</c>): a mistyped count never adds millions.</summary>
+    const int MaxCount = 5_000;
+
+    /// <summary>What the sets lay in a column's strip: the bars per metre in x and in y (null: no set reaches the column), and what could not be read.</summary>
+    public sealed record Outcome(double? X, double? Y, IReadOnlyList<string> Notes);
+
+    /// <summary>
+    /// The top steel at a column: the sets' bars per metre in the strip the column holds, in x from a set along 0° and in y from one
+    /// along 90°, summed (a top-up set over the column adds to the main one). <paramref name="outline"/> is the slab's plan,
+    /// <paramref name="cover"/> the project's rebar cover, and <paramref name="d"/> the slab's effective depth, which sets the strip.
+    /// </summary>
+    public static Outcome TopAt(IReadOnlyList<Entity> sets, IReadOnlyList<Vec2> outline, Vec2 centre, double width, double depth, double d, double cover)
+    {
+        var notes = new List<string>();
+        double? x = null, y = null;
+        if (outline.Count < 3) return new Outcome(null, null, notes);
+        var strip = Strip(centre, width, depth, d);
+        foreach (var e in sets)
+        {
+            var layer = e.Str("layer") ?? "";
+            if (layer.Length == 0 || layer[0] != 'T') continue;
+            var angle = ((e.Num("angle") % 180) + 180) % 180;
+            var dir = Math.Min(angle, 180 - angle) <= AngleTolerance ? 0 : Math.Abs(90 - angle) <= AngleTolerance ? 1 : -1;
+            if (dir < 0)
+            {
+                notes.Add($"A top rebar set at {Math.Round(angle, 1).ToString(CultureInfo.InvariantCulture)}° is not read by the punching check (6.4.4(1) counts the bars in x and y): {Name(e)}.");
+                continue;
+            }
+            var region = Region(e);
+            if (region is { Count: >= 3 } && !Holds(region, strip))
+            {
+                notes.Add($"A top rebar set's region does not cover the column's strip (the column plus 3d either side, 6.4.4(1)), so its bars are not counted there: {Name(e)}.");
+                continue;
+            }
+            if (Area(e, outline, dir, region, cover) is not { } a || !(a > 0)) continue;
+            if (dir == 0) x = (x ?? 0) + a;
+            else y = (y ?? 0) + a;
+        }
+        return new Outcome(x, y, notes);
+    }
+
+    /// <summary>A set's bars per metre across: one bar's area over the step, or the count's area over the extent it is spread over.</summary>
+    static double? Area(Entity e, IReadOnlyList<Vec2> outline, int dir, IReadOnlyList<Vec2>? region, double cover)
+    {
+        var bar = e.NumOrNull("diameter") ?? 0.012;
+        var area = Math.PI * bar * bar / 4;
+        if (e.Str("mode") != "count")
+        {
+            var step = e.NumOrNull("step") ?? 0.15;
+            return step > 0 ? area / step : null;
+        }
+        var v = dir == 0 ? new Vec2(0, 1) : new Vec2(1, 0);
+        var (v0, v1) = (outline.Min(p => Vec2.Dot(p, v)) + cover + bar / 2, outline.Max(p => Vec2.Dot(p, v)) - cover - bar / 2);
+        if (region is { Count: >= 3 })
+            (v0, v1) = (Math.Max(v0, region.Min(p => Vec2.Dot(p, v))), Math.Min(v1, region.Max(p => Vec2.Dot(p, v))));
+        var count = Math.Clamp(Math.Round(e.Num("count", 10)), 1, MaxCount);
+        return v1 - v0 > 1e-9 ? count * area / (v1 - v0) : null;
+    }
+
+    /// <summary>The strip 6.4.4(1) counts ρl over, at a column: its width and depth plus 3d either side, along the plan's axes.</summary>
+    static Vec2[] Strip(Vec2 centre, double width, double depth, double d)
+    {
+        var (a, b) = (width / 2 + 3 * d, depth / 2 + 3 * d);
+        return
+        [
+            new(centre.X - a, centre.Y - b), new(centre.X + a, centre.Y - b), new(centre.X + a, centre.Y + b), new(centre.X - a, centre.Y + b),
+        ];
+    }
+
+    /// <summary>
+    /// Whether a region holds the whole strip: its four corners, its edges' middles and its centre inside. A region whose edge cuts
+    /// between those points is not caught, which a region drawn round a column (the case this reads) never does.
+    /// </summary>
+    static bool Holds(IReadOnlyList<Vec2> region, IReadOnlyList<Vec2> strip)
+    {
+        for (var i = 0; i < strip.Count; i++)
+        {
+            var a = strip[i];
+            var b = strip[(i + 1) % strip.Count];
+            if (!Polygon2.Contains(region, a) || !Polygon2.Contains(region, new Vec2((a.X + b.X) / 2, (a.Y + b.Y) / 2))) return false;
+        }
+        return Polygon2.Contains(region, new Vec2(strip.Average(p => p.X), strip.Average(p => p.Y)));
+    }
+
+    /// <summary>A set's own region in plan, as the rebar module writes it; null when it has none (the whole host).</summary>
+    static IReadOnlyList<Vec2>? Region(Entity e) =>
+        e.Attrs["region"] is JsonArray ra && ra.Count >= 3 ? ra.Select(Args.PointOf).ToList() : null;
+
+    static string Name(Entity e) => string.IsNullOrWhiteSpace(e.Name) ? e.Id : e.Name;
+}

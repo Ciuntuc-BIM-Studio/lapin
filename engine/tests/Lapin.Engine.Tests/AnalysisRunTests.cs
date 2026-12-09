@@ -27,9 +27,9 @@ public class AnalysisRunTests
     });
 
     /// <summary>A floor 6 × 4 m on four beams 30×50 over four columns 30×30, 3 m high, on pad footings; the concrete at 2500 kg/m³; the default cases.</summary>
-    internal static Frame Frame6x4(bool footings = true, string beamMaterial = Concrete)
+    internal static Frame Frame6x4(bool footings = true, string beamMaterial = Concrete, bool rebar = false)
     {
-        var f = LoadCaseTests.F();
+        var f = LoadCaseTests.F(rebar);
         var ground = f.Storey;
         var first = (string)f.Run("storey.create", new JsonObject { ["name"] = "First floor", ["elevation"] = 3.0, ["height"] = 3.0 })!["id"]!;
         var colType = (string)f.Run("structure.createColumnType", new JsonObject { ["name"] = "C30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = Concrete })!["id"]!;
