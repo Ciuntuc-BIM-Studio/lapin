@@ -24,6 +24,7 @@ Proposed. Trauma asks for Archicad's Trace & Reference (one storey over another,
 - **Stage 2**: **Trace** toggle (a key and a button in the plan bar) that flips the underlay on and off and cycles Below / Above / None; a second underlay (colour pair defaults: below blue, above red as in Archicad's Trace).
 - **Stage 3**: the look stored on the plan view (`underlayColor`, `underlayOpacity`; `IProjectUpgrade` not needed, absent means grey 32 %), with a view property row.
 - **Stage 4**: any plan view as the reference (`underlay` gets a view id beside a storey id); sections and elevations take another section or elevation of the same cut.
+  Asked again by bakingsheep (forum topic 434: "the underlay function in sections, views, details"). A detail (a callout's view) takes its parent view or another detail at the same scale as its reference. Since decision 2291 the storey underlay is the level's plan view as shown (its drafting and an imported DXF with it), not the bare default plan.
 - **Stage 5**: a contextual bar (`ui/src/shell`) driven by a per-selection list of actions declared by the modules (a module contract entry `contextActions(selection)`), shown near the cursor after the selection settles, hidden while a tool runs; configurable like the quick tools (the user's own list per element kind).
 
 ## Open questions for the user
