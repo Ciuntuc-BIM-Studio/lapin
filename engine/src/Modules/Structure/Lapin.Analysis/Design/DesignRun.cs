@@ -627,6 +627,18 @@ public sealed class DesignRun
         return (bottom, top, bb, tb);
     }
 
+    Dictionary<string, List<Entity>>? _setsByHost;
+
+    /// <summary>
+    /// The rebar sets the rebar module lays in a surface (<c>LapinRebarSet</c> hosted by it, read by its class name as the bars
+    /// above are), cached by host for this run's model revision.
+    /// </summary>
+    List<Entity> SlabSets(IModelView m, string sourceId)
+    {
+        _setsByHost ??= m.OfClass(ProvidedSlabSteel.Class).Where(s => s.Str("host") is { Length: > 0 }).GroupBy(s => s.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
+        return _setsByHost.GetValueOrDefault(sourceId) ?? [];
+    }
+
     /// <summary>Timber's deflections in each characteristic combination: winst, and wfin with kdef on the quasi-permanent part (2.3.2.2).</summary>
     List<(string Key, string Name, double[] Inst, double[] Fin)> TimberDeflections(int member, double kdef)
     {
@@ -664,6 +676,8 @@ public sealed class DesignRun
         List<ShellForces[]>? nodal = null;
         var slabTop = sp.Surfaces.Where(s => s.Value.Kind == "slab").SelectMany(s => byGroup.GetValueOrDefault(s.Key) ?? []).SelectMany(i => p.Shells[i].Nodes).ToHashSet();
         var settings = SeismicSettings.Of(m);
+        // The rebar module's project cover: a set laid without its own lies that far in from the faces (rebarSettings).
+        var rebarCover = Json.Number((Spatial.Project(m)?.Attrs["rebarSettings"] as JsonObject)?["cover"]) ?? ProvidedSlabSteel.DefaultCover;
         var aci = DesignStandards.ConcreteOf(project).Key == DesignStandards.Aci318;
         var aciSkipped = new List<string>();
         var unchecked_ = new Dictionary<string, List<string>>();
@@ -689,7 +703,7 @@ public sealed class DesignRun
             if (mm.Mat.Kind == "concrete" && mm.Mat.Fc is { } fc)
             {
                 nodal ??= Run.UlsShellNodal();
-                Surfaces.Add(Reinforcement(g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets));
+                Surfaces.Add(Reinforcement(m, rebarCover, g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets));
             }
         }
         foreach (var (kind, names) in unchecked_)
@@ -847,7 +861,7 @@ public sealed class DesignRun
         return o;
     }
 
-    SurfaceDesign Reinforcement(string g, (string SourceId, string Name, string Kind, Vec3 Normal) info, ConcreteValues c, string? storey, List<int> shells,
+    SurfaceDesign Reinforcement(IModelView m, double rebarCover, string g, (string SourceId, string Name, string Kind, Vec3 Normal) info, ConcreteValues c, string? storey, List<int> shells,
         (string Group, int Node)[] keys, List<ShellForces[]> nodal, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets)
     {
         var p = Run.Problem.Problem;
@@ -907,22 +921,25 @@ public sealed class DesignRun
         if (!slab && worstCAt >= 0)
             checks.Add(new Check("concrete.wallCompression", "Wall compression", $"{ConcreteDesign.Norm} 6.1", worstC, [new("σc/fcd", worstC, "")], "Elastic stress n/t + 6m/t² against fcd; the wall's slenderness not taken.")
             { Combination = sets[Math.Min(worstCSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstCSet, sets.Count - 1)].Name });
-        if (slab) Punching(c, info.SourceId, nodes, layers, sets, t, checks, notes);
+        if (slab) Punching(m, rebarCover, c, info.SourceId, nodes, layers, sets, t, checks, notes);
         return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
     }
 
     /// <summary>
     /// Punching shear (6.4) of a flat slab at its columns: one check an interior column, with the reaction the slab hands that
-    /// column in each ultimate combination, the slab's mean effective depth and the top bars the flexural design needs at its node
-    /// for ρl. The reaction is the column below's compression at the slab less the one above's (N tension positive in the solver), so
-    /// a storey's slab gets the load it actually passes down. β is the simplified 1.15 of an interior column (6.4.3(3), Figure
-    /// 6.21N): edge and corner columns, openings by the column, σcp and the punching reinforcement itself (6.4.5, 6.4.8, uout) are
-    /// out of this check, and its note says so. A column that beams frame into along two plan directions on this slab is left out
-    /// (a beam-and-slab floor, not a flat slab: the beams carry the slab's load to it), named in the surface's notes; beams along one
-    /// direction only keep the check, with the whole reaction, on the safe side.
+    /// column in each ultimate combination, the slab's mean effective depth and the tension steel ratio ρl. The reaction is the
+    /// column below's compression at the slab less the one above's (N tension positive in the solver), so a storey's slab gets the
+    /// load it actually passes down. ρl is the top steel in the column's strip: the bars a rebar set lays there (T1 along x, T2 along
+    /// y, <see cref="ProvidedSlabSteel"/>), or, where no set reaches the column in a direction, the top bars the flexural design
+    /// needs there (at least As,min), as this check took it before #176; the check shows both ratios and its note names the source of
+    /// each direction. β is the simplified 1.15 of an interior column (6.4.3(3), Figure 6.21N): edge and corner columns, openings by
+    /// the column, σcp and the punching reinforcement itself (6.4.5, 6.4.8, uout) are out of this check, and its note says so. A column
+    /// that beams frame into along two plan directions on this slab is left out (a beam-and-slab floor, not a flat slab: the beams
+    /// carry the slab's load to it), named in the surface's notes; beams along one direction only keep the check, with the whole
+    /// reaction, on the safe side.
     /// </summary>
-    void Punching(ConcreteValues c, string sourceId, int[] nodes, double[][] layers, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, double t,
-        List<Check> checks, List<string> notes)
+    void Punching(IModelView m, double rebarCover, ConcreteValues c, string sourceId, int[] nodes, double[][] layers,
+        List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, double t, List<Check> checks, List<string> notes)
     {
         var sp = Run.Problem;
         var p = sp.Problem;
@@ -933,6 +950,7 @@ public sealed class DesignRun
         if (outline is not { Count: >= 3 } || d <= 1e-6) return;
         var onSlab = nodes.ToHashSet();
         var at = nodes.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
+        var setsOnSlab = SlabSets(m, sourceId);
         // The column pieces that meet this slab: an end whose solver node is one of the slab's (the mesher makes a bar's node a
         // hard point of the shells it meets).
         var ends = new Dictionary<int, List<(int Member, int End)>>();
@@ -983,6 +1001,11 @@ public sealed class DesignRun
             var sides = list.SelectMany(x => { var s = sp.Frames[x.Member].Source.Section.Shape; return new[] { s.Width, s.Depth }; }).ToList();
             var (b, h) = (sides.Min(), sides.Max());
             var centre = new Vec2(p.Nodes[n].X, p.Nodes[n].Y);
+            // The steel the slab's rebar sets lay in this column's strip; its notes (a skew set, a region off the column) are the
+            // surface's, and kept even when the column itself is left out below.
+            var shape = sp.Frames[list[0].Member].Source.Section.Shape;
+            var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, shape.Width, shape.Depth, d, rebarCover);
+            foreach (var said in laid.Notes) if (!notes.Contains(said)) notes.Add(said);
             // Interior: the basic control perimeter u1 (2d from the column's face) stays inside the slab's outline.
             if (PlanDistance(outline, centre) < h / 2 + 2 * d)
             {
@@ -1004,6 +1027,10 @@ public sealed class DesignRun
                 return p.Nodes[n].Z >= (x.End == 0 ? f.J : f.I).At.Z ? 1 : -1;
             }).ToList();
             var j = at[n];
+            var (requiredX, requiredY) = (layers[2][j], layers[3][j]);
+            // Provided steel replaces the design's need in a direction only where a set reaches the column (6.4.4(1) takes the steel
+            // that is there); the other direction keeps the required steel, floored at As,min, as the check took it before #176.
+            var (asx, asy) = (laid.X ?? requiredX, laid.Y ?? requiredY);
             var (worstUtil, worstSet, worstVEd) = (-1.0, -1, 0.0);
             for (var si = 0; si < sets.Count && si < forces[0].Count; si++)
             {
@@ -1014,7 +1041,7 @@ public sealed class DesignRun
                     vEd += -sign[i] * (list[i].End == 0 ? sections[0] : sections[^1]).N;
                 }
                 if (vEd <= 0) continue;
-                var r = ConcreteDesign.Punching(b, h, d, vEd, Beta, layers[2][j], layers[3][j], c);
+                var r = ConcreteDesign.Punching(b, h, d, vEd, Beta, asx, asy, c);
                 // u0's limit is the other way it fails: the slab crushing at the loaded area.
                 var util = Math.Max(r.VEd1 / r.VRdc, r.VEd0 / r.VRdMax);
                 if (util > worstUtil) (worstUtil, worstSet, worstVEd) = (util, si, vEd);
@@ -1022,14 +1049,28 @@ public sealed class DesignRun
             if (worstSet < 0) continue;
             var name = nameOf[n];
             var shown = doubled.Contains(name) ? $"{name} · node {p.NodeIds[n]}" : name;
-            var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, layers[2][j], layers[3][j], c);
+            var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, asx, asy, c);
+            var need = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, requiredX, requiredY, c);
+            var source = (laid.X, laid.Y) switch
+            {
+                (not null, not null) => "the top bars laid on the slab here (its rebar sets)",
+                (not null, null) => "the top bars laid on the slab here in x (a rebar set) and the top bars the design needs in y (no set reaches the column in y)",
+                (null, not null) => "the top bars laid on the slab here in y (a rebar set) and the top bars the design needs in x (no set reaches the column in x)",
+                _ => "the top bars the design needs here (no rebar set reaches the column)",
+            };
+            // A detail that lays less than the design needs is said here rather than left to the two ratios' arithmetic.
+            var short_ = new List<string>();
+            if (laid.X is { } px && px < requiredX - 1e-12) short_.Add($"x ({px * 1e4:0.00} against {requiredX * 1e4:0.00} cm²/m)");
+            if (laid.Y is { } py && py < requiredY - 1e-12) short_.Add($"y ({py * 1e4:0.00} against {requiredY * 1e4:0.00} cm²/m)");
             var note = (res.VEd1 > res.VRdc ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
                 + (res.VEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
-                + ". β = 1.15, the simplified interior column (Figure 6.21N); ρl from the top bars the design needs here. "
+                + $". β = 1.15, the simplified interior column (Figure 6.21N); ρl from {source}. "
+                + (short_.Count > 0 ? $"The bars laid are below the design's need in {string.Join(" and ", short_)}: ρl takes the bars that are there. " : "")
                 + "Not checked: edge and corner columns, openings by the column, σcp, and the punching reinforcement itself (6.4.5, 6.4.8)."
                 + (framed != null ? " Beams frame into the column along one direction only: checked as a flat slab with the column's whole reaction, the beams' shear included (on the safe side)." : "");
             checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{ConcreteDesign.Norm} 6.4", worstUtil,
-                [new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""), new("ρl", res.RhoL * 100, "%"),
+                [new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
+                 new("ρl", res.RhoL * 100, "%"), new("ρl (required steel)", need.RhoL * 100, "%"),
                  new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²")], note)
             { Combination = sets[worstSet].Key, CombinationName = sets[worstSet].Name });
         }
