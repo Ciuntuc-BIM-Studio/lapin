@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "Underlagets uigennemsigtighed",
+  "Underlay colour": "Underlagets farve",
+  "Underlay in grey (no tint)": "Underlag i gråt (ingen farve)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Mål langs",
   "symbol {0}{1}": "symbol {0}{1}",

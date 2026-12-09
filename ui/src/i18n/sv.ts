@@ -1,6 +1,10 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "Underlagets täckning",
+  "Underlay colour": "Underlagets färg",
+  "Underlay in grey (no tint)": "Underlag i grått (ingen färg)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Mät längs",
   "symbol {0}{1}": "symbol {0}{1}",

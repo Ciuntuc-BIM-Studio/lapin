@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "ຄວາມທຶບຂອງພື້ນຫຼັງ",
+  "Underlay colour": "ສີຂອງພື້ນຫຼັງ",
+  "Underlay in grey (no tint)": "ພື້ນຫຼັງສີເທົາ (ບໍ່ມີສີ)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "ວັດຕາມແນວ",
   "symbol {0}{1}": "ສັນຍາລັກ {0}{1}",

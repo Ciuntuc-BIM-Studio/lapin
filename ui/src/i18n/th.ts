@@ -1,6 +1,10 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "ความทึบของพื้นหลัง",
+  "Underlay colour": "สีของพื้นหลัง",
+  "Underlay in grey (no tint)": "พื้นหลังสีเทา (ไม่มีสี)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "วัดตามแนว",
   "symbol {0}{1}": "สัญลักษณ์ {0}{1}",

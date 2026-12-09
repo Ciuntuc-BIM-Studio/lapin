@@ -1,6 +1,10 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "Αδιαφάνεια υποβάθρου",
+  "Underlay colour": "Χρώμα υποβάθρου",
+  "Underlay in grey (no tint)": "Υπόβαθρο σε γκρι (χωρίς απόχρωση)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Μέτρηση κατά μήκος",
   "symbol {0}{1}": "σύμβολο {0}{1}",

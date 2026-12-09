@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "Opacidad de la plantilla",
+  "Underlay colour": "Color de la plantilla",
+  "Underlay in grey (no tint)": "Plantilla en gris (sin tinte)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Medir a lo largo",
   "symbol {0}{1}": "símbolo {0}{1}",

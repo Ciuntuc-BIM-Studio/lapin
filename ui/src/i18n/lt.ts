@@ -11,6 +11,10 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "Pagrindo nepermatomumas",
+  "Underlay colour": "Pagrindo spalva",
+  "Underlay in grey (no tint)": "Pagrindas pilkas (be atspalvio)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Matuoti išilgai",
   "symbol {0}{1}": "simbolis {0}{1}",

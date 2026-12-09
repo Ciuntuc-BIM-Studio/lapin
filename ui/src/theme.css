@@ -1372,7 +1372,9 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 input.invalid { outline: 1px solid var(--err); }
 
 /* A plan's underlay: another level's drawing beneath, faded and grey, never picked (it is still snapped to). */
-.plan-underlay { opacity: 0.32; filter: grayscale(1); pointer-events: none; }
+.plan-underlay { pointer-events: none; } /* its opacity and tint (grey by default) are the plan's, set inline */
+.underlay-color { width: 24px; height: 22px; padding: 0; border: 1px solid var(--border, #888); background: none; cursor: pointer; }
+.underlay-opacity { width: 70px; }
 .underlay-pick { max-width: 170px; }
 .underlay-pick.on { border-color: var(--accent); color: var(--accent); }
 

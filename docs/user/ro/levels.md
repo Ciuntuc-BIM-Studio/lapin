@@ -52,6 +52,8 @@ Nimic nu se salvează până nu schimbi ceva: un proiect făcut de o versiune ma
 
 Ca să vezi alt nivel în timp ce desenezi, alege-l în lista **Fundal** din bara planului. Planul acelui nivel se desenează dedesubt, estompat și gri. Te poți prinde (snap) de el, dar nu-l poți selecta.
 
+Ca să vezi dacă pereții și golurile se aliniază, colorează fundalul: lângă lista **Fundal**, butonul de culoare îl pictează într-o singură culoare (**×** de lângă el revine la gri), iar cursorul îi fixează intensitatea, de la 5 la 100 %. Aspectul se ține pe acest calculator, pentru fiecare plan, nu în proiect.
+
 ![Etajul desenat peste parter, cu parterul ca fundal](shots/underlay.webp)
 
 Fundalul doar te ajută să desenezi; nu se tipărește. Ca să tipărești pe un plan elementele altor niveluri, deschide proprietățile vederii de plan și alege-le în **Etaje afișate**. Poți arăta câteva niveluri sau pe toate, în halftone dacă vrei. Un plan al cărui domeniu al vederii coboară sub propriul nivel (**Domeniul vederii**: **Jos** sau **Adâncimea vederii** pe nivelul de dedesubt, ori nelimitat) desenează și tot ce se află în acel domeniu, pe orice nivel ar sta, văzut de sus, cum desenează o secțiune ce îi cuprinde domeniul; cu domeniul pe propria pardoseală (implicit) arată doar nivelul lui.

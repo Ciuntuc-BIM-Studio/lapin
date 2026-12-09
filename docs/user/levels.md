@@ -52,6 +52,8 @@ Nothing is stored until you change something: a project made by an older build w
 
 To see another level while you draw, choose it in **Underlay** in the plan's bar. That level's plan is drawn beneath, faded and grey. You can snap to it, but you cannot select it.
 
+To check that walls and openings line up, tint the underlay: beside the **Underlay** list, the colour button paints it in one colour (the **×** beside it goes back to grey) and the slider sets how strong it is, from 5 to 100 %. The look is remembered on this computer for each plan, not kept in the project.
+
 ![The first floor drawn over the ground floor, shown as an underlay](shots/underlay.webp)
 
 The underlay only helps you draw; it is not printed. To print other levels' elements on a plan, open the plan view's properties and choose them in **Storeys shown**. You can show some levels or all of them, in halftone if you want. A plan whose view range reaches below its own level (**View range**: **Bottom** or **View depth** on the level below, or unlimited) also draws whatever lies in that range, whatever level it stands on, seen from above as a section draws what its range holds; with its range on its own floor (the default) it shows its own level only.

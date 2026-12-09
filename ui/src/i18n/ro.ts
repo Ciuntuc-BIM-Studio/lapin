@@ -1,6 +1,10 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "Opacitatea fundalului",
+  "Underlay colour": "Culoarea fundalului",
+  "Underlay in grey (no tint)": "Fundal gri (fără culoare)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Măsoară de-a lungul",
   "symbol {0}{1}": "simbolul {0}{1}",

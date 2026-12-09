@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The underlay's colour and opacity (forum topic 436).
+  "Underlay opacity": "底图不透明度",
+  "Underlay colour": "底图颜色",
+  "Underlay in grey (no tint)": "灰色底图（无色调）",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "沿线定距等分",
   "symbol {0}{1}": "符号 {0}{1}",
