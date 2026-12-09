@@ -7035,6 +7035,8 @@ export const TH: Record<string, string> = {
   "Select what to pin first.": "เลือกสิ่งที่จะตรึงก่อน.",
   "Select what to unpin first.": "เลือกสิ่งที่จะเลิกตรึงก่อน.",
   "Elements turn in a plan or in 3D: in a section or an elevation a turn would tip them over (drafted shapes turn here).": "องค์ประกอบหมุนได้ในแปลนหรือใน 3D: ในรูปตัดหรือรูปด้าน การหมุนจะทำให้องค์ประกอบล้ม (ที่นี่หมุนเฉพาะรูปทรงที่เขียนไว้).",
+  "A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.": "ระดับเลื่อนได้เฉพาะขึ้นหรือลง: ลากหรือย้ายในรูปตัดหรือรูปด้าน หรือพิมพ์ค่าระดับในคุณสมบัติ.",
+  "A level is not copied by Copy: the duplicate button beside it in the project browser makes one above it.": "ระดับไม่ถูกคัดลอกด้วยคำสั่งคัดลอก: ปุ่มทำซ้ำข้างระดับในเบราว์เซอร์โครงการจะสร้างระดับไว้ด้านบน.",
   "In a section or an elevation, elements mirror about a vertical line (across the plane through it, square to the view).": "ในรูปตัดหรือรูปด้าน องค์ประกอบจะสะท้อนรอบเส้นแนวตั้ง (ข้ามระนาบที่ผ่านเส้นนั้น ตั้งฉากกับมุมมอง).",
   "Primitives": "รูปทรงพื้นฐาน",
   "Cuboid": "ทรงกล่อง",

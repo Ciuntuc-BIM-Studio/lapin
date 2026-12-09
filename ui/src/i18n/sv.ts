@@ -7035,6 +7035,8 @@ export const SV: Record<string, string> = {
   "Select what to pin first.": "Markera först vad som ska fästas.",
   "Select what to unpin first.": "Markera först vad som ska lossas.",
   "Elements turn in a plan or in 3D: in a section or an elevation a turn would tip them over (drafted shapes turn here).": "Element roteras i en planritning eller i 3D: i en sektion eller en fasad skulle en rotation välta dem (ritade former roteras här).",
+  "A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.": "En nivå flyttas bara upp eller ner: dra eller flytta den i en sektion eller en fasad, eller skriv dess höjd i Egenskaper.",
+  "A level is not copied by Copy: the duplicate button beside it in the project browser makes one above it.": "En nivå kopieras inte med Kopiera: dupliceringsknappen bredvid den i projektbläddraren skapar en ovanför.",
   "In a section or an elevation, elements mirror about a vertical line (across the plane through it, square to the view).": "I en sektion eller en fasad speglas element kring en lodrät linje (över planet genom den, vinkelrätt mot vyn).",
   "Primitives": "Grundformer",
   "Cuboid": "Rätblock",

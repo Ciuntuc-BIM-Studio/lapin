@@ -7001,6 +7001,8 @@ export const UK: Record<string, string> = {
   "Select what to pin first.": "Спершу виберіть, що закріпити.",
   "Select what to unpin first.": "Спершу виберіть, що відкріпити.",
   "Elements turn in a plan or in 3D: in a section or an elevation a turn would tip them over (drafted shapes turn here).": "Елементи повертаються в плані або в 3D: у розрізі чи на фасаді поворот перекинув би їх (накреслені фігури повертаються тут).",
+  "A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.": "Рівень переміщується лише вгору або вниз: перетягніть або перемістіть його в розрізі чи фасаді, або введіть його позначку у Властивостях.",
+  "A level is not copied by Copy: the duplicate button beside it in the project browser makes one above it.": "Рівень не копіюється командою Копіювати: кнопка дублювання поруч із ним у браузері проєкту створює рівень над ним.",
   "In a section or an elevation, elements mirror about a vertical line (across the plane through it, square to the view).": "У розрізі або на фасаді елементи відзеркалюються відносно вертикальної лінії (через площину, що проходить через неї, перпендикулярно до виду).",
   "Primitives": "Примітиви",
   "Cuboid": "Паралелепіпед",

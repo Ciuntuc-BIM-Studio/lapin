@@ -7001,6 +7001,8 @@ export const RU: Record<string, string> = {
   "Select what to pin first.": "Сначала выберите, что закрепить.",
   "Select what to unpin first.": "Сначала выберите, что открепить.",
   "Elements turn in a plan or in 3D: in a section or an elevation a turn would tip them over (drafted shapes turn here).": "Элементы поворачиваются в плане или в 3D: в разрезе или на фасаде поворот опрокинул бы их (вычерченные фигуры поворачиваются здесь).",
+  "A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.": "Уровень перемещается только вверх или вниз: перетащите или переместите его в разрезе или фасаде, либо введите его отметку в Свойствах.",
+  "A level is not copied by Copy: the duplicate button beside it in the project browser makes one above it.": "Уровень не копируется командой Копировать: кнопка дублирования рядом с ним в браузере проекта создаёт уровень над ним.",
   "In a section or an elevation, elements mirror about a vertical line (across the plane through it, square to the view).": "В разрезе или на фасаде элементы отражаются относительно вертикальной линии (через проходящую через неё плоскость, перпендикулярную виду).",
   "Primitives": "Примитивы",
   "Cuboid": "Параллелепипед",

@@ -7045,6 +7045,8 @@ export const LT: Record<string, string> = {
   "Select what to pin first.": "Pirmiausia pasirinkite, ką prisegti.",
   "Select what to unpin first.": "Pirmiausia pasirinkite, ką atsegti.",
   "Elements turn in a plan or in 3D: in a section or an elevation a turn would tip them over (drafted shapes turn here).": "Elementai sukami plane ar 3D: pjūvyje ar fasade pasukimas juos apverstų (nubraižytos formos čia sukamos).",
+  "A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.": "Lygis juda tik aukštyn arba žemyn: vilkite arba perkelkite jį pjūvyje ar fasade, arba įrašykite jo altitudę Savybėse.",
+  "A level is not copied by Copy: the duplicate button beside it in the project browser makes one above it.": "Lygis nekopijuojamas komanda Kopijuoti: dubliavimo mygtukas šalia jo projekto naršyklėje sukuria lygį virš jo.",
   "In a section or an elevation, elements mirror about a vertical line (across the plane through it, square to the view).": "Pjūvyje ar fasade elementai veidrodinami vertikalios linijos atžvilgiu (per plokštumą, einančią per ją, statmeną vaizdui).",
   "Primitives": "Primityvai",
   "Cuboid": "Stačiakampis gretasienis",

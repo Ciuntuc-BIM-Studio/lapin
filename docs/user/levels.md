@@ -20,7 +20,7 @@ Select a level to see its **base level** and **top level**. Either can be above 
 
 Each level has its own plan under **Floor plans**. Double-click a plan to draw on that level. The level you draw on is shown in the box at the top left of the view.
 
-In sections and elevations every level is marked at the right with its name and elevation. **Manage → Object styles → Hidden lines** also sets the **level marker**: an open triangle, a triangle with its left half black (as the Romanian standard draws it), a black triangle or a tick, and its size on paper.
+In sections and elevations every level is marked at the right with its name and elevation. Click a level's line there to select it, then drag it up or down (or use **Move**, <kbd>M</kbd>): the level and everything on it go up or down by that much, its height kept, in one undo step. A level only moves up or down; to copy one, use the duplicate button beside it in the project browser. **Manage → Object styles → Hidden lines** also sets the **level marker**: an open triangle, a triangle with its left half black (as the Romanian standard draws it), a black triangle or a tick, and its size on paper.
 
 Elevations are written in the project's units: in metres (+3.00) in a metric project, as drawings write levels, and in feet and inches (+9'-10 1/8") in an imperial one. The browser, the box at the top left of the view, the level marks in sections and elevations, and level dimensions all follow.
 

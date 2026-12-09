@@ -28,7 +28,7 @@ public sealed class CoreModule : ILapinModule
                 ? throw new CommandException($"The storey's {key} is a number of metres.") : null;
 
     /// <summary>A storey's base level: a number, within ±10 km of ±0.00.</summary>
-    static double CheckLevel(double z) =>
+    internal static double CheckLevel(double z) =>
         double.IsFinite(z) && Math.Abs(z) <= 10_000 ? z : throw new CommandException($"A storey's level must be within ±10 km of ±0.00 (asked {z:0.##} m).");
 
     static double CheckHeight(double h)
@@ -786,6 +786,29 @@ public static class ElementTransform
         Placement2D Of(Entity e) => Components.IsSideDetail(e) ? Components.SideCarry(ctx.Model, e, t, frame) : inModel != null && !OnView(e) ? inModel : t;
         // What is pinned is not moved, turned or mirrored; it is copied, and its copies are not pinned (decision 449).
         if (!copy) Pins.Refuse(all);
+        // A level dragged or moved up or down in a section or an elevation (in-app report #264): its storey rises or drops by
+        // the move's height, its own height kept, and what stands on it goes with it (their heights are the level's). Along the
+        // view or in plan a level has nowhere to go, and a copy of one is Duplicate storey's.
+        var levels = given == null && op is "move" or "copy"
+            ? ids.Distinct().Select(id => ctx.Model.Get(id)).OfType<Entity>().Where(e => e.Class == IfcClass.BuildingStorey).ToList() : [];
+        var levelRise = up + lift;
+        if (levels.Count > 0 && all.Count == 0 && ids.All(id => ctx.Model.Get(id) != null))
+        {
+            if (copy) throw new CommandException("A level is not copied by Copy: the duplicate button beside it in the project browser makes one above it.");
+            if (Math.Abs(levelRise) <= 1e-9) throw new CommandException("A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.");
+        }
+        var raisedLevels = new HashSet<string>();
+        if (!copy && Math.Abs(levelRise) > 1e-9)
+        {
+            Pins.Refuse(levels);
+            foreach (var s in levels)
+            {
+                var attrs = s.CloneAttrs();
+                attrs["elevation"] = CoreModule.CheckLevel(Math.Round((s.Num("elevation") + levelRise) * 1e6) / 1e6);
+                ctx.Replace(s.With(attrs: attrs));
+                raisedLevels.Add(s.Id);
+            }
+        }
         // What a module places in a host (a door in its opening, the opening in its wall) is not moved on its own like the rest.
         var hosting = ctx.Services.All<IHostedPlacement>().ToList();
         string? HostOf(Entity e) => ctx.Model.RelatingOf(e.Id, IfcClass.RelFillsElement) is { } opening
@@ -860,6 +883,8 @@ public static class ElementTransform
             // A section's or an elevation's move up raises the model's elements by their offset from the level, not what lies on the view.
             var dz = up + (OnView(e) ? 0 : lift);
             if (Math.Abs(dz) <= 1e-9) continue;
+            // On a level moved with it, it rose with the level already.
+            if (raisedLevels.Count > 0 && Spatial.StoreyOf(ctx.Model, e, followHost: true) is { } on && raisedLevels.Contains(on.Id)) continue;
             var id = copy ? copies.GetValueOrDefault(e.Id) : e.Id;
             if (id == null || ctx.Model.Get(id) is not { } now) continue;
             if (!ElementRise.Lift(ctx, now, dz)) kept.Add(id);

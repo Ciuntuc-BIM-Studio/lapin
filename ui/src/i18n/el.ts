@@ -5790,6 +5790,8 @@ export const EL: Record<string, string> = {
   'Select what to pin first.': 'Επιλέξτε πρώτα τι θα καρφιτσώσετε.',
   'Select what to unpin first.': 'Επιλέξτε πρώτα τι θα ξεκαρφιτσώσετε.',
   'Elements turn in a plan or in 3D: in a section or an elevation a turn would tip them over (drafted shapes turn here).': 'Τα στοιχεία περιστρέφονται σε κάτοψη ή σε 3D: σε τομή ή όψη μια περιστροφή θα τα ανέτρεπε (τα σχεδιασμένα σχήματα περιστρέφονται εδώ).',
+  'A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.': 'Ένα επίπεδο μετακινείται μόνο πάνω ή κάτω: σύρετέ το ή μετακινήστε το σε τομή ή όψη, ή πληκτρολογήστε το υψόμετρό του στις Ιδιότητες.',
+  'A level is not copied by Copy: the duplicate button beside it in the project browser makes one above it.': 'Ένα επίπεδο δεν αντιγράφεται με την Αντιγραφή: το κουμπί αντιγραφής δίπλα του στον περιηγητή έργου δημιουργεί ένα από πάνω.',
   'In a section or an elevation, elements mirror about a vertical line (across the plane through it, square to the view).': 'Σε τομή ή όψη, τα στοιχεία καθρεφτίζονται ως προς κατακόρυφη γραμμή (πάνω από το επίπεδο που διέρχεται από αυτήν, κάθετα στην προβολή).',
   'Primitives': 'Στοιχειώδη στερεά',
   'Cuboid': 'Ορθογώνιο παραλληλεπίπεδο',

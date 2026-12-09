@@ -156,6 +156,54 @@ public sealed class SectionTransformTests
     }
 
     [Fact]
+    public void A_level_dragged_up_in_an_elevation_raises_its_storey_and_what_stands_on_it()
+    {
+        // In-app report #264: the level line was selected and dragged (or moved with Move) in an elevation, and nothing happened.
+        var f = F();
+        var wall = f.Wall(0, 0, 4, 0);
+        var storey = f.Model.Get(f.Storey)!;
+        var (z0, h0) = (storey.Num("elevation"), storey.Num("height", 3));
+        var frame = FrameOf(f, Elevation(f, "south"));
+        Transform(f, frame, new JsonObject { ["op"] = "move", ["by"] = J(2, 0.45) }, storey.Id);
+        var after = f.Model.Get(storey.Id)!;
+        Assert.Equal(z0 + 0.45, after.Num("elevation"), 6);
+        // The storey moves whole: its height is kept, so its top rises too.
+        Assert.Equal(h0, after.Num("height", 3), 6);
+        // The wall goes up with its level: its offset from it stays, and along the view nothing moved.
+        var w = f.Model.Get(wall)!;
+        Assert.Equal(0, w.Num("baseOffset"), 6);
+        Assert.Equal(new Vec2(0, 0), P(w, "start"));
+        f.Session.Undo();
+        Assert.Equal(z0, f.Model.Get(storey.Id)!.Num("elevation"), 6);
+    }
+
+    [Fact]
+    public void A_level_moved_with_an_element_on_it_lifts_that_element_once()
+    {
+        var f = F();
+        var wall = f.Wall(0, 0, 4, 0);
+        var z0 = f.Model.Get(f.Storey)!.Num("elevation");
+        var frame = FrameOf(f, Elevation(f, "south"));
+        Transform(f, frame, new JsonObject { ["op"] = "move", ["by"] = J(1, 0.3) }, f.Storey, wall);
+        Assert.Equal(z0 + 0.3, f.Model.Get(f.Storey)!.Num("elevation"), 6);
+        var w = f.Model.Get(wall)!;
+        Assert.Equal(0, w.Num("baseOffset"), 6);
+        Assert.Equal(1, P(w, "start").X, 6);
+    }
+
+    [Fact]
+    public void A_level_moved_only_along_the_view_or_copied_says_why_it_stays()
+    {
+        var f = F();
+        f.Wall(0, 0, 4, 0);
+        var frame = FrameOf(f, Elevation(f, "south"));
+        var along = Assert.Throws<CommandException>(() => Transform(f, frame, new JsonObject { ["op"] = "move", ["by"] = J(3, 0) }, f.Storey));
+        Assert.Contains("up or down", along.Message);
+        var copy = Assert.Throws<CommandException>(() => Transform(f, frame, new JsonObject { ["op"] = "copy", ["by"] = J(0, 3) }, f.Storey));
+        Assert.Contains("project browser", copy.Message);
+    }
+
+    [Fact]
     public void The_move_is_one_undo_step()
     {
         var f = F();

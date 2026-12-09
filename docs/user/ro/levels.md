@@ -20,7 +20,7 @@ Selectează un nivel ca să vezi **cota de bază** și **cota superioară**. Ori
 
 Fiecare nivel are planul lui sub **Planuri**. Dublu clic pe un plan ca să desenezi pe acel nivel. Nivelul pe care desenezi apare în caseta din stânga sus a vederii.
 
-În secțiuni și fațade fiecare nivel e marcat în dreapta cu numele și cota lui. **Gestionare → Stiluri de obiecte → Linii ascunse** stabilește și **semnul cotei de nivel**: triunghi gol, triunghi cu jumătatea stângă neagră (cum îl desenează standardul românesc), triunghi negru sau liniuță, și mărimea lui pe hârtie.
+În secțiuni și fațade fiecare nivel e marcat în dreapta cu numele și cota lui. Clic pe linia unui nivel acolo îl selectează; trageți-l apoi în sus sau în jos (sau folosiți **Move**, <kbd>M</kbd>): nivelul și tot ce stă pe el urcă sau coboară cu atât, cu înălțimea păstrată, într-un singur pas de anulare. Un nivel se mută doar în sus sau în jos; pentru o copie, folosiți butonul de duplicare de lângă el din browserul proiectului. **Gestionare → Stiluri de obiecte → Linii ascunse** stabilește și **semnul cotei de nivel**: triunghi gol, triunghi cu jumătatea stângă neagră (cum îl desenează standardul românesc), triunghi negru sau liniuță, și mărimea lui pe hârtie.
 
 Cotele de nivel se scriu în unitățile proiectului: în metri (+3.00) într-un proiect metric, cum le scriu planșele, și în picioare și țoli (+9'-10 1/8") într-unul imperial. Le urmează browserul, caseta din stânga sus a vederii, marcajele de nivel din secțiuni și fațade și cotele de nivel.
 
