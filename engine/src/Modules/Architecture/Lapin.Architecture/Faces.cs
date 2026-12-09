@@ -71,14 +71,18 @@ public sealed class ArchitectureFaces : IElementFaces
         }
         var dir = (f.End - f.Start).Normalized();
         var left = dir.Perp;
-        var roofTop = WallTops.Profile(wall, new RoofTop.WallAxis(f.Start, dir, (f.End - f.Start).Length, z0, z1 - z0, f.YMax - f.YMin), m, services);
-        Vec2 P(Vec2 at, double y) => at + left * y;
+        var length = (f.End - f.Start).Length;
+        var roofTop = WallTops.Profile(wall, new RoofTop.WallAxis(f.Start, dir, length, z0, z1 - z0, f.YMax - f.YMin), m, services);
+        // A wall whose thickness varies along its length (WallWedge): each side moves across by its slope per metre along, so its
+        // faces are the slanted planes it is built with (forum topic 370, decision 2170); k = 0 on every other wall.
+        Vec2 P(Vec2 at, double x, double y, double k) => at + left * (y + k * x);
+        Vec2 Outward(double k, int side) => k == 0 ? left * side : (dir + left * k).Perp.Normalized() * side;
         // The openings through it, as holes in both faces.
         // On the face in front of a monoblock box the wall covers (decision 1624), the hole stops under the box.
         var placed = Openings.PlacedOn(m, wall.Id);
-        List<(Vec2 A, Vec2 B, double Z0, double Z1)> HolesOn(bool onMax) => [.. placed.Select(o => (A: f.Start + dir * (o.Along - o.Width / 2), B: f.Start + dir * (o.Along + o.Width / 2), Z0: z0 + o.Sill,
-            Z1: z0 + (o.Cover is { } c && c.OnMax == onMax ? o.ThroughTop : o.Sill + o.Height)))];
-        ElementFace Face(string role, string label, double y, Vec2 outward)
+        List<(Vec2 A, double XA, Vec2 B, double XB, double Z0, double Z1)> HolesOn(bool onMax) => [.. placed.Select(o => (A: f.Start + dir * (o.Along - o.Width / 2), XA: o.Along - o.Width / 2,
+            B: f.Start + dir * (o.Along + o.Width / 2), XB: o.Along + o.Width / 2, Z0: z0 + o.Sill, Z1: z0 + (o.Cover is { } c && c.OnMax == onMax ? o.ThroughTop : o.Sill + o.Height)))];
+        ElementFace Face(string role, string label, double y, double k, Vec2 outward)
         {
             var holes = HolesOn(y >= f.YMax - 1e-9);
             if (roofTop is { Count: >= 2 })
@@ -88,36 +92,37 @@ public sealed class ArchitectureFaces : IElementFaces
                 var pts = new List<Vec3>(roofTop.Count + 2);
                 if (ccw)
                 {
-                    pts.Add(P(f.Start, y).At(z0));
-                    pts.Add(P(f.End, y).At(z0));
-                    for (var i = roofTop.Count - 1; i >= 0; i--) pts.Add(P(f.Start + dir * roofTop[i].U, y).At(z0 + roofTop[i].V));
+                    pts.Add(P(f.Start, 0, y, k).At(z0));
+                    pts.Add(P(f.End, length, y, k).At(z0));
+                    for (var i = roofTop.Count - 1; i >= 0; i--) pts.Add(P(f.Start + dir * roofTop[i].U, roofTop[i].U, y, k).At(z0 + roofTop[i].V));
                 }
                 else
                 {
-                    pts.Add(P(f.End, y).At(z0));
-                    pts.Add(P(f.Start, y).At(z0));
-                    for (var i = 0; i < roofTop.Count; i++) pts.Add(P(f.Start + dir * roofTop[i].U, y).At(z0 + roofTop[i].V));
+                    pts.Add(P(f.End, length, y, k).At(z0));
+                    pts.Add(P(f.Start, 0, y, k).At(z0));
+                    for (var i = 0; i < roofTop.Count; i++) pts.Add(P(f.Start + dir * roofTop[i].U, roofTop[i].U, y, k).At(z0 + roofTop[i].V));
                 }
-                var h = holes.Count == 0 ? null : holes.Select(o => (IReadOnlyList<Vec3>)[P(o.A, y).At(o.Z0), P(o.B, y).At(o.Z0), P(o.B, y).At(o.Z1), P(o.A, y).At(o.Z1)]).ToList();
+                var h = holes.Count == 0 ? null : holes.Select(o => (IReadOnlyList<Vec3>)[P(o.A, o.XA, y, k).At(o.Z0), P(o.B, o.XB, y, k).At(o.Z0), P(o.B, o.XB, y, k).At(o.Z1), P(o.A, o.XA, y, k).At(o.Z1)]).ToList();
                 return new(role, label, pts, n, h);
             }
-            var face = ElementFaces.Upright(role, label, P(f.Start, y), P(f.End, y), z0, z1, outward);
-            return holes.Count == 0 ? face : face with { Holes = holes.Select(h => (IReadOnlyList<Vec3>)[P(h.A, y).At(h.Z0), P(h.B, y).At(h.Z0), P(h.B, y).At(h.Z1), P(h.A, y).At(h.Z1)]).ToList() };
+            var face = ElementFaces.Upright(role, label, P(f.Start, 0, y, k), P(f.End, length, y, k), z0, z1, outward);
+            return holes.Count == 0 ? face : face with { Holes = holes.Select(h => (IReadOnlyList<Vec3>)[P(h.A, h.XA, y, k).At(h.Z0), P(h.B, h.XB, y, k).At(h.Z0), P(h.B, h.XB, y, k).At(h.Z1), P(h.A, h.XA, y, k).At(h.Z1)]).ToList() };
         }
+        var (kMin, kMax) = (f.KMin, f.KMax);
         var faces = new List<ElementFace>
         {
-            Face("Face.Left", "Left face", f.YMax, left),
-            Face("Face.Right", "Right face", f.YMin, -left),
-            ElementFaces.Level("Top", "Top", [P(f.Start, f.YMin), P(f.End, f.YMin), P(f.End, f.YMax), P(f.Start, f.YMax)], z1, false),
-            ElementFaces.Upright("End.Start", "Start", P(f.Start, f.YMin), P(f.Start, f.YMax), z0, z1, -dir),
-            ElementFaces.Upright("End.End", "End", P(f.End, f.YMin), P(f.End, f.YMax), z0, z1, dir),
+            Face("Face.Left", "Left face", f.YMax, kMax, Outward(kMax, 1)),
+            Face("Face.Right", "Right face", f.YMin, kMin, Outward(kMin, -1)),
+            ElementFaces.Level("Top", "Top", [P(f.Start, 0, f.YMin, kMin), P(f.End, length, f.YMin, kMin), P(f.End, length, f.YMax, kMax), P(f.Start, 0, f.YMax, kMax)], z1, false),
+            ElementFaces.Upright("End.Start", "Start", P(f.Start, 0, f.YMin, kMin), P(f.Start, 0, f.YMax, kMax), z0, z1, -dir),
+            ElementFaces.Upright("End.End", "End", P(f.End, length, f.YMin, kMin), P(f.End, length, f.YMax, kMax), z0, z1, dir),
         };
         // The cast zones of a layered wall (ring beams, concrete bands): their faces, each side.
         if (Walls.TypeOf(m, wall.Id) is { } type)
             foreach (var band in WallZones.Bands(WallZones.Of(type), z1 - z0).Where(b => b.Zone.Role is "ringBeam" or "concrete"))
             {
-                faces.Add(ElementFaces.Upright($"Zone[{band.Zone.Key}].Left", $"{band.Zone.Name}, left", P(f.Start, f.YMax), P(f.End, f.YMax), z0 + band.Z0, z0 + band.Z1, left));
-                faces.Add(ElementFaces.Upright($"Zone[{band.Zone.Key}].Right", $"{band.Zone.Name}, right", P(f.Start, f.YMin), P(f.End, f.YMin), z0 + band.Z0, z0 + band.Z1, -left));
+                faces.Add(ElementFaces.Upright($"Zone[{band.Zone.Key}].Left", $"{band.Zone.Name}, left", P(f.Start, 0, f.YMax, kMax), P(f.End, length, f.YMax, kMax), z0 + band.Z0, z0 + band.Z1, Outward(kMax, 1)));
+                faces.Add(ElementFaces.Upright($"Zone[{band.Zone.Key}].Right", $"{band.Zone.Name}, right", P(f.Start, 0, f.YMin, kMin), P(f.End, length, f.YMin, kMin), z0 + band.Z0, z0 + band.Z1, Outward(kMin, -1)));
             }
         return faces;
     }

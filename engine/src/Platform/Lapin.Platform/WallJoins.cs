@@ -101,6 +101,8 @@ public static class WallJoins
     const double Tiny = 1e-9;
     /// <summary>Axes whose directions differ by less than this sine are treated as parallel.</summary>
     const double ParallelSin = 1e-5;
+    /// <summary>A tip this close to where the axes cross is on the joint: drawn to it.</summary>
+    const double TipOnJoint = 1e-6;
 
     /// <summary>A straight line of the plan: a point on it and its unit direction.</summary>
     readonly record struct Line(Vec2 Point, Vec2 Dir)
@@ -158,7 +160,9 @@ public static class WallJoins
             {
                 // Contact (decision 1076): a tip is at the joint when it lies in the other's body along this axis, or within its capture of it.
                 var (lo, hi) = other.Across(this);
-                bool Touches(double s, double? capture, double d) => capture is { } c ? s >= lo - c - Tiny && s <= hi + c + Tiny : d <= tolerance;
+                // A tip on the joint itself (the axes drawn to meet there) is at it too, even where the other's body has left its axis:
+                // a wall tapered along its length whose face crosses its axis (forum topic 370, decision 2172).
+                bool Touches(double s, double? capture, double d) => capture is { } c ? d <= TipOnJoint || s >= lo - c - Tiny && s <= hi + c + Tiny : d <= tolerance;
                 var atStart = Touches(0, captureStart, toStart);
                 var atEnd = Touches(Length, captureEnd, toEnd);
                 if (atStart && atEnd) return toStart <= toEnd ? Connection.AtStart : Connection.AtEnd;

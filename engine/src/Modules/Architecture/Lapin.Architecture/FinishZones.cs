@@ -233,6 +233,7 @@ public static class FinishZones
         var outline = face.Outline.Select(Map).ToList();
         var holes = (face.Holes ?? []).Select(h => h.Select(Map).ToList()).ToList();
         bool low = false, high = false;
+        double lowK = 1, highK = 1;
         if (side && Walls.LayoutOf(host, m, s, []) is { } layout)
         {
             // The side as the joins leave it: the outermost layer's footprint along the face's line, past the axis's ends at an outer corner.
@@ -240,18 +241,56 @@ public static class FinishZones
             var on = layout.Footprints(band).SelectMany(fp => fp).Where(p => Math.Abs(Vec3.Dot(new Vec3(p.X, p.Y, o.Z) - o, n)) < 2e-3).Select(p => Map(new Vec3(p.X, p.Y, o.Z)).X).ToList();
             if (on.Count >= 2)
             {
-                var axis = new[] { 0.0, Vec3.Dot(new Vec3(Walls.End(host).X - Walls.Start(host).X, Walls.End(host).Y - Walls.Start(host).Y, 0), u) };
-                var (a0, a1) = (axis.Min(), axis.Max());
+                // The face's own ends, where the wall's ends cut it: the axis's ends, or on a side slanted by a taper along the wall
+                // (forum topic 370), as far along that side as it is long, so a free end is not taken for an outer corner.
+                var (a0, a1) = (outline.Min(p => p.X), outline.Max(p => p.X));
                 var (u0, u1) = (on.Min(), on.Max());
                 // The face's own shape (its top under a roof, a gable, a step: forum #161), never the box round it: carried flat
                 // past the axis's ends to an outer corner, cut where a join stops the layer short.
                 outline = AlongFootprint(outline, u0, u1);
                 low = u0 < a0 - 1e-3;
                 high = u1 > a1 + 1e-3;
+                if (low) lowK = CornerK(m, host, o, u, n, u0);
+                if (high) highK = CornerK(m, host, o, u, n, u1);
             }
         }
         if (Polygon2.SignedArea(outline) < 0) outline.Reverse();
-        return new Frame(face, o, u, v, n, outline, holes, low, high);
+        return new Frame(face, o, u, v, n, outline, holes, low, high, LowK: lowK, HighK: highK);
+    }
+
+    /// <summary>
+    /// How far a wall side's finish leans out per unit of depth at an outer corner at <paramref name="at"/> along it: the tangent
+    /// of half the turn from this face to the side of the wall it meets there, so the two finishes meet on the corner's bisector.
+    /// 1 at a right angle, as before; other where a wall tapered along its length leaves its face slanted (forum topic 370,
+    /// decision 2171), or where two walls meet at another angle. 1 when no straight wall's side passes through the corner.
+    /// </summary>
+    static double CornerK(IModelView m, Entity host, Vec3 o, Vec3 u, Vec3 n, double at)
+    {
+        var c = (o + u * at).Xy;
+        var n1 = n.Xy.Normalized();
+        Vec2? best = null;
+        var bestD = 2e-3;
+        foreach (var other in m.OfClass(IfcClass.Wall))
+        {
+            if (other.Id == host.Id || PathCurve.Of(other).IsArc || Walls.Frame(other, m) is not { } jw) continue;
+            var length = (jw.End - jw.Start).Length;
+            if (length < 1e-9) continue;
+            var dir = (jw.End - jw.Start) * (1 / length);
+            foreach (var (y, k, side) in new[] { (jw.YMax, jw.KMax, 1), (jw.YMin, jw.KMin, -1) })
+            {
+                var along = dir + dir.Perp * k;
+                var p0 = jw.Start + dir.Perp * y;
+                var t = Vec2.Dot(c - p0, dir);
+                if (t < -1 || t > length + 1) continue;
+                var d = Math.Abs(Vec2.Cross(along.Normalized(), c - p0));
+                var n2 = along.Perp.Normalized() * side;
+                if (d >= bestD || Math.Abs(Vec2.Dot(n1, n2)) > 0.999) continue;
+                (best, bestD) = (n2, d);
+            }
+        }
+        if (best is not { } nb) return 1;
+        var k1 = Math.Tan(Math.Acos(Math.Clamp(Vec2.Dot(n1, nb), -1, 1)) / 2);
+        return Math.Abs(k1 - 1) < 1e-9 || k1 <= 0 ? 1 : Math.Min(k1, 10);
     }
 
     /// <summary>
@@ -454,6 +493,9 @@ public static class FinishZones
         var faceOut = new Vec2(f.Face.Normal.X, f.Face.Normal.Y);
         var z0 = p0.Z;
         var z1 = z0 + (f.V1 - f.V0);
+        // A wall tapered along its length can take its face past its axis (forum topic 370): the wall at its corner, drawn to the
+        // axis's end, then has its tip a little out of the face without reaching out of it; only one out by half its thickness does.
+        var tapered = m.Get(hostId) is { } host && Walls.Frame(host, m) is { Tapered: true };
 
         foreach (var other in m.OfClass(IfcClass.Wall))
         {
@@ -463,12 +505,14 @@ public static class FinishZones
             if (oz1 <= z0 + 1e-3 || oz0 >= z1 - 1e-3) continue;
             var odir = (of.End - of.Start).Normalized();
             if (Math.Abs(Vec2.Dot(odir, faceDir)) > 0.999) continue;
-            if (Math.Max(Vec2.Dot(of.Start - a2, faceOut), Vec2.Dot(of.End - a2, faceOut)) <= 0.01) continue;
+            if (Math.Max(Vec2.Dot(of.Start - a2, faceOut), Vec2.Dot(of.End - a2, faceOut)) <= (tapered ? Math.Max(0.01, of.Thickness / 2) : 0.01)) continue;
             var oleft = odir.Perp;
-            foreach (var y in new[] { of.YMin, of.YMax })
+            var olength = (of.End - of.Start).Length;
+            foreach (var (y, k) in new[] { (of.YMin, of.KMin), (of.YMax, of.KMax) })
             {
-                var s0 = of.Start + oleft * y - odir * 0.02;
-                var s1 = of.End + oleft * y + odir * 0.02;
+                // Its side as built: slanted along its length when it tapers (k: across per metre along).
+                var s0 = of.Start + oleft * (y - k * 0.02) - odir * 0.02;
+                var s1 = of.End + oleft * (y + k * (olength + 0.02)) + odir * 0.02;
                 var denom = faceDir.X * (s1.Y - s0.Y) - faceDir.Y * (s1.X - s0.X);
                 if (Math.Abs(denom) < 1e-9) continue;
                 var dx = s0.X - a2.X;
