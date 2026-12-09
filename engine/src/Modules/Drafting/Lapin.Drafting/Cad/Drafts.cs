@@ -364,9 +364,9 @@ public static class Drafts
     {
         var pattern = HatchLibrary.Find((string?)h["pattern"] ?? "LINES45", patterns);
         var bg = HexColor.IsColour((string?)h["background"]) ? ((string)h["background"]!).Trim() : null;
-        if (bg != null && pattern is { Solid: false }) { mk.Fills.Add((loops, bg)); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
+        if (bg != null && pattern is { Solid: false }) { mk.Fills.Add((loops, FillInk(h, bg))); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
         // A solid fill in its own colour when it has one (decision 1124: a fill chosen before drawing), else the outline's.
-        if (pattern == null || pattern.Solid) { mk.Fills.Add((loops, bg ?? color)); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
+        if (pattern == null || pattern.Solid) { mk.Fills.Add((loops, FillInk(h, bg ?? color))); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
         else if (BattHatch.Is(pattern))
         {
             foreach (var s in BattHatch.Segments(loops, 1.2 * c.Mm, 20_000)) mk.Line(s.A, s.B, layer, Pens.Default.Hatch, color);
@@ -386,6 +386,14 @@ public static class Drafts
         }
         return pattern;
     }
+
+    /// <summary>
+    /// A fill's colour at the fill's own opacity (<c>fillOpacity</c>, per cent; in-app report #257, decision 2180): <c>#rrggbbaa</c>
+    /// below 100, which the screen, PDF (a graphics state), SVG (fill-opacity) and DXF (the HATCH's transparency) draw it with;
+    /// an opacity the colour already has (a halftone's, a link's) multiplied by it. None or 100: the colour as it is.
+    /// </summary>
+    public static string FillInk(JsonObject h, string colour) =>
+        Json.Number(h["fillOpacity"]) is { } o && o < 100 ? HexColor.WithAlpha(colour, HexColor.Alpha(colour) * Math.Clamp(o, 0, 100) / 100) : colour;
 
     /// <summary>The view's drafted shapes, on their layers' pens.</summary>
     public static IEnumerable<ViewMark> Marks(ViewContext c)

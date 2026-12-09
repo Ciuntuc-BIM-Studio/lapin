@@ -16,6 +16,12 @@ describe('the fill chosen before drawing (in-app report #226, decision 1124)', (
     expect(drawFillArgs('RECTANGLE', { pattern: 'SOLID', background: '#336699' })).toEqual({ pattern: 'SOLID', background: '#336699' });
   });
 
+  it('carries the fill’s opacity below 100 % (in-app report #257, decision 2180); 100 or none sends nothing', () => {
+    expect(drawFillArgs('CIRCLE', { pattern: 'SOLID', background: '#336699', fillOpacity: 40 })).toEqual({ pattern: 'SOLID', background: '#336699', fillOpacity: 40 });
+    expect(drawFillArgs('CIRCLE', { pattern: 'SOLID', fillOpacity: 100 })).toEqual({ pattern: 'SOLID' });
+    expect(drawFillArgs('CIRCLE', { pattern: 'SOLID', fillOpacity: null })).toEqual({ pattern: 'SOLID' });
+  });
+
   it('switches between none, solid and hatch, a hatch keeping its pattern and a solid its colour', () => {
     expect(withFillKind(null, 'none')).toBeNull();
     const solid = withFillKind(null, 'solid');

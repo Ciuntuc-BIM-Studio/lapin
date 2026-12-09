@@ -425,6 +425,14 @@ public static class DraftCommands
             }
             else had.Remove("background");
         }
+        // Its fill's opacity in per cent (in-app report #257, decision 2180), as a material's fillOpacity: a solid fill's colour and
+        // a hatch's background seen through; 100 or null: opaque again (not kept, so an older fill reads as it always did).
+        if (hp.ContainsKey("fillOpacity"))
+        {
+            if (hp["fillOpacity"] is null) had.Remove("fillOpacity");
+            else if (Json.Number(hp["fillOpacity"]) is { } op && op >= 0 && op <= 100) { if (op >= 100) had.Remove("fillOpacity"); else had["fillOpacity"] = Math.Round(op, 2); }
+            else throw new CommandException("A fill's opacity is 0–100 %.");
+        }
     }
 
     public static void Register(IModuleRegistry r)

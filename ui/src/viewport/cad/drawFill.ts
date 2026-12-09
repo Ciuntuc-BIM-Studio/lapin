@@ -14,6 +14,8 @@ export interface DrawFill {
   background?: string | null;
   /** A hatch's size: on paper (the same at every scale) or real (following the view's scale); none: as its pattern is (report #157, decision 1263). */
   units?: 'paper' | 'model' | null;
+  /** The fill's opacity, 0–100 % (a solid fill's colour, a hatch's background; in-app report #257, decision 2180); none: opaque. */
+  fillOpacity?: number | null;
 }
 
 /**
@@ -43,6 +45,7 @@ export function drawFillArgs(command: string | null | undefined, fill: DrawFill 
     if (fill.units) o.units = fill.units;
   }
   if (fill.background) o.background = fill.background;
+  if (fill.fillOpacity != null && Number.isFinite(fill.fillOpacity) && fill.fillOpacity < 100) o.fillOpacity = Math.max(0, fill.fillOpacity);
   return o;
 }
 

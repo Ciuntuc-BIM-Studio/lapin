@@ -199,6 +199,13 @@ function HatchFields({ node, hatch, field = 'hatch' }: { node: NodeDto; hatch: R
           <button type="button" className="btn small" onClick={() => set({ background: '#ffffff' })}>Mask</button>
         )}
       </dd>
+      {/* Its fill's opacity (in-app report #257, decision 2180), each shape its own: the colour and the outline kept; empty or 100: opaque. */}
+      {(pattern.toUpperCase() === 'SOLID' || bg) && (
+        <><dt title="Opacity of the fill colour, 0–100 %; empty: opaque">Fill opacity</dt>
+          <dd><NumberField className="narrow" testId={`draft-${field}-opacity`} title="Opacity of the fill colour, 0–100 %; empty: opaque" min={0} max={100} suffix="%" placeholder="100"
+            value={typeof hatch.fillOpacity === 'number' ? hatch.fillOpacity : null}
+            onCommit={(v) => set({ fillOpacity: v == null || v >= 100 ? null : v })} /></dd></>
+      )}
       <dt title="Where the pattern starts; empty: the view's origin">Origin</dt>
       <dd className="pair" data-field={`draft-${field}-origin`}>
         <Len noUnit value={origin?.x ?? null} onCommit={(x) => set({ origin: [x, origin?.y ?? 0] })} />
