@@ -50,7 +50,7 @@ import { holdRefresh } from './tabHold';
 import { autoholdOn, clickEnds, onAutoholdCancel, releaseEnds } from '../app/autohold';
 import { markOwner } from './planPick';
 import { boxOutcome, dragTo, regionTestOf, SelectRegion, useLassoKey, type SelectDrag } from './selectDrag';
-import { pickable, useScope } from '../platform/scope';
+import { fadesDrawing, inScope, pickable, pickableMarks, useScope } from '../platform/scope';
 import { pairs } from './snap';
 import { formatLength, lengthText } from '../engine/unitsStore';
 import { completeTool } from './tools';
@@ -420,10 +420,11 @@ export function PlanView() {
   const pick = useLeanCallback((p: Vec2, types?: string[]): NodeDto | null => {
     {
       const id = cycledId(usePickCycle.getState().cycle, cycleKey, p, 3 / view.scale);
-      const hit = id ? markOwner(id, nodes) : null;
+      const hit = id && inScope(id, nodes) ? markOwner(id, nodes) : null;
       if (hit && (!types || types.includes('*') || types.includes(hit.owner.type))) return hit.pick === hit.owner.id ? hit.owner : { ...hit.owner, id: hit.pick, name: `Axis ${hit.pick.slice(hit.pick.indexOf('#') + 1)}` };
     }
-    return pickAt(p, 6 / view.scale, pickItems, nodes, scope ? undefined : drawing?.marks, types);
+    // In an edit scope, only its own marks (a sketch board's lines, forum topic 430); the rest stays to snap to.
+    return pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(drawing?.marks, nodes), types);
   }, [pickItems, nodes, view.scale, drawing, scope, cycleKey]);
 
   // ─── Gestures ────────────────────────────────────────────────────────────
@@ -466,7 +467,7 @@ export function PlanView() {
   }, [items]);
   const { aim, acquire } = useCadCanvas({
     viewId: planViewOf, drawing, extra, scale: view.scale, pickAny: (p) => pick(p)?.id ?? null, pickModel: (p) => pick(p, ['*'])?.id ?? null, outlines,
-    inRegion: (takes) => regionIds(takes, pickItems, nodes, scope ? undefined : drawing?.marks), axes, turn: rot,
+    inRegion: (takes) => regionIds(takes, pickItems, nodes, pickableMarks(drawing?.marks, nodes)), axes, turn: rot,
     wallAxes: snapWallAxes, gridAxes: snapGridAxes, curves: snapCurves,
   });
   const cadStep = useCad((s) => s.step);
@@ -1131,7 +1132,7 @@ export function PlanView() {
   };
   /** What a selection box or lasso takes: inside it wholly (a window, dragged to the right) or touching it (crossing, to the left). */
   const selectBox = (b: SelectDrag, e: React.PointerEvent): 'click' | 'done' => {
-    const ids = pickRegion(regionIds(regionTestOf(b, toWorld), pickItems, nodes, scope ? undefined : drawing?.marks));
+    const ids = pickRegion(regionIds(regionTestOf(b, toWorld), pickItems, nodes, pickableMarks(drawing?.marks, nodes)));
     const outcome = boxOutcome(b, ids.length);
     if (outcome === 'click') return 'click';
     if (outcome === 'keep') return 'done';
@@ -1569,7 +1570,7 @@ export function PlanView() {
             transform={`matrix(${tr.x - tl.x} ${tr.y - tl.y} ${bl.x - tl.x} ${bl.y - tl.y} ${tl.x} ${tl.y})`} />;
         })}
         {underDrawing && <g className="plan-underlay" aria-label="Underlay"><DrawingLayer drawing={underDrawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
-        {drawing && (planDrawing || siteView) && <g className={scope ? 'scoped-out' : inside ? 'drill-out' : undefined}><DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
+        {drawing && (planDrawing || siteView) && <g className={fadesDrawing(scope, ownPlan) ? 'scoped-out' : inside ? 'drill-out' : undefined}><DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
         <g className={`plan-items${drawing && (planDrawing || siteView) ? ' ghost' : ''}${scope ? ' scoped' : ''}${inside ? ' drilled' : ''}`}>
           {drawn.map(({ key, r, kind, d, closed, text, at, pattern }) => kind === 'hit' && !shown.has(r.nodeId) ? null : kind === 'label' ? (
             <text key={key} x={at.x} y={at.y} className="plan-label">{text}</text>

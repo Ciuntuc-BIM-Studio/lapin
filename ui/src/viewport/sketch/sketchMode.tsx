@@ -44,6 +44,8 @@ export function sketchScope(m: SketchMode): Scope {
   return {
     id: sketchScopeId(m.viewId), label: m.name, kind: m.kind,
     includes: (n) => subject.has(n.id) || n.id === m.viewId || n.props.viewId === m.viewId,
+    // The board's drawing is the engine's, the rest already halftone there: not faded again, its lines at full ink (forum topic 430).
+    ownView: m.viewId,
     // The board's bar takes Enter and Esc (sketch/board.ts boardKey); Finish or Cancel leaves the scope.
     holdsEsc: () => true,
     head: () => <SketchScopeHead mode={m} />,

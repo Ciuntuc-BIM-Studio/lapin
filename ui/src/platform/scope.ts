@@ -33,6 +33,25 @@ export interface Scope {
   head?: ComponentType;
   /** Called on Done, before the scope closes. */
   onDone?: () => void | Promise<void>;
+  /**
+   * The view whose drawing the engine already draws for the scope (a sketch board's: the rest halftone, the board's own lines at
+   * full ink, `Halftones.MarkSketchBoard`). Shown there, the plan does not fade its drawing again (forum topic 430).
+   */
+  ownView?: string;
+}
+
+/** Whether a view's drawing is faded for the scope: always, but on the scope's own view, which the engine draws faded itself. */
+export function fadesDrawing(scope: Scope | null, viewId: string | null | undefined): boolean {
+  return !!scope && !(scope.ownView && scope.ownView === viewId);
+}
+
+/**
+ * The drawing's marks a click or a box may take: all of them outside a scope; inside one, those of what it includes (a sketch
+ * board's own lines, forum topic 430), never none.
+ */
+export function pickableMarks<M extends { id: string }>(marks: M[] | undefined, nodes: ReadonlyMap<string, NodeDto>): M[] | undefined {
+  if (!marks || !useScope.getState().scope) return marks;
+  return marks.filter((m) => inScope(m.id, nodes));
 }
 
 export const useScope = create<{ scope: Scope | null }>(() => ({ scope: null }));

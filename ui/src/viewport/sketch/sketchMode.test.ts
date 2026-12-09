@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
-import { inScope, useScope } from '../../platform/scope';
+import { fadesDrawing, inScope, pickableMarks, useScope } from '../../platform/scope';
+import { pickAt } from '../planPick';
 import { frameOfView, workPlaneView } from '../workPlane';
 import { useWorkPlane } from './sketch3d';
 import { enterSketchMode, flatView, leaveSketchMode, showsBoard, sketchScope, sketchScopeId } from './sketchMode';
@@ -52,5 +53,25 @@ describe('every sketch board\'s sketch mode (forum topic 392)', () => {
     expect(frameOfView('board', nodes)?.origin.z).toBe(3);
     // A plain plan is not a sketch's work plane: the active storey's plan as before.
     expect(workPlaneView({ ...o, sketch: 'plain' }, nodes)?.id).toBe('plain');
+  });
+  it('draws the board\'s own lines at full ink and picks them on a plan\'s board (forum topic 430)', () => {
+    // A new stair's sketch: nothing placed is its subject, its lines are the board's drafts, drawn by the engine as marks.
+    const marks = [
+      { id: 'line', segments: [0, 0, 5, 0] },
+      { id: 'wall', segments: [0, 2, 5, 2] },
+    ];
+    expect(pickAt({ x: 2, y: 0.01 }, 0.1, [], nodes, pickableMarks(marks, nodes))?.id).toBe('line');
+    enterSketchMode({ viewId: 'board', board: 'stair-sketch', subject: [], name: 'New stair', kind: 'Sketch' });
+    const scope = useScope.getState().scope;
+    // The board's line is picked; the rest (the wall) stays to snap to only.
+    expect(pickableMarks(marks, nodes)?.map((m) => m.id)).toEqual(['line']);
+    expect(pickAt({ x: 2, y: 0.01 }, 0.1, [], nodes, pickableMarks(marks, nodes))?.id).toBe('line');
+    expect(pickAt({ x: 2, y: 2.01 }, 0.1, [], nodes, pickableMarks(marks, nodes))).toBeNull();
+    // The engine draws the board's view with the rest halftone: not faded again there; another plan is faded by the scope.
+    expect(fadesDrawing(scope, 'board')).toBe(false);
+    expect(fadesDrawing(scope, 'plain')).toBe(true);
+    expect(fadesDrawing(null, 'board')).toBe(false);
+    leaveSketchMode('board');
+    expect(pickableMarks(marks, nodes)?.length).toBe(2);
   });
 });
