@@ -842,7 +842,7 @@ export function scanToolSet(env: ScanEnv): AssistantToolSet {
   return {
     id: 'scan',
     get defs() { return seeing() ? [...SCAN_TOOL_DEFS, SCAN_LOOK_DEF] : SCAN_TOOL_DEFS; },
-    get prompt() { return seeing() ? `${SCAN_PROMPT}\n${SCAN_VISION_PROMPT}` : SCAN_PROMPT; },
+    get 'prompt'() { return seeing() ? `${SCAN_PROMPT}\n${SCAN_VISION_PROMPT}` : SCAN_PROMPT; },
     examples: SCAN_EXAMPLES,
     async run(name, args, signal) {
       switch (name) {
