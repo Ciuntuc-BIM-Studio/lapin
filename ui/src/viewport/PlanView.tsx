@@ -1598,7 +1598,7 @@ export function PlanView() {
         </g>
         {hoverId && !shown.has(hoverId) && (
           <g className="plan-hover" aria-hidden="true">
-            {drawn.filter((x) => x.kind !== 'label' && x.kind !== 'hit' && (x.r.nodeId === hoverId || membersOf(hoverId).includes(x.r.nodeId))).map((x) => <path key={x.key} d={x.d} />)}
+            {(() => { const lit = new Set([hoverId, ...membersOf(hoverId)]); return drawn.filter((x) => x.kind !== 'label' && x.kind !== 'hit' && lit.has(x.r.nodeId)).map((x) => <path key={x.key} d={x.d} />); })()}
           </g>
         )}
         {peers.map((p) => {

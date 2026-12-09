@@ -23,6 +23,21 @@ describe('groups in the interface', () => {
     expect([...shownSelection(['g'])].sort()).toEqual(['a', 'b', 'g']);
   });
 
+  it('a group\'s members follow the relationships each diff brings, and a caller may change the list it gets (in-app report #265)', () => {
+    const got = membersOf('g');
+    got.push('x');
+    expect(membersOf('g')).toEqual(['a', 'b']);
+    expect(membersOf('a')).toEqual([]);
+    // Two assignments to one group, in the relationships' order; a new map (a diff) is read again.
+    const relations = new Map<string, RelationDto>([
+      ['r', { id: 'r', class: 'IfcRelAssignsToGroup', relating: 'g', related: ['a'] }],
+      ['s', { id: 's', class: 'IfcRelAggregates', relating: 'g', related: ['z'] }],
+      ['t', { id: 't', class: 'IfcRelAssignsToGroup', relating: 'g', related: ['c', 'b'] }],
+    ]);
+    useSession.setState({ relations });
+    expect(membersOf('g')).toEqual(['a', 'c', 'b']);
+  });
+
   it('opened, its members are picked one by one and nothing outside it is', () => {
     openGroup('g');
     const scope = useScope.getState().scope!;

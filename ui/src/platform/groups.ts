@@ -30,10 +30,24 @@ function groupIndex(relations: Relations): Map<string, string> {
 
 export const groupOf = (id: string, relations: Relations = useSession.getState().relations): string | undefined => groupIndex(relations).get(id);
 
+const membersCache = new WeakMap<Relations, Map<string, string[]>>();
+
+/**
+ * Each group's members, from the relationships (kept per relationships map, as groupIndex): asked for every item a plan draws
+ * while one is hovered, a walk over all the relationships each time took the plan half a second a frame on a large model
+ * (in-app report #265).
+ */
+function membersIndex(relations: Relations): Map<string, string[]> {
+  let m = membersCache.get(relations);
+  if (m) return m;
+  m = new Map();
+  for (const r of relations.values()) if (r.class === ASSIGNS) { const l = m.get(r.relating); if (l) l.push(...r.related); else m.set(r.relating, [...r.related]); }
+  membersCache.set(relations, m);
+  return m;
+}
+
 export function membersOf(groupId: string, relations: Relations = useSession.getState().relations): string[] {
-  const out: string[] = [];
-  for (const r of relations.values()) if (r.class === ASSIGNS && r.relating === groupId) out.push(...r.related);
-  return out;
+  return [...(membersIndex(relations).get(groupId) ?? [])];
 }
 
 /** What a module makes a pick of an element select instead (Studio: a part's member picks its placed part), or undefined. */

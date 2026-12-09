@@ -26,15 +26,29 @@ export function decodeFrame<T = unknown>(frame: ArrayBuffer): T {
   const headerLength = new DataView(frame).getUint32(4, true);
   const base = 8 + headerLength;
   const text = new TextDecoder().decode(bytes.subarray(8, base));
-  return JSON.parse(text, (_key, value: unknown) => {
-    if (!isRef(value)) return value;
+  const view = (value: BufRef): unknown => {
     // A file's bytes: a view, the frame is the file's for as long as it is being saved.
     if (value.t === 'u8') return new Uint8Array(frame, base + value.$buf, value.n);
     if (value.n === 0 && COPY_UP_TO >= 0) return value.t === 'f32' ? NO_FLOATS : NO_INTS;
     if (value.t === 'f32') { const v = new Float32Array(frame, base + value.$buf, value.n); return value.n <= COPY_UP_TO ? v.slice() : v; }
     if (value.t === 'i32') { const v = new Int32Array(frame, base + value.$buf, value.n); return value.n <= COPY_UP_TO ? v.slice() : v; }
     throw new Error(`Unknown buffer type ${String(value.t)}.`);
-  }) as T;
+  };
+  // Parsed plainly, then walked for the buffers' references: a reviver (called for every value) took a diff of a few
+  // megabytes five or six times as long to read (in-app report #265: 300 ms for 3 MB), the same result.
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) {
+      for (let i = 0; i < v.length; i++) { const x: unknown = v[i]; if (typeof x === 'object' && x !== null) { const y = walk(x); if (y !== x) v[i] = y; } }
+      return v;
+    }
+    if (isRef(v)) return view(v);
+    const o = v as Record<string, unknown>;
+    // Written back only when a reference became its array (a key named __proto__ is never assigned through).
+    for (const k in o) { const x = o[k]; if (typeof x === 'object' && x !== null) { const y = walk(x); if (y !== x) o[k] = y; } }
+    return o;
+  };
+  const parsed: unknown = JSON.parse(text);
+  return (typeof parsed === 'object' && parsed !== null ? walk(parsed) : parsed) as T;
 }
 
 /** A frame as the engine writes it (for tests). */

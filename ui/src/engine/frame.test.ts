@@ -38,6 +38,21 @@ describe('engine frames', () => {
     expect([...msg.result.p]).toEqual([1.5, 2.5]);
   });
 
+  it('finds references deep in lists and objects, and as the whole header, as the reviver it replaced did (in-app report #265)', () => {
+    const a = new Float32Array(100).fill(2), b = new Int32Array([7, 8]);
+    const frame = encodeFrame({ render: [{ parts: [{ p: { $buf: 0, n: 100, t: 'f32' }, i: { $buf: 400, n: 2, t: 'i32' } }], plan: [[1, 2], [3, { k: 'cut' }]] }, null, 5, 'x'], ok: true }, [a, b]);
+    const msg = decodeFrame<{ render: [{ parts: [{ p: Float32Array; i: Int32Array }]; plan: unknown }, null, number, string]; ok: boolean }>(frame);
+    expect(msg.render[0].parts[0].p).toBeInstanceOf(Float32Array);
+    expect(msg.render[0].parts[0].p.length).toBe(100);
+    expect([...msg.render[0].parts[0].i]).toEqual([7, 8]);
+    expect(msg.render[0].plan).toEqual([[1, 2], [3, { k: 'cut' }]]);
+    expect(msg.render.slice(1)).toEqual([null, 5, 'x']);
+    expect(msg.ok).toBe(true);
+    const whole = decodeFrame<Int32Array>(encodeFrame({ $buf: 0, n: 2, t: 'i32' }, [b]));
+    expect([...whole]).toEqual([7, 8]);
+    expect(decodeFrame<number>(encodeFrame(3, []))).toBe(3);
+  });
+
   it('refuses what is not a frame', () => {
     expect(() => decodeFrame(new TextEncoder().encode('{"id":1}').buffer)).toThrow(/Not a Lapin frame/);
   });
