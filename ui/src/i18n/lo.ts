@@ -11151,6 +11151,11 @@ export const LO: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "ສ່ວນຂອງໜ້າທີ່ການສະແກນເຂົ້າເຖິງໄດ້ທີ່ມີຈຸດສະແກນຢູ່ (ບໍ່ລວມໜ້າທີ່ຕິດກັບອົງປະກອບອື່ນ)",
   "Every face of the element touches another element: none can be scanned.": "ທຸກໜ້າຂອງອົງປະກອບຕິດກັບອົງປະກອບອື່ນ: ບໍ່ມີໜ້າໃດສະແກນໄດ້.",
   "Coverage by face": "ການປົກຄຸມຕາມໜ້າ",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "ຄວາມໄວການໝູນວົງ",
+  "A drag across the 3D view's height turns it by": "ການລາກຕາມຄວາມສູງຂອງມຸມມອງ 3D ໝູນມັນ",
+  "Slower close up": "ຊ້າລົງເມື່ອຢູ່ໃກ້",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "ຄ່າເລີ່ມຕົ້ນ 180°; ກ່ອນໜ້ານີ້ Lapin ໝູນ 360°. ຊ້າລົງເມື່ອຢູ່ໃກ້: ພາຍໃນ 10 m ຈາກຈຸດທີ່ມຸມມອງໝູນອ້ອມ, ມັນໝູນຢ່າງນຸ່ມນວນຂຶ້ນ, ຫຼຸດລົງເຖິງໜຶ່ງສ່ວນສາມຂອງຄວາມໄວ, ເພື່ອບໍ່ໃຫ້ມຸມມອງໃກ້ໝູນອອກຈາກສາຍຕາ.",
 };
 
 /** Phrases with a number or a name in them. */

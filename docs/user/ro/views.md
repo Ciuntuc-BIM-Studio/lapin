@@ -139,6 +139,8 @@ Dublu clic pe **3D** deschide vederea 3D. Trage cu butonul stâng ca să te rote
 
 Rotița mouse-ului face zoom spre punctul modelului de sub cursor, care rămâne pe loc pe ecran; zoomul se oprește chiar înainte de punct și nu trece niciodată prin el. O tragere cu butonul stâng rotește vederea în jurul mijlocului elementelor selectate, care rămâne pe loc pe ecran, ca să le vezi din toate părțile; fără nimic selectat se rotește în jurul punctului modelului de sub cursor de unde începe tragerea, iar în jurul mijlocului vederii dacă sub cursor nu e nimic. **Vedere → Zoom la cursor** și **Vedere → Rotire în jurul selecției** le opresc pe fiecare (rotița face atunci zoom spre mijlocul vederii, iar vederea se rotește în jurul mijlocului ei), la fel și casetele din proprietățile unei vederi 3D. Alegerea se păstrează pe acest calculator.
 
+**Viteza de orbitare.** **Fișier → Preferințe → Afișare → Viteza de orbitare** stabilește cât rotește vederea 3D o tragere pe toată înălțimea ei: 180° implicit (înainte Lapin rotea 360°), de la 90° la 720°. **Mai lent de aproape**, pornit implicit, rotește mai blând când punctul în jurul căruia se rotește vederea e la mai puțin de 10 m de cameră, până la o treime din viteză la un metru sau mai puțin, ca o vedere de aproape a unui perete sau a unui detaliu să nu se învârtă în afara privirii. Se păstrează pe acest calculator.
+
 ### Un mouse 3D (3Dconnexion SpaceMouse)
 
 Lapin nu citește încă mouse-urile 3D: nu are intrare pentru cele șase axe ale dispozitivului, deci nu poate roti sau deplasa vederea cu el. Ce merge azi vine din driverul **3DxWare**, care face dispozitivul să se poarte ca o rotiță de mouse și ca o tastatură.

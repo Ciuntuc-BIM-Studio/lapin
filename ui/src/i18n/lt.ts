@@ -17241,6 +17241,11 @@ export const LT: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Paviršių, kuriuos gali pasiekti skenavimas, dalis su nuskenuotais taškais (be paviršių, besiliečiančių su kitais elementais)",
   "Every face of the element touches another element: none can be scanned.": "Kiekvienas elemento paviršius liečiasi su kitu elementu: nė vieno negalima nuskenuoti.",
   "Coverage by face": "Padengimas pagal paviršių",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "Orbitos greitis",
+  "A drag across the 3D view's height turns it by": "Vilkimas per visą 3D vaizdo aukštį pasuka jį",
+  "Slower close up": "Lėčiau iš arti",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "Pagal numatytuosius 180°; anksčiau Lapin sukdavo 360°. Lėčiau iš arti: arčiau nei 10 m nuo taško, apie kurį sukasi vaizdas, jis sukasi švelniau, iki trečdalio greičio, kad artimas vaizdas neišsisuktų iš akių.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

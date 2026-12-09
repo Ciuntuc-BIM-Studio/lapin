@@ -11060,6 +11060,11 @@ export const FR: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "La part des faces qu'un scan peut atteindre portant des points scannés (hors faces en contact avec d'autres éléments)",
   "Every face of the element touches another element: none can be scanned.": "Chaque face de l'élément touche un autre élément : aucune ne peut être scannée.",
   "Coverage by face": "Couverture par face",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "Vitesse d'orbite",
+  "A drag across the 3D view's height turns it by": "Un glissement sur toute la hauteur de la vue 3D la tourne de",
+  "Slower close up": "Plus lent de près",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "180° par défaut ; Lapin tournait de 360° auparavant. Plus lent de près : à moins de 10 m du point autour duquel elle tourne, la vue tourne plus doucement, jusqu'au tiers de la vitesse, pour qu'une vue rapprochée ne s'échappe pas du regard.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

@@ -128,7 +128,7 @@ import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
 import { plantSourceOf } from './plantSources';
 import { plantsOf, type PlantingPlants } from './vegetation';
 import { clampWheel, middleDouble, useZoomHost, wheelZoom } from './zoom';
-import { orbitAbout, orbitAngles, orbitPivot, orthoZoomShift, zoomAbout, type Rig } from './navigate3d';
+import { orbitAbout, orbitAngles, orbitPivot, orbitSpeedAt, orthoZoomShift, zoomAbout, type Rig } from './navigate3d';
 
 const CLEAR = { paper: 0xf3efe7, graphite: 0x1c1b19, classic: 0xffffff, contrast: 0xffffff } as const;
 /** How often the instances' copies are chosen again while the camera moves (ms). */
@@ -2097,7 +2097,13 @@ export function Viewport3D() {
     window.addEventListener('pointerup', onStyleUp, true);
     window.addEventListener('pointercancel', onStyleUp, true);
     // An orbit about a point: from the button the orbit controls turn with, the selection's middle or the model under the cursor.
-    let orbit: { id: number; x: number; y: number; pivot: THREE.Vector3 } | null = null;
+    let orbit: { id: number; x: number; y: number; pivot: THREE.Vector3; speed: number } | null = null;
+    // The orbit's speed (forum topic 405): Preferences → Display → Orbit speed, slower close up to what it turns about; read at each
+    // press, for the orbit controls (about the view's centre) as for the orbit about a point below.
+    const distanceTo = (p: THREE.Vector3) => cam.position.distanceTo(p) / (cam === orthoCam ? Math.max(1e-6, orthoCam.zoom) : 1);
+    const orbitSpeed = (about: THREE.Vector3) => orbitSpeedAt(usePrefs.getState(), distanceTo(about));
+    const onSpeedDown = (e: PointerEvent) => { if (e.target === renderer.domElement) controls.rotateSpeed = orbitSpeed(controls.target); };
+    el.addEventListener('pointerdown', onSpeedDown, true);
     const rotateButton = (button: number) => (button === 0 ? controls.mouseButtons.LEFT : button === 1 ? controls.mouseButtons.MIDDLE : button === 2 ? controls.mouseButtons.RIGHT : -1) === THREE.MOUSE.ROTATE;
     const onNavDown = (e: PointerEvent) => {
       if (e.target !== renderer.domElement || e.pointerType === 'touch' || !controls.enabled || !useDisplay.getState().orbitSelection) return;
@@ -2110,11 +2116,12 @@ export function Viewport3D() {
       // The orbit controls see the press but do not turn: this orbit does, about the pivot.
       controls.enableRotate = false;
       cancelAnimationFrame(flight);
-      orbit = { id: e.pointerId, x: e.clientX, y: e.clientY, pivot: new THREE.Vector3(pivot.x, pivot.y, pivot.z) };
+      const at = new THREE.Vector3(pivot.x, pivot.y, pivot.z);
+      orbit = { id: e.pointerId, x: e.clientX, y: e.clientY, pivot: at, speed: orbitSpeed(at) };
     };
     const onNavMove = (e: PointerEvent) => {
       if (!orbit || e.pointerId !== orbit.id) return;
-      const { dAzimuth, dPolar } = orbitAngles(e.clientX - orbit.x, e.clientY - orbit.y, renderer.domElement.clientHeight);
+      const { dAzimuth, dPolar } = orbitAngles(e.clientX - orbit.x, e.clientY - orbit.y, renderer.domElement.clientHeight, orbit.speed);
       orbit.x = e.clientX; orbit.y = e.clientY;
       if (dAzimuth || dPolar) setRig(orbitAbout(rigNow(), orbit.pivot, dAzimuth, dPolar));
     };
@@ -2518,6 +2525,7 @@ export function Viewport3D() {
       el.removeEventListener('wheel', onNavWheel, { capture: true });
       el.removeEventListener('pointerdown', onNavDown, true);
       el.removeEventListener('pointerdown', onStyleDown, true);
+      el.removeEventListener('pointerdown', onSpeedDown, true);
       window.removeEventListener('pointerup', onStyleUp, true);
       window.removeEventListener('pointercancel', onStyleUp, true);
       window.removeEventListener('pointermove', onNavMove, true);

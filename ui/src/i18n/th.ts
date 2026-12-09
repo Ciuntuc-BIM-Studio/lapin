@@ -17273,6 +17273,11 @@ export const TH: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "สัดส่วนของผิวที่การสแกนเข้าถึงได้ซึ่งมีจุดสแกนอยู่ (ไม่รวมผิวที่สัมผัสกับองค์ประกอบอื่น)",
   "Every face of the element touches another element: none can be scanned.": "ทุกผิวขององค์ประกอบสัมผัสกับองค์ประกอบอื่น: ไม่มีผิวใดสแกนได้.",
   "Coverage by face": "ความครอบคลุมตามผิว",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "ความเร็วการหมุนรอบ",
+  "A drag across the 3D view's height turns it by": "การลากตลอดความสูงของมุมมอง 3D จะหมุนมัน",
+  "Slower close up": "ช้าลงเมื่ออยู่ใกล้",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "ค่าเริ่มต้น 180° ก่อนหน้านี้ Lapin หมุน 360° ช้าลงเมื่ออยู่ใกล้: ภายใน 10 m จากจุดที่มุมมองหมุนรอบ มุมมองจะหมุนนุ่มนวลขึ้น ลดลงถึงหนึ่งในสามของความเร็ว เพื่อไม่ให้มุมมองระยะใกล้หมุนหลุดจากสายตา.",
 };
 
 /** Phrases with a number or a name in them. */

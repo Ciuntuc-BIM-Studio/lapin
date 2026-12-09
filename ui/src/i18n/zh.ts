@@ -11090,6 +11090,11 @@ export const ZH: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "扫描可到达且有扫描点的面所占比例（不含与其他构件接触的面）",
   "Every face of the element touches another element: none can be scanned.": "构件的每个面都与其他构件接触：没有可扫描的面。",
   "Coverage by face": "按面覆盖率",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "环绕速度",
+  "A drag across the 3D view's height turns it by": "在 3D 视图中拖过其高度，视图旋转",
+  "Slower close up": "近处更慢",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "默认 180°；Lapin 以前旋转 360°。近处更慢：距旋转中心点 10 m 以内时，视图旋转更柔和，最低降至三分之一速度，使近景不会转出视野。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

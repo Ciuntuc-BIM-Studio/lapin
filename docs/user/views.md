@@ -141,6 +141,8 @@ Double-click **3D** to open the 3D view. Drag with the left button to orbit arou
 
 The mouse wheel zooms to the point of the model under the cursor, which stays where it is on the screen; the zoom stops just short of that point and never passes through it. A drag with the left button turns the view round the selected elements' middle, which stays where it is on the screen, so you can look at them from every side; with nothing selected it turns round the point of the model under the cursor where the drag starts, and round the middle of the view if the cursor is over empty space. **View → Zoom to cursor** and **View → Orbit around selection** turn each off (the wheel then zooms to the middle of the view, and the view turns round its middle), and so do the checkboxes in a 3D view's properties. The choice is kept on this computer.
 
+**Orbit speed.** **File → Preferences → Display → Orbit speed** sets how far a drag across the 3D view's height turns it: 180° by default (Lapin turned 360° before), from 90° to 720°. **Slower close up**, on by default, turns more gently when the point the view turns about is within 10 m of the camera, down to a third of the speed at a metre or less, so a close view of a wall or a detail does not spin out of sight. Kept on this computer.
+
 ### A 3D mouse (3Dconnexion SpaceMouse)
 
 Lapin does not read 3D mice yet: it has no input for the device's six axes, so it cannot orbit or pan with one. What works today comes from the **3DxWare** driver, which makes the device act as a mouse wheel and a keyboard.

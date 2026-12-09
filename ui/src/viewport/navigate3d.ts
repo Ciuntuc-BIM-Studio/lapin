@@ -100,8 +100,27 @@ export function orbitPivot(selection: { min: V3; max: V3 } | null, hit: V3 | nul
   return hit;
 }
 
-/** A drag of `dx`, `dy` pixels as the orbit controls turn the view: a full turn for the pane's height, the model following the mouse. */
-export const orbitAngles = (dx: number, dy: number, height: number) => {
+/**
+ * A drag of `dx`, `dy` pixels as the orbit controls turn the view, the model following the mouse: `speed` turns for the pane's
+ * height (1 a full turn, as three's orbit controls; Preferences → Display → Orbit speed, forum topic 405).
+ */
+export const orbitAngles = (dx: number, dy: number, height: number, speed = 1) => {
   const h = Math.max(1, height);
-  return { dAzimuth: (-2 * Math.PI * dx) / h, dPolar: (-2 * Math.PI * dy) / h };
+  return { dAzimuth: (-2 * Math.PI * dx * speed) / h, dPolar: (-2 * Math.PI * dy * speed) / h };
 };
+
+/** Within this distance (m) of the point it turns about an orbit slows down (forum topic 405, decision 2190). */
+export const CLOSE_ORBIT_DISTANCE = 10;
+/** The slowest an orbit gets close up: under a third of its speed, so it still turns. */
+export const CLOSE_ORBIT_MIN = 0.3;
+/**
+ * How much of its speed an orbit keeps with the camera `distance` metres from what it turns about (forum topic 405): all of
+ * it from 10 m out, then less as the square root of the distance (about half at 2.5 m, a third at 1 m), never under 0.3.
+ * Close up a view shows a few metres, and a turn as fast as from afar spins them out of sight.
+ */
+export const closeOrbitFactor = (distance: number): number =>
+  Number.isFinite(distance) ? Math.min(1, Math.max(CLOSE_ORBIT_MIN, Math.sqrt(Math.max(0, distance) / CLOSE_ORBIT_DISTANCE))) : 1;
+
+/** The orbit's speed for the preferences and the camera's distance from what it turns about. */
+export const orbitSpeedAt = (prefs: { orbitSpeed: number; orbitSlowerClose: boolean }, distance: number): number =>
+  prefs.orbitSpeed * (prefs.orbitSlowerClose ? closeOrbitFactor(distance) : 1);

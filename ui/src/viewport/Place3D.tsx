@@ -80,6 +80,8 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   useToolTick((s) => s.n);
   const toolMode = tool?.mode?.();
   useEffect(() => { setPts([]); setText(''); setLock(null); setAt(null); }, [toolId, toolMode]);
+  // The points placed, at the heights they were snapped at, told to a tool that writes them (Measure, in-app report #261).
+  useEffect(() => { tool?.pointsPlaced?.(pts.map((p, i) => ({ x: p.x, y: p.y, z: zs.current[i] ?? level() })), '3d'); }, [pts]); // eslint-disable-line react-hooks/exhaustive-deps
   /** A chain tool's run (a wall drawn piece after piece): its first point, to close the perimeter on (forum topic 373). */
   const chainRun = useRef<ChainRun | null>(null);
   useEffect(() => { if (!pts.length) chainRun.current = null; }, [pts.length, toolId]);

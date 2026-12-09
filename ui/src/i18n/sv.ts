@@ -17273,6 +17273,11 @@ export const SV: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Andelen av de ytor en skanning kan nå med skannade punkter på (ytor som rör andra element uteslutna)",
   "Every face of the element touches another element: none can be scanned.": "Varje yta av elementet rör ett annat element: ingen kan skannas.",
   "Coverage by face": "Täckning per yta",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "Orbithastighet",
+  "A drag across the 3D view's height turns it by": "Ett drag över 3D-vyns höjd vrider den",
+  "Slower close up": "Långsammare på nära håll",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "180° som standard; tidigare vred Lapin 360°. Långsammare på nära håll: inom 10 m från punkten vyn vrids kring vrids den mjukare, ned till en tredjedel av hastigheten, så att en nära vy inte snurrar ur sikte.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { measured } from './measure';
+import { coordSystemOf, measured, pointLine, pointsSaid } from './measure';
 
 describe('measure', () => {
   it('adds the legs and gives the area the points enclose', () => {
@@ -139,5 +139,31 @@ describe('every corner\'s angle and a closed loop held (forum topic 360, post 3;
     expect(at.y).toBeCloseTo(1, 9);
     const re = cornerLabelAt({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 10 }, 270, Math.SQRT2);
     expect(re.x).toBeCloseTo(-1, 9);
+  });
+});
+
+describe('Measure writes each point picked on the command line (in-app report #261, decision 2191)', () => {
+  const loc = { base: { x: 10, y: 5, elevation: 0, northAngle: 0 }, ucs: { x: 1, y: 1, angle: 90 } };
+  it('says X and Y in a plan, X, Y and Z in space, and names the system', () => {
+    // In the project's unit (millimetres by default).
+    expect(pointLine(1, { x: 3.25, y: 1.2 }, loc, 'internal')).toBe('Point 1: X 3250  Y 1200 mm · Internal origin');
+    expect(pointLine(2, { x: 3.25, y: 1.2, z: 2.8 }, loc, 'internal')).toBe('Point 2: X 3250  Y 1200  Z 2800 mm · Internal origin');
+    expect(pointLine(1, { x: 13.25, y: 6.2 }, loc, 'project')).toBe('Point 1: X 3250  Y 1200 mm · Project base point');
+    // A UCS at (1, 1) turned a quarter: the plan's +Y is its +X.
+    expect(pointLine(1, { x: 1, y: 3 }, loc, 'ucs')).toBe('Point 1: X 2000  Y 0 mm · UCS');
+    expect(pointLine(1, { x: 1, y: 2 }, loc, null)).toBe('Point 1: X 1000  Y 2000 mm');
+  });
+  it('falls back to the internal origin without a survey point or a UCS', () => {
+    expect(coordSystemOf({}, 'survey')).toBe('internal');
+    expect(coordSystemOf({}, 'ucs')).toBe('internal');
+    expect(coordSystemOf(loc, 'ucs')).toBe('ucs');
+  });
+  it('writes only the points not written yet: a click adds one, Backspace takes one off, a new start writes from the first', () => {
+    const a = { x: 0, y: 0 }, b = { x: 1, y: 0 }, c = { x: 1, y: 1 };
+    expect(pointsSaid([], [a])).toBe(0);
+    expect(pointsSaid([a], [a, b])).toBe(1);
+    expect(pointsSaid([a, b], [a])).toBe(1);
+    expect(pointsSaid([a, b], [c])).toBe(0);
+    expect(pointsSaid([{ ...a, z: 0 }], [{ ...a, z: 3 }])).toBe(0);
   });
 });

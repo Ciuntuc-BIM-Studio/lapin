@@ -17251,6 +17251,11 @@ export const RU: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Доля доступных для сканирования граней, на которых есть точки скана (без граней, касающихся других элементов)",
   "Every face of the element touches another element: none can be scanned.": "Каждая грань элемента касается другого элемента: ни одну нельзя отсканировать.",
   "Coverage by face": "Покрытие по граням",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "Скорость орбиты",
+  "A drag across the 3D view's height turns it by": "Перетаскивание на всю высоту 3D-вида поворачивает его на",
+  "Slower close up": "Медленнее вблизи",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "По умолчанию 180°; раньше Lapin поворачивал на 360°. Медленнее вблизи: ближе 10 м к точке, вокруг которой поворачивается вид, он поворачивается мягче, до трети скорости, чтобы близкий вид не уходил из поля зрения.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

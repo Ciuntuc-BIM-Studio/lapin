@@ -16,7 +16,7 @@ import { useUi } from '../app/store';
 import { NAV_STYLES, NAV_STYLE_IDS, type NavStyleId } from '../app/navStyle';
 import { NUDGE_STEPS } from '../app/nudge';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
-import { AUTOSAVE_MINUTES, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
+import { ORBIT_SPEEDS, AUTOSAVE_MINUTES, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
 import { setDisplay, useDisplay, type Display } from '../app/display';
 import { EDIT_COLOUR, EDIT_WIDTH, EDIT_WIDTHS, themeAccent3D, setHighlight, useHighlight } from '../app/highlight';
 import { ELEVATION_SHOWS, setElevationShow, useElevationReadout, type ElevationShow } from '../viewport/elevationReadout';
@@ -431,6 +431,12 @@ export function PreferencesDialog() {
                 ))}
               </div>
               <p className="muted small">How the mouse orbits, pans, zooms and selects in the 3D view and in plans, sections, elevations and sheets; the menu in the status bar chooses it too. Lapin's own is the default; the others assume a three-button mouse.</p>
+              <h4>Orbit speed</h4>
+              <label className="row small">A drag across the 3D view's height turns it by <select value={p.orbitSpeed} data-field="prefs-orbit-speed" aria-label="Orbit speed" onChange={(e) => setPrefs({ orbitSpeed: Number(e.target.value) })}>
+                {ORBIT_SPEEDS.map((s) => <option key={s} value={s} data-no-i18n>{`${Math.round(s * 360)}°`}</option>)}
+              </select></label>
+              <label className="row small"><input type="checkbox" data-field="prefs-orbit-close" checked={p.orbitSlowerClose} onChange={(e) => setPrefs({ orbitSlowerClose: e.target.checked })} /> Slower close up</label>
+              <p className="muted small">180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.</p>
             </>}
             {page === 'colours' && <>
               <h4>Colour swatches</h4>

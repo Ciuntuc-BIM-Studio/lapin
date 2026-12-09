@@ -149,6 +149,12 @@ export interface ToolDef {
   liveInfo?: (points: readonly { x: number; y: number; z: number }[]) => string | null;
   /** A plan and the 3D view write each leg's length at its middle while the points are placed, the running `liveInfo` beside the cursor (Measure, forum topic 360). */
   legLabels?: boolean;
+  /**
+   * The points placed so far, each time they change (a click, Backspace, a new start): in the model's coordinates, `z` given where
+   * the view knows the height (the 3D view; a section's or an elevation's point on its plane), left out in a plan or a drafting
+   * view. Measure writes each new point's coordinates on the command line (in-app report #261, decision 2191).
+   */
+  pointsPlaced?: (points: readonly { x: number; y: number; z?: number }[], where: 'plan' | 'drawing' | '3d') => void;
   /** What the tool says beside the cursor while a segment is drawn, after its length and angle (an MEP run: its plane and elevation). */
   cursorInfo?: ComponentType;
   /** What the tool lets one choose while it is on (the line a wall is drawn on), shown in the command line's bar. */

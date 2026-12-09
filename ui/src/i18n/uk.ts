@@ -17251,6 +17251,11 @@ export const UK: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Частка доступних для сканування граней, на яких є точки скану (без граней, що торкаються інших елементів)",
   "Every face of the element touches another element: none can be scanned.": "Кожна грань елемента торкається іншого елемента: жодну не можна відсканувати.",
   "Coverage by face": "Покриття за гранями",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "Швидкість орбіти",
+  "A drag across the 3D view's height turns it by": "Перетягування на всю висоту 3D-вигляду повертає його на",
+  "Slower close up": "Повільніше зблизька",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "Типово 180°; раніше Lapin повертав на 360°. Повільніше зблизька: ближче 10 м до точки, навколо якої повертається вигляд, він повертається м'якше, до третини швидкості, щоб близький вигляд не зникав з поля зору.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

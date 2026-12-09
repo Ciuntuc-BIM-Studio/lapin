@@ -17217,6 +17217,11 @@ export const EL: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Το ποσοστό των όψεων που μπορεί να φτάσει μια σάρωση με σαρωμένα σημεία πάνω τους (χωρίς τις όψεις σε επαφή με άλλα στοιχεία)",
   "Every face of the element touches another element: none can be scanned.": "Κάθε όψη του στοιχείου αγγίζει άλλο στοιχείο: καμία δεν μπορεί να σαρωθεί.",
   "Coverage by face": "Κάλυψη ανά όψη",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "Ταχύτητα περιστροφής",
+  "A drag across the 3D view's height turns it by": "Ένα σύρσιμο σε όλο το ύψος της προβολής 3D την περιστρέφει κατά",
+  "Slower close up": "Πιο αργά από κοντά",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "180° από προεπιλογή· πριν το Lapin περιέστρεφε 360°. Πιο αργά από κοντά: σε απόσταση έως 10 m από το σημείο γύρω από το οποίο περιστρέφεται, η προβολή περιστρέφεται πιο ήπια, έως το ένα τρίτο της ταχύτητας, ώστε μια κοντινή προβολή να μη φεύγει από το βλέμμα.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

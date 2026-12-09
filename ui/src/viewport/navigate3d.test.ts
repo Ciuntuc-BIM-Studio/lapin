@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { orbitAbout, orbitAngles, orbitPivot, orthoZoomShift, zoomAbout, ZOOM_NEAR, type Rig, type V3 } from './navigate3d';
+import { closeOrbitFactor, orbitAbout, orbitAngles, orbitPivot, orbitSpeedAt, orthoZoomShift, zoomAbout, ZOOM_NEAR, type Rig, type V3 } from './navigate3d';
 
 const sub = (a: V3, b: V3): V3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const dot = (a: V3, b: V3) => a.x * b.x + a.y * b.y + a.z * b.z;
@@ -88,5 +88,26 @@ describe('orbit around the selection (report #89)', () => {
     const top = orbitAbout(rig, { x: 0, y: 0, z: 0 }, 0, -10);
     expect(polar(top)).toBeGreaterThan(0);
     expect(polar(top)).toBeLessThan(0.01);
+  });
+});
+
+describe('the orbit\'s speed (forum topic 405, decision 2190)', () => {
+  it('turns by the speed\'s part of a full turn for a drag across the pane\'s height', () => {
+    expect(orbitAngles(0, 800, 800).dPolar).toBeCloseTo(-2 * Math.PI, 9);
+    expect(orbitAngles(0, 800, 800, 0.5).dPolar).toBeCloseTo(-Math.PI, 9);
+    expect(orbitAngles(400, 0, 800, 0.5).dAzimuth).toBeCloseTo(-Math.PI / 2, 9);
+  });
+  it('keeps all of its speed from 10 m out and slows close up, never under 0.3', () => {
+    expect(closeOrbitFactor(50)).toBe(1);
+    expect(closeOrbitFactor(10)).toBe(1);
+    expect(closeOrbitFactor(2.5)).toBeCloseTo(0.5, 9);
+    expect(closeOrbitFactor(0.1)).toBe(0.3);
+    expect(closeOrbitFactor(0)).toBe(0.3);
+    expect(closeOrbitFactor(Number.NaN)).toBe(1);
+  });
+  it('takes the preference, and slows close up only when asked', () => {
+    expect(orbitSpeedAt({ orbitSpeed: 0.5, orbitSlowerClose: true }, 2.5)).toBeCloseTo(0.25, 9);
+    expect(orbitSpeedAt({ orbitSpeed: 0.5, orbitSlowerClose: false }, 2.5)).toBe(0.5);
+    expect(orbitSpeedAt({ orbitSpeed: 1, orbitSlowerClose: true }, 30)).toBe(1);
   });
 });

@@ -11098,6 +11098,11 @@ export const PL: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Udział powierzchni dostępnych dla skanu z zeskanowanymi punktami (bez powierzchni stykających się z innymi elementami)",
   "Every face of the element touches another element: none can be scanned.": "Każda powierzchnia elementu styka się z innym elementem: żadnej nie można zeskanować.",
   "Coverage by face": "Pokrycie według powierzchni",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "Prędkość orbity",
+  "A drag across the 3D view's height turns it by": "Przeciągnięcie przez wysokość widoku 3D obraca go o",
+  "Slower close up": "Wolniej z bliska",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "Domyślnie 180°; wcześniej Lapin obracał o 360°. Wolniej z bliska: w odległości do 10 m od punktu, wokół którego obraca się widok, obrót jest łagodniejszy, do jednej trzeciej prędkości, aby bliski widok nie uciekał z oczu.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

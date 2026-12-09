@@ -12,6 +12,11 @@
  * Forum topic 360, post 3 (decision 1166): the angle at every corner where two legs meet stays written while the chain is
  * drawn, not only the last one; a closed loop stays drawn (its legs, its angles, its area and perimeter at its centre) until
  * the next click or Esc, so it can be read in the view rather than in the status line.
+ *
+ * In-app report #261 (decision 2191): each point picked is written on the command line with its coordinates, as BricsCAD's ID,
+ * click after click: X and Y in a plan, X, Y and Z in the 3D view and in a section or an elevation, in the project's length unit
+ * and in the system the status line's coordinates use (Preferences → Coordinates: the internal origin, the project base point,
+ * the survey point's eastings and northings, or the UCS), which the line names; Z is from ±0.00.
  */
 
 import { createElement } from 'react';
@@ -19,8 +24,12 @@ import { create } from 'zustand';
 import { Ruler } from 'lucide-react';
 import type { Gesture, ToolDef, Vec2 } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
-import { lengthText, plainAreaText } from '../../engine/unitsStore';
+import { formatLength, lengthText, plainAreaText, unit, unitLabel } from '../../engine/unitsStore';
 import { useToolTick } from '../../platform/modules';
+import { basePoint, surveyPoint, toFrame, toMap, ucsOf, useLocation, type LocationDto } from '../../app/location';
+import { usePrefs, type CoordSystem } from '../../app/prefs';
+import { cadLog } from '../../viewport/cad/session';
+import { t } from '../../i18n';
 
 type V3 = { x: number; y: number; z: number };
 
@@ -178,6 +187,56 @@ export function measureInfo(points: readonly V3[], mode: MeasureMode): string | 
   return closedChain(points) ? `Total ${lengthText(total)} · closed, area ${plainAreaText(outlineArea(points.slice(0, -1)).area)}` : `Total ${lengthText(total)}`;
 }
 
+type P = { x: number; y: number; z?: number };
+
+/** The coordinate system a point is written in: the one chosen, or the internal origin when the project has no survey point or UCS. */
+export function coordSystemOf(loc: LocationDto, chosen: CoordSystem): CoordSystem {
+  if (chosen === 'survey' && !surveyPoint(loc)) return 'internal';
+  if (chosen === 'ucs' && !ucsOf(loc)) return 'internal';
+  return chosen;
+}
+
+/** The status line's names of the systems, which the line ends with (translated where it is written). */
+const SYSTEM_NAMES: Record<CoordSystem, string> = { internal: 'Internal origin', project: 'Project base point', survey: 'Survey point (map)', ucs: 'UCS' };
+
+/**
+ * A point as Measure writes it on the command line (in-app report #261): its number in the chain, X and Y (eastings and northings
+ * on the map) in `system`, Z from ±0.00 when the view knows it, the project's unit; `system` null for a drafting view's or a
+ * sheet's own coordinates.
+ */
+export function pointLine(n: number, p: P, loc: LocationDto, system: CoordSystem | null, label = (s: string) => s): string {
+  const u = unitLabel(unit());
+  const z = p.z != null ? `  Z ${formatLength(p.z)}` : '';
+  const head = `${label('Point')} ${n}: `;
+  if (system === 'survey') {
+    const m = toMap(loc, p);
+    return `${head}E ${m.e.toFixed(3)}  N ${m.n.toFixed(3)} m${z ? `${z}${u ? ` ${u}` : ''}` : ''} · ${label(SYSTEM_NAMES.survey)}`;
+  }
+  const b = basePoint(loc);
+  const ucs = ucsOf(loc);
+  const q = system === 'project' ? { x: p.x - b.x, y: p.y - b.y } : system === 'ucs' && ucs ? toFrame(ucs, p) : p;
+  return `${head}X ${formatLength(q.x)}  Y ${formatLength(q.y)}${z}${u ? ` ${u}` : ''}${system ? ` · ${label(SYSTEM_NAMES[system])}` : ''}`;
+}
+
+/** How many of `points` were already written: the part they share with what was (a click adds one, Backspace takes one off, a new start shares none). */
+export function pointsSaid(said: readonly P[], points: readonly P[]): number {
+  let k = 0;
+  while (k < said.length && k < points.length && Math.hypot(said[k].x - points[k].x, said[k].y - points[k].y, (said[k].z ?? 0) - (points[k].z ?? 0)) < 1e-9 && (said[k].z == null) === (points[k].z == null)) k++;
+  return k;
+}
+
+let said: P[] = [];
+/** Writes each point placed since the last time on the command line, with its coordinates (in-app report #261). */
+export function sayPoints(points: readonly P[], where: 'plan' | 'drawing' | '3d'): void {
+  const k = pointsSaid(said, points);
+  said = points.slice();
+  if (k >= points.length) return;
+  const loc = useLocation.getState().loc;
+  // A drafting view's or a sheet's points are its own: no system to name.
+  const system = where === 'drawing' && points[0]?.z == null ? null : coordSystemOf(loc, usePrefs.getState().coords);
+  for (let i = k; i < points.length; i++) cadLog(pointLine(i + 1, points[i], loc, system, t));
+}
+
 export const measure: ToolDef = {
   id: 'measure', label: 'Measure', icon: Ruler, shortcut: 'ME',
   get gesture(): Gesture { return measureMode() === 'area' ? AREA : DISTANCE; },
@@ -185,6 +244,7 @@ export const measure: ToolDef = {
   options: ModeOption,
   inSpace: true,
   legLabels: true,
+  pointsPlaced: sayPoints,
   liveInfo: (points) => measureInfo(points, measureMode()),
   complete: ({ points, heights }) => {
     const inSpace = !!heights && heights.length === points.length;

@@ -219,6 +219,8 @@ export function PlanView() {
   // A new tool starts a new gesture.
   const toolMode = tool?.mode?.();
   useEffect(() => { setPts([]); }, [toolId, toolMode]);
+  // The points placed, told to a tool that writes them (Measure's coordinates on the command line, in-app report #261).
+  useEffect(() => { tool?.pointsPlaced?.(pts, 'plan'); }, [pts]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // True north up (decision 447): the plan turned on screen by the angle to true north, chosen per plan; drawn,
   // snapped and picked through these two, so all of it turns together. Sheets and the PDF keep project north up.

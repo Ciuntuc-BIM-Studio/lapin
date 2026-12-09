@@ -11052,6 +11052,11 @@ export const RO: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Ponderea fețelor la care ajunge o scanare care au puncte scanate pe ele (fără fețele în contact cu alte elemente)",
   "Every face of the element touches another element: none can be scanned.": "Fiecare față a elementului atinge alt element: niciuna nu poate fi scanată.",
   "Coverage by face": "Acoperire pe fețe",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "Viteza de orbitare",
+  "A drag across the 3D view's height turns it by": "O tragere pe toată înălțimea vederii 3D o rotește cu",
+  "Slower close up": "Mai lent de aproape",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "180° implicit; înainte Lapin rotea 360°. Mai lent de aproape: la mai puțin de 10 m de punctul în jurul căruia se rotește, vederea se rotește mai blând, până la o treime din viteză, ca o vedere de aproape să nu se învârtă în afara privirii.",
 };
 
 /** Phrases with a number or a name in them. */

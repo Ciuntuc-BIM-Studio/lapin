@@ -11093,6 +11093,11 @@ export const DA: Record<string, string> = {
   "The share of the faces a scan can reach with scanned points on them (faces touching other elements left out)": "Andelen af de flader en scanning kan nå med scannede punkter på (flader der rører andre elementer udeladt)",
   "Every face of the element touches another element: none can be scanned.": "Hver flade af elementet rører et andet element: ingen kan scannes.",
   "Coverage by face": "Dækning pr. flade",
+  // The orbit's speed in Preferences (forum topic 405, decision 2190).
+  "Orbit speed": "Orbithastighed",
+  "A drag across the 3D view's height turns it by": "Et træk over 3D-visningens højde drejer den",
+  "Slower close up": "Langsommere tæt på",
+  "180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.": "180° som standard; Lapin drejede 360° før. Langsommere tæt på: inden for 10 m af punktet, visningen drejer om, drejer den blidere, ned til en tredjedel af hastigheden, så en nær visning ikke snurrer ud af syne.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

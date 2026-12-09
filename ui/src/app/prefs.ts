@@ -65,6 +65,13 @@ export interface Prefs {
   externalEditor: string | null;
   /** The mouse navigation style (decision 516): Lapin's own, or as Revit, AutoCAD, ArchiCAD, SketchUp, Blender or Rhino do it (app/navStyle.ts). */
   navStyle: NavStyleId;
+  /**
+   * How fast a drag orbits the 3D view (forum topic 405, decision 2190): the part of a full turn a drag across the pane's height
+   * makes (1: a full turn, as three's orbit controls; 0.5 by default, a half turn, nearer SketchUp's).
+   */
+  orbitSpeed: number;
+  /** The orbit turns more gently when the point it turns about is near the camera (navigate3d.ts closeOrbitFactor); on by default. */
+  orbitSlowerClose: boolean;
   /** Drawing in a sketch records what the inference found as constraints (decision 520, C2); Ctrl on a click places that point free. */
   constrainWhileDrawing: boolean;
   /** What an opening's "Along the wall" measures (Properties): from the wall's start, the meeting wall's face or its core face, to the opening's start, centre or end. */
@@ -173,12 +180,14 @@ export const SNAP_MODES: readonly SnapMode[] = ['endpoint', 'midpoint', 'interse
 const FIRST_SNAP_MODES: readonly SnapMode[] = ['endpoint', 'midpoint', 'intersection', 'center', 'quadrant', 'perpendicular', 'nearest'];
 /** The object snaps on by default (all of them but the Division and Distance, which add points along every edge: none takes a point ahead of the drawn lines' ends and crossings). */
 const SNAP_MODES_ON: readonly SnapMode[] = SNAP_MODES.filter((m) => m !== 'division' && m !== 'distance');
+/** The orbit speeds Preferences offers (forum topic 405): the part of a full turn a drag across the 3D pane's height makes. */
+export const ORBIT_SPEEDS: readonly number[] = [0.25, 0.35, 0.5, 0.75, 1, 1.5, 2];
 export const POLAR_STEPS: readonly number[] = [5, 10, 15, 22.5, 30, 45, 90];
 export const DEFAULT_PREFS: Prefs = {
   theme: 'paper', viewportTheme: 'same', lastLight: 'paper', gridMode: 'adaptive', gridStep: 1, gridMajor: 5, gridSnap: true,
   snapModes: [...SNAP_MODES_ON], snapModesKnown: [...SNAP_MODES], polarStep: 45, coords: 'internal',
   profileStandardsHidden: [], newProjectProfileStandards: null, defaultTemplate: null, newProjectMaterialStandard: null,
-  developerExtras: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, constrainWhileDrawing: true,
+  developerExtras: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
@@ -249,6 +258,8 @@ export function readPrefs(stored: unknown): Prefs {
     pythonPath: typeof o.pythonPath === 'string' && o.pythonPath.trim() ? o.pythonPath.trim() : null,
     externalEditor: typeof o.externalEditor === 'string' && o.externalEditor.trim() ? o.externalEditor.trim() : null,
     navStyle: pick(o.navStyle, NAV_STYLE_IDS, d.navStyle),
+    orbitSpeed: pick(o.orbitSpeed, ORBIT_SPEEDS, d.orbitSpeed),
+    orbitSlowerClose: o.orbitSlowerClose !== false,
     constrainWhileDrawing: o.constrainWhileDrawing !== false,
     clickOutAccepts: o.clickOutAccepts === true,
     doubleClickEdits: o.doubleClickEdits !== false,

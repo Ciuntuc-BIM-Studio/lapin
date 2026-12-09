@@ -131,6 +131,18 @@ export function DrawingView() {
   useToolTick((s) => s.n);
   const toolMode = tool?.mode?.();
   useEffect(() => { setPts([]); }, [toolId, id, toolMode]);
+  // The points placed, told to a tool that writes them (Measure's coordinates on the command line, in-app report #261): a section's
+  // or an elevation's in the model through the view's frame, with their heights; a drafting view's or a sheet's as they are.
+  useEffect(() => {
+    if (!tool?.pointsPlaced) return;
+    if (drawing?.kind === 'plan') { tool.pointsPlaced(pts, 'plan'); return; }
+    tool.pointsPlaced(pts.map((p) => {
+      const f = viewFrameAt(drawing, p);
+      if (!f) return { x: p.x, y: p.y };
+      const [x, y, z] = [0, 1, 2].map((k) => f.origin[k] + f.right[k] * p.x + f.up[k] * p.y);
+      return { x, y, z };
+    }), 'drawing');
+  }, [pts]); // eslint-disable-line react-hooks/exhaustive-deps
   // A temporary reference point (F6, viewport/datum.ts) belongs to the tool it was set for.
   const datum = useDatum((d) => d.pt);
   useEffect(() => { setDatum(null); }, [toolId, id]);
