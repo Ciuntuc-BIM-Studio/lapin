@@ -305,6 +305,8 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .tree-set .set-name { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .tree-set .tree-group { padding: 0 0 0 10px; }
 .tree-label .icon.mini.fold { margin: 0 -2px 0 -4px; color: var(--ink-muted); }
+/* Many levels (forum topic 391): the list scrolls within about twelve rows, so the views below stay in reach. */
+.levels-list { position: relative; max-height: 312px; overflow-y: auto; overscroll-behavior: contain; border-bottom: 1px solid var(--line); }
 .panel-head .icon.mini { margin-left: auto; }
 .dialog-body.sets { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
 .sets-list .tree-row { display: flex; align-items: center; }

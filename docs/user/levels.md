@@ -8,7 +8,7 @@ summary: Add levels, set their heights, and see another level under the plan you
 
 ## Levels
 
-The project browser lists the levels at the top, the highest first. **+** next to **Levels** adds a level above the highest one.
+The project browser lists the levels at the top, the highest first. **+** next to **Levels** adds a level above the highest one. The arrow before **Levels** folds the list away and opens it again (kept on this computer, as the browser's other sections); from thirteen levels up the open list scrolls on its own, about twelve rows high, so the views and sheets below stay in reach, and the level you work on is kept in sight.
 
 **Several levels at once.** The button beside **+** (or **Annotate → Datum → New levels…**) opens **New levels**. Type the **Storey heights** bottom up, separated by spaces, as the Axis grid's spacings are typed: `3*3000 2800` makes four storeys, three 3000 high and one 2800. The first stands on the **Base level** (the top of the highest level, unless you type another); each next one stands on the one below. **Names** is a pattern where `{n}` is the number, counted from **First number**: `Level {n}` from 3 gives Level 3, Level 4…. The list beside shows each new level with its elevation. The levels already there are left as they are, and the new ones are one undo step.
 

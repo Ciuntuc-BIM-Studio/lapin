@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { mergeable } from './merged3d';
+import { buildBatch, mergeable } from './merged3d';
 import { isSilhouette, SILHOUETTES, silhouetteGeometry, SOFT_STRIDE } from './silhouettes';
 
 // A seam between two flats of a vertical cylinder at x = 1: the faces' normals turn ±10° about +x.
@@ -39,11 +39,32 @@ describe('silhouettes (decision 1773)', () => {
     expect(SILHOUETTES.userData.shared).toBe(true);
   });
 
-  it('leaves an element with silhouettes out of the merged drawing (the batches carry no normals for its lines)', () => {
+  it('merges an element with silhouettes, its lines in a batch of their own that keeps the shader\'s test (forum topic 391, decision 2270)', () => {
     const g = new THREE.Group();
-    const lines = new THREE.LineSegments(silhouetteGeometry(new Float32Array([0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0]))!, SILHOUETTES);
+    const face = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    const lines = new THREE.LineSegments(silhouetteGeometry(new Float32Array([1, 0, 0, 1, 0, 3, na.x, na.y, na.z, nb.x, nb.y, nb.z]))!, SILHOUETTES);
     lines.userData.silhouette = true;
-    g.add(lines);
-    expect(mergeable(g)).toBeNull();
+    g.add(face, lines);
+    // Turned 90° about z and moved: the merged batch holds the seam in world space.
+    g.rotation.z = Math.PI / 2;
+    g.position.set(5, 0, 0);
+    g.updateMatrixWorld(true);
+    const leaves = mergeable(g)!;
+    expect(leaves).not.toBeNull();
+    expect(leaves).toContain(lines);
+    const { batch } = buildBatch('c#z0#LS#000#S1', 'c', [lines]);
+    expect(batch.object.userData.silhouette).toBe(true);
+    expect(batch.object.material).toBe(SILHOUETTES);
+    const geo = batch.object.geometry;
+    const p0 = new THREE.Vector3().fromBufferAttribute(geo.getAttribute('position') as THREE.BufferAttribute, 0);
+    const o0 = new THREE.Vector3().fromBufferAttribute(geo.getAttribute('other') as THREE.BufferAttribute, 0);
+    const a0 = new THREE.Vector3().fromBufferAttribute(geo.getAttribute('nA') as THREE.BufferAttribute, 0);
+    const b0 = new THREE.Vector3().fromBufferAttribute(geo.getAttribute('nB') as THREE.BufferAttribute, 0);
+    expect(p0.x).toBeCloseTo(5); expect(p0.y).toBeCloseTo(1); expect(o0.z).toBeCloseTo(3);
+    // The faces' normals turned as the element: the seam faces +y now, and the test in world space gives what it gave before.
+    expect(a0.y).toBeCloseTo(c); expect(b0.y).toBeCloseTo(c);
+    const midW = { x: 5, y: 1, z: 1.5 };
+    expect(isSilhouette(a0, b0, midW, { ortho: true, dir: { x: -1, y: 0, z: 0 } })).toBe(true);
+    expect(isSilhouette(a0, b0, midW, { ortho: true, dir: { x: 0, y: -1, z: 0 } })).toBe(false);
   });
 });

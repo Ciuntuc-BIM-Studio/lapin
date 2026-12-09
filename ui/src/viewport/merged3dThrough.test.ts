@@ -230,8 +230,35 @@ describe('glass merged in drawing order', () => {
     expect(drawn(tb.object)).toHaveLength(2 * 12);
   });
 
-  it('two see-through materials at one render order (glass and a tinted glass; X-ray’s colours) are not merged', () => {
+  it('glass in two tints shares one batch, each pane\'s colour on its corners (forum topic 391, decision 2271)', () => {
+    const tinted = new THREE.MeshStandardMaterial({ color: 0x336655, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
+    const a = window3('a', 0), b = window3('b', 0, 3, tinted);
+    const { layer } = layerWith(a, b);
+    expect(layer.through.size).toBe(1);
+    const tb = [...layer.through.values()][0];
+    const mat = tb.object.material as THREE.MeshStandardMaterial;
+    // The batch's material is white, its opacity the panes' own; three multiplies its colour by the corners'.
+    expect(mat.vertexColors).toBe(true);
+    expect(mat.color.getHex()).toBe(0xffffff);
+    expect(mat.opacity).toBe(0.3);
+    const col = tb.object.geometry.getAttribute('color') as THREE.BufferAttribute;
+    expect(col.itemSize).toBe(3);
+    const own = (a.children[1] as THREE.Mesh).material as THREE.MeshStandardMaterial;
+    const seen = new Set<string>();
+    for (let i = 0; i < col.count; i++) seen.add([col.getX(i), col.getY(i), col.getZ(i)].map((v) => v.toFixed(5)).join(','));
+    expect(seen).toEqual(new Set([[own.color.r, own.color.g, own.color.b], [tinted.color.r, tinted.color.g, tinted.color.b]].map((x) => x.map((v) => v.toFixed(5)).join(','))));
+    // The panes' own materials are untouched.
+    expect(own.color.getHex()).toBe(0x88aacc);
+  });
+
+  it('glass of another opacity keeps its own batch, so neither is merged at one render order', () => {
     const a = window3('a', 0), b = window3('b', 0, 3, new THREE.MeshStandardMaterial({ color: 0x336655, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
+    const { layer } = layerWith(a, b);
+    expect(layer.through.size).toBe(0);
+  });
+
+  it('two see-through materials that differ by more than tint at one render order (X-ray\'s look, a rougher glass) are not merged', () => {
+    const a = window3('a', 0), b = window3('b', 0, 3, new THREE.MeshStandardMaterial({ color: 0x336655, roughness: 0.2, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
     const { layer } = layerWith(a, b);
     expect(layer.through.size).toBe(0);
     layer.before();

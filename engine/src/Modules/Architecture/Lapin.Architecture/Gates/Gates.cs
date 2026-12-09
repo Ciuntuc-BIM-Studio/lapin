@@ -311,21 +311,40 @@ public static class Gates
         var dir = new Vec2(Math.Cos(rot), Math.Sin(rot));
         var storey = Spatial.StoreyOf(m, gate.Id)?.Id;
         foreach (var w in m.OfClass(IfcClass.Wall))
-        {
-            if (Spatial.StoreyOf(m, w.Id)?.Id != storey || PathCurve.Of(w).IsArc) continue;
-            var (a, b) = (Walls.Start(w), Walls.End(w));
-            var len = (b - a).Length;
-            if (len < 0.1) continue;
-            var u = (b - a) * (1 / len);
-            if (Math.Abs(Vec2.Cross(u, dir)) > Math.Sin(3 * Math.PI / 180)) continue;
-            var t = Vec2.Dot(at - a, u);
-            if (t < 0 || t > len) continue;
-            var bands = Walls.Section(m, w);
-            if (bands.Count == 0) continue;
-            var off = Vec2.Dot(at - a, u.Perp);
-            if (off >= bands.Min(x => x.From) - 0.02 && off <= bands.Max(x => x.To) + 0.02) return w;
-        }
+            if (Holds(m, w, at, dir, storey)) return w;
         return null;
+    }
+
+    /// <summary>
+    /// Whether this wall is the gate's host (HostOf without looking at the other walls): it holds the gate (as HostOf's test)
+    /// and no wall before it does. A wall's build asks this of each gate (GateCuts), so the test against the wall itself comes
+    /// first: searching every wall for every gate on every wall's build took a 28-storey tower of 6,400 walls and three gates
+    /// over a minute to open (64–84 s; 22 s now, forum topic 391, decision 2273).
+    /// </summary>
+    public static bool IsHostOf(IModelView m, Entity gate, Entity wall)
+    {
+        if (Args.TryPoint(gate.Attrs["at"]) is not { } at) return false;
+        var rot = gate.Num("rotation") * Math.PI / 180;
+        var dir = new Vec2(Math.Cos(rot), Math.Sin(rot));
+        var storey = Spatial.StoreyOf(m, gate.Id)?.Id;
+        return Holds(m, wall, at, dir, storey) && HostOf(m, gate)?.Id == wall.Id;
+    }
+
+    /// <summary>Whether a wall holds a gate at `at` facing `dir` on `storey`: straight, on the same storey, along the gate and across it within its layers.</summary>
+    static bool Holds(IModelView m, Entity w, Vec2 at, Vec2 dir, string? storey)
+    {
+        if (Spatial.StoreyOf(m, w.Id)?.Id != storey || PathCurve.Of(w).IsArc) return false;
+        var (a, b) = (Walls.Start(w), Walls.End(w));
+        var len = (b - a).Length;
+        if (len < 0.1) return false;
+        var u = (b - a) * (1 / len);
+        if (Math.Abs(Vec2.Cross(u, dir)) > Math.Sin(3 * Math.PI / 180)) return false;
+        var t = Vec2.Dot(at - a, u);
+        if (t < 0 || t > len) return false;
+        var bands = Walls.Section(m, w);
+        if (bands.Count == 0) return false;
+        var off = Vec2.Dot(at - a, u.Perp);
+        return off >= bands.Min(x => x.From) - 0.02 && off <= bands.Max(x => x.To) + 0.02;
     }
 
     // ---- The body ----
@@ -585,7 +604,7 @@ sealed class GateCuts : IGeometryFilter
     {
         if (entity.Class != IfcClass.Wall || geometry.Parts.Count == 0) return null;
         if (services.Get<GeometryOptions>()?.CutOpenings == false) return null;
-        var gates = model.OfClass(Gates.Class).Where(g => g.Str("phaseDemolished") == null && Gates.HostOf(model, g)?.Id == entity.Id).ToList();
+        var gates = model.OfClass(Gates.Class).Where(g => g.Str("phaseDemolished") == null && Gates.IsHostOf(model, g, entity)).ToList();
         if (gates.Count == 0) return null;
         if (services.Get<ISolidBooleans>() is not { } booleans) return geometry with { Diagnostics = [.. geometry.Diagnostics ?? [], "A gate's cut needs the boolean library (manifold), missing here."] };
         var bands = Walls.Section(model, entity);

@@ -8,7 +8,7 @@ summary: Adaugi niveluri, le setezi cotele și vezi alt nivel sub planul pe care
 
 ## Niveluri
 
-Navigatorul proiectului listează nivelurile sus, cel mai înalt primul. **+** de lângă **Niveluri** adaugă un nivel peste cel mai înalt.
+Navigatorul proiectului listează nivelurile sus, cel mai înalt primul. **+** de lângă **Niveluri** adaugă un nivel peste cel mai înalt. Săgeata dinaintea **Niveluri** strânge lista și o deschide din nou (păstrat pe acest calculator, ca la celelalte secțiuni ale navigatorului); de la treisprezece niveluri în sus lista deschisă se derulează singură, înaltă de vreo douăsprezece rânduri, ca vederile și planșele de dedesubt să rămână la îndemână, iar nivelul pe care lucrezi rămâne la vedere.
 
 **Mai multe niveluri deodată.** Butonul de lângă **+** (sau **Adnotări → Repere → Niveluri noi…**) deschide **Niveluri noi**. Scrie **Înălțimile de etaje** de jos în sus, despărțite prin spații, cum se scriu distanțele în Rețea de axe: `3*3000 2800` face patru etaje, trei de 3000 și unul de 2800. Primul stă pe **Cota de bază** (partea de sus a celui mai înalt nivel, dacă nu scrii alta); fiecare următor stă pe cel de dedesubt. **Nume** e un model în care `{n}` e numărul, numărat de la **Primul număr**: `Level {n}` de la 3 dă Level 3, Level 4…. Lista de alături arată fiecare nivel nou cu cota lui. Nivelurile care există rămân cum sunt, iar cele noi sunt un singur pas de anulare.
 
