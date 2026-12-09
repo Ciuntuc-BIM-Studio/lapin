@@ -180,6 +180,41 @@ What is missing:
 - **User parameters:** "Add parameter" on any element, drafted shape or Studio solid, with a name, a kind (text, number, length, area, angle, yes/no, choice) and a value. They are stored in the element's `params` and exported as an IFC property set (Q7). They can also be defined on a type and inherited.
 - **The panel's width** can be dragged, and is remembered.
 
+### E11. Dimensions as the way to edit: walls by a typed distance, levels in elevation (forum topic 404, decision 2211, proposed)
+
+Asked by mxw (topic 404, 09.12.2026, a bump on an earlier request): edit walls directly through the dimension values in plan, as in Revit (click the temporary or a permanent dimension, type a distance, the wall moves), and edit a **level** in elevation through the dimension next to it.
+
+**What exists (verified on main at 24d583cbd).**
+
+- **Temporary dimensions of a selected wall, column or beam in plan** (decisions 693, 733, 738, 932; `ui/src/viewport/LineTempDims.tsx`, `lineDims.ts`, `TempDimMarks.tsx`, the engine's `view.dimLines`): across to the neighbouring walls and grid axes, along from the free ends, and the wall's length on each face. A value is clicked and typed, Enter commits and the wall moves in one undo step (the free end for a length, the wall for a distance across); the dots at the ends cycle the reference (axis, faces, core, centre of the core), a right click makes one the default (File, Preferences, Grid and snaps, Temporary dimensions; the Wall, Column and Beam tools' bars). They also show while drawing, read-only. So in plan the Revit way of editing a wall by a typed distance already exists for walls, columns and beams.
+- **Permanent dimensions that drive** (`ui/src/viewport/dimensionEdit.ts`, `drafting.setDimensionValue`): a dimension held on wall faces, axes or grid lines, double-clicked: the value typed moves the element, and in a string what follows it (a segment is chosen under the cursor). A dimension with no element on either end says so. Angular dimensions drive likewise. The double-click can be turned off for texts only, not for dimensions.
+- **Temporary dimensions of doors, windows and wall openings** in plan, sections and elevations (decision 511), and of grid axes (forum 78).
+- **A level's data:** a storey has `elevation` and `height`, edited in Properties and the project browser; elevations draw each storey's level mark and spot elevations can be placed (`Standards.FormatLevel`).
+
+**What is missing.**
+
+1. **A single click on a permanent dimension's value** (Revit's way) does not edit it; the double-click does, and it is not announced anywhere. Temporary dimensions do not turn into permanent ones from the plan in one gesture where the user asked for it (the `permanent` callback exists on the marks, the gesture is not general).
+2. **Other elements:** slabs, roofs, platforms and openings in slabs have no temporary dimensions (they have no grips either, `docs/plan-direct-editing.md` E1, E3); curved walls have them, sections and elevations have them for openings only.
+3. **Walls in sections and elevations** show no temporary dimensions for their heights or offsets from the level.
+4. **Levels:** no temporary dimension on a level in an elevation or a section: neither the height to the level below and above, nor a way to type a new one. Changing a storey height is a property field, far from the drawing.
+5. **Chains and groups of dimensions** with temporary dimensions between them when one is selected are planned (`docs/plan-dimension-chains.md` D3).
+
+**Proposal**, in the order of size:
+
+- **T1. Click to edit a permanent dimension** (small, interface only). A click on the value of a selected driving dimension opens the same in-place box as the temporary dimensions' (Enter commits, Escape leaves), the double-click stays; a Preferences switch (Mouse) for those who click to select and do not want the box. A tooltip says what the value will move ("the wall moves to match"). Commands are unchanged (`drafting.setDimensionValue`).
+- **T2. Levels in elevation and section** (medium). Selecting a level's mark in an elevation or a section shows temporary dimensions to the level below and above (the storey heights) and, optionally, to the project's ±0.00; a value typed sets the storey's `height` or `elevation`, in one undo step. Two modes the user chooses (the dots at the ends cycle them, as for walls): **move this level and keep the others where they are** (this storey's height and its neighbour's change), or **shift the levels above** (the heights of the others stay). What the elements on a moved level do is the open question below. A level mark's grip in the elevation drags it, the temporary dimension shown live.
+- **T3. Walls in sections and elevations** (medium): a wall's base and top offsets from the level as temporary dimensions, typed to change `baseOffset` and `topOffset`/height (the plan's properties already have these fields).
+- **T4. Slabs, platforms and roofs' edges** (depends on E1 and E3): temporary dimensions from an edge to its neighbours, typed to move the edge; with the grips of E3.
+- **T5. Dimension chains** (`plan-dimension-chains.md` D3): the chain's offset and gap as temporary dimensions when selected.
+- **Hosting** (`docs/plan-hosting.md`): a hosted element's dimension to its host's face or end is a temporary dimension of the same kind; it is the same component, not a new one.
+
+**Questions for the user, with the recommended answer.**
+
+1. **Moving a level: what do the elements on it do?** Recommended: everything on the level keeps its offset from it and goes with it (walls, slabs, doors); walls that reach from this level to the next keep their top on the next level, so their height changes. Elements with an absolute elevation set stay. Shown before the change in one line ("14 elements move, 6 walls change height"), and one undo step.
+2. **Default mode when typing a level's height:** shift the levels above, or keep them? Recommended: keep the levels above (the usual building rule: other levels are fixed by the design), shift as the option on the dot.
+3. **Click or double-click to edit a permanent dimension?** Recommended: click on a selected dimension's value, double-click stays; a switch in Preferences.
+4. **Order:** T1, then T2, then T3. T4 follows E3. Agreed?
+
 ## Order and size
 
 | Step | Depends on | Size |
