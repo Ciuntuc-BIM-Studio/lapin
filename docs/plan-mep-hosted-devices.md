@@ -395,7 +395,7 @@ They are written before the code, in `engine/tests/Lapin.Engine.Tests`, as `MepH
 4. **Grid ceiling cell light panels:** keep them as ceiling parts (default), turn them into hosted light devices (one element per panel, counted in the lighting schedule), or offer **Convert to devices**?
 5. **Appliances:** kitchen built-ins stay furniture with an appliance point (default), or move into `mep` as `IfcElectricAppliance`?
 6. **Interior equipment** (wall cabinets, mirrors, grab bars, TV brackets): host them in `furniture` with the same `HostFrames` in S7 (default), or later on request?
-7. **The user's own 3D body for a device type**, from a Studio solid: in S3 (default: yes, ports placed once on the type), or later?
+7. **The user's own 3D body for a device type**, from a Studio solid: in S3 (default: yes, ports placed once on the type), or later? *Done 09.12.2026 (decisions 2324–2326): a part of the Parts editor as a type's body, ports placed once on the type or on a node, anywhere on the body; see `plan-mep.md`, Progress.*
 8. **Symbol standard for the forum user:** the ISO/IEC 60617 set (default) is drawn first. Does mxw (or the Romanian practice) need the STAS set's electrical symbols in S3 too?
 9. **IFC rooms:** also write `IfcRelReferencedInSpatialStructure` from each device to its `IfcSpace` (default: no; the room is derived), for readers that list devices by space?
 10. **Lighting circuits to the consumer unit** (numbered circuits, protection), beyond switch legs: open `mep` (default: the numbering and grouping open, the sizing `mep-pro`), or all premium?

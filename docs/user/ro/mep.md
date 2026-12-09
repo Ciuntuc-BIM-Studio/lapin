@@ -83,6 +83,14 @@ Fiecare nod are un **rol**: centrală, radiator, distribuitor, apometru, lavoar,
 
 Un **corp de iluminat** pus de acum luminează vederile 3D Mediu și Realist, 1000 lm la 3500 K de sub el; secțiunea lui **Corp de iluminat** îi stabilește lumenii, temperatura de culoare, felul (punct, spot, panou) și distribuția, inclusiv un fișier IES. Vezi [Lumini și noaptea](views.md#lumini-și-noaptea).
 
+### Noduri ale tale: o piesă cu porturile ei
+
+Un nod nu se oprește la cutiile rolurilor Lapin. Modelează-i corpul în **editorul de piese** (un tablou, o doză de derivație, un distribuitor al producătorului tău), apoi în **Instalații → Tipuri de aparate…**, la **Dintr-o piesă**, alege piesa și **rolul** pe care îl are (tablou, priză, robinet, centrală…: rolul îi dă clasa IFC și ce este în sistem) și **Tip nou de nod**. Tipul ia piesa drept corp, dimensiunea din piesă și porturile rolului mutate pe cutia piesei; **Corp** schimbă mai târziu piesa oricărui tip de aparat.
+
+Porturile se pun **oriunde pe corp**: selectează un nod într-o vedere 3D, **Adaugă port** în proprietățile lui (sau **Instalații → Adaugă port**) și dă clic pe fața lui unde intră tubul sau țeava; portul privește în afara feței, ia serviciul sistemului și ambele sensuri. Pe un nod cu tip merge pe **tip**, pus o dată pentru toate nodurile lui; pe un nod fără tip, doar pe acel nod. În **Tipuri de aparate…** lista **Porturi** le editează pe fiecare (cheie, serviciu, intrare, ieșire sau ambele, locul pe lățime, adâncime și înălțime de la bază, direcția, dimensiunea și **⧉**, mai multe trasee pe el); **Porturi proprii** pornește lista tipului de la a rolului, **Ale rolului** se întoarce la ele. Un port scos eliberează traseele de pe el (capetele lor rămân libere); totul e un singur pas de anulare.
+
+Tipurile tale de noduri sunt **biblioteca** ta: **Gestionare → Pachete de tipuri…** exportă tipurile alese într-un fișier `.lapintypes`, cu piesele și porturile lor, și le aduce în orice alt proiect.
+
 ### Datele tale pe un nod
 
 Un nod poartă date ale tale pentru sarcini, antemăsurători sau calculul unui plugin: în panoul lui de proprietăți, **Parametri** → adaugă un parametru (un nume, felul: număr, lungime, text, da/nu, alegere) și scrie **setul de proprietăți** în care intră, de exemplu `Acme_Electrical` cu *Rated current* și *Circuits*. Un set al tău nu începe niciodată cu `Pset_` (IFC păstrează prefixul pentru seturile lui standard); fără set, merge în `Lapin_Parameters`. Pe un **tip de aparat** (selectează un aparat, apoi parametrii tipului) un parametru e al tipului pentru toate aparatele lui sau, cu **Implicită pentru instanțe** bifat, ce primește fiecare aparat pus cu tipul și apoi păstrează ca al lui (sarcina unei prize, schimbată pe o singură priză). O formulă îl calculează din celelalte valori ale nodului.

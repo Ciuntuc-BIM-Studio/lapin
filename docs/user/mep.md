@@ -83,6 +83,14 @@ In the properties panel a node shows its system, its role and its ports (open or
 
 A **light** placed now lights the Medium and Realistic 3D views, 1000 lm at 3500 K out of its underside; its **Light** section sets its lumens, colour temperature, kind (point, spot, panel) and distribution, an IES file among them. See [Lights and the night](views.md#lights-and-the-night).
 
+### Nodes of your own: a part with its ports
+
+A node is not limited to Lapin's roles' boxes. Model its body in the **Parts editor** (a cabinet, a junction box, a manifold of your maker's), then in **MEP → Device types…**, under **From a part**, choose the part and the **role** it plays (a consumer unit, an outlet, a valve, a boiler…: the role gives its IFC class and what it is in its system) and **New node type**. The type takes the part as its body, its size from the part, and its role's ports moved onto the part's box; **Body** changes the part of any device type later.
+
+Ports go **anywhere on the body**: select a node in a 3D view, **Add port** in its properties (or **MEP → Add port**) and click its face where the conduit or pipe comes in; the port faces out of that face, takes the system's service and both ways. On a node of a type it goes on the **type**, placed once for every node of it; on a node without a type, on that node alone. In **Device types…** the **Ports** list edits each one (key, service, in, out or both, its place across, back and up from the bottom, the way it faces, its size, and **⧉**, several runs on it); **Own ports** starts the type's list from its role's, **The role's** goes back to them. A port taken out lets go of the runs on it (their ends stay open); everything is one undo step.
+
+Your node types are your **library**: **Manage → Type packs…** exports the chosen types to a `.lapintypes` file, their parts and ports with them, and brings them into any other project.
+
 ### Your own data on a node
 
 A node carries data of your own for loads, bills of materials or a plugin's calculation: in its properties panel, **Parameters** → add a parameter (a name, its kind: number, length, text, yes/no, choice) and type the **property set** it goes in, such as `Acme_Electrical` with *Rated current* and *Circuits*. A set of yours never starts with `Pset_` (IFC keeps that prefix for its standard sets); without a set it goes in `Lapin_Parameters`. On a **device type** (select a device, then its type's parameters) a parameter is the type's for every device of it, or, with **Instance default** ticked, what each device placed with the type starts with and then keeps as its own (a socket's load, changed on one socket alone). A formula works it out from the node's other values.

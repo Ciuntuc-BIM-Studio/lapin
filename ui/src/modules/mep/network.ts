@@ -17,9 +17,9 @@ export const PICKABLE = [...RUN_CLASSES, 'IfcBoiler', 'IfcSpaceHeater', 'IfcPipe
   // Fire protection (report #89).
   'IfcUnitaryControlElement', 'IfcSensor', 'IfcAlarm', 'IfcFireSuppressionTerminal', 'IfcPump'];
 
-interface RoleInfo {
+export interface RoleInfo {
   id: string; label: string; ifcClass: string; kind: 'source' | 'endpoint' | 'inline' | 'rise'; symbol: string;
-  services: string[]; ports: { key: string; service: string; flow: 'in' | 'out' | 'both'; pair: string | null }[];
+  services: string[]; ports: { key: string; service: string; flow: 'in' | 'out' | 'both'; pair: string | null; many?: boolean; at?: [number, number, number]; dir?: [number, number, number]; size?: number }[];
   size: [number, number, number]; elevation: number; duty: number | null; dutyUnit: string | null;
   /** What a detector covers (m), a hydrant's hose and jet (m): its coverage circle on the plan. */
   coverage?: number | null; hoseLength?: number | null; jetLength?: number | null;
@@ -41,7 +41,11 @@ export interface SystemInfo {
 }
 type RunEnd = { nodeId: string; port: string } | { runId: string; station: number } | null;
 /** A node's port: `many` when it takes several runs (an electrical box's), `runs` the runs on it. */
-export interface NetworkPort { key: string; service: string; flow: string; at: [number, number, number]; taken: boolean; many?: boolean; pair?: string | null; runs?: string[] }
+export interface NetworkPort {
+  key: string; service: string; flow: string; at: [number, number, number]; taken: boolean; many?: boolean; pair?: string | null; runs?: string[];
+  /** Where it comes from: the role, the node's type, or the node itself (decisions 2325–2326); its size, place and direction in the node's frame. */
+  source?: 'role' | 'type' | 'node'; size?: number; local?: [number, number, number]; dir?: [number, number, number];
+}
 export interface NetworkNode { id: string; name: string; role: string; storeyId: string | null; ports: NetworkPort[] }
 interface NetworkRun { id: string; name: string; storeyId: string | null; points: [number, number][]; start: RunEnd; end: RunEnd }
 export interface NetworkSystem { id: string; name: string; service: string; defaults: Defaults; nodes: NetworkNode[]; runs: NetworkRun[] }

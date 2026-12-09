@@ -32,7 +32,7 @@ public sealed class MepModule : ILapinModule
             var isRun = Runs.Classes.Contains(cls);
             var fields = (isNode ? Nodes.Fields : []).Concat(isRun ? Runs.Fields : []).GroupBy(f => f.Key).Select(g => g.First()).ToList();
             r.Class(new(cls, isRun ? Runs.Label(cls) : Nodes.Label(cls), fields, isRun ? "#c0392b" : "#8a8f98"));
-            r.Geometry(cls, (e, m, _) => Runs.IsRun(e) ? Runs.Geometry(e, m) : Nodes.IsNode(e) ? Nodes.Geometry(e, m) : null);
+            r.Geometry(cls, (e, m, services) => Runs.IsRun(e) ? Runs.Geometry(e, m) : Nodes.IsNode(e) ? Nodes.Geometry(e, m, services) : null);
             r.Quantities(cls, (e, g, m) => Runs.IsRun(e) ? Runs.Quantities(e, g, m) : Nodes.Quantities(e, g, m));
         }
         // Hosted devices (forum topic 329, decisions 1500–1507): kept on their wall, ceiling or floor, a flush box's recess, switch legs.
@@ -45,6 +45,8 @@ public sealed class MepModule : ILapinModule
         r.Service<Lapin.Platform.Coordination.IProvisionOpenings>(new DeviceRecesses());
         SwitchLegs.Register(r);
         DeviceTypes.Register(r);
+        // Ports of the user's own on a node or its type, placed anywhere on its body (decisions 2325–2326).
+        NodePorts.Register(r);
         DeviceLayouts.Register(r);
         RegisterDevices(r);
         var placement = new MepPlacement();
@@ -82,7 +84,8 @@ public sealed class MepModule : ILapinModule
         {
             ["id"] = x.Id, ["label"] = x.Label, ["ifcClass"] = x.IfcClass, ["kind"] = x.Kind, ["symbol"] = x.Symbol,
             ["services"] = new JsonArray(x.Ports.Select(p => p.Service).Distinct().Select(s => (JsonNode)s).ToArray()),
-            ["ports"] = new JsonArray(x.Ports.Select(p => (JsonNode)new JsonObject { ["key"] = p.Key, ["service"] = p.Service, ["flow"] = p.Flow.ToString().ToLowerInvariant(), ["pair"] = p.Pair, ["many"] = p.Many }).ToArray()),
+            ["ports"] = new JsonArray(x.Ports.Select(p => (JsonNode)new JsonObject { ["key"] = p.Key, ["service"] = p.Service, ["flow"] = p.Flow.ToString().ToLowerInvariant(), ["pair"] = p.Pair, ["many"] = p.Many,
+                ["at"] = new JsonArray(p.At.X, p.At.Y, p.At.Z), ["dir"] = new JsonArray(p.Dir.X, p.Dir.Y, p.Dir.Z), ["size"] = p.Size }).ToArray()),
             ["size"] = new JsonArray(x.Size.X, x.Size.Y, x.Size.Z), ["elevation"] = x.Elevation, ["duty"] = x.Duty, ["dutyUnit"] = x.DutyUnit,
             ["endpointFor"] = x.EndpointFor, ["consumption"] = x.Consumption, ["flue"] = x.Flue,
             ["chain"] = x.Chain, ["coverage"] = x.Coverage, ["hoseLength"] = x.HoseLength, ["jetLength"] = x.JetLength,
@@ -98,9 +101,13 @@ public sealed class MepModule : ILapinModule
         r.Command("placeNode", "Place", (ctx, a) =>
         {
             var system = Systems.Require(ctx.Model, (string?)a["systemId"]);
-            var role = Roles.Require((string?)a["role"]);
+            // A node of a type (a custom node, decision 2324): the type's role, its body, its ports.
+            var type = (string?)a["typeId"] is { } tid ? ctx.Model.Get(tid) is { Class: DeviceTypes.Class } t ? t : throw new CommandException("There is no such device type.") : null;
+            var role = type != null ? DeviceTypes.RoleOfSpec(type.Attrs["spec"] as JsonObject) ?? throw new CommandException($"„{type.Name}” names no role.") : Roles.Require((string?)a["role"]);
             var storey = (string?)a["storeyId"] is { } sid ? Spatial.Require(ctx.Model, sid, IfcClass.BuildingStorey) : Spatial.Storeys(ctx.Model).FirstOrDefault() ?? throw new CommandException("The project has no storey.");
+            if (type != null && a["name"] == null) { a = (JsonObject)a.DeepClone(); a["name"] = $"{type.Name} {Nodes.All(ctx.Model).Count(n => DeviceTypes.TypeOf(ctx.Model, n)?.Id == type.Id) + 1}"; }
             var node = Nodes.Place(ctx, system, role, storey.Id, a);
+            if (type != null) ctx.Relate(IfcClass.RelDefinesByType, type.Id, node.Id);
             // An endpoint placed with connect: joined to the system's network by a run of its own.
             if (a["connect"] is JsonValue cv && cv.TryGetValue<bool>(out var connect) && connect && role.KindIn(Systems.Service(system)) == "endpoint" && (string?)a["onRunId"] == null)
             {
@@ -135,7 +142,8 @@ public sealed class MepModule : ILapinModule
                         ["key"] = p.Port.Key, ["service"] = p.Port.Service, ["flow"] = p.Port.Flow.ToString().ToLowerInvariant(),
                         ["at"] = new JsonArray(p.At.X, p.At.Y, p.At.Z), ["taken"] = Runs.PortTaken(m, n, p.Port.Key),
                         // A port that takes several runs (an electrical box's) and the runs on it (decision 2320).
-                        ["many"] = p.Port.Many, ["pair"] = p.Port.Pair, ["runs"] = new JsonArray([.. Runs.RunsOnPort(m, n, p.Port.Key).Select(x => x.Run.Id).Distinct().Select(x => (JsonNode)x)]),
+                        ["many"] = p.Port.Many, ["pair"] = p.Port.Pair, ["source"] = NodePorts.Sources(m, n).GetValueOrDefault(p.Port.Key, "role"), ["size"] = p.Port.Size,
+                        ["local"] = new JsonArray(p.Port.At.X, p.Port.At.Y, p.Port.At.Z), ["dir"] = new JsonArray(p.Port.Dir.X, p.Port.Dir.Y, p.Port.Dir.Z), ["runs"] = new JsonArray([.. Runs.RunsOnPort(m, n, p.Port.Key).Select(x => x.Run.Id).Distinct().Select(x => (JsonNode)x)]),
                     }).ToArray()),
                 }).ToArray()),
                 ["runs"] = new JsonArray(Runs.Of(m, s.Id).Select(r2 => (JsonNode)new JsonObject
@@ -246,7 +254,7 @@ public sealed class MepModule : ILapinModule
         // A device type (decision 1507): its kind says the role; its mounting, the host it goes on by default.
         var type = (string?)a["typeId"] != null || (string?)a["kind"] != null ? DeviceTypes.For(ctx, (string?)a["typeId"], (string?)a["kind"]) : null;
         var typeSpec = type?.Attrs["spec"] as JsonObject;
-        var role = type != null ? Roles.Require(DeviceTypes.Kind((string?)typeSpec?["kind"])!.Role) : Roles.Require((string?)a["role"]);
+        var role = type != null ? DeviceTypes.RoleOfSpec(typeSpec) ?? throw new CommandException($"„{type.Name}” names no role.") : Roles.Require((string?)a["role"]);
         // A face clicked in 3D (decision 1530): the host given by its id, its storey the device's, its height from the point's z.
         var hostEntity = (string?)a["host"] is { } hid && m.Get(hid) is { } he ? he : null;
         var storey = (string?)a["storeyId"] is { } sid ? Spatial.Require(m, sid, IfcClass.BuildingStorey)

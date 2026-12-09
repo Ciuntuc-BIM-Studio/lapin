@@ -53,8 +53,16 @@ public static class Nodes
         return new Vec3(d.X * c - d.Y * s, d.X * s + d.Y * c, d.Z);
     }
 
-    /// <summary>The node's ports in its own frame: its role's.</summary>
-    public static IReadOnlyList<RolePort> LocalPorts(IModelView m, Entity e) => RoleOf(e)?.Ports ?? [];
+    /// <summary>
+    /// The node's ports in its own frame: its type's when the type has its own (placed once on it, decision 2325), else its role's;
+    /// then the node's own (<c>ports</c>, a connection point anywhere on its body).
+    /// </summary>
+    public static IReadOnlyList<RolePort> LocalPorts(IModelView m, Entity e)
+    {
+        if (RoleOf(e) is not { } role) return [];
+        var basis = DeviceTypes.SpecOf(m, e)?["ports"] is JsonArray typePorts ? NodePorts.Read(typePorts) : role.Ports;
+        return e.Attrs["ports"] is JsonArray own && own.Count > 0 ? [.. basis, .. NodePorts.Read(own).Where(p => !basis.Any(b => b.Key == p.Key))] : basis;
+    }
 
     /// <summary>The node's ports in project space. A rise's top port stands at the elevation it goes to.</summary>
     public static IReadOnlyList<NodePort> Ports(IModelView m, Entity e)
@@ -86,7 +94,7 @@ public static class Nodes
     /// <summary>The colour of a role's body.</summary>
     public static string Color(Role role) => role.Kind switch { "source" => "#8a8f98", "inline" => "#b0803a", "rise" => "#6f7f99", _ => "#dcdcdc" };
 
-    public static ElementGeometry? Geometry(Entity e, IModelView m)
+    public static ElementGeometry? Geometry(Entity e, IModelView m, IServices? services = null)
     {
         var role = RoleOf(e);
         if (role == null) return new ElementGeometry([], Diagnostics: ["A node needs its role."]);
@@ -105,7 +113,7 @@ public static class Nodes
         else
         {
             // Its schematic volume, turned and raised as the node is.
-            foreach (var piece in DeviceTypes.Body(m, e, role, size) ?? Bodies.Of(m, e, role, size)) parts.Add(new GeometryPart(piece.Label, piece.Color, piece.Solid, null, piece.Key));
+            foreach (var piece in DeviceTypes.Body(m, e, role, size, services) ?? Bodies.Of(m, e, role, size)) parts.Add(new GeometryPart(piece.Label, piece.Color, piece.Solid, null, piece.Key));
             // A stub at each port, so the port shows and a run has something to meet.
             foreach (var p in Ports(m, e))
                 if (Pipes.Tube(p.At, p.At + p.Dir * 0.05, Math.Max(0.008, (p.Port.Size > 0 ? p.Port.Size : 0.02) / 2), 8, "port") is { } stub)
@@ -133,7 +141,7 @@ public static class Nodes
         if (DeviceTypes.SpecOf(m, e) is { } typeSpec)
         {
             if ((string?)typeSpec["symbol"] is { Length: > 0 } sid && Symbols.DefOf(m, sid) is { } own) choice = new(choice.Key, choice.Entry, own, "type");
-            else if (choice.Def == null && DeviceTypes.Kind((string?)typeSpec["kind"]) is { } kind) choice = choice with { Entry = choice.Entry with { Coded = kind.Symbol } };
+            else if (choice.Def == null && DeviceTypes.Kind((string?)typeSpec["kind"]) is { Symbol.Length: > 0 } kind) choice = choice with { Entry = choice.Entry with { Coded = kind.Symbol } };
         }
         // A device on a wall's face (decision 1502): its symbol touches the face and opens into the room, sized on paper round
         // the point on the face, so 1:50 and 1:100 both draw it against the wall. Lapin's drawing is laid with its back (the

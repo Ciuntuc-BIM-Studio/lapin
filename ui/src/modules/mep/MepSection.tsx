@@ -2,7 +2,7 @@
 
 import { toolForRole } from './placeRole';
 import { useEffect, useState } from 'react';
-import { Plus, Settings2, SquarePen, Unlink } from 'lucide-react';
+import { CirclePlus, Plus, Settings2, SquarePen, Trash2, Unlink } from 'lucide-react';
 import { setTool, useUi } from '../../app/store';
 import { useScope } from '../../platform/scope';
 import { execute, useSession } from '../../engine/session';
@@ -57,8 +57,18 @@ export function MepSection({ node }: { node: NodeDto }) {
             <dt>Ports</dt>
             <dd>
               <ul className="plain">
-                {ports.map((p) => <li key={p.key} data-port={p.key}>{p.key} <span className="muted">· {serviceLabel(p.service)} · {p.flow} · </span>{portState(p)}{p.many && <span className="muted" title="This port takes several runs, as a box takes several conduits"> · ⧉</span>}</li>)}
+                {ports.map((p) => (
+                  <li key={p.key} data-port={p.key}>{p.key} <span className="muted">· {serviceLabel(p.service)} · {p.flow} · </span>{portState(p)}{p.many && <span className="muted" title="This port takes several runs, as a box takes several conduits"> · ⧉</span>}
+                    {/* A port of the user's own (decisions 2325–2326): taken out here, from the node or from its type. */}
+                    {p.source && p.source !== 'role' && (
+                      <button type="button" className="icon mini" title={p.source === 'type' ? "Remove the port from the node's type (every node of it)" : 'Remove the port'} disabled={!node.editable}
+                        onClick={() => void execute('mep.removePort', { id: node.id, key: p.key })}><Trash2 size={11} /></button>
+                    )}
+                  </li>
+                ))}
               </ul>
+              <button type="button" className="btn small" data-mep-add-port disabled={!node.editable} title="Click a face of the node in 3D where the port goes: on its type when it has one, else on the node"
+                onClick={() => setTool('mep.addPort')}><CirclePlus size={13} /> Add port</button>
             </dd>
           </>
         )}
