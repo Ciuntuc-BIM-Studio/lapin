@@ -3700,16 +3700,13 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .view-area:has(.hud-map) .viewcube-host { right: 202px; }
 /* The key plan folded to its button (Compact, Focus, Flow): the cube left of the button, which stays clickable. */
 .view-area:has(.key-plan-button):not(:has(.hud-map)) .viewcube-host { right: 52px; }
-.viewcube-scene { width: 52px; height: 52px; perspective: 220px; display: grid; place-items: center; }
-.viewcube { width: 38px; height: 38px; position: relative; transform-style: preserve-3d; transition: transform 0.08s linear; }
-.vc-face { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid var(--rule-strong); background: var(--panel); color: var(--ink); font: 700 8.5px var(--mono); letter-spacing: 0.04em; cursor: pointer; opacity: 0.92; padding: 0; }
-.vc-face:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); opacity: 1; }
-.vc-top { transform: translateZ(19px); }
-.vc-bottom { transform: rotateX(180deg) translateZ(19px); }
-.vc-front { transform: rotateX(-90deg) translateZ(19px); }
-.vc-back { transform: rotateX(90deg) rotateZ(180deg) translateZ(19px); }
-.vc-right { transform: rotateY(90deg) rotateZ(-90deg) translateZ(19px); }
-.vc-left { transform: rotateY(-90deg) rotateZ(90deg) translateZ(19px); }
+.viewcube-scene { width: 52px; height: 52px; display: block; overflow: visible; }
+.vc-face { cursor: pointer; outline: none; }
+.vc-face polygon { fill: var(--panel); stroke: var(--rule-strong); stroke-width: 1; stroke-linejoin: round; opacity: 0.5; }
+.vc-face.facing polygon { opacity: 0.94; }
+.vc-face text { fill: var(--ink); font: 700 8.5px var(--mono); letter-spacing: 0.04em; pointer-events: none; }
+.vc-face:hover polygon, .vc-face:focus-visible polygon { fill: var(--accent); stroke: var(--accent); opacity: 1; }
+.vc-face:hover text, .vc-face:focus-visible text { fill: var(--accent-ink); }
 .viewcube-bar { display: flex; gap: 4px; }
 .vc-chip { padding: 1px 6px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--panel); color: var(--ink-muted); font: 600 9.5px var(--mono); cursor: pointer; }
 .vc-chip:hover, .vc-chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-wash); }
