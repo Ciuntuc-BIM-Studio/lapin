@@ -233,7 +233,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
                     view.Read.Add(NearReads.Any(cls));
                     foreach (var k in NearReads.Cells(cls, bounds)) view.Read.Add(k);
                 }
-                else view.Read.UnionWith(list.Reads);
+                else view.Use(list.Reads);
                 foreach (var c in near ? list.Near(bounds) : list.All)
                 {
                     const double tolerance = 1e-6;
@@ -282,14 +282,16 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         {
             All = all;
             _cells = Index(all, out _wide);
-            // A few: every reader notes what all of them read (NearReads.WholeUpTo).
-            if (all.Count <= NearReads.WholeUpTo) foreach (var c in all) Reads.UnionWith(c.Reads);
+            // A few: every reader notes what all of them read (NearReads.WholeUpTo), as one group shared by the readers (decision 2345).
+            var reads = new HashSet<string>();
+            if (all.Count <= NearReads.WholeUpTo) foreach (var c in all) reads.UnionWith(c.Reads);
+            Reads = new ReadGroup(reads);
         }
 
         public List<Candidate> All { get; }
         public int Count => All.Count;
         /// <summary>What working them all out read, for a few of them; empty past <see cref="NearReads.WholeUpTo"/>.</summary>
-        public HashSet<string> Reads { get; } = [];
+        public ReadGroup Reads { get; }
 
         static (long, long, long, long)? Span((Vec3 Min, Vec3 Max) b)
         {

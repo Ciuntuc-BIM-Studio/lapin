@@ -4,7 +4,10 @@ import { create } from 'zustand';
 import { notify } from '../app/store';
 import { engine, engineInBrowser, useSession } from '../engine/session';
 import { type Lang, useLang } from '../i18n';
-import { collectDiagnostics } from '../app/diagnostics';
+import { collectDiagnostics, setEngineMemorySource, type EngineMemory } from '../app/diagnostics';
+
+// The engine's memory in Help → About and in reports (decision 2345); an engine that does not know the call answers nothing.
+setEngineMemorySource(async () => { try { return await engine.call<EngineMemory>('session.memory'); } catch { return null; } });
 
 /** The app's last errors, newest last (at most 20). */
 export const RECENT: string[] = [];

@@ -13,7 +13,7 @@ import { displayQualityOf, type DisplayQuality } from '../../viewport/lod';
 import { setDiagram, useDiagram } from '../../viewport/diagram';
 import { SkyFields } from './SkyFields';
 import { setCameraLook, setLiveLight, setRenderProfile, useCameraLook, useLiveLight, useRenderProfile, type Bounce, type RenderProfile } from '../../viewport/render3d';
-import { setDynResMode, useDynRes, type DynResMode } from '../../viewport/dynamicResolution';
+import { setDynResMode, setMovingFxMode, useDynRes, useMovingFx, type DynResMode, type MovingFxMode } from '../../viewport/dynamicResolution';
 import type { SunShadows } from '../../viewport/sunCascades';
 
 const RENDERING: { id: RenderProfile; label: string; note: string }[] = [
@@ -52,6 +52,11 @@ const MOVING: { id: DynResMode; label: string; note: string }[] = [
   { id: 'off', label: 'Off', note: 'Always the full resolution, even while the camera moves.' },
 ];
 
+const EFFECTS: { id: MovingFxMode; label: string; note: string }[] = [
+  { id: 'auto', label: 'Automatic', note: 'While the camera moves and a large model’s frames take long to make, the shade in corners is left out first, then the glow and, far away, small elements as at Fast; all of it again as soon as the camera stops.' },
+  { id: 'off', label: 'Off', note: 'Every effect drawn while the camera moves too.' },
+];
+
 export function DisplayQualityDialog() {
   const quality = useSession((s) => displayQualityOf(s.nodes));
   const profile = useRenderProfile((s) => s.profile);
@@ -59,6 +64,7 @@ export function DisplayQualityDialog() {
   const live = useLiveLight();
   const variant = useDiagram((st) => st.variant);
   const moving = useDynRes((st) => st.mode);
+  const effects = useMovingFx((st) => st.mode);
   const close = () => useUi.setState({ dialog: null });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
@@ -144,6 +150,16 @@ export function DisplayQualityDialog() {
             ))}
           </div>
           <p className="muted small">Kept on this computer. A still view, pictures, renders and exports are always drawn at the full resolution.</p>
+          <h4 className="eyebrow" style={{ marginTop: 12 }}>Effects while moving</h4>
+          <div role="radiogroup" aria-label="Effects while moving" data-testid="moving-effects">
+            {EFFECTS.map((c) => (
+              <label key={c.id} className="quality-choice">
+                <input type="radio" name="moving-effects" checked={effects === c.id} onChange={() => setMovingFxMode(c.id)} />
+                <span><strong>{c.label}</strong><span className="muted small">{c.note}</span></span>
+              </label>
+            ))}
+          </div>
+          <p className="muted small">Kept on this computer. A still view is always drawn with every effect: the same picture either way.</p>
         </div>
         <footer className="dialog-foot">
           <span className="grow" />

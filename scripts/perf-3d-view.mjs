@@ -8,7 +8,10 @@
 //     --gpu          Chrome on the machine's graphics chip (ANGLE on Metal) instead of SwiftShader
 //     --style edges  the visual style (shaded, edges, xray, wireframe)
 //     --display d    the display (drawing, diagram, medium, realistic; default drawing)
+//     --displays a,b the displays measured after it in the same page (each: its draws, frame time; `displays` in --out)
+//     --stress       the generated tower with curved furniture, glass in three tints, separation lines and gates (stress-tower.mjs)
 //     --profile f    a CPU profile of the turning frames (the main thread's work, by function), printed
+//     --profile-out f.cpuprofile   that profile written whole (Chrome's format: DevTools opens it; scripts/perf-profile.mjs sums it)
 //     --out f.json   the samples written
 //     --drag         the camera moved on every frame (a drag), not every other one; fps is then 1000 / the frame's time
 //     --size WxH     the page's size (default 1600x900); --dpr 2 a Retina screen's density (default 1)
@@ -20,6 +23,8 @@
 //   LAPIN_MERGE=0 in the page (localStorage lapin.merge3d = '0') draws every element on its own, as before decision 1206.
 //   LAPIN_DYNRES=0|1: the resolution while moving off or on (localStorage lapin.dynRes, decision 1229); unset: the setting
 //   (Automatic). The turning frames' scale is printed (the canvas's width over the full one: median and lowest).
+//   LAPIN_MOVINGFX=0|1: the effects while moving (decision 2347) off or on; unset: the setting (Automatic). The step the turning
+//   frames ended at is printed (fx: 0 all effects, 1 no shade in corners, 2 no glow and far small elements left out).
 //
 // The engine is built first (pnpm build:engine). CHROME: the browser to drive (default: the installed Google Chrome).
 import { spawn, execFileSync } from 'node:child_process';
@@ -30,12 +35,17 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { resolveProduct } from './product.mjs';
+import { buildTower } from './stress-tower.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const arg = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 const project = arg('--project', null);
 const storeys = Number(arg('--storeys', 28));
+// --stress: the tower with curved furniture, glass in three tints, separation lines and gates (stress-tower.mjs, decision 2348).
+const stress = args.includes('--stress');
+// --displays a,b,c: after the first display, each of these in turn in the same page (the scale guard's one session).
+const moreDisplays = (arg('--displays', '') || '').split(',').filter(Boolean);
 const saveTo = arg('--save', null);
 const minutes = Number(arg('--minutes', 0));
 const frames = Number(arg('--frames', 60));
@@ -52,6 +62,8 @@ const mergeWorker = process.env.LAPIN_MERGE_WORKER === '1';
 const mergeTransparent = process.env.LAPIN_MERGE_TRANSPARENT ?? null;
 const outFile = arg('--out', null);
 const dynRes = process.env.LAPIN_DYNRES ?? null;
+// LAPIN_MOVINGFX=0|1: the effects while moving off or on (localStorage lapin.movingFx, decision 2347); unset: the setting (Automatic).
+const movingFx = process.env.LAPIN_MOVINGFX ?? null;
 const [pageW, pageH] = arg('--size', '1600x900').split('x').map(Number);
 const dpr = Number(arg('--dpr', 1));
 const drag = args.includes('--drag');
@@ -76,7 +88,9 @@ const ready = (child, text, name) => new Promise((res, rej) => {
 
 const [enginePort, uiPort] = [await free(), await free()];
 const config = process.env.LAPIN_ENGINE_CONFIG ?? 'Debug';
-const engine = spawn('dotnet', [join(root, `engine/src/Host/Lapin.Host/bin/${config}/net10.0/Lapin.Host.dll`), '--product', manifest, '--modules-dir', join(root, 'engine/artifacts/modules'),
+// PERF_ENGINE_ROOT: another checkout's engine (its build) under this one's interface: which side a change is on.
+const engineRoot = process.env.PERF_ENGINE_ROOT ?? root;
+const engine = spawn('dotnet', [join(engineRoot, `engine/src/Host/Lapin.Host/bin/${config}/net10.0/Lapin.Host.dll`), '--product', manifest, '--modules-dir', join(engineRoot, 'engine/artifacts/modules'),
   '--user-dir', join(temp, 'user'), '--port', String(enginePort), '--parent-pid', String(process.pid)]);
 children.push(engine);
 engine.stderr.on('data', (d) => { if (process.env.PERF_ENGINE_LOG) process.stderr.write(d); });
@@ -98,8 +112,10 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => void d.accept());
 page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); if (process.env.PERF_CONSOLE && (m.type() === 'warning' || m.type() === 'error')) console.log('console ' + m.type() + ': ' + m.text().slice(0, 300)); if (/Shader Error|Program Info Log|VALIDATE_STATUS/.test(m.text())) errors.push(m.text().slice(0, 400)); });
-await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows]) => {
+if (process.env.PERF_UPLOADS) await page.addInitScript(() => { window.__traceUploads = true; });
+await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows, movingFx]) => {
   try { if (dynRes !== null) localStorage.setItem('lapin.dynRes', dynRes); } catch { /* kept */ }
+  try { if (movingFx !== null) localStorage.setItem('lapin.movingFx', movingFx); } catch { /* kept */ }
   try { if (shadows !== null) localStorage.setItem('lapin.render3d.live', JSON.stringify({ shadows })); } catch { /* kept */ }
   try { localStorage.setItem('lapin.render3d', display); localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.merge3d', merge ? '1' : '0'); localStorage.setItem('lapin.lod3d', lod ? '1' : '0'); localStorage.setItem('lapin.merge3dWorker', mergeWorker ? '1' : '0'); if (mergeTransparent !== null) localStorage.setItem('lapin.merge3dTransparent', mergeTransparent); } catch { /* kept */ }
   // Every draw counted (instanced ones apart, with their instances), and the time each animation frame's callbacks take.
@@ -119,13 +135,21 @@ await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, d
   };
   wrap(window.WebGL2RenderingContext?.prototype);
   wrap(window.WebGLRenderingContext?.prototype);
+  // PERF_UPLOADS=1: who uploads buffers while turning (each bufferData's callers, counted; window.__uploads).
+  if (window.__traceUploads) {
+    const up = (window.__uploads = new Map());
+    const p = window.WebGL2RenderingContext?.prototype;
+    const f = p.bufferData;
+    p.bufferData = function (...x) { if (window.__uploadsOn) { const k = (new Error().stack ?? '').split('\n').slice(2, 12).map((l) => l.trim().replace(/^at /, '').replace(/\(?https?:[^)]*\/(src|deps)\//, '$1/').replace(/\?[^:]*:/, ':')).join(' < '); up.set(k, (up.get(k) ?? 0) + 1); } return f.apply(this, x); };
+  }
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) => raf((t) => { const t0 = performance.now(); try { cb(t); } finally { stats.frameMs += performance.now() - t0; } });
-}, [merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows]);
+}, [merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows, movingFx]);
 await page.goto(`http://localhost:${uiPort}/`);
 await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 120_000 });
 const ev = (fn, a) => page.evaluate(fn, a);
 
+let openMs = null;
 if (project) {
   const bytes = readFileSync(resolve(project)).toString('base64');
   const t0 = Date.now();
@@ -134,7 +158,8 @@ if (project) {
     return (await import('/src/engine/files.ts')).openProjectBytes(name, bin);
   }, [basename(project), bytes]);
   if (!ok) throw new Error('the project did not open');
-  console.log(`▸ opened ${basename(project)} in ${Date.now() - t0} ms`);
+  openMs = Date.now() - t0;
+  console.log(`▸ opened ${basename(project)} in ${openMs} ms`);
 } else {
   await page.getByRole('button', { name: /new project/i }).first().click();
 }
@@ -144,46 +169,7 @@ await page.waitForTimeout(2000);
 // Without a project: a residential tower, one storey of flats built and copied to the storeys above (3.00 m each).
 if (!project) {
   const t0 = Date.now();
-  const built = await ev(async (storeys) => {
-    const { execute, useSession } = await import('/src/engine/session.ts');
-    const nodes = () => [...useSession.getState().nodes.values()];
-    const first = nodes().filter((n) => n.type === 'IfcBuildingStorey').sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0))[0];
-    const storeyId = first.id;
-    const failed = [];
-    const run = async (c, a) => { const r = await execute(c, a); if (!r) failed.push(`${c}: ${useSession.getState().error}`); return r; };
-    const idOf = (r) => (r && typeof r === 'object' ? r.id ?? r.ids?.[0] : null);
-    const W = 42, D = 18, flat = 7;
-    // The facades and the corridor walls, a flat's party walls, a partition in each flat.
-    const facade = [];
-    for (const [x1, y1, x2, y2] of [[0, 0, W, 0], [W, 0, W, D], [W, D, 0, D], [0, D, 0, 0]]) facade.push({ id: idOf(await run('architecture.addWall', { storeyId, x1, y1, x2, y2, height: 3 })), len: Math.hypot(x2 - x1, y2 - y1) });
-    const corridor = [];
-    for (const y of [8, 10]) for (let x = 0; x < W; x += flat) corridor.push(idOf(await run('architecture.addWall', { storeyId, x1: x, y1: y, x2: x + flat, y2: y, height: 3 })));
-    for (let x = flat; x < W; x += flat) { await run('architecture.addWall', { storeyId, x1: x, y1: 0, x2: x, y2: 8, height: 3 }); await run('architecture.addWall', { storeyId, x1: x, y1: 10, x2: x, y2: D, height: 3 }); }
-    const parts = [];
-    for (let x = 0; x < W; x += flat) for (const y of [4, 14]) parts.push(idOf(await run('architecture.addWall', { storeyId, x1: x, y1: y, x2: x + flat * 0.6, y2: y, height: 3 })));
-    // Windows on the long facades (three a flat), one on each gable; a door into each flat and into its inner room.
-    for (const f of [facade[0], facade[2]]) for (let a = 0.6; a + 2 < f.len; a += flat / 3) await run('architecture.addWindow', { wallId: f.id, along: a + 0.6, width: 1.2, height: 1.5, sill: 0.9 });
-    for (const f of [facade[1], facade[3]]) for (const a of [3, 15]) await run('architecture.addWindow', { wallId: f.id, along: a, width: 1.2, height: 1.5, sill: 0.9 });
-    for (const w of corridor) await run('architecture.addDoor', { wallId: w, along: 1.2, width: 0.9, height: 2.1 });
-    for (const w of parts) await run('architecture.addDoor', { wallId: w, along: 2.5, width: 0.8, height: 2.1 });
-    // The floor slab, the rooms, a stair in the core, a few pieces of furniture per flat.
-    await run('architecture.addSlab', { storeyId, points: [[0, 0], [W, 0], [W, D], [0, D]] });
-    for (let x = 0; x < W; x += flat) for (const [y0, y1] of [[0, 4], [4, 8], [10, 14], [14, D]]) await run('architecture.addRoom', { storeyId, points: [[x, y0], [x + flat, y0], [x + flat, y1], [x, y1]], name: 'Room' });
-    await run('architecture.addRoom', { storeyId, points: [[0, 8], [W, 8], [W, 10], [0, 10]], name: 'Corridor' });
-    await run('architecture.addStair', { storeyId, x: 19, y: 8.2, x2: 23, y2: 8.2, width: 1.2 });
-    for (let x = 0; x < W; x += flat) for (const y of [2, 16]) await run('furniture.place', { storeyId, kind: 'table', x: x + 3.5, y });
-    // The storeys above, and everything of the first copied to them (hosted doors and windows with their walls).
-    console.log(`▸ first storey: ${nodes().length} nodes, ${failed.length} failed`);
-    const before = new Set(nodes().filter((n) => n.type === 'IfcBuildingStorey').map((n) => n.id));
-    await run('storey.createMany', { heights: Array(storeys - 1).fill(3), start: 3, name: 'Level {n}' });
-    const above = nodes().filter((n) => n.type === 'IfcBuildingStorey' && !before.has(n.id)).map((n) => n.id);
-    const own = nodes().filter((n) => n.storeyId === storeyId || n.parentId === storeyId).filter((n) => !/^Ifc(Door|Window|OpeningElement)$/.test(n.type)).map((n) => n.id);
-    console.log(`▸ ${above.length} storeys made, copying ${own.length} elements`);
-    if (above.length) await run('element.copyToStoreys', { ids: own, storeyIds: above, hosted: true });
-    const count = {};
-    for (const n of nodes()) count[n.type] = (count[n.type] ?? 0) + 1;
-    return { failed: [...new Set(failed)].slice(0, 8), storeys: above.length + 1, own: own.length, nodes: useSession.getState().nodes.size, render: useSession.getState().render.size, count: Object.fromEntries(Object.entries(count).filter(([, v]) => v >= storeys)) };
-  }, storeys);
+  const built = await buildTower(ev, { storeys, stress });
   console.log(`▸ tower built in ${Math.round((Date.now() - t0) / 1000)} s: ${JSON.stringify(built)}`);
   if (saveTo) {
     const ok = await ev(async (path) => { try { return await (await import('/src/engine/session.ts')).engine.call('project.save', { path }, { timeoutMs: 600_000 }) ?? 'ok'; } catch (e) { return String(e); } }, resolve(saveTo));
@@ -201,15 +187,16 @@ await page.waitForFunction(() => !!document.querySelector('[data-testid=pane-0] 
 await page.waitForTimeout(1500);
 await ev(async () => { const { useCamera } = await import('/src/viewport/camera.ts'); useCamera.getState().api?.fit(false); });
 // The merged batches are built a moment after the elements arrive: waited for until the readout holds still for 2 s.
-{
+const settle = async () => {
   let last = '', since = Date.now();
   const end = Date.now() + 120_000;
   while (Date.now() < end) {
-    const now = await ev(() => document.querySelector('[data-merged]')?.getAttribute('data-merged') ?? '');
+    const now = await ev(() => `${document.querySelector('[data-merged]')?.getAttribute('data-merged') ?? ''}|${document.querySelector('[data-merged-why]')?.getAttribute('data-merged-why') ?? ''}`);
     if (now !== last) { last = now; since = Date.now(); } else if (Date.now() - since > 2000 && (!merge || /^[1-9]/.test(now))) break;
     await page.waitForTimeout(250);
   }
-}
+};
+await settle();
 const gl = await ev(() => {
   const c = document.querySelector('[data-testid=pane-0] canvas');
   const g = c?.getContext('webgl2');
@@ -251,6 +238,12 @@ const alone = await ev(async () => {
   return out;
 });
 if (alone) console.log(`▸ alone: ${JSON.stringify(alone)}`);
+// Why the elements drawn alone are (MergedLayer.stats.why, decision 2344), and their share of those with something to draw.
+const readUnmerged = () => ev(() => { const h = document.querySelector('[data-merged-why]'); return h ? { why: Object.fromEntries((h.getAttribute('data-merged-why') || '').split(',').filter(Boolean).map((x) => { const [k, n] = x.split(':'); return [k, Number(n)]; })), aloneShare: Number(h.getAttribute('data-merged-alone') ?? 0) } : null; });
+const unmerged = await readUnmerged();
+if (unmerged) console.log(`▸ unmerged: ${(unmerged.aloneShare * 100).toFixed(2)} % of the drawn elements alone; why: ${JSON.stringify(unmerged.why)}`);
+// PERF_PROBE='js': evaluated in the page once the view has settled (before turning), its answer printed.
+if (process.env.PERF_PROBE) console.log('▸ probe', JSON.stringify(await ev(process.env.PERF_PROBE)).slice(0, 4000));
 console.log(`▸ ${gl.renderer}, canvas ${gl.size?.join(' × ')}, merge ${merge ? 'on' : 'off'}, lod ${lod ? 'on' : 'off'}, display ${display}, style ${style}, merged/alone/draws/linesHidden/facesHidden/worker ${gl.merged}`);
 // The merge's time on the page's thread (gathering, sending, making the batches) and in the worker, since the view opened.
 const mergeTime = await ev(() => { const s = window.__lapinScene?.userData?.merged?.stats; return s ? { mainMs: Math.round(s.mainMs), workerMs: Math.round(s.workerMs), sends: s.sends, applied: s.applied, sendMs: Math.round(s.sendMs), through: `${s.throughOn}/${s.through} on, off at [${s.throughOff}], built in ${Math.round(s.throughBuildMs)} ms, frame check ${s.throughMs.toFixed(2)} ms` } : null; });
@@ -273,7 +266,8 @@ const turn = (n) => ev(async ([n, drag, zoom]) => {
     await next();
     if (!drag) await next();
     const cv = document.querySelector('[data-testid=pane-0] canvas');
-    out.push({ draws: s.draws, instanced: s.instanced, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0, scale: cv ? cv.width / Math.max(1, cv.clientWidth * devicePixelRatio) : 1 });
+    const fxNow = Number(document.querySelector('[data-moving-fx]')?.getAttribute('data-moving-fx')?.split('/')[0] ?? 0);
+    out.push({ draws: s.draws, instanced: s.instanced, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0, scale: cv ? cv.width / Math.max(1, cv.clientWidth * devicePixelRatio) : 1, fx: fxNow });
   }
   return out;
 }, [n, drag, zoom]);
@@ -284,18 +278,46 @@ const summary = (rows) => ({
   // The last half's frames (after the resolution while moving has found its step): their wall time and scale.
   wallMsLate: +median(rows.slice(Math.floor(rows.length / 2)).map((r) => r.wallMs)).toFixed(1),
   scale: +median(rows.slice(Math.floor(rows.length / 2)).map((r) => r.scale)).toFixed(2), lowestScale: +Math.min(...rows.map((r) => r.scale)).toFixed(2),
+  fx: Math.max(...rows.slice(Math.floor(rows.length / 2)).map((r) => r.fx ?? 0)),
 });
 const cdp = await page.context().newCDPSession(page);
 if (profileFrames) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
+if (process.env.PERF_UPLOADS) await ev(async () => {
+  window.__uploadsOn = true;
+  const m = window.__lapinScene?.userData?.merged;
+  const { useSession } = await import('/src/engine/session.ts');
+  const nodes = useSession.getState().nodes;
+  const { stateOf } = await import('/src/viewport/merged3d.ts');
+  window.__leftBy = new Map();
+  const leave = m.leave.bind(m);
+  m.leave = (r) => { const now = stateOf(r.object); const d = []; if (r.baked) for (let i = 0; i < Math.max(now.length, r.baked.length); i++) if (now[i] !== r.baked[i]) { d.push(i + ':' + r.baked[i] + '>' + now[i]); if (d.length > 3) break; } const k = `${nodes.get(r.id)?.type} vis=${r.object.visible} ${d.join(' ')}`; window.__leftBy.set(k, (window.__leftBy.get(k) ?? 0) + 1); return leave(r); };
+});
 const first = await turn(frames);
-const result = { gpu: gl.renderer, merge, lod, mergeWorker, display, style, dynRes, shadows, zoom, size: [pageW, pageH, dpr], mergeTime, turning: summary(first), memory: [] };
+if (process.env.PERF_UPLOADS) console.log('▸ left while turning:\n' + (await ev(() => [...window.__leftBy].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => `  ${v}  ${k}`).join('\n'))));
+if (process.env.PERF_UPLOADS) console.log('▸ uploads while turning:\n' + (await ev(() => [...window.__uploads].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `  ${v}  ${k}`).join('\n'))));
+const result = { openMs, gpu: gl.renderer, merge, lod, mergeWorker, display, style, dynRes, movingFx, shadows, zoom, unmerged, size: [pageW, pageH, dpr], mergeTime, turning: summary(first), memory: [] };
 console.log(`▸ turning: ${JSON.stringify(result.turning)}`);
+// The other displays (--displays), each in the same page: the profile switched, the merge left to settle, turned again.
+result.displays = [{ display, turning: result.turning, unmerged }];
+for (const d of moreDisplays) {
+  await ev(async (d) => { (await import('/src/viewport/render3d.ts')).setRenderProfile(d); }, d);
+  await page.waitForTimeout(1000);
+  await settle();
+  const um = await readUnmerged();
+  const t = summary(await turn(frames));
+  result.displays.push({ display: d, turning: t, unmerged: um });
+  console.log(`▸ ${d} turning: ${JSON.stringify(t)}${um ? `; ${(um.aloneShare * 100).toFixed(2)} % alone` : ''}`);
+}
 // The page's heap after a collection, and the engine's resident size, once the view has turned.
 result.pageHeapMB = await ev(() => { try { window.gc?.(); } catch { /* none */ } return Math.round((performance.memory?.usedJSHeapSize ?? 0) / 2 ** 20); });
 result.engineMB = engineMB();
-console.log(`▸ memory: page heap ${result.pageHeapMB} MB, engine ${result.engineMB} MB`);
+// What the engine's heap holds (session.memory, decision 2345): its collector's heap and its builds' reads.
+result.engineMemory = await ev(async () => { try { return await (await import('/src/engine/session.ts')).engine.call('session.memory'); } catch { return null; } });
+const em = result.engineMemory;
+console.log(`▸ memory: page heap ${result.pageHeapMB} MB, engine ${result.engineMB} MB${em ? ` (heap ${Math.round(em.heapBytes / 2 ** 20)} MB, committed ${Math.round(em.committedBytes / 2 ** 20)} MB, reads ${em.reads} own + ${em.sharedReads} shared)` : ''}`);
 if (profileFrames) {
   const { profile } = await cdp.send('Profiler.stop');
+  if (arg('--profile-out', null)) writeFileSync(arg('--profile-out', null), JSON.stringify(profile));
   const self = new Map(); const byId = new Map(profile.nodes.map((n) => [n.id, n]));
   for (let k = 0; k < profile.samples.length; k++) {
     const f = byId.get(profile.samples[k]).callFrame;

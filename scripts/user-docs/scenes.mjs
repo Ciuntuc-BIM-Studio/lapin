@@ -10778,9 +10778,11 @@ export const scenes = [
       await t.keys('Escape');
       // View → Display quality (decision 203): the project's, Balanced chosen until it is changed.
       await t.tool('view.displayQuality');
-      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 3, 'a rendering, a display quality and the resolution while moving chosen');
+      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 4, 'a rendering, a display quality, the resolution and the effects while moving chosen');
       // Resolution while moving (decision 1229): Automatic until it is changed, kept on this computer.
       t.expect(await t.page.locator('[data-testid=dynamic-resolution] input[type=radio]').first().isChecked(), 'the resolution while moving Automatic');
+      // Effects while moving (decision 2347): Automatic too; a still view keeps every effect.
+      t.expect(await t.page.locator('[data-testid=moving-effects] input[type=radio]').first().isChecked(), 'the effects while moving Automatic');
       await t.shot('display-quality', { of: '.dialog', pad: 0 });
     },
   },

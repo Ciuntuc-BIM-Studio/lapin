@@ -127,7 +127,21 @@ public sealed partial class Session
     /// <summary>Whether builds are stamped now and kept when replaced (<see cref="SessionTuning.MemoFromEntities"/>).</summary>
     bool KeepsEarlier => _tuning.MemoBytes > 0 && _store.EntityCount >= _tuning.MemoFromEntities;
 
-    (ulong A, ulong B)? StampOf(HashSet<string> reads)
+    (ulong A, ulong B)? StampOf(HashSet<string> reads, ReadGroup[] groups)
+    {
+        // A sum over the keys: a group's part worked out once per revision (ReadGroup.StampAt), its keys counted as the build's own were.
+        if (StampOf(reads) is not { } own) return null;
+        var (a, b) = own;
+        foreach (var g in groups)
+        {
+            if (g.StampAt(_store.Revision, StampOf) is not { } part) return null;
+            a += part.A;
+            b += part.B;
+        }
+        return (a, b);
+    }
+
+    (ulong A, ulong B)? StampOf(IEnumerable<string> reads)
     {
         ulong a = 0, b = 0;
         foreach (var key in reads)
@@ -172,7 +186,7 @@ public sealed partial class Session
         foreach (var node in list)
         {
             var b = node.Value.Built;
-            if (b.EntityVersion != e.Version || b.Stamp is not { } was || StampOf(b.Reads) != was) continue;
+            if (b.EntityVersion != e.Version || b.Stamp is not { } was || StampOf(b.Reads, b.Groups) != was) continue;
             // (What the render item says of its storey is read outside the build's reads.)
             if (b.Storey != (b.HadItem ? Spatial.ShownOn(_store, e)?.Id : null)) continue;
             return b;
