@@ -29,6 +29,8 @@ import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
 import { activeStorey, execute, query, useSession } from '../engine/session';
 import { ownPlanOf, underlayViewIdOf } from './storeyPlan';
+import { useLevelXrefs, XrefCanvas } from './XrefCanvas';
+import { xrefBounds, xrefShapesNear } from './xrefs';
 import type { NodeDto, RenderItem } from '../engine/protocol';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { askPlacement, findTool, useToolTick } from '../platform/modules';
@@ -191,6 +193,8 @@ export function PlanView() {
   const drawing = useDrawing(storey ? ownPlan ?? `plan:${storey.id}` : null, planDrawing);
   // A site plan or a location plan (docs/site-plans.md): the whole model from above, so no reference level or view range of its own.
   const siteView = ownPlan && typeof nodes.get(ownPlan)?.props.site === 'string' ? nodes.get(ownPlan)! : null;
+  // The level's linked DXFs (File → Link DXF…, decision 2400): drawn from their tiles under the drawing, snapped to near the cursor.
+  const xrefs = useLevelXrefs(storey && !siteView ? storey.id : null);
   // Another storey beneath this one, faded: seen and snapped to, never picked.
   // The reference level: the plan's own view's (kept with the project), else the one remembered in this browser for the level.
   const remembered = useUnderlay((u) => (storey ? u.of[storey.id] : undefined));
@@ -310,8 +314,11 @@ export function PlanView() {
     for (const m of drawing?.marks ?? []) if (!only || only.has(m.id)) for (let k = 0; k + 1 < m.segments.length; k += 2) pts.push({ x: m.segments[k], y: m.segments[k + 1] });
     // A point cloud's slice (decision 396) is what the plan shows of it.
     if (!only && clouds) for (const p of drawing?.pens ?? []) for (const img of p.images ?? []) if (img.id.startsWith('pointcloud:')) for (let k = 0; k + 1 < img.corners.length; k += 2) pts.push({ x: img.corners[k], y: img.corners[k + 1] });
+    // A linked DXF's extent, as a cloud's slice: framed with everything, alone on a plan with nothing else.
+    const xb = !only && clouds ? xrefBounds(xrefs) : null;
+    if (xb) pts.push({ x: xb[0], y: xb[1] }, { x: xb[2], y: xb[3] });
     return boundsOf(pts);
-  }, [items, drawing]);
+  }, [items, drawing, xrefs]);
   const fit = useLeanCallback(() => {
     if (cropped) { go(frameOn(cropped, 0.85, 0.02, 2000)); return; }
     const b = extent();
@@ -325,8 +332,10 @@ export function PlanView() {
     for (const r of items) { const pts: number[] = []; for (const it of r.plan) if (it.kind !== 'reach') for (let i = 0; i < it.points.length; i++) pts.push(it.points[i]); if (pts.length >= 2) add(pts); }
     for (const m of drawing?.marks ?? []) if (m.segments.length >= 2) add(m.segments);
     if (clouds) for (const p of drawing?.pens ?? []) for (const img of p.images ?? []) if (img.id.startsWith('pointcloud:')) add(img.corners);
+    const xb = clouds ? xrefBounds(xrefs) : null;
+    if (xb) out.push(xb);
     return out;
-  }, [items, drawing]);
+  }, [items, drawing, xrefs]);
   const boxesRef = useRef(boxes);
   boxesRef.current = boxes;
   /** The model framed: its main body, what stands far from it left out and said so. */
@@ -474,6 +483,7 @@ export function PlanView() {
     viewId: planViewOf, drawing, extra, scale: view.scale, pickAny: (p) => pick(p)?.id ?? null, pickModel: (p) => pick(p, ['*'])?.id ?? null, outlines,
     inRegion: (takes) => regionIds(takes, pickItems, nodes, pickableMarks(drawing?.marks, nodes)), axes, turn: rot,
     wallAxes: snapWallAxes, gridAxes: snapGridAxes, curves: snapCurves,
+    near: xrefs.length ? (p, tol) => xrefShapesNear(xrefs, p, tol) : undefined,
   });
   const cadStep = useCad((s) => s.step);
   /** The selection dragged by its body (its trace shows over the plan). */
@@ -1585,6 +1595,7 @@ export function PlanView() {
           return <image key={`ortho:${o.id}`} href={o.image.url} x={0} y={0} width={1} height={1} preserveAspectRatio="none" opacity={o.opacity} className="plan-orthophoto"
             transform={`matrix(${tr.x - tl.x} ${tr.y - tl.y} ${bl.x - tl.x} ${bl.y - tl.y} ${tl.x} ${tl.y})`} />;
         })}
+        <XrefCanvas links={xrefs} view={view} size={size} rot={rot} onDark={onDark} />
         {underDrawing && <g className="plan-underlay" aria-label="Underlay" style={{ opacity: underStyle.opacity, filter: underStyle.color ? 'url(#plan-underlay-tint)' : 'grayscale(1)' }}>
           {underStyle.color && <defs><filter id="plan-underlay-tint" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={tintMatrix(underStyle.color)} /></filter></defs>}<DrawingLayer drawing={underDrawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
         {drawing && (planDrawing || siteView) && <g className={fadesDrawing(scope, ownPlan) ? 'scoped-out' : inside ? 'drill-out' : undefined}><DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}

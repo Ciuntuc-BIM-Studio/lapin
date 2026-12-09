@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Sammenkæd DXF…",
+  "Link DXF": "Sammenkæd DXF",
+  "Linked DXF": "Sammenkædet DXF",
+  "Onto": "På",
+  "Linking…": "Sammenkæder…",
+  "Open a level's floor plan to link onto.": "Åbn en etages plan at sammenkæde på.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Sammenkædet, ikke importeret: filen bliver, hvor den er, og ændres aldrig. Planen tegner den og fanger den; Administrer → Sammenkædninger placerer den, slukker dens lag, læser den igen eller importerer den.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "{0} sammenkædet ({1}): {2} objekter vist skrivebeskyttet; intet blev føjet til projektet.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Projektet er endnu ikke knyttet til kortet: knyt det først (Administrer → Placering), eller placer tegningen efter dens origo.",
+  "Printed on sheets": "Udskrevet på tegningsark",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Hvor den lander: enhed, origo, drejning og faktor, eller kortet",
+  "Its layers shown or not, and whether sheets print it": "Dens lag vist eller ej, og om tegningsark udskriver den",
+  "Read the file again": "Læs filen igen",
+  "Choose its file again": "Vælg dens fil igen",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Importér den nu: tegningen bliver projektets, sammenkædningen forsvinder",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Importér {name} nu? Tegningen bliver projektets egen (med mange objekter bliver hver redigering langsommere); sammenkædningen forsvinder. Fortryd bringer den tilbage.",
+  "Read from the file, none of them in the project": "Læst fra filen, ingen af dem i projektet",
+  "Origin at x": "Origo ved x",
+  "Origin at y": "Origo ved y",
+  "as the file says": "som filen angiver",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Intet er sammenkædet. Filer → Sammenkæd IFC…, Filer → Sammenkæd DXF… eller Importér DXF… med „Som sammenkædning” henter en fil skrivebeskyttet; den vises her.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Som fanget",
   "Near face": "Nærmeste side",

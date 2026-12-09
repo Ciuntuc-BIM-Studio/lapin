@@ -1,6 +1,28 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Σύνδεση DXF…",
+  "Link DXF": "Σύνδεση DXF",
+  "Linked DXF": "Συνδεδεμένο DXF",
+  "Onto": "Πάνω σε",
+  "Linking…": "Σύνδεση…",
+  "Open a level's floor plan to link onto.": "Ανοίξτε την κάτοψη ενός επιπέδου για σύνδεση.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Συνδεδεμένο, όχι εισαγμένο: το αρχείο μένει εκεί που είναι και δεν αλλάζει ποτέ. Η κάτοψη το σχεδιάζει και κάνει έλξη σε αυτό· Διαχείριση → Συνδέσεις το τοποθετεί, σβήνει τα επίπεδά του, το ξαναδιαβάζει ή το εισάγει.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "Συνδέθηκε το {0} ({1}): {2} αντικείμενα εμφανίζονται μόνο για ανάγνωση· τίποτα δεν προστέθηκε στο έργο.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Το έργο δεν έχει ακόμη συνδεθεί με τον χάρτη: συνδέστε το πρώτα (Διαχείριση → Τοποθεσία) ή τοποθετήστε το σχέδιο από την αρχή του.",
+  "Printed on sheets": "Εκτυπώνεται στα φύλλα",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Πού τοποθετείται: μονάδα, αρχή, στροφή και συντελεστής, ή ο χάρτης",
+  "Its layers shown or not, and whether sheets print it": "Τα επίπεδά του ορατά ή όχι, και αν τα φύλλα το εκτυπώνουν",
+  "Read the file again": "Ανάγνωση του αρχείου ξανά",
+  "Choose its file again": "Επιλογή του αρχείου ξανά",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Εισαγωγή τώρα: το σχέδιο γίνεται σχέδιο του έργου, η σύνδεση φεύγει",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Εισαγωγή του {name} τώρα; Το σχέδιο γίνεται σχέδιο του έργου (με πολλά αντικείμενα κάθε επεξεργασία γίνεται πιο αργή)· η σύνδεση φεύγει. Η αναίρεση την επαναφέρει.",
+  "Read from the file, none of them in the project": "Διαβάζονται από το αρχείο, κανένα στο έργο",
+  "Origin at x": "Αρχή στο x",
+  "Origin at y": "Αρχή στο y",
+  "as the file says": "όπως λέει το αρχείο",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Τίποτα δεν είναι συνδεδεμένο. Αρχείο → Σύνδεση IFC…, Αρχείο → Σύνδεση DXF… ή Εισαγωγή DXF… με «Ως σύνδεση» φέρνει ένα αρχείο μόνο για ανάγνωση· εμφανίζεται εδώ.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Όπως έπιασε η έλξη",
   "Near face": "Κοντινή όψη",

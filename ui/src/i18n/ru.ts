@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Связать DXF…",
+  "Link DXF": "Связать DXF",
+  "Linked DXF": "Связанный DXF",
+  "Onto": "На",
+  "Linking…": "Связывание…",
+  "Open a level's floor plan to link onto.": "Откройте план этажа, на который связать.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Связан, а не импортирован: файл остаётся на месте и никогда не изменяется. План рисует его и привязывается к нему; Управление → Связи размещает его, выключает его слои, перечитывает или импортирует.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "Связан {0} ({1}): {2} объектов показано только для чтения; в проект ничего не добавлено.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Проект ещё не привязан к карте: сначала привяжите его (Управление → Местоположение) или разместите чертёж по его началу.",
+  "Printed on sheets": "Печатается на листах",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Где он ложится: единица, начало, поворот и множитель, или карта",
+  "Its layers shown or not, and whether sheets print it": "Его слои показаны или нет, и печатают ли его листы",
+  "Read the file again": "Перечитать файл",
+  "Choose its file again": "Выбрать файл заново",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Импортировать сейчас: чертёж становится чертежом проекта, связь удаляется",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Импортировать {name} сейчас? Чертёж станет собственным чертежом проекта (при множестве объектов каждая правка медленнее); связь удаляется. Отмена возвращает её.",
+  "Read from the file, none of them in the project": "Прочитаны из файла, ни одного в проекте",
+  "Origin at x": "Начало по x",
+  "Origin at y": "Начало по y",
+  "as the file says": "как указано в файле",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Ничего не связано. Файл → Связать IFC…, Файл → Связать DXF… или Импорт DXF… с «Как связь» подключает файл только для чтения; он показан здесь.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Как привязано",
   "Near face": "Ближняя грань",

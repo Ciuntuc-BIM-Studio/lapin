@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Collega DXF…",
+  "Link DXF": "Collega DXF",
+  "Linked DXF": "DXF collegato",
+  "Onto": "Su",
+  "Linking…": "Collegamento…",
+  "Open a level's floor plan to link onto.": "Apri la pianta di un livello su cui collegare.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Collegato, non importato: il file resta dov’è e non viene mai modificato. La pianta lo disegna e vi si aggancia; Gestisci → Collegamenti lo posiziona, spegne i suoi layer, lo rilegge o lo importa.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "{0} collegato ({1}): {2} oggetti mostrati in sola lettura; nulla è stato aggiunto al progetto.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Il progetto non è ancora legato alla mappa: legalo prima (Gestisci → Posizione) o posiziona il disegno dalla sua origine.",
+  "Printed on sheets": "Stampato sulle tavole",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Dove si posa: unità, origine, rotazione e fattore, o la mappa",
+  "Its layers shown or not, and whether sheets print it": "I suoi layer mostrati o no, e se le tavole lo stampano",
+  "Read the file again": "Rileggi il file",
+  "Choose its file again": "Scegli di nuovo il file",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Importalo ora: il disegno diventa quello del progetto, il collegamento sparisce",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Importare {name} ora? Il disegno diventa del progetto (con molti oggetti ogni modifica rallenta); il collegamento sparisce. Annulla lo ripristina.",
+  "Read from the file, none of them in the project": "Letti dal file, nessuno nel progetto",
+  "Origin at x": "Origine in x",
+  "Origin at y": "Origine in y",
+  "as the file says": "come dice il file",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Nulla è collegato. File → Collega IFC…, File → Collega DXF… o Importa DXF… con «Come collegamento» porta un file in sola lettura; è elencato qui.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Come agganciato",
   "Near face": "Faccia vicina",

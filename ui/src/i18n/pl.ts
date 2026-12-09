@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Połącz DXF…",
+  "Link DXF": "Połącz DXF",
+  "Linked DXF": "Połączony DXF",
+  "Onto": "Na",
+  "Linking…": "Łączenie…",
+  "Open a level's floor plan to link onto.": "Otwórz rzut kondygnacji, na który połączyć.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Połączony, nie zaimportowany: plik zostaje tam, gdzie jest, i nigdy nie jest zmieniany. Rzut go rysuje i przyciąga do niego; Zarządzaj → Połączenia umieszcza go, wyłącza jego warstwy, wczytuje ponownie lub importuje.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "Połączono {0} ({1}): {2} obiektów tylko do odczytu; do projektu nic nie dodano.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Projekt nie jest jeszcze powiązany z mapą: najpierw go powiąż (Zarządzaj → Lokalizacja) albo umieść rysunek według jego początku.",
+  "Printed on sheets": "Drukowany na arkuszach",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Gdzie leży: jednostka, początek, obrót i współczynnik, lub mapa",
+  "Its layers shown or not, and whether sheets print it": "Jego warstwy pokazane lub nie, i czy arkusze go drukują",
+  "Read the file again": "Wczytaj plik ponownie",
+  "Choose its file again": "Wybierz ponownie jego plik",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Zaimportuj teraz: rysunek staje się rysunkiem projektu, połączenie znika",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Zaimportować {name} teraz? Rysunek staje się własnym rysunkiem projektu (przy wielu obiektach każda edycja zwalnia); połączenie znika. Cofnij je przywraca.",
+  "Read from the file, none of them in the project": "Odczytane z pliku, żaden w projekcie",
+  "Origin at x": "Początek w x",
+  "Origin at y": "Początek w y",
+  "as the file says": "jak podaje plik",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Nic nie jest połączone. Plik → Połącz IFC…, Plik → Połącz DXF… lub Importuj DXF… z „Jako połączenie” wnosi plik tylko do odczytu; jest tu wymieniony.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Jak przyciągnięto",
   "Near face": "Bliższe lico",

@@ -1,6 +1,28 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "ลิงก์ DXF…",
+  "Link DXF": "ลิงก์ DXF",
+  "Linked DXF": "DXF ที่ลิงก์",
+  "Onto": "บน",
+  "Linking…": "กำลังลิงก์…",
+  "Open a level's floor plan to link onto.": "เปิดแปลนพื้นของชั้นที่จะลิงก์ลงไป.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "ลิงก์ ไม่ได้นำเข้า: ไฟล์อยู่ที่เดิมและไม่ถูกแก้ไขเลย แปลนวาดและสแนปไปที่มัน; จัดการ → ลิงก์ ใช้วาง ปิดเลเยอร์ อ่านใหม่ หรือนำเข้า.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "ลิงก์ {0} ({1}): แสดง {2} วัตถุแบบอ่านอย่างเดียว; ไม่มีสิ่งใดถูกเพิ่มในโครงการ.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "โครงการยังไม่ได้ผูกกับแผนที่: ผูกก่อน (จัดการ → ตำแหน่งที่ตั้ง) หรือวางแบบตามจุดกำเนิดของมัน.",
+  "Printed on sheets": "พิมพ์บนแผ่นงาน",
+  "Where it lands: its unit, origin, turn and factor, or the map": "วางที่ใด: หน่วย จุดกำเนิด การหมุน และตัวคูณ หรือแผนที่",
+  "Its layers shown or not, and whether sheets print it": "แสดงเลเยอร์หรือไม่ และแผ่นงานพิมพ์หรือไม่",
+  "Read the file again": "อ่านไฟล์อีกครั้ง",
+  "Choose its file again": "เลือกไฟล์อีกครั้ง",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "นำเข้าตอนนี้: แบบกลายเป็นแบบร่างของโครงการ ลิงก์ถูกลบ",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "นำเข้า {name} ตอนนี้? แบบจะกลายเป็นแบบร่างของโครงการเอง (วัตถุมากทำให้ทุกการแก้ไขช้าลง); ลิงก์ถูกลบ. เลิกทำจะนำลิงก์กลับมา.",
+  "Read from the file, none of them in the project": "อ่านจากไฟล์ ไม่มีในโครงการ",
+  "Origin at x": "จุดกำเนิดที่ x",
+  "Origin at y": "จุดกำเนิดที่ y",
+  "as the file says": "ตามที่ไฟล์ระบุ",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "ไม่มีอะไรถูกลิงก์ ไฟล์ → ลิงก์ IFC…, ไฟล์ → ลิงก์ DXF… หรือ นำเข้า DXF… พร้อม „เป็นลิงก์” จะนำไฟล์เข้าแบบอ่านอย่างเดียว; จะแสดงที่นี่.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "ตามที่สแนปได้",
   "Near face": "ผิวด้านใกล้",

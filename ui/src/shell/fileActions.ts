@@ -9,7 +9,7 @@ import type { FileAction, FileMenuSection, LapinModule, ModuleFileAction } from 
 import { modules } from '../platform/modules';
 import { resolveFileActions } from '../platform/replaces';
 import { useUi } from '../app/store';
-import { importDxf, importIfc, linkPointCloud, newProject, openProject, saveProject, importFragments, importBos, importSdnf, linkLapin, importMesh, importTrace, importProjectTypes, isDesktop } from '../engine/files';
+import { importDxf, importIfc, linkDxf, linkPointCloud, newProject, openProject, saveProject, importFragments, importBos, importSdnf, linkLapin, importMesh, importTrace, importProjectTypes, isDesktop } from '../engine/files';
 import { openOptimize } from '../engine/ifcOptimize';
 import { engineInBrowser } from '../engine/session';
 import { hasModule } from '../platform/brand';
@@ -56,6 +56,8 @@ export function baseFileActions(): FileAction[] {
     { id: 'file.optimizeIfc', label: 'Optimize IFC…', menu: 'optimize-ifc', run: () => openOptimize() },
     // A scan linked (LAS, LAZ, E57, PLY, XYZ, PTS, CSV; docs/point-clouds.md), kept outside the project.
     { id: 'file.linkPointCloud', label: 'Link point cloud…', run: () => linkPointCloud() },
+    // A DXF linked, read-only, kept outside the project (forum topic 434, decision 2400): drawn and snapped to, imported later if wanted.
+    { id: 'file.linkDxf', label: 'Link DXF…', run: () => linkDxf() },
     { id: 'file.importDxf', label: 'Import DXF…', run: () => importDxf() },
     { id: 'file.importTrace', label: 'Import PDF or image…', run: () => importTrace() },
     { id: 'file.importMesh', label: 'Import mesh (OBJ, STL, glTF, PLY, DAE)…', run: () => importMesh() },
@@ -104,7 +106,7 @@ export const HOST_SECTIONS: FileSection[] = [
   { ids: ['file.new', 'file.newFromTemplate', 'file.open', { sub: 'Open recent', recent: true }, 'file.save', 'file.saveAs', 'file.saveVersion', 'file.saveTemplate'] },
   {
     ids: [
-      { sub: 'Import', ids: ['file.importProjectTypes', 'file.importIfc', 'file.importFragments', 'file.importBos', 'file.importSdnf', 'file.linkIfc', 'file.linkLapin', 'file.linkPointCloud', 'file.importDxf', 'file.importTrace', 'file.importMesh', 'file.archicadLibraryParts'] },
+      { sub: 'Import', ids: ['file.importProjectTypes', 'file.importIfc', 'file.importFragments', 'file.importBos', 'file.importSdnf', 'file.linkIfc', 'file.linkLapin', 'file.linkPointCloud', 'file.linkDxf', 'file.importDxf', 'file.importTrace', 'file.importMesh', 'file.archicadLibraryParts'] },
       { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportEnergy', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.publish'] },
       { sub: 'Collaborate', ids: ['file.speckleSend', 'file.speckleReceive', 'file.archicadReceive', 'file.archicadUpdate', 'file.archicadSend', 'file.cdeProjects', 'file.collaborate', 'file.saveServer', 'file.getLatest', 'file.openServer', 'file.share', 'file.join'] },
     ],

@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "ເຊື່ອມ DXF…",
+  "Link DXF": "ເຊື່ອມ DXF",
+  "Linked DXF": "DXF ທີ່ເຊື່ອມ",
+  "Onto": "ເທິງ",
+  "Linking…": "ກຳລັງເຊື່ອມ…",
+  "Open a level's floor plan to link onto.": "ເປີດແຜນຜັງຂອງຊັ້ນເພື່ອເຊື່ອມໃສ່.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "ເຊື່ອມ, ບໍ່ແມ່ນນຳເຂົ້າ: ໄຟລ໌ຢູ່ບ່ອນເກົ່າ ແລະ ບໍ່ຖືກປ່ຽນເລີຍ. ແຜນຜັງແຕ້ມມັນ ແລະ ຈັບຈຸດໃສ່ມັນ; ຈັດການ → ການເຊື່ອມ ວາງມັນ, ປິດຊັ້ນຂອງມັນ, ອ່ານຄືນ ຫຼື ນຳເຂົ້າມັນ.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "ເຊື່ອມ {0} ({1}): {2} ວັດຖຸສະແດງແບບອ່ານຢ່າງດຽວ; ບໍ່ມີຫຍັງຖືກເພີ່ມໃນໂຄງການ.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "ໂຄງການຍັງບໍ່ໄດ້ຜູກກັບແຜນທີ່: ຜູກກ່ອນ (ຈັດການ → ທີ່ຕັ້ງ) ຫຼື ວາງແບບແຕ້ມຕາມຈຸດເລີ່ມຂອງມັນ.",
+  "Printed on sheets": "ພິມໃນແຜ່ນງານ",
+  "Where it lands: its unit, origin, turn and factor, or the map": "ວາງບ່ອນໃດ: ຫົວໜ່ວຍ, ຈຸດເລີ່ມ, ການໝຸນ ແລະ ຕົວຄູນ, ຫຼື ແຜນທີ່",
+  "Its layers shown or not, and whether sheets print it": "ຊັ້ນຂອງມັນສະແດງຫຼືບໍ່, ແລະ ແຜ່ນງານພິມມັນຫຼືບໍ່",
+  "Read the file again": "ອ່ານໄຟລ໌ຄືນ",
+  "Choose its file again": "ເລືອກໄຟລ໌ຂອງມັນຄືນ",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "ນຳເຂົ້າດຽວນີ້: ແບບແຕ້ມກາຍເປັນຂອງໂຄງການ, ການເຊື່ອມຖືກລຶບ",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "ນຳເຂົ້າ {name} ດຽວນີ້? ແບບແຕ້ມກາຍເປັນຂອງໂຄງການເອງ (ມີວັດຖຸຫຼາຍ ທຸກການແກ້ໄຂຈະຊ້າລົງ); ການເຊື່ອມຖືກລຶບ. ຍົກເລີກຈະເອົາຄືນ.",
+  "Read from the file, none of them in the project": "ອ່ານຈາກໄຟລ໌, ບໍ່ມີໃນໂຄງການ",
+  "Origin at x": "ຈຸດເລີ່ມທີ່ x",
+  "Origin at y": "ຈຸດເລີ່ມທີ່ y",
+  "as the file says": "ຕາມທີ່ໄຟລ໌ບອກ",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "ບໍ່ມີຫຍັງເຊື່ອມ. ໄຟລ໌ → ເຊື່ອມ IFC…, ໄຟລ໌ → ເຊື່ອມ DXF… ຫຼື ນຳເຂົ້າ DXF… ພ້ອມ „ເປັນການເຊື່ອມ” ນຳໄຟລ໌ເຂົ້າແບບອ່ານຢ່າງດຽວ; ມັນສະແດງຢູ່ນີ້.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "ຕາມທີ່ຈັບໄດ້",
   "Near face": "ໜ້າໃກ້",

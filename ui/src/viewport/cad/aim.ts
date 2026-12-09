@@ -272,6 +272,8 @@ export function useCadCanvas(o: {
   gridAxes?: Shape[];
   /** The shown elements' own curves (a curved wall's faces, an outline's curved edges), for the Tangent snap. */
   curves?: Shape[];
+  /** More lines to snap to near a point, asked as the cursor moves (a linked DXF's, decision 2400: too many to index up front). */
+  near?: (p: Vec2, tol: number) => Shape[];
 }) {
   const axesRef = useRef(o.axes ?? null);
   axesRef.current = o.axes ?? null;
@@ -283,15 +285,17 @@ export function useCadCanvas(o: {
   // A plan drafts in the UCS; a section or an elevation in its own frame.
   const planRef = useRef(o.drawing?.kind === 'plan');
   planRef.current = o.drawing?.kind === 'plan';
-  const { shapes, drafts, owners } = useMemo(() => snapShapes(o.drawing, o.extra), [o.drawing, o.extra]);
+  const { shapes: indexed, drafts, owners } = useMemo(() => snapShapes(o.drawing, o.extra), [o.drawing, o.extra]);
   const related = useMemo(() => relatables(drafts), [drafts]);
-  const index = useMemo(() => new SnapIndex(shapes), [shapes]);
+  const indexedIndex = useMemo(() => new SnapIndex(indexed), [indexed]);
   const wallAxesRef = useRef(o.wallAxes);
   wallAxesRef.current = o.wallAxes;
   const gridAxesRef = useRef(o.gridAxes);
   gridAxesRef.current = o.gridAxes;
   const curvesRef = useRef(o.curves);
   curvesRef.current = o.curves;
+  const nearRef = useRef(o.near);
+  nearRef.current = o.near;
   const acquired = useRef<Vec2[]>([]);
   const hold = useRef<{ p: Vec2; timer: ReturnType<typeof setTimeout> } | null>(null);
   /** The ends acquired for the Extension snap (issue #189, decision 1133), the newest last. */
@@ -368,7 +372,12 @@ export function useCadCanvas(o: {
     const base = from ?? cad.step?.base ?? null;
     const prefs = usePrefs.getState();
     // Object Snap Override (forum topic 154): an armed snap is the only one this point takes.
-    const s = !cad.step?.raw && snapsOn(cad.snapOverride, cad.osnap, cad.gridOnly) ? findSnap(raw, shapes, index, { tolerance: tol, modes: modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly), from: base, wallAxes: wallAxesRef.current, gridAxes: gridAxesRef.current, curves: curvesRef.current, divisions: prefs.snapDivisions, distance: prefs.snapDistance }) : null;
+    const snapping = !cad.step?.raw && snapsOn(cad.snapOverride, cad.osnap, cad.gridOnly);
+    // A linked DXF's lines near the cursor, after the indexed ones (their owners none: no drafted shape of the project's).
+    const near = snapping ? nearRef.current?.(raw, tol) ?? [] : [];
+    const shapes = near.length ? indexed.concat(near) : indexed;
+    const index = near.length ? { query: (lo: Vec2, hi: Vec2) => [...indexedIndex.query(lo, hi), ...near.map((_, i) => indexed.length + i)] } : indexedIndex;
+    const s = snapping ? findSnap(raw, shapes, index, { tolerance: tol, modes: modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly), from: base, wallAxes: wallAxesRef.current, gridAxes: gridAxesRef.current, curves: curvesRef.current, divisions: prefs.snapDivisions, distance: prefs.snapDistance }) : null;
     const modes = modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly);
     if (s && !isLineSnap(s)) {
       // Resting on a snap acquires it for the guide lines, and an end of a line or an arc for the Extension snap (issue #189).
@@ -392,7 +401,7 @@ export function useCadCanvas(o: {
     // The drafted shape the point lies on: the snap's own, else the first drafted shape through the point (the model's lines may be found first where they coincide).
     const owner = aimed.mode ? (s && aimed.mode === s.mode && s.shape >= 0 ? owners[s.shape] : null) ?? draftThrough(drafts, aimed.point, aimed.mode) : null;
     return owner ? { ...aimed, raw, shapeId: owner } : { ...aimed, raw };
-  }, [shapes, index, owners, drafts, related]);
+  }, [indexed, indexedIndex, owners, drafts, related]);
 
   /** A point the gesture placed: acquired for the guides. */
   const acquire = useLeanCallback((p: Vec2) => {

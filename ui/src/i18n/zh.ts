@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "链接 DXF…",
+  "Link DXF": "链接 DXF",
+  "Linked DXF": "已链接的 DXF",
+  "Onto": "放在",
+  "Linking…": "正在链接…",
+  "Open a level's floor plan to link onto.": "请打开要链接到的楼层平面图。.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "已链接，未导入：文件保留在原处，永不更改。平面图绘制它并可捕捉它；管理 → 链接可放置它、关闭其图层、重新读取或导入它。.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "已链接 {0}（{1}）：{2} 个对象以只读方式显示；项目中未添加任何内容。.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "项目尚未与地图关联：请先关联（管理 → 位置），或按图纸原点放置。.",
+  "Printed on sheets": "打印在图纸上",
+  "Where it lands: its unit, origin, turn and factor, or the map": "放置位置：单位、原点、旋转和系数，或按地图",
+  "Its layers shown or not, and whether sheets print it": "显示或隐藏其图层，以及图纸是否打印它",
+  "Read the file again": "重新读取文件",
+  "Choose its file again": "重新选择其文件",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "立即导入：其图形成为项目的绘图，链接移除",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "现在导入 {name}？其图形将成为项目自己的绘图（对象很多时每次编辑都会变慢）；链接移除。撤销可恢复链接。.",
+  "Read from the file, none of them in the project": "从文件读取，项目中一个也没有",
+  "Origin at x": "原点 x",
+  "Origin at y": "原点 y",
+  "as the file says": "按文件所述",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "没有任何链接。文件 → 链接 IFC…、文件 → 链接 DXF…，或勾选“作为链接”的导入 DXF…，会以只读方式引入文件；它会列在这里。.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "按捕捉所得",
   "Near face": "近侧面",

@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Зв'язати DXF…",
+  "Link DXF": "Зв'язати DXF",
+  "Linked DXF": "Зв'язаний DXF",
+  "Onto": "На",
+  "Linking…": "Зв'язування…",
+  "Open a level's floor plan to link onto.": "Відкрийте план поверху, на який зв’язати.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Зв'язаний, не імпортований: файл лишається на місці й ніколи не змінюється. План малює його й прив'язується до нього; Керування → Зв'язки розміщує його, вимикає його шари, перечитує або імпортує.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "Зв'язано {0} ({1}): {2} об'єктів показано лише для читання; до проєкту нічого не додано.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Проєкт ще не прив'язаний до мапи: спершу прив'яжіть його (Керування → Розташування) або розмістіть креслення за його початком.",
+  "Printed on sheets": "Друкується на аркушах",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Де він лягає: одиниця, початок, поворот і множник, або мапа",
+  "Its layers shown or not, and whether sheets print it": "Його шари показано чи ні, і чи друкують його аркуші",
+  "Read the file again": "Перечитати файл",
+  "Choose its file again": "Вибрати файл знову",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Імпортувати зараз: креслення стає кресленням проєкту, зв’язок зникає",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Імпортувати {name} зараз? Креслення стане власним кресленням проєкту (з багатьма об’єктами кожна зміна повільніша); зв’язок зникає. Скасування повертає його.",
+  "Read from the file, none of them in the project": "Прочитано з файлу, жодного в проєкті",
+  "Origin at x": "Початок по x",
+  "Origin at y": "Початок по y",
+  "as the file says": "як зазначено у файлі",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Нічого не зв'язано. Файл → Зв'язати IFC…, Файл → Зв'язати DXF… або Імпорт DXF… з «Як зв'язок» додає файл лише для читання; його показано тут.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Як прив'язано",
   "Near face": "Ближня грань",

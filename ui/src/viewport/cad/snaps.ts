@@ -151,7 +151,7 @@ export function edgePoints(s: Shape, divisions: readonly number[], distance: num
   return out;
 }
 
-export function findSnap(p: Vec2, shapes: readonly Shape[], index: SnapIndex | null, o: SnapOptions): Snap | null {
+export function findSnap(p: Vec2, shapes: readonly Shape[], index: Pick<SnapIndex, 'query'> | null, o: SnapOptions): Snap | null {
   const tol = o.tolerance;
   const ids = index ? index.query({ x: p.x - tol, y: p.y - tol }, { x: p.x + tol, y: p.y + tol }) : shapes.map((_, i) => i);
   const near = ids.filter((i) => nearestOnShape(shapes[i], p).dist <= tol || keyPoints(shapes[i]).centers.some((c) => dist(c, p) <= tol));

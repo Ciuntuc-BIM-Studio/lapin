@@ -10,7 +10,7 @@
 import { confirmAction } from '../../shell/prompts';
 import { backdropClose } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
-import { Crop, ExternalLink, Feather, FolderOpen, MapPin, Move, RefreshCw, Ruler, Trash2, Unlink, Wand2, X } from 'lucide-react';
+import { Crop, ExternalLink, Feather, FileInput, FolderOpen, Layers, MapPin, Move, RefreshCw, Ruler, Trash2, Unlink, Wand2, X } from 'lucide-react';
 import { fileName, openOptimize } from '../../engine/ifcOptimize';
 import { notify, useUi } from '../../app/store';
 import { engine, execute, useSession } from '../../engine/session';
@@ -21,6 +21,7 @@ import { Cell, LabeledLength, LabeledNumber, NumberField } from '../../shell/cel
 import { fitCrop, startCalibrate, useCloudTools } from './cloudCalibrate';
 import { CLOUD_MODES, CLOUD_UNITS, CLOUD_UPS } from '../../engine/files';
 import { query } from '../../engine/session';
+import { refreshXrefs, useXrefs, countText, type XrefIndex } from '../../viewport/xrefs';
 import { cloudFormat, isCloudLink, isSplatLink, setCloudStatus, statusText, usePointClouds } from '../../viewport/pointClouds';
 
 const COLOR_MODES = [
@@ -76,6 +77,57 @@ function CropPanel({ link }: { link: NodeDto }) {
       )}
     </div>
   );
+}
+
+/** A linked DXF (File → Link DXF…, decision 2400): a link of kind xref, holding nothing in the model. */
+export const isXrefLink = (n: NodeDto) => n.type === 'LapinLink' && n.props.kind === 'xref';
+
+/** Where a linked DXF lands: its unit, origin (m), turn and factor, asked then sent as one step. */
+async function placeXref(l: NodeDto): Promise<void> {
+  const o = (l.props.options ?? {}) as { units?: string; at?: number[]; rotation?: number; scale?: number; map?: boolean };
+  const { ask, choiceField, lengthField, numberField } = await import('../../shell/AskBox');
+  const r = await ask(`Place the linked DXF ${l.name}`, [
+    choiceField('place', 'Placed', o.map ? 'map' : 'origin', [{ value: 'origin', label: 'by its origin' }, { value: 'map', label: "by the map's coordinates" }]),
+    choiceField('units', 'Units', o.units ?? 'auto', [{ value: 'auto', label: 'as the file says' }, { value: 'mm', label: 'millimetres' }, { value: 'cm', label: 'centimetres' }, { value: 'm', label: 'metres' }, { value: 'in', label: 'inches' }, { value: 'ft', label: 'feet' }]),
+    lengthField('x', 'Origin at x', o.at?.[0] ?? 0), lengthField('y', 'Origin at y', o.at?.[1] ?? 0),
+    numberField('rotation', 'Rotation (°)', o.rotation ?? 0), numberField('scale', 'Scale factor', o.scale ?? 1),
+  ]);
+  if (!r) return;
+  await execute('drafting.updateXref', { id: l.id, map: r.place === 'map', units: r.units, at: [Number(r.x), Number(r.y)], rotation: Number(r.rotation), scale: Number(r.scale) > 0 ? Number(r.scale) : 1 });
+}
+
+/** A linked DXF's layers shown or not, and whether sheets print it: kept on the link, each change one undo step. */
+function XrefPanel({ link }: { link: NodeDto }) {
+  const row = useXrefs((s) => (s.byStorey[String(link.props.storeyId)] ?? []).find((x) => x.id === link.id)) as XrefIndex | undefined;
+  useEffect(() => { if (typeof link.props.storeyId === 'string') void refreshXrefs(link.props.storeyId); }, [link]);
+  const off = new Set((Array.isArray(link.props.layersOff) ? link.props.layersOff : []).map(String));
+  const set = (name: string, shown: boolean) => { const next = new Set(off); if (shown) next.delete(name); else next.add(name); void execute('drafting.updateXref', { id: link.id, layersOff: [...next] }); };
+  return (
+    <div className="xref-panel" data-testid="xref-panel">
+      <label className="small"><input type="checkbox" data-link="print" checked={link.props.print !== false} onChange={(e) => void execute('drafting.updateXref', { id: link.id, print: e.target.checked })} /> Printed on sheets</label>
+      {row?.state === 'missing' && <p className="error-text small">{row.error}</p>}
+      {row?.layers && (
+        <table className="layer-table dxf-layers">
+          <thead><tr><th>Shown</th><th data-i18n-ctx="cad">Layer</th><th>Entities</th></tr></thead>
+          <tbody>{row.layers.filter((x) => x.count > 0).map((x) => (
+            <tr key={x.name}><td><input type="checkbox" checked={!off.has(x.name)} onChange={(e) => set(x.name, e.target.checked)} /></td><td><span className="swatch" style={{ background: x.color }} /> {x.name}</td><td className="num">{x.count}</td></tr>
+          ))}</tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+/** A linked DXF's file chosen again (moved, or linked in a browser, which keeps no path). */
+async function chooseXrefFile(l: NodeDto): Promise<void> {
+  if (isDesktop()) {
+    const { pickPath } = await import('../../engine/files');
+    const path = await pickPath('open', undefined, [{ name: 'DXF', extensions: ['dxf'] }]);
+    if (path) await execute('drafting.updateXref', { id: l.id, path });
+    return;
+  }
+  const f = await pickFile('DXF', 'dxf');
+  if (f) await execute('drafting.updateXref', { id: l.id, data: toBase64(f.bytes) });
 }
 
 /** A linked project placed elsewhere (docs/links.md, Hotlinks); in a browser its file is asked for, the page having kept no path. */
@@ -160,6 +212,7 @@ export function LinksDialog() {
   }, [cloudIds]);
   // Linked projects whose files changed since they were read (docs/links.md, Hotlinks).
   const [changed, setChanged] = useState<string[]>([]);
+  const [xrefOpen, setXrefOpen] = useState<string | null>(null);
   useEffect(() => {
     if (!links.some((l) => l.props.kind === 'lapin')) return;
     let live = true;
@@ -182,7 +235,7 @@ export function LinksDialog() {
       <div className="dialog wide" role="dialog" aria-label="Links" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head"><span className="panel-title">Links</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
-          {links.length === 0 && <p className="muted">Nothing is linked. File → Link IFC…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.</p>}
+          {links.length === 0 && <p className="muted">Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.</p>}
           {links.length > 0 && (
             <table className="layer-table">
               <thead><tr><th>Name</th><th>Kind</th><th>File</th><th>Elements</th><th title="Drawn in every view">Shown</th><th title="Drawn grey, faded in 3D">Halftone</th><th title="A linked DXF's drawing on its view's plane in the 3D view">3D</th><th /></tr></thead>
@@ -191,6 +244,7 @@ export function LinksDialog() {
                   const path = typeof l.props.path === 'string' ? l.props.path : null;
                   const file = typeof l.props.file === 'string' ? l.props.file : '';
                   const cloud = isCloudLink(l);
+                  const xref = isXrefLink(l);
                   const info = (l.props.cloud ?? {}) as { points?: number; format?: string };
                   return (
                     <tr key={l.id} className={busy === l.id ? 'muted' : undefined}>
@@ -201,6 +255,7 @@ export function LinksDialog() {
                         {l.props.kind === 'lapin' && <div className="muted small" data-link="height" title="How high it stands over this project's ±0.00: the Move button changes it">{linkHeightText(l)}</div>}
                         {cloud && <div className="muted small" data-cloud-status={status[l.id]?.state ?? 'waiting'}>{statusText(status[l.id])}</div>}
                         {cloud && cropOpen === l.id && <CropPanel link={l} />}
+                        {xref && xrefOpen === l.id && <XrefPanel link={l} />}
                         {cloud && (
                           <div className="row-tools">
                             <select aria-label="Colours" title="What colours its points" value={String(l.props.colorMode ?? 'rgb')} onChange={(e) => void execute('pointcloud.update', { id: l.id, colorMode: e.target.value })}>
@@ -220,10 +275,10 @@ export function LinksDialog() {
                           </div>
                         )}
                       </td>
-                      <td className="num" title={cloud ? 'points' : undefined}>{cloud ? (info.points ?? 0).toLocaleString() : counts.get(l.id) ?? 0}</td>
+                      <td className="num" title={cloud ? 'points' : xref ? 'Read from the file, none of them in the project' : undefined}>{cloud ? (info.points ?? 0).toLocaleString() : xref ? <XrefCount link={l} /> : counts.get(l.id) ?? 0}</td>
                       <td><input type="checkbox" checked={l.props.visible !== false} onChange={(e) => void execute('link.update', { id: l.id, visible: e.target.checked })} /></td>
                       <td><input type="checkbox" checked={l.props.halftone === true} onChange={(e) => void execute('link.update', { id: l.id, halftone: e.target.checked })} /></td>
-                      <td>{(l.props.kind === 'dxf' || cloud) && <input type="checkbox" data-link="in3d" title="Its drawing on its view's plane in the 3D view" checked={l.props.in3d !== false} onChange={(e) => void execute('link.update', { id: l.id, in3d: e.target.checked })} />}</td>
+                      <td>{(l.props.kind === 'dxf' || cloud || xref) && <input type="checkbox" data-link="in3d" title="Its drawing on its view's plane in the 3D view" checked={l.props.in3d !== false} onChange={(e) => void execute('link.update', { id: l.id, in3d: e.target.checked })} />}</td>
                       <td className="row-tools">
                         {changed.includes(l.id) && <button type="button" className="btn small" data-link="changed" disabled={busy != null} onClick={() => void run(l.id, () => engine.call('project.reloadLink', { id: l.id }, { timeoutMs: 600_000 }))}>The source changed: read it again</button>}
                         {l.props.kind === 'lapin' && <button type="button" className="icon mini" data-link="place-project" title="Place it elsewhere: its own ids stay" disabled={busy != null} onClick={() => void run(l.id, () => placeProject(l))}><Move size={13} /></button>}
@@ -232,8 +287,14 @@ export function LinksDialog() {
                         {cloud && <button type="button" className="icon mini" data-link="calibrate" title="Calibrate scale: two points on the cloud and their true distance" disabled={busy != null} onClick={() => startCalibrate(l.id)}><Ruler size={12} /></button>}
                         {cloud && <button type="button" className={`icon mini${l.props.crop ? ' on' : ''}`} data-link="crop" title="Crop: keep only what is inside a box" disabled={busy != null} onClick={() => useCloudTools.setState({ cropOpen: cropOpen === l.id ? null : l.id })}><Crop size={12} /></button>}
                         {path && cloud && <button type="button" className="icon mini" title="Read the file again (indexed again if it changed)" disabled={busy != null} onClick={() => void run(l.id, () => execute('pointcloud.reload', { id: l.id }))}><RefreshCw size={12} /></button>}
-                        {path && !cloud && <button type="button" className="icon mini" title="Read the file again (what the link holds is replaced)" disabled={busy != null} onClick={() => void run(l.id, () => engine.call('project.reloadLink', { id: l.id }, { timeoutMs: 600_000 }).then(() => notify(`${l.name} read again.`)))}><RefreshCw size={12} /></button>}
-                        {!cloud && <button type="button" className="icon mini" title="Convert to native: what it brought stays, editable, as the project's own" disabled={busy != null} onClick={() => void run(l.id, () => execute('link.convert', { id: l.id }))}><Wand2 size={12} /></button>}
+                        {xref && <button type="button" className="icon mini" data-link="xref-place" title="Where it lands: its unit, origin, turn and factor, or the map" disabled={busy != null} onClick={() => void run(l.id, () => placeXref(l))}><MapPin size={12} /></button>}
+                        {xref && <button type="button" className={`icon mini${xrefOpen === l.id ? ' on' : ''}`} data-link="xref-layers" title="Its layers shown or not, and whether sheets print it" disabled={busy != null} onClick={() => setXrefOpen(xrefOpen === l.id ? null : l.id)}><Layers size={12} /></button>}
+                        {xref && <button type="button" className="icon mini" data-link="xref-reload" title="Read the file again" disabled={busy != null} onClick={() => void run(l.id, async () => { await engine.call('project.reloadLink', { id: l.id }); if (typeof l.props.storeyId === 'string') await refreshXrefs(l.props.storeyId); notify(`${l.name} read again.`); })}><RefreshCw size={12} /></button>}
+                        {xref && <button type="button" className="icon mini" data-link="xref-choose" title="Choose its file again" disabled={busy != null} onClick={() => void run(l.id, () => chooseXrefFile(l))}><FolderOpen size={12} /></button>}
+                        {xref && <button type="button" className="icon mini" data-link="xref-import" title="Import it now: its drawing becomes the project's drafting, the link goes" disabled={busy != null}
+                          onClick={async () => { if (await confirmAction('Import {name} now? Its drawing becomes the project\'s own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.', { name: l.name })) void run(l.id, () => execute('drafting.importXref', { id: l.id })); }}><FileInput size={12} /></button>}
+                        {path && !cloud && !xref && <button type="button" className="icon mini" title="Read the file again (what the link holds is replaced)" disabled={busy != null} onClick={() => void run(l.id, () => engine.call('project.reloadLink', { id: l.id }, { timeoutMs: 600_000 }).then(() => notify(`${l.name} read again.`)))}><RefreshCw size={12} /></button>}
+                        {!cloud && !xref && <button type="button" className="icon mini" title="Convert to native: what it brought stays, editable, as the project's own" disabled={busy != null} onClick={() => void run(l.id, () => execute('link.convert', { id: l.id }))}><Wand2 size={12} /></button>}
                         {path && isDesktop() && l.props.kind === 'ifc' && <button type="button" className="icon mini" data-link="optimize" title="Optimize the source file…" disabled={busy != null} onClick={() => openOptimize([{ name: fileName(path), path }])}><Feather size={12} /></button>}
                         {path && isDesktop() && !cloud && <button type="button" className="icon mini" title="Open on its own in another Lapin window, to edit there" disabled={busy != null} onClick={() => void run(l.id, () => openSeparately(path))}><ExternalLink size={12} /></button>}
                         <button type="button" className="icon mini" title="Unlink: the link and everything it brought go" disabled={busy != null}
@@ -252,6 +313,13 @@ export function LinksDialog() {
       </div>
     </div>
   );
+}
+
+/** How many objects a linked DXF shows, as its store says. */
+function XrefCount({ link }: { link: NodeDto }) {
+  const row = useXrefs((s) => (s.byStorey[String(link.props.storeyId)] ?? []).find((x) => x.id === link.id));
+  useEffect(() => { if (typeof link.props.storeyId === 'string') void refreshXrefs(link.props.storeyId); }, [link]);
+  return <span data-link="xref-count">{row?.state === 'missing' ? '—' : row?.entities != null ? countText(row.entities) : '…'}</span>;
 }
 
 /** The 3D follows the links: a hidden link's elements are not drawn, a halftone link's are faded. */

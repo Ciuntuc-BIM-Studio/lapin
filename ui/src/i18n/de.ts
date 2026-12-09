@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "DXF verknüpfen…",
+  "Link DXF": "DXF verknüpfen",
+  "Linked DXF": "Verknüpfte DXF",
+  "Onto": "Auf",
+  "Linking…": "Wird verknüpft…",
+  "Open a level's floor plan to link onto.": "Öffnen Sie den Grundriss einer Ebene, auf die verknüpft werden soll.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Verknüpft, nicht importiert: Die Datei bleibt, wo sie ist, und wird nie verändert. Der Grundriss zeichnet sie und fängt an ihr; Verwalten → Verknüpfungen platziert sie, schaltet ihre Layer aus, liest sie neu oder importiert sie.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "{0} verknüpft ({1}): {2} Objekte schreibgeschützt angezeigt; dem Projekt wurde nichts hinzugefügt.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Das Projekt ist noch nicht an die Karte gebunden: Binden Sie es zuerst (Verwalten → Standort) oder platzieren Sie die Zeichnung nach ihrem Ursprung.",
+  "Printed on sheets": "Auf Plänen gedruckt",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Wo sie liegt: Einheit, Ursprung, Drehung und Faktor, oder die Karte",
+  "Its layers shown or not, and whether sheets print it": "Ihre Layer an oder aus, und ob Pläne sie drucken",
+  "Read the file again": "Datei neu lesen",
+  "Choose its file again": "Datei erneut wählen",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Jetzt importieren: Die Zeichnung wird zur Zeichnung des Projekts, die Verknüpfung entfällt",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "{name} jetzt importieren? Die Zeichnung wird zur eigenen Zeichnung des Projekts (bei vielen Objekten wird jede Bearbeitung langsamer); die Verknüpfung entfällt. Rückgängig bringt sie zurück.",
+  "Read from the file, none of them in the project": "Aus der Datei gelesen, keines davon im Projekt",
+  "Origin at x": "Ursprung bei x",
+  "Origin at y": "Ursprung bei y",
+  "as the file says": "wie die Datei angibt",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Nichts ist verknüpft. Datei → IFC verknüpfen…, Datei → DXF verknüpfen… oder DXF importieren… mit „Als Verknüpfung“ bringt eine Datei schreibgeschützt ein; sie wird hier aufgeführt.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Wie gefangen",
   "Near face": "Nahe Seite",

@@ -34,6 +34,8 @@ export function underlaySources(nodes: ReadonlyMap<string, NodeDto>): { refs: No
   let any = false;
   for (const n of nodes.values()) {
     if (n.type === 'IfcAnnotation') { if (isUnderlayNode(n)) { refs.push(n); any = true; } }
+    // A linked DXF (decision 2400) holds no shapes: its lines come with the batches when its 3D is turned on.
+    else if (n.type === 'LapinLink' && n.props.kind === 'xref') { refs.push(n); if (n.props.in3d === true && n.props.visible !== false) any = true; }
     else if (n.type === 'IfcProject' || n.type === 'LapinLink' || n.type === 'LapinView' || n.type === 'IfcBuildingStorey' || n.type === 'LapinSymbol') refs.push(n);
   }
   return { refs, any };

@@ -46,6 +46,8 @@ const UNITS = [['auto', 'as the file says'], ['mm', 'millimetres'], ['cm', 'cent
 
 export function ImportDxfDialog() {
   const file = dxfFile.current;
+  // File → Link DXF… (decision 2400): the same questions, linked onto the level's plan instead of imported.
+  const xref = file?.mode === 'xref';
   const nodes = useSession((s) => s.nodes);
   const [viewId, setViewId] = useState<string | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
@@ -77,12 +79,13 @@ export function ImportDxfDialog() {
     void (async () => {
       const id = await frontView();
       if (!alive) return;
-      if (!id || id === '3d') { setProblem('Open a plan, a section or an elevation to import into.'); return; }
+      if (!id || id === '3d') { setProblem(xref ? 'Open a level\'s floor plan to link onto.' : 'Open a plan, a section or an elevation to import into.'); return; }
       setViewId(id);
       // Its answer or why there is none: never left on "Reading the file…" (forum topic 217).
       const r = await readDxfInfo<Info>(file, id);
       if (!alive) return;
       if ('problem' in r) { setProblem(r.problem); setDetail(r.detail ?? null); return; }
+      if (xref && r.info.view && r.info.view.kind !== 'plan') { setProblem('Open a level\'s floor plan to link onto.'); return; }
       setInfo(r.info);
       // A Lapin file whose layers imply conversions (decision 1523): Convert layers… offered after the import, filled with them.
       if ((r.info as Info).lapin?.proposals.length) setConvertAfter(true);
@@ -107,7 +110,29 @@ export function ImportDxfDialog() {
   const willFlip = !byMap && (flip === 'auto' ? Boolean(info?.view?.flip) : flip === 'yes');
   const found = surfaceCounts(info?.counts ?? {});
   const extent = info?.extents ? `${shortNumber(info.extents.max[0] - info.extents.min[0])} × ${shortNumber(info.extents.max[1] - info.extents.min[1])} units` : null;
+  const linkXref = async () => {
+    if (!viewId || busy || !file) return;
+    setBusy(true);
+    try {
+      const { mode: _mode, ...source } = file;
+      const r = await execute('drafting.linkDxf', {
+        ...source, viewId,
+        units: units === 'auto' ? 'auto' : units,
+        at: [Number(at.x.replace(',', '.')) / 1000 || 0, Number(at.y.replace(',', '.')) / 1000 || 0],
+        rotation: Number(rotation.replace(',', '.')) || 0,
+        scale: Number(scale.replace(',', '.')) || 1,
+        layersOff: [...off], ...(byMap ? { map: true } : {}),
+      }) as { file: string; entities: number; segments: number; units: string } | null;
+      if (r) notify(tp('Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.', r.file, r.units, String(r.entities)));
+      close();
+      setTimeout(() => zoomHost()?.fitAll(), 400);
+    } catch (e) {
+      notify(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
+  };
   const run = async () => {
+    if (xref) return linkXref();
     if (!viewId || busy) return;
     setBusy(true);
     try {
@@ -144,8 +169,8 @@ export function ImportDxfDialog() {
   };
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog" role="dialog" aria-label="Import DXF" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Import DXF · {file.name}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+      <div className="dialog" role="dialog" aria-label={xref ? 'Link DXF' : 'Import DXF'} onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title">{xref ? 'Link DXF' : 'Import DXF'} · {file.name}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {problem && <p className="muted" role="alert" data-field="dxf-problem">{problem}</p>}
           {problem && detail && <p className="muted small" data-field="dxf-problem-detail">{detail}</p>}
@@ -153,7 +178,7 @@ export function ImportDxfDialog() {
           {info && (
             <>
               <dl className="fields">
-                <dt>Into</dt><dd>{view ? `${view.name} (${info.view?.kind ?? 'view'}, 1:${info.view?.scale ?? 100})` : '…'}</dd>
+                <dt>{xref ? 'Onto' : 'Into'}</dt><dd>{view ? `${view.name} (${info.view?.kind ?? 'view'}, 1:${info.view?.scale ?? 100})` : '…'}</dd>
                 <dt>File</dt><dd className="muted small">{info.version || 'DXF'}{extent ? ` · ${extent}` : ''}{info.blocks ? ` · ${info.blocks} blocks` : ''}</dd>
                 {info.view?.kind === 'plan' && (
                   <>
@@ -183,7 +208,7 @@ export function ImportDxfDialog() {
                   <dt>Rotation</dt><dd className="pair"><input className="num" value={rotation} onChange={(e) => setRotation(e.target.value)} /><span className="muted"> °</span></dd>
                   <dt>Scale factor</dt><dd className="pair"><input className="num" value={scale} onChange={(e) => setScale(e.target.value)} /></dd>
                 </>}
-                {info.view && info.view.kind !== 'plan' && (
+                {!xref && info.view && info.view.kind !== 'plan' && (
                   <>
                     <dt title="A section or elevation looking towards −X or −Y mirrors the drawing about its y axis, so what the file drew from the left still reads from the left">Mirror</dt>
                     <dd>
@@ -195,6 +220,7 @@ export function ImportDxfDialog() {
                     </dd>
                   </>
                 )}
+                {!xref && <>
                 <dt>Bring</dt>
                 <dd className="pair">
                   <label><input type="checkbox" checked={texts} onChange={(e) => setTexts(e.target.checked)} /> texts</label>
@@ -249,10 +275,12 @@ export function ImportDxfDialog() {
                   <dt title="AutoCAD's continued dimensions (one per segment) on one dimension line, each starting where another ends, become one string of points, edited as one object">Continued</dt>
                   <dd><label><input type="checkbox" checked={joinDimensions} onChange={(e) => setJoinDimensions(e.target.checked)} /> joined into strings</label></dd>
                 </>}
+                </>}
               </dl>
-              <p className="muted small">{byMap ? (info.map?.georeferenced ? `Laid by the project's map coordinates${info.map.crs ? ` (${info.map.crs})` : ''}.` : 'The project is not tied to the map yet: the drawing ties it, its survey point on the drawing\'s lower-left corner (Manage → Location).') : willFlip ? 'The drawing will be mirrored for this view.' : 'The drawing keeps its orientation.'} {Object.keys(info.unsupported).length ? `Not brought in: ${Object.entries(info.unsupported).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(', ')}.` : ''}</p>
+              {xref && <p className="muted small" data-field="dxf-xref-note">Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.</p>}
+              <p className="muted small">{byMap ? (info.map?.georeferenced ? `Laid by the project's map coordinates${info.map.crs ? ` (${info.map.crs})` : ''}.` : xref ? 'The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.' : 'The project is not tied to the map yet: the drawing ties it, its survey point on the drawing\'s lower-left corner (Manage → Location).') : willFlip ? 'The drawing will be mirrored for this view.' : 'The drawing keeps its orientation.'} {Object.keys(info.unsupported).length ? `Not brought in: ${Object.entries(info.unsupported).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(', ')}.` : ''}</p>
               <table className="layer-table dxf-layers">
-                <thead><tr><th>Import</th><th data-i18n-ctx="cad">Layer</th><th>Colour</th><th>Line</th><th>Shown</th><th>Entities</th></tr></thead>
+                <thead><tr><th>{xref ? 'Shown' : 'Import'}</th><th data-i18n-ctx="cad">Layer</th><th>Colour</th><th>Line</th><th>Shown</th><th>Entities</th></tr></thead>
                 <tbody>
                   {info.layers.map((l) => (
                     <tr key={l.name}>
@@ -272,7 +300,7 @@ export function ImportDxfDialog() {
         <footer className="dialog-foot">
           <span className="grow" />
           <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!info || !viewId || busy} onClick={() => void run()}>{busy ? 'Importing…' : 'Import'}</button>
+          <button type="button" className="btn primary" disabled={!info || !viewId || busy} onClick={() => void run()}>{xref ? (busy ? 'Linking…' : 'Link') : busy ? 'Importing…' : 'Import'}</button>
         </footer>
       </div>
     </div>

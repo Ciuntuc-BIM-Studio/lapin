@@ -1,6 +1,28 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Länka DXF…",
+  "Link DXF": "Länka DXF",
+  "Linked DXF": "Länkad DXF",
+  "Onto": "På",
+  "Linking…": "Länkar…",
+  "Open a level's floor plan to link onto.": "Öppna en vånings plan att länka till.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Länkad, inte importerad: filen stannar där den är och ändras aldrig. Planen ritar den och fäster mot den; Hantera → Länkar placerar den, släcker dess lager, läser in den igen eller importerar den.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "{0} länkad ({1}): {2} objekt visas skrivskyddade; inget lades till i projektet.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Projektet är ännu inte knutet till kartan: knyt det först (Hantera → Plats) eller placera ritningen efter dess origo.",
+  "Printed on sheets": "Skrivs ut på ritningsblad",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Var den hamnar: enhet, origo, vridning och faktor, eller kartan",
+  "Its layers shown or not, and whether sheets print it": "Dess lager visade eller inte, och om ritningsblad skriver ut den",
+  "Read the file again": "Läs in filen igen",
+  "Choose its file again": "Välj dess fil igen",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Importera den nu: ritningen blir projektets, länken försvinner",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Importera {name} nu? Ritningen blir projektets egen (med många objekt blir varje redigering långsammare); länken försvinner. Ångra tar tillbaka den.",
+  "Read from the file, none of them in the project": "Lästa från filen, inga i projektet",
+  "Origin at x": "Origo vid x",
+  "Origin at y": "Origo vid y",
+  "as the file says": "som filen anger",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Inget är länkat. Arkiv → Länka IFC…, Arkiv → Länka DXF… eller Importera DXF… med ”Som länk” tar in en fil skrivskyddad; den listas här.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Som fångad",
   "Near face": "Närmaste sida",

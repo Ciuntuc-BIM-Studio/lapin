@@ -11,6 +11,28 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Susieti DXF…",
+  "Link DXF": "Susieti DXF",
+  "Linked DXF": "Susietas DXF",
+  "Onto": "Ant",
+  "Linking…": "Susiejama…",
+  "Open a level's floor plan to link onto.": "Atverkite aukšto planą, ant kurio susieti.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Susietas, neimportuotas: failas lieka ten, kur yra, ir niekada nekeičiamas. Planas jį braižo ir prie jo pritraukia; Tvarkyti → Saitai jį padeda, išjungia jo sluoksnius, perskaito iš naujo arba importuoja.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "Susieta {0} ({1}): {2} objektų rodoma tik skaitymui; į projektą nieko nepridėta.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Projektas dar nesusietas su žemėlapiu: pirma susiekite (Tvarkyti → Vieta) arba padėkite brėžinį pagal jo pradžią.",
+  "Printed on sheets": "Spausdinamas lapuose",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Kur ji atsiduria: vienetas, pradžia, posūkis ir koeficientas, arba žemėlapis",
+  "Its layers shown or not, and whether sheets print it": "Jo sluoksniai rodomi ar ne, ir ar lapai jį spausdina",
+  "Read the file again": "Perskaityti failą iš naujo",
+  "Choose its file again": "Pasirinkti jo failą iš naujo",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Importuoti dabar: brėžinys tampa projekto brėžiniu, saitas dingsta",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Importuoti {name} dabar? Brėžinys tampa paties projekto (su daug objektų kiekvienas taisymas lėtėja); saitas dingsta. Anuliavimas jį grąžina.",
+  "Read from the file, none of them in the project": "Perskaityti iš failo, nė vieno projekte",
+  "Origin at x": "Pradžia ties x",
+  "Origin at y": "Pradžia ties y",
+  "as the file says": "kaip nurodo failas",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Niekas nesusieta. Failas → Susieti IFC…, Failas → Susieti DXF… arba Importuoti DXF… su „Kaip saitas“ įtraukia failą tik skaitymui; jis rodomas čia.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Kaip pritraukta",
   "Near face": "Artimoji pusė",

@@ -591,7 +591,7 @@ export async function openStartupFile(): Promise<void> {
 }
 
 /** The DXF the user picked, waiting for the import dialog: by path (the desktop), or its bytes (the browser). */
-export const dxfFile: { current: { name: string; path?: string; data?: string } | null } = { current: null };
+export const dxfFile: { current: { name: string; path?: string; data?: string; /** Linked, not imported (File → Link DXF…, decision 2400). */ mode?: 'xref' } | null } = { current: null };
 
 /** The PDF or picture the user picked to trace over, waiting for its dialog (decision 371): by path, or its bytes. */
 export const traceFile: { current: { name: string; path?: string; data?: string } | null } = { current: null };
@@ -612,6 +612,18 @@ export async function importDxf(): Promise<void> {
   const path = isDesktop() ? await pickPath('open', undefined, [{ name: 'DXF', extensions: ['dxf'] }]) : picked?.name ?? null;
   if (!path) return;
   dxfFile.current = picked ? { name: picked.name, data: toBase64(picked.bytes) } : { name: path.split(/[\\/]/).pop() ?? path, path };
+  useUi.setState({ dialog: 'importDxf' });
+}
+
+/**
+ * File → Link DXF… (forum topic 434, decision 2400): a DXF linked onto the level in front, read-only, never imported: the
+ * same dialog as the import asks where it lands and which layers show, the engine reads it into tiles the plan draws.
+ */
+export async function linkDxf(): Promise<void> {
+  const picked = isDesktop() ? null : await pickFile('DXF', 'dxf');
+  const path = isDesktop() ? await pickPath('open', undefined, [{ name: 'DXF', extensions: ['dxf'] }]) : picked?.name ?? null;
+  if (!path) return;
+  dxfFile.current = picked ? { name: picked.name, data: toBase64(picked.bytes), mode: 'xref' } : { name: path.split(/[\\/]/).pop() ?? path, path, mode: 'xref' };
   useUi.setState({ dialog: 'importDxf' });
 }
 

@@ -1,6 +1,28 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Leagă DXF…",
+  "Link DXF": "Leagă DXF",
+  "Linked DXF": "DXF legat",
+  "Onto": "Pe",
+  "Linking…": "Se leagă…",
+  "Open a level's floor plan to link onto.": "Deschide planul unui nivel pe care să-l legi.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Legat, nu importat: fișierul rămâne unde e și nu se schimbă niciodată. Planul îl desenează și se prinde de el; Gestionare → Legături îl așază, îi stinge straturile, îl recitește sau îl importă.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "Legat {0} ({1}): {2} obiecte arătate doar pentru citire; nimic nu s-a adăugat în proiect.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Proiectul nu e încă legat de hartă: leagă-l întâi (Gestionare → Amplasament) sau așază desenul după originea lui.",
+  "Printed on sheets": "Tipărit pe planșe",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Unde se așază: unitatea, originea, rotirea și factorul, sau harta",
+  "Its layers shown or not, and whether sheets print it": "Straturile arătate sau nu, și dacă planșele îl tipăresc",
+  "Read the file again": "Recitește fișierul",
+  "Choose its file again": "Alege din nou fișierul",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "Importă-l acum: desenul devine desenul proiectului, legătura pleacă",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Imporți {name} acum? Desenul devine desenul propriu al proiectului (cu multe obiecte, fiecare editare devine mai lentă); legătura pleacă. Anularea readuce legătura.",
+  "Read from the file, none of them in the project": "Citite din fișier, niciunul în proiect",
+  "Origin at x": "Originea la x",
+  "Origin at y": "Originea la y",
+  "as the file says": "cum spune fișierul",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Nimic nu e legat. Fișier → Leagă IFC…, Fișier → Leagă DXF… sau Import DXF… cu „Ca legătură” aduce un fișier doar pentru citire; e listat aici.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Cum a prins snap-ul",
   "Near face": "Fața apropiată",

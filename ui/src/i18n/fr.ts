@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
+  "Link DXF…": "Lier un DXF…",
+  "Link DXF": "Lier un DXF",
+  "Linked DXF": "DXF lié",
+  "Onto": "Sur",
+  "Linking…": "Liaison…",
+  "Open a level's floor plan to link onto.": "Ouvrez le plan d'étage d'un niveau sur lequel lier.",
+  "Linked, not imported: the file stays where it is and is never changed. The plan draws it and snaps to it; Manage → Links places it, turns its layers off, reads it again or imports it.": "Lié, non importé : le fichier reste où il est et n'est jamais modifié. Le plan le dessine et s'y accroche ; Gérer → Liens le place, éteint ses calques, le relit ou l'importe.",
+  "Linked {0} ({1}): {2} objects shown read-only; nothing was added to the project.": "{0} lié ({1}) : {2} objets affichés en lecture seule ; rien n’a été ajouté au projet.",
+  "The project is not tied to the map yet: tie it first (Manage → Location), or place the drawing by its origin.": "Le projet n'est pas encore lié à la carte : liez-le d'abord (Gérer → Emplacement), ou placez le dessin par son origine.",
+  "Printed on sheets": "Imprimé sur les feuilles",
+  "Where it lands: its unit, origin, turn and factor, or the map": "Où il se pose : unité, origine, rotation et facteur, ou la carte",
+  "Its layers shown or not, and whether sheets print it": "Ses calques affichés ou non, et si les feuilles l’impriment",
+  "Read the file again": "Relire le fichier",
+  "Choose its file again": "Choisir à nouveau son fichier",
+  "Import it now: its drawing becomes the project's drafting, the link goes": "L'importer maintenant : son dessin devient le dessin du projet, le lien disparaît",
+  "Import {name} now? Its drawing becomes the project's own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.": "Importer {name} maintenant ? Son dessin devient le dessin propre du projet (avec beaucoup d'objets, chaque modification ralentit) ; le lien disparaît. Annuler le rétablit.",
+  "Read from the file, none of them in the project": "Lus depuis le fichier, aucun dans le projet",
+  "Origin at x": "Origine en x",
+  "Origin at y": "Origine en y",
+  "as the file says": "comme le dit le fichier",
+  "Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.": "Rien n'est lié. Fichier → Lier un IFC…, Fichier → Lier un DXF…, ou Importer un DXF… avec « Comme lien », apporte un fichier en lecture seule ; il est listé ici.",
   // What a Dimension tool point holds on (forum topic 432).
   "As snapped": "Selon l'accrochage",
   "Near face": "Face proche",
