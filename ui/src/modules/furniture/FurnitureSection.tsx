@@ -1,9 +1,9 @@
 /**
  * A piece of furniture in Properties: its type (of its kind, or another), its turn, its height above the floor, a
- * kitchen's length, Flip (its other hand, in place) and the way to its type's dialog.
+ * kitchen's length, Flip (its other hand, in place), Rotate 90° (in-app report #263) and the way to its type's dialog.
  */
 
-import { FlipHorizontal2, Ruler, Settings2 } from 'lucide-react';
+import { FlipHorizontal2, RotateCcw, Ruler, Settings2 } from 'lucide-react';
 import type { NodeDto } from '../../engine/protocol';
 import { execute, useSession } from '../../engine/session';
 import { LengthField, NumberField } from '../../shell/cells';
@@ -11,6 +11,17 @@ import { relatingOf } from '../../engine/model';
 import { CLASS, TYPE_CLASS, kindOf, sizeOf } from './furniture';
 import { editType, useKinds } from './FurnitureTypesDialog';
 import { sameKind } from '../../shell/params';
+
+/** Each piece turned by `by` degrees from its own turn; pieces that stand alike go in one command (one undo step each). */
+function turnQuarter(ids: string[], nodes: ReadonlyMap<string, NodeDto>, by: number): void {
+  const byTurn = new Map<number, string[]>();
+  for (const id of ids) {
+    const from = Number(nodes.get(id)?.props.rotation ?? 0);
+    const to = (((from + by) % 360) + 360) % 360;
+    byTurn.set(to, [...(byTurn.get(to) ?? []), id]);
+  }
+  for (const [rotation, group] of byTurn) void execute('element.update', { ids: group, attrs: { rotation } });
+}
 
 export function FurnitureSection({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
@@ -43,6 +54,9 @@ export function FurnitureSection({ node }: { node: NodeDto }) {
       <div className="row pad" style={{ gap: 6 }}>
         <button type="button" className="btn small" data-action="furniture-flip" title="Its other hand, where it stands: a chaise on the other side, the fridge at the other end" onClick={() => void execute('furniture.flip', { ids: [node.id] })}>
           <FlipHorizontal2 size={13} /> Flip
+        </button>
+        <button type="button" className="btn small" data-action="furniture-rotate90" title="Turn it by 90° where it stands; hold Shift to turn it the other way" onClick={(e) => turnQuarter(sameKind(node), nodes, e.shiftKey ? -90 : 90)}>
+          <RotateCcw size={13} /> Rotate 90°
         </button>
         {kind === 'kitchen' && Array.isArray(type?.props.spec && (type.props.spec as Record<string, unknown>).units) && (
           <button type="button" className="btn small" data-action="kitchen-fit" title="Its length as its units need: theirs, a blind corner's and the tall unit's" onClick={() => void execute('furniture.fitKitchen', { ids: [node.id] })}>

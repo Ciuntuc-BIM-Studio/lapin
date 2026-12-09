@@ -19,6 +19,10 @@ export const UK: Record<string, string> = {
   "Length of each part": "Довжина кожної частини",
   "The distance must be above 0.": "Відстань має бути більшою за 0.",
   "Every {0}.": "Через кожні {0}.",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "Перейти до вибору",
+  "Rotate 90°": "Повернути на 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "Повертає на 90° на місці; з Shift — в інший бік",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "На виді лінійний масштаб бере масштаб виду: змініть масштаб виду, і лінійка піде за ним",
   "Drawn at": "Накреслено в",

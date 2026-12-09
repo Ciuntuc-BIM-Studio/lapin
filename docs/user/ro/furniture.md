@@ -271,6 +271,8 @@ Când selectezi o piesă, vezi:
 
 **Flip** (întoarce) dă piesei cealaltă mână, pe loc: șezlongul pe partea cealaltă, frigiderul la celălalt capăt, colțul canapelei pe partea cealaltă. Fața ei rămâne unde era. **Modify → Mirror** face același lucru.
 
+**Rotește 90°** (lângă Flip, în Proprietăți) întoarce piesele selectate cu un sfert de tură pe loc; cu <kbd>Shift</kbd> apăsat le întoarce în sens invers. Câmpul **Rotation** primește orice unghi.
+
 Mânerul din mijlocul piesei o mută; mânerul din fața ei o rotește, cu fața spre cursor.
 
 ![Proprietățile unei canapele](shots/furniture-properties.webp)

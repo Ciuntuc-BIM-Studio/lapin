@@ -47,6 +47,7 @@ import { DatumMark } from './DatumMark';
 import { useCadCanvas, type Aimed } from './cad/aim';
 import { CommandLine } from './cad/CommandLine';
 import { doubleClickStep, feedPoint, finishStep, frameArg, useCad } from './cad/session';
+import { toolMenuItems } from './cad/toolMenu';
 import { overridePress, spendOverride } from './cad/snapOverride';
 import type { Shape } from './cad/shapes';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
@@ -580,6 +581,8 @@ export function DrawingView() {
             else finishGesture(gestureKey('Enter', tool.gesture, pts.length, !!picked.current));
             return;
           }
+          // A tool or command running with nothing to finish yet: its menu, to cancel it or go back to selecting (in-app report #262).
+          if (d && !d.moved && e.button === 2 && toolMenuItems().length) { openContextMenu(e.clientX, e.clientY, toolMenuItems()); return; }
           if (d && !d.moved && e.button === 2 && !useCad.getState().step) {
             // On a grip with a menu of its own (a curtain wall's grid line: remove it, back to its rule; forum topic 401): that menu.
             if (!tool?.gesture && editor.onContextMenu(e)) return;

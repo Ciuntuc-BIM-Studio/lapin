@@ -19,6 +19,10 @@ export const FR: Record<string, string> = {
   "Length of each part": "Longueur de chaque partie",
   "The distance must be above 0.": "La distance doit être supérieure à 0.",
   "Every {0}.": "Tous les {0}.",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "Revenir à la sélection",
+  "Rotate 90°": "Pivoter de 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "Le tourne de 90° sur place ; avec Maj, dans l'autre sens",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "Sur une vue, l'échelle graphique prend l'échelle de la vue : changez l'échelle de la vue et la barre la suit",
   "Drawn at": "Dessinée à",

@@ -17,6 +17,10 @@ export const EL: Record<string, string> = {
   "Length of each part": "Μήκος κάθε τμήματος",
   "The distance must be above 0.": "Η απόσταση πρέπει να είναι πάνω από 0.",
   "Every {0}.": "Κάθε {0}.",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "Μετάβαση στην επιλογή",
+  "Rotate 90°": "Περιστροφή 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "Στρέψτε το κατά 90° στη θέση του· κρατήστε Shift για την αντίθετη φορά",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "Σε μια όψη η γραφική κλίμακα παίρνει την κλίμακα της όψης: αλλάξτε την κλίμακα της όψης και η γραφική κλίμακα την ακολουθεί",
   "Drawn at": "Σχεδιασμένη σε",

@@ -19,6 +19,10 @@ export const LO: Record<string, string> = {
   "Length of each part": "ຄວາມຍາວແຕ່ລະສ່ວນ",
   "The distance must be above 0.": "ໄລຍະຕ້ອງຫຼາຍກວ່າ 0.",
   "Every {0}.": "ທຸກໆ {0}.",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "ສະຫຼັບໄປການເລືອກ",
+  "Rotate 90°": "ໝຸນ 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "ໝຸນມັນ 90° ໃນບ່ອນທີ່ມັນຢູ່; ກົດ Shift ຄ້າງໄວ້ເພື່ອໝຸນໄປອີກທາງ",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "ໃນມຸມມອງ ແຖບມາດຕາສ່ວນໃຊ້ມາດຕາສ່ວນຂອງມຸມມອງ: ປ່ຽນມາດຕາສ່ວນຂອງມຸມມອງ ແລ້ວແຖບຈະຕາມໄປ",
   "Drawn at": "ແຕ້ມທີ່",

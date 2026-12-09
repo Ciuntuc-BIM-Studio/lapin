@@ -19,6 +19,10 @@ export const ZH: Record<string, string> = {
   "Length of each part": "每段长度",
   "The distance must be above 0.": "距离必须大于 0。",
   "Every {0}.": "每隔 {0}。",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "切换到选择",
+  "Rotate 90°": "旋转 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "就地旋转 90°；按住 Shift 反向旋转",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "在视图中，比例尺采用视图的比例：更改视图比例，比例尺随之更新",
   "Drawn at": "绘制比例",

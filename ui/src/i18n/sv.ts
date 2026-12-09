@@ -17,6 +17,10 @@ export const SV: Record<string, string> = {
   "Length of each part": "Längd på varje del",
   "The distance must be above 0.": "Avståndet måste vara över 0.",
   "Every {0}.": "Var {0}.",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "Växla till markering",
+  "Rotate 90°": "Rotera 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "Vrider den 90° där den står; håll Skift för att vrida åt andra hållet",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "I en vy tar skalstocken vyns skala: ändra vyns skala så följer stocken med",
   "Drawn at": "Ritad i",

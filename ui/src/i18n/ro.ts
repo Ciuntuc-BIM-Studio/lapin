@@ -17,6 +17,10 @@ export const RO: Record<string, string> = {
   "Length of each part": "Lungimea fiecărei părți",
   "The distance must be above 0.": "Distanța trebuie să fie peste 0.",
   "Every {0}.": "La fiecare {0}.",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "Revino la selectare",
+  "Rotate 90°": "Rotește 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "Îl rotește cu 90° pe loc; cu Shift apăsat, în sens invers",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "Pe o vedere, scara grafică ia scara vederii: schimbă scara vederii și scara grafică o urmează",
   "Drawn at": "Desenată la",

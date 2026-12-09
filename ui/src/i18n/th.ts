@@ -17,6 +17,10 @@ export const TH: Record<string, string> = {
   "Length of each part": "ความยาวแต่ละส่วน",
   "The distance must be above 0.": "ระยะต้องมากกว่า 0.",
   "Every {0}.": "ทุก {0}.",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "สลับไปที่การเลือก",
+  "Rotate 90°": "หมุน 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "หมุนไป 90° ตรงที่วางอยู่ กด Shift ค้างไว้เพื่อหมุนไปอีกทาง",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "ในมุมมอง แถบมาตราส่วนใช้มาตราส่วนของมุมมอง: เปลี่ยนมาตราส่วนของมุมมองแล้วแถบจะตามไป",
   "Drawn at": "วาดที่",

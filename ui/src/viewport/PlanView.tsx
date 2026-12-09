@@ -82,6 +82,7 @@ import './cad/plan';
 import { FOLLOW_UCS, normalizeDeg, orientationOf, screenAxes, screenCorners, setOrientation, turnOf } from './orientation';
 import { ask, numberField } from '../shell/AskBox';
 import { doubleClickStep, feedPoint, finishStep, startCommand, useCad } from './cad/session';
+import { toolMenuItems } from './cad/toolMenu';
 import { overridePress, spendOverride } from './cad/snapOverride';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
@@ -1090,9 +1091,12 @@ export function PlanView() {
       finishGesture(gestureKey('Enter', tool.gesture, pts.length, !!picked.current));
       return;
     }
+    // A tool or command running with nothing to finish yet: its menu, to cancel it or go back to selecting (in-app report #262).
+    if (d && !d.moved && e.button === 2 && !canRef && toolMenuItems().length) { openContextMenu(e.clientX, e.clientY, toolMenuItems()); return; }
     if (d && !d.moved && e.button === 2 && canRef) {
       const snapped = snapAt(e.clientX, e.clientY).point;
       openContextMenu(e.clientX, e.clientY, [
+        ...toolMenuItems(),
         { label: 'From this point (offset…)', onSelect: () => { setRefPt(snapped); setPickRef(false); } },
         { label: 'Pick reference point…', onSelect: () => { setPickRef(true); } },
         ...(refPt ? [{ label: 'Clear reference point', onSelect: () => { setRefPt(null); setPickRef(false); } }] : []),

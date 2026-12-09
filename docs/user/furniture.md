@@ -273,6 +273,8 @@ Select a piece to see:
 
 **Flip** gives a piece its other hand where it stands: the chaise longue on the other side, the fridge at the other end, the corner sofa's corner on the other side. Its front stays where it was. **Modify → Mirror** does the same.
 
+**Rotate 90°** (beside Flip in Properties) turns the selected pieces a quarter turn where they stand; hold <kbd>Shift</kbd> to turn them the other way. The **Rotation** field takes any angle.
+
 Drag the grip in the middle of a piece to move it; drag the grip in front of it to turn its front towards the cursor.
 
 ![A sofa's properties](shots/furniture-properties.webp)

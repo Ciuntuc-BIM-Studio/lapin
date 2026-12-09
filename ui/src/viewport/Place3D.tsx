@@ -24,6 +24,8 @@ import { findTool, useToolTick } from '../platform/modules';
 import type { Vec2 } from '../platform/module';
 import { useCamera, type Vec3 } from './camera';
 import { useCad } from './cad/session';
+import { toolMenuItems } from './cad/toolMenu';
+import { openContextMenu } from '../shell/ContextMenu';
 import { formatLength, parseLength } from './liveInput';
 import { completeTool } from './tools';
 import { chainClick, closeTarget, isChain, type ChainRun } from './chainClose';
@@ -169,8 +171,10 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
     const onMenu = (e: MouseEvent) => {
       const r = rightDown;
       rightDown = null;
-      if (!r || !state.current.pts.length || Math.hypot(e.clientX - r.x, e.clientY - r.y) > 4 || !insideView(canvas.current, e.clientX, e.clientY)) return;
+      if (!r || Math.hypot(e.clientX - r.x, e.clientY - r.y) > 4 || !insideView(canvas.current, e.clientX, e.clientY)) return;
       e.preventDefault(); e.stopImmediatePropagation();
+      // Nothing placed yet: the tool's own menu, to cancel it or go back to selecting (in-app report #262).
+      if (!state.current.pts.length) { openContextMenu(e.clientX, e.clientY, toolMenuItems()); return; }
       enterRef.current();
     };
     const onDown = (e: PointerEvent) => {

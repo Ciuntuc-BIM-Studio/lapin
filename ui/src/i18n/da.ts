@@ -19,6 +19,10 @@ export const DA: Record<string, string> = {
   "Length of each part": "Længde af hver del",
   "The distance must be above 0.": "Afstanden skal være over 0.",
   "Every {0}.": "Hver {0}.",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "Skift til markering",
+  "Rotate 90°": "Drej 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "Drej den 90° hvor den står; hold Skift nede for at dreje den den anden vej",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "I en visning følger målestokslinealen visningens målestok: skift visningens målestok, så følger linealen med",
   "Drawn at": "Tegnet i",

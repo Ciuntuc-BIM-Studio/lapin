@@ -27,6 +27,10 @@ export const LT: Record<string, string> = {
   "Length of each part": "Kiekvienos dalies ilgis",
   "The distance must be above 0.": "Atstumas turi būti didesnis už 0.",
   "Every {0}.": "Kas {0}.",
+  // The running tool's menu and the furniture turn (in-app reports #262, #263).
+  "Switch to selection": "Pereiti prie žymėjimo",
+  "Rotate 90°": "Pasukti 90°",
+  "Turn it by 90° where it stands; hold Shift to turn it the other way": "Pasuka 90° vietoje; laikant Shift sukama į kitą pusę",
   // A scale bar's scale (in-app report #259, decision 2140).
   "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "Rodinyje mastelio liniuotė perima rodinio mastelį: pakeiskite rodinio mastelį ir liniuotė jį seks",
   "Drawn at": "Nubraižyta",
