@@ -64,6 +64,8 @@ public static class StairsModule
         r.Cutter(IfcClass.Ramp, StairBuilder.CutPriority, (_, _) => null);
         r.Service<IDeletion>(new StairDeletion());
         r.Service<ITransformFollowers>(new StairLinks());
+        // A stair a plan's range holds under its level draws its symbol, whole, as its own storey's plan does (forum topic 367, decision 2390).
+        r.Service<IPlanInView>(new StairInRange());
 
         var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         r.Catalog("stairDefaults", new JsonObject
@@ -587,5 +589,31 @@ sealed class StairDeletion : IDeletion
         foreach (var nook in UnderStairs.Of(ctx.Model, id).ToList()) ctx.Remove(nook.Id);
         ctx.Remove(id);
         return true;
+    }
+}
+
+/// <summary>
+/// A stair a plan's view range holds under the plan's own level (forum topic 367, ravk's post 5; decision 2390): its own storey's
+/// plan draws it from its marks (<see cref="StairMarks"/>, cut at the cut plane), a plan above it reaching down to it draws its
+/// symbol whole (no cut: all of it lies under this plan's cut), its treads, sides, landings, walking line with its arrow and
+/// railings' handrails,
+/// instead of its body seen from above. One that reaches the plan's level is its marks' still (DN), and every other plan's items
+/// stay as they are (the pick lines).
+/// </summary>
+sealed class StairInRange : IPlanInView
+{
+    public bool Handles(Entity e) => e.Class == IfcClass.Stair;
+
+    public IReadOnlyList<PlanItem> PlanIn(IModelView m, Entity view, Entity e, IReadOnlyList<PlanItem> items)
+    {
+        if (view.Str("kind") is not ("plan" or null) || view.Str("look") == "up" || SitePlans.Of(view) != null) return items;
+        if (m.Get(view.Str("storeyId") ?? "") is not { Class: IfcClass.BuildingStorey } storey || Spatial.StoreyOf(m, e.Id)?.Id == storey.Id) return items;
+        if (StairBuilder.Resolve(m, e) is not var (r, place, _)) return items;
+        if (place.Z0 + r.Height >= storey.Num("elevation") - 1e-3) return items;
+        var symbol = StairPlan.Of(r, null);
+        // Its railings' handrail lines, as its own plan draws them (forum topic 102), seen whole.
+        var rails = new[] { "left", "right" }.SelectMany(side => StairBuilder.RailingLines(m, e, side)).Where(l => l.Count >= 2)
+            .Select(l => new PlanItem("symbol", false, l.Select(x => x.P).ToArray()));
+        return [.. items, .. symbol.Lines.Concat(symbol.Walk).Select(l => new PlanItem("symbol", l.Closed, l.Points.Select(p => place.World(p)).ToArray())), .. rails];
     }
 }

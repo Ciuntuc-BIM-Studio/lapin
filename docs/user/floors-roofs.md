@@ -276,7 +276,7 @@ The plan then draws the roof as seen from above, whatever level it stands on: th
 
 ![A roof plan: the roof seen from above, a slope arrow with its pitch on each slope](shots/roof-plan.webp)
 
-The plan draws everything else its range reaches the same way, as a section draws what its range holds: a stair, furniture, walls or a box of the ground floor beside the roof are drawn as seen from above, and what the roof covers stays hidden under it. A **Bottom** set to **unlimited** reaches as deep as the **View depth**, so with both unlimited every level under the plan is drawn as seen, not faint.
+The plan draws everything else its range reaches the same way, as a section draws what its range holds: walls or a box of the ground floor beside the roof are drawn as seen from above, a stair, furniture, doors and windows by the same symbols as on their own level's plan, and what the roof covers stays hidden under it. A **Bottom** set to **unlimited** reaches as deep as the **View depth**, so with both unlimited every level under the plan is drawn as seen, not faint.
 
 **Slope tags instead of the arrows.** The arrows are drawn by the roof. To place, move, hide or delete them one by one, use slope tags: **Annotate → Tag by category…** with **Slopes** ticked puts a slope tag on each roof plane where its arrow was and turns this plan's arrows off; **Levels** adds a spot level on each roof's ridge (+5.15). A slope tag placed by hand (**Dimension**, Slope, on the roof plane) reads the plane's pitch too. **Roof slope arrows** in the plan's view settings turns the generated arrows off or back on. The gutters' fall arrows stay drawn by the roof.
 

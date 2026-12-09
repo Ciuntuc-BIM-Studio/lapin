@@ -635,6 +635,11 @@ public static class Views
             var fromAbove = lookingDown is { } ld && e.Class == IfcClass.Roof && PlanRoofs.SeenFromAbove(g, ld.Cut, ld.Bottom);
             var inRange = byRange && PlanReach.Holds(g, rangeBelow!.Value.Cut, rangeBelow.Value.Lowest);
             if (!shownHere && !fromAbove && !inRange) continue;
+            // An element of another storey the range holds whose class a plan draws by its symbol (forum topic 367, ravk's post 5;
+            // decision 2390): drawn as its own storey's plan draws it, by its symbol at the view's level of development (a stair's
+            // treads and walking line, a door's swing, a sofa's outline), seen from above and never cut, where nothing the plan sees
+            // lies over it; only one with no symbol draws by its body, seen from above.
+            var heldSymbol = inRange && !stored && Generator.SymbolicInPlan.Contains(e.Class) && g.Plan is { Count: > 0 };
             if (cutZ is { } cz && stored && Plan2d.Read(e) is { Count: > 0 } own)
             {
                 OwnPlan(e, g, own, cz, symbols, fills, texts);
@@ -675,7 +680,7 @@ public static class Views
                 // A roof seen from above: what lies on top (the covering, gutters, roof windows), drawn where seen; its framing
                 // under the covering is the roof framing plan's (docs/plan-roof-drawings.md, stage 2).
                 if (fromAbove && PlanRoofs.Framing(p.Key)) continue;
-                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan && (!p.CutInPlanWithLayers || style.Layers == "all") || fromAbove || inRange) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || inRange) && !stored || plan && p.CutInPlanWithLayers, Covers = p.CoversInPlan && building >= PlanDetail.Lod300 });
+                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan && (!p.CutInPlanWithLayers || style.Layers == "all") || fromAbove || inRange && !heldSymbol) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || inRange && !heldSymbol) && !stored || plan && p.CutInPlanWithLayers, Covers = p.CoversInPlan && building >= PlanDetail.Lod300 });
             }
             if (bySilhouette && silhouettes != null)
                 foreach (var sh in g.Silhouettes!)
@@ -690,9 +695,11 @@ public static class Views
             // A roof seen from above draws by its body, not its symbols; one of a storey the plan shows (StoreyDisplay) by its
             // symbols as one of its own storey does (its eaves overhead, its ridges and hips).
             var symbolsHere = fromAbove ? null : spanned ? span!.PlanOn(m, e, planStorey!) ?? g.Plan
-                : Spatial.StoreyOf(m, e.Id)?.Id is { } s && (s == storey || e.Class == IfcClass.Roof && shownHere) ? g.Plan : null;
-            if (symbolsHere != null && !spanned && atCut.FirstOrDefault(x => x.Handles(e)) is { } hook && hook.PlanAt(m, e, planCut) is { } cutHere) symbolsHere = cutHere;
+                : Spatial.StoreyOf(m, e.Id)?.Id is { } s && (s == storey || e.Class == IfcClass.Roof && shownHere) || heldSymbol ? g.Plan : null;
+            // Its own storey's cut height is not this plan's: its symbol as its own plan at the default cut draws it.
+            if (symbolsHere != null && !spanned && !heldSymbol && atCut.FirstOrDefault(x => x.Handles(e)) is { } hook && hook.PlanAt(m, e, planCut) is { } cutHere) symbolsHere = cutHere;
             if (symbolsHere != null && inView.Count > 0 && inView.FirstOrDefault(x => x.Handles(e)) is { } drawsIn) symbolsHere = drawsIn.PlanIn(m, view, e, symbolsHere);
+            double? heldTop = null;
             if (view.Str("kind") == "plan" && !stored && Generator.SymbolicInPlan.Contains(e.Class) && symbolsHere != null)
                 foreach (var item0 in symbolsHere)
                 {
@@ -707,7 +714,8 @@ public static class Views
                     // What the piece masks under it (forum topic 294), when the view's style says so: its outline, and its type's fill.
                     if (item.Kind == PlanMasks.Kind)
                     {
-                        if (masks != null && style.FurnitureMask && item.Points.Count >= 3)
+                        // What it masks is its own storey's floor; a plan seeing it from above masks nothing of its own with it.
+                        if (masks != null && !heldSymbol && style.FurnitureMask && item.Points.Count >= 3)
                         {
                             masks.Add([.. item.Points]);
                             if (item.Style?.Color is { } maskFill) fills.Add(new DFill([[.. item.Points]], e.Id, e.Class, maskFill));
@@ -724,16 +732,29 @@ public static class Views
                     if (SymbolFill(item, e) is { } sf) { fills.Add(sf); continue; }
                     var role = item.Kind switch { "symbol" or "contour" or "terrainEdge" => LineRole.Projection, "contourMajor" => LineRole.Cut, "heavy" => LineRole.Cut, "dashed" or "reach" => LineRole.Hidden, "overhead" or "ridge" or "hip" or "valley" or "break" => LineRole.Overhead, _ => null };
                     var symbolStyle = item.Mode != null ? item.Style ?? thin : item.Style;
-                    // Drawn by where it lies (an MEP run on the ceiling): over the cut as overhead, under the level as beyond, in its style for that.
-                    if (role != null && item.Heights is { } hz && reach is { } rz && (hz.Lo > rz.Cut + 1e-6 || hz.Hi < rz.Floor - 1e-6))
+                    // Held by the range under the plan's level: all of it lies under this plan's cut, seen from above; what its own plan
+                    // draws cut (a frame) or overhead (over its own storey's cut) is seen here.
+                    if (heldSymbol && role is LineRole.Cut or LineRole.Overhead) role = LineRole.Projection;
+                    // Drawn by where it lies (an MEP run on the ceiling): over the cut as overhead, under the level as beyond, in its style
+                    // for that; one the range holds under the level is beyond only under the range's bottom.
+                    (double Cut, double Floor)? rz0 = heldSymbol ? (rangeBelow!.Value.Cut, rangeBelow.Value.Lowest) : reach;
+                    if (role != null && item.Heights is { } hz && rz0 is { } rz && (hz.Lo > rz.Cut + 1e-6 || hz.Hi < rz.Floor - 1e-6))
                     {
                         role = hz.Lo > rz.Cut + 1e-6 ? LineRole.Overhead : LineRole.Beyond;
                         symbolStyle = item.AboveStyle ?? (symbolStyle == null ? null : symbolStyle with { Pattern = null });
                     }
-                    if (role != null) symbols.Add(new DrawSymbol(item.Points, item.Closed, e.Id, e.Class, role, symbolStyle));
+                    if (role != null) symbols.Add(new DrawSymbol(item.Points, item.Closed, e.Id, e.Class, role, symbolStyle) { Under = heldSymbol ? heldTop ??= Top(g) : null });
                 }
         }
         return (parts, symbols, fills, texts);
+
+        // The highest point of an element's body, for its symbol to hide under what lies over it.
+        static double Top(ElementGeometry g)
+        {
+            var top = double.NegativeInfinity;
+            foreach (var p in g.Parts) if (p.Bounds() is { } b) top = Math.Max(top, b.Max.Z);
+            return top;
+        }
 
         // The side of an element with drawn sides (decision 1022) an elevation or a section sees, laid in the view; null where its
         // body draws: a 3D or an element view, a side it has no strokes for, or a body the view's plane cuts.

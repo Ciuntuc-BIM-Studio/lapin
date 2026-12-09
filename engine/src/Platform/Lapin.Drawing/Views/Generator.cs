@@ -51,6 +51,13 @@ public sealed record DrawSymbol(IReadOnlyList<Vec2> Points, bool Closed, string 
 {
     /// <summary>A line in space (a steel member's axis at LOD 100, decision 405): drawn in every kind of view, mapped by its frame, where it lies within its depth.</summary>
     public IReadOnlyList<Vec3>? Points3 { get; init; }
+
+    /// <summary>
+    /// The top (world height) of an element a plan's range holds under its own level (forum topic 367, post 5): its symbol is
+    /// drawn only where nothing the plan sees lies over it higher up (a floor between, the lintel over a door), as its body
+    /// would be hidden there. Null: drawn whole, as an element of the plan's own storey is.
+    /// </summary>
+    public double? Under { get; init; }
 }
 
 /// <summary>
@@ -313,12 +320,20 @@ public static class Generator
                 }
             }
         if (plan && symbols != null)
+        {
+            var over = symbols.Where(s => s.Points3 == null && s.Under != null).Select(s => s.Under!.Value).DefaultIfEmpty(double.NaN).Min() is var lowest && double.IsFinite(lowest)
+                ? new Overlying(primary, v.Frame, lowest, Z) : null;
             foreach (var sym in symbols.Where(s => s.Points3 == null))
             {
                 var n = sym.Points.Count;
                 for (var i = 0; i + 1 < n + (sym.Closed ? 1 : 0); i++)
-                    lines.Add(new DLine(sym.Points[i], sym.Points[(i + 1) % n], sym.Role, sym.Element, sym.Class, Own: sym.Own));
+                {
+                    var l = new DLine(sym.Points[i], sym.Points[(i + 1) % n], sym.Role, sym.Element, sym.Class, Own: sym.Own);
+                    if (over == null || sym.Under is not { } under) lines.Add(l);
+                    else over.Clip(l, under, lines);
+                }
             }
+        }
         List<DFill>? fills = null;
         if (!plan && !v.CutOnly && silhouettes is { Count: > 0 }) DrawSilhouettes(silhouettes, v, lines, ref fills);
         return new ViewDrawing(cuts, lines, fills);
@@ -367,6 +382,75 @@ public static class Generator
                 if ((t1 - t0) * d.Length > 1e-6) o.Add(l with { A = l.A + d * t0, B = l.A + d * t1 });
         }
         return o;
+    }
+
+    /// <summary>
+    /// What lies over the symbols of elements a plan's range holds under its level (<see cref="DrawSymbol.Under"/>, forum topic
+    /// 367, post 5): the upward faces of the parts the plan sees, each at its lowest height, in a grid of cells. A symbol's line is
+    /// drawn where no face of another element lies wholly higher than its element's top: a closed body's upward faces cover just
+    /// what it covers seen from above, a slab's opening and a wall's door left open.
+    /// </summary>
+    sealed class Overlying
+    {
+        const double Cell = 2.0;
+        readonly List<(Vec2[][] Rings, Vec2 Min, Vec2 Max, double Z, string Element)> faces = [];
+        readonly Dictionary<(int, int), List<int>> grid = [];
+        readonly List<int> large = [];
+        readonly List<(double, double)> inside = [];
+        readonly HashSet<int> near = [];
+
+        public Overlying(IReadOnlyList<DrawPart> parts, ViewFrame frame, double lowest, Func<Solid, (double Min, double Max)> z)
+        {
+            foreach (var p in parts)
+            {
+                if (z(p.Solid).Max <= lowest + 1e-6) continue;
+                foreach (var f in p.Solid.Faces)
+                {
+                    if (f.Normal.Z < 1e-3 || f.Outer.Length < 3) continue;
+                    var low = double.PositiveInfinity;
+                    foreach (var i in f.Outer) low = Math.Min(low, p.Solid.Vertices[i].Z);
+                    if (low <= lowest + 1e-6) continue;
+                    var rings = new Vec2[1 + f.Holes.Length][];
+                    rings[0] = f.Outer.Select(i => frame.Map(p.Solid.Vertices[i])).ToArray();
+                    for (var h = 0; h < f.Holes.Length; h++) rings[h + 1] = f.Holes[h].Select(i => frame.Map(p.Solid.Vertices[i])).ToArray();
+                    var (min, max) = (new Vec2(rings[0].Min(q => q.X), rings[0].Min(q => q.Y)), new Vec2(rings[0].Max(q => q.X), rings[0].Max(q => q.Y)));
+                    var at = faces.Count;
+                    faces.Add((rings, min, max, low, p.Element));
+                    var (c0, c1) = (CellOf(min), CellOf(max));
+                    if ((long)(c1.X - c0.X + 1) * (c1.Y - c0.Y + 1) > 256) { large.Add(at); continue; }
+                    for (var x = c0.X; x <= c1.X; x++)
+                        for (var y = c0.Y; y <= c1.Y; y++)
+                            (grid.TryGetValue((x, y), out var list) ? list : grid[(x, y)] = []).Add(at);
+                }
+            }
+        }
+
+        static (int X, int Y) CellOf(Vec2 p) => ((int)Math.Floor(p.X / Cell), (int)Math.Floor(p.Y / Cell));
+
+        /// <summary>Adds to <paramref name="into"/> the pieces of <paramref name="l"/> nothing covers higher than <paramref name="under"/>.</summary>
+        public void Clip(DLine l, double under, List<DLine> into)
+        {
+            Vec2 lo = new(Math.Min(l.A.X, l.B.X), Math.Min(l.A.Y, l.B.Y)), hi = new(Math.Max(l.A.X, l.B.X), Math.Max(l.A.Y, l.B.Y));
+            near.Clear();
+            var (c0, c1) = (CellOf(lo), CellOf(hi));
+            if ((long)(c1.X - c0.X + 1) * (c1.Y - c0.Y + 1) > 4096) near.UnionWith(Enumerable.Range(0, faces.Count));
+            else
+                for (var x = c0.X; x <= c1.X; x++)
+                    for (var y = c0.Y; y <= c1.Y; y++)
+                        if (grid.TryGetValue((x, y), out var list)) near.UnionWith(list);
+            near.UnionWith(large);
+            inside.Clear();
+            foreach (var i in near)
+            {
+                var f = faces[i];
+                if (f.Z <= under + 1e-6 || f.Element == l.Element || hi.X < f.Min.X || lo.X > f.Max.X || hi.Y < f.Min.Y || lo.Y > f.Max.Y) continue;
+                Polygon2.InsideIntervals(f.Rings, l.A, l.B, 0, 1, inside);
+            }
+            if (inside.Count == 0) { into.Add(l); return; }
+            var d = l.B - l.A;
+            foreach (var (t0, t1) in Polygon2.Outside([.. inside]))
+                if ((t1 - t0) * d.Length > 1e-6) into.Add(l with { A = l.A + d * t0, B = l.A + d * t1 });
+        }
     }
 
     /// <summary>A segment clipped to x within <paramref name="x0"/>..<paramref name="x1"/>; false when nothing of it lies there.</summary>

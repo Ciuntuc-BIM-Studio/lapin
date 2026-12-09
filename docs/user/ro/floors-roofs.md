@@ -274,7 +274,7 @@ Planul desenează atunci acoperișul văzut de sus, pe orice nivel ar sta: contu
 
 ![Planul învelitorii: acoperișul văzut de sus, cu o săgeată și panta ei pe fiecare apă](shots/roof-plan.webp)
 
-Planul desenează la fel tot ce mai ajunge în domeniul lui, cum desenează o secțiune ce îi cuprinde domeniul: o scară, mobilier, pereți sau o cutie de la parter, alături de acoperiș, se desenează văzute de sus, iar ce acoperă acoperișul rămâne ascuns sub el. **Jos** pus pe **nelimitat** coboară cât **Adâncimea vederii**, așa că, cu amândouă nelimitate, fiecare nivel de sub plan se desenează văzut, nu estompat.
+Planul desenează la fel tot ce mai ajunge în domeniul lui, cum desenează o secțiune ce îi cuprinde domeniul: pereți sau o cutie de la parter, alături de acoperiș, se desenează văzute de sus, o scară, mobilierul, ușile și ferestrele prin aceleași simboluri ca pe planul propriului nivel, iar ce acoperă acoperișul rămâne ascuns sub el. **Jos** pus pe **nelimitat** coboară cât **Adâncimea vederii**, așa că, cu amândouă nelimitate, fiecare nivel de sub plan se desenează văzut, nu estompat.
 
 **Etichete de pantă în locul săgeților.** Săgețile sunt desenate de acoperiș. Ca să le pui, să le muți, să le ascunzi sau să le ștergi una câte una, folosește etichete de pantă: **Adnotare → Etichetare pe categorii…** cu **Pante** bifat pune o etichetă de pantă pe fiecare apă, unde îi era săgeata, și oprește săgețile acestui plan; **Niveluri** adaugă o cotă de nivel pe coama fiecărui acoperiș (+5.15). O etichetă de pantă pusă de mână (**Cote**, Pantă, pe apa acoperișului) citește și ea panta apei. **Săgețile pantelor acoperișului** din setările vederii planului oprește sau repornește săgețile generate. Săgețile pantelor jgheaburilor rămân desenate de acoperiș.
 
