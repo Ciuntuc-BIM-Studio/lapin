@@ -11174,6 +11174,11 @@ export const DA: Record<string, string> = {
   'Custom node': 'Egen node',
   'Node type from part': 'Nodetype fra del',
   'Remove port': 'Fjern port',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Træk: boksens bredde; linjerne ombrydes i den",
+  "Text formatting": "Tekstformatering",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Færdig: behold teksten (Ctrl/⌘+Enter, eller klik udenfor)",
+  "Cancel: drop the changes (Esc)": "Annuller: kassér ændringerne (Esc)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

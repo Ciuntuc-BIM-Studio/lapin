@@ -11140,6 +11140,11 @@ export const IT: Record<string, string> = {
   'Custom node': 'Nodo personalizzato',
   'Node type from part': 'Tipo di nodo da parte',
   'Remove port': 'Rimuovi porta',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Trascina: la larghezza del riquadro; le righe vanno a capo al suo interno",
+  "Text formatting": "Formattazione del testo",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Fatto: mantieni il testo (Ctrl/⌘+Invio, o clic fuori)",
+  "Cancel: drop the changes (Esc)": "Annulla: scarta le modifiche (Esc)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

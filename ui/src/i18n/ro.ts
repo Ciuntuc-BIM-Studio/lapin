@@ -11133,6 +11133,11 @@ export const RO: Record<string, string> = {
   'Custom node': 'Nod propriu',
   'Node type from part': 'Tip de nod dintr-o piesă',
   'Remove port': 'Scoate port',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Trageți: lățimea casetei; rândurile se încadrează în ea",
+  "Text formatting": "Formatare text",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Gata: păstrează textul (Ctrl/⌘+Enter sau clic în afară)",
+  "Cancel: drop the changes (Esc)": "Renunță: abandonează modificările (Esc)",
 };
 
 /** Phrases with a number or a name in them. */

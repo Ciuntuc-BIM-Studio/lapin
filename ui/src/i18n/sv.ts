@@ -17355,6 +17355,11 @@ export const SV: Record<string, string> = {
   'Custom node': 'Egen nod',
   'Node type from part': 'Nodtyp från del',
   'Remove port': 'Ta bort port',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Dra: rutans bredd; raderna bryts inom den",
+  "Text formatting": "Textformatering",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Klar: behåll texten (Ctrl/⌘+Enter eller klicka utanför)",
+  "Cancel: drop the changes (Esc)": "Avbryt: släng ändringarna (Esc)",
 };
 
 /** Phrases with a number or a name in them. */

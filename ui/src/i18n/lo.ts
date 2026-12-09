@@ -11233,6 +11233,11 @@ export const LO: Record<string, string> = {
   'Custom node': 'ໂນດກຳນົດເອງ',
   'Node type from part': 'ປະເພດໂນດຈາກຊິ້ນສ່ວນ',
   'Remove port': 'ລຶບພອດ',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "ລາກ: ຄວາມກວ້າງຂອງກ່ອງ; ແຖວຂໍ້ຄວາມຈະຕັດຂຶ້ນແຖວໃໝ່ໃນກ່ອງ",
+  "Text formatting": "ການຈັດຮູບແບບຂໍ້ຄວາມ",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "ແລ້ວ: ເກັບຂໍ້ຄວາມໄວ້ (Ctrl/⌘+Enter ຫຼື ຄລິກທາງນອກ)",
+  "Cancel: drop the changes (Esc)": "ຍົກເລີກ: ປະຖິ້ມການປ່ຽນແປງ (Esc)",
 };
 
 /** Phrases with a number or a name in them. */

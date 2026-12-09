@@ -11172,6 +11172,11 @@ export const ZH: Record<string, string> = {
   'Custom node': '自定义节点',
   'Node type from part': '由零件创建节点类型',
   'Remove port': '删除端口',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "拖动：框的宽度；文字在框内换行",
+  "Text formatting": "文字格式",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "完成：保留文字（Ctrl/⌘+Enter，或在外部单击）",
+  "Cancel: drop the changes (Esc)": "取消：放弃更改（Esc）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

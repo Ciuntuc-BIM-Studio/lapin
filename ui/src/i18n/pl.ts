@@ -11179,6 +11179,11 @@ export const PL: Record<string, string> = {
   'Custom node': 'Własny węzeł',
   'Node type from part': 'Typ węzła z części',
   'Remove port': 'Usuń port',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Przeciągnij: szerokość ramki; wiersze zawijają się w niej",
+  "Text formatting": "Formatowanie tekstu",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Gotowe: zachowaj tekst (Ctrl/⌘+Enter lub kliknięcie obok)",
+  "Cancel: drop the changes (Esc)": "Anuluj: odrzuć zmiany (Esc)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

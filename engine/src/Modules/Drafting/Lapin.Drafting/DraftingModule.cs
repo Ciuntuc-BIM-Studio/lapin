@@ -56,6 +56,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         r.Service<IDraftedGeometry>(new ShapeDraftedGeometry());
         r.Service<IDraftingImport>(new Cad.DraftingImport());
         Cad.DraftCommands.Register(r);
+        // Texts edited in place on the drawing, their box dragged by its sides (forum topic 409).
+        Texts.Register(r);
         Cad.DxfImport.Register(r);
         Cad.Underlays3d.Register(r);
         // Pictures and PDFs to trace over (decision 371).
@@ -707,7 +709,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             if ((string?)a["align"] is { } al) attrs["align"] = Texts.Alignments.Contains(al) ? al : throw new CommandException($"An alignment is one of {string.Join(", ", Texts.Alignments)}.");
             // A leader note (decision 620): the arrow's point, then any bends, to the text.
             if (a["leader"] is JsonArray la && la.Count > 0) attrs["leader"] = new JsonArray([.. la.Select(x => (JsonNode)J(P(x)))]);
-            var t = new Entity(ctx.NewId(), IfcClass.Annotation, body.Length > 24 ? body[..24] + "…" : body, attrs, "TEXT");
+            var t = new Entity(ctx.NewId(), IfcClass.Annotation, Texts.NameOf(body), attrs, "TEXT");
             ctx.Add(t);
             return new JsonObject { ["id"] = t.Id };
         });

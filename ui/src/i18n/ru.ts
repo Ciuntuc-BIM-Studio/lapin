@@ -17333,6 +17333,11 @@ export const RU: Record<string, string> = {
   'Custom node': 'Свой узел',
   'Node type from part': 'Тип узла из детали',
   'Remove port': 'Удалить порт',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Перетащите: ширина рамки; строки переносятся внутри неё",
+  "Text formatting": "Форматирование текста",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Готово: сохранить текст (Ctrl/⌘+Enter или щелчок снаружи)",
+  "Cancel: drop the changes (Esc)": "Отмена: отбросить изменения (Esc)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

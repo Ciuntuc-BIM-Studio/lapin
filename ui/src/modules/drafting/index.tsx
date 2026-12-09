@@ -3,7 +3,7 @@
 import { hatchOriginGrip } from './draftHatch';
 import { withEdgeVisibility } from './draftEdges';
 import { promptText } from '../../shell/prompts';
-import { askText } from '../../shell/AskBox';
+import { askInPlace, type InPlaceResult } from '../../viewport/inPlaceText/store';
 import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, PencilLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage, SquaresUnite, SquaresSubtract, SquaresIntersect, Combine, MoveDiagonal2, GitCommitHorizontal } from 'lucide-react';
 import { openTempDimProperties } from '../../viewport/tempDimProps';
 import { AngleIcon, ArcLengthIcon, DiameterIcon, DimensionIcon, EllipseIcon, GridAxisIcon, LevelIcon, OrdinateIcon, RadiusIcon, SlopeIcon } from '../../icons';
@@ -77,13 +77,15 @@ const dimension: ToolDef = { id: 'drafting.dimension', label: 'Dimension', icon:
 let similarTextStyle: string | null = null;
 useUi.subscribe((st, prev) => { if (st.tool !== prev.tool && st.tool !== 'drafting.text' && st.tool !== 'drafting.textBox') similarTextStyle = null; });
 const textStyleArg = () => (similarTextStyle ? { textStyle: similarTextStyle } : {});
+/** What a new text is typed as, on the drawing where it goes (forum topic 409): its words, their formatting, its box's width if dragged. */
+const typedText = (r: InPlaceResult) => ({ text: r.text.trim(), ...(r.rich ? { rich: r.rich } : {}), ...(r.width ? { width: r.width } : {}) });
 const text: ToolDef = {
   id: 'drafting.text', label: 'Text', icon: Type, shortcut: 'TX',
   gesture: { kind: 'point' },
   complete: async ({ points: [p], rotation }, ctx) => {
-    const body = await askText('Text', 'What it says');
     const angle = rotation ? -rotation : 0;
-    if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at: [p.x, p.y], text: body.trim(), ...(angle ? { angle } : {}), ...textStyleArg() });
+    const typed = await askInPlace({ viewId: ctx.viewId, at: p, angle, ...textStyleArg() });
+    if (typed?.text.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at: [p.x, p.y], ...(angle ? { angle } : {}), ...textStyleArg(), ...typedText(typed) });
   },
 };
 const textBox: ToolDef = {
@@ -92,10 +94,10 @@ const textBox: ToolDef = {
   complete: async ({ points: [a, b], rotation }, ctx) => {
     const width = Math.abs(b.x - a.x);
     if (width < 1e-3) return;
-    const body = await askText('Text', 'What it says');
     const angle = rotation ? -rotation : 0;
-    const at = [Math.min(a.x, b.x), Math.max(a.y, b.y)];
-    if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at, width, text: body.trim(), ...(angle ? { angle } : {}), ...textStyleArg() });
+    const at = { x: Math.min(a.x, b.x), y: Math.max(a.y, b.y) };
+    const typed = await askInPlace({ viewId: ctx.viewId, at, width, angle, ...textStyleArg() });
+    if (typed?.text.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at: [at.x, at.y], width, ...(angle ? { angle } : {}), ...textStyleArg(), ...typedText(typed) });
   },
 };
 /** A grid axis: its two ends; it takes the next label of its direction. Its bar: the whole grid's dialog and the axis types (report #68). */
@@ -1089,7 +1091,23 @@ function leaderGrips(node: NodeDto): Grip[] {
   });
 }
 
-const annotationGrips = (node: NodeDto, view?: GripView): Grip[] => [...draftGrips(node), ...originGrips(node), ...leaderGrips(node), ...dimensionGrips(node, view), ...tagGrips(node, view), ...tableGrips(node, view), ...keyGrips(node, view)];
+/**
+ * A text's box (forum topic 409): a grip in the middle of each side, from where the engine drew it (its mark's `textBox`);
+ * dragged, that side goes there and the lines wrap at the new width, the other side kept (`drafting.setTextWidth`, one step).
+ */
+function textBoxGrips(node: NodeDto, view?: GripView): Grip[] {
+  if (node.props.predefinedType !== 'TEXT' || !node.editable) return [];
+  const b = view?.mark?.data?.textBox as { left?: number[]; right?: number[] } | undefined;
+  if (!b?.left || !b.right) return [];
+  const viewId = typeof node.props.viewId === 'string' ? node.props.viewId : undefined;
+  return (['left', 'right'] as const).map((side) => ({
+    key: `box-${side}`, kind: 'edgeMid' as const, at: { x: b[side]![0], y: b[side]![1] }, view: viewId,
+    title: 'Drag: the box\'s width; its lines wrap in it',
+    step: (to: Vec2) => ({ command: 'drafting.setTextWidth', args: { id: node.id, side, to: [to.x, to.y] } }),
+  }));
+}
+
+const annotationGrips = (node: NodeDto, view?: GripView): Grip[] => [...draftGrips(node), ...originGrips(node), ...leaderGrips(node), ...textBoxGrips(node, view), ...dimensionGrips(node, view), ...tagGrips(node, view), ...tableGrips(node, view), ...keyGrips(node, view)];
 
 /** A grid's axes: each axis's ends and middle (keys "<tag>:start"…), shown when that axis is selected (grid#tag). */
 function gridGrips(node: NodeDto): Grip[] {

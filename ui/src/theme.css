@@ -4052,3 +4052,18 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .sel-card.scan-card .scan-band { gap: 6px; line-height: 1.1; }
 .sel-card.scan-card .scan-swatch { width: 18px; height: 10px; border-radius: 2px; flex: none; }
 .scan-section .row { gap: 6px; margin-top: 4px; }
+/* A text edited on the drawing (forum topic 409): over the text at its size, the paper's white behind it, a dashed box, its sides' handles; its toolbar above. */
+.inplace-text { position: absolute; z-index: 4; box-sizing: content-box; min-width: 1em; background: rgba(255, 255, 255, 0.94); outline: 1px dashed var(--accent, #2563eb); outline-offset: 2px; cursor: text; }
+.inplace-text.natural { width: max-content; }
+.inplace-text.natural .inplace-text-body p { white-space: pre; }
+.inplace-text-body { outline: none; min-height: 1em; white-space: pre-wrap; overflow-wrap: break-word; }
+.inplace-text-body p { margin: 0; min-height: 1em; }
+.inplace-text-body ul, .inplace-text-body ol { margin: 0; padding-left: 1.4em; }
+.inplace-text-side { position: absolute; top: 50%; width: 8px; height: 16px; margin-top: -8px; background: var(--raised, #fff); border: 1px solid var(--accent, #2563eb); border-radius: 2px; cursor: ew-resize; }
+.inplace-text-side.left { left: -7px; }
+.inplace-text-side.right { right: -7px; }
+.inplace-text-bar { position: absolute; left: -3px; bottom: calc(100% + 6px); display: flex; flex-wrap: nowrap; align-items: center; gap: 1px; padding: 2px; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); font: 12px/1 var(--sans, system-ui); font-weight: 400; font-style: normal; color: var(--ink); white-space: nowrap; text-align: left; cursor: default; }
+.inplace-text-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 4px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.inplace-text-btn:hover { background: var(--hover, rgba(0, 0, 0, 0.06)); }
+.inplace-text-btn.on { background: var(--accent-soft, rgba(37, 99, 235, 0.15)); border-color: var(--accent, #2563eb); }
+.inplace-text-sep { width: 1px; height: 18px; margin: 0 3px; background: var(--rule-strong); }

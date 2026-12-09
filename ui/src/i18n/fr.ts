@@ -11141,6 +11141,11 @@ export const FR: Record<string, string> = {
   'Custom node': 'Nœud personnalisé',
   'Node type from part': 'Type de nœud à partir d\'une pièce',
   'Remove port': 'Retirer le port',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Glisser : la largeur du cadre ; ses lignes s'y ajustent",
+  "Text formatting": "Mise en forme du texte",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Terminé : garder le texte (Ctrl/⌘+Entrée, ou clic à l'extérieur)",
+  "Cancel: drop the changes (Esc)": "Annuler : abandonner les modifications (Échap)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

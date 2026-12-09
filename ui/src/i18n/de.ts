@@ -11137,6 +11137,11 @@ export const DE: Record<string, string> = {
   'Custom node': 'Eigener Knoten',
   'Node type from part': 'Knotentyp aus Bauteil',
   'Remove port': 'Anschluss entfernen',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Ziehen: die Breite des Kastens; die Zeilen brechen darin um",
+  "Text formatting": "Textformatierung",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Fertig: Text übernehmen (Ctrl/⌘+Enter oder außerhalb klicken)",
+  "Cancel: drop the changes (Esc)": "Abbrechen: Änderungen verwerfen (Esc)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

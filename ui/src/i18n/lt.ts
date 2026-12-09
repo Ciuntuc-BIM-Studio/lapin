@@ -17323,6 +17323,11 @@ export const LT: Record<string, string> = {
   'Custom node': 'Savas mazgas',
   'Node type from part': 'Mazgo tipas iš detalės',
   'Remove port': 'Pašalinti jungtį',
+  // The in-place text editor (forum topic 409).
+  "Drag: the box's width; its lines wrap in it": "Vilkite: langelio plotis; eilutės jame laužomos",
+  "Text formatting": "Teksto formatavimas",
+  "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Atlikta: išsaugoti tekstą (Ctrl/⌘+Enter arba spustelėkite šalia)",
+  "Cancel: drop the changes (Esc)": "Atšaukti: atmesti pakeitimus (Esc)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -16,7 +16,7 @@ import { useCad } from '../viewport/cad/session';
 /** Esc read once for every pane's HUD, before the views' own (capture), so a drilled selection steps up instead of being let go. */
 let listening = 0;
 const onKey = (e: KeyboardEvent) => {
-  if (e.key !== 'Escape' || (e.target as HTMLElement)?.closest?.('input, select, textarea')) return;
+  if (e.key !== 'Escape' || (e.target as HTMLElement)?.closest?.('input, select, textarea, [contenteditable="true"]')) return;
   if (useUi.getState().tool || useUi.getState().dialog || useCad.getState().step) return;
   if (drillEscape()) { e.preventDefault(); e.stopImmediatePropagation(); }
 };
