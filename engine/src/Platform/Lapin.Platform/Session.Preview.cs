@@ -107,6 +107,7 @@ public sealed partial class Session
         }
 
         public string? Title => new QueryContext(s).Title;
+        public string? ProjectPath => s.Path;
         public ClassDescriptor? Describe(string ifcClass) => s._catalog.Class(ifcClass);
         public IReadOnlyList<QuantitySet> Quantities(string id) => Touched(id) ? [] : s.Quantities(id);
         public CancellationToken Cancellation => s.Cancellation;

@@ -1113,7 +1113,7 @@ public static class Views
         // What the drawing shows of its materials (forum topic 255): its cuts', and on a section or an elevation the faces it sees.
         // A 3D view's too (decision 1197), for its material tags: its faces as it sees them (a perspective's mapped).
         var seenSurfaces = (faced && spec.Kind != "plan") || (spec.Kind == "3d" && laid == null) ? new SeenSurfaces(drawing, scenes, drawnParts, view.Id) : SeenSurfaces.CutsOnly(drawing, view.Id);
-        var ctx = new ViewContext(marked, view, spec.Kind, spec.Frame, scale, DraftingResources.Book(m), drawing, q.Geometry) { Services = q.Services, Query = ReferenceEquals(marked, m) ? q : new OverlayQuery(q, marked), Seen = seenSurfaces };
+        var ctx = new ViewContext(marked, view, spec.Kind, spec.Frame, scale, DraftingResources.Book(m), drawing, q.Geometry) { Services = q.Services, Query = ReferenceEquals(marked, m) ? q : new OverlayQuery(q, marked), Seen = seenSurfaces, Print = print };
         // A sheet's paper (decision 620): only what is drawn on it, none of the views' own marks.
         var paper = spec.Kind == PaperViews.Kind;
         // A 3D view's drawing has none of the views' marks (grids, levels, markers): its drawing's frame need not be the model's (a

@@ -145,7 +145,7 @@ public static class Underlays3d
         HexColor.TryParseCss(css, out var r, out var g, out var b) ? ((byte)r, (byte)g, (byte)b) : ((byte)128, (byte)128, (byte)128);
 
     /// <summary>Every DXF drawing shown in 3D, in batches (see the class); <paramref name="viewId"/> only that view's.</summary>
-    public static JsonArray Batches(IModelView m, IServices services, string? viewId = null)
+    public static JsonArray Batches(IModelView m, IServices services, string? viewId = null, string? projectPath = null)
     {
         var layers = Drafts.Layers(m).ToDictionary(l => l.Name);
         var imports = Imports(m);
@@ -202,6 +202,21 @@ public static class Underlays3d
                 for (var i = 0; i + 1 < run.Count; i++) batch.Segment(plane.World(run[i]), plane.World(run[i + 1]), color);
             if (loops.Count > 0) Fill(batch, loops, color);
         }
+        // A linked DXF (DxfXrefs) on its level's plan, when its 3D is on: its lines, from the file read once.
+        foreach (var link in DxfXrefs.All(m))
+        {
+            if (link.Str("storeyId") is not { } sid) continue;
+            var plan = StoreyPlans.Of(m, sid) ?? Views.Find(m, StoreyPlans.Prefix + sid);
+            if (plan == null || (viewId != null && plan.Id != viewId)) continue;
+            if (!planes.TryGetValue(plan.Id, out var vp)) planes[plan.Id] = vp = ViewPlanes.Of(m, services, plan);
+            if (vp == null) continue;
+            foreach (var (a, b, css, layerName) in DxfXrefs.Segments3d(m, link, projectPath))
+            {
+                var key = (plan.Id, 0, (string?)link.Id, layerName);
+                if (!batches.TryGetValue(key, out var batch)) batches[key] = batch = new Batch(plan.Id, sid, link.Id, layerName, vp[0]);
+                batch.Segment(batch.Plane.World(a), batch.Plane.World(b), Rgb(css));
+            }
+        }
         return new JsonArray(batches.Values.Select(b => (JsonNode)b.ToJson()).ToArray());
     }
 
@@ -255,7 +270,7 @@ public static class Underlays3d
     public static void Register(IModuleRegistry r)
     {
         // The DXF drawings shown in 3D, in batches (a view's only, with viewId).
-        r.Query("underlays3d", (q, a) => Batches(q.Model, q.Services, (string?)a["viewId"]));
+        r.Query("underlays3d", (q, a) => Batches(q.Model, q.Services, (string?)a["viewId"], q.ProjectPath));
 
         // The DXF imports the project recorded (Properties of a shape from one shows its file and its 3D switch).
         r.Query("dxfImports", (q, _) => Imports(q.Model).DeepClone());

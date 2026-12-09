@@ -59,6 +59,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         // Texts edited in place on the drawing, their box dragged by its sides (forum topic 409).
         Texts.Register(r);
         Cad.DxfImport.Register(r);
+        // Linked DXFs (forum topic 434): read-only, kept outside the model, drawn by the plan from tiles, printed on sheets.
+        Cad.DxfXrefs.Register(r);
+        r.Service<IViewAnnotations>(new Cad.DxfXrefs.PrintMarks());
         Cad.Underlays3d.Register(r);
         // Pictures and PDFs to trace over (decision 371).
         Cad.ViewImages.Register(r);

@@ -1587,6 +1587,7 @@ public sealed partial class Session
         public ElementGeometry? FineGeometry(string entityId) => s.FineGeometry(entityId);
         public ElementGeometry? MaquetteGeometry(string entityId) => s.MaquetteGeometry(entityId);
         public string? Title => s.Path is { Length: > 0 } p ? System.IO.Path.GetFileNameWithoutExtension(p.Replace('\\', '/').Split('/')[^1]) : null;
+        public string? ProjectPath => s.Path;
         public IReadOnlyList<string> DependentsOf(string id) => s.DependentsOf(id);
         public IReadOnlyList<string> DependenciesOf(string id) => s.DependenciesOf(id);
         public IReadOnlyList<QuantitySet> Quantities(string id) => s.Quantities(id);

@@ -1660,6 +1660,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             {
                 // A link read again from its file (the desktop: a link made from a path): what it held goes, what the file holds now comes in its place.
                 var link = Links.Require(session.Model, (string?)p["id"]);
+                // A linked DXF (drafting's xref) holds nothing in the model: its file is read again, nothing is edited.
+                if (link.Str("kind") == "xref") return (session.Query("drafting.xrefReload", new JsonObject { ["id"] = link.Id }), null);
                 // A linked project: read again, or placed anew (x, y, rotation); from its file, or from the bytes given (a browser keeps no path).
                 if (link.Str("kind") == HotLinks.Kind && (p["data"] != null || p["x"] != null || p["y"] != null || p["rotation"] != null || p["mirror"] != null || p["z"] != null || p["elevation"] != null))
                 {

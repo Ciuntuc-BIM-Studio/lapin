@@ -21,6 +21,9 @@ public sealed record ViewContext(IModelView Model, Entity View, string Kind, Vie
     /// <summary>What the drawing shows of its materials (the one seen at a point: a material key tag's); null when a caller has none.</summary>
     public SeenSurfaces? Seen { get; init; }
 
+    /// <summary>Whether the drawing is made to print (a sheet, its PDF): what is drawn on the screen only stays off it, what prints only goes on.</summary>
+    public bool Print { get; init; }
+
     /// <summary>
     /// Whether something stands between the eye and <paramref name="point"/>: a face of
     /// another element, turned to the eye, nearer, with the point inside its outline.

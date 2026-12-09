@@ -120,6 +120,8 @@ public static class Links
         r.Command("link.convert", "Convert link to native", (ctx, a) =>
         {
             var link = Require(ctx.Model, (string?)a["id"]);
+            // A linked DXF brought nothing into the model to keep: it is imported instead (drafting.importXref).
+            if (link.Str("kind") == "xref") throw new CommandException("A linked DXF holds nothing in the model to keep: import it (Import it now in Manage → Links) to make it the project's drafting.");
             var n = 0;
             foreach (var e in ElementsOf(ctx.Model, link.Id).ToList())
             {

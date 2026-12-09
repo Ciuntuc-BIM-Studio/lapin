@@ -144,6 +144,10 @@ public static class DxfImport
         return Walk(doc, doc.Entities, root, null, null, stack);
     }
 
+    /// <summary>A block's entities as the drawing shows them in <paramref name="frame"/>, on the layer and in the colour of what inserts them.</summary>
+    public static IEnumerable<Placed> Walk(DxfDocument doc, List<DxfEntity> entities, Affine frame, string? blockLayer, string? blockColor) =>
+        Walk(doc, entities, frame, blockLayer, blockColor, new Stack<string>());
+
     /// <summary>
     /// The most entities a file's blocks may unfold into (forum topic 217): blocks inserting blocks, or an array
     /// insert (MINSERT) of thousands of rows and columns, multiply what the file holds, and an exponential nest
@@ -1181,7 +1185,7 @@ public static class DxfImport
     }
 
     /// <summary>A DXF ELLIPSE as an ellipse: its centre, major axis, ratio, and its start and end parameters (a whole one: none).</summary>
-    static Ellipse EllipseOf(DxfEllipse el)
+    internal static Ellipse EllipseOf(DxfEllipse el)
     {
         var sweep = el.End - el.Start;
         var whole = Math.Abs(sweep) < 1e-9 || Math.Abs(Math.Abs(sweep) - 2 * Math.PI) < 1e-9;
