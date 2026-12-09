@@ -1070,6 +1070,8 @@ public sealed partial class Session
         var boxes = new List<(Vec3 Min, Vec3 Max)>();
         // What cuts provision openings (MEP runs, decision 296): the cells of where it was and is, whose hosts are built again after it.
         var cells = new HashSet<string>();
+        // The level bands of the same elements (NearReads.Levels): read by what looks at a class across a height (a storey's free space).
+        var levels = new HashSet<string>();
         var runBoxes = new List<(Vec3 Min, Vec3 Max)>();
         var anyCell = false;
         Dictionary<string, string>? goneClass = null;
@@ -1107,33 +1109,41 @@ public sealed partial class Session
                 if (cls == null) continue;
                 // What reads this class only near it (NearReads, the same second round as a run's hosts).
                 var near = HasReaders(NearReads.Any(cls));
+                // What reads this class across a height (a storey's free space, NearReads.AtLevel): its level bands, the same round.
+                var level = HasReaders(NearReads.AnyLevel(cls));
                 var cuts = _catalog.CutsByProvisions(cls);
-                if (!near && !cuts) continue;
+                if (!near && !level && !cuts) continue;
                 var (before, after) = (was.GetValueOrDefault(id), built?.Bounds);
                 if (before == null && after == null)
                 {
                     if (cuts) cells.Add(Coordination.ProvisionCells.Any);
                     if (near) cells.Add(NearReads.Any(cls));
+                    if (level) levels.Add(NearReads.AnyLevel(cls));
                     anyCell = true;
                 }
                 foreach (var b in new[] { before, after }.OfType<(Vec3 Min, Vec3 Max)>())
                 {
                     if (cuts) cells.UnionWith(Coordination.ProvisionCells.Of(b));
                     if (near) cells.UnionWith(NearReads.Cells(cls, b));
-                    runBoxes.Add(b);
+                    // An element's level bands only when its box moved: one built again as it stood (a wall beside one moved, on
+                    // every storey above it) crosses the same levels, and a reader that took it read it, and what made it, itself.
+                    if (level && before != after) levels.UnionWith(NearReads.Levels(cls, b));
+                    if (cuts || near) runBoxes.Add(b);
                 }
             }
         }
         Rebuild(rebuild);
         // The hosts round the runs rebuilt (where they were and are), built again with their provision openings; only those.
-        if (cells.Count > 0)
+        if (cells.Count > 0 || levels.Count > 0)
         {
             var done = rebuild.ToHashSet();
             // The cells find them; their boxes say which the run reaches (a host beside it in the same cell is left alone).
             const double reach = Coordination.ProvisionCells.Margin;
             bool Reached(string id) => anyCell || !_built.TryGetValue(id, out var b) || b.Bounds is not { } hb
                 || runBoxes.Any(rb => Overlaps(hb, (rb.Min - new Vec3(reach, reach, reach), rb.Max + new Vec3(reach, reach, reach))));
-            var hosts = cells.SelectMany(ReadersOf).Where(id => !done.Contains(id)).Distinct().Where(Reached).ToList();
+            var hosts = cells.SelectMany(ReadersOf).Where(id => !done.Contains(id)).Distinct().Where(Reached)
+                // A level's readers whatever their boxes: a wall that comes to close round a room's point may lie away from the room's last outline.
+                .Concat(levels.SelectMany(ReadersOf).Where(id => !done.Contains(id))).Distinct().ToList();
             if (hosts.Count > 0) { Rebuild(hosts); rebuild = [.. rebuild, .. hosts]; }
         }
         var grid = new BoxGrid(_built);

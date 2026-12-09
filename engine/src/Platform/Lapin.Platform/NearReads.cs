@@ -56,6 +56,46 @@ public static class NearReads
         foreach (var k in Cells(ifcClass, box)) tv.Read.Add(k);
         return tv.Inner.OfClass(ifcClass);
     }
+
+    /// <summary>The height of a level band (m): what a build looking at the elements across a level reads.</summary>
+    public const double LevelSize = 1;
+
+    const string LevelPrefix = "nearz:";
+
+    /// <summary>The band a height lies in.</summary>
+    public static string Level(string ifcClass, double z) => $"{LevelPrefix}{ifcClass}:{(long)Math.Floor(z / LevelSize)}";
+
+    /// <summary>The key every reader of the class across a level notes: touched when an element's place is not known (no body), or too tall for bands.</summary>
+    public static string AnyLevel(string ifcClass) => $"{LevelPrefix}{ifcClass}:*";
+
+    /// <summary>
+    /// The level bands a box spans, as the session touches them for an element built again where it was and is: from the band of its
+    /// bottom to the one its top reaches into (a box ending on a band's edge is not in the band above), so any height strictly within
+    /// the box lies in one of them; <see cref="AnyLevel"/> alone for one too tall or not finite.
+    /// </summary>
+    public static IEnumerable<string> Levels(string ifcClass, (Vec3 Min, Vec3 Max) b)
+    {
+        var z0 = Math.Floor(b.Min.Z / LevelSize);
+        var z1 = Math.Max(z0, Math.Ceiling(b.Max.Z / LevelSize) - 1);
+        if (!double.IsFinite(z0 + z1) || z1 - z0 + 1 > MaxCells) { yield return AnyLevel(ifcClass); yield break; }
+        for (var z = (long)z0; z <= (long)z1; z++) yield return $"{LevelPrefix}{ifcClass}:{z}";
+    }
+
+    /// <summary>
+    /// The class's elements for a build looking at those standing across height <paramref name="z"/> (a storey's free space, which
+    /// rooms are found in; in-app report #265): every one of them, unnoted, for the caller to keep those its own test says cross it
+    /// and read them through <paramref name="m"/> (<c>m.Get</c>). It notes the level's band and <see cref="AnyLevel"/>, so an element that
+    /// comes to cross the level, or leaves it, builds the reader again (the session's second round), and one on another storey does
+    /// not. A band has no stamp, as a cell has none: such a build is made again on an undo rather than found. Outside a build it is
+    /// simply the class.
+    /// </summary>
+    public static IEnumerable<Entity> AtLevel(IModelView m, string ifcClass, double z)
+    {
+        if (m is not TrackingView tv) return m.OfClass(ifcClass);
+        tv.Read.Add(AnyLevel(ifcClass));
+        tv.Read.Add(Level(ifcClass, z));
+        return tv.Inner.OfClass(ifcClass);
+    }
 }
 
 /// <summary>

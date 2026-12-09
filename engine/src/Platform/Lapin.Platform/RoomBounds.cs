@@ -46,10 +46,24 @@ public static class RoomBounds
         var areas = new List<IReadOnlyList<IReadOnlyList<Vec2>>>();
         var own = services.All<IRoomBoundary>();
         var booleans = services.Get<ISolidBooleans>();
+        // In a build, the elements are first looked at past the view, and only those across the plane read through it: a storey's
+        // rooms read their own storey's walls, not every wall of the building, so an edit on one storey no longer builds every
+        // room of the others again (a 28-storey tower: 1,447 rooms for a wall moved, in-app report #265). What comes to cross the
+        // plane, or leaves it, is built again where it was and is, which touches the level read (NearReads.AtLevel).
+        var inner = (m as TrackingView)?.Inner;
         if (cutters != null)
             foreach (var cls in Bounding)
-                foreach (var e in m.OfClass(cls))
+                foreach (var found in NearReads.AtLevel(m, cls, z))
                 {
+                    var e = found;
+                    if (inner != null)
+                    {
+                        Solid? probe;
+                        try { probe = cutters.EnvelopeOf(found, inner); }
+                        catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { continue; }
+                        if (probe == null || Measure.Bounds(probe) is not { } pb || pb.Min.Z >= z || pb.Max.Z <= z || m.Get(found.Id) is not { } read) continue;
+                        e = read;
+                    }
                     Solid? env;
                     try { env = cutters.EnvelopeOf(e, m); }
                     catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { continue; }

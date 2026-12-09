@@ -78,7 +78,7 @@ public sealed class LargeModelReadsTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void A_wall_moved_still_builds_again_the_rooms_that_read_it_through_their_storeys_free_space_and_an_undo_finds_them_again()
+    public void A_wall_moved_still_builds_again_the_rooms_that_read_it_through_their_storeys_free_space_and_an_undo_touches_its_storey_only()
     {
         var (f, rooms, walls) = Tower(2, 3);
         // Kept for undo from the first entity (a test-sized model), as a large model keeps them.
@@ -93,13 +93,55 @@ public sealed class LargeModelReadsTests(ITestOutputHelper output)
         Assert.Equal(2.8 * 3.8, Area(f, rooms[1]), 6);
         // The storey above is not touched by its rooms' areas.
         Assert.Equal(3.8 * 3.8, Area(f, rooms[3]), 6);
+        var above = rooms.Skip(3).ToDictionary(r => r, r => f.Session.Geometry(r));
         var made = f.Session.BuildsMade;
         f.Session.Undo();
         Assert.Equal(3.8 * 3.8, Area(f, rooms[0]), 6);
         Assert.Equal(3.8 * 3.8, Area(f, rooms[1]), 6);
-        // The rooms' earlier builds are taken back (their stamps, their storey's shared reads included, hold again): nothing of
-        // the ground floor's rooms is built anew.
-        Assert.True(f.Session.BuildsMade - made < rooms.Count / 2, $"{f.Session.BuildsMade - made} builds made by the undo");
+        // A storey's free space reads the level its rooms are found at (NearReads.AtLevel, in-app report #265), which has no stamp:
+        // the ground floor's rooms are built again by the undo rather than found, its walls' earlier builds are still found, and
+        // nothing of the storey above is touched.
+        foreach (var (r, g) in above) Assert.Same(g, f.Session.Geometry(r));
+        Assert.True(f.Session.BuildsMade - made <= rooms.Count / 2 + 1, $"{f.Session.BuildsMade - made} builds made by the undo");
+    }
+
+    /// <summary>
+    /// A storey's free space reads the walls across its plane only (in-app report #265): a wall moved on one storey builds again
+    /// that storey's rooms, not every room of the building (a 28-storey tower built 1,447 rooms again for one wall moved), and a
+    /// wall that comes to cross another storey's plane (drawn taller than its storey) still builds that storey's rooms again.
+    /// </summary>
+    [Fact]
+    public void A_wall_moved_on_one_storey_leaves_the_rooms_of_the_others_as_built_and_one_reaching_up_into_a_storey_still_changes_its_rooms()
+    {
+        var (f, rooms, walls) = Tower(3, 3);
+        var ground = Spatial.StoreyOf(f.Model, rooms[0])!.Id;
+        var cross = walls.First(w => Spatial.StoreyOf(f.Model, w)?.Id == ground && Walls.Start(f.Model.Get(w)!).X is > 3.9 and < 4.1 && Walls.End(f.Model.Get(w)!).X is > 3.9 and < 4.1);
+        Assert.Contains(rooms[0], f.Session.DependentsOf(cross));
+        Assert.DoesNotContain(rooms[3], f.Session.DependentsOf(cross));
+        var above = rooms.Skip(3).ToDictionary(r => r, r => f.Session.Geometry(r));
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(cross), ["op"] = "move", ["by"] = new JsonArray(1, 0) });
+        Assert.Equal(4.8 * 3.8, Area(f, rooms[0]), 6);
+        Assert.Equal(2.8 * 3.8, Area(f, rooms[1]), 6);
+        // The rooms of the storeys above are the same builds: nothing they read changed.
+        foreach (var (r, g) in above) Assert.Same(g, f.Session.Geometry(r));
+        f.Session.Undo();
+        Assert.Equal(3.8 * 3.8, Area(f, rooms[0]), 6);
+
+        // A wall on the ground floor 5 m tall, across the first room: it splits that room and the one over it (the storey above's
+        // rooms are found 1.2 m over its level, 4.2 m up), not the one on the second storey (7.2 m up).
+        var tall = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = ground, ["x1"] = 2, ["y1"] = 0, ["x2"] = 2, ["y2"] = 4, ["height"] = 5.0 })!["id"]!;
+        Assert.Equal(1.8 * 3.8, Area(f, rooms[0]), 6);
+        Assert.Equal(1.8 * 3.8, Area(f, rooms[3]), 6);
+        Assert.Equal(3.8 * 3.8, Area(f, rooms[6]), 6);
+        // Lowered under the storey above's plane, the room over it is whole again; raised again, split again.
+        f.Run("element.update", new JsonObject { ["id"] = tall, ["attrs"] = new JsonObject { ["height"] = 2.8 } });
+        Assert.Equal(1.8 * 3.8, Area(f, rooms[0]), 6);
+        Assert.Equal(3.8 * 3.8, Area(f, rooms[3]), 6);
+        f.Session.Undo();
+        Assert.Equal(1.8 * 3.8, Area(f, rooms[3]), 6);
+        f.Session.Undo();
+        Assert.Equal(3.8 * 3.8, Area(f, rooms[0]), 6);
+        Assert.Equal(3.8 * 3.8, Area(f, rooms[3]), 6);
     }
 
     [Fact]
