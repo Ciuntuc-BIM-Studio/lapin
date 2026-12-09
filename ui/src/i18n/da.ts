@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "Mål langs",
+  "symbol {0}{1}": "symbol {0}{1}",
+  "circles of {0} mm": "cirkler på {0} mm",
+  "Symbol name for the marks (Enter: small circles)": "Symbolnavn til mærkerne (Enter: små cirkler)",
+  "Size of a circle mark on paper, in mm <{0}>": "Størrelse på et cirkelmærke på papir, i mm <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "Et mærke er 0,1 til 20 mm på papir.",
+  "1 mark placed.": "1 mærke placeret.",
+  "{0} marks placed.": "{0} mærker placeret.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "Vælg linjen, polylinjen, buen, cirklen, ellipsen eller splinen, der skal deles ({0}) [Symbol/Size/Align]",
+  "Number of parts": "Antal dele",
+  "Divide into 2 parts or more, a whole number.": "Del i 2 dele eller flere, et helt tal.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "Vælg formen, der skal måles langs, nær enden der startes fra ({0}) [Symbol/Size/Align]",
+  "Length of each part": "Længde af hver del",
+  "The distance must be above 0.": "Afstanden skal være over 0.",
+  "Every {0}.": "Hver {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Stolper gennem laget (isoleringen i et træskelet): U-værdien medtager dem ved den øvre og nedre grænse i EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Den del af laget, stolperne optager, indtastet når deres bredde og afstand ikke kendes",

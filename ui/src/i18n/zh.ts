@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "沿线定距等分",
+  "symbol {0}{1}": "符号 {0}{1}",
+  "circles of {0} mm": "{0} 毫米的圆",
+  "Symbol name for the marks (Enter: small circles)": "标记所用符号的名称（Enter：小圆）",
+  "Size of a circle mark on paper, in mm <{0}>": "圆形标记在图纸上的大小，单位毫米 <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "标记在图纸上为 0.1 到 20 毫米。",
+  "1 mark placed.": "已放置 1 个标记。",
+  "{0} marks placed.": "已放置 {0} 个标记。",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "选择要等分的直线、多段线、圆弧、圆、椭圆或样条曲线（{0}）[Symbol/Size/Align]",
+  "Number of parts": "段数",
+  "Divide into 2 parts or more, a whole number.": "请等分为 2 段或更多，须为整数。",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "选择要定距测量的图形，点在起始端附近（{0}）[Symbol/Size/Align]",
+  "Length of each part": "每段长度",
+  "The distance must be above 0.": "距离必须大于 0。",
+  "Every {0}.": "每隔 {0}。",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "穿过该层的龙骨（木框架的保温层）：U 值按 EN ISO 6946 的上限和下限计入",
   "The share of the layer the studs take, typed when their width and spacing are not known": "龙骨所占该层的比例，在不知道龙骨宽度和间距时填写",

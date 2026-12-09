@@ -1,6 +1,22 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "Mät längs",
+  "symbol {0}{1}": "symbol {0}{1}",
+  "circles of {0} mm": "cirklar på {0} mm",
+  "Symbol name for the marks (Enter: small circles)": "Symbolnamn för markeringarna (Enter: små cirklar)",
+  "Size of a circle mark on paper, in mm <{0}>": "Storlek på en cirkelmarkering på papper, i mm <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "En markering är 0,1 till 20 mm på papper.",
+  "1 mark placed.": "1 markering placerad.",
+  "{0} marks placed.": "{0} markeringar placerade.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "Välj linjen, polylinjen, bågen, cirkeln, ellipsen eller splinen att dela ({0}) [Symbol/Size/Align]",
+  "Number of parts": "Antal delar",
+  "Divide into 2 parts or more, a whole number.": "Dela i 2 delar eller fler, ett heltal.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "Välj formen att mäta längs, nära änden att börja från ({0}) [Symbol/Size/Align]",
+  "Length of each part": "Längd på varje del",
+  "The distance must be above 0.": "Avståndet måste vara över 0.",
+  "Every {0}.": "Var {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Reglar genom skiktet (isoleringen i en träregelstomme): U-värdet räknar med dem genom övre och undre gränsvärdet enligt EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Den andel av skiktet som reglarna tar, angiven när deras bredd och avstånd inte är kända",

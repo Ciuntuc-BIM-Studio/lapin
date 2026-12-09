@@ -556,6 +556,10 @@ public static class DraftCommands
             return null;
         });
 
+        // DIVIDE and MEASURE along a shape (in-app report #258, decisions 2200–2202): {id, count | distance, from?, size?,
+        // symbolId? | symbol?, align?, layer?} → {ids, points, length}: marks (small circles, or a symbol) at equal parts or a distance.
+        r.Command("divide", "Divide", (ctx, a) => Divide.Execute(ctx, a));
+
         // Move, copy, rotate, mirror, scale: drafted shapes and texts. A copy returns the new ids.
         r.Command("transform", "Transform", (ctx, a) => Transform(ctx, a));
 

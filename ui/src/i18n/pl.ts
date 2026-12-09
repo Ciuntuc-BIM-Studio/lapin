@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "Mierz wzdłuż",
+  "symbol {0}{1}": "symbol {0}{1}",
+  "circles of {0} mm": "okręgi {0} mm",
+  "Symbol name for the marks (Enter: small circles)": "Nazwa symbolu dla znaczników (Enter: małe okręgi)",
+  "Size of a circle mark on paper, in mm <{0}>": "Rozmiar znacznika-okręgu na papierze, w mm <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "Znacznik ma od 0,1 do 20 mm na papierze.",
+  "1 mark placed.": "Wstawiono 1 znacznik.",
+  "{0} marks placed.": "Wstawiono znaczniki: {0}.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "Wybierz linię, polilinię, łuk, okrąg, elipsę lub splajn do podziału ({0}) [Symbol/Size/Align]",
+  "Number of parts": "Liczba części",
+  "Divide into 2 parts or more, a whole number.": "Podziel na 2 lub więcej części, liczba całkowita.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "Wybierz kształt do odmierzania, blisko końca, od którego zacząć ({0}) [Symbol/Size/Align]",
+  "Length of each part": "Długość każdej części",
+  "The distance must be above 0.": "Odległość musi być większa od 0.",
+  "Every {0}.": "Co {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Słupki przechodzące przez warstwę (izolacja szkieletu drewnianego): współczynnik U uwzględnia je przez górną i dolną granicę wg EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Udział warstwy zajęty przez słupki, wpisywany, gdy ich szerokość i rozstaw nie są znane",

@@ -1,6 +1,22 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "Măsoară de-a lungul",
+  "symbol {0}{1}": "simbolul {0}{1}",
+  "circles of {0} mm": "cercuri de {0} mm",
+  "Symbol name for the marks (Enter: small circles)": "Numele simbolului pentru repere (Enter: cercuri mici)",
+  "Size of a circle mark on paper, in mm <{0}>": "Mărimea unui reper cerc pe hârtie, în mm <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "Un reper are 0,1 până la 20 mm pe hârtie.",
+  "1 mark placed.": "1 reper pus.",
+  "{0} marks placed.": "{0} repere puse.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "Alege linia, polilinia, arcul, cercul, elipsa sau spline-ul de împărțit ({0}) [Symbol/Size/Align]",
+  "Number of parts": "Numărul de părți",
+  "Divide into 2 parts or more, a whole number.": "Împarte în 2 părți sau mai multe, un număr întreg.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "Alege forma de-a lungul căreia măsori, lângă capătul de la care pornești ({0}) [Symbol/Size/Align]",
+  "Length of each part": "Lungimea fiecărei părți",
+  "The distance must be above 0.": "Distanța trebuie să fie peste 0.",
+  "Every {0}.": "La fiecare {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Montanți prin strat (izolația unui cadru din lemn): valoarea U îi ia în calcul prin limitele superioară și inferioară din EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Partea din strat ocupată de montanți, scrisă când lățimea și interaxul lor nu se cunosc",

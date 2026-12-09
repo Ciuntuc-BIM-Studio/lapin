@@ -11,6 +11,22 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "Matuoti išilgai",
+  "symbol {0}{1}": "simbolis {0}{1}",
+  "circles of {0} mm": "{0} mm apskritimai",
+  "Symbol name for the marks (Enter: small circles)": "Žymų simbolio pavadinimas (Enter: maži apskritimai)",
+  "Size of a circle mark on paper, in mm <{0}>": "Apskritimo žymos dydis popieriuje, mm <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "Žyma yra nuo 0,1 iki 20 mm popieriuje.",
+  "1 mark placed.": "Padėta 1 žyma.",
+  "{0} marks placed.": "Padėta žymų: {0}.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "Pasirinkite dalijamą liniją, polilinijką, lanką, apskritimą, elipsę ar splainą ({0}) [Symbol/Size/Align]",
+  "Number of parts": "Dalių skaičius",
+  "Divide into 2 parts or more, a whole number.": "Padalykite į 2 ar daugiau dalių, sveikasis skaičius.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "Pasirinkite formą matuoti išilgai, šalia galo, nuo kurio pradėti ({0}) [Symbol/Size/Align]",
+  "Length of each part": "Kiekvienos dalies ilgis",
+  "The distance must be above 0.": "Atstumas turi būti didesnis už 0.",
+  "Every {0}.": "Kas {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Statramsčiai per sluoksnį (medinio karkaso šiltinimas): U vertė juos įvertina pagal EN ISO 6946 viršutinę ir apatinę ribas",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Sluoksnio dalis, kurią užima statramsčiai, įvedama, kai jų plotis ir žingsnis nežinomi",

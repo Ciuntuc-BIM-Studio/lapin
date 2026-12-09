@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "Разметить с шагом",
+  "symbol {0}{1}": "символ {0}{1}",
+  "circles of {0} mm": "окружности {0} мм",
+  "Symbol name for the marks (Enter: small circles)": "Имя символа для меток (Enter: маленькие окружности)",
+  "Size of a circle mark on paper, in mm <{0}>": "Размер метки-окружности на бумаге, в мм <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "Метка — от 0,1 до 20 мм на бумаге.",
+  "1 mark placed.": "Поставлена 1 метка.",
+  "{0} marks placed.": "Поставлено меток: {0}.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "Выберите отрезок, полилинию, дугу, окружность, эллипс или сплайн для деления ({0}) [Symbol/Size/Align]",
+  "Number of parts": "Число частей",
+  "Divide into 2 parts or more, a whole number.": "Делите на 2 части или больше, целое число.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "Выберите фигуру для разметки, ближе к концу, с которого начать ({0}) [Symbol/Size/Align]",
+  "Length of each part": "Длина каждой части",
+  "The distance must be above 0.": "Расстояние должно быть больше 0.",
+  "Every {0}.": "Через каждые {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Стойки через слой (утеплитель деревянного каркаса): значение U учитывает их по верхнему и нижнему пределам EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Доля слоя, занятая стойками, вводится, когда их ширина и шаг неизвестны",

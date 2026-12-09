@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "ວັດຕາມແນວ",
+  "symbol {0}{1}": "ສັນຍາລັກ {0}{1}",
+  "circles of {0} mm": "ວົງມົນ {0} ມມ",
+  "Symbol name for the marks (Enter: small circles)": "ຊື່ສັນຍາລັກສຳລັບເຄື່ອງໝາຍ (Enter: ວົງມົນນ້ອຍ)",
+  "Size of a circle mark on paper, in mm <{0}>": "ຂະໜາດເຄື່ອງໝາຍວົງມົນເທິງເຈ້ຍ, ເປັນ ມມ <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "ເຄື່ອງໝາຍມີ 0.1 ຫາ 20 ມມ ເທິງເຈ້ຍ.",
+  "1 mark placed.": "ວາງເຄື່ອງໝາຍແລ້ວ 1 ອັນ.",
+  "{0} marks placed.": "ວາງເຄື່ອງໝາຍແລ້ວ {0} ອັນ.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "ເລືອກເສັ້ນ, ໂພລີໄລນ໌, ເສັ້ນໂຄ້ງ, ວົງມົນ, ວົງຣີ ຫຼື ສະໄປລນ໌ ທີ່ຈະແບ່ງ ({0}) [Symbol/Size/Align]",
+  "Number of parts": "ຈຳນວນສ່ວນ",
+  "Divide into 2 parts or more, a whole number.": "ແບ່ງເປັນ 2 ສ່ວນຂຶ້ນໄປ, ເປັນຈຳນວນເຕັມ.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "ເລືອກຮູບທີ່ຈະວັດຕາມແນວ, ໃກ້ປາຍທີ່ຈະເລີ່ມ ({0}) [Symbol/Size/Align]",
+  "Length of each part": "ຄວາມຍາວແຕ່ລະສ່ວນ",
+  "The distance must be above 0.": "ໄລຍະຕ້ອງຫຼາຍກວ່າ 0.",
+  "Every {0}.": "ທຸກໆ {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "ເສົາຄານຜ່ານຊັ້ນ (ສນວນຂອງໂຄງໄມ້): ຄ່າ U ຄິດໄລ່ພວກມັນດ້ວຍຂີດຈຳກັດເທິງ ແລະ ລຸ່ມຕາມ EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "ສ່ວນຂອງຊັ້ນທີ່ເສົາຄານຄອບຄອງ, ໃສ່ເມື່ອບໍ່ຮູ້ຄວາມກວ້າງ ແລະ ໄລຍະຫ່າງ",

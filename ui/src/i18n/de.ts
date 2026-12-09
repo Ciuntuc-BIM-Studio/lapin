@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "Entlang messen",
+  "symbol {0}{1}": "Symbol {0}{1}",
+  "circles of {0} mm": "Kreise von {0} mm",
+  "Symbol name for the marks (Enter: small circles)": "Symbolname für die Marken (Enter: kleine Kreise)",
+  "Size of a circle mark on paper, in mm <{0}>": "Größe einer Kreismarke auf Papier, in mm <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "Eine Marke ist 0,1 bis 20 mm auf Papier.",
+  "1 mark placed.": "1 Marke gesetzt.",
+  "{0} marks placed.": "{0} Marken gesetzt.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "Linie, Polylinie, Bogen, Kreis, Ellipse oder Spline zum Teilen wählen ({0}) [Symbol/Size/Align]",
+  "Number of parts": "Anzahl der Teile",
+  "Divide into 2 parts or more, a whole number.": "In 2 oder mehr Teile teilen, eine ganze Zahl.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "Form zum Abmessen wählen, nahe dem Ende, an dem begonnen wird ({0}) [Symbol/Size/Align]",
+  "Length of each part": "Länge jedes Teils",
+  "The distance must be above 0.": "Der Abstand muss über 0 liegen.",
+  "Every {0}.": "Alle {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Ständer durch die Schicht (Dämmung eines Holzrahmens): der U-Wert berücksichtigt sie über den oberen und unteren Grenzwert nach EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Der Anteil der Schicht, den die Ständer einnehmen, eingegeben, wenn ihre Breite und ihr Abstand nicht bekannt sind",

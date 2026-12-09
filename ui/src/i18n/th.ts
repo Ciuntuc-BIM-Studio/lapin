@@ -1,6 +1,22 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "วัดตามแนว",
+  "symbol {0}{1}": "สัญลักษณ์ {0}{1}",
+  "circles of {0} mm": "วงกลมขนาด {0} มม.",
+  "Symbol name for the marks (Enter: small circles)": "ชื่อสัญลักษณ์สำหรับเครื่องหมาย (Enter: วงกลมเล็ก)",
+  "Size of a circle mark on paper, in mm <{0}>": "ขนาดเครื่องหมายวงกลมบนกระดาษ หน่วย มม. <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "เครื่องหมายมีขนาด 0.1 ถึง 20 มม. บนกระดาษ.",
+  "1 mark placed.": "วางเครื่องหมายแล้ว 1 อัน.",
+  "{0} marks placed.": "วางเครื่องหมายแล้ว {0} อัน.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "เลือกเส้น เส้นโพลีไลน์ ส่วนโค้ง วงกลม วงรี หรือสไปลน์ที่จะแบ่ง ({0}) [Symbol/Size/Align]",
+  "Number of parts": "จำนวนส่วน",
+  "Divide into 2 parts or more, a whole number.": "แบ่งเป็น 2 ส่วนขึ้นไป เป็นจำนวนเต็ม.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "เลือกรูปที่จะวัดตามแนว ใกล้ปลายที่จะเริ่ม ({0}) [Symbol/Size/Align]",
+  "Length of each part": "ความยาวแต่ละส่วน",
+  "The distance must be above 0.": "ระยะต้องมากกว่า 0.",
+  "Every {0}.": "ทุก {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "เสาเคร่าที่ผ่านชั้น (ฉนวนของโครงไม้): ค่า U คิดรวมด้วยขีดจำกัดบนและล่างตาม EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "สัดส่วนของชั้นที่เสาเคร่าครอบครอง ใส่เมื่อไม่ทราบความกว้างและระยะห่าง",

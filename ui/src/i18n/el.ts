@@ -1,6 +1,22 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
+  "Measure along": "Μέτρηση κατά μήκος",
+  "symbol {0}{1}": "σύμβολο {0}{1}",
+  "circles of {0} mm": "κύκλοι {0} mm",
+  "Symbol name for the marks (Enter: small circles)": "Όνομα συμβόλου για τα σημάδια (Enter: μικροί κύκλοι)",
+  "Size of a circle mark on paper, in mm <{0}>": "Μέγεθος σημαδιού κύκλου στο χαρτί, σε mm <{0}>",
+  "A mark is 0.1 to 20 mm on paper.": "Ένα σημάδι είναι 0,1 έως 20 mm στο χαρτί.",
+  "1 mark placed.": "Τοποθετήθηκε 1 σημάδι.",
+  "{0} marks placed.": "Τοποθετήθηκαν {0} σημάδια.",
+  "Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]": "Επιλέξτε τη γραμμή, πολυγραμμή, τόξο, κύκλο, έλλειψη ή spline προς διαίρεση ({0}) [Symbol/Size/Align]",
+  "Number of parts": "Αριθμός τμημάτων",
+  "Divide into 2 parts or more, a whole number.": "Διαιρέστε σε 2 ή περισσότερα τμήματα, ακέραιος αριθμός.",
+  "Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]": "Επιλέξτε το σχήμα για μέτρηση κατά μήκος, κοντά στο άκρο από όπου ξεκινά ({0}) [Symbol/Size/Align]",
+  "Length of each part": "Μήκος κάθε τμήματος",
+  "The distance must be above 0.": "Η απόσταση πρέπει να είναι πάνω από 0.",
+  "Every {0}.": "Κάθε {0}.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Ορθοστάτες μέσα από τη στρώση (η μόνωση ενός ξύλινου σκελετού): η τιμή U τους λαμβάνει υπόψη με το άνω και το κάτω όριο του EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Το μέρος της στρώσης που καταλαμβάνουν οι ορθοστάτες, όταν το πλάτος και η απόστασή τους δεν είναι γνωστά",
