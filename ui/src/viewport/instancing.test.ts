@@ -148,11 +148,35 @@ describe('InstanceLayer', () => {
     expect(shownIn(part.copies[0].solid, 'near')).toBe(false);
     expect(shownIn(part.solid, 'far')).toBe(false);
     expect(shownIn(part.copies[0].solid, 'far')).toBe(true);
-    // Nothing moved: nothing to do; precise takes the part itself back.
+    expect(layer.pickables()).toContain(part.copies[0].solid);
+    expect(layer.nodeOf({ object: part.copies[0].solid, instanceId: b.index.get('far') } as unknown as THREE.Intersection)).toBe('far');
+    // Nothing moved: nothing to do; precise takes the part itself back, and the copy no instance is in is not drawn (#202).
     expect(layer.relevel(cam, 'balanced')).toBe(false);
     expect(layer.relevel(cam, 'precise')).toBe(true);
     expect(shownIn(part.solid, 'far')).toBe(true);
-    expect(layer.pickables()).toContain(part.copies[0].solid);
-    expect(layer.nodeOf({ object: part.copies[0].solid, instanceId: b.index.get('far') } as unknown as THREE.Intersection)).toBe('far');
+    expect(part.copies[0].solid.visible).toBe(false);
+    expect(layer.pickables()).not.toContain(part.copies[0].solid);
+  });
+
+  it('a batch whose instances are all hidden draws nothing and is not picked; the see-through mesh only while one is faded (GitHub #202)', () => {
+    const layer = new InstanceLayer(edges);
+    const meshes = new Map([['bar', mesh('bar', 2)], ['beam', mesh('beam')]]);
+    layer.sync(render(inst('r1', 'bar', 0), inst('r2', 'bar', 1), inst('b1', 'beam', 5)), meshes);
+    // Rebar with its category off (or a hidden link's elements): every instance hidden.
+    layer.restyle({ r1: { hidden: true }, r2: { hidden: true } }, [], 'shaded+edges', 'all');
+    const bar = layer.batches.get('bar')!, beam = layer.batches.get('beam')!;
+    const drawnObjects = (b: typeof bar) => b.parts.flatMap((p) => [p.solid, p.faded, p.edges!]).filter((o) => o.visible);
+    expect(drawnObjects(bar)).toEqual([]);
+    // The beam: its faces and edges, not the see-through copy no instance is in.
+    expect(drawnObjects(beam)).toEqual([beam.parts[0].solid, beam.parts[0].edges]);
+    expect(layer.pickables()).toEqual([beam.parts[0].solid]);
+    // One rebar faded, the other shown: drawn again, each in its own mesh.
+    layer.restyle({ r1: { opacity: 0.3 } }, [], 'shaded+edges', 'all');
+    expect(bar.parts[0].solid.visible).toBe(true);
+    expect(bar.parts[0].faded.visible).toBe(true);
+    expect(bar.parts[1].edges!.visible).toBe(true);
+    expect(layer.pickables()).toContain(bar.parts[0].faded);
+    // The path tracer still sees the shown parts.
+    expect(layer.traceInstances({ r1: { hidden: true }, r2: { hidden: true } }).length).toBe(1);
   });
 });

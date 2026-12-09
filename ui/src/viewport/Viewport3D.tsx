@@ -1127,7 +1127,8 @@ export function Viewport3D() {
       shadowGround.visible = meadowOn || (!!dir && dir[2] > 0.005);
       // The meadow 3 cm under the ground floor's slabs (2 mm z-fought with a floor's top seen from inside: it showed over the parquet).
       shadowGround.position.z = meadowOn ? -0.03 : elevationRef.current - 0.002;
-      const grid = s.getObjectByName('ground-grid');
+      // Among the scene's own children, not the whole tree: this runs every frame (#202: 35,000 objects searched each time).
+      const grid = s.children.find((c) => c.name === 'ground-grid');
       if (grid) grid.visible = !spec.ground;
     };
     const fitShadow = () => {

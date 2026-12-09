@@ -42,6 +42,33 @@ interface PartBatch {
   /** The part's coarser copies, finest first, and the most each strays (m). */
   copies: PartBatch[];
   errors: number[];
+  /** Shown by the visual style and the layers mode (Batch.show), whether or not an instance is drawn in it now. */
+  shown: boolean;
+}
+
+/**
+ * Which of a batch's drawn objects any instance is in, from the states the last restyle wrote (`h`idden, `f`aded or
+ * `s`olid first, the copy per part last): per part, per variant (the part, then its copies), solid, faded and edges.
+ * An instance not drawn yet ('') counts in all of them. GitHub issue #202: a batch whose instances are all hidden (an
+ * IFC's rebar with its category off, a hidden link's elements) was still three draw calls per part every frame, each
+ * of zero-sized instances; an object nothing is drawn in is now not drawn at all, nor picked.
+ */
+export function usedVariants(states: readonly string[], lodKeys: readonly string[], copies: readonly number[]): { solid: boolean; faded: boolean; edges: boolean }[][] {
+  const used = copies.map((n) => Array.from({ length: n + 1 }, () => ({ solid: false, faded: false, edges: false })));
+  for (let i = 0; i < states.length; i++) {
+    const state = states[i];
+    if (!state) { for (const vs of used) for (const v of vs) v.solid = v.faded = v.edges = true; break; }
+    const c = state[0];
+    if (c === 'h') continue;
+    const key = lodKeys[i];
+    for (let k = 0; k < used.length; k++) {
+      const chosen = key ? Math.min(key.charCodeAt(k) - 48, copies[k]) : 0;
+      const v = used[k][chosen];
+      v.edges = true;
+      if (c === 'f') v.faded = true; else v.solid = true;
+    }
+  }
+  return used;
 }
 
 /** A part and its copies: what an instance is written into, one of them at a time. */
@@ -55,6 +82,7 @@ function instancedLines(edges: Float32Array, material: THREE.Material, matrix: T
   Object.assign(lines, { isInstancedMesh: true, instanceMatrix: matrix, instanceColor: null, morphTexture: null, count: 0 });
   lines.raycast = () => undefined;
   lines.frustumCulled = false;
+  lines.matrixAutoUpdate = false;
   return lines;
 }
 
@@ -73,6 +101,7 @@ class Batch {
 
   constructor(public mesh: SharedMesh, readonly edgeMaterial: THREE.Material) {
     this.group.userData.batch = this;
+    this.group.matrixAutoUpdate = false;
     this.build(FIRST);
   }
 
@@ -90,6 +119,8 @@ class Batch {
         m.frustumCulled = false;
         m.count = this.ids.length;
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        // Never moved (each instance carries its own matrix): not composed again every frame (#202).
+        m.matrixAutoUpdate = false;
       }
       // Glass and what is seen through cast no shadow, as an element's own meshes do.
       solid.castShadow = !(solid.material as THREE.Material).transparent && !(solid.material as THREE.Material).userData.glass;
@@ -97,7 +128,7 @@ class Batch {
       faded.castShadow = false;
       const edgeMatrix = part.edges.length ? new THREE.InstancedBufferAttribute(new Float32Array(capacity * 16), 16) : null;
       const edges = edgeMatrix ? instancedLines(part.edges, this.edgeMaterial, edgeMatrix) : null;
-      const pb: PartBatch = { part, colour, solid, faded, edges, edgeMatrix, copies: [], errors: [] };
+      const pb: PartBatch = { part, colour, solid, faded, edges, edgeMatrix, copies: [], errors: [], shown: prev?.shown ?? true };
       if (prev) {
         solid.instanceMatrix.array.set(prev.solid.instanceMatrix.array.subarray(0, this.ids.length * 16));
         faded.instanceMatrix.array.set(prev.faded.instanceMatrix.array.subarray(0, this.ids.length * 16));
@@ -224,19 +255,23 @@ class Batch {
       const opacity = l?.opacity ?? 1;
       const at = new THREE.Matrix4().fromArray(elements(this.raw[i]));
       for (const p of this.parts) {
-        if (!p.solid.visible) continue;
+        if (!p.shown) continue;
         out.push({ geometry: p.solid.geometry, material: (opacity < 1 ? p.faded : p.solid).material as THREE.Material, matrix: at, colour: new THREE.Color(l?.color ?? p.colour) });
       }
     }
   }
 
-  /** Faces, edges or both; the parts a layers mode leaves out, hidden. */
+  /** Faces, edges or both; the parts a layers mode leaves out, hidden; what no instance is drawn in, not drawn (usedVariants). */
   show(style: VisualStyle, layers: string) {
-    for (const p of this.parts.flatMap(variants)) {
+    const used = usedVariants(this.states, this.lodKeys, this.parts.map((p) => p.copies.length));
+    this.parts.forEach((part, k) => variants(part).forEach((p, v) => {
       const kept = !p.part.hiddenBy?.includes(layers as 'noFinishes' | 'core' | 'coreLoadBearing');
-      p.solid.visible = p.faded.visible = kept && style !== 'wireframe';
-      if (p.edges) p.edges.visible = kept && style !== 'shaded';
-    }
+      const u = used[k][v];
+      p.shown = kept && style !== 'wireframe';
+      p.solid.visible = p.shown && u.solid;
+      p.faded.visible = p.shown && u.faded;
+      if (p.edges) p.edges.visible = kept && style !== 'shaded' && u.edges;
+    }));
   }
 
   /** Each instance's copies chosen again for the camera; true if any changed (drawn by the next restyle). */
@@ -314,6 +349,7 @@ export class InstanceLayer {
 
   constructor(readonly edgeMaterial: THREE.Material) {
     this.group.name = 'instances';
+    this.group.matrixAutoUpdate = false;
   }
 
   /** Every instance shown, one by one, for the path tracer (Batch.trace). */
@@ -355,6 +391,7 @@ export class InstanceLayer {
         for (const id of b.ids) this.known.delete(id);
         this.group.remove(b.group); b.dispose(); this.batches.delete(mid); changed = true;
       }
+    if (changed) this.withCopies = null;
     return changed;
   }
 
@@ -377,11 +414,16 @@ export class InstanceLayer {
     return changed;
   }
 
-  /** Whether any batch has coarser copies (a relevel has something to do). */
+  /** Whether any batch has coarser copies (a relevel has something to do); asked every frame, found again after a sync that changed something. */
   hasCopies(): boolean {
-    for (const b of this.batches.values()) if (b.parts.some((p) => p.copies.length)) return true;
-    return false;
+    if (this.withCopies === null) {
+      this.withCopies = false;
+      for (const b of this.batches.values()) if (b.parts.some((p) => p.copies.length)) { this.withCopies = true; break; }
+    }
+    return this.withCopies;
   }
+
+  private withCopies: boolean | null = null;
 
   /** The element a ray hit on one of the instances' meshes, if it did. */
   nodeOf(hit: THREE.Intersection): string | undefined {
@@ -392,7 +434,7 @@ export class InstanceLayer {
   /** The meshes a ray may hit (the faces shown). */
   pickables(): THREE.Object3D[] {
     const o: THREE.Object3D[] = [];
-    for (const b of this.batches.values()) for (const p of b.parts.flatMap(variants)) { if (p.solid.visible) o.push(p.solid, p.faded); }
+    for (const b of this.batches.values()) for (const p of b.parts.flatMap(variants)) { if (p.solid.visible) o.push(p.solid); if (p.faded.visible) o.push(p.faded); }
     return o;
   }
 
@@ -424,5 +466,5 @@ export class InstanceLayer {
 
   count(): number { return this.known.size; }
 
-  dispose() { for (const b of this.batches.values()) b.dispose(); this.batches.clear(); this.known.clear(); }
+  dispose() { for (const b of this.batches.values()) b.dispose(); this.batches.clear(); this.known.clear(); this.withCopies = null; }
 }

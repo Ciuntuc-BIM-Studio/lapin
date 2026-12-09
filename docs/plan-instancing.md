@@ -554,3 +554,39 @@ moves (a sort of 1,064 centres and the panes' triangles copied), inside the main
 - See-through lines, mirrored see-through meshes, see-through meshes in a group with a render order of its own.
 - `lapin.merge3dTransparent = '1'` merges all of these per chunk anyway; `'0'` draws every see-through part one by one.
 
+
+## Hidden instances cost nothing (GitHub issue #202, decision 2160, 09.12.2026)
+
+An IFC structure model with rebar turned at 11 fps although its rebar was hidden (its category off in Visibility / Graphics),
+and hiding the linked file it came from did not help. Both hide elements through their looks (`hidden`), and the elements
+that are shared meshes (1,079 bars in 153 shapes in that file, of 37 parts each on average) were still drawn: a hidden
+instance was written as a zero matrix, but every part of its batch stayed three draw calls (the solid, the see-through
+copy and the edges) every frame, each of zero-sized triangles, and raycast on every pick.
+
+- `instancing.ts`: `usedVariants` reads, from the states the last restyle wrote, which of a batch's drawn objects any
+  instance is in (per part and coarser copy: solid, see-through, edges). `Batch.show` draws only those; a batch whose
+  instances are all hidden draws nothing, and the see-through copy is drawn only while an instance is faded (before,
+  always). Picking takes only the objects drawn. The path tracer still takes each shown part (`PartBatch.shown`, the style
+  and layers mode alone).
+- The instance layer's objects never move (each instance carries its matrix): `matrixAutoUpdate` off, so three no longer
+  composes and multiplies their matrices every frame. `hasCopies`, asked every frame, is kept until the next sync that
+  changes something; the ground grid is looked up among the scene's own children, not the whole tree, every frame.
+
+Measured with `node scripts/perf-3d-view.mjs --project structure.lapin --gpu` (the reporter's file, M1 Max, Chrome on
+Metal, Edges, canvas 998 × 811, 60 frames turned):
+
+| | before | after |
+|---|---|---|
+| draw calls a frame | 23,425 (23,112 instanced) | **424** (114 instanced) |
+| main thread per frame (median) | 167–169 ms | **9.6 ms** |
+| frames per second while turning | 10.9–11.3 | **60** (the display's rate) |
+| triangles / line segments drawn | 25.7 k / 19.2 k | 28.7 k / 18.1 k (the same picture; the counts move with the camera) |
+
+### Left
+
+- Elements drawn on their own and hidden (168 bars here, 18,102 meshes and lines) are not drawn, but three still walks
+  them to update their matrices every frame: `updateMatrixWorld` and `multiplyMatrices` are most of the 9.6 ms left.
+  Taking hidden elements out of the scene (and back when shown) would end it, but every tool that reads an element's
+  object would have to allow for it: a separate step.
+- The engine is not the cause: once the file is open nothing is sent while the view turns. Opening it took 18 s in the
+  Debug engine, which then held 1.7–1.9 GB.
