@@ -33,19 +33,25 @@ public static class ProvidedSlabSteel
     /// <summary>A set's bars, as the rebar module clamps its count (<c>RebarSets.MaxPositions</c>): a mistyped count never adds millions.</summary>
     const int MaxCount = 5_000;
 
-    /// <summary>What the sets lay in a column's strip: the bars per metre in x and in y (null: no set reaches the column), and what could not be read.</summary>
-    public sealed record Outcome(double? X, double? Y, IReadOnlyList<string> Notes);
+    /// <summary>
+    /// What the sets lay in a column's strip: the bars per metre in x and in y (null: no set reaches the column); the sets left out
+    /// for their angle, which hold at any column on the slab; and the names of the sets whose region does not hold this column's
+    /// strip, which the caller tells only about the columns it checks.
+    /// </summary>
+    public sealed record Outcome(double? X, double? Y, IReadOnlyList<string> Skew, IReadOnlyList<string> Missed);
 
     /// <summary>
     /// The top steel at a column: the sets' bars per metre in the strip the column holds, in x from a set along 0° and in y from one
     /// along 90°, summed (a top-up set over the column adds to the main one). <paramref name="outline"/> is the slab's plan,
-    /// <paramref name="cover"/> the project's rebar cover, and <paramref name="d"/> the slab's effective depth, which sets the strip.
+    /// <paramref name="width"/> and <paramref name="depth"/> the column's own extents along x and along y (its section turned into
+    /// plan), <paramref name="cover"/> the project's rebar cover, and <paramref name="d"/> the slab's effective depth, which sets the strip.
     /// </summary>
     public static Outcome TopAt(IReadOnlyList<Entity> sets, IReadOnlyList<Vec2> outline, Vec2 centre, double width, double depth, double d, double cover)
     {
-        var notes = new List<string>();
+        var skew = new List<string>();
+        var missed = new List<string>();
         double? x = null, y = null;
-        if (outline.Count < 3) return new Outcome(null, null, notes);
+        if (outline.Count < 3) return new Outcome(null, null, skew, missed);
         var strip = Strip(centre, width, depth, d);
         foreach (var e in sets)
         {
@@ -55,25 +61,30 @@ public static class ProvidedSlabSteel
             var dir = Math.Min(angle, 180 - angle) <= AngleTolerance ? 0 : Math.Abs(90 - angle) <= AngleTolerance ? 1 : -1;
             if (dir < 0)
             {
-                notes.Add($"A top rebar set at {Math.Round(angle, 1).ToString(CultureInfo.InvariantCulture)}° is not read by the punching check (6.4.4(1) counts the bars in x and y): {Name(e)}.");
+                skew.Add($"A top rebar set at {Math.Round(angle, 1).ToString(CultureInfo.InvariantCulture)}° is not read by the punching check (6.4.4(1) counts the bars in x and y): {Name(e)}.");
                 continue;
             }
             var region = Region(e);
             if (region is { Count: >= 3 } && !Holds(region, strip))
             {
-                notes.Add($"A top rebar set's region does not cover the column's strip (the column plus 3d either side, 6.4.4(1)), so its bars are not counted there: {Name(e)}.");
+                missed.Add(Name(e));
                 continue;
             }
             if (Area(e, outline, dir, region, cover) is not { } a || !(a > 0)) continue;
             if (dir == 0) x = (x ?? 0) + a;
             else y = (y ?? 0) + a;
         }
-        return new Outcome(x, y, notes);
+        return new Outcome(x, y, skew, missed);
     }
 
-    /// <summary>A set's bars per metre across: one bar's area over the step, or the count's area over the extent it is spread over.</summary>
-    static double? Area(Entity e, IReadOnlyList<Vec2> outline, int dir, IReadOnlyList<Vec2>? region, double cover)
+    /// <summary>
+    /// A set's bars per metre across: one bar's area over the step, or the count's area over the extent it is spread over. The cover is
+    /// the set's own before the project's, as the rebar module lays it; the first layer's diameter under a second one is not read,
+    /// because it moves only that set's height in the slab (RebarSets.Lay's z), not the extent it is spread over across the bars.
+    /// </summary>
+    static double? Area(Entity e, IReadOnlyList<Vec2> outline, int dir, IReadOnlyList<Vec2>? region, double projectCover)
     {
+        var cover = e.NumOrNull("cover") ?? projectCover;
         var bar = e.NumOrNull("diameter") ?? 0.012;
         var area = Math.PI * bar * bar / 4;
         if (e.Str("mode") != "count")

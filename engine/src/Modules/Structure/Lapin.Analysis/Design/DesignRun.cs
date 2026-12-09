@@ -931,8 +931,8 @@ public sealed class DesignRun
     /// column below's compression at the slab less the one above's (N tension positive in the solver), so a storey's slab gets the
     /// load it actually passes down. ρl is the top steel in the column's strip: the bars a rebar set lays there (T1 along x, T2 along
     /// y, <see cref="ProvidedSlabSteel"/>), or, where no set reaches the column in a direction, the top bars the flexural design
-    /// needs there (at least As,min), as this check took it before #176; the check shows both ratios and its note names the source of
-    /// each direction. β is the simplified 1.15 of an interior column (6.4.3(3), Figure 6.21N): edge and corner columns, openings by
+    /// needs there (at least As,min); the check shows both ratios and its note names the source of each direction. β is the simplified
+    /// 1.15 of an interior column (6.4.3(3), Figure 6.21N): edge and corner columns, openings by
     /// the column, σcp and the punching reinforcement itself (6.4.5, 6.4.8, uout) are out of this check, and its note says so. A column
     /// that beams frame into along two plan directions on this slab is left out (a beam-and-slab floor, not a flat slab: the beams
     /// carry the slab's load to it), named in the surface's notes; beams along one direction only keep the check, with the whole
@@ -1001,11 +1001,18 @@ public sealed class DesignRun
             var sides = list.SelectMany(x => { var s = sp.Frames[x.Member].Source.Section.Shape; return new[] { s.Width, s.Depth }; }).ToList();
             var (b, h) = (sides.Min(), sides.Max());
             var centre = new Vec2(p.Nodes[n].X, p.Nodes[n].Y);
-            // The steel the slab's rebar sets lay in this column's strip; its notes (a skew set, a region off the column) are the
-            // surface's, and kept even when the column itself is left out below.
-            var shape = sp.Frames[list[0].Member].Source.Section.Shape;
-            var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, shape.Width, shape.Depth, d, rebarCover);
-            foreach (var said in laid.Notes) if (!notes.Contains(said)) notes.Add(said);
+            var name = nameOf[n];
+            var shown = doubled.Contains(name) ? $"{name} · node {p.NodeIds[n]}" : name;
+            // The column's own extents in plan: its depth lies along the frame's local 2 and its width along local 3, and the frame
+            // turns with the element, so a 400 wide x 800 deep column is 800 on x lying with its depth on x (a vertical member's
+            // rotation reads 90° at that). They set the strip the rebar sets are counted in.
+            var frame = sp.Frames[list[0].Member];
+            var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180);
+            var (cw, cd) = (Math.Abs(sh.Depth * Math.Cos(turn)) + Math.Abs(sh.Width * Math.Sin(turn)),
+                Math.Abs(sh.Depth * Math.Sin(turn)) + Math.Abs(sh.Width * Math.Cos(turn)));
+            var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
+            // A set at another angle holds at every column, so the surface says it once, whatever this column's check does.
+            foreach (var said in laid.Skew) if (!notes.Contains(said)) notes.Add(said);
             // Interior: the basic control perimeter u1 (2d from the column's face) stays inside the slab's outline.
             if (PlanDistance(outline, centre) < h / 2 + 2 * d)
             {
@@ -1027,9 +1034,16 @@ public sealed class DesignRun
                 return p.Nodes[n].Z >= (x.End == 0 ? f.J : f.I).At.Z ? 1 : -1;
             }).ToList();
             var j = at[n];
+            // A region that misses this column's strip is told of here, where the check reaches the column: a top-up set drawn round
+            // one interior column says nothing about the edge columns the check leaves out.
+            foreach (var missed in laid.Missed)
+            {
+                var said = $"A top rebar set's region does not cover the column's strip (the column plus 3d either side, 6.4.4(1)), so its bars are not counted at column {shown}: {missed}.";
+                if (!notes.Contains(said)) notes.Add(said);
+            }
             var (requiredX, requiredY) = (layers[2][j], layers[3][j]);
             // Provided steel replaces the design's need in a direction only where a set reaches the column (6.4.4(1) takes the steel
-            // that is there); the other direction keeps the required steel, floored at As,min, as the check took it before #176.
+            // that is there); the other direction keeps the top bars the design needs, at least As,min.
             var (asx, asy) = (laid.X ?? requiredX, laid.Y ?? requiredY);
             var (worstUtil, worstSet, worstVEd) = (-1.0, -1, 0.0);
             for (var si = 0; si < sets.Count && si < forces[0].Count; si++)
@@ -1047,8 +1061,6 @@ public sealed class DesignRun
                 if (util > worstUtil) (worstUtil, worstSet, worstVEd) = (util, si, vEd);
             }
             if (worstSet < 0) continue;
-            var name = nameOf[n];
-            var shown = doubled.Contains(name) ? $"{name} · node {p.NodeIds[n]}" : name;
             var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, asx, asy, c);
             var need = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, requiredX, requiredY, c);
             var source = (laid.X, laid.Y) switch
