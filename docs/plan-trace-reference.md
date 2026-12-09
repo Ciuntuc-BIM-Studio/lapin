@@ -27,6 +27,32 @@ Proposed. Trauma asks for Archicad's Trace & Reference (one storey over another,
   Asked again by bakingsheep (forum topic 434: "the underlay function in sections, views, details"). A detail (a callout's view) takes its parent view or another detail at the same scale as its reference. Since decision 2291 the storey underlay is the level's plan view as shown (its drafting and an imported DXF with it), not the bare default plan.
 - **Stage 5**: a contextual bar (`ui/src/shell`) driven by a per-selection list of actions declared by the modules (a module contract entry `contextActions(selection)`), shown near the cursor after the selection settles, hidden while a tool runs; configurable like the quick tools (the user's own list per element kind).
 
+## References: a project-level list of underlays and overlays (forum topic 270, Rychlas; decision 2310)
+
+Asked 25.11.2026 and again 09.12 ("Underlays & Overlays" as a category in the project browser). He dislikes Revit's way: imported drawings become data on the views and clutter them.
+
+**The ask.** A project-browser category *Underlays & Overlays* (or *References*), collapsible; each row has an eye, an opacity (typed or a slider) and a **U/O** button (under or over the view). A reference is a top view or a section/side view, chosen in its properties; one click shows its properties, a double click or right-click ▸ Edit reference opens a view of its own where PDF/DXF is imported and moved, with another floor view or section shown greyed behind it to place it in space. Back in a view the eye, opacity and U/O are set per reference, and each view remembers which references are on and how. Snapping to a reference, picking its lines as drafts for Line to Wall, Wall between two lines and an offset wall (also for map data, elevation points).
+
+**What exists.** (a) The plan's **Underlay** list: another storey's plan, faded, tint and opacity since decision 2300, snapped to, never picked, not printed. (b) PDFs, images and DXFs are imported *into a view* (File ▸ Import ▸ PDF or image…, Import DXF…; `docs/user/drafting.md`): their lines are drafting you can snap to and trace, listed under the view's imported categories and hidden there; Between two lines already takes two drafted lines of an underlay. (c) 3D underlays of imported drawings (`underlays3d.ts`). (d) Groups can be hidden per view. **Missing:** a reference that is its own object, independent of any view; one reference shown in many views; per-reference eye/opacity/U-O; Overlay (above the view); a browser category; the Edit-reference view; each view remembering its set.
+
+**Design A: per-view underlay (what the stages above build).** The view holds one or two underlay settings (a storey or a view id, colour, opacity). Cheap, no new entity, fits the plan bar. Weak against the ask: a PDF still has to live in some view, and the same PDF in three views is imported three times or copied.
+
+**Design B: project-level references (his idea).** A new entity `Reference` in the project, outside views:
+
+- `Reference { id (GlobalId-like, stable), name, kind: plan | section, source: DrawingSet (drafting shapes and images of its own, as a view's drafting is, so DXF/PDF/image imports land there), placement: level + elevation + origin + rotation + scale (plan) or a section plane (side view), backdropView: the view shown greyed while editing }`.
+- `ViewReferenceUse { view, reference, visible, opacity, mode: under | over, tint? }` stored on the view (absent means off), so each view remembers its set. A reference is not part of any view's own content, is not printed unless the view's use says so, and is never listed in a view's drafting.
+- Edit reference opens a drafting-only editing view (the existing drafting tools and importers, a greyed backdrop view); the references are snapped to and their shapes can be picked by Line to Wall, Between two lines and Offset wall, as underlay lines are now.
+- The storey underlay of this document becomes a built-in kind of reference (source = a view, not own drawing), so both designs share the row, the eye, opacity and U/O; stage 4 (any view as reference) is then the same mechanism.
+- Overlay: drawn above the view's elements, still not picked and not printed by default; the view's `print` flag per use decides.
+
+**Trade-offs.** B is cleaner for the user and removes the duplicate imports; costs a new project entity, a project-browser category, an editing view kind, a save format change (new table or JSON part; older projects have none, so no `IProjectUpgrade` is needed, only a forward-compatible reader), multiplayer commands in `EngineDispatcher.AllowedRemote`, and a decision on how the drafting renderer draws a foreign DrawingSet under or over a view (the drawing engine must draw it too if it prints, so sheets and the PDF match, as the standing principle says). A needs little but does not answer him.
+
+**Suggested order.** Stage 3 (look on the view) and stage 4 (any view) first, as they are needed by B in any case; then B1: `Reference` entity + category + eye/opacity/U-O for plan references made from a view (no import); B2: own drawing set and Edit reference (move the PDF/DXF import there); B3: side views; B4: picking and snapping of reference lines by the wall tools.
+
+**IFC and export.** References are working aids, not building elements: not written to IFC (no IfcAnnotation), not in quantities or schedules. When a view's use is printed, DXF/PDF/sheets draw it like the view's own drafting, with its opacity; IFC carries nothing. Saved in the `.lapin` package as a Lapin part of the core/drafting module; the DXF exported from a view includes an overlay only when asked.
+
+**Open questions for the user** (to Rychlas too): Should a reference be allowed to print on sheets (a site map under every plan) or stay on screen only? Should the existing Underlay list (a storey) move into the new category, or stay in the plan bar with the new category only for imported drawings? Is a plan reference placed at one level (elevation) or free in height? Should two views share one reference's opacity, or does each keep its own (his text says each view remembers)?
+
 ## Open questions for the user
 
 - Is one underlay with colour enough, or are two (below and above) wanted at once?
