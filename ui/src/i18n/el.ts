@@ -17,6 +17,12 @@ export const EL: Record<string, string> = {
   "Length of each part": "Μήκος κάθε τμήματος",
   "The distance must be above 0.": "Η απόσταση πρέπει να είναι πάνω από 0.",
   "Every {0}.": "Κάθε {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "Σε μια όψη η γραφική κλίμακα παίρνει την κλίμακα της όψης: αλλάξτε την κλίμακα της όψης και η γραφική κλίμακα την ακολουθεί",
+  "Drawn at": "Σχεδιασμένη σε",
+  "the view's scale": "την κλίμακα της όψης",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "Η δική της κλίμακα, σχεδιάζεται αμέσως· κενό: η κλίμακα της όψης που ακολουθεί, αλλιώς της πρώτης όψης του φύλλου",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "Σε μια όψη η γραφική κλίμακα παίρνει την κλίμακα της όψης: αλλάξτε την κλίμακα της όψης (η γραφική κλίμακα την ακολουθεί) ή βάλτε τη σε ένα φύλλο για να της δώσετε δική της.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Ορθοστάτες μέσα από τη στρώση (η μόνωση ενός ξύλινου σκελετού): η τιμή U τους λαμβάνει υπόψη με το άνω και το κάτω όριο του EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Το μέρος της στρώσης που καταλαμβάνουν οι ορθοστάτες, όταν το πλάτος και η απόστασή τους δεν είναι γνωστά",

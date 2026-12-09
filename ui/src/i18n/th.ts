@@ -17,6 +17,12 @@ export const TH: Record<string, string> = {
   "Length of each part": "ความยาวแต่ละส่วน",
   "The distance must be above 0.": "ระยะต้องมากกว่า 0.",
   "Every {0}.": "ทุก {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "ในมุมมอง แถบมาตราส่วนใช้มาตราส่วนของมุมมอง: เปลี่ยนมาตราส่วนของมุมมองแล้วแถบจะตามไป",
+  "Drawn at": "วาดที่",
+  "the view's scale": "มาตราส่วนของมุมมอง",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "มาตราส่วนของตัวเอง วาดทันที; ว่าง: มาตราส่วนของมุมมองที่ตามอยู่ หรือของมุมมองแรกของแผ่นงาน",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "ในมุมมอง แถบมาตราส่วนใช้มาตราส่วนของมุมมอง: เปลี่ยนมาตราส่วนของมุมมอง (แถบจะตามไป) หรือวางแถบบนแผ่นงานเพื่อให้มีมาตราส่วนของตัวเอง.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "เสาเคร่าที่ผ่านชั้น (ฉนวนของโครงไม้): ค่า U คิดรวมด้วยขีดจำกัดบนและล่างตาม EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "สัดส่วนของชั้นที่เสาเคร่าครอบครอง ใส่เมื่อไม่ทราบความกว้างและระยะห่าง",

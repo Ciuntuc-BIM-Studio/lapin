@@ -19,6 +19,12 @@ export const UK: Record<string, string> = {
   "Length of each part": "Довжина кожної частини",
   "The distance must be above 0.": "Відстань має бути більшою за 0.",
   "Every {0}.": "Через кожні {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "На виді лінійний масштаб бере масштаб виду: змініть масштаб виду, і лінійка піде за ним",
+  "Drawn at": "Накреслено в",
+  "the view's scale": "масштаб виду",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "Власний масштаб, малюється одразу; порожньо: масштаб виду, за яким вона йде, інакше першого виду аркуша",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "На виді лінійний масштаб бере масштаб виду: змініть масштаб виду (лінійка йде за ним) або розмістіть лінійку на аркуші, щоб дати їй власний.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Стійки через шар (утеплювач дерев’яного каркаса): значення U враховує їх за верхньою та нижньою межами EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Частка шару, яку займають стійки, вводиться, коли їхня ширина та крок невідомі",

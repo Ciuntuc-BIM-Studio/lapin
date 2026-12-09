@@ -12,6 +12,7 @@ import { execute, useSession } from '../../engine/session';
 import { notify, useUi } from '../../app/store';
 import { askText } from '../../shell/AskBox';
 import { NumberField } from '../../shell/cells';
+import { scaleText } from '../../engine/unitsStore';
 import { cadHost, cadLog, registerCommand, startCommand, useCad, type Step } from '../../viewport/cad/session';
 import { toJson, type Shape } from '../../viewport/cad/shapes';
 import { isPaperView, openPaper } from '../../viewport/paperView';
@@ -162,6 +163,7 @@ export function KeyFields({ node }: { node: NodeDto }) {
   // On a view, a scale bar or a north arrow may stand by itself (where a site plan draws its own) until it is moved.
   const onView = typeof node.props.viewId === 'string' && !isPaperView(node.props.viewId);
   const placed = Array.isArray(node.props.at);
+  const viewScale = onView ? num(useSession.getState().nodes.get(node.props.viewId as string)?.props.scale) : null;
   const position = onView && (
     <>
       <dt title="By itself: where a site plan draws it, round the drawing, as the drawing grows; moved by its grip, it stays where it is put">Position</dt>
@@ -192,8 +194,18 @@ export function KeyFields({ node }: { node: NodeDto }) {
       <dd><NumberField value={num(node.props.length)} blank placeholder="auto" suffix="m" min={0.01} onCommit={(v) => set({ length: v && v > 0 ? v : null })} /></dd>
       <dt>Divisions</dt>
       <dd><NumberField value={num(node.props.divisions)} blank placeholder="auto" min={1} max={20} onCommit={(v) => set({ divisions: v ?? null })} /></dd>
-      <dt title="On a sheet: its own scale when it follows no view; empty: the sheet's first view's">Scale 1:</dt>
-      <dd><NumberField value={num(node.props.scale)} placeholder="by view" min={1} onCommit={(v) => set({ scale: v && v > 0 ? v : null })} /></dd>
+      {onView ? (
+        // On a view it measures the model at the view's scale (in-app report #259): the view's scale is changed, not the bar's.
+        <>
+          <dt title="On a view a scale bar takes the view's scale: change the view's scale and the bar follows it">Drawn at</dt>
+          <dd className="muted" data-testid="scalebar-scale-view">{viewScale ? <span data-no-i18n>{scaleText(viewScale)}</span> : null}{viewScale ? ' · ' : null}<span>the view's scale</span></dd>
+        </>
+      ) : (
+        <>
+          <dt title="Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view">Scale 1:</dt>
+          <dd><NumberField value={num(node.props.scale)} blank placeholder="by view" min={1} testId="scalebar-scale" onCommit={(v) => set({ scale: v && v > 0 ? v : null })} /></dd>
+        </>
+      )}
     </dl>
   );
 }

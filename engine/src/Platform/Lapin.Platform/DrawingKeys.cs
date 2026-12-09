@@ -344,18 +344,22 @@ public static class DrawingKeys
 
     // ------------------------------------------------------------ the scale bar
 
-    /// <summary>The scale a bar is drawn at: on paper, its view's (a viewport of the sheet), its own, or the sheet's first view's; on a view, the view's.</summary>
+    /// <summary>
+    /// The scale a bar is drawn at: on paper, its own, else its view's (a viewport of the sheet), else the sheet's first view's;
+    /// on a view, the view's. Its own comes first (in-app report #259, decision 2140): one typed in its properties is what is
+    /// drawn, also on a bar saved following a viewport before.
+    /// </summary>
     public static double ScaleOf(ViewContext c, Entity e)
     {
         if (!PaperViews.Is(c.View)) return c.Scale;
+        if (e.NumOrNull("scale") is double own && own > 0) return own;
         if (c.Query != null && PaperViews.SheetOf(c.Model, c.View) is { } sheet)
         {
             var placed = PaperViews.Placements(c.Query, sheet).Where(p => !p.Content).ToList();
             if (e.Str("viewportId") is { } vp && placed.FirstOrDefault(p => p.Viewport.Id == vp) is { } pl) return pl.Drawing.Scale;
-            if (e.NumOrNull("scale") is double own && own > 0) return own;
             if (placed.Count > 0) return placed[0].Drawing.Scale;
         }
-        return e.NumOrNull("scale") is double s && s > 0 ? s : 100;
+        return 100;
     }
 
     /// <summary>A round length (1, 2 or 5 × 10ⁿ m) near what is about <paramref name="paperMm"/> long on paper at 1:<paramref name="scale"/>.</summary>
@@ -597,6 +601,21 @@ public static class DrawingKeys
     }
 
     /// <summary>
+    /// Which scale a bar takes, as the last setting asked (in-app report #259, decision 2140): on a sheet's paper, its own scale
+    /// given stops it following a viewport, and a viewport given drops its own scale (a viewport's scale won before, so a scale
+    /// typed in its properties changed nothing); on a view it measures the model at the view's scale, so a scale of its own,
+    /// which would only label it wrongly, is refused (cleared, it may be).
+    /// </summary>
+    static void ScaleSource(JsonObject attrs, JsonObject a, Entity? view)
+    {
+        var ownScale = a.ContainsKey("scale") && a["scale"] != null;
+        if (ownScale && (view == null || !PaperViews.Is(view)))
+            throw new CommandException("On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.");
+        if (ownScale && !a.ContainsKey("viewportId")) attrs.Remove("viewportId");
+        if (a["viewportId"] is JsonValue && !a.ContainsKey("scale")) attrs.Remove("scale");
+    }
+
+    /// <summary>
     /// A view's north arrow and scale bar as a site plan has them (decision 722), standing by themselves until moved: the
     /// annotations to add for the keys asked (an arrow, a bar in the site's look).
     /// </summary>
@@ -644,6 +663,7 @@ public static class DrawingKeys
             // On a view it may stand by itself (none: under the drawing's bottom left, where a site plan draws its own).
             if (a["at"] != null || PaperViews.Is(view)) attrs["at"] = At(a["at"]);
             Apply(attrs, a, KindsOf(ctx.Services));
+            ScaleSource(attrs, a, view);
             var e = new Entity(ctx.NewId(), IfcClass.Annotation, "Scale bar", attrs, ScaleBar);
             ctx.Add(e);
             return new JsonObject { ["id"] = e.Id };
@@ -681,6 +701,7 @@ public static class DrawingKeys
                     attrs.Remove("at");
                 }
                 Apply(attrs, a, KindsOf(ctx.Services));
+                if (e.PredefinedType == ScaleBar) ScaleSource(attrs, a, Views.Find(ctx.Model, e.Str("viewId") ?? ""));
                 var changed = e.With(attrs: attrs);
                 ctx.Replace(changed);
                 if (changed.PredefinedType == Legend && Views.Find(ctx.Model, changed.Str("viewId") ?? "") is { } lv) FreezeKeys(ctx, lv, changed);

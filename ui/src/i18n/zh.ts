@@ -19,6 +19,12 @@ export const ZH: Record<string, string> = {
   "Length of each part": "每段长度",
   "The distance must be above 0.": "距离必须大于 0。",
   "Every {0}.": "每隔 {0}。",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "在视图中，比例尺采用视图的比例：更改视图比例，比例尺随之更新",
+  "Drawn at": "绘制比例",
+  "the view's scale": "视图的比例",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "它自己的比例，立即绘制；留空：跟随的视图的比例，否则为图纸第一个视图的比例",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "在视图中，比例尺采用视图的比例：请更改视图比例（比例尺随之更新），或将比例尺放到图纸上以给它自己的比例。",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "穿过该层的龙骨（木框架的保温层）：U 值按 EN ISO 6946 的上限和下限计入",
   "The share of the layer the studs take, typed when their width and spacing are not known": "龙骨所占该层的比例，在不知道龙骨宽度和间距时填写",

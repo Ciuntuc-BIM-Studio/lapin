@@ -17,6 +17,12 @@ export const SV: Record<string, string> = {
   "Length of each part": "Längd på varje del",
   "The distance must be above 0.": "Avståndet måste vara över 0.",
   "Every {0}.": "Var {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "I en vy tar skalstocken vyns skala: ändra vyns skala så följer stocken med",
+  "Drawn at": "Ritad i",
+  "the view's scale": "vyns skala",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "Dess egen skala, ritad direkt; tom: skalan för vyn den följer, annars för bladets första vy",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "I en vy tar skalstocken vyns skala: ändra vyns skala (stocken följer med) eller lägg stocken på ett blad för att ge den en egen.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Reglar genom skiktet (isoleringen i en träregelstomme): U-värdet räknar med dem genom övre och undre gränsvärdet enligt EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Den andel av skiktet som reglarna tar, angiven när deras bredd och avstånd inte är kända",

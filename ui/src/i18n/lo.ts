@@ -19,6 +19,12 @@ export const LO: Record<string, string> = {
   "Length of each part": "ຄວາມຍາວແຕ່ລະສ່ວນ",
   "The distance must be above 0.": "ໄລຍະຕ້ອງຫຼາຍກວ່າ 0.",
   "Every {0}.": "ທຸກໆ {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "ໃນມຸມມອງ ແຖບມາດຕາສ່ວນໃຊ້ມາດຕາສ່ວນຂອງມຸມມອງ: ປ່ຽນມາດຕາສ່ວນຂອງມຸມມອງ ແລ້ວແຖບຈະຕາມໄປ",
+  "Drawn at": "ແຕ້ມທີ່",
+  "the view's scale": "ມາດຕາສ່ວນຂອງມຸມມອງ",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "ມາດຕາສ່ວນຂອງມັນເອງ ແຕ້ມທັນທີ; ຫວ່າງ: ມາດຕາສ່ວນຂອງມຸມມອງທີ່ມັນຕາມ ຫຼືຂອງມຸມມອງທຳອິດຂອງແຜ່ນ",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "ໃນມຸມມອງ ແຖບມາດຕາສ່ວນໃຊ້ມາດຕາສ່ວນຂອງມຸມມອງ: ປ່ຽນມາດຕາສ່ວນຂອງມຸມມອງ (ແຖບຈະຕາມໄປ) ຫຼືວາງແຖບໃສ່ແຜ່ນເພື່ອໃຫ້ມັນມີມາດຕາສ່ວນຂອງຕົນເອງ.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "ເສົາຄານຜ່ານຊັ້ນ (ສນວນຂອງໂຄງໄມ້): ຄ່າ U ຄິດໄລ່ພວກມັນດ້ວຍຂີດຈຳກັດເທິງ ແລະ ລຸ່ມຕາມ EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "ສ່ວນຂອງຊັ້ນທີ່ເສົາຄານຄອບຄອງ, ໃສ່ເມື່ອບໍ່ຮູ້ຄວາມກວ້າງ ແລະ ໄລຍະຫ່າງ",

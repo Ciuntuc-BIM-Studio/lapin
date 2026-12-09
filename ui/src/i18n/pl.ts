@@ -19,6 +19,12 @@ export const PL: Record<string, string> = {
   "Length of each part": "Długość każdej części",
   "The distance must be above 0.": "Odległość musi być większa od 0.",
   "Every {0}.": "Co {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "W widoku podziałka liniowa przyjmuje skalę widoku: zmień skalę widoku, a podziałka za nią podąży",
+  "Drawn at": "Narysowana w",
+  "the view's scale": "skala widoku",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "Jej własna skala, rysowana od razu; puste: skala widoku, za którym podąża, w przeciwnym razie pierwszego widoku arkusza",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "W widoku podziałka liniowa przyjmuje skalę widoku: zmień skalę widoku (podziałka za nią podąży) albo umieść podziałkę na arkuszu, aby nadać jej własną.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Słupki przechodzące przez warstwę (izolacja szkieletu drewnianego): współczynnik U uwzględnia je przez górną i dolną granicę wg EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Udział warstwy zajęty przez słupki, wpisywany, gdy ich szerokość i rozstaw nie są znane",

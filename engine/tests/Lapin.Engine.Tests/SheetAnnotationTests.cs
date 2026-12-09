@@ -198,6 +198,35 @@ public class SheetAnnotationTests
         Assert.Equal(1, Args.PointOf(f.Model.Get(bar)!.Attrs["at"]).X, 6);
     }
 
+    [Fact]
+    public void A_scale_bar_s_own_scale_is_drawn_and_a_view_s_bar_keeps_the_view_s()
+    {
+        // In-app report #259: Scale 1: 50 in a bar's properties left it at 1:100.
+        var (f, s, paper) = A3();
+        f.Wall(0, 0, 8, 0);
+        var vp = (string)f.Run("sheet.addViewport", new JsonObject { ["id"] = s, ["viewId"] = "plan:" + f.Storey, ["x"] = 150, ["y"] = 140 })!["viewportId"]!;
+        var bar = (string)f.Run("sheet.addScaleBar", new JsonObject { ["viewId"] = paper, ["at"] = J(0.03, 0.03), ["viewportId"] = vp, ["divisions"] = 5 })!["id"]!;
+        Assert.Contains(Pens(f, s).SelectMany(p => p.Texts), t => t.Text == "1:100");
+        // Its own scale typed: it no longer follows the viewport, and is drawn at 1:50 (5 m is 100 mm on paper).
+        f.Run("sheet.updateKey", new JsonObject { ["id"] = bar, ["scale"] = 50, ["length"] = 5 });
+        var texts = Pens(f, s).SelectMany(p => p.Texts).ToList();
+        Assert.Contains(texts, t => t.Text == "1:50");
+        Assert.DoesNotContain(texts, t => t.Text == "1:100" && t.At.X < 100);
+        Assert.Contains(texts, t => t.Text == "5 m" && Math.Abs(t.At.X - 130) < 1e-6);
+        Assert.Null(f.Model.Get(bar)!.Str("viewportId"));
+        // Following a viewport again drops its own scale.
+        f.Run("sheet.updateKey", new JsonObject { ["id"] = bar, ["viewportId"] = vp });
+        Assert.Null(f.Model.Get(bar)!.NumOrNull("scale"));
+        Assert.Contains(Pens(f, s).SelectMany(p => p.Texts), t => t.Text == "1:100");
+        // On a view the bar measures the model at the view's scale: a scale of its own would be a wrong label, so it is refused.
+        var onPlan = (string)f.Run("sheet.addScaleBar", new JsonObject { ["viewId"] = "plan:" + f.Storey, ["at"] = J(0, -2) })!["id"]!;
+        var ex = Assert.Throws<CommandException>(() => f.Run("sheet.updateKey", new JsonObject { ["id"] = onPlan, ["scale"] = 50 }));
+        Assert.Contains("view's scale", ex.Message);
+        Assert.Throws<CommandException>(() => f.Run("sheet.addScaleBar", new JsonObject { ["viewId"] = "plan:" + f.Storey, ["at"] = J(0, -4), ["scale"] = 50 }));
+        f.Run("sheet.updateKey", new JsonObject { ["id"] = onPlan, ["scale"] = null, ["divisions"] = 2 });
+        Assert.Equal(2, f.Model.Get(onPlan)!.Num("divisions"));
+    }
+
     static string PdfText(byte[] pdf)
     {
         var text = Encoding.Latin1.GetString(pdf);

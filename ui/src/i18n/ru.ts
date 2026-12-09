@@ -19,6 +19,12 @@ export const RU: Record<string, string> = {
   "Length of each part": "Длина каждой части",
   "The distance must be above 0.": "Расстояние должно быть больше 0.",
   "Every {0}.": "Через каждые {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "На виде линейный масштаб берёт масштаб вида: измените масштаб вида, и линейка последует за ним",
+  "Drawn at": "Начерчена в",
+  "the view's scale": "масштаб вида",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "Собственный масштаб, рисуется сразу; пусто: масштаб вида, за которым она следует, иначе первого вида листа",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "На виде линейный масштаб берёт масштаб вида: измените масштаб вида (линейка следует за ним) или поместите линейку на лист, чтобы задать ей собственный.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Стойки через слой (утеплитель деревянного каркаса): значение U учитывает их по верхнему и нижнему пределам EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Доля слоя, занятая стойками, вводится, когда их ширина и шаг неизвестны",

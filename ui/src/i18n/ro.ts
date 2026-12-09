@@ -17,6 +17,12 @@ export const RO: Record<string, string> = {
   "Length of each part": "Lungimea fiecărei părți",
   "The distance must be above 0.": "Distanța trebuie să fie peste 0.",
   "Every {0}.": "La fiecare {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "Pe o vedere, scara grafică ia scara vederii: schimbă scara vederii și scara grafică o urmează",
+  "Drawn at": "Desenată la",
+  "the view's scale": "scara vederii",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "Scara ei proprie, desenată pe loc; gol: scara vederii pe care o urmează, altfel a primei vederi a planșei",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "Pe o vedere, scara grafică ia scara vederii: schimbă scara vederii (scara grafică o urmează) sau pune scara grafică pe o planșă ca să-i dai una proprie.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Montanți prin strat (izolația unui cadru din lemn): valoarea U îi ia în calcul prin limitele superioară și inferioară din EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Partea din strat ocupată de montanți, scrisă când lățimea și interaxul lor nu se cunosc",

@@ -19,6 +19,12 @@ export const ES: Record<string, string> = {
   "Length of each part": "Longitud de cada parte",
   "The distance must be above 0.": "La distancia debe ser mayor que 0.",
   "Every {0}.": "Cada {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "En una vista, la escala gráfica toma la escala de la vista: cambie la escala de la vista y la barra la sigue",
+  "Drawn at": "Dibujada a",
+  "the view's scale": "la escala de la vista",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "Su propia escala, dibujada al instante; vacío: la escala de la vista que sigue, si no la de la primera vista de la lámina",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "En una vista, la escala gráfica toma la escala de la vista: cambie la escala de la vista (la barra la sigue) o ponga la barra en una lámina para darle una propia.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Montantes a través de la capa (el aislamiento de un entramado de madera): el valor U los tiene en cuenta mediante los límites superior e inferior de la EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "La parte de la capa que ocupan los montantes, introducida cuando no se conocen su anchura y su separación",

@@ -27,6 +27,12 @@ export const LT: Record<string, string> = {
   "Length of each part": "Kiekvienos dalies ilgis",
   "The distance must be above 0.": "Atstumas turi būti didesnis už 0.",
   "Every {0}.": "Kas {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "Rodinyje mastelio liniuotė perima rodinio mastelį: pakeiskite rodinio mastelį ir liniuotė jį seks",
+  "Drawn at": "Nubraižyta",
+  "the view's scale": "rodinio mastelis",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "Jos pačios mastelis, nubraižomas iš karto; tuščia: rodinio, kurį ji seka, mastelis, kitaip pirmojo lapo rodinio",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "Rodinyje mastelio liniuotė perima rodinio mastelį: pakeiskite rodinio mastelį (liniuotė jį seka) arba padėkite liniuotę ant lapo, kad suteiktumėte jai savą.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Statramsčiai per sluoksnį (medinio karkaso šiltinimas): U vertė juos įvertina pagal EN ISO 6946 viršutinę ir apatinę ribas",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Sluoksnio dalis, kurią užima statramsčiai, įvedama, kai jų plotis ir žingsnis nežinomi",

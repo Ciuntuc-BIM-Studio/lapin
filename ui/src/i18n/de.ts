@@ -19,6 +19,12 @@ export const DE: Record<string, string> = {
   "Length of each part": "Länge jedes Teils",
   "The distance must be above 0.": "Der Abstand muss über 0 liegen.",
   "Every {0}.": "Alle {0}.",
+  // A scale bar's scale (in-app report #259, decision 2140).
+  "On a view a scale bar takes the view's scale: change the view's scale and the bar follows it": "In einer Ansicht übernimmt die Maßstabsleiste den Maßstab der Ansicht: Ansichtsmaßstab ändern, die Leiste folgt ihm",
+  "Drawn at": "Gezeichnet in",
+  "the view's scale": "Maßstab der Ansicht",
+  "Its own scale, drawn at once; empty: the scale of the view it follows, else of the sheet's first view": "Ihr eigener Maßstab, sofort gezeichnet; leer: der Maßstab der Ansicht, der sie folgt, sonst der der ersten Ansicht des Plans",
+  "On a view a scale bar takes the view's scale: change the view's scale (the bar follows it), or put the bar on a sheet to give it one of its own.": "In einer Ansicht übernimmt die Maßstabsleiste den Maßstab der Ansicht: Ansichtsmaßstab ändern (die Leiste folgt ihm) oder die Leiste auf einen Plan setzen, um ihr einen eigenen zu geben.",
   // Layers bridged by studs (forum topic 412, decisions 1880–1882).
   "Studs through the layer (a timber frame's insulation): the U-value takes them by EN ISO 6946's upper and lower limits": "Ständer durch die Schicht (Dämmung eines Holzrahmens): der U-Wert berücksichtigt sie über den oberen und unteren Grenzwert nach EN ISO 6946",
   "The share of the layer the studs take, typed when their width and spacing are not known": "Der Anteil der Schicht, den die Ständer einnehmen, eingegeben, wenn ihre Breite und ihr Abstand nicht bekannt sind",
