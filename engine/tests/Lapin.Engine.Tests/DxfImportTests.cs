@@ -418,14 +418,16 @@ public class DxfImportTests
         // Scale: the pattern (mm of the drawing) in a 1:100 view, 0.001 m per unit over 0.1 m per paper mm.
         Assert.Equal(0.01, (double)ansi.Attrs["hatch"]!["scale"]!, 6);
         Assert.Equal(4, Drafts.HatchLoops(ansi)[0].Count);
-        // Texts: 250 mm of model at 1:100 is 2.5 mm on paper; the MTEXT's two lines.
+        // Texts: 250 mm of model at 1:100 is 2.5 mm on paper; the MTEXT, formatted (its first line bold), one text of two lines
+        // with its formatting (forum topic 409; before, a text a line and the bold lost).
         var texts = f.Model.OfClass(IfcClass.Annotation).Where(e => e.PredefinedType == "TEXT").ToList();
-        Assert.Equal(3, texts.Count);
+        Assert.Equal(2, texts.Count);
         var t = texts.Single(x => x.Str("text") == "Angle 45°");
         Assert.Equal(2.5, (double)t.Attrs["overrides"]!["height"]!, 6);
         Assert.Equal(0.1, P(t.Attrs["at"]).X, 6);
         Assert.Equal(0.1, P(t.Attrs["at"]).Y, 6);
-        Assert.Contains(texts, x => x.Str("text") == "Hello");
+        var mtext = texts.Single(x => x.Str("text") == "Hello\nWorld");
+        Assert.Contains(RichText.Of(mtext)![0].Runs, r => r.T == "Hello" && r.B);
         // The aligned dimension, native.
         var dim = Assert.Single(f.Model.OfClass(IfcClass.Annotation), e => e.PredefinedType == "DIMENSION");
         Assert.Equal([new Vec2(0, 0), new Vec2(3, 0)], Dimensions.Stations(dim).Select(s => s.P));

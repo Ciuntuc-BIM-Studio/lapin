@@ -70,6 +70,16 @@ public sealed record DxfText(Vec2 At, double Height, double RotationDeg, string 
 {
     /// <summary>The insertion point's height, when the file gives one.</summary>
     public double? Z { get; init; }
+    /// <summary>
+    /// An MTEXT with formatting (forum topic 409), on its first line: its paragraphs, its insertion point, attachment (1 top left …
+    /// 9 bottom right) and width (0: none). Its other lines say <see cref="InRich"/>: a reader of formatting takes the MTEXT whole.
+    /// </summary>
+    public IReadOnlyList<Lapin.Drawing.Views.MTextPara>? Rich { get; init; }
+    public Vec2 RichAt { get; init; }
+    public int RichAttach { get; init; }
+    public double RichWidth { get; init; }
+    /// <summary>A further line of a formatted MTEXT whose first line carries <see cref="Rich"/>.</summary>
+    public bool InRich { get; init; }
 }
 /// <summary>A hatch: its pattern's name, whether solid, its loops (tessellated, drawing units), and the pattern lines the file carries.</summary>
 public sealed record DxfHatch(string Pattern, bool Solid, double Scale, double AngleDeg, List<Vec2[]> Loops, List<DxfPatternLine> Definition) : DxfEntity;
@@ -707,14 +717,14 @@ public static class DxfReader
     {
         var body = string.Concat(r.Pairs.Where(p => p.Code == 3).Select(p => p.Value)) + (Str(r, 1) ?? "");
         var rot = Num(r, 50) ?? (Num(r, 11) is { } dx ? Math.Atan2(Num(r, 21) ?? 0, dx) * 180 / Math.PI : 0);
-        return MTextRecords(Pt(r, 10), Num(r, 40) ?? 0, rot, body, Int(r, 71) ?? 1, Num(r, 44) ?? 1, Mirrored(r)).Select(t => With(r, t));
+        return MTextRecords(Pt(r, 10), Num(r, 40) ?? 0, rot, body, Int(r, 71) ?? 1, Num(r, 44) ?? 1, Mirrored(r), Num(r, 41) ?? 0).Select(t => With(r, t));
     }
 
     /// <summary>
     /// An MTEXT's lines as texts, laid out from its anchor, height, rotation (°), attachment (1–9) and line spacing
     /// factor; shared by the DXF and DWG readers so both give the same records.
     /// </summary>
-    internal static IEnumerable<DxfText> MTextRecords(Vec2 at, double h, double rot, string body, int attach, double spacingFactor, bool mirrored)
+    internal static IEnumerable<DxfText> MTextRecords(Vec2 at, double h, double rot, string body, int attach, double spacingFactor, bool mirrored, double width = 0)
     {
         if (h <= 0) yield break;
         var lines = MTextLines(body);
@@ -726,10 +736,17 @@ public static class DxfReader
         // The first line's top sits at the anchor for a top attachment; the block hangs from it, is centred on it, or stands on it.
         var height = (lines.Count - 1) * spacing + h;
         var top = at + up * (va == 0 ? 0 : va == 1 ? height / 2 : height);
+        // Its formatting read (forum topic 409): carried by its first line when there is any, for a reader that keeps it.
+        var rich = MTextRich.Parse(body, h);
+        var formatted = MTextRich.Formatted(rich);
+        var first = true;
         for (var i = 0; i < lines.Count; i++)
         {
             if (lines[i].Length == 0) continue;
-            yield return new DxfText(top - up * (i * spacing + h), h, rot, lines[i], ha, 1);
+            var line = new DxfText(top - up * (i * spacing + h), h, rot, lines[i], ha, 1);
+            if (formatted) line = first ? line with { Rich = rich, RichAt = at, RichAttach = Math.Clamp(attach, 1, 9), RichWidth = width } : line with { InRich = true };
+            first = false;
+            yield return line;
         }
     }
 

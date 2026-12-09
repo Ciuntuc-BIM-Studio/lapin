@@ -44,9 +44,11 @@ function TextEditorBox({ edit, box, toScreen, pxPerMetre }: { edit: TextEdit; bo
   // The box's width dragged (px on the screen) and the side; the left side's drag moves the box's left by `shift` px.
   const [drag, setDrag] = useState<{ side: 'left' | 'right'; widthPx: number; shift: number } | null>(null);
   const done = useRef(false);
+  // The text style chosen in the editor (the whole text's) and its height, shown at once.
+  const [style, setStyle] = useState<{ id: string | null; height: number | null } | null>(null);
   const initial = useMemo<PmNode>(() => docOfParas(edit.initialRich ?? parasOfText(edit.initial)), [edit]);
   const editor = useEditor({
-    extensions: editorExtensions(),
+    extensions: editorExtensions(box.height),
     content: initial,
     autofocus: 'end',
     editorProps: { attributes: { class: 'inplace-text-body', spellcheck: 'false', 'data-testid': 'inplace-text', 'aria-label': t('Text') } },
@@ -54,6 +56,7 @@ function TextEditorBox({ edit, box, toScreen, pxPerMetre }: { edit: TextEdit; bo
   const result = (e: Editor | null): InPlaceResult | null => {
     if (!e) return null;
     const r: InPlaceResult = resultOfDoc(e.getJSON() as PmNode);
+    if (style) r.textStyle = style.id;
     if (drag) {
       const width = drag.widthPx / (pxPerMetre * g.k);
       if (edit.id) { r.side = drag.side; r.to = sideMoved(box, drag.side, width); }
@@ -98,17 +101,19 @@ function TextEditorBox({ edit, box, toScreen, pxPerMetre }: { edit: TextEdit; bo
     window.addEventListener('pointerup', up);
   };
   const widthPx = drag?.widthPx ?? g.widthPx;
-  const style: React.CSSProperties = {
+  // Another style's height: the words shown at it (the engine draws the style's font and look once kept).
+  const restyled = style?.height && box.height ? style.height / box.height : 1;
+  const css: React.CSSProperties = {
     left: g.left + (drag?.shift ?? 0), top: editorTop(g),
-    fontSize: g.fontPx, lineHeight: `${g.lineHeightPx}px`, fontFamily: drawingFontFamily(g.font),
+    fontSize: g.fontPx * restyled, lineHeight: `${g.lineHeightPx * restyled}px`, fontFamily: drawingFontFamily(g.font),
     fontWeight: g.bold ? 700 : 400, fontStyle: g.italic ? 'italic' : undefined, color: g.color, textAlign: g.align,
     ...(widthPx != null ? { width: widthPx } : {}),
   };
   return (
-    <div ref={wrap} className={`inplace-text${widthPx == null ? ' natural' : ''}`} style={style}
+    <div ref={wrap} className={`inplace-text${widthPx == null ? ' natural' : ''}`} style={css}
       onKeyDown={(e) => e.stopPropagation()} onKeyUp={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()}>
-      {editor && <TextToolbar editor={editor} onDone={commit} onCancel={cancel} />}
+      {editor && <TextToolbar editor={editor} onDone={commit} onCancel={cancel} height={style?.height ?? box.height} textStyle={style ? style.id : edit.initialStyle ?? null} onStyle={(id, height) => setStyle({ id, height })} />}
       <EditorContent editor={editor} />
       {edit.id && <span className="inplace-text-side left" title={t('Drag: the box\'s width; its lines wrap in it')} onPointerDown={startDrag('left')} />}
       <span className="inplace-text-side right" title={t('Drag: the box\'s width; its lines wrap in it')} onPointerDown={startDrag('right')} />

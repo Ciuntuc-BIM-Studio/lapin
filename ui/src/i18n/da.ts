@@ -11277,6 +11277,19 @@ export const DA: Record<string, string> = {
   "Text formatting": "Tekstformatering",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Færdig: behold teksten (Ctrl/⌘+Enter, eller klik udenfor)",
   "Cancel: drop the changes (Esc)": "Annuller: kassér ændringerne (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Teksttypografi: hele tekstens (Administrer → Tegnestandarder → Tekst)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Højde på papir (mm) af det valgte; hele teksten når intet er valgt",
+  "Colour of what is selected; the whole text when nothing is": "Farve på det valgte; hele teksten når intet er valgt",
+  "Bold (Ctrl/⌘+B)": "Fed (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Kursiv (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Understreget (Ctrl/⌘+U)",
+  "Align centre": "Centrer",
+  "Decrease indent (Shift+Tab in a list)": "Formindsk indrykning (Shift+Tab i en liste)",
+  "Increase indent (Tab in a list)": "Forøg indrykning (Tab i en liste)",
+  "Subscript (Ctrl/⌘+=)": "Sænket skrift (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Hævet skrift (Ctrl/⌘+Shift+=)",
+  "Clear formatting: back to the text style": "Ryd formatering: tilbage til teksttypografien",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

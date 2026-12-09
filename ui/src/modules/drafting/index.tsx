@@ -78,7 +78,7 @@ let similarTextStyle: string | null = null;
 useUi.subscribe((st, prev) => { if (st.tool !== prev.tool && st.tool !== 'drafting.text' && st.tool !== 'drafting.textBox') similarTextStyle = null; });
 const textStyleArg = () => (similarTextStyle ? { textStyle: similarTextStyle } : {});
 /** What a new text is typed as, on the drawing where it goes (forum topic 409): its words, their formatting, its box's width if dragged. */
-const typedText = (r: InPlaceResult) => ({ text: r.text.trim(), ...(r.rich ? { rich: r.rich } : {}), ...(r.width ? { width: r.width } : {}) });
+const typedText = (r: InPlaceResult) => ({ text: r.text.trim(), ...(r.rich ? { rich: r.rich } : {}), ...(r.width ? { width: r.width } : {}), ...(r.textStyle ? { textStyle: r.textStyle } : {}) });
 const text: ToolDef = {
   id: 'drafting.text', label: 'Text', icon: Type, shortcut: 'TX',
   gesture: { kind: 'point' },

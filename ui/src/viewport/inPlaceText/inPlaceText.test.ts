@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { boxOfEdit, editorGeometry, editorTop, MIN_FONT_PX, sideMoved } from './geometry';
-import { docOfParas, parasOfText, resultOfDoc } from './richText';
+import { docOfParas, isPlain, mergeRuns, parasOfText, plainOf, resultOfDoc, type RichPara } from './richText';
 import type { TextBoxData, TextEdit } from './store';
 
 const box: TextBoxData = {
@@ -58,5 +58,32 @@ describe('the in-place editor', () => {
     expect(resultOfDoc(doc)).toEqual({ text: 'First line\nSecond {sheet.number}', rich: null });
     // Empty lines typed at the end are no part of it.
     expect(resultOfDoc(docOfParas(parasOfText('Note\n\n'))).text).toBe('Note');
+  });
+});
+
+describe('the text\'s formatting and the editor\'s document (forum topic 409)', () => {
+  const paras: RichPara[] = [
+    { runs: [{ t: 'Area 12 m' }, { t: '2', sup: true }, { t: ' red', color: '#cc0000', b: true }, { t: ' big', height: 5, u: true }] },
+    { runs: [{ t: 'first' }], list: 'bullet' },
+    { runs: [{ t: 'nested' }], list: 'bullet', level: 1 },
+    { runs: [{ t: 'one' }], list: 'number' },
+    { runs: [{ t: 'indented, centred' }], align: 'center', level: 2 },
+  ];
+
+  it('goes to the editor and back the same', () => {
+    const doc = docOfParas(paras);
+    expect(doc.content!.map((n) => n.type)).toEqual(['paragraph', 'bulletList', 'orderedList', 'paragraph']);
+    // The nested item a list inside the first item.
+    expect(doc.content![1].content![0].content!.map((n) => n.type)).toEqual(['paragraph', 'bulletList']);
+    expect(doc.content![3].attrs).toEqual({ textAlign: 'center', indent: 2 });
+    const back = resultOfDoc(doc);
+    expect(back.text).toBe('Area 12 m2 red big\nfirst\nnested\none\nindented, centred');
+    expect(back.rich).toEqual(paras);
+  });
+
+  it('keeps no formatting for plain words, and merges runs formatted alike', () => {
+    expect(isPlain(parasOfText('a\nb'))).toBe(true);
+    expect(mergeRuns([{ t: 'a', b: true }, { t: 'b', b: true }, { t: '' }, { t: 'c' }])).toEqual([{ t: 'ab', b: true }, { t: 'c' }]);
+    expect(plainOf(paras)).toContain('nested');
   });
 });

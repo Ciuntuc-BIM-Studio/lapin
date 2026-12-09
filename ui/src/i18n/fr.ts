@@ -11244,6 +11244,19 @@ export const FR: Record<string, string> = {
   "Text formatting": "Mise en forme du texte",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Terminé : garder le texte (Ctrl/⌘+Entrée, ou clic à l'extérieur)",
   "Cancel: drop the changes (Esc)": "Annuler : abandonner les modifications (Échap)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Style de texte : celui de tout le texte (Gérer → Normes de dessin → Texte)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Hauteur sur papier (mm) de la sélection ; de tout le texte s'il n'y a rien",
+  "Colour of what is selected; the whole text when nothing is": "Couleur de la sélection ; de tout le texte s'il n'y a rien",
+  "Bold (Ctrl/⌘+B)": "Gras (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Italique (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Souligné (Ctrl/⌘+U)",
+  "Align centre": "Centrer",
+  "Decrease indent (Shift+Tab in a list)": "Diminuer le retrait (Maj+Tab dans une liste)",
+  "Increase indent (Tab in a list)": "Augmenter le retrait (Tab dans une liste)",
+  "Subscript (Ctrl/⌘+=)": "Indice (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Exposant (Ctrl/⌘+Maj+=)",
+  "Clear formatting: back to the text style": "Effacer la mise en forme : retour au style du texte",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

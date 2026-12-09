@@ -58,6 +58,27 @@ concatenation, rewritten with `rich`, so an older build shows the words without 
 - **T4 — symbols and clear formatting**: the symbol picker with the user's list; Clear formatting.
 - **T5 — the same editor** in table cells (`docs/plan-drafting-tables.md`), title-block texts and text tags.
 
+## What is built (09.12.2026, forum topic 409 post 3: ravk asked again for editing on the canvas, not in a small box)
+
+- **T1** (decisions 2357–2358): in place on plans, sections, elevations, drafting views and a sheet's paper; double-click or
+  Enter; the Text, Text box and Leader note tools open the same editor where the text goes (the "What it says" box is gone
+  from them); side handles in the editor and side grips on a selected text (`drafting.setTextWidth`); turned texts edited
+  level; a text too small on the screen shown larger while edited. On a sheet the paper is opened first (Annotate, or a
+  double-click outside the views), then the text.
+- **T2–T4** (decisions 2359–2362): `rich` as above; the engine's layout by runs; DXF MTEXT codes written and read back (lines
+  along words stay lines in DXF; `\L \O \K` are read, not written); the toolbar with style, height, colour, B/I/U, alignment,
+  lists, indent, sub/superscript, symbols and Clear formatting. Paste keeps bold, italic, underline and lists (recommendation 2).
+
+What is left:
+
+- **T5**: the same editor for text tags (they still ask in a box on a double-click), table cells (their own editor) and
+  title-block texts; a tag's `{fields}` would need the editor to show fields as chips.
+- The user's own symbol list in the drafting standards; per-run fonts (recommendation 1: not yet); overline and
+  strikethrough per run are in the model and drawn, but not on the toolbar (whole-text ones are in the properties).
+- A double-click on a text in the sheet view itself (not its paper) opening the paper and the editor in one go.
+- Word-level wrapping in the editor is the browser's (Helvetica), the drawing's the engine's: a line may break one word
+  differently until the text is kept.
+
 ## Open questions for the user
 
 1. Fonts per run, or only the text style's font with weight, size and colour per run? Recommended: the style's font only

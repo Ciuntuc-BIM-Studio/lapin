@@ -11275,6 +11275,19 @@ export const ZH: Record<string, string> = {
   "Text formatting": "文字格式",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "完成：保留文字（Ctrl/⌘+Enter，或在外部单击）",
   "Cancel: drop the changes (Esc)": "取消：放弃更改（Esc）",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "文字样式：整段文字的（管理 → 制图标准 → 文字）",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "所选内容在图纸上的高度（mm）；未选择时为整段文字",
+  "Colour of what is selected; the whole text when nothing is": "所选内容的颜色；未选择时为整段文字",
+  "Bold (Ctrl/⌘+B)": "粗体（Ctrl/⌘+B）",
+  "Italic (Ctrl/⌘+I)": "斜体（Ctrl/⌘+I）",
+  "Underline (Ctrl/⌘+U)": "下划线（Ctrl/⌘+U）",
+  "Align centre": "居中对齐",
+  "Decrease indent (Shift+Tab in a list)": "减少缩进（列表中 Shift+Tab）",
+  "Increase indent (Tab in a list)": "增加缩进（列表中 Tab）",
+  "Subscript (Ctrl/⌘+=)": "下标（Ctrl/⌘+=）",
+  "Superscript (Ctrl/⌘+Shift+=)": "上标（Ctrl/⌘+Shift+=）",
+  "Clear formatting: back to the text style": "清除格式：恢复为文字样式",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

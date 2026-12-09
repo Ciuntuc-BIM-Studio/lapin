@@ -308,7 +308,17 @@ public sealed class MText(IReadOnlyList<string> lines, double widthInHeights, bo
     public double WidthInHeights { get; } = widthInHeights;
     public bool Bold { get; } = bold;
     public bool Italic { get; } = italic;
+    /// <summary>A formatted text's paragraphs (forum topic 409): DXF writes them with MTEXT's codes; null: its lines, plain.</summary>
+    public IReadOnlyList<MTextPara>? Rich { get; init; }
+    /// <summary>A formatted text's own height (paper mm), what its runs' heights are shares of; its first line may stand taller.</summary>
+    public double BaseHeight { get; init; }
 }
+
+/// <summary>A run of a formatted text as MTEXT writes it: its words, weight, slant, lines, sub- or superscript, colour (null: the text's) and height (a share of the text's).</summary>
+public sealed record MTextRun(string Text, bool Bold, bool Italic, bool Under, bool Over, bool Strike, bool Sub, bool Sup, string? Color, double Height);
+
+/// <summary>A paragraph of a formatted text as MTEXT writes it: its runs, alignment (left, center, right), list (bullet, number) and level, a list item's marker.</summary>
+public sealed record MTextPara(IReadOnlyList<MTextRun> Runs, string Align, string? List, int Level, string? Marker);
 
 /// <summary>
 /// A drawing turned on its paper (a plan's orientation, decision 526): its points turned about the drawing's origin, its

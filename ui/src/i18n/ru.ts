@@ -17436,6 +17436,19 @@ export const RU: Record<string, string> = {
   "Text formatting": "Форматирование текста",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Готово: сохранить текст (Ctrl/⌘+Enter или щелчок снаружи)",
   "Cancel: drop the changes (Esc)": "Отмена: отбросить изменения (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Стиль текста: всего текста (Управление → Стандарты чертежей → Текст)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Высота на бумаге (мм) выделенного; всего текста, если ничего не выделено",
+  "Colour of what is selected; the whole text when nothing is": "Цвет выделенного; всего текста, если ничего не выделено",
+  "Bold (Ctrl/⌘+B)": "Полужирный (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Курсив (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Подчёркнутый (Ctrl/⌘+U)",
+  "Align centre": "По центру",
+  "Decrease indent (Shift+Tab in a list)": "Уменьшить отступ (Shift+Tab в списке)",
+  "Increase indent (Tab in a list)": "Увеличить отступ (Tab в списке)",
+  "Subscript (Ctrl/⌘+=)": "Подстрочный (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Надстрочный (Ctrl/⌘+Shift+=)",
+  "Clear formatting: back to the text style": "Очистить формат: вернуть стиль текста",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

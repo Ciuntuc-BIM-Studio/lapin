@@ -11236,6 +11236,19 @@ export const RO: Record<string, string> = {
   "Text formatting": "Formatare text",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Gata: păstrează textul (Ctrl/⌘+Enter sau clic în afară)",
   "Cancel: drop the changes (Esc)": "Renunță: abandonează modificările (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Stil de text: al întregului text (Gestionare → Standarde de desen → Text)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Înălțimea pe hârtie (mm) a ce e selectat; a întregului text când nu e nimic selectat",
+  "Colour of what is selected; the whole text when nothing is": "Culoarea a ce e selectat; a întregului text când nu e nimic selectat",
+  "Bold (Ctrl/⌘+B)": "Aldin (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Cursiv (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Subliniat (Ctrl/⌘+U)",
+  "Align centre": "Aliniere la centru",
+  "Decrease indent (Shift+Tab in a list)": "Micșorează indentarea (Shift+Tab într-o listă)",
+  "Increase indent (Tab in a list)": "Mărește indentarea (Tab într-o listă)",
+  "Subscript (Ctrl/⌘+=)": "Indice (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Exponent (Ctrl/⌘+Shift+=)",
+  "Clear formatting: back to the text style": "Șterge formatarea: înapoi la stilul textului",
 };
 
 /** Phrases with a number or a name in them. */

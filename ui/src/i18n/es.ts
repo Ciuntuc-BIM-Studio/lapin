@@ -11282,6 +11282,19 @@ export const ES: Record<string, string> = {
   "Text formatting": "Formato de texto",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Hecho: conservar el texto (Ctrl/⌘+Intro o clic fuera)",
   "Cancel: drop the changes (Esc)": "Cancelar: descartar los cambios (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Estilo de texto: el de todo el texto (Gestionar → Normas de dibujo → Texto)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Altura en papel (mm) de lo seleccionado; de todo el texto si no hay nada",
+  "Colour of what is selected; the whole text when nothing is": "Color de lo seleccionado; de todo el texto si no hay nada",
+  "Bold (Ctrl/⌘+B)": "Negrita (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Cursiva (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Subrayado (Ctrl/⌘+U)",
+  "Align centre": "Centrar",
+  "Decrease indent (Shift+Tab in a list)": "Reducir sangría (Mayús+Tab en una lista)",
+  "Increase indent (Tab in a list)": "Aumentar sangría (Tab en una lista)",
+  "Subscript (Ctrl/⌘+=)": "Subíndice (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Superíndice (Ctrl/⌘+Mayús+=)",
+  "Clear formatting: back to the text style": "Borrar formato: volver al estilo del texto",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

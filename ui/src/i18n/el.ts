@@ -17402,6 +17402,19 @@ export const EL: Record<string, string> = {
   "Text formatting": "Μορφοποίηση κειμένου",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Τέλος: κράτηση του κειμένου (Ctrl/⌘+Enter ή κλικ έξω)",
   "Cancel: drop the changes (Esc)": "Άκυρο: απόρριψη των αλλαγών (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Στυλ κειμένου: όλου του κειμένου (Διαχείριση → Πρότυπα σχεδίασης → Κείμενο)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Ύψος στο χαρτί (mm) της επιλογής· όλου του κειμένου όταν δεν έχει επιλεγεί τίποτα",
+  "Colour of what is selected; the whole text when nothing is": "Χρώμα της επιλογής· όλου του κειμένου όταν δεν έχει επιλεγεί τίποτα",
+  "Bold (Ctrl/⌘+B)": "Έντονα (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Πλάγια (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Υπογράμμιση (Ctrl/⌘+U)",
+  "Align centre": "Στοίχιση στο κέντρο",
+  "Decrease indent (Shift+Tab in a list)": "Μείωση εσοχής (Shift+Tab σε λίστα)",
+  "Increase indent (Tab in a list)": "Αύξηση εσοχής (Tab σε λίστα)",
+  "Subscript (Ctrl/⌘+=)": "Δείκτης (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Εκθέτης (Ctrl/⌘+Shift+=)",
+  "Clear formatting: back to the text style": "Απαλοιφή μορφοποίησης: επιστροφή στο στυλ κειμένου",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

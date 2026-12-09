@@ -17458,6 +17458,19 @@ export const TH: Record<string, string> = {
   "Text formatting": "การจัดรูปแบบข้อความ",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "เสร็จ: เก็บข้อความ (Ctrl/⌘+Enter หรือคลิกด้านนอก)",
   "Cancel: drop the changes (Esc)": "ยกเลิก: ทิ้งการเปลี่ยนแปลง (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "รูปแบบข้อความ: ของข้อความทั้งหมด (จัดการ → มาตรฐานการเขียนแบบ → ข้อความ)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "ความสูงบนกระดาษ (mm) ของส่วนที่เลือก ทั้งข้อความเมื่อไม่ได้เลือกอะไร",
+  "Colour of what is selected; the whole text when nothing is": "สีของส่วนที่เลือก ทั้งข้อความเมื่อไม่ได้เลือกอะไร",
+  "Bold (Ctrl/⌘+B)": "ตัวหนา (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "ตัวเอียง (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "ขีดเส้นใต้ (Ctrl/⌘+U)",
+  "Align centre": "จัดกึ่งกลาง",
+  "Decrease indent (Shift+Tab in a list)": "ลดการเยื้อง (Shift+Tab ในรายการ)",
+  "Increase indent (Tab in a list)": "เพิ่มการเยื้อง (Tab ในรายการ)",
+  "Subscript (Ctrl/⌘+=)": "ตัวห้อย (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "ตัวยก (Ctrl/⌘+Shift+=)",
+  "Clear formatting: back to the text style": "ล้างการจัดรูปแบบ: กลับไปใช้รูปแบบข้อความ",
 };
 
 /** Phrases with a number or a name in them. */

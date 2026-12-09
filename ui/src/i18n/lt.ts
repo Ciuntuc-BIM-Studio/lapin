@@ -17426,6 +17426,19 @@ export const LT: Record<string, string> = {
   "Text formatting": "Teksto formatavimas",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Atlikta: išsaugoti tekstą (Ctrl/⌘+Enter arba spustelėkite šalia)",
   "Cancel: drop the changes (Esc)": "Atšaukti: atmesti pakeitimus (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Teksto stilius: viso teksto (Tvarkyti → Brėžinių standartai → Tekstas)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Pažymėtos dalies aukštis popieriuje (mm); viso teksto, kai nieko nepažymėta",
+  "Colour of what is selected; the whole text when nothing is": "Pažymėtos dalies spalva; viso teksto, kai nieko nepažymėta",
+  "Bold (Ctrl/⌘+B)": "Paryškintas (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Kursyvas (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Pabrauktas (Ctrl/⌘+U)",
+  "Align centre": "Lygiuoti centre",
+  "Decrease indent (Shift+Tab in a list)": "Mažinti įtrauką (Shift+Tab sąraše)",
+  "Increase indent (Tab in a list)": "Didinti įtrauką (Tab sąraše)",
+  "Subscript (Ctrl/⌘+=)": "Apatinis indeksas (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Viršutinis indeksas (Ctrl/⌘+Shift+=)",
+  "Clear formatting: back to the text style": "Išvalyti formatavimą: grįžti prie teksto stiliaus",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

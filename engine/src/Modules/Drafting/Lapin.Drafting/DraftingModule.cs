@@ -686,9 +686,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         {
             var viewId = (string?)a["viewId"] ?? throw new CommandException("A text is written on a view.");
             if (Views.Find(ctx.Model, viewId) == null) throw new CommandException("There is no such view.");
-            var body = ((string?)a["text"])?.Trim();
-            if (string.IsNullOrEmpty(body)) throw new CommandException("A text cannot be empty.");
-            var attrs = new JsonObject { ["viewId"] = viewId, ["at"] = J(P(a["at"])), ["text"] = body, ["angle"] = Json.Number(a["angle"]) ?? 0 };
+            var attrs = new JsonObject { ["viewId"] = viewId, ["at"] = J(P(a["at"])), ["angle"] = Json.Number(a["angle"]) ?? 0 };
+            // Its words, and their formatting when given (forum topic 409): paragraphs of runs, `text` their plain words.
+            var body = RichText.Write(attrs, (string?)a["text"], a["rich"]);
             if (Json.Number(a["width"]) is { } w && w > 0) attrs["width"] = w;
             if ((string?)a["textStyle"] is { } ts) attrs["textStyle"] = ts;
             // Its own height on the paper (mm, decision 271), over its style's.

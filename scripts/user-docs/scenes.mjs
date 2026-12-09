@@ -12625,6 +12625,58 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 409 (decisions 2357-2360): a text edited where it is, on the plan: Enter on the selected text opens it over
+    // itself with its small toolbar; a word made bold there, a second line typed as a bulleted list, kept with Ctrl+Enter as one
+    // step; the engine draws the runs.
+    id: 'text-in-place',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const plan = `plan:${s}`;
+      const id = (await t.cmd('drafting.addText', { viewId: plan, at: [0, 0], text: 'Check the beam B12 on site' })).id;
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true });
+      await t.wait(800);
+      await t.fit();
+      await select(t, id);
+      await t.wait(400);
+      await t.keys('Enter');
+      const box = t.page.locator('[data-testid=inplace-text]');
+      await box.waitFor({ timeout: 5000 });
+      t.expect(await t.page.locator('[data-testid=inplace-text-bar]').count() === 1, 'the text opens on the plan with its toolbar');
+      // The word "beam" selected and made bold.
+      await t.page.evaluate(() => {
+        const el = document.querySelector('[data-testid=inplace-text] p');
+        const node = el?.firstChild;
+        if (!node) return;
+        const at = (node.textContent ?? '').indexOf('beam');
+        document.getSelection()?.setBaseAndExtent(node, at, node, at + 4);
+      });
+      await t.wait(200);
+      await t.page.locator('[data-testid=inplace-text-bold]').click();
+      // A new line, a bulleted list.
+      await t.page.evaluate(() => {
+        const el = document.querySelector('[data-testid=inplace-text] p');
+        const node = el?.lastChild;
+        if (node) document.getSelection()?.setBaseAndExtent(node, (node.textContent ?? '').length, node, (node.textContent ?? '').length);
+      });
+      await t.wait(200);
+      await t.keys('End', 'Enter');
+      await t.page.keyboard.type('and the lintel over the door');
+      await t.page.locator('[data-testid=inplace-text-bullets]').click();
+      await t.wait(300);
+      await t.shot('text-in-place', { of: '[data-testid=inplace-text]', pad: 70 });
+      await t.keys('Control+Enter');
+      await t.wait(900);
+      const node = (await t.nodes()).find((n) => n.id === id);
+      const rich = node?.props.rich ?? [];
+      t.expect(node?.props.text === 'Check the beam B12 on site\nand the lintel over the door', `the words are kept (${JSON.stringify(node?.props.text)})`);
+      t.expect(rich.some((p) => p.runs.some((r) => r.t === 'beam' && r.b)), 'the word is bold');
+      t.expect(rich.some((p) => p.list === 'bullet'), 'the second line is a bulleted list');
+      t.expect(await box.count() === 0, 'the editor is closed');
+    },
+  },
+  {
     // GitHub issue 95 (decision 1310): a text's box: its anchor picked on the nine points, its own bold and underline, a frame
     // and a background that masks the line drawn under it, each one step to undo, drawn by the engine for sheets, PDF and DXF.
     id: 'text-box',

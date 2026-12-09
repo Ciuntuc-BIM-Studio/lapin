@@ -13,7 +13,7 @@ import { create } from 'zustand';
 import type { Vec2 } from '../../platform/module';
 import { execute, query, useSession } from '../../engine/session';
 import { askText } from '../../shell/AskBox';
-import type { RichPara } from './richText';
+import { plainOf, type RichPara } from './richText';
 
 /** What a text's mark tells of its box (the engine's Texts.BoxData): view metres, its lines' top left first. */
 export interface TextBoxData {
@@ -31,7 +31,7 @@ export interface TextDefaults { mm: number; height: number; font: string; bold: 
 export interface NewText { viewId: string; at: Vec2; width?: number; angle?: number; textStyle?: string; textHeight?: number }
 
 /** What the editor gives back: the words (plain, lines by \n), their formatting (none: plain), the box's width if dragged. */
-export interface InPlaceResult { text: string; rich?: RichPara[] | null; width?: number; side?: 'left' | 'right'; to?: [number, number] }
+export interface InPlaceResult { text: string; rich?: RichPara[] | null; width?: number; side?: 'left' | 'right'; to?: [number, number]; /** The text style chosen in the editor (null: the default); absent: unchanged. */ textStyle?: string | null }
 
 export interface TextEdit {
   /** Each edit its own (an editor drawn for an earlier one is not reused). */
@@ -39,9 +39,10 @@ export interface TextEdit {
   /** The text edited; null: a new one. */
   id: string | null;
   viewId: string;
-  /** The words and their formatting as they were. */
+  /** The words and their formatting as they were, and its style. */
   initial: string;
   initialRich: RichPara[] | null;
+  initialStyle?: string | null;
   /** A new text's place and style. */
   fresh?: NewText & { defaults: TextDefaults };
   /** The view drawing the editor (null until one takes it). */
@@ -56,9 +57,11 @@ let edits = 0;
 /** How long a view has to take an edit before the words are asked for in the box instead. */
 export const CLAIM_MS = 400;
 
-/** The rich text a node keeps, when it has one (stage T2). */
+/** The rich text a node keeps, when it has one that still says its words (the engine's RichText.Of). */
 export function richOf(props: Record<string, unknown>): RichPara[] | null {
-  return Array.isArray(props.rich) && props.rich.length ? (props.rich as RichPara[]) : null;
+  if (!Array.isArray(props.rich) || !props.rich.length) return null;
+  const paras = props.rich as RichPara[];
+  return plainOf(paras) === props.text ? paras : null;
 }
 
 /** Whether a node is a text edited in place. */
@@ -86,7 +89,7 @@ export function editTextInPlace(id: string): boolean {
   dropOpen();
   const key = ++edits;
   const initial = String(node!.props.text);
-  useInPlaceText.setState({ edit: { key, id, viewId: node!.props.viewId as string, initial, initialRich: richOf(node!.props), host: null } });
+  useInPlaceText.setState({ edit: { key, id, viewId: node!.props.viewId as string, initial, initialRich: richOf(node!.props), initialStyle: typeof node!.props.textStyle === 'string' ? node!.props.textStyle : null, host: null } });
   claimOrElse(key, () => {
     void askText('Text', 'What it says', initial).then((text) => {
       if (text != null && text.trim() && text !== initial) void execute('drafting.editText', { id, text });
@@ -105,7 +108,7 @@ export async function askInPlace(t: NewText): Promise<InPlaceResult | null> {
       void askText('Text', 'What it says').then((text) => resolve(text?.trim() ? { text: text.trim() } : null));
       return;
     }
-    useInPlaceText.setState({ edit: { key, id: null, viewId: t.viewId, initial: '', initialRich: null, fresh: { ...t, defaults }, host: null, resolve } });
+    useInPlaceText.setState({ edit: { key, id: null, viewId: t.viewId, initial: '', initialRich: null, initialStyle: t.textStyle ?? null, fresh: { ...t, defaults }, host: null, resolve } });
     claimOrElse(key, () => { void askText('Text', 'What it says').then((text) => resolve(text?.trim() ? { text: text.trim() } : null)); });
   });
 }
@@ -127,10 +130,13 @@ export async function finishEdit(key: number, result: InPlaceResult | null): Pro
   if (!e.id) { e.resolve?.(result && result.text.trim() ? result : null); return; }
   if (!result || !result.text.trim()) return;
   const sameWords = result.text === e.initial && JSON.stringify(result.rich ?? null) === JSON.stringify(e.initialRich ?? null);
-  if (sameWords && !result.side) return;
+  const restyled = result.textStyle !== undefined && (result.textStyle ?? null) !== (e.initialStyle ?? null);
+  if (sameWords && !result.side && !restyled) return;
   await execute('drafting.editText', {
     id: e.id, text: result.text,
-    ...(result.rich !== undefined ? { rich: result.rich } : {}),
+    // The formatting when it has any; plain words take an old one off.
+    ...(result.rich ? { rich: result.rich } : {}),
+    ...(restyled ? { textStyle: result.textStyle ?? '' } : {}),
     ...(result.side && result.to ? { side: result.side, to: result.to } : {}),
   });
 }

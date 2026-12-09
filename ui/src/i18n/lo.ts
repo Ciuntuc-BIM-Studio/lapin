@@ -11336,6 +11336,19 @@ export const LO: Record<string, string> = {
   "Text formatting": "ການຈັດຮູບແບບຂໍ້ຄວາມ",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "ແລ້ວ: ເກັບຂໍ້ຄວາມໄວ້ (Ctrl/⌘+Enter ຫຼື ຄລິກທາງນອກ)",
   "Cancel: drop the changes (Esc)": "ຍົກເລີກ: ປະຖິ້ມການປ່ຽນແປງ (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "ຮູບແບບຂໍ້ຄວາມ: ຂອງຂໍ້ຄວາມທັງໝົດ (ຈັດການ → ມາດຕະຖານການແຕ້ມ → ຂໍ້ຄວາມ)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "ຄວາມສູງເທິງເຈ້ຍ (mm) ຂອງສິ່ງທີ່ເລືອກ; ຂອງຂໍ້ຄວາມທັງໝົດເມື່ອບໍ່ໄດ້ເລືອກຫຍັງ",
+  "Colour of what is selected; the whole text when nothing is": "ສີຂອງສິ່ງທີ່ເລືອກ; ຂອງຂໍ້ຄວາມທັງໝົດເມື່ອບໍ່ໄດ້ເລືອກຫຍັງ",
+  "Bold (Ctrl/⌘+B)": "ໂຕໜາ (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "ໂຕອຽງ (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "ຂີດກ້ອງ (Ctrl/⌘+U)",
+  "Align centre": "ຈັດກາງ",
+  "Decrease indent (Shift+Tab in a list)": "ຫຼຸດການຍໍ້ໜ້າ (Shift+Tab ໃນລາຍການ)",
+  "Increase indent (Tab in a list)": "ເພີ່ມການຍໍ້ໜ້າ (Tab ໃນລາຍການ)",
+  "Subscript (Ctrl/⌘+=)": "ໂຕຫ້ອຍລຸ່ມ (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "ໂຕຍົກ (Ctrl/⌘+Shift+=)",
+  "Clear formatting: back to the text style": "ລ້າງການຈັດຮູບແບບ: ກັບຄືນຮູບແບບຂໍ້ຄວາມ",
 };
 
 /** Phrases with a number or a name in them. */

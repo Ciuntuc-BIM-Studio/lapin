@@ -571,6 +571,65 @@ public sealed class DxfWriter(double patternScale)
             "73", "2", "44", Fmt(TextMeasure.LinePitch * 3 / 5)]);
     }
 
+    /// <summary>
+    /// A formatted text as one MTEXT (forum topic 409): its paragraphs (<c>\P</c>), each with its alignment and indents
+    /// (<c>\pxi…,l…,q…,t…;</c>, in the text's heights, a list item's marker and tab hanging at its indent), its runs each in braces
+    /// with its weight and slant (<c>\f…|b1|i1;</c>), colour (<c>\c…;</c>, blue-green-red as AutoCAD keeps it), height (<c>\H…x;</c>)
+    /// and super- or subscript (<c>\S…^;</c>, <c>\S^…;</c>). Lines along the words stay lines, as a whole text's do (decision 1310).
+    /// </summary>
+    public void MTextRich(Vec2 at, IReadOnlyList<MTextPara> paras, double height, double width, string layer, double rotation = 0, string? color = null, bool bold = false, bool italic = false, string? font = null)
+    {
+        var style = StyleOf(font);
+        if (paras.Count == 0 || !(height > 0)) return;
+        var family = style == "Standard" ? "Arial" : _styles[style].Family;
+        static string Escape(string l) => l.Replace("\\", "\\\\").Replace("{", "\\{").Replace("}", "\\}").Replace("\r", "").Replace("\n", " ");
+        static string N(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+        var paragraphs = paras.Any(p => p.List != null || p.Level > 0 || p.Align != "left");
+        var b = new StringBuilder();
+        for (var k = 0; k < paras.Count; k++)
+        {
+            var p = paras[k];
+            if (k > 0) b.Append("\\P");
+            if (paragraphs)
+            {
+                // Every paragraph says its own: MTEXT carries a paragraph's settings on to the next ones.
+                var q = p.Align switch { "center" => "c", "right" => "r", _ => "l" };
+                var left = (p.List != null ? p.Level + 1 : p.Level) * 2;
+                var first = p.List != null ? -2 : 0;
+                b.Append($"\\pxi{N(first)},l{N(left)},q{q},t{N(left)};");
+                if (p.List != null && p.Marker != null) b.Append(Cp1252(Escape(p.Marker))).Append("^I");
+            }
+            foreach (var r in p.Runs)
+            {
+                if (r.Text.Length == 0) continue;
+                b.Append('{');
+                if (r.Bold || r.Italic || bold || italic) b.Append($"\\f{family}|b{(r.Bold ? 1 : 0)}|i{(r.Italic ? 1 : 0)}|c0|p34;");
+                if (r.Color is { Length: 7 } c && int.TryParse(c[1..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
+                    b.Append($"\\c{((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF)};");
+                if (Math.Abs(r.Height - 1) > 1e-6) b.Append($"\\H{N(r.Height)}x;");
+                var t = Cp1252(Escape(r.Text));
+                if (r.Sup || r.Sub)
+                {
+                    // A stack's own signs are no part of its words.
+                    var s = t.Replace(";", ",").Replace("^", " ").Replace("/", " ").Replace("#", " ");
+                    b.Append(r.Sup ? $"\\S{s}^;" : $"\\S^{s};");
+                }
+                else b.Append(t);
+                b.Append('}');
+            }
+        }
+        var body = b.ToString();
+        if (body.Length == 0) return;
+        var rad = rotation * Math.PI / 180;
+        Head("MTEXT", layer, color);
+        Target.AddRange(["100", "AcDbMText", "10", Fmt(at.X), "20", Fmt(at.Y), "30", "0", "40", Fmt(height), "41", Fmt(width > 0 ? width : 0),
+            "71", "1", "72", "1"]);
+        var j = 0;
+        for (; body.Length - j > 250; j += 250) Target.AddRange(["3", body.Substring(j, 250)]);
+        Target.AddRange(["1", body[j..], "7", style, "11", Fmt(Math.Cos(rad)), "21", Fmt(Math.Sin(rad)), "31", "0",
+            "73", "2", "44", Fmt(TextMeasure.LinePitch * 3 / 5)]);
+    }
+
     /// <summary>The characters windows-1252 has beyond Latin-1's (its 0x80–0x9F: €, „, …, Š, ž), for <see cref="Cp1252"/>.</summary>
     static readonly HashSet<char> Cp1252Extra = [.. "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ"];
 
@@ -736,6 +795,8 @@ public sealed class DxfWriter(double patternScale)
             return w.Layer(spec.Name, c, spec.Weight ?? width, dash);
         }
         var modelOnly = options?.Content == "model";
+        // The formatted texts whose MTEXT is written (forum topic 409): their pieces in the other colours' pens are left to it.
+        var richHeads = page.Pens.SelectMany(p => p.Texts).Select(t => t.Paragraph).Where(m => m?.Rich != null).OfType<MText>().ToHashSet();
         void Draw(Pen pen, Func<PenText, bool> keep)
         {
             // The model's lines alone (a fabrication profile): no annotations, drafting, texts, hatches or fills.
@@ -783,7 +844,18 @@ public sealed class DxfWriter(double patternScale)
                 var heads = pen.Texts.Where(keep).Select(t => t.Paragraph).OfType<MText>().ToHashSet();
                 foreach (var t in pen.Texts.Where(keep))
                 {
-                    if (t.PartOf is { } part && heads.Contains(part)) continue;
+                    // A formatted text's pieces, in whatever colour's pen they are: its MTEXT holds them (forum topic 409).
+                    if (t.PartOf is { } part && (heads.Contains(part) || (part.Rich != null && richHeads.Contains(part)))) continue;
+                    if (t.Paragraph is { Rich: { } rich } rp)
+                    {
+                        var r0 = t.Angle * Math.PI / 180;
+                        var (top0, _) = Placed(t);
+                        top0 += new Vec2(-Math.Sin(r0), Math.Cos(r0)) * t.Height;
+                        var bh = rp.BaseHeight > 0 ? rp.BaseHeight : t.Height;
+                        w.MTextRich(top0, rich, bh, rp.WidthInHeights * t.Height * 1.1, t.Layer is { Length: > 0 } rl ? L(rl, pen, pen.Stroke ?? "#000000", 0.18, null, pen.Layer) : layer,
+                            t.Angle, pen.Stroke, rp.Bold, rp.Italic, t.Font);
+                        continue;
+                    }
                     if (t.Paragraph is { } para)
                     {
                         // The MTEXT hangs from the top of its first line: the line's point raised by its height, the column its anchor's.

@@ -17458,6 +17458,19 @@ export const SV: Record<string, string> = {
   "Text formatting": "Textformatering",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Klar: behåll texten (Ctrl/⌘+Enter eller klicka utanför)",
   "Cancel: drop the changes (Esc)": "Avbryt: släng ändringarna (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Textstil: hela textens (Hantera → Ritstandarder → Text)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Höjd på papper (mm) för det markerade; hela texten när inget är markerat",
+  "Colour of what is selected; the whole text when nothing is": "Färg för det markerade; hela texten när inget är markerat",
+  "Bold (Ctrl/⌘+B)": "Fet (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Kursiv (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Understruken (Ctrl/⌘+U)",
+  "Align centre": "Centrera",
+  "Decrease indent (Shift+Tab in a list)": "Minska indrag (Skift+Tab i en lista)",
+  "Increase indent (Tab in a list)": "Öka indrag (Tab i en lista)",
+  "Subscript (Ctrl/⌘+=)": "Nedsänkt (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Upphöjd (Ctrl/⌘+Skift+=)",
+  "Clear formatting: back to the text style": "Rensa formatering: tillbaka till textstilen",
 };
 
 /** Phrases with a number or a name in them. */

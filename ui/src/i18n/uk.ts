@@ -17436,6 +17436,19 @@ export const UK: Record<string, string> = {
   "Text formatting": "Форматування тексту",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Готово: зберегти текст (Ctrl/⌘+Enter або клацання поза ним)",
   "Cancel: drop the changes (Esc)": "Скасувати: відкинути зміни (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Стиль тексту: усього тексту (Керування → Стандарти креслень → Текст)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Висота на папері (мм) виділеного; усього тексту, якщо нічого не виділено",
+  "Colour of what is selected; the whole text when nothing is": "Колір виділеного; усього тексту, якщо нічого не виділено",
+  "Bold (Ctrl/⌘+B)": "Жирний (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Курсив (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Підкреслений (Ctrl/⌘+U)",
+  "Align centre": "По центру",
+  "Decrease indent (Shift+Tab in a list)": "Зменшити відступ (Shift+Tab у списку)",
+  "Increase indent (Tab in a list)": "Збільшити відступ (Tab у списку)",
+  "Subscript (Ctrl/⌘+=)": "Нижній індекс (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Верхній індекс (Ctrl/⌘+Shift+=)",
+  "Clear formatting: back to the text style": "Очистити форматування: повернути стиль тексту",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

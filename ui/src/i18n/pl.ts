@@ -11282,6 +11282,19 @@ export const PL: Record<string, string> = {
   "Text formatting": "Formatowanie tekstu",
   "Done: keep the text (Ctrl/⌘+Enter, or click outside)": "Gotowe: zachowaj tekst (Ctrl/⌘+Enter lub kliknięcie obok)",
   "Cancel: drop the changes (Esc)": "Anuluj: odrzuć zmiany (Esc)",
+  // The in-place text editor (forum topic 409).
+  "Text style: the whole text's (Manage → Drafting standards → Text)": "Styl tekstu: całego tekstu (Zarządzaj → Normy rysunkowe → Tekst)",
+  "Height on paper (mm) of what is selected; the whole text when nothing is": "Wysokość na papierze (mm) zaznaczenia; całego tekstu, gdy nic nie zaznaczono",
+  "Colour of what is selected; the whole text when nothing is": "Kolor zaznaczenia; całego tekstu, gdy nic nie zaznaczono",
+  "Bold (Ctrl/⌘+B)": "Pogrubienie (Ctrl/⌘+B)",
+  "Italic (Ctrl/⌘+I)": "Kursywa (Ctrl/⌘+I)",
+  "Underline (Ctrl/⌘+U)": "Podkreślenie (Ctrl/⌘+U)",
+  "Align centre": "Wyśrodkuj",
+  "Decrease indent (Shift+Tab in a list)": "Zmniejsz wcięcie (Shift+Tab na liście)",
+  "Increase indent (Tab in a list)": "Zwiększ wcięcie (Tab na liście)",
+  "Subscript (Ctrl/⌘+=)": "Indeks dolny (Ctrl/⌘+=)",
+  "Superscript (Ctrl/⌘+Shift+=)": "Indeks górny (Ctrl/⌘+Shift+=)",
+  "Clear formatting: back to the text style": "Wyczyść formatowanie: powrót do stylu tekstu",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

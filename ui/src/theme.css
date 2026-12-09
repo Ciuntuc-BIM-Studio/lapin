@@ -4076,7 +4076,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .scan-detect .scan-exterior input.num { width: 72px; }
 
 /* A text edited on the drawing (forum topic 409): over the text at its size, the paper's white behind it, a dashed box, its sides' handles; its toolbar above. */
-.inplace-text { position: absolute; z-index: 4; box-sizing: content-box; min-width: 1em; background: rgba(255, 255, 255, 0.94); outline: 1px dashed var(--accent, #2563eb); outline-offset: 2px; cursor: text; }
+.inplace-text { position: absolute; z-index: 4; box-sizing: content-box; min-width: 1em; background: #ffffff; outline: 1px dashed var(--accent, #2563eb); outline-offset: 2px; cursor: text; }
 .inplace-text.natural { width: max-content; }
 .inplace-text.natural .inplace-text-body p { white-space: pre; }
 .inplace-text-body { outline: none; min-height: 1em; white-space: pre-wrap; overflow-wrap: break-word; }
@@ -4090,3 +4090,10 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .inplace-text-btn:hover { background: var(--hover, rgba(0, 0, 0, 0.06)); }
 .inplace-text-btn.on { background: var(--accent-soft, rgba(37, 99, 235, 0.15)); border-color: var(--accent, #2563eb); }
 .inplace-text-sep { width: 1px; height: 18px; margin: 0 3px; background: var(--rule-strong); }
+.inplace-text-style { max-width: 110px; height: 24px; font: inherit; color: var(--ink); background: var(--raised, #fff); border: 1px solid var(--rule-strong); border-radius: 3px; }
+.inplace-text-size { width: 44px; height: 22px; padding: 0 4px; font: inherit; color: var(--ink); background: var(--raised, #fff); border: 1px solid var(--rule-strong); border-radius: 3px; margin-left: 2px; }
+.inplace-text-colour span { display: block; width: 14px; height: 14px; border: 1px solid var(--rule-strong); border-radius: 2px; }
+.inplace-text-colour-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.inplace-symbols { position: relative; display: inline-flex; }
+.inplace-symbols-grid { position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; display: grid; grid-template-columns: repeat(8, 26px); gap: 1px; padding: 3px; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.inplace-text-body ul, .inplace-text-body ol { padding-left: 1.436em; }

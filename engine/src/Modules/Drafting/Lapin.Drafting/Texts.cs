@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Lapin.Geometry;
 using Lapin.Drawing;
 using Lapin.Drawing.Views;
@@ -130,7 +131,16 @@ public static class Texts
         // How far the lines reach under the first one's baseline: the others, and the last one's hanging letters.
         var below = (lines.Count - 1) * lineStep + Descent * h;
         var (share, anchor) = AlignOf(t);
-        Vec2 left;
+        var left = Anchored(t, at, u, n, w, maxW, margin, h, below, ref share, ref anchor);
+        return new Layout(style, h, lines, left, u, n, w, maxW, margin, lineStep, below, share, anchor);
+    }
+
+    /// <summary>
+    /// The first line's baseline start of lines <paramref name="w"/> wide, their first <paramref name="h"/> high, reaching
+    /// <paramref name="below"/> under its baseline: from the text's point by its anchor, its width and its alignment.
+    /// </summary>
+    static Vec2 Anchored(Entity t, Vec2 at, Vec2 u, Vec2 n, double w, double? maxW, double margin, double h, double below, ref double share, ref string anchor)
+    {
         if (AnchorOf(t) is { } an)
         {
             // Its point is that point of its box (lines and margin): the lines' left side and the first baseline found from it;
@@ -138,13 +148,12 @@ public static class Texts
             if (t.Str("align") == null) (share, anchor) = an.X switch { 0.5 => (0.5, "middle"), 1.0 => (1.0, "end"), _ => (0.0, "start") };
             var (bw, bh) = (w + 2 * margin, h + below + 2 * margin);
             var corner = at - u * (an.X * bw) - n * (an.Y * bh);
-            left = corner + u * margin + n * (margin + below);
+            return corner + u * margin + n * (margin + below);
         }
-        else
-            // Its box's left side: its point, or (no width of its own) moved back so that the point is the lines' middle or end.
-            left = maxW != null ? at : at - u * (share * w);
-        return new Layout(style, h, lines, left, u, n, w, maxW, margin, lineStep, below, share, anchor);
+        // Its box's left side: its point, or (no width of its own) moved back so that the point is the lines' middle or end.
+        return maxW != null ? at : at - u * (share * w);
     }
+
 
     /// <summary>
     /// What a text's mark tells the interface (forum topic 409): where its lines' box is, to edit it in place over the drawing
@@ -168,14 +177,152 @@ public static class Texts
         };
     }
 
+    /// <summary>A piece of a rich text's line: its words, where it starts along the line (view m), its run and its width.</summary>
+    sealed record Piece(string Text, RichRun Run, double X, double Width, double FullWidth);
+
+    /// <summary>A rich text's line: its paragraph, its pieces, its width (from its paragraph's indent), its height (the tallest run's, view m).</summary>
+    sealed record RichLine(int Para, List<Piece> Pieces, double Width, double Height, bool First);
+
+    /// <summary>The sub- and superscript's size (of the run's height) and how far it is raised or lowered (of the run's height).</summary>
+    public const double ScriptSize = 0.6, SupRaise = 0.33, SubDrop = 0.25;
+
+    /// <summary>How far each list or indent level stands in (the text style's heights).</summary>
+    public const double IndentStep = 2;
+
+    static double RunHeight(TextStyle style, RichRun r) => r.Height ?? style.Height;
+    static bool RunBold(TextStyle style, RichRun r) => r.B || style.Bold;
+    static bool RunItalic(TextStyle style, RichRun r) => r.I || style.Italic;
+    static double PieceWidth(TextStyle style, RichRun r, string s, double mm) =>
+        TextMeasure.Width(s, RunHeight(style, r) * (r.Sub || r.Sup ? ScriptSize : 1) * mm, style.Font, RunBold(style, r), RunItalic(style, r));
+
+    /// <summary>
+    /// A rich text's lines (forum topic 409): each paragraph's runs (tokens filled) cut at spaces and wrapped across runs at the
+    /// box's width less its indent, each piece measured in its own height, weight and slant; a word wider than the width stands alone.
+    /// </summary>
+    static List<RichLine> RichLines(IReadOnlyList<RichPara> paras, TextStyle style, double mm, double? maxW, Func<string, string> fill)
+    {
+        var step = IndentStep * style.Height * mm;
+        var lines = new List<RichLine>();
+        for (var pi = 0; pi < paras.Count; pi++)
+        {
+            var p = paras[pi];
+            var indent = (p.List != null ? p.Level + 1 : p.Level) * step;
+            var avail = maxW is { } w ? Math.Max(step, w - indent) : double.PositiveInfinity;
+            var tokens = p.Runs.SelectMany(r => Regex.Matches(fill(r.T), @"\S+\s*|\s+").Select(m => (Run: r, Text: m.Value))).ToList();
+            var cur = new List<Piece>();
+            var x = 0.0;
+            var first = true;
+            void Flush()
+            {
+                // The pieces of one run next to each other drawn as one text.
+                var merged = new List<Piece>();
+                foreach (var q in cur)
+                    if (merged.Count > 0 && ReferenceEquals(merged[^1].Run, q.Run))
+                        merged[^1] = merged[^1] with { Text = merged[^1].Text + q.Text, Width = q.X + q.Width - merged[^1].X, FullWidth = q.X + q.FullWidth - merged[^1].X };
+                    else merged.Add(q);
+                cur = merged;
+                // The line's width: its last piece without its trailing spaces.
+                var width = cur.Count == 0 ? 0 : cur[^1].X + cur[^1].Width;
+                var height = cur.Count == 0 ? style.Height * mm : cur.Max(q => RunHeight(style, q.Run)) * mm;
+                lines.Add(new RichLine(pi, cur, width, height, first));
+                cur = [];
+                x = 0;
+                first = false;
+            }
+            foreach (var (run, text) in tokens)
+            {
+                var full = PieceWidth(style, run, text, mm);
+                var bare = PieceWidth(style, run, text.TrimEnd(), mm);
+                if (cur.Count > 0 && x + bare > avail + 1e-9) Flush();
+                cur.Add(new Piece(text, run, x, bare, full));
+                x += full;
+            }
+            Flush();
+        }
+        return lines;
+    }
+
+    /// <summary>
+    /// A rich text drawn (forum topic 409): its lines as laid out, each piece its own pen text in its height, weight, slant and
+    /// colour (a sub- or superscript smaller, lowered or raised), its lines along the words, list markers hanging at the indent;
+    /// its box anchored as a plain text's. DXF writes it as one MTEXT with its formatting codes, from an empty first text.
+    /// </summary>
+    static Layout RichMarks(double mm, Func<string, string> fill, Entity t, ViewMark mk, TextStyle style, IReadOnlyList<RichPara> paras, string color)
+    {
+        var at = Args.PointOf(t.Attrs["at"]);
+        var angle = t.Num("angle");
+        var (u, n) = (new Vec2(Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180)), new Vec2(-Math.Sin(angle * Math.PI / 180), Math.Cos(angle * Math.PI / 180)));
+        var maxW = t.NumOrNull("width") is { } mw && mw > 0 ? mw : (double?)null;
+        var lines = RichLines(paras, style, mm, maxW, fill);
+        var step = IndentStep * style.Height * mm;
+        double IndentOf(RichPara p) => (p.List != null ? p.Level + 1 : p.Level) * step;
+        // Baselines down from the first one: each line a pitch of its own height below the last.
+        var drops = new double[lines.Count];
+        for (var k = 1; k < lines.Count; k++) drops[k] = drops[k - 1] + TextMeasure.LinePitch * lines[k].Height;
+        var h0 = lines[0].Height;
+        var below = drops[^1] + Descent * lines[^1].Height;
+        var w = maxW ?? Math.Max(TextMeasure.Width("x", style.Height * mm, style.Font, style.Bold, style.Italic), lines.Max(l => IndentOf(paras[l.Para]) + l.Width));
+        var (share, anchor) = AlignOf(t);
+        var framed = t.Bool("frame");
+        var margin = (t.NumOrNull("margin") is { } m0 && m0 >= 0 ? m0 : framed || t.Str("background") is { Length: > 0 } ? DefaultMargin : 0) * mm;
+        var left = Anchored(t, at, u, n, w, maxW, margin, h0, below, ref share, ref anchor);
+        var markers = RichText.Markers(paras);
+        // DXF's MTEXT: hung from the first line's top, from an empty text at the first baseline's start, as tall as that line.
+        var mtext = new MText([.. lines.Select(l => string.Concat(l.Pieces.Select(q => q.Text)).TrimEnd())], maxW is { } bw && h0 > 0 ? bw / h0 : 0, style.Bold, style.Italic)
+            { Rich = RichText.ForMText(paras, markers, style.Height, color), BaseHeight = style.Height };
+        mk.Text(new PenText(left, "", h0 / mm, angle, "start", "bottom", style.Bold, style.Font, style.Italic) { Paragraph = mtext }, color);
+        var shares = new Dictionary<string, double> { ["left"] = 0, ["center"] = 0.5, ["right"] = 1 };
+        for (var k = 0; k < lines.Count; k++)
+        {
+            var line = lines[k];
+            var p = paras[line.Para];
+            var indent = IndentOf(p);
+            var s = p.Align is { } pa ? shares[pa] : share;
+            var baseAt = left - n * drops[k];
+            var x0 = indent + s * (w - indent - line.Width);
+            if (line.First && markers[line.Para] is { } marker)
+                mk.Text(new PenText(baseAt + u * (p.Level * step), marker, style.Height, angle, "start", "bottom", style.Bold, style.Font, style.Italic) { PartOf = mtext }, color);
+            for (var j = 0; j < line.Pieces.Count; j++)
+            {
+                var q = line.Pieces[j];
+                var r = q.Run;
+                var rh = RunHeight(style, r);
+                var lift = r.Sup ? SupRaise * rh : r.Sub ? -SubDrop * rh : 0;
+                var from = baseAt + u * (x0 + q.X) + n * (lift * mm);
+                var text = j == line.Pieces.Count - 1 ? q.Text.TrimEnd() : q.Text;
+                var drawn = r.Sub || r.Sup ? rh * ScriptSize : rh;
+                var runColor = r.Color ?? color;
+                if (text.Trim().Length > 0)
+                    mk.Text(new PenText(from, text, drawn, angle, "start", "bottom", RunBold(style, r), style.Font, RunItalic(style, r)) { PartOf = mtext }, runColor);
+                // Its lines along the words, as long as the piece (the spaces between words too, not those ending the line).
+                var lw = j == line.Pieces.Count - 1 ? q.Width : q.FullWidth;
+                var dh = drawn * mm;
+                var pen = Math.Max(0.13, drawn * 0.07);
+                foreach (var (on, up) in new[] { (r.U, -0.15 * dh), (r.O, 1.2 * dh), (r.S, 0.5 * dh) })
+                    if (on && lw > 0) mk.Line(from + n * up, from + u * lw + n * up, "TEXT", pen, runColor);
+            }
+        }
+        return new Layout(style, h0, [.. lines.Select(l => string.Concat(l.Pieces.Select(q => q.Text)))], left, u, n, w, maxW, margin, TextMeasure.LinePitch * style.Height * mm, below, share, anchor);
+    }
+
     public static IEnumerable<ViewMark> Marks(ViewContext c)
     {
         foreach (var t in c.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TEXT" && x.Str("viewId") == c.View.Id))
         {
             var style = StyleOf(c, t);
             var at = Args.PointOf(t.Attrs["at"]);
-            var body = PaperViews.Fill(c, t.Str("text") ?? "");
             var angle = t.Num("angle");
+            // A formatted text (forum topic 409) laid out by its runs; a plain one exactly as before.
+            if (RichText.Of(t) is { } rich)
+            {
+                var rmk = new ViewMark(t.Id) { Masks = t.Str("background") is { Length: > 0 } };
+                var rcolor = style.Color ?? "#000000";
+                var rl = RichMarks(c.Mm, x => PaperViews.Fill(c, x), t, rmk, style, rich, rcolor);
+                Finish(t, rmk, rl, at, angle, rcolor, t.Str("background") is { Length: > 0 } rbg ? rbg : null, t.Bool("frame"), c.Mm);
+                yield return rmk;
+                continue;
+            }
+            var body = PaperViews.Fill(c, t.Str("text") ?? "");
             var l = LayOut(style, c.Mm, t, body);
             var (h, lines, u, n, w, maxW, margin, lineStep, left) = (l.H, l.Lines, l.U, l.N, l.W, l.MaxW, l.Margin, l.LineStep, l.Left);
             var (share, anchor) = (l.Share, l.Anchor);
@@ -267,9 +414,12 @@ public static class Texts
     {
         var view = Views.Find(q.Model, t.Str("viewId") ?? "") ?? throw new CommandException("The text has lost its view.");
         var mm = (view.NumOrNull("scale") ?? 100) / 1000;
-        var body = t.Str("text") ?? "";
-        if (PaperViews.Is(view) && body.Contains('{') && PaperViews.Tokens(q, view) is { } resolve) body = TitleBlocks.Fill(body, resolve);
-        return (view, LayOut(StyleOf(DraftingResources.Book(q.Model), t), mm, t, body));
+        var resolve = PaperViews.Is(view) ? PaperViews.Tokens(q, view) : null;
+        string Fill(string s) => resolve != null && s.Contains('{') ? TitleBlocks.Fill(s, resolve) : s;
+        var style = StyleOf(DraftingResources.Book(q.Model), t);
+        // A formatted text's box is its runs' (forum topic 409).
+        if (RichText.Of(t) is { } rich) return (view, RichMarks(mm, Fill, t, new ViewMark(t.Id), style, rich, style.Color ?? "#000000"));
+        return (view, LayOut(style, mm, t, Fill(t.Str("text") ?? "")));
     }
 
     /// <summary>The narrowest a text's box is dragged to: its height (a letter or two).</summary>
@@ -310,15 +460,17 @@ public static class Texts
             return null;
         });
 
-        // A text edited in place (forum topic 409): {id, text, side?, to?} → null, one undo step: its words, and its box's side
-        // dragged while it was edited.
+        // A text edited in place (forum topic 409): {id, text, rich?, textStyle?, side?, to?} → null, one undo step: its words and
+        // their formatting (paragraphs of runs; plain words take a formatting that no longer says them off), its style, and its
+        // box's side dragged while it was edited.
         r.Command("editText", "Edit text", (ctx, a) =>
         {
             var t = ctx.Model.Get((string?)a["id"] ?? "") is { Class: IfcClass.Annotation, PredefinedType: "TEXT" } x ? x : throw new CommandException("Not a text.");
-            var body = ((string?)a["text"])?.Trim();
-            if (string.IsNullOrEmpty(body)) throw new CommandException("A text cannot be empty.");
             var attrs = t.CloneAttrs();
-            attrs["text"] = body;
+            // Its words, and their formatting when given (forum topic 409): `text` stays the plain words.
+            var body = RichText.Write(attrs, (string?)a["text"], a["rich"]);
+            // Its style, the whole text's ("" or null: the default).
+            if (a.ContainsKey("textStyle")) { if ((string?)a["textStyle"] is { Length: > 0 } ts) attrs["textStyle"] = ts; else attrs.Remove("textStyle"); }
             var edited = t.With(name: NameOf(body), attrs: attrs);
             if ((string?)a["side"] is { } side)
             {

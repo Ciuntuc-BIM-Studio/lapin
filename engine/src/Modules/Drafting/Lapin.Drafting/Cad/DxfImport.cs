@@ -519,6 +519,17 @@ public static class DxfImport
             Texts++;
         }
 
+        /// <summary>A formatted text (forum topic 409): its paragraphs as `rich`, their plain words as `text`, its anchor and width.</summary>
+        public void AddRichText(Vec2 at, List<RichPara> paras, double heightMm, double angleDeg, string layer, string? color, double? width, string anchor)
+        {
+            var attrs = new JsonObject { ["viewId"] = view.Id, ["at"] = new JsonArray(Math.Round(at.X, 9), Math.Round(at.Y, 9)), ["angle"] = Math.Round(angleDeg, 4), ["layer"] = layer, ["overrides"] = new JsonObject { ["height"] = Math.Round(heightMm, 3) }, ["anchor"] = anchor };
+            if (color != null) attrs["overrides"]!["color"] = color;
+            if (width is > 0) attrs["width"] = Math.Round(width.Value, 9);
+            var text = RichText.Write(attrs, null, RichText.ToJson(paras));
+            Put(new Entity(ctx.NewId(), IfcClass.Annotation, Lapin.Drafting.Texts.NameOf(text), attrs, "TEXT"));
+            Texts++;
+        }
+
         /// <summary>The file's linear and aligned dimensions, made when the walk is done (continued ones joined into strings).</summary>
         readonly List<JsonObject> _dims = [];
 
@@ -1102,6 +1113,9 @@ public static class DxfImport
     /// <summary>A text placed: its box's centre goes through the frame, its height scales, and it stays readable (never upside down).</summary>
     static void Text(Run run, DxfText t, Affine f, string layer, string? color, double scaleMm)
     {
+        // A formatted MTEXT (forum topic 409): one text with its paragraphs and runs, from its first line; its other lines are in it.
+        if (t.InRich) return;
+        if (t.Rich is { } rich) { RichMText(run, t, rich, f, layer, color, scaleMm); return; }
         var u = new Vec2(Math.Cos(t.RotationDeg * Math.PI / 180), Math.Sin(t.RotationDeg * Math.PI / 180));
         var n = u.Perp;
         var w = TextWidth(t.Value, t.Height);
@@ -1114,6 +1128,22 @@ public static class DxfImport
         var dir = new Vec2(Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180));
         var at = centre - dir * (TextWidth(t.Value, h) / 2) - dir.Perp * (h / 2);
         run.AddText(at, t.Value, h / scaleMm, angle, layer, color);
+    }
+
+    /// <summary>
+    /// A formatted MTEXT as one Lapin text (forum topic 409): at its insertion point through the frame, anchored as its attachment
+    /// says (top left … bottom right), its width the box's, each run's height a share of the text's, its colours, lists and alignment.
+    /// </summary>
+    static void RichMText(Run run, DxfText t, IReadOnlyList<Lapin.Drawing.Views.MTextPara> rich, Affine f, string layer, string? color, double scaleMm)
+    {
+        var u = f.Linear(new Vec2(Math.Cos(t.RotationDeg * Math.PI / 180), Math.Sin(t.RotationDeg * Math.PI / 180)));
+        var angle = Math.Atan2(u.Y, u.X) * 180 / Math.PI;
+        var hMm = t.Height * f.Factor / scaleMm;
+        var paras = rich.Select(p => new RichPara(RichText.Merge(p.Runs.Select(r => new RichRun(r.Text, r.Bold, r.Italic, r.Under, r.Over, r.Strike, r.Sub, r.Sup, r.Color,
+            Math.Abs(r.Height - 1) > 1e-6 ? Math.Round(r.Height * hMm, 3) : null))), p.Align == "left" ? null : p.Align, p.List, p.Level)).ToList();
+        if (RichText.Plain(paras).Trim().Length == 0) return;
+        var width = t.RichWidth > 0 ? t.RichWidth * f.Factor : (double?)null;
+        run.AddRichText(f.Apply(t.RichAt), paras, hMm, Math.Round(angle, 4), layer, color, width, Texts.Anchors[t.RichAttach - 1]);
     }
 
     /// <summary>
