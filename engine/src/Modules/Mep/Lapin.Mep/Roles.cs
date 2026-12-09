@@ -21,6 +21,13 @@ public sealed record RolePort(string Key, string Service, Flow Flow, Vec3 At, Ve
     /// the vent cap's; null for the plain supply (the ports without a tag meet).
     /// </summary>
     public string? Link { get; init; }
+
+    /// <summary>
+    /// Whether the port takes several runs (forum chat #67, decision 2320): an electrical box's port, where conduits and cables come
+    /// in through its knock-outs (a socket fed and looped on to the next, a consumer unit's circuits, a switch's legs). A pipe's or a
+    /// duct's port is one socket for one pipe (a branch is a tee), and a fire alarm loop goes in and out of each device: one run each.
+    /// </summary>
+    public bool Many { get; init; }
 }
 
 /// <summary>What a role is in the model: its IFC class, how it opens, its box, its ports, its symbol, its duty.</summary>
@@ -84,6 +91,9 @@ public static class Roles
         new("return", Services.Heating, source ? Flow.In : Flow.Out, new(x + gap / 2, y, z), dir) { Pair = "supply" },
     ];
 
+    /// <summary>An electrical port: it takes several runs.</summary>
+    static RolePort E(string key, Flow flow, Vec3 at, Vec3 dir) => new(key, Services.Electrical, flow, at, dir) { Many = true };
+
     public static readonly IReadOnlyList<Role> All =
     [
         // Heating
@@ -112,12 +122,13 @@ public static class Roles
         new("cleanout", "Cleanout", "IfcPipeFitting", "USERDEFINED", new(0.15, 0.11, 0.11), 0,
             [new("in", "drainage", Flow.In, new(-0.075, 0, 0.055), Left), new("out", "drainage", Flow.Out, new(0.075, 0, 0.055), Right)], "cleanout", "inline"),
         // Electrical
+        // Electrical: each port takes several runs (RolePort.Many), as a box takes several conduits.
         new("panel", "Consumer unit", "IfcElectricDistributionBoard", "CONSUMERUNIT", new(0.35, 0.1, 0.3), 1.4,
-            [new("in", "electrical", Flow.In, new(0, 0, 0.3), Up), new("out", "electrical", Flow.Out, new(0, 0, 0), Down)], "panel", "source"),
-        new("outlet", "Outlet", "IfcOutlet", "POWEROUTLET", new(0.08, 0.04, 0.08), 0.3, [new("in", "electrical", Flow.In, new(0, 0, 0.08), Up)], "outlet", "endpoint", 100, "W"),
-        new("light", "Light", "IfcLightFixture", "POINTSOURCE", new(0.2, 0.2, 0.1), 2.4, [new("in", "electrical", Flow.In, new(0, 0, 0.1), Up)], "light", "endpoint", 10, "W"),
+            [E("in", Flow.In, new(0, 0, 0.3), Up), E("out", Flow.Out, new(0, 0, 0), Down)], "panel", "source"),
+        new("outlet", "Outlet", "IfcOutlet", "POWEROUTLET", new(0.08, 0.04, 0.08), 0.3, [E("in", Flow.In, new(0, 0, 0.08), Up)], "outlet", "endpoint", 100, "W"),
+        new("light", "Light", "IfcLightFixture", "POINTSOURCE", new(0.2, 0.2, 0.1), 2.4, [E("in", Flow.In, new(0, 0, 0.1), Up)], "light", "endpoint", 10, "W"),
         new("switch", "Switch", "IfcSwitchingDevice", "TOGGLESWITCH", new(0.08, 0.04, 0.08), 1.1,
-            [new("in", "electrical", Flow.In, new(-0.02, 0, 0.08), Up), new("out", "electrical", Flow.Out, new(0.02, 0, 0.08), Up)], "switch", "inline"),
+            [E("in", Flow.In, new(-0.02, 0, 0.08), Up), E("out", Flow.Out, new(0.02, 0, 0.08), Up)], "switch", "inline"),
         // Ventilation
         new("fan", "Fan", "IfcFan", "TUBEAXIAL", new(0.3, 0.15, 0.15), 2.2,
             [new("in", "supplyAir", Flow.In, new(-0.15, 0, 0.075), Left, 0.125), new("out", "supplyAir", Flow.Out, new(0.15, 0, 0.075), Right, 0.125)], "fan", "source", 120, "L/s"),

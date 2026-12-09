@@ -53,6 +53,9 @@ public static class Nodes
         return new Vec3(d.X * c - d.Y * s, d.X * s + d.Y * c, d.Z);
     }
 
+    /// <summary>The node's ports in its own frame: its role's.</summary>
+    public static IReadOnlyList<RolePort> LocalPorts(IModelView m, Entity e) => RoleOf(e)?.Ports ?? [];
+
     /// <summary>The node's ports in project space. A rise's top port stands at the elevation it goes to.</summary>
     public static IReadOnlyList<NodePort> Ports(IModelView m, Entity e)
     {
@@ -61,7 +64,7 @@ public static class Nodes
         var o = new List<NodePort>();
         // An air terminal's ports as it is mounted (on a wall: at its back; on a floor: under it).
         var mounted = TerminalMounting.Takes(role) ? Size(m, e, role) : (Vec3?)null;
-        foreach (var rp in role.Ports)
+        foreach (var rp in LocalPorts(m, e))
         {
             var p = mounted is { } ms ? TerminalMounting.Port(e, role, rp, ms) : rp;
             var at = ToWorld(m, e, role, p.At);

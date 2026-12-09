@@ -40,8 +40,9 @@ export interface SystemInfo {
   style?: SystemStyle; coverage?: 'all' | 'selected' | 'none' | null;
 }
 type RunEnd = { nodeId: string; port: string } | { runId: string; station: number } | null;
-interface NetworkPort { key: string; service: string; flow: string; at: [number, number, number]; taken: boolean }
-interface NetworkNode { id: string; name: string; role: string; storeyId: string | null; ports: NetworkPort[] }
+/** A node's port: `many` when it takes several runs (an electrical box's), `runs` the runs on it. */
+export interface NetworkPort { key: string; service: string; flow: string; at: [number, number, number]; taken: boolean; many?: boolean; pair?: string | null; runs?: string[] }
+export interface NetworkNode { id: string; name: string; role: string; storeyId: string | null; ports: NetworkPort[] }
 interface NetworkRun { id: string; name: string; storeyId: string | null; points: [number, number][]; start: RunEnd; end: RunEnd }
 export interface NetworkSystem { id: string; name: string; service: string; defaults: Defaults; nodes: NetworkNode[]; runs: NetworkRun[] }
 export type OpenItem =
@@ -132,21 +133,44 @@ export function nearestRun(runs: NetworkRun[], p: Vec2, tol: number, except?: st
   return best;
 }
 
+/** Whether a port can take one more run: free, or one that takes several (an electrical box's). */
+export const available = (p: NetworkPort): boolean => !p.taken || !!p.many;
+
 /**
- * What a run's end at a point is on: an open port within `tol` ({nodeId,
- * port}), else a run of the system passing there ({runId, at}), else
- * nothing (the end stays open).
+ * Where a run's end at a point goes on a node, from a system's network: the nearest port within `tol` that can take one more
+ * run (free, or an electrical box's that takes several), a pair's second port left out (the pair is one). When another port
+ * of that node is about as near (a switch's in and out, 4 cm apart), the node alone: the engine takes its first available port
+ * the right way (decision 2321).
+ */
+export function portNear(net: NetworkSystem | undefined, p: Vec2, tol: number): { nodeId: string; port?: string } | null {
+  let best: { node: NetworkNode; port: NetworkPort; d: number } | null = null;
+  const near: { node: NetworkNode; d: number }[] = [];
+  for (const n of net?.nodes ?? []) {
+    const seen = new Set<string>();
+    for (const port of n.ports) {
+      if (seen.has(port.key)) continue;
+      if (port.pair) seen.add(port.pair);
+      if (!available(port)) continue;
+      const d = dist(p, { x: port.at[0], y: port.at[1] });
+      if (d >= tol) continue;
+      near.push({ node: n, d });
+      if (!best || d < best.d) best = { node: n, port, d };
+    }
+  }
+  if (!best) return null;
+  const b = best;
+  const rival = near.some((x) => x.node.id === b.node.id && x.d - b.d < 0.05 && x.d !== b.d);
+  return rival ? { nodeId: b.node.id } : { nodeId: b.node.id, port: b.port.key };
+}
+
+/**
+ * What a run's end at a point is on: a port within `tol` that can take it ({nodeId, port?}, see portNear), else a run of the
+ * system passing there ({runId, at}), else nothing (the end stays open).
  */
 export async function endSpec(systemId: string, p: Vec2, tol = 0.3, except?: string): Promise<Record<string, unknown> | undefined> {
-  const open = (await openPortsQuery(systemId)) ?? [];
-  let best: OpenItem | null = null, bd = tol;
-  for (const o of open) {
-    if (o.kind !== 'port') continue;
-    const d = dist(p, { x: o.at[0], y: o.at[1] });
-    if (d < bd) { bd = d; best = o; }
-  }
-  if (best && best.kind === 'port') return { nodeId: best.id, port: best.port };
   const net = (await networkQuery(systemId))?.[0];
+  const port = portNear(net, p, tol);
+  if (port) return port;
   const run = net ? nearestRun(net.runs, p, tol, except) : null;
   return run ? { runId: run.id, at: [p.x, p.y] } : undefined;
 }

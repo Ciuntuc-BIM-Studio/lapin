@@ -17291,6 +17291,8 @@ export const RU: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Переместить: щёлкните, куда поставить · C, Enter — копировать вместо этого (Ctrl+Shift+D запускает Копировать) · Esc — отмена',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Копировать: щёлкните, куда поставить каждую копию · C, Enter — переместить вместо этого · Enter или Esc — завершить',
+  'This port takes several runs, as a box takes several conduits': 'Этот порт принимает несколько трасс, как коробка принимает несколько труб',
+  'The port of the node this end is on: another free one moves it there': 'Порт узла, на котором находится этот конец: другой свободный переносит его туда',
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

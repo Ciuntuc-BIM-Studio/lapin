@@ -17313,6 +17313,8 @@ export const TH: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'ย้าย: คลิกตำแหน่งที่จะวาง · C, Enter เพื่อคัดลอกแทน (Ctrl+Shift+D เริ่มคัดลอก) · Esc ยกเลิก',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'คัดลอก: คลิกตำแหน่งของแต่ละสำเนา · C, Enter เพื่อย้ายแทน · Enter หรือ Esc เพื่อจบ',
+  'This port takes several runs, as a box takes several conduits': 'พอร์ตนี้รับได้หลายเส้นทาง เหมือนกล่องที่รับท่อได้หลายท่อ',
+  'The port of the node this end is on: another free one moves it there': 'พอร์ตของโหนดที่ปลายนี้อยู่: พอร์ตอื่นที่ว่างจะย้ายไปที่นั่น',
 };
 
 /** Phrases with a number or a name in them. */

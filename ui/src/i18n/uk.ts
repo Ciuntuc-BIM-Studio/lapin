@@ -17291,6 +17291,8 @@ export const UK: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Перемістити: клацніть, куди поставити · C, Enter — копіювати натомість (Ctrl+Shift+D запускає Копіювати) · Esc — скасувати',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Копіювати: клацніть, куди поставити кожну копію · C, Enter — перемістити натомість · Enter або Esc — завершити',
+  'This port takes several runs, as a box takes several conduits': 'Цей порт приймає кілька трас, як коробка приймає кілька труб',
+  'The port of the node this end is on: another free one moves it there': 'Порт вузла, на якому цей кінець: інший вільний переносить його туди',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

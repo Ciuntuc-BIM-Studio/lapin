@@ -16,11 +16,15 @@ Under **New system**, choose the service (**Heating**, **Water**, **Hot water**,
 
 ![A heating system on the ground floor plan: the boiler, two radiators under the windows and the runs between them](shots/mep-plan.webp)
 
-In the edit mode everything that is not the system is faded, and only the system's nodes and runs can be picked. Drag the source and the endpoint where they go: their run follows. Add endpoints with **+ Radiator**, **+ Wash basin**… in the properties panel, or with **Nodes → Place node**, which puts down any role you choose in the command line's bar (heating, plumbing, electrical, air, fittings, gas, fuel oil, fire alarm, fire hydrants; each role keeps its own letters, such as <kbd>RA</kbd> for a radiator): each new endpoint joins the system by a run of its own, from the nearest free port of the source, or from the nearest run (a tee). **Done** (or <kbd>Esc</kbd>) leaves the edit mode and tells you how many bends and tees the system makes and what is still open. **Edit system** (<kbd>ES</kbd>) opens it again.
+In the edit mode everything that is not the system is faded, and only the system's nodes and runs can be picked. Drag the source and the endpoint where they go: their run follows. Add endpoints with **+ Radiator**, **+ Wash basin**… in the properties panel, or with **Nodes → Place node**, which puts down any role you choose in the command line's bar (heating, plumbing, electrical, air, fittings, gas, fuel oil, fire alarm, fire hydrants; each role keeps its own letters, such as <kbd>RA</kbd> for a radiator): each new endpoint joins the system by a run of its own, from the nearest free port of the source, or from the nearest run (a tee). An outlet or a light is looped on from the nearest one of its kind already wired (or from the consumer unit or a switch, whichever is nearer), never by a tee: an electrical box takes several cables. **Done** (or <kbd>Esc</kbd>) leaves the edit mode and tells you how many bends and tees the system makes and what is still open. **Edit system** (<kbd>ES</kbd>) opens it again.
 
 ## Runs
 
-**Run** (<kbd>RN</kbd>) draws a run point by point; press <kbd>Enter</kbd> to finish. An end that lands on an open port connects to it; an end that lands on a run of the same system branches off it.
+**Run** (<kbd>RN</kbd>) draws a run point by point; press <kbd>Enter</kbd> to finish. An end that lands on a port that can take it connects to it; an end that lands on a run of the same system branches off it. Where two ports of a node are about as near (a switch's *in* and *out*), the run takes the node's first available port the right way: a run leaving a node takes a port that gives out, a run arriving takes one that takes in.
+
+### Several runs on one node
+
+A pipe or duct port takes one run: a branch is a tee. An **electrical** port (a consumer unit's, an outlet's, a light's, a switch's) takes **several runs**, as a box takes several conduits through its knock-outs: draw the feed into an outlet, then the next run out of the same outlet to the next one, and the outlets are looped on one after the other with no tee. A consumer unit's *out* takes every circuit leaving it. In the properties panel such a port is marked ⧉ and says how many runs are on it (**connected ×3**). A fire alarm loop stays one run in and one out of each device.
 
 ### Drawing in height
 
@@ -47,7 +51,9 @@ A run's legs are kept square to the plan's axes unless its material has laying r
 
 ### Open ends
 
-**Connect** joins a run's end to a node or to another run; **Disconnect** frees it. **Open ports** selects everything still unconnected.
+**Connect** joins a run's end to a node or to another run; **Disconnect** frees it. On a node, Connect takes its first available port. **Open ports** selects everything still unconnected.
+
+To move a run's end to **another port** of the same node, select the run: in the properties panel each end on a node has a list of the node's ports it may go to (the free ones, and those that take several runs); choose one and the run follows it, in one undo step. Scripts do the same with `mep.connect` and the port named.
 
 While a system is in its edit mode, and in any plan of the MEP discipline, every free port and every run end that is not connected has a small red mark. The edit bar counts them (**2 open ends**); click the count to select them. The marks are shown on the screen only. Sheets, the PDF and exports never show them.
 
@@ -73,7 +79,7 @@ Each node has a **role**: a boiler, a radiator, a manifold, a water meter, a bas
 
 ![A radiator's properties: its system, its role and ports, its size and duty](shots/mep-radiator-properties.webp)
 
-In the properties panel a node shows its system, its role and its ports (open or connected); a run shows its two ends. Both take the system's defaults unless you set a value on them: size, elevation, the plane they run in (floor, ceiling, wall), paired or single, material, slope.
+In the properties panel a node shows its system, its role and its ports (open or connected, and how many runs where a port takes several); a run shows its two ends, with the port each is on. Both take the system's defaults unless you set a value on them: size, elevation, the plane they run in (floor, ceiling, wall), paired or single, material, slope.
 
 A **light** placed now lights the Medium and Realistic 3D views, 1000 lm at 3500 K out of its underside; its **Light** section sets its lumens, colour temperature, kind (point, spot, panel) and distribution, an IES file among them. See [Lights and the night](views.md#lights-and-the-night).
 
@@ -154,7 +160,7 @@ Lapin does not draw the Romanian STAS symbols yet. **Start a Romanian (STAS) set
 
 ![An MEP plan with its legend: the heating's supply and return, the cold water, the radiators, the meter and the valve drawn by the project's symbol](shots/mep-legend.webp)
 
-In an IFC export each system is an IfcDistributionSystem, every node and run has its IfcDistributionPorts, and the connections are written between the ports, so the network arrives in another program connected from the source to the last endpoint.
+In an IFC export each system is an IfcDistributionSystem, every node and run has its IfcDistributionPorts, and the connections are written between the ports, so the network arrives in another program connected from the source to the last endpoint. A port with several runs is written as one IfcDistributionPort per run (the first run on the port's own, the others on `in/<run>`), since IFC connects a port to one other port.
 
 ## Gas and fuel oil
 

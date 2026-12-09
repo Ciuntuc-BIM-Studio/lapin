@@ -21,6 +21,11 @@ public sealed class MepNetwork : IIfcNetwork
             {
                 var svc = p.Port.Service == "*" ? service ?? Services.Heating : p.Port.Service;
                 yield return new IfcPort(p.Port.Key, p.At, p.Dir, FlowOf(p.Port.Flow), KindOf(svc), SystemTypeOf(svc));
+                // A port that takes several runs: an IfcDistributionPort connects to one other port, so each run beyond the first
+                // has its own at the same place, named after the run (its GlobalId stays while the run stays on it).
+                if (p.Port.Many)
+                    foreach (var key in ExtraKeys(m, e, p.Port.Key).Values)
+                        yield return new IfcPort(key, p.At, p.Dir, FlowOf(p.Port.Flow), KindOf(svc), SystemTypeOf(svc));
             }
             yield break;
         }
@@ -50,7 +55,12 @@ public sealed class MepNetwork : IIfcNetwork
             foreach (var end in new[] { "start", "end" })
             {
                 if (Runs.EndOf(m, run, end) is not { } e) continue;
-                if (e.NodeId != null) yield return new IfcPortConnection(run.Id, end, e.NodeId, e.Port ?? "");
+                if (e.NodeId != null)
+                {
+                    var key = e.Port ?? "";
+                    if (m.Get(e.NodeId) is { } node && ExtraKeys(m, node, key).TryGetValue((run.Id, end), out var extra)) key = extra;
+                    yield return new IfcPortConnection(run.Id, end, e.NodeId, key);
+                }
                 else if (e.RunId != null) yield return new IfcPortConnection(run.Id, end, e.RunId, "tee:" + run.Id);
             }
     }
@@ -61,6 +71,16 @@ public sealed class MepNetwork : IIfcNetwork
         // A switch's leg (decision 1504): an IfcDistributionCircuit LIGHTING grouping the switch and the lights it switches.
         .Concat(Nodes.All(m).Where(n => SwitchLegs.IsSwitch(n) && SwitchLegs.LightsOf(n).Count > 0).Select(n => new IfcSystemGroup(
             n.Id + "/leg", $"{n.Name} ({n.Str(SwitchLegs.LetterKey)})", "LIGHTING", [n.Id, .. (SwitchLegs.PartnerOf(n) is { } p && m.Get(p) != null ? [p] : Array.Empty<string>()), .. SwitchLegs.LightsOf(n).Where(l => m.Get(l) != null)], "IFCDISTRIBUTIONCIRCUIT")));
+
+    /// <summary>The ports of the runs beyond the first on a port that takes several: <c>in/&lt;run id&gt;</c> (a run's start and end on one port: <c>…/start</c>).</summary>
+    static Dictionary<(string Run, string End), string> ExtraKeys(IModelView m, Entity node, string key)
+    {
+        var o = new Dictionary<(string Run, string End), string>();
+        var on = Runs.RunsOnPort(m, node, key).Where(x => Runs.Connection(m, x.Run.Id, x.End) is { } c && (string?)c.Attrs?["port"] == key).ToList();
+        foreach (var (run, end) in on.Skip(1))
+            o[(run.Id, end)] = on.Count(x => x.Run.Id == run.Id) > 1 ? $"{key}/{run.Id}/{end}" : $"{key}/{run.Id}";
+        return o;
+    }
 
     static string FlowOf(Flow flow) => flow switch { Flow.In => "SINK", Flow.Out => "SOURCE", _ => "SOURCEANDSINK" };
 

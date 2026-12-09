@@ -11132,6 +11132,8 @@ export const DA: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Flyt: klik, hvor det skal hen · C, Enter kopierer i stedet (Ctrl+Shift+D starter Kopiér) · Esc annullerer',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Kopiér: klik, hvor hver kopi skal hen · C, Enter flytter i stedet · Enter eller Esc afslutter',
+  'This port takes several runs, as a box takes several conduits': 'Denne port tager flere føringer, som en dåse tager flere rør',
+  'The port of the node this end is on: another free one moves it there': 'Porten på noden, som denne ende sidder på: en anden ledig flytter den dertil',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

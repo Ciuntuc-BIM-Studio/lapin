@@ -11191,6 +11191,8 @@ export const LO: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'ຍ້າຍ: ຄລິກບ່ອນທີ່ຈະວາງ · C, Enter ເພື່ອສຳເນົາແທນ (Ctrl+Shift+D ເລີ່ມສຳເນົາ) · Esc ຍົກເລີກ',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'ສຳເນົາ: ຄລິກບ່ອນຂອງແຕ່ລະສຳເນົາ · C, Enter ເພື່ອຍ້າຍແທນ · Enter ຫຼື Esc ສຳເລັດ',
+  'This port takes several runs, as a box takes several conduits': 'ພອດນີ້ຮັບໄດ້ຫຼາຍເສັ້ນທາງ, ຄືກັບກ່ອງທີ່ຮັບທໍ່ໄດ້ຫຼາຍທໍ່',
+  'The port of the node this end is on: another free one moves it there': 'ພອດຂອງໂນດທີ່ປາຍນີ້ຢູ່: ພອດອື່ນທີ່ຫວ່າງຈະຍ້າຍມັນໄປທີ່ນັ້ນ',
 };
 
 /** Phrases with a number or a name in them. */

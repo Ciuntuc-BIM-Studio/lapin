@@ -17313,6 +17313,8 @@ export const SV: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Flytta: klicka där det ska hamna · C, Enter kopierar i stället (Ctrl+Shift+D startar Kopiera) · Esc avbryter',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Kopiera: klicka där varje kopia ska hamna · C, Enter flyttar i stället · Enter eller Esc avslutar',
+  'This port takes several runs, as a box takes several conduits': 'Den här porten tar flera dragningar, som en dosa tar flera rör',
+  'The port of the node this end is on: another free one moves it there': 'Porten på noden som den här änden sitter på: en annan ledig flyttar den dit',
 };
 
 /** Phrases with a number or a name in them. */

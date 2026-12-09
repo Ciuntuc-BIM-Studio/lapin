@@ -82,7 +82,7 @@ public sealed class MepModule : ILapinModule
         {
             ["id"] = x.Id, ["label"] = x.Label, ["ifcClass"] = x.IfcClass, ["kind"] = x.Kind, ["symbol"] = x.Symbol,
             ["services"] = new JsonArray(x.Ports.Select(p => p.Service).Distinct().Select(s => (JsonNode)s).ToArray()),
-            ["ports"] = new JsonArray(x.Ports.Select(p => (JsonNode)new JsonObject { ["key"] = p.Key, ["service"] = p.Service, ["flow"] = p.Flow.ToString().ToLowerInvariant(), ["pair"] = p.Pair }).ToArray()),
+            ["ports"] = new JsonArray(x.Ports.Select(p => (JsonNode)new JsonObject { ["key"] = p.Key, ["service"] = p.Service, ["flow"] = p.Flow.ToString().ToLowerInvariant(), ["pair"] = p.Pair, ["many"] = p.Many }).ToArray()),
             ["size"] = new JsonArray(x.Size.X, x.Size.Y, x.Size.Z), ["elevation"] = x.Elevation, ["duty"] = x.Duty, ["dutyUnit"] = x.DutyUnit,
             ["endpointFor"] = x.EndpointFor, ["consumption"] = x.Consumption, ["flue"] = x.Flue,
             ["chain"] = x.Chain, ["coverage"] = x.Coverage, ["hoseLength"] = x.HoseLength, ["jetLength"] = x.JetLength,
@@ -132,6 +132,8 @@ public sealed class MepModule : ILapinModule
                     {
                         ["key"] = p.Port.Key, ["service"] = p.Port.Service, ["flow"] = p.Port.Flow.ToString().ToLowerInvariant(),
                         ["at"] = new JsonArray(p.At.X, p.At.Y, p.At.Z), ["taken"] = Runs.PortTaken(m, n, p.Port.Key),
+                        // A port that takes several runs (an electrical box's) and the runs on it (decision 2320).
+                        ["many"] = p.Port.Many, ["pair"] = p.Port.Pair, ["runs"] = new JsonArray([.. Runs.RunsOnPort(m, n, p.Port.Key).Select(x => x.Run.Id).Distinct().Select(x => (JsonNode)x)]),
                     }).ToArray()),
                 }).ToArray()),
                 ["runs"] = new JsonArray(Runs.Of(m, s.Id).Select(r2 => (JsonNode)new JsonObject

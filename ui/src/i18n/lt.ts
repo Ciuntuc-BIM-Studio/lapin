@@ -17281,6 +17281,8 @@ export const LT: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Perkelti: spustelėkite, kur turi atsidurti · C, Enter vietoj to kopijuoja (Ctrl+Shift+D paleidžia Kopijuoti) · Esc atšaukia',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Kopijuoti: spustelėkite, kur turi atsidurti kiekviena kopija · C, Enter vietoj to perkelia · Enter arba Esc baigia',
+  'This port takes several runs, as a box takes several conduits': 'Ši jungtis priima kelias trasas, kaip dėžutė priima kelis vamzdžius',
+  'The port of the node this end is on: another free one moves it there': 'Mazgo jungtis, ant kurios yra šis galas: kita laisva jį ten perkelia',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

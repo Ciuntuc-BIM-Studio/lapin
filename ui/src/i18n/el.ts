@@ -17257,6 +17257,8 @@ export const EL: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Μετακίνηση: κάντε κλικ εκεί που πηγαίνει · C, Enter αντιγράφει αντί γι\' αυτό (Ctrl+Shift+D ξεκινά την Αντιγραφή) · Esc ακυρώνει',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Αντιγραφή: κάντε κλικ εκεί που πηγαίνει κάθε αντίγραφο · C, Enter μετακινεί αντί γι\' αυτό · Enter ή Esc τερματίζει',
+  'This port takes several runs, as a box takes several conduits': 'Αυτή η θύρα δέχεται πολλές διαδρομές, όπως ένα κουτί δέχεται πολλούς σωλήνες',
+  'The port of the node this end is on: another free one moves it there': 'Η θύρα του κόμβου όπου βρίσκεται αυτό το άκρο: μια άλλη ελεύθερη το μετακινεί εκεί',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

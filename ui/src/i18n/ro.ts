@@ -11091,6 +11091,8 @@ export const RO: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Mută: clic unde ajunge · C, Enter copiază în loc (Ctrl+Shift+D pornește Copiază) · Esc anulează',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Copiază: clic unde merge fiecare copie · C, Enter mută în loc · Enter sau Esc termină',
+  'This port takes several runs, as a box takes several conduits': 'Acest port primește mai multe trasee, cum o doză primește mai multe tuburi',
+  'The port of the node this end is on: another free one moves it there': 'Portul nodului pe care e acest capăt: alt port liber îl mută acolo',
 };
 
 /** Phrases with a number or a name in them. */

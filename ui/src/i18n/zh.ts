@@ -11130,6 +11130,8 @@ export const ZH: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': '移动：点击放置位置 · C、Enter 改为复制（Ctrl+Shift+D 启动复制） · Esc 取消',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': '复制：点击每个副本的位置 · C、Enter 改为移动 · Enter 或 Esc 结束',
+  'This port takes several runs, as a box takes several conduits': '此端口可接多条管线，如同接线盒可接多根导管',
+  'The port of the node this end is on: another free one moves it there': '此端所在节点的端口：选另一个空闲端口即移到那里',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -11137,6 +11137,8 @@ export const PL: Record<string, string> = {
   // MOVE and COPY switch with C (forum topic 435, decision 2290).
   'Move: click where it goes · C, Enter copies instead (Ctrl+Shift+D starts Copy) · Esc cancels': 'Przesuń: kliknij, gdzie ma trafić · C, Enter kopiuje zamiast tego (Ctrl+Shift+D uruchamia Kopiuj) · Esc anuluje',
   'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends': 'Kopiuj: kliknij, gdzie ma trafić każda kopia · C, Enter przesuwa zamiast tego · Enter lub Esc kończy',
+  'This port takes several runs, as a box takes several conduits': 'Ten port przyjmuje kilka tras, tak jak puszka przyjmuje kilka rurek',
+  'The port of the node this end is on: another free one moves it there': 'Port węzła, na którym jest ten koniec: inny wolny przenosi go tam',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
