@@ -140,7 +140,7 @@ class Batch {
     };
     this.parts = this.mesh.parts.map((part, k) => {
       const pb = make(part, old[k]);
-      pb.copies = (part.lods ?? []).map((l, j) => make({ ...part, ...copyArrays(l), lods: null }, old[k]?.copies[j]));
+      pb.copies = (part.lods ?? []).map((l, j) => make({ ...part, ...copyArrays(l, part.edges), lods: null }, old[k]?.copies[j]));
       pb.errors = (part.lods ?? []).map((l) => l.error);
       return pb;
     });

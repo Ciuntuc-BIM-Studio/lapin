@@ -292,11 +292,13 @@ function lineThreshold(cam: THREE.Camera, ray: THREE.Raycaster): number {
 function meshOf(item: RenderItem): THREE.Group {
   const group = new THREE.Group();
   group.userData.nodeId = item.nodeId;
-  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, soft?: Float32Array | null) => {
+  // A part's edges drawn by each of its copies (a model solid's: copyArrays) go to the GPU once.
+  const edgeGeometries = new Map<Float32Array, THREE.BufferGeometry>();
+  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, sg?: THREE.BufferGeometry | null) => {
     addSurface(into, item.nodeId, positions, normals, indices, color, material, grain);
     if (edges.length) {
-      const e = new THREE.BufferGeometry();
-      e.setAttribute('position', new THREE.BufferAttribute(edges, 3));
+      let e = edgeGeometries.get(edges);
+      if (!e) { e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.BufferAttribute(edges, 3)); edgeGeometries.set(edges, e); }
       const lines = new THREE.LineSegments(e, EDGES);
       // An element's edges pick nothing (no element of their own: pickAt drops what they meet), yet every click and hover tested
       // each segment within a few pixels (docs/plan-performance.md, S1.7). Its linework (below) is picked as before.
@@ -304,7 +306,6 @@ function meshOf(item: RenderItem): THREE.Group {
       into.add(lines);
     }
     // A curved surface's outline where it turns from the camera (silhouettes.ts, decision 1773): picked by nothing, as the edges.
-    const sg = silhouetteGeometry(soft);
     if (sg) {
       const lines = new THREE.LineSegments(sg, SILHOUETTES);
       lines.raycast = NO_RAYCAST;
@@ -319,14 +320,16 @@ function meshOf(item: RenderItem): THREE.Group {
     // A part with a key (a layer) in a group of its own, so a look can show it apart (the 4D simulation's layers).
     let into = group;
     if (p.key) { into = new THREE.Group(); into.userData.part = p.key; group.add(into); }
-    if (!p.lods?.length) { add(into, p.positions, p.normals, p.indices, p.edges, p.color, p.material, p.grain, p.soft); continue; }
-    const levels = [p, ...p.lods.map(copyArrays)].map((m, k) => {
+    const sg = silhouetteGeometry(p.soft);
+    if (!p.lods?.length) { add(into, p.positions, p.normals, p.indices, p.edges, p.color, p.material, p.grain, sg); continue; }
+    const levels = [p, ...p.lods.map((l) => copyArrays(l, p.edges))].map((m, k) => {
       const g = new THREE.Group();
       g.visible = k === 0;
       // A level of detail: hidden for a coarser copy, still the one a click meets (seen3d.ts).
       g.userData.lodLevel = true;
-      // The silhouettes on the finest level only: a coarser copy draws its edges alone (docs/plan-silhouette-lines.md, what is left).
-      add(g, m.positions, m.normals, m.indices, m.edges, p.color, p.material, p.grain, k === 0 ? p.soft : null);
+      // The silhouettes on every level, as the part's edges (GitHub #201, decision 2150): the copy holds them within its error,
+      // and a curve far off kept its outline only while drawn whole.
+      add(g, m.positions, m.normals, m.indices, m.edges, p.color, p.material, p.grain, sg);
       if (k > 0) g.traverse((c) => { c.raycast = NO_RAYCAST; });
       into.add(g);
       return g;

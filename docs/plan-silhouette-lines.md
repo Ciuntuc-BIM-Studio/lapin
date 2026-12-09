@@ -135,7 +135,14 @@ still showed on sheets, and the curve's outline showed on sheets but not in 3D.
   style. Tests: `SilhouetteTests` (a curved wall's outline seen along it, none face on, none for a straight wall),
   `ui/src/viewport/silhouettes.test.ts` (the facing test orthographic and in perspective, the geometry, not merged).
 
-**Left from S1:** instanced parts (`instancing.ts`: shared meshes send no soft edges yet), the coarser screen levels (`lod.ts`: only
-the finest level draws silhouettes), the merged drawing (an element with silhouettes is drawn as itself, not merged: measure on a
+- **The coarser screen levels (GitHub #201, in-app report #254, decision 2150).** A curved wall drawn far enough off (or raised
+  a little, nearer the threshold) showed the joint the seams hide, lost its outline and, zoomed out, showed its flats as lines: the
+  view drew a coarser copy (`MeshSimplify`) with the copy's own folds past 40° as edges, untouched by the seams, and no silhouettes.
+  A model solid's copies now send no edges (`RenderLod.KeepsEdges`, as the terrain's `LodKeepsEdges`): each draws the part's own,
+  as the seams left them, and its silhouettes (`lod.ts` `copyArrays`, `Viewport3D.meshOf`, one GPU buffer for every level), held
+  by the copy within its error, under a pixel. A body read as triangles keeps its copies' lighter edges. Test:
+  `SeamTests.A_curved_walls_coarser_copies_draw_its_own_edges_as_the_seams_left_them_raised_or_not`, `lod.test.ts`.
+
+**Left from S1:** instanced parts (`instancing.ts`: shared meshes send no soft edges yet), the merged drawing (an element with silhouettes is drawn as itself, not merged: measure on a
 model with many curved elements), and the payload measured on Bloc-P-4 and testLapin. S2 (the view style's *Silhouettes* switch and
 weight, the drawings' line role and DXF layer) and S3 (the guide's scene) as in §4.

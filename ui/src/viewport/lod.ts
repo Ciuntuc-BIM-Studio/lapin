@@ -96,9 +96,13 @@ const made = new WeakMap<Float32Array, { normals: Float32Array; indices: Int32Ar
 /**
  * A copy as a mesh to draw: the engine sends three corners a triangle and nothing else (half the weight), so its
  * corners are numbered in order and its normals made here, smooth under the crease (made once per copy).
+ * A copy sent without edges draws the part's own (`own`): a model solid's, as the seams left them, which the copy
+ * holds to within its error (GitHub #201, decision 2150): its own folds drew a curve's flats far off, and the joints
+ * the seams hide.
  */
-export function copyArrays(l: RenderLod): { positions: Float32Array; normals: Float32Array; indices: Int32Array; edges: Float32Array } {
-  if (l.indices.length) return l;
+export function copyArrays(l: RenderLod, own?: Float32Array): { positions: Float32Array; normals: Float32Array; indices: Int32Array; edges: Float32Array } {
+  const edges = l.edges.length || !own ? l.edges : own;
+  if (l.indices.length) return { ...l, edges };
   let m = made.get(l.positions);
   if (!m) {
     const indices = new Int32Array(l.positions.length / 3);
@@ -106,5 +110,5 @@ export function copyArrays(l: RenderLod): { positions: Float32Array; normals: Fl
     m = { normals: creasedNormals(l.positions), indices };
     made.set(l.positions, m);
   }
-  return { positions: l.positions, normals: m.normals, indices: m.indices, edges: l.edges };
+  return { positions: l.positions, normals: m.normals, indices: m.indices, edges };
 }

@@ -38,12 +38,28 @@ public sealed record RenderPart(string Name, string Color, float[] Positions, fl
     public static double[]? GrainOf(GeometryPart p) => p.Grain is { } g ? [Math.Round(g.X, 6), Math.Round(g.Y, 6), Math.Round(g.Z, 6)] : null;
 }
 
-/// <summary>A coarser copy of a part (<see cref="Lapin.Geometry.MeshSimplify"/>): its triangles as three corners each (no normals or indices: shaded flat), its edges, the most it strays (m).</summary>
+/// <summary>
+/// A coarser copy of a part (<see cref="Lapin.Geometry.MeshSimplify"/>): its triangles as three corners each (no normals or indices:
+/// shaded flat), its edges, the most it strays (m). No edges: the copy draws the part's own (<see cref="RenderPart.Edges"/>, as the
+/// seams left them) and its silhouettes, which the copy holds to within its error (GitHub #201, in-app report #254, decision 2150).
+/// </summary>
 public sealed record RenderLod(float Error, float[] Positions, float[] Normals, int[] Indices, float[] Edges)
 {
-    /// <summary>The part's coarser copies; with <paramref name="keepEdges"/> each draws the part's own edges (<see cref="GeometryPart.LodKeepsEdges"/>).</summary>
+    /// <summary>
+    /// The part's coarser copies; with <paramref name="keepEdges"/> each draws the part's own edges (<see cref="GeometryPart.LodKeepsEdges"/>,
+    /// a model solid's: <see cref="KeepsEdges"/>), sent once with the part, not with each copy.
+    /// </summary>
     public static IReadOnlyList<RenderLod>? Of(Lapin.Geometry.TriMesh m, bool keepEdges = false) =>
-        Lapin.Geometry.MeshSimplify.Levels(m)?.Select(l => new RenderLod(l.Error, l.Mesh.Positions, l.Mesh.Normals, l.Mesh.Indices, keepEdges ? m.Edges : l.Mesh.Edges)).ToList();
+        Lapin.Geometry.MeshSimplify.Levels(m)?.Select(l => new RenderLod(l.Error, l.Mesh.Positions, l.Mesh.Normals, l.Mesh.Indices, keepEdges ? [] : l.Mesh.Edges)).ToList();
+
+    /// <summary>
+    /// Whether a part's coarser copies draw its own edges: a terrain's (<see cref="GeometryPart.LodKeepsEdges"/>) and every model solid's
+    /// (GitHub #201, decision 2150). A copy's own folds past 40° drew a curved wall's flats as lines once the view was far enough
+    /// (the facets "artifacts" zoomed out), and the joint the seams hide (<see cref="Lapin.Geometry.Seams"/>) came back, the outline
+    /// gone, whenever a copy was drawn: the wall raised a little nearer the camera's threshold showed it. A body read as triangles
+    /// (an IFC reference's) keeps its copies' lighter edges.
+    /// </summary>
+    public static bool KeepsEdges(GeometryPart p) => p.LodKeepsEdges || p.Mesh == null;
 }
 
 /// <summary>

@@ -52,4 +52,14 @@ describe('choosing a coarser copy', () => {
     expect(sharp[13]).toBeCloseTo(1, 6);
     expect(sharp[14]).toBeCloseTo(0, 6);
   });
+
+  it("draws a model solid's own edges on a copy sent without them, and a copy's own when it has some (GitHub #201)", () => {
+    const tri = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
+    const own = new Float32Array([0, 0, 0, 1, 0, 0]);
+    const bare = { error: 0.01, positions: tri, normals: new Float32Array(0), indices: new Int32Array(0), edges: new Float32Array(0) };
+    expect(copyArrays(bare, own).edges).toBe(own);
+    const its = new Float32Array([0, 0, 0, 0, 1, 0]);
+    expect(copyArrays({ ...bare, edges: its }, own).edges).toBe(its);
+    expect(copyArrays(bare).edges.length).toBe(0);
+  });
 });

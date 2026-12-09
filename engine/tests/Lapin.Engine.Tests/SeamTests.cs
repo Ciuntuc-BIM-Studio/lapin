@@ -303,4 +303,74 @@ public class SeamTests
             f.Run("material.update", new JsonObject { ["id"] = Part(Item(f.Session.Snapshot(), a), name).Material!, ["drawJoints"] = true });
         Assert.True(LineThrough(Drawing(), 4), "a material whose joints are drawn keeps the joint");
     }
+
+    /// <summary>
+    /// GitHub #201 (in-app report #254, decision 2150): raised off its level, the curved wall showed the joint the seams hide and
+    /// lost its outline; far off, its flats showed as lines. Neither was the wall's: the 3D view drew a coarser copy of the curve
+    /// (docs/plan-display-precision.md) with the copy's own folds as edges, untouched by the seams, and no silhouettes. A model
+    /// solid's copies now send no edges of their own: each draws the part's, as the seams left them, which the copy holds (its
+    /// corners on them), raised or not.
+    /// </summary>
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(0.1192)]
+    public void A_curved_walls_coarser_copies_draw_its_own_edges_as_the_seams_left_them_raised_or_not(double raised)
+    {
+        var f = Full();
+        var type = Rendered(f);
+        var a = f.Wall(0, 0, 8, 0, type);
+        var arc = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 8, ["y1"] = 0, ["x2"] = 8, ["y2"] = 4, ["arc"] = -2, ["typeId"] = type })!["id"]!;
+        var b = f.Wall(8, 4, 4, 4, type);
+        f.Session.Snapshot();
+        var d = f.RunDiff("element.update", new JsonObject { ["ids"] = new JsonArray(a, arc, b), ["attrs"] = new JsonObject { ["baseOffset"] = raised } });
+        var copies = 0;
+        foreach (var name in new[] { "Render", "Plaster", "Brick" })
+        {
+            var p = Part(Item(d, arc), name);
+            Assert.NotNull(p.Soft);
+            Assert.Equal(0, VerticalInside(p, 7.5, 10.5, -0.5, 4.5));
+            foreach (var l in p.Lods ?? [])
+            {
+                copies++;
+                Assert.Empty(l.Edges);
+                // The part's edges lie on the copy: each end within the copy's error of its surface (its folds hold them).
+                var tris = new List<(Lapin.Geometry.Vec3 A, Lapin.Geometry.Vec3 B, Lapin.Geometry.Vec3 C)>();
+                Lapin.Geometry.Vec3 At(int k) => new(l.Positions[3 * k], l.Positions[3 * k + 1], l.Positions[3 * k + 2]);
+                for (var t = 0; 9 * t + 8 < l.Positions.Length; t++) tris.Add((At(3 * t), At(3 * t + 1), At(3 * t + 2)));
+                for (var i = 0; i + 2 < p.Edges.Length; i += 3)
+                {
+                    var q = new Lapin.Geometry.Vec3(p.Edges[i], p.Edges[i + 1], p.Edges[i + 2]);
+                    Assert.True(tris.Min(t => Off(q, t.A, t.B, t.C)) <= l.Error + 1e-4, $"{name}: an edge's end {q} off its copy");
+                }
+            }
+        }
+        Assert.True(copies > 0, "the curve has no coarser copy to draw far off");
+        // The straight walls' joints into the curve stay seams.
+        foreach (var id in new[] { a, b })
+            foreach (var name in new[] { "Render", "Plaster" })
+                Assert.Equal(0, VerticalInside(Part(Item(d, id), name), 7.5, 8.5, -0.5, 4.5));
+    }
+
+    /// <summary>How far <paramref name="p"/> lies from the triangle a, b, c (its closest point, as in Ericson's Real-Time Collision Detection, 5.1.5).</summary>
+    static double Off(Lapin.Geometry.Vec3 p, Lapin.Geometry.Vec3 a, Lapin.Geometry.Vec3 b, Lapin.Geometry.Vec3 c)
+    {
+        static double Dot(Lapin.Geometry.Vec3 u, Lapin.Geometry.Vec3 v) => Lapin.Geometry.Vec3.Dot(u, v);
+        Lapin.Geometry.Vec3 ab = b - a, ac = c - a, ap = p - a;
+        double d1 = Dot(ab, ap), d2 = Dot(ac, ap);
+        if (d1 <= 0 && d2 <= 0) return ap.Length;
+        var bp = p - b;
+        double d3 = Dot(ab, bp), d4 = Dot(ac, bp);
+        if (d3 >= 0 && d4 <= d3) return bp.Length;
+        var vc = d1 * d4 - d3 * d2;
+        if (vc <= 0 && d1 >= 0 && d3 <= 0) return (a + ab * (d1 / (d1 - d3)) - p).Length;
+        var cp = p - c;
+        double d5 = Dot(ab, cp), d6 = Dot(ac, cp);
+        if (d6 >= 0 && d5 <= d6) return cp.Length;
+        var vb = d5 * d2 - d1 * d6;
+        if (vb <= 0 && d2 >= 0 && d6 <= 0) return (a + ac * (d2 / (d2 - d6)) - p).Length;
+        var va = d3 * d6 - d5 * d4;
+        if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) return (b + (c - b) * ((d4 - d3) / (d4 - d3 + (d5 - d6))) - p).Length;
+        var den = 1 / (va + vb + vc);
+        return (a + ab * (vb * den) + ac * (vc * den) - p).Length;
+    }
 }

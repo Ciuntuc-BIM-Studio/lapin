@@ -51,7 +51,7 @@ export interface RenderPart {
   soft?: Float32Array | null;
 }
 
-/** A coarser copy of a part: flat shaded, with its edges; `error`, the most it strays from the part (m). */
+/** A coarser copy of a part: flat shaded, with its edges; `error`, the most it strays from the part (m). No edges: it draws the part's own (a model solid's, as the seams left them; GitHub #201, decision 2150). */
 export interface RenderLod { error: number; positions: Float32Array; normals: Float32Array; indices: Int32Array; edges: Float32Array }
 
 /** A part's caps where a section cuts it in 3D (view.caps): `part` is its index in the element's parts. */
