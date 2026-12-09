@@ -318,16 +318,16 @@ export async function openProjectBytes(name: string, bytes: Uint8Array): Promise
   return openBytes(name, bytes, null);
 }
 
-export async function openProject(path?: string): Promise<void> {
-  if (!(await confirmDiscard('The project has unsaved changes. Open another anyway?'))) return;
+/** Opens a project (File → Open; `path`: that file, else the user chooses). True when one was opened, false when the user kept the open project, chose nothing or it could not be opened (said as a notice). */
+export async function openProject(path?: string): Promise<boolean> {
+  if (!(await confirmDiscard('The project has unsaved changes. Open another anyway?'))) return false;
   if (engineInBrowser) {
     const picked = await pickFile('Lapin project', ['lapin', 'html', 'htm']);
-    if (!picked) return;
-    await openBytes(picked.name, picked.bytes, picked.handle);
-    return;
+    if (!picked) return false;
+    return openBytes(picked.name, picked.bytes, picked.handle);
   }
   const target = path ?? (await pickPath('open', undefined, OPEN_FILTERS));
-  if (!target) return;
+  if (!target) return false;
   try {
     const r = await engine.call<{ notes?: string[]; page?: string | null; absent?: string[]; absentExtensions?: unknown } | null>('project.open', { path: target }, { timeoutMs: LONG_TIMEOUT_MS });
     remember(target);
@@ -337,8 +337,10 @@ export async function openProject(path?: string): Promise<void> {
       if (!useSession.getState().doc?.path) tellOld(r?.notes ?? []);
       else { tellAbsent(r?.absent); tellAbsentExtensions(r); }
     }
+    return true;
   } catch (e) {
     notify(e instanceof Error ? e.message : String(e));
+    return false;
   }
 }
 

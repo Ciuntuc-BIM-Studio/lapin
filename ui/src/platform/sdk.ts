@@ -21,6 +21,10 @@
  * 1.3 (the garden's greenhouses, decision 1137) adds `TypePreview` (modules/core/TypePreview.tsx): a type configurator's
  * preview drawn by the engine (`types.preview`, decision 529), Plan · Section · 3D, of a type class whose module registers an
  * `ITypePreview` (an extension's engine half may), so an extension's configurator shows its type as the model builds it.
+ *
+ * 1.4 adds `openProject` (a project file on this computer opened in the window the plug-in runs in, as File → Open does it: unsaved
+ * work asked about first, the panes and views reset, the file among the recent ones), for an extension that fetches a project from
+ * somewhere (the Converge IFC extension's original Lapin file).
  */
 
 import { builtInModules } from './builtInModules';
@@ -31,8 +35,9 @@ import { t, useLang } from '../i18n';
 import { promptText } from '../shell/prompts';
 import { FieldPicker } from '../shell/FieldPicker';
 import { PendingDialog } from '../modules/core/PendingDialog';
-import { isDesktop, pickPath, projectTitle, saveFile, safeFileName } from '../engine/files';
+import { isDesktop, openProject as openProjectFile, pickPath, projectTitle, saveFile, safeFileName } from '../engine/files';
 import { begin, end, surveyIfc, type ImportMode } from '../engine/ifcImport';
+import { isGuest } from '../engine/share';
 import { openImportTable } from '../modules/core/tables/tables';
 import { extensionModules } from './extensions/plugins';
 import { SDK_VERSION, SDK_VERSION_TEXT } from './sdkVersion';
@@ -48,6 +53,24 @@ export interface ModuleExports { id: string; api: number; exports: Readonly<Reco
 export function module(id: string): ModuleExports | null {
   const m = [...builtInModules(), ...extensionModules()].find((x) => x.id === id);
   return m ? { id: m.id, api: m.api ?? 1, exports: Object.freeze({ ...(m.exports ?? {}) }) } : null;
+}
+
+/**
+ * SDK 1.4: the project file at `path` (a `.lapin` on this computer) opened in this window, exactly as File → Open opens it: the
+ * user is asked first when the open project has unsaved changes, the views start afresh, the file joins the recent ones, an old
+ * project's or an absent module's notice is shown. Desktop only (the browser has no paths), the host's only (a guest of a shared
+ * session is refused), and only a file File → Open offers (.lapin, .html, .htm). True when it opened; false when
+ * the user kept the open project or it could not be opened (the reason is shown as a notice).
+ */
+export function openProject(path: string): Promise<boolean> {
+  if (!isDesktop()) return Promise.reject(new Error('Opening a project by its path is for the desktop app.'));
+  // A guest of a shared session never changes which project the host has open (File → Open is hidden from them, and the
+  // engine refuses project.open from the network): said here, before the unsaved-work question.
+  if (isGuest()) return Promise.reject(new Error('Only the host can open a project.'));
+  if (typeof path !== 'string' || !path.trim()) return Promise.reject(new Error('Which project file?'));
+  // Only what File → Open offers (a .lapin, or a Lapin page), so a plug-in cannot hand the engine any other file.
+  if (!/\.(lapin|html?)$/i.test(path.trim())) return Promise.reject(new Error(`Not a Lapin project file: ${path}`));
+  return openProjectFile(path.trim());
 }
 
 /**
@@ -123,6 +146,8 @@ export const sdk = {
   addPlantKind, addPlantSource,
   // 1.3
   TypePreview,
+  // 1.4
+  openProject,
 };
 
 export type LapinSdk = typeof sdk;
