@@ -234,4 +234,127 @@ public sealed class ComplexLineTypeTests
         var builtin = a.Session.Query("standards.lineTypes", new JsonObject())!["builtin"]!.AsArray().Select(x => (string)x!["name"]!).ToList();
         Assert.Contains("batting", builtin); Assert.Contains("waterproofing", builtin); Assert.Contains("zigzag", builtin);
     }
+
+    // Forum topic 372, post 3 (decision 2370): a pattern on a polyline came out sheared, its loops and stripes leaning more and
+    // more towards each corner, because the mitred normal of a corner was blended along the whole side. A side's pattern is
+    // square to it; the turn is taken in a short stretch at the corner, the offset lines still the exact mitred ones.
+    static readonly LineTypeDef Band2 = new("wp", "wp", []) { Elements = [new LineElement("band", Size: 2, Length: 10)] };
+
+    /// <summary>Each fill's across edge (its first point and its last) square to the side it lies on: x equal on a side along x, y on one along y.</summary>
+    static void SquareOn(IEnumerable<IReadOnlyList<Vec2>> fills, Func<Vec2, bool> onSide, bool alongX)
+    {
+        var some = 0;
+        foreach (var f in fills.Where(f => f.All(onSide)))
+        {
+            some++;
+            if (alongX) { Assert.Equal(f[0].X, f[^1].X, 9); Assert.Equal(f[f.Count / 2 - 1].X, f[f.Count / 2].X, 9); }
+            else { Assert.Equal(f[0].Y, f[^1].Y, 9); Assert.Equal(f[f.Count / 2 - 1].Y, f[f.Count / 2].Y, 9); }
+        }
+        Assert.True(some >= 3);
+    }
+
+    [Fact]
+    public void A_pattern_on_a_polyline_is_square_to_each_side_and_runs_on_round_its_corners()
+    {
+        // An L of two sides of 100: twenty cycles over its whole length, not ten a side started again.
+        List<Vec2> l = [new(0, 0), new(100, 0), new(100, 100)];
+        var laid = LinePatterns.Lay(l, Band2, 1);
+        Assert.Equal(20, laid.Fills.Count);
+        SquareOn(laid.Fills, p => p.X < 98.9, alongX: true);
+        SquareOn(laid.Fills, p => p.Y > 1.1, alongX: false);
+        // Still mitred: the left edge through the inner corner, the right through the outer one.
+        Assert.Contains(laid.Strokes[0], p => (p - new Vec2(99, 1)).Length < 1e-9);
+        Assert.Contains(laid.Strokes[1], p => (p - new Vec2(101, -1)).Length < 1e-9);
+        // The edges are straight lines: every point of the left one on x = 99 or y = 1, of the right one on x = 101 or y = −1.
+        Assert.All(laid.Strokes[0], p => Assert.True(Math.Abs(p.Y - 1) < 1e-9 || Math.Abs(p.X - 99) < 1e-9));
+        Assert.All(laid.Strokes[1], p => Assert.True(Math.Abs(p.Y + 1) < 1e-9 || Math.Abs(p.X - 101) < 1e-9));
+
+        // Batting: as many loops round the corner as along a straight line of the same length, each away from the corner
+        // square to its side (its tip straight across from its head: the loop's two sides' ends meet at one x).
+        var batting = LinePatterns.Builtin.Single(b => b.Name == "batting");
+        var bent = LinePatterns.Lay(l, batting, 1);
+        Assert.Equal(LinePatterns.Lay([new(0, 0), new(200, 0)], batting, 1).Strokes.Count, bent.Strokes.Count);
+        Assert.All(bent.Strokes.SelectMany(s => s), p => Assert.True(p.X <= 105 + 1e-6 && p.Y >= -5 - 1e-6));
+        // Each loop is four strokes: its head's two arcs (meeting on its face, straight across from its tip) and its two sides to the tip.
+        var loops = Enumerable.Range(0, bent.Strokes.Count / 4).Select(j => bent.Strokes.Skip(4 * j).Take(4).ToList())
+            .Where(q => q.All(s => s.All(p => p.X < 90))).ToList();
+        Assert.True(loops.Count > 10);
+        Assert.All(loops, q => { Assert.Equal(q[0][^1].X, q[2][^1].X, 9); Assert.Equal(q[2][^1], q[3][^1]); Assert.Equal(2, q[2].Count); });
+
+        // A zigzag over sides of 33 and 41: whole cycles over the 74 (one stroke), its returns to the line evenly spaced along it.
+        var zig = new LineTypeDef("z", "z", []) { Elements = [new LineElement("zigzag", Size: 2, Length: 4)] };
+        var z = Assert.Single(LinePatterns.Lay([new(0, 0), new(33, 0), new(33, 41)], zig, 1).Strokes);
+        var onLine = z.Where(p => Math.Abs(p.Y) < 1e-9 && p.X < 33 || Math.Abs(p.X - 33) < 1e-9 && p.Y > 0).Select(p => p.X + p.Y).ToList();
+        var c = 74.0 / 18;
+        Assert.All(onLine, s => Assert.Equal(0, Math.IEEERemainder(s, c), 6));
+        Assert.Equal(new Vec2(33, 41), z[^1]);
+    }
+
+    [Fact]
+    public void A_closed_polyline_and_a_polyline_with_an_arc_lay_their_pattern_square_to_each_side()
+    {
+        // A closed rectangle 100 × 60: 32 cycles round its 320, no ends drawn across, each side's stripes square to it.
+        List<Vec2> rect = [new(0, 0), new(100, 0), new(100, 60), new(0, 60), new(0, 0)];
+        var laid = LinePatterns.Lay(rect, Band2, 1);
+        Assert.Equal(2, laid.Strokes.Count);
+        Assert.Equal(32, laid.Fills.Count);
+        SquareOn(laid.Fills, p => p.Y < 1.1 && p.X > 1.1 && p.X < 98.9, alongX: true);
+        SquareOn(laid.Fills, p => p.X > 98.9 && p.Y > 1.1 && p.Y < 58.9, alongX: false);
+        SquareOn(laid.Fills, p => p.Y > 58.9 && p.X > 1.1 && p.X < 98.9, alongX: true);
+
+        // A side of 60, a half circle of radius 20 (its chords, the one rule for curves), a side of 60 back: the straight sides'
+        // stripes square, the edges round the arc within their half width of it.
+        var arc = Chords.Arc(new Vec2(60, 20), 20, -Math.PI / 2, Math.PI);
+        List<Vec2> path = [new(0, 0), .. arc, new(0, 40)];
+        var u = LinePatterns.Lay(path, Band2, 1);
+        SquareOn(u.Fills, p => p.X < 59 && p.Y < 1.1, alongX: true);
+        SquareOn(u.Fills, p => p.X < 59 && p.Y > 38.9, alongX: true);
+        Assert.All(u.Strokes[0].Where(p => p.X > 60.5), p => Assert.InRange((p - new Vec2(60, 20)).Length, 18.9, 19.1));
+        Assert.All(u.Strokes[1].Where(p => p.X > 60.5), p => Assert.InRange((p - new Vec2(60, 20)).Length, 20.9, 21.1));
+        var total = 120 + Enumerable.Range(1, arc.Count - 1).Sum(i => (arc[i] - arc[i - 1]).Length);
+        Assert.Equal((int)Math.Round(total / 10), u.Fills.Count);
+    }
+
+    [Fact]
+    public void A_drafted_polyline_lays_its_pattern_square_and_a_model_sized_type_keeps_its_size_on_the_model()
+    {
+        var f = F();
+        // Batting sized on the model: 100 mm across whatever the scale, as AutoCAD's model-space line types and the BATT hatch.
+        f.Run("standards.setLineType", new JsonObject { ["name"] = "Wool 100", ["dashes"] = new JsonArray(), ["sizing"] = "model",
+            ["elements"] = new JsonArray(new JsonObject { ["kind"] = "batting", ["size"] = 100 }) });
+        Assert.Equal("model", DraftingResources.Book(f.Model).LineTypes!.Single(l => l.Name == "Wool 100").Sizing);
+        f.Run("drafting.setLayer", new JsonObject { ["name"] = "A-WOOL", ["lineType"] = "Wool 100" });
+        f.Run("drafting.setLayer", new JsonObject { ["name"] = "A-BATT", ["lineType"] = "batting" });
+        JsonObject L(double y) => new() { ["type"] = "polyline", ["pts"] = new JsonArray(new JsonArray(0, y), new JsonArray(4, y), new JsonArray(4, y + 3)), ["closed"] = false };
+        double Across(string plan, string layer)
+        {
+            var segs = Pens(f, plan).Where(p => (string?)p["layer"] == layer).SelectMany(p => p["segments"]!.AsArray().Select(x => (double)x!)).ToList();
+            var ys = Enumerable.Range(0, segs.Count / 2).Select(i => (X: segs[2 * i], Y: segs[2 * i + 1])).Where(p => p.X < 3).Select(p => p.Y).ToList();
+            return ys.Max() - ys.Min();
+        }
+        var across = new Dictionary<double, (double Wool, double Batt)>();
+        foreach (var scale in new[] { 50.0, 100.0 })
+        {
+            var plan = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey, ["scale"] = scale })!["id"]!;
+            f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["layer"] = "A-WOOL", ["shapes"] = new JsonArray(L(0)) });
+            f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["layer"] = "A-BATT", ["shapes"] = new JsonArray(L(10)) });
+            across[scale] = (Across(plan, "A-WOOL"), Across(plan, "A-BATT"));
+        }
+        // On the model: 0.1 m at both scales. On paper (Lapin's batting, 10 mm): 0.5 m at 1:50, 1 m at 1:100.
+        Assert.Equal(0.1, across[50].Wool, 6);
+        Assert.Equal(0.1, across[100].Wool, 6);
+        Assert.Equal(0.5, across[50].Batt, 6);
+        Assert.Equal(1.0, across[100].Batt, 6);
+
+        // The engine's lay itself: a text of a model-sized type is as high on paper as the model asks at the scale.
+        var gas = new LineTypeDef("g", "g", [500, 300]) { Elements = [new LineElement("text", At: 600, Size: 100, Text: "G")], Sizing = "model" };
+        var t = LinePatterns.Lay([new(0, 0), new(5, 0)], gas, 0.05, scale: 50).Texts[0];
+        Assert.Equal(2.0, t.Height, 9);
+        Assert.Equal(0.6, t.At.X, 9);
+        // The type's sizing goes out with it and comes back, and a .lapinstandards carries it.
+        var json = Standards.LineTypeJson(gas with { Id = "g", Name = "g" });
+        Assert.Equal("model", (string?)json["sizing"]);
+        Assert.Equal("model", Standards.ReadLineType(json)!.Sizing);
+        Assert.Null(Standards.LineTypeJson(LinePatterns.Builtin[0])["sizing"]);
+    }
 }

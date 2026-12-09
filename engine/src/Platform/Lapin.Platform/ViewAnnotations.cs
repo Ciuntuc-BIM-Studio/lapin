@@ -122,11 +122,12 @@ public sealed class ViewMark(string? owner)
 
     /// <summary>
     /// A line drawn with a complex line type (forum topic 372, decision 1110): laid by <see cref="LinePatterns.Lay"/> into solid
-    /// strokes, fills and texts in the line's colour, <paramref name="k"/> drawing units a paper millimetre.
+    /// strokes, fills and texts in the line's colour, <paramref name="k"/> drawing units a paper millimetre, <paramref name="scale"/>
+    /// the view's (for a type sized on the model).
     /// </summary>
-    public ViewMark Patterned(IReadOnlyList<Vec2> pts, LineTypeDef def, double k, string layer, double width, string color = "#000000", string font = "sans")
+    public ViewMark Patterned(IReadOnlyList<Vec2> pts, LineTypeDef def, double k, string layer, double width, string color = "#000000", string font = "sans", double scale = 0)
     {
-        var laid = LinePatterns.Lay(pts, def, k, font);
+        var laid = LinePatterns.Lay(pts, def, k, font, scale);
         foreach (var s in laid.Strokes) Polyline(s, false, layer, width, color);
         if (laid.Fills.Count > 0) Fills.Add((laid.Fills, color));
         foreach (var t in laid.Texts) Text(t, color);

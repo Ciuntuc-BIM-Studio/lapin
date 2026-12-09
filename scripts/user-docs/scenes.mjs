@@ -21279,6 +21279,8 @@ export const scenes = [
       await text.fill('W');
       await text.blur();
       await t.until(async () => (await own()).find((o) => o.name === 'Water main')?.elements?.[0]?.text === 'W', 'the text reads W');
+      // A complex type's sizes on paper (the default) or on the model (forum topic 372, decision 2371).
+      t.expect(await page.locator('[data-field=lt-sizing]').inputValue() === 'paper', 'a complex type is sized on paper by default');
       await t.wait(800);
       await t.shot('line-types-complex-editor', { of: '.dialog', pad: 0 });
       await page.keyboard.press('Escape');

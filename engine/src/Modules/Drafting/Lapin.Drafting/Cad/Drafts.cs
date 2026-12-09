@@ -456,7 +456,7 @@ public static class Drafts
             var complex = construction ? null : ComplexOf(e, layer, c.Book);
             foreach (var line in drawn.SelectMany(d => Geo.Polylines(d)))
                 if (construction) mk.Polyline(line, false, ConstructionLayer, Pens.Default.Hatch, "#8f98a3", [2, 1.5]);
-                else if (complex != null) mk.Patterned(cloud > 0 ? Cloud(line, cloud * c.Mm) : line, complex, c.Mm, layer.Name, WeightOf(e, layer), color, Standards.TextOf(c.Book, Standards.Standard).Font);
+                else if (complex != null) mk.Patterned(cloud > 0 ? Cloud(line, cloud * c.Mm) : line, complex, c.Mm, layer.Name, WeightOf(e, layer), color, Standards.TextOf(c.Book, Standards.Standard).Font, c.Scale);
                 else if (cloud > 0) mk.Polyline(Cloud(line, cloud * c.Mm), false, layer.Name, WeightOf(e, layer), color, DashOf(e, layer, c.Book));
                 else mk.Polyline(line, false, layer.Name, WeightOf(e, layer), color, DashOf(e, layer, c.Book));
             // Its exact curves and polylines are for DXF to write the line as itself; a complex one goes as the strokes it is laid as.

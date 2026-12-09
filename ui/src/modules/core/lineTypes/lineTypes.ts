@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { query, useSession } from '../../../engine/session';
 import { ask, runOk as run } from '../LibraryChoices';
 import { DASHES } from '../../../viewport/planDetail';
-import type { LineElement, LineTypesDto, ReadLineType } from './lineTypeModel';
+import { MODEL_PREVIEW_SCALE, type LineElement, type LineSizing, type LineTypesDto, type ReadLineType } from './lineTypeModel';
 
 /** The project's own line types' dashes added to the table the plan draws with (and the ones of removed types taken out). */
 let own: string[] = [];
@@ -28,19 +28,19 @@ export function useLineTypes(): LineTypesDto | null {
   return lt;
 }
 
-export const setLineType = (args: { name: string; dashes?: number[]; description?: string; newName?: string; elements?: LineElement[]; repeat?: number | null }) =>
+export const setLineType = (args: { name: string; dashes?: number[]; description?: string; newName?: string; elements?: LineElement[]; repeat?: number | null; sizing?: LineSizing | 'paper' }) =>
   run<{ name: string }>('standards.setLineType', args);
 
 /** A line type laid by the engine as it prints (decision 1110): strokes, fills and texts in paper mm, y up. */
 export interface LinePreview { strokes: number[][]; fills: number[][]; texts: { x: number; y: number; text: string; height: number; angle: number; anchor: string; baseline: string; font?: string }[] }
 const previews = new Map<string, Promise<LinePreview | null>>();
 /** The engine's preview of a pattern along a line `length` mm long (with a bend when `corner`), kept by what it shows. */
-export function previewLineType(def: { dashes: number[]; elements?: LineElement[] | null; repeat?: number | null }, length: number, corner = false): Promise<LinePreview | null> {
-  const key = JSON.stringify([def.dashes, def.elements ?? null, def.repeat ?? null, length, corner]);
+export function previewLineType(def: { dashes: number[]; elements?: LineElement[] | null; repeat?: number | null; sizing?: LineSizing }, length: number, corner = false): Promise<LinePreview | null> {
+  const key = JSON.stringify([def.dashes, def.elements ?? null, def.repeat ?? null, def.sizing ?? null, length, corner]);
   let hit = previews.get(key);
   if (!hit) {
     if (previews.size > 200) previews.clear();
-    hit = query<LinePreview>('standards.lineTypePreview', { def: { dashes: def.dashes, elements: def.elements ?? [], repeat: def.repeat ?? null }, length, corner }).catch(() => null);
+    hit = query<LinePreview>('standards.lineTypePreview', { def: { dashes: def.dashes, elements: def.elements ?? [], repeat: def.repeat ?? null, sizing: def.sizing ?? null }, length, corner, scale: MODEL_PREVIEW_SCALE }).catch(() => null);
     previews.set(key, hit);
   }
   return hit;

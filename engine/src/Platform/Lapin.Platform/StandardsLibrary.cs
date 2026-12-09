@@ -27,13 +27,14 @@ public static class StandardsLibrary
 
     static JsonObject LineTypeJson(LineTypeDef l) => Standards.LineTypeJson(l);
 
-    static double[] CheckDashes(JsonNode? n, bool complex = false)
+    static double[] CheckDashes(JsonNode? n, bool complex = false, string? sizing = null)
     {
         // A complex line type (decision 1110) may have none: a solid line under its marks, or none under a run.
         if (complex && n is JsonArray { Count: 0 }) return [];
         if (n is not JsonArray a || !(a.Count >= 2 && a.Count <= 24)) throw new CommandException("A line type is dashes and gaps (mm), two to 24 of them.");
         var d = a.Select(x => Json.Number(x) ?? double.NaN).ToArray();
-        if (d.Any(x => !(x > 0 && x < 100))) throw new CommandException("Each dash and gap is above 0 and under 100 mm.");
+        var most = Standards.MaxDash(sizing);
+        if (d.Any(x => !(x > 0 && x < most))) throw new CommandException($"Each dash and gap is above 0 and under {most:0} mm.");
         return d;
     }
 
@@ -303,10 +304,12 @@ public static class StandardsLibrary
             if (a["elements"] is JsonArray { Count: > 0 } given && elements?.Count != Math.Min(given.Count, LineElement.MaxElements))
                 throw new CommandException("An element of the line type is not one Lapin draws (text with its words, circle, cross, tick, box, zigzag, wave, batting or band).");
             var repeat = a.ContainsKey("repeat") ? Json.Number(a["repeat"]) : Json.Number(at?["repeat"]);
-            var dashes = a["dashes"] != null ? CheckDashes(a["dashes"], elements != null) : at?["dashes"] is JsonArray old ? CheckDashes(old, elements != null) : elements != null ? [] : throw new CommandException("A new line type needs its dashes.");
+            // Its sizes on paper (the default) or on the model (forum topic 372, decision 2371): as given, else as it had them.
+            var sizing = a.ContainsKey("sizing") ? Standards.SizingOf(a["sizing"]) : Standards.SizingOf(at?["sizing"]);
+            var dashes = a["dashes"] != null ? CheckDashes(a["dashes"], elements != null, sizing) : at?["dashes"] is JsonArray old ? CheckDashes(old, elements != null, sizing) : elements != null ? [] : throw new CommandException("A new line type needs its dashes.");
             if (dashes.Length == 0 && elements == null) throw new CommandException("A line type is dashes and gaps (mm), two to 24 of them.");
             var entry = LineTypeJson(new LineTypeDef(newName, newName, dashes, ((string?)a["description"])?.Trim() is { Length: > 0 } d ? d : (string?)at?["description"])
-                { Elements = elements, Repeat = repeat is { } rp && double.IsFinite(rp) && rp > 0 ? Math.Clamp(rp, 0.5, LineElement.MaxLength) : null });
+                { Elements = elements, Repeat = repeat is { } rp && double.IsFinite(rp) && rp > 0 ? Math.Clamp(rp, 0.5, LineElement.MaxLength) : null, Sizing = sizing });
             if (at != null) list[list.IndexOf(at)] = entry; else list.Add((JsonNode)entry);
             raw["lineTypes"] = list;
             if (newName != name) Repoint(ctx, raw, name, newName);
@@ -375,13 +378,15 @@ public static class StandardsLibrary
         {
             var book = DraftingResources.Book(q.Model);
             var def = a["def"] is JsonObject d
-                ? Standards.ReadLineType(new JsonObject { ["name"] = "preview", ["dashes"] = d["dashes"]?.DeepClone() ?? new JsonArray(), ["elements"] = d["elements"]?.DeepClone(), ["repeat"] = d["repeat"]?.DeepClone() })
+                ? Standards.ReadLineType(new JsonObject { ["name"] = "preview", ["dashes"] = d["dashes"]?.DeepClone() ?? new JsonArray(), ["elements"] = d["elements"]?.DeepClone(), ["repeat"] = d["repeat"]?.DeepClone(), ["sizing"] = d["sizing"]?.DeepClone() })
                 : LinePatterns.Find((string?)a["name"], book.LineTypes) ?? (book.LineTypes ?? []).FirstOrDefault(l => string.Equals(l.Name, (string?)a["name"], StringComparison.OrdinalIgnoreCase));
             var length = Math.Clamp(Json.Number(a["length"]) ?? 60, 5, 500);
             if (def == null) return LinePatterns.Preview(new LineTypeDef("preview", "preview", Dashes.Of((string?)a["name"])), length);
             var corner = a["corner"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c;
             Lapin.Geometry.Vec2[]? path = corner ? [new(0, 0), new(length * 0.6, 0), new(length * 0.6 + length * 0.2, length * 0.2)] : null;
-            return LinePatterns.Preview(def, length, path, Standards.TextOf(book, Standards.Standard).Font);
+            // One sized on the model is seen as at the plans' default scale (or the one asked for).
+            var scale = Json.Number(a["scale"]) is { } sc && sc > 0 ? sc : book.PlanScale ?? 100;
+            return LinePatterns.Preview(def, length, path, Standards.TextOf(book, Standards.Standard).Font, scale);
         });
 
         // The project's standards as a .lapinstandards file.

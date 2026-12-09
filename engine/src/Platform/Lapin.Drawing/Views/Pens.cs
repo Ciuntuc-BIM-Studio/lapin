@@ -673,7 +673,7 @@ public static class Pens
         }
         // The complex line types' pens laid: each pen's lines chained, so a pattern runs on round a corner (decision 1110).
         foreach (var (pen, def) in laidWith)
-            LinePatterns.LayPen(pen, def, o.Scale / 1000, () => Get("fill:" + pen.Stroke + ":lt", () => new Pen(PenLayer.Hatch, null, 0, pen.Stroke ?? "#000000", null)));
+            LinePatterns.LayPen(pen, def, o.Scale / 1000, () => Get("fill:" + pen.Stroke + ":lt", () => new Pen(PenLayer.Hatch, null, 0, pen.Stroke ?? "#000000", null)), scale: o.Scale);
         // The texts of elements' own 2D: their height on the model as paper millimetres at the view's scale (without one, the
         // project's Standard text style's height, o.TextHeight: 2.5 mm unless the project changed it).
         foreach (var t in d.Texts ?? [])

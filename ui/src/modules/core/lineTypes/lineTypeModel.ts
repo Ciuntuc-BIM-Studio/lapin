@@ -13,8 +13,17 @@ export interface LineElement {
   kind: string; at?: number; size: number; length?: number | null; text?: string | null;
   x?: number; y?: number; rotation?: number; rotate?: 'relative' | 'upright' | 'absolute'; fill?: boolean;
 }
-export interface BuiltinLineType { name: string; dashes: number[]; description?: string | null; elements?: LineElement[] | null; repeat?: number | null }
-export interface OwnLineType { id: string; name: string; dashes: number[]; description?: string | null; elements?: LineElement[] | null; repeat?: number | null }
+/**
+ * Where a type's millimetres are (forum topic 372, decision 2371): on paper (none, the default: printed the same size at every
+ * scale) or on the model ('model': they grow and shrink with the view's scale, a batting as wide as its insulation).
+ */
+export type LineSizing = 'model' | null;
+export interface BuiltinLineType { name: string; dashes: number[]; description?: string | null; elements?: LineElement[] | null; repeat?: number | null; sizing?: LineSizing }
+export interface OwnLineType { id: string; name: string; dashes: number[]; description?: string | null; elements?: LineElement[] | null; repeat?: number | null; sizing?: LineSizing }
+/** The longest dash or gap (exclusive), as the engine takes it: 100 mm on paper, 10 m on the model. */
+export const maxDash = (sizing?: LineSizing): number => (sizing === 'model' ? 10000 : 100);
+/** The scale a type sized on the model is previewed at. */
+export const MODEL_PREVIEW_SCALE = 100;
 export interface LineTypesDto { builtin: BuiltinLineType[]; own: OwnLineType[] }
 
 export const MAX_DASH_VALUES = 24;
@@ -58,15 +67,15 @@ export function setPairValue(pairs: [number, number][], at: number, part: 0 | 1,
   return pairs.map((p, i) => (i === at ? (part === 0 ? [value, p[1]] : [p[0], value]) as [number, number] : p));
 }
 
-/** Whether every value is one the engine takes: above 0 and under 100 mm. */
-export const validDashes = (dashes: number[]): boolean =>
-  dashes.length >= 2 && dashes.length <= MAX_DASH_VALUES && dashes.every((d) => Number.isFinite(d) && d > 0 && d < 100);
+/** Whether every value is one the engine takes: above 0 and under 100 mm (under `max` for a type sized on the model). */
+export const validDashes = (dashes: number[], max = 100): boolean =>
+  dashes.length >= 2 && dashes.length <= MAX_DASH_VALUES && dashes.every((d) => Number.isFinite(d) && d > 0 && d < max);
 
 /** Dashes typed as numbers separated by spaces, commas or semicolons (a comma may be the decimal mark when alone); null when they do not read. */
-export function parseDashes(text: string): number[] | null {
+export function parseDashes(text: string, max = 100): number[] | null {
   const parts = text.trim().split(/[\s;]+/).filter(Boolean).flatMap((p) => (/^\d+,\d+$/.test(p) ? [p.replace(',', '.')] : p.split(',').filter(Boolean)));
   const nums = parts.map((p) => Number(p));
-  return nums.length >= 2 && validDashes(nums) ? nums : null;
+  return nums.length >= 2 && validDashes(nums, max) ? nums : null;
 }
 
 export const dashesText = (dashes: number[]): string => dashes.map((d) => String(Math.round(d * 1000) / 1000)).join('  ');
@@ -137,5 +146,5 @@ export function moveElement(list: LineElement[], at: number, dir: -1 | 1): LineE
 export const setElement = (list: LineElement[], at: number, patch: Partial<LineElement>): LineElement[] => list.map((e, i) => (i === at ? { ...e, ...patch } : e));
 
 /** Whether a line type's dashes and elements are ones the engine takes: dashes as before, or none when it has elements. */
-export const validPattern = (dashes: number[], elements: LineElement[] | null | undefined): boolean =>
-  (elements?.length ? dashes.length === 0 : false) || validDashes(dashes);
+export const validPattern = (dashes: number[], elements: LineElement[] | null | undefined, max = 100): boolean =>
+  (elements?.length ? dashes.length === 0 : false) || validDashes(dashes, max);

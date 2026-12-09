@@ -226,11 +226,19 @@ public sealed record LayerGroup(string Id, string Name, bool Visible, bool Locke
 /// takes the line's place (zigzag, wave, batting, waterproofing band), laid by <see cref="LinePatterns"/>; its dashes may then be
 /// none (a solid line, or none at all under a run) and <see cref="Repeat"/> gives the marks' spacing (paper mm) when it has none.
 /// </para>
+/// <para>
+/// <see cref="Sizing"/> (forum topic 372, decision 2371): null (paper, the default) when its dashes and elements are paper
+/// millimetres, the same size printed at any scale as ISO 128 lines are; <see cref="Model"/> when they are millimetres of the
+/// model, so they grow and shrink with the view's scale (a batting as wide as the insulation it shows, as AutoCAD's line types
+/// in model space and Lapin's BATT hatch).
+/// </para>
 /// </summary>
 public sealed record LineTypeDef(string Id, string Name, double[] Dashes, string? Description = null)
 {
+    public const string Model = "model";
     public IReadOnlyList<LineElement>? Elements { get; init; }
     public double? Repeat { get; init; }
+    public string? Sizing { get; init; }
 
     public bool HasElements() => Elements is { Count: > 0 };
 }
@@ -677,23 +685,32 @@ public static class Standards
         if (v["dashes"] is not JsonArray da) { if (elements == null) return null; da = []; }
         var dashes = da.Select(x => Lapin.Model.Json.Number(x) ?? double.NaN).ToArray();
         // A complex line type may have no dashes (solid, or none under a run); one of dashes alone has two at least.
-        if (!(elements != null && dashes.Length == 0) && (dashes.Length < 2 || dashes.Length > 24 || dashes.Any(x => !(x > 0 && x < 100)))) return null;
+        var sizing = SizingOf(v["sizing"]);
+        var most = MaxDash(sizing);
+        if (!(elements != null && dashes.Length == 0) && (dashes.Length < 2 || dashes.Length > 24 || dashes.Any(x => !(x > 0 && x < most)))) return null;
         var repeat = Lapin.Model.Json.Number(v["repeat"]) is { } rp && double.IsFinite(rp) && rp > 0 ? Math.Clamp(rp, 0.5, LineElement.MaxLength) : (double?)null;
         return new(name, name, [.. dashes.Select(x => Math.Round(x, 4))], v["description"] is JsonValue dv && dv.TryGetValue<string>(out var ds) && ds.Trim().Length > 0 ? ds.Trim() : null)
-            { Elements = elements, Repeat = elements != null ? repeat : null };
+            { Elements = elements, Repeat = elements != null ? repeat : null, Sizing = sizing };
     }
 
     /// <summary>A complex line type's elements as given (each read tolerantly, an unreadable one dropped, twelve at most); null when none is left.</summary>
     public static IReadOnlyList<LineElement>? ReadLineElements(JsonNode? n) =>
         n is JsonArray a && a.Select(LineElement.Read).OfType<LineElement>().Take(LineElement.MaxElements).ToList() is { Count: > 0 } list ? list : null;
 
-    /// <summary>A line type as the project keeps it: {id, name, dashes, description?, elements?, repeat?}.</summary>
+    /// <summary>The longest dash or gap a line type takes (exclusive): 100 mm on paper, 10 m on the model.</summary>
+    public static double MaxDash(string? sizing) => sizing == LineTypeDef.Model ? 10_000 : 100;
+
+    /// <summary>A line type's sizing as given: <see cref="LineTypeDef.Model"/>, else null (paper).</summary>
+    public static string? SizingOf(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) && s == LineTypeDef.Model ? LineTypeDef.Model : null;
+
+    /// <summary>A line type as the project keeps it: {id, name, dashes, description?, elements?, repeat?, sizing?}.</summary>
     public static JsonObject LineTypeJson(LineTypeDef l)
     {
         var o = new JsonObject { ["id"] = l.Name, ["name"] = l.Name, ["dashes"] = new JsonArray(l.Dashes.Select(d => (JsonNode)d).ToArray()) };
         if (l.Description != null) o["description"] = l.Description;
         if (l.HasElements()) o["elements"] = new JsonArray([.. l.Elements!.Select(e => (JsonNode)e.ToJson())]);
         if (l.HasElements() && l.Repeat is { } r) o["repeat"] = r;
+        if (l.Sizing == LineTypeDef.Model) o["sizing"] = LineTypeDef.Model;
         return o;
     }
 

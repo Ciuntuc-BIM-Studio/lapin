@@ -29,7 +29,10 @@ project's type of the same name is drawn instead (the narrower wins; a project t
 `Lapin.Drawing.LinePatterns.Lay(path, def, unitsPerMm, font)` lays a type along a polyline: the dashes as solid strokes (so a text
 sits in its gap whatever the renderer), runs and marks as strokes, fills and texts. The path is a **mitred frame**: a point s along
 and y across is mapped through each vertex's mitred normal (lengthened so an offset of a straight piece is the exact mitred
-offset), strokes broken at the path's vertices, so runs turn a polyline's corners and follow an arc's chords (Chords). Used by:
+offset), strokes broken at the path's vertices, so runs turn a polyline's corners and follow an arc's chords (Chords). Along a side
+the frame is square to it; it turns only in a short stretch either side of a corner (the pattern's half width · tan of half the
+turn, at most half the side), so a run's loops and a band's stripes stay square to each side (forum topic 372 post 3, decision
+2370: the corner's normal had been blended over the whole side, shearing them towards each corner). Used by:
 
 - drafted shapes (`Drafts.Marks` → `ViewMark.Patterned`), their own line type or their layer's;
 - elements' lines styled by object styles, Visibility / Graphics, linework, materials' lines (`Pens.Of`: `ResolvedLine.Complex`;
@@ -57,6 +60,13 @@ The model and its JSON (`elements`, `repeat`; `.lapinstandards`, libraries and e
 `LinePatterns`, drafting and element lines, the .lin import and export, the editor (Elements: add, remove, order, fields per
 element; Solid line under the marks; Repeat mm; the engine's preview round a bend), the three built-in types, tests
 (`ComplexLineTypeTests`), the guide (Drafting → Line types, EN and RO) and its scene `line-types-complex`.
+
+## Sizes on paper or on the model (decision 2371)
+
+A type's `sizing` is paper (none, the default: its millimetres printed the same at every scale, as AutoCAD through a layout
+viewport) or `model` (millimetres of the model, growing and shrinking with the view's scale, as AutoCAD's model space and the BATT
+hatch: a batting as wide as its insulation). `Lay(…, scale)` turns a model type's millimetres into drawing units with the view's
+scale; a text's height on paper follows. Pens stay paper widths (ISO 128). A per-line scale (AutoCAD's CELTSCALE) is not built.
 
 ## Stage 2
 

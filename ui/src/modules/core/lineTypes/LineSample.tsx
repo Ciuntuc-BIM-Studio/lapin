@@ -4,14 +4,14 @@
  */
 
 import { useEffect, useState } from 'react';
-import { dashSegments, type LineElement } from './lineTypeModel';
+import { dashSegments, MODEL_PREVIEW_SCALE, type LineElement, type LineSizing } from './lineTypeModel';
 import { previewLineType, type LinePreview } from './lineTypes';
 import { drawingFontFamily, fontSizeOf } from '../../../viewport/drawingText';
 
-export function LineSample({ dashes, elements, repeat, width = 150, scale = 4, stroke = 1.6, corner = false }: {
-  dashes: number[]; elements?: LineElement[] | null; repeat?: number | null; width?: number; scale?: number; stroke?: number; corner?: boolean;
+export function LineSample({ dashes, elements, repeat, sizing, width = 150, scale = 4, stroke = 1.6, corner = false }: {
+  dashes: number[]; elements?: LineElement[] | null; repeat?: number | null; sizing?: LineSizing; width?: number; scale?: number; stroke?: number; corner?: boolean;
 }) {
-  if (elements && elements.length > 0) return <ComplexSample dashes={dashes} elements={elements} repeat={repeat} width={width} scale={scale} stroke={stroke} corner={corner} />;
+  if (elements && elements.length > 0) return <ComplexSample dashes={dashes} elements={elements} repeat={repeat} sizing={sizing ?? null} width={width} scale={scale} stroke={stroke} corner={corner} />;
   const segs = dashes.length >= 2 ? dashSegments(dashes, width / scale) : [[0, width / scale] as [number, number]];
   const d = segs.map(([a, b]) => `M${(a * scale).toFixed(2)} 6H${(b * scale).toFixed(2)}`).join('');
   return (
@@ -21,20 +21,22 @@ export function LineSample({ dashes, elements, repeat, width = 150, scale = 4, s
   );
 }
 
-function ComplexSample({ dashes, elements, repeat, width, scale, stroke, corner }: {
-  dashes: number[]; elements: LineElement[]; repeat?: number | null; width: number; scale: number; stroke: number; corner: boolean;
+function ComplexSample({ dashes, elements, repeat, sizing, width, scale, stroke, corner }: {
+  dashes: number[]; elements: LineElement[]; repeat?: number | null; sizing: LineSizing; width: number; scale: number; stroke: number; corner: boolean;
 }) {
   const [laid, setLaid] = useState<LinePreview | null>(null);
   const length = width / scale - 2;
-  const key = JSON.stringify([dashes, elements, repeat, length, corner]);
+  const key = JSON.stringify([dashes, elements, repeat, sizing, length, corner]);
   useEffect(() => {
     let live = true;
-    void previewLineType({ dashes, elements, repeat }, length, corner).then((r) => { if (live) setLaid(r); });
+    void previewLineType({ dashes, elements, repeat, sizing }, length, corner).then((r) => { if (live) setLaid(r); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   // A straight sample as high as its widest element; one with a bend as high as the bend rises.
-  const across = Math.max(1.5, ...elements.map((e) => (e.size ?? 2) / 2 + Math.abs(e.y ?? 0) + (e.kind === 'text' ? e.size : 0)));
+  // A type sized on the model is laid as at 1:100 (decision 2371): its millimetres a hundredth on paper.
+  const k = sizing === 'model' ? 1 / MODEL_PREVIEW_SCALE : 1;
+  const across = Math.max(1.5, ...elements.map((e) => ((e.size ?? 2) / 2 + Math.abs(e.y ?? 0) + (e.kind === 'text' ? e.size : 0)) * k));
   const height = Math.round(corner ? length * 0.2 * scale + 2 * across * scale + 4 : Math.max(12, 2 * across * scale + 4));
   const ox = scale;
   const oy = corner ? height - across * scale - 2 : height / 2;

@@ -7,7 +7,8 @@ using Lapin.Geometry;
 namespace Lapin.Drawing;
 
 /// <summary>
-/// One element of a complex line type (forum topic 372, decision 1110; docs/plan-complex-line-types.md), all sizes paper mm.
+/// One element of a complex line type (forum topic 372, decision 1110; docs/plan-complex-line-types.md), all sizes in its type's
+/// millimetres: of paper, or of the model when the type is sized on the model (<see cref="LineTypeDef.Sizing"/>, decision 2371).
 /// <para>
 /// Marks, laid once per repeat of the pattern at <see cref="At"/> along it (then <see cref="X"/> along and <see cref="Y"/> to the
 /// left of the line): <c>text</c> (<see cref="Text"/>, <see cref="Size"/> its height, written in the project's drafting font),
@@ -32,7 +33,8 @@ public sealed record LineElement(string Kind, double At = 0, double Size = 2.5, 
     public static readonly string[] Kinds = [.. Marks, .. Runs];
     public static readonly string[] Rotations = ["relative", "upright", "absolute"];
     public const int MaxElements = 12, MaxText = 32;
-    public const double MaxSize = 50, MaxLength = 200, MaxOffset = 100;
+    /// <summary>Sanity limits, wide enough for a type sized on the model (millimetres of the model: a batt 200 mm thick, a cycle of a metre).</summary>
+    public const double MaxSize = 1000, MaxLength = 5000, MaxOffset = 1000;
 
     public bool IsRun() => Runs.Contains(Kind);
 
@@ -127,28 +129,37 @@ public static class LinePatterns
     /// <summary>
     /// A line type laid along <paramref name="path"/> (a polyline in the drawing's units; a closed one repeats its first point at
     /// its end), <paramref name="k"/> drawing units a paper millimetre; <paramref name="font"/> the drafting texts' font.
+    /// <paramref name="scale"/>: the view's scale (its denominator), which a type sized on the model (<see cref="LineTypeDef.Sizing"/>
+    /// "model": its sizes are millimetres of the model, as AutoCAD's line types in model space and the BATT hatch) needs to turn
+    /// them into the drawing's units; a type sized on paper (the default) keeps its sizes on paper whatever the scale.
     /// </summary>
-    public static Laid Lay(IReadOnlyList<Vec2> path, LineTypeDef def, double k, string font = "sans")
+    public static Laid Lay(IReadOnlyList<Vec2> path, LineTypeDef def, double k, string font = "sans", double scale = 0)
     {
         var o = new Laid();
-        var frame = PathFrame.Of(path);
-        if (frame == null || !(k > 0)) return o;
-        var T = frame.Total;
+        if (!(k > 0)) return o;
+        // Drawing units a millimetre of the type's: on paper, or on the model at the view's scale.
+        var u = OnModel(def) && scale > 0 ? k / scale : k;
         var runs = (def.Elements ?? []).Where(e => e.IsRun()).ToList();
         var marks = (def.Elements ?? []).Where(e => !e.IsRun()).ToList();
-        var repeat = RepeatMm(def) * k;
+        var frame = PathFrame.Of(path, runs.Count == 0 ? 0 : runs.Max(r => Math.Abs(r.Y) + r.Size / 2) * u);
+        if (frame == null) return o;
+        var T = frame.Total;
+        var repeat = RepeatMm(def) * u;
 
         // The line itself: a run takes its place; else its dashes as strokes, else the whole path.
         if (runs.Count == 0)
         {
-            if (def.Dashes.Length >= 2 && T / repeat < MaxRepeats) Dashed(frame, def.Dashes, k, o);
+            if (def.Dashes.Length >= 2 && T / repeat < MaxRepeats) Dashed(frame, def.Dashes, u, o);
             else o.Strokes.Add(frame.Stroke([(0, 0), (T, 0)]));
         }
-        foreach (var run in runs) Run(frame, run, k, o);
+        foreach (var run in runs) Run(frame, run, u, o);
         if (marks.Count > 0 && T / repeat < MaxRepeats)
-            foreach (var m in marks) Marks(frame, m, repeat, k, font, o);
+            foreach (var m in marks) Marks(frame, m, repeat, u, u / k, font, o);
         return o;
     }
+
+    /// <summary>Whether a line type's sizes are millimetres of the model (else of paper).</summary>
+    public static bool OnModel(LineTypeDef def) => def.Sizing == LineTypeDef.Model;
 
     static void Dashed(PathFrame f, double[] dashes, double k, Laid o)
     {
@@ -230,7 +241,7 @@ public static class LinePatterns
         }
     }
 
-    static void Marks(PathFrame f, LineElement e, double repeat, double k, string font, Laid o)
+    static void Marks(PathFrame f, LineElement e, double repeat, double k, double paper, string font, Laid o)
     {
         var T = f.Total;
         var eps = 1e-9 * Math.Max(1, T);
@@ -253,7 +264,7 @@ public static class LinePatterns
                 case "text":
                 {
                     // As AutoCAD lays a text: its start and baseline at the point; turned over on its own footprint when it would read upside down.
-                    var t = new PenText(origin, e.Text ?? "", e.Size, Turning.Normalize(deg), "start", "bottom", Font: font);
+                    var t = new PenText(origin, e.Text ?? "", e.Size * paper, Turning.Normalize(deg), "start", "bottom", Font: font);
                     if (e.Rotate != "absolute" && !Turning.Readable(deg))
                         t = t with { At = origin + v * (e.Size * k), Angle = Turning.Normalize(deg + 180), Anchor = "end" };
                     o.Texts.Add(t);
@@ -325,24 +336,27 @@ public static class LinePatterns
     /// pen's segments then the laid strokes, its texts the laid ones; what is filled goes to <paramref name="fills"/> (a pen of
     /// the line's colour). <paramref name="k"/>: drawing units a paper millimetre.
     /// </summary>
-    public static void LayPen(Pen pen, LineTypeDef def, double k, Func<Pen> fills, string font = "sans")
+    public static void LayPen(Pen pen, LineTypeDef def, double k, Func<Pen> fills, string font = "sans", double scale = 0)
     {
         var lines = Chain(pen.Segments, Math.Max(1e-9, k * 1e-4));
         pen.Segments.Clear();
         Pen? fill = null;
         foreach (var line in lines)
         {
-            var laid = Lay(line, def, k, font);
+            var laid = Lay(line, def, k, font, scale);
             foreach (var s in laid.Strokes) for (var i = 0; i + 1 < s.Count; i++) pen.Segments.Add((s[i], s[i + 1]));
             pen.Texts.AddRange(laid.Texts);
             if (laid.Fills.Count > 0) (fill ??= fills()).Loops.AddRange(laid.Fills);
         }
     }
 
-    /// <summary>A line type laid along a straight line of <paramref name="length"/> paper mm (or along <paramref name="path"/>, paper mm) for a preview: {segments, fills, texts}, y up.</summary>
-    public static JsonObject Preview(LineTypeDef def, double length, IReadOnlyList<Vec2>? path = null, string font = "sans")
+    /// <summary>
+    /// A line type laid along a straight line of <paramref name="length"/> paper mm (or along <paramref name="path"/>, paper mm) for
+    /// a preview: {segments, fills, texts}, y up; one sized on the model as at 1:<paramref name="scale"/>.
+    /// </summary>
+    public static JsonObject Preview(LineTypeDef def, double length, IReadOnlyList<Vec2>? path = null, string font = "sans", double scale = 100)
     {
-        var laid = Lay(path ?? [new Vec2(0, 0), new Vec2(length, 0)], def, 1, font);
+        var laid = Lay(path ?? [new Vec2(0, 0), new Vec2(length, 0)], def, 1, font, scale);
         static JsonNode R(double v) => Math.Round(v, 3);
         return new JsonObject
         {
@@ -353,48 +367,85 @@ public static class LinePatterns
     }
 
     /// <summary>
-    /// A path as a frame to lay a pattern in: its length (s), and each point s along it and y to its left mapped through the
-    /// path's mitred normals (each vertex's the bisector, lengthened so an offset line meets its neighbour at the corner), so an
-    /// offset of a straight piece is exactly the mitred offset line and a run turns corners without breaking.
+    /// A path as a frame to lay a pattern in: its length (s), and each point s along it and y to its left. Along a side the frame
+    /// is square to it (the side's own normal); at each corner it turns in a short stretch either side of the vertex, its normal
+    /// blended from the side's to the corner's mitred one (the bisector, lengthened so an offset line meets its neighbour at the
+    /// corner), so an offset of a straight piece is exactly the mitred offset line and a run turns corners without breaking.
+    /// The stretch is as long as the mitre moves the pattern's widest point along the side (<c>width</c>·tan of half the turn),
+    /// so on the inside of a corner the pattern fans about the corner and on the outside it opens out, never folding back; it is
+    /// held to half of each side (an arc's short chords). Before forum topic 372's third post the blend ran over the whole of
+    /// each side, which sheared a run's loops and a band's stripes more and more towards each corner.
     /// </summary>
     sealed class PathFrame
     {
         readonly List<Vec2> _p;
         readonly double[] _s;
-        readonly Vec2[] _m;
+        // The frame's knots: between two of them the point and the normal both go linearly with s.
+        readonly double[] _ks;
+        readonly Vec2[] _kp, _km;
         public double Total { get; }
         public bool Closed { get; }
 
-        PathFrame(List<Vec2> p, bool closed)
+        PathFrame(List<Vec2> p, bool closed, double width)
         {
             _p = p;
             Closed = closed;
             _s = new double[p.Count];
             for (var i = 1; i < p.Count; i++) _s[i] = _s[i - 1] + (p[i] - p[i - 1]).Length;
             Total = _s[^1];
-            _m = new Vec2[p.Count];
-            Vec2 N(int seg) => (p[seg + 1] - p[seg]).Normalized().Perp;
+            var m = new Vec2[p.Count];
+            var turn = new double[p.Count];
+            Vec2 D(int seg) => (p[seg + 1] - p[seg]).Normalized();
+            Vec2 N(int seg) => D(seg).Perp;
             for (var i = 0; i < p.Count; i++)
             {
                 var (before, after) = (i > 0 ? i - 1 : closed ? p.Count - 2 : -1, i < p.Count - 1 ? i : closed ? 0 : -1);
-                if (before < 0) { _m[i] = N(after); continue; }
-                if (after < 0) { _m[i] = N(before); continue; }
+                if (before < 0) { m[i] = N(after); continue; }
+                if (after < 0) { m[i] = N(before); continue; }
                 var (n1, n2) = (N(before), N(after));
                 var bis = (n1 + n2).Normalized();
                 var cos = Vec2.Dot(bis, n1);
                 // A corner sharper than about 150° keeps a mitre four times the offset, no more.
-                _m[i] = (n1 + n2).Length < 1e-9 ? n1 : bis * (1 / Math.Max(0.25, cos));
+                m[i] = (n1 + n2).Length < 1e-9 ? n1 : bis * (1 / Math.Max(0.25, cos));
+                // How far along each side the mitre moves a point one unit across (tan of half the turn).
+                turn[i] = Math.Max(Math.Abs(Vec2.Dot(m[i] - n1, D(before))), Math.Abs(Vec2.Dot(m[i] - n2, D(after))));
             }
+            // Each corner's stretch, held to half of each side it touches.
+            var half = new double[p.Count];
+            for (var i = 0; i < p.Count; i++)
+            {
+                if (!(turn[i] > 0) || !(width > 0)) continue;
+                var lb = i > 0 ? _s[i] - _s[i - 1] : closed ? Total - _s[^2] : 0;
+                var la = i < p.Count - 1 ? _s[i + 1] - _s[i] : closed ? _s[1] : 0;
+                half[i] = Math.Min(width * turn[i], Math.Min(lb, la) / 2);
+            }
+            if (closed) { var h = Math.Max(half[0], half[^1]); half[0] = half[^1] = h; }
+            var ks = new List<double>(); var kp = new List<Vec2>(); var km = new List<Vec2>();
+            void Knot(double s, Vec2 at, Vec2 normal)
+            {
+                if (ks.Count > 0 && s - ks[^1] < 1e-12 && (at - kp[^1]).Length < 1e-12 && (normal - km[^1]).Length < 1e-12) return;
+                ks.Add(s); kp.Add(at); km.Add(normal);
+            }
+            for (var j = 0; j + 1 < p.Count; j++)
+            {
+                var (d, n, len) = (D(j), N(j), _s[j + 1] - _s[j]);
+                Knot(_s[j], p[j], m[j]);
+                if (half[j] > 1e-12) Knot(_s[j] + half[j], p[j] + d * half[j], n);
+                if (half[j + 1] > 1e-12) Knot(_s[j + 1] - half[j + 1], p[j + 1] - d * half[j + 1], n);
+                Knot(_s[j + 1], p[j + 1], m[j + 1]);
+            }
+            (_ks, _kp, _km) = ([.. ks], [.. kp], [.. km]);
         }
 
-        public static PathFrame? Of(IReadOnlyList<Vec2> path)
+        /// <summary>A path's frame; <paramref name="width"/> the farthest the pattern goes from it (drawing units), which sets how long each corner's turn is.</summary>
+        public static PathFrame? Of(IReadOnlyList<Vec2> path, double width = 0)
         {
             var p = new List<Vec2>(path.Count);
             foreach (var q in path) if (p.Count == 0 || (q - p[^1]).Length > 1e-12) p.Add(q);
             if (p.Count < 2) return null;
             var closed = p.Count > 3 && (p[0] - p[^1]).Length < 1e-9;
             if (closed) p[^1] = p[0];
-            return new PathFrame(p, closed);
+            return new PathFrame(p, closed, width);
         }
 
         int Segment(double s)
@@ -404,15 +455,22 @@ public static class LinePatterns
             return Math.Clamp(i, 0, _p.Count - 2);
         }
 
+        int Knot(double s)
+        {
+            var i = Array.BinarySearch(_ks, s);
+            if (i < 0) i = ~i - 1;
+            return Math.Clamp(i, 0, _ks.Length - 2);
+        }
+
         /// <summary>The point <paramref name="s"/> along and <paramref name="y"/> to the left.</summary>
         public Vec2 Map(double s, double y)
         {
-            var j = Segment(s);
-            var len = _s[j + 1] - _s[j];
-            var u = len > 0 ? Math.Clamp((s - _s[j]) / len, 0, 1) : 0;
-            var p = _p[j] + (_p[j + 1] - _p[j]) * u;
+            var j = Knot(s);
+            var len = _ks[j + 1] - _ks[j];
+            var u = len > 0 ? Math.Clamp((s - _ks[j]) / len, 0, 1) : 0;
+            var p = _kp[j] + (_kp[j + 1] - _kp[j]) * u;
             if (y == 0) return p;
-            var m = _m[j] + (_m[j + 1] - _m[j]) * u;
+            var m = _km[j] + (_km[j + 1] - _km[j]) * u;
             return p + m * y;
         }
 
@@ -425,7 +483,8 @@ public static class LinePatterns
 
         /// <summary>
         /// A stroke given along the path (s, y) as a polyline in the drawing: broken at each of the path's corners it passes
-        /// (so it turns with the path), a piece across a mitred stretch cut finer (the frame is not straight there).
+        /// (so it turns with the path) and, off the path, at each knot of the frame, a piece across a corner's turn cut finer
+        /// (the frame is not straight there).
         /// </summary>
         public List<Vec2> Stroke(IReadOnlyList<(double S, double Y)> pts)
         {
@@ -439,14 +498,18 @@ public static class LinePatterns
                 {
                     var (lo, hi) = a.S < b.S ? (a.S, b.S) : (b.S, a.S);
                     var breaks = new List<double>();
-                    for (var v = 1; v < _s.Length - 1; v++) if (_s[v] > lo + 1e-12 && _s[v] < hi - 1e-12) breaks.Add(_s[v]);
+                    for (var v = 1; v < _ks.Length - 1; v++) if (_ks[v] > lo + 1e-12 && _ks[v] < hi - 1e-12) breaks.Add(_ks[v]);
                     // A piece over a stretch whose two ends' normals differ bends there: a few points more.
-                    var (ja, jb) = (Segment(lo), Segment(hi));
-                    for (var j = ja; j <= jb; j++)
+                    if (a.Y != b.Y)
                     {
-                        if ((_m[j] - _m[j + 1]).Length < 1e-9) continue;
-                        var (s0, s1) = (Math.Max(lo, _s[j]), Math.Min(hi, _s[j + 1]));
-                        for (var q = 1; q < 4; q++) breaks.Add(s0 + (s1 - s0) * q / 4);
+                        var (ja, jb) = (Knot(lo), Knot(hi));
+                        for (var j = ja; j <= jb; j++)
+                        {
+                            if ((_km[j] - _km[j + 1]).Length < 1e-9) continue;
+                            var (s0, s1) = (Math.Max(lo, _ks[j]), Math.Min(hi, _ks[j + 1]));
+                            if (!(s1 > s0)) continue;
+                            for (var q = 1; q < 4; q++) breaks.Add(s0 + (s1 - s0) * q / 4);
+                        }
                     }
                     breaks.Sort();
                     if (a.S > b.S) breaks.Reverse();

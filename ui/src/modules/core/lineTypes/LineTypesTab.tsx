@@ -21,8 +21,8 @@ import { FirmFolderFiles } from '../FirmFolderFiles';
 import { exportLin, importLin, readLin, removeLineType, setLineType, useLineTypes } from './lineTypes';
 import {
   addPair, dashesText, defaultLineChoices, ELEMENT_LABELS, fromPairs, hasRun, isRun, lineConflicts, MARK_KINDS, MAX_ELEMENTS, moveElement, newElement,
-  parseDashes, removePair, RUN_KINDS, setElement, setPairValue, toPairs, validDashes, validPattern,
-  type LineElement, type OwnLineType, type ReadLineType,
+  maxDash, parseDashes, removePair, RUN_KINDS, setElement, setPairValue, toPairs, validDashes, validPattern,
+  type LineElement, type LineSizing, type OwnLineType, type ReadLineType,
 } from './lineTypeModel';
 
 interface Reading { text: string; units: 'mm' | 'in'; types: ReadLineType[]; skipped: string[]; chosen: Record<string, boolean>; choices: Record<string, string> }
@@ -43,13 +43,13 @@ export function LineTypesTab() {
   const taken = [...builtin.map((b) => b.name), 'continuous', 'solid', ...own.map((o) => o.name)];
   const current: Current | null = (() => {
     const o = own.find((x) => x.name === selected);
-    if (o) return { name: o.name, dashes: o.dashes, elements: o.elements ?? null, repeat: o.repeat ?? null, own: o };
+    if (o) return { name: o.name, dashes: o.dashes, elements: o.elements ?? null, repeat: o.repeat ?? null, sizing: o.sizing ?? null, own: o };
     const b = builtin.find((x) => x.name === selected);
-    return b ? { name: b.name, dashes: b.dashes, elements: b.elements ?? null, repeat: b.repeat ?? null, own: null } : null;
+    return b ? { name: b.name, dashes: b.dashes, elements: b.elements ?? null, repeat: b.repeat ?? null, sizing: b.sizing ?? null, own: null } : null;
   })();
 
-  const make = async (name: string, dashes: number[], description?: string, elements?: LineElement[] | null, repeat?: number | null) => {
-    const r = await setLineType({ name, dashes, ...(description ? { description } : {}), ...(elements?.length ? { elements, repeat: repeat ?? null } : {}) });
+  const make = async (name: string, dashes: number[], description?: string, elements?: LineElement[] | null, repeat?: number | null, sizing?: LineSizing) => {
+    const r = await setLineType({ name, dashes, ...(description ? { description } : {}), ...(elements?.length ? { elements, repeat: repeat ?? null } : {}), ...(sizing ? { sizing } : {}) });
     if (r) setSelected(r.name);
   };
 
@@ -142,7 +142,7 @@ export function LineTypesTab() {
           <ul className="doc-templates lt-list">
             {own.map((o) => (
               <li key={o.id} className={o.name === selected ? 'active' : undefined}>
-                <button type="button" data-lt={o.name} onClick={() => setSelected(o.name)}><strong data-no-i18n>{o.name}</strong><LineSample dashes={o.dashes} elements={o.elements} repeat={o.repeat} width={120} /></button>
+                <button type="button" data-lt={o.name} onClick={() => setSelected(o.name)}><strong data-no-i18n>{o.name}</strong><LineSample dashes={o.dashes} elements={o.elements} repeat={o.repeat} sizing={o.sizing} width={120} /></button>
               </li>
             ))}
           </ul>
@@ -151,7 +151,7 @@ export function LineTypesTab() {
             <li><span className="small"><span>continuous</span></span></li>
             {builtin.map((b) => (
               <li key={b.name} className={b.name === selected ? 'active' : undefined}>
-                <button type="button" data-lt={b.name} onClick={() => setSelected(b.name)}><strong data-no-i18n>{b.name}</strong>{b.description && <span className="muted small">{b.description}</span>}<LineSample dashes={b.dashes} elements={b.elements} repeat={b.repeat} width={120} /></button>
+                <button type="button" data-lt={b.name} onClick={() => setSelected(b.name)}><strong data-no-i18n>{b.name}</strong>{b.description && <span className="muted small">{b.description}</span>}<LineSample dashes={b.dashes} elements={b.elements} repeat={b.repeat} sizing={b.sizing} width={120} /></button>
               </li>
             ))}
           </ul>
@@ -160,14 +160,14 @@ export function LineTypesTab() {
         </div>
         <div className="grow">
           {!current ? <p className="muted">Choose a line type, or make one. Layers, grid axes, object styles and linework take it by its name.</p>
-            : <LineTypeEditor key={current.name} cur={current} taken={taken} onSelect={setSelected} onCopy={(name, c) => void make(name, c.dashes, undefined, c.elements, c.repeat)} />}
+            : <LineTypeEditor key={current.name} cur={current} taken={taken} onSelect={setSelected} onCopy={(name, c) => void make(name, c.dashes, undefined, c.elements, c.repeat, c.sizing)} />}
         </div>
       </div>
     </div>
   );
 }
 
-interface Current { name: string; dashes: number[]; elements: LineElement[] | null; repeat: number | null; own: OwnLineType | null }
+interface Current { name: string; dashes: number[]; elements: LineElement[] | null; repeat: number | null; sizing: LineSizing; own: OwnLineType | null }
 
 function LineTypeEditor({ cur, taken, onSelect, onCopy }: {
   cur: Current; taken: string[]; onSelect: (name: string | null) => void; onCopy: (name: string, cur: Current) => void;
@@ -180,12 +180,15 @@ function LineTypeEditor({ cur, taken, onSelect, onCopy }: {
   // A complex type may have no dashes: a solid line under its marks, or none under a run (decision 1110).
   const solid = elements.length > 0 && cur.dashes.length === 0;
   const dashes = solid ? [] : fromPairs(pairs);
-  const valid = validPattern(dashes, elements);
-  const commit = (next: [number, number][]) => { setPairs(next); if (o && validDashes(fromPairs(next))) void setLineType({ name: o.name, dashes: fromPairs(next) }); };
+  // Sized on the model (forum topic 372, decision 2371): its millimetres grow and shrink with the view's scale.
+  const model = cur.sizing === 'model' && elements.length > 0;
+  const most = maxDash(model ? 'model' : null);
+  const valid = validPattern(dashes, elements, most);
+  const commit = (next: [number, number][]) => { setPairs(next); if (o && validDashes(fromPairs(next), most)) void setLineType({ name: o.name, dashes: fromPairs(next) }); };
   const commitElements = (next: LineElement[]) => {
     if (!o) return;
     // The last element gone: dashes again, the ones shown (or Lapin's dashed).
-    const back = next.length === 0 && cur.dashes.length === 0 ? (validDashes(fromPairs(pairs)) ? fromPairs(pairs) : [3, 1.5]) : undefined;
+    const back = next.length === 0 && cur.dashes.length === 0 ? (validDashes(fromPairs(pairs), most) ? fromPairs(pairs) : [3, 1.5]) : undefined;
     void setLineType({ name: o.name, elements: next, ...(back ? { dashes: back } : {}) });
   };
   return (
@@ -202,11 +205,25 @@ function LineTypeEditor({ cur, taken, onSelect, onCopy }: {
             onBlur={(e) => { const v = e.target.value.trim(); if (v !== (o.description ?? '')) void setLineType({ name: o.name, description: v }); }} />
         </label>
       )}
-      <div className="lt-preview"><LineSample dashes={valid ? dashes : []} elements={elements} repeat={cur.repeat} width={300} scale={6} stroke={2} corner={elements.length > 0} /></div>
+      <div className="lt-preview"><LineSample dashes={valid ? dashes : []} elements={elements} repeat={cur.repeat} sizing={model ? 'model' : null} width={300} scale={6} stroke={2} corner={elements.length > 0} /></div>
+      {elements.length > 0 && (
+        <>
+          <label className="field-line"><span className="eyebrow">Sizes</span>
+            <select data-field="lt-sizing" disabled={!o} value={model ? 'model' : 'paper'}
+              onChange={(e) => o && void setLineType({ name: o.name, sizing: e.target.value === 'model' ? 'model' : 'paper' })}>
+              <option value="paper">On paper</option>
+              <option value="model">On the model</option>
+            </select>
+          </label>
+          <p className="muted small">{model
+            ? "On the model: millimetres of the model, so the pattern grows and shrinks with the view's scale (a batting as wide as its insulation). The preview shows it at 1:100."
+            : 'On paper: printed the same size at every scale, as pens are.'}</p>
+        </>
+      )}
       {elements.length > 0 && (
         <label className="small">
           <input type="checkbox" disabled={!o || hasRun(elements)} checked={solid} data-field="lt-solid"
-            onChange={(e) => o && void setLineType({ name: o.name, dashes: e.target.checked ? [] : (validDashes(fromPairs(pairs)) ? fromPairs(pairs) : [6, 2]) })} />
+            onChange={(e) => o && void setLineType({ name: o.name, dashes: e.target.checked ? [] : (validDashes(fromPairs(pairs), most) ? fromPairs(pairs) : [6, 2]) })} />
           {' '}Solid line under the marks
         </label>
       )}
@@ -233,16 +250,16 @@ function LineTypeEditor({ cur, taken, onSelect, onCopy }: {
           ))}
         </tbody>
       </table>}
-      {!valid && <p className="error-text small">Each dash and gap is above 0 and under 100 mm.</p>}
+      {!valid && <p className="error-text small">{model ? 'Each dash and gap is above 0 and under 10000 mm.' : 'Each dash and gap is above 0 and under 100 mm.'}</p>}
       {o && !solid && (
         <div className="row">
           <button type="button" className="btn small" data-field="lt-add-pair" onClick={() => commit(addPair(pairs))}><Plus size={12} />Dash and gap</button>
           <input placeholder="Or type them: 6 2 1 2" value={text} aria-label="Dashes and gaps" data-field="lt-dashes-text" onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { const d = parseDashes(text); if (d) { commit(toPairs(d)); setText(''); } else notify('Dashes and gaps are numbers in mm, above 0 and under 100.'); } }} />
+            onKeyDown={(e) => { if (e.key === 'Enter') { const d = parseDashes(text, most); if (d) { commit(toPairs(d)); setText(''); } else notify(model ? 'Dashes and gaps are numbers in mm, above 0 and under 10000.' : 'Dashes and gaps are numbers in mm, above 0 and under 100.'); } }} />
         </div>
       )}
-      {!solid && <p className="muted small">Paper millimetres, a dash then its gap, repeated along the line: <span data-no-i18n>{dashesText(dashes)}</span></p>}
-      <ElementsEditor elements={elements} dashes={dashes} editable={!!o} onChange={commitElements} />
+      {!solid && <p className="muted small">{model ? 'Millimetres of the model, a dash then its gap, repeated along the line:' : 'Paper millimetres, a dash then its gap, repeated along the line:'} <span data-no-i18n>{dashesText(dashes)}</span></p>}
+      <ElementsEditor elements={elements} dashes={dashes} editable={!!o} model={model} onChange={commitElements} />
       <div className="row">
         <button type="button" className="btn" data-field="lt-duplicate" title="A copy of this type in the project, to change" onClick={() => onCopy(freeName(`${cur.name} copy`, taken), cur)}><Copy size={13} />Duplicate</button>
         {o && <button type="button" className="btn danger" data-field="lt-remove" title="What names it draws continuous" onClick={() => void removeLineType(o.name).then(() => onSelect(null))}><Trash2 size={13} />Remove</button>}
@@ -263,13 +280,15 @@ function NumCell({ value, onSet, disabled, field, title }: { value: number | nul
  * A line type's elements (decision 1110), in order: a text or a mark laid at its place along each repeat, a run along the whole
  * line; each with its size, offsets and turn. Lapin's own types are shown, not edited (Duplicate makes one of the project's).
  */
-function ElementsEditor({ elements, dashes, editable, onChange }: { elements: LineElement[]; dashes: number[]; editable: boolean; onChange: (next: LineElement[]) => void }) {
+function ElementsEditor({ elements, dashes, editable, model, onChange }: { elements: LineElement[]; dashes: number[]; editable: boolean; model: boolean; onChange: (next: LineElement[]) => void }) {
   if (!editable && elements.length === 0) return null;
   const set = (i: number, patch: Partial<LineElement>) => onChange(setElement(elements, i, patch));
   return (
     <div className="lt-elements" data-testid="line-type-elements">
       <h4 className="eyebrow">Elements</h4>
-      <p className="muted small">Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.</p>
+      <p className="muted small">{model
+        ? "Texts, marks and runs along the line, in millimetres of the model. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length."
+        : "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length."}</p>
       {elements.length > 0 && (
         <table className="layer-table lt-element-rows">
           <thead><tr><th>Kind</th><th>Text</th><th>Place mm</th><th>Size mm</th><th>Length mm</th><th>Along</th><th>Across</th><th>Rotation</th><th /><th>Fill</th><th /></tr></thead>
