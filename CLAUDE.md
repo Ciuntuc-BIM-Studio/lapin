@@ -75,6 +75,7 @@ Subagents default to Sonnet. Every code change in `engine/`, geometry, licence a
 - One rule for every curve: `Lapin.Geometry/Chords`. Coarser copies are for the screen only; the model, drawings, exports, quantities and picking use the parts themselves.
 - Drawings are made by the engine, so sheets and the PDF print what the view shows. One resolver decides what a view shows (`VisibilityGraphics`) for drawings, sheets, 3D and mesh exports.
 - A configurator's preview is the engine's, built by the same code as the element.
+- Large models stay smooth: a new element kind must merge in the 3D view (`mergeable`, or a `MergeWhy` reason), be instanced when it repeats, and never search every element for each element (use `NearReads`/`PlaceReads` or a per-storey `RevisionCache`); `pnpm perf:guard` must pass before a change that touches the 3D view or element builds (docs/plan-instancing.md).
 - GlobalIds stay stable: what is rebuilt or regenerated keeps its ids.
 - What can be worked out is derived on every ask, not stored (the critical path, a task's elements, the estimate).
 - A project saved by an older build is brought up to date by an `IProjectUpgrade` when it opens.

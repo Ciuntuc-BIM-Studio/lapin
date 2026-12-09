@@ -643,3 +643,90 @@ What the profile found, in order:
 Left: Diagram, Medium and Realistic still spend 50–65 ms a frame on the main thread with under 3,200 draws (not profiled
 yet; their extra passes are the likely cost); `held` itself costs ~2 ms a frame over 16,000 elements; the
 engine's memory after opening.
+
+## What was left of the tower, and large models in general (forum topic 391, decisions 2343–2348, 09.12.2026)
+
+Profiled on Alex's file again (`perf-3d-view.mjs --project 28F.lapin --gpu --profile --profile-out f.cpuprofile`, summed by
+`scripts/perf-profile.mjs`; M1 Max, Metal, 998 × 811 canvas, Release engine; median of 40 turning frames, effects while moving
+off so every frame is the full picture):
+
+| Display, style | draws main → now | frame CPU ms main → now | fps main → now |
+|---|---|---|---|
+| Drawing, Edges | 1,044 → 986 | 13.8 → 11.5 | 60 → 60 |
+| Drawing, Shaded | 945 → 916 | 13.7 → 11.4 | 60 → 60 |
+| Diagram, Edges | 1,737 → 1,650 | 49.5 → 17.0 | 29.9 → 60 |
+| Medium, Edges | 1,976 → 1,889 | 51.2 → 16.7 | 30.0 → 60 |
+| Medium, Shaded | 1,877 → 1,819 | 56.5 → 16.6 | 29.7 → 60 |
+| Realistic, Edges | 4,010 → 3,012 | 97.0 → 22.4 | 12.7 → 59.7 |
+| Realistic, Edges, effects while moving Automatic | 4,010 → 2,109 | 97.0 → 17.4 | 12.7 → 60 |
+
+"main" is origin/main at d344e9ef9 measured the same day (its Realistic is slower than decision 2270's table: the churn of
+point 2 below happens about once a second). The new interface with main's engine (the same picture, rooms shown) gives Diagram
+14.8, Medium 18.3, Realistic 22.8 ms. With this branch's engine the 1,558 rooms are hidden in 3D, as the view's Visibility/
+Graphics says (`view.looks3d` answers `hidden` for them on both engines): main's interface did not apply it on this file, the
+engine being busy opening it for 30 s when the looks were asked; ~60 fewer draws come from that.
+
+What the profile found, in order:
+
+1. **The occlusion pass walked the whole scene twice a frame** (decision 2343). GTAOPass hides lines and points before it draws
+   the normals by `scene.traverse`, and Lapin's wrapper walked the scene again for see-through meshes: 60,000 objects, 27 ms of
+   every frame in Diagram, Medium and Realistic, though the merged elements' own objects are not drawn. It now walks only what
+   is drawn (`render3d.ts hideFromOcclusion`, a hidden subtree passed by).
+2. **The merged elements were hidden and shown again for every pass, and their states compared inside a pass**
+   (decision 2343). `MergedLayer.before/after` ran on each `scene.onBeforeRender` (the picture, the occlusion's normals, the
+   probes), and its once-a-second comparison of every element's state sometimes ran inside the occlusion's pass, which had hidden
+   every line set: every element with edges seemed changed, ~13,000 left their batches each second, were drawn and uploaded
+   alone (83,600 buffer uploads in 30 frames in Realistic) and merged again 0.8 s later. `MergedLayer.begin/end` now open one
+   round for the whole frame (Viewport3D's `drawScene`); the passes inside it change nothing. The matrices are worked out once
+   for all the passes (`Realism.render`), not in each pass's render.
+3. What is left a frame (Medium, ~17 ms): three's own submission of ~1,900 draws and the WebGL calls behind them (`(program)`
+   and `renderObjects`, ~11 ms), the held matrices' check over 16,000 elements (~4 ms), the merged layer's round (~1–2 ms).
+   JavaScript of Lapin's is no longer where the time goes, so a Rust/WebAssembly batcher or culler would save ~1–2 ms: what
+   would help next is fewer draws (instancing the repeated furniture types, decision 1206's stage 2), not faster code.
+
+**The engine's memory** (decision 2345). `dotnet-dump analyze` of the engine after opening the file (2.49 GB live) found
+1.67 GB in `HashSet<string>` entry arrays and 0.46 GB in their buckets: the builds' read sets. A room's build reads its storey's
+free space (`RoomBounds`, worked out once per storey and revision), and `RevisionCache` copied the free space's 20,000 reads
+(every wall of the model, with its layers and joins) into each of the 1,558 rooms, and the session indexed each again by key:
+35 million reads. A value many builds read is now one shared set (`ReadGroup`): `RevisionCache` and the cutters' lists give a
+build the group, the session indexes a group's keys once and its readers by the group (`Session.ReadersOf`), an edit touching a
+key builds every reader again as before, an undo still finds the earlier builds (a group's stamp worked out once per revision:
+stamping each room's copy had been a third of opening). The rooms also went over all 2,423 separation lines of the project for
+their storey's (`RoomDividers.Pieces`), now once per storey and revision (decision 2346). Opening the file, headless
+(`Lapin.Host --run`): 30–37 s → 10–12 s, heap 3.1 GB → 0.95 GB, working set 4.2–4.5 GB → 2.35 GB; reads 35.4 M → 2.3 M own and
+0.9 M shared. Collector settings were measured and left as they are: the workstation collector halves what is committed
+(1.06 GB) but opens 30 % slower; `GCConserveMemory=5`, DATAS off and 4 heaps changed nothing worth its cost here; the idle trim
+(decision 1206) gives the rest back once the engine rests.
+
+### Large models: what every new element kind must do (decision 2348)
+
+- **Merge.** Its objects pass `mergeable()` (plain meshes and line sets, one material each, no hook of its own); one that cannot
+  says why (`MergeWhy`), and that reason shows in Help → About, in `perf-3d-view.mjs` (`▸ unmerged`) and in the scale guard,
+  which fails when more than 2 % of the drawn elements draw alone.
+- **Instance when repeated.** Many copies of one body (a type's furniture, a library part) come as instances of a shared body
+  (`StoredBodies`, drawn by `instancing.ts`), not as as many meshes.
+- **No search over every element per element.** A build that asks about others asks the store by place (`NearReads`,
+  `PlaceReads`), by storey through a value shared per storey and revision (`RevisionCache`, whose reads are a `ReadGroup`), or
+  by its host; never `OfClass(...)` filtered element by element inside another element's build (the gates' hosts, the rooms'
+  separation lines). The scale guard holds the most a build reads of its own and the open time.
+- **Covered by the scale guard.** A kind that matters on a large model goes into `scripts/stress-tower.mjs`, so the guard
+  measures it.
+
+### The scale guard (decision 2348)
+
+`pnpm perf:guard` (`scripts/perf-guard.mjs`): builds the engine (Release), builds the stress tower once
+(`stress-tower.mjs --stress`, cached in `build/perf-guard/` under a hash of the generator), opens it in the engine without a
+window (time, heap, the most one build reads, `session.memory`), then turns it in one page in each display
+(`perf-3d-view.mjs --displays`) and holds every measure to `scripts/perf-budgets.json`; exit 1 when one is over. A few minutes a
+run. `--break-merge` turns merging off: the guard must then fail (its own check). Budgets were measured on an M1 Max with
+headroom; draws, triangles and the shares do not depend on the machine, the times do (`PERF_GUARD_TIME_SCALE=2` on a slower
+one). Raise a budget only on purpose: the commit says why the model needs more and what was measured.
+
+### Effects while moving (decision 2347)
+
+The resolution while moving (decision 1229) helps a view held back by its pixels; a large model's is held back by what the page
+submits each frame. View → Display quality → *Effects while moving*, **Automatic** by default: a second controller
+(`dynamicResolution.ts`, `EFFECTS_TUNING`), fed with the main thread's time of each moving frame, steps through
+`MOVING_EFFECTS`: the occlusion pass off, then the glow off and far small elements left out as at Fast. The frame drawn once the
+camera stops has every effect, so a still view is the same picture as with the setting **Off** (the render guard's moved case
+forces the last step and checks it).

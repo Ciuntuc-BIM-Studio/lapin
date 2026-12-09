@@ -11,7 +11,7 @@ namespace Lapin.Host;
 /// runs a commit's clash tests this way, with the same modules and the same code as the desktop; tools and tests make projects
 /// with it. Nothing is written but what the job asks for (<c>saveAs</c>): no recovery journal, no copy of the project, no port.
 /// <code>
-/// {"open": "/path/project.lapin" | null, "steps": [{"method": "doc.execute"|"doc.query"|"session.info"|"session.catalogue", "params": {…}}],
+/// {"open": "/path/project.lapin" | null, "steps": [{"method": "doc.execute"|"doc.query"|"session.info"|"session.memory"|"session.catalogue", "params": {…}}],
 ///  "saveAs": "/path/new.lapin"?}
 /// </code>
 /// A step's params may take an earlier step's answer: <c>{"$step": 0, "path": "id"}</c> anywhere in them is replaced by step 0's
@@ -26,7 +26,7 @@ namespace Lapin.Host;
 public static class HeadlessRun
 {
     /// <summary>The methods a step may call: the model's queries and commands, and what the engine is. Never a file, a port or the history.</summary>
-    public static readonly string[] Methods = ["doc.query", "doc.execute", "session.info", "session.catalogue"];
+    public static readonly string[] Methods = ["doc.query", "doc.execute", "session.info", "session.memory", "session.catalogue"];
 
     /// <summary>Who a job's steps run as: a guest editor, so the dispatcher's guest rules apply on top (no host file named, no script, no network).</summary>
     public static readonly Caller Runner = new("headless", "editor");

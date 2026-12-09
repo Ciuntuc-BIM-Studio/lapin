@@ -44,6 +44,33 @@ export interface SystemInfo {
   setByLapin?: string[];
 }
 
+/**
+ * What the engine holds in memory (the engine's session.memory, decision 2345): its collector's heap, what it committed, the
+ * process's working set, and its builds' share. Bytes.
+ */
+export interface EngineMemory {
+  heapBytes: number;
+  committedBytes: number;
+  workingSetBytes: number;
+  collector: string;
+  cores: number;
+  builds: number;
+  buildBytes: number;
+  reads: number;
+  sharedReads: number;
+  sharedGroups: number;
+}
+
+/** The 3D view's drawing now (MergedLayer.stats, decision 2344): elements merged, drawn alone and why, batches, a frame's time. */
+export interface View3dStats {
+  merged: number;
+  alone: number;
+  why: Record<string, number>;
+  batches: number;
+  /** The main thread's time for the last frames drawn (ms, their mean). */
+  frameMs: number;
+}
+
 export interface Diagnostics {
   where: 'desktop' | 'web';
   userAgent: string;
@@ -52,7 +79,19 @@ export interface Diagnostics {
   screen: string;
   gl: GlInfo | null;
   system: SystemInfo | null;
+  /** The engine's memory, when it answers (forum topic 391): a report about a slow or heavy project carries it. */
+  engine?: EngineMemory | null;
+  /** The 3D view's drawing, while one is open. */
+  view3d?: View3dStats | null;
 }
+
+/** Who asks the engine for its memory (support.ts sets it: this file stays free of the engine's client). */
+let engineMemory: (() => Promise<EngineMemory | null>) | null = null;
+export function setEngineMemorySource(f: (() => Promise<EngineMemory | null>) | null): void { engineMemory = f; }
+
+/** The open 3D view's drawing (Viewport3D sets it while open). */
+let viewStats: (() => View3dStats | null) | null = null;
+export function setViewport3dStats(f: (() => View3dStats | null) | null): void { viewStats = f; }
 
 /** The desktop app (Tauri's window), as engine/files.ts's isDesktop, safe where there is no window (the tests). */
 const isDesktop = (): boolean => typeof window !== 'undefined' && Boolean((window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
@@ -125,8 +164,13 @@ export async function collectDiagnostics(): Promise<Diagnostics> {
     screen: w ? `${w.screen.width}×${w.screen.height}` : '',
     gl: glInfo(),
     system: await systemInfo(),
+    engine: engineMemory ? await engineMemory().catch(() => null) : null,
+    view3d: (() => { try { return viewStats?.() ?? null; } catch { return null; } })(),
   };
 }
+
+const GB = (b: number) => `${(b / 2 ** 30).toFixed(2)} GB`;
+const M = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} M` : n.toLocaleString('en-US'));
 
 /** The diagnostics as lines of text, for About and for pasting into a report or an issue (English, as the code reads). */
 export function diagnosticsText(d: Diagnostics): string {
@@ -161,6 +205,16 @@ export function diagnosticsText(d: Diagnostics): string {
     add('LIBGL_ALWAYS_SOFTWARE', s.libglAlwaysSoftware);
     add('__NV_DISABLE_EXPLICIT_SYNC', s.nvDisableExplicitSync);
     if (s.setByLapin?.length) add('Set by Lapin (nouveau, NVIDIA)', s.setByLapin.join(', '));
+  }
+  const e = d.engine;
+  if (e) {
+    add('Engine memory', `heap ${GB(e.heapBytes)}, committed ${GB(e.committedBytes)}, working set ${GB(e.workingSetBytes)} (${e.collector}, ${e.cores} cores)`);
+    add('Engine builds', `${M(e.builds)} (${GB(e.buildBytes)}), reads ${M(e.reads)} own, ${M(e.sharedReads)} shared in ${e.sharedGroups} groups`);
+  }
+  const v = d.view3d;
+  if (v) {
+    const why = Object.entries(v.why).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${M(n)}`).join(', ');
+    add('3D view', `${M(v.merged)} merged, ${M(v.alone)} alone${why ? ` (${why})` : ''}, ${M(v.batches)} batches, frame ${v.frameMs.toFixed(1)} ms`);
   }
   add('Runs in', d.where);
   add('User agent', d.userAgent);

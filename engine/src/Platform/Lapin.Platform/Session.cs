@@ -21,6 +21,19 @@ public sealed partial class Session
     readonly Dictionary<string, Built> _built = [];
     /// <summary>What each read id is read by: the elements to rebuild when it changes.</summary>
     readonly Dictionary<string, HashSet<string>> _readers = [];
+    /// <summary>The builds that took each shared set of reads whole (decision 2345), and the sets each key is in.</summary>
+    readonly Dictionary<ReadGroup, HashSet<string>> _groupMembers = new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<string, List<ReadGroup>> _groupsOf = [];
+
+    /// <summary>The elements whose builds read <paramref name="key"/>: by their own reads, or by a shared set they took.</summary>
+    IEnumerable<string> ReadersOf(string key)
+    {
+        if (_readers.TryGetValue(key, out var r)) foreach (var id in r) yield return id;
+        if (_groupsOf.TryGetValue(key, out var gs)) foreach (var g in gs) foreach (var id in _groupMembers[g]) yield return id;
+    }
+
+    /// <summary>Whether a build reads <paramref name="key"/>.</summary>
+    bool HasReaders(string key) => _readers.ContainsKey(key) || _groupsOf.ContainsKey(key);
     readonly Dictionary<string, string> _foreignClasses = [];
     /// <summary>The extension modules the file opened was written with (by module id): those this edition lacks are reported and written back.</summary>
     readonly Dictionary<string, FileExtension> _fileExtensions = new(StringComparer.Ordinal);
@@ -29,6 +42,10 @@ public sealed partial class Session
     /// <summary>An element as built: its geometry, what it read, its render item as the tessellator made it (its edges before the seams go), and its box.</summary>
     sealed record Built(ElementGeometry? Geometry, HashSet<string> Reads, RenderItem? Item, (Vec3 Min, Vec3 Max)? Bounds)
     {
+        /// <summary>The shared sets of reads it took whole (<see cref="ReadGroup"/>, decision 2345): read as <see cref="Reads"/> are.</summary>
+        public ReadGroup[] Groups { get; init; } = [];
+        /// <summary>Everything it read: its own reads and its groups'.</summary>
+        public IEnumerable<string> AllReads => Groups.Length == 0 ? Reads : Reads.Concat(Groups.SelectMany(g => g.Keys));
         /// <summary>What a build says of itself, kept when its geometry and render arrays are let go (<see cref="Session.MaintainMemory"/>).</summary>
         public bool HasGeometry { get; init; }
         public bool HadItem { get; init; }
@@ -629,7 +646,7 @@ public sealed partial class Session
         EnsureBuilt();
         var found = new HashSet<string>();
         foreach (var key in new[] { id, TrackingView.RelationsKey(id) })
-            if (_readers.TryGetValue(key, out var r)) found.UnionWith(r);
+            found.UnionWith(ReadersOf(key));
         found.Remove(id);
         // What builds nothing of itself (an opening a door fills: the door is what is drawn) is no dependent.
         return [.. found.Where(x => _store.Get(x) != null && !(_built.TryGetValue(x, out var b) && !b.HasGeometry)).Order(StringComparer.Ordinal)];
@@ -640,7 +657,7 @@ public sealed partial class Session
     {
         EnsureBuilt();
         return _built.TryGetValue(id, out var b)
-            ? [.. b.Reads.Where(r => r != id && _store.Get(r) != null).Order(StringComparer.Ordinal)]
+            ? [.. b.AllReads.Distinct().Where(r => r != id && _store.Get(r) != null).Order(StringComparer.Ordinal)]
             : [];
     }
 
@@ -1044,7 +1061,7 @@ public sealed partial class Session
         var removedRelations = t.Relations.Where(c => _store.GetRelation(c.Id) == null).Select(c => c.Id).ToList();
 
         // Rebuild what read anything the edit touched, and the elements the edit left in the model (new ones; an undone deletion brings one back).
-        var rebuild = touched.SelectMany(id => _readers.TryGetValue(id, out var r) ? r : (IEnumerable<string>)[])
+        var rebuild = touched.SelectMany(ReadersOf)
             .Concat(t.Entities.Where(c => _store.Get(c.Id) is { } now && ProducerOf(now) != null).Select(c => c.Id))
             .Distinct().ToList();
         var renderRemoved = new List<string>();
@@ -1089,7 +1106,7 @@ public sealed partial class Session
                 var cls = ClassOf(id);
                 if (cls == null) continue;
                 // What reads this class only near it (NearReads, the same second round as a run's hosts).
-                var near = _readers.ContainsKey(NearReads.Any(cls));
+                var near = HasReaders(NearReads.Any(cls));
                 var cuts = _catalog.CutsByProvisions(cls);
                 if (!near && !cuts) continue;
                 var (before, after) = (was.GetValueOrDefault(id), built?.Bounds);
@@ -1116,7 +1133,7 @@ public sealed partial class Session
             const double reach = Coordination.ProvisionCells.Margin;
             bool Reached(string id) => anyCell || !_built.TryGetValue(id, out var b) || b.Bounds is not { } hb
                 || runBoxes.Any(rb => Overlaps(hb, (rb.Min - new Vec3(reach, reach, reach), rb.Max + new Vec3(reach, reach, reach))));
-            var hosts = cells.SelectMany(k => _readers.TryGetValue(k, out var r) ? r : (IEnumerable<string>)[]).Where(id => !done.Contains(id)).Distinct().Where(Reached).ToList();
+            var hosts = cells.SelectMany(ReadersOf).Where(id => !done.Contains(id)).Distinct().Where(Reached).ToList();
             if (hosts.Count > 0) { Rebuild(hosts); rebuild = [.. rebuild, .. hosts]; }
         }
         var grid = new BoxGrid(_built);
@@ -1231,6 +1248,15 @@ public sealed partial class Session
         _built[e.Id] = built;
         _liveBytes += built.Bytes;
         foreach (var id in built.Reads) (_readers.TryGetValue(id, out var set) ? set : _readers[id] = []).Add(e.Id);
+        foreach (var g in built.Groups)
+        {
+            if (!_groupMembers.TryGetValue(g, out var members))
+            {
+                _groupMembers[g] = members = [];
+                foreach (var key in g.Keys) (_groupsOf.TryGetValue(key, out var gs) ? gs : _groupsOf[key] = []).Add(g);
+            }
+            members.Add(e.Id);
+        }
         return built;
     }
 
@@ -1265,11 +1291,13 @@ public sealed partial class Session
             item = Render(e, null, problems, view);
         }
         var pinned = g?.Instance != null;
+        ReadGroup[] groups = view.Groups is { Count: > 0 } vg ? [.. vg] : [];
         return new Built(g, view.Read, item, BoundsOf(g))
         {
+            Groups = groups,
             HasGeometry = g != null, HadItem = item != null, Fine = g?.FineShape ?? false, Maquette = g?.VegetationShape ?? false, Storey = item?.StoreyId, Pinned = pinned, EntityVersion = e.Version,
             Bytes = Estimate(g, item, view.Read),
-            Stamp = KeepsEarlier && !pinned ? StampOf(view.Read) : null,
+            Stamp = KeepsEarlier && !pinned ? StampOf(view.Read, groups) : null,
         };
     }
 
@@ -1421,6 +1449,14 @@ public sealed partial class Session
         foreach (var p in old.Geometry?.Parts ?? []) if (p.HasSolid) _planes.TryRemove(p.Solid, out _);
         foreach (var r in old.Reads)
             if (_readers.TryGetValue(r, out var set)) { set.Remove(id); if (set.Count == 0) _readers.Remove(r); }
+        foreach (var g in old.Groups)
+        {
+            if (!_groupMembers.TryGetValue(g, out var members) || !members.Remove(id) || members.Count > 0) continue;
+            // Its last reader gone: the group leaves the index.
+            _groupMembers.Remove(g);
+            foreach (var key in g.Keys)
+                if (_groupsOf.TryGetValue(key, out var gs)) { gs.Remove(g); if (gs.Count == 0) _groupsOf.Remove(key); }
+        }
     }
 
     /// <summary>A shared body's mesh: tessellated once for as long as the body is the same (an entity's body, or the parts an instance brings: <see cref="SharedInstance.Local"/>).</summary>
@@ -1476,6 +1512,8 @@ public sealed partial class Session
     {
         _built.Clear();
         _readers.Clear();
+        _groupMembers.Clear();
+        _groupsOf.Clear();
         _planes.Clear();
         ForgetEarlier();
         _liveBytes = 0;

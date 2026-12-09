@@ -134,8 +134,17 @@ public static class RoomDividers
     /// <summary>A divider's length along its line (its quantity).</summary>
     public static double LengthOf(Entity e) => Paths(e.Attrs["shape"]).Sum(p => Length(p.Points, p.Closed));
 
-    /// <summary>The storey's dividers as straight pieces (arcs and circles in chords), each with whether its ends are an open line's.</summary>
-    public static List<(Vec2 A, Vec2 B)> Pieces(IModelView m, string storeyId)
+    /// <summary>
+    /// The storey's dividers as straight pieces (arcs and circles in chords), each with whether its ends are an open line's. Worked
+    /// out once per storey and model revision and shared (not to be changed): every room of the storey asks, and each going over all
+    /// the project's dividers for their storeys read 2,400 of them per room in a tower of 1,558 rooms (forum topic 391, decision 2346).
+    /// </summary>
+    public static List<(Vec2 A, Vec2 B)> Pieces(IModelView m, string storeyId) =>
+        m.Get(storeyId) is { } storey ? PiecesCache.Get(storey, m, t => PiecesOf(t, storeyId)) : PiecesOf(m, storeyId);
+
+    static readonly RevisionCache<List<(Vec2 A, Vec2 B)>> PiecesCache = new();
+
+    static List<(Vec2 A, Vec2 B)> PiecesOf(IModelView m, string storeyId)
     {
         var o = new List<(Vec2, Vec2)>();
         foreach (var e in m.OfClass(Class))

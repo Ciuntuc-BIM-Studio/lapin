@@ -118,6 +118,8 @@ interface Rec {
   in: boolean;
   /** Since when its state has stayed as `seen` while different from `baked` (null: not waiting). */
   since: number | null;
+  /** Why it was not merged at its chunk's last merge (null: merged, or not looked at yet). */
+  why: MergeWhy | null;
 }
 
 export interface Batch extends LodBatch {
@@ -226,9 +228,41 @@ function level(o: THREE.Object3D): 'finest' | 'coarser' | undefined {
   return o.parent?.children.find((c) => c.userData.lodLevel) === o ? 'finest' : 'coarser';
 }
 
-/** The objects an element draws, when they can all be merged; null when one of them cannot (the element draws as itself). */
-export function mergeable(object: THREE.Object3D): Mergeable | null {
-  if (!object.visible) return null;
+/**
+ * Why an element draws as itself rather than from the merged batches (forum topic 391, decision 2344): counted per frame build
+ * in `MergedLayer.stats.why`, shown in Help → About's diagnostics and printed by the perf scripts, and held under a share by
+ * the scale guard (scripts/perf-guard.mjs), so a new kind of element that cannot be merged shows at once.
+ */
+export type MergeWhy =
+  /** Hidden (its category, a phase, isolation…): nothing drawn. */
+  | 'hidden'
+  /** Nothing to draw (a virtual element, an empty group). */
+  | 'empty'
+  /** Lit by its own lights' shader (userData.lit), or a hook run before its drawing (onBeforeRender). */
+  | 'lit' | 'hook'
+  /** Silhouette lines whose attributes the batches cannot carry. */
+  | 'silhouette'
+  /** Points, sprites, instanced, skinned or batched meshes, fat lines (LineSegments2), a line strip. */
+  | 'points' | 'sprite' | 'instanced' | 'skinned' | 'batched' | 'fat-lines' | 'line-strip'
+  /** Several materials on one mesh. */
+  | 'multi-material'
+  /** Its geometry as the batches cannot take it: interleaved, a draw range, morphs, no normals, other texture coordinates. */
+  | 'geometry'
+  /** Clipping planes of its own, or a line material (screen-space lines). */
+  | 'clipping' | 'line-material'
+  /** A detailed element (levels of detail) above LOD_MERGE_TRIANGLES. */
+  | 'too-big'
+  /** Merged but for its see-through parts, which draw one by one (several see-through materials in a render order, mirrored). */
+  | 'see-through'
+  /** Changed a moment ago: out of its batch until it settles (SETTLE_MS) and its chunk is merged again. */
+  | 'settling'
+  /** The merged drawing is off (the path tracer, the test switch). */
+  | 'off';
+
+/** The objects an element draws, when they can all be merged; null when one of them cannot (the element draws as itself, `why.reason` says why). */
+export function mergeable(object: THREE.Object3D, why?: { reason?: MergeWhy }): Mergeable | null {
+  const no = (r: MergeWhy): null => { if (why) why.reason = r; return null; };
+  if (!object.visible) return no('hidden');
   const leaves: Mergeable = [];
   const mode = seeThroughMode();
   const stack: THREE.Object3D[] = [object];
@@ -237,26 +271,35 @@ export function mergeable(object: THREE.Object3D): Mergeable | null {
     const c = stack.pop()!;
     const lv = level(c);
     if (lv === 'coarser' || (!c.visible && lv !== 'finest')) continue;
-    if (c.userData.lit || c.onBeforeRender !== BASE_BEFORE) return null;
+    if (c.userData.lit) return no('lit');
+    if (c.onBeforeRender !== BASE_BEFORE) return no('hook');
     // A curved surface's silhouettes (silhouettes.ts) merge into batches of their own, which carry each corner's other end and
     // the two faces' normals (forum topic 391, decision 2270: a tower's furniture drew 30,000 line sets of its own).
-    if (c.userData.silhouette && !silhouetteOk(c as THREE.LineSegments)) return null;
+    if (c.userData.silhouette && !silhouetteOk(c as THREE.LineSegments)) return no('silhouette');
     const x = c as THREE.Object3D & { isMesh?: boolean; isLine?: boolean; isLineSegments?: boolean; isPoints?: boolean; isSprite?: boolean; isInstancedMesh?: boolean; isLineSegments2?: boolean; isSkinnedMesh?: boolean; isBatchedMesh?: boolean };
-    if (x.isPoints || x.isSprite || x.isInstancedMesh || x.isLineSegments2 || x.isSkinnedMesh || x.isBatchedMesh || (x.isLine && !x.isLineSegments)) return null;
+    if (x.isPoints) return no('points');
+    if (x.isSprite) return no('sprite');
+    if (x.isInstancedMesh) return no('instanced');
+    if (x.isLineSegments2) return no('fat-lines');
+    if (x.isSkinnedMesh) return no('skinned');
+    if (x.isBatchedMesh) return no('batched');
+    if (x.isLine && !x.isLineSegments) return no('line-strip');
     if (x.isMesh || x.isLineSegments) {
       const leaf = c as Leaf;
       const mat = leaf.material;
-      if (Array.isArray(mat) || !mat) return null;
+      if (Array.isArray(mat)) return no('multi-material');
+      if (!mat) return no('geometry');
       if (mat.visible) {
         const g = leaf.geometry;
         const pos = g?.getAttribute('position') as THREE.BufferAttribute | undefined;
-        if (!pos || (pos as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || pos.itemSize !== 3 || g.drawRange.start !== 0 || Number.isFinite(g.drawRange.count) || Object.keys(g.morphAttributes).length) return null;
-        if (mat.clippingPlanes?.length || (mat as THREE.LineBasicMaterial & { isLineMaterial?: boolean }).isLineMaterial) return null;
+        if (!pos || (pos as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || pos.itemSize !== 3 || g.drawRange.start !== 0 || Number.isFinite(g.drawRange.count) || Object.keys(g.morphAttributes).length) return no('geometry');
+        if (mat.clippingPlanes?.length) return no('clipping');
+        if ((mat as THREE.LineBasicMaterial & { isLineMaterial?: boolean }).isLineMaterial) return no('line-material');
         if (x.isMesh) {
           const n = g.getAttribute('normal') as THREE.BufferAttribute | undefined;
-          if (!n || (n as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || n.count !== pos.count) return null;
+          if (!n || (n as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || n.count !== pos.count) return no('geometry');
           const uv = g.getAttribute('uv') as THREE.BufferAttribute | undefined;
-          if (uv && ((uv as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || uv.itemSize !== 2)) return null;
+          if (uv && ((uv as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || uv.itemSize !== 2)) return no('geometry');
         }
         if (pos.count) {
           const tris = x.isMesh ? (g.index ? g.index.count : pos.count) / 3 : 0;
@@ -269,7 +312,8 @@ export function mergeable(object: THREE.Object3D): Mergeable | null {
     }
     for (const k of c.children) stack.push(k);
   }
-  if (object.userData.lods && triangles > LOD_MERGE_TRIANGLES) return null;
+  if (object.userData.lods && triangles > LOD_MERGE_TRIANGLES) return no('too-big');
+  if (why && !anyMerged(leaves)) why.reason = 'empty';
   return leaves;
 }
 
@@ -449,6 +493,14 @@ function leafKey(chunk: string, size: number, l: Leaf, skip = false): string {
   return `${chunk}#z${sizeClassOf(size)}#${skip ? 'k#' : ''}${lines ? (isSil(l) ? 'LS' : 'L') : uv ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
 }
 
+/** Why an element draws as itself now (null: wholly from the batches). */
+function whyAlone(r: Rec, enabled: boolean): MergeWhy | null {
+  if (!enabled) return 'off';
+  if (r.in) return r.partial || r.thrPlaced.length !== r.through.length ? 'see-through' : null;
+  if (r.since !== null || (r.baked && r.why === null)) return 'settling';
+  return r.why ?? 'settling';
+}
+
 /** The merged drawing of the view's elements. */
 export class MergedLayer {
   readonly group = new THREE.Group();
@@ -487,7 +539,9 @@ export class MergedLayer {
   /** What the last rebuild and the last frame did, for the run's measures and the tests. */
   readonly stats = { merged: 0, alone: 0, batches: 0, rebuildMs: 0, left: 0, workerMs: 0, linesHidden: 0, facesHidden: 0, mainMs: 0, sends: 0, applied: 0, sendMs: 0,
     /** Through batches built, drawn in the last frame, and what kept the others off (another blended thing of their order). */
-    through: 0, throughOn: 0, throughOff: '' as string, throughMs: 0, throughBuildMs: 0 };
+    through: 0, throughOn: 0, throughOff: '' as string, throughMs: 0, throughBuildMs: 0,
+    /** The elements drawn as themselves, by why (`MergeWhy`), and the share of those with something to draw that are (0–1). */
+    why: {} as Partial<Record<MergeWhy, number>>, aloneShare: 0 };
 
   /**
    * `changed`: drawn again (a chunk merged anew); `now`: the clock (the tests' own); `worker`: makes the merge's worker
@@ -546,7 +600,7 @@ export class MergedLayer {
     for (const [id, e] of live) {
       if (this.records.has(id)) continue;
       const { chunk, size } = placeOf(e.object);
-      const r: Rec = { id, object: e.object, chunk, size, skip: this.captureSkip?.(id) ?? false, placed: [], partial: false, through: [], thrPlaced: [], baked: null, seen: null, in: false, since: null };
+      const r: Rec = { id, object: e.object, chunk, size, skip: this.captureSkip?.(id) ?? false, placed: [], partial: false, through: [], thrPlaced: [], baked: null, seen: null, in: false, since: null, why: null };
       this.records.set(id, r);
       this.byObject.set(e.object, r);
       let set = this.chunks.get(chunk);
@@ -674,7 +728,9 @@ export class MergedLayer {
     for (const id of this.chunks.get(chunk) ?? []) {
       const r = this.records.get(id)!;
       r.object.updateWorldMatrix(true, true);
-      const leaves = mergeable(r.object);
+      const why: { reason?: MergeWhy } = {};
+      const leaves = mergeable(r.object, why);
+      r.why = why.reason ?? null;
       members.push({ rec: r, state: stateOf(r.object), leaves: anyMerged(leaves) ? leaves : null });
       if (!leaves?.length) continue;
       for (const l of leaves) {
@@ -808,9 +864,19 @@ export class MergedLayer {
   }
 
   private count(): void {
-    let merged = 0, alone = 0;
-    for (const r of this.records.values()) if (r.in) merged++; else alone++;
+    let merged = 0, alone = 0, drawn = 0, aloneDrawn = 0;
+    const why: Partial<Record<MergeWhy, number>> = {};
+    for (const r of this.records.values()) {
+      const reason = whyAlone(r, this.enabled_);
+      if (reason === null || reason === 'see-through') merged++; else alone++;
+      if (reason) why[reason] = (why[reason] ?? 0) + 1;
+      if (reason === 'hidden' || reason === 'empty') continue;
+      drawn++;
+      if (reason !== null) aloneDrawn++;
+    }
     this.stats.merged = merged; this.stats.alone = alone; this.stats.batches = this.batches.size + this.through.size;
+    this.stats.why = why;
+    this.stats.aloneShare = drawn ? aloneDrawn / drawn : 0;
   }
 
   private disposeBatch(b: Batch): void {
@@ -913,11 +979,26 @@ export class MergedLayer {
     this.group.visible = false;
   }
 
+  /** How many drawings are open now (`begin` without its `end`): the outermost one hides and shows. */
+  private depth = 0;
+
+  /**
+   * A drawing of the scene begins: the merged elements hidden and the merged meshes shown (`before`), unless a drawing round it
+   * already did. Viewport3D opens one round a whole frame (the scene, its occlusion's normals, its glow: every pass), so the
+   * states are compared once a frame, before any pass hides things of its own: the occlusion pass hides every line set while it
+   * draws the normals, and a comparison made then found every element with edges changed and took 13,000 of them out of their
+   * batches every second in the Realistic display (forum topic 391), each drawn and uploaded alone until merged again.
+   */
+  begin(): void { if (this.depth++ === 0) this.before(); }
+
+  /** The drawing `begin` opened ends: the scene as it was once the outermost ends. */
+  end(): void { if (this.depth > 0 && --this.depth === 0) this.after(); }
+
   /** Hooked on a scene: every drawing of it (the view, its passes, its shadows) draws the merged meshes. */
   attach(scene: THREE.Scene): void {
     const b = scene.onBeforeRender, a = scene.onAfterRender;
-    scene.onBeforeRender = (...x) => { this.before(); b.apply(scene, x); };
-    scene.onAfterRender = (...x) => { a.apply(scene, x); this.after(); };
+    scene.onBeforeRender = (...x) => { this.begin(); b.apply(scene, x); };
+    scene.onAfterRender = (...x) => { a.apply(scene, x); this.end(); };
     scene.add(this.group);
   }
 

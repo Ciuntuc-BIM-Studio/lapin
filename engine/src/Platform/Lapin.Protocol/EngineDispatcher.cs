@@ -842,7 +842,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         {
             // mesh.formats: which 3D formats this engine writes (docs/plan-render-bridge.md R4), a list of names and options, nothing of the host's.
             // project.exportSelection (WBLOCK, decision 1212): as the IFC export, its bytes only (a `path` is refused above); its suggested name is the host's (it names a folder).
-            case "session.info" or "session.catalogue" or "mesh.formats" or "doc.snapshot" or "doc.query" or "quantities.of" or "quantities.many" or "view.caps" or "view.fine" or "pointcloud.tiles" or "pointcloud.splats"
+            case "session.info" or "session.memory" or "session.catalogue" or "mesh.formats" or "doc.snapshot" or "doc.query" or "quantities.of" or "quantities.many" or "view.caps" or "view.fine" or "pointcloud.tiles" or "pointcloud.splats"
                 or "project.versions" or "project.compareVersions"
                 or "export.pdf" or "export.dxf" or "export.publish" or "project.exportIfc" or "project.exportSelection" or "project.exportStep" or "project.exportMesh" or "project.exportSurvey" or "project.exportHtml" or "project.htmlPlan":
                 return null;
@@ -1044,6 +1044,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         switch (method)
         {
             case "session.info": return (session.Info(), null);
+            // What the engine holds in memory (decision 2345): Help → About's diagnostics, the reports, the scale guard.
+            case "session.memory": return (session.Memory(), null);
             // Every command and query with the arguments it reads (decision 489): the MCP bridge's and the Python package's (docs/python.md).
             case "session.catalogue": return (CommandCatalogue.For(session), null);
             // The 3D formats project.exportMesh writes: Lapin's own, then those the product's modules registered (docs/plan-render-bridge.md R4).

@@ -249,6 +249,8 @@ Privite de departe, aceleași afișări lasă deoparte și ce oricum nu s-ar dis
 
 Cât timp camera se mișcă, o vedere cu mulți pixeli de umplut (Mediu și Realist, cu umbre, umbrire în colțuri și reflexii, pe un ecran mare sau Retina) poate desena mai puțini, ca să se rotească în continuare fluid: Vedere → **Calitate afișare** → *Rezoluție în mișcare* este **Automat** implicit. Vederea e atunci puțin mai moale cât se rotește, orbitează, se deplasează, face zoom sau mergi prin ea, doar când cadrele vin încet, cel mult până la jumătate din densitatea ecranului; de îndată ce camera se oprește, se desenează încă o dată la rezoluția întreagă. Unde vederea se rotește deja fluid nu se schimbă nimic. O vedere nemișcată, imaginile, randările, videoclipurile și exporturile sunt mereu la rezoluția întreagă. Alege **Oprit** ca să păstrezi rezoluția întreagă și în mișcare. Se păstrează pe acest calculator.
 
+Un model mare (un bloc cu multe etaje, mii de elemente) poate fi ținut în loc de ce trimite vederea plăcii grafice la fiecare cadru, nu de pixelii ei: Vedere → **Calitate afișare** → *Efecte în mișcare* este **Automat** implicit. Cât timp camera se mișcă și cadrele se fac greu, vederea lasă deoparte întâi umbrirea din colțuri, apoi strălucirea și, departe, elementele mici, cum face precizia **Rapid**; de îndată ce camera se oprește desenează din nou totul, așa că o vedere nemișcată este aceeași imagine ca atunci când setarea e pe **Oprit**. Unde vederea se rotește deja fluid nu se schimbă nimic. Se păstrează pe acest calculator.
+
 ![O casă în vederea realistă](shots/view-realistic.webp)
 
 #### Afișarea ca diagramă

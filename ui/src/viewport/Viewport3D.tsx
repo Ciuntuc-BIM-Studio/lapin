@@ -58,7 +58,7 @@ import { projectTitle, saveFile } from '../engine/files';
 import { fixtureGlow, kelvinRgb, LightRig, useLightBudget, whiteBalanceGains, type LightProfileDto, type LightSourceDto } from './lights3d';
 import { onVoxels, placeProbes, probeBudget, weakGpu, type Vec3 as ProbeVec3 } from './probes';
 import { cascadedSun, cascadeKey, cascadeMode, sunCascadeFit, type CascadeMode, type NestedSunShadow } from './sunCascades';
-import { setViewportGl } from '../app/diagnostics';
+import { setViewport3dStats, setViewportGl } from '../app/diagnostics';
 import { glossySamples, ReflectionProbes, roomOfObject } from './probes3d';
 import { giActive, giBudget } from './roomLight';
 import { RoomLight } from './roomLight3d';
@@ -99,7 +99,7 @@ import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep
 import { TICK, Walker, worldOf } from './walkPhysics';
 import { MergedLayer, mergeWanted } from './merged3d';
 import { holdMatrices } from './heldMatrices';
-import { DynamicResolution, dynResWanted, SCALES, useDynRes } from './dynamicResolution';
+import { DynamicResolution, dynResWanted, EFFECTS_TUNING, MOVING_EFFECTS, movingFxWanted, SCALES, useDynRes, useMovingFx } from './dynamicResolution';
 import { lodWanted, type CameraPose as LodPose } from './mergedLod';
 import { InstanceLayer } from './instancing';
 import { shownSelection, useExpansion } from '../platform/groups';
@@ -1091,7 +1091,11 @@ export function Viewport3D() {
     /** The view drawn, its shadows first drawn again when they are stale: every drawing of the scene goes through it. */
     const drawScene = (camera: THREE.PerspectiveCamera | THREE.OrthographicCamera, distance: number) => {
       if (shadowsStale) { renderer.shadowMap.needsUpdate = true; shadowsStale = false; }
-      realism.render(camera, distance);
+      // One round of the merged drawing for every pass of the frame (MergedLayer.begin): its elements' states compared once,
+      // before a pass hides anything of its own.
+      const m = merged.current;
+      m?.begin();
+      try { realism.render(camera, distance); } finally { m?.end(); }
     };
     // The ground the shadows fall on where there is no terrain: invisible but for them. Blended, it is drawn first of the blended
     // things (render order -1, see placeGround) and writes no depth: sorted among the glass by its centre (the origin, 4 km
@@ -1290,6 +1294,9 @@ export function Viewport3D() {
       (window as unknown as { __lapinRedraw?: () => void }).__lapinRedraw = () => invalidate.current();
     }
     merged.current = mergedLayer;
+    // Help → About and the reports: what the view merges, what it draws alone and why, a frame's time (decision 2344).
+    let frameAvg = 0;
+    setViewport3dStats(() => { const ms = mergedLayer.stats; return { merged: ms.merged, alone: ms.alone, why: { ...ms.why }, batches: ms.batches, frameMs: frameAvg }; });
     const veg = new VegetationLayer();
     veg.group.visible = false;
     s.add(veg.group);
@@ -1720,6 +1727,10 @@ export function Viewport3D() {
     const dyn = new DynamicResolution();
     // The render guard forces a step to check the still frame after a move (scripts/render-guard.mjs).
     s.userData.dynRes = dyn;
+    // The effects while moving (decision 2347): stepped by the main thread's time a moving frame takes, not by the pixels.
+    const fx = new DynamicResolution(EFFECTS_TUNING, MOVING_EFFECTS.length);
+    s.userData.movingFx = fx;
+    let appliedFx = 0;
     let appliedScale = 1;
     const applyScale = (scale: number) => {
       if (scale === appliedScale) return;
@@ -1733,19 +1744,29 @@ export function Viewport3D() {
     // Drawn again at the full resolution once still: the timer pushed back by every move and every moving frame drawn.
     const armRestore = () => {
       window.clearTimeout(restoreTimer);
-      restoreTimer = window.setTimeout(() => { restoreTimer = 0; if (appliedScale < 1) schedule(); }, dyn.idleMs() + 20);
+      restoreTimer = window.setTimeout(() => { restoreTimer = 0; if (appliedScale < 1 || appliedFx > 0) schedule(); }, Math.max(dyn.idleMs(), fx.idleMs()) + 20);
     };
     const onCameraMoved = () => {
-      dyn.moved(performance.now());
-      if (appliedScale < 1 || dyn.level > 0) armRestore();
+      const now = performance.now();
+      dyn.moved(now);
+      fx.moved(now);
+      if (appliedScale < 1 || dyn.level > 0 || appliedFx > 0 || fx.level > 0) armRestore();
     };
     controls.addEventListener('change', onCameraMoved);
     const unDynRes = useDynRes.subscribe(() => { dyn.reset(); invalidate.current(); });
+    const unMovingFx = useMovingFx.subscribe(() => { fx.reset(); invalidate.current(); });
     const draw = () => {
       const t0 = performance.now();
-      const moving = dynResWanted() && !useRenderMode.getState().on && !stillBusy && dyn.moving(t0);
+      const camMoving = !useRenderMode.getState().on && !stillBusy && dyn.moving(t0);
+      const moving = dynResWanted() && camMoving;
+      const fxMoving = movingFxWanted() && camMoving;
       dyn.drawn();
+      fx.drawn();
       applyScale(moving ? SCALES[dyn.level] : 1);
+      // The effects this frame: all of them when still (the same picture as with the setting off), else the step's.
+      appliedFx = fxMoving ? fx.level : 0;
+      const effects = MOVING_EFFECTS[appliedFx];
+      realism.setMovingEffects(effects);
       relevel();
       // Merged in every display (Drawing and Diagram: decision 1206; Medium and Realistic: decision 1209), not while the path
       // tracer draws (its scene is built from the elements).
@@ -1756,7 +1777,10 @@ export function Viewport3D() {
         cam.getWorldDirection(dir);
         const lp: LodPose = { eye: [cam.position.x, cam.position.y, cam.position.z], dir: [dir.x, dir.y, dir.z], reach: controls.target.distanceTo(cam.position), scale: cam === orthoCam ? (orthoCam.top - orthoCam.bottom) / orthoCam.zoom : persp.fov, heightPx: renderer.domElement.clientHeight };
         const on = lodWanted();
-        if (mergedLayer.relevel(lodCamera(), lp, { quality: qualityRef.current, edges: on, faces: on, protectFaces: useTemporary.getState().isolated !== null || (renderer.clippingPlanes?.length ?? 0) > 0 })) shadowsStale = true;
+        // Moving at the last effects' step: far small elements left out as at Fast; the shadows drawn while still kept meanwhile
+        // (made again once still, when the levels come back).
+        const lodQuality = effects.fastLod && qualityRef.current !== 'precise' ? 'fast' : qualityRef.current;
+        if (mergedLayer.relevel(lodCamera(), lp, { quality: lodQuality, edges: on, faces: on, protectFaces: useTemporary.getState().isolated !== null || (renderer.clippingPlanes?.length ?? 0) > 0 }) && !effects.fastLod) shadowsStale = true;
       }
       if (veg.group.visible) {
         if (veg.relevel(lodCamera())) shadowsStale = true;
@@ -1778,6 +1802,11 @@ export function Viewport3D() {
         // The merged drawing (decision 1206): elements merged / drawn alone / merged draws (scripts/perf-3d-view.mjs reads it).
         const ms = mergedLayer.stats;
         host.current.dataset.merged = `${ms.merged}/${ms.alone}/${ms.batches}/${ms.linesHidden}/${ms.facesHidden}/${mergedLayer.threaded ? 'w' : 'p'}`;
+        // Why the elements drawn alone are (MergeWhy, decision 2344): read by the perf scripts and the scale guard.
+        const why = Object.entries(ms.why).map(([k, n]) => `${k}:${n}`).join(',');
+        if (host.current.dataset.mergedWhy !== why) host.current.dataset.mergedWhy = why;
+        const share = ms.aloneShare.toFixed(4);
+        if (host.current.dataset.mergedAlone !== share) host.current.dataset.mergedAlone = share;
         // See-through parts merged in drawing order (decision 1210): batches drawn / built, the render orders kept one by one.
         host.current.dataset.through = `${ms.throughOn}/${ms.through}/${ms.throughOff}`;
         const p = probes.stats();
@@ -1788,9 +1817,12 @@ export function Viewport3D() {
       if (baking || giBaking) invalidate.current();
       // A moving frame's time, from when it was asked for (or the last frame drawn, if later) to now: what the screen waited.
       const t1 = performance.now();
+      frameAvg = frameAvg ? frameAvg * 0.9 + (t1 - t0) * 0.1 : t1 - t0;
       if (moving) { dyn.frame(t1 - Math.max(askedAt, drawnAt), t1); if (appliedScale < 1 || dyn.level > 0) armRestore(); }
+      if (fxMoving) { fx.frame(t1 - t0, t1); if (appliedFx > 0 || fx.level > 0) armRestore(); }
       drawnAt = t1;
       if (host.current) host.current.dataset.dynres = `${appliedScale}/${dyn.level}/${dyn.lastAvg.toFixed(1)}`;
+      if (host.current) host.current.dataset.movingFx = `${appliedFx}/${fx.level}/${fx.lastAvg.toFixed(1)}`;
     };
     const schedule = () => {
       if (!frame) { askedAt = performance.now(); frame = requestAnimationFrame(() => { frame = 0; draw(); }); }
@@ -2523,6 +2555,7 @@ export function Viewport3D() {
       dpr?.removeEventListener('change', onDensity);
       window.clearTimeout(restoreTimer);
       unDynRes();
+      unMovingFx();
       controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
@@ -2590,6 +2623,7 @@ export function Viewport3D() {
       scene.current = null;
       rendererRef.current = null;
       setViewportGl(null);
+      setViewport3dStats(null);
       renderer.dispose();
       renderer.forceContextLoss();
       el.removeChild(renderer.domElement);

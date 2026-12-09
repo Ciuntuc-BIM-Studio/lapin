@@ -188,25 +188,39 @@ export function devicePxPerMetre(heightPx: number, view: { fovDeg: number; dista
 /**
  * The occlusion pass, made blind to what is seen through (glass, faded phases): it would darken what is behind
  * them. GTAOPass hides lines and points from its depth and normals by a method three renamed between releases
- * (overrideVisibility, then _overrideVisibility); whichever it has is wrapped.
+ * (overrideVisibility, then _overrideVisibility); whichever it has is replaced by `hideFromOcclusion`.
  */
 function occlusion(scene: THREE.Scene, camera: THREE.Camera, w: number, h: number): GTAOPass {
   const pass = new GTAOPass(scene, camera, w, h);
   const p = pass as unknown as Record<string, unknown> & { _visibilityCache: THREE.Object3D[] };
   const name = typeof p._overrideVisibility === 'function' ? '_overrideVisibility' : 'overrideVisibility';
-  const base = p[name] as () => void;
-  p[name] = () => {
-    base.call(pass);
-    scene.traverse((o) => {
-      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
-      if (!o.visible || !(o as THREE.Mesh).isMesh || !m) return;
-      // Alpha-cut foliage (vegetation3d.ts): the pass's own material would draw its cards as squares.
-      if (o.userData.noAo) { o.visible = false; p._visibilityCache.push(o); return; }
-      const through = (x: THREE.Material) => x.transparent || ((x as THREE.MeshPhysicalMaterial).transmission ?? 0) > 0;
-      if (Array.isArray(m) ? m.every(through) : through(m)) { o.visible = false; p._visibilityCache.push(o); }
-    });
-  };
+  p[name] = () => hideFromOcclusion(scene, p._visibilityCache);
   return pass;
+}
+
+/**
+ * What the occlusion's normals and depth leave out, hidden (and put in `hidden`, which the pass shows again): lines, points,
+ * see-through meshes and alpha-cut foliage (`userData.noAo`: the pass's own material would draw its cards as squares).
+ * Only what is drawn is looked at: a hidden object's subtree is passed by. three's own and the wrapper before it went over the
+ * whole scene, twice a frame: a tower of 16,000 elements and 60,000 meshes and line sets spent 27 ms of every frame there in
+ * the Diagram, Medium and Realistic displays (forum topic 391), though the merged elements are hidden for the frame
+ * (MergedLayer.begin) and only their batches are drawn.
+ */
+export function hideFromOcclusion(scene: THREE.Object3D, hidden: THREE.Object3D[]): void {
+  const through = (x: THREE.Material) => x.transparent || ((x as THREE.MeshPhysicalMaterial).transmission ?? 0) > 0;
+  const stack: THREE.Object3D[] = [scene];
+  while (stack.length) {
+    const o = stack.pop()!;
+    if (!o.visible) continue;
+    const x = o as THREE.Object3D & { isPoints?: boolean; isLine?: boolean; isLine2?: boolean; isMesh?: boolean; material?: THREE.Material | THREE.Material[] };
+    if (x.isPoints || x.isLine || x.isLine2) { o.visible = false; hidden.push(o); continue; }
+    if (x.isMesh && x.material) {
+      const m = x.material;
+      if (o.userData.noAo || (Array.isArray(m) ? m.every(through) : through(m))) { o.visible = false; hidden.push(o); continue; }
+    }
+    const k = o.children;
+    for (let i = 0; i < k.length; i++) stack.push(k[i]);
+  }
 }
 
 /**
@@ -279,14 +293,30 @@ export class Realism {
     const spec = this.spec;
     this.renderer.toneMapping = spec.toneMapping;
     if (profile !== 'drawing' && !this.composer) this.build();
-    if (this.occlusion) { this.occlusion.enabled = spec.ao; this.occlusion.blendIntensity = spec.diagram ? 0.45 : 0.9; }
+    if (this.occlusion) this.occlusion.blendIntensity = spec.diagram ? 0.45 : 0.9;
+    this.applyOcclusion();
     this.applyGlow();
     this.applyLayers();
   }
 
+  /** What a moving frame leaves out (dynamicResolution.ts MOVING_EFFECTS, decision 2347): none when still. */
+  private moving: { ao: boolean; glow: boolean } = { ao: true, glow: true };
+
+  /** The effects of the frames to come while the camera moves; all of them (`{ ao: true, glow: true }`) when it is still. */
+  setMovingEffects(fx: { ao: boolean; glow: boolean }): void {
+    if (fx.ao === this.moving.ao && fx.glow === this.moving.glow) return;
+    this.moving = { ao: fx.ao, glow: fx.glow };
+    this.applyOcclusion();
+    this.applyGlow();
+  }
+
+  private applyOcclusion(): void {
+    if (this.occlusion) this.occlusion.enabled = this.spec.ao && this.moving.ao;
+  }
+
   /** The glow on or off: the medium and realistic views, when the viewer keeps it (View → Display quality). */
   applyGlow(): void {
-    if (this.glow) this.glow.enabled = (this.profile === 'medium' || this.profile === 'realistic') && useLiveLight.getState().glow;
+    if (this.glow) this.glow.enabled = (this.profile === 'medium' || this.profile === 'realistic') && useLiveLight.getState().glow && this.moving.glow;
   }
 
   /** How far into the night it is (nightOf): the exposure opens, the sky and its light fade, the stars come out. */
@@ -434,7 +464,12 @@ export class Realism {
     u.radius.value = r;
     u.thickness.value = r / AO_RADIUS;
     if (this.glow) this.glow.exposure = this.renderer.toneMappingExposure;
-    this.composer.render();
+    // The scene's matrices worked out once for all the passes (each pass's render did it again: 3 ms each on a tower of
+    // 16,000 elements, forum topic 391); nothing moves between the passes.
+    const scene = this.scene, auto = scene.matrixWorldAutoUpdate;
+    if (auto) scene.updateMatrixWorld();
+    scene.matrixWorldAutoUpdate = false;
+    try { this.composer.render(); } finally { scene.matrixWorldAutoUpdate = auto; }
   }
 
   dispose(): void {

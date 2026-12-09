@@ -14,6 +14,28 @@ sealed class TrackingView(IModelView inner) : IModelView
 {
     public HashSet<string> Read { get; } = [];
 
+    /// <summary>
+    /// The shared sets of reads it took whole (<see cref="ReadGroup"/>: a storey's free space, a class's cutters at a revision),
+    /// by reference rather than copied into <see cref="Read"/>; null: none.
+    /// </summary>
+    public HashSet<ReadGroup>? Groups { get; private set; }
+
+    /// <summary>A shared set of reads taken whole: a small one copied, a large one kept by reference (decision 2345).</summary>
+    public void Use(ReadGroup group)
+    {
+        if (group.Count <= ReadGroup.CopyUpTo) Read.UnionWith(group.Keys);
+        else (Groups ??= new HashSet<ReadGroup>(ReferenceEqualityComparer.Instance)).Add(group);
+    }
+
+    /// <summary>What it read, as one shared set: its own reads and its groups' (for a cache's value that many builds read).</summary>
+    public ReadGroup ToGroup()
+    {
+        if (Groups == null) return new ReadGroup(Read);
+        var all = new HashSet<string>(Read);
+        foreach (var g in Groups) all.UnionWith(g.Keys);
+        return new ReadGroup(all);
+    }
+
     /// <summary>The model it reads (a view nested in it, as <see cref="RevisionCache{T}"/> records with, reads this, so its reads are its own).</summary>
     public IModelView Inner => inner;
 

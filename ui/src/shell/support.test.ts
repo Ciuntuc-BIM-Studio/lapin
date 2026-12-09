@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const call = vi.fn();
-vi.mock('../engine/session', () => ({ engine: { call: (...a: unknown[]) => call(...a) }, engineInBrowser: true }));
+// The diagnostics a report carries ask the engine for its memory (session.memory, decision 2345): answered apart.
+vi.mock('../engine/session', () => ({ engine: { call: (m: string, ...a: unknown[]) => (m === 'session.memory' ? Promise.resolve(null) : call(m, ...a)) }, engineInBrowser: true }));
 vi.mock('../app/store', () => ({ notify: vi.fn() }));
 const { sendReport, keepRecentError, RECENT, forumTopicUrl, forumQuestion } = await import('./support');
 

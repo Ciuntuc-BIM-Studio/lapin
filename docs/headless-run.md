@@ -23,7 +23,7 @@ No port is opened, no recovery journal or project copy is kept, and nothing is w
 ```
 
 - `open`: a `.lapin` file, opened as the desktop opens it (an older format brought up to date). Without it a new project starts (`plain`: one ground floor).
-- `steps`: calls of the engine's protocol, one of `doc.execute` (a command: one undo step, as ever), `doc.query`, `session.info`, `session.catalogue`. They run **as a guest editor** (`Caller("headless", "editor")`), so the dispatcher's guest rules apply on top: no file of the computer named in the arguments, no project script, no module that reaches the network. A step that fails does not stop the others.
+- `steps`: calls of the engine's protocol, one of `doc.execute` (a command: one undo step, as ever), `doc.query`, `session.info`, `session.memory` (what the engine holds in memory: heap, builds, reads; the scale guard reads it, decision 2345), `session.catalogue`. They run **as a guest editor** (`Caller("headless", "editor")`), so the dispatcher's guest rules apply on top: no file of the computer named in the arguments, no project script, no module that reaches the network. A step that fails does not stop the others.
 - A step takes an earlier step's answer with `{"$step": <n>, "path": "a.b.0"}` anywhere in its params (members by name, array items by number); it fails when that step failed.
 - `saveAs`: the project written there after the steps (tools and tests that make projects); a server's check never passes it.
 

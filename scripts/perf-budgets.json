@@ -1,0 +1,36 @@
+{
+  "about": "The scale guard's budgets (scripts/perf-guard.mjs, docs/plan-instancing.md \"Large models\", decision 2348). Measured on the generated stress tower (28 storeys, stress-tower.mjs --stress) on an M1 Max (Chrome on the graphics chip, Release engine) with headroom (measured 09.12.2026: draws 566 / 1,047 / 1,088 / 1,745, frame 5.2 / 6.5 / 7.0 / 9.4 ms, triangles 1.44 / 2.84 / 2.84 / 4.28 M, nothing drawn alone; the engine opened it in 7.8 s, heap 540 MB, 640,000 reads, at most 3,385 for one build); a run over any of them fails. Raise one only on purpose: say in the commit why the model needs more and what was measured, and keep the headroom. draws and triangles do not depend on the machine; the times do (PERF_GUARD_TIME_SCALE=2 doubles them on a slower one).",
+  "storeys": 28,
+  "displays": {
+    "drawing": {
+      "draws": 700,
+      "frameMs": 15,
+      "triangles": 1800000,
+      "aloneShare": 0.02
+    },
+    "diagram": {
+      "draws": 1250,
+      "frameMs": 18,
+      "triangles": 3600000,
+      "aloneShare": 0.02
+    },
+    "medium": {
+      "draws": 1300,
+      "frameMs": 20,
+      "triangles": 3600000,
+      "aloneShare": 0.02
+    },
+    "realistic": {
+      "draws": 2100,
+      "frameMs": 25,
+      "triangles": 5400000,
+      "aloneShare": 0.02
+    }
+  },
+  "engine": {
+    "openMs": 20000,
+    "heapMB": 900,
+    "maxOwnReads": 4500,
+    "ownReads": 800000
+  }
+}

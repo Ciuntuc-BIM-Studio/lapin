@@ -65,7 +65,8 @@ export class DynamicResolution {
   /** The last moving frame's time (ms). */
   private lastFrame = 0;
 
-  constructor(private readonly tuning: DynResTuning = TUNING) {}
+  /** `steps`: how many steps there are (the scales of SCALES by default; the effects of MOVING_EFFECTS for that controller). */
+  constructor(private readonly tuning: DynResTuning = TUNING, private readonly steps: number = SCALES.length) {}
 
   /** The camera moved at `now`. */
   moved(now: number): void { this.lastMove = now; this.pending = true; }
@@ -99,7 +100,7 @@ export class DynamicResolution {
     // The mean without the slowest frame.
     const avg = (sum - Math.max(...this.samples)) / (this.samples.length - 1);
     this.lastAvg = avg;
-    const last = SCALES.length - 1;
+    const last = this.steps - 1;
     // The step down just taken: undone when it did not make the frames quicker (the view is held back by something else).
     if (this.before !== null) {
       const before = this.before;
@@ -129,7 +130,7 @@ export class DynamicResolution {
   }
 
   private step(level: number): boolean {
-    this.level = Math.max(0, Math.min(SCALES.length - 1, level));
+    this.level = Math.max(0, Math.min(this.steps - 1, level));
     this.samples = [];
     return true;
   }
@@ -168,4 +169,64 @@ export function setDynResMode(mode: DynResMode): void {
 export function dynResWanted(): boolean {
   const f = forcedSwitch();
   return f ?? useDynRes.getState().mode === 'auto';
+}
+
+// ─── The effects while moving (forum topic 391, decision 2347) ───
+// The resolution's steps help a view held back by the pixels it fills; a large model's view is held back by what the page
+// sends the graphics chip each frame (a tower's 2,000 batches drawn twice in Medium: once for the picture, once more for the
+// occlusion's normals), which fewer pixels do not change. So a second controller, fed with the main thread's time for each
+// moving frame (not the time between frames), steps through the effects instead: first the shade in corners (the occlusion
+// pass), then the glow and, far away, the small elements drawn as at the Fast display quality. A still view always has them
+// all: the frame drawn once the camera stops is the same picture as with the setting off.
+
+/** What a moving frame leaves out, step by step (the first: nothing). */
+export interface MovingEffects {
+  /** The shade in corners (GTAO). */
+  ao: boolean;
+  /** The glow round what is very bright. */
+  glow: boolean;
+  /** Small far elements left out as at the Fast display quality (mergedLod.ts), whatever the project's. */
+  fastLod: boolean;
+}
+export const MOVING_EFFECTS: readonly MovingEffects[] = [
+  { ao: true, glow: true, fastLod: false },
+  { ao: false, glow: true, fastLod: false },
+  { ao: false, glow: false, fastLod: true },
+];
+/** The effects' steps follow the main thread's time a moving frame took (ms): a step down over 20 ms (under 50 frames a second), up under 10. */
+export const EFFECTS_TUNING: DynResTuning = { dropMs: 20, raiseMs: 10, window: 8, quickMs: 300, slowHoldMs: 5000, minGain: 0.1, noGainHoldMs: 20_000 };
+
+export type MovingFxMode = 'auto' | 'off';
+const FX_KEY = 'lapin.render3d.movingFx';
+
+/** The test switch (localStorage `lapin.movingFx`: '0' off, '1' on), read once; null: the setting decides. */
+let fxForced: boolean | null | undefined;
+function fxForcedSwitch(): boolean | null {
+  if (fxForced === undefined) {
+    try {
+      const v = globalThis.localStorage?.getItem('lapin.movingFx');
+      fxForced = v === '0' ? false : v === '1' ? true : null;
+    } catch { fxForced = null; }
+  }
+  return fxForced;
+}
+/** The switch set from here (the render guard's and the perf scripts'; undefined reads localStorage again). */
+export function setMovingFxForced(on: boolean | null | undefined): void { fxForced = on; }
+
+function fxStored(): MovingFxMode {
+  try { return globalThis.localStorage?.getItem(FX_KEY) === 'off' ? 'off' : 'auto'; } catch { return 'auto'; }
+}
+
+/** View → Display quality → Effects while moving, kept on this computer (Automatic by default). */
+export const useMovingFx = create<{ mode: MovingFxMode }>(() => ({ mode: fxStored() }));
+
+export function setMovingFxMode(mode: MovingFxMode): void {
+  useMovingFx.setState({ mode });
+  try { globalThis.localStorage?.setItem(FX_KEY, mode); } catch { /* kept for the session */ }
+}
+
+/** Whether effects may be left out while moving: the test switch, else the setting. */
+export function movingFxWanted(): boolean {
+  const f = fxForcedSwitch();
+  return f ?? useMovingFx.getState().mode === 'auto';
 }

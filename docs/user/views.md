@@ -255,6 +255,8 @@ In **Medium** and **Realistic** the sun's shadows reach over the whole site: Vie
 
 While the camera moves, a view that has many pixels to fill (Medium and Realistic, with shadows, shade in corners and reflections, on a large or Retina screen) may draw fewer of them, so it keeps turning smoothly: View → **Display quality** → *Resolution while moving* is **Automatic** by default. The view is then a little softer while it turns, orbits, pans, zooms or walks, only when its frames come slowly, down to half the screen's density at most; as soon as the camera stops it is drawn once more at the full resolution. Where the view already turns smoothly nothing changes. A still view, pictures, renders, videos and exports are always at the full resolution. Choose **Off** to keep the full resolution while moving too. Kept on this computer.
 
+A large model (a tower of many storeys, thousands of elements) may be held back by what the view sends the graphics card each frame rather than by its pixels: View → **Display quality** → *Effects while moving* is **Automatic** by default. While the camera moves and the frames take long to make, the view leaves out the shade in corners first, then the glow and, far away, the small elements, as the **Fast** precision does; as soon as the camera stops it draws everything again, so a still view is the same picture as with the setting **Off**. Where the view already turns smoothly nothing changes. Kept on this computer.
+
 ![A house in the realistic view](shots/view-realistic.webp)
 
 #### Diagram display
