@@ -5,6 +5,7 @@ import builtIn, { product } from 'virtual:lapin-modules';
 import type { ComponentType } from 'react';
 import type { PlacementRequest, Vec2, Grip, Grip3D, GripView, LapinModule, ModuleViewDef, Overlay3DProps, PlaceSourceDef, PlanOverlayProps, DrawingOverlayProps, RefLine, RibbonTabDef, ToolDef } from './module';
 import type { NodeDto } from '../engine/protocol';
+import type { AssistantToolSet } from '../assistant/contract';
 import { addModuleViews, toggleTool, useUi } from '../app/store';
 import { mergeTabs } from './ribbon';
 import { cancel, useCad } from '../viewport/cad/session';
@@ -83,6 +84,8 @@ export function subSelectionTag(node: NodeDto, partKey: string): string | null {
 export const propertySections = (ifcClass: string) => modules.flatMap((m) => m.propertySections ?? []).filter((s) => s.classes.includes(ifcClass) || s.classes.includes('*'));
 /** The modules' status bar items, in the modules' order. */
 export const statusItems = (): ComponentType[] => modules.flatMap((m) => m.statusItems ?? []);
+/** The tools the modules give the model assistant now (module.ts `assistant`): those with something to work on. */
+export const assistantToolSets = (): AssistantToolSet[] => modules.flatMap((m) => { const set = m.assistant?.(); return set ? [set] : []; });
 export const backgrounds = (): ComponentType[] => modules.map((m) => m.background).filter((b): b is ComponentType => Boolean(b));
 /** The dialog the store's `dialog` names: a module's, else the shell's (`shell`), as a module may replace it; null when none. */
 export const dialog = (id: string, shell?: Record<string, ComponentType>): ComponentType | null =>

@@ -7,13 +7,15 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Bot, Check, ChevronRight, Download, MessageSquarePlus, RefreshCw, Send, Settings2, Square, TriangleAlert, Wrench } from 'lucide-react';
-import { applyChanges, newChat, rejectChanges, send, stop, toggleAll, toggleChange, useAssistant, type ChatEntry } from './store';
-import { checkStatus, DEFAULT_CODE_MODELS, defaultModel, fetchTransport, loopbackUrl, parseModelList, saveSettings, shellTransport, transportFor, useAssistantSettings, type OllamaStatus } from './ollama';
+import { applyChanges, newChat, rejectChanges, send, stop, toggleActionRow, toggleAll, toggleChange, useAssistant, type ChatEntry } from './store';
+import { checkStatus, DEFAULT_CODE_MODELS, defaultModel, fetchTransport, loopbackUrl, parseModelList, saveSettings, shellTransport, transportFor, useAssistantSettings, visionCapable, type OllamaStatus } from './ollama';
 import { tableCsv, type Table } from './tools';
 import { cleanText } from './loop';
 import { Markdown } from './Markdown';
-import type { ChangeRow, Scalar } from './changeset';
+import type { ChangeRow, ProposedAction, Scalar } from './changeset';
+import { assistantToolSets } from '../platform/modules';
 import { isDesktop, safeFileName, saveFile } from '../engine/files';
+import { useSession } from '../engine/session';
 import { notify, select } from '../app/store';
 import { t, useLang } from '../i18n';
 
@@ -60,6 +62,7 @@ function Settings({ status, recheck }: { status: OllamaStatus | null; recheck: (
       </label>
       <p className="muted small">qwen3-coder:30b is the best tested (fast, reliable with tools); gemma4:12b runs on less memory. Install one with: ollama pull qwen3-coder:30b</p>
       <CodeModels />
+      <VisionModel status={status} />
       <div className="assistant-status-row"><Status status={status} /><button type="button" className="icon mini" title="Check again" onClick={recheck}><RefreshCw size={12} /></button></div>
     </div>
   );
@@ -77,6 +80,35 @@ function CodeModels() {
         onBlur={() => { const list = parseModelList(text); setText(list.join(', ')); saveSettings({ codeModels: list.length ? list : null }); }}
         onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
     </label>
+  );
+}
+
+/**
+ * The model that looks at pictures of scan candidates (Scan to BIM's vision hints, S5): none by default (hints off, nothing sent);
+ * one Ollama lists with the vision capability, else a warning and no hints.
+ */
+function VisionModel({ status }: { status: OllamaStatus | null }) {
+  const { url, visionModel } = useAssistantSettings();
+  const [sees, setSees] = useState<boolean | null>(null);
+  useEffect(() => {
+    setSees(null);
+    if (!visionModel || !status?.running) return;
+    const t = transportFor(location.origin, isDesktop()) === 'shell' ? shellTransport() : fetchTransport();
+    let live = true;
+    void visionCapable(t, url, visionModel).then((v) => { if (live) setSees(v); });
+    return () => { live = false; };
+  }, [url, visionModel, status?.running]);
+  return (
+    <>
+      <label className="assistant-field" title="A model that sees pictures, for hints on what scan candidates are (a door, a cupboard, a fireplace…): optional, on this computer only">
+        <span>Vision model</span>
+        <select value={visionModel ?? ''} data-field="assistant-vision-model" onChange={(e) => saveSettings({ visionModel: e.target.value || null })}>
+          <option value="">None</option>
+          {status?.models.map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+      </label>
+      {visionModel && sees === false && <p className="assistant-warn">This model cannot see pictures: choose another, or None.</p>}
+    </>
   );
 }
 
@@ -134,18 +166,20 @@ function Entry({ e }: { e: ChatEntry }) {
 
 const show = (v: Scalar | null) => (v === null ? '—' : typeof v === 'boolean' ? (v ? 'yes' : 'no') : String(v));
 
-function Changeset({ rows }: { rows: ChangeRow[] }) {
-  const accepted = rows.filter((r) => r.accepted).length;
+function Changeset({ rows, actions }: { rows: ChangeRow[]; actions: ProposedAction[] }) {
+  const actionRows = actions.flatMap((a) => a.rows);
+  const accepted = rows.filter((r) => r.accepted).length + actionRows.filter((r) => r.accepted).length;
+  const total = rows.length + actionRows.length;
   return (
     <div className="assistant-changes" data-testid="assistant-changes">
       <div className="assistant-table-head">
         <span className="small strong">Proposed changes</span>
-        <span className="muted small">{`${accepted} of ${rows.length} ticked`}</span>
+        <span className="muted small">{`${accepted} of ${total} ticked`}</span>
       </div>
-      <div className="assistant-table-scroll">
+      {rows.length > 0 && <div className="assistant-table-scroll">
         <table>
           <thead><tr>
-            <th><input type="checkbox" aria-label="Select all" checked={accepted === rows.length} onChange={(e) => toggleAll(e.target.checked)} /></th>
+            <th><input type="checkbox" aria-label="Select all" checked={accepted === total} onChange={(e) => toggleAll(e.target.checked)} /></th>
             <th>Element</th><th>Property</th>
           </tr></thead>
           <tbody>
@@ -161,24 +195,51 @@ function Changeset({ rows }: { rows: ChangeRow[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
+      {actions.map((a) => <ActionTable key={a.key} action={a} all={rows.length === 0 && actions.length === 1 ? { checked: accepted === total } : null} />)}
       <div className="assistant-actions">
-        <button type="button" className="btn primary" disabled={!accepted} onClick={() => void applyChanges().then((ok) => { if (ok) notify(`${accepted} value(s) applied: one step to undo.`); })}><Check size={13} />Apply</button>
+        <button type="button" className="btn primary" disabled={!accepted} onClick={() => void applyChanges().then((ok) => { if (ok) notify(actionRows.length ? t('Applied: one step to undo.') : `${accepted} value(s) applied: one step to undo.`); })}><Check size={13} />Apply</button>
         <button type="button" className="btn" onClick={rejectChanges}>Reject</button>
       </div>
     </div>
   );
 }
 
+/** What a module's tool proposed (elements from a scan): its rows to tick, a row clicked shown in the views. */
+function ActionTable({ action, all }: { action: ProposedAction; all: { checked: boolean } | null }) {
+  return (
+    <div className="assistant-table-scroll" data-testid="assistant-action" data-action={action.key}>
+      <table>
+        <thead><tr>
+          <th>{all ? <input type="checkbox" aria-label="Select all" checked={all.checked} onChange={(e) => toggleAll(e.target.checked)} /> : null}</th>
+          <th colSpan={2}>{action.title}</th>
+        </tr></thead>
+        <tbody>
+          {action.rows.map((r) => (
+            <tr key={r.key} data-action-row={r.key}>
+              <td><input type="checkbox" checked={r.accepted} onChange={() => toggleActionRow(action.key, r.key)} /></td>
+              <td>{action.focus ? <button type="button" className="link" title="Show it in the views" onClick={() => action.focus!(r.key)}>{r.label}</button> : r.label}</td>
+              <td data-no-i18n className="muted small">{r.detail}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function AssistantPanel() {
-  const { entries, busy, changes } = useAssistant();
+  const { entries, busy, changes, actions } = useAssistant();
   useLang((s) => s.lang); // the placeholder (a textarea's, which the translator leaves) follows the language
   const model = useAssistantSettings((s) => s.model);
   const [status, recheck] = useStatus();
   const [settings, setSettings] = useState(false);
   const [text, setText] = useState('');
+  // The modules' tools there are now (a point cloud linked: the scan's), for the intro's examples; asked again as the model changes.
+  useSession((s) => s.nodes);
+  const sets = entries.length === 0 ? assistantToolSets() : [];
   const list = useRef<HTMLDivElement>(null);
-  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [entries, changes.length]);
+  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [entries, changes.length, actions.length]);
   const ready = !!status?.running && !!model && status.models.includes(model);
   const ask = (q: string) => { if (!ready || busy) return; setText(''); void send(q); };
   // An example goes in the language the interface shows it in, so the answer comes in it too.
@@ -198,12 +259,13 @@ export function AssistantPanel() {
         {entries.length === 0 && (
           <div className="assistant-intro pad">
             <p className="muted small"><Bot size={13} /> A local model on this computer reads the project, answers and makes short reports. It proposes property values for you to apply; it never changes the geometry and never deletes anything.</p>
-            {EXAMPLES.map((q) => <button type="button" key={q} className="assistant-example" disabled={!ready} onClick={() => example(q)}>{q}</button>)}
+            {sets.some((x) => x.id === 'scan') && <p className="muted small">With a point cloud linked, it also finds walls, floors, doors and windows in the scan and proposes them for you to tick and apply.</p>}
+            {[...EXAMPLES, ...sets.flatMap((x) => x.examples ?? [])].map((q) => <button type="button" key={q} className="assistant-example" disabled={!ready} onClick={() => example(q)}>{q}</button>)}
           </div>
         )}
         {entries.map((e, i) => <Fragment key={i}><Entry e={e} /></Fragment>)}
         {busy && entries[entries.length - 1]?.text === '' && <p className="muted small pad assistant-thinking">Thinking…</p>}
-        {changes.length > 0 && <Changeset rows={changes} />}
+        {(changes.length > 0 || actions.length > 0) && <Changeset rows={changes} actions={actions} />}
       </div>
       <form className="assistant-input" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
         <textarea value={text} rows={2} placeholder={t(ready ? 'Ask about the project' : 'Ollama is needed: see the settings above')} disabled={!ready}

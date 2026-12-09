@@ -356,6 +356,107 @@ Cât timp e selectat un element verificat în această sesiune, panoul de propri
 
 ![Secțiunea Scan din panoul de proprietăți](shots/scan-deviation-properties.webp)
 
+
+### Detectează pereți, planșee, uși și ferestre dintr-o scanare
+
+**Manage → Scan → Detect from scan…** (activ cu un nor de puncte legat) găsește în scanare pereții, pardoselile și tavanele, în pereți ușile, ferestrele și golurile simple, stâlpii, grinzile, scările și rampele și (când le ceri) conductele și tubulaturile, și le oferă drept **candidați**; nu se face nimic până nu accepți. Deschide panoul **Scan candidates** în dreapta.
+
+1. Alege **Zone**: **Whole cloud** (tot norul), **Current storey band** (nivelul activ, de la pardoseala lui până la a următorului) sau **Crop box** al unui nor decupat. O clădire se detectează pe zone: o casă întreagă de zeci de milioane de puncte durează un minut sau două, o cameră câteva secunde.
+2. Bifează ce cauți: **Walls**, **Slabs**, **Doors**, **Windows**, **Openings**, **Columns**, **Beams**, **Stairs** (scări și rampe) și **Pipes and ducts** (debifat implicit: vezi mai jos), și **Manhattan** când clădirea e ortogonală: pereții aflați la cel mult 5° de cele două direcții principale ale ei se rotesc pe ele.
+3. Apasă **Detect**. Lapin citește punctele zonei, le potrivește plane, găsește pardoselile și tavanele (nivelurile), împerechează fețele pereților, caută goluri în fețele pereților și măsoară fiecare candidat. Aceeași zonă dă mereu aceiași candidați.
+
+![Panoul Scan candidates: pereții găsiți într-o scanare de cameră, unul văzut dintr-o singură parte](shots/scan-detect-panel.webp)
+
+Fiecare candidat e un rând cu valorile lui măsurate (lungime × grosime × înălțime la un perete; aria și nivelul la un planșeu), **confidence** (încrederea) și un verdict: **Fits** când punctele scanate stau în toleranța proiectului față de fețele lui, **Check** (cu notele lui) când nu. Un clic pe rând evidențiază candidatul în vederi: planul și vederea 3D desenează fiecare candidat ca o fantomă translucidă (conturul și axa unui perete, conturul unui planșeu), cel apăsat în portocaliu, cei acceptați șterși, în verde. Fantomele sunt doar pe ecran și nu se tipăresc. În plan sunt desenate peste felia scanării, pe planul nivelului pe care au fost găsite.
+
+![Fantomele peste felia scanării din plan](shots/scan-detect-plan.webp)
+
+La fiecare perete poți alege **tipul de perete** în care se face; implicit e cel mai apropiat tip al proiectului ca grosime. **Create a type when none matches** lasă Lapin să facă un tip cu dimensiunea măsurată când niciun tip al proiectului nu se încadrează în toleranță (tipurile noi se numesc „Scanned wall 200”, „Scanned door 900×2100”, „Scanned window 1200×1500”). Planșeele iau **Floor type** ales sub ele.
+
+Un perete exterior e deseori scanat dintr-o singură parte. Când lotul are astfel de pereți, panoul întreabă o singură dată, **exterior walls seen from one side only. Their thickness?**; răspunsul se folosește pentru toți din lot, iar **Accept selected** rămâne inactiv până îl dai. Până atunci, rândul unui astfel de perete scrie **thickness to give** în locul grosimii.
+
+#### Uși, ferestre și goluri
+
+O ușă, o fereastră sau o trecere e un gol în fața scanată a unui perete: scanerul vede prin el sau îi vede tocul retras în perete. Lapin așază fiecare față a unui perete pe o grilă de câțiva centimetri, găsește golurile dreptunghiulare de cel puțin 25 cm pe fiecare latură și le măsoară marginile pe punctele din jur, așa că lățimea, înălțimea și parapetul unui gol ies la un centimetru sau doi de scanare. Un perete scanat pe ambele fețe trebuie să aibă golul pe amândouă (o nișă sau un retras îl are doar pe una); un gol ascuns în spatele mobilei e o umbră, nu un gol. Ce găsește Lapin în gol hotărăște ce este:
+
+- puncte de toc pe laturi și la buiandrug, sau de foaie la mijloc, și ajunge până la pardoseală: o **ușă**;
+- la fel, dar cu parapet deasupra pardoselii: o **fereastră** (sticla se scanează rar, fiindcă lumina scanerului trece prin ea, așa că o fereastră se recunoaște după toc);
+- nimic în afară de șpaleți: un **gol** simplu (o trecere, sau o ușă ori fereastră pe care scanarea n-a prins-o).
+
+![Ușa și fereastra găsite în scanarea camerei, cu rândul ferestrei apăsat](shots/scan-detect-openings.webp)
+
+Sunt listate sub **Doors**, **Windows** și **Openings** cu lățime × înălțime, parapetul (**Sill**) unei ferestre, încrederea și verdictul, care aici spune cât de bine se potrivesc marginile golului între ele (laturile măsurate pe jumătatea de jos și pe cea de sus, cele două fețe ale peretelui una față de cealaltă). Un clic pe rând arată unde a fost scanat tocul (**Frame from the interior face**) și cât de adânci sunt șpaleții (**Reveal depth**); la un perete văzut dintr-o singură parte, șpaleții sunt singurul indiciu al grosimii lui. Fiecare rând are o listă în care spui ce este de fapt (**Door**, **Window** sau **Opening**: un toc gol luat drept ușă poate deveni gol simplu) și, la o ușă sau o fereastră, **tipul** în care se face: implicit cel mai apropiat din proiect ca dimensiuni; când acel tip se încadrează în toleranță, ușa ia dimensiunea tipului, altfel dimensiunea măsurată, sau un tip nou de acea dimensiune cu **Create a type when none matches**.
+
+În plan și în 3D, o ușă, o fereastră sau un gol se desenează în violet peste peretele lui, ca o cutie prin grosimea peretelui.
+
+![Ușa și fereastra desenate peste pereții lor, în plan](shots/scan-detect-openings-plan.webp)
+
+O ușă sau o fereastră intră în peretele ei. Bifează peretele în același lot (întâi se fac pereții, apoi golurile din ei) sau acceptă peretele înainte; un gol găsit într-un perete pe care modelul îl are deja (desenat de mână sau acceptat mai devreme) intră direct în acel perete. Când lotul are goluri ai căror pereți nu sunt în niciunul din aceste cazuri, panoul o spune, iar **Tick their walls** îi bifează pentru tine; până atunci **Accept selected** rămâne inactiv.
+
+**Accept selected** face candidații bifați într-un singur pas de anulare: pereții pe linia măsurată, cu capetele duse până unde se întâlnesc și îmbinați, planșeele după contur, ușile și ferestrele în pereții lor, cu tocul unde l-a găsit scanarea, golurile simple ca goluri în perete, fiecare măsurat față de scanare ca la **Check against scan**, așa că elementele noi sunt selectate și poartă abaterea lor (secțiunea **Scan** din panoul de proprietăți). Lista se actualizează: rândurile acceptate se șterg. **Reject** scoate din listă candidații bifați. Candidații trăiesc în sesiune, niciodată în model; pereții, ușile și ferestrele cer modulul de arhitectură.
+
+![Pereții camerei, ușa și fereastra ei, făcuți din candidați](shots/scan-detect-accepted.webp)
+
+#### Stâlpi, grinzi, scări și conducte
+
+Cu **Columns**, **Beams** și **Stairs** bifate (și **Pipes and ducts** când le vrei), Detect caută și ce stă în picioare, ce reazemă și ce urcă în cameră:
+
+- **Stâlpi rotunzi**: un cilindru vertical de cel puțin 15 cm diametru și 1,5 m înălțime. Lapin potrivește cilindri pe punctele pe care nu le-a luat nicio față plană (axa din normalele punctelor, cercul prin cele mai mici pătrate) și păstrează unul doar unde punctele lui se rotesc cu adevărat în jurul unei axe, așa că muchia unde treapta întâlnește contratreapta, sau o plintă, nu e luată drept stâlp.
+- **Stâlpi dreptunghiulari**: două fețe verticale înguste față în față, cu una sau ambele fețe de la capete, fără nimic scanat înăuntru. E găsit și un stâlp lipit de perete, văzut pe trei fețe; a patra față e unde se termină celelalte două. Fără **Columns** bifat, cele două fețe lungi ale unui asemenea stâlp ar fi listate ca un perete scurt și gros; cu el bifat, sunt ale stâlpului și acolo nu se propune niciun perete.
+- **Grinzi**: o față inferioară lungă și îngustă, cu o față laterală care urcă de la marginea ei până la un tavan găsit în scanare. Lățimea se măsoară între fețele laterale (sau pe fața inferioară când s-a scanat o singură latură), înălțimea de la fața inferioară la tavan.
+- **Tubulaturi**: aceeași cutie, cu ambele laturi scanate, dar oprită sub tavan: o tubulatură rectangulară, nu o grindă.
+- **Conducte**: orice alt cilindru, orizontal, înclinat sau vertical, cu diametrul și panta lui. O conductă verticală (o coloană) e listată, dar nu se face încă din scanare: deseneaz-o manual.
+- **Scări**: cel puțin trei suprafețe mici orizontale care urcă regulat în înălțime și în plan (contratrepte de 10–23 cm, trepte de 18–50 cm, fiecare pas la câțiva centimetri de ceilalți) sunt o rampă dreaptă de scară: numărul de contratrepte, înălțimea contratreptei, lățimea treptei, lățimea scării, piciorul ei (mijlocul primei contratrepte), sensul de urcare și dacă s-a găsit o pardoseală sau un podest la picior și la capăt. Un podest sau o întoarcere încheie rampa: fiecare rampă e o scară separată.
+- **Rampe**: o suprafață cu pantă constantă între 2° și 1:8, lată de 0,6 până la 5 m, care pleacă de la o pardoseală sau ajunge la una, cu panta, lățimea și lungimea ei.
+
+![Stâlpi, o grindă, o scară și o conductă găsite într-o scanare de cameră](shots/scan-detect-structure.webp)
+
+Fiecare e listat cu dimensiunile măsurate (Ø sau lățime × adâncime și înălțimea unui stâlp, lungimea și secțiunea unei grinzi, Ø și lungimea unei conducte, contratrepte × înălțime și treapta unei scări, panta unei rampe), încrederea și potrivirea, și e desenat ca fantomă: secțiunea unui stâlp și banda unei grinzi cu roșu, o conductă sau o tubulatură cu verde (în 3D, un tub de-a lungul axei), rampa unei scări cu treptele ei (în 3D, ca trepte).
+
+![Fantomele stâlpilor, grinzii, scării și conductei peste secțiunea planului](shots/scan-detect-structure-plan.webp)
+
+Un stâlp sau o grindă se face în **tipul** ales pe rândul lui, implicit cel mai apropiat din proiect ca secțiune (un stâlp dreptunghiular în oricare sens); cu **Create a type when none matches** se face un tip cu secțiunea măsurată („Scanned column Ø300”, „Scanned beam 250×400”). Stâlpul are înălțimea scanată; partea de sus a grinzii e unde o are scanarea. O scară se face prin comanda configuratorului de scări, cu tipul de scară dreaptă al proiectului (sau tipul ales; fără niciunul, scara de beton a lui Lapin), cu contratreptele și treapta măsurate, piciorul și sensul ei; urcă până la nivelul la a cărui cotă ajunge capătul ei, altfel cu o diferență de nivel proprie. O rampă se face la fel, cu un tip de rampă și panta ei.
+
+**Pipes and ducts** e debifat implicit: scanarea nu poate spune ce transportă o conductă, iar Lapin nu ghicește niciodată. Când lotul are conducte sau tubulaturi, panoul întreabă **Which system do the pipes and ducts go in?**: alege unul dintre sistemele proiectului sau, cu **New system…**, instalația unui sistem nou făcut pentru ele (*Scanned pipes*, *Scanned ducts*); Accept rămâne inactiv până alegi. Fiecare conductă se face ca traseu al acelui sistem de-a lungul axei ei, la diametrul ei și la cotele ei (o canalizare își păstrează panta); o tubulatură rectangulară intră într-un sistem de aer (introducere sau evacuare).
+
+Stâlpii și grinzile cer modulul de structură, scările și rampele modulul de arhitectură, conductele și tubulaturile modulul MEP: într-o ediție fără unul dintre ele, tipul de element e refuzat cu numele modulului. Tot ce e bifat se face într-un singur pas de anulare și se măsoară față de scanare, ca la pereți.
+
+![Stâlpii, grinda, scara și conducta făcute din scanare](shots/scan-detect-structure-3d.webp)
+
+#### Cere asistentului să detecteze dintr-o scanare
+
+În aplicația desktop, [asistentul](assistant.md) poate face aceeași detectare într-o conversație. Cu un nor de puncte legat, are uneltele scanării: cere-i, de exemplu, *Detectează din scanare pereții, plăcile, ușile și ferestrele acestui nivel*, sau *doar camera asta* după ce selectezi camera (poate lua drept zonă și caseta de secțiune din 3D sau caseta de decupare a norului). Îți spune ce a găsit motorul și întreabă ce scanarea nu poate hotărî:
+
+- tipul pentru fiecare grup de pereți, cu tipul cel mai apropiat din proiect: *11 pereți de circa 25 cm, 3 de circa 12 cm: folosesc Brick 250 și Partition 125?*;
+- grosimea pereților văzuți dintr-o singură parte, o singură dată pe lot; apoi îți refolosește răspunsul;
+- dacă un gol fără toc în scanare e o ușă, o fereastră sau un gol simplu;
+- înainte să facă tipuri noi, și care candidați se potrivesc cu scanarea mai prost decât toleranța.
+
+Cât vorbiți, candidații se desenează ca fantome în plan și în 3D, iar tabelul de sub răspuns îi listează pe toți. Îl poți îndruma în cuvinte: *pereții au 30 cm aici*, *aceea e o ușă*, *folosește Partition 125 pentru cei subțiri*, *ăla e un stâlp, nu un perete* (renunță la perete și caută un stâlp în același loc; ce găsește se adaugă în listă, ca să-l accepți). Cere-i și *stâlpii, grinzile și scările acestui nivel*: grupează stâlpii pe secțiuni cu tipul cel mai apropiat din proiect, spune pentru fiecare scară contratreptele, înălțimea lor și treapta, și întreabă în ce sistem intră conductele (nu ghicește niciodată instalația). Dimensiunile vin mereu din măsurarea lui Lapin, niciodată de la model.
+
+Când ești de acord, **propune** elementele: ele așteaptă la **Modificări propuse**, sub **Elemente din scanare**, câte un rând bifat pentru fiecare element, cu dimensiunile lui. Un clic pe rând îi evidențiază fantoma, debifează ce nu vrei, iar **Aplică** le face într-un singur pas de anulare, ca **Accept selected**. Asistentul nu face nimic de unul singur.
+
+![Asistentul: pereții găsiți într-o scanare de cameră, întrebările lui și elementele propuse spre aprobare](shots/scan-assistant.webp)
+
+#### Indicii vizuale (opțional)
+
+O scanare măsoară bine dimensiunile, dar nu poate spune ce este un gol sau o cutie: un gol până la pardoseală poate fi o ușă sau un șemineu, o cutie îngustă un stâlp sau un dulap. Dacă ai un model local care **vede imagini**, Lapin îi poate arăta imagini ale unui candidat și îl poate întreba. Răspunsul lui e un **indiciu**: arătat lângă candidat, niciodată aplicat de la sine.
+
+- **Ce îți trebuie.** Aplicația desktop, [Ollama](assistant.md#pregătirea) și un model cu viziune instalat în el, de exemplu `ollama pull gemma3:12b` (circa 8 GB) sau `ollama pull qwen2.5vl:7b` (circa 6 GB). În setările asistentului (butonul cu rotiță), alege-l ca **Model de viziune**. Cu **Niciunul** (implicit) nu există indicii vizuale: nu se întreabă și nu se trimite nimic. Un model pe care Ollama nu îl listează ca văzând imagini este refuzat, cu o notă. Lapin nu livrează niciun model.
+- **Uită-te.** În **Candidați din scanare**, dă clic pe un rând și pe **Uită-te la el**, sau bifează câțiva și **Uită-te la cele bifate** (cel mult patru o dată). Lapin desenează două imagini ale candidatului din punctele din jurul lui (din față, dinspre cameră, și oblic pentru un perete sau un gol; oblic din două părți pentru orice altceva), cu candidatul conturat cu magenta, și le trimite modelului de viziune împreună cu ce s-a măsurat. Acesta răspunde cu o etichetă dintr-o listă fixă (ușă, fereastră, dulap sau șifonier, calorifer, șemineu, stâlp, pilastru, scară, conductă, tubulatură, mobilier, echipament, altceva, necunoscut), încrederea lui și un motiv scurt.
+- **Indiciul** apare pe rând: *Pare să fie: Șemineu 0.70 (indiciu)*; ține mouse-ul deasupra lui pentru motivul modelului. Când indiciul nu se potrivește cu ce a găsit motorul și modelul e destul de sigur (0,6 sau mai mult), rândul oferă o sugestie, **Debifează-l** sau **Fă-l fereastră**; nimic nu se schimbă până nu dai clic pe ea. Dimensiunile sunt mereu cele din scanare: un număr scris de model nu este citit niciodată.
+
+![Ce i se arată modelului de viziune: două imagini ale ușii desenate din scanare, candidatul conturat cu magenta](shots/scan-vision-pictures.webp)
+
+![Ușa și fereastra în Candidați din scanare, fiecare cu indiciul modelului de viziune](shots/scan-vision-hints.webp)
+
+Asistentul poate folosi aceleași indicii într-o conversație: cu un model de viziune ales, se poate **uita** la candidații despre care întrebi (*uită-te la ușă și la fereastră*, *ce e golul de la nivelul pardoselii?*) și îți spune ce sugerează imaginile, de exemplu *golul de la nivelul pardoselii pare un șemineu, nu o ușă: îl resping?*. Întreabă înainte să respingă sau să schimbe ceva; indiciile apar în lista candidaților pe care o citește.
+
+![Asistentul se uită la ușă și la fereastră cu modelul de viziune](shots/scan-vision-chat.webp)
+
+Totul rămâne pe calculatorul tău: punctele vin din motorul Lapin, imaginile le desenează Lapin, iar Ollama rulează local. Fiecare privire durează câteva secunde pentru fiecare candidat (după calculator și model) și cere memorie pentru model. Imaginile sunt desenate din culorile punctelor (un nor fără culori, în gri); pentru Gaussian splats se folosesc centrele și culorile lor, iar imagini ca o fotografie din splat-uri vor veni mai târziu. Plasarea de mobilier din bibliotecă după ce recunoaște modelul este plănuită pentru mai târziu.
+
+
 ## Modele 3D
 
 **Export 3D (glTF, USD, DAE)…** scrie modelul ca suprafețe pentru randare, vizualizare și realitate augmentată (AR):

@@ -93,7 +93,7 @@ The engine serves it as **`session.catalogue`** (`CommandCatalogue.cs`): the pro
 
 Keys read further away than the catalogue looks are not listed; the command still takes them (`**kwargs` go as they are), and its error names what is missing. A premium module built elsewhere has its commands listed with no arguments. A command added to the engine shows here after the next build; `CommandCatalogueTests` fails when a registered command is missing from the file.
 
-An argument that holds more than its name and type say carries a note (`// catalogue <key>: …` lines beside the code that reads it, served as the argument's `doc`), which is in the call's docstring and the stubs: `help(lapin.architecture.update_roof)` tells what `attrs.layers` takes.
+An argument that holds more than its name and type say carries a note (`// catalogue <key>: …` lines beside the code that reads it, served as the argument's `doc`), which is in the call's docstring and the stubs: `help(lapin.architecture.update_roof)` tells what `attrs.layers` takes. What a command or query gives back, where its source says (`// catalogue returns: …` lines; the scan module's say it for all of theirs), is the entry's `returns`, at the end of the docstring: `help(lapin.scan.detect)`.
 
 ### Editor completion
 
@@ -236,6 +236,20 @@ lapin.element.attach_to(ids=columns, end="top", targets=[floor], mode="trim")
 for row in lapin.element.attachments(ids=columns)["elements"]:
     top = next(e for e in row["ends"] if e["end"] == "top")
     print(row["name"], top["result"]["built"], top["result"]["path"], top["problems"])
+```
+
+Scan to BIM (docs/plan-scan-to-bim.md): the ground floor's walls, floors, doors and windows detected in the linked point clouds, the ones that fit the scan within the tolerance accepted in one undo step, the walls seen from one side given 25 cm, then each new element's deviation. These are the same `scan.*` commands and queries the assistant's scan tools use; `help(lapin.scan.detect)` and `help(lapin.scan.accept)` give their arguments and what they return, from the catalogue:
+
+```python
+ground = lapin.model.storey()
+found = lapin.scan.detect(storey=ground.id, kinds=["wall", "slab", "door", "window", "opening"])
+fits = [c for c in found["candidates"] if c["deviation"]["verdict"] == "ok"]
+for c in fits:
+    print(c["id"], c["kind"], c.get("length") or c.get("width"), c.get("thickness"), f"{c['confidence']:.2f}")
+made = lapin.scan.accept(candidates=[c["id"] for c in fits], exterior_thickness=0.25, create_types=False)
+for e in made["elements"]:
+    print(e["kind"], e["id"], e["deviation"]["p95"], e["deviation"]["verdict"])
+print(made["notes"])   # the types used where none matched, the walls laid behind the face scanned
 ```
 
 ## External geometry and live scripts

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import os
 import socket
 import struct
 import threading
+from pathlib import Path
 import unittest
 
 from lapinbim._frame import Obj, decode, encode
@@ -87,6 +89,30 @@ class NameTests(unittest.TestCase):
         self.assertEqual(e.notes, {"attrs": "attrs.layers is a list of {material, thickness, role?, name?}"})
         self.assertIn("attrs: attrs.layers is a list of {material, thickness, role?, name?}", e.doc())
         self.assertNotIn("id:", e.doc())
+
+    def test_what_a_call_returns_from_the_catalogue_is_in_the_docstring(self):
+        e = Entry({"name": "scan.detect", "args": [{"name": "kinds", "type": "list", "doc": "\"wall\", \"slab\", \"door\""}],
+                   "returns": "{candidates: [{id, kind, confidence}], levels, notes}"}, "query")
+        self.assertEqual(e.returns, "{candidates: [{id, kind, confidence}], levels, notes}")
+        self.assertTrue(e.doc().endswith("Returns: {candidates: [{id, kind, confidence}], levels, notes}"))
+        self.assertIn("kinds: \"wall\", \"slab\", \"door\"", e.doc())
+        self.assertIn("Returns: {rejected}", Entry({"name": "scan.zones", "returns": "{rejected}"}, "query").doc())
+        self.assertIsNone(Entry({"name": "x.y", "args": []}, "command").returns)
+
+    def test_the_repos_catalogue_has_the_scan_tools_with_their_notes(self):
+        path = Path(__file__).resolve().parents[2] / "engine/src/Platform/Lapin.Protocol/catalogue.json"
+        if not path.exists():
+            self.skipTest("no checkout of the repo beside the package")
+        c = Catalogue(json.loads(path.read_text(encoding="utf-8")))
+        detect = c.entry("scan.detect")
+        self.assertEqual(detect.kind, "query")
+        self.assertIn("kinds", detect.notes)
+        self.assertIn("candidates", detect.returns)
+        self.assertIs(c.namespaces["scan"]["detect"], detect)
+        accept = c.entry("scan.accept")
+        self.assertEqual(accept.kind, "command")
+        self.assertIn("exterior_thickness", accept.py)
+        self.assertIn("Returns:", accept.doc())
 
     def test_the_catalogue_names_namespaces_and_plurals_and_a_query_named_as_a_command(self):
         info = {"product": {"id": "lapin"}, "engineVersion": "0.1.5",

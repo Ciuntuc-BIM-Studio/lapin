@@ -11,6 +11,7 @@ import type * as THREE from 'three';
 import type { NodeDto } from '../engine/protocol';
 import type { Icon } from '../icons';
 import type { DrawMethods } from './drawMethods';
+import type { AssistantToolSet } from '../assistant/contract';
 
 export interface Vec2 { x: number; y: number }
 
@@ -595,6 +596,12 @@ export interface LapinModule {
   legacyTools?: ToolDef[];
   /** Tools for the viewport hotbar (1–9), in order. */
   hotbar?: ToolDef[];
+  /**
+   * Tools it gives the model assistant (assistant/contract.ts; the scan module's, Scan to BIM S3), asked for each question:
+   * null when they have nothing to work on now (no point cloud linked). The desktop's only: a module leaves it out of the web
+   * build (`import.meta.env.VITE_ENGINE !== 'worker'`), as the assistant is.
+   */
+  assistant?: () => AssistantToolSet | null;
   propertySections?: PropertySectionDef[];
   /**
    * The properties panel of a part of an element selected on its own (`owner#tag`, as a grid's axis is: a stair's railing,

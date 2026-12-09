@@ -4051,3 +4051,26 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .sel-card.scan-card .scan-band { gap: 6px; line-height: 1.1; }
 .sel-card.scan-card .scan-swatch { width: 18px; height: 10px; border-radius: 2px; flex: none; }
 .scan-section .row { gap: 6px; margin-top: 4px; }
+/* Scan candidates (S1): the list, the exterior-thickness prompt; the ghosts are drawn by the plan and 3D overlays. */
+.scan-backdrop .scan-dialog.scan-detect { width: min(420px, 40vw); max-height: 100%; display: flex; flex-direction: column; min-height: 0; }
+/* A long list (walls, slabs, doors, windows) scrolls; the footer with Accept stays in sight. */
+.scan-detect .scan-body { flex: 1 1 auto; min-height: 0; }
+.scan-detect .dialog-foot { flex: none; }
+.scan-detect .scan-zone { display: flex; flex-direction: column; gap: 6px; }
+.scan-detect .row { align-items: center; gap: 8px; flex-wrap: wrap; }
+.scan-detect .scan-group { margin: 6px 0 2px; font-size: 12px; }
+.scan-detect .scan-cands { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.scan-detect .scan-cand { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; }
+.scan-detect .scan-cand.selected { border-color: var(--accent); background: var(--accent-wash); }
+.scan-detect .scan-cand.scan-cand-done { opacity: 0.6; }
+.scan-detect .scan-cand-notes { margin: 2px 0 0; padding-left: 16px; }
+.scan-detect .scan-cand-type select { max-width: 100%; }
+.scan-detect .scan-tag { font-size: 10px; padding: 0 4px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink-muted); }
+.scan-detect .scan-exterior { border: 1px solid #c47a00; border-radius: 4px; padding: 6px; }
+.scan-detect .scan-hint-row { gap: 6px; flex-wrap: wrap; align-items: center; }
+.scan-detect .scan-hint { font-size: 10px; padding: 0 5px; border: 1px dashed #b0008a; border-radius: 3px; color: #8a006c; }
+.scan-detect .scan-hint.agrees { border-color: var(--rule); color: var(--ink-muted); }
+:root[data-theme="dark"] .scan-detect .scan-hint:not(.agrees) { color: #f08ad8; border-color: #f08ad8; }
+.scan-detect .scan-exterior p { margin: 0 0 4px; }
+.scan-detect .scan-exterior input.num { width: 72px; }
+

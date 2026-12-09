@@ -16,7 +16,7 @@ namespace Lapin.Scan;
 /// decides the verdict: <c>ok</c> when the 95th percentile is within it, else <c>check</c>. Everything is derived on every ask;
 /// the points never enter the model.
 /// </summary>
-public sealed class ScanModule : ILapinModule
+public sealed partial class ScanModule : ILapinModule
 {
     public string Id => "scan";
     public string Name => "Scan to BIM";
@@ -31,12 +31,17 @@ public sealed class ScanModule : ILapinModule
     public void Register(IModuleRegistry r)
     {
         r.Query("options", (q, _) => ScanSettings.ToJson(q.Model));
+        // catalogue returns: {tolerance, defaultTolerance, minTolerance, maxTolerance, defaultRadius, maxRadius}, all in metres: the project's tolerance a scanned element is judged by.
         // {tolerance: m (0.001–0.5)}. One undo step.
         r.Command("setOptions", "Scan tolerance", (ctx, a) => { ScanSettings.Write(ctx, a); return ScanSettings.ToJson(ctx.Model); });
+        // catalogue tolerance: the project's scan tolerance in metres (0.001–0.5; default 0.02).
+        // catalogue returns: the options as scan.options gives them.
         // {ids: [element ids], links?: [point cloud link ids] (default: every cloud shown), radius?: m (default 0.10, at most 0.5)}.
         r.Query("deviation", (q, a) => Deviation(q, a));
         // {id, links?, radius?, max?: points sent (default 200 000)}.
         r.Query("deviationPoints", (q, a) => DeviationPoints(q, a));
+        RegisterDetection(r);
+        RegisterVision(r);
     }
 
     static double RadiusOf(JsonObject a, double tolerance)
@@ -81,6 +86,9 @@ public sealed class ScanModule : ILapinModule
         notes.AddRange(cloud.Notes);
         var (signed, index) = ScanDeviation.Distances(surface, cloud.Xyz, cloud.Count, radius);
         if (signed.Length == 0 && cloud.Links.Count > 0) notes.Add($"No scanned point lies within {radius:0.###} m of the element.");
+        // What lies on another surface near it (a floor along a wall's foot, a crossing wall) is not the element's.
+        (signed, index, var other) = ScanDeviation.OwnSurfaces(surface, cloud.Xyz, signed, index);
+        if (other > 0) notes.Add($"{other:N0} points on other surfaces near it (a floor, a ceiling, a crossing wall) left out.");
         return new(surface, cloud, signed, index, notes);
     }
 
@@ -189,6 +197,11 @@ public sealed class ScanModule : ILapinModule
 
     static JsonObject Deviation(IQueryContext q, JsonObject a)
     {
+        // catalogue ids: the elements to measure (at most 500 a call); id: one element.
+        // catalogue links: the point cloud links measured against (default: every cloud shown).
+        // catalogue radius: the search radius round each element in metres (default 0.10, at most 0.5, never under the tolerance).
+        // catalogue returns: {tolerance, radius, links, seconds, elements: [{id, name, points, mean, median, p95, max (m), within, coverage (0–1),
+        // catalogue returns: area (m²), faces: [{name, area, coverage, hidden}], verdict ("ok": p95 within the tolerance, "check", "none": no points), notes}]}.
         var ids = (a["ids"] as JsonArray ?? (a["id"] is JsonValue ? new JsonArray(a["id"]!.DeepClone()) : throw new CommandException("Which elements (ids)?")))
             .Select(x => (string?)x).OfType<string>().Distinct().ToList();
         if (ids.Count > MaxElements) throw new CommandException($"{ids.Count} elements asked: scan.deviation measures at most {MaxElements} a call; ask in parts.");
@@ -196,9 +209,22 @@ public sealed class ScanModule : ILapinModule
         var radius = RadiusOf(a, tolerance);
         var links = LinksOf(q, a);
         var clock = Stopwatch.StartNew();
+        var used = new HashSet<string>();
+        var elements = MeasureAll(q, ids, links, radius, tolerance, used);
+        return new JsonObject
+        {
+            ["tolerance"] = tolerance, ["radius"] = radius,
+            ["links"] = new JsonArray(used.Select(x => (JsonNode)x).ToArray()),
+            ["elements"] = elements,
+            ["seconds"] = Math.Round(clock.Elapsed.TotalSeconds, 3),
+        };
+    }
+
+    /// <summary>Each element's deviation from <paramref name="links"/>' points, as <c>scan.deviation</c> gives it; the links read added to <paramref name="used"/>.</summary>
+    static JsonArray MeasureAll(IQueryContext q, IReadOnlyList<string> ids, List<Entity> links, double radius, double tolerance, HashSet<string> used)
+    {
         var round = new Round(q);
         var elements = new JsonArray();
-        var used = new HashSet<string>();
         foreach (var id in ids)
         {
             var m = MeasureOne(q, id, links, radius);
@@ -224,17 +250,13 @@ public sealed class ScanModule : ILapinModule
             o["notes"] = new JsonArray(m.Notes.Select(x => (JsonNode)x).ToArray());
             elements.Add((JsonNode)o);
         }
-        return new JsonObject
-        {
-            ["tolerance"] = tolerance, ["radius"] = radius,
-            ["links"] = new JsonArray(used.Select(x => (JsonNode)x).ToArray()),
-            ["elements"] = elements,
-            ["seconds"] = Math.Round(clock.Elapsed.TotalSeconds, 3),
-        };
+        return elements;
     }
 
     static JsonObject DeviationPoints(IQueryContext q, JsonObject a)
     {
+        // catalogue max: the most points sent (default 200 000, at most 2 000 000), thinned evenly.
+        // catalogue returns: {id, tolerance, radius, origin, count, total, positions, distances (base64 float32, relative to origin; signed: outside +), min, max, notes}.
         var id = (string?)a["id"] ?? throw new CommandException("Which element (id)?");
         var tolerance = ScanSettings.Tolerance(q.Model);
         var radius = RadiusOf(a, tolerance);

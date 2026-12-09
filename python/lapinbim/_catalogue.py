@@ -67,7 +67,7 @@ def merge(info: dict, served: dict | None) -> dict:
 class Entry:
     """One command or query as a Python call: its engine name, kind, label and arguments (engine name → type)."""
 
-    __slots__ = ("name", "kind", "label", "module", "args", "notes", "py")
+    __slots__ = ("name", "kind", "label", "module", "args", "notes", "returns", "py")
 
     def __init__(self, raw: dict, kind: str):
         self.name: str = raw["name"]
@@ -77,6 +77,8 @@ class Entry:
         self.args: dict[str, str | None] = {a["name"]: a.get("type") for a in raw.get("args") or []}
         # What the catalogue says of an argument its name and type cannot (a roof's attrs.layers): engine name → note.
         self.notes: dict[str, str] = {a["name"]: a["doc"] for a in raw.get("args") or [] if a.get("doc")}
+        # What it gives back, where the engine's source says (``// catalogue returns: …``).
+        self.returns: str | None = raw.get("returns")
         # The Python name of each argument → the engine's.
         self.py: dict[str, str] = {}
         for a in self.args:
@@ -95,13 +97,14 @@ class Entry:
     def doc(self) -> str:
         what = "query" if self.kind == "query" else "command"
         head = f"{self.label} ({what} {self.name})." if self.label else f"The {what} {self.name}."
+        tail = f"\n\nReturns: {self.returns}" if self.returns else ""
         if not self.args:
-            return head
+            return head + tail
         text = head + "\n\nArguments: " + ", ".join(f"{p}" + (f" ({self.args[a]})" if self.args[a] else "") for p, a in self.py.items()) + "."
         for p, a in self.py.items():
             if a in self.notes:
                 text += f"\n\n{p}: {self.notes[a]}"
-        return text
+        return text + tail
 
 
 class Catalogue:

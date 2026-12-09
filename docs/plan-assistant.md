@@ -9,7 +9,7 @@ Asked for and approved by the user on 29.10.2026.
 - **Local only.** The model runs in [Ollama](https://ollama.com) on this computer (`http://127.0.0.1:11434`). Nothing about the project leaves the machine. The address setting accepts only loopback (`127.0.0.1`, `localhost`, `::1`, always written as `127.0.0.1`, which the desktop's content policy allows).
 - **Desktop only.** The web build (the engine in a Web Worker, `VITE_ENGINE=worker`) has no assistant at all: no panel, no settings, no menu entry, no command. The gate is a build-time constant there, so the bundler drops the code (checked: the web bundle has no `/api/chat`, no `propose_properties`, no assistant chunk; only the i18n tables carry its phrases). A guest in a shared session has none either.
 - **Read, analyse, report, enrich.** Never design, never geometry, never delete, never another command.
-- **Tools, not code.** The model sees eight tools, not the generic `lapin_execute` of the MCP bridge (`docs/mcp.md`).
+- **Tools, not code.** The model sees eight tools, not the generic `lapin_execute` of the MCP bridge (`docs/mcp.md`), and those the product's modules add (below, *Modules' tools*).
 - **The engine or deterministic code computes.** Every count, sum, average, minimum and maximum comes from the `aggregate` tool (TypeScript over the session and the engine's quantities). The system prompt forbids the model's own arithmetic.
 - **Proposals, not edits.** The one tool that writes, `propose_properties`, only fills a changeset. The user ticks and applies it; Apply is one engine edit, one undo step.
 - **Small context.** Each result is capped at 6,000 characters of JSON, with paging (`offset`, `limit` ≤ 50, `next_offset`, `truncated`); the whole list goes to the chat's table for the user, not to the model.
@@ -53,6 +53,10 @@ All take and return JSON; lengths in metres, areas m², volumes m³. A failure i
 
 ¹ The filter: `class` (IfcDoor, "doors", several comma-separated), `storey` (name or id), `type` (part of the type's name), `name_contains`, `selected_only`, `where[{field, op, value}]` with `op` one of `= != > >= < <= contains exists missing` (also `gt`, `eq`, `not_equals`… as models write them). A field is a quantity (`Width`, `Length`, `NetSideArea`… the base set's first), an attribute, a parameter, `Set.Name` (`Pset_DoorCommon.FireRating`, `Qto_WallBaseQuantities.Length`) or one of `id class name storey type`. A value may carry a unit (`"1 m"`, `"900 mm"`, `"1,2"`). A field no candidate has is named back with the fields they do have (`note`), so the model can ask again.
 
+## Modules' tools (decision 2354)
+
+A module may give the assistant tools of its own: `LapinModule.assistant` returns an `AssistantToolSet` (`ui/src/assistant/contract.ts`) or null when it has nothing to work on now: function schemas, a section of the system prompt (data, in the module), example questions for the panel, and a runner given the arguments and Stop's signal, with no way to execute a command. Each question asks the modules again (`assistantToolSets()`), so the tools offered and the system prompt (rebuilt for each question, the conversation kept) follow the project: a point cloud linked brings the scan's. A module's tool proposes through a `ProposedAction` (changeset.ts): rows the user ticks and the one command the ticked rows become; Apply sends the values' `element.setParam` steps and the actions' commands as one `edit.batch`, named by the first action's title, then gives each action what its step returned. A later proposal of the same row replaces the earlier one. The first module with tools is `scan` (Scan to BIM, S3: docs/plan-scan-to-bim.md): `scan_zones`, `scan_detect`, `scan_candidates`, `scan_preview`, `scan_reject`, `scan_propose_accept`, `scan_deviation`. Like the assistant, a module's tools are the desktop's only: the module leaves them out of the web build. A tool set's `defs` and `prompt` may change with the settings (read at each question): the scan's `scan_look` and its rules are offered only while a vision model is chosen (S5).
+
 ## Property sets: the rule
 
 Held in the engine (`StandardPsets`, `engine/src/Platform/Lapin.Platform/StandardPsets.cs`), sent to the interface by `params.standardSets`, checked by both:
@@ -74,6 +78,8 @@ The default is the first installed of `qwen3-coder:30b`, then `gemma4:12b`, else
 
 Requests: `/api/chat` with `tools`, `stream: true`, `think: false`, `temperature 0.1`, `num_ctx 16384`. The system prompt: only the tools, never invented data, numbers from `aggregate`, no geometry or deleting, proposals only, the Pset rule, metres, page with offset, answer briefly in the user's language (the interface's language as the fallback). A reasoning channel some models leak with thinking off (gemma4's `thought … <channel|>`) is cut from the answer.
 
+**Image input (Scan to BIM, S5, decision 2356).** `OllamaMessage` carries `images` (base64 PNGs, no `data:` prefix), as Ollama's chat takes them. The settings have an optional **Vision model** (`visionModel`, None by default), separate from the chat model, so a tool-calling model (qwen3-coder) and a seeing one (gemma3, qwen2.5vl, llava) can work together; `visionCapable` reads `/api/show`'s `capabilities` for `vision`, and the vision call is refused before anything is sent when it is not there (or Ollama does not say). The vision call (`ui/src/modules/scan/vision.ts`) is one `/api/chat` request, not streamed, temperature 0, with the answer's JSON schema as `format` (structured output), its answer checked against a closed list all the same. The pictures are drawn in the interface from the engine's points and go only to the Ollama on this computer. The chat model never sees the pictures: it reads the vision model's labels through `scan_look`'s result.
+
 ## Limits
 
 - At most 8 rounds of tool calls per question, then the model is asked to answer with what it has.
@@ -83,7 +89,9 @@ Requests: `/api/chat` with `tools`, `stream: true`, `think: false`, `temperature
 ## Stages
 
 1. **Done (29.10.2026):** the tools, the loop, the panel, the changeset and Apply, the Pset rule in the engine and the export, the shell transport for Windows, tests (vitest: tools, aggregation, truncation, the Pset rule, the changeset, the loop against a fake Ollama, the gate; xUnit: the rule, the export, one undo step; Rust: the line reader), the guide's page and its scene (a stand-in for Ollama, under the development switch).
-2. Next, if wanted: proposals for types (a type's parameter, which its elements inherit), a selection tool ("select the doors it found"), exporting a report as XLSX through the engine, more standard sets (MEP), and a model-quality check in the settings (the two-step tool test, run on demand).
+2. **Done (09.12.2026, decision 2354):** modules' tools and proposed actions in the changeset; the scan module's (Scan to BIM, S3).
+   - **Done (09.12.2026, decision 2356):** image input and the optional vision model, for the scan's vision hints (`scan_look`, Scan to BIM S5).
+3. Next, if wanted: proposals for types (a type's parameter, which its elements inherit), a selection tool ("select the doors it found"), exporting a report as XLSX through the engine, more standard sets (MEP), and a model-quality check in the settings (the two-step tool test, run on demand).
 
 ## The first trial with real models (29.10.2026)
 

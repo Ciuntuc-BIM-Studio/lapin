@@ -23,7 +23,8 @@ export const DEFAULT_CODE_MODELS = ['qwen3-coder:30b', 'qwen2.5-coder:32b', 'qwe
 
 /** One message of an Ollama chat. */
 export interface OllamaToolCall { id?: string; function: { name: string; arguments: Record<string, unknown> | string } }
-export interface OllamaMessage { role: 'system' | 'user' | 'assistant' | 'tool'; content: string; tool_calls?: OllamaToolCall[]; tool_name?: string }
+/** `images`: pictures as base64 (no `data:` prefix), for a model that sees (Scan to BIM's vision hints, S5); rendered on this computer, sent only to the local Ollama. */
+export interface OllamaMessage { role: 'system' | 'user' | 'assistant' | 'tool'; content: string; tool_calls?: OllamaToolCall[]; tool_name?: string; images?: string[] }
 /** One line of a streamed /api/chat answer. */
 export interface OllamaChunk {
   message?: { role?: string; content?: string; tool_calls?: OllamaToolCall[] };
@@ -201,10 +202,24 @@ export async function checkStatus(t: OllamaTransport, base: string, model: strin
   return { running: true, models, tools };
 }
 
+/**
+ * Whether `model` says it can see pictures (/api/show's capabilities hold "vision"): true or false, null when Ollama does not
+ * say (an older Ollama, a model not installed, Ollama not running). Vision hints run only on true.
+ */
+export async function visionCapable(t: OllamaTransport, base: string, model: string): Promise<boolean | null> {
+  try {
+    const show = await t.json(base, '/api/show', { model }) as { capabilities?: string[] };
+    return Array.isArray(show.capabilities) ? show.capabilities.includes('vision') : null;
+  } catch { return null; }
+}
+
 // ─── Settings (this computer's: kept in the browser storage) ────────────────
 
-/** The assistant's settings; `codeModel` is the notebook's AI cells' model, `codeModels` the user's preferred coding models (null: the built-in list). */
-export interface AssistantSettings { url: string; model: string | null; codeModel?: string | null; codeModels?: string[] | null }
+/**
+ * The assistant's settings; `codeModel` is the notebook's AI cells' model, `codeModels` the user's preferred coding models (null: the
+ * built-in list), `visionModel` the model that looks at pictures of scan candidates (Scan to BIM, S5; null: none, vision hints off).
+ */
+export interface AssistantSettings { url: string; model: string | null; codeModel?: string | null; codeModels?: string[] | null; visionModel?: string | null }
 const KEY = 'lapin.assistant';
 
 function load(): AssistantSettings {
@@ -215,8 +230,9 @@ function load(): AssistantSettings {
       model: typeof raw.model === 'string' ? raw.model : null,
       codeModel: typeof raw.codeModel === 'string' ? raw.codeModel : null,
       codeModels: Array.isArray(raw.codeModels) ? raw.codeModels.filter((m): m is string => typeof m === 'string' && !!m.trim()) : null,
+      visionModel: typeof raw.visionModel === 'string' && raw.visionModel ? raw.visionModel : null,
     };
-  } catch { return { url: DEFAULT_URL, model: null, codeModel: null, codeModels: null }; }
+  } catch { return { url: DEFAULT_URL, model: null, codeModel: null, codeModels: null, visionModel: null }; }
 }
 
 export const useAssistantSettings = create<AssistantSettings>(() => load());

@@ -15,8 +15,9 @@
 import type { NodeDto } from '../engine/protocol';
 import { storeys, typeOf, type ModelState } from '../engine/model';
 import { importedSets } from '../shell/ifcProperties';
-import { appliesTo, checkProposal, type ChangeRow, type ProposedValue, type StandardTable } from './changeset';
+import { appliesTo, checkProposal, type ChangeRow, type ProposedAction, type ProposedValue, type StandardTable } from './changeset';
 import { parseCsv } from './csv';
+import type { AssistantToolSet, ToolSchema } from './contract';
 
 export interface QuantitySet { name: string; quantities: { name: string; value: number; kind?: string; unit?: string }[] }
 
@@ -33,13 +34,15 @@ export interface ToolContext {
   scheduleCsv: (id: string) => Promise<string | null>;
   /** Stop: a tool measuring many elements gives up between its requests. */
   signal?: AbortSignal;
+  /** The tools the product's modules add (the scan module's, contract.ts); none: the eight below only. */
+  toolSets?: readonly AssistantToolSet[];
 }
 
 export type Cell = string | number | boolean | null;
 export interface Table { title: string; columns: string[]; rows: Cell[][] }
 
 /** What a tool gives back: the JSON for the model, a short line for the chat, and a table or proposals for the user. */
-export interface ToolOutcome { content: string; summary: string; table?: Table; proposals?: ChangeRow[]; error?: boolean }
+export interface ToolOutcome { content: string; summary: string; table?: Table; proposals?: ChangeRow[]; actions?: ProposedAction[]; error?: boolean }
 
 /** The most JSON a tool result may hand the model. */
 export const MAX_CHARS = 6000;
@@ -176,6 +179,11 @@ export const TOOL_DEFS = [
 ] as const;
 
 export type ToolName = (typeof TOOL_DEFS)[number]['function']['name'];
+
+/** Every tool the model is offered here: the assistant's own, then the modules'. */
+export function toolDefsFor(ctx: Pick<ToolContext, 'toolSets'>): readonly (ToolSchema | (typeof TOOL_DEFS)[number])[] {
+  return [...TOOL_DEFS, ...(ctx.toolSets ?? []).flatMap((s) => s.defs)];
+}
 
 // ─── Reading the model ──────────────────────────────────────────────────────
 
@@ -384,7 +392,7 @@ export function capped(result: Record<string, unknown>, rowsKey = 'rows'): { tex
 }
 
 /** A page of rows for the model within MAX_CHARS: fewer rows when it would not fit, and where the next page starts. */
-function paged(head: Record<string, unknown>, rows: unknown[], offset: number, total: number): { text: string; shown: number } {
+export function paged(head: Record<string, unknown>, rows: unknown[], offset: number, total: number): { text: string; shown: number } {
   let keep = rows.length;
   for (;;) {
     const next = offset + keep < total ? offset + keep : null;
@@ -636,7 +644,12 @@ export async function runTool(ctx: ToolContext, name: string, rawArgs: unknown):
       case 'list_schedules': return await listSchedules(ctx);
       case 'read_schedule': return await readSchedule(ctx, args);
       case 'propose_properties': return await proposeProperties(ctx, args);
-      default: return { content: JSON.stringify({ error: `No tool „${name}”. Tools: ${TOOL_DEFS.map((t) => t.function.name).join(', ')}.` }), summary: `Tool failed: ${name}`, error: true };
+      default: {
+        // A module's tool (contract.ts): its own runner, which reads and proposes only.
+        const set = ctx.toolSets?.find((x) => x.defs.some((d) => d.function.name === name));
+        if (set) return await set.run(name, args, ctx.signal);
+        return { content: JSON.stringify({ error: `No tool „${name}”. Tools: ${toolDefsFor(ctx).map((t) => t.function.name).join(', ')}.` }), summary: `Tool failed: ${name}`, error: true };
+      }
     }
   } catch (e) {
     const why = e instanceof Error ? e.message : String(e);

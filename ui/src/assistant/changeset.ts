@@ -159,3 +159,53 @@ export function toSteps(rows: ChangeRow[]): { command: string; args: Record<stri
     args: { ids: [r.id], name: r.name, value: r.value, ...(r.pset ? { pset: r.pset } : { kind: r.kind }) },
   }));
 }
+
+// ─── Proposed actions: what a module's tools propose beyond property values ──
+
+/** One line of a proposed action, as the user reviews it: a phrase of the interface (translated) and its figures (as they are). */
+export interface ActionRow { key: string; label: string; detail: string; accepted: boolean }
+
+/** One engine command, a step of the changeset's one edit. */
+export interface ActionStep { command: string; args: Record<string, unknown> }
+
+/**
+ * Something a module's tool proposes (the scan module's elements from a scan): rows the user ticks, and the one command the
+ * ticked rows become. Nothing runs until the user applies the changeset: then every step (the values' and the actions') goes
+ * as one `edit.batch`, one undo step.
+ */
+export interface ProposedAction {
+  key: string;
+  /** Its heading in the changeset (a phrase of the interface). */
+  title: string;
+  rows: ActionRow[];
+  /** The command for the rows ticked (their keys); null when it has nothing to do. */
+  step: (ticked: string[]) => ActionStep | null;
+  /** After Apply, with what its command returned. */
+  applied?: (result: unknown) => void | Promise<void>;
+  /** A row clicked: shown in the views. */
+  focus?: (rowKey: string) => void;
+}
+
+/**
+ * New actions into the changeset: a row proposed again (the same key) leaves the earlier action it was in, so a later proposal
+ * replaces an earlier one; an action left with no rows goes; one with the same key is replaced.
+ */
+export function mergeActions(existing: readonly ProposedAction[], added: readonly ProposedAction[]): ProposedAction[] {
+  const fresh = new Set(added.flatMap((a) => a.rows.map((r) => r.key)));
+  const kept = existing
+    .filter((a) => !added.some((b) => b.key === a.key))
+    .map((a) => (a.rows.some((r) => fresh.has(r.key)) ? { ...a, rows: a.rows.filter((r) => !fresh.has(r.key)) } : a))
+    .filter((a) => a.rows.length > 0);
+  return [...kept, ...added.filter((a) => a.rows.length > 0)];
+}
+
+/** Every step of the changeset as one edit, the values first; `owners[i]` is the action step i came from (null: a value). */
+export function changesetSteps(rows: readonly ChangeRow[], actions: readonly ProposedAction[]): { steps: ActionStep[]; owners: (ProposedAction | null)[] } {
+  const steps: ActionStep[] = toSteps([...rows]);
+  const owners: (ProposedAction | null)[] = steps.map(() => null);
+  for (const a of actions) {
+    const s = a.step(a.rows.filter((r) => r.accepted).map((r) => r.key));
+    if (s) { steps.push(s); owners.push(a); }
+  }
+  return { steps, owners };
+}

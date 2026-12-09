@@ -354,6 +354,106 @@ While an element checked in this session is selected, the properties panel shows
 
 ![The Scan section in the properties panel](shots/scan-deviation-properties.webp)
 
+### Detect walls, slabs, doors and windows from a scan
+
+**Manage → Scan → Detect from scan…** (enabled with a point cloud linked) finds the walls, floors and ceilings in the scan, the doors, windows and bare openings in its walls, its columns, beams, stairs and ramps, and (when asked) its pipes and ducts, and offers them as **candidates**; nothing is made until you accept. It opens the **Scan candidates** panel at the right.
+
+1. Choose the **Zone**: the **Whole cloud**, the **Current storey band** (the active storey from its floor to the next one's), or the **Crop box** of a cropped cloud. A building is meant to be detected a zone at a time: a whole house of tens of millions of points takes a minute or two, a room a few seconds.
+2. Tick what to look for: **Walls**, **Slabs**, **Doors**, **Windows**, **Openings**, **Columns**, **Beams**, **Stairs** (stairs and ramps) and **Pipes and ducts** (off by default: see below), and **Manhattan** when the building is square: walls within 5° of its two main directions are turned onto them.
+3. Press **Detect**. Lapin reads the points of the zone, fits planes to them, finds the floors and ceilings (the levels), pairs the faces of walls, looks for holes in the walls' faces and measures each candidate. The same zone always gives the same candidates.
+
+![The Scan candidates panel: the walls found in a room scan, one seen from one side only](shots/scan-detect-panel.webp)
+
+Each candidate is a row with its measured values (a wall's length × thickness × height; a slab's area and level), its **confidence**, and a verdict: **Fits** when the scanned points lie within the project's tolerance of its faces, **Check** (with its notes) when they do not. Click a row to highlight the candidate in the views: the plan and the 3D view draw every candidate as a translucent ghost (outline and axis of a wall, outline of a slab), the clicked one in orange, accepted ones faded in green. The ghosts are on screen only and are never printed. In the plan they are drawn over the slice of the scan, on the plan of the storey they were found on.
+
+![The ghosts over the plan's slice of the scan](shots/scan-detect-plan.webp)
+
+For each wall you can pick the **wall type** it is made in; by default it is the project's nearest in thickness. **Create a type when none matches** lets Lapin make a type of the measured size when no type of the project is within the tolerance (the new types are named "Scanned wall 200", "Scanned door 900×2100", "Scanned window 1200×1500"). Slabs take the **Floor type** chosen under them.
+
+An exterior wall is often scanned from one side only. When the batch has such walls, the panel asks once, **exterior walls seen from one side only. Their thickness?**; the answer is used for all of them in the batch, and Accept stays disabled until it is given. Until then the row of such a wall says **thickness to give** where its thickness would be.
+
+#### Doors, windows and openings
+
+A door, a window or a passage is a hole in a wall's scanned face: the scanner sees through it, or sees its frame set back in the wall. Lapin lays each face of a wall on a grid of a few centimetres, finds the holes that are rectangular and at least 25 cm each way, and measures their edges on the points round them, so a hole's width, height and sill come out within a centimetre or two of the scan. A wall scanned from both sides must have the hole on both faces (a niche or a recess has it on one only); a hole hidden behind furniture is a shadow, not an opening. What Lapin finds inside the hole decides what it is:
+
+- points of a frame along its sides and head, or of a leaf in its middle, and it reaches the floor: a **door**;
+- the same, with a sill above the floor: a **window** (glass is seldom scanned, since the scanner's light goes through it, so a window is known by its frame);
+- nothing but its reveals: a bare **opening** (a passage, or a door or window the scan did not catch).
+
+![The door and the window found in the room scan, the window's row clicked](shots/scan-detect-openings.webp)
+
+They are listed under **Doors**, **Windows** and **Openings** with their width × height, a window's **Sill**, the confidence and the verdict, which here says how well the hole's edges agree with each other (its sides measured over its lower and upper halves, the two faces of the wall against each other). Clicking a row shows where its frame was scanned (**Frame from the interior face**) and how deep its reveals are (**Reveal depth**); for a wall seen from one side the reveals are the only hint of its thickness. Each row has a select to say what it really is (**Door**, **Window** or **Opening**: an empty frame the scan took for a door can be made a bare opening), and for a door or a window the **type** it is made in: by default the project's nearest in size; when that type is within the tolerance the door takes the type's own size, else its measured size, or a new type of that size with **Create a type when none matches**.
+
+On the plan and in 3D a door, a window or an opening is drawn in violet over its wall, as a box through the wall's thickness.
+
+![The door and the window drawn over their walls on the plan](shots/scan-detect-openings-plan.webp)
+
+A door or a window goes into its wall. Tick its wall in the same batch (the walls are made first, then the openings in them), or accept the wall before; an opening found in a wall the model already has (drawn by hand, or accepted earlier) goes straight into that wall. When the batch has openings whose walls are in none of these, the panel says so and **Tick their walls** ticks them for you; Accept stays disabled until then.
+
+**Accept selected** makes the ticked candidates in one undo step: walls on the measured line with their ends carried to where they meet and joined, floors from the outline, doors and windows in their walls with their frames where the scan has them, bare openings as openings in the wall, each measured against the scan as **Check against scan** does, so the new elements are selected and carry their deviation (their **Scan** section in the properties panel). The list updates: accepted rows fade. **Reject** drops the ticked candidates from the list. Candidates live in the session, never in the model; the walls, doors and windows need the architecture module.
+
+![The room's walls, its door and its window made from the candidates](shots/scan-detect-accepted.webp)
+
+#### Columns, beams, stairs and pipes
+
+With **Columns**, **Beams** and **Stairs** ticked (and **Pipes and ducts** when you want them), Detect also looks for what stands, spans and climbs in the room:
+
+- **Round columns**: a vertical cylinder at least 15 cm across and 1.5 m tall. Lapin fits cylinders to the points no flat face took (their axis from the points' normals, their circle by least squares), and keeps one only where its points really turn round an axis, so the edge where a tread meets its riser, or a skirting, is not taken for one.
+- **Rectangular columns**: two narrow vertical faces facing each other, with one or both faces across their ends, and nothing scanned inside. A column standing against a wall, seen on three faces, is found too; its fourth face is where the other two end. Without **Columns** ticked, the two long faces of such a column would be listed as a short thick wall; with it, they are the column's and no wall is proposed there.
+- **Beams**: a long narrow underside with a side face rising from its edge up to a ceiling the scan found. Its width is measured between its sides (or across its underside when only one side was scanned), its depth from its underside to the ceiling.
+- **Ducts**: the same box with both sides scanned, but stopping under the ceiling: a rectangular duct, not a beam.
+- **Pipes**: any other cylinder, level, sloping or upright, with its diameter and its fall. An upright pipe (a riser) is listed but not made from the scan yet: draw it by hand.
+- **Stairs**: at least three small level surfaces stepping regularly in height and in plan (risers 10–23 cm, goings 18–50 cm, each step within a couple of centimetres of the others) are a straight flight: its number of risers, the riser height, the going, the width, its foot (the middle of the first riser), the way it climbs, and whether a floor or a landing was found at its foot and top. A landing or a turn ends a flight: each flight is a stair of its own.
+- **Ramps**: a surface sloping steadily between 2° and 1:8, 0.6 to 5 m wide, leading from a floor or to one, with its slope, width and length.
+
+![Columns, a beam, a stair and a pipe found in a room scan](shots/scan-detect-structure.webp)
+
+Each is listed with its measured sizes (a column's Ø or width × depth and height, a beam's length and section, a pipe's Ø and length, a stair's risers × riser height and tread, a ramp's slope), its confidence and its fit, and drawn as a ghost: a column's section and a beam's band in red, a pipe or a duct in green (in 3D a tube along its axis), a stair's flight with its treads (in 3D as steps).
+
+![The ghosts of the columns, the beam, the stair and the pipe over the plan's slice](shots/scan-detect-structure-plan.webp)
+
+A column or a beam is made in the **type** chosen on its row, by default the project's nearest in section (a rectangular column either way round); with **Create a type when none matches** a type of the measured section is made ("Scanned column Ø300", "Scanned beam 250×400"). The column stands as tall as it was scanned; the beam's top is where the scan has it. A stair is made through the stair configurator's own command, with the project's straight stair type (or the type chosen; without one, Lapin's concrete stair), its risers and tread as measured, its foot and direction; it climbs to the storey whose level its top reaches, else a rise of its own. A ramp is made the same way with a ramp type and its slope.
+
+**Pipes and ducts** are off by default: the scan cannot say what a pipe carries, and Lapin never guesses it. When the batch has pipes or ducts, the panel asks **Which system do the pipes and ducts go in?**: pick one of the project's systems, or, with **New system…**, the service of a new system made for them (*Scanned pipes*, *Scanned ducts*); Accept stays disabled until you choose. Each pipe is made as a run of that system along its axis, at its diameter and at its own levels (a drain keeps its fall); a rectangular duct goes in an air system (supply or extract air).
+
+Columns and beams need the structure module, stairs and ramps the architecture module, pipes and ducts the MEP module: in an edition without one, its kind is refused with the module's name. Everything ticked is made in one undo step and measured against the scan, as for walls.
+
+![The columns, the beam, the stair and the pipe made from the scan](shots/scan-detect-structure-3d.webp)
+
+#### Ask the assistant to detect from a scan
+
+In the desktop app the [model assistant](assistant.md) can run the same detection in a conversation. Once a point cloud is linked it has the scan's tools: ask, for example, *Detect the walls, floors, doors and windows of this storey from the scan*, or *only this room* after selecting the room (it can also take the 3D section box or the cloud's crop box as the zone). It tells you what the engine found and asks what the scan cannot decide:
+
+- the type for each group of walls, with the project's nearest type: *11 walls about 25 cm thick, 3 about 12 cm: use Brick 250 and Partition 125?*;
+- the thickness of the walls seen from one side, once for the batch; it reuses your answer;
+- whether an opening with no frame in the scan is a door, a window or a bare opening;
+- before making new types, and which candidates fit the scan worse than the tolerance.
+
+The candidates are drawn as ghosts in the plan and in 3D while you talk, and the table under its answer lists them all. Steer it in words: *walls are 30 cm here*, *that one is a door*, *use Partition 125 for the thin ones*, *that is a column, not a wall* (it drops the wall and looks for a column in the same place; what it finds is added to the list for you to accept). Ask it for *the columns, beams and stairs of this storey* too: it groups the columns by section with the project's nearest type, tells each stair's risers, riser height and going, and asks which system the pipes belong to (it never guesses the service). The sizes always come from Lapin's measurement, never from the model.
+
+When you agree, it **proposes** the elements: they wait under **Proposed changes** as **Elements from the scan**, one ticked row per element with its size. Click a row to highlight its ghost, untick what you do not want, and **Apply** makes them in one undo step, as **Accept selected** does. The assistant never makes anything by itself.
+
+![The assistant: the walls found in a room scan, its questions, and the elements proposed for approval](shots/scan-assistant.webp)
+
+#### Vision hints (optional)
+
+A scan measures sizes well but cannot say what a hole or a box is: a hole down to the floor may be a door or a fireplace, a narrow box a column or a cupboard. If you have a local model that **sees pictures**, Lapin can show it pictures of a candidate and ask. Its answer is a **hint**: shown beside the candidate, never applied by itself.
+
+- **What you need.** The desktop app, [Ollama](assistant.md#set-it-up) and a model with vision installed in it, for example `ollama pull gemma3:12b` (about 8 GB) or `ollama pull qwen2.5vl:7b` (about 6 GB). In the assistant's settings (the gear button), choose it as the **Vision model**. With **None** (the default) there are no vision hints: nothing is asked and nothing is sent. A model Ollama does not list as seeing pictures is refused with a note. Lapin ships no model.
+- **Look.** In **Scan candidates**, click a row and **Look at it**, or tick a few and **Look at the ticked** (four at most at a time). Lapin draws two pictures of the candidate from the points round it (straight on from the room and at an angle for a wall or an opening, at an angle from two sides for anything else), the candidate outlined in magenta, and sends them with what was measured to the vision model. It answers with one label from a fixed list (door, window, cupboard or wardrobe, radiator, fireplace, column, pilaster, stair, pipe, duct, furniture, equipment, other, unknown), its confidence and a short reason.
+- **The hint** shows on the row: *Looks like: Fireplace 0.70 (hint)*; hover it for the model's reason. When the hint disagrees with what the engine found and the model is fairly sure (0.6 or more), the row offers a suggestion, **Untick it** or **Make it a window**; nothing changes until you click it. The sizes are always the scan's: a number the model writes is never read.
+
+![What the vision model is shown: two pictures of the door drawn from the scan, the candidate outlined in magenta](shots/scan-vision-pictures.webp)
+
+![The door and the window in Scan candidates, each with the vision model's hint](shots/scan-vision-hints.webp)
+
+The assistant can use the same hints in a conversation: with a vision model chosen it can **look** at candidates you ask about (*look at the door and the window*, *what is the hole at floor level?*) and tell you what the pictures suggest, for example *the hole at floor level looks like a fireplace, not a door: reject it?*. It asks before rejecting or changing anything; the hints are listed with the candidates it reads.
+
+![The assistant looking at the door and the window with the vision model](shots/scan-vision-chat.webp)
+
+Everything stays on your computer: the points come from Lapin's engine, the pictures are drawn by Lapin, and Ollama runs locally. Each look takes a few seconds per candidate (it depends on your computer and the model) and some memory for the model. The pictures are drawn from the points' colours (a cloud without colours in grey); for Gaussian splats their centres and colours are used, and photo-like pictures from the splats themselves are a later refinement. Placing furniture from the library from what the model recognises is planned for later.
+
+
 ## 3D models
 
 **Export 3D (glTF, USD, DAE)…** writes the model as surfaces for rendering, visualisation and augmented reality (AR):

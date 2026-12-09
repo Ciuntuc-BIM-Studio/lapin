@@ -56,26 +56,34 @@ public static class CommandCatalogue
 
     /// <summary>
     /// The product's commands and queries with their arguments: <c>{format, version, commands: [{name, module, label,
-    /// args: [{name, type?}]}], queries: [{name, module, args}]}</c>, each sorted by name.
+    /// args: [{name, type?, doc?}], returns?}], queries: [{name, module, args, returns?}]}</c>, each sorted by name; <c>returns</c>
+    /// says what one gives back, where its source says it.
     /// </summary>
     public static JsonObject For(Session session)
     {
         var (commands, queries) = Source.Value;
         var (ownCommands, ownQueries) = OfModules(session);
         // Lapin's own catalogue first; a module built elsewhere fills in its own commands from the catalogue it carries.
-        JsonArray Args(Dictionary<string, JsonObject> from, string name) =>
-            (from.TryGetValue(name, out var o) ? o : (ReferenceEquals(from, commands) ? ownCommands : ownQueries).GetValueOrDefault(name)) is { } e && e["args"] is JsonArray a ? (JsonArray)a.DeepClone() : [];
+        JsonObject? Entry(Dictionary<string, JsonObject> from, string name) =>
+            from.TryGetValue(name, out var o) ? o : (ReferenceEquals(from, commands) ? ownCommands : ownQueries).GetValueOrDefault(name);
+        JsonArray Args(Dictionary<string, JsonObject> from, string name) => Entry(from, name) is { } e && e["args"] is JsonArray a ? (JsonArray)a.DeepClone() : [];
+        // What it gives back, where the source says (`// catalogue returns: …`).
+        JsonObject WithReturns(JsonObject o, Dictionary<string, JsonObject> from, string name)
+        {
+            if (Entry(from, name)?["returns"] is JsonValue r) o["returns"] = r.DeepClone();
+            return o;
+        }
         var c = new JsonArray();
         foreach (var e in session.Catalog.Commands.OrderBy(e => e.Name, StringComparer.Ordinal))
-            c.Add((JsonNode)new JsonObject { ["name"] = e.Name, ["module"] = e.Module, ["label"] = e.Label, ["args"] = Args(commands, e.Name) });
+            c.Add((JsonNode)WithReturns(new JsonObject { ["name"] = e.Name, ["module"] = e.Module, ["label"] = e.Label, ["args"] = Args(commands, e.Name) }, commands, e.Name));
         var q = new JsonArray();
         foreach (var name in session.Catalog.QueryNames.Order(StringComparer.Ordinal))
-            q.Add((JsonNode)new JsonObject
+            q.Add((JsonNode)WithReturns(new JsonObject
             {
                 ["name"] = name,
                 ["module"] = (queries.TryGetValue(name, out var o) || ownQueries.TryGetValue(name, out o)) && (string?)o["module"] is { } m ? m : name.Split('.')[0],
                 ["args"] = Args(queries, name),
-            });
+            }, queries, name));
         return new JsonObject { ["format"] = 1, ["version"] = Session.AppVersion, ["commands"] = c, ["queries"] = q };
     }
 }

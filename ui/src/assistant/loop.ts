@@ -7,7 +7,7 @@
  */
 
 import type { OllamaChunk, OllamaMessage, OllamaToolCall, OllamaTransport } from './ollama';
-import { runTool, TOOL_DEFS, type ToolContext, type ToolOutcome } from './tools';
+import { runTool, toolDefsFor, type ToolContext, type ToolOutcome } from './tools';
 
 /** The most rounds of tool calls one question may take. */
 const MAX_STEPS = 8;
@@ -22,8 +22,12 @@ Rules:
 - When a result says truncated or gives next_offset, page with offset or narrow the filter.
 - Answer briefly. Reply in the same language as the user's message (a question in English gets an English answer, in Romanian a Romanian one). Use a short list or table when it helps.`;
 
-/** The system prompt with the interface's language, the fallback when a message's language is unclear. */
-export const systemPrompt = (language: string) => `${SYSTEM_PROMPT}\nThe interface is in ${language}; when the user's language is unclear, use ${language}.`;
+/**
+ * The system prompt: the assistant's rules, the sections of the modules whose tools it has (contract.ts; the scan module's
+ * questions and proposals), then the interface's language, the fallback when a message's language is unclear.
+ */
+export const systemPrompt = (language: string, sections: readonly string[] = []) =>
+  [SYSTEM_PROMPT, ...sections.map((x) => x.trim()).filter(Boolean), `The interface is in ${language}; when the user's language is unclear, use ${language}.`].join('\n');
 
 export type TurnEvent =
   | { type: 'text'; delta: string }
@@ -53,11 +57,11 @@ export function cleanText(text: string): string {
 }
 
 /** The request body for one round. */
-function chatBody(model: string, messages: OllamaMessage[]) {
+function chatBody(model: string, messages: OllamaMessage[], ctx: ToolContext) {
   return {
     model,
     messages,
-    tools: TOOL_DEFS,
+    tools: toolDefsFor(ctx),
     stream: true,
     think: false,
     options: { temperature: 0.1, num_ctx: 16384 },
@@ -77,7 +81,7 @@ export async function runTurn(o: TurnOptions): Promise<OllamaMessage[]> {
     let content = '';
     const calls: OllamaToolCall[] = [];
     let failed: string | null = null;
-    await o.transport.stream(o.url, '/api/chat', chatBody(o.model, [...o.messages, ...added]), (c: OllamaChunk) => {
+    await o.transport.stream(o.url, '/api/chat', chatBody(o.model, [...o.messages, ...added], o.ctx), (c: OllamaChunk) => {
       if (c.error) { failed = c.error; return; }
       const m = c.message;
       if (m?.content) { content += m.content; o.onEvent({ type: 'text', delta: m.content }); }
@@ -100,7 +104,7 @@ export async function runTurn(o: TurnOptions): Promise<OllamaMessage[]> {
   // Too many rounds: the model is asked for its answer with what it has.
   const last = 'Stop calling tools now and answer with what you have.';
   let content = '';
-  await o.transport.stream(o.url, '/api/chat', { ...chatBody(o.model, [...o.messages, ...added, { role: 'user', content: last }]), tools: [] }, (c) => {
+  await o.transport.stream(o.url, '/api/chat', { ...chatBody(o.model, [...o.messages, ...added, { role: 'user', content: last }], o.ctx), tools: [] }, (c) => {
     if (c.message?.content) { content += c.message.content; o.onEvent({ type: 'text', delta: c.message.content }); }
   }, o.signal);
   added.push({ role: 'assistant', content });

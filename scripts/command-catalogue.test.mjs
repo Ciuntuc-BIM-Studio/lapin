@@ -97,3 +97,46 @@ public static partial class R
   ]);
   assert.deepEqual(c.commands.find((x) => x.name === 'core.other').args, [{ name: 'id', type: 'str' }]);
 });
+
+test('what a command or query gives back, written as // catalogue returns: lines, is the entry\'s returns and never an argument', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cat-'));
+  writeFileSync(join(dir, 'S.cs'), `
+public static partial class S
+{
+    static JsonObject Find(IQueryContext q, JsonObject a)
+    {
+        // catalogue kinds: "wall" or "slab".
+        // catalogue returns: {candidates: [{id, kind}],
+        // catalogue returns: notes}.
+        var kinds = a["kinds"] as JsonArray;
+        return new JsonObject();
+    }
+
+    public static void Register(IModuleRegistry r)
+    {
+        r.Query("find", (q, a) => Find(q, a));
+        r.Query("zones", (q, a) => Zones(q));
+        // catalogue returns: {links, storeys}.
+        r.Query("plain", (q, a) => { var id = (string?)a["id"]; return null; });
+    }
+}
+`);
+  const c = catalogueFromSource(dir);
+  const find = c.queries.find((x) => x.name === 'core.find');
+  assert.deepEqual(find.args, [{ name: 'kinds', type: 'list', doc: '"wall" or "slab".' }]);
+  assert.equal(find.returns, '{candidates: [{id, kind}], notes}.');
+  assert.equal(c.queries.find((x) => x.name === 'core.zones').returns, '{links, storeys}.');
+  assert.equal(c.queries.find((x) => x.name === 'core.plain').returns, undefined);
+});
+
+test('the scan module\'s commands and queries say their arguments and what they return (Scan to BIM, S3)', async () => {
+  const { readCatalogue } = await import('./command-catalogue.mjs');
+  const c = readCatalogue();
+  const all = [...c.commands, ...c.queries].filter((x) => x.name.startsWith('scan.'));
+  assert.deepEqual(all.map((x) => x.name).sort(), ['scan.accept', 'scan.candidatePoints', 'scan.detect', 'scan.deviation', 'scan.deviationPoints', 'scan.options', 'scan.preview', 'scan.reject', 'scan.setOptions', 'scan.zones']);
+  for (const e of all) assert.ok(e.returns, `${e.name} says what it returns`);
+  const doc = (name, arg) => all.find((x) => x.name === name).args.find((a) => a.name === arg)?.doc ?? '';
+  assert.match(doc('scan.detect', 'kinds'), /door/);
+  assert.match(doc('scan.accept', 'exteriorThickness'), /seen from one side/);
+  assert.match(doc('scan.accept', 'overrides'), /thickness/);
+});

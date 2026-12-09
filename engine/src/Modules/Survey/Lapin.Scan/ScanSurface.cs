@@ -122,8 +122,12 @@ public sealed class ScanSurface
     /// inside −); +∞ when no face is within <see cref="Radius"/> of it (it may be nearer than that only to a face filed elsewhere:
     /// never, as every face is filed in every cell within the radius of it).
     /// </summary>
-    public double Signed(Vec3 p)
+    public double Signed(Vec3 p) => Signed(p, out _);
+
+    /// <summary><see cref="Signed(Vec3)"/>, with the normal of the face that decided it (zero when none is near).</summary>
+    public double Signed(Vec3 p, out Vec3 normal)
     {
+        normal = new Vec3(0, 0, 0);
         if (!Cell(p, out var c)) return double.PositiveInfinity;
         double best = double.PositiveInfinity, side = 0;
         for (var n = _start[c]; n < _start[c + 1]; n++)
@@ -141,8 +145,8 @@ public sealed class ScanSurface
             var d2 = Vec3.Dot(d, d);
             var along = Vec3.Dot(d, tr.Normal);
             // At an edge or a corner several faces are as near: the one the point stands most squarely off says the side.
-            if (d2 < best * (1 - 1e-9) - 1e-14) { best = d2; side = along; }
-            else if (d2 <= best * (1 + 1e-9) + 1e-14 && Math.Abs(along) > Math.Abs(side)) { best = Math.Min(best, d2); side = along; }
+            if (d2 < best * (1 - 1e-9) - 1e-14) { best = d2; side = along; normal = tr.Normal; }
+            else if (d2 <= best * (1 + 1e-9) + 1e-14 && Math.Abs(along) > Math.Abs(side)) { best = Math.Min(best, d2); side = along; normal = tr.Normal; }
         }
         if (double.IsPositiveInfinity(best)) return best;
         var dist = Math.Sqrt(best);

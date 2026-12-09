@@ -221,7 +221,8 @@ function keysWithHelpers(body, v, owner, index, depth = 2) {
  * What an argument holds, written where it is read, for what its name and type cannot say (a list of objects and their
  * keys, the values a string takes): `// catalogue <key>: <text>` lines in the handler or a helper it hands its arguments
  * to; the lines for one key are one note, in order. Served as the argument's `doc` (the MCP bridge's lapin_info, the
- * Python package's docstrings).
+ * Python package's docstrings). `// catalogue returns: <text>` says what the command or query gives back: the entry's
+ * `returns` (never an argument).
  */
 function notesWithHelpers(body, v, owner, index) {
   const notes = new Map();
@@ -245,7 +246,7 @@ function loopNames(src, at, v) {
 }
 
 /**
- * The catalogue the source makes: {format, commands: [{name, module, label?, args: [{name, type?, doc?}]}], queries: [...]},
+ * The catalogue the source makes: {format, commands: [{name, module, label?, args: [{name, type?, doc?}], returns?}], queries: [...]},
  * each list sorted by name, a command's arguments in the order its handler reads them.
  */
 export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
@@ -280,7 +281,11 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
       const names = (m[2] ? [m[2]] : loopNames(src, m.index, m[3])).map((n) => (n.includes('.') ? n : `${module}.${n}`));
       const label = m[1] === 'Command' ? /^"((?:[^"\\]|\\.)*)"/.exec(body.slice(m[0].length))?.[1] : undefined;
       for (const name of names) {
-        const entry = { name, module, ...(label !== undefined ? { label: JSON.parse(`"${label}"`) } : {}), args: [...keys].map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}), ...(notes.has(k) ? { doc: notes.get(k) } : {}) })) };
+        const entry = {
+          name, module, ...(label !== undefined ? { label: JSON.parse(`"${label}"`) } : {}),
+          args: [...keys].filter(([k]) => k !== 'returns').map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}), ...(notes.has(k) ? { doc: notes.get(k) } : {}) })),
+          ...(notes.has('returns') ? { returns: notes.get('returns') } : {}),
+        };
         (m[1] === 'Command' ? commands : queries).set(name, entry);
       }
     });

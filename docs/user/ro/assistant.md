@@ -16,11 +16,12 @@ Folosește un model de limbaj **pe calculatorul tău**, prin [Ollama](https://ol
 
 - să citească proiectul: etajele, elementele, tipurile lor, materialele, seturile de proprietăți și cantitățile, extrasele;
 - să numere, să adune și să facă medii (lungimi, arii, volume, orice cantitate), grupate pe etaj, pe tip sau după orice proprietate. Numerele le calculează Lapin; modelul doar le raportează;
-- să propună valori de proprietăți, în seturile standard IFC (`Pset_DoorCommon.FireRating`, `Pset_WallCommon.IsExternal`…) sau în ale tale.
+- să propună valori de proprietăți, în seturile standard IFC (`Pset_DoorCommon.FireRating`, `Pset_WallCommon.IsExternal`…) sau în ale tale;
+- cu un nor de puncte legat, să găsească pereți, plăci, uși și ferestre în scanare și să ți le propună ca elemente (vezi [Detectarea dintr-o scanare](#detectarea-dintr-o-scanare)).
 
 **Nu poate**:
 
-- să deseneze, să mute, să modifice forma, să creeze sau să șteargă ceva. Nu schimbă geometria;
+- să deseneze, să mute, să modifice forma sau să șteargă ceva, ori să creeze altceva decât ce propune dintr-o scanare. Nu schimbă geometria;
 - să ruleze comenzi sau să scrie cod;
 - să aplice ceva singur. Fiecare valoare propusă te așteaptă pe tine.
 
@@ -38,7 +39,7 @@ Un model local poate înțelege greșit o întrebare. Citește răspunsul și ve
    Pe un calculator cu mai puțină memorie merge și **gemma4:12b**, mai încet.
 3. În Lapin, deschide **Asistentul**: fila **Asistent** de lângă **Proprietăți**, în dreapta, **Vedere → Asistent** sau <kbd>Ctrl</kbd>+<kbd>K</kbd> și tastezi *Asistent*.
 
-Lapin găsește Ollama la `http://127.0.0.1:11434` și alege cel mai bun model pe care îl ai. Butonul cu rotiță din capul panoului arată **adresa Ollama**, **modelul** folosit și dacă Ollama rulează. E acceptat doar un Ollama de pe acest calculator.
+Lapin găsește Ollama la `http://127.0.0.1:11434` și alege cel mai bun model pe care îl ai. Butonul cu rotiță din capul panoului arată **adresa Ollama**, **modelul** folosit, **Modelul de viziune** opțional pentru [indiciile vizuale](#indicii-vizuale) și dacă Ollama rulează. E acceptat doar un Ollama de pe acest calculator.
 
 ## Întrebările
 
@@ -68,3 +69,22 @@ Cere, de exemplu, *Ușile mai late de 1 m: dă-le FireRating EI30.* Asistentul g
 Valorile intră în parametrii elementelor, arătați în panoul **Proprietăți** cu setul lor, și în exportul IFC: o proprietate standard intră în setul ei (`Pset_DoorCommon`), ale tale într-un set al lor.
 
 Regulile pe care le urmează asistentul (și le verifică Lapin): un set standard IFC (care începe cu `Pset_`) primește doar numele proprietăților lui, pe elementele pentru care e făcut; un set al tău nu începe niciodată cu `Pset_`.
+
+## Detectarea dintr-o scanare
+
+Cu un nor de puncte legat (Manage → Links), asistentul are și uneltele scanării: aceeași detectare ca **Manage → Scan → Detect from scan…** ([Detectează pereți, planșee, uși și ferestre dintr-o scanare](import-export.md#detecteaza-pereti-plansee-usi-si-ferestre-dintr-o-scanare)), într-o conversație. Cere, de exemplu:
+
+- *Detectează din scanare pereții, plăcile, ușile și ferestrele acestui nivel.*
+- *Doar camera asta* (selectează întâi camera) sau *doar în caseta de secțiune*.
+
+Face detectarea, arată candidații ca fantome în vederi și îi listează într-un tabel, apoi întreabă ce scanarea nu poate spune: tipul pentru fiecare grup de pereți de aceeași grosime, grosimea pereților văzuți dintr-o singură parte (o dată; apoi îți refolosește răspunsul), dacă un gol fără toc e o ușă sau un gol simplu, și înainte să facă tipuri noi. Răspunde în cuvintele tale (*da; pereții exteriori au 30 cm; golul acela e o ușă*); poți spune și *ăla e un stâlp, nu un perete*: renunță la perete și caută un stâlp în locul lui. Găsește și stâlpi, grinzi și scări, și întreabă în ce sistem intră conductele înainte să le propună.
+
+Apoi propune elementele. Ele apar la **Modificări propuse**, sub **Elemente din scanare**, câte un rând bifat pentru fiecare element, cu dimensiunea măsurată; un clic pe rând îi evidențiază fantoma. **Aplică** face elementele bifate, împreună cu valorile de proprietăți propuse, ca **un singur** pas de anulare. Fiecare dimensiune vine din măsurarea scanării de către Lapin, niciodată de la model.
+
+### Indicii vizuale
+
+Dacă alegi un **Model de viziune** în setări (un model cu viziune din Ollama, ca `gemma3:12b` sau `qwen2.5vl:7b`; implicit **Niciunul**), asistentul se poate și **uita** la candidați: Lapin desenează imagini ale lor din scanare, iar modelul de viziune spune ce pare să fie fiecare (o ușă, o fereastră, un dulap, un șemineu, un stâlp sau un pilastru, mobilier…), cu încrederea lui. Întreabă *uită-te la ușă și la fereastră* sau *ce e golul de la nivelul pardoselii?*. Ce spune e un indiciu, arătat și lângă candidat în **Candidați din scanare**: asistentul îți spune ce sugerează imaginile și întreabă înainte să respingă sau să schimbe ceva, iar dimensiunile vin tot numai din scanare. Imaginile merg la Ollama de pe acest calculator și nicăieri altundeva; fiecare privire durează câteva secunde pentru fiecare candidat. Vezi [Indicii vizuale](import-export.md#indicii-vizuale-opțional).
+
+![Setările asistentului: modelul de conversație și modelul de viziune](shots/scan-vision-settings.webp)
+
+

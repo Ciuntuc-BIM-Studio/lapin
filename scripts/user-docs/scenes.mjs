@@ -220,6 +220,110 @@ async function fakeOllama(page, lang) {
   });
 }
 
+/** The scan's assistant scene (Scan to BIM, S3): what the user types, and what the stand-in model says from the tools' results. */
+const SCAN_ASSISTANT = {
+  questions: {
+    en: ['Detect the walls, floors, doors and windows of this storey from the scan.', 'Yes, go ahead. The exterior wall is 25 cm thick.'],
+    ro: ['Detectează din scanare pereții, plăcile, ușile și ferestrele acestui nivel.', 'Da, continuă. Peretele exterior are 25 cm.'],
+  },
+  found: {
+    en: (f, g, one) => `I found **${f.walls ?? 0} walls**, **${f.slabs ?? 0} floor and ceiling**, **${f.doors ?? 0} door** and **${f.windows ?? 0} window**.${g ? ` ${g.walls} walls are about ${Math.round(g.thickness * 100)} cm thick: use the type ${g.type?.name ?? 'made at that thickness'}?` : ''}${one ? ` ${one} wall was seen from one side only: how thick is it?` : ''}`,
+    ro: (f, g, one) => `Am găsit **${f.walls ?? 0} pereți**, **${f.slabs ?? 0} pardoseală și tavan**, **${f.doors ?? 0} ușă** și **${f.windows ?? 0} fereastră**.${g ? ` ${g.walls} pereți au circa ${Math.round(g.thickness * 100)} cm: folosesc tipul ${g.type?.name ?? 'făcut la grosimea asta'}?` : ''}${one ? ` ${one} perete a fost văzut doar dintr-o parte: ce grosime are?` : ''}`,
+  },
+  proposed: {
+    en: (n) => `I proposed **${n} elements** from the scan. They wait under Proposed changes: tick them and apply.`,
+    ro: (n) => `Am propus **${n} elemente** din scanare. Așteaptă la Modificări propuse: bifează-le și aplică.`,
+  },
+};
+
+/**
+ * A stand-in for Ollama for the scan's assistant scene: a question gets scan_detect, its result a summary and the questions a
+ * model asks (worded from the result itself), the answer scan_propose_accept of every candidate with the thickness given.
+ */
+async function fakeScanOllama(page, lang) {
+  const line = (message) => JSON.stringify({ message: { role: 'assistant', ...message }, done: false }) + '\n' + JSON.stringify({ done: true, eval_count: 40, eval_duration: 7e8 }) + '\n';
+  const call = (name, args) => line({ content: '', tool_calls: [{ function: { name, arguments: args } }] });
+  let ids = [];
+  await page.route('http://127.0.0.1:11434/**', async (route) => {
+    const url = route.request().url();
+    const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    if (url.endsWith('/api/tags')) return json({ models: [{ name: 'qwen3-coder:30b' }] });
+    if (url.endsWith('/api/show')) return json({ capabilities: ['completion', 'tools'] });
+    const { messages } = JSON.parse(route.request().postData() ?? '{}');
+    const last = messages.at(-1);
+    if (last.role === 'user') {
+      const answered = messages.filter((m) => m.role === 'user').length > 1;
+      return json(answered ? call('scan_propose_accept', { ids, exterior_thickness: 0.25 }) : call('scan_detect', { zone: 'all' }));
+    }
+    const result = JSON.parse(last.content);
+    if (last.tool_name === 'scan_detect') {
+      ids = (result.rows ?? []).map((r) => r.id);
+      return json(line({ content: say(SCAN_ASSISTANT.found, lang)(result.found ?? {}, result.wall_thickness_groups?.[0], result.walls_one_side?.length ?? 0) }));
+    }
+    return json(line({ content: say(SCAN_ASSISTANT.proposed, lang)(result.proposed ?? 0) }));
+  });
+}
+
+/** The vision hints scene (Scan to BIM, S5): what the user types, and what the stand-in model says from scan_look's result. */
+const SCAN_VISION = {
+  questions: {
+    en: ['Detect the walls, doors and windows of this storey from the scan.', 'Look at the door and the window: what do they look like?'],
+    ro: ['Detectează din scanare pereții, ușile și ferestrele acestui nivel.', 'Uită-te la ușă și la fereastră: ce par să fie?'],
+  },
+  found: {
+    en: (f) => `I found **${f.walls ?? 0} walls**, **${f.doors ?? 0} door** and **${f.windows ?? 0} window** in the scan. Shall I look at the openings with the vision model?`,
+    ro: (f) => `Am găsit în scanare **${f.walls ?? 0} pereți**, **${f.doors ?? 0} ușă** și **${f.windows ?? 0} fereastră**. Mă uit la goluri cu modelul de viziune?`,
+  },
+  looked: {
+    en: (d, w) => `The pictures agree with the scan: the opening in the north wall looks like a **door** (hint, ${d}), the one in the east wall like a **window** (hint, ${w}). These are hints from the vision model: nothing was changed, and the sizes are still the scan's. Shall I propose them?`,
+    ro: (d, w) => `Imaginile se potrivesc cu scanarea: golul din peretele de nord pare o **ușă** (indiciu, ${d}), cel din peretele de est o **fereastră** (indiciu, ${w}). Sunt indicii ale modelului de viziune: nu s-a schimbat nimic, iar dimensiunile rămân cele din scanare. Le propun?`,
+  },
+};
+
+/**
+ * A stand-in for Ollama for the vision hints scene: the chat model calls scan_detect, then scan_look of the door and the window;
+ * the vision model (a call with pictures and an answer's shape, not streamed) answers by the kind it is told was found. Every
+ * picture sent is kept (`seen.images`), so the scene checks they are PNGs drawn from the scan and shows two of them.
+ */
+async function fakeVisionOllama(page, lang) {
+  const seen = { images: [], doorImages: [], visionCalls: 0 };
+  const line = (message) => JSON.stringify({ message: { role: 'assistant', ...message }, done: false }) + '\n' + JSON.stringify({ done: true, eval_count: 40, eval_duration: 7e8 }) + '\n';
+  const call = (name, args) => line({ content: '', tool_calls: [{ function: { name, arguments: args } }] });
+  let openings = [];
+  await page.route('http://127.0.0.1:11434/**', async (route) => {
+    const url = route.request().url();
+    const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    if (url.endsWith('/api/tags')) return json({ models: [{ name: 'gemma3:12b' }, { name: 'qwen3-coder:30b' }] });
+    const body = JSON.parse(route.request().postData() ?? '{}');
+    if (url.endsWith('/api/show')) return json({ capabilities: body.model === 'gemma3:12b' ? ['completion', 'vision'] : ['completion', 'tools'] });
+    const { messages } = body;
+    const last = messages.at(-1);
+    if (body.format && body.stream === false) {
+      // The vision model: what the scan found, as the prompt tells it, and the pictures drawn from the scan.
+      seen.visionCalls++;
+      seen.images.push(...(last.images ?? []));
+      const door = /"kind_found":"door"/.test(last.content);
+      if (door) seen.doorImages = last.images ?? [];
+      const answer = door
+        ? { label: 'door', confidence: 0.86, reason: 'A frame round an opening down to the floor.' }
+        : { label: 'window', confidence: 0.9, reason: 'A frame in the wall above a sill; the glass was not scanned.' };
+      return json({ model: body.model, message: { role: 'assistant', content: JSON.stringify(answer) }, done: true });
+    }
+    if (last.role === 'user') {
+      const second = messages.filter((m) => m.role === 'user').length > 1;
+      return json(second ? call('scan_look', { ids: openings }) : call('scan_detect', { zone: 'all', kinds: ['wall', 'door', 'window'] }));
+    }
+    const result = JSON.parse(last.content);
+    if (last.tool_name === 'scan_detect') {
+      openings = (result.rows ?? []).filter((r) => r.kind === 'door' || r.kind === 'window').map((r) => r.id);
+      return json(line({ content: say(SCAN_VISION.found, lang)(result.found ?? {}) }));
+    }
+    const of = (k) => (result.looked ?? []).find((r) => r.looks_like === k)?.confidence?.toFixed(2) ?? '–';
+    return json(line({ content: say(SCAN_VISION.looked, lang)(of('door'), of('window')) }));
+  });
+  return seen;
+}
+
 /** A brick texture, drawn on a canvas in the page: a user's own image to put on a material. */
 const brickPng = (t) => t.page.evaluate(() => {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
@@ -339,6 +443,108 @@ function wallScanXyz(faces) {
       lines.push(`${x.toFixed(4)} ${y.toFixed(4)} ${(z + 0.003 * gauss()).toFixed(4)}`);
     }
   }
+  return Buffer.from(`${lines.join('\n')}\n`, 'utf8');
+}
+/**
+ * A scan of a room for Detect from scan (docs/plan-scan-to-bim.md, S1 and S2), as points in text (XYZ, metres): 5 m × 4 m inside,
+ * 2.7 m high, walls 0.2 m thick scanned on both faces except the south wall, whose outside nobody reached (an exterior wall seen
+ * from one side), the floor and the ceiling's underside; a door 900 × 2100 through the north wall (its reveals and its frame,
+ * 10 cm wide, 6 cm in from the room) and a window 1200 × 1500 at a sill of 900 through the east wall (its reveals and frame, its
+ * glass not scanned), both gaps in the walls' points; 2 500 points a square metre, noise of 3 mm on every axis.
+ */
+function roomScanXyz() {
+  // Mulberry32: a generator whose successive draws are independent (a point's place along a wall and its height are drawn one after
+  // the other; a linear congruential one in floating point puts such pairs on a few lines).
+  let seed = 23;
+  const rnd = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+  const lines = [];
+  const put = (x, y, z) => lines.push(`${(x + 0.003 * gauss()).toFixed(4)} ${(y + 0.003 * gauss()).toFixed(4)} ${(z + 0.003 * gauss()).toFixed(4)}`);
+  const W = 5, D = 4, H = 2.7, T = 0.2, k = 2500;
+  // The holes through the walls: the door's (north wall, x 0.8–1.7, up to 2.1) and the window's (east wall, y 1.4–2.6, z 0.9–2.4).
+  const holes = [[0.8, 1.7, D - 0.05, D + T + 0.05, -1, 2.1], [W - 0.05, W + T + 0.05, 1.4, 2.6, 0.9, 2.4]];
+  const inHole = (x, y, z) => holes.some(([x0, x1, y0, y1, z0, z1]) => x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1);
+  const wall = (x0, y0, x1, y1) => {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    for (let i = 0, n = Math.round(k * len * H); i < n; i++) {
+      const u = rnd(), z = rnd() * H, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u;
+      if (!inHole(x, y, z)) put(x, y, z);
+    }
+  };
+  // A rectangle from a corner along two sides (a reveal, a frame's member).
+  const patch = ([ox, oy, oz], [ax, ay, az], [bx, by, bz]) => {
+    const area = Math.hypot(ax, ay, az) * Math.hypot(bx, by, bz);
+    for (let i = 0, n = Math.round(k * area); i < n; i++) { const u = rnd(), v = rnd(); put(ox + u * ax + v * bx, oy + u * ay + v * by, oz + u * az + v * bz); }
+  };
+  wall(0, 0, W, 0); wall(0, D, W, D); wall(0, 0, 0, D); wall(W, 0, W, D);
+  wall(-T, D + T, W + T, D + T); wall(-T, -T, -T, D + T); wall(W + T, -T, W + T, D + T);
+  // The door: its sides and head across the wall, its frame 6 cm in from the room.
+  patch([0.8, D, 0], [0, T, 0], [0, 0, 2.1]); patch([1.7, D, 0], [0, T, 0], [0, 0, 2.1]); patch([0.8, D, 2.1], [0.9, 0, 0], [0, T, 0]);
+  patch([0.8, D + 0.06, 0], [0.1, 0, 0], [0, 0, 2.1]); patch([1.6, D + 0.06, 0], [0.1, 0, 0], [0, 0, 2.1]); patch([0.9, D + 0.06, 2.0], [0.7, 0, 0], [0, 0, 0.1]);
+  // The window: its sides, head and sill across the wall, its frame 12 cm in; its glass lets the scanner through.
+  patch([W, 1.4, 0.9], [T, 0, 0], [0, 0, 1.5]); patch([W, 2.6, 0.9], [T, 0, 0], [0, 0, 1.5]);
+  patch([W, 1.4, 2.4], [T, 0, 0], [0, 1.2, 0]); patch([W, 1.4, 0.9], [T, 0, 0], [0, 1.2, 0]);
+  patch([W + 0.12, 1.4, 0.9], [0, 0.12, 0], [0, 0, 1.5]); patch([W + 0.12, 2.48, 0.9], [0, 0.12, 0], [0, 0, 1.5]);
+  patch([W + 0.12, 1.52, 0.9], [0, 0.96, 0], [0, 0, 0.12]); patch([W + 0.12, 1.52, 2.28], [0, 0.96, 0], [0, 0, 0.12]);
+  // The floor and the ceiling on a jittered grid (a scanner's even sampling), so their outlines come out clean.
+  for (let x = 0.005; x < W; x += 0.015) for (let y = 0.005; y < D; y += 0.015) { put(x + 0.005 * rnd(), y + 0.005 * rnd(), 0); put(x + 0.005 * rnd(), y + 0.005 * rnd(), H); }
+  return Buffer.from(`${lines.join('\n')}\n`, 'utf8');
+}
+/**
+ * A room scanned with its structure and a pipe (Scan to BIM, S4), as XYZ: interior 8 × 6 m, 3 m high, seen from inside; a round
+ * column Ø300 at (2, 2), a rectangular one 400 × 250 at (5, 2), a beam 250 × 400 under the ceiling along y = 4, a pipe Ø110 along
+ * the wall y = 0 at 0.5 m (seen from the room), and a straight stair of ten risers of 175 mm (going 270 mm, 1 m wide) from x = 1
+ * against the wall y = 6, up to a landing at 1.75 m. Noise 3 mm, as the engine's own test of it (ScanMembersTests).
+ */
+function membersScanXyz() {
+  let seed = 41;
+  const rnd = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+  const lines = [];
+  const put = (x, y, z) => lines.push(`${(x + 0.003 * gauss()).toFixed(4)} ${(y + 0.003 * gauss()).toFixed(4)} ${(z + 0.003 * gauss()).toFixed(4)}`);
+  const k = 2500, H = 3, rise = 0.175, going = 0.27;
+  const patch = ([ox, oy, oz], [ax, ay, az], [bx, by, bz], skip = () => false) => {
+    const area = Math.hypot(ax, ay, az) * Math.hypot(bx, by, bz);
+    for (let i = 0, n = Math.round(k * area); i < n; i++) {
+      const u = rnd(), v = rnd(), x = ox + u * ax + v * bx, y = oy + u * ay + v * by, z = oz + u * az + v * bz;
+      if (!skip(x, y, z)) put(x, y, z);
+    }
+  };
+  const inStair = (x, y) => x >= 1 && x <= 1 + 9 * going + 1.2 && y >= 5;
+  const inRound = (x, y) => (x - 2) ** 2 + (y - 2) ** 2 < 0.15 ** 2;
+  const inRect = (x, y) => Math.abs(x - 5) < 0.2 && Math.abs(y - 2) < 0.125;
+  patch([0, 0, 0], [0, 6, 0], [0, 0, H]); patch([8, 0, 0], [0, 6, 0], [0, 0, H]);
+  patch([0, 0, 0], [8, 0, 0], [0, 0, H]); patch([0, 6, 0], [8, 0, 0], [0, 0, H]);
+  patch([0, 0, 0], [8, 0, 0], [0, 6, 0], (x, y) => inStair(x, y) || inRound(x, y) || inRect(x, y));
+  patch([0, 0, H], [8, 0, 0], [0, 6, 0], (x, y) => (y > 3.875 && y < 4.125) || inRound(x, y) || inRect(x, y));
+  // The round column, all round; the rectangular one's four faces.
+  for (let i = 0, n = Math.round(k * 2 * Math.PI * 0.15 * H); i < n; i++) { const a = rnd() * 2 * Math.PI; put(2 + 0.15 * Math.cos(a), 2 + 0.15 * Math.sin(a), rnd() * H); }
+  patch([4.8, 1.875, 0], [0.4, 0, 0], [0, 0, H]); patch([4.8, 2.125, 0], [0.4, 0, 0], [0, 0, H]);
+  patch([4.8, 1.875, 0], [0, 0.25, 0], [0, 0, H]); patch([5.2, 1.875, 0], [0, 0.25, 0], [0, 0, H]);
+  // The beam's underside and sides.
+  patch([0, 3.875, H - 0.4], [8, 0, 0], [0, 0.25, 0]); patch([0, 3.875, H - 0.4], [8, 0, 0], [0, 0, 0.4]); patch([0, 4.125, H - 0.4], [8, 0, 0], [0, 0, 0.4]);
+  // The pipe, seen from the room.
+  for (let i = 0, n = Math.round(k * 2 * Math.PI * 0.055 * 5); i < n; i++) {
+    const a = rnd() * 2 * Math.PI;
+    if (Math.cos(a) > -0.3) put(1 + rnd() * 5, 0.15 + 0.055 * Math.cos(a), 0.5 + 0.055 * Math.sin(a));
+  }
+  // The stair: its risers and treads, the landing at the top.
+  for (let s = 1; s <= 10; s++) {
+    const x = 1 + (s - 1) * going;
+    patch([x, 5, (s - 1) * rise], [0, 1, 0], [0, 0, rise]);
+    if (s < 10) patch([x, 5, s * rise], [going, 0, 0], [0, 1, 0]);
+  }
+  patch([1 + 9 * going, 5, 10 * rise], [1.2, 0, 0], [0, 1, 0]);
   return Buffer.from(`${lines.join('\n')}\n`, 'utf8');
 }
 /**
@@ -12645,6 +12851,228 @@ export const scenes = [
       await t.shot('scan-deviation-properties', { of: '[data-testid=scan-section]', pad: 8 });
       await t.page.locator('[data-testid=scan-stop]').click();
       await t.until(async () => (await t.page.locator('[data-scan-deviation]').count()) === 0, 'Stop takes the colour map off');
+    },
+  },
+  {
+    // Detect from scan (docs/plan-scan-to-bim.md, S1 and S2, decisions 2352 and 2353): a synthetic room scan linked as XYZ; Manage →
+    // Scan → Detect from scan… lists the walls, the floor and ceiling, a door and a window as candidates, ghosts over the plan and in
+    // 3D, one question for the wall seen from one side, Accept makes them all in one undo step, the door and the window in their
+    // walls. Skips nothing: the scan is written here (no data outside the repo).
+    id: 'scan-detect',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      await t.storey();
+      const r = await t.cmd('pointcloud.link', { name: 'room-scan.xyz', data: roomScanXyz().toString('base64'), placement: { mode: 'origin', units: 'm' } });
+      t.expect(typeof r?.id === 'string', 'the scan is linked');
+      let st = null;
+      for (let k = 0; k < 120 && st?.state !== 'ready'; k++) { st = await t.call('doc.query', { name: 'pointcloud.status', args: { id: r.id } }); await t.wait(250); }
+      t.expect(st?.state === 'ready', `the scan is indexed (${st?.state})`);
+      await t.ui({ view: 'plan', keyPlan: false });
+      await t.wait(1200);
+      await t.fit();
+      await t.tool('scan.detect');
+      await t.page.waitForSelector('[data-testid=scan-detect]', { timeout: 15_000 });
+      await t.page.locator('[data-testid=scan-detect-go]').click();
+      await t.page.waitForSelector('[data-scan-candidate]', { timeout: 120_000 });
+      const walls = await t.page.locator('[data-scan-candidate][data-kind=wall]').count();
+      t.expect(walls >= 4, `the room's walls are listed (${walls})`);
+      const doors = await t.page.locator('[data-scan-candidate][data-kind=door]').count();
+      const windows = await t.page.locator('[data-scan-candidate][data-kind=window]').count();
+      t.expect(doors === 1 && windows === 1, `the door and the window are listed (${doors}, ${windows})`);
+      await t.until(async () => (await t.page.locator('[data-scan-ghost]').count()) >= walls, 'the ghosts are drawn over the plan');
+      await t.page.locator('[data-scan-candidate][data-kind=wall]').first().click();
+      await t.wait(500);
+      await t.shot('scan-detect-plan', { of: '.plan-svg', pad: 0 });
+      await t.shot('scan-detect-panel', { of: '[data-testid=scan-detect]', pad: 0 });
+      // The door and the window: their sizes, sill, kind and type; the window clicked shows its frame and reveal.
+      await t.page.locator('[data-scan-candidate][data-kind=window] .scan-cand-head > span').first().click();
+      await t.page.locator('[data-testid=scan-doors]').scrollIntoViewIfNeeded();
+      await t.wait(500);
+      await t.shot('scan-detect-openings', { of: '[data-testid=scan-detect]', pad: 0 });
+      await t.shot('scan-detect-openings-plan', { of: '.plan-svg', pad: 0 });
+      // The wall seen from one side: its thickness is asked once.
+      const ask = t.page.locator('[data-testid=scan-exterior-input]');
+      await ask.waitFor({ timeout: 10_000 });
+      await ask.fill('250');
+      await ask.press('Enter');
+      await t.until(async () => (await t.page.locator('[data-testid=scan-accept]').isEnabled()), 'Accept is enabled once the thickness is given');
+      await t.page.locator('[data-testid=scan-accept]').click();
+      await t.until(async () => (await t.page.locator('[data-scan-candidate].scan-cand-done').count()) >= walls, 'the candidates are accepted');
+      const made = await t.page.evaluate(async () => {
+        const { useSession } = await import('/src/engine/session.ts');
+        const nodes = [...useSession.getState().nodes.values()];
+        return { walls: nodes.filter((n) => n.type === 'IfcWall').length, doors: nodes.filter((n) => n.type === 'IfcDoor').length, windows: nodes.filter((n) => n.type === 'IfcWindow').length };
+      });
+      t.expect(made.walls >= 4, `the walls are made (${made.walls})`);
+      t.expect(made.doors === 1 && made.windows === 1, `the door and the window are made in their walls (${made.doors}, ${made.windows})`);
+      await t.shot('scan-detect-accepted', { of: '.plan-svg', pad: 0 });
+    },
+  },
+  {
+    // Columns, beams, stairs and pipes from a scan (docs/plan-scan-to-bim.md, S4): a room scanned with a round and a rectangular
+    // column, a beam, a pipe and a stair; Detect from scan with Columns, Beams, Stairs and Pipes and ducts ticked lists them with
+    // their sizes, ghosts over the plan and in 3D; the pipe's system is asked (a new cold-water one here); Accept makes the columns
+    // and the beam (structure), the stair (the stair configurator's command) and the pipe (a run of the new system) in one undo step.
+    id: 'scan-detect-structure',
+    touches: ['architecture', 'structure', 'mep', 'core', 'scan'],
+    async run(t) {
+      await t.fresh();
+      await t.storey();
+      const r = await t.cmd('pointcloud.link', { name: 'structure-scan.xyz', data: membersScanXyz().toString('base64'), placement: { mode: 'origin', units: 'm' } });
+      t.expect(typeof r?.id === 'string', 'the scan is linked');
+      let st = null;
+      for (let k = 0; k < 120 && st?.state !== 'ready'; k++) { st = await t.call('doc.query', { name: 'pointcloud.status', args: { id: r.id } }); await t.wait(250); }
+      t.expect(st?.state === 'ready', `the scan is indexed (${st?.state})`);
+      await t.ui({ view: 'plan', keyPlan: false });
+      await t.wait(1200);
+      await t.fit();
+      await t.tool('scan.detect');
+      await t.page.waitForSelector('[data-testid=scan-detect]', { timeout: 15_000 });
+      // Only the structure and the pipes: walls, slabs and openings off.
+      for (const id of ['walls', 'slabs', 'doors', 'windows', 'openings']) {
+        const box = t.page.locator(`[data-testid=scan-kind-${id}]`);
+        if (await box.isChecked()) await box.uncheck();
+      }
+      for (const id of ['columns', 'beams', 'stairs', 'pipes']) {
+        const box = t.page.locator(`[data-testid=scan-kind-${id}]`);
+        if (!(await box.isChecked())) await box.check();
+      }
+      await t.page.locator('[data-testid=scan-detect-go]').click();
+      await t.page.waitForSelector('[data-scan-candidate]', { timeout: 120_000 });
+      const count = async (kind) => t.page.locator(`[data-scan-candidate][data-kind=${kind}]`).count();
+      const found = { columns: await count('column'), beams: await count('beam'), stairs: await count('stair'), pipes: await count('pipe') };
+      t.expect(found.columns === 2 && found.beams === 1 && found.stairs === 1 && found.pipes === 1, `two columns, a beam, a stair and a pipe are listed (${JSON.stringify(found)})`);
+      await t.until(async () => (await t.page.locator('[data-scan-ghost]').count()) >= 5, 'the ghosts are drawn over the plan');
+      await t.page.locator('[data-scan-candidate][data-kind=stair] .scan-cand-head > span').first().click();
+      await t.wait(500);
+      await t.shot('scan-detect-structure-plan', { of: '.plan-svg', pad: 0 });
+      // The pipe's system: never guessed; a new one of cold water.
+      t.expect(!(await t.page.locator('[data-testid=scan-accept]').isEnabled()), 'Accept waits for the pipe\'s system');
+      await t.page.locator('[data-testid=scan-service-pick]').selectOption('coldWater');
+      await t.wait(300);
+      // The whole list, the pipe and its system question under the columns, beam and stair.
+      await tallShot(t, 'scan-detect-structure', '[data-testid=scan-detect]', { pad: 0, height: 1450 });
+      await t.until(async () => (await t.page.locator('[data-testid=scan-accept]').isEnabled()), 'Accept is enabled once the system is chosen');
+      await t.page.locator('[data-testid=scan-accept]').click();
+      await t.until(async () => (await t.page.locator('[data-scan-candidate].scan-cand-done').count()) >= 5, 'the candidates are accepted');
+      const nodes = await t.nodes();
+      const made = (type) => nodes.filter((n) => n.type === type).length;
+      t.expect(made('IfcColumn') === 2 && made('IfcBeam') === 1 && made('IfcStair') === 1 && made('IfcPipeSegment') === 1,
+        `the columns, the beam, the stair and the pipe are made (${made('IfcColumn')}, ${made('IfcBeam')}, ${made('IfcStair')}, ${made('IfcPipeSegment')})`);
+      await t.ui({ dialog: null });
+      // The scan hidden, so the elements made from it show.
+      await t.cmd('link.update', { id: r.id, visible: false });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -2.3, pitch: -0.45, distance: 13, target: { x: 4, y: 3, z: 1.2 } }, false));
+      await t.wait(1500);
+      await t.shot('scan-detect-structure-3d', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
+    // The assistant detecting from a scan (docs/plan-scan-to-bim.md, S3): the room scan linked, a stand-in for Ollama calling the
+    // scan's tools as a model does (the tools, the detection and the proposal are Lapin's own); the questions, the elements proposed
+    // under Proposed changes, Apply making them in one undo step. The assistant is the desktop app's: the development switch opens it.
+    id: 'scan-assistant',
+    touches: ['architecture', 'core', 'scan'],
+    async run(t) {
+      await t.page.addInitScript(() => { localStorage.setItem('lapin.assistant.dev', '1'); localStorage.setItem('lapin.assistant', JSON.stringify({ url: 'http://127.0.0.1:11434', model: 'qwen3-coder:30b' })); });
+      await fakeScanOllama(t.page, t.lang);
+      await t.fresh();
+      await t.storey();
+      const r = await t.cmd('pointcloud.link', { name: 'room-scan.xyz', data: roomScanXyz().toString('base64'), placement: { mode: 'origin', units: 'm' } });
+      t.expect(typeof r?.id === 'string', 'the scan is linked');
+      let st = null;
+      for (let k = 0; k < 120 && st?.state !== 'ready'; k++) { st = await t.call('doc.query', { name: 'pointcloud.status', args: { id: r.id } }); await t.wait(250); }
+      t.expect(st?.state === 'ready', `the scan is indexed (${st?.state})`);
+      await t.ui({ view: 'plan', keyPlan: false });
+      await t.wait(1200);
+      await t.fit();
+      await t.page.locator('.side-tabs').getByRole('tab', { name: 'Assistant' }).click();
+      const input = t.page.locator('[data-testid=assistant-panel] textarea');
+      await t.page.waitForSelector('[data-testid=assistant-panel] textarea:not([disabled])', { timeout: 10_000 });
+      const [detect, answer] = say(SCAN_ASSISTANT.questions, t.lang);
+      await input.fill(detect);
+      await input.press('Enter');
+      await t.page.waitForSelector('[data-testid=assistant-panel] button[title=Send]', { timeout: 120_000 });
+      t.expect(await t.page.locator('[data-testid=assistant-panel] .assistant-table').count() >= 1, 'the candidates are listed in a table under the answer');
+      await t.until(async () => (await t.page.locator('[data-testid=scan-ghosts-plan]').count()) === 1, 'the candidates are drawn as ghosts over the plan');
+      await input.fill(answer);
+      await input.press('Enter');
+      await t.page.waitForSelector('[data-testid=assistant-panel] button[title=Send]', { timeout: 30_000 });
+      const rows = await t.page.locator('[data-testid=assistant-action] [data-action-row]').count();
+      t.expect(rows >= 6, `the elements are proposed, one row each, waiting for approval (${rows})`);
+      const before = (await t.nodes()).filter((n) => n.type === 'IfcWall').length;
+      t.expect(before === 0, 'nothing is made before Apply');
+      await t.shot('scan-assistant', { of: '.props-side', pad: 0 });
+      await t.page.locator('[data-testid=assistant-changes]').getByRole('button', { name: 'Apply' }).click();
+      await t.until(async () => (await t.nodes()).filter((n) => n.type === 'IfcWall').length >= 4, 'Apply makes the walls');
+      const nodes = await t.nodes();
+      t.expect(nodes.filter((n) => n.type === 'IfcDoor').length === 1 && nodes.filter((n) => n.type === 'IfcWindow').length === 1, 'the door and the window are made in their walls');
+    },
+  },
+  {
+    // Vision hints (Scan to BIM, S5; docs/plan-scan-to-bim.md, Vision): with a vision model chosen in the assistant's settings,
+    // scan_look draws pictures of the door and the window from the scan and a stand-in for Ollama's vision model labels them;
+    // the hints show beside the candidates in the Scan candidates panel, and the conversation uses them. Nothing is changed.
+    id: 'scan-vision',
+    touches: ['architecture', 'core', 'scan'],
+    async run(t) {
+      await t.page.addInitScript(() => { localStorage.setItem('lapin.assistant.dev', '1'); localStorage.setItem('lapin.assistant', JSON.stringify({ url: 'http://127.0.0.1:11434', model: 'qwen3-coder:30b', visionModel: 'gemma3:12b' })); });
+      const seen = await fakeVisionOllama(t.page, t.lang);
+      await t.fresh();
+      await t.storey();
+      const r = await t.cmd('pointcloud.link', { name: 'room-scan.xyz', data: roomScanXyz().toString('base64'), placement: { mode: 'origin', units: 'm' } });
+      t.expect(typeof r?.id === 'string', 'the scan is linked');
+      let st = null;
+      for (let k = 0; k < 120 && st?.state !== 'ready'; k++) { st = await t.call('doc.query', { name: 'pointcloud.status', args: { id: r.id } }); await t.wait(250); }
+      t.expect(st?.state === 'ready', `the scan is indexed (${st?.state})`);
+      await t.ui({ view: 'plan', keyPlan: false });
+      await t.wait(1200);
+      await t.fit();
+      await t.page.locator('.side-tabs').getByRole('tab', { name: 'Assistant' }).click();
+      const panel = t.page.locator('[data-testid=assistant-panel]');
+      // The settings: the vision model chosen beside the chat model.
+      await panel.locator('button[title="Assistant settings"]').click();
+      await t.page.waitForSelector('select[data-field=assistant-vision-model]', { timeout: 10_000 });
+      t.expect(await t.page.locator('select[data-field=assistant-vision-model]').inputValue() === 'gemma3:12b', 'the vision model is chosen in the settings');
+      await t.shot('scan-vision-settings', { of: '.assistant-settings', pad: 4 });
+      await panel.locator('button[title="Assistant settings"]').click();
+      const input = t.page.locator('[data-testid=assistant-panel] textarea');
+      await t.page.waitForSelector('[data-testid=assistant-panel] textarea:not([disabled])', { timeout: 10_000 });
+      const [detect, look] = say(SCAN_VISION.questions, t.lang);
+      await input.fill(detect);
+      await input.press('Enter');
+      await t.page.waitForSelector('[data-testid=assistant-panel] button[title=Send]', { timeout: 120_000 });
+      const before = await t.page.evaluate(async () => { const d = (await import('/src/modules/scan/detect.ts')).useDetect.getState(); return { ticked: d.ticked, kindOver: d.kindOver }; });
+      await input.fill(look);
+      await input.press('Enter');
+      await t.page.waitForSelector('[data-testid=assistant-panel] button[title=Send]', { timeout: 120_000 });
+      t.expect(seen.visionCalls === 2, `the vision model is asked once per opening (${seen.visionCalls})`);
+      t.expect(seen.images.length === 4 && seen.images.every((b) => b.startsWith('iVBOR')), `two PNG pictures each, drawn from the scan (${seen.images.length})`);
+      const after = await t.page.evaluate(async () => { const d = (await import('/src/modules/scan/detect.ts')).useDetect.getState(); return { ticked: d.ticked, kindOver: d.kindOver, hints: Object.values(d.hints).map((h) => h.label).sort() }; });
+      t.expect(JSON.stringify(after.hints) === JSON.stringify(['door', 'window']), `the hints are kept beside the candidates (${after.hints})`);
+      t.expect(JSON.stringify(after.ticked) === JSON.stringify(before.ticked) && JSON.stringify(after.kindOver) === JSON.stringify(before.kindOver), 'the hints change no tick and no kind');
+      t.expect((await t.nodes()).filter((n) => n.type === 'IfcDoor' || n.type === 'IfcWall').length === 0, 'nothing is made');
+      await t.shot('scan-vision-chat', { of: '.props-side', pad: 0 });
+      // The pictures the vision model saw of the door: drawn here from the scan's points, the candidate outlined in magenta.
+      await t.page.evaluate((imgs) => {
+        const d = document.createElement('div');
+        d.id = 'scan-vision-pictures';
+        d.style.cssText = 'position:fixed;left:24px;top:96px;z-index:100000;display:flex;gap:8px;padding:8px;background:#fff;border:1px solid #ccc';
+        for (const b of imgs) { const i = document.createElement('img'); i.src = `data:image/png;base64,${b}`; i.width = 256; i.height = 256; d.appendChild(i); }
+        document.body.appendChild(d);
+      }, seen.doorImages);
+      await t.wait(300);
+      await t.shot('scan-vision-pictures', { of: '#scan-vision-pictures', pad: 0 });
+      await t.page.evaluate(() => document.getElementById('scan-vision-pictures')?.remove());
+      // The Scan candidates panel: each opening with its hint beside it.
+      await t.ui({ dialog: 'scanDetect' });
+      await t.until(async () => (await t.page.locator('[data-testid=scan-hint]').count()) === 2, 'the hints show beside the door and the window');
+      await t.page.locator('[data-scan-candidate][data-kind=door] .scan-cand-head > span').first().click();
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=scan-look]').count() === 1, 'the clicked row offers Look at it');
+      await t.shot('scan-vision-hints', { of: '[data-testid=scan-detect]', pad: 0 });
     },
   },
   {

@@ -77,6 +77,24 @@ public class CommandCatalogueTests
     }
 
     [Fact]
+    public void Session_catalogue_says_what_the_scan_tools_take_and_return_for_python_and_mcp()
+    {
+        // Scan to BIM, S3: the same scan.* the assistant uses reach Python and the MCP bridge with their notes.
+        var f = new Fixture(new ArchitectureModule(), new Lapin.Scan.ScanModule());
+        var d = new EngineDispatcher(f.Session, PackageFiles.Create());
+        var c = Reply(d, "session.catalogue", [], Caller.Local)["result"]!.AsObject();
+        var entries = c["commands"]!.AsArray().Concat(c["queries"]!.AsArray()).Select(x => x!.AsObject())
+            .Where(x => ((string)x["name"]!).StartsWith("scan.", StringComparison.Ordinal)).ToDictionary(x => (string)x["name"]!);
+        foreach (var n in new[] { "scan.zones", "scan.detect", "scan.preview", "scan.accept", "scan.reject", "scan.deviation", "scan.options" })
+            Assert.False(string.IsNullOrWhiteSpace((string?)entries[n]["returns"]), $"{n} says what it returns");
+        var kinds = entries["scan.detect"]["args"]!.AsArray().Single(x => (string?)x!["name"] == "kinds")!;
+        Assert.Contains("door", (string?)kinds["doc"]);
+        Assert.Contains(entries["scan.accept"]["args"]!.AsArray(), x => (string?)x!["name"] == "exteriorThickness" && ((string?)x["doc"] ?? "").Contains("one side"));
+        // A command whose source says nothing of it has no returns.
+        Assert.Null(c["commands"]!.AsArray().Single(x => (string?)x!["name"] == "architecture.addWall")!["returns"]);
+    }
+
+    [Fact]
     public void A_batch_named_by_its_label_is_one_undo_step_of_that_name()
     {
         var f = new Fixture(new ArchitectureModule());

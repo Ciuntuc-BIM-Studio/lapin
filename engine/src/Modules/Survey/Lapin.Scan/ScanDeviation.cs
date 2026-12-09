@@ -52,6 +52,43 @@ public static class ScanDeviation
         return (signed, index);
     }
 
+    /// <summary>The angle (degrees) past which a point on something flat lies on another surface than the face nearest it.</summary>
+    public const double OtherSurfaceAngle = 45;
+
+    /// <summary>
+    /// The points that lie on another surface than the element's (S1, decision 2351): a floor's strip along a wall's foot, a
+    /// crossing wall's face at its end, a ceiling over it. Each point's own normal (principal components of its neighbours among
+    /// the points found, as <see cref="ScanPoints"/>) is set against the normal of the face nearest it: a point on something
+    /// flat (curvature under 0.1) whose normal is more than <see cref="OtherSurfaceAngle"/>° off that face's is left out, since
+    /// it measures that other surface, not how far the element stands from its own. Clutter (high curvature) is kept.
+    /// </summary>
+    public static (float[] Signed, int[] Index, int Dropped) OwnSurfaces(ScanSurface s, float[] xyz, float[] signed, int[] index)
+    {
+        var n = signed.Length;
+        if (n < 32) return (signed, index, 0);
+        var near = new float[3 * n];
+        for (var k = 0; k < n; k++) { var i = index[k]; near[3 * k] = xyz[3 * i]; near[3 * k + 1] = xyz[3 * i + 1]; near[3 * k + 2] = xyz[3 * i + 2]; }
+        var pts = ScanPoints.Unthinned(near, 0.01);
+        var cos = Math.Cos(OtherSurfaceAngle * Math.PI / 180);
+        var keep = new bool[n];
+        Parallel.For(0, (n + 8191) / 8192, chunk =>
+        {
+            var end = Math.Min(n, (chunk + 1) * 8192);
+            for (var k = chunk * 8192; k < end; k++)
+            {
+                s.Signed(new Vec3(near[3 * k], near[3 * k + 1], near[3 * k + 2]), out var fn);
+                var (nx, ny, nz) = pts.N(k);
+                keep[k] = pts.Curvature[k] >= 0.1 || fn.Length < 1e-9 || Math.Abs(nx * fn.X + ny * fn.Y + nz * fn.Z) / fn.Length >= cos;
+            }
+        });
+        var kept = keep.Count(x => x);
+        if (kept == n) return (signed, index, 0);
+        var ss = new float[kept];
+        var ii = new int[kept];
+        for (int k = 0, j = 0; k < n; k++) if (keep[k]) { ss[j] = signed[k]; ii[j++] = index[k]; }
+        return (ss, ii, n - kept);
+    }
+
     /// <summary>The statistics of the distances found, and the surface's coverage by the points within <paramref name="tolerance"/> of it.</summary>
     /// <remarks><paramref name="faces"/>: the surface's faces and what hides them; none, its faces by the model's axes, nothing hidden.</remarks>
     public static Stats Measure(ScanSurface s, float[] xyz, float[] signed, int[] index, double tolerance, ScanFaces? faces = null)

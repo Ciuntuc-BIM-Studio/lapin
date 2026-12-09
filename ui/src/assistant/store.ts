@@ -10,7 +10,8 @@ import { create } from 'zustand';
 import { engine, execute, query, useSession } from '../engine/session';
 import { notify, useUi } from '../app/store';
 import { isDesktop } from '../engine/files';
-import { liveRows, mergeRows, toSteps, type ChangeRow, type StandardTable } from './changeset';
+import { changesetSteps, liveRows, mergeActions, mergeRows, type ChangeRow, type ProposedAction, type StandardTable } from './changeset';
+import { assistantToolSets } from '../platform/modules';
 import { cleanText, runTurn, systemPrompt } from './loop';
 import { useLang } from '../i18n';
 import { fetchTransport, shellTransport, transportFor, useAssistantSettings, type OllamaMessage, type OllamaTransport } from './ollama';
@@ -39,9 +40,11 @@ export interface AssistantState {
   history: OllamaMessage[];
   busy: boolean;
   changes: ChangeRow[];
+  /** What the modules' tools proposed (elements from a scan), applied with the values as one edit. */
+  actions: ProposedAction[];
 }
 
-export const useAssistant = create<AssistantState>(() => ({ entries: [], history: [], busy: false, changes: [] }));
+export const useAssistant = create<AssistantState>(() => ({ entries: [], history: [], busy: false, changes: [], actions: [] }));
 
 let controller: AbortController | null = null;
 /** The turn running now: a turn New chat left behind writes nothing more. */
@@ -63,6 +66,7 @@ function sessionContext(): ToolContext {
     })),
     quantities: (ids) => engine.call<Record<string, QuantitySet[]>>('quantities.many', { ids }),
     scheduleCsv: (id) => query<string>('schedule.csv', { id }),
+    toolSets: assistantToolSets(),
   };
 }
 
@@ -79,7 +83,10 @@ export async function send(text: string, deps: { transport?: OllamaTransport; ct
   if (!question || useAssistant.getState().busy || !model) return;
   const s = useAssistant.getState();
   const language = ({ en: 'English', ro: 'Romanian', es: 'Spanish', de: 'German', fr: 'French', da: 'Danish', it: 'Italian', pl: 'Polish', pt: 'Brazilian Portuguese', lo: 'Lao', zh: 'Simplified Chinese', el: 'Greek', sv: 'Swedish', th: 'Thai', ru: 'Russian', uk: 'Ukrainian', lt: 'Lithuanian' } as const)[useLang.getState().lang];
-  const history: OllamaMessage[] = s.history.length ? s.history : [{ role: 'system', content: systemPrompt(language) }];
+  const ctx = deps.ctx ?? sessionContext();
+  // The system prompt as the tools are now (a point cloud linked since the last question brings the scan's tools and rules).
+  const system: OllamaMessage = { role: 'system', content: systemPrompt(language, (ctx.toolSets ?? []).map((x) => x.prompt)) };
+  const history: OllamaMessage[] = s.history.length ? [system, ...s.history.slice(1)] : [system];
   const asked: OllamaMessage = { role: 'user', content: question };
   useAssistant.setState({
     busy: true,
@@ -96,7 +103,7 @@ export async function send(text: string, deps: { transport?: OllamaTransport; ct
   let afterTool = false;
   try {
     const added = await runTurn({
-      transport: deps.transport ?? transport(), url, model, messages: [...history, asked], ctx: deps.ctx ?? sessionContext(), signal: mine.signal,
+      transport: deps.transport ?? transport(), url, model, messages: [...history, asked], ctx, signal: mine.signal,
       onEvent: (e) => {
         if (!current()) return;
         if (e.type === 'text') { const gap = afterTool && useAssistant.getState().entries.at(-1)!.text ? '\n\n' : ''; afterTool = false; patch((x) => ({ ...x, text: x.text + gap + e.delta })); }
@@ -108,9 +115,10 @@ export async function send(text: string, deps: { transport?: OllamaTransport; ct
             ...x,
             tools: [...x.tools, { name: e.name, summary: o.summary, error: o.error, args: typeof e.args === 'string' ? e.args : JSON.stringify(e.args) }],
             tables: o.table && o.table.rows.length ? [...x.tables, o.table] : x.tables,
-            proposals: o.proposals?.length ? (x.proposals ?? 0) + o.proposals.length : x.proposals,
+            proposals: o.proposals?.length || o.actions?.length ? (x.proposals ?? 0) + (o.proposals?.length ?? 0) + (o.actions ?? []).reduce((n, a) => n + a.rows.length, 0) : x.proposals,
           }));
           if (o.proposals?.length) useAssistant.setState((st) => ({ changes: mergeRows(st.changes, o.proposals!) }));
+          if (o.actions?.length) useAssistant.setState((st) => ({ actions: mergeActions(st.actions, o.actions!) }));
         }
       },
     });
@@ -148,7 +156,15 @@ export function toggleChange(key: string, accepted?: boolean): void {
 }
 
 export function toggleAll(accepted: boolean): void {
-  useAssistant.setState((s) => ({ changes: s.changes.map((c) => ({ ...c, accepted })) }));
+  useAssistant.setState((s) => ({
+    changes: s.changes.map((c) => ({ ...c, accepted })),
+    actions: s.actions.map((a) => ({ ...a, rows: a.rows.map((r) => ({ ...r, accepted })) })),
+  }));
+}
+
+/** A row of a proposed action ticked or unticked. */
+export function toggleActionRow(action: string, row: string): void {
+  useAssistant.setState((s) => ({ actions: s.actions.map((a) => (a.key === action ? { ...a, rows: a.rows.map((r) => (r.key === row ? { ...r, accepted: !r.accepted } : r)) } : a)) }));
 }
 
 /** Write the accepted values: one engine edit, one undo step. The changeset empties when it went through. */
@@ -159,17 +175,23 @@ export async function applyChanges(): Promise<boolean> {
     useAssistant.setState({ changes: kept });
     notify(`${dropped.length} proposed change(s) left out: their element is no longer in the project.`);
   }
-  const steps = toSteps(kept);
+  const { actions } = useAssistant.getState();
+  const { steps, owners } = changesetSteps(kept, actions);
   if (!steps.length) return false;
-  await execute('edit.batch', { steps });
+  // Values and proposed elements together: one edit, one undo step.
+  const label = owners.find((o) => o)?.title;
+  const result = await execute('edit.batch', label ? { steps, label } : { steps });
   if (useSession.getState().error) return false;
-  useAssistant.setState({ changes: [] });
+  useAssistant.setState({ changes: [], actions: [] });
+  const results = Array.isArray(result) ? result : [];
+  for (const [i, owner] of owners.entries()) if (owner?.applied) await owner.applied(results[i]);
   return true;
 }
 
-export function rejectChanges(): void { useAssistant.setState({ changes: [] }); }
+export function rejectChanges(): void { useAssistant.setState({ changes: [], actions: [] }); }
 
 // Another project (opened, or a new one: its document changes, its version starts again): the proposals were for the last one.
 useSession.subscribe((s, prev) => {
-  if ((s.doc?.path !== prev.doc?.path || s.version < prev.version) && useAssistant.getState().changes.length) useAssistant.setState({ changes: [] });
+  const a = useAssistant.getState();
+  if ((s.doc?.path !== prev.doc?.path || s.version < prev.version) && (a.changes.length || a.actions.length)) useAssistant.setState({ changes: [], actions: [] });
 });
