@@ -128,6 +128,8 @@ public sealed class MepModule : ILapinModule
                 ["nodes"] = new JsonArray(Nodes.Of(m, s.Id).Select(n => (JsonNode)new JsonObject
                 {
                     ["id"] = n.Id, ["name"] = n.Name, ["role"] = n.Str("role"), ["storeyId"] = Spatial.StoreyOf(m, n.Id)?.Id,
+                    // The user's own properties, by set (decision 2323): what a plugin reads for loads and bills of materials.
+                    ["typeId"] = DeviceTypes.TypeOf(m, n)?.Id, ["properties"] = Properties(m, n),
                     ["ports"] = new JsonArray(Nodes.Ports(m, n).Select(p => (JsonNode)new JsonObject
                     {
                         ["key"] = p.Port.Key, ["service"] = p.Port.Service, ["flow"] = p.Port.Flow.ToString().ToLowerInvariant(),
@@ -346,6 +348,25 @@ public sealed class MepModule : ILapinModule
             }
             return new JsonObject { ["bends"] = bends, ["tees"] = tees };
         });
+    }
+
+    /// <summary>
+    /// A node's own properties by set, as the IFC export writes them (decision 2323): its type's (not its instance defaults) under
+    /// its own, each formula worked out; the user's own set <c>Lapin_Parameters</c> for those in none. <c>{set: {name: value}}</c>.
+    /// </summary>
+    public static JsonObject Properties(IModelView m, Entity n)
+    {
+        var o = new JsonObject();
+        var type = m.RelatingOf(n.Id, IfcClass.RelDefinesByType);
+        var typeOwn = type == null ? [] : ParamFormulas.Resolved(m, type, null).Where(p => !Params.IsInstanceDefault(p));
+        foreach (var p in typeOwn.Concat(ParamFormulas.Resolved(m, n, type)))
+        {
+            if ((string?)p["name"] is not { } name) continue;
+            var set = Params.SetOf(p) ?? StandardPsets.Own;
+            if (o[set] is not JsonObject props) o[set] = props = new JsonObject();
+            props[name] = p["value"]?.DeepClone();
+        }
+        return o;
     }
 
     static JsonNode? End(RunEnd? e) => e == null ? null : e.NodeId != null

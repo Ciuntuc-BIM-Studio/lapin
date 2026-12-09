@@ -83,6 +83,12 @@ In the properties panel a node shows its system, its role and its ports (open or
 
 A **light** placed now lights the Medium and Realistic 3D views, 1000 lm at 3500 K out of its underside; its **Light** section sets its lumens, colour temperature, kind (point, spot, panel) and distribution, an IES file among them. See [Lights and the night](views.md#lights-and-the-night).
 
+### Your own data on a node
+
+A node carries data of your own for loads, bills of materials or a plugin's calculation: in its properties panel, **Parameters** → add a parameter (a name, its kind: number, length, text, yes/no, choice) and type the **property set** it goes in, such as `Acme_Electrical` with *Rated current* and *Circuits*. A set of yours never starts with `Pset_` (IFC keeps that prefix for its standard sets); without a set it goes in `Lapin_Parameters`. On a **device type** (select a device, then its type's parameters) a parameter is the type's for every device of it, or, with **Instance default** ticked, what each device placed with the type starts with and then keeps as its own (a socket's load, changed on one socket alone). A formula works it out from the node's other values.
+
+The IFC export writes each set with its name on the element (the type's on the IfcOutletType…), and the network that scripts, MCP clients and plugins read (`mep.network`) gives each node its `properties` by set and its `typeId`, so a plugin sums the loads of a circuit or counts the articles without opening the file.
+
 ## Lights, switches and outlets
 
 A light, a switch, an outlet, a diffuser, a sprinkler or a detector can sit **on a host**: a wall's face, a ceiling, or a floor. **MEP → Devices → Device** (DV) places one with a click: in its bar choose what it places, its **Host** (Auto puts a light, a terminal or a detector under the ceiling over the click, and any other device on the wall face nearest the click, within 0.6 m), its **Height**, and **Flush box** for a box cut into the wall behind it. With no host there, it stands free.

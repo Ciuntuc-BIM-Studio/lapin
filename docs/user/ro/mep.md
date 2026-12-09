@@ -83,6 +83,12 @@ Fiecare nod are un **rol**: centrală, radiator, distribuitor, apometru, lavoar,
 
 Un **corp de iluminat** pus de acum luminează vederile 3D Mediu și Realist, 1000 lm la 3500 K de sub el; secțiunea lui **Corp de iluminat** îi stabilește lumenii, temperatura de culoare, felul (punct, spot, panou) și distribuția, inclusiv un fișier IES. Vezi [Lumini și noaptea](views.md#lumini-și-noaptea).
 
+### Datele tale pe un nod
+
+Un nod poartă date ale tale pentru sarcini, antemăsurători sau calculul unui plugin: în panoul lui de proprietăți, **Parametri** → adaugă un parametru (un nume, felul: număr, lungime, text, da/nu, alegere) și scrie **setul de proprietăți** în care intră, de exemplu `Acme_Electrical` cu *Rated current* și *Circuits*. Un set al tău nu începe niciodată cu `Pset_` (IFC păstrează prefixul pentru seturile lui standard); fără set, merge în `Lapin_Parameters`. Pe un **tip de aparat** (selectează un aparat, apoi parametrii tipului) un parametru e al tipului pentru toate aparatele lui sau, cu **Implicită pentru instanțe** bifat, ce primește fiecare aparat pus cu tipul și apoi păstrează ca al lui (sarcina unei prize, schimbată pe o singură priză). O formulă îl calculează din celelalte valori ale nodului.
+
+Exportul IFC scrie fiecare set cu numele lui pe element (pe al tipului, pe IfcOutletType…), iar rețeaua pe care o citesc scripturile, clienții MCP și pluginurile (`mep.network`) dă fiecărui nod `properties` pe seturi și `typeId`, așa că un plugin adună sarcinile unui circuit sau numără articolele fără să deschidă fișierul.
+
 ## Corpuri de iluminat, întrerupătoare și prize
 
 Un corp de iluminat, un întrerupător, o priză, o gură de refulare, un sprinkler sau un detector pot sta **pe o gazdă**: fața unui perete, un tavan sau o placă. **Instalații → Aparate → Aparat** (DV) așază unul dintr-un clic: în bara lui alegi ce așază, **Gazda** (Auto pune un corp de iluminat, un terminal sau un detector sub tavanul de deasupra clicului, iar orice alt aparat pe fața de perete cea mai apropiată de clic, până la 0,6 m), **Înălțimea** și **Doză îngropată** pentru o doză tăiată în peretele din spate. Fără gazdă acolo, stă liber.
