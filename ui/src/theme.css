@@ -4198,7 +4198,7 @@ html[data-icon-colours="discipline"] svg[data-discipline="electrical"] { color: 
 html[data-icon-colours="discipline"] svg[data-discipline="plumbing"] { color: var(--dc-plumbing); }
 html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(--dc-civil); }
 /* Quick controls in the status bar (forum topic 439, decisions 2530–): pills with a popover above the bar; same height as the bar. */
-.status-quick { display: inline-flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
+.status-quick { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; } /* never squeezed: the module list (.mods) and the file name give way first */
 .status-quick-item { position: relative; display: inline-flex; }
 .status-link.status-pill { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; padding: 0 4px; border-radius: var(--radius, 3px); white-space: nowrap; line-height: 20px; }
 .status-link.status-pill:hover, .status-link.status-pill.open { background: var(--hover, rgba(127, 127, 127, 0.15)); color: var(--ink); }

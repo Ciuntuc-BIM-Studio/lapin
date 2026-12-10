@@ -23795,6 +23795,8 @@ export const scenes = [
       await dialog2.locator('[data-testid=hp-save]').click();
       await t.until(async () => await dialog2.locator('[data-pattern=BRICK-COPY]').count() === 1, 'the copy is made');
       await dialog2.locator('li:has([data-pattern=DIAGONAL-5]) [data-testid=hp-row-delete]').click();
+      // The confirm is Lapin's own box now (decision 1820), not the browser's: answered with OK.
+      await t.page.locator('.ask-box .btn.primary').click({ timeout: 5000 }).catch(() => {});
       await t.until(async () => await dialog2.locator('[data-pattern=DIAGONAL-5]').count() === 0, 'the pattern is deleted from the list');
       await t.page.locator('.dialog button[title="Close"]').first().click();
       await t.wait(400);
