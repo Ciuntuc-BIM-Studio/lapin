@@ -55,5 +55,8 @@
   "methodArcCentre": [["path", {"d": "M19 12a7 7 0 1 1-7-7"}], ["path", {"d": "M12 12h7"}], ["circle", {"cx": 12, "cy": 12, "r": 1.4}]],
   "methodArcTangent": [["path", {"d": "M3 18h8"}], ["path", {"d": "M11 18a8 8 0 0 0 8-8"}], ["circle", {"cx": 11, "cy": 18, "r": 1.4}]],
   "methodArcTwoTangents": [["path", {"d": "M4 3v17h17"}], ["path", {"d": "M4 12a8 8 0 0 0 8 8"}], ["circle", {"cx": 6.3, "cy": 17.7, "r": 1.4}]],
-  "methodRotatedRectangle": [["polygon", {"points": "3 14 13 6 17.5 11.5 7.5 19.5"}], ["circle", {"cx": 3, "cy": 14, "r": 1.4}], ["circle", {"cx": 13, "cy": 6, "r": 1.4}], ["circle", {"cx": 17.5, "cy": 11.5, "r": 1.4}]]
+  "methodRotatedRectangle": [["polygon", {"points": "3 14 13 6 17.5 11.5 7.5 19.5"}], ["circle", {"cx": 3, "cy": 14, "r": 1.4}], ["circle", {"cx": 13, "cy": 6, "r": 1.4}], ["circle", {"cx": 17.5, "cy": 11.5, "r": 1.4}]],
+  "modifyTransform": [["rect", {"x": 4, "y": 11, "width": 9, "height": 9}], ["path", {"d": "M9 4h11v11", "strokeDasharray": "2 2"}], ["path", {"d": "M14 10l6-6M15.5 4H20v4.5"}]],
+  "modifyEdit": [["path", {"d": "M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"}], ["path", {"d": "M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6 8 16l1.4-4z"}]],
+  "modifyElement": [["path", {"d": "M12 3l8 4.5v9L12 21l-8-4.5v-9z"}], ["path", {"d": "M4 7.5l8 4.5 8-4.5M12 12v9"}], ["circle", {"cx": 12, "cy": 12, "r": 1.3}]]
 }

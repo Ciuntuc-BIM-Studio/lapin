@@ -10,7 +10,7 @@ import { calibrateTool } from './cloudCalibrate';
 import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Orbit, Palette, PanelBottomClose, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
 import { openTempDimProperties, TEMP_DIM_DIALOG } from '../../viewport/tempDimProps';
 import { AngleDims } from '../../viewport/AngleTempDims';
-import { CopyToStoreysIcon, ElevationIcon, MoveToStoreyIcon, ProfileIcon, SectionIcon } from '../../icons';
+import { CopyToStoreysIcon, ElevationIcon, ModifyEditIcon, ModifyElementIcon, ModifyTransformIcon, MoveToStoreyIcon, ProfileIcon, SectionIcon } from '../../icons';
 import { executeRewriters, useSession } from '../../engine/session';
 import { notify } from '../../app/store';
 import { useRenderProfile } from '../../viewport/render3d';
@@ -286,9 +286,9 @@ const modifyTools: ToolDef[] = [
 const modifyById = (ids: readonly string[]): ToolDef[] => ids.flatMap((id) => modifyTools.filter((t) => t.id === id));
 /** The right rail's dropdowns: tools of one kind under a button, each pressed as itself (off the ribbon, like the legacy tools). */
 const railDropdowns: ToolDef[] = [
-  pulldownTool('modify.railTransform', 'Transform', Move, modifyById(['modify.stretch', 'modify.array', 'modify.offset'])),
-  pulldownTool('modify.railEdit', 'Edit', Scissors, modifyById(['modify.arrange', 'modify.split', 'modify.match'])),
-  pulldownTool('modify.railElement', 'Element', Pin, modifyById(['modify.pin', 'modify.unpin', 'modify.structural', 'modify.notStructural', 'modify.similar', 'modify.moveToStorey', 'modify.copyToStoreys', 'modify.convertToNative'])),
+  pulldownTool('modify.railTransform', 'Transform', ModifyTransformIcon, modifyById(['modify.stretch', 'modify.array', 'modify.offset'])),
+  pulldownTool('modify.railEdit', 'Edit', ModifyEditIcon, modifyById(['modify.arrange', 'modify.split', 'modify.match'])),
+  pulldownTool('modify.railElement', 'Element', ModifyElementIcon, modifyById(['modify.pin', 'modify.unpin', 'modify.structural', 'modify.notStructural', 'modify.similar', 'modify.moveToStorey', 'modify.copyToStoreys', 'modify.convertToNative'])),
 ];
 
 const core: LapinModule = {

@@ -48,6 +48,10 @@ export const CurtainWallIcon = icon('curtainWall');
 export const CurvedBeamIcon = icon('curvedBeam');
 export const MoveToStoreyIcon = icon('moveToStorey');
 export const CopyToStoreysIcon = icon('copyToStoreys');
+/** The right rail's three dropdowns (decision 2451): each its own symbol, not a repeat of a tool inside it. */
+export const ModifyTransformIcon = icon('modifyTransform');
+export const ModifyEditIcon = icon('modifyEdit');
+export const ModifyElementIcon = icon('modifyElement');
 export const ElevatorIcon = icon('elevator');
 export const DoorIcon = icon('door');
 export const WindowIcon = icon('window');
