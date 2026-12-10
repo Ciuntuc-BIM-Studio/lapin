@@ -107,7 +107,7 @@ export function FieldRow({ node, field, compact }: { node: NodeDto; field: Field
     // The compact panel's row (decision 2660): the dialog frame's row, with a dot and a reset where the value differs from its type's.
     const tv = typeNode?.props[field.key];
     const differs = !field.readOnly && tv !== undefined && !varies && JSON.stringify(tv) !== JSON.stringify(v ?? null);
-    return <FrameRow label={field.label} title={field.key} differs={differs} onReset={differs ? () => update(tv) : undefined}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</FrameRow>;
+    return <FrameRow label={field.label} title={field.key} differs={differs} differsLabel="Differs from its type" resetLabel="Back to the type’s value" onReset={differs ? () => update(tv) : undefined}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</FrameRow>;
   }
   return <><dt title={field.key}>{field.label}</dt><dd className={field.readOnly ? 'ro' : ''}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</dd></>;
 }

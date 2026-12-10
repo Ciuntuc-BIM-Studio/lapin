@@ -6,7 +6,10 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { Library, PenLine, Plus, X } from 'lucide-react';
+import { Library, PenLine, Plus, Shapes, X } from 'lucide-react';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow } from '../../shell/DialogFrame';
+import { FrameBrowser } from '../../shell/FrameBrowser';
+import { useDialogFrames } from '../../shell/dialogFrameState';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { ofClass } from '../../engine/model';
@@ -83,7 +86,9 @@ export function ProfilePicker({ use, value, onPick, testId }: { use: ProfileUse;
   );
 }
 
-const shapeOf = (n: NodeDto | undefined): ProfileJson | null => (n?.props.profile as unknown as ProfileJson | undefined) ?? null;
+/** A project profile's outline. */
+export const profileShape = (n: NodeDto | undefined): ProfileJson | null => (n?.props.profile as unknown as ProfileJson | undefined) ?? null;
+const shapeOf = profileShape;
 
 export function ProfilesDialog() {
   const nodes = useSession((s) => s.nodes);
@@ -103,6 +108,8 @@ export function ProfilesDialog() {
   const [typed, setTyped] = useState<ProfileJson | null>(null);
   const node = editing ? nodes.get(editing) : undefined;
   const nodeCatalog = (node?.props.catalog as { id?: string; params?: Record<string, number> } | undefined) ?? null;
+  const frameOn = useDialogFrames((st) => st.newFrame);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     if (!node) return;
@@ -157,6 +164,83 @@ export function ProfilesDialog() {
     await execute('element.delete', { id });
     if (editing === id) setEditing(null);
   };
+
+  if (frameOn) {
+    const useLabel = (u: unknown) => USES.find((x) => x.id === u)?.label;
+    const browser = (rail: string) => {
+      if (rail === 'library') {
+        const items = [...catalogue.map((c) => ({ id: c.id, label: c.label, group: useLabel(c.use) })), { id: 'typed', label: 'Typed corners' }];
+        return <FrameBrowser id="profileLibrary" label="Library" items={items} selected={editing ? null : catalogId} search={search} onSearch={setSearch} searchLabel="Search profiles" empty="No profile matches."
+          onSelect={(id) => { setEditing(null); setName(''); setValues({}); setTyped(null); setCatalogId(id); const c = catalogue.find((x) => x.id === id); if (c) setUse(c.use); }}
+          preview={(id) => <ProfilePreview shape={catalogue.find((c) => c.id === id)?.shape} size={120} />} />;
+      }
+      return (
+        <FrameBrowser id="profiles" label="Profiles" items={profiles.map((p) => ({ id: p.id, label: p.name, note: useLabel(p.props.use) }))} selected={editing} search={search} onSearch={setSearch} searchLabel="Search profiles" empty="No profiles yet."
+          onSelect={setEditing} preview={(id) => <ProfilePreview shape={shapeOf(nodes.get(id))} size={120} />}
+          footer={(
+            <>
+              <button type="button" className="btn" data-action="profile-new" onClick={() => { setEditing(null); setName(''); setValues({}); setTyped(null); }}><Plus size={12} /> New profile</button>
+              <button type="button" className="btn" title="A closed polyline or rectangle drawn with Drafting, selected in its view" onClick={() => void fromDrafting()}><PenLine size={12} /> From a drafted outline</button>
+            </>
+          )} />
+      );
+    };
+    const sizes = fromCatalogue && entry ? entry.params : [];
+    return (
+      <DialogFrame id="profiles" title="Profiles" onClose={close}
+        rail={[{ id: 'profiles', label: 'Profiles', icon: <Shapes size={15} /> }, { id: 'library', label: 'Library', icon: <Library size={15} /> }]} browser={browser}
+        centre={(
+          <div className="dframe-panel">
+            <FrameGroup id="profiles.general" title="General">
+              <FrameRow label="Name"><input value={name} placeholder="(from its sizes)" onChange={(e) => setName(e.target.value)} /></FrameRow>
+              <FrameRow label="Use"><select data-field="profile-use" value={use} onChange={(e) => setUse(e.target.value as ProfileUse)}>
+                {USES.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+              </select></FrameRow>
+              {!editing && <FrameRow label="Shape"><select data-field="profile-catalog" value={catalogId} onChange={(e) => { setCatalogId(e.target.value); setValues({}); const c = catalogue.find((x) => x.id === e.target.value); if (c) setUse(c.use); }}>
+                {USES.map((u) => <optgroup key={u.id} label={u.label}>{catalogue.filter((c) => c.use === u.id).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</optgroup>)}
+                <option value="typed">Typed corners</option>
+              </select></FrameRow>}
+            </FrameGroup>
+            {sizes.length > 0 && (
+              <FrameGroup id="profiles.sizes" title="Sizes" summary={sizes.map((p) => `${Math.round((values[p.key] ?? p.default) * 1000)}`)}>
+                {sizes.map((p) => {
+                  const differs = values[p.key] !== undefined && Math.abs(values[p.key] - p.default) > 1e-9;
+                  return (
+                    <FrameRow key={p.key} label={p.label} differs={differs} differsLabel="Differs from the shape’s default" resetLabel="Back to the default value"
+                      onReset={() => { const { [p.key]: _gone, ...rest } = values; setValues(rest); }}>
+                      <LengthField testId={`profile-${p.key}`} metres={values[p.key] ?? p.default} min={0.001} onCommit={(m) => { if (m != null) setValues({ ...values, [p.key]: m }); }} />
+                    </FrameRow>
+                  );
+                })}
+              </FrameGroup>
+            )}
+            {!fromCatalogue && (
+              <FrameGroup id="profiles.corners" title="Corners">
+                <FrameRow label="Corners (mm)" title="Each corner u v in millimetres (u across, v up), a semicolon between; a third number makes the side from that corner an arc (its bulge: 1 a half circle, negative the other way)">
+                  <Cell testId="profile-points" value={typed ? formatPoints(typed.points) : ''} placeholder="0 0; 300 0; 300 400; 0 400"
+                    onCommit={(t) => { const pts = parsePoints(t); if (!pts) return false; setTyped({ points: pts, insertion: typed?.insertion ?? [0, 0] }); }} />
+                </FrameRow>
+                <FrameRow label="Insertion point u"><LengthField metres={typed?.insertion?.[0] ?? 0} onCommit={(m) => { if (m != null && typed) setTyped({ ...typed, insertion: [m, typed.insertion?.[1] ?? 0] }); }} /></FrameRow>
+                <FrameRow label="Insertion point v"><LengthField metres={typed?.insertion?.[1] ?? 0} onCommit={(m) => { if (m != null && typed) setTyped({ ...typed, insertion: [typed.insertion?.[0] ?? 0, m] }); }} /></FrameRow>
+              </FrameGroup>
+            )}
+            <p className="muted small">The circle is the insertion point: on the wall's face at the sweep's height (u out of the face, into the wall for a reveal), or on a footing's axis at its bottom (u across, to the axis's left).</p>
+          </div>
+        )}
+        preview={(
+          <div className="dframe-material-preview">
+            <ProfilePreview shape={preview} size={220} />
+            {size && preview && <p className="muted small" data-no-i18n>{`${Math.round(size.width * 1000)} × ${Math.round(size.height * 1000)} mm · ${(profileArea(preview) * 1e4).toFixed(1)} cm²`}</p>}
+          </div>
+        )}
+        footer={(
+          <ActionBar status={error}>
+            {editing && <button type="button" className="btn" title="What uses it keeps its copy of it" onClick={() => void remove(editing)}>Delete</button>}
+            <button type="button" className="btn primary" onClick={() => void save()}>{editing ? 'Save profile' : 'Create profile'}</button>
+          </ActionBar>
+        )} />
+    );
+  }
 
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Profiles">

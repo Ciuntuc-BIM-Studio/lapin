@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "ແຕກຕ່າງຈາກປະເພດຂອງມັນ",
+  "Back to the type’s value": "ກັບຄືນຄ່າຂອງປະເພດ",
+  "Set here, not taken from its name": "ຕັ້ງຢູ່ນີ້, ບໍ່ໄດ້ເອົາຈາກຊື່",
+  "Back to the name’s value": "ກັບຄືນຄ່າຂອງຊື່",
+  "Differs from the shape’s default": "ແຕກຕ່າງຈາກຄ່າເລີ່ມຕົ້ນຂອງຮູບຮ່າງ",
+  "No material yet: make one, or add one from the library.": "ຍັງບໍ່ມີວັດສະດຸ: ສ້າງໃໝ່ ຫຼື ເພີ່ມຈາກຄັງ.",
+  "Colour and texture": "ສີ ແລະ ພື້ນຜິວ",
+  "Surface and glass": "ພື້ນຜິວ ແລະ ແກ້ວ",
+  "Search profiles": "ຄົ້ນຫາໂປຣໄຟລ໌",
+  "No profiles yet.": "ຍັງບໍ່ມີໂປຣໄຟລ໌.",
+  "No profile matches.": "ບໍ່ມີໂປຣໄຟລ໌ທີ່ກົງກັນ.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "ຄຸນສົມບັດແບບກະທັດຮັດ",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "ແຖວສູງ 18 px, ກຸ່ມທີ່ພັບໄດ້ພ້ອມແຖວດຽວບອກວ່າມີຫຍັງຢູ່ພາຍໃນ, ແລະຈຸດພ້ອມປຸ່ມຣີເຊັດບ່ອນທີ່ຄ່າຕ່າງຈາກຊະນິດ. ຖ້າບໍ່ເລືອກ ແຜງຈະຄືເກົ່າ.",

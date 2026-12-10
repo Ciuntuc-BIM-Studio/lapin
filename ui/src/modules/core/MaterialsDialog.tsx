@@ -16,8 +16,12 @@
  */
 
 import { ColourField } from '../../shell/ColourField';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs } from '../../shell/DialogFrame';
+import { FrameBrowser } from '../../shell/FrameBrowser';
+import { useDialogFrames } from '../../shell/dialogFrameState';
+import { ProfilePreview, profileShape } from './ProfilesDialog';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Copy, ClipboardCopy, FileDown, FileSpreadsheet, FileUp, Library, MousePointerClick, Plus, Replace, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Boxes, Shapes, Copy, ClipboardCopy, FileDown, FileSpreadsheet, FileUp, Library, MousePointerClick, Plus, Replace, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
@@ -90,6 +94,7 @@ export function MaterialsDialog() {
   const [copyFrom, setCopyFrom] = useState('');
   /** A slider being dragged: its value shows in the preview, and goes to the engine when let go. */
   const [draft, setDraft] = useState<Partial<Record<LookKey, number>>>({});
+  const frameOn = useDialogFrames((s) => s.newFrame);
   // Every edit comes back as a diff: read the materials again.
   useEffect(() => {
     void query<Material[]>('material.list').then((r) => { if (r) { setList(r); setSelected((cur) => cur ?? r[0]?.id ?? null); } });
@@ -187,6 +192,239 @@ export function MaterialsDialog() {
   const size = Array.isArray(node?.props.textureSize) ? (node!.props.textureSize as number[]) : null;
   const ownLook = (key: string) => (node ? key in node.props : false);
 
+  // The pieces both layouts show (the dialog as it was, and the one in the dialog frame).
+  const sideTools = (<>
+    <button type="button" className="btn" onClick={importPat}><FileUp size={14} />Import .pat</button>
+    <button type="button" className="btn" data-testid="material-import-data" title="The materials' parameters and property sets from a CSV or Excel file, matched by name, previewed, in one undo step" onClick={importData}><FileSpreadsheet size={14} />Import data…</button>
+    <div className="row">
+      <button type="button" className="btn grow" data-testid="material-export-data" title="Every material's data as an Excel workbook to fill in and import back" onClick={() => void exportData('xlsx')}><FileDown size={14} />Export data…</button>
+      <button type="button" className="btn compact" data-testid="material-export-csv" title="The same table as CSV" onClick={() => void exportData('csv')}>CSV</button>
+    </div>
+    <FirmFolderFiles ext="pat" onPick={(f) => importPatFile(f.name, new TextDecoder().decode(f.bytes))}
+      save={{ disabled: mine.length === 0, choices: ['All my patterns', ...mine.map((f) => f.name)], get: async (c) => {
+        const files = c && c !== 'All my patterns' ? mine.filter((f) => f.name === c) : mine;
+        return files.length ? { text: files.map((f) => f.text).join('\n'), name: files.length === 1 ? files[0].name.replace(/\.pat$/i, '') : 'My patterns' } : null;
+      } }} />
+    <button type="button" className="btn" data-testid="open-hatch-patterns" onClick={() => openHatchPatterns({})}>Hatch patterns…</button>
+    {mine.length > 0 && (
+      <div className="my-patterns">
+        <span className="eyebrow" title="The .pat files you imported, kept on this computer for any project">My patterns</span>
+        <ul className="plain">
+          {mine.map((f) => (
+            <li key={f.name} className="row">
+              <span className="grow small" title={f.names.join(', ')}>{f.name} <span className="muted">· {f.names.length}</span>{(f.model?.length ?? 0) > 0 && <span className="units-badge" data-units="model" title={`Real size: ${f.model?.join(', ')}`}>{f.model?.length === f.names.length ? 'Real size' : 'Some real size'}</span>}</span>
+              <button type="button" className="icon mini" title="Forget this file (projects keep what they use)" onClick={() => { forgetPatterns(f.name); setMine(myPatterns()); }}><Trash2 size={12} /></button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="btn compact" onClick={() => void execute('hatch.import', { text: mine.map((f) => f.text).join('\n') }).then((r) => {
+          forgetHatchPreviews();
+          const n = (r as { count?: number } | null)?.count ?? 0;
+          notify(`${n} pattern${n === 1 ? '' : 's'} from My patterns in this project.`);
+        })}>Add to this project</button>
+      </div>
+    )}
+  </>);
+  const multiBody = (<>
+      <div className="row">
+        <span className="panel-title">{`${multi.length} materials selected`}</span>
+        <span className="grow" />
+        <button type="button" className="btn compact" onClick={() => setPicked([])}>Clear selection</button>
+      </div>
+      <p className="muted small">A change below goes to all of them, in one undo step.</p>
+      <p className="muted small">{`The values shown are those of ${multi[0].name}.`}</p>
+      <CopyGraphics list={list.filter((x) => !multi.some((t) => t.id === x.id))} from={copyFrom} onFrom={setCopyFrom} onCopy={() => copyGraphics(multi)} />
+      <MaterialGraphicsTable m={multi[0]} targets={multi} hatches={hatches} />
+      {error && <p className="error-text" role="alert">{error}</p>}
+  </>);
+  const headBody = (m: Material) => (<>
+      <div className="row">
+        <label className="field-line grow"><span className="eyebrow">Name</span>
+          <input key={m.id + m.name} data-field="material-name" defaultValue={m.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== m.name && update({ name: e.target.value.trim() })} /></label>
+        <label className="field-line" title="What the material is in a layered element (IfcMaterial.Category). A view style without finishes leaves out the layers of finish materials; without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes."><span className="eyebrow">Category</span>
+          <select value={String(node?.props.category ?? '')} onChange={(e) => update({ category: e.target.value || null })}>
+            <option value="">by its name</option>
+            {MATERIAL_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select></label>
+        <label className="field-line" title="What the project's material standard draws it as, whatever language its name is in: a name it does not know, or one it misreads (an asphalt taken for a membrane), draws as the kind chosen here. Its own graphics still come first"><span className="eyebrow">Draws as</span>
+          <select data-field="material-draws-as" value={String(node?.props.drawsAs ?? '')} onChange={(e) => update({ drawsAs: e.target.value || null })}>
+            <option value="">by its name</option>
+            {DRAWS_AS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+          </select></label>
+      </div>
+      <div className="row material-actions">
+        <button type="button" className="btn compact" data-action="material-duplicate" onClick={() => void execute('material.duplicate', { id: m.id }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) setSelected(id); })}><Copy size={13} />Duplicate</button>
+        <button type="button" className="btn compact" data-action="material-select" title="Select the elements with a part in this material" onClick={() => void selectUses()}><MousePointerClick size={13} />Select elements</button>
+        <span className="grow" />
+        <button type="button" className="btn compact" disabled={m.inUse} title={m.inUse ? 'In use: replace it with another first' : 'Delete'} onClick={() => void execute('material.delete', { id: m.id }).then(() => setSelected(null))}><Trash2 size={13} />Delete</button>
+      </div>
+      <div className="row material-replace">
+        <span className="small">Replace with</span>
+        <select data-field="material-replace" value={replaceWith} onChange={(e) => setReplaceWith(e.target.value)}>
+          <option value="">—</option>
+          {list.filter((x) => x.id !== m.id).map((x) => <option key={x.id} value={x.id} data-no-i18n>{x.name}</option>)}
+        </select>
+        <button type="button" className="btn compact" disabled={!replaceWith} title="Every layer, type, door, window and element that uses this material uses the other: one undo step" onClick={() => replace(false)}><Replace size={13} />Replace</button>
+        <button type="button" className="btn compact" disabled={!replaceWith} onClick={() => replace(true)}>Replace and delete</button>
+      </div>
+  </>);
+  const surfaceBody = (m: Material) => (<>
+            <div className="row">
+              <label className="field-line"><span className="eyebrow">Colour</span>
+                <ColourField data-field="material-color" value={m.color} onChange={(v) => update({ color: v })} /></label>
+              <label className="field-line"><span className="eyebrow">Texture</span>
+                <select data-field="material-texture" value={textureValue} onChange={(e) => update({ texture: e.target.value || null })}>
+                  <option value="">guessed</option>
+                  {TEXTURES.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select></label>
+              {!ownImage && (
+                <>
+                  <label className="small" title="How wide one tile of the texture lies on the model">W <LengthField metres={size?.[0] ?? null} min={0.01} noUnit placeholder="auto" style={{ width: 64 }} onCommit={(v) => update({ textureSize: v != null ? [v, size?.[1] ?? v] : null })} /></label>
+                  <label className="small" title="How high one tile of the texture lies on the model">H <LengthField metres={size?.[1] ?? null} min={0.01} placeholder="auto" style={{ width: 64 }} onCommit={(v) => update({ textureSize: v != null ? [size?.[0] ?? v, v] : null })} /></label>
+                </>
+              )}
+              <label className="small" title="The texture's turn on the faces, degrees">Rotation <input className="num" data-field="material-rotation" key={`${m.id}r${look.textureRotation}`} defaultValue={look.textureRotation}
+                onBlur={(e) => commitDecimalField(e.target, look.textureRotation, { min: -360, max: 360 }, (v) => update({ textureRotation: v }))} />°</label>
+            </div>
+            <TextureSets materialId={m.id} />
+            <OwnImage materialId={m.id} />
+            <ReliefMaps materialId={m.id} strengths={look} />
+  </>);
+  /** The look's sliders: plain lines in the dialog as it was; rows with a dot and a reset to the name's value in the frame. */
+  const sliders = (framed: boolean) => SLIDERS.map(({ key, label, step, title }) => {
+    const input = (
+      <input type="range" data-field={`material-${key}`} min={LOOK_RANGES[key][0]} max={LOOK_RANGES[key][1]} step={step} value={look[key]}
+        onChange={(e) => setDraft((d) => ({ ...d, [key]: Number(e.target.value) }))}
+        onPointerUp={() => commit(key)} onKeyUp={() => commit(key)} onBlur={() => commit(key)} />
+    );
+    const out = <span className="small num-out">{look[key].toFixed(2)}</span>;
+    return framed
+      ? <FrameRow key={key} label={label} title={title} differs={ownLook(key)} differsLabel="Set here, not taken from its name" resetLabel="Back to the name’s value" onReset={() => update({ [key]: null })}>{input}{out}</FrameRow>
+      : <label key={key} className={`slider-line${ownLook(key) ? ' own' : ''}`} title={title}><span className="small">{label}</span>{input}{out}</label>;
+  });
+  const glassBody = (m: Material) => (<>
+            <div className="row">
+              <label className="small" title="Index of refraction: glass 1.52, water 1.33, diamond 2.42">IOR <input className="num" data-field="material-ior" key={`${m.id}i${look.ior}`} defaultValue={look.ior}
+                onBlur={(e) => commitDecimalField(e.target, look.ior, { min: 1, max: 3 }, (v) => update({ ior: v }))} /></label>
+              {/* The glass's visible light transmittance (GitHub #12, decision 1431), what the daylight studies let through: the maker's figure, else from the look. */}
+              {(look.transmission > 0 || look.transparency > 0 || ownVlt(m.id) != null) && (
+                <label className="small" title="Visible light transmittance, from the maker's data (clear double glazing about 0.75–0.80): what the daylight studies let through. Empty: from the look (0.78 × transmission).">Light transmittance (VLT) <input className="num" data-field="material-vlt"
+                  key={`${m.id}v${String(ownVlt(m.id))}`} defaultValue={ownVlt(m.id) ?? ''} placeholder={(look.transmission > 0 ? Math.round(78 * look.transmission) / 100 : look.transparency).toFixed(2)}
+                  onBlur={(e) => { if (e.target.value.trim() === '') { if (ownVlt(m.id) != null) update({ vlt: null }); return; } commitDecimalField(e.target, ownVlt(m.id) ?? -1, { min: 0, max: 1 }, (v) => update({ vlt: v })); }} /></label>
+              )}
+              <label className="check" title="The light it gives off, as a lamp's diffuser"><input type="checkbox" checked={look.emissive != null} onChange={(e) => update({ emissive: e.target.checked ? '#fff4e0' : '' })} /> Glows</label>
+              {look.emissive && <>
+                <ColourField value={look.emissive} onChange={(v) => update({ emissive: v })} />
+                <label className="small">Strength <input className="num" key={`${m.id}e${look.emissiveStrength}`} defaultValue={look.emissiveStrength}
+                  onBlur={(e) => commitDecimalField(e.target, look.emissiveStrength, { min: 0, max: 100 }, (v) => update({ emissiveStrength: v }))} /></label>
+                {/* A glowing material as a light (docs/plan-render.md, S2): what is made of it lights the medium and realistic views. */}
+                <label className="check" title="What is made of it lights the medium and realistic views as a lamp does"><input type="checkbox" data-field="material-light" checked={!!matLight(m.id)}
+                  onChange={(e) => void execute('light.set', e.target.checked ? { ids: [m.id], kind: 'area', lumens: 1000, kelvin: 3500, at: 'centre' } : { ids: [m.id], clear: true })} /> Lights</label>
+                {!!matLight(m.id) && <label className="small">lm <input className="num" key={`${m.id}l${String(matLight(m.id)?.lumens)}`} defaultValue={matLight(m.id)?.lumens ?? 1000}
+                  onBlur={(e) => commitDecimalField(e.target, matLight(m.id)?.lumens ?? 1000, { min: 0, max: 1e6 }, (v) => void execute('light.set', { ids: [m.id], lumens: v }))} /></label>}
+              </>}
+            </div>
+            <p className="muted small">What is not set comes from the name: glass is clear, a metal metallic, a tile glossy. The 3D exports name each material as here, with these values.</p>
+            <div className="row">
+              <button type="button" className="btn compact" onClick={() => update(Object.fromEntries(LOOK_KEYS.map((k) => [k, null])))}><RotateCcw size={13} />Appearance from the name</button>
+            </div>
+  </>);
+  const appearanceBody = (m: Material) => (<>{surfaceBody(m)}{sliders(false)}{glassBody(m)}</>);
+  const graphicsBody = (m: Material) => (<>
+          <div className="row">
+            {([['textureEnd', 'Ends, cut across (3D)', 'as the faces (brick: its holes)'], ['textureTop', 'Top and bottom (3D)', 'as the ends']] as const).map(([key, label, dflt]) => (
+              <label key={key} className="field-line"><span className="eyebrow">{label}</span>
+                <select value={String(node?.props[key] ?? '')} onChange={(e) => update({ [key]: e.target.value || null })}>
+                  <option value="">{dflt}</option>
+                  {TEXTURES.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select></label>
+            ))}
+          </div>
+          <div className="row">
+            <label className="check"><input type="checkbox" checked={m.section.membrane} onChange={(e) => update({ membrane: e.target.checked })} /> Membrane (a dashed line, not a band)</label>
+            <label className="check" title="Off (the default): where this material goes on from one element into another (two walls' cores, footings round a corner) no line is drawn between them. On: the joint is drawn."><input type="checkbox" checked={m.section.drawJoints} onChange={(e) => update({ drawJoints: e.target.checked })} /> Draw joints</label>
+            <label className="check" title="On (the default): its elements join where they meet others (walls at a corner, a beam into a column, one hatch where one material goes on). Off: they keep their shape (steel, timber): not joined, not cut by the cut order nor cutting others, their own outline drawn."><input type="checkbox" checked={m.section.joins !== false} onChange={(e) => update({ joins: e.target.checked })} /> Joins with other elements</label>
+          </div>
+          <CopyGraphics list={list.filter((x) => x.id !== m.id)} from={copyFrom} onFrom={setCopyFrom} onCopy={() => copyGraphics([m])} />
+          <MaterialGraphicsTable m={m} hatches={hatches} />
+          <p className="muted small">Hatches are paper millimetres at 1:1; a scale enlarges them. What is not set comes from the name, the category or the Object styles; a field’s arrow takes it back there.</p>
+          <div className="row">
+            <button type="button" className="btn" onClick={() => void execute('material.reset', { id: m.id })}><RotateCcw size={14} />From the name</button>
+          </div>
+  </>);
+
+  if (frameOn) {
+    const presetNode = (p: Preset) => ({ id: `preset:${p.name}`, type: 'IfcMaterial', name: p.name, props: presetArgs(p) }) as unknown as NodeDto;
+    const profiles = [...nodes.values()].filter((n) => n.type === 'LapinProfile').sort((a, b) => a.name.localeCompare(b.name));
+    const browser = (rail: string) => {
+      if (rail === 'library') {
+        const presets = PRESETS.map((p) => ({ id: p.name, label: p.name, group: p.group, swatch: ball(p.color, p.metalness ?? 0, p.roughness, p.transparency ?? 0) }));
+        return <FrameBrowser id="materialLibrary" label="Library" items={presets} selected={null} onSelect={(id) => { const p = PRESETS.find((x) => x.name === id); if (p) addPreset(p); }}
+          search={search} onSearch={setSearch} searchLabel="Search materials" empty="No material matches."
+          preview={(id) => { const p = PRESETS.find((x) => x.name === id); return p ? <MaterialPreview material={presetNode(p)} size={120} /> : null; }}
+          footer={<p className="muted small">Ready-made materials with their colour, roughness, metalness and glass. A click adds one to the project; change it as any other.</p>} />;
+      }
+      if (rail === 'profiles') {
+        return <FrameBrowser id="materialProfiles" label="Profiles" items={profiles.map((p) => ({ id: p.id, label: p.name }))} selected={null} onSelect={() => useUi.setState({ dialog: 'profiles' })}
+          search={search} onSearch={setSearch} searchLabel="Search profiles" empty="No profiles yet."
+          preview={(id) => <ProfilePreview shape={profileShape(nodes.get(id))} size={120} />}
+          footer={<button type="button" className="btn" data-action="open-profiles" onClick={() => useUi.setState({ dialog: 'profiles' })}>Profiles…</button>} />;
+      }
+      return (
+        <FrameBrowser id="materials" label="Materials" items={shown.map((x) => ({ id: x.id, label: x.name, swatch: x.color, note: x.inUse ? undefined : 'unused' }))} selected={library ? null : selected}
+          onSelect={(id, e) => { if (e?.additive) { togglePick(id); return; } setPicked([]); setSelected(id); setLibrary(false); }}
+          ticked={picked} onTick={togglePick} tickLabel="Tick several materials to change their graphics together"
+          search={search} onSearch={setSearch} searchLabel="Search materials" empty="No material matches."
+          filters={(
+            <select data-field="material-category" value={category} title="Show the materials of one category" onChange={(e) => setCategory(e.target.value)}>
+              <option value="">All categories</option>
+              {MATERIAL_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              <option value="-">Without a category</option>
+            </select>
+          )}
+          preview={(id) => { const n = nodes.get(id); return n ? <MaterialPreview material={n} size={120} /> : null; }}
+          footer={(
+            <>
+              <div className="row">
+                <input value={newName} placeholder="New material" onChange={(e) => setNewName(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && newName.trim()) create({ name: newName.trim() }); }} />
+                <button type="button" className="icon" title="Add" disabled={!newName.trim()} onClick={() => create({ name: newName.trim() })}><Plus size={14} /></button>
+              </div>
+              {sideTools}
+            </>
+          )} />
+      );
+    };
+    const tabs = m && multi.length < 2 ? [
+      { id: 'appearance', label: 'Appearance', content: previewNode ? (
+        <>
+          <FrameGroup id="materials.colour" title="Colour and texture">{surfaceBody(m)}</FrameGroup>
+          <FrameGroup id="materials.surface" title="Surface and glass">{sliders(true)}{glassBody(m)}</FrameGroup>
+        </>
+      ) : null },
+      { id: 'graphics', label: '2D graphics', content: graphicsBody(m) },
+      { id: 'data', label: 'Data', content: node ? <MaterialDataTab node={node} /> : null },
+    ] : [];
+    return (
+      <DialogFrame id="materials" title="Materials" onClose={() => useUi.setState({ dialog: null })}
+        rail={[{ id: 'materials', label: 'Materials', icon: <Boxes size={15} /> }, { id: 'library', label: 'Library', icon: <Library size={15} /> }, { id: 'profiles', label: 'Profiles', icon: <Shapes size={15} /> }]}
+        browser={browser}
+        centre={multi.length > 1 ? <div className="dframe-panel" data-testid="material-multi">{multiBody}</div> : m ? (
+          <>
+            <div className="dframe-head-fields">{headBody(m)}</div>
+            <FrameTabs id="materials" label="Settings" tabs={tabs} active={tab} onSelect={(x) => setTab(x as typeof tab)} />
+          </>
+        ) : <p className="muted small">No material yet: make one, or add one from the library.</p>}
+        preview={m && multi.length < 2 && previewNode ? <div className="dframe-material-preview" data-testid="material-look"><MaterialPreview material={previewNode} size={220} /></div> : undefined}
+        footer={(
+          <ActionBar status={error}>
+            {returnTo && <button type="button" className="btn" data-testid="materials-back" onClick={returnToDialog}><ArrowLeft size={13} />{returnTo === 'slabTypes' ? 'Back to Floor types' : 'Back to Wall types'}</button>}
+            <button type="button" className="btn compact" data-action="material-standards" title="How materials draw by standard: Lapin's, ISO, DIN, BS, your own or the store's" onClick={() => openMaterialStandards(undefined, { dialog: 'materials', material: m?.name ?? null, tab })}>Material standards…</button>
+          </ActionBar>
+        )} />
+    );
+  }
+
   return (
     <div className="dialog-backdrop materials-backdrop" role="dialog" aria-label="Materials">
       <div className="dialog materials-dialog">
@@ -223,36 +461,7 @@ export function MaterialsDialog() {
               <button type="button" className="icon" title="Add" disabled={!newName.trim()} onClick={() => create({ name: newName.trim() })}><Plus size={14} /></button>
             </div>
             <button type="button" className={`btn${library ? ' on' : ''}`} data-action="material-library" onClick={() => setLibrary((v) => !v)}><Library size={14} />From the library…</button>
-            <button type="button" className="btn" onClick={importPat}><FileUp size={14} />Import .pat</button>
-            <button type="button" className="btn" data-testid="material-import-data" title="The materials' parameters and property sets from a CSV or Excel file, matched by name, previewed, in one undo step" onClick={importData}><FileSpreadsheet size={14} />Import data…</button>
-            <div className="row">
-              <button type="button" className="btn grow" data-testid="material-export-data" title="Every material's data as an Excel workbook to fill in and import back" onClick={() => void exportData('xlsx')}><FileDown size={14} />Export data…</button>
-              <button type="button" className="btn compact" data-testid="material-export-csv" title="The same table as CSV" onClick={() => void exportData('csv')}>CSV</button>
-            </div>
-            <FirmFolderFiles ext="pat" onPick={(f) => importPatFile(f.name, new TextDecoder().decode(f.bytes))}
-              save={{ disabled: mine.length === 0, choices: ['All my patterns', ...mine.map((f) => f.name)], get: async (c) => {
-                const files = c && c !== 'All my patterns' ? mine.filter((f) => f.name === c) : mine;
-                return files.length ? { text: files.map((f) => f.text).join('\n'), name: files.length === 1 ? files[0].name.replace(/\.pat$/i, '') : 'My patterns' } : null;
-              } }} />
-            <button type="button" className="btn" data-testid="open-hatch-patterns" onClick={() => openHatchPatterns({})}>Hatch patterns…</button>
-            {mine.length > 0 && (
-              <div className="my-patterns">
-                <span className="eyebrow" title="The .pat files you imported, kept on this computer for any project">My patterns</span>
-                <ul className="plain">
-                  {mine.map((f) => (
-                    <li key={f.name} className="row">
-                      <span className="grow small" title={f.names.join(', ')}>{f.name} <span className="muted">· {f.names.length}</span>{(f.model?.length ?? 0) > 0 && <span className="units-badge" data-units="model" title={`Real size: ${f.model?.join(', ')}`}>{f.model?.length === f.names.length ? 'Real size' : 'Some real size'}</span>}</span>
-                      <button type="button" className="icon mini" title="Forget this file (projects keep what they use)" onClick={() => { forgetPatterns(f.name); setMine(myPatterns()); }}><Trash2 size={12} /></button>
-                    </li>
-                  ))}
-                </ul>
-                <button type="button" className="btn compact" onClick={() => void execute('hatch.import', { text: mine.map((f) => f.text).join('\n') }).then((r) => {
-                  forgetHatchPreviews();
-                  const n = (r as { count?: number } | null)?.count ?? 0;
-                  notify(`${n} pattern${n === 1 ? '' : 's'} from My patterns in this project.`);
-                })}>Add to this project</button>
-              </div>
-            )}
+            {sideTools}
           </div>
           {library && (
             <div className="material-library" data-testid="material-library">
@@ -278,49 +487,12 @@ export function MaterialsDialog() {
           )}
           {multi.length > 1 && !library && (
             <div className="type-edit" data-testid="material-multi">
-              <div className="row">
-                <span className="panel-title">{`${multi.length} materials selected`}</span>
-                <span className="grow" />
-                <button type="button" className="btn compact" onClick={() => setPicked([])}>Clear selection</button>
-              </div>
-              <p className="muted small">A change below goes to all of them, in one undo step.</p>
-              <p className="muted small">{`The values shown are those of ${multi[0].name}.`}</p>
-              <CopyGraphics list={list.filter((x) => !multi.some((t) => t.id === x.id))} from={copyFrom} onFrom={setCopyFrom} onCopy={() => copyGraphics(multi)} />
-              <MaterialGraphicsTable m={multi[0]} targets={multi} hatches={hatches} />
-              {error && <p className="error-text" role="alert">{error}</p>}
+              {multiBody}
             </div>
           )}
           {m && multi.length < 2 && !library && (
             <div className="type-edit">
-              <div className="row">
-                <label className="field-line grow"><span className="eyebrow">Name</span>
-                  <input key={m.id + m.name} data-field="material-name" defaultValue={m.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== m.name && update({ name: e.target.value.trim() })} /></label>
-                <label className="field-line" title="What the material is in a layered element (IfcMaterial.Category). A view style without finishes leaves out the layers of finish materials; without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes."><span className="eyebrow">Category</span>
-                  <select value={String(node?.props.category ?? '')} onChange={(e) => update({ category: e.target.value || null })}>
-                    <option value="">by its name</option>
-                    {MATERIAL_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select></label>
-                <label className="field-line" title="What the project's material standard draws it as, whatever language its name is in: a name it does not know, or one it misreads (an asphalt taken for a membrane), draws as the kind chosen here. Its own graphics still come first"><span className="eyebrow">Draws as</span>
-                  <select data-field="material-draws-as" value={String(node?.props.drawsAs ?? '')} onChange={(e) => update({ drawsAs: e.target.value || null })}>
-                    <option value="">by its name</option>
-                    {DRAWS_AS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-                  </select></label>
-              </div>
-              <div className="row material-actions">
-                <button type="button" className="btn compact" data-action="material-duplicate" onClick={() => void execute('material.duplicate', { id: m.id }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) setSelected(id); })}><Copy size={13} />Duplicate</button>
-                <button type="button" className="btn compact" data-action="material-select" title="Select the elements with a part in this material" onClick={() => void selectUses()}><MousePointerClick size={13} />Select elements</button>
-                <span className="grow" />
-                <button type="button" className="btn compact" disabled={m.inUse} title={m.inUse ? 'In use: replace it with another first' : 'Delete'} onClick={() => void execute('material.delete', { id: m.id }).then(() => setSelected(null))}><Trash2 size={13} />Delete</button>
-              </div>
-              <div className="row material-replace">
-                <span className="small">Replace with</span>
-                <select data-field="material-replace" value={replaceWith} onChange={(e) => setReplaceWith(e.target.value)}>
-                  <option value="">—</option>
-                  {list.filter((x) => x.id !== m.id).map((x) => <option key={x.id} value={x.id} data-no-i18n>{x.name}</option>)}
-                </select>
-                <button type="button" className="btn compact" disabled={!replaceWith} title="Every layer, type, door, window and element that uses this material uses the other: one undo step" onClick={() => replace(false)}><Replace size={13} />Replace</button>
-                <button type="button" className="btn compact" disabled={!replaceWith} onClick={() => replace(true)}>Replace and delete</button>
-              </div>
+              {headBody(m)}
               <div className="tabs-inline" role="tablist">
                 <button type="button" role="tab" aria-selected={tab === 'appearance'} className={tab === 'appearance' ? 'on' : ''} data-tab="appearance" onClick={() => setTab('appearance')}>Appearance</button>
                 <button type="button" role="tab" aria-selected={tab === 'graphics'} className={tab === 'graphics' ? 'on' : ''} data-tab="graphics" onClick={() => setTab('graphics')}>2D graphics</button>
@@ -331,85 +503,13 @@ export function MaterialsDialog() {
                 <div className="material-look" data-testid="material-look">
                   <MaterialPreview material={previewNode} />
                   <div className="material-look-fields">
-                    <div className="row">
-                      <label className="field-line"><span className="eyebrow">Colour</span>
-                        <ColourField data-field="material-color" value={m.color} onChange={(v) => update({ color: v })} /></label>
-                      <label className="field-line"><span className="eyebrow">Texture</span>
-                        <select data-field="material-texture" value={textureValue} onChange={(e) => update({ texture: e.target.value || null })}>
-                          <option value="">guessed</option>
-                          {TEXTURES.map((t) => <option key={t} value={t}>{t}</option>)}
-                        </select></label>
-                      {!ownImage && (
-                        <>
-                          <label className="small" title="How wide one tile of the texture lies on the model">W <LengthField metres={size?.[0] ?? null} min={0.01} noUnit placeholder="auto" style={{ width: 64 }} onCommit={(v) => update({ textureSize: v != null ? [v, size?.[1] ?? v] : null })} /></label>
-                          <label className="small" title="How high one tile of the texture lies on the model">H <LengthField metres={size?.[1] ?? null} min={0.01} placeholder="auto" style={{ width: 64 }} onCommit={(v) => update({ textureSize: v != null ? [size?.[0] ?? v, v] : null })} /></label>
-                        </>
-                      )}
-                      <label className="small" title="The texture's turn on the faces, degrees">Rotation <input className="num" data-field="material-rotation" key={`${m.id}r${look.textureRotation}`} defaultValue={look.textureRotation}
-                        onBlur={(e) => commitDecimalField(e.target, look.textureRotation, { min: -360, max: 360 }, (v) => update({ textureRotation: v }))} />°</label>
-                    </div>
-                    <TextureSets materialId={m.id} />
-                    <OwnImage materialId={m.id} />
-                    <ReliefMaps materialId={m.id} strengths={look} />
-                    {SLIDERS.map(({ key, label, step, title }) => (
-                      <label key={key} className={`slider-line${ownLook(key) ? ' own' : ''}`} title={title}>
-                        <span className="small">{label}</span>
-                        <input type="range" data-field={`material-${key}`} min={LOOK_RANGES[key][0]} max={LOOK_RANGES[key][1]} step={step} value={look[key]}
-                          onChange={(e) => setDraft((d) => ({ ...d, [key]: Number(e.target.value) }))}
-                          onPointerUp={() => commit(key)} onKeyUp={() => commit(key)} onBlur={() => commit(key)} />
-                        <span className="small num-out">{look[key].toFixed(2)}</span>
-                      </label>
-                    ))}
-                    <div className="row">
-                      <label className="small" title="Index of refraction: glass 1.52, water 1.33, diamond 2.42">IOR <input className="num" data-field="material-ior" key={`${m.id}i${look.ior}`} defaultValue={look.ior}
-                        onBlur={(e) => commitDecimalField(e.target, look.ior, { min: 1, max: 3 }, (v) => update({ ior: v }))} /></label>
-                      {/* The glass's visible light transmittance (GitHub #12, decision 1431), what the daylight studies let through: the maker's figure, else from the look. */}
-                      {(look.transmission > 0 || look.transparency > 0 || ownVlt(m.id) != null) && (
-                        <label className="small" title="Visible light transmittance, from the maker's data (clear double glazing about 0.75–0.80): what the daylight studies let through. Empty: from the look (0.78 × transmission).">Light transmittance (VLT) <input className="num" data-field="material-vlt"
-                          key={`${m.id}v${String(ownVlt(m.id))}`} defaultValue={ownVlt(m.id) ?? ''} placeholder={(look.transmission > 0 ? Math.round(78 * look.transmission) / 100 : look.transparency).toFixed(2)}
-                          onBlur={(e) => { if (e.target.value.trim() === '') { if (ownVlt(m.id) != null) update({ vlt: null }); return; } commitDecimalField(e.target, ownVlt(m.id) ?? -1, { min: 0, max: 1 }, (v) => update({ vlt: v })); }} /></label>
-                      )}
-                      <label className="check" title="The light it gives off, as a lamp's diffuser"><input type="checkbox" checked={look.emissive != null} onChange={(e) => update({ emissive: e.target.checked ? '#fff4e0' : '' })} /> Glows</label>
-                      {look.emissive && <>
-                        <ColourField value={look.emissive} onChange={(v) => update({ emissive: v })} />
-                        <label className="small">Strength <input className="num" key={`${m.id}e${look.emissiveStrength}`} defaultValue={look.emissiveStrength}
-                          onBlur={(e) => commitDecimalField(e.target, look.emissiveStrength, { min: 0, max: 100 }, (v) => update({ emissiveStrength: v }))} /></label>
-                        {/* A glowing material as a light (docs/plan-render.md, S2): what is made of it lights the medium and realistic views. */}
-                        <label className="check" title="What is made of it lights the medium and realistic views as a lamp does"><input type="checkbox" data-field="material-light" checked={!!matLight(m.id)}
-                          onChange={(e) => void execute('light.set', e.target.checked ? { ids: [m.id], kind: 'area', lumens: 1000, kelvin: 3500, at: 'centre' } : { ids: [m.id], clear: true })} /> Lights</label>
-                        {!!matLight(m.id) && <label className="small">lm <input className="num" key={`${m.id}l${String(matLight(m.id)?.lumens)}`} defaultValue={matLight(m.id)?.lumens ?? 1000}
-                          onBlur={(e) => commitDecimalField(e.target, matLight(m.id)?.lumens ?? 1000, { min: 0, max: 1e6 }, (v) => void execute('light.set', { ids: [m.id], lumens: v }))} /></label>}
-                      </>}
-                    </div>
-                    <p className="muted small">What is not set comes from the name: glass is clear, a metal metallic, a tile glossy. The 3D exports name each material as here, with these values.</p>
-                    <div className="row">
-                      <button type="button" className="btn compact" onClick={() => update(Object.fromEntries(LOOK_KEYS.map((k) => [k, null])))}><RotateCcw size={13} />Appearance from the name</button>
-                    </div>
+                    {appearanceBody(m)}
                   </div>
                 </div>
               )}
               {tab === 'graphics' && (
                 <>
-                  <div className="row">
-                    {([['textureEnd', 'Ends, cut across (3D)', 'as the faces (brick: its holes)'], ['textureTop', 'Top and bottom (3D)', 'as the ends']] as const).map(([key, label, dflt]) => (
-                      <label key={key} className="field-line"><span className="eyebrow">{label}</span>
-                        <select value={String(node?.props[key] ?? '')} onChange={(e) => update({ [key]: e.target.value || null })}>
-                          <option value="">{dflt}</option>
-                          {TEXTURES.map((t) => <option key={t} value={t}>{t}</option>)}
-                        </select></label>
-                    ))}
-                  </div>
-                  <div className="row">
-                    <label className="check"><input type="checkbox" checked={m.section.membrane} onChange={(e) => update({ membrane: e.target.checked })} /> Membrane (a dashed line, not a band)</label>
-                    <label className="check" title="Off (the default): where this material goes on from one element into another (two walls' cores, footings round a corner) no line is drawn between them. On: the joint is drawn."><input type="checkbox" checked={m.section.drawJoints} onChange={(e) => update({ drawJoints: e.target.checked })} /> Draw joints</label>
-                    <label className="check" title="On (the default): its elements join where they meet others (walls at a corner, a beam into a column, one hatch where one material goes on). Off: they keep their shape (steel, timber): not joined, not cut by the cut order nor cutting others, their own outline drawn."><input type="checkbox" checked={m.section.joins !== false} onChange={(e) => update({ joins: e.target.checked })} /> Joins with other elements</label>
-                  </div>
-                  <CopyGraphics list={list.filter((x) => x.id !== m.id)} from={copyFrom} onFrom={setCopyFrom} onCopy={() => copyGraphics([m])} />
-                  <MaterialGraphicsTable m={m} hatches={hatches} />
-                  <p className="muted small">Hatches are paper millimetres at 1:1; a scale enlarges them. What is not set comes from the name, the category or the Object styles; a field’s arrow takes it back there.</p>
-                  <div className="row">
-                    <button type="button" className="btn" onClick={() => void execute('material.reset', { id: m.id })}><RotateCcw size={14} />From the name</button>
-                  </div>
+                  {graphicsBody(m)}
                 </>
               )}
               {error && <p className="error-text" role="alert">{error}</p>}

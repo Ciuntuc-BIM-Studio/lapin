@@ -70,6 +70,20 @@ describe('FrameRow', () => {
   });
 });
 
+describe('the dot says what the value differs from', () => {
+  it('a row and a group take the words of what they are compared with, the frame’s own when none is given', () => {
+    const row = renderToStaticMarkup(<FrameRow label="Width" differs onReset={() => undefined} differsLabel="Differs from its type" resetLabel="Back to the type’s value"><input /></FrameRow>);
+    expect(row).toContain('aria-label="Differs from its type"');
+    expect(row).toContain('title="Back to the type’s value"');
+    expect(row).not.toContain('Differs from its style');
+    const plain = renderToStaticMarkup(<FrameRow label="Width" differs onReset={() => undefined}><input /></FrameRow>);
+    expect(plain).toContain('aria-label="Differs from its style"');
+    expect(plain).toContain('title="Back to the style’s value"');
+    const group = renderToStaticMarkup(<FrameGroup id="g" title="G" differs differsLabel="Differs from its type"><i /></FrameGroup>);
+    expect(group).toContain('aria-label="Differs from its type"');
+  });
+});
+
 describe('ActionBar', () => {
   it('has a polite status and its buttons in the dialog footer', () => {
     const html = renderToStaticMarkup(<ActionBar status="Saved"><button type="button">Create type</button></ActionBar>);

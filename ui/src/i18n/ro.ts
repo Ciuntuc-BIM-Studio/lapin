@@ -1,6 +1,18 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "Diferă de tipul său",
+  "Back to the type’s value": "Înapoi la valoarea tipului",
+  "Set here, not taken from its name": "Stabilit aici, nu luat din nume",
+  "Back to the name’s value": "Înapoi la valoarea numelui",
+  "Differs from the shape’s default": "Diferă de valoarea implicită a formei",
+  "No material yet: make one, or add one from the library.": "Niciun material încă: fă unul sau adaugă unul din bibliotecă.",
+  "Colour and texture": "Culoare și textură",
+  "Surface and glass": "Suprafață și sticlă",
+  "Search profiles": "Caută profile",
+  "No profiles yet.": "Niciun profil încă.",
+  "No profile matches.": "Niciun profil nu se potrivește.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Properties compact",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Rânduri de 18 px, grupuri care se pliază cu o linie ce spune ce e înăuntru și un punct cu resetare unde o valoare diferă de a tipului. Debifat, panoul rămâne cum e.",

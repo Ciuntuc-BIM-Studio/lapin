@@ -79,3 +79,16 @@
 .dframe-right > .field-line .eyebrow { white-space: nowrap; }
 .dframe-right > .field-line :is(input, .cell) { min-width: 0; width: 100%; max-width: 100%; }
 .dframe-right > .field-line > :last-child { min-width: 0; }
+
+/* The rail browser (FrameBrowser.tsx): search, filters, grouped items, footer, and the live preview under the list. */
+.dframe-fb { display: flex; flex-direction: column; gap: 6px; min-height: 100%; }
+.dframe-fb-search { gap: 4px; }
+.dframe-fb-search input { flex: 1 1 auto; min-width: 0; }
+.dframe-fb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.dframe-fb-list ul.plain { list-style: none; margin: 0; padding: 0; }
+.dframe-fb-item { display: flex; align-items: center; gap: 4px; }
+.dframe-fb-btn { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; }
+.dframe-fb-btn > span:not(.swatch) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dframe-fb-preview { position: sticky; bottom: 0; margin-top: auto; padding: 6px 0 0; display: grid; place-items: center; background: var(--raised); border-top: 1px solid var(--rule); }
+.dframe-material-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; }
+.dframe-fb select { width: 100%; }

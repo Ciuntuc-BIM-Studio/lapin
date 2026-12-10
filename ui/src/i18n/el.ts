@@ -1,6 +1,18 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "Διαφέρει από τον τύπο του",
+  "Back to the type’s value": "Επιστροφή στην τιμή του τύπου",
+  "Set here, not taken from its name": "Ορίστηκε εδώ, δεν προέρχεται από το όνομα",
+  "Back to the name’s value": "Επιστροφή στην τιμή του ονόματος",
+  "Differs from the shape’s default": "Διαφέρει από την προεπιλογή του σχήματος",
+  "No material yet: make one, or add one from the library.": "Δεν υπάρχει ακόμη υλικό: φτιάξτε ένα ή προσθέστε από τη βιβλιοθήκη.",
+  "Colour and texture": "Χρώμα και υφή",
+  "Surface and glass": "Επιφάνεια και γυαλί",
+  "Search profiles": "Αναζήτηση προφίλ",
+  "No profiles yet.": "Δεν υπάρχουν ακόμη προφίλ.",
+  "No profile matches.": "Κανένα προφίλ δεν ταιριάζει.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Συμπαγείς ιδιότητες",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Γραμμές των 18 px, ομάδες που διπλώνουν με μία γραμμή για το περιεχόμενό τους, και μια τελεία με επαναφορά όπου μια τιμή διαφέρει από τον τύπο. Χωρίς επιλογή, ο πίνακας μένει όπως είναι.",

@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "与其类型不同",
+  "Back to the type’s value": "恢复为类型的值",
+  "Set here, not taken from its name": "在此设置，非取自名称",
+  "Back to the name’s value": "恢复为名称的值",
+  "Differs from the shape’s default": "与形状的默认值不同",
+  "No material yet: make one, or add one from the library.": "还没有材质：新建一个，或从库中添加。",
+  "Colour and texture": "颜色和纹理",
+  "Surface and glass": "表面和玻璃",
+  "Search profiles": "搜索型材",
+  "No profiles yet.": "还没有型材。",
+  "No profile matches.": "没有匹配的型材。",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "紧凑属性",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "18 像素的行、可折叠且用一行说明内容的分组，以及在值与类型不同处显示的圆点和重置按钮。不勾选时，面板保持原样。",

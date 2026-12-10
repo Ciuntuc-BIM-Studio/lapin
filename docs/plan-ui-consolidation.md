@@ -176,3 +176,7 @@ The first start is Comfortable, not Flow, and every preset docks the quick tools
 ### T2, a treia treaptă: structură și mobilier (deciziile 2650–2652, 10.12.2026)
 
 Portate în spatele aceleiași preferințe (oprită implicit): `StructureTypesDialog` (taburi Shape, Construction, Data; previzualizarea motorului pentru stâlpi și piloți) și `FurnitureTypesDialog` (Size, Symbols, Materials, Parts; `furniture.preview`). Aranjamentele sunt în `modules/structure/structureFrameTabs.ts` și `modules/furniture/furnitureFrameTabs.ts`, cu rezumatele grupurilor. Rămas: configuratorul de acoperișuri (`RoofDialog`, un element cu ciornă, nu un tip), balustradele, bibliotecile cu elementele Library, Materials, Profiles ale barei și previzualizarea vie a materialului (cadrul n-are încă browserul cu previzualizare).
+
+### T2, a patra treaptă: browserul din bară, Materials și Profiles (deciziile 2670–2672, 10.12.2026)
+
+`FrameBrowser` (`ui/src/shell/FrameBrowser.tsx`, regulile în `frameBrowserState.ts`) e browserul barei din stânga, cu previzualizare vie a elementului de sub cursor; `MaterialsDialog` (Materials, Library, Profiles) și `ProfilesDialog` (Profiles, Library) îl folosesc în spatele preferinței. Punctul „diferă” are cuvintele lui (`differsLabel`, `resetLabel`). Rămas: bibliotecile de hașuri, tipuri de linie, simboluri, părți și mobilier; selectorul plutitor „Pick” comun; balustradele (nu există un dialog de tipuri).

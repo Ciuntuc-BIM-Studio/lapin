@@ -1,6 +1,18 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "แตกต่างจากประเภทของมัน",
+  "Back to the type’s value": "กลับไปใช้ค่าของประเภท",
+  "Set here, not taken from its name": "ตั้งไว้ที่นี่ ไม่ได้มาจากชื่อ",
+  "Back to the name’s value": "กลับไปใช้ค่าจากชื่อ",
+  "Differs from the shape’s default": "แตกต่างจากค่าเริ่มต้นของรูปทรง",
+  "No material yet: make one, or add one from the library.": "ยังไม่มีวัสดุ: สร้างใหม่ หรือเพิ่มจากไลบรารี.",
+  "Colour and texture": "สีและพื้นผิว",
+  "Surface and glass": "พื้นผิวและกระจก",
+  "Search profiles": "ค้นหาโปรไฟล์",
+  "No profiles yet.": "ยังไม่มีโปรไฟล์.",
+  "No profile matches.": "ไม่มีโปรไฟล์ที่ตรงกัน.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "คุณสมบัติแบบกะทัดรัด",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "แถวสูง 18 px กลุ่มที่พับได้พร้อมบรรทัดเดียวบอกว่ามีอะไรอยู่ข้างใน และจุดพร้อมปุ่มรีเซ็ตตรงที่ค่าต่างจากชนิด หากไม่เลือก แผงจะคงเดิม.",

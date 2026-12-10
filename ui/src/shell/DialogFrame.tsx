@@ -64,8 +64,8 @@ export function FrameTabs({ id, tabs, active, onSelect, label }: { id: string; t
  * value of the group differs from its style) and `onReset` the button that brings the style's values back. Its content stays
  * in the page, hidden, when collapsed.
  */
-export function FrameGroup({ id, title, summary, differs, onReset, resetLabel, defaultCollapsed = false, children }: {
-  id: string; title: ReactNode; summary?: readonly string[]; differs?: boolean; onReset?: () => void; resetLabel?: string; defaultCollapsed?: boolean; children: ReactNode;
+export function FrameGroup({ id, title, summary, differs, onReset, resetLabel, differsLabel, defaultCollapsed = false, children }: {
+  id: string; title: ReactNode; summary?: readonly string[]; differs?: boolean; onReset?: () => void; resetLabel?: string; /** What the dot says (default: from its style); a type's own instances say "from its type". */ differsLabel?: string; defaultCollapsed?: boolean; children: ReactNode;
 }) {
   const frame = useFrame();
   const [local, setLocal] = useState(defaultCollapsed);
@@ -78,7 +78,7 @@ export function FrameGroup({ id, title, summary, differs, onReset, resetLabel, d
         <button type="button" className="dframe-group-toggle" aria-expanded={!collapsed} aria-controls={body} onClick={toggle}>
           {collapsed ? <ChevronRight size={12} aria-hidden /> : <ChevronDown size={12} aria-hidden />}
           <span className="dframe-group-title">{title}</span>
-          {differs && <span className="dframe-dot" role="img" aria-label={DIFFERS} title={DIFFERS} />}
+          {differs && <span className="dframe-dot" role="img" aria-label={differsLabel ?? DIFFERS} title={differsLabel ?? DIFFERS} />}
           {collapsed && summary !== undefined && (
             <span className="dframe-summary" data-testid={`summary-${id}`}>
               {summary.length === 0 ? '—' : summary.map((part, i) => <span key={i}>{i > 0 && ' · '}<span>{part}</span></span>)}
@@ -102,19 +102,21 @@ export interface RowAction { onClick: () => void; title?: string; disabled?: boo
  * One option: its label, its control, and a fixed column of two buttons (Pick, Edit) that is there on every row so the
  * controls line up; a value that differs from its style carries the dot and the reset button.
  */
-export function FrameRow({ label, children, pick, pickNode, edit, editNode, differs, onReset, title, testId }: {
-  label: ReactNode; children: ReactNode; pick?: RowAction; /** A Pick of its own (a `PickButton` and its popover) in place of `pick`. */ pickNode?: ReactNode; edit?: RowAction; /** An Edit of its own (a swatch that opens its editor) in place of `edit`. */ editNode?: ReactNode; differs?: boolean; onReset?: () => void; title?: string; testId?: string;
+export function FrameRow({ label, children, pick, pickNode, edit, editNode, differs, onReset, differsLabel, resetLabel, title, testId }: {
+  label: ReactNode; children: ReactNode; pick?: RowAction; /** A Pick of its own (a `PickButton` and its popover) in place of `pick`. */ pickNode?: ReactNode; edit?: RowAction; /** An Edit of its own (a swatch that opens its editor) in place of `edit`. */ editNode?: ReactNode; differs?: boolean; onReset?: () => void; /** What the dot says (default: “Differs from its style”): a property of an element says “Differs from its type”. */ differsLabel?: string; /** What the reset button says (default: “Back to the style’s value”). */ resetLabel?: string; title?: string; testId?: string;
 }) {
   const id = useId();
+  const dotText = differsLabel ?? DIFFERS;
+  const resetText = resetLabel ?? RESET;
   return (
     <div className="dframe-row" role="group" aria-labelledby={id} data-testid={testId} data-differs={differs ? 'true' : undefined} title={title}>
       <span className="dframe-label" id={id}>
-        {differs && <span className="dframe-dot" role="img" aria-label={DIFFERS} title={DIFFERS} />}
+        {differs && <span className="dframe-dot" role="img" aria-label={dotText} title={dotText} />}
         <span className="dframe-label-text">{label}</span>
       </span>
       <span className="dframe-control">{children}</span>
       <span className="dframe-actions">
-        {differs && onReset ? <button type="button" className="icon mini dframe-reset" title={RESET} aria-label={RESET} onClick={onReset}><RotateCcw size={11} /></button> : <span className="dframe-slot" />}
+        {differs && onReset ? <button type="button" className="icon mini dframe-reset" title={resetText} aria-label={resetText} onClick={onReset}><RotateCcw size={11} /></button> : <span className="dframe-slot" />}
         {pickNode ?? (pick ? <button type="button" className="icon mini" data-action={pick.action ?? 'pick'} title={pick.title ?? 'Pick…'} aria-label={pick.title ?? 'Pick…'} disabled={pick.disabled} onClick={pick.onClick}><Search size={11} /></button> : <span className="dframe-slot" />)}
         {editNode ?? (edit ? <button type="button" className="icon mini" data-action={edit.action ?? 'edit'} title={edit.title ?? 'Edit…'} aria-label={edit.title ?? 'Edit…'} disabled={edit.disabled} onClick={edit.onClick}><Pencil size={11} /></button> : <span className="dframe-slot" />)}
       </span>

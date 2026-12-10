@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "Difere do seu tipo",
+  "Back to the type’s value": "Voltar ao valor do tipo",
+  "Set here, not taken from its name": "Definido aqui, não tirado do nome",
+  "Back to the name’s value": "Voltar ao valor do nome",
+  "Differs from the shape’s default": "Difere do valor predefinido da forma",
+  "No material yet: make one, or add one from the library.": "Ainda sem material: crie um ou adicione um da biblioteca.",
+  "Colour and texture": "Cor e textura",
+  "Surface and glass": "Superfície e vidro",
+  "Search profiles": "Procurar perfis",
+  "No profiles yet.": "Ainda sem perfis.",
+  "No profile matches.": "Nenhum perfil corresponde.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Propriedades compactas",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Linhas de 18 px, grupos que se recolhem com uma linha a dizer o que contêm, e um ponto com repor onde um valor difere do tipo. Sem marcar, o painel fica como está.",

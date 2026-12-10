@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "Відрізняється від свого типу",
+  "Back to the type’s value": "Повернути значення типу",
+  "Set here, not taken from its name": "Задано тут, не взято з назви",
+  "Back to the name’s value": "Повернути значення за назвою",
+  "Differs from the shape’s default": "Відрізняється від типового значення форми",
+  "No material yet: make one, or add one from the library.": "Матеріалів поки немає: створіть або додайте з бібліотеки.",
+  "Colour and texture": "Колір і текстура",
+  "Surface and glass": "Поверхня і скло",
+  "Search profiles": "Пошук профілів",
+  "No profiles yet.": "Профілів поки немає.",
+  "No profile matches.": "Немає відповідних профілів.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Компактні властивості",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Рядки по 18 px, групи, що згортаються з одним рядком про вміст, і крапка зі скиданням там, де значення відрізняється від типу. Без позначки панель залишається як є.",

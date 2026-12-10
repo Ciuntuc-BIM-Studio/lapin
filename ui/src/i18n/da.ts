@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "Afviger fra sin type",
+  "Back to the type’s value": "Tilbage til typens værdi",
+  "Set here, not taken from its name": "Sat her, ikke taget fra navnet",
+  "Back to the name’s value": "Tilbage til navnets værdi",
+  "Differs from the shape’s default": "Afviger fra formens standardværdi",
+  "No material yet: make one, or add one from the library.": "Intet materiale endnu: lav et eller tilføj et fra biblioteket.",
+  "Colour and texture": "Farve og tekstur",
+  "Surface and glass": "Overflade og glas",
+  "Search profiles": "Søg efter profiler",
+  "No profiles yet.": "Ingen profiler endnu.",
+  "No profile matches.": "Ingen profil passer.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompakte egenskaber",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Rækker på 18 px, grupper der kan foldes sammen med én linje om indholdet, og en prik med nulstil, hvor en værdi afviger fra typen. Uden hak forbliver panelet som det er.",

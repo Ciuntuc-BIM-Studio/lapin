@@ -11,6 +11,18 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "Skiriasi nuo savo tipo",
+  "Back to the type’s value": "Grįžti prie tipo reikšmės",
+  "Set here, not taken from its name": "Nustatyta čia, ne paimta iš pavadinimo",
+  "Back to the name’s value": "Grįžti prie pavadinimo reikšmės",
+  "Differs from the shape’s default": "Skiriasi nuo formos numatytosios reikšmės",
+  "No material yet: make one, or add one from the library.": "Medžiagos dar nėra: sukurkite arba pridėkite iš bibliotekos.",
+  "Colour and texture": "Spalva ir tekstūra",
+  "Surface and glass": "Paviršius ir stiklas",
+  "Search profiles": "Ieškoti profilių",
+  "No profiles yet.": "Profilių dar nėra.",
+  "No profile matches.": "Joks profilis netinka.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompaktiškos savybės",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "18 px eilutės, sutraukiamos grupės su viena eilute apie turinį ir taškas su atstatymu ten, kur reikšmė skiriasi nuo tipo. Be varnelės skydelis lieka toks, koks yra.",

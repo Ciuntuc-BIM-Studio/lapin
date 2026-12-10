@@ -1,6 +1,18 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
+  "Differs from its type": "Avviker från sin typ",
+  "Back to the type’s value": "Tillbaka till typens värde",
+  "Set here, not taken from its name": "Satt här, inte hämtat från namnet",
+  "Back to the name’s value": "Tillbaka till namnets värde",
+  "Differs from the shape’s default": "Avviker från formens standardvärde",
+  "No material yet: make one, or add one from the library.": "Inget material ännu: skapa ett eller lägg till ett från biblioteket.",
+  "Colour and texture": "Färg och textur",
+  "Surface and glass": "Yta och glas",
+  "Search profiles": "Sök profiler",
+  "No profiles yet.": "Inga profiler ännu.",
+  "No profile matches.": "Ingen profil matchar.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompakta egenskaper",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Rader på 18 px, grupper som viks ihop med en rad om innehållet, och en punkt med återställ där ett värde skiljer sig från typen. Utan bock förblir panelen som den är.",
