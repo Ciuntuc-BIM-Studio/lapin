@@ -86,3 +86,18 @@ What is left:
 2. Paste from Word or the web: keep bold/italic/lists, or plain text? Recommended: keep bold, italic, underline and lists,
    drop the rest.
 3. The editor on a turned text: edit it level (simpler, clearer) or turned? Recommended: level, as AutoCAD does.
+
+## Proposed: forum topic 409 post 6 (Leo9idas, "Text & Annotation Object System", 10.12.2026; decision 2589)
+
+What the proposal asks that Lapin has: the properties panel with the whole text, in-place editing, width grips, `{…}` tokens
+and `{= …}` formulas, backgrounds and frames, visibility by view. Easy/Advanced modes are not needed (the small toolbar and
+the panel are the two). Taken, after T5, as stage **T6 — associated text**:
+
+- **Fields from an element**: a text can insert a value of a chosen element or the project (`{element.Name}`, a property set
+  value, a quantity) shown as a chip in the editor, kept live; the same chips as T5's tag fields.
+- **Number format on a field or formula**: unit, precision, rounding, prefix and suffix, defaults as today's output (local
+  notation stays configurable).
+- **A rotation grip** on a selected text, with the typed angle.
+- **Not now (ideas)**: text on a 3D face (host face reference, billboard, extruded text). Today's texts are drawing
+  annotations; extruded text is a Studio solid. A model annotation object would be its own plan.
+

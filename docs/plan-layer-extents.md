@@ -100,3 +100,18 @@ others** — and **Add a layer extent** (the first free place, 2 cm past). Each 
 - Extents follow the layer's index: a type changed for one with other layers keeps the indices (those past the last layer are
   ignored).
 - A cutting piece under a roof's line (a layer going into the roof) does not cut the roof: roofs are not cut by layers.
+
+## Proposed: forum topic 460 (benlungu, 10.12.2026; decision 2588)
+
+- **Wall height grip.** A grip on a selected wall's top (and base) that drags the whole assembly's height, in sections and
+  elevations, one `setAttribute` height step, with the live typed distance. Coloured differently from a layer's grip (a layer's
+  edit keeps its colour), so the user sees whether a drag moves one layer or the whole element. Reuses `GripLayer` and
+  `layerEdit`'s placement for bottom/top.
+- **Membrane line justification.** A layer of category Membrane (or any layer) gets a line alignment (`left`, `centre`, `right`
+  of its thickness) and a line weight in the view style, so a membrane drawn on an existing contour sits on the contour's side.
+  The engine draws it (`VisibilityGraphics`, one resolver); the default stays the centre, with today's output. Part of the
+  material graphics plan (`docs/material-graphics-plan.md`).
+- **Question to the user who asked:** which line of the slab remains at a wall/slab junction (the layer and the view)? Not
+  reproduced yet; may be a missing join rule or a bug.
+- Edit layers is reachable only from Architecture → Edit layers: the reply points to it.
+
