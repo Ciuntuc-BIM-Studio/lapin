@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Mit der 3D-Ansicht gespeichert:",
+  "Saved with the 3D view": "Mit der 3D-Ansicht gespeichert",
+  "Kept on this computer": "Auf diesem Rechner gespeichert",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "Die Sonne wird mit der 3D-Ansicht in diesem Projekt gespeichert, Himmel und Landschaft im Projekt.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "Die Voreinstellung wird mit der 3D-Ansicht in diesem Projekt gespeichert; wann ein Bild fertig ist und das Entrauschen bleiben auf diesem Rechner.",
+  "Make these the project’s defaults": "Als Vorgaben des Projekts übernehmen",
+  "New 3D views, and those that never chose, show this day and hour": "Neue 3D-Ansichten und solche ohne eigene Wahl zeigen diesen Tag und diese Uhrzeit",
+  "Project defaults…": "Vorgaben des Projekts…",
+  "Sun defaults": "Sonnenvorgaben",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "Tag und Uhrzeit, die eine 3D-Ansicht zeigt, wenn sie keine eigenen gewählt hat (View → Sun and shadows). Jede 3D-Ansicht behält ihre eigene Sonne.",
+  "The place is the project’s: Manage → Location.": "Der Ort ist der des Projekts: Manage → Location.",
+  "Display precision": "Anzeigegenauigkeit",
+  "Precision is the project’s: Project settings → Project → Display precision.": "Die Genauigkeit gehört zum Projekt: Project settings → Project → Display precision.",
+  "Display precision…": "Anzeigegenauigkeit…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Auf diesem Rechner gespeichert. Die Sonne ist die der 3D-Ansicht, am Tag und zur Uhrzeit aus View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Boden und Enden",
   "Lean and taper": "Neigung und Verjüngung",

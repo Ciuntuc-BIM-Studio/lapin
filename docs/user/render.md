@@ -41,7 +41,7 @@ The chip's **Settings…** (or View → **Render settings**) opens the Render di
 
 **Save image…** renders the image at its size and saves it. While it renders, the view shows it coming and the dialog says how far it is (**Stop** gives it up).
 
-The settings are kept on this computer; nothing of them goes into the project.
+The size, the file, the depth of field, the exposure and the white balance are the view's **render preset**: they are saved with the 3D view in front, in the project, so each saved 3D view keeps its own picture and a colleague who opens the project renders it the same. **Done after** and **Denoise** depend on the graphics card, so they stay on this computer for every view. A view of a project saved by an older build, which keeps no preset, shows what this computer had set, and keeps it at the first change.
 
 ## Still images
 

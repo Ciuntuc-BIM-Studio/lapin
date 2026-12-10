@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Сохраняется с 3D-видом:",
+  "Saved with the 3D view": "Сохраняется с 3D-видом",
+  "Kept on this computer": "Хранится на этом компьютере",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "Солнце сохраняется с 3D-видом в этом проекте, небо и ландшафт — в проекте.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "Предустановка сохраняется с 3D-видом в этом проекте; когда изображение готово и шумоподавление остаются на этом компьютере.",
+  "Make these the project’s defaults": "Сделать их значениями проекта по умолчанию",
+  "New 3D views, and those that never chose, show this day and hour": "Новые 3D-виды и те, что не выбрали, показывают этот день и час",
+  "Project defaults…": "Значения проекта по умолчанию…",
+  "Sun defaults": "Солнце по умолчанию",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "День и час, которые показывает 3D-вид, если он не выбрал свои (View → Sun and shadows). Каждый 3D-вид хранит своё солнце.",
+  "The place is the project’s: Manage → Location.": "Место — проекта: Manage → Location.",
+  "Display precision": "Точность отображения",
+  "Precision is the project’s: Project settings → Project → Display precision.": "Точность принадлежит проекту: Project settings → Project → Display precision.",
+  "Display precision…": "Точность отображения…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Хранится на этом компьютере. Солнце — 3D-вида, в день и час из View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Пол и торцы",
   "Lean and taper": "Наклон и сужение",

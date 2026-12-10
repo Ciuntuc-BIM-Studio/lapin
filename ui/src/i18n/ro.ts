@@ -1,6 +1,22 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Se salvează cu vederea 3D:",
+  "Saved with the 3D view": "Se salvează cu vederea 3D",
+  "Kept on this computer": "Păstrat pe acest calculator",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "Soarele se salvează cu vederea 3D în acest proiect, cerul și peisajul în proiect.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "Presetarea se salvează cu vederea 3D în acest proiect; când e gata o imagine și reducerea zgomotului rămân pe acest calculator.",
+  "Make these the project’s defaults": "Fă-le valorile implicite ale proiectului",
+  "New 3D views, and those that never chose, show this day and hour": "Vederile 3D noi și cele care n-au ales arată această zi și oră",
+  "Project defaults…": "Valorile implicite ale proiectului…",
+  "Sun defaults": "Soarele implicit",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "Ziua și ora pe care le arată o vedere 3D când nu și-a ales-o pe a ei (View → Sun and shadows). Fiecare vedere 3D își păstrează soarele.",
+  "The place is the project’s: Manage → Location.": "Locul e al proiectului: Manage → Location.",
+  "Display precision": "Precizia afișării",
+  "Precision is the project’s: Project settings → Project → Display precision.": "Precizia e a proiectului: Project settings → Project → Display precision.",
+  "Display precision…": "Precizia afișării…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Păstrat pe acest calculator. Soarele e al vederii 3D, în ziua și la ora din View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Podea și capete",
   "Lean and taper": "Înclinare și îngustare",

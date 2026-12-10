@@ -19,7 +19,7 @@ Trimite la randare merge doar în aplicația desktop: browserul nu are un fișie
 1. Salvează proiectul o dată, ca fișierul să aibă un dosar în care să meargă. Implicit merge lângă proiect, ca *Casa.render.glb* pentru *Casa.lapin*; **Alege…** îl pune în altă parte.
 2. Alege **Programul de randare**.
 3. Alege **Vederea**: **tot modelul**, sau o vedere 3D salvată, care trimite ce arată vederea. Cu faze, alege **Faza** ca să trimiți clădirea cum e la sfârșitul ei. **Originea** e punctul de bază al proiectului dacă nu alegi altfel, ca modelul să rămână pe loc în randare când se mută punctul de topografie.
-4. **Include**: **luminile modelului** (luminile de panou devin spoturi, iar dialogul o spune), **camerele vederilor** (câte una pe vedere 3D salvată, cu numele ei) și **soarele**, la ziua și ora din **Vedere → Soare și umbre**.
+4. **Include**: **luminile modelului** (luminile de panou devin spoturi, iar dialogul o spune), **camerele vederilor** (câte una pe vedere 3D salvată, cu numele ei) și **soarele**, la ziua și ora vederii 3D din față (**Vedere → Soare și umbre**).
 5. **Plante**: **Plantele realiste ale lui Lapin** (implicit) sau **Corpuri simple (de înlocuit în programul de randare)**; vezi [Modelul realist](#modelul-realist) mai jos.
 6. Lasă bifat **Ține la zi (rescrie la salvare)** și apasă **Trimite**.
 

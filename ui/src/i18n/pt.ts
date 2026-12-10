@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Guardado com a vista 3D:",
+  "Saved with the 3D view": "Guardado com a vista 3D",
+  "Kept on this computer": "Guardado neste computador",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "O sol é guardado com a vista 3D neste projeto, o céu e a paisagem no projeto.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "A predefinição é guardada com a vista 3D neste projeto; quando uma imagem fica pronta e a redução de ruído ficam neste computador.",
+  "Make these the project’s defaults": "Torná-los os valores padrão do projeto",
+  "New 3D views, and those that never chose, show this day and hour": "As vistas 3D novas e as que não escolheram mostram este dia e esta hora",
+  "Project defaults…": "Valores padrão do projeto…",
+  "Sun defaults": "Sol padrão",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "O dia e a hora que uma vista 3D mostra quando não escolheu os seus (View → Sun and shadows). Cada vista 3D guarda o seu próprio sol.",
+  "The place is the project’s: Manage → Location.": "O local é o do projeto: Manage → Location.",
+  "Display precision": "Precisão de visualização",
+  "Precision is the project’s: Project settings → Project → Display precision.": "A precisão é do projeto: Project settings → Project → Display precision.",
+  "Display precision…": "Precisão de visualização…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Guardado neste computador. O sol é o da vista 3D, no dia e na hora de View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Piso e extremidades",
   "Lean and taper": "Inclinação e afunilamento",

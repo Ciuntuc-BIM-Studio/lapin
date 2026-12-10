@@ -2,7 +2,9 @@
  * View → Render settings (docs/plan-render.md, S4): how the 3D view's path tracer renders and saves an image. The size
  * (the window's, 1080p, 4K or one's own), when it is done (samples or time), denoising, depth of field (the focus picked
  * by a click, the aperture), the exposure and white balance (the view's, or the image's own); the sky is the view's (the
- * project's sun on its day and hour). Kept on this computer, as the view's profile is; nothing goes into the project.
+ * view's sun on its day and hour). Since T3 step 4b (decision 2632) the size, the file and the camera are the render preset,
+ * kept with the 3D view in front in the project; when the picture is done and denoising depend on the graphics card and stay on
+ * this computer (renderMode.ts).
  */
 
 import { useEffect, useState } from 'react';
@@ -13,7 +15,8 @@ import { notify, useUi } from '../../app/store';
 import { resolutionOf, type ResolutionChoice } from '../../viewport/pathTrace';
 import type { StillFormat } from '../../viewport/stillImage';
 import { needsTiles, TILE_SIDE } from '../../viewport/stillTiles';
-import { F_STOPS, SAMPLE_STEPS, setRenderSettings, setRendering, useRenderApi, useRenderMode, useRenderSettings } from '../../viewport/renderMode';
+import { F_STOPS, SAMPLE_STEPS, flushRenderPreset, setRenderSettings, setRendering, useRenderApi, useRenderMode, useRenderSettings } from '../../viewport/renderMode';
+import { RENDER_KEPT } from '../../shell/settingsScope';
 import { useCameraLook, useRenderProfile } from '../../viewport/render3d';
 
 const SIZES: { id: ResolutionChoice; label: string }[] = [
@@ -33,7 +36,7 @@ export function RenderDialog() {
   const denoiser = useRenderApi((s) => s.denoiser);
   const api = useRenderApi((s) => s.api);
   const [saving, setSaving] = useState(false);
-  const close = () => useUi.setState({ dialog: null });
+  const close = () => { flushRenderPreset(); useUi.setState({ dialog: null }); };
   // The dialog opened from the ribbon with the view not rendering: it starts, so what is set shows.
   useEffect(() => { if (profile !== 'drawing' && !useRenderMode.getState().on) setRendering(true); }, [profile]);
   const view = (() => {
@@ -59,7 +62,7 @@ export function RenderDialog() {
         <header className="dialog-head"><span className="panel-title">Render</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {profile === 'drawing' && <p className="muted small">Rendering needs the medium or realistic view: View → Display quality.</p>}
-          <h4 className="eyebrow">Image</h4>
+          <h4 className="eyebrow">Image <span className="muted small" data-testid="render-kept-preset">{RENDER_KEPT.preset}</span></h4>
           <dl className="fields">
             <dt>Size</dt>
             <dd className="row">
@@ -84,6 +87,9 @@ export function RenderDialog() {
               </select>
               {needsTiles(size.width, size.height, 16384, TILE_SIDE) && <span className="muted small">Large pictures are rendered in pieces and joined.</span>}
             </dd>
+          </dl>
+          <h4 className="eyebrow" style={{ marginTop: 12 }}>Quality <span className="muted small" data-testid="render-kept-computer">{RENDER_KEPT.computer}</span></h4>
+          <dl className="fields">
             <dt title="The picture refines sample by sample: it is done after so many, or after so long">Done after</dt>
             <dd className="row">
               <select value={st.limit} onChange={(e) => setRenderSettings({ limit: e.target.value as 'samples' | 'time' })} aria-label="Done after">
@@ -105,7 +111,7 @@ export function RenderDialog() {
               {st.denoise && <span className="muted small">{denoiser === 'oidn' ? 'Intel Open Image Denoise for the saved image; Lapin’s own in the view.' : 'Lapin’s own denoiser.'}</span>}
             </dd>
           </dl>
-          <h4 className="eyebrow" style={{ marginTop: 12 }}>Camera</h4>
+          <h4 className="eyebrow" style={{ marginTop: 12 }}>Camera <span className="muted small">{RENDER_KEPT.preset}</span></h4>
           <dl className="fields">
             <dt title="Near and far go soft, as through a camera's lens: what is at the focus distance stays sharp">Depth of field</dt>
             <dd className="row">

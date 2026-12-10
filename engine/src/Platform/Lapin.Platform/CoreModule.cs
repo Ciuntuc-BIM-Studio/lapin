@@ -128,6 +128,8 @@ public sealed class CoreModule : ILapinModule
         IfcOwnerHistorySetting.Register(r);
         ColourPalette.Register(r);
         SkyScene.Register(r);
+        // A 3D view's sun and render preset, the project's default day and hour (decisions 2630-2633).
+        View3dLook.Register(r);
         // Where the sun is for the project's place (docs/plan-visualisation.md): the 3D view's sun, a sun study's.
         Sun.Register(r);
         // A view's sun shadows, drawn as filled areas under elevations, sections and site plans.

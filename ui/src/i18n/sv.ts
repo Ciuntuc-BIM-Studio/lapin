@@ -1,6 +1,22 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Sparas med 3D-vyn:",
+  "Saved with the 3D view": "Sparas med 3D-vyn",
+  "Kept on this computer": "Sparas på den här datorn",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "Solen sparas med 3D-vyn i det här projektet, himlen och landskapet i projektet.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "Förinställningen sparas med 3D-vyn i det här projektet; när en bild är klar och brusreducering stannar på den här datorn.",
+  "Make these the project’s defaults": "Gör dem till projektets standardvärden",
+  "New 3D views, and those that never chose, show this day and hour": "Nya 3D-vyer och de som inte har valt visar den här dagen och timmen",
+  "Project defaults…": "Projektets standardvärden…",
+  "Sun defaults": "Solens standardvärden",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "Den dag och timme en 3D-vy visar när den inte har valt egna (View → Sun and shadows). Varje 3D-vy behåller sin egen sol.",
+  "The place is the project’s: Manage → Location.": "Platsen är projektets: Manage → Location.",
+  "Display precision": "Visningsprecision",
+  "Precision is the project’s: Project settings → Project → Display precision.": "Precisionen är projektets: Project settings → Project → Display precision.",
+  "Display precision…": "Visningsprecision…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Sparas på den här datorn. Solen är 3D-vyns, på dagen och timmen från View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Golv och ändar",
   "Lean and taper": "Lutning och avsmalning",

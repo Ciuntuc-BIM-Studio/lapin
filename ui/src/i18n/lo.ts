@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "ບັນທຶກກັບມຸມມອງ 3D:",
+  "Saved with the 3D view": "ບັນທຶກກັບມຸມມອງ 3D",
+  "Kept on this computer": "ເກັບໄວ້ໃນຄອມພິວເຕີນີ້",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "ຕາເວັນບັນທຶກກັບມຸມມອງ 3D ໃນໂຄງການນີ້, ທ້ອງຟ້າ ແລະ ພູມສັນຖານໃນໂຄງການ.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "ຄ່າຕັ້ງລ່ວງໜ້າບັນທຶກກັບມຸມມອງ 3D ໃນໂຄງການນີ້; ເວລາທີ່ຮູບສຳເລັດ ແລະ ການຫຼຸດສຽງລົບກວນຢູ່ໃນຄອມພິວເຕີນີ້.",
+  "Make these the project’s defaults": "ໃຫ້ເປັນຄ່າເລີ່ມຕົ້ນຂອງໂຄງການ",
+  "New 3D views, and those that never chose, show this day and hour": "ມຸມມອງ 3D ໃໝ່ ແລະ ທີ່ຍັງບໍ່ໄດ້ເລືອກ ສະແດງວັນ ແລະ ເວລານີ້",
+  "Project defaults…": "ຄ່າເລີ່ມຕົ້ນຂອງໂຄງການ…",
+  "Sun defaults": "ຄ່າເລີ່ມຕົ້ນຂອງຕາເວັນ",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "ວັນ ແລະ ເວລາທີ່ມຸມມອງ 3D ສະແດງເມື່ອມັນບໍ່ໄດ້ເລືອກເອງ (View → Sun and shadows). ແຕ່ລະມຸມມອງ 3D ເກັບຕາເວັນຂອງມັນເອງ.",
+  "The place is the project’s: Manage → Location.": "ສະຖານທີ່ແມ່ນຂອງໂຄງການ: Manage → Location.",
+  "Display precision": "ຄວາມແມ່ນຍຳການສະແດງ",
+  "Precision is the project’s: Project settings → Project → Display precision.": "ຄວາມແມ່ນຍຳແມ່ນຂອງໂຄງການ: Project settings → Project → Display precision.",
+  "Display precision…": "ຄວາມແມ່ນຍຳການສະແດງ…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "ເກັບໄວ້ໃນຄອມພິວເຕີນີ້. ຕາເວັນແມ່ນຂອງມຸມມອງ 3D, ໃນວັນ ແລະ ເວລາຂອງ View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "ພື້ນ ແລະ ປາຍຝາ",
   "Lean and taper": "ຄວາມຄ້ອຍ ແລະ ການຫຼຸດຂະໜາດ",

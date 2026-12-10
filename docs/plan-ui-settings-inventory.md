@@ -86,8 +86,8 @@ Fiecare spune că e a proiectului (un pas de undo) dacă nu s-a notat altfel. In
 | Buton | Tool id | Depozit |
 |---|---|---|
 | Display quality | `view.displayQuality` | **mixt**: Rendering (Drawing / Medium / Realistic / Diagram, expunere, white balance, glow, umbre, bounce, vegetation) = computer; Resolution while moving și Effects while moving = computer; **Precision** (Fast / Balanced / …) = **proiect** (`project.setDisplayQuality`) |
-| Render settings | `view.renderSettings` | computer (`lapin.render.settings`, „nothing goes into the project”) |
-| Sun and shadows | `view.sun` | proiect (soarele locului, ziua și ora; nu am verificat cheia exactă) |
+| Render settings | `view.renderSettings` | presetarea cu vederea 3D (`renderPreset`), calitatea pe computer (`lapin.render.settings`), decizia 2632 |
+| Sun and shadows | `view.sun` | vederea 3D (`sun`), implicitele în proiect (`sunDefaults`), decizia 2630; înainte doar în sesiune (`useSun`, fără cheie) |
 | Panorama and video, Render queue | `view.renderMovie`, `view.renderQueue` | acțiuni + `lapin.render.movie`, `lapin.render.queue` |
 | Grid, Drafts in 3D, DXF in 3D, Zoom to cursor, Orbit around selection, Drag to move in 3D, Drill into assemblies, Drawing methods palette | `view.grid`, `view.drafts3d`, `view.dxf3d`, `view.zoomToCursor`, `view.orbitSelection`, `view.dragMove3d`, `view.drillSelect`, `view.methodPalette` | computer (`lapin.display`, `lapin.prefs`) |
 | Fog, Reference planes, Cutters, Clash marks, Opening voids, Bars in 3D, Coordinate points, Key plan | `view.fog`, `view.refPlanes`, `view.cutters`, `view.clashMarks`, `view.openingVoids`, `view.rebar3d`, `view.locationPoints`, `view.keyPlan` | sesiune (`useUi`), cu excepția Coordinate points (proiect, un pas de undo) |
@@ -152,9 +152,9 @@ Legendă loc propus: **Pref** = Preferences (aplicație), **Proj** = Project set
 | Diagram colours | Preferences → Display | **proiect** | Proj → Display (sau Materials and graphics) | în Preferences, dar se salvează în proiect |
 | Colour swatches | Preferences → Colours | app + proiect | Pref → Appearance (a mea) / Proj (a proiectului) | pagina amestecă ambele |
 | Display quality: rendering, resolution, effects | View → Display quality; Preferences → Display (buton) | app | Pref → Appearance | |
-| Display quality: Precision | View → Display quality | **proiect** | Proj → Display | același dialog cu depozite diferite |
-| Render settings | View → Render settings | app | Pref sau rămâne în View | în `render.md` |
-| Sun and shadows | View → Sun and shadows | proiect | Proj → Project (sau rămâne în View) | locul și data sunt ale proiectului |
+| Display quality: Precision | Project settings → Project → Display precision (buton și în View → Display quality) | **proiect** | Proj → Display | fereastră a ei din decizia 2633 |
+| Render settings | View → Render settings | **mixt** (decizia 2632): presetarea = vederea 3D; Done after, Denoise = computer | rămâne în View | în `render.md` |
+| Sun and shadows | View → Sun and shadows; Project settings → Project → Sun defaults | **vederea 3D** (decizia 2630); implicitele = proiect (2631) | rămâne în View | locul e al proiectului; înainte, ziua și ora trăiau doar în sesiune |
 | Profile standards shown / offered | Preferences → Profiles; Manage → Profile libraries; chips în picker | app + proiect | Pref → Language and new projects (noile); Proj → Materials and profiles | a doua fereastră e a proiectului, clar descrisă |
 | Firm folders | Preferences → Libraries; Drafting standards (jos); biblioteci | app | Pref → Libraries and sharing | |
 | Python, External editor | Preferences → Python | app | Pref → Advanced | |
@@ -291,7 +291,8 @@ Regula comună: nimic nu dispare; la locul vechi rămâne o notă „s-a mutat �
 3. **(făcut, 2543)** **Project settings ca index** (o fereastră nouă, fără stocare nouă): lista din stânga cu cele 6 grupuri ale lui ravk, fiecare deschizând ferestrele existente (Drafting standards, Object styles, Hatch patterns…) în același cadru; căutare. Manage → Settings primește un singur buton „Project settings”; celelalte rămân în Commands…, cu nota „s-a mutat”.
 4. **Proiectul își ia ce era pe computer pe nedrept**: Diagram colours și Show points ies din Preferences (nota rămâne); Display quality se desparte în *Appearance* (computer) și *Precision* (proiect). Sun and shadows în Project → Project.
    - **4a (făcut, decizia 2591)**: culoarea și opacitatea underlay-ului și nordul adevărat în sus sunt ale vederii planului (`underlayStyle`, `trueNorth`; comenzile `view.setUnderlayStyle` și `view.setTrueNorth`, un pas de anulare fiecare). Fără `IProjectUpgrade`: lipsa înseamnă gri 32 % și nordul proiectului. Ce ținea browserul se citește ca rezervă cât vederea nu are valoare și intră în vedere la prima schimbare; cheile vechi nu se mai scriu.
-   - Rămân: Sun pe vedere 3D, presetarea de randare, despărțirea Precision.
+   - **4b (făcut, deciziile 2630–2633)**: soarele e al vederii 3D (`sun` {on, date, hour}; `view.setSun`), cu ziua și ora implicite ale proiectului (`sunDefaults`; `project.setSunDefaults`, fereastra Sun defaults la Project settings → Project); lipsa înseamnă azi la 14:00, soarele oprit, ca înainte (când starea panoului trăia doar în sesiune). Presetarea de randare (mărime, fișier, adâncimea câmpului, expunere, balans de alb) e a vederii 3D (`renderPreset`; `view.setRenderPreset`); „Done after” și Denoise rămân pe computer (`lapin.render.settings`), iar câmpurile de presetare vechi de acolo se citesc ca rezervă cât vederea n-are presetare și intră în vedere la prima schimbare. {3D} le ține în `view3d` al proiectului. Precision e o fereastră a ei, Display precision (`manage.displayPrecision`, Project settings → Project), iar Display quality păstrează doar ce e al computerului, cu o notă și un buton către ea. Fără `IProjectUpgrade`.
+   - Rămân din pasul 4: Diagram colours și Show points ies din Preferences.
 5. **Grupurile mici din Manage** (Files, Documents, Issue, Phases, Disciplines) se mută în grupurile Project settings; panglica Manage se golește treptat (id-urile rămân).
 6. **Liniile și marcajele**: Object styles, Line types, Layers, markerele și Frame lines într-un singur grup „Lines and markers” sub Drafting standards (aici e unirea cu T2, cadrul de dialog).
 7. Ghidul: paginile `interface`, `drafting`, `getting-started` sunt reașezate o dată, la sfârșit; celelalte (≈20) își primesc corecturile de nume cu fiecare pas.
@@ -302,12 +303,12 @@ Estimare de risc: pașii 0–2 sunt mici și independenți; 3 e prima fereastră
 
 1. **Project settings = fereastră modală.** *Răspuns: modală. Făcut (pasul 3).*
 2. **View → Interface…** *Fără răspuns: rămâne fereastră separată, legată din Preferences → Interface.*
-3. **Display quality.** *Răspuns: Precision trece la proiect; randarea, rezoluția și efectele rămân pe computer. Acum: Precision arătat la Project settings → Project, cu eticheta de depozit; despărțirea dialogului e un pas ulterior (cere grijă).*
+3. **Display quality.** *Răspuns: Precision trece la proiect; randarea, rezoluția și efectele rămân pe computer. Făcut (pasul 4b, decizia 2633): fereastra Display precision, la Project settings → Project; Display quality are în locul ei o notă și un buton.*
 4. **Diagram colours.** *Fără răspuns: rămân ale proiectului, în Preferences → Appearance, marcate „Saved in the project”.*
 5. **Underlay colour/opacity și nordul adevărat în sus.** *Răspuns: se salvează în vedere. Făcut (pasul 4a, decizia 2591); `IProjectUpgrade` n-a fost nevoie, lipsa valorii înseamnă implicitul.*
 6. **Temporary dimensions.** *Fără răspuns: rămân preferință pe utilizator; eticheta spune „Kept on this computer”.*
 7. **Comutatoarele View → Graphics.** *Fără răspuns: rămân în panglică.*
-8. **Sun and shadows și Render settings.** *Răspuns: soarele pe vedere 3D (ca Revit și ArchiCAD), cu loc și dată implicite la Project settings → Project; Render settings: presetare de randare ținută cu vederea, calitatea dependentă de hardware pe computer. Pas ulterior; azi Sun e listat la Project.*
+8. **Sun and shadows și Render settings.** *Răspuns: soarele pe vedere 3D (ca Revit și ArchiCAD), cu loc și dată implicite la Project settings → Project; Render settings: presetare de randare ținută cu vederea, calitatea dependentă de hardware pe computer. Făcut (pasul 4b, deciziile 2630–2632).*
 9. **Biblioteci pe computer.** *Răspuns: sunt setări. Căile în Preferences → Libraries and sharing, ce e încărcat în proiect la Project settings → Materials and profiles (Symbols, Title blocks, Document templates listate acolo).*
 10. **Calendar, Price lists, Rebar settings.** *Răspuns: grupul Disciplines. Făcut.*
 11. **„Drawing language”.** *Răspuns: „Project language (drawings)”. Făcut (eticheta, toate limbile, ghidul; id-ul neschimbat).*
@@ -315,7 +316,7 @@ Estimare de risc: pașii 0–2 sunt mici și independenți; 3 e prima fereastră
 
 ## 8. Ce nu s-a verificat
 
-- Dacă `UCS`, `Sun and shadows` și `Rebar settings` sunt salvate în proiect (citite doar după nume și comentarii).
+- Dacă `UCS` și `Rebar settings` sunt salvate în proiect (citite doar după nume și comentarii). `Sun and shadows` nu era salvat nicăieri (doar în sesiune) până la decizia 2630.
 - Cheia `firmFolders` și rolul exact al cheilor `lapin.layerMap`, `lapin.anchors`, `lapin.tableMappings`, `lapin.piles` în afara a ce spun comentariile.
 - Că `useCad` nu se salvează nicăieri (am căutat cheile `lapin.*`, n-am găsit una a lui).
 - Traducerile ferestrelor în celelalte 17 limbi (`ui/src/i18n`) și textul paginilor traduse din ghid.

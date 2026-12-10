@@ -41,7 +41,7 @@ Ce are o imagine randată și nu are vederea live:
 
 **Salvează imaginea…** randează imaginea la mărimea ei și o salvează. Cât se randează, vederea o arată venind, iar dialogul spune cât a ajuns (**Oprește** renunță).
 
-Setările se păstrează pe acest calculator; nimic din ele nu intră în proiect.
+Mărimea, fișierul, adâncimea câmpului, expunerea și balansul de alb sunt **presetarea de randare** a vederii: se salvează cu vederea 3D din față, în proiect, așa că fiecare vedere 3D salvată își păstrează imaginea, iar un coleg care deschide proiectul o randează la fel. **Gata după** și **Elimină zgomotul** depind de placa grafică, deci rămân pe acest calculator, pentru toate vederile. O vedere dintr-un proiect salvat de o versiune mai veche, care nu are presetare, arată ce era setat pe acest calculator și o păstrează la prima schimbare.
 
 ## Imagini statice
 

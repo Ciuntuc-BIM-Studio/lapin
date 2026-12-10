@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Зберігається з 3D-видом:",
+  "Saved with the 3D view": "Зберігається з 3D-видом",
+  "Kept on this computer": "Зберігається на цьому комп’ютері",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "Сонце зберігається з 3D-видом у цьому проєкті, небо й ландшафт — у проєкті.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "Передустановка зберігається з 3D-видом у цьому проєкті; коли зображення готове та знешумлення лишаються на цьому комп’ютері.",
+  "Make these the project’s defaults": "Зробити їх типовими для проєкту",
+  "New 3D views, and those that never chose, show this day and hour": "Нові 3D-види й ті, що не вибрали, показують цей день і годину",
+  "Project defaults…": "Типові значення проєкту…",
+  "Sun defaults": "Типове сонце",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "День і година, які показує 3D-вид, коли не вибрав власних (View → Sun and shadows). Кожен 3D-вид має своє сонце.",
+  "The place is the project’s: Manage → Location.": "Місце — проєкту: Manage → Location.",
+  "Display precision": "Точність відображення",
+  "Precision is the project’s: Project settings → Project → Display precision.": "Точність належить проєкту: Project settings → Project → Display precision.",
+  "Display precision…": "Точність відображення…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Зберігається на цьому комп’ютері. Сонце — 3D-виду, у день і годину з View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Підлога й торці",
   "Lean and taper": "Нахил і звуження",

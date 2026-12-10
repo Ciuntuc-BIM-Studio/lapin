@@ -1,8 +1,8 @@
 /**
- * View → Display quality: how the 3D view renders (docs/plan-visualisation.md:
- * as a drawing, medium or realistic; this computer's choice) and how far it
- * lets a heavy part's coarser copy stray on screen (docs/plan-display-precision.md:
- * the project's, one undo step). Both change what the screen draws, never the model.
+ * View → Display quality: how the 3D view renders (docs/plan-visualisation.md: as a drawing, medium or realistic; this computer's
+ * choice), its resolution and effects while moving (this computer's). How far it lets a heavy part's coarser copy stray on screen
+ * (docs/plan-display-precision.md) is the project's, so since T3 step 4b (decision 2633) it is a dialog of its own, Display
+ * precision (Project settings → Project), linked from here. Both change what the screen draws, never the model.
  */
 
 import { backdropClose } from '../../shell/Dialog';
@@ -40,6 +40,9 @@ const SHADOWS: { id: SunShadows; label: string }[] = [
   { id: 'cascades', label: 'Cascades, the whole site' },
   { id: 'sharp', label: 'Sharp cascades' },
 ];
+
+/** The note where Precision was (decision 2633): it is the project's, in a dialog of its own. */
+export const PRECISION_MOVED = 'Precision is the project’s: Project settings → Project → Display precision.';
 
 const CHOICES: { id: DisplayQuality; label: string; note: string }[] = [
   { id: 'fast', label: 'Fast', note: 'Far parts drawn coarser, up to 3 pixels off: for large models and slower computers.' },
@@ -89,7 +92,7 @@ export function DisplayQualityDialog() {
               <p className="muted small">Only on screen: drawings, sheets and exports keep their colours. A colour set in Visibility/Graphics still wins.</p>
             </div>
           )}
-          <p className="muted small">Kept on this computer. The sun is the project’s, on the day and hour of View → Sun and shadows.</p>
+          <p className="muted small">Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.</p>
           {profile !== 'drawing' && (
             <dl className="fields" data-testid="camera-look">
               <dt title="Stops over the automatic exposure, which opens up after sunset so the lamps light the rooms">Exposure</dt>
@@ -132,14 +135,11 @@ export function DisplayQualityDialog() {
           )}
           {profile === 'realistic' && <SkyFields />}
           <h4 className="eyebrow" style={{ marginTop: 12 }}>Precision</h4>
-          <p className="muted small">How the 3D view draws parts of many triangles (an imported plant, furniture, pipes) when they are far away. The model, its drawings, exports and quantities keep their full precision.</p>
-          {CHOICES.map((c) => (
-            <label key={c.id} className="quality-choice">
-              <input type="radio" name="display-quality" checked={quality === c.id} onChange={() => void execute('project.setDisplayQuality', { quality: c.id })} />
-              <span><strong>{c.label}</strong><span className="muted small">{c.note}</span></span>
-            </label>
-          ))}
-          <p className="muted small" data-testid="merged-lod-note">Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.</p>
+          <p className="muted small row" data-testid="precision-moved" style={{ gap: 6, flexWrap: 'wrap' }}>
+            <span>{PRECISION_MOVED}</span>
+            <strong>{CHOICES.find((c) => c.id === quality)?.label}</strong>
+            <button type="button" className="btn small" data-field="open-display-precision" onClick={() => useUi.setState({ dialog: 'displayPrecision' })}>Display precision…</button>
+          </p>
           <h4 className="eyebrow" style={{ marginTop: 12 }}>Resolution while moving</h4>
           <div role="radiogroup" aria-label="Resolution while moving" data-testid="dynamic-resolution">
             {MOVING.map((c) => (
@@ -162,6 +162,38 @@ export function DisplayQualityDialog() {
           <p className="muted small">Kept on this computer. A still view is always drawn with every effect: the same picture either way.</p>
         </div>
         <footer className="dialog-foot">
+          <span className="grow" />
+          <button type="button" className="btn primary" onClick={close}>Close</button>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Project settings → Project → Display precision (docs/plan-display-precision.md; T3 step 4b, decision 2633): how the 3D view draws
+ * parts of many triangles far away, the project's (`project.setDisplayQuality`, one undo step), so everyone sharing it sees the
+ * same. It was a section of View → Display quality, the rest of which is this computer's.
+ */
+export function DisplayPrecisionDialog() {
+  const quality = useSession((s) => displayQualityOf(s.nodes));
+  const close = () => useUi.setState({ dialog: null });
+  return (
+    <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
+      <div className="dialog quality-dialog" role="dialog" aria-label="Display precision" data-testid="display-precision" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title">Display precision</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <div className="dialog-body">
+          <p className="muted small">How the 3D view draws parts of many triangles (an imported plant, furniture, pipes) when they are far away. The model, its drawings, exports and quantities keep their full precision.</p>
+          {CHOICES.map((c) => (
+            <label key={c.id} className="quality-choice">
+              <input type="radio" name="display-quality" checked={quality === c.id} onChange={() => void execute('project.setDisplayQuality', { quality: c.id })} />
+              <span><strong>{c.label}</strong><span className="muted small">{c.note}</span></span>
+            </label>
+          ))}
+          <p className="muted small" data-testid="merged-lod-note">Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.</p>
+        </div>
+        <footer className="dialog-foot">
+          <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'displayQuality' })}>Display quality…</button>
           <span className="grow" />
           <button type="button" className="btn primary" onClick={close}>Close</button>
         </footer>

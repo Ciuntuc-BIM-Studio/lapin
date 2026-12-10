@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIALOG_SCOPE, SCOPE_NOTE, scopeNote, VIEW_KEPT } from './settingsScope';
+import { DIALOG_SCOPE, RENDER_KEPT, SCOPE_NOTE, scopeNote, SUN_KEPT, VIEW_KEPT } from './settingsScope';
 import { RO } from '../i18n/ro';
 import { TEMP_DIM_DIALOG } from '../viewport/tempDimProps';
 
@@ -10,7 +10,13 @@ describe('where a settings dialog keeps its values', () => {
     expect(scopeNote('standards')).toBe(SCOPE_NOTE.projectExchange);
     expect(scopeNote('location')).toBe('Kept in this project.');
     expect(scopeNote('interface')).toBe('Kept on this computer, for every project.');
-    expect(scopeNote('displayQuality')).toBe(SCOPE_NOTE.quality);
+    // T3 step 4b: Display quality is this computer's alone (Precision went to Display precision, the project's); the Sun panel and
+    // the Render dialog hold the 3D view's settings beside the project's or this computer's.
+    expect(scopeNote('displayQuality')).toBe(SCOPE_NOTE.computer);
+    expect(scopeNote('displayPrecision')).toBe(SCOPE_NOTE.project);
+    expect(scopeNote('sunDefaults')).toBe(SCOPE_NOTE.project);
+    expect(scopeNote('sun')).toBe(SCOPE_NOTE.view3d);
+    expect(scopeNote('render')).toBe(SCOPE_NOTE.render);
     expect(scopeNote('preferences')).toBeNull();
     expect(scopeNote('projectSettings')).toBeNull();
     expect(scopeNote(null)).toBeNull();
@@ -28,5 +34,8 @@ describe('where a settings dialog keeps its values', () => {
       expect(phrase).toContain('(saved with the view)');
       expect(RO[phrase]).toContain('(se salvează cu vederea)');
     }
+  });
+  it('says in the Sun panel and the Render dialog what is saved with the 3D view (decisions 2630, 2632), in Romanian too', () => {
+    for (const phrase of [SUN_KEPT, RENDER_KEPT.preset, RENDER_KEPT.computer, SCOPE_NOTE.view3d, SCOPE_NOTE.render]) expect(RO[phrase], phrase).toBeTruthy();
   });
 });

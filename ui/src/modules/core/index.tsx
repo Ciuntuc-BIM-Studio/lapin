@@ -153,10 +153,12 @@ const SaveSymbolDialog = lazyPart(() => import('./symbols/SaveSymbolDialog').the
 const TitleBlocksDialog = lazyPart(() => import('./titleBlocks/TitleBlocksDialog').then((m) => m.TitleBlocksDialog), { title: 'Title blocks' });
 const TempDimPropertiesDialog = lazyPart(() => import('./TempDimPropertiesDialog').then((m) => m.TempDimPropertiesDialog), { title: 'Temporary dimension properties' });
 const DisplayQualityDialog = lazyPart(() => import('./DisplayQualityDialog').then((m) => m.DisplayQualityDialog), { title: 'Display quality' });
+const DisplayPrecisionDialog = lazyPart(() => import('./DisplayQualityDialog').then((m) => m.DisplayPrecisionDialog), { title: 'Display precision' });
 const RenderQueueDialog = lazyPart(() => import('./RenderQueueDialog').then((m) => m.RenderQueueDialog), { title: 'Render queue' });
 const RenderMovieDialog = lazyPart(() => import('./RenderMovieDialog').then((m) => m.RenderMovieDialog), { title: 'Panorama and video' });
 const RenderDialog = lazyPart(() => import('./RenderDialog').then((m) => m.RenderDialog), { title: 'Render' });
 const SunDialog = lazyPart(() => import('./SunDialog').then((m) => m.SunDialog), { title: 'Sun and shadows' });
+const SunDefaultsDialog = lazyPart(() => import('./SunDialog').then((m) => m.SunDefaultsDialog), { title: 'Sun defaults' });
 const ProfilesDialog = lazyPart(() => import('./ProfilesDialog').then((m) => m.ProfilesDialog), { title: 'Profiles' });
 const SectionsDialog = lazyPart(() => import('./SectionsDialog').then((m) => m.SectionsDialog), { title: 'Section markers' });
 const ExchangeExportDialog = lazyPart(() => import('./ExchangeExportDialog').then((m) => m.ExchangeExportDialog), { title: 'Export IFC, Fragments or BOS' });
@@ -184,6 +186,10 @@ const allTypesTool: ToolDef = {
 /** Materials, Material graphics sets, and Material standards combined in one Manage dropdown (forum topic 296). */
 /** Revit's Temporary Dimension Properties (decision 738), a per-user setting: its button is Annotate's; this id stays (T3 step 2). */
 const manageTempDimensionsAlias: ToolDef = { id: 'manage.tempDimensions', label: 'Temporary dimensions…', icon: Ruler, run: openTempDimProperties };
+// The project's settings split out of View → Render (T3 step 4b, decisions 2631, 2633): opened from Project settings → Project and
+// Commands…, and from the dialogs they came out of; off the ribbon, whose Manage → Settings has the one Project settings button.
+const manageDisplayPrecision: ToolDef = { id: 'manage.displayPrecision', label: 'Display precision', icon: Gauge, run: () => useUi.setState({ dialog: 'displayPrecision' }) };
+const manageSunDefaults: ToolDef = { id: 'manage.sunDefaults', label: 'Sun defaults', icon: SunMedium, run: () => useUi.setState({ dialog: 'sunDefaults' }) };
 
 const materialsMenuTool: ToolDef = pulldownTool('manage.materialsMenu', 'Materials', Palette, [
   { id: 'manage.materials', label: 'Materials', icon: Palette, run: () => useUi.setState({ dialog: 'materials' }) },
@@ -324,7 +330,7 @@ const core: LapinModule = {
   // The modify tools have no tab of their own: the modelling tabs include them (Architecture, Structure).
   // The old Clash check… button, when Clash detection is the one window.
   // Calibrate scale (G2 of docs/plan-gaussian-splats.md): started from a cloud's row or the 3D view's menu, not from the ribbon.
-  legacyTools: [manageTempDimensionsAlias, ...movedToProjectSettings, ...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
+  legacyTools: [manageTempDimensionsAlias, manageDisplayPrecision, manageSunDefaults, ...movedToProjectSettings, ...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
   sharedGroups: {
     // The corners of walls, beams and strip footings (S13): the tab's own Joins group (a wall's Join, the new-corner style) goes with it.
     joins: { label: 'Joins', tools: [joinTool('Mitre', 'core.mitre', Slash, { style: 'mitre' }), joinTool('Butt', 'core.butt', CornerDownRight, { style: 'butt' }), joinTool('Swap', 'core.swap', ArrowLeftRight, { swap: true })] },
@@ -449,7 +455,7 @@ const core: LapinModule = {
         { id: 'view.renderSettings', label: 'Render settings', icon: Aperture, run: () => useUi.setState({ dialog: 'render' }) },
         { id: 'view.renderMovie', label: 'Panorama and video', icon: Aperture, run: () => useUi.setState({ dialog: 'renderMovie' }) },
         { id: 'view.renderQueue', label: 'Render queue', icon: Aperture, run: () => useUi.setState({ dialog: 'renderQueue' }) }]),
-        // The project's sun on a day and an hour, lighting the 3D view with its shadows (docs/plan-visualisation.md).
+        // The 3D view's sun on a day and an hour, lighting it with its shadows (docs/plan-visualisation.md), kept with the view (decision 2630).
         { id: 'view.sun', label: 'Sun and shadows', icon: SunMedium, run: () => useUi.setState({ dialog: 'sun' }) },
       ] },
       { label: 'Graphics', tools: [
@@ -556,7 +562,7 @@ const core: LapinModule = {
   },
   references: { LapinView: (n) => [...sectionRefs(n), ...sectionFarLine(n)] },
   placeSources: corePlaceSources,
-  dialogs: { classLayers: ClassLayersDialog, insetPick: InsetPickDialog, placeCatalog: PlaceCatalogDialog, components: ComponentsDialog, importIfc: ImportIfcDialog, materials: MaterialsDialog, standards: StandardsDialog, materialStandards: MaterialStandardsDialog, materialGraphicsSets: MaterialGraphicsSetsDialog, hatchPatterns: HatchPatternsDialog, visibility: VisibilityDialog, viewRange: ViewRangeDialog, objectStyles: ObjectStylesDialog, dxfStandards: DxfStandardsDialog, location: LocationDialog, cutOrder: CutOrderDialog, moveToStorey: MoveToStoreyDialog, copyToStoreys: CopyToStoreysDialog, newLevels: NewLevelsDialog, shopDrawing: ShopDrawingDialog, browserSets: BrowserSetsDialog, links: LinksDialog, versions: VersionsDialog, remote: RemoteDialog, remoteSave: SaveToServerDialog, remoteClone: OpenFromServerDialog, cdeAdmin: CdeAdminDialog, mapTypes: MapTypesDialog, fieldAliases: FieldAliasesDialog, markRules: MarkRulesDialog, typePacks: TypePacksDialog, projectTypes: ProjectTypesDialog, planStoreys: PlanStoreysDialog, viewSettings: ViewSettingsDialog, viewStyles: ViewStylesDialog, exportMesh: ExportMeshDialog, sendToRenderer: SendToRendererDialog, exportHtml: ExportHtmlDialog, connectAgent: ConnectAgentDialog, projectFolder: ProjectFolderDialog, references: ReferencesDialog, cdeIssue: IssueDialog, publish: PublishDialog, documents: DocumentsDialog, documentTemplates: TemplatesDialog, titleBlocks: TitleBlocksDialog, symbols: SymbolsDialog, rules: RulesDialog, classifications: ClassificationsDialog, importTable: ImportTableDialog, saveSymbol: SaveSymbolDialog, saveHatch: SaveHatchDialog, projectInfo: ProjectInfoDialog, cdeCheck: CheckDialog, ids: IdsDialog, remarks: RemarksDialog, cdeRemarks: SheetRemarksDialog, displayQuality: DisplayQualityDialog, render: RenderDialog, renderMovie: RenderMovieDialog, renderQueue: RenderQueueDialog, [TEMP_DIM_DIALOG]: TempDimPropertiesDialog, sun: SunDialog, exportExchange: ExchangeExportDialog, exportSelection: ExportSelectionDialog, exportJg: JgExportDialog, sections: SectionsDialog, coordination: CoordinationDialog, profiles: ProfilesDialog, profileLibraries: ProfileLibrariesDialog, quickSelect: QuickSelectDialog, findById: FindByIdDialog, fieldsInspector: FieldsInspectorDialog, elementGraphics: ElementGraphicsDialog, thermalSettings: ThermalSettingsDialog },
+  dialogs: { classLayers: ClassLayersDialog, insetPick: InsetPickDialog, placeCatalog: PlaceCatalogDialog, components: ComponentsDialog, importIfc: ImportIfcDialog, materials: MaterialsDialog, standards: StandardsDialog, materialStandards: MaterialStandardsDialog, materialGraphicsSets: MaterialGraphicsSetsDialog, hatchPatterns: HatchPatternsDialog, visibility: VisibilityDialog, viewRange: ViewRangeDialog, objectStyles: ObjectStylesDialog, dxfStandards: DxfStandardsDialog, location: LocationDialog, cutOrder: CutOrderDialog, moveToStorey: MoveToStoreyDialog, copyToStoreys: CopyToStoreysDialog, newLevels: NewLevelsDialog, shopDrawing: ShopDrawingDialog, browserSets: BrowserSetsDialog, links: LinksDialog, versions: VersionsDialog, remote: RemoteDialog, remoteSave: SaveToServerDialog, remoteClone: OpenFromServerDialog, cdeAdmin: CdeAdminDialog, mapTypes: MapTypesDialog, fieldAliases: FieldAliasesDialog, markRules: MarkRulesDialog, typePacks: TypePacksDialog, projectTypes: ProjectTypesDialog, planStoreys: PlanStoreysDialog, viewSettings: ViewSettingsDialog, viewStyles: ViewStylesDialog, exportMesh: ExportMeshDialog, sendToRenderer: SendToRendererDialog, exportHtml: ExportHtmlDialog, connectAgent: ConnectAgentDialog, projectFolder: ProjectFolderDialog, references: ReferencesDialog, cdeIssue: IssueDialog, publish: PublishDialog, documents: DocumentsDialog, documentTemplates: TemplatesDialog, titleBlocks: TitleBlocksDialog, symbols: SymbolsDialog, rules: RulesDialog, classifications: ClassificationsDialog, importTable: ImportTableDialog, saveSymbol: SaveSymbolDialog, saveHatch: SaveHatchDialog, projectInfo: ProjectInfoDialog, cdeCheck: CheckDialog, ids: IdsDialog, remarks: RemarksDialog, cdeRemarks: SheetRemarksDialog, displayQuality: DisplayQualityDialog, displayPrecision: DisplayPrecisionDialog, sunDefaults: SunDefaultsDialog, render: RenderDialog, renderMovie: RenderMovieDialog, renderQueue: RenderQueueDialog, [TEMP_DIM_DIALOG]: TempDimPropertiesDialog, sun: SunDialog, exportExchange: ExchangeExportDialog, exportSelection: ExportSelectionDialog, exportJg: JgExportDialog, sections: SectionsDialog, coordination: CoordinationDialog, profiles: ProfilesDialog, profileLibraries: ProfileLibrariesDialog, quickSelect: QuickSelectDialog, findById: FindByIdDialog, fieldsInspector: FieldsInspectorDialog, elementGraphics: ElementGraphicsDialog, thermalSettings: ThermalSettingsDialog },
   background: CoreBackground,
   // Angular temporary dimensions (decision 738): the angle a straight wall or beam selected makes where it meets another, and the segment's while one is drawn.
   planOverlays: [AngleDims],

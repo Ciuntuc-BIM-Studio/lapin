@@ -11,6 +11,22 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Išsaugoma su 3D vaizdu:",
+  "Saved with the 3D view": "Išsaugoma su 3D vaizdu",
+  "Kept on this computer": "Laikoma šiame kompiuteryje",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "Saulė išsaugoma su 3D vaizdu šiame projekte, dangus ir kraštovaizdis – projekte.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "Išankstinė nuostata išsaugoma su 3D vaizdu šiame projekte; kada vaizdas baigtas ir triukšmo šalinimas lieka šiame kompiuteryje.",
+  "Make these the project’s defaults": "Padaryti juos projekto numatytaisiais",
+  "New 3D views, and those that never chose, show this day and hour": "Nauji 3D vaizdai ir tie, kurie nepasirinko, rodo šią dieną ir valandą",
+  "Project defaults…": "Projekto numatytieji…",
+  "Sun defaults": "Saulės numatytieji",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "Diena ir valanda, kurią rodo 3D vaizdas, kai nepasirinko savų (View → Sun and shadows). Kiekvienas 3D vaizdas turi savo saulę.",
+  "The place is the project’s: Manage → Location.": "Vieta yra projekto: Manage → Location.",
+  "Display precision": "Rodymo tikslumas",
+  "Precision is the project’s: Project settings → Project → Display precision.": "Tikslumas priklauso projektui: Project settings → Project → Display precision.",
+  "Display precision…": "Rodymo tikslumas…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Laikoma šiame kompiuteryje. Saulė yra 3D vaizdo, tą dieną ir valandą iš View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Grindys ir galai",
   "Lean and taper": "Posvyris ir siaurėjimas",

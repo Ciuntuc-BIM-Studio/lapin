@@ -19,7 +19,7 @@ Send to renderer works in the desktop app only: the browser has no file it could
 1. Save the project once, so the file has a folder to go to. By default it goes beside the project, as *House.render.glb* for *House.lapin*; **Choose…** puts it elsewhere.
 2. Choose the **Renderer**.
 3. Choose the **View**: **the whole model**, or a saved 3D view, which sends what that view shows. With phases, choose the **Phase** to send the building as it stands at its end. The **Origin** is the project base point unless you choose otherwise, so the model stays in place in the renderer when the survey point moves.
-4. **Include**: the **model lights** (panel lights become spots, and the dialog says so), the **view cameras** (one per saved 3D view, named after it) and **the sun**, at the day and hour set in **View → Sun and shadows**.
+4. **Include**: the **model lights** (panel lights become spots, and the dialog says so), the **view cameras** (one per saved 3D view, named after it) and **the sun**, at the day and hour of the 3D view in front (**View → Sun and shadows**).
 5. **Plants**: **Lapin's realistic plants** (the default) or **Simple bodies (to replace in the renderer)**; see [The realistic model](#the-realistic-model) below.
 6. Leave **Keep up to date (rewrite on save)** ticked, and click **Send**.
 

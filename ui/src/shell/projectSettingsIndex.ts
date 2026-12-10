@@ -6,7 +6,6 @@
  */
 
 import type { StandardsTab } from '../modules/core/standardsTab';
-import { SCOPE_NOTE } from './settingsScope';
 
 /** The key an entry is told apart by: its tool, else its Drafting standards tab with its name (one tab holds several entries). */
 export const entryKey = (e: ProjectEntry): string => e.tool ?? `standards:${e.standards}:${e.label}`;
@@ -42,8 +41,10 @@ export const PROJECT_INDEX: ProjectEntry[] = [
   { group: 'Project', tool: 'manage.documents', keywords: 'written documents reports templates' },
   { group: 'Project', tool: 'manage.references', keywords: 'certificates permits studies consultants cde' },
   { group: 'Project', tool: 'phases.manage', keywords: 'existing demolished new construction' },
-  { group: 'Project', tool: 'view.sun', keywords: 'shadows date time place' },
-  { group: 'Project', tool: 'view.displayQuality', keywords: 'precision curves rendering resolution effects', note: SCOPE_NOTE.quality },
+  // The day and hour a 3D view shows when it chose none; each 3D view keeps its own sun (View → Sun and shadows; decisions 2630-2631).
+  { group: 'Project', tool: 'manage.sunDefaults', keywords: 'sun shadows date day time hour place 3d view' },
+  // Out of View → Display quality, whose rendering, resolution and effects are this computer's (decision 2633).
+  { group: 'Project', tool: 'manage.displayPrecision', keywords: 'display quality precision curves fast balanced precise far parts 3d' },
   // Drafting standards
   { group: 'Drafting standards', tool: 'manage.standards', keywords: 'text dimensions axes tags layers line types tables units import export' },
   { group: 'Drafting standards', tool: null, standards: 'text', label: 'Text', keywords: 'fonts height style' },

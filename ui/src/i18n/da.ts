@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Gemmes med 3D-visningen:",
+  "Saved with the 3D view": "Gemmes med 3D-visningen",
+  "Kept on this computer": "Gemt på denne computer",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "Solen gemmes med 3D-visningen i dette projekt, himlen og landskabet i projektet.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "Forudindstillingen gemmes med 3D-visningen i dette projekt; hvornår et billede er færdigt og støjfjernelse bliver på denne computer.",
+  "Make these the project’s defaults": "Gør dem til projektets standarder",
+  "New 3D views, and those that never chose, show this day and hour": "Nye 3D-visninger og dem, der ikke har valgt, viser denne dag og time",
+  "Project defaults…": "Projektets standarder…",
+  "Sun defaults": "Solens standarder",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "Den dag og time en 3D-visning viser, når den ikke har valgt sin egen (View → Sun and shadows). Hver 3D-visning beholder sin egen sol.",
+  "The place is the project’s: Manage → Location.": "Stedet er projektets: Manage → Location.",
+  "Display precision": "Visningspræcision",
+  "Precision is the project’s: Project settings → Project → Display precision.": "Præcisionen er projektets: Project settings → Project → Display precision.",
+  "Display precision…": "Visningspræcision…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Gemt på denne computer. Solen er 3D-visningens, på dagen og timen fra View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Gulv og ender",
   "Lean and taper": "Hældning og tilspidsning",

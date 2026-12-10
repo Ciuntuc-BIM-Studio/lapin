@@ -27,11 +27,6 @@ describe('Project settings, the index', () => {
     expect(searchProject('rebar', label)).toEqual([]);
     expect(searchProject('zzz', label)).toEqual([]);
   });
-  it('puts Precision (Display quality) under Project with where it is kept', () => {
-    const e = PROJECT_INDEX.find((x) => x.tool === 'view.displayQuality')!;
-    expect(e.group).toBe('Project');
-    expect(e.note).toMatch(/Precision in this project/);
-  });
   it('gathers lines and markers under Drafting standards, found by line weight or marker', () => {
     const label = (e: { tool: string | null; label?: string }) => e.label ?? e.tool;
     const lm = PROJECT_INDEX.filter((e) => e.section === 'Lines and markers');
@@ -47,5 +42,15 @@ describe('Project settings, the index', () => {
       expect(findTool(id), id).not.toBeNull();
       expect(PROJECT_INDEX.some((e) => e.tool === id), id).toBe(true);
     }
+  }, 120_000);
+  it('puts Display precision and the sun defaults under Project, each a dialog of its own (T3 step 4b, decisions 2631, 2633)', async () => {
+    const { findTool } = await import('../platform/modules');
+    for (const id of ['manage.displayPrecision', 'manage.sunDefaults']) {
+      expect(PROJECT_INDEX.find((x) => x.tool === id)?.group, id).toBe('Project');
+      expect(findTool(id), id).not.toBeNull();
+    }
+    // The 3D view's own settings are no longer listed as the project's; their tools keep their ids.
+    expect(PROJECT_INDEX.some((x) => x.tool === 'view.sun' || x.tool === 'view.displayQuality')).toBe(false);
+    for (const id of ['view.sun', 'view.displayQuality', 'view.renderSettings']) expect(findTool(id), id).not.toBeNull();
   }, 120_000);
 });

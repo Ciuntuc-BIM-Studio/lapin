@@ -1,6 +1,22 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Αποθηκεύεται με την προβολή 3D:",
+  "Saved with the 3D view": "Αποθηκεύεται με την προβολή 3D",
+  "Kept on this computer": "Φυλάσσεται σε αυτόν τον υπολογιστή",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "Ο ήλιος αποθηκεύεται με την προβολή 3D σε αυτό το έργο, ο ουρανός και το τοπίο στο έργο.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "Η προρύθμιση αποθηκεύεται με την προβολή 3D σε αυτό το έργο· πότε ολοκληρώνεται μια εικόνα και η αποθορυβοποίηση μένουν σε αυτόν τον υπολογιστή.",
+  "Make these the project’s defaults": "Ορισμός ως προεπιλογές του έργου",
+  "New 3D views, and those that never chose, show this day and hour": "Οι νέες προβολές 3D και όσες δεν έχουν επιλέξει δείχνουν αυτήν την ημέρα και ώρα",
+  "Project defaults…": "Προεπιλογές του έργου…",
+  "Sun defaults": "Προεπιλογές ήλιου",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "Η ημέρα και η ώρα που δείχνει μια προβολή 3D όταν δεν έχει επιλέξει δικές της (View → Sun and shadows). Κάθε προβολή 3D κρατά τον δικό της ήλιο.",
+  "The place is the project’s: Manage → Location.": "Η τοποθεσία είναι του έργου: Manage → Location.",
+  "Display precision": "Ακρίβεια απεικόνισης",
+  "Precision is the project’s: Project settings → Project → Display precision.": "Η ακρίβεια ανήκει στο έργο: Project settings → Project → Display precision.",
+  "Display precision…": "Ακρίβεια απεικόνισης…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Φυλάσσεται σε αυτόν τον υπολογιστή. Ο ήλιος ανήκει στην προβολή 3D, με την ημέρα και την ώρα του View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Δάπεδο και άκρα",
   "Lean and taper": "Κλίση και στένωση",

@@ -1,11 +1,16 @@
 /**
  * Rendering in the 3D view (docs/plan-render.md, S4): the path tracer's mode (on or off, how far it has got) and the
- * Render dialog's settings (this computer's, as the view's profile is: a project opens the same on a slower machine).
- * The 3D view does the work (Viewport3D.tsx with pathTraceView.ts); this is what the button, the corner readout and the
- * dialog share.
+ * Render dialog's settings. Since T3 step 4b (decision 2632) they are of two kinds: the render preset (the picture's size and
+ * file, depth of field, its own exposure and white balance) is kept with the 3D view in front, in the project; when a picture is
+ * done (samples or time) and denoising depend on the graphics card, so they stay on this computer. `useRenderSettings` is both,
+ * as the view in front shows them. The 3D view does the work (Viewport3D.tsx with pathTraceView.ts); this is what the button,
+ * the corner readout and the dialog share.
  */
 
 import { create } from 'zustand';
+import { useUi } from '../app/store';
+import { execute, useSession } from '../engine/session';
+import { presetArgs, presetPart, qualityPart, VIEW_3D, view3dProps, viewPresetOf } from './view3dLook';
 import type { ResolutionChoice, TraceStats } from './pathTrace';
 import type { StillFormat, StillMeta } from './stillImage';
 import type { Shot } from './cameraPath';
@@ -64,16 +69,69 @@ export function readSettings(raw: unknown): RenderSettings {
   };
 }
 
-function stored(): RenderSettings {
-  try { return readSettings(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return { ...DEFAULT_SETTINGS }; }
+/**
+ * What this computer keeps (`lapin.render.settings`): when a picture is done and denoising. Builds before 4b kept the whole
+ * dialog there; its preset fields are read as the preset of a 3D view that keeps none, never written again.
+ */
+function storedRaw(): Record<string, unknown> {
+  try { const v = JSON.parse(localStorage.getItem(KEY) ?? 'null') as unknown; return v && typeof v === 'object' ? v as Record<string, unknown> : {}; } catch { return {}; }
 }
 
-export const useRenderSettings = create<RenderSettings>(() => stored());
+/** The settings a 3D view shows: its preset (else what this computer kept before 4b), with this computer's quality. */
+export function settingsFor(preset: Record<string, unknown> | null, computer: Record<string, unknown>): RenderSettings {
+  return readSettings({ ...computer, ...(preset ? { ...presetPart(DEFAULT_SETTINGS as unknown as Record<string, unknown>), ...preset } : {}), ...qualityPart(computer) });
+}
+
+const activeView = (): string => useUi.getState().view3dId ?? VIEW_3D;
+
+export const useRenderSettings = create<RenderSettings>(() => settingsFor(null, storedRaw()));
+
+// The preset's changes, kept with their view a moment after the last (a drag, a typed size: one undo step, not one a pixel).
+let pending: { id: string; change: Record<string, unknown>; shown: Record<string, unknown>; kept: Record<string, unknown> | null } | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
+const KEEP_MS = 400;
+
+/** Sends what is waiting to its view now (a view changed, the dialog closed). */
+export function flushRenderPreset(): void {
+  if (timer) { clearTimeout(timer); timer = null; }
+  const p = pending;
+  pending = null;
+  if (p) void execute('view.setRenderPreset', presetArgs(p.id, p.change, p.shown, p.kept)).catch(() => null);
+}
 
 export function setRenderSettings(patch: Partial<RenderSettings>): void {
-  useRenderSettings.setState(readSettings({ ...useRenderSettings.getState(), ...patch }));
-  try { localStorage.setItem(KEY, JSON.stringify(useRenderSettings.getState())); } catch { /* kept for the session */ }
+  const shownBefore = useRenderSettings.getState();
+  useRenderSettings.setState(readSettings({ ...shownBefore, ...patch }));
+  const now = useRenderSettings.getState() as unknown as Record<string, unknown>;
+  const quality = qualityPart(patch as Record<string, unknown>);
+  if (Object.keys(quality).length > 0) {
+    try { localStorage.setItem(KEY, JSON.stringify({ ...storedRaw(), ...qualityPart(now) })); } catch { /* kept for the session */ }
+  }
+  const preset = presetPart(patch as Record<string, unknown>);
+  if (Object.keys(preset).length === 0) return;
+  // The value as read back (clamped), so the view keeps what the dialog shows.
+  const change = presetPart(Object.fromEntries(Object.keys(preset).map((k) => [k, now[k]])));
+  const id = activeView();
+  if (pending && pending.id !== id) flushRenderPreset();
+  const kept = viewPresetOf(view3dProps(useSession.getState().nodes, id));
+  pending = pending ? { ...pending, change: { ...pending.change, ...change } } : { id, change, shown: now, kept };
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(flushRenderPreset, KEEP_MS);
 }
+
+// The 3D view in front changed, or its preset did (undone, a guest's change, another project): the dialog shows its own.
+let shownSig = '';
+function syncPreset(): void {
+  const id = activeView();
+  const kept = viewPresetOf(view3dProps(useSession.getState().nodes, id));
+  const sig = `${id}|${JSON.stringify(kept)}`;
+  if (sig === shownSig) return;
+  shownSig = sig;
+  if (pending && pending.id === id) return; // a change of ours is on its way: what is shown is already it
+  useRenderSettings.setState(settingsFor(kept, storedRaw()));
+}
+useSession.subscribe((s, before) => { if (s.nodes !== before.nodes) syncPreset(); });
+useUi.subscribe((s, before) => { if (s.view3dId !== before.view3dId) { flushRenderPreset(); syncPreset(); } });
 
 export type RenderPhase = 'off' | 'loading' | 'building' | 'tracing' | 'done' | 'still' | 'denoising';
 

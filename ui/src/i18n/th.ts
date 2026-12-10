@@ -1,6 +1,22 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "บันทึกพร้อมมุมมอง 3D:",
+  "Saved with the 3D view": "บันทึกพร้อมมุมมอง 3D",
+  "Kept on this computer": "เก็บไว้ในคอมพิวเตอร์เครื่องนี้",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "ดวงอาทิตย์บันทึกพร้อมมุมมอง 3D ในโครงการนี้ ท้องฟ้าและภูมิทัศน์อยู่ในโครงการ.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "ค่าที่ตั้งไว้ล่วงหน้าบันทึกพร้อมมุมมอง 3D ในโครงการนี้; เวลาที่ภาพเสร็จและการลดสัญญาณรบกวนอยู่ในคอมพิวเตอร์เครื่องนี้.",
+  "Make these the project’s defaults": "ตั้งเป็นค่าเริ่มต้นของโครงการ",
+  "New 3D views, and those that never chose, show this day and hour": "มุมมอง 3D ใหม่และที่ยังไม่ได้เลือก แสดงวันและเวลานี้",
+  "Project defaults…": "ค่าเริ่มต้นของโครงการ…",
+  "Sun defaults": "ค่าเริ่มต้นของดวงอาทิตย์",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "วันและเวลาที่มุมมอง 3D แสดงเมื่อยังไม่ได้เลือกเอง (View → Sun and shadows). มุมมอง 3D แต่ละมุมมองเก็บดวงอาทิตย์ของตนเอง.",
+  "The place is the project’s: Manage → Location.": "สถานที่เป็นของโครงการ: Manage → Location.",
+  "Display precision": "ความแม่นยำในการแสดงผล",
+  "Precision is the project’s: Project settings → Project → Display precision.": "ความแม่นยำเป็นของโครงการ: Project settings → Project → Display precision.",
+  "Display precision…": "ความแม่นยำในการแสดงผล…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "เก็บไว้ในคอมพิวเตอร์เครื่องนี้. ดวงอาทิตย์เป็นของมุมมอง 3D ในวันและเวลาจาก View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "พื้นและปลายผนัง",
   "Lean and taper": "ความเอียงและการเรียว",

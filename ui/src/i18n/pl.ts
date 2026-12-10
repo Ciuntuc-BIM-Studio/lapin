@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "Zapisywane z widokiem 3D:",
+  "Saved with the 3D view": "Zapisywane z widokiem 3D",
+  "Kept on this computer": "Przechowywane na tym komputerze",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "Słońce zapisuje się z widokiem 3D w tym projekcie, niebo i krajobraz w projekcie.",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "Ustawienie wstępne zapisuje się z widokiem 3D w tym projekcie; kiedy obraz jest gotowy i odszumianie zostają na tym komputerze.",
+  "Make these the project’s defaults": "Ustaw jako domyślne dla projektu",
+  "New 3D views, and those that never chose, show this day and hour": "Nowe widoki 3D i te, które nie wybrały, pokazują ten dzień i godzinę",
+  "Project defaults…": "Wartości domyślne projektu…",
+  "Sun defaults": "Domyślne słońce",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "Dzień i godzina, które pokazuje widok 3D, gdy nie wybrał własnych (View → Sun and shadows). Każdy widok 3D ma własne słońce.",
+  "The place is the project’s: Manage → Location.": "Miejsce jest projektu: Manage → Location.",
+  "Display precision": "Dokładność wyświetlania",
+  "Precision is the project’s: Project settings → Project → Display precision.": "Dokładność należy do projektu: Project settings → Project → Display precision.",
+  "Display precision…": "Dokładność wyświetlania…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "Przechowywane na tym komputerze. Słońce należy do widoku 3D, w dniu i o godzinie z View → Sun and shadows.",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "Podłoga i końce",
   "Lean and taper": "Pochylenie i zwężenie",

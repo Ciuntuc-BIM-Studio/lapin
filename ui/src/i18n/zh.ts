@@ -3,6 +3,22 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
+  "Saved with the 3D view:": "随三维视图保存：",
+  "Saved with the 3D view": "随三维视图保存",
+  "Kept on this computer": "保存在本机",
+  "The sun is kept with the 3D view in this project, the sky and landscape in the project.": "太阳随三维视图保存在此项目中，天空和景观保存在项目中。",
+  "The preset is kept with the 3D view in this project; when a picture is done and denoising stay on this computer.": "预设随三维视图保存在此项目中；图片何时完成以及降噪保留在此计算机上。",
+  "Make these the project’s defaults": "设为项目的默认值",
+  "New 3D views, and those that never chose, show this day and hour": "新的三维视图以及未作选择的视图显示此日期和时刻",
+  "Project defaults…": "项目默认值…",
+  "Sun defaults": "太阳默认值",
+  "The day and hour a 3D view shows when it has not chosen its own (View → Sun and shadows). Each 3D view keeps its own sun.": "三维视图未自行选择时显示的日期和时刻（View → Sun and shadows）。每个三维视图保留自己的太阳。",
+  "The place is the project’s: Manage → Location.": "地点属于项目：Manage → Location。",
+  "Display precision": "显示精度",
+  "Precision is the project’s: Project settings → Project → Display precision.": "精度属于项目：Project settings → Project → Display precision。",
+  "Display precision…": "显示精度…",
+  "Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.": "保存在本机。太阳属于三维视图，取 View → Sun and shadows 的日期和时刻。",
   // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
   "Floor and ends": "地面与端部",
   "Lean and taper": "倾斜与收分",
