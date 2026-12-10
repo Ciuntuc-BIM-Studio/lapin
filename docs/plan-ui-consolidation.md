@@ -124,3 +124,7 @@ Grupat în Interior, Architecture (balcoane, profile), Structure, Wood, Steel, S
 ### T1, completare (decizia 2560, 10.12.2026)
 
 Răspunsurile utilizatorului la întrebările pasului taburilor: Join walls devine buton împărțit (`architecture.joinTools`) cu Mitre new corners și Join capture distance… ca variante (id-urile uneltelor neschimbate); Site → Grading, Studio → Parts, primitivele din Draft și comutatoarele View → Graphics rămân cum sunt; cele două pulldown-uri din Site → Import au etichete neutre, „Import terrain” și „Import map data” (șiruri noi în toate limbile), în loc de numele primei unelte.
+
+### Draft, butoane mici (decizia 2570, 10.12.2026)
+
+La cererea utilizatorului, tabul Draft nu mai are butoane mari: Draw, Modify, Edit, Shapes, Fill, Symbol, Order, Linework, Convert, Layers și Import sunt toate butoane mici (coloane de trei), așa că banda e joasă. Order în Annotate rămâne neschimbat. Testul din `ribbonTabsPulldowns.test.ts` cere zero butoane mari în grupurile Draft.
