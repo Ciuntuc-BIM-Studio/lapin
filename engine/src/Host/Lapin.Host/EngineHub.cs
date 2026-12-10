@@ -436,6 +436,8 @@ public sealed class EngineHub
         // A site not let in yet (docs/plan-web-connect.md) may say hello and ask, nothing else (its messages are small: parsed here).
         if (client?.Web is { Paired: false } && Unpaired(text) is { } refused) return refused;
         if (Own(text) is { } own) return await HandleOwn(own, client, caller);
+        // A call running is work however long it takes (an import): no trim until it ends, the rest counted from its end.
+        using var working = Idle?.Begin();
         await _gate.WaitAsync();
         try
         {

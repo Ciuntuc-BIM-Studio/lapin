@@ -22,6 +22,32 @@ public class IdleTrimTests
     }
 
     [Fact]
+    public void Never_while_a_call_runs_however_long()
+    {
+        var rested = IdleTrim.IdleAfter + TimeSpan.FromMinutes(2);
+        // An import of a 700 MB IFC file, one call of two minutes: gigabytes allocated and held, still no trim while it runs.
+        Assert.False(IdleTrim.Wanted(rested, 1, 8192 * MB, 6144 * MB, 2048 * MB));
+        Assert.True(IdleTrim.Wanted(rested, 0, 8192 * MB, 6144 * MB, 2048 * MB));
+    }
+
+    [Fact]
+    public void A_call_counts_while_it_runs_and_its_end_starts_the_rest()
+    {
+        using var trim = new IdleTrim(TimeSpan.FromHours(1));
+        Assert.Equal(0, trim.InFlight);
+        var a = trim.Begin();
+        var b = trim.Begin();
+        Assert.Equal(2, trim.InFlight);
+        a.Dispose();
+        a.Dispose(); // ended once only
+        Assert.Equal(1, trim.InFlight);
+        b.Dispose();
+        Assert.Equal(0, trim.InFlight);
+        // The rest starts at the end of the call, not at its start.
+        Assert.True(trim.Rested < TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
     public void A_trim_collects_and_counts_itself()
     {
         using var trim = new IdleTrim(TimeSpan.FromHours(1));

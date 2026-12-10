@@ -11,6 +11,9 @@ namespace Lapin.Host;
 /// it kept, one full, compacting, aggressive collection gives the rest back to the system. Nothing the session keeps is let
 /// go (its caches have their own budgets, <c>SessionTuning</c>): only the collector's slack. A call arriving during it waits
 /// for the pause (a few hundred milliseconds on a gigabyte of heap), once per rest. <c>LAPIN_IDLE_TRIM=0</c> turns it off.
+/// A call still running is work, however long it takes: an import of a 700 MB IFC file is one call of a minute or more, and
+/// was taken for a rest after 20 s, so blocking collections of a heap of several gigabytes ran in the middle of it, freeing
+/// almost nothing. The rest is counted from the end of the last call (<see cref="Begin"/>), never while one runs.
 /// </summary>
 public sealed class IdleTrim : IDisposable
 {
@@ -25,6 +28,7 @@ public sealed class IdleTrim : IDisposable
     long _lastCall = Environment.TickCount64;
     long _allocatedAtTrim = GC.GetTotalAllocatedBytes();
     int _busy;
+    int _inFlight;
 
     /// <summary>How many times the memory was given back, and the working set before and after the last time (bytes).</summary>
     public int Trims { get; private set; }
@@ -42,18 +46,47 @@ public sealed class IdleTrim : IDisposable
     /// <summary>A call came in: the engine is working.</summary>
     public void Touch() => Interlocked.Exchange(ref _lastCall, Environment.TickCount64);
 
+    /// <summary>A call begins: no trim until it ends, and the rest is counted from its end (dispose the result when it does).</summary>
+    public IDisposable Begin()
+    {
+        Interlocked.Increment(ref _inFlight);
+        Touch();
+        return new Call(this);
+    }
+
+    sealed class Call(IdleTrim owner) : IDisposable
+    {
+        int _done;
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _done, 1) == 1) return;
+            owner.Touch();
+            Interlocked.Decrement(ref owner._inFlight);
+        }
+    }
+
+    /// <summary>How many calls are running now.</summary>
+    public int InFlight => Volatile.Read(ref _inFlight);
+
+    /// <summary>How long since the last call came in or ended.</summary>
+    public TimeSpan Rested => TimeSpan.FromMilliseconds(Environment.TickCount64 - Interlocked.Read(ref _lastCall));
+
     /// <summary>Whether to give the memory back now: rested long enough, enough allocated since, enough held beyond the heap.</summary>
     public static bool Wanted(TimeSpan idle, long allocatedSince, long committed, long heap) =>
-        idle >= IdleAfter && allocatedSince >= MinAllocated && committed - heap >= MinSlack;
+        Wanted(idle, 0, allocatedSince, committed, heap);
+
+    /// <summary>The same, never while a call runs (<paramref name="inFlight"/> above zero), however long it has been running.</summary>
+    public static bool Wanted(TimeSpan idle, int inFlight, long allocatedSince, long committed, long heap) =>
+        inFlight == 0 && idle >= IdleAfter && allocatedSince >= MinAllocated && committed - heap >= MinSlack;
 
     void Tick()
     {
         if (Interlocked.Exchange(ref _busy, 1) == 1) return;
         try
         {
-            var idle = TimeSpan.FromMilliseconds(Environment.TickCount64 - Interlocked.Read(ref _lastCall));
+            if (InFlight > 0) return;
             var info = GC.GetGCMemoryInfo();
-            if (!Wanted(idle, GC.GetTotalAllocatedBytes() - _allocatedAtTrim, info.TotalCommittedBytes, info.HeapSizeBytes)) return;
+            if (!Wanted(Rested, InFlight, GC.GetTotalAllocatedBytes() - _allocatedAtTrim, info.TotalCommittedBytes, info.HeapSizeBytes)) return;
             Trim();
         }
         finally { Interlocked.Exchange(ref _busy, 0); }
