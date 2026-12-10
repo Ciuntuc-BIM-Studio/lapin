@@ -14,7 +14,7 @@ import { useUi } from '../app/store';
 import { useSession } from '../engine/session';
 import { choosePart, useInterface } from '../app/interface';
 import { usePrefs } from '../app/prefs';
-import { scopeOf, setQuickToolsHidden, useBars } from '../app/bars';
+import { railCollapsed, scopeOf, setQuickToolsHidden, setRightRailCollapsed, useBars } from '../app/bars';
 import { fitCount, foldKey, foldOpen, railFit, reach, setFold, SLOT_DRAG, SLOTS, TOOL_DRAG, useHotbars, useRailFold, type Slots } from '../app/hotbar';
 import { activateSlot, hotbarIds, putInRail, putInSlot, quickSlot, railIds, resetRail, resetSlots, swapRail, swapSlots, typeSlot, typesOf, type QuickSlot } from '../platform/modules';
 import { openContextMenu } from './ContextMenu';
@@ -41,7 +41,8 @@ export function ToolRail({ side }: { side: RailSide }) {
   useUi((s) => [s.wallTypeId, s.doorTypeId, s.windowTypeId, s.slabTypeId, s.stairTypeId, s.rampTypeId, s.ceilingTypeId, s.skirtingTypeId, s.curtainTypeId, s.memberTypeId, s.joistTypeId].join());
   useSession((s) => s.nodes);
   const scope = scopeOf(useUi((s) => s.view));
-  const hidden = useBars((s) => s.quickToolsHidden[scope]) && left;
+  const hidden = useBars((s) => railCollapsed(s, side, scope));
+  const setCollapsed = (v: boolean) => (left ? setQuickToolsHidden(scope, v) : setRightRailCollapsed(v));
   const ids = left ? hotbarIds(hotbars, workspace, byRole) : railIds(hotbars);
   const all = listed(ids);
   const put = left ? putInSlot : putInRail;
@@ -111,10 +112,11 @@ export function ToolRail({ side }: { side: RailSide }) {
   };
 
   if (hidden) {
+    const show = t(left ? 'Show the quick tools' : 'Expand the general tools');
     return (
-      <div className="tool-rail left folded" data-testid="quick-rail-folded">
-        <button type="button" className="tool-rail-handle" data-testid="quick-tools-show" title={t('Show the quick tools')} aria-label={t('Show the quick tools')} onClick={() => setQuickToolsHidden(scope, false)}>
-          <ChevronRight size={14} />
+      <div className={`tool-rail ${side} folded`} data-testid={left ? 'quick-rail-folded' : 'general-rail-folded'}>
+        <button type="button" className="tool-rail-handle" data-testid={left ? 'quick-tools-show' : 'general-tools-show'} title={show} aria-label={show} aria-expanded={false} onClick={() => setCollapsed(false)}>
+          {left ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
       </div>
     );
@@ -190,11 +192,11 @@ export function ToolRail({ side }: { side: RailSide }) {
           </button>
         )}
       </div>
-      {left && (
-        <button type="button" className="tool-rail-handle" data-testid="quick-tools-hide" title={t(scope === 'docs' ? 'Hide the quick tools in sheets and schedules' : 'Hide the quick tools')} aria-label={t('Hide the quick tools')} onClick={() => setQuickToolsHidden(scope, true)}>
-          <ChevronLeft size={13} />
-        </button>
-      )}
+      <button type="button" className="tool-rail-handle" data-testid={left ? 'quick-tools-hide' : 'general-tools-hide'} aria-expanded
+        title={t(left ? (scope === 'docs' ? 'Hide the quick tools in sheets and schedules' : 'Hide the quick tools') : 'Collapse the general tools')}
+        aria-label={t(left ? 'Hide the quick tools' : 'Collapse the general tools')} onClick={() => setCollapsed(true)}>
+        {left ? <ChevronLeft size={13} /> : <ChevronRight size={13} />}
+      </button>
     </div>
   );
 }

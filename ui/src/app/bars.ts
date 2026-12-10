@@ -7,16 +7,21 @@
 import { create } from 'zustand';
 
 export type BarScope = 'model' | 'docs';
-interface Bars { quickToolsHidden: Record<BarScope, boolean>; scheduleEditor: boolean }
+interface Bars { quickToolsHidden: Record<BarScope, boolean>; scheduleEditor: boolean; /** The right rail folded to a strip (one state, not split by view kind). Collapsed is not off: View → Interface… turns the rail off. */ rightRailCollapsed: boolean }
 
 const KEY = 'lapin.bars';
-const DEFAULTS: Bars = { quickToolsHidden: { model: false, docs: false }, scheduleEditor: true };
+const DEFAULTS: Bars = { quickToolsHidden: { model: false, docs: false }, scheduleEditor: true, rightRailCollapsed: false };
+
+/** What was saved, completed with the defaults: a state saved before a field existed loads with that field expanded/open. */
+export function parseBars(raw: string | null): Bars {
+  try {
+    const s = JSON.parse(raw ?? 'null') as Partial<Bars> | null;
+    return { quickToolsHidden: { ...DEFAULTS.quickToolsHidden, ...(s?.quickToolsHidden ?? {}) }, scheduleEditor: s?.scheduleEditor ?? DEFAULTS.scheduleEditor, rightRailCollapsed: s?.rightRailCollapsed === true };
+  } catch { return DEFAULTS; }
+}
 
 function read(): Bars {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Bars> | null;
-    return { quickToolsHidden: { ...DEFAULTS.quickToolsHidden, ...(s?.quickToolsHidden ?? {}) }, scheduleEditor: s?.scheduleEditor ?? DEFAULTS.scheduleEditor };
-  } catch { return DEFAULTS; }
+  try { return parseBars(localStorage.getItem(KEY)); } catch { return DEFAULTS; }
 }
 
 export const useBars = create<Bars>(() => read());
@@ -36,3 +41,9 @@ export function setQuickToolsHidden(scope: BarScope, hidden: boolean) {
 }
 
 export function setScheduleEditor(open: boolean) { save({ ...useBars.getState(), scheduleEditor: open }); }
+
+/** Fold the right rail to a strip, or bring it back. */
+export function setRightRailCollapsed(collapsed: boolean) { save({ ...useBars.getState(), rightRailCollapsed: collapsed }); }
+
+/** A rail's collapsed state: the left one's is kept per view kind (model views, sheets and schedules), the right one's once. */
+export function railCollapsed(s: Bars, side: 'left' | 'right', scope: BarScope): boolean { return side === 'left' ? s.quickToolsHidden[scope] : s.rightRailCollapsed; }

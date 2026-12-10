@@ -115,6 +115,8 @@ The general tools are a second rail, at the window's far right edge, right of th
 
 **View → Interface… → General tools** shows or hides the rail. It is on in every preset. If you hide it, the Modify tools stay in **Commands…**, on the command line, on their keys and on the Architecture tab.
 
+**Collapse, hide and fold are three different things.** The arrow at the foot of **either** rail **collapses** it to a thin strip at the window's edge, which gives the view its width back; the arrow on the strip expands it again, and Lapin remembers it for the next session. The left rail is collapsed apart for the model's views and for sheets and schedules; the right rail has one state. **Hiding** a rail is the setting in **View → Interface…**, which turns it off altogether (a collapsed rail is still on, just narrow). **Folding** is what a group's button does inside the rail, and what the project browser's and Properties' own buttons do to their panels.
+
 ## Hiding ribbon buttons
 
 Every ribbon tab ends with a **⚙** button. It opens **Ribbon tools**, the list of the tab's tools, grouped as the ribbon groups them, each with a checkbox: ticked is shown, unticked is hidden. A pulldown or split button (Wall ▾, Roof ▾) can be hidden whole or one variant at a time (open it with the arrow beside its name); hide all its variants and it goes whole. A group with no tool left disappears. The search box at the top finds a tool by name, and the **Tab** menu moves to another tab's list. A small dot on the ⚙ says that something is hidden on that tab.

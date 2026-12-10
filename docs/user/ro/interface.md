@@ -115,6 +115,8 @@ Uneltele generale sunt a doua bară, la marginea din dreapta a ferestrei, la dre
 
 **View → Interface… → Unelte generale** arată sau ascunde bara. E pornită în orice presetare. Dacă o ascunzi, uneltele Modifică rămân în **Comenzi…**, în linia de comandă, la tastele lor și în tabul Arhitectură.
 
+**Restrângerea, ascunderea și pliarea sunt trei lucruri diferite.** Săgeata de la baza **oricărei** bare o **restrânge** într-o fâșie subțire la marginea ferestrei, iar vederea își primește lățimea înapoi; săgeata de pe fâșie o desface la loc, și Lapin ține minte starea pentru sesiunea următoare. Bara din stânga se restrânge separat pentru vederile modelului și pentru planșe și tabele; bara din dreapta are o singură stare. **Ascunderea** unei bare e setarea din **View → Interface…**, care o oprește de tot (o bară restrânsă rămâne pornită, doar îngustă). **Pliarea** e ce face butonul unui grup în interiorul barei și ce fac butoanele proprii ale browserului de proiect și ale panoului Proprietăți.
+
 ## Ascunderea butoanelor din panglică
 
 Fiecare tab al panglicii se încheie cu un buton **⚙**. Deschide **Unelte din panglică**, lista uneltelor tabului, grupate ca în panglică, fiecare cu o bifă: bifată = vizibilă, debifată = ascunsă. Un pulldown sau un buton împărțit (Perete ▾, Acoperiș ▾) se poate ascunde întreg sau pe variante (se deschide cu săgeata de lângă nume); ascunzi toate variantele și dispare întreg. Un grup rămas fără nicio unealtă dispare. Căsuța de căutare de sus găsește o unealtă după nume, iar meniul **Fila panglicii** trece la lista altui tab. Un punct mic pe ⚙ spune că pe tab e ceva ascuns.
