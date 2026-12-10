@@ -1,0 +1,71 @@
+# Interfața pusă în ordine: un sistem pentru setări, dialoguri și panglică
+
+Pornit de forum, topic 438 (ravk: „Is anyone steering this ship?") și brainstormul din topic 439 (10.12.2026, 13 postări: ravk, Leo9idas, Rychlas, benlungu, Alex, Manymarius73). Statut: **propus**, nimic construit. Planul promis pe forum înainte de orice schimbare. Se leagă de `plan-ux-hybrid.md` (interfața hibridă) și `plan-ux-game-like.md`.
+
+## Ce se cere (sinteza forumului)
+
+1. **Un singur cadru pentru dialoguri** (Leo9idas, ravk): toate bibliotecile și managerele (materiale, hașuri, tipuri de linie, simboluri și etichete, părți, mobilier, profile) cu același aspect și același flux. Leo9idas propune trei zone: *alegi în stânga, setezi în centru, vezi în dreapta*; aceleași butoane pick/edit într-o coloană fixă; punct și reset când o valoare diferă de stilul ei; rânduri de 18 px; grupuri pliabile cu rezumat pe un rând; previzualizare interactivă (elevație, plan, secțiune, 3D).
+2. **Panglică mai curată** (ravk, Rychlas, benlungu, Manymarius73, Alex): variantele aceleiași unelte (pereți cortină și panouri, acoperișuri, îmbinări, deschideri) într-un singur buton cu săgeată; grupuri extensibile; setările scoase din panglică.
+3. **Un tab Modify comun** (ravk, Rychlas): apare la selecție, fixat în dreapta, ca în Revit.
+4. **Setările pe locuri previzibile** (ravk, Alex): ce nu e unealtă merge în Preferences sau într-o fereastră Project Settings; setări pe două niveluri (cele mai folosite întâi, restul într-un panou secundar), cu diagrame.
+5. **Contextual** (Leo9idas): panglica, meniul clic-dreapta și Properties se adaptează la elementul ales; Properties mai compact, cu mai multe date.
+6. **Navigatorul de proiect** (Alex): Model, View Sets, Layouts, Publish, Other.
+7. **Workspace-uri pe disciplină** (Alex) și taburi de disciplină adăugate din My Tools.
+8. **Bara de stare** (Alex): acces rapid la Layer Settings, Design Options, Graphic Override Combinations.
+9. **Iconițe** (Rychlas, Leo9idas): colorate sau 3D; Leo9idas: cod de culoare pe 5–6 funcții, lizibil în tonuri de gri, dar *mai târziu*. Rychlas: risc de infringement dacă imită iconițele Revit, deci rămân 2D și proprii.
+10. **Ritm** (Leo9idas): în fiecare versiune o parte fixă pentru interfață și organizare, apoi optimizare, apoi restul după urgență.
+11. Căutare în dialoguri: punte în timpul curățeniei, nu înlocuitor al ordinii bune (Leo9idas).
+
+Consens: 1, 2 și 4. Disputat: iconițe colorate (Leo9idas „mai târziu", Rychlas acum). Fără răspuns încă: cât timp de mai puține funcții noi per versiune, ce setări sunt găsite greu, sondajul din topic nu are voturi.
+
+## Ce există deja (de verificat înainte de fiecare treaptă)
+
+Din citirea fișierelor din `ui/src/shell`; nu s-a măsurat cât acoperă fiecare:
+
+- **Pulldown-uri de unelte** (decizia 528, `ToolDef.items`, `pulldown.ts`): un buton deschide lista variantelor, ultima aleasă rămâne afișată (forum 296). Punctul 2 e deci în mare parte o chestiune de a grupa uneltele existente, nu de infrastructură nouă.
+- **Workspace-uri** (decizia 243, `WorkspacePicker.tsx`, `app/interface.ts`): Architect, Structural, Site, MEP, Drafting, All, plus presetări (Flow, Comfortable, Compact, Focus). Punctul 7 există; ce lipsește e să fie ușor de găsit și să lase adăugarea de taburi din alte discipline.
+- **My Tools** (`MyToolsBand.tsx`, `MyToolsDialog.tsx`), **Commands…** (`CommandPalette.tsx`), **Preferences** (`PreferencesDialog.tsx`), **View → Interface…** (`InterfaceDialog.tsx`), meniu contextual (`ContextMenu.tsx`), un `Dialog.tsx` comun.
+- Nu s-a găsit nicio urmă de tab Modify contextual și nicio fereastră Project Settings.
+
+## Principii
+
+- **Extindem, nu stricăm** (regula user-extensibility): ce are azi utilizatorul rămâne la locul lui până când noul loc e gata și arătat; nimic mutat fără un pas de tranziție (o notă la locul vechi: „s-a mutat în …").
+- **Un pas mic odată.** Fiecare treaptă e livrabilă separat, cu ghidul (EN și RO) și scenele ei reluate. Mutarea setărilor rupe poze din ghid, deci se face pe grupuri, nu toate odată.
+- **Se discută pe machetă înainte de cod.** ravk lucrează la o propunere (`Lapin_UI.zip`, Project Settings, Modify comun, Resource Manager/Editor); Leo9idas are o machetă clicabilă de cadru de dialog; Rychlas pregătește o machetă de iconițe. Nimic din acestea nu se construiește fără să fie citit de utilizator.
+- **Nu copiem Revit, Archicad sau AutoCAD** (Leo9idas): luăm ce e bun și îl adaptăm; iconițele rămân proprii, 2D.
+- **Ce se configurează la locul lucrului rămâne acolo** (bara unei unelte, Properties ale elementului ales): nu totul într-un dialog uriaș. Topicul însuși a notat riscul.
+- Fiecare șir nou în toate limbile din `ui/src/i18n`. Fiecare comandă un pas de undo. Orice listă (taburi, grupuri) rămâne configurabilă de utilizator.
+
+## Trepte
+
+**T0. Inventarul** (fără cod nou). O listă a setărilor duplicate sau în mai multe locuri (liniile și marcajele sunt exemplul dat), a uneltelor care sunt variante ale aceleiași unelte, și a dialogurilor după felul lor (gestionar de bibliotecă, dialog de element, setări). Rezultă din cod, din ghid și din răspunsurile de pe forum. Se postează pe forum pentru corecturi.
+
+**T1. Variantele într-un singur buton.** Grupăm în pulldown-uri unelte care sunt variante: pereții cortină și panourile, acoperișurile și pantele, îmbinările, ferestrele/ușile/deschiderile într-un perete (exemplele din forum). Se poate face cu `ToolDef.items`, fără mecanism nou; se face în ordinea cerută de utilizatori și se publică într-o versiune. Verificare: ghidul și scenele care apasă unealta.
+
+**T2. Cadrul de dialog.** Un singur dialog de bibliotecă/element: `Dialog.tsx` extins cu cele trei zone (alegere stânga, grupuri pliabile în centru, previzualizare dreapta), coloana fixă pick/edit, indicatorul „diferă de stil" cu reset, rânduri compacte. Se începe cu **un** dialog (ușă/fereastră, ca în macheta lui Leo9idas), apoi tipurile de element (pereți, plăci), apoi bibliotecile (materiale, hașuri, tipuri de linie, simboluri, profile, părți, mobilier), câte unul pe versiune. Fiecare vechi dialog rămâne până îl înlocuiește cel nou. Previzualizarea e cea a motorului (principiul „previzualizarea configuratorului e a motorului"). Decizie de luat: macheta lui Leo9idas și cea a lui ravk (Resource Manager/Editor) se compară înainte de T2.
+
+**T3. Setările puse la locul lor.** Pe baza T0: ce nu e unealtă iese din panglică în Preferences (ale aplicației) sau într-un Project Settings (ale proiectului: standarde de desen, unități, nivele, faze etc.). Căutare în aceste ferestre (punct 11) ca punte. Se face pe grupuri de setări, fiecare cu nota de mutare la locul vechi.
+
+**T4. Modify contextual.** Un tab Modify care apare la selecție cu uneltele de editare ale elementului ales (și meniul clic-dreapta la fel). Propunere de proiectat cu ravk: care unelte intră, ce se întâmplă cu uneltele deja în tabul fiecărui modul, cum arată pentru mai multe clase alese. Se verifică ce face azi meniul contextual și bara contextuală (`docs/plan-direct-editing.md`) ca să nu se dubleze.
+
+**T5. Properties mai compact.** Mai multe date pe același spațiu, cu cadrul din T2 (rânduri de 18 px, grupuri pliabile cu rezumat).
+
+**T6. Navigator și bară de stare.** Navigatorul în Model / View Sets / Layouts / Publish / Other (după cum se potrivește cu ce are azi `ProjectBrowser.tsx`); Layer Settings, Design Options și Graphic Overrides în bara de stare. Mai mari: se propun separat.
+
+**T7. Iconițe.** La urmă: cod de culoare pe categorii (reguli ale lui Leo9idas: o culoare per categorie, 5–6 categorii, lizibil în gri și pentru daltonism, subtil), configurabil de utilizator pentru barele proprii. Iconițe proprii; nu se imită Revit.
+
+## Ritm
+
+Fiecare versiune: o parte fixă pentru interfață (ordinea de mai sus), apoi optimizare, apoi cererile după urgență. Nu o perioadă fără funcții noi; o parte mereu rezervată (cum a cerut Leo9idas). De confirmat pe forum cât din fiecare versiune.
+
+## Întrebări pentru utilizatori (de postat)
+
+1. Ce setare ați căutat și ați găsit în două locuri sau greu? (dați exemple)
+2. Unde ați aștepta liniile și marcajele, stilurile de text și cotare, hașurile și materialele, șabloanele de vedere?
+3. Se potrivește macheta lui ravk (Modify comun, Project Settings, Preferences) cu cea a lui Leo9idas (cadru de dialog)? Ce lipsește?
+4. Ordinea T1–T7 vi se pare bună? Ce ați muta mai sus?
+5. Cât din fiecare versiune pentru interfață e acceptabil?
+
+## Ce nu se face aici
+
+Nu se schimbă geometria, motorul, formatul `.lapin`. Dacă un pas cere o schimbare de proiect salvat, trece printr-un `IProjectUpgrade`. Iconițele 3D nu intră înainte de T7.
