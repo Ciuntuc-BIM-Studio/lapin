@@ -93,3 +93,11 @@ describe('ActionBar', () => {
     expect(html).toContain('Create type');
   });
 });
+
+describe('the frame browser type list', () => {
+  it('keeps each row delete icon at its right edge, so a click on the row middle picks the type and never deletes it (beam-type-lintels)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(new URL('./dialogFrame.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.dframe-browser \.type-list \.tree-item > \.icon \{[^}]*margin-left: auto/);
+  });
+});

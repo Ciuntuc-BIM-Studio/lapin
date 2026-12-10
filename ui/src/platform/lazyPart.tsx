@@ -31,6 +31,8 @@ function Frame({ title, children }: { title: string; children: ReactNode }) {
 class Catch extends Component<{ onRetry: () => void; inline: boolean; title: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  /** What failed (a chunk that did not come, or the part throwing as it drew) goes to the console: the message says only that it could not be downloaded. */
+  componentDidCatch(error: unknown) { console.error(`A lazy part failed: ${error instanceof Error ? error.stack ?? error.message : String(error)}`); }
   render() {
     if (!this.state.failed) return this.props.children;
     const body = (

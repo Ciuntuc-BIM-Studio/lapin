@@ -35,6 +35,12 @@ describe('FrameLayerStack', () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain('<u>more</u>');
   });
+  it('hands each row\'s tools a reveal that opens the row\'s details (a piece added to a layer shows at once)', () => {
+    const seen: unknown[] = [];
+    renderToStaticMarkup(<FrameLayerStack {...props} details={() => <u>more</u>} tools={(_r, _i, reveal) => { seen.push(reveal); return null; }} />);
+    expect(seen).toHaveLength(2);
+    expect(seen.every((f) => typeof f === 'function')).toBe(true);
+  });
   it('lights the row the mouse is over in the preview', () => {
     expect(renderToStaticMarkup(<FrameLayerStack {...props} hover={1} />)).toContain('class="dframe-layer lit core"');
   });

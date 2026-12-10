@@ -208,7 +208,10 @@ async function takePictures() {
         for (const f of store?.state.scenes[key]?.files ?? []) rmSync(join(shotsOf(lang), f), { force: true });
         const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
         const errors = [];
-        page.on('pageerror', (e) => errors.push(e.message));
+        page.on('pageerror', (e) => errors.push(process.env.LAPIN_DOCS_DEBUG ? String(e.stack).split('\n').slice(0, 4).join(' <- ') : e.message));
+        // What the page logged as errors (a part that failed to draw says why only here), shown with a failing scene.
+        const logged = [];
+        page.on('console', (m) => { if (m.type() === 'error') logged.push(m.text().slice(0, 600)); });
         page.on('dialog', (d) => void d.accept());
         // Exports and saves ask for a file name first (decision 509): no native picker here, and the Save as box (in any language: its input holds a name with an extension) answered with OK, so the download follows.
         await page.addInitScript((frameOn) => {
@@ -243,7 +246,7 @@ async function takePictures() {
           if (store) { delete store.state.scenes[key]; store.save(); }
           const where = join(temp, `${scene.id}-${lang}-failed.png`);
           await page.screenshot({ path: where }).catch(() => {});
-          console.error(`  ✗ ${id}: ${e instanceof Error ? e.message : e}\n    the page as it was: ${where}`);
+          console.error(`  ✗ ${id}: ${e instanceof Error ? e.message : e}\n    the page as it was: ${where}${logged.length || errors.length ? `\n    in the page: ${[...errors, ...logged].slice(0, 4).join(' | ')}` : ''}`);
         } finally {
           await page.close();
         }

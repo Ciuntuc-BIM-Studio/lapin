@@ -285,7 +285,7 @@ export function FurnitureTypesDialog() {
       })}
     </>) }));
     return (
-      <DialogFrame id="furnitureTypes" title="Furniture types" onClose={() => useUi.setState({ dialog: null })}
+      <DialogFrame id="furnitureTypes" dataDialog="furniture-types" title="Furniture types" onClose={() => useUi.setState({ dialog: null })}
         rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => <div data-i18n-ctx="furniture">{newControls}{typeList(false)}</div>}
         centre={type && kind ? (
           <div data-i18n-ctx="furniture" data-testid="furniture-type-edit">

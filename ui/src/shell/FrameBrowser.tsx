@@ -9,7 +9,7 @@ import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { filterItems, groupItems, stepItem, type BrowserItem } from './frameBrowserState';
 
-export function FrameBrowser({ id, label, items, selected, onSelect, search, onSearch, searchLabel, filters, footer, preview, ticked, onTick, tickLabel, empty }: {
+export function FrameBrowser({ id, label, items, selected, onSelect, search, onSearch, searchLabel, filters, footer, preview, ticked, onTick, tickLabel, empty, itemTestId, itemData }: {
   id: string; label: string; items: readonly BrowserItem[]; selected: string | null; onSelect: (id: string, e?: { additive: boolean }) => void;
   search: string; onSearch: (q: string) => void; searchLabel: string;
   /** Controls under the search (a category filter). */ filters?: ReactNode;
@@ -17,6 +17,8 @@ export function FrameBrowser({ id, label, items, selected, onSelect, search, onS
   /** The live preview of the item, drawn under the list. */ preview?: (itemId: string) => ReactNode;
   /** The ids ticked for a change to several at once, and what a tick says. */ ticked?: readonly string[]; onTick?: (id: string) => void; tickLabel?: string;
   empty: string;
+  /** The `data-testid` each item's button carries when the old list had one (scenes and tests count the items by it). */ itemTestId?: string;
+  /** A data attribute (its name after `data-`) holding each item's label, as the old list's buttons had (`material`, `pattern`). */ itemData?: string;
 }) {
   const [hover, setHover] = useState<string | null>(null);
   const shown = filterItems(items, search);
@@ -43,7 +45,7 @@ export function FrameBrowser({ id, label, items, selected, onSelect, search, onS
               {part.map((i) => (
                 <li key={i.id} role="presentation" className="dframe-fb-item" onPointerEnter={() => setHover(i.id)}>
                   {onTick && <input type="checkbox" className="dframe-fb-tick" aria-label={tickLabel} title={tickLabel} checked={ticked?.includes(i.id) ?? false} onChange={() => onTick(i.id)} />}
-                  <button type="button" role="option" aria-selected={i.id === selected} data-item={i.id} data-label={i.label} tabIndex={i.id === tabStop ? 0 : -1}
+                  <button type="button" role="option" aria-selected={i.id === selected} data-item={i.id} data-testid={itemTestId} {...(itemData ? { [`data-${itemData}`]: i.label } : {})} data-label={i.label} tabIndex={i.id === tabStop ? 0 : -1}
                     className={`tree-item dframe-fb-btn${i.id === selected || ticked?.includes(i.id) ? ' on' : ''}`} onFocus={() => setHover(i.id)} onBlur={() => setHover(null)}
                     onClick={(e) => onSelect(i.id, { additive: e.metaKey || e.ctrlKey || e.shiftKey })}>
                     {i.swatch && <span className="swatch" style={{ background: i.swatch }} aria-hidden />}

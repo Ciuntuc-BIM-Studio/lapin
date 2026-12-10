@@ -285,14 +285,14 @@ export function WallTypesDialog() {
         )}
       </>
     );
-    const layerTools = (r: Row, i: number) => (
+    const layerTools = (r: Row, i: number, reveal: () => void) => (
       <>
         {!r.core && <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
-          onClick={() => set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] })}><Layers size={11} /></button>}
+          onClick={() => { set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] }); reveal(); }}><Layers size={11} /></button>}
         <button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
-          onClick={() => setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })}><PenLine size={11} /></button>
+          onClick={() => { if (!pensOpen.has(i)) reveal(); setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; }); }}><PenLine size={11} /></button>
         {!(framing && r.core) && <button type="button" className={`icon mini${r.bridge ? ' on' : ''}`} data-testid="layer-bridge-toggle" title={BRIDGE_TIP} aria-label="Studs through the layer"
-          onClick={() => set(i, { bridge: r.bridge ? null : newBridge() })}><Columns3 size={11} /></button>}
+          onClick={() => { if (!r.bridge) reveal(); set(i, { bridge: r.bridge ? null : newBridge() }); }}><Columns3 size={11} /></button>}
       </>
     );
     const group = (tab: string, id: string, content: React.ReactNode, defaultOpen = false) => {

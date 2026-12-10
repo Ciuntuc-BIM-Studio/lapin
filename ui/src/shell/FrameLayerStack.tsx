@@ -17,7 +17,7 @@ export function FrameLayerStack<R extends StackLayer>({ id, rows, hover, onHover
   /** The rest of a layer's fields, shown under it when its chevron is open (none: no chevron). */
   details?: (r: R, i: number) => ReactNode;
   /** More buttons at the end of a row (a piece of the layer's height, its pens…). */
-  tools?: (r: R, i: number) => ReactNode;
+  tools?: (r: R, i: number, reveal: () => void) => ReactNode;
   /** The total thickness, as the dialog writes lengths. */
   total: ReactNode; addLabel?: string;
   /** What the first and the last row are (the faces of a wall), written beside the list. */
@@ -40,7 +40,7 @@ export function FrameLayerStack<R extends StackLayer>({ id, rows, hover, onHover
               <span className="dframe-layer-thickness">{thickness(r, i)}</span>
               <label className="dframe-layer-core" title={coreName ?? 'The core carries the axis'}><input type="radio" name={`${id}-core`} checked={r.core} onChange={() => onCore(i)} aria-label="Core" /><span className="small">Core</span></label>
               <span className="dframe-layer-tools">
-                {tools?.(r, i)}
+                {tools?.(r, i, () => setOpen((s) => (s.has(i) ? s : new Set(s).add(i))))}
                 <button type="button" className="icon mini" data-testid="layer-up" title="Move layer up" aria-label="Move layer up" disabled={!canShift(rows.length, i, -1)} onClick={() => onMove(i, -1)}><ArrowUp size={11} /></button>
                 <button type="button" className="icon mini" data-testid="layer-down" title="Move layer down" aria-label="Move layer down" disabled={!canShift(rows.length, i, 1)} onClick={() => onMove(i, 1)}><ArrowDown size={11} /></button>
                 <button type="button" className="icon mini" data-testid="layer-remove" title="Remove" aria-label="Remove" onClick={() => onRemove(i)}><Trash2 size={11} /></button>

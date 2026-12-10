@@ -1074,9 +1074,12 @@ export const scenes = [
       t.page.removeAllListeners('dialog');
       t.page.on('dialog', (d) => void d.accept());
       await t.page.locator('.dialog [data-testid=reverse-layers]').click();
+      // The question is Lapin's own box (decision 1820), answered with OK.
+      await t.page.locator('.ask-box .btn.primary').click({ timeout: 3000 }).catch(() => {});
       await t.wait(300);
       t.expect(await firstMaterial() !== before, 'Reverse layers runs the rows the other way');
       await t.page.locator('.dialog [data-testid=reverse-layers]').click();
+      await t.page.locator('.ask-box .btn.primary').click({ timeout: 3000 }).catch(() => {});
       await t.wait(300);
       t.expect(await firstMaterial() === before, 'and the other way again');
       t.page.removeAllListeners('dialog');
@@ -3480,6 +3483,7 @@ export const scenes = [
       t.page.removeAllListeners('dialog');
       t.page.on('dialog', (d) => void d.accept());
       await dialog.locator('[data-testid=reverse-layers]').click();
+      await t.page.locator('.ask-box .btn.primary').click({ timeout: 3000 }).catch(() => {});
       await t.wait(300);
       t.expect(await first() !== before, 'Reverse layers runs the rows the other way');
       t.page.removeAllListeners('dialog');
@@ -4509,7 +4513,7 @@ export const scenes = [
       await t.page.evaluate(async (given) => (await import('/src/modules/archicad/libraryParts.ts')).openLibraryParts(given, false), sources);
       await t.until(async () => (await t.page.locator('[data-testid=archicad-part]').count()) === 5, 'the dialog lists the five parts');
       t.expect(await t.page.locator('[data-testid=archicad-part-formula]').count() === 8, 'the window\'s eight formulas show');
-      await t.shot('archicad-library-parts', { of: '[role=dialog][data-testid=archicad-library-parts]', pad: 4 });
+      await t.shot('archicad-library-parts', { of: '[role=dialog][data-testid=archicad-library-parts], [data-dialog=archicadParts] .dialog', pad: 4 });
       await t.page.locator('[data-action=archicad-parts-load]').click();
       await t.until(async () => (await t.page.locator('[data-testid=archicad-parts-made]').count()) > 0, 'Load makes the types');
       const made = await t.page.locator('[data-testid=archicad-parts-made]').innerText();
@@ -14978,14 +14982,18 @@ export const scenes = [
         await t.page.locator('[data-dialog=placeCatalog] [data-action=place-manage]').click();
         const lib = t.page.locator('[data-dialog=furniture-library]');
         await lib.waitFor({ timeout: 10_000 });
-        await lib.locator('.furniture-card').nth(5).waitFor({ timeout: 10_000 });
+        // The new dialog frame lists the entries in its browser and shows the chosen one's card alone: choose an entry there first.
+        const entry = async (name) => { const row = lib.locator(`[data-testid=fb-furnitureLibrary] [data-label="${name}"]`); if (await row.count()) await row.click(); };
+        await t.until(async () => (await lib.locator('.furniture-card').count()) >= 6 || (await lib.locator('[data-testid=fb-furnitureLibrary] [data-item]').count()) >= 6, 'the six entries are listed');
         await t.wait(500);
         await t.shot('furniture-library', { of: '[data-dialog=furniture-library]', pad: 0 });
         const types = async () => (await t.nodes()).filter((n) => n.type === 'IfcFurnitureType').length;
         const before = await types();
+        await entry('Oak sideboard');
         await lib.locator('[data-library-entry="Oak sideboard"] [data-action=library-insert]').click();
         await t.wait(600);
         t.expect(await types() === before, 'inserting a type the project has reuses it');
+        await entry('Walnut desk');
         await lib.locator('[data-library-entry="Walnut desk"] [data-action=library-place]').click();
         await lib.waitFor({ state: 'detached', timeout: 10_000 });
         const tool = await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool);
@@ -17992,7 +18000,7 @@ export const scenes = [
       await t.shot('symbols-firm-folder', { of: '[data-dialog=symbols]', pad: 0 });
       await t.page.locator('[data-dialog=symbols] [data-field=sy-import-where]').selectOption('project');
       await t.page.locator('[data-dialog=symbols] [data-firm-file="Office symbols"]').click();
-      await t.until(async () => (await t.page.locator('[data-dialog=symbols] [data-field^="sy-item-"]').allInnerTexts()).some((x) => x.includes('Firm north arrow')), 'the symbol of the firm\'s file is in the project');
+      await t.until(async () => (await t.page.locator('[data-dialog=symbols] [data-field^="sy-item-"], [data-testid=fb-symbols] [data-item]').allInnerTexts()).some((x) => x.includes('Firm north arrow')), 'the symbol of the firm\'s file is in the project');
       await t.ui({ dialog: null });
       // The title blocks and the furniture library list the folder's files too.
       await t.ui({ dialog: 'titleBlocks' });
@@ -19814,11 +19822,11 @@ export const scenes = [
       await t.page.locator('[data-dialog=placeCatalog] [data-action=place-manage]').click();
       await page.waitForSelector('[data-dialog=symbols]', { timeout: 10_000 });
       await t.wait(800);
-      t.expect(await page.locator(`[data-field="sy-item-${mine.id}"]`).count() === 1, 'Manage → Symbols… lists "Pile mark"');
-      t.expect(await page.locator('[data-field^=sy-item-][data-origin=builtin]').count() > 5, 'with Lapin\'s own symbols');
-      await page.locator('[data-field=sy-search]').fill('Pile');
+      t.expect(await page.locator(`[data-field="sy-item-${mine.id}"], [data-testid=fb-symbols] [data-item="project:${mine.id}"]`).count() === 1, 'Manage → Symbols… lists "Pile mark"');
+      t.expect(await page.locator('[data-field^=sy-item-][data-origin=builtin], [data-testid=fb-symbols] [data-item^="builtin:"]').count() > 5, 'with Lapin\'s own symbols');
+      await page.locator('[data-field=sy-search], [data-field=fb-symbols-search]').fill('Pile');
       await t.wait(400);
-      await page.locator(`[data-field="sy-item-${mine.id}"]`).click();
+      await page.locator(`[data-field="sy-item-${mine.id}"], [data-testid=fb-symbols] [data-item="project:${mine.id}"]`).click();
       await t.wait(500);
       await t.shot('symbols-dialog', { of: '[data-dialog=symbols]', pad: 8 });
       // Edit… opens the symbol on its board (the shared sketch canvas, audit S11): a paper view of its own in the symbol's mm round
@@ -21113,7 +21121,7 @@ export const scenes = [
       await page.locator('[data-dialog=placeCatalog] [data-action=place-manage]').click();
       await page.waitForSelector('[data-dialog=symbols]', { timeout: 10_000 });
       await t.wait(800);
-      await page.locator('[data-field=sy-search]').fill('CHAIR');
+      await page.locator('[data-field=sy-search], [data-field=fb-symbols-search]').fill('CHAIR');
       await t.wait(500);
       await t.shot('dxf-blocks-symbols', { of: '[data-dialog=symbols]', pad: 8 });
     },
@@ -23672,7 +23680,7 @@ export const scenes = [
       await dialog.locator('button[title="Close"]').first().click();
       await t.wait(400);
       await t.tool('manage.hatchPatterns');
-      await t.until(async () => await dialog.locator('[data-testid=hp-list]').count() === 1, 'the hatch patterns are listed');
+      await t.until(async () => await dialog.locator('[data-testid=hp-list], [data-testid=fb-hatchPatterns]').count() === 1, 'the hatch patterns are listed');
       await dialog.locator('[data-testid=hp-new]').click();
       await t.wait(800);
     },
@@ -23779,6 +23787,7 @@ export const scenes = [
       // A pattern from its numbers: a line family.
       await t.tool('manage.hatchPatterns');
       const dialog2 = t.page.locator('.dialog');
+      const pat = (n) => `[data-pattern=${n}], [data-testid=fb-hatchPatterns] [data-item="${n}"]`;
       await dialog2.locator('[data-testid=hp-new]').click();
       await t.wait(600);
       await dialog2.locator('[data-field=hp-name]').fill('DIAGONAL-5');
@@ -23790,10 +23799,10 @@ export const scenes = [
       await t.shot('hatch-patterns-family', { of: '.dialog', pad: 0 });
       // Forum 275: a project pattern opens to edit, a built-in one is fixed and is the start of a new one (Duplicate), and a project
       // pattern is deleted from the list (the confirm is accepted by the runner).
-      await dialog2.locator('[data-pattern=DIAGONAL-5]').click();
+      await dialog2.locator(pat('DIAGONAL-5')).click();
       await t.until(async () => await dialog2.locator('[data-testid=hp-edit-note]').count() === 1, 'a project pattern opens to edit');
       t.expect(await dialog2.locator('[data-testid=hp-delete]').count() === 1, 'a project pattern has Delete');
-      await dialog2.locator('[data-pattern=BRICK]').click();
+      await dialog2.locator(pat('BRICK')).click();
       await t.until(async () => await dialog2.locator('[data-testid=hp-builtin-note]').count() === 1, 'a built-in pattern says it is fixed');
       await dialog2.locator('[data-testid=hp-duplicate]').click();
       await t.until(async () => await dialog2.locator('[data-testid=hp-from-note]').count() === 1, 'Duplicate starts a new pattern from it');
@@ -23801,11 +23810,13 @@ export const scenes = [
       await t.wait(800);
       await t.shot('hatch-patterns-start-from', { of: '.dialog', pad: 0 });
       await dialog2.locator('[data-testid=hp-save]').click();
-      await t.until(async () => await dialog2.locator('[data-pattern=BRICK-COPY]').count() === 1, 'the copy is made');
-      await dialog2.locator('li:has([data-pattern=DIAGONAL-5]) [data-testid=hp-row-delete]').click();
+      await t.until(async () => await dialog2.locator(pat('BRICK-COPY')).count() === 1, 'the copy is made');
+      // The list's row delete, or (the new dialog frame) the editor's Delete once the pattern is chosen.
+      if (await dialog2.locator('li:has([data-pattern=DIAGONAL-5]) [data-testid=hp-row-delete]').count()) await dialog2.locator('li:has([data-pattern=DIAGONAL-5]) [data-testid=hp-row-delete]').click();
+      else { await dialog2.locator(pat('DIAGONAL-5')).click(); await dialog2.locator('[data-testid=hp-delete]').click(); }
       // The confirm is Lapin's own box now (decision 1820), not the browser's: answered with OK.
       await t.page.locator('.ask-box .btn.primary').click({ timeout: 5000 }).catch(() => {});
-      await t.until(async () => await dialog2.locator('[data-pattern=DIAGONAL-5]').count() === 0, 'the pattern is deleted from the list');
+      await t.until(async () => await dialog2.locator(pat('DIAGONAL-5')).count() === 0, 'the pattern is deleted from the list');
       await t.page.locator('.dialog button[title="Close"]').first().click();
       await t.wait(400);
       await t.ui({ dialog: 'preferences' });

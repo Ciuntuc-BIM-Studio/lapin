@@ -96,6 +96,9 @@
 .dframe-browser .tree-item { padding: 3px 6px; }
 .dframe-browser .type-list .tree-item { min-width: 0; }
 .dframe-browser .type-list .tree-item > :not(.icon) { min-width: 0; }
+/* The delete icon sits at the row's right edge, the description gives way to it: a click on the row's middle picks the type, never deletes it. */
+.dframe-browser .type-list .tree-item > .icon { margin-left: auto; flex: none; }
+.dframe-browser .type-list .tree-item > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The new-type controls (a kind, a layout, New type, Import…) stack in the narrow browser, not run out of it. */
 .dframe-browser .furniture-new { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
 .dframe-browser .furniture-new > :is(select, .btn) { width: 100%; min-width: 0; justify-content: flex-start; }

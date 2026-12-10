@@ -63,7 +63,7 @@ export function LibraryPartsDialog() {
         rail={[{ id: 'parts', label: 'Library part', icon: <Boxes size={15} /> }]}
         browser={() => (
           <FrameBrowser id="archicadParts" label="Library part" items={report.parts.map((p) => ({ id: p.name, label: p.name, group: p.makes ? t('In Lapin') : undefined, note: outcome(p), swatch: p.preview ? 'center / cover url(' + p.preview + ')' : undefined }))}
-            selected={selected} onSelect={(name) => useLibraryParts.setState({ selected: name })} search={search} onSearch={setSearch} searchLabel="Find a part" empty="No part matches."
+            selected={selected} onSelect={(name) => useLibraryParts.setState({ selected: name })} search={search} onSearch={setSearch} searchLabel="Find a part" itemTestId="archicad-part" empty="No part matches."
             footer={<p className="small">{t('Library parts that can become Lapin types')}: <span data-no-i18n>{`${makes.length} / ${report.files}`}</span></p>} />
         )}
         centre={(

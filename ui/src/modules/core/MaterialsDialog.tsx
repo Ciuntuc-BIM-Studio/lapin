@@ -232,9 +232,9 @@ export function MaterialsDialog() {
         <button type="button" className="btn compact" onClick={() => setPicked([])}>Clear selection</button>
       </div>
       <p className="muted small">A change below goes to all of them, in one undo step.</p>
-      <p className="muted small">{`The values shown are those of ${multi[0].name}.`}</p>
+      <p className="muted small">{`The values shown are those of ${multi[0]?.name ?? ''}.`}</p>
       <CopyGraphics list={list.filter((x) => !multi.some((t) => t.id === x.id))} from={copyFrom} onFrom={setCopyFrom} onCopy={() => copyGraphics(multi)} />
-      <MaterialGraphicsTable m={multi[0]} targets={multi} hatches={hatches} />
+      {multi[0] && <MaterialGraphicsTable m={multi[0]} targets={multi} hatches={hatches} />}
       {error && <p className="error-text" role="alert">{error}</p>}
   </>);
   const headBody = (m: Material) => (<>
@@ -371,7 +371,7 @@ export function MaterialsDialog() {
           footer={<button type="button" className="btn" data-action="open-profiles" onClick={() => openProfilesFrom('materials', null, selected)}>Profiles…</button>} />;
       }
       return (
-        <FrameBrowser id="materials" label="Materials" items={shown.map((x) => ({ id: x.id, label: x.name, swatch: x.color, note: x.inUse ? undefined : 'unused' }))} selected={library ? null : selected}
+        <FrameBrowser id="materials" label="Materials" itemData="material" items={shown.map((x) => ({ id: x.id, label: x.name, swatch: x.color, note: x.inUse ? undefined : 'unused' }))} selected={library ? null : selected}
           onSelect={(id, e) => { if (e?.additive) { togglePick(id); return; } setPicked([]); setSelected(id); setLibrary(false); }}
           ticked={picked} onTick={togglePick} tickLabel="Tick several materials to change their graphics together"
           search={search} onSearch={setSearch} searchLabel="Search materials" empty="No material matches."

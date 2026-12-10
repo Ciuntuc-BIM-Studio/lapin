@@ -131,7 +131,7 @@ export function FurnitureLibraryDialog() {
     const chosen = entries.find((e) => e.id === chosenId) ?? inFilters[0] ?? null;
     const thumb = (e: LibraryEntry | undefined, size: number) => (e?.thumbnail ? <img src={e.thumbnail} alt="" width={size} height={size} style={{ objectFit: 'contain' }} /> : <span className="muted small">—</span>);
     return (
-      <DialogFrame id="furnitureLibrary" title="My furniture" onClose={close}
+      <DialogFrame id="furnitureLibrary" dataDialog="furniture-library" title="My furniture" onClose={close}
         rail={[{ id: 'library', label: 'My furniture', icon: <Armchair size={15} /> }]}
         browser={() => (
           <FrameBrowser id="furnitureLibrary" label="My furniture" items={inFilters.map((e) => ({ id: e.id, label: e.name, group: CATEGORY_LABELS[e.category] ?? e.category, note: e.article, keywords: `${e.tags.join(' ')} ${e.article ?? ''}`, swatch: e.thumbnail ? 'center / contain no-repeat url(' + e.thumbnail + ')' : undefined }))}

@@ -149,8 +149,9 @@ export function PreviewPane({ id, views, active, onSelect, label, children }: { 
  * The dialog: header (title, roll up, close), the three zones, the footer. `rail` and `browser` are the left zone (omitted: no
  * left zone); `centre` and `preview` the others; `footer` is an `ActionBar`. `id` names the dialog for what it remembers.
  */
-export function DialogFrame({ id, title, onClose, rail, browser, centre, preview, footer, className, labels }: {
+export function DialogFrame({ id, title, onClose, rail, browser, centre, preview, footer, className, labels, dataDialog }: {
   id: string; title: string; onClose: () => void;
+  /** The `data-dialog` the old dialog had, when it had one (scenes, tests and tools find the dialog by it); else the id. */ dataDialog?: string;
   rail?: readonly RailItem[]; browser?: (railId: string) => ReactNode;
   centre: ReactNode; preview?: ReactNode; footer?: ReactNode; className?: string;
   /** The words the frame itself needs, translated by the caller's language (English here). */
@@ -163,7 +164,7 @@ export function DialogFrame({ id, title, onClose, rail, browser, centre, preview
   const railOn = shownTab(railIds, state.rail);
   const hidden = state.hidden;
   return (
-    <div className="dialog-backdrop" role="dialog" aria-label={title} aria-modal="true" tabIndex={-1} data-dialog={id}>
+    <div className="dialog-backdrop" role="dialog" aria-label={title} aria-modal="true" tabIndex={-1} data-dialog={dataDialog ?? id}>
       <div className={`dialog dframe resizable${rolled ? ' rolled' : ''}${hidden ? ' browser-hidden' : ''}${preview ? '' : ' no-preview'}${className ? ` ${className}` : ''}`} data-testid={`dframe-${id}`}>
         <header className="dialog-head">
           <span className="panel-title">{title}</span>
