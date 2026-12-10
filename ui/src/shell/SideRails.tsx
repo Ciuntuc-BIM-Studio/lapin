@@ -6,7 +6,7 @@
  */
 
 import { useLayoutEffect, useRef, useState, type DragEvent, type MouseEvent } from 'react';
-import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { hint } from '../app/commands';
 import { t } from '../i18n';
@@ -15,9 +15,12 @@ import { useSession } from '../engine/session';
 import { choosePart, useInterface } from '../app/interface';
 import { usePrefs } from '../app/prefs';
 import { scopeOf, setQuickToolsHidden, useBars } from '../app/bars';
-import { fitCount, railShown, reach, SLOT_DRAG, SLOTS, TOOL_DRAG, useHotbars, type Slots } from '../app/hotbar';
+import { fitCount, foldKey, foldOpen, railFit, reach, setFold, SLOT_DRAG, SLOTS, TOOL_DRAG, useHotbars, useRailFold, type Slots } from '../app/hotbar';
 import { activateSlot, hotbarIds, putInRail, putInSlot, quickSlot, railIds, resetRail, resetSlots, swapRail, swapSlots, typeSlot, typesOf, type QuickSlot } from '../platform/modules';
 import { openContextMenu } from './ContextMenu';
+import { usePulldownActive } from './pulldown';
+import { activate } from '../platform/modules';
+import type { ToolDef } from '../platform/module';
 
 /** A rail button's side and the gap between two, in px (theme.css .tool-rail). */
 const BUTTON = 30;
@@ -59,8 +62,13 @@ export function ToolRail({ side }: { side: RailSide }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [hidden]);
-  const room = height === null ? all.length : fitCount(height, BUTTON, GAP, 0);
-  const { shown, more } = railShown(all.length, room);
+  const fold = useRailFold();
+  /** A group in a rail folds in place; a split button or a plain tool is one button. */
+  const groupOf = (id: string | null): ToolDef | null => { const tl = quickSlot(id)?.tool; return tl?.items?.length && !tl.split ? tl : null; };
+  const isOpen = (tl: ToolDef) => foldOpen(fold, side, tl.id);
+  const sizes = all.map((id) => { const g = groupOf(id); return g && isOpen(g) ? 1 + g.items!.length : 1; });
+  const room = height === null ? sizes.reduce((a, b) => a + b, 0) : fitCount(height, BUTTON, GAP, 0);
+  const { shown, more, folded: lastFolded } = railFit(sizes, room);
 
   const label = left ? 'Quick tools' : 'General tools';
   const slotMenu = (i: number, e: MouseEvent) => {
@@ -87,9 +95,16 @@ export function ToolRail({ side }: { side: RailSide }) {
     else if (from !== '') swap(Number(from), i);
   };
   const press = (q: QuickSlot) => activateSlot(q);
+  const pressChild = (g: ToolDef, c: ToolDef) => { usePulldownActive.setState({ [g.id]: c.id }); activate(c); };
+  const groupIds = all.map(groupOf).filter((g): g is ToolDef => !!g);
+  const setAll = (open: boolean) => setFold(Object.fromEntries(groupIds.map((g) => [foldKey(side, g.id), open])));
   const more_ = (e: MouseEvent) => {
     const r = e.currentTarget.getBoundingClientRect();
-    openContextMenu(left ? r.right : r.left, r.top, all.slice(shown).flatMap((id) => {
+    // What the list does not show: the slots after it, and the tools of a group shown folded for want of room.
+    const rest = all.slice(lastFolded ? shown - 1 : shown);
+    openContextMenu(left ? r.right : r.left, r.top, rest.flatMap((id) => {
+      const g = groupOf(id);
+      if (g) return g.items!.map((c) => ({ label: c.label, onSelect: () => pressChild(g, c) }));
       const q = quickSlot(id);
       return q ? [{ label: q.typeName ? `${q.tool.label} · ${q.typeName}` : q.tool.label, onSelect: () => press(q) }] : [];
     }));
@@ -111,6 +126,7 @@ export function ToolRail({ side }: { side: RailSide }) {
         {all.slice(0, shown).map((id, i) => {
           const q = quickSlot(id);
           const tl = q?.tool ?? null;
+          const group = groupOf(id);
           const key = left && i < SLOTS ? i + 1 : null;
           const target = { onDragOver: (e: DragEvent) => { e.preventDefault(); setOver(i); }, onDragLeave: () => setOver(null), onDrop: (e: DragEvent) => drop(i, e), onContextMenu: (e: MouseEvent) => slotMenu(i, e) };
           if (!tl) {
@@ -120,6 +136,40 @@ export function ToolRail({ side }: { side: RailSide }) {
                 {key && <span className="slot-n">{key}</span>}
                 <span className="slot-plus" aria-hidden>+</span>
               </button>
+            );
+          }
+          if (group) {
+            const open = isOpen(group) && !(lastFolded && i === shown - 1);
+            const within = group.items!.some((c) => c.id === tool);
+            const name = t(group.label);
+            const body = `rail-fold-${side}-${group.id}`;
+            return (
+              <div key={i} className={`rail-fold${open ? ' open' : ''}`} data-group={group.id}>
+                <button type="button" data-tool={group.id} aria-label={name} aria-expanded={open} aria-controls={body}
+                  className={`slot fold-head${within ? ' within' : ''}${over === i ? ' over' : ''}`} title={`${name} · ${t(open ? 'Fold' : 'Unfold')}`}
+                  onClick={() => setFold({ [foldKey(side, group.id)]: !isOpen(group) })}
+                  draggable onDragStart={(e) => { e.dataTransfer.setData(dragKind, String(i)); e.dataTransfer.effectAllowed = 'move'; }}
+                  {...target} onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [
+                    { label: 'Unfold all', onSelect: () => setAll(true) }, { label: 'Fold all', onSelect: () => setAll(false) }, { label: 'Choose a tool…', onSelect: () => useUi.setState({ dialog: 'quickTools' }) },
+                  ]); }}>
+                  {key && <span className="slot-n">{key}</span>}
+                  <group.icon size={16} strokeWidth={1.5} />
+                  <ChevronDown size={9} className="fold-chevron" aria-hidden />
+                </button>
+                {open && (
+                  <div className="rail-fold-body" id={body} role="group" aria-label={name}>
+                    {group.items!.map((c) => {
+                      const cOn = tool === c.id;
+                      return (
+                        <button type="button" key={c.id} data-tool={c.id} aria-label={t(c.label)} aria-pressed={cOn} className={`slot${cOn ? ' on' : ''}`}
+                          title={hint(c.id, c.label)} onClick={() => pressChild(group, c)}>
+                          <c.icon size={16} strokeWidth={1.5} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           }
           const on = tool === tl.id && (!q!.typeId || tl.typed?.get() === q!.typeId);

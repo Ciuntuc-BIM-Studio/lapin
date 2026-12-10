@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultHotbarFor, defaultSlots, fitCount, keyReach, MAX_SLOTS, parseSlot, railShown, reach, readHotbars, slotOf, slotsOf, withSlot, withSlotType, withSwap } from './hotbar';
+import { defaultHotbarFor, defaultSlots, fitCount, keyReach, MAX_SLOTS, parseSlot, railShown, reach, readHotbars, slotOf, slotsOf, withSlot, withSlotType, withSwap, foldKey, foldOpen, railFit, readFold, RAIL_FOLD_DEFAULT_OPEN } from './hotbar';
 
 const known = (id: string) => id !== 'gone';
 
@@ -95,5 +95,29 @@ describe('quick tools', () => {
     expect(railShown(9, 9)).toEqual({ shown: 9, more: false });
     expect(railShown(12, 9)).toEqual({ shown: 8, more: true });
     expect(railShown(12, 1)).toEqual({ shown: 1, more: true });
+  });
+
+  it('keeps the fold state of a rail\'s groups: a missing state is the default, an old or broken list loads', () => {
+    expect(RAIL_FOLD_DEFAULT_OPEN).toContain(foldKey('right', 'modify.railTransform'));
+    expect(foldOpen({}, 'right', 'modify.railTransform')).toBe(true);
+    expect(foldOpen({}, 'right', 'modify.railElement')).toBe(false);
+    expect(foldOpen({}, 'left', 'modify.railTransform')).toBe(false);
+    expect(foldOpen({ 'right:modify.railTransform': false }, 'right', 'modify.railTransform')).toBe(false);
+    expect(foldOpen({ 'right:modify.railElement': true }, 'right', 'modify.railElement')).toBe(true);
+    expect(readFold(null)).toEqual({});
+    expect(readFold([true])).toEqual({});
+    expect(readFold({ 'right:a': true, 'left:b': 'yes', c: false })).toEqual({ 'right:a': true, c: false });
+  });
+
+  it('fits slots whose open groups take their header and tools: never a header without its tools, unless folded', () => {
+    expect(railFit([1, 1, 1], 3)).toEqual({ shown: 3, more: false, folded: false });
+    expect(railFit([1, 4, 1], 6)).toEqual({ shown: 3, more: false, folded: false });
+    // 1 + 4 + 1 = 6 rows in 5 places: More takes one, the group (4 rows) does not fit whole in the 4 left after the first: shown folded.
+    expect(railFit([1, 4, 1], 5)).toEqual({ shown: 2, more: true, folded: true });
+    // Whole groups before the cut stay open.
+    expect(railFit([1, 1, 4, 1], 6)).toEqual({ shown: 3, more: true, folded: true });
+    expect(railFit([2, 2, 2], 5)).toEqual({ shown: 2, more: true, folded: false });
+    expect(railFit([1, 1, 1, 1], 1)).toEqual({ shown: 1, more: true, folded: false });
+    expect(railFit([4, 1], 1)).toEqual({ shown: 1, more: true, folded: true });
   });
 });

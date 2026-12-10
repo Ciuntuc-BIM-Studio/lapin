@@ -107,3 +107,4 @@ Fiecare versiune: o parte fixă pentru interfață (ordinea de mai sus), apoi op
 ## Ce nu se face aici
 
 Nu se schimbă geometria, motorul, formatul `.lapin`. Dacă un pas cere o schimbare de proiect salvat, trece printr-un `IProjectUpgrade`. Iconițele 3D nu intră înainte de T7.
+- **Grupuri care se desfac în bară (hotărât de utilizator, 10.12.2026, decizia 2460):** dropdown-urile din barele laterale (Transform, Edit, Element, Solid operations) sunt acum secțiuni pliabile pe loc, nu butoane cu meniu: antet cu iconița grupului și o săgeată, uneltele dedesubt, mai multe deschise odată, starea ținută între sesiuni. Implicit deschise: Transform și Edit. Un grup deschis care nu încape pe înălțime se arată strâns, restul în ⋯. Antetul se trage ca un slot; uneltele din el nu.

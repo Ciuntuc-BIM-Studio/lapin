@@ -4120,6 +4120,12 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .tool-rail .slot.on { background: var(--accent-wash); border-color: var(--accent); box-shadow: none; }
 .tool-rail .slot.empty { border-color: var(--rule-strong); }
 .tool-rail .slot-n { left: 2px; top: -1px; font-size: 8px; }
+.tool-rail .rail-fold { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tool-rail .rail-fold.open { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 2px 0; }
+.tool-rail .rail-fold-body { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
+.tool-rail .fold-head .fold-chevron { position: absolute; right: 2px; bottom: 2px; color: var(--ink-muted); transition: transform .12s ease; transform: rotate(-90deg); }
+.tool-rail .rail-fold.open .fold-head .fold-chevron { transform: none; }
+.tool-rail .fold-head.within { border-color: var(--accent); }
 .tool-rail-handle { flex: none; display: grid; place-items: center; width: 100%; height: 18px; border: 0; border-top: 1px solid var(--rule); background: transparent; color: var(--ink-muted); cursor: pointer; padding: 0; }
 .tool-rail-handle:hover { color: var(--accent); }
 .tool-rail.folded { width: 14px; justify-content: center; padding: 0; background: transparent; border-right: 1px solid var(--rule); }

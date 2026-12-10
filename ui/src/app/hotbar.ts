@@ -152,3 +152,61 @@ export function setSlots(workspace: string, slots: Slots | null): void {
   useHotbars.setState(next, true);
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* kept for this session */ }
 }
+
+/**
+ * A rail's groups fold in place (decision 2460): a group (a pulldown with a list, not a split button) put in a rail is a header
+ * that opens its tools right below it. Open or closed is kept per rail and group; a group never touched takes the default below,
+ * and a list saved before this simply has no state (so the defaults apply).
+ */
+export const RAIL_FOLD_DEFAULT_OPEN: readonly string[] = ['right:modify.railTransform', 'right:modify.railEdit'];
+
+/** The key one group's fold state is kept under. */
+export const foldKey = (side: 'left' | 'right', group: string): string => `${side}:${group}`;
+
+/** Whether a group stands open: the kept state, else the default. */
+export const foldOpen = (state: Record<string, boolean>, side: 'left' | 'right', group: string): boolean => {
+  const k = foldKey(side, group);
+  return typeof state[k] === 'boolean' ? state[k] : RAIL_FOLD_DEFAULT_OPEN.includes(k);
+};
+
+/** What was kept, anything unreadable left out. */
+export function readFold(stored: unknown): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return out;
+  for (const [k, v] of Object.entries(stored as Record<string, unknown>)) if (typeof v === 'boolean') out[k] = v;
+  return out;
+}
+
+const FOLD_KEY = 'lapin.railFold';
+
+function readFoldStored(): unknown {
+  try { const raw = localStorage.getItem(FOLD_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; }
+}
+
+export const useRailFold = create<Record<string, boolean>>(() => readFold(readFoldStored()));
+
+/** Set the fold state of several groups at once (kept in the browser's storage). */
+export function setFold(changes: Record<string, boolean>): void {
+  const next = { ...useRailFold.getState(), ...changes };
+  useRailFold.setState(next, true);
+  try { localStorage.setItem(FOLD_KEY, JSON.stringify(next)); } catch { /* kept for this session */ }
+}
+
+/**
+ * The rail's slots laid out in `room` places (rows). `sizes[i]` is slot i's rows: 1, or 1 + its tools for an open group.
+ * All of them when they fit; else one place is kept for the More button and slots are taken in order while they fit whole.
+ * An open group that does not fit whole is shown folded (its header only, `folded` set) if its header fits, and the list ends there;
+ * a header is never shown without its tools unless folded, and a tool never splits from its header.
+ */
+export function railFit(sizes: readonly number[], room: number): { shown: number; more: boolean; folded: boolean } {
+  const total = sizes.reduce((a, b) => a + b, 0);
+  if (total <= room) return { shown: sizes.length, more: false, folded: false };
+  let left = Math.max(1, room - 1);
+  let shown = 0;
+  for (const n of sizes) {
+    if (n <= left) { shown++; left -= n; continue; }
+    if (n > 1 && left >= 1) return { shown: shown + 1, more: true, folded: true };
+    break;
+  }
+  return { shown: Math.max(1, shown), more: true, folded: false };
+}
