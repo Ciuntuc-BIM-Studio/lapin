@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "Gemt i dette projekt.",
+  "Kept in this project; exchange files carry copies to other projects.": "Gemt i dette projekt; udvekslingsfiler bærer kopier over i andre projekter.",
+  "Rendering is kept on this computer, Precision in this project.": "Gengivelsen gemmes på denne computer, Præcisionen i dette projekt.",
+  "Saved in the project": "Gemt i projektet",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "Gemt på denne computer, for alle projekter, undtagen det, der er markeret „Gemt i projektet“.",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "Sammenkæd DXF…",
   "Link DXF": "Sammenkæd DXF",

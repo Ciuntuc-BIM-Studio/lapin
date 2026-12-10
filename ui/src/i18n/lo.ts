@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "ເກັບໄວ້ໃນໂຄງການນີ້.",
+  "Kept in this project; exchange files carry copies to other projects.": "ເກັບໄວ້ໃນໂຄງການນີ້; ໄຟລ໌ແລກປ່ຽນນຳສຳເນົາໄປຍັງໂຄງການອື່ນ.",
+  "Rendering is kept on this computer, Precision in this project.": "ການສະແດງພາບເກັບໄວ້ໃນຄອມພິວເຕີນີ້, ຄວາມແມ່ນຍຳເກັບໄວ້ໃນໂຄງການນີ້.",
+  "Saved in the project": "ບັນທຶກໃນໂຄງການ",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "ເກັບໄວ້ໃນຄອມພິວເຕີນີ້, ສຳລັບທຸກໂຄງການ, ຍົກເວັ້ນສິ່ງທີ່ໝາຍວ່າ “ບັນທຶກໃນໂຄງການ”.",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "ເຊື່ອມ DXF…",
   "Link DXF": "ເຊື່ອມ DXF",

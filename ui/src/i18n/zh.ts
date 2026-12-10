@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "保存在此项目中。",
+  "Kept in this project; exchange files carry copies to other projects.": "保存在此项目中；交换文件可将副本带到其他项目。",
+  "Rendering is kept on this computer, Precision in this project.": "渲染设置保存在此计算机上，精度保存在此项目中。",
+  "Saved in the project": "保存在项目中",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "保存在此计算机上，适用于所有项目，标有“保存在项目中”的除外。",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "链接 DXF…",
   "Link DXF": "链接 DXF",

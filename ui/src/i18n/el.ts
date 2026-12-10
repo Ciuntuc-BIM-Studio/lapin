@@ -1,6 +1,12 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "Αποθηκεύεται σε αυτό το έργο.",
+  "Kept in this project; exchange files carry copies to other projects.": "Αποθηκεύεται σε αυτό το έργο· τα αρχεία ανταλλαγής μεταφέρουν αντίγραφα σε άλλα έργα.",
+  "Rendering is kept on this computer, Precision in this project.": "Η απεικόνιση αποθηκεύεται σε αυτόν τον υπολογιστή, η Ακρίβεια σε αυτό το έργο.",
+  "Saved in the project": "Αποθηκεύεται στο έργο",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "Αποθηκεύεται σε αυτόν τον υπολογιστή, για όλα τα έργα, εκτός από ό,τι επισημαίνεται «Αποθηκεύεται στο έργο».",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "Σύνδεση DXF…",
   "Link DXF": "Σύνδεση DXF",

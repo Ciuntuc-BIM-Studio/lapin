@@ -4220,3 +4220,6 @@ html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(-
 .status-pop .sq-cur { flex: 0 0 auto; font-size: 11px; color: var(--ink-muted); }
 .status-pop .sq-cur.on { color: var(--accent); font-weight: 600; }
 .status-pop-foot { display: flex; gap: 4px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rule); }
+/* Where an open settings dialog keeps its values (shell/ScopeNote.tsx), under it at the foot of the screen. */
+.scope-note { position: fixed; z-index: 31; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 3px 12px; border-radius: 999px; background: var(--hud); border: 1px solid var(--rule); color: var(--ink-muted); font-size: 11.5px; pointer-events: none; }
+.scope-badge { margin-left: 8px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 10.5px; font-weight: 600; text-transform: none; letter-spacing: 0; vertical-align: middle; }

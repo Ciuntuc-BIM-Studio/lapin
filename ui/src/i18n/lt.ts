@@ -11,6 +11,12 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "Saugoma šiame projekte.",
+  "Kept in this project; exchange files carry copies to other projects.": "Saugoma šiame projekte; mainų failai perkelia kopijas į kitus projektus.",
+  "Rendering is kept on this computer, Precision in this project.": "Atvaizdavimas saugomas šiame kompiuteryje, Tikslumas – šiame projekte.",
+  "Saved in the project": "Saugoma projekte",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "Saugoma šiame kompiuteryje visiems projektams, išskyrus tai, kas pažymėta „Saugoma projekte“.",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "Susieti DXF…",
   "Link DXF": "Susieti DXF",

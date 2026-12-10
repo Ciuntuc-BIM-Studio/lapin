@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "Se guarda en este proyecto.",
+  "Kept in this project; exchange files carry copies to other projects.": "Se guarda en este proyecto; los archivos de intercambio llevan copias a otros proyectos.",
+  "Rendering is kept on this computer, Precision in this project.": "El renderizado se guarda en este equipo, la Precisión en este proyecto.",
+  "Saved in the project": "Guardado en el proyecto",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "Se guarda en este equipo, para todos los proyectos, salvo lo marcado como «Guardado en el proyecto».",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "Vincular DXF…",
   "Link DXF": "Vincular DXF",

@@ -1,6 +1,12 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "Păstrate în acest proiect.",
+  "Kept in this project; exchange files carry copies to other projects.": "Păstrate în acest proiect; fișierele de schimb duc copii în alte proiecte.",
+  "Rendering is kept on this computer, Precision in this project.": "Randarea se păstrează pe acest calculator, Precizia în acest proiect.",
+  "Saved in the project": "Salvat în proiect",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "Păstrate pe acest calculator, pentru toate proiectele, în afară de ce e marcat „Salvat în proiect”.",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "Leagă DXF…",
   "Link DXF": "Leagă DXF",

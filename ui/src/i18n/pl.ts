@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "Zapisane w tym projekcie.",
+  "Kept in this project; exchange files carry copies to other projects.": "Zapisane w tym projekcie; pliki wymiany przenoszą kopie do innych projektów.",
+  "Rendering is kept on this computer, Precision in this project.": "Renderowanie jest zapisane na tym komputerze, Dokładność w tym projekcie.",
+  "Saved in the project": "Zapisane w projekcie",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "Zapisane na tym komputerze, dla wszystkich projektów, poza tym, co oznaczono „Zapisane w projekcie”.",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "Połącz DXF…",
   "Link DXF": "Połącz DXF",

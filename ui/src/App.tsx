@@ -42,6 +42,7 @@ import { toggleQuickWalk } from './app/quickWalk';
 import { SectionIcon } from './icons';
 import { unitLabel, useStandards } from './engine/unitsStore';
 import { openStandards } from './modules/core/standardsTab';
+import { ScopeNote } from './shell/ScopeNote';
 import { isDesktop, projectTitle } from './engine/files';
 import { activate, backgrounds, dialog, findTool, moduleView, modules, overlays, productInfo, statusItems } from './platform/modules';
 import { ProjectBrowser } from './shell/ProjectBrowser';
@@ -601,6 +602,7 @@ function Workspace() {
       <StatusBar />
       <TabDragOverlay />
       {Dialog && <PartBoundary part={`Dialog ${open}`} overlay onClose={() => useUi.setState({ dialog: null })} resetKey={open}><Dialog /></PartBoundary>}
+      <ScopeNote dialog={open} />
       <GuestBar />
       <PresenceReporter />
       <AskBox />

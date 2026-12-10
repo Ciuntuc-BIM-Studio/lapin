@@ -1,6 +1,12 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "เก็บไว้ในโครงการนี้.",
+  "Kept in this project; exchange files carry copies to other projects.": "เก็บไว้ในโครงการนี้; ไฟล์แลกเปลี่ยนนำสำเนาไปยังโครงการอื่น.",
+  "Rendering is kept on this computer, Precision in this project.": "การแสดงผลเก็บไว้ในเครื่องนี้ ความแม่นยำเก็บไว้ในโครงการนี้.",
+  "Saved in the project": "บันทึกในโครงการ",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "เก็บไว้ในเครื่องนี้ สำหรับทุกโครงการ ยกเว้นสิ่งที่ระบุว่า “บันทึกในโครงการ”.",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "ลิงก์ DXF…",
   "Link DXF": "ลิงก์ DXF",

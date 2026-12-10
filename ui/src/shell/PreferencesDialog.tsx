@@ -26,6 +26,7 @@ import { resetDiagramColours, setDiagramColours, useDiagramSettings } from '../v
 import { setLocationShown, setUcs, surveyPoint, ucsOf, useLocation } from '../app/location';
 import { LANGUAGES, setLang, useLang } from '../i18n';
 import { LengthField, NumberField } from './cells';
+import { SAVED_IN_PROJECT } from './settingsScope';
 import { COORD_LABELS, SNAP_LABELS } from './CursorCoords';
 import { formatLength } from '../engine/unitsStore';
 import { startCommand } from '../viewport/cad/session';
@@ -376,7 +377,7 @@ export function PreferencesDialog() {
                 id: c, label: COORD_LABELS[c], disabled: (c === 'survey' && !surveyPoint(loc)) || (c === 'ucs' && !ucs),
               }))} />
               <p className="muted small">Shown in the status line while the cursor is in a plan; a click there chooses too.</p>
-              <h4>The project's points</h4>
+              <h4>The project's points <span className="scope-badge">{SAVED_IN_PROJECT}</span></h4>
               <label className="row small"><input type="checkbox" data-field="prefs-location-shown" checked={!!loc.show} onChange={(e) => void setLocationShown(e.target.checked)} /> Show the internal origin, the base point and the survey point in plans and 3D</label>
               <p className="row small"><button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'location' })}>Location…</button></p>
               <h4>Elevations at points</h4>
@@ -397,7 +398,7 @@ export function PreferencesDialog() {
                 ))}
               </div>
               <p className="row small"><button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'displayQuality' })}>Display quality…</button></p>
-              <h4>Diagram colours</h4>
+              <h4>Diagram colours <span className="scope-badge">{SAVED_IN_PROJECT}</span></h4>
               <p className="muted small">The pastel of each category in the Diagram display (View → Display quality) and in the views drawn as diagrams (View settings → Diagram). Kept in the project, so its sheets print the same colours.</p>
               <div className="pref-colours" data-testid="prefs-diagram">
                 {CATEGORIES.map((c) => (
@@ -449,7 +450,7 @@ export function PreferencesDialog() {
             {page === 'sharing' && <SharingPage />}
           </section>
         </div>
-        <footer className="dialog-foot"><span className="muted small">Kept on this computer, for every project.</span><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <footer className="dialog-foot"><span className="muted small">Kept on this computer, for every project, except what is marked Saved in the project.</span><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
       </div>
     </div>
   );

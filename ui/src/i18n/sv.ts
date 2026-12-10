@@ -1,6 +1,12 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Kept in this project.": "Sparas i det här projektet.",
+  "Kept in this project; exchange files carry copies to other projects.": "Sparas i det här projektet; utbytesfiler för med kopior till andra projekt.",
+  "Rendering is kept on this computer, Precision in this project.": "Återgivningen sparas på den här datorn, Precisionen i det här projektet.",
+  "Saved in the project": "Sparas i projektet",
+  "Kept on this computer, for every project, except what is marked Saved in the project.": "Sparas på den här datorn, för alla projekt, utom det som är markerat ”Sparas i projektet”.",
   // Linked DXFs (File → Link DXF…, forum topic 434, decision 2400).
   "Link DXF…": "Länka DXF…",
   "Link DXF": "Länka DXF",
