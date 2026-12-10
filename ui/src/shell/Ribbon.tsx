@@ -217,7 +217,10 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
   const wrap = (tl: ToolDef, kind: 'large' | 'row', btn: React.ReactNode, key = tl.id) => tl.split
     ? <div className={`tool-split ${kind}`} key={key}>{btn}<SplitArrow tool={tl} /></div>
     : btn;
-  if (icons) return (
+  // The ⚙ sits beside the scrolling band, not over its last button (a flyout or a dropped band has no room for it beside: it stays in the band).
+  const beside = !drop && !flyout;
+  const shell = (band: React.ReactNode) => beside ? <div className="band-shell">{band}{gear}</div> : band;
+  if (icons) return shell(
     <div className={`band icons${drop ? ' drop' : ''}${flyout ? ' flyout' : ''}`} role="toolbar" aria-label={tab.label} data-i18n-ctx={tab.i18nCtx} onWheel={wheelAcross}>
       {tab.groups.map((g, gi) => (
         <div className="group-inline" key={g.label} role="group" aria-label={g.label}>
@@ -232,10 +235,10 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
           })}
         </div>
       ))}
-      {gear}
+      {!beside && gear}
     </div>
   );
-  return (
+  return shell(
     <div className={`band${tight ? ' tight' : ''}`} ref={bandRef} role="toolbar" aria-label={tab.label} data-i18n-ctx={tab.i18nCtx} onWheel={wheelAcross}>
       {tab.groups.map((g) => (
         <div className="group" key={g.label}>
@@ -267,7 +270,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
           <div className="group-label">{g.label}</div>
         </div>
       ))}
-      {gear}
+      {!beside && gear}
       {tip && <RichTooltip tool={tip.tool} shortcut={tip.shortcut} x={tip.x} y={tip.y} />}
     </div>
   );
