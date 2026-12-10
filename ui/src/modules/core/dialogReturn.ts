@@ -38,3 +38,38 @@ export function dropStash(): void {
   if (to && dialog !== to) stash.delete(to);
   useUi.setState({ returnTo: null, materialFocus: null });
 }
+
+/**
+ * A way into Profiles and back (T2, decision 2690): the framed Materials dialog lists the project's profiles in its rail, and
+ * a click there opens Profiles on that profile. Profiles then offers "Back to Materials", which opens Materials on the material
+ * it had, so the one dialog slot does not lose the place.
+ */
+export interface ProfilesTrip { from: 'materials'; profile: string | null; material: string | null }
+let trip: ProfilesTrip | null = null;
+
+/** Opens Profiles on `profile` (or on its first), remembering the material the dialog was on. */
+export function openProfilesFrom(from: ProfilesTrip['from'], profile: string | null, material: string | null): void {
+  trip = { from, profile, material };
+  useUi.setState({ dialog: 'profiles' });
+}
+
+/** The trip that brought Profiles open, once (null when it was opened on its own). */
+export function takeProfilesTrip(): ProfilesTrip | null {
+  const t = trip;
+  trip = null;
+  return t;
+}
+
+let comeBackTo: string | null = null;
+/** The material Materials opens on after Profiles gave it back (once). */
+export function takeMaterialBack(): string | null {
+  const m = comeBackTo;
+  comeBackTo = null;
+  return m;
+}
+
+/** Profiles goes back to the dialog it came from, with the material it had. */
+export function returnFromProfiles(t: ProfilesTrip): void {
+  comeBackTo = t.material;
+  useUi.setState({ dialog: t.from });
+}

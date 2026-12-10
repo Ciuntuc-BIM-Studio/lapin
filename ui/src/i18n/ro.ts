@@ -1,6 +1,11 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
+  "Find a part": "Caută o piesă",
+  "No part matches.": "Nicio piesă nu se potrivește.",
+  "Choose a library part: what it becomes in Lapin, its formulas and why not.": "Alege o piesă de bibliotecă: ce devine în Lapin, formulele ei și de ce nu.",
+  "Kept in": "Păstrat în",
   // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
   "Differs from its type": "Diferă de tipul său",
   "Back to the type’s value": "Înapoi la valoarea tipului",

@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
+  "Find a part": "Find en del",
+  "No part matches.": "Ingen del passer.",
+  "Choose a library part: what it becomes in Lapin, its formulas and why not.": "Vælg en biblioteksdel: hvad den bliver til i Lapin, dens formler og hvorfor ikke.",
+  "Kept in": "Gemt i",
   // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
   "Differs from its type": "Afviger fra sin type",
   "Back to the type’s value": "Tilbage til typens værdi",

@@ -1,6 +1,11 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
+  "Find a part": "Αναζήτηση εξαρτήματος",
+  "No part matches.": "Κανένα εξάρτημα δεν ταιριάζει.",
+  "Choose a library part: what it becomes in Lapin, its formulas and why not.": "Επιλέξτε ένα εξάρτημα βιβλιοθήκης: τι γίνεται στο Lapin, οι τύποι του και γιατί όχι.",
+  "Kept in": "Φυλάσσεται σε",
   // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
   "Differs from its type": "Διαφέρει από τον τύπο του",
   "Back to the type’s value": "Επιστροφή στην τιμή του τύπου",

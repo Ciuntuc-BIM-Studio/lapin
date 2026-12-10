@@ -1,6 +1,11 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
+  "Find a part": "ค้นหาชิ้นส่วน",
+  "No part matches.": "ไม่มีชิ้นส่วนที่ตรงกัน.",
+  "Choose a library part: what it becomes in Lapin, its formulas and why not.": "เลือกชิ้นส่วนจากไลบรารี: จะกลายเป็นอะไรใน Lapin สูตรของมัน และเหตุผลที่ไม่ได้.",
+  "Kept in": "เก็บไว้ใน",
   // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
   "Differs from its type": "แตกต่างจากประเภทของมัน",
   "Back to the type’s value": "กลับไปใช้ค่าของประเภท",

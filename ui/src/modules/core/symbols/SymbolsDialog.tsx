@@ -8,8 +8,11 @@
 
 import { confirmAction } from '../../../shell/prompts';
 import { backdropClose } from '../../../shell/Dialog';
+import { DialogFrame, FrameGroup, FrameRow } from '../../../shell/DialogFrame';
+import { FrameBrowser } from '../../../shell/FrameBrowser';
+import { useDialogFrames } from '../../../shell/dialogFrameState';
 import { useEffect, useMemo, useState } from 'react';
-import { BookMarked, Copy, FileDown, FileUp, FolderInput, MapPin, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { BookMarked, Shapes, Copy, FileDown, FileUp, FolderInput, MapPin, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
 import { query, useSession } from '../../../engine/session';
 import { pickFile, safeFileName, saveFile } from '../../../engine/files';
@@ -50,6 +53,7 @@ type Editing = { kind: 'project'; id: string; name: string; def: SymDef } | { ki
 
 export function SymbolsDialog() {
   const version = useSession((s) => s.version);
+  const frameOn = useDialogFrames((st) => st.newFrame);
   const [list, setList] = useState<SymList>({ items: [], categories: [] });
   const [library, setLibrary] = useState<LibrarySymbol[]>(librarySymbols());
   const [libPreviews, setLibPreviews] = useState<Record<string, SymPreview>>({});
@@ -219,6 +223,73 @@ export function SymbolsDialog() {
     useUi.setState({ dialog: null });
     await placeTool(id);
   };
+
+  if (frameOn) {
+    const label = (r: Row) => (r.origin === 'builtin' ? tr(r.name) : r.name);
+    const actions = (r: Row) => (
+      <div className="row wrap">
+        <button type="button" className="btn primary" onClick={() => void place(r)} data-field="sy-place" title="Place it on a plan, section, elevation or drafting view"><MapPin size={13} />Place on a view</button>
+        {r.origin !== 'builtin' && <button type="button" className="btn" onClick={() => void edit(r)} data-field="sy-edit"><Pencil size={13} />Edit…</button>}
+        {r.origin !== 'builtin' && <button type="button" className="btn" onClick={() => setRenaming(r.name)} data-field="sy-rename"><Pencil size={13} />Rename</button>}
+        <button type="button" className="btn" onClick={() => void duplicate(r)} data-field="sy-duplicate" title={r.origin === 'library' ? "A copy in this computer's library" : 'A copy in this project, to change'}><Copy size={13} />Duplicate</button>
+        {r.origin === 'library' && <button type="button" className="btn" onClick={() => void toProject(r)} data-field="sy-to-project"><FolderInput size={13} />Add to the project</button>}
+        {r.origin !== 'library' && <button type="button" className="btn" onClick={() => void toLibrary(r)} data-field="sy-to-library"><BookMarked size={13} />Save to this computer</button>}
+        <button type="button" className="btn" onClick={() => void exportOne(r)} data-field="sy-export" title="The symbol as a .lapinsymbols file, to import on another computer"><FileDown size={13} />Export…</button>
+        {r.origin !== 'builtin' && <button type="button" className="btn danger" onClick={() => void remove(r)} data-field="sy-delete"><Trash2 size={13} />Delete</button>}
+      </div>
+    );
+    const picture = (p: SymPreview | undefined, k: number) => <div className="tb-preview sy-detail-preview" data-no-i18n dangerouslySetInnerHTML={{ __html: p ? pensToSvg(previewImage(p, k)) : '' }} />;
+    return (
+      <DialogFrame id="symbols" title="Symbols" onClose={close}
+        rail={[{ id: 'symbols', label: 'Symbols', icon: <Shapes size={15} /> }]}
+        browser={() => (
+          <FrameBrowser id="symbols" label="Symbols" items={rows.map((r) => ({ id: keyOf(r), label: label(r), group: GROUPS.find((g) => g.origin === r.origin)?.label, note: r.uses > 0 ? `${r.uses} ${tr('placed')}` : r.category, keywords: r.category }))}
+            selected={selected} onSelect={setSelected} search={search} onSearch={setSearch} searchLabel="Find a symbol" empty="Choose a symbol: place it, edit it, duplicate or export it. Draw your own in the editor, or from drafting with Save as symbol… (right-click)."
+            preview={(k) => <Thumb p={rows.find((r) => keyOf(r) === k)?.preview} />}
+            footer={(
+              <>
+                <div className="row">
+                  <button type="button" className="btn" onClick={() => void (async () => { const n = freeName(tr('Symbol'), taken); if (!(await editSymbolOnBoard({ name: n, def: STARTER }))) setEditing({ kind: 'new', name: n, def: STARTER }); })()} data-field="sy-new" title="A new symbol, opened in the editor"><Plus size={13} />New</button>
+                  <button type="button" className="btn" onClick={() => void importOne()} data-field="sy-import" title="A symbol library's .lapinsymbols file, exported from Lapin on this or another computer"><FileUp size={13} />Import…</button>
+                </div>
+                <select value={into} onChange={(e) => setInto(e.target.value as 'project' | 'library')} data-field="sy-import-where" aria-label="Import into">
+                  <option value="project">into this project</option>
+                  <option value="library">into this computer's library</option>
+                </select>
+                <FirmFolderFiles ext="lapinsymbols" onPick={(f) => importOne(f)}
+                  save={{ disabled: !current, get: async () => { if (!current) { notify('Choose a symbol to save.'); return null; } const p = await packOf(current); return p ? { text: p.text, name: current.name } : null; } }} />
+              </>
+            )} />
+        )}
+        centre={pack ? (
+          <div className="dframe-panel">
+            <h3 className="tpl-title">Symbols the project already has, drawn otherwise</h3>
+            <ImportPreview rows={pack.preview.rows} value={pack.choices} onChange={(choices) => setPack({ ...pack, choices })} header={pack.preview.header} />
+            <div className="row">
+              <button type="button" className="btn primary" onClick={() => void applyPack()} data-field="sy-import-apply">Import</button>
+              <button type="button" className="btn" onClick={() => setPack(null)}>Cancel</button>
+            </div>
+          </div>
+        ) : !current ? <p className="muted small">Choose a symbol: place it, edit it, duplicate or export it. Draw your own in the editor, or from drafting with Save as symbol… (right-click).</p> : (
+          <div className="dframe-panel">
+            <FrameGroup id="symbols.general" title="General" summary={[current.category, current.scale === 'model' ? tr('Model size') : tr('Paper size')]}>
+              <FrameRow label="Name">
+                {renaming != null ? (
+                  <input autoFocus value={renaming} onChange={(e) => setRenaming(e.target.value)} data-field="sy-rename-input" data-no-i18n
+                    onBlur={() => void rename(current, renaming)} onKeyDown={(e) => { if (e.key === 'Enter') void rename(current, renaming); if (e.key === 'Escape') setRenaming(null); }} />
+                ) : <span data-no-i18n>{label(current)}</span>}
+              </FrameRow>
+              <FrameRow label="Kept"><span>{current.origin === 'builtin' ? tr('Built-in') : current.origin === 'project' ? tr('This project') : tr('This computer')}</span></FrameRow>
+              <FrameRow label="Category"><span data-no-i18n>{current.category}</span></FrameRow>
+              <FrameRow label="Size"><span>{current.scale === 'model' ? tr('Model size') : tr('Paper size')}</span></FrameRow>
+              {current.description && <p className="small" data-no-i18n>{current.origin === 'builtin' ? tr(current.description) : current.description}</p>}
+            </FrameGroup>
+            {actions(current)}
+          </div>
+        )}
+        preview={current && !pack ? <div className="dframe-material-preview" data-field="sy-preview">{picture(current.preview, 3)}</div> : undefined}/>
+    );
+  }
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>

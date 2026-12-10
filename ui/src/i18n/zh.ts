@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
+  "Find a part": "查找部件",
+  "No part matches.": "没有匹配的部件。",
+  "Choose a library part: what it becomes in Lapin, its formulas and why not.": "选择一个库部件：它在 Lapin 中变成什么、它的公式以及为什么不能。",
+  "Kept in": "保存在",
   // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
   "Differs from its type": "与其类型不同",
   "Back to the type’s value": "恢复为类型的值",

@@ -7,8 +7,11 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Copy, FileDown, FileUp, Plus, Trash2, X } from 'lucide-react';
+import { BookMarked, Copy, FileDown, FileUp, Grid2x2, Plus, Trash2, X } from 'lucide-react';
 import { Dialog } from '../../shell/Dialog';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow } from '../../shell/DialogFrame';
+import { FrameBrowser } from '../../shell/FrameBrowser';
+import { useDialogFrames } from '../../shell/dialogFrameState';
 import { confirmAction, phrase } from '../../shell/prompts';
 import { notify } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
@@ -53,6 +56,7 @@ export function HatchPatternsDialog() {
   const [filter, setFilter] = useState('');
   const [mine, setMine] = useState(myPatterns);
   const [bump, setBump] = useState(0);
+  const frameOn = useDialogFrames((st) => st.newFrame);
 
   const close = leaveHatchPatterns;
 
@@ -143,6 +147,71 @@ export function HatchPatternsDialog() {
 
   const problem = draft ? draftProblem(draft, taken, fresh ? undefined : def?.name) : null;
   const dirty = !!draft && (fresh || !def || JSON.stringify(draft) !== JSON.stringify(draftOf(def)));
+
+  if (frameOn) {
+    const browser = (rail: string) => {
+      if (rail === 'mine') return <div className="dframe-panel"><MyPatterns mine={mine} onChange={() => { setMine(myPatterns()); refresh(); }} /></div>;
+      return (
+        <FrameBrowser id="hatchPatterns" label="Hatch patterns" items={list.map((p) => ({ id: p.name, label: p.name, group: p.project ? 'This project' : 'Built in', note: p.kind ? KIND_LABEL[p.kind] : undefined }))}
+          selected={fresh ? null : selected} onSelect={choose} search={filter} onSearch={setFilter} searchLabel="Search patterns" empty="None yet: make one, or import a .pat file."
+          preview={(name) => <PatternThumb name={name} />}
+          footer={(
+            <>
+              <button type="button" className="btn compact" data-testid="hp-new" onClick={startNew}><Plus size={13} />New pattern</button>
+              <button type="button" className="btn compact" onClick={() => void importPat()} data-testid="hp-import"><FileUp size={13} />Import .pat</button>
+              <button type="button" className="btn compact" onClick={() => void exportPat()} data-testid="hp-export"><FileDown size={13} />Export .pat</button>
+            </>
+          )} />
+      );
+    };
+    return (
+      <DialogFrame id="hatchPatterns" title="Hatch patterns" onClose={close} className="hatch-patterns-dialog"
+        rail={[{ id: 'patterns', label: 'Hatch patterns', icon: <Grid2x2 size={15} /> }, { id: 'mine', label: 'My patterns', icon: <BookMarked size={15} /> }]} browser={browser}
+        centre={!draft ? <p className="muted small" data-testid={failed ? 'hp-failed' : undefined}>{failed ? 'The pattern could not be read.' : 'Choose a pattern, or make a new one.'}</p> : (
+          <div className="dframe-panel" data-testid="hp-editor">
+            <FrameGroup id="hatchPatterns.general" title="General" summary={[draft.name, draft.units === 'model' ? UNITS_LABEL.model : UNITS_LABEL.paper]}>
+              <FrameRow label="Name"><input aria-label="Pattern name" data-field="hp-name" data-no-i18n value={draft.name} disabled={!editable} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></FrameRow>
+              {fresh && (
+                <FrameRow label="Start from" testId="hp-start-from">
+                  <select aria-label="Start from" data-field="hp-start-from" value={from ?? ''} onChange={(e) => void startFromName(e.target.value)}>
+                    <option value="">Blank: one line at 45°</option>
+                    {list.filter((p) => p.kind === 'lines' || p.kind === 'tile').map((p) => <option key={p.name} value={p.name} data-no-i18n>{p.name}</option>)}
+                  </select>
+                </FrameRow>
+              )}
+              <FrameRow label="Description"><input aria-label="Description" value={draft.description} disabled={!editable} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></FrameRow>
+              <FrameRow label="Units" title={UNITS_HELP[draft.units]}>
+                <select aria-label="Units" data-field="hp-units" value={draft.units} disabled={!editable} onChange={(e) => setDraft({ ...draft, units: e.target.value as HatchUnits })} title={UNITS_HELP[draft.units]}>
+                  <option value="paper" title={UNITS_HELP.paper}>{UNITS_LABEL.paper}</option>
+                  <option value="model" title={UNITS_HELP.model}>{UNITS_LABEL.model}</option>
+                </select>
+              </FrameRow>
+              {!fresh && def && <p className="muted small">{`${KIND_LABEL[def.kind]}${def.project ? '' : ' · '}`}{!def.project && <span>Built in</span>}{def.kind !== 'tile' && <span>{' · '}{phrase('Named in {n} place(s).', { n: def.uses ?? 0 })}</span>}</p>}
+              {fresh && from && <p className="muted small" data-testid="hp-from-note">{phrase('A copy of {name}: change it, then Make pattern.', { name: from })}</p>}
+              {!fresh && def && !def.project && <p className="muted small" data-testid="hp-builtin-note">Built-in patterns are fixed: Duplicate one to make a copy you can change.</p>}
+              {!fresh && def?.project && def.kind === 'lines' && <p className="muted small" data-testid="hp-edit-note">Change its numbers, then Save. Duplicate starts a new pattern from it.</p>}
+              {!fresh && def?.project && <RenameNote was={def.name} name={draft.name} uses={def.uses ?? 0} />}
+            </FrameGroup>
+            {(def?.kind === 'solid' && !fresh) && <p className="muted small">The solid fill has no lines.</p>}
+            {(def?.kind === 'batt' && !fresh) && <p className="muted small">The batt insulation is drawn by Lapin as loops along its band: it has no line families.</p>}
+            {draft.tile && <p className="muted small" data-testid="hp-tile-note">{phrase('A tile pattern drawn in a cell of {w} × {h} mm. Draw it again and Save as hatch pattern to change its lines.', { w: +draft.tile.width.toFixed(3), h: +draft.tile.height.toFixed(3) })}</p>}
+            {!draft.tile && (fresh || (def?.kind !== 'solid' && def?.kind !== 'batt')) && (
+              <FrameGroup id="hatchPatterns.lines" title="Lines" summary={[`${draft.families.length}`]}>
+                <Families draft={draft} editable={editable} onChange={(families) => setDraft({ ...draft, families })} />
+              </FrameGroup>
+            )}
+          </div>
+        )}
+        preview={draft ? <div className="dframe-material-preview"><HatchPreview draft={draft} /></div> : undefined}
+        footer={(
+          <ActionBar status={problem ? <span data-testid="hp-problem">{problem}</span> : undefined}>
+            {!fresh && def && canCopy(def) && <button type="button" className="btn" data-testid="hp-duplicate" title="A new pattern starting from this one" onClick={duplicate}><Copy size={13} />Duplicate</button>}
+            {!fresh && def?.project && <button type="button" className="btn" data-testid="hp-delete" onClick={() => void remove()}><Trash2 size={13} />Delete</button>}
+            {draft && editable && <button type="button" className="btn primary" data-testid="hp-save" disabled={!!problem || !dirty} onClick={() => void save()}>{fresh ? 'Make pattern' : 'Save'}</button>}
+          </ActionBar>
+        )} />
+    );
+  }
 
   return (
     <Dialog title="Hatch patterns" onClose={close} className="wide hatch-patterns-dialog" dataDialog="hatchPatterns" testId="hatch-patterns">
@@ -303,6 +372,35 @@ function DashList({ dashes, editable, onChange }: { dashes: number[]; editable: 
 
 // ------------------------------------------------------------ the live preview
 
+/** A pattern by name, drawn by the engine at its default scale: the rail browser's live preview (T2, decision 2690). */
+function PatternThumb({ name }: { name: string }) {
+  const [segs, setSegs] = useState<number[]>([]);
+  useEffect(() => {
+    let live = true;
+    void query<PatternDef>('hatch.get', { name }).then(async (d) => {
+      if (!d) return;
+      const dr = draftOf(d);
+      const r = await query<{ segments: number[] }>('hatch.preview', previewArgs(dr, dr.units === 'model' ? 50 : 1, SIZE));
+      if (live) setSegs(r?.segments ?? []);
+    });
+    return () => { live = false; };
+  }, [name]);
+  return <HatchSvg segs={segs} />;
+}
+
+const PX = 4;
+function HatchSvg({ segs, px = PX }: { segs: number[]; px?: number }) {
+  return (
+    <svg width={SIZE * px} height={SIZE * px} viewBox={`0 0 ${SIZE * px} ${SIZE * px}`}>
+      <rect x={0.5} y={0.5} width={SIZE * px - 1} height={SIZE * px - 1} fill="var(--paper, #fff)" stroke="var(--ink-muted)" />
+      <path d={Array.from({ length: Math.floor(segs.length / 4) }, (_, i) => {
+        const [ax, ay, bx, by] = segs.slice(i * 4, i * 4 + 4).map((v) => v * px);
+        return ax === bx && ay === by ? `M${ax} ${SIZE * px - ay}h1` : `M${ax} ${SIZE * px - ay}L${bx} ${SIZE * px - by}`;
+      }).join('')} stroke="var(--ink)" strokeWidth={0.8} fill="none" />
+    </svg>
+  );
+}
+
 /** The draft drawn by the engine (`hatch.preview` with the pattern inline), at a scale chosen. */
 function HatchPreview({ draft }: { draft: Draft }) {
   const [scale, setScale] = useState(1);
@@ -316,17 +414,10 @@ function HatchPreview({ draft }: { draft: Draft }) {
     void query<{ segments: number[] }>('hatch.preview', previewArgs(draft, shownScale, SIZE)).then((r) => { if (latest.current === key) setSegs(r?.segments ?? []); });
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = window.setTimeout(ask, 120); return () => window.clearTimeout(t); }, [ask]);
-  const px = 4;
   const note = realSizeNote(draft.units, shownScale);
   return (
     <div className="hp-preview" data-testid="hp-preview">
-      <svg width={SIZE * px} height={SIZE * px} viewBox={`0 0 ${SIZE * px} ${SIZE * px}`}>
-        <rect x={0.5} y={0.5} width={SIZE * px - 1} height={SIZE * px - 1} fill="var(--paper, #fff)" stroke="var(--ink-muted)" />
-        <path d={Array.from({ length: Math.floor(segs.length / 4) }, (_, i) => {
-          const [ax, ay, bx, by] = segs.slice(i * 4, i * 4 + 4).map((v) => v * px);
-          return ax === bx && ay === by ? `M${ax} ${SIZE * px - ay}h1` : `M${ax} ${SIZE * px - ay}L${bx} ${SIZE * px - by}`;
-        }).join('')} stroke="var(--ink)" strokeWidth={0.8} fill="none" />
-      </svg>
+      <HatchSvg segs={segs} />
       <div className="hp-preview-side">
         <label className="row">
           <span className="muted small">{draft.units === 'model' ? 'View scale' : 'Scale (×)'}</span>

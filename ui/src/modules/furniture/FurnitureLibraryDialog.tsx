@@ -8,8 +8,11 @@
 
 import { confirmAction, promptText } from '../../shell/prompts';
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, Download, FileUp, LayoutTemplate, MousePointerClick, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
+import { Armchair, Copy, Download, FileUp, LayoutTemplate, MousePointerClick, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
+import { ActionBar, DialogFrame } from '../../shell/DialogFrame';
+import { FrameBrowser } from '../../shell/FrameBrowser';
+import { useDialogFrames } from '../../shell/dialogFrameState';
 import { engineInBrowser, useSession } from '../../engine/session';
 import { pickFile, pickPath, saveFile, toBase64 } from '../../engine/files';
 import { addFurnitureToTemplate, refreshTemplates, useTemplates } from '../../engine/templates';
@@ -102,6 +105,8 @@ export function FurnitureLibraryDialog() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [tag, setTag] = useState('');
+  const frameOn = useDialogFrames((st) => st.newFrame);
+  const [chosenId, setChosenId] = useState<string | null>(null);
   useEffect(() => { if (connected) { void refreshLibrary(); void refreshTemplates(); } }, [connected]);
   const shown = useMemo(() => filterEntries(entries, { search, category: category || null, tag: tag || null }), [entries, search, category, tag]);
   const tags = useMemo(() => allTags(entries), [entries]);
@@ -121,6 +126,55 @@ export function FurnitureLibraryDialog() {
       await importLibraryChosen(file, 'My furniture');
     } catch (e) { notify(message(e)); }
   };
+  if (frameOn) {
+    const inFilters = filterEntries(entries, { search: '', category: category || null, tag: tag || null });
+    const chosen = entries.find((e) => e.id === chosenId) ?? inFilters[0] ?? null;
+    const thumb = (e: LibraryEntry | undefined, size: number) => (e?.thumbnail ? <img src={e.thumbnail} alt="" width={size} height={size} style={{ objectFit: 'contain' }} /> : <span className="muted small">—</span>);
+    return (
+      <DialogFrame id="furnitureLibrary" title="My furniture" onClose={close}
+        rail={[{ id: 'library', label: 'My furniture', icon: <Armchair size={15} /> }]}
+        browser={() => (
+          <FrameBrowser id="furnitureLibrary" label="My furniture" items={inFilters.map((e) => ({ id: e.id, label: e.name, group: CATEGORY_LABELS[e.category] ?? e.category, note: e.article, keywords: `${e.tags.join(' ')} ${e.article ?? ''}`, swatch: e.thumbnail ? 'center / contain no-repeat url(' + e.thumbnail + ')' : undefined }))}
+            selected={chosen?.id ?? null} onSelect={setChosenId} search={search} onSearch={setSearch} searchLabel="Search" empty={read && !entries.length ? 'Your library is empty. In Furniture types, Save to my library… keeps a type here for every project.' : 'Nothing matches.'}
+            preview={(id) => thumb(entries.find((e) => e.id === id), 120)}
+            filters={(
+              <>
+                <select value={category} data-field="library-category" onChange={(e) => setCategory(e.target.value)}>
+                  <option value="">Every category</option>
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>)}
+                </select>
+                {!!tags.length && (
+                  <select value={tag} data-field="library-tag" onChange={(e) => setTag(e.target.value)}>
+                    <option value="">Every tag</option>
+                    {tags.map((t) => <option key={t} value={t} data-no-i18n>{t}</option>)}
+                  </select>
+                )}
+              </>
+            )}
+            footer={(
+              <FirmFolderFiles ext="lapinlib" onPick={async (f) => { try { await importLibraryChosen({ data: toBase64(f.bytes) }, f.name ?? 'My furniture'); } catch (e) { notify(message(e)); } }}
+                save={{ disabled: !entries.length, choices: [tr('My furniture'), ...entries.map((e) => e.name)], get: async (choice) => {
+                  const one = choice && choice !== tr('My furniture') ? entries.find((e) => e.name === choice) : undefined;
+                  const r = await exportEntries(one ? [one.id] : null);
+                  return r.data ? { text: new TextDecoder().decode(Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0))), name: one?.name ?? 'My furniture' } : null;
+                } }} />
+            )} />
+        )}
+        centre={(
+          <div className="dframe-panel furniture-library" data-testid="furniture-library">
+            {chosen ? <Card key={chosen.id} e={chosen} templates={templates} /> : <p className="muted small">{read && !entries.length ? 'Your library is empty. In Furniture types, Save to my library… keeps a type here for every project.' : 'Nothing matches.'}</p>}
+            <p className="muted small">{engineInBrowser ? 'Kept in this browser. Export it to keep a file, or to take it to the desktop app.' : 'Kept on this computer, in your Lapin folder. Export it to take it to another computer or the browser.'}</p>
+          </div>
+        )}
+        preview={chosen ? <div className="dframe-material-preview" data-testid="furniture-library-preview">{thumb(chosen, 220)}</div> : undefined}
+        footer={(
+          <ActionBar>
+            <button type="button" className="btn small" data-action="library-import" onClick={() => void importIt()}><FileUp size={13} /> Import…</button>
+            <button type="button" className="btn small" disabled={!entries.length} onClick={() => void exportTo(null, 'My furniture')}><Download size={13} /> Export all…</button>
+          </ActionBar>
+        )} />
+    );
+  }
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="My furniture">
       <div className="dialog wide" data-dialog="furniture-library" data-i18n-ctx="furniture">

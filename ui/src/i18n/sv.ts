@@ -1,6 +1,11 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
+  "Find a part": "Sök en del",
+  "No part matches.": "Ingen del matchar.",
+  "Choose a library part: what it becomes in Lapin, its formulas and why not.": "Välj en biblioteksdel: vad den blir i Lapin, dess formler och varför inte.",
+  "Kept in": "Sparad i",
   // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
   "Differs from its type": "Avviker från sin typ",
   "Back to the type’s value": "Tillbaka till typens värde",

@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
+  "Find a part": "Szukaj elementu",
+  "No part matches.": "Żaden element nie pasuje.",
+  "Choose a library part: what it becomes in Lapin, its formulas and why not.": "Wybierz element biblioteki: czym staje się w Lapin, jego wzory i dlaczego nie.",
+  "Kept in": "Przechowywany w",
   // The frame's browser, per-field dot wording and the framed Materials and Profiles dialogs (T2 step 4, decisions 2670-2672).
   "Differs from its type": "Różni się od swojego typu",
   "Back to the type’s value": "Wróć do wartości typu",

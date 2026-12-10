@@ -180,3 +180,7 @@ Portate în spatele aceleiași preferințe (oprită implicit): `StructureTypesDi
 ### T2, a patra treaptă: browserul din bară, Materials și Profiles (deciziile 2670–2672, 10.12.2026)
 
 `FrameBrowser` (`ui/src/shell/FrameBrowser.tsx`, regulile în `frameBrowserState.ts`) e browserul barei din stânga, cu previzualizare vie a elementului de sub cursor; `MaterialsDialog` (Materials, Library, Profiles) și `ProfilesDialog` (Profiles, Library) îl folosesc în spatele preferinței. Punctul „diferă” are cuvintele lui (`differsLabel`, `resetLabel`). Rămas: bibliotecile de hașuri, tipuri de linie, simboluri, părți și mobilier; selectorul plutitor „Pick” comun; balustradele (nu există un dialog de tipuri).
+
+### T2, a cincea treaptă: hașuri, simboluri, piese Archicad, mobilier (deciziile 2690–2692, 10.12.2026)
+
+Portate în cadru, în spatele aceleiași preferințe: `HatchPatternsDialog`, `SymbolsDialog`, `LibraryPartsDialog` (Archicad) și `FurnitureLibraryDialog`, toate cu `FrameBrowser` în bară. Din Materials, bara Profiles duce în Profiles și înapoi (`openProfilesFrom`). Neportate: tipurile de linie (tab, nu dialog), `LibraryChoices` (componentă), Save to my library (formular scurt). Rămas: selectorul plutitor „Pick” comun, balustradele.

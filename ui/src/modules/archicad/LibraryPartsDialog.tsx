@@ -4,9 +4,13 @@
  * types makes them, one undo step. Read without Archicad: Lapin does not run GDL's scripts.
  */
 
-import { X } from 'lucide-react';
+import { useState } from 'react';
+import { Boxes, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { backdropClose } from '../../shell/Dialog';
+import { ActionBar, DialogFrame } from '../../shell/DialogFrame';
+import { FrameBrowser } from '../../shell/FrameBrowser';
+import { useDialogFrames } from '../../shell/dialogFrameState';
 import { t } from '../../i18n';
 import { formulaCount, loadLibraryParts, partOutcome, pickLibraryParts, pickNameMap, setNameMap, useLibraryParts, type PartReport } from './libraryParts';
 
@@ -46,10 +50,44 @@ function Formulas({ part }: { part: PartReport }) {
 export function LibraryPartsDialog() {
   const close = () => useUi.setState({ dialog: null });
   const { report, selected, made, skipped, nameMap } = useLibraryParts();
+  const frameOn = useDialogFrames((st) => st.newFrame);
+  const [search, setSearch] = useState('');
   if (!report) return null;
   const makes = report.parts.filter((p) => p.makes);
   const chosen = report.parts.find((p) => p.name === selected) ?? null;
   const mapName = nameMap ? (nameMap.trimStart().startsWith('{') ? t('your name map') : nameMap.split(/[\\/]/).pop()) : null;
+  if (frameOn) {
+    const outcome = (p: PartReport) => (p.makes ? t(partOutcome(p)) : partOutcome(p));
+    return (
+      <DialogFrame id="archicadParts" title="Archicad library parts" onClose={close}
+        rail={[{ id: 'parts', label: 'Library part', icon: <Boxes size={15} /> }]}
+        browser={() => (
+          <FrameBrowser id="archicadParts" label="Library part" items={report.parts.map((p) => ({ id: p.name, label: p.name, group: p.makes ? t('In Lapin') : undefined, note: outcome(p), swatch: p.preview ? 'center / cover url(' + p.preview + ')' : undefined }))}
+            selected={selected} onSelect={(name) => useLibraryParts.setState({ selected: name })} search={search} onSearch={setSearch} searchLabel="Find a part" empty="No part matches."
+            footer={<p className="small">{t('Library parts that can become Lapin types')}: <span data-no-i18n>{`${makes.length} / ${report.files}`}</span></p>} />
+        )}
+        centre={(
+          <div className="dframe-panel" data-testid="archicad-library-parts">
+            {chosen ? <Formulas part={chosen} /> : <p className="muted small">Choose a library part: what it becomes in Lapin, its formulas and why not.</p>}
+            {made && <p className="small" data-testid="archicad-parts-made">{t('Made')}: <span data-no-i18n>{made.map((m) => m.name).join(', ')}</span></p>}
+            {skipped.map((s) => <p key={s.name} className="small muted" data-no-i18n>{`${s.name}: ${s.why}`}</p>)}
+            <p className="muted small">Read without Archicad. Lapin does not run GDL's scripts: an object's body comes with its elements, received from Archicad or by IFC.</p>
+            <p className="small">
+              {mapName ? <>{t('Name map')}: <span data-no-i18n>{mapName}</span> <button type="button" className="link" onClick={() => void setNameMap(null)}>Forget</button></> : null}
+            </p>
+          </div>
+        )}
+        footer={(
+          <ActionBar>
+            <button type="button" className="btn" onClick={() => void pickLibraryParts(true)} data-action="archicad-parts-add">Add library parts…</button>
+            <button type="button" className="btn" onClick={() => void pickNameMap()} title="A name map of yours (lapin-archicad-name-map), read before Lapin's">Name map…</button>
+            {makes.length > 0 && !made && <button type="button" className="btn primary" data-action="archicad-parts-load" onClick={() => void loadLibraryParts()}>Load into the project's types</button>}
+            <button type="button" className={made ? 'btn primary' : 'btn'} onClick={close}>Close</button>
+          </ActionBar>
+        )} />
+    );
+  }
+
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog archicad-parts-dialog" role="dialog" aria-label="Archicad library parts" data-testid="archicad-library-parts" onClick={(e) => e.stopPropagation()}>

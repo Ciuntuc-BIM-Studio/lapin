@@ -40,7 +40,7 @@ import { MaterialDataTab } from './MaterialDataTab';
 import { exportedFile, MATERIAL_IMPORT } from './materialData';
 import { openImportTable } from './tables/tables';
 import { saveFile } from '../../engine/files';
-import { dropStash, returnToDialog } from './dialogReturn';
+import { dropStash, openProfilesFrom, returnToDialog, takeMaterialBack } from './dialogReturn';
 import { openMaterialStandards } from './materialStandardsOpen';
 import { commitDecimalField } from '../../shell/parseDecimal';
 
@@ -81,7 +81,7 @@ export function MaterialsDialog() {
   const matLight = (id: string) => nodes.get(id)?.props.light as { lumens?: number } | undefined;
   const [list, setList] = useState<Material[]>([]);
   const [hatches, setHatches] = useState<Hatch[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(takeMaterialBack);
   const [mine, setMine] = useState(myPatterns);
   const [newName, setNewName] = useState('');
   const [search, setSearch] = useState('');
@@ -365,10 +365,10 @@ export function MaterialsDialog() {
           footer={<p className="muted small">Ready-made materials with their colour, roughness, metalness and glass. A click adds one to the project; change it as any other.</p>} />;
       }
       if (rail === 'profiles') {
-        return <FrameBrowser id="materialProfiles" label="Profiles" items={profiles.map((p) => ({ id: p.id, label: p.name }))} selected={null} onSelect={() => useUi.setState({ dialog: 'profiles' })}
+        return <FrameBrowser id="materialProfiles" label="Profiles" items={profiles.map((p) => ({ id: p.id, label: p.name }))} selected={null} onSelect={(id) => openProfilesFrom('materials', id, selected)}
           search={search} onSearch={setSearch} searchLabel="Search profiles" empty="No profiles yet."
           preview={(id) => <ProfilePreview shape={profileShape(nodes.get(id))} size={120} />}
-          footer={<button type="button" className="btn" data-action="open-profiles" onClick={() => useUi.setState({ dialog: 'profiles' })}>Profiles…</button>} />;
+          footer={<button type="button" className="btn" data-action="open-profiles" onClick={() => openProfilesFrom('materials', null, selected)}>Profiles…</button>} />;
       }
       return (
         <FrameBrowser id="materials" label="Materials" items={shown.map((x) => ({ id: x.id, label: x.name, swatch: x.color, note: x.inUse ? undefined : 'unused' }))} selected={library ? null : selected}
