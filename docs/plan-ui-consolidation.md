@@ -43,6 +43,18 @@ Din citirea fișierelor din `ui/src/shell`; nu s-a măsurat cât acoperă fiecar
 4. Machetele sunt ale utilizatorilor și arată intenția, nu implementarea. Nicio unealtă nu e construită după ele; fiecare treaptă începe cu o comparație pe machetă, cu autorul în discuție.
 5. Un singur loc de verificat: macheta lui Alex adaugă *Quick Tools* fix (Trim, Measure, Move, Rotate, Copy, Offset, Mirror, Align); Lapin are deja My Tools și un quick tools (`Customize My tools`, „Quick tools" în Preferences din macheta lui ravk). De cercetat în cod ce e acolo azi.
 
+## Decizii luate de utilizator, 10.12.2026
+
+**Ascunderea butoanelor, T1b.** Fiecare tab de sus are un buton de setări (⚙) care deschide lista tuturor uneltelor tabului, grupate ca în panglică, cu o bifă simplă la fiecare: bifată = vizibilă, debifată = ascunsă. Alegeri:
+
+- **O singură listă** pentru toată aplicația (nu pe workspace), salvată ca preferință de utilizator, între sesiuni și între proiecte. Se salvează uneltele *ascunse* (nu cele vizibile), ca uneltele noi dintr-o actualizare să apară implicit. „Reset to default" și un indicator pe ⚙ când ceva e ascuns.
+- **Ascunsul e doar vizual**: o unealtă ascunsă rămâne în Commands…, în linia de comandă cu alias-urile ei, în scurtături și în My Tools. Un grup rămas gol dispare. Un pulldown se poate ascunde întreg sau pe variante.
+- **Fiecare zonă are regula ei, independentă**: panglica (taburile de sus), bara rapidă din stânga și bara generală din dreapta au fiecare propria listă. O unealtă poate fi în bara laterală și absentă din panglică, sau invers, sau în ambele; nicio zonă nu depinde de alta și nicio presetare nu rescrie alegerea utilizatorului într-una din ele. Presetările de interfață rămân punct de pornire, aplicate o dată, apoi alegerile utilizatorului au prioritate.
+- **Ordinea de lucru**: după bara laterală stângă și dreapta (aceeași zonă de cod: panglica, `interface.ts`, preferințe), ca să nu lucreze două sesiuni în aceleași fișiere.
+- **Mai târziu**: export și import al listei, presetări („fără MEP", „doar modelare").
+
+**Bara de comandă și meniurile (în discuție, nehotărât).** Bara de comandă extensibilă pe înălțime, cu istoric: recomandată. Asistentul (doar local, doar desktop, nu rulează comenzi, decizia 171) rămâne panou separat până se decide dacă are voie să propună comenzi. Meniuri pentru ce nu e unealtă (Edit, View, Project, Tools, Help), nu duplicate ale panglicii, odată cu T3.
+
 ## Principii
 
 - **Extindem, nu stricăm** (regula user-extensibility): ce are azi utilizatorul rămâne la locul lui până când noul loc e gata și arătat; nimic mutat fără un pas de tranziție (o notă la locul vechi: „s-a mutat în …").
