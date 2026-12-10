@@ -23,7 +23,7 @@ import { alongShift, anchorFor, shiftedAlong } from '../../platform/anchor';
 import { AnchorPicker } from '../../shell/AnchorPicker';
 import { fillFlips, fillGhost, flipFillHand, useFillHand, type PanelLike } from './fillPlacing';
 import { activate, useToolTick } from '../../platform/modules';
-import { pulldownTool } from '../../shell/pulldown';
+import { pulldownTool, splitTool } from '../../shell/pulldown';
 import { gateGroup } from './gates/tools';
 import { GateSection } from './gates/GateSection';
 import { CLASS as GATE_CLASS, TYPE_CLASS as GATE_TYPE, gateGrips, overallOf, useGateTypesDialog } from './gates/gates';
@@ -986,10 +986,12 @@ const slabTypes: ToolDef = { id: 'architecture.slabTypes', label: 'Floor types',
 const buildingElementTypes: ToolDef = pulldownTool('architecture.buildingElementTypes', 'Building element types', Layers3, [
   wallTypes, closuresTool, slabTypes, joineryTypes, joineryStyles, curtainTypes, curtainSystemTypes, sunshadeTypes, windowSillSchedule, stairTypes, ceilingTypes, skirtingTypes,
 ]);
-/** Secondary wall tools dropdown (forum topic 296: selecting an item makes it the active tool). */
-const wallSecondaryTools: ToolDef = pulldownTool('architecture.wallTools', 'Wall from solids', wallFromSolids.icon, [
-  wallFromSolids, curvedWall,
-]);
+/**
+ * Wall and Roof as split buttons (forum topic 439, decision 2421): the button presses the tool it shows (Wall, or the variant
+ * picked last, forum topic 296), the arrow opens the variants. The tools keep their ids, letters and places in Commands… and My tools.
+ */
+const wallTools: ToolDef = splitTool('architecture.wallTools', [wall, curvedWall, wallFromSolids]);
+const roofTools: ToolDef = splitTool('architecture.roofTools', [roof, roofConfigurator]);
 /** Fillet & Chamfer dropdown (forum topic 296: selecting an item makes it the active tool). */
 const filletChamferTools: ToolDef = pulldownTool('architecture.filletChamfer', 'Fillet', filletTool.icon, [
   filletTool, chamferTool,
@@ -1019,7 +1021,7 @@ const architecture: LapinModule = {
   tabs: [{
     id: 'architecture', label: 'Architecture', order: 20, include: ['modify', 'groups', 'joins'],
     groups: [
-      { label: 'Build', tools: [wall, opening, slab, roof], small: [wallSecondaryTools, curtainTools, roofConfigurator, downpipe, railing] },
+      { label: 'Build', tools: [wallTools, opening, slab, roofTools], small: [curtainTools, downpipe, railing] },
       { label: 'Types', tools: [buildingElementTypes] },
       // Sunshades (report #56): on a window, along a facade; their schedule.
       { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeScheduleTools] },

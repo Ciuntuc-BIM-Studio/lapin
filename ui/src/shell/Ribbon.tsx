@@ -26,6 +26,7 @@ import { MY_TAB } from '../app/myTools';
 import { placeOf, useRibbonDock } from '../app/ribbonDock';
 import { MyToolsBand, toolDragProps, toolMenu } from './MyToolsBand';
 import { pressTool, shownPulldownTool, usePulldownActive } from './pulldown';
+import { SplitArrow } from './SplitArrow';
 import { bindingText, hint, useBindings } from '../app/commands';
 import { recordToolClick } from '../app/microTips';
 import { IDLE, nextTips, type TipEvent, type TipState } from './altTap';
@@ -166,7 +167,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
   const tab = { ...all, groups: all.groups.filter((g) => g.shown?.() ?? true) };
   const press = (tl: ToolDef, el?: HTMLElement) => {
     pressTool(tl, el);
-    if (!tl.items?.length) {
+    if (!tl.items?.length || tl.split) {
       // A shortcut tip after the third click (a Flow extra, Preferences → General; off by default).
       if (usePrefs.getState().microTips) recordToolClick(tl.id, tl.label, bindingText(tl.id).split(', ')[0] || tl.shortcut);
       onPicked?.();
@@ -188,7 +189,11 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
   const on = (tl: ToolDef) => tool === tl.id || !!tl.items?.some((x) => x.id === tool);
   // A pulldown shows the tool of its list that is on, else the one picked from it last (its click still opens the list).
   const shownOf = (tl: ToolDef): ToolDef => (tl.items?.length ? shownPulldownTool(tl, tool, pulldownLast) : tl);
-  const mark = (tl: ToolDef, size: number) => (tl.items?.length ? <ChevronDown className="pulldown-mark" size={size} strokeWidth={2} aria-hidden /> : null);
+  const mark = (tl: ToolDef, size: number) => (tl.items?.length && !tl.split ? <ChevronDown className="pulldown-mark" size={size} strokeWidth={2} aria-hidden /> : null);
+  // A split button: its main button and its arrow, side by side (icons, small) or one over the other (large).
+  const wrap = (tl: ToolDef, kind: 'large' | 'row', btn: React.ReactNode, key = tl.id) => tl.split
+    ? <div className={`tool-split ${kind}`} key={key}>{btn}<SplitArrow tool={tl} /></div>
+    : btn;
   if (icons) return (
     <div className={`band icons${drop ? ' drop' : ''}${flyout ? ' flyout' : ''}`} role="toolbar" aria-label={tab.label} data-i18n-ctx={tab.i18nCtx} onWheel={wheelAcross}>
       {tab.groups.map((g, gi) => (
@@ -196,11 +201,11 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
           {flyout ? <span className="group-flyout-label">{g.label}</span> : gi > 0 && <span className="group-rule" aria-hidden />}
           {[...g.tools, ...(g.small ?? [])].map((tl) => {
             const shown = shownOf(tl);
-            return (
+            return wrap(tl, 'row', (
               <button type="button" key={tl.id} className={`tool icon-only${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(shown.id, shown.label, g.label)} aria-label={shown.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
                 <shown.icon size={18} strokeWidth={1.5} />{mark(tl, 9)}
               </button>
-            );
+            ));
           })}
         </div>
       ))}
@@ -214,23 +219,23 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
             {g.tools.map((tl) => {
               const keys = bindingText(tl.id);
               const shown = shownOf(tl);
-              return (
+              return wrap(tl, 'large', (
                 <button type="button" key={tl.id} className={`tool${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} {...tipProps(tl, keys ? keys.split(', ')[0] : undefined)} title={hint(shown.id, shown.label)} data-pulldown={tl.items?.length ? tl.id : undefined}>
                   <shown.icon size={22} strokeWidth={1.5} />
                   <span>{shown.label}{mark(tl, 10)}</span>
                   {keys && <kbd className="tool-key" data-no-i18n>{keys.split(', ')[0]}</kbd>}
                 </button>
-              );
+              ));
             })}
             {g.small && g.small.length > 0 && (
               <div className="small-tools">
                 {g.small.map((tl) => {
                   const shown = shownOf(tl);
-                  return (
+                  return wrap(tl, 'row', (
                     <button type="button" key={tl.id} className={`tool small${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(shown.id, shown.label)} aria-label={shown.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
-                      <shown.icon size={14} strokeWidth={1.6} /><span>{shown.label}</span>{tl.items?.length ? <ChevronDown size={10} strokeWidth={2} aria-hidden /> : null}
+                      <shown.icon size={14} strokeWidth={1.6} /><span>{shown.label}</span>{tl.items?.length && !tl.split ? <ChevronDown size={10} strokeWidth={2} aria-hidden /> : null}
                     </button>
-                  );
+                  ));
                 })}
               </div>
             )}

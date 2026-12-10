@@ -8,6 +8,7 @@ import { createElement } from 'react';
 import { create } from 'zustand';
 import type { ToolDef } from '../platform/module';
 import { activate } from '../platform/modules';
+import { useUi } from '../app/store';
 import { openContextMenu } from './ContextMenu';
 
 let pointer = { x: 240, y: 120 };
@@ -22,7 +23,12 @@ export function shownPulldownTool(tl: ToolDef, activeToolId: string | null, last
   const active = activeToolId ? tl.items.find((x) => x.id === activeToolId) : undefined;
   if (active) return active;
   const last = lastById[tl.id] ? tl.items.find((x) => x.id === lastById[tl.id]) : undefined;
-  return last ?? tl;
+  return last ?? (tl.split ? tl.items[0] : tl);
+}
+
+/** The tool a split button presses now: the one on, else the one picked last, else the first of its list. */
+export function pressShown(tl: ToolDef): void {
+  activate(shownPulldownTool(tl, useUi.getState().tool, usePulldownActive.getState()));
 }
 
 /** A pulldown's list opened at a point of the window (by default where the pointer last went down). */
@@ -39,6 +45,7 @@ export function openPulldown(tl: ToolDef, at = pointer): void {
 
 /** A tool's button pressed: a pulldown opens its list under the button, any other tool is pressed. */
 export function pressTool(tl: ToolDef, button?: HTMLElement | null): void {
+  if (tl.items?.length && tl.split) { pressShown(tl); return; }
   if (tl.items?.length) {
     const r = button?.getBoundingClientRect();
     openPulldown(tl, r ? { x: r.left, y: r.bottom + 2 } : undefined);
@@ -47,11 +54,26 @@ export function pressTool(tl: ToolDef, button?: HTMLElement | null): void {
   activate(tl);
 }
 
+/** A split button's arrow pressed: the list opens under the button. */
+export function openPulldownAt(tl: ToolDef, button: HTMLElement): void {
+  const r = button.getBoundingClientRect();
+  openPulldown(tl, { x: r.left, y: r.bottom + 2 });
+}
+
 /**
  * A module's pulldown (audit S14: a crowded tab's tools gathered under fewer buttons): a button of its own id whose list is
  * `items`, each still the tool it was (its id, letters, place in My tools and Commands…: platform/modules.ts `allTools`).
  */
 export function pulldownTool(id: string, label: string, icon: ToolDef['icon'], items: readonly ToolDef[]): ToolDef {
   const t: ToolDef = { id, label, icon, items, run: () => openPulldown(t) };
+  return t;
+}
+
+/**
+ * A split button (forum topic 439): the first of `items` is its main tool, a click presses the tool it shows, its arrow opens
+ * the list. Pressed from Commands… or a quick slot it presses the shown tool too (never a list at a stale place).
+ */
+export function splitTool(id: string, items: readonly ToolDef[]): ToolDef {
+  const t: ToolDef = { id, label: items[0].label, icon: items[0].icon, items, split: true, run: () => pressShown(t) };
   return t;
 }

@@ -4097,3 +4097,13 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .inplace-symbols { position: relative; display: inline-flex; }
 .inplace-symbols-grid { position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; display: grid; grid-template-columns: repeat(8, 26px); gap: 1px; padding: 3px; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
 .inplace-text-body ul, .inplace-text-body ol { padding-left: 1.436em; }
+
+/* A split button (forum topic 439, decision 2421): the main button presses the tool shown, the arrow beside or under it opens the list. */
+.tool-split { display: flex; }
+.tool-split.large { flex-direction: column; align-items: stretch; }
+.tool-split.large > .tool { flex: 1; }
+.tool-split.row { flex-direction: row; align-items: stretch; }
+.tool-split-arrow { display: flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 3px; background: none; color: inherit; cursor: pointer; padding: 0; }
+.tool-split.large > .tool-split-arrow { height: 12px; }
+.tool-split.row > .tool-split-arrow { width: 12px; }
+.tool-split-arrow:hover { background: var(--wash); }

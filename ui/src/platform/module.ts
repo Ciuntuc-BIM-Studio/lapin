@@ -128,6 +128,11 @@ export interface ToolDef {
    * should open the same list.
    */
   items?: readonly ToolDef[];
+  /**
+   * With `items`: a split button (forum topic 439, decision 2421). Its button presses the tool it shows (the first of `items`,
+   * or the one picked or on last), and a small arrow beside it opens the list. Without it a pulldown's button opens the list.
+   */
+  split?: boolean;
   /** A button that works only for some selections (Create similar): false greys it out; asked as the selection changes. */
   enabled?: () => boolean;
   /** The mode the tool is in now (a chain tool's Line or Arc): its gesture follows it, so a change starts the gesture over. */

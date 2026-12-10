@@ -25,6 +25,7 @@ import { useFlip } from './flip';
 import { useInterface } from '../app/interface';
 import { addToFloatingBar, barOf, removeFromFloatingBar, useRibbonDock } from '../app/ribbonDock';
 import { pressTool } from './pulldown';
+import { SplitArrow } from './SplitArrow';
 
 /** The group a tool added by a menu goes to: the one last added to, else the last. */
 let lastGroup: string | null = null;
@@ -129,7 +130,7 @@ export function MyToolsBand({ icons, drop, onPicked }: { icons: boolean; drop?: 
   }, [focus, stored]);
 
   // A pulldown (a script's menu, decision 528) opens its list under its button; the band stays open while one is chosen.
-  const press = (tl: ToolDef, el: HTMLElement) => { pressTool(tl, el); if (!tl.items?.length) onPicked?.(); };
+  const press = (tl: ToolDef, el: HTMLElement) => { pressTool(tl, el); if (!tl.items?.length || tl.split) onPicked?.(); };
   const clear = () => { setOver(null); setDragged(null); };
 
   // Dragging over: a tool lands before or after the one under the cursor; a group among the groups.
@@ -232,21 +233,25 @@ export function MyToolsBand({ icons, drop, onPicked }: { icons: boolean; drop?: 
       onDragOver: (e: DragEvent) => overItem(e, g, i, small), onDrop: dropped,
       ...toolDragProps(it.tool, true),
     };
+    const isOn = tool === tl.id || !!tl.items?.some((x) => x.id === tool);
+    const inner = () => {
     if (icons) return (
-      <button key={it.tool} {...common} className={`tool icon-only${tool === tl.id ? ' on' : ''}${mark(g, i)}`} title={titleOf(tl, g.label)} aria-label={tl.label}>
-        <tl.icon size={18} strokeWidth={1.5} />{tl.items?.length ? <ChevronDown className="pulldown-mark" size={9} strokeWidth={2} aria-hidden /> : null}
+      <button key={it.tool} {...common} className={`tool icon-only${isOn ? ' on' : ''}${mark(g, i)}`} title={titleOf(tl, g.label)} aria-label={tl.label}>
+        <tl.icon size={18} strokeWidth={1.5} />{tl.items?.length && !tl.split ? <ChevronDown className="pulldown-mark" size={9} strokeWidth={2} aria-hidden /> : null}
       </button>
     );
     return small ? (
-      <button key={it.tool} {...common} className={`tool small${tool === tl.id ? ' on' : ''}${mark(g, i)}`} title={titleOf(tl)}>
-        <tl.icon size={14} strokeWidth={1.6} /><span>{tl.label}</span>{tl.items?.length ? <ChevronDown size={10} strokeWidth={2} aria-hidden /> : null}
+      <button key={it.tool} {...common} className={`tool small${isOn ? ' on' : ''}${mark(g, i)}`} title={titleOf(tl)}>
+        <tl.icon size={14} strokeWidth={1.6} /><span>{tl.label}</span>{tl.items?.length && !tl.split ? <ChevronDown size={10} strokeWidth={2} aria-hidden /> : null}
       </button>
     ) : (
-      <button key={it.tool} {...common} className={`tool${tool === tl.id ? ' on' : ''}${mark(g, i)}`} title={titleOf(tl)}>
-        <tl.icon size={22} strokeWidth={1.5} /><span>{tl.label}{tl.items?.length ? <ChevronDown className="pulldown-mark" size={10} strokeWidth={2} aria-hidden /> : null}</span>
+      <button key={it.tool} {...common} className={`tool${isOn ? ' on' : ''}${mark(g, i)}`} title={titleOf(tl)}>
+        <tl.icon size={22} strokeWidth={1.5} /><span>{tl.label}{tl.items?.length && !tl.split ? <ChevronDown className="pulldown-mark" size={10} strokeWidth={2} aria-hidden /> : null}</span>
         {keys && <kbd className="tool-key" data-no-i18n>{keys.split(', ')[0]}</kbd>}
       </button>
     );
+    };
+    return tl.split ? <div className={`tool-split ${icons || small ? 'row' : 'large'}`} key={it.tool}>{inner()}<SplitArrow tool={tl} /></div> : inner();
   };
 
   const empty = isEmpty(tab);
