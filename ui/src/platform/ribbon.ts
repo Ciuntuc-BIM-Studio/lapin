@@ -6,20 +6,35 @@
  */
 
 import type { LapinModule, RibbonGroupDef, RibbonTabDef, ToolDef } from './module';
+import { moduleDiscipline, type Discipline } from './discipline';
+
+/** The shared groups every tab may include that belong to no discipline; any other shared group (Joins) takes the discipline of the tab it is in. */
+const GENERAL_SHARED = ['modify', 'groups'];
 
 export function mergeTabs(modules: readonly LapinModule[], orders: Record<string, number> = {}): RibbonTabDef[] {
   const shared: Record<string, RibbonGroupDef> = {};
   for (const m of modules) Object.assign(shared, m.sharedGroups ?? {});
   const byId = new Map<string, RibbonTabDef>();
+  // How many groups each module's discipline has in a tab (and none: a general module's): the most is the tab's discipline.
+  const votes = new Map<string, Map<Discipline | null, number>>();
   for (const m of modules) for (const t of m.tabs ?? []) {
+    const d = moduleDiscipline(m.id);
+    const v = votes.get(t.id) ?? votes.set(t.id, new Map()).get(t.id)!;
+    v.set(d, (v.get(d) ?? 0) + t.groups.length);
+  }
+  const tabDiscipline = (id: string): Discipline | null => [...(votes.get(id) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  for (const m of modules) for (const t of m.tabs ?? []) {
+    const td = tabDiscipline(t.id);
+    const d = td ? (moduleDiscipline(m.id) ?? td) : null;
+    const groups = d ? t.groups.map((g) => ({ ...g, discipline: g.discipline ?? d })) : t.groups;
     const had = byId.get(t.id);
-    if (!had) { byId.set(t.id, { ...t, groups: [...t.groups], include: [...(t.include ?? [])] }); continue; }
-    had.groups.push(...t.groups);
+    if (!had) { byId.set(t.id, { ...t, groups: [...groups], include: [...(t.include ?? [])] }); continue; }
+    had.groups.push(...groups);
     had.order = Math.min(had.order, t.order);
     for (const i of t.include ?? []) if (!had.include!.includes(i)) had.include!.push(i);
   }
   return [...byId.values()]
-    .map((t) => ({ ...t, order: orders[t.id] ?? t.order, groups: withShared(placed(t.groups), (t.include ?? []).map((i) => shared[i]).filter((g): g is RibbonGroupDef => !!g)) }))
+    .map((t) => ({ ...t, order: orders[t.id] ?? t.order, groups: withShared(placed(t.groups), (t.include ?? []).filter((i) => shared[i]).map((i) => (GENERAL_SHARED.includes(i) ? shared[i] : { ...shared[i], discipline: tabDiscipline(t.id) ?? undefined }))) }))
     .sort((a, b) => a.order - b.order);
 }
 

@@ -15,9 +15,9 @@ export const DISCIPLINES: readonly Discipline[] = ['architecture', 'structure', 
 
 /** The discipline of a whole module (null: a general tool, or a module unknown here). */
 const OF_MODULE: Record<string, Discipline> = {
-  architecture: 'architecture', roofpanels: 'architecture', furniture: 'architecture', earth: 'architecture',
+  architecture: 'architecture', roofpanels: 'architecture', furniture: 'architecture', earth: 'architecture', transport: 'architecture',
   structure: 'structure', steel: 'structure', wood: 'structure', rebar: 'structure', analysis: 'structure',
-  civil: 'civil', sitework: 'civil', garden: 'civil', transport: 'civil',
+  civil: 'civil', sitework: 'civil', garden: 'civil',
 };
 
 /** What a MEP tool speaks of, by the words of its id and name; none of them: the module's generic MEP, drawn as mechanical. */
@@ -26,6 +26,16 @@ const MEP_WORDS: readonly [Discipline, RegExp][] = [
   ['electrical', /electr|cable|circuit|outlet|socket|switch|light|lamp|panel|consumer|fire ?alarm|detector|smoke|sounder|alarm|conduit|tray|data|telecom/i],
   ['mechanical', /duct|air|fan|diffuser|grille|vent|hvac|heat|boiler|radiator|manifold|cool|chiller|damper|ahu/i],
 ];
+
+/** The discipline of a whole module (null: a general one, MEP too: its tools say theirs). */
+export const moduleDiscipline = (moduleId: string): Discipline | null => OF_MODULE[moduleId] ?? null;
+
+/**
+ * The icon of a tool as a ribbon group shows it: a tool of a general module (core's Mitre, Butt and Swap in Architecture's Joins) takes
+ * the discipline of the group it sits in, so a group is one colour; a tool with a discipline already keeps it. The tool itself is not
+ * touched (it is shared by the tabs that offer it, and a group on Structure is Structure's, on Architecture Architecture's).
+ */
+export const iconInGroup = (icon: Icon, d: Discipline | null | undefined): Icon => (d && !own.has(icon) ? disciplineIcon(icon, d) : icon);
 
 /** The discipline a tool of this module has: its own `discipline`, else by its module (and for MEP, by its service); null for a general tool. */
 export function disciplineOf(moduleId: string, tool: Pick<ToolDef, 'id' | 'label' | 'discipline'>): Discipline | null {

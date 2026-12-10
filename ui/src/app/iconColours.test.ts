@@ -50,4 +50,12 @@ describe('icon colours', () => {
       expect(new Set(DISCIPLINES.map((d) => t[d])).size).toBe(DISCIPLINES.length);
     });
   }
+  it('no tint is taken for the general tools\' accent on the warm themes (civil was a brown that read as the accent: the Site tab looked untinted)', () => {
+    const dist = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
+    const accents: Record<string, string> = { paper: '#b5532d', graphite: '#e07a4f' };
+    for (const palette of ['default', 'safe']) for (const theme of ['paper', 'graphite']) {
+      const t = tints(theme, palette);
+      for (const d of DISCIPLINES) expect(dist(t[d], accents[theme]), `${palette} ${theme} ${d}`).toBeGreaterThan(60);
+    }
+  });
 });

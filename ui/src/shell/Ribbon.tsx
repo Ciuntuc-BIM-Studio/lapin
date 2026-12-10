@@ -31,7 +31,8 @@ import { SplitArrow } from './SplitArrow';
 import { bindingText, hint, useBindings } from '../app/commands';
 import { recordToolClick } from '../app/microTips';
 import { IDLE, nextTips, type TipEvent, type TipState } from './altTap';
-import type { FileAction, RibbonTabDef, ToolDef } from '../platform/module';
+import type { FileAction, RibbonGroupDef, RibbonTabDef, ToolDef } from '../platform/module';
+import { iconInGroup } from '../platform/discipline';
 
 /**
  * A band wider than the window scrolls across with the mouse wheel too, not only by its scrollbar (a tester's wish, #89): the
@@ -164,6 +165,12 @@ function ToolsGear({ tab, count, onOpen }: { tab: RibbonTabDef; count: number; o
   );
 }
 
+/** A tool's icon as its group shows it (a general tool in a discipline's group takes the group's discipline for Icon colours). */
+function GroupIcon({ tool, group, ...p }: { tool: ToolDef; group: RibbonGroupDef; size: number; strokeWidth: number }) {
+  const I = iconInGroup(tool.icon, group.discipline);
+  return <I {...p} />;
+}
+
 /** The band of the tab: large tools with their names and keys, or icons only. */
 export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonTabDef; icons: boolean; onPicked?: () => void; drop?: boolean; flyout?: boolean }) {
   const tool = useUi((s) => s.tool);
@@ -219,7 +226,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
             const shown = shownOf(tl);
             return wrap(tl, 'row', (
               <button type="button" key={tl.id} className={`tool icon-only${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(shown.id, shown.label, g.label)} aria-label={shown.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
-                <shown.icon size={18} strokeWidth={1.5} />{mark(tl, 9)}
+                <GroupIcon tool={shown} group={g} size={18} strokeWidth={1.5} />{mark(tl, 9)}
               </button>
             ));
           })}
@@ -238,7 +245,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
               const shown = shownOf(tl);
               return wrap(tl, 'large', (
                 <button type="button" key={tl.id} className={`tool${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} {...tipProps(tl, keys ? keys.split(', ')[0] : undefined)} title={hint(shown.id, shown.label)} data-pulldown={tl.items?.length ? tl.id : undefined}>
-                  <shown.icon size={22} strokeWidth={1.5} />
+                  <GroupIcon tool={shown} group={g} size={22} strokeWidth={1.5} />
                   <span>{shown.label}{mark(tl, 10)}</span>
                   {keys && <kbd className="tool-key" data-no-i18n>{keys.split(', ')[0]}</kbd>}
                 </button>
@@ -250,7 +257,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
                   const shown = shownOf(tl);
                   return wrap(tl, 'row', (
                     <button type="button" key={tl.id} className={`tool small${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(shown.id, shown.label)} aria-label={shown.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
-                      <shown.icon size={14} strokeWidth={1.6} /><span>{shown.label}</span>{tl.items?.length && !tl.split ? <ChevronDown size={10} strokeWidth={2} aria-hidden /> : null}
+                      <GroupIcon tool={shown} group={g} size={14} strokeWidth={1.6} /><span>{shown.label}</span>{tl.items?.length && !tl.split ? <ChevronDown size={10} strokeWidth={2} aria-hidden /> : null}
                     </button>
                   ));
                 })}

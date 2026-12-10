@@ -243,16 +243,16 @@ Click an icon on a folded panel's rail to open the panel over the view without u
 
 **Suggest tools.** In **View → Interface… → Suggest tools**, tick **On the floating toolbar** and the bar adds a second row of tools you usually press next: after the kind of element selected (Move, Copy… with a wall selected) and after the last tool (Door after Wall), most used first. At the start, with something selected, it offers Move, Copy and Rotate. Tick **Near the cursor when something is selected** and a small bar of them also opens by the cursor when you select, and folds by itself. Right-click a suggestion to pin it to the bar. What it learns is counted on this computer only (nothing is sent) and **Forget what it learned** clears it. Both are off by default.
 
-**Icon colours.** In **View → Interface… → Icon colours**, **By discipline** tints the stroke of the icons of a discipline's tools: in the ribbon (every mode), My tools, the side rails, the floating bar and the command palette. It is off by default, so nothing changes until you choose it. Only the stroke is tinted, never a background, the shapes stay what tells one icon from another, and the general tools (drafting, annotation, view, modify, Studio, planning, cost) keep their usual colour, so a colour always means a discipline. A tool's discipline comes from the module that owns it; in MEP, from the service its name speaks of (ducts and fans mechanical, outlets and lights electrical, pipes and fixtures plumbing). Modules added from elsewhere have none. A second choice picks the palette: the default, or one chosen to stay apart for people who see colour differently. Every tint is at least 3:1 against the panel in each theme (7:1 in the high contrast theme).
+**Icon colours.** In **View → Interface… → Icon colours**, **By discipline** tints the stroke of the icons of a discipline's tools: in the ribbon (every mode), My tools, the side rails, the floating bar and the command palette. It is off by default, so nothing changes until you choose it. Only the stroke is tinted, never a background, the shapes stay what tells one icon from another, and the general tools (drafting, annotation, view, modify, Studio, planning, cost) keep their usual colour, so a colour always means a discipline. A tool's discipline comes from the module that owns it, and a general tool that sits in a discipline's group (Mitre, Butt and Swap in Architecture's Joins) takes the group's, so a group is one colour; the Modify and Group groups, and the Manage, View, Annotate and Draft tabs, stay as they are. In MEP, from the service its name speaks of (ducts and fans mechanical, outlets and lights electrical, pipes and fixtures plumbing). Modules added from elsewhere have none. A second choice picks the palette: the default, or one chosen to stay apart for people who see colour differently. Every tint is at least 3:1 against the panel in each theme (7:1 in the high contrast theme).
 
 | Discipline | Light themes | Graphite | Colour-blind safe (light) |
 |---|---|---|---|
 | Architecture | blue `#2a63b0` | `#6fa3e8` | blue `#0060a8` |
 | Structure | slate `#4f5864` | `#aab3bf` | grey `#505050` |
 | Mechanical | green `#2c7d3f` | `#6cc47f` | green `#007a5a` |
-| Electrical | amber `#9a6200` | `#e0a63a` | amber `#8f5a00` |
+| Electrical | olive-gold `#8a6d00` | `#e8c040` | olive `#7a6a00` |
 | Plumbing | teal `#0a7690` | `#4cc3dc` | purple `#a8467f` |
-| Civil and site | brown `#8a4f22` | `#c9915f` | orange `#b3470b` |
+| Civil and site | violet `#7a3fb0` | `#b690f0` | violet `#7a45c8` |
 
 ![The ribbon as a strip at the left, a tab open as a flyout](shots/ribbon-rail.webp)
 

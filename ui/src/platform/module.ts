@@ -226,6 +226,12 @@ export interface RibbonGroupDef {
   after?: string;
   /** Shown only while this holds (the scripting module's Developer group: Preferences → Developer extras on). The ribbon draws again when a preference changes. */
   shown?: () => boolean;
+  /**
+   * Worked out when the tabs are merged (platform/ribbon.ts), never set by a module: the discipline whose module owns the group, or
+   * of the tab for a general module's group in a discipline's tab. Its general tools are tinted by it (Icon colours); the Modify and
+   * Group groups, and the tabs that are not a discipline's (Manage, View, Annotate, Draft), have none.
+   */
+  discipline?: 'architecture' | 'structure' | 'mechanical' | 'electrical' | 'plumbing' | 'civil';
 }
 
 export interface RibbonTabDef {

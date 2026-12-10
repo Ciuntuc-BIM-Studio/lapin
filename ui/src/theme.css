@@ -4174,22 +4174,22 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
  * to stay apart for the common colour vision differences; the shape of an icon stays what tells it.
  */
 html[data-icon-colours="discipline"] {
-  --dc-architecture: #2a63b0; --dc-structure: #4f5864; --dc-mechanical: #2c7d3f; --dc-electrical: #9a6200; --dc-plumbing: #0a7690; --dc-civil: #8a4f22;
+  --dc-architecture: #2a63b0; --dc-structure: #4f5864; --dc-mechanical: #2c7d3f; --dc-electrical: #8a6d00; --dc-plumbing: #0a7690; --dc-civil: #7a3fb0;
 }
 html[data-icon-colours="discipline"][data-theme="graphite"] {
-  --dc-architecture: #6fa3e8; --dc-structure: #aab3bf; --dc-mechanical: #6cc47f; --dc-electrical: #e0a63a; --dc-plumbing: #4cc3dc; --dc-civil: #c9915f;
+  --dc-architecture: #6fa3e8; --dc-structure: #aab3bf; --dc-mechanical: #6cc47f; --dc-electrical: #e8c040; --dc-plumbing: #4cc3dc; --dc-civil: #b690f0;
 }
 html[data-icon-colours="discipline"][data-theme="contrast"] {
-  --dc-architecture: #1a4a8f; --dc-structure: #3a3f47; --dc-mechanical: #1d5e2d; --dc-electrical: #6e4400; --dc-plumbing: #07566b; --dc-civil: #6a3a14;
+  --dc-architecture: #1a4a8f; --dc-structure: #3a3f47; --dc-mechanical: #1d5e2d; --dc-electrical: #6e4400; --dc-plumbing: #07566b; --dc-civil: #4d2480;
 }
 html[data-icon-colours="discipline"][data-icon-palette="safe"] {
-  --dc-architecture: #0060a8; --dc-structure: #505050; --dc-mechanical: #007a5a; --dc-electrical: #8f5a00; --dc-plumbing: #a8467f; --dc-civil: #b3470b;
+  --dc-architecture: #0060a8; --dc-structure: #505050; --dc-mechanical: #007a5a; --dc-electrical: #7a6a00; --dc-plumbing: #a8467f; --dc-civil: #7a45c8;
 }
 html[data-icon-colours="discipline"][data-icon-palette="safe"][data-theme="graphite"] {
-  --dc-architecture: #5aaee8; --dc-structure: #b8b8b8; --dc-mechanical: #3fcfa0; --dc-electrical: #e8b04a; --dc-plumbing: #e08ab8; --dc-civil: #f0884a;
+  --dc-architecture: #5aaee8; --dc-structure: #b8b8b8; --dc-mechanical: #3fcfa0; --dc-electrical: #ecc84a; --dc-plumbing: #e08ab8; --dc-civil: #b99af0;
 }
 html[data-icon-colours="discipline"][data-icon-palette="safe"][data-theme="contrast"] {
-  --dc-architecture: #004a82; --dc-structure: #3c3c3c; --dc-mechanical: #005c43; --dc-electrical: #6e4400; --dc-plumbing: #862f62; --dc-civil: #8a3506;
+  --dc-architecture: #004a82; --dc-structure: #3c3c3c; --dc-mechanical: #005c43; --dc-electrical: #6e4400; --dc-plumbing: #862f62; --dc-civil: #52289a;
 }
 html[data-icon-colours="discipline"] svg[data-discipline="architecture"] { color: var(--dc-architecture); }
 html[data-icon-colours="discipline"] svg[data-discipline="structure"] { color: var(--dc-structure); }

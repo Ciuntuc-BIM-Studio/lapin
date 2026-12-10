@@ -9,6 +9,7 @@ const mod = (id: string, tools: ToolDef[]): LapinModule => ({ id, tabs: [{ id: '
 describe('the discipline of a tool', () => {
   it('follows its module', () => {
     expect(disciplineOf('architecture', tool('a.wall'))).toBe('architecture');
+    expect(disciplineOf('transport', tool('t.lift'))).toBe('architecture'); // lifts and escalators are a building's
     for (const m of ['structure', 'steel', 'wood', 'rebar', 'analysis']) expect(disciplineOf(m, tool('x'))).toBe('structure');
     for (const m of ['civil', 'sitework', 'garden']) expect(disciplineOf(m, tool('x'))).toBe('civil');
   });
