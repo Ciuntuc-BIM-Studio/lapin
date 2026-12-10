@@ -105,9 +105,10 @@ export function ToolRail({ side }: { side: RailSide }) {
     const rest = all.slice(lastFolded ? shown - 1 : shown);
     openContextMenu(left ? r.right : r.left, r.top, rest.flatMap((id) => {
       const g = groupOf(id);
-      if (g) return g.items!.map((c) => ({ label: c.label, onSelect: () => pressChild(g, c) }));
+      // A group's tools under its name, each with its icon; the rail's plain tools as they are.
+      if (g) return [{ label: g.label, heading: true, onSelect: () => undefined }, ...g.items!.map((c) => ({ label: c.label, icon: <c.icon size={14} strokeWidth={1.5} />, onSelect: () => pressChild(g, c) }))];
       const q = quickSlot(id);
-      return q ? [{ label: q.typeName ? `${q.tool.label} · ${q.typeName}` : q.tool.label, onSelect: () => press(q) }] : [];
+      return q ? [{ label: q.typeName ? `${q.tool.label} · ${q.typeName}` : q.tool.label, icon: <q.tool.icon size={14} strokeWidth={1.5} />, onSelect: () => press(q) }] : [];
     }));
   };
 
@@ -116,7 +117,7 @@ export function ToolRail({ side }: { side: RailSide }) {
     return (
       <div className={`tool-rail ${side} folded`} data-testid={left ? 'quick-rail-folded' : 'general-rail-folded'}>
         <button type="button" className="tool-rail-handle" data-testid={left ? 'quick-tools-show' : 'general-tools-show'} title={show} aria-label={show} aria-expanded={false} onClick={() => setCollapsed(false)}>
-          {left ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+          {left ? <ChevronRight size={16} strokeWidth={2.25} /> : <ChevronLeft size={16} strokeWidth={2.25} />}
         </button>
       </div>
     );

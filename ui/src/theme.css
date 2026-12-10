@@ -4128,14 +4128,21 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .tool-rail .fold-head.within { border-color: var(--accent); }
 .tool-rail-handle { flex: none; display: grid; place-items: center; width: 100%; height: 18px; border: 0; border-top: 1px solid var(--rule); background: transparent; color: var(--ink-muted); cursor: pointer; padding: 0; }
 .tool-rail-handle:hover { color: var(--accent); }
-.tool-rail.folded { width: 12px; justify-content: center; padding: 0; background: transparent; border-right: 1px solid var(--rule); }
+/* A folded rail is a full-height strip you can hit anywhere, with a chevron in the ink colour (3:1 and more on the panel) and a highlight on hover. */
+.tool-rail.folded { width: 14px; align-items: stretch; justify-content: stretch; padding: 0; background: var(--panel); border-right: 1px solid var(--rule); }
 .tool-rail.right.folded { border-right: 0; border-left: 1px solid var(--rule); }
-.tool-rail.folded .tool-rail-handle { height: 60px; border-top: 0; }
+.tool-rail.folded .tool-rail-handle { flex: 1; width: 100%; height: auto; min-height: 24px; border: 0; color: var(--ink); }
+.tool-rail.folded .tool-rail-handle:hover, .tool-rail.folded .tool-rail-handle:focus-visible { background: var(--accent-wash); color: var(--accent); }
+.tool-rail.folded .tool-rail-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .quick-section { margin: 16px 0 4px; font-size: 12px; font-weight: 600; }
 .quick-slot-add { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; }
 .quick-tools-dialog .dialog-body { max-height: min(70vh, 640px); overflow-y: auto; }
 
 /* The ⚙ at the end of a tab's band (T1b, decision 2440): stays in sight while the band scrolls; a dot says a tool is hidden. */
+.band-shell { display: flex; align-items: flex-start; min-width: 0; }
+.band-shell > .band { flex: 1 1 0; min-width: 0; }
+.band-shell > .band-gear { margin: 4px 6px 0 2px; }
+.band-shell > .band.icons ~ .band-gear { align-self: center; margin-top: 0; }
 .band-shell { display: flex; align-items: flex-start; min-width: 0; }
 .band-shell > .band { flex: 1 1 0; min-width: 0; }
 .band-shell > .band-gear { margin: 4px 6px 0 2px; }
@@ -4257,3 +4264,15 @@ html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(-
 .cad-history.cad-log:focus, .cad-history.cad-log:focus-visible { outline: none; }
 /* While the line has all the typing, its hint gives way (and is cut) before the switches wrap onto a second row. */
 .cad-prompt > .cad-takeall { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The command line's options sit on rows of their own (T6 fixes): a label and its field stay together, a field has a width of its own
+   (the cell fills its row otherwise, and a wall's Lean and Thickness at top took a row each), and the log is not a focus target. */
+.cad-prompt .cad-opt { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; }
+.cad-prompt .cell-wrap { width: 96px; flex: none; }
+.cad-prompt .cell-wrap > .cell { width: 100%; min-width: 0; box-sizing: border-box; }
+.cad-history.cad-log:focus, .cad-history.cad-log:focus-visible { outline: none; }
+/* While the line has all the typing, its hint gives way (and is cut) before the switches wrap onto a second row. */
+.cad-prompt > .cad-takeall { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A section label in a menu (the rails' ⋯: Transform, Edit…), and a long menu that scrolls inside the window. */
+.context-heading { padding: 6px 10px 2px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); cursor: default; user-select: none; }
+.context-heading:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--rule); }
+.context-menu.long { max-height: calc(100vh - 12px); overflow-y: auto; }

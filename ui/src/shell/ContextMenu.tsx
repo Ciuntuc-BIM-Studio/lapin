@@ -22,6 +22,8 @@ export interface MenuItem {
   raw?: boolean;
   /** A line under the label saying more (a navigation style's main gestures), translated. */
   hint?: string;
+  /** A section label, not an entry: shown as a small heading over the entries after it, never chosen (its onSelect is never called). */
+  heading?: boolean;
   /** Entries of its own, opened beside it (Select all with the same…): a click or the pointer over it opens them. */
   submenu?: MenuItem[];
 }
@@ -81,9 +83,11 @@ export function ContextMenuHost() {
   if (!at) return null;
   // Fixed on the window, inside the app's root, where the translator puts its entries into the language chosen.
   return (
-    <div ref={ref} className="context-menu" role="menu" style={{ left: (pos ?? at).x, top: (pos ?? at).y, visibility: pos ? 'visible' : 'hidden' }}
+    <div ref={ref} className={`context-menu${items.length > 16 && !items.some((x) => x.submenu) ? ' long' : ''}`} role="menu" style={{ left: (pos ?? at).x, top: (pos ?? at).y, visibility: pos ? 'visible' : 'hidden' }}
       onContextMenu={(e) => e.preventDefault()}>
-      {items.map((it, i) => (
+      {items.map((it, i) => it.heading ? (
+        <div key={i} className="context-heading" role="presentation" data-i18n-ctx={it.ctx} data-no-i18n={it.raw ? '' : undefined}>{it.label}</div>
+      ) : (
         <div key={i} className="context-row" onPointerEnter={() => setSub(it.submenu ? i : null)}>
           <button type="button" role="menuitem" className="context-item" disabled={it.disabled} aria-haspopup={it.submenu ? 'menu' : undefined}
             onClick={() => { if (it.submenu) { setSub(sub === i ? null : i); return; } closeContextMenu(); it.onSelect(); }}>
