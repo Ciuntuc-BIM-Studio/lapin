@@ -115,6 +115,15 @@ The general tools are a second rail, at the window's far right edge, right of th
 
 **View → Interface… → General tools** shows or hides the rail. It is on in Comfortable and Compact, off in Focus and Flow.
 
+## Hiding ribbon buttons
+
+Every ribbon tab ends with a **⚙** button. It opens **Ribbon tools**, the list of the tab's tools, grouped as the ribbon groups them, each with a checkbox: ticked is shown, unticked is hidden. A pulldown or split button (Wall ▾, Roof ▾) can be hidden whole or one variant at a time (open it with the arrow beside its name); hide all its variants and it goes whole. A group with no tool left disappears. The search box at the top finds a tool by name, and the **Tab** menu moves to another tab's list. A small dot on the ⚙ says that something is hidden on that tab.
+
+- A tool is hidden **by its name, in every tab** that has it: hiding Move in one tab's Modify group hides it in all of them.
+- Hiding is **only visual**. A hidden tool stays in **Commands…** (Ctrl K), on the command line with its aliases, under its shortcut, in **My tools** and on the side rails. The two rails keep lists of their own, and a tool can be on a rail and hidden in the ribbon, or the reverse.
+- The list is **one for the whole application**: the same in every workspace and project, kept between sessions (in the desktop app and in the browser). The Interface modes (Comfortable, Compact, Focus, Flow) never change it. A tool that an update adds shows up by default.
+- **Reset this tab** shows the tab's tools again; **Reset all tabs** shows every tool. The ⚙ itself cannot be hidden.
+
 ## My tools
 
 <!-- video my-tools -->

@@ -4127,3 +4127,16 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .quick-section { margin: 16px 0 4px; font-size: 12px; font-weight: 600; }
 .quick-slot-add { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; }
 .quick-tools-dialog .dialog-body { max-height: min(70vh, 640px); overflow-y: auto; }
+
+/* The ⚙ at the end of a tab's band (T1b, decision 2440): stays in sight while the band scrolls; a dot says a tool is hidden. */
+.band-gear { position: sticky; right: 0; margin-left: auto; align-self: flex-start; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: var(--panel); color: var(--ink-muted); cursor: pointer; }
+.band.icons .band-gear { align-self: center; }
+.band-gear:hover, .band-gear:focus-visible { background: var(--accent-wash); color: var(--ink); }
+.band-gear-dot { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.ribbon-tools-list { display: flex; flex-direction: column; gap: 2px; }
+.ribbon-tools-group { margin: 8px 0 2px; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+.ribbon-tools-row { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; }
+.ribbon-tools-row.variant { padding-left: 34px; }
+.ribbon-tools-row label { display: inline-flex; align-items: center; gap: 6px; flex: 1; cursor: pointer; }
+.ribbon-tools-row .fold { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; border: 0; background: none; color: var(--ink-muted); cursor: pointer; padding: 0; }
+.ribbon-tools-row .fold.none { visibility: hidden; }

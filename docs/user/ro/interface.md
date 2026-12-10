@@ -115,6 +115,15 @@ Uneltele generale sunt a doua bară, la marginea din dreapta a ferestrei, la dre
 
 **View → Interface… → Unelte generale** arată sau ascunde bara. E pornită în Confortabil și Compact, oprită în Focus și Flow.
 
+## Ascunderea butoanelor din panglică
+
+Fiecare tab al panglicii se încheie cu un buton **⚙**. Deschide **Unelte din panglică**, lista uneltelor tabului, grupate ca în panglică, fiecare cu o bifă: bifată = vizibilă, debifată = ascunsă. Un pulldown sau un buton împărțit (Perete ▾, Acoperiș ▾) se poate ascunde întreg sau pe variante (se deschide cu săgeata de lângă nume); ascunzi toate variantele și dispare întreg. Un grup rămas fără nicio unealtă dispare. Căsuța de căutare de sus găsește o unealtă după nume, iar meniul **Fila panglicii** trece la lista altui tab. Un punct mic pe ⚙ spune că pe tab e ceva ascuns.
+
+- O unealtă se ascunde **după nume, în fiecare tab** care o are: ascunzi Mută dintr-un grup Modify și dispare din toate.
+- Ascunderea e **doar vizuală**. O unealtă ascunsă rămâne în **Comenzi…** (Ctrl K), în linia de comandă cu alias-urile ei, la scurtătura ei, în **Uneltele mele** și în barele laterale. Cele două bare au liste proprii, iar o unealtă poate fi în bară și ascunsă din panglică, sau invers.
+- Lista e **una singură pentru toată aplicația**: aceeași în fiecare spațiu de lucru și proiect, păstrată între sesiuni (în aplicația desktop și în browser). Modurile Interfeței (Confortabil, Compact, Focus, Flow) n-o schimbă niciodată. O unealtă adăugată de o actualizare apare implicit.
+- **Resetează această filă** arată din nou uneltele tabului; **Resetează toate filele** le arată pe toate. ⚙ nu se poate ascuna.
+
 ## Uneltele mele
 
 **Uneltele mele** e o filă de ribbon a ta, prima din rândul filelor: pui în ea doar uneltele pe care le folosești, luate din orice filă, în grupuri pe care le numești tu.

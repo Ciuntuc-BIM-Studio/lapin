@@ -8,7 +8,7 @@
 
 import { quickToggleTheme, setPrefs, usePrefs } from '../app/prefs';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDown, FolderOpen, Moon, Printer, Redo2, Save, Search, Sun, Undo2 } from 'lucide-react';
+import { ChevronDown, FolderOpen, Moon, Printer, Redo2, Save, Search, Settings, Sun, Undo2 } from 'lucide-react';
 import { HelpMenu } from './HelpMenu';
 import { RichTooltip } from './RichTooltip';
 import { BrandName } from './BrandMark';
@@ -22,6 +22,7 @@ import { Participants } from './Sharing';
 import { MenuSub } from './MenuSub';
 import { TabStrip, WorkspaceSwitch } from './TabStrip';
 import { useInterface, visibleTabIds } from '../app/interface';
+import { hiddenCount, useHiddenTools, useToolsDialogTab, visibleGroups } from '../app/hiddenTools';
 import { MY_TAB } from '../app/myTools';
 import { placeOf, useRibbonDock } from '../app/ribbonDock';
 import { MyToolsBand, toolDragProps, toolMenu } from './MyToolsBand';
@@ -152,6 +153,17 @@ function useTight(): [React.RefObject<HTMLDivElement>, boolean] {
   return [el, tight];
 }
 
+/** The ⚙ at the end of a tab's band (decision 2440): opens the list of the tab's tools, each shown or hidden. It cannot be hidden itself. */
+function ToolsGear({ tab, count, onOpen }: { tab: RibbonTabDef; count: number; onOpen?: () => void }) {
+  const label = count > 0 ? 'Show or hide this tab’s tools (some are hidden)' : 'Show or hide this tab’s tools';
+  return (
+    <button type="button" className={`band-gear${count > 0 ? ' has-hidden' : ''}`} data-testid="ribbon-tools-gear" title={label} aria-label={label}
+      onClick={() => { useToolsDialogTab.setState({ tab: tab.id }); useUi.setState({ dialog: 'ribbonTools' }); onOpen?.(); }}>
+      <Settings size={15} strokeWidth={1.6} aria-hidden />{count > 0 && <span className="band-gear-dot" aria-hidden />}
+    </button>
+  );
+}
+
 /** The band of the tab: large tools with their names and keys, or icons only. */
 export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonTabDef; icons: boolean; onPicked?: () => void; drop?: boolean; flyout?: boolean }) {
   const tool = useUi((s) => s.tool);
@@ -164,7 +176,11 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
   const [bandRef, tight] = useTight();
   // A group shown only while something holds (`shown`): drawn again when the preferences change (Developer extras).
   usePrefs();
-  const tab = { ...all, groups: all.groups.filter((g) => g.shown?.() ?? true) };
+  // The tools the user hid with the ⚙ (decision 2440) are left out here only: Commands…, the keys and the rails still reach them.
+  const hiddenIds = useHiddenTools((h) => h.ids);
+  const hidden = new Set(hiddenIds);
+  const tab = { ...all, groups: visibleGroups(all.groups.filter((g) => g.shown?.() ?? true), hidden) };
+  const gear = <ToolsGear tab={all} count={hiddenCount(all, hidden)} onOpen={onPicked} />;
   const press = (tl: ToolDef, el?: HTMLElement) => {
     pressTool(tl, el);
     if (!tl.items?.length || tl.split) {
@@ -209,6 +225,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
           })}
         </div>
       ))}
+      {gear}
     </div>
   );
   return (
@@ -243,6 +260,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
           <div className="group-label">{g.label}</div>
         </div>
       ))}
+      {gear}
       {tip && <RichTooltip tool={tip.tool} shortcut={tip.shortcut} x={tip.x} y={tip.y} />}
     </div>
   );
