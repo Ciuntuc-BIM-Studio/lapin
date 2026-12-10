@@ -83,6 +83,8 @@ Din citirea fișierelor din `ui/src/shell`; nu s-a măsurat cât acoperă fiecar
 
 **T7. Iconițe.** La urmă: cod de culoare pe categorii (reguli ale lui Leo9idas: o culoare per categorie, 5–6 categorii, lizibil în gri și pentru daltonism, subtil), configurabil de utilizator pentru barele proprii. Iconițe proprii; nu se imită Revit.
 
+*T7 construit (decizia 2510, 10.12.2026) ca opțiune opt-in, oprită implicit:* View → Interface… → Icon colours (Off / By discipline + paletă implicită sau pentru daltonism); șase nuanțe pe contur după disciplina modulului (MEP după serviciu), ≥3:1 pe panou în fiecare temă; uneltele generale rămân neutre. Rămase: foc și telecom ca discipline, bare plutitoare configurate de utilizator, iconițe 3D.
+
 ## Două bare verticale de unelte (decizia 2430, cererea lui Ionuț după forum 439)
 
 Rychlas a cerut Modify fixat în dreapta și unelte rapide; ravk și Alex tot unelte rapide. Pasul: două benzi verticale la marginile ferestrei, fără să scoatem nimic din panglică.

@@ -19,6 +19,7 @@ import { addSelectionExpander } from './groups';
 import { snapGrip } from '../viewport/grips';
 import { askPlacement as ask } from './placement';
 import { replacementsOf, replacesAny, through, withReplacedTools, type Replacement } from './replaces';
+import { withDisciplines } from './discipline';
 import { extraTools } from './extraTools';
 import { extensionModules } from './extensions/plugins';
 import { setBuiltInModules } from './builtInModules';
@@ -38,7 +39,7 @@ setBuiltInModules(builtIn);
 const loaded: readonly LapinModule[] = [...builtIn, ...extensionModules()];
 
 /** The product's modules, with the tools some of them replace in place (docs/overrides.md); as loaded when none does. */
-export const modules: readonly LapinModule[] = withReplacedTools(loaded);
+export const modules: readonly LapinModule[] = withDisciplines(withReplacedTools(loaded));
 export const productInfo = product;
 /** What the modules replace of each other's and the shell's (Help → About lists it): none in this repository's editions. */
 export const replacements: readonly Replacement[] = replacementsOf(loaded);

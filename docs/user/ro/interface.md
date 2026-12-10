@@ -237,6 +237,17 @@ Apasă o pictogramă de pe bara unui panou pliat ca să-l deschizi peste vedere 
 
 **Sugerează unelte.** În **View → Interface… → Suggest tools** bifează **Pe bara plutitoare** și bara primește un al doilea rând cu uneltele pe care le apeși de obicei mai departe: după felul elementului selectat (Move, Copy… cu un perete selectat) și după ultima unealtă (Ușă după Perete), cele mai folosite întâi. La început, cu ceva selectat, propune Move, Copy și Rotate. Bifează **Lângă cursor când ceva e selectat** și o bară mică cu ele se deschide și lângă cursor la selectare, apoi se strânge singură. Clic dreapta pe o sugestie o fixează pe bară. Ce învață e numărat doar pe acest calculator (nu se trimite nimic), iar **Uită ce a învățat** îl șterge. Ambele sunt oprite implicit.
 
+**Culori pentru iconițe.** În **View → Interface… → Icon colours**, **După disciplină** dă conturului iconițelor uneltelor unei discipline o nuanță: în panglică (în orice mod), My tools, barele laterale, bara plutitoare și paleta de comenzi. Implicit e oprit, deci nimic nu se schimbă până nu alegi. Se colorează doar conturul, niciodată un fundal, formele rămân ce deosebește o iconiță de alta, iar uneltele generale (desen, adnotare, vizualizare, modificare, Studio, planificare, costuri) își păstrează culoarea obișnuită, așa că o culoare înseamnă mereu o disciplină. Disciplina unei unelte vine de la modulul care o deține; la MEP, de la instalația despre care vorbește numele ei (conducte de aer și ventilatoare mecanic, prize și corpuri de iluminat electric, țevi și obiecte sanitare instalații sanitare). Modulele aduse din altă parte nu au. A doua alegere ia paleta: cea implicită sau una aleasă să rămână distinctă pentru cine vede culorile altfel. Fiecare nuanță are cel puțin 3:1 față de panou în fiecare temă (7:1 în tema cu contrast ridicat).
+
+| Disciplină | Teme deschise | Graphite | Pentru daltonism (deschis) |
+|---|---|---|---|
+| Arhitectură | albastru `#2a63b0` | `#6fa3e8` | albastru `#0060a8` |
+| Structură | gri-ardezie `#4f5864` | `#aab3bf` | gri `#505050` |
+| Mecanic | verde `#2c7d3f` | `#6cc47f` | verde `#007a5a` |
+| Electric | chihlimbar `#9a6200` | `#e0a63a` | chihlimbar `#8f5a00` |
+| Instalații sanitare | turcoaz `#0a7690` | `#4cc3dc` | violet `#a8467f` |
+| Civil și amenajări | maro `#8a4f22` | `#c9915f` | portocaliu `#b3470b` |
+
 ![Ribonul ca bandă în stânga, un tab deschis ca meniu](shots/ribbon-rail.webp)
 
 ![Bara plutitoare peste vedere](shots/floating-toolbar.webp)

@@ -17256,6 +17256,7 @@ export const SV: Record<string, string> = {
   "Every open clash is in a kept group already.": "Varje öppen kollision finns redan i en sparad grupp.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Föreslå verktyg', 'On the floating toolbar': 'I det flytande verktygsfältet', 'Near the cursor when something is selected': 'Vid markören när något är markerat', 'Forget what it learned': 'Glöm det som lärts', 'What you press next, counted on this computer only; nothing is sent.': 'Vad du trycker på härnäst, räknat bara på den här datorn; inget skickas.', 'Suggested from what you did before': 'Föreslagna utifrån vad du gjort förut', 'Suggested tools': 'Föreslagna verktyg',
+  "Icon colours": "Ikonfärger", "By discipline": "Efter disciplin", "Default palette": "Standardpalett", "Colour-blind safe palette": "Palett för färgblindhet", "A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.": "En diskret nyans på linjen i verktygen för en disciplin (arkitektur, konstruktion, mekanik, el, VVS, anläggning); de allmänna verktygen förblir som de är och formerna ändras inte.",
   // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
   "Curtain system on a face": "Glassystem på en yta",
   "Curtain system members": "Glassystemets profiler",

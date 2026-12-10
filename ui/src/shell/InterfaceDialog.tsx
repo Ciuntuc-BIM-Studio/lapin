@@ -53,6 +53,8 @@ export function InterfaceDialog() {
   const sides = usePanels((p) => layoutName(p));
   const suggestOn = usePrefs((p) => p.suggestTools);
   const suggestNear = usePrefs((p) => p.suggestNearCursor);
+  const iconColours = usePrefs((p) => p.iconColours);
+  const iconPalette = usePrefs((p) => p.iconPalette);
   const place = useRibbonDock((d) => placeOf(d, s.workspace));
   const bar = useRibbonDock((d) => barOf(d, s.workspace));
   const all = ribbonTabs();
@@ -102,6 +104,22 @@ export function InterfaceDialog() {
                 <span className="muted small">{bar && bar.tools.length > 0 ? '' : 'Right-click a ribbon tool → Add to the floating toolbar'}</span>
                 {bar && bar.tools.length > 0 && <button type="button" className="btn" onClick={() => clearFloatingBar(s.workspace)}>Remove</button>}
               </div>
+            </div>
+            <div className="part-row" data-testid="icon-colours-row">
+              <span className="part-label">Icon colours</span>
+              <div className="seg small" role="radiogroup" aria-label="Icon colours">
+                {([['off', 'Off'], ['discipline', 'By discipline']] as const).map(([v, label]) => (
+                  <button type="button" key={v} role="radio" aria-checked={iconColours === v} className={`seg-item${iconColours === v ? ' on' : ''}`} onClick={() => setPrefs({ iconColours: v })}>{label}</button>
+                ))}
+              </div>
+              {iconColours === 'discipline' && (
+                <div className="seg small" role="radiogroup" aria-label="Icon palette">
+                  {([['default', 'Default palette'], ['safe', 'Colour-blind safe palette']] as const).map(([v, label]) => (
+                    <button type="button" key={v} role="radio" aria-checked={iconPalette === v} className={`seg-item${iconPalette === v ? ' on' : ''}`} onClick={() => setPrefs({ iconPalette: v })}>{label}</button>
+                  ))}
+                </div>
+              )}
+              <span className="muted small">A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.</span>
             </div>
             <div className="part-row" data-testid="suggest-row">
               <span className="part-label">Suggest tools</span>

@@ -4166,3 +4166,34 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .cmd-suggest kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 5px; border: 1px solid var(--rule-strong); border-radius: 3px; white-space: nowrap; }
 .cmd-suggest .cmd-suggest-head, .cmd-suggest .cmd-suggest-foot { cursor: default; color: var(--ink-muted); font-size: 11px; }
 .cmd-suggest .cmd-suggest-head:hover, .cmd-suggest .cmd-suggest-foot:hover { background: none; }
+/*
+ * Icon colours (forum topic 439, decision 2510; View → Interface…): off by default. On, the stroke of a tool's icon is tinted by
+ * its discipline (platform/discipline.ts puts data-discipline on the icon's svg), nothing else: the general tools keep the accent.
+ * Every tint is at least 3:1 on the panel, in both themes (app/iconColours.test.ts measures them, and the palette is in
+ * docs/user/interface.md): lighter ones on graphite, darker ones on the contrast theme (7:1). The `safe` palette is chosen
+ * to stay apart for the common colour vision differences; the shape of an icon stays what tells it.
+ */
+html[data-icon-colours="discipline"] {
+  --dc-architecture: #2a63b0; --dc-structure: #4f5864; --dc-mechanical: #2c7d3f; --dc-electrical: #9a6200; --dc-plumbing: #0a7690; --dc-civil: #8a4f22;
+}
+html[data-icon-colours="discipline"][data-theme="graphite"] {
+  --dc-architecture: #6fa3e8; --dc-structure: #aab3bf; --dc-mechanical: #6cc47f; --dc-electrical: #e0a63a; --dc-plumbing: #4cc3dc; --dc-civil: #c9915f;
+}
+html[data-icon-colours="discipline"][data-theme="contrast"] {
+  --dc-architecture: #1a4a8f; --dc-structure: #3a3f47; --dc-mechanical: #1d5e2d; --dc-electrical: #6e4400; --dc-plumbing: #07566b; --dc-civil: #6a3a14;
+}
+html[data-icon-colours="discipline"][data-icon-palette="safe"] {
+  --dc-architecture: #0060a8; --dc-structure: #505050; --dc-mechanical: #007a5a; --dc-electrical: #8f5a00; --dc-plumbing: #a8467f; --dc-civil: #b3470b;
+}
+html[data-icon-colours="discipline"][data-icon-palette="safe"][data-theme="graphite"] {
+  --dc-architecture: #5aaee8; --dc-structure: #b8b8b8; --dc-mechanical: #3fcfa0; --dc-electrical: #e8b04a; --dc-plumbing: #e08ab8; --dc-civil: #f0884a;
+}
+html[data-icon-colours="discipline"][data-icon-palette="safe"][data-theme="contrast"] {
+  --dc-architecture: #004a82; --dc-structure: #3c3c3c; --dc-mechanical: #005c43; --dc-electrical: #6e4400; --dc-plumbing: #862f62; --dc-civil: #8a3506;
+}
+html[data-icon-colours="discipline"] svg[data-discipline="architecture"] { color: var(--dc-architecture); }
+html[data-icon-colours="discipline"] svg[data-discipline="structure"] { color: var(--dc-structure); }
+html[data-icon-colours="discipline"] svg[data-discipline="mechanical"] { color: var(--dc-mechanical); }
+html[data-icon-colours="discipline"] svg[data-discipline="electrical"] { color: var(--dc-electrical); }
+html[data-icon-colours="discipline"] svg[data-discipline="plumbing"] { color: var(--dc-plumbing); }
+html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(--dc-civil); }

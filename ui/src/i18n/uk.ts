@@ -17234,6 +17234,7 @@ export const UK: Record<string, string> = {
   "Every open clash is in a kept group already.": "Кожна відкрита колізія вже в збереженій групі.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Пропонувати інструменти', 'On the floating toolbar': 'На плаваючій панелі', 'Near the cursor when something is selected': 'Біля курсора, коли щось вибрано', 'Forget what it learned': 'Забути вивчене', 'What you press next, counted on this computer only; nothing is sent.': 'Що ви натискаєте далі, рахується лише на цьому комп’ютері; нічого не надсилається.', 'Suggested from what you did before': 'Запропоновано за тим, що ви робили раніше', 'Suggested tools': 'Запропоновані інструменти',
+  "Icon colours": "Кольори піктограм", "By discipline": "За дисципліною", "Default palette": "Типова палітра", "Colour-blind safe palette": "Палітра для дальтоніків", "A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.": "Ненав’язливий відтінок ліній інструментів дисципліни (архітектура, конструкції, механіка, електрика, сантехніка, цивільне будівництво); загальні інструменти залишаються як є, а форми не змінюються.",
   // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
   "Curtain system on a face": "Система світлопрозорих конструкцій на грані",
   "Curtain system members": "Елементи системи світлопрозорих конструкцій",

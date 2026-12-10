@@ -11134,6 +11134,7 @@ export const LO: Record<string, string> = {
   "Every open clash is in a kept group already.": "ທຸກການຂັດກັນທີ່ເປີດຢູ່ໃນກຸ່ມທີ່ເກັບໄວ້ແລ້ວ.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'ແນະນຳເຄື່ອງມື', 'On the floating toolbar': 'ຢູ່ແຖບລອຍ', 'Near the cursor when something is selected': 'ໃກ້ຕົວຊີ້ເມື່ອເລືອກບາງຢ່າງ', 'Forget what it learned': 'ລືມສິ່ງທີ່ຮຽນຮູ້', 'What you press next, counted on this computer only; nothing is sent.': 'ສິ່ງທີ່ທ່ານກົດຕໍ່ໄປ, ນັບສະເພາະໃນຄອມພິວເຕີນີ້; ບໍ່ມີຫຍັງຖືກສົ່ງອອກ.', 'Suggested from what you did before': 'ແນະນຳຈາກສິ່ງທີ່ທ່ານເຮັດມາກ່ອນ', 'Suggested tools': 'ເຄື່ອງມືທີ່ແນະນຳ',
+  "Icon colours": "ສີໄອຄອນ", "By discipline": "ຕາມສາຂາວິຊາ", "Default palette": "ຊຸດສີມາດຕະຖານ", "Colour-blind safe palette": "ຊຸດສີສຳລັບຕາບອດສີ", "A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.": "ເສັ້ນສີອ່ອນໆ ເທິງເສັ້ນຂອງເຄື່ອງມືຕາມສາຂາວິຊາ (ສະຖາປັດຕະຍະກຳ, ໂຄງສ້າງ, ກົນຈັກ, ໄຟຟ້າ, ປະປາ, ໂຍທາ); ເຄື່ອງມືທົ່ວໄປຍັງຄືເກົ່າ ແລະ ຮູບຮ່າງບໍ່ປ່ຽນ.",
   // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
   "Curtain system on a face": "ລະບົບຝາແກ້ວເທິງໜ້າ",
   "Curtain system members": "ໂຄງຂອງລະບົບຝາແກ້ວ",

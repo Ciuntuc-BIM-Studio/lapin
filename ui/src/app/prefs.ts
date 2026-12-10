@@ -24,6 +24,8 @@ export type ThemeChoice = ThemeName | 'system';
 /** The look of the drawing areas (3D, plans, sections, sheets) apart from the panels: as the panels (the default), or paper or graphite whatever they wear. */
 export type ViewportTheme = 'same' | 'paper' | 'graphite';
 export const VIEWPORT_THEMES: readonly ViewportTheme[] = ['same', 'paper', 'graphite'];
+export type IconColours = 'off' | 'discipline';
+export type IconPalette = 'default' | 'safe';
 export type GridMode = 'adaptive' | 'fixed';
 export type CoordSystem = 'internal' | 'project' | 'survey' | 'ucs';
 
@@ -126,6 +128,10 @@ export interface Prefs {
   suggestTools: boolean;
   /** …and a small bar of them opens near the cursor when something is selected (decision 1472). */
   suggestNearCursor: boolean;
+  /** Icon colours (forum topic 439, decision 2510): `off` keeps the icons as they are (the default); `discipline` tints the stroke of a tool's icon by its discipline (platform/discipline.ts). */
+  iconColours: IconColours;
+  /** The tints: `default`, or `safe` (told apart by people who see colour differently). */
+  iconPalette: IconPalette;
   methodPalettePos: { x: number; y: number } | null;
   /** The arrow keys' nudge step, metres (forum topic 212): 0 follows the zoom (about four pixels), else this one; Shift is ten times as far. */
   nudgeStep: number;
@@ -211,6 +217,8 @@ export const DEFAULT_PREFS: Prefs = {
   methodPaletteFolded: false,
   suggestTools: false,
   suggestNearCursor: false,
+  iconColours: 'off',
+  iconPalette: 'default',
   methodPalettePos: null,
   tactileSounds: false,
   viewCube: true, selectionToolbar: true, healthRadar: true, microTips: true, quickWalkSplit: true,
@@ -284,6 +292,8 @@ export function readPrefs(stored: unknown): Prefs {
     methodPaletteFolded: o.methodPaletteFolded === true,
     suggestTools: o.suggestTools === true,
     suggestNearCursor: o.suggestNearCursor === true,
+    iconColours: pick(o.iconColours, ['off', 'discipline'] as const, d.iconColours),
+    iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
     methodPalettePos: palettePos(o.methodPalettePos),
     tactileSounds: o.tactileSounds === true,
     // Until the user chose them, the Flow extras are on: settings kept while they were off by default hold false for each.

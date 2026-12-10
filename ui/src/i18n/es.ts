@@ -11080,6 +11080,7 @@ export const ES: Record<string, string> = {
   "Every open clash is in a kept group already.": "Cada colisión abierta ya está en un grupo guardado.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Sugerir herramientas', 'On the floating toolbar': 'En la barra flotante', 'Near the cursor when something is selected': 'Junto al cursor cuando hay algo seleccionado', 'Forget what it learned': 'Olvidar lo aprendido', 'What you press next, counted on this computer only; nothing is sent.': 'Lo que pulsas a continuación, contado solo en este equipo; no se envía nada.', 'Suggested from what you did before': 'Sugeridas según lo que hiciste antes', 'Suggested tools': 'Herramientas sugeridas',
+  "Icon colours": "Colores de los iconos", "By discipline": "Por disciplina", "Default palette": "Paleta predeterminada", "Colour-blind safe palette": "Paleta para daltonismo", "A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.": "Un matiz discreto en el trazo de las herramientas de una disciplina (arquitectura, estructura, mecánica, eléctrica, fontanería, civil); las herramientas generales no cambian y las formas tampoco.",
   // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
   "Curtain system on a face": "Sistema de muro cortina sobre una cara",
   "Curtain system members": "Perfiles del sistema de muro cortina",

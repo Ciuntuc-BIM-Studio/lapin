@@ -17224,6 +17224,7 @@ export const LT: Record<string, string> = {
   "Every open clash is in a kept group already.": "Kiekvienas atviras susidūrimas jau yra išsaugotoje grupėje.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Siūlyti įrankius', 'On the floating toolbar': 'Slankiojoje juostoje', 'Near the cursor when something is selected': 'Prie žymeklio, kai kas nors pasirinkta', 'Forget what it learned': 'Pamiršti išmoktą', 'What you press next, counted on this computer only; nothing is sent.': 'Ką spausite toliau, skaičiuojama tik šiame kompiuteryje; niekas nesiunčiama.', 'Suggested from what you did before': 'Pasiūlyta pagal tai, ką darėte anksčiau', 'Suggested tools': 'Siūlomi įrankiai',
+  "Icon colours": "Piktogramų spalvos", "By discipline": "Pagal discipliną", "Default palette": "Numatytoji paletė", "Colour-blind safe palette": "Paletė spalvų daltonizmui", "A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.": "Subtilus atspalvis disciplinos įrankių linijai (architektūra, konstrukcijos, mechanika, elektra, santechnika, civilinė inžinerija); bendrieji įrankiai lieka tokie, kokie yra, o formos nesikeičia.",
   // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
   "Curtain system on a face": "Fasadinė sistema ant paviršiaus",
   "Curtain system members": "Fasadinės sistemos elementai",

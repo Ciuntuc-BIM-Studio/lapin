@@ -11073,6 +11073,7 @@ export const ZH: Record<string, string> = {
   "Every open clash is in a kept group already.": "每个未解决的碰撞都已在保留的组中。",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': '建议工具', 'On the floating toolbar': '在浮动工具栏上', 'Near the cursor when something is selected': '选中内容时在光标附近', 'Forget what it learned': '忘记已学内容', 'What you press next, counted on this computer only; nothing is sent.': '您接下来按的工具，仅在此电脑上统计；不会发送任何内容。', 'Suggested from what you did before': '根据您之前的操作建议', 'Suggested tools': '建议的工具',
+  "Icon colours": "图标颜色", "By discipline": "按专业", "Default palette": "默认调色板", "Colour-blind safe palette": "色觉障碍友好调色板", "A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.": "按专业为工具图标的线条添加淡淡的色调（建筑、结构、机械、电气、给排水、土建）；通用工具保持原样，图形不变。",
   // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
   "Curtain system on a face": "面上的幕墙系统",
   "Curtain system members": "幕墙系统构件",

@@ -11034,6 +11034,7 @@ export const RO: Record<string, string> = {
   "Every open clash is in a kept group already.": "Fiecare coliziune deschisă e deja într-o grupă păstrată.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Sugerează unelte', 'On the floating toolbar': 'Pe bara plutitoare', 'Near the cursor when something is selected': 'Lângă cursor când ceva e selectat', 'Forget what it learned': 'Uită ce a învățat', 'What you press next, counted on this computer only; nothing is sent.': 'Ce apeși mai departe, numărat doar pe acest calculator; nu se trimite nimic.', 'Suggested from what you did before': 'Sugerate după ce ai făcut înainte', 'Suggested tools': 'Unelte sugerate',
+  "Icon colours": "Culori pentru iconițe", "By discipline": "După disciplină", "Default palette": "Paletă implicită", "Colour-blind safe palette": "Paletă pentru daltonism", "A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.": "O nuanță discretă pe conturul uneltelor unei discipline (arhitectură, structură, mecanic, electric, instalații sanitare, civil); uneltele generale rămân ca sunt, iar formele nu se schimbă.",
   // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
   "Curtain system on a face": "Sistem cortină pe o față",
   "Curtain system members": "Elementele sistemului cortină",

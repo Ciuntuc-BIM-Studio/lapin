@@ -11080,6 +11080,7 @@ export const PL: Record<string, string> = {
   "Every open clash is in a kept group already.": "Każda otwarta kolizja jest już w zachowanej grupie.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Sugeruj narzędzia', 'On the floating toolbar': 'Na pływającym pasku', 'Near the cursor when something is selected': 'Przy kursorze, gdy coś jest zaznaczone', 'Forget what it learned': 'Zapomnij, czego się nauczył', 'What you press next, counted on this computer only; nothing is sent.': 'To, co naciskasz dalej, liczone tylko na tym komputerze; nic nie jest wysyłane.', 'Suggested from what you did before': 'Podpowiedziane na podstawie tego, co robiłeś wcześniej', 'Suggested tools': 'Sugerowane narzędzia',
+  "Icon colours": "Kolory ikon", "By discipline": "Według branży", "Default palette": "Paleta domyślna", "Colour-blind safe palette": "Paleta dla daltonistów", "A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.": "Delikatny odcień konturu narzędzi danej branży (architektura, konstrukcje, mechanika, elektryka, instalacje sanitarne, inżynieria lądowa); narzędzia ogólne pozostają bez zmian, a kształty się nie zmieniają.",
   // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
   "Curtain system on a face": "System fasady na powierzchni",
   "Curtain system members": "Elementy systemu fasady",

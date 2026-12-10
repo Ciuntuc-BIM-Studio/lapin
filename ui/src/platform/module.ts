@@ -111,6 +111,8 @@ export interface ToolDef {
   label: string;
   /** A lucide icon, or one of Lapin's own (`ui/src/icons`). */
   icon: Icon;
+  /** The discipline its icon is tinted by when Icon colours is on (platform/discipline.ts); without it, the owning module's. */
+  discipline?: 'architecture' | 'structure' | 'mechanical' | 'electrical' | 'plumbing' | 'civil';
   /** Two-letter shortcut, as in Revit (WA, DR…). */
   shortcut?: string;
   /** Other names for what this tool does, so a tab that already has one of them in its own group of the same label does not show this one too (Delete: Erase). */

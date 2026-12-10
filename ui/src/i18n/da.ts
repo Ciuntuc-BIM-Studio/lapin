@@ -11075,6 +11075,7 @@ export const DA: Record<string, string> = {
   "Every open clash is in a kept group already.": "Hver åben kollision er allerede i en gemt gruppe.",
   // Suggested tools on the floating toolbar (decisions 1471-1473).
   'Suggest tools': 'Foreslå værktøjer', 'On the floating toolbar': 'På den flydende værktøjslinje', 'Near the cursor when something is selected': 'Ved markøren, når noget er valgt', 'Forget what it learned': 'Glem det lærte', 'What you press next, counted on this computer only; nothing is sent.': 'Hvad du trykker på næste gang, talt kun på denne computer; intet sendes.', 'Suggested from what you did before': 'Foreslået ud fra det, du gjorde før', 'Suggested tools': 'Foreslåede værktøjer',
+  "Icon colours": "Ikonfarver", "By discipline": "Efter disciplin", "Default palette": "Standardpalet", "Colour-blind safe palette": "Farveblindesikker palet", "A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.": "En diskret nuance på stregen i værktøjer for en disciplin (arkitektur, konstruktion, mekanisk, elektrisk, VVS, anlæg); de generelle værktøjer er uændrede, og formerne ændres ikke.",
   // Curtain systems S5–S6 and curtain walls attached to roofs (forum topics 345 and 332).
   "Curtain system on a face": "Glassystem på en flade",
   "Curtain system members": "Glassystemets profiler",

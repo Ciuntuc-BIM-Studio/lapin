@@ -643,6 +643,10 @@ export function App() {
   const objectCursor = usePrefs((p) => p.objectCursor);
   const toolCursor = usePrefs((p) => p.toolCursor);
   useEffect(() => { document.documentElement.dataset.objectCursor = objectCursor; document.documentElement.dataset.toolCursor = toolCursor; }, [objectCursor, toolCursor]);
+  // Icon colours (forum topic 439): theme.css tints the icons tagged with a discipline while the page's root says so.
+  const iconColours = usePrefs((p) => p.iconColours);
+  const iconPalette = usePrefs((p) => p.iconPalette);
+  useEffect(() => { const r = document.documentElement; if (iconColours === 'off') delete r.dataset.iconColours; else r.dataset.iconColours = iconColours; r.dataset.iconPalette = iconPalette; }, [iconColours, iconPalette]);
   // The snap markers' look (Grid and snaps → Snap markers, forum topic 403): theme.css reads it off the page's root too.
   const snapLook = usePrefs((p) => p.snapLook);
   useEffect(() => applySnapLook(snapLook), [snapLook]);
