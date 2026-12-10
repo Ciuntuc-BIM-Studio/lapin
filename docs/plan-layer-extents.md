@@ -103,7 +103,7 @@ others** — and **Add a layer extent** (the first free place, 2 cm past). Each 
 
 ## Proposed: forum topic 460 (benlungu, 10.12.2026; decision 2588)
 
-- **Wall height grip.** A grip on a selected wall's top (and base) that drags the whole assembly's height, in sections and
+- **Wall height grip (built 10.12.2026, decision 2590).** In Edit layers, a section or elevation seeing the wall square on shows an orange triangle (`kind: 'height'`, `wallHeightGrip.ts`) on the middle of its top, kept vertical; its drop is `wallTopStep` (the height, or the offset from the storey), one undo step. Not offered for a wall with a top of its own (its profile grips) or in a developed view. The original proposal: A grip on a selected wall's top (and base) that drags the whole assembly's height, in sections and
   elevations, one `setAttribute` height step, with the live typed distance. Coloured differently from a layer's grip (a layer's
   edit keeps its colour), so the user sees whether a drag moves one layer or the whole element. Reuses `GripLayer` and
   `layerEdit`'s placement for bottom/top.

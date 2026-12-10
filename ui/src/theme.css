@@ -611,6 +611,8 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .plan-grip.rotate { stroke-dasharray: 2 1.5; cursor: alias; }
 /* A rebar's anchor (decision 226): orange, the configurator's, standing the cover outside the bar for the formwork's face. */
 .plan-grip.anchor { fill: #f59e0b; stroke: #b45309; stroke-width: 1.4; stroke-linejoin: round; cursor: move; }
+.plan-grip.height { fill: #e17055; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; cursor: ns-resize; }
+.plan-grip.height.hot { fill: #fab1a0; stroke: #b33a20; }
 .plan-grip.control { fill: #0984e3; stroke: #fff; stroke-width: 1.4; cursor: pointer; }
 .plan-grip.control.hot { fill: #74b9ff; stroke: #0652dd; }
 .plan-grip.anchor.hot { fill: #fbbf24; stroke: #92400e; }

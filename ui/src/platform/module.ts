@@ -261,8 +261,8 @@ export interface Grip {
   /** Unique within its element. */
   key: string;
   at: Vec2;
-  /** `anchor`: a rebar's anchor standing the cover outside the bar, dragged onto the formwork's face (decision 226). `slope`: a roof edge's slope/gable indicator. */
-  kind?: 'end' | 'vertex' | 'edgeMid' | 'centre' | 'radius' | 'move' | 'rotate' | 'flip' | 'anchor' | 'slope' | 'control';
+  /** `anchor`: a rebar's anchor standing the cover outside the bar, dragged onto the formwork's face (decision 226). `slope`: a roof edge's slope/gable indicator. `height`: a whole wall's height, in another colour than a layer's grip (forum topic 460). */
+  kind?: 'end' | 'vertex' | 'edgeMid' | 'centre' | 'radius' | 'move' | 'rotate' | 'flip' | 'anchor' | 'slope' | 'control' | 'height';
   /** A flip arrow's or slope indicator's direction (model units); drawn a little way out/in from `at` along it. */
   dir?: Vec2;
   /** Arc or circle centre for radial / angular grip drags (forum topic 293): live input measures radius and angle from this centre. */

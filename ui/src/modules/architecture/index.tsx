@@ -47,6 +47,7 @@ import { FloorSlopesSection } from './FloorSlopesSection';
 import { floorChannel, floorDrain, floorEdgeSlope, floorSlopeArrow, floorSlopeLine, floorSlopePoint, floorSlopeRegion, slopeRoom } from './floorSlopes';
 import { LayerExtentsSection, hasLayerExtents } from './LayerExtentsSection';
 import { editLayers, editingLayersOf, layerGrips } from './layerEdit';
+import { wallHeightGrip } from './wallHeightGrip';
 import { LayerEditDrawing, LayerEditPlan, LayerEditWatcher } from './LayerEditOverlays';
 import { RoofSection } from './RoofSection';
 import { roofSlopeGrips } from './roofEdges';
@@ -436,7 +437,7 @@ const mitreNew: ToolDef = {
 /** A wall's or floor's grips: its layers' edges in "Edit layers" (forum topic 89), else its own. */
 const withLayers = (own: (node: NodeDto, view?: GripView) => Grip[]) => (node: NodeDto, view?: GripView): Grip[] => {
   const data = editingLayersOf(node);
-  return data ? layerGrips(node, data, view) : own(node, view);
+  return data ? [...layerGrips(node, data, view), ...(node.type === 'IfcWall' ? wallHeightGrip(node, view) : [])] : own(node, view);
 };
 
 function wallGrips(node: NodeDto, view?: GripView): Grip[] {
