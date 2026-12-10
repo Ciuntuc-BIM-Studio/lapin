@@ -20,7 +20,7 @@ import { Aperture, Focus, Lightbulb, Maximize, X } from 'lucide-react';
 import { openContextMenu } from '../shell/ContextMenu';
 import { selectionItems, temporaryItems } from '../shell/selectionMenu';
 import { viewSheetItems } from '../shell/browserFind';
-import type { CapItem, NodeDto, RenderItem } from '../engine/protocol';
+import type { CapItem, NodeDto, RenderItem, SharedMesh } from '../engine/protocol';
 import { activeStorey, engine, engineInBrowser, execute, query, useSession } from '../engine/session';
 import { num, storeys as storeysOf } from '../engine/model';
 import { chipText, cutZ, settingOf } from './storeys3d';
@@ -124,7 +124,8 @@ import { openCrop, startCalibrate } from '../modules/core/cloudCalibrate';
 import { cloudAt } from './scene3d';
 import { cloudSpecs, isCloudLink, setCloudStatus, setSplatsDrawn, type ViewCloud } from './pointClouds';
 import { copyArrays, displayQualityOf, levelFor, pixelsPerMetre, type DisplayQuality, type LodCamera } from './lod';
-import { inWorld } from '../engine/instances';
+import { inWorld, placedPoints, pooled } from '../engine/instances';
+import { copyBox, copyOf, copyShown, isCopy, placeCopy, releaseMesh, sharedGeometry } from './copies3d';
 import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
 import { plantSourceOf } from './plantSources';
 import { plantsOf, type PlantingPlants } from './vegetation';
@@ -164,7 +165,9 @@ function groundGrid(theme: keyof typeof GRID, z: number, step = 1, ucs: { x: num
 }
 
 /** A surface's meshes in its material (its own image, or its texture tinted by its colour, per face when they differ) added to `group`. */
-function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null) {
+function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null, shared = false) {
+  // A copy's geometries (decision 2407) are its mesh's, made once and shared by every copy (copies3d.ts); an element's own, its own.
+  const geometryFor = (key: string, make: () => THREE.BufferGeometry) => (shared ? sharedGeometry(positions, `${key}|${indices.length}|${grain ? Array.from(grain).join(',') : ''}`, make) : make());
   const nodes = useSession.getState().nodes;
   {
     if (positions.length) {
@@ -222,12 +225,15 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
       const relief = reliefOf(mat, nodes);
       const relieved = hasRelief(relief);
       if (own) {
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        if (normals.length === positions.length) g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-        else g.computeVertexNormals();
-        g.setIndex(new THREE.BufferAttribute(new Uint32Array(indices.buffer, indices.byteOffset, indices.length), 1));
-        boxUvSized(g, own.width, own.height, lk.textureRotation, grain);
+        const g = geometryFor(`own|${own.width}|${own.height}|${lk.textureRotation}`, () => {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          if (normals.length === positions.length) g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+          else g.computeVertexNormals();
+          g.setIndex(new THREE.BufferAttribute(new Uint32Array(indices.buffer, indices.byteOffset, indices.length), 1));
+          boxUvSized(g, own.width, own.height, lk.textureRotation, grain);
+          return g;
+        });
         const mesh = new THREE.Mesh(g, withRelief(standardMaterial(0xffffff, imageTexture(own), lk), relief, lk.normalStrength, lk.bumpStrength, undefined, lk.aoStrength));
         mesh.userData.nodeId = nodeId;
         mesh.castShadow = mesh.receiveShadow = true;
@@ -239,16 +245,20 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
       const faces = own ? {} : kinds.end !== kinds.side || kinds.top !== kinds.side ? splitByFace(positions, all) : { side: all };
       for (const [face, idx] of Object.entries(faces) as [Face, Uint32Array][]) {
         if (!idx.length) continue;
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        if (normals.length === positions.length) g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-        else g.computeVertexNormals();
-        g.setIndex(new THREE.BufferAttribute(idx, 1));
         // The material's texture, tinted by its colour, laid on in metres.
         const kind = kinds[face];
-        // A board's grain, when set (decision 1573): the texture along it.
-        if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation, grain);
-        else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain); }
+        const tile = kind ? tileOf(mat) : relieved ? sizeOf(mat) : null;
+        const g = geometryFor(`${face}|${kind ?? ''}|${relieved ? 1 : 0}|${tile ? tile.join('x') : ''}|${lk.textureRotation}`, () => {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          if (normals.length === positions.length) g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+          else g.computeVertexNormals();
+          g.setIndex(new THREE.BufferAttribute(idx, 1));
+          // A board's grain, when set (decision 1573): the texture along it.
+          if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation, grain);
+          else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain); }
+          return g;
+        });
         const base = standardMaterial(kind ? 0xffffff : new THREE.Color(color), kind ? textureFor(kind, color) : null, lk);
         const mesh = new THREE.Mesh(g, relieved ? withRelief(base, relief, lk.normalStrength, lk.bumpStrength, undefined, lk.aoStrength) : base);
         mesh.userData.nodeId = nodeId;
@@ -293,13 +303,16 @@ function lineThreshold(cam: THREE.Camera, ray: THREE.Raycaster): number {
 function meshOf(item: RenderItem): THREE.Group {
   const group = new THREE.Group();
   group.userData.nodeId = item.nodeId;
+  // A copy of a shared mesh (decision 2407): the mesh's parts, its geometries shared with every other copy, the group placed.
+  const copy = isCopy(item) ? copyOf(item) : null;
   // A part's edges drawn by each of its copies (a model solid's: copyArrays) go to the GPU once.
   const edgeGeometries = new Map<Float32Array, THREE.BufferGeometry>();
+  const edgesOf = (edges: Float32Array) => { const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.BufferAttribute(edges, 3)); return e; };
   const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, sg?: THREE.BufferGeometry | null) => {
-    addSurface(into, item.nodeId, positions, normals, indices, color, material, grain);
+    addSurface(into, item.nodeId, positions, normals, indices, color, material, grain, !!copy);
     if (edges.length) {
-      let e = edgeGeometries.get(edges);
-      if (!e) { e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.BufferAttribute(edges, 3)); edgeGeometries.set(edges, e); }
+      let e = copy ? sharedGeometry(edges, 'edges', () => edgesOf(edges)) : edgeGeometries.get(edges);
+      if (!e) { e = edgesOf(edges); edgeGeometries.set(edges, e); }
       const lines = new THREE.LineSegments(e, EDGES);
       // An element's edges pick nothing (no element of their own: pickAt drops what they meet), yet every click and hover tested
       // each segment within a few pixels (docs/plan-performance.md, S1.7). Its linework (below) is picked as before.
@@ -317,11 +330,12 @@ function meshOf(item: RenderItem): THREE.Group {
   };
   add(group, item.positions, item.normals, item.indices, item.edges, item.color);
   const lods: LodSet[] = [];
-  for (const p of item.parts ?? []) {
+  for (const p of copy?.parts ?? item.parts ?? []) {
     // A part with a key (a layer) in a group of its own, so a look can show it apart (the 4D simulation's layers).
     let into = group;
     if (p.key) { into = new THREE.Group(); into.userData.part = p.key; group.add(into); }
-    const sg = silhouetteGeometry(p.soft);
+    const soft = p.soft;
+    const sg = copy && soft ? sharedGeometry(soft, 'silhouettes', () => silhouetteGeometry(soft)!) : silhouetteGeometry(p.soft);
     if (!p.lods?.length) { add(into, p.positions, p.normals, p.indices, p.edges, p.color, p.material, p.grain, sg); continue; }
     const levels = [p, ...p.lods.map((l) => copyArrays(l, p.edges))].map((m, k) => {
       const g = new THREE.Group();
@@ -335,9 +349,13 @@ function meshOf(item: RenderItem): THREE.Group {
       into.add(g);
       return g;
     });
-    lods.push({ levels, errors: p.lods.map((l) => l.error), ...sphereOf(p.positions) });
+    // A copy's sphere in the world, as an element built in place has it (its levels are chosen by the camera's distance to it).
+    const sphere = sphereOf(p.positions);
+    if (copy) { const c = placedPoints(Float32Array.from(sphere.centre), copy.matrix); sphere.centre = [c[0], c[1], c[2]]; }
+    lods.push({ levels, errors: p.lods.map((l) => l.error), ...sphere });
   }
   if (lods.length) group.userData.lods = lods;
+  if (copy) { placeCopy(group, copy.matrix); group.userData.copyOf = copy.mesh.id; }
   // Linework (a DXF's 3D lines, the shapes drafted on a view's plane: decision 312): lines in space, in their own colour, picked as their element.
   if (item.lines?.length) {
     const g = new THREE.BufferGeometry();
@@ -417,6 +435,8 @@ function capsOf(item: CapItem): THREE.Group {
 const boxes = new WeakMap<RenderItem, number[] | null>();
 function itemBox(item: RenderItem): number[] | null {
   if (boxes.has(item)) return boxes.get(item)!;
+  // A copy of a shared mesh (decision 2407): its mesh's box placed.
+  if (isCopy(item)) { const b = copyBox(item, useSession.getState().meshes); if (b) boxes.set(item, b); return b; }
   const all = [item.positions, ...(item.parts ?? []).map((p) => p.positions)];
   let b: number[] | null = null;
   for (const a of all) {
@@ -513,7 +533,8 @@ function dispose(o: THREE.Object3D) {
   };
   o.traverse((c) => {
     const m = c as THREE.Mesh;
-    m.geometry?.dispose();
+    // A copy's geometry is its mesh's, shared by every copy (copies3d.ts): let go only with the mesh.
+    if (!m.geometry?.userData.shared) m.geometry?.dispose();
     const mat = m.material as THREE.Material | THREE.Material[] | undefined;
     if (Array.isArray(mat)) mat.forEach(free); else if (mat) free(mat);
     // A planting's body unseen under its detailed plants (vegetation3d.ts hideBody): its own material too.
@@ -692,6 +713,8 @@ export function Viewport3D() {
   const items = useRef(new Map<string, { item: RenderItem; object: THREE.Group }>());
   /** The elements drawn as instances of shared meshes (instancing.ts). */
   const instances = useRef<InstanceLayer | null>(null);
+  /** The meshes the view's copies are drawn from (decision 2407): their shared geometries let go when a mesh leaves. */
+  const copyMeshes = useRef(new Map<string, SharedMesh>());
   /** The elements drawn merged by material and chunk (merged3d.ts, decision 1206). */
   const merged = useRef<MergedLayer | null>(null);
   /** The realistic view's detailed plants (vegetation3d.ts), and the plantings' render items already asked about. */
@@ -1296,7 +1319,7 @@ export function Viewport3D() {
     merged.current = mergedLayer;
     // Help → About and the reports: what the view merges, what it draws alone and why, a frame's time (decision 2344).
     let frameAvg = 0;
-    setViewport3dStats(() => { const ms = mergedLayer.stats; return { merged: ms.merged, alone: ms.alone, why: { ...ms.why }, batches: ms.batches, frameMs: frameAvg }; });
+    setViewport3dStats(() => { const ms = mergedLayer.stats; return { merged: ms.merged, alone: ms.alone, why: { ...ms.why }, batches: ms.batches, instanced: ms.instanced, instBatches: ms.instBatches, frameMs: frameAvg }; });
     const veg = new VegetationLayer();
     veg.group.visible = false;
     s.add(veg.group);
@@ -1801,7 +1824,7 @@ export function Viewport3D() {
         host.current.dataset.splatSh = String(splats.shDrawn());
         // The merged drawing (decision 1206): elements merged / drawn alone / merged draws (scripts/perf-3d-view.mjs reads it).
         const ms = mergedLayer.stats;
-        host.current.dataset.merged = `${ms.merged}/${ms.alone}/${ms.batches}/${ms.linesHidden}/${ms.facesHidden}/${mergedLayer.threaded ? 'w' : 'p'}`;
+        host.current.dataset.merged = `${ms.merged}/${ms.alone}/${ms.batches}/${ms.linesHidden}/${ms.facesHidden}/${mergedLayer.threaded ? 'w' : 'p'}/${ms.instanced}`;
         // Why the elements drawn alone are (MergeWhy, decision 2344): read by the perf scripts and the scale guard.
         const why = Object.entries(ms.why).map(([k, n]) => `${k}:${n}`).join(',');
         if (host.current.dataset.mergedWhy !== why) host.current.dataset.mergedWhy = why;
@@ -2192,7 +2215,13 @@ export function Viewport3D() {
       const near = [...layer.placed()]
         .filter(({ item, at }) => !looks[item.nodeId]?.hidden && (few || Math.hypot(at[0] - w.pos.x, at[1] - w.pos.y) < 60))
         .map(({ item }) => inWorld(item, meshes));
-      const world = worldOf([...Array.from(items.current.values()).filter((e) => e.object.visible).map((e) => e.item), ...near], undefined, {
+      // The copies of shared meshes (decision 2407) placed as the instances are: all in a small model, those near in a big one.
+      const shownItems = Array.from(items.current.values()).filter((e) => e.object.visible);
+      const copies = shownItems.filter((e) => isCopy(e.item));
+      const fewCopies = copies.length <= 5000;
+      const own = shownItems.filter((e) => !isCopy(e.item)).map((e) => e.item);
+      const nearCopies = copies.filter((e) => fewCopies || Math.hypot(e.item.instance!.matrix[9] - w.pos.x, e.item.instance!.matrix[10] - w.pos.y) < 60).map((e) => inWorld(e.item, meshes));
+      const world = worldOf([...own, ...nearCopies, ...near], undefined, {
         planes, extra: capItems.current.flatMap((c) => c.parts),
       });
       if (w.body) { w.body.world = world; return w.body; }
@@ -2448,6 +2477,9 @@ export function Viewport3D() {
         const add = (flat: ArrayLike<number>) => { if (projectSegments(flat, project, segs).behind) behind = true; };
         add(item.edges);
         for (const p of item.parts ?? []) add(p.edges);
+        // A copy's edges, its mesh's placed (decision 2407).
+        const copy = isCopy(item) ? copyOf(item) : null;
+        if (copy) for (const p of copy.parts) add(placedPoints(p.edges, copy.matrix));
         // Lines with no body: a drafted shape shown in 3D (forum topic 362, decision 1082).
         if (item.lines) add(item.lines);
         if (!segs.length && !behind) {
@@ -2855,20 +2887,27 @@ export function Viewport3D() {
       invalidate.current();
       return;
     }
+    // An element's item as the view draws it: a copy of a shared mesh (decision 2407) as copies3d keeps it, else its own in the
+    // layers mode and level of development.
+    const liveItem = (whole: RenderItem): RenderItem | null => (isCopy(whole) ? copyShown(whole, meshes, layers) : shownIn(fineShown(whole, fineBodies.on), layers));
     for (const [id, entry] of live) {
       const now = render.get(id);
-      if (now && !now.instance && shownIn(fineShown(now, fineBodies.on), layers) === entry.item) continue;
+      if (now && !pooled(now) && liveItem(now) === entry.item) continue;
       s.remove(entry.object);
       dispose(entry.object);
       live.delete(id);
     }
     for (const [id, whole] of render) {
-      if (live.has(id) || whole.instance) continue;
-      const item = shownIn(fineShown(whole, fineBodies.on), layers);
+      if (live.has(id) || pooled(whole)) continue;
+      const item = liveItem(whole);
+      if (!item) continue;
       const object = meshOf(item);
       s.add(object);
       live.set(id, { item, object });
     }
+    // The meshes gone: the geometries their copies shared let go.
+    for (const [mid, m] of copyMeshes.current) if (meshes.get(mid) !== m) { releaseMesh(m); copyMeshes.current.delete(mid); }
+    for (const { item } of live.values()) { const c = isCopy(item) ? copyOf(item) : null; if (c) copyMeshes.current.set(c.mesh.id, c.mesh); }
     // What the selection draws highlighted: a group's members with it.
     const shown = shownSelection(selected);
     for (const [id, object] of caps.current) {

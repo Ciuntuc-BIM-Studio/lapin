@@ -25,6 +25,12 @@ export function placedBox(box: M, m: M): [number, number, number, number, number
   return o;
 }
 
+/** Whether the instance layer draws an item (an instance not drawn as an element of its own, decision 2407). */
+export const pooled = (item: RenderItem | undefined): boolean => !!item?.instance && !item.instance.element;
+
+/** Points (x y z …) placed by an instance's numbers, as a new array. */
+export const placedPoints = (src: Float32Array, m: M): Float32Array => positionsOf(src, m);
+
 const positionsOf = (src: Float32Array, m: M) => {
   const out = new Float32Array(src.length);
   for (let i = 0; i + 2 < src.length; i += 3) { const p = place(m, src[i], src[i + 1], src[i + 2]); out[i] = p[0]; out[i + 1] = p[1]; out[i + 2] = p[2]; }

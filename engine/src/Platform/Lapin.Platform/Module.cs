@@ -875,6 +875,14 @@ public sealed record ElementElevations(Vec3 Foot, Vec2 X, Vec2 Y,
 public sealed record SharedInstance(string Body, double[] Xf)
 {
     public IReadOnlyList<GeometryPart>? Local { get; init; }
+
+    /// <summary>
+    /// Drawn by the interface as an element of its own (picked, lit, carried and given looks as any other, its parts the shared
+    /// mesh's placed by <see cref="Xf"/>), the 3D view's merged drawing instancing the copies (decision 2406: furniture of one
+    /// type); false, the interface's instance layer draws it (an IFC file's shared shapes, a placed Studio part).
+    /// The <see cref="ElementGeometry.Parts"/> of such an element stay its own, built where it stands: only the render shares the body.
+    /// </summary>
+    public bool Element { get; init; }
 }
 
 /// <summary>A command refused for a reason the user should read.</summary>

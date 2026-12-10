@@ -257,6 +257,8 @@ While the camera moves, a view that has many pixels to fill (Medium and Realisti
 
 A large model (a tower of many storeys, thousands of elements) may be held back by what the view sends the graphics card each frame rather than by its pixels: View → **Display quality** → *Effects while moving* is **Automatic** by default. While the camera moves and the frames take long to make, the view leaves out the shade in corners first, then the glow and, far away, the small elements, as the **Fast** precision does; as soon as the camera stops it draws everything again, so a still view is the same picture as with the setting **Off**. Where the view already turns smoothly nothing changes. Kept on this computer.
 
+The pieces of a furniture type are drawn as copies of one shape: Lapin sends the shape once and each piece's place, and the 3D view draws all the pieces of a material at once. A tower's furniture opens faster and turns lighter for it; each piece is still picked, selected, hidden, coloured and moved on its own. A texture on a piece lies on the piece itself and turns with it, as it does on a placed part.
+
 ![A house in the realistic view](shots/view-realistic.webp)
 
 #### Diagram display

@@ -366,7 +366,7 @@ export class InstanceLayer {
     for (const [id, k] of this.known) {
       const now = render.get(id);
       if (now === k.item) continue;
-      if (!now?.instance || now.instance.mesh !== k.batch.mesh.id) { k.batch.remove(id); this.known.delete(id); changed = true; }
+      if (!now?.instance || now.instance.element || now.instance.mesh !== k.batch.mesh.id) { k.batch.remove(id); this.known.delete(id); changed = true; }
     }
     // A mesh sent again: its batch made from it, its instances kept.
     for (const [mid, b] of this.batches) {
@@ -375,7 +375,8 @@ export class InstanceLayer {
     }
     for (const [id, item] of render) {
       const inst = item.instance;
-      if (!inst) continue;
+      // A copy drawn as an element of its own (decision 2407, copies3d.ts) is the view's, not this layer's.
+      if (!inst || inst.element) continue;
       const k = this.known.get(id);
       if (k?.item === item) continue;
       const mesh = meshes.get(inst.mesh);

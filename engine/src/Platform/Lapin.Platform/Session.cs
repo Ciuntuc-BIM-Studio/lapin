@@ -1300,7 +1300,9 @@ public sealed partial class Session
             problems.Add(ex is ModelException or InvalidOperationException or ArgumentException ? ex.Message : $"{ex.GetType().Name}: {ex.Message}");
             item = Render(e, null, problems, view);
         }
-        var pinned = g?.Instance != null;
+        // A shared body's instance is never kept or let go (its mesh is the session's); a copy drawn as an element (decision 2406)
+        // is: its parts are its own, and its mesh is made again from the same body when it is built again.
+        var pinned = g?.Instance is { Element: false };
         ReadGroup[] groups = view.Groups is { Count: > 0 } vg ? [.. vg] : [];
         return new Built(g, view.Read, item, BoundsOf(g))
         {
@@ -1424,6 +1426,14 @@ public sealed partial class Session
     RenderItem? Emitted(string id, Dictionary<string, string?> keys, BoxGrid grid)
     {
         if (!_built.TryGetValue(id, out var b) || b.Item is not { } item) return null;
+        // A copy drawn as an element (decision 2406) whose edges a neighbour's faces would trim is sent with parts of its own.
+        if (item.Instance is { Element: true }) return b.Geometry is { } eg && b.Bounds is { } ebox && Seamed(_store.Get(id)) ? SeamedCopy(id, item, eg, ebox, keys, grid) : item;
+        return Trimmed(id, item, b, keys, grid);
+    }
+
+    /// <summary>An element's item with its edges trimmed where a neighbour of the same seam key carries its faces on (the seams).</summary>
+    RenderItem Trimmed(string id, RenderItem item, Built b, Dictionary<string, string?> keys, BoxGrid grid)
+    {
         if (b.Geometry is not { } g || b.Bounds is not { } box || item.Parts is not { Count: > 0 } parts || parts.Count != g.Parts.Count) return item;
         if (!Seamed(_store.Get(id))) return item;
         var cls = _store.Get(id)?.Class ?? item.Type;
@@ -1431,7 +1441,6 @@ public sealed partial class Session
         foreach (var (nid, _) in grid.Near([box]))
             if (nid != id && _built.TryGetValue(nid, out var nb) && nb.Geometry != null && Seamed(_store.Get(nid))) near.Add((nb, _store.Get(nid)?.Class ?? nb.Item?.Type ?? ""));
         if (near.Count == 0) return item;
-        List<Seams.Plane> PlanesOf(Solid s) { if (!_tuning.KeepSeamPlanes) _planesUsed[s] = 0; return _planes.GetOrAdd(s, Seams.Planes); }
         List<RenderPart>? trimmed = null;
         for (var i = 0; i < parts.Count; i++)
         {
@@ -1442,12 +1451,51 @@ public sealed partial class Session
             var onward = new List<Seams.Plane>();
             foreach (var (nb, ncls) in near)
                 foreach (var q in nb.Geometry!.Parts)
-                    if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.AddRange(PlanesOf(q.Solid));
+                    if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.AddRange(SeamPlanes(q.Solid));
             if (onward.Count == 0) continue;
             trimmed ??= [.. parts];
             trimmed[i] = parts[i] with { Edges = Seams.Flat(Seams.Edges(part.Solid, onward)) };
         }
         return trimmed == null ? item : item with { Parts = trimmed };
+    }
+
+    /// <summary>A solid's faces ready for the seams, kept (or marked used, for the planes let go when the tuning says so).</summary>
+    List<Seams.Plane> SeamPlanes(Solid s) { if (!_tuning.KeepSeamPlanes) _planesUsed[s] = 0; return _planes.GetOrAdd(s, Seams.Planes); }
+
+    /// <summary>
+    /// A copy of a shared body drawn as an element (decision 2406), as its seams leave it: the copy itself while no neighbour's face
+    /// takes one of its edges away (the edges with the neighbours' planes are the edges without them), else an item with its own
+    /// parts tessellated where it stands, trimmed as any element's (<see cref="Emitted"/>), so a run of pieces of one material shows
+    /// no joint between them, as before.
+    /// </summary>
+    RenderItem SeamedCopy(string id, RenderItem item, ElementGeometry g, (Vec3 Min, Vec3 Max) box, Dictionary<string, string?> keys, BoxGrid grid)
+    {
+        var cls = _store.Get(id)?.Class ?? item.Type;
+        var near = new List<(Built Built, string Class)>();
+        foreach (var (nid, _) in grid.Near([box]))
+            if (nid != id && _built.TryGetValue(nid, out var nb) && nb.Geometry != null && Seamed(_store.Get(nid))) near.Add((nb, _store.Get(nid)?.Class ?? nb.Item?.Type ?? ""));
+        if (near.Count == 0) return item;
+        var trims = false;
+        foreach (var part in g.Parts)
+        {
+            if (part.Mesh != null || part.FaceCount > SeamedUpTo) continue;
+            var key = Views.SeamKeyOf(_store, part.Material, cls, keys);
+            if (key == null || part.Bounds() is not { } pbox) continue;
+            var onward = new List<Seams.Plane>();
+            foreach (var (nb, ncls) in near)
+                foreach (var q in nb.Geometry!.Parts)
+                    if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.AddRange(SeamPlanes(q.Solid));
+            if (onward.Count > 0 && Seams.Edges(part.Solid, onward).Count != Seams.Edges(part.Solid, []).Count) { trims = true; break; }
+        }
+        if (!trims || _store.Get(id) is not { } e) return item;
+        var bands = new Dictionary<string, IReadOnlyList<LayerBand>?>();
+        var parts = g.Parts.Select(p =>
+        {
+            var m = p.Tessellate();
+            return new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(_store, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class));
+        }).ToList();
+        // Trimmed as any element is: the same work as before, on the item it would have been.
+        return Trimmed(id, item with { Parts = parts, Instance = null }, _built[id], keys, grid);
     }
 
     void Forget(string id)
@@ -1491,7 +1539,8 @@ public sealed partial class Session
         foreach (var p in shared)
         {
             var m = p.Tessellate();
-            parts.Add(new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p)));
+            // Its soft edges too: an element drawn as a copy of it draws its silhouettes as one built in place does (decision 2406).
+            parts.Add(new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class)));
             if (p.Bounds() is { } b) box = box is { } o ? (new Vec3(Math.Min(o.Min.X, b.Min.X), Math.Min(o.Min.Y, b.Min.Y), Math.Min(o.Min.Z, b.Min.Z)), new Vec3(Math.Max(o.Max.X, b.Max.X), Math.Max(o.Max.Y, b.Max.Y), Math.Max(o.Max.Z, b.Max.Z))) : b;
         }
         var (lo, hi) = box ?? (Vec3.Zero, Vec3.Zero);
@@ -1540,14 +1589,16 @@ public sealed partial class Session
     {
         var parts = new List<RenderPart>();
         var bands = new Dictionary<string, IReadOnlyList<LayerBand>?>();
-        if (g?.Instance is { } inst && MeshOf(inst, e, read, bands) is { } mesh)
+        // A copy drawn as an element of its own (decision 2406): the shared mesh and its placement, with its plan, snaps and lines.
+        var element = g?.Instance is { Element: true } ei && MeshOf(ei, e, read, bands) is { } em ? (Instance: ei, Mesh: em) : default;
+        if (element.Mesh == null && g?.Instance is { Element: false } inst && MeshOf(inst, e, read, bands) is { } mesh)
         {
             var plan2d = (g.Plan ?? []).Where(i => i.In(ViewStyles.EntourageModes[0]) && i.Kind != PlanMasks.Kind).Select(i => new PlanItemDto(i.Kind, i.Closed, i.Points.SelectMany(v => new[] { v.X, v.Y }).ToArray())).ToList();
             return new RenderItem(e.Id, e.Class, Spatial.ShownOn(_store, e)?.Id, (_catalog.OwnerOf(e.Class) != null || StoredBodies.Has(e)),
                 mesh.Parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan2d, [],
                 [.. problems, .. g.Diagnostics ?? []], [], new RenderInstance(inst.Body, [.. inst.Xf.Select(v => (float)v)]));
         }
-        foreach (var p in g?.Parts ?? [])
+        foreach (var p in element.Mesh != null ? [] : g?.Parts ?? [])
         {
             var m = p.Tessellate();
             parts.Add(new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class)));
@@ -1568,8 +1619,10 @@ public sealed partial class Session
             if (seg.Count > 0) lines = [.. seg];
         }
         return new RenderItem(e.Id, e.Class, Spatial.ShownOn(_store, e)?.Id, (_catalog.OwnerOf(e.Class) != null || StoredBodies.Has(e)),
-            g?.LineColor ?? parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan, snaps,
-            [.. problems, .. g?.Diagnostics ?? []], parts, null, lines, lines != null && g?.GhostLines == true ? true : null);
+            g?.LineColor ?? element.Mesh?.Parts.FirstOrDefault()?.Color ?? parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan, snaps,
+            [.. problems, .. g?.Diagnostics ?? []], parts,
+            element.Mesh != null ? new RenderInstance(element.Instance!.Body, [.. element.Instance.Xf.Select(v => (float)v)], true) : null,
+            lines, lines != null && g?.GhostLines == true ? true : null);
     }
 
     /// <summary>The catalog's services and one more, for a single build.</summary>

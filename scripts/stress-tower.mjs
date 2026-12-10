@@ -2,8 +2,8 @@
 // block of repeated storeys built through the engine's commands in the page, one storey drawn and copied to the others. Plain, as
 // perf-3d-view.mjs built it since decision 1206: flats, corridor, windows, doors, a slab, rooms, a stair and tables. `stress`
 // adds what a real tower of a user's had and the plain one lacked (decision 2348): furniture with curved faces (their silhouette
-// lines), glass in three tints (windows of two more types), room separation lines, more furniture per flat, and gates in the ground
-// floor's walls. A change to this file makes the scale guard build its project again (its cache is keyed by this file's text).
+// lines), glass in three tints (windows of two more types), room separation lines, more furniture per flat (copies of a type turned
+// and mirrored, decision 2408), and gates in the ground floor's walls. A change to this file makes the scale guard build its project again (its cache is keyed by this file's text).
 //
 //   import { buildTower } from './stress-tower.mjs';
 //   const built = await buildTower(page.evaluate.bind(page), { storeys: 28, stress: true });
@@ -68,6 +68,14 @@ export async function buildTower(evaluate, { storeys = 28, stress = false } = {}
         if (round) await run('furniture.place', { storeyId, typeId: round, x: x + 1.4, y });
         if (coffee) await run('furniture.place', { storeyId, typeId: coffee, x: x + 5.4, y });
         await run('furniture.place', { storeyId, kind: 'chair', x: x + 2.4, y });
+      }
+      // Repeated furniture turned and mirrored (decision 2408): a sofa a quarter turn round and a bed mirrored and turned in each
+      // flat, so the copies of one type's body stand at other angles and hands (the 3D view instances them).
+      for (let x = 0; x < W; x += flat) {
+        const sofa = idOf(await run('furniture.place', { storeyId, kind: 'sofa', x: x + 3.9, y: 6, against: false }));
+        if (sofa) await run('element.update', { id: sofa, attrs: { rotation: 90 } });
+        const bed = idOf(await run('furniture.place', { storeyId, kind: 'bed', x: x + 3.9, y: 12, against: false }));
+        if (bed) await run('element.update', { id: bed, attrs: { rotation: 180, mirror: true } });
       }
       // Room separation lines: one across each flat's living room (the rooms read them by storey).
       for (let x = 0; x < W; x += flat) for (const y of [2, 16]) await run('architecture.addRoomDivider', { storeyId, kind: 'line', points: [[x + 0.3, y], [x + 1.2, y]] });

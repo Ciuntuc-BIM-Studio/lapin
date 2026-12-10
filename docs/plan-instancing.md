@@ -703,8 +703,10 @@ their storey's (`RoomDividers.Pieces`), now once per storey and revision (decisi
 - **Merge.** Its objects pass `mergeable()` (plain meshes and line sets, one material each, no hook of its own); one that cannot
   says why (`MergeWhy`), and that reason shows in Help → About, in `perf-3d-view.mjs` (`▸ unmerged`) and in the scale guard,
   which fails when more than 2 % of the drawn elements draw alone.
-- **Instance when repeated.** Many copies of one body (a type's furniture, a library part) come as instances of a shared body
-  (`StoredBodies`, drawn by `instancing.ts`), not as as many meshes.
+- **Instance when repeated.** Many copies of one body (a type's furniture, a library part) come as instances of a shared body,
+  not as as many meshes: a native kind gives its geometry a `SharedInstance { Local, Element = true }` (its body built once in
+  its own frame, as furniture does, decision 2406), drawn as elements whose geometries are shared (`copies3d.ts`) and instanced
+  by the merged drawing (`mergedInstances.ts`); imported references keep `StoredBodies` and `instancing.ts`.
 - **No search over every element per element.** A build that asks about others asks the store by place (`NearReads`,
   `PlaceReads`), by storey through a value shared per storey and revision (`RevisionCache`, whose reads are a `ReadGroup`), or
   by its host; never `OfClass(...)` filtered element by element inside another element's build (the gates' hosts, the rooms'
@@ -730,3 +732,116 @@ submits each frame. View → Display quality → *Effects while moving*, **Autom
 `MOVING_EFFECTS`: the occlusion pass off, then the glow off and far small elements left out as at Fast. The frame drawn once the
 camera stops has every effect, so a still view is the same picture as with the setting **Off** (the render guard's moved case
 forces the last step and checks it).
+
+## Furniture drawn as copies (forum topic 391, decisions 2406–2408, 10.12.2026)
+
+The next lever named above: the user's tower has 2,554 pieces of furniture, copies of a few types. Measured on it before
+(`perf-3d-view.mjs --project 28F.lapin`, a probe summing the render by class and the merged batches by what they hold):
+furniture was 1.22 M of the 1.87 M triangles of a Drawing frame, **406 of the 952 merged batches** (copied into every 6 m
+chunk per material) and **85.8 MB** of the page's render arrays; its 2,554 pieces were **94 shapes** (translation alone; fewer
+with turns). The engine built, tessellated and sent each piece in world coordinates: 186.7 MB on the wire to open the file.
+Doors (1,513 in 33 shapes) and windows (919 in 14) repeat too, but are built in their walls' openings (below, left).
+
+### Engine: one body per type, length and hand (decision 2406)
+
+- `FurnitureModule.Geometry` still builds each piece where it stands (plans, sections, quantities, IFC and every export read
+  those parts, unchanged), and gives it a `SharedInstance { Local, Element = true }`: the piece built once at the origin,
+  unturned, mirrored as it is (`LocalBody`, cached by the type's spec as written, the length, the hand, the user's model and
+  each part's material id, version and colour, so any material change is a new body), placed by a turn about z and a move
+  (`Xf`). A mirrored piece has its own body (the matrix never mirrors).
+- `Session.Render`: such an element's item is the shared mesh's id and matrix (`RenderInstance.Element`), with its plan, snaps
+  and lines as any element's (the instance layer's references carry none); the mesh, tessellated once, now carries each part's
+  soft edges (the silhouettes). It is not pinned (released and rebuilt as any build).
+- Seams: a copy whose edges a neighbour of the same seam key would trim (two units side by side) is sent with parts of its own,
+  trimmed as before (`SeamedCopy`), so no joint shows where none did.
+- Tests: `FurnitureCopiesTests` (one mesh for six pieces at four angles, each placed mesh equal to the piece built in place to
+  2·10⁻⁴ m; a mirrored piece, another width or a recoloured material a new body; touching units trimmed with own parts; the
+  shared mesh's soft edges).
+
+### Interface: copies as elements, instances in the merged drawing (decision 2407)
+
+- `copies3d.ts`: a copy is an element of the view as any other (picked, lit, hovered, hidden, looks, phases, Move3D), its
+  group placed by the matrix, its materials its own, its geometries the mesh's, made once and shared (`sharedGeometry`).
+  Textures on a copy lie in the piece's own frame and turn with it (as on a Studio part and an IFC copy); a piece built in place
+  had them laid in world coordinates: the one picture change, deliberate. Region selection, the walker, clipping and the section
+  box read the mesh placed. The instance layer (`instancing.ts`) leaves copies alone.
+- `mergedInstances.ts`: an object whose geometry at least `INSTANCE_FROM` (4) elements share is not copied into its chunk:
+  it is an instance in one `THREE.BatchedMesh` per material over the whole view (the geometry once, a matrix per element, one
+  multi-draw call), lines and silhouettes too (a BatchedMesh flagged as line segments; the silhouettes' shader places the
+  segment and both normals by the instance's matrix, unchanged without batching). The merged layer's machinery is the same:
+  a copy that changes leaves at once (its instances hidden, no upload but the batch's list), comes back as it was, and merged
+  again (moved, rebuilt) has only its own instances taken out and put back, the batch kept (tested). Far away, each instance's
+  lines (and tiny faces) are left out by `mergedLod`'s limits for its own size; only face changes redraw the shadows. Opaque
+  only: see-through parts still go to the through batches. No culling or sorting per instance (a frame does no work per
+  instance; three makes its list again only when an instance is shown or hidden): culling each instance for the cameras that see
+  part of a batch (a probe's cube faces, the cascades) was tried and cost 4 ms of main thread a frame in Realistic on the stress
+  tower, for no triangle fewer in the frames measured.
+- `localStorage lapin.instance3d = '0'` (`LAPIN_INSTANCE=0` for the scripts, `--break-instancing` for the scale guard) merges
+  copies per chunk again. Help → About's 3D line and the `data-merged` readout count the elements drawn as instances.
+- Draws are counted as WebGL calls: a multi-draw is one call (`perf-3d-view.mjs` counts its ranges apart as `multi`).
+
+### Measured on the user's tower (M1 Max, Metal, canvas 998 × 811, Release engine, Edges, 40 turning frames, effects while moving off)
+
+The machine was shared with other heavy builds throughout (opening took 58–212 s instead of 30–37 s), so the frame times are
+higher than the earlier tables and comparable only between the two columns, measured one after the other the same hour.
+Draws, triangles and bytes do not depend on the load.
+
+| | main | instanced |
+|---|---|---|
+| sent by the engine to open the file | 186.7 MB | **86.3–87.9 MB** (172.9 MB in one run where the page asked twice) |
+| engine heap after opening (`session.memory`) | 928 MB | 737–826 MB |
+| page heap after turning | 1,502 MB | 880–1,008 MB |
+| merged batches | 952 | 587 (14 of them instance batches, 2,498 pieces) |
+| Drawing: draws / triangles / frame CPU / fps | 986 / 1.87 M / 24.2 ms / 60 | **650** / 1.87 M / 18.9–21.2 ms / 60 |
+| Diagram | 1,650 / 3.71 M / 28.0 ms / 59.7 | **1,086** / 3.71 M / 24.3–27.4 ms / 57–59 |
+| Medium | 1,889 / 3.71 M / 44.1 ms / 34.2 | **1,215** / 3.71 M / 30.3–47.5 ms / 35–47 |
+| Realistic | 3,012 / 5.58 M / 48.2 ms / 31.9 | **1,894** / 5.58 M / 32.8–38.1 ms / 37 |
+| Shaded: Drawing, Medium draws | 916, 1,819 | **578, 1,143** |
+
+The draws fall by a third (Drawing, Diagram, Medium) to nearly 40 % (Realistic), the triangles are the same, the bytes on the
+wire and the page's memory fall by half and a third. The frame times moved with the machine's load by more than the change
+(Medium measured 30.3 and 47.5 ms in two runs of the same build); they are not a result here.
+
+The stress tower (`pnpm perf:guard`, its pieces: 2,688, of which 336 sofas turned and 336 beds mirrored; both runs the same
+afternoon on the loaded machine):
+
+| | main | instanced |
+|---|---|---|
+| draws: Drawing / Diagram / Medium / Realistic | 581 / 1,077 / 1,118 / 1,790 | **483 / 881 / 922 / 1,496** |
+| triangles | 1.63 / 3.24 / 3.24 / 4.87 M | 1.63 / 3.24 / 3.24 / 4.87 M |
+| frame CPU (ms), main's column `--break-instancing` (same build, instances off) run between the others | 5.5 / 7.6 / 9.9 / 20.4; 5.2 / 7.0 / 7.2 / 9.8 | 5.9 / 8.7 / 11.3 / 26.1; 5.9 / 7.2 / 13.8 / 23.0; 4.6 / 5.6 / 7.2 / 12.3 |
+| sent to open (the guard's page) | 288.9 MB | **86.3 MB** (171.9 MB in runs where the page took the project twice) |
+| engine heap after opening (headless) | 584 MB | 513 MB |
+
+On the stress tower the frame's main-thread time is the same within the machine's noise with and without the instances (the
+draws fall by 17 %, a draw costs ~10 µs here); on the user's file, with three times the pieces per type, the draws fall by a third.
+
+On the way: the instance layer drew the copies a second time (it took every `instance` item: fixed, it leaves copies alone);
+per-instance levels redrew the sun's shadows at nearly every move (Medium's and Realistic's triangles half again): line flips no
+longer ask for it and faces are not left out per instance.
+
+### Render guard (SwiftShader, 960 × 600; the block now has round tables and turned chairs: 36 copies drawn as instances)
+
+All 42 cases within tolerance (six of them run again with `--only`: three had not settled while the engine's tests ran beside
+them, three needed the guard to count the lines the instances leave out far away, which it did not). Merged against base, where
+the copies are drawn as instances against element by element: at most 0.008 % of pixels changed, block 1.3 (whole and near),
+0.132 % / 11.6 far (the fighting faces, as before); the levels' X-ray and wireframe cases change 0.06–0.22 % (the copies' edges
+left out far away, counted now). The still frame after a move is the picture before it again (the instances' levels decided
+afresh when the effects while moving end: with the hysteresis the lines the Fast step had left out stayed out, block 10.5).
+
+### Not instanced, and why
+
+- **Doors and windows** (1,513 and 919 on the tower, 33 and 14 shapes): each is built by its wall's opening (its frame cut to
+  the wall's thickness, its reveal), not as a placed body; sharing them needs the joinery module to build a type's body once per
+  wall thickness and hand and place it, as furniture does now. The next lever; the merged chunks draw them meanwhile.
+- **Walls, slabs, stairs, railings**: each is its own shape (335 shapes for 6,444 wall pieces, mostly once each).
+- **Placed Studio parts and IFC references** keep the instance layer (`instancing.ts`): a million references must not become a
+  million elements; moving Studio parts to copies would give them hover and outline (left, same mechanism).
+- **See-through parts of copies** (a table's glass) go to the through batches as before (sorted exactly).
+- A copy under a mirror (none from the engine: a mirrored piece has its own body) or with attributes a batch cannot hold is
+  merged per chunk.
+
+### Left
+
+- Bodies no longer used stay in the session's and the page's mesh maps until the project is opened again (as Studio parts').
+- Doors and windows as copies (above).

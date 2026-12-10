@@ -21,6 +21,8 @@
 //   lapin.render3d.live, decision 1450); unset: the setting (Automatic). A shader that does not compile is reported.
 //   PERF_EVAL='js': evaluated in the page before the picture (--shot); PERF_CONSOLE=1: the page's warnings and errors printed.
 //   LAPIN_MERGE=0 in the page (localStorage lapin.merge3d = '0') draws every element on its own, as before decision 1206.
+//   LAPIN_INSTANCE=0 (localStorage lapin.instance3d = '0'): copies of a shared mesh merged per chunk, not drawn as instances
+//   (decision 2408). The draws count a multi-draw (an instance batch) as one, its ranges apart (`multi`).
 //   LAPIN_DYNRES=0|1: the resolution while moving off or on (localStorage lapin.dynRes, decision 1229); unset: the setting
 //   (Automatic). The turning frames' scale is printed (the canvas's width over the full one: median and lowest).
 //   LAPIN_MOVINGFX=0|1: the effects while moving (decision 2347) off or on; unset: the setting (Automatic). The step the turning
@@ -56,6 +58,7 @@ const profileFrames = args.includes('--profile');
 const merge = process.env.LAPIN_MERGE !== '0';
 // LAPIN_LOD=0: no distance levels for the merged drawing; LAPIN_MERGE_WORKER=1: merged in a worker, not on the page (decision 1207).
 const lod = process.env.LAPIN_LOD !== '0';
+const instance = process.env.LAPIN_INSTANCE !== '0';
 const mergeWorker = process.env.LAPIN_MERGE_WORKER === '1';
 // LAPIN_MERGE_TRANSPARENT=0|1: see-through parts one by one, or merged per chunk regardless of order (localStorage
 // lapin.merge3dTransparent); unset: the default (merged in drawing order where that is exact, decision 1210).
@@ -109,11 +112,13 @@ const chromeArgs = gpu
 const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--enable-precise-memory-info', '--js-flags=--expose-gc', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', ...chromeArgs] });
 const page = await browser.newPage({ viewport: { width: pageW, height: pageH }, deviceScaleFactor: dpr });
 const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
+page.on('pageerror', (e) => { errors.push(e.message); if (process.env.PERF_CONSOLE) console.log('page error: ' + e.message.slice(0, 400)); });
 page.on('dialog', (d) => void d.accept());
+if (process.env.PERF_CONSOLE) page.on('response', (r) => { if (r.status() >= 400) console.log(`console response ${r.status()}: ${r.url().slice(0, 200)}`); });
 page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); if (process.env.PERF_CONSOLE && (m.type() === 'warning' || m.type() === 'error')) console.log('console ' + m.type() + ': ' + m.text().slice(0, 300)); if (/Shader Error|Program Info Log|VALIDATE_STATUS/.test(m.text())) errors.push(m.text().slice(0, 400)); });
 if (process.env.PERF_UPLOADS) await page.addInitScript(() => { window.__traceUploads = true; });
-await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows, movingFx]) => {
+await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows, movingFx, instance]) => {
+  try { localStorage.setItem('lapin.instance3d', instance ? '1' : '0'); } catch { /* kept */ }
   try { if (dynRes !== null) localStorage.setItem('lapin.dynRes', dynRes); } catch { /* kept */ }
   try { if (movingFx !== null) localStorage.setItem('lapin.movingFx', movingFx); } catch { /* kept */ }
   try { if (shadows !== null) localStorage.setItem('lapin.render3d.live', JSON.stringify({ shadows })); } catch { /* kept */ }
@@ -130,11 +135,33 @@ await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, d
     }
     for (const name of ['drawElementsInstanced', 'drawArraysInstanced']) {
       const f = proto[name];
-      if (f) proto[name] = function (...x) { stats.draws++; stats.instanced++; return f.apply(this, x); };
+      // Their triangles and lines too, times the instances (drawElementsInstanced: mode, count, type, offset, n; drawArraysInstanced: mode, first, count, n).
+      if (f) proto[name] = function (...x) { stats.draws++; stats.instanced++; const e = (name === 'drawArraysInstanced' ? x[2] : x[1]) * (name === 'drawArraysInstanced' ? x[3] : x[4]); if (x[0] === 4) stats.triangles += e / 3; else if (x[0] === 1) stats.lines += e / 2; return f.apply(this, x); };
     }
   };
   wrap(window.WebGL2RenderingContext?.prototype);
   wrap(window.WebGLRenderingContext?.prototype);
+  // A multi-draw (three's BatchedMesh: the merged instances, decision 2408) is one call that draws many ranges: counted as one
+  // draw, its triangles and lines summed, and the ranges it drew counted apart (`multi`).
+  stats.multi = 0;
+  const getExt = window.WebGL2RenderingContext?.prototype.getExtension;
+  if (getExt) window.WebGL2RenderingContext.prototype.getExtension = function (name) {
+    const ext = getExt.call(this, name);
+    if (name === 'WEBGL_multi_draw' && ext && !ext.__counted) {
+      ext.__counted = true;
+      const count = (mode, counts, offset, n) => { stats.draws++; let e = 0; for (let i = 0; i < n; i++) e += counts[offset + i]; stats.multi += n; if (mode === 4) stats.triangles += e / 3; else if (mode === 1) stats.lines += e / 2; };
+      const de = ext.multiDrawElementsWEBGL, da = ext.multiDrawArraysWEBGL;
+      ext.multiDrawElementsWEBGL = function (mode, counts, co, type, offsets, oo, n) { count(mode, counts, co, n); return de.call(this, mode, counts, co, type, offsets, oo, n); };
+      ext.multiDrawArraysWEBGL = function (mode, firsts, fo, counts, co, n) { count(mode, counts, co, n); return da.call(this, mode, firsts, fo, counts, co, n); };
+    }
+    return ext;
+  };
+  // The bytes the engine sends the page (every WebSocket message), for what a project's opening costs on the wire.
+  window.__wsBytes = 0;
+  const WS = window.WebSocket;
+  window.WebSocket = class extends WS {
+    constructor(...a) { super(...a); this.addEventListener('message', (e) => { const d = e.data; window.__wsBytes += typeof d === 'string' ? d.length : d.byteLength ?? d.size ?? 0; }); }
+  };
   // PERF_UPLOADS=1: who uploads buffers while turning (each bufferData's callers, counted; window.__uploads).
   if (window.__traceUploads) {
     const up = (window.__uploads = new Map());
@@ -144,9 +171,17 @@ await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, d
   }
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) => raf((t) => { const t0 = performance.now(); try { cb(t); } finally { stats.frameMs += performance.now() - t0; } });
-}, [merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows, movingFx]);
+}, [merge, lod, mergeWorker, display, mergeTransparent, dynRes, shadows, movingFx, instance]);
 await page.goto(`http://localhost:${uiPort}/`);
-await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 120_000 });
+try {
+  await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 300_000 });
+} catch (e) {
+  // What the page shows instead (a start screen that never came: an error, a module that did not load).
+  console.log(`▸ the start screen did not come: ${JSON.stringify((await page.evaluate(() => document.body?.innerText ?? '')).slice(0, 600))}`);
+  // Which of the app's modules does not load (an import that throws shows here).
+  for (const m of ['/src/boot.tsx', '/src/platform/extensions/host.ts']) console.log(`▸ import ${m}: ${await page.evaluate(async (m) => { try { await import(m); return 'ok'; } catch (e) { return String(e); } }, m)}`);
+  throw e;
+}
 const ev = (fn, a) => page.evaluate(fn, a);
 
 let openMs = null;
@@ -159,12 +194,14 @@ if (project) {
   }, [basename(project), bytes]);
   if (!ok) throw new Error('the project did not open');
   openMs = Date.now() - t0;
-  console.log(`▸ opened ${basename(project)} in ${openMs} ms`);
+  console.log(`▸ opened ${basename(project)} in ${openMs} ms, ${(await ev(() => window.__wsBytes) / 2 ** 20).toFixed(1)} MB received from the engine`);
 } else {
   await page.getByRole('button', { name: /new project/i }).first().click();
 }
 await page.waitForSelector('[data-testid=pane-0]', { timeout: 60_000 });
 await page.waitForTimeout(2000);
+// The view's looks asked once the engine has opened the project (on a loaded machine the page's own ask may time out while it opens).
+if (project) await ev(async () => { const { query } = await import('/src/engine/session.ts'); const { setLooks } = await import('/src/platform/looks.ts'); const l = await query('view.looks3d', { id: '3d' }); if (l) setLooks('visibility', l); });
 
 // Without a project: a residential tower, one storey of flats built and copied to the storeys above (3.00 m each).
 if (!project) {
@@ -239,12 +276,13 @@ const alone = await ev(async () => {
 });
 if (alone) console.log(`▸ alone: ${JSON.stringify(alone)}`);
 // Why the elements drawn alone are (MergedLayer.stats.why, decision 2344), and their share of those with something to draw.
-const readUnmerged = () => ev(() => { const h = document.querySelector('[data-merged-why]'); return h ? { why: Object.fromEntries((h.getAttribute('data-merged-why') || '').split(',').filter(Boolean).map((x) => { const [k, n] = x.split(':'); return [k, Number(n)]; })), aloneShare: Number(h.getAttribute('data-merged-alone') ?? 0) } : null; });
+// The elements drawn from the instances (decision 2408): the readout's seventh field, and the instance batches.
+const readUnmerged = () => ev(() => { const h = document.querySelector('[data-merged-why]'); const m = window.__lapinScene?.userData?.merged; return h ? { why: Object.fromEntries((h.getAttribute('data-merged-why') || '').split(',').filter(Boolean).map((x) => { const [k, n] = x.split(':'); return [k, Number(n)]; })), aloneShare: Number(h.getAttribute('data-merged-alone') ?? 0), instanced: m?.stats.instanced ?? 0, instBatches: m?.stats.instBatches ?? 0 } : null; });
 const unmerged = await readUnmerged();
-if (unmerged) console.log(`▸ unmerged: ${(unmerged.aloneShare * 100).toFixed(2)} % of the drawn elements alone; why: ${JSON.stringify(unmerged.why)}`);
+if (unmerged) console.log(`▸ unmerged: ${(unmerged.aloneShare * 100).toFixed(2)} % of the drawn elements alone; why: ${JSON.stringify(unmerged.why)}; instanced: ${unmerged.instanced} elements in ${unmerged.instBatches} batches`);
 // PERF_PROBE='js': evaluated in the page once the view has settled (before turning), its answer printed.
 if (process.env.PERF_PROBE) console.log('▸ probe', JSON.stringify(await ev(process.env.PERF_PROBE)).slice(0, 4000));
-console.log(`▸ ${gl.renderer}, canvas ${gl.size?.join(' × ')}, merge ${merge ? 'on' : 'off'}, lod ${lod ? 'on' : 'off'}, display ${display}, style ${style}, merged/alone/draws/linesHidden/facesHidden/worker ${gl.merged}`);
+console.log(`▸ ${gl.renderer}, canvas ${gl.size?.join(' × ')}, merge ${merge ? 'on' : 'off'}, lod ${lod ? 'on' : 'off'}, display ${display}, style ${style}, merged/alone/draws/linesHidden/facesHidden/worker/instanced ${gl.merged}, instancing ${instance ? 'on' : 'off'}`);
 // The merge's time on the page's thread (gathering, sending, making the batches) and in the worker, since the view opened.
 const mergeTime = await ev(() => { const s = window.__lapinScene?.userData?.merged?.stats; return s ? { mainMs: Math.round(s.mainMs), workerMs: Math.round(s.workerMs), sends: s.sends, applied: s.applied, sendMs: Math.round(s.sendMs), through: `${s.throughOn}/${s.through} on, off at [${s.throughOff}], built in ${Math.round(s.throughBuildMs)} ms, frame check ${s.throughMs.toFixed(2)} ms` } : null; });
 if (mergeTime) console.log(`▸ merge time: ${JSON.stringify(mergeTime)}`);
@@ -258,7 +296,7 @@ const turn = (n) => ev(async ([n, drag, zoom]) => {
   await next();
   for (let i = 0; i < n; i++) {
     const s = window.__draw;
-    s.draws = 0; s.instanced = 0; s.triangles = 0; s.lines = 0; s.frameMs = 0;
+    s.draws = 0; s.instanced = 0; s.multi = 0; s.triangles = 0; s.lines = 0; s.frameMs = 0;
     const c = useCamera.getState();
     if (zoom) api?.orbitTo({ distance: c.distance * (i % 2 ? 1 / 0.97 : 0.97) }, false);
     else api?.orbitTo({ azimuth: c.azimuth + 0.03 }, false);
@@ -267,13 +305,13 @@ const turn = (n) => ev(async ([n, drag, zoom]) => {
     if (!drag) await next();
     const cv = document.querySelector('[data-testid=pane-0] canvas');
     const fxNow = Number(document.querySelector('[data-moving-fx]')?.getAttribute('data-moving-fx')?.split('/')[0] ?? 0);
-    out.push({ draws: s.draws, instanced: s.instanced, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0, scale: cv ? cv.width / Math.max(1, cv.clientWidth * devicePixelRatio) : 1, fx: fxNow });
+    out.push({ draws: s.draws, instanced: s.instanced, multi: s.multi, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0, scale: cv ? cv.width / Math.max(1, cv.clientWidth * devicePixelRatio) : 1, fx: fxNow });
   }
   return out;
 }, [n, drag, zoom]);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const summary = (rows) => ({
-  draws: median(rows.map((r) => r.draws)), instanced: median(rows.map((r) => r.instanced)), triangles: median(rows.map((r) => r.triangles)), lines: median(rows.map((r) => r.lines)),
+  draws: median(rows.map((r) => r.draws)), instanced: median(rows.map((r) => r.instanced)), multi: median(rows.map((r) => r.multi)), triangles: median(rows.map((r) => r.triangles)), lines: median(rows.map((r) => r.lines)),
   frameMs: +median(rows.map((r) => r.frameMs)).toFixed(1), fps: +(1000 / median(rows.map((r) => r.wallMs / (drag ? 1 : 2)))).toFixed(1),
   // The last half's frames (after the resolution while moving has found its step): their wall time and scale.
   wallMsLate: +median(rows.slice(Math.floor(rows.length / 2)).map((r) => r.wallMs)).toFixed(1),
@@ -295,7 +333,8 @@ if (process.env.PERF_UPLOADS) await ev(async () => {
 const first = await turn(frames);
 if (process.env.PERF_UPLOADS) console.log('▸ left while turning:\n' + (await ev(() => [...window.__leftBy].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => `  ${v}  ${k}`).join('\n'))));
 if (process.env.PERF_UPLOADS) console.log('▸ uploads while turning:\n' + (await ev(() => [...window.__uploads].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `  ${v}  ${k}`).join('\n'))));
-const result = { openMs, gpu: gl.renderer, merge, lod, mergeWorker, display, style, dynRes, movingFx, shadows, zoom, unmerged, size: [pageW, pageH, dpr], mergeTime, turning: summary(first), memory: [] };
+const wsMB = +((await ev(() => window.__wsBytes)) / 2 ** 20).toFixed(1);
+const result = { openMs, wsMB, gpu: gl.renderer, merge, instance, lod, mergeWorker, display, style, dynRes, movingFx, shadows, zoom, unmerged, size: [pageW, pageH, dpr], mergeTime, turning: summary(first), memory: [] };
 console.log(`▸ turning: ${JSON.stringify(result.turning)}`);
 // The other displays (--displays), each in the same page: the profile switched, the merge left to settle, turned again.
 result.displays = [{ display, turning: result.turning, unmerged }];

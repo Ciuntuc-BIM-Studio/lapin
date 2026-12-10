@@ -1,36 +1,41 @@
 {
-  "about": "The scale guard's budgets (scripts/perf-guard.mjs, docs/plan-instancing.md \"Large models\", decision 2348). Measured on the generated stress tower (28 storeys, stress-tower.mjs --stress) on an M1 Max (Chrome on the graphics chip, Release engine) with headroom (measured 09.12.2026: draws 566 / 1,047 / 1,088 / 1,745, frame 5.2 / 6.5 / 7.0 / 9.4 ms, triangles 1.44 / 2.84 / 2.84 / 4.28 M, nothing drawn alone; the engine opened it in 7.8 s, heap 540 MB, 640,000 reads, at most 3,385 for one build); a run over any of them fails. Raise one only on purpose: say in the commit why the model needs more and what was measured, and keep the headroom. draws and triangles do not depend on the machine; the times do (PERF_GUARD_TIME_SCALE=2 doubles them on a slower one).",
+  "about": "The scale guard's budgets (scripts/perf-guard.mjs, docs/plan-instancing.md \"Large models\", decision 2348). Measured on the generated stress tower (28 storeys, stress-tower.mjs --stress) on an M1 Max (Chrome on the graphics chip, Release engine) with headroom (measured 09.12.2026: draws 566 / 1,047 / 1,088 / 1,745, frame 5.2 / 6.5 / 7.0 / 9.4 ms, triangles 1.44 / 2.84 / 2.84 / 4.28 M, nothing drawn alone; the engine opened it in 7.8 s, heap 540 MB, 640,000 reads, at most 3,385 for one build); a run over any of them fails. Raise one only on purpose: say in the commit why the model needs more and what was measured, and keep the headroom. draws and triangles do not depend on the machine; the times do (PERF_GUARD_TIME_SCALE=2 doubles them on a slower one). Tightened with the instances (decision 2408, 10.12.2026; furniture drawn as copies of its type's body, stress-tower.mjs with turned sofas and mirrored beds): measured draws 483 / 881 / 922 / 1,496 (581 / 1,077 / 1,118 / 1,790 with LAPIN_INSTANCE=0), triangles 1.63 / 3.24 / 3.24 / 4.87 M, 2,688 pieces drawn as instances, 86 MB sent to open the project in the guard's page (twice that in a run where the page took the project twice, a resync while the engine was busy: run it again); `instancedMin` is a floor (at least so many elements drawn as instances: --break-instancing must fail it). The machine was loaded by other builds that day, so the time budgets were left as they were.",
   "storeys": 28,
   "displays": {
     "drawing": {
-      "draws": 700,
+      "draws": 560,
       "frameMs": 15,
       "triangles": 1800000,
-      "aloneShare": 0.02
+      "aloneShare": 0.02,
+      "instancedMin": 2600
     },
     "diagram": {
-      "draws": 1250,
+      "draws": 1000,
       "frameMs": 18,
       "triangles": 3600000,
-      "aloneShare": 0.02
+      "aloneShare": 0.02,
+      "instancedMin": 2600
     },
     "medium": {
-      "draws": 1300,
+      "draws": 1050,
       "frameMs": 20,
       "triangles": 3600000,
-      "aloneShare": 0.02
+      "aloneShare": 0.02,
+      "instancedMin": 2600
     },
     "realistic": {
-      "draws": 2100,
+      "draws": 1700,
       "frameMs": 25,
       "triangles": 5400000,
-      "aloneShare": 0.02
+      "aloneShare": 0.02,
+      "instancedMin": 2600
     }
   },
   "engine": {
     "openMs": 20000,
     "heapMB": 900,
     "maxOwnReads": 4500,
-    "ownReads": 800000
+    "ownReads": 800000,
+    "wireMB": 130
   }
 }

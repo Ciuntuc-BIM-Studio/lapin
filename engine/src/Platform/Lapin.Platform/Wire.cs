@@ -107,8 +107,9 @@ public sealed record RenderItem(
 /// <summary>
 /// An element drawn as an instance of a shared mesh (<see cref="SharedMesh"/>, docs/plan-instancing.md):
 /// its item has no parts of its own; <see cref="Matrix"/> places the mesh, 12 numbers (the images of X, Y, Z and the origin).
+/// <para><see cref="Element"/>: drawn as an element of its own (<see cref="SharedInstance.Element"/>, decision 2406), not by the instance layer.</para>
 /// </summary>
-public sealed record RenderInstance(string Mesh, float[] Matrix);
+public sealed record RenderInstance(string Mesh, float[] Matrix, bool? Element = null);
 
 /// <summary>A mesh many elements are drawn with, in its own coordinates, part by part.</summary>
 public sealed record SharedMesh(string Id, IReadOnlyList<RenderPart> Parts, float[] Box);

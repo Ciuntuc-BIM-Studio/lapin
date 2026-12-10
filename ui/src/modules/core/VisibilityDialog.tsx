@@ -623,8 +623,15 @@ export function Visibility3D() {
   const view3dId = useUi((s) => s.view3dId);
   useEffect(() => {
     let live = true;
-    void import('../../platform/looks').then(({ setLooks }) =>
-      query<Record<string, { hidden?: boolean; opacity?: number; parts?: Record<string, { hidden?: boolean }> }>>('view.looks3d', { id: view3dId ?? '3d' }).then((looks) => { if (live && looks) setLooks('visibility', looks); }));
+    // Asked again while there is no answer (an engine still opening a large project lets the first ask time out: a tower's rooms,
+    // hidden by the view, were drawn; forum topic 391), a few times.
+    const ask = (left: number) => void import('../../platform/looks').then(({ setLooks }) =>
+      query<Record<string, { hidden?: boolean; opacity?: number; parts?: Record<string, { hidden?: boolean }> }>>('view.looks3d', { id: view3dId ?? '3d' }).then((looks) => {
+        if (!live) return;
+        if (looks) setLooks('visibility', looks);
+        else if (left > 0) setTimeout(() => { if (live) ask(left - 1); }, 2000);
+      }));
+    ask(5);
     return () => { live = false; };
   }, [nodes, view3dId]);
   return null;

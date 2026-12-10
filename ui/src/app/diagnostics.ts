@@ -67,6 +67,9 @@ export interface View3dStats {
   alone: number;
   why: Record<string, number>;
   batches: number;
+  /** Of the merged, those drawn as instances of a shape many share (decision 2407), and the instance batches among the batches. */
+  instanced?: number;
+  instBatches?: number;
   /** The main thread's time for the last frames drawn (ms, their mean). */
   frameMs: number;
 }
@@ -214,7 +217,8 @@ export function diagnosticsText(d: Diagnostics): string {
   const v = d.view3d;
   if (v) {
     const why = Object.entries(v.why).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${M(n)}`).join(', ');
-    add('3D view', `${M(v.merged)} merged, ${M(v.alone)} alone${why ? ` (${why})` : ''}, ${M(v.batches)} batches, frame ${v.frameMs.toFixed(1)} ms`);
+    const inst = v.instanced ? ` (${M(v.instanced)} as instances, ${M(v.instBatches ?? 0)} instance batches)` : '';
+    add('3D view', `${M(v.merged)} merged${inst}, ${M(v.alone)} alone${why ? ` (${why})` : ''}, ${M(v.batches)} batches, frame ${v.frameMs.toFixed(1)} ms`);
   }
   add('Runs in', d.where);
   add('User agent', d.userAgent);

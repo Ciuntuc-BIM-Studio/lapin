@@ -22,6 +22,7 @@ import { MergeRunner, mergeParts, type MergeBatchRequest, type MergedArrays, typ
 import { MergedLod, sizeClassOf, type CameraPose, type LodBatch, type LodOptions, type SizeClass } from './mergedLod';
 import type { LodCamera } from './lod';
 import { centreOf, ThroughBatch, type ThroughMember } from './mergedThrough';
+import { INSTANCE_FROM, instanceWanted, MergedInstances, sharedLeaf, type InstPlaced } from './mergedInstances';
 
 /** A chunk's size: a band of height and a cell in plan (m). */
 export const CHUNK_Z = 6;
@@ -84,7 +85,7 @@ export interface MergeEntry { object: THREE.Object3D }
 
 /** A chunk's elements as gathered for a merge: each with its state and drawn objects, and the objects by batch key. */
 interface Gathered {
-  members: { rec: Rec; state: number[]; leaves: Mergeable | null }[];
+  members: { rec: Rec; state: number[]; leaves: Mergeable | null; inst: { key: string; leaf: Leaf; skip: boolean }[] }[];
   byKey: Map<string, { leaf: THREE.Mesh | THREE.LineSegments; rec: Rec }[]>;
   /** Per batch key, its biggest element's largest dimension (m). */
   size: Map<string, number>;
@@ -111,6 +112,10 @@ interface Rec {
   /** Its see-through meshes merged in drawing order (mode 'sorted'), and where they are while a through batch holds them. */
   through: THREE.Mesh[];
   thrPlaced: { leaf: THREE.Mesh; batch: ThroughBatch }[];
+  /** Its objects drawn as instances of a geometry many elements share (mergedInstances.ts, decision 2407), and where. */
+  inst: InstPlaced[];
+  /** The shared geometries its objects draw (a copy's, copies3d.ts), counted once each in `MergedLayer.uses`. */
+  shares: THREE.BufferGeometry[];
   /** Its state when merged (null: not merged), and when last looked at. */
   baked: number[] | null;
   seen: number[] | null;
@@ -493,6 +498,20 @@ function leafKey(chunk: string, size: number, l: Leaf, skip = false): string {
   return `${chunk}#z${sizeClassOf(size)}#${skip ? 'k#' : ''}${lines ? (isSil(l) ? 'LS' : 'L') : uv ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
 }
 
+/**
+ * A leaf's key among the instances (mergedInstances.ts): its leaf key without the chunk and size class (one batch per material
+ * over the whole view), with its geometry's attributes (a batch's geometries must all have the same).
+ */
+function instanceKey(l: Leaf, skip: boolean): string {
+  const lines = (l as THREE.LineSegments).isLineSegments === true;
+  const g = l.geometry;
+  const attrs = Object.keys(g.attributes).sort().join(',') + (g.index ? '+i' : '');
+  return `I#${skip ? 'k#' : ''}${lines ? (isSil(l) ? 'LS' : 'L') : 'M'}#${attrs}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
+}
+
+/** The attributes a leaf's geometry may carry to be instanced: faces' position, normal and texture coordinates; lines' position (and a silhouette's own). */
+const INSTANCE_ATTRS = new Set(['position', 'normal', 'uv', 'other', 'nA', 'nB']);
+
 /** Why an element draws as itself now (null: wholly from the batches). */
 function whyAlone(r: Rec, enabled: boolean): MergeWhy | null {
   if (!enabled) return 'off';
@@ -508,6 +527,10 @@ export class MergedLayer {
   readonly batches = new Map<string, Batch>();
   /** The see-through meshes merged in drawing order, per material over the whole view (mergedThrough.ts, decision 1210). */
   readonly through = new Map<string, ThroughBatch>();
+  /** The objects many elements share drawn as instances, per material over the whole view (mergedInstances.ts, decision 2407). */
+  readonly inst: MergedInstances;
+  /** How many elements draw each shared geometry (a copy's, copies3d.ts): instanced from INSTANCE_FROM. */
+  readonly uses = new Map<THREE.BufferGeometry, number>();
   private thrDirty = false;
   /** Changes when an element joins or leaves the merged drawing (a through batch writes its order again). */
   private version = 0;
@@ -541,7 +564,9 @@ export class MergedLayer {
     /** Through batches built, drawn in the last frame, and what kept the others off (another blended thing of their order). */
     through: 0, throughOn: 0, throughOff: '' as string, throughMs: 0, throughBuildMs: 0,
     /** The elements drawn as themselves, by why (`MergeWhy`), and the share of those with something to draw that are (0–1). */
-    why: {} as Partial<Record<MergeWhy, number>>, aloneShare: 0 };
+    why: {} as Partial<Record<MergeWhy, number>>, aloneShare: 0,
+    /** The elements drawn from the instances (wholly or in part: mergedInstances.ts, decision 2407), and the instance batches. */
+    instanced: 0, instBatches: 0 };
 
   /**
    * `changed`: drawn again (a chunk merged anew); `now`: the clock (the tests' own); `worker`: makes the merge's worker
@@ -552,6 +577,7 @@ export class MergedLayer {
     this.group.visible = false;
     this.group.matrixAutoUpdate = false;
     this.runner = new MergeRunner(worker);
+    this.inst = new MergedInstances(this.group);
   }
 
   /** Whether a merge is still to come: chunks waiting or away, or an element's change not settled yet (the render guard waits). */
@@ -570,12 +596,14 @@ export class MergedLayer {
    * the batches changed. True when something changed (the view's shadows drawn again).
    */
   relevel(cam: LodCamera, pose: CameraPose, o: LodOptions): boolean {
-    if (!this.batches.size) return false;
-    if (!this.lod.update(cam, pose, this.batches.values(), o)) return false;
-    for (const b of this.batches.values()) b.object.visible = this.lod.isShown(b.key);
-    this.stats.linesHidden = this.lod.stats.lines;
+    // The instances' own, per instance (mergedInstances.ts): counted with the batches' (what the levels leave out, which the
+    // render guard's tolerance follows).
+    const inst = this.inst.batches.size > 0 && this.inst.relevel(cam, pose, o);
+    const changed = this.batches.size > 0 && this.lod.update(cam, pose, this.batches.values(), o);
+    if (changed) for (const b of this.batches.values()) b.object.visible = this.lod.isShown(b.key);
+    this.stats.linesHidden = this.lod.stats.lines + (this.inst.batches.size ? this.inst.stats.linesHidden : 0);
     this.stats.facesHidden = this.lod.stats.faces;
-    return true;
+    return changed || inst;
   }
 
   get enabled(): boolean { return this.enabled_; }
@@ -600,7 +628,11 @@ export class MergedLayer {
     for (const [id, e] of live) {
       if (this.records.has(id)) continue;
       const { chunk, size } = placeOf(e.object);
-      const r: Rec = { id, object: e.object, chunk, size, skip: this.captureSkip?.(id) ?? false, placed: [], partial: false, through: [], thrPlaced: [], baked: null, seen: null, in: false, since: null, why: null };
+      const r: Rec = { id, object: e.object, chunk, size, skip: this.captureSkip?.(id) ?? false, placed: [], partial: false, through: [], thrPlaced: [], inst: [], shares: [], baked: null, seen: null, in: false, since: null, why: null };
+      // The shared geometries it draws, counted (a copy's: from INSTANCE_FROM elements, they are drawn as instances).
+      const shares = new Set<THREE.BufferGeometry>();
+      e.object.traverse((c) => { const g = (c as THREE.Mesh).geometry; if (g?.userData.shared) shares.add(g); });
+      for (const g of shares) { r.shares.push(g); this.uses.set(g, (this.uses.get(g) ?? 0) + 1); }
       this.records.set(id, r);
       this.byObject.set(e.object, r);
       let set = this.chunks.get(chunk);
@@ -614,6 +646,8 @@ export class MergedLayer {
 
   private drop(r: Rec): void {
     if (r.in) this.leave(r);
+    if (r.inst.length) { this.inst.remove(r.inst); r.inst = []; }
+    for (const g of r.shares) { const n = (this.uses.get(g) ?? 1) - 1; if (n > 0) this.uses.set(g, n); else this.uses.delete(g); }
     this.records.delete(r.id);
     if (this.byObject.get(r.object) === r) this.byObject.delete(r.object);
     if (r.thrPlaced.length) this.thrDirty = true;
@@ -630,6 +664,7 @@ export class MergedLayer {
       a.addUpdateRange(p.start, p.count);
       a.needsUpdate = true;
     }
+    if (r.inst.length) this.inst.setIn(r.inst, false);
     r.in = false;
     this.version++;
     this.stats.left++;
@@ -643,6 +678,7 @@ export class MergedLayer {
       a.addUpdateRange(p.start, p.count);
       a.needsUpdate = true;
     }
+    if (r.inst.length) this.inst.setIn(r.inst, true);
     r.in = true;
     this.version++;
   }
@@ -663,7 +699,7 @@ export class MergedLayer {
         wait = true;
         continue;
       }
-      if (r.baked && (r.placed.length || r.thrPlaced.length) && same(r.baked, s)) { this.back(r); r.seen = r.baked; r.since = null; continue; }
+      if (r.baked && (r.placed.length || r.thrPlaced.length || r.inst.length) && same(r.baked, s)) { this.back(r); r.seen = r.baked; r.since = null; continue; }
       if (!same(r.seen, s)) { r.seen = s.slice(); r.since = t; wait = true; continue; }
       if (r.since === null) continue;
       if (t - r.since < SETTLE_MS) { wait = true; continue; }
@@ -722,18 +758,22 @@ export class MergedLayer {
 
   /** A chunk's mergeable elements as they are now, by batch key (nothing in the records changed yet). */
   private gather(chunk: string): Gathered {
-    const members: { rec: Rec; state: number[]; leaves: Mergeable | null }[] = [];
+    const members: Gathered['members'] = [];
     const byKey = new Map<string, { leaf: Leaf; rec: Rec }[]>();
     const size = new Map<string, number>();
+    const instancing = instanceWanted();
     for (const id of this.chunks.get(chunk) ?? []) {
       const r = this.records.get(id)!;
       r.object.updateWorldMatrix(true, true);
       const why: { reason?: MergeWhy } = {};
       const leaves = mergeable(r.object, why);
       r.why = why.reason ?? null;
-      members.push({ rec: r, state: stateOf(r.object), leaves: anyMerged(leaves) ? leaves : null });
+      const inst: Gathered['members'][number]['inst'] = [];
+      members.push({ rec: r, state: stateOf(r.object), leaves: anyMerged(leaves) ? leaves : null, inst });
       if (!leaves?.length) continue;
       for (const l of leaves) {
+        // A geometry enough elements share: an instance of the view's batch for its material, not a copy in the chunk's.
+        if (instancing && this.instanceable(l)) { inst.push({ key: instanceKey(l, r.skip), leaf: l, skip: r.skip }); continue; }
         const k = leafKey(chunk, r.size, l, r.skip);
         const list = byKey.get(k);
         if (list) list.push({ leaf: l, rec: r }); else byKey.set(k, [{ leaf: l, rec: r }]);
@@ -741,6 +781,18 @@ export class MergedLayer {
       }
     }
     return { members, byKey, size };
+  }
+
+  /**
+   * Whether a leaf is drawn as an instance (decision 2407): its geometry a copy's that at least INSTANCE_FROM elements draw,
+   * opaque, not mirrored (a batch cannot turn one instance's faces), with only the attributes a batch takes.
+   */
+  private instanceable(l: Leaf): boolean {
+    if (!sharedLeaf(l) || (this.uses.get(l.geometry) ?? 0) < INSTANCE_FROM) return false;
+    const m = l.material as THREE.Material;
+    if (m.transparent || l.matrixWorld.determinant() <= 0) return false;
+    for (const a of Object.keys(l.geometry.attributes)) if (!INSTANCE_ATTRS.has(a)) return false;
+    return true;
   }
 
   /** A chunk's batches made again from what was gathered and merged: the old ones let go, the members placed. */
@@ -754,7 +806,9 @@ export class MergedLayer {
       r.through = m.leaves?.through ?? [];
       r.thrPlaced = [];
       r.seen = m.state;
-      if (m.leaves) { r.baked = m.state; r.in = true; }
+      // Its instances taken out and, merged, put back where it is now: the batches stay (mergedInstances.ts).
+      if (r.inst.length) { this.inst.remove(r.inst); r.inst = []; }
+      if (m.leaves) { r.baked = m.state; r.in = true; if (m.inst.length) r.inst = this.inst.add(m.inst, r.size); }
     }
     for (const [k, list] of g.byKey) {
       const a = merged.get(k);
@@ -864,17 +918,18 @@ export class MergedLayer {
   }
 
   private count(): void {
-    let merged = 0, alone = 0, drawn = 0, aloneDrawn = 0;
+    let merged = 0, alone = 0, drawn = 0, aloneDrawn = 0, instanced = 0;
     const why: Partial<Record<MergeWhy, number>> = {};
     for (const r of this.records.values()) {
       const reason = whyAlone(r, this.enabled_);
-      if (reason === null || reason === 'see-through') merged++; else alone++;
+      if (reason === null || reason === 'see-through') { merged++; if (r.inst.length) instanced++; } else alone++;
       if (reason) why[reason] = (why[reason] ?? 0) + 1;
       if (reason === 'hidden' || reason === 'empty') continue;
       drawn++;
       if (reason !== null) aloneDrawn++;
     }
-    this.stats.merged = merged; this.stats.alone = alone; this.stats.batches = this.batches.size + this.through.size;
+    this.stats.merged = merged; this.stats.alone = alone; this.stats.batches = this.batches.size + this.through.size + this.inst.batches.size;
+    this.stats.instanced = instanced; this.stats.instBatches = this.inst.batches.size;
     this.stats.why = why;
     this.stats.aloneShare = drawn ? aloneDrawn / drawn : 0;
   }
@@ -898,9 +953,11 @@ export class MergedLayer {
 
   /** Before the scene is drawn: the merged elements hidden, the merged meshes shown (states compared first when stale). */
   before(): void {
-    if (!this.enabled_ || (!this.batches.size && !this.through.size)) return;
+    if (!this.enabled_ || (!this.batches.size && !this.through.size && !this.inst.batches.size)) return;
+    this.inst.frame();
     if (this.holding) {
       for (const b of this.batches.values()) if ((b.lines || b.skip) && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
+      for (const b of this.inst.batches.values()) if ((b.lines || b.skip) && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
       for (const b of this.through.values()) if (b.skip && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
     } else if (this.stale_ || this.now() - this.lastFull > 1000) this.check();
     for (const r of this.records.values()) {
@@ -916,6 +973,7 @@ export class MergedLayer {
       const thrOn = r.thrPlaced.length === r.through.length && r.thrPlaced.every((p) => p.batch.on);
       if (r.partial || !thrOn) {
         for (const p of r.placed) if (p.leaf.visible) { p.leaf.visible = false; this.hidden.push(p.leaf); }
+        for (const p of r.inst) if (p.leaf.visible) { p.leaf.visible = false; this.hidden.push(p.leaf); }
         for (const p of r.thrPlaced) if (p.batch.on && p.leaf.visible) { p.leaf.visible = false; this.hidden.push(p.leaf); }
         continue;
       }
@@ -1003,12 +1061,13 @@ export class MergedLayer {
   }
 
   /** How many draws the merged meshes make (those with something in them). */
-  draws(): number { return this.batches.size + this.through.size; }
+  draws(): number { return this.batches.size + this.through.size + this.inst.draws(); }
 
   /** The merged meshes' objects, per chunk and through batches (a capture puts out their glow). */
   *objects(): IterableIterator<THREE.Mesh | THREE.LineSegments> {
     for (const b of this.batches.values()) yield b.object;
     for (const b of this.through.values()) yield b.object;
+    yield* this.inst.objects();
   }
 
   dispose(): void {
@@ -1020,6 +1079,8 @@ export class MergedLayer {
     this.batches.clear();
     for (const b of this.through.values()) b.dispose();
     this.through.clear();
+    this.inst.dispose();
+    this.uses.clear();
     this.byObject.clear();
     this.records.clear();
     this.chunks.clear();

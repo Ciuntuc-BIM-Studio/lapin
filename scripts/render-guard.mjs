@@ -162,7 +162,8 @@ await page.waitForTimeout(1500);
 
 // Without a project: a small residential block (three flats a storey, the tower of scripts/perf-3d-view.mjs cut down), its
 // storeys copied: facades with windows (glass: see-through, and letting light through in Realistic), doors, partitions,
-// rooms, a slab, a stair, tables.
+// rooms, a slab, a stair, tables, round tables and turned chairs (copies of their type's body, drawn as instances in the merged
+// pictures: the `inst` column, decision 2407).
 if (!project) {
   const built = await ev(async (storeys) => {
     const { execute, useSession } = await import('/src/engine/session.ts');
@@ -187,6 +188,14 @@ if (!project) {
     for (let x = 0; x < W; x += flat) for (const [y0, y1] of [[0, 4], [4, 8], [10, 14], [14, D]]) await run('architecture.addRoom', { storeyId, points: [[x, y0], [x + flat, y0], [x + flat, y1], [x, y1]], name: 'Room' });
     await run('architecture.addStair', { storeyId, x: 9, y: 8.2, x2: 13, y2: 8.2, width: 1.2 });
     for (let x = 0; x < W; x += flat) for (const y of [2, 16]) await run('furniture.place', { storeyId, kind: 'table', x: x + 3.5, y });
+    // Copies of one type turned (decision 2408: drawn as instances in the merged pictures): a round table on a pedestal (its
+    // silhouette lines) and a chair a quarter turn round in each flat.
+    const round = idOf(await run('furniture.createType', { kind: 'table', name: 'Round table', spec: { shape: 'round', base: 'pedestal', width: 1.1 } }));
+    for (let x = 0; x < W; x += flat) {
+      if (round) await run('furniture.place', { storeyId, typeId: round, x: x + 1.6, y: 12, against: false });
+      const chair = idOf(await run('furniture.place', { storeyId, kind: 'chair', x: x + 5.2, y: 6, against: false }));
+      if (chair) await run('element.update', { id: chair, attrs: { rotation: 90 } });
+    }
     if (storeys > 1) {
       const before = new Set(nodes().filter((n) => n.type === 'IfcBuildingStorey').map((n) => n.id));
       await run('storey.createMany', { heights: Array(storeys - 1).fill(3), start: 3, name: 'Level {n}' });
@@ -282,7 +291,7 @@ const shot = (merge, lod) => ev(async ([merge, lod]) => {
     why = { busy, waitingProbes, waitingBounce, probes: h?.dataset.probes, bounce: h?.dataset.bounce, readout: h?.dataset.merged };
   }
   const m = layer();
-  const stats = m ? { through: m.enabled ? `${m.stats.throughOn}/${m.stats.through}` : '-', merged: m.stats.merged, alone: m.stats.alone, batches: m.stats.batches, linesHidden: m.enabled ? m.stats.linesHidden : 0, facesHidden: m.enabled ? m.stats.facesHidden : 0, enabled: m.enabled } : null;
+  const stats = m ? { through: m.enabled ? `${m.stats.throughOn}/${m.stats.through}` : '-', merged: m.stats.merged, alone: m.stats.alone, batches: m.stats.batches, instanced: m.enabled ? m.stats.instanced : 0, linesHidden: m.enabled ? m.stats.linesHidden : 0, facesHidden: m.enabled ? m.stats.facesHidden : 0, enabled: m.enabled } : null;
   return { png: useCamera.getState().api.snapshot(1e6), stats, settled: still >= 3, why };
 }, [merge, lod]);
 
@@ -396,10 +405,10 @@ for (const c of cases) {
   const overLod = dl.changedPct > lodTol.changedPct || dl.maxBlock > lodTol.maxBlock;
   const ok = !overMerge && !overLod && base.settled && merged.settled && current.settled && (!mv || mv.ok);
   if (!ok) failed++;
-  const row = { case: c.name, merged: merged.stats ? `${merged.stats.enabled ? merged.stats.merged : 0}/${merged.stats.batches}` : '-', through: merged.stats?.through ?? '-', merge: { mae: dm.mae, changedPct: dm.changedPct, maxBlock: dm.maxBlock }, lod: { mae: dl.mae, changedPct: dl.changedPct, maxBlock: dl.maxBlock, leftOut }, moved: mv && { smallest: mv.smallest, restored: mv.restored, mae: mv.mae, changedPct: mv.changedPct, maxBlock: mv.maxBlock, ok: mv.ok }, settled: base.settled && merged.settled && current.settled, ok, s: Math.round((Date.now() - t0) / 1000) };
+  const row = { case: c.name, merged: merged.stats ? `${merged.stats.enabled ? merged.stats.merged : 0}/${merged.stats.batches}` : '-', instanced: merged.stats?.instanced ?? 0, through: merged.stats?.through ?? '-', merge: { mae: dm.mae, changedPct: dm.changedPct, maxBlock: dm.maxBlock }, lod: { mae: dl.mae, changedPct: dl.changedPct, maxBlock: dl.maxBlock, leftOut }, moved: mv && { smallest: mv.smallest, restored: mv.restored, mae: mv.mae, changedPct: mv.changedPct, maxBlock: mv.maxBlock, ok: mv.ok }, settled: base.settled && merged.settled && current.settled, ok, s: Math.round((Date.now() - t0) / 1000) };
   rows.push(row);
   if (!row.settled) console.log(`  not settled: ${JSON.stringify([base, merged, current].filter((x) => !x.settled).map((x) => x.why))}`);
-  console.log(`${ok ? '✓' : '✗'} ${c.name.padEnd(38)} merged ${row.merged.padEnd(10)} glass ${String(row.through).padEnd(4)} merge: mae ${String(dm.mae).padStart(6)} changed ${String(dm.changedPct).padStart(6)} % block ${String(dm.maxBlock).padStart(5)} | lod (${leftOut} left out): mae ${String(dl.mae).padStart(6)} changed ${String(dl.changedPct).padStart(6)} % block ${String(dl.maxBlock).padStart(5)}${mv ? ` | moved (×${mv.smallest}, ${mv.restored ? 'full again' : 'NOT RESTORED'}): changed ${mv.changedPct} % block ${mv.maxBlock}` : ''}${row.settled ? '' : ' (not settled)'} ${row.s} s`);
+  console.log(`${ok ? '✓' : '✗'} ${c.name.padEnd(38)} merged ${row.merged.padEnd(10)} inst ${String(row.instanced).padEnd(4)} glass ${String(row.through).padEnd(4)} merge: mae ${String(dm.mae).padStart(6)} changed ${String(dm.changedPct).padStart(6)} % block ${String(dm.maxBlock).padStart(5)} | lod (${leftOut} left out): mae ${String(dl.mae).padStart(6)} changed ${String(dl.changedPct).padStart(6)} % block ${String(dl.maxBlock).padStart(5)}${mv ? ` | moved (×${mv.smallest}, ${mv.restored ? 'full again' : 'NOT RESTORED'}): changed ${mv.changedPct} % block ${mv.maxBlock}` : ''}${row.settled ? '' : ' (not settled)'} ${row.s} s`);
 }
 writeFileSync(join(outDir, 'report.json'), JSON.stringify({ gpu, canvas: canvasSize, sun, tolerance: TOLERANCE, PIXEL_T, BLOCK, rows, errors: [...new Set(errors)].slice(0, 20) }, null, 2));
 if (errors.length) console.log(`page errors: ${[...new Set(errors)].slice(0, 6).join(' | ')}`);

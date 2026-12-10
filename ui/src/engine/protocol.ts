@@ -82,8 +82,13 @@ export interface RenderItem {
   instance?: RenderInstance | null;
 }
 
-/** A shared mesh's placement: 12 numbers, the images of X, Y and Z and of the origin (p ↦ O + X·x + Y·y + Z·z). */
-export interface RenderInstance { mesh: string; matrix: Float32Array }
+/**
+ * A shared mesh's placement: 12 numbers, the images of X, Y and Z and of the origin (p ↦ O + X·x + Y·y + Z·z). `element`: drawn
+ * as an element of its own (picked, lit, carried, given looks as any other; its objects the mesh's, shared by every copy), the
+ * merged drawing instancing the copies (decision 2407: furniture of one type); otherwise the instance layer draws it
+ * (instancing.ts: an IFC file's shared shapes, a placed Studio part).
+ */
+export interface RenderInstance { mesh: string; matrix: Float32Array; element?: boolean | null }
 
 /** A mesh many elements are drawn with, in its own coordinates; `box`: min x y z, max x y z. */
 export interface SharedMesh { id: string; parts: RenderPart[]; box: Float32Array }

@@ -460,6 +460,22 @@ public sealed class FurnitureModule : ILapinModule
         PlanMask(b, spec);
         // Its front, side and back as the type's symbols draw them in elevations and sections (decision 1022).
         var elevations = TypeRepresentations.Elevations(m, spec.Raw, b.Foot, b.XAxis, b.YAxis);
+        var parts = PartsOf(m, b, spec);
+        if (parts.Count == 0) return new ElementGeometry([], b.Plan, [at], ["The piece has no body."]);
+        var (w, d) = FurnitureBodies.Footprint(spec, length);
+        Vec2[] snaps = [at, b.Q(-w / 2, -d / 2), b.Q(w / 2, -d / 2), b.Q(w / 2, d / 2), b.Q(-w / 2, d / 2), b.Q(0, -d / 2), b.Q(0, d / 2)];
+        // The 3D view draws it as a copy of its body (decision 2406): the piece built once in its own frame, placed by a turn and a
+        // move. Every other reader (plans, sections, quantities, exports) keeps the parts built where it stands, as before.
+        var mirror = e.Bool("mirror") ^ FurnitureBodies.Handed(spec);
+        var shared = LocalBody(m, spec, length, mirror, parts) is { } local
+            ? new SharedInstance(local.Key, Xf(at, z, e.Num("rotation"))) { Local = local.Parts, Element = true }
+            : null;
+        return new ElementGeometry(parts, b.Plan, snaps, b.Warnings.Count > 0 ? b.Warnings : null, shared) { Elevations = elevations };
+    }
+
+    /// <summary>A piece's parts from its builder: a part per material role, in the roles' order.</summary>
+    static List<GeometryPart> PartsOf(IModelView m, Builder b, Spec spec)
+    {
         var parts = new List<GeometryPart>();
         foreach (var role in FurnitureKinds.RoleOrder)
         {
@@ -468,10 +484,43 @@ public sealed class FurnitureModule : ILapinModule
             var color = mat?.Str("color") ?? FurnitureKinds.RoleDefaults[role].Color;
             parts.Add(new GeometryPart(char.ToUpperInvariant(role[0]) + role[1..], color, Combine(solids), mat?.Id, "furniture:" + role));
         }
-        if (parts.Count == 0) return new ElementGeometry([], b.Plan, [at], ["The piece has no body."]);
-        var (w, d) = FurnitureBodies.Footprint(spec, length);
-        Vec2[] snaps = [at, b.Q(-w / 2, -d / 2), b.Q(w / 2, -d / 2), b.Q(w / 2, d / 2), b.Q(-w / 2, d / 2), b.Q(0, -d / 2), b.Q(0, d / 2)];
-        return new ElementGeometry(parts, b.Plan, snaps, b.Warnings.Count > 0 ? b.Warnings : null) { Elevations = elevations };
+        return parts;
+    }
+
+    /// <summary>A placement turning by <paramref name="rotation"/>° about z and moving to (at, z): 12 numbers, the images of x, y, z and the origin.</summary>
+    internal static double[] Xf(Vec2 at, double z, double rotation)
+    {
+        var (c, s) = (Math.Cos(rotation * Math.PI / 180), Math.Sin(rotation * Math.PI / 180));
+        return [c, s, 0, -s, c, 0, 0, 0, 1, at.X, at.Y, z];
+    }
+
+    // ---- Shared bodies (decision 2406) ----
+
+    /// <summary>The most bodies kept; past it the cache starts again (a project has a few dozen: a type, a length, a hand each).</summary>
+    const int BodyCacheSize = 512;
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Key, IReadOnlyList<GeometryPart> Parts)> Bodies = new();
+
+    /// <summary>
+    /// The piece's body in its own frame (at the origin, unturned; mirrored as the piece is), the same list for every piece of
+    /// the same type, length and hand while its materials are the same: the session tessellates it once and the 3D view draws
+    /// every piece as a copy of it (docs/plan-instancing.md, decision 2406). Its key holds all a body is made from: the type's
+    /// spec as written, the length, the hand, the user's model when there is one, and each part's material and its version (a
+    /// material changed in any way makes a new body, so the view's layers modes and looks are worked out again). Null when the
+    /// placed parts are not this body placed (a part more or fewer).
+    /// </summary>
+    internal static (string Key, IReadOnlyList<GeometryPart> Parts)? LocalBody(IModelView m, Spec spec, double? length, bool mirror, IReadOnlyList<GeometryPart> placed)
+    {
+        var mats = string.Join("|", placed.Select(p => p.Material is { } id && m.Get(id) is { } mat ? $"{p.Key}={id}@{mat.Version}:{p.Color}" : $"{p.Key}={p.Color}"));
+        var model = spec.Str(FurnitureModels.Key);
+        var text = $"{spec.Raw.ToJsonString()}|{length?.ToString("R", CultureInfo.InvariantCulture)}|{mirror}|{mats}|{(UserModels.Is(model) ? UserModels.Find(model) != null : false)}";
+        if (Bodies.TryGetValue(text, out var known)) return known.Parts.Count == placed.Count ? known : null;
+        var b = new Builder(new Vec2(0, 0), 0, 0, mirror);
+        FurnitureBodies.Build(b, spec, length);
+        var parts = PartsOf(m, b, spec);
+        if (parts.Count != placed.Count) return null;
+        if (Bodies.Count >= BodyCacheSize) Bodies.Clear();
+        var key = "furniture:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))[..20].ToLowerInvariant();
+        return Bodies.GetOrAdd(text, (key, parts));
     }
 
     /// <summary>Several solids as one part, as they are (they do not overlap much and are never merged).</summary>

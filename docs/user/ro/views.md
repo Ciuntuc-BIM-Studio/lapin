@@ -251,6 +251,8 @@ Cât timp camera se mișcă, o vedere cu mulți pixeli de umplut (Mediu și Real
 
 Un model mare (un bloc cu multe etaje, mii de elemente) poate fi ținut în loc de ce trimite vederea plăcii grafice la fiecare cadru, nu de pixelii ei: Vedere → **Calitate afișare** → *Efecte în mișcare* este **Automat** implicit. Cât timp camera se mișcă și cadrele se fac greu, vederea lasă deoparte întâi umbrirea din colțuri, apoi strălucirea și, departe, elementele mici, cum face precizia **Rapid**; de îndată ce camera se oprește desenează din nou totul, așa că o vedere nemișcată este aceeași imagine ca atunci când setarea e pe **Oprit**. Unde vederea se rotește deja fluid nu se schimbă nimic. Se păstrează pe acest calculator.
 
+Piesele unui tip de mobilier se desenează ca niște copii ale aceleiași forme: Lapin trimite forma o singură dată și locul fiecărei piese, iar vederea 3D desenează deodată toate piesele de același material. Mobilierul unui bloc înalt se deschide astfel mai repede și se rotește mai ușor; fiecare piesă se alege, se selectează, se ascunde, se colorează și se mută în continuare singură. O textură pe o piesă stă pe piesa însăși și se rotește cu ea, ca pe o piesă plasată.
+
 ![O casă în vederea realistă](shots/view-realistic.webp)
 
 #### Afișarea ca diagramă
