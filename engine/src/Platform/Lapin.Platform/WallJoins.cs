@@ -20,11 +20,21 @@ public readonly record struct EndCut(double Left, double Right)
 /// <paramref name="KMin"/> and <paramref name="KMax"/> are how far each face moves across per metre along the axis, from
 /// <paramref name="YMin"/> and <paramref name="YMax"/> at <paramref name="Start"/>. Both 0 for every other wall, whose joins are
 /// worked out exactly as before.
+/// <paramref name="Bottom"/> and <paramref name="Top"/>: the levels its body stands between, when its module knows them (a wall);
+/// the joins themselves are worked out in plan, these only keep walls one above the other from being joined automatically.
 /// </summary>
-public sealed record JoinWall(Vec2 Start, Vec2 End, double YMin, double YMax, EndCut? StartCut = null, EndCut? EndCut = null, double KMin = 0, double KMax = 0)
+public sealed record JoinWall(Vec2 Start, Vec2 End, double YMin, double YMax, EndCut? StartCut = null, EndCut? EndCut = null, double KMin = 0, double KMax = 0,
+    double? Bottom = null, double? Top = null)
 {
     /// <summary>Its thickness at its start.</summary>
     public double Thickness => YMax - YMin;
+
+    /// <summary>How much two bodies must share in height to be taken as meeting (a wall set on another only touches it).</summary>
+    public const double HeightOverlap = 1e-3;
+
+    /// <summary>Whether the two stand one above the other, sharing no height (both levels known for both; unknown, they may meet).</summary>
+    public static bool Apart(JoinWall a, JoinWall b) =>
+        a is { Bottom: { } ab, Top: { } at } && b is { Bottom: { } bb, Top: { } bt } && (at <= bb + HeightOverlap || bt <= ab + HeightOverlap);
 
     /// <summary>Whether a face is not parallel to the axis.</summary>
     public bool Tapered => KMin != 0 || KMax != 0;

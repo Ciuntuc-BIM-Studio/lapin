@@ -1771,6 +1771,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 // autoJoin false (a grip dragged with Alt, decision 1076): the ends go where they are put, nothing joined.
                 Joins.MoveEnds(ctx, Paths(ctx), ctx.Model.Get(wall.Id)!, start, end, moveJoined, a["detachJoinedEnds"] is JsonValue dj && dj.TryGetValue<bool>(out var detach) && detach,
                     auto: a["autoJoin"] is not JsonValue aj || !aj.TryGetValue<bool>(out var autoJoin) || autoJoin);
+            // Now above or below a wall it is joined to (its height or base changed; or joined so by an older build): that join goes.
+            else Joins.DropStacked(ctx, Paths(ctx), wall.Id);
             Openings.KeepPlaces(ctx, places);
             return null;
         });

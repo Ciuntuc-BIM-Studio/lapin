@@ -456,7 +456,7 @@ public static class Joins
         var at = end == 0 ? Start(e) : End(e);
         foreach (var wall in walls.Where(w => w.Id != e.Id && w.Class == e.Class && !PathCurve.Of(w).IsArc && Between(m, w.Id, e.Id) == null).OrderBy(w => DistanceTo(w, at)))
         {
-            if (paths.FrameOf(wall, m) is not { } fw) continue;
+            if (paths.FrameOf(wall, m) is not { } fw || JoinWall.Apart(fw, fe)) continue;
             WallJoin trial;
             try { trial = WallJoins.Compute(fw, fe, new JoinOptions(Through: 'a', Capture: CaptureOf(m, wall, e))); }
             catch (CommandException) { continue; }
@@ -511,9 +511,12 @@ public static class Joins
         var straight = !PathCurve.Of(e).IsArc;
         var (s0, s1) = (Start(e), End(e));
         bool Near(Entity o) => !straight || PathCurve.Of(o).IsArc || SegmentsDistance(s0, s1, Start(o), End(o)) <= 6 * Math.Max(Thick(e), Thick(o)) + 0.05;
+        // One above the other (a wall set on another by its base offset, on the same storey and axis): they do not meet.
+        var own = paths.FrameOf(e, m);
+        bool Level(Entity o) => own == null || paths.FrameOf(o, m) is not { } fo || !JoinWall.Apart(own, fo);
         var others = (storey == null ? m.OfClass(e.Class) : m.RelatedOf(storey.Id, IfcClass.RelContainedInSpatialStructure))
             .Where(o => o.Class == e.Class && o.Id != id && skip?.Contains(o.Id) != true && o.Attrs["start"] is JsonArray && o.Attrs["end"] is JsonArray
-                && Near(o) && Between(m, id, o.Id) == null && Materials.Joins(m, o)).ToList();
+                && Near(o) && Between(m, id, o.Id) == null && Materials.Joins(m, o) && Level(o)).ToList();
         foreach (var end in new[] { 0, 1 })
         {
             e = m.Get(id)!;
@@ -695,7 +698,7 @@ public static class Joins
         // The element joined at this end now stays a candidate: dragged, its join is worked out again.
         foreach (var other in others.OrderBy(o => DistanceTo(o, at)).Take(24))
         {
-            if (paths.FrameOf(moved, m) is not { } fe || paths.FrameOf(other, m) is not { } fo) continue;
+            if (paths.FrameOf(moved, m) is not { } fe || paths.FrameOf(other, m) is not { } fo || JoinWall.Apart(fe, fo)) continue;
             (fe, fo) = Tangents(moved, other, null, fe, fo);
             WallJoin trial;
             try { trial = WallJoins.Compute(fe, fo, new JoinOptions(Capture: CaptureOf(m, moved, other))); }
@@ -716,10 +719,29 @@ public static class Joins
         foreach (var r in ids.SelectMany(id => Of(m, id)).DistinctBy(r => r.Id).Where(r => only?.Invoke(r) != false).ToList())
         {
             if (m.GetRelation(r.Id) is not { } current) continue;
-            if (Compute(m, current, paths, out _) == null) { edit.RemoveRelation(current.Id); continue; }
+            // One above the other now (or since an older build joined them so): they no longer meet.
+            if (Compute(m, current, paths, out _) == null || Stacked(m, paths, current)) { edit.RemoveRelation(current.Id); continue; }
             Join(edit, paths, m.Get(current.Relating)!, m.Get(current.Related[0])!, StyleOf(current), 'a');
         }
     }
+
+    /// <summary>
+    /// Removes the element's joins with those it now stands above or below (its height or base changed, or an older build joined
+    /// them so: a user's House C4), and joins its ends then free to what they meet. Whether any went.
+    /// </summary>
+    public static bool DropStacked(IEdit edit, IPathElements paths, string id)
+    {
+        var m = edit.Model;
+        var gone = Of(m, id).Where(r => Stacked(m, paths, r)).ToList();
+        foreach (var r in gone) edit.RemoveRelation(r.Id);
+        if (gone.Count > 0) Auto(edit, paths, id);
+        return gone.Count > 0;
+    }
+
+    /// <summary>Whether a join's two elements stand one above the other (<see cref="JoinWall.Apart"/>).</summary>
+    static bool Stacked(IModelView m, IPathElements paths, Relation r) =>
+        m.Get(r.Relating) is { } a && r.Related.Count > 0 && m.Get(r.Related[0]) is { } b
+        && paths.FrameOf(a, m) is { } fa && paths.FrameOf(b, m) is { } fb && JoinWall.Apart(fa, fb);
 
     /// <summary>Restyles the corners (L) and in-line joins of the elements: mitre, butt, or the other through; a crossing (X) only takes the other through.</summary>
     public static int Restyle(IEdit edit, IPathElements paths, IEnumerable<string> ids, JoinStyle? style, bool swap)

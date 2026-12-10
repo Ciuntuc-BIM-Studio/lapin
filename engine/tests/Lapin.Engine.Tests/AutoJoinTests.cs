@@ -98,4 +98,58 @@ public sealed class AutoJoinTests
         g.Run("element.transform", new JsonObject { ["ids"] = Ids(q), ["op"] = "move", ["by"] = new JsonArray(-7.5, -1) });
         Assert.Null(Joins.Between(g.Model, p, q));
     }
+
+    static string WallAt(Fixture f, double x1, double y1, double x2, double y2, double baseOffset, double height) =>
+        (string)f.Run("architecture.addWall", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["x1"] = x1, ["y1"] = y1, ["x2"] = x2, ["y2"] = y2, ["baseOffset"] = baseOffset, ["height"] = height,
+        })!["id"]!;
+
+    /// <summary>
+    /// A user's report (House C4): a box of walls set on top of the storey's walls by its base offset, on the same storey and
+    /// on the same axes. The walls below were joined at its corner (the front one to the side wall below, the side one stopped
+    /// in the run below), so the box's own two walls never met: walls one above the other, only touching, do not join.
+    /// </summary>
+    [Fact]
+    public void Walls_one_above_the_other_do_not_join_and_the_upper_ones_join_each_other()
+    {
+        var f = F();
+        var run = WallAt(f, 0, 0, 8, 0, 0, 2.95);
+        var side = WallAt(f, 3, 0, 3, 4, 0, 2.95);
+        Assert.NotNull(Joins.Between(f.Model, run, side));
+        var front = WallAt(f, 3, 0, 8, 0, 2.95, 2.65);
+        var left = WallAt(f, 3, 4, 3, 0, 2.95, 2.65);
+        foreach (var upper in new[] { front, left })
+            foreach (var lower in new[] { run, side })
+                Assert.Null(Joins.Between(f.Model, upper, lower));
+        Assert.Equal("L", (string?)Joins.Between(f.Model, front, left)?.Attrs?["kind"]);
+        // Overlapping in height, they still join as before.
+        var low = WallAt(f, 3, 4, 8, 4, 1, 2.65);
+        Assert.NotNull(Joins.Between(f.Model, left, low) ?? Joins.Between(f.Model, side, low));
+    }
+
+    /// <summary>A project an older build saved with such joins: an edit of the upper wall (its height, its ends, a move) drops them, and it joins its neighbour above.</summary>
+    [Fact]
+    public void A_join_between_walls_one_above_the_other_goes_when_they_are_edited()
+    {
+        var f = F();
+        var side = WallAt(f, 3, 0, 3, 4, 0, 2.95);
+        var front = (string)f.Run("architecture.addWall", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["x1"] = 3, ["y1"] = 0, ["x2"] = 8, ["y2"] = 0, ["baseOffset"] = 2.95, ["height"] = 2.65, ["join"] = false,
+        })!["id"]!;
+        f.Session.Edit("old join", e => Joins.Join(e, f.Session.Catalog, e.Model.Get(side)!, e.Model.Get(front)!));
+        Assert.NotNull(Joins.Between(f.Model, side, front));
+        var left = WallAt(f, 3, 4, 3, 0, 2.95, 2.65);
+        // Its height changed (its ends as they were): the join below goes, and it joins its neighbour above.
+        f.Run("architecture.updateWall", new JsonObject { ["id"] = front, ["height"] = 2.7 });
+        Assert.Null(Joins.Between(f.Model, side, front));
+        Assert.Equal("L", (string?)Joins.Between(f.Model, front, left)?.Attrs?["kind"]);
+        // Its end moved: the same.
+        f.Session.Undo();
+        Assert.NotNull(Joins.Between(f.Model, side, front));
+        f.Run("architecture.updateWall", new JsonObject { ["id"] = front, ["x2"] = 8.5 });
+        Assert.Null(Joins.Between(f.Model, side, front));
+        Assert.Equal("L", (string?)Joins.Between(f.Model, front, left)?.Attrs?["kind"]);
+    }
 }

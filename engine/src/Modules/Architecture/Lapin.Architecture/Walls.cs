@@ -139,7 +139,9 @@ public static partial class Walls
         var bands = Section(m, wall);
         if ((End(wall) - Start(wall)).Length < MinLength) return null;
         var (lo, hi) = (bands.MinBy(b => b.From), bands.MaxBy(b => b.To));
-        return new JoinWall(Start(wall), End(wall), lo.From, hi.To, KMin: lo.KFrom, KMax: hi.KTo);
+        // Its levels: a wall set on top of another on the same axis is not joined to it (a user's House C4, its upper box).
+        var bottom = WallTop.Base(m, wall);
+        return new JoinWall(Start(wall), End(wall), lo.From, hi.To, KMin: lo.KFrom, KMax: hi.KTo, Bottom: bottom, Top: bottom + WallTop.Height(m, wall));
     }
 
     /// <summary>
