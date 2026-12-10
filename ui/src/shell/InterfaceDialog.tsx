@@ -18,6 +18,7 @@ import { setPrefs, usePrefs } from '../app/prefs';
 import { resetLearned } from '../app/toolSuggest';
 import { RIBBON_PLACES, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
+import { useDialogFrames } from './dialogFrameState';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
 
 const PRESET_LABELS: Record<InterfacePreset, { label: string; note: string }> = {
@@ -54,6 +55,8 @@ export function InterfaceDialog() {
   const close = () => useUi.setState({ dialog: null });
   const keys = bindingText('app.interface');
   const sides = usePanels((p) => layoutName(p));
+  const newFrame = useDialogFrames((f) => f.newFrame);
+  const setNewFrame = useDialogFrames((f) => f.setNewFrame);
   const suggestOn = usePrefs((p) => p.suggestTools);
   const suggestNear = usePrefs((p) => p.suggestNearCursor);
   const iconColours = usePrefs((p) => p.iconColours);
@@ -142,6 +145,13 @@ export function InterfaceDialog() {
                 ))}
               </div>
               <span className="muted small">Quick controls at the right of the status bar: switch a layer, or the view’s style and graphics set, without a dialog.</span>
+            </div>
+            <div className="part-row" data-testid="dialog-frame-row">
+              <span className="part-label">Dialogs</span>
+              <div className="seg small" role="group" aria-label="Dialogs">
+                <label className="check small"><input type="checkbox" data-field="prefs-newDialogFrame" checked={newFrame} onChange={(e) => setNewFrame(e.target.checked)} /> <span>Use the new dialog frame</span></label>
+              </div>
+              <span className="muted small">Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.</span>
             </div>
             <div className="part-row" data-testid="panel-sides">
               <span className="part-label">Panel sides</span>

@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "Отличается от своего стиля",
+  "Back to the style’s value": "Вернуть значение стиля",
+  "Pick…": "Выбрать…",
+  "Choose from": "Выбрать из",
+  "Hide the list": "Скрыть список",
+  "Show the list": "Показать список",
+  "Roll up": "Свернуть",
+  "Unroll": "Развернуть",
+  "Facade items": "Элементы фасада",
+  "2D": "2D",
+  "Reveal and linings": "Откосы и обшивка",
+  "Sills": "Подоконники",
+  "Architraves": "Наличники",
+  "Surround": "Обрамление",
+  "Plan drawing": "Чертёж в плане",
+  "Grille": "Решётка",
+  "Dialogs": "Диалоги",
+  "Use the new dialog frame": "Использовать новую рамку диалогов",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "Вкладки, группы со сводкой, предпросмотр, реагирующий на щелчок, и постоянный столбец «Выбрать» и «Править». Сначала двери и окна; прежний вид остаётся, пока вы не выберете.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "Настройки проекта…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

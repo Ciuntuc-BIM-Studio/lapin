@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "Afviger fra sin stil",
+  "Back to the style’s value": "Tilbage til stilens værdi",
+  "Pick…": "Vælg…",
+  "Choose from": "Vælg blandt",
+  "Hide the list": "Skjul listen",
+  "Show the list": "Vis listen",
+  "Roll up": "Rul op",
+  "Unroll": "Rul ud",
+  "Facade items": "Facadeelementer",
+  "2D": "2D",
+  "Reveal and linings": "Lysning og beklædning",
+  "Sills": "Vindueskarme",
+  "Architraves": "Indfatninger",
+  "Surround": "Omramning",
+  "Plan drawing": "Tegning i plan",
+  "Grille": "Gitter",
+  "Dialogs": "Dialogbokse",
+  "Use the new dialog frame": "Brug den nye dialogramme",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "Faner, grupper med resumé, et eksempel der svarer på klik og en fast kolonne med Vælg og Rediger. Først døre og vinduer; det gamle layout beholdes, indtil du vælger.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "Projektindstillinger…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

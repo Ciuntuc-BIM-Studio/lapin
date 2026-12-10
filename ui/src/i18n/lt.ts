@@ -11,6 +11,26 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "Skiriasi nuo savo stiliaus",
+  "Back to the style’s value": "Grįžti prie stiliaus reikšmės",
+  "Pick…": "Pasirinkti…",
+  "Choose from": "Rinktis iš",
+  "Hide the list": "Slėpti sąrašą",
+  "Show the list": "Rodyti sąrašą",
+  "Roll up": "Suskleisti",
+  "Unroll": "Išskleisti",
+  "Facade items": "Fasado elementai",
+  "2D": "2D",
+  "Reveal and linings": "Angokraščiai ir apdaila",
+  "Sills": "Palangės",
+  "Architraves": "Apdailos",
+  "Surround": "Apvadas",
+  "Plan drawing": "Brėžinys plane",
+  "Grille": "Grotelės",
+  "Dialogs": "Dialogai",
+  "Use the new dialog frame": "Naudoti naują dialogo rėmą",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "Skirtukai, grupės su santrauka, peržiūra, reaguojanti į spustelėjimą, ir pastovus stulpelis Pasirinkti ir Redaguoti. Pirmiausia durys ir langai; senasis išdėstymas lieka, kol pasirinksite.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "Projekto nustatymai…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "Differisce dal suo stile",
+  "Back to the style’s value": "Torna al valore dello stile",
+  "Pick…": "Scegli…",
+  "Choose from": "Scegli da",
+  "Hide the list": "Nascondi l'elenco",
+  "Show the list": "Mostra l'elenco",
+  "Roll up": "Arrotola",
+  "Unroll": "Srotola",
+  "Facade items": "Elementi di facciata",
+  "2D": "2D",
+  "Reveal and linings": "Spalletta e rivestimenti",
+  "Sills": "Davanzali",
+  "Architraves": "Cornici",
+  "Surround": "Incorniciatura",
+  "Plan drawing": "Disegno in pianta",
+  "Grille": "Inferriata",
+  "Dialogs": "Finestre di dialogo",
+  "Use the new dialog frame": "Usa la nuova cornice di dialogo",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "Schede, gruppi con riepilogo, un'anteprima che risponde al clic e una colonna fissa Scegli e Modifica. Prima porte e finestre; il vecchio layout resta finché non scegli.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "Impostazioni del progetto…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

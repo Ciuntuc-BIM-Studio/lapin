@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "Відрізняється від свого стилю",
+  "Back to the style’s value": "Повернути значення стилю",
+  "Pick…": "Обрати…",
+  "Choose from": "Обрати з",
+  "Hide the list": "Сховати список",
+  "Show the list": "Показати список",
+  "Roll up": "Згорнути",
+  "Unroll": "Розгорнути",
+  "Facade items": "Елементи фасаду",
+  "2D": "2D",
+  "Reveal and linings": "Укоси та обшивка",
+  "Sills": "Підвіконня",
+  "Architraves": "Лиштви",
+  "Surround": "Обрамлення",
+  "Plan drawing": "Креслення в плані",
+  "Grille": "Ґрати",
+  "Dialogs": "Діалоги",
+  "Use the new dialog frame": "Використовувати нову рамку діалогів",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "Вкладки, групи з підсумком, попередній перегляд, що реагує на клацання, і постійний стовпець «Обрати» та «Редагувати». Спочатку двері й вікна; попередній вигляд лишається, доки ви не оберете.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "Налаштування проєкту…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

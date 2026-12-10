@@ -1,0 +1,49 @@
+/* The dialog frame (DialogFrame.tsx): three zones, compact rows, themed by the shared variables. */
+.dialog.dframe { --dframe-row: 18px; --dframe-left: 220px; --dframe-right: 340px; width: min(1180px, calc(100vw - 32px)); height: min(760px, calc(100vh - 64px)); min-width: min(720px, calc(100vw - 32px)); min-height: 280px; }
+.rows-dense .dialog.dframe { --dframe-row: 16px; }
+.dialog.dframe.rolled { height: auto; min-height: 0; resize: none; width: min(560px, calc(100vw - 32px)); min-width: 0; }
+.dialog.dframe.resizable > .dialog-body { overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) var(--dframe-right); grid-template-rows: minmax(0, 1fr); gap: 0; padding: 0; }
+.dialog.dframe.no-preview > .dialog-body { grid-template-columns: auto minmax(0, 1fr); }
+.dframe .dialog-head .panel-title { flex: 1 1 auto; }
+.dframe-left { display: flex; min-height: 0; border-right: 1px solid var(--rule); }
+.dframe-rail { display: flex; flex-direction: column; gap: 2px; padding: 6px 3px; background: var(--wash); border-right: 1px solid var(--rule); }
+.dframe-rail-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 3px; }
+.dframe-rail-btn.on { background: var(--accent-wash); color: var(--accent); }
+.dframe-browser { width: var(--dframe-left); min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px; }
+.dframe-browser .type-list { padding: 0; margin: 0; }
+.dframe-centre { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.dframe-right { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; border-left: 1px solid var(--rule); padding: 6px 8px; }
+.dframe-tabs { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.dframe-tablist { display: flex; gap: 2px; border-bottom: 1px solid var(--rule); padding: 0 6px; flex: 0 0 auto; flex-wrap: wrap; }
+.dframe-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 4px 10px; color: var(--ink-muted); font: inherit; cursor: pointer; }
+.dframe-tab:hover { color: var(--ink); }
+.dframe-tab.on { color: var(--ink); border-bottom-color: var(--accent); }
+.dframe-tab:focus-visible, .dframe-group-toggle:focus-visible, .dframe-rail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dframe-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 8px 8px; }
+.dframe-panel[hidden], .dframe-group-body[hidden] { display: none; }
+.dframe-group { border-bottom: 1px solid var(--rule); }
+.dframe-group-head { display: flex; align-items: center; gap: 4px; }
+.dframe-group-toggle { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 2px; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.dframe-group-title { white-space: nowrap; }
+.dframe-summary { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-muted); font-weight: 400; font-size: 11.5px; }
+.dframe-group-body { padding: 2px 0 8px 14px; display: flex; flex-direction: column; gap: 2px; }
+.dframe-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; display: inline-block; }
+.dframe-row { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: var(--dframe-row); font-size: 11.5px; }
+.dframe-label { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--ink-muted); }
+.dframe-label-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dframe-control { min-width: 0; display: flex; align-items: center; gap: 4px; }
+.dframe-control :is(input:not([type="checkbox"]), select) { min-height: var(--dframe-row); padding-top: 0; padding-bottom: 0; font-size: 11.5px; min-width: 0; }
+.dframe-actions { display: grid; grid-template-columns: repeat(3, 18px); gap: 2px; justify-items: center; }
+.dframe-slot { width: 18px; height: 18px; display: block; }
+.dframe-actions .icon.mini { width: 18px; height: 18px; display: grid; place-items: center; padding: 0; }
+.dframe-group-body .field-line { min-height: var(--dframe-row); grid-template-columns: minmax(96px, 150px) minmax(0, 1fr); column-gap: 8px; font-size: 11.5px; }
+.dframe-group-body .field-line :is(input:not([type="checkbox"]), select) { min-height: var(--dframe-row); padding-top: 0; padding-bottom: 0; font-size: 11.5px; min-width: 0; max-width: 100%; }
+.dframe-group-body .eyebrow { font-size: 11.5px; text-transform: none; letter-spacing: 0; }
+.dframe-group-body .btn.small, .dframe-group-body .btn.compact { min-height: var(--dframe-row); padding-top: 0; padding-bottom: 0; }
+.dframe-group-body .row { flex-wrap: wrap; }
+.dframe-actionbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dframe-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dframe-preview { display: flex; flex-direction: column; gap: 6px; }
+.dframe-preview .dframe-panel { padding: 6px 0; overflow: visible; }
+.dframe-preview svg { background: var(--raised); border: 1px solid var(--rule); max-width: 100%; height: auto; }
+@media (max-width: 900px) { .dialog.dframe.resizable > .dialog-body { grid-template-columns: auto minmax(0, 1fr); } .dframe-right { display: none; } }

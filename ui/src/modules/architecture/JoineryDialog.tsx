@@ -11,8 +11,8 @@
 
 import { parseDecimal } from '../../shell/parseDecimal';
 import { ColourField } from '../../shell/ColourField';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { List, Plus, Shapes, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { ofClass, relatedOf } from '../../engine/model';
@@ -30,6 +30,10 @@ import { JoineryPreview3D } from './JoineryPreview3D';
 import { editJoineryOutline, outlineBoardAvailable } from './joineryBoard';
 import { barWidths, fitBars, kindOf, leafPairs, merge, neighbour, normalised, operationGroups, resized, shifted, split, withBar, type Bars, type GridSpec } from './joineryGrid';
 import { t } from '../../i18n';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs, PreviewPane } from '../../shell/DialogFrame';
+import { differingKeys, revealPart, useDialogFrames, useFrameState, withTab } from '../../shell/dialogFrameState';
+import { joinerySummaries } from './joineryFrameSummary';
+import { groupsDiffering, JOINERY_TABS, PREVIEW_PARTS, type GroupContext } from './joineryFrameTabs';
 import { JoineryDataButton } from './JoineryData';
 import { withThresholdOffset, withThresholdWidth, type Threshold } from './joineryThreshold';
 import { ProfilePickerField } from '../core/profileLibraries/ProfilePickerField';
@@ -969,6 +973,33 @@ function PaneOverlay({ preview, pane, drag, bar, sx, sy, kk, onPick, onBar, onDr
   );
 }
 
+/** A field of the type dialog and where the new dialog frame puts it; the old layout shows `old ?? node` in this order. */
+interface Frag { key: string; tab: string | null; group: string | null; node?: React.ReactNode; old?: React.ReactNode; neu?: React.ReactNode }
+
+/** The keys of what a style sets that the type no longer has ("details.x" for a key of its details); none when it has no style. */
+export function styleDifferences(spec: Spec): string[] {
+  const st = spec.style ? JOINERY_STYLES[spec.style] : undefined;
+  if (!st || !spec.style) return [];
+  const own = differingKeys(st.apply(spec) as Record<string, unknown>, spec as unknown as Record<string, unknown>, sameAs);
+  const det = differingKeys(styleDetails(spec.style, spec.details ?? {}) as Record<string, unknown>, (spec.details ?? {}) as Record<string, unknown>, sameAs).map((k) => `details.${k}`);
+  return [...own, ...det];
+}
+/** What setting back some of those keys to the style's values changes. */
+export function styleResetPatch(spec: Spec, keys: readonly string[]): Partial<Spec> {
+  const st = spec.style ? JOINERY_STYLES[spec.style] : undefined;
+  if (!st || !spec.style) return {};
+  const set = st.apply(spec) as Record<string, unknown>;
+  const dd = styleDetails(spec.style, spec.details ?? {}) as Record<string, unknown>;
+  const patch: Record<string, unknown> = {};
+  const details: Record<string, unknown> = { ...(spec.details ?? {}) };
+  let touched = false;
+  for (const k of keys) {
+    if (k.startsWith('details.')) { details[k.slice(8)] = dd[k.slice(8)] ?? null; touched = true; } else patch[k] = set[k] ?? null;
+  }
+  if (touched) patch.details = details;
+  return patch as Partial<Spec>;
+}
+
 export function JoineryDialog() {
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
@@ -982,6 +1013,9 @@ export function JoineryDialog() {
     profileSystems?: Record<string, { frame: Spec['frame']; sash: Spec['sash']; profile: Profile }> } | undefined;
   const bayStyles = info?.catalogs['architecture.bayStyles'] as unknown as { spec: Spec }[] | undefined;
   const taxonomy = useJoineryTaxonomy();
+  // The new dialog frame (View → Interface…), and what it remembers of this dialog: the list hidden, the groups collapsed, the tab.
+  const frameOn = useDialogFrames((s) => s.newFrame);
+  const [fs, updateFs] = useFrameState('joinery');
   const [editing, setEditing] = useState<string | null>(typeToEdit('joinery') ?? types[0]?.id ?? null);
   // What a new type starts from (a new object each time New door or New window is clicked, so the editor reloads).
   const [fresh, setFresh] = useState<{ kind: 'door' | 'window'; bay?: boolean; preset?: string }>({ kind: 'window' });
@@ -1120,14 +1154,32 @@ export function JoineryDialog() {
   const fill = (role: string) => materialColor(role) ?? colorOf(role);
   const colorOf = (role: string) => role === 'glass' || (role === 'blade' && (spec.louvre?.blade ?? 'glass') === 'glass') ? spec.colors.glass : role === 'leaf' ? spec.colors.leaf : role === 'handle' || role === 'hardware' ? spec.hardware?.color ?? '#5a5a5a' : role === 'board' ? '#dcdcdc' : spec.colors.frame;
 
-  return (
-    <div className="dialog-backdrop" role="dialog" aria-label="Doors and windows">
-      <div className="dialog wide">
-        <header className="dialog-head">
-          <span className="panel-title">Doors and windows</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
-        </header>
-        <div className="dialog-body split">
+  const applyStyle = (key: string) => {
+    const st = JOINERY_STYLES[key];
+    if (!st) return;
+    const patch = st.apply(spec);
+    set({ ...patch, details: styleDetails(key, spec.details ?? {}), style: key });
+    if (patch.columns) setCols(patch.columns.join(' '));
+    if (patch.rows) setRows(patch.rows.join(' '));
+  };
+  // One group's values the style sets, taken back to the style's (the dot and the reset button of a group).
+  const resetToStyle = (keys: string[]) => {
+    const patch = styleResetPatch(spec, keys);
+    set(patch);
+    if (patch.columns) setCols(patch.columns.join(' '));
+    if (patch.rows) setRows(patch.rows.join(' '));
+  };
+  const differing = styleDifferences(spec);
+  const differingGroups = groupsDiffering(differing);
+  // A door's window part over a parapet panel (forum topic 34) has its sills on the type.
+  const parapet = spec.kind === 'door' && !spec.frameless && (normalised(spec as unknown as GridSpec)).some((p) => p.row === 0 && p.operation === 'fixed' && p.infill === 'solid' && (p.rowSpan ?? 1) < spec.rows.length);
+  const styleSelect = (
+    <StyleSelect field="style" title="Sets the shape, the glazing bars and the ornaments at once; each stays editable"
+                  value={spec.style && JOINERY_STYLES[spec.style] ? spec.style : null} modified={styleModified(spec)}
+                  groups={[{ items: Object.entries(JOINERY_STYLES).filter(([k]) => spec.kind === 'window' || k !== 'oculus').map(([k, v]) => ({ id: k, label: v.label })) }]}
+                  onApply={applyStyle} />
+  );
+  const typeList = (
           <ul className="type-list">
             {types.map((t) => (
               <li key={t.id}>
@@ -1149,39 +1201,108 @@ export function JoineryDialog() {
             {catalog.doorPresets?.['french-window'] && <li><button type="button" className="tree-item" data-action="new-french-window" onClick={() => startNew('window', false, 'french-window')}><Plus size={12} /> New French window</button></li>}
             <li><button type="button" className="tree-item" data-action="new-bay-window" onClick={() => startNew('window', true)}><Plus size={12} /> New bay window</button></li>
           </ul>
-          <div className="joinery-edit">
-            <div className="joinery-form">
+  );
+  const actionButtons = (
+    <>
+              {/* Duplicate, and the type's place in its list (forum #71): doors and windows each their own. */}
+              <TypeListActions id={editing} onDuplicated={setEditing} {...endsOf(types.filter((x) => x.type === (editing ? model.nodes.get(editing)?.type : '')), editing)} />
+              {editing && <SaveTypeToLibrary ids={[editing]} />}
+              {editing && <button type="button" className="btn" title="Delete the type (refused while elements use it)" onClick={() => void deleteType(editing).then((ok) => { if (ok) setEditing(null); })}><Trash2 size={14} />Delete type</button>}
+              {editing && <button type="button" className="btn" onClick={() => useUi.setState(spec.kind === 'door' ? { doorTypeId: editing } : { windowTypeId: editing })}>Place with it</button>}
+              {kindChanges && <button type="button" className="btn" data-action="create-as-new" onClick={() => void execute('architecture.createJoineryType', { spec: { ...spec, kind } }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) setEditing(id); })}>Create as a new type</button>}
+              <button type="button" className="btn primary" disabled={Boolean(preview?.problem) || kindChanges} onClick={() => void save()}>{editing ? 'Save type' : 'Create type'}</button>
+    </>
+  );
+  const elevation = (onPart?: (part: string) => void) => (
+              <Strokes drawing={outside ? preview?.drawings?.exterior : preview?.drawings?.elevation} w={W} h={H} flipX label={outside ? 'Elevation from outside' : 'Elevation from inside'}>
+                {(sx, sy, kk) => <>
+                  {!outside && boxes.map((b, i) => b.profile
+                    ? <path key={i} data-part={b.role} onClick={onPart ? () => onPart(b.role) : undefined} d={[b.profile, ...(b.holes ?? [])].map((l) => loopPath(l, sx, sy)).join(' ')} fillRule="evenodd" fill={fill(b.role)} stroke="none" opacity={b.role === 'glass' ? 0.7 : 1} />
+                    : <rect key={i} data-part={b.role} onClick={onPart ? () => onPart(b.role) : undefined} x={Math.min(sx(b.x0), sx(b.x1))} y={sy(b.z1)} width={(b.x1 - b.x0) * kk} height={(b.z1 - b.z0) * kk} fill={fill(b.role)} stroke="none" opacity={b.role === 'glass' ? 0.7 : 1} />)}
+                  {!outside && !spec.bay && <PaneOverlay preview={preview} pane={pane} drag={drag} bar={barOn} onBar={pickBar} sx={sx} sy={sy} kk={kk} onPick={(p) => { pickPane(p); onPart?.('pane'); }} onDrag={setDrag}
+                    onDrop={(d) => {
+                      const sizes = d.axis === 'col' ? colSizes : rowSizes;
+                      const next = shifted(sizes, d.i, Math.round((d.at - d.from) * 1000));
+                      setDrag(null);
+                      if (!next) return;
+                      if (d.axis === 'col') { set({ columns: next }); setCols(next.map(roundW).join(' ')); } else { set({ rows: next }); setRows(next.map(roundW).join(' ')); }
+                    }} />}
+                </>}
+              </Strokes>
+  );
+  const small = (
+              <div className="joinery-small">
+                <figure><Strokes drawing={preview?.drawings?.plan} w={150} h={90} flipX label="Plan" /><figcaption className="muted small">Plan</figcaption></figure>
+                <figure><Strokes drawing={preview?.drawings?.section} w={90} h={150} label="Section" /><figcaption className="muted small">Section</figcaption></figure>
+              </div>
+  );
+  const symbols = (
+              <div className="row joinery-symbols">
+                <label className="small"><input type="checkbox" data-field="outside" checked={outside} onChange={(e) => setOutside(e.target.checked)} /> From outside</label>
+                <select className="mini-select" title="Opening symbols in elevation" value={preview?.symbols?.convention ?? 'handle'} onChange={(e) => void execute('architecture.joinerySymbols', { convention: e.target.value }).then(() => setSpec({ ...spec }))}>
+                  <option value="handle">Apex at the handle (makers)</option><option value="hinge">Apex at the hinges (DIN 1356)</option>
+                </select>
+                <label className="small"><input type="checkbox" checked={preview?.symbols?.hardware ?? false} onChange={(e) => void execute('architecture.joinerySymbols', { hardware: e.target.checked }).then(() => setSpec({ ...spec }))} /> Hardware</label>
+                <select className="mini-select" data-field="window-swing" title="How plans draw window sashes' swings (French windows, balcony doors), for the whole project" value={preview?.symbols?.windowSwing ?? 'auto'}
+                  onChange={(e) => void execute('architecture.joinerySymbols', { windowSwing: e.target.value }).then(() => setSpec({ ...spec }))}>
+                  <option value="auto">Sash swings: dashed to the floor</option><option value="none">Sash swings: none</option>
+                  <option value="dashed">Sash swings: all dashed</option><option value="solid">Sash swings: all solid</option>
+                </select>
+              </div>
+  );
+  const notes = (
+    <>
+              <p className="muted small">IFC: <span data-no-i18n>{kind === 'door' ? 'IfcDoor' : 'IfcWindow'} · {preview?.ifcType ?? '—'}</span></p>
+              {kindChanges && <p className="error-text" data-testid="kind-changes">{kind === 'door' ? 'A door leaf makes it a door, and a window type stays a window type: create a new type for it.' : 'With window sashes and no door leaf it is a window, and a door type stays a door type: create a new type for it.'}</p>}
+              {preview?.problem && <p className="error-text">{preview.problem}</p>}
+    </>
+  );
+  const three = <JoineryPreview3D spec={spec} width={W} height={190} />;
+  const reveal = (part: string) => updateFs((s) => revealPart(s, PREVIEW_PARTS, part));
+  const ctx: GroupContext = { kind: spec.kind, frameless: Boolean(spec.frameless), garage: Boolean(garageOf(spec)), parapet };
+  const summaries = joinerySummaries(spec, { operation: (o) => HAND_LABELS[o] ?? o, style: (k) => JOINERY_STYLES[k]?.label ?? null, profileSystem: (k) => PROFILE_LABELS[k] ?? k });
+  // The type's fields, each with the tab and group the new dialog frame puts it in; the old layout shows them one after the other, as always.
+  const frags: Frag[] = [
+    { key: 'name', tab: 'geometry', group: 'type', node: (<>
               <label className="field-line"><span className="eyebrow">Name</span><input value={spec.name} onChange={(e) => set({ name: e.target.value })} /></label>
+</>) },
+    { key: 'mark', tab: 'geometry', group: 'type', node: (<>
               <label className="field-line"><span className="eyebrow">Mark</span><input value={spec.mark} onChange={(e) => set({ mark: e.target.value })} /></label>
+</>) },
+    { key: 'classification', tab: 'geometry', group: 'type', old: (<>
               {editing && <div className="field-line"><span className="eyebrow">Classification</span>
                 <button type="button" className="btn small" data-action="joinery-open-styles" title="Category, type and subtype, plan symbols by level of development"
                   onClick={() => openTypeDialog('joineryStyles', editing)}>Styles…</button>
                 <span className="muted small">{spec.classification?.subtype ?? spec.classification?.family ?? 'Worked out from the panels'}</span></div>}
+</>), neu: (editing ? <FrameRow label="Classification" testId="joinery-classification" edit={{ onClick: () => openTypeDialog('joineryStyles', editing), title: 'Styles…', action: 'joinery-open-styles' }}>
+        <span className="muted small">{spec.classification?.subtype ?? spec.classification?.family ?? 'Worked out from the panels'}</span></FrameRow> : null) },
+    { key: 'size', tab: 'geometry', group: 'type', node: (<>
               <Mm label="Width" value={spec.width} onChange={(v) => set({ width: v })} />
               <Mm label="Height" value={spec.height} onChange={(v) => set({ height: v })} />
               {spec.kind === 'window' && <Mm label="Sill" value={spec.sillHeight} onChange={(v) => set({ sillHeight: v })} />}
-              <label className="field-line"><span className="eyebrow">Style</span>
-                <StyleSelect field="style" title="Sets the shape, the glazing bars and the ornaments at once; each stays editable"
-                  value={spec.style && JOINERY_STYLES[spec.style] ? spec.style : null} modified={styleModified(spec)}
-                  groups={[{ items: Object.entries(JOINERY_STYLES).filter(([k]) => spec.kind === 'window' || k !== 'oculus').map(([k, v]) => ({ id: k, label: v.label })) }]}
-                  onApply={(key) => {
-                    const st = JOINERY_STYLES[key];
-                    if (!st) return;
-                    const patch = st.apply(spec);
-                    set({ ...patch, details: styleDetails(key, spec.details ?? {}), style: key });
-                    if (patch.columns) setCols(patch.columns.join(' '));
-                    if (patch.rows) setRows(patch.rows.join(' '));
-                  }} /></label>
+</>) },
+    { key: 'style', tab: 'geometry', group: 'type', old: (<label className="field-line"><span className="eyebrow">Style</span>{styleSelect}</label>), neu: (<FrameRow label="Style" testId="joinery-style" differs={styleModified(spec)} onReset={spec.style ? () => applyStyle(spec.style!) : undefined}>{styleSelect}</FrameRow>) },
+    { key: 'garage', tab: 'geometry', group: 'shape', node: (<>
               <GarageFields spec={spec} sizes={catalog.garage?.sizes} preview={preview} onChange={(patch) => {
                 set(patch);
                 if (patch.columns) setCols(patch.columns.join(' '));
                 if (patch.rows) setRows(patch.rows.join(' '));
               }} />
+</>) },
+    { key: 'louvre', tab: 'geometry', group: 'shape', node: (<>
               {hasLouvres(spec) && !spec.frameless && <LouvreFields spec={spec} preview={preview} onChange={set} />}
+</>) },
+    { key: 'frameless', tab: 'geometry', group: 'shape', node: (<>
               {!spec.bay && !garageOf(spec) && <FramelessFields spec={spec} springs={catalog.floorSprings} onChange={set} />}
+</>) },
+    { key: 'shape', tab: 'geometry', group: 'shape', node: (<>
               {!spec.bay && !spec.frameless && !garageOf(spec) && <ShapeFields spec={spec} onChange={set} typeId={editing} />}
+</>) },
+    { key: 'bay', tab: 'geometry', group: 'shape', node: (<>
               {spec.kind === 'window' && !spec.frameless && <BayFields spec={spec} onChange={(patch) => set(patch as Partial<Spec>)} onGrid={(c) => setCols(c.join(' '))} />}
-              {!spec.frameless && <>
+</>) },
+    { key: 'frame-size', tab: 'geometry', group: 'frame', node: (<>
+{!spec.frameless && <>
               <Mm label="Frame depth" value={spec.frame.depth} onChange={(v) => set({ frame: { ...spec.frame, depth: v }, frameSection: null })} />
               <Mm label="Frame width" value={spec.frame.width} onChange={(v) => set({ frame: { ...spec.frame, width: v }, frameSection: null })} />
               <label className="field-line"><span className="eyebrow">Position in the wall</span>
@@ -1189,16 +1310,26 @@ export function JoineryDialog() {
                   onChange={(e) => set({ position: e.target.value ? { from: e.target.value as Position['from'], distance: spec.position?.distance ?? 0 } : null })}>
                   <option value="">Centred in the wall</option><option value="exterior">From the exterior finish</option><option value="core">From the core</option><option value="centre">From the wall’s centre</option><option value="interior">From the interior finish</option>
                 </select></label>
-              </>}
+</>}
+</>) },
+    { key: 'frameless-position', tab: 'geometry', group: 'frame', node: (<>
               {spec.frameless && <label className="field-line"><span className="eyebrow">Position in the wall</span>
                 <select data-field="position-from" title="Where the glass sits across the wall, as a value from a face of the wall" value={spec.position?.from ?? ''}
                   onChange={(e) => set({ position: e.target.value ? { from: e.target.value as Position['from'], distance: spec.position?.distance ?? 0 } : null })}>
                   <option value="">Centred in the wall</option><option value="exterior">From the exterior finish</option><option value="core">From the core</option><option value="centre">From the wall’s centre</option><option value="interior">From the interior finish</option>
                 </select></label>}
+</>) },
+    { key: 'setback', tab: 'geometry', group: 'frame', node: (<>
               {spec.position && <Mm label="Set back" value={spec.position.distance} onChange={(v) => set({ position: { ...spec.position!, distance: v } })} />}
-              {!spec.frameless && <>
+</>) },
+    { key: 'frame-bars', tab: 'geometry', group: 'frame', node: (<>
+{!spec.frameless && <>
               <Mm label="Mullion width" value={spec.frame.mullion} onChange={(v) => set({ frame: { ...spec.frame, mullion: v } })} />
               <Mm label="Transom width" value={spec.frame.transom} onChange={(v) => set({ frame: { ...spec.frame, transom: v } })} />
+</>}
+</>) },
+    { key: 'sash-offsets', tab: 'geometry', group: 'sash', node: (<>
+{!spec.frameless && <>
               {/* Decisions 971–972: the sash or leaf stood off the frame's centre and lapping over its inner edge (as Archicad's are); empty: centred, inside it. */}
               <label className="field-line" title="Moves the sash or leaf across the wall from the frame's centre: + towards the exterior, − the interior; empty: centred"><span className="eyebrow">{spec.kind === 'door' ? 'Leaf off the frame’s centre' : 'Sash off the frame’s centre'}</span>
                 <LengthField metres={spec.sash.offset ?? null} blank placeholder="—" testId="joinery-sash-offset" onCommit={(m) => set({ sash: { ...spec.sash, offset: m } })} /></label>
@@ -1210,10 +1341,18 @@ export function JoineryDialog() {
                 <LengthField metres={spec.sash.lapTop ?? null} min={0} blank placeholder="—" testId="joinery-leaf-lap-top" onCommit={(m) => set({ sash: { ...spec.sash, lapTop: m } })} /></label>}
               {spec.kind === 'door' && <label className="field-line" title="Moves the leaf along the wall off the frame's centre; empty: centred"><span className="eyebrow">Leaf along the wall</span>
                 <LengthField metres={spec.sash.shift ?? null} blank placeholder="—" testId="joinery-leaf-shift" onCommit={(m) => set({ sash: { ...spec.sash, shift: m } })} /></label>}
+</>}
+</>) },
+    { key: 'libs', tab: 'geometry', group: 'frame', node: (<>
+{!spec.frameless && <>
               <label className="field-line"><span className="eyebrow">Frame from a library</span><ProfilePickerField testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
                 {spec.frameSection && <button type="button" data-testid="joinery-frame-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ frameSection: null })}>Plain</button>}</label>
               {spec.kind === 'window' && <label className="field-line"><span className="eyebrow">Sash from a library</span><ProfilePickerField testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
                 {spec.sashSection && <button type="button" data-testid="joinery-sash-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ sashSection: null })}>Plain</button>}</label>}
+</>}
+</>) },
+    { key: 'profile-system', tab: 'geometry', group: 'frame', node: (<>
+{!spec.frameless && <>
               <label className="field-line"><span className="eyebrow">Profile system</span>
                 <select data-field="profile-system" data-i18n-ctx="profiles" value={spec.profile?.system ?? ''} title="Sets the frame, mullion and sash sizes and the profile's finer shapes; each stays editable" onChange={(e) => {
                   const sys = catalog.profileSystems?.[e.target.value];
@@ -1230,7 +1369,9 @@ export function JoineryDialog() {
                 <Mm label="Glazing bead" value={spec.profile.bead} onChange={(v) => set({ profile: { ...spec.profile!, bead: v } })} />
                 {spec.kind === 'window' && <label className="field-line check"><input type="checkbox" checked={spec.profile.drip} onChange={(e) => set({ profile: { ...spec.profile!, drip: e.target.checked } })} /><span>Drip under the bottom rail</span></label>}
               </>}
-              </>}
+</>}
+</>) },
+    { key: 'grid', tab: 'geometry', group: 'panels', node: (<>
               <label className="field-line"><span className="eyebrow">Columns (relative)</span><input data-field="columns" value={cols} title="Divide into columns by relative widths, e.g. 1 1 for two equal ones or 2 1" onChange={(e) => setGrid(e.target.value, rows)} /></label>
               <label className="field-line"><span className="eyebrow">Rows (relative)</span><input value={rows} title="Divide into rows by relative heights, bottom to top" onChange={(e) => setGrid(cols, e.target.value)} /></label>
               {colSizes.length > 1 && <SizeRow label="Column widths" sizes={colSizes} field="col-size" onCommit={(i, mm) => setSizes('col', i, mm)} />}
@@ -1240,13 +1381,27 @@ export function JoineryDialog() {
                 onPick={pickPane} onPanels={(panels) => set({ panels })} at={splitAt} setAt={setSplitAt}
                 onGrid={(g) => { set({ columns: g.columns, rows: g.rows, panels: g.panels, mullions: g.mullions, transoms: g.transoms }); setCols(g.columns.map(roundW).join(' ')); setRows(g.rows.map(roundW).join(' ')); }}
                 colSizes={colSizes} rowSizes={rowSizes} />
+</>) },
+    { key: 'glass', tab: 'geometry', group: 'glass', node: (<>
               {!spec.frameless && !garageOf(spec) && <GlassFields spec={spec} preview={preview} onChange={(sash) => set({ sash })} />}
+</>) },
+    { key: 'meeting', tab: 'geometry', group: 'panels', node: (<>
               {spec.kind === 'door' && !spec.frameless && <MeetingFields spec={spec} preview={preview} defaults={catalog.defaultMeeting} onChange={(meeting) => set({ meeting })} />}
+</>) },
+    { key: 'materials', tab: 'look', group: 'materials', node: (<>
               <PartMaterials spec={spec} onChange={(materials) => set({ materials })} />
+</>) },
+    { key: 'frame-colour', tab: 'look', group: 'colours', node: (<>
               {!spec.materials?.frame && !spec.frameless && <label className="field-line"><span className="eyebrow">Frame</span><ColourField value={spec.colors.frame} onChange={(v) => set({ colors: { ...spec.colors, frame: v } })} /></label>}
+</>) },
+    { key: 'lintel', tab: 'facade', group: 'lintel', node: (<>
               <LintelRuleEditor inherit rule={spec.lintel ?? null} onChange={(r) => set({ lintel: r })} />
+</>) },
+    { key: 'details-heading', tab: null, group: null, old: (<>
               <p className="eyebrow">Details</p>
 
+</>) },
+    { key: 'reveal', tab: 'facade', group: 'reveal', node: (<>
               <label className="field-line"><span className="eyebrow">Reveal finish</span>
                 <select value={details.reveal?.mode ?? 'wall'} onChange={(e) => setDetails({ reveal: { ...(details.reveal ?? { thickness: 0.015 }), mode: e.target.value as Reveal['mode'] } })}>
                   <option value="wall">The wall's finish layers</option><option value="material">A material</option><option value="none">None</option>
@@ -1256,17 +1411,27 @@ export function JoineryDialog() {
                 <Material label="Reveal material" value={details.reveal.material} onChange={(material) => setDetails({ reveal: { ...details.reveal!, material } })} />
                 <Mm label="Reveal thickness" value={details.reveal.thickness} onChange={(v) => setDetails({ reveal: { ...details.reveal!, thickness: v } })} />
               </>}
+</>) },
+    { key: 'sill-in', tab: 'facade', group: 'sills', node: (<>
               {spec.kind === 'window' && <SillFields label="Interior sill" sill={details.sillInside ?? null} board={spec.board.interior} fallback={{ ...SILL_IN, projection: spec.board.interior || SILL_IN.projection }}
                 onChange={(v) => setDetails({ sillInside: v })} onBoard={(m) => set({ board: { ...spec.board, interior: m }, details: { ...details, sillInside: { ...(details.sillInside ?? SILL_IN), on: false } } })} />}
+</>) },
+    { key: 'parapet', tab: 'facade', group: 'sills', node: (<>
               {spec.kind === 'door' && !spec.frameless && (normalised(spec as unknown as GridSpec)).some((p) => p.row === 0 && p.operation === 'fixed' && p.infill === 'solid' && (p.rowSpan ?? 1) < spec.rows.length) && <>
                 {/* A door's window part over a parapet panel (forum topic 34): its boards on the transom over the panel. */}
                 <Mm label="Interior sill over the parapet" value={spec.board.interior} onChange={(v) => set({ board: { ...spec.board, interior: v } })} />
                 <Mm label="Exterior sill over the parapet" value={spec.board.exterior} onChange={(v) => set({ board: { ...spec.board, exterior: v } })} />
               </>}
+</>) },
+    { key: 'sill-out', tab: 'facade', group: 'sills', node: (<>
               {spec.kind === 'window' && <SillFields label="Exterior sill"sill={details.sillOutside ?? null} board={spec.board.exterior} fallback={{ ...SILL_OUT, projection: spec.board.exterior || SILL_OUT.projection }} slope
                 onChange={(v) => setDetails({ sillOutside: v })} onBoard={(m) => set({ board: { ...spec.board, exterior: m }, details: { ...details, sillOutside: { ...(details.sillOutside ?? SILL_OUT), on: false } } })} />}
+</>) },
+    { key: 'jamb', tab: 'facade', group: 'reveal', node: (<>
               <label className="field-line check"><input type="checkbox" data-field="jamb-linings" checked={(details.reveal?.mode ?? 'wall') !== 'none'}
                 onChange={(e) => setDetails({ reveal: { ...(details.reveal ?? { thickness: 0.015 }), mode: e.target.checked ? 'wall' : 'none' } })} /><span>Jamb linings (the reveal's finish)</span></label>
+</>) },
+    { key: 'lining', tab: 'facade', group: 'reveal', node: (<>
               {/* Decision 972: boards lining the opening behind the frame, and architraves on the wall's faces. */}
               {!spec.frameless && <label className="field-line check" title="Boards lining the opening's sides and head from the frame's faces to the wall's, inside the opening">
                 <input type="checkbox" data-field="joinery-lining" checked={details.lining?.on ?? false} onChange={(e) => setDetails({ lining: e.target.checked ? { ...(details.lining ?? LINING), on: true } : null })} /><span>Lining boards in the opening</span></label>}
@@ -1274,10 +1439,14 @@ export function JoineryDialog() {
                 <Mm label="Lining thickness" value={details.lining.width} onChange={(v) => setDetails({ lining: { ...details.lining!, width: v } })} />
                 <Material label="Lining material" value={details.lining.material} onChange={(material) => setDetails({ lining: { ...details.lining!, material } })} />
               </>}
+</>) },
+    { key: 'arch-checks', tab: 'facade', group: 'architrave', node: (<>
               <label className="field-line check" title="A moulding around the opening on the wall's interior face"><input type="checkbox" data-field="joinery-architrave-inside" checked={details.architrave?.inside ?? false}
                 onChange={(e) => { const a = { ...(details.architrave ?? ARCHITRAVE), inside: e.target.checked }; setDetails({ architrave: a.inside || a.outside ? a : null }); }} /><span>Architrave inside</span></label>
               <label className="field-line check" title="A moulding around the opening on the wall's exterior face"><input type="checkbox" data-field="joinery-architrave-outside" checked={details.architrave?.outside ?? false}
                 onChange={(e) => { const a = { ...(details.architrave ?? { ...ARCHITRAVE, inside: false }), outside: e.target.checked }; setDetails({ architrave: a.inside || a.outside ? a : null }); }} /><span>Architrave outside</span></label>
+</>) },
+    { key: 'wings', tab: 'facade', group: 'wings', node: (<>
               {/* Decision 1098: the frame's wings over the wall's face. */}
               <label className="field-line check" title="The frame's jambs run on past the opening over the wall's face, one piece with the frame"><input type="checkbox" data-field="joinery-wings" checked={!!details.wings}
                 onChange={(e) => setDetails({ wings: e.target.checked ? WINGS : null })} /><span>Frame wings over the wall</span></label>
@@ -1293,12 +1462,16 @@ export function JoineryDialog() {
                 <label className="field-line" title="How high the wings stand from the bottom; empty: the opening's height"><span className="eyebrow">Wings height</span>
                   <LengthField metres={details.wings.height ?? null} min={0} blank placeholder="—" testId="joinery-wings-height" onCommit={(m) => setDetails({ wings: { ...details.wings!, height: m } })} /></label>
               </>}
+</>) },
+    { key: 'arch-dims', tab: 'facade', group: 'architrave', node: (<>
               {details.architrave && (details.architrave.inside || details.architrave.outside) && <>
                 <Mm label="Architrave width" value={details.architrave.width} onChange={(v) => setDetails({ architrave: { ...details.architrave!, width: v } })} />
                 <Mm label="Architrave thickness" value={details.architrave.thickness} onChange={(v) => setDetails({ architrave: { ...details.architrave!, thickness: v } })} />
                 <Mm label="Architrave over the opening" value={details.architrave.overlap} onChange={(v) => setDetails({ architrave: { ...details.architrave!, overlap: v } })} />
                 <Material label="Architrave material" value={details.architrave.material} onChange={(material) => setDetails({ architrave: { ...details.architrave!, material } })} />
               </>}
+</>) },
+    { key: 'surround', tab: 'facade', group: 'surround', node: (<>
               <label className="field-line check"><input type="checkbox" checked={details.surround?.on ?? false} onChange={(e) => setDetails({ surround: { ...(details.surround ?? SURROUND), on: e.target.checked } })} /><span>Surround on the facade</span></label>
               {details.surround?.on && <>
                 <Mm label="Surround width" value={details.surround.width} onChange={(v) => setDetails({ surround: { ...details.surround!, width: v } })} />
@@ -1306,6 +1479,8 @@ export function JoineryDialog() {
                 {spec.kind === 'window' && <label className="field-line check"><input type="checkbox" checked={details.surround.sill} onChange={(e) => setDetails({ surround: { ...details.surround!, sill: e.target.checked } })} /><span>Around the sill too</span></label>}
                 <Material label="Surround material" value={details.surround.material} onChange={(material) => setDetails({ surround: { ...details.surround!, material } })} />
               </>}
+</>) },
+    { key: 'threshold', tab: 'facade', group: 'threshold', node: (<>
               {spec.kind === 'door' && <label className="field-line check"><input type="checkbox" checked={details.threshold?.on ?? false} onChange={(e) => setDetails({ threshold: { ...(details.threshold ?? THRESHOLD), on: e.target.checked } })} /><span>Threshold</span></label>}
               {spec.kind === 'door' && details.threshold?.on && <>
                 <Mm label="Threshold height" value={details.threshold.height} onChange={(v) => setDetails({ threshold: { ...details.threshold!, height: v } })} />
@@ -1316,69 +1491,100 @@ export function JoineryDialog() {
                   <LengthField metres={details.threshold.offset ?? 0} blank testId="threshold-offset" onCommit={(m) => setDetails({ threshold: withThresholdOffset(details.threshold!, m) })} /></label>}
                 <Material label="Threshold material" value={details.threshold.material} onChange={(material) => setDetails({ threshold: { ...details.threshold!, material } })} />
               </>}
+</>) },
+    { key: 'plan', tab: '2d', group: 'plan', node: (<>
               {spec.kind === 'door' && <label className="field-line check" title="Draws the door's threshold seen under the plan's cut (LOD 200 and up): the detailed threshold across the wall, else the frame's bottom member. Sections cut it as the door has it">
                 <input type="checkbox" data-field="threshold-in-plan" checked={spec.thresholdInPlan === true} onChange={(e) => set({ thresholdInPlan: e.target.checked ? true : null })} /><span>Threshold drawn in plan</span></label>}
               {spec.kind === 'window' && <label className="field-line check" title="Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them">
                 <input type="checkbox" data-field="sills-in-plan" checked={spec.sillsInPlan === true} onChange={(e) => set({ sillsInPlan: e.target.checked ? true : null })} /><span>Sills drawn in plan at LOD 200</span></label>}
+</>) },
+    { key: 'dressings', tab: 'facade', group: 'dressings', node: (<>
               <DressingFields kind={spec.kind} height={spec.height} details={details} onChange={setDetails} />
+</>) },
+    { key: 'hardware', tab: 'look', group: 'hardware', node: (<>
               <HardwareFields spec={spec} onChange={set} />
+</>) },
+    { key: 'leaf-colour', tab: 'look', group: 'colours', node: (<>
               {spec.kind === 'door' && !spec.materials?.leaf && <label className="field-line"><span className="eyebrow">Leaf</span><ColourField value={spec.colors.leaf} onChange={(v) => set({ colors: { ...spec.colors, leaf: v } })} /></label>}
+</>) },
+    { key: 'data-heading', tab: null, group: null, old: (<>
               <p className="eyebrow">Data</p>
+</>) },
+    { key: 'data', tab: 'data', group: 'data', node: (<>
               {editing ? <JoineryDataButton type={model.nodes.get(editing) ?? null} /> : <p className="muted small">Save the type to give it data (U-value, g-value, safety glass, fire rating, fittings).</p>}
               <TypeParams typeId={editing} kind={spec.kind} />
+</>) },
+  ];
+  const frameTabs = JOINERY_TABS.map((tab) => ({ id: tab.id, label: tab.label, content: (
+    <>
+      {tab.groups.filter((g) => !g.when || g.when(ctx)).map((g) => {
+        const items = frags.filter((f) => f.tab === tab.id && f.group === g.id);
+        if (items.length === 0) return null;
+        const keys = (g.styleKeys ?? []).filter((k) => differing.includes(k));
+        return (
+          <FrameGroup key={g.id} id={`joinery.${g.id}`} title={g.title} summary={summaries[g.id]} defaultCollapsed={g.collapsed}
+            differs={differingGroups.has(g.id)} onReset={keys.length ? () => resetToStyle(keys) : undefined}>
+            {items.map((f) => <Fragment key={f.key}>{f.neu ?? f.node}</Fragment>)}
+          </FrameGroup>
+        );
+      })}
+    </>
+  ) }));
+  const stylesBrowser = (
+    <ul className="type-list" data-testid="joinery-styles-list">
+      {Object.entries(JOINERY_STYLES).filter(([k]) => spec.kind === 'window' || k !== 'oculus').map(([k, v]) => (
+        <li key={k}><button type="button" className={`tree-item${spec.style === k ? ' on' : ''}`} aria-pressed={spec.style === k} data-style={k} onClick={() => applyStyle(k)}>
+          {v.label}{spec.style === k && styleModified(spec) ? <span className="muted small"> (modified)</span> : null}</button></li>
+      ))}
+    </ul>
+  );
+  if (!frameOn) return (
+    <div className="dialog-backdrop" role="dialog" aria-label="Doors and windows">
+      <div className="dialog wide">
+        <header className="dialog-head">
+          <span className="panel-title">Doors and windows</span>
+          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+        </header>
+        <div className="dialog-body split">
+          {typeList}
+          <div className="joinery-edit">
+            <div className="joinery-form">
+              {frags.map((f) => <Fragment key={f.key}>{f.old ?? f.node}</Fragment>)}
             </div>
             <div className="joinery-preview">
-              <Strokes drawing={outside ? preview?.drawings?.exterior : preview?.drawings?.elevation} w={W} h={H} flipX label={outside ? 'Elevation from outside' : 'Elevation from inside'}>
-                {(sx, sy, kk) => <>
-                  {!outside && boxes.map((b, i) => b.profile
-                    ? <path key={i} d={[b.profile, ...(b.holes ?? [])].map((l) => loopPath(l, sx, sy)).join(' ')} fillRule="evenodd" fill={fill(b.role)} stroke="none" opacity={b.role === 'glass' ? 0.7 : 1} />
-                    : <rect key={i} x={Math.min(sx(b.x0), sx(b.x1))} y={sy(b.z1)} width={(b.x1 - b.x0) * kk} height={(b.z1 - b.z0) * kk} fill={fill(b.role)} stroke="none" opacity={b.role === 'glass' ? 0.7 : 1} />)}
-                  {!outside && !spec.bay && <PaneOverlay preview={preview} pane={pane} drag={drag} bar={barOn} onBar={pickBar} sx={sx} sy={sy} kk={kk} onPick={pickPane} onDrag={setDrag}
-                    onDrop={(d) => {
-                      const sizes = d.axis === 'col' ? colSizes : rowSizes;
-                      const next = shifted(sizes, d.i, Math.round((d.at - d.from) * 1000));
-                      setDrag(null);
-                      if (!next) return;
-                      if (d.axis === 'col') { set({ columns: next }); setCols(next.map(roundW).join(' ')); } else { set({ rows: next }); setRows(next.map(roundW).join(' ')); }
-                    }} />}
-                </>}
-              </Strokes>
-              <div className="joinery-small">
-                <figure><Strokes drawing={preview?.drawings?.plan} w={150} h={90} flipX label="Plan" /><figcaption className="muted small">Plan</figcaption></figure>
-                <figure><Strokes drawing={preview?.drawings?.section} w={90} h={150} label="Section" /><figcaption className="muted small">Section</figcaption></figure>
-              </div>
-              <div className="row joinery-symbols">
-                <label className="small"><input type="checkbox" data-field="outside" checked={outside} onChange={(e) => setOutside(e.target.checked)} /> From outside</label>
-                <select className="mini-select" title="Opening symbols in elevation" value={preview?.symbols?.convention ?? 'handle'} onChange={(e) => void execute('architecture.joinerySymbols', { convention: e.target.value }).then(() => setSpec({ ...spec }))}>
-                  <option value="handle">Apex at the handle (makers)</option><option value="hinge">Apex at the hinges (DIN 1356)</option>
-                </select>
-                <label className="small"><input type="checkbox" checked={preview?.symbols?.hardware ?? false} onChange={(e) => void execute('architecture.joinerySymbols', { hardware: e.target.checked }).then(() => setSpec({ ...spec }))} /> Hardware</label>
-                <select className="mini-select" data-field="window-swing" title="How plans draw window sashes' swings (French windows, balcony doors), for the whole project" value={preview?.symbols?.windowSwing ?? 'auto'}
-                  onChange={(e) => void execute('architecture.joinerySymbols', { windowSwing: e.target.value }).then(() => setSpec({ ...spec }))}>
-                  <option value="auto">Sash swings: dashed to the floor</option><option value="none">Sash swings: none</option>
-                  <option value="dashed">Sash swings: all dashed</option><option value="solid">Sash swings: all solid</option>
-                </select>
-              </div>
-              <p className="muted small">IFC: <span data-no-i18n>{kind === 'door' ? 'IfcDoor' : 'IfcWindow'} · {preview?.ifcType ?? '—'}</span></p>
-              {kindChanges && <p className="error-text" data-testid="kind-changes">{kind === 'door' ? 'A door leaf makes it a door, and a window type stays a window type: create a new type for it.' : 'With window sashes and no door leaf it is a window, and a door type stays a door type: create a new type for it.'}</p>}
-              {preview?.problem && <p className="error-text">{preview.problem}</p>}
-              <JoineryPreview3D spec={spec} width={W} height={190} />
+              {elevation()}
+              {small}
+              {symbols}
+              {notes}
+              {three}
             </div>
             <div className="row joinery-actions">
               <span className="grow" />
-              {/* Duplicate, and the type's place in its list (forum #71): doors and windows each their own. */}
-              <TypeListActions id={editing} onDuplicated={setEditing} {...endsOf(types.filter((x) => x.type === (editing ? model.nodes.get(editing)?.type : '')), editing)} />
-              {editing && <SaveTypeToLibrary ids={[editing]} />}
-              {editing && <button type="button" className="btn" title="Delete the type (refused while elements use it)" onClick={() => void deleteType(editing).then((ok) => { if (ok) setEditing(null); })}><Trash2 size={14} />Delete type</button>}
-              {editing && <button type="button" className="btn" onClick={() => useUi.setState(spec.kind === 'door' ? { doorTypeId: editing } : { windowTypeId: editing })}>Place with it</button>}
-              {kindChanges && <button type="button" className="btn" data-action="create-as-new" onClick={() => void execute('architecture.createJoineryType', { spec: { ...spec, kind } }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) setEditing(id); })}>Create as a new type</button>}
-              <button type="button" className="btn primary" disabled={Boolean(preview?.problem) || kindChanges} onClick={() => void save()}>{editing ? 'Save type' : 'Create type'}</button>
+              {actionButtons}
             </div>
             {error && <p className="error-text" role="alert">{error}</p>}
           </div>
         </div>
       </div>
     </div>
+  );
+  return (
+    <DialogFrame id="joinery" title="Doors and windows" onClose={close}
+      rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }, { id: 'styles', label: 'Styles', icon: <Shapes size={15} /> }]}
+      browser={(r) => (r === 'styles' ? stylesBrowser : typeList)}
+      centre={<FrameTabs id="joinery" label="Settings" tabs={frameTabs} active={fs.tab} onSelect={(tab) => updateFs((s) => withTab(s, tab))} />}
+      preview={(
+        <PreviewPane id="joinery" label="Views" active={fs.view} onSelect={(view) => updateFs((s) => ({ ...s, view }))} views={[
+          { id: 'elevation', label: 'Elevation', content: elevation(reveal) },
+          { id: 'plan', label: 'Plan', content: <Strokes drawing={preview?.drawings?.plan} w={320} h={200} flipX label="Plan" /> },
+          { id: 'section', label: 'Section', content: <Strokes drawing={preview?.drawings?.section} w={200} h={320} label="Section" /> },
+          { id: '3d', label: '3D', content: three },
+        ]}>
+          {symbols}
+          {notes}
+        </PreviewPane>
+      )}
+      footer={<ActionBar status={error ?? preview?.problem ?? null}>{actionButtons}</ActionBar>} />
   );
 }
 

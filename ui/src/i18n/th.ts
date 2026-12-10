@@ -1,6 +1,26 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "ต่างจากสไตล์ของมัน",
+  "Back to the style’s value": "กลับไปใช้ค่าของสไตล์",
+  "Pick…": "เลือก…",
+  "Choose from": "เลือกจาก",
+  "Hide the list": "ซ่อนรายการ",
+  "Show the list": "แสดงรายการ",
+  "Roll up": "ม้วนเก็บ",
+  "Unroll": "คลี่ออก",
+  "Facade items": "องค์ประกอบด้านหน้าอาคาร",
+  "2D": "2D",
+  "Reveal and linings": "ขอบช่องเปิดและแผ่นบุ",
+  "Sills": "ขอบหน้าต่าง",
+  "Architraves": "ซุ้มกรอบ",
+  "Surround": "กรอบตกแต่งผนัง",
+  "Plan drawing": "การเขียนในแปลน",
+  "Grille": "ตะแกรง",
+  "Dialogs": "กล่องโต้ตอบ",
+  "Use the new dialog frame": "ใช้กรอบกล่องโต้ตอบแบบใหม่",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "แท็บ กลุ่มที่มีสรุป ภาพตัวอย่างที่ตอบสนองต่อการคลิก และคอลัมน์ เลือก และ แก้ไข ที่คงที่ เริ่มจากประตูและหน้าต่างก่อน เค้าโครงเดิมยังอยู่จนกว่าคุณจะเลือก.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "การตั้งค่าโครงการ…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

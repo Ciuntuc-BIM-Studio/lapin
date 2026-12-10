@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "ແຕກຕ່າງຈາກແບບຂອງມັນ",
+  "Back to the style’s value": "ກັບໄປຄ່າຂອງແບບ",
+  "Pick…": "ເລືອກ…",
+  "Choose from": "ເລືອກຈາກ",
+  "Hide the list": "ເຊື່ອງລາຍການ",
+  "Show the list": "ສະແດງລາຍການ",
+  "Roll up": "ມ້ວນເກັບ",
+  "Unroll": "ຄີ່ອອກ",
+  "Facade items": "ອົງປະກອບໜ້າຕຶກ",
+  "2D": "2D",
+  "Reveal and linings": "ຂອບຊ່ອງເປີດ ແລະ ແຜ່ນບຸ",
+  "Sills": "ຂອບປ່ອງຢ້ຽມ",
+  "Architraves": "ກອບຕົກແຕ່ງ",
+  "Surround": "ກອບອ້ອມ",
+  "Plan drawing": "ການແຕ້ມໃນແປນ",
+  "Grille": "ຕາຂ່າຍ",
+  "Dialogs": "ກ່ອງໂຕ້ຕອບ",
+  "Use the new dialog frame": "ໃຊ້ກອບກ່ອງໂຕ້ຕອບແບບໃໝ່",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "ແຖບ, ກຸ່ມທີ່ມີສະຫຼຸບ, ຕົວຢ່າງທີ່ຕອບສະໜອງຕໍ່ການຄລິກ ແລະ ຖັນຄົງທີ່ ເລືອກ ແລະ ແກ້ໄຂ. ເລີ່ມຈາກປະຕູ ແລະ ປ່ອງຢ້ຽມກ່ອນ; ໜ້າຕາເກົ່າຍັງຢູ່ຈົນກວ່າທ່ານຈະເລືອກ.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "ການຕັ້ງຄ່າໂຄງການ…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "与其样式不同",
+  "Back to the style’s value": "恢复为样式的值",
+  "Pick…": "选取…",
+  "Choose from": "从中选择",
+  "Hide the list": "隐藏列表",
+  "Show the list": "显示列表",
+  "Roll up": "卷起",
+  "Unroll": "展开",
+  "Facade items": "立面构件",
+  "2D": "2D",
+  "Reveal and linings": "洞口侧壁与衬板",
+  "Sills": "窗台",
+  "Architraves": "门窗套",
+  "Surround": "外框装饰",
+  "Plan drawing": "平面绘制",
+  "Grille": "格栅",
+  "Dialogs": "对话框",
+  "Use the new dialog frame": "使用新的对话框框架",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "选项卡、带摘要的分组、响应点击的预览，以及固定的“选取”和“编辑”列。先从门窗开始；旧布局会保留，直到您作出选择。",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "项目设置…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

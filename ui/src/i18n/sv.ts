@@ -1,6 +1,26 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "Avviker från sin stil",
+  "Back to the style’s value": "Tillbaka till stilens värde",
+  "Pick…": "Välj…",
+  "Choose from": "Välj bland",
+  "Hide the list": "Dölj listan",
+  "Show the list": "Visa listan",
+  "Roll up": "Rulla ihop",
+  "Unroll": "Rulla ut",
+  "Facade items": "Fasadelement",
+  "2D": "2D",
+  "Reveal and linings": "Smyg och beklädnad",
+  "Sills": "Fönsterbänkar",
+  "Architraves": "Foder",
+  "Surround": "Omfattning",
+  "Plan drawing": "Ritning i plan",
+  "Grille": "Galler",
+  "Dialogs": "Dialogrutor",
+  "Use the new dialog frame": "Använd den nya dialogramen",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "Flikar, grupper med sammanfattning, en förhandsvisning som svarar på klick och en fast kolumn för Välj och Redigera. Först dörrar och fönster; den gamla layouten finns kvar tills du väljer.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "Projektinställningar…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

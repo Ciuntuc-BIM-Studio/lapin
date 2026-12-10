@@ -1,6 +1,26 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "Διαφέρει από το στιλ του",
+  "Back to the style’s value": "Επαναφορά στην τιμή του στιλ",
+  "Pick…": "Επιλογή…",
+  "Choose from": "Επιλογή από",
+  "Hide the list": "Απόκρυψη λίστας",
+  "Show the list": "Εμφάνιση λίστας",
+  "Roll up": "Αναδίπλωση",
+  "Unroll": "Ξεδίπλωση",
+  "Facade items": "Στοιχεία όψης",
+  "2D": "2D",
+  "Reveal and linings": "Εσωτερικά τοιχώματα ανοίγματος και επενδύσεις",
+  "Sills": "Περβάζια",
+  "Architraves": "Πλαίσια",
+  "Surround": "Πλαισίωση",
+  "Plan drawing": "Σχέδιο σε κάτοψη",
+  "Grille": "Σχάρα",
+  "Dialogs": "Παράθυρα διαλόγου",
+  "Use the new dialog frame": "Χρήση του νέου πλαισίου διαλόγου",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "Καρτέλες, ομάδες με περίληψη, προεπισκόπηση που απαντά στο κλικ και σταθερή στήλη Επιλογή και Επεξεργασία. Πρώτα πόρτες και παράθυρα· η παλιά διάταξη μένει μέχρι να επιλέξετε.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "Ρυθμίσεις έργου…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

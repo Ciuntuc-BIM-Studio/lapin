@@ -1,6 +1,26 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
+  "Differs from its style": "Diferă de stilul său",
+  "Back to the style’s value": "Înapoi la valoarea stilului",
+  "Pick…": "Alege…",
+  "Choose from": "Alege din",
+  "Hide the list": "Ascunde lista",
+  "Show the list": "Arată lista",
+  "Roll up": "Strânge",
+  "Unroll": "Desfă",
+  "Facade items": "Elemente de fațadă",
+  "2D": "2D",
+  "Reveal and linings": "Șpaleți și căptușeli",
+  "Sills": "Glafuri și solbancuri",
+  "Architraves": "Pervazuri",
+  "Surround": "Ancadrament",
+  "Plan drawing": "Desen în plan",
+  "Grille": "Grilaj",
+  "Dialogs": "Dialoguri",
+  "Use the new dialog frame": "Folosește noul cadru de dialog",
+  "Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.": "Taburi, grupuri cu rezumat, o previzualizare care răspunde la clic și o coloană fixă Alege și Editează. Mai întâi ușile și ferestrele; aspectul vechi rămâne până alegi tu.",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Project settings…": "Setările proiectului…",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).

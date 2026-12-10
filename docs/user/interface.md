@@ -53,6 +53,8 @@ Below the modes, each part can be set on its own: the ribbon, the quick tools (o
 
 Below the parts, **Tabs**: untick the ribbon tabs you do without (an architect may hide Structure, Simple rebar and MEP, an engineer Architecture and Site). View always stays, since Interface… is there. The tools of a hidden tab are still in Commands… and in the keyboard shortcuts.
 
+**Dialogs.** **Use the new dialog frame** (in the same dialog) shows the door and window configurator in a frame of three zones instead of one long form, and the other dialogs follow one by one. At the left a narrow rail of icons chooses what the list beside it shows (the project's types, or the styles); the list hides with the button at the foot of the rail, and the rail stays. In the middle the settings are in tabs (**Geometry**, **Look**, **Facade items**, **2D**, **Data**), and in each tab in groups by part (frame, sash, panels, glass, sills…) that open and close; a closed group says in one line what is inside, such as `70 × 60 · PVC`. A group whose values no longer match the type's style carries a dot and a button that takes the style's values back. At the right the preview is the engine's own drawing, in tabs (elevation, plan, section, 3D); a click on a pane or on the frame in the elevation brings up that part's settings. The dialog can be resized by its corner and rolled up to its title bar with the button beside the cross, and it remembers its tab and which groups were closed. The option is off until you tick it, and the old dialog stays as it was.
+
 Lapin keeps your choice on this computer, for you. The desktop app and the browser keep theirs apart.
 
 ## Flow and its extras
