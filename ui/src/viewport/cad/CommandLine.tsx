@@ -6,6 +6,7 @@
  * prompt goes in the command line, the length and angle inputs.
  */
 
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboard, type PointerEvent as ReactPointer } from 'react';
 import { DrawFillBar } from './DrawFillBar';
 import { FILL_COMMANDS } from './drawFill';
 import { useShallow } from 'zustand/react/shallow';
@@ -22,6 +23,9 @@ import { GridStepChip, openSnapMenu, UcsChip, useSnapSummary } from '../../shell
 import { setPrefs, usePrefs } from '../../app/prefs';
 import { toggleThinLines, useDisplay } from '../../app/display';
 import { t } from '../../i18n';
+import { CommandSuggest } from './CommandSuggest';
+import './suggestSources';
+import { ROW_PX, maxLogPx, minLogPx, resetLogPx, rowsOf, setLogPx, useCmdHeight } from './cmdline';
 import './PlineOptions';
 import './RectangleOptions';
 // WBLOCK (in-app report #238): registered with the command line's commands.
@@ -48,10 +52,14 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
   const hint = promptHere ? toolHint(tool) : null;
   const twoD = view === 'plan' || view === 'drawing';
   const key = (id: string) => { const k = bindingText(id).split(', ')[0]; return k ? ` (${k})` : ''; };
+  const root = useRef<HTMLDivElement>(null);
+  // A click on the prompt gives the line the typing, as the ` key does (the way to its suggestions with the mouse).
+  const take = () => { if (!step) useCad.setState({ takeAll: true }); };
   return (
-    <div className={`cad-prompt${inline ? ' inline' : ''}${takeAll ? ' takeall' : ''}`} data-takeall={takeAll ? 'on' : undefined}>
-      <span className="cad-label">{dragging ? <span data-testid="angle-lock-prompt">{t(dragging)}</span> : step ? `${command}: ${step.prompt}` : hint ?? 'Command'}</span>
-      <span className="cad-buffer">{buffer}<span className="caret" /></span>
+    <div ref={root} className={`cad-prompt${inline ? ' inline' : ''}${takeAll ? ' takeall' : ''}`} data-takeall={takeAll ? 'on' : undefined}>
+      <CommandSuggest anchor={root} />
+      <span className="cad-label" onClick={take}>{dragging ? <span data-testid="angle-lock-prompt">{t(dragging)}</span> : step ? `${command}: ${step.prompt}` : hint ?? 'Command'}</span>
+      <span className="cad-buffer" onClick={take}>{buffer}<span className="caret" /></span>
       {takeAll && <span className="cad-takeall" data-no-i18n>{t('All typing goes to the command line')} · {(bindingText('app.commandLine').split(', ')[0] || '`')} {t('or Esc to leave')}</span>}
       {promptHere && !takeAll && <LiveBar inline />}
       <span className="grow" />
@@ -88,16 +96,60 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
   );
 }
 
+/** The log shows this many of the last lines (the whole history is the Prompt history, F2). */
+const LOG_LINES = 300;
+
+/** The grip on the line's top edge: drag it, or use the arrow keys when it has the focus; a double-click gives the default height back. */
+function LogGrip() {
+  const px = useCmdHeight((s) => s.px);
+  const drag = useRef<{ y: number; px: number } | null>(null);
+  const win = typeof window === 'undefined' ? 900 : window.innerHeight;
+  const down = (e: ReactPointer<HTMLDivElement>) => { drag.current = { y: e.clientY, px }; e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); };
+  const move = (e: ReactPointer<HTMLDivElement>) => { if (drag.current) setLogPx(drag.current.px + (drag.current.y - e.clientY), false); };
+  const up = (e: ReactPointer<HTMLDivElement>) => { if (!drag.current) return; drag.current = null; e.currentTarget.releasePointerCapture(e.pointerId); setLogPx(useCmdHeight.getState().px); };
+  const key = (e: ReactKeyboard<HTMLDivElement>) => {
+    const by = e.key === 'ArrowUp' ? ROW_PX : e.key === 'ArrowDown' ? -ROW_PX : 0;
+    if (by) setLogPx(px + by);
+    else if (e.key === 'Home') setLogPx(minLogPx());
+    else if (e.key === 'End') setLogPx(maxLogPx(win));
+    else if (e.key === 'Enter') resetLogPx();
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  };
+  return <div className="cad-grip" role="separator" aria-orientation="horizontal" tabIndex={0} data-testid="command-line-grip"
+    aria-label={t('Command line height')} aria-valuemin={1} aria-valuemax={rowsOf(maxLogPx(win))} aria-valuenow={rowsOf(px)}
+    title={t('Drag to change the height of the command line; double-click for the default height')}
+    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onDoubleClick={resetLogPx} onKeyDown={key} />;
+}
+
+/** The lines of the log: the newest in sight, older ones a scroll away. */
+function LogLines({ history, px }: { history: string[]; px: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const lines = history.slice(-LOG_LINES);
+  useEffect(() => { const b = box.current; if (b) b.scrollTop = b.scrollHeight; }, [history, px]);
+  return <div ref={box} className="cad-history cad-log" data-testid="command-log" style={{ height: px }} tabIndex={-1}>{lines.map((l, i) => <div key={i}>{l || ' '}</div>)}</div>;
+}
+
 /** The command line under a 2D view (when it has a line of its own). */
 /** `floating`: in 3D, where the view has no row for it, the line sits along the view's bottom edge, above the overlays. */
 export function CommandLine({ floating }: { floating?: boolean } = {}) {
   const history = useCad((s) => s.history);
   const own = useInterface((s) => s.parts.commandLine === 'own');
+  const px = useCmdHeight((s) => s.px);
   if (!own) return null;
-  const lines = history.slice(-2);
+  // Over the 3D view the line keeps its two lines; under a 2D view the log has the height the user gave it.
+  if (floating) {
+    return (
+      <div className="cad-line floating" data-testid="command-line">
+        <div className="cad-history">{history.slice(-2).map((l, i) => <div key={i}>{l || ' '}</div>)}</div>
+        <CadPrompt />
+      </div>
+    );
+  }
   return (
-    <div className={`cad-line${floating ? ' floating' : ''}`} data-testid="command-line">
-      <div className="cad-history">{lines.map((l, i) => <div key={i}>{l || ' '}</div>)}</div>
+    <div className="cad-line" data-testid="command-line">
+      <LogGrip />
+      <LogLines history={history} px={px} />
       <CadPrompt />
     </div>
   );

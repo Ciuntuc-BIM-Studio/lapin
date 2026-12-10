@@ -20,6 +20,8 @@ import { select, useUi } from './store';
 import { findTool, hotbarIds, useToolTick } from '../platform/modules';
 import { keyReach } from './hotbar';
 import { cancel, spaceStep, submit, useCad } from '../viewport/cad/session';
+import { recordTyped, useCmdHistory, useSuggest } from '../viewport/cad/cmdline';
+import { moveChosen, runChosen, takeChosen, walkInto } from '../viewport/cad/suggestSources';
 import { liveAcceptAtCursor, liveClear, liveCommit, liveFields, liveSwitchCoord, liveToggleMode, useLive, type LiveField, type LiveMode } from '../viewport/liveInput';
 import { usePrefs } from './prefs';
 import { chordOf, isBareKey, matchSequence, PendingSequence, readKeyboardLayout, type Keymap } from './shortcuts';
@@ -90,6 +92,8 @@ export interface KeySnapshot {
   project?: boolean;
   /** The selection is one text that can be edited on the drawing (forum topic 409): Enter edits it. */
   textSelected?: boolean;
+  /** The command line's suggestion list (viewport/cad/suggest.ts): its rows, whether the arrows chose one, whether they walk the history, how many commands it remembers. */
+  suggest?: { rows: number; chosen: boolean; walking: boolean; history: number };
 }
 
 export type KeyIntent =
@@ -105,6 +109,8 @@ export type KeyIntent =
   | { kind: 'backToProject' }
   /** Enter on a selected text: its words edited on the drawing (forum topic 409). */
   | { kind: 'editText' }
+  /** The command line's list: the arrows choose a row (up or down) or walk the commands run before, Tab types the row, Enter runs the chosen one. */
+  | { kind: 'suggestMove'; by: 1 | -1 } | { kind: 'historyWalk'; dir: 'older' | 'newer' } | { kind: 'suggestTake' } | { kind: 'suggestRun' }
   | { kind: 'closeDialog' } | { kind: 'deselect' } | { kind: 'cancel' } | { kind: 'submit' } | { kind: 'stepSpace' } | { kind: 'backspace' }
   | { kind: 'type'; buffer: string }
   | { kind: 'valueType'; key: string } | { kind: 'valueBack' } | { kind: 'valueEnter' }
@@ -159,6 +165,18 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
   if (s.dialog || e.inDialog) {
     if (e.key === 'Escape') return s.dialog ? { kind: 'closeDialog' } : null;
     return bound && IN_DIALOG.has(bound) ? { kind: 'command', id: bound } : null;
+  }
+  // The command line's list (T6): with something typed, or the line given all typing, and no command asking for an answer, the arrows
+  // choose a row or walk the history, Tab types the row's word, and Enter runs a row the arrows chose (else what is typed, as ever).
+  if (s.suggest && !s.step && (s.buffer || s.takeAll) && !mod && !e.shiftKey) {
+    const sg = s.suggest;
+    if (chord === 'ArrowUp' || chord === 'ArrowDown') {
+      if ((!s.buffer || sg.walking) && sg.history > 0) return { kind: 'historyWalk', dir: chord === 'ArrowUp' ? 'older' : 'newer' };
+      if (sg.rows > 0) return { kind: 'suggestMove', by: chord === 'ArrowUp' ? -1 : 1 };
+      return null;
+    }
+    if (chord === 'Tab' && s.buffer && sg.rows > 0) return { kind: 'suggestTake' };
+    if (e.key === 'Enter' && sg.chosen) return { kind: 'suggestRun' };
   }
   // The nudge's arrows (and their Ctrl and Shift forms) are the nudge's only while it is ready: else the key is nobody's here.
   if (isNudgeCommand(bound)) return s.nudge && !e.inWidget && !e.composing && !e.altKey ? { kind: 'command', id: bound! } : null;
@@ -255,6 +273,7 @@ function snapshot(): KeySnapshot {
     toolLetters: (ui.tool ? chainLetters(findTool(ui.tool))?.keys : undefined) || undefined,
     nudge: nudgeReady(nudgeState()),
     project: (() => { const d = useSession.getState().doc; return !!d && (!!d.path || d.canUndo); })(),
+    suggest: (() => { const g = useSuggest.getState(); return { rows: g.list.length, chosen: g.chosen >= 0, walking: g.walk !== null, history: useCmdHistory.getState().list.filter((x) => x.text).length }; })(),
     textSelected: ui.selected.length === 1 && isEditableText(useSession.getState().nodes.get(ui.selected[0])),
   };
 }
@@ -293,10 +312,16 @@ export function carryOut(intent: KeyIntent): void {
     case 'cmdMode': useCad.setState((c) => ({ takeAll: !c.takeAll })); break;
     case 'submit': {
       const had = !!useCad.getState().step;
+      // A word that is exactly a command goes into the history of the commands run.
+      if (!had) recordTyped(useCad.getState().buffer);
       // The command line given all typing keeps it while a command asks for input; when what was typed ran and nothing asks for more, it is given back.
       void submit(useCad.getState().buffer).then(() => { if (!had && !useCad.getState().step) useCad.setState({ takeAll: false }); });
       break;
     }
+    case 'suggestMove': moveChosen(intent.by); break;
+    case 'historyWalk': walkInto(intent.dir); break;
+    case 'suggestTake': takeChosen(); break;
+    case 'suggestRun': runChosen(); break;
     case 'stepSpace': void spaceStep(); break;
     case 'backspace': useCad.setState((s) => ({ buffer: s.buffer.slice(0, -1) })); break;
     case 'type': useCad.setState({ buffer: intent.buffer }); break;

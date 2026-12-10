@@ -17507,6 +17507,7 @@ export const SV: Record<string, string> = {
   'Fold all': 'Fäll ihop alla', 'Unfold all': 'Fäll ut alla',
   "Ribbon tools": "Menyflikens verktyg", "Show or hide this tab’s tools": "Visa eller dölj verktygen på den här fliken", "Show or hide this tab’s tools (some are hidden)": "Visa eller dölj verktygen på den här fliken (vissa är dolda)", "Untick a tool to hide its button in the ribbon. A tool is hidden by its name in every tab that has it. It stays in Commands…, the command line, its keys, My tools and the side rails.": "Avmarkera ett verktyg för att dölja dess knapp i menyfliken. Ett verktyg döljs med sitt namn på alla flikar som har det. Det finns kvar i Kommandon…, kommandoraden, sina kortkommandon, Mina verktyg och sidofälten.", "Ribbon tab": "Menyflik", "Search the tools": "Sök bland verktygen", "Tools of the tab": "Flikens verktyg", "Reset this tab": "Återställ den här fliken", "Reset all tabs": "Återställ alla flikar", "Hidden in this tab:": "Dolda på den här fliken:",
   "Transform": "Transformera",
+  "Command suggestions": "Kommandoförslag", "Recent and suggested": "Senaste och föreslagna", "↑↓ choose · Tab type it · Enter run · Esc clear": "↑↓ välj · Tab skriv in · Enter kör · Esc rensa", "Command line height": "Kommandoradens höjd", "Drag to change the height of the command line; double-click for the default height": "Dra för att ändra kommandoradens höjd; dubbelklicka för standardhöjden",
 };
 
 /** Phrases with a number or a name in them. */

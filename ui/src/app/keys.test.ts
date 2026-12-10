@@ -395,3 +395,25 @@ describe('dynamic input toggle and absolute/relative coordinates (forum topic 29
     expect(keyIntent(press('@'), off)).toEqual({ kind: 'type', buffer: '@' });
   });
 });
+
+describe('the command line’s suggestion list', () => {
+  const list = (more: Partial<NonNullable<KeySnapshot['suggest']>> = {}) => ({ rows: 3, chosen: false, walking: false, history: 4, ...more });
+  it('takes the arrows while something is typed, ahead of the nudge', () => {
+    expect(keyIntent(press('ArrowDown'), state({ buffer: 'LI', suggest: list(), nudge: true }))).toEqual({ kind: 'suggestMove', by: 1 });
+    expect(keyIntent(press('ArrowUp'), state({ buffer: 'LI', suggest: list(), nudge: true }))).toEqual({ kind: 'suggestMove', by: -1 });
+  });
+  it('walks the history on an empty line that has the typing, and goes on walking once it has begun', () => {
+    expect(keyIntent(press('ArrowUp'), state({ takeAll: true, suggest: list() }))).toEqual({ kind: 'historyWalk', dir: 'older' });
+    expect(keyIntent(press('ArrowDown'), state({ buffer: 'MOVE', suggest: list({ walking: true }) }))).toEqual({ kind: 'historyWalk', dir: 'newer' });
+    expect(keyIntent(press('ArrowUp'), state({ takeAll: true, suggest: list({ history: 0, rows: 0 }) }))).toBeNull();
+  });
+  it('leaves the arrows to the view when nothing is typed and the line has not the typing, or a command asks for an answer', () => {
+    expect(keyIntent(press('ArrowUp'), state({ suggest: list() }))).toBeNull();
+    expect(keyIntent(press('ArrowUp'), state({ buffer: '5', step: { want: 'point' }, suggest: list() }))).toBeNull();
+  });
+  it('types the row on Tab, runs a chosen row on Enter, and otherwise submits what is typed as ever', () => {
+    expect(keyIntent(press('Tab'), state({ buffer: 'LI', suggest: list() }))).toEqual({ kind: 'suggestTake' });
+    expect(keyIntent(press('Enter'), state({ buffer: 'LI', suggest: list({ chosen: true }) }))).toEqual({ kind: 'suggestRun' });
+    expect(keyIntent(press('Enter'), state({ buffer: 'LI', suggest: list() }))).toEqual({ kind: 'submit' });
+  });
+});

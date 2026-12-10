@@ -17507,6 +17507,7 @@ export const TH: Record<string, string> = {
   'Fold all': 'ยุบทั้งหมด', 'Unfold all': 'ขยายทั้งหมด',
   "Ribbon tools": "เครื่องมือบนริบบิน", "Show or hide this tab’s tools": "แสดงหรือซ่อนเครื่องมือของแท็บนี้", "Show or hide this tab’s tools (some are hidden)": "แสดงหรือซ่อนเครื่องมือของแท็บนี้ (บางอย่างถูกซ่อนอยู่)", "Untick a tool to hide its button in the ribbon. A tool is hidden by its name in every tab that has it. It stays in Commands…, the command line, its keys, My tools and the side rails.": "เอาเครื่องหมายถูกออกจากเครื่องมือเพื่อซ่อนปุ่มของมันบนริบบิน เครื่องมือจะถูกซ่อนตามชื่อในทุกแท็บที่มีมัน แต่ยังคงอยู่ใน คำสั่ง… บรรทัดคำสั่ง ปุ่มลัดของมัน เครื่องมือของฉัน และแถบด้านข้าง.", "Ribbon tab": "แท็บริบบิน", "Search the tools": "ค้นหาเครื่องมือ", "Tools of the tab": "เครื่องมือของแท็บ", "Reset this tab": "รีเซ็ตแท็บนี้", "Reset all tabs": "รีเซ็ตทุกแท็บ", "Hidden in this tab:": "ซ่อนอยู่ในแท็บนี้:",
   "Transform": "แปลงรูป",
+  "Command suggestions": "คำแนะนำคำสั่ง", "Recent and suggested": "ล่าสุดและที่แนะนำ", "↑↓ choose · Tab type it · Enter run · Esc clear": "↑↓ เลือก · Tab พิมพ์ · Enter รัน · Esc ล้าง", "Command line height": "ความสูงของบรรทัดคำสั่ง", "Drag to change the height of the command line; double-click for the default height": "ลากเพื่อเปลี่ยนความสูงของบรรทัดคำสั่ง; ดับเบิลคลิกเพื่อกลับเป็นความสูงเริ่มต้น",
 };
 
 /** Phrases with a number or a name in them. */

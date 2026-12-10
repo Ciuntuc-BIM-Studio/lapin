@@ -11326,6 +11326,7 @@ export const DA: Record<string, string> = {
   'Fold all': 'Fold alle sammen', 'Unfold all': 'Fold alle ud',
   "Ribbon tools": "Båndets værktøjer", "Show or hide this tab’s tools": "Vis eller skjul værktøjerne på denne fane", "Show or hide this tab’s tools (some are hidden)": "Vis eller skjul værktøjerne på denne fane (nogle er skjulte)", "Untick a tool to hide its button in the ribbon. A tool is hidden by its name in every tab that has it. It stays in Commands…, the command line, its keys, My tools and the side rails.": "Fjern markeringen ved et værktøj for at skjule dets knap i båndet. Et værktøj skjules med sit navn på alle faner, der har det. Det er stadig i Kommandoer…, kommandolinjen, sine genveje, Mine værktøjer og sidebjælkerne.", "Ribbon tab": "Båndets fane", "Search the tools": "Søg i værktøjerne", "Tools of the tab": "Fanens værktøjer", "Reset this tab": "Nulstil denne fane", "Reset all tabs": "Nulstil alle faner", "Hidden in this tab:": "Skjult på denne fane:",
   "Transform": "Transformér",
+  "Command suggestions": "Kommandoforslag", "Recent and suggested": "Seneste og foreslåede", "↑↓ choose · Tab type it · Enter run · Esc clear": "↑↓ vælg · Tab skriv den · Enter kør · Esc ryd", "Command line height": "Kommandolinjens højde", "Drag to change the height of the command line; double-click for the default height": "Træk for at ændre kommandolinjens højde; dobbeltklik for standardhøjden",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

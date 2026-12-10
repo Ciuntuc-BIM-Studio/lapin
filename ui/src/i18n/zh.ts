@@ -11324,6 +11324,7 @@ export const ZH: Record<string, string> = {
   'Fold all': '全部折叠', 'Unfold all': '全部展开',
   "Ribbon tools": "功能区工具", "Show or hide this tab’s tools": "显示或隐藏此选项卡的工具", "Show or hide this tab’s tools (some are hidden)": "显示或隐藏此选项卡的工具（部分已隐藏）", "Untick a tool to hide its button in the ribbon. A tool is hidden by its name in every tab that has it. It stays in Commands…, the command line, its keys, My tools and the side rails.": "取消勾选某个工具即可在功能区中隐藏其按钮。工具按名称在所有包含它的选项卡中隐藏。它仍可在“命令…”、命令行、其快捷键、“我的工具”和侧边栏中使用。", "Ribbon tab": "功能区选项卡", "Search the tools": "搜索工具", "Tools of the tab": "选项卡的工具", "Reset this tab": "重置此选项卡", "Reset all tabs": "重置所有选项卡", "Hidden in this tab:": "此选项卡中已隐藏：",
   "Transform": "变换",
+  "Command suggestions": "命令建议", "Recent and suggested": "最近使用和建议", "↑↓ choose · Tab type it · Enter run · Esc clear": "↑↓ 选择 · Tab 键入 · Enter 运行 · Esc 清除", "Command line height": "命令行高度", "Drag to change the height of the command line; double-click for the default height": "拖动以更改命令行高度；双击恢复默认高度",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

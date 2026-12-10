@@ -11385,6 +11385,7 @@ export const LO: Record<string, string> = {
   'Fold all': 'ຫຍໍ້ທັງໝົດ', 'Unfold all': 'ຂະຫຍາຍທັງໝົດ',
   "Ribbon tools": "ເຄື່ອງມືຂອງ Ribbon", "Show or hide this tab’s tools": "ສະແດງ ຫຼື ເຊື່ອງເຄື່ອງມືຂອງແຖບນີ້", "Show or hide this tab’s tools (some are hidden)": "ສະແດງ ຫຼື ເຊື່ອງເຄື່ອງມືຂອງແຖບນີ້ (ບາງອັນຖືກເຊື່ອງ)", "Untick a tool to hide its button in the ribbon. A tool is hidden by its name in every tab that has it. It stays in Commands…, the command line, its keys, My tools and the side rails.": "ເອົາເຄື່ອງໝາຍອອກຈາກເຄື່ອງມືເພື່ອເຊື່ອງປຸ່ມຂອງມັນໃນ Ribbon. ເຄື່ອງມືຖືກເຊື່ອງຕາມຊື່ໃນທຸກແຖບທີ່ມີມັນ. ມັນຍັງຢູ່ໃນ ຄຳສັ່ງ…, ແຖວຄຳສັ່ງ, ປຸ່ມລັດຂອງມັນ, ເຄື່ອງມືຂອງຂ້ອຍ ແລະ ແຖບຂ້າງ.", "Ribbon tab": "ແຖບ Ribbon", "Search the tools": "ຄົ້ນຫາເຄື່ອງມື", "Tools of the tab": "ເຄື່ອງມືຂອງແຖບ", "Reset this tab": "ຣີເຊັດແຖບນີ້", "Reset all tabs": "ຣີເຊັດທຸກແຖບ", "Hidden in this tab:": "ເຊື່ອງໄວ້ໃນແຖບນີ້:",
   "Transform": "ແປງຮູບ",
+  "Command suggestions": "ຄຳແນະນຳຄຳສັ່ງ", "Recent and suggested": "ຫຼ້າສຸດ ແລະ ທີ່ແນະນຳ", "↑↓ choose · Tab type it · Enter run · Esc clear": "↑↓ ເລືອກ · Tab ພິມ · Enter ແລ່ນ · Esc ລຶບ", "Command line height": "ຄວາມສູງຂອງແຖວຄຳສັ່ງ", "Drag to change the height of the command line; double-click for the default height": "ລາກເພື່ອປ່ຽນຄວາມສູງຂອງແຖວຄຳສັ່ງ; ກົດສອງຄັ້ງເພື່ອກັບຄືນຄວາມສູງເລີ່ມຕົ້ນ",
 };
 
 /** Phrases with a number or a name in them. */

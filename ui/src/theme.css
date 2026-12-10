@@ -4147,3 +4147,22 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .ribbon-tools-row label { display: inline-flex; align-items: center; gap: 6px; flex: 1; cursor: pointer; }
 .ribbon-tools-row .fold { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; border: 0; background: none; color: var(--ink-muted); cursor: pointer; padding: 0; }
 .ribbon-tools-row .fold.none { visibility: hidden; }
+
+/* ── The command line: its height grip, its log and its suggestions (T6, decision 2520). A block of its own. ── */
+.cad-line:not(.floating) { position: relative; padding-top: 0; }
+.cad-grip { height: 7px; margin: 0 -10px 2px; cursor: ns-resize; position: relative; touch-action: none; }
+.cad-grip::after { content: ''; position: absolute; left: 50%; top: 2px; width: 36px; height: 3px; margin-left: -18px; border-radius: 2px; background: var(--rule-strong); opacity: 0.6; }
+.cad-grip:hover::after, .cad-grip:focus-visible::after { background: var(--accent); opacity: 1; }
+.cad-grip:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.cad-history.cad-log { display: flex; flex-direction: column; overflow-y: auto; min-height: 0; }
+.cad-history.cad-log > :first-child { margin-top: auto; }
+.cad-label, .cad-buffer { cursor: text; }
+.cmd-suggest { position: fixed; z-index: 70; list-style: none; margin: 0; padding: 3px; max-height: min(60vh, 380px); overflow-y: auto; background: var(--raised); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 6px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); font-size: 12px; }
+.cmd-suggest li { display: flex; align-items: baseline; gap: 10px; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+.cmd-suggest li.on, .cmd-suggest li:hover { background: var(--accent-wash); }
+.cmd-suggest .cmd-name { font-weight: 600; white-space: nowrap; }
+.cmd-suggest .cmd-desc { color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cmd-suggest .cmd-source { color: var(--ink-muted); font-size: 11px; white-space: nowrap; }
+.cmd-suggest kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 5px; border: 1px solid var(--rule-strong); border-radius: 3px; white-space: nowrap; }
+.cmd-suggest .cmd-suggest-head, .cmd-suggest .cmd-suggest-foot { cursor: default; color: var(--ink-muted); font-size: 11px; }
+.cmd-suggest .cmd-suggest-head:hover, .cmd-suggest .cmd-suggest-foot:hover { background: none; }

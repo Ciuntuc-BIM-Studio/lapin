@@ -11285,6 +11285,7 @@ export const RO: Record<string, string> = {
   'Fold all': 'Restrânge tot', 'Unfold all': 'Desfă tot',
   "Ribbon tools": "Unelte din panglică", "Show or hide this tab’s tools": "Arată sau ascunde uneltele acestei file", "Show or hide this tab’s tools (some are hidden)": "Arată sau ascunde uneltele acestei file (unele sunt ascunse)", "Untick a tool to hide its button in the ribbon. A tool is hidden by its name in every tab that has it. It stays in Commands…, the command line, its keys, My tools and the side rails.": "Debifează o unealtă ca să-i ascunzi butonul din panglică. O unealtă se ascunde după nume în fiecare filă care o are. Rămâne în Comenzi…, în linia de comandă, la scurtăturile ei, în Uneltele mele și în barele laterale.", "Ribbon tab": "Fila panglicii", "Search the tools": "Caută în unelte", "Tools of the tab": "Uneltele filei", "Reset this tab": "Resetează această filă", "Reset all tabs": "Resetează toate filele", "Hidden in this tab:": "Ascunse în această filă:",
   "Transform": "Transformă",
+  "Command suggestions": "Sugestii de comenzi", "Recent and suggested": "Recente și sugerate", "↑↓ choose · Tab type it · Enter run · Esc clear": "↑↓ alege · Tab scrie-o · Enter rulează · Esc șterge", "Command line height": "Înălțimea liniei de comandă", "Drag to change the height of the command line; double-click for the default height": "Trage ca să schimbi înălțimea liniei de comandă; dublu clic pentru înălțimea implicită",
 };
 
 /** Phrases with a number or a name in them. */
