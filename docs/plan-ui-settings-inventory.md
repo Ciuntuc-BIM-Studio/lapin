@@ -1,6 +1,6 @@
 # Inventarul setărilor (T0 din `plan-ui-consolidation.md`)
 
-Statut: **inventar, fără cod nou** (10.12.2026, decizia 2500). Bază pentru T3 (Project settings și Preferences, așa cum le-a schițat ravk în topicul 439). Etichetele de interfață sunt cele din aplicație, în engleză.
+Statut: **inventar; pașii 0–3 din §6 făcuți pe 10.12.2026 (deciziile 2540–2544), pașii 4–6 așteaptă**; fost: inventar, fără cod nou (10.12.2026, decizia 2500). Bază pentru T3 (Project settings și Preferences, așa cum le-a schițat ravk în topicul 439). Etichetele de interfață sunt cele din aplicație, în engleză.
 
 **Cum s-a făcut.** Citit din cod (`ui/src/app/prefs.ts`, `PreferencesDialog.tsx`, `InterfaceDialog.tsx`, `StandardsDialog.tsx`, `display.ts`, `highlight.ts`, `viewport/diagram.ts`, grupurile Manage și View din `modules/core/index.tsx`, `viewport/cad/CommandLine.tsx`, `ViewSettings.tsx`, `PlanView.tsx`), plus ghidul (`docs/user`, fără paginile traduse) și scenele (`scripts/user-docs/scenes.mjs`, 446 de scene, parcurse cu un script care taie fișierul la `id:`). **Nu s-a rulat aplicația**: ce se spune despre unde se salvează o setare vine din comentariile și din apelurile din cod (`localStorage` → computerul; `execute('…')` către motor → proiectul). Ce n-am putut verifica e marcat „neverificat”.
 
@@ -285,10 +285,10 @@ Scene care se sprijină pe locul unei setări (de reluat cu `--only` la fiecare 
 
 Regula comună: nimic nu dispare; la locul vechi rămâne o notă „s-a mutat în …” cu un buton care deschide locul nou; id-urile uneltelor și `data-field` rămân.
 
-0. **Etichete de depozit** (fără mutări). În subsolul fiecărei ferestre, o frază: „Kept on this computer” sau „Kept in this project”; Preferences își corectează subsolul pe pagini (Diagram colours, Coordinates → points). Display quality: două secțiuni cu fraza fiecăreia. E cel mai ieftin pas și deschide discuția.
-1. **Preferences, regrupat** (fără schimbare de depozit): General se împarte în *Language and new projects*, *Interface*, *Mouse and navigation*, *Keyboard and commands*, *Advanced*; Display și Grid and snaps se regrupează în *Appearance*, *Mouse and navigation*, *Drawing*. Se păstrează `data-field` vechi (alias) ca scenele să meargă, sau se retaie scenele în același PR. Câmpurile care azi sunt doar în bară primesc o listă (Dynamic input, CEN, CNSTR). O căutare în fereastră.
-2. **Dublurile din panglică și din ferestre**: o singură fereastră Temporary dimensions; Draft → Layers și fila Layers deschid aceeași fereastră; View settings (3D) își pierde cele cinci comutatoare ale computerului (rămân în Preferences și în View); View → Panels devine un singur control. Note la locurile vechi.
-3. **Project settings ca index** (o fereastră nouă, fără stocare nouă): lista din stânga cu cele 6 grupuri ale lui ravk, fiecare deschizând ferestrele existente (Drafting standards, Object styles, Hatch patterns…) în același cadru; căutare. Manage → Settings primește un singur buton „Project settings”; celelalte rămân în Commands…, cu nota „s-a mutat”.
+0. **(făcut, decizia 2540)** **Etichete de depozit** (fără mutări). În subsolul fiecărei ferestre, o frază: „Kept on this computer” sau „Kept in this project”; Preferences își corectează subsolul pe pagini (Diagram colours, Coordinates → points). Display quality: două secțiuni cu fraza fiecăreia. E cel mai ieftin pas și deschide discuția.
+1. **(făcut, 2541)** **Preferences, regrupat** (fără schimbare de depozit): General se împarte în *Language and new projects*, *Interface*, *Mouse and navigation*, *Keyboard and commands*, *Advanced*; Display și Grid and snaps se regrupează în *Appearance*, *Mouse and navigation*, *Drawing*. Se păstrează `data-field` vechi (alias) ca scenele să meargă, sau se retaie scenele în același PR. Câmpurile care azi sunt doar în bară primesc o listă (Dynamic input, CEN, CNSTR). O căutare în fereastră.
+2. **(făcut, 2542; Layers: două ferestre legate, nu una, pentru că nu au aceleași câmpuri)** **Dublurile din panglică și din ferestre**: o singură fereastră Temporary dimensions; Draft → Layers și fila Layers deschid aceeași fereastră; View settings (3D) își pierde cele cinci comutatoare ale computerului (rămân în Preferences și în View); View → Panels devine un singur control. Note la locurile vechi.
+3. **(făcut, 2543)** **Project settings ca index** (o fereastră nouă, fără stocare nouă): lista din stânga cu cele 6 grupuri ale lui ravk, fiecare deschizând ferestrele existente (Drafting standards, Object styles, Hatch patterns…) în același cadru; căutare. Manage → Settings primește un singur buton „Project settings”; celelalte rămân în Commands…, cu nota „s-a mutat”.
 4. **Proiectul își ia ce era pe computer pe nedrept**: Diagram colours și Show points ies din Preferences (nota rămâne); Display quality se desparte în *Appearance* (computer) și *Precision* (proiect). Sun and shadows în Project → Project.
 5. **Grupurile mici din Manage** (Files, Documents, Issue, Phases, Disciplines) se mută în grupurile Project settings; panglica Manage se golește treptat (id-urile rămân).
 6. **Liniile și marcajele**: Object styles, Line types, Layers, markerele și Frame lines într-un singur grup „Lines and markers” sub Drafting standards (aici e unirea cu T2, cadrul de dialog).
@@ -296,20 +296,20 @@ Regula comună: nimic nu dispare; la locul vechi rămâne o notă „s-a mutat �
 
 Estimare de risc: pașii 0–2 sunt mici și independenți; 3 e prima fereastră nouă; 4 e singurul care schimbă ce vede un utilizator existent (Diagram colours mută); 5–6 sunt lungi dar mecanici.
 
-## 7. Întrebări pentru utilizator
+## 7. Întrebări pentru utilizator (răspunsuri 10.12.2026, decizia 2544)
 
-1. **Project settings = fereastră modală (ca azi) sau pagină/panou fixat?** Ravk a făcut o fereastră; Leo9idas un cadru cu trei zone.
-2. **View → Interface… intră în Preferences ca pagină** sau rămâne fereastră separată (are presetări și spații de lucru, mai mult decât o pagină)?
-3. **Display quality se desparte în două** (aspect pe computer, Precision pe proiect)? Sau Precision se mută în Preferences ca setare a mașinii?
-4. **Diagram colours** rămân ale proiectului (decizia 885) și se mută în Project settings, sau devin pe computer cu o paletă de proiect opțională?
-5. **Underlay colour/opacity și nordul adevărat în sus**: rămân pe computer (acum), sau se salvează în vedere (proiect)?
-6. **Temporary dimensions**: rămân preferință pe computer (ca în Revit pentru fiecare utilizator) sau devin ale proiectului?
-7. **Comutatoarele de afișare din View → Graphics** (Grid, Drafts in 3D, Zoom to cursor…): le scoatem din panglică (rămân în Preferences) sau le lăsăm ca comutatoare rapide?
-8. **Sun and shadows** și **Render settings**: sunt acțiuni de lucru; rămân în View sau intră în ferestrele de setări?
-9. **Biblioteci pe computer** (symbols, title blocks, patterns, price lists): sunt „setări”? Merg în Preferences → Libraries and sharing?
-10. **Prețul, planificarea, armătura** (Calendar, Price lists, Rebar settings): grupul Disciplines din Project settings sau rămân în modul?
-11. **Numele „Drawing language”** (proiect) vs „Language” (aplicație): îl redenumim în ceva ca „Language of generated drawing text”?
-12. **Postăm lista pe forum pentru corecturi** (cum cere T0)? Un rezumat de o pagină cu §3 și §4.
+1. **Project settings = fereastră modală.** *Răspuns: modală. Făcut (pasul 3).*
+2. **View → Interface…** *Fără răspuns: rămâne fereastră separată, legată din Preferences → Interface.*
+3. **Display quality.** *Răspuns: Precision trece la proiect; randarea, rezoluția și efectele rămân pe computer. Acum: Precision arătat la Project settings → Project, cu eticheta de depozit; despărțirea dialogului e un pas ulterior (cere grijă).*
+4. **Diagram colours.** *Fără răspuns: rămân ale proiectului, în Preferences → Appearance, marcate „Saved in the project”.*
+5. **Underlay colour/opacity și nordul adevărat în sus.** *Răspuns: se salvează în vedere. Pas ulterior (schimbă depozitul; poate cere `IProjectUpgrade`).*
+6. **Temporary dimensions.** *Fără răspuns: rămân preferință pe utilizator; eticheta spune „Kept on this computer”.*
+7. **Comutatoarele View → Graphics.** *Fără răspuns: rămân în panglică.*
+8. **Sun and shadows și Render settings.** *Răspuns: soarele pe vedere 3D (ca Revit și ArchiCAD), cu loc și dată implicite la Project settings → Project; Render settings: presetare de randare ținută cu vederea, calitatea dependentă de hardware pe computer. Pas ulterior; azi Sun e listat la Project.*
+9. **Biblioteci pe computer.** *Răspuns: sunt setări. Căile în Preferences → Libraries and sharing, ce e încărcat în proiect la Project settings → Materials and profiles (Symbols, Title blocks, Document templates listate acolo).*
+10. **Calendar, Price lists, Rebar settings.** *Răspuns: grupul Disciplines. Făcut.*
+11. **„Drawing language”.** *Răspuns: „Project language (drawings)”. Făcut (eticheta, toate limbile, ghidul; id-ul neschimbat).*
+12. **Lista pe forum.** *Răspuns: o postează coordonatorul.*
 
 ## 8. Ce nu s-a verificat
 
