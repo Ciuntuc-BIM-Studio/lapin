@@ -4,6 +4,16 @@ import type { Language } from './index';
 
 export const IT: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "Impostazioni del progetto…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "Impostazioni del progetto",
+  "Materials and profiles": "Materiali e profili",
+  "Naming and rules": "Nomi e regole",
+  "Export and mapping": "Esportazione e mappatura",
+  "Search project settings": "Cerca nelle impostazioni del progetto",
+  "No project setting matches.": "Nessuna impostazione del progetto corrisponde.",
+  "Saved in the project file. Preferences stay on this computer.": "Salvato nel file del progetto. Le preferenze restano su questo computer.",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "Lati dei pannelli…",
   "Drafting layers…": "Layer di disegno…",
   "Drafting standards → Layers…": "Standard di disegno → Layer…",

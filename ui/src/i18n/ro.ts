@@ -2,6 +2,16 @@
 
 export const RO: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "Setările proiectului…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "Setările proiectului",
+  "Materials and profiles": "Materiale și profile",
+  "Naming and rules": "Denumiri și reguli",
+  "Export and mapping": "Export și corespondențe",
+  "Search project settings": "Caută în setările proiectului",
+  "No project setting matches.": "Nicio setare a proiectului nu se potrivește.",
+  "Saved in the project file. Preferences stay on this computer.": "Salvate în fișierul proiectului. Preferințele rămân pe acest calculator.",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "Părțile panourilor…",
   "Drafting layers…": "Layere de desen…",
   "Drafting standards → Layers…": "Standarde de desen → Layere…",

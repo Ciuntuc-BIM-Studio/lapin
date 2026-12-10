@@ -39,7 +39,7 @@ Lapin keeps your unsaved work as you go. If the app or the computer stops before
 
 ## Autosave
 
-**File → Preferences → General → Saving → Autosave** saves a project with unsaved changes to its own file every 5, 10, 15 or 30 minutes. It is off by default. It works in the desktop app, once the project has a file: save a new project once with **File → Save as…**, and from then on Autosave keeps that file up to date, saying *Autosaved* in passing. Nothing is saved while an import is running. In the browser every save is a download, so Autosave does not run there; the recovery journal above still keeps your work.
+**File → Preferences → Language and new projects → Saving → Autosave** saves a project with unsaved changes to its own file every 5, 10, 15 or 30 minutes. It is off by default. It works in the desktop app, once the project has a file: save a new project once with **File → Save as…**, and from then on Autosave keeps that file up to date, saying *Autosaved* in passing. Nothing is saved while an import is running. In the browser every save is a download, so Autosave does not run there; the recovery journal above still keeps your work.
 
 ## Versions
 

@@ -10,7 +10,7 @@ summary: Drive Lapin with Python from the Script panel, a developer extra: a not
 
 Lapin can be driven with Python: every tool is a command, and a script sends the same commands. The **Script** panel is on from the start: the **Script** button is on **View → Developer** and in the quick tools rail at the window's left edge (after the nine numbered tools, beside **Graphs**), and it needs no switch. **Developer extras** on **General** in **File → Preferences…** can turn it off, and back on. Choose the Python on the **Python** page (**Python…** under the switch opens it).
 
-![Preferences → Python: the Pythons found on this computer](shots/python-preferences.webp)
+![Preferences → Advanced: the Pythons found on this computer](shots/python-preferences.webp)
 
 - **Python**: the Python the panel runs, your own, **3.11 or newer**; Lapin does not install Python nor any package. The page lists the Pythons found on this computer, each with its version: `python3`, python.org's and Homebrew's, the environments of **conda**, **mamba** and **micromamba** (`miniconda3`, `anaconda3`, `miniforge3`, `micromamba`), pyenv's versions, virtual environments, and those used before. One older than 3.11 is listed but cannot be chosen. Pick one, keep **Found automatically**, or type a path or a command under **Other** (a virtual environment's `python`, for example); **Look again** looks once more after you install one. Get Python from [python.org](https://www.python.org/downloads/) if you have none.
 - **External editor**: the editor **Open in external editor** uses, as a command (`code` for Visual Studio Code). Empty, the system's text editor.
@@ -233,7 +233,7 @@ A script can follow what it is built from. Run from outside Lapin, it updates it
    conda run -n topology python -m pip install topologicpy
    ```
 
-2. In **Preferences → Python**, choose that environment (*conda: topology*).
+2. In **Preferences → Advanced**, choose that environment (*conda: topology*).
 3. In the Script panel, `lapin` has three helpers:
    - `lapin.from_topologic(shape, "IfcBuildingElementProxy", name="…")` puts a shape topologicpy made into the model as an element: a Cell as one element, a CellComplex as one element with a part per cell, a list or a Cluster as one element each. Its dictionary goes with it as the script's values (Properties shows them). Give it a `global_id` made with `lapin.global_id("my-shape", "my-script")` and running the script again updates the same element, its shape and its values, instead of adding another.
    - `lapin.to_topologic(elements)` gives topologicpy Cells of Lapin's elements (walls, slabs, rooms…), each with its GlobalId, class and name in its dictionary; `kind="cellcomplex"` joins them in one CellComplex where touching faces are shared.
@@ -268,7 +268,7 @@ Each neighbour comes with `through` (the walls, slabs or roofs between the two; 
 
 The example `topologic_bridge.py` (in `python/examples` of Lapin's repository) prints each room's neighbours and the walls between them, makes the same rooms and walls a topologicpy CellComplex, and puts an L-shaped shape made by topologicpy beside them.
 
-When a script imports a package its Python does not have, the panel says so: *topologicpy is not installed in the Python Lapin uses (…). Install it there, or choose another Python in Preferences → Python.*, with how to install it when Lapin knows, and **Choose another Python…** opens that page. The same goes for any package (numpy, ifcopenshell…).
+When a script imports a package its Python does not have, the panel says so: *topologicpy is not installed in the Python Lapin uses (…). Install it there, or choose another Python in Preferences → Advanced.*, with how to install it when Lapin knows, and **Choose another Python…** opens that page. The same goes for any package (numpy, ifcopenshell…).
 
 ## Safety
 

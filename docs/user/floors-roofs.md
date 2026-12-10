@@ -43,7 +43,7 @@ Click a **corner** instead and the palette offers **Move point** (click where it
 
 A corner or a point with a height of its own (a hardscape's corner, a terrain's point, a corner of a terrain whose outline is its points) writes its number and its elevation at the palette's start and offers **Elevation**: type a new one, relative to ±0.00 or as an altitude. A hardscape's edge offers **Kerb on this edge**, drawn pressed while the edge has one (see [Site](site.md#hardscape)).
 
-**The outline being edited.** While the cursor is on a corner or a side of a selected outline, while you drag it, and while its palette is open, that outline is drawn over in its own colour (magenta by default), only that one: a terrain's boundary and its parcel, or a floor and the room under it, are told apart at a glance. Its colour and thickness are yours in **Preferences → Display → Outline being edited**.
+**The outline being edited.** While the cursor is on a corner or a side of a selected outline, while you drag it, and while its palette is open, that outline is drawn over in its own colour (magenta by default), only that one: a terrain's boundary and its parcel, or a floor and the room under it, are told apart at a glance. Its colour and thickness are yours in **Preferences → Appearance → Outline being edited**.
 
 ![The edge palette beside a floor's edge: Insert new node, Curve edge, Edit segment using tangent, Offset edge, Offset all edges](shots/edge-palette.webp)
 

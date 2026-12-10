@@ -8,7 +8,7 @@ summary: Conduci Lapin cu Python din panoul Script, un extra pentru dezvoltatori
 
 Lapin poate fi condus cu Python: fiecare unealtă e o comandă, iar un script trimite aceleași comenzi. Panoul **Script** e pornit de la început: butonul **Script** e la **Vedere → Developer** și în bara de unelte rapide de la marginea din stânga a ferestrei (după cele nouă unelte numerotate, lângă **Grafuri**), fără niciun comutator. **Extra pentru dezvoltatori**, la **General** în **Fișier → Preferințe…**, îl poate opri și porni la loc. Alege Python-ul pe pagina **Python** (**Python…**, sub comutator, o deschide).
 
-![Preferințe → Python: Python-urile găsite pe acest calculator](shots/python-preferences.webp)
+![Preferințe → Avansat: Python-urile găsite pe acest calculator](shots/python-preferences.webp)
 
 - **Python**: Python-ul pe care îl rulează panoul, al tău, **3.11 sau mai nou**; Lapin nu instalează nici Python, nici pachete. Pagina listează Python-urile găsite pe acest calculator, fiecare cu versiunea lui: `python3`, cel de la python.org și cel din Homebrew, mediile **conda**, **mamba** și **micromamba** (`miniconda3`, `anaconda3`, `miniforge3`, `micromamba`), versiunile pyenv, mediile virtuale și cele folosite înainte. Unul mai vechi de 3.11 apare în listă, dar nu poate fi ales. Alege unul, lasă **Găsit automat** sau scrie o cale ori o comandă la **Altele** (`python`-ul unui mediu virtual, de exemplu); **Caută din nou** caută încă o dată după ce instalezi unul. Ia Python de pe [python.org](https://www.python.org/downloads/) dacă nu ai.
 - **Editor extern**: editorul pe care îl folosește **Deschide în editorul extern**, ca o comandă (`code` pentru Visual Studio Code). Gol, editorul de text al sistemului.
@@ -231,7 +231,7 @@ Un script poate urmări din ce e făcut. Rulat din afara lui Lapin, își actual
    conda run -n topology python -m pip install topologicpy
    ```
 
-2. În **Preferințe → Python**, alege mediul acela (*conda: topology*).
+2. În **Preferințe → Avansat**, alege mediul acela (*conda: topology*).
 3. În panoul Script, `lapin` are trei ajutoare:
    - `lapin.from_topologic(forma, "IfcBuildingElementProxy", name="…")` pune în model, ca element, o formă făcută de topologicpy: o Cell ca un element, un CellComplex ca un element cu câte o parte pentru fiecare celulă, o listă sau un Cluster ca câte un element. Dicționarul ei merge cu ea ca valorile scriptului (Proprietăți le arată). Dă-i un `global_id` făcut cu `lapin.global_id("forma-mea", "scriptul-meu")` și, rulat din nou, scriptul actualizează același element, forma și valorile lui, în loc să adauge altul.
    - `lapin.to_topologic(elemente)` dă celule topologicpy din elementele Lapin (pereți, plăci, încăperi…), fiecare cu GlobalId-ul, clasa și numele în dicționarul ei; `kind="cellcomplex"` le unește într-un CellComplex în care fețele care se ating sunt comune.
@@ -266,7 +266,7 @@ Fiecare vecin vine cu `through` (pereții, planșeele sau acoperișurile dintre 
 
 Exemplul `topologic_bridge.py` (în `python/examples` din depozitul Lapin) scrie vecinii fiecărei încăperi și pereții dintre ele, face din aceleași încăperi și pereți un CellComplex topologicpy și pune lângă ele o formă în L făcută de topologicpy.
 
-Când un script importă un pachet pe care Python-ul lui nu îl are, panoul spune asta: *topologicpy nu este instalat în Python-ul folosit de Lapin (…). Instalează-l acolo sau alege alt Python în Preferințe → Python.*, cu felul în care se instalează când Lapin îl știe, iar **Alege alt Python…** deschide pagina din Preferințe. La fel pentru orice pachet (numpy, ifcopenshell…).
+Când un script importă un pachet pe care Python-ul lui nu îl are, panoul spune asta: *topologicpy nu este instalat în Python-ul folosit de Lapin (…). Instalează-l acolo sau alege alt Python în Preferințe → Avansat.*, cu felul în care se instalează când Lapin îl știe, iar **Alege alt Python…** deschide pagina din Preferințe. La fel pentru orice pachet (numpy, ifcopenshell…).
 
 ## Siguranța
 

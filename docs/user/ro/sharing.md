@@ -64,7 +64,7 @@ Prin internet, gazda și oaspeții se întâlnesc la un releu.
 - **Releul tău**: o firmă poate rula programul releu al lui Lapin (*Lapin.Relay*, în sursele Lapin) pe un server al ei la care ajung ambele birouri, în spatele HTTPS, și îi pune adresa în **Fișier → Preferințe… → Partajare → Releul tău** (de exemplu `wss://relay.firma.ro/relay`). Orice Partajează sesiunea… prin releu trece atunci prin el; oaspeții nu setează nimic, invitația îl numește. Lași câmpul gol ca să revii la releul Lapin. (Variabila de mediu `LAPIN_RELAY`, dacă e setată, se folosește doar când câmpul e gol.)
 - Când releul nu poate fi atins, Partajează sesiunea… îți spune și îți oferă **În această rețea locală** și **Releul tău…**.
 
-![Preferințe → Partajare](shots/prefs-sharing.webp)
+![Preferințe → Biblioteci și partajare](shots/prefs-sharing.webp)
 
 Un fișier de proiect dintr-un folder comun (un NAS, un disc din rețea) deschis de doi oameni deodată **nu** înseamnă lucru împreună: fiecare Lapin își ține copia lui în memorie, iar ultimul care salvează scrie peste munca celuilalt. Partajezi sesiunea în schimb: unul deschide fișierul și îl partajează, ceilalți intră.
 

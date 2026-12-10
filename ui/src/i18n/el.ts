@@ -2,6 +2,16 @@
 
 export const EL: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "Ρυθμίσεις έργου…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "Ρυθμίσεις έργου",
+  "Materials and profiles": "Υλικά και προφίλ",
+  "Naming and rules": "Ονομασία και κανόνες",
+  "Export and mapping": "Εξαγωγή και αντιστοίχιση",
+  "Search project settings": "Αναζήτηση στις ρυθμίσεις έργου",
+  "No project setting matches.": "Καμία ρύθμιση έργου δεν ταιριάζει.",
+  "Saved in the project file. Preferences stay on this computer.": "Αποθηκεύεται στο αρχείο του έργου. Οι προτιμήσεις μένουν σε αυτόν τον υπολογιστή.",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "Πλευρές πάνελ…",
   "Drafting layers…": "Επίπεδα σχεδίασης…",
   "Drafting standards → Layers…": "Πρότυπα σχεδίασης → Layers…",

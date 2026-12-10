@@ -4,6 +4,16 @@ import type { Language } from './index';
 
 export const UK: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "Налаштування проєкту…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "Налаштування проєкту",
+  "Materials and profiles": "Матеріали та профілі",
+  "Naming and rules": "Назви та правила",
+  "Export and mapping": "Експорт і зіставлення",
+  "Search project settings": "Пошук у налаштуваннях проєкту",
+  "No project setting matches.": "Відповідних налаштувань проєкту немає.",
+  "Saved in the project file. Preferences stay on this computer.": "Зберігається у файлі проєкту. Налаштування залишаються на цьому комп’ютері.",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "Боки панелі…",
   "Drafting layers…": "Шари креслення…",
   "Drafting standards → Layers…": "Стандарти оформлення → Шари…",

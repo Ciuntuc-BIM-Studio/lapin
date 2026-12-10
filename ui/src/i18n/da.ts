@@ -4,6 +4,16 @@ import type { Language } from './index';
 
 export const DA: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "Projektindstillinger…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "Projektindstillinger",
+  "Materials and profiles": "Materialer og profiler",
+  "Naming and rules": "Navngivning og regler",
+  "Export and mapping": "Eksport og tilknytning",
+  "Search project settings": "Søg i projektindstillinger",
+  "No project setting matches.": "Ingen projektindstilling passer.",
+  "Saved in the project file. Preferences stay on this computer.": "Gemt i projektfilen. Indstillinger forbliver på denne computer.",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "Panelernes sider…",
   "Drafting layers…": "Tegningslag…",
   "Drafting standards → Layers…": "Tegningsstandarder → Lag…",

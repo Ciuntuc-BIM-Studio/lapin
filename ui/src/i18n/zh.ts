@@ -4,6 +4,16 @@ import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "项目设置…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "项目设置",
+  "Materials and profiles": "材料与型材",
+  "Naming and rules": "命名与规则",
+  "Export and mapping": "导出与映射",
+  "Search project settings": "搜索项目设置",
+  "No project setting matches.": "没有匹配的项目设置。",
+  "Saved in the project file. Preferences stay on this computer.": "保存在项目文件中。首选项保留在此计算机上。",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "面板位置…",
   "Drafting layers…": "绘图图层…",
   "Drafting standards → Layers…": "绘图标准 → 图层…",

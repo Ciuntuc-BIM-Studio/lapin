@@ -2,6 +2,16 @@
 
 export const SV: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "Projektinställningar…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "Projektinställningar",
+  "Materials and profiles": "Material och profiler",
+  "Naming and rules": "Namn och regler",
+  "Export and mapping": "Export och mappning",
+  "Search project settings": "Sök i projektinställningar",
+  "No project setting matches.": "Ingen projektinställning matchar.",
+  "Saved in the project file. Preferences stay on this computer.": "Sparas i projektfilen. Inställningar stannar på den här datorn.",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "Panelsidor…",
   "Drafting layers…": "Ritlager…",
   "Drafting standards → Layers…": "Ritningsstandarder → Lager…",

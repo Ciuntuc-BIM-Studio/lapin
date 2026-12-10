@@ -12,7 +12,7 @@ Lapin nu poate livra toate profilele metalice folosite în lume, așa că vine c
 
 - **Încorporată**: *EN steel (Lapin)*: IPE, HEA, HEB, HEM, UPN, UPE, corniere egale și inegale, SHS, RHS și CHS formate la cald în mărimi uzuale, C, Z și Σ generice formate la rece. Doar dimensiuni standard; toate proprietățile le calculează Lapin.
 - **Pe acest calculator**: bibliotecile importate, pentru orice proiect. Și varianta din browser le păstrează, în acel browser.
-- **Folderele firmei**: în aplicația desktop, oricâte foldere locale, din rețea sau sincronizate cu fișiere `.lapinprofiles` (**Adaugă un folder…**; aceeași listă e **Preferințe → Biblioteci**, unde și celelalte biblioteci își citesc fișierele din folderele firmei). Un folder e doar de citit până bifezi **de scris**; atunci butonul de salvare de lângă el scrie acolo biblioteca aleasă, pentru colegi.
+- **Folderele firmei**: în aplicația desktop, oricâte foldere locale, din rețea sau sincronizate cu fișiere `.lapinprofiles` (**Adaugă un folder…**; aceeași listă e **Preferințe → Biblioteci și partajare**, unde și celelalte biblioteci își citesc fișierele din folderele firmei). Un folder e doar de citit până bifezi **de scris**; atunci butonul de salvare de lângă el scrie acolo biblioteca aleasă, pentru colegi.
 - **În proiect**: doar profilele folosite se copiază în proiect, cu numele bibliotecii lor, ca fișierul să se deschidă oriunde.
 
 Scrie în căutare ca să cauți în toate bibliotecile după nume, familie, standard sau fel; alege un profil ca să-l vezi desenat, cu dimensiunile și proprietățile lui.
@@ -21,11 +21,11 @@ Scrie în căutare ca să cauți în toate bibliotecile după nume, familie, sta
 
 Fiecare profil apare sub standardul lui: **EN** pentru setul lui Lapin și orice profil al cărui standard e o normă europeană (EN 10365, DIN EN, SR EN…), **AISC / ASTM** pentru tabelele americane (o coloană *Standard* care spune ASTM A6, de exemplu), BS, DIN, JIS, AS/NZS și celelalte după numele lor, iar o bibliotecă ale cărei profile nu spun niciunul — a firmei — sub propriul nume. Unei biblioteci de pe acest calculator i se poate spune sub care apare (**Arătată la**, deasupra listei ei).
 
-Alegătoarele arată întâi profilele proiectului, apoi fiecare standard sub titlul lui. Butoanele din capul listei ascund sau arată un standard; alegerea ta se ține minte pe acest calculator, pentru toate proiectele (și în **Fișier → Preferințe → Profile**).
+Alegătoarele arată întâi profilele proiectului, apoi fiecare standard sub titlul lui. Butoanele din capul listei ascund sau arată un standard; alegerea ta se ține minte pe acest calculator, pentru toate proiectele (și în **Fișier → Preferințe → Limbă și proiecte noi**).
 
 ![Alegătorul grupat pe standarde, cu butoanele lui](shots/profile-picker-standards.webp)
 
-Un proiect păstrează doar profilele folosite de tipurile lui, niciodată o bibliotecă întreagă, deci o bibliotecă pe care o ai nu cântărește nimic în fișierul lui. Ce oferă un proiect e alegerea lui: **Standardele acestui proiect**, sub biblioteci, bifează standardele arătate de alegătoarele lui; profilele deja în el rămân. **Fișier → Preferințe → Profile** alege standardele cu care pornește un proiect nou (toate, dacă nu alegi).
+Un proiect păstrează doar profilele folosite de tipurile lui, niciodată o bibliotecă întreagă, deci o bibliotecă pe care o ai nu cântărește nimic în fișierul lui. Ce oferă un proiect e alegerea lui: **Standardele acestui proiect**, sub biblioteci, bifează standardele arătate de alegătoarele lui; profilele deja în el rămân. **Fișier → Preferințe → Limbă și proiecte noi** alege standardele cu care pornește un proiect nou (toate, dacă nu alegi).
 
 ![Standardele oferite de un proiect](shots/profile-project-standards.webp)
 

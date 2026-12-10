@@ -41,7 +41,7 @@ Dacă dai clic pe un **colț**, paleta oferă **Mută punctul** (clic unde ajung
 
 Un colț sau un punct cu o cotă a lui (colțul unui pavaj, un punct de teren, colțul unui teren al cărui contur e chiar punctele lui) își scrie numărul și cota la începutul paletei și oferă **Cotă**: scrii una nouă, față de ±0.00 sau ca altitudine. Latura unui pavaj oferă **Bordură pe această latură**, desenată apăsată cât timp latura are bordură (vezi [Teren](site.md#pavaje-hardscape)).
 
-**Conturul editat.** Cât timp cursorul e pe un colț sau pe o latură a unui contur selectat, cât timp îl tragi și cât timp paleta lui e deschisă, conturul acela se desenează peste în culoarea lui (magenta, implicit), numai el: limita unui teren și parcela lui, sau o placă și camera de sub ea, se deosebesc dintr-o privire. Culoarea și grosimea le alegi în **Preferințe → Afișare → Conturul editat**.
+**Conturul editat.** Cât timp cursorul e pe un colț sau pe o latură a unui contur selectat, cât timp îl tragi și cât timp paleta lui e deschisă, conturul acela se desenează peste în culoarea lui (magenta, implicit), numai el: limita unui teren și parcela lui, sau o placă și camera de sub ea, se deosebesc dintr-o privire. Culoarea și grosimea le alegi în **Preferințe → Aspect → Conturul editat**.
 
 ![Paleta laturii lângă latura unei plăci: Inserează un nod nou, Curbează latura, Editează segmentul tangent, Decalează latura, Decalează toate laturile](shots/edge-palette.webp)
 

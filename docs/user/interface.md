@@ -89,7 +89,7 @@ While a drawing tool that has several ways of drawing is on, its methods float o
 - Drag it by its grip (the dots on its left) and it stays there, for every tool, on this computer.
 - The pointer button beside the icons makes it **follow the cursor**: it then stands beside the last point you clicked, so the methods are always a short move away; click it again to keep it in one place.
 - The double arrow folds it to a single icon, the method on; click that icon to see them all again.
-- The cross hides it. **View → Drawing methods palette** shows it again (and hides it), and **Preferences → Drawing methods palette** has the same switch and the choice between fixed and following the cursor.
+- The cross hides it. **View → Drawing methods palette** shows it again (and hides it), and **Preferences → Drawing → Drawing methods palette** has the same switch and the choice between fixed and following the cursor.
 
 ![Folded to the method on](shots/method-palette-folded.webp)
 
@@ -272,20 +272,25 @@ The theme is kept: Lapin starts again in the one you left it in. **File → Pref
 
 ![The same plan in the High contrast theme](shots/theme-contrast.webp)
 
-![Preferences → General: the theme list](shots/theme-list.webp)
+![Preferences → Appearance: the theme list](shots/theme-list.webp)
 
 ## Preferences
 
-**File → Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>, also in **View → Interface**) holds your own settings, kept on this computer for every project and applied at once:
+**File → Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>, also in **View → Interface**) holds your own settings, kept on this computer for every project and applied at once, in eight pages. A search box at the top finds every place a word appears (type *line* and see the grid's heavier line, the snap markers' line, the cursor, the outline being edited…); a click on a result opens its page and lights the setting. Two groups of fields are saved in the project, not on the computer, and say so with **Saved in the project**: the **Diagram colours** and **The project's points**. The settings of the open project are in [Project settings](#project-settings).
 
-- **General**: the theme (light, dark, Classic, High contrast, or as the system), the language, and links to **Interface…** and **Keyboard shortcuts…**.
-  Under **Keyboard**, besides the letter shortcuts, **A click outside an input box accepts it** (off by default): with a value typed in the box beside the cursor (a length, an angle, a width) or on the command line, a left click elsewhere takes the value as <kbd>Enter</kbd> does, and that click is used up, so it places no point of its own; <kbd>Esc</kbd> or a right click throws the typed value away instead. In a plan or a drawing the click on the view already takes a typed length, with the click giving the direction, whichever way this is set. Fields in the Properties panel take their value when you click away, always.
-- **Grid and snaps**: the plan's grid, adaptive or fixed, snapping to it, which object snaps the cursor takes, and the polar tracking angle (see [Snaps and helpers](drafting.md#snaps-and-helpers)). Under **Cursor** you choose what the cursor looks like: while a tool is on, the system's crosshair or **A thin precise cross** (one mark, exactly at the pointer), and over elements in 3D and over a temporary dimension, the pointing hand or **The arrow only** (as before: the hand and the crosshair). **Crosshair across the whole view** stays a separate switch. Under **Snap markers** you set how the snap markers and their callouts look over the views: the callout's **Text size** (empty: as before), **Text colour**, **Bold**, an **Outline** round its letters with its colour and opacity (it keeps the callout readable over a busy drawing), and the marker's **size**, **line** thickness and **colour**; a sample shows the result and **As before** goes back to the green markers. Under **Temporary dimensions**, **Show temporary dimensions** (on, as before) turns every temporary dimension off when you do not want them over your drawing: none is drawn, so none can be clicked or typed into; the command **Temporary dimensions on or off** in the command palette (Ctrl+K) switches them without opening the dialog. Below it, the same choices as **Annotate → Temporary dimensions…**: where the temporary dimensions of walls, columns and beams measure from and to (**Centrelines**, **Faces**, **Centre of core**, **Faces of core** or **Reference line**), and those of doors and windows (**Centrelines** or **Openings**); see [Dimension reference](walls.md#dimension-reference-core-face-to-core-face).
-- **Coordinates**: what the status line reads at the cursor, whether the project's points are shown, the UCS (see [Real coordinates](site.md#real-coordinates)), and **Elevations at points**: what a terrain point, a terrain outline's corner or a hardscape corner writes when you pick or click it, **Relative to ±0.00**, its **Altitude (absolute)** (the tie in Manage → Location) or **Both** (see [Site](site.md#the-terrain-boundary-slopes-and-grading)).
-- **Display**: the switches of View → Graphics (grid, thin lines, drafts and DXF in 3D) and how the 3D view is navigated, in one place. Under **Selection and preselection**: **Preselection highlight** lights up what the cursor is over before you click, in plans, sections, sheets and 3D (drafted shapes, dimensions, tags, symbols, inset views and sheet views too; it is off while a tool is waiting for a point), and the **Preselection colour** and **Selection colour** are yours to choose; **Default colours** brings back the theme's. Under **Outline being edited**, the **Colour** and **Thickness** of the outline you are editing: the one whose corner or side the cursor is on, that you drag, or whose edge palette is open is drawn over in them (magenta, 2.5 px by default), so you see whether you edit a terrain's boundary or its parcel, a floor or the room under it; **Default** brings them back.
-- **Colours**: the swatches the colour fields offer, below.
-- **Profiles**: the profile standards a new project offers and those the pickers show (see [Profile libraries](profiles.md#standards)).
-- **Libraries** (desktop app): the **firm folders**, any number of local, network or synced folders that hold library files (symbols, types, line types, standards, rule packs, bar shapes, parameters, hatches, price lists, profiles, parts). Tick **writable** to let Lapin save into a folder. The library dialogs and the Library read them (below).
+
+- **Language and new projects**: the language, the project template and material standard File → New starts from, the profile standards a new project offers, and autosave.
+- **Appearance**: the theme (light, dark, Classic, High contrast, or as the system), the viewport, **Display quality…**, the **Diagram colours**, the selection colours, the outline being edited and the colour swatches (below).
+- **Interface**: **Interface style…**, **Interface…** (the workspaces, presets, rails and panel sides), whether Properties opens by itself, and the Flow extras.
+- **Keyboard and commands**: **Letter shortcuts (Revit-style)**, **Keyboard shortcuts…** and, besides, **A click outside an input box accepts it** (off by default): with a value typed in the box beside the cursor (a length, an angle, a width) or on the command line, a left click elsewhere takes the value as <kbd>Enter</kbd> does, and that click is used up, so it places no point of its own; <kbd>Esc</kbd> or a right click throws the typed value away instead. In a plan or a drawing the click on the view already takes a typed length, with the click giving the direction, whichever way this is set. Fields in the Properties panel take their value when you click away, always.
+- **Drawing**: the plan's grid, adaptive or fixed, snapping to it, which object snaps the cursor takes, and the polar tracking angle (see [Snaps and helpers](drafting.md#snaps-and-helpers)). Under **Mouse and navigation → Cursor** you choose what the cursor looks like: while a tool is on, the system's crosshair or **A thin precise cross** (one mark, exactly at the pointer), and over elements in 3D and over a temporary dimension, the pointing hand or **The arrow only** (as before: the hand and the crosshair). **Crosshair across the whole view** stays a separate switch. Under **Snap markers** you set how the snap markers and their callouts look over the views: the callout's **Text size** (empty: as before), **Text colour**, **Bold**, an **Outline** round its letters with its colour and opacity (it keeps the callout readable over a busy drawing), and the marker's **size**, **line** thickness and **colour**; a sample shows the result and **As before** goes back to the green markers. Under **Temporary dimensions**, **Show temporary dimensions** (on, as before) turns every temporary dimension off when you do not want them over your drawing: none is drawn, so none can be clicked or typed into; the command **Temporary dimensions on or off** in the command palette (Ctrl+K) switches them without opening the dialog. Below it, the same choices as **Annotate → Temporary dimensions…**: where the temporary dimensions of walls, columns and beams measure from and to (**Centrelines**, **Faces**, **Centre of core**, **Faces of core** or **Reference line**), and those of doors and windows (**Centrelines** or **Openings**); see [Dimension reference](walls.md#dimension-reference-core-face-to-core-face).
+- Also under **Drawing**, **Coordinates**: what the status line reads at the cursor, whether the project's points are shown (saved in the project), the UCS (see [Real coordinates](site.md#real-coordinates)), and **Elevations at points**: what a terrain point, a terrain outline's corner or a hardscape corner writes when you pick or click it, **Relative to ±0.00**, its **Altitude (absolute)** (the tie in Manage → Location) or **Both** (see [Site](site.md#the-terrain-boundary-slopes-and-grading)).
+- **Mouse and navigation**: the navigation style, the orbit speed, the 3D switches (the wheel zooms to the cursor, orbit round the selection, drag to move, drill into assemblies, SketchUp's keys), the double click, the cursor and the nudge. The switches of View → Graphics for the grid, thin lines, drafts and DXF in 3D are under **Drawing**. On **Appearance**, under **Selection and preselection**: **Preselection highlight** lights up what the cursor is over before you click, in plans, sections, sheets and 3D (drafted shapes, dimensions, tags, symbols, inset views and sheet views too; it is off while a tool is waiting for a point), and the **Preselection colour** and **Selection colour** are yours to choose; **Default colours** brings back the theme's. Under **Outline being edited**, the **Colour** and **Thickness** of the outline you are editing: the one whose corner or side the cursor is on, that you drag, or whose edge palette is open is drawn over in them (magenta, 2.5 px by default), so you see whether you edit a terrain's boundary or its parcel, a floor or the room under it; **Default** brings them back.
+- **Appearance → Colour swatches**: the swatches the colour fields offer, below.
+- **Language and new projects → Standards a new project offers**: the profile standards a new project offers and those the pickers show (see [Profile libraries](profiles.md#standards)).
+- **Libraries and sharing** (desktop app): the **firm folders**, any number of local, network or synced folders that hold library files (symbols, types, line types, standards, rule packs, bar shapes, parameters, hatches, price lists, profiles, parts). Tick **writable** to let Lapin save into a folder. The library dialogs and the Library read them (below).
+
+- **Advanced**: **Developer extras** (the Script panel), the Python it runs (see [Python](python.md)) and the external editor. The sharing relay and the local-network port (see [Sharing](sharing.md)) are under **Libraries and sharing**.
 
 ### Colour swatches
 
@@ -295,17 +300,23 @@ Every colour field in Lapin (materials, layers, room colours, hatches, view shad
 - **Project palette**: swatches kept in the project, so everyone who opens it sees them. Each change is one undo step.
 - **Your palettes**: any number, kept on this computer for every project.
 
-The **+** beside a palette adds the colour in the field to it. **Edit palettes…** (also **File → Preferences → Colours**) creates, renames, moves and deletes your palettes, adds or removes a colour in a palette and reorders its colours (select a swatch, then the arrows), and **Add the colours of the materials in use** puts every colour of the materials the project uses into a palette. Palettes of your own are not part of the standards file (`.lapinstandards`); to share a set of colours with a team, put them in the project palette.
+The **+** beside a palette adds the colour in the field to it. **Edit palettes…** (also **File → Preferences → Appearance**) creates, renames, moves and deletes your palettes, adds or removes a colour in a palette and reorders its colours (select a swatch, then the arrows), and **Add the colours of the materials in use** puts every colour of the materials the project uses into a palette. Palettes of your own are not part of the standards file (`.lapinstandards`); to share a set of colours with a team, put them in the project palette.
 
 A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Adobe's), an Adobe swatch file (`.ase`), or a `.csv` or `.txt` file of `#rrggbb` or `R,G,B` values. Click **Import colours from a file…** under the palette in **Edit palettes…** (the project's or one of yours), or drop the file on the palette; the colours are added to the end of it. The colour books AutoCAD ships encrypted (some licensed ones) cannot be read: Lapin says it found no colours.
 
 ![The colour swatches: recent colours, the project palette and a palette of your own](shots/colour-swatches.webp)
 
-![File → Preferences → Display: the selection and preselection colours](shots/preferences-highlight.webp)
+![File → Preferences → Appearance: the selection and preselection colours](shots/preferences-highlight.webp)
 
-![File → Preferences → Libraries: a firm folder](shots/preferences-libraries.webp)
+![File → Preferences → Libraries and sharing: a firm folder](shots/preferences-libraries.webp)
 
 ![File → Preferences: grid and snaps](shots/preferences.webp)
+
+## Project settings
+
+**Manage → Settings → Project settings…** (also in the command palette, <kbd>Ctrl</kbd>+<kbd>K</kbd>) is one window that lists the project's settings in groups and opens the one you pick: **Project** (information, location, units, new levels, phases, sun and shadows, display quality), **Drafting standards** (text, dimensions, grid axes, tags, layers, dimension rules, object styles and pens, hatch patterns, view styles and filters, cut order), **Materials and profiles** (materials, graphics sets, standards, profiles and their libraries, types, symbols, title blocks, document templates), **Naming and rules** (field names, mark rules, classifications, rules, project folder), **Export and mapping** (DXF export profiles, layers by IFC class, imported types) and **Disciplines** (thermal settings, rebar, work calendar, stages, price lists). The search box at the top finds an entry by its name or by what it holds (*pens*, *prefix*, *calendar*). The window keeps nothing itself: each entry opens the same dialog its button always opened, which says under it where it keeps its values. What is yours, kept on this computer, is in **Preferences…**, a button at the foot of the window. **Display quality** is listed under Project because its Precision is the project's; its rendering, resolution and effects stay on the computer, as its note says.
+
+Every settings dialog says at the foot of the screen where it keeps what it sets: *Kept on this computer, for every project*, *Kept in this project*, or, for the ones with an exchange file (Drafting standards, DXF export profiles, Field names, imported types, type packs), *Kept in this project; exchange files carry copies to other projects*. **Temporary dimensions…** (Annotate) is yours, not the project's. **Drawing language** is now **Project language (drawings)**, to tell it from the language of the application.
 
 ## View tabs and windows
 
@@ -368,7 +379,7 @@ A double click on an element opens what it is edited in, in a plan, a section, a
 - a member of a **group** or of a component's instance: the group, for editing;
 - a section's, elevation's or callout's mark: its view; a **dimension**: its value; a **text** or a text tag: its words; a table: its editor.
 
-A double click on empty space, or on something outside the edit mode you are in, leaves the edit mode, as <kbd>Esc</kbd> and **Done** do. **Preferences → General → Mouse → A double click on an element opens its edit mode** turns this off: a double click then opens only a group, a view's mark, a dimension and, in 3D, a Studio solid, as before.
+A double click on empty space, or on something outside the edit mode you are in, leaves the edit mode, as <kbd>Esc</kbd> and **Done** do. **Preferences → Mouse and navigation → A double click on an element opens its edit mode** turns this off: a double click then opens only a group, a view's mark, a dimension and, in 3D, a Studio solid, as before.
 
 ![A double click on a floor opens its outline as a sketch](shots/double-click-edit.webp)
 
@@ -385,7 +396,7 @@ The top of the properties panel stays put while its fields scroll: the element's
 - **Data / Info**: **Parameters**, **Classification**, the dependencies, the IFC property sets and the discipline sections (thermal, structural, analysis).
 - **4D / 5D**: phases, planning, quantities and cost.
 
-**It opens by itself.** A folded properties panel unfolds when you select something or start a tool with settings, so its values can be changed before you go on. Fold it again and it stays folded until the next selection; **File → Preferences → General → Open Properties when something is selected or a tool starts** turns this off.
+**It opens by itself.** A folded properties panel unfolds when you select something or start a tool with settings, so its values can be changed before you go on. Fold it again and it stays folded until the next selection; **File → Preferences → Interface → Open Properties when something is selected or a tool starts** turns this off.
 
 A filter typed in the box looks through every tab: a tab that holds a matching field is marked with a dot.
 
@@ -407,7 +418,7 @@ A right click in a plan, a section or an elevation, with something selected, off
 
 ## Mouse navigation styles
 
-The status bar, at the bottom, names the mouse navigation style in use (*Lapin* to begin with). Click it to choose another: **Revit-like**, **AutoCAD-like**, **ArchiCAD-like**, **SketchUp-like**, **Blender-like** or **Rhino-like**, each listed with its main gestures. **File → Preferences → Display → Mouse navigation** sets it too. It is kept for you, on this computer, for every project, and it applies to the 3D view and to plans, sections, elevations and sheets alike.
+The status bar, at the bottom, names the mouse navigation style in use (*Lapin* to begin with). Click it to choose another: **Revit-like**, **AutoCAD-like**, **ArchiCAD-like**, **SketchUp-like**, **Blender-like** or **Rhino-like**, each listed with its main gestures. **File → Preferences → Mouse and navigation** sets it too. It is kept for you, on this computer, for every project, and it applies to the 3D view and to plans, sections, elevations and sheets alike.
 
 ![The status bar's menu of navigation styles](shots/nav-styles-menu.webp)
 
@@ -523,7 +534,7 @@ The line remembers the last 50 commands you ran, one each, for you on this compu
 
 When the two collide, choose how they share the keyboard:
 
-- **Letter shortcuts (Revit-style)**, in this dialog and in **Preferences → General → Keyboard**, is on by default. Turn it off to keep only the command line: every letter you type goes to it, and <kbd>Enter</kbd> or <kbd>Space</kbd> runs a command, an alias of yours, or, when the text is neither, the command whose letters it is (<kbd>WA</kbd> <kbd>Enter</kbd> still starts the wall). Chords (<kbd>Ctrl</kbd> + a key, the function keys, <kbd>Delete</kbd>) and the number keys of the quick tools keep working.
+- **Letter shortcuts (Revit-style)**, in this dialog and in **Preferences → Keyboard and commands**, is on by default. Turn it off to keep only the command line: every letter you type goes to it, and <kbd>Enter</kbd> or <kbd>Space</kbd> runs a command, an alias of yours, or, when the text is neither, the command whose letters it is (<kbd>WA</kbd> <kbd>Enter</kbd> still starts the wall). Chords (<kbd>Ctrl</kbd> + a key, the function keys, <kbd>Delete</kbd>) and the number keys of the quick tools keep working.
 - The <kbd>`</kbd> key (the one left of <kbd>1</kbd>, found by its place on any layout, and a shortcut like the others: **Command line: take all typing**) gives the command line all the typing, with the letters on or off. The command line is outlined and says so; no letters start a tool, no number picks a quick tool. <kbd>Enter</kbd> runs what you typed and gives the typing back, unless a command then asks for a point or a value: the mode stays until that command ends. <kbd>Esc</kbd> or the same key leaves it.
 
 ### Command aliases

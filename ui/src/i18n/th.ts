@@ -2,6 +2,16 @@
 
 export const TH: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "การตั้งค่าโครงการ…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "การตั้งค่าโครงการ",
+  "Materials and profiles": "วัสดุและโปรไฟล์",
+  "Naming and rules": "การตั้งชื่อและกฎ",
+  "Export and mapping": "การส่งออกและการแมป",
+  "Search project settings": "ค้นหาในการตั้งค่าโครงการ",
+  "No project setting matches.": "ไม่มีการตั้งค่าโครงการที่ตรงกัน.",
+  "Saved in the project file. Preferences stay on this computer.": "บันทึกในไฟล์โครงการ การกำหนดลักษณะอยู่ในเครื่องนี้.",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "ด้านของแผง…",
   "Drafting layers…": "เลเยอร์งานร่าง…",
   "Drafting standards → Layers…": "มาตรฐานการเขียนแบบ → เลเยอร์…",

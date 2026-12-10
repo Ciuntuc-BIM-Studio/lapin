@@ -4,6 +4,16 @@ import type { Language } from './index';
 
 export const LO: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "ການຕັ້ງຄ່າໂຄງການ…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "ການຕັ້ງຄ່າໂຄງການ",
+  "Materials and profiles": "ວັດສະດຸ ແລະ ໜ້າຕັດ",
+  "Naming and rules": "ການຕັ້ງຊື່ ແລະ ກົດ",
+  "Export and mapping": "ການສົ່ງອອກ ແລະ ການຈັບຄູ່",
+  "Search project settings": "ຄົ້ນຫາໃນການຕັ້ງຄ່າໂຄງການ",
+  "No project setting matches.": "ບໍ່ມີການຕັ້ງຄ່າໂຄງການທີ່ກົງກັນ.",
+  "Saved in the project file. Preferences stay on this computer.": "ບັນທຶກໃນໄຟລ໌ໂຄງການ. ການຕັ້ງຄ່າສ່ວນຕົວຢູ່ໃນຄອມພິວເຕີນີ້.",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "ດ້ານຂອງແຜງ…",
   "Drafting layers…": "ເລເຢີການແຕ້ມແບບ…",
   "Drafting standards → Layers…": "ມາດຕະຖານການຂຽນແບບ → ເລເຢີ…",

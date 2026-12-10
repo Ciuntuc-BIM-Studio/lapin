@@ -12,6 +12,16 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 
 export const LT: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings…": "Projekto nustatymai…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Project settings": "Projekto nustatymai",
+  "Materials and profiles": "Medžiagos ir profiliai",
+  "Naming and rules": "Pavadinimai ir taisyklės",
+  "Export and mapping": "Eksportas ir susiejimas",
+  "Search project settings": "Ieškoti projekto nustatymuose",
+  "No project setting matches.": "Projekto nustatymų nerasta.",
+  "Saved in the project file. Preferences stay on this computer.": "Saugoma projekto faile. Nuostatos lieka šiame kompiuteryje.",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Panel sides…": "Plokščių šonai…",
   "Drafting layers…": "Braižymo sluoksniai…",
   "Drafting standards → Layers…": "Braižymo standartai → Sluoksniai…",

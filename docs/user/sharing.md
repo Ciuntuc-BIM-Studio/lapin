@@ -64,7 +64,7 @@ Through the internet, the host and the guests meet at a relay.
 - **Your own relay**: a firm can run Lapin's relay program (*Lapin.Relay*, in Lapin's source) on a server of its own that both offices reach, behind HTTPS, and set its address in **File → Preferences… → Sharing → Your own relay** (for example `wss://relay.firm.ro/relay`). Every Share session… through a relay then goes through it; the guests need nothing set, the invitation names it. Leave the field empty to go back to Lapin's. (The `LAPIN_RELAY` environment variable, if set, is used only when the field is empty.)
 - When the relay cannot be reached, Share session… says so and offers **On this local network** and **Your own relay…**.
 
-![Preferences → Sharing](shots/prefs-sharing.webp)
+![Preferences → Libraries and sharing](shots/prefs-sharing.webp)
 
 A project file on a shared folder (a NAS, a network drive) opened by two people at once is **not** working together: each Lapin keeps its own copy in memory, and the last to save overwrites the other's work. Share the session instead: one opens the file and shares it, the others join.
 

@@ -322,6 +322,8 @@ const core: LapinModule = {
     id: 'manage', label: 'Manage', order: 80,
     groups: [
       { label: 'Settings', tools: [
+        // The index over the project's settings dialogs below and in the groups after (T3 step 3): nothing stored in it, every button stays.
+        { id: 'manage.projectSettings', label: 'Project settings…', icon: SlidersHorizontal, run: () => useUi.setState({ dialog: 'projectSettings' }) },
         materialsMenuTool,
         allTypesTool,
         { id: 'manage.standards', label: 'Drafting standards', icon: Hash, run: () => useUi.setState({ dialog: 'standards' }) },
