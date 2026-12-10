@@ -11,7 +11,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { hasModule } from '../platform/brand';
 import { openProfile } from '../modules/civil/profileStore';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { Box, Camera, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListPlus, Frame, Layers, Map as MapIcon, Plus, ScanSearch, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
+import { Box, Camera, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../app/store';
 import { execute, activeStorey, useSession } from '../engine/session';
 import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
@@ -34,6 +34,7 @@ import { createScheduleOf } from './fieldSchedule';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
 import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind } from './browserFind';
 import { LEVELS_FOLD, levelsShown } from './levelList';
+import { readSegment, SEGMENT_HINT, SEGMENT_LABEL, SEGMENTS, segmentAfterKey, segmentShowsKind, segmentShowsSection, writeSegment, type Segment } from './browserSegments';
 
 const TAB_KEY = 'lapin.browser.tab';
 
@@ -80,6 +81,11 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const [shown, setShown] = useState(show);
   const tab = shown === 'ifc' ? 'ifc' : shown ? 'project' : kept;
   const levelsOnly = shown === 'levels';
+  // The Project tab's segments (T6 part 3): a filter over the tree, All by default, remembered apart from the tab.
+  const [kept_segment, setSegmentState] = useState<Segment>(() => { try { return readSegment(localStorage); } catch { return 'all'; } });
+  const segment: Segment = levelsOnly ? 'all' : kept_segment;
+  const pickSegment = (g: Segment) => { setSegmentState(g); try { writeSegment(localStorage, g); } catch { /* a convenience only */ } };
+  const inSeg = (section: Parameters<typeof segmentShowsSection>[1]) => segmentShowsSection(segment, section);
   const pickTab = (t: 'project' | 'ifc' | 'catalog') => { setShown(undefined); setTab(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* a convenience only */ } };
   const toggle = (id: string) => {
     const next = new Set(collapsed);
@@ -129,6 +135,9 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     const folds = foldsFor(groups, siteItems, id);
     if (!folds) { notify('This view is not listed in the project browser.'); return; }
     setShown(undefined);
+    // A view the segment hides: the whole tree again, so the row is there to light.
+    const hit = items.find((i) => i.id === id);
+    if (hit && !segmentShowsKind(segment, hit.kind) && !(hit.kind === 'site' && segment === 'model')) pickSegment('all');
     if (kept !== 'project') pickTab('project');
     const next = unfold(collapsed, folds);
     if (next) { setCollapsed(next); try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next])); } catch { /* a convenience only */ } }
@@ -279,10 +288,10 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
       <div className={`tree-set${closed ? ' closed' : ''}`}>
         <div className="tree-label set">
           <button type="button" className="icon mini fold" title={closed ? 'Expand' : 'Collapse'} onClick={() => toggle('set:' + id)}>{closed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
-          <span className="set-name">{set?.name ?? 'Other'}</span><span className="count">{list.length}</span>
+          <span className="set-name">{set?.name ?? 'Other'}</span><span className="count">{list.filter((i) => segmentShowsKind(segment, i.kind)).length}</span>
         </div>
         {!closed && <>
-          <Kind id={`${id}:plans`} icon={<Square size={13} />} label="Floor plans" list={of('plan')}
+          {segmentShowsKind(segment, 'plan') && <Kind id={`${id}:plans`} icon={<Square size={13} />} label="Floor plans" list={of('plan')}
             plus={set && levels.length > 0 && <button type="button" className="icon mini" title="A foundation plan: choose its level" data-new-plan-level
               onClick={(e) => {
                 // The plan's level is fixed when it is made (forum topic 208), so the "+" asks for it instead of taking the active one.
@@ -294,45 +303,45 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
                 })));
               }}><Plus size={14} /></button>}>
             {(item) => <Row item={item} on={isPlanOn(item)} open={() => showPlan(item.storeyId ?? '', item.node ? item.id : null)}><Dup item={item} /></Row>}
-          </Kind>
-          <Kind id={`${id}:sections`} icon={<Scissors size={13} />} label="Sections" list={of('section')}
+          </Kind>}
+          {segmentShowsKind(segment, 'section') && <Kind id={`${id}:sections`} icon={<Scissors size={13} />} label="Sections" list={of('section')}
             plus={set && <button type="button" className="icon mini" title="Draw a section line in the plan" onClick={() => useUi.setState({ view: 'plan', tool: 'view.section' })}><Plus size={14} /></button>}>
             {(item) => <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}
-          </Kind>
-          <Kind id={`${id}:elevations`} icon={<SquareStack size={13} />} label="Elevations" list={of('elevation')}
+          </Kind>}
+          {segmentShowsKind(segment, 'elevation') && <Kind id={`${id}:elevations`} icon={<SquareStack size={13} />} label="Elevations" list={of('elevation')}
             plus={set && of('elevation').length === 0 && <button type="button" className="icon mini" title="The four elevations" onClick={() => void addElevations(discipline)}><Plus size={14} /></button>}>
             {(item) => <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}
-          </Kind>
-          {details.length > 0 && (
+          </Kind>}
+          {details.length > 0 && segmentShowsKind(segment, 'plan') && (
             <Kind id={`${id}:details`} icon={<ScanSearch size={13} />} label="Details" list={details}>
               {(item) => item.kind === 'plan'
                 ? <Row item={item} on={isPlanOn(item)} open={() => showPlan(item.storeyId ?? '', item.id)}><Dup item={item} /></Row>
                 : <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}
             </Kind>
           )}
-          {of('plane').length > 0 && (
+          {of('plane').length > 0 && segmentShowsKind(segment, 'plane') && (
             <Kind id={`${id}:planes`} icon={<Frame size={13} />} label="Reference planes" list={of('plane')}>
               {(item) => <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)} />}
             </Kind>
           )}
-          <Kind id={`${id}:3d`} icon={<Box size={13} />} label="3D views" list={of('3d')}>
+          {segmentShowsKind(segment, '3d') && <Kind id={`${id}:3d`} icon={<Box size={13} />} label="3D views" list={of('3d')}>
             {(item) => (
               <Row item={item} on={view === '3d' && (ui.view3dId ?? '3d') === item.id} open={() => show3d(item.node ? item.id : null)}>
                 <button type="button" className="icon mini" title="Save the camera as a 3D view" onClick={() => save3d(item.id)}><Copy size={13} /></button>
                 {item.node && <button type="button" className="icon mini" title="Keep the camera as it is now" onClick={() => updateCamera(item.id)}><Camera size={13} /></button>}
               </Row>
             )}
-          </Kind>
-          <Kind id={`${id}:sheets`} icon={<FileText size={13} />} label="Sheets" list={of('sheet')}
+          </Kind>}
+          {segmentShowsKind(segment, 'sheet') && <Kind id={`${id}:sheets`} icon={<FileText size={13} />} label="Sheets" list={of('sheet')}
             plus={set && <button type="button" className="icon mini" title="New sheet" onClick={() => void execute('sheet.create', { name: 'Sheet', paper: 'A3', discipline }).then((r) => { const n = made(r); if (n) showSheet(n); })}><Plus size={14} /></button>}>
             {(item) => (
               <Row item={item} on={view === 'sheet' && ui.sheetId === item.id} open={() => showSheet(item.id)}>
                 <button type="button" className="icon mini" title="Duplicate the sheet (paper, title block and what is drawn on it, without its views)" onClick={() => duplicateSheet(item.id)}><Copy size={13} /></button>
               </Row>
             )}
-          </Kind>
+          </Kind>}
           {/* Schedules are the Architecture module's views (a product without it has none). */}
-          {hasModule('architecture') && <Kind id={`${id}:schedules`} icon={<Table2 size={13} />} label="Schedules" list={of('schedule')}
+          {hasModule('architecture') && segmentShowsKind(segment, 'schedule') && <Kind id={`${id}:schedules`} icon={<Table2 size={13} />} label="Schedules" list={of('schedule')}
             plus={set && (
               <select className="mini-select" value="" title="New schedule" onChange={(e) => { const kind = e.target.value; if (kind === 'fields') { void newSchedule('fields'); return; } if (kind === 'template') { useUi.setState({ dialog: 'fieldTemplates' }); return; } if (kind) void createScheduleOf(kind).then((r) => { const n = made(r); if (n) showSchedule(n); }); }}>
                 <option value="">+</option>{scheduleKinds.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}<option value="fields">Field schedule</option><option value="template">From template…</option>
@@ -341,7 +350,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
             {(item) => <Row item={item} on={view === 'schedule' && ui.scheduleId === item.id} open={() => showSchedule(item.id)} />}
           </Kind>}
           {/* Profile drawings are the Civil module's: the long profile or cross sections of a line, placed on a sheet. */}
-          {hasModule('civil') && of('profile').length > 0 && <Kind id={`${id}:profiles`} icon={<ChartSpline size={13} />} label="Profile drawings" list={of('profile')}>
+          {hasModule('civil') && of('profile').length > 0 && segmentShowsKind(segment, 'profile') && <Kind id={`${id}:profiles`} icon={<ChartSpline size={13} />} label="Profile drawings" list={of('profile')}>
             {(item) => <Row item={item} on={false} open={() => { if (typeof item.node?.props.line === 'string') openProfile(item.node.props.line); }} />}
           </Kind>}
         </>}
@@ -360,9 +369,10 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
         </div>
         <button type="button" className="icon mini" title="Organize the browser (sets)" onClick={() => useUi.setState({ dialog: 'browserSets' })}><Settings2 size={14} /></button>
       </div>
+      {tab === 'project' && !levelsOnly && <SegmentBar value={segment} onPick={pickSegment} />}
       {tab === 'ifc' && <IfcTree />}
       {tab === 'catalog' && <Catalog />}
-      {tab === 'project' && <div className="tree-group" data-testid="browser-levels">
+      {tab === 'project' && inSeg('levels') && <div className="tree-group" data-testid="browser-levels">
         <div className="tree-label">
           {!levelsOnly && <button type="button" className="icon mini fold" title={levelsFolded ? 'Expand' : 'Collapse'} aria-expanded={!levelsFolded} onClick={() => toggle(LEVELS_FOLD)}>{levelsFolded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>}
           <Layers size={13} />Levels<span className="count">{levels.length}</span>
@@ -378,7 +388,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           </span>
         ))}</div>}
       </div>}
-      {tab === 'project' && !levelsOnly && (
+      {tab === 'project' && !levelsOnly && inSeg('site') && (
         <div className="tree-group" data-testid="browser-site">
           <div className="tree-label">
             <button type="button" className="icon mini fold" title={collapsed.has('site') ? 'Expand' : 'Collapse'} onClick={() => toggle('site')}>{collapsed.has('site') ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
@@ -395,9 +405,9 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           {!collapsed.has('site') && siteItems.length === 0 && <p className="muted small pad">No site drawings yet: + makes a site plan or a location plan.</p>}
         </div>
       )}
-      {tab === 'project' && !levelsOnly && groups.map((g) => <SetGroup key={g.set?.id ?? 'other'} set={g.set} list={g.items} />)}
+      {tab === 'project' && !levelsOnly && inSeg('sets') && groups.map((g) => <SetGroup key={g.set?.id ?? 'other'} set={g.set} list={g.items} />)}
       {/* The written documents (docs/plan-documents.md), after the sets' sheets: a click opens Manage → Documents… on one. */}
-      {tab === 'project' && !levelsOnly && (
+      {tab === 'project' && !levelsOnly && inSeg('documents') && (
         <div className="tree-group" data-testid="browser-documents">
           <div className="tree-label">
             <button type="button" className="icon mini fold" title={collapsed.has('documents') ? 'Expand' : 'Collapse'} onClick={() => toggle('documents')}>{collapsed.has('documents') ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
@@ -411,6 +421,33 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           ))}
         </div>
       )}
+      {tab === 'project' && !levelsOnly && inSeg('publish') && (
+        <div className="tree-group browser-publish" data-testid="browser-publish">
+          <div className="tree-label"><Printer size={13} />Publish</div>
+          <p className="muted small pad">Print the sheets and views, or send the project out as an issue.</p>
+          <div className="browser-publish-actions">
+            <button type="button" className="browser-publish-btn" onClick={() => useUi.setState({ dialog: 'publish' })}><Printer size={13} />Publish…</button>
+            <button type="button" className="browser-publish-btn" onClick={() => useUi.setState({ dialog: 'cdeIssue' })}><Send size={13} />Issue…</button>
+          </div>
+        </div>
+      )}
     </nav>
+  );
+}
+
+/** Model | Views | Layouts | Publish | Other, and All: a radio group with the arrow keys (one stop in the tab order). */
+function SegmentBar({ value, onPick }: { value: Segment; onPick: (s: Segment) => void }) {
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  return (
+    <div className="browser-segments" role="radiogroup" aria-label="Show in the project browser" data-testid="browser-segments">
+      {SEGMENTS.map((g) => (
+        <button key={g} type="button" role="radio" aria-checked={value === g} tabIndex={value === g ? 0 : -1} data-segment={g}
+          ref={(el) => { refs.current[g] = el; }} className={`browser-segment${value === g ? ' on' : ''}`} title={SEGMENT_HINT[g]}
+          onClick={() => onPick(g)}
+          onKeyDown={(e) => { const to = segmentAfterKey(value, e.key); if (!to) return; e.preventDefault(); onPick(to); refs.current[to]?.focus(); }}>
+          {SEGMENT_LABEL[g]}
+        </button>
+      ))}
+    </div>
   );
 }

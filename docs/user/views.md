@@ -8,6 +8,8 @@ All the views are in the project browser, filed under their discipline: Architec
 
 ![The project browser with a section and an elevation](shots/browser.webp)
 
+Above the tree, the **Project** tab has a row of six buttons: **All | Model | Views | Layouts | Publish | Other**. **All** is the whole browser and is what you see until you choose another. **Model** shows the levels and the site; **Views** the plans, sections, elevations, details and 3D views of each set; **Layouts** the sheets and schedules; **Other** the documents. **Publish** has the **Publish…** and **Issue…** buttons (the same as in Manage). The choice only hides what the other buttons own: nothing moves, and Lapin remembers the button you last used. Arrow keys move between the buttons; hover one to see what it holds.
+
 ## Sections
 
 Choose **View → Section** (<kbd>SE</kbd>), or click **+** next to **Sections** in the browser. Then draw the cut line in a plan with two clicks, and click a third time on the side the section looks to: after the second click, arrows at both ends of the line show that side as you move the pointer. The section is drawn from the model and stays up to date as you change it.

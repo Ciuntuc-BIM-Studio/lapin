@@ -8,6 +8,8 @@ Toate vederile sunt în navigatorul proiectului, puse sub disciplina lor: Arhite
 
 ![Navigatorul proiectului cu o secțiune și o fațadă](shots/browser.webp)
 
+Deasupra arborelui, tabul **Project** are un rând de șase butoane: **Toate | Model | Vederi | Planșe | Publică | Altele**. **Toate** e tot navigatorul și e ce vezi până alegi altceva. **Model** arată nivelurile și amplasamentul; **Vederi** planurile, secțiunile, fațadele, detaliile și vederile 3D ale fiecărui set; **Planșe** planșele și tabelele; **Altele** documentele. **Publică** are butoanele **Publish…** și **Issue…** (aceleași ca în Manage). Alegerea doar ascunde ce țin celelalte butoane: nu se mută nimic, iar Lapin ține ultimul buton folosit. Săgețile mută între butoane; ține mouse-ul pe unul ca să vezi ce conține.
+
 ## Secțiuni
 
 Alege **Vedere → Secțiune** (<kbd>SE</kbd>) sau apasă **+** lângă **Secțiuni** în navigator. Apoi desenează linia de secționare într-un plan cu două clicuri, și dă un al treilea clic pe partea spre care privește secțiunea: după al doilea clic, săgețile de la cele două capete ale liniei arată acea parte pe măsură ce miști cursorul. Secțiunea e desenată din model și rămâne la zi pe măsură ce îl schimbi.

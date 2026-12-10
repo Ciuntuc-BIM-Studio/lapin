@@ -254,6 +254,16 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .panel-head.browser-head .icon.mini { margin: 0 0 4px; flex: none; }
 .browser-tab { padding: 4px 10px 5px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; color: var(--ink-muted); font-weight: 500; font-size: 12px; }
 .browser-tab.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+/* The Project tab's segments (T6 part 3): six equal cells that shrink with the panel; a label too long for its cell is cut and the tooltip says it. */
+.browser-segments { display: flex; gap: 0; margin: 6px 8px 4px; border: 1px solid var(--rule-strong); border-radius: 3px; overflow: hidden; flex: none; }
+.browser-segment { flex: 1 1 0; min-width: 0; padding: 3px 2px; border: 0; border-right: 1px solid var(--rule); background: var(--panel); color: var(--ink-muted); font-size: 11px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.browser-segment:last-child { border-right: 0; }
+.browser-segment:hover { color: var(--ink); }
+.browser-segment.on { background: var(--accent-wash); color: var(--ink); font-weight: 600; }
+.browser-segment:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.browser-publish-actions { display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 8px; }
+.browser-publish-btn { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--panel); cursor: pointer; font-size: 12px; }
+.browser-publish-btn:hover { border-color: var(--accent); }
 /* The catalog (decision 263): the kinds as chips, the types as cards with their drawing. */
 .catalog { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; overflow: auto; }
 .catalog-kinds { display: flex; flex-wrap: wrap; gap: 4px; }

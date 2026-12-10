@@ -149,3 +149,15 @@ Interfața nouă a fost rulată în aplicație (Comfortable la 1600 și 1280 px,
 6. **Barele pliate.** Fâșia pe toată înălțimea, 14 px, cu săgeată (16 px, culoarea cernelii) și luminare la cursor, în loc de un buton de 60 px aproape transparent.
 7. **Meniurile ⋯ ale barelor.** Au titluri de grup (Transform, Edit, Element, Solid operations) și iconițe; titlul e un tip nou de intrare în `ContextMenu` (`heading`), meniul lung derulează în fereastră.
 
+
+## T6, partea 3: navigatorul în cinci secțiuni (decizia 2600, 10.12.2026)
+
+Propunerea lui Alex (forum topic 439, după Archicad): Model, Views, Layouts, Publish, Other. Făcută ca **filtru** peste arborele de azi, nu ca o mutare: un control segmentat deasupra arborelui din tabul Project (nu și în IFC sau Library), cu **All** primul și implicit, ca să nu se schimbe nimic pentru cine nu apasă. Segmentul ales se ține pe utilizator (`lapin.browser.segment`, lipsă = All). Logica e în `ui/src/shell/browserSegments.ts` (pură, testată). Nimic nu-și schimbă id-ul, tragerea, meniul, contorul sau butonul „+”.
+
+- **Model**: Levels și Site (planurile de situație sunt vederi, dar stau la Site, deci aici).
+- **Views**: în fiecare set, Floor plans, Sections, Elevations, Details, Reference planes, 3D views, Profile drawings.
+- **Layouts**: în fiecare set, Sheets și Schedules (planșele își păstrează „+”).
+- **Publish**: nu există o listă de emiteri în proiect, deci un panou scurt cu butoanele Publish… și Issue… (aceleași acțiuni ca din Manage), nu o listă inventată.
+- **Other**: Documents; un fel de element necunoscut cade tot aici.
+
+Control: grup radio (`role="radiogroup"`), săgeți, Home/End, o singură oprire în ordinea tabului; șase celule egale care se micșorează cu panoul (la 270 px etichetele se taie, sfatul spune ce conține segmentul). Un „Find in project browser” spre o vedere ascunsă de segment trece pe All. Verificat doar cu teste și typecheck, nu în aplicația pornită.
