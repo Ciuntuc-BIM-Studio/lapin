@@ -6,11 +6,9 @@ summary: Drive Lapin with Python from the Script panel, a developer extra: a not
 
 <!-- video python-automation -->
 
-## Turn on Developer extras
+## Choose your Python
 
-Lapin can be driven with Python: every tool is a command, and a script sends the same commands. The **Script** panel is a *developer extra*, off until you turn it on, so nothing of it shows otherwise.
-
-Open **File → Preferences…** and, on **General**, tick **Developer extras**. Then choose the Python on the **Python** page (**Python…** under the switch opens it).
+Lapin can be driven with Python: every tool is a command, and a script sends the same commands. The **Script** panel is on from the start: the **Script** button is on **View → Developer** and in the quick tools rail at the window's left edge (after the nine numbered tools, beside **Graphs**), and it needs no switch. **Developer extras** on **General** in **File → Preferences…** can turn it off, and back on. Choose the Python on the **Python** page (**Python…** under the switch opens it).
 
 ![Preferences → Python: the Pythons found on this computer](shots/python-preferences.webp)
 

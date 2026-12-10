@@ -64,12 +64,24 @@ export function defaultHotbarFor(workspace: string, fallback: readonly string[],
 }
 
 /** The modules' quick tools laid in the slots: the first nine always there (empty if the edition has fewer), the rest as many as it has. */
-export function defaultSlots(defaults: readonly string[]): Slots {
+export function defaultSlots(defaults: readonly (string | null)[]): Slots {
   return Array.from({ length: Math.min(MAX_SLOTS, Math.max(SLOTS, defaults.length)) }, (_, i) => defaults[i] ?? null);
 }
 
+/** Tools the left rail lists by default after the quick tools, from slot 10 on so the first nine and their keys stay (decision 2480): the Python editor and the graphs. */
+export const TRAILING_DEFAULTS: readonly string[] = ['scripting.panel', 'graphs.panel'];
+
+/** `defaults` with the trailing tools the edition has added, never inside the first nine slots (empty ones fill them) and never twice. */
+export function withTrailing(defaults: readonly string[], known: (id: string) => boolean): (string | null)[] {
+  const add = TRAILING_DEFAULTS.filter((id) => known(id) && !defaults.includes(id));
+  if (!add.length) return [...defaults];
+  const out: (string | null)[] = [...defaults];
+  while (out.length < SLOTS) out.push(null);
+  return [...out, ...add];
+}
+
 /** A workspace's slots: the user's, a tool this edition lacks left empty; else the modules' own. */
-export function slotsOf(hotbars: Hotbars, workspace: string, defaults: readonly string[], known: (id: string) => boolean): Slots {
+export function slotsOf(hotbars: Hotbars, workspace: string, defaults: readonly (string | null)[], known: (id: string) => boolean): Slots {
   const own = hotbars[workspace];
   if (!own) return defaultSlots(defaults);
   return Array.from({ length: Math.min(MAX_SLOTS, Math.max(SLOTS, own.length)) }, (_, i) => { const slot = own[i] ?? null; return slot && known(parseSlot(slot)!.tool) ? slot : null; });

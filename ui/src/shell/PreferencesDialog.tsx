@@ -296,7 +296,7 @@ export function PreferencesDialog() {
               <p className="muted small">On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.</p>
               <h4>Developer extras</h4>
               <label className="row small"><input type="checkbox" data-field="prefs-developer-extras" checked={p.developerExtras} onChange={(e) => setPrefs({ developerExtras: e.target.checked })} /> Developer extras: the Script panel, to drive Lapin with Python</label>
-              <p className="muted small">Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.</p>
+              <p className="muted small">On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.</p>
               {p.developerExtras && !engineInBrowser && <p className="row small"><button type="button" className="btn" data-field="prefs-go-python" onClick={() => setPage('python')}>Python…</button></p>}
               <FlowExtras />
             </>}

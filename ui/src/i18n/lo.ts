@@ -3228,7 +3228,7 @@ export const LO: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "ຄຳສັ່ງເຊັ່ນ code; ຖ້າຫວ່າງ, ໃຊ້ຕົວແກ້ໄຂຂໍ້ຄວາມຂອງລະບົບ.",
   "Choose another Python…": "ເລືອກ Python ອື່ນ…",
   "Python restarted with the one chosen in Preferences.": "Python ໄດ້ເລີ່ມໃໝ່ດ້ວຍອັນທີ່ເລືອກໃນ ການຕັ້ງຄ່າ.",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "ປິດໄວ້ຕາມຄ່າເລີ່ມຕົ້ນ. ເມື່ອເປີດ: ມຸມມອງ → Script ຈະເປີດຄອນໂຊລ Python ແລະ ຕົວແກ້ໄຂ; ການແລ່ນແຕ່ລະຄັ້ງແມ່ນການຍົກເລີກໜຶ່ງຂັ້ນ. ສະຄຣິບສາມາດເຮັດທຸກຢ່າງທີ່ທ່ານເຮັດໄດ້ໃນຄອມພິວເຕີນີ້.",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "ເປີດໄວ້ຕາມຄ່າເລີ່ມຕົ້ນ. ເມື່ອເປີດ: ມຸມມອງ → Script ຈະເປີດຄອນໂຊລ Python ແລະ ຕົວແກ້ໄຂ; ການແລ່ນແຕ່ລະຄັ້ງແມ່ນການຍົກເລີກໜຶ່ງຂັ້ນ. ສະຄຣິບສາມາດເຮັດທຸກຢ່າງທີ່ທ່ານເຮັດໄດ້ໃນຄອມພິວເຕີນີ້.",
   "Python runs in the desktop app.": "Python ແລ່ນໃນແອັບເດັສທັອບ.",
   "Python": "Python",
   "External editor": "ຕົວແກ້ໄຂພາຍນອກ",

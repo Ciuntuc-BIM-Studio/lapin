@@ -3691,7 +3691,7 @@ export const LT: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "Komanda, pvz., code; tuščia – sistemos teksto redaktorius.",
   "Choose another Python…": "Pasirinkti kitą Python…",
   "Python restarted with the one chosen in Preferences.": "Python paleistas iš naujo su pasirinktuoju Nuostatose.",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Pagal numatymą išjungta. Įjungus: Vaizdas → Scenarijus atidaro Python konsolę ir redaktorių; kiekvienas paleidimas – vienas anuliavimo žingsnis. Scenarijus gali padaryti viską, ką galite padaryti šiame kompiuteryje.",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Pagal numatymą įjungta. Įjungus: Vaizdas → Scenarijus atidaro Python konsolę ir redaktorių; kiekvienas paleidimas – vienas anuliavimo žingsnis. Scenarijus gali padaryti viską, ką galite padaryti šiame kompiuteryje.",
   "Python runs in the desktop app.": "Python veikia darbalaukio programoje.",
   "Python": "Python",
   "External editor": "Išorinis redaktorius",

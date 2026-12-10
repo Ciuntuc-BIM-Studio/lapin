@@ -3670,7 +3670,7 @@ export const UK: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "Команда, наприклад code; порожньо — системний текстовий редактор.",
   "Choose another Python…": "Вибрати інший Python…",
   "Python restarted with the one chosen in Preferences.": "Python перезапущено з вибраним у Налаштуваннях.",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Типово вимкнено. Якщо ввімкнено: Вигляд → Скрипт відкриває консоль Python і редактор; кожен запуск — один крок скасування. Скрипт може робити на цьому комп'ютері все, що можете робити ви.",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Типово ввімкнено. Якщо ввімкнено: Вигляд → Скрипт відкриває консоль Python і редактор; кожен запуск — один крок скасування. Скрипт може робити на цьому комп'ютері все, що можете робити ви.",
   "Python runs in the desktop app.": "Python працює в настільному застосунку.",
   "Python": "Python",
   "External editor": "Зовнішній редактор",

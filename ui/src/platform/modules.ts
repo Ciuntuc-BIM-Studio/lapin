@@ -9,7 +9,7 @@ import type { AssistantToolSet } from '../assistant/contract';
 import { addModuleViews, toggleTool, useUi } from '../app/store';
 import { mergeTabs } from './ribbon';
 import { cancel, useCad } from '../viewport/cad/session';
-import { defaultHotbarFor, parseSlot, RIGHT_RAIL, RIGHT_RAIL_DEFAULTS, setSlots, slotsOf, useHotbars, withSlot, withSlotType, withSwap, type Slots } from '../app/hotbar';
+import { defaultHotbarFor, withTrailing, parseSlot, RIGHT_RAIL, RIGHT_RAIL_DEFAULTS, setSlots, slotsOf, useHotbars, withSlot, withSlotType, withSwap, type Slots } from '../app/hotbar';
 import { useSession } from '../engine/session';
 import { typeOf } from '../engine/model';
 import { useInterface } from '../app/interface';
@@ -151,7 +151,7 @@ export const findTool = (id: string | null): ToolDef | null => (id ? allTools().
 export const hotbarIds = (hotbars = useHotbars.getState(), workspace = useInterface.getState().workspace, byRole = usePrefs.getState().roleHotbars): Slots => {
   const known = (id: string) => findTool(id) !== null;
   const fallback = defaultHotbar().map((t) => t.id);
-  return slotsOf(hotbars, workspace, byRole ? defaultHotbarFor(workspace, fallback, known) : fallback, known);
+  return slotsOf(hotbars, workspace, withTrailing(byRole ? defaultHotbarFor(workspace, fallback, known) : fallback, known), known);
 };
 
 /** The right rail's tool ids, slot by slot: the user's, else Modify's general tools the edition has. */

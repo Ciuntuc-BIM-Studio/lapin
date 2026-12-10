@@ -4,11 +4,9 @@ order: 127
 summary: Conduci Lapin cu Python din panoul Script, un extra pentru dezvoltatori: un notebook cu celule Python, Markdown și AI care rulează Python-ul tău, fiecare rulare un singur pas de anulare.
 ---
 
-## Pornește Extra pentru dezvoltatori
+## Alege Python-ul tău
 
-Lapin poate fi condus cu Python: fiecare unealtă e o comandă, iar un script trimite aceleași comenzi. Panoul **Script** e un *extra pentru dezvoltatori*, oprit până îl pornești, așa că altfel nu se vede nimic din el.
-
-Deschide **Fișier → Preferințe…** și, la **General**, bifează **Extra pentru dezvoltatori**. Apoi alege Python-ul pe pagina **Python** (**Python…**, sub comutator, o deschide).
+Lapin poate fi condus cu Python: fiecare unealtă e o comandă, iar un script trimite aceleași comenzi. Panoul **Script** e pornit de la început: butonul **Script** e la **Vedere → Developer** și în bara de unelte rapide de la marginea din stânga a ferestrei (după cele nouă unelte numerotate, lângă **Grafuri**), fără niciun comutator. **Extra pentru dezvoltatori**, la **General** în **Fișier → Preferințe…**, îl poate opri și porni la loc. Alege Python-ul pe pagina **Python** (**Python…**, sub comutator, o deschide).
 
 ![Preferințe → Python: Python-urile găsite pe acest calculator](shots/python-preferences.webp)
 

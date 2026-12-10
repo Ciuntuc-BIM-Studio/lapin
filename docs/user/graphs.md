@@ -14,7 +14,7 @@ Graphs need no programming and no Python: Lapin's engine evaluates them, in the 
 
 ## The Graphs panel
 
-Open **View → Graphs**. The panel opens beside the view: drag the line between them to share the width. On the desktop, drag the **Graphs** tab out of the window (or press the window button beside the tabs) to give the panel a window of its own, to float or to put on a second screen; the ghost still shows in the main window.
+Open **View → Graphs**, or the **Graphs** button in the quick tools rail at the window's left edge (after the nine numbered tools; **Reset quick tools** brings it back if you set your own rail). The panel opens beside the view: drag the line between them to share the width. On the desktop, drag the **Graphs** tab out of the window (or press the window button beside the tabs) to give the panel a window of its own, to float or to put on a second screen; the ghost still shows in the main window.
 
 ![A graph making a row of walls: the panel beside the plan, the walls as a ghost](shots/graphs-panel.webp)
 

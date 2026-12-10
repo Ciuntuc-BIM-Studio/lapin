@@ -12,7 +12,7 @@ Grafurile nu cer programare și nici Python: le calculează motorul lui Lapin, l
 
 ## Panoul Grafuri
 
-Deschide **Vedere → Grafuri**. Panoul se deschide lângă vedere: trage linia dintre ele ca să împarți lățimea. Pe desktop, trage fila **Grafuri** afară din fereastră (sau apasă butonul de fereastră de lângă file) ca panoul să aibă o fereastră a lui, care plutește sau stă pe al doilea ecran; fantoma se vede tot în fereastra principală.
+Deschide **Vedere → Grafuri**, sau butonul **Grafuri** din bara de unelte rapide de la marginea din stânga (după cele nouă unelte numerotate; **Resetează uneltele rapide** îl aduce înapoi dacă ți-ai ales singur bara). Panoul se deschide lângă vedere: trage linia dintre ele ca să împarți lățimea. Pe desktop, trage fila **Grafuri** afară din fereastră (sau apasă butonul de fereastră de lângă file) ca panoul să aibă o fereastră a lui, care plutește sau stă pe al doilea ecran; fantoma se vede tot în fereastra principală.
 
 ![Un graf care face un rând de pereți: panoul lângă plan, pereții ca fantomă](shots/graphs-panel.webp)
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultHotbarFor, defaultSlots, fitCount, keyReach, MAX_SLOTS, parseSlot, railShown, reach, readHotbars, slotOf, slotsOf, withSlot, withSlotType, withSwap, foldKey, foldOpen, railFit, readFold, RAIL_FOLD_DEFAULT_OPEN } from './hotbar';
+import { defaultHotbarFor, defaultSlots, fitCount, keyReach, MAX_SLOTS, parseSlot, railShown, reach, readHotbars, slotOf, slotsOf, withSlot, withSlotType, withSwap, foldKey, foldOpen, railFit, readFold, RAIL_FOLD_DEFAULT_OPEN, withTrailing, TRAILING_DEFAULTS } from './hotbar';
 
 const known = (id: string) => id !== 'gone';
 
@@ -119,5 +119,28 @@ describe('quick tools', () => {
     expect(railFit([2, 2, 2], 5)).toEqual({ shown: 2, more: true, folded: false });
     expect(railFit([1, 1, 1, 1], 1)).toEqual({ shown: 1, more: true, folded: false });
     expect(railFit([4, 1], 1)).toEqual({ shown: 1, more: true, folded: true });
+  });
+});
+
+describe('the trailing defaults of the left rail (decision 2480)', () => {
+  const all = () => true;
+  it('puts the Script and Graphs tools after the quick tools, from slot ten on', () => {
+    const slots = defaultSlots(withTrailing(['a', 'b', 'c'], all));
+    expect(slots.slice(0, 3)).toEqual(['a', 'b', 'c']);
+    expect(slots.slice(3, 9)).toEqual([null, null, null, null, null, null]);
+    expect(slots.slice(9)).toEqual([...TRAILING_DEFAULTS]);
+    const nine = Array.from({ length: 12 }, (_, i) => `t${i}`);
+    expect(defaultSlots(withTrailing(nine, all))).toEqual([...nine, ...TRAILING_DEFAULTS]);
+    expect(withTrailing(nine, all).slice(0, 9)).toEqual(nine.slice(0, 9));
+  });
+  it('skips a tool the edition lacks and adds none twice', () => {
+    expect(withTrailing(['a'], (id) => id === 'graphs.panel').slice(9)).toEqual(['graphs.panel']);
+    expect(withTrailing(['a'], () => false)).toEqual(['a']);
+    expect(withTrailing(['a', 'graphs.panel'], all).filter((x) => x === 'graphs.panel')).toHaveLength(1);
+  });
+  it('never overwrites a rail the user saved', () => {
+    const saved = { architecture: ['a', null, null, null, null, null, null, null, null] };
+    expect(slotsOf(saved, 'architecture', withTrailing(['a', 'b'], all), all)).toEqual(saved.architecture);
+    expect(slotsOf(saved, 'structure', withTrailing(['a', 'b'], all), all)).toContain('scripting.panel');
   });
 });

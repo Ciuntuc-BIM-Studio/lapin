@@ -2575,7 +2575,7 @@ export const EL: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "Μια εντολή όπως code· κενό: ο επεξεργαστής κειμένου του συστήματος.",
   "Choose another Python…": "Επιλογή άλλης Python…",
   "Python restarted with the one chosen in Preferences.": "Η Python επανεκκινήθηκε με αυτήν που επιλέχθηκε στις Προτιμήσεις.",
-  'Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.': 'Απενεργοποιημένο από προεπιλογή. Ενεργό: Προβολή → Script ανοίγει μια κονσόλα Python και έναν επεξεργαστή· κάθε Εκτέλεση είναι ένα βήμα αναίρεσης. Ένα script μπορεί να κάνει ό,τι μπορείτε να κάνετε εσείς σε αυτόν τον υπολογιστή.',
+  'On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.': 'Ενεργοποιημένο από προεπιλογή. Ενεργό: Προβολή → Script ανοίγει μια κονσόλα Python και έναν επεξεργαστή· κάθε Εκτέλεση είναι ένα βήμα αναίρεσης. Ένα script μπορεί να κάνει ό,τι μπορείτε να κάνετε εσείς σε αυτόν τον υπολογιστή.',
   'Python runs in the desktop app.': 'Η Python εκτελείται στην εφαρμογή desktop.',
   'Python': 'Python',
   'External editor': 'Εξωτερικός επεξεργαστής',

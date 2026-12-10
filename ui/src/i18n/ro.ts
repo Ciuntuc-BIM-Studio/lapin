@@ -3222,7 +3222,7 @@ export const RO: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "O comandă precum code; gol, editorul de text al sistemului.",
   "Choose another Python…": "Alege alt Python…",
   "Python restarted with the one chosen in Preferences.": "Python a repornit cu cel ales în Preferințe.",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Oprit implicit. Pornit: Vedere → Script deschide o consolă Python și un editor; fiecare Rulare e un singur pas de anulare. Un script poate face orice poți face tu pe acest calculator.",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Pornit implicit. Pornit: Vedere → Script deschide o consolă Python și un editor; fiecare Rulare e un singur pas de anulare. Un script poate face orice poți face tu pe acest calculator.",
   "Python runs in the desktop app.": "Python rulează în aplicația desktop.",
   "Python": "Python",
   "External editor": "Editor extern",

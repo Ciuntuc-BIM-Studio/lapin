@@ -3228,7 +3228,7 @@ export const IT: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "Un comando come code; vuoto, l'editor di testo del sistema.",
   "Choose another Python…": "Scegli un altro Python…",
   "Python restarted with the one chosen in Preferences.": "Python è stato riavviato con quello scelto in Preferenze.",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Disattivato per impostazione predefinita. Attivato: Vista → Script apre una console Python e un editor; ogni Esecuzione è un solo passo di annullamento. Uno script può fare tutto ciò che puoi fare tu su questo computer.",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Attivato per impostazione predefinita. Attivato: Vista → Script apre una console Python e un editor; ogni Esecuzione è un solo passo di annullamento. Uno script può fare tutto ciò che puoi fare tu su questo computer.",
   "Python runs in the desktop app.": "Python funziona nell’app desktop.",
   "Python": "Python",
   "External editor": "Editor esterno",

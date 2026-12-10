@@ -3685,7 +3685,7 @@ export const TH: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "คำสั่ง เช่น code; เว้นว่างไว้ ใช้โปรแกรมแก้ไขข้อความของระบบ.",
   "Choose another Python…": "เลือก Python อื่น…",
   "Python restarted with the one chosen in Preferences.": "รีสตาร์ต Python ด้วยตัวที่เลือกในค่ากำหนดแล้ว.",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "ปิดไว้เป็นค่าเริ่มต้น เมื่อเปิด: มุมมอง → สคริปต์ จะเปิดคอนโซล Python และตัวแก้ไข; แต่ละครั้งที่เรียกใช้เป็นหนึ่งขั้นตอนที่ยกเลิกได้ สคริปต์ทำได้ทุกอย่างที่คุณทำได้บนคอมพิวเตอร์เครื่องนี้.",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "เปิดไว้เป็นค่าเริ่มต้น เมื่อเปิด: มุมมอง → สคริปต์ จะเปิดคอนโซล Python และตัวแก้ไข; แต่ละครั้งที่เรียกใช้เป็นหนึ่งขั้นตอนที่ยกเลิกได้ สคริปต์ทำได้ทุกอย่างที่คุณทำได้บนคอมพิวเตอร์เครื่องนี้.",
   "Python runs in the desktop app.": "Python ทำงานในแอปเดสก์ท็อป.",
   "Python": "Python",
   "External editor": "ตัวแก้ไขภายนอก",

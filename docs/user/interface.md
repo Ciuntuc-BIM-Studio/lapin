@@ -93,7 +93,7 @@ While a drawing tool that has several ways of drawing is on, its methods float o
 
 ## Quick tools
 
-The quick tools are a rail of slots at the window's far left edge, left of the project browser (View → Interface… can float the first nine at the bottom of the view instead, or turn them off). The keys <kbd>1</kbd>–<kbd>9</kbd> start the first nine; the rail is not limited to nine: it lists as many slots as you fill, as many as fit the window's height, and a **⋯** button at its foot opens the rest as a menu. The tools after the ninth have no number key. Each workspace has its own: they start as your edition gives them, and you choose them yourself:
+The quick tools are a rail of slots at the window's far left edge, left of the project browser (View → Interface… can float the first nine at the bottom of the view instead, or turn them off). The keys <kbd>1</kbd>–<kbd>9</kbd> start the first nine; the rail is not limited to nine: it lists as many slots as you fill, as many as fit the window's height, and a **⋯** button at its foot opens the rest as a menu. The tools after the ninth have no number key. Two more stand after the ninth, for every workspace: **Script** (the Python editor) and **Graphs**, when your edition has them; they have no number key. A rail you set yourself keeps its tools as they are; **Reset quick tools** brings these back. Each workspace has its own: they start as your edition gives them, and you choose them yourself:
 
 - drag a tool from the ribbon onto a slot. A tool stands in one slot only, so it leaves the one it was in;
 - drag one slot onto another to swap them;

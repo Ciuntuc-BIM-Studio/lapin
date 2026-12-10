@@ -31,10 +31,14 @@ describe('preferences (decision 445)', () => {
     expect(readPrefs({ shareLanPort: 80 }).shareLanPort).toBe(47830);
   });
 
-  it('keeps Developer extras off unless switched on, with the Python and the editor it names (decision 489)', () => {
-    expect(readPrefs(null)).toMatchObject({ developerExtras: false, pythonPath: null, externalEditor: null });
-    expect(readPrefs({ developerExtras: 'yes', pythonPath: '  ', externalEditor: 7 })).toMatchObject({ developerExtras: false, pythonPath: null, externalEditor: null });
-    expect(readPrefs({ developerExtras: true, pythonPath: ' /opt/homebrew/bin/python3.13 ', externalEditor: 'code' }))
+  it('has Developer extras on until the user chooses, with the Python and the editor it names (decisions 489, 2480)', () => {
+    expect(readPrefs(null)).toMatchObject({ developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null });
+    // Settings kept while it was off by default: no choice made, so on.
+    expect(readPrefs({ developerExtras: false })).toMatchObject({ developerExtras: true, developerChosen: false });
+    // A choice made (switched off or on) is kept.
+    expect(readPrefs({ developerExtras: false, developerChosen: true })).toMatchObject({ developerExtras: false, developerChosen: true });
+    expect(readPrefs({ developerExtras: 'yes', developerChosen: true, pythonPath: '  ', externalEditor: 7 })).toMatchObject({ developerExtras: false, pythonPath: null, externalEditor: null });
+    expect(readPrefs({ developerExtras: true, developerChosen: true, pythonPath: ' /opt/homebrew/bin/python3.13 ', externalEditor: 'code' }))
       .toMatchObject({ developerExtras: true, pythonPath: '/opt/homebrew/bin/python3.13', externalEditor: 'code' });
   });
 

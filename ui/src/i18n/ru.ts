@@ -3670,7 +3670,7 @@ export const RU: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "Команда, например code; пусто — системный текстовый редактор.",
   "Choose another Python…": "Выбрать другой Python…",
   "Python restarted with the one chosen in Preferences.": "Python перезапущен с выбранным в Настройках.",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "По умолчанию выключено. Если включено: Вид → Скрипт открывает консоль Python и редактор; каждый запуск — один шаг отмены. Скрипт может делать на этом компьютере всё, что можете делать вы.",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "По умолчанию включено. Если включено: Вид → Скрипт открывает консоль Python и редактор; каждый запуск — один шаг отмены. Скрипт может делать на этом компьютере всё, что можете делать вы.",
   "Python runs in the desktop app.": "Python работает в настольном приложении.",
   "Python": "Python",
   "External editor": "Внешний редактор",

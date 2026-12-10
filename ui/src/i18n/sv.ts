@@ -3685,7 +3685,7 @@ export const SV: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "Ett kommando som code; tomt, systemets textredigerare.",
   "Choose another Python…": "Välj en annan Python…",
   "Python restarted with the one chosen in Preferences.": "Python startades om med den som valts i Inställningar.",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Av som standard. På: Visa → Skript öppnar en Python-konsol och en redigerare; varje Kör är ett ångrasteg. Ett skript kan göra allt du kan göra på den här datorn.",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "På som standard. På: Visa → Skript öppnar en Python-konsol och en redigerare; varje Kör är ett ångrasteg. Ett skript kan göra allt du kan göra på den här datorn.",
   "Python runs in the desktop app.": "Python körs i skrivbordsappen.",
   "Python": "Python",
   "External editor": "Extern redigerare",

@@ -3233,7 +3233,7 @@ export const ZH: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "命令，例如 code；留空则使用系统的文本编辑器。",
   "Choose another Python…": "选择其他 Python…",
   "Python restarted with the one chosen in Preferences.": "Python 已使用首选项中选择的版本重新启动。",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "默认关闭。开启后：视图 → Script 打开 Python 控制台和编辑器；每次运行是一个撤销步骤。脚本能做你在这台电脑上能做的任何事。",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "默认开启。开启后：视图 → Script 打开 Python 控制台和编辑器；每次运行是一个撤销步骤。脚本能做你在这台电脑上能做的任何事。",
   "Python runs in the desktop app.": "Python 在桌面应用中运行。",
   "Python": "Python",
   "External editor": "外部编辑器",

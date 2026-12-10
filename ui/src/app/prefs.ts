@@ -57,8 +57,10 @@ export interface Prefs {
   defaultTemplate: string | null;
   /** The material standard a new project applies after it is made (stage 3 of the material graphics): a built-in standard's id; null, Lapin's own. Never taken from the language or the country. */
   newProjectMaterialStandard: string | null;
-  /** Developer extras (decision 489): the Script panel (Python) on View → Developer. Off: nothing of it shows. */
+  /** Developer extras (decision 489): the Script panel (Python) on View → Developer, and the Python page. On by default (decision 2480); off: nothing of it shows. */
   developerExtras: boolean;
+  /** The user switched Developer extras themselves: until then they are on, whatever settings kept from before they were on by default say (decision 2480). */
+  developerChosen: boolean;
   /** The Python the Script panel runs (a path or a command); null: the one found on this computer. */
   pythonPath: string | null;
   /** The editor "Open in external editor" uses (a command: code, subl…); null: the system's text editor. */
@@ -187,7 +189,7 @@ export const DEFAULT_PREFS: Prefs = {
   theme: 'paper', viewportTheme: 'same', lastLight: 'paper', gridMode: 'adaptive', gridStep: 1, gridMajor: 5, gridSnap: true,
   snapModes: [...SNAP_MODES_ON], snapModesKnown: [...SNAP_MODES], polarStep: 45, coords: 'internal',
   profileStandardsHidden: [], newProjectProfileStandards: null, defaultTemplate: null, newProjectMaterialStandard: null,
-  developerExtras: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
+  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
@@ -254,7 +256,8 @@ export function readPrefs(stored: unknown): Prefs {
     newProjectProfileStandards: names(o.newProjectProfileStandards),
     defaultTemplate: typeof o.defaultTemplate === 'string' && o.defaultTemplate.trim() ? o.defaultTemplate : null,
     newProjectMaterialStandard: typeof o.newProjectMaterialStandard === 'string' && /^[a-z0-9][a-z0-9._-]*$/i.test(o.newProjectMaterialStandard) && o.newProjectMaterialStandard !== 'lapin' ? o.newProjectMaterialStandard : null,
-    developerExtras: o.developerExtras === true,
+    developerExtras: o.developerChosen === true ? o.developerExtras === true : true,
+    developerChosen: o.developerChosen === true,
     pythonPath: typeof o.pythonPath === 'string' && o.pythonPath.trim() ? o.pythonPath.trim() : null,
     externalEditor: typeof o.externalEditor === 'string' && o.externalEditor.trim() ? o.externalEditor.trim() : null,
     navStyle: pick(o.navStyle, NAV_STYLE_IDS, d.navStyle),
@@ -319,7 +322,8 @@ export function setPrefs(patch: Partial<Prefs>): void {
   const lastLight = LIGHT_THEMES.includes(patch.theme as LightTheme) ? { lastLight: patch.theme as LightTheme } : {};
   // A Flow extra switched is the user's choice from then on.
   const chosen = FLOW_EXTRAS.some((k) => k in patch) ? { flowChosen: true } : {};
-  usePrefs.setState(readPrefs({ ...usePrefs.getState(), ...patch, ...lastLight, ...chosen }));
+  const devChosen = 'developerExtras' in patch ? { developerChosen: true } : {};
+  usePrefs.setState(readPrefs({ ...usePrefs.getState(), ...patch, ...lastLight, ...chosen, ...devChosen }));
   try { localStorage.setItem(KEY, JSON.stringify(usePrefs.getState())); } catch { /* kept for this session */ }
 }
 

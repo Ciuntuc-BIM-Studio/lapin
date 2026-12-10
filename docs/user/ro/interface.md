@@ -93,7 +93,7 @@ Cât e pornită o unealtă de desenare care are mai multe feluri de a desena, me
 
 ## Uneltele rapide
 
-Uneltele rapide sunt o bară de locuri la marginea din stânga a ferestrei, la stânga browserului proiectului (View → Interfață… poate plasa primele nouă plutind jos, peste vedere, sau le poate opri). Tastele <kbd>1</kbd>–<kbd>9</kbd> pornesc primele nouă; bara nu se oprește la nouă: arată câte locuri ai completat, atâtea câte încap pe înălțimea ferestrei, iar un buton **⋯** la capătul ei deschide restul într-un meniu. Uneltele de după a noua nu au tastă cu cifră. Fiecare spațiu de lucru are ale lui: pornesc așa cum le dă ediția ta, iar tu le alegi singur:
+Uneltele rapide sunt o bară de locuri la marginea din stânga a ferestrei, la stânga browserului proiectului (View → Interfață… poate plasa primele nouă plutind jos, peste vedere, sau le poate opri). Tastele <kbd>1</kbd>–<kbd>9</kbd> pornesc primele nouă; bara nu se oprește la nouă: arată câte locuri ai completat, atâtea câte încap pe înălțimea ferestrei, iar un buton **⋯** la capătul ei deschide restul într-un meniu. Uneltele de după a noua nu au tastă cu cifră. Încă două stau după a noua, în fiecare spațiu de lucru: **Script** (editorul Python) și **Grafuri**, dacă ediția ta le are. O bară pe care ai ales-o tu își păstrează uneltele; **Resetează uneltele rapide** le aduce înapoi. Fiecare spațiu de lucru are ale lui: pornesc așa cum le dă ediția ta, iar tu le alegi singur:
 
 - trage o unealtă din panglică pe un loc. O unealtă stă într-un singur loc, așa că îl lasă pe cel în care era;
 - trage un loc peste altul ca să le schimbi între ele;

@@ -3228,7 +3228,7 @@ export const DA: Record<string, string> = {
   "A command such as code; empty, the system's text editor.": "En kommando som code; tom, systemets teksteditor.",
   "Choose another Python…": "Vælg en anden Python…",
   "Python restarted with the one chosen in Preferences.": "Python blev genstartet med den, der er valgt i Præferencer.",
-  "Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Slået fra som standard. Slået til: Vis → Script åbner en Python-konsol og en editor; hver kørsel er ét fortryd-trin. Et script kan alt, hvad du kan på denne computer.",
+  "On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.": "Slået til som standard. Slået til: Vis → Script åbner en Python-konsol og en editor; hver kørsel er ét fortryd-trin. Et script kan alt, hvad du kan på denne computer.",
   "Python runs in the desktop app.": "Python kører i desktop-appen.",
   "Python": "Python",
   "External editor": "Ekstern editor",
