@@ -13,6 +13,8 @@ import { AlignHorizontalJustifyCenter, ChevronRight, Code2, CopyCheck, EyeOff, F
 import { Cell, LengthCell } from './cells';
 import { panelFocus, panelKeys, parseNumber } from './cellKeys';
 import { useUi } from '../app/store';
+import { usePrefs } from '../app/prefs';
+import { FrameRow } from './DialogFrame';
 import { governor, setPanelWidth, usePanels } from '../app/panels';
 import { activeStorey, execute, useSession } from '../engine/session';
 import { ownPlanOf } from '../viewport/storeyPlan';
@@ -70,8 +72,9 @@ function fieldsShown(fields: FieldDescriptor[], sections: PropertySectionDef[], 
   return (keys ? fields.filter((f) => keys.includes(f.key)) : fields).filter((f) => [node, ...others].some((n) => fieldShown(f, n.props)));
 }
 
-export function FieldRow({ node, field }: { node: NodeDto; field: FieldDescriptor }) {
+export function FieldRow({ node, field, compact }: { node: NodeDto; field: FieldDescriptor; compact?: boolean }) {
   const nodes = useSession((s) => s.nodes);
+  const typeNode = useSession((s) => (compact ? typeOf(s, node.id) : undefined));
   useUi((s) => s.selected);
   const v = node.props[field.key];
   // Several selected: a value they share is shown, otherwise "varies"; a change goes to all of them.
@@ -100,6 +103,12 @@ export function FieldRow({ node, field }: { node: NodeDto; field: FieldDescripto
   } else {
     input = <Cell value={!varies && typeof v === 'string' ? v : ''} placeholder={ph} onCommit={(t) => update(t)} />;
   }
+  if (compact) {
+    // The compact panel's row (decision 2660): the dialog frame's row, with a dot and a reset where the value differs from its type's.
+    const tv = typeNode?.props[field.key];
+    const differs = !field.readOnly && tv !== undefined && !varies && JSON.stringify(tv) !== JSON.stringify(v ?? null);
+    return <FrameRow label={field.label} title={field.key} differs={differs} onReset={differs ? () => update(tv) : undefined}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</FrameRow>;
+  }
   return <><dt title={field.key}>{field.label}</dt><dd className={field.readOnly ? 'ro' : ''}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</dd></>;
 }
 
@@ -107,7 +116,8 @@ export function FieldRow({ node, field }: { node: NodeDto; field: FieldDescripto
 
 const CLOSED_KEY = 'lapin.props.closed';
 const readClosed = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]') as string[]); } catch { return new Set(); } };
-function Group({ id, label, badge, defaultClosed, children }: { id: string; label: string; badge?: string; defaultClosed?: boolean; children: ReactNode }) {
+function Group({ id, label, badge, summary, defaultClosed, children }: { id: string; label: string; badge?: string; /** The compact panel's one line when the group is folded. */ summary?: readonly string[]; defaultClosed?: boolean; children: ReactNode }) {
+  const compact = usePrefs((p) => p.compactProps);
   const [open, setOpen] = useState(() => {
     const closed = readClosed();
     return defaultClosed ? closed.has(`!${id}`) : !closed.has(id);
@@ -122,6 +132,19 @@ function Group({ id, label, badge, defaultClosed, children }: { id: string; labe
     try { localStorage.setItem(CLOSED_KEY, JSON.stringify([...closed])); } catch { /* remembered for this session only */ }
     setOpen(!open);
   };
+  if (compact) {
+    const line = summary && summary.length > 0 ? summary : badge ? [badge] : [];
+    return (
+      <section className="sect group-sect props-compact-group dframe-group" data-group={id} data-collapsed={open ? 'false' : 'true'}>
+        <button type="button" className="dframe-group-toggle" onClick={toggle} aria-expanded={open}>
+          <ChevronRight size={12} className="chev" />
+          <span className="dframe-group-title eyebrow">{label}</span>
+          {!open && line.length > 0 && <span className="dframe-summary" data-testid={`summary-${id}`}>{line.map((part, i) => <span key={i}>{i > 0 && ' · '}{part}</span>)}</span>}
+        </button>
+        {open && <div className="dframe-group-body">{children}</div>}
+      </section>
+    );
+  }
   return (
     <section className={`sect group-sect${open ? '' : ' closed'}`} data-group={id}>
       <button type="button" className="sect-head" onClick={toggle} aria-expanded={open}>
@@ -187,9 +210,12 @@ function useFilter(root: React.RefObject<HTMLElement | null>, text: string, deps
       const dd = dt.nextElementSibling;
       if (dd?.tagName === 'DD') dd.classList.toggle('filtered', hide);
     }
+    for (const row of el.querySelectorAll('.dframe-row')) {
+      row.classList.toggle('filtered', !!q && !(row.querySelector('.dframe-label-text')?.textContent ?? '').toLowerCase().includes(q));
+    }
     // A section none of whose rows match goes too, while the filter is on.
     for (const sect of el.querySelectorAll('.sect')) {
-      const rows = sect.querySelectorAll('dl dt');
+      const rows = sect.querySelectorAll('dl dt, .dframe-row');
       sect.classList.toggle('filtered', !!q && rows.length > 0 && [...rows].every((r) => r.classList.contains('filtered')));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -319,6 +345,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
   const relations = useSession((s) => s.relations);
   const info = useSession((s) => s.info);
   const selectedCount = useUi((s) => s.selected.length);
+  const compact = usePrefs((p) => p.compactProps);
   const [filter, setFilter] = useState('');
   const defaultTab: PropsTab = node.type === 'LapinView' ? 'view' : 'model';
   const [tab, setTab] = useState<PropsTab>(defaultTab);
@@ -334,7 +361,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
     const hits = new Set<PropsTab>();
     for (const pane of body.current.querySelectorAll<HTMLElement>('[data-props-tab]')) {
       const id = pane.dataset.propsTab as PropsTab;
-      if ([...pane.querySelectorAll('dl dt')].some((dt) => (dt.textContent ?? '').toLowerCase().includes(q))) hits.add(id);
+      if ([...pane.querySelectorAll('dl dt, .dframe-row .dframe-label-text')].some((dt) => (dt.textContent ?? '').toLowerCase().includes(q))) hits.add(id);
     }
     setMatchedTabs(hits);
   }, [filter, node, nodes]);
@@ -366,7 +393,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
     <Group key={s.id} id={s.id} label={s.label}><PartBoundary part={`Properties: ${s.label}`} compact resetKey={node.id}><s.component node={node} /></PartBoundary></Group>
   );
   return (
-    <aside className="panel props props-tabbed" aria-label="Properties" ref={body} onKeyDown={panelKeys} onFocus={panelFocus}>
+    <aside className={`panel props props-tabbed${compact ? ' props-compact' : ''}`} aria-label="Properties" ref={body} onKeyDown={panelKeys} onFocus={panelFocus}>
       <div className="props-resize" onPointerDown={startResize} title="Drag to widen the panel" />
       <div className="props-shell">
         <div className="props-main">
@@ -419,13 +446,15 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
               })()}
               {modelBasic.map(renderSection)}
               {dimFields.length > 0 && (
-                <Group id="dimensions" label="Dimensions" badge={`${dimFields.length}`}>
-                  <dl className="fields">{dimFields.map((f) => <FieldRow key={f.key} node={node} field={f} />)}</dl>
+                <Group id="dimensions" label="Dimensions" badge={`${dimFields.length}`} summary={dimFields.slice(0, 3).map((f) => `${f.label} ${typeof node.props[f.key] === 'number' ? Number((node.props[f.key] as number).toFixed(3)) : String(node.props[f.key] ?? '—')}`)}>
+                  {compact
+                    ? <div className="props-compact-rows">{dimFields.map((f) => <FieldRow key={f.key} node={node} field={f} compact />)}</div>
+                    : <dl className="fields">{dimFields.map((f) => <FieldRow key={f.key} node={node} field={f} />)}</dl>}
                   <DimensionDiagram node={node} />
                 </Group>
               )}
               {node.editable && storey && node.type !== 'IfcBuildingStorey' && (
-                <Group id="placement" label="Placement" badge={storey.name}>
+                <Group id="placement" label="Placement" badge={storey.name} summary={[storey.name, ...(elevation ? [`${Number(elevation.absolute.toFixed(3))} m`] : [])]}>
                   <dl className="fields">
                     <dt title="Moves the selection there, with the level (Modify › Move to storey keeps it in place)">Storey</dt>
                     <dd>

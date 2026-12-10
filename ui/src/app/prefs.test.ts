@@ -16,6 +16,13 @@ describe('preferences (decision 445)', () => {
     expect(readPrefs({ theme: 'neon', gridStep: -1, polarStep: 7, gridMajor: 0.5 })).toMatchObject({ theme: 'paper', gridStep: 1, polarStep: 45, gridMajor: 5 });
   });
 
+  it('keeps the compact Properties panel off unless chosen (T5, decision 2660)', () => {
+    expect(DEFAULT_PREFS.compactProps).toBe(false);
+    expect(readPrefs({}).compactProps).toBe(false);
+    expect(readPrefs({ compactProps: true }).compactProps).toBe(true);
+    expect(readPrefs({ compactProps: 'yes' }).compactProps).toBe(false);
+  });
+
   it('keeps the orbit\'s speed among those offered, a half turn by default, slower close up unless turned off (forum topic 405)', () => {
     expect(readPrefs({})).toMatchObject({ orbitSpeed: 0.5, orbitSlowerClose: true });
     expect(readPrefs({ orbitSpeed: 1.5, orbitSlowerClose: false })).toMatchObject({ orbitSpeed: 1.5, orbitSlowerClose: false });

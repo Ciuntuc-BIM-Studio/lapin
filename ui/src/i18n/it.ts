@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // The compact Properties panel (T5, decision 2660).
+  "Compact Properties": "Proprietà compatte",
+  "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Righe da 18 px, gruppi comprimibili con una riga che dice cosa contengono, e un punto con ripristino dove un valore differisce da quello del tipo. Se deselezionato, il pannello resta com’è.",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "Salvato con la vista 3D:",
   "Saved with the 3D view": "Salvato con la vista 3D",

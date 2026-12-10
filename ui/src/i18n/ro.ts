@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The compact Properties panel (T5, decision 2660).
+  "Compact Properties": "Properties compact",
+  "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Rânduri de 18 px, grupuri care se pliază cu o linie ce spune ce e înăuntru și un punct cu resetare unde o valoare diferă de a tipului. Debifat, panoul rămâne cum e.",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "Se salvează cu vederea 3D:",
   "Saved with the 3D view": "Se salvează cu vederea 3D",

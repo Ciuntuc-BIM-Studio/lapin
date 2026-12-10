@@ -1,6 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The compact Properties panel (T5, decision 2660).
+  "Compact Properties": "Kompakta egenskaper",
+  "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Rader på 18 px, grupper som viks ihop med en rad om innehållet, och en punkt med återställ där ett värde skiljer sig från typen. Utan bock förblir panelen som den är.",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "Sparas med 3D-vyn:",
   "Saved with the 3D view": "Sparas med 3D-vyn",

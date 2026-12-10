@@ -11,6 +11,9 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The compact Properties panel (T5, decision 2660).
+  "Compact Properties": "Kompaktiškos savybės",
+  "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "18 px eilutės, sutraukiamos grupės su viena eilute apie turinį ir taškas su atstatymu ten, kur reikšmė skiriasi nuo tipo. Be varnelės skydelis lieka toks, koks yra.",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "Išsaugoma su 3D vaizdu:",
   "Saved with the 3D view": "Išsaugoma su 3D vaizdu",

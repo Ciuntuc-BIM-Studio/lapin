@@ -130,6 +130,8 @@ export interface Prefs {
   suggestNearCursor: boolean;
   /** Icon colours (forum topic 439, decision 2510): `off` keeps the icons as they are (the default); `discipline` tints the stroke of a tool's icon by its discipline (platform/discipline.ts). */
   iconColours: IconColours;
+  /** The compact Properties panel (forum topic 439, T5, decision 2660): rows of 18 px, groups that fold with a one-line summary, a dot and a reset where a value differs from its type. Off keeps the panel as it was (the default). */
+  compactProps: boolean;
   /** The tints: `default`, or `safe` (told apart by people who see colour differently). */
   iconPalette: IconPalette;
   methodPalettePos: { x: number; y: number } | null;
@@ -218,6 +220,7 @@ export const DEFAULT_PREFS: Prefs = {
   suggestTools: false,
   suggestNearCursor: false,
   iconColours: 'off',
+  compactProps: false,
   iconPalette: 'default',
   methodPalettePos: null,
   tactileSounds: false,
@@ -292,6 +295,7 @@ export function readPrefs(stored: unknown): Prefs {
     methodPaletteFolded: o.methodPaletteFolded === true,
     suggestTools: o.suggestTools === true,
     suggestNearCursor: o.suggestNearCursor === true,
+    compactProps: o.compactProps === true,
     iconColours: pick(o.iconColours, ['off', 'discipline'] as const, d.iconColours),
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
     methodPalettePos: palettePos(o.methodPalettePos),

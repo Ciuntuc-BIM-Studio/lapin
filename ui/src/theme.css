@@ -4288,3 +4288,21 @@ html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(-
 .context-heading { padding: 6px 10px 2px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); cursor: default; user-select: none; }
 .context-heading:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--rule); }
 .context-menu.long { max-height: calc(100vh - 12px); overflow-y: auto; }
+
+/* The compact Properties panel (T5, decision 2660): the dialog frame's rows and groups at 18 px, more on the same height. Off by default. */
+.props-compact { --dframe-row: 18px; }
+.rows-dense .props-compact { --dframe-row: 16px; }
+.props-compact .sect.group-sect { padding: 0 8px; border-bottom: 1px solid var(--rule); }
+.props-compact .dframe-group-toggle { width: 100%; padding: 3px 2px; }
+.props-compact .dframe-group-toggle .chev { transition: transform 0.12s; }
+.props-compact .props-compact-group[data-collapsed="false"] .dframe-group-toggle .chev { transform: rotate(90deg); }
+.props-compact .dframe-group-body { padding: 1px 0 4px 10px; gap: 0; }
+.props-compact .props-compact-rows { display: flex; flex-direction: column; }
+.props-compact .dframe-row { grid-template-columns: minmax(70px, 40%) minmax(0, 1fr) auto; column-gap: 6px; }
+.props-compact .dframe-actions { grid-template-columns: 18px; }
+.props-compact .dframe-actions .dframe-slot:nth-child(n+2), .props-compact .dframe-actions > :nth-child(n+2) { display: none; }
+.props-compact .fields { border: 0; background: none; }
+.props-compact .fields dt, .props-compact .fields dd { min-height: 20px; line-height: 20px; font-size: 11.5px; }
+.props-compact .fields input:not([type=checkbox]):not([type=color]):not([type=radio]), .props-compact .fields select { height: 18px; margin: 1px 0; font-size: 11.5px; }
+.props-compact .sect-body { padding: 0 8px 6px; }
+.dframe-row.filtered { display: none; }

@@ -60,6 +60,7 @@ export function InterfaceDialog() {
   const suggestOn = usePrefs((p) => p.suggestTools);
   const suggestNear = usePrefs((p) => p.suggestNearCursor);
   const iconColours = usePrefs((p) => p.iconColours);
+  const compactProps = usePrefs((p) => p.compactProps);
   const iconPalette = usePrefs((p) => p.iconPalette);
   const place = useRibbonDock((d) => placeOf(d, s.workspace));
   const bar = useRibbonDock((d) => barOf(d, s.workspace));
@@ -111,6 +112,10 @@ export function InterfaceDialog() {
                 <span className="muted small">{bar && bar.tools.length > 0 ? '' : 'Right-click a ribbon tool → Add to the floating toolbar'}</span>
                 {bar && bar.tools.length > 0 && <button type="button" className="btn" onClick={() => clearFloatingBar(s.workspace)}>Remove</button>}
               </div>
+            </div>
+            <div className="part-row" data-testid="compact-props-row">
+              <label className="part-label"><input type="checkbox" checked={compactProps} onChange={(e) => setPrefs({ compactProps: e.target.checked })} /> Compact Properties</label>
+              <span className="muted small">Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.</span>
             </div>
             <div className="part-row" data-testid="icon-colours-row">
               <span className="part-label">Icon colours</span>

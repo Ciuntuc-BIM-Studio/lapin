@@ -1,6 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The compact Properties panel (T5, decision 2660).
+  "Compact Properties": "Συμπαγείς ιδιότητες",
+  "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Γραμμές των 18 px, ομάδες που διπλώνουν με μία γραμμή για το περιεχόμενό τους, και μια τελεία με επαναφορά όπου μια τιμή διαφέρει από τον τύπο. Χωρίς επιλογή, ο πίνακας μένει όπως είναι.",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "Αποθηκεύεται με την προβολή 3D:",
   "Saved with the 3D view": "Αποθηκεύεται με την προβολή 3D",

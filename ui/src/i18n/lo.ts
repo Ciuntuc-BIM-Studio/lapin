@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The compact Properties panel (T5, decision 2660).
+  "Compact Properties": "ຄຸນສົມບັດແບບກະທັດຮັດ",
+  "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "ແຖວສູງ 18 px, ກຸ່ມທີ່ພັບໄດ້ພ້ອມແຖວດຽວບອກວ່າມີຫຍັງຢູ່ພາຍໃນ, ແລະຈຸດພ້ອມປຸ່ມຣີເຊັດບ່ອນທີ່ຄ່າຕ່າງຈາກຊະນິດ. ຖ້າບໍ່ເລືອກ ແຜງຈະຄືເກົ່າ.",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "ບັນທຶກກັບມຸມມອງ 3D:",
   "Saved with the 3D view": "ບັນທຶກກັບມຸມມອງ 3D",
