@@ -524,7 +524,7 @@ export function StandardsDialog() {
           {tab.id === 'tag' && <p className="muted small" data-tag-help>{TAG_HELP}</p>}
           {tab.id === 'tag' && <p className="muted small" data-tag-build-help>{TAG_BUILD_HELP}</p>}
           {tab.id === 'tag' && <p className="muted small">{BUILDUP_HELP}</p>}
-          {tab.id === 'layer' && <p className="muted small" data-layer-help>{LAYER_HELP}</p>}
+          {tab.id === 'layer' && <p className="muted small" data-layer-help>{LAYER_HELP} <button type="button" className="btn compact" data-field="standards-open-layers" onClick={() => useUi.setState({ dialog: 'draftLayers' })}>Drafting layers…</button></p>}
           {tab.id === 'text' && <p className="muted small" data-font-help>{FONT_HELP}</p>}
           {tab.id === 'text' && <datalist id="standards-fonts">
             {['sans', 'serif', 'mono'].map((f) => <option key={f} value={f} />)}

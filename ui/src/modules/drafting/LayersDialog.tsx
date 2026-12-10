@@ -5,6 +5,7 @@ import { ColourField } from '../../shell/ColourField';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
+import { openStandards } from '../core/standardsTab';
 import { execute } from '../../engine/session';
 import { useCad } from '../../viewport/cad/session';
 import { useLayers, type DraftLayer as Layer } from '../../viewport/cad/layers';
@@ -47,6 +48,7 @@ export function LayersDialog() {
           <input placeholder="New layer's name" value={fresh} onChange={(e) => setFresh(e.target.value)} />
           <button type="button" disabled={!fresh.trim()} onClick={() => { set(fresh.trim(), {}); useCad.setState({ layer: fresh.trim() }); setFresh(''); }}>Add</button>
           <span className="grow" />
+          <button type="button" className="btn" data-field="layers-open-standards" onClick={() => openStandards('layer')}>Drafting standards → Layers…</button>
           <button type="button" className="btn primary" onClick={close}>Done</button>
         </footer>
       </div>

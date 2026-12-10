@@ -2,6 +2,10 @@
 
 export const RO: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Panel sides…": "Părțile panourilor…",
+  "Drafting layers…": "Layere de desen…",
+  "Drafting standards → Layers…": "Standarde de desen → Layere…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Language and new projects": "Limbă și proiecte noi",
   "Mouse and navigation": "Mouse și navigare",
   "Keyboard and commands": "Tastatură și comenzi",

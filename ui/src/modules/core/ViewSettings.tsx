@@ -16,7 +16,6 @@
 
 import { confirmAction } from '../../shell/prompts';
 import { backdropClose } from '../../shell/Dialog';
-import { setDisplay, useDisplay } from '../../app/display';
 import { Fragment, useEffect, useState } from 'react';
 import { Copy, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -254,10 +253,6 @@ function ViewSettingsEditor({ view }: { view: NodeDto }) {
             )}
           </>
         )}
-        {threeD && <Drafts3dField />}
-        {threeD && <Dxf3dField />}
-        {threeD && <Navigation3dFields />}
-        <DrillField />
         {site && <SitePlanFields view={view} />}
         {shadowsAllowed(view) && <ViewShadowFields view={view} />}
         {section && <SectionFields view={view} />}
@@ -383,49 +378,3 @@ export function ViewStylesDialog() {
   );
 }
 
-/** The shapes drafted on plans and reference planes, drawn in 3D (View → Drafts in 3D; for the eyes, every 3D view). */
-function Drafts3dField() {
-  const on = useDisplay((s) => s.drafts3d);
-  return (
-    <>
-      <dt title="The lines, polylines, rectangles, circles and arcs drafted on plans and reference planes, on their planes in 3D (View → Drafts in 3D)">Drafts in 3D</dt>
-      <dd><input type="checkbox" data-testid="view-drafts3d" checked={on} onChange={(e) => setDisplay({ drafts3d: e.target.checked })} /></dd>
-    </>
-  );
-}
-
-/** An imported DXF's drawing on its view's plane in 3D (View → DXF in 3D; decision 382). */
-function Dxf3dField() {
-  const on = useDisplay((s) => s.dxf3d);
-  return (
-    <>
-      <dt title="The drawing a DXF brought into a plan, section or elevation, on that view's plane in 3D, in its layers' colours (View → DXF in 3D)">DXF in 3D</dt>
-      <dd><input type="checkbox" data-testid="view-dxf3d" checked={on} onChange={(e) => setDisplay({ dxf3d: e.target.checked })} /></dd>
-    </>
-  );
-}
-
-/** Drill-down picking (platform/assemblies.ts), in every view; for this computer (View → Drill into assemblies). */
-function DrillField() {
-  const drill = useDisplay((s) => s.drillSelect);
-  return (
-    <>
-      <dt title="A click on a part picks the whole it belongs to first (a group, a steel hall, an assembly), each further click one level deeper; Esc steps back up, Ctrl/Cmd+click picks the part itself (View → Drill into assemblies)">Drill into assemblies</dt>
-      <dd><input type="checkbox" data-testid="view-drill-select" checked={drill} onChange={(e) => setDisplay({ drillSelect: e.target.checked })} /></dd>
-    </>
-  );
-}
-
-/** Navigating in 3D (report #89): the wheel to the cursor, the orbit round the selection; for this computer, every 3D view (View → Zoom to cursor, Orbit around selection). */
-function Navigation3dFields() {
-  const zoom = useDisplay((s) => s.zoomToCursor);
-  const orbit = useDisplay((s) => s.orbitSelection);
-  return (
-    <>
-      <dt title="The mouse wheel zooms to the point of the model under the cursor, which stays where it is (View → Zoom to cursor); off, to the middle of the view">Zoom to cursor</dt>
-      <dd><input type="checkbox" data-testid="view-zoom-cursor" checked={zoom} onChange={(e) => setDisplay({ zoomToCursor: e.target.checked })} /></dd>
-      <dt title="A drag turns the view round the selection's middle, else round the point of the model under the cursor (View → Orbit around selection); off, round the middle of the view">Orbit around selection</dt>
-      <dd><input type="checkbox" data-testid="view-orbit-selection" checked={orbit} onChange={(e) => setDisplay({ orbitSelection: e.target.checked })} /></dd>
-    </>
-  );
-}

@@ -180,6 +180,9 @@ const allTypesTool: ToolDef = {
 };
 
 /** Materials, Material graphics sets, and Material standards combined in one Manage dropdown (forum topic 296). */
+/** Revit's Temporary Dimension Properties (decision 738), a per-user setting: its button is Annotate's; this id stays (T3 step 2). */
+const manageTempDimensionsAlias: ToolDef = { id: 'manage.tempDimensions', label: 'Temporary dimensions…', icon: Ruler, run: openTempDimProperties };
+
 const materialsMenuTool: ToolDef = pulldownTool('manage.materialsMenu', 'Materials', Palette, [
   { id: 'manage.materials', label: 'Materials', icon: Palette, run: () => useUi.setState({ dialog: 'materials' }) },
   { id: 'manage.materialGraphicsSets', label: 'Material graphics sets', icon: Palette, run: () => useUi.setState({ dialog: 'materialGraphicsSets' }) },
@@ -298,7 +301,7 @@ const core: LapinModule = {
   // The modify tools have no tab of their own: the modelling tabs include them (Architecture, Structure).
   // The old Clash check… button, when Clash detection is the one window.
   // Calibrate scale (G2 of docs/plan-gaussian-splats.md): started from a cloud's row or the 3D view's menu, not from the ribbon.
-  legacyTools: [...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
+  legacyTools: [manageTempDimensionsAlias, ...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
   sharedGroups: {
     // The corners of walls, beams and strip footings (S13): the tab's own Joins group (a wall's Join, the new-corner style) goes with it.
     joins: { label: 'Joins', tools: [joinTool('Mitre', 'core.mitre', Slash, { style: 'mitre' }), joinTool('Butt', 'core.butt', CornerDownRight, { style: 'butt' }), joinTool('Swap', 'core.swap', ArrowLeftRight, { swap: true })] },
@@ -329,8 +332,6 @@ const core: LapinModule = {
         { id: 'manage.cutOrder', label: 'Cut order', icon: Scissors, run: () => useUi.setState({ dialog: 'cutOrder' }) },
         // Layers named by IFC class, the mapping the office's (decision 1400; in-app idea #232).
         { id: 'manage.classLayers', label: 'Layers by IFC class', icon: Layers, run: () => useUi.setState({ dialog: 'classLayers' }) },
-        // Revit's Temporary Dimension Properties (decision 738): where temporary dimensions measure from, kept for the user.
-        { id: 'manage.tempDimensions', label: 'Temporary dimensions…', icon: Ruler, run: openTempDimProperties },
         { id: 'manage.viewStyles', label: 'View styles', icon: SlidersHorizontal, run: () => useUi.setState({ dialog: 'viewStyles' }) },
         { id: 'manage.viewFilters', label: 'View filters', icon: Filter, run: () => openVisibility('filters') },
         // The project's 2D profiles: what wall sweeps, reveals and strip footings are swept with (decision 297).

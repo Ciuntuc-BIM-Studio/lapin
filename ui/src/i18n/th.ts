@@ -2,6 +2,10 @@
 
 export const TH: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Panel sides…": "ด้านของแผง…",
+  "Drafting layers…": "เลเยอร์งานร่าง…",
+  "Drafting standards → Layers…": "มาตรฐานการเขียนแบบ → เลเยอร์…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Appearance": "รูปลักษณ์",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Language and new projects": "ภาษาและโครงการใหม่",

@@ -2,6 +2,10 @@
 
 export const SV: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Panel sides…": "Panelsidor…",
+  "Drafting layers…": "Ritlager…",
+  "Drafting standards → Layers…": "Ritningsstandarder → Lager…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Appearance": "Utseende",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Language and new projects": "Språk och nya projekt",

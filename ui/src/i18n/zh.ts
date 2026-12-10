@@ -4,6 +4,10 @@ import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Panel sides…": "面板位置…",
+  "Drafting layers…": "绘图图层…",
+  "Drafting standards → Layers…": "绘图标准 → 图层…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Language and new projects": "语言与新项目",
   "Mouse and navigation": "鼠标与导航",
   "Keyboard and commands": "键盘与命令",

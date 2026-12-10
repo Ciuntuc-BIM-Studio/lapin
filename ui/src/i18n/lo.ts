@@ -4,6 +4,10 @@ import type { Language } from './index';
 
 export const LO: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Panel sides…": "ດ້ານຂອງແຜງ…",
+  "Drafting layers…": "ເລເຢີການແຕ້ມແບບ…",
+  "Drafting standards → Layers…": "ມາດຕະຖານການຂຽນແບບ → ເລເຢີ…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Language and new projects": "ພາສາ ແລະ ໂຄງການໃໝ່",
   "Mouse and navigation": "ເມົ້າ ແລະ ການນຳທາງ",
   "Keyboard and commands": "ແປ້ນພິມ ແລະ ຄຳສັ່ງ",

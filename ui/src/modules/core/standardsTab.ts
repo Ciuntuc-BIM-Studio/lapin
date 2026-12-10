@@ -6,7 +6,7 @@
 import { useUi } from '../../app/store';
 
 /** A tab of the dialog: the project's options, or a list (text styles, dimension styles, grid axes, tags). */
-export type StandardsTab = 'project' | 'text' | 'dim' | 'axis' | 'tag';
+export type StandardsTab = 'project' | 'text' | 'dim' | 'axis' | 'tag' | 'layer';
 let next: StandardsTab | null = null;
 let focus: string | null = null;
 

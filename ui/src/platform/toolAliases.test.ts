@@ -11,6 +11,8 @@ const OLD_IDS = [
   'structure.curvedBeam', 'structure.curvedStrip', 'structure.mitre', 'structure.butt', 'structure.swap',
   'civil.road', 'furniture.sofa', 'furniture.bed', 'furniture.casework', 'furniture.model', 'mep.node.radiator', 'mep.node.valve', 'mep.node.sprinkler',
   'manage.openingsMep',
+  // T3 step 2: settings in their place.
+  'manage.tempDimensions',
 ];
 
 describe('the tools merged into others', () => {
@@ -38,7 +40,7 @@ describe('the tools merged into others', () => {
   it('have no button on the ribbon', async () => {
     const { ribbonTabs } = await import('./modules');
     const shown = new Set(ribbonTabs().flatMap((t) => t.groups.flatMap((g) => [...g.tools, ...(g.small ?? [])].map((x) => x.id))));
-    for (const id of ['architecture.curvedWall', 'structure.curvedBeam', 'civil.road', 'furniture.sofa', 'mep.node.radiator', 'architecture.mitre']) expect(shown.has(id), id).toBe(false);
+    for (const id of ['manage.tempDimensions', 'architecture.curvedWall', 'structure.curvedBeam', 'civil.road', 'furniture.sofa', 'mep.node.radiator', 'architecture.mitre']) expect(shown.has(id), id).toBe(false);
   }, 120_000);
 
   it('a chain tool draws straight pieces, or an arc once set to Arc, and the old Curved tool sets it', async () => {
@@ -54,5 +56,19 @@ describe('the tools merged into others', () => {
     activate(findTool('architecture.curvedWall')!);
     expect(chainMode(wall.id)).toBe('arc');
     setChainMode(wall.id, 'line');
+  }, 120_000);
+
+  it('Temporary dimensions has one dialog and one button (Annotate\'s): Manage\'s id opens the same', async () => {
+    const { findTool, ribbonTabs } = await import('./modules');
+    const { useUi } = await import('../app/store');
+    const { TEMP_DIM_DIALOG } = await import('../viewport/tempDimProps');
+    for (const id of ['manage.tempDimensions', 'drafting.tempDimensions']) {
+      useUi.setState({ dialog: null });
+      findTool(id)!.run?.();
+      expect(useUi.getState().dialog, id).toBe(TEMP_DIM_DIALOG);
+    }
+    useUi.setState({ dialog: null });
+    const shown = ribbonTabs().flatMap((t) => t.groups.flatMap((g) => [...g.tools, ...(g.small ?? [])].map((x) => x.id)));
+    expect(shown.filter((id) => /tempDimensions$/.test(id))).toEqual(['drafting.tempDimensions']);
   }, 120_000);
 });

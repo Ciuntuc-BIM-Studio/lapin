@@ -12,6 +12,10 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 
 export const LT: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Panel sides…": "Plokščių šonai…",
+  "Drafting layers…": "Braižymo sluoksniai…",
+  "Drafting standards → Layers…": "Braižymo standartai → Sluoksniai…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Appearance": "Išvaizda",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Language and new projects": "Kalba ir nauji projektai",

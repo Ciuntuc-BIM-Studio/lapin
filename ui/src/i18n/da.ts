@@ -4,6 +4,10 @@ import type { Language } from './index';
 
 export const DA: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Panel sides…": "Panelernes sider…",
+  "Drafting layers…": "Tegningslag…",
+  "Drafting standards → Layers…": "Tegningsstandarder → Lag…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Language and new projects": "Sprog og nye projekter",
   "Mouse and navigation": "Mus og navigation",
   "Keyboard and commands": "Tastatur og kommandoer",

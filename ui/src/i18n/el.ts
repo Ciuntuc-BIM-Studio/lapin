@@ -2,6 +2,10 @@
 
 export const EL: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Panel sides…": "Πλευρές πάνελ…",
+  "Drafting layers…": "Επίπεδα σχεδίασης…",
+  "Drafting standards → Layers…": "Πρότυπα σχεδίασης → Layers…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Language and new projects": "Γλώσσα και νέα έργα",
   "Mouse and navigation": "Ποντίκι και πλοήγηση",
   "Keyboard and commands": "Πληκτρολόγιο και εντολές",

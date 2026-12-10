@@ -4,6 +4,10 @@ import type { Language } from './index';
 
 export const UK: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Panel sides…": "Боки панелі…",
+  "Drafting layers…": "Шари креслення…",
+  "Drafting standards → Layers…": "Стандарти оформлення → Шари…",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Appearance": "Вигляд",
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Language and new projects": "Мова та нові проєкти",
