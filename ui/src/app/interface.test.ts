@@ -19,8 +19,8 @@ describe('the interface modes', () => {
     expect(initialSettings({ ...old, rev: 2 }, { web: false, height: 900 }).parts.quickTools).toBe('floating');
   });
 
-  it('puts the general tools\' rail on with the docked quick tools and the panels, off in Focus and Flow; a setting kept before the rail stays its preset (decision 2430)', () => {
-    expect(Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.rightRail]))).toEqual({ comfortable: 'shown', compact: 'shown', focus: 'off', flow: 'off' });
+  it('puts the general tools\' rail on with the docked quick tools and the panels, in every preset (Modify left the tabs for it, decision 2450); a setting kept before the rail stays its preset (decision 2430)', () => {
+    expect(Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.rightRail]))).toEqual({ comfortable: 'shown', compact: 'shown', focus: 'shown', flow: 'shown' });
     for (const id of ['comfortable', 'compact', 'focus', 'flow'] as const) {
       const { rightRail: _gone, ...before } = PRESETS[id];
       expect(initialSettings({ chosen: true, rev: 2, parts: before }, { web: false, height: 900 })).toMatchObject({ preset: id, parts: { rightRail: PRESETS[id].rightRail } });
@@ -29,6 +29,17 @@ describe('the interface modes', () => {
     expect(off.preset).toBe('custom');
     expect(initialSettings(JSON.parse(JSON.stringify(off)), { web: false, height: 900 }).parts.rightRail).toBe('off');
     expect(withPart(off, 'rightRail', 'shown').preset).toBe('comfortable');
+  });
+
+  it('turns the rail on once for Focus and Flow kept as they were with it off (before revision 3), and leaves a rail hidden by hand', () => {
+    const at = (parts: object, rev: number) => initialSettings({ chosen: true, rev, parts }, { web: false, height: 900 });
+    for (const id of ['focus', 'flow'] as const) {
+      const was = { ...PRESETS[id], rightRail: 'off' };
+      expect(at(was, 2)).toMatchObject({ preset: id, parts: { rightRail: 'shown' } });
+      expect(at(was, 3).parts.rightRail).toBe('off');
+    }
+    expect(at({ ...PRESETS.comfortable, rightRail: 'off' }, 2).parts.rightRail).toBe('off');
+    expect(at({ ...PRESETS.focus, rightRail: 'off', rows: 'normal' }, 2).parts.rightRail).toBe('off');
   });
 
   it('shows the tools\' keys while Alt is held by default; Always is a part of its own, and a setting kept before it still reads', () => {

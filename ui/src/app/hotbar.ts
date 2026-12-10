@@ -115,10 +115,15 @@ export function railShown(count: number, room: number): { shown: number; more: b
   return count <= room ? { shown: count, more: false } : { shown: Math.max(1, room - 1), more: true };
 }
 
-/** The right rail's own tools, from Modify (core's shared group, Drafting's Scale): used when the user set none and only those the edition has. */
+/**
+ * The right rail's own tools: core's whole shared Modify group (it left the ribbon tabs but Architecture, decision 2450) and Drafting's
+ * Scale. The most used are single buttons; the rest sit in three dropdowns (Transform, Edit, Element: modules/core), the solid operations
+ * in their own, so the group fits a window's height. Used when the user set none, and only those the edition has; the user can put any
+ * tool, a dropdown's included, in any slot, or empty one (Quick tools…).
+ */
 export const RIGHT_RAIL_DEFAULTS: readonly string[] = [
-  'modify.move', 'modify.copy', 'modify.rotate', 'modify.mirror', 'cad.scale', 'modify.array', 'modify.align', 'modify.stretch',
-  'modify.trimExtend', 'modify.split', 'modify.offset', 'modify.delete', 'modify.match', 'modify.pin',
+  'modify.move', 'modify.copy', 'modify.rotate', 'modify.mirror', 'cad.scale', 'modify.align', 'modify.trimExtend', 'modify.delete',
+  'modify.railTransform', 'modify.railEdit', 'modify.railElement', 'modify.solidOps',
 ];
 
 /** What was kept, anything unreadable left out. */

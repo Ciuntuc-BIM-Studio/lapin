@@ -243,6 +243,54 @@ const openingsCheck: ToolDef = {
 arrayScopeParts.bar = ArrayCrumb;
 executeRewriters.add(sourceEdit);
 
+/**
+ * The shared Modify group's tools. The group stands on the Architecture tab and, whole, in the right rail (decision 2450); the rail's
+ * default folds the less used of them into three dropdowns (Transform, Edit, Element) beside the one-click Move, Copy, Rotate, Mirror,
+ * Scale, Align, Trim/Extend and Delete, so it fits a window's height. Every tool keeps its id and place in Commands…, the command line and the keys.
+ */
+const modifyTools: ToolDef[] = [
+    // Revit's Align (forum topics 109, 170, 171): a reference line, then the parallel line on the element to bring onto it.
+    { id: 'modify.align', label: 'Align', icon: AlignStartVertical, shortcut: 'AL', run: () => void startCommand('ALIGN') },
+    // The selection lined up or spread evenly (forum topic 395, decision 1270): one undo step.
+    { id: 'modify.arrange', label: 'Align and distribute', alsoCalled: ['Distribute'], icon: AlignHorizontalDistributeCenter, shortcut: 'AD', run: () => void startCommand('ARRANGE') },
+    { id: 'modify.move', label: 'Move', icon: Move, run: () => void startCommand('MOVE') },
+    // A crossing window's points moved by a vector, what lies wholly inside moved whole (GitHub #130, decision 1370).
+    { id: 'modify.stretch', label: 'Stretch', icon: MoveDiagonal2, run: () => void startCommand('STRETCH') },
+    { id: 'modify.copy', label: 'Copy', icon: Copy, run: () => void startCommand('COPY') },
+    { id: 'modify.rotate', label: 'Rotate', icon: RotateCw, run: () => void startCommand('ROTATEREF') },
+    { id: 'modify.mirror', label: 'Mirror', icon: FlipHorizontal2, run: () => void startCommand('MIRROR') },
+    // Copies in a row or round a centre, any element alike (decision 448).
+    { id: 'modify.array', label: 'Array', icon: Grid3x3, run: () => void arraySelection() },
+    // CAD's edits on elements (audit 2026-11-15, §6): walls, beams and strip footings brought to a boundary, split, copied
+    // parallel; floors and ceilings trimmed or split by a line. The command line's TRIMEXTEND, SPLITELEMENT and OFFSET.
+    { id: 'modify.trimExtend', label: 'Trim/Extend elements', icon: Scissors, run: () => void startCommand('TRIMEXTEND') },
+    { id: 'modify.split', label: 'Split element', icon: SquareSplitHorizontal, run: () => void startCommand('SPLITELEMENT') },
+    { id: 'modify.offset', label: 'Offset element', alsoCalled: ['Offset'], icon: CopyPlus, run: () => void startCommand('OFFSET') },
+    { id: 'modify.delete', label: 'Delete', alsoCalled: ['Erase'], icon: Trash2, run: () => void startCommand('ERASE') },
+    // Pinned where it is, as Revit pins (decision 449): not moved, turned, mirrored nor deleted until unpinned.
+    { id: 'modify.pin', label: 'Pin', icon: Pin, run: () => void pinSelection(true) },
+    { id: 'modify.unpin', label: 'Unpin', icon: PinOff, shortcut: 'UP', run: () => void pinSelection(false) },
+    // The Structural tick on the selection (docs/plan-structural-usage.md): said load-bearing, or said not.
+    { id: 'modify.structural', label: 'Structural', icon: Columns3, run: () => void markSelection(true) },
+    { id: 'modify.notStructural', label: 'Not structural', icon: Columns3Cog, run: () => void markSelection(false) },
+    { id: 'modify.similar', label: 'Create similar', icon: CopyCheck, shortcut: 'CS', enabled: canCreateSimilar, run: createSimilar },
+    { id: 'modify.match', label: 'Match properties', icon: Pipette, shortcut: 'MA', run: () => void startCommand('MATCHPROP') },
+    { id: 'modify.moveToStorey', label: 'Move to storey', icon: MoveToStoreyIcon, run: () => useUi.setState({ dialog: 'moveToStorey' }) },
+    // ArchiCAD's copy to stories (a tester's wish): the selection onto several storeys at once; COPYSTOREY on the command line.
+    { id: 'modify.copyToStoreys', label: 'Copy to storeys', icon: CopyToStoreysIcon, run: () => useUi.setState({ dialog: 'copyToStoreys' }) },
+    // Archicad's Solid Element Operations on any elements (GitHub #130, decision 1371), when the edition has Studio.
+    ...(hasModule('studio') ? [pulldownTool('modify.solidOps', 'Solid operations', SOLID_OPS_ICON, SOLID_OPS)] : []),
+    // Imported references made Lapin elements, or Studio solids (decision 214).
+    { id: 'modify.convertToNative', label: 'Convert to native', icon: Wand2, shortcut: 'NV', run: () => void convertToNative() },
+];
+const modifyById = (ids: readonly string[]): ToolDef[] => ids.flatMap((id) => modifyTools.filter((t) => t.id === id));
+/** The right rail's dropdowns: tools of one kind under a button, each pressed as itself (off the ribbon, like the legacy tools). */
+const railDropdowns: ToolDef[] = [
+  pulldownTool('modify.railTransform', 'Transform', Move, modifyById(['modify.stretch', 'modify.array', 'modify.offset'])),
+  pulldownTool('modify.railEdit', 'Edit', Scissors, modifyById(['modify.arrange', 'modify.split', 'modify.match'])),
+  pulldownTool('modify.railElement', 'Element', Pin, modifyById(['modify.pin', 'modify.unpin', 'modify.structural', 'modify.notStructural', 'modify.similar', 'modify.moveToStorey', 'modify.copyToStoreys', 'modify.convertToNative'])),
+];
+
 const core: LapinModule = {
   id: 'core',
   name: 'Core',
@@ -250,45 +298,11 @@ const core: LapinModule = {
   // The modify tools have no tab of their own: the modelling tabs include them (Architecture, Structure).
   // The old Clash check… button, when Clash detection is the one window.
   // Calibrate scale (G2 of docs/plan-gaussian-splats.md): started from a cloud's row or the 3D view's menu, not from the ribbon.
-  legacyTools: [...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
+  legacyTools: [...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
   sharedGroups: {
     // The corners of walls, beams and strip footings (S13): the tab's own Joins group (a wall's Join, the new-corner style) goes with it.
     joins: { label: 'Joins', tools: [joinTool('Mitre', 'core.mitre', Slash, { style: 'mitre' }), joinTool('Butt', 'core.butt', CornerDownRight, { style: 'butt' }), joinTool('Swap', 'core.swap', ArrowLeftRight, { swap: true })] },
-    modify: { label: 'Modify', tools: [], small: [
-      // Revit's Align (forum topics 109, 170, 171): a reference line, then the parallel line on the element to bring onto it.
-      { id: 'modify.align', label: 'Align', icon: AlignStartVertical, shortcut: 'AL', run: () => void startCommand('ALIGN') },
-      // The selection lined up or spread evenly (forum topic 395, decision 1270): one undo step.
-      { id: 'modify.arrange', label: 'Align and distribute', alsoCalled: ['Distribute'], icon: AlignHorizontalDistributeCenter, shortcut: 'AD', run: () => void startCommand('ARRANGE') },
-      { id: 'modify.move', label: 'Move', icon: Move, run: () => void startCommand('MOVE') },
-      // A crossing window's points moved by a vector, what lies wholly inside moved whole (GitHub #130, decision 1370).
-      { id: 'modify.stretch', label: 'Stretch', icon: MoveDiagonal2, run: () => void startCommand('STRETCH') },
-      { id: 'modify.copy', label: 'Copy', icon: Copy, run: () => void startCommand('COPY') },
-      { id: 'modify.rotate', label: 'Rotate', icon: RotateCw, run: () => void startCommand('ROTATEREF') },
-      { id: 'modify.mirror', label: 'Mirror', icon: FlipHorizontal2, run: () => void startCommand('MIRROR') },
-      // Copies in a row or round a centre, any element alike (decision 448).
-      { id: 'modify.array', label: 'Array', icon: Grid3x3, run: () => void arraySelection() },
-      // CAD's edits on elements (audit 2026-11-15, §6): walls, beams and strip footings brought to a boundary, split, copied
-      // parallel; floors and ceilings trimmed or split by a line. The command line's TRIMEXTEND, SPLITELEMENT and OFFSET.
-      { id: 'modify.trimExtend', label: 'Trim/Extend elements', icon: Scissors, run: () => void startCommand('TRIMEXTEND') },
-      { id: 'modify.split', label: 'Split element', icon: SquareSplitHorizontal, run: () => void startCommand('SPLITELEMENT') },
-      { id: 'modify.offset', label: 'Offset element', alsoCalled: ['Offset'], icon: CopyPlus, run: () => void startCommand('OFFSET') },
-      { id: 'modify.delete', label: 'Delete', alsoCalled: ['Erase'], icon: Trash2, run: () => void startCommand('ERASE') },
-      // Pinned where it is, as Revit pins (decision 449): not moved, turned, mirrored nor deleted until unpinned.
-      { id: 'modify.pin', label: 'Pin', icon: Pin, run: () => void pinSelection(true) },
-      { id: 'modify.unpin', label: 'Unpin', icon: PinOff, shortcut: 'UP', run: () => void pinSelection(false) },
-      // The Structural tick on the selection (docs/plan-structural-usage.md): said load-bearing, or said not.
-      { id: 'modify.structural', label: 'Structural', icon: Columns3, run: () => void markSelection(true) },
-      { id: 'modify.notStructural', label: 'Not structural', icon: Columns3Cog, run: () => void markSelection(false) },
-      { id: 'modify.similar', label: 'Create similar', icon: CopyCheck, shortcut: 'CS', enabled: canCreateSimilar, run: createSimilar },
-      { id: 'modify.match', label: 'Match properties', icon: Pipette, shortcut: 'MA', run: () => void startCommand('MATCHPROP') },
-      { id: 'modify.moveToStorey', label: 'Move to storey', icon: MoveToStoreyIcon, run: () => useUi.setState({ dialog: 'moveToStorey' }) },
-      // ArchiCAD's copy to stories (a tester's wish): the selection onto several storeys at once; COPYSTOREY on the command line.
-      { id: 'modify.copyToStoreys', label: 'Copy to storeys', icon: CopyToStoreysIcon, run: () => useUi.setState({ dialog: 'copyToStoreys' }) },
-      // Archicad's Solid Element Operations on any elements (GitHub #130, decision 1371), when the edition has Studio.
-      ...(hasModule('studio') ? [pulldownTool('modify.solidOps', 'Solid operations', SOLID_OPS_ICON, SOLID_OPS)] : []),
-      // Imported references made Lapin elements, or Studio solids (decision 214).
-      { id: 'modify.convertToNative', label: 'Convert to native', icon: Wand2, shortcut: 'NV', run: () => void convertToNative() },
-    ] },
+    modify: { label: 'Modify', tools: [], small: modifyTools },
     // The group tools in a panel of their own (a tester's wish, forum topic 257); their ids stay the ones the shortcuts and My tools know.
     groups: { label: 'Group', tools: [
       { id: 'modify.group', label: 'Create group', icon: Group, shortcut: 'GP', run: () => void groupSelection() },

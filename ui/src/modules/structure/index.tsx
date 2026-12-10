@@ -158,7 +158,7 @@ const structure: LapinModule = {
   summary: 'Columns with capitals and drop panels, beams, strip and pad foundations, piles and pile caps, ring beams, lintels.',
   tabs: [{
     // Architecture's walls and floors drawn structural (docs/plan-structural-usage.md), when it is in the product.
-    id: 'structure', label: 'Structure', order: 30, include: ['structuralBuild', 'modify', 'groups', 'joins'],
+    id: 'structure', label: 'Structure', order: 30, include: ['structuralBuild', 'groups', 'joins'],
     groups: [
       { label: 'Frame', tools: [column, beam], small: [atGrid] },
       { label: 'Foundation', tools: [strip, pad, padsUnderColumns, pile, pileCap, pilesUnderFootings] },
