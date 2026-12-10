@@ -191,8 +191,8 @@ export function StandardsDialog() {
   const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t.id === standardsTab()) ?? TABS[0]);
   const [group, setGroup] = useState('');
   const [project, setProject] = useState(() => standardsTab() === 'project');
-  const [lines, setLines] = useState(false);
-  const [tables, setTables] = useState(false);
+  const [lines, setLines] = useState(() => standardsTab() === 'lines');
+  const [tables, setTables] = useState(() => standardsTab() === 'tables');
   const [pack, setPack] = useState<PackRead | null>(null);
   const lineTypes = useLineTypes();
   const systems = useSystems();

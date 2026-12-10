@@ -4,9 +4,9 @@ order: 91
 summary: Uniclass, OmniClass, CCI or the office's own codes on elements and types, keynotes, parameters defined once for the whole project, and how they reach IFC and the labels.
 ---
 
-A classification gives each element a code from a system your office or country uses: Uniclass `Ss_25_10`, an OmniClass number, a CCI code, a keynote of your own. **Manage → Classifications…** holds the systems and the project's shared parameters.
+A classification gives each element a code from a system your office or country uses: Uniclass `Ss_25_10`, an OmniClass number, a CCI code, a keynote of your own. **Manage → Project settings… → Classifications…** holds the systems and the project's shared parameters.
 
-![Manage → Classifications](shots/classifications-dialog.webp)
+![Manage → Project settings… → Classifications](shots/classifications-dialog.webp)
 
 > Lapin ships **no classification system**: their licences are yours. You bring a system in from a table you hold, or start your own.
 

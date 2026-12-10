@@ -6,14 +6,14 @@
 import { useUi } from '../../app/store';
 
 /** A tab of the dialog: the project's options, or a list (text styles, dimension styles, grid axes, tags). */
-export type StandardsTab = 'project' | 'text' | 'dim' | 'axis' | 'tag' | 'layer';
+export type StandardsTab = 'project' | 'text' | 'dim' | 'axis' | 'tag' | 'layer' | 'lines' | 'tables';
 let next: StandardsTab | null = null;
 let focus: string | null = null;
 
 /** Opens Drafting standards, on the tab asked for (Project, Text, Dimensions, Grid axes, Tags), with one of its styles picked out. */
 export function openStandards(tab?: StandardsTab, styleId?: string | null): void {
   next = tab ?? null;
-  focus = tab && tab !== 'project' ? styleId ?? null : null;
+  focus = tab && tab !== 'project' && tab !== 'lines' && tab !== 'tables' ? styleId ?? null : null;
   useUi.setState({ dialog: 'standards' });
 }
 

@@ -109,7 +109,7 @@ The cage is drawn like a column's bars: dots and the spiral's ring in a plan's c
 
 ## Rules, and bars from drawn lines
 
-The steels and diameters the tools offer, the default steel, and the mandrel and the hook tails new bars take come from the project's **rule pack** (**Manage → Rules…**; see [Rules](rules.md)): change a diameter there and every picker follows. Nothing is refused for a rule: Lapin proposes and warns.
+The steels and diameters the tools offer, the default steel, and the mandrel and the hook tails new bars take come from the project's **rule pack** (**Manage → Project settings… → Rules…**; see [Rules](rules.md)): change a diameter there and every picker follows. Nothing is refused for a rule: Lapin proposes and warns.
 
 Lines, polylines and circles drawn in a view, or imported from a DXF, can be made bars with **Convert drafting to…** (see [Drafting](drafting.md)): a straight line becomes a straight bar, a polyline a bar of the shape it has (an L, a U or a stirrup is recognised, else a polyline bar), laid in the view like any bar. **Convert layers…** does it for a whole drawing, choosing what each layer becomes.
 

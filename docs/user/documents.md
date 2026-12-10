@@ -124,7 +124,7 @@ A document reads the documents the project received (see [Reference documents](r
 
 ![Save as template: the title, the description and where to keep it](shots/documents-save-template.webp)
 
-**Manage → Document templates…** lists the templates in three groups: **Built-in** (Lapin's), **This project** and **This computer**. For the one chosen:
+**Manage → Project settings… → Document templates…** lists the templates in three groups: **Built-in** (Lapin's), **This project** and **This computer**. For the one chosen:
 
 - **Rename** and **Delete** (a project template's deletion is one undo step; documents made from it keep their text).
 - **Duplicate into the project** or **Duplicate into the library**: a built-in template is changed only through a copy.
@@ -135,7 +135,7 @@ A document reads the documents the project received (see [Reference documents](r
 
 ## Company style
 
-A document, and a template of the project or of the library, has a style of its own: the **Style** tab of the Documents dialog for the document shown, the **Style** part of Manage → Document templates… for a template. Built-in templates keep Lapin's look: duplicate one to give it yours.
+A document, and a template of the project or of the library, has a style of its own: the **Style** tab of the Documents dialog for the document shown, the **Style** part of Manage → Project settings… → Document templates… for a template. Built-in templates keep Lapin's look: duplicate one to give it yours.
 
 - **Font (DOCX, ODT)**: Arial (Lapin's), Calibri, Times New Roman, Georgia, Verdana or Liberation Sans.
 - **PDF font**: Helvetica or Times, the PDF's own fonts; by default the one closest to the font above.

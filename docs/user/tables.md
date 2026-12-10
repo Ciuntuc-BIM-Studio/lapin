@@ -13,7 +13,7 @@ The same dialog opens, already on its table, from where the data belongs:
 - **Import property values…**, next to **Import table…**, and in **Schedules…** at the foot of the dialog.
 - **Import material data…**, next to them, and **Import data…** in **Manage → Materials** ([Materials](materials.md)).
 - **Import loads…** and **Import load cases…** in the **Loads** group of the **Structure** tab, and in the **Loads** dialog ([Loads](loads.md)).
-- **Import items from table…** and **Classify elements from table…** in **Manage → Classifications…**, for the classification system you have chosen there.
+- **Import items from table…** and **Classify elements from table…** in **Manage → Project settings… → Classifications…**, for the classification system you have chosen there.
 
 ## The steps
 
@@ -69,7 +69,7 @@ Fills or changes the data of the project's materials, as their **Data** tab hold
 
 ### Classification items and codes
 
-**Import items from table…** (in **Manage → Classifications…**) brings a system's table: a **Code** and a **Title**, a **Parent code** to build the tree, and the **Classification** system when the file holds several. **Classify elements from table…** puts those codes on elements: an **Element** (GlobalId, mark or name; a type's name too), its **Code**, and the **Classification**. When the column is missing, the system chosen in the dialog is used.
+**Import items from table…** (in **Manage → Project settings… → Classifications…**) brings a system's table: a **Code** and a **Title**, a **Parent code** to build the tree, and the **Classification** system when the file holds several. **Classify elements from table…** puts those codes on elements: an **Element** (GlobalId, mark or name; a type's name too), its **Code**, and the **Classification**. When the column is missing, the system chosen in the dialog is used.
 
 ## When something does not read
 

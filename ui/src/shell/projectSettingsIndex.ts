@@ -8,6 +8,9 @@
 import type { StandardsTab } from '../modules/core/standardsTab';
 import { SCOPE_NOTE } from './settingsScope';
 
+/** The key an entry is told apart by: its tool, else its Drafting standards tab with its name (one tab holds several entries). */
+export const entryKey = (e: ProjectEntry): string => e.tool ?? `standards:${e.standards}:${e.label}`;
+
 export type ProjectGroup = 'Project' | 'Drafting standards' | 'Materials and profiles' | 'Naming and rules' | 'Export and mapping' | 'Disciplines';
 export const PROJECT_GROUPS: ProjectGroup[] = ['Project', 'Drafting standards', 'Materials and profiles', 'Naming and rules', 'Export and mapping', 'Disciplines'];
 
@@ -20,6 +23,8 @@ export interface ProjectEntry {
   label?: string;
   /** Other words it is looked up by (English). */
   keywords?: string;
+  /** A named part of its group (T3 step 6: "Lines and markers" under Drafting standards); shown under its own heading and searched by. */
+  section?: string;
   /** A sentence under it: where a dialog keeps what it sets, when not simply in the project. */
   note?: string;
 }
@@ -30,6 +35,12 @@ export const PROJECT_INDEX: ProjectEntry[] = [
   { group: 'Project', tool: 'manage.location', keywords: 'base point survey point coordinates crs true north map site' },
   { group: 'Project', tool: null, standards: 'project', label: 'Units', keywords: 'rounding area volume decimals metres millimetres imperial scales project language' },
   { group: 'Project', tool: 'drafting.newLevels', keywords: 'levels storeys floors heights' },
+  // Files and documents of the project (T3 step 5): what the Manage ribbon's small groups held that is a setting or a list kept in the project.
+  { group: 'Project', tool: 'manage.links', keywords: 'linked files ifc dxf xref' },
+  { group: 'Project', tool: 'manage.components', keywords: 'catalogue component library' },
+  { group: 'Project', tool: 'manage.versions', keywords: 'history snapshots restore' },
+  { group: 'Project', tool: 'manage.documents', keywords: 'written documents reports templates' },
+  { group: 'Project', tool: 'manage.references', keywords: 'certificates permits studies consultants cde' },
   { group: 'Project', tool: 'phases.manage', keywords: 'existing demolished new construction' },
   { group: 'Project', tool: 'view.sun', keywords: 'shadows date time place' },
   { group: 'Project', tool: 'view.displayQuality', keywords: 'precision curves rendering resolution effects', note: SCOPE_NOTE.quality },
@@ -39,9 +50,16 @@ export const PROJECT_INDEX: ProjectEntry[] = [
   { group: 'Drafting standards', tool: null, standards: 'dim', label: 'Dimensions', keywords: 'arrows extension lines style' },
   { group: 'Drafting standards', tool: null, standards: 'axis', label: 'Grid axes', keywords: 'bubble axis styles line' },
   { group: 'Drafting standards', tool: null, standards: 'tag', label: 'Tags', keywords: 'labels markers leader build-up' },
-  { group: 'Drafting standards', tool: null, standards: 'layer', label: 'Layers', keywords: 'drafting layers pen colour line type' },
+  // Lines and markers (T3 step 6): every place that sets how a line is drawn or what a marker looks like, side by side. The dialogs stay where they were.
+  { group: 'Drafting standards', section: 'Lines and markers', tool: 'manage.objectStyles', keywords: 'pens line weights cut projection hidden line thickness' },
+  { group: 'Drafting standards', section: 'Lines and markers', tool: null, standards: 'layer', label: 'Layers', keywords: 'drafting layers pen colour line type weight' },
+  { group: 'Drafting standards', section: 'Lines and markers', tool: null, standards: 'lines', label: 'Line types', keywords: 'dashes gaps dotted lin linetype' },
+  { group: 'Drafting standards', section: 'Lines and markers', tool: null, standards: 'project', label: 'Line ends', keywords: 'caps round square mitred corners weight', note: 'On the Project tab.' },
+  { group: 'Drafting standards', section: 'Lines and markers', tool: null, standards: 'project', label: 'Frame lines', keywords: 'callout inset outline border', note: 'On the Project tab.' },
+  { group: 'Drafting standards', section: 'Lines and markers', tool: null, standards: 'project', label: 'Marker symbols', keywords: 'section elevation level marker size text height symbol', note: 'On the Project tab.' },
+  { group: 'Drafting standards', section: 'Lines and markers', tool: null, standards: 'tag', label: 'Door and window markers', keywords: 'marker tag shape number', note: 'In Tags, with each tag type.' },
+  { group: 'Drafting standards', section: 'Lines and markers', tool: null, standards: 'axis', label: 'Axis bubbles', keywords: 'grid bubble line marker', note: 'In Grid axes.' },
   { group: 'Drafting standards', tool: 'drafting.dimensionRules', keywords: 'automatic dimensions' },
-  { group: 'Drafting standards', tool: 'manage.objectStyles', keywords: 'pens line weights cut projection hidden line' },
   { group: 'Drafting standards', tool: 'manage.hatchPatterns', keywords: 'hatch fill patterns' },
   { group: 'Drafting standards', tool: 'manage.viewStyles', keywords: 'architectural structural mep discipline' },
   { group: 'Drafting standards', tool: 'manage.viewFilters', keywords: 'visibility filters' },
@@ -87,7 +105,7 @@ export function searchProject(query: string, labelOf: (e: ProjectEntry) => strin
   return entries.filter((e) => {
     const label = labelOf(e);
     if (!label) return false;
-    const hay = fold([label, translate(label), e.group, translate(e.group), e.keywords ?? ''].join(' '));
+    const hay = fold([label, translate(label), e.group, translate(e.group), e.section ?? '', e.section ? translate(e.section) : '', e.keywords ?? ''].join(' '));
     return words.every((w) => hay.includes(w));
   });
 }

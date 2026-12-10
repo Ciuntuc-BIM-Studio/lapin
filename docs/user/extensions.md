@@ -33,8 +33,8 @@ Click **Install**. Lapin downloads the file, checks that its size and SHA-256 ar
 | Hatch patterns | My patterns, offered by **Manage → Materials** |
 | Title blocks | the title blocks on this computer |
 | Price lists | **Construction → Price lists…**, marked indicative: the prices are the author's, check them against your own |
-| Types | the project open when you install it, in one step to undo (**Manage → Type packs…** exports your own) |
-| Symbols | **Manage → Symbols…**, in this computer's library; **Add to this project** in Installed brings them into the project open |
+| Types | the project open when you install it, in one step to undo (**Manage → Project settings… → Type packs…** exports your own) |
+| Symbols | **Manage → Project settings… → Symbols…**, in this computer's library; **Add to this project** in Installed brings them into the project open |
 | Line types, Drafting standards, Bar shapes, Shared parameters, Families (parts) | kept on this computer; **Add to this project** in Installed (and the project browser's **Library → From the libraries**) brings them into the project open through the library's own import: line types into the project's line types, standards into **Drafting standards**, bar shapes into **Bar shapes…** (the edition needs the rebar module), parameters into **Shared parameters**, families into Studio's families (the studio module) |
 | Rule packs | kept on this computer; **Add to this project** adds a rule pack of the project. Marked indicative: the values are the author's, check them against the norm in force |
 | Table and layer mappings | remembered by Lapin, so **Import table…** finds the column mapping by the table's headings and **Convert drafting to…** the converter of each layer; uninstalling puts your earlier choices back |
@@ -57,9 +57,9 @@ A **types** extension brings wall, floor, door, window, column, beam or stair ty
 
 ![A types extension's details: its licence marked non-commercial](shots/extensions-types.webp)
 
-Your own types go into a pack from **Manage → Type packs…**: tick the types, give the pack a name, and **Export types…** saves a `.lapintypes` file. **Import types…** in the same dialog reads one, lets you choose its types and adds them the same way. A pack carries any kind of type with everything it is made of: layers, materials with their colours and hatches, profiles and parameters (IFC property sets with their names, kinds, values and units, instance defaults marked). Before adding them, the dialog lists the pack's materials and types that the project already has under the same name and defined otherwise, with what differs, and you choose for each, as when importing wall types: a material kept, updated from the pack in place, or kept beside as *Name (2)*; a type kept beside (the default), updated in place (its elements follow) or skipped. What was made, reused, updated and skipped is listed afterwards. A failure to read a pack is always shown.
+Your own types go into a pack from **Manage → Project settings… → Type packs…**: tick the types, give the pack a name, and **Export types…** saves a `.lapintypes` file. **Import types…** in the same dialog reads one, lets you choose its types and adds them the same way. A pack carries any kind of type with everything it is made of: layers, materials with their colours and hatches, profiles and parameters (IFC property sets with their names, kinds, values and units, instance defaults marked). Before adding them, the dialog lists the pack's materials and types that the project already has under the same name and defined otherwise, with what differs, and you choose for each, as when importing wall types: a material kept, updated from the pack in place, or kept beside as *Name (2)*; a type kept beside (the default), updated in place (its elements follow) or skipped. What was made, reused, updated and skipped is listed afterwards. A failure to read a pack is always shown.
 
-![Manage → Type packs…: a wall type chosen for export](shots/type-packs-export.webp)
+![Manage → Project settings… → Type packs…: a wall type chosen for export](shots/type-packs-export.webp)
 
 ### Types from another project
 
@@ -107,4 +107,4 @@ Anyone can publish an extension. Export it from Lapin (My furniture → Export, 
 
 **To sell an extension**, set up the product with licence keys at your own Gumroad shop, then fill in **Sold through your own shop** in the store's form (the provider, the product's id, the checkout page, your terms of sale and refunds, and a price to show). You are the seller: the store lists it, keeps its file privately and gives it only to a valid key; it takes no commission ([author terms](https://store.lapinbim.com/legal/author-terms.html), section 5).
 
-A types pack comes from **Manage → Type packs… → Export types…** (or **Save to library** at a type configurator); a symbol, line type, standards, rule pack, bar shapes or parameters file from the **Export** of its own dialog (**Manage → Symbols…**, **Drafting standards**, **Rules…**, **Bar shapes…**, **Shared parameters**; line types as a `.lin`); a price list from **Price lists…**, with the export button of a list on this computer (a `.lapinprices` file, its prices marked indicative).
+A types pack comes from **Manage → Project settings… → Type packs… → Export types…** (or **Save to library** at a type configurator); a symbol, line type, standards, rule pack, bar shapes or parameters file from the **Export** of its own dialog (**Manage → Project settings… → Symbols…**, **Drafting standards**, **Rules…**, **Bar shapes…**, **Shared parameters**; line types as a `.lin`); a price list from **Price lists…**, with the export button of a list on this computer (a `.lapinprices` file, its prices marked indicative).

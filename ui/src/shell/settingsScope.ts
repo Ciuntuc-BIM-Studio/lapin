@@ -48,3 +48,15 @@ export const scopeNote = (dialog: string | null): string | null => {
   const scope = dialog ? DIALOG_SCOPE[dialog] : undefined;
   return scope ? SCOPE_NOTE[scope] : null;
 };
+
+/** The line a dialog says when Manage → Project settings… also lists it (T3 steps 5 and 6): the note at the old place, where its ribbon button may be gone. */
+export const IN_PROJECT_SETTINGS = 'Also listed in Manage → Project settings…';
+
+/** The dialogs Project settings lists, by the id the store's `dialog` holds. */
+export const LISTED_IN_PROJECT_SETTINGS: ReadonlySet<string> = new Set([
+  'standards', 'dxfStandards', 'fieldAliases', 'mapTypes', 'typePacks', 'classLayers', 'cutOrder', 'objectStyles', 'markRules', 'thermalSettings',
+  'rules', 'classifications', 'projectFolder', 'documentTemplates', 'titleBlocks', 'links', 'versions', 'references', 'viewStyles', 'profiles', 'profileLibraries',
+]);
+
+/** The second sentence under the dialog with this id; null when Project settings does not list it. */
+export const projectSettingsNote = (dialog: string | null): string | null => (dialog && LISTED_IN_PROJECT_SETTINGS.has(dialog) ? IN_PROJECT_SETTINGS : null);

@@ -65,7 +65,7 @@ To dimension or write on a placed view, double-click it (or its ✎): the view o
 
 ## Your own title block
 
-**Manage → Title blocks…** lists the title blocks: Lapin's own (**Lapin standard**, the one every sheet had so far, the Romanian **cartuș** and an **ISO 7200** block), this project's, and this computer's library, which every project on this computer offers. Click one to see it with the project's values. **Duplicate into the project** makes an editable copy, **New** an empty one; **Set as project default** gives it to every sheet that does not choose its own, and a sheet chooses its own under **Title block** in its properties.
+**Manage → Project settings… → Title blocks…** lists the title blocks: Lapin's own (**Lapin standard**, the one every sheet had so far, the Romanian **cartuș** and an **ISO 7200** block), this project's, and this computer's library, which every project on this computer offers. Click one to see it with the project's values. **Duplicate into the project** makes an editable copy, **New** an empty one; **Set as project default** gives it to every sheet that does not choose its own, and a sheet chooses its own under **Title block** in its properties.
 
 ![Title blocks: Lapin's, the project's and this computer's, the chosen one with the project's values](shots/title-blocks.webp)
 

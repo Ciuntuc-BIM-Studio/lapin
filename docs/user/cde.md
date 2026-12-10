@@ -6,7 +6,7 @@ summary: Issue sheets and the model as ISO 19650 asks, kept in the project file 
 
 ## The project folder
 
-**Manage → Project folder** sets the folder the project is also issued into: a folder on your computer, a network share, or a SharePoint or OneDrive folder synced to disk. The folder is **optional**: every issue and its files are kept in the project file itself, so a project without a folder issues all the same, in the desktop app and in the browser. Lapin asks for no account and talks to no server: it writes files, and whatever syncs the folder is your office's. The path is kept in the project, so it travels with the file; a folder that is not on this computer is a warning, not an error. Setting a folder needs the desktop app.
+**Manage → Project settings… → Project folder** sets the folder the project is also issued into: a folder on your computer, a network share, or a SharePoint or OneDrive folder synced to disk. The folder is **optional**: every issue and its files are kept in the project file itself, so a project without a folder issues all the same, in the desktop app and in the browser. Lapin asks for no account and talks to no server: it writes files, and whatever syncs the folder is your office's. The path is kept in the project, so it travels with the file; a folder that is not on this computer is a warning, not an error. Setting a folder needs the desktop app.
 
 ![Project folder: the folder, the containers, the naming](shots/project-folder.webp)
 

@@ -65,7 +65,7 @@ Ca să cotezi sau să scrii pe o vedere pusă pe planșă, dai dublu-clic pe ea 
 
 ## Cartușul tău
 
-**Gestionare → Cartușe…** arată cartușele: ale lui Lapin (**Lapin standard**, cel pe care l-au avut toate planșele până acum, **cartușul** românesc și un cartuș **ISO 7200**), ale proiectului și cele din biblioteca acestui calculator, oferite în orice proiect de pe el. Dă clic pe unul ca să-l vezi cu valorile proiectului. **Duplică în proiect** face o copie pe care o poți edita, **Nou** unul gol; **Fă-l implicit pentru proiect** îl dă tuturor planșelor care nu își aleg unul, iar o planșă își alege cartușul la **Cartuș** în proprietățile ei.
+**Gestionare → Setările proiectului… → Cartușe…** arată cartușele: ale lui Lapin (**Lapin standard**, cel pe care l-au avut toate planșele până acum, **cartușul** românesc și un cartuș **ISO 7200**), ale proiectului și cele din biblioteca acestui calculator, oferite în orice proiect de pe el. Dă clic pe unul ca să-l vezi cu valorile proiectului. **Duplică în proiect** face o copie pe care o poți edita, **Nou** unul gol; **Fă-l implicit pentru proiect** îl dă tuturor planșelor care nu își aleg unul, iar o planșă își alege cartușul la **Cartuș** în proprietățile ei.
 
 ![Cartușe: ale lui Lapin, ale proiectului și ale acestui calculator, cel ales cu valorile proiectului](shots/title-blocks.webp)
 

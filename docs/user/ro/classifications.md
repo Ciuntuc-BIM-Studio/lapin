@@ -4,9 +4,9 @@ order: 91
 summary: Uniclass, OmniClass, CCI sau codurile proprii ale biroului pe elemente și tipuri, notele cheie, parametri definiți o dată pentru tot proiectul și cum ajung în IFC și în etichete.
 ---
 
-O clasificare dă fiecărui element un cod dintr-un sistem folosit de biroul sau de țara ta: Uniclass `Ss_25_10`, un număr OmniClass, un cod CCI, o notă cheie proprie. **Gestionare → Clasificări…** ține sistemele și parametrii partajați ai proiectului.
+O clasificare dă fiecărui element un cod dintr-un sistem folosit de biroul sau de țara ta: Uniclass `Ss_25_10`, un număr OmniClass, un cod CCI, o notă cheie proprie. **Gestionare → Setările proiectului… → Clasificări…** ține sistemele și parametrii partajați ai proiectului.
 
-![Gestionare → Clasificări](shots/classifications-dialog.webp)
+![Gestionare → Setările proiectului… → Clasificări](shots/classifications-dialog.webp)
 
 > Lapin **nu livrează niciun sistem de clasificare**: licențele lor sunt ale tale. Aduci un sistem dintr-un tabel pe care îl deții sau începi unul propriu.
 

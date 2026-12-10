@@ -146,7 +146,7 @@ What a level of effort task costs while it lasts (a site manager by the week) go
 
 ![The Gantt coloured by the Sector field, with its legend and a Sector column](shots/planning-gantt-fields.webp)
 
-Offices name properties their own way, and the schedule follows them. Wherever a task, a step or the Gantt asks for a **field**, you pick it from the project's fields: the model's own, a property of an imported IFC, Fragments or BOS file (`Pset_Firma.Etapa`), a quantity, a formula, or one of your office's names (**Manage → Field names…**, see [Schedules](schedules.md)). A file's property and your own parameter work the same way.
+Offices name properties their own way, and the schedule follows them. Wherever a task, a step or the Gantt asks for a **field**, you pick it from the project's fields: the model's own, a property of an imported IFC, Fragments or BOS file (`Pset_Firma.Etapa`), a quantity, a formula, or one of your office's names (**Manage → Project settings… → Field names…**, see [Schedules](schedules.md)). A file's property and your own parameter work the same way.
 
 ### Rules by any field
 

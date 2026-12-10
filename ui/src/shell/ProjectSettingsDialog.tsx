@@ -9,7 +9,7 @@ import { useLang, translate } from '../i18n';
 import { findTool } from '../platform/modules';
 import { openStandards } from '../modules/core/standardsTab';
 import { Dialog } from './Dialog';
-import { PROJECT_GROUPS, searchProject, type ProjectEntry } from './projectSettingsIndex';
+import { PROJECT_GROUPS, entryKey, searchProject, type ProjectEntry } from './projectSettingsIndex';
 
 /** An entry's name: its tool's label, else its own; null when its tool is not in this edition. */
 export function entryLabel(e: ProjectEntry): string | null {
@@ -44,19 +44,24 @@ export function ProjectSettingsDialog() {
       {PROJECT_GROUPS.map((g) => {
         const here = hits.filter((e) => e.group === g);
         if (here.length === 0) return null;
+        const sections = [...new Set(here.map((e) => e.section ?? ''))].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : 0));
+        const row = (e: ProjectEntry) => (
+          <li key={entryKey(e)}>
+            <button type="button" className="ps-entry" data-tool={e.tool ?? undefined} data-standards={e.standards} onClick={() => open(e)}>
+              <span>{entryLabel(e)}</span>
+              {e.note && <span className="muted small">{e.note}</span>}
+            </button>
+          </li>
+        );
         return (
           <section key={g} className="ps-group" data-group={g}>
             <h4>{g}</h4>
-            <ul className="plain-list ps-list">
-              {here.map((e) => (
-                <li key={`${e.tool ?? e.standards}`}>
-                  <button type="button" className="ps-entry" data-tool={e.tool ?? undefined} data-standards={e.standards} onClick={() => open(e)}>
-                    <span>{entryLabel(e)}</span>
-                    {e.note && <span className="muted small">{e.note}</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {sections.map((sec) => (
+              <div key={sec} className={sec ? 'ps-section' : undefined} data-section={sec || undefined}>
+                {sec && <h5 className="muted small">{sec}</h5>}
+                <ul className="plain-list ps-list">{here.filter((e) => (e.section ?? '') === sec).map(row)}</ul>
+              </div>
+            ))}
           </section>
         );
       })}

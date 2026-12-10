@@ -124,7 +124,7 @@ Un document citește documentele primite de proiect (vezi [Documente de referin�
 
 ![Salvează ca șablon: titlul, descrierea și unde se păstrează](shots/documents-save-template.webp)
 
-**Gestionare → Șabloane de documente…** arată șabloanele în trei grupuri: **Încorporate** (ale lui Lapin), **Acest proiect** și **Acest calculator**. Pentru cel ales:
+**Gestionare → Setările proiectului… → Șabloane de documente…** arată șabloanele în trei grupuri: **Încorporate** (ale lui Lapin), **Acest proiect** și **Acest calculator**. Pentru cel ales:
 
 - **Redenumește** și **Șterge** (ștergerea unui șablon al proiectului e un pas de anulare; documentele făcute din el își păstrează textul).
 - **Duplică în proiect** sau **Duplică în bibliotecă**: un șablon încorporat se schimbă doar printr-o copie.
@@ -135,7 +135,7 @@ Un document citește documentele primite de proiect (vezi [Documente de referin�
 
 ## Stilul firmei
 
-Un document, ca și un șablon al proiectului sau al bibliotecii, are stilul lui: tabul **Stil** din dialogul Documente pentru documentul afișat, partea **Stil** din Gestionare → Șabloane de documente… pentru un șablon. Șabloanele încorporate păstrează aspectul lui Lapin: duplică unul ca să-i dai stilul tău.
+Un document, ca și un șablon al proiectului sau al bibliotecii, are stilul lui: tabul **Stil** din dialogul Documente pentru documentul afișat, partea **Stil** din Gestionare → Setările proiectului… → Șabloane de documente… pentru un șablon. Șabloanele încorporate păstrează aspectul lui Lapin: duplică unul ca să-i dai stilul tău.
 
 - **Fontul (DOCX, ODT)**: Arial (al lui Lapin), Calibri, Times New Roman, Georgia, Verdana sau Liberation Sans.
 - **Fontul PDF**: Helvetica sau Times, fonturile proprii ale PDF-ului; implicit cel mai apropiat de fontul de mai sus.

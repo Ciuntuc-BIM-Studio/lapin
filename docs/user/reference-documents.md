@@ -20,7 +20,7 @@ On the left, the **folder tree** with a count on each folder. The two folders at
 
 **New request** makes a document you have asked for and not received yet, with no file. When the file comes, attach it and the document becomes *Received*.
 
-Drag a document (or several, with Ctrl or Cmd held) onto a folder to move it. When the project has a folder (Manage → Project folder), each document's file is also copied into `Reference/` there, in the same folders, and moves with the document.
+Drag a document (or several, with Ctrl or Cmd held) onto a folder to move it. When the project has a folder (Manage → Project settings… → Project folder), each document's file is also copied into `Reference/` there, in the same folders, and moves with the document.
 
 ## The document
 

@@ -4,9 +4,9 @@ order: 53
 summary: Limitele și alegerile de la care pornesc uneltele lui Lapin, păstrate ca date pe care le poți citi și schimba — limitele scărilor, oțelurile, diametrele și cârligele armăturii, pantele minime ale acoperișurilor, clasele șuruburilor; verificate față de proiect, niciodată impuse.
 ---
 
-Uneltele lui Lapin lucrează cu numere: cât poate fi cel mult o contratreaptă, din ce oțeluri se poate face o bară, care e panta minimă a unei învelitori. **Gestionare → Reguli…** arată aceste numere ca tabele, ca să le vezi, să le schimbi după norma țării tale sau obiceiul biroului și să le ții odată cu proiectul.
+Uneltele lui Lapin lucrează cu numere: cât poate fi cel mult o contratreaptă, din ce oțeluri se poate face o bară, care e panta minimă a unei învelitori. **Gestionare → Setările proiectului… → Reguli…** arată aceste numere ca tabele, ca să le vezi, să le schimbi după norma țării tale sau obiceiul biroului și să le ții odată cu proiectul.
 
-![Gestionare → Reguli](shots/rules-dialog.webp)
+![Gestionare → Setările proiectului… → Reguli](shots/rules-dialog.webp)
 
 > Orice valoare din Reguli este **orientativă**. Cele pe care le livrează Lapin sunt scrise de Lapin, nu luate dintr-un indicator de norme; cele pe care le pui tu sunt ale tale. Verifică-le față de norma în vigoare înainte să te bazezi pe ele.
 

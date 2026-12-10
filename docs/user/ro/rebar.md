@@ -109,7 +109,7 @@ Carcasa se desenează ca barele unui stâlp: puncte și inelul spiralei în tăi
 
 ## Reguli și bare din linii desenate
 
-Oțelurile și diametrele pe care le oferă uneltele, oțelul implicit, dornul și cozile ciocurilor pe care le iau barele noi vin din **pachetul de reguli** al proiectului (**Gestionare → Reguli…**; vezi [Reguli](rules.md)): schimbi un diametru acolo și fiecare selector îl urmează. Nimic nu e refuzat din cauza unei reguli: Lapin propune și avertizează.
+Oțelurile și diametrele pe care le oferă uneltele, oțelul implicit, dornul și cozile ciocurilor pe care le iau barele noi vin din **pachetul de reguli** al proiectului (**Gestionare → Setările proiectului… → Reguli…**; vezi [Reguli](rules.md)): schimbi un diametru acolo și fiecare selector îl urmează. Nimic nu e refuzat din cauza unei reguli: Lapin propune și avertizează.
 
 Liniile, poliliniile și cercurile desenate într-o vedere sau aduse dintr-un DXF pot deveni bare cu **Convertește desenul în…** (vezi [Desen](drafting.md)): o linie dreaptă devine o bară dreaptă, o polilinie o bară de forma pe care o are (un L, un U sau un etrier sunt recunoscute, altfel o bară polilinie), așezată în vedere ca orice bară. **Convertește layerele…** o face pentru un desen întreg, alegând în ce se face fiecare layer.
 

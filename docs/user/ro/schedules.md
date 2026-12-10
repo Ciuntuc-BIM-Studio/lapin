@@ -78,7 +78,7 @@ Un extras de uși, ferestre sau buiandrugi își scrie singur cuvintele: numele 
 
 ![Un extras de tâmplărie în română, cu rândul parapetului redenumit din setări](shots/schedule-row-names.webp)
 
-**Numele de câmpuri nu sunt capete de rând.** **Gestionare → Nume de câmpuri…** dă unei proprietăți un nume folosit peste tot în birou (*Faza* pentru `Pset_Firma.Etapa`), pentru formule, etichete, filtre și extrase de câmpuri (vezi [Numele de câmpuri ale biroului](#numele-de-campuri-ale-biroului)). Nu schimbă ce scrie un extras de uși și ferestre pe rândurile lui: pe acelea le redenumești ca mai sus.
+**Numele de câmpuri nu sunt capete de rând.** **Gestionare → Setările proiectului… → Nume de câmpuri…** dă unei proprietăți un nume folosit peste tot în birou (*Faza* pentru `Pset_Firma.Etapa`), pentru formule, etichete, filtre și extrase de câmpuri (vezi [Numele de câmpuri ale biroului](#numele-de-campuri-ale-biroului)). Nu schimbă ce scrie un extras de uși și ferestre pe rândurile lui: pe acelea le redenumești ca mai sus.
 
 ## Grafice
 
@@ -146,7 +146,7 @@ Parametrii publicați ai unei piese Studio puse sunt și ei câmpuri, numite dup
 
 ## Numele de câmpuri ale biroului
 
-Birourile numesc diferit același lucru: *Faza* poate fi `Pset_Firma.Etapa` într-un fișier și `ArchiCADProperties.Faza` în altul. **Gestionare → Nume de câmpuri…** (sau **Nume de câmpuri…** din bara unui extras de câmpuri) ține numele biroului tău: fiecare are un nume, sursele lui în ordine și o descriere. Un nume citește prima sursă pe care o are elementul, deci un extras, o etichetă, o formulă sau un filtru cere **Phase** și primește proprietatea potrivită din orice fișier vine elementul. Un nume care e și o cantitate standard (Length, NetSideArea…) completează acea cantitate pentru elementele importate al căror fișier n-o are, deci o văd antemăsurătoarea și devizul. Numele de câmpuri sunt nume după care ceri o proprietate; nu redenumesc rândurile unui extras de uși sau ferestre (vezi [Numele rândurilor și limba lor](#numele-randurilor-si-limba-lor)).
+Birourile numesc diferit același lucru: *Faza* poate fi `Pset_Firma.Etapa` într-un fișier și `ArchiCADProperties.Faza` în altul. **Gestionare → Setările proiectului… → Nume de câmpuri…** (sau **Nume de câmpuri…** din bara unui extras de câmpuri) ține numele biroului tău: fiecare are un nume, sursele lui în ordine și o descriere. Un nume citește prima sursă pe care o are elementul, deci un extras, o etichetă, o formulă sau un filtru cere **Phase** și primește proprietatea potrivită din orice fișier vine elementul. Un nume care e și o cantitate standard (Length, NetSideArea…) completează acea cantitate pentru elementele importate al căror fișier n-o are, deci o văd antemăsurătoarea și devizul. Numele de câmpuri sunt nume după care ceri o proprietate; nu redenumesc rândurile unui extras de uși sau ferestre (vezi [Numele rândurilor și limba lor](#numele-randurilor-si-limba-lor)).
 
 ![Tabelul numelor de câmpuri](shots/field-names.webp)
 

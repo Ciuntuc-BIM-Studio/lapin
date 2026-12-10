@@ -78,7 +78,7 @@ A door, window or lintel schedule writes its own words: the rows' names (*Name*,
 
 ![A joinery schedule in Romanian, its sill row renamed in its settings](shots/schedule-row-names.webp)
 
-**Field names are not headings.** **Manage → Field names…** gives a property one name your office uses everywhere (*Phase* for `Pset_Firma.Etapa`), for formulas, tags, filters and field schedules (see [Field names of your office](#field-names-of-your-office)). It does not change what a door or window schedule writes on its rows: rename those as above.
+**Field names are not headings.** **Manage → Project settings… → Field names…** gives a property one name your office uses everywhere (*Phase* for `Pset_Firma.Etapa`), for formulas, tags, filters and field schedules (see [Field names of your office](#field-names-of-your-office)). It does not change what a door or window schedule writes on its rows: rename those as above.
 
 ## Charts
 
@@ -146,7 +146,7 @@ The **quantity takeoff** can group by any field as well: in its toolbar, the gro
 
 ## Field names of your office
 
-Offices name the same thing differently: *Phase* may be `Pset_Firma.Etapa` in one file and `ArchiCADProperties.Faza` in another. **Manage → Field names…** (or **Field names…** in a field schedule's toolbar) holds your office's names: each one has a name, its sources in order and a description. A name reads the first source an element has, so a schedule, a tag, a formula or a filter asks for **Phase** and gets the right property whichever file the element comes from. A name that is also a standard quantity (Length, NetSideArea…) fills in that quantity for imported elements whose file has none, so the takeoff and the estimate see it. Field names are names to ask for a property by; they do not rename a door or window schedule's rows (see [Row names and their language](#row-names-and-their-language)).
+Offices name the same thing differently: *Phase* may be `Pset_Firma.Etapa` in one file and `ArchiCADProperties.Faza` in another. **Manage → Project settings… → Field names…** (or **Field names…** in a field schedule's toolbar) holds your office's names: each one has a name, its sources in order and a description. A name reads the first source an element has, so a schedule, a tag, a formula or a filter asks for **Phase** and gets the right property whichever file the element comes from. A name that is also a standard quantity (Length, NetSideArea…) fills in that quantity for imported elements whose file has none, so the takeoff and the estimate see it. Field names are names to ask for a property by; they do not rename a door or window schedule's rows (see [Row names and their language](#row-names-and-their-language)).
 
 ![The field names table](shots/field-names.webp)
 

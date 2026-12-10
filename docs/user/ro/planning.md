@@ -146,7 +146,7 @@ Ce costă o sarcină de nivel de efort cât ține (un șef de șantier pe săpt�
 
 ![Gantt-ul colorat după câmpul Sector, cu legenda și o coloană Sector](shots/planning-gantt-fields.webp)
 
-Birourile își numesc proprietățile în felul lor, iar programul le urmează. Oriunde o sarcină, un pas sau Gantt-ul cer un **câmp**, îl alegi dintre câmpurile proiectului: cele ale modelului, o proprietate dintr-un fișier IFC, Fragments sau BOS importat (`Pset_Firma.Etapa`), o cantitate, o formulă sau unul dintre numele biroului tău (**Gestionare → Nume de câmpuri…**, vezi [Extrase](schedules.md)). O proprietate dintr-un fișier și un parametru al tău lucrează la fel.
+Birourile își numesc proprietățile în felul lor, iar programul le urmează. Oriunde o sarcină, un pas sau Gantt-ul cer un **câmp**, îl alegi dintre câmpurile proiectului: cele ale modelului, o proprietate dintr-un fișier IFC, Fragments sau BOS importat (`Pset_Firma.Etapa`), o cantitate, o formulă sau unul dintre numele biroului tău (**Gestionare → Setările proiectului… → Nume de câmpuri…**, vezi [Extrase](schedules.md)). O proprietate dintr-un fișier și un parametru al tău lucrează la fel.
 
 ### Reguli după orice câmp
 

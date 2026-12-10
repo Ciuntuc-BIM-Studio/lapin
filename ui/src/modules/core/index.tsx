@@ -296,6 +296,27 @@ const railDropdowns: ToolDef[] = [
   pulldownTool('modify.railElement', 'Element', ModifyElementIcon, modifyById(['modify.pin', 'modify.unpin', 'modify.structural', 'modify.notStructural', 'modify.similar', 'modify.moveToStorey', 'modify.copyToStoreys', 'modify.convertToNative'])),
 ];
 
+/**
+ * Settings buttons that went into Manage → Project settings… (T3 step 5, decision 2640): off the ribbon, still tools, so Commands…, a
+ * quick slot, My tools, a shortcut and the guide's scenes keep reaching them by their ids. Project settings lists each one.
+ */
+const movedToProjectSettings: ToolDef[] = [
+        { id: 'manage.dxfProfiles', label: 'DXF export profiles', icon: Layers, run: () => useUi.setState({ dialog: 'dxfStandards' }) },
+        { id: 'manage.cutOrder', label: 'Cut order', icon: Scissors, run: () => useUi.setState({ dialog: 'cutOrder' }) },
+        { id: 'manage.classLayers', label: 'Layers by IFC class', icon: Layers, run: () => useUi.setState({ dialog: 'classLayers' }) },
+        { id: 'manage.fieldAliases', label: 'Field names', icon: Braces, run: () => useUi.setState({ dialog: 'fieldAliases' }) },
+        { id: 'manage.markRules', label: 'Mark rules', icon: Tags, run: () => useUi.setState({ dialog: 'markRules' }) },
+        { id: 'manage.thermalSettings', label: 'Thermal settings', icon: Gauge, run: () => useUi.setState({ dialog: 'thermalSettings' }) },
+        { id: 'manage.mapTypes', label: 'Map imported types', icon: ArrowRightLeft, run: () => useUi.setState({ dialog: 'mapTypes' }) },
+        { id: 'manage.typePacks', label: 'Type packs', icon: PackageOpen, run: () => useUi.setState({ dialog: 'typePacks' }) },
+        { id: 'manage.documentTemplates', label: 'Document templates…', icon: FileStack, run: () => useUi.setState({ dialog: 'documentTemplates' }) },
+        { id: 'manage.titleBlocks', label: 'Title blocks…', icon: PanelBottomClose, run: () => useUi.setState({ dialog: 'titleBlocks' }) },
+        { id: 'manage.symbols', label: 'Symbols…', icon: Shapes, run: () => openPlaceCatalog('symbols') },
+        { id: 'manage.rules', label: 'Rules…', icon: Scale, run: () => useUi.setState({ dialog: 'rules' }) },
+        { id: 'manage.classifications', label: 'Classifications…', icon: Tags, run: () => useUi.setState({ dialog: 'classifications' }) },
+        { id: 'manage.projectFolder', label: 'Project folder', icon: FolderOpen, run: () => useUi.setState({ dialog: 'projectFolder' }) },
+];
+
 const core: LapinModule = {
   id: 'core',
   name: 'Core',
@@ -303,7 +324,7 @@ const core: LapinModule = {
   // The modify tools have no tab of their own: the modelling tabs include them (Architecture, Structure).
   // The old Clash check… button, when Clash detection is the one window.
   // Calibrate scale (G2 of docs/plan-gaussian-splats.md): started from a cloud's row or the 3D view's menu, not from the ribbon.
-  legacyTools: [manageTempDimensionsAlias, ...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
+  legacyTools: [manageTempDimensionsAlias, ...movedToProjectSettings, ...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
   sharedGroups: {
     // The corners of walls, beams and strip footings (S13): the tab's own Joins group (a wall's Join, the new-corner style) goes with it.
     joins: { label: 'Joins', tools: [joinTool('Mitre', 'core.mitre', Slash, { style: 'mitre' }), joinTool('Butt', 'core.butt', CornerDownRight, { style: 'butt' }), joinTool('Swap', 'core.swap', ArrowLeftRight, { swap: true })] },
@@ -329,13 +350,10 @@ const core: LapinModule = {
         materialsMenuTool,
         allTypesTool,
         { id: 'manage.standards', label: 'Drafting standards', icon: Hash, run: () => useUi.setState({ dialog: 'standards' }) },
-        { id: 'manage.dxfProfiles', label: 'DXF export profiles', icon: Layers, run: () => useUi.setState({ dialog: 'dxfStandards' }) },
         { id: 'manage.hatchPatterns', label: 'Hatch patterns', icon: Grid3x3, run: () => useUi.setState({ dialog: 'hatchPatterns' }) },
         { id: 'manage.objectStyles', label: 'Object styles', icon: PenTool, run: () => useUi.setState({ dialog: 'objectStyles' }) },
         { id: 'manage.location', label: 'Location', icon: MapPin, run: () => useUi.setState({ dialog: 'location' }) },
-        { id: 'manage.cutOrder', label: 'Cut order', icon: Scissors, run: () => useUi.setState({ dialog: 'cutOrder' }) },
         // Layers named by IFC class, the mapping the office's (decision 1400; in-app idea #232).
-        { id: 'manage.classLayers', label: 'Layers by IFC class', icon: Layers, run: () => useUi.setState({ dialog: 'classLayers' }) },
         { id: 'manage.viewStyles', label: 'View styles', icon: SlidersHorizontal, run: () => useUi.setState({ dialog: 'viewStyles' }) },
         { id: 'manage.viewFilters', label: 'View filters', icon: Filter, run: () => openVisibility('filters') },
         // The project's 2D profiles: what wall sweeps, reveals and strip footings are swept with (decision 297).
@@ -350,30 +368,20 @@ const core: LapinModule = {
         { id: 'manage.versions', label: 'Versions', icon: History, run: () => useUi.setState({ dialog: 'versions' }) },
         // The types imports made replaced by the project's own, the choice remembered (docs/spec-ifc.md, Î9).
         // The names the office gives to fields, read by schedules, tags and formulas (docs/plan-user-extensibility.md §11.4).
-        { id: 'manage.fieldAliases', label: 'Field names', icon: Braces, run: () => useUi.setState({ dialog: 'fieldAliases' }) },
         // The marks the user builds per category: prefix, pattern of live text, suffix, numbers (decision 737).
-        { id: 'manage.markRules', label: 'Mark rules', icon: Tags, run: () => useUi.setState({ dialog: 'markRules' }) },
-        { id: 'manage.thermalSettings', label: 'Thermal settings', icon: Gauge, run: () => useUi.setState({ dialog: 'thermalSettings' }) },
-        { id: 'manage.mapTypes', label: 'Map imported types', icon: ArrowRightLeft, run: () => useUi.setState({ dialog: 'mapTypes' }) },
         // Types of any kind out of the project as a .lapintypes (a types extension's file) and into it from one (docs/plan-extensions.md, §9.3).
-        { id: 'manage.typePacks', label: 'Type packs', icon: PackageOpen, run: () => useUi.setState({ dialog: 'typePacks' }) },
       ] },
       // The written documents (docs/plan-documents.md): the project's information they read, and the documents from templates.
       { label: 'Documents', tools: [
         { id: 'manage.projectInfo', label: 'Project information…', icon: Info, run: () => useUi.setState({ dialog: 'projectInfo' }) },
         { id: 'manage.documents', label: 'Documents…', icon: FileText, run: () => openDocuments() },
         // The templates by where they are kept (Lapin's, the project's, this computer's), their company style (stage 4).
-        { id: 'manage.documentTemplates', label: 'Document templates…', icon: FileStack, run: () => useUi.setState({ dialog: 'documentTemplates' }) },
         // The sheets' title blocks: Lapin's, the project's and this computer's, drawn in the designer with live fields (decision 340).
-        { id: 'manage.titleBlocks', label: 'Title blocks…', icon: PanelBottomClose, run: () => useUi.setState({ dialog: 'titleBlocks' }) },
         // The symbols: Lapin's, the project's and this computer's, drawn in the symbol editor, placed on views (docs/plan-user-extensibility.md §3).
-        { id: 'manage.symbols', label: 'Symbols…', icon: Shapes, run: () => openPlaceCatalog('symbols') },
         // Everything that can be placed, from every module, with one search (S15).
         { id: 'manage.placeCatalog', label: 'Place from catalogue…', icon: LayoutGrid, run: () => openPlaceCatalog() },
         // The norms the configurators read as data: stair limits, reinforcement steels and diameters, the roofs' least pitches (§5.4); every value indicative.
-        { id: 'manage.rules', label: 'Rules…', icon: Scale, run: () => useUi.setState({ dialog: 'rules' }) },
         // Classification systems the user brings (Uniclass, OmniClass, CCI, the office's), keynotes and shared parameters (§7.3).
-        { id: 'manage.classifications', label: 'Classifications…', icon: Tags, run: () => useUi.setState({ dialog: 'classifications' }) },
         // Any table (loads, load cases, property values) read from a CSV or Excel file or pasted cells, its columns mapped, previewed and imported in one step (§7.1).
         { id: 'manage.importTable', label: 'Import table…', icon: Table2, run: () => openImportTable() },
         { id: 'manage.importProperties', label: 'Import property values…', icon: Table2, run: () => openImportTable('core.properties', 'Import property values') },
@@ -382,7 +390,6 @@ const core: LapinModule = {
       ] },
       // The project folder as a CDE (docs/plan-cde.md): the folder and its naming, the pre-issue checks, the issue.
       { label: 'Issue', tools: [
-        { id: 'manage.projectFolder', label: 'Project folder', icon: FolderOpen, run: () => useUi.setState({ dialog: 'projectFolder' }) },
         // The documents the project receives (certificates, permits, studies, consultants' models), with their folders and validity (docs/plan-cde-references.md).
         { id: 'manage.references', label: 'Reference documents…', icon: FileCheck2, run: () => useUi.setState({ dialog: 'references' }) },
         { id: 'manage.check', label: 'Check', icon: ClipboardCheck, run: () => useUi.setState({ dialog: 'cdeCheck' }) },

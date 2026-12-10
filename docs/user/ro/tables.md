@@ -13,7 +13,7 @@ Același dialog se deschide, deja pe tabelul lui, de unde aparțin datele:
 - **Importă valori de proprietăți…**, lângă **Importă tabel…**, și în **Extrase…**, la baza dialogului.
 - **Importă datele materialelor…**, lângă ele, și **Importă date…** în **Gestionare → Materiale** ([Materiale](materials.md)).
 - **Importă încărcări…** și **Importă cazuri de încărcare…** în grupul **Încărcări** din tabul **Structură** și în dialogul **Încărcări** ([Încărcări](loads.md)).
-- **Importă elemente dintr-un tabel…** și **Clasifică elementele dintr-un tabel…** în **Gestionare → Clasificări…**, pentru sistemul de clasificare ales acolo.
+- **Importă elemente dintr-un tabel…** și **Clasifică elementele dintr-un tabel…** în **Gestionare → Setările proiectului… → Clasificări…**, pentru sistemul de clasificare ales acolo.
 
 ## Pașii
 
@@ -69,7 +69,7 @@ Completează sau schimbă datele materialelor proiectului, așa cum le ține tab
 
 ### Elemente și coduri de clasificare
 
-**Importă elemente dintr-un tabel…** (din **Gestionare → Clasificări…**) aduce tabelul unui sistem: un **Cod** și un **Titlu**, un **Parent code** ca să se facă arborele și **Clasificare**, sistemul, când fișierul le ține pe mai multe. **Clasifică elementele dintr-un tabel…** pune acele coduri pe elemente: un **Element** (GlobalId, marcă sau nume; și numele unui tip), **Cod**-ul lui și **Clasificare**. Când coloana lipsește, se folosește sistemul ales în dialog.
+**Importă elemente dintr-un tabel…** (din **Gestionare → Setările proiectului… → Clasificări…**) aduce tabelul unui sistem: un **Cod** și un **Titlu**, un **Parent code** ca să se facă arborele și **Clasificare**, sistemul, când fișierul le ține pe mai multe. **Clasifică elementele dintr-un tabel…** pune acele coduri pe elemente: un **Element** (GlobalId, marcă sau nume; și numele unui tip), **Cod**-ul lui și **Clasificare**. Când coloana lipsește, se folosește sistemul ales în dialog.
 
 ## Când ceva nu se citește
 

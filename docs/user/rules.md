@@ -4,9 +4,9 @@ order: 53
 summary: The limits and choices Lapin's tools propose from, kept as data you can read and change — stair limits, reinforcement steels, diameters and hooks, roofs' least pitches, bolt grades, load factors and imposed loads; a pack for your country; checked against the project, never forced on it.
 ---
 
-Lapin's tools work from numbers: the most a riser may be, the steels a bar can be made of, the least pitch of a roof covering. **Manage → Rules…** shows those numbers as tables, so you can see them, change them to your country's norm or your office's habit, and keep them with the project.
+Lapin's tools work from numbers: the most a riser may be, the steels a bar can be made of, the least pitch of a roof covering. **Manage → Project settings… → Rules…** shows those numbers as tables, so you can see them, change them to your country's norm or your office's habit, and keep them with the project.
 
-![Manage → Rules](shots/rules-dialog.webp)
+![Manage → Project settings… → Rules](shots/rules-dialog.webp)
 
 > Every value in Rules is **indicative**. The ones Lapin ships are written by Lapin, not taken from a norm book; the ones you set are yours. Check them against the norm in force before you rely on them.
 
