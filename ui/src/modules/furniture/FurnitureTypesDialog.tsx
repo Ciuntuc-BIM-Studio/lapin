@@ -175,7 +175,7 @@ export function FurnitureTypesDialog() {
       <button type="button" className="btn small" data-action="furniture-my-library" title="Your own furniture types, for every project" onClick={() => useUi.setState({ dialog: 'furnitureLibrary' })}><Library size={13} /> My furniture…</button>
     </div>
   );
-  const typeList = (<>
+  const typeList = (empty: boolean) => (<>
     {groups.map((g) => {
       const of = types.filter((t) => kinds.find((k) => k.key === kindOf(t))?.group === g).sort((a, b) => a.name.localeCompare(b.name));
       if (!of.length) return null;
@@ -194,7 +194,7 @@ export function FurnitureTypesDialog() {
         </div>
       );
     })}
-    {!types.length && <p className="muted small">No furniture types yet: make one, or place a piece and its kind's first type is made.</p>}
+    {empty && !types.length && <p className="muted small">No furniture types yet: make one, or place a piece and its kind's first type is made.</p>}
   </>);
 
   // One list of fields serves both arrangements: the old one writes them as a definition list, the frame puts each in its group.
@@ -279,14 +279,14 @@ export function FurnitureTypesDialog() {
         if (!mine.length) return null;
         return (
           <FrameGroup key={g.id} id={`furnitureTypes.${g.id}`} title={g.title} summary={sum[g.id]} defaultCollapsed={g.collapsed}>
-            {mine.map((r) => <FrameRow key={r.key} label={r.label} title={r.title}>{r.node}</FrameRow>)}
+            {mine.map((r) => <div key={r.key} style={{ display: 'contents' }} {...r.wrap}><FrameRow label={r.label} title={r.title}>{r.node}</FrameRow></div>)}
           </FrameGroup>
         );
       })}
     </>) }));
     return (
       <DialogFrame id="furnitureTypes" title="Furniture types" onClose={() => useUi.setState({ dialog: null })}
-        rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => <div data-i18n-ctx="furniture">{newControls}{typeList}</div>}
+        rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => <div data-i18n-ctx="furniture">{newControls}{typeList(false)}</div>}
         centre={type && kind ? (
           <div data-i18n-ctx="furniture" data-testid="furniture-type-edit">
             <div className="dframe-head-fields"><p className="eyebrow">{kind.label}</p></div>
@@ -294,7 +294,7 @@ export function FurnitureTypesDialog() {
             <datalist id="furniture-materials">{materials.map((m) => <option key={m} value={m} />)}</datalist>
             {note}
           </div>
-        ) : <p className="muted small">No furniture types yet: make one, or place a piece and its kind's first type is made.</p>}
+        ) : <p className="muted small dframe-empty">No furniture types yet: make one, or place a piece and its kind's first type is made.</p>}
         preview={type && kind ? <FurniturePreview kind={kind.key} spec={spec} /> : undefined}
         footer={<ActionBar status={error}>{actions}</ActionBar>} />
     );
@@ -310,7 +310,7 @@ export function FurnitureTypesDialog() {
         <div className="dialog-body split">
           <div>
             {newControls}
-            {typeList}
+            {typeList(true)}
           </div>
           {type && kind ? (
             <div className="type-edit furniture-edit" data-testid="furniture-type-edit">

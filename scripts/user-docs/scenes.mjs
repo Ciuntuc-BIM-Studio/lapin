@@ -1759,6 +1759,7 @@ export const scenes = [
       await t.ui({ wallTypeId: type });
       await t.tool('architecture.wallTypes');
       await t.wait(600);
+      await t.openLayers();
       const down = t.page.locator('.dialog [data-testid=layer-extend-down]');
       t.expect(await down.count() === 3, `every layer offers to go down into the floor (${await down.count()})`);
       await down.nth(1).check();
@@ -1795,6 +1796,7 @@ export const scenes = [
       await t.tool('architecture.wallTypes');
       await t.wait(700);
       const dialog = t.page.locator('.dialog');
+      await t.openLayers();
       const toggles = dialog.locator('[data-testid=layer-pens-toggle]');
       t.expect(await toggles.count() === 3, `every layer has its pens by scale (${await toggles.count()})`);
       const commit = async (field, value) => { await field.fill(value); await field.press('Enter'); await t.wait(250); };
@@ -1812,7 +1814,7 @@ export const scenes = [
       t.expect(await core.locator('[data-testid=layer-pen-from]').inputValue() === '100', 'a new range starts at the next standard scale (1:100)');
       await commit(core.locator('[data-testid=layer-pen-step] [data-field=separatorLine-weight]'), '0.35');
       await core.scrollIntoViewIfNeeded();
-      await t.shot('wall-layer-pens', { of: '.dialog table.layer-edit', pad: 4 });
+      await t.shot('wall-layer-pens', { of: '.dialog table.layer-edit, .dialog .dframe-stack', pad: 4 });
       await dialog.getByRole('button', { name: 'Save type' }).click();
       await t.wait(1200);
       await t.ui({ dialog: null });
@@ -2848,7 +2850,7 @@ export const scenes = [
       await t.tool('architecture.joineryTypes');
       await page.waitForSelector('.dialog [data-testid=pane-editor]', { timeout: 15000 });
       await d.locator('[data-action=new-balcony-door-window]').click();
-      await d.locator('[data-testid=glass-fields]').waitFor({ timeout: 15000 });
+      await d.locator('[data-testid=glass-fields]').waitFor({ state: 'attached', timeout: 15000 });
       await t.wait(800);
       t.expect(await d.locator('select[data-field=pane-operation] optgroup').count() >= 2, 'the Opens list has door leaves and window sashes');
       t.expect(await d.locator('input[data-field=glazing]').inputValue() === '4-16-4', 'the preset is glazed 4-16-4');
@@ -6716,7 +6718,7 @@ export const scenes = [
       await t.wait(800);
       await t.shot('entrance-steps-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
       await t.tool('architecture.stairTypes');
-      t.expect(await t.page.locator('[aria-label="Stair types"]').count() > 0, 'the Stair types dialog opens');
+      t.expect(await t.page.locator('[aria-label="Stair types"], [aria-label="Stair and ramp types"]').count() > 0, 'the Stair types dialog opens');
       await t.page.locator('.dialog .type-list').getByText('Entrance steps', { exact: false }).first().click();
       await t.wait(1500);
       await t.shot('stair-types', { of: '.dialog', pad: 0 });
@@ -6922,7 +6924,7 @@ export const scenes = [
       await dialog.locator('input[data-field=symbols-numbers-above-cut]').uncheck();
       await t.wait(1200);
       await t.shot('stair-numbers-under-cut-type', { of: '.dialog', pad: 0 });
-      await dialog.locator('.stair-tabs .tab').nth(2).click();
+      await dialog.locator('.stair-tabs .tab, .dframe-tablist[aria-label=Settings] .dframe-tab').nth(2).click();
       await t.wait(300);
       await dialog.locator('input[data-field=stair-top-tread]').check();
       await t.wait(1500);
@@ -6955,7 +6957,7 @@ export const scenes = [
       const dialog = t.page.locator('.dialog');
       await dialog.locator('.type-list').getByText('Concrete stair', { exact: false }).first().click();
       await t.wait(800);
-      await dialog.locator('.stair-tabs .tab').nth(2).click();
+      await dialog.locator('.stair-tabs .tab, .dframe-tablist[aria-label=Settings] .dframe-tab').nth(2).click();
       await t.wait(300);
       await dialog.locator('input[data-field=stair-nosing-on-finish]').check();
       await commit(dialog.locator('label[data-field=stair-riser-thickness] input'), await length(0.015));
@@ -7039,7 +7041,7 @@ export const scenes = [
       await t.wait(600);
       // Report #143: the type says how a plan draws the stair over its cut plane, and its break line.
       await t.tool('architecture.stairTypes');
-      const types = t.page.locator('[aria-label="Stair types"]');
+      const types = t.page.locator('[aria-label="Stair types"], [aria-label="Stair and ramp types"]');
       t.expect(await types.locator('select[data-field=symbols-above-cut]').count() > 0, 'the type chooses how the plan draws the stair over its cut');
       t.expect(await types.locator('select[data-field=symbols-break]').count() > 0, 'the type chooses its break line');
       await t.ui({ dialog: null });
@@ -13775,11 +13777,12 @@ export const scenes = [
       await t.ui({ wallTypeId: frame.id });
       await t.tool('architecture.wallTypes');
       await t.wait(800);
+      await t.openLayers();
       const studs = t.page.locator('.dialog [data-testid=layer-bridge]');
       t.expect(await studs.count() === 1, 'Wall types shows the studs under the wool');
       t.expect(/7\.5/.test((await studs.locator('[data-testid=layer-bridge-share]').textContent()) ?? ''), 'the fraction is derived from width and spacing: 45 / 600 = 7.5 %');
       await studs.scrollIntoViewIfNeeded();
-      await t.shot('layer-studs', { of: '.dialog .layer-edit', pad: 4 });
+      await t.shot('layer-studs', { of: '.dialog .layer-edit, .dialog .dframe-stack', pad: 4 });
       await t.page.locator('.dialog button[title="Close"]').first().click();
       await t.wait(300);
     },
@@ -14743,7 +14746,7 @@ export const scenes = [
       await t.fit();
       await t.tool('architecture.joineryTypes');
       await t.wait(900);
-      const dialog = t.page.locator('.dialog.wide').first();
+      const dialog = t.page.locator('.dialog.wide, .dialog.dframe').first();
       const windowType = (await t.nodes()).find((n) => n.type === 'IfcWindowType');
       await t.page.locator('.dialog .type-list .tree-item').filter({ hasText: windowType.name }).first().click();
       await t.wait(700);
@@ -14756,7 +14759,7 @@ export const scenes = [
       await t.wait(900);
       const window = (await t.nodes()).find((n) => n.id === windowType.id);
       t.expect(window && window.props.spec.position.from === 'exterior' && Math.abs(window.props.spec.position.distance - 0.05) < 1e-6, 'the type keeps its position: 50 mm from the exterior finish');
-      await t.shot('joinery-position', { of: '.dialog.wide', pad: 0 });
+      await t.shot('joinery-position', { of: '.dialog.wide, .dialog.dframe', pad: 0 });
       // The Data box: free text, never a list.
       await t.page.locator('[data-testid=joinery-data]').click();
       await t.page.waitForSelector('[data-testid=joinery-data-form]', { timeout: 10000 });
@@ -20965,7 +20968,7 @@ export const scenes = [
         await close();
         await opens('interior', /My furniture/, '[data-dialog=placeCatalog] [data-place-source=furniture]');
         await close();
-        await opens('interior', /Furniture types/, '[data-dialog=furniture-types]');
+        await opens('interior', /Furniture types/, '[data-dialog=furniture-types], [data-dialog=furnitureTypes]');
         await t.page.locator('.dialog [data-furniture-type]').filter({ hasText: 'Oak sideboard' }).first().click();
         await t.wait(800);
         for (const lang of ['en', 'de', 'pl', 'ro', 'fr']) {
@@ -20974,7 +20977,7 @@ export const scenes = [
             await t.page.evaluate(async (l) => (await import('/src/i18n/index.ts')).setLang(l), lang);
             await t.wait(300);
             const bad = await t.page.evaluate(() => {
-              const dlg = document.querySelector('.dialog[data-dialog=furniture-types]');
+              const dlg = document.querySelector('.dialog[data-dialog=furniture-types], [data-dialog=furnitureTypes] .dialog');
               const out = [];
               for (const head of dlg.querySelectorAll('.furniture-new, .furniture-edit-head')) {
                 const kids = [...head.children].filter((e) => e.getBoundingClientRect().width > 0);

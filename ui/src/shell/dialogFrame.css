@@ -92,3 +92,12 @@
 .dframe-fb-preview { position: sticky; bottom: 0; margin-top: auto; padding: 6px 0 0; display: grid; place-items: center; background: var(--raised); border-top: 1px solid var(--rule); }
 .dframe-material-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; }
 .dframe-fb select { width: 100%; }
+/* The project browser's tree items carry a 44 px indent for its tree; a list of types in the frame's browser starts at the edge. */
+.dframe-browser .tree-item { padding: 3px 6px; }
+.dframe-browser .type-list .tree-item { min-width: 0; }
+.dframe-browser .type-list .tree-item > :not(.icon) { min-width: 0; }
+/* The new-type controls (a kind, a layout, New type, Import…) stack in the narrow browser, not run out of it. */
+.dframe-browser .furniture-new { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+.dframe-browser .furniture-new > :is(select, .btn) { width: 100%; min-width: 0; justify-content: flex-start; }
+.dframe-browser .furniture-new + .eyebrow, .dframe-browser .eyebrow { margin-top: 10px; }
+.dframe-centre > .dframe-empty, .dframe-centre [data-testid="furniture-type-edit"] > .muted { padding: 8px 10px; }

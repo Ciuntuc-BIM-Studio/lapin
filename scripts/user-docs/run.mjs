@@ -211,10 +211,12 @@ async function takePictures() {
         page.on('pageerror', (e) => errors.push(e.message));
         page.on('dialog', (d) => void d.accept());
         // Exports and saves ask for a file name first (decision 509): no native picker here, and the Save as box (in any language: its input holds a name with an extension) answered with OK, so the download follows.
-        await page.addInitScript(() => {
+        await page.addInitScript((frameOn) => {
           // The guide's pictures show the classic interface: Comfortable and the Flow extras off (Flow is the default), unless a scene switches them.
           // The first start's interface style (issue #112) is not offered: a scene that shows it opens it itself.
           try { if (!localStorage.getItem('lapin.prefs')) localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true, styleAsked: true })); } catch { /* kept */ }
+          // LAPIN_DIALOG_FRAME=1: the guide's run with the new dialog frame preference on (docs/plan-ui-consolidation.md, T2), to see which scenes still find what they drive.
+          if (frameOn) try { localStorage.setItem('lapin.dialogFrame', JSON.stringify({ newFrame: true, dialogs: {} })); } catch { /* kept */ }
           try { if (!localStorage.getItem('lapin.interface')) localStorage.setItem('lapin.interface', JSON.stringify({ preset: 'comfortable', parts: { ribbon: 'large', quickTools: 'docked', rightRail: 'shown', commandLine: 'own', hud: 'over', prompt: 'banner', keyPlan: 'shown', panels: 'docked', rows: 'normal', keyTips: 'alt' }, chosen: true, workspace: 'all', mine: null, hiddenTabs: [], rev: 2 })); } catch { /* kept */ }
           try { Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true, writable: true }); } catch { /* kept */ }
           setInterval(() => {
@@ -222,7 +224,7 @@ async function takePictures() {
             const input = box?.querySelector('input[type=text], input:not([type])');
             if (input && /\.[A-Za-z0-9]{2,6}$/.test(input.value)) box.querySelector('.btn.primary')?.click();
           }, 150);
-        });
+        }, process.env.LAPIN_DIALOG_FRAME === '1');
         // Reports a scene might open never leave the machine.
         await page.route('**/api/feedback**', (r) => r.abort());
         try {
@@ -273,6 +275,7 @@ async function takePictures() {
  * language, the interface turns to it for each picture and back after.
  */
 function tools(page, url, folder, lang) {
+  revealInFrames(page);
   const taken = [];
   /** Every file it writes (pictures and data), for the incremental runs. */
   const files = [];
@@ -335,6 +338,12 @@ function tools(page, url, folder, lang) {
       return s.id;
     },
     wait: (ms) => page.waitForTimeout(ms),
+    /** The new dialog frame's layer rows keep a layer's other fields behind an arrow: opens every one (the old arrangement shows them already). */
+    async openLayers() {
+      const closed = page.locator('.dialog [data-action=layer-more][aria-expanded=false]');
+      for (let i = 0; i < 40 && await closed.count() > 0; i++) await closed.first().click();
+      await t.wait(150);
+    },
     /** Types keys as a user does (a tool's letters, Enter, Escape). */
     async keys(...keys) { for (const k of keys) await page.keyboard.press(k); await t.wait(150); },
     /** Clicks the button with this name (its text or its title). */
@@ -445,4 +454,33 @@ function tools(page, url, folder, lang) {
     files.push(`${name}.webp`);
   }
   return t;
+}
+
+/**
+ * A scene drives a field the way a user does: in the new dialog frame (docs/plan-ui-consolidation.md, T2) that means opening the tab and
+ * the group the field is in first. So an action on a locator (fill, check, select, click, hover…) whose element sits in a hidden tab panel
+ * or a collapsed group of a frame first opens them, as a click would. Outside a frame nothing happens (the element is not in one).
+ */
+function revealInFrames(page) {
+  const proto = Object.getPrototypeOf(page.locator('body'));
+  if (proto.__framesRevealed) return;
+  proto.__framesRevealed = true;
+  const reveal = async (loc) => {
+    for (let i = 0; i < 6; i++) {
+      const opened = await loc.first().evaluate((el) => {
+        const panel = el.closest('.dframe-panel[hidden]');
+        if (panel) { document.getElementById(panel.getAttribute('aria-labelledby') ?? '')?.click(); return true; }
+        const group = el.closest('.dframe-group[data-collapsed="true"]');
+        if (group) { group.querySelector('.dframe-group-toggle')?.click(); return true; }
+        return false;
+      }, null, { timeout: 500 }).catch(() => false);
+      if (!opened) return;
+      await new Promise((r) => setTimeout(r, 120));
+    }
+  };
+  for (const name of ['fill', 'check', 'uncheck', 'setChecked', 'selectOption', 'click', 'dblclick', 'hover', 'press', 'pressSequentially', 'scrollIntoViewIfNeeded', 'dragTo', 'blur', 'focus', 'selectText']) {
+    const original = proto[name];
+    if (typeof original !== 'function') continue;
+    proto[name] = async function revealed(...a) { await reveal(this); return original.apply(this, a); };
+  }
 }
