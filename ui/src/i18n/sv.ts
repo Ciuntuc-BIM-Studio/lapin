@@ -17503,6 +17503,7 @@ export const SV: Record<string, string> = {
   "Subscript (Ctrl/⌘+=)": "Nedsänkt (Ctrl/⌘+=)",
   "Superscript (Ctrl/⌘+Shift+=)": "Upphöjd (Ctrl/⌘+Skift+=)",
   "Clear formatting: back to the text style": "Rensa formatering: tillbaka till textstilen",
+  'A rail at the window’s left edge': 'Ett fält vid fönstrets vänstra kant', 'A rail at the window’s right edge': 'Ett fält vid fönstrets högra kant', 'General tools': 'Allmänna verktyg', 'More tools': 'Fler verktyg', 'Reset the general tools': 'Återställ de allmänna verktygen', 'Hide this rail': 'Dölj det här fältet', 'Add a slot': 'Lägg till en plats', 'The quick tools of the workspace': 'Arbetsytans snabbverktyg', 'The keys 1–9 start the first nine; the rail at the window’s left edge lists as many as you fill, as many as fit its height. Drag a tool from the ribbon onto a slot, or one slot onto another to swap them; right-click a slot for its menu.': 'Tangenterna 1–9 startar de nio första; fältet vid fönstrets vänstra kant visar så många du fyller i, så många som ryms i dess höjd. Dra ett verktyg från menyfliken till en plats, eller en plats till en annan för att byta plats på dem; högerklicka på en plats för dess meny.', 'The rail at the window’s right edge, the same for every workspace: the tools every ribbon tab repeats (Move, Copy, Rotate, Array…).': 'Fältet vid fönstrets högra kant, detsamma för varje arbetsyta: verktygen som varje flik i menyfliken upprepar (Flytta, Kopiera, Rotera, Matris…).',
 };
 
 /** Phrases with a number or a name in them. */

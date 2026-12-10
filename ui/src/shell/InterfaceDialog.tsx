@@ -28,7 +28,8 @@ const PRESET_LABELS: Record<InterfacePreset, { label: string; note: string }> = 
 
 const PARTS: { key: keyof InterfaceParts; label: string; choices: Record<string, string> }[] = [
   { key: 'ribbon', label: 'Ribbon', choices: { large: 'Large with names', icons: 'Icons only', dropdown: 'Opens from its tab' } },
-  { key: 'quickTools', label: 'Quick tools', choices: { floating: 'Floating at the bottom', docked: 'Docked on the left edge', off: 'Off (the number keys still work)' } },
+  { key: 'quickTools', label: 'Quick tools', choices: { floating: 'Floating at the bottom', docked: 'A rail at the window’s left edge', off: 'Off (the number keys still work)' } },
+  { key: 'rightRail', label: 'General tools', choices: { shown: 'A rail at the window’s right edge', off: 'Off' } },
   { key: 'commandLine', label: 'Command line', choices: { own: 'Its own line', status: 'In the status line' } },
   { key: 'hud', label: 'HUD', choices: { over: 'Over the view', status: 'In the status line', off: 'Off' } },
   { key: 'prompt', label: 'Tool prompt and inputs', choices: { banner: 'Banner over the view', commandLine: 'In the command line' } },

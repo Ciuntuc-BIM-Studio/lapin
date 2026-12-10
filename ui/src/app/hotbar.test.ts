@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { defaultHotbarFor, defaultSlots, parseSlot, reach, readHotbars, slotOf, slotsOf, withSlot, withSlotType, withSwap } from './hotbar';
+import { defaultHotbarFor, defaultSlots, fitCount, keyReach, MAX_SLOTS, parseSlot, railShown, reach, readHotbars, slotOf, slotsOf, withSlot, withSlotType, withSwap } from './hotbar';
 
 const known = (id: string) => id !== 'gone';
 
 describe('quick tools', () => {
-  it('takes the modules\' own tools in a workspace no one has set, the first nine', () => {
+  it('takes the modules\' own tools in a workspace no one has set, the first nine in the key slots and the rest after them', () => {
     const defaults = ['select', 'wall', 'door', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-    expect(slotsOf({}, 'architecture', defaults, known)).toEqual(defaults.slice(0, 9));
+    expect(slotsOf({}, 'architecture', defaults, known)).toEqual(defaults);
+    expect(slotsOf({}, 'architecture', defaults, known).slice(0, 9)).toEqual(defaults.slice(0, 9));
     expect(defaultSlots(['wall'])).toEqual(['wall', null, null, null, null, null, null, null, null]);
   });
 
@@ -20,7 +21,7 @@ describe('quick tools', () => {
     const slots = defaultSlots(['wall', 'door', 'window']);
     expect(withSlot(slots, 5, 'wall')).toEqual([null, 'door', 'window', null, null, 'wall', null, null, null]);
     expect(withSlot(slots, 1, null)).toEqual(['wall', null, 'window', null, null, null, null, null, null]);
-    expect(withSlot(slots, 9, 'roof')).toBe(slots);
+    expect(withSlot(slots, MAX_SLOTS, 'roof')).toBe(slots);
   });
 
   it('swaps two slots, an empty one too', () => {
@@ -62,5 +63,37 @@ describe('quick tools', () => {
     expect(struct).not.toContain('structure.pad');
     expect(struct).toContain('extra.tool');
     expect(defaultHotbarFor('all', ['a', 'b'], () => true)).toEqual(['a', 'b']);
+  });
+
+  it('holds more than nine slots (the rail), the number keys reaching the first nine only', () => {
+    const many = Array.from({ length: 14 }, (_, i) => `tool${i}`);
+    expect(defaultSlots(many)).toEqual(many);
+    expect(defaultSlots(['a', 'b'])).toHaveLength(9);
+    expect(defaultSlots(Array.from({ length: 60 }, (_, i) => `t${i}`))).toHaveLength(MAX_SLOTS);
+    const slots = withSlot(defaultSlots(many), 20, 'tool99');
+    expect(slots).toHaveLength(21);
+    expect(slots[14]).toBeNull();
+    expect(reach(slots)).toBe(21);
+    expect(keyReach(slots)).toBe(9);
+    expect(keyReach(defaultSlots(['a', 'b']))).toBe(2);
+    expect(withSwap(defaultSlots(many), 0, 12)[12]).toBe('tool0');
+  });
+
+  it('keeps a longer saved list whole, and loads one saved with nine slots by an older build with the same nine', () => {
+    const long = Array.from({ length: 15 }, (_, i) => (i % 2 ? null : `t${i}`));
+    expect(slotsOf({ architecture: long }, 'architecture', ['wall'], known)).toEqual(long);
+    expect(readHotbars({ architecture: long }).architecture).toEqual(long);
+    const old = ['wall', 'door', null, null, null, null, null, null, 'roof'];
+    expect(slotsOf(readHotbars({ architecture: old }), 'architecture', ['x'], known)).toEqual(old);
+    expect(readHotbars({ a: Array.from({ length: 100 }, () => 'x') }).a).toHaveLength(MAX_SLOTS);
+  });
+
+  it('fits tools by height: the More button takes the last place when they do not all fit', () => {
+    expect(fitCount(300, 30, 2, 0)).toBe(9);
+    expect(fitCount(10, 30, 2, 0)).toBe(1);
+    expect(railShown(5, 9)).toEqual({ shown: 5, more: false });
+    expect(railShown(9, 9)).toEqual({ shown: 9, more: false });
+    expect(railShown(12, 9)).toEqual({ shown: 8, more: true });
+    expect(railShown(12, 1)).toEqual({ shown: 1, more: true });
   });
 });

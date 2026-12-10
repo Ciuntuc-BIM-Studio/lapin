@@ -215,7 +215,7 @@ async function takePictures() {
           // The guide's pictures show the classic interface: Comfortable and the Flow extras off (Flow is the default), unless a scene switches them.
           // The first start's interface style (issue #112) is not offered: a scene that shows it opens it itself.
           try { if (!localStorage.getItem('lapin.prefs')) localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true, styleAsked: true })); } catch { /* kept */ }
-          try { if (!localStorage.getItem('lapin.interface')) localStorage.setItem('lapin.interface', JSON.stringify({ preset: 'comfortable', parts: { ribbon: 'large', quickTools: 'docked', commandLine: 'own', hud: 'over', prompt: 'banner', keyPlan: 'shown', panels: 'docked', rows: 'normal', keyTips: 'alt' }, chosen: true, workspace: 'all', mine: null, hiddenTabs: [], rev: 2 })); } catch { /* kept */ }
+          try { if (!localStorage.getItem('lapin.interface')) localStorage.setItem('lapin.interface', JSON.stringify({ preset: 'comfortable', parts: { ribbon: 'large', quickTools: 'docked', rightRail: 'shown', commandLine: 'own', hud: 'over', prompt: 'banner', keyPlan: 'shown', panels: 'docked', rows: 'normal', keyTips: 'alt' }, chosen: true, workspace: 'all', mine: null, hiddenTabs: [], rev: 2 })); } catch { /* kept */ }
           try { Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true, writable: true }); } catch { /* kept */ }
           setInterval(() => {
             const box = document.querySelector('.ask-box');

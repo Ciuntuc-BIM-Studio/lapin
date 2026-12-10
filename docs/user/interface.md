@@ -35,7 +35,7 @@ Show, hide or move a tab under **Tabs** in the same dialog and the choice become
 
 1. **The ribbon** is one band of icons. Thin rules part the groups. Hover over a tool to see its name, its keys and its group.
 2. **The project browser** folds to a rail. Its icons open the project, the levels or the IFC tree over the view for a moment.
-3. **The quick tools** <kbd>1</kbd>–<kbd>9</kbd> stand on the view's left edge.
+3. **The quick tools** stand in a rail at the window's left edge, and **the general tools** (Move, Copy, Rotate, Array…) in one at its right edge (see below).
 4. **The key plan** is a button. Click it to open the map, and its × to fold it again.
 5. **One status line** holds the tool's name and what it asks for, what you type, the length and angle fields while you draw, SNAP, ORTHO and POLAR, the level and the view, then the project.
 
@@ -47,7 +47,7 @@ The ribbon's large tools show their keyboard letters while you hold <kbd>Alt</kb
 
 In every mode the top bar keeps **Undo** and **Redo** at its right end: with their names in Comfortable, as two arrows in Compact and Focus (<kbd>Ctrl</kbd> <kbd>Z</kbd> and <kbd>Ctrl</kbd> <kbd>Y</kbd>; their tooltip says what they undo).
 
-Below the modes, each part can be set on its own: the ribbon, the quick tools (or none: the number keys still work), the command line, the HUD, the tool's prompt and fields, the key plan, the panels and the height of the property rows. Changing one part makes the choice **Custom**.
+Below the modes, each part can be set on its own: the ribbon, the quick tools (or none: the number keys still work), the general tools' rail, the command line, the HUD, the tool's prompt and fields, the key plan, the panels and the height of the property rows. Changing one part makes the choice **Custom**.
 
 Below the parts, **Tabs**: untick the ribbon tabs you do without (an architect may hide Structure, Simple rebar and MEP, an engineer Architecture and Site). View always stays, since Interface… is there. The tools of a hidden tab are still in Commands… and in the keyboard shortcuts.
 
@@ -93,21 +93,27 @@ While a drawing tool that has several ways of drawing is on, its methods float o
 
 ## Quick tools
 
-The quick tools are the numbered slots on the view's left edge, against the project browser, so they move with it; small and see-through until the pointer comes to them (View → Interface… can float them at the bottom of the view instead); the keys <kbd>1</kbd>–<kbd>9</kbd> start them. Each workspace has its own: they start as your edition gives them, and you choose them yourself:
+The quick tools are a rail of slots at the window's far left edge, left of the project browser (View → Interface… can float the first nine at the bottom of the view instead, or turn them off). The keys <kbd>1</kbd>–<kbd>9</kbd> start the first nine; the rail is not limited to nine: it lists as many slots as you fill, as many as fit the window's height, and a **⋯** button at its foot opens the rest as a menu. The tools after the ninth have no number key. Each workspace has its own: they start as your edition gives them, and you choose them yourself:
 
 - drag a tool from the ribbon onto a slot. A tool stands in one slot only, so it leaves the one it was in;
 - drag one slot onto another to swap them;
 - right-click a slot: **Choose a tool…**, **Empty this slot** or **Reset quick tools**;
-- **View → Quick tools…** sets the nine slots from lists, and **Reset to the edition's** brings back your edition's own.
+- **View → Quick tools…** sets the slots from lists (**Add a slot** gives it one more, up to 40), and **Reset to the edition's** brings back your edition's own.
 - a tool that places elements of a type (a wall, a door, a floor, a stair…) can hold one of the project's types: choose it in the slot's right-click menu, or beside the tool in **View → Quick tools…**. The slot then shows the type's name, and pressing it starts the tool with that type, so one slot can hold the brick walls and another the partitions. The type is kept by its name: the slot works in every project with a type of that name, and in one without it the tool takes its current type.
 
-Floating at the bottom, each slot shows its tool's name, and an empty slot after the last waits for a tool. Lapin keeps your quick tools on this computer, for you.
+Floating at the bottom, each of the nine slots shows its tool's name; on the rail, the tool's name and keys are in its tooltip. An empty slot after the last waits for a tool. Lapin keeps your quick tools on this computer, for you.
 
-The arrow at the bar's end hides the quick tools; a small **Quick tools** handle stays where they were and brings them back. They are hidden apart in the model's views (plans, 3D, sections) and in sheets and schedules, so you can keep them off the documents and on the drawings.
+The arrow at the rail's foot hides the quick tools; a thin handle stays at the window's edge and brings them back. They are hidden apart in the model's views (plans, 3D, sections) and in sheets and schedules, so you can keep them off the documents and on the drawings.
 
 ![The quick tools: a wall type in slot 3, the stair in slot 7, slot 2 empty](shots/quick-tools.webp)
 
 ![View → Quick tools…](shots/quick-tools-dialog.webp)
+
+## General tools
+
+The general tools are a second rail, at the window's far right edge, right of the Properties panel. It holds the editing tools every ribbon tab repeats: **Move**, **Copy**, **Rotate**, **Mirror**, **Scale**, **Array**, **Align**, **Stretch**, **Trim/Extend elements**, **Split element**, **Offset element**, **Delete**, **Match properties** and **Pin**. It behaves like the quick tools' rail: real buttons with the tool's name and keys in the tooltip, the active tool lit, as many as fit the height with a **⋯** button for the rest. The list is the same in every workspace. Set it in the second half of **View → Quick tools…** (**General tools**), by dragging a ribbon tool onto a slot, by dragging one slot onto another to swap them, or from a slot's right-click menu (**Hide this rail** is there too); **Reset the general tools** brings back the default list. The ribbon's Modify groups stay as they are.
+
+**View → Interface… → General tools** shows or hides the rail. It is on in Comfortable and Compact, off in Focus and Flow.
 
 ## My tools
 

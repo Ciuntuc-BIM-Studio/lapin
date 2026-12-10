@@ -936,7 +936,7 @@ export const scenes = [
         { of: '.band', n: 2, at: 'bottom' },
         { of: 'nav.browser', n: 3, at: 'right' },
         { of: '[data-testid=plan]', n: 4, at: 'center' },
-        { of: '.hotbar', n: 5, at: 'after' },
+        { of: '[data-testid=quick-rail]', n: 5, at: 'after' },
         { of: '[data-testid=command-line]', n: 6, at: 'center' },
         { of: 'aside.props', n: 7, at: 'right' },
         { of: '.ask-me', n: 8, at: 'before' },
@@ -5127,18 +5127,18 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=schedule-editor].folded').count() === 1 && await t.page.locator('[data-testid=schedule-grid]').count() === 0, 'the table editor folds into its strip');
       await t.page.locator('[data-testid=quick-tools-hide]').click();
       await t.wait(400);
-      t.expect(await t.page.locator('[data-testid=quick-tools-show]').count() === 1 && await t.page.locator('.hotbar').count() === 0, 'the quick tools hide, a handle left to bring them back');
+      t.expect(await t.page.locator('[data-testid=quick-tools-show]').count() === 1 && await t.page.locator('[data-testid=quick-rail]').count() === 0, 'the quick tools hide, a handle left to bring them back');
       await t.fit();
       await t.shot('schedule-result-only', { of: '.schedule-pane', pad: 0 });
       await t.ui({ view: 'plan' });
       await t.wait(800);
-      t.expect(await t.page.locator('.hotbar').count() === 1, 'hidden over the documents, the quick tools stay on the plan');
+      t.expect(await t.page.locator('[data-testid=quick-rail]').count() === 1, 'hidden over the documents, the quick tools stay on the plan');
       await t.ui({ view: 'schedule', scheduleId: types.id });
       await t.wait(800);
       await t.page.locator('[data-testid=quick-tools-show]').click();
       await t.page.locator('[data-testid=schedule-editor-toggle]').click();
       await t.wait(300);
-      t.expect(await t.page.locator('[data-testid=schedule-grid]').count() === 1 && await t.page.locator('.hotbar').count() === 1, 'the editor and the quick tools come back');
+      t.expect(await t.page.locator('[data-testid=schedule-grid]').count() === 1 && await t.page.locator('[data-testid=quick-rail]').count() === 1, 'the editor and the quick tools come back');
       await t.ui({ keyPlan: true });
     },
   },
@@ -17707,12 +17707,12 @@ export const scenes = [
       await t.page.locator('.interface-dialog .btn.primary').click();
       await t.wait(600);
       t.expect(await t.page.locator('.band.icons').count() === 1 && await t.page.locator('.status.line').count() === 1, 'Compact shows the icon band and the status line');
-      t.expect(await t.page.locator('.hotbar.docked').count() === 1 && await t.page.locator('.panel.rail.browser').count() === 1, 'Compact docks the quick tools and folds the browser');
+      t.expect(await t.page.locator('[data-testid=quick-rail]').count() === 1 && await t.page.locator('.panel.rail.browser').count() === 1, 'Compact docks the quick tools and folds the browser');
       await t.fit();
       await t.callouts([
         { of: '.band.icons', n: 1, at: 'bottom' },
         { of: '.panel.rail.browser .rail-icon >> nth=0', n: 2, at: 'after' },
-        { of: '.hotbar.docked', n: 3, at: 'after' },
+        { of: '[data-testid=quick-rail]', n: 3, at: 'after' },
         { of: '.key-plan-button', n: 4, at: 'before' },
         { of: '.status.line .cad-prompt', n: 5, at: 'center' },
       ]);
@@ -17786,19 +17786,21 @@ export const scenes = [
       // The quick tools the user chooses (decision 259): slot 7 given the stair from View → Quick tools…, slot 2 emptied.
       await t.tool('app.quickTools');
       t.expect(await t.page.locator('.quick-tools-dialog').count() === 1, 'View → Quick tools… opens its dialog');
-      await t.page.locator('.quick-tools-dialog [data-slot="7"]').selectOption('architecture.stair');
-      await t.page.locator('.quick-tools-dialog [data-slot="2"]').selectOption('');
+      await t.page.locator('.quick-tools-dialog [data-list=quick][data-slot="7"]').selectOption('architecture.stair');
+      await t.page.locator('.quick-tools-dialog [data-list=quick][data-slot="2"]').selectOption('');
       // The wall's slot with a type of its own (decision 260): the project's first wall type, by its name.
       await t.page.locator('.quick-tools-dialog [data-slot-type="3"]').selectOption({ index: 1 });
       await t.wait(300);
       await t.shot('quick-tools-dialog', { of: '.quick-tools-dialog', pad: 0 });
       await t.page.locator('.quick-tools-dialog .btn.primary').click();
       await t.wait(300);
-      t.expect(await t.page.locator('.hotbar .slot.empty').count() >= 1, 'an emptied slot waits for a tool');
-      t.expect(await t.page.locator('.hotbar .slot').nth(6).getAttribute('data-tool') === 'architecture.stair', 'the stair stands in slot 7');
-      const typed = t.page.locator('.hotbar .slot.typed').first();
+      t.expect(await t.page.locator('[data-testid=quick-rail] .slot.empty').count() >= 1, 'an emptied slot waits for a tool');
+      t.expect(await t.page.locator('[data-testid=quick-rail] .slot').nth(6).getAttribute('data-tool') === 'architecture.stair', 'the stair stands in slot 7');
+      const typed = t.page.locator('[data-testid=quick-rail] .slot.typed').first();
       t.expect(await typed.count() === 1 && !!(await typed.getAttribute('data-type')), 'the wall\'s slot shows its type\'s name');
-      await t.shot('quick-tools', { of: '.hotbar', pad: 8 });
+      // The rail at the window's left edge, with the project browser beside it (decision 2430).
+      const railBox = await t.page.locator('[data-testid=quick-rail]').boundingBox();
+      await t.shot('quick-tools', { clip: { x: 0, y: railBox.y, width: railBox.width + 240, height: Math.min(railBox.height, 380) } });
       await typed.click();
       await t.wait(200);
       t.expect(await t.page.evaluate(async () => { const { useUi } = await import('/src/app/store.ts'); const s = useUi.getState(); return s.tool === 'architecture.wall' && !!s.wallTypeId; }), 'the typed slot starts the wall tool with its type');
@@ -17931,11 +17933,11 @@ export const scenes = [
       // A window card dragged onto the empty quick slot after the last tool.
       const card = t.page.locator('[data-testid=catalog] .catalog-card').first();
       const name = await card.getAttribute('data-type');
-      const empty = t.page.locator('.hotbar .slot.empty').last();
+      const empty = t.page.locator('[data-testid=quick-rail] .slot.empty').last();
       if (await empty.count() === 0) await t.page.evaluate(async () => (await import('/src/platform/modules.ts')).putInSlot(8, null));
-      await card.dragTo(t.page.locator('.hotbar .slot.empty').last());
+      await card.dragTo(t.page.locator('[data-testid=quick-rail] .slot.empty').last());
       await t.wait(300);
-      t.expect(await t.page.locator(`.hotbar .slot[data-type="${name}"]`).count() === 1, 'the dragged card stands in a quick slot with its type');
+      t.expect(await t.page.locator(`[data-testid=quick-rail] .slot[data-type="${name}"]`).count() === 1, 'the dragged card stands in a quick slot with its type');
       // A click on a wall card places walls of that type.
       await t.page.locator('[data-testid=catalog] [data-kind="architecture.wall"]').click();
       await t.page.locator('[data-testid=catalog] .catalog-card').first().click();

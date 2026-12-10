@@ -11320,6 +11320,7 @@ export const ZH: Record<string, string> = {
   "Subscript (Ctrl/⌘+=)": "下标（Ctrl/⌘+=）",
   "Superscript (Ctrl/⌘+Shift+=)": "上标（Ctrl/⌘+Shift+=）",
   "Clear formatting: back to the text style": "清除格式：恢复为文字样式",
+  'A rail at the window’s left edge': '窗口左边缘的工具条', 'A rail at the window’s right edge': '窗口右边缘的工具条', 'General tools': '通用工具', 'More tools': '更多工具', 'Reset the general tools': '重置通用工具', 'Hide this rail': '隐藏此工具条', 'Add a slot': '添加一个槽位', 'The quick tools of the workspace': '工作区的快捷工具', 'The keys 1–9 start the first nine; the rail at the window’s left edge lists as many as you fill, as many as fit its height. Drag a tool from the ribbon onto a slot, or one slot onto another to swap them; right-click a slot for its menu.': '按键 1–9 启动前九个；窗口左边缘的工具条会列出您填入的所有工具，数量以其高度能容纳为限。把功能区中的工具拖到某个槽位上，或把一个槽位拖到另一个槽位上以交换；右键单击槽位可打开其菜单。', 'The rail at the window’s right edge, the same for every workspace: the tools every ribbon tab repeats (Move, Copy, Rotate, Array…).': '窗口右边缘的工具条，所有工作区相同：功能区每个选项卡都重复出现的工具（移动、复制、旋转、阵列…）。',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

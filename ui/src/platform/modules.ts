@@ -9,7 +9,7 @@ import type { AssistantToolSet } from '../assistant/contract';
 import { addModuleViews, toggleTool, useUi } from '../app/store';
 import { mergeTabs } from './ribbon';
 import { cancel, useCad } from '../viewport/cad/session';
-import { defaultHotbarFor, parseSlot, setSlots, slotsOf, useHotbars, withSlot, withSlotType, withSwap, type Slots } from '../app/hotbar';
+import { defaultHotbarFor, parseSlot, RIGHT_RAIL, RIGHT_RAIL_DEFAULTS, setSlots, slotsOf, useHotbars, withSlot, withSlotType, withSwap, type Slots } from '../app/hotbar';
 import { useSession } from '../engine/session';
 import { typeOf } from '../engine/model';
 import { useInterface } from '../app/interface';
@@ -154,6 +154,12 @@ export const hotbarIds = (hotbars = useHotbars.getState(), workspace = useInterf
   return slotsOf(hotbars, workspace, byRole ? defaultHotbarFor(workspace, fallback, known) : fallback, known);
 };
 
+/** The right rail's tool ids, slot by slot: the user's, else Modify's general tools the edition has. */
+export const railIds = (hotbars = useHotbars.getState()): Slots => {
+  const known = (id: string) => findTool(id) !== null;
+  return slotsOf(hotbars, RIGHT_RAIL, RIGHT_RAIL_DEFAULTS.filter(known), known);
+};
+
 /** A quick slot as it stands: its tool, and its type by name with the project's type of that name (null when the project has none). */
 export interface QuickSlot { tool: ToolDef; typeName: string | null; typeId: string | null }
 
@@ -183,6 +189,10 @@ export function activateSlot(slot: QuickSlot): void {
 }
 
 const current = () => useInterface.getState().workspace;
+/** The right rail's slots: a tool put in one, two swapped, back to the defaults. */
+export const putInRail = (i: number, id: string | null) => setSlots(RIGHT_RAIL, withSlot(railIds(), i, id));
+export const swapRail = (i: number, j: number) => setSlots(RIGHT_RAIL, withSwap(railIds(), i, j));
+export const resetRail = () => setSlots(RIGHT_RAIL, null);
 /** A tool put in a quick slot of the current workspace (null empties it). */
 export const putInSlot = (i: number, id: string | null) => setSlots(current(), withSlot(hotbarIds(), i, id));
 export const swapSlots = (i: number, j: number) => setSlots(current(), withSwap(hotbarIds(), i, j));

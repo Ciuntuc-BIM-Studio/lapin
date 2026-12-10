@@ -45,6 +45,7 @@ import { openStandards } from './modules/core/standardsTab';
 import { isDesktop, projectTitle } from './engine/files';
 import { activate, backgrounds, dialog, findTool, moduleView, modules, overlays, productInfo, statusItems } from './platform/modules';
 import { ProjectBrowser } from './shell/ProjectBrowser';
+import { LeftRail, RightRail } from './shell/SideRails';
 import { useScope } from './platform/scope';
 import { PropertiesPanel } from './shell/PropertiesPanel';
 import { ToolPropertiesPanel } from './shell/ToolPropertiesPanel';
@@ -574,6 +575,9 @@ function Workspace() {
   return (
     <div className={`workspace ui-${ui.preset} rows-${ui.parts.rows}`}>
       <Ribbon />
+      {/* The tool rails at the window's edges (decision 2430): the quick tools at the far left, the general tools at the far right. */}
+      <div className="side-rails">
+      <PartBoundary part="Quick tools rail" overlay><LeftRail /></PartBoundary>
       <RibbonSide>
       <div className="body" style={{ gridTemplateColumns: columns(panels) }}>
         <SideColumn side="left" />
@@ -584,6 +588,8 @@ function Workspace() {
         <PanelOverlay />
       </div>
       </RibbonSide>
+      <PartBoundary part="General tools rail" overlay><RightRail /></PartBoundary>
+      </div>
       <PartBoundary part="Floating toolbar" overlay><FloatingToolbar /></PartBoundary>
       <PartBoundary part="Suggested tools" overlay><SuggestNearCursor /></PartBoundary>
       <FloatingPanel panel="browser"><BrowserPanel /></FloatingPanel>

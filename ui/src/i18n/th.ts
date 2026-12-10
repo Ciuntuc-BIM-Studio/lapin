@@ -17503,6 +17503,7 @@ export const TH: Record<string, string> = {
   "Subscript (Ctrl/⌘+=)": "ตัวห้อย (Ctrl/⌘+=)",
   "Superscript (Ctrl/⌘+Shift+=)": "ตัวยก (Ctrl/⌘+Shift+=)",
   "Clear formatting: back to the text style": "ล้างการจัดรูปแบบ: กลับไปใช้รูปแบบข้อความ",
+  'A rail at the window’s left edge': 'แถบที่ขอบซ้ายของหน้าต่าง', 'A rail at the window’s right edge': 'แถบที่ขอบขวาของหน้าต่าง', 'General tools': 'เครื่องมือทั่วไป', 'More tools': 'เครื่องมือเพิ่มเติม', 'Reset the general tools': 'รีเซ็ตเครื่องมือทั่วไป', 'Hide this rail': 'ซ่อนแถบนี้', 'Add a slot': 'เพิ่มช่อง', 'The quick tools of the workspace': 'เครื่องมือด่วนของพื้นที่ทำงาน', 'The keys 1–9 start the first nine; the rail at the window’s left edge lists as many as you fill, as many as fit its height. Drag a tool from the ribbon onto a slot, or one slot onto another to swap them; right-click a slot for its menu.': 'ปุ่ม 1–9 เริ่มเก้าอันแรก แถบที่ขอบซ้ายของหน้าต่างแสดงเท่าที่คุณเติม เท่าที่พอดีกับความสูงของมัน ลากเครื่องมือจากริบบอนไปวางบนช่อง หรือลากช่องหนึ่งไปวางบนอีกช่องเพื่อสลับกัน คลิกขวาที่ช่องเพื่อเปิดเมนูของมัน.', 'The rail at the window’s right edge, the same for every workspace: the tools every ribbon tab repeats (Move, Copy, Rotate, Array…).': 'แถบที่ขอบขวาของหน้าต่าง เหมือนกันในทุกพื้นที่ทำงาน: เครื่องมือที่ทุกแท็บของริบบอนทำซ้ำ (ย้าย คัดลอก หมุน อาร์เรย์…).',
 };
 
 /** Phrases with a number or a name in them. */

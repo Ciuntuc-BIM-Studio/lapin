@@ -18,7 +18,7 @@ import { useEffect } from 'react';
 import { useSession } from '../engine/session';
 import { select, useUi } from './store';
 import { findTool, hotbarIds, useToolTick } from '../platform/modules';
-import { reach } from './hotbar';
+import { keyReach } from './hotbar';
 import { cancel, spaceStep, submit, useCad } from '../viewport/cad/session';
 import { liveAcceptAtCursor, liveClear, liveCommit, liveFields, liveSwitchCoord, liveToggleMode, useLive, type LiveField, type LiveMode } from '../viewport/liveInput';
 import { usePrefs } from './prefs';
@@ -248,7 +248,7 @@ function snapshot(): KeySnapshot {
   return {
     screen: ui.screen, dialog: openDialog(ui.dialog, !!document.querySelector('[role="dialog"]')), tool: ui.tool ?? toolAtKeydown, selected: ui.selected, toolSpace: !!(ui.tool && findTool(ui.tool)?.space),
     buffer: cad.buffer, step: cad.step ? { want: cad.step.want, space: !!cad.step.space } : null, hasLast: !!cad.last,
-    hotbar: reach(hotbarIds()), keymap: keymap(), letters: useKeymap.getState().letters, takeAll: cad.takeAll, dynamicInput: usePrefs.getState().dynamicInput,
+    hotbar: keyReach(hotbarIds()), keymap: keymap(), letters: useKeymap.getState().letters, takeAll: cad.takeAll, dynamicInput: usePrefs.getState().dynamicInput,
     live: (() => { const l = useLive.getState(); return { active: !!l.owner, owner: l.owner, autohold: autoholdOn(), text: l[l.focus], typed: !!(l.len || l.ang || l.rel), rect: !!l.rect, mode: l.mode, focus: l.focus, measure: !!l.measure, lock: !!l.lock }; })(),
     value: (() => { const o = valueOwner(); return o ? { text: o.text() } : null; })(),
     // The tool's option letters, and C for a chain that can close (forum topic 373).

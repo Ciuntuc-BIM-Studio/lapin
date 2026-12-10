@@ -82,6 +82,15 @@ Din citirea fișierelor din `ui/src/shell`; nu s-a măsurat cât acoperă fiecar
 
 **T7. Iconițe.** La urmă: cod de culoare pe categorii (reguli ale lui Leo9idas: o culoare per categorie, 5–6 categorii, lizibil în gri și pentru daltonism, subtil), configurabil de utilizator pentru barele proprii. Iconițe proprii; nu se imită Revit.
 
+## Două bare verticale de unelte (decizia 2430, cererea lui Ionuț după forum 439)
+
+Rychlas a cerut Modify fixat în dreapta și unelte rapide; ravk și Alex tot unelte rapide. Pasul: două benzi verticale la marginile ferestrei, fără să scoatem nimic din panglică.
+
+- **Stânga: uneltele rapide**, mutate din vedere (unde pluteau lipite de browser) la marginea de tot din stânga a ferestrei, la stânga browserului. Nu mai sunt limitate la nouă: câte locuri a completat utilizatorul, câte încap pe înălțime (`fitCount`/`railShown`), restul sub un buton ⋯ (meniu). Tastele 1–9 merg la primele nouă; după a noua nu e cifră. Modul `docked` înseamnă acum bara aceasta; `floating` rămâne cum era (primele nouă, jos); `off` la fel. Lista salvată de o versiune veche (nouă locuri) se citește la fel, primele nouă ținându-și locurile; maximum 40.
+- **Dreapta: uneltele generale**, o bară nouă la marginea ferestrei, la dreapta panoului Proprietăți (nu în panou: ar sta în calea panoului pliat sau ascuns, iar la margine stă lângă bara din stânga în oglindă). Lista ei (`@right` în același depozit `lapin.hotbar`, aceeași pentru orice spațiu de lucru) pornește din grupul Modify: Move, Copy, Rotate, Mirror, Scale (cad), Array, Align, Stretch, Trim/Extend, Split, Offset, Delete, Match properties, Pin; ce lipsește ediției se lasă deoparte. Se alege în a doua jumătate a View → Quick tools…, prin tragere din panglică, prin schimb între locuri și din meniul de clic dreapta.
+- **Setare:** o parte nouă a interfeței, `rightRail` (`shown`/`off`), în View → Interface…; pornită în Comfortable și Compact (unde cele rapide sunt `docked`), oprită în Focus și Flow. Un setări salvate înainte de bară rămân presetul lor (`initialSettings`).
+- **Duplicat în panglică (de hotărât la Modify contextual, T4):** grupul comun Modify (circa 25 de unelte) stă în 10 taburi (Draft, Architecture, Interior, Structure, Simple rebar, Wood, Steel, Site, Studio, MEP), plus grupurile proprii Modify și Edit ale lui Draft și Modify al lui Studio. Bara dreaptă repetă 14 dintre ele. Nu s-a scos nimic.
+
 ## Ritm
 
 Fiecare versiune: o parte fixă pentru interfață (ordinea de mai sus), apoi optimizare, apoi cererile după urgență. Nu o perioadă fără funcții noi; o parte mereu rezervată (cum a cerut Leo9idas). De confirmat pe forum cât din fiecare versiune.

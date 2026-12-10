@@ -1,5 +1,5 @@
 /**
- * The quick tools 1–9 the user chooses (decision 259): nine slots, each a
+ * The quick tools the user chooses (decision 259; the rail since decision 2430): slots, each a
  * tool's id or empty, one set per workspace (an architect's walls and doors,
  * an engineer's columns and beams). A workspace no one has set takes the
  * modules' own quick tools in their order. A tool stands in one slot only:
@@ -15,13 +15,18 @@
 
 import { create } from 'zustand';
 
+/** The slots the number keys 1–9 reach; the rail may hold more (they have no key). */
 export const SLOTS = 9;
+/** The most slots a rail keeps. */
+export const MAX_SLOTS = 40;
+/** The right rail's own list, kept beside the workspaces' (it is the same for every workspace). */
+export const RIGHT_RAIL = '@right';
 
 /** What a ribbon tool carries when dragged onto a quick slot, and what a slot carries onto another. */
 export const TOOL_DRAG = 'application/x-lapin-tool';
 export const SLOT_DRAG = 'application/x-lapin-slot';
 
-/** Nine slots: a tool's id (with `|` and a type's name after it), or null for an empty one. */
+/** The slots, at least nine: a tool's id (with `|` and a type's name after it), or null for an empty one. */
 export type Slots = (string | null)[];
 
 /** The slots as kept: per workspace, only those the user set. */
@@ -58,22 +63,23 @@ export function defaultHotbarFor(workspace: string, fallback: readonly string[],
   return out;
 }
 
-/** The modules' quick tools laid in the slots, the first nine. */
+/** The modules' quick tools laid in the slots: the first nine always there (empty if the edition has fewer), the rest as many as it has. */
 export function defaultSlots(defaults: readonly string[]): Slots {
-  return Array.from({ length: SLOTS }, (_, i) => defaults[i] ?? null);
+  return Array.from({ length: Math.min(MAX_SLOTS, Math.max(SLOTS, defaults.length)) }, (_, i) => defaults[i] ?? null);
 }
 
 /** A workspace's slots: the user's, a tool this edition lacks left empty; else the modules' own. */
 export function slotsOf(hotbars: Hotbars, workspace: string, defaults: readonly string[], known: (id: string) => boolean): Slots {
   const own = hotbars[workspace];
   if (!own) return defaultSlots(defaults);
-  return Array.from({ length: SLOTS }, (_, i) => { const slot = own[i] ?? null; return slot && known(parseSlot(slot)!.tool) ? slot : null; });
+  return Array.from({ length: Math.min(MAX_SLOTS, Math.max(SLOTS, own.length)) }, (_, i) => { const slot = own[i] ?? null; return slot && known(parseSlot(slot)!.tool) ? slot : null; });
 }
 
 /** A tool put in slot `i` (null empties it); the tool (with the same type) leaves any other slot it stood in. */
 export function withSlot(slots: Slots, i: number, id: string | null): Slots {
-  if (i < 0 || i >= SLOTS) return slots;
+  if (i < 0 || i >= MAX_SLOTS) return slots;
   const out = slots.map((s) => (id && s === id ? null : s));
+  while (out.length <= i) out.push(null);
   out[i] = id;
   return out;
 }
@@ -86,14 +92,34 @@ export function withSlotType(slots: Slots, i: number, type: string | null): Slot
 
 /** Two slots swapped. */
 export function withSwap(slots: Slots, i: number, j: number): Slots {
-  if (i === j || i < 0 || j < 0 || i >= SLOTS || j >= SLOTS) return slots;
+  if (i === j || i < 0 || j < 0 || i >= MAX_SLOTS || j >= MAX_SLOTS) return slots;
   const out = [...slots];
+  while (out.length <= Math.max(i, j)) out.push(null);
   [out[i], out[j]] = [out[j], out[i]];
   return out;
 }
 
-/** How many slots the number keys reach: up to the last one holding a tool. */
+/** How many slots the rail lists: up to the last one holding a tool, and one empty after it to drop a tool on. */
 export const reach = (slots: Slots): number => slots.reduce((n, s, i) => (s ? i + 1 : n), 0);
+
+/** How many slots the number keys reach: the first nine, up to the last holding a tool. */
+export const keyReach = (slots: Slots): number => Math.min(SLOTS, reach(slots));
+
+/** Room for tools in a rail `height` px tall, whose buttons are `slot` px with `gap` between, and `reserved` px for its own buttons: how many fit (at least 1). */
+export function fitCount(height: number, slot: number, gap: number, reserved: number): number {
+  return Math.max(1, Math.floor((height - reserved + gap) / (slot + gap)));
+}
+
+/** Slots to show in `room` places: all when they fit; else the first ones, one place left for the More button. */
+export function railShown(count: number, room: number): { shown: number; more: boolean } {
+  return count <= room ? { shown: count, more: false } : { shown: Math.max(1, room - 1), more: true };
+}
+
+/** The right rail's own tools, from Modify (core's shared group, Drafting's Scale): used when the user set none and only those the edition has. */
+export const RIGHT_RAIL_DEFAULTS: readonly string[] = [
+  'modify.move', 'modify.copy', 'modify.rotate', 'modify.mirror', 'cad.scale', 'modify.array', 'modify.align', 'modify.stretch',
+  'modify.trimExtend', 'modify.split', 'modify.offset', 'modify.delete', 'modify.match', 'modify.pin',
+];
 
 /** What was kept, anything unreadable left out. */
 export function readHotbars(stored: unknown): Hotbars {
@@ -101,7 +127,7 @@ export function readHotbars(stored: unknown): Hotbars {
   if (!stored || typeof stored !== 'object') return out;
   for (const [ws, v] of Object.entries(stored as Record<string, unknown>)) {
     if (!Array.isArray(v)) continue;
-    out[ws] = Array.from({ length: SLOTS }, (_, i) => (typeof v[i] === 'string' ? v[i] as string : null));
+    out[ws] = Array.from({ length: Math.min(MAX_SLOTS, Math.max(SLOTS, v.length)) }, (_, i) => (typeof v[i] === 'string' ? v[i] as string : null));
   }
   return out;
 }

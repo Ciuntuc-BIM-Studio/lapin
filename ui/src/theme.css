@@ -4107,3 +4107,23 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .tool-split.large > .tool-split-arrow { height: 12px; }
 .tool-split.row > .tool-split-arrow { width: 12px; }
 .tool-split-arrow:hover { background: var(--wash); }
+
+/* The tool rails at the window's edges: the quick tools at the left, the general tools at the right (decision 2430). */
+.side-rails { flex: 1; min-height: 0; display: flex; }
+.side-rails > .body, .side-rails > .rail-row { flex: 1; min-width: 0; }
+.tool-rail { flex: none; width: 36px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 2px; background: var(--panel); min-height: 0; }
+.tool-rail.left { border-right: 1px solid var(--rule); }
+.tool-rail.right { border-left: 1px solid var(--rule); }
+.tool-rail-list { flex: 1; min-height: 0; width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tool-rail .slot { flex: none; width: 30px; height: 30px; background: transparent; border-color: transparent; }
+.tool-rail .slot:hover { border-color: var(--accent); background: var(--raised, var(--panel)); }
+.tool-rail .slot.on { background: var(--accent-wash); border-color: var(--accent); box-shadow: none; }
+.tool-rail .slot.empty { border-color: var(--rule-strong); }
+.tool-rail .slot-n { left: 2px; top: -1px; font-size: 8px; }
+.tool-rail-handle { flex: none; display: grid; place-items: center; width: 100%; height: 18px; border: 0; border-top: 1px solid var(--rule); background: transparent; color: var(--ink-muted); cursor: pointer; padding: 0; }
+.tool-rail-handle:hover { color: var(--accent); }
+.tool-rail.folded { width: 14px; justify-content: center; padding: 0; background: transparent; border-right: 1px solid var(--rule); }
+.tool-rail.folded .tool-rail-handle { height: 60px; border-top: 0; }
+.quick-section { margin: 16px 0 4px; font-size: 12px; font-weight: 600; }
+.quick-slot-add { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; }
+.quick-tools-dialog .dialog-body { max-height: min(70vh, 640px); overflow-y: auto; }

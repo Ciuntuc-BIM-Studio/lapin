@@ -35,7 +35,7 @@ Arată, ascunde sau mută un tab la **Tabs**, în același dialog, și alegerea 
 
 1. **Ribbonul** e o singură bandă de pictograme. Linii subțiri despart grupurile. Ține mouse-ul pe o unealtă ca să-i vezi numele, tastele și grupul.
 2. **Browserul proiectului** se pliază pe o bară. Pictogramele ei deschid pentru o clipă, peste vedere, proiectul, nivelurile sau arborele IFC.
-3. **Uneltele rapide** <kbd>1</kbd>–<kbd>9</kbd> stau pe marginea din stânga a vederii.
+3. **Uneltele rapide** stau într-o bară la marginea din stânga a ferestrei, iar **uneltele generale** (Mută, Copiază, Rotește, Matrice…) într-una la marginea din dreapta (vezi mai jos).
 4. **Planul-cheie** e un buton. Apasă-l ca să deschizi harta, iar × o pliază la loc.
 5. **O singură linie de stare** ține numele uneltei și ce cere, ce tastezi, câmpurile de lungime și unghi cât desenezi, SNAP, ORTHO și POLAR, nivelul și vederea, apoi proiectul.
 
@@ -47,7 +47,7 @@ Uneltele mari ale panglicii își arată literele de la tastatură cât ții ap�
 
 În orice mod, bara de sus păstrează **Anulează** și **Refă** la capătul din dreapta: cu numele lor în Confortabil, ca două săgeți în Compact și Concentrare (<kbd>Ctrl</kbd> <kbd>Z</kbd> și <kbd>Ctrl</kbd> <kbd>Y</kbd>; indicația lor spune ce anulează).
 
-Sub moduri, fiecare parte se poate alege separat: ribbonul, uneltele rapide (sau deloc: tastele cu cifre merg în continuare), linia de comandă, HUD-ul, mesajul și câmpurile uneltei, planul-cheie, panourile și înălțimea rândurilor de proprietăți. Când schimbi o parte, alegerea devine **Personalizat**.
+Sub moduri, fiecare parte se poate alege separat: ribbonul, uneltele rapide (sau deloc: tastele cu cifre merg în continuare), bara uneltelor generale, linia de comandă, HUD-ul, mesajul și câmpurile uneltei, planul-cheie, panourile și înălțimea rândurilor de proprietăți. Când schimbi o parte, alegerea devine **Personalizat**.
 
 Sub părți, **Taburi**: debifează taburile din ribbon de care nu ai nevoie (un arhitect poate ascunde Structure, Armare simplă și MEP, un inginer Architecture și Site). View rămâne mereu, pentru că acolo e Interfață…. Uneltele unui tab ascuns rămân în Comenzi… și în scurtăturile de la tastatură.
 
@@ -93,21 +93,27 @@ Cât e pornită o unealtă de desenare care are mai multe feluri de a desena, me
 
 ## Uneltele rapide
 
-Uneltele rapide sunt locurile numerotate de pe marginea din stânga a vederii, lipite de browserul proiectului, așa că se mută odată cu el; sunt mici și semi-transparente până când vine cursorul peste ele (View → Interface… le poate pune și plutind jos în vedere); tastele <kbd>1</kbd>–<kbd>9</kbd> le pornesc. Fiecare spațiu de lucru are uneltele lui: pornesc așa cum le dă ediția ta, iar tu le alegi singur:
+Uneltele rapide sunt o bară de locuri la marginea din stânga a ferestrei, la stânga browserului proiectului (View → Interfață… poate plasa primele nouă plutind jos, peste vedere, sau le poate opri). Tastele <kbd>1</kbd>–<kbd>9</kbd> pornesc primele nouă; bara nu se oprește la nouă: arată câte locuri ai completat, atâtea câte încap pe înălțimea ferestrei, iar un buton **⋯** la capătul ei deschide restul într-un meniu. Uneltele de după a noua nu au tastă cu cifră. Fiecare spațiu de lucru are ale lui: pornesc așa cum le dă ediția ta, iar tu le alegi singur:
 
 - trage o unealtă din panglică pe un loc. O unealtă stă într-un singur loc, așa că îl lasă pe cel în care era;
 - trage un loc peste altul ca să le schimbi între ele;
 - clic dreapta pe un loc: **Alege o unealtă…**, **Golește acest loc** sau **Resetează uneltele rapide**;
-- **View → Quick tools…** stabilește cele nouă locuri din liste, iar **Înapoi la cele ale ediției** le aduce înapoi pe cele ale ediției tale.
+- **View → Quick tools…** stabilește locurile din liste (**Adaugă un loc** îi dă încă unul, până la 40), iar **Înapoi la cele ale ediției** le aduce înapoi pe cele ale ediției tale.
 - o unealtă care pune elemente de un tip (perete, ușă, placă, scară…) poate ține și unul dintre tipurile proiectului: îl alegi din meniul de clic dreapta al locului sau lângă unealtă în **View → Quick tools…**. Locul arată atunci numele tipului, iar apăsat pornește unealta cu tipul acela, așa că un loc poate ține pereții de cărămidă și altul compartimentările. Tipul e păstrat după nume: locul merge în orice proiect cu un tip cu acel nume, iar într-unul fără el unealta ia tipul ei curent.
 
-Plutind jos, fiecare loc arată numele uneltei, iar un loc gol după ultimul așteaptă o unealtă. Lapin îți păstrează uneltele rapide pe acest calculator, pentru tine.
+Plutind jos, fiecare dintre cele nouă locuri arată numele uneltei; pe bară, numele și tastele uneltei sunt în indicația ei. Un loc gol după ultimul așteaptă o unealtă. Lapin îți păstrează uneltele rapide pe acest calculator, pentru tine.
 
-Săgeata de la capătul barei ascunde uneltele rapide; în locul lor rămâne un mâner mic, **Unelte rapide**, care le readuce. Se ascund separat în vederile modelului (planuri, 3D, secțiuni) și în planșe și extrase, așa că le poți ține ascunse pe documente și vizibile pe desene.
+Săgeata de la baza barei ascunde uneltele rapide; în locul lor rămâne un mâner subțire, la marginea ferestrei, care le readuce. Se ascund separat în vederile modelului (planuri, 3D, secțiuni) și în planșe și extrase, așa că le poți ține ascunse pe documente și vizibile pe desene.
 
 ![Uneltele rapide: un tip de perete pe locul 3, scara pe locul 7, locul 2 gol](shots/quick-tools.webp)
 
 ![View → Quick tools…](shots/quick-tools-dialog.webp)
+
+## Unelte generale
+
+Uneltele generale sunt a doua bară, la marginea din dreapta a ferestrei, la dreapta panoului Proprietăți. Ține uneltele de editare pe care le repetă fiecare tab al panglicii: **Mută**, **Copiază**, **Rotește**, **Oglindește**, **Scalează**, **Matrice**, **Aliniază**, **Întinde**, **Taie/Prelungește elemente**, **Împarte elementul**, **Offset element**, **Șterge**, **Potrivește proprietățile** și **Fixează**. Se poartă ca bara uneltelor rapide: butoane adevărate cu numele și tastele uneltei în indicație, unealta activă luminată, câte încap pe înălțime, cu un buton **⋯** pentru restul. Lista e aceeași în orice spațiu de lucru. O stabilești în a doua jumătate a **View → Quick tools…** (**Unelte generale**), trăgând o unealtă din panglică pe un loc, trăgând un loc peste altul ca să le schimbi între ele sau din meniul de clic dreapta al unui loc (acolo e și **Ascunde această bară**); **Resetează uneltele generale** aduce lista implicită. Grupurile Modify ale panglicii rămân cum sunt.
+
+**View → Interface… → Unelte generale** arată sau ascunde bara. E pornită în Confortabil și Compact, oprită în Focus și Flow.
 
 ## Uneltele mele
 

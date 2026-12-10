@@ -11381,6 +11381,7 @@ export const LO: Record<string, string> = {
   "Subscript (Ctrl/⌘+=)": "ໂຕຫ້ອຍລຸ່ມ (Ctrl/⌘+=)",
   "Superscript (Ctrl/⌘+Shift+=)": "ໂຕຍົກ (Ctrl/⌘+Shift+=)",
   "Clear formatting: back to the text style": "ລ້າງການຈັດຮູບແບບ: ກັບຄືນຮູບແບບຂໍ້ຄວາມ",
+  'A rail at the window’s left edge': 'ແຖບຢູ່ຂອບຊ້າຍຂອງໜ້າຕ່າງ', 'A rail at the window’s right edge': 'ແຖບຢູ່ຂອບຂວາຂອງໜ້າຕ່າງ', 'General tools': 'ເຄື່ອງມືທົ່ວໄປ', 'More tools': 'ເຄື່ອງມືເພີ່ມເຕີມ', 'Reset the general tools': 'ຣີເຊັດເຄື່ອງມືທົ່ວໄປ', 'Hide this rail': 'ເຊື່ອງແຖບນີ້', 'Add a slot': 'ເພີ່ມຊ່ອງ', 'The quick tools of the workspace': 'ເຄື່ອງມືດ່ວນຂອງພື້ນທີ່ເຮັດວຽກ', 'The keys 1–9 start the first nine; the rail at the window’s left edge lists as many as you fill, as many as fit its height. Drag a tool from the ribbon onto a slot, or one slot onto another to swap them; right-click a slot for its menu.': 'ປຸ່ມ 1–9 ເລີ່ມເກົ້າອັນທຳອິດ; ແຖບຢູ່ຂອບຊ້າຍຂອງໜ້າຕ່າງສະແດງເທົ່າທີ່ທ່ານຕື່ມ ເທົ່າທີ່ພໍດີກັບຄວາມສູງຂອງມັນ. ລາກເຄື່ອງມືຈາກ ribbon ໃສ່ຊ່ອງ ຫຼື ລາກຊ່ອງໜຶ່ງໃສ່ອີກຊ່ອງໜຶ່ງເພື່ອສະລັບກັນ; ຄລິກຂວາທີ່ຊ່ອງເພື່ອເບິ່ງເມນູຂອງມັນ.', 'The rail at the window’s right edge, the same for every workspace: the tools every ribbon tab repeats (Move, Copy, Rotate, Array…).': 'ແຖບຢູ່ຂອບຂວາຂອງໜ້າຕ່າງ, ຄືກັນທຸກພື້ນທີ່ເຮັດວຽກ: ເຄື່ອງມືທີ່ທຸກແຖບຂອງ ribbon ເຮັດຊ້ຳ (ຍ້າຍ, ສຳເນົາ, ໝູນ, ອາເຣ…).',
 };
 
 /** Phrases with a number or a name in them. */

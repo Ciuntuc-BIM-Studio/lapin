@@ -15,7 +15,7 @@ import { useInterface } from '../app/interface';
 import { hint } from '../app/commands';
 import { t } from '../i18n';
 import { activateSlot, findTool, hotbarIds, putInSlot, quickSlot, resetSlots, swapSlots, typeSlot, typesOf, useToolTick } from '../platform/modules';
-import { reach, SLOT_DRAG, TOOL_DRAG, useHotbars } from '../app/hotbar';
+import { reach, SLOT_DRAG, SLOTS, TOOL_DRAG, useHotbars } from '../app/hotbar';
 import { openContextMenu } from './ContextMenu';
 import { useEffect, useState, type DragEvent, type MouseEvent } from 'react';
 import { activeStorey, useSession } from '../engine/session';
@@ -117,13 +117,15 @@ export function ViewportHud() {
   const workspace = useInterface((s) => s.workspace);
   const byRole = usePrefs((p) => p.roleHotbars);
   const ids = hotbarIds(hotbars, workspace, byRole);
-  // The slots up to the last tool, and one empty after it to drop a tool on.
-  const shown = ids.slice(0, Math.min(ids.length, reach(ids) + 1));
+  // The slots up to the last tool, and one empty after it to drop a tool on; floating, the nine the keys reach (a docked rail lists more: shell/SideRails.tsx).
+  const shown = ids.slice(0, Math.min(SLOTS, ids.length, reach(ids) + 1));
   const [over, setOver] = useState<number | null>(null);
   // The tools' current types and the project's types: a typed slot is lit only while its type is the tool's.
   useUi((s) => [s.wallTypeId, s.doorTypeId, s.windowTypeId, s.slabTypeId, s.stairTypeId, s.rampTypeId, s.ceilingTypeId, s.skirtingTypeId, s.curtainTypeId, s.memberTypeId, s.joistTypeId].join());
   useSession((s) => s.nodes);
-  const docked = parts.quickTools === 'docked';
+  // Docked, the quick tools are the rail at the window's left edge (SideRails.tsx), not part of the view.
+  const docked = false;
+  const floating = parts.quickTools === 'floating';
   // Hidden by its own button, apart in the model's views and in the documents (app/bars.ts).
   const scope = scopeOf(useUi((s) => s.view));
   const hidden = useBars((s) => s.quickToolsHidden[scope]);
@@ -172,12 +174,12 @@ export function ViewportHud() {
       {/* Keys drawn as keycaps is a Flow extra (Preferences → General); off, the hint reads as it did. */}
       {hintText && parts.prompt === 'banner' && (keycaps ? <KeycapHint text={hintText} /> : <div className="hud-hint">{hintText}</div>)}
       <DrillCrumbs />
-      {parts.quickTools !== 'off' && hidden && (
+      {floating && hidden && (
         <button type="button" className={`hotbar-handle${docked ? ' docked' : ''}`} data-testid="quick-tools-show" title="Show the quick tools" onClick={() => setQuickToolsHidden(scope, false)}>
           {docked ? <ChevronRight size={14} /> : <><ChevronUp size={14} /><span className="small">Quick tools</span></>}
         </button>
       )}
-      {parts.quickTools !== 'off' && !hidden && (
+      {floating && !hidden && (
         <div className={`hotbar${docked ? ' docked' : ' named'}`} role="toolbar" aria-label="Quick tools">
           {shown.map((id, i) => {
             const q = quickSlot(id);

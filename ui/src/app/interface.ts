@@ -21,8 +21,10 @@ export type InterfacePreset = 'comfortable' | 'compact' | 'focus' | 'flow';
 export interface InterfaceParts {
   /** Large tools with their names, icons only, or a band that opens from its tab. */
   ribbon: 'large' | 'icons' | 'dropdown';
-  /** The quick tools 1–9: floating at the bottom of the view, docked on its left edge by the project browser (the default since decision 358), or off (the number keys still work). */
+  /** The quick tools: floating at the bottom of the view (1–9), docked as a rail at the window's left edge, left of the project browser (the default since decision 358, a rail since decision 2430), or off (the number keys still work). */
   quickTools: 'floating' | 'docked' | 'off';
+  /** The general tools (Move, Copy, Rotate, Array…) as a rail at the window's right edge, right of the Properties panel (decision 2430), or off. */
+  rightRail: 'shown' | 'off';
   /** The command line under each 2D view, or in the status line. */
   commandLine: 'own' | 'status';
   /** The mode, level, view and snap card: over the view, in the status line, or off. */
@@ -40,16 +42,17 @@ export interface InterfaceParts {
 }
 
 export const PRESETS: Record<InterfacePreset, InterfaceParts> = {
-  comfortable: { ribbon: 'large', quickTools: 'docked', commandLine: 'own', hud: 'over', prompt: 'banner', keyPlan: 'shown', panels: 'docked', rows: 'normal', keyTips: 'alt' },
-  compact: { ribbon: 'icons', quickTools: 'docked', commandLine: 'status', hud: 'status', prompt: 'commandLine', keyPlan: 'button', panels: 'browserRail', rows: 'dense', keyTips: 'alt' },
-  focus: { ribbon: 'dropdown', quickTools: 'docked', commandLine: 'status', hud: 'status', prompt: 'commandLine', keyPlan: 'button', panels: 'hidden', rows: 'dense', keyTips: 'alt' },
-  flow: { ribbon: 'dropdown', quickTools: 'floating', commandLine: 'status', hud: 'over', prompt: 'banner', keyPlan: 'button', panels: 'bothRail', rows: 'normal', keyTips: 'alt' },
+  comfortable: { ribbon: 'large', quickTools: 'docked', rightRail: 'shown', commandLine: 'own', hud: 'over', prompt: 'banner', keyPlan: 'shown', panels: 'docked', rows: 'normal', keyTips: 'alt' },
+  compact: { ribbon: 'icons', quickTools: 'docked', rightRail: 'shown', commandLine: 'status', hud: 'status', prompt: 'commandLine', keyPlan: 'button', panels: 'browserRail', rows: 'dense', keyTips: 'alt' },
+  focus: { ribbon: 'dropdown', quickTools: 'docked', rightRail: 'off', commandLine: 'status', hud: 'status', prompt: 'commandLine', keyPlan: 'button', panels: 'hidden', rows: 'dense', keyTips: 'alt' },
+  flow: { ribbon: 'dropdown', quickTools: 'floating', rightRail: 'off', commandLine: 'status', hud: 'over', prompt: 'banner', keyPlan: 'button', panels: 'bothRail', rows: 'normal', keyTips: 'alt' },
 };
 
 /** Each part's choices, in the order the dialog shows them. */
 export const CHOICES: { [K in keyof InterfaceParts]: readonly InterfaceParts[K][] } = {
   ribbon: ['large', 'icons', 'dropdown'],
   quickTools: ['floating', 'docked', 'off'],
+  rightRail: ['shown', 'off'],
   commandLine: ['own', 'status'],
   hud: ['over', 'status', 'off'],
   prompt: ['banner', 'commandLine'],
@@ -172,6 +175,8 @@ export function initialSettings(stored: unknown, env: InterfaceEnv): InterfaceSe
       if ((CHOICES[k] as readonly unknown[]).includes(v)) (parts as Record<string, unknown>)[k] = v;
     }
     if (o.rev !== INTERFACE_REV && parts.quickTools === 'floating') parts.quickTools = 'docked';
+    // Kept before the right rail existed: it comes on with the docked quick tools and the panels, as the presets have it, so a preset stays itself.
+    if (!(CHOICES.rightRail as readonly unknown[]).includes(o.parts.rightRail)) parts.rightRail = parts.quickTools === 'docked' && parts.panels !== 'hidden' ? 'shown' : 'off';
     return { preset: presetOf(parts), parts, chosen: true, ...tabs };
   }
   // Until the user chooses, Lapin starts in Flow (decision 881); the start screen's Flow switch goes back to Comfortable.

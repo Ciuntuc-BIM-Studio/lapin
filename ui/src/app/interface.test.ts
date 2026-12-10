@@ -19,6 +19,18 @@ describe('the interface modes', () => {
     expect(initialSettings({ ...old, rev: 2 }, { web: false, height: 900 }).parts.quickTools).toBe('floating');
   });
 
+  it('puts the general tools\' rail on with the docked quick tools and the panels, off in Focus and Flow; a setting kept before the rail stays its preset (decision 2430)', () => {
+    expect(Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.rightRail]))).toEqual({ comfortable: 'shown', compact: 'shown', focus: 'off', flow: 'off' });
+    for (const id of ['comfortable', 'compact', 'focus', 'flow'] as const) {
+      const { rightRail: _gone, ...before } = PRESETS[id];
+      expect(initialSettings({ chosen: true, rev: 2, parts: before }, { web: false, height: 900 })).toMatchObject({ preset: id, parts: { rightRail: PRESETS[id].rightRail } });
+    }
+    const off = withPart(withPreset('comfortable'), 'rightRail', 'off');
+    expect(off.preset).toBe('custom');
+    expect(initialSettings(JSON.parse(JSON.stringify(off)), { web: false, height: 900 }).parts.rightRail).toBe('off');
+    expect(withPart(off, 'rightRail', 'shown').preset).toBe('comfortable');
+  });
+
   it('shows the tools\' keys while Alt is held by default; Always is a part of its own, and a setting kept before it still reads', () => {
     for (const p of Object.values(PRESETS)) expect(p.keyTips).toBe('alt');
     const always = withPart(withPreset('comfortable'), 'keyTips', 'always');
