@@ -167,7 +167,7 @@ function LocalStart({ cde }: { cde: boolean }) {
   );
 }
 
-/** Flow on or off in one click (on by default, decisions 880–881): its layout and its extras, or the classic interface (Comfortable, no extras). */
+/** Flow on or off in one click (the extras are on by default, decisions 880–881; the layout is Comfortable until chosen, decision 2620): the Flow layout and its extras, or the classic interface (Comfortable, no extras). */
 function FlowSwitch() {
   const extras = usePrefs((p) => FLOW_EXTRAS.some((k) => p[k]));
   const layout = useInterface((s) => s.preset === 'flow');

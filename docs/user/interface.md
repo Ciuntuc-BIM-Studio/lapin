@@ -26,7 +26,7 @@ Show, hide or move a tab under **Tabs** in the same dialog and the choice become
 
 ## Three modes
 
-**View → Interface…** (<kbd>Ctrl</kbd> <kbd>.</kbd>) chooses how much stands around the view. Pick one of the three modes at the top of the dialog; the change shows at once. Lapin starts in the fourth, **Flow** ([below](#flow-and-its-extras)); the pictures in this guide show Comfortable.
+**View → Interface…** (<kbd>Ctrl</kbd> <kbd>.</kbd>) chooses how much stands around the view. Pick one of the three modes at the top of the dialog; the change shows at once. Lapin starts in **Comfortable**; the fourth mode, **Flow** ([below](#flow-and-its-extras)), is one pick away. The quick tools' rail at the left edge and the general tools' rail at the right edge show in every mode; you can fold or hide them yourself.
 
 ![The Interface dialog: the three modes, and each part on its own](shots/interface-dialog.webp)
 
@@ -59,7 +59,7 @@ Lapin keeps your choice on this computer, for you. The desktop app and the brows
 
 ## Flow and its extras
 
-Lapin starts in **Flow**: the view first, the ribbon dropping from its tabs, both side panels folded to rails and the quick tools <kbd>1</kbd>–<kbd>9</kbd> floating at the bottom of the view, with the **Flow extras** below turned on. To go back to the classic interface, untick **Flow** on the start screen, under **Workspace**: one click brings back Comfortable and turns the extras off, and ticking it again brings Flow back. The pictures in this guide show the classic interface.
+Lapin starts in **Comfortable**, the full interface, with the **Flow extras** below turned on. **Flow** is the lighter alternative: the view first, the ribbon dropping from its tabs and both side panels folded to rails, while the quick tools' rail (left) and the general tools' rail (right) stay, as in every mode. Pick it on the start screen, under **Workspace**, or in **View → Interface…**. Unticking **Flow** on the start screen turns the extras off and brings Comfortable back. The floating row of quick tools at the bottom of the view is still there as a choice under **Quick tools** in the same dialog, but no mode uses it. A copy of Lapin that had Flow chosen keeps Flow, with the quick tools' rail docked; one that had never chosen a mode starts in Comfortable.
 
 Flow is also the fourth mode of **View → Interface…**: picking it turns the extras on too, and choosing another mode afterwards leaves them as they are. Each extra can be switched on or off by itself in **File → Preferences… → General → Flow extras** (**Turn all on** and **Turn all off** are there too). Lapin keeps your choice.
 

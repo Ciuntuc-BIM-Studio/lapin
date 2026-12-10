@@ -45,7 +45,7 @@ export const PRESETS: Record<InterfacePreset, InterfaceParts> = {
   comfortable: { ribbon: 'large', quickTools: 'docked', rightRail: 'shown', commandLine: 'own', hud: 'over', prompt: 'banner', keyPlan: 'shown', panels: 'docked', rows: 'normal', keyTips: 'alt' },
   compact: { ribbon: 'icons', quickTools: 'docked', rightRail: 'shown', commandLine: 'status', hud: 'status', prompt: 'commandLine', keyPlan: 'button', panels: 'browserRail', rows: 'dense', keyTips: 'alt' },
   focus: { ribbon: 'dropdown', quickTools: 'docked', rightRail: 'shown', commandLine: 'status', hud: 'status', prompt: 'commandLine', keyPlan: 'button', panels: 'hidden', rows: 'dense', keyTips: 'alt' },
-  flow: { ribbon: 'dropdown', quickTools: 'floating', rightRail: 'shown', commandLine: 'status', hud: 'over', prompt: 'banner', keyPlan: 'button', panels: 'bothRail', rows: 'normal', keyTips: 'alt' },
+  flow: { ribbon: 'dropdown', quickTools: 'docked', rightRail: 'shown', commandLine: 'status', hud: 'over', prompt: 'banner', keyPlan: 'button', panels: 'bothRail', rows: 'normal', keyTips: 'alt' },
 };
 
 /** Each part's choices, in the order the dialog shows them. */
@@ -101,8 +101,11 @@ export interface InterfaceSettings {
  * The settings' revision: before 2 the quick tools floated by default, so a floating bar kept from then is docked once (decision 358).
  * Before 3 Focus and Flow had the right rail off; the Modify group left the ribbon tabs for it (decision 2450), so those two presets, kept
  * exactly as they were, get it on once (a rail hidden by hand in any other combination is left alone).
+ * Before 4 Flow floated the quick tools and was the first start's default; now every preset docks them and the first start is Comfortable
+ * (decision 2620), so Flow kept exactly as it was (the user chose it: a start nobody chose is never kept) gets the rail docked once.
+ * The floating bar stays a part the user can pick; a part chosen by hand (any other combination) is left alone.
  */
-export const INTERFACE_REV = 3;
+export const INTERFACE_REV = 4;
 
 /** A tab as the ribbon has it: its id and its place among the others. */
 export interface TabRef { id: string; order: number }
@@ -161,7 +164,7 @@ export function withTabMoved(s: InterfaceSettings, tab: string, by: -1 | 1, avai
   return { ...s, workspace: 'mine', mine };
 }
 
-/** Where Lapin runs (kept for callers; since decision 881 every first start is Flow, whatever the window). */
+/** Where Lapin runs (kept for callers; since decision 881 every first start is Comfortable, whatever the window). */
 export interface InterfaceEnv { web: boolean; height: number }
 
 /** The settings from what was kept (anything unreadable left out), else the default for where Lapin runs. */
@@ -185,11 +188,13 @@ export function initialSettings(stored: unknown, env: InterfaceEnv): InterfaceSe
     if (!hadRail) parts.rightRail = 'shown';
     // Kept before revision 3 as the old Focus or Flow, rail off: the preset as it is now, rail on.
     else if (rev < 3 && parts.rightRail === 'off' && (['focus', 'flow'] as const).some((p) => same({ ...PRESETS[p], rightRail: 'off' }, parts))) parts.rightRail = 'shown';
+    // Kept before revision 4 as the old Flow, its quick tools floating: the preset as it is now, the rail docked (a floating bar picked by hand in a custom mix stays).
+    if (rev < 4 && parts.quickTools === 'floating' && same({ ...PRESETS.flow, quickTools: 'floating' }, parts)) parts.quickTools = 'docked';
     return { preset: presetOf(parts), parts, chosen: true, ...tabs };
   }
-  // Until the user chooses, Lapin starts in Flow (decision 881); the start screen's Flow switch goes back to Comfortable.
+  // Until the user chooses, Lapin starts in Comfortable (decision 2620, before it was Flow, decision 881): the full interface with both rails.
   void env;
-  return { preset: 'flow', parts: { ...PRESETS.flow }, chosen: false, ...tabs };
+  return { preset: 'comfortable', parts: { ...PRESETS.comfortable }, chosen: false, ...tabs };
 }
 
 const KEY = 'lapin.interface';

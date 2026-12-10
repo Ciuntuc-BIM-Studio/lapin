@@ -168,3 +168,7 @@ Cadrul a primit piese mici și refolosibile: `FrameLayerStack` (`ui/src/shell/Fr
 
 Rămas din lista primei trepte: punctul „diferă de stil” pe fiecare câmp (pereții, plăcile și scările n-au stiluri de comparat), selecția pieselor în previzualizare (previzualizarea tipurilor nu spune ce strat s-a atins; doar rândul luminează stratul), lista câmpurilor unui grup închis pentru căutare, și elementele Library, Materials și Profiles ale barei din stânga cu previzualizare vie a materialului (au nevoie de listele și editoarele lor, nu doar de cadru). Următoarele dialoguri: tipurile de stâlpi, grinzi și fundații (`StructureTypesDialog`), acoperișurile, balustradele, mobilierul, apoi bibliotecile.
 
+
+## Default interface and rails (decision 2620)
+
+The first start is Comfortable, not Flow, and every preset docks the quick tools (left rail) and shows the general tools (right rail); Flow is the lighter alternative (dropdown ribbon, panels folded to rails). The floating quick bar remains a part choice. INTERFACE_REV 4 moves old Flow users once (see docs/decisions-pending.md, 2620).

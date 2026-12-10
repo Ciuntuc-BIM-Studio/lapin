@@ -15335,7 +15335,7 @@ export const RU: Record<string, string> = {
   "Drag a field’s unit to change its value": "Перетащите единицу измерения поля, чтобы изменить его значение",
   "Role cards on the start screen": "Карточки ролей на стартовом экране",
   "Precision tools: 3D cursor pill, equal-spacing magnets, animated tool tips, right-click + WASD flight": "Инструменты точности: капсула 3D-курсора, магниты равных интервалов, анимированные подсказки инструментов, полёт по правой кнопке + WASD",
-  "Spatial view first: floating 1–9 quick tools at the bottom, folded side rails, a dropdown ribbon, and the Flow extras (Preferences → General).": "Сначала пространственный вид: плавающие быстрые инструменты 1–9 внизу, свёрнутые боковые панели, выпадающая лента и дополнения Flow (Параметры → Общие).",
+  "Spatial view first: a dropdown ribbon, the side panels folded, both tool rails kept, and the Flow extras (Preferences → General).": "Сначала пространственный вид: выпадающая лента, свёрнутые боковые панели, обе панели инструментов остаются и дополнения Flow (Параметры → Общие).",
   "1 model health issue: click to inspect": "1 замечание к состоянию модели: нажмите, чтобы проверить",
   "1 issue": "1 замечание",
   "Structural (load-bearing)": "Несущий (конструктивный)",

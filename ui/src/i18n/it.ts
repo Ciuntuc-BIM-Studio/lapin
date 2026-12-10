@@ -9188,7 +9188,7 @@ export const IT: Record<string, string> = {
   'Drag a field’s unit to change its value': 'Trascina l\'unità di un campo per cambiarne il valore',
   'Role cards on the start screen': 'Schede ruolo nella schermata iniziale',
   'Precision tools: 3D cursor pill, equal-spacing magnets, animated tool tips, right-click + WASD flight': 'Strumenti di precisione: pillola del cursore 3D, magneti a spaziatura uguale, suggerimenti animati degli strumenti, volo con clic destro + WASD',
-  'Spatial view first: floating 1–9 quick tools at the bottom, folded side rails, a dropdown ribbon, and the Flow extras (Preferences → General).': 'Prima la vista spaziale: strumenti rapidi 1–9 mobili in basso, barre laterali ripiegate, una barra multifunzione a discesa e gli extra Flow (Preferenze → Generale).',
+  'Spatial view first: a dropdown ribbon, the side panels folded, both tool rails kept, and the Flow extras (Preferences → General).': 'Prima la vista spaziale: una barra multifunzione a discesa, i pannelli laterali ripiegati, entrambe le barre degli strumenti mantenute e gli extra Flow (Preferenze → Generale).',
   '1 model health issue: click to inspect': '1 problema di stato del modello: fai clic per ispezionare',
   '1 issue': '1 problema',
   // Structural usage (docs/plan-structural-usage.md, decision 866).

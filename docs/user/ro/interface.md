@@ -26,7 +26,7 @@ Arată, ascunde sau mută un tab la **Tabs**, în același dialog, și alegerea 
 
 ## Trei moduri
 
-**Vedere → Interfață…** (<kbd>Ctrl</kbd> <kbd>.</kbd>) alege cât de multe stau în jurul vederii. Alege unul dintre cele trei moduri din capul dialogului; schimbarea se vede imediat. Lapin pornește în al patrulea, **Flow** ([mai jos](#flow-si-extrasele-lui)); imaginile din acest ghid arată modul Confortabil.
+**Vedere → Interfață…** (<kbd>Ctrl</kbd> <kbd>.</kbd>) alege cât de multe stau în jurul vederii. Alege unul dintre cele trei moduri din capul dialogului; schimbarea se vede imediat. Lapin pornește în **Confortabil**; al patrulea mod, **Flow** ([mai jos](#flow-si-extrasele-lui)), e la o alegere distanță. Bara uneltelor rapide din marginea stângă și cea a uneltelor generale din dreapta se văd în fiecare mod; le poți plia sau ascunde singur.
 
 ![Dialogul Interfață: cele trei moduri și fiecare parte în parte](shots/interface-dialog.webp)
 
@@ -59,7 +59,7 @@ Lapin îți păstrează alegerea pe acest calculator, pentru tine. Aplicația de
 
 ## Flow și extrasele lui
 
-Lapin pornește în **Flow**: vederea pe primul loc, ribbonul care coboară din taburi, ambele panouri laterale pliate în bare și uneltele rapide <kbd>1</kbd>–<kbd>9</kbd> plutind jos, peste vedere, cu **Extra Flow** de mai jos pornite. Ca să revii la interfața clasică, debifează **Flow** pe ecranul de start, sub **Spațiu de lucru**: un clic readuce modul Confortabil și oprește extrasele, iar dacă bifezi din nou revine Flow. Imaginile din acest ghid arată interfața clasică.
+Lapin pornește în **Confortabil**, interfața completă, cu **Extra Flow** de mai jos pornite. **Flow** e alternativa mai ușoară: vederea pe primul loc, ribbonul care coboară din taburi și ambele panouri laterale pliate în bare, în timp ce bara uneltelor rapide (stânga) și cea a uneltelor generale (dreapta) rămân, ca în fiecare mod. Îl alegi pe ecranul de start, sub **Spațiu de lucru**, sau din **View → Interfață…**. Debifarea **Flow** pe ecranul de start oprește extrasele și readuce modul Confortabil. Rândul de unelte rapide care plutește jos, peste vedere, rămâne o alegere sub **Unelte rapide** în același dialog, dar niciun mod nu îl folosește. Cine avea Flow ales îl păstrează, cu bara uneltelor rapide fixată; cine nu alesese niciun mod pornește în Confortabil.
 
 Flow este și al patrulea mod din **View → Interfață…**: alegerea lui pornește și extrasele, iar dacă alegi apoi alt mod, ele rămân cum erau. Fiecare extra se pornește sau se oprește separat din **File → Preferințe… → General → Extra Flow** (tot acolo sunt **Pornește-le pe toate** și **Oprește-le pe toate**). Lapin îți păstrează alegerea.
 

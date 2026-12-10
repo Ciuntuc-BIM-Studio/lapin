@@ -15335,7 +15335,7 @@ export const UK: Record<string, string> = {
   "Drag a field’s unit to change its value": "Перетягніть одиницю виміру поля, щоб змінити його значення",
   "Role cards on the start screen": "Картки ролей на стартовому екрані",
   "Precision tools: 3D cursor pill, equal-spacing magnets, animated tool tips, right-click + WASD flight": "Інструменти точності: капсула 3D-курсора, магніти рівних інтервалів, анімовані підказки інструментів, політ правою кнопкою + WASD",
-  "Spatial view first: floating 1–9 quick tools at the bottom, folded side rails, a dropdown ribbon, and the Flow extras (Preferences → General).": "Спочатку просторовий вигляд: плаваючі швидкі інструменти 1–9 унизу, згорнуті бічні панелі, випадна стрічка та доповнення Flow (Параметри → Загальні).",
+  "Spatial view first: a dropdown ribbon, the side panels folded, both tool rails kept, and the Flow extras (Preferences → General).": "Спочатку просторовий вигляд: випадна стрічка, згорнуті бічні панелі, обидві панелі інструментів залишаються та доповнення Flow (Параметри → Загальні).",
   "1 model health issue: click to inspect": "1 зауваження до стану моделі: натисніть, щоб перевірити",
   "1 issue": "1 зауваження",
   "Structural (load-bearing)": "Несучий (конструктивний)",

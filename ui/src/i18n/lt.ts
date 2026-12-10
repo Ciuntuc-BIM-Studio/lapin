@@ -15367,7 +15367,7 @@ export const LT: Record<string, string> = {
   "Drag a field’s unit to change its value": "Tempkite lauko vienetą, kad pakeistumėte jo reikšmę",
   "Role cards on the start screen": "Vaidmenų kortelės pradžios ekrane",
   "Precision tools: 3D cursor pill, equal-spacing magnets, animated tool tips, right-click + WASD flight": "Tikslumo įrankiai: 3D žymeklio piliulė, vienodo žingsnio magnetai, animuoti įrankių patarimai, dešinysis spustelėjimas + WASD skrydis",
-  "Spatial view first: floating 1–9 quick tools at the bottom, folded side rails, a dropdown ribbon, and the Flow extras (Preferences → General).": "Pirmiausia erdvinis vaizdas: plūduriuojantys 1–9 greitieji įrankiai apačioje, suskleisti šoniniai bėgeliai, išskleidžiama juosta ir „Flow priedai“ (Nuostatos → Bendra).",
+  "Spatial view first: a dropdown ribbon, the side panels folded, both tool rails kept, and the Flow extras (Preferences → General).": "Pirmiausia erdvinis vaizdas: išskleidžiama juosta, suskleisti šoniniai skydeliai, abi įrankių juostos paliekamos ir „Flow“ priedai (Nuostatos → Bendra).",
   "1 model health issue: click to inspect": "1 modelio būklės problema: spustelėkite, kad apžiūrėtumėte",
   "1 issue": "1 problema",
   "Structural (load-bearing)": "Konstrukcinis (laikantysis)",

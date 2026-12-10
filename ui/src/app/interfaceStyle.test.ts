@@ -23,7 +23,7 @@ describe('the interface style (issue #112)', () => {
     expect(shouldAskInterfaceStyle({})).toBe(false);
     // Skipping leaves everything as it was.
     expect(usePrefs.getState().interfaceStyle).toBeNull();
-    expect(useInterface.getState().preset).toBe('flow');
+    expect(useInterface.getState().preset).toBe('comfortable');
   });
 
   it('is not offered to a profile kept before it existed, but is to a new one', () => {

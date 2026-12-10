@@ -2,14 +2,42 @@ import { describe, expect, it } from 'vitest';
 import { initialSettings, PRESETS, presetOf, visibleTabIds, withPart, withPreset, withTab, withTabMoved, withWorkspace } from './interface';
 
 describe('the interface modes', () => {
-  it('starts in Flow, on the desktop and the web, whatever the window, until the user chooses (decision 881)', () => {
-    expect(initialSettings(null, { web: false, height: 600 })).toMatchObject({ preset: 'flow', parts: PRESETS.flow, chosen: false });
-    expect(initialSettings(null, { web: true, height: 1000 })).toMatchObject({ preset: 'flow', chosen: false });
-    expect(initialSettings(null, { web: true, height: 700 })).toMatchObject({ preset: 'flow', chosen: false });
-    expect(initialSettings({ chosen: false, workspace: 'mep' }, { web: false, height: 900 })).toMatchObject({ preset: 'flow', workspace: 'mep' });
+  it('starts in Comfortable, on the desktop and the web, whatever the window, until the user chooses (decision 2620)', () => {
+    expect(initialSettings(null, { web: false, height: 600 })).toMatchObject({ preset: 'comfortable', parts: PRESETS.comfortable, chosen: false });
+    expect(initialSettings(null, { web: true, height: 1000 })).toMatchObject({ preset: 'comfortable', chosen: false });
+    expect(initialSettings(null, { web: true, height: 700 })).toMatchObject({ preset: 'comfortable', chosen: false });
+    expect(initialSettings({ chosen: false, workspace: 'mep' }, { web: false, height: 900 })).toMatchObject({ preset: 'comfortable', workspace: 'mep' });
     // Chosen once: kept, whatever the window.
     expect(initialSettings(withPreset('focus'), { web: true, height: 700 })).toMatchObject({ preset: 'focus', chosen: true });
     expect(initialSettings(withPreset('comfortable'), { web: true, height: 700 })).toMatchObject({ preset: 'comfortable' });
+  });
+
+  it('shows both tool rails in every preset (decision 2620): the quick tools docked and the general tools shown', () => {
+    for (const p of Object.values(PRESETS)) expect(p).toMatchObject({ quickTools: 'docked', rightRail: 'shown' });
+    const first = initialSettings(null, { web: false, height: 900 });
+    expect(first.parts).toMatchObject({ quickTools: 'docked', rightRail: 'shown' });
+  });
+
+  it('moves users once at revision 4: a start nobody chose is Comfortable; Flow chosen stays Flow with its quick tools docked; the rest is left alone (decision 2620)', () => {
+    const at = (parts: object, rev: number, extra: object = {}) => initialSettings({ chosen: true, rev, parts, ...extra }, { web: false, height: 900 });
+    const oldFlow = { ...PRESETS.flow, quickTools: 'floating' };
+    // The old default, never chosen (stored by a workspace change, chosen false): Comfortable.
+    expect(initialSettings({ chosen: false, workspace: 'site', rev: 3, parts: oldFlow }, { web: false, height: 900 })).toMatchObject({ preset: 'comfortable', chosen: false, workspace: 'site' });
+    // Flow chosen: Flow, the quick tools docked once; later a floating bar chosen by hand is kept.
+    expect(at(oldFlow, 3)).toMatchObject({ preset: 'flow', chosen: true, parts: { quickTools: 'docked', rightRail: 'shown' } });
+    expect(at(oldFlow, 0).preset).toBe('flow');
+    const floatNow = withPart(withPreset('flow'), 'quickTools', 'floating');
+    expect(floatNow.preset).toBe('custom');
+    expect(at(floatNow.parts, 4)).toMatchObject({ preset: 'custom', parts: { quickTools: 'floating' } });
+    // Compact, Focus and Comfortable chosen: untouched.
+    for (const id of ['comfortable', 'compact', 'focus'] as const) expect(at(PRESETS[id], 3)).toMatchObject({ preset: id, parts: PRESETS[id] });
+    // Custom parts: untouched, a floating bar in a mix of its own included (only the exact old Flow moves).
+    const mine = { ...PRESETS.compact, ribbon: 'large', quickTools: 'off', rows: 'normal' };
+    expect(at(mine, 3)).toMatchObject({ preset: 'custom', parts: mine });
+    const mixed = { ...oldFlow, hud: 'status' };
+    expect(at(mixed, 3)).toMatchObject({ preset: 'custom', parts: { quickTools: 'floating', hud: 'status' } });
+    // The workspace and the user's tabs ride along.
+    expect(at(oldFlow, 3, { workspace: 'mep' }).workspace).toBe('mep');
   });
 
   it('docks the quick tools by the browser; a floating bar kept from before is docked once, then kept if chosen again', () => {
@@ -62,7 +90,7 @@ describe('the interface modes', () => {
     expect(withPart(custom, 'ribbon', 'icons').preset).toBe('compact');
     expect(presetOf(PRESETS.focus)).toBe('focus');
     expect(presetOf(PRESETS.flow)).toBe('flow');
-    expect(PRESETS.flow.quickTools).toBe('floating');
+    expect(PRESETS.flow.quickTools).toBe('docked');
     expect(PRESETS.flow.panels).toBe('bothRail');
   });
 
@@ -71,7 +99,7 @@ describe('the interface modes', () => {
     expect(s.parts.ribbon).toBe('large');
     expect(s.parts.quickTools).toBe('off');
     expect(s.preset).toBe('custom');
-    expect(initialSettings('garbage', { web: false, height: 900 }).preset).toBe('flow');
+    expect(initialSettings('garbage', { web: false, height: 900 }).preset).toBe('comfortable');
   });
 
   // The tabs of the full edition, as the modules give them.

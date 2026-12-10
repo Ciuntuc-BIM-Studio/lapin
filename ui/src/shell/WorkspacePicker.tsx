@@ -22,10 +22,10 @@ const ROLES: { id: WorkspaceId; title: string; note: string; icon: typeof Buildi
 ];
 
 const QUICK_PRESETS: { id: InterfacePreset; label: string }[] = [
-  { id: 'flow', label: 'Flow' },
   { id: 'comfortable', label: 'Comfortable' },
   { id: 'compact', label: 'Compact' },
   { id: 'focus', label: 'Focus' },
+  { id: 'flow', label: 'Flow' },
 ];
 
 /** The workspaces as one choice, each with the tabs it shows here; the user's own only once it is made. */

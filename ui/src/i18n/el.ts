@@ -15316,7 +15316,7 @@ export const EL: Record<string, string> = {
   'Drag a field’s unit to change its value': 'Σύρετε τη μονάδα ενός πεδίου για να αλλάξετε την τιμή του',
   'Role cards on the start screen': 'Κάρτες ρόλων στην αρχική οθόνη',
   'Precision tools: 3D cursor pill, equal-spacing magnets, animated tool tips, right-click + WASD flight': 'Εργαλεία ακρίβειας: κάψουλα δρομέα 3D, μαγνήτες ίσων αποστάσεων, κινούμενες υποδείξεις εργαλείων, πτήση με δεξί κλικ + WASD',
-  'Spatial view first: floating 1–9 quick tools at the bottom, folded side rails, a dropdown ribbon, and the Flow extras (Preferences → General).': 'Πρώτα η χωρική προβολή: αιωρούμενα γρήγορα εργαλεία 1–9 στο κάτω μέρος, αναδιπλωμένες πλευρικές μπάρες, αναπτυσσόμενη κορδέλα και τα πρόσθετα Flow (Προτιμήσεις → Γενικά).',
+  'Spatial view first: a dropdown ribbon, the side panels folded, both tool rails kept, and the Flow extras (Preferences → General).': 'Πρώτα η χωρική προβολή: αναπτυσσόμενη κορδέλα, αναδιπλωμένα πλευρικά πάνελ, και οι δύο μπάρες εργαλείων παραμένουν, και τα πρόσθετα Flow (Προτιμήσεις → Γενικά).',
   '1 model health issue: click to inspect': '1 πρόβλημα υγείας μοντέλου: κάντε κλικ για έλεγχο',
   '1 issue': '1 πρόβλημα',
   // Structural usage (docs/plan-structural-usage.md, decision 866).
