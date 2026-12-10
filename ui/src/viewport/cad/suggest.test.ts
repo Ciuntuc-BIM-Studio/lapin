@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptySuggestions, exactMatch, mergeCandidates, rankSuggestions, tierOf, type Candidate } from './suggest';
+import { emptySuggestions, exactMatch, foldTwins, mergeCandidates, rankSuggestions, tierOf, type Candidate } from './suggest';
 
 const c = (key: string, label: string, aliases: string[], extra: Partial<Candidate> = {}): Candidate => ({ key, label, aliases, source: 'Test', run: () => undefined, ...extra });
 
@@ -78,5 +78,22 @@ describe('exactMatch', () => {
     expect(exactMatch('pl', LIST)?.key).toBe('cad:PLINE');
     expect(exactMatch('PLIN', LIST)).toBeNull();
     expect(exactMatch('', LIST)).toBeNull();
+  });
+});
+
+describe('the same command under two names', () => {
+  const t = (key: string, label: string, source: string, aliases: string[] = []) => c(key, label, aliases, { source });
+  it('is one row: the command line\'s word goes into the tool of its name', () => {
+    const out = foldTwins([t('cmd:studio.coincident', 'Coincident', 'Studio · Constraints', ['CNC']), t('cad:CNCOINCIDENT', 'Coincident', 'Command line', ['CNCOINCIDENT'])], ['Command line', 'Other']);
+    expect(out).toHaveLength(1);
+    expect(out[0].aliases).toEqual(['CNC', 'CNCOINCIDENT']);
+    expect(out[0].source).toBe('Studio · Constraints');
+  });
+  it('keeps both when the name is ambiguous, and folds two of no tab into one', () => {
+    const two = foldTwins([t('cmd:a.fillet', 'Fillet', 'Architecture · Joins'), t('cmd:s.fillet', 'Fillet', 'Studio · Sketch'), t('cad:FILLET2', 'Fillet', 'Command line')], ['Command line', 'Other']);
+    expect(two).toHaveLength(3);
+    const none = foldTwins([t('cmd:cad.dimArc', 'Arc length', 'Other'), t('cad:DIMARC', 'Arc length', 'Command line', ['DIMARC'])], ['Command line', 'Other']);
+    expect(none.map((x) => x.key)).toEqual(['cmd:cad.dimArc']);
+    expect(none[0].aliases).toContain('DIMARC');
   });
 });

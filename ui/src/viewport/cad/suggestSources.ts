@@ -12,7 +12,7 @@ import { findTool } from '../../platform/modules';
 import { extraToolsRev } from '../../platform/extraTools';
 import { t, useLang } from '../../i18n';
 import { COMMANDS, TOOL_WORDS, findCommand, startCommand, useCad } from './session';
-import { emptySuggestions, exactMatch, mergeCandidates, rankSuggestions, type Candidate } from './suggest';
+import { emptySuggestions, exactMatch, foldTwins, mergeCandidates, rankSuggestions, type Candidate } from './suggest';
 import { noteCommand, noteOwnText, ownedText, setTypedRecorder, useCmdHistory, useSuggest, walkHistory } from './cmdline';
 
 const LETTERS = /^[A-Z]{1,3}$/;
@@ -25,11 +25,22 @@ export function buildCandidates(): Candidate[] {
   const bindings = current().bindings;
   const aliasesOf = (target: string) => Object.entries(useKeymap.getState().aliases).filter(([, to]) => to === target).map(([a]) => a);
   const out: Candidate[] = [];
-  for (const c of commands()) {
-    if (c.id.startsWith('hotbar.') || c.id === 'app.palette' || c.id === 'app.commandLine') continue;
+  const all = commands();
+  // A pulldown that carries the name of one of its own tools (Wall, Join walls) is that tool: one row, with the words of both.
+  const mirror = new Map<string, string>();
+  for (const c of all) {
+    const item = findTool(c.id)?.items?.find((x) => x.label === c.label && x.id !== c.id);
+    if (item && all.some((x) => x.id === item.id)) mirror.set(c.id, item.id);
+  }
+  const alsoCalled = (id: string) => [...mirror].filter(([, to]) => to === id).flatMap(([from]) => {
+    const own = all.find((x) => x.id === from);
+    return [...(own?.defaults ?? []), ...(current().bindings[from] ?? [])].filter((b) => LETTERS.test(b)).concat(aliasesOf(from));
+  });
+  for (const c of all) {
+    if (c.id.startsWith('hotbar.') || c.id === 'app.palette' || c.id === 'app.commandLine' || mirror.has(c.id)) continue;
     const cad = c.same ? findCommand(c.same) : undefined;
     const letters = [...(c.defaults ?? []), ...(bindings[c.id] ?? [])].filter((b) => LETTERS.test(b));
-    const aliases = [...(cad?.names ?? (c.same ? [c.same] : [])), ...letters, ...(WORDS_OF.get(c.id) ?? []), ...aliasesOf(c.id), ...(cad ? aliasesOf(`cad:${cad.names[0]}`) : [])];
+    const aliases = [...(cad?.names ?? (c.same ? [c.same] : [])), ...letters, ...(WORDS_OF.get(c.id) ?? []), ...aliasesOf(c.id), ...alsoCalled(c.id), ...(cad ? aliasesOf(`cad:${cad.names[0]}`) : [])];
     out.push({
       key: c.same ? `cad:${cad?.names[0] ?? c.same}` : `cmd:${c.id}`,
       label: t(c.label), names: c.label !== t(c.label) ? [c.label] : undefined,
@@ -44,7 +55,7 @@ export function buildCandidates(): Candidate[] {
       aliases: [...c.names, ...aliasesOf(`cad:${c.names[0]}`)], source: t('Command line'), run: () => startCommand(c.names[0]),
     });
   }
-  return mergeCandidates(out);
+  return foldTwins(mergeCandidates(out), [t('Command line'), t('Other')]);
 }
 
 let cache: { sig: unknown[]; list: Candidate[] } | null = null;

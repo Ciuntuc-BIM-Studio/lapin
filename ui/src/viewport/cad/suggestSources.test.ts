@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildCandidates, suggestionsFor } from './suggestSources';
+import { exactMatch } from './suggest';
 import { setToolsHidden } from '../../app/hiddenTools';
 import { allTools } from '../../platform/modules';
 import { COMMANDS } from './session';
@@ -13,7 +14,21 @@ describe('the candidates of the command line', () => {
     expect(line?.aliases).toEqual(expect.arrayContaining(['LINE', 'L']));
     // the ribbon's tool and the command-line command of the same name are one entry
     expect(list.filter((x) => x.label === 'Line' && x.key.startsWith('cad:'))).toHaveLength(1);
-    expect(COMMANDS.every((c) => keys.includes(`cad:${c.names[0]}`))).toBe(true);
+    // every command-line command is still reached by its word (a few are folded into the tool of their name)
+    expect(COMMANDS.filter((c) => !c.names.some((n) => exactMatch(n, list)))).toEqual([]);
+  });
+  it('offers a pulldown and the tool of its own name as one row (Wall, Join walls), with the words of both and the tab it is on', () => {
+    const list = buildCandidates();
+    for (const label of ['Wall', 'Join walls']) {
+      const rows = list.filter((x) => x.label === label && x.source.startsWith('Architecture'));
+      expect(rows, label).toHaveLength(1);
+    }
+    const wall = list.find((x) => x.key === 'cmd:architecture.wall');
+    expect(wall?.aliases).toContain('WA');
+    expect(wall?.source).toBe('Architecture · Build');
+    // no two rows of one name from the one tab
+    const seen = new Set<string>();
+    for (const x of list) { const k = `${x.label}|${x.source}`; if (x.source.includes('·')) { expect(seen.has(k), k).toBe(false); seen.add(k); } }
   });
   it('still offers a tool hidden from the ribbon', () => {
     const tool = allTools().find((x) => x.shortcut && /^[A-Z]{2}$/.test(x.shortcut));

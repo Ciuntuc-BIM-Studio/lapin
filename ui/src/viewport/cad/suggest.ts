@@ -58,6 +58,30 @@ export function mergeCandidates(list: readonly Candidate[]): Candidate[] {
   return [...byKey.values()];
 }
 
+/**
+ * The same command under two names, once: a candidate that only the command line (or no tab) has (`donors`: their sources) goes
+ * into the one other candidate of the same name (a tab's tool: Coincident, Extrude, Mitre), its words and keys added to that row.
+ * With two or more of that name, or none, it stays: they may be different commands.
+ */
+export function foldTwins(list: readonly Candidate[], donors: readonly string[]): Candidate[] {
+  const label = (c: Candidate) => norm(c.label);
+  const hosts = new Map<string, Candidate[]>();
+  for (const c of list) if (!donors.includes(c.source)) hosts.set(label(c), [...(hosts.get(label(c)) ?? []), c]);
+  // A name only donors have: its tool (a key `cmd:`), if it has one, takes the command line's word.
+  const tools = new Map<string, Candidate[]>();
+  for (const c of list) if (donors.includes(c.source) && c.key.startsWith('cmd:') && !hosts.has(label(c))) tools.set(label(c), [...(tools.get(label(c)) ?? []), c]);
+  const out: Candidate[] = [];
+  for (const c of list) {
+    const host = donors.includes(c.source) ? (hosts.get(label(c)) ?? (c.key.startsWith('cmd:') ? undefined : tools.get(label(c)))) : undefined;
+    if (host?.length === 1) {
+      host[0].aliases = [...new Set([...host[0].aliases, ...c.aliases.map((a) => a.toUpperCase())])];
+      host[0].shortcut ??= c.shortcut;
+      host[0].description ??= c.description;
+    } else out.push(c);
+  }
+  return out;
+}
+
 export const MAX_SUGGESTIONS = 8;
 
 /** The candidates a typed word may be, best first (at most `limit`); the keys in `recents` (newest first) win ties. */
