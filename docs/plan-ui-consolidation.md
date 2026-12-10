@@ -67,7 +67,7 @@ Din citirea fișierelor din `ui/src/shell`; nu s-a măsurat cât acoperă fiecar
 
 ## Trepte
 
-**T0. Inventarul** (fără cod nou). O listă a setărilor duplicate sau în mai multe locuri (liniile și marcajele sunt exemplul dat), a uneltelor care sunt variante ale aceleiași unelte, și a dialogurilor după felul lor (gestionar de bibliotecă, dialog de element, setări). Rezultă din cod, din ghid și din răspunsurile de pe forum. Se postează pe forum pentru corecturi.
+**T0. Inventarul** (fără cod nou). O listă a setărilor duplicate sau în mai multe locuri (liniile și marcajele sunt exemplul dat), a uneltelor care sunt variante ale aceleiași unelte, și a dialogurilor după felul lor (gestionar de bibliotecă, dialog de element, setări). Rezultă din cod, din ghid și din răspunsurile de pe forum. Se postează pe forum pentru corecturi. **Făcut parțial (10.12.2026, decizia 2500): setările, în `docs/plan-ui-settings-inventory.md`** (dublurile, depozitele, gruparea pentru T3); uneltele-variante și dialogurile după fel nu sunt încă inventariate; nepostat pe forum, așteaptă utilizatorul.
 
 **T1. Variantele într-un singur buton.** Grupăm în pulldown-uri unelte care sunt variante: pereții cortină și panourile, acoperișurile și pantele, îmbinările, ferestrele/ușile/deschiderile într-un perete (exemplele din forum). Se poate face cu `ToolDef.items`, fără mecanism nou; se face în ordinea cerută de utilizatori și se publică într-o versiune. Verificare: ghidul și scenele care apasă unealta.
 
