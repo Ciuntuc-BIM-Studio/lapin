@@ -9580,6 +9580,10 @@ export const PT: Record<string, string> = {
   "Claude Desktop, Gemini CLI and other clients with an mcpServers setting": "Claude Desktop, Gemini CLI e outros clientes com a configuração mcpServers",
   "Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.": "Adicione isto ao arquivo de configurações do cliente (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json) e reinicie o cliente.",
   "User guide: Connect an AI agent": "Guia do usuário: Conectar um agente de IA",
+  "Checking for Node.js…": "Procurando o Node.js…",
+  "Node not found.": "Node não encontrado.",
+  "Get Node.js from nodejs.org": "Baixe o Node.js em nodejs.org",
+  "Copy link": "Copiar link",
   // The Python notebook (decision 901).
   "+ AI prompt": "+ Prompt de IA",
   "+ Code": "+ Código",
@@ -11445,6 +11449,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "acima de 0.3, não admitido: rigidifica a estrutura.",
 };
 export const PT_PATTERNS: Language['patterns'] = [
+  [/^Node (.+) found\.$/, (m) => `Node ${m[1]} encontrado.`],
+  [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} encontrado, é necessário o 22 ou mais recente.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "o lado externo", "interior": "o lado interno", "+x": "o lado +X", "-x": "o lado −X", "+y": "o lado +Y", "-y": "o lado −Y" }; return `Escaneado de um só lado: ${n[m[1]!]} está coberto em ${m[2]} %, ${n[m[3]!]} em ${m[4]} %.`; }],
   // Stretch's report.

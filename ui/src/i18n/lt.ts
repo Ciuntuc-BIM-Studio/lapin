@@ -15671,6 +15671,10 @@ export const LT: Record<string, string> = {
   "Claude Desktop, Gemini CLI and other clients with an mcpServers setting": "Claude Desktop, Gemini CLI ir kiti klientai su mcpServers nustatymu",
   "Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.": "Pridėkite tai į kliento nustatymų failą (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), tada paleiskite klientą iš naujo.",
   "User guide: Connect an AI agent": "Naudotojo vadovas: DI agento prijungimas",
+  "Checking for Node.js…": "Ieškoma Node.js…",
+  "Node not found.": "Node nerastas.",
+  "Get Node.js from nodejs.org": "Atsisiųskite Node.js iš nodejs.org",
+  "Copy link": "Kopijuoti nuorodą",
   "+ AI prompt": "+ DI užklausa",
   "+ Code": "+ Kodas",
   "+ Text": "+ Tekstas",
@@ -17583,6 +17587,8 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  [/^Node (.+) found\.$/, (m) => `Rastas Node ${m[1]}.`],
+  [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Rastas Node ${m[1]}, reikia 22 ar naujesnės versijos.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "išorinė pusė", "interior": "vidinė pusė", "+x": "pusė +X", "-x": "pusė −X", "+y": "pusė +Y", "-y": "pusė −Y" }; return `Nuskenuota tik iš vienos pusės: ${n[m[1]!]} padengta ${m[2]} %, ${n[m[3]!]} ${m[4]} %.`; }],
   // Stretch's report.

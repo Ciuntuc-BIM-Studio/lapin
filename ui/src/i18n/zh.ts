@@ -9575,6 +9575,10 @@ export const ZH: Record<string, string> = {
   "Claude Desktop, Gemini CLI and other clients with an mcpServers setting": "Claude Desktop、Gemini CLI 以及其他带有 mcpServers 设置的客户端",
   "Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.": "将此内容添加到客户端的设置文件中（Claude Desktop：claude_desktop_config.json；Gemini CLI：settings.json），然后重启客户端。",
   "User guide: Connect an AI agent": "用户指南：连接 AI 智能体",
+  "Checking for Node.js…": "正在查找 Node.js…",
+  "Node not found.": "未找到 Node。",
+  "Get Node.js from nodejs.org": "从 nodejs.org 获取 Node.js",
+  "Copy link": "复制链接",
   // The Python notebook (decision 901).
   "+ AI prompt": "+ AI 提示",
   "+ Code": "+ 代码",
@@ -11438,6 +11442,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  [/^Node (.+) found\.$/, (m) => `已找到 Node ${m[1]}。`],
+  [/^Node (.+) found, 22 or newer needed\.$/, (m) => `已找到 Node ${m[1]}，需要 22 或更新版本。`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "外侧", "interior": "内侧", "+x": "+X 侧", "-x": "−X 侧", "+y": "+Y 侧", "-y": "−Y 侧" }; return `仅从一侧扫描：${n[m[1]!]}覆盖 ${m[2]} %，${n[m[3]!]} ${m[4]} %。`; }],
   // Stretch's report.

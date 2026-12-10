@@ -27,3 +27,22 @@ export const claudeCodeCommand = (path: string): string => `claude mcp add lapin
 /** The `mcpServers` setting for Claude Desktop (claude_desktop_config.json), Gemini CLI (settings.json) and the clients that read the same shape; backslashes are escaped by JSON. */
 export const mcpServersJson = (path: string): string =>
   JSON.stringify({ mcpServers: { lapin: { command: 'node', args: [cleanPath(path)] } } }, null, 2);
+
+/** The Node.js major version the bridge needs (scripts/lapin-mcp.mjs). */
+export const NODE_MIN_MAJOR = 22;
+
+/** What the Node check found: no Node, a version that is old enough, or one that is too old (or not understood). */
+export type NodeCheck = { state: 'missing' } | { state: 'ok' | 'old'; version: string };
+
+/** The `major.minor.patch` of `node --version` output (`v22.3.1`, possibly with a line around it); null when it holds none. */
+export function parseNodeVersion(output: string | null | undefined): { major: number; version: string } | null {
+  const m = /v?(\d+)\.(\d+)\.(\d+)/.exec(output ?? '');
+  return m ? { major: Number(m[1]), version: `${m[1]}.${m[2]}.${m[3]}` } : null;
+}
+
+/** The check from what `node --version` printed (null: it did not run, so Node is not installed). */
+export function checkNode(output: string | null | undefined): NodeCheck {
+  const v = parseNodeVersion(output);
+  if (!v) return { state: 'missing' };
+  return { state: v.major >= NODE_MIN_MAJOR ? 'ok' : 'old', version: v.version };
+}

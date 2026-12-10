@@ -16,16 +16,17 @@ The connection uses the Model Context Protocol (MCP), the standard way AI client
 
 ## Connect from the installed app
 
-1. Open **? → Connect an AI agent…**.
-2. The window shows where the script is in your installed Lapin, and a command for each kind of client, with a **Copy** button.
-3. **Claude Code**: copy the command and run it in a terminal. It looks like
+1. Open **? → Connect an AI agent…**, or **File → Export → Connect an AI agent…** (the same window).
+2. The window checks for Node.js on your computer and says so: **Node 22.x found**, **Node X found, 22 or newer needed**, or **Node not found** with the address to get it (nodejs.org, with a button that copies the link). The check never blocks anything: the commands below stay available either way.
+3. It shows where the script is in your installed Lapin, and a command for each kind of client, with a **Copy** button.
+4. **Claude Code**: copy the command and run it in a terminal. It looks like
 
    ```sh
    claude mcp add lapin -- node "/Applications/Lapin.app/Contents/Resources/resources/lapin-mcp.mjs"
    ```
 
    with your own path (it has quotes because a path can contain spaces).
-4. **Claude Desktop, Gemini CLI and other clients with an `mcpServers` setting**: copy the JSON into the client's settings file, then restart the client.
+5. **Claude Desktop, Gemini CLI and other clients with an `mcpServers` setting**: copy the JSON into the client's settings file, then restart the client.
 
    ```json
    {
@@ -36,7 +37,7 @@ The connection uses the Model Context Protocol (MCP), the standard way AI client
    ```
 
    Claude Desktop reads `claude_desktop_config.json` (its Settings → Developer → Edit Config opens it); Gemini CLI reads `settings.json` in its `.gemini` folder. If the file already has `mcpServers`, add `lapin` beside the others.
-5. Any other client that starts a stdio MCP server takes the same two parts: the command `node` and the script's path as its argument.
+6. Any other client that starts a stdio MCP server takes the same two parts: the command `node` and the script's path as its argument.
 
 Then ask the agent about your model, for example "list the walls of the ground floor". The first thing it does is call `lapin_info`, which tells it the product, its modules and every command with its arguments.
 

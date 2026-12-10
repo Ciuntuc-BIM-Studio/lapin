@@ -15730,6 +15730,10 @@ export const SV: Record<string, string> = {
   "Claude Desktop, Gemini CLI and other clients with an mcpServers setting": "Claude Desktop, Gemini CLI och andra klienter med inställningen mcpServers",
   "Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.": "Lägg till detta i klientens inställningsfil (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json) och starta sedan om klienten.",
   "User guide: Connect an AI agent": "Användarguide: Anslut en AI-agent",
+  "Checking for Node.js…": "Söker efter Node.js…",
+  "Node not found.": "Node hittades inte.",
+  "Get Node.js from nodejs.org": "Hämta Node.js från nodejs.org",
+  "Copy link": "Kopiera länk",
   // The Python notebook (decision 901).
   "+ AI prompt": "+ AI-prompt",
   "+ Code": "+ Kod",
@@ -17623,6 +17627,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Node (.+) found\.$/, (m) => `Node ${m[1]} hittades.`],
+  [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} hittades, 22 eller nyare krävs.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "utsidan", "interior": "insidan", "+x": "sidan +X", "-x": "sidan −X", "+y": "sidan +Y", "-y": "sidan −Y" }; return `Skannad från bara en sida: ${n[m[1]!]} är täckt till ${m[2]} %, ${n[m[3]!]} till ${m[4]} %.`; }],
   // Stretch's report.

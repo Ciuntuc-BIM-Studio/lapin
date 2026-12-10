@@ -15679,6 +15679,10 @@ export const RU: Record<string, string> = {
   "Claude Desktop, Gemini CLI and other clients with an mcpServers setting": "Claude Desktop, Gemini CLI и другие клиенты с параметром mcpServers",
   "Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.": "Добавьте это в файл настроек клиента (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), затем перезапустите клиент.",
   "User guide: Connect an AI agent": "Руководство пользователя: Подключить ИИ-агента",
+  "Checking for Node.js…": "Поиск Node.js…",
+  "Node not found.": "Node не найден.",
+  "Get Node.js from nodejs.org": "Скачайте Node.js на nodejs.org",
+  "Copy link": "Копировать ссылку",
   "Clash tests run on every submission": "Проверки коллизий выполняются при каждой отправке",
   "New hard clashes stop the approval": "Новые жёсткие коллизии останавливают утверждение",
   "New hard clashes allowed": "Допустимо новых жёстких коллизий",
@@ -17608,6 +17612,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
 };
 export const RU_PATTERNS: Language['patterns'] = [
+  [/^Node (.+) found\.$/, (m) => `Найден Node ${m[1]}.`],
+  [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Найден Node ${m[1]}, нужна версия 22 или новее.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "наружная сторона", "interior": "внутренняя сторона", "+x": "сторона +X", "-x": "сторона −X", "+y": "сторона +Y", "-y": "сторона −Y" }; return `Отсканировано только с одной стороны: ${n[m[1]!]} покрыта на ${m[2]} %, ${n[m[3]!]} — на ${m[4]} %.`; }],
   // Stretch's report.

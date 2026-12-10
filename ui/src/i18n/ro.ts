@@ -9536,6 +9536,10 @@ export const RO: Record<string, string> = {
   "Claude Desktop, Gemini CLI and other clients with an mcpServers setting": "Claude Desktop, Gemini CLI și alți clienți cu setarea mcpServers",
   "Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.": "Adaugă asta în fișierul de setări al clientului (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), apoi repornește clientul.",
   "User guide: Connect an AI agent": "Ghidul utilizatorului: Conectează un agent AI",
+  "Checking for Node.js…": "Se caută Node.js…",
+  "Node not found.": "Node nu a fost găsit.",
+  "Get Node.js from nodejs.org": "Ia Node.js de la nodejs.org",
+  "Copy link": "Copiază linkul",
   // The Python notebook (decision 901).
   "+ AI prompt": "+ Prompt AI",
   "+ Code": "+ Cod",
@@ -11400,6 +11404,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Node (.+) found\.$/, (m) => `Node ${m[1]} găsit.`],
+  [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} găsit, e nevoie de 22 sau mai nou.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "fața exterioară", "interior": "fața interioară", "+x": "latura +X", "-x": "latura −X", "+y": "latura +Y", "-y": "latura −Y" }; return `Scanat dintr-o singură parte: ${n[m[1]!]} e acoperită ${m[2]} %, ${n[m[3]!]} ${m[4]} %.`; }],
   // Stretch's report.

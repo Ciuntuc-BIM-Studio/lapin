@@ -108,6 +108,39 @@ fn mcp_script_path(app: AppHandle) -> Result<String, String> {
     Ok(p.to_string_lossy().into_owned())
 }
 
+/// The output of `node --version` ("v22.3.1"), for the Node check in Connect an AI agent (the bridge needs Node 22+). A
+/// fixed command with no arguments from the UI. A macOS or Linux app starts with a short PATH (no Homebrew, no nvm), so when
+/// `node` is not found the user's login shell is asked once. Err when Node cannot be found.
+#[tauri::command]
+async fn node_version() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        fn run(mut cmd: Command) -> Option<String> {
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                cmd.creation_flags(0x0800_0000);
+            }
+            let out = cmd.stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+            if !out.status.success() { return None; }
+            let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if text.is_empty() { None } else { Some(text) }
+        }
+        let mut direct = Command::new("node");
+        direct.arg("--version");
+        if let Some(v) = run(direct) { return Ok(v); }
+        #[cfg(unix)]
+        {
+            let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string());
+            let mut login = Command::new(shell);
+            login.args(["-lc", "node --version"]);
+            if let Some(v) = run(login) { return Ok(v.lines().last().unwrap_or("").to_string()); }
+        }
+        Err("Node was not found.".to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// The engine's WebSocket address, once it has said it is listening.
 #[tauri::command]
 async fn engine_url(engine: State<'_, Arc<Engine>>) -> Result<String, String> {
@@ -1170,7 +1203,7 @@ pub fn run() {
         .manage(Arc::new(OllamaCalls::default()))
         .manage(Arc::new(SettingsFile::default()))
         .manage(Arc::new(SecretsFile::default()))
-        .invoke_handler(tauri::generate_handler![engine_url, safe_mode, mcp_script_path, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set])
+        .invoke_handler(tauri::generate_handler![engine_url, safe_mode, mcp_script_path, node_version, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set])
         .setup({
             let engine = engine.clone();
             move |app| {

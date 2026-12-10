@@ -1,12 +1,12 @@
 /**
- * Help → Connect an AI agent… (desktop only): the commands that connect an MCP client to the open Lapin through the bridge
+ * Help → Connect an AI agent… and File → Export → Connect an AI agent… (desktop only): the commands that connect an MCP client to the open Lapin through the bridge
  * script bundled in the installed app (docs/mcp.md, docs/user/mcp.md). The path is the app's own resource folder.
  */
 
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { notify } from '../app/store';
-import { claudeCodeCommand, cleanPath, mcpServersJson } from '../app/mcpConnect';
+import { notify, useUi } from '../app/store';
+import { checkNode, claudeCodeCommand, cleanPath, mcpServersJson, type NodeCheck } from '../app/mcpConnect';
 import { useDialogFocus, useEscapeClose } from './dialogFocus';
 import { openLink } from './support';
 
@@ -21,11 +21,38 @@ function Snippet({ text }: { text: string }) {
   );
 }
 
+/** The Node check: what `node --version` says on this computer (the desktop shell's `node_version`), as one line. */
+function NodeLine({ check }: { check: NodeCheck | null }) {
+  if (!check) return <p className="muted small" data-node="checking">Checking for Node.js…</p>;
+  if (check.state === 'ok') return <p className="small" data-node="ok" role="status"><span>{`Node ${check.version} found.`}</span></p>;
+  // The app opens no address of its own choosing: the link is copied, the browser is the user's.
+  const get = <> <span>Get Node.js from nodejs.org</span> <button type="button" className="link" onClick={() => copy('https://nodejs.org/')}>Copy link</button></>;
+  return (
+    <p className="small error-text" data-node={check.state} role="status">
+      <span>{check.state === 'old' ? `Node ${check.version} found, 22 or newer needed.` : 'Node not found.'}</span>{get}
+    </p>
+  );
+}
+
+/** The dialog as the File menu opens it (the module registry's dialogs take no props): it closes by clearing the open dialog. */
+export function ConnectAgentDialogHost() {
+  return <ConnectAgentDialog onClose={() => useUi.setState({ dialog: null })} />;
+}
+
 export function ConnectAgentDialog({ onClose }: { onClose: () => void }) {
   const focus = useDialogFocus<HTMLDivElement>();
   useEscapeClose(onClose);
   const [path, setPath] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [node, setNode] = useState<NodeCheck | null>(null);
+  useEffect(() => {
+    void (async () => {
+      try {
+        const { invoke } = await import('@tauri-apps/api/core');
+        setNode(checkNode(await invoke<string>('node_version')));
+      } catch { setNode({ state: 'missing' }); }
+    })();
+  }, []);
   useEffect(() => {
     void (async () => {
       try {
@@ -44,6 +71,7 @@ export function ConnectAgentDialog({ onClose }: { onClose: () => void }) {
         <div className="dialog-body">
           <p>Connect an AI agent (Claude Code, Claude Desktop, Gemini CLI or any other MCP client) to the Lapin that is open now. The agent drives the model through the same commands as the interface: its edits show at once, and each one is one undo step.</p>
           <p className="muted small">It needs Node.js 22 or newer on this computer (nodejs.org), and Lapin open while the agent works.</p>
+          <NodeLine check={node} />
           {problem && <><p className="error-text" role="alert">{problem}</p><p className="muted small">Use scripts/lapin-mcp.mjs from the source folder instead.</p></>}
           {path && <>
             <h4>The bridge script</h4>

@@ -15671,6 +15671,10 @@ export const EL: Record<string, string> = {
   "Claude Desktop, Gemini CLI and other clients with an mcpServers setting": "Claude Desktop, Gemini CLI και άλλοι πελάτες με ρύθμιση mcpServers",
   "Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.": "Προσθέστε αυτό στο αρχείο ρυθμίσεων του πελάτη (Claude Desktop: claude_desktop_config.json· Gemini CLI: settings.json) και επανεκκινήστε τον πελάτη.",
   "User guide: Connect an AI agent": "Οδηγός χρήστη: Σύνδεση πράκτορα AI",
+  "Checking for Node.js…": "Αναζήτηση του Node.js…",
+  "Node not found.": "Το Node δεν βρέθηκε.",
+  "Get Node.js from nodejs.org": "Κατεβάστε το Node.js από το nodejs.org",
+  "Copy link": "Αντιγραφή συνδέσμου",
   // The Python notebook (decision 901).
   "+ AI prompt": "+ Προτροπή AI",
   "+ Code": "+ Κώδικας",
@@ -17564,6 +17568,8 @@ const S5D_TAILS_EL: Record<string, string> = {
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Node (.+) found\.$/, (m) => `Βρέθηκε το Node ${m[1]}.`],
+  [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Βρέθηκε το Node ${m[1]}, απαιτείται η έκδοση 22 ή νεότερη.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "η εξωτερική πλευρά", "interior": "η εσωτερική πλευρά", "+x": "η πλευρά +X", "-x": "η πλευρά −X", "+y": "η πλευρά +Y", "-y": "η πλευρά −Y" }; return `Σαρώθηκε από μία μόνο πλευρά: ${n[m[1]!]} καλύπτεται κατά ${m[2]} %, ${n[m[3]!]} κατά ${m[4]} %.`; }],
   // Stretch's report.

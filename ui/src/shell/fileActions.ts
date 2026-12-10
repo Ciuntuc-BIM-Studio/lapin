@@ -79,6 +79,8 @@ export function baseFileActions(): FileAction[] {
     // AC4 (decision 1061): Archicad library parts (.gsm) read without Archicad and made the project's types; no Archicad needed, so in Import.
     { id: 'file.archicadLibraryParts', label: 'Archicad library part…', menu: 'archicad-library-parts', shown: () => hasModule('archicad') && !engineInBrowser, run: () => { void import('../modules/archicad/libraryParts').then((m) => m.pickLibraryParts()); } },
     { id: 'file.archicadSend', label: 'Archicad: Send to Atrium…', menu: 'archicad-send', shown: () => hasModule('archicad') && !engineInBrowser, run: dialog('archicadSend') },
+    // The MCP bridge's commands for an AI agent (docs/mcp.md): the same dialog as Help → Connect an AI agent…; desktop only, where the bridge script is bundled.
+    { id: 'file.connectAgent', label: 'Connect an AI agent…', menu: 'connect-agent', shown: () => isDesktop(), run: dialog('connectAgent') },
     // Lapin Extensions (docs/plan-extensions.md): content packs from the catalogue, into Lapin's own libraries.
     { id: 'file.extensions', label: 'Extensions…', menu: 'extensions', run: dialog('extensions') },
     // Server and collaboration (docs/remote.md): the project's history and its remote, a server or a folder.
@@ -107,7 +109,7 @@ export const HOST_SECTIONS: FileSection[] = [
   {
     ids: [
       { sub: 'Import', ids: ['file.importProjectTypes', 'file.importIfc', 'file.importFragments', 'file.importBos', 'file.importSdnf', 'file.linkIfc', 'file.linkLapin', 'file.linkPointCloud', 'file.linkDxf', 'file.importDxf', 'file.importTrace', 'file.importMesh', 'file.archicadLibraryParts'] },
-      { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportEnergy', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.publish'] },
+      { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportEnergy', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.connectAgent', 'file.publish'] },
       { sub: 'Collaborate', ids: ['file.speckleSend', 'file.speckleReceive', 'file.archicadReceive', 'file.archicadUpdate', 'file.archicadSend', 'file.cdeProjects', 'file.collaborate', 'file.saveServer', 'file.getLatest', 'file.openServer', 'file.share', 'file.join'] },
     ],
   },

@@ -9636,6 +9636,10 @@ export const LO: Record<string, string> = {
   "Claude Desktop, Gemini CLI and other clients with an mcpServers setting": "Claude Desktop, Gemini CLI ແລະ client ອື່ນທີ່ມີການຕັ້ງຄ່າ mcpServers",
   "Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.": "ເພີ່ມສິ່ງນີ້ໃສ່ໄຟລ໌ການຕັ້ງຄ່າຂອງ client (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json) ແລ້ວເລີ່ມ client ໃໝ່.",
   "User guide: Connect an AI agent": "ຄູ່ມືຜູ້ໃຊ້: ເຊື່ອມຕໍ່ເອເຈນ AI",
+  "Checking for Node.js…": "ກຳລັງຊອກຫາ Node.js…",
+  "Node not found.": "ບໍ່ພົບ Node.",
+  "Get Node.js from nodejs.org": "ດາວໂຫຼດ Node.js ຈາກ nodejs.org",
+  "Copy link": "ສຳເນົາລິ້ງ",
   // The Python notebook (decision 901).
   "+ AI prompt": "+ ພຣອມ AI",
   "+ Code": "+ ລະຫັດ",
@@ -11500,6 +11504,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  [/^Node (.+) found\.$/, (m) => `ພົບ Node ${m[1]}.`],
+  [/^Node (.+) found, 22 or newer needed\.$/, (m) => `ພົບ Node ${m[1]}, ຕ້ອງການເວີຊັນ 22 ຫຼືໃໝ່ກວ່າ.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "ດ້ານນອກ", "interior": "ດ້ານໃນ", "+x": "ດ້ານ +X", "-x": "ດ້ານ −X", "+y": "ດ້ານ +Y", "-y": "ດ້ານ −Y" }; return `ສະແກນຈາກດ້ານດຽວເທົ່ານັ້ນ: ${n[m[1]!]} ຖືກປົກຄຸມ ${m[2]} %, ${n[m[3]!]} ${m[4]} %.`; }],
   // Stretch's report.

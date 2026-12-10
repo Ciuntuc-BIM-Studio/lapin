@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claudeCodeCommand, cleanPath, mcpServersJson, quotePath } from './mcpConnect';
+import { checkNode, parseNodeVersion, claudeCodeCommand, cleanPath, mcpServersJson, quotePath } from './mcpConnect';
 
 const MAC = '/Applications/Lapin.app/Contents/Resources/resources/lapin-mcp.mjs';
 const SUPPORT = '/Users/me/Library/Application Support/Lapin/resources/lapin-mcp.mjs';
@@ -27,5 +27,25 @@ describe('connecting an MCP client', () => {
     expect(json).toContain('C:\\\\Program Files\\\\Lapin');
     expect(JSON.parse(json)).toEqual({ mcpServers: { lapin: { command: 'node', args: [WIN] } } });
     expect(JSON.parse(mcpServersJson(SUPPORT)).mcpServers.lapin.args[0]).toBe(SUPPORT);
+  });
+});
+
+describe('the Node check', () => {
+  it('reads node --version output', () => {
+    expect(parseNodeVersion('v22.3.1\n')).toEqual({ major: 22, version: '22.3.1' });
+    expect(parseNodeVersion('  v18.19.0  ')).toEqual({ major: 18, version: '18.19.0' });
+    expect(parseNodeVersion('')).toBeNull();
+    expect(parseNodeVersion('command not found')).toBeNull();
+    expect(parseNodeVersion(null)).toBeNull();
+  });
+
+  it('accepts 22 and newer, warns on older, reports a missing Node', () => {
+    expect(checkNode('v22.0.0')).toEqual({ state: 'ok', version: '22.0.0' });
+    expect(checkNode('v24.1.0')).toEqual({ state: 'ok', version: '24.1.0' });
+    expect(checkNode('v100.0.0')).toEqual({ state: 'ok', version: '100.0.0' });
+    expect(checkNode('v21.7.3')).toEqual({ state: 'old', version: '21.7.3' });
+    expect(checkNode('v8.0.0')).toEqual({ state: 'old', version: '8.0.0' });
+    expect(checkNode(null)).toEqual({ state: 'missing' });
+    expect(checkNode('nonsense')).toEqual({ state: 'missing' });
   });
 });

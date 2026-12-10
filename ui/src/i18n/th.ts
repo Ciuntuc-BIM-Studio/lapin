@@ -15730,6 +15730,10 @@ export const TH: Record<string, string> = {
   "Claude Desktop, Gemini CLI and other clients with an mcpServers setting": "Claude Desktop, Gemini CLI และไคลเอนต์อื่นที่มีการตั้งค่า mcpServers",
   "Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.": "เพิ่มข้อความนี้ลงในไฟล์การตั้งค่าของไคลเอนต์ (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json) แล้วรีสตาร์ตไคลเอนต์.",
   "User guide: Connect an AI agent": "คู่มือผู้ใช้: เชื่อมต่อเอเจนต์ AI",
+  "Checking for Node.js…": "กำลังค้นหา Node.js…",
+  "Node not found.": "ไม่พบ Node.",
+  "Get Node.js from nodejs.org": "รับ Node.js ได้ที่ nodejs.org",
+  "Copy link": "คัดลอกลิงก์",
   // The Python notebook (decision 901).
   "+ AI prompt": "+ พรอมต์ AI",
   "+ Code": "+ โค้ด",
@@ -17623,6 +17627,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Node (.+) found\.$/, (m) => `พบ Node ${m[1]}.`],
+  [/^Node (.+) found, 22 or newer needed\.$/, (m) => `พบ Node ${m[1]} ต้องใช้เวอร์ชัน 22 หรือใหม่กว่า.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "ด้านนอก", "interior": "ด้านใน", "+x": "ด้าน +X", "-x": "ด้าน −X", "+y": "ด้าน +Y", "-y": "ด้าน −Y" }; return `สแกนจากด้านเดียวเท่านั้น: ${n[m[1]!]} ครอบคลุม ${m[2]} %, ${n[m[3]!]} ${m[4]} %.`; }],
   // Stretch's report.

@@ -16,16 +16,17 @@ Legătura folosește Model Context Protocol (MCP), felul standard în care clien
 
 ## Conectare din aplicația instalată
 
-1. Deschide **? → Conectează un agent AI…**.
-2. Fereastra arată unde este scriptul în Lapin-ul tău instalat și câte o comandă pentru fiecare fel de client, cu un buton **Copiază**.
-3. **Claude Code**: copiază comanda și rulează-o într-un terminal. Arată așa
+1. Deschide **? → Conectează un agent AI…** sau **Fișier → Exportă → Conectează un agent AI…** (aceeași fereastră).
+2. Fereastra caută Node.js pe calculatorul tău și spune ce a găsit: **Node 22.x găsit**, **Node X găsit, e nevoie de 22 sau mai nou** sau **Node nu a fost găsit**, cu adresa de unde îl iei (nodejs.org, cu un buton care copiază linkul). Verificarea nu blochează nimic: comenzile de mai jos rămân disponibile oricum.
+3. Fereastra arată unde este scriptul în Lapin-ul tău instalat și câte o comandă pentru fiecare fel de client, cu un buton **Copiază**.
+4. **Claude Code**: copiază comanda și rulează-o într-un terminal. Arată așa
 
    ```sh
    claude mcp add lapin -- node "/Applications/Lapin.app/Contents/Resources/resources/lapin-mcp.mjs"
    ```
 
    cu calea ta (are ghilimele pentru că o cale poate conține spații).
-4. **Claude Desktop, Gemini CLI și alți clienți cu setarea `mcpServers`**: copiază JSON-ul în fișierul de setări al clientului, apoi repornește clientul.
+5. **Claude Desktop, Gemini CLI și alți clienți cu setarea `mcpServers`**: copiază JSON-ul în fișierul de setări al clientului, apoi repornește clientul.
 
    ```json
    {
@@ -36,7 +37,7 @@ Legătura folosește Model Context Protocol (MCP), felul standard în care clien
    ```
 
    Claude Desktop citește `claude_desktop_config.json` (Settings → Developer → Edit Config îl deschide); Gemini CLI citește `settings.json` din folderul `.gemini`. Dacă fișierul are deja `mcpServers`, adaugă `lapin` lângă celelalte.
-5. Orice alt client care pornește un server MCP pe stdio primește aceleași două părți: comanda `node` și calea scriptului ca argument.
+6. Orice alt client care pornește un server MCP pe stdio primește aceleași două părți: comanda `node` și calea scriptului ca argument.
 
 Apoi întreabă agentul despre modelul tău, de exemplu „listează pereții de la parter”. Primul lucru pe care îl face este să cheme `lapin_info`, care îi spune produsul, modulele lui și fiecare comandă cu argumentele ei.
 
