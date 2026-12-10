@@ -202,6 +202,38 @@ public static class Views
     /// <summary>Whether a view takes an orientation (decision 526): a plan (a floor, ceiling, foundation, site or location plan); a section or an elevation looks where its line or side says.</summary>
     public static bool Orientable(Entity view) => (view.Str("kind") ?? "plan") == "plan";
 
+    /// <summary>An underlay's opacity when its plan keeps none: the faded grey drawn before it could be chosen (decision 2300).</summary>
+    public const double DefaultUnderlayOpacity = 0.32;
+    /// <summary>The faintest an underlay is drawn (5 %).</summary>
+    public const double MinUnderlayOpacity = 0.05;
+
+    /// <summary>
+    /// How a plan draws its reference level (decisions 2300, 2591): its tint colour (#rrggbb, lower case; null: the drawing in
+    /// grey) and its opacity (0.05-1), from its <c>underlayStyle</c>; the default (grey, 32 %) for a plan that keeps none.
+    /// </summary>
+    public static (string? Color, double Opacity) UnderlayStyleOf(Entity view)
+    {
+        var s = view.Attrs["underlayStyle"] as JsonObject;
+        var color = (string?)(s?["color"] as JsonValue) is { } c ? UnderlayColour(c) : null;
+        var opacity = Json.Number(s?["opacity"]) is { } o && double.IsFinite(o) ? Math.Clamp(o, MinUnderlayOpacity, 1) : DefaultUnderlayOpacity;
+        return (color, opacity);
+    }
+
+    /// <summary>A colour as #rrggbb in lower case; null when it is not one.</summary>
+    static string? UnderlayColour(string c) =>
+        c.Length == 7 && c[0] == '#' && c.Skip(1).All(Uri.IsHexDigit) ? c.ToLowerInvariant() : null;
+
+    /// <summary>
+    /// The reference level a command's <c>underlay</c> names, kept by a level's default plan when it is saved as its plan view (the
+    /// level its browser chose for it, which the view then shows); null when none is named or the view is a saved one already.
+    /// </summary>
+    static string? CarriedUnderlay(ICommandContext ctx, Entity view, string? sid) =>
+        ctx.Model.Get(view.Id) is null && sid is { Length: > 0 } && sid != view.Str("storeyId")
+            ? Spatial.Require(ctx.Model, sid, IfcClass.BuildingStorey).Id : null;
+
+    /// <summary>Whether a plan is shown turned to true north (decision 447; kept with the view since decision 2591): off unless it says so.</summary>
+    public static bool TrueNorthUp(Entity view) => view.Attrs["trueNorth"] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+
     /// <summary>The value of <c>orientation</c> that follows the UCS's X axis (as AutoCAD's PLAN to the current UCS), as it changes.</summary>
     public const string FollowUcs = "ucs";
 
@@ -2194,6 +2226,50 @@ public static class Views
             else attrs.Remove("underlay");
             ctx.Replace(v.With(attrs: attrs));
             return null;
+        });
+
+        // How a plan draws its reference level (decisions 2300, 2591): a tint colour (#rrggbb; null: the drawing in grey) and an
+        // opacity (0.05-1), kept with the view as `underlayStyle` (before, in the browser); on screen only, never printed.
+        // {id, color?, opacity?, underlay?}: what is left out keeps the view's value (else the default, grey at 32 %). A level's
+        // default plan is saved as its plan view with it (OwnView, as a crop is), and `underlay`, the reference level chosen for
+        // that default plan in a browser, goes along so the plan keeps showing it.
+        r.Command("view.setUnderlayStyle", "Underlay colour and opacity", (ctx, a) =>
+        {
+            var v = Find(ctx.Model, (string?)a["id"] ?? "") is { } x && x.Str("kind") == "plan" ? x : throw new CommandException("Not a plan view.");
+            if (SitePlans.Of(v) != null) throw new CommandException("A site plan has no underlay.");
+            var (color, opacity) = UnderlayStyleOf(v);
+            if (a.ContainsKey("color"))
+                color = a["color"] is null ? null
+                    : a["color"] is JsonValue cv && cv.TryGetValue<string>(out var c) && UnderlayColour(c) is { } ok ? ok
+                    : throw new CommandException("An underlay's colour is #rrggbb.");
+            if (a["opacity"] is not null)
+                opacity = Json.Number(a["opacity"]) is { } o && double.IsFinite(o) ? Math.Clamp(o, MinUnderlayOpacity, 1) : throw new CommandException("An underlay's opacity is a number from 0.05 to 1.");
+            var carried = CarriedUnderlay(ctx, v, (string?)a["underlay"]);
+            var id = OwnView(ctx, v, attrs =>
+            {
+                var style = new JsonObject { ["opacity"] = Math.Round(opacity, 4) };
+                if (color != null) style["color"] = color;
+                attrs["underlayStyle"] = style;
+                if (carried != null && attrs["underlay"] is null) attrs["underlay"] = carried;
+            });
+            return new JsonObject { ["id"] = id };
+        });
+
+        // A plan turned on screen to true north (decision 447), kept with the view as `trueNorth` (decision 2591; before, on the
+        // computer): {id, on, underlay?}. On screen only: sheets and the PDF keep project north up. A level's default plan is saved
+        // as its plan view with it, the reference level its browser chose going along, as with view.setUnderlayStyle.
+        r.Command("view.setTrueNorth", "True north up", (ctx, a) =>
+        {
+            var v = Find(ctx.Model, (string?)a["id"] ?? "") is { } x && x.Str("kind") == "plan" ? x : throw new CommandException("Not a plan view.");
+            var on = a["on"] is JsonValue jv && jv.TryGetValue<bool>(out var b) ? b : throw new CommandException("Say on: true or false.");
+            var carried = SitePlans.Of(v) == null ? CarriedUnderlay(ctx, v, (string?)a["underlay"]) : null;
+            var id = OwnView(ctx, v, attrs =>
+            {
+                // Kept when off too: a view that says off is not read again from what a browser remembered before (the interface's fallback).
+                attrs["trueNorth"] = on;
+                if (carried != null && attrs["underlay"] is null) attrs["underlay"] = carried;
+            });
+            return new JsonObject { ["id"] = id };
         });
 
         // A plan's orientation (decision 526: AutoCAD's PLAN, Revit's rotated crop, ArchiCAD's Set Orientation): {id, angle: ° (the model

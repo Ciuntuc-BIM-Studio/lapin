@@ -105,6 +105,10 @@ export const RO: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Opacitatea fundalului",
   "Underlay colour": "Culoarea fundalului",
+  "Underlay colour (saved with the view)": "Culoarea fundalului (se salvează cu vederea)",
+  "Underlay opacity (saved with the view)": "Opacitatea fundalului (se salvează cu vederea)",
+  "True north up (saved with the view): click for project north": "Nordul geografic în sus (se salvează cu vederea): clic pentru nordul proiectului",
+  "Project north up (saved with the view): click to turn the plan to true north": "Nordul proiectului în sus (se salvează cu vederea): clic ca planul să se rotească spre nordul geografic",
   "Underlay in grey (no tint)": "Fundal gri (fără culoare)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Măsoară de-a lungul",

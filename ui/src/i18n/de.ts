@@ -107,6 +107,10 @@ export const DE: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Deckkraft der Unterlage",
   "Underlay colour": "Farbe der Unterlage",
+  "Underlay colour (saved with the view)": "Farbe der Unterlage (wird mit der Ansicht gespeichert)",
+  "Underlay opacity (saved with the view)": "Deckkraft der Unterlage (wird mit der Ansicht gespeichert)",
+  "True north up (saved with the view): click for project north": "Geografisch Nord oben (wird mit der Ansicht gespeichert): Klick für Projektnord",
+  "Project north up (saved with the view): click to turn the plan to true north": "Projektnord oben (wird mit der Ansicht gespeichert): Klick, um den Grundriss nach geografisch Nord zu drehen",
   "Underlay in grey (no tint)": "Unterlage in Grau (ohne Farbton)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Entlang messen",

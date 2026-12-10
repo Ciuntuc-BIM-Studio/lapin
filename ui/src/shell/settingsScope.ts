@@ -17,6 +17,17 @@ export const SCOPE_NOTE: Record<Scope, string> = {
 /** The small badge on a field that sits among others of another scope (Preferences: Diagram colours, the project's points). */
 export const SAVED_IN_PROJECT = 'Saved in the project';
 
+/**
+ * Settings shown on a view's own bar rather than in a dialog, kept with that view in the project (decision 2591, T3 step 4a; before,
+ * on this computer): a plan's underlay colour and opacity, and its true north up. Their tooltips say so.
+ */
+export const VIEW_KEPT: Record<string, string> = {
+  underlayColour: 'Underlay colour (saved with the view)',
+  underlayOpacity: 'Underlay opacity (saved with the view)',
+  trueNorthOn: 'True north up (saved with the view): click for project north',
+  trueNorthOff: 'Project north up (saved with the view): click to turn the plan to true north',
+};
+
 /** The settings dialogs by the id the store's `dialog` holds. Dialogs of both kinds (Hatch patterns: the project's and My patterns) or unchecked ones are left out. */
 export const DIALOG_SCOPE: Record<string, Scope> = {
   // The user's own, on this computer.

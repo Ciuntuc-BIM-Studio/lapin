@@ -81,18 +81,27 @@ export const setUcs = (f: Frame | null) => execute('project.location', { ucs: f 
 export const setLocationShown = (show: boolean) => execute('project.location', { show });
 
 // ─── A plan turned to true north (decision 447) ───
-// Each plan's choice (project north up, as drawn; or true north up, the plan turned by the angle to true north),
-// kept on this computer by the plan's key; on screen only: sheets and the PDF print project north up.
-const NORTH_KEY = 'lapin.trueNorth';
+// Each plan's choice (project north up, as drawn; or true north up, the plan turned by the angle to true north), kept with
+// the plan's view in the project since decision 2591 (`trueNorth`); on screen only: sheets and the PDF print project north up.
+// Builds before kept it on the computer by the plan's key: read as the plan's fallback until it is changed, never written.
+export const LEGACY_NORTH_KEY = 'lapin.trueNorth';
 function readNorth(): Record<string, boolean> {
-  try { const v = JSON.parse(localStorage.getItem(NORTH_KEY) ?? '{}'); return v && typeof v === 'object' ? v as Record<string, boolean> : {}; } catch { return {}; }
+  try { const v = JSON.parse(localStorage.getItem(LEGACY_NORTH_KEY) ?? '{}'); return v && typeof v === 'object' ? v as Record<string, boolean> : {}; } catch { return {}; }
 }
+/** What this browser remembered per plan before decision 2591. */
 export const useTrueNorth = create<{ on: Record<string, boolean> }>(() => ({ on: readNorth() }));
-export function setTrueNorth(key: string, on: boolean): void {
-  const next = { ...useTrueNorth.getState().on };
-  if (on) next[key] = true; else delete next[key];
-  useTrueNorth.setState({ on: next });
-  try { localStorage.setItem(NORTH_KEY, JSON.stringify(next)); } catch { /* kept for this session */ }
+
+/** Whether a plan is shown true north up: its view's `trueNorth` when it says, else what this browser remembered for it before. */
+export const viewTrueNorth = (viewValue: unknown, legacy: boolean | undefined): boolean =>
+  typeof viewValue === 'boolean' ? viewValue : legacy === true;
+
+/**
+ * Turns a plan to true north or back, one undo step, kept with its view. A level's default plan (`plan:<storey>`) is saved
+ * as its plan view with it, `underlay` (the reference level this browser chose for it) going along. The view's id.
+ */
+export async function setTrueNorth(viewId: string, on: boolean, underlay?: string | null): Promise<string | null> {
+  const r = (await execute('view.setTrueNorth', { id: viewId, on, ...(underlay ? { underlay } : {}) })) as { id?: string } | null;
+  return r?.id ?? null;
 }
 
 /** The screen turn (radians, anticlockwise) that puts true north up: the plan's north (−sin θ, cos θ) turned by −θ. */

@@ -117,6 +117,10 @@ export const LT: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Pagrindo nepermatomumas",
   "Underlay colour": "Pagrindo spalva",
+  "Underlay colour (saved with the view)": "Pagrindo spalva (išsaugoma su vaizdu)",
+  "Underlay opacity (saved with the view)": "Pagrindo nepermatomumas (išsaugoma su vaizdu)",
+  "True north up (saved with the view): click for project north": "Geografinė šiaurė viršuje (išsaugoma su vaizdu): spustelėkite projekto šiaurei",
+  "Project north up (saved with the view): click to turn the plan to true north": "Projekto šiaurė viršuje (išsaugoma su vaizdu): spustelėkite, kad pasuktumėte planą į geografinę šiaurę",
   "Underlay in grey (no tint)": "Pagrindas pilkas (be atspalvio)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Matuoti išilgai",

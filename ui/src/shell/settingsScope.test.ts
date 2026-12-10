@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DIALOG_SCOPE, SCOPE_NOTE, scopeNote } from './settingsScope';
+import { DIALOG_SCOPE, SCOPE_NOTE, scopeNote, VIEW_KEPT } from './settingsScope';
+import { RO } from '../i18n/ro';
 import { TEMP_DIM_DIALOG } from '../viewport/tempDimProps';
 
 const SHELL = ['interface', 'interfaceStyle', 'quickTools', 'myTools', 'ribbonTools', 'shortcuts'];
@@ -22,4 +23,10 @@ describe('where a settings dialog keeps its values', () => {
     const missing = Object.keys(DIALOG_SCOPE).filter((id) => !SHELL.includes(id) && !dialog(id));
     expect(missing).toEqual([]);
   }, 120_000);
+  it('says on a plan\'s bar that the underlay look and true north up are saved with the view (decision 2591), in Romanian too', () => {
+    for (const phrase of Object.values(VIEW_KEPT)) {
+      expect(phrase).toContain('(saved with the view)');
+      expect(RO[phrase]).toContain('(se salvează cu vederea)');
+    }
+  });
 });

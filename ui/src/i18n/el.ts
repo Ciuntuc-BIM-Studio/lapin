@@ -105,6 +105,10 @@ export const EL: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Αδιαφάνεια υποβάθρου",
   "Underlay colour": "Χρώμα υποβάθρου",
+  "Underlay colour (saved with the view)": "Χρώμα υποβάθρου (αποθηκεύεται με την προβολή)",
+  "Underlay opacity (saved with the view)": "Αδιαφάνεια υποβάθρου (αποθηκεύεται με την προβολή)",
+  "True north up (saved with the view): click for project north": "Αληθινός βορράς προς τα πάνω (αποθηκεύεται με την προβολή): κλικ για τον βορρά του έργου",
+  "Project north up (saved with the view): click to turn the plan to true north": "Βορράς έργου προς τα πάνω (αποθηκεύεται με την προβολή): κλικ για να στραφεί η κάτοψη στον αληθινό βορρά",
   "Underlay in grey (no tint)": "Υπόβαθρο σε γκρι (χωρίς απόχρωση)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Μέτρηση κατά μήκος",

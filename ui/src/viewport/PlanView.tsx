@@ -65,10 +65,11 @@ import { useDisplay } from '../app/display';
 import { gridSnapStep, gridStepAt, useGridScale, usePrefs } from '../app/prefs';
 import { exportFile, planFileName } from '../engine/files';
 import { planViewAttr } from './planMapping';
-import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, trueNorthTurn, turn, ucsOf, useLocation, useTrueNorth } from '../app/location';
+import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, trueNorthTurn, turn, ucsOf, useLocation, useTrueNorth, viewTrueNorth } from '../app/location';
 import { UcsIcon } from './UcsIcon';
 import { drawnFrom, drawsOnDark, useDrawing } from './drawing';
-import { normalizeUnderlayStyle, setUnderlay, setUnderlayStyle, tintMatrix, useUnderlay, useUnderlayStyle } from './underlay';
+import { VIEW_KEPT } from '../shell/settingsScope';
+import { setUnderlay, setViewUnderlayStyle, tintMatrix, useUnderlay, useUnderlayStyle, viewUnderlayStyle, type UnderlayStyle } from './underlay';
 import { doubleClickEdit } from './doubleClickEdit';
 import { CadOverlay } from './cad/canvas';
 import { Crosshair } from './Crosshair';
@@ -202,9 +203,19 @@ export function PlanView() {
   const underId = typeof ownUnder === 'string' ? ownUnder : ownPlan ? undefined : remembered;
   const under = underId && underId !== storey?.id && nodes.get(underId) && !(ownPlan && typeof nodes.get(ownPlan)?.props.site === 'string') ? underId : null;
   const underDrawing = useDrawing(under ? underlayViewIdOf(nodes, under) : null);
-  // Its look (a tint colour, its opacity), remembered in this browser per plan (forum topic 436).
-  const underStyleKey = ownPlan ?? (storey ? storey.id : 'none');
-  const underStyle = normalizeUnderlayStyle(useUnderlayStyle((u) => u.of[underStyleKey]));
+  // Its look (a tint colour, its opacity; forum topic 436), kept with the plan's view (decision 2591); a plan whose view keeps none
+  // shows what this browser remembered for it before (by its view's id, else its level's), adopted into the view at its first change.
+  const legacyStyle = useUnderlayStyle((u) => u.of[ownPlan ?? (storey ? storey.id : 'none')]);
+  const keptStyle = viewUnderlayStyle(ownPlan ? nodes.get(ownPlan)?.props.underlayStyle : undefined, legacyStyle);
+  // A drag of the opacity or a pick in the colour dialog is drawn as it goes and kept once, at its end: one undo step.
+  const [draftStyle, setDraftStyle] = useState<{ key: string; style: UnderlayStyle } | null>(null);
+  const underStyle = draftStyle && draftStyle.key === (ownPlan ?? storey?.id ?? '') ? draftStyle.style : keptStyle;
+  /** Keeps the look in the plan's view: a level's default plan becomes its plan view, its browser's reference level going along. */
+  const keepUnderStyle = (patch: Partial<UnderlayStyle>) => {
+    if (!storey) { setDraftStyle(null); return; }
+    // The draft stays drawn until the view's new look comes back (or the change is refused), so it does not flash back.
+    void setViewUnderlayStyle(ownPlan ?? `plan:${storey.id}`, keptStyle, patch, ownPlan ? null : remembered).catch(() => null).finally(() => setDraftStyle(null));
+  };
   // The view (centre, zoom) is remembered per plan for the session, so the tab comes back as it was left.
   const key = ownPlan ?? (storey ? `plan:${storey.id}` : 'plan:none');
   const [view, setView] = useState<View>(() => recall<View>(key) ?? { cx: 4, cy: 2, scale: 60 });
@@ -239,7 +250,8 @@ export function PlanView() {
   const orientationValue = ownPlan ? nodes.get(ownPlan)?.props.orientation : undefined;
   const orientation = orientationOf(orientationValue, ucsAngle == null ? null : { origin: { x: 0, y: 0 }, angle: ucsAngle });
   const oriented = Math.abs(orientation) > 1e-9;
-  const northOn = useTrueNorth((st) => !!st.on[key]);
+  // Kept with the plan's view (decision 2591); a view that says nothing shows what this browser remembered for the plan before.
+  const northOn = viewTrueNorth(ownPlan ? nodes.get(ownPlan)?.props.trueNorth : undefined, useTrueNorth((st) => st.on[key]));
   const trueNorth = !oriented && northOn && Math.abs(northAngle) > 1e-9;
   const rot = oriented ? turnOf(orientation) : trueNorth ? trueNorthTurn(northAngle) : 0;
   /** The axes ortho, polar tracking and the grid follow in a turned plan with no UCS: the screen's. */
@@ -1510,12 +1522,12 @@ export function PlanView() {
             .map((n) => <option key={n.id} value={n.id}>{`Underlay: ${n.name}`}</option>)}
         </select>}
         {under && !siteView && <>
-          <input type="color" className="underlay-color" title="Underlay colour" aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
-            onChange={(e) => setUnderlayStyle(underStyleKey, { color: e.target.value })} />
+          <CommitInput type="color" className="underlay-color" title={VIEW_KEPT.underlayColour} aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
+            onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, color: v } })} onCommit={(v) => keepUnderStyle({ color: v })} />
           {underStyle.color && <button type="button" className="icon" title="Underlay in grey (no tint)" aria-label="Underlay in grey (no tint)"
-            onClick={() => setUnderlayStyle(underStyleKey, { color: null })}>×</button>}
-          <input type="range" className="underlay-opacity" min={5} max={100} step={5} title="Underlay opacity" aria-label="Underlay opacity" value={Math.round(underStyle.opacity * 100)}
-            onChange={(e) => setUnderlayStyle(underStyleKey, { opacity: Number(e.target.value) / 100 })} />
+            onClick={() => keepUnderStyle({ color: null })}>×</button>}
+          <CommitInput type="range" className="underlay-opacity" min={5} max={100} step={5} title={VIEW_KEPT.underlayOpacity} aria-label="Underlay opacity" value={String(Math.round(underStyle.opacity * 100))}
+            onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, opacity: Number(v) / 100 } })} onCommit={(v) => keepUnderStyle({ opacity: Number(v) / 100 })} />
         </>}
         {!siteView && <button type="button" className="icon" title="View range" onClick={() => useUi.setState({ dialog: 'viewRange' })}><Layers size={14} /></button>}
         <button type="button" className={`icon${planDrawing ? ' on' : ''}`} title={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'}
@@ -1544,8 +1556,8 @@ export function PlanView() {
         )}
         {Math.abs(northAngle) > 1e-9 && !oriented && (
           <button type="button" className={`icon${trueNorth ? ' on' : ''}`} data-testid="plan-true-north"
-            title={trueNorth ? 'True north up: click for project north' : 'Project north up: click to turn the plan to true north'}
-            onClick={() => setTrueNorth(key, !trueNorth)}><Compass size={14} /></button>
+            title={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff}
+            onClick={() => { if (storey) void setTrueNorth(ownPlan ?? `plan:${storey.id}`, !trueNorth, ownPlan ? null : remembered); }}><Compass size={14} /></button>
         )}
         <button type="button" className="icon" title="Fit the model (ZE: everything)" onClick={fitModel}><Maximize size={14} /></button>
         {storey && <button type="button" className="icon" data-testid="plan-export-dxf" title="Export the plan as DXF: in the plan's, the base point's or the map's coordinates"
@@ -1719,4 +1731,22 @@ export function PlanView() {
       <CommandLine />
     </div>
   );
+}
+
+/**
+ * An input drawn as it is dragged or picked (`onDraft`, each step) and kept once when it is let go or the colour dialog closes
+ * (`onCommit`, the browser's own change event): one undo step, not one per pixel (decision 2591).
+ */
+function CommitInput({ value, onDraft, onCommit, ...rest }: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & { value: string; onDraft: (v: string) => void; onCommit: (v: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const commit = useRef(onCommit);
+  commit.current = onCommit;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const done = () => commit.current(el.value);
+    el.addEventListener('change', done);
+    return () => el.removeEventListener('change', done);
+  }, []);
+  return <input ref={ref} {...rest} value={value} onChange={(e) => onDraft(e.target.value)} />;
 }

@@ -107,6 +107,10 @@ export const SV: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Underlagets täckning",
   "Underlay colour": "Underlagets färg",
+  "Underlay colour (saved with the view)": "Underlagets färg (sparas med vyn)",
+  "Underlay opacity (saved with the view)": "Underlagets täckning (sparas med vyn)",
+  "True north up (saved with the view): click for project north": "Sann nord uppåt (sparas med vyn): klicka för projektnord",
+  "Project north up (saved with the view): click to turn the plan to true north": "Projektnord uppåt (sparas med vyn): klicka för att vrida planen mot sann nord",
   "Underlay in grey (no tint)": "Underlag i grått (ingen färg)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Mät längs",

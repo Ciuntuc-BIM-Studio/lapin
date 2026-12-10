@@ -107,6 +107,10 @@ export const TH: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "ความทึบของพื้นหลัง",
   "Underlay colour": "สีของพื้นหลัง",
+  "Underlay colour (saved with the view)": "สีของพื้นหลัง (บันทึกไปกับมุมมอง)",
+  "Underlay opacity (saved with the view)": "ความทึบของพื้นหลัง (บันทึกไปกับมุมมอง)",
+  "True north up (saved with the view): click for project north": "ทิศเหนือจริงอยู่ด้านบน (บันทึกไปกับมุมมอง): คลิกเพื่อใช้ทิศเหนือโครงการ",
+  "Project north up (saved with the view): click to turn the plan to true north": "ทิศเหนือโครงการอยู่ด้านบน (บันทึกไปกับมุมมอง): คลิกเพื่อหมุนแปลนไปทิศเหนือจริง",
   "Underlay in grey (no tint)": "พื้นหลังสีเทา (ไม่มีสี)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "วัดตามแนว",

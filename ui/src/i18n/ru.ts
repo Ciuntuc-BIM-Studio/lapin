@@ -109,6 +109,10 @@ export const RU: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Непрозрачность подложки",
   "Underlay colour": "Цвет подложки",
+  "Underlay colour (saved with the view)": "Цвет подложки (сохраняется вместе с видом)",
+  "Underlay opacity (saved with the view)": "Непрозрачность подложки (сохраняется вместе с видом)",
+  "True north up (saved with the view): click for project north": "Истинный север вверху (сохраняется вместе с видом): щёлкните, чтобы выбрать север проекта",
+  "Project north up (saved with the view): click to turn the plan to true north": "Север проекта вверху (сохраняется вместе с видом): щёлкните, чтобы повернуть план к истинному северу",
   "Underlay in grey (no tint)": "Подложка серая (без оттенка)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Разметить с шагом",

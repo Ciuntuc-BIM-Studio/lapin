@@ -107,6 +107,10 @@ export const ES: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Opacidad de la plantilla",
   "Underlay colour": "Color de la plantilla",
+  "Underlay colour (saved with the view)": "Color de la plantilla (se guarda con la vista)",
+  "Underlay opacity (saved with the view)": "Opacidad de la plantilla (se guarda con la vista)",
+  "True north up (saved with the view): click for project north": "Norte verdadero arriba (se guarda con la vista): clic para el norte del proyecto",
+  "Project north up (saved with the view): click to turn the plan to true north": "Norte del proyecto arriba (se guarda con la vista): clic para girar la planta al norte verdadero",
   "Underlay in grey (no tint)": "Plantilla en gris (sin tinte)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Medir a lo largo",

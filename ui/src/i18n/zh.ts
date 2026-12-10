@@ -107,6 +107,10 @@ export const ZH: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "底图不透明度",
   "Underlay colour": "底图颜色",
+  "Underlay colour (saved with the view)": "底图颜色（随视图保存）",
+  "Underlay opacity (saved with the view)": "底图不透明度（随视图保存）",
+  "True north up (saved with the view): click for project north": "正北朝上（随视图保存）：点击切换为项目北",
+  "Project north up (saved with the view): click to turn the plan to true north": "项目北朝上（随视图保存）：点击将平面图旋转至正北",
   "Underlay in grey (no tint)": "灰色底图（无色调）",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "沿线定距等分",

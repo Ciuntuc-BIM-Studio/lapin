@@ -107,6 +107,10 @@ export const PT: Record<string, string> = {
   // The underlay's colour and opacity (forum topic 436).
   "Underlay opacity": "Opacidade do fundo",
   "Underlay colour": "Cor do fundo",
+  "Underlay colour (saved with the view)": "Cor do fundo (salva com a vista)",
+  "Underlay opacity (saved with the view)": "Opacidade do fundo (salva com a vista)",
+  "True north up (saved with the view): click for project north": "Norte verdadeiro para cima (salvo com a vista): clique para o norte do projeto",
+  "Project north up (saved with the view): click to turn the plan to true north": "Norte do projeto para cima (salvo com a vista): clique para girar a planta para o norte verdadeiro",
   "Underlay in grey (no tint)": "Fundo em cinzento (sem cor)",
   // DIVIDE and MEASUREALONG (in-app report #258, decisions 2200–2202).
   "Measure along": "Medir ao longo",

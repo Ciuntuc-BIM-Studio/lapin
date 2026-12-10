@@ -99,7 +99,7 @@ Fiecare spune că e a proiectului (un pas de undo) dacă nu s-a notat altfel. In
 
 **Bara vederii** (plan): Underlay (alt nivel, colorat și cu opacitate), view range, Drawing/Modelling lines (`planDrawing`, sesiune), scara (Scale picker) și Partial structure display (StructurePicker), plus ScaleChip (% față de hârtie). **View settings** (View → View settings, și în Properties ale vederii): Discipline, Style (stilul dă totul, vederea îl suprascrie), Level of development, Min. hatch spacing, Small-scale cut, Material graphics set, Levels, Diagram, Vegetation, Partial structure display, Join materials, People/cars/plants (stil, Silhouette fill), Overhead, IFC 2D, Floor finish hatches, Roof slope arrows, Reflected ceiling, Cut plane and depth, Reference level, Opening voids (+ Void sizes), Graphics (VV). La o vedere 3D: Drafts in 3D, DXF in 3D, Drill, Zoom to cursor, Orbit (care sunt de fapt ale computerului, vezi §3).
 
-Depozit: proprietățile nodului vederii în proiect (`view.*`), cu **excepțiile**: Underlay-ul unui plan fără vedere proprie (`lapin.underlay` per nivel), **culoarea și opacitatea underlay-ului** (`lapin.underlay.style`, „not part of the project”) și **orientarea cu nordul adevărat în sus** (`lapin.trueNorth`, pe plan, doar pe ecran).
+Depozit: proprietățile nodului vederii în proiect (`view.*`), cu **excepția**: Underlay-ul unui plan fără vedere proprie (`lapin.underlay` per nivel). **Culoarea și opacitatea underlay-ului** (`underlayStyle`) și **nordul adevărat în sus** (`trueNorth`, doar pe ecran) sunt ale vederii din decizia 2591 (pasul 4a); înainte erau `lapin.underlay.style` și `lapin.trueNorth` pe computer, citite acum doar ca rezervă până la prima schimbare.
 
 ### 1.7 Bara de comandă și bara de stare
 
@@ -173,8 +173,8 @@ Legendă loc propus: **Pref** = Preferences (aplicație), **Proj** = Project set
 | Field names, Mark rules, Classifications, Rules…, Thermal settings | Manage → Files / Documents | proiect | Proj → Naming and rules / Disciplines | |
 | Phases, Calendar, Stages | Manage → Phases; Planning | proiect | Proj → Disciplines | |
 | Underlay (nivelul) | bara planului (`view.setUnderlay` pe vedere proprie, altfel `lapin.underlay`) | vedere sau app | Vedere | duplicare de depozit |
-| Underlay colour, opacity | bara planului | app (`lapin.underlay.style`) | Vedere (în proiect?) | **vedere cu depozit pe computer** |
-| True north up | meniul vederii | app (`lapin.trueNorth`) | Vedere | idem |
+| Underlay colour, opacity | bara planului | vedere (`view.setUnderlayStyle`; înainte app, `lapin.underlay.style`) | Vedere | făcut, pasul 4a (2591) |
+| True north up | bara planului | vedere (`view.setTrueNorth`; înainte app, `lapin.trueNorth`) | Vedere | făcut, pasul 4a (2591) |
 | View style, structure, scale, range, graphics | bara vederii; View ribbon; View settings; Properties ale vederii | vedere | Vedere | |
 | Wall line, offsets, join style, column/beam offsets, dimension baseline | bara uneltei | app | Bară | rămân; sunt „ce ai ales ultima dată” |
 
@@ -210,8 +210,8 @@ Legendă loc propus: **Pref** = Preferences (aplicație), **Proj** = Project set
 | Footer-ul Preferences „Kept on this computer, for every project.” | fals pentru cele două de mai sus și pentru paleta proiectului din Colours | `PreferencesDialog.tsx`, subsol |
 | **Display quality** | un dialog, două depozite: randare, rezoluție, efecte = computer; **Precision = proiect** | `DisplayQualityDialog.tsx` (antet) |
 | **Temporary dimensions** (nume „Properties” ca la Revit) | computer, nu proiect: o setare de proiect care se comportă ca preferință | `TempDimPropertiesDialog.tsx` |
-| **Culoarea și opacitatea underlay-ului** | computer; nivelul underlay-ului e în proiect când planul are vedere proprie | `underlay.ts`, `PlanView.tsx` |
-| **Nordul adevărat în sus** pe un plan | computer, pe plan | `location.ts` |
+| **Culoarea și opacitatea underlay-ului** | ~~computer~~ vedere, în proiect, din decizia 2591 | `underlay.ts`, `PlanView.tsx`, `view.setUnderlayStyle` |
+| **Nordul adevărat în sus** pe un plan | ~~computer, pe plan~~ vedere, în proiect, din decizia 2591 | `location.ts`, `view.setTrueNorth` |
 | **Tool bar options** (linia de referință a peretelui etc.) | computer, deși par „ale elementului nou” | `safeMode.ts`, lista `lapin.wallLine…` |
 | **SNAP / ORTHO / POLAR / GRID-only** | sesiune; dar felurile de snap și pasul polar se țin | `useCad` fără persistare (neverificat în adâncime) |
 | **View settings** al unei vederi 3D | arată cinci comutatoare care sunt ale computerului, nu ale vederii | `ViewSettings.tsx` (Drafts3dField etc.) |
@@ -290,6 +290,8 @@ Regula comună: nimic nu dispare; la locul vechi rămâne o notă „s-a mutat �
 2. **(făcut, 2542; Layers: două ferestre legate, nu una, pentru că nu au aceleași câmpuri)** **Dublurile din panglică și din ferestre**: o singură fereastră Temporary dimensions; Draft → Layers și fila Layers deschid aceeași fereastră; View settings (3D) își pierde cele cinci comutatoare ale computerului (rămân în Preferences și în View); View → Panels devine un singur control. Note la locurile vechi.
 3. **(făcut, 2543)** **Project settings ca index** (o fereastră nouă, fără stocare nouă): lista din stânga cu cele 6 grupuri ale lui ravk, fiecare deschizând ferestrele existente (Drafting standards, Object styles, Hatch patterns…) în același cadru; căutare. Manage → Settings primește un singur buton „Project settings”; celelalte rămân în Commands…, cu nota „s-a mutat”.
 4. **Proiectul își ia ce era pe computer pe nedrept**: Diagram colours și Show points ies din Preferences (nota rămâne); Display quality se desparte în *Appearance* (computer) și *Precision* (proiect). Sun and shadows în Project → Project.
+   - **4a (făcut, decizia 2591)**: culoarea și opacitatea underlay-ului și nordul adevărat în sus sunt ale vederii planului (`underlayStyle`, `trueNorth`; comenzile `view.setUnderlayStyle` și `view.setTrueNorth`, un pas de anulare fiecare). Fără `IProjectUpgrade`: lipsa înseamnă gri 32 % și nordul proiectului. Ce ținea browserul se citește ca rezervă cât vederea nu are valoare și intră în vedere la prima schimbare; cheile vechi nu se mai scriu.
+   - Rămân: Sun pe vedere 3D, presetarea de randare, despărțirea Precision.
 5. **Grupurile mici din Manage** (Files, Documents, Issue, Phases, Disciplines) se mută în grupurile Project settings; panglica Manage se golește treptat (id-urile rămân).
 6. **Liniile și marcajele**: Object styles, Line types, Layers, markerele și Frame lines într-un singur grup „Lines and markers” sub Drafting standards (aici e unirea cu T2, cadrul de dialog).
 7. Ghidul: paginile `interface`, `drafting`, `getting-started` sunt reașezate o dată, la sfârșit; celelalte (≈20) își primesc corecturile de nume cu fiecare pas.
@@ -302,7 +304,7 @@ Estimare de risc: pașii 0–2 sunt mici și independenți; 3 e prima fereastră
 2. **View → Interface…** *Fără răspuns: rămâne fereastră separată, legată din Preferences → Interface.*
 3. **Display quality.** *Răspuns: Precision trece la proiect; randarea, rezoluția și efectele rămân pe computer. Acum: Precision arătat la Project settings → Project, cu eticheta de depozit; despărțirea dialogului e un pas ulterior (cere grijă).*
 4. **Diagram colours.** *Fără răspuns: rămân ale proiectului, în Preferences → Appearance, marcate „Saved in the project”.*
-5. **Underlay colour/opacity și nordul adevărat în sus.** *Răspuns: se salvează în vedere. Pas ulterior (schimbă depozitul; poate cere `IProjectUpgrade`).*
+5. **Underlay colour/opacity și nordul adevărat în sus.** *Răspuns: se salvează în vedere. Făcut (pasul 4a, decizia 2591); `IProjectUpgrade` n-a fost nevoie, lipsa valorii înseamnă implicitul.*
 6. **Temporary dimensions.** *Fără răspuns: rămân preferință pe utilizator; eticheta spune „Kept on this computer”.*
 7. **Comutatoarele View → Graphics.** *Fără răspuns: rămân în panglică.*
 8. **Sun and shadows și Render settings.** *Răspuns: soarele pe vedere 3D (ca Revit și ArchiCAD), cu loc și dată implicite la Project settings → Project; Render settings: presetare de randare ținută cu vederea, calitatea dependentă de hardware pe computer. Pas ulterior; azi Sun e listat la Project.*
