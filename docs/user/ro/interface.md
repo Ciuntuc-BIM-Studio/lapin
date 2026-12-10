@@ -545,3 +545,12 @@ Tastele cu cifre <kbd>1</kbd>–<kbd>9</kbd> aleg uneltele rapide.
 ## Mutarea unui dialog
 
 Orice dialog se mută de bara lui de titlu, ca o fereastră: apasă pe titlu și trage, cu mausul sau cu degetul. Rămâne în fereastră, se deschide din nou unde l-ai lăsat cât timp programul e deschis, iar dublu clic pe titlu îl aduce înapoi la mijloc. Așa poți muta un dialog de pe partea de model la care lucrezi sau poți vedea modelul din spatele lui.
+
+## Comenzi rapide în bara de stare
+
+La dreapta barei de stare, două butoane arată ce folosește vederea din față și o schimbă fără dialog. Fiecare deschide o listă mică deasupra barei; săgețile se mută în ea, **Enter** sau **Spațiu** alege, **Esc** închide.
+
+- **Layere: Toate** (sau *3/5* când unele sunt ascunse) listează layerele de desen. Bifează un layer ca să-l arăți, debifează-l ca să-l ascunzi, sau apasă **Fă-l curent** ca formele noi să meargă pe el. **Layere…** deschide dialogul Layere întreg.
+- **Suprascrieri grafice: Niciunul** numește grafica vederii: setul comun pe care îl ia, *Proprii* când vederea suprascrie ea însăși, sau *Niciunul*. Lista are două grupuri: **Stil de vedere** (după disciplină sau unul din stilurile proiectului) și **Set de grafică** (al vederii însăși sau un set comun mai multor vederi). **Visibility / Graphics…** și **Stiluri de vedere…** deschid dialogurile întregi; filtrele vederii se editează acolo. Fiecare alegere e un pas de anulare.
+
+Într-o fereastră îngustă butoanele se scurtează la iconiță și valoare, apoi la iconiță; restul îl spune sfatul. **View → Interface… → Bara de stare** arată sau ascunde fiecare buton (ambele afișate la început); se păstrează pentru tine și nu depinde de presetări. Design options li se vor alătura când există.

@@ -11,6 +11,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useUi } from '../app/store';
 import { ALWAYS_SHOWN_TABS, CHOICES, choosePart, choosePreset, moveTab, showTab, useInterface, visibleTabIds, type InterfaceParts, type InterfacePreset } from '../app/interface';
 import { WorkspacePicker } from './WorkspacePicker';
+import { QUICK_CONTROLS, setQuickShown, useStatusQuick, type QuickControl } from '../app/statusQuick';
 import { turnOnFlowExtras } from '../app/prefs';
 import { ribbonTabs } from '../platform/modules';
 import { setPrefs, usePrefs } from '../app/prefs';
@@ -44,6 +45,8 @@ const SIDE_LABELS: Record<LayoutName, string> = {
   default: 'Browser left, Properties right', swapped: 'Browser right, Properties left', bothLeft: 'Both panels on the left', bothRight: 'Both panels on the right',
 };
 
+const QUICK_LABELS: Record<QuickControl, string> = { layers: 'Layers', graphics: 'Graphic overrides' };
+
 const PLACE_LABELS: Record<RibbonPlace, string> = { top: 'At the top', left: 'On the left', right: 'On the right' };
 
 export function InterfaceDialog() {
@@ -57,6 +60,7 @@ export function InterfaceDialog() {
   const iconPalette = usePrefs((p) => p.iconPalette);
   const place = useRibbonDock((d) => placeOf(d, s.workspace));
   const bar = useRibbonDock((d) => barOf(d, s.workspace));
+  const quick = useStatusQuick();
   const all = ribbonTabs();
   const shownIds = visibleTabIds(s, all);
   return (
@@ -129,6 +133,15 @@ export function InterfaceDialog() {
                 <button type="button" className="btn" onClick={resetLearned}>Forget what it learned</button>
               </div>
               <span className="muted small">What you press next, counted on this computer only; nothing is sent.</span>
+            </div>
+            <div className="part-row" data-testid="status-quick-row">
+              <span className="part-label">Status bar</span>
+              <div className="seg small" role="group" aria-label="Status bar">
+                {QUICK_CONTROLS.map((c) => (
+                  <label className="check small" key={c}><input type="checkbox" data-field={`status-quick-${c}`} checked={quick[c]} onChange={(e) => setQuickShown(c, e.target.checked)} /> <span>{QUICK_LABELS[c]}</span></label>
+                ))}
+              </div>
+              <span className="muted small">Quick controls at the right of the status bar: switch a layer, or the view’s style and graphics set, without a dialog.</span>
             </div>
             <div className="part-row" data-testid="panel-sides">
               <span className="part-label">Panel sides</span>

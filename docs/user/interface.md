@@ -547,3 +547,12 @@ Shortcuts follow your keyboard's layout, as the system has it: a letter is the o
 ## Moving a dialog
 
 Every dialog moves by its title bar, as a window does: press on the title and drag, with the mouse or a finger. It stays inside the window, opens again where you left it for as long as the program is open, and a double click on the title puts it back in the middle. That way you can move a dialog off the part of the model you are working on, or look at the model behind it.
+
+## Quick controls in the status bar
+
+At the right of the status bar, two buttons show what the view in front uses and switch it without a dialog. Each opens a small list above the bar; the arrow keys move in it, **Enter** or **Space** picks, **Esc** closes.
+
+- **Layers: All** (or *3/5* when some are hidden) lists the drafting layers. Tick a layer to show it, clear it to hide it, or press **Make current** to put new shapes on it. **Layers…** opens the full Layers dialog.
+- **Graphic overrides: None** names the view's graphics: the shared set it takes, *Own* when the view overrides things itself, or *None*. Its list has two groups: **View style** (by the discipline, or one of the project's styles) and **Graphics set** (the view's own, or a set shared by several views). **Visibility / Graphics…** and **View styles…** open the full dialogs; the view's filters are edited there. Each choice is one undo step.
+
+In a narrow window the buttons shorten to their icon and value, then to their icon; the tooltip says the rest. **View → Interface… → Status bar** shows or hides each one (both shown to begin with); it is kept for you and does not depend on the presets. Design options will join them when they exist.

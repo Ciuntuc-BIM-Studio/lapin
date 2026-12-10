@@ -54,6 +54,7 @@ import { StartScreen } from './shell/StartScreen';
 import { useHudFacts, ViewportHud } from './shell/ViewportHud';
 import { TabHoldList } from './viewport/TabHoldList';
 import { CadPrompt } from './viewport/cad/CommandLine';
+import { StatusQuick } from './shell/StatusQuick';
 import { PromptHistory } from './viewport/cad/PromptHistory';
 import { applySnapLook } from './viewport/cad/snapLook';
 import { BusyOverlay } from './shell/BusyOverlay';
@@ -166,6 +167,7 @@ function StatusBar() {
       <ReferencesStatus />
       <RenderLinksStatus />
       {statusItems().map((S, i) => <S key={i} />)}
+      <StatusQuick />
       <span>{elements} elements</span>
       <button type="button" className="status-link" title="The project's units: change them in Drafting standards → Project" onClick={() => openStandards('project')}>Units: {unitLabel(units) || units}</button>
       {!merged && <><span className="grow" /><span className="mods" title={`${productInfo.name} · ${modules.map((m) => m.id).join(' · ')}`}>{productInfo.name} · {modules.map((m) => m.id).join(' · ')}</span></>}

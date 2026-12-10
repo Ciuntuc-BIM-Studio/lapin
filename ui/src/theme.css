@@ -4197,3 +4197,26 @@ html[data-icon-colours="discipline"] svg[data-discipline="mechanical"] { color: 
 html[data-icon-colours="discipline"] svg[data-discipline="electrical"] { color: var(--dc-electrical); }
 html[data-icon-colours="discipline"] svg[data-discipline="plumbing"] { color: var(--dc-plumbing); }
 html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(--dc-civil); }
+/* Quick controls in the status bar (forum topic 439, decisions 2530–): pills with a popover above the bar; same height as the bar. */
+.status-quick { display: inline-flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
+.status-quick-item { position: relative; display: inline-flex; }
+.status-link.status-pill { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; padding: 0 4px; border-radius: var(--radius, 3px); white-space: nowrap; line-height: 20px; }
+.status-link.status-pill:hover, .status-link.status-pill.open { background: var(--hover, rgba(127, 127, 127, 0.15)); color: var(--ink); }
+.status-link.status-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.status-pill .sq-label { color: var(--ink-muted); }
+.status-pill .sq-value { color: var(--ink); font-weight: 600; display: inline-block; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+/* Narrow windows: the name goes first, then the text (the icon and the tooltip stay). */
+@media (max-width: 1280px) { .status-pill .sq-label { display: none; } }
+@media (max-width: 960px) { .status-pill .sq-text { display: none; } }
+.status-pop { position: fixed; z-index: 600; min-width: 220px; max-width: 280px; max-height: 60vh; overflow-y: auto; padding: 4px; background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); font-size: 12px; white-space: normal; }
+.status-pop-head { padding: 6px 8px 2px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+.status-pop-row { display: flex; align-items: center; gap: 4px; }
+.status-pop button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; border-radius: 4px; padding: 3px 8px; }
+.status-pop button:hover, .status-pop button:focus-visible { background: var(--hover, rgba(127, 127, 127, 0.18)); outline: none; }
+.status-pop button:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.status-pop .sq-main { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.status-pop .sq-main.off { color: var(--ink-muted); }
+.status-pop .sq-tick { display: inline-block; width: 12px; text-align: center; color: var(--accent); }
+.status-pop .sq-cur { flex: 0 0 auto; font-size: 11px; color: var(--ink-muted); }
+.status-pop .sq-cur.on { color: var(--accent); font-weight: 600; }
+.status-pop-foot { display: flex; gap: 4px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rule); }
