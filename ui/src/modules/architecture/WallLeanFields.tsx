@@ -138,9 +138,11 @@ export function WallSlantOption() {
   const set = (v: Partial<WallSlantPrefs>) => useWallSlantPrefs.setState(v);
   return (
     <>
-      <span className="eyebrow" title={LEAN_TIP}>Lean</span>
-      <NumberField className="cad-length" value={p.lean} suffix="°" min={-60} max={60} blank testId="wall-tool-lean" title={LEAN_TIP} placeholder="0"
-        onCommit={(n) => set({ lean: n == null || Math.abs(n) < 1e-9 ? null : n })} />
+      <span className="cad-opt">
+        <span className="eyebrow" title={LEAN_TIP}>Lean</span>
+        <NumberField className="cad-length" value={p.lean} suffix="°" min={-60} max={60} blank testId="wall-tool-lean" title={LEAN_TIP} placeholder="0"
+          onCommit={(n) => set({ lean: n == null || Math.abs(n) < 1e-9 ? null : n })} />
+      </span>
       {p.lean != null && (
         <>
           <span className="muted" data-testid="wall-tool-batter">{batter(p.lean)}</span>
@@ -159,9 +161,11 @@ export function WallSlantOption() {
           </select>
         </>
       )}
-      <span className="eyebrow" title={TAPER_TIP}>Thickness at top</span>
-      <LengthField className="cad-length" metres={p.thicknessTop} min={0.01} max={10} blank testId="wall-tool-thickness-top" title={TAPER_TIP}
-        onCommit={(m) => set({ thicknessTop: m })} />
+      <span className="cad-opt">
+        <span className="eyebrow" title={TAPER_TIP}>Thickness at top</span>
+        <LengthField className="cad-length" metres={p.thicknessTop} min={0.01} max={10} blank testId="wall-tool-thickness-top" title={TAPER_TIP}
+          onCommit={(m) => set({ thicknessTop: m })} />
+      </span>
     </>
   );
 }

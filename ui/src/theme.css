@@ -4237,3 +4237,11 @@ html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(-
 .ps-entry:hover, .ps-entry:focus-visible { background: var(--accent-wash); border-color: var(--accent); }
 /* While the line has all the typing, its hint gives way (and is cut) before the switches wrap onto a second row. */
 .cad-prompt > .cad-takeall { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The command line's options sit on rows of their own (T6 fixes): a label and its field stay together, a field has a width of its own
+   (the cell fills its row otherwise, and a wall's Lean and Thickness at top took a row each), and the log is not a focus target. */
+.cad-prompt .cad-opt { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; }
+.cad-prompt .cell-wrap { width: 96px; flex: none; }
+.cad-prompt .cell-wrap > .cell { width: 100%; min-width: 0; box-sizing: border-box; }
+.cad-history.cad-log:focus, .cad-history.cad-log:focus-visible { outline: none; }
+/* While the line has all the typing, its hint gives way (and is cut) before the switches wrap onto a second row. */
+.cad-prompt > .cad-takeall { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

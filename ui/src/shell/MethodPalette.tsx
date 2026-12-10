@@ -69,12 +69,19 @@ const PerpendicularIcon = ({ size = 18 }: { size?: number }) => (
 
 const winSize = () => ({ w: window.innerWidth, h: window.innerHeight });
 
-/** Where it starts when it was never dragged: the top left of the view in front. */
-function defaultPos(): Point {
+/** Where it starts when it was never dragged: the top left of the view in front, under what already sits there. */
+function defaultPos(width = 0): Point {
   const r = document.querySelector('.pane.on .view-area')?.getBoundingClientRect();
-  // Under the bars an edit mode has over the view (the Parts editor's, its sketch's).
-  const bars = [...document.querySelectorAll('.pane.on :is(.parts-editor-bar, .sketch-bar.in3d[data-sketch-bar=part])')].map((b) => b.getBoundingClientRect().bottom);
-  return r ? { x: r.left + 12, y: Math.max(r.top + 44, ...bars.map((b) => b + 8)) } : { x: 16, y: 140 };
+  if (!r) return { x: 16, y: 140 };
+  const x = r.left + 12;
+  // Under the bars an edit mode has over the view (the Parts editor's, its sketch's); and under the tool's banner, the HUD card and the
+  // key plan, whichever of them it would cover (it covered the tool's prompt and the card's level and snap lines).
+  const covers = (b: DOMRect) => b.right > x && b.left < x + width;
+  const below = [...document.querySelectorAll('.pane.on :is(.parts-editor-bar, .sketch-bar.in3d[data-sketch-bar=part], .hud-hint, .hud-card, .hud-map)')]
+    .map((b) => b.getBoundingClientRect())
+    .filter((b) => b.height > 0 && covers(b))
+    .map((b) => b.bottom);
+  return { x, y: Math.max(r.top + 44, ...below.map((b) => b + 8)) };
 }
 
 /** `look`: folded and following as given, not as the preferences say (a picture of it drawn apart, as the tests draw it). */
@@ -92,7 +99,7 @@ export function Palette({ methods, look, refs = false }: { methods: DrawMethods;
   // Fixed: where it was dragged, else the view's top left.
   useEffect(() => {
     if (follow || typeof window === 'undefined') return;
-    setPos(clampPalette(kept ?? defaultPos(), size(), winSize()));
+    setPos(clampPalette(kept ?? defaultPos(size().w), size(), winSize()));
   }, [follow, kept]);
 
   // Following: beside each point clicked in a view (and first where the cursor comes into one).
