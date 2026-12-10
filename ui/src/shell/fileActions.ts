@@ -109,11 +109,11 @@ export const HOST_SECTIONS: FileSection[] = [
   {
     ids: [
       { sub: 'Import', ids: ['file.importProjectTypes', 'file.importIfc', 'file.importFragments', 'file.importBos', 'file.importSdnf', 'file.linkIfc', 'file.linkLapin', 'file.linkPointCloud', 'file.linkDxf', 'file.importDxf', 'file.importTrace', 'file.importMesh', 'file.archicadLibraryParts'] },
-      { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportEnergy', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.connectAgent', 'file.publish'] },
+      { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportEnergy', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.publish'] },
       { sub: 'Collaborate', ids: ['file.speckleSend', 'file.speckleReceive', 'file.archicadReceive', 'file.archicadUpdate', 'file.archicadSend', 'file.cdeProjects', 'file.collaborate', 'file.saveServer', 'file.getLatest', 'file.openServer', 'file.share', 'file.join'] },
     ],
   },
-  { ids: ['file.optimizeIfc', 'file.extensions'] },
+  { ids: ['file.optimizeIfc', 'file.extensions', 'file.connectAgent'] },
   // Preferences (Developer extras among them) where the guide and the Script panel's hint send people: File → Preferences….
   { ids: ['file.preferences', 'file.startScreen'] },
 ];

@@ -16,7 +16,7 @@ The connection uses the Model Context Protocol (MCP), the standard way AI client
 
 ## Connect from the installed app
 
-1. Open **? → Connect an AI agent…**, or **File → Export → Connect an AI agent…** (the same window).
+1. Open **? → Connect an AI agent…**, or **File → Connect an AI agent…** (the same window).
 2. The window checks for Node.js on your computer and says so: **Node 22.x found**, **Node X found, 22 or newer needed**, or **Node not found** with the address to get it (nodejs.org, with a button that copies the link). The check never blocks anything: the commands below stay available either way.
 3. It shows where the script is in your installed Lapin, and a command for each kind of client, with a **Copy** button.
 4. **Claude Code**: copy the command and run it in a terminal. It looks like

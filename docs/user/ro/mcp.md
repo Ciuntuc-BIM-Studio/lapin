@@ -16,7 +16,7 @@ Legătura folosește Model Context Protocol (MCP), felul standard în care clien
 
 ## Conectare din aplicația instalată
 
-1. Deschide **? → Conectează un agent AI…** sau **Fișier → Exportă → Conectează un agent AI…** (aceeași fereastră).
+1. Deschide **? → Conectează un agent AI…** sau **Fișier → Conectează un agent AI…** (aceeași fereastră).
 2. Fereastra caută Node.js pe calculatorul tău și spune ce a găsit: **Node 22.x găsit**, **Node X găsit, e nevoie de 22 sau mai nou** sau **Node nu a fost găsit**, cu adresa de unde îl iei (nodejs.org, cu un buton care copiază linkul). Verificarea nu blochează nimic: comenzile de mai jos rămân disponibile oricum.
 3. Fereastra arată unde este scriptul în Lapin-ul tău instalat și câte o comandă pentru fiecare fel de client, cu un buton **Copiază**.
 4. **Claude Code**: copiază comanda și rulează-o într-un terminal. Arată așa
