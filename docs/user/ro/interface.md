@@ -12,6 +12,8 @@ Un spațiu de lucru arată doar taburile panglicii de care ai nevoie, în ordine
 
 ![Spațiile de lucru în View → Interface…](shots/workspaces.webp)
 
+Variantele aceluiași element stau sub un singur buton cu o săgeată mică: **Perete cortină** (și din linii, sistem cortină, sistem cortină pe o față), **Atașează la acoperiș** (și Detașează), **Atașează baza** (și Detașează), **Arie după contur** (cu Adaugă la arie și Scade din arie), **Punct de cotă** (cu Linie de cotă, Săgeată de pantă a plăcii și Zonă a plăcii), **Trepte de intrare** (și Rampă de intrare) și tabelele scărilor și ale parasolarelor. Apasă butonul ca să deschizi lista și alege varianta; butonul arată apoi pe cea aleasă ultima, iar fiecare variantă rămâne în **Commands…**, în My tools și pe tastele ei. Uneltele principale (Perete, Deschidere, Planșeu, Acoperiș, Cameră, Arie, Scară, Rampă) rămân la un clic.
+
 Când uneltele panglicii sunt mai late decât fereastra, rotița mouse-ului deasupra lor le derulează în lateral.
 
 Taburile stau pe un singur rând. Când fereastra e prea îngustă pentru toate, ultimele trec sub **Mai multe**, la capătul rândului; tabul pe care ești și **Vedere** (cutia de secțiune, ferestrele, Interfață…) rămân mereu la vedere.

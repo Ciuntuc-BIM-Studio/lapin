@@ -995,6 +995,21 @@ const filletChamferTools: ToolDef = pulldownTool('architecture.filletChamfer', '
   filletTool, chamferTool,
 ]);
 
+/**
+ * Variants of one element gathered under one button (forum topic 439, docs/plan-ui-consolidation.md T1). The main tools stay
+ * large, one click away; each pulldown shows the variant picked last, and every tool keeps its id, letters, place in
+ * Commands… and My tools (`allTools` counts a pulldown's items). A pulldown takes its first tool's name and icon, so it
+ * needs no new string.
+ */
+const curtainTools: ToolDef = pulldownTool('architecture.curtainTools', 'Curtain wall', curtainWall.icon, [curtainWall, curtainFromLines, curtainSystem, curtainSystemOnFace]);
+const attachRoofTools: ToolDef = pulldownTool('architecture.attachRoofTools', 'Attach to roof', attachRoof.icon, [attachRoof, detachRoof]);
+const attachBottomTools: ToolDef = pulldownTool('architecture.attachBottomTools', 'Attach bottom', attachBottom.icon, [attachBottom, detachBottom]);
+const areaEditTools: ToolDef = pulldownTool('architecture.areaTools', 'Area by outline', areaOutline.icon, [areaOutline, areaAdd, areaSubtract]);
+const slopeMarkTools: ToolDef = pulldownTool('architecture.slopeMarks', 'Level point', floorSlopePoint.icon, [floorSlopePoint, floorSlopeLine, floorSlopeArrow, floorSlopeRegion]);
+const entranceTools: ToolDef = pulldownTool('architecture.entranceTools', 'Entrance steps', entranceSteps.icon, [entranceSteps, entranceRamp]);
+const stairScheduleTools: ToolDef = pulldownTool('architecture.stairSchedules', 'Under-stair schedule', underStairSchedule.icon, [underStairSchedule, stairPiecesSchedule]);
+const sunshadeScheduleTools: ToolDef = pulldownTool('architecture.sunshadeSchedules', 'Sunshade schedule', sunshadeSchedule.icon, [sunshadeSchedule, rollerShutterSchedule]);
+
 const architecture: LapinModule = {
   id: 'architecture',
   name: 'Architecture',
@@ -1004,19 +1019,19 @@ const architecture: LapinModule = {
   tabs: [{
     id: 'architecture', label: 'Architecture', order: 20, include: ['modify', 'groups', 'joins'],
     groups: [
-      { label: 'Build', tools: [wall, opening, slab, roof], small: [wallSecondaryTools, curtainWall, curtainFromLines, curtainSystem, curtainSystemOnFace, roofConfigurator, downpipe, railing] },
+      { label: 'Build', tools: [wall, opening, slab, roof], small: [wallSecondaryTools, curtainTools, roofConfigurator, downpipe, railing] },
       { label: 'Types', tools: [buildingElementTypes] },
       // Sunshades (report #56): on a window, along a facade; their schedule.
-      { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeSchedule, rollerShutterSchedule] },
+      { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeScheduleTools] },
       // Profiles swept along a wall's face: added (a cornice, a band) or taken out (a reveal), decision 297.
       { label: 'Sweeps', tools: [wallSweep, wallReveal], small: [sweepSelected, revealSelected, wallSweepSchedule] },
-      { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoof, detachRoof, attachBottom, detachBottom, editLayers] },
+      { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoofTools, attachBottomTools, editLayers] },
       { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag, escapeCapacities] },
       // Area plans (forum topic 385, decision 1192): areas of a scheme from the walls or drawn, the schemes, a legend.
-      { label: 'Area', tools: [area], small: [areaOutline, areaAdd, areaSubtract, areaSchemes, areaLegend] },
+      { label: 'Area', tools: [area], small: [areaEditTools, areaSchemes, areaLegend] },
       // Floor slopes and falls (forum topic 157, docs/plan-floor-slopes.md): drains, edge slopes, level points and lines, regions, a room's.
-      { label: 'Slopes', tools: [floorDrain, floorEdgeSlope], small: [slopeRoom, floorChannel, floorSlopePoint, floorSlopeLine, floorSlopeArrow, floorSlopeRegion] },
-      { label: 'Circulation', tools: [stair, ramp, stairTypes], small: [...(sketchStairs() ? [stairBySketch] : []), entranceSteps, entranceRamp, underStair, underStairSchedule, stairPiecesSchedule] },
+      { label: 'Slopes', tools: [floorDrain, floorEdgeSlope], small: [slopeRoom, floorChannel, slopeMarkTools] },
+      { label: 'Circulation', tools: [stair, ramp, stairTypes], small: [...(sketchStairs() ? [stairBySketch] : []), entranceTools, underStair, stairScheduleTools] },
       // Balconies (a tester's report, #96): by a wall's face in a style, by outline, a gallery's edge; the configurator, stacking, the schedule.
       { label: 'Balconies', tools: [balcony, balconyConfigurator], small: [balconyOutline, galleryEdge, stackBalconies, balconySchedule] },
     ],

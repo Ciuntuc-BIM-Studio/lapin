@@ -12,6 +12,8 @@ A workspace shows only the ribbon tabs your work needs, in the order that work u
 
 ![The workspaces in View → Interface…](shots/workspaces.webp)
 
+Variants of one element sit under one button marked with a small arrow: **Curtain wall** (also from lines, a curtain system, a curtain system on a face), **Attach to roof** (and Detach), **Attach bottom** (and Detach), **Area by outline** (with Add to area and Subtract from area), **Level point** (with Level line, Floor slope arrow and Floor region), **Entrance steps** (and Entrance ramp) and the schedules of the stairs and of the sunshades. Click the button to open its list and pick the variant; the button then shows the one you picked last, and every variant is still in **Commands…**, in My tools and on its keys. The main tools (Wall, Opening, Floor, Roof, Room, Area, Stair, Ramp) stay one click away.
+
 When the ribbon's tools are wider than the window, the mouse wheel over them scrolls them sideways.
 
 The tabs stay on one line. When the window is too narrow for all of them, the last ones go under **More** at the end of the row; the tab you are on and **View** (the section box, the windows, Interface…) always stay in sight.
