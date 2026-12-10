@@ -4,6 +4,14 @@ import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "语言与新项目",
+  "Mouse and navigation": "鼠标与导航",
+  "Keyboard and commands": "键盘与命令",
+  "Libraries and sharing": "库与共享",
+  "Search preferences": "搜索首选项",
+  "No preference matches.": "没有匹配的首选项。",
+  "Project language (drawings)": "项目语言（图纸）",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "保存在此项目中。",
   "Kept in this project; exchange files carry copies to other projects.": "保存在此项目中；交换文件可将副本带到其他项目。",
   "Rendering is kept on this computer, Precision in this project.": "渲染设置保存在此计算机上，精度保存在此项目中。",

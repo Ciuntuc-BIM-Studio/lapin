@@ -2,6 +2,16 @@
 
 export const SV: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Appearance": "Utseende",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "Språk och nya projekt",
+  "Mouse and navigation": "Mus och navigering",
+  "Keyboard and commands": "Tangentbord och kommandon",
+  "Libraries and sharing": "Bibliotek och delning",
+  "Search preferences": "Sök i inställningar",
+  "No preference matches.": "Ingen inställning matchar.",
+  "Project language (drawings)": "Projektspråk (ritningar)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "Sparas i det här projektet.",
   "Kept in this project; exchange files carry copies to other projects.": "Sparas i det här projektet; utbytesfiler för med kopior till andra projekt.",
   "Rendering is kept on this computer, Precision in this project.": "Återgivningen sparas på den här datorn, Precisionen i det här projektet.",
@@ -8325,7 +8335,6 @@ export const SV: Record<string, string> = {
   "Replace": "Ersätt",
   "Replace and delete": "Ersätt och ta bort",
   "Every layer, type, door, window and element that uses this material uses the other: one undo step": "Varje skikt, typ, dörr, fönster och element som använder detta material använder det andra: ett ångrasteg",
-  "Appearance": "Utseende",
   "2D graphics": "2D-grafik",
   "Data": "Data",
   "What the specification says of it (a build-up tag writes it in place of the name)": "Vad specifikationen säger om det (en uppbyggnadsetikett skriver det i stället för namnet)",

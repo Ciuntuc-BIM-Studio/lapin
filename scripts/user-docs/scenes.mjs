@@ -5934,7 +5934,7 @@ export const scenes = [
       // Preferences → Profiles: a new project offers EN only.
       await t.ui({ dialog: 'preferences' });
       await t.page.waitForSelector('[data-testid=preferences]', { timeout: 10_000 });
-      await t.page.locator('[data-field=prefs-profiles]').click();
+      await t.page.locator('[data-field=prefs-general]').click();
       const fresh = t.page.locator('[data-testid=prefs-new-project-standards]');
       await fresh.waitFor({ timeout: 10000 });
       await fresh.locator('input[data-standard="AISC / ASTM"]').uncheck();
@@ -9373,6 +9373,7 @@ export const scenes = [
       await t.wait(400);
       if (await t.page.locator('[data-testid=preferences]').count() === 0) await t.ui({ dialog: 'preferences' });
       await t.page.waitForSelector('[data-testid=preferences]', { timeout: 10_000 });
+      await t.page.locator('[data-field=prefs-display]').click();
       t.expect(await t.page.getByRole('radio', { name: 'Classic theme' }).count() === 1 && await t.page.getByRole('radio', { name: 'High contrast theme' }).count() === 1, 'Preferences lists Classic and High contrast');
       await t.shot('theme-list', { of: '.prefs-dialog', pad: 0 });
       await t.ui({ dialog: null });
@@ -10122,7 +10123,7 @@ export const scenes = [
     async run(t) {
       await t.fresh();
       const s = await t.storey();
-      // The drawings in the guide's language (Manage → Drafting standards → Drawing language): a channel's IL and low points.
+      // The drawings in the guide's language (Manage → Drafting standards → Project language (drawings)): a channel's IL and low points.
       await t.cmd('standards.options', { drawingLang: t.lang === 'en' ? null : t.lang });
       // A 56 × 40 m survey every 2 m: rising 2 % to the north and 1 % to the east.
       const g = (x, y) => 0.02 * y + 0.01 * x + 0.15 * Math.sin(x / 7);
@@ -10747,7 +10748,7 @@ export const scenes = [
       await t.ui({ dialog: null });
       // Preferences → Sharing: your own relay, the local network's port.
       await t.ui({ dialog: 'preferences' });
-      await t.page.locator('[data-field=prefs-sharing]').click();
+      await t.page.locator('[data-field=prefs-libraries]').click();
       await t.page.waitForSelector('[data-field=prefs-share-relay]', { timeout: 5000 });
       await t.shot('prefs-sharing', { of: '[data-testid=preferences]', pad: 0 });
       await t.ui({ dialog: null });
@@ -17276,10 +17277,10 @@ export const scenes = [
       try {
         await t.ui({ dialog: 'preferences' });
         await t.page.waitForSelector('[data-testid=preferences]', { timeout: 10_000 });
+        await t.page.locator('[data-field=prefs-python]').click();
         await t.page.locator('[data-field=prefs-developer-extras]').check();
         // Decision 1029: the Python page, the Pythons found on this computer to pick from. The list the host found is
         // replaced, for the picture only, by a generic one (no user's folders or environment names in the guide).
-        await t.page.locator('[data-field=prefs-go-python]').click();
         await t.page.locator('[data-testid=prefs-pythons]').waitFor({ timeout: 5000 });
         await t.until(async () => t.page.evaluate(async () => { const s = (await import('/src/app/pythons.ts')).usePythons.getState(); return s.list !== null && !s.loading; }), 'the Pythons are listed', 30_000);
         await t.page.evaluate(async () => (await import('/src/app/pythons.ts')).usePythons.setState({ list: [
@@ -23182,8 +23183,8 @@ export const scenes = [
       await t.wait(300);
       t.expect(await t.page.evaluate(() => JSON.parse(localStorage.getItem('lapin.highlight') ?? '{}').preselectColour) === '#1f9d55', 'the preselection colour is kept');
       await t.shot('preferences-highlight', { of: '.prefs-dialog', pad: 0 });
-      await t.page.locator('[data-field=prefs-colours]').click();
       await t.page.waitForSelector('[data-testid=palette-manager]', { timeout: 5000 });
+      await t.page.locator('[data-testid=palette-manager]').scrollIntoViewIfNeeded();
       await t.shot('preferences-colours', { of: '.prefs-dialog', pad: 0 });
       await t.page.evaluate(async () => { (await import('/src/app/highlight.ts')).setHighlight({ preselectColour: null, selectColour: null }); });
       await t.ui({ dialog: null });

@@ -27,6 +27,8 @@ import { setLocationShown, setUcs, surveyPoint, ucsOf, useLocation } from '../ap
 import { LANGUAGES, setLang, useLang } from '../i18n';
 import { LengthField, NumberField } from './cells';
 import { SAVED_IN_PROJECT } from './settingsScope';
+import { PAGES, pageOf, searchPrefs, type Page } from './prefsIndex';
+import { translate } from '../i18n';
 import { COORD_LABELS, SNAP_LABELS } from './CursorCoords';
 import { formatLength } from '../engine/unitsStore';
 import { startCommand } from '../viewport/cad/session';
@@ -43,11 +45,8 @@ import { SnapMarkerSettings } from './SnapMarkerSettings';
 import { firmFoldersAvailable, prefsStart, setFirmFolders, useFirmFiles } from '../modules/core/firmFolders';
 import { chosenRow, loadPythons, shortPath, sourceLabel, usePythons } from '../app/pythons';
 
-type Page = 'general' | 'grid' | 'coords' | 'display' | 'colours' | 'profiles' | 'libraries' | 'python' | 'sharing';
-const PAGES: { id: Page; label: string }[] = [
-  { id: 'general', label: 'General' }, { id: 'grid', label: 'Grid and snaps' }, { id: 'coords', label: 'Coordinates' }, { id: 'display', label: 'Display' }, { id: 'colours', label: 'Colours' },
-  { id: 'profiles', label: 'Profiles' }, { id: 'libraries', label: 'Libraries' }, { id: 'python', label: 'Python' }, { id: 'sharing', label: 'Sharing' },
-];
+const MOUSE_TOGGLES: Partial<Record<keyof Display, string>> = { zoomToCursor: 'zoom-cursor', orbitSelection: 'orbit-selection', dragMove3d: 'drag-move', drillSelect: 'drill', sketchupKeys: 'sketchup-keys' };
+const DRAWING_TOGGLES: Partial<Record<keyof Display, string>> = { grid: 'grid-show', thinLines: 'thin-lines', drafts3d: 'drafts-3d', dxf3d: 'dxf-3d' };
 
 /** File → Share session…'s settings (decision 1115): a relay of one's own, and the port a session on the local network tries first. */
 function SharingPage() {
@@ -56,12 +55,12 @@ function SharingPage() {
   const valid = !relay.trim() || /^wss?:\/\/\S+$/i.test(relay.trim());
   return (
     <>
-      <h4>Your own relay</h4>
+      <h4 data-pref="relay">Your own relay</h4>
       <p className="muted small">File → Share session… through a relay goes through Lapin's by default. A firm can run its own (Lapin.Relay, on any server with an address the others reach) and set it here: guests then join through it, with the same code and the same end-to-end encryption. Empty: Lapin's relay (or the one named by the LAPIN_RELAY environment variable, when set).</p>
       <label className="row small"><input type="text" size={40} value={relay} placeholder={DEFAULT_RELAY} data-field="prefs-share-relay" data-no-i18n
         onChange={(e) => setRelay(e.target.value)} onBlur={() => { if (valid) setPrefs({ shareRelay: relay.trim() || null }); }} /></label>
       {!valid && <p className="error-text">A relay's address starts with wss:// (or ws:// on a local network), for example wss://relay.example.com/relay.</p>}
-      <h4>On this local network</h4>
+      <h4 data-pref="lan">On this local network</h4>
       <dl className="fields">
         <dt>Port</dt><dd><NumberField value={p.shareLanPort} min={1024} max={65535} testId="prefs-share-port" onCommit={(v) => { if (v != null && Number.isInteger(v) && v >= 1024 && v <= 65535) setPrefs({ shareLanPort: v }); }} /></dd>
       </dl>
@@ -89,16 +88,16 @@ const FLOW_EXTRA_LABELS: Record<FlowExtra, string> = {
 function FlowExtras() {
   const p = usePrefs();
   return <>
-    <h4>Flow extras</h4>
+    <h4 data-pref="flow">Flow extras</h4>
     <p className="muted small">On by default. The start screen's Flow extras switch turns them all off or on; each can be switched here.</p>
     {FLOW_EXTRAS.map((k) => (
       <label className="row small" key={k}><input type="checkbox" data-field={`prefs-${k}`} checked={p[k]} onChange={(e) => setPrefs({ [k]: e.target.checked })} /> {FLOW_EXTRA_LABELS[k]}</label>
     ))}
     <p className="row small"><button type="button" className="btn" data-field="prefs-flow-all" onClick={turnOnFlowExtras}>Turn all on</button>
       <button type="button" className="btn" onClick={turnOffFlowExtras}>Turn all off</button></p>
-    <label className="row small"><input type="checkbox" data-field="prefs-roleHotbars" checked={p.roleHotbars} onChange={(e) => setPrefs({ roleHotbars: e.target.checked })} /> Quick tools chosen for the workspace</label>
+    <label className="row small" data-pref="role-hotbars"><input type="checkbox" data-field="prefs-roleHotbars" checked={p.roleHotbars} onChange={(e) => setPrefs({ roleHotbars: e.target.checked })} /> Quick tools chosen for the workspace</label>
     <p className="muted small">The 1–9 quick tools a workspace starts with (Architecture, Structure, MEP, Site, Drafting); on when a role card is picked. Off: the quick tools as before. Tools you put in the slots stay.</p>
-    <label className="row small"><input type="checkbox" data-field="prefs-tactile-sounds" checked={p.tactileSounds} onChange={(e) => setPrefs({ tactileSounds: e.target.checked })} /> Tactile feedback sounds (snap, place, undo)</label>
+    <label className="row small" data-pref="sounds"><input type="checkbox" data-field="prefs-tactile-sounds" checked={p.tactileSounds} onChange={(e) => setPrefs({ tactileSounds: e.target.checked })} /> Tactile feedback sounds (snap, place, undo)</label>
   </>;
 }
 
@@ -109,7 +108,7 @@ function ProfilesPage() {
   const all = standardsOf(entries);
   if (loading) return <p className="muted small">Reading the libraries…</p>;
   return <>
-    <h4>Standards a new project offers</h4>
+    <h4 data-pref="new-standards">Standards a new project offers</h4>
     <StandardChecks all={all} value={p.newProjectProfileStandards} testId="prefs-new-project-standards" onChange={(v) => setPrefs({ newProjectProfileStandards: v })} />
     <p className="muted small">A project keeps only the profiles its types use, never a whole library: these are what its pickers offer. Manage → Profile libraries changes them for the project open.</p>
     <h4>Shown in the pickers</h4>
@@ -127,7 +126,7 @@ function LibrariesPage() {
   };
   if (!firmFoldersAvailable()) return <p className="muted small" data-testid="prefs-firm-browser">Firm folders are in the desktop app: the browser keeps libraries on this computer only.</p>;
   return <>
-    <h4>Firm folders</h4>
+    <h4 data-pref="firm-folders">Firm folders</h4>
     <p className="muted small">Folders of library files shared by the firm (local, on the network or synced): symbols, types, line types, standards, rule packs, bar shapes, parameters, hatches, price lists, profiles and families. Every library dialog and the Catalog list what they hold; „Save to firm folder…” writes into the ones marked writable.</p>
     {folders.length === 0 && <p className="muted small">None yet.</p>}
     <ul className="plain-list firm-folders" data-testid="prefs-firm-folders">
@@ -165,8 +164,7 @@ function PythonPage() {
   const chosen = chosenRow(rows, p.pythonPath);
   const other = !!p.pythonPath && !chosen;
   return <>
-    {!p.developerExtras && <p className="muted small" data-testid="prefs-python-off">The Script panel is a developer extra: turn on Developer extras on General to use it. Tools from scripts run with this Python too.</p>}
-    <h4>Python</h4>
+    <h4 data-pref="python">Python</h4>
     <p className="muted small">Your own Python, 3.11 or newer, with the packages you installed in it (topologicpy, numpy…): Lapin installs none. Each is asked only its version.</p>
     <div className="pref-radios python-list" role="radiogroup" aria-label="Python" data-testid="prefs-pythons">
       <label className="row small"><input type="radio" name="python" checked={!p.pythonPath} onChange={() => choosePython(null)} data-python="" /> Found automatically</label>
@@ -190,7 +188,7 @@ function PythonPage() {
       {list !== null && !loading && rows.length === 0 && <span className="muted">No Python was found on this computer: install Python 3.11 or newer from python.org, or name one under Other.</span>}
     </p>
     <p className="muted small">Found: python3 and python, python.org's, Homebrew's, conda's, mamba's and micromamba's environments (miniconda3, anaconda3, miniforge3, micromamba), pyenv's versions, virtual environments in ~/.virtualenvs and Poetry's, and the Pythons used before. A virtual environment elsewhere: its python under Other; once used, it is listed.</p>
-    <h4>External editor</h4>
+    <h4 data-pref="editor">External editor</h4>
     <dl className="fields">
       <dt>Editor</dt><dd><input type="text" data-field="prefs-external-editor" defaultValue={p.externalEditor ?? ''} placeholder="The system's text editor" spellCheck={false}
         onBlur={(e) => setPrefs({ externalEditor: e.target.value.trim() || null })} /></dd>
@@ -227,7 +225,24 @@ function Radio<T extends string | number>({ name, value, options, onChange }: { 
 
 export function PreferencesDialog() {
   // The page a link asked for (prefsStart), read as the dialog opens and forgotten after: not in the initializer, which React may run twice.
-  const [page, setPage] = useState<Page>(() => { const p = prefsStart.page as Page | null; return p && PAGES.some((x) => x.id === p) ? p : 'general'; });
+  const [page, setPage] = useState<Page>(() => pageOf(prefsStart.page) ?? 'general');
+  const [query, setQuery] = useState('');
+  const [aim, setAim] = useState<string | null>(null);
+  const langNow = useLang((s) => s.lang);
+  const hits = searchPrefs(query, (t) => translate(t, langNow) ?? t);
+  const goTo = (e: { id: string; page: Page }) => { setPage(e.page); setQuery(''); setAim(e.id); };
+  // A search result chosen: its place comes into view and is lit for a moment.
+  useEffect(() => {
+    if (!aim) return;
+    const t = window.setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`.prefs-page [data-pref="${aim}"]`);
+      el?.scrollIntoView({ block: 'center' });
+      el?.classList.add('pref-hit');
+      window.setTimeout(() => el?.classList.remove('pref-hit'), 1800);
+      setAim(null);
+    }, 30);
+    return () => window.clearTimeout(t);
+  }, [aim, page]);
   useEffect(() => { prefsStart.page = null; }, []);
   const p = usePrefs();
   const display = useDisplay();
@@ -251,23 +266,27 @@ export function PreferencesDialog() {
         </header>
         <div className="dialog-body prefs-body">
           <nav className="prefs-nav" aria-label="Pages">
+            <input type="search" className="prefs-search" data-field="prefs-search" aria-label="Search preferences" placeholder="Search preferences" value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && query) { e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setQuery(''); }
+                if (e.key === 'Enter' && hits[0]) goTo(hits[0]);
+              }} />
             {PAGES.map((x) => <button key={x.id} type="button" className={`prefs-tab${page === x.id ? ' on' : ''}`} data-field={`prefs-${x.id}`} onClick={() => setPage(x.id)}>{x.label}</button>)}
           </nav>
           <section className="prefs-page">
+            {query.trim() && (hits.length === 0
+              ? <p className="muted small" role="status" data-testid="prefs-no-match">No preference matches.</p>
+              : <ul className="plain-list prefs-results" aria-label="Search preferences" data-testid="prefs-results">
+                {hits.map((h) => <li key={h.id}><button type="button" className="prefs-hit" data-pref-hit={h.id} onClick={() => goTo(h)}><span>{h.label}</span><span className="muted small">{PAGES.find((x) => x.id === h.page)!.label}</span></button></li>)}
+              </ul>)}
+            {!query.trim() && <>
             {page === 'general' && <>
-              <h4>Theme</h4>
-              <Radio name="Theme" value={p.theme} options={THEMES} onChange={theme} />
-              <p className="muted small">Kept for the next start. The moon and sun at the right of the ribbon switch it too.</p>
-              <h4>Viewport</h4>
-              <label className="row small"><select value={p.viewportTheme} data-field="prefs-viewport-theme" aria-label="Viewport" onChange={(e) => setPrefs({ viewportTheme: e.target.value as ViewportTheme })}>
-                {VIEWPORT_CHOICES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-              </select></label>
-              <p className="muted small">The drawing areas (3D, plans, sections, sheets) and what sits on them. For example dark panels with a white viewport. Printing and sheets stay on paper.</p>
-              <h4>Language</h4>
+              <h4 data-pref="language">Language</h4>
               <select value={lang} data-no-i18n onChange={(e) => void setLang(e.target.value as typeof lang)}>
                 {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
-              <h4>New projects</h4>
+              <h4 data-pref="new-projects">New projects</h4>
               <label className="row small">Start from <select value={p.defaultTemplate && saved.some((t) => t.id === p.defaultTemplate) ? p.defaultTemplate : ''} data-field="prefs-default-template"
                 onChange={(e) => setPrefs({ defaultTemplate: e.target.value || null })}>
                 <option value="">Lapin default</option>
@@ -276,33 +295,108 @@ export function PreferencesDialog() {
               <p className="muted small">File → New project starts from this template: its types, materials, units, styles, storeys and sheets. File → Save as template… makes one from the project open.</p>
               <MaterialStandardChoice />
               <p className="row small"><button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'projectTemplates' })}>Project templates…</button></p>
-              <h4>Saving</h4>
+              <ProfilesPage />
+              <h4 data-pref="saving">Saving</h4>
               <label className="row small">Autosave <select value={p.autosaveMinutes} data-field="prefs-autosave" onChange={(e) => setPrefs({ autosaveMinutes: Number(e.target.value) })}>
                 {AUTOSAVE_MINUTES.map((m) => <option key={m} value={m}>{m === 0 ? 'Off' : `every ${m} minutes`}</option>)}
               </select></label>
               <p className="muted small">Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.</p>
-              <h4>Interface</h4>
+            </>}
+            {page === 'display' && <>
+              <h4 data-pref="theme">Theme</h4>
+              <Radio name="Theme" value={p.theme} options={THEMES} onChange={theme} />
+              <p className="muted small">Kept for the next start. The moon and sun at the right of the ribbon switch it too.</p>
+              <h4 data-pref="viewport">Viewport</h4>
+              <label className="row small"><select value={p.viewportTheme} data-field="prefs-viewport-theme" aria-label="Viewport" onChange={(e) => setPrefs({ viewportTheme: e.target.value as ViewportTheme })}>
+                {VIEWPORT_CHOICES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+              </select></label>
+              <p className="muted small">The drawing areas (3D, plans, sections, sheets) and what sits on them. For example dark panels with a white viewport. Printing and sheets stay on paper.</p>
+              <p data-pref="display-quality" className="row small"><button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'displayQuality' })}>Display quality…</button></p>
+              <h4 data-pref="diagram">Diagram colours <span className="scope-badge">{SAVED_IN_PROJECT}</span></h4>
+              <p className="muted small">The pastel of each category in the Diagram display (View → Display quality) and in the views drawn as diagrams (View settings → Diagram). Kept in the project, so its sheets print the same colours.</p>
+              <div className="pref-colours" data-testid="prefs-diagram">
+                {CATEGORIES.map((c) => (
+                  <label key={c} className="row small"><span>{CATEGORY_LABELS[c]}</span> <ColourField value={diagram.palette[c] ?? DEFAULT_PALETTE[c]} data-field={`prefs-diagram-${c}`} onChange={(v) => setDiagramColours({ [c]: v })} /></label>
+                ))}
+                <button type="button" className="btn compact" disabled={Object.keys(diagram.palette).length === 0} onClick={resetDiagramColours}>Default colours</button>
+              </div>
+              <h4 data-pref="selection">Selection and preselection</h4>
+              <label className="row small"><input type="checkbox" data-field="prefs-preselect" checked={hl.preselect} onChange={(e) => setHighlight({ preselect: e.target.checked })} /> Preselection highlight: light up what the cursor is over before a click, in plans, sections, sheets and 3D</label>
+              <div className="pref-colours" data-testid="prefs-highlight">
+                <label className="row small"><span>Preselection colour</span> <ColourField value={hl.preselectColour ?? hl.selectColour ?? themeAccent3D()} disabled={!hl.preselect} data-field="prefs-preselect-colour" onChange={(c) => setHighlight({ preselectColour: c })} /></label>
+                <label className="row small"><span>Selection colour</span> <ColourField value={hl.selectColour ?? themeAccent3D()} data-field="prefs-select-colour" onChange={(c) => setHighlight({ selectColour: c })} /></label>
+                <button type="button" className="btn compact" disabled={!hl.preselectColour && !hl.selectColour} onClick={() => setHighlight({ preselectColour: null, selectColour: null })}>Default colours</button>
+              </div>
+              <h4 data-pref="edit-outline">Outline being edited</h4>
+              <p className="muted small">The outline whose corner or side the cursor is on, is dragged or has its edge palette open is drawn over in this colour and weight, so you see which one you edit (a terrain's boundary or its parcel, a floor over a room).</p>
+              <div className="pref-colours" data-testid="prefs-edit-outline">
+                <label className="row small"><span>Colour</span> <ColourField value={hl.editColour ?? EDIT_COLOUR} data-field="prefs-edit-colour" onChange={(c) => setHighlight({ editColour: c })} /></label>
+                <label className="row small"><span>Thickness</span> <select value={hl.editWidth ?? EDIT_WIDTH} data-field="prefs-edit-width" onChange={(e) => setHighlight({ editWidth: Number(e.target.value) })}>
+                  {EDIT_WIDTHS.map((w) => <option key={w} value={w}>{w} px</option>)}
+                </select></label>
+                <button type="button" className="btn compact" disabled={!hl.editColour && hl.editWidth == null} onClick={() => setHighlight({ editColour: null, editWidth: null })}>Default</button>
+              </div>
+              <h4 data-pref="swatches">Colour swatches</h4>
+              <p className="muted small">What the colour fields' swatch button offers: the colours chosen lately (automatic), the project's palette and your own palettes.</p>
+              <PaletteManager />
+            </>}
+            {page === 'interface' && <>
+              <h4 data-pref="interface">Interface</h4>
               <p className="row small"><button type="button" className="btn" data-field="prefs-interface-style" onClick={() => useUi.setState({ dialog: 'interfaceStyle' })}>Interface style…</button>
-                <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'interface' })}>Interface…</button>
-                <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'shortcuts' })}>Keyboard shortcuts…</button></p>
-              <label className="row small"><input type="checkbox" data-field="prefs-open-props" checked={p.openPropsOnSelect} onChange={(e) => setPrefs({ openPropsOnSelect: e.target.checked })} /> Open Properties when something is selected or a tool starts</label>
+                <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'interface' })}>Interface…</button></p>
+              <label data-pref="open-props" className="row small"><input type="checkbox" data-field="prefs-open-props" checked={p.openPropsOnSelect} onChange={(e) => setPrefs({ openPropsOnSelect: e.target.checked })} /> Open Properties when something is selected or a tool starts</label>
               <p className="muted small">On by default. A folded Properties panel unfolds when you select an element or start a tool with settings, so you can change them before going on. Fold it again and it stays folded until the next selection.</p>
-              <h4>Keyboard</h4>
-              <label className="row small"><input type="checkbox" data-field="prefs-letters" checked={keys.letters} onChange={(e) => setKeymap({ ...keys, letters: e.target.checked })} /> Letter shortcuts (Revit-style)</label>
-              <p className="muted small">Typed letters such as WA start a tool. Off: letters always go to the command line, and Enter or Space runs a command, an alias, or the command whose letters they are. The ` key gives the command line all typing, whichever is on. Your own aliases are in Keyboard shortcuts…</p>
-              <label className="row small"><input type="checkbox" data-field="prefs-click-out" checked={p.clickOutAccepts} onChange={(e) => setPrefs({ clickOutAccepts: e.target.checked })} /> A click outside an input box accepts it</label>
-              <p className="muted small">Off by default. On: with a value typed in the box by the cursor or on the command line, a left click elsewhere accepts it as Enter does, and that click is used up (it places no point of its own). Esc or a right click throws the typed value away instead. Fields in the Properties panel already take their value when you click away.</p>
-              <h4>Mouse</h4>
-              <label className="row small"><input type="checkbox" data-field="prefs-double-click-edits" checked={p.doubleClickEdits} onChange={(e) => setPrefs({ doubleClickEdits: e.target.checked })} /> A double click on an element opens its edit mode</label>
-              <p className="muted small">On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.</p>
-              <h4>Developer extras</h4>
-              <label className="row small"><input type="checkbox" data-field="prefs-developer-extras" checked={p.developerExtras} onChange={(e) => setPrefs({ developerExtras: e.target.checked })} /> Developer extras: the Script panel, to drive Lapin with Python</label>
-              <p className="muted small">On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.</p>
-              {p.developerExtras && !engineInBrowser && <p className="row small"><button type="button" className="btn" data-field="prefs-go-python" onClick={() => setPage('python')}>Python…</button></p>}
               <FlowExtras />
             </>}
+            {page === 'mouse' && <>
+              <h4 data-pref="nav-style">Mouse navigation</h4>
+              <div className="pref-radios" role="radiogroup" aria-label="Mouse navigation" data-testid="prefs-nav-style">
+                {NAV_STYLE_IDS.map((id: NavStyleId) => (
+                  <label key={id} className="row small nav-style-row">
+                    <input type="radio" name="Mouse navigation" checked={p.navStyle === id} onChange={() => setPrefs({ navStyle: id })} />
+                    <span className="nav-style-text"><span data-no-i18n>{NAV_STYLES[id].label}</span><span className="muted">{NAV_STYLES[id].hint}</span></span>
+                  </label>
+                ))}
+              </div>
+              <p className="muted small">How the mouse orbits, pans, zooms and selects in the 3D view and in plans, sections, elevations and sheets; the menu in the status bar chooses it too. Lapin's own is the default; the others assume a three-button mouse.</p>
+              <h4 data-pref="orbit-speed">Orbit speed</h4>
+              <label className="row small">A drag across the 3D view's height turns it by <select value={p.orbitSpeed} data-field="prefs-orbit-speed" aria-label="Orbit speed" onChange={(e) => setPrefs({ orbitSpeed: Number(e.target.value) })}>
+                {ORBIT_SPEEDS.map((s) => <option key={s} value={s} data-no-i18n>{`${Math.round(s * 360)}°`}</option>)}
+              </select></label>
+              <label className="row small"><input type="checkbox" data-field="prefs-orbit-close" checked={p.orbitSlowerClose} onChange={(e) => setPrefs({ orbitSlowerClose: e.target.checked })} /> Slower close up</label>
+              <p className="muted small">180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.</p>
+              <div className="pref-checks">
+                {DISPLAY.filter((d) => MOUSE_TOGGLES[d.key]).map((d) => (
+                  <label key={d.key} className="row small" data-pref={MOUSE_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key]} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
+                ))}
+              </div>
+              <label data-pref="double-click" className="row small"><input type="checkbox" data-field="prefs-double-click-edits" checked={p.doubleClickEdits} onChange={(e) => setPrefs({ doubleClickEdits: e.target.checked })} /> A double click on an element opens its edit mode</label>
+              <p className="muted small">On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.</p>
+              <h4 data-pref="cursor">Cursor</h4>
+              <label className="row small"><input type="checkbox" data-field="prefs-crosshair" checked={p.crosshair} onChange={(e) => setPrefs({ crosshair: e.target.checked })} /> Crosshair across the whole view (as in AutoCAD)</label>
+              <label className="row small">The cursor while a tool is on <select value={p.toolCursor} data-field="prefs-tool-cursor" onChange={(e) => setPrefs({ toolCursor: e.target.value === 'thin' ? 'thin' : 'crosshair' })}>
+                <option value="crosshair">The system's crosshair (as before)</option>
+                <option value="thin">A thin precise cross</option>
+              </select></label>
+              <label className="row small">The cursor over elements and dimensions <select value={p.objectCursor} data-field="prefs-object-cursor" onChange={(e) => setPrefs({ objectCursor: e.target.value === 'arrow' ? 'arrow' : 'pointer' })}>
+                <option value="pointer">A pointing hand (as before)</option>
+                <option value="arrow">The arrow only</option>
+              </select></label>
+              <h4 data-pref="nudge">Nudge</h4>
+              <label className="row small">Arrow keys move the selection by <select value={p.nudgeStep} data-field="prefs-nudge" onChange={(e) => setPrefs({ nudgeStep: Number(e.target.value) })}>
+                {NUDGE_STEPS.map((m) => <option key={m} value={m} data-no-i18n={m ? true : undefined}>{m ? `${Math.round(m * 1000)} mm` : 'a step that follows the zoom'}</option>)}
+              </select></label>
+              <p className="muted small">Select elements in a plan, section, elevation, drawing or the 3D view and press an arrow key; Shift moves them ten times as far. The step is the zoom's (about four pixels) or the one chosen here. In a plan with a UCS set, and in 3D, the arrows follow the UCS's axes.</p>
+            </>}
+            {page === 'keys' && <>
+              <label data-pref="letters" className="row small"><input type="checkbox" data-field="prefs-letters" checked={keys.letters} onChange={(e) => setKeymap({ ...keys, letters: e.target.checked })} /> Letter shortcuts (Revit-style)</label>
+              <p className="muted small">Typed letters such as WA start a tool. Off: letters always go to the command line, and Enter or Space runs a command, an alias, or the command whose letters they are. The ` key gives the command line all typing, whichever is on. Your own aliases are in Keyboard shortcuts…</p>
+              <label data-pref="click-out" className="row small"><input type="checkbox" data-field="prefs-click-out" checked={p.clickOutAccepts} onChange={(e) => setPrefs({ clickOutAccepts: e.target.checked })} /> A click outside an input box accepts it</label>
+              <p className="muted small">Off by default. On: with a value typed in the box by the cursor or on the command line, a left click elsewhere accepts it as Enter does, and that click is used up (it places no point of its own). Esc or a right click throws the typed value away instead. Fields in the Properties panel already take their value when you click away.</p>
+              <p className="row small" data-pref="shortcuts"><button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'shortcuts' })}>Keyboard shortcuts…</button></p>
+            </>}
             {page === 'grid' && <>
-              <h4 data-i18n-ctx="prefs">Grid</h4>
+              <h4 data-pref="grid" data-i18n-ctx="prefs">Grid</h4>
               <Radio name="Grid" value={p.gridMode} onChange={(v) => setPrefs({ gridMode: v })} options={[
                 { id: 'adaptive', label: 'Adaptive: its step follows the zoom' },
                 { id: 'fixed', label: 'Fixed: one step at every zoom' },
@@ -315,7 +409,12 @@ export function PreferencesDialog() {
               )}
               <label className="row small"><input type="checkbox" data-field="prefs-grid-snap" checked={p.gridSnap} onChange={(e) => setPrefs({ gridSnap: e.target.checked })} /> Snap to the grid where no object snap takes the point</label>
               <p className="muted small">The grid is for the screen only: sheets, PDF and DXF never show it. In a UCS it turns with its axes.</p>
-              <h4>Object snaps</h4>
+              <div className="pref-checks">
+                {DISPLAY.filter((d) => DRAWING_TOGGLES[d.key]).map((d) => (
+                  <label key={d.key} className="row small" data-pref={DRAWING_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key]} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
+                ))}
+              </div>
+              <h4 data-pref="snaps">Object snaps</h4>
               <div className="pref-checks">
                 {SNAP_MODES.map((m) => (
                   <label key={m} className="row small"><input type="checkbox" data-field={`prefs-snap-${m}`} checked={p.snapModes.includes(m)}
@@ -335,29 +434,20 @@ export function PreferencesDialog() {
               </dl>
               <p className="muted small">F3 turns snapping on and off; a right click on SNAP under the view opens this list. Divisions and Distance from an end are off until you tick them: they add points along every edge.</p>
               {/* The markers' and their callouts' look (forum topic 403). */}
-              <h4>Snap markers</h4>
+              <h4 data-pref="snap-markers">Snap markers</h4>
               <SnapMarkerSettings />
-              <h4>Cursor</h4>
-              <label className="row small"><input type="checkbox" data-field="prefs-crosshair" checked={p.crosshair} onChange={(e) => setPrefs({ crosshair: e.target.checked })} /> Crosshair across the whole view (as in AutoCAD)</label>
-              <label className="row small">The cursor while a tool is on <select value={p.toolCursor} data-field="prefs-tool-cursor" onChange={(e) => setPrefs({ toolCursor: e.target.value === 'thin' ? 'thin' : 'crosshair' })}>
-                <option value="crosshair">The system's crosshair (as before)</option>
-                <option value="thin">A thin precise cross</option>
-              </select></label>
-              <label className="row small">The cursor over elements and dimensions <select value={p.objectCursor} data-field="prefs-object-cursor" onChange={(e) => setPrefs({ objectCursor: e.target.value === 'arrow' ? 'arrow' : 'pointer' })}>
-                <option value="pointer">A pointing hand (as before)</option>
-                <option value="arrow">The arrow only</option>
-              </select></label>
-              <h4>Drawing methods palette</h4>
+              <h4 data-pref="method-palette">Drawing methods palette</h4>
               <label className="row small"><input type="checkbox" data-field="prefs-method-palette" checked={p.methodPalette} onChange={(e) => setPrefs({ methodPalette: e.target.checked })} /> Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view</label>
               <label className="row small">Position <select value={p.methodPaletteFollow ? 'follow' : 'fixed'} data-field="prefs-method-palette-follow" onChange={(e) => setPrefs({ methodPaletteFollow: e.target.value === 'follow' })}>
                 <option value="fixed">Fixed, where it was dragged</option>
                 <option value="follow">Follows the cursor, beside the last point clicked</option>
               </select></label>
-              <h4>Polar tracking</h4>
+              <h4 data-pref="polar">Polar tracking</h4>
               <label className="row small">Every <select value={p.polarStep} data-field="prefs-polar" onChange={(e) => setPrefs({ polarStep: Number(e.target.value) })}>
                 {POLAR_STEPS.map((a) => <option key={a} value={a} data-no-i18n>{a}°</option>)}
               </select></label>
-              <h4>Temporary dimensions</h4>
+              <h4 data-pref="temp-dims">Temporary dimensions</h4>
+              <p className="muted small">Kept on this computer, for every project.</p>
               <label className="row small"><input type="checkbox" data-field="prefs-temp-dims-on" checked={p.tempDimsOn} onChange={(e) => setPrefs({ tempDimsOn: e.target.checked })} /> Show temporary dimensions</label>
               <p className="muted small">Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command "Temporary dimensions on or off" (the command palette) switches them.</p>
               <div data-testid="prefs-temp-dim-ref">
@@ -365,89 +455,35 @@ export function PreferencesDialog() {
                   onChange={(v) => setPrefs({ tempDimRef: v.walls, tempDimOpeningRef: v.openings })} />
               </div>
               <p className="muted small">Where temporary dimensions measure from, as Revit's Temporary Dimension Properties: walls, columns and beams from their centrelines, their finish faces, the centre of their core, their core's faces, or from the element's reference line to the other's near face (as before); doors and windows from their centre or their edges. The same as Annotate → Temporary dimensions…, the Wall, Column and Beam tools' bars, and a right click on a dimension's dot.</p>
-              <h4>Nudge</h4>
-              <label className="row small">Arrow keys move the selection by <select value={p.nudgeStep} data-field="prefs-nudge" onChange={(e) => setPrefs({ nudgeStep: Number(e.target.value) })}>
-                {NUDGE_STEPS.map((m) => <option key={m} value={m} data-no-i18n={m ? true : undefined}>{m ? `${Math.round(m * 1000)} mm` : 'a step that follows the zoom'}</option>)}
-              </select></label>
-              <p className="muted small">Select elements in a plan, section, elevation, drawing or the 3D view and press an arrow key; Shift moves them ten times as far. The step is the zoom's (about four pixels) or the one chosen here. In a plan with a UCS set, and in 3D, the arrows follow the UCS's axes.</p>
-            </>}
-            {page === 'coords' && <>
-              <h4>Coordinates at the cursor</h4>
+              <h4 data-pref="coords">Coordinates at the cursor</h4>
               <Radio name="Coordinates" value={p.coords} onChange={(v: CoordSystem) => setPrefs({ coords: v })} options={(['internal', 'project', 'survey', 'ucs'] as CoordSystem[]).map((c) => ({
                 id: c, label: COORD_LABELS[c], disabled: (c === 'survey' && !surveyPoint(loc)) || (c === 'ucs' && !ucs),
               }))} />
               <p className="muted small">Shown in the status line while the cursor is in a plan; a click there chooses too.</p>
-              <h4>The project's points <span className="scope-badge">{SAVED_IN_PROJECT}</span></h4>
+              <h4 data-pref="points">The project's points <span className="scope-badge">{SAVED_IN_PROJECT}</span></h4>
               <label className="row small"><input type="checkbox" data-field="prefs-location-shown" checked={!!loc.show} onChange={(e) => void setLocationShown(e.target.checked)} /> Show the internal origin, the base point and the survey point in plans and 3D</label>
               <p className="row small"><button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'location' })}>Location…</button></p>
-              <h4>Elevations at points</h4>
+              <h4 data-pref="elevations">Elevations at points</h4>
               <Radio name="Elevations at points" value={elevShow} onChange={(v: ElevationShow) => setElevationShow(v)} options={ELEVATION_SHOWS.map(([id, label]) => ({ id, label }))} />
               <p className="muted small">What a terrain point, a terrain outline's corner or a hardscape corner writes when it is picked or clicked, in plans and 3D: relative to ±0.00, its altitude (the tie in Manage → Location), or both. A new one is typed either way.</p>
-              <h4>UCS</h4>
+              <h4 data-pref="ucs">UCS</h4>
               <p className="small" data-no-i18n={ucs ? true : undefined}>{ucs ? `${formatLength(ucs.origin.x)}, ${formatLength(ucs.origin.y)} · ${Math.round(ucs.angle * 100) / 100}°` : 'World: the plan’s own axes.'}</p>
               <p className="row small">
                 <button type="button" className="btn" onClick={() => { close(); void startCommand('UCS'); }}>Set in the view…</button>
                 <button type="button" className="btn" disabled={!ucs} onClick={() => void setUcs(null)}>World</button>
               </p>
             </>}
-            {page === 'display' && <>
-              <h4>Display</h4>
-              <div className="pref-checks">
-                {DISPLAY.map((d) => (
-                  <label key={d.key} className="row small"><input type="checkbox" checked={display[d.key]} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
-                ))}
-              </div>
-              <p className="row small"><button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'displayQuality' })}>Display quality…</button></p>
-              <h4>Diagram colours <span className="scope-badge">{SAVED_IN_PROJECT}</span></h4>
-              <p className="muted small">The pastel of each category in the Diagram display (View → Display quality) and in the views drawn as diagrams (View settings → Diagram). Kept in the project, so its sheets print the same colours.</p>
-              <div className="pref-colours" data-testid="prefs-diagram">
-                {CATEGORIES.map((c) => (
-                  <label key={c} className="row small"><span>{CATEGORY_LABELS[c]}</span> <ColourField value={diagram.palette[c] ?? DEFAULT_PALETTE[c]} data-field={`prefs-diagram-${c}`} onChange={(v) => setDiagramColours({ [c]: v })} /></label>
-                ))}
-                <button type="button" className="btn compact" disabled={Object.keys(diagram.palette).length === 0} onClick={resetDiagramColours}>Default colours</button>
-              </div>
-              <h4>Selection and preselection</h4>
-              <label className="row small"><input type="checkbox" data-field="prefs-preselect" checked={hl.preselect} onChange={(e) => setHighlight({ preselect: e.target.checked })} /> Preselection highlight: light up what the cursor is over before a click, in plans, sections, sheets and 3D</label>
-              <div className="pref-colours" data-testid="prefs-highlight">
-                <label className="row small"><span>Preselection colour</span> <ColourField value={hl.preselectColour ?? hl.selectColour ?? themeAccent3D()} disabled={!hl.preselect} data-field="prefs-preselect-colour" onChange={(c) => setHighlight({ preselectColour: c })} /></label>
-                <label className="row small"><span>Selection colour</span> <ColourField value={hl.selectColour ?? themeAccent3D()} data-field="prefs-select-colour" onChange={(c) => setHighlight({ selectColour: c })} /></label>
-                <button type="button" className="btn compact" disabled={!hl.preselectColour && !hl.selectColour} onClick={() => setHighlight({ preselectColour: null, selectColour: null })}>Default colours</button>
-              </div>
-              <h4>Outline being edited</h4>
-              <p className="muted small">The outline whose corner or side the cursor is on, is dragged or has its edge palette open is drawn over in this colour and weight, so you see which one you edit (a terrain's boundary or its parcel, a floor over a room).</p>
-              <div className="pref-colours" data-testid="prefs-edit-outline">
-                <label className="row small"><span>Colour</span> <ColourField value={hl.editColour ?? EDIT_COLOUR} data-field="prefs-edit-colour" onChange={(c) => setHighlight({ editColour: c })} /></label>
-                <label className="row small"><span>Thickness</span> <select value={hl.editWidth ?? EDIT_WIDTH} data-field="prefs-edit-width" onChange={(e) => setHighlight({ editWidth: Number(e.target.value) })}>
-                  {EDIT_WIDTHS.map((w) => <option key={w} value={w}>{w} px</option>)}
-                </select></label>
-                <button type="button" className="btn compact" disabled={!hl.editColour && hl.editWidth == null} onClick={() => setHighlight({ editColour: null, editWidth: null })}>Default</button>
-              </div>
-              <h4>Mouse navigation</h4>
-              <div className="pref-radios" role="radiogroup" aria-label="Mouse navigation" data-testid="prefs-nav-style">
-                {NAV_STYLE_IDS.map((id: NavStyleId) => (
-                  <label key={id} className="row small nav-style-row">
-                    <input type="radio" name="Mouse navigation" checked={p.navStyle === id} onChange={() => setPrefs({ navStyle: id })} />
-                    <span className="nav-style-text"><span data-no-i18n>{NAV_STYLES[id].label}</span><span className="muted">{NAV_STYLES[id].hint}</span></span>
-                  </label>
-                ))}
-              </div>
-              <p className="muted small">How the mouse orbits, pans, zooms and selects in the 3D view and in plans, sections, elevations and sheets; the menu in the status bar chooses it too. Lapin's own is the default; the others assume a three-button mouse.</p>
-              <h4>Orbit speed</h4>
-              <label className="row small">A drag across the 3D view's height turns it by <select value={p.orbitSpeed} data-field="prefs-orbit-speed" aria-label="Orbit speed" onChange={(e) => setPrefs({ orbitSpeed: Number(e.target.value) })}>
-                {ORBIT_SPEEDS.map((s) => <option key={s} value={s} data-no-i18n>{`${Math.round(s * 360)}°`}</option>)}
-              </select></label>
-              <label className="row small"><input type="checkbox" data-field="prefs-orbit-close" checked={p.orbitSlowerClose} onChange={(e) => setPrefs({ orbitSlowerClose: e.target.checked })} /> Slower close up</label>
-              <p className="muted small">180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.</p>
+            {page === 'libraries' && <>
+              <LibrariesPage />
+              <SharingPage />
             </>}
-            {page === 'colours' && <>
-              <h4>Colour swatches</h4>
-              <p className="muted small">What the colour fields' swatch button offers: the colours chosen lately (automatic), the project's palette and your own palettes.</p>
-              <PaletteManager />
+            {page === 'python' && <>
+              <h4 data-pref="developer">Developer extras</h4>
+              <label className="row small"><input type="checkbox" data-field="prefs-developer-extras" checked={p.developerExtras} onChange={(e) => setPrefs({ developerExtras: e.target.checked })} /> Developer extras: the Script panel, to drive Lapin with Python</label>
+              <p className="muted small">On by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.</p>
+              <PythonPage />
             </>}
-            {page === 'profiles' && <ProfilesPage />}
-            {page === 'libraries' && <LibrariesPage />}
-            {page === 'python' && <PythonPage />}
-            {page === 'sharing' && <SharingPage />}
+            </>}
           </section>
         </div>
         <footer className="dialog-foot"><span className="muted small">Kept on this computer, for every project, except what is marked Saved in the project.</span><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>

@@ -4,6 +4,14 @@ import type { Language } from './index';
 
 export const LO: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "ພາສາ ແລະ ໂຄງການໃໝ່",
+  "Mouse and navigation": "ເມົ້າ ແລະ ການນຳທາງ",
+  "Keyboard and commands": "ແປ້ນພິມ ແລະ ຄຳສັ່ງ",
+  "Libraries and sharing": "ຫ້ອງສະໝຸດ ແລະ ການແບ່ງປັນ",
+  "Search preferences": "ຄົ້ນຫາໃນການຕັ້ງຄ່າ",
+  "No preference matches.": "ບໍ່ມີການຕັ້ງຄ່າທີ່ກົງກັນ.",
+  "Project language (drawings)": "ພາສາຂອງໂຄງການ (ແບບແຕ້ມ)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "ເກັບໄວ້ໃນໂຄງການນີ້.",
   "Kept in this project; exchange files carry copies to other projects.": "ເກັບໄວ້ໃນໂຄງການນີ້; ໄຟລ໌ແລກປ່ຽນນຳສຳເນົາໄປຍັງໂຄງການອື່ນ.",
   "Rendering is kept on this computer, Precision in this project.": "ການສະແດງພາບເກັບໄວ້ໃນຄອມພິວເຕີນີ້, ຄວາມແມ່ນຍຳເກັບໄວ້ໃນໂຄງການນີ້.",

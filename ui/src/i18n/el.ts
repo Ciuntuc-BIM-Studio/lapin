@@ -2,6 +2,14 @@
 
 export const EL: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "Γλώσσα και νέα έργα",
+  "Mouse and navigation": "Ποντίκι και πλοήγηση",
+  "Keyboard and commands": "Πληκτρολόγιο και εντολές",
+  "Libraries and sharing": "Βιβλιοθήκες και κοινή χρήση",
+  "Search preferences": "Αναζήτηση στις προτιμήσεις",
+  "No preference matches.": "Καμία προτίμηση δεν ταιριάζει.",
+  "Project language (drawings)": "Γλώσσα έργου (σχέδια)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "Αποθηκεύεται σε αυτό το έργο.",
   "Kept in this project; exchange files carry copies to other projects.": "Αποθηκεύεται σε αυτό το έργο· τα αρχεία ανταλλαγής μεταφέρουν αντίγραφα σε άλλα έργα.",
   "Rendering is kept on this computer, Precision in this project.": "Η απεικόνιση αποθηκεύεται σε αυτόν τον υπολογιστή, η Ακρίβεια σε αυτό το έργο.",

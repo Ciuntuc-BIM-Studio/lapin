@@ -4,6 +4,14 @@ import type { Language } from './index';
 
 export const FR: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "Langue et nouveaux projets",
+  "Mouse and navigation": "Souris et navigation",
+  "Keyboard and commands": "Clavier et commandes",
+  "Libraries and sharing": "Bibliothèques et partage",
+  "Search preferences": "Rechercher dans les préférences",
+  "No preference matches.": "Aucune préférence ne correspond.",
+  "Project language (drawings)": "Langue du projet (dessins)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "Conservé dans ce projet.",
   "Kept in this project; exchange files carry copies to other projects.": "Conservé dans ce projet ; les fichiers d’échange en emportent des copies vers d’autres projets.",
   "Rendering is kept on this computer, Precision in this project.": "Le rendu est conservé sur cet ordinateur, la Précision dans ce projet.",

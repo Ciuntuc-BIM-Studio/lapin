@@ -4,6 +4,14 @@ import type { Language } from './index';
 
 export const DA: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "Sprog og nye projekter",
+  "Mouse and navigation": "Mus og navigation",
+  "Keyboard and commands": "Tastatur og kommandoer",
+  "Libraries and sharing": "Biblioteker og deling",
+  "Search preferences": "Søg i indstillinger",
+  "No preference matches.": "Ingen indstilling passer.",
+  "Project language (drawings)": "Projektsprog (tegninger)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "Gemt i dette projekt.",
   "Kept in this project; exchange files carry copies to other projects.": "Gemt i dette projekt; udvekslingsfiler bærer kopier over i andre projekter.",
   "Rendering is kept on this computer, Precision in this project.": "Gengivelsen gemmes på denne computer, Præcisionen i dette projekt.",

@@ -2,6 +2,14 @@
 
 export const RO: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "Limbă și proiecte noi",
+  "Mouse and navigation": "Mouse și navigare",
+  "Keyboard and commands": "Tastatură și comenzi",
+  "Libraries and sharing": "Biblioteci și partajare",
+  "Search preferences": "Caută în preferințe",
+  "No preference matches.": "Nicio preferință nu se potrivește.",
+  "Project language (drawings)": "Limba proiectului (desene)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "Păstrate în acest proiect.",
   "Kept in this project; exchange files carry copies to other projects.": "Păstrate în acest proiect; fișierele de schimb duc copii în alte proiecte.",
   "Rendering is kept on this computer, Precision in this project.": "Randarea se păstrează pe acest calculator, Precizia în acest proiect.",

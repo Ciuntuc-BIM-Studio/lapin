@@ -401,7 +401,7 @@ export function StandardsDialog() {
         {floorSlopeMarkChoices(book.floorSlopeMarks).map((c) => <option key={c.value} value={String(c.value)}>{c.label}</option>)}
       </select></dd>
       {/* The language of the words the engine writes on drawings by itself (a channel's IL, a low point, a joinery schedule's rows: forum topic 369); legends keep their own. */}
-      <dt title="The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in">Drawing language</dt>
+      <dt title="The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in">Project language (drawings)</dt>
       <dd><select data-field="drawingLang" value={book.drawingLang ?? 'en'} onChange={(e) => void execute('standards.options', { drawingLang: drawingLangArg(e.target.value) })}>
         {LANGUAGES.filter((l) => DRAWING_LANGUAGES.includes(l.id)).map((l) => <option key={l.id} value={l.id} data-no-i18n>{l.name}</option>)}
       </select></dd>

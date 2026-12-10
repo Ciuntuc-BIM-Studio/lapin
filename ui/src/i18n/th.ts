@@ -2,6 +2,16 @@
 
 export const TH: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Appearance": "รูปลักษณ์",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "ภาษาและโครงการใหม่",
+  "Mouse and navigation": "เมาส์และการนำทาง",
+  "Keyboard and commands": "แป้นพิมพ์และคำสั่ง",
+  "Libraries and sharing": "ไลบรารีและการแบ่งปัน",
+  "Search preferences": "ค้นหาในการกำหนดลักษณะ",
+  "No preference matches.": "ไม่มีการกำหนดลักษณะที่ตรงกัน.",
+  "Project language (drawings)": "ภาษาของโครงการ (แบบ)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "เก็บไว้ในโครงการนี้.",
   "Kept in this project; exchange files carry copies to other projects.": "เก็บไว้ในโครงการนี้; ไฟล์แลกเปลี่ยนนำสำเนาไปยังโครงการอื่น.",
   "Rendering is kept on this computer, Precision in this project.": "การแสดงผลเก็บไว้ในเครื่องนี้ ความแม่นยำเก็บไว้ในโครงการนี้.",
@@ -8325,7 +8335,6 @@ export const TH: Record<string, string> = {
   "Replace": "แทนที่",
   "Replace and delete": "แทนที่และลบ",
   "Every layer, type, door, window and element that uses this material uses the other: one undo step": "ทุกชั้นวัสดุ ชนิด ประตู หน้าต่าง และองค์ประกอบที่ใช้วัสดุนี้จะใช้วัสดุอื่นแทน: เป็นขั้นตอนเลิกทำเดียว",
-  "Appearance": "รูปลักษณ์",
   "2D graphics": "กราฟิก 2D",
   "Data": "ข้อมูล",
   "What the specification says of it (a build-up tag writes it in place of the name)": "สิ่งที่ข้อกำหนดระบุไว้ (ป้ายกำกับโครงสร้างชั้นวัสดุจะเขียนค่านี้แทนชื่อ)",

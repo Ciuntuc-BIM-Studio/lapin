@@ -46,6 +46,6 @@ describe('the follow-ups\' words', async () => {
     for (const { id } of LANGUAGES) if (id !== 'en') for (const w of ['Door clear height less the threshold', 'Threshold drawn in plan']) expect(translate(w, id), `${id} ${w}`).not.toBeNull();
   });
   it('translate the two drafting options in every language', () => {
-    for (const { id } of LANGUAGES) if (id !== 'en') for (const w of ['Floor slope marks', 'Drawing language', 'at 1:50 and larger', 'at every scale']) expect(translate(w, id), `${id} ${w}`).not.toBeNull();
+    for (const { id } of LANGUAGES) if (id !== 'en') for (const w of ['Floor slope marks', 'Project language (drawings)', 'at 1:50 and larger', 'at every scale']) expect(translate(w, id), `${id} ${w}`).not.toBeNull();
   });
 });

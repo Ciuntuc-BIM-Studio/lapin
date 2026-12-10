@@ -4,6 +4,16 @@ import type { Language } from './index';
 
 export const UK: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Appearance": "Вигляд",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "Мова та нові проєкти",
+  "Mouse and navigation": "Миша та навігація",
+  "Keyboard and commands": "Клавіатура та команди",
+  "Libraries and sharing": "Бібліотеки та спільний доступ",
+  "Search preferences": "Пошук у налаштуваннях",
+  "No preference matches.": "Відповідних налаштувань немає.",
+  "Project language (drawings)": "Мова проєкту (креслення)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "Зберігається в цьому проєкті.",
   "Kept in this project; exchange files carry copies to other projects.": "Зберігається в цьому проєкті; файли обміну переносять копії в інші проєкти.",
   "Rendering is kept on this computer, Precision in this project.": "Відображення зберігається на цьому комп’ютері, Точність — у цьому проєкті.",
@@ -8314,7 +8324,6 @@ export const UK: Record<string, string> = {
   "Replace": "Замінити",
   "Replace and delete": "Замінити й видалити",
   "Every layer, type, door, window and element that uses this material uses the other: one undo step": "Кожен шар, тип, двері, вікно й елемент, що використовує цей матеріал, використовуватиме інший: один крок скасування",
-  "Appearance": "Зовнішній вигляд",
   "2D graphics": "2D-графіка",
   "Data": "Дані",
   "What the specification says of it (a build-up tag writes it in place of the name)": "Що про нього говорить специфікація (марка складу шарів виводить це замість назви)",

@@ -4,6 +4,16 @@ import type { Language } from './index';
 
 export const RU: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Appearance": "Внешний вид",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "Язык и новые проекты",
+  "Mouse and navigation": "Мышь и навигация",
+  "Keyboard and commands": "Клавиатура и команды",
+  "Libraries and sharing": "Библиотеки и общий доступ",
+  "Search preferences": "Поиск в настройках",
+  "No preference matches.": "Подходящих настроек нет.",
+  "Project language (drawings)": "Язык проекта (чертежи)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "Хранится в этом проекте.",
   "Kept in this project; exchange files carry copies to other projects.": "Хранится в этом проекте; файлы обмена переносят копии в другие проекты.",
   "Rendering is kept on this computer, Precision in this project.": "Отображение хранится на этом компьютере, Точность — в этом проекте.",
@@ -8314,7 +8324,6 @@ export const RU: Record<string, string> = {
   "Replace": "Заменить",
   "Replace and delete": "Заменить и удалить",
   "Every layer, type, door, window and element that uses this material uses the other: one undo step": "Каждый слой, тип, дверь, окно и элемент, использующий этот материал, будет использовать другой: один шаг отмены",
-  "Appearance": "Внешний вид",
   "2D graphics": "2D-графика",
   "Data": "Данные",
   "What the specification says of it (a build-up tag writes it in place of the name)": "Что о нём говорит спецификация (марка состава слоёв выводит это вместо названия)",

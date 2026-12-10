@@ -12,6 +12,16 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 
 export const LT: Record<string, string> = {
   // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Appearance": "Išvaizda",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
+  "Language and new projects": "Kalba ir nauji projektai",
+  "Mouse and navigation": "Pelė ir naršymas",
+  "Keyboard and commands": "Klaviatūra ir komandos",
+  "Libraries and sharing": "Bibliotekos ir bendrinimas",
+  "Search preferences": "Ieškoti nuostatose",
+  "No preference matches.": "Nuostatų nerasta.",
+  "Project language (drawings)": "Projekto kalba (brėžiniai)",
+  // Settings in their place (T3 of docs/plan-ui-consolidation.md).
   "Kept in this project.": "Saugoma šiame projekte.",
   "Kept in this project; exchange files carry copies to other projects.": "Saugoma šiame projekte; mainų failai perkelia kopijas į kitus projektus.",
   "Rendering is kept on this computer, Precision in this project.": "Atvaizdavimas saugomas šiame kompiuteryje, Tikslumas – šiame projekte.",
@@ -8335,7 +8345,6 @@ export const LT: Record<string, string> = {
   "Replace": "Pakeisti",
   "Replace and delete": "Pakeisti ir ištrinti",
   "Every layer, type, door, window and element that uses this material uses the other: one undo step": "Kiekvienas šią medžiagą naudojantis sluoksnis, tipas, durys, langas ir elementas naudos kitą: vienas anuliavimo žingsnis",
-  "Appearance": "Išvaizda",
   "2D graphics": "2D grafika",
   "Data": "Duomenys",
   "What the specification says of it (a build-up tag writes it in place of the name)": "Ką apie ją sako specifikacija (konstrukcijos žymė rašo tai vietoj pavadinimo)",
