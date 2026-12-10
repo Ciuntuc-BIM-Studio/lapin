@@ -17,7 +17,8 @@ import { t } from '../i18n';
 import { activateSlot, findTool, hotbarIds, putInSlot, quickSlot, resetSlots, swapSlots, typeSlot, typesOf, useToolTick } from '../platform/modules';
 import { reach, SLOT_DRAG, SLOTS, TOOL_DRAG, useHotbars } from '../app/hotbar';
 import { openContextMenu } from './ContextMenu';
-import { useEffect, useState, type DragEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from 'react';
+import { useBelowToolbar } from '../viewport/belowToolbar';
 import { activeStorey, useSession } from '../engine/session';
 import { num } from '../engine/model';
 import { ScopeBar } from './ScopeBar';
@@ -64,9 +65,18 @@ export function splitHintTokens(text: string): { text: string; key?: string }[] 
   return out;
 }
 
+/** The tool's prompt as a banner over the view. */
+function PlainHint({ text }: { text: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useBelowToolbar(box);
+  return <div ref={box} className="hud-hint">{text}</div>;
+}
+
 /** Reactive keycap hint bar: highlights Shift/Ctrl/Alt/Space live while held. */
 function KeycapHint({ text }: { text: string }) {
   const [held, setHeld] = useState<Set<string>>(() => new Set());
+  const box = useRef<HTMLDivElement>(null);
+  useBelowToolbar(box);
   useEffect(() => {
     const name = (e: KeyboardEvent): string | null =>
       e.key === 'Shift' ? 'shift' : e.key === 'Control' || e.key === 'Meta' ? 'ctrl' : e.key === 'Alt' ? 'alt' : e.key === ' ' ? 'space' : null;
@@ -79,7 +89,7 @@ function KeycapHint({ text }: { text: string }) {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', clear); };
   }, []);
   return (
-    <div className="hud-hint">
+    <div ref={box} className="hud-hint">
       {splitHintTokens(text).map((tok, i) => tok.key
         ? <kbd key={i} className={`hint-key${held.has(tok.key) ? ' on' : ''}`} data-no-i18n>{tok.text}</kbd>
         : <span key={i}>{tok.text}</span>)}
@@ -172,7 +182,7 @@ export function ViewportHud() {
       )}
       <ScopeBar />
       {/* Keys drawn as keycaps is a Flow extra (Preferences → General); off, the hint reads as it did. */}
-      {hintText && parts.prompt === 'banner' && (keycaps ? <KeycapHint text={hintText} /> : <div className="hud-hint">{hintText}</div>)}
+      {hintText && parts.prompt === 'banner' && (keycaps ? <KeycapHint text={hintText} /> : <PlainHint text={hintText} />)}
       <DrillCrumbs />
       {floating && hidden && (
         <button type="button" className={`hotbar-handle${docked ? ' docked' : ''}`} data-testid="quick-tools-show" title="Show the quick tools" onClick={() => setQuickToolsHidden(scope, false)}>

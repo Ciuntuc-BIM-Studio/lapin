@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useBelowToolbar } from './belowToolbar';
 import { useLeanCallback } from '../app/leanCallback';
 import { Compass, X } from 'lucide-react';
 import { useInterface } from '../app/interface';
@@ -41,9 +42,11 @@ export function KeyPlan(props: Props) {
   const on = useUi((s) => s.keyPlan);
   const button = useInterface((s) => s.parts.keyPlan === 'button');
   const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  useBelowToolbar(btn, props.mode !== '3d');
   if (!on) return null;
   if (button && !open) return (
-    <button type="button" className={`icon key-plan-button${props.mode !== '3d' ? ' under' : ''}`} title="Key plan" aria-label="Key plan" onClick={() => setOpen(true)}><Compass size={15} /></button>
+    <button ref={btn} type="button" className={`icon key-plan-button${props.mode !== '3d' ? ' under' : ''}`} title="Key plan" aria-label="Key plan" onClick={() => setOpen(true)}><Compass size={15} /></button>
   );
   return <KeyPlanMap {...props} onFold={button ? () => setOpen(false) : undefined} />;
 }
@@ -70,6 +73,8 @@ function useFootprint(storeyId: string | null) {
 }
 
 function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
+  const map = useRef<HTMLDivElement>(null);
+  useBelowToolbar(map, mode !== '3d');
   // CAD linework with heights (a DXF's 3D lines) in the 3D view: hidden until shown, kept on the view's graphics (Visibility / Graphics, category linework).
   const view3dId = usePaneField('view3dId');
   const nodesForLines = useSession((st) => st.nodes);
@@ -169,7 +174,7 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
 
   const title = mode === '3d' ? 'Key plan' : mode === 'plan' ? 'On screen' : view?.props.kind === 'elevation' ? 'Seen from' : 'Cut at';
   return (
-    <div className={`hud-map${mode !== '3d' ? ' under' : ''}`} data-testid="key-plan">
+    <div ref={map} className={`hud-map${mode !== '3d' ? ' under' : ''}`} data-testid="key-plan">
       <div className="row">
         <span className="eyebrow">{title} · {storey?.name ?? '—'}</span>
         <span className="grow" />
