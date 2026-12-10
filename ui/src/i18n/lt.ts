@@ -14,6 +14,11 @@ export const LT: Record<string, string> = {
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompaktiškos savybės",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "18 px eilutės, sutraukiamos grupės su viena eilute apie turinį ir taškas su atstatymu ten, kur reikšmė skiriasi nuo tipo. Be varnelės skydelis lieka toks, koks yra.",
+  // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
+  "Finish layers": "Apdailos sluoksniai",
+  "As a lintel": "Kaip sąramą",
+  "Strip foundation": "Juostinis pamatas",
+  "No mask": "Be kaukės",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "Išsaugoma su 3D vaizdu:",
   "Saved with the 3D view": "Išsaugoma su 3D vaizdu",

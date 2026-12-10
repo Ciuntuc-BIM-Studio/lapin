@@ -172,3 +172,7 @@ Rămas din lista primei trepte: punctul „diferă de stil” pe fiecare câmp (
 ## Default interface and rails (decision 2620)
 
 The first start is Comfortable, not Flow, and every preset docks the quick tools (left rail) and shows the general tools (right rail); Flow is the lighter alternative (dropdown ribbon, panels folded to rails). The floating quick bar remains a part choice. INTERFACE_REV 4 moves old Flow users once (see docs/decisions-pending.md, 2620).
+
+### T2, a treia treaptă: structură și mobilier (deciziile 2650–2652, 10.12.2026)
+
+Portate în spatele aceleiași preferințe (oprită implicit): `StructureTypesDialog` (taburi Shape, Construction, Data; previzualizarea motorului pentru stâlpi și piloți) și `FurnitureTypesDialog` (Size, Symbols, Materials, Parts; `furniture.preview`). Aranjamentele sunt în `modules/structure/structureFrameTabs.ts` și `modules/furniture/furnitureFrameTabs.ts`, cu rezumatele grupurilor. Rămas: configuratorul de acoperișuri (`RoofDialog`, un element cu ciornă, nu un tip), balustradele, bibliotecile cu elementele Library, Materials, Profiles ale barei și previzualizarea vie a materialului (cadrul n-are încă browserul cu previzualizare).

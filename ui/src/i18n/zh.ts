@@ -6,6 +6,11 @@ export const ZH: Record<string, string> = {
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "紧凑属性",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "18 像素的行、可折叠且用一行说明内容的分组，以及在值与类型不同处显示的圆点和重置按钮。不勾选时，面板保持原样。",
+  // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
+  "Finish layers": "饰面层",
+  "As a lintel": "作为过梁",
+  "Strip foundation": "条形基础",
+  "No mask": "无遮罩",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "随三维视图保存：",
   "Saved with the 3D view": "随三维视图保存",

@@ -10,7 +10,10 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { ActionBar, DialogFrame, FrameGroup, FrameTabs } from '../../shell/DialogFrame';
+import { useDialogFrames, useFrameState, withTab } from '../../shell/dialogFrameState';
+import { structureSummaries, structureTabs } from './structureFrameTabs';
+import { List, Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { ofClass, typeLayers } from '../../engine/model';
@@ -59,6 +62,9 @@ export function StructureTypesDialog() {
   const error = useSession((s) => s.error);
   const model = { nodes, relations };
   const [kind, setKind] = useState<Kind>('column');
+  // The new dialog frame (View → Interface…, off by default).
+  const frameOn = useDialogFrames((s) => s.newFrame);
+  const [fs, updateFs] = useFrameState('structureTypes');
   // The type being changed; null: a new one is made.
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -231,6 +237,133 @@ export function StructureTypesDialog() {
     </label>
   );
 
+  const sectionPreview = kind === 'pile' && !pileProblem({ ...pileDraft(), soil: undefined }) && (shape !== 'library' || lib.picked) ? (
+    <TypePreview typeClass="IfcPileType" caption="Drawn by the engine, as the drawings draw it: a pile of the type under a pile cap."
+      type={{ name: name.trim() || 'Preview', ...pileTypeArgs({ ...pileDraft(), soil: undefined }, { library: shape === 'library', material }), ...(shape === 'library' ? libraryArgs() : {}) }} />
+  ) : kind === 'column' && (shape !== 'library' || lib.picked) ? (
+    <TypePreview typeClass="IfcColumnType" caption="Drawn by the engine, as the drawings draw it: a column of the type, its capital and drop panel under the level above."
+      type={{ name: name.trim() || 'Preview', ...(shape === 'library' ? libraryArgs() : { section: sectionOf() }), ...(material.trim() ? { material: material.trim() } : {}), ...(wrapsArg(wraps).length ? { finishLayers: wrapsArg(wraps) } : {}), ...headOf() }} />
+  ) : null;
+  const typeClass = kind === 'column' ? 'IfcColumnType' : kind === 'beam' ? 'IfcBeamType' : kind === 'pile' ? 'IfcPileType' : 'IfcFootingType';
+  const onDuplicated = (id: string) => { const t = useSession.getState().nodes.get(id); if (t) pick(t); };
+  const sectionFields = sectioned(kind) ? (<>
+    <label className="field-line"><span className="eyebrow">Section</span>
+      <select value={shape} onChange={(e) => changeShape(e.target.value as Shape)}><option value="rectangle">Rectangle</option><option value="circle">Circle</option>
+        {(kind === 'column' || shape === 'polygon') && <option value="polygon">Polygon</option>}<option value="library">From a profile library…</option></select>
+    </label>
+    {shape === 'library' && <>
+      <label className="field-line"><span className="eyebrow">Library profile</span>
+        <ProfilePickerField testId="structure-library-profile" value={lib.picked?.profile.name ?? (edited?.props.section as { name?: string } | undefined)?.name} onPick={pickProfile} /></label>
+      {lib.section && <div className="row" style={{ gap: 10, alignItems: 'center' }}><SectionGlyph section={lib.section} size={56} />
+        <span className="small" data-no-i18n>{`${lib.picked?.profile.name ?? ''}${lib.mass != null ? ` · ${lib.mass.toFixed(1)} kg/m` : ''}`}</span></div>}
+    </>}
+    {shape !== 'library' && <Len label={shape === 'rectangle' ? 'Width' : 'Diameter'} value={w} min={0.01} onChange={setW} />}
+    {shape === 'polygon' && <label className="field-line"><span className="eyebrow">Sides</span>
+      <NumberField min={3} max={64} integer value={sides} onCommit={(v) => { if (v != null) setSides(v); }} /></label>}
+    {shape === 'rectangle' && <Len label={kind === 'column' ? 'Length' : 'Depth'} value={d} min={0.01} onChange={setD} />}
+  </>) : null;
+  const pileBlock = kind === 'pile' ? (<>
+    <PileFields length={pileLength} setLength={setPileLength} kind={pileKind} setKind={setPileKind} construction={construction} setConstruction={setConstruction}
+      round={shape === 'circle'} shaft={w} bell={bell} setBell={setBell} connection={connection} setConnection={setConnection} embed={embed} setEmbed={setEmbed} />
+    <SoilFields value={soil} onChange={setSoil} none="none" quiet />
+    {pileProblem(pileDraft()) && <p className="error-text small" data-testid="pile-problem">{pileProblem(pileDraft())}</p>}
+  </>) : null;
+  const headBlock = kind === 'column' && shape !== 'library' ? <ColumnHeadEditor head={head} put={putHead} round={shape === 'circle'} /> : null;
+  const lintelBlock = edited && kind === 'beam' ? (<>
+    <p className="muted small">As a lintel (a door's or window's precast product): the bearing its lintels take unless the rule says its own, and the lengths it is made in (none: cut to length).</p>
+    <label className="field-line"><span className="eyebrow">Bearing</span><LengthField metres={bearing} blank min={0} onCommit={(m) => setBearing(m ?? null)} /></label>
+    <label className="field-line"><span className="eyebrow">Stock lengths</span>
+      <Cell value={formatLengths(lengths)} title="Millimetres, separated by spaces or |" onCommit={(t) => { const l = parseLengths(t); if (!l) return false; setLengths(l); }} /></label>
+  </>) : null;
+  const layersBlock = kind === 'column' ? <ColumnLayersEditor wraps={wraps} onChange={setWraps} materials={ofClass(model, 'IfcMaterial').map((m) => m.name)} /> : null;
+  const extras = edited && (kind === 'column' || kind === 'beam' || kind === 'pile') ? structureHooks.typeExtras : [];
+  const extrasBlock = edited && extras.length > 0 ? extras.map((Extra, i) => <Extra key={i} type={edited} kind={kind as 'column' | 'beam' | 'pile'} />) : null;
+  const stripBlock = kind === 'strip' ? (<>
+    <label className="field-line"><span className="eyebrow">Shape</span>
+      <select data-field="strip-shape" value={stripShape} onChange={(e) => setStripShape(e.target.value as 'standard' | 'profile')}>
+        <option value="standard">Standard (stem on a footing)</option>
+        <option value="profile">Profile</option>
+      </select></label>
+    {stripShape === 'profile' && <div className="row" style={{ gap: 10, alignItems: 'flex-start' }}>
+      <ProfilePreview shape={(profileId ? nodes.get(profileId)?.props.profile : edited?.props.profile) as unknown as ProfileJson | undefined} size={96} />
+      <div className="grow">
+        <label className="field-line"><span className="eyebrow">Profile</span><ProfilePicker use="footing" value={profileId} testId="strip-profile" onPick={setProfileId} /></label>
+        <p className="muted small">Swept along the axis, its insertion point on the axis at the bottom level; corners mitred, a footing ending against another cut by it.</p>
+      </div>
+    </div>}
+    {stripShape === 'standard' && <>
+      <Len label="Core" value={core} min={0.01} onChange={setCore} />
+      <Len label="Stem height" value={stem} min={0} onChange={setStem} />
+      <Len label="Footing width" value={fw} min={0.01} onChange={setFw} />
+      <Len label="Footing height" value={fh} min={0.01} onChange={setFh} />
+    </>}
+  </>) : null;
+  const padBlock = kind === 'pad' ? (
+    <label className="field-line"><span className="eyebrow">Steps L × W × H</span>
+      <Cell value={formatSteps(steps, units)} title="Each step length × width × height, bottom up; a semicolon between steps"
+        onCommit={(t) => { const s = parseSteps(t, units); if (!s?.length) return false; setSteps(s); }} /></label>
+  ) : null;
+  const bottomField = kind === 'strip' || kind === 'pad' ? <Len label="Bottom" value={bottom} onChange={setBottom} /> : null;
+  const kindNames = { column: 'Columns', beam: 'Beams', pile: 'Piles', strip: 'Strip', pad: 'Pad' } as const;
+  const kindTabs = (
+    <div className="row tabs-mini">
+      {(['column', 'beam', 'pile', 'strip', 'pad'] as const).map((k) => (
+        <button type="button" key={k} data-kind={k} className={`tree-item${kind === k ? ' on' : ''}`} onClick={() => switchKind(k)}>{kindNames[k]}</button>
+      ))}
+    </div>
+  );
+  const typeList = (<>
+    <ul className="type-list">
+      {list.map((t) => (
+        <li key={t.id} className={`tree-item${editing === t.id ? ' on' : ''}`} title="Click to change the type; its elements follow." onClick={() => pick(t)}>{t.name}<span className="muted small"> · {describeType(t)}</span>
+          <button type="button" className="icon mini" title="Delete the type (refused while elements use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id).then((ok) => { if (ok && editing === t.id) fresh(); }); }}><Trash2 size={11} /></button>
+        </li>
+      ))}
+    </ul>
+    {(kind === 'column' || kind === 'beam') && <TypeTableFiles kind={kind} />}
+  </>);
+  const nameField = <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its size)" onChange={(e) => setName(e.target.value)} /></label>;
+  const listActions = <TypeListActions id={edited?.id ?? null} onDuplicated={onDuplicated} {...endsOf(list, edited?.id ?? null)} />;
+  const paramsBlock = <TypeParamsBlock typeClass={typeClass} typeId={editing} draft={draft} />;
+  const saveButton = edited
+    ? <button type="button" className="btn primary" title="Its elements follow the type" onClick={() => void save()}>Save type</button>
+    : <button type="button" className="btn primary" onClick={() => void create()}>Create type</button>;
+
+  if (frameOn) {
+    const tabsDef = structureTabs(kind, !!edited, extras.length > 0);
+    const summaries = structureSummaries({ kind, shape, w, d, sides, material, sectionName: lib.picked?.profile.name, pileLength, pileKind, headCapital: head.capital, drop: head.drop, wraps: wraps.length,
+      stripShape, stem, fw, fh, bottom, steps: steps.length });
+    const content: Record<string, React.ReactNode> = {
+      section: sectionFields, material: materialField, foundation: <>{stripBlock}{padBlock}{bottomField}</>, head: headBlock, finish: layersBlock, pile: pileBlock,
+      lintel: lintelBlock, extras: extrasBlock, identity: <><TypeMarkField typeId={editing} draft={draft} /><TypeStructuralField typeId={editing} /></>, params: paramsBlock,
+    };
+    const frameTabs = tabsDef.map((tab) => ({ id: tab.id, label: tab.label, content: (<>
+      {tab.groups.filter((g) => content[g.id]).map((g) => (
+        <FrameGroup key={g.id} id={`structureTypes.${g.id}`} title={g.title} summary={summaries[g.id]} defaultCollapsed={g.collapsed}>{content[g.id]}</FrameGroup>
+      ))}
+    </>) }));
+    return (
+      <DialogFrame id="structureTypes" title="Structure types" onClose={() => useUi.setState({ dialog: null })}
+        rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => <>{kindTabs}{typeList}</>}
+        centre={(<>
+          <div className="dframe-head-fields">
+            <p className="eyebrow">{edited ? <span data-no-i18n>{edited.name}</span> : `New ${kind} type`}</p>
+            {nameField}
+            {listActions}
+          </div>
+          <FrameTabs id="structureTypes" label="Settings" tabs={frameTabs} active={fs.tab} onSelect={(tab) => updateFs((x) => withTab(x, tab))} />
+        </>)}
+        preview={sectionPreview ?? undefined}
+        footer={(
+          <ActionBar status={error}>
+            {edited && <SaveTypeToLibrary ids={[edited.id]} />}
+            {edited && <button type="button" className="btn" onClick={() => fresh()}>New type</button>}
+            {saveButton}
+          </ActionBar>
+        )} />
+    );
+  }
+
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Structure types">
       <div className="dialog wide">
@@ -240,19 +373,8 @@ export function StructureTypesDialog() {
         </header>
         <div className="dialog-body split">
           <div>
-            <div className="row tabs-mini">
-              {(['column', 'beam', 'pile', 'strip', 'pad'] as const).map((k) => (
-                <button type="button" key={k} data-kind={k} className={`tree-item${kind === k ? ' on' : ''}`} onClick={() => switchKind(k)}>{{ column: 'Columns', beam: 'Beams', pile: 'Piles', strip: 'Strip', pad: 'Pad' }[k]}</button>
-              ))}
-            </div>
-            <ul className="type-list">
-              {list.map((t) => (
-                <li key={t.id} className={`tree-item${editing === t.id ? ' on' : ''}`} title="Click to change the type; its elements follow." onClick={() => pick(t)}>{t.name}<span className="muted small"> · {describeType(t)}</span>
-                  <button type="button" className="icon mini" title="Delete the type (refused while elements use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id).then((ok) => { if (ok && editing === t.id) fresh(); }); }}><Trash2 size={11} /></button>
-                </li>
-              ))}
-            </ul>
-            {(kind === 'column' || kind === 'beam') && <TypeTableFiles kind={kind} />}
+            {kindTabs}
+            {typeList}
           </div>
           <div className="type-edit">
             <div className="row">
@@ -260,79 +382,28 @@ export function StructureTypesDialog() {
               {edited && <SaveTypeToLibrary ids={[edited.id]} />}
               {edited && <button type="button" className="btn small" onClick={() => fresh()}>New type</button>}
             </div>
-            <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its size)" onChange={(e) => setName(e.target.value)} /></label>
+            {nameField}
             {/* The type's mark (forum topic 177), as a door's or window's type has it. */}
             <TypeMarkField typeId={editing} draft={draft} />
             {/* The Structural tick on the type (docs/plan-structural-usage.md): its elements that say nothing take it. */}
             <TypeStructuralField typeId={editing} />
             {/* Duplicate, and the type's place in every list of its types (forum #71). */}
-            <TypeListActions id={edited?.id ?? null} onDuplicated={(id) => { const t = useSession.getState().nodes.get(id); if (t) pick(t); }} {...endsOf(list, edited?.id ?? null)} />
-            {sectioned(kind) && <>
-              <label className="field-line"><span className="eyebrow">Section</span>
-                <select value={shape} onChange={(e) => changeShape(e.target.value as Shape)}><option value="rectangle">Rectangle</option><option value="circle">Circle</option>
-                  {(kind === 'column' || shape === 'polygon') && <option value="polygon">Polygon</option>}<option value="library">From a profile library…</option></select>
-              </label>
-              {shape === 'library' && <>
-                <label className="field-line"><span className="eyebrow">Library profile</span>
-                  <ProfilePickerField testId="structure-library-profile" value={lib.picked?.profile.name ?? (edited?.props.section as { name?: string } | undefined)?.name} onPick={pickProfile} /></label>
-                {lib.section && <div className="row" style={{ gap: 10, alignItems: 'center' }}><SectionGlyph section={lib.section} size={56} />
-                  <span className="small" data-no-i18n>{`${lib.picked?.profile.name ?? ''}${lib.mass != null ? ` · ${lib.mass.toFixed(1)} kg/m` : ''}`}</span></div>}
-              </>}
-              {shape !== 'library' && <Len label={shape === 'rectangle' ? 'Width' : 'Diameter'} value={w} min={0.01} onChange={setW} />}
-              {shape === 'polygon' && <label className="field-line"><span className="eyebrow">Sides</span>
-                <NumberField min={3} max={64} integer value={sides} onCommit={(v) => { if (v != null) setSides(v); }} /></label>}
-              {shape === 'rectangle' && <Len label={kind === 'column' ? 'Length' : 'Depth'} value={d} min={0.01} onChange={setD} />}
-            </>}
+            {listActions}
+            {sectionFields}
             {sectioned(kind) && materialField}
-            {kind === 'pile' && <PileFields length={pileLength} setLength={setPileLength} kind={pileKind} setKind={setPileKind} construction={construction} setConstruction={setConstruction}
-              round={shape === 'circle'} shaft={w} bell={bell} setBell={setBell} connection={connection} setConnection={setConnection} embed={embed} setEmbed={setEmbed} />}
-            {kind === 'pile' && <SoilFields value={soil} onChange={setSoil} none="none" quiet />}
-            {kind === 'pile' && pileProblem(pileDraft()) && <p className="error-text small" data-testid="pile-problem">{pileProblem(pileDraft())}</p>}
-            {kind === 'column' && shape !== 'library' && <ColumnHeadEditor head={head} put={putHead} round={shape === 'circle'} />}
-            {edited && kind === 'beam' && <>
-              <p className="muted small">As a lintel (a door's or window's precast product): the bearing its lintels take unless the rule says its own, and the lengths it is made in (none: cut to length).</p>
-              <label className="field-line"><span className="eyebrow">Bearing</span><LengthField metres={bearing} blank min={0} onCommit={(m) => setBearing(m ?? null)} /></label>
-              <label className="field-line"><span className="eyebrow">Stock lengths</span>
-                <Cell value={formatLengths(lengths)} title="Millimetres, separated by spaces or |" onCommit={(t) => { const l = parseLengths(t); if (!l) return false; setLengths(l); }} /></label>
-            </>}
-            {kind === 'column' && <ColumnLayersEditor wraps={wraps} onChange={setWraps} materials={ofClass(model, 'IfcMaterial').map((m) => m.name)} />}
-            {edited && (kind === 'column' || kind === 'beam' || kind === 'pile') && structureHooks.typeExtras.map((Extra, i) => <Extra key={i} type={edited} kind={kind} />)}
-            {kind === 'strip' && <label className="field-line"><span className="eyebrow">Shape</span>
-              <select data-field="strip-shape" value={stripShape} onChange={(e) => setStripShape(e.target.value as 'standard' | 'profile')}>
-                <option value="standard">Standard (stem on a footing)</option>
-                <option value="profile">Profile</option>
-              </select></label>}
-            {kind === 'strip' && stripShape === 'profile' && <div className="row" style={{ gap: 10, alignItems: 'flex-start' }}>
-              <ProfilePreview shape={(profileId ? nodes.get(profileId)?.props.profile : edited?.props.profile) as unknown as ProfileJson | undefined} size={96} />
-              <div className="grow">
-                <label className="field-line"><span className="eyebrow">Profile</span><ProfilePicker use="footing" value={profileId} testId="strip-profile" onPick={setProfileId} /></label>
-                <p className="muted small">Swept along the axis, its insertion point on the axis at the bottom level; corners mitred, a footing ending against another cut by it.</p>
-              </div>
-            </div>}
-            {kind === 'strip' && stripShape === 'standard' && <>
-              <Len label="Core" value={core} min={0.01} onChange={setCore} />
-              <Len label="Stem height" value={stem} min={0} onChange={setStem} />
-              <Len label="Footing width" value={fw} min={0.01} onChange={setFw} />
-              <Len label="Footing height" value={fh} min={0.01} onChange={setFh} />
-            </>}
-            {kind === 'pad' && <label className="field-line"><span className="eyebrow">Steps L × W × H</span>
-              <Cell value={formatSteps(steps, units)} title="Each step length × width × height, bottom up; a semicolon between steps"
-                onCommit={(t) => { const s = parseSteps(t, units); if (!s?.length) return false; setSteps(s); }} /></label>}
+            {pileBlock}
+            {headBlock}
+            {lintelBlock}
+            {layersBlock}
+            {extrasBlock}
+            {stripBlock}
+            {padBlock}
             {(kind === 'strip' || kind === 'pad') && materialField}
-            {(kind === 'strip' || kind === 'pad') && <Len label="Bottom" value={bottom} onChange={setBottom} />}
+            {bottomField}
             {/* The engine's preview (decisions 1018, 1019): a pile cap on one pile of the type; a column of the type with its head. */}
-            {kind === 'pile' && !pileProblem({ ...pileDraft(), soil: undefined }) && (shape !== 'library' || lib.picked) && (
-              <TypePreview typeClass="IfcPileType" caption="Drawn by the engine, as the drawings draw it: a pile of the type under a pile cap."
-                type={{ name: name.trim() || 'Preview', ...pileTypeArgs({ ...pileDraft(), soil: undefined }, { library: shape === 'library', material }), ...(shape === 'library' ? libraryArgs() : {}) }} />
-            )}
-            {kind === 'column' && (shape !== 'library' || lib.picked) && (
-              <TypePreview typeClass="IfcColumnType" caption="Drawn by the engine, as the drawings draw it: a column of the type, its capital and drop panel under the level above."
-                type={{ name: name.trim() || 'Preview', ...(shape === 'library' ? libraryArgs() : { section: sectionOf() }), ...(material.trim() ? { material: material.trim() } : {}), ...(wrapsArg(wraps).length ? { finishLayers: wrapsArg(wraps) } : {}), ...headOf() }} />
-            )}
-            <TypeParamsBlock typeClass={kind === 'column' ? 'IfcColumnType' : kind === 'beam' ? 'IfcBeamType' : kind === 'pile' ? 'IfcPileType' : 'IfcFootingType'} typeId={editing} draft={draft} />
-            <div className="row"><span className="grow" />{edited
-              ? <button type="button" className="btn primary" title="Its elements follow the type" onClick={() => void save()}>Save type</button>
-              : <button type="button" className="btn primary" onClick={() => void create()}>Create type</button>}</div>
+            {sectionPreview}
+            {paramsBlock}
+            <div className="row"><span className="grow" />{saveButton}</div>
             {error && <p className="error-text" role="alert">{error}</p>}
           </div>
         </div>

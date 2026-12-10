@@ -4,6 +4,11 @@ export const TH: Record<string, string> = {
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "คุณสมบัติแบบกะทัดรัด",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "แถวสูง 18 px กลุ่มที่พับได้พร้อมบรรทัดเดียวบอกว่ามีอะไรอยู่ข้างใน และจุดพร้อมปุ่มรีเซ็ตตรงที่ค่าต่างจากชนิด หากไม่เลือก แผงจะคงเดิม.",
+  // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
+  "Finish layers": "ชั้นผิวสำเร็จ",
+  "As a lintel": "เป็นคานเหนือช่องเปิด",
+  "Strip foundation": "ฐานรากแถบ",
+  "No mask": "ไม่มีมาสก์",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "บันทึกพร้อมมุมมอง 3D:",
   "Saved with the 3D view": "บันทึกพร้อมมุมมอง 3D",

@@ -6,6 +6,11 @@ export const RU: Record<string, string> = {
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Компактные свойства",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Строки по 18 px, сворачиваемые группы с одной строкой о содержимом и точка со сбросом там, где значение отличается от типа. Без галочки панель остаётся как есть.",
+  // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
+  "Finish layers": "Отделочные слои",
+  "As a lintel": "Как перемычка",
+  "Strip foundation": "Ленточный фундамент",
+  "No mask": "Без маски",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "Сохраняется с 3D-видом:",
   "Saved with the 3D view": "Сохраняется с 3D-видом",

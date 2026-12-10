@@ -5,7 +5,10 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { BookmarkPlus, Copy, FileUp, Library, Plus, Trash2, X } from 'lucide-react';
+import { BookmarkPlus, Copy, FileUp, Library, List, Plus, Trash2, X } from 'lucide-react';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs } from '../../shell/DialogFrame';
+import { useDialogFrames, useFrameState, withTab } from '../../shell/dialogFrameState';
+import { furnitureSummaries, furnitureTabs } from './furnitureFrameTabs';
 import { t, useLang } from '../../i18n';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
@@ -144,6 +147,158 @@ export function FurnitureTypesDialog() {
     if (r?.id) select(r.id);
   };
   const groups = [...new Set(kinds.map((k) => k.group))];
+  const frameOn = useDialogFrames((s) => s.newFrame);
+  const [fs, updateFs] = useFrameState('furnitureTypes');
+
+  const newControls = (
+    <div className="row furniture-new" style={{ gap: 6 }}>
+      <select value={newKind} data-field="furniture-new-kind" onChange={(e) => setNewKind(e.target.value)}>
+        {groups.map((g) => <optgroup key={g} label={g}>{kinds.filter((k) => k.group === g).map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}</optgroup>)}
+      </select>
+      {newKind === 'kitchen' && (
+        <select value={newLayout} data-field="furniture-new-layout" title="The kitchen’s layout" onChange={(e) => setNewLayout(e.target.value)}>
+          {layouts.map((l) => <option key={l.key} value={l.key}>{CHOICE_LABELS[l.key] ?? l.label}</option>)}
+        </select>
+      )}
+      {newKind === 'casework' && (
+        <select value={newPreset} data-field="furniture-new-preset" title="What the casework starts as" onChange={(e) => setNewPreset(e.target.value)}>
+          {(casework?.presets ?? []).map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+        </select>
+      )}
+      {newKind === 'model' && (
+        <select value={newModel} data-field="furniture-new-model" title="The model it starts from" onChange={(e) => setNewModel(e.target.value)}>
+          {byGroup(modelsCat?.models ?? []).map(([g, ms]) => <optgroup key={g} label={g}>{ms.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</optgroup>)}
+        </select>
+      )}
+      <button type="button" className="btn small" data-action="furniture-new-type" onClick={() => void create()}><Plus size={13} /> New type</button>
+      <button type="button" className="btn small" data-action="furniture-import-model" title="A GLB of your own, with its licence: its materials given roles, its stretch zones set" onClick={() => useUi.setState({ dialog: 'furnitureModels' })}><FileUp size={13} /> Import model (GLB)…</button>
+      <button type="button" className="btn small" data-action="furniture-my-library" title="Your own furniture types, for every project" onClick={() => useUi.setState({ dialog: 'furnitureLibrary' })}><Library size={13} /> My furniture…</button>
+    </div>
+  );
+  const typeList = (<>
+    {groups.map((g) => {
+      const of = types.filter((t) => kinds.find((k) => k.key === kindOf(t))?.group === g).sort((a, b) => a.name.localeCompare(b.name));
+      if (!of.length) return null;
+      return (
+        <div key={g}>
+          <p className="eyebrow">{g}</p>
+          <ul className="type-list">
+            {of.map((t) => (
+              <li key={t.id} className={`tree-item${t.id === type?.id ? ' on' : ''}`} data-furniture-type={t.name} onClick={() => select(t.id)}>
+                <span data-no-i18n>{t.name}</span>
+                <span className="muted small" data-no-i18n> · {relatedOf(model, t.id, 'IfcRelDefinesByType').length}</span>
+                <button type="button" className="icon mini" title="Delete the type (refused while pieces use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id); }}><Trash2 size={11} /></button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    })}
+    {!types.length && <p className="muted small">No furniture types yet: make one, or place a piece and its kind's first type is made.</p>}
+  </>);
+
+  // One list of fields serves both arrangements: the old one writes them as a definition list, the frame puts each in its group.
+  type Row = { key: string; group: 'size' | 'params' | 'plan' | 'views' | 'materials'; label: string; title?: string; wrap?: Record<string, string>; node: React.ReactNode };
+  const rows: Row[] = [];
+  if (type && kind) {
+    const symCategory = kind.group === 'Sanitary' ? 'sanitary' : 'furniture';
+    rows.push({ key: 'name', group: 'size', label: 'Name', node: <input key={type.id + type.name} data-field="furniture-type-name" defaultValue={type.name} onBlur={(e) => { const n = e.target.value.trim(); if (n && n !== type.name) update({}, n); }} /> });
+    if (kind.sizes?.length) {
+      // The common sizes (forum topic #245): indicative, a manufacturer's own are in its catalogue.
+      rows.push({ key: 'common', group: 'size', label: 'Common size', title: "Indicative sizes: a manufacturer's own are in its catalogue", node: (
+        <select data-field="furniture-common-size" value={String(sizeIndex(kind.sizes, spec))} title="Indicative sizes: a manufacturer's own are in its catalogue"
+          onChange={(e) => { const z = kind.sizes?.[Number(e.target.value)]; if (z) update(z.spec); }}>
+          <option value="-1">Its own</option>
+          {kind.sizes.map((z, i) => <option key={i} value={i} data-no-i18n>{sizeLabel(z, t)}</option>)}
+        </select>) });
+    }
+    if (spec.kind !== 'kitchen' && spec.kind !== 'model') rows.push({ key: 'width', group: 'size', label: 'Width', node: <LengthField testId="furniture-width" metres={Number(spec.width ?? kind.width)} min={0.1} max={12} onCommit={(v) => { if (v != null) update({ width: v }); }} /> });
+    if (spec.kind !== 'model') {
+      rows.push({ key: 'depth', group: 'size', label: 'Depth', node: <LengthField testId="furniture-depth" metres={Number(spec.depth ?? kind.depth)} min={0.1} max={12} onCommit={(v) => { if (v != null) update({ depth: v }); }} /> });
+      rows.push({ key: 'height', group: 'size', label: spec.kind === 'kitchen' ? 'Worktop height' : 'Height', node: <LengthField testId="furniture-height" metres={Number(spec.height ?? kind.height)} min={0.1} max={12} onCommit={(v) => { if (v != null) update({ height: v }); }} /> });
+    }
+    if (spec.kind !== 'casework' && spec.kind !== 'model') {
+      for (const p of kind.params.filter((q) => appliesTo(q, spec, kind.defaults))) {
+        // A layout starts the kitchen from its sizes (a galley's aisle, an L's leg…); each stays editable.
+        rows.push({ key: `param-${p.key}`, group: 'params', label: p.label, wrap: { 'data-param': p.key }, node: <ParamField p={p} value={spec[p.key] ?? kind.defaults[p.key]} onCommit={(v) => update(p.key === 'layout' ? (layouts.find((l) => l.key === v)?.preset ?? { layout: v }) : { [p.key]: v })} /> });
+      }
+    }
+    rows.push({ key: 'planSymbol', group: 'plan', label: 'Plan symbol', title: 'The symbol a plan draws this piece with (Manage → Symbols…); none: its body seen from above', node: (
+      <SymbolPicker field="furniture-plan-symbol" value={typeof spec.planSymbol === 'string' && spec.planSymbol ? spec.planSymbol : null} list={symbols} category={symCategory}
+        noneLabel="Drawn from above" onChange={(id) => update({ planSymbol: id ?? '' })} />) });
+    rows.push({ key: 'planMask', group: 'plan', label: 'Mask in plan', title: "Plans whose view style masks under furniture cut the floor hatches away inside this type's outline; off: they show through it", node: (
+      <input type="checkbox" data-field="furniture-plan-mask" checked={spec.planMask !== false} onChange={(e) => update({ planMask: e.target.checked })} />) });
+    rows.push({ key: 'planFill', group: 'plan', label: 'Plan fill', title: "A colour drawn inside the piece's outline in plan, under its lines, where its mask is on; none: the paper shows", node: (<>
+      <input type="checkbox" data-field="furniture-plan-fill-on" title="Fill the outline" checked={typeof spec.planFill === 'string'} disabled={spec.planMask === false}
+        onChange={(e) => update({ planFill: e.target.checked ? '#e8e4dc' : 'none' })} />
+      {typeof spec.planFill === 'string' && <input type="color" data-field="furniture-plan-fill" value={spec.planFill} disabled={spec.planMask === false}
+        onChange={(e) => update({ planFill: e.target.value })} />}
+    </>) });
+    // Its symbols by view (decision 1022): a plan symbol per level of development and its sides in elevations and sections.
+    for (const lod of PLAN_LEVELS) {
+      rows.push({ key: `lod-${lod}`, group: 'views', label: `Plan at LOD ${lod}`, title: "The symbol a plan at this level of development draws the piece with; none: the coarser level's, else the Plan symbol, else its body seen from above", node: (
+        <SymbolPicker field={`furniture-plan-symbol-${lod}`} value={slotOf(spec, 'planSymbols', lod)} list={symbols} category={symCategory}
+          noneLabel="From the coarser level" onChange={(id) => update(slotPatch('planSymbols', lod, id))} />) });
+    }
+    for (const side of SIDES) {
+      rows.push({ key: `side-${side}`, group: 'views', label: SIDE_LABELS[side], title: 'The symbol elevations and sections draw this side with, in place of its body; none: its body projected', node: (
+        <SymbolPicker field={`furniture-elevation-symbol-${side}`} value={slotOf(spec, 'elevationSymbols', side)} list={symbols} category={symCategory}
+          noneLabel="Projected from the body" onChange={(id) => update(slotPatch('elevationSymbols', side, id))} />) });
+    }
+    for (const role of rolesOf(spec, kind.roles, modelsCat?.models)) {
+      rows.push({ key: `role-${role}`, group: 'materials', label: ROLE_LABELS[role] ?? role, wrap: {}, node: (
+        <input list="furniture-materials" data-role={role} key={`${type.id}${role}${spec.materials?.[role] ?? ''}`} defaultValue={spec.materials?.[role] ?? ''}
+          placeholder={ROLE_FALLBACK[role] ? spec.materials?.[ROLE_FALLBACK[role]] : undefined}
+          onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== spec.materials?.[role]) update({ materials: { [role]: v } }); }} />) });
+    }
+  }
+  const partsEditor = type && kind ? (<>
+    {spec.kind === 'kitchen' && <KitchenUnitsEditor spec={spec} update={update} />}
+    {spec.kind === 'casework' && <CaseworkEditor spec={spec} kind={kind} update={update} />}
+    {spec.kind === 'model' && <ModelEditor spec={spec} update={update} />}
+  </>) : null;
+  const hasParts = spec.kind === 'kitchen' || spec.kind === 'casework' || spec.kind === 'model';
+  const note = type ? <p className="muted small">{sizeOf(type, kinds)} · Every piece of this type follows a change. A material named here that the project has not is made.</p> : null;
+  const actions = type && kind ? (<>
+    <button type="button" className="btn small" data-action="furniture-save-library" onClick={() => saveTypeToLibrary(type.id)} title="Keep this type in your own library, to use it in other projects"><BookmarkPlus size={13} /> Save to my library…</button>
+    <SaveTypeToLibrary ids={[type.id]} />
+    <button type="button" className="btn small" onClick={() => void duplicate()} title="A copy of this type, to change"><Copy size={13} /> Duplicate</button>
+  </>) : null;
+
+  if (frameOn) {
+    const sum = furnitureSummaries({
+      name: type?.name ?? '', width: spec.kind === 'kitchen' || spec.kind === 'model' ? null : Number(spec.width ?? kind?.width), depth: Number(spec.depth ?? kind?.depth), height: Number(spec.height ?? kind?.height),
+      paramCount: rows.filter((r) => r.group === 'params').length, planSymbol: typeof spec.planSymbol === 'string' && spec.planSymbol ? spec.planSymbol : null, mask: spec.planMask !== false, fill: typeof spec.planFill === 'string',
+      viewSymbols: rows.filter((r) => r.group === 'views').filter((r) => r.key.startsWith('lod-') ? !!slotOf(spec, 'planSymbols', r.key.slice(4)) : !!slotOf(spec, 'elevationSymbols', r.key.slice(5))).length,
+      materials: Object.values(spec.materials ?? {}).map(String),
+    });
+    const tabs = furnitureTabs(hasParts).map((tab) => ({ id: tab.id, label: tab.label, content: (<>
+      {tab.groups.map((g) => {
+        const mine = rows.filter((r) => r.group === g.id);
+        if (g.id === 'parts') return <FrameGroup key={g.id} id={`furnitureTypes.${g.id}`} title={g.title} summary={sum[g.id]} defaultCollapsed={g.collapsed}>{partsEditor}</FrameGroup>;
+        if (!mine.length) return null;
+        return (
+          <FrameGroup key={g.id} id={`furnitureTypes.${g.id}`} title={g.title} summary={sum[g.id]} defaultCollapsed={g.collapsed}>
+            {mine.map((r) => <FrameRow key={r.key} label={r.label} title={r.title}>{r.node}</FrameRow>)}
+          </FrameGroup>
+        );
+      })}
+    </>) }));
+    return (
+      <DialogFrame id="furnitureTypes" title="Furniture types" onClose={() => useUi.setState({ dialog: null })}
+        rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => <div data-i18n-ctx="furniture">{newControls}{typeList}</div>}
+        centre={type && kind ? (
+          <div data-i18n-ctx="furniture" data-testid="furniture-type-edit">
+            <div className="dframe-head-fields"><p className="eyebrow">{kind.label}</p></div>
+            <FrameTabs id="furnitureTypes" label="Settings" tabs={tabs} active={fs.tab} onSelect={(tab) => updateFs((x) => withTab(x, tab))} />
+            <datalist id="furniture-materials">{materials.map((m) => <option key={m} value={m} />)}</datalist>
+            {note}
+          </div>
+        ) : <p className="muted small">No furniture types yet: make one, or place a piece and its kind's first type is made.</p>}
+        preview={type && kind ? <FurniturePreview kind={kind.key} spec={spec} /> : undefined}
+        footer={<ActionBar status={error}>{actions}</ActionBar>} />
+    );
+  }
 
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Furniture types">
@@ -154,132 +309,34 @@ export function FurnitureTypesDialog() {
         </header>
         <div className="dialog-body split">
           <div>
-            <div className="row furniture-new" style={{ gap: 6 }}>
-              <select value={newKind} data-field="furniture-new-kind" onChange={(e) => setNewKind(e.target.value)}>
-                {groups.map((g) => <optgroup key={g} label={g}>{kinds.filter((k) => k.group === g).map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}</optgroup>)}
-              </select>
-              {newKind === 'kitchen' && (
-                <select value={newLayout} data-field="furniture-new-layout" title="The kitchen’s layout" onChange={(e) => setNewLayout(e.target.value)}>
-                  {layouts.map((l) => <option key={l.key} value={l.key}>{CHOICE_LABELS[l.key] ?? l.label}</option>)}
-                </select>
-              )}
-              {newKind === 'casework' && (
-                <select value={newPreset} data-field="furniture-new-preset" title="What the casework starts as" onChange={(e) => setNewPreset(e.target.value)}>
-                  {(casework?.presets ?? []).map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-                </select>
-              )}
-              {newKind === 'model' && (
-                <select value={newModel} data-field="furniture-new-model" title="The model it starts from" onChange={(e) => setNewModel(e.target.value)}>
-                  {byGroup(modelsCat?.models ?? []).map(([g, ms]) => <optgroup key={g} label={g}>{ms.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</optgroup>)}
-                </select>
-              )}
-              <button type="button" className="btn small" data-action="furniture-new-type" onClick={() => void create()}><Plus size={13} /> New type</button>
-              <button type="button" className="btn small" data-action="furniture-import-model" title="A GLB of your own, with its licence: its materials given roles, its stretch zones set" onClick={() => useUi.setState({ dialog: 'furnitureModels' })}><FileUp size={13} /> Import model (GLB)…</button>
-              <button type="button" className="btn small" data-action="furniture-my-library" title="Your own furniture types, for every project" onClick={() => useUi.setState({ dialog: 'furnitureLibrary' })}><Library size={13} /> My furniture…</button>
-            </div>
-            {groups.map((g) => {
-              const of = types.filter((t) => kinds.find((k) => k.key === kindOf(t))?.group === g).sort((a, b) => a.name.localeCompare(b.name));
-              if (!of.length) return null;
-              return (
-                <div key={g}>
-                  <p className="eyebrow">{g}</p>
-                  <ul className="type-list">
-                    {of.map((t) => (
-                      <li key={t.id} className={`tree-item${t.id === type?.id ? ' on' : ''}`} data-furniture-type={t.name} onClick={() => select(t.id)}>
-                        <span data-no-i18n>{t.name}</span>
-                        <span className="muted small" data-no-i18n> · {relatedOf(model, t.id, 'IfcRelDefinesByType').length}</span>
-                        <button type="button" className="icon mini" title="Delete the type (refused while pieces use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id); }}><Trash2 size={11} /></button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-            {!types.length && <p className="muted small">No furniture types yet: make one, or place a piece and its kind's first type is made.</p>}
+            {newControls}
+            {typeList}
           </div>
           {type && kind ? (
             <div className="type-edit furniture-edit" data-testid="furniture-type-edit">
               <div className="row furniture-edit-head" style={{ gap: 6, alignItems: 'center' }}>
                 <span className="eyebrow">{kind.label}</span>
                 <span className="grow" />
-                <button type="button" className="btn small" data-action="furniture-save-library" onClick={() => saveTypeToLibrary(type.id)} title="Keep this type in your own library, to use it in other projects"><BookmarkPlus size={13} /> Save to my library…</button>
-                <SaveTypeToLibrary ids={[type.id]} />
-                <button type="button" className="btn small" onClick={() => void duplicate()} title="A copy of this type, to change"><Copy size={13} /> Duplicate</button>
+                {actions}
               </div>
               <div className="furniture-edit-grid">
                 <div>
                 <dl className="fields">
-                  <dt>Name</dt>
-                  <dd><input key={type.id + type.name} data-field="furniture-type-name" defaultValue={type.name} onBlur={(e) => { const n = e.target.value.trim(); if (n && n !== type.name) update({}, n); }} /></dd>
-                  {!!kind.sizes?.length && <>
-                    {/* The common sizes (forum topic #245): indicative, a manufacturer's own are in its catalogue. */}
-                    <dt title="Indicative sizes: a manufacturer's own are in its catalogue">Common size</dt>
-                    <dd>
-                      <select data-field="furniture-common-size" value={String(sizeIndex(kind.sizes, spec))} title="Indicative sizes: a manufacturer's own are in its catalogue"
-                        onChange={(e) => { const z = kind.sizes?.[Number(e.target.value)]; if (z) update(z.spec); }}>
-                        <option value="-1">Its own</option>
-                        {kind.sizes.map((z, i) => <option key={i} value={i} data-no-i18n>{sizeLabel(z, t)}</option>)}
-                      </select>
-                    </dd>
-                  </>}
-                  {spec.kind !== 'kitchen' && spec.kind !== 'model' && <><dt>Width</dt><dd><LengthField testId="furniture-width" metres={Number(spec.width ?? kind.width)} min={0.1} max={12} onCommit={(v) => { if (v != null) update({ width: v }); }} /></dd></>}
-                  {spec.kind !== 'model' && <><dt>Depth</dt><dd><LengthField testId="furniture-depth" metres={Number(spec.depth ?? kind.depth)} min={0.1} max={12} onCommit={(v) => { if (v != null) update({ depth: v }); }} /></dd>
-                  <dt>{spec.kind === 'kitchen' ? 'Worktop height' : 'Height'}</dt><dd><LengthField testId="furniture-height" metres={Number(spec.height ?? kind.height)} min={0.1} max={12} onCommit={(v) => { if (v != null) update({ height: v }); }} /></dd></>}
-                  {spec.kind !== 'casework' && spec.kind !== 'model' && kind.params.filter((p) => appliesTo(p, spec, kind.defaults)).map((p) => (
-                    <div key={p.key} className="fields-row" data-param={p.key} style={{ display: 'contents' }}>
-                      <dt>{p.label}</dt>
-                      {/* A layout starts the kitchen from its sizes (a galley's aisle, an L's leg…); each stays editable. */}
-                      <dd><ParamField p={p} value={spec[p.key] ?? kind.defaults[p.key]} onCommit={(v) => update(p.key === 'layout' ? (layouts.find((l) => l.key === v)?.preset ?? { layout: v }) : { [p.key]: v })} /></dd>
-                    </div>
-                  ))}
-                  <dt title="The symbol a plan draws this piece with (Manage → Symbols…); none: its body seen from above">Plan symbol</dt>
-                  <dd><SymbolPicker field="furniture-plan-symbol" value={typeof spec.planSymbol === 'string' && spec.planSymbol ? spec.planSymbol : null} list={symbols} category={kind.group === 'Sanitary' ? 'sanitary' : 'furniture'}
-                    noneLabel="Drawn from above" onChange={(id) => update({ planSymbol: id ?? '' })} /></dd>
-                  <dt title="Plans whose view style masks under furniture cut the floor hatches away inside this type's outline; off: they show through it">Mask in plan</dt>
-                  <dd><input type="checkbox" data-field="furniture-plan-mask" checked={spec.planMask !== false} onChange={(e) => update({ planMask: e.target.checked })} /></dd>
-                  <dt title="A colour drawn inside the piece's outline in plan, under its lines, where its mask is on; none: the paper shows">Plan fill</dt>
-                  <dd>
-                    <input type="checkbox" data-field="furniture-plan-fill-on" title="Fill the outline" checked={typeof spec.planFill === 'string'} disabled={spec.planMask === false}
-                      onChange={(e) => update({ planFill: e.target.checked ? '#e8e4dc' : 'none' })} />
-                    {typeof spec.planFill === 'string' && <input type="color" data-field="furniture-plan-fill" value={spec.planFill} disabled={spec.planMask === false}
-                      onChange={(e) => update({ planFill: e.target.value })} />}
-                  </dd>
-                  {/* Its symbols by view (decision 1022): a plan symbol per level of development and its sides in elevations and sections. */}
-                  <dt className="section-dt">Symbols by view</dt><dd />
-                  {PLAN_LEVELS.map((lod) => (
-                    <div key={lod} style={{ display: 'contents' }}>
-                      <dt title="The symbol a plan at this level of development draws the piece with; none: the coarser level's, else the Plan symbol, else its body seen from above">{`Plan at LOD ${lod}`}</dt>
-                      <dd><SymbolPicker field={`furniture-plan-symbol-${lod}`} value={slotOf(spec, 'planSymbols', lod)} list={symbols} category={kind.group === 'Sanitary' ? 'sanitary' : 'furniture'}
-                        noneLabel="From the coarser level" onChange={(id) => update(slotPatch('planSymbols', lod, id))} /></dd>
-                    </div>
-                  ))}
-                  {SIDES.map((side) => (
-                    <div key={side} style={{ display: 'contents' }}>
-                      <dt title="The symbol elevations and sections draw this side with, in place of its body; none: its body projected">{SIDE_LABELS[side]}</dt>
-                      <dd><SymbolPicker field={`furniture-elevation-symbol-${side}`} value={slotOf(spec, 'elevationSymbols', side)} list={symbols} category={kind.group === 'Sanitary' ? 'sanitary' : 'furniture'}
-                        noneLabel="Projected from the body" onChange={(id) => update(slotPatch('elevationSymbols', side, id))} /></dd>
-                    </div>
-                  ))}
-                  <dt className="section-dt">Materials</dt><dd />
-                  {rolesOf(spec, kind.roles, modelsCat?.models).map((role) => (
-                    <div key={role} style={{ display: 'contents' }}>
-                      <dt>{ROLE_LABELS[role] ?? role}</dt>
-                      <dd>
-                        <input list="furniture-materials" data-role={role} key={`${type.id}${role}${spec.materials?.[role] ?? ''}`} defaultValue={spec.materials?.[role] ?? ''}
-                          placeholder={ROLE_FALLBACK[role] ? spec.materials?.[ROLE_FALLBACK[role]] : undefined}
-                          onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== spec.materials?.[role]) update({ materials: { [role]: v } }); }} />
-                      </dd>
+                  {rows.map((r, i) => (
+                    <div key={r.key} className="fields-row" style={{ display: 'contents' }} {...r.wrap}>
+                      {(r.group === 'views' && rows[i - 1]?.group !== 'views') ? <><dt className="section-dt">Symbols by view</dt><dd /></> : null}
+                      {r.group === 'materials' && rows[i - 1]?.group !== 'materials' ? <><dt className="section-dt">Materials</dt><dd /></> : null}
+                      <dt title={r.title}>{r.label}</dt>
+                      <dd>{r.node}</dd>
                     </div>
                   ))}
                 </dl>
-                {spec.kind === 'kitchen' && <KitchenUnitsEditor spec={spec} update={update} />}
-                {spec.kind === 'casework' && <CaseworkEditor spec={spec} kind={kind} update={update} />}
-                {spec.kind === 'model' && <ModelEditor spec={spec} update={update} />}
+                {partsEditor}
                 </div>
                 <FurniturePreview kind={kind.key} spec={spec} />
               </div>
               <datalist id="furniture-materials">{materials.map((m) => <option key={m} value={m} />)}</datalist>
-              <p className="muted small">{sizeOf(type, kinds)} · Every piece of this type follows a change. A material named here that the project has not is made.</p>
+              {note}
               {error && <p className="error-text" role="alert">{error}</p>}
             </div>
           ) : <div className="type-edit" />}

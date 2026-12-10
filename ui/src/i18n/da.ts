@@ -6,6 +6,11 @@ export const DA: Record<string, string> = {
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompakte egenskaber",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Rækker på 18 px, grupper der kan foldes sammen med én linje om indholdet, og en prik med nulstil, hvor en værdi afviger fra typen. Uden hak forbliver panelet som det er.",
+  // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
+  "Finish layers": "Afslutningslag",
+  "As a lintel": "Som overligger",
+  "Strip foundation": "Stribefundament",
+  "No mask": "Ingen maske",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "Gemmes med 3D-visningen:",
   "Saved with the 3D view": "Gemmes med 3D-visningen",

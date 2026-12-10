@@ -6,6 +6,11 @@ export const DE: Record<string, string> = {
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompakte Eigenschaften",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Zeilen von 18 px, Gruppen, die sich mit einer Zeile zum Inhalt einklappen lassen, und ein Punkt mit Zurücksetzen, wo ein Wert vom Typ abweicht. Ohne Haken bleibt die Leiste wie sie ist.",
+  // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
+  "Finish layers": "Oberflächenschichten",
+  "As a lintel": "Als Sturz",
+  "Strip foundation": "Streifenfundament",
+  "No mask": "Keine Maskierung",
   // A 3D view's sun and render preset, the project's sun defaults and display precision (T3 step 4b, decisions 2630-2633).
   "Saved with the 3D view:": "Mit der 3D-Ansicht gespeichert:",
   "Saved with the 3D view": "Mit der 3D-Ansicht gespeichert",
