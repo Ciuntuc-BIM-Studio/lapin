@@ -4175,6 +4175,8 @@ export const RO: Record<string, string> = {
   'GeoJSON': 'GeoJSON',
   'CityJSON': 'CityJSON',
   'Orthophoto': 'Ortofotoplan',
+  'Import terrain': 'Importă teren',
+  'Import map data': 'Importă date de hartă',
   'Pick the image (JPEG or PNG) and its world file together.': 'Alege imaginea (JPEG sau PNG) împreună cu fișierul ei de georeferențiere.',
   'Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.': 'Alege imaginea împreună cu fișierul ei de georeferențiere (.jgw, .pgw sau .wld): el spune unde stă imaginea.',
   'Orthophoto laid under the site.': 'Ortofotoplanul e așezat sub amplasament.',

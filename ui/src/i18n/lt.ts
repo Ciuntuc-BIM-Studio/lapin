@@ -6249,6 +6249,8 @@ export const LT: Record<string, string> = {
   "GeoJSON": "GeoJSON",
   "CityJSON": "CityJSON",
   "Orthophoto": "Ortofotonuotrauka",
+  "Import terrain": "Importuoti reljefą",
+  "Import map data": "Importuoti žemėlapio duomenis",
   "Pick the image (JPEG or PNG) and its world file together.": "Pasirinkite paveikslėlį (JPEG arba PNG) kartu su jo pasaulio failu.",
   "Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.": "Pasirinkite paveikslėlį kartu su jo pasaulio failu (.jgw, .pgw arba .wld): jis nurodo, kur paveikslėlis yra.",
   "Orthophoto laid under the site.": "Ortofotonuotrauka padėta po sklypu.",

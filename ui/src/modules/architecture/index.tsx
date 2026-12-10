@@ -992,6 +992,8 @@ const buildingElementTypes: ToolDef = pulldownTool('architecture.buildingElement
  */
 const wallTools: ToolDef = splitTool('architecture.wallTools', [wall, curvedWall, wallFromSolids]);
 const roofTools: ToolDef = splitTool('architecture.roofTools', [roof, roofConfigurator]);
+// Join walls with its variants (the user's answer 10.12.2026): Mitre new corners and the capture distance keep their ids.
+const joinTools: ToolDef = splitTool('architecture.joinTools', [join, mitreNew, joinCapture]);
 /** Fillet & Chamfer dropdown (forum topic 296: selecting an item makes it the active tool). */
 const filletChamferTools: ToolDef = pulldownTool('architecture.filletChamfer', 'Fillet', filletTool.icon, [
   filletTool, chamferTool,
@@ -1036,7 +1038,7 @@ const architecture: LapinModule = {
       { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeScheduleTools] },
       // Profiles swept along a wall's face: added (a cornice, a band) or taken out (a reveal), decision 297.
       { label: 'Sweeps', tools: [sweepTools, revealTools], small: [wallSweepSchedule] },
-      { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoofTools, attachBottomTools, editLayers] },
+      { label: 'Joins', tools: [joinTools], small: [filletChamferTools, attachRoofTools, attachBottomTools, editLayers] },
       { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag, escapeCapacities] },
       // Area plans (forum topic 385, decision 1192): areas of a scheme from the walls or drawn, the schemes, a legend.
       { label: 'Area', tools: [area], small: [areaEditTools, areaSchemes, areaLegend] },

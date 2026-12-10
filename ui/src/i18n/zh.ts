@@ -4167,6 +4167,8 @@ export const ZH: Record<string, string> = {
   'GeoJSON': 'GeoJSON',
   'CityJSON': 'CityJSON',
   'Orthophoto': '正射影像',
+  'Import terrain': '导入地形',
+  'Import map data': '导入地图数据',
   'Pick the image (JPEG or PNG) and its world file together.': '请同时选取图像（JPEG 或 PNG）及其世界文件。',
   'Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.': '请同时选取图像及其世界文件（.jgw、.pgw 或 .wld）：世界文件指明图像所在位置。',
   'Orthophoto laid under the site.': '正射影像已铺设在场地下方。',

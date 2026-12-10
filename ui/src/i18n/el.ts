@@ -5023,6 +5023,8 @@ export const EL: Record<string, string> = {
   'GeoJSON': 'GeoJSON',
   'CityJSON': 'CityJSON',
   'Orthophoto': 'Ορθοφωτογραφία',
+  'Import terrain': 'Εισαγωγή εδάφους',
+  'Import map data': 'Εισαγωγή δεδομένων χάρτη',
   'Pick the image (JPEG or PNG) and its world file together.': 'Επιλέξτε την εικόνα (JPEG ή PNG) μαζί με το αρχείο γεωαναφοράς της.',
   'Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.': 'Επιλέξτε την εικόνα μαζί με το αρχείο γεωαναφοράς της (.jgw, .pgw ή .wld): λέει πού βρίσκεται η εικόνα.',
   'Orthophoto laid under the site.': 'Η ορθοφωτογραφία τοποθετήθηκε κάτω από το οικόπεδο.',

@@ -27,6 +27,7 @@ const GROUPS: { mod: string; tab: string; group: string; max: number; ids: strin
   { mod: 'architecture', tab: 'interior', group: 'Ceiling', max: 3, ids: ['architecture.ceilingInRoom', 'architecture.ceilingLight', 'architecture.ceilingDiffuser'] },
   { mod: 'architecture', tab: 'interior', group: 'Skirtings', max: 3, ids: [] },
   { mod: 'architecture', tab: 'architecture', group: 'Balconies', max: 4, ids: ['architecture.balcony', 'architecture.balconyOutline', 'architecture.galleryEdge', 'architecture.balconyConfigurator'] },
+  { mod: 'architecture', tab: 'architecture', group: 'Joins', max: 6, ids: ['architecture.join', 'architecture.mitreNew', 'architecture.joinCapture'] },
   { mod: 'architecture', tab: 'architecture', group: 'Sweeps', max: 3, ids: ['architecture.wallSweep', 'architecture.wallReveal', 'architecture.sweepSelected', 'architecture.revealSelected'] },
   { mod: 'furniture', tab: 'interior', group: 'Furniture', max: 1, ids: ['furniture.chairsAround'] },
   { mod: 'furniture', tab: 'interior', group: 'Schedules', max: 1, ids: ['furniture.schedule', 'furniture.byRoom', 'furniture.kitchenUnits', 'furniture.cutList'] },
@@ -79,5 +80,23 @@ describe('Ribbon pulldowns of every tab (forum topic 439)', () => {
         if (b.split) expect(b.label).toBe(b.items![0].label);
       }
     }
+  });
+
+  it('keeps Join walls a split button with Mitre new corners and the capture distance as variants', () => {
+    const m = mods.find((x) => x.id === 'architecture')!;
+    const g = m.tabs!.find((t) => t.id === 'architecture')!.groups.find((x) => x.label === 'Joins')!;
+    const b = g.tools[0];
+    expect(b.split).toBe(true);
+    expect(b.items!.map((i) => i.id)).toEqual(['architecture.join', 'architecture.mitreNew', 'architecture.joinCapture']);
+  });
+
+  it('labels the two Site import pulldowns neutrally and keeps their icons', () => {
+    const m = mods.find((x) => x.id === 'civil')!;
+    const g = m.tabs!.find((t) => t.id === 'site')!.groups.find((x) => x.label === 'Import')!;
+    const by = (id: string) => [...g.tools, ...(g.small ?? [])].find((t) => t.id === id)!;
+    expect(by('civil.terrainImportTools').label).toBe('Import terrain');
+    expect(by('civil.mapDataTools').label).toBe('Import map data');
+    expect(by('civil.terrainImportTools').icon).toBeTruthy();
+    expect(by('civil.mapDataTools').icon).toBeTruthy();
   });
 });

@@ -120,3 +120,7 @@ Nu se schimbă geometria, motorul, formatul `.lapin`. Dacă un pas cere o schimb
 ## T1, pasul taburilor (decizia 2490, 10.12.2026)
 
 Grupat în Interior, Architecture (balcoane, profile), Structure, Wood, Steel, Simple rebar, Site, Draft, Annotate, View, Manage, Phases, Analysis; lista și motivele nelăsatelor în `docs/decisions-pending.md` (2490). Regula: unealta mare implicită rămâne la un clic (buton împărțit), variantele egale stau în pulldown; niciun id nu se schimbă. Rămase de decis cu utilizatorul: Joins (Mitre new corners, Join capture distance: sunt setări, nu variante), Grading (Feature line, Contour, Grade between edges, Slope to ground, Graded area, Grade road), grupul Parts din Studio, Frame din Wood (dialogul + Roof framing), MEP/Studio (deja pulldown-uri la S14).
+
+### T1, completare (decizia 2560, 10.12.2026)
+
+Răspunsurile utilizatorului la întrebările pasului taburilor: Join walls devine buton împărțit (`architecture.joinTools`) cu Mitre new corners și Join capture distance… ca variante (id-urile uneltelor neschimbate); Site → Grading, Studio → Parts, primitivele din Draft și comutatoarele View → Graphics rămân cum sunt; cele două pulldown-uri din Site → Import au etichete neutre, „Import terrain” și „Import map data” (șiruri noi în toate limbile), în loc de numele primei unelte.

@@ -4152,6 +4152,8 @@ export const LO: Record<string, string> = {
   'GeoJSON': 'GeoJSON',
   'CityJSON': 'CityJSON',
   'Orthophoto': 'ພາບຖ່າຍທາງອາກາດ (Orthophoto)',
+  'Import terrain': 'ນຳເຂົ້າພູມສັນຖານ',
+  'Import map data': 'ນຳເຂົ້າຂໍ້ມູນແຜນທີ່',
   'Pick the image (JPEG or PNG) and its world file together.': 'ເລືອກຮູບພາບ (JPEG ຫຼື PNG) ພ້ອມກັບຟາຍ World file ຂອງມັນ.',
   'Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.': 'ເລືອກຮູບພາບພ້ອມກັບຟາຍ World file (.jgw, .pgw ຫຼື .wld): ມັນລະບຸຕຳແໜ່ງທີ່ຮູບພາບຕັ້ງຢູ່.',
   'Orthophoto laid under the site.': 'ຮູບພາບທາງອາກາດທີ່ວາງລຸ່ມພື້ນທີ່ດິນ.',

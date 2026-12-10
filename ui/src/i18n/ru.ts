@@ -6154,6 +6154,8 @@ export const RU: Record<string, string> = {
   "GeoJSON": "GeoJSON",
   "CityJSON": "CityJSON",
   "Orthophoto": "Ортофотоплан",
+  "Import terrain": "Импорт рельефа",
+  "Import map data": "Импорт картографических данных",
   "Pick the image (JPEG or PNG) and its world file together.": "Выберите изображение (JPEG или PNG) вместе с его world-файлом.",
   "Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.": "Выберите изображение вместе с его world-файлом (.jgw, .pgw или .wld): он определяет, где находится изображение.",
   "Orthophoto laid under the site.": "Ортофотоплан, уложенный под участком.",

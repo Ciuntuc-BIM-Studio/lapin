@@ -6154,6 +6154,8 @@ export const UK: Record<string, string> = {
   "GeoJSON": "GeoJSON",
   "CityJSON": "CityJSON",
   "Orthophoto": "Ортофотоплан",
+  "Import terrain": "Імпорт рельєфу",
+  "Import map data": "Імпорт картографічних даних",
   "Pick the image (JPEG or PNG) and its world file together.": "Виберіть зображення (JPEG або PNG) разом з його world-файлом.",
   "Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.": "Виберіть зображення разом з його world-файлом (.jgw, .pgw або .wld): він визначає, де розташоване зображення.",
   "Orthophoto laid under the site.": "Ортофотоплан, покладений під ділянкою.",

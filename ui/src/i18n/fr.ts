@@ -4169,6 +4169,8 @@ export const FR: Record<string, string> = {
   'GeoJSON': 'GeoJSON',
   'CityJSON': 'CityJSON',
   'Orthophoto': 'Orthophoto',
+  'Import terrain': 'Importer le terrain',
+  'Import map data': 'Importer des données cartographiques',
   'Pick the image (JPEG or PNG) and its world file together.': 'Choisissez l’image (JPEG ou PNG) et son fichier de géoréférencement ensemble.',
   'Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.': 'Choisissez l’image avec son fichier de géoréférencement (.jgw, .pgw ou .wld) : il indique où se situe l’image.',
   'Orthophoto laid under the site.': 'Orthophoto placée sous le site.',

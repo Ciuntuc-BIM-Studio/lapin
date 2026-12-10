@@ -6240,6 +6240,8 @@ export const TH: Record<string, string> = {
   "GeoJSON": "GeoJSON",
   "CityJSON": "CityJSON",
   "Orthophoto": "ภาพถ่ายออร์โท",
+  "Import terrain": "นำเข้าภูมิประเทศ",
+  "Import map data": "นำเข้าข้อมูลแผนที่",
   "Pick the image (JPEG or PNG) and its world file together.": "เลือกรูปภาพ (JPEG หรือ PNG) พร้อมไฟล์พิกัดโลก.",
   "Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.": "เลือกรูปภาพพร้อมไฟล์พิกัดโลก (.jgw, .pgw หรือ .wld): ไฟล์นี้ระบุตำแหน่งของรูปภาพ.",
   "Orthophoto laid under the site.": "วางภาพถ่ายออร์โทใต้พื้นที่โครงการแล้ว.",

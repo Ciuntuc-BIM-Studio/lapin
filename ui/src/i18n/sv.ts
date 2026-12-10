@@ -6240,6 +6240,8 @@ export const SV: Record<string, string> = {
   "GeoJSON": "GeoJSON",
   "CityJSON": "CityJSON",
   "Orthophoto": "Ortofoto",
+  "Import terrain": "Importera terräng",
+  "Import map data": "Importera kartdata",
   "Pick the image (JPEG or PNG) and its world file together.": "Välj bilden (JPEG eller PNG) och dess världsfil tillsammans.",
   "Pick the image together with its world file (.jgw, .pgw or .wld): it says where the image lies.": "Välj bilden tillsammans med dess världsfil (.jgw, .pgw eller .wld): den anger var bilden ligger.",
   "Orthophoto laid under the site.": "Ortofoto lagt under tomten.",
