@@ -27,6 +27,7 @@ import { BeamOffsetOption, ColumnOffsetOption, beamArgs, columnArgs } from './be
 import { PileCapOption, PileOffsetOption, capArgs, pileArgs, setPilePrefs, usePilePrefs } from './pileOptions';
 import { underFootingsArgs, underFootingsIds } from './piles';
 import { ask, numberField } from '../../shell/AskBox';
+import { splitTool } from '../../shell/pulldown';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const StructureTypesDialog = lazyPart(() => import('./StructureTypesDialog').then((m) => m.StructureTypesDialog), { title: 'Structure types' });
@@ -121,6 +122,11 @@ const mitre = restyle('Mitre', 'structure.mitre', Slash, { style: 'mitre' });
 const butt = restyle('Butt', 'structure.butt', CornerDownRight, { style: 'butt' });
 const swap = restyle('Swap', 'structure.swap', ArrowLeftRight, { swap: true });
 
+/** Variants of one element under one button (forum topic 439, docs/plan-ui-consolidation.md T1): a click presses the tool shown, the arrow lists the others; each keeps its id and letters. */
+const columnTools: ToolDef = splitTool('structure.columnTools', [column, atGrid]);
+const padTools: ToolDef = splitTool('structure.padTools', [pad, padsUnderColumns]);
+const pileTools: ToolDef = splitTool('structure.pileTools', [pile, pileCap, pilesUnderFootings]);
+
 const types: ToolDef = { id: 'structure.types', label: 'Structure types', icon: Layers3, run: () => useUi.setState({ dialog: 'structureTypes' }) };
 
 /**
@@ -160,8 +166,8 @@ const structure: LapinModule = {
     // Architecture's walls and floors drawn structural (docs/plan-structural-usage.md), when it is in the product.
     id: 'structure', label: 'Structure', order: 30, include: ['structuralBuild', 'groups', 'joins'],
     groups: [
-      { label: 'Frame', tools: [column, beam], small: [atGrid] },
-      { label: 'Foundation', tools: [strip, pad, padsUnderColumns, pile, pileCap, pilesUnderFootings] },
+      { label: 'Frame', tools: [columnTools, beam] },
+      { label: 'Foundation', tools: [strip, padTools, pileTools] },
       { label: 'Types', tools: [types] },
     ],
   }],

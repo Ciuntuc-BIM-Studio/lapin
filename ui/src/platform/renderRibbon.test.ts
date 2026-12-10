@@ -8,7 +8,7 @@ describe('View tab: the render tools', () => {
     const labels = view.groups.map((g) => g.label);
     expect(labels).toContain('Render');
     expect(labels.indexOf('Render')).toBeLessThan(labels.indexOf('Graphics'));
-    const render = view.groups.find((g) => g.label === 'Render')!.tools.map((t) => t.id);
+    const render = view.groups.find((g) => g.label === 'Render')!.tools.flatMap((t) => [t, ...(t.items ?? [])]).map((t) => t.id);
     for (const id of ['view.displayQuality', 'view.render', 'view.renderMovie', 'view.renderQueue']) expect(render).toContain(id);
     const graphics = view.groups.find((g) => g.label === 'Graphics')!.tools.map((t) => t.id);
     expect(graphics).not.toContain('view.displayQuality');

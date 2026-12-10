@@ -13,6 +13,7 @@ import { execute, useSession } from '../../engine/session';
 import { OpeningWoodSection, RoofWoodSection, WallWoodSection } from './Sections';
 import { lazyPart } from '../../platform/lazyPart';
 import { createScheduleOf } from '../../shell/fieldSchedule';
+import { pulldownTool } from '../../shell/pulldown';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const FrameDialog = lazyPart(() => import('./FrameDialog').then((m) => m.FrameDialog), { title: 'Timber frame' });
@@ -53,6 +54,9 @@ const schedule: ToolDef = {
   run: () => void createScheduleOf('timber').then((r) => { if (r) notify('Timber schedule made: it is in the project browser, under Schedules.'); }),
 };
 
+/** The five schedules under one button (forum topic 439, docs/plan-ui-consolidation.md T1); each keeps its id. */
+const scheduleTools: ToolDef = pulldownTool('wood.scheduleTools', 'Timber schedule', Table2, [schedule, roofTimber, boards, panels, cltSchedule]);
+
 /**
  * A timber-frame wall's grips in its frame elevation (audit §14), as the engine drew them (the mark's frameGrips): each stud
  * dragged along the wall (Ctrl/⌘-click takes it out), each opening's outer king and outer jack dragged out or in to give it
@@ -82,7 +86,7 @@ export const woodModule: LapinModule = {
     id: 'wood', label: 'Wood', order: 33, include: ['groups'],
     groups: [
       { label: 'Frame', tools: [frame, roofFraming] },
-      { label: 'Schedule', tools: [schedule, roofTimber, boards, panels, cltSchedule] },
+      { label: 'Schedule', tools: [scheduleTools] },
     ],
   }],
   dialogs: { woodFrame: FrameDialog },

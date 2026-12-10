@@ -1,9 +1,11 @@
 /** The dimension tool: a string of points is previewed and made as one dimension, one engine command. */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+// The module list first: drafting's pulldowns (shell/pulldown) import it back (forum topic 439).
+import '../../platform/modules';
 import type { Vec2 } from '../../platform/module';
 
-const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: Object.assign(() => null, { getState: () => ({ nodes: new Map() }), setState: () => undefined, subscribe: () => () => undefined }) }));
+const engine = vi.hoisted(() => ({ executeRewriters: new Set(), execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: Object.assign(() => null, { getState: () => ({ nodes: new Map() }), setState: () => undefined, subscribe: () => () => undefined }) }));
 vi.mock('../../engine/session', () => engine);
 
 import { cancel, feedPoint, finishStep, startCommand, submit, useCad } from '../../viewport/cad/session';

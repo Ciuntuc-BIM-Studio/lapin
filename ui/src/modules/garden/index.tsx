@@ -14,7 +14,8 @@ import { t, useLang } from '../../i18n';
 import { addPlantKind } from '../../viewport/vegetation';
 import { addPlantSource } from '../../viewport/plantSources';
 import { TypePreview } from '../core/TypePreview';
-import type { LapinModule } from '../../platform/module';
+import type { LapinModule, ToolDef } from '../../platform/module';
+import { splitTool } from '../../shell/pulldown';
 import { lazyPart } from '../../platform/lazyPart';
 import { BedSection } from './BedSection';
 import { CropPicker } from './CropPicker';
@@ -114,11 +115,14 @@ const library = {
 type Node = { id: string; props: Record<string, unknown>; editable: boolean; type: string };
 const kindOf = (n: Node) => (n.props.kind as string) ?? 'bed';
 
+/** Bed, crop row and field plot: the kinds of one planting, under one button (forum topic 439, docs/plan-ui-consolidation.md T1). */
+const plantingTools: ToolDef = splitTool('garden.plantingTools', [bed, row, plot]);
+
 const garden: LapinModule = {
   id: MODULE_ID,
   name: 'Garden (experimental)',
   summary: 'Garden beds, crop rows and field plots sown with crops common in Romania, polytunnels and simple greenhouses over them (indicative values, editable), counted and drawn in plan and in 3D. Experimental, non-commercial.',
-  tabs: [{ id: 'site', label: 'Site', order: 40, groups: [{ label: 'Garden', tools: [bed, row, plot, greenhouse], small: [library, greenhouseTypes], after: 'Landscape' }] }],
+  tabs: [{ id: 'site', label: 'Site', order: 40, groups: [{ label: 'Garden', tools: [plantingTools, greenhouse], small: [library, greenhouseTypes], after: 'Landscape' }] }],
   propertySections: [
     { id: 'garden.bed', label: 'Garden', classes: [BED_CLASS], component: BedSection, replacesFields: () => true },
     { id: 'garden.greenhouse', label: 'Greenhouse', classes: [GREENHOUSE_CLASS], component: GreenhouseSection, replacesFields: () => true },

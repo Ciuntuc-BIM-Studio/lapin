@@ -9,6 +9,7 @@ import { openTempDimProperties } from '../../viewport/tempDimProps';
 import { AngleIcon, ArcLengthIcon, DiameterIcon, DimensionIcon, EllipseIcon, GridAxisIcon, LevelIcon, OrdinateIcon, RadiusIcon, SlopeIcon } from '../../icons';
 import { openPlaceCatalog } from '../../shell/placeCatalogStore';
 import type { Grip, GripStep, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
+import { pulldownTool, splitTool } from '../../shell/pulldown';
 import { alongOf, alongOfChain, axisGrips, axisRef, keepLine, outlineGrips, pt } from '../../viewport/gripKit';
 import type { NodeDto } from '../../engine/protocol';
 import { notify, select, useUi } from '../../app/store';
@@ -1137,7 +1138,14 @@ const tagByCategoryTool: ToolDef = { id: 'drafting.tagByCategory', label: 'Tag b
 
 /** The draw order of the selected drafting (report #44, decision 339): to the front and back as tools, a step either way and behind the model small. */
 const orderTools: ToolDef[] = DRAW_ORDER.map((d) => ({ id: `drafting.order.${d.move}`, label: d.label, icon: d.icon, shortcut: d.shortcut, run: () => void drawOrder(d.move) }));
-const orderGroup = { label: 'Order', tools: [orderTools[0], orderTools[3]], small: [orderTools[1], orderTools[2], orderTools[4]] };
+const orderSteps = pulldownTool('drafting.orderSteps', orderTools[1].label, orderTools[1].icon, [orderTools[1], orderTools[2], orderTools[4]]);
+const orderGroup = { label: 'Order', tools: [orderTools[0], orderTools[3]], small: [orderSteps] };
+
+// Forum topic 439, tabs step (docs/plan-ui-consolidation.md T1): variants of one tool under one button; each keeps its id and letters.
+const shapeTools = splitTool('drafting.shapeTools', [cad('union', 'Add shapes', SquaresUnite, 'UNION'), cad('subtract', 'Subtract shapes', SquaresSubtract, 'SUBTRACT'), cad('intersect', 'Intersect shapes', SquaresIntersect, 'INTERSECT'), cad('merge', 'Merge shapes', Combine, 'MERGESHAPES')]);
+const hatchTools = splitTool('drafting.hatchTools', [cad('hatch', 'Hatch', Hash, 'HATCH'), cad('hatchDraw', 'Hatch by points', PencilLine, 'HATCHDRAW')]);
+const lineworkEdits = pulldownTool('drafting.lineworkEdits', 'Join linework', CornerUpRight, [cad('lwJoin', 'Join linework', CornerUpRight, 'LWJOIN'), cad('lwTrim', 'Trim linework', Scissors, 'LWTRIM'), cad('lwExtend', 'Extend linework', ArrowRightToLine, 'LWEXTEND'), cad('lwReset', 'Reset linework', Eraser, 'LWRESET')]);
+const tagTools = pulldownTool('drafting.tagTools', tagOpeningsTool.label, tagOpeningsTool.icon, [tagOpeningsTool, tagByCategoryTool]);
 
 /**
  * An image to trace, or an imported PDF's group, scaled true (decision 371; forum 143): with it selected, two points on it,
@@ -1182,6 +1190,9 @@ setDimensionExtras([
   { testId: 'rules', label: 'Rules…', title: 'Dimension rules: the strings of exterior and room dimensions', run: () => useUi.setState({ dialog: 'dimensionRules' }) },
 ]);
 
+const dimPointTools = pulldownTool('drafting.dimPointTools', dimAddTool.label, dimAddTool.icon, [dimAddTool, dimDelTool]);
+const sheetDrawTools = pulldownTool('drafting.sheetDrawTools', annotateSheetTool.label, annotateSheetTool.icon, [annotateSheetTool, legendTool, scaleBarTool, northArrowTool, revisionCloudTool]);
+
 const drafting: LapinModule = {
   id: 'drafting',
   name: 'Drafting',
@@ -1196,11 +1207,11 @@ const drafting: LapinModule = {
         { label: 'Modify', tools: [cad('move', 'Move', Move, 'MOVE'), cad('copy', 'Copy', Copy, 'COPY'), cad('rotate', 'Rotate', RotateCw, 'ROTATEREF'), cad('mirror', 'Mirror', FlipHorizontal2, 'MIRROR')], small: [cad('stretch', 'Stretch', MoveDiagonal2, 'STRETCH'), cad('scale', 'Scale', Scaling, 'SCALE'), cad('array', 'Array', Grid3x3, 'ARRAY'), cad('erase', 'Erase', Eraser, 'ERASE')] },
         { label: 'Edit', tools: [cad('offset', 'Offset', CopyPlus, 'OFFSET'), cad('trim', 'Trim', Scissors, 'TRIM'), cad('extend', 'Extend', ArrowRightToLine, 'EXTEND'), cad('fillet', 'Fillet', CornerUpRight, 'FILLET')], small: [cad('chamfer', 'Chamfer', CornerUpRight, 'CHAMFER'), cad('join', 'Join', Link2, 'JOIN'), cad('explode', 'Explode', Unlink2, 'EXPLODE'), cad('divide', 'Divide', GitCommitHorizontal, 'DIVIDE'), cad('measureAlong', 'Measure along', Ruler, 'MEASUREALONG')] },
         // Add, Subtract, Intersect and Merge closed shapes, a fill or none (in-app report #234, decision 1194).
-        { label: 'Shapes', tools: [cad('union', 'Add shapes', SquaresUnite, 'UNION'), cad('subtract', 'Subtract shapes', SquaresSubtract, 'SUBTRACT')], small: [cad('intersect', 'Intersect shapes', SquaresIntersect, 'INTERSECT'), cad('merge', 'Merge shapes', Combine, 'MERGESHAPES')] },
-        { label: 'Fill', tools: [cad('hatch', 'Hatch', Hash, 'HATCH')], small: [cad('hatchDraw', 'Hatch by points', PencilLine, 'HATCHDRAW'), cad('saveHatch', 'Save as hatch pattern', Grid3x3, 'SAVEHATCH')] },
+        { label: 'Shapes', tools: [shapeTools] },
+        { label: 'Fill', tools: [hatchTools], small: [cad('saveHatch', 'Save as hatch pattern', Grid3x3, 'SAVEHATCH')] },
         { label: 'Symbol', tools: [cad('saveSymbol', 'Save as symbol', FolderPlus, 'SAVESYMBOL')], small: [cad('symbol', 'Symbol', Shapes, 'SYMBOL')] },
         orderGroup,
-        { label: 'Linework', tools: [cad('linework', 'Linework', PenLine, 'LINEWORK')], small: [cad('lwJoin', 'Join linework', CornerUpRight, 'LWJOIN'), cad('lwTrim', 'Trim linework', Scissors, 'LWTRIM'), cad('lwExtend', 'Extend linework', ArrowRightToLine, 'LWEXTEND'), cad('lwReset', 'Reset linework', Eraser, 'LWRESET')] },
+        { label: 'Linework', tools: [cad('linework', 'Linework', PenLine, 'LINEWORK')], small: [lineworkEdits] },
         // Drafted lines and shapes made into elements by the modules' converters (docs/plan-user-extensibility.md §7.4–7.5).
         { label: 'Convert', tools: [{ id: 'drafting.convert', label: 'Convert to…', icon: Replace, run: () => void convertSelection() }], small: [{ id: 'drafting.convertLayers', label: 'Convert layers…', icon: Layers, run: () => void convertLayersInFront() }] },
         { label: 'Layers', tools: [{ id: 'drafting.layers', label: 'Layers', icon: Layers, run: () => useUi.setState({ dialog: 'draftLayers' }) }] },
@@ -1214,9 +1225,9 @@ const drafting: LapinModule = {
         // One Dimension tool (S9): the kinds are in its bar, the old buttons its aliases (legacyTools); the generated strings stay beside it.
         { label: 'Dimension', tools: [dimension, roomDimensions, exteriorDimensions],
           // Points clicked into a selected string, as ArchiCAD's Insert dimension point.
-          small: [dimensionRulesTool, dimAddTool, dimDelTool, { id: 'drafting.tempDimensions', label: 'Temporary dimensions…', icon: Ruler, run: openTempDimProperties }] },
+          small: [dimensionRulesTool, dimPointTools, { id: 'drafting.tempDimensions', label: 'Temporary dimensions…', icon: Ruler, run: openTempDimProperties }] },
         // A drafting table (issue #71): cells, formulas, merges, on a view or a sheet.
-        { label: 'Text', small: [textBox, leaderNote, tagOpeningsTool, tagByCategoryTool], tools: [text, tagTool, tableTool] },
+        { label: 'Text', small: [textBox, leaderNote, tagTools], tools: [text, tagTool, tableTool] },
         { label: 'Datum', small: [gridTool, renumberAxesTool, axisStylesTool, newLevelsTool], tools: [
           axis,
           levelTool,
@@ -1237,7 +1248,7 @@ const drafting: LapinModule = {
           run: () => void execute('marks.number', {}).then(() => notify('The parts are numbered: identical parts share a mark.')),
         }] },
         // Drawing on a sheet itself (decision 620): its paper, a legend of its views, a scale bar, a revision cloud.
-        { label: 'Sheets', small: [annotateSheetTool, legendTool, scaleBarTool, northArrowTool, revisionCloudTool], tools: [{ id: 'sheet', label: 'Sheet', icon: FileText, run: () => void execute('sheet.create', { name: 'Sheet', paper: 'A3' }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] }); }) }, viewBoundary] },
+        { label: 'Sheets', small: [sheetDrawTools], tools: [{ id: 'sheet', label: 'Sheet', icon: FileText, run: () => void execute('sheet.create', { name: 'Sheet', paper: 'A3' }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] }); }) }, viewBoundary] },
       ],
     },
   ],

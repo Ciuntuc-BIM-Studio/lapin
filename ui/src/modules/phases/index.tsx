@@ -2,6 +2,7 @@
 
 import { Clock, Hammer, ListOrdered, Trash2 } from 'lucide-react';
 import type { LapinModule, ToolDef } from '../../platform/module';
+import { splitTool } from '../../shell/pulldown';
 import { notify, useUi } from '../../app/store';
 import { execute, query } from '../../engine/session';
 import { PhaseLooks } from './PhaseLooks';
@@ -30,11 +31,11 @@ const phases: LapinModule = {
     id: 'manage', label: 'Manage', order: 80,
     groups: [
       { label: 'Phases', tools: [{ id: 'phases.manage', label: 'Phases', icon: ListOrdered, run: () => useUi.setState({ dialog: 'phases' }) }] },
-      { label: 'Phase of selection', tools: [
+      { label: 'Phase of selection', tools: [splitTool('phases.selectionTools', [
         { id: 'phases.created', label: 'Created here', icon: Hammer, run: onSelection('created in the active phase', (a) => ({ created: a })) },
         { id: 'phases.demolish', label: 'Demolish', icon: Trash2, run: onSelection('demolished', (a) => ({ demolished: a })) },
         { id: 'phases.temporary', label: 'Temporary', icon: Clock, run: onSelection('temporary', (a) => ({ created: a, demolished: a })) },
-      ] },
+      ])] },
     ],
   }],
   dialogs: { phases: PhasesDialog },

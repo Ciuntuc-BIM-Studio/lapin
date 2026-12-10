@@ -1,10 +1,12 @@
 /** The one Dimension tool (S9): the kind from what is clicked, the kinds of its bar, a baseline; the Tag tool's sources. */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+// The module list first: drafting's pulldowns (shell/pulldown) import it back (forum topic 439).
+import '../../platform/modules';
 import type { Vec2 } from '../../platform/module';
 import type { Shape } from '../../viewport/cad/shapes';
 
-const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: Object.assign(() => null, { getState: () => ({ nodes: new Map() }), setState: () => undefined, subscribe: () => () => undefined }) }));
+const engine = vi.hoisted(() => ({ executeRewriters: new Set(), execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: Object.assign(() => null, { getState: () => ({ nodes: new Map() }), setState: () => undefined, subscribe: () => () => undefined }) }));
 vi.mock('../../engine/session', () => engine);
 
 import { cancel, feedPoint, startCommand, submit, useCad } from '../../viewport/cad/session';

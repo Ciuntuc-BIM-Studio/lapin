@@ -7,6 +7,7 @@
 
 import { create } from 'zustand';
 import { activate } from '../../platform/modules';
+import { pulldownTool, splitTool } from '../../shell/pulldown';
 import { promptText } from '../../shell/prompts';
 import { BrickWall, Cloud, Combine, Globe, Landmark, TrainFrontTunnel as TunnelIcon, Crop, Hexagon, Layers, MousePointerClick, PenLine, Scissors, Building2, Crosshair, FileDown, FileUp, Fence, Image as ImageIcon, ImagePlus, Map as MapIcon, MapPin, Mountain, MoveVertical, Paintbrush, Route, Shovel, Spline, Sprout, TreeDeciduous, TrendingDown, Waves } from 'lucide-react';
 import { PlatformIcon, TerrainIcon } from '../../icons';
@@ -595,6 +596,28 @@ function polylineGrips(pts: Vec2[], save: (next: Vec2[]) => { command: string; a
 const pathOf = (n: NodeDto) => fromPairs(n.props.path);
 const pathRefs = (n: NodeDto): RefLine[] => { const pts = pathOf(n); return pts.length >= 2 ? [{ points: pts, closed: false, kind: 'axis' }] : []; };
 
+/**
+ * Variants of one element under one button (forum topic 439, docs/plan-ui-consolidation.md T1): the large tools stay one click
+ * away; a split button's click presses the tool shown, its arrow lists the others; a pulldown takes its first tool's name.
+ * Every tool keeps its id, letters and place in Commands… and My tools.
+ */
+const terrainOutlineTools = splitTool('civil.terrainOutlineTools', [terrainOnOutline, terrainOnPicked]);
+const splitMergeTerrain = pulldownTool('civil.splitMergeTerrain', 'Split terrain', splitTerrain.icon, [splitTerrain, mergeTerrains]);
+const landXmlTools = pulldownTool('civil.landXmlTools', 'Terrain from LandXML', terrainFromLandXml.icon, [terrainFromLandXml, landXmlOut]);
+const profileTools = pulldownTool('civil.profileTools', 'Section line', sectionLine.icon, [sectionLine, profileOnLine]);
+const terrainImportTools = pulldownTool('civil.terrainImportTools', 'DEM / GeoTIFF', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf]);
+const mapDataTools = pulldownTool('civil.mapDataTools', 'Orthophoto', orthophoto.icon, [orthophoto, geoJson, cityJson, buildingsFromPointCloud]);
+const platformTools = splitTool('civil.platformTools', [platform, platformHole]);
+const sculptTools = splitTool('civil.sculptTools', [sculpt('raise', 'Raise', MoveVertical, 'SU'), sculpt('lower', 'Lower', Shovel, 'SL'), sculpt('flatten', 'Flatten', Mountain, 'FN'), sculpt('smooth', 'Smooth', Paintbrush, 'SS'), brush]);
+const pathTools = splitTool('civil.pathTools', [path, roadFromLinework, corridor]);
+const hardscapeTools = splitTool('civil.hardscapeTools', [hardscape, hardscapeSlope]);
+const plantTools = splitTool('civil.plantTools', [plant, plantingZone]);
+const portalTools = pulldownTool('civil.portalTools', 'Portal or abutment…', portal.icon, [portal, tunnel]);
+const channelTools2 = splitTool('civil.channelTools', [channel, channelAlong]);
+const kerbTools = splitTool('civil.kerbTools', [kerb, kerbAlong]);
+// entourage.ts and this file import each other through the module list: while it is still loading its tools read as undefined, so a button is made only once they are there.
+const entourageTools = entourage && entourageRow && entourageArea ? splitTool('civil.entourageTools', [entourage, entourageRow, entourageArea]) : entourage;
+
 const civil: LapinModule = {
   id: 'civil',
   name: 'Civil',
@@ -617,13 +640,13 @@ const civil: LapinModule = {
   tabs: [{
     id: 'site', label: 'Site', order: 40, include: ['groups'],
     groups: [
-      { label: 'Terrain', tools: [terrainFromFile, flatTerrain, terrainOnOutline, parcel], small: [terrainOnPicked, terrainBoundary, splitTerrain, mergeTerrains, slopeTag, terrainFromLandXml, landXmlOut, spot, breaklineFromLinework] },
-      { label: 'Grading', tools: [featureLine, contourAt, dragContour, gradeBetweenEdges, slopeToGround], small: [sectionLine, profileOnLine, gradedArea, gradeRoad] },
-      { label: 'Import', tools: [fromMap], small: [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, buildingsFromPointCloud, terrainFromDxf, geoJson, cityJson, orthophoto] },
-      { label: 'Earthworks', tools: [platform, ditch, sculpt('raise', 'Raise', MoveVertical, 'SU'), sculpt('lower', 'Lower', Shovel, 'SL')], small: [platformHole, subregion, sculpt('flatten', 'Flatten', Mountain, 'FN'), sculpt('smooth', 'Smooth', Paintbrush, 'SS'), brush] },
-      { label: 'Landscape', tools: [path, hardscape, retainingWall, plant, plantingZone], small: [corridor, roadFromLinework, hardscapeSlope, portal, tunnel] },
-      { label: 'Drainage', tools: [channel, kerb, alongLine], small: [channelAlong, kerbAlong] },
-      { label: 'Entourage', tools: [entourage], small: [entourageRow, entourageArea, entourageKinds] },
+      { label: 'Terrain', tools: [terrainFromFile, flatTerrain, terrainOutlineTools, parcel], small: [terrainBoundary, splitMergeTerrain, slopeTag, landXmlTools, spot, breaklineFromLinework] },
+      { label: 'Grading', tools: [featureLine, contourAt, dragContour, gradeBetweenEdges, slopeToGround], small: [profileTools, gradedArea, gradeRoad] },
+      { label: 'Import', tools: [fromMap], small: [terrainImportTools, mapDataTools] },
+      { label: 'Earthworks', tools: [platformTools, ditch, sculptTools], small: [subregion] },
+      { label: 'Landscape', tools: [pathTools, hardscapeTools, retainingWall, plantTools], small: [portalTools] },
+      { label: 'Drainage', tools: [channelTools2, kerbTools, alongLine] },
+      { label: 'Entourage', tools: [entourageTools], small: [entourageKinds] },
     ],
   }],
   grips: {

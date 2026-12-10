@@ -25,6 +25,7 @@ import { HallDialog, useHall } from './HallDialog';
 import { hallOf } from './hall';
 import { SectionGlyph, SteelTypesDialog } from './SteelTypesDialog';
 import { kgPerMetre, sectionLabel, type SectionDto } from './sections';
+import { pulldownTool, splitTool } from '../../shell/pulldown';
 
 const STEEL = ['LapinSteelMember', 'IfcBeam', 'IfcColumn'];
 
@@ -164,6 +165,11 @@ function joistGrips(node: NodeDto): Grip[] {
   ];
 }
 
+/** Variants of one element under one button (forum topic 439, docs/plan-ui-consolidation.md T1): each keeps its id and letters. */
+const memberTools: ToolDef = splitTool('steel.memberTools', [member, column, joist]);
+const endTools: ToolDef = pulldownTool('steel.endTools', 'Mitre', mitre.icon, [mitre, fit]);
+const scheduleTools: ToolDef = pulldownTool('steel.scheduleTools', 'Steel members', members.icon, [members, parts]);
+
 const steel: LapinModule = {
   id: 'steel',
   name: 'Steel',
@@ -172,11 +178,11 @@ const steel: LapinModule = {
     id: 'steel', label: 'Steel', order: 34, include: ['groups'],
     groups: [
       { label: 'Halls', tools: [hall] },
-      { label: 'Members', tools: [column, member, joist, convert] },
-      { label: 'Ends', tools: [mitre, fit] },
+      { label: 'Members', tools: [memberTools, convert] },
+      { label: 'Ends', tools: [endTools] },
       { label: 'Nodes', tools: [connections] },
       { label: 'Drawings', tools: [anchorPlan, frameView] },
-      { label: 'Schedules', tools: [members, parts] },
+      { label: 'Schedules', tools: [scheduleTools] },
       { label: 'Types', tools: [types] },
     ],
   }],

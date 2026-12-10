@@ -1010,6 +1010,15 @@ const areaEditTools: ToolDef = pulldownTool('architecture.areaTools', 'Area by o
 const slopeMarkTools: ToolDef = pulldownTool('architecture.slopeMarks', 'Level point', floorSlopePoint.icon, [floorSlopePoint, floorSlopeLine, floorSlopeArrow, floorSlopeRegion]);
 const entranceTools: ToolDef = pulldownTool('architecture.entranceTools', 'Entrance steps', entranceSteps.icon, [entranceSteps, entranceRamp]);
 const stairScheduleTools: ToolDef = pulldownTool('architecture.stairSchedules', 'Under-stair schedule', underStairSchedule.icon, [underStairSchedule, stairPiecesSchedule]);
+// Forum topic 439, tabs step: the balcony's three ways to be drawn, a sweep or reveal drawn or put on the selected walls; the interior's painter, ceilings, skirtings.
+const balconyTools: ToolDef = splitTool('architecture.balconyTools', [balcony, balconyOutline, galleryEdge]);
+const sweepTools: ToolDef = splitTool('architecture.sweepTools', [wallSweep, sweepSelected]);
+const revealTools: ToolDef = splitTool('architecture.revealTools', [wallReveal, revealSelected]);
+const painterTools: ToolDef = splitTool('architecture.painterTools', [finishPainter, paintBrush, paintEyedropper, paintClear]);
+const paintSplitTools: ToolDef = pulldownTool('architecture.paintSplitTools', 'Split by rectangle', splitRect.icon, [splitRect, splitLine]);
+const ceilingTools: ToolDef = splitTool('architecture.ceilingTools', [ceiling, ceilingInRoom]);
+const ceilingFixtureTools: ToolDef = pulldownTool('architecture.ceilingFixtures', 'Light panel', ceilingLight.icon, [ceilingLight, ceilingDiffuser]);
+const skirtingTools: ToolDef = splitTool('architecture.skirtingTools', [skirtingInRoom, skirting]);
 const sunshadeScheduleTools: ToolDef = pulldownTool('architecture.sunshadeSchedules', 'Sunshade schedule', sunshadeSchedule.icon, [sunshadeSchedule, rollerShutterSchedule]);
 
 const architecture: LapinModule = {
@@ -1026,7 +1035,7 @@ const architecture: LapinModule = {
       // Sunshades (report #56): on a window, along a facade; their schedule.
       { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeScheduleTools] },
       // Profiles swept along a wall's face: added (a cornice, a band) or taken out (a reveal), decision 297.
-      { label: 'Sweeps', tools: [wallSweep, wallReveal], small: [sweepSelected, revealSelected, wallSweepSchedule] },
+      { label: 'Sweeps', tools: [sweepTools, revealTools], small: [wallSweepSchedule] },
       { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoofTools, attachBottomTools, editLayers] },
       { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag, escapeCapacities] },
       // Area plans (forum topic 385, decision 1192): areas of a scheme from the walls or drawn, the schemes, a legend.
@@ -1035,7 +1044,7 @@ const architecture: LapinModule = {
       { label: 'Slopes', tools: [floorDrain, floorEdgeSlope], small: [slopeRoom, floorChannel, slopeMarkTools] },
       { label: 'Circulation', tools: [stair, ramp, stairTypes], small: [...(sketchStairs() ? [stairBySketch] : []), entranceTools, underStair, stairScheduleTools] },
       // Balconies (a tester's report, #96): by a wall's face in a style, by outline, a gallery's edge; the configurator, stacking, the schedule.
-      { label: 'Balconies', tools: [balcony, balconyConfigurator], small: [balconyOutline, galleryEdge, stackBalconies, balconySchedule] },
+      { label: 'Balconies', tools: [balconyTools, balconyConfigurator], small: [stackBalconies, balconySchedule] },
     ],
   }, {
     // Finishes, after Architecture: what lines a room (its floor, walls and ceiling by a finish of its own, false ceilings, skirtings). Other modules add their groups by this id.
@@ -1044,9 +1053,9 @@ const architecture: LapinModule = {
     groups: [
       { label: 'Room', tools: [finishRoom], small: [roomFinishes, roomFinishSchedule] },
       // The finish painter (forum topic 83): faces of walls, floors and columns painted, inside and out.
-      { label: 'Painter', tools: [finishPainter], small: [paintBrush, splitRect, splitLine, paintEyedropper, paintClear, finishEdges, surfaceFinishSchedule] },
-      { label: 'Ceiling', tools: [ceiling, ceilingInRoom], small: [ceilingLight, ceilingDiffuser, ceilingTypes] },
-      { label: 'Skirtings', tools: [skirtingInRoom, skirting], small: [skirtingTypes, skirtingSchedule] },
+      { label: 'Painter', tools: [painterTools], small: [paintSplitTools, finishEdges, surfaceFinishSchedule] },
+      { label: 'Ceiling', tools: [ceilingTools], small: [ceilingFixtureTools, ceilingTypes] },
+      { label: 'Skirtings', tools: [skirtingTools], small: [skirtingTypes, skirtingSchedule] },
     ],
   }, {
     // Into Site: gates with their piers on a line (report #57), after the landscape.

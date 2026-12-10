@@ -5,11 +5,13 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: Object.assign(() => null, { getState: () => ({ nodes: new Map() }), setState: () => undefined, subscribe: () => () => undefined }) }));
+const engine = vi.hoisted(() => ({ executeRewriters: new Set(), execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: Object.assign(() => null, { getState: () => ({ nodes: new Map() }), setState: () => undefined, subscribe: () => () => undefined }) }));
 vi.mock('../../engine/session', () => engine);
 const asked = vi.hoisted(() => ({ askInPlace: vi.fn() }));
 vi.mock('../../viewport/inPlaceText/store', async (orig) => ({ ...(await orig<typeof import('../../viewport/inPlaceText/store')>()), askInPlace: asked.askInPlace }));
 
+// The module list first: drafting's pulldowns (shell/pulldown) import it back (forum topic 439).
+import '../../platform/modules';
 import drafting from './index';
 import { leaderNote } from './sheetAnnotations';
 import type { ToolContext, ToolDef } from '../../platform/module';

@@ -20,8 +20,11 @@ describe('the garden module in the app', () => {
     expect(garden.id).toBe('garden');
     const site = garden.tabs!.find((t) => t.id === 'site')!;
     expect(site.groups[0].label).toBe('Garden');
-    expect(site.groups[0].tools.map((t) => t.id)).toEqual(['garden.bed', 'garden.row', 'garden.plot', 'garden.greenhouse']);
-    expect(site.groups[0].tools.map((t) => t.gesture?.kind)).toEqual(['polygon', 'polyline', 'polygon', 'threePoints']);
+    // Bed, row and plot share one split button (forum topic 439).
+    const tools = site.groups[0].tools.flatMap((t) => t.items ?? [t]);
+    expect(site.groups[0].tools.map((t) => t.id)).toEqual(['garden.plantingTools', 'garden.greenhouse']);
+    expect(tools.map((t) => t.id)).toEqual(['garden.bed', 'garden.row', 'garden.plot', 'garden.greenhouse']);
+    expect(tools.map((t) => t.gesture?.kind)).toEqual(['polygon', 'polyline', 'polygon', 'threePoints']);
     expect(site.groups[0].small!.map((t) => t.id)).toEqual(['garden.library', 'garden.greenhouseTypes']);
     expect(garden.propertySections!.map((s) => s.classes)).toEqual([['LapinGardenBed'], ['LapinGreenhouse']]);
     expect(Object.keys(garden.dialogs ?? {})).toEqual(['garden.library', 'garden.greenhouses']);
@@ -29,14 +32,14 @@ describe('the garden module in the app', () => {
     // A tool's click sends one garden.addBed with the crop it sows.
     const sent: [string, Record<string, unknown> | undefined][] = [];
     const execute = async (c: string, a?: Record<string, unknown>) => { sent.push([c, a]); return null; };
-    await site.groups[0].tools[2].complete!({ points: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }] }, { storeyId: 's1', viewId: 'v1', execute });
+    await tools[2].complete!({ points: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }] }, { storeyId: 's1', viewId: 'v1', execute });
     expect(sent).toEqual([['garden.addBed', { storeyId: 's1', kind: 'plot', points: [[0, 0], [4, 0], [4, 3]], crop: 'maize' }]]);
 
     // The Greenhouse tool: three points, one garden.addGreenhouse of the type it draws; the rectangle drawn as the cursor moves.
     sent.length = 0;
-    await site.groups[0].tools[3].complete!({ points: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 0, y: -6 }] }, { storeyId: 's1', viewId: 'v1', execute });
+    await tools[3].complete!({ points: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 0, y: -6 }] }, { storeyId: 's1', viewId: 'v1', execute });
     expect(sent).toEqual([['garden.addGreenhouse', { storeyId: 's1', type: 'tunnel-6', points: [[0, 0], [20, 0], [0, -6]] }]]);
-    const g = site.groups[0].tools[3].gesture as { kind: 'threePoints'; preview?: (p: { x: number; y: number }[], a: { x: number; y: number }) => unknown };
+    const g = tools[3].gesture as { kind: 'threePoints'; preview?: (p: { x: number; y: number }[], a: { x: number; y: number }) => unknown };
     expect(g.preview!([{ x: 0, y: 0 }, { x: 20, y: 0 }], { x: 5, y: -6 })).toHaveLength(5);
     // A greenhouse's grips: its ends and sides; its outline a reference.
     const gh = { id: 'g1', type: 'LapinGreenhouse', name: 'Polytunnel 1', parentId: null, px: 0, py: 0, props: { start: [0, -3], angle: 0, length: 20, width: 6, type: 'tunnel-6' }, editable: true, module: 'garden', storeyId: 's1' };

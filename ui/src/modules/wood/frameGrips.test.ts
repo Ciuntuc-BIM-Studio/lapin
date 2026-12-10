@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+// The module list first: wood's pulldown (shell/pulldown) imports it back (forum topic 439).
+import '../../platform/modules';
 import { frameGrips } from './index';
 import type { NodeDto } from '../../engine/protocol';
 

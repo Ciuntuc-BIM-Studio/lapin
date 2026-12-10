@@ -910,8 +910,8 @@ const studio: LapinModule = {
       { label: 'BIM', tools: [bimifyTool], small: [classLayersTool] },
       {
         label: 'Modify',
-        tools: [pushPull, roundTool('fillet'), roundTool('chamfer'), shell],
-        small: [upTo, splitTool('split'), splitTool('slice'), makeSolid,
+        tools: [pushPull, pulldownTool('studio.more.round', 'Fillet', roundTool('fillet').icon, [roundTool('fillet'), roundTool('chamfer')]), shell],
+        small: [upTo, pulldownTool('studio.more.splitSlice', splitTool('split').label, splitTool('split').icon, [splitTool('split'), splitTool('slice')]), makeSolid,
           pulldownTool('studio.more.arrays', 'Arrays', Grid3x3, [array, polarArray]),
           pulldownTool('studio.more.transform', 'Move, rotate, mirror', Move3d, [move3d, rotate3d, mirror3d])],
       },

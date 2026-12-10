@@ -27,6 +27,7 @@ import { addTemplateAddition } from '../../engine/templates';
 import { useEffect } from 'react';
 import { ghostLines, outlineOf } from './ghost';
 import { activate, findTool, useToolTick } from '../../platform/modules';
+import { pulldownTool, splitTool } from '../../shell/pulldown';
 import { toolForKind, usePlaceKind } from './placeKind';
 // Lapin Extensions: the content packs this module's libraries take (docs/plan-extensions.md).
 import './extensionKind';
@@ -301,6 +302,10 @@ async function placeModel(m: FurnitureModelInfo) {
   if (useUi.getState().tool !== place.id) activate(place);
 }
 
+/** Variants of one thing under one button (forum topic 439, docs/plan-ui-consolidation.md T1); each tool keeps its id and letters. */
+const placeTools: ToolDef = splitTool('furniture.placeTools', [place, chairsAround]);
+const scheduleTools: ToolDef = pulldownTool('furniture.scheduleTools', 'Furniture schedule', byType.icon, [byType, byRoom, kitchenUnits, cutList, ...(hasModule('studio') ? [partList] : [])]);
+
 const furniture: LapinModule = {
   id: 'furniture',
   name: 'Furniture',
@@ -312,10 +317,10 @@ const furniture: LapinModule = {
     // On the Interior tab with the finishes (decision 367).
     id: 'interior', label: 'Interior', order: 25, include: ['groups'], i18nCtx: 'furniture',
     groups: [
-      { label: 'Furniture', tools: [place], small: [chairsAround] },
+      { label: 'Furniture', tools: [placeTools] },
       { label: 'Kitchen', tools: [kitchen] },
       { label: 'Sanitary', tools: [sanitary] },
-      { label: 'Schedules', tools: [byType], small: [byRoom, kitchenUnits, cutList, ...(hasModule('studio') ? [partList] : [])] },
+      { label: 'Schedules', tools: [scheduleTools] },
       { label: 'Types', tools: [types], small: [library] },
     ],
   }],

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+// The module list first: civil and entourage import each other through it (forum topic 439).
+import '../../platform/modules';
 import { kindsToPlace, type ProjectKind } from './entourage';
 
 const picture = (id: string, category: string): ProjectKind => ({ id, name: id, height: 1.7, width: 0.6, category, color: '#ccc' });

@@ -8,6 +8,7 @@ import { areaLoadArgs, lineLoadArgs, pointLoadArgs } from './loads';
 import { openImportTable } from '../core/tables/tables';
 import { currentLoad, LoadOption, useLoadPrefs } from './prefs';
 import { activate } from '../../platform/modules';
+import { pulldownTool, splitTool } from '../../shell/pulldown';
 import type { NodeDto } from '../../engine/protocol';
 import { OccupancySection } from './OccupancySection';
 import { BAR_CLASSES } from './results';
@@ -70,6 +71,10 @@ const likeLoad = (kind: 'area' | 'line' | 'point', tool: ToolDef) => (n: NodeDto
   activate(tool);
 };
 
+/** Forum topic 439, tabs step: the three kinds of load under one button, the two imports under another; each keeps its id and letters. */
+const loadTools: ToolDef = splitTool('analysis.loadTools', [area, line, point]);
+const importTools: ToolDef = pulldownTool('analysis.importTools', 'Import loads…', importLoads.icon, [importLoads, importCases]);
+
 const analysis: LapinModule = {
   id: 'analysis',
   name: 'Structural analysis',
@@ -77,7 +82,7 @@ const analysis: LapinModule = {
   tabs: [{
     // The Structure tab's group.
     id: 'structure', label: 'Structure', order: 30, include: ['groups'],
-    groups: [{ label: 'Loads', tools: [cases, area, line, point, runTool], small: [importLoads, importCases] }],
+    groups: [{ label: 'Loads', tools: [cases, loadTools, runTool], small: [importTools] }],
   }],
   dialogs: { analysisLoads: LoadsDialog, analysisResults: ResultsDialog },
   similar: { IfcStructuralPlanarAction: likeLoad('area', area), IfcStructuralCurveAction: likeLoad('line', line), IfcStructuralPointAction: likeLoad('point', point) },

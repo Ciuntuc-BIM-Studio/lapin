@@ -9,6 +9,7 @@ import { SectionIcon } from '../../icons';
 import type { Grip, GripView, LapinModule, ToolDef, Vec2 } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
 import { axisGrips, pt } from '../../viewport/gripKit';
+import { splitTool } from '../../shell/pulldown';
 import { notify, useUi } from '../../app/store';
 import { execute } from '../../engine/session';
 import { activate } from '../../platform/modules';
@@ -244,6 +245,13 @@ function runGrips(node: NodeDto, view?: GripView): Grip[] {
   return grips.map((g) => ({ ...g, view: viewId }));
 }
 
+/** Variants of one element under one button (forum topic 439, docs/plan-ui-consolidation.md T1): a click presses the tool shown, the arrow lists the others; each keeps its id and letters. */
+const barTools: ToolDef = splitTool('rebar.barTools', [straight, lBar, uBar, polylineBar, tie, userShapeBar]);
+const barInSection: ToolDef = splitTool('rebar.barInSection', [dot, asSection]);
+const freeBarTools: ToolDef = splitTool('rebar.freeBarTools', [freeBar, freeBarFromLine]);
+const setTools: ToolDef = splitTool('rebar.setTools', [setTool, setInRegion]);
+const scheduleTools: ToolDef = splitTool('rebar.scheduleTools', [schedule, bendingSchedule, barShapes]);
+
 export const rebarModule: LapinModule = {
   id: 'rebar',
   name: 'Rebar 2D',
@@ -252,11 +260,11 @@ export const rebarModule: LapinModule = {
     id: 'rebar', label: 'Simple rebar', order: 35, include: ['groups'],
     groups: [
       { label: 'Sections', tools: [sectionHere, sectionAcross, insetView] },
-      { label: 'Bars', tools: [straight, lBar, uBar, stirrup, polylineBar], small: [tie, dot, userShapeBar, alongEdges, asSection, splitBar] },
+      { label: 'Bars', tools: [barTools, stirrup], small: [barInSection, alongEdges, splitBar] },
       { label: 'Distribution', tools: [run] },
-      { label: 'Free bars', tools: [freeBar], small: [freeBarFromLine, barToModel] },
-      { label: 'Sets', tools: [setTool, setInRegion] },
-      { label: 'Schedule', tools: [schedule, bendingSchedule, barShapes, settings, bars3d], small: [exportBvbs] },
+      { label: 'Free bars', tools: [freeBarTools], small: [barToModel] },
+      { label: 'Sets', tools: [setTools] },
+      { label: 'Schedule', tools: [scheduleTools, settings, bars3d], small: [exportBvbs] },
     ],
   }],
   hotbar: [straight, stirrup, run, sectionHere],

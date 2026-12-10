@@ -577,7 +577,7 @@ const mep: LapinModule = {
       {
         label: 'Runs',
         tools: [run, place],
-        small: [connect, disconnect, addPort, addHandle, detour, redraw,
+        small: [pulldownTool('mep.more.connect', 'Connect', connect.icon, [connect, disconnect]), addPort, addHandle, detour, redraw,
           // The fire alarm's loop, and what runs in the street to the building (gas mains, the service connection).
           closeLoop, pulldownTool('mep.more.street', 'Street', Route, [gasMain, gasMainDrawn, serviceConnection])],
       },

@@ -18,6 +18,7 @@ import { FormworkSection, ScaffoldSection } from './Sections';
 import { setSiteWorks, useSiteWorks } from './prefs';
 import { FormworkTypeFields, ScaffoldTypeFields } from './TypeFields';
 import { activate } from '../../platform/modules';
+import { pulldownTool, splitTool } from '../../shell/pulldown';
 import { typeOf } from '../../engine/model';
 import { executeSteps } from '../executeSteps';
 import { rememberedType } from './typeChoice';
@@ -136,6 +137,12 @@ function lineGrips(n: NodeDto): Grip[] {
 
 const lineRefs = (n: NodeDto): RefLine[] => { const pts = fromPairs(n.props.path); return pts.length >= 2 ? [{ points: pts, closed: n.props.closed === true, kind: 'axis' }] : []; };
 
+/** Variants of one element under one button (forum topic 439, docs/plan-ui-consolidation.md T1); each tool keeps its id and letters. */
+const scaffoldTools = splitTool('sitework.scaffoldTools', [scaffold, scaffoldOnWalls]);
+const formworkTools = splitTool('sitework.formworkTools', [formworkOnSelection, formworkOnFace]);
+const formworkPlans = splitTool('sitework.formworkPlans', [formworkPlan('up'), formworkPlan('down')]);
+const siteSchedules = pulldownTool('sitework.schedules', 'Formwork schedule', Table2, [schedule('formwork', 'Formwork schedule'), schedule('scaffold', 'Scaffold schedule')]);
+
 const sitework: LapinModule = {
   id: 'sitework',
   name: 'Site works',
@@ -144,9 +151,9 @@ const sitework: LapinModule = {
     // On the Site tab, after the terrain, the landscape and the gates (decision 367).
     id: 'site', label: 'Site', order: 40, include: ['groups'],
     groups: [
-      { label: 'Scaffolding', tools: [scaffold, scaffoldOnWalls], small: [scaffoldTypes] },
-      { label: 'Formwork', tools: [formworkOnSelection, formworkOnFace], small: [formworkTypes] },
-      { label: 'Drawings', tools: [formworkPlan('up'), schedule('formwork', 'Formwork schedule'), schedule('scaffold', 'Scaffold schedule')], small: [formworkPlan('down')] },
+      { label: 'Scaffolding', tools: [scaffoldTools], small: [scaffoldTypes] },
+      { label: 'Formwork', tools: [formworkTools], small: [formworkTypes] },
+      { label: 'Drawings', tools: [formworkPlans, siteSchedules] },
     ],
   }],
   grips: { LapinScaffold: lineGrips },

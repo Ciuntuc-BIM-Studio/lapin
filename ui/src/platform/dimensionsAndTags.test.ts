@@ -19,7 +19,8 @@ beforeEach(() => {
 describe('one Dimension tool and one Tag tool (S9)', () => {
   it('are on the ribbon; the old kinds are not, but keep their ids', async () => {
     const { findTool, ribbonTabs } = await import('./modules');
-    const shown = new Set(ribbonTabs().flatMap((t) => t.groups.flatMap((g) => [...g.tools, ...(g.small ?? [])].map((x) => x.id))));
+    // A pulldown's or split button's items stand on the ribbon under it (forum topic 439).
+    const shown = new Set(ribbonTabs().flatMap((t) => t.groups.flatMap((g) => [...g.tools, ...(g.small ?? [])].flatMap((x) => [x, ...(x.items ?? [])]).map((x) => x.id))));
     for (const id of ['drafting.dimension', 'cad.tag', 'drafting.roomDimensions', 'drafting.exteriorDimensions', 'level', 'tagOpenings']) expect(shown.has(id), id).toBe(true);
     for (const [id] of OLD) {
       expect(findTool(id), id).not.toBeNull();

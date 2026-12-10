@@ -17,7 +17,7 @@ import { useRenderProfile } from '../../viewport/render3d';
 import { toggleRendering } from '../../viewport/renderMode';
 import { nextVisualStyle, XRAY_NOTICE } from '../../app/visualStyle';
 import { ribbonTabs, similarFor } from '../../platform/modules';
-import { openPulldown, pulldownTool } from '../../shell/pulldown';
+import { openPulldown, pulldownTool, splitTool } from '../../shell/pulldown';
 import { PlaceCatalogDialog, openPlaceCatalog } from '../../shell/PlaceCatalog';
 import { corePlaceSources } from './placeSources';
 import { registerCommand, startCommand } from '../../viewport/cad/session';
@@ -334,9 +334,9 @@ const core: LapinModule = {
         { id: 'manage.viewStyles', label: 'View styles', icon: SlidersHorizontal, run: () => useUi.setState({ dialog: 'viewStyles' }) },
         { id: 'manage.viewFilters', label: 'View filters', icon: Filter, run: () => openVisibility('filters') },
         // The project's 2D profiles: what wall sweeps, reveals and strip footings are swept with (decision 297).
-        { id: 'manage.profiles', label: 'Profiles', icon: ProfileIcon, run: () => useUi.setState({ dialog: 'profiles' }) },
+        pulldownTool('manage.profileTools', 'Profiles', ProfileIcon, [{ id: 'manage.profiles', label: 'Profiles', icon: ProfileIcon, run: () => useUi.setState({ dialog: 'profiles' }) },
         // Cross-section profiles from libraries: Lapin's EN set, the user's tables and IFC files, a firm's folders (docs/plan-profile-libraries.md).
-        { id: 'manage.profileLibraries', label: 'Profile libraries', icon: Library, run: () => useUi.setState({ dialog: 'profileLibraries' }) },
+        { id: 'manage.profileLibraries', label: 'Profile libraries', icon: Library, run: () => useUi.setState({ dialog: 'profileLibraries' }) }]),
       ] },
       { label: 'Files', tools: [
         { id: 'manage.links', label: 'Links', icon: Link2, run: () => useUi.setState({ dialog: 'links' }) },
@@ -418,25 +418,25 @@ const core: LapinModule = {
         // Another view drawn in this one, live, at its own scale (decision 576): for details, as rebar's sections across.
         insetTool,
         // A detail of an area of the view, at a larger scale (forum topic 107): a view of its own, marked here with its number and sheet.
-        calloutTool,
-      ], small: [calloutCircleTool, calloutPolygonTool] },
+        splitTool('view.calloutTools', [calloutTool, calloutCircleTool, calloutPolygonTool]),
+      ] },
       { label: 'Cut', tools: [
-        { id: 'view.sectionBox', label: 'Section box', icon: BoxSelect, shortcut: 'BX', run: toggleSectionBox },
-        { id: 'view.sectionBoxFitSelection', label: 'Section box: fit to selection', icon: BoxSelect, run: fitSectionBoxToSelection },
+        splitTool('view.sectionBoxTools', [{ id: 'view.sectionBox', label: 'Section box', icon: BoxSelect, shortcut: 'BX', run: toggleSectionBox },
+        { id: 'view.sectionBoxFitSelection', label: 'Section box: fit to selection', icon: BoxSelect, run: fitSectionBoxToSelection }]),
         { id: 'view.cutAtPlan', label: 'Cut at plan', icon: Scissors, run: () => void cutAtPlan() },
       ] },
       // Display quality, rendering and the sun stand before Graphics, whose many tools run past the window's edge (window of 1536 px: the render tools were out of reach).
       { label: 'Render', tools: [
         { id: 'view.displayQuality', label: 'Display quality', icon: Gauge, run: () => useUi.setState({ dialog: 'displayQuality' }) },
         // The 3D view rendered by path tracing, and its image saved (docs/plan-render.md, S4): the medium and realistic views.
-        { id: 'view.render', label: 'Render', icon: Aperture, run: () => {
+        splitTool('view.renderTools', [{ id: 'view.render', label: 'Render', icon: Aperture, run: () => {
           if (useRenderProfile.getState().profile === 'drawing' || useRenderProfile.getState().profile === 'diagram') { notify('Rendering needs the medium or realistic view: View → Display quality.'); return; }
           if (useUi.getState().view !== '3d') useUi.setState({ view: '3d' });
           toggleRendering();
         } },
         { id: 'view.renderSettings', label: 'Render settings', icon: Aperture, run: () => useUi.setState({ dialog: 'render' }) },
         { id: 'view.renderMovie', label: 'Panorama and video', icon: Aperture, run: () => useUi.setState({ dialog: 'renderMovie' }) },
-        { id: 'view.renderQueue', label: 'Render queue', icon: Aperture, run: () => useUi.setState({ dialog: 'renderQueue' }) },
+        { id: 'view.renderQueue', label: 'Render queue', icon: Aperture, run: () => useUi.setState({ dialog: 'renderQueue' }) }]),
         // The project's sun on a day and an hour, lighting the 3D view with its shadows (docs/plan-visualisation.md).
         { id: 'view.sun', label: 'Sun and shadows', icon: SunMedium, run: () => useUi.setState({ dialog: 'sun' }) },
       ] },
@@ -492,7 +492,7 @@ const core: LapinModule = {
         { id: 'view.clashMarks', label: 'Clash marks', icon: Cloud, run: () => void toggleClashMarks().then((on) => { if (on == null) notify('Open a plan, section or elevation to mark the clashes in.'); }) },
       ] },
       // Which side the project browser and the properties stand on (decision 427, report #123); kept on this computer.
-      { label: 'Panels', tools: [
+      { label: 'Panels', tools: [pulldownTool('view.panels', 'Browser left, Properties right', PanelsTopLeft, [
         { id: 'view.panels.default', label: 'Browser left, Properties right', icon: PanelsTopLeft, run: () => { setLayout('default'); notify('The project browser stands on the left and the properties on the right.'); } },
         { id: 'view.panels.swapped', label: 'Browser right, Properties left', icon: PanelsTopLeft, run: () => { setLayout('swapped'); notify('The project browser stands on the right and the properties on the left.'); } },
         { id: 'view.panels.bothLeft', label: 'Both panels on the left', icon: PanelsTopLeft, run: () => { setLayout('bothLeft'); notify('The project browser and the properties are stacked on the left; drag the divider between them.'); } },
@@ -500,14 +500,14 @@ const core: LapinModule = {
         // Dragging a header moves a panel (decision 755); these are the keyboard way to float a panel or dock it back.
         { id: 'view.panels.floatBrowser', label: 'Float or dock the project browser', icon: PanelsTopLeft, run: () => toggleFloat('browser', { w: window.innerWidth, h: window.innerHeight }) },
         { id: 'view.panels.floatProps', label: 'Float or dock the properties', icon: PanelsTopLeft, run: () => toggleFloat('props', { w: window.innerWidth, h: window.innerHeight }) },
-      ] },
+      ])] },
       // Selecting and clearing up in 3D (docs/groups.md): a region, and hiding for now, with Revit's keys.
       { label: 'Select', tools: [
         { id: 'view.selectRegion', label: 'Select region', icon: BoxSelect, shortcut: 'SR', run: () => { if (useUi.getState().view !== '3d') useUi.setState({ view: '3d' }); toggleRegion3d(); } },
         // In a plan, section or elevation in front, its own temporary hide and isolate (forum topic 73).
-        { id: 'view.hide', label: 'Hide', icon: EyeOff, shortcut: 'HH', run: hideHere },
+        splitTool('view.hideTools', [{ id: 'view.hide', label: 'Hide', icon: EyeOff, shortcut: 'HH', run: hideHere },
         { id: 'view.isolate', label: 'Isolate', icon: Focus, shortcut: 'HI', run: isolateHere },
-        { id: 'view.unhide', label: 'Show all', icon: Eye, shortcut: 'HR', run: resetHere },
+        { id: 'view.unhide', label: 'Show all', icon: Eye, shortcut: 'HR', run: resetHere }]),
         // Elements by class, type, storey, material or a property, in the view in front or the project (forum topic 73).
         { id: 'view.quickSelect', label: 'Quick select', icon: ListFilter, shortcut: 'QS', run: () => useUi.setState({ dialog: 'quickSelect' }) },
         // One GlobalId or a pasted list: selected and shown, in the view in front or the first view that shows them (issue #160).
@@ -515,9 +515,9 @@ const core: LapinModule = {
       ], small: [
         { id: 'view.graphicsVg', label: 'Graphics (VG)', icon: Layers3, shortcut: 'VG', run: () => useUi.setState({ dialog: 'visibility' }) },
         // The 3D view in front's storeys (report #29): the active storey alone, with those below, or every storey again.
-        { id: 'view.3dActiveStorey', label: 'Active storey only in 3D', icon: Layers, run: () => void setStoreys3d({ mode: 'active' }) },
+        pulldownTool('view.storeys3d', 'Active storey only in 3D', Layers, [{ id: 'view.3dActiveStorey', label: 'Active storey only in 3D', icon: Layers, run: () => void setStoreys3d({ mode: 'active' }) },
         { id: 'view.3dStoreyAndBelow', label: 'Active storey and below in 3D', icon: Layers, run: () => void setStoreys3d({ mode: 'below' }) },
-        { id: 'view.3dAllStoreys', label: 'All storeys in 3D', icon: Layers, run: () => void showAllStoreys3d() },
+        { id: 'view.3dAllStoreys', label: 'All storeys in 3D', icon: Layers, run: () => void showAllStoreys3d() }]),
       ] },
       // The same ids as the app's own commands (app/commands.ts): one entry in the shortcuts, its keys in the tooltip.
       { label: 'Interface', tools: [

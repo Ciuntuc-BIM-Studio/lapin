@@ -9,7 +9,7 @@ const testIds = (html: string) => [...html.matchAll(/data-testid="([^"]+)"/g)].m
 describe('the Place furniture tool\'s kind picker', () => {
   it('has distinct test ids in the bar and in Tool Properties, the bar keeping furniture-kind', () => {
     const furniture = modules.find((m) => m.id === 'furniture')!;
-    const place = furniture.tabs!.flatMap((t) => t.groups.flatMap((g) => g.tools)).find((t): t is ToolDef => (t as ToolDef).id === 'furniture.place')!;
+    const place = furniture.tabs!.flatMap((t) => t.groups.flatMap((g) => g.tools.flatMap((x) => [x, ...(x.items ?? [])]))).find((t): t is ToolDef => (t as ToolDef).id === 'furniture.place')!;
     const Options = place.options!;
     const Properties = place.properties!;
     const bar = testIds(renderToStaticMarkup(<Options />));
