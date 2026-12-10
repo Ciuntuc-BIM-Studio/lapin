@@ -98,11 +98,19 @@ impl Engine {
 }
 
 /// Where the MCP bridge script (scripts/lapin-mcp.mjs, copied into the resources by the product build) is in this installed
-/// app, for Help → Connect an AI agent. Err when it is not there (a development run has no resources folder).
+/// app, for Help → Connect an AI agent. Err when it is not there (a development run has no resources folder: it gets the script of its source folder).
 #[tauri::command]
 fn mcp_script_path(app: AppHandle) -> Result<String, String> {
     let p = app.path().resource_dir().map_err(|e| e.to_string())?.join("resources").join("lapin-mcp.mjs");
     if !p.is_file() {
+        // A development run (pnpm dev:desktop) has no resources folder: the same script from the source folder this was built in.
+        #[cfg(debug_assertions)]
+        {
+            let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("scripts").join("lapin-mcp.mjs");
+            if let Ok(src) = src.canonicalize() {
+                if src.is_file() { return Ok(src.to_string_lossy().into_owned()); }
+            }
+        }
         return Err(format!("The bridge script is not bundled in this run ({}).", p.display()));
     }
     Ok(p.to_string_lossy().into_owned())
