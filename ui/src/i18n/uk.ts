@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "Підлога й торці",
+  "Lean and taper": "Нахил і звуження",
+  "Identity": "Ідентифікація",
+  "Risers and treads": "Підступенки й проступи",
+  "Limits": "Межі",
+  "R face": "Грань П",
+  "L face": "Грань Л",
+  "Underside": "Низ",
+  "More about the layer": "Докладніше про шар",
+  "Nothing matches": "Нічого не підходить",
+  "New…": "Новий…",
+  "Pick a material…": "Вибрати матеріал…",
+  "Save the type to set where its walls go up to.": "Збережіть тип, щоб вибрати, до якої позначки піднімаються його стіни.",
+  "Save the type to choose how its layers finish at doors and windows.": "Збережіть тип, щоб вибрати, як його шари закінчуються біля дверей і вікон.",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Збережіть тип, щоб задати йому дані конструкції (значення U, Rw, вогнестійкість, пароізоляція).",
+  "numbered": "пронумеровані",
+  "labelled": "підписані",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "Відрізняється від свого стилю",
   "Back to the style’s value": "Повернути значення стилю",

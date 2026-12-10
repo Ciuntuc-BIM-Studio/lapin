@@ -12,6 +12,8 @@ Choose **Architecture → Floor** (<kbd>SB</kbd>), then click the corners of its
 
 In **Floor types**, the layers run from the top down. The arrows at the end of a layer's row move it up or down one place (they are buttons, reachable with <kbd>Tab</kbd>), and **Reverse layers** runs the whole build-up the other way, so the top layer goes to the underside; it asks first, because every floor of the type turns over once the type is saved.
 
+With **View → Interface… → Use the new dialog frame** ticked, **Floor types** opens in the dialog frame (see [Interface](interface.md)): the **Layers** tab has the **Kind** group (layered or beam and block, and **In IFC**) and the layers as a stack of rows, as in **Wall types** (the material with its **Pick…** list and hatches, the thickness, **Core**, the arrows and the bin; a chevron opens **Priority**, **Category** and **Note**), with **Total** and **Reverse layers** at its foot, and the **Data** tab the mark, the Structural tick and the parameters. Floor types have no preview in either layout.
+
 ![The layers of a floor type, with the arrows and Reverse layers](shots/floor-types.webp)
 
 In **Floor types**, each layer has a **Priority** (0 to 100) and a **Category**, as a wall type's layers do. A wall layer that goes down into the floor (**Into floors** in **Wall types**) passes the floor's layers of a lower priority and stops on the first as high or higher. Empty, the priority is the material's in **Manage → Cut order**, else 50 for the core and 0 for the other layers. A layer marked **Finish** goes when a view leaves out the floors' finishes.

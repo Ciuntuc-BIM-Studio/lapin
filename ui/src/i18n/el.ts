@@ -1,6 +1,24 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "Δάπεδο και άκρα",
+  "Lean and taper": "Κλίση και στένωση",
+  "Identity": "Ταυτότητα",
+  "Risers and treads": "Ύψη και πατήματα",
+  "Limits": "Όρια",
+  "R face": "Όψη Δ",
+  "L face": "Όψη Α",
+  "Underside": "Κάτω πλευρά",
+  "More about the layer": "Περισσότερα για το στρώμα",
+  "Nothing matches": "Τίποτα δεν ταιριάζει",
+  "New…": "Νέο…",
+  "Pick a material…": "Επιλογή υλικού…",
+  "Save the type to set where its walls go up to.": "Αποθηκεύστε τον τύπο για να επιλέξετε ως πού ανεβαίνουν οι τοίχοι του.",
+  "Save the type to choose how its layers finish at doors and windows.": "Αποθηκεύστε τον τύπο για να επιλέξετε πώς τελειώνουν τα στρώματά του στις πόρτες και τα παράθυρα.",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Αποθηκεύστε τον τύπο για να του δώσετε δεδομένα σύνθεσης (τιμή U, Rw, πυραντίσταση, φράγμα ατμών).",
+  "numbered": "αριθμημένα",
+  "labelled": "επισημασμένα",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "Διαφέρει από το στιλ του",
   "Back to the style’s value": "Επαναφορά στην τιμή του στιλ",

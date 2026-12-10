@@ -11,6 +11,24 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "Grindys ir galai",
+  "Lean and taper": "Posvyris ir siaurėjimas",
+  "Identity": "Tapatybė",
+  "Risers and treads": "Pakopų aukštis ir plotis",
+  "Limits": "Ribos",
+  "R face": "D pusė",
+  "L face": "K pusė",
+  "Underside": "Apatinė pusė",
+  "More about the layer": "Daugiau apie sluoksnį",
+  "Nothing matches": "Niekas netinka",
+  "New…": "Naujas…",
+  "Pick a material…": "Pasirinkti medžiagą…",
+  "Save the type to set where its walls go up to.": "Įrašykite tipą, kad pasirinktumėte, iki kur kyla jo sienos.",
+  "Save the type to choose how its layers finish at doors and windows.": "Įrašykite tipą, kad pasirinktumėte, kaip jo sluoksniai baigiasi prie durų ir langų.",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Įrašykite tipą, kad suteiktumėte jam konstrukcijos duomenis (U vertė, Rw, atsparumas ugniai, garų izoliacija).",
+  "numbered": "sunumeruoti",
+  "labelled": "pažymėti",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "Skiriasi nuo savo stiliaus",
   "Back to the style’s value": "Grįžti prie stiliaus reikšmės",

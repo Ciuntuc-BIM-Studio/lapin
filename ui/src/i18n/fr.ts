@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "Sol et extrémités",
+  "Lean and taper": "Inclinaison et amincissement",
+  "Identity": "Identité",
+  "Risers and treads": "Contremarches et marches",
+  "Limits": "Limites",
+  "R face": "Face D",
+  "L face": "Face G",
+  "Underside": "Dessous",
+  "More about the layer": "Plus sur la couche",
+  "Nothing matches": "Rien ne correspond",
+  "New…": "Nouveau…",
+  "Pick a material…": "Choisir un matériau…",
+  "Save the type to set where its walls go up to.": "Enregistrez le type pour choisir jusqu'où montent ses murs.",
+  "Save the type to choose how its layers finish at doors and windows.": "Enregistrez le type pour choisir comment ses couches finissent aux portes et fenêtres.",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Enregistrez le type pour lui donner des données d'assemblage (valeur U, Rw, tenue au feu, pare-vapeur).",
+  "numbered": "numérotées",
+  "labelled": "étiquetées",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "Diffère de son style",
   "Back to the style’s value": "Revenir à la valeur du style",

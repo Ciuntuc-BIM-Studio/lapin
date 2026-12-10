@@ -1,6 +1,24 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "พื้นและปลายผนัง",
+  "Lean and taper": "ความเอียงและการเรียว",
+  "Identity": "ตัวตน",
+  "Risers and treads": "ลูกตั้งและลูกนอน",
+  "Limits": "ขีดจำกัด",
+  "R face": "ด้านขวา",
+  "L face": "ด้านซ้าย",
+  "Underside": "ด้านล่าง",
+  "More about the layer": "เพิ่มเติมเกี่ยวกับชั้น",
+  "Nothing matches": "ไม่มีรายการที่ตรงกัน",
+  "New…": "ใหม่…",
+  "Pick a material…": "เลือกวัสดุ…",
+  "Save the type to set where its walls go up to.": "บันทึกประเภทเพื่อเลือกว่าผนังขึ้นไปถึงระดับใด.",
+  "Save the type to choose how its layers finish at doors and windows.": "บันทึกประเภทเพื่อเลือกว่าชั้นต่าง ๆ จบที่ประตูและหน้าต่างอย่างไร.",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "บันทึกประเภทเพื่อกำหนดข้อมูลองค์ประกอบ (ค่า U, Rw, การทนไฟ, ชั้นกันไอน้ำ).",
+  "numbered": "มีหมายเลข",
+  "labelled": "มีป้ายกำกับ",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "ต่างจากสไตล์ของมัน",
   "Back to the style’s value": "กลับไปใช้ค่าของสไตล์",

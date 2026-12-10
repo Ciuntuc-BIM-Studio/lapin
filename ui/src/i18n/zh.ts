@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "地面与端部",
+  "Lean and taper": "倾斜与收分",
+  "Identity": "标识",
+  "Risers and treads": "踏步高度与踏面",
+  "Limits": "限值",
+  "R face": "右面",
+  "L face": "左面",
+  "Underside": "底面",
+  "More about the layer": "关于该层的更多内容",
+  "Nothing matches": "没有匹配项",
+  "New…": "新建…",
+  "Pick a material…": "选择材料…",
+  "Save the type to set where its walls go up to.": "保存类型后即可选择其墙体上到何处。",
+  "Save the type to choose how its layers finish at doors and windows.": "保存类型后即可选择其各层在门窗处如何收头。",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "保存类型后即可为其提供构造数据（U 值、Rw、耐火等级、隔汽层）。",
+  "numbered": "已编号",
+  "labelled": "已标注",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "与其样式不同",
   "Back to the style’s value": "恢复为样式的值",

@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "ພື້ນ ແລະ ປາຍຝາ",
+  "Lean and taper": "ຄວາມຄ້ອຍ ແລະ ການຫຼຸດຂະໜາດ",
+  "Identity": "ຕົວຕົນ",
+  "Risers and treads": "ຂັ້ນຕັ້ງ ແລະ ຂັ້ນນອນ",
+  "Limits": "ຂີດຈຳກັດ",
+  "R face": "ດ້ານຂວາ",
+  "L face": "ດ້ານຊ້າຍ",
+  "Underside": "ດ້ານລຸ່ມ",
+  "More about the layer": "ເພີ່ມເຕີມກ່ຽວກັບຊັ້ນ",
+  "Nothing matches": "ບໍ່ມີລາຍການທີ່ກົງກັນ",
+  "New…": "ໃໝ່…",
+  "Pick a material…": "ເລືອກວັດສະດຸ…",
+  "Save the type to set where its walls go up to.": "ບັນທຶກປະເພດເພື່ອເລືອກວ່າຝາຂຶ້ນໄປເຖິງລະດັບໃດ.",
+  "Save the type to choose how its layers finish at doors and windows.": "ບັນທຶກປະເພດເພື່ອເລືອກວ່າຊັ້ນຕ່າງໆ ຈົບທີ່ປະຕູ ແລະ ປ່ອງຢ້ຽມແນວໃດ.",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "ບັນທຶກປະເພດເພື່ອກຳນົດຂໍ້ມູນສ່ວນປະກອບ (ຄ່າ U, Rw, ການທົນໄຟ, ຊັ້ນກັນໄອນ້ຳ).",
+  "numbered": "ມີເລກ",
+  "labelled": "ມີປ້າຍ",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "ແຕກຕ່າງຈາກແບບຂອງມັນ",
   "Back to the style’s value": "ກັບໄປຄ່າຂອງແບບ",

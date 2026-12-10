@@ -14,7 +14,7 @@ import { NO_TAPER, taperValues, TypeTaperFields, type TaperValues } from './Wall
 import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, typeEndOf, type EndShape, type TopWrap } from './EndShapeField';
 import { confirmAction } from '../../shell/prompts';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Layers, PenLine, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Layers, List, PenLine, Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { t } from '../../i18n';
 import { execute, useSession } from '../../engine/session';
@@ -53,6 +53,12 @@ import { typeToEdit } from '../../shell/typeToEdit';
 import { CLOSURE_TIP, ClosureField } from './Closures';
 import { BRIDGE_TIP, LayerBridgeRow } from './LayerBridge';
 import { bridgeJson, bridgeRow, frameStuds, newBridge, type BridgeRow } from './studBridge';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs } from '../../shell/DialogFrame';
+import { useDialogFrames, useFrameState, withTab } from '../../shell/dialogFrameState';
+import { FrameLayerStack } from '../../shell/FrameLayerStack';
+import { addLayer, removeLayer, setCore } from '../../shell/layerStackOps';
+import { MaterialPick } from './MaterialPick';
+import { WALL_TABS, wallSummaries } from './typeFrameTabs';
 
 /** A layer as the editor holds it: lengths in metres; from and to null for the whole height. */
 /** `graphics`: the layer's own graphics in this type (decision 758: its pens by scale), null for its material's. */
@@ -130,6 +136,9 @@ export function WallTypesDialog() {
   const [pensOpen, setPensOpen] = useState<Set<number>>(new Set());
   const restoredFor = useRef<string | null | undefined>(k0 ? k0.editing : undefined);
   const info = useSession((s) => s.info);
+  // The new dialog frame (View → Interface…, off by default): the same editor in the frame's three zones.
+  const frameOn = useDialogFrames((s) => s.newFrame);
+  const [fs, updateFs] = useFrameState('wallTypes');
   // The total and the heights below are written in the project's units: shown again when they change.
   useStandards((s) => s.units);
 
@@ -188,6 +197,24 @@ export function WallTypesDialog() {
   const framing = frameStuds(editing ? model.nodes.get(editing)?.props.wood : undefined);
   const setPart = (i: number, k: number, patch: Partial<Part>) => set(i, { parts: rows[i].parts.map((p, j) => (j === k ? { ...p, ...patch } : p)) });
 
+  const zoneRow = (z: ZoneRow, i: number) => (
+                    <tr key={i}>
+                      <td><input value={z.name} onChange={(e) => setZone(i, { name: e.target.value })} /></td>
+                      <td><select value={z.role} onChange={(e) => setZone(i, { role: e.target.value })}>{ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></td>
+                      <td className="num"><LengthField metres={z.rest ? null : z.height} readOnly={z.rest} min={0} onCommit={(m) => { if (m != null) setZone(i, { height: m }); }} /></td>
+                      <td><input type="radio" name="rest" checked={z.rest} onChange={() => setZone(i, { rest: true })} /></td>
+                      <td><MaterialPicker value={z.material} onChange={(material) => setZone(i, { material })} allowEmpty placeholder="the layer's" /></td>
+                      <td>{z.role === 'masonry'
+                        ? <span className="block-size">{(['length', 'height', 'joint'] as const).map((k) => (
+                          <LengthField key={k} className="layer-height" metres={z.block?.[k]} placeholder={formatLength(DEFAULT_BLOCK[k])} noUnit={k !== 'joint'} min={0}
+                            title={k === 'length' ? 'Block length' : k === 'height' ? 'Block height' : 'Joint'}
+                            onCommit={(m) => { if (m != null) setZone(i, { block: { ...(z.block ?? DEFAULT_BLOCK), [k]: m } }); }} />))}</span>
+                        : <NumberField value={z.rebar} placeholder="100" suffix="kg/m³" min={0} blank onCommit={(n) => setZone(i, { rebar: n })} />}</td>
+                      <td className="row-tools">
+                        <button type="button" className="icon mini" title="Remove" onClick={() => setZones(zones.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
+                      </td>
+                    </tr>
+  );
   const zoneJson = zones.map(fromRow);
   const setZone = (i: number, patch: Partial<ZoneRow>) => setZones(zones.map((z, k) => (k === i ? { ...z, ...patch } : patch.rest ? { ...z, rest: false } : z)));
   const defaultZones = () => {
@@ -208,6 +235,141 @@ export function WallTypesDialog() {
     if (saved) setSweeps(sweepRows(saved.props.sweeps, (id) => materialName({ nodes: useSession.getState().nodes, relations: useSession.getState().relations }, id)));
   };
   const use = (id: string) => { useUi.setState({ wallTypeId: id }); };
+
+  const typeList = (
+    <ul className="type-list">
+      {types.map((t) => (
+        <li key={t.id}>
+          <button type="button" className={`tree-item${editing === t.id ? ' on' : ''}`} onClick={() => setEditing(t.id)}>
+            {t.name}<span className="muted small"> · {relatedOf(model, t.id, 'IfcRelDefinesByType').length} walls{current === t.id ? ' · drawing' : ''}</span>
+          </button>
+        </li>
+      ))}
+      <li><button type="button" className={`tree-item${editing === null ? ' on' : ''}`} onClick={() => setEditing(null)}><Plus size={12} /> New type</button></li>
+      <li><TypeFiles kind="wall" onImported={(names) => { const t = ofClass(useSession.getState(), 'IfcWallType').find((n) => n.name === names[0]); if (t) setEditing(t.id); }} /></li>
+    </ul>
+  );
+  const previewOf = <TypePreview typeClass="IfcWallType" type={{ ...(editing ? { id: editing } : {}), name: name.trim() || 'Preview', layers, zones: zoneJson, lintels, sweeps: sweeps.map(sweepJson) }} highlight={hover} faces />;
+  if (frameOn) {
+    const summaries = wallSummaries({ rows, zones, sweeps, finishedFloor, endShape, wrapTop, lean, taper });
+    // A layer's other fields, under its row when its chevron is open: the same fields as the old table's columns.
+    const layerDetails = (r: Row, i: number) => (
+      <>
+        <label className="field-line"><span className="eyebrow" title="How high the layer goes over the wall's base; empty: the whole height">Layer from</span><LengthField className="layer-height" testId="layer-from" metres={r.from} placeholder="0" readOnly={r.core} noUnit blank min={0} onCommit={(m) => set(i, { from: m })} /></label>
+        <label className="field-line"><span className="eyebrow" title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</span><LengthField className="layer-height" testId="layer-to" metres={r.to} placeholder="wall top" readOnly={r.core} noUnit blank min={0} onCommit={(m) => set(i, { to: m })} /></label>
+        <label className="field-line"><span className="eyebrow" title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher">Priority</span>
+          <NumberField className="layer-priority" testId="layer-priority" value={r.priority} placeholder={String(layerRankHint(model, r.material, r.core))} blank min={0} max={100} integer onCommit={(n) => set(i, { priority: n })} /></label>
+        <label className="field-line"><span className="eyebrow" title={CATEGORY_TIP}>Category</span><LayerCategory value={r.category} onChange={(category) => set(i, { category })} /></label>
+        <div className="field-line"><span className="eyebrow" title={EXTEND_TIP}>Into floors</span><span className="layer-extend">
+          <label title="Down: through the layers of the floor the wall stands on ranked under this one"><input type="checkbox" data-testid="layer-extend-down" checked={r.down} onChange={(e) => set(i, { down: e.target.checked })} />↓</label>
+          <label title="Up: through the lower layers of the floor over the wall ranked under this one"><input type="checkbox" data-testid="layer-extend-up" checked={r.up} onChange={(e) => set(i, { up: e.target.checked })} />↑</label></span></div>
+        <label className="field-line"><span className="eyebrow">Note</span><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></label>
+        {pensOpen.has(i) && (
+          <div className="layer-parts"><span className="eyebrow" title={LAYER_PENS_TIP}>{t('Pens by scale')} · {r.material || '—'}</span>
+            <LayerPens id={`${editing ?? 'new'}:${i}`} graphics={r.graphics} onChange={(graphics) => set(i, { graphics })} /></div>
+        )}
+        {(r.bridge || (framing && r.core)) && <div className="layer-parts"><LayerBridgeRow value={r.bridge} framing={r.core ? framing : null} onChange={(bridge) => set(i, { bridge })} /></div>}
+        {!r.core && r.parts.length > 0 && (
+          <div className="layer-parts" data-i18n-ctx="finish">
+            <span className="muted small">Up its height, from {r.from ? formatLength(r.from) : 'the bottom'}:</span>
+            {r.parts.map((p, k) => (
+              <span key={k} className="layer-part" data-testid="layer-part">
+                <MaterialPicker value={p.material} onChange={(material) => setPart(i, k, { material })} />
+                <MaterialHatchButton material={p.material} from={hatchFrom} />
+                <LengthField className="layer-height" metres={p.height} min={0} title="How high this piece goes" onCommit={(m) => { if (m != null && m > 0) setPart(i, k, { height: m }); }} />
+                <button type="button" className="icon mini" title="Remove the piece" onClick={() => set(i, { parts: r.parts.filter((_, j) => j !== k) })}><X size={11} /></button>
+              </span>
+            ))}
+            <span className="muted small">then {r.material || 'the layer\'s material'} to {r.to ? formatLength(r.to) : 'the top'}</span>
+          </div>
+        )}
+      </>
+    );
+    const layerTools = (r: Row, i: number) => (
+      <>
+        {!r.core && <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
+          onClick={() => set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] })}><Layers size={11} /></button>}
+        <button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
+          onClick={() => setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })}><PenLine size={11} /></button>
+        {!(framing && r.core) && <button type="button" className={`icon mini${r.bridge ? ' on' : ''}`} data-testid="layer-bridge-toggle" title={BRIDGE_TIP} aria-label="Studs through the layer"
+          onClick={() => set(i, { bridge: r.bridge ? null : newBridge() })}><Columns3 size={11} /></button>}
+      </>
+    );
+    const group = (tab: string, id: string, content: React.ReactNode, defaultOpen = false) => {
+      const def = WALL_TABS.find((x) => x.id === tab)?.groups.find((g) => g.id === id);
+      return <FrameGroup key={id} id={`wallTypes.${id}`} title={def?.title ?? id} summary={summaries[id]} defaultCollapsed={defaultOpen ? false : def?.collapsed}>{content}</FrameGroup>;
+    };
+    const frameTabs = [
+      { id: 'layers', label: 'Layers', content: (<>
+        {group('layers', 'layers', (<>
+          <p className="muted small" data-testid="wall-face-note">Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall&apos;s axis.</p>
+          <WallLayersLegend layers={rows} />
+          <FrameLayerStack id="wall" rows={rows} hover={hover} onHover={setHover} faces={['R face', 'L face']}
+            material={(r, i) => <><MaterialPicker value={r.material} onChange={(material) => set(i, { material })} /><MaterialPick value={r.material} onChange={(material) => set(i, { material })} /><MaterialHatchButton material={r.material} from={hatchFrom} /></>}
+            thickness={(r, i) => <LayerThickness model={model} material={r.material} metres={r.thickness} onCommit={(m) => set(i, { thickness: m })} />}
+            onCore={(i) => setRows(setCore(rows, i))} onMove={move} onRemove={(i) => setRows(removeLayer(rows, i))} onAdd={() => setRows(addLayer(rows, layer('Plaster', 0.015)))} onReverse={() => void reverse()}
+            details={layerDetails} tools={layerTools} total={formatLength(total)} />
+        </>))}
+        {group('layers', 'zones', (<>
+          <div className="row"><span className="muted small">bottom to top · they divide the core</span><span className="grow" />
+            {zones.length === 0
+              ? <button type="button" className="btn small" onClick={defaultZones}>First course, masonry, ring beam</button>
+              : <button type="button" className="btn small" onClick={() => setZones([])}>No zones</button>}</div>
+          {zones.length > 0 && (
+            <table className="layer-edit zones">
+              <thead><tr><th>Zone</th><th>Role</th><th>Height</th><th>Rest</th><th>Material</th><th>Block L × H / joint · kg/m³</th><th /></tr></thead>
+              <tbody>{zones.map((z, i) => zoneRow(z, i))}</tbody>
+            </table>
+          )}
+          {zones.length > 0 && <button type="button" className="btn small" onClick={() => setZones([...zones, { key: '', name: 'Zone', role: 'masonry', height: 0.25, rest: false, material: 'Brick', block: null, rebar: null }])}><Plus size={12} />Zone</button>}
+        </>))}
+        {group('layers', 'sweeps', <WallTypeSweeps rows={sweeps} onChange={setSweeps} />)}
+      </>) },
+      { id: 'geometry', label: 'Geometry', content: (<>
+        {group('geometry', 'floor', (<>
+          <FrameRow label="Finished floor above base" title={FLOOR_TIP}><LengthField metres={finishedFloor} min={0} max={1} blank testId="type-finished-floor" title={FLOOR_TIP} onCommit={setFinishedFloor} /></FrameRow>
+          <FrameRow label="Free ends" title={END_TIP}><EndShapeField testId="type-end-shape" value={endShape} onChange={setEndShape} /></FrameRow>
+          <FrameRow label="Wrap at top" title={TOP_TIP}><TopWrapField testId="type-wrap-top" value={wrapTop} onChange={setWrapTop} /></FrameRow>
+        </>))}
+        {group('geometry', 'lean', (<><TypeLeanFields value={lean} onChange={setLean} /><TypeTaperFields value={taper} onChange={setTaper} layers={rows.map((r) => r.material)} /></>))}
+        {group('geometry', 'top', editing ? <WallTypeTop typeId={editing} /> : <p className="muted small">Save the type to set where its walls go up to.</p>)}
+      </>) },
+      { id: 'openings', label: 'Openings', content: (<>
+        {group('openings', 'closure', editing
+          ? <FrameRow label="Openings' closure" title={CLOSURE_TIP}><ClosureField ids={[editing]} testId="type-closure" empty="The reveal as each door or window type says" value={(() => { const v = types.find((t) => t.id === editing)?.props.closureId; return typeof v === 'string' ? v : null; })()} /></FrameRow>
+          : <p className="muted small">Save the type to choose how its layers finish at doors and windows.</p>, true)}
+        {group('openings', 'lintels', <LintelRuleEditor rule={lintels} onChange={(r) => setLintels(r ?? DEFAULT_RULE)} />)}
+      </>) },
+      { id: 'data', label: 'Data', content: (<>
+        {group('data', 'identity', (<><TypeMarkField typeId={editing} /><TypeStructuralField typeId={editing} /></>))}
+        {group('data', 'assembly', editing && nodes.get(editing) ? <FrameRow label="Assembly data"><WallDataButton type={nodes.get(editing)!} /></FrameRow> : <p className="muted small">Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).</p>)}
+        {group('data', 'params', (<>
+          <p className="muted small">every wall of the type has them (IsExternal, FireRating); an instance default is each wall&apos;s own copy</p>
+          {editing && nodes.get(editing) ? <ParamsSection node={nodes.get(editing)!} ids={() => [editing]} isType /> : <DraftParams typeClass="IfcWallType" params={draft} onChange={setDraft} />}
+        </>))}
+      </>) },
+    ];
+    return (
+      <DialogFrame id="wallTypes" title="Wall types" onClose={close}
+        rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => typeList}
+        centre={(<>
+          <div className="dframe-head-fields">
+            <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
+            <TypeListActions id={editing} onDuplicated={setEditing} {...endsOf(types, editing)} />
+          </div>
+          <FrameTabs id="wallTypes" label="Settings" tabs={frameTabs} active={fs.tab} onSelect={(tab) => updateFs((x) => withTab(x, tab))} />
+        </>)}
+        preview={previewOf}
+        footer={(
+          <ActionBar status={error}>
+            {editing && <SaveTypeToLibrary ids={[editing]} />}
+            {editing && <button type="button" className="btn" title="Delete the type (refused while elements use it)" onClick={() => void deleteType(editing).then((ok) => { if (ok) setEditing(null); })}><Trash2 size={14} />Delete type</button>}
+            {editing && <button type="button" className="btn" onClick={() => use(editing)}>Draw with it</button>}
+            <button type="button" className="btn primary" onClick={() => void save()}>{editing ? 'Save type' : 'Create type'}</button>
+          </ActionBar>
+        )} />
+    );
+  }
 
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Wall types">
@@ -332,24 +494,7 @@ export function WallTypesDialog() {
               <table className="layer-edit zones">
                 <thead><tr><th>Zone</th><th>Role</th><th>Height</th><th>Rest</th><th>Material</th><th>Block L × H / joint · kg/m³</th><th /></tr></thead>
                 <tbody>
-                  {zones.map((z, i) => (
-                    <tr key={i}>
-                      <td><input value={z.name} onChange={(e) => setZone(i, { name: e.target.value })} /></td>
-                      <td><select value={z.role} onChange={(e) => setZone(i, { role: e.target.value })}>{ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></td>
-                      <td className="num"><LengthField metres={z.rest ? null : z.height} readOnly={z.rest} min={0} onCommit={(m) => { if (m != null) setZone(i, { height: m }); }} /></td>
-                      <td><input type="radio" name="rest" checked={z.rest} onChange={() => setZone(i, { rest: true })} /></td>
-                      <td><MaterialPicker value={z.material} onChange={(material) => setZone(i, { material })} allowEmpty placeholder="the layer's" /></td>
-                      <td>{z.role === 'masonry'
-                        ? <span className="block-size">{(['length', 'height', 'joint'] as const).map((k) => (
-                          <LengthField key={k} className="layer-height" metres={z.block?.[k]} placeholder={formatLength(DEFAULT_BLOCK[k])} noUnit={k !== 'joint'} min={0}
-                            title={k === 'length' ? 'Block length' : k === 'height' ? 'Block height' : 'Joint'}
-                            onCommit={(m) => { if (m != null) setZone(i, { block: { ...(z.block ?? DEFAULT_BLOCK), [k]: m } }); }} />))}</span>
-                        : <NumberField value={z.rebar} placeholder="100" suffix="kg/m³" min={0} blank onCommit={(n) => setZone(i, { rebar: n })} />}</td>
-                      <td className="row-tools">
-                        <button type="button" className="icon mini" title="Remove" onClick={() => setZones(zones.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
-                      </td>
-                    </tr>
-                  ))}
+                  {zones.map((z, i) => zoneRow(z, i))}
                 </tbody>
               </table>
             )}

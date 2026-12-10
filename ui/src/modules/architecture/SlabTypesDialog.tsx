@@ -2,7 +2,7 @@
 
 import { confirmAction } from '../../shell/prompts';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, List, Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { materialName, ofClass, relatedOf, typeLayers } from '../../engine/model';
@@ -28,6 +28,13 @@ import { TypeParamsBlock, useNewTypeDraft } from '../../shell/TypeParamsBlock';
 import { TypeStructuralField } from '../core/StructuralSection';
 import { typeToEdit } from '../../shell/typeToEdit';
 import { SLAB_KINDS, SLAB_KIND_TIP, slabKindOf } from './slabKind';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs } from '../../shell/DialogFrame';
+import { useDialogFrames, useFrameState, withTab } from '../../shell/dialogFrameState';
+import { FrameLayerStack } from '../../shell/FrameLayerStack';
+import { addLayer, removeLayer, setCore, totalThickness } from '../../shell/layerStackOps';
+import { formatLength } from '../../engine/unitsStore';
+import { MaterialPick } from './MaterialPick';
+import { SLAB_TABS, layersSummary } from './typeFrameTabs';
 
 /** A layer as the editor holds it: the thickness in metres; its priority (null: its material's, else 50 for the core and 0 for the rest) and category (null: its material's). */
 /** `graphics`: the layer's own graphics (decision 758), kept as they are when the type is saved again. */
@@ -56,6 +63,9 @@ export function SlabTypesDialog() {
   // A new type's mark and parameters (issues #146, #147), sent with it by Create type.
   const draft = useNewTypeDraft();
   const restoredFor = useRef<string | null | undefined>(k0 ? k0.editing : undefined);
+  // The new dialog frame (View → Interface…, off by default).
+  const frameOn = useDialogFrames((s) => s.newFrame);
+  const [fs, updateFs] = useFrameState('slabTypes');
   // The editor loads when the picked type changes, not on every diff (which
   // would throw away what is being typed): it reads the model through a ref.
   const modelRef = useRef(model);
@@ -88,6 +98,83 @@ export function SlabTypesDialog() {
       if (r?.id) { draft.reset(); setEditing(r.id); useUi.setState({ slabTypeId: r.id }); }
     }
   };
+
+  const typeList = (
+    <ul className="type-list">
+      {types.map((t) => (
+        <li key={t.id}><button type="button" className={`tree-item${editing === t.id ? ' on' : ''}`} onClick={() => setEditing(t.id)}>{t.name}<span className="muted small"> · {relatedOf(model, t.id, 'IfcRelDefinesByType').length}</span></button></li>
+      ))}
+      <li><button type="button" className={`tree-item${editing === null ? ' on' : ''}`} onClick={() => setEditing(null)}><Plus size={12} /> New type</button></li>
+      <li><TypeFiles kind="floor" onImported={(names) => { const t = ofClass(useSession.getState(), 'IfcSlabType').find((n) => n.name === names[0]); if (t) setEditing(t.id); }} /></li>
+    </ul>
+  );
+  const hatchFrom = { kind: 'slabTypes', snapshot: () => ({ editing, name, rows }) };
+  const kindSelect = (
+    <select value={beamBlock ? 'beamBlock' : 'layered'} data-testid="slab-type-kind" onChange={(e) => setBeamBlock(e.target.value === 'beamBlock' ? (beamBlock ?? BEAM_BLOCK_DEFAULT) : null)}>
+      <option value="layered">Layered</option>
+      <option value="beamBlock">Beam and block</option>
+    </select>
+  );
+  const ifcKindSelect = (
+    <select value={kind} data-testid="slab-type-ifc-kind" onChange={(e) => setKind(e.target.value)}>
+      {SLAB_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+    </select>
+  );
+  if (frameOn) {
+    const layerDetails = (r: Row, i: number) => (
+      <>
+        <label className="field-line"><span className="eyebrow" title={PRIORITY_TIP}>Priority</span>
+          <NumberField className="layer-priority" testId="layer-priority" value={r.priority ?? null} placeholder={String(layerRankHint(model, r.material, r.core))} blank min={0} max={100} integer title={PRIORITY_TIP} onCommit={(n) => set(i, { priority: n })} /></label>
+        <label className="field-line"><span className="eyebrow" title={CATEGORY_TIP}>Category</span><LayerCategory value={r.category ?? null} onChange={(category) => set(i, { category })} /></label>
+        <label className="field-line"><span className="eyebrow">Note</span><Cell className="layer-note" testId="layer-note" value={r.note ?? ''} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></label>
+      </>
+    );
+    const group = (tab: string, id: string, content: React.ReactNode, summary?: string[]) => {
+      const def = SLAB_TABS.find((x) => x.id === tab)?.groups.find((g) => g.id === id);
+      return <FrameGroup key={id} id={`slabTypes.${id}`} title={def?.title ?? id} summary={summary} defaultCollapsed={def?.collapsed}>{content}</FrameGroup>;
+    };
+    const frameTabs = [
+      { id: 'layers', label: 'Layers', content: (<>
+        {group('layers', 'kind', (<>
+          <FrameRow label="Kind">{kindSelect}</FrameRow>
+          <FrameRow label="In IFC" title={SLAB_KIND_TIP}>{ifcKindSelect}</FrameRow>
+          {beamBlock && <BeamBlockFields spec={beamBlock} onChange={setBeamBlock} onImported={(names) => { const n = ofClass(useSession.getState(), 'IfcSlabType').find((x) => x.name === names[0]); if (n) setEditing(n.id); }} />}
+        </>), [beamBlock ? 'Beam and block' : 'Layered', SLAB_KINDS.find((k) => k.value === kind)?.label ?? kind])}
+        {group('layers', 'layers', (<>
+          <p className="muted small">Layers from the top down.</p>
+          {beamBlock && <p className="muted small">The core is the beam-and-block structure: it is as deep as the block and the topping.</p>}
+          <FrameLayerStack id="slab" rows={shown} faces={['Top', 'Underside']}
+            material={(r, i) => <><MaterialPicker value={r.material} onChange={(material) => set(i, { material })} /><MaterialPick value={r.material} onChange={(material) => set(i, { material })} /><MaterialHatchButton material={r.material} from={hatchFrom} /></>}
+            thickness={(r, i) => <LayerThickness model={model} material={r.material} metres={r.thickness} onCommit={(m) => set(i, { thickness: m })} />}
+            onCore={(i) => setRows(setCore(rows, i))} onMove={move} onRemove={(i) => setRows(removeLayer(rows, i))} onAdd={() => setRows(addLayer(rows, { material: 'Insulation', thickness: 0.05, core: false }))} onReverse={() => void reverse()}
+            details={layerDetails} total={formatLength(totalThickness(shown))} />
+        </>), layersSummary(shown))}
+      </>) },
+      { id: 'data', label: 'Data', content: (<>
+        {group('data', 'identity', (<><TypeMarkField typeId={editing} draft={draft} /><TypeStructuralField typeId={editing} /></>))}
+        {group('data', 'params', <TypeParamsBlock typeClass="IfcSlabType" typeId={editing} draft={draft} />)}
+      </>) },
+    ];
+    return (
+      <DialogFrame id="slabTypes" title="Floor types" onClose={() => useUi.setState({ dialog: null })}
+        rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => typeList}
+        centre={(<>
+          <div className="dframe-head-fields">
+            <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
+            <TypeListActions id={editing} onDuplicated={setEditing} {...endsOf(types, editing)} />
+          </div>
+          <FrameTabs id="slabTypes" label="Settings" tabs={frameTabs} active={fs.tab} onSelect={(tab) => updateFs((x) => withTab(x, tab))} />
+        </>)}
+        footer={(
+          <ActionBar status={error}>
+            {editing && <SaveTypeToLibrary ids={[editing]} />}
+            {editing && <button type="button" className="btn" title="Delete the type (refused while elements use it)" onClick={() => void deleteType(editing).then((ok) => { if (ok) setEditing(null); })}><Trash2 size={14} />Delete type</button>}
+            {editing && <button type="button" className="btn" onClick={() => useUi.setState({ slabTypeId: editing })}>Draw with it</button>}
+            <button type="button" className="btn primary" onClick={() => void save()}>{editing ? 'Save type' : 'Create type'}</button>
+          </ActionBar>
+        )} />
+    );
+  }
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Floor types">
       <div className="dialog wide">

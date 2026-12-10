@@ -1,6 +1,24 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "Golv och ändar",
+  "Lean and taper": "Lutning och avsmalning",
+  "Identity": "Identitet",
+  "Risers and treads": "Stigningar och steg",
+  "Limits": "Gränser",
+  "R face": "Sida H",
+  "L face": "Sida V",
+  "Underside": "Undersida",
+  "More about the layer": "Mer om skiktet",
+  "Nothing matches": "Inget passar",
+  "New…": "Ny…",
+  "Pick a material…": "Välj ett material…",
+  "Save the type to set where its walls go up to.": "Spara typen för att välja hur högt dess väggar går.",
+  "Save the type to choose how its layers finish at doors and windows.": "Spara typen för att välja hur dess skikt slutar vid dörrar och fönster.",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Spara typen för att ge den uppbyggnadsdata (U-värde, Rw, brandklass, ångspärr).",
+  "numbered": "numrerade",
+  "labelled": "märkta",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "Avviker från sin stil",
   "Back to the style’s value": "Tillbaka till stilens värde",

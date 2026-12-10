@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "Gulv og ender",
+  "Lean and taper": "Hældning og tilspidsning",
+  "Identity": "Identitet",
+  "Risers and treads": "Stigehøjder og trin",
+  "Limits": "Grænser",
+  "R face": "Side H",
+  "L face": "Side V",
+  "Underside": "Underside",
+  "More about the layer": "Mere om laget",
+  "Nothing matches": "Intet passer",
+  "New…": "Ny…",
+  "Pick a material…": "Vælg et materiale…",
+  "Save the type to set where its walls go up to.": "Gem typen for at vælge, hvor dens vægge går op til.",
+  "Save the type to choose how its layers finish at doors and windows.": "Gem typen for at vælge, hvordan dens lag slutter ved døre og vinduer.",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Gem typen for at give den opbygningsdata (U-værdi, Rw, brandmodstand, dampspærre).",
+  "numbered": "nummereret",
+  "labelled": "mærket",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "Afviger fra sin stil",
   "Back to the style’s value": "Tilbage til stilens værdi",

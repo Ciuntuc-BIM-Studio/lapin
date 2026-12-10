@@ -102,8 +102,8 @@ export interface RowAction { onClick: () => void; title?: string; disabled?: boo
  * One option: its label, its control, and a fixed column of two buttons (Pick, Edit) that is there on every row so the
  * controls line up; a value that differs from its style carries the dot and the reset button.
  */
-export function FrameRow({ label, children, pick, edit, differs, onReset, title, testId }: {
-  label: ReactNode; children: ReactNode; pick?: RowAction; edit?: RowAction; differs?: boolean; onReset?: () => void; title?: string; testId?: string;
+export function FrameRow({ label, children, pick, pickNode, edit, editNode, differs, onReset, title, testId }: {
+  label: ReactNode; children: ReactNode; pick?: RowAction; /** A Pick of its own (a `PickButton` and its popover) in place of `pick`. */ pickNode?: ReactNode; edit?: RowAction; /** An Edit of its own (a swatch that opens its editor) in place of `edit`. */ editNode?: ReactNode; differs?: boolean; onReset?: () => void; title?: string; testId?: string;
 }) {
   const id = useId();
   return (
@@ -115,8 +115,8 @@ export function FrameRow({ label, children, pick, edit, differs, onReset, title,
       <span className="dframe-control">{children}</span>
       <span className="dframe-actions">
         {differs && onReset ? <button type="button" className="icon mini dframe-reset" title={RESET} aria-label={RESET} onClick={onReset}><RotateCcw size={11} /></button> : <span className="dframe-slot" />}
-        {pick ? <button type="button" className="icon mini" data-action={pick.action ?? 'pick'} title={pick.title ?? 'Pick…'} aria-label={pick.title ?? 'Pick…'} disabled={pick.disabled} onClick={pick.onClick}><Search size={11} /></button> : <span className="dframe-slot" />}
-        {edit ? <button type="button" className="icon mini" data-action={edit.action ?? 'edit'} title={edit.title ?? 'Edit…'} aria-label={edit.title ?? 'Edit…'} disabled={edit.disabled} onClick={edit.onClick}><Pencil size={11} /></button> : <span className="dframe-slot" />}
+        {pickNode ?? (pick ? <button type="button" className="icon mini" data-action={pick.action ?? 'pick'} title={pick.title ?? 'Pick…'} aria-label={pick.title ?? 'Pick…'} disabled={pick.disabled} onClick={pick.onClick}><Search size={11} /></button> : <span className="dframe-slot" />)}
+        {editNode ?? (edit ? <button type="button" className="icon mini" data-action={edit.action ?? 'edit'} title={edit.title ?? 'Edit…'} aria-label={edit.title ?? 'Edit…'} disabled={edit.disabled} onClick={edit.onClick}><Pencil size={11} /></button> : <span className="dframe-slot" />)}
       </span>
     </div>
   );

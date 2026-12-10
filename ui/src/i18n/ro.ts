@@ -1,6 +1,24 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The layer-stack, picker and the wall, floor and stair type dialogs in the dialog frame (T2, second stage).
+  "Floor and ends": "Podea și capete",
+  "Lean and taper": "Înclinare și îngustare",
+  "Identity": "Identitate",
+  "Risers and treads": "Contratrepte și trepte",
+  "Limits": "Limite",
+  "R face": "Fața D",
+  "L face": "Fața S",
+  "Underside": "Dedesubt",
+  "More about the layer": "Mai mult despre strat",
+  "Nothing matches": "Nimic nu se potrivește",
+  "New…": "Nou…",
+  "Pick a material…": "Alege un material…",
+  "Save the type to set where its walls go up to.": "Salvează tipul ca să alegi unde urcă pereții lui.",
+  "Save the type to choose how its layers finish at doors and windows.": "Salvează tipul ca să alegi cum se termină straturile lui la uși și ferestre.",
+  "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Salvează tipul ca să-i dai date de ansamblu (valoarea U, Rw, rezistența la foc, bariera de vapori).",
+  "numbered": "numerotate",
+  "labelled": "etichetate",
   // The dialog frame and its first dialog (T2 of docs/plan-ui-consolidation.md).
   "Differs from its style": "Diferă de stilul său",
   "Back to the style’s value": "Înapoi la valoarea stilului",
