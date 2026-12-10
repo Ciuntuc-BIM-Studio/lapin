@@ -41,6 +41,8 @@ deploy/feedback/.env
 deploy/feedback/feedback-screenshots/
 # The store (deploy/store): which server, local only.
 deploy/store/.env
+# The usage counter's secret salt lives on the server only (deploy/web/usage/README.md).
+deploy/web/usage/njs/salt.txt
 # Masterclass waitlist env & local test data
 deploy/masterclass/.env
 deploy/masterclass/admin-access.md

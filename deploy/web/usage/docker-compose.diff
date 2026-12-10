@@ -1,0 +1,22 @@
+The change to /opt/lapin/docker-compose.yml (the lapin-web service only), applied by hand (README.md, step 4):
+
+--- docker-compose.yml.bak-YYYYMMDD-usage
++++ docker-compose.yml
+@@ services:
+   web:
+     image: nginx:1.27-alpine
+     container_name: lapin-web
+     restart: unless-stopped
+     ports:
+       - "127.0.0.1:3461:80"
+     volumes:
+       - ./www:/usr/share/nginx/html:ro
+       # The folder, not single files: rsync replaces a file, and a file mount keeps the old one.
+       - ./nginx:/etc/nginx/conf.d:ro
++      # The usage counter (lapin-pro deploy/web/usage, decision 2580): the image's nginx.conf plus the njs module and
++      # the counter's memory. A single file: after replacing it, recreate the container (a reload keeps the old one).
++      - ./nginx-main.conf:/etc/nginx/nginx.conf:ro
+       # lapinbim.com (lapinbim-site/deploy): the site, and the desktop builds it links to (the same folder
+       # ciuntucbimstudio.ro/downloads/ serves, read only here).
+       - /opt/lapinbim-site/www:/usr/share/nginx/lapinbim:ro
+       - /opt/ciuntucbimstudio-site/downloads:/usr/share/nginx/downloads:ro
