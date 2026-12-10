@@ -9,7 +9,7 @@
  * It finds the engine as lapinbim does (docs/python.md, How a program finds
  * Lapin): LAPIN_PORT, else the host files the engines write
  * (<user-dir>/hosts/host-<pid>.json, <user-dir>/host.json), else the ports
- * 14912-15011 and 47810 probed, each confirmed by its /health ("engine":
+ * 14912-15011 and 47810-47819 probed, each confirmed by its /health ("engine":
  * "lapin"). Several open: LAPIN_PROJECT or LAPIN_PRODUCT says which. No
  * dependencies (Node 22).
  *
@@ -26,7 +26,7 @@ const VERSION = '0.1.0';
 const processAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 
 /** The first port of an engine without one of its own (L A P I N), how many it tries, and pnpm dev's. */
-const FIRST_PORT = 14912, PORT_COUNT = 100, DEV_PORT = 47810;
+const FIRST_PORT = 14912, PORT_COUNT = 100, DEV_PORT = 47810, DEV_COUNT = 10;
 
 /** The live engines' host files (each engine's, then host.json), one per port; a file whose process is gone is skipped. */
 function hostFiles(dirs) {
@@ -71,7 +71,8 @@ async function findEngines() {
   ].filter(Boolean);
   const ports = hostFiles(dirs).map((h) => h.port);
   if (!named) for (let p = FIRST_PORT; p < FIRST_PORT + PORT_COUNT; p++) if (!ports.includes(p)) ports.push(p);
-  if (!named && !ports.includes(DEV_PORT)) ports.push(DEV_PORT);
+  // pnpm dev takes 47810; a second dev run (the Tauri window beside the browser's) takes the next free one.
+  if (!named) for (let p = DEV_PORT; p < DEV_PORT + DEV_COUNT; p++) if (!ports.includes(p)) ports.push(p);
   return (await Promise.all(ports.map((p) => identify(p)))).filter(Boolean).sort((a, b) => a.port - b.port);
 }
 

@@ -18,7 +18,7 @@ The installed desktop app carries a copy of this script (`resources/lapin-mcp.mj
 
 ## Finding the engine
 
-The bridge finds the engine as `lapinbim` does (docs/python.md, How a program finds Lapin): `LAPIN_PORT`, else the host files the engines write while they run (`<user-dir>/hosts/host-<pid>.json` and `<user-dir>/host.json`; stale ones skipped), else the ports 14912–15011 and 47810 probed, each confirmed by its `/health` answering `"engine": "lapin"`. The desktop app's engine is on 14912, a second one on 14913, and so on; `pnpm dev`'s on 47810. The user folder is:
+The bridge finds the engine as `lapinbim` does (docs/python.md, How a program finds Lapin): `LAPIN_PORT`, else the host files the engines write while they run (`<user-dir>/hosts/host-<pid>.json` and `<user-dir>/host.json`; stale ones skipped), else the ports 14912–15011 and 47810–47819 probed (a second dev run takes the next free one), each confirmed by its `/health` answering `"engine": "lapin"`. The desktop app's engine is on 14912, a second one on 14913, and so on; `pnpm dev`'s on 47810. The user folder is:
 - `~/Library/Application Support/ro.ciuntucbimstudio.lapin` for the desktop app on macOS (`~/.local/share/Lapin` on Linux, `%LOCALAPPDATA%\Lapin` on Windows);
 - the repo's `.artifacts/user` under `pnpm dev`.
 
