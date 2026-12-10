@@ -74,12 +74,19 @@ export function copyShown(whole: RenderItem, meshes: ReadonlyMap<string, SharedM
 }
 const byItem = new WeakMap<RenderItem, Shown>();
 
-/** The parts a copy's item (from copyShown) draws: its mesh's, without those its layers mode leaves out; and its placement. */
-export function copyOf(item: RenderItem): { parts: RenderPart[]; matrix: ArrayLike<number>; mesh: SharedMesh } | null {
+/**
+ * The parts a copy's item (from copyShown) draws: its mesh's, without those its layers mode leaves out, with the edges the seams
+ * left it where a neighbour trims them (`RenderInstance.edges`, decision 2431; those arrays in `ownEdges`: its own, not shared, so
+ * its faces stay instanced and only those lines are merged as its own); and its placement.
+ */
+export function copyOf(item: RenderItem): { parts: RenderPart[]; matrix: ArrayLike<number>; mesh: SharedMesh; ownEdges: ReadonlySet<Float32Array> } | null {
   const s = byItem.get(item);
   if (!s || !item.instance) return null;
-  const parts = s.mode === 'all' ? s.mesh.parts : s.mesh.parts.filter((p) => !p.hiddenBy?.includes(s.mode as 'noFinishes' | 'core' | 'coreLoadBearing'));
-  return { parts, matrix: item.instance.matrix, mesh: s.mesh };
+  const trimmed = item.instance.edges;
+  const ownEdges = new Set<Float32Array>();
+  const all = trimmed?.length ? s.mesh.parts.map((p, i) => { const e = trimmed[i]; if (!e) return p; ownEdges.add(e); return { ...p, edges: e }; }) : s.mesh.parts;
+  const parts = s.mode === 'all' ? all : all.filter((p) => !p.hiddenBy?.includes(s.mode as 'noFinishes' | 'core' | 'coreLoadBearing'));
+  return { parts, matrix: item.instance.matrix, mesh: s.mesh, ownEdges };
 }
 
 /** A copy's group placed by its matrix (position, turn, scale: Move3D carries it by its position, as any element). */

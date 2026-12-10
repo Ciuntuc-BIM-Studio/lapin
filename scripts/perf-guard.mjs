@@ -7,7 +7,8 @@
 //   - per display (Drawing, Diagram, Medium, Realistic; Edges): the draw calls and the main thread's time of a turning frame, the
 //     triangles drawn, and the share of the elements with something to draw that draw alone instead of from the merged batches
 //     (MergedLayer.stats.why: a new kind of element that cannot be merged shows here at once, with its reason), and the elements
-//     drawn as instances of a shared mesh (decision 2408: the tower's furniture), at least `instancedMin` of them;
+//     drawn as instances of a shared mesh (decision 2408: the tower's furniture), at least `instancedMin` of them, and of each class
+//     in `instancedByClass` at least so many (decision 2433: its doors and windows);
 //   - the bytes the engine sends the page to open the project (`wireMB`: a body sent per piece instead of once per type shows);
 //   - the engine: the time to open the project, its heap after opening, the most a build reads of its own (a search over every
 //     element per element shows as a build reading thousands of keys, and as an open that grows with the square of the model).
@@ -108,6 +109,8 @@ for (const r of view?.displays ?? []) {
   const why = r.unmerged ? Object.entries(r.unmerged.why).filter(([k]) => k !== 'empty' && k !== 'hidden').map(([k, n]) => `${k} ${n}`).join(', ') : '';
   check(`${r.display}: drawn alone (share)`, share, b.aloneShare, why ? ` (${why})` : '');
   if (b.instancedMin) atLeast(`${r.display}: drawn as instances`, r.unmerged?.instanced ?? 0, b.instancedMin);
+  // Per class (decision 2433): the doors and windows drawn as copies of their bodies, so a kind falling back shows by its name.
+  for (const [cls, floor] of Object.entries(b.instancedByClass ?? {})) atLeast(`${r.display}: ${cls} as instances`, r.unmerged?.instancedBy?.[cls] ?? 0, floor);
 }
 console.log('\nscale guard (scripts/perf-budgets.json)');
 for (const r of rows) console.log(`${r.ok ? '✓' : '✗'} ${r.what.padEnd(36)} ${String(r.value).padStart(10)} ${r.floor ? '≥' : '≤'} ${String(Math.round(r.limit * 1000) / 1000).padEnd(10)}${r.unit}`);

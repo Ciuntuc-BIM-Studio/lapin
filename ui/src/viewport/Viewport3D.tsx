@@ -311,7 +311,8 @@ function meshOf(item: RenderItem): THREE.Group {
   const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, sg?: THREE.BufferGeometry | null) => {
     addSurface(into, item.nodeId, positions, normals, indices, color, material, grain, !!copy);
     if (edges.length) {
-      let e = copy ? sharedGeometry(edges, 'edges', () => edgesOf(edges)) : edgeGeometries.get(edges);
+      // A copy's edges are its mesh's, shared; those the seams trimmed (decision 2431) its own, freed with it.
+      let e = copy && !copy.ownEdges.has(edges) ? sharedGeometry(edges, 'edges', () => edgesOf(edges)) : edgeGeometries.get(edges);
       if (!e) { e = edgesOf(edges); edgeGeometries.set(edges, e); }
       const lines = new THREE.LineSegments(e, EDGES);
       // An element's edges pick nothing (no element of their own: pickAt drops what they meet), yet every click and hover tested
@@ -1319,7 +1320,7 @@ export function Viewport3D() {
     merged.current = mergedLayer;
     // Help → About and the reports: what the view merges, what it draws alone and why, a frame's time (decision 2344).
     let frameAvg = 0;
-    setViewport3dStats(() => { const ms = mergedLayer.stats; return { merged: ms.merged, alone: ms.alone, why: { ...ms.why }, batches: ms.batches, instanced: ms.instanced, instBatches: ms.instBatches, frameMs: frameAvg }; });
+    setViewport3dStats(() => { const ms = mergedLayer.stats; return { merged: ms.merged, alone: ms.alone, why: { ...ms.why }, batches: ms.batches, instanced: ms.instanced, instBatches: ms.instBatches, copies: ms.copies, copiesFew: ms.copiesFew, frameMs: frameAvg }; });
     const veg = new VegetationLayer();
     veg.group.visible = false;
     s.add(veg.group);

@@ -1464,9 +1464,10 @@ public sealed partial class Session
 
     /// <summary>
     /// A copy of a shared body drawn as an element (decision 2406), as its seams leave it: the copy itself while no neighbour's face
-    /// takes one of its edges away (the edges with the neighbours' planes are the edges without them), else an item with its own
-    /// parts tessellated where it stands, trimmed as any element's (<see cref="Emitted"/>), so a run of pieces of one material shows
-    /// no joint between them, as before.
+    /// takes one of its edges away (the edges with the neighbours' planes are the edges without them), else the copy with the edges of
+    /// the parts a neighbour trims (<see cref="RenderInstance.Edges"/>, in its own frame), trimmed as any element's are
+    /// (<see cref="Trimmed"/>), so a run of pieces or windows of one material, or a reveal going on into its wall's render, shows no
+    /// joint where none showed (decision 2431: its faces stay the shared mesh's; before, such a copy was sent with parts of its own).
     /// </summary>
     RenderItem SeamedCopy(string id, RenderItem item, ElementGeometry g, (Vec3 Min, Vec3 Max) box, Dictionary<string, string?> keys, BoxGrid grid)
     {
@@ -1475,9 +1476,11 @@ public sealed partial class Session
         foreach (var (nid, _) in grid.Near([box]))
             if (nid != id && _built.TryGetValue(nid, out var nb) && nb.Geometry != null && Seamed(_store.Get(nid))) near.Add((nb, _store.Get(nid)?.Class ?? nb.Item?.Type ?? ""));
         if (near.Count == 0) return item;
-        var trims = false;
-        foreach (var part in g.Parts)
+        if (item.Instance is not { } inst || !_meshes.TryGetValue(inst.Mesh, out var shared) || shared.Mesh.Parts.Count != g.Parts.Count) return item;
+        float[]?[]? edges = null;
+        for (var i = 0; i < g.Parts.Count; i++)
         {
+            var part = g.Parts[i];
             if (part.Mesh != null || part.FaceCount > SeamedUpTo) continue;
             var key = Views.SeamKeyOf(_store, part.Material, cls, keys);
             if (key == null || part.Bounds() is not { } pbox) continue;
@@ -1485,17 +1488,27 @@ public sealed partial class Session
             foreach (var (nb, ncls) in near)
                 foreach (var q in nb.Geometry!.Parts)
                     if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.AddRange(SeamPlanes(q.Solid));
-            if (onward.Count > 0 && Seams.Edges(part.Solid, onward).Count != Seams.Edges(part.Solid, []).Count) { trims = true; break; }
+            if (onward.Count == 0) continue;
+            var kept = Seams.Edges(part.Solid, onward);
+            if (kept.Count == Seams.Edges(part.Solid, []).Count) continue;
+            // Its edges as the seams leave them, in the copy's own frame: the placement's inverse (a turn and a move) applied to each point.
+            (edges ??= new float[]?[g.Parts.Count])[i] = Unplaced(Seams.Flat(kept), inst.Matrix);
         }
-        if (!trims || _store.Get(id) is not { } e) return item;
-        var bands = new Dictionary<string, IReadOnlyList<LayerBand>?>();
-        var parts = g.Parts.Select(p =>
+        return edges == null ? item : item with { Instance = inst with { Edges = edges } };
+    }
+
+    /// <summary>World points (x y z …) taken into a copy's own frame: <paramref name="m"/> a turn and a move (12 numbers, decision 2406), so its inverse is its transpose.</summary>
+    static float[] Unplaced(float[] world, float[] m)
+    {
+        var o = new float[world.Length];
+        for (var i = 0; i + 2 < world.Length; i += 3)
         {
-            var m = p.Tessellate();
-            return new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(_store, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class));
-        }).ToList();
-        // Trimmed as any element is: the same work as before, on the item it would have been.
-        return Trimmed(id, item with { Parts = parts, Instance = null }, _built[id], keys, grid);
+            double x = world[i] - (double)m[9], y = world[i + 1] - (double)m[10], z = world[i + 2] - (double)m[11];
+            o[i] = (float)(m[0] * x + m[1] * y + m[2] * z);
+            o[i + 1] = (float)(m[3] * x + m[4] * y + m[5] * z);
+            o[i + 2] = (float)(m[6] * x + m[7] * y + m[8] * z);
+        }
+        return o;
     }
 
     void Forget(string id)

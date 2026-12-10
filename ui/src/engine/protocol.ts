@@ -88,7 +88,14 @@ export interface RenderItem {
  * merged drawing instancing the copies (decision 2407: furniture of one type); otherwise the instance layer draws it
  * (instancing.ts: an IFC file's shared shapes, a placed Studio part).
  */
-export interface RenderInstance { mesh: string; matrix: Float32Array; element?: boolean | null }
+export interface RenderInstance {
+  mesh: string; matrix: Float32Array; element?: boolean | null;
+  /**
+   * A copy's edges where a neighbour trims them (the seams, decision 2431: windows side by side, a reveal going on into its wall's
+   * render), per part of the mesh, in the mesh's own coordinates; null (or a null entry): the mesh part's own edges.
+   */
+  edges?: (Float32Array | null)[] | null;
+}
 
 /** A mesh many elements are drawn with, in its own coordinates; `box`: min x y z, max x y z. */
 export interface SharedMesh { id: string; parts: RenderPart[]; box: Float32Array }

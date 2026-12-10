@@ -70,6 +70,9 @@ export interface View3dStats {
   /** Of the merged, those drawn as instances of a shape many share (decision 2407), and the instance batches among the batches. */
   instanced?: number;
   instBatches?: number;
+  /** Of the merged, the copies of a shared mesh (furniture, doors, windows: decisions 2407, 2432), and those merged per chunk (too few share their mesh). */
+  copies?: number;
+  copiesFew?: number;
   /** The main thread's time for the last frames drawn (ms, their mean). */
   frameMs: number;
 }
@@ -217,7 +220,8 @@ export function diagnosticsText(d: Diagnostics): string {
   const v = d.view3d;
   if (v) {
     const why = Object.entries(v.why).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${M(n)}`).join(', ');
-    const inst = v.instanced ? ` (${M(v.instanced)} as instances, ${M(v.instBatches ?? 0)} instance batches)` : '';
+    const few = v.copiesFew ? `, ${M(v.copiesFew)} copies too few to instance` : '';
+    const inst = v.instanced || v.copiesFew ? ` (${M(v.instanced ?? 0)} as instances, ${M(v.instBatches ?? 0)} instance batches${few})` : '';
     add('3D view', `${M(v.merged)} merged${inst}, ${M(v.alone)} alone${why ? ` (${why})` : ''}, ${M(v.batches)} batches, frame ${v.frameMs.toFixed(1)} ms`);
   }
   add('Runs in', d.where);

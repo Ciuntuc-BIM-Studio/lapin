@@ -504,13 +504,13 @@ public sealed class FurnitureModule : ILapinModule
     /// The piece's body in its own frame (at the origin, unturned; mirrored as the piece is), the same list for every piece of
     /// the same type, length and hand while its materials are the same: the session tessellates it once and the 3D view draws
     /// every piece as a copy of it (docs/plan-instancing.md, decision 2406). Its key holds all a body is made from: the type's
-    /// spec as written, the length, the hand, the user's model when there is one, and each part's material and its version (a
+    /// spec as written, the length, the hand, the user's model when there is one, and each part's material and its fields (a
     /// material changed in any way makes a new body, so the view's layers modes and looks are worked out again). Null when the
     /// placed parts are not this body placed (a part more or fewer).
     /// </summary>
     internal static (string Key, IReadOnlyList<GeometryPart> Parts)? LocalBody(IModelView m, Spec spec, double? length, bool mirror, IReadOnlyList<GeometryPart> placed)
     {
-        var mats = string.Join("|", placed.Select(p => p.Material is { } id && m.Get(id) is { } mat ? $"{p.Key}={id}@{mat.Version}:{p.Color}" : $"{p.Key}={p.Color}"));
+        var mats = string.Join("|", placed.Select(p => p.Material is { } id && m.Get(id) is { } mat ? $"{p.Key}={id}@{mat.Name}{mat.Attrs.ToJsonString()}:{p.Color}" : $"{p.Key}={p.Color}"));
         var model = spec.Str(FurnitureModels.Key);
         var text = $"{spec.Raw.ToJsonString()}|{length?.ToString("R", CultureInfo.InvariantCulture)}|{mirror}|{mats}|{(UserModels.Is(model) ? UserModels.Find(model) != null : false)}";
         if (Bodies.TryGetValue(text, out var known)) return known.Parts.Count == placed.Count ? known : null;

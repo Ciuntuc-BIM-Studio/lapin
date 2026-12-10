@@ -762,7 +762,13 @@ public static class Openings
     }
 
     /// <remarks>In a leaning wall (plan-wall-lean-taper, L1) it leans with it, or stands plumb where the wall's middle is (<see cref="WallLean.Follow"/>).</remarks>
-    public static ElementGeometry? FillGeometry(Entity fill, IModelView m) => WallLean.Follow(m, fill, PlumbFillGeometry(fill, m));
+    public static ElementGeometry? FillGeometry(Entity fill, IModelView m)
+    {
+        var plumb = PlumbFillGeometry(fill, m);
+        var g = WallLean.Follow(m, fill, plumb);
+        // Leaning or tapered (moved after it was built): drawn by its own parts, not as a copy of the body built upright.
+        return ReferenceEquals(g, plumb) || g?.Instance == null ? g : g with { Instance = null };
+    }
 
     static ElementGeometry? PlumbFillGeometry(Entity fill, IModelView m)
     {
@@ -776,21 +782,101 @@ public static class Openings
         var f = FrameOf(m, wall, p.Along);
         var sx = fill.Bool("flipHand") ? -1 : 1;
         var sy = fill.Bool("flipSide") ? -1 : 1;
-        // Type Y (+ to the exterior) is the wall's right: −left.
-        Vec3 Map(double x, double y, double z) => f.At(p.Along + sx * x, f.Centre - sy * y, p.FillSill + z);
-
-        var parts = new List<GeometryPart>();
         var bay = BayWindows.Projecting(spec);
+        var openMode = fill.Str("openMode") ?? "auto";
         // A curved wall's too (forum topic 288): its reveal, sills, surround and threshold follow the arc.
         var dressing = new Dressing(m, wall, f, p, spec, sx, sy, bay);
-        if (bay) return BayGeometry(fill, m, spec, wall, f, p, sx, sy, dressing);
-        var openMode = fill.Str("openMode") ?? "auto";
+        var parts = FillParts(m, spec, wall, f, p, sx, sy, bay, openMode, dressing);
+        // The 3D view draws it as a copy of its body (decision 2431): the same build in the opening's own frame, placed by a turn and
+        // a move. Every other reader (plans, sections, quantities, schedules, exports) keeps the parts built where it stands.
+        var shared = dressing.Curved ? null : CopyOf(m, fill, f, p, parts, local => FillParts(m, spec, wall, local, p, sx, sy, bay, openMode, new Dressing(m, wall, local, p, spec, sx, sy, bay)));
+        if (bay)
+        {
+            Vec2 P(double x, double y) => f.Start + f.Dir * (p.Along + sx * x) + f.Left * (f.Centre - sy * y);
+            var line = BayWindows.Line(spec, (f.YMax - f.YMin) / 2);
+            return new ElementGeometry(parts, BayPlan(spec, wall, f, p, sx, sy, CutOverSill(wall, p, PlanCut)), [f.At(p.Along, f.Centre, 0).Xy, .. line.Select(q => P(q.X, q.Y))], Instance: shared);
+        }
+        // A curved wall's door or window has no facade dressings (shutters, a grille, a box, a canopy: flat pieces), so none in plan either.
+        return new ElementGeometry(parts, Symbol(m, spec, f, p, sx, sy, !dressing.Curved, Joinery.WindowSwing(m), openMode, CutOverSill(wall, p, PlanCut)), [f.At(p.Along, f.Centre, 0).Xy],
+            dressing.Problems.Count > 0 ? dressing.Problems : null, shared);
+    }
+
+    /// <summary>A door's or window's parts in its wall's frame <paramref name="f"/>: the type's body (a bay's faces and pieces), then the details round it.</summary>
+    static List<GeometryPart> FillParts(IModelView m, JoinerySpec spec, Entity wall, WallFrame f, Placed p, int sx, int sy, bool bay, string openMode, Dressing dressing)
+    {
+        if (bay) return BayParts(m, spec, wall, f, p, sx, sy, dressing);
+        // Type Y (+ to the exterior) is the wall's right: −left.
+        Vec3 Map(double x, double y, double z) => f.At(p.Along + sx * x, f.Centre - sy * y, p.FillSill + z);
+        var parts = new List<GeometryPart>();
         // The plain boards cover the parapet under them in plan as the detailed sills do (decision 1640).
         parts.AddRange(BodyParts(m, spec, Joinery.Boxes(spec, open: openMode == "open").Where(b => !dressing.Replaces(b)), Map).Select(x => x.Key == "board" ? x with { CoversInPlan = true } : x));
         parts.AddRange(dressing.Parts());
-        // A curved wall's door or window has no facade dressings (shutters, a grille, a box, a canopy: flat pieces), so none in plan either.
-        return new ElementGeometry(parts, Symbol(m, spec, f, p, sx, sy, !dressing.Curved, Joinery.WindowSwing(m), openMode, CutOverSill(wall, p, PlanCut)), [f.At(p.Along, f.Centre, 0).Xy],
-            dressing.Problems.Count > 0 ? dressing.Problems : null);
+        return parts;
+    }
+
+    // ---- Copies of a body (decision 2431, docs/plan-instancing.md "Doors and windows drawn as copies") ----
+
+    /// <summary>The most bodies kept; past it the cache starts again (a project has a few dozen: a type, a size, a wall, a hand each).</summary>
+    const int BodyCacheSize = 4096;
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<GeometryPart>> Bodies = new();
+
+    /// <summary>
+    /// A door's or window's body as a copy for the 3D view (decision 2431): <paramref name="build"/> run again in the opening's own
+    /// frame (its middle on the wall's axis line at its bottom, x along the wall, y to the wall's left, z up), the same code as the
+    /// parts built where it stands, so the body placed by a turn about z and a move is those parts. Two doors or windows share a body
+    /// when their bodies are the same: the key is the body itself (every part's points to a micrometre, faces, name, colour, material
+    /// and its version, key, and the layers modes that leave it out), so whatever the build reads (the type, its size, the wall's
+    /// thickness and layers, the hand, the closure, the sills…) is in it without being named. Null when it cannot be a copy: a frame
+    /// that is not a turn (never from <see cref="FrameOf"/>), a part made of a mesh or of copies, a grain laid in the world.
+    /// </summary>
+    static SharedInstance? CopyOf(IModelView m, Entity fill, WallFrame f, Placed p, IReadOnlyList<GeometryPart> placed, Func<WallFrame, List<GeometryPart>> build)
+    {
+        if (placed.Count == 0 || placed.Any(x => x.Mesh != null || x.Unit != null || x.Grain != null)) return null;
+        if (Math.Abs(f.Left.X + f.Dir.Y) > 1e-12 || Math.Abs(f.Left.Y - f.Dir.X) > 1e-12 || Math.Abs(f.Dir.Length - 1) > 1e-12) return null;
+        // f.At(p.Along + x, f.Centre + y, p.FillSill + z) = (x, y, z).
+        var local = f with { Start = new Vec2(-p.Along, -f.Centre), Dir = new Vec2(1, 0), Left = new Vec2(0, 1), Base = -p.FillSill };
+        var parts = build(local);
+        if (parts.Count != placed.Count) return null;
+        for (var i = 0; i < parts.Count; i++)
+            if (parts[i].Key != placed[i].Key || parts[i].Name != placed[i].Name || parts[i].Mesh != null || parts[i].Grain != null) return null;
+        var key = BodyKey(m, fill, parts);
+        if (Bodies.Count >= BodyCacheSize) Bodies.Clear();
+        var body = Bodies.GetOrAdd(key, parts);
+        var o = f.At(p.Along, f.Centre, p.FillSill);
+        return new SharedInstance("joinery:" + key, [f.Dir.X, f.Dir.Y, 0, f.Left.X, f.Left.Y, 0, 0, 0, 1, o.X, o.Y, o.Z]) { Local = body, Element = true };
+    }
+
+    /// <summary>What a body is, hashed: everything of its parts a render reads (<see cref="CopyOf"/>).</summary>
+    static string BodyKey(IModelView m, Entity fill, IReadOnlyList<GeometryPart> parts)
+    {
+        using var h = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        var buf = new byte[8];
+        void L(long v) { BitConverter.TryWriteBytes(buf, v); h.AppendData(buf); }
+        void D(double v) => L((long)Math.Round(v * 1e6));
+        void S(string? s) { L(s?.Length ?? -1); if (s != null) h.AppendData(System.Text.Encoding.UTF8.GetBytes(s)); }
+        var bands = new Dictionary<string, IReadOnlyList<LayerBand>?>();
+        foreach (var p in parts)
+        {
+            S(p.Name); S(p.Color); S(p.Key); S(p.Material);
+            // The material as it is (its name and every field): any change to it is a new body, and the same material in two sessions the same key.
+            S(p.Material is { } id && m.Get(id) is { } mat ? mat.Name + "|" + mat.Attrs.ToJsonString() : null);
+            S(string.Join(",", ViewStyles.HiddenBy(m, fill.Id, p, bands) ?? []));
+            L((p.Smooth ? 1 : 0) | (p.LodKeepsEdges ? 2 : 0));
+            var s = p.Solid;
+            S(s.Tag);
+            L(s.Vertices.Length);
+            foreach (var v in s.Vertices) { D(v.X); D(v.Y); D(v.Z); }
+            L(s.Faces.Length);
+            foreach (var face in s.Faces)
+            {
+                S(face.Tag);
+                L(face.Outer.Length);
+                foreach (var i in face.Outer) L(i);
+                L(face.Holes.Length);
+                foreach (var hole in face.Holes) { L(hole.Length); foreach (var i in hole) L(i); }
+            }
+        }
+        return Convert.ToHexString(h.GetHashAndReset())[..24].ToLowerInvariant();
     }
 
     /// <summary>A plan's cut (over the storey's level) over a door's or window's bottom, its wall's base offset counted.</summary>
@@ -856,7 +942,7 @@ public static class Openings
     /// role, its material by the type's), the corner posts with the frames, then the seat, sill, base, roof and flashing as
     /// parts of their own with their materials, and the reveal's finish in the wall's opening.
     /// </summary>
-    static ElementGeometry BayGeometry(Entity fill, IModelView m, JoinerySpec spec, Entity wall, WallFrame f, Placed p, int sx, int sy, Dressing? dressing)
+    static List<GeometryPart> BayParts(IModelView m, JoinerySpec spec, Entity wall, WallFrame f, Placed p, int sx, int sy, Dressing? dressing)
     {
         Vec3 Map(double x, double y, double z) => f.At(p.Along + sx * x, f.Centre - sy * y, p.FillSill + z);
         var t = f.YMax - f.YMin;
@@ -881,9 +967,7 @@ public static class Openings
             parts.Add(new GeometryPart(first.Name, color, Combine(solids, first.Key), material, first.Key));
         }
         if (dressing != null) parts.AddRange(dressing.Parts());
-        Vec2 P(double x, double y) => f.Start + f.Dir * (p.Along + sx * x) + f.Left * (f.Centre - sy * y);
-        var line = BayWindows.Line(spec, t / 2);
-        return new ElementGeometry(parts, BayPlan(spec, wall, f, p, sx, sy, CutOverSill(wall, p, PlanCut)), [f.At(p.Along, f.Centre, 0).Xy, .. line.Select(q => P(q.X, q.Y))]);
+        return parts;
     }
 
     /// <summary>A bay window's plan: its hit areas, its jambs across the wall and its faces as the cut (<paramref name="cutOverSill"/> over its bottom) finds them.</summary>

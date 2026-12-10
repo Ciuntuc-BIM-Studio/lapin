@@ -831,9 +831,7 @@ afresh when the effects while moving end: with the hysteresis the lines the Fast
 
 ### Not instanced, and why
 
-- **Doors and windows** (1,513 and 919 on the tower, 33 and 14 shapes): each is built by its wall's opening (its frame cut to
-  the wall's thickness, its reveal), not as a placed body; sharing them needs the joinery module to build a type's body once per
-  wall thickness and hand and place it, as furniture does now. The next lever; the merged chunks draw them meanwhile.
+- **Doors and windows** (1,513 and 919 on the tower): drawn as copies since decisions 2431–2433 (below).
 - **Walls, slabs, stairs, railings**: each is its own shape (335 shapes for 6,444 wall pieces, mostly once each).
 - **Placed Studio parts and IFC references** keep the instance layer (`instancing.ts`): a million references must not become a
   million elements; moving Studio parts to copies would give them hover and outline (left, same mechanism).
@@ -844,4 +842,118 @@ afresh when the effects while moving end: with the hysteresis the lines the Fast
 ### Left
 
 - Bodies no longer used stay in the session's and the page's mesh maps until the project is opened again (as Studio parts').
-- Doors and windows as copies (above).
+- Doors and windows as copies: done (below).
+
+## Doors and windows drawn as copies (forum topic 391, decisions 2431–2433, 10.12.2026)
+
+Profiled on Alex's file (`ZzJoineryProbe`, a local probe opening the file headless and summing the render by class; never
+committed): the doors were the heaviest render of the tower, **1,513 doors, 307,076 triangles, 23.6 MB** of render arrays in
+6,218 parts, the windows **919, 55,140 triangles, 4.2 MB**: 28 MB of the 53 MB of the snapshot, more than the 6,444 wall pieces
+(12.1 MB). Up to a move and a turn they are ~13 door and ~14 window shapes. The stress tower: 672 doors and 1,064 windows.
+
+### Engine: the body built again in the opening's own frame, keyed by itself (decision 2431)
+
+- A door's or window's body is the configurator's boxes and the details round them (`Openings.FillParts`: the frame, sashes or
+  leaves, glass, hardware, boards, then `Dressing`: the reveal's finish from the wall's face layers, a closure's layers, sills,
+  threshold, surround, lining, architraves, wings, facade dressings; a bay's faces and pieces), all mapped by one function
+  `f.At(along + sx·x, centre − sy·y, fillSill + z)` of the wall's frame. For a straight wall that function is a turn about z and a
+  move of the same build in a frame with the opening at the origin (`Start = (−along, −centre)`, `Dir = x`, `Left = y`,
+  `Base = −fillSill`), so `CopyOf` runs the same code again in that frame and places the result by the wall's direction and the
+  opening's middle. Nothing is rebuilt by hand: the hand and side stay in the body (the matrix never mirrors).
+- **The key is the body itself** (`BodyKey`): a SHA-256 of every part's points (to a micrometre), faces and holes, tags, name,
+  colour, material id and the material's name and fields (not its version, a counter that differs from session to session:
+  the same window has the same key wherever the project is opened; furniture's key now does the same), key, the layers modes that leave it out (`ViewStyles.HiddenBy` for this element) and its smooth
+  flags. So everything the build reads is in the key without naming it: the type's spec, the element's own size, the wall's
+  thickness and layers (the reveal's finish, a closure, the sills reaching the faces), the hand and side, open leaves, a monoblock
+  box, a material's colour. Two windows of one type in walls of different thickness share a body when nothing of it reads the
+  thickness (no reveal, no sill to the face), and not otherwise. The bodies are kept in a cache of 4,096 keyed by it.
+- Not copies, drawn by their own parts as before: a door or window in a curved wall (its details follow the arc), in a leaning or
+  tapered wall (moved after it is built: `FillGeometry` drops the instance when `WallLean.Follow` changed it), a curtain wall's
+  door (its cell's frame), a body with a mesh part or a grain, and any element a geometry filter changes (`Session`, as before).
+- Plans, sections, quantities, schedules, IFC and every export read the parts built where the element stands, unchanged.
+- Verified per variant (`JoineryCopiesTests`): walls at 0°, 33°, 90°, 180°, 251.5°; hand, side, own width, another sill (the same
+  body), a thick wall, a layered (ETICS) wall, a closure, a bay window, a door, a door shown open, a door flipped both ways in a
+  wall at 205°, a recoloured glass: each placed mesh is the element built in place, the same parts, triangles, edges and points
+  to 2·10⁻⁴ m. On Alex's file all 2,432 doors and windows were compared the same way: worst point 3.8·10⁻⁶ m (float precision).
+
+**Seams: the trimmed edges travel with the copy** (decision 2431). A Lapin wall's default door and window have a reveal of the
+wall's plaster: its face goes on into the wall's render, so the seams take that edge away (`Session.Trimmed`); windows side by
+side lose the edges between their frames. Sending such a copy with parts of its own (as furniture did) left most doors and windows
+of an ordinary project, and 360 of the tower's windows (frames side by side), out of the copies. Now `SeamedCopy` keeps the copy
+and sends, per mesh part a neighbour trims, the edges the seams leave, taken into the mesh's frame by the placement's inverse
+(`RenderInstance.Edges`); its faces stay the shared mesh's. Furniture side by side goes the same way now (its test changed with it).
+
+### Interface (decision 2432)
+
+- `copies3d.copyOf` gives a copy's parts with those edges in place of the mesh part's (`ownEdges`); `meshOf` makes their line
+  geometry the element's own (freed with it), the rest shared. In the merged drawing the faces stay instances; only those lines
+  merge in the element's chunk (`mergedInstances.test.ts`: a copy with own edges, one instance and one chunk leaf).
+- `MergedLayer.stats.copies` and `copiesFew` (copies merged per chunk because fewer than `INSTANCE_FROM` share their mesh):
+  Help → About's 3D line and `perf-3d-view.mjs`, which also prints the instanced elements by class.
+- Textures on a door leaf or a frame now lie in the element's own frame and turn with it (as on furniture, decision 2407).
+
+### Guard (decision 2433)
+
+`stress-tower.mjs --stress` flips half its doors' hands and a quarter's sides; `perf-budgets.json`: draws 460 / 850 / 870 / 1,350,
+`instancedMin` 4,200, `instancedByClass` (IfcDoor 640, IfcWindow 1,000, IfcFurniture 2,600: a class falling back fails by its
+name), `wireMB` 70. `--break-instancing` fails as it must (checked: draws 581 / 1,077 / 1,118 / 1,790, every instance floor 0).
+
+### Measured (M1 Max, Metal, canvas 998 × 811, Release engine, Edges, 40 turning frames, effects while moving off; main and the branch run alternately, twice each, the machine shared with other sessions; ranges are the two runs)
+
+Alex's file:
+
+| | main (e8bd06180) | doors and windows as copies |
+|---|---|---|
+| sent by the engine to open | 87.2–87.9 MB | **56.7 MB** |
+| render arrays of the snapshot (probe) | 53 MB (doors 23.6, windows 4.2) | 25 MB (doors' 28 meshes 0.48, windows' 14 meshes 0.07) |
+| drawn as instances | 2,498 | **4,979** (1,508 doors, 917 windows, 2,554 furniture; 7 copies too few to instance) |
+| Drawing: draws / triangles / frame CPU | 650 / 1.87 M / 10.6–11.5 ms | **375** / 1.87 M / 9.8–10.0 ms |
+| Diagram | 1,086 / 3.71 M / 12.5–14.2 ms | **644** / 3.71 M / 10.5–11.4 ms |
+| Medium | 1,215 / 3.71 M / 15.8–19.0 ms | **665** / 3.71 M / 12.5–14.2 ms |
+| Realistic | 1,894 / 5.58 M / 15.7–17.8 ms | **959** / 5.58 M / 10.9–12.3 ms |
+| fps (Drawing, Diagram, Medium, Realistic) | 60 / 60 / 59 / 60 | 60 / 60 / 59 / 52–59 |
+| page heap after turning | 1,100 MB | **873 MB** |
+| engine heap after opening (the page's run) | 1,414–1,595 MB | 845–1,044 MB (the collector's timing moves it by hundreds of MB: not claimed) |
+| opening (headless, Debug) | 13.2 s | 12.6–12.9 s (building each body twice costs nothing measurable) |
+
+The stress tower (the branch's generator, the same file for both):
+
+| | main | copies |
+|---|---|---|
+| sent to open | 86.2 MB | **44.3 MB** |
+| draws: Drawing / Diagram / Medium / Realistic | 483 / 881 / 922 / 1,496 | **383 / 707 / 722 / 1,112** |
+| triangles | 1.63 / 3.24 / 3.24 / 4.87 M | the same |
+| frame CPU (ms) | 4.4–4.8 / 5.7–5.9 / 6.6–6.7 / 8.8–9.2 | 4.0–4.2 / 5.0–5.3 / 6.2–6.5 / 6.3–6.9 |
+| page heap | 1,117 MB | 872 MB |
+
+Draws fall by 41–49 % on Alex's file and 20–26 % on the stress tower, the bytes to open by 35 % and 49 %, the page's heap by a
+fifth; the main thread's time a frame falls by 1–5 ms, beyond the two runs' spread in Diagram, Medium and Realistic, within it in
+Drawing. Realistic's fps on the branch (47–52 on the stress tower, 52–59 on Alex's file, against 60) is not a regression of the
+frame: the dynamic resolution kept the branch's view at full size (scale 1–0.8) where main's dropped to 0.65–0.5, so the graphics
+chip drew up to twice the pixels; the frame's own time is lower.
+
+### Pictures
+
+- What the view gets, element by element: a probe wrote every door's, window's and piece of furniture's triangles (corners in
+  order), edges (the seams' trimmed ones included) and materials, in the world (a copy's placed), rounded to 10⁻⁵ m, on main and
+  on the branch: the two files of Alex's 4,986 elements are byte for byte the same.
+- The render guard (SwiftShader, 960 × 600): 42/42 within tolerance on the generated block (doors and windows drawn as copies:
+  `inst` 132 in the whole cases). On Alex's file, five cases run on main and on the branch and their pictures compared across:
+  merged, distance levels off, Drawing differs by mae ≤ 0.01 and ≤ 0.02 % of pixels over 24 (main's own merge against its
+  element-by-element picture differs by more: 0.03–0.17 mae); Medium by mae 0.18 with 0.03 % over 24 (a door leaf's texture now
+  lies in the leaf's frame); with the distance levels on, `drawing-edges-near` differs on 0.08 % of pixels: the frames' outlines
+  of the windows of the near facade's far end are left out a little sooner, by each instance's own size and distance where main
+  judged a whole 6 m chunk by its nearest point (the instances' levels, decision 2407). Main and the branch fail the same two of
+  the five cases on this file (`drawing-edges-whole` levels, `medium-shaded-whole` merge), by the same amounts.
+
+### Not instanced, and why
+
+- Doors and windows in curved, leaning or tapered walls, curtain wall doors (above).
+- A body fewer than four elements share is a copy merged per chunk (`copiesFew`).
+- Walls, slabs, stairs, railings: each its own shape.
+
+### Left
+
+- Stairs and railings repeated storey by storey (110 stairs, 421 railings on the tower) could be copies the same way (a body
+  keyed by itself), where they are not joined to what is round them.
+- Bodies no longer used stay in the session's and the page's mesh maps until the project is opened again.

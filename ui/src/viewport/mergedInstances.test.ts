@@ -73,12 +73,35 @@ describe('copies as instances', () => {
     expect(b.geometries.size).toBe(1);
   });
 
+  it('a copy whose edges the seams trimmed (decision 2431): its faces still instanced, its own edges merged in its chunk', () => {
+    const layer = layerOf();
+    const els = Array.from({ length: INSTANCE_FROM + 1 }, (_, i) => copy(`c${i}`, i * 60));
+    // The last copy's edges its own (copies3d.ts copyOf: RenderInstance.edges), not the mesh's.
+    const trimmed = els[els.length - 1];
+    const line = trimmed.children.find((c) => (c as THREE.LineSegments).isLineSegments) as THREE.LineSegments;
+    const ownEdges = new THREE.BufferGeometry();
+    ownEdges.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0]), 3));
+    line.geometry = ownEdges;
+    layer.sync(live(...els));
+    layer.tick(1e9);
+    const r = layer.records.get(trimmed.userData.nodeId)!;
+    expect(r.inst.length).toBe(1);
+    expect(r.placed.length).toBe(1);
+    expect(drawn(layer)).toBe(2 * els.length - 1);
+    expect(layer.stats.instanced).toBe(els.length);
+    expect(layer.stats.copies).toBe(els.length);
+    expect(layer.stats.copiesFew).toBe(0);
+  });
+
   it('under INSTANCE_FROM copies, or with instancing off: merged per chunk as any element', () => {
     const few = layerOf();
     few.sync(live(...Array.from({ length: INSTANCE_FROM - 1 }, (_, i) => copy(`c${i}`, i * 2))));
     few.tick(1e9);
     expect(few.inst.batches.size).toBe(0);
     expect(few.batches.size).toBeGreaterThan(0);
+    // Counted as copies too few to instance (Help → About's 3D line).
+    expect(few.stats.copies).toBe(INSTANCE_FROM - 1);
+    expect(few.stats.copiesFew).toBe(INSTANCE_FROM - 1);
     setInstanceWanted(false);
     const off = layerOf();
     off.sync(live(...Array.from({ length: INSTANCE_FROM + 1 }, (_, i) => copy(`c${i}`, i * 2))));

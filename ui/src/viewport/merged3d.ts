@@ -566,7 +566,12 @@ export class MergedLayer {
     /** The elements drawn as themselves, by why (`MergeWhy`), and the share of those with something to draw that are (0–1). */
     why: {} as Partial<Record<MergeWhy, number>>, aloneShare: 0,
     /** The elements drawn from the instances (wholly or in part: mergedInstances.ts, decision 2407), and the instance batches. */
-    instanced: 0, instBatches: 0 };
+    instanced: 0, instBatches: 0,
+    /**
+     * The copies of a shared mesh merged (copies3d.ts: furniture, doors, windows; decisions 2407, 2432), and those of them merged per
+     * chunk instead of instanced because fewer than INSTANCE_FROM elements draw their mesh.
+     */
+    copies: 0, copiesFew: 0 };
 
   /**
    * `changed`: drawn again (a chunk merged anew); `now`: the clock (the tests' own); `worker`: makes the merge's worker
@@ -918,11 +923,15 @@ export class MergedLayer {
   }
 
   private count(): void {
-    let merged = 0, alone = 0, drawn = 0, aloneDrawn = 0, instanced = 0;
+    let merged = 0, alone = 0, drawn = 0, aloneDrawn = 0, instanced = 0, copies = 0, copiesFew = 0;
     const why: Partial<Record<MergeWhy, number>> = {};
     for (const r of this.records.values()) {
       const reason = whyAlone(r, this.enabled_);
-      if (reason === null || reason === 'see-through') { merged++; if (r.inst.length) instanced++; } else alone++;
+      if (reason === null || reason === 'see-through') {
+        merged++;
+        if (r.inst.length) instanced++;
+        if (r.shares.length) { copies++; if (!r.inst.length) copiesFew++; }
+      } else alone++;
       if (reason) why[reason] = (why[reason] ?? 0) + 1;
       if (reason === 'hidden' || reason === 'empty') continue;
       drawn++;
@@ -930,6 +939,7 @@ export class MergedLayer {
     }
     this.stats.merged = merged; this.stats.alone = alone; this.stats.batches = this.batches.size + this.through.size + this.inst.batches.size;
     this.stats.instanced = instanced; this.stats.instBatches = this.inst.batches.size;
+    this.stats.copies = copies; this.stats.copiesFew = copiesFew;
     this.stats.why = why;
     this.stats.aloneShare = drawn ? aloneDrawn / drawn : 0;
   }

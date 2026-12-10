@@ -10,7 +10,7 @@ namespace Lapin.Engine.Tests;
 /// Furniture drawn as copies of its type's body (forum topic 391, decision 2406; docs/plan-instancing.md): the pieces of one type,
 /// length and hand share one mesh, sent once, each piece an element drawn as that mesh placed by its matrix; the mesh placed is the
 /// piece the plans, sections and exports build where it stands; a mirrored piece, a changed type or material has a body of its own;
-/// a piece whose edges a neighbour's faces trim is sent with parts of its own.
+/// a piece whose edges a neighbour's faces trim is still a copy, with those edges trimmed (decision 2431).
 /// </summary>
 public sealed class FurnitureCopiesTests
 {
@@ -114,7 +114,7 @@ public sealed class FurnitureCopiesTests
     }
 
     [Fact]
-    public void A_piece_whose_edges_a_neighbour_trims_is_sent_with_parts_of_its_own()
+    public void A_piece_whose_edges_a_neighbour_trims_is_a_copy_with_those_edges_trimmed()
     {
         var f = F();
         // Two units of one type side by side, touching: the joint between them is no edge (the seams), as before.
@@ -124,15 +124,18 @@ public sealed class FurnitureCopiesTests
         var b = Place(f, new JsonObject { ["typeId"] = type, ["x"] = 1 + w, ["y"] = 1 });
         var alone = Place(f, new JsonObject { ["typeId"] = type, ["x"] = 8, ["y"] = 8 });
         var snap = f.Session.Snapshot();
-        // The piece on its own is a copy; the two that touch carry their own trimmed parts.
+        // The piece on its own is a copy as it is; the two that touch are copies whose trimmed edges come with them (decision 2431:
+        // before, they were sent with parts of their own), in the mesh's own frame, fewer than the mesh's.
         Assert.True(Item(snap, alone).Instance!.Element);
+        Assert.Null(Item(snap, alone).Instance!.Edges);
         foreach (var id in new[] { a, b })
         {
             var item = Item(snap, id);
-            Assert.Null(item.Instance);
-            Assert.NotEmpty(item.Parts!);
-            var own = FurnitureModule.Geometry(f.Model.Get(id)!, f.Model)!.Parts.Sum(p => p.Tessellate().Edges.Length);
-            Assert.True(item.Parts!.Sum(p => p.Edges.Length) < own, "the touching faces' edges are trimmed");
+            Assert.True(item.Instance is { Element: true, Edges: not null });
+            Assert.Empty(item.Parts!);
+            var mesh = snap.Meshes!.Single(x => x.Id == item.Instance!.Mesh);
+            var own = mesh.Parts.Select((p, i) => item.Instance!.Edges![i]?.Length ?? p.Edges.Length).Sum();
+            Assert.True(own < mesh.Parts.Sum(p => p.Edges.Length), "the touching faces' edges are trimmed");
         }
     }
 

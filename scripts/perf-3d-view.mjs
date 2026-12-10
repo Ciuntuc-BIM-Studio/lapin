@@ -277,9 +277,20 @@ const alone = await ev(async () => {
 if (alone) console.log(`▸ alone: ${JSON.stringify(alone)}`);
 // Why the elements drawn alone are (MergedLayer.stats.why, decision 2344), and their share of those with something to draw.
 // The elements drawn from the instances (decision 2408): the readout's seventh field, and the instance batches.
-const readUnmerged = () => ev(() => { const h = document.querySelector('[data-merged-why]'); const m = window.__lapinScene?.userData?.merged; return h ? { why: Object.fromEntries((h.getAttribute('data-merged-why') || '').split(',').filter(Boolean).map((x) => { const [k, n] = x.split(':'); return [k, Number(n)]; })), aloneShare: Number(h.getAttribute('data-merged-alone') ?? 0), instanced: m?.stats.instanced ?? 0, instBatches: m?.stats.instBatches ?? 0 } : null; });
+// By class too (decision 2433: the doors and windows drawn as copies, beside the furniture), and the copies merged per chunk
+// because fewer than INSTANCE_FROM elements share their mesh.
+const readUnmerged = () => ev(async () => {
+  const h = document.querySelector('[data-merged-why]');
+  const m = window.__lapinScene?.userData?.merged;
+  if (!h) return null;
+  const { useSession } = await import('/src/engine/session.ts');
+  const nodes = useSession.getState().nodes;
+  const instancedBy = {};
+  for (const r of m?.records.values() ?? []) if (r.inst.length) { const t = nodes.get(r.id)?.type ?? '?'; instancedBy[t] = (instancedBy[t] ?? 0) + 1; }
+  return { why: Object.fromEntries((h.getAttribute('data-merged-why') || '').split(',').filter(Boolean).map((x) => { const [k, n] = x.split(':'); return [k, Number(n)]; })), aloneShare: Number(h.getAttribute('data-merged-alone') ?? 0), instanced: m?.stats.instanced ?? 0, instBatches: m?.stats.instBatches ?? 0, copies: m?.stats.copies ?? 0, copiesFew: m?.stats.copiesFew ?? 0, instancedBy };
+});
 const unmerged = await readUnmerged();
-if (unmerged) console.log(`▸ unmerged: ${(unmerged.aloneShare * 100).toFixed(2)} % of the drawn elements alone; why: ${JSON.stringify(unmerged.why)}; instanced: ${unmerged.instanced} elements in ${unmerged.instBatches} batches`);
+if (unmerged) console.log(`▸ unmerged: ${(unmerged.aloneShare * 100).toFixed(2)} % of the drawn elements alone; why: ${JSON.stringify(unmerged.why)}; instanced: ${unmerged.instanced} elements in ${unmerged.instBatches} batches ${JSON.stringify(unmerged.instancedBy)}; copies ${unmerged.copies}, ${unmerged.copiesFew} too few to instance`);
 // PERF_PROBE='js': evaluated in the page once the view has settled (before turning), its answer printed.
 if (process.env.PERF_PROBE) console.log('▸ probe', JSON.stringify(await ev(process.env.PERF_PROBE)).slice(0, 4000));
 console.log(`▸ ${gl.renderer}, canvas ${gl.size?.join(' × ')}, merge ${merge ? 'on' : 'off'}, lod ${lod ? 'on' : 'off'}, display ${display}, style ${style}, merged/alone/draws/linesHidden/facesHidden/worker/instanced ${gl.merged}, instancing ${instance ? 'on' : 'off'}`);

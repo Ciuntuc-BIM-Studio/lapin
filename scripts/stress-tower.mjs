@@ -3,7 +3,8 @@
 // perf-3d-view.mjs built it since decision 1206: flats, corridor, windows, doors, a slab, rooms, a stair and tables. `stress`
 // adds what a real tower of a user's had and the plain one lacked (decision 2348): furniture with curved faces (their silhouette
 // lines), glass in three tints (windows of two more types), room separation lines, more furniture per flat (copies of a type turned
-// and mirrored, decision 2408), and gates in the ground floor's walls. A change to this file makes the scale guard build its project again (its cache is keyed by this file's text).
+// and mirrored, decision 2408), doors of both hands and sides (decision 2433; every door and window is drawn as a copy of its body),
+// and gates in the ground floor's walls. A change to this file makes the scale guard build its project again (its cache is keyed by this file's text).
 //
 //   import { buildTower } from './stress-tower.mjs';
 //   const built = await buildTower(page.evaluate.bind(page), { storeys: 28, stress: true });
@@ -48,6 +49,12 @@ export async function buildTower(evaluate, { storeys = 28, stress = false } = {}
     for (const [k, f] of [facade[1], facade[3]].entries()) for (const a of [3, 15]) await run('architecture.addWindow', { wallId: f.id, along: a, width: 1.2, height: 1.5, sill: 0.9, ...(tinted[k] ? { typeId: tinted[k] } : {}) });
     for (const w of corridor) await run('architecture.addDoor', { wallId: w, along: 1.2, width: 0.9, height: 2.1 });
     for (const w of parts) await run('architecture.addDoor', { wallId: w, along: 2.5, width: 0.8, height: 2.1 });
+    // Stressed: doors of the other hand and side (decision 2433), bodies of their own, each copied up the tower as the rest are.
+    if (stress) {
+      const doors = nodes().filter((n) => n.type === 'IfcDoor').map((n) => n.id);
+      await run('architecture.flipJoinery', { ids: doors.filter((_, i) => i % 2 === 1), axis: 'x' });
+      await run('architecture.flipJoinery', { ids: doors.filter((_, i) => i % 4 === 0), axis: 'y' });
+    }
     // The floor slab, the rooms, a stair in the core, a few pieces of furniture per flat.
     await run('architecture.addSlab', { storeyId, points: [[0, 0], [W, 0], [W, D], [0, D]] });
     if (stress) {
