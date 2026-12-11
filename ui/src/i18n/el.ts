@@ -1,6 +1,7 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  "Save as 3D view…": "Αποθήκευση ως όψης 3D…",
   // The 3D view's performance status and its log (decision 2721).
   "Performance status": "Κατάσταση απόδοσης", "Show the performance status in the 3D view": "Εμφάνιση της κατάστασης απόδοσης στην τρισδιάστατη προβολή", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "Αποθηκεύεται σε αυτόν τον υπολογιστή. Τα καρέ μετρώνται μόνο όσο είναι ενεργή, άρα δεν κοστίζει τίποτα όταν είναι ανενεργή. Το αρχείο καταγραφής περιέχει τα γραφικά, τις ρυθμίσεις εμφάνισης, αριθμούς και χρόνους καρέ: τίποτα για εσάς ή το έργο σας.", "Export performance log": "Εξαγωγή αρχείου καταγραφής απόδοσης", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: αυτό το webview δεν προσφέρει το χρονόμετρο GPU (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "Το αρχείο καταγραφής απόδοσης αποθηκεύτηκε.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).

@@ -4312,3 +4312,8 @@ html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(-
 .perf-hud .perf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .perf-hud .perf-row { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
 .perf-hud .perf-row span { opacity: 0.7; }
+
+/* A name typed in place: a view's in the project browser, a tab's (shell/NameEdit.tsx). */
+.name-edit { min-width: 0; width: 100%; padding: 1px 4px; font: inherit; border: 1px solid var(--accent); border-radius: 2px; background: var(--raised); color: var(--ink); }
+.tree-row .name-edit { margin: 2px 8px 2px 44px; width: calc(100% - 52px); }
+.view-tab .name-edit { width: 12em; }

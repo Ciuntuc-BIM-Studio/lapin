@@ -11,7 +11,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { hasModule } from '../platform/brand';
 import { openProfile } from '../modules/civil/profileStore';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { Box, Camera, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
+import { Box, Camera, Pencil, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../app/store';
 import { execute, activeStorey, useSession } from '../engine/session';
 import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
@@ -33,6 +33,8 @@ import { otherScales, placeAgainLabel, sheetOfView } from '../viewport/placeAtSc
 import { createScheduleOf } from './fieldSchedule';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
 import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind } from './browserFind';
+import { NameEdit, commitRename, useRenameReadOnly } from './NameEdit';
+import { canRenameItem } from './viewRename';
 import { LEVELS_FOLD, levelsShown } from './levelList';
 import { readSegment, SEGMENT_HINT, SEGMENT_LABEL, SEGMENTS, segmentAfterKey, segmentShowsKind, segmentShowsSection, writeSegment, type Segment } from './browserSegments';
 
@@ -77,6 +79,9 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const levels = storeys({ nodes, relations }).slice().reverse();
   const active = activeStorey();
   const [collapsed, setCollapsed] = useState<Set<string>>(loadCollapsed);
+  // The row whose name is being typed in place (Rename, F2; a view just saved from the default 3D).
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const readOnly = useRenameReadOnly();
   const [kept, setTab] = useState<'project' | 'ifc' | 'catalog'>(() => { try { const t = localStorage.getItem(TAB_KEY); return t === 'ifc' || t === 'catalog' ? t : 'project'; } catch { return 'project'; } });
   const [shown, setShown] = useState(show);
   const tab = shown === 'ifc' ? 'ifc' : shown ? 'project' : kept;
@@ -176,7 +181,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   });
   const duplicateSheet = (id: string) => void execute('sheet.duplicate', { id }).then((r) => { const n = made(r); if (n) showSheet(n); });
   const duplicateLevel = (id: string, withContents: boolean) => void execute('storey.duplicate', { id, withContents }).then((r) => { const n = made(r); if (n) useUi.setState({ storeyId: n, selection: n }); });
-  const save3d = (fromId: string) => void execute('view.duplicate', { id: fromId }).then(async (r) => {
+  const save3d = (fromId: string, thenRename = false) => void execute('view.duplicate', { id: fromId }).then(async (r) => {
     const id = made(r);
     if (!id) return;
     // Its drawing on sheets as the 3D shows it (decision 1197): shaded in colour, X-ray and wireframe as lines.
@@ -185,6 +190,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     const box = useSectionBox.getState().box;
     if (box) await execute('view.setSectionBox', { id, box });
     show3d(id);
+    if (thenRename && !readOnly) setRenaming(id);
   });
   const updateCamera = (id: string) => void execute('view.setCamera', { id, camera: cameraNow() }).then(() => notify('The view keeps the camera as it is now.'));
   const addElevations = async (discipline: string) => {
@@ -220,7 +226,10 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     // A saved 3D view (decision 1197): opened as the drawing sheets print, to tag its materials and see its colours.
     const asDrawing = item.kind === '3d' && !!item.node;
     const again = [...sheetItems(item), ...placeAgainItems(item)];
-    if (!drawing && !asDrawing && again.length === 0) return undefined;
+    const rename = canRenameItem(item, readOnly);
+    // The built-in 3D has no view of its own: saved as one, it is named at once.
+    const saveAs = item.kind === '3d' && !item.node && !readOnly;
+    if (!drawing && !asDrawing && !rename && !saveAs && again.length === 0) return undefined;
     return (e: React.MouseEvent) => {
       e.preventDefault();
       const on = useSection3d.getState().viewId === item.id;
@@ -230,6 +239,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           { label: 'Show in 3D', icon: <Box size={13} />, checked: on, onSelect: () => { toggleSection3d(item.id); if (!on && useUi.getState().view !== '3d') useUi.setState({ view: '3d' }); } },
         ] : []),
         ...(asDrawing ? [{ label: 'Open as drawing (tag, sheets)', icon: <SquareStack size={13} />, onSelect: () => showDrawing(item.id) }] : []),
+        ...(saveAs ? [{ label: 'Save as 3D view…', icon: <Copy size={13} />, onSelect: () => save3d(item.id, true) }] : []),
+        ...(rename ? [{ label: 'Rename', icon: <Pencil size={13} />, onSelect: () => setRenaming(item.id) }] : []),
         ...again,
       ]);
     };
@@ -246,11 +257,15 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     // The drag handle is the row, not the button: Firefox does not start a drag from a <button> (forum topic 206).
     <span className={`tree-row${found === item.id ? ' found' : ''}`} data-browser-row={item.id}
       {...(SHEETABLE.has(item.kind) ? { draggable: true, onDragStart: (e: DragEvent) => { e.dataTransfer.setData(VIEW_DRAG, item.id); e.dataTransfer.effectAllowed = 'copy'; }, title: 'Drag onto an open sheet to place it there' } : {})}>
-      <button type="button" className={`tree-item${on ? ' on' : ''}`} onClick={open} onContextMenu={viewMenu(item)}>
-        {/* On a sheet: Revit's small square before the name, the sheets in its tooltip (forum topic 207). */}
-        {onSheets.has(item.id) && <span className="on-sheet-mark" data-testid="on-sheet-mark" title={onSheetTitle(onSheets.get(item.id)!)} aria-label={onSheetTitle(onSheets.get(item.id)!)} />}
-        {item.kind === 'sheet' ? `${String(item.node?.props.number ?? '')} · ${item.name}` : item.name}
-      </button>
+      {renaming === item.id && item.node
+        // A sheet's number stays: only its name is typed.
+        ? <NameEdit value={item.node.name} label="Name" onDone={(typed) => { setRenaming(null); commitRename(item.id, item.node?.name ?? '', typed); }} />
+        : <button type="button" className={`tree-item${on ? ' on' : ''}`} onClick={open} onContextMenu={viewMenu(item)}
+            onKeyDown={(e) => { if (e.key === 'F2' && canRenameItem(item, readOnly)) { e.preventDefault(); setRenaming(item.id); } }}>
+            {/* On a sheet: Revit's small square before the name, the sheets in its tooltip (forum topic 207). */}
+            {onSheets.has(item.id) && <span className="on-sheet-mark" data-testid="on-sheet-mark" title={onSheetTitle(onSheets.get(item.id)!)} aria-label={onSheetTitle(onSheets.get(item.id)!)} />}
+            {item.kind === 'sheet' ? `${String(item.node?.props.number ?? '')} · ${item.name}` : item.name}
+          </button>}
       {item.kind === 'sheet' && countOpen(nodes, item.id) > 0 && <span className="count remarks" title="Remarks read from PDFs, still open" data-testid="sheet-remark-count">{countOpen(nodes, item.id)}</span>}
       {children}
       {item.node && <button type="button" className="icon mini" title={item.kind === 'sheet' ? 'Delete the sheet' : item.kind === 'schedule' ? 'Delete the schedule' : 'Delete the view'} onClick={() => remove(item.id)}><Trash2 size={13} /></button>}

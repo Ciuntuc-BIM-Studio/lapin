@@ -1,6 +1,7 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  "Save as 3D view…": "Spara som 3D-vy…",
   // The 3D view's performance status and its log (decision 2721).
   "Performance status": "Prestandastatus", "Show the performance status in the 3D view": "Visa prestandastatus i 3D-vyn", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "Sparas på den här datorn. Bildrutor mäts bara när den är på, så den kostar ingenting när den är av. Loggen innehåller grafiken, visningsinställningarna, antal och bildrutetider: inget om dig eller ditt projekt.", "Export performance log": "Exportera prestandalogg", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: den här webbvyn erbjuder inte GPU-timern (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "Prestandaloggen sparades.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).

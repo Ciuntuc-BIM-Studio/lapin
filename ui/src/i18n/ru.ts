@@ -3,6 +3,7 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  "Save as 3D view…": "Сохранить как 3D-вид…",
   // The 3D view's performance status and its log (decision 2721).
   "Performance status": "Состояние производительности", "Show the performance status in the 3D view": "Показывать состояние производительности в 3D-виде", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "Хранится на этом компьютере. Кадры измеряются только пока оно включено, поэтому при выключении оно ничего не стоит. В журнале графика, настройки отображения, числа и время кадров: ничего о вас и вашем проекте.", "Export performance log": "Экспортировать журнал производительности", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: этот webview не предоставляет таймер GPU (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "Журнал производительности сохранён.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).

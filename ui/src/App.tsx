@@ -7,7 +7,7 @@
 import { useDialogLayer } from './shell/Dialog';
 import { create } from 'zustand';
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { AppWindow, Bot, Box, Columns2, Footprints, Ruler, FolderTree, Layers, ListTree, PanelLeftOpen, PanelRightOpen, Rows2, SlidersHorizontal, Volume2, X } from 'lucide-react';
+import { AppWindow, Bot, Pencil, Box, Columns2, Footprints, Ruler, FolderTree, Layers, ListTree, PanelLeftOpen, PanelRightOpen, Rows2, SlidersHorizontal, Volume2, X } from 'lucide-react';
 import { RibbonRail, FloatingToolbar, SuggestNearCursor } from './shell/RibbonRail';
 import { placeOf, useRibbonDock } from './app/ribbonDock';
 import { beginPanelDrag, DockOverlay, FloatingPanel, useKeepFloatsInWindow } from './shell/PanelDock';
@@ -75,6 +75,8 @@ import { isGuest } from './engine/share';
 import { connect } from './engine/session';
 import { AskBox } from './shell/AskBox';
 import { setBrowserFindHooks, useBrowserFind, viewIdOfTab, viewSheetItems } from './shell/browserFind';
+import { NameEdit, commitRename, useRenameReadOnly } from './shell/NameEdit';
+import { canRenameViewId } from './shell/viewRename';
 import { openPlaceOnSheet, PlaceOnSheetDialog } from './shell/PlaceOnSheetDialog';
 import { PartBoundary } from './shell/PartBoundary';
 import { MethodPalette } from './shell/MethodPalette';
@@ -219,6 +221,10 @@ function PaneTabs({ i }: { i: number }) {
       default: return (t.view !== 'schedule' ? moduleView(t.view)?.label : null) ?? ((t.scheduleId && nodes.get(t.scheduleId)?.name) || 'Schedule');
     }
   };
+  const readOnly = useRenameReadOnly();
+  // The tab whose view's name is being typed in place (double-click, or Rename in its menu).
+  const [renamingTab, setRenamingTab] = useState<string | null>(null);
+  const renamable = (t: ViewTab) => canRenameViewId(viewIdOfTab(t, nodes), nodes, readOnly);
   const mine = tabKey({ ...pane, storeyId: pane.view === 'plan' ? storeyId : null });
   // A tab's own menu (decision 445): a window of its own, the other pane or a split, closing.
   const tabMenu = (x: number, y: number, t: ViewTab) => {
@@ -232,6 +238,7 @@ function PaneTabs({ i }: { i: number }) {
     }
     // The view or sheet in the project browser, and Place on sheet… (forum topic 207).
     items.push(...viewSheetItems(viewIdOfTab(t, nodes), nodes));
+    if (renamable(t)) items.push({ label: 'Rename', icon: <Pencil size={13} />, onSelect: () => setRenamingTab(tabKey(t)) });
     items.push({ label: 'Close', onSelect: () => closeTab(tabKey(t)) });
     if (tabs.length > 1) items.push({ label: 'Close the others', onSelect: () => { for (const o of useUi.getState().viewTabs) if (tabKey(o) !== tabKey(t)) closeTab(tabKey(o)); } });
     openContextMenu(x, y, items);
@@ -243,10 +250,16 @@ function PaneTabs({ i }: { i: number }) {
       <div className="view-tab-strip">
         {tabs.map((t) => {
           const key = tabKey(t);
+          const viewId = viewIdOfTab(t, nodes);
+          if (renamingTab === key && viewId && nodes.has(viewId)) {
+            const name = nodes.get(viewId)!.name;
+            return <span key={key} className={`view-tab${key === mine ? ' on' : ''}`}><NameEdit value={name} onDone={(typed) => { setRenamingTab(null); commitRename(viewId, name, typed); }} /></span>;
+          }
           return (
             <button type="button" key={key} className={`view-tab${key === mine ? ' on' : ''}`} title={`${tr(label(t))} · ${tr('drag out for a window of its own, to the side to split')}`}
               onPointerDown={(e) => { if (e.button === 0 && !(e.target as HTMLElement).closest('.close') && role === 'main' && !isGuest()) dragRef.current = beginTabDrag(e, t, label(t)); }}
               onClick={() => { if (dragRef.current?.dragged()) { dragRef.current = null; return; } dragRef.current = null; openTab(i, t); }}
+              onDoubleClick={() => { if (renamable(t)) setRenamingTab(key); }}
               onContextMenu={(e) => { e.preventDefault(); tabMenu(e.clientX, e.clientY, t); }}>
               {label(t)}
               <span className="close" role="button" aria-label="Close" onClick={(e) => { e.stopPropagation(); closeTab(key); }}><X size={11} /></span>

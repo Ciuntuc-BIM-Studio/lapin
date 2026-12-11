@@ -3,6 +3,7 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  "Save as 3D view…": "Gem som 3D-visning…",
   // The 3D view's performance status and its log (decision 2721).
   "Performance status": "Ydelsesstatus", "Show the performance status in the 3D view": "Vis ydelsesstatus i 3D-visningen", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "Gemt på denne computer. Billeder måles kun, mens den er slået til, så den koster intet, når den er slået fra. Loggen indeholder grafikken, visningsindstillingerne, antal og billedtider: intet om dig eller dit projekt.", "Export performance log": "Eksporter ydelseslog", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: denne webvisning tilbyder ikke GPU-timeren (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "Ydelseslog gemt.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).

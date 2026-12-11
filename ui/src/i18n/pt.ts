@@ -3,6 +3,7 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  "Save as 3D view…": "Salvar como vista 3D…",
   // The 3D view's performance status and its log (decision 2721).
   "Performance status": "Estado do desempenho", "Show the performance status in the 3D view": "Mostrar o estado do desempenho na vista 3D", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "Guardado neste computador. Os fotogramas só são medidos enquanto está ligado, por isso não custa nada quando está desligado. O registo contém os gráficos, as definições de visualização, contagens e tempos de fotograma: nada sobre si ou o seu projeto.", "Export performance log": "Exportar o registo de desempenho", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: este webview não oferece o temporizador da GPU (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "Registo de desempenho guardado.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
