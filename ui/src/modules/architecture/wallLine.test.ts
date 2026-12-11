@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bandsOf, lineLeft, mirrorBands, mirrorLine, wallGhost } from './wallLine';
-import { drawsFlipped, onCoreCentre, wallLineArgs } from './prefs';
+import { drawsFlipped, onCoreCentre, rememberFromStored, wallLineArgs } from './prefs';
 
 // The engine's test wall (WallReferenceLineTests): 100 insulation outside, a 250 core, 15 plaster. Drawn along +x, its axis on
 // the core's centre: the insulation (exterior) to the right, from −0.225 to −0.125, the plaster to the left up to 0.14.
@@ -92,5 +92,19 @@ describe('the line a wall is drawn on, and Space (decision 692)', () => {
     // Drawn on its exterior face (its right): the body to the left of the arc, away from the centre, radii 2 to 2.2.
     expect(Math.max(...r)).toBe(2.2);
     expect(Math.min(...r)).toBe(2);
+  });
+});
+
+describe('Remember reference line is ticked by default (decision 2764, forum topic 473)', () => {
+  it('reads an absent value as ticked and keeps an explicit choice', () => {
+    expect(rememberFromStored(null)).toBe(true);
+    expect(rememberFromStored(undefined)).toBe(true);
+    expect(rememberFromStored('1')).toBe(true);
+    expect(rememberFromStored('0')).toBe(false);
+  });
+  it('tells addWall to keep the line only when ticked, and nothing on the core centre', () => {
+    expect(wallLineArgs({ line: 'coreExterior', lineOffset: 0, remember: rememberFromStored(null) })).toEqual({ reference: 'coreExterior', rememberReference: true });
+    expect(wallLineArgs({ line: 'coreExterior', lineOffset: 0, remember: rememberFromStored('0') })).toEqual({ reference: 'coreExterior' });
+    expect(wallLineArgs({ line: 'core', lineOffset: 0, remember: rememberFromStored(null) })).toEqual({});
   });
 });

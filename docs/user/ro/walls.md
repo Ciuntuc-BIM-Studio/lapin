@@ -45,7 +45,7 @@ Unde se întâlnesc doi pereți, Lapin îi îmbină singur. Straturile lor intr�
 
 ![După Space: fața interioară, corpul la dreapta aceleiași linii](shots/wall-space-after.webp)
 
-**Ține minte linia de referință.** Bifeaz-o lângă listă și fiecare perete pe care îl desenezi păstrează linia aceea ca *linie de referință*. Nebifată (implicit), linia doar așază peretele, ca până acum. Un perete care păstrează o linie de referință:
+**Ține minte linia de referință.** E bifată implicit, lângă listă: fiecare perete pe care îl desenezi păstrează linia aceea ca *linie de referință*. Debifeaz-o și linia doar așază peretele (proprietățile arată atunci **Axul miezului (axa)**); alegerea ta se păstrează pentru pereții următori. Pe **Axul miezului** nu e nimic de păstrat. Un perete care păstrează o linie de referință:
 
 - o arată ca linie continuă lângă axa lui punctată când e selectat, iar mânerele capetelor stau pe ea, așa că tragi peretele de linia pe care l-ai desenat;
 - o dă snap-ului **Axa peretelui** (capetele ei și linia însăși), așa că **Mută**, **Copiază**, cotele și pereții următori o pot prinde;

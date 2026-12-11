@@ -1223,12 +1223,12 @@ export const scenes = [
       await t.fit();
       await t.wait(400);
       await t.shot('wall-reference-plan', { clip: { x: 250, y: 120, width: 1190, height: 700 } });
-      // The choices as a user leaves them: the core centre, not remembered.
+      // The choices as a user leaves them: the core centre, Remember reference line ticked (the default).
       await t.ui({ selection: null, selected: [] });
       await t.keys('w', 'a');
       await t.wait(300);
       await t.page.locator('[data-testid=wall-line]').selectOption('core');
-      await t.page.locator('[data-testid=wall-remember-line]').uncheck();
+      await t.page.locator('[data-testid=wall-remember-line]').check();
       await t.keys('Escape', 'Escape');
     },
   },

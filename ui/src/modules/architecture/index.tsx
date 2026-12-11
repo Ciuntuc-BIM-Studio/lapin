@@ -261,8 +261,8 @@ function WallLineOption() {
         <LengthField metres={lineOffset} testId="wall-line-offset" style={{ width: 80 }} title="How far the line you click lies from the core's centre: positive to the left as you draw, negative to the right (the exterior)"
           onCommit={(m) => { if (m != null) { setWallLineOffset(m); useToolTick.setState((t) => ({ n: t.n + 1 })); } }} />
       )}
-      <label className="cad-layer" title="The walls keep this line as their reference line: they are snapped and moved by it, and grow round it when their thickness or type changes. Unticked, the line only places them."
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+      <label className={`cad-layer${remember ? ' on' : ''}`} title="The walls keep this line as their reference line: they are snapped and moved by it, and grow round it when their thickness or type changes. Unticked, the line only places them."
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
         <input type="checkbox" data-testid="wall-remember-line" checked={remember} onChange={(e) => setRememberLine(e.target.checked)} />
         <span>Remember reference line</span>
       </label>

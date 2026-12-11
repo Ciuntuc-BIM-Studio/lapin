@@ -45,7 +45,7 @@ Where two walls meet, Lapin joins them by itself. Their layers run into each oth
 
 ![After Space: the interior face, the body to the right of the same line](shots/wall-space-after.webp)
 
-**Remember reference line.** Tick it beside the list and each wall you draw keeps that line as its *reference line*. Unticked (the default), the line only places the wall, as before. A wall that keeps a reference line:
+**Remember reference line.** It is ticked by default, beside the list: each wall you draw keeps that line as its *reference line*. Untick it and the line only places the wall (Properties then shows **Core centre (the axis)**); your choice is kept for the next walls. On **Core centre** there is nothing to keep. A wall that keeps a reference line:
 
 - shows it as a solid line beside its dashed axis when selected, and its end grips sit on it, so you drag the wall by the line you drew;
 - lends it to the **Wall axis** snap (its ends and the line itself), so **Move**, **Copy**, dimensions and the next walls can pick it up;

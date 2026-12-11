@@ -29,12 +29,14 @@ function storedOffset(): number {
 function storedLayer(): number {
   try { const v = Number(localStorage.getItem(LAYER_KEY)); return Number.isInteger(v) && v >= 0 ? v : 1; } catch { return 1; }
 }
+/** Remember reference line: ticked unless the user once chose otherwise (decision 2764, forum topic 473); an explicit '0' or '1' is kept, an absent value reads as ticked. */
+export const rememberFromStored = (v: string | null | undefined): boolean => v !== '0';
 function storedRemember(): boolean {
-  try { return localStorage.getItem(REMEMBER_KEY) === '1'; } catch { return false; }
+  try { return rememberFromStored(localStorage.getItem(REMEMBER_KEY)); } catch { return true; }
 }
 
 /**
- * `remember`: the walls drawn keep the line they were drawn on as their reference line (forum topic 159; off: placed by it only, as before).
+ * `remember`: the walls drawn keep the line they were drawn on as their reference line (forum topic 159; ticked by default; unticked: placed by it only).
  * `flipped`: drawn on the core's centre, the walls come mirrored across it, their exterior to the left as drawn (Space, forum topic 238); for
  * this session only.
  */
