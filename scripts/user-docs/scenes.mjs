@@ -1035,15 +1035,20 @@ export const scenes = [
       t.expect(await preview.count() === 1, 'Wall types shows the type\'s preview');
       const nodesBefore = (await t.nodes()).length;
       await t.page.locator('.dialog [data-testid=type-preview-plan] .drawing-layer path').first().waitFor({ timeout: 10000 });
+      // The frame's preview is narrow: one pane at a time (tabs), the others a click away.
+      const paneTab = async (name) => { const tab = preview.locator(`[role=tab]:text-is("${name}")`); if (await tab.count()) { await tab.click(); await t.wait(500); } };
+      await paneTab('Section');
+      await preview.locator('[data-testid=type-preview-section] .drawing-layer path').first().waitFor({ timeout: 10000 });
       t.expect(await preview.locator('[data-testid=type-preview-section] .drawing-layer path').count() > 0, 'the preview draws the section');
+      await paneTab('Plan');
       t.expect(await preview.locator('[data-testid=type-preview-plan] [data-face=right]').count() === 1, 'the plan names the R face, on top');
-      const coreRow = t.page.locator('.dialog table.layer-edit:not(.zones) > tbody > tr:not(.layer-parts):not(.total)').nth(1);
+      const coreRow = t.page.locator('.dialog table.layer-edit:not(.zones) > tbody > tr:not(.layer-parts):not(.total), .dialog [data-testid=frame-layer]').nth(1);
       // The preview whole on the screen, then the core's row hovered (the mouse stays on it, the preview in view).
       await preview.evaluate((e) => e.scrollIntoView({ block: 'start' }));
       await t.wait(200);
       await coreRow.hover();
       await t.wait(300);
-      t.expect(await preview.locator('[data-testid=type-preview-lit]').count() === 2, 'a hovered row lights its layer in the plan and the section');
+      t.expect(await preview.locator('[data-testid=type-preview-lit]').count() === await preview.locator('figure[data-pane=plan], figure[data-pane=section]').count(), 'a hovered row lights its layer in the plan and the section');
       await t.shot('wall-type-preview', { of: '.dialog [data-testid=type-preview]', pad: 6 });
       t.expect((await t.nodes()).length === nodesBefore, 'the preview adds nothing to the project');
       await t.page.mouse.move(5, 5);
@@ -1054,7 +1059,7 @@ export const scenes = [
       await t.wait(500);
       const editor = t.page.locator('[data-testid=material-hatch-editor]');
       t.expect(await editor.locator('.gfx-kind').count() === 3, 'the swatch opens the material\'s cut and elevation hatches');
-      const layerMaterial = await t.page.locator('.dialog .layer-material select').first().inputValue();
+      const layerMaterial = await t.page.locator('.dialog :is(.layer-material, .dframe-layer-material) select').first().inputValue();
       await editor.locator('[data-field=material-hatch-section]').selectOption('CROSS');
       await t.wait(800);
       const own = await t.page.evaluate(async (name) => (await (await import('/src/engine/session.ts')).query('material.list')).find((m) => m.name === name)?.own?.section?.hatch, layerMaterial);
@@ -1068,7 +1073,7 @@ export const scenes = [
       // The legend runs as the table (forum #45): layer 1 on top, on the R face; Reverse layers runs the rows the other way, asking first.
       const order = async () => t.page.locator('.dialog [data-testid=wall-legend] [data-layer]').evaluateAll((g) => g.map((e) => e.getAttribute('data-layer')));
       t.expect((await order()).join() === '1,2,3', `the legend lists layer 1 first, found ${await order()}`);
-      const firstMaterial = async () => t.page.locator('.dialog .layer-material select').first().inputValue();
+      const firstMaterial = async () => t.page.locator('.dialog :is(.layer-material, .dframe-layer-material) select').first().inputValue();
       const before = await firstMaterial();
       const answers = t.page.listeners('dialog');
       t.page.removeAllListeners('dialog');
@@ -3469,8 +3474,8 @@ export const scenes = [
       await t.tool('architecture.slabTypes');
       await t.wait(600);
       const dialog = t.page.locator('.dialog');
-      await dialog.locator('.layer-edit').waitFor({ timeout: 15000 });
-      const first = async () => dialog.locator('.layer-material select').first().inputValue();
+      await dialog.locator('.layer-edit, .dframe-stack').first().waitFor({ timeout: 15000 });
+      const first = async () => dialog.locator(':is(.layer-material, .dframe-layer-material) select').first().inputValue();
       const before = await first();
       t.expect(await dialog.locator('[data-testid=layer-up]').first().isDisabled(), 'the top layer cannot go up');
       await dialog.locator('[data-testid=layer-down]').first().click();
@@ -13679,7 +13684,7 @@ export const scenes = [
       const dialog = t.page.locator('.dialog');
       await dialog.locator('[data-material="Mineral wool"]').click();
       await t.wait(400);
-      await dialog.locator('[data-field=mat-data-tab]').click();
+      await dialog.locator('[data-field=mat-data-tab], [role=tab][data-tab=data]').click();
       await t.wait(300);
       t.expect(await dialog.locator('[data-testid=material-data]').count() === 1, 'the Data tab shows the material\'s data');
       await dialog.locator('[data-field=mat-description]').fill('Mineral wool boards, Knauf FKD-S Thermal\nfixed with dowels, joints staggered');
@@ -13864,16 +13869,23 @@ export const scenes = [
       await house(t);
       await t.tool('manage.materials');
       const dialog = t.page.locator('.dialog');
-      await dialog.locator('[data-action=material-library]').click();
-      await t.wait(400);
+      // The library: a button beside the list, or (the dialog frame) a rail button opening the library's list; the list the preset is on.
+      const showLibrary = async () => {
+        if (await dialog.locator('[data-preset="Glass blue tinted"]:visible').count()) return;
+        await dialog.locator('[data-action=material-library], [data-rail=library]').click();
+        await t.wait(400);
+      };
+      const showMaterials = async () => { if (await dialog.locator('[data-rail=materials]').count()) { await dialog.locator('[data-rail=materials]').click(); await t.wait(300); } };
+      await showLibrary();
       t.expect(await dialog.locator('[data-preset="Glass blue tinted"]').count() === 1, 'the library offers blue glass');
       await t.shot('material-library', { of: '.dialog', pad: 0 });
       await dialog.locator('[data-preset="Aluminium RAL 7016 anthracite"]').click();
       await t.wait(600);
-      await dialog.locator('[data-action=material-library]').click();
+      await showLibrary();
       await dialog.locator('[data-preset="Glass blue tinted"]').click();
       await t.wait(1500);
-      t.expect(await dialog.locator('[data-testid=material-preview]').count() === 1, 'the appearance shows its live preview');
+      await showMaterials();
+      t.expect(await dialog.locator('[data-testid=material-look] [data-testid=material-preview]').count() === 1, 'the appearance shows its live preview');
       t.expect(await dialog.locator('[data-material="Glass blue tinted"].on').count() === 1, 'the new glass is the one edited');
       await t.shot('material-appearance', { of: '.dialog', pad: 0 });
       await dialog.locator('button[title="Close"]').first().click();
@@ -23190,7 +23202,7 @@ export const scenes = [
       await t.tool('manage.materials');
       await t.page.locator('.dialog').getByText('Render', { exact: true }).first().click();
       await t.page.waitForSelector('[data-field=material-color]', { timeout: 10_000 });
-      await t.page.locator('.material-look-fields .colour-more').first().click();
+      await t.page.locator(':is(.material-look-fields, .dframe-panel) .colour-more:visible').first().click();
       await t.page.waitForSelector('.colour-pop', { timeout: 5000 });
       t.expect(await t.page.locator('.colour-pop .cp-swatch').count() >= 9, 'the popover lists the recent colour, the project palette and the user palette');
       await t.shot('colour-swatches', { of: '.colour-pop', pad: 10 });

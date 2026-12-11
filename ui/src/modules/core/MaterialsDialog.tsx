@@ -359,7 +359,7 @@ export function MaterialsDialog() {
     const browser = (rail: string) => {
       if (rail === 'library') {
         const presets = PRESETS.map((p) => ({ id: p.name, label: p.name, group: p.group, swatch: ball(p.color, p.metalness ?? 0, p.roughness, p.transparency ?? 0) }));
-        return <FrameBrowser id="materialLibrary" label="Library" items={presets} selected={null} onSelect={(id) => { const p = PRESETS.find((x) => x.name === id); if (p) addPreset(p); }}
+        return <FrameBrowser id="materialLibrary" label="Library" itemData="preset" items={presets} selected={null} onSelect={(id) => { const p = PRESETS.find((x) => x.name === id); if (p) addPreset(p); }}
           search={search} onSearch={setSearch} searchLabel="Search materials" empty="No material matches."
           preview={(id) => { const p = PRESETS.find((x) => x.name === id); return p ? <MaterialPreview material={presetNode(p)} size={120} /> : null; }}
           footer={<p className="muted small">Ready-made materials with their colour, roughness, metalness and glass. A click adds one to the project; change it as any other.</p>} />;
@@ -373,7 +373,7 @@ export function MaterialsDialog() {
       return (
         <FrameBrowser id="materials" label="Materials" itemData="material" items={shown.map((x) => ({ id: x.id, label: x.name, swatch: x.color, note: x.inUse ? undefined : 'unused' }))} selected={library ? null : selected}
           onSelect={(id, e) => { if (e?.additive) { togglePick(id); return; } setPicked([]); setSelected(id); setLibrary(false); }}
-          ticked={picked} onTick={togglePick} tickLabel="Tick several materials to change their graphics together"
+          ticked={picked} onTick={togglePick} tickTestId="material-pick" tickLabel="Tick several materials to change their graphics together"
           search={search} onSearch={setSearch} searchLabel="Search materials" empty="No material matches."
           filters={(
             <select data-field="material-category" value={category} title="Show the materials of one category" onChange={(e) => setCategory(e.target.value)}>
