@@ -64,7 +64,7 @@ export const leaderNote: ToolDef = {
   },
 };
 
-export const revisionCloudTool: ToolDef = { id: 'cad.revcloud', label: 'Revision cloud', icon: Cloud, run: () => void startCommand('REVCLOUD') };
+export const revisionCloudTool: ToolDef = { id: 'cad.revcloud', label: 'Revision cloud', icon: Cloud, tooltip: 'Mark a changed area with a cloud outline', run: () => void startCommand('REVCLOUD') };
 
 /** A legend of what a sheet's views draw, live: its top-left corner. */
 export const legendTool: ToolDef = {

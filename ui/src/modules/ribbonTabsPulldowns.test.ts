@@ -112,4 +112,11 @@ describe('Ribbon pulldowns of every tab (forum topic 439)', () => {
     for (const id of ids) { expect(findTool(id), id).toBeTruthy(); }
     expect([...inside].filter((id) => ids.includes(id)).length).toBeGreaterThan(30);
   });
+
+  it('lets the Draft groups bring named buttons out in Comfortable, every one with a description', async () => {
+    const draft = mods.find((x) => x.id === 'drafting')!.tabs!.find((t) => t.id === 'draft')!;
+    for (const g of draft.groups) expect(g.named, `Draft/${g.label}`).toBeGreaterThan(0);
+    const cad = flat(draft.groups.flatMap((g) => [...g.tools, ...(g.small ?? [])])).filter((t) => t.id.startsWith('cad.') && !t.id.startsWith('cad.lw') && !['cad.intersect', 'cad.merge', 'cad.hatchDraw'].includes(t.id));
+    expect(cad.filter((t) => !t.tooltip).map((t) => t.id)).toEqual([]);
+  });
 });

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   stepTool, addGroup, addTool, addToNewGroup, changeMyTab, deleteGroup, emptyTab, exportTab, has, importMyTab, importTab, isEmpty, locate, moveGroup,
   myTab, nudgeGroup, nudgeTool, readMyTools, removeTool, renameGroup, resetMyTab, setSize, toolsOf, undoMyTools, useMyTools, visibleTab, FIRST_GROUP,
+  addMyTab, changeMyTabs, deleteMyTab, isMyTab, moveMyTab, renameMyTab, tabList, uniqueTabName, MAX_MY_TABS, MY_TAB,
   type MyTab,
 } from './myTools';
 
@@ -191,5 +192,66 @@ describe('the store', () => {
     changeMyTab((t) => addTool(t, 'b'), 'second');
     expect(toolsOf(myTab(undefined, 'second'))).toEqual(['b']);
     expect(toolsOf(myTab())).toEqual(['a']);
+  });
+});
+
+describe('several My tools tabs (decision 2780)', () => {
+  beforeEach(() => { useMyTools.setState({ tabs: [], past: [] }); });
+  const labels = (tabs: MyTab[]) => tabs.map((t) => t.label);
+
+  it('lists the first tab even when none was kept, and an old single tab stays the first', () => {
+    expect(tabList([]).map((t) => t.id)).toEqual([MY_TAB]);
+    const old = readMyTools({ version: 1, tabs: [{ id: 'my-tools', label: 'My tools', groups: [{ id: 'g', label: 'Favourites', items: [{ tool: 'wall' }] }] }] });
+    expect(old).toHaveLength(1);
+    expect(tabList(old)[0].id).toBe(MY_TAB);
+    expect(toolsOf(tabList(old)[0])).toEqual(['wall']);
+  });
+  it('reads the first tab first, whatever the order kept, and prefixes an id without the prefix', () => {
+    const read = readMyTools({ tabs: [{ id: 'my-x', label: 'X', groups: [] }, { id: 'plain', label: 'P', groups: [] }, { id: 'my-tools', label: 'Mine', groups: [] }] });
+    expect(read.map((t) => t.id)).toEqual(['my-tools', 'my-x', 'my-plain']);
+    expect(read.every((t) => isMyTab(t.id))).toBe(true);
+  });
+  it('adds tabs with names of their own, at the end, up to a limit', () => {
+    let tabs: MyTab[] = [];
+    const a = addMyTab(tabs, 'Interiors'); tabs = a.tabs;
+    const b = addMyTab(tabs, 'interiors'); tabs = b.tabs;
+    expect(labels(tabs)).toEqual(['My tools', 'Interiors', 'interiors 2']);
+    expect(a.id).not.toBe(b.id);
+    expect(isMyTab(a.id!)).toBe(true);
+    while (tabs.length < MAX_MY_TABS) tabs = addMyTab(tabs).tabs;
+    const full = addMyTab(tabs);
+    expect(full.id).toBeNull();
+    expect(full.tabs).toHaveLength(MAX_MY_TABS);
+  });
+  it('renames (a name in use gets a number, an empty one changes nothing) and deletes, but never the first', () => {
+    let tabs = addMyTab(addMyTab([], 'Site').tabs, 'Roofs').tabs;
+    const [first, site, roofs] = tabs;
+    tabs = renameMyTab(tabs, roofs.id, 'Site');
+    expect(labels(tabs)).toEqual(['My tools', 'Site', 'Site 2']);
+    expect(labels(renameMyTab(tabs, roofs.id, '  '))).toEqual(['My tools', 'Site', 'Site 2']);
+    expect(labels(renameMyTab(tabs, first.id, 'Mine'))[0]).toBe('Mine');
+    expect(deleteMyTab(tabs, first.id).map((t) => t.id)).toContain(MY_TAB);
+    expect(deleteMyTab(tabs, site.id).map((t) => t.id)).toEqual([MY_TAB, roofs.id]);
+    expect(uniqueTabName(tabs, 'Site', site.id)).toBe('Site');
+  });
+  it('moves a tab among the others, the first staying first', () => {
+    const tabs = addMyTab(addMyTab([], 'A').tabs, 'B').tabs;
+    const [first, a, b] = tabs;
+    expect(moveMyTab(tabs, b.id, -1).map((t) => t.id)).toEqual([first.id, b.id, a.id]);
+    expect(moveMyTab(tabs, a.id, -1).map((t) => t.id)).toEqual([first.id, a.id, b.id]);
+    expect(moveMyTab(tabs, b.id, 1).map((t) => t.id)).toEqual([first.id, a.id, b.id]);
+    expect(moveMyTab(tabs, first.id, 1).map((t) => t.id)).toEqual([first.id, a.id, b.id]);
+  });
+  it('keeps a list change as one undo step, tools in each tab apart', () => {
+    let id = '';
+    changeMyTabs((tabs) => { const r = addMyTab(tabs, 'Site'); id = r.id!; return r.tabs; });
+    changeMyTab((t) => addTool(t, 'wall'), id);
+    changeMyTab((t) => addTool(t, 'door'));
+    expect(toolsOf(myTab(undefined, id))).toEqual(['wall']);
+    expect(toolsOf(myTab())).toEqual(['door']);
+    undoMyTools(); undoMyTools();
+    expect(labels(useMyTools.getState().tabs)).toEqual(['My tools', 'Site']);
+    undoMyTools();
+    expect(useMyTools.getState().tabs).toEqual([]);
   });
 });

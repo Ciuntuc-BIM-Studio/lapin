@@ -4,7 +4,8 @@
  * tool in the ribbon, by dragging one onto the tab's header, or in the Customize My tools… dialog; reordered by dragging in the
  * ribbon itself or in the dialog. Kept per user in the browser's storage, like the quick tools (decision 259); a tool this
  * edition lacks stays in the file but is not shown, and comes back with its module. The data holds a list of tabs, so more
- * personal tabs can follow; one ships now (`MY_TAB`).
+ * personal tabs can follow: the first is `MY_TAB` (always there, renamed but never deleted: what an older build kept is this one),
+ * and the user adds more of their own (decision 2780: "Interiors", "Site"…), each named, renamed, deleted and ordered.
  *
  * Everything here is pure functions on a tab, a store with an undo stack of the last changes, and the file a tab is exported to.
  */
@@ -29,6 +30,65 @@ let counter = 0;
 export const newId = (prefix = 'g'): string => `${prefix}${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 export const emptyTab = (id = MY_TAB, label = 'My tools'): MyTab => ({ id, label, groups: [] });
+
+// ---- the list of the user's tabs (decision 2780)
+
+/** The tabs' ids all start so (the first is `MY_TAB`); what the ribbon, the rails and the strip use to tell them from a discipline's tab. */
+export const MY_TAB_PREFIX = 'my-';
+export const isMyTab = (id: string | null | undefined): boolean => !!id && id.startsWith(MY_TAB_PREFIX);
+/** The most tabs a user may have: the strip stays readable. */
+export const MAX_MY_TABS = 12;
+/** The name a tab made now takes when none is given. */
+export const NEW_TAB = 'New tab';
+
+/**
+ * The tabs as the ribbon lists them: the first is always `MY_TAB` (an empty one when none was kept: a build that knew one tab
+ * only, or a fresh profile), then the others in their order. Never changes `tabs` itself.
+ */
+export function tabList(tabs: readonly MyTab[]): MyTab[] {
+  const first = tabs.find((t) => t.id === MY_TAB) ?? emptyTab();
+  return [first, ...tabs.filter((t) => t.id !== MY_TAB)];
+}
+
+/** A name not used by another tab: `name`, else `name 2`, `name 3`… (compared without case). */
+export function uniqueTabName(tabs: readonly MyTab[], name: string, except?: string): string {
+  const base = name.trim().slice(0, 60) || NEW_TAB;
+  const used = new Set(tabs.filter((t) => t.id !== except).map((t) => t.label.trim().toLowerCase()));
+  if (!used.has(base.toLowerCase())) return base;
+  for (let n = 2; ; n++) { const c = `${base} ${n}`; if (!used.has(c.toLowerCase())) return c; }
+}
+
+/** A new empty tab at the end (no more than `MAX_MY_TABS`: then the list is returned as it was, id null). */
+export function addMyTab(tabs: readonly MyTab[], label = NEW_TAB): { tabs: MyTab[]; id: string | null } {
+  const list = tabList(tabs);
+  if (list.length >= MAX_MY_TABS) return { tabs: [...tabs], id: null };
+  const id = `${MY_TAB_PREFIX}${newId('t')}`;
+  return { tabs: [...list, emptyTab(id, uniqueTabName(list, label))], id };
+}
+
+/** A tab's name changed (an empty name leaves the old one; a name another tab has gets a number). */
+export function renameMyTab(tabs: readonly MyTab[], id: string, label: string): MyTab[] {
+  const list = tabList(tabs);
+  if (!label.trim() || !list.some((t) => t.id === id)) return [...tabs];
+  return list.map((t) => (t.id === id ? { ...t, label: uniqueTabName(list, label, id) } : t));
+}
+
+/** A tab deleted with its groups; the first (`MY_TAB`) is only ever emptied, so it stays. */
+export function deleteMyTab(tabs: readonly MyTab[], id: string): MyTab[] {
+  if (id === MY_TAB) return [...tabs];
+  return tabList(tabs).filter((t) => t.id !== id);
+}
+
+/** A tab moved one place earlier (-1) or later (1) among the others; the first stays first. */
+export function moveMyTab(tabs: readonly MyTab[], id: string, by: -1 | 1): MyTab[] {
+  const list = tabList(tabs);
+  const i = list.findIndex((t) => t.id === id);
+  const j = i + by;
+  if (i < 1 || j < 1 || j >= list.length) return [...tabs];
+  const out = [...list];
+  [out[i], out[j]] = [out[j], out[i]];
+  return out;
+}
 
 /** Where a tool goes: a group (null: the last one, made if there is none) and a place in it (default the end). */
 export interface Place { group: string | null; index?: number }
@@ -152,7 +212,8 @@ export function readMyTools(stored: unknown): MyTab[] {
     const tab = readTab(t);
     if (tab && !out.some((x) => x.id === tab.id)) out.push(tab);
   }
-  return out;
+  // The first is always the one older builds kept; the others follow in their order.
+  return out.some((t) => t.id === MY_TAB) ? [out.find((t) => t.id === MY_TAB)!, ...out.filter((t) => t.id !== MY_TAB)] : out;
 }
 
 function readTab(v: unknown, fresh = false): MyTab | null {
@@ -177,7 +238,7 @@ function readTab(v: unknown, fresh = false): MyTab | null {
     }
     groups.push({ id, label, items });
   }
-  const id = !fresh && typeof o.id === 'string' && o.id ? o.id : MY_TAB;
+  const id = !fresh && typeof o.id === 'string' && o.id ? (o.id.startsWith(MY_TAB_PREFIX) ? o.id : `${MY_TAB_PREFIX}${o.id}`) : MY_TAB;
   return { id, label: typeof o.label === 'string' && o.label.trim() ? o.label.trim().slice(0, 60) : 'My tools', groups };
 }
 
@@ -262,6 +323,18 @@ export function changeMyTab(f: (tab: MyTab) => MyTab, id = MY_TAB): void {
   useMyTools.setState({ tabs: next, past: [...past, tabs].slice(-UNDO_DEPTH) });
   keep(next);
 }
+
+/** A change to the list of tabs (a tab added, renamed, deleted, moved): kept, and one step more to undo. */
+export function changeMyTabs(f: (tabs: MyTab[]) => MyTab[]): void {
+  const { tabs, past } = useMyTools.getState();
+  const next = f(tabs);
+  if (next === tabs || JSON.stringify(next) === JSON.stringify(tabs)) return;
+  useMyTools.setState({ tabs: next, past: [...past, tabs].slice(-UNDO_DEPTH) });
+  keep(next);
+}
+
+/** The tab the Customize My tools… dialog works on (the first until another is chosen; a tab deleted falls back to it). */
+export const useMyTabChoice = create<{ id: string }>(() => ({ id: MY_TAB }));
 
 /** The last change undone; false when there is none. */
 export function undoMyTools(): boolean {

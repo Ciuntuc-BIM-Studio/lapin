@@ -51,6 +51,7 @@ import { useScope } from './platform/scope';
 import { PropertiesPanel } from './shell/PropertiesPanel';
 import { ToolPropertiesPanel } from './shell/ToolPropertiesPanel';
 import { Ribbon } from './shell/Ribbon';
+import { ToolTipHost } from './shell/ToolTipHost';
 import { StartScreen } from './shell/StartScreen';
 import { useHudFacts, ViewportHud } from './shell/ViewportHud';
 import { TabHoldList } from './viewport/TabHoldList';
@@ -593,6 +594,7 @@ function Workspace() {
   return (
     <div className={`workspace ui-${ui.preset} rows-${ui.parts.rows}`}>
       <Ribbon />
+      <ToolTipHost />
       {/* The tool rails at the window's edges (decision 2430): the quick tools at the far left, the general tools at the far right. */}
       <div className="side-rails">
       <PartBoundary part="Quick tools rail" overlay><LeftRail /></PartBoundary>

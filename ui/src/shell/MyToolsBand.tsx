@@ -17,8 +17,8 @@ import { allTools } from '../platform/modules';
 import type { ToolDef } from '../platform/module';
 import { useExtraTools } from '../platform/extraTools';
 import {
-  MY_DRAG, MY_GROUP_DRAG, MY_TAB, NEW_GROUP, addGroup, addTool, addToNewGroup, changeMyTab, deleteGroup, exportTab, findGroup, getDragged, has, importMyTab, isEmpty,
-  locate, moveGroup, myTab, nudgeGroup, removeTool, renameGroup, resetMyTab, setDragged, setSize, stepTool, undoMyTools, useMyTools, visibleTab, type MyGroup, type MyItem,
+  MY_DRAG, MY_GROUP_DRAG, MY_TAB, NEW_GROUP, NEW_TAB, addGroup, addMyTab, addTool, addToNewGroup, changeMyTab, changeMyTabs, deleteGroup, deleteMyTab, renameMyTab, tabList, useMyTabChoice, exportTab, findGroup, getDragged, has, importMyTab, isEmpty,
+  locate, moveGroup, myTab, nudgeGroup, removeTool, renameGroup, resetMyTab, setDragged, setSize, stepTool, undoMyTools, useMyTools, visibleTab, type MyGroup, type MyItem, type MyTab,
 } from '../app/myTools';
 import { openContextMenu, type MenuItem } from './ContextMenu';
 import { useFlip } from './flip';
@@ -26,11 +26,11 @@ import { useInterface } from '../app/interface';
 import { addToFloatingBar, barOf, removeFromFloatingBar, useRibbonDock } from '../app/ribbonDock';
 import { pressTool } from './pulldown';
 import { SplitArrow } from './SplitArrow';
+import { wheelAcross } from './wheelAcross';
+import { confirmAction, promptText } from './prompts';
 
 /** The group a tool added by a menu goes to: the one last added to, else the last. */
 let lastGroup: string | null = null;
-
-const dialogOpen = () => useUi.setState({ dialog: 'myTools' });
 
 // ---- what puts a tool into the tab, from anywhere in the ribbon
 
@@ -46,12 +46,42 @@ export function toolOfDrag(e: DragEvent): string | null {
 export const carriesTool = (e: DragEvent): boolean => getDragged()?.kind === 'tool' || e.dataTransfer.types.includes(TOOL_DRAG);
 
 /** A tool put in My tools: in a group, or in a new one; the tab says so. */
-export function addToMyTools(tool: string, group: string | 'new' | null = null): void {
-  if (group === 'new') changeMyTab((t) => addToNewGroup(t, tool));
-  else changeMyTab((t) => addTool(t, tool, { group: group ?? (findGroup(t, lastGroup) ? lastGroup : null) }));
-  lastGroup = myTab().groups.find((g) => g.items.some((i) => i.tool === tool))?.id ?? lastGroup;
-  notify('Added to My tools');
+export function addToMyTools(tool: string, group: string | 'new' | null = null, tabId: string = MY_TAB): void {
+  if (group === 'new') changeMyTab((t) => addToNewGroup(t, tool), tabId);
+  else changeMyTab((t) => addTool(t, tool, { group: group ?? (findGroup(t, lastGroup) ? lastGroup : null) }), tabId);
+  lastGroup = myTab(undefined, tabId).groups.find((g) => g.items.some((i) => i.tool === tool))?.id ?? lastGroup;
+  notify(tabId === MY_TAB ? 'Added to My tools' : 'Added to the tab');
 }
+
+/** The Customize My tools… dialog, open on a tab. */
+export function openMyToolsDialog(tabId: string = MY_TAB): void {
+  useMyTabChoice.setState({ id: tabId });
+  useUi.setState({ dialog: 'myTools' });
+}
+
+/** A new custom tab, named by the user, and the ribbon on it. */
+export async function newCustomTab(): Promise<string | null> {
+  const name = await promptText('Name of the new tab', NEW_TAB);
+  if (name === null) return null;
+  let id: string | null = null;
+  changeMyTabs((tabs) => { const r = addMyTab(tabs, name || NEW_TAB); id = r.id; return r.tabs; });
+  if (id) useUi.setState({ tab: id });
+  else notify('There are as many custom tabs as there can be.');
+  return id;
+}
+
+/** A custom tab deleted, after asking; the ribbon goes back to My tools. */
+export async function deleteCustomTab(id: string): Promise<void> {
+  if (id === MY_TAB) return;
+  const tab = tabList(useMyTools.getState().tabs).find((t) => t.id === id);
+  if (!tab || !(await confirmAction('Delete the tab {name}? Its groups and tools go with it (Undo brings them back).', { name: tab.label }))) return;
+  changeMyTabs((tabs) => deleteMyTab(tabs, id));
+  if (useUi.getState().tab === id) useUi.setState({ tab: MY_TAB });
+  if (useMyTabChoice.getState().id === id) useMyTabChoice.setState({ id: MY_TAB });
+}
+
+/** A custom tab renamed. */
+export const renameCustomTab = (id: string, name: string): void => changeMyTabs((tabs) => renameMyTab(tabs, id, name));
 
 /** What the right-click on a ribbon tool offers. */
 export function toolMenu(e: MouseEvent, tl: ToolDef): void {
@@ -67,10 +97,18 @@ export function toolMenu(e: MouseEvent, tl: ToolDef): void {
     }
     items.push({ label: 'Add to a new group in My tools', onSelect: () => addToMyTools(tl.id, 'new') });
   }
+  // The user's other tabs: one entry for each, to put the tool in (or take it out of).
+  const others = tabList(useMyTools.getState().tabs).filter((t) => t.id !== MY_TAB);
+  if (others.length) {
+    items.push({ label: 'Add to a custom tab…', onSelect: () => openContextMenu(x, y, others.map((t) => (has(t, tl.id)
+      ? { label: `✓ ${t.label}`, raw: true, onSelect: () => changeMyTab((c) => removeTool(c, tl.id), t.id) }
+      : { label: t.label, raw: true, onSelect: () => addToMyTools(tl.id, null, t.id) }))) });
+  }
   const ws = useInterface.getState().workspace;
   if (barOf(useRibbonDock.getState(), ws)?.tools.includes(tl.id)) items.push({ label: 'Remove from the floating toolbar', onSelect: () => removeFromFloatingBar(ws, tl.id) });
   else items.push({ label: 'Add to the floating toolbar', onSelect: () => addToFloatingBar(ws, tl.id) });
-  items.push({ label: 'Customize My tools…', onSelect: dialogOpen });
+  items.push({ label: 'New custom tab…', onSelect: () => void newCustomTab() });
+  items.push({ label: 'Customize My tools…', onSelect: () => openMyToolsDialog() });
   openContextMenu(x, y, items);
 }
 
@@ -85,15 +123,15 @@ export function toolDragProps(id: string, internal = false) {
 
 // ---- export and import
 
-export async function exportMyTools(): Promise<void> {
-  const tab = myTab();
+export async function exportMyTools(tabId: string = MY_TAB): Promise<void> {
+  const tab = myTab(undefined, tabId);
   await saveFile(new TextEncoder().encode(exportTab(tab)), `${safeFileName(tab.label, 'my-tools')}.json`, 'application/json');
 }
 
-export async function importMyTools(): Promise<void> {
+export async function importMyTools(tabId: string = MY_TAB): Promise<void> {
   const file = await pickFile('My tools', 'json');
   if (!file) return;
-  if (!importMyTab(new TextDecoder().decode(file.bytes))) notify('The file is not a My tools file.');
+  if (!importMyTab(new TextDecoder().decode(file.bytes), tabId)) notify('The file is not a My tools file.');
 }
 
 /** A tool's hover text: its name and keys, then a script tool's own tooltip. */
@@ -110,8 +148,10 @@ type Over = { kind: 'tool'; group: string | null; index: number } | { kind: 'gro
 /** The tool focused after a change (a move by keys keeps the focus on it). */
 const refocus = create<{ tool: string | null }>(() => ({ tool: null }));
 
-export function MyToolsBand({ icons, drop, onPicked }: { icons: boolean; drop?: boolean; onPicked?: () => void }) {
-  const stored = useMyTools((s) => myTab(s.tabs));
+export function MyToolsBand({ icons, drop, onPicked, tabId = MY_TAB }: { icons: boolean; drop?: boolean; onPicked?: () => void; tabId?: string }) {
+  const stored = useMyTools((s) => myTab(s.tabs, tabId));
+  const change = (f: (t: MyTab) => MyTab) => changeMyTab(f, tabId);
+  const dialogOpen = () => openMyToolsDialog(tabId);
   const tool = useUi((s) => s.tool);
   // A script's tools come and go while the app runs (decision 489, stage 4).
   useExtraTools((s) => s.rev);
@@ -167,19 +207,19 @@ export function MyToolsBand({ icons, drop, onPicked }: { icons: boolean; drop?: 
     const o = over, d = getDragged();
     clear();
     if (!o) return;
-    if (o.kind === 'group' && d?.kind === 'group') { const id = d.id; changeMyTab((t) => moveGroup(t, id, o.index)); return; }
+    if (o.kind === 'group' && d?.kind === 'group') { const id = d.id; change((t) => moveGroup(t, id, o.index)); return; }
     const id = toolOfDrag(e);
-    if (o.kind === 'tool' && id) { changeMyTab((t) => addTool(t, id, { group: o.group, index: o.index })); lastGroup = o.group; }
+    if (o.kind === 'tool' && id) { change((t) => addTool(t, id, { group: o.group, index: o.index })); lastGroup = o.group; }
   };
 
   const key = (e: KeyboardEvent, id: string) => {
     if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
-      changeMyTab((t) => stepTool(t, id, e.key === 'ArrowLeft' ? -1 : 1));
+      change((t) => stepTool(t, id, e.key === 'ArrowLeft' ? -1 : 1));
       refocus.setState({ tool: id });
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
-      changeMyTab((t) => removeTool(t, id));
+      change((t) => removeTool(t, id));
     }
   };
 
@@ -187,10 +227,10 @@ export function MyToolsBand({ icons, drop, onPicked }: { icons: boolean; drop?: 
     e.preventDefault(); e.stopPropagation();
     const at = locate(tab, id);
     openContextMenu(e.clientX, e.clientY, [
-      { label: 'Remove from My tools', onSelect: () => changeMyTab((t) => removeTool(t, id)) },
-      { label: it.large ? 'Make small' : 'Make large', onSelect: () => changeMyTab((t) => setSize(t, id, !it.large)) },
-      { label: 'Move earlier', disabled: !at || (at.g === 0 && at.i === 0), onSelect: () => changeMyTab((t) => stepTool(t, id, -1)) },
-      { label: 'Move later', disabled: !at || (at.g === tab.groups.length - 1 && at.i === tab.groups[at.g].items.length - 1), onSelect: () => changeMyTab((t) => stepTool(t, id, 1)) },
+      { label: 'Remove from My tools', onSelect: () => change((t) => removeTool(t, id)) },
+      { label: it.large ? 'Make small' : 'Make large', onSelect: () => change((t) => setSize(t, id, !it.large)) },
+      { label: 'Move earlier', disabled: !at || (at.g === 0 && at.i === 0), onSelect: () => change((t) => stepTool(t, id, -1)) },
+      { label: 'Move later', disabled: !at || (at.g === tab.groups.length - 1 && at.i === tab.groups[at.g].items.length - 1), onSelect: () => change((t) => stepTool(t, id, 1)) },
       { label: 'Customize My tools…', onSelect: dialogOpen },
     ]);
   };
@@ -198,22 +238,27 @@ export function MyToolsBand({ icons, drop, onPicked }: { icons: boolean; drop?: 
     e.preventDefault(); e.stopPropagation();
     openContextMenu(e.clientX, e.clientY, [
       { label: 'Rename group', onSelect: () => setRenaming(g.id) },
-      { label: 'Move group earlier', disabled: gi === 0, onSelect: () => changeMyTab((t) => nudgeGroup(t, g.id, -1)) },
-      { label: 'Move group later', disabled: gi === tab.groups.length - 1, onSelect: () => changeMyTab((t) => nudgeGroup(t, g.id, 1)) },
-      { label: 'New group', onSelect: () => changeMyTab((t) => addGroup(t, NEW_GROUP, gi + 1).tab) },
-      { label: 'Delete group', onSelect: () => changeMyTab((t) => deleteGroup(t, g.id)) },
+      { label: 'Move group earlier', disabled: gi === 0, onSelect: () => change((t) => nudgeGroup(t, g.id, -1)) },
+      { label: 'Move group later', disabled: gi === tab.groups.length - 1, onSelect: () => change((t) => nudgeGroup(t, g.id, 1)) },
+      { label: 'New group', onSelect: () => change((t) => addGroup(t, NEW_GROUP, gi + 1).tab) },
+      { label: 'Delete group', onSelect: () => change((t) => deleteGroup(t, g.id)) },
       { label: 'Undo the last change', disabled: useMyTools.getState().past.length === 0, onSelect: () => { undoMyTools(); } },
     ]);
   };
   const bandMenu = (e: MouseEvent) => {
     e.preventDefault();
     openContextMenu(e.clientX, e.clientY, [
-      { label: 'New group', onSelect: () => changeMyTab((t) => addGroup(t).tab) },
+      { label: 'New group', onSelect: () => change((t) => addGroup(t).tab) },
+      { label: 'New custom tab…', onSelect: () => void newCustomTab() },
+      ...(tabId === MY_TAB ? [] : [
+        { label: 'Rename this tab', onSelect: () => void promptText('Name of the tab', stored.label).then((n) => { if (n !== null) renameCustomTab(tabId, n); }) },
+        { label: 'Delete this tab…', onSelect: () => void deleteCustomTab(tabId) },
+      ]),
       { label: 'Customize My tools…', onSelect: dialogOpen },
-      { label: 'Export My tools…', onSelect: () => void exportMyTools() },
-      { label: 'Import My tools…', onSelect: () => void importMyTools() },
+      { label: 'Export My tools…', onSelect: () => void exportMyTools(tabId) },
+      { label: 'Import My tools…', onSelect: () => void importMyTools(tabId) },
       { label: 'Undo the last change', disabled: useMyTools.getState().past.length === 0, onSelect: () => { undoMyTools(); } },
-      { label: 'Empty My tools', disabled: tab.groups.length === 0, onSelect: () => resetMyTab() },
+      { label: 'Empty My tools', disabled: tab.groups.length === 0, onSelect: () => resetMyTab(tabId) },
     ]);
   };
 
@@ -228,7 +273,7 @@ export function MyToolsBand({ icons, drop, onPicked }: { icons: boolean; drop?: 
     const keys = bindingText(tl.id);
     const small = !it.large;
     const common = {
-      'data-flip': it.tool, 'data-my-tool': it.tool, type: 'button' as const,
+      'data-flip': it.tool, 'data-my-tool': it.tool, 'data-tip-tool': it.tool, type: 'button' as const,
       onClick: (e: MouseEvent<HTMLButtonElement>) => press(tl, e.currentTarget), onContextMenu: (e: MouseEvent) => itemMenu(e, it.tool, it), onKeyDown: (e: KeyboardEvent) => key(e, it.tool),
       onDragOver: (e: DragEvent) => overItem(e, g, i, small), onDrop: dropped,
       ...toolDragProps(it.tool, true),
@@ -256,7 +301,7 @@ export function MyToolsBand({ icons, drop, onPicked }: { icons: boolean; drop?: 
 
   const empty = isEmpty(tab);
   return (
-    <div ref={host} className={`band my-band${icons ? ' icons' : ''}${drop ? ' drop' : ''}${over && tab.groups.length === 0 ? ' over' : ''}`} role="toolbar" aria-label="My tools" data-testid="my-tools-band"
+    <div ref={host} className={`band my-band${icons ? ' icons' : ''}${drop ? ' drop' : ''}${over && tab.groups.length === 0 ? ' over' : ''}`} role="toolbar" aria-label={tab.label} data-testid="my-tools-band" data-my-tab={tabId} onWheel={wheelAcross}
       onContextMenu={bandMenu} onDragOver={overBand} onDrop={dropped} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}>
       {tab.groups.map((g, gi) => {
         const groupMark = over?.kind === 'group' ? (over.index === gi ? ' drop-before' : over.index === tab.groups.length && gi === tab.groups.length - 1 ? ' drop-after' : '') : '';
@@ -269,13 +314,13 @@ export function MyToolsBand({ icons, drop, onPicked }: { icons: boolean; drop?: 
           else cells.push({ items: [{ it, i }], small: !icons && !it.large });
         });
         const label = renaming === g.id
-          ? <RenameField value={g.label} onDone={(v) => { setRenaming(null); if (v !== null) changeMyTab((t) => renameGroup(t, g.id, v)); }} />
+          ? <RenameField value={g.label} onDone={(v) => { setRenaming(null); if (v !== null) change((t) => renameGroup(t, g.id, v)); }} />
           : (
             <div className="group-label my-group-label" draggable tabIndex={0} data-my-group={g.id} title="Drag to move the group; double-click to rename"
               onDoubleClick={() => setRenaming(g.id)} onContextMenu={(e) => groupMenu(e, g, gi)}
               onDragStart={(e) => { e.dataTransfer.setData(MY_GROUP_DRAG, g.id); e.dataTransfer.effectAllowed = 'move'; setDragged({ kind: 'group', id: g.id }); }} onDragEnd={clear}
               onKeyDown={(e) => {
-                if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); changeMyTab((t) => nudgeGroup(t, g.id, e.key === 'ArrowLeft' ? -1 : 1)); requestAnimationFrame(() => host.current?.querySelector<HTMLElement>(`[data-my-group="${CSS.escape(g.id)}"]`)?.focus()); }
+                if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); change((t) => nudgeGroup(t, g.id, e.key === 'ArrowLeft' ? -1 : 1)); requestAnimationFrame(() => host.current?.querySelector<HTMLElement>(`[data-my-group="${CSS.escape(g.id)}"]`)?.focus()); }
                 else if (e.key === 'F2' || e.key === 'Enter') { e.preventDefault(); setRenaming(g.id); }
               }}>
               {g.label}

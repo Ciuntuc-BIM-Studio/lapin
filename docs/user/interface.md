@@ -47,6 +47,8 @@ Show, hide or move a tab under **Tabs** in the same dialog and the choice become
 
 The ribbon's large tools show their keyboard letters while you hold <kbd>Alt</kbd> alone, as Office's key tips do; their tooltips always have them. **View → Interface → Keys on tools** can show them **Always** instead of **While Alt is held**, the default, or **Toggle with Alt**: a short tap of <kbd>Alt</kbd> shows the letters and the next tap hides them (any other key, <kbd>Esc</kbd>, a click or leaving the window hides them too), and the browser's own menu bar does not take the focus. In Comfortable, a band wider than the window shows its small tools as icons only, with their names in the tooltips, until the window is wide enough again. The **Group** panel, on the tabs that have it, holds **Create group**, **Make component**, **Make apartment type**, **Add to detail set**, **Ungroup**, **Edit group** and **Remove from group**.
 
+**Tooltips with a line of explanation.** Rest the pointer on a tool button (in the ribbon, My tools, the ribbon on a side, or either tool rail) and, after a short pause, a small card shows its name, its keys and a line saying what it is for. A tool with no explanation shows its name and keys only. In **Comfortable** the **Draft** tab shows its tools as buttons with their names again (the first of each group large, the rest small); **Compact** keeps Draft as one low band of icons.
+
 In every mode the top bar keeps **Undo** and **Redo** at its right end: with their names in Comfortable, as two arrows in Compact and Focus (<kbd>Ctrl</kbd> <kbd>Z</kbd> and <kbd>Ctrl</kbd> <kbd>Y</kbd>; their tooltip says what they undo).
 
 Below the modes, each part can be set on its own: the ribbon, the quick tools (or none: the number keys still work), the general tools' rail, the command line, the HUD, the tool's prompt and fields, the key plan, the panels and the height of the property rows. Changing one part makes the choice **Custom**.
@@ -142,6 +144,8 @@ Every ribbon tab ends with a **⚙** button. It opens **Ribbon tools**, the list
 - **Export…** and **Import…** save the tab as a small file you can take to another computer or give to a colleague.
 
 Lapin keeps My tools on this computer, for you (the desktop app and the browser apart). A tool your edition lacks is hidden, not lost: it comes back with its module.
+
+**More than one tab of your own.** **New custom tab…** (in the My tools dialog, in the menu of a tool or of the tab's band, or in a tab's right-click menu) makes another tab, named as you like: *Interiors*, *Site*… The new tabs stand after the workspace's tabs, each with its own groups and tools; right-click one, or double-click its name, to rename it in place; its menu also moves it left or right and deletes it (after asking: **Undo** in My tools brings it back). **My tools**, the first, can be renamed but not deleted. A tool's right-click menu offers **Add to a custom tab…**. A tab made by an older version stays the first. The mouse wheel scrolls these tabs sideways when they are wider than the window, as the other tabs do.
 
 ![My tools](shots/my-tools-empty.webp)
 

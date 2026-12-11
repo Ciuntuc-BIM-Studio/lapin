@@ -759,7 +759,7 @@ registerCommand({ names: ['LWEXTEND', 'LWEX'], label: 'Linework extend', start: 
 registerCommand({ names: ['LWRESET', 'LWR'], label: 'Linework reset', start: lineworkReset });
 
 /** A CAD command started from the ribbon, as if typed. */
-const cad = (id: string, label: string, icon: ToolDef['icon'], command: string): ToolDef => ({ id: `cad.${id}`, label, icon, run: () => void startCommand(command) });
+const cad = (id: string, label: string, icon: ToolDef['icon'], command: string, tooltip?: string): ToolDef => ({ id: `cad.${id}`, label, icon, ...(tooltip ? { tooltip } : {}), run: () => void startCommand(command) });
 
 /**
  * A polyline with arc sides' grips (forum topic 344, decision 998): its vertices (the arcs on either side keep their bulge, so
@@ -1142,8 +1142,8 @@ const orderSteps = pulldownTool('drafting.orderSteps', orderTools[1].label, orde
 const orderGroup = { label: 'Order', tools: [orderTools[0], orderTools[3]], small: [orderSteps] };
 
 // Forum topic 439, tabs step (docs/plan-ui-consolidation.md T1): variants of one tool under one button; each keeps its id and letters.
-const shapeTools = splitTool('drafting.shapeTools', [cad('union', 'Add shapes', SquaresUnite, 'UNION'), cad('subtract', 'Subtract shapes', SquaresSubtract, 'SUBTRACT'), cad('intersect', 'Intersect shapes', SquaresIntersect, 'INTERSECT'), cad('merge', 'Merge shapes', Combine, 'MERGESHAPES')]);
-const hatchTools = splitTool('drafting.hatchTools', [cad('hatch', 'Hatch', Hash, 'HATCH'), cad('hatchDraw', 'Hatch by points', PencilLine, 'HATCHDRAW')]);
+const shapeTools = splitTool('drafting.shapeTools', [cad('union', 'Add shapes', SquaresUnite, 'UNION', 'Join closed shapes into one outline'), cad('subtract', 'Subtract shapes', SquaresSubtract, 'SUBTRACT', 'Cut closed shapes out of another'), cad('intersect', 'Intersect shapes', SquaresIntersect, 'INTERSECT'), cad('merge', 'Merge shapes', Combine, 'MERGESHAPES')]);
+const hatchTools = splitTool('drafting.hatchTools', [cad('hatch', 'Hatch', Hash, 'HATCH', 'Fill a closed outline with a hatch pattern or a colour'), cad('hatchDraw', 'Hatch by points', PencilLine, 'HATCHDRAW')]);
 const lineworkEdits = pulldownTool('drafting.lineworkEdits', 'Join linework', CornerUpRight, [cad('lwJoin', 'Join linework', CornerUpRight, 'LWJOIN'), cad('lwTrim', 'Trim linework', Scissors, 'LWTRIM'), cad('lwExtend', 'Extend linework', ArrowRightToLine, 'LWEXTEND'), cad('lwReset', 'Reset linework', Eraser, 'LWRESET')]);
 const tagTools = pulldownTool('drafting.tagTools', tagOpeningsTool.label, tagOpeningsTool.icon, [tagOpeningsTool, tagByCategoryTool]);
 
@@ -1203,21 +1203,21 @@ const drafting: LapinModule = {
       // Core's Modify group is this tab's Modify: its Move, Copy… are drawn once, Scale, Array and Erase stay, and the rest of core's (Pin, Match properties, groups) join them.
       include: ['groups'],
       groups: [
-        // The whole tab is small buttons (the user: "the buttons can still be smaller"), in columns of three, the most used first (decision 2570).
-        { label: 'Draw', tools: [], small: [cad('line', 'Line', Slash, 'LINE'), cad('pline', 'Polyline', Waypoints, 'PLINE'), cad('spline', 'Spline', Spline, 'SPLINE'), cad('rect', 'Rectangle', RectangleHorizontal, 'RECTANGLE'), cad('circle', 'Circle', Circle, 'CIRCLE'), cad('arc', 'Arc', Redo2, 'ARC'), cad('ellipse', 'Ellipse', EllipseIcon, 'ELLIPSE'), revisionCloudTool] },
-        { label: 'Modify', tools: [], small: [cad('move', 'Move', Move, 'MOVE'), cad('copy', 'Copy', Copy, 'COPY'), cad('rotate', 'Rotate', RotateCw, 'ROTATEREF'), cad('mirror', 'Mirror', FlipHorizontal2, 'MIRROR'), cad('stretch', 'Stretch', MoveDiagonal2, 'STRETCH'), cad('scale', 'Scale', Scaling, 'SCALE'), cad('array', 'Array', Grid3x3, 'ARRAY'), cad('erase', 'Erase', Eraser, 'ERASE')] },
-        { label: 'Edit', tools: [], small: [cad('offset', 'Offset', CopyPlus, 'OFFSET'), cad('trim', 'Trim', Scissors, 'TRIM'), cad('extend', 'Extend', ArrowRightToLine, 'EXTEND'), cad('fillet', 'Fillet', CornerUpRight, 'FILLET'), cad('chamfer', 'Chamfer', CornerUpRight, 'CHAMFER'), cad('join', 'Join', Link2, 'JOIN'), cad('explode', 'Explode', Unlink2, 'EXPLODE'), cad('divide', 'Divide', GitCommitHorizontal, 'DIVIDE'), cad('measureAlong', 'Measure along', Ruler, 'MEASUREALONG')] },
+        // The whole tab is small buttons (the user: "the buttons can still be smaller"), in columns of three, the most used first (decision 2570); the ribbon with names (Comfortable) brings the first `named` of each group out as named buttons (decision 2780).
+        { label: 'Draw', named: 7, tools: [], small: [cad('line', 'Line', Slash, 'LINE', 'Draw a straight line between two points'), cad('pline', 'Polyline', Waypoints, 'PLINE', 'Draw connected line and arc segments as one shape'), cad('spline', 'Spline', Spline, 'SPLINE', 'Draw a smooth curve through points'), cad('rect', 'Rectangle', RectangleHorizontal, 'RECTANGLE', 'Draw a rectangle from two opposite corners'), cad('circle', 'Circle', Circle, 'CIRCLE', 'Draw a circle from its centre and radius'), cad('arc', 'Arc', Redo2, 'ARC', 'Draw part of a circle through three points'), cad('ellipse', 'Ellipse', EllipseIcon, 'ELLIPSE', 'Draw an ellipse from its centre and two axes'), revisionCloudTool] },
+        { label: 'Modify', named: 4, tools: [], small: [cad('move', 'Move', Move, 'MOVE', 'Move the selected shapes to a new place'), cad('copy', 'Copy', Copy, 'COPY', 'Copy the selected shapes to one or more places'), cad('rotate', 'Rotate', RotateCw, 'ROTATEREF', 'Turn the selected shapes around a point'), cad('mirror', 'Mirror', FlipHorizontal2, 'MIRROR', 'Flip the selected shapes across a line'), cad('stretch', 'Stretch', MoveDiagonal2, 'STRETCH', 'Stretch the shapes by the points inside a window'), cad('scale', 'Scale', Scaling, 'SCALE', 'Make the selected shapes larger or smaller around a point'), cad('array', 'Array', Grid3x3, 'ARRAY', 'Repeat the selected shapes in rows and columns or around a point'), cad('erase', 'Erase', Eraser, 'ERASE', 'Delete the selected shapes')] },
+        { label: 'Edit', named: 4, tools: [], small: [cad('offset', 'Offset', CopyPlus, 'OFFSET', 'Draw a parallel copy of a line or shape at a distance'), cad('trim', 'Trim', Scissors, 'TRIM', 'Cut a line back to where it meets another'), cad('extend', 'Extend', ArrowRightToLine, 'EXTEND', 'Lengthen a line until it meets another'), cad('fillet', 'Fillet', CornerUpRight, 'FILLET', 'Round the corner between two lines'), cad('chamfer', 'Chamfer', CornerUpRight, 'CHAMFER', 'Cut the corner between two lines with a straight edge'), cad('join', 'Join', Link2, 'JOIN', 'Join lines and arcs that touch into one polyline'), cad('explode', 'Explode', Unlink2, 'EXPLODE', 'Break a polyline or a block into its separate lines'), cad('divide', 'Divide', GitCommitHorizontal, 'DIVIDE', 'Place points along a line in equal parts'), cad('measureAlong', 'Measure along', Ruler, 'MEASUREALONG', 'Place points along a line at a set distance')] },
         // Add, Subtract, Intersect and Merge closed shapes, a fill or none (in-app report #234, decision 1194).
-        { label: 'Shapes', tools: [], small: [shapeTools] },
-        { label: 'Fill', tools: [], small: [hatchTools, cad('saveHatch', 'Save as hatch pattern', Grid3x3, 'SAVEHATCH')] },
-        { label: 'Symbol', tools: [], small: [cad('symbol', 'Symbol', Shapes, 'SYMBOL'), cad('saveSymbol', 'Save as symbol', FolderPlus, 'SAVESYMBOL')] },
+        { label: 'Shapes', named: 1, tools: [], small: [shapeTools] },
+        { label: 'Fill', named: 1, tools: [], small: [hatchTools, cad('saveHatch', 'Save as hatch pattern', Grid3x3, 'SAVEHATCH', 'Keep the selected lines as a hatch pattern')] },
+        { label: 'Symbol', named: 1, tools: [], small: [cad('symbol', 'Symbol', Shapes, 'SYMBOL', 'Place a saved drawing symbol'), cad('saveSymbol', 'Save as symbol', FolderPlus, 'SAVESYMBOL', 'Keep the selected shapes as a symbol to place again')] },
         // Annotate keeps its large Order buttons; here they are small.
-        { ...orderGroup, tools: [], small: [orderTools[0], orderTools[3], orderSteps] },
-        { label: 'Linework', tools: [], small: [cad('linework', 'Linework', PenLine, 'LINEWORK'), lineworkEdits] },
+        { ...orderGroup, named: 2, tools: [], small: [orderTools[0], orderTools[3], orderSteps] },
+        { label: 'Linework', named: 1, tools: [], small: [cad('linework', 'Linework', PenLine, 'LINEWORK', 'Change how a line the view draws of the model is shown'), lineworkEdits] },
         // Drafted lines and shapes made into elements by the modules' converters (docs/plan-user-extensibility.md §7.4–7.5).
-        { label: 'Convert', tools: [], small: [{ id: 'drafting.convert', label: 'Convert to…', icon: Replace, run: () => void convertSelection() }, { id: 'drafting.convertLayers', label: 'Convert layers…', icon: Layers, run: () => void convertLayersInFront() }] },
-        { label: 'Layers', tools: [], small: [{ id: 'drafting.layers', label: 'Layers', icon: Layers, run: () => useUi.setState({ dialog: 'draftLayers' }) }] },
-        { label: 'Import', tools: [], small: [{ id: 'drafting.importDxf', label: 'Import DXF', icon: FileInput, run: () => void importDxf() }, { id: 'drafting.importTrace', label: 'PDF or image', icon: ImageIcon, run: () => void importTrace() }, scaleImage] },
+        { label: 'Convert', named: 1, tools: [], small: [{ id: 'drafting.convert', label: 'Convert to…', icon: Replace, tooltip: 'Turn drafted lines and shapes into building elements', run: () => void convertSelection() }, { id: 'drafting.convertLayers', label: 'Convert layers…', icon: Layers, tooltip: 'Turn every drafted shape on chosen layers into elements', run: () => void convertLayersInFront() }] },
+        { label: 'Layers', named: 1, tools: [], small: [{ id: 'drafting.layers', label: 'Layers', icon: Layers, tooltip: 'Set the drafting layers: colour, line type and what is shown', run: () => useUi.setState({ dialog: 'draftLayers' }) }] },
+        { label: 'Import', named: 2, tools: [], small: [{ id: 'drafting.importDxf', label: 'Import DXF', icon: FileInput, tooltip: 'Bring a DXF drawing into this view', run: () => void importDxf() }, { id: 'drafting.importTrace', label: 'PDF or image', icon: ImageIcon, tooltip: 'Place a PDF or an image under the drawing to trace over it', run: () => void importTrace() }, scaleImage] },
       ],
     },
     {
@@ -1234,7 +1234,7 @@ const drafting: LapinModule = {
           levelTool,
         ] },
         // Symbols of the user's own (docs/plan-user-extensibility.md §3): placed with a ghost (R/Space turns, X and Y flip), made from drafting, managed and edited in Manage → Symbols….
-        { label: 'Symbols', tools: [cad('symbol', 'Symbol', Shapes, 'SYMBOL'), cad('saveSymbol', 'Save as symbol', FolderPlus, 'SAVESYMBOL')], small: [cad('saveHatch', 'Save as hatch pattern', Grid3x3, 'SAVEHATCH'), { id: 'drafting.symbols', label: 'Symbols…', icon: SymbolsIcon, run: () => openPlaceCatalog('symbols') }] },
+        { label: 'Symbols', tools: [cad('symbol', 'Symbol', Shapes, 'SYMBOL', 'Place a saved drawing symbol'), cad('saveSymbol', 'Save as symbol', FolderPlus, 'SAVESYMBOL', 'Keep the selected shapes as a symbol to place again')], small: [cad('saveHatch', 'Save as hatch pattern', Grid3x3, 'SAVEHATCH', 'Keep the selected lines as a hatch pattern'), { id: 'drafting.symbols', label: 'Symbols…', icon: SymbolsIcon, run: () => openPlaceCatalog('symbols') }] },
         orderGroup,
         // An element's own sheet (decision 581): its views from its own axes, chosen in a dialog with the engine's live preview.
         { label: 'Shop drawings', tools: [{

@@ -52,6 +52,7 @@ export function RichTooltip({ tool, shortcut, x, y }: { tool: ToolDef; shortcut?
         {shortcut && <kbd data-no-i18n>{shortcut}</kbd>}
       </div>
       <GestureDiagram kind={kind} />
+      {tool.tooltip && <span className="small">{tool.tooltip}</span>}
       <span className="muted small">{caption}</span>
     </div>
   );

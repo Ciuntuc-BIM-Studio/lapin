@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
 import { ChevronDown, ChevronUp, GripHorizontal, Sparkles, Star, X } from 'lucide-react';
 import { useInterface } from '../app/interface';
-import { MY_TAB } from '../app/myTools';
+import { isMyTab } from '../app/myTools';
 import { useUi } from '../app/store';
 import { hint } from '../app/commands';
 import { findTool } from '../platform/modules';
@@ -25,7 +25,7 @@ import { EMPTY_BAR, addToFloatingBar, barOf, changeBar, clampBar, clearFloatingB
 
 /** A tab's icon on the rail: the first tool's icon of its first group (a tab has none of its own). */
 function tabIcon(t: RibbonTabDef): ToolDef['icon'] {
-  if (t.id === MY_TAB) return Star;
+  if (isMyTab(t.id)) return Star;
   return t.groups.flatMap((g) => g.tools)[0]?.icon ?? Star;
 }
 
@@ -77,7 +77,7 @@ export function RibbonRail() {
       {shown && at && (
         <div className="rail-flyout" style={{ top: Math.min(at.top, Math.max(0, window.innerHeight - 120)), ...(place === 'left' ? { left: at.left } : { right: at.right }) }}>
           <div className="rail-flyout-title" data-i18n-ctx={shown.i18nCtx}>{shown.label}</div>
-          {shown.id === MY_TAB ? <MyToolsBand icons drop onPicked={() => setOpen(null)} /> : <Band tab={shown} icons flyout onPicked={() => setOpen(null)} />}
+          {isMyTab(shown.id) ? <MyToolsBand key={shown.id} tabId={shown.id} icons drop onPicked={() => setOpen(null)} /> : <Band tab={shown} icons flyout onPicked={() => setOpen(null)} />}
         </div>
       )}
     </nav>
@@ -122,7 +122,7 @@ export function SuggestNearCursor() {
     <div className="floating-toolbar suggest-near" role="toolbar" aria-label="Suggested tools" data-testid="suggest-near" style={{ left: at.x, top: at.y }}>
       <div className="fb-tools">
         {tools.map((tl) => (
-          <button type="button" key={tl.id} className="tool icon-only" title={hint(tl.id, tl.label)} aria-label={tl.label} onClick={(e) => { setAt(null); pressTool(tl, e.currentTarget); }}>
+          <button type="button" key={tl.id} className="tool icon-only" title={hint(tl.id, tl.label)} data-tip-tool={tl.id} aria-label={tl.label} onClick={(e) => { setAt(null); pressTool(tl, e.currentTarget); }}>
             <tl.icon size={18} strokeWidth={1.5} />
           </button>
         ))}
@@ -190,7 +190,7 @@ export function FloatingToolbar() {
       {!bar.collapsed && (
         <div className="fb-tools">
           {tools.map((tl) => (
-            <button type="button" key={tl.id} className={`tool icon-only${toolId === tl.id ? ' on' : ''}`} title={hint(tl.id, tl.label)} aria-label={tl.label} {...toolDragProps(tl.id)} onContextMenu={(e) => itemMenu(e, tl.id)} onClick={(e) => pressTool(tl, e.currentTarget)}>
+            <button type="button" key={tl.id} className={`tool icon-only${toolId === tl.id ? ' on' : ''}`} title={hint(tl.id, tl.label)} data-tip-tool={tl.id} aria-label={tl.label} {...toolDragProps(tl.id)} onContextMenu={(e) => itemMenu(e, tl.id)} onClick={(e) => pressTool(tl, e.currentTarget)}>
               <tl.icon size={18} strokeWidth={1.5} />
             </button>
           ))}
@@ -200,7 +200,7 @@ export function FloatingToolbar() {
         <div className="fb-tools fb-suggested" data-testid="floating-suggested" title="Suggested from what you did before">
           <Sparkles size={12} className="fb-spark" aria-hidden />
           {suggested.map((tl) => (
-            <button type="button" key={tl.id} className="tool icon-only" title={hint(tl.id, tl.label)} aria-label={tl.label} onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [{ label: 'Add to the floating toolbar', onSelect: () => addToFloatingBar(workspace, tl.id) }]); }} onClick={(e) => pressTool(tl, e.currentTarget)}>
+            <button type="button" key={tl.id} className="tool icon-only" title={hint(tl.id, tl.label)} data-tip-tool={tl.id} aria-label={tl.label} onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [{ label: 'Add to the floating toolbar', onSelect: () => addToFloatingBar(workspace, tl.id) }]); }} onClick={(e) => pressTool(tl, e.currentTarget)}>
               <tl.icon size={18} strokeWidth={1.5} />
             </button>
           ))}

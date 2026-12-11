@@ -224,6 +224,12 @@ export interface PlaceEntry {
 
 export interface RibbonGroupDef {
   label: string; tools: ToolDef[]; small?: ToolDef[];
+  /**
+   * For a group drawn as small buttons only (the Draft tab's low band, decision 2570): how many of the first `small` tools stand as large
+   * buttons with their names when the ribbon shows names (Comfortable, "Large with names"; decision 2780); the icon band of the
+   * dense modes keeps them all small. See app/ribbonLayout.ts.
+   */
+  named?: number;
   /** Another module's group on the same tab this one goes after (the gates after the Site tab's Landscape); else in module order. */
   after?: string;
   /** Shown only while this holds (the scripting module's Developer group: Preferences → Developer extras on). The ribbon draws again when a preference changes. */

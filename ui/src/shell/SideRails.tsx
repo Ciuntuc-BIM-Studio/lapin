@@ -165,7 +165,7 @@ export function ToolRail({ side }: { side: RailSide }) {
                       const cOn = tool === c.id;
                       return (
                         <button type="button" key={c.id} data-tool={c.id} aria-label={t(c.label)} aria-pressed={cOn} className={`slot${cOn ? ' on' : ''}`}
-                          title={hint(c.id, c.label)} onClick={() => pressChild(group, c)}>
+                          title={hint(c.id, c.label)} data-tip-tool={c.id} onClick={() => pressChild(group, c)}>
                           <c.icon size={16} strokeWidth={1.5} />
                         </button>
                       );
@@ -180,7 +180,7 @@ export function ToolRail({ side }: { side: RailSide }) {
           const title = (q!.typeName ? `${base} · ${q!.typeName}${q!.typeId ? '' : ' (not in this project)'}` : base) + (key ? ` · [${key}]` : '');
           return (
             <button type="button" key={i} data-tool={tl.id} data-type={q!.typeName ?? undefined} aria-label={q!.typeName ? `${t(tl.label)} · ${q!.typeName}` : t(tl.label)} aria-pressed={on}
-              className={`slot${on ? ' on' : ''}${over === i ? ' over' : ''}${q!.typeName ? ' typed' : ''}`} onClick={() => press(q!)} title={title}
+              className={`slot${on ? ' on' : ''}${over === i ? ' over' : ''}${q!.typeName ? ' typed' : ''}`} onClick={() => press(q!)} title={title} data-tip-tool={tl.id} data-tip-extra={q!.typeName ?? undefined}
               draggable onDragStart={(e) => { e.dataTransfer.setData(dragKind, String(i)); e.dataTransfer.effectAllowed = 'move'; }} {...target}>
               {key && <span className="slot-n">{key}</span>}
               <tl.icon size={16} strokeWidth={1.5} />

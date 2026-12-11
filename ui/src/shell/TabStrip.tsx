@@ -10,8 +10,9 @@ import { ALWAYS_SHOWN_TABS, chooseWorkspace, useInterface, visibleTabIds, WORKSP
 import { ribbonTabs } from '../platform/modules';
 import { useUi } from '../app/store';
 import { openContextMenu, type MenuItem } from './ContextMenu';
-import { MY_TAB } from '../app/myTools';
-import { addToMyTools, carriesTool, toolOfDrag } from './MyToolsBand';
+import { MY_TAB, changeMyTabs, isMyTab, moveMyTab, tabList, useMyTools } from '../app/myTools';
+import { addToMyTools, carriesTool, deleteCustomTab, newCustomTab, openMyToolsDialog, renameCustomTab, toolOfDrag } from './MyToolsBand';
+import { NameEdit } from './NameEdit';
 import type { RibbonTabDef } from '../platform/module';
 
 /** The workspace as a button, its choices in a menu: each discipline with tabs in this edition, all, the user's own once made; then Customise…. */
@@ -82,21 +83,42 @@ export function TabStrip({ tabs, current, open, onPick }: { tabs: RibbonTabDef[]
   }, [key, tabs.length]);
   const { shown, more } = splitTabs(tabs, fit, current, ALWAYS_SHOWN_TABS);
   // A tool dragged from another tab onto the My tools tab goes in it (decision 479); held there a moment, the tab opens, so the tool can be dropped in its place.
-  const [hot, setHot] = useState(false);
+  const [hot, setHot] = useState<string | null>(null);
+  // A My tools tab's name typed in place (a double-click, or Rename in its menu).
+  const [renaming, setRenaming] = useState<string | null>(null);
   const spring = useRef<number | undefined>(undefined);
-  const mineProps = (id: string) => (id !== MY_TAB ? {} : {
+  const mineProps = (id: string) => (!isMyTab(id) ? {} : {
     onDragOver: (e: DragEvent) => {
       if (!carriesTool(e)) return;
       e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
-      setHot(true);
-      if (current !== MY_TAB && spring.current === undefined) spring.current = window.setTimeout(() => { spring.current = undefined; onPick(MY_TAB); }, 600);
+      setHot(id);
+      if (current !== id && spring.current === undefined) spring.current = window.setTimeout(() => { spring.current = undefined; onPick(id); }, 600);
     },
-    onDragLeave: () => { setHot(false); window.clearTimeout(spring.current); spring.current = undefined; },
+    onDragLeave: () => { setHot(null); window.clearTimeout(spring.current); spring.current = undefined; },
     onDrop: (e: DragEvent) => {
-      e.preventDefault(); setHot(false);
+      e.preventDefault(); setHot(null);
       window.clearTimeout(spring.current); spring.current = undefined;
       const tool = toolOfDrag(e);
-      if (tool) addToMyTools(tool);
+      if (tool) addToMyTools(tool, null, id);
+    },
+    onDoubleClick: () => setRenaming(id),
+    onContextMenu: (e: React.MouseEvent) => {
+      e.preventDefault();
+      const list = tabList(useMyTools.getState().tabs);
+      const at = list.findIndex((t) => t.id === id);
+      const items: MenuItem[] = [
+        { label: 'Rename this tab', onSelect: () => setRenaming(id) },
+        { label: 'New custom tab…', onSelect: () => void newCustomTab() },
+        { label: 'Customize My tools…', onSelect: () => openMyToolsDialog(id) },
+      ];
+      if (id !== MY_TAB) {
+        items.push(
+          { label: 'Move tab left', disabled: at <= 1, onSelect: () => changeMyTabs((tabs) => moveMyTab(tabs, id, -1)) },
+          { label: 'Move tab right', disabled: at >= list.length - 1, onSelect: () => changeMyTabs((tabs) => moveMyTab(tabs, id, 1)) },
+          { label: 'Delete this tab…', onSelect: () => void deleteCustomTab(id) },
+        );
+      }
+      openContextMenu(e.clientX, e.clientY, items);
     },
   });
   const openMore = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -105,8 +127,12 @@ export function TabStrip({ tabs, current, open, onPick }: { tabs: RibbonTabDef[]
   };
   return (
     <div className="tab-strip" ref={strip}>
-      {shown.map((t) => (
-        <button type="button" key={t.id} className={`tab${t.id === current ? ' on' : ''}${open && t.id === current ? ' open' : ''}${hot && t.id === MY_TAB ? ' drop-hot' : ''}`} onClick={() => onPick(t.id)} data-i18n-ctx={t.i18nCtx} data-tab={t.id} {...mineProps(t.id)}>{t.label}</button>
+      {shown.map((t) => renaming === t.id ? (
+        <span key={t.id} className="tab on tab-renaming" data-tab={t.id}>
+          <NameEdit value={t.label} label="Tab name" onDone={(v) => { setRenaming(null); const name = v?.trim(); if (name && name !== t.label) renameCustomTab(t.id, name); }} />
+        </span>
+      ) : (
+        <button type="button" key={t.id} className={`tab${t.id === current ? ' on' : ''}${open && t.id === current ? ' open' : ''}${hot === t.id ? ' drop-hot' : ''}`} onClick={() => onPick(t.id)} data-i18n-ctx={t.i18nCtx} data-tab={t.id} {...mineProps(t.id)}>{t.label}</button>
       ))}
       {more.length > 0 && (
         <button type="button" className="tab more" data-testid="tabs-more" onClick={openMore} title={more.map((t) => t.label).join(' · ')}>More<ChevronDown size={13} /></button>

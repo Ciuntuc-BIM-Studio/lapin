@@ -4321,3 +4321,13 @@ html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(-
 .name-edit { min-width: 0; width: 100%; padding: 1px 4px; font: inherit; border: 1px solid var(--accent); border-radius: 2px; background: var(--raised); color: var(--ink); }
 .tree-row .name-edit { margin: 2px 8px 2px 44px; width: calc(100% - 52px); }
 .view-tab .name-edit { width: 12em; }
+
+/* The tool buttons' tooltip (forum topic 478): name and keys, then what the tool is for. */
+.tool-tip { position: fixed; z-index: 220; max-width: 260px; display: flex; flex-direction: column; gap: 3px; padding: 6px 9px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--panel); color: var(--ink); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); pointer-events: none; font-size: 12px; }
+.tool-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tool-tip-text { margin: 0; color: var(--ink-muted); line-height: 1.35; }
+.tab-renaming { display: inline-flex; align-items: center; }
+.tab-renaming .name-edit { width: 9em; }
+.my-tabs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0 0 6px; }
+.my-tabs-row .seg-item { padding: 3px 9px; border: 1px solid var(--rule-strong); border-radius: 3px; background: none; color: var(--ink); cursor: pointer; font-size: 12px; }
+.my-tabs-row .seg-item.on { background: var(--accent-wash); border-color: var(--accent); }
