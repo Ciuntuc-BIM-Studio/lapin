@@ -12,6 +12,7 @@ import { promptText } from '../../shell/prompts';
 import { askText } from '../../shell/AskBox';
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
+import { t } from '../../i18n';
 import type { NodeDto } from '../../engine/protocol';
 import type { Grip, GripView, Vec2 } from '../../platform/module';
 import { execute, query, useSession } from '../../engine/session';
@@ -92,9 +93,12 @@ export function isMaterialField(field: string): boolean { return MATERIAL_FIELDS
 
 /** The fields offered first: every element's, then the parameters most tagged (each found in the user's own or a standard set). */
 export const QUICK_FIELDS: [string, string][] = [
-  ['mark', 'Mark'], ['name', 'Name'], ['class', 'Class'], ['type', 'Type'],
+  ['mark', 'Mark'], ['name', 'Element name'], ['class', 'Class'], ['type', 'Type name'],
   ['FireRating', 'Fire rating'], ['AcousticRating', 'Acoustic rating'], ['ThermalTransmittance', 'Thermal transmittance'],
 ];
+
+/** The Shows tooltip: what the element's own and its type's name are (in-app report #287). */
+export const SHOWS_TIP = 'A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type';
 
 interface TagTypeDto { id: string; name: string; template: string; shape?: string; classes?: string[]; leaderShape?: string }
 /** The drafting standards' tag types a box can take, and the build-up tags (not a door's marker, not a room's stamp). */
@@ -495,6 +499,11 @@ function MarkerParts({ node, tagType }: { node: NodeDto; tagType: string }) {
   );
 }
 
+/** What a Shows option says: the quick fields by their (translated) labels, the others as the engine names them. */
+export function fieldLabel(f: { field: string; set: string | null; name: string }): string {
+  const quick = QUICK_FIELDS.find(([k]) => k === f.field)?.[1];
+  return quick ? t(quick) : f.set ? `${f.set} · ${f.name}` : f.name;
+}
 export interface FieldDto { field: string; set: string | null; name: string; group: string; value: string }
 /** The groups of fields a tag offers: the element's own, then those it reads through its scopes (decision 551: {storey.code}, {project.number}). */
 export const GROUPS: [string, string][] = [
@@ -567,7 +576,7 @@ export function TagFields({ node }: { node: NodeDto }) {
         <dd><FreeTextField value={freeText} onCommit={(t) => set({ text: t })} /></dd>
       </>}
       {!marker && freeText == null && <>
-        <dt title="A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is)">Shows</dt>
+        <dt title={SHOWS_TIP}>Shows</dt>
         <dd><select className="cell" value={template || tagType ? '' : field} data-tag-shows onChange={(e) => {
           if (e.target.value === '*') { void askField().then((f) => { if (f) set({ field: f }); }); return; }
           if (e.target.value) set({ field: e.target.value });
@@ -581,7 +590,7 @@ export function TagFields({ node }: { node: NodeDto }) {
             const list = fields.filter((f) => f.group === g);
             return list.length ? (
               <optgroup key={g} label={label}>
-                {list.map((f) => <option key={f.field} value={f.field} data-no-i18n>{(QUICK_FIELDS.find(([k]) => k === f.field)?.[1] ?? (f.set ? `${f.set} · ${f.name}` : f.name)) + (f.value ? ` = ${f.value}` : '')}</option>)}
+                {list.map((f) => <option key={f.field} value={f.field} data-no-i18n>{fieldLabel(f) + (f.value ? ` = ${f.value}` : '')}</option>)}
               </optgroup>
             ) : null;
           })}

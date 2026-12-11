@@ -202,7 +202,7 @@ export function FurnitureTypesDialog() {
   const rows: Row[] = [];
   if (type && kind) {
     const symCategory = kind.group === 'Sanitary' ? 'sanitary' : 'furniture';
-    rows.push({ key: 'name', group: 'size', label: 'Name', node: <input key={type.id + type.name} data-field="furniture-type-name" defaultValue={type.name} onBlur={(e) => { const n = e.target.value.trim(); if (n && n !== type.name) update({}, n); }} /> });
+    rows.push({ key: 'name', group: 'size', label: 'Type name', node: <input key={type.id + type.name} data-field="furniture-type-name" defaultValue={type.name} onBlur={(e) => { const n = e.target.value.trim(); if (n && n !== type.name) update({}, n); }} /> });
     if (kind.sizes?.length) {
       // The common sizes (forum topic #245): indicative, a manufacturer's own are in its catalogue.
       rows.push({ key: 'common', group: 'size', label: 'Common size', title: "Indicative sizes: a manufacturer's own are in its catalogue", node: (

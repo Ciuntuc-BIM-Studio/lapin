@@ -111,7 +111,7 @@ export function SteelTypesDialog() {
                 <option value="member">member type</option><option value="beam">beam type</option><option value="column">column type</option>
               </select>
             </label>
-            <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its size)" onChange={(e) => setName(e.target.value)} /></label>
+            <label className="field-line"><span className="eyebrow">Type name</span><input value={name} placeholder="(from its size)" onChange={(e) => setName(e.target.value)} /></label>
             <div className="row"><span className="grow" /><button type="button" className="btn primary" data-field="steel-create-type" onClick={() => void create()}>Create type</button></div>
             {error && <p className="error-text" role="alert">{error}</p>}
           </div>

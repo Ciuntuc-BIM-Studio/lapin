@@ -322,7 +322,7 @@ export function StructureTypesDialog() {
     </ul>
     {(kind === 'column' || kind === 'beam') && <TypeTableFiles kind={kind} />}
   </>);
-  const nameField = <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its size)" onChange={(e) => setName(e.target.value)} /></label>;
+  const nameField = <label className="field-line"><span className="eyebrow">Type name</span><input value={name} placeholder="(from its size)" onChange={(e) => setName(e.target.value)} /></label>;
   const listActions = <TypeListActions id={edited?.id ?? null} onDuplicated={onDuplicated} {...endsOf(list, edited?.id ?? null)} />;
   const paramsBlock = <TypeParamsBlock typeClass={typeClass} typeId={editing} draft={draft} />;
   const saveButton = edited

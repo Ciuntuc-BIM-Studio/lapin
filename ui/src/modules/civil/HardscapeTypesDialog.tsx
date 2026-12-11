@@ -73,7 +73,7 @@ export function HardscapeTypesDialog() {
             ))}
           </ul>
           <div className="type-edit">
-            <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its top layer and depth)" onChange={(e) => setName(e.target.value)} /></label>
+            <label className="field-line"><span className="eyebrow">Type name</span><input value={name} placeholder="(from its top layer and depth)" onChange={(e) => setName(e.target.value)} /></label>
             <label className="field-line"><span className="eyebrow">Pavement</span>
               <select value={pavement} data-testid="hardscape-pavement" title="IFC 4.3's kind of pavement: rigid (pavers, slabs, concrete) or flexible (asphalt, gravel)" onChange={(e) => setPavement(e.target.value)}>
                 <option value="RIGID">Rigid</option>

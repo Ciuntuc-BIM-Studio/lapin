@@ -437,7 +437,7 @@ export function StairTypesDialog() {
         rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => typeList}
         centre={(<>
           <div className="dframe-head-fields">
-            <label className="field-line"><span className="eyebrow">Name</span><input value={spec.name} onChange={(e) => set({ name: e.target.value })} /></label>
+            <label className="field-line"><span className="eyebrow">Type name</span><input value={spec.name} onChange={(e) => set({ name: e.target.value })} /></label>
             <TypeListActions id={editing} onDuplicated={setEditing} {...endsOf(types.filter((x) => x.type === (editing ? model.nodes.get(editing)?.type : '')), editing)} />
           </div>
           <FrameTabs id="stairTypes" label="Settings" tabs={tabs} active={fs.tab} onSelect={(t) => updateFs((x) => withTab(x, t))} />
@@ -497,7 +497,7 @@ export function StairTypesDialog() {
           </ul>
           <div className="joinery-edit">
             <div className="joinery-form">
-              <label className="field-line"><span className="eyebrow">Name</span><input value={spec.name} onChange={(e) => set({ name: e.target.value })} /></label>
+              <label className="field-line"><span className="eyebrow">Type name</span><input value={spec.name} onChange={(e) => set({ name: e.target.value })} /></label>
               {/* The type's mark (forum topic 177), as a door's or window's type has it. */}
               <TypeMarkField typeId={editing} draft={draft} />
               {/* Duplicate, and the type's place in its list (forum #71): stairs and ramps each their own. */}

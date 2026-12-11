@@ -81,7 +81,7 @@ export function DeviceTypesDialog() {
           )}
           {chosen && (
             <dl className="fields" data-device-type={chosen.id}>
-              <dt>Name</dt>
+              <dt>Type name</dt>
               <dd><input defaultValue={chosen.name} key={chosen.id} data-no-i18n style={{ width: '100%' }} onBlur={(e) => { if (e.target.value.trim() && e.target.value !== chosen.name) void execute('mep.updateDeviceType', { id: chosen.id, name: e.target.value }); }} /></dd>
               {spec.kind === 'node' && <><dt>Role</dt><dd>{roles().find((r) => r.id === spec.role)?.label ?? String(spec.role ?? '')}</dd></>}
               <dt title="A part made in the Parts editor drawn as the body; none: the kind's">Body</dt>

@@ -186,7 +186,7 @@ export function CurtainCellsDialog() {
               ))}
               {draft && (
                 <div className="fields-grid" data-testid="panel-type-editor" style={{ marginTop: 6 }}>
-                  <label className="field-line"><span className="eyebrow">Name</span><input data-field="panel-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
+                  <label className="field-line"><span className="eyebrow">Type name</span><input data-field="panel-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
                   <label className="field-line"><span className="eyebrow">Kind</span>
                     <select data-field="panel-kind" value={draft.kind} onChange={(e) => { const k = e.target.value as PanelSpec['kind']; setDraft({ ...draft, kind: k, ...(k === 'louvre' && !draft.louvre ? { louvre: { ...LOUVRE_DEFAULT } } : {}) }); }}>
                       {PANEL_KINDS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}

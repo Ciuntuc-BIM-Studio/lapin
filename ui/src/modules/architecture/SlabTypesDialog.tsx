@@ -160,7 +160,7 @@ export function SlabTypesDialog() {
         rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => typeList}
         centre={(<>
           <div className="dframe-head-fields">
-            <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
+            <label className="field-line"><span className="eyebrow">Type name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
             <TypeListActions id={editing} onDuplicated={setEditing} {...endsOf(types, editing)} />
           </div>
           <FrameTabs id="slabTypes" label="Settings" tabs={frameTabs} active={fs.tab} onSelect={(tab) => updateFs((x) => withTab(x, tab))} />
@@ -191,7 +191,7 @@ export function SlabTypesDialog() {
             <li><TypeFiles kind="floor" onImported={(names) => { const t = ofClass(useSession.getState(), 'IfcSlabType').find((n) => n.name === names[0]); if (t) setEditing(t.id); }} /></li>
           </ul>
           <div className="type-edit">
-            <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
+            <label className="field-line"><span className="eyebrow">Type name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
             {/* The type's mark (forum topic 177), as a door's or window's type has it. */}
             <TypeMarkField typeId={editing} draft={draft} />
             {/* The Structural tick on the type (docs/plan-structural-usage.md): its elements that say nothing take it. */}

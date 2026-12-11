@@ -141,7 +141,7 @@ export function CurtainWallDialog() {
               <DivisionsTable dir="v" grid={spec.v} memberWidth={spec.transom.width} onChange={(v) => set({ v })} />
             </div>
             <div className="joinery-form">
-              <label className="field-line"><span className="eyebrow">Name</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>
+              <label className="field-line"><span className="eyebrow">Type name</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>
               {/* The type's mark (forum topic 177), as a door's or window's type has it. */}
               <TypeMarkField typeId={editing} />
               <Mm label="Mullion width" value={spec.mullion.width} onChange={(v) => set({ mullion: { width: v, depth: spec.mullion.depth, place: spec.mullion.place } })} />

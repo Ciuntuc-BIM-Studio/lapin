@@ -221,7 +221,7 @@ export function CurtainSystemDialog() {
           </ul>
           <div className="joinery-edit">
             <div className="joinery-form" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <label className="field-line"><span className="eyebrow">Name</span><input value={name} onChange={(e) => setName(e.target.value)} data-no-i18n /></label>
+              <label className="field-line"><span className="eyebrow">Type name</span><input value={name} onChange={(e) => setName(e.target.value)} data-no-i18n /></label>
               <label className="field-line"><span className="eyebrow">Use</span>
                 <select value={system.use} data-testid="curtain-system-use" onChange={(e) => sys({ use: e.target.value })}>
                   {Object.entries(USE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

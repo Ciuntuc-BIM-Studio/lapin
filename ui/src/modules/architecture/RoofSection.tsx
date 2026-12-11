@@ -42,7 +42,7 @@ export function RoofSection({ node }: { node: NodeDto }) {
   const type = typeOf(model, node.id);
   const roofTypes = ofClass(model, 'IfcRoofType');
   const newType = async () => {
-    const r = await ask('New roof type', [textField('name', 'Name', `${node.name} type`)]);
+    const r = await ask('New roof type', [textField('name', 'Type name', `${node.name} type`)]);
     const name = r ? String(r.name).trim() : '';
     if (name) void execute('architecture.createRoofType', { name, roofId: node.id });
   };

@@ -23,7 +23,7 @@ export const LAYER_FIELDS: [string, string][] = [
 ];
 
 /** The element's fields a line or the header may read too. */
-export const ELEMENT_FIELDS: [string, string][] = [['name', 'Name'], ['type', 'Type'], ['mark', 'Mark']];
+export const ELEMENT_FIELDS: [string, string][] = [['name', 'Element name'], ['type', 'Type name'], ['mark', 'Mark']];
 
 /** The symbols the engine reads for the standard properties, by the property each stands for. */
 const SYMBOLS: Record<string, string> = {

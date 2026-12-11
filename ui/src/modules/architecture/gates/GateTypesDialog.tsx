@@ -95,7 +95,7 @@ export function GateTypesDialog() {
               </div>
               <div className="configurator-grid">
                 <dl className="fields">
-                  <dt>Name</dt>
+                  <dt>Type name</dt>
                   <dd><input key={type.id + type.name} data-field="gate-type-name" defaultValue={type.name} onBlur={(e) => { const n = e.target.value.trim(); if (n && n !== type.name) update({}, n); }} /></dd>
                   {groups.map((g) => {
                     const shown = params.filter((p) => (p.group ?? 'Gate') === g && applies(p, full));

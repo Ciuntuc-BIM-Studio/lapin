@@ -93,7 +93,7 @@ export function FanTypesDialog() {
               </div>
               <div className="configurator-grid">
                 <dl className="fields">
-                  <dt>Name</dt>
+                  <dt>Type name</dt>
                   <dd><input key={type.id + type.name} data-field="fan-type-name" defaultValue={type.name} onBlur={(e) => { const n = e.target.value.trim(); if (n && n !== type.name) update({}, n); }} /></dd>
                   {params.filter((p) => applies(p, full)).map((p) => (
                     <div key={p.key} data-param={p.key} style={{ display: 'contents' }}>

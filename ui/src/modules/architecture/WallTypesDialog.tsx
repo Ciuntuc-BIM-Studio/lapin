@@ -354,7 +354,7 @@ export function WallTypesDialog() {
         rail={[{ id: 'types', label: 'Types', icon: <List size={15} /> }]} browser={() => typeList}
         centre={(<>
           <div className="dframe-head-fields">
-            <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
+            <label className="field-line"><span className="eyebrow">Type name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
             <TypeListActions id={editing} onDuplicated={setEditing} {...endsOf(types, editing)} />
           </div>
           <FrameTabs id="wallTypes" label="Settings" tabs={frameTabs} active={fs.tab} onSelect={(tab) => updateFs((x) => withTab(x, tab))} />
@@ -392,7 +392,7 @@ export function WallTypesDialog() {
             <li><TypeFiles kind="wall" onImported={(names) => { const t = ofClass(useSession.getState(), 'IfcWallType').find((n) => n.name === names[0]); if (t) setEditing(t.id); }} /></li>
           </ul>
           <div className="type-edit">
-            <label className="field-line"><span className="eyebrow">Name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
+            <label className="field-line"><span className="eyebrow">Type name</span><input value={name} placeholder="(from its core and thickness)" onChange={(e) => setName(e.target.value)} /></label>
             {/* Forum topic 192: its walls' finished floor over their base, for the sills measured from it. */}
             <label className="field-line"><span className="eyebrow" title={FLOOR_TIP}>Finished floor above base</span><LengthField metres={finishedFloor} min={0} max={1} blank testId="type-finished-floor" title={FLOOR_TIP} onCommit={setFinishedFloor} /></label>
             {/* Forum topic 396 (decision 1280; in-app report #192's wrap): the shape of its walls' free ends. */}
