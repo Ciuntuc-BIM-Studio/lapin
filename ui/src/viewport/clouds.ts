@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import type { CloudLook } from './skyScene';
+import { createUsableRenderer, release } from './glContext';
 
 /** The map's side, texels: 0.06° round the horizon, finer overhead. */
 export const CLOUD_MAP_SIZE = 2048;
@@ -134,11 +135,14 @@ export class CloudBaker {
 
 /** The bake timed on a renderer of its own (the guide's scene measures it): ms per bake, `n` bakes of other seeds. */
 export function timeBakes(look: CloudLook, n = 5): number[] {
-  const renderer = new THREE.WebGLRenderer();
+  // No graphics context (lost, or too many live): nothing to time, rather than a thrown error.
+  const made = createUsableRenderer(() => new THREE.WebGLRenderer());
+  if (!made.ok) return [];
+  const renderer = made.renderer;
   const baker = new CloudBaker();
   const out: number[] = [];
   try {
     for (let i = 0; i < n; i++) { baker.bake(renderer, look, i + 1, new THREE.Vector3(0.3, -0.5, 0.6)); out.push(+baker.lastMs.toFixed(1)); }
-  } finally { baker.dispose(); renderer.dispose(); }
+  } finally { baker.dispose(); release(renderer); }
   return out;
 }
