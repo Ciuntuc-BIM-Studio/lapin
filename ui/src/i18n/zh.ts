@@ -11492,6 +11492,8 @@ export const ZH: Record<string, string> = {
   "Transform": "变换",
   "Command suggestions": "命令建议", "Recent and suggested": "最近使用和建议", "↑↓ choose · Tab type it · Enter run · Esc clear": "↑↓ 选择 · Tab 键入 · Enter 运行 · Esc 清除", "Command line height": "命令行高度", "Drag to change the height of the command line; double-click for the default height": "拖动以更改命令行高度；双击恢复默认高度",
   "Zoom to area": "缩放到区域", "Drag a box over what to look at, or click its two corners · Esc cancels": "在要查看的部分上拖出一个框，或点击它的两个角 · 按 Esc 取消", "Zoom to area off (Esc)": "关闭缩放到区域 (Esc)", "Zoom to area off": "关闭缩放到区域",
+  // Levels… (decision 2783)
+  "Levels…": "楼层…", "Levels… (names, heights and plan ranges of every level in one table)": "楼层…（所有楼层的名称、高度和视图范围集中在一张表中）", "Enter moves down · each edit is one undo step": "回车下移 · 每次修改都是一个撤销步骤", "Base level plus height: worked out, not stored": "基准标高加高度：计算得出，不保存", "What is seen above the cut plane, up to here": "剪切平面以上、直到此处所见的内容", "Where the plan cuts, above the level": "平面图剪切的位置，高于楼层", "Below the cut plane, down to here, is drawn": "剪切平面以下、直到此处，会绘制", "Below Bottom, down to here, is drawn faint": "底部以下、直到此处，淡色绘制", "same name": "名称相同", "Another level has this name; the project allows it": "另一个楼层使用此名称；项目允许这样", "Top, Bottom and View depth are offsets from the level the View range dialog sets them on (a column's tooltip names it). A level without a plan of its own shows the default and gets its plan when a range is first set. Moving the base keeps the top where it is, as in Properties; change Height to move the top.": "顶部、底部和视图深度是相对于“视图范围”对话框所设楼层的偏移（列的提示会注明）。没有自己平面图的楼层显示默认值，在首次设置范围时获得平面图。移动基准时顶部保持不变，与“属性”中一致；更改高度可移动顶部。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

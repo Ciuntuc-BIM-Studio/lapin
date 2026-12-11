@@ -14,6 +14,10 @@ The project browser lists the levels at the top, the highest first. **+** next t
 
 ![New levels: four storeys from their heights](shots/new-levels.webp)
 
+**Renaming levels.** Right-click a level in the project browser and choose **Rename**, or focus its row and press <kbd>F2</kbd>; type the name and press <kbd>Enter</kbd> (<kbd>Esc</kbd> keeps the old one). A double-click still just opens the level.
+
+**All the levels in one table.** The **Levels…** button beside **+** (also **Manage → Settings → Levels…**, **Manage → Project settings…**, or `LEVELS` on the command line) opens a table of every level, the highest first: **Name**, **Base level**, **Height**, the **Top level** worked out from them, and the level's plan range: **Top**, **Cut plane**, **Bottom** and **View depth**. Click a cell and type; <kbd>Enter</kbd> keeps the change and moves to the cell below, so a whole column of names can be typed in a run. Each edit is one undo step and does what the same field does elsewhere: names as in the browser, base level and height as in the level's properties (moving the base keeps the top where it is), the range as in **View → View range**. Top, Bottom and View depth are offsets from the level the View range dialog sets them on (a column's tooltip names it); a level without a plan of its own shows the default range and gets its plan when you first set a range on it. If the project refuses a value, the reason is shown under the table. Two levels may share a name; the table says so beside them.
+
 Select a level to see its **base level** and **top level**. Either can be above or below ±0.00. Its height is the distance between them. When you move the base, the top stays where it is. A new project starts with Foundations, Ground floor and First floor. A level is at most 100 m high and lies within ±10 km of ±0.00: a value typed in the wrong unit is refused. A stair that would climb more than 50 m to the level above stops there and says why.
 
 ![A level's properties: base level, top level and height](shots/level-properties.webp)

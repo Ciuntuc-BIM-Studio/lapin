@@ -11,7 +11,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { hasModule } from '../platform/brand';
 import { openProfile } from '../modules/civil/profileStore';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { Box, Camera, Pencil, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
+import { Box, Camera, Pencil, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListOrdered, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../app/store';
 import { execute, activeStorey, useSession } from '../engine/session';
 import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
@@ -249,6 +249,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const levelMenu = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
     openContextMenu(e.clientX, e.clientY, [
+      ...(readOnly ? [] : [{ label: 'Rename', icon: <Pencil size={13} />, onSelect: () => setRenaming(id) }]),
       { label: 'Show only this level in 3D', icon: <Layers size={13} />, onSelect: () => void showLevelIn3d(id, 'active') },
       { label: 'Show this level and below in 3D', icon: <Layers size={13} />, onSelect: () => void showLevelIn3d(id, 'below') },
     ]);
@@ -393,12 +394,16 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           <Layers size={13} />Levels<span className="count">{levels.length}</span>
           <button type="button" className="icon mini" title="New level above" onClick={() => void execute('storey.create', {})}><Plus size={14} /></button>
           <button type="button" className="icon mini" title="New levels… (several at once, from their heights)" data-new-levels-open onClick={() => useUi.setState({ dialog: 'newLevels' })}><ListPlus size={14} /></button>
+          <button type="button" className="icon mini" title="Levels… (names, heights and plan ranges of every level in one table)" data-levels-open onClick={() => useUi.setState({ dialog: 'levels' })}><ListOrdered size={14} /></button>
         </div>
         {levelRows.rows && <div className={levelRows.scroll ? 'tree-scroll levels-list' : undefined} ref={levelsRef}>{levels.map((s) => (
           <span key={s.id} className="tree-row">
-            <button type="button" className={`tree-item${active?.id === s.id ? ' on' : ''}`} onClick={() => useUi.setState({ storeyId: s.id, selection: s.id })} onContextMenu={levelMenu(s.id)}>
-              {s.name} · {level(num(s, 'elevation'))}
-            </button>
+            {renaming === s.id
+              ? <NameEdit value={s.name} label="Name" onDone={(typed) => { setRenaming(null); commitRename(s.id, s.name, typed); }} />
+              : <button type="button" className={`tree-item${active?.id === s.id ? ' on' : ''}`} onClick={() => useUi.setState({ storeyId: s.id, selection: s.id })} onContextMenu={levelMenu(s.id)}
+                  onKeyDown={(e) => { if (e.key === 'F2' && !readOnly) { e.preventDefault(); setRenaming(s.id); } }}>
+                {s.name} · {level(num(s, 'elevation'))}
+              </button>}
             <button type="button" className="icon mini" title="Duplicate the level with everything on it (Alt: an empty level)" onClick={(e) => duplicateLevel(s.id, !e.altKey)}><Copy size={13} /></button>
           </span>
         ))}</div>}

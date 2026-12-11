@@ -33,6 +33,7 @@ export const PROJECT_INDEX: ProjectEntry[] = [
   { group: 'Project', tool: 'manage.projectInfo', keywords: 'name client address number title block documents' },
   { group: 'Project', tool: 'manage.location', keywords: 'base point survey point coordinates crs true north map site' },
   { group: 'Project', tool: null, standards: 'project', label: 'Units', keywords: 'rounding area volume decimals metres millimetres imperial scales project language' },
+  { group: 'Project', tool: 'manage.levels', keywords: 'levels storeys floors rename names elevation height cut plane view depth range' },
   { group: 'Project', tool: 'drafting.newLevels', keywords: 'levels storeys floors heights' },
   // Files and documents of the project (T3 step 5): what the Manage ribbon's small groups held that is a setting or a list kept in the project.
   { group: 'Project', tool: 'manage.links', keywords: 'linked files ifc dxf xref' },
