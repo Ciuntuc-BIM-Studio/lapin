@@ -297,6 +297,56 @@ public sealed class WallLeanTests : IDisposable
         Assert.DoesNotContain("lean", Problem(plain));
     }
 
+    /// <summary>
+    /// GitHub issue #205: a wall of the default type (render, brick, plaster; the brick going on down into the floor's layers,
+    /// decisions 497 and 500) stood plumb whatever its lean, so Lean seemed to do nothing. It leans, on a floor or without one;
+    /// its brick still goes down into the floor's finish and screed, leaning on with the wall's plane below its base.
+    /// </summary>
+    [Fact]
+    public void A_wall_of_the_default_type_whose_brick_goes_into_the_floor_leans()
+    {
+        const double deg = 30, brickT = 0.25;
+        var (tan, cos) = (Math.Tan(deg * Math.PI / 180), Math.Cos(deg * Math.PI / 180));
+        var f = new Fixture();
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject
+        {
+            ["storeyId"] = f.Storey,
+            ["points"] = new JsonArray(new JsonArray(-1, -2), new JsonArray(6, -2), new JsonArray(6, 2), new JsonArray(-1, 2)),
+        })!["id"]!;
+        var onFloor = f.Wall(0, 0, Length, 0, height: Height);
+        var free = f.Wall(0, 20, Length, 20, height: Height);
+        var type = f.Model.RelatingOf(onFloor, IfcClass.RelDefinesByType)!.Id;
+        Assert.Contains(LayerSets.LayersOf(f.Model, type), l => l.Core && l.ExtendDown == true);
+        var depth = -Parts(f, onFloor).Where(p => p.Key == "layer:1").SelectMany(p => p.Solid.Vertices).Min(v => v.Z);
+        Assert.True(depth > 1e-3);
+        var floorBefore = Parts(f, slab).Sum(p => Measure.Volume(p.Solid));
+        Lean(f, deg, onFloor, free);
+        foreach (var (w, y) in new[] { (onFloor, 0.0), (free, 20.0) })
+        {
+            Assert.DoesNotContain("lean", string.Join(" ", f.Session.Geometry(w)!.Diagnostics ?? []));
+            var v = Vertices(f, w).Where(p => p.Z > -1e-9).ToList();
+            var (bottom, top) = (v.Where(p => Math.Abs(p.Z) < 1e-9).ToList(), v.Where(p => Math.Abs(p.Z - Height) < 1e-9).ToList());
+            // The top moved across towards the left face by H·tan30° (1.73 m), the base where it was.
+            Assert.Equal(Height * tan, top.Min(p => p.Y) - bottom.Min(p => p.Y), 6);
+            Assert.Equal(Height * tan, top.Max(p => p.Y) - bottom.Max(p => p.Y), 6);
+        }
+        // On the floor the brick still goes down through its finish and screed, under the leaning wall's base, leaning on below it.
+        var brick = Parts(f, onFloor).Where(p => p.Key == "layer:1").SelectMany(p => p.Solid.Vertices).ToList();
+        Assert.Equal(-depth, brick.Min(v => v.Z), 6);
+        var atBase = brick.Where(p => Math.Abs(p.Z) < 1e-9).Min(p => p.Y);
+        Assert.Equal(atBase - depth * tan, brick.Where(p => Math.Abs(p.Z + depth) < 1e-9).Min(p => p.Y), 6);
+        // The floor loses the piece the wall takes: as tall as the plumb wall's, its section 1/cosθ as wide.
+        var floorAfter = Parts(f, slab).Sum(p => Measure.Volume(p.Solid));
+        Assert.Equal(floorBefore - Length * brickT * depth * (1 / cos - 1), floorAfter, 6);
+        // A tapered wall of the same type (stage L2 shares the refusal) tapers too, its brick still down in the floor.
+        var tapered = f.Wall(0, 1.5, Length, 1.5, height: Height);
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray(tapered), ["attrs"] = new JsonObject { [WallTaper.Key] = 0.2 } });
+        Assert.DoesNotContain("taper", string.Join(" ", f.Session.Geometry(tapered)!.Diagnostics ?? []));
+        Assert.Equal(-depth, Parts(f, tapered).Where(p => p.Key == "layer:1").SelectMany(p => p.Solid.Vertices).Min(v => v.Z), 6);
+        var tv = Vertices(f, tapered).Where(p => p.Z > -1e-9).ToList();
+        Assert.True(tv.Where(p => Math.Abs(p.Z - Height) < 1e-9).Max(p => p.Y) - tv.Where(p => Math.Abs(p.Z - Height) < 1e-9).Min(p => p.Y) < 0.285 - 0.05);
+    }
+
     [Fact]
     public void Leaning_several_walls_at_once_is_one_undo_step()
     {

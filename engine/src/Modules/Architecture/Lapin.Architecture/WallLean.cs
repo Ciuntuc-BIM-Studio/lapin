@@ -19,7 +19,8 @@ namespace Lapin.Architecture;
 /// cross. Lapin's design intent, written in Lapin_Intent; the IFC body an oblique extrusion where it is one. Absent (every wall
 /// made before, every import of a plumb wall), nothing changes: the wall is the prism it was.
 /// Stage 1 does not lean (and says so, the wall standing plumb): a curved wall, one with its own top profile, one rising to a
-/// roof or attached to one, one whose layers have extents of their own or go on into the floors, one wrapping its free ends.
+/// roof or attached to one, one whose layers have extents of their own, one wrapping its free ends. Its layers going on into the
+/// floors lean with it, carried on in its planes below its base and above its top (GitHub issue #205).
 /// </summary>
 public static class WallLean
 {
@@ -89,8 +90,9 @@ public static class WallLean
         if (wall.Attrs[WallBottoms.BottomProfileKey] is JsonArray { Count: >= 2 }) return $"A wall with a bottom profile of its own cannot {verb} yet: {stays}.";
         if (WallEndShapes.Any(m, wall)) return $"A wall whose free ends are shaped (wrapped, returned, chamfered and the like) cannot {verb} yet: {stays} (Shape at start and at end: straight).";
         var bands = Walls.SectionPlumb(m, wall);
-        if (LayerExtents.Effective(wall, m).Count > 0 || bands.Any(b => b.ExtendDown || b.ExtendUp))
-            return $"A wall whose layers have extents of their own, or go on into the floors, cannot {verb} yet: {stays}.";
+        // Layers going on into the floors (the default type's brick, decisions 497 and 500) lean with it (GitHub issue #205).
+        if (LayerExtents.Effective(wall, m).Count > 0)
+            return $"A wall whose layers have extents of their own cannot {verb} yet: {stays}.";
         var (a, b) = (Walls.Start(wall), Walls.End(wall));
         if ((b - a).Length < 1e-9) return null;
         if (wall.Str("roofTop") == "attach") return $"A wall attached to a roof or a body cannot {verb} yet: {stays} (Top under a roof: none).";

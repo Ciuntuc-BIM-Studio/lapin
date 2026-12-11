@@ -245,15 +245,38 @@ public static partial class Walls
         var o = new List<Extension>();
         var bands = layout?.Bands ?? Section(m, wall);
         if (!bands.Any(b => b.ExtendDown || b.ExtendUp) || services?.Get<ISolidBooleans>() is not { } booleans) return o;
+        // A leaning or tapered wall, or one joined to one (plan-wall-lean-taper; GitHub issue #205): laid out at its base and at its
+        // top as its body is (LeanGeometry), each piece in the floor between the two carried on past them, so it goes on in the
+        // wall's planes below its base and above its top.
+        Layout? upper = null;
+        if (WallLean.Touches(m, wall))
+        {
+            var (zb, h) = (Spatial.Base(m, wall), HeightOf(m, wall));
+            using (WallLean.At(zb)) layout = LayoutOf(wall, m, services, []);
+            using (WallLean.At(zb + h)) upper = LayoutOf(wall, m, services, []);
+            if (upper != null && layout != null && upper.Bands.Count != layout.Bands.Count) upper = null;
+        }
         layout ??= LayoutOf(wall, m, services, []);
         if (layout == null) return o;
         var z = layout.Z;
         var top = z + layout.Height;
         var cutters = services.Get<ICutters>();
         var mine = cutters?.PriorityOf(wall, m);
-        var footprints = layout.Bands.Where(b => (b.ExtendDown || b.ExtendUp) && b.To - b.From > 1e-9).Select(b => (Band: b, Pieces: layout.Footprints(b))).Where(x => x.Pieces.Count > 0).ToList();
+        // Each piece as its base and its top have it (the same for a plumb wall); where the top's do not match the base's, the base's.
+        List<(IReadOnlyList<Vec2> A, IReadOnlyList<Vec2> B)> Paired(int index)
+        {
+            var p0 = layout.Footprints(layout.Bands[index]);
+            if (upper?.Footprints(upper.Bands[index]) is { } p1 && p0.Count == p1.Count && p0.Zip(p1).All(x => x.First.Count == x.Second.Count))
+                return [.. p0.Select((a, i) => (a, Aligned(a, p1[i])))];
+            return [.. p0.Select(a => (a, a))];
+        }
+        var footprints = layout.Bands.Select((b, i) => (Band: b, Index: i)).Where(x => (x.Band.ExtendDown || x.Band.ExtendUp) && x.Band.To - x.Band.From > 1e-9)
+            .Select(x => (x.Band, Pieces: Paired(x.Index))).Where(x => x.Pieces.Count > 0).ToList();
         if (footprints.Count == 0) return o;
-        var pts = footprints.SelectMany(x => x.Pieces.SelectMany(p => p)).ToList();
+        // A piece's footprint at the absolute height zh: its base's and its top's in proportion, carried on past either.
+        IReadOnlyList<Vec2> At((IReadOnlyList<Vec2> A, IReadOnlyList<Vec2> B) piece, double zh) =>
+            ReferenceEquals(piece.A, piece.B) || !(layout.Height > 1e-9) ? piece.A : [.. piece.A.Zip(piece.B, (p, q) => p + (q - p) * ((zh - z) / layout.Height))];
+        var pts = footprints.SelectMany(x => x.Pieces.SelectMany(p => p.A.Concat(p.B))).ToList();
         var (x0, y0, x1, y1) = (pts.Min(p => p.X), pts.Min(p => p.Y), pts.Max(p => p.X), pts.Max(p => p.Y));
         foreach (var slab in m.OfClass(IfcClass.Slab))
         {
@@ -288,9 +311,11 @@ public static partial class Walls
                 region ??= Prism.ExtrudeFootprint(contour, bottom - 1, slabTop - bottom + 2, "floor");
                 foreach (var piece in pieces)
                 {
-                    if (Prism.ExtrudeFootprint(piece, lo, hi - lo, band.Name) is not { } prism) continue;
+                    var (pLo, pHi) = (At(piece, lo), At(piece, hi));
+                    var solid = ReferenceEquals(pLo, pHi) ? Prism.ExtrudeFootprint(pLo, lo, hi - lo, band.Name) : WallLean.Loft(pLo, lo, pHi, hi, band.Name);
+                    if (solid is not { } prism) continue;
                     // Kept to the floor's outline: a wall only half on this floor goes down only where the floor is.
-                    var inside = piece.All(p => Polygon2.Contains(contour, p));
+                    var inside = pLo.Concat(pHi).All(p => Polygon2.Contains(contour, p));
                     Solid? kept;
                     try { kept = inside ? prism : region != null ? booleans.Intersection(prism, region, prism.Tag) : null; }
                     catch (InvalidOperationException) { kept = null; }
@@ -299,6 +324,44 @@ public static partial class Walls
             }
         }
         return o;
+    }
+
+    /// <summary>
+    /// The pieces its layers add in the floors (<see cref="Extensions"/>) added to a wall's parts: each one body with the part of
+    /// its layer it goes on from where the boolean library can join them (no seam drawn across it at the floor's face), else a part
+    /// of its own. A plumb wall's and a leaning or tapered wall's alike (GitHub issue #205).
+    /// </summary>
+    static void AddExtensions(Entity wall, IModelView m, IServices? services, List<GeometryPart> parts, IReadOnlyList<ZoneBand> zones, ISolidBooleans? booleans)
+    {
+        foreach (var x in Extensions(wall, m, services))
+        {
+            var b = x.Band;
+            GeometryPart piece;
+            if (b.Core && zones.Count > 0)
+            {
+                var zone = (x.Down ? zones[0] : zones[^1]).Zone;
+                piece = new GeometryPart(zone.Name, Materials.ColorOf(m, zone.Material), x.Solid, zone.Material, "zone:" + zone.Key);
+            }
+            else
+            {
+                // A layer of several materials in its height: its bottom piece's below, its own above.
+                var material = x.Down && b.Parts is { Count: > 0 } ps ? ps[0].Material : b.Material;
+                piece = new GeometryPart(b.Name, Materials.ColorOf(m, material), x.Solid, material, $"layer:{b.Index}");
+            }
+            // One body with the part of the layer it goes on from (no seam drawn across it at the floor's face).
+            var xb = Measure.Bounds(x.Solid)!.Value;
+            var at = parts.FindIndex(p => p.Key == piece.Key && p.Material == piece.Material && Measure.Bounds(p.Solid) is { } pb
+                && pb.Min.X < xb.Max.X - 1e-6 && pb.Max.X > xb.Min.X + 1e-6 && pb.Min.Y < xb.Max.Y - 1e-6 && pb.Max.Y > xb.Min.Y + 1e-6
+                && (x.Down ? Math.Abs(pb.Min.Z - xb.Max.Z) < 1e-6 : Math.Abs(pb.Max.Z - xb.Min.Z) < 1e-6));
+            Solid? joined = null;
+            if (at >= 0 && booleans != null)
+            {
+                try { joined = booleans.Union([parts[at].Solid, x.Solid], parts[at].Solid.Tag); }
+                catch (InvalidOperationException) { joined = null; }
+            }
+            if (joined != null) parts[at] = parts[at] with { Solid = joined };
+            else parts.Add(piece);
+        }
     }
 
     public static ElementGeometry? Geometry(Entity wall, IModelView m, IServices? services = null)
@@ -624,35 +687,7 @@ public static partial class Walls
         parts = CutPriorities.Apply(wall, m, services, parts, problems);
         // The layers going on into the floors' layers ranked under them (the forum's topic #30): added after the cut priorities, which
         // would take them out again (the floor outranks the wall); the floor takes the same pieces out of its own layers.
-        foreach (var x in Extensions(wall, m, services))
-        {
-            var b = x.Band;
-            GeometryPart piece;
-            if (b.Core && zones.Count > 0)
-            {
-                var zone = (x.Down ? zones[0] : zones[^1]).Zone;
-                piece = new GeometryPart(zone.Name, Materials.ColorOf(m, zone.Material), x.Solid, zone.Material, "zone:" + zone.Key);
-            }
-            else
-            {
-                // A layer of several materials in its height: its bottom piece's below, its own above.
-                var material = x.Down && b.Parts is { Count: > 0 } ps ? ps[0].Material : b.Material;
-                piece = new GeometryPart(b.Name, Materials.ColorOf(m, material), x.Solid, material, $"layer:{b.Index}");
-            }
-            // One body with the part of the layer it goes on from (no seam drawn across it at the floor's face).
-            var xb = Measure.Bounds(x.Solid)!.Value;
-            var at = parts.FindIndex(p => p.Key == piece.Key && p.Material == piece.Material && Measure.Bounds(p.Solid) is { } pb
-                && pb.Min.X < xb.Max.X - 1e-6 && pb.Max.X > xb.Min.X + 1e-6 && pb.Min.Y < xb.Max.Y - 1e-6 && pb.Max.Y > xb.Min.Y + 1e-6
-                && (x.Down ? Math.Abs(pb.Min.Z - xb.Max.Z) < 1e-6 : Math.Abs(pb.Max.Z - xb.Min.Z) < 1e-6));
-            Solid? joined = null;
-            if (at >= 0 && booleans != null)
-            {
-                try { joined = booleans.Union([parts[at].Solid, x.Solid], parts[at].Solid.Tag); }
-                catch (InvalidOperationException) { joined = null; }
-            }
-            if (joined != null) parts[at] = parts[at] with { Solid = joined };
-            else parts.Add(piece);
-        }
+        AddExtensions(wall, m, services, parts, zones, booleans);
         // The layers' own extents past the wall's edges (forum topic 89), after the cut priorities too: the openings cut them,
         // and each is one body with the part of its layer it goes on from.
         foreach (var x in ExtentPieces(wall, m, services, cuttingOnly: false))

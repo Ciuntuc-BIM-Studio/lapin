@@ -172,6 +172,8 @@ public static partial class Walls
                 [l.Start + l.Dir * -r(0, b, atFrom) + l.Dir.Perp * y, l.Start + l.Dir * (l.Length + r(1, b, atFrom)) + l.Dir.Perp * y]));
         }
         parts = CutPriorities.Apply(wall, m, services, parts, problems);
+        // Its layers going on into the floors' layers (the forum's topic #30), as a plumb wall's do, in its own planes (GitHub issue #205).
+        AddExtensions(wall, m, services, parts, zones, booleans);
         if (booleans != null)
         {
             var ring = zones.FirstOrDefault(zb => zb.Zone.Role == "ringBeam");
