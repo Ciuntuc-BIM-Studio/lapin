@@ -40,7 +40,7 @@ import { MaterialDataTab } from './MaterialDataTab';
 import { exportedFile, MATERIAL_IMPORT } from './materialData';
 import { openImportTable } from './tables/tables';
 import { saveFile } from '../../engine/files';
-import { dropStash, openProfilesFrom, returnToDialog, takeMaterialBack } from './dialogReturn';
+import { backLabelFor, dropStash, openProfilesFrom, returnToDialog, takeMaterialBack } from './dialogReturn';
 import { openMaterialStandards } from './materialStandardsOpen';
 import { commitDecimalField } from '../../shell/parseDecimal';
 
@@ -418,7 +418,7 @@ export function MaterialsDialog() {
         preview={m && multi.length < 2 && previewNode ? <div className="dframe-material-preview" data-testid="material-look"><MaterialPreview material={previewNode} size={220} /></div> : undefined}
         footer={(
           <ActionBar status={error}>
-            {returnTo && <button type="button" className="btn" data-testid="materials-back" onClick={returnToDialog}><ArrowLeft size={13} />{returnTo === 'slabTypes' ? 'Back to Floor types' : 'Back to Wall types'}</button>}
+            {returnTo && <button type="button" className="btn" data-testid="materials-back" onClick={returnToDialog}><ArrowLeft size={13} />{backLabelFor(returnTo)}</button>}
             <button type="button" className="btn compact" data-action="material-standards" title="How materials draw by standard: Lapin's, ISO, DIN, BS, your own or the store's" onClick={() => openMaterialStandards(undefined, { dialog: 'materials', material: m?.name ?? null, tab })}>Material standards…</button>
           </ActionBar>
         )} />
@@ -430,7 +430,7 @@ export function MaterialsDialog() {
       <div className="dialog materials-dialog">
         <header className="dialog-head">
           <span className="panel-title">Materials</span>
-          {returnTo && <button type="button" className="btn" data-testid="materials-back" onClick={returnToDialog}><ArrowLeft size={13} />{returnTo === 'slabTypes' ? 'Back to Floor types' : 'Back to Wall types'}</button>}
+          {returnTo && <button type="button" className="btn" data-testid="materials-back" onClick={returnToDialog}><ArrowLeft size={13} />{backLabelFor(returnTo)}</button>}
           <span className="grow" />
           <button type="button" className="btn compact" data-action="material-standards" title="How materials draw by standard: Lapin's, ISO, DIN, BS, your own or the store's" onClick={() => openMaterialStandards(undefined, { dialog: 'materials', material: m?.name ?? null, tab })}>Material standards…</button>
           <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>

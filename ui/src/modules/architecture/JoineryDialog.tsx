@@ -30,13 +30,14 @@ import { JoineryPreview3D } from './JoineryPreview3D';
 import { editJoineryOutline, outlineBoardAvailable } from './joineryBoard';
 import { barWidths, fitBars, kindOf, leafPairs, merge, neighbour, normalised, operationGroups, resized, shifted, split, withBar, type Bars, type GridSpec } from './joineryGrid';
 import { t } from '../../i18n';
-import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs, PreviewPane } from '../../shell/DialogFrame';
+import { ActionBar, DialogFrame, type RowAction, FrameGroup, FrameRow, FrameTabs, PreviewPane } from '../../shell/DialogFrame';
 import { differingKeys, revealPart, useDialogFrames, useFrameState, withTab } from '../../shell/dialogFrameState';
 import { joinerySummaries } from './joineryFrameSummary';
 import { groupsDiffering, JOINERY_TABS, PREVIEW_PARTS, type GroupContext } from './joineryFrameTabs';
 import { JoineryDataButton } from './JoineryData';
 import { withThresholdOffset, withThresholdWidth, type Threshold } from './joineryThreshold';
 import { MaterialPick } from './MaterialPick';
+import { openMaterialsFrom, openProfilesFrom, takeStash } from '../core/dialogReturn';
 import { ProfilePick } from './ProfilePick';
 import { ProfilePickerField } from '../core/profileLibraries/ProfilePickerField';
 import { GARAGE_LABELS, GARAGE_OPERATIONS, garageName, garageOf, sizeLabel, withGarageKind, type Garage, type GarageOperation } from './garageDoors';
@@ -305,7 +306,7 @@ const PARTS: { part: MaterialPart; label: string; door?: boolean; window?: boole
  * The parts' materials (report #76), and the button that gives every door or window of the project the same ones: all window
  * frames one dark grey metal, all glass one blue glass. One undo step (architecture.joineryMaterials).
  */
-function PartMaterials({ spec, onChange, framed }: { spec: Spec; onChange: (m: Materials) => void; framed?: boolean }) {
+function PartMaterials({ spec, onChange, framed, onEdit }: { spec: Spec; onChange: (m: Materials) => void; framed?: boolean; /** Opens the material in Materials, the dialog kept for the way back. */ onEdit?: (material: string) => void }) {
   const mats = spec.materials ?? {};
   // Frameless glass (tester's question 7) has only its glass, its fittings and a window's boards.
   const parts = PARTS.filter((p) => (spec.kind === 'door' ? !p.window : !p.door) && (!spec.frameless || ['glass', 'hardware', 'board'].includes(p.part)) && (p.part !== 'blade' || hasLouvres(spec)));
@@ -319,7 +320,7 @@ function PartMaterials({ spec, onChange, framed }: { spec: Spec; onChange: (m: M
     <div className="part-materials" data-testid="joinery-materials">
       {!framed && <p className="eyebrow">Materials</p>}
       {parts.map(({ part, label }) => framed ? (
-        <FrameRow key={part} label={label} testId={`joinery-material-${part}`} pickNode={<MaterialPick value={mats[part] ?? ''} onChange={(m) => onChange({ ...mats, [part]: m || null })} />}>
+        <FrameRow key={part} label={label} testId={`joinery-material-${part}`} edit={onEdit ? { onClick: () => onEdit(mats[part] ?? ''), title: 'Open in Materials…', disabled: !mats[part] } : undefined} pickNode={<MaterialPick value={mats[part] ?? ''} onChange={(m) => onChange({ ...mats, [part]: m || null })} />}>
           <span data-part={part}><MaterialPicker value={mats[part] ?? ''} allowEmpty placeholder={part === 'sash' ? 'as the frame' : 'its colour'} onChange={(m) => onChange({ ...mats, [part]: m || null })} /></span>
         </FrameRow>
       ) : (
@@ -1006,6 +1007,9 @@ export function styleResetPatch(spec: Spec, keys: readonly string[]): Partial<Sp
   return patch as Partial<Spec>;
 }
 
+/** The editor as it is, kept while Materials or Profiles is open and taken back when the dialog opens again. */
+interface JoineryKept { editing: string | null; fresh: { kind: 'door' | 'window'; bay?: boolean; preset?: string }; spec: Spec | null; cols: string; rows: string; pane: { col: number; row: number } | null }
+
 export function JoineryDialog() {
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
@@ -1022,16 +1026,21 @@ export function JoineryDialog() {
   // The new dialog frame (View → Interface…), and what it remembers of this dialog: the list hidden, the groups collapsed, the tab.
   const frameOn = useDialogFrames((s) => s.newFrame);
   const [fs, updateFs] = useFrameState('joinery');
-  const [editing, setEditing] = useState<string | null>(typeToEdit('joinery') ?? types[0]?.id ?? null);
+  // Back from Materials or Profiles (their "Back to Door type"): the type, the unsaved spec and the pane as they were left (T2, decision 2740).
+  const kept = useRef<JoineryKept | null | undefined>(undefined);
+  if (kept.current === undefined) kept.current = takeStash<JoineryKept>('joinery');
+  const k0 = kept.current;
+  const skipLoad = useRef(!!k0);
+  const [editing, setEditing] = useState<string | null>(k0 ? k0.editing : typeToEdit('joinery') ?? types[0]?.id ?? null);
   // What a new type starts from (a new object each time New door or New window is clicked, so the editor reloads).
-  const [fresh, setFresh] = useState<{ kind: 'door' | 'window'; bay?: boolean; preset?: string }>({ kind: 'window' });
-  const [spec, setSpec] = useState<Spec | null>(null);
-  const [cols, setCols] = useState('1');
-  const [rows, setRows] = useState('1');
+  const [fresh, setFresh] = useState<{ kind: 'door' | 'window'; bay?: boolean; preset?: string }>(k0?.fresh ?? { kind: 'window' });
+  const [spec, setSpec] = useState<Spec | null>(k0?.spec ?? null);
+  const [cols, setCols] = useState(k0?.cols ?? '1');
+  const [rows, setRows] = useState(k0?.rows ?? '1');
   const [preview, setPreview] = useState<Preview2 | null>(null);
   const [outside, setOutside] = useState(false);
   // The pane picked in the pane editor (its first cell), and a grid line being dragged in the elevation.
-  const [pane, setPane] = useState<{ col: number; row: number } | null>(null);
+  const [pane, setPane] = useState<{ col: number; row: number } | null>(k0?.pane ?? null);
   const [splitAt, setSplitAt] = useState<{ col: string; row: string }>({ col: '', row: '' });
   const pickPane = (p: { col: number; row: number } | null) => { setPane(p); setSplitAt({ col: '', row: '' }); };
   const [drag, setDrag] = useState<{ axis: 'col' | 'row'; i: number; from: number; at: number } | null>(null);
@@ -1045,6 +1054,7 @@ export function JoineryDialog() {
   modelRef.current = model;
   // Load the picked type (or a fresh default) into the editor.
   useEffect(() => {
+    if (skipLoad.current) { skipLoad.current = false; return; } // the kept spec stays, not the saved type
     const t = editing ? modelRef.current.nodes.get(editing) : undefined;
     const bayStyle = fresh.bay ? (bayStyles?.[0]?.spec as unknown as Spec | undefined) : undefined;
     const preset = fresh.preset ? catalog?.doorPresets?.[fresh.preset] : undefined;
@@ -1070,6 +1080,14 @@ export function JoineryDialog() {
 
   if (!spec || !catalog) return <PendingDialog title="Doors and windows" />;
   // A name the dialog gave ("Door 900×2100") follows the size as it is typed (report #51); one the user wrote stays.
+  // The way out to Materials or Profiles and back (T2, decision 2740): the editor as it is is kept for the dialog's return.
+  const snapshot = (): JoineryKept => ({ editing, fresh, spec, cols, rows, pane });
+  const backLabel = spec.kind === 'door' ? 'Back to Door type' : 'Back to Window type';
+  const profileEdit = (name?: string | null): RowAction | undefined => {
+    const id = name ? ofClass(model, 'LapinProfile').find((p) => p.name === name)?.id : undefined;
+    return { onClick: () => id && openProfilesFrom('joinery', id, null, { label: backLabel, snapshot: snapshot() }), title: 'Open in Profiles…', disabled: !id };
+  };
+  const newProfile = () => openProfilesFrom('joinery', null, null, { fresh: true, label: backLabel, snapshot: snapshot() });
   const sizeName = (s: Pick<Spec, 'kind' | 'width' | 'height'>) => `${s.kind === 'door' ? 'Door' : 'Window'} ${Math.round(s.width * 1000)}×${Math.round(s.height * 1000)}`;
   // A library profile for the frame or the sash (decision 417): copied into the project, its real outline the straight members' bodies, with its size.
   const pickMemberProfile = (member: 'frame' | 'sash', profile: unknown, library: string | null) => {
@@ -1367,10 +1385,10 @@ export function JoineryDialog() {
                 {spec.sashSection && <button type="button" data-testid="joinery-sash-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ sashSection: null })}>Plain</button>}</label>}
 </>}
 </>), neu: (!spec.frameless ? <>
-              <FrameRow label="Frame from a library" testId="joinery-frame-row" pickNode={<ProfilePick value={spec.frameSection?.name} onPick={(p, library) => pickMemberProfile('frame', p, library)} />}>
+              <FrameRow label="Frame from a library" testId="joinery-frame-row" edit={profileEdit(spec.frameSection?.name)} pickNode={<ProfilePick value={spec.frameSection?.name} onPick={(p, library) => pickMemberProfile('frame', p, library)} onNew={newProfile} />}>
                 <ProfilePickerField testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
                 {spec.frameSection && <button type="button" data-testid="joinery-frame-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ frameSection: null })}>Plain</button>}</FrameRow>
-              {spec.kind === 'window' && <FrameRow label="Sash from a library" testId="joinery-sash-row" pickNode={<ProfilePick value={spec.sashSection?.name} onPick={(p, library) => pickMemberProfile('sash', p, library)} />}>
+              {spec.kind === 'window' && <FrameRow label="Sash from a library" testId="joinery-sash-row" edit={profileEdit(spec.sashSection?.name)} pickNode={<ProfilePick value={spec.sashSection?.name} onPick={(p, library) => pickMemberProfile('sash', p, library)} onNew={newProfile} />}>
                 <ProfilePickerField testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
                 {spec.sashSection && <button type="button" data-testid="joinery-sash-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ sashSection: null })}>Plain</button>}</FrameRow>}
 </> : null) },
@@ -1413,7 +1431,7 @@ export function JoineryDialog() {
 </>) },
     { key: 'materials', tab: 'look', group: 'materials', node: (<>
               <PartMaterials spec={spec} onChange={(materials) => set({ materials })} />
-</>), neu: (<PartMaterials framed spec={spec} onChange={(materials) => set({ materials })} />) },
+</>), neu: (<PartMaterials framed spec={spec} onChange={(materials) => set({ materials })} onEdit={(m) => openMaterialsFrom('joinery', m, snapshot(), backLabel)} />) },
     { key: 'frame-colour', tab: 'look', group: 'colours', node: (<>
               {!spec.materials?.frame && !spec.frameless && <label className="field-line"><span className="eyebrow">Frame</span><ColourField value={spec.colors.frame} onChange={(v) => set({ colors: { ...spec.colors, frame: v } })} /></label>}
 </>) },

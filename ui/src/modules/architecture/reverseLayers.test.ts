@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { moveLayer, reverseLayers } from './reverseLayers';
-import { dropStash, openMaterialsFrom, returnToDialog, takeStash } from '../core/dialogReturn';
+import { backLabelFor, dropProfilesStash, dropStash, openMaterialsFrom, openProfilesFrom, returnFromProfiles, returnToDialog, takeProfilesTrip, takeStash } from '../core/dialogReturn';
 import { useUi } from '../../app/store';
 
 describe('Reverse layers', () => {
@@ -46,5 +46,26 @@ describe('Move a layer', () => {
     expect(moveLayer(rows, 0, -1)).toEqual(rows);
     expect(moveLayer(rows, 2, 1)).toEqual(rows);
     expect(moveLayer(rows, 5, 1)).toEqual(rows);
+  });
+});
+
+describe('the way out of the framed joinery dialog (decision 2740)', () => {
+  it('names the way back and keeps the editor for Materials and for Profiles, once', () => {
+    openMaterialsFrom('joinery', 'Oak', { spec: 1 }, 'Back to Door type');
+    expect(backLabelFor('joinery')).toBe('Back to Door type');
+    returnToDialog();
+    expect(useUi.getState().dialog).toBe('joinery');
+    expect(takeStash('joinery')).toEqual({ spec: 1 });
+    openProfilesFrom('joinery', null, null, { fresh: true, label: 'Back to Window type', snapshot: { spec: 2 } });
+    const trip = takeProfilesTrip()!;
+    expect(trip).toMatchObject({ from: 'joinery', fresh: true, label: 'Back to Window type' });
+    returnFromProfiles(trip);
+    expect(useUi.getState().dialog).toBe('joinery');
+    expect(takeStash('joinery')).toEqual({ spec: 2 });
+    openProfilesFrom('joinery', 'p1', null, { snapshot: { spec: 3 } });
+    const t2 = takeProfilesTrip();
+    useUi.setState({ dialog: null });
+    dropProfilesStash(t2);
+    expect(takeStash('joinery')).toBeNull();
   });
 });

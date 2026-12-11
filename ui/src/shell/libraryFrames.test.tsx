@@ -65,8 +65,9 @@ describe('Profiles opened from Materials’ rail (decision 2690)', () => {
     expect(useUi.getState().dialog).toBe('profiles');
     const trip = takeProfilesTrip();
     expect(trip).toEqual({ from: 'materials', profile: 'p1', material: 'm7' });
-    expect(takeProfilesTrip()).toBeNull();
+    expect(takeProfilesTrip()).toEqual(trip); // kept until it goes back (a development double render reads it twice)
     returnFromProfiles(trip!);
+    expect(takeProfilesTrip()).toBeNull();
     expect(useUi.getState().dialog).toBe('materials');
     expect(takeMaterialBack()).toBe('m7');
     expect(takeMaterialBack()).toBeNull();

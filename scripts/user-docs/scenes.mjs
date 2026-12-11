@@ -2850,6 +2850,28 @@ export const scenes = [
     },
   },
   {
+    // The framed dialog's way to Profiles and back (T2, decision 2740): New profile… from the frame row's Pick; what was typed is kept; no pictures.
+    id: 'joinery-frame-return',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      await t.tool('architecture.joineryTypes');
+      await page.waitForSelector('.dialog', { timeout: 15000 });
+      await t.wait(900);
+      if (await page.locator('.dialog.dframe').count() === 0) return; // the old dialog has no such way
+      const row = page.locator('[data-testid=joinery-frame-row]').first();
+      if (await row.count() === 0) return;
+      await row.locator('[data-action=pick]').click();
+      await page.locator('[data-action=picker-new]').click();
+      await t.wait(600);
+      t.expect(await page.locator('[data-testid=profiles-back]').count() === 1, 'Profiles opens on its new-profile form, with a way back');
+      await page.locator('[data-testid=profiles-back]').click();
+      await t.wait(600);
+      t.expect(await page.locator('.dialog.dframe [data-testid=joinery-frame-row]').count() === 1, 'the joinery dialog is back');
+    },
+  },
+  {
     // A double door (decision 466): the Double door preset, its middle mullion picked in the elevation (none), the meeting section.
     id: 'joinery-double-door',
     async run(t) {

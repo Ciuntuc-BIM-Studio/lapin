@@ -39,6 +39,7 @@ import { AxisFields } from './AxisFields';
 import { paramKey, sameKind, type Param } from './params';
 import { filterSets, importedSets } from './ifcProperties';
 import { MaterialPicker } from '../modules/core/MaterialPicker';
+import { MaterialPick } from '../modules/architecture/MaterialPick';
 import { hiddenHere, useShownHere } from '../viewport/cad/shown';
 import { ElementMarkField, hasMark, TypeMarkField } from '../modules/core/MarkField';
 import { PartBoundary } from './PartBoundary';
@@ -107,7 +108,13 @@ export function FieldRow({ node, field, compact }: { node: NodeDto; field: Field
     // The compact panel's row (decision 2660): the dialog frame's row, with a dot and a reset where the value differs from its type's.
     const tv = typeNode?.props[field.key];
     const differs = !field.readOnly && tv !== undefined && !varies && JSON.stringify(tv) !== JSON.stringify(v ?? null);
-    return <FrameRow label={field.label} title={field.key} differs={differs} differsLabel="Differs from its type" resetLabel="Back to the type’s value" onReset={differs ? () => update(tv) : undefined}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</FrameRow>;
+    // A material field also gets the frame's Pick and Edit (T2, decision 2741): the panel stays open, so Materials needs no way back.
+    const byId = field.kind === 'materialRef';
+    const matName = typeof v === 'string' && !varies ? (byId ? nodes.get(v)?.name ?? '' : v) : '';
+    const material = !field.readOnly && (field.kind === 'material' || byId);
+    const pick = material ? <MaterialPick value={matName} onChange={(name) => update(byId ? (name ? [...nodes.values()].find((n) => n.type === 'IfcMaterial' && n.name === name)?.id ?? null : null) : name)} /> : undefined;
+    const edit = material ? { onClick: () => useUi.setState({ materialFocus: { name: matName, tab: 'graphics' }, dialog: 'materials' }), title: 'Open in Materials…', disabled: !matName } : undefined;
+    return <FrameRow label={field.label} title={field.key} differs={differs} differsLabel="Differs from its type" resetLabel="Back to the type’s value" onReset={differs ? () => update(tv) : undefined} pickNode={pick} edit={edit}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</FrameRow>;
   }
   return <><dt title={field.key}>{field.label}</dt><dd className={field.readOnly ? 'ro' : ''}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</dd></>;
 }

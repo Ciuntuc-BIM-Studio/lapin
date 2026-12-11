@@ -17,6 +17,8 @@ import type { Choice } from '../../../platform/libraryFile';
 /** A line type is the same thing by its name: replace by default, or keep both, or skip (LibraryMerge). */
 const LIN_CHOICES: Choice[] = ['update', 'both', 'skip'];
 import { LineSample } from './LineSample';
+import { FrameBrowser } from '../../../shell/FrameBrowser';
+import { useDialogFrames } from '../../../shell/dialogFrameState';
 import { FirmFolderFiles } from '../FirmFolderFiles';
 import { exportLin, importLin, readLin, removeLineType, setLineType, useLineTypes } from './lineTypes';
 import {
@@ -38,6 +40,9 @@ export function LineTypesTab() {
   const lt = useLineTypes();
   const [selected, setSelected] = useState<string | null>(null);
   const [reading, setReading] = useState<Reading | null>(null);
+  // The frame's rail browser in the tab's list (View → Interface…; T2, decision 2742): searched, grouped, with a live sample.
+  const frameOn = useDialogFrames((st) => st.newFrame);
+  const [search, setSearch] = useState('');
   const own = lt?.own ?? [];
   const builtin = lt?.builtin ?? [];
   const taken = [...builtin.map((b) => b.name), 'continuous', 'solid', ...own.map((o) => o.name)];
@@ -137,6 +142,11 @@ export function LineTypesTab() {
       </div>
       <div className="line-types-body" style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
         <div style={{ minWidth: 260 }}>
+          {frameOn ? (
+            <FrameBrowser id="lineTypes" label="Line types" selected={selected} onSelect={setSelected} search={search} onSearch={setSearch} searchLabel="Search line types" empty="None of your own yet: make one, or import a .lin file." itemData="lt"
+              items={[...own.map((o) => ({ id: o.name, label: o.name, group: "This project's" })), { id: 'continuous', label: 'continuous', group: "Lapin's" }, ...builtin.map((b) => ({ id: b.name, label: b.name, group: "Lapin's", note: b.description }))]}
+              preview={(name) => { const x = own.find((o) => o.name === name) ?? builtin.find((b) => b.name === name); return <LineSample dashes={x?.dashes ?? []} elements={x?.elements} repeat={x?.repeat} sizing={x?.sizing} width={200} />; }} />
+          ) : <>
           <h4 className="eyebrow">This project's</h4>
           {own.length === 0 && <p className="muted small">None of your own yet: make one, or import a .lin file.</p>}
           <ul className="doc-templates lt-list">
@@ -155,6 +165,7 @@ export function LineTypesTab() {
               </li>
             ))}
           </ul>
+          </>}
           <FirmFolderFiles ext="lin" onPick={(f) => importFile('mm', undefined, f)}
             save={{ disabled: own.length === 0, get: async () => { const r = await exportLin(); return r ? { text: r.text, name: r.file.replace(/\.[^.]+$/, '') } : null; } }} />
         </div>

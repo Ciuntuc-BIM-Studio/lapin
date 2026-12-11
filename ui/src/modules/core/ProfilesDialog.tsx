@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { returnFromProfiles, takeProfilesTrip } from './dialogReturn';
+import { dropProfilesStash, returnFromProfiles, takeProfilesTrip } from './dialogReturn';
 import { ArrowLeft, Library, PenLine, Plus, Shapes, X } from 'lucide-react';
 import { ActionBar, DialogFrame, FrameGroup, FrameRow } from '../../shell/DialogFrame';
 import { FrameBrowser } from '../../shell/FrameBrowser';
@@ -102,7 +102,8 @@ export function ProfilesDialog() {
   const catalogue = (info?.catalogs['core.profileCatalogue'] as unknown as CatalogueProfile[] | undefined) ?? null;
   // Opened from Materials' rail (decision 2690): on the profile clicked there, with a way back.
   const [trip] = useState(takeProfilesTrip);
-  const [editing, setEditing] = useState<string | null>(trip?.profile && profiles.some((p) => p.id === trip.profile) ? trip.profile : profiles[0]?.id ?? null);
+  useEffect(() => () => dropProfilesStash(trip), [trip]);
+  const [editing, setEditing] = useState<string | null>(trip?.fresh ? null : trip?.profile && profiles.some((p) => p.id === trip.profile) ? trip.profile : profiles[0]?.id ?? null);
   // A new profile: from the catalogue (its id) or typed.
   const [catalogId, setCatalogId] = useState<string>('rectangle');
   const [name, setName] = useState('');
@@ -238,7 +239,7 @@ export function ProfilesDialog() {
         )}
         footer={(
           <ActionBar status={error}>
-            {trip && <button type="button" className="btn" data-testid="profiles-back" onClick={() => returnFromProfiles(trip)}><ArrowLeft size={13} />Back to Materials</button>}
+            {trip && <button type="button" className="btn" data-testid="profiles-back" onClick={() => returnFromProfiles(trip)}><ArrowLeft size={13} />{trip.label ?? 'Back to Materials'}</button>}
             {editing && <button type="button" className="btn" title="What uses it keeps its copy of it" onClick={() => void remove(editing)}>Delete</button>}
             <button type="button" className="btn primary" onClick={() => void save()}>{editing ? 'Save profile' : 'Create profile'}</button>
           </ActionBar>
