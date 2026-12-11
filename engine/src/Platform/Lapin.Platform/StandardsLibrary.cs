@@ -146,6 +146,8 @@ public static class StandardsLibrary
         if (project.Attrs["penTable"] is JsonObject pt) o["penTable"] = pt.DeepClone();
         // The rules of the dimensions made at once (exterior, rooms: forum topic 78).
         if (project.Attrs["dimensionRules"] is JsonObject dr) o["dimensionRules"] = dr.DeepClone();
+        // The sheet numbering (in-app report #289): an office's scheme travels with its standard.
+        if (project.Attrs[SheetNumbering.Key] is JsonObject sn) o[SheetNumbering.Key] = sn.DeepClone();
         return LibraryFile.Write(Spec, o, LibraryFile.SourceOf(m));
     }
 
@@ -406,7 +408,7 @@ public static class StandardsLibrary
             {
                 ["name"] = (string?)file["name"],
                 ["entries"] = new JsonArray(Compare(q.Model, file).Select(e => (JsonNode)new JsonObject { ["kind"] = e.Kind, ["id"] = e.Id, ["name"] = e.Name, ["exists"] = e.Exists, ["same"] = e.Same }).ToArray()),
-                ["options"] = file["objectStyles"] != null || file["penTable"] != null || file["symbolSlots"] != null || file["dimensionRules"] != null,
+                ["options"] = file["objectStyles"] != null || file["penTable"] != null || file["symbolSlots"] != null || file["dimensionRules"] != null || file[SheetNumbering.Key] != null,
                 // Its material standards (decision 681), each with what it says of itself and whether the project has it.
                 ["materialStandards"] = new JsonArray(MaterialStandards.InFile(file).Select(ms =>
                 {
@@ -582,6 +584,7 @@ public static class StandardsLibrary
                 if (file["objectStyles"] is JsonObject os) attrs["objectStyles"] = os.DeepClone();
                 if (file["penTable"] is JsonObject ptab) attrs["penTable"] = ptab.DeepClone();
                 if (file["dimensionRules"] is JsonObject drules) attrs["dimensionRules"] = drules.DeepClone();
+                if (file[SheetNumbering.Key] is JsonObject numbering) attrs[SheetNumbering.Key] = SheetNumbering.Read(numbering, SheetNumbering.Default).ToJson();
                 // The marks' symbols, named: a built-in by its id, else the project's symbol of that name.
                 if (file["symbolSlots"] is JsonObject slots)
                 {

@@ -884,9 +884,10 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// it downloads with the host's account), and renumbering the material keys (<c>material.renumberKeys</c>, forum topic 255: it
     /// changes the keys other people's sheets show), and deleting a reference document outright (<c>references.delete</c>,
     /// docs/plan-cde-references.md §3.4: an owner's; a guest withdraws or supersedes one instead), and the render links
-    /// (<c>render.*</c>, docs/plan-render-bridge.md R2: each names a file on the host's disk and writes it there).
+    /// (<c>render.*</c>, docs/plan-render-bridge.md R2: each names a file on the host's disk and writes it there), and renumbering
+    /// the sheets (<c>sheets.renumber</c>, in-app report #289: it changes the numbers other people's sheets and transmittals show).
     /// </summary>
-    public static readonly string[] HostOnlyCommands = ["scripting.", "graphs.", "marks.renumber", "markRules.renumber", "speckle.", "archicad.", "material.renumberKeys", "references.delete", "render."];
+    public static readonly string[] HostOnlyCommands = ["scripting.", "graphs.", "marks.renumber", "markRules.renumber", "speckle.", "archicad.", "material.renumberKeys", "references.delete", "render.", "sheets.renumber"];
 
     /// <summary>
     /// The namespaces of queries no guest asks: a project's graphs (their evaluation runs the host's commands on a copy of the

@@ -696,12 +696,14 @@ public static class Sheets
     {
         CheckPaper(paper);
         var id = ctx.NewId();
-        var vps = views.Select(v => (JsonNode)new SheetViewport(ctx.NewId(), v.ViewId, v.X, v.Y, Page: v.Page).ToJson()).ToArray();
+        var placed = views.ToList();
+        var vps = placed.Select(v => (JsonNode)new SheetViewport(ctx.NewId(), v.ViewId, v.X, v.Y, Page: v.Page).ToJson()).ToArray();
         var sheet = new Entity(id, Class, name, new JsonObject
         {
-            ["number"] = NextNumber(ctx.Model), ["paper"] = paper, ["orientation"] = portrait ? "portrait" : "landscape",
+            ["paper"] = paper, ["orientation"] = portrait ? "portrait" : "landscape",
             ["titleBlock"] = new JsonObject(), ["viewports"] = new JsonArray(vps),
         });
+        SheetNumbering.Number(ctx.Model, sheet.Attrs, null, discipline, null, placed.Count > 0 ? placed[0].ViewId : null);
         if (discipline != null) sheet.Attrs["discipline"] = discipline;
         ctx.Add(sheet);
         return sheet;
@@ -812,7 +814,6 @@ public static class Sheets
         throw new CommandException($"{hit.Count} views are on sheets ({string.Join(", ", numbers)}): remove them from the sheets first, then delete them. Nothing was deleted.");
     }
 
-    /// <summary>The next sheet number after the last one: A-101 → A-102.</summary>
     /// <summary>
     /// The number a new sheet takes: in the series of the sheet made last (its prefix, „A-” of „A-102”), one past the highest number
     /// any sheet of that series has, never one already taken; „A-101” for the first sheet.
@@ -853,13 +854,15 @@ public static class Sheets
         r.Command("sheet.create", "New sheet", (ctx, a) =>
         {
             var paper = CheckPaper((string?)a["paper"] ?? "A1");
-            var number = ((string?)a["number"])?.Trim() is { Length: > 0 } n ? n : NextNumber(ctx.Model);
             var sheet = new Entity(ctx.NewId(), Class, (string?)a["name"] ?? "Sheet", new JsonObject
             {
-                ["number"] = number, ["paper"] = paper, ["orientation"] = (string?)a["orientation"] == "portrait" ? "portrait" : "landscape",
+                ["paper"] = paper, ["orientation"] = (string?)a["orientation"] == "portrait" ? "portrait" : "landscape",
                 ["titleBlock"] = new JsonObject(), ["viewports"] = new JsonArray(),
             });
             if ((string?)a["discipline"] is { Length: > 0 } discipline) sheet.Attrs["discipline"] = discipline;
+            // The number typed, else the next of the sheet's series when the project numbers by discipline and kind (in-app report
+            // #289: {drawingType}, or the kind of the view it is made with), else the next after the last sheet's, as before.
+            SheetNumbering.Number(ctx.Model, sheet.Attrs, ((string?)a["number"])?.Trim(), (string?)a["discipline"], (string?)a["drawingType"], (string?)a["viewId"]);
             if (paper == Custom) CustomSize(sheet.Attrs, a);
             // With {titleBlockId}: its own title block from the start, builtin:none a blank sheet (decision 993); none: the project's default.
             if ((string?)a["titleBlockId"] is { Length: > 0 } tbId)
@@ -877,7 +880,10 @@ public static class Sheets
         {
             var sheet = Require(ctx.Model, (string?)a["id"]);
             var attrs = sheet.CloneAttrs();
-            attrs["number"] = NextNumber(ctx.Model);
+            // The next number of its discipline and kind (in-app report #289), its kind its own or its views'.
+            var numbering = SheetNumbering.Of(ctx.Model);
+            SheetNumbering.Number(ctx.Model, attrs, null, sheet.Str("discipline"), numbering.On ? SheetNumbering.TypeOf(ctx.Model, sheet, numbering) : sheet.Str(SheetNumbering.TypeKey), null);
+            if (numbering.On && sheet.Str(SheetNumbering.TypeKey) == null) attrs.Remove(SheetNumbering.TypeKey);
             attrs["viewports"] = new JsonArray();
             var copy = new Entity(ctx.NewId(), Class, (string?)a["name"] is { Length: > 0 } nm ? nm : Views.CopyName(ctx.Model, sheet.Name, Class), attrs);
             ctx.Add(copy);
@@ -903,6 +909,8 @@ public static class Sheets
         {
             var sheet = Require(ctx.Model, (string?)a["id"]);
             var vp = Sheets.AddViewport(ctx, a, sheet);
+            // A sheet the scheme numbered goes into its first view's series (in-app report #289); a typed number stays.
+            SheetNumbering.FollowFirstView(ctx, sheet.Id, vp.ViewId);
             return new JsonObject { ["viewportId"] = vp.Id, ["viewId"] = vp.ViewId };
         });
 
