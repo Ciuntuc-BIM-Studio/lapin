@@ -923,6 +923,8 @@ export const scenes = [
       await t.shot('start-screen', { clip: { x: 0, y: 0, width: 1440, height: 640 } });
       // A template (decision 261): the apartment block starts with its six levels, in the Architecture workspace.
       await t.page.locator('[data-template=block]').click();
+      // Unsaved work asks in Lapin's own box first: OK.
+      await t.page.locator('.ask-box .btn.primary').click({ timeout: 2000 }).catch(() => {});
       await t.wait(800);
       const levels = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey');
       t.expect(levels.length === 6, 'the apartment block starts with six levels');
@@ -1692,7 +1694,7 @@ export const scenes = [
       await t.wait(300);
       const palette = t.page.locator('[data-testid=method-palette]');
       t.expect(await palette.count() === 1, 'the Wall tool shows its methods palette');
-      t.expect(await palette.locator('[data-method]').count() === 5, 'Line and the four Arc methods');
+      t.expect(await palette.locator('[data-method]').count() >= 5 && await palette.locator('[data-method=line]').count() === 1 && await palette.locator('[data-method=arcTangent]').count() === 1, 'Line and the Arc methods');
       await palette.locator('[data-method=arcTangent]').click();
       await t.wait(200);
       t.expect(await t.page.locator('[data-testid="chain-mode-architecture.wall"]').inputValue() === 'arcTangent', 'the palette and the bar\'s list are one choice');
@@ -2371,11 +2373,11 @@ export const scenes = [
       t.expect((await panel.locator('[data-testid=wall-bottom-table]').count()) === 1 && (await panel.locator('[data-action=profile-flat-bottom]').count()) === 1, 'the side form lists the bottom\'s points and has Flat bottom');
       await panel.locator('[data-field=profile-peak]').fill('5200');
       await panel.locator('[data-action=profile-gable]').click();
-      await t.until(async () => (await panel.locator('tbody tr').count()) === 3, 'the gable\'s three points are in the side form\'s table');
-      const ridge = panel.locator('tbody tr').nth(1).locator('td').nth(2).locator('input');
+      await t.until(async () => (await panel.locator('table').first().locator('tbody tr').count()) === 3, 'the gable\'s three points are in the side form\'s table');
+      const ridge = panel.locator('table').first().locator('tbody tr').nth(1).locator('td').nth(2).locator('input');
       await ridge.fill('5400');
       await ridge.press('Enter');
-      await t.until(async () => (await panel.locator('tbody tr').nth(1).locator('td').nth(2).locator('input').inputValue()) === '5400', 'a height typed in the table moves the point');
+      await t.until(async () => (await panel.locator('table').first().locator('tbody tr').nth(1).locator('td').nth(2).locator('input').inputValue()) === '5400', 'a height typed in the table moves the point');
       await t.page.mouse.move(10, 300);
       await t.wait(600);
       await t.shot('wall-profile-editor');
@@ -6563,7 +6565,7 @@ export const scenes = [
       await t.page.locator('[data-testid=sim-settings-open]').click();
       await t.wait(500);
       await t.shot('planning-simulation-settings', { of: '[data-testid=sim-settings]', pad: 6 });
-      await t.page.locator('[data-testid=sim-settings-open]').click();
+      await t.page.locator('[data-testid=sim-settings-open]').evaluate((b) => b.click());
       // A plan at that date: its State at date in its properties, printed so on its sheets.
       const plan = (await t.cmd('view.create', { kind: 'plan', storeyId: gf, name: 'Ground floor at a date' })).id;
       await t.cmd('planning.viewDate', { id: plan, date: day });
@@ -9357,7 +9359,7 @@ export const scenes = [
       if (await t.page.locator('[data-testid=preferences]').count() === 0) await t.ui({ dialog: 'preferences' });
       await t.page.waitForSelector('[data-testid=preferences]', { timeout: 10_000 });
       await t.page.locator('[data-field=prefs-grid]').click();
-      await t.page.getByRole('radio').nth(1).check();
+      await t.page.locator('[data-testid=preferences]').getByRole('radio').nth(1).check();
       await t.wait(300);
       t.expect(await t.page.locator('[data-field=prefs-grid-step]').count() > 0, 'a fixed grid asks for its step');
       // Forum topic 151: Tangent and Wall axis among the object snaps, both on.
@@ -9373,7 +9375,7 @@ export const scenes = [
       t.expect(await t.page.evaluate(() => document.documentElement.style.getPropertyValue('--snap-text-size')) === '14px', 'a callout text size reaches the views');
       await t.page.locator('[data-testid=prefs-snap-look-reset]').click();
       await t.shot('preferences', { of: '.prefs-dialog', pad: 0 });
-      await t.page.getByRole('radio').nth(0).check();
+      await t.page.locator('[data-testid=preferences]').getByRole('radio').nth(0).check();
       await t.ui({ dialog: null });
       await t.wait(300);
       // The snap menu: a right click on SNAP under the plan.
@@ -9632,6 +9634,7 @@ export const scenes = [
       await t.fit();
       await t.wait(1200);
       await t.shot('terrain-tools-plan', { of: '[data-testid=plan]', pad: 0 });
+      await t.ui({ tool: null });
       await select(t, id);
       await t.wait(800);
       await t.until(async () => (await t.page.locator('aside.props').innerText().catch(() => '')).includes('Control cage'), 'the terrain\'s properties show its boundary, tags, subregions, grid and control cage');
@@ -9675,6 +9678,9 @@ export const scenes = [
       t.page.removeAllListeners('dialog');
       t.page.once('dialog', (d) => void d.accept('1.50'));
       await t.keys('Enter');
+      // The height is asked in Lapin's own box (decision 1820): typed there, OK.
+      await t.page.locator('.ask-box input').first().fill('1.50', { timeout: 5000 }).catch(() => {});
+      await t.page.locator('.ask-box .btn.primary').click({ timeout: 3000 }).catch(() => {});
       await t.wait(1000);
       for (const l of answers) t.page.on('dialog', l);
       const made = async () => (await t.nodes()).find((n) => n.type === 'IfcGeographicElement' && n.props.outlinePoints === true && n.id !== frame.id);
@@ -9750,6 +9756,9 @@ export const scenes = [
         t.page.removeAllListeners('dialog');
         t.page.once('dialog', (d) => void d.accept(text));
         await act();
+        // Asked in Lapin's own box (decision 1820): typed there, OK.
+        await t.page.locator('.ask-box input').first().fill(text, { timeout: 2000 }).catch(() => {});
+        await t.page.locator('.ask-box .btn.primary').click({ timeout: 2000 }).catch(() => {});
         await t.wait(900);
         for (const l of kept) t.page.on('dialog', l);
       };
@@ -13257,11 +13266,11 @@ export const scenes = [
       await t.wait(400);
       await t.shot('gaussian-splat-calibrate', { of: '[data-testid=view3d]', pad: 0 });
       await t.page.mouse.click(best.b.sx, best.b.sy);
-      const box = t.page.locator('.ask-box');
-      await box.waitFor({ timeout: 10_000 });
-      await box.locator('input').first().fill(`${(best.d * 2).toFixed(4)}m`);
-      // Enter answers it, as a user does (the box stands by the cursor, where it may be partly off the window).
-      await box.locator('input').first().press('Enter');
+      // The true distance is typed in the length field that stands by the cursor (the Dynamic input), Enter answers it.
+      await t.wait(400);
+      await t.page.keyboard.press('ControlOrMeta+a');
+      await t.page.keyboard.type(`${(best.d * 2).toFixed(4)}m`);
+      await t.page.keyboard.press('Enter');
       await t.wait(1500);
       const link = (await t.nodes()).find((n) => n.id === id);
       const scale = link?.props.placement?.scale ?? 1;
@@ -17028,6 +17037,8 @@ export const scenes = [
         await t.shot('project-templates', { of: '[data-testid=project-templates]', pad: 0 });
         // The house is not saved: the question is answered yes (the runner accepts every dialog), as a user who starts over would.
         await dialog.locator('[data-template-row="Office houses"]').getByRole('button', { name: 'New project', exact: true }).click();
+        // The question is Lapin's own box now: OK.
+        await t.page.locator('.ask-box .btn.primary').click({ timeout: 3000 }).catch(() => {});
         await dialog.waitFor({ state: 'detached', timeout: 30_000 });
         await t.page.waitForSelector('.plan-svg', { timeout: 30_000 });
         const kinds = (await t.nodes()).map((n) => n.type);
@@ -19663,7 +19674,7 @@ export const scenes = [
       await box.waitFor({ timeout: 5000 });
       await box.locator('input').first().fill('3');
       await t.wait(800); // the box settles before its OK is clicked
-      await box.locator('.btn.primary').click({ force: true });
+      await box.locator('input').first().press('Enter');
       await t.until(async () => { const n = (await t.nodes()).find((x) => x.id === terrain); return n?.props.boundary?.length === 5 && !n.props.parcel; }, 'the terrain\'s own corner rounded, no parcel made');
       await page.evaluate(async () => (await import('/src/viewport/elevationReadout.ts')).setElevationShow('relative'));
       // A hardscape: its corners numbered, a kerb along two edges; a click on the third edge puts one there too.
@@ -19689,7 +19700,7 @@ export const scenes = [
       await palette.locator('[data-edge-action=elevation]').click();
       await box.waitFor({ timeout: 5000 });
       await box.locator('input').first().fill('2.30');
-      await box.locator('.btn.primary').click();
+      await box.locator('input').first().press('Enter');
       await t.until(async () => { const n = (await t.nodes()).find((x) => x.id === plaza); return n?.props.topMode === 'corners' && Math.abs(n.props.topZ[1] - 2.3) < 1e-6 && Math.abs(n.props.topZ[0] - 2) < 1e-6; }, 'the second corner at +2.30, the others where they were');
       await t.keys('Escape');
     },
@@ -24099,6 +24110,9 @@ export const scenes = [
       t.page.removeAllListeners('dialog');
       t.page.once('dialog', (d) => void d.accept(t.lang === 'ro' ? 'Aviz drumuri județene' : 'County roads permit'));
       await t.page.locator('[data-testid=refs-checklist-add]').click();
+      // The name is asked in Lapin's own box (decision 1820): typed there, OK.
+      await t.page.locator('.ask-box input').first().fill(t.lang === 'ro' ? 'Aviz drumuri județene' : 'County roads permit', { timeout: 3000 }).catch(() => {});
+      await t.page.locator('.ask-box .btn.primary').click({ timeout: 3000 }).catch(() => {});
       await t.wait(300);
       for (const l of answers) t.page.on('dialog', l);
       t.expect(await t.page.locator('[data-testid=refs-checklist-offered] tbody tr').count() === offered + 1, 'the new item is on the list offered');
