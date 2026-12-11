@@ -15,12 +15,13 @@ import { FileText, Maximize, RotateCw } from 'lucide-react';
 import { select, setTool, useUi } from '../app/store';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
-import { execute, useSession } from '../engine/session';
+import { editSequence, execute, onUndone, undo, useSession } from '../engine/session';
 import type { Vec2 } from '../platform/module';
 import type { NodeDto } from '../engine/protocol';
 import { findTool, useToolTick } from '../platform/modules';
 import { gestureDoubleClick, gestureKey, repeatsLastPoint, type GestureKeyAction } from './gestureKeys';
-import { chainClick, type ChainRun } from './chainClose';
+import { chainClick, isChain, type ChainRun } from './chainClose';
+import { chainBackAction, setChainBackAvailable, trailPush, trailUndone, useChainBack, type TrailEntry } from './chainTrail';
 import { completeTool } from './tools';
 import { DrawingLayer } from './DrawingLayer';
 import { drawsOnDark, useDrawing } from './drawing';
@@ -222,18 +223,52 @@ export function DrawingView() {
   useEffect(() => { picked.current = undefined; }, [toolId, id]);
   /** A chain tool's run: its first point, to close on (forum topic 373). */
   const chainRun = useRef<ChainRun | null>(null);
-  useEffect(() => { if (!pts.length) chainRun.current = null; }, [pts.length, toolId]);
+  /** The pieces the running chain made, with where its reference point was before each (Undo and Backspace go back along it, forum topic 477, issue 206). */
+  const trail = useRef<TrailEntry[]>([]);
+  const pieceRun = useRef<ChainRun | null | undefined>(undefined);
+  useEffect(() => { if (!pts.length) { chainRun.current = null; trail.current = []; } }, [pts.length, toolId]);
 
   const complete = useLeanCallback(async (points: Vec2[], entity?: NodeDto, typed?: number) => {
     if (!tool) return;
     picked.current = undefined;
+    const piece = tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat && points.length >= 2 ? { from: points[points.length - 2], to: points[points.length - 1], run: pieceRun.current !== undefined ? pieceRun.current : chainRun.current } : null;
+    pieceRun.current = undefined;
     // Drawn on an inset view: it goes on the source view, in its own coordinates, and shows here through the inset.
     const inset = insetUnder(points);
     if (inset && !PLACES_INSETS.has(tool.id)) await completeTool(tool, { points: points.map(inset.map), entity, typed }, inset.source);
     else await completeTool(tool, { points, entity, typed });
+    if (piece) trail.current = trailPush(trail.current, { ...piece, prev: null, seq: editSequence() });
     if (tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat) setPts([points[points.length - 1]]);
     else setPts([]);
   }, [tool, insetUnder]);
+
+  // Undo of the chain's last piece, or Backspace: the reference point goes back to the piece's start (forum topic 477, issue 206);
+  // an outline or a polyline drops its last point. An Undo of anything else leaves the tool as it is.
+  const chainNow = useRef({ pts, tool, active });
+  chainNow.current = { pts, tool, active };
+  useEffect(() => onUndone((seqBefore) => {
+    const now = chainNow.current;
+    if (!now.active || !isChain(now.tool?.gesture) || now.pts.length !== 1) return;
+    const r = trailUndone(trail.current, seqBefore, editSequence());
+    if (!r.entry) return;
+    trail.current = r.trail;
+    chainRun.current = r.entry.run;
+    setPts([r.entry.from]);
+  }), []);
+  const canBack = active && !!tool?.gesture && !cadStep && pts.length > 0;
+  useEffect(() => { if (!active) return; setChainBackAvailable(canBack); return () => setChainBackAvailable(false); }, [active, canBack]);
+  const backAsks = useChainBack((st) => st.asks);
+  const backAsksSeen = useRef(backAsks);
+  useEffect(() => {
+    if (backAsks === backAsksSeen.current) return;
+    backAsksSeen.current = backAsks;
+    if (!active || !tool?.gesture || !pts.length) return;
+    if (isChain(tool.gesture)) {
+      const what = chainBackAction(trail.current, editSequence(), pts.length);
+      if (what === 'undo') void undo();
+      else if (what === 'drop') { chainRun.current = null; setPts([]); }
+    } else { setPts(pts.slice(0, -1)); picked.current = undefined; }
+  }, [backAsks]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Enter's (or a right-click's, forum topic 373) finishing of the gesture: a chain ends, a polyline ends, an outline closes. */
   const finishGesture = (act: GestureKeyAction) => {
@@ -280,6 +315,7 @@ export function DrawingView() {
         // A chain: back on its first point it closes and ends (forum topic 373).
         if (g.kind === 'twoPoints' && g.repeat && !g.drag) {
           const step = chainClick(chainRun.current, pts, p, 8 / v.scale);
+          pieceRun.current = chainRun.current;
           chainRun.current = step.run;
           if (step.closed) void complete(step.done!).then(() => { chainRun.current = null; setPts([]); });
           else if (step.done) void complete(step.done);

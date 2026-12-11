@@ -27,7 +27,7 @@ import { useWalk, walkInto } from './walk';
 import { notify, select, setTool, useUi } from '../app/store';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
-import { activeStorey, execute, query, useSession } from '../engine/session';
+import { activeStorey, editSequence, execute, onUndone, query, undo, useSession } from '../engine/session';
 import { ownPlanOf, underlayViewIdOf } from './storeyPlan';
 import { useLevelXrefs, XrefCanvas } from './XrefCanvas';
 import { xrefBounds, xrefShapesNear } from './xrefs';
@@ -111,6 +111,7 @@ function radiusOf(a: Vec2, b: Vec2, p: Vec2): number {
 }
 import { KeyPlan } from './KeyPlan';
 import { chainClick, chainCloseStep, closeTarget, isChain, setChainClosable, useChainClose, type ChainRun } from './chainClose';
+import { chainBackAction, setChainBackAvailable, trailPush, trailUndone, useChainBack, type TrailEntry } from './chainTrail';
 
 type View = View2; // scale = px per metre
 /** Pixels per metre: from a site of kilometres (a railway, a road) to a detail. */
@@ -543,14 +544,18 @@ export function PlanView() {
 
   /** The start of the piece a chain tool drew last (its next piece's angle is measured from it); none when the chain starts again. */
   const chainPrev = useRef<Vec2 | null>(null);
+  /** The pieces the running chain made, each with where its reference point was before it: Undo and Backspace go back along it (forum topic 477, issue 206). */
+  const trail = useRef<TrailEntry[]>([]);
+  /** The chain's run as it was before the click now making a piece. */
+  const pieceRun = useRef<ChainRun | null | undefined>(undefined);
   /** The departing tangent direction for tangent-arc mode (forum topic 293). */
   const tangentDir = useRef<Vec2 | null>(null);
   /** The two picked tangent lines for 2-tangents+point arc mode (forum topic 293). */
   const tanLines = useRef<{ a: Vec2; b: Vec2 }[]>([]);
-  useEffect(() => { if (pts.length === 0) { chainPrev.current = null; chainRun.current = null; tangentDir.current = null; tanLines.current = []; } }, [pts.length]);
+  useEffect(() => { if (pts.length === 0) { chainPrev.current = null; chainRun.current = null; trail.current = []; tangentDir.current = null; tanLines.current = []; } }, [pts.length]);
   /** Counts tool changes: a completion that ends after another tool was picked leaves that tool's points alone. */
   const toolEpoch = useRef(0);
-  useEffect(() => { toolEpoch.current++; chainPrev.current = null; chainRun.current = null; tangentDir.current = null; tanLines.current = []; }, [toolId]);
+  useEffect(() => { toolEpoch.current++; chainPrev.current = null; chainRun.current = null; trail.current = []; tangentDir.current = null; tanLines.current = []; }, [toolId]);
 
   /**
    * The departing tangent direction at point `at` when it is the end of a shown line or arc element (forum topic 293): of all the
@@ -630,12 +635,16 @@ export function PlanView() {
     if (!tool) return;
     picked.current = undefined;
     const epoch = toolEpoch.current;
+    // A chain's piece, noted with where the reference point was, once its edit is in (the trail, forum topic 477).
+    const piece = tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat && points.length >= 2 ? { from: points[points.length - 2], to: points[points.length - 1], prev: chainPrev.current, run: pieceRun.current !== undefined ? pieceRun.current : chainRun.current } : null;
+    pieceRun.current = undefined;
     // An annotation drawn over an inset view goes on its source, in its own coordinates (decision 576); the model's tools stay on the plan.
     const inset = drawsThroughInsets(tool.id) ? insetUnder(drawing?.marks, points) : null;
     if (inset) await completeTool(tool, { points: points.map(inset.map), entity, typed, ...(rot ? { rotation: rot } : {}), ...(fullCircle ? { fullCircle } : {}) }, inset.source);
     else await completeTool(tool, { points, entity, face, typed, ...(rot ? { rotation: rot } : {}), ...(arcs?.some((r) => Math.abs(r) > 1e-6) ? { arcs } : {}), ...(ellipses?.some(Boolean) ? { ellipses } : {}), ...(fullCircle ? { fullCircle } : {}) });
     // Another tool picked while the engine worked: the new tool starts clean (its points were cleared when it was picked).
     if (epoch !== toolEpoch.current) return;
+    if (piece) trail.current = trailPush(trail.current, { ...piece, seq: editSequence() });
     // A chain goes on from the last point: the piece just drawn is what the next one's angle is measured from (decision 738).
     if (tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat) { chainPrev.current = points.length >= 2 ? points[points.length - 2] : null; setPts([points[points.length - 1]]); }
     else if (tool.gesture?.kind === 'threePoints' && tool.gesture.arcMode === 'tangent' && points.length >= 3) {
@@ -664,6 +673,38 @@ export function PlanView() {
     const step = active ? chainCloseStep(chainRun.current, pts) : null;
     if (step) void closeChain(step.done!);
   }, [closeAsks]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Undo of the chain's last piece (Ctrl+Z, the button, Backspace): the reference point goes back to the piece's start and the chain goes on
+  // from there (forum topic 477). An Undo of anything else leaves the tool as it is.
+  const chainNow = useRef({ pts, tool, active });
+  chainNow.current = { pts, tool, active };
+  useEffect(() => onUndone((seqBefore) => {
+    const now = chainNow.current;
+    if (!now.active || !isChain(now.tool?.gesture) || now.pts.length !== 1) return;
+    const r = trailUndone(trail.current, seqBefore, editSequence());
+    if (!r.entry) return;
+    trail.current = r.trail;
+    chainPrev.current = r.entry.prev;
+    chainRun.current = r.entry.run;
+    setPts([r.entry.from]);
+  }), []);
+
+  // Backspace takes one point back (issue 206): a chain's last piece is undone (one undo step, the dot goes back with it), a lone start
+  // point is let go, and an outline or a polyline drops its last point. Not while something typed or a command asks for the keys (keys.ts).
+  const canBack = active && !!tool?.gesture && !cadStep && pts.length > 0;
+  useEffect(() => { if (!active) return; setChainBackAvailable(canBack); return () => setChainBackAvailable(false); }, [active, canBack]);
+  const backAsks = useChainBack((st) => st.asks);
+  const backAsksSeen = useRef(backAsks);
+  useEffect(() => {
+    if (backAsks === backAsksSeen.current) return;
+    backAsksSeen.current = backAsks;
+    if (!active || !tool?.gesture || !pts.length) return;
+    if (isChain(tool.gesture)) {
+      const what = chainBackAction(trail.current, editSequence(), pts.length);
+      if (what === 'undo') void undo();
+      else if (what === 'drop') { chainRun.current = null; setPts([]); }
+    } else { setPts(pts.slice(0, -1)); picked.current = undefined; }
+  }, [backAsks]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Enter's (or a right-click's, forum topic 373) finishing of the gesture: a chain ends, a polyline ends, an outline closes. */
   const finishGesture = (act: GestureKeyAction) => {
@@ -744,6 +785,7 @@ export function PlanView() {
         // A chain (a wall): back on its first point it closes and ends (forum topic 373).
         if (g.kind === 'twoPoints' && g.repeat && !g.drag) {
           const step = chainClick(chainRun.current, pts, p, 8 / view.scale);
+          pieceRun.current = chainRun.current;
           chainRun.current = step.run;
           if (step.closed) void closeChain(step.done!);
           else if (step.done) void complete(step.done);

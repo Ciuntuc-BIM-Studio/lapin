@@ -35,6 +35,7 @@ import { editTextInPlace, isEditableText } from '../viewport/inPlaceText/store';
 import { nudgeState } from '../viewport/nudge';
 import { holdCancel, holdPointer, holdWheel, tabHoldDown, tabHoldUp } from '../viewport/tabHold';
 import { chainLetters } from '../viewport/chainClose';
+import { askChainBack, useChainBack } from '../viewport/chainTrail';
 
 /** What `keyIntent` needs to know about the key press. */
 export interface KeyPress {
@@ -92,6 +93,8 @@ export interface KeySnapshot {
   project?: boolean;
   /** The selection is one text that can be edited on the drawing (forum topic 409): Enter edits it. */
   textSelected?: boolean;
+  /** The view in front has a tool with points placed and can take the last one back (Backspace, issue 206; viewport/chainTrail.ts). */
+  chainBack?: boolean;
   /** The command line's suggestion list (viewport/cad/suggest.ts): its rows, whether the arrows chose one, whether they walk the history, how many commands it remembers. */
   suggest?: { rows: number; chosen: boolean; walking: boolean; history: number };
 }
@@ -116,7 +119,7 @@ export type KeyIntent =
   | { kind: 'valueType'; key: string } | { kind: 'valueBack' } | { kind: 'valueEnter' }
   /** Tab in a drag: autohold on (issue 86); the box's next field comes with the next Tab. */
   | { kind: 'autohold' } | { kind: 'liveAccept' }
-  | { kind: 'liveType'; key: string } | { kind: 'liveBack' } | { kind: 'liveFocus'; field?: 'len' | 'ang' | 'rel' } | { kind: 'liveClear' } | { kind: 'liveCommit' } | { kind: 'liveMode' } | { kind: 'liveCoord'; coord: 'abs' | 'rel'; keepLen?: boolean };
+  | { kind: 'liveType'; key: string } | { kind: 'chainBack' } | { kind: 'liveBack' } | { kind: 'liveFocus'; field?: 'len' | 'ang' | 'rel' } | { kind: 'liveClear' } | { kind: 'liveCommit' } | { kind: 'liveMode' } | { kind: 'liveCoord'; coord: 'abs' | 'rel'; keepLen?: boolean };
 
 /** The units a typed length may end in (parseLength reads them). */
 const UNIT_SUFFIXES = ['mm', 'cm', 'dm', 'm', 'in', 'ft', "'", '"'];
@@ -233,6 +236,8 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
   }
   if (e.key === 'Backspace' && s.buffer) return { kind: 'backspace' };
   if (all && e.key === 'Backspace') return null;
+  // Backspace with nothing typed anywhere, a tool with points placed: the last point goes back (a chain's last piece is undone), issue 206.
+  if (e.key === 'Backspace' && s.chainBack && s.tool && !s.buffer && !s.step && !all && !s.live?.typed && !s.value?.text) return { kind: 'chainBack' };
   // Delete (or Backspace with nothing typed): the selection, when there is one.
   if (bound === 'app.delete') return s.selected.length && !s.buffer ? { kind: 'command', id: bound } : null;
   // Named keys (Tab, the arrows…) and the bare keys (1–9, +, −, Shift+Z): only while nothing is typed (Tab still runs while a tool step is waiting, as long as nothing is typed).
@@ -271,6 +276,7 @@ function snapshot(): KeySnapshot {
     value: (() => { const o = valueOwner(); return o ? { text: o.text() } : null; })(),
     // The tool's option letters, and C for a chain that can close (forum topic 373).
     toolLetters: (ui.tool ? chainLetters(findTool(ui.tool))?.keys : undefined) || undefined,
+    chainBack: useChainBack.getState().available,
     nudge: nudgeReady(nudgeState()),
     project: (() => { const d = useSession.getState().doc; return !!d && (!!d.path || d.canUndo); })(),
     suggest: (() => { const g = useSuggest.getState(); return { rows: g.list.length, chosen: g.chosen >= 0, walking: g.walk !== null, history: useCmdHistory.getState().list.filter((x) => x.text).length }; })(),
@@ -329,6 +335,7 @@ export function carryOut(intent: KeyIntent): void {
     case 'valueBack': { const o = valueOwner(); if (o) o.set(o.text().slice(0, -1)); break; }
     case 'valueEnter': valueOwner()?.enter(); break;
     case 'liveType': useLive.setState((l) => ({ [l.focus]: l[l.focus] + intent.key })); break;
+    case 'chainBack': askChainBack(); break;
     case 'liveBack': useLive.setState((l) => ({ [l.focus]: l[l.focus].slice(0, -1) })); break;
     // A measuring gesture has its one field, the true distance.
     // Tab: the next field (length → angle → the angle to the reference, when there is one: decision 738).

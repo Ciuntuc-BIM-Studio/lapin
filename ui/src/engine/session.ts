@@ -115,6 +115,7 @@ export async function execute(command: string, args: Record<string, unknown> = {
   void loadCommandLabels();
   try {
     const result = await engine.call('doc.execute', { command, args });
+    editSeq++;
     useSession.setState({ error: null });
     reportDropped(result);
     return result;
@@ -125,6 +126,16 @@ export async function execute(command: string, args: Record<string, unknown> = {
     end();
   }
 }
+
+/**
+ * A counter of the edits this window made, undone or redone (never reset): a running tool notes it after its own edit, and an
+ * Undo that comes while it still reads the same was of that edit alone (a chain's reference point goes back, viewport/chainTrail.ts).
+ */
+let editSeq = 0;
+export const editSequence = (): number => editSeq;
+const undoneListeners = new Set<(seqBefore: number) => void>();
+/** Told after each Undo that went through, with the edit counter as it was just before it. Returns the way to stop listening. */
+export function onUndone(fn: (seqBefore: number) => void): () => void { undoneListeners.add(fn); return () => { undoneListeners.delete(fn); }; }
 
 /** The commands' readable names, fetched once, the first time an edit is sent (a slow one is then said by name). */
 let labelsAsked = false;
@@ -173,8 +184,11 @@ export async function query<T = unknown>(name: string, args: Record<string, unkn
 /** Undo or redo one step: a failure is said the way an edit's is (the session's `error`), never swallowed. */
 async function step(method: 'doc.undo' | 'doc.redo'): Promise<unknown> {
   try {
+    const before = editSeq;
     const result = await engine.call(method);
+    editSeq++;
     useSession.setState({ error: null });
+    if (method === 'doc.undo') for (const f of [...undoneListeners]) f(before);
     return result;
   } catch (e) {
     useSession.setState({ error: e instanceof Error ? e.message : String(e) });

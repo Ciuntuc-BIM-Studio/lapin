@@ -25,6 +25,22 @@ const state = (more: Partial<KeySnapshot> = {}): KeySnapshot => ({
 });
 
 describe('keyIntent', () => {
+  it('Backspace takes a point back while a tool has points placed and nothing is typed (issue 206)', () => {
+    const drawing = (more: Partial<KeySnapshot> = {}) => state({ tool: 'architecture.wall', chainBack: true, ...more });
+    expect(keyIntent(press('Backspace'), drawing())).toEqual({ kind: 'chainBack' });
+    // Even over a selection, which Backspace would otherwise delete.
+    expect(keyIntent(press('Backspace'), drawing({ selected: ['w1'] }))).toEqual({ kind: 'chainBack' });
+    // Typing keeps its Backspace: the live box, the command line, a 3D value, a running command.
+    expect(keyIntent(press('Backspace'), drawing({ live: { active: true, text: '24', typed: true } }))).toEqual({ kind: 'liveBack' });
+    expect(keyIntent(press('Backspace'), drawing({ live: { active: true, text: '', typed: true } }))).not.toEqual({ kind: 'chainBack' });
+    expect(keyIntent(press('Backspace'), drawing({ buffer: 'WA' }))).toEqual({ kind: 'backspace' });
+    expect(keyIntent(press('Backspace'), drawing({ step: { want: 'point' } }))).not.toEqual({ kind: 'chainBack' });
+    expect(keyIntent(press('Backspace'), drawing({ value: { text: '3' } }))).toEqual({ kind: 'valueBack' });
+    // Inside a field it is the field's; with no points placed it deletes the selection as before.
+    expect(keyIntent(press('Backspace', { inField: true }), drawing())).toBeNull();
+    expect(keyIntent(press('Backspace'), state({ tool: 'architecture.wall', selected: ['w1'] }))).toEqual({ kind: 'command', id: 'app.delete' });
+  });
+
   it('leaves fields, the start screen and unknown keys alone', () => {
     expect(keyIntent(press('Delete', { inField: true }), state({ selected: ['w1'] }))).toBeNull();
     expect(keyIntent(press('Delete'), state({ screen: 'start', selected: ['w1'] }))).toBeNull();
