@@ -855,7 +855,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 return editor ? null : "You joined to look: ask the host to let you edit.";
             case "doc.undo" or "doc.redo" or "project.convertToNative":
                 return editor ? null : "You joined to look: ask the host to let you edit.";
-            // A command tried on a copy (decision 1792): what the guest could run, for the halftone before the click.
+            // A command tried on a copy (decision 1792): what the guest could run, for the halftone before the click; read only,
+            // with its impact too (forum topic 404), under the same rule.
             case "doc.preview":
                 if (HostOnly(p)) return "Only the host can do that.";
                 return editor ? null : "You joined to look: ask the host to let you edit.";
@@ -1061,8 +1062,13 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 return (result?.DeepClone(), diff);
             }
             // A command tried before it is made (forum topic 421, decision 1792): what it would change, the model left as it is.
+            // With `impact: true`, also what it would do to what the model builds (forum topic 404: a level moved, reviewed in 3D first).
             case "doc.preview":
-                return (session.Preview((string?)p["command"] ?? throw new CommandException("The command is missing."), p["args"] as JsonObject ?? []), null);
+            {
+                var command = (string?)p["command"] ?? throw new CommandException("The command is missing.");
+                var args = p["args"] as JsonObject ?? [];
+                return (p["impact"] is JsonValue iv && iv.TryGetValue<bool>(out var impact) && impact ? session.PreviewImpact(command, args) : session.Preview(command, args), null);
+            }
             // A step held open by a script's run (docs/plan-python-scripting.md §8): its commands one undo step, the connection's own;
             // the host's alone (a guest is refused by AllowedRemote), rolled back by the host when the connection is lost.
             // A begin inside the connection's own open step joins it ({joined: true}): only the outermost commit or rollback ends it.

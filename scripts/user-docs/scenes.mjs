@@ -10830,6 +10830,39 @@ export const scenes = [
     },
   },
   {
+    // A level move reviewed in 3D before it is made (forum topic 404, post 5): the walls going up to the raised level in green,
+    // the rest in halftone, the bar's counts, Esc leaving the model as it was and Confirm making the change.
+    id: 'level-move-review',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ reviewLevelMoves: 'always' }));
+      const first = await t.storey('First floor');
+      const was = (await t.nodes()).find((n) => n.id === first)?.props.elevation ?? 0;
+      const move = () => t.page.evaluate(([id, e]) => { void import('/src/engine/session.ts').then((m) => m.execute('storey.update', { id, elevation: e })); }, [first, was + 0.4]);
+      await move();
+      await t.page.waitForSelector('[data-testid=impact-review]', { timeout: 20_000 });
+      await t.wait(1200);
+      const grown = Number(await t.page.locator('[data-testid=impact-review] [data-impact=grown] [data-no-i18n]').first().textContent());
+      t.expect(grown >= 4, `the walls going up to the raised level are extended (${grown})`);
+      await t.shot('level-move-review');
+      // Esc leaves the model as it is.
+      await t.page.keyboard.press('Escape');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-testid=impact-review]').count() === 0, 'Esc closes the review');
+      t.expect(Math.abs(((await t.nodes()).find((n) => n.id === first)?.props.elevation ?? 0) - was) < 1e-9, 'Esc leaves the level where it was');
+      // Confirm makes it, in one undo step.
+      await move();
+      await t.page.waitForSelector('[data-testid=impact-confirm]', { timeout: 20_000 });
+      await t.page.locator('[data-testid=impact-confirm]').click();
+      await t.wait(1200);
+      t.expect(Math.abs(((await t.nodes()).find((n) => n.id === first)?.props.elevation ?? 0) - (was + 0.4)) < 1e-9, 'Confirm raises the level');
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ reviewLevelMoves: 'off' }));
+    },
+  },
+  {
     id: 'levels',
     async run(t) {
       await t.fresh();

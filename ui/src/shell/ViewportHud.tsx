@@ -22,6 +22,7 @@ import { useBelowToolbar } from '../viewport/belowToolbar';
 import { activeStorey, useSession } from '../engine/session';
 import { num } from '../engine/model';
 import { ScopeBar } from './ScopeBar';
+import { ImpactReviewBar } from '../viewport/ImpactReviewBar';
 import { DrillCrumbs } from './DrillCrumbs';
 import { formatLevel, lengthText, useStandards } from '../engine/unitsStore';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
@@ -181,6 +182,7 @@ export function ViewportHud() {
         </div>
       )}
       <ScopeBar />
+      <ImpactReviewBar />
       {/* Keys drawn as keycaps is a Flow extra (Preferences → General); off, the hint reads as it did. */}
       {hintText && parts.prompt === 'banner' && (keycaps ? <KeycapHint text={hintText} /> : <PlainHint text={hintText} />)}
       <DrillCrumbs />

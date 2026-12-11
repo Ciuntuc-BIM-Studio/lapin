@@ -22,6 +22,11 @@ Each level has its own plan under **Floor plans**. Double-click a plan to draw o
 
 In sections and elevations every level is marked at the right with its name and elevation. Click a level's line there to select it, then drag it up or down (or use **Move**, <kbd>M</kbd>): the level and everything on it go up or down by that much, its height kept, in one undo step. A level only moves up or down; to copy one, use the duplicate button beside it in the project browser. **Manage → Object styles → Hidden lines** also sets the **level marker**: an open triangle, a triangle with its left half black (as the Romanian standard draws it), a black triangle or a tick, and its size on paper.
 
+**Reviewing a level move in 3D.** Before a level moves (its **base level**, **top level** or height typed, or its line dragged or moved in a section or an elevation), Lapin works out what the change would do to the model and, when it matters, shows it in the 3D view first. Everything the change does not touch is faded. **Red** is what would be removed or left with a problem (a wall whose top would end up under its base, say). **Green** is what would be extended or made: the walls going up to the level you raise grow, and a coloured box shows where each would reach. **Amber** is what would otherwise change in height or offset, such as the walls on a level whose top stays while its base rises. What only goes up or down with its level keeps its own colours. A bar at the top of the view counts each colour. Press <kbd>Enter</kbd> or **Confirm** to make the change, in one undo step; <kbd>Esc</kbd> or **Cancel** leaves the model as it is. **File → Preferences → General → Level changes** says when: **When it removes, breaks or reshapes many elements** (the default: something removed or broken, or ten or more elements that change shape), **Always**, or **Never**.
+
+![The first floor raised 400 mm: the walls going up to it in green, the rest faded, and the bar to confirm](shots/level-move-review.webp)
+
+
 Elevations are written in the project's units: in metres (+3.00) in a metric project, as drawings write levels, and in feet and inches (+9'-10 1/8") in an imperial one. The browser, the box at the top left of the view, the level marks in sections and elevations, and level dimensions all follow.
 
 ## Relative or absolute levels

@@ -217,7 +217,8 @@ async function takePictures() {
         await page.addInitScript((frameOn) => {
           // The guide's pictures show the classic interface: Comfortable and the Flow extras off (Flow is the default), unless a scene switches them.
           // The first start's interface style (issue #112) is not offered: a scene that shows it opens it itself.
-          try { if (!localStorage.getItem('lapin.prefs')) localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true, styleAsked: true })); } catch { /* kept */ }
+          // A level move is not held for review in 3D (forum topic 404): scenes move levels by commands; the scene that shows the review turns it on.
+          try { if (!localStorage.getItem('lapin.prefs')) localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true, styleAsked: true, reviewLevelMoves: 'off' })); } catch { /* kept */ }
           // LAPIN_DIALOG_FRAME=1: the guide's run with the new dialog frame preference on (docs/plan-ui-consolidation.md, T2), to see which scenes still find what they drive.
           if (frameOn) try { localStorage.setItem('lapin.dialogFrame', JSON.stringify({ newFrame: true, dialogs: {} })); } catch { /* kept */ }
           try { if (!localStorage.getItem('lapin.interface')) localStorage.setItem('lapin.interface', JSON.stringify({ preset: 'comfortable', parts: { ribbon: 'large', quickTools: 'docked', rightRail: 'shown', commandLine: 'own', hud: 'over', prompt: 'banner', keyPlan: 'shown', panels: 'docked', rows: 'normal', keyTips: 'alt' }, chosen: true, workspace: 'all', mine: null, hiddenTabs: [], rev: 2 })); } catch { /* kept */ }

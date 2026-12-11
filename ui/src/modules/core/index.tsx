@@ -3,6 +3,7 @@
 import { runSteps } from '../../viewport/grips';
 import { LibraryImportHost } from '../../platform/ImportPreview';
 import { StoreySection } from './StoreySection';
+import { ImpactReview3D, ImpactReviewHost } from '../../viewport/ImpactReviewBar';
 import { toggleMethodPalette } from '../../shell/MethodPalette';
 import { toggleDrafts3d, toggleDragMove3d, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
 import { measure } from './measure';
@@ -242,7 +243,7 @@ const butDiscipline = (cls: string) => () => (useSession.getState().info?.nodeTy
 const viewFields = (node: NodeDto) => butDiscipline('LapinView')().filter((k) => viewShowsField(node.props.kind, k));
 
 /** What the core keeps running while the workspace is open: the 3D's visibility and storeys shown, the links' looks. */
-function CoreBackground() { return <><Visibility3D /><Storeys3DLooks /><LinksLook /><LinkedProjectsWatch /><LibraryImportHost /><ReferenceModelBand /></>; }
+function CoreBackground() { return <><Visibility3D /><Storeys3DLooks /><LinksLook /><LinkedProjectsWatch /><LibraryImportHost /><ReferenceModelBand /><ImpactReviewHost /></>; }
 
 /** Manage → Clash check…: the openings checked against MEP (a tab of Clash detection when the product has it, else a window of its own). */
 const openingsCheck: ToolDef = {
@@ -568,6 +569,8 @@ const core: LapinModule = {
   background: CoreBackground,
   // Angular temporary dimensions (decision 738): the angle a straight wall or beam selected makes where it meets another, and the segment's while one is drawn.
   planOverlays: [AngleDims],
+  // A level move under review (forum topic 404): where the reshaped elements would stand.
+  overlays3d: [ImpactReview3D],
   propertySections: [
     { id: 'group', label: 'Group', classes: ['IfcGroup'], component: GroupSection },
     // The element's layer (decision 1400): a group only once it is classed as one element.

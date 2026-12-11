@@ -43,6 +43,7 @@ export const PREFS_INDEX: PrefsEntry[] = [
   { id: 'new-projects', page: 'general', label: 'New projects', keywords: 'template start from material standard project templates' },
   { id: 'new-standards', page: 'general', label: 'Standards a new project offers', keywords: 'profile profiles sections EN AISC picker' },
   { id: 'saving', page: 'general', label: 'Saving', keywords: 'autosave recovery journal crash' },
+  { id: 'level-review', page: 'general', label: 'Level changes', keywords: 'storey elevation height review confirm preview 3D halftone' },
 
   { id: 'theme', page: 'display', label: 'Theme', keywords: 'light dark classic contrast colours paper graphite' },
   { id: 'viewport', page: 'display', label: 'Viewport', keywords: 'background drawing areas panels white' },

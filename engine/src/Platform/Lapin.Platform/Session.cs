@@ -1012,15 +1012,19 @@ public sealed partial class Session
         }
     }
 
-    Diff DiffOf(Transaction t)
+    /// <summary>
+    /// What an edit's changes touched, as the builds' reads name it (an entity's attributes, its relationships, its class, where it
+    /// was and is along an axis, its host, its cut priority, its layers' reach): the elements that read any of it are built again
+    /// (<see cref="ReadersOf"/>). A command previewed for its impact asks the same (<see cref="PreviewImpact"/>).
+    /// </summary>
+    static HashSet<string> TouchedKeys(IEnumerable<Change<Entity>> entities, IEnumerable<Change<Relation>> relations)
     {
-        if (t.Entities.Any(c => (c.Before ?? c.After)?.Class == ProjectFonts.Class)) ProjectFonts.Sync(_store);
         // An entity's attributes, its relationships (whom a relationship change concerns), its class.
-        var touched = t.Entities.Select(c => c.Id)
-            .Concat(t.Relations.Select(c => c.Id))
-            .Concat(t.Relations.SelectMany(Transaction.Concerned).Select(TrackingView.RelationsKey))
+        var touched = entities.Select(c => c.Id)
+            .Concat(relations.Select(c => c.Id))
+            .Concat(relations.SelectMany(Transaction.Concerned).Select(TrackingView.RelationsKey))
             .ToHashSet();
-        foreach (var c in t.Entities)
+        foreach (var c in entities)
         {
             if (c.Before != null) touched.Add(TrackingView.ClassKey(c.Before.Class));
             if (c.After != null) touched.Add(TrackingView.ClassKey(c.After.Class));
@@ -1048,6 +1052,13 @@ public sealed partial class Session
                     touched.Add(LayerExtentReads.ReadKey(LayerExtentReads.ElementClassOf(cls) ?? cls));
             }
         }
+        return touched;
+    }
+
+    Diff DiffOf(Transaction t)
+    {
+        if (t.Entities.Any(c => (c.Before ?? c.After)?.Class == ProjectFonts.Class)) ProjectFonts.Sync(_store);
+        var touched = TouchedKeys(t.Entities, t.Relations);
         touched.Add("class:*");
 
         // An entity's node changes with it, and with the relationships that place it (its parent, its storey).

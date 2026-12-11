@@ -825,6 +825,15 @@ label.check { display: inline-flex; gap: 6px; align-items: center; margin-right:
 .hud-hint ~ .drill-crumbs { top: 88px; }
 .scope-bar ~ .hud-hint ~ .drill-crumbs { top: 126px; }
 .scope-bar .scope-what { display: flex; gap: 0.4em; text-transform: uppercase; }
+/* A level move reviewed in 3D before it is made (forum topic 404): over the scope bar, the counts in the 3D view's colours. */
+.impact-review-bar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 5px 6px 5px 12px; background: var(--hud); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 3px; font-size: 12px; z-index: 6; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.impact-review-bar .impact-what { font-weight: 600; }
+.impact-review-bar .impact-chip { display: inline-flex; gap: 0.3em; align-items: center; padding: 1px 8px 1px 6px; border-radius: 999px; border-left: 4px solid currentColor; background: var(--wash); }
+.impact-review-bar .impact-chip.removed { color: #d64545; }
+.impact-review-bar .impact-chip.grown { color: #2e9e5b; }
+.impact-review-bar .impact-chip.changed { color: #b77a00; }
+.impact-review-bar .impact-chip.moved { color: var(--muted); }
+.impact-review-bar .impact-chip > span:last-child { color: var(--ink); }
 .drawing-svg .paper { fill: var(--paper, #fbfaf7); }
 /* A section or an elevation in the dark theme lies on the theme's background like a plan (report #90); its black pens in the theme's ink (DrawingLayer's onDark). */
 .view-area[data-theme="graphite"] .drawing-svg .paper { fill: var(--bg); }

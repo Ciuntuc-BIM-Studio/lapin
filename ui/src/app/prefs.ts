@@ -14,6 +14,7 @@ import type { SnapMode } from '../viewport/cad/snaps';
 import { DEFAULT_SNAP_LOOK, readSnapLook, type SnapLook } from '../viewport/cad/snapLook';
 import { DIM_REFS, OPENING_DIM_REFS, type DimRef, type OpeningDimRef } from '../viewport/lineDims';
 import { DEFAULT_NAV_STYLE, NAV_STYLE_IDS, type NavStyleId } from './navStyle';
+import { REVIEW_MODES, type ReviewMode } from '../viewport/impactReview';
 
 /** The looks the interface wears: paper and graphite (Lapin's own), classic (a neutral grey desktop look), contrast (high contrast). */
 export type ThemeName = 'paper' | 'graphite' | 'classic' | 'contrast';
@@ -172,6 +173,12 @@ export interface Prefs {
    * its file, on the desktop, once it has one; 0, off (the default: only the recovery journal keeps the work between saves).
    */
   autosaveMinutes: number;
+  /**
+   * A level moved (its elevation or height typed, its mark moved in a section or an elevation) reviewed in 3D before it is made
+   * (forum topic 404, viewport/impactReview.ts): `auto` when it would remove something, leave a problem or reshape many elements;
+   * `always` whenever it touches anything; `off` never.
+   */
+  reviewLevelMoves: ReviewMode;
 }
 
 /** The interface styles offered at the first start (issue #112): what each sets is in app/interfaceStyle.ts. */
@@ -232,6 +239,7 @@ export const DEFAULT_PREFS: Prefs = {
   shareRelay: null,
   shareLanPort: 47830,
   autosaveMinutes: 0,
+  reviewLevelMoves: 'auto',
 };
 
 const names = (v: unknown): string[] | null => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim()))] : null);
@@ -310,6 +318,7 @@ export function readPrefs(stored: unknown): Prefs {
     shareRelay: typeof o.shareRelay === 'string' && /^wss?:\/\/\S+$/i.test(o.shareRelay.trim()) ? o.shareRelay.trim() : null,
     shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
     autosaveMinutes: pick(o.autosaveMinutes, AUTOSAVE_MINUTES, d.autosaveMinutes),
+    reviewLevelMoves: pick(o.reviewLevelMoves, REVIEW_MODES, d.reviewLevelMoves),
     openingAlong: {
       from: pick((o.openingAlong as { from?: unknown } | undefined)?.from, ['start', 'face', 'core'] as const, d.openingAlong.from),
       point: pick((o.openingAlong as { point?: unknown } | undefined)?.point, ['start', 'centre', 'end'] as const, d.openingAlong.point),

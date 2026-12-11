@@ -16,6 +16,7 @@ import { useUi } from '../app/store';
 import { NAV_STYLES, NAV_STYLE_IDS, type NavStyleId } from '../app/navStyle';
 import { NUDGE_STEPS } from '../app/nudge';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
+import type { ReviewMode } from '../viewport/impactReview';
 import { ORBIT_SPEEDS, AUTOSAVE_MINUTES, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
 import { setDisplay, useDisplay, type Display } from '../app/display';
 import { EDIT_COLOUR, EDIT_WIDTH, EDIT_WIDTHS, themeAccent3D, setHighlight, useHighlight } from '../app/highlight';
@@ -301,6 +302,13 @@ export function PreferencesDialog() {
                 {AUTOSAVE_MINUTES.map((m) => <option key={m} value={m}>{m === 0 ? 'Off' : `every ${m} minutes`}</option>)}
               </select></label>
               <p className="muted small">Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.</p>
+              <h4 data-pref="level-review">Level changes</h4>
+              <label className="row small">Review in 3D before a level moves <select value={p.reviewLevelMoves} data-field="prefs-level-review" onChange={(e) => setPrefs({ reviewLevelMoves: e.target.value as ReviewMode })}>
+                <option value="auto">When it removes, breaks or reshapes many elements</option>
+                <option value="always">Always</option>
+                <option value="off">Never</option>
+              </select></label>
+              <p className="muted small">A level's elevation or height typed, or its mark moved in a section or an elevation: the 3D view first shows what would change, red removed or with a problem, green extended or new, amber changed in height or offset, the rest in halftone. Enter or Confirm makes the change, Esc or Cancel leaves the model as it is.</p>
             </>}
             {page === 'display' && <>
               <h4 data-pref="theme">Theme</h4>

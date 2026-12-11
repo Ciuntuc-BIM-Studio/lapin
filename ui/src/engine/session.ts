@@ -106,9 +106,16 @@ export const REMEMBERED_IDS = ['wallTypeId', 'slabTypeId', 'doorTypeId', 'window
  */
 export const executeRewriters = new Set<(command: string, args: Record<string, unknown>) => { command: string; args: Record<string, unknown> } | null>();
 
+/**
+ * Asked before an edit is sent (forum topic 404: a level move reviewed in 3D first, viewport/impactReview.ts): null lets it through
+ * at once; a promise holds it until it says whether to send it (false drops it, and `execute` answers null). A recorder's steps are not held.
+ */
+export const executeReviewers = new Set<(command: string, args: Record<string, unknown>) => Promise<boolean> | null>();
+
 export async function execute(command: string, args: Record<string, unknown> = {}): Promise<unknown> {
   for (const f of executeRewriters) { const to = f(command, args); if (to) { ({ command, args } = to); break; } }
   if (recording) { recording.push({ command, args }); return null; }
+  for (const r of executeReviewers) { const held = r(command, args); if (held && !(await held)) return null; }
   // The same edit asked again while the first still runs (app report #187): said so, not queued behind it a second time.
   const end = begin(command, args);
   if (!end) { notify(stillRunning(commandLabel(command))); return null; }
@@ -174,6 +181,14 @@ export function stepsOf(run: () => unknown): { command: string; args: Record<str
 export async function previewCommand<T = unknown>(command: string, args: Record<string, unknown> = {}): Promise<T | null> {
   for (const f of executeRewriters) { const to = f(command, args); if (to) { ({ command, args } = to); break; } }
   try { return await engine.call<T>('doc.preview', { command, args }); } catch { return null; }
+}
+
+/**
+ * A command tried on the engine's copy with what it would do to what the model builds (forum topic 404, Session.PreviewImpact):
+ * `{changed, removed, impact: {elements, counts, considered}}`, `{problem}` when the command refuses, null when the engine cannot answer.
+ */
+export async function previewImpact<T = unknown>(command: string, args: Record<string, unknown> = {}): Promise<T | null> {
+  try { return await engine.call<T>('doc.preview', { command, args, impact: true }); } catch { return null; }
 }
 
 /** Ask the engine a question (no edit): null when it cannot answer. */
