@@ -63,6 +63,7 @@ export const RO: Record<string, string> = {
   "New profile…": "Profil nou…",
   "Back to Door type": "Înapoi la Tip de ușă",
   "Back to Window type": "Înapoi la Tip de fereastră",
+  "Back to": "Înapoi la",
   "Search line types": "Caută tipuri de linie",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous e o linie continuă simplă: nu are ce se edita. Alege alt tip de linie sau fă unul.",
   "Save the type to set where its walls go up to.": "Salvează tipul ca să alegi unde urcă pereții lui.",

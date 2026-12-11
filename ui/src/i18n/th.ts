@@ -63,6 +63,7 @@ export const TH: Record<string, string> = {
   "New profile…": "โปรไฟล์ใหม่…",
   "Back to Door type": "กลับไปที่ประเภทประตู",
   "Back to Window type": "กลับไปที่ประเภทหน้าต่าง",
+  "Back to": "กลับไปที่",
   "Search line types": "ค้นหาประเภทเส้น",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous คือเส้นทึบธรรมดา: ไม่มีอะไรให้แก้ไข เลือกชนิดเส้นอื่นหรือสร้างใหม่.",
   "Save the type to set where its walls go up to.": "บันทึกประเภทเพื่อเลือกว่าผนังขึ้นไปถึงระดับใด.",

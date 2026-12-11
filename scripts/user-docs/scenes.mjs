@@ -1733,7 +1733,9 @@ export const scenes = [
       await palette.locator('[data-method=rotated]').click();
       await t.wait(200);
       t.expect(await t.page.locator('[data-testid=command-line] [data-testid=outline-shape] [data-shape=rotated]').getAttribute('aria-pressed') === 'true', 'the palette and the bar are one choice');
-      const [ax, ay] = await t.planPoint(0, 0), [bx, by] = await t.planPoint(4, 3), [cx, cy] = await t.planPoint(2.2, 5.4);
+      const [ax, ay] = await t.planPoint(0, 0), [bx, by] = await t.planPoint(4, 1.5), [cx, cy] = await t.planPoint(1.8, -1.6);
+      // The third point is below the first side, clear of the methods palette and the Dynamic input that float over the top of the view: a click there lands on them, not on the plan.
+      t.expect(await t.page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.plan-svg'), [cx, cy]), 'the third point is on the plan, not under a toolbar');
       await t.page.mouse.click(ax, ay);
       await t.page.mouse.move(bx, by, { steps: 6 });
       await t.page.mouse.click(bx, by);
@@ -1745,7 +1747,7 @@ export const scenes = [
       const slab = (await t.nodes()).find((n) => n.type === 'IfcSlab');
       // Measured from the first corner: where a click lands can be a grid step off the point asked for, the shape is what is checked.
       const [o] = slab.props.contour;
-      t.expect(slab.props.contour.some((q) => Math.abs(q[0] - o[0] - 4) < 0.05 && Math.abs(q[1] - o[1] - 3) < 0.05), `turned along its first side: a corner at the second click (${JSON.stringify(slab.props.contour)})`);
+      t.expect(slab.props.contour.some((q) => Math.abs(q[0] - o[0] - 4) < 0.05 && Math.abs(q[1] - o[1] - 1.5) < 0.05), `turned along its first side: a corner at the second click (${JSON.stringify(slab.props.contour)})`);
       await palette.locator('[data-method=polygon]').click();
       await t.keys('Escape');
       await t.ui({ tool: null });
@@ -2370,7 +2372,7 @@ export const scenes = [
       const panel = t.page.locator('[data-testid=wall-profile-panel]');
       // Its bottom too (forum topic 407, decision 1562): a second line flat on the base, its points in the side form.
       t.expect((await t.nodes()).filter((n) => n.type === 'IfcAnnotation' && n.props?.viewId === board.id && n.props?.shape?.type === 'polyline').length === 2, 'the top and the bottom are two lines on the sketch');
-      t.expect((await panel.locator('[data-testid=wall-bottom-table]').count()) === 1 && (await panel.locator('[data-action=profile-flat-bottom]').count()) === 1, 'the side form lists the bottom\'s points and has Flat bottom');
+      await t.until(async () => (await panel.locator('[data-testid=wall-bottom-table]').count()) === 1 && (await panel.locator('[data-action=profile-flat-bottom]').count()) === 1, 'the side form lists the bottom\'s points and has Flat bottom');
       await panel.locator('[data-field=profile-peak]').fill('5200');
       await panel.locator('[data-action=profile-gable]').click();
       await t.until(async () => (await panel.locator('table').first().locator('tbody tr').count()) === 3, 'the gable\'s three points are in the side form\'s table');
@@ -17809,7 +17811,7 @@ export const scenes = [
         { of: '.panel.rail.browser .rail-icon >> nth=0', n: 2, at: 'after' },
         { of: '[data-testid=quick-rail]', n: 3, at: 'after' },
         { of: '.key-plan-button', n: 4, at: 'before' },
-        { of: '.status.line .cad-prompt', n: 5, at: 'center' },
+        { of: '.status.line .cad-prompt', n: 5, at: 'before' },
       ]);
       await t.shot('interface-compact');
       await t.clearCallouts();

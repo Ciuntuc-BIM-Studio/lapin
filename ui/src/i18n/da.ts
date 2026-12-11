@@ -65,6 +65,7 @@ export const DA: Record<string, string> = {
   "New profile…": "Ny profil…",
   "Back to Door type": "Tilbage til dørtype",
   "Back to Window type": "Tilbage til vinduestype",
+  "Back to": "Tilbage til",
   "Search line types": "Søg linjetyper",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous er en almindelig fuld linje: der er intet at redigere. Vælg en anden linjetype, eller lav en.",
   "Save the type to set where its walls go up to.": "Gem typen for at vælge, hvor dens vægge går op til.",

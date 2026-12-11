@@ -31,6 +31,13 @@ describe('the Romanian interface', () => {
   });
 });
 
+describe('the start screen\'s Back button', () => {
+  it('says "Back to" in every language, the project name staying as it is', () => {
+    expect(translate('Back to', 'ro')).toBe('Înapoi la');
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'lt', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) expect(translate('Back to', l), l).not.toBeNull();
+  });
+});
+
 describe('the Lao interface', () => {
   it('puts known phrases into Lao, keeping their spaces, and leaves the others', () => {
     expect(translate('Wall', 'lo')).toBe('ຝາ');

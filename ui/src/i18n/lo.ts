@@ -65,6 +65,7 @@ export const LO: Record<string, string> = {
   "New profile…": "ໂປຣໄຟລ໌ໃໝ່…",
   "Back to Door type": "ກັບຄືນໄປປະເພດປະຕູ",
   "Back to Window type": "ກັບຄືນໄປປະເພດປ່ອງຢ້ຽມ",
+  "Back to": "ກັບຄືນໄປ",
   "Search line types": "ຄົ້ນຫາປະເພດເສັ້ນ",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous ແມ່ນເສັ້ນຕໍ່ເນື່ອງທຳມະດາ: ບໍ່ມີຫຍັງໃຫ້ແກ້ໄຂ. ເລືອກປະເພດເສັ້ນອື່ນ ຫຼື ສ້າງໃໝ່.",
   "Save the type to set where its walls go up to.": "ບັນທຶກປະເພດເພື່ອເລືອກວ່າຝາຂຶ້ນໄປເຖິງລະດັບໃດ.",

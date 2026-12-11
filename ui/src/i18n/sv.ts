@@ -63,6 +63,7 @@ export const SV: Record<string, string> = {
   "New profile…": "Ny profil…",
   "Back to Door type": "Tillbaka till dörrtyp",
   "Back to Window type": "Tillbaka till fönstertyp",
+  "Back to": "Tillbaka till",
   "Search line types": "Sök linjetyper",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous är en vanlig heldragen linje: det finns inget att redigera. Välj en annan linjetyp eller skapa en.",
   "Save the type to set where its walls go up to.": "Spara typen för att välja hur högt dess väggar går.",

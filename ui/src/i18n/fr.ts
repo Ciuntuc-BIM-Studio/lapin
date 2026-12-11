@@ -65,6 +65,7 @@ export const FR: Record<string, string> = {
   "New profile…": "Nouveau profil…",
   "Back to Door type": "Retour au type de porte",
   "Back to Window type": "Retour au type de fenêtre",
+  "Back to": "Retour à",
   "Search line types": "Chercher des types de ligne",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous est un trait plein simple : il n’y a rien à modifier. Choisissez un autre type de ligne ou créez-en un.",
   "Save the type to set where its walls go up to.": "Enregistrez le type pour choisir jusqu'où montent ses murs.",

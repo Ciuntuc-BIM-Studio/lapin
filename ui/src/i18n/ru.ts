@@ -65,6 +65,7 @@ export const RU: Record<string, string> = {
   "New profile…": "Новый профиль…",
   "Back to Door type": "Назад к типу двери",
   "Back to Window type": "Назад к типу окна",
+  "Back to": "Назад к",
   "Search line types": "Поиск типов линий",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous — простая сплошная линия: редактировать нечего. Выберите другой тип линии или создайте свой.",
   "Save the type to set where its walls go up to.": "Сохраните тип, чтобы выбрать, до какой отметки поднимаются его стены.",
