@@ -1166,7 +1166,8 @@ export function Viewport3D() {
       shadowGround.position.z = meadowOn ? -0.03 : elevationRef.current - 0.002;
       // Among the scene's own children, not the whole tree: this runs every frame (#202: 35,000 objects searched each time).
       const grid = s.children.find((c) => c.name === 'ground-grid');
-      if (grid) grid.visible = !spec.ground;
+      // View → Grid (F7) switches it off too (forum topic 466: this line used to put it back on every frame).
+      if (grid) grid.visible = !spec.ground && useDisplay.getState().grid;
     };
     const fitShadow = () => {
       placeGround();
