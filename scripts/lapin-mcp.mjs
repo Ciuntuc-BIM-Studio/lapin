@@ -267,6 +267,9 @@ async function graphOf() {
 let examples = null;
 const examplesOf = () => examples ??= (() => { try { return JSON.parse(readFileSync(join(dirname(new URL(import.meta.url).pathname), 'lapin-mcp-examples.json'), 'utf8')); } catch { return {}; } })();
 
+/** An argument a model fills in with nothing ("typeId": "", null) is one it has no value for: left out, the engine's default stands. */
+const withoutEmpty = (a) => (a && typeof a === 'object' && !Array.isArray(a) ? Object.fromEntries(Object.entries(a).filter(([, v]) => v !== '' && v !== null)) : a ?? {});
+
 /** What an error should carry for a model that guessed: the command's arguments, or the nearest commands when there is no such one. */
 async function hintFor(command, message) {
   try {
@@ -344,7 +347,7 @@ const TOOLS = [
     description: 'Run one engine command (one undo step), e.g. command "architecture.addWall" with args {"x1":0,"y1":0,"x2":5,"y2":0} (metres). Commands and their classes come from lapin_info. Returns what the command returns (often the new id).',
     inputSchema: { type: 'object', properties: { command: { type: 'string' }, args: { type: 'object' } }, required: ['command'] },
     run: async ({ command, args }) => {
-      try { return await call('doc.execute', { command, args: args ?? {} }); }
+      try { return await call('doc.execute', { command, args: withoutEmpty(args) }); }
       catch (e) { throw new Error(await hintFor(command, e instanceof Error ? e.message : String(e))); }
     },
   },
@@ -353,7 +356,7 @@ const TOOLS = [
     description: 'Ask the engine without changing anything, e.g. "view.drawing" {"id": viewId}, "schedule.csv" {"id"}, "civil.elevationAt" {"x","y"}.',
     inputSchema: { type: 'object', properties: { name: { type: 'string' }, args: { type: 'object' } }, required: ['name'] },
     run: async ({ name, args }) => {
-      try { return await call('doc.query', { name, args: args ?? {} }); }
+      try { return await call('doc.query', { name, args: withoutEmpty(args) }); }
       catch (e) { throw new Error(await hintFor(name, e instanceof Error ? e.message : String(e))); }
     },
   },

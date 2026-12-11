@@ -11,7 +11,7 @@
 
 /** Words an agent uses for the verbs the catalogue spells another way (the query word → the catalogue's). */
 const SYNONYMS = {
-  create: ['add', 'create', 'new'], make: ['add', 'create'], draw: ['add', 'create'], place: ['add', 'create'], insert: ['add', 'create'], put: ['add'],
+  add: ['add', 'create', 'new'], create: ['add', 'create', 'new'], make: ['add', 'create'], draw: ['add', 'create'], place: ['add', 'create'], insert: ['add', 'create'], put: ['add'],
   new: ['add', 'create'], build: ['add', 'create'],
   delete: ['remove', 'delete'], erase: ['remove', 'delete'], destroy: ['remove', 'delete'],
   change: ['set', 'update'], edit: ['set', 'update'], modify: ['set', 'update'], resize: ['set', 'update', 'resize'],
@@ -21,6 +21,8 @@ const SYNONYMS = {
   window: ['window'], opening: ['opening', 'door', 'window'], room: ['room', 'area'], floor: ['slab', 'storey'], level: ['storey'],
   dimension: ['dimension', 'dim'], text: ['text', 'note', 'label'],
 };
+/** The keys of SYNONYMS that are verbs (the others are nouns the catalogue spells another way). */
+const VERB_WORDS = new Set(['add', 'create', 'make', 'draw', 'place', 'insert', 'put', 'new', 'build', 'delete', 'erase', 'destroy', 'change', 'edit', 'modify', 'resize', 'move', 'shift', 'copy', 'clone', 'rename', 'rotate', 'mirror']);
 const STOP = new Set(['a', 'an', 'the', 'to', 'of', 'in', 'on', 'for', 'and', 'or', 'with', 'my', 'me', 'it', 'is', 'some', 'all', 'please', 'between', 'two', 'from', 'at', 'by', 'into', 'over', 'point', 'one', 'new', 'i', 'want', 'need', 'how', 'do', 'can', 'what']);
 
 const stem = (w) => (w.length > 4 && w.endsWith('ies') ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
@@ -62,7 +64,7 @@ function expand(q) {
   const out = new Map();
   for (const w of words(q).filter((x) => !STOP.has(x))) {
     // A verb the catalogue spells another way weighs less as typed than as its synonyms (draw → add; drawRun is not it).
-    out.set(w, Math.max(out.get(w) ?? 0, SYNONYMS[w] ? 0.5 : 1));
+    out.set(w, Math.max(out.get(w) ?? 0, VERB_WORDS.has(w) ? 0.5 : 1));
     for (const s of SYNONYMS[w] ?? []) out.set(stem(s), Math.max(out.get(stem(s)) ?? 0, 0.6));
   }
   return out;
@@ -75,7 +77,7 @@ export function find(g, query, { kind, module, limit = 8 } = {}) {
   const asked = [...q].filter(([, wt]) => wt === 1).map(([w]) => w);
   const nouns = new Set(asked);
   // The verbs the agent used (as typed or by synonym): a command whose verb is one of them does what was asked.
-  const verbs = new Set([...q].filter(([w]) => SYNONYMS[w] && !['window', 'opening', 'room', 'floor', 'level', 'dimension', 'text', 'size', 'count', 'list', 'measure'].includes(w)).flatMap(([w]) => [w, ...SYNONYMS[w].map(stem)]));
+  const verbs = new Set([...q].filter(([w]) => VERB_WORDS.has(w)).flatMap(([w]) => [w, ...SYNONYMS[w].map(stem)]));
   const scored = [];
   for (const n of g.nodes) {
     if (kind && n.kind !== kind) continue;

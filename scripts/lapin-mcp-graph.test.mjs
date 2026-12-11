@@ -25,6 +25,7 @@ for (const [ask, want] of [
   ['create a slab', 'architecture.addSlab'],
   ['add a room', 'architecture.addRoom'],
   ['create a storey', 'storey.create'],
+  ['add a storey', 'storey.create'],
   ['delete a door', 'element.delete'],
   ['rename a wall', 'element.rename'],
   ['add a column', 'structure.addColumn'],
@@ -49,6 +50,12 @@ test('related gives siblings on the same noun', () => {
   assert.ok(r.siblings.length > 0 && r.siblings.every((x) => x.noun === 'wall'));
   assert.ok(related(g, 'architecture.addDoor').generic.length > 0); // a door's move and delete are the element's
   assert.equal(related(g, 'no.such'), null);
+});
+
+test('the examples name commands that exist', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ex = JSON.parse(readFileSync(new URL('./lapin-mcp-examples.json', import.meta.url), 'utf8'));
+  for (const name of Object.keys(ex)) assert.ok(g.byName.has(name), name);
 });
 
 test('closest names a wrong command to the right ones', () => {

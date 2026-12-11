@@ -73,13 +73,25 @@ Models to measure: Qwen3-Coder 30B and Qwen3 14B, GPT-OSS 20B, Gemma 12B (the as
 
 ## 7. Stages
 
-1. **S0 – the baseline.** The evaluation harness and the task set, run against today's bridge on two local models. Writes the numbers into this plan. (No engine change.)
-2. **S1 – the command graph.** The generated index (`scripts/command-catalogue.mjs`), `lapin_find`, `lapin_describe`, `lapin_related`, the hint on errors. Measured against S0.
+1. **S0 – the baseline. Harness and first numbers done (11.12.2026, §7a); the other models and three runs each are left.** The evaluation harness and the task set, run against today's bridge on local models. (No engine change.)
+2. **S1 – the command graph. Done (11.12.2026).** `scripts/lapin-mcp-graph.mjs` (the index made from the catalogue when the bridge connects, nothing stored), `lapin_find`, `lapin_describe`, `lapin_related`, the hint on errors, empty arguments left out, curated examples in `scripts/lapin-mcp-examples.json` (each checked against the engine; a test keeps their names real), copied into the app with the bridge. Tests: `scripts/lapin-mcp-graph.test.mjs` (in `pnpm test:catalogue`).
 3. **S2 – the model graph.** The shared tools module, `lapin_overview`, `lapin_elements`, `lapin_aggregate`, `lapin_neighbors`, `lapin_path`, `lapin_pick`; the assistant panel moves to the same code (its tests stay as they are).
 4. **S3 – typed tools and the `small` profile.** `scripts/lapin-mcp-tools.json`, generated schemas, `--profile`, the instruction file.
 5. **S4 – dry run.** In the engine (the dispatcher and the protocol; `Opus`, tests first), and `dryRun` through the bridge, the Python package (`lapinbim`) and the catalogue.
 6. **S5 – guides.** OpenCode with Ollama and LM Studio in `docs/mcp.md`, `docs/user/mcp.md` and `docs/user/ro/mcp.md`, and the guide's scene; the Connect-an-AI-agent dialog gets an "OpenCode / local model" snippet using `--profile small`.
 7. **S6 (if the numbers ask for it).** Embeddings for `lapin_find` and `lapin_pick` (a small local model, loopback only), a recorded-sequence graph from the Python recorder, and a CodeGraph-style index of the repository for agents that work on Lapin's own code.
+
+## 7a. Results so far (11.12.2026)
+
+Harness: `scripts/mcp-eval/` (`node scripts/mcp-eval/run.mjs --model <ollama model> [--bridge <script>] [--hide <tools>] [--tasks …]`; its own engine on port 47830 and a fresh user folder; 14 tasks, checked by reading the engine). Model `qwen3-coder:30b`, `num_ctx` 16384, temperature 0.1, Apple silicon. One run each, so a task or two of noise (two identical runs gave 9 and 8).
+
+| Bridge | Solved | Calls | Tokens in / out |
+|---|---|---|---|
+| S0, the bridge as it was (`lapin_info` and the generic tools) | **3 / 14** | 27 | 128k / 11k |
+| S1, `lapin_find`, `lapin_describe`, `lapin_related`, hints on errors | 8–9 / 14 | 63–65 | 221–226k / 5–6k |
+| S1 + empty arguments dropped, `add` as a verb, verified examples | **11 / 14** | 47 | 171k / 5k |
+
+What the old bridge did: `lapin_info` filled the context (the first call alone read ~9,800 tokens of 16,384), and the model then guessed one call or none. Still failing: *slab* (the points as objects instead of pairs), *total length* and *wall types* (sums and lists the model should not do in its head: S2's `lapin_aggregate` and `lapin_elements`). The numbers are one model and one run: S0 stays open until the same is measured on two more models (Qwen3 14B, GPT-OSS 20B, Gemma 12B) and each task three times.
 
 ## 8. Not in this plan
 
