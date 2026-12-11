@@ -86,9 +86,9 @@ export function chainTool(spec: ChainSpec): ToolDef {
   const { line, arc, more: More, body, extra, ...def } = spec;
   const id = def.id;
   const LINE: Gesture = { kind: 'twoPoints', repeat: true, ...(body ? { body } : {}) };
-  const ARC_3PT: Gesture = { kind: 'threePoints', arc: true, arcMode: '3pt', ...(body ? { body } : {}) };
-  const ARC_CENTER: Gesture = { kind: 'threePoints', arc: true, arcMode: 'center', hint: 'pick centre, start point, then end point (click start again for full circle)', ...(body ? { body } : {}) };
-  const ARC_TANGENT: Gesture = { kind: 'threePoints', arc: true, arcMode: 'tangent', hint: 'pick start at an element end (or continue tangentially), then end point', ...(body ? { body } : {}) };
+  const ARC_3PT: Gesture = { kind: 'threePoints', arc: true, chain: true, arcMode: '3pt', ...(body ? { body } : {}) };
+  const ARC_CENTER: Gesture = { kind: 'threePoints', arc: true, chain: true, arcMode: 'center', hint: 'pick centre, start point, then end point (click start again for full circle)', ...(body ? { body } : {}) };
+  const ARC_TANGENT: Gesture = { kind: 'threePoints', arc: true, chain: true, arcMode: 'tangent', hint: 'pick start at an element end (or continue tangentially), then end point', ...(body ? { body } : {}) };
   const ARC_TTP: Gesture = { kind: 'threePoints', arc: true, arcMode: 'tanTanPt', hint: 'pick first tangent line, second tangent line, then a point on the arc', ...(body ? { body } : {}) };
   const gestureFor = (m: string): Gesture => {
     if (extra?.methods.some((x) => x.id === m)) return extra.gesture(m);

@@ -21,6 +21,8 @@ export interface TrailEntry {
   prev: Vec2 | null;
   /** The chain's run before the piece (its first point and pieces made), for closing the perimeter. */
   run: ChainRun | null;
+  /** The tangent the piece went on from before it (the tangent method's), when there was one. */
+  dir?: Vec2 | null;
   /** The edit counter after the piece's edit. */
   seq: number;
 }

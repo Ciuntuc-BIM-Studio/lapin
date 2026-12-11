@@ -14,6 +14,13 @@ export interface ChainRun { first: Vec2; pieces: number }
 /** A twoPoints gesture that goes on from each end (a chain tool). */
 export const isChain = (g: Gesture | undefined | null): boolean => !!g && g.kind === 'twoPoints' && !!g.repeat;
 
+/** A chain tool's arc gesture whose end the chain goes on from (3-point, centre, tangent; not 2 tangents + point). */
+export const isArcChain = (g: Gesture | undefined | null): boolean =>
+  !!g && g.kind === 'threePoints' && !!g.arc && !!g.chain && g.arcMode !== 'tanTanPt';
+
+/** A gesture of a chain tool that goes on from its last piece, a straight piece or an arc. */
+export const isMixedChain = (g: Gesture | undefined | null): boolean => isChain(g) || isArcChain(g);
+
 const near = (a: Vec2, b: Vec2, tol: number) => Math.hypot(a.x - b.x, a.y - b.y) < tol;
 
 /** The point the chain would close on now: its first point, once two pieces are made (a third closes the outline), else null. */
@@ -62,7 +69,7 @@ export function askChainClose(): void {
 export function chainLetters(tool: { gesture?: Gesture; letters?: { keys: () => string; take: (key: string) => void } } | null | undefined): { keys: string; take: (key: string) => void } | null {
   if (!tool) return null;
   const own = tool.letters?.keys() ?? '';
-  const close = isChain(tool.gesture) && useChainClose.getState().closable && !own.includes('C');
+  const close = isMixedChain(tool.gesture) && useChainClose.getState().closable && !own.includes('C');
   const keys = own + (close ? 'C' : '');
   if (!keys) return null;
   return { keys, take: (k) => { if (close && k === 'C') askChainClose(); else tool.letters?.take(k); } };

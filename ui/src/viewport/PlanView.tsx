@@ -111,6 +111,7 @@ function radiusOf(a: Vec2, b: Vec2, p: Vec2): number {
 }
 import { KeyPlan } from './KeyPlan';
 import { chainClick, chainCloseStep, closeTarget, isChain, setChainClosable, useChainClose, type ChainRun } from './chainClose';
+import { endDirection, isArcChain, isMixedChain, keepsDot, pieceTail, pointsBack, runBefore } from './chainArcs';
 import { chainBackAction, setChainBackAvailable, trailPush, trailUndone, useChainBack, type TrailEntry } from './chainTrail';
 
 type View = View2; // scale = px per metre
@@ -239,7 +240,15 @@ export function PlanView() {
 
   // A new tool starts a new gesture.
   const toolMode = tool?.mode?.();
-  useEffect(() => { setPts([]); }, [toolId, toolMode]);
+  // A method chosen between the pieces of a running chain keeps the dot it goes on from (forum topic 477); else it starts over.
+  const modeSeen = useRef({ toolId, toolMode });
+  const dotNow = useRef<{ run: ChainRun | null }>({ run: null });
+  useEffect(() => {
+    const was = modeSeen.current;
+    modeSeen.current = { toolId, toolMode };
+    if (was.toolId === toolId && keepsDot(dotNow.current.run, pts, tool?.gesture)) return;
+    setPts([]);
+  }, [toolId, toolMode]); // eslint-disable-line react-hooks/exhaustive-deps
   // The points placed, told to a tool that writes them (Measure's coordinates on the command line, in-app report #261).
   useEffect(() => { tool?.pointsPlaced?.(pts, 'plan'); }, [pts]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -459,6 +468,7 @@ export function PlanView() {
   const chainKind = tool?.gesture?.kind;
   /** A chain tool's run (a wall drawn piece after piece): its first point, to close the perimeter on (forum topic 373). */
   const chainRun = useRef<ChainRun | null>(null);
+  dotNow.current.run = chainRun.current;
   const chainClose = isChain(tool?.gesture) ? closeTarget(chainRun.current, pts) : null;
   const chainStart = (chainKind === 'polyline' || chainKind === 'polygon') && pts.length >= 2 ? pts[0] : chainClose;
   // Where a click closes what is drawn: the snap marker there says "Close".
@@ -636,7 +646,10 @@ export function PlanView() {
     picked.current = undefined;
     const epoch = toolEpoch.current;
     // A chain's piece, noted with where the reference point was, once its edit is in (the trail, forum topic 477).
-    const piece = tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat && points.length >= 2 ? { from: points[points.length - 2], to: points[points.length - 1], prev: chainPrev.current, run: pieceRun.current !== undefined ? pieceRun.current : chainRun.current } : null;
+    const lineChain = tool.gesture?.kind === 'twoPoints' && !!tool.gesture.repeat;
+    const arcChain = isArcChain(tool.gesture) && !fullCircle && points.length >= 2;
+    const piece = lineChain && points.length >= 2 ? { from: points[points.length - 2], to: points[points.length - 1], prev: chainPrev.current, dir: tangentDir.current, run: pieceRun.current !== undefined ? pieceRun.current : chainRun.current }
+      : arcChain ? { from: points[0], to: points[1], prev: chainPrev.current, dir: tangentDir.current, run: runBefore(chainRun.current, points[0]) } : null;
     pieceRun.current = undefined;
     // An annotation drawn over an inset view goes on its source, in its own coordinates (decision 576); the model's tools stay on the plan.
     const inset = drawsThroughInsets(tool.id) ? insetUnder(drawing?.marks, points) : null;
@@ -646,12 +659,16 @@ export function PlanView() {
     if (epoch !== toolEpoch.current) return;
     if (piece) trail.current = trailPush(trail.current, { ...piece, seq: editSequence() });
     // A chain goes on from the last point: the piece just drawn is what the next one's angle is measured from (decision 738).
-    if (tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat) { chainPrev.current = points.length >= 2 ? points[points.length - 2] : null; setPts([points[points.length - 1]]); }
-    else if (tool.gesture?.kind === 'threePoints' && tool.gesture.arcMode === 'tangent' && points.length >= 3) {
-      // Chain tangent arcs continuously from the end of the just-created arc (forum topic 293).
-      const a = { a: points[0], b: points[1], rise: riseThrough(points[0], points[1], points[2]) };
-      tangentDir.current = tangentAt(a, arcLength(a));
-      setPts([points[1]]);
+    if (lineChain) {
+      chainPrev.current = points.length >= 2 ? points[points.length - 2] : null;
+      if (points.length >= 2) tangentDir.current = endDirection(points.slice(-2));
+      setPts([points[points.length - 1]]);
+    } else if (arcChain) {
+      // The chain goes on from the arc's end like from a straight piece's, whatever the method (forum topic 477): the arc counts as a piece,
+      // the next piece's angle is measured from its end tangent, and the tangent method goes on along it.
+      const t = pieceTail(chainRun.current, points);
+      chainRun.current = t.run; chainPrev.current = t.prev; tangentDir.current = t.dir;
+      setPts([t.held]);
     } else setPts([]);
   }, [tool, drawing, rot]);
 
@@ -663,7 +680,7 @@ export function PlanView() {
   };
 
   // C closes a chain that can close (forum topic 373): the view in front says when it can (keys.ts offers the letter then), and closes when asked.
-  const canClose = active && !!chainClose;
+  const canClose = active && (!!chainClose || (isArcChain(tool?.gesture) && !!closeTarget(chainRun.current, pts)));
   useEffect(() => { if (!active) return; setChainClosable(canClose); return () => setChainClosable(false); }, [active, canClose]);
   const closeAsks = useChainClose((st) => st.asks);
   const closeAsksSeen = useRef(closeAsks);
@@ -680,11 +697,12 @@ export function PlanView() {
   chainNow.current = { pts, tool, active };
   useEffect(() => onUndone((seqBefore) => {
     const now = chainNow.current;
-    if (!now.active || !isChain(now.tool?.gesture) || now.pts.length !== 1) return;
+    if (!now.active || !isMixedChain(now.tool?.gesture) || now.pts.length !== 1) return;
     const r = trailUndone(trail.current, seqBefore, editSequence());
     if (!r.entry) return;
     trail.current = r.trail;
     chainPrev.current = r.entry.prev;
+    tangentDir.current = r.entry.dir ?? null;
     chainRun.current = r.entry.run;
     setPts([r.entry.from]);
   }), []);
@@ -699,7 +717,8 @@ export function PlanView() {
     if (backAsks === backAsksSeen.current) return;
     backAsksSeen.current = backAsks;
     if (!active || !tool?.gesture || !pts.length) return;
-    if (isChain(tool.gesture)) {
+    if (isMixedChain(tool.gesture) && pts.length > 1) setPts(pointsBack(pts, !!chainRun.current, tool.gesture.kind === 'threePoints' && tool.gesture.arcMode === 'center'));
+    else if (isMixedChain(tool.gesture)) {
       const what = chainBackAction(trail.current, editSequence(), pts.length);
       if (what === 'undo') void undo();
       else if (what === 'drop') { chainRun.current = null; setPts([]); }
@@ -798,6 +817,8 @@ export function PlanView() {
         break;
       case 'threePoints': {
         if (g.arc && g.arcMode === 'center') {
+          // Going on from a chain's dot: the first click is the centre, and the arc starts at the dot (forum topic 477).
+          if (g.chain && chainRun.current && pts.length === 1) { setPts([p, pts[0]]); break; }
           if (pts.length < 2) { setPts([...pts, p]); break; }
           // Clicking/double-clicking the start point again creates a full circle (forum topic 293).
           if (Math.hypot(p.x - pts[1].x, p.y - pts[1].y) <= Math.max(0.05, 10 / view.scale)) {
@@ -1363,6 +1384,18 @@ export function PlanView() {
     if (tool.gesture.kind === 'threePoints' && tool.gesture.arc && pts.length >= 1) {
       const am = tool.gesture.arcMode ?? '3pt';
       if (am === 'center') {
+        // Going on from a chain's dot: the centre is not placed yet, the arc will start at the dot (forum topic 477).
+        if (pts.length === 1 && chainRun.current) {
+          const d = toScreen(pts[0]), b = toScreen(cur);
+          const r = Math.hypot(cur.x - pts[0].x, cur.y - pts[0].y);
+          return (
+            <g className="plan-preview">
+              <line x1={d.x} y1={d.y} x2={b.x} y2={b.y} strokeDasharray="4 3" />
+              <circle cx={b.x} cy={b.y} r={r * view.scale} fill="none" strokeDasharray="4 4" opacity={0.5} />
+              <text x={(d.x + b.x) / 2 + 8} y={(d.y + b.y) / 2 - 8}>{`R ${lengthText(r)}`}</text>
+            </g>
+          );
+        }
         if (pts.length === 1) {
           const c = toScreen(pts[0]), b = toScreen(cur);
           const r = Math.hypot(cur.x - pts[0].x, cur.y - pts[0].y);

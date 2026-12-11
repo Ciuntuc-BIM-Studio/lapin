@@ -18,6 +18,8 @@ export function gestureKey(key: string, gesture: Gesture | undefined, points: nu
   if (gesture.kind === 'polyline') return points >= 2 ? 'complete' : null;
   // A chain: each piece is made as it is drawn; Enter ends it there (the next click starts a new one).
   if (gesture.kind === 'twoPoints' && gesture.repeat) return 'clear';
+  // A chain tool's arc: Enter ends the chain from the arc's end too (forum topic 477).
+  if (gesture.kind === 'threePoints' && gesture.arc && gesture.chain && gesture.arcMode !== 'tanTanPt') return 'clear';
   return null;
 }
 
@@ -35,6 +37,8 @@ export function repeatsLastPoint(pts: readonly { x: number; y: number }[], p: { 
  * the second click having placed nothing; null when Enter would do nothing here.
  */
 export function gestureDoubleClick(gesture: Gesture | undefined, points: number, picked: boolean): GestureKeyAction {
+  // An arc's own clicks end on a point a double-click may land on: no finishing there.
+  if (gesture?.kind === 'threePoints') return null;
   const act = gestureKey('Enter', gesture, points, picked);
   return act === 'completePick' ? null : act;
 }

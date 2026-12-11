@@ -32,6 +32,8 @@ export type Gesture =
   /** Two points, then a third (a dimension's line; with `arc`, a point the arc passes through, or extended arc modes: forum topic 293). */
   | {
     kind: 'threePoints'; arc?: boolean;
+    /** With `arc`, a chain tool's arc (wall, beam…): the chain goes on from its end like from a straight piece, and C closes it (forum topic 477). */
+    chain?: boolean;
     /** Extended arc drawing mode (forum topic 293): 3pt (default), center (centre+start+end, double-click start = circle), tangent (tangent to previous/existing element), tanTanPt (2 tangent lines + point). */
     arcMode?: '3pt' | 'center' | 'tangent' | 'tanTanPt';
     /** Where the next point may go, given the points placed (a detour's points kept on the leg picked): the aimed point moved onto what is allowed. */
