@@ -64,6 +64,7 @@ export const SV: Record<string, string> = {
   "Back to Door type": "Tillbaka till dörrtyp",
   "Back to Window type": "Tillbaka till fönstertyp",
   "Search line types": "Sök linjetyper",
+  "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous är en vanlig heldragen linje: det finns inget att redigera. Välj en annan linjetyp eller skapa en.",
   "Save the type to set where its walls go up to.": "Spara typen för att välja hur högt dess väggar går.",
   "Save the type to choose how its layers finish at doors and windows.": "Spara typen för att välja hur dess skikt slutar vid dörrar och fönster.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Spara typen för att ge den uppbyggnadsdata (U-värde, Rw, brandklass, ångspärr).",

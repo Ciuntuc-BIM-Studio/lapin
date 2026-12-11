@@ -306,7 +306,7 @@ const PARTS: { part: MaterialPart; label: string; door?: boolean; window?: boole
  * The parts' materials (report #76), and the button that gives every door or window of the project the same ones: all window
  * frames one dark grey metal, all glass one blue glass. One undo step (architecture.joineryMaterials).
  */
-function PartMaterials({ spec, onChange, framed, onEdit }: { spec: Spec; onChange: (m: Materials) => void; framed?: boolean; /** Opens the material in Materials, the dialog kept for the way back. */ onEdit?: (material: string) => void }) {
+function PartMaterials({ spec, onChange, framed, onEdit }: { spec: Spec; onChange: (m: Materials) => void; framed?: boolean; /** Opens the material in Materials, the dialog kept for the way back. */ onEdit?: (material: string, part: string) => void }) {
   const mats = spec.materials ?? {};
   // Frameless glass (tester's question 7) has only its glass, its fittings and a window's boards.
   const parts = PARTS.filter((p) => (spec.kind === 'door' ? !p.window : !p.door) && (!spec.frameless || ['glass', 'hardware', 'board'].includes(p.part)) && (p.part !== 'blade' || hasLouvres(spec)));
@@ -320,7 +320,7 @@ function PartMaterials({ spec, onChange, framed, onEdit }: { spec: Spec; onChang
     <div className="part-materials" data-testid="joinery-materials">
       {!framed && <p className="eyebrow">Materials</p>}
       {parts.map(({ part, label }) => framed ? (
-        <FrameRow key={part} label={label} testId={`joinery-material-${part}`} edit={onEdit ? { onClick: () => onEdit(mats[part] ?? ''), title: 'Open in Materials…', disabled: !mats[part] } : undefined} pickNode={<MaterialPick value={mats[part] ?? ''} onChange={(m) => onChange({ ...mats, [part]: m || null })} />}>
+        <FrameRow key={part} label={label} testId={`joinery-material-${part}`} edit={onEdit ? { onClick: () => onEdit(mats[part] ?? '', part), title: 'Open in Materials…', disabled: !mats[part] } : undefined} pickNode={<MaterialPick value={mats[part] ?? ''} onChange={(m) => onChange({ ...mats, [part]: m || null })} />}>
           <span data-part={part}><MaterialPicker value={mats[part] ?? ''} allowEmpty placeholder={part === 'sash' ? 'as the frame' : 'its colour'} onChange={(m) => onChange({ ...mats, [part]: m || null })} /></span>
         </FrameRow>
       ) : (
@@ -1008,7 +1008,8 @@ export function styleResetPatch(spec: Spec, keys: readonly string[]): Partial<Sp
 }
 
 /** The editor as it is, kept while Materials or Profiles is open and taken back when the dialog opens again. */
-interface JoineryKept { editing: string | null; fresh: { kind: 'door' | 'window'; bay?: boolean; preset?: string }; spec: Spec | null; cols: string; rows: string; pane: { col: number; row: number } | null }
+interface JoineryKept { editing: string | null; fresh: { kind: 'door' | 'window'; bay?: boolean; preset?: string }; spec: Spec | null; cols: string; rows: string; pane: { col: number; row: number } | null;
+  /** The row whose Edit went to Materials, and the materials there were then: a single new one made there is set on the row when the dialog comes back (decision 2763). */ away?: { part: string; known: string[] } }
 
 export function JoineryDialog() {
   const nodes = useSession((s) => s.nodes);
@@ -1030,11 +1031,15 @@ export function JoineryDialog() {
   const kept = useRef<JoineryKept | null | undefined>(undefined);
   if (kept.current === undefined) kept.current = takeStash<JoineryKept>('joinery');
   const k0 = kept.current;
-  const skipLoad = useRef(!!k0);
+  const skipLoad = useRef<boolean | unknown[]>(!!k0);
   const [editing, setEditing] = useState<string | null>(k0 ? k0.editing : typeToEdit('joinery') ?? types[0]?.id ?? null);
   // What a new type starts from (a new object each time New door or New window is clicked, so the editor reloads).
   const [fresh, setFresh] = useState<{ kind: 'door' | 'window'; bay?: boolean; preset?: string }>(k0?.fresh ?? { kind: 'window' });
-  const [spec, setSpec] = useState<Spec | null>(k0?.spec ?? null);
+  const [spec, setSpec] = useState<Spec | null>(() => {
+    if (!k0?.spec || !k0.away) return k0?.spec ?? null;
+    const made = ofClass(model, 'IfcMaterial').map((m) => m.name).filter((n) => !k0.away!.known.includes(n));
+    return made.length === 1 ? { ...k0.spec, materials: { ...(k0.spec.materials ?? {}), [k0.away.part]: made[0] } } : k0.spec;
+  });
   const [cols, setCols] = useState(k0?.cols ?? '1');
   const [rows, setRows] = useState(k0?.rows ?? '1');
   const [preview, setPreview] = useState<Preview2 | null>(null);
@@ -1054,7 +1059,13 @@ export function JoineryDialog() {
   modelRef.current = model;
   // Load the picked type (or a fresh default) into the editor.
   useEffect(() => {
-    if (skipLoad.current) { skipLoad.current = false; return; } // the kept spec stays, not the saved type
+    // The kept spec stays, not the saved type, for as long as what it loads from is what it was on opening (StrictMode runs this effect twice).
+    const deps = [editing, catalog, fresh, bayStyles];
+    if (skipLoad.current) {
+      if (skipLoad.current === true) skipLoad.current = deps;
+      if (skipLoad.current.every((d, i) => d === deps[i])) return;
+      skipLoad.current = false;
+    }
     const t = editing ? modelRef.current.nodes.get(editing) : undefined;
     const bayStyle = fresh.bay ? (bayStyles?.[0]?.spec as unknown as Spec | undefined) : undefined;
     const preset = fresh.preset ? catalog?.doorPresets?.[fresh.preset] : undefined;
@@ -1431,7 +1442,7 @@ export function JoineryDialog() {
 </>) },
     { key: 'materials', tab: 'look', group: 'materials', node: (<>
               <PartMaterials spec={spec} onChange={(materials) => set({ materials })} />
-</>), neu: (<PartMaterials framed spec={spec} onChange={(materials) => set({ materials })} onEdit={(m) => openMaterialsFrom('joinery', m, snapshot(), backLabel)} />) },
+</>), neu: (<PartMaterials framed spec={spec} onChange={(materials) => set({ materials })} onEdit={(m, part) => openMaterialsFrom('joinery', m, { ...snapshot(), away: { part, known: ofClass(model, 'IfcMaterial').map((x) => x.name) } }, backLabel)} />) },
     { key: 'frame-colour', tab: 'look', group: 'colours', node: (<>
               {!spec.materials?.frame && !spec.frameless && <label className="field-line"><span className="eyebrow">Frame</span><ColourField value={spec.colors.frame} onChange={(v) => set({ colors: { ...spec.colors, frame: v } })} /></label>}
 </>) },

@@ -66,6 +66,7 @@ export const DA: Record<string, string> = {
   "Back to Door type": "Tilbage til dørtype",
   "Back to Window type": "Tilbage til vinduestype",
   "Search line types": "Søg linjetyper",
+  "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous er en almindelig fuld linje: der er intet at redigere. Vælg en anden linjetype, eller lav en.",
   "Save the type to set where its walls go up to.": "Gem typen for at vælge, hvor dens vægge går op til.",
   "Save the type to choose how its layers finish at doors and windows.": "Gem typen for at vælge, hvordan dens lag slutter ved døre og vinduer.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Gem typen for at give den opbygningsdata (U-værdi, Rw, brandmodstand, dampspærre).",

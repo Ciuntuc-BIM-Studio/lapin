@@ -15,12 +15,13 @@ describe('Reverse layers', () => {
 });
 
 describe('the way out to Materials and back', () => {
-  it('keeps the editor state for the dialog it came from, once', () => {
+  it('keeps the editor state for the dialog it came from, once', async () => {
     openMaterialsFrom('wallTypes', 'Brick', { name: 'Mine' });
     expect(useUi.getState()).toMatchObject({ dialog: 'materials', returnTo: 'wallTypes', materialFocus: { name: 'Brick', tab: 'graphics' } });
     returnToDialog();
     expect(useUi.getState()).toMatchObject({ dialog: 'wallTypes', returnTo: null, materialFocus: null });
     expect(takeStash('wallTypes')).toEqual({ name: 'Mine' });
+    await new Promise((r) => setTimeout(r, 5)); // the same tick may read it again (StrictMode), a later one may not
     expect(takeStash('wallTypes')).toBeNull();
   });
 
@@ -50,7 +51,7 @@ describe('Move a layer', () => {
 });
 
 describe('the way out of the framed joinery dialog (decision 2740)', () => {
-  it('names the way back and keeps the editor for Materials and for Profiles, once', () => {
+  it('names the way back and keeps the editor for Materials and for Profiles, once', async () => {
     openMaterialsFrom('joinery', 'Oak', { spec: 1 }, 'Back to Door type');
     expect(backLabelFor('joinery')).toBe('Back to Door type');
     returnToDialog();
@@ -62,6 +63,7 @@ describe('the way out of the framed joinery dialog (decision 2740)', () => {
     returnFromProfiles(trip);
     expect(useUi.getState().dialog).toBe('joinery');
     expect(takeStash('joinery')).toEqual({ spec: 2 });
+    await new Promise((r) => setTimeout(r, 5));
     openProfilesFrom('joinery', 'p1', null, { snapshot: { spec: 3 } });
     const t2 = takeProfilesTrip();
     useUi.setState({ dialog: null });

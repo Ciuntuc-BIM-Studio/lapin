@@ -64,6 +64,7 @@ export const RO: Record<string, string> = {
   "Back to Door type": "Înapoi la Tip de ușă",
   "Back to Window type": "Înapoi la Tip de fereastră",
   "Search line types": "Caută tipuri de linie",
+  "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous e o linie continuă simplă: nu are ce se edita. Alege alt tip de linie sau fă unul.",
   "Save the type to set where its walls go up to.": "Salvează tipul ca să alegi unde urcă pereții lui.",
   "Save the type to choose how its layers finish at doors and windows.": "Salvează tipul ca să alegi cum se termină straturile lui la uși și ferestre.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Salvează tipul ca să-i dai date de ansamblu (valoarea U, Rw, rezistența la foc, bariera de vapori).",

@@ -74,6 +74,7 @@ export const LT: Record<string, string> = {
   "Back to Door type": "Atgal į durų tipą",
   "Back to Window type": "Atgal į lango tipą",
   "Search line types": "Ieškoti linijų tipų",
+  "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous yra paprasta ištisinė linija: nėra ką redaguoti. Pasirinkite kitą linijos tipą arba sukurkite naują.",
   "Save the type to set where its walls go up to.": "Įrašykite tipą, kad pasirinktumėte, iki kur kyla jo sienos.",
   "Save the type to choose how its layers finish at doors and windows.": "Įrašykite tipą, kad pasirinktumėte, kaip jo sluoksniai baigiasi prie durų ir langų.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Įrašykite tipą, kad suteiktumėte jam konstrukcijos duomenis (U vertė, Rw, atsparumas ugniai, garų izoliacija).",

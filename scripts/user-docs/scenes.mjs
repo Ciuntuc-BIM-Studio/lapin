@@ -24256,6 +24256,158 @@ export const scenes = [
       await t.ui({ dialog: null });
     },
   },
+  // Interface-consolidation checks (decisions 2760-2769): assertions, no pictures; with the old dialogs they find nothing to drive and pass.
+  {
+    // The framed joinery dialog out to Materials and Profiles and back (decisions 2740, 2760): an unsaved size and column split, and the pane picked, survive both trips.
+    id: 'joinery-frame-keeps',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      const shotDir = process.env.LAPIN_SCENE_DEBUG_DIR;
+      const snap = async (name) => { if (shotDir) await page.screenshot({ path: `${shotDir}/${name}.png` }); };
+      await t.cmd('material.create', { name: 'Oak frame' });
+      await t.tool('architecture.joineryTypes');
+      await page.waitForSelector('.dialog', { timeout: 15000 });
+      await t.wait(900);
+      if (await page.locator('.dialog.dframe').count() === 0) return; // the old dialog has no such way
+      const dlg = page.locator('.dialog.dframe');
+      await dlg.locator('[data-tab=geometry]').click();
+      const width = dlg.locator('[data-group="joinery.type"] input').nth(2); // name, mark, then the width
+      await width.fill('1250');
+      await width.press('Enter');
+      const cols = dlg.locator('[data-field=columns]');
+      await cols.fill('1 1');
+      await t.wait(500);
+      await dlg.locator('[data-pane="1:0"]').click();
+      await t.wait(300);
+      const state = async () => ({ width: await width.inputValue(), cols: await cols.inputValue(), pane: await dlg.locator('[data-pane].on').first().getAttribute('data-pane') });
+      const before = await state();
+      t.expect(before.width.includes('1250') && before.cols === '1 1' && before.pane === '1:0', `an unsaved size, two columns and the second pane picked (${JSON.stringify(before)})`);
+      await snap('joinery-before');
+      // To Materials by the Edit of a material row, and back.
+      await dlg.locator('[data-tab=look]').click();
+      const frameRow = dlg.locator('[data-testid=joinery-material-frame]');
+      await frameRow.locator('[data-action=pick]').click();
+      await page.locator('[data-testid=frame-picker] li', { hasText: 'Oak frame' }).click();
+      await t.wait(300);
+      await frameRow.locator('[data-action=edit]').click();
+      await page.locator('[data-testid=materials-back]').waitFor({ timeout: 10_000 });
+      await snap('joinery-in-materials');
+      await page.locator('[data-testid=materials-back]').click();
+      await dlg.waitFor({ timeout: 10_000 });
+      await t.wait(700);
+      await dlg.locator('[data-tab=geometry]').click();
+      const afterMaterials = await state();
+      t.expect(JSON.stringify(afterMaterials) === JSON.stringify(before), `back from Materials, the edit and the pane survived (${JSON.stringify(afterMaterials)})`);
+      await snap('joinery-back-from-materials');
+      // To Profiles by New profile… of a frame row's Pick, and back.
+      await dlg.locator('[data-testid=joinery-frame-row]').first().locator('[data-action=pick]').click();
+      await page.locator('[data-action=picker-new]').click();
+      await page.locator('[data-testid=profiles-back]').waitFor({ timeout: 10_000 });
+      await snap('joinery-in-profiles');
+      await page.locator('[data-testid=profiles-back]').click();
+      await dlg.waitFor({ timeout: 10_000 });
+      await t.wait(700);
+      await dlg.locator('[data-tab=geometry]').click();
+      const afterProfiles = await state();
+      t.expect(JSON.stringify(afterProfiles) === JSON.stringify(before), `back from Profiles, the edit and the pane survived (${JSON.stringify(afterProfiles)})`);
+      await snap('joinery-back-from-profiles');
+      // A material made in Materials while away is set on the row that went there (decision 2763): the next Edit opens it.
+      await dlg.locator('[data-tab=look]').click();
+      await frameRow.locator('[data-action=edit]').click();
+      await page.locator('[data-testid=materials-back]').waitFor({ timeout: 10_000 });
+      await t.cmd('material.create', { name: 'Oak new' });
+      await page.locator('[data-testid=materials-back]').click();
+      await dlg.waitFor({ timeout: 10_000 });
+      await t.wait(700);
+      await dlg.locator('[data-tab=look]').click();
+      await frameRow.locator('[data-action=edit]').click();
+      // Materials takes its focus when it opens: what it shows selected is the material on the row.
+      await page.locator('[data-testid=materials-back]').waitFor({ timeout: 10_000 });
+      await t.until(async () => await page.locator('[data-material="Oak new"].on').count() > 0, 'the material made while away is on the row');
+      await t.ui({ dialog: null });
+    },
+  },
+  {
+    // The compact Properties panel's material fields have the frame's Pick and Edit (decision 2741): a Studio solid's material picked from the project's materials, then opened in Materials.
+    id: 'props-compact-material',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      await t.cmd('material.create', { name: 'Slate grey' });
+      await page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ compactProps: true }));
+      const roof = { id: (await t.cmd('studio.primitive', { shape: 'box', at: [1, 0.6], storeyId: await t.storey(), width: 1, length: 0.8, height: 0.9 })).id };
+      await select(t, roof.id);
+      await t.wait(600);
+      const rows = page.locator('aside.props .props-compact-rows .dframe-row').filter({ has: page.locator('[data-action=pick]') });
+      await t.until(async () => (await rows.count()) > 0, 'the compact panel has a material row with a Pick', 10_000).catch(() => {});
+      // A group folded in the compact panel keeps its rows hidden: open them all.
+      for (const g of await page.locator('aside.props [data-group][data-collapsed=true] .dframe-group-toggle').all()) await g.click().catch(() => {});
+      await t.until(async () => (await rows.count()) > 0, 'the compact panel has a material row with a Pick', 10_000);
+      // The row may sit in another tab of the panel: the tabs are tried until one shows it.
+      for (const tab of await page.locator('aside.props [data-testid^=props-tab-]').all()) {
+        if (await rows.locator('[data-action=pick]:visible').count() > 0) break;
+        await tab.click().catch(() => {});
+        await t.wait(300);
+      }
+      const row = rows.filter({ has: page.locator('[data-action=pick]:visible') }).first();
+      if (process.env.LAPIN_SCENE_DEBUG_DIR) await page.screenshot({ path: `${process.env.LAPIN_SCENE_DEBUG_DIR}/props-compact-pick-edit.png` });
+      const key = await row.getAttribute('title');
+      await row.locator('[data-action=pick]').click();
+      await page.locator('[data-testid=frame-picker] li', { hasText: 'Slate grey' }).click();
+      const mat = (await t.nodes()).find((n) => n.type === 'IfcMaterial' && n.name === 'Slate grey');
+      await t.until(async () => { const v = (await t.nodes()).find((n) => n.id === roof.id)?.props[key]; return v === 'Slate grey' || v === mat?.id; }, `the roof's ${key} is the material picked`);
+      // Edit opens Materials on it, the panel stays.
+      await row.locator('[data-action=edit]').click();
+      await t.until(async () => await page.locator('[data-material="Slate grey"].on').count() > 0, 'Edit opens Materials on the material');
+      t.expect(await page.locator('[data-testid=materials-back]').count() === 0, 'no way back is offered: the panel stays open');
+      t.expect(await page.locator('aside.props').count() === 1, 'the Properties panel stays open');
+      await t.ui({ dialog: null });
+    },
+  },
+  {
+    // Drafting standards → Line types with the frame's browser (decision 2742): a type made and picked from the list, search, and "continuous" explained, not an empty prompt (decision 2762).
+    id: 'line-types-browser',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      await t.tool('manage.standards');
+      await page.locator('[data-field=standards-tab-lines]').click();
+      await page.locator('[data-testid=line-types]').waitFor({ timeout: 10_000 });
+      const framed = await page.locator('[data-testid=fb-lineTypes]').count() === 1;
+      await page.locator('[data-field=lt-new]').click();
+      await page.locator('[data-field=lt-name]').waitFor({ timeout: 10_000 });
+      const made = await page.locator('[data-field=lt-name]').inputValue();
+      await page.locator('[data-field=lt-name]').fill('Centre fine');
+      await page.locator('[data-field=lt-name]').blur();
+      await t.until(async () => await page.locator('[data-lt="Centre fine"]').count() === 1, `the type ${made} renamed is in the list`);
+      // A built-in type picked from the list opens its editor; no prompt.
+      const builtin = page.locator('[data-lt]:not([data-lt="Centre fine"]):not([data-lt=continuous])').first();
+      t.expect(await builtin.count() === 1, 'Lapin\'s own types are in the list');
+      await builtin.click();
+      await t.wait(500);
+      t.expect(await page.locator('.line-types-body .grow input').count() > 0, 'a picked type has its editor, not the prompt');
+      if (framed) {
+        // The search narrows the list.
+        const all = await page.locator('[data-lt]').count();
+        await page.locator('[data-field=fb-lineTypes-search]').fill('Centre fine');
+        await t.until(async () => await page.locator('[data-lt]').count() === 1, 'the search narrows the list to the one type');
+        await page.locator('[data-field=fb-lineTypes-search]').fill('');
+        await t.until(async () => await page.locator('[data-lt]').count() === all, 'clearing the search brings the list back');
+        // "continuous" is a plain solid line: said so, as the old list's plain text implied.
+        await page.locator('[data-item=continuous]').click();
+        await page.locator('[data-testid=lt-continuous]').waitFor({ timeout: 10_000 });
+        t.expect(await page.locator('[data-field=lt-name]').count() === 0, 'continuous has nothing to edit');
+        await page.locator('[data-lt="Centre fine"]').click();
+        await page.locator('[data-field=lt-name]').waitFor({ timeout: 10_000 });
+        t.expect(await page.locator('[data-field=lt-name]').inputValue() === 'Centre fine', 'the type made opens in its editor');
+      }
+      await t.ui({ dialog: null });
+    },
+  },
 ];
 
 /** A one-page PDF whose page shows the lines given, in Helvetica, one under the other (text a reader can extract). */

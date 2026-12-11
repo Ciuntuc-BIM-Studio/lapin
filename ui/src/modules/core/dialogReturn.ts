@@ -24,10 +24,17 @@ export function openMaterialsFrom(kind: string, material: string, snapshot: unkn
 
 /** The editor state a dialog left on its way to Materials, once (null when it was opened on its own). */
 export function takeStash<T>(kind: string): T | null {
-  const v = stash.get(kind);
-  stash.delete(kind);
+  // React's StrictMode renders a mounting dialog twice, the second time with refs of its own: both read the same state,
+  // so what was taken stays readable for the rest of the tick (decision 2760: the state was lost in the dev build and the guide's run).
+  const v = stash.has(kind) ? stash.get(kind) : justTaken.get(kind);
+  if (stash.has(kind)) {
+    stash.delete(kind);
+    justTaken.set(kind, v);
+    setTimeout(() => justTaken.delete(kind), 0);
+  }
   return (v as T | undefined) ?? null;
 }
+const justTaken = new Map<string, unknown>();
 
 /** Materials goes back to the dialog it came from. */
 export function returnToDialog(): void {

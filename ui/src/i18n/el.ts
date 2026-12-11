@@ -64,6 +64,7 @@ export const EL: Record<string, string> = {
   "Back to Door type": "Πίσω στον τύπο πόρτας",
   "Back to Window type": "Πίσω στον τύπο παραθύρου",
   "Search line types": "Αναζήτηση τύπων γραμμής",
+  "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "Το continuous είναι μια απλή συνεχής γραμμή: δεν υπάρχει κάτι να επεξεργαστείτε. Επιλέξτε άλλον τύπο γραμμής ή δημιουργήστε έναν.",
   "Save the type to set where its walls go up to.": "Αποθηκεύστε τον τύπο για να επιλέξετε ως πού ανεβαίνουν οι τοίχοι του.",
   "Save the type to choose how its layers finish at doors and windows.": "Αποθηκεύστε τον τύπο για να επιλέξετε πώς τελειώνουν τα στρώματά του στις πόρτες και τα παράθυρα.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Αποθηκεύστε τον τύπο για να του δώσετε δεδομένα σύνθεσης (τιμή U, Rw, πυραντίσταση, φράγμα ατμών).",

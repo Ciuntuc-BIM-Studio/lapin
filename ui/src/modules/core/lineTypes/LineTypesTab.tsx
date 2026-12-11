@@ -170,7 +170,8 @@ export function LineTypesTab() {
             save={{ disabled: own.length === 0, get: async () => { const r = await exportLin(); return r ? { text: r.text, name: r.file.replace(/\.[^.]+$/, '') } : null; } }} />
         </div>
         <div className="grow">
-          {!current ? <p className="muted">Choose a line type, or make one. Layers, grid axes, object styles and linework take it by its name.</p>
+          {!current && selected === 'continuous' ? <p className="muted" data-testid="lt-continuous">continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.</p>
+            : !current ? <p className="muted">Choose a line type, or make one. Layers, grid axes, object styles and linework take it by its name.</p>
             : <LineTypeEditor key={current.name} cur={current} taken={taken} onSelect={setSelected} onCopy={(name, c) => void make(name, c.dashes, undefined, c.elements, c.repeat, c.sizing)} />}
         </div>
       </div>

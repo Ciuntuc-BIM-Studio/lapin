@@ -4299,8 +4299,8 @@ html[data-icon-colours="discipline"] svg[data-discipline="civil"] { color: var(-
 .props-compact .dframe-group-body { padding: 1px 0 4px 10px; gap: 0; }
 .props-compact .props-compact-rows { display: flex; flex-direction: column; }
 .props-compact .dframe-row { grid-template-columns: minmax(70px, 40%) minmax(0, 1fr) auto; column-gap: 6px; }
-.props-compact .dframe-actions { grid-template-columns: 18px; }
-.props-compact .dframe-actions .dframe-slot:nth-child(n+2), .props-compact .dframe-actions > :nth-child(n+2) { display: none; }
+/* A row that has Pick and Edit (a material field, decision 2741) shows them: the column is as wide as its buttons, 18 px on the other rows. */
+.props-compact .dframe-actions { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 18px; }
 .props-compact .fields { border: 0; background: none; }
 .props-compact .fields dt, .props-compact .fields dd { min-height: 20px; line-height: 20px; font-size: 11.5px; }
 .props-compact .fields input:not([type=checkbox]):not([type=color]):not([type=radio]), .props-compact .fields select { height: 18px; margin: 1px 0; font-size: 11.5px; }

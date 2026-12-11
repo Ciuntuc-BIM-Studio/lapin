@@ -64,6 +64,7 @@ export const TH: Record<string, string> = {
   "Back to Door type": "กลับไปที่ประเภทประตู",
   "Back to Window type": "กลับไปที่ประเภทหน้าต่าง",
   "Search line types": "ค้นหาประเภทเส้น",
+  "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous คือเส้นทึบธรรมดา: ไม่มีอะไรให้แก้ไข เลือกชนิดเส้นอื่นหรือสร้างใหม่.",
   "Save the type to set where its walls go up to.": "บันทึกประเภทเพื่อเลือกว่าผนังขึ้นไปถึงระดับใด.",
   "Save the type to choose how its layers finish at doors and windows.": "บันทึกประเภทเพื่อเลือกว่าชั้นต่าง ๆ จบที่ประตูและหน้าต่างอย่างไร.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "บันทึกประเภทเพื่อกำหนดข้อมูลองค์ประกอบ (ค่า U, Rw, การทนไฟ, ชั้นกันไอน้ำ).",

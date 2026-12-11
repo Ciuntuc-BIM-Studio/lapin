@@ -66,6 +66,7 @@ export const ZH: Record<string, string> = {
   "Back to Door type": "返回门类型",
   "Back to Window type": "返回窗类型",
   "Search line types": "搜索线型",
+  "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous 是一条普通的实线，没有可编辑的内容。请选择其他线型，或新建一个。",
   "Save the type to set where its walls go up to.": "保存类型后即可选择其墙体上到何处。",
   "Save the type to choose how its layers finish at doors and windows.": "保存类型后即可选择其各层在门窗处如何收头。",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "保存类型后即可为其提供构造数据（U 值、Rw、耐火等级、隔汽层）。",
