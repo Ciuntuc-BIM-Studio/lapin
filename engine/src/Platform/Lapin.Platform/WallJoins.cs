@@ -71,7 +71,11 @@ public sealed record WallJoin(JoinKind Kind, JoinStyle Style, Vec2 Point, char R
 /// <param name="Capture">How each end is taken by a join (decision 1076): an end with a capture distance is at the joint only when its tip
 /// touches the other wall's body, or comes within that distance of it, along its own axis (Archicad's rule: walls join where they
 /// meet); an end without one (null, or no <paramref name="Capture"/> at all) is at the joint within <paramref name="Tolerance"/> of it, as before.</param>
-public sealed record JoinOptions(double? Tolerance = null, char? Priority = null, JoinStyle Style = JoinStyle.Butt, char? Through = null, bool Extend = false, JoinCapture? Capture = null);
+/// <param name="ThroughPast">With <paramref name="Through"/>: how far the through wall's body goes on past its axis start and end, as
+/// its other joins leave it (a corner's outer face runs on past the axis end, forum topic 473); a joint that far past an end is
+/// still on its run. Zero (the default): on the run between the axis ends only.</param>
+public sealed record JoinOptions(double? Tolerance = null, char? Priority = null, JoinStyle Style = JoinStyle.Butt, char? Through = null, bool Extend = false, JoinCapture? Capture = null,
+    (double Start, double End) ThroughPast = default);
 
 /// <summary>Each end's capture distance at a join, metres (decision 1076): wall a's start and end, wall b's; null: by the tolerance, as before.</summary>
 public sealed record JoinCapture(double? AStart, double? AEnd, double? BStart, double? BEnd)
@@ -284,7 +288,8 @@ public static class WallJoins
         var onB = lb.Reach(joint, tolerance, options.Extend, la, cap?.BStart, cap?.BEnd);
         if (options.Through is { } through)
         {
-            static Connection? OnRun(Laid wall, Vec2 x) => Vec2.Dot(x - wall.Wall.Start, wall.Along) is var s && s >= -Tiny && s <= wall.Length + Tiny ? Connection.AtPath : null;
+            var past = options.ThroughPast;
+            Connection? OnRun(Laid wall, Vec2 x) => Vec2.Dot(x - wall.Wall.Start, wall.Along) is var s && s >= -Math.Max(0, past.Start) - Tiny && s <= wall.Length + Math.Max(0, past.End) + Tiny ? Connection.AtPath : null;
             static Connection? Ending(Connection? c) => c == Connection.AtPath ? null : c;
             (onA, onB) = through == 'a' ? (OnRun(la, joint), Ending(onB)) : (Ending(onA), OnRun(lb, joint));
         }

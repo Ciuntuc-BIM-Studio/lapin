@@ -150,8 +150,60 @@ public static class Joins
         var fb = frameFor?.Invoke(b) ?? paths.FrameOf(b, m);
         if (fa == null || fb == null) { problem = "A joined element has no body to join."; return null; }
         (fa, fb) = Tangents(a, b, r, fa, fb);
-        try { return WallJoins.Compute(fa, fb, new JoinOptions(Priority: 'a', Style: StyleOf(r), Through: Stops(r) ? 'a' : null, Capture: CaptureOf(m, a, b))); }
+        var stops = Stops(r);
+        try { return WallJoins.Compute(fa, fb, new JoinOptions(Priority: 'a', Style: StyleOf(r), Through: stops ? 'a' : null, Capture: CaptureOf(m, a, b), ThroughPast: stops ? BodyPast(m, a, paths, frameFor) : default)); }
         catch (CommandException ex) { problem = ex.Message; return null; }
+    }
+
+    /// <summary>
+    /// How far an element's body goes on past each axis end (start, end) as the joins at that end leave it (an L's outer face runs
+    /// on past the axis end by about the other wall's half thickness), metres; 0 at a free end. An element another stops in near
+    /// its corner (forum topic 473) is met there by that body, not only along its axis between the ends. Joins where this element
+    /// is itself the one stopping are left out (so the reckoning never goes round in a circle).
+    /// </summary>
+    public static (double Start, double End) BodyPast(IModelView m, Entity e, IPathElements paths, Func<Entity, JoinWall?>? frameFor = null)
+    {
+        var past = new double[2];
+        foreach (var r in Of(m, e.Id))
+        {
+            var at = (string?)r.Attrs?[r.Relating == e.Id ? "relatingConnection" : "relatedConnection"];
+            var i = at switch { "ATSTART" => 0, "ATEND" => 1, _ => -1 };
+            if (i < 0 || Stops(r) || Compute(m, r, paths, out _, frameFor) is not { } join) continue;
+            var side = r.Relating == e.Id ? join.A : join.B;
+            if ((i == 0 ? side.Wall.StartCut : side.Wall.EndCut) is { } cut) past[i] = Math.Max(past[i], Math.Max(cut.Left, cut.Right));
+        }
+        return (past[0], past[1]);
+    }
+
+    /// <summary>
+    /// Whether the element's end that a new join would take (<paramref name="c"/>) is already joined to another element than
+    /// <paramref name="other"/>, at its tip, away from <paramref name="joint"/> (farther than <see cref="NodeTolerance"/>: not a node
+    /// of three there). Taking it would pull that corner's end away from the corner (forum topic 473).
+    /// </summary>
+    static bool TakenElsewhere(IModelView m, Entity e, Connection c, string other, Vec2 joint)
+    {
+        if (c == Connection.AtPath) return false;
+        var tip = c == Connection.AtStart ? Start(e) : End(e);
+        if ((joint - tip).Length <= NodeTolerance) return false;
+        var mine = Name(c);
+        return Of(m, e.Id).Any(r => !r.Touches(other) && (string?)r.Attrs?[r.Relating == e.Id ? "relatingConnection" : "relatedConnection"] == mine);
+    }
+
+    /// <summary>
+    /// <paramref name="ending"/> stopping in <paramref name="through"/>, which is left as it is (a T; <see cref="Stop"/>): the join
+    /// worked out, or null when it does not end there (<paramref name="end"/>: the end it must stop by, 0 start, 1 end; null: either).
+    /// The through element is met where its body is, past an axis end its corner takes on (<see cref="BodyPast"/>).
+    /// </summary>
+    static WallJoin? StopTrial(IModelView m, IPathElements paths, Entity through, Entity ending, int? end = null)
+    {
+        if (PathCurve.Of(through).IsArc || PathCurve.Of(ending).IsArc) return null;
+        if (paths.FrameOf(through, m) is not { } ft || paths.FrameOf(ending, m) is not { } fe || JoinWall.Apart(ft, fe)) return null;
+        WallJoin trial;
+        try { trial = WallJoins.Compute(ft, fe, new JoinOptions(Through: 'a', Capture: CaptureOf(m, through, ending), ThroughPast: BodyPast(m, through, paths))); }
+        catch (CommandException) { return null; }
+        if (trial.Kind != JoinKind.T || trial.B.Connection == Connection.AtPath) return null;
+        if (end != null && trial.B.Connection != (end == 0 ? Connection.AtStart : Connection.AtEnd)) return null;
+        return trial;
     }
 
     /// <summary>Where each end of the element meets its joins: the joint, and the cut there (none: square at its own end).</summary>
@@ -405,7 +457,18 @@ public static class Joins
         var (fa, fb) = Tangents(a, b, existing, Frame(paths, edit.Model, a), Frame(paths, edit.Model, b));
         var join = WallJoins.Compute(fa, fb, new JoinOptions(Priority: priority, Style: style ?? (existing != null ? StyleOf(existing) : JoinStyle.Mitre), Through: through,
             // Carried on along a straight axis only: an arc's frame is only a tangent.
-            Extend: extend && !PathCurve.Of(a).IsArc && !PathCurve.Of(b).IsArc, Capture: CaptureOf(edit.Model, a, b)));
+            Extend: extend && !PathCurve.Of(a).IsArc && !PathCurve.Of(b).IsArc, Capture: CaptureOf(edit.Model, a, b),
+            ThroughPast: through == null ? default : BodyPast(edit.Model, through == 'a' ? a : b, paths)));
+        // A new corner or in-line join that would take an end already joined to a third element elsewhere (a wall drawn a few
+        // centimetres from a corner, its body within the capture distance of the corner's end; forum topic 473): the other stops in
+        // that element instead, which keeps its corner. Both ends taken, or no such T: as before.
+        if (existing == null && through == null && join.Kind is JoinKind.L or JoinKind.Butt && !asBodies)
+        {
+            var takenA = TakenElsewhere(edit.Model, a, join.A.Connection, b.Id, join.Point);
+            var takenB = TakenElsewhere(edit.Model, b, join.B.Connection, a.Id, join.Point);
+            if (takenA != takenB && (takenA ? StopTrial(edit.Model, paths, a, b) : StopTrial(edit.Model, paths, b, a)) != null)
+                return takenA ? Join(edit, paths, a, b, JoinStyle.Butt, stop: true, extend: extend) : Join(edit, paths, b, a, JoinStyle.Butt, stop: true, extend: extend);
+        }
         // A crossing is worked out on straight axes: an arc's frame is only a tangent, which says nothing of where it crosses.
         if (join.Kind == JoinKind.X && (PathCurve.Of(a).IsArc || PathCurve.Of(b).IsArc))
             throw new CommandException("A curved element is not joined where it crosses another: split it there.");
@@ -457,10 +520,7 @@ public static class Joins
         foreach (var wall in walls.Where(w => w.Id != e.Id && w.Class == e.Class && !PathCurve.Of(w).IsArc && Between(m, w.Id, e.Id) == null).OrderBy(w => DistanceTo(w, at)))
         {
             if (paths.FrameOf(wall, m) is not { } fw || JoinWall.Apart(fw, fe)) continue;
-            WallJoin trial;
-            try { trial = WallJoins.Compute(fw, fe, new JoinOptions(Through: 'a', Capture: CaptureOf(m, wall, e))); }
-            catch (CommandException) { continue; }
-            if (trial.B.Connection != (end == 0 ? Connection.AtStart : Connection.AtEnd)) continue;
+            if (StopTrial(m, paths, wall, e, end) == null) continue;
             Join(edit, paths, wall, e, JoinStyle.Butt, stop: true);
             return wall;
         }
@@ -543,7 +603,18 @@ public static class Joins
                 var onRun = trial.B.Connection == Connection.AtPath && (trial.Point - at).Length <= NodeTolerance;
                 // Their end there does not join automatically (decision 546): it stays where it is.
                 if (trial.B.Connection != Connection.AtPath && !AutoAt(current, theirs)) continue;
-                if (trial.B.Connection != Connection.AtPath && JoinedEnds(m, current)[theirs] && !node) continue;
+                // Their end joined already elsewhere (a corner a few centimetres off): it stays where it is, and this end stops in that
+                // element when the crossing is on its run or in its corner's body (forum topic 473).
+                if (trial.B.Connection != Connection.AtPath && JoinedEnds(m, current)[theirs] && !node)
+                {
+                    if (!joinedHere && trial.Kind is JoinKind.L or JoinKind.Butt && StopTrial(m, paths, current, m.Get(id)!, end) != null)
+                    {
+                        Join(edit, paths, current, m.Get(id)!, JoinStyle.Butt, stop: true);
+                        joinedHere = true;
+                        break;
+                    }
+                    continue;
+                }
                 if (joinedHere && !node && !(onRun && runHere == null)) continue;
                 // A T node takes the ends on one side of the run only; the others stay as they are.
                 if (node && runHere != null && !OneSide(runHere, endsHere.Append((current, theirs)).Prepend((m.Get(id)!, end)))) continue;
@@ -566,6 +637,14 @@ public static class Joins
             WallJoin trial;
             try { trial = WallJoins.Compute(fe, fo, new JoinOptions(Capture: CaptureOf(m, e, current))); }
             catch (CommandException) { continue; }
+            if (trial.Kind is JoinKind.L or JoinKind.Butt && trial.B.Connection != Connection.AtPath && JoinedEnds(m, e)[trial.A.Connection == Connection.AtStart ? 0 : 1]
+                && TakenElsewhere(m, e, trial.A.Connection, current.Id, trial.Point))
+            {
+                // A free end a few centimetres from this element's corner (forum topic 473): it stops in this element, the corner kept.
+                var end = trial.B.Connection == Connection.AtStart ? 0 : 1;
+                if (!JoinedEnds(m, current)[end] && AutoAt(current, end) && StopTrial(m, paths, e, current, end) != null) Join(edit, paths, e, current, JoinStyle.Butt, stop: true);
+                continue;
+            }
             if (trial.Kind != JoinKind.T || trial.A.Connection != Connection.AtPath) continue;
             var theirEnd = trial.B.Connection == Connection.AtStart ? 0 : 1;
             if (!AutoAt(current, theirEnd)) continue;
