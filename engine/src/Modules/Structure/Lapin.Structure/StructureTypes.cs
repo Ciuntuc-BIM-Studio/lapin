@@ -15,18 +15,24 @@ namespace Lapin.Structure;
 /// </summary>
 public static class StructureTypes
 {
-    /// <summary>The name a type is given from its size when it is made without one.</summary>
-    public static string? AutoName(IModelView m, Entity type) => type.Class switch
+    /// <summary>The name a type is given from its size when it is made without one, in the project's length unit (<see cref="SizeNames"/>).</summary>
+    public static string? AutoName(IModelView m, Entity type) => AutoName(m, type, SizeNames.Unit(m));
+
+    /// <summary>The name a type is given from its size, its sizes in <paramref name="unit"/> (mm, cm or m).</summary>
+    public static string? AutoName(IModelView m, Entity type, string unit) => type.Class switch
     {
-        IfcClass.ColumnType => Section.From(type.Attrs["section"]) is { } s ? $"Column {s.Label}" : null,
-        IfcClass.BeamType => Section.From(type.Attrs["section"]) is { } s ? $"Beam {s.Label}" : null,
+        IfcClass.ColumnType => Section.From(type.Attrs["section"]) is { } s ? $"Column {SizeNames.Of(s, unit)}" : null,
+        IfcClass.BeamType => Section.From(type.Attrs["section"]) is { } s ? $"Beam {SizeNames.Of(s, unit)}" : null,
         IfcClass.FootingType when StripFootings.ProfileOf(m, type) is { } p => $"SF {p.Name}",
         IfcClass.FootingType when StripFootings.IsStrip(type) => LayerSets.LayersOf(m, type.Id) is { Count: > 0 } layers
-            ? $"SF {(layers.FirstOrDefault(l => l.Core) ?? layers.MaxBy(l => l.Thickness)!).Thickness * 100:0}" : null,
-        IfcClass.PileType => Section.From(type.Attrs["section"]) is { } ps ? Piles.AutoName(ps, type.Num("length", 12)) : null,
-        IfcClass.FootingType when PadFootings.IsPad(type) => PadFootings.Steps(type) is { Count: > 0 } steps ? $"PF {steps[0].Length * 100:0}×{steps[0].Width * 100:0}" : null,
+            ? $"SF {SizeNames.Length((layers.FirstOrDefault(l => l.Core) ?? layers.MaxBy(l => l.Thickness)!).Thickness, unit)}" : null,
+        IfcClass.PileType => Section.From(type.Attrs["section"]) is { } ps ? Piles.AutoName(ps, type.Num("length", 12), unit) : null,
+        IfcClass.FootingType when PadFootings.IsPad(type) => PadFootings.Steps(type) is { Count: > 0 } steps ? PadFootings.AutoName(steps[0], unit) : null,
         _ => null,
     };
+
+    /// <summary>The unit a type's name is still its size in (a name made before the project's unit changed too), or null when it is named otherwise.</summary>
+    public static string? NamedAfterSize(IModelView m, Entity type) => SizeNames.Units.FirstOrDefault(u => AutoName(m, type, u) == type.Name);
 
     /// <summary>The material named in the arguments, or <paramref name="fallback"/> when none (or an empty one) is.</summary>
     public static string MaterialOr(string? material, string fallback) => !string.IsNullOrWhiteSpace(material) ? material.Trim() : fallback;
@@ -34,7 +40,7 @@ public static class StructureTypes
     public static void Update(ICommandContext edit, Entity type, JsonObject a)
     {
         var oldName = type.Name;
-        var wasAuto = AutoName(edit.Model, type) == oldName;
+        var autoUnit = NamedAfterSize(edit.Model, type);
         var attrs = type.CloneAttrs();
         switch (type.Class)
         {
@@ -143,7 +149,9 @@ public static class StructureTypes
 
         var current = edit.Model.Get(type.Id)!;
         var name = a.ContainsKey("name") && !string.IsNullOrWhiteSpace((string?)a["name"]) ? ((string)a["name"]!).Trim()
-            : a.ContainsKey("name") || wasAuto ? AutoName(edit.Model, current) ?? oldName
+            : a.ContainsKey("name") ? AutoName(edit.Model, current) ?? oldName
+            // Still named after its size: renamed when the size changes, in the project's unit; a name in another unit stays while its size does.
+            : autoUnit != null && AutoName(edit.Model, current, autoUnit) != oldName ? AutoName(edit.Model, current) ?? oldName
             : oldName;
         if (name == oldName) return;
         edit.Replace(current.With(name: name));

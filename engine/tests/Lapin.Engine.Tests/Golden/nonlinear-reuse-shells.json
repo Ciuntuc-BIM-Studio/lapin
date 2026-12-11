@@ -5476,7 +5476,7 @@
     "notes": [
       "4 beam pieces under a slab analysed as a shell: on the slab's nodes, their own axis below by rigid arms (the slab and the beam work as a T).",
       "Shells (S2): 96 elements (96 MITC4 quadrilaterals, 0 MITC3 triangles) on 1 surface, mesh 0.5 m (at least 4 elements across a narrow piece); the slabs' loads stay on them, the 45° rule only where a slab is not a shell.",
-      "4 supports on springs (PF 180×180): 4 nodes, 4 on Winkler's bed (kz = ks·A, the footprint's ks·I against turning; across and along a strip each node its length); the springs' forces are reactions.",
+      "4 supports on springs (PF 1800×1800): 4 nodes, 4 on Winkler's bed (kz = ks·A, the footprint's ks·I against turning; across and along a strip each node its length); the springs' forces are reactions.",
       "4 support nodes in compression only: each combination solved again where one would pull, lifted (free).",
       "Bars as Timoshenko beams, their shear areas from the section (EN 1993-1-1 §6.2.6(3) for steel, 5/6·A for a rectangle).",
       "„W+X/s”: 3.45 kN of the wind on the façades goes straight to the ground (the strip at their foot), outside the bars' sums.",

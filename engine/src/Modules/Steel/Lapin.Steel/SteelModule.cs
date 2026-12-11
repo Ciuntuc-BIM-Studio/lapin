@@ -83,10 +83,11 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
         {
             var type = ctx.Model.Get((string?)a["id"] ?? "") is { Class: MemberType } t ? t : throw new CommandException("There is no such member type.");
             var attrs = type.CloneAttrs();
-            var auto = Section.From(type.Attrs["section"]) is { } old && type.Name == $"Member {old.Label}";
+            // The unit its name is still its section in (report #286: names in the project's unit), null when named otherwise.
+            var autoUnit = Section.From(type.Attrs["section"]) is { } old ? SizeNames.Units.FirstOrDefault(u => type.Name == $"Member {SizeNames.Of(old, u)}") : null;
             Section? section = null;
             if (a["section"] != null || a["profile"] != null) attrs["section"] = (section = Section.FromArgs(ctx, a, out _)).ToJson();
-            var name = (string?)a["name"] is { Length: > 0 } n ? n.Trim() : auto && section != null ? $"Member {section.Label}" : type.Name;
+            var name = (string?)a["name"] is { Length: > 0 } n ? n.Trim() : autoUnit != null && section != null && $"Member {SizeNames.Of(section, autoUnit)}" != type.Name ? $"Member {SizeNames.Of(ctx.Model, section)}" : type.Name;
             ctx.Replace(type.With(name: name, attrs: attrs));
             return null;
         });
@@ -265,7 +266,7 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
 
     public static Entity CreateType(IEdit edit, string? name, Section section, string? material = null)
     {
-        var type = new Entity(edit.NewId(), MemberType, string.IsNullOrWhiteSpace(name) ? $"Member {section.Label}" : name.Trim(),
+        var type = new Entity(edit.NewId(), MemberType, string.IsNullOrWhiteSpace(name) ? $"Member {SizeNames.Of(edit.Model, section)}" : name.Trim(),
             new JsonObject { ["section"] = section.ToJson(), ["material"] = Materials.Ensure(edit, material ?? (section.IsProfile ? "Steel" : "Reinforced concrete")).Id }, "MEMBER");
         edit.Add(type);
         return type;

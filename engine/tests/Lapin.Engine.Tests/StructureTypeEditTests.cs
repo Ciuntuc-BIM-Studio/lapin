@@ -34,10 +34,10 @@ public class StructureTypeEditTests
         var f = Both();
         var type = (string)f.Run("structure.createBeamType", new JsonObject { ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.25, ["depth"] = 0.4 } })!["id"]!;
         var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x1"] = 0, ["y1"] = 0, ["x2"] = 4, ["y2"] = 0 })!["id"]!;
-        Assert.Equal("Beam 25×40", f.Model.Get(beam)!.Name);
+        Assert.Equal("Beam 250×400", f.Model.Get(beam)!.Name);
         f.Run("structure.updateType", new JsonObject { ["id"] = type, ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 } });
-        Assert.Equal("Beam 30×50", f.Model.Get(type)!.Name);
-        Assert.Equal("Beam 30×50", f.Model.Get(beam)!.Name);
+        Assert.Equal("Beam 300×500", f.Model.Get(type)!.Name);
+        Assert.Equal("Beam 300×500", f.Model.Get(beam)!.Name);
         f.Run("structure.updateType", new JsonObject { ["id"] = type, ["name"] = "B1" });
         Assert.Equal("B1", f.Model.Get(beam)!.Name);
     }
@@ -57,7 +57,7 @@ public class StructureTypeEditTests
         Assert.Equal("Glued laminated timber", BodyMaterial(f, beam));
         Assert.Equal("Glued laminated timber", f.Model.Get(f.Model.Get(beamType)!.Str("material")!)!.Name);
         // Its name, after its size, stays; the step undoes as one.
-        Assert.Equal("Beam 20×40", f.Model.Get(beamType)!.Name);
+        Assert.Equal("Beam 200×400", f.Model.Get(beamType)!.Name);
         f.Session.Undo();
         Assert.Equal("Reinforced concrete", BodyMaterial(f, beam));
 
@@ -101,13 +101,13 @@ public class StructureTypeEditTests
         var (lo, hi) = f.Bounds(p);
         Assert.Equal(1.5, hi.X - lo.X, 6);
         Assert.Equal(0.6, hi.Z - lo.Z, 6);
-        Assert.Equal("PF 150×120", f.Model.Get(pad)!.Name);
+        Assert.Equal("PF 1500×1200", f.Model.Get(pad)!.Name);
 
         var strip = (string)f.Run("structure.createStripType", new JsonObject { ["layers"] = new JsonArray(new JsonObject { ["material"] = "Reinforced concrete", ["thickness"] = 0.3, ["core"] = true }) })!["id"]!;
         f.Run("structure.updateType", new JsonObject { ["id"] = strip, ["core"] = 0.4, ["footingWidth"] = 0.8 });
         Assert.Equal(0.4, LayerSets.LayersOf(f.Model, strip).Single().Thickness, 6);
         Assert.Equal(0.8, f.Model.Get(strip)!.Num("footingWidth"), 6);
-        Assert.Equal("SF 40", f.Model.Get(strip)!.Name);
+        Assert.Equal("SF 400", f.Model.Get(strip)!.Name);
         Assert.Throws<CommandException>(() => f.Run("structure.updateType", new JsonObject { ["id"] = strip, ["footingWidth"] = -1 }));
     }
 }

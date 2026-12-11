@@ -56,7 +56,7 @@ public class StructureTests
     {
         var f = Both();
         var sf = Strip(f, 0, 0, 5, 0);
-        Assert.Equal("SF 30", f.Model.Get(sf)!.Name);
+        Assert.Equal("SF 300", f.Model.Get(sf)!.Name);
         // Drawn along +X: the right face is −Y. The stem stands on the footing (bottom −1.8 + 0.4).
         var stem = f.Session.Geometry(sf)!.Parts.Where(p => p.Key!.StartsWith("layer:")).Select(p => Measure.Bounds(p.Solid)!.Value).ToList();
         Assert.Equal(-0.275, stem.Min(b => b.Min.Y), 9);

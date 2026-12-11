@@ -98,14 +98,14 @@ public static class Piles
         if (embed is { } em) attrs[EmbedKey] = em >= 0 ? em : throw new CommandException("A pile's head goes into its footing, not out of it.");
         if (Construction(construction) is { } c) attrs[ConstructionKey] = c;
         if (Checked(bell, section, length) is { } b) attrs[BellKey] = b.ToJson();
-        var type = new Entity(edit.NewId(), IfcClass.PileType, string.IsNullOrWhiteSpace(name) ? AutoName(section, length) : name.Trim(), attrs, pre);
+        var type = new Entity(edit.NewId(), IfcClass.PileType, string.IsNullOrWhiteSpace(name) ? AutoName(section, length, SizeNames.Unit(edit.Model)) : name.Trim(), attrs, pre);
         edit.Add(type);
         return type;
     }
 
     public static Entity DefaultType(IEdit edit) => CreateType(edit, null, Section.Circle(0.6), 12, "BORED", "CAST_IN_PLACE", null, "Reinforced concrete");
 
-    public static string AutoName(Section section, double length) => $"Pile {section.Label} L{length:0.##}";
+    public static string AutoName(Section section, double length, string unit) => $"Pile {SizeNames.Of(section, unit)} L{length:0.##}";
 
     /// <summary>The kind as IFC writes it (upper case), BORED when none is given; refused when IFC has no such kind.</summary>
     public static string Kind(string? kind)

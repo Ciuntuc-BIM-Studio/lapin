@@ -191,7 +191,7 @@ public sealed class ForeignMembers : IIfcRecognizer
         var height = Round(prism.Height);
         // Its file type's section, or that rectangle turned a quarter (the file's first edge the other side).
         var turned = section.Kind == "rectangle" ? Section.Rectangle(section.Depth, section.Width) : null;
-        var type = Type(edit, ctx, IfcClass.ColumnType, e, $"column:{KeyOf(section)}:{height}:{e.Material}", $"Column {section.Label}", section.Label,
+        var type = Type(edit, ctx, IfcClass.ColumnType, e, $"column:{KeyOf(section)}:{height}:{e.Material}", $"Column {SizeNames.Of(edit.Model, section)}", SizeNames.Of(edit.Model, section),
             name => Columns.CreateType(edit, name, section, height, e.Material ?? (section.IsProfile ? "Steel" : "Reinforced concrete")),
             t => Section.From(t.Attrs["section"]) is var ts && (Same(ts, section) || turned != null && Same(ts, turned)));
         if (turned != null && !Same(Section.From(type.Attrs["section"]), section)) rotation = Math.Round(((rotation + 90) % 360 + 360) % 360, 3);
@@ -226,7 +226,7 @@ public sealed class ForeignMembers : IIfcRecognizer
         if (ReadBeam(prism, ctx, own) is not { } beamRead) return null;
         var (start, end, width, depth, top, footprint) = beamRead;
         var section = own?[0] is { } shaped ? CatalogueOr(shaped, e.TypeName) : Section.Rectangle(width, depth);
-        var type = Type(edit, ctx, IfcClass.BeamType, e, $"beam:{KeyOf(section)}:{e.Material}", $"Beam {section.Label}", section.Label,
+        var type = Type(edit, ctx, IfcClass.BeamType, e, $"beam:{KeyOf(section)}:{e.Material}", $"Beam {SizeNames.Of(edit.Model, section)}", SizeNames.Of(edit.Model, section),
             name => Beams.CreateType(edit, name, section, e.Material ?? "Reinforced concrete"), t => Same(Section.From(t.Attrs["section"]), section));
         var topOffset = Math.Round(top - storey.Num("elevation") - storey.Num("height", 3), 6);
         var beamAttrs = new JsonObject { ["start"] = Place.Json2(start), ["end"] = Place.Json2(end), ["topOffset"] = topOffset };
@@ -315,7 +315,7 @@ public sealed class ForeignMembers : IIfcRecognizer
         var height = Round(prism.Height);
         var bottom = Math.Round(prism.BaseZ - storey.Num("elevation"), 6);
         var material = e.Material ?? "Reinforced concrete";
-        var type = Sized(edit, ctx, e, $"strip:{Round(width)}:{height}:{bottom}", $"SF {width * 100:0}×{height * 100:0}",
+        var type = Sized(edit, ctx, e, $"strip:{Round(width)}:{height}:{bottom}", $"SF {SizeNames.Length(width, SizeNames.Unit(edit.Model))}×{SizeNames.Length(height, SizeNames.Unit(edit.Model))}",
             name => StripFootings.CreateType(edit, name, [new LayerSpec(material, Round(width), Core: true)], height / 2, Round(width), height / 2, bottom, material));
         var (start, end) = (r.Centre - along * (length / 2), r.Centre + along * (length / 2));
         var footing = new Entity(e.GlobalId, IfcClass.Footing, e.Name ?? type.Name, new JsonObject { ["start"] = Place.Json2(start), ["end"] = Place.Json2(end) }, "STRIP_FOOTING");
@@ -348,7 +348,7 @@ public sealed class ForeignMembers : IIfcRecognizer
         var height = Round(prism.Height);
         var bottom = Math.Round(prism.BaseZ - storey.Num("elevation"), 6);
         var step = new PadStep(Round(r.Width), Round(r.Depth), height);
-        var type = Sized(edit, ctx, e, $"pad:{step.Length}:{step.Width}:{step.Height}:{bottom}", $"PF {step.Length * 100:0}×{step.Width * 100:0}",
+        var type = Sized(edit, ctx, e, $"pad:{step.Length}:{step.Width}:{step.Height}:{bottom}", PadFootings.AutoName(step, SizeNames.Unit(edit.Model)),
             name => PadFootings.CreateType(edit, name, [step], bottom, e.Material ?? "Reinforced concrete"));
         // A pile cap stays one (decision 1018): a pad footing of one step, PILE_CAP as the file has it.
         var footing = new Entity(e.GlobalId, IfcClass.Footing, e.Name ?? type.Name, new JsonObject { ["at"] = Place.Json2(r.Centre), ["rotation"] = Math.Round(r.RotationDeg, 3), [PadFootings.FollowKey] = false }, e.PredefinedType == "PILE_CAP" ? "PILE_CAP" : "PAD_FOOTING");
@@ -377,7 +377,7 @@ public sealed class ForeignMembers : IIfcRecognizer
         var length = Round(prism.Height);
         var kind = e.PredefinedType is { } k && Piles.Kinds.Contains(k) ? k : "BORED";
         var turned = section.Kind == "rectangle" ? Section.Rectangle(section.Depth, section.Width) : null;
-        var type = Type(edit, ctx, IfcClass.PileType, e, $"pile:{KeyOf(section)}:{length}:{kind}:{e.Material}", Piles.AutoName(section, length), section.Label,
+        var type = Type(edit, ctx, IfcClass.PileType, e, $"pile:{KeyOf(section)}:{length}:{kind}:{e.Material}", Piles.AutoName(section, length, SizeNames.Unit(edit.Model)), SizeNames.Of(edit.Model, section),
             name => Piles.CreateType(edit, name, section, length, kind, null, null, e.Material ?? "Reinforced concrete"),
             t => Section.From(t.Attrs["section"]) is var ts && (Same(ts, section) || turned != null && Same(ts, turned)));
         if (turned != null && !Same(Section.From(type.Attrs["section"]), section)) rotation = Math.Round(((rotation + 90) % 360 + 360) % 360, 3);
@@ -442,7 +442,7 @@ public sealed class ForeignMembers : IIfcRecognizer
         var height = Round(vs[^1].TopZ - vs[0].BaseZ);
         var headKey = attrsOfType.ToJsonString();
         var wanted = ColumnHeads.Read(new Entity("probe", IfcClass.ColumnType, "", (JsonObject)attrsOfType.DeepClone()));
-        var type = Type(edit, ctx, IfcClass.ColumnType, e, $"column:{KeyOf(section)}:{height}:{headKey}:{e.Material}", $"Column {section.Label} with head", section.Label + " " + headKey,
+        var type = Type(edit, ctx, IfcClass.ColumnType, e, $"column:{KeyOf(section)}:{height}:{headKey}:{e.Material}", $"Column {SizeNames.Of(edit.Model, section)} with head", SizeNames.Of(edit.Model, section) + " " + headKey,
             name =>
             {
                 var t = Columns.CreateType(edit, name, section, height, e.Material ?? "Reinforced concrete");

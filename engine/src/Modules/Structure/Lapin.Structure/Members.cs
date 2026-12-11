@@ -14,7 +14,7 @@ public static class Columns
 {
     public static Entity CreateType(IEdit edit, string? name, Section section, double? height, string material = "Reinforced concrete")
     {
-        var label = section.Label;
+        var label = SizeNames.Of(edit.Model, section);
         var attrs = new JsonObject { ["section"] = section.ToJson(), ["material"] = Materials.Ensure(edit, material).Id };
         if (height != null) attrs["height"] = height;
         var type = new Entity(edit.NewId(), IfcClass.ColumnType, string.IsNullOrWhiteSpace(name) ? $"Column {label}" : name.Trim(), attrs, "COLUMN");
@@ -374,7 +374,7 @@ public static class Beams
     public static Entity CreateType(IEdit edit, string? name, Section section, string material = "Reinforced concrete")
     {
         var type = new Entity(edit.NewId(), IfcClass.BeamType,
-            string.IsNullOrWhiteSpace(name) ? $"Beam {section.Label}" : name.Trim(),
+            string.IsNullOrWhiteSpace(name) ? $"Beam {SizeNames.Of(edit.Model, section)}" : name.Trim(),
             new JsonObject { ["section"] = section.ToJson(), ["material"] = Materials.Ensure(edit, material).Id }, "BEAM");
         edit.Add(type);
         return type;

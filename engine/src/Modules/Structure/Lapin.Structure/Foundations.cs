@@ -110,7 +110,7 @@ public static class StripFootings
         LayerSets.Validate(layers, "A strip foundation");
         if (!(stemHeight > 0 && footingWidth > 0 && footingHeight > 0)) throw new CommandException("The stem's height and the footing's width and height must be positive.");
         var core = layers.FirstOrDefault(l => l.Core) ?? layers.MaxBy(l => l.Thickness)!;
-        var type = new Entity(edit.NewId(), IfcClass.FootingType, string.IsNullOrWhiteSpace(name) ? $"SF {core.Thickness * 100:0}" : name.Trim(), new JsonObject
+        var type = new Entity(edit.NewId(), IfcClass.FootingType, string.IsNullOrWhiteSpace(name) ? $"SF {SizeNames.Length(core.Thickness, SizeNames.Unit(edit.Model))}" : name.Trim(), new JsonObject
         {
             ["kind"] = "strip", ["stemHeight"] = stemHeight, ["footingWidth"] = footingWidth, ["footingHeight"] = footingHeight, ["bottom"] = bottom,
             ["concrete"] = Materials.Ensure(edit, concrete).Id,
@@ -537,11 +537,14 @@ public static class PadFootings
             ? arr.OfType<JsonObject>().Select(s => new PadStep(Json.Number(s["length"]) ?? 0, Json.Number(s["width"]) ?? 0, Json.Number(s["height"]) ?? 0)).ToList()
             : DefaultSteps;
 
+    /// <summary>A pad type's name from its first step's length × width in <paramref name="unit"/> (<see cref="SizeNames"/>).</summary>
+    public static string AutoName(PadStep step, string unit) => $"PF {SizeNames.Length(step.Length, unit)}×{SizeNames.Length(step.Width, unit)}";
+
     public static Entity CreateType(IEdit edit, string? name, IReadOnlyList<PadStep> steps, double bottom = -1.8, string concrete = "Reinforced concrete")
     {
         if (steps.Count == 0) throw new CommandException("A pad footing needs at least one step.");
         if (steps.Any(s => !(s.Length > 0 && s.Width > 0 && s.Height > 0))) throw new CommandException("Every step needs a length, a width and a height.");
-        var type = new Entity(edit.NewId(), IfcClass.FootingType, string.IsNullOrWhiteSpace(name) ? $"PF {steps[0].Length * 100:0}×{steps[0].Width * 100:0}" : name.Trim(), new JsonObject
+        var type = new Entity(edit.NewId(), IfcClass.FootingType, string.IsNullOrWhiteSpace(name) ? AutoName(steps[0], SizeNames.Unit(edit.Model)) : name.Trim(), new JsonObject
         {
             ["kind"] = "pad",
             ["steps"] = new JsonArray(steps.Select(s => (JsonNode)new JsonObject { ["length"] = s.Length, ["width"] = s.Width, ["height"] = s.Height }).ToArray()),

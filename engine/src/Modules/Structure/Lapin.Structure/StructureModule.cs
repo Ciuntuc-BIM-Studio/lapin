@@ -518,7 +518,8 @@ public sealed class StructureModule : ILapinModule
     /// <summary>A pile cap's type: one step, PILE_CAP, named after its size.</summary>
     static Entity PileCapType(ICommandContext ctx, double length, double width, double depth, double bottom, string material)
     {
-        var t = PadFootings.CreateType(ctx, $"PC {length * 100:0}×{width * 100:0}×{depth * 100:0}", [new PadStep(length, width, depth)], bottom, material);
+        var unit = SizeNames.Unit(ctx.Model);
+        var t = PadFootings.CreateType(ctx, $"PC {SizeNames.Length(length, unit)}×{SizeNames.Length(width, unit)}×{SizeNames.Length(depth, unit)}", [new PadStep(length, width, depth)], bottom, material);
         ctx.Replace(t.With(predefinedType: "PILE_CAP"));
         return ctx.Model.Get(t.Id)!;
     }
