@@ -20,6 +20,7 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
+import { buildGraph, find, line, signature, describeNode, related, closest } from './lapin-mcp-graph.mjs';
 
 const VERSION = '0.1.0';
 
@@ -106,13 +107,19 @@ function decode(buf) {
  * this script is in a checkout. Keys read by helpers further than the catalogue looks are not listed; the command's
  * error then names what is missing. The same catalogue as the Python package's (docs/python.md).
  */
-let catalogue = null;
+let catalogue = null, graph = null;
 async function argsOf() {
   if (catalogue) return catalogue;
   let c = null;
   try { c = await call('session.catalogue'); }
   catch {
     try { c = (await import('./command-catalogue.mjs')).readCatalogue(); } catch { /* no checkout beside the script */ }
+  }
+  // The command graph (lapin_find, lapin_describe, lapin_related): the catalogue with the labels the engine gives its commands.
+  if (c) {
+    const labels = new Map();
+    try { for (const x of (await call('session.info')).commands ?? []) labels.set(x.name, x.label); } catch { /* no labels: names and arguments are enough */ }
+    graph = buildGraph({ commands: (c.commands ?? []).map((e) => ({ ...e, label: e.label ?? labels.get(e.name) })), queries: c.queries ?? [] });
   }
   const map = new Map();
   for (const [kind, list] of [['Command', c?.commands], ['Query', c?.queries]])
@@ -147,7 +154,7 @@ async function connect() {
     // not written) to whoever asked for them; the result alone otherwise.
     else p.resolve(p.full ? { result: msg.result, warnings: msg.warnings ?? [] } : msg.result);
   };
-  ws.onclose = () => { ws = null; catalogue = null; for (const p of pending.values()) p.reject(new Error('The engine closed.')); pending.clear(); };
+  ws.onclose = () => { ws = null; catalogue = null; graph = null; for (const p of pending.values()) p.reject(new Error('The engine closed.')); pending.clear(); };
   return ws;
 }
 
@@ -249,7 +256,62 @@ async function exportJg({ path, units, storeys, kinds, allWalls, footings }) {
   return { path: file, bytes: bytes.length, report: r.report };
 }
 
+/** The command graph (docs/plan-mcp-small-models.md): built from the catalogue on the first ask. */
+async function graphOf() {
+  await argsOf();
+  if (!graph) throw new Error('No command catalogue: this engine is from before it, and no checkout is beside the bridge.');
+  return graph;
+}
+
+/** The curated calls known to work, by command (scripts/lapin-mcp-examples.json); none when the file is not beside the script. */
+let examples = null;
+const examplesOf = () => examples ??= (() => { try { return JSON.parse(readFileSync(join(dirname(new URL(import.meta.url).pathname), 'lapin-mcp-examples.json'), 'utf8')); } catch { return {}; } })();
+
+/** What an error should carry for a model that guessed: the command's arguments, or the nearest commands when there is no such one. */
+async function hintFor(command, message) {
+  try {
+    const g = await graphOf();
+    const n = g.byName.get(command);
+    if (n) return `${message}\nHint: ${signature(n, 40)}. lapin_describe "${command}" says what each argument is.`;
+    const near = closest(g, command);
+    return `${message}\nHint: there is no command "${command}"${near.length ? `; nearest: ${near.map((x) => signature(x)).join('; ')}` : ''}. lapin_find "<what you want to do>" searches them.`;
+  } catch { return message; }
+}
+
 const TOOLS = [
+  {
+    name: 'lapin_find',
+    description: 'Search the commands and queries by what you want to do, in words ("add a door to a wall", "delete an element"): at most 8, each as name(arguments) — label. Then lapin_describe one of them. Use this instead of reading the whole list in lapin_info.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' }, kind: { type: 'string', enum: ['command', 'query'] }, module: { type: 'string', description: 'Only this module, e.g. architecture' }, limit: { type: 'integer', description: '1-20, 8 by default' } }, required: ['query'] },
+    run: async ({ query, kind, module, limit }) => {
+      const g = await graphOf();
+      const r = find(g, String(query ?? ''), { kind, module, limit: Number.isInteger(limit) ? limit : 8 });
+      return r.length ? r.map(line).join('\n') : `Nothing fits "${query}": try other words, or lapin_info for the whole list.`;
+    },
+  },
+  {
+    name: 'lapin_describe',
+    description: 'One command or query: its arguments with types and notes, what it returns, an example when there is one, and which commands make what its arguments name (wallId ← architecture.addWall).',
+    inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'e.g. architecture.addDoor' } }, required: ['name'] },
+    run: async ({ name }) => {
+      const g = await graphOf();
+      const d = describeNode(g, String(name ?? ''), examplesOf());
+      if (d) return d;
+      const near = closest(g, String(name ?? ''));
+      throw new Error(`No command or query "${name}"${near.length ? `; nearest: ${near.map((x) => signature(x)).join('; ')}` : ''}.`);
+    },
+  },
+  {
+    name: 'lapin_related',
+    description: 'What goes with a command: the commands that make what it needs, the same thing done another way (other verbs on its noun), its family, and the edits every element has (move, copy, delete, rename).',
+    inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+    run: async ({ name }) => {
+      const g = await graphOf();
+      const r = related(g, String(name ?? ''));
+      if (!r) throw new Error(`No command or query "${name}": lapin_find searches them.`);
+      return { needs: r.needs.map((x) => `${x.arg} ← ${line(x.command)}`), sameThing: r.siblings.map(line), family: r.family.map(line), everyElement: r.generic.map(line) };
+    },
+  },
   {
     name: 'lapin_info',
     description: "What the open Lapin has: its product and modules, every command (name, the arguments it reads, label), the queries, notes on the arguments that hold more than a value (argumentNotes), what some commands and queries return (returns), and every class it builds with the fields each takes. Read this first.",
@@ -281,13 +343,19 @@ const TOOLS = [
     name: 'lapin_execute',
     description: 'Run one engine command (one undo step), e.g. command "architecture.addWall" with args {"x1":0,"y1":0,"x2":5,"y2":0} (metres). Commands and their classes come from lapin_info. Returns what the command returns (often the new id).',
     inputSchema: { type: 'object', properties: { command: { type: 'string' }, args: { type: 'object' } }, required: ['command'] },
-    run: async ({ command, args }) => call('doc.execute', { command, args: args ?? {} }),
+    run: async ({ command, args }) => {
+      try { return await call('doc.execute', { command, args: args ?? {} }); }
+      catch (e) { throw new Error(await hintFor(command, e instanceof Error ? e.message : String(e))); }
+    },
   },
   {
     name: 'lapin_query',
     description: 'Ask the engine without changing anything, e.g. "view.drawing" {"id": viewId}, "schedule.csv" {"id"}, "civil.elevationAt" {"x","y"}.',
     inputSchema: { type: 'object', properties: { name: { type: 'string' }, args: { type: 'object' } }, required: ['name'] },
-    run: async ({ name, args }) => call('doc.query', { name, args: args ?? {} }),
+    run: async ({ name, args }) => {
+      try { return await call('doc.query', { name, args: args ?? {} }); }
+      catch (e) { throw new Error(await hintFor(name, e instanceof Error ? e.message : String(e))); }
+    },
   },
   {
     name: 'lapin_quantities',
