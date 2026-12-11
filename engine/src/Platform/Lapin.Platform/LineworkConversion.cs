@@ -102,8 +102,14 @@ public sealed record LineworkConverter(string Id, string Label, string Module, s
     };
 }
 
-/// <summary>What a <see cref="LineworkConverter.Together"/> converter makes of several shapes: their ids (the first carries the steps) and the steps.</summary>
-public sealed record LineworkGroup(IReadOnlyList<string> Ids, IReadOnlyList<TableStep> Steps);
+/// <summary>
+/// What a <see cref="LineworkConverter.Together"/> converter makes of several shapes: their ids (the first carries the steps) and
+/// the steps; or, with <see cref="Why"/>, shapes it leaves as drawn and why (a contour a terrain's line across them misses).
+/// </summary>
+public sealed record LineworkGroup(IReadOnlyList<string> Ids, IReadOnlyList<TableStep> Steps)
+{
+    public string? Why { get; init; }
+}
 
 public static class LineworkConversion
 {

@@ -918,6 +918,16 @@ export const FAQ: Entry[] = [
     source: 'report #128',
   },
   {
+    id: 'terrain-flat-contours',
+    q: ['How do I make a terrain from flat contour lines in a DWG or DXF?', 'My CAD contours have no heights (z = 0): how do I get a terrain?'],
+    qRo: ['Cum fac un teren din curbe de nivel plate dintr-un DWG sau DXF?', 'Curbele de nivel din CAD nu au cote (z = 0): cum obțin un teren?'],
+    keywords: ['contour', 'contours', 'flat', 'dwg', 'dxf', 'terrain', 'interval', 'isolines', 'curbe', 'nivel', 'teren', 'echidistanta', 'plate'],
+    a: 'Import the DXF, draw a straight line across the contours starting at the one whose level you know, select the contours with that line (and a closed boundary if you want one), then Site → Import terrain → Terrain from contour lines. In Convert to… → Terrain type Start (the first contour\'s level) and the Interval (negative when the ground falls along the line); the heights can also come from numbers in the layers\' names. Simplify contours within makes the terrain lighter. With Keep the drafting ticked, converting again rebuilds the same terrain.',
+    aRo: 'Importă DXF-ul, trasează o linie dreaptă peste curbe pornind de la cea a cărei cotă o știi, selectează curbele împreună cu linia (și un contur închis ca limită, dacă vrei), apoi Site → Import terrain → Teren din curbe de nivel. În Convertește în… → Teren scrie Start (cota primei curbe) și Echidistanța (negativă când terenul coboară de-a lungul liniei); cotele pot veni și din numerele din numele straturilor. Simplifică curbele de nivel face terenul mai ușor. Cu Păstrează desenul bifat, convertirea din nou refă același teren.',
+    action: { label: 'Open Site', labelRo: 'Deschide Site', run: { kind: 'tab', id: 'site' } },
+    source: 'GitHub #208',
+  },
+  {
     id: 'dxf-survey-points',
     q: ['Importing terrain points from a DXF: Unknown command civil.dxfPointLayers', 'Which coordinate systems does Lapin know? EPSG:2154 Lambert-93', 'How do I import survey points from QGIS?'],
     qRo: ['Import puncte de teren din DXF: Unknown command civil.dxfPointLayers', 'Ce sisteme de coordonate cunoaște Lapin? EPSG:2154 Lambert-93', 'Cum import puncte de teren din QGIS?'],

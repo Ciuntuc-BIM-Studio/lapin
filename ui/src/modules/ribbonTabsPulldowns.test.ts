@@ -16,7 +16,7 @@ const GROUPS: { mod: string; tab: string; group: string; max: number; ids: strin
   { mod: 'rebar', tab: 'rebar', group: 'Sets', max: 1, ids: ['rebar.set', 'rebar.setRegion'] },
   { mod: 'rebar', tab: 'rebar', group: 'Schedule', max: 5, ids: ['rebar.schedule', 'rebar.bendingSchedule', 'rebar.shapes'] },
   { mod: 'civil', tab: 'site', group: 'Terrain', max: 10, ids: ['civil.terrainOutline', 'civil.terrainPicked', 'civil.splitTerrain', 'civil.mergeTerrains', 'civil.landxml', 'civil.landxmlExport'] },
-  { mod: 'civil', tab: 'site', group: 'Import', max: 3, ids: ['civil.dem', 'civil.heightmap', 'civil.pointCloudTerrain', 'civil.dxfPoints', 'civil.geojson', 'civil.cityjson', 'civil.orthophoto', 'civil.pointCloudBuildings'] },
+  { mod: 'civil', tab: 'site', group: 'Import', max: 3, ids: ['civil.dem', 'civil.heightmap', 'civil.pointCloudTerrain', 'civil.dxfPoints', 'civil.contourTerrain', 'civil.geojson', 'civil.cityjson', 'civil.orthophoto', 'civil.pointCloudBuildings'] },
   { mod: 'civil', tab: 'site', group: 'Earthworks', max: 4, ids: ['civil.platform', 'civil.platformHole', 'civil.ditch', 'civil.brush'] },
   { mod: 'civil', tab: 'site', group: 'Landscape', max: 5, ids: ['civil.path', 'civil.roadFromLinework', 'civil.corridor', 'civil.retainingWall', 'civil.plant', 'civil.plantingZone', 'civil.portal', 'civil.tunnel'] },
   { mod: 'civil', tab: 'site', group: 'Drainage', max: 3, ids: [] },

@@ -519,6 +519,20 @@ const path: ToolDef = {
     await ctx.execute('civil.addPath', { storeyId: ctx.storeyId, points: pts, name: 'Road', template: 'road', laneWidth: 3, crossfall: 2.5, fall: 'crown', surfaceThickness: 0.08, baseThickness: 0.3, left: side, right: side });
   },
 };
+/**
+ * A terrain from contour lines drawn flat (GitHub #208, a CAD survey whose contours lie at z = 0): Draft → Convert to… → Terrain on
+ * the drafting selected, its heights taken along a straight line drawn across the contours (the first it crosses at Start, each
+ * next an Interval further); there the heights can come from the layers' names instead, the largest closed shape be the boundary
+ * and the contours be simplified.
+ */
+const terrainFromContours: ToolDef = {
+  id: 'civil.contourTerrain', label: 'Terrain from contour lines', icon: PenLine,
+  run: () => void (async () => {
+    const { selectedDrafting, openConvert } = await import('../drafting/convert/convert');
+    const chosen = await selectedDrafting('Select the contour lines and a straight line drawn across them (and the closed boundary, if you want one), then Terrain from contour lines.');
+    if (chosen) openConvert(chosen.viewId, chosen.ids, 'terrain', { heights: 'line' });
+  })(),
+};
 /** The old Road tool: the Path tool, set to Road. */
 const road: ToolDef = { id: 'civil.road', label: 'Road', icon: Route, shortcut: 'RD', run: () => { usePathKind.setState({ kind: 'road' }); if (useUi.getState().tool !== path.id) activate(path); } };
 
@@ -605,7 +619,7 @@ const terrainOutlineTools = splitTool('civil.terrainOutlineTools', [terrainOnOut
 const splitMergeTerrain = pulldownTool('civil.splitMergeTerrain', 'Split terrain', splitTerrain.icon, [splitTerrain, mergeTerrains]);
 const landXmlTools = pulldownTool('civil.landXmlTools', 'Terrain from LandXML', terrainFromLandXml.icon, [terrainFromLandXml, landXmlOut]);
 const profileTools = pulldownTool('civil.profileTools', 'Section line', sectionLine.icon, [sectionLine, profileOnLine]);
-const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf]);
+const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf, terrainFromContours]);
 const mapDataTools = pulldownTool('civil.mapDataTools', 'Import map data', orthophoto.icon, [orthophoto, geoJson, cityJson, buildingsFromPointCloud]);
 const platformTools = splitTool('civil.platformTools', [platform, platformHole]);
 const sculptTools = splitTool('civil.sculptTools', [sculpt('raise', 'Raise', MoveVertical, 'SU'), sculpt('lower', 'Lower', Shovel, 'SL'), sculpt('flatten', 'Flatten', Mountain, 'FN'), sculpt('smooth', 'Smooth', Paintbrush, 'SS'), brush]);

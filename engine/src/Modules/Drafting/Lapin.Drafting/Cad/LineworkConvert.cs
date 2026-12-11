@@ -140,6 +140,11 @@ public static class LineworkConvert
             foreach (var g in groups)
             {
                 if (g.Ids.Count == 0) continue;
+                if (g.Why != null)
+                {
+                    foreach (var id in g.Ids) if (row.TryGetValue(id, out var i) && grouped.Add(id)) o[i] = (id, conv, [], g.Why, null);
+                    continue;
+                }
                 for (var k = 0; k < g.Ids.Count; k++)
                 {
                     if (!row.TryGetValue(g.Ids[k], out var i) || !grouped.Add(g.Ids[k])) continue;

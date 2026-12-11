@@ -23,38 +23,177 @@ public static class LineworkConverters
         return given is { } g ? [.. s.Points.Select(_ => g)] : null;
     }
 
+    /// <summary>
+    /// One terrain of the shapes chosen. Their heights (GitHub #208, flat contours): <c>own</c>, those a DXF brought, else the
+    /// height given; <c>line</c>, along a straight line chosen with them that crosses them (the first it crosses at Start, each
+    /// next an Interval further: <see cref="FlatContours.AlongLine"/>); <c>layer</c>, the number in each one's layer name.
+    /// <c>boundary</c> <c>largest</c>: the largest closed shape chosen is the terrain's boundary, not a contour; <c>simplify</c>
+    /// thins each contour within a tolerance. Heights along a line or by layer make the contours the terrain's breaklines
+    /// (<c>civil.terrainFromContours</c>), and the same contours converted again rebuild that terrain, its id kept.
+    /// </summary>
     public static readonly LineworkConverter Terrain = new("terrain", "Terrain", "civil", "any", Plan,
-        [new("elevation", "Height of shapes that bring none", "length")],
+        [
+            new("heights", "Heights", "choice", "own", ["own", "line", "layer"],
+                ChoiceLabels: ["Their own (or the height below)", "Along a line drawn across them", "From the number in each layer's name"]),
+            new("elevation", "Height of shapes that bring none", "length"),
+            new("start", "Start: the first contour the line crosses", "length"),
+            new("interval", "Interval to each next contour (negative: falling)", "length"),
+            new("boundary", "Boundary", "choice", "hull", ["hull", "largest"], ChoiceLabels: ["Around all the contours", "The largest closed shape chosen"]),
+            new("simplify", "Simplify contours within (empty: as drawn)", "length"),
+        ],
         (q, view, s, o) =>
         {
             LineworkConversion.PlanStorey(q.Model, view);
-            if (Heights(s, LineworkConversion.Num(o, "elevation")) == null)
-                throw new CommandException("It has no heights: a DXF's contours bring theirs; give a height for those drawn without.");
+            switch (HeightsMode(o))
+            {
+                case "line": break;
+                case "layer":
+                    // The boundary and the line have no elevation of their own: checked with the others, in Together.
+                    if (FlatContours.LayerElevation(s.Layer) == null && !(s.Closed && (string?)o["boundary"] == "largest"))
+                        throw new CommandException($"Its layer's name ({s.Layer ?? "0"}) has no number to read its elevation from.");
+                    break;
+                default:
+                    if (Heights(s, LineworkConversion.Num(o, "elevation")) == null && !(s.Closed && (string?)o["boundary"] == "largest"))
+                        throw new CommandException("It has no heights: a DXF's contours bring theirs; give a height for those drawn without, or take the heights along a line drawn across them.");
+                    break;
+            }
             return [];
         }, "One terrain through the points of every shape chosen (contours, surveyed lines), at their heights.")
     {
         Together = (q, view, shapes, o) =>
         {
             var storey = LineworkConversion.PlanStorey(q.Model, view);
-            var given = LineworkConversion.Num(o, "elevation");
-            var pts = new List<Vec3>();
-            foreach (var s in shapes)
+            var mode = HeightsMode(o);
+            var tolerance = LineworkConversion.Num(o, "simplify") ?? 0;
+            var rest = shapes.ToList();
+            // The boundary: the largest closed shape chosen, asked for.
+            LineworkShape? boundary = null;
+            if ((string?)o["boundary"] == "largest")
             {
-                var hs = Heights(s, given)!;
-                for (var i = 0; i < s.Points.Count; i++) pts.Add(new Vec3(s.Points[i].X, s.Points[i].Y, hs[i]));
+                boundary = rest.Where(s => s.Closed && s.Points.Count >= 3).MaxBy(s => Math.Abs(Area(s.Points)))
+                    ?? throw new CommandException("No closed shape among those chosen to be the boundary: draw it, or take the boundary around all the contours.");
+                rest.Remove(boundary);
             }
-            // Points met twice (contours touching, a closed shape's ends) once.
-            var seen = new HashSet<(long, long)>();
-            pts = [.. pts.Where(p => seen.Add(((long)Math.Round(p.X * 1000), (long)Math.Round(p.Y * 1000))))];
-            if (pts.Count < 3 || !Tin.Spans(pts)) throw new CommandException("A terrain needs three points at least that are not in a line.");
-            var args = new JsonObject
+            if (mode == "own")
             {
-                ["storeyId"] = storey.Id,
-                ["points"] = new JsonArray([.. pts.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 9), Math.Round(p.Y, 9), Math.Round(p.Z, 9)))]),
-            };
-            return [new LineworkGroup([.. shapes.Select(s => s.Id)], [new("civil.addTerrain", args, $"A terrain of {pts.Count} points from {shapes.Count} shapes")])];
+                var given = LineworkConversion.Num(o, "elevation");
+                var pts = new List<Vec3>();
+                var without = rest.Where(s => Heights(s, given) == null).ToList();
+                rest = [.. rest.Except(without)];
+                foreach (var s in rest)
+                {
+                    var hs = Heights(s, given)!;
+                    var kept = Thinned(s, tolerance, out var index);
+                    pts.AddRange(kept.Select((p, i) => new Vec3(p.X, p.Y, hs[index[i]])));
+                }
+                // Points met twice (contours touching, a closed shape's ends) once.
+                var seen = new HashSet<(long, long)>();
+                pts = [.. pts.Where(p => seen.Add(((long)Math.Round(p.X * 1000), (long)Math.Round(p.Y * 1000))))];
+                if (pts.Count < 3 || !Tin.Spans(pts)) throw new CommandException("A terrain needs three points at least that are not in a line.");
+                var args = new JsonObject
+                {
+                    ["storeyId"] = storey.Id,
+                    ["points"] = new JsonArray([.. pts.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 9), Math.Round(p.Y, 9), Math.Round(p.Z, 9)))]),
+                };
+                Bound(args, boundary);
+                var ids = rest.Select(s => s.Id).ToList();
+                if (boundary != null) ids.Add(boundary.Id);
+                List<LineworkGroup> own = [new(ids, [new("civil.addTerrain", args, $"A terrain of {pts.Count} points from {rest.Count} shapes")])];
+                if (without.Count > 0) own.Add(new([.. without.Select(s => s.Id)], []) { Why = "It has no heights: give a height for the shapes drawn without, or take the heights along a line drawn across them." });
+                return own;
+            }
+            // Flat contours: an elevation for each, from a line across them or from its layer's name.
+            LineworkShape? across = null;
+            double?[] z;
+            if (mode == "line")
+            {
+                across = Across(rest) ?? throw new CommandException("Draw a straight line across the contours, from the first one on, and choose it with them: the first contour it crosses is at Start, each next one an Interval further.");
+                rest.Remove(across);
+                var start = LineworkConversion.Num(o, "start") ?? 0;
+                var interval = LineworkConversion.Num(o, "interval") ?? throw new CommandException("Give the interval between the contours (negative when they fall along the line).");
+                if (Math.Abs(interval) < 1e-9) throw new CommandException("The interval between the contours cannot be 0.");
+                z = FlatContours.AlongLine([.. rest.Select(s => s.Points)], [.. rest.Select(s => s.Closed)], across.Points[0], across.Points[^1], start, interval);
+            }
+            else z = [.. rest.Select(s => FlatContours.LayerElevation(s.Layer))];
+            var contours = new JsonArray();
+            var used = new List<string>();
+            var missed = new List<string>();
+            var count = 0;
+            for (var k = 0; k < rest.Count; k++)
+            {
+                var s = rest[k];
+                if (z[k] is not { } h) { missed.Add(s.Id); continue; }
+                var kept = Thinned(s, tolerance, out _);
+                var line = new JsonArray([.. kept.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 9), Math.Round(p.Y, 9), Math.Round(h, 9)))]);
+                if (s.Closed && kept.Count >= 3) line.Add((JsonNode)new JsonArray(Math.Round(kept[0].X, 9), Math.Round(kept[0].Y, 9), Math.Round(h, 9)));
+                contours.Add((JsonNode)line);
+                used.Add(s.Id);
+                count += kept.Count;
+            }
+            if (used.Count < 2) throw new CommandException(mode == "line"
+                ? "The line crosses fewer than two of the contours chosen: draw it across them all."
+                : "Fewer than two contours have a number in their layer's name.");
+            var made = new JsonObject { ["storeyId"] = storey.Id, ["contours"] = contours, ["from"] = new JsonArray([.. used.Select(id => (JsonNode)id)]) };
+            Bound(made, boundary);
+            var group = new List<string>(used);
+            if (across != null) group.Add(across.Id);
+            if (boundary != null) group.Add(boundary.Id);
+            var lo = contours.Min(c => Json.Number(c![0]![2])!.Value);
+            var hi = contours.Max(c => Json.Number(c![0]![2])!.Value);
+            var span = $"{lo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)} to {hi.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}";
+            var groups = new List<LineworkGroup> { new(group, [new("civil.terrainFromContours", made, $"A terrain of {used.Count} contours ({count} points), {span}")]) };
+            if (missed.Count > 0) groups.Add(new(missed, []) { Why = mode == "line"
+                ? "The line drawn across the contours does not cross this one: its elevation is not known (draw the line across it too)."
+                : "Its layer's name has no number to read its elevation from." });
+            return groups;
         },
     };
+
+    static string HeightsMode(JsonObject o) => (string?)o["heights"] is "line" or "layer" ? (string)o["heights"]! : "own";
+
+    /// <summary>The line drawn across the contours: a straight line chosen that crosses two of the others at least, the one crossing most (the last drawn of equals).</summary>
+    static LineworkShape? Across(IReadOnlyList<LineworkShape> shapes)
+    {
+        LineworkShape? best = null;
+        var most = 1;
+        foreach (var l in shapes.Where(s => s.Kind == "line" && s.Points.Count == 2))
+        {
+            var n = shapes.Count(s => !ReferenceEquals(s, l) && FlatContours.FirstCrossing(s.Points, s.Closed, l.Points[0], l.Points[1]) != null);
+            if (n >= most) (best, most) = (l, n);
+        }
+        return best;
+    }
+
+    /// <summary>A shape's points thinned within the tolerance, with the index each kept one had.</summary>
+    static List<Vec2> Thinned(LineworkShape s, double tolerance, out List<int> index)
+    {
+        var kept = FlatContours.Simplify(s.Points, s.Closed, tolerance);
+        index = [];
+        var j = 0;
+        foreach (var p in kept)
+        {
+            while (j < s.Points.Count && s.Points[j] != p) j++;
+            index.Add(Math.Min(j, s.Points.Count - 1));
+        }
+        return kept;
+    }
+
+    /// <summary>The boundary as a terrain command takes it: its corners and its arcs (a circle by its four quarter arcs).</summary>
+    static void Bound(JsonObject args, LineworkShape? boundary)
+    {
+        if (boundary == null) return;
+        if (boundary.Kind == "ellipse") throw new CommandException("A terrain's boundary has straight edges or arcs: draw the ellipse as a polyline or with arcs.");
+        var (corners, rises) = boundary.Outline();
+        args["boundary"] = LineworkConversion.Points(corners);
+        if (rises != null && rises.Any(r => Math.Abs(r) > 1e-9)) args["arcs"] = new JsonArray([.. rises.Select(r => (JsonNode)Math.Round(r, 9))]);
+    }
+
+    static double Area(IReadOnlyList<Vec2> p)
+    {
+        var a = 0.0;
+        for (var i = 0; i < p.Count; i++) a += Vec2.Cross(p[i], p[(i + 1) % p.Count]);
+        return a / 2;
+    }
 
     public static readonly LineworkConverter Platforms = new("platform", "Platform", "civil", "closed", Plan,
         [new("elevation", "Elevation (empty: the ground's at its middle)", "length")],
@@ -199,5 +338,6 @@ public static class LineworkConverters
     public static void Register(IModuleRegistry r)
     {
         foreach (var c in new[] { Terrain, TerrainOnOutline, Platforms, Parcel, Roads, Paths, Breaklines, Contours }) r.Service<LineworkConverter>(c);
+        TerrainFromContours.Register(r);
     }
 }
