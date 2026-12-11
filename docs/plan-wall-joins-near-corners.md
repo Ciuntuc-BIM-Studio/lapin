@@ -1,7 +1,7 @@
 # Walls meeting near a corner, and walls of different thickness in line (forum topic 473)
 
 Forum topic 473 (mxw, with Leo9idas): "walls fail to merge at junctions" and "finish layers are missing at openings", with a
-sample project (`bug wall.lapin`). Decision 2724 fixed the join defects found in it; this note records what the sample showed,
+sample project (`bug wall.lapin`). Decision 2725 fixed the join defects found in it; this note records what the sample showed,
 with its numbers, what was fixed, and what a proper rule would be for what Lapin still cannot express.
 
 ## 1. The sample, measured in the engine
@@ -45,7 +45,7 @@ a partition plastered both sides the built-in *Wall finish (Lapin)* returns both
 In Door and window styles, *Opening* is a family (D-60 under doors, W-80 under windows; the taxonomy of decision 943), a door
 or window type with no leaf, not a category of its own. It is not the bare wall opening of the Opening tool.
 
-## 2. Fixed (decision 2724)
+## 2. Fixed (decision 2725)
 
 The rule: a new corner or in-line join that would take an element's end already joined to a third element elsewhere (farther
 than 1 cm, so not a node of three at one point) is made as a T instead: the other element stops in that one (`stopsOn`), which
