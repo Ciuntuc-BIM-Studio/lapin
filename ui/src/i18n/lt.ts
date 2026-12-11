@@ -15726,6 +15726,8 @@ export const LT: Record<string, string> = {
   "The browser could not be opened here.": "Čia naršyklės atidaryti nepavyko.",
   "Connect an AI agent…": "Prijungti DI agentą…",
   "Connect an AI agent": "Prijungti DI agentą",
+  "OpenCode and local models (Ollama, LM Studio)": "OpenCode ir vietiniai modeliai (Ollama, LM Studio)",
+  "A small local model works best with the small profile: fewer tools, each described in a line. OpenCode finds Ollama and LM Studio models by itself; give Ollama a context of at least 16,000 tokens (OLLAMA_CONTEXT_LENGTH=16384).": "Mažas vietinis modelis geriausiai veikia su profiliu small: mažiau įrankių, kiekvienas aprašytas viena eilute. OpenCode pats randa Ollama ir LM Studio modelius; nustatykite Ollama bent 16 000 žetonų kontekstą (OLLAMA_CONTEXT_LENGTH=16384).",
   "Connect an AI agent (Claude Code, Claude Desktop, Gemini CLI or any other MCP client) to the Lapin that is open now. The agent drives the model through the same commands as the interface: its edits show at once, and each one is one undo step.": "Prijunkite DI agentą (Claude Code, Claude Desktop, Gemini CLI ar bet kurį kitą MCP klientą) prie dabar atidaryto Lapin. Agentas valdo modelį tomis pačiomis komandomis kaip sąsaja: jo pakeitimai matomi iš karto, ir kiekvienas yra vienas anuliavimo žingsnis.",
   "It needs Node.js 22 or newer on this computer (nodejs.org), and Lapin open while the agent works.": "Šiame kompiuteryje reikia Node.js 22 ar naujesnio (nodejs.org) ir atidaryto Lapin, kol agentas dirba.",
   "Use scripts/lapin-mcp.mjs from the source folder instead.": "Vietoj to naudokite scripts/lapin-mcp.mjs iš išeitinio kodo aplanko.",

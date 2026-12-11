@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../app/store';
-import { checkNode, claudeCodeCommand, cleanPath, mcpServersJson, type NodeCheck } from '../app/mcpConnect';
+import { checkNode, claudeCodeCommand, cleanPath, mcpServersJson, openCodeCommand, type NodeCheck } from '../app/mcpConnect';
 import { useDialogFocus, useEscapeClose } from './dialogFocus';
 import { openLink } from './support';
 
@@ -81,6 +81,9 @@ export function ConnectAgentDialog({ onClose }: { onClose: () => void }) {
             <h4>Claude Desktop, Gemini CLI and other clients with an mcpServers setting</h4>
             <p className="muted small">Add this to the client's settings file (Claude Desktop: claude_desktop_config.json; Gemini CLI: settings.json), then restart the client.</p>
             <Snippet text={mcpServersJson(path)} />
+            <h4>OpenCode and local models (Ollama, LM Studio)</h4>
+            <p className="muted small">A small local model works best with the small profile: fewer tools, each described in a line. OpenCode finds Ollama and LM Studio models by itself; give Ollama a context of at least 16,000 tokens (OLLAMA_CONTEXT_LENGTH=16384).</p>
+            <Snippet text={openCodeCommand(path)} />
           </>}
           <div className="row">
             <button type="button" className="link" onClick={() => openLink('guide')}>User guide: Connect an AI agent</button>

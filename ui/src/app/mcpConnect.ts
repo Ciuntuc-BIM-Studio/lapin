@@ -24,6 +24,13 @@ export function quotePath(path: string): string {
 /** Claude Code: `claude mcp add lapin -- node "<path>"`. */
 export const claudeCodeCommand = (path: string): string => `claude mcp add lapin -- node ${quotePath(path)}`;
 
+/**
+ * OpenCode, and with it a local model (Ollama, LM Studio): `opencode mcp add lapin -- node "<path>" --profile small`. The command
+ * (not a JSON file) because OpenCode's settings file has changed its shape between versions; the CLI writes the current one.
+ * `--profile small` is the bridge's profile for small models (docs/plan-mcp-small-models.md).
+ */
+export const openCodeCommand = (path: string): string => `opencode mcp add lapin -- node ${quotePath(path)} --profile small`;
+
 /** The `mcpServers` setting for Claude Desktop (claude_desktop_config.json), Gemini CLI (settings.json) and the clients that read the same shape; backslashes are escaped by JSON. */
 export const mcpServersJson = (path: string): string =>
   JSON.stringify({ mcpServers: { lapin: { command: 'node', args: [cleanPath(path)] } } }, null, 2);

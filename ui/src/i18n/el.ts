@@ -15726,6 +15726,8 @@ export const EL: Record<string, string> = {
   // Help → Connect an AI agent (the MCP bridge of the installed app)
   "Connect an AI agent…": "Σύνδεση πράκτορα AI…",
   "Connect an AI agent": "Σύνδεση πράκτορα AI",
+  "OpenCode and local models (Ollama, LM Studio)": "OpenCode και τοπικά μοντέλα (Ollama, LM Studio)",
+  "A small local model works best with the small profile: fewer tools, each described in a line. OpenCode finds Ollama and LM Studio models by itself; give Ollama a context of at least 16,000 tokens (OLLAMA_CONTEXT_LENGTH=16384).": "Ένα μικρό τοπικό μοντέλο λειτουργεί καλύτερα με το προφίλ small: λιγότερα εργαλεία, καθένα περιγραφόμενο σε μία γραμμή. Το OpenCode βρίσκει μόνο του τα μοντέλα του Ollama και του LM Studio· δώστε στο Ollama context τουλάχιστον 16.000 tokens (OLLAMA_CONTEXT_LENGTH=16384).",
   "Connect an AI agent (Claude Code, Claude Desktop, Gemini CLI or any other MCP client) to the Lapin that is open now. The agent drives the model through the same commands as the interface: its edits show at once, and each one is one undo step.": "Συνδέστε έναν πράκτορα AI (Claude Code, Claude Desktop, Gemini CLI ή οποιονδήποτε άλλο πελάτη MCP) με το Lapin που είναι ανοιχτό τώρα. Ο πράκτορας χειρίζεται το μοντέλο με τις ίδιες εντολές με τη διεπαφή: οι αλλαγές του φαίνονται αμέσως και καθεμία είναι ένα βήμα αναίρεσης.",
   "It needs Node.js 22 or newer on this computer (nodejs.org), and Lapin open while the agent works.": "Χρειάζεται Node.js 22 ή νεότερο σε αυτόν τον υπολογιστή (nodejs.org) και ανοιχτό Lapin όσο εργάζεται ο πράκτορας.",
   "Use scripts/lapin-mcp.mjs from the source folder instead.": "Χρησιμοποιήστε αντί γι’ αυτό το scripts/lapin-mcp.mjs από τον φάκελο του πηγαίου κώδικα.",

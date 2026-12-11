@@ -1,7 +1,7 @@
 ---
 title: Conectează un agent AI
 order: 129
-summary: Lasă un agent AI (Claude Code, Claude Desktop, Gemini CLI sau orice client MCP) să lucreze în Lapin-ul pe care îl ai deschis: ? → Conectează un agent AI îți dă comenzile de copiat; modificările lui apar imediat și fiecare este un singur pas de anulare.
+summary: Lasă un agent AI (Claude Code, Claude Desktop, Gemini CLI, OpenCode cu un model local sau orice client MCP) să lucreze în Lapin-ul pe care îl ai deschis: ? → Conectează un agent AI îți dă comenzile de copiat; modificările lui apar imediat și fiecare este un singur pas de anulare.
 ---
 
 Un agent AI poate conduce Lapin-ul pe care îl ai deschis, prin aceleași comenzi ca interfața. Citește modelul, adaugă și schimbă elemente, cere cantități și desene, scrie documente și salvează. Ce face apare imediat în fereastră, iar **fiecare modificare a lui este un singur pas de anulare**: Ctrl+Z o desface ca pe orice ai făcut tu.
@@ -37,9 +37,26 @@ Legătura folosește Model Context Protocol (MCP), felul standard în care clien
    ```
 
    Claude Desktop citește `claude_desktop_config.json` (Settings → Developer → Edit Config îl deschide); Gemini CLI citește `settings.json` din folderul `.gemini`. Dacă fișierul are deja `mcpServers`, adaugă `lapin` lângă celelalte.
-6. Orice alt client care pornește un server MCP pe stdio primește aceleași două părți: comanda `node` și calea scriptului ca argument.
+6. **OpenCode și un model local** (Ollama, LM Studio): copiază comanda pentru OpenCode și rulează-o într-un terminal. Adaugă același script cu **profilul mic**, făcut pentru modele care rulează pe calculatorul tău (vezi *Un model local* mai jos):
 
-Apoi întreabă agentul despre modelul tău, de exemplu „listează pereții de la parter”. Primul lucru pe care îl face este să cheme `lapin_info`, care îi spune produsul, modulele lui și fiecare comandă cu argumentele ei.
+   ```sh
+   opencode mcp add lapin -- node "<calea arătată în fereastră>" --profile small
+   ```
+7. Orice alt client care pornește un server MCP pe stdio primește aceleași două părți: comanda `node` și calea scriptului ca argument.
+
+Apoi întreabă agentul despre modelul tău, de exemplu „listează pereții de la parter”. Un model mare începe cu `lapin_info`, care îi spune produsul, modulele lui și fiecare comandă cu argumentele ei; unul mic caută (`lapin_find`) și citește prezentarea proiectului (`lapin_overview`), care încape în mult mai puțin loc.
+
+## Un model local (Ollama, LM Studio, OpenCode)
+
+Un agent nu trebuie să fie în cloud. OpenCode rulează pe calculatorul tău și găsește singur modelele din **Ollama** și **LM Studio**, deci cu unul dintre ele pornit, un model de 14–32 de miliarde de parametri poate lucra în Lapin-ul tău fără ca ceva să iasă din calculator. Încearcă modele care cheamă bine uneltele, cum e Qwen3-Coder; sub vreo 7 miliarde apelurile devin nesigure.
+
+Un model mic are puțin loc de citit, de aceea podul are un **profil mic** (`--profile small`, sau `LAPIN_MCP_PROFILE=small` în mediul scriptului):
+
+- 26 de unelte, fiecare descrisă într-o linie, în loc de toată lista de comenzi: modelul *caută* ce-i trebuie (`lapin_find`, `lapin_describe`), citește proiectul în câteva rânduri (`lapin_overview`, `lapin_elements`, `lapin_pick`) și ia fiecare număr de la motor (`lapin_aggregate`), niciodată din propriile adunări.
+- O unealtă proprie pentru modificările obișnuite: pereți, uși, ferestre, planșee, stâlpi, grinzi, camere, niveluri, redenumire, ștergere, mutare, copiere pe niveluri și tipul de perete. Restul trece prin `lapin_execute`, cu comanda găsită prin căutare.
+- Un apel eșuat spune ce a fost greșit și ce există („Nu există nivelul G1. Nivelurile existente: Parter …”), ca modelul să poată încerca din nou corect.
+
+Dă-i lui Ollama un context de **cel puțin 16.000 de tokeni** (pornește-l cu `OLLAMA_CONTEXT_LENGTH=16384`); cu valoarea lui implicită, scurtă, modelul uită începutul conversației. Un model mic mai ghicește uneori: uită-te la ce a făcut și anulează ce nu vrei.
 
 ## Conectare din folderul sursă
 
@@ -55,6 +72,9 @@ Scriptul aplicației este o copie a acestuia, făcută când se construiește ap
 
 | Unealta | Ce face |
 |---|---|
+| `lapin_find`, `lapin_describe`, `lapin_related` | Caută comenzile după ce vrei să faci, apoi citește una: argumentele ei, un exemplu și ce comenzi fac ce-i trebuie. |
+| `lapin_overview`, `lapin_elements`, `lapin_aggregate` | Proiectul în câteva rânduri (niveluri cu id-uri, elemente pe clase, tipuri); o pagină de elemente alese după clasă, nivel, tip sau condiții; numărători, sume și medii calculate de motor. |
+| `lapin_neighbors`, `lapin_path`, `lapin_pick` | Cu ce e legat un element, cum sunt legate două elemente și elemente găsite din cuvinte („ușa de la etajul întâi”). |
 | `lapin_info` | Produsul, modulele lui, fiecare comandă cu argumentele pe care le citește, interogările și clasele cu câmpurile lor. Agentul o cheamă prima. |
 | `lapin_model` | Elementele (id, clasă, nume, nivel, atribute), eventual doar unele clase. |
 | `lapin_execute` | O comandă, de exemplu `architecture.addWall`. Lungimile sunt în metri. |

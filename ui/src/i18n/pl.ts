@@ -9637,6 +9637,8 @@ export const PL: Record<string, string> = {
   // Help → Connect an AI agent (the MCP bridge of the installed app)
   "Connect an AI agent…": "Połącz agenta AI…",
   "Connect an AI agent": "Połącz agenta AI",
+  "OpenCode and local models (Ollama, LM Studio)": "OpenCode i modele lokalne (Ollama, LM Studio)",
+  "A small local model works best with the small profile: fewer tools, each described in a line. OpenCode finds Ollama and LM Studio models by itself; give Ollama a context of at least 16,000 tokens (OLLAMA_CONTEXT_LENGTH=16384).": "Mały model lokalny działa najlepiej z profilem small: mniej narzędzi, każde opisane w jednym wierszu. OpenCode sam znajduje modele Ollama i LM Studio; ustaw w Ollama kontekst co najmniej 16 000 tokenów (OLLAMA_CONTEXT_LENGTH=16384).",
   "Connect an AI agent (Claude Code, Claude Desktop, Gemini CLI or any other MCP client) to the Lapin that is open now. The agent drives the model through the same commands as the interface: its edits show at once, and each one is one undo step.": "Połącz agenta AI (Claude Code, Claude Desktop, Gemini CLI lub innego klienta MCP) z otwartym teraz Lapinem. Agent steruje modelem tymi samymi poleceniami co interfejs: jego zmiany widać od razu, a każda jest jednym krokiem cofania.",
   "It needs Node.js 22 or newer on this computer (nodejs.org), and Lapin open while the agent works.": "Potrzebny jest Node.js 22 lub nowszy na tym komputerze (nodejs.org) oraz otwarty Lapin, gdy agent pracuje.",
   "Use scripts/lapin-mcp.mjs from the source folder instead.": "Użyj zamiast tego scripts/lapin-mcp.mjs z folderu ze źródłami.",

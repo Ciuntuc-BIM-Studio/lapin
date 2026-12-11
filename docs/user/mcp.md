@@ -1,7 +1,7 @@
 ---
 title: Connect an AI agent
 order: 129
-summary: Let an AI agent (Claude Code, Claude Desktop, Gemini CLI or any MCP client) work in the Lapin you have open: ? → Connect an AI agent gives the commands to copy; its edits show at once and are one undo step each.
+summary: Let an AI agent (Claude Code, Claude Desktop, Gemini CLI, OpenCode with a local model, or any MCP client) work in the Lapin you have open: ? → Connect an AI agent gives the commands to copy; its edits show at once and are one undo step each.
 ---
 
 An AI agent can drive the Lapin you have open, through the same commands as the interface. It reads the model, adds and changes elements, asks for quantities and drawings, writes documents and saves. What it does shows in the window at once, and **each of its edits is one undo step**, so Ctrl+Z takes it back like anything you did yourself.
@@ -37,9 +37,26 @@ The connection uses the Model Context Protocol (MCP), the standard way AI client
    ```
 
    Claude Desktop reads `claude_desktop_config.json` (its Settings → Developer → Edit Config opens it); Gemini CLI reads `settings.json` in its `.gemini` folder. If the file already has `mcpServers`, add `lapin` beside the others.
-6. Any other client that starts a stdio MCP server takes the same two parts: the command `node` and the script's path as its argument.
+6. **OpenCode, and a local model** (Ollama, LM Studio): copy the OpenCode command and run it in a terminal. It adds the same script with the **small profile**, made for models that run on your own computer (see *A local model* below):
 
-Then ask the agent about your model, for example "list the walls of the ground floor". The first thing it does is call `lapin_info`, which tells it the product, its modules and every command with its arguments.
+   ```sh
+   opencode mcp add lapin -- node "<the path shown in the window>" --profile small
+   ```
+7. Any other client that starts a stdio MCP server takes the same two parts: the command `node` and the script's path as its argument.
+
+Then ask the agent about your model, for example "list the walls of the ground floor". A large model starts with `lapin_info`, which tells it the product, its modules and every command with its arguments; a small one searches (`lapin_find`) and reads the project's overview (`lapin_overview`) instead, which fits in far less room.
+
+## A local model (Ollama, LM Studio, OpenCode)
+
+An agent does not have to be in the cloud. OpenCode runs on your computer and finds the models of **Ollama** and **LM Studio** by itself, so with one of them running, a model of 14 to 32 billion parameters can work in your Lapin and nothing leaves the computer. Models that call tools well, such as Qwen3-Coder, are the ones to try; below about 7 billion the calls become unreliable.
+
+A small model has little room to read, so the bridge has a **small profile** (`--profile small`, or `LAPIN_MCP_PROFILE=small` in the script's environment):
+
+- 26 tools, each described in a line, in place of the whole list of commands: the model *searches* for what it needs (`lapin_find`, `lapin_describe`), reads the project in a few lines (`lapin_overview`, `lapin_elements`, `lapin_pick`) and gets every number from the engine (`lapin_aggregate`), never from its own sums.
+- A tool of its own for the common edits: walls, doors, windows, slabs, columns, beams, rooms, storeys, rename, delete, move, copy to storeys and the wall type. Everything else goes through `lapin_execute`, with the command found by search.
+- A failed call says what was wrong and what exists ("There is no storey G1. The storeys there are: Ground floor …"), so the model can try again rightly.
+
+Give Ollama a context of **at least 16,000 tokens** (start it with `OLLAMA_CONTEXT_LENGTH=16384`); with its short default the model forgets the beginning of the conversation. A small model still guesses sometimes: look at what it did and undo what you do not want.
 
 ## Connect from the source folder
 
@@ -55,6 +72,9 @@ The app's script is a copy of this one, made when the app is built, so the two a
 
 | Tool | What it does |
 |---|---|
+| `lapin_find`, `lapin_describe`, `lapin_related` | Search the commands by what you want to do, then read one: its arguments, an example, and which commands make what it needs. |
+| `lapin_overview`, `lapin_elements`, `lapin_aggregate` | The project in a few lines (storeys with ids, elements by class, types); a page of elements picked by class, storey, type or conditions; counts, sums and averages worked out by the engine. |
+| `lapin_neighbors`, `lapin_path`, `lapin_pick` | What an element is tied to, how two elements are tied, and elements found from words ("the door on the first floor"). |
 | `lapin_info` | The product, its modules, every command with the arguments it reads, the queries, and the classes with their fields. The agent calls it first. |
 | `lapin_model` | The elements (id, class, name, storey, attributes), optionally only some classes. |
 | `lapin_execute` | One command, for example `architecture.addWall`. Lengths are in metres. |

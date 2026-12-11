@@ -9630,6 +9630,8 @@ export const ZH: Record<string, string> = {
   // Help → Connect an AI agent (the MCP bridge of the installed app)
   "Connect an AI agent…": "连接 AI 智能体…",
   "Connect an AI agent": "连接 AI 智能体",
+  "OpenCode and local models (Ollama, LM Studio)": "OpenCode 与本地模型（Ollama、LM Studio）",
+  "A small local model works best with the small profile: fewer tools, each described in a line. OpenCode finds Ollama and LM Studio models by itself; give Ollama a context of at least 16,000 tokens (OLLAMA_CONTEXT_LENGTH=16384).": "小型本地模型搭配 small 配置文件效果最佳：工具更少，每个只用一行描述。OpenCode 能自动发现 Ollama 和 LM Studio 的模型；请为 Ollama 设置至少 16,000 个 token 的上下文（OLLAMA_CONTEXT_LENGTH=16384）。",
   "Connect an AI agent (Claude Code, Claude Desktop, Gemini CLI or any other MCP client) to the Lapin that is open now. The agent drives the model through the same commands as the interface: its edits show at once, and each one is one undo step.": "将 AI 智能体（Claude Code、Claude Desktop、Gemini CLI 或任何其他 MCP 客户端）连接到当前打开的 Lapin。智能体通过与界面相同的命令操作模型：它的修改会立即显示，每一次修改都是一个撤销步骤。",
   "It needs Node.js 22 or newer on this computer (nodejs.org), and Lapin open while the agent works.": "需要本机安装 Node.js 22 或更高版本（nodejs.org），并且在智能体工作期间保持 Lapin 打开。",
   "Use scripts/lapin-mcp.mjs from the source folder instead.": "请改用源代码文件夹中的 scripts/lapin-mcp.mjs。",

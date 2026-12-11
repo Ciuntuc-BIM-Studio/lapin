@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkNode, parseNodeVersion, claudeCodeCommand, cleanPath, mcpServersJson, quotePath } from './mcpConnect';
+import { checkNode, parseNodeVersion, claudeCodeCommand, openCodeCommand, cleanPath, mcpServersJson, quotePath } from './mcpConnect';
 
 const MAC = '/Applications/Lapin.app/Contents/Resources/resources/lapin-mcp.mjs';
 const SUPPORT = '/Users/me/Library/Application Support/Lapin/resources/lapin-mcp.mjs';
@@ -47,5 +47,13 @@ describe('the Node check', () => {
     expect(checkNode('v8.0.0')).toEqual({ state: 'old', version: '8.0.0' });
     expect(checkNode(null)).toEqual({ state: 'missing' });
     expect(checkNode('nonsense')).toEqual({ state: 'missing' });
+  });
+});
+
+describe('openCodeCommand', () => {
+  it('adds the bridge to OpenCode with the small profile, the path quoted', () => {
+    expect(openCodeCommand(MAC)).toBe(`opencode mcp add lapin -- node "${MAC}" --profile small`);
+    expect(openCodeCommand(WIN)).toBe(`opencode mcp add lapin -- node "${WIN}" --profile small`);
+    expect(openCodeCommand('/a/b "c"/lapin-mcp.mjs')).toBe('opencode mcp add lapin -- node "/a/b \\"c\\"/lapin-mcp.mjs" --profile small');
   });
 });
