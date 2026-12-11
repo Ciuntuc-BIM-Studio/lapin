@@ -68,6 +68,7 @@ export const LT: Record<string, string> = {
   "Nothing matches": "Niekas netinka",
   "New…": "Naujas…",
   "Pick a material…": "Pasirinkti medžiagą…",
+  "Pick a profile of the project…": "Pasirinkti projekto profilį…",
   "Save the type to set where its walls go up to.": "Įrašykite tipą, kad pasirinktumėte, iki kur kyla jo sienos.",
   "Save the type to choose how its layers finish at doors and windows.": "Įrašykite tipą, kad pasirinktumėte, kaip jo sluoksniai baigiasi prie durų ir langų.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Įrašykite tipą, kad suteiktumėte jam konstrukcijos duomenis (U vertė, Rw, atsparumas ugniai, garų izoliacija).",

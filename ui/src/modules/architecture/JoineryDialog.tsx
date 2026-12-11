@@ -36,6 +36,8 @@ import { joinerySummaries } from './joineryFrameSummary';
 import { groupsDiffering, JOINERY_TABS, PREVIEW_PARTS, type GroupContext } from './joineryFrameTabs';
 import { JoineryDataButton } from './JoineryData';
 import { withThresholdOffset, withThresholdWidth, type Threshold } from './joineryThreshold';
+import { MaterialPick } from './MaterialPick';
+import { ProfilePick } from './ProfilePick';
 import { ProfilePickerField } from '../core/profileLibraries/ProfilePickerField';
 import { GARAGE_LABELS, GARAGE_OPERATIONS, garageName, garageOf, sizeLabel, withGarageKind, type Garage, type GarageOperation } from './garageDoors';
 import { BLADE_LABELS, BLADES, bladeThickness, hasLouvres, LOUVRE_DEFAULTS, LOUVRE_LABELS, OPERATOR_LABELS, OPERATORS, withLouvre, type Louvre, type LouvreReadout } from './louvres';
@@ -303,7 +305,7 @@ const PARTS: { part: MaterialPart; label: string; door?: boolean; window?: boole
  * The parts' materials (report #76), and the button that gives every door or window of the project the same ones: all window
  * frames one dark grey metal, all glass one blue glass. One undo step (architecture.joineryMaterials).
  */
-function PartMaterials({ spec, onChange }: { spec: Spec; onChange: (m: Materials) => void }) {
+function PartMaterials({ spec, onChange, framed }: { spec: Spec; onChange: (m: Materials) => void; framed?: boolean }) {
   const mats = spec.materials ?? {};
   // Frameless glass (tester's question 7) has only its glass, its fittings and a window's boards.
   const parts = PARTS.filter((p) => (spec.kind === 'door' ? !p.window : !p.door) && (!spec.frameless || ['glass', 'hardware', 'board'].includes(p.part)) && (p.part !== 'blade' || hasLouvres(spec)));
@@ -315,8 +317,12 @@ function PartMaterials({ spec, onChange }: { spec: Spec; onChange: (m: Materials
   };
   return (
     <div className="part-materials" data-testid="joinery-materials">
-      <p className="eyebrow">Materials</p>
-      {parts.map(({ part, label }) => (
+      {!framed && <p className="eyebrow">Materials</p>}
+      {parts.map(({ part, label }) => framed ? (
+        <FrameRow key={part} label={label} testId={`joinery-material-${part}`} pickNode={<MaterialPick value={mats[part] ?? ''} onChange={(m) => onChange({ ...mats, [part]: m || null })} />}>
+          <span data-part={part}><MaterialPicker value={mats[part] ?? ''} allowEmpty placeholder={part === 'sash' ? 'as the frame' : 'its colour'} onChange={(m) => onChange({ ...mats, [part]: m || null })} /></span>
+        </FrameRow>
+      ) : (
         <label key={part} className="field-line"><span className="eyebrow">{label}</span>
           <span data-part={part}><MaterialPicker value={mats[part] ?? ''} allowEmpty placeholder={part === 'sash' ? 'as the frame' : 'its colour'} onChange={(m) => onChange({ ...mats, [part]: m || null })} /></span></label>
       ))}
@@ -1213,6 +1219,16 @@ export function JoineryDialog() {
               <button type="button" className="btn primary" disabled={Boolean(preview?.problem) || kindChanges} onClick={() => void save()}>{editing ? 'Save type' : 'Create type'}</button>
     </>
   );
+  /** Transparent hit areas over the plan or section: the preview's boxes (the engine's, with their roles) in the drawing's own frame, the topmost part under the click revealing its group. */
+  const partHits = (view: 'plan' | 'section', sx: (x: number) => number, sy: (y: number) => number, onPart: (part: string) => void) => (
+    <g data-testid={`joinery-${view}-parts`}>
+      {boxes.map((b, i) => {
+        const [h0, h1, v0, v1] = view === 'plan' ? [b.x0, b.x1, b.y0, b.y1] : [b.y0, b.y1, b.z0, b.z1];
+        const x = Math.min(sx(h0), sx(h1)), y = Math.min(sy(v0), sy(v1));
+        return <rect key={i} data-part={b.role} x={x} y={y} width={Math.abs(sx(h1) - sx(h0))} height={Math.abs(sy(v1) - sy(v0))} fill="transparent" stroke="none" style={{ cursor: 'pointer' }} onClick={() => onPart(b.role)} />;
+      })}
+    </g>
+  );
   const elevation = (onPart?: (part: string) => void) => (
               <Strokes drawing={outside ? preview?.drawings?.exterior : preview?.drawings?.elevation} w={W} h={H} flipX label={outside ? 'Elevation from outside' : 'Elevation from inside'}>
                 {(sx, sy, kk) => <>
@@ -1350,7 +1366,14 @@ export function JoineryDialog() {
               {spec.kind === 'window' && <label className="field-line"><span className="eyebrow">Sash from a library</span><ProfilePickerField testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
                 {spec.sashSection && <button type="button" data-testid="joinery-sash-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ sashSection: null })}>Plain</button>}</label>}
 </>}
-</>) },
+</>), neu: (!spec.frameless ? <>
+              <FrameRow label="Frame from a library" testId="joinery-frame-row" pickNode={<ProfilePick value={spec.frameSection?.name} onPick={(p, library) => pickMemberProfile('frame', p, library)} />}>
+                <ProfilePickerField testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
+                {spec.frameSection && <button type="button" data-testid="joinery-frame-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ frameSection: null })}>Plain</button>}</FrameRow>
+              {spec.kind === 'window' && <FrameRow label="Sash from a library" testId="joinery-sash-row" pickNode={<ProfilePick value={spec.sashSection?.name} onPick={(p, library) => pickMemberProfile('sash', p, library)} />}>
+                <ProfilePickerField testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
+                {spec.sashSection && <button type="button" data-testid="joinery-sash-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ sashSection: null })}>Plain</button>}</FrameRow>}
+</> : null) },
     { key: 'profile-system', tab: 'geometry', group: 'frame', node: (<>
 {!spec.frameless && <>
               <label className="field-line"><span className="eyebrow">Profile system</span>
@@ -1390,7 +1413,7 @@ export function JoineryDialog() {
 </>) },
     { key: 'materials', tab: 'look', group: 'materials', node: (<>
               <PartMaterials spec={spec} onChange={(materials) => set({ materials })} />
-</>) },
+</>), neu: (<PartMaterials framed spec={spec} onChange={(materials) => set({ materials })} />) },
     { key: 'frame-colour', tab: 'look', group: 'colours', node: (<>
               {!spec.materials?.frame && !spec.frameless && <label className="field-line"><span className="eyebrow">Frame</span><ColourField value={spec.colors.frame} onChange={(v) => set({ colors: { ...spec.colors, frame: v } })} /></label>}
 </>) },
@@ -1576,8 +1599,8 @@ export function JoineryDialog() {
       preview={(
         <PreviewPane id="joinery" label="Views" active={fs.view} onSelect={(view) => updateFs((s) => ({ ...s, view }))} views={[
           { id: 'elevation', label: 'Elevation', content: elevation(reveal) },
-          { id: 'plan', label: 'Plan', content: <Strokes drawing={preview?.drawings?.plan} w={320} h={200} flipX label="Plan" /> },
-          { id: 'section', label: 'Section', content: <Strokes drawing={preview?.drawings?.section} w={200} h={320} label="Section" /> },
+          { id: 'plan', label: 'Plan', content: <Strokes drawing={preview?.drawings?.plan} w={320} h={200} flipX label="Plan">{(sx, sy) => partHits('plan', sx, sy, reveal)}</Strokes> },
+          { id: 'section', label: 'Section', content: <Strokes drawing={preview?.drawings?.section} w={200} h={320} label="Section">{(sx, sy) => partHits('section', sx, sy, reveal)}</Strokes> },
           { id: '3d', label: '3D', content: three },
         ]}>
           {symbols}

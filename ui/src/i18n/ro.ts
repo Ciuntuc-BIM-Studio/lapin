@@ -58,6 +58,7 @@ export const RO: Record<string, string> = {
   "Nothing matches": "Nimic nu se potrivește",
   "New…": "Nou…",
   "Pick a material…": "Alege un material…",
+  "Pick a profile of the project…": "Alege un profil al proiectului…",
   "Save the type to set where its walls go up to.": "Salvează tipul ca să alegi unde urcă pereții lui.",
   "Save the type to choose how its layers finish at doors and windows.": "Salvează tipul ca să alegi cum se termină straturile lui la uși și ferestre.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Salvează tipul ca să-i dai date de ansamblu (valoarea U, Rw, rezistența la foc, bariera de vapori).",

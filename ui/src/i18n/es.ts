@@ -60,6 +60,7 @@ export const ES: Record<string, string> = {
   "Nothing matches": "Nada coincide",
   "New…": "Nuevo…",
   "Pick a material…": "Elegir un material…",
+  "Pick a profile of the project…": "Elegir un perfil del proyecto…",
   "Save the type to set where its walls go up to.": "Guarde el tipo para elegir hasta dónde suben sus muros.",
   "Save the type to choose how its layers finish at doors and windows.": "Guarde el tipo para elegir cómo terminan sus capas en puertas y ventanas.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Guarde el tipo para darle datos del conjunto (valor U, Rw, resistencia al fuego, control de vapor).",

@@ -60,6 +60,7 @@ export const DA: Record<string, string> = {
   "Nothing matches": "Intet passer",
   "New…": "Ny…",
   "Pick a material…": "Vælg et materiale…",
+  "Pick a profile of the project…": "Vælg en profil fra projektet…",
   "Save the type to set where its walls go up to.": "Gem typen for at vælge, hvor dens vægge går op til.",
   "Save the type to choose how its layers finish at doors and windows.": "Gem typen for at vælge, hvordan dens lag slutter ved døre og vinduer.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Gem typen for at give den opbygningsdata (U-værdi, Rw, brandmodstand, dampspærre).",

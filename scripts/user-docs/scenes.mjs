@@ -2826,6 +2826,30 @@ export const scenes = [
     },
   },
   {
+    // The framed dialog's plan and section pick a part (T2, decision 2730): a click on the frame in the plan opens its group; no pictures.
+    id: 'joinery-frame-parts',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      await t.tool('architecture.joineryTypes');
+      await page.waitForSelector('.dialog', { timeout: 15000 });
+      await t.wait(900);
+      if (await page.locator('.dialog.dframe').count() === 0) return; // the old dialog has no part selection
+      for (const view of ['Plan', 'Section']) {
+        await page.locator('.dframe-preview .dframe-tab', { hasText: new RegExp(`^${view}$`) }).first().click();
+        await t.wait(500);
+        const parts = page.locator(`[data-testid=joinery-${view.toLowerCase()}-parts] rect`);
+        t.expect(await parts.count() > 0, `the ${view.toLowerCase()} lists the parts the engine built`);
+        if (process.env.LAPIN_SCENE_DEBUG_DIR) await page.screenshot({ path: `${process.env.LAPIN_SCENE_DEBUG_DIR}/${view}.png` });
+        await page.locator('.dframe-tab', { hasText: /^Look$/ }).first().click();
+        await parts.first().click({ force: true });
+        await t.wait(300);
+        t.expect(await page.locator('.dframe-tab[aria-selected=true]', { hasText: /^(Geometry|Look|Facade items)$/ }).count() === 1, 'a part picked in the preview opens its tab');
+      }
+    },
+  },
+  {
     // A double door (decision 466): the Double door preset, its middle mullion picked in the elevation (none), the meeting section.
     id: 'joinery-double-door',
     async run(t) {

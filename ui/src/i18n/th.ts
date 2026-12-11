@@ -58,6 +58,7 @@ export const TH: Record<string, string> = {
   "Nothing matches": "ไม่มีรายการที่ตรงกัน",
   "New…": "ใหม่…",
   "Pick a material…": "เลือกวัสดุ…",
+  "Pick a profile of the project…": "เลือกโปรไฟล์ของโครงการ…",
   "Save the type to set where its walls go up to.": "บันทึกประเภทเพื่อเลือกว่าผนังขึ้นไปถึงระดับใด.",
   "Save the type to choose how its layers finish at doors and windows.": "บันทึกประเภทเพื่อเลือกว่าชั้นต่าง ๆ จบที่ประตูและหน้าต่างอย่างไร.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "บันทึกประเภทเพื่อกำหนดข้อมูลองค์ประกอบ (ค่า U, Rw, การทนไฟ, ชั้นกันไอน้ำ).",

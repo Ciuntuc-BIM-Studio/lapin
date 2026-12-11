@@ -60,6 +60,7 @@ export const ZH: Record<string, string> = {
   "Nothing matches": "没有匹配项",
   "New…": "新建…",
   "Pick a material…": "选择材料…",
+  "Pick a profile of the project…": "选择项目中的型材…",
   "Save the type to set where its walls go up to.": "保存类型后即可选择其墙体上到何处。",
   "Save the type to choose how its layers finish at doors and windows.": "保存类型后即可选择其各层在门窗处如何收头。",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "保存类型后即可为其提供构造数据（U 值、Rw、耐火等级、隔汽层）。",

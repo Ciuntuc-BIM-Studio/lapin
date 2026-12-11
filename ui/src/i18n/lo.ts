@@ -60,6 +60,7 @@ export const LO: Record<string, string> = {
   "Nothing matches": "ບໍ່ມີລາຍການທີ່ກົງກັນ",
   "New…": "ໃໝ່…",
   "Pick a material…": "ເລືອກວັດສະດຸ…",
+  "Pick a profile of the project…": "ເລືອກໂປຣໄຟລ໌ຂອງໂຄງການ…",
   "Save the type to set where its walls go up to.": "ບັນທຶກປະເພດເພື່ອເລືອກວ່າຝາຂຶ້ນໄປເຖິງລະດັບໃດ.",
   "Save the type to choose how its layers finish at doors and windows.": "ບັນທຶກປະເພດເພື່ອເລືອກວ່າຊັ້ນຕ່າງໆ ຈົບທີ່ປະຕູ ແລະ ປ່ອງຢ້ຽມແນວໃດ.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "ບັນທຶກປະເພດເພື່ອກຳນົດຂໍ້ມູນສ່ວນປະກອບ (ຄ່າ U, Rw, ການທົນໄຟ, ຊັ້ນກັນໄອນ້ຳ).",

@@ -58,6 +58,7 @@ export const SV: Record<string, string> = {
   "Nothing matches": "Inget passar",
   "New…": "Ny…",
   "Pick a material…": "Välj ett material…",
+  "Pick a profile of the project…": "Välj en profil i projektet…",
   "Save the type to set where its walls go up to.": "Spara typen för att välja hur högt dess väggar går.",
   "Save the type to choose how its layers finish at doors and windows.": "Spara typen för att välja hur dess skikt slutar vid dörrar och fönster.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Spara typen för att ge den uppbyggnadsdata (U-värde, Rw, brandklass, ångspärr).",

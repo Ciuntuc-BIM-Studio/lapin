@@ -60,6 +60,7 @@ export const UK: Record<string, string> = {
   "Nothing matches": "Нічого не підходить",
   "New…": "Новий…",
   "Pick a material…": "Вибрати матеріал…",
+  "Pick a profile of the project…": "Обрати профіль проєкту…",
   "Save the type to set where its walls go up to.": "Збережіть тип, щоб вибрати, до якої позначки піднімаються його стіни.",
   "Save the type to choose how its layers finish at doors and windows.": "Збережіть тип, щоб вибрати, як його шари закінчуються біля дверей і вікон.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Збережіть тип, щоб задати йому дані конструкції (значення U, Rw, вогнестійкість, пароізоляція).",

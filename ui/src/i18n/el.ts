@@ -58,6 +58,7 @@ export const EL: Record<string, string> = {
   "Nothing matches": "Τίποτα δεν ταιριάζει",
   "New…": "Νέο…",
   "Pick a material…": "Επιλογή υλικού…",
+  "Pick a profile of the project…": "Επιλογή προφίλ του έργου…",
   "Save the type to set where its walls go up to.": "Αποθηκεύστε τον τύπο για να επιλέξετε ως πού ανεβαίνουν οι τοίχοι του.",
   "Save the type to choose how its layers finish at doors and windows.": "Αποθηκεύστε τον τύπο για να επιλέξετε πώς τελειώνουν τα στρώματά του στις πόρτες και τα παράθυρα.",
   "Save the type to give it assembly data (U-value, Rw, fire rating, vapour control).": "Αποθηκεύστε τον τύπο για να του δώσετε δεδομένα σύνθεσης (τιμή U, Rw, πυραντίσταση, φράγμα ατμών).",
