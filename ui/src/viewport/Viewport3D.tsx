@@ -67,6 +67,7 @@ import { giActive, giBudget } from './roomLight';
 import { RoomLight } from './roomLight3d';
 import { KeyPlan } from './KeyPlan';
 import { ViewCube3D } from './ViewCube3D';
+import { ndcRect, startZoomArea, stopZoomArea, useZoomArea, zoomToArea, ZOOM_AREA_CLICK } from './zoomArea';
 import { poseOf, positionOf, useCamera, type CameraApi, type CameraPose, type Vec3 } from './camera';
 import { Grips3D } from './Grips3D';
 import { AxisDrag3D } from './AxisDrag3D';
@@ -2500,13 +2501,14 @@ export function Viewport3D() {
     // Selecting by a region (select3d.ts): with Select region on, a left drag draws it (Space: a lasso);
     // the right button turns the view, the middle one moves it.
     const buttons = () => {
-      const on = useRegion3d.getState().on;
+      const on = useRegion3d.getState().on || useZoomArea.getState().on;
       controls.mouseButtons = on
         ? { LEFT: -1 as THREE.MOUSE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }
         : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
     };
     buttons();
     const unregion = useRegion3d.subscribe(buttons);
+    const unzoomArea = useZoomArea.subscribe((z, before) => { if (z.on !== before.on) buttons(); });
     // The style changed: the controls' own buttons again, and the wheel's direction where the controls zoom.
     const styled = () => { buttons(); controls.zoomSpeed = currentNavStyle().wheel.invert ? -1 : 1; };
     styled();
@@ -2606,6 +2608,65 @@ export function Viewport3D() {
     renderer.domElement.addEventListener('pointercancel', onRegionCancel);
     renderer.domElement.addEventListener('lostpointercapture', onRegionCancel);
     window.addEventListener('keydown', onRegionKey, true);
+
+    // Zoom to area (zoomArea.ts, forum topic 391): ZOOM / ZW / View → Zoom region in 3D. A box dragged over the screen, or two clicks for its
+    // corners; the camera then goes to what is under it. Taken on the window before the controls and the click-select see the press; only the
+    // 2D rubber band moves while it is drawn, the model is asked once, on the confirming release. Esc leaves it.
+    let areaPress: { x: number; y: number } | null = null;
+    const areaDown = (e: PointerEvent) => {
+      if (!useZoomArea.getState().on || e.target !== renderer.domElement || e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      areaPress = local(e);
+      try { renderer.domElement.setPointerCapture(e.pointerId); } catch { /* the press is still followed on the window */ }
+    };
+    const areaMove = (e: PointerEvent) => {
+      const z = useZoomArea.getState();
+      if (!z.on || (!areaPress && !z.a)) return;
+      const p = local(e);
+      if (areaPress && !z.a) {
+        if (Math.hypot(p.x - areaPress.x, p.y - areaPress.y) < ZOOM_AREA_CLICK) return;
+        useZoomArea.setState({ a: areaPress, b: p });
+      } else useZoomArea.setState({ b: p });
+      e.stopPropagation();
+    };
+    const areaGo = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+      stopZoomArea();
+      const r = renderer.domElement.getBoundingClientRect();
+      const rect = ndcRect(a, b, r.width, r.height);
+      if (!rect) return;
+      ray.setFromCamera(new THREE.Vector2((rect.x0 + rect.x1) / 2, (rect.y0 + rect.y1) / 2), cam);
+      const hit = pickAt()?.point ?? null;
+      keepPose();
+      const goal = zoomToArea(
+        { position: cam.position.clone(), target: controls.target.clone(), fov: (persp.fov * Math.PI) / 180, aspect: persp.aspect, ortho: cam === orthoCam, zoom: cam === orthoCam ? orthoCam.zoom : 1 },
+        rect, hit ? { x: hit.x, y: hit.y, z: hit.z } : null,
+      );
+      flyTo(poseOf(goal.position, goal.target), true);
+    };
+    const areaUp = (e: PointerEvent) => {
+      const z = useZoomArea.getState();
+      if (!z.on || !areaPress) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const p = local(e);
+      areaPress = null;
+      // A box (dragged, or the second corner clicked) goes; the first click only sets a corner.
+      if (z.a) areaGo(z.a, p);
+      else useZoomArea.setState({ a: p, b: p });
+    };
+    const areaCancel = () => { areaPress = null; };
+    const areaKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !useZoomArea.getState().on) return;
+      e.preventDefault();
+      e.stopPropagation();
+      stopZoomArea();
+    };
+    window.addEventListener('pointerdown', areaDown, true);
+    window.addEventListener('pointermove', areaMove, true);
+    window.addEventListener('pointerup', areaUp, true);
+    window.addEventListener('pointercancel', areaCancel, true);
+    window.addEventListener('keydown', areaKey, true);
     window.addEventListener('keydown', onKey);
     return () => {
       unsunlight();
@@ -2671,6 +2732,13 @@ export function Viewport3D() {
       renderer.domElement.removeEventListener('lostpointercapture', onRegionCancel);
       window.removeEventListener('keydown', onRegionKey, true);
       unregion();
+      unzoomArea();
+      stopZoomArea();
+      window.removeEventListener('pointerdown', areaDown, true);
+      window.removeEventListener('pointermove', areaMove, true);
+      window.removeEventListener('pointerup', areaUp, true);
+      window.removeEventListener('pointercancel', areaCancel, true);
+      window.removeEventListener('keydown', areaKey, true);
       unstyle();
       renderer.domElement.removeEventListener('pointermove', onMove);
       renderer.domElement.removeEventListener('pointerleave', onLeave);
@@ -2852,6 +2920,8 @@ export function Viewport3D() {
   const expansion = useExpansion((st) => st.version);
   const regionOn = useRegion3d((st) => st.on);
   const regionDrag = useRegion3d((st) => st.drag);
+  const zoomAreaOn = useZoomArea((st) => st.on);
+  const zoomAreaBox = useZoomArea((st) => (st.a && st.b ? { a: st.a, b: st.b } : null));
   const hiding = useTemporary(temporaryOn);
   const walkStart = useWalk((st) => st.start);
   const walking = walkStart != null;
@@ -3216,6 +3286,7 @@ export function Viewport3D() {
       return true;
     },
     zoomWindow: () => undefined,
+    zoomArea: startZoomArea,
     actual: () => { keepPose(); useCamera.getState().api?.fit(true); },
     zoomBy: (f) => { const c = useCamera.getState(); if (!c.api || !(f > 0)) return; keepPose(); c.api.orbitTo({ distance: Math.max(0.05, c.distance / f) }); },
     previous: () => { const p = zoomBefore.current.pop(); if (!p) return false; useCamera.getState().api?.orbitTo(p); return true; },
@@ -3234,7 +3305,7 @@ export function Viewport3D() {
 
   return (
     <>
-      <div ref={host} className={`viewport${tool?.gesture ? ' picking' : ''}`} data-testid="view3d" />
+      <div ref={host} className={`viewport${tool?.gesture || zoomAreaOn ? ' picking' : ''}`} data-testid="view3d" />
       <PerformanceHud />
       {lightBudget.total > 0 && (
         <div className="lights-budget" data-testid="lights-budget" title="The lights drawn now: the nearest and brightest first, a few with shadows; a rendered image takes them all">
@@ -3260,6 +3331,7 @@ export function Viewport3D() {
           <Aperture size={13} /><span>Render</span>
         </button>
       )}
+      {zoomAreaBox && <svg className="region-3d"><rect className="select-box window" x={Math.min(zoomAreaBox.a.x, zoomAreaBox.b.x)} y={Math.min(zoomAreaBox.a.y, zoomAreaBox.b.y)} width={Math.abs(zoomAreaBox.b.x - zoomAreaBox.a.x)} height={Math.abs(zoomAreaBox.b.y - zoomAreaBox.a.y)} /></svg>}
       {regionDrag &&<svg className="region-3d">{<SelectRegion d={regionDrag} />}</svg>}
       {(sectionId || walkStart || box || storeysChip || layersText || regionOn || hiding || renderMode.on) && (
         <div className="view3d-modes">
@@ -3274,6 +3346,13 @@ export function Viewport3D() {
                 ? <button type="button" onClick={() => useRenderApi.getState().api?.cancel()} title="Stop the image">Stop</button>
                 : <button type="button" onClick={() => useUi.setState({ dialog: 'render' })} title="Resolution, samples, denoising, depth of field, exposure; save the image">Settings…</button>}
               <button type="button" className="mode-close" title="Back to the live view" aria-label="Back to the live view" onClick={toggleRendering}><X size={12} /></button>
+            </span>
+          )}
+          {zoomAreaOn && (
+            <span className="mode-chip zoom-area">
+              <span>Zoom to area</span>
+              <span className="mode-hint">Drag a box over what to look at, or click its two corners · Esc cancels</span>
+              <button type="button" className="mode-close" title="Zoom to area off (Esc)" aria-label="Zoom to area off" onClick={stopZoomArea}><X size={12} /></button>
             </span>
           )}
           {regionOn && (

@@ -480,6 +480,8 @@ const core: LapinModule = {
         // An imported DXF's drawing on its view's plane in 3D (decision 382), on by default; each import and link has its own switch too.
         { id: 'view.dxf3d', label: 'DXF in 3D', icon: PenLine, run: () => { toggleDxf3d(); notify(useDisplay.getState().dxf3d ? 'Imported DXF drawings are shown in 3D on their views\' planes.' : 'Imported DXF drawings are hidden in 3D.'); } },
         // Navigating in 3D (report #89, viewport/navigate3d.ts): the wheel zooms to the point under the cursor, a drag orbits round the selection; kept on this computer.
+        // Zoom to area (forum topic 391, viewport/zoomArea.ts): a box over the 3D view, the camera goes there; the same ZOOM as a plan's window.
+        { id: 'view.zoomArea', label: 'Zoom region', icon: ZoomIn, shortcut: 'ZW', run: () => void startCommand('ZOOM') },
         { id: 'view.zoomToCursor', label: 'Zoom to cursor', icon: ZoomIn, run: () => { toggleZoomToCursor(); notify(useDisplay.getState().zoomToCursor ? 'The wheel zooms to the point under the cursor.' : 'The wheel zooms to the middle of the 3D view.'); } },
         { id: 'view.orbitSelection', label: 'Orbit around selection', icon: Orbit, run: () => { toggleOrbitSelection(); notify(useDisplay.getState().orbitSelection ? 'The 3D view orbits round the selection, or the point under the cursor.' : 'The 3D view orbits round its middle.'); } },
         // A selected element pressed, held still a moment and dragged in 3D moves, snapped (docs/plan-3d-modelling.md, report #104); off, the drag orbits.

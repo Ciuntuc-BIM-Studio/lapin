@@ -36,6 +36,8 @@ export interface ZoomHost {
   fitSelection(): boolean;
   /** Two corners (view coordinates). */
   zoomWindow(a: Vec2, b: Vec2): void;
+  /** A view that draws the box on the screen itself (3D, where a plan's two model points mean nothing): waits for it. Zoom to area. */
+  zoomArea?(): void;
   /** The drawing at its paper size. */
   actual(): void;
   /** About the view's centre. */
@@ -54,7 +56,7 @@ export function useZoomHost(active: boolean, host: ZoomHost): void {
   useEffect(() => {
     if (!active) return;
     const proxy: ZoomHost = {
-      fitAll: () => ref.current.fitAll(), fitSelection: () => ref.current.fitSelection(), zoomWindow: (a, b) => ref.current.zoomWindow(a, b),
+      fitAll: () => ref.current.fitAll(), fitSelection: () => ref.current.fitSelection(), zoomWindow: (a, b) => ref.current.zoomWindow(a, b), zoomArea: ref.current.zoomArea ? () => ref.current.zoomArea?.() : undefined,
       actual: () => ref.current.actual(), zoomBy: (f) => ref.current.zoomBy(f), previous: () => ref.current.previous(),
     };
     useZoom.setState({ host: proxy });
@@ -225,7 +227,10 @@ function withHost(f: (h: ZoomHost) => void): null {
   return null;
 }
 
-function zoomWindow(): Step {
+function zoomWindow(): Step | null {
+  // In 3D the box is drawn over the screen (zoomArea.ts), the same ZOOM and ZW: the window's keywords have their own commands there (ZE, ZS, ZP).
+  const host = zoomHost();
+  if (host?.zoomArea) { host.zoomArea(); return null; }
   return {
     prompt: 'Zoom: first corner [Extents/Selection/Previous/Actual size]', want: 'point',
     keywords: {
