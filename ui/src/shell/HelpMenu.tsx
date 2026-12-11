@@ -19,6 +19,7 @@ import { isGuest } from '../engine/share';
 import { isDesktop } from '../engine/files';
 import { checkForUpdates } from '../app/updates';
 import { collectDiagnostics, diagnosticsText } from '../app/diagnostics';
+import { exportPerfLog } from '../viewport/perfExport';
 import { LANGUAGES, setLang, useLang } from '../i18n';
 import { BunnyIcon } from '../icons';
 import { modules, productInfo, replacements } from '../platform/modules';
@@ -232,6 +233,7 @@ function GraphicsInfo({ version }: { version?: string }) {
       <p className="muted small">What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.</p>
       <pre className="about-diag" data-no-i18n>{text ?? '…'}</pre>
       <button type="button" className="btn" disabled={!text} onClick={copy}><Copy size={13} /> Copy</button>
+      {' '}<button type="button" className="btn" onClick={() => void exportPerfLog(version ?? '')}>Export performance log</button>
     </>
   );
 }

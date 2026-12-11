@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The 3D view's performance status and its log (decision 2721).
+  "Performance status": "Našumo būsena", "Show the performance status in the 3D view": "Rodyti našumo būseną 3D rodinyje", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "Išsaugoma šiame kompiuteryje. Kadrai matuojami tik kol ji įjungta, todėl išjungta nieko nekainuoja. Žurnale yra grafika, rodymo nustatymai, skaičiai ir kadrų trukmės: nieko apie jus ar jūsų projektą.", "Export performance log": "Eksportuoti našumo žurnalą", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: ši žiniatinklio rodinio programa nesiūlo GPU laikmačio (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "Našumo žurnalas išsaugotas.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
   "Find a part": "Ieškoti dalies",
   "No part matches.": "Nėra tinkamos dalies.",

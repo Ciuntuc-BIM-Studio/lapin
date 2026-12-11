@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The 3D view's performance status and its log (decision 2721).
+  "Performance status": "Стан продуктивності", "Show the performance status in the 3D view": "Показувати стан продуктивності в 3D-вигляді", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "Зберігається на цьому комп’ютері. Кадри вимірюються лише поки його ввімкнено, тому коли його вимкнено, воно нічого не коштує. У журналі графіка, налаштування відображення, числа та час кадрів: нічого про вас чи ваш проєкт.", "Export performance log": "Експортувати журнал продуктивності", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: цей webview не надає таймер GPU (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "Журнал продуктивності збережено.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
   "Find a part": "Знайти елемент",
   "No part matches.": "Жоден елемент не підходить.",

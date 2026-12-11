@@ -13,6 +13,8 @@ import { displayQualityOf, type DisplayQuality } from '../../viewport/lod';
 import { setDiagram, useDiagram } from '../../viewport/diagram';
 import { SkyFields } from './SkyFields';
 import { setCameraLook, setLiveLight, setRenderProfile, useCameraLook, useLiveLight, useRenderProfile, type Bounce, type RenderProfile } from '../../viewport/render3d';
+import { exportPerfLog } from '../../viewport/perfExport';
+import { setPerfStatus, usePerfStatus } from '../../viewport/perfStats';
 import { setDynResMode, setMovingFxMode, useDynRes, useMovingFx, type DynResMode, type MovingFxMode } from '../../viewport/dynamicResolution';
 import type { SunShadows } from '../../viewport/sunCascades';
 
@@ -68,6 +70,8 @@ export function DisplayQualityDialog() {
   const variant = useDiagram((st) => st.variant);
   const moving = useDynRes((st) => st.mode);
   const effects = useMovingFx((st) => st.mode);
+  const perfOn = usePerfStatus((st) => st.on);
+  const version = useSession((st) => st.info?.engineVersion) ?? '';
   const close = () => useUi.setState({ dialog: null });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
@@ -160,6 +164,13 @@ export function DisplayQualityDialog() {
             ))}
           </div>
           <p className="muted small">Kept on this computer. A still view is always drawn with every effect: the same picture either way.</p>
+          <h4 className="eyebrow" style={{ marginTop: 12 }}>Performance status</h4>
+          <label className="quality-choice">
+            <input type="checkbox" checked={perfOn} onChange={(e) => setPerfStatus(e.target.checked)} data-testid="perf-status-toggle" />
+            <span><strong>Show the performance status in the 3D view</strong></span>
+          </label>
+          <p className="muted small">Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.</p>
+          <button type="button" className="btn small" onClick={() => void exportPerfLog(version)}>Export performance log</button>
         </div>
         <footer className="dialog-foot">
           <span className="grow" />

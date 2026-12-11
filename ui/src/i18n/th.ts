@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The 3D view's performance status and its log (decision 2721).
+  "Performance status": "สถานะประสิทธิภาพ", "Show the performance status in the 3D view": "แสดงสถานะประสิทธิภาพในมุมมอง 3D", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "เก็บไว้ในคอมพิวเตอร์เครื่องนี้ เฟรมจะถูกวัดเฉพาะตอนที่เปิดอยู่ จึงไม่เสียค่าใช้จ่ายใดๆ เมื่อปิด บันทึกประกอบด้วยกราฟิก การตั้งค่าการแสดงผล ตัวเลข และเวลาของเฟรม: ไม่มีข้อมูลของคุณหรือโครงการของคุณ.", "Export performance log": "ส่งออกบันทึกประสิทธิภาพ", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: เว็บวิวนี้ไม่มีตัวจับเวลา GPU (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "บันทึกประสิทธิภาพแล้ว.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
   "Find a part": "ค้นหาชิ้นส่วน",
   "No part matches.": "ไม่มีชิ้นส่วนที่ตรงกัน.",

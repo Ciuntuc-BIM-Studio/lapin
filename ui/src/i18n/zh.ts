@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The 3D view's performance status and its log (decision 2721).
+  "Performance status": "性能状态", "Show the performance status in the 3D view": "在 3D 视图中显示性能状态", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "保存在这台电脑上。只有开启时才会测量帧，因此关闭时不会产生任何开销。日志包含显卡、显示设置、数量和帧时间：不含任何关于您或您的项目的信息。", "Export performance log": "导出性能日志", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a：此 webview 不提供 GPU 计时器 (EXT_disjoint_timer_query_webgl2)。", "Performance log saved.": "性能日志已保存。",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
   "Find a part": "查找部件",
   "No part matches.": "没有匹配的部件。",

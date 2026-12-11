@@ -1,0 +1,53 @@
+import { useEffect, useState } from 'react';
+import { Download, X } from 'lucide-react';
+import { useSession } from '../engine/session';
+import { exportPerfLog } from './perfExport';
+import { perfSource, setPerfStatus, usePerfStatus, type PerfSnapshot } from './perfStats';
+
+const ms = (x: number | undefined | null) => (x === undefined || x === null || !Number.isFinite(x) ? '–' : x.toFixed(1));
+const n = (x: number) => (x >= 1e6 ? `${(x / 1e6).toFixed(2)} M` : x >= 1e4 ? `${(x / 1e3).toFixed(1)} k` : String(x));
+
+/**
+ * The 3D view's performance status (View → Display quality → Performance status): frames a second, the time between frames and
+ * the main thread's and the graphics chip's time to draw one, what was drawn. Reads the view's sampler twice a second; nothing
+ * runs while it is off (Viewport3D makes the sampler only while it is on).
+ */
+export function PerformanceHud() {
+  const on = usePerfStatus((s) => s.on);
+  const version = useSession((s) => s.info?.engineVersion) ?? '';
+  const [snap, setSnap] = useState<PerfSnapshot | null>(null);
+  useEffect(() => {
+    if (!on) { setSnap(null); return; }
+    const read = () => setSnap(perfSource()?.snapshot() ?? null);
+    read();
+    const t = setInterval(read, 500);
+    return () => clearInterval(t);
+  }, [on]);
+  if (!on) return null;
+  const row = (label: string, value: string, key = label) => <div key={key} className="perf-row"><span>{label}</span><b>{value}</b></div>;
+  const gpuNa = snap && !snap.gpuTimer;
+  return (
+    <div className="perf-hud" data-testid="perf-hud">
+      <div className="perf-head">
+        <span className="panel-title">Performance status</span>
+        <button type="button" className="icon" onClick={() => setPerfStatus(false)} title="Close"><X size={12} /></button>
+      </div>
+      <div className="perf-grid" data-no-i18n>
+        {row('FPS', snap?.fps ? snap.fps.toFixed(0) : '–')}
+        {row('Frame ms', `${ms(snap?.frame?.avg)} / p95 ${ms(snap?.frame?.p95)}`)}
+        {row('CPU ms', `${ms(snap?.cpu?.avg)} / p95 ${ms(snap?.cpu?.p95)}`)}
+        <div className="perf-row" title={gpuNa ? 'n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).' : undefined}>
+          <span>GPU ms</span><b>{gpuNa ? 'n/a' : `${ms(snap?.gpu?.avg)} / p95 ${ms(snap?.gpu?.p95)}`}</b>
+        </div>
+        {row('Draw calls', n(snap?.counts.calls ?? 0))}
+        {row('Triangles', n(snap?.counts.triangles ?? 0))}
+        {row('Lines', n(snap?.counts.lines ?? 0))}
+        {row('Points', n(snap?.counts.points ?? 0))}
+        {row('Geometries', n(snap?.counts.geometries ?? 0))}
+        {row('Textures', n(snap?.counts.textures ?? 0))}
+        {row('Elements', `${n(snap?.elements ?? 0)} (${n(snap?.merged ?? 0)} merged, ${n(snap?.instanced ?? 0)} inst.)`)}
+      </div>
+      <button type="button" className="btn small" onClick={() => void exportPerfLog(version)}><Download size={12} /> Export performance log</button>
+    </div>
+  );
+}

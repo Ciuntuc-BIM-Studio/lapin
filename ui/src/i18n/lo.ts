@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The 3D view's performance status and its log (decision 2721).
+  "Performance status": "ສະຖານະປະສິດທິພາບ", "Show the performance status in the 3D view": "ສະແດງສະຖານະປະສິດທິພາບໃນມຸມມອງ 3D", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "ເກັບໄວ້ໃນຄອມພິວເຕີເຄື່ອງນີ້. ເຟຣມຖືກວັດສະເພາະເວລາເປີດຢູ່, ດັ່ງນັ້ນຈຶ່ງບໍ່ເສຍຫຍັງເມື່ອປິດ. ບັນທຶກມີກາຟິກ, ການຕັ້ງຄ່າການສະແດງຜົນ, ຕົວເລກ ແລະ ເວລາຂອງເຟຣມ: ບໍ່ມີຫຍັງກ່ຽວກັບທ່ານ ຫຼື ໂຄງການຂອງທ່ານ.", "Export performance log": "ສົ່ງອອກບັນທຶກປະສິດທິພາບ", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: webview ນີ້ບໍ່ມີຕົວຈັບເວລາ GPU (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "ບັນທຶກປະສິດທິພາບແລ້ວ.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
   "Find a part": "ຊອກຫາຊິ້ນສ່ວນ",
   "No part matches.": "ບໍ່ມີຊິ້ນສ່ວນທີ່ກົງກັນ.",

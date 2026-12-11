@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The 3D view's performance status and its log (decision 2721).
+  "Performance status": "État des performances", "Show the performance status in the 3D view": "Afficher l’état des performances dans la vue 3D", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "Conservé sur cet ordinateur. Les images ne sont mesurées que lorsqu’il est activé, il ne coûte donc rien lorsqu’il est désactivé. Le journal contient la carte graphique, les réglages d’affichage, des nombres et les durées d’image : rien sur vous ni sur votre projet.", "Export performance log": "Exporter le journal de performances", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a : cette vue web ne propose pas le chronomètre GPU (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "Journal de performances enregistré.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
   "Find a part": "Chercher une pièce",
   "No part matches.": "Aucune pièce ne correspond.",

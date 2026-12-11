@@ -1,6 +1,8 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The 3D view's performance status and its log (decision 2721).
+  "Performance status": "Stare de performanță", "Show the performance status in the 3D view": "Arată starea de performanță în vederea 3D", "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "Păstrat pe acest calculator. Cadrele se măsoară doar cât e pornită, deci nu costă nimic când e oprită. Jurnalul conține placa grafică, setările de afișare, numere și timpii cadrelor: nimic despre tine sau proiectul tău.", "Export performance log": "Exportă jurnalul de performanță", "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a: acest webview nu oferă cronometrul GPU (EXT_disjoint_timer_query_webgl2).", "Performance log saved.": "Jurnalul de performanță a fost salvat.",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
   "Find a part": "Caută o piesă",
   "No part matches.": "Nicio piesă nu se potrivește.",

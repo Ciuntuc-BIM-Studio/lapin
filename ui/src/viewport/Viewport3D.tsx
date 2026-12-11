@@ -59,6 +59,9 @@ import { fixtureGlow, kelvinRgb, LightRig, useLightBudget, whiteBalanceGains, ty
 import { onVoxels, placeProbes, probeBudget, weakGpu, type Vec3 as ProbeVec3 } from './probes';
 import { cascadedSun, cascadeKey, cascadeMode, sunCascadeFit, type CascadeMode, type NestedSunShadow } from './sunCascades';
 import { setViewport3dStats, setViewportGl } from '../app/diagnostics';
+import { FrameSampler, setPerfSource, snapshotOf, usePerfStatus } from './perfStats';
+import { GpuTimer } from './perfProbe';
+import { PerformanceHud } from './PerformanceHud';
 import { glossySamples, ReflectionProbes, roomOfObject } from './probes3d';
 import { giActive, giBudget } from './roomLight';
 import { RoomLight } from './roomLight3d';
@@ -1321,6 +1324,44 @@ export function Viewport3D() {
     // Help → About and the reports: what the view merges, what it draws alone and why, a frame's time (decision 2344).
     let frameAvg = 0;
     setViewport3dStats(() => { const ms = mergedLayer.stats; return { merged: ms.merged, alone: ms.alone, why: { ...ms.why }, batches: ms.batches, instanced: ms.instanced, instBatches: ms.instBatches, copies: ms.copies, copiesFew: ms.copiesFew, frameMs: frameAvg }; });
+    // The performance status (perfStats.ts): a ring of the last frames and, where offered, a GPU timer, made only while it is on.
+    let perf: FrameSampler | null = null;
+    let perfGpu: GpuTimer | null = null;
+    let perfLast = 0;
+    let perfOrtho = false;
+    const wantPerf = () => {
+      const on = usePerfStatus.getState().on;
+      if (on && !perf) {
+        const sm = new FrameSampler();
+        perf = sm;
+        perfGpu = GpuTimer.of(renderer.getContext());
+        perfLast = 0;
+        renderer.info.autoReset = false;
+        const model = () => { const ms = mergedLayer.stats; return { elements: items.current.size, merged: ms.merged, instanced: ms.instanced }; };
+        setPerfSource({
+          sampler: sm,
+          snapshot: () => snapshotOf(sm, model(), perfGpu !== null),
+          context: () => {
+            const ms = mergedLayer.stats;
+            return {
+              canvas: `${renderer.domElement.width}x${renderer.domElement.height}`, pixelRatio: renderer.getPixelRatio(), displayQuality: qualityRef.current,
+              renderProfile: useRenderProfile.getState().profile, camera: perfOrtho ? 'orthographic' : 'perspective', shadows: Boolean(useLiveLight.getState().shadows),
+              movingResolution: useDynRes.getState().mode, movingEffects: useMovingFx.getState().mode, gpuTimer: perfGpu !== null,
+              model: { elements: items.current.size, merged: ms.merged, alone: ms.alone, batches: ms.batches, instanced: ms.instanced },
+            };
+          },
+        });
+        invalidate.current();
+      } else if (!on && perf) {
+        setPerfSource(null);
+        perfGpu?.dispose();
+        perfGpu = null;
+        perf = null;
+        renderer.info.autoReset = true;
+      }
+    };
+    const unPerf = usePerfStatus.subscribe(wantPerf);
+    wantPerf();
     const veg = new VegetationLayer();
     veg.group.visible = false;
     s.add(veg.group);
@@ -1818,7 +1859,25 @@ export function Viewport3D() {
       const tracing = useRenderMode.getState().on;
       const giWanted = !tracing && giActive(useLiveLight.getState().bounce, giBudget(useRenderProfile.getState().profile, weak), rig.last.drawn);
       const giBaking = !tracing && roomLight.step([eye.x, eye.y, eye.z], giWanted, prepareBounce);
-      if (!traceFrame()) drawScene(cam, controls.target.distanceTo(cam.position));
+      if (!traceFrame()) {
+        const sm = perf;
+        if (sm) {
+          // The performance status is on: the frame's counters from zero, the GPU's timer round the drawing, the main thread's time.
+          perfOrtho = cam === orthoCam;
+          renderer.info.reset();
+          perfGpu?.begin();
+          const r0 = performance.now();
+          try { drawScene(cam, controls.target.distanceTo(cam.position)); } finally {
+            const r1 = performance.now();
+            perfGpu?.end();
+            sm.push(perfLast ? r0 - perfLast : null, r1 - r0, null);
+            perfLast = r0;
+            if (perfGpu) for (const g of perfGpu.poll()) sm.late(g);
+            const inf = renderer.info;
+            sm.counts = { calls: inf.render.calls, triangles: inf.render.triangles, lines: inf.render.lines, points: inf.render.points, geometries: inf.memory.geometries, textures: inf.memory.textures };
+          }
+        } else drawScene(cam, controls.target.distanceTo(cam.position));
+      }
       if (host.current) {
         host.current.dataset.cloudPoints = String(clouds.drawn());
         host.current.dataset.splats = String(splats.drawn());
@@ -2657,6 +2716,9 @@ export function Viewport3D() {
       rendererRef.current = null;
       setViewportGl(null);
       setViewport3dStats(null);
+      unPerf();
+      setPerfSource(null);
+      perfGpu?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       el.removeChild(renderer.domElement);
@@ -3172,6 +3234,7 @@ export function Viewport3D() {
   return (
     <>
       <div ref={host} className={`viewport${tool?.gesture ? ' picking' : ''}`} data-testid="view3d" />
+      <PerformanceHud />
       {lightBudget.total > 0 && (
         <div className="lights-budget" data-testid="lights-budget" title="The lights drawn now: the nearest and brightest first, a few with shadows; a rendered image takes them all">
           <Lightbulb size={12} /><span>{`${lightBudget.drawn} / ${lightBudget.total} lights, ${lightBudget.shadowed} with shadows`}</span>
