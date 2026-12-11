@@ -321,13 +321,15 @@ function tools(page, url, folder, lang) {
     /** The start screen, fresh. */
     async start() {
       await page.goto(url);
-      await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 60_000 });
+      // The button itself, never "Back to New project" above it (the last scene's unsaved project, still open in this worker's engine,
+      // is offered first once the engine has said so; clicking that kept its elements in the next scene: decision 2720).
+      await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /^\s*new project\s*$/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 60_000 });
       if (theme) await t.ui({ theme });
     },
     /** A new project, on its ground floor's plan. */
     async fresh() {
       await t.start();
-      await page.getByRole('button', { name: /new project/i }).first().click();
+      await page.getByRole('button', { name: /^\s*new project\s*$/i }).first().click();
       // The last scene's unsaved project: Lapin asks in its own box (decision 1820), answered as the browser's confirm was.
       await page.waitForSelector('.plan-svg, .ask-box', { timeout: 30_000 });
       if (await page.locator('.ask-box').count() > 0) await page.locator('.ask-box .btn.primary').click();

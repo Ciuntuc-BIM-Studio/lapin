@@ -3779,6 +3779,10 @@ export const scenes = [
       t.page.removeAllListeners('dialog');
       t.page.once('dialog', (d) => void d.accept('Our truss roof'));
       await conf.locator('.joinery-actions .btn').nth(1).click();
+      // The name is asked in Lapin's own box (decision 1820): typed there, OK.
+      const ask = t.page.locator('.ask-box');
+      await ask.locator('input').first().fill('Our truss roof', { timeout: 5000 }).catch(() => {});
+      await ask.locator('.btn.primary').click({ timeout: 3000 }).catch(() => {});
       await t.wait(1000);
       for (const l of answers) t.page.on('dialog', l);
       const project = (await t.nodes()).find((n) => n.type === 'IfcProject');
@@ -4579,7 +4583,8 @@ export const scenes = [
       await mode('ellipse');
       await click(2.5, 7.5);
       await click(5.5, 7.5);
-      const [ex, ey] = await t.planPoint(2.5, 9.2);
+      // The other semi-axis below the centre (the same ellipse): above it, the drawing methods palette now starts under the HUD card (282c0c3cf).
+      const [ex, ey] = await t.planPoint(2.5, 5.8);
       await t.page.mouse.move(ex, ey, { steps: 6 });
       await t.wait(300);
       t.expect(await t.page.locator('[data-testid=outline-preview]').count() > 0, 'the ellipse is previewed as the cursor moves');
@@ -8482,6 +8487,8 @@ export const scenes = [
       await t.ui({ view: 'plan', selection: null, selected: [] });
       await t.wait(600);
       await select(t, walls[0]);
+      // The tick is on Properties' Data / Info tab (propsTabs.tsx): hidden on the others.
+      await propsTab(t, 'data');
       await t.until(async () => (await t.page.locator('[data-testid=structural]').count()) === 1, 'Properties shows the Structural tick');
       t.expect(await t.page.locator('[data-testid=structural-source]').first().innerText() === 'set on this element', 'the tick says it is set on the wall');
       await t.wait(400);
@@ -17075,6 +17082,8 @@ export const scenes = [
         await dialog.locator('[data-tab-extensions=installed]').click();
         // Uninstall (its question answered yes): the pack's items leave My furniture, nothing else does.
         await dialog.locator('[data-installed-extension="ro.ciuntucbimstudio.mobilier-living"] [data-action=extension-uninstall]').click();
+        // The question is Lapin's own box (decision 1820), answered with OK.
+        await t.page.locator('.ask-box .btn.primary').click({ timeout: 3000 }).catch(() => {});
         await dialog.locator('[data-installed-extension]').waitFor({ state: 'detached', timeout: 10_000 });
         const left = (await t.call('furnitureLibrary.list', {})).map((e) => e.id);
         t.expect(left.length === before.length && left.every((id) => before.includes(id)), 'uninstalling takes the pack\'s items out of My furniture');
