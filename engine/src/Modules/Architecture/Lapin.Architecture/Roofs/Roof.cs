@@ -27,6 +27,11 @@ public static class Roof
     public static readonly (double W, double D) WallPlate = (0.14, 0.14), RidgeBeam = (0.14, 0.20), HipRafter = (0.10, 0.20), Purlin = (0.14, 0.16);
     /// <summary>Battens and counter-battens between the rafters and the covering.</summary>
     public const double Battens = 0.04;
+    /// <summary>
+    /// Purlins on top of the rafters (forum topic 481, <c>purlinPosition: over</c>): rows this far apart up each slope
+    /// (<c>purlinSpacing</c>), the first this far up from the eave (<c>purlinOffset</c>), both along the slope.
+    /// </summary>
+    public const double PurlinSpacing = 1.0, PurlinOffset = 0.1;
 
     /// <summary>The pitch (degrees) a roof takes when it says none.</summary>
     public const double DefaultPitch = 30;
@@ -34,8 +39,8 @@ public static class Roof
     public const double Deck = 0.16;
     /// <summary>Rafter and chord sections: the old ones in cm, the Nordic ones in mm (said so).</summary>
     public static readonly string[] RafterSections = ["8x16", "10x16", "10x18", "10x20", "12x22", "45x95 mm", "45x120 mm", "45x145 mm", "45x170 mm", "45x195 mm", "45x220 mm", "45x245 mm", "70x220 mm"];
-    /// <summary>Sections for purlins, ridge beams, and wall plates (cm, or mm).</summary>
-    public static readonly string[] BeamSections = ["10x16", "10x18", "10x20", "12x22", "14x14", "14x16", "14x20", "16x24", "45x145 mm", "45x170 mm", "45x195 mm", "45x220 mm", "45x245 mm", "70x220 mm"];
+    /// <summary>Sections for purlins, ridge beams, and wall plates (cm, or mm); the small ones for purlins over the rafters (forum topic 481).</summary>
+    public static readonly string[] BeamSections = ["6x8", "8x10", "10x16", "10x18", "10x20", "12x22", "14x14", "14x16", "14x20", "16x24", "45x70 mm", "45x95 mm", "45x145 mm", "45x170 mm", "45x195 mm", "45x220 mm", "45x245 mm", "70x220 mm"];
     /// <summary>The framing systems (decision 229): rafters on purlins, couples with collar ties, prefabricated trusses, or none (a deck).</summary>
     public static readonly string[] Structures = ["rafters", "collar", "trusses", "none"];
     public static readonly string[] TimberGrades = ["C14", "C16", "C18", "C24", "C30", "GL24h", "GL28h", "GL30c"];
@@ -89,6 +94,13 @@ public static class Roof
         public (double W, double D) RidgeBeamSection => Laid(Section(Roof.Str("ridgeSection"), RidgeBeam), Roof.Bool("ridgeFlat"));
         public (double W, double D) PurlinSection => Laid(Section(Roof.Str("purlinSection"), Purlin), Roof.Bool("purlinFlat"));
         public (double W, double D) CollarSection => Laid(Section(Roof.Str("collarSection"), Rafter), Roof.Bool("collarFlat"));
+        /// <summary>
+        /// Purlins on top of the rafters, chords or couples (forum topic 481): the covering rests on them, in place of the battens;
+        /// under (the default), they carry the rafters as before.
+        /// </summary>
+        public bool PurlinsOver => Framed && Roof.Str("purlinPosition") == "over";
+        /// <summary>What lies on the rafters under the covering or the layers: the purlins over them, else nothing of the frame.</summary>
+        double OverRafters => PurlinsOver ? PurlinSection.D : 0;
         /// <summary>The planes' height over the wall line: on the plates when framed.</summary>
         public double BaseZ => PlateZ + (Framed ? WallPlateSection.D : 0);
         /// <summary>A roof without framing: its deck's thickness (decision 329), the roof's own, else 16 cm.</summary>
@@ -97,9 +109,9 @@ public static class Roof
         public IReadOnlyList<RoofLayer> Layers { get; } = LayersOf(Roof);
         public bool HasLayers => Layers.Count > 0;
         /// <summary>Where the first custom layer starts along the slope normal: above the rafters when framed, else on the base plane.</summary>
-        public double BaseLayerOffset => Framed ? Rafter.D : 0;
+        public double BaseLayerOffset => Framed ? Rafter.D + OverRafters : 0;
         /// <summary>From the planes to the covering's underside: rafters and battens, or the deck (or rafters alone when custom layers are present).</summary>
-        public double StructureDepth => HasLayers ? (Framed ? Rafter.D : Layers.Sum(l => l.Thickness)) : (Framed ? Rafter.D + Battens : DeckThickness);
+        public double StructureDepth => HasLayers ? (Framed ? Rafter.D + OverRafters : Layers.Sum(l => l.Thickness)) : (Framed ? Rafter.D + (PurlinsOver ? OverRafters : Battens) : DeckThickness);
         public double Thickness => HasLayers ? BaseLayerOffset + Layers.Sum(l => l.Thickness) : StructureDepth + Covering.Thickness;
     }
 

@@ -984,9 +984,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("collarFlat", "Collar ties laid flat", "bool", ShowIf: FramedAs("collar")),
             new("rafterTail", "Rafter tails", "choice", Choices: Roofs.RoofParts.TailTypes, ShowIf: Framed),
             new("rafterSeat", "Rafter seat on the wall plate", "choice", Choices: ["birdsmouth", "none"], ShowIf: Framed),
-            new("purlins", "Purlins per slope", "number", Min: 0, Max: 3, ShowIf: Framed),
-            new("purlinSection", "Purlin section", "choice", Choices: Roof.BeamSections, ShowIf: FramedAs("rafters")),
-            new("purlinFlat", "Purlins laid flat", "bool", ShowIf: FramedAs("rafters")),
+            // Purlins under the rafters (rafters on purlins, as before) or over them, across the rafters', the couples' or the
+            // trusses' tops at a spacing up the slope, the covering on them (forum topic 481).
+            new("purlinPosition", "Purlin position", "choice", Choices: ["under", "over"], ShowIf: Framed),
+            new("purlins", "Purlins per slope", "number", Min: 0, Max: 3, ShowIf: PurlinsUnder),
+            new("purlinSpacing", "Purlin spacing (along the slope)", "length", Min: 0.2, Max: 10, ShowIf: PurlinsOver),
+            new("purlinOffset", "First purlin up from the eave", "length", Min: 0, Max: 10, ShowIf: PurlinsOver),
+            new("purlinSection", "Purlin section", "choice", Choices: Roof.BeamSections, ShowIf: [.. PurlinsUnder, .. PurlinsOver]),
+            new("purlinFlat", "Purlins laid flat", "bool", ShowIf: [.. PurlinsUnder, .. PurlinsOver]),
             new("ridgeSection", "Ridge beam section", "choice", Choices: Roof.BeamSections, ShowIf: FramedAs("rafters")),
             new("ridgeFlat", "Ridge beam laid flat", "bool", ShowIf: FramedAs("rafters")),
             new("plateSection", "Wall plate section", "choice", Choices: Roof.BeamSections, ShowIf: Framed),
@@ -1921,6 +1926,12 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> Framed = FramedAs();
     static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> Unframed =
         [new Dictionary<string, string[]> { ["shape"] = ["flat", "barrel"] }, new Dictionary<string, string[]> { ["structure"] = ["none"] }];
+
+    /// <summary>Purlins under the rafters (rafters on purlins only), or over any framing (forum topic 481).</summary>
+    static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> PurlinsUnder =
+        [new Dictionary<string, string[]> { ["shape"] = ["!flat", "!barrel"], ["structure"] = ["!none", "!collar", "!trusses"], ["purlinPosition"] = ["!over"] }];
+    static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> PurlinsOver =
+        [new Dictionary<string, string[]> { ["shape"] = ["!flat", "!barrel"], ["structure"] = ["!none"], ["purlinPosition"] = ["over"] }];
 
     static IReadOnlyList<IReadOnlyDictionary<string, string[]>> FramedAs(params string[] structures) =>
         [new Dictionary<string, string[]> { ["shape"] = ["!flat", "!barrel"], ["structure"] = structures.Length == 0 ? ["!none"] : structures }];

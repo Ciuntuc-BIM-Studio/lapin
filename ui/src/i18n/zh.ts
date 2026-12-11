@@ -11498,6 +11498,8 @@ export const ZH: Record<string, string> = {
   "Levels…": "楼层…", "Levels… (names, heights and plan ranges of every level in one table)": "楼层…（所有楼层的名称、高度和视图范围集中在一张表中）", "Enter moves down · each edit is one undo step": "回车下移 · 每次修改都是一个撤销步骤", "Base level plus height: worked out, not stored": "基准标高加高度：计算得出，不保存", "What is seen above the cut plane, up to here": "剪切平面以上、直到此处所见的内容", "Where the plan cuts, above the level": "平面图剪切的位置，高于楼层", "Below the cut plane, down to here, is drawn": "剪切平面以下、直到此处，会绘制", "Below Bottom, down to here, is drawn faint": "底部以下、直到此处，淡色绘制", "same name": "名称相同", "Another level has this name; the project allows it": "另一个楼层使用此名称；项目允许这样", "Top, Bottom and View depth are offsets from the level the View range dialog sets them on (a column's tooltip names it). A level without a plan of its own shows the default and gets its plan when a range is first set. Moving the base keeps the top where it is, as in Properties; change Height to move the top.": "顶部、底部和视图深度是相对于“视图范围”对话框所设楼层的偏移（列的提示会注明）。没有自己平面图的楼层显示默认值，在首次设置范围时获得平面图。移动基准时顶部保持不变，与“属性”中一致；更改高度可移动顶部。",
   // Element name and Type name in the tag's Shows (in-app report #287)
   "Element name": "元素名称", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "元素的字段、其自身或其类型的参数、标准属性（已填写与否均可：填写后标记随之更新）。元素名称: 此元素的名称; 类型名称: 其类型的名称",
+  // Purlins over the rafters (forum topic 481)
+  "Purlin position": "檩条位置", "over": "在上", "Purlin spacing (along the slope)": "檩条间距（沿坡）", "First purlin up from the eave": "自檐口起第一根檩条",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

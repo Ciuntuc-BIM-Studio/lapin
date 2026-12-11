@@ -64,6 +64,10 @@ type Tab = (typeof TABS)[number][0];
 /** A flat roof, a vault or one without a structure: a deck under its covering. */
 const unframed = (v: (k: string) => unknown) => ['flat', 'barrel'].includes(String(v('shape'))) || v('structure') === 'none';
 
+/** Purlins there are: under the rafters (rafters on purlins, at least one a slope), or over any framing (forum topic 481). */
+const purlinsShown = (v: (k: string) => unknown) => v('structure') !== 'none'
+  && (v('purlinPosition') === 'over' || ((v('structure') ?? 'rafters') === 'rafters' && Number(v('purlins') ?? 1) > 0));
+
 /** Which fields each tab shows, and when (a mansard's upper pitch only on a mansard…). */
 const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]> = {
   shape: [['shape'], ['pitch', (v) => v('shape') !== 'barrel'], ['overhang'], ['gableOverhang'], ['ridgeDirection', (v) => ['gable', 'shed', 'barrel'].includes(String(v('shape')))],
@@ -74,10 +78,14 @@ const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]>
   layers: [],
   framing: [['structure', (v) => !['flat', 'barrel'].includes(String(v('shape')))],
     ['rafterSection', (v) => !['none'].includes(String(v('structure')))], ['rafterSpacing', (v) => v('structure') !== 'none'],
-    ['purlins', (v) => (v('structure') ?? 'rafters') === 'rafters'],
+    // Purlins under the rafters (rafters on purlins), or over any framing at a spacing up the slope (forum topic 481).
+    ['purlinPosition', (v) => v('structure') !== 'none'],
+    ['purlins', (v) => (v('structure') ?? 'rafters') === 'rafters' && v('purlinPosition') !== 'over'],
+    ['purlinSpacing', (v) => v('structure') !== 'none' && v('purlinPosition') === 'over'],
+    ['purlinOffset', (v) => v('structure') !== 'none' && v('purlinPosition') === 'over'],
     // Each beam's section, and beside it whether it is laid flat (turned 90°: 145x45 instead of 45x145).
-    ['purlinSection', (v) => (v('structure') ?? 'rafters') === 'rafters' && Number(v('purlins') ?? 1) > 0],
-    ['purlinFlat', (v) => (v('structure') ?? 'rafters') === 'rafters' && Number(v('purlins') ?? 1) > 0],
+    ['purlinSection', purlinsShown],
+    ['purlinFlat', purlinsShown],
     ['ridgeSection', (v) => (v('structure') ?? 'rafters') === 'rafters'],
     ['ridgeFlat', (v) => (v('structure') ?? 'rafters') === 'rafters'],
     ['plateSection', (v) => v('structure') !== 'none'],
@@ -99,6 +107,7 @@ const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]>
 /** What the engine takes for a field the roof does not have yet (a roof made before the field was). */
 const DEFAULTS: Record<string, unknown> = { rafterTail: 'plumb', rafterSeat: 'birdsmouth', collarHeight: 0.66, timberGrade: 'C24', webSection: '45x95 mm', purlinSection: '14x16', ridgeSection: '14x20', plateSection: '14x14',
   plateFlat: false, plateOffset: 0, plateExtend: 0, plateToVerge: false, plateTop: 'horizontal', ridgeFlat: false, purlinFlat: false, collarFlat: false, ridgeDirection: 'auto', shedFlip: false, meetsRoofs: true,
+  purlinPosition: 'under', purlinSpacing: 1, purlinOffset: 0.1,
   gutterWidth: 0.125, gutterOffset: 0, gutterDrop: 0, gutterFall: 0, gutterEnds: 'True', downpipes: 'auto', downpipeDiameter: 0.1, deckMaterial: 'Reinforced concrete', deckThickness: 0.16 };
 
 const ROLE_FILL: Record<string, string> = {

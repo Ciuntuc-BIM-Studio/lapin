@@ -72,6 +72,10 @@ export const ROOF_TEMPLATE_FIELDS = [
   'fallsGrade',
   'fallsLayer',
   'fallsEdge',
+  // Purlins over the rafters (forum topic 481); a template saved before leaves them under, as they were.
+  'purlinPosition',
+  'purlinSpacing',
+  'purlinOffset',
 ] as const;
 
 /** The fields a template saved before version 2 did not keep: applying such a template leaves them as the roof has them. */

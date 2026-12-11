@@ -45,9 +45,25 @@ public static class RoofParts
             double Top(double x) => p.Z + Depth / 2 - x * TopFall;
             return [(p + o * h) with { Z = z0 }, (p - o * h) with { Z = z0 }, (p - o * h) with { Z = Top(-h) }, (p + o * h) with { Z = Top(h) }];
         }
+        /// <summary>
+        /// A member whose section stands square to a slope (a purlin over the rafters, forum topic 481): the unit its
+        /// <see cref="Depth"/> runs along (the slope's normal), its <see cref="Width"/> across it, up the slope; zero for one
+        /// standing upright.
+        /// </summary>
+        public Vec3 Up { get; init; }
+        /// <summary>A member tilted to its <see cref="Up"/>: its section's corners at a point of its centre line.</summary>
+        public IReadOnlyList<Vec3> TiltedAt(Vec3 p)
+        {
+            var dir = (B - A).Normalized();
+            var side = Vec3.Cross(dir, Up.Normalized()).Normalized();
+            var up = Vec3.Cross(side, dir);
+            Vec3 C(double sw, double sh) => p + side * (sw * Width / 2) + up * (sh * Depth / 2);
+            return [C(-1, -1), C(1, -1), C(1, 1), C(-1, 1)];
+        }
         public Solid? Body(string tag) => Profile is { } p ? Prism.Extrude(p, null, Side, tag)
             : Path is { Count: > 2 } path ? RoofCurves.PathBody(path, Width, Depth, tag)
             : Bevelled ? Prism.Extrude(SectionAt(A), null, B - A, tag)
+            : Up != default ? Prism.Extrude(TiltedAt(A), null, B - A, tag)
             : Prism.SweepBox(A, B, Width, Depth, tag);
     }
 
@@ -265,7 +281,9 @@ public static class RoofParts
         var (pw, pd) = r.PurlinSection;
         var (rgw, rgd) = r.RidgeBeamSection;
         var spacing = Math.Max(0.3, r.Roof.NumOrNull("rafterSpacing") ?? 0.8);
-        var purlins = r.Scheme == "rafters" ? Math.Clamp((int)(r.Roof.NumOrNull("purlins") ?? 1), 0, 3) : 0;
+        // Purlins under the rafters (rafters on purlins), or over them (forum topic 481): rows at a spacing up every slope.
+        var purlins = r.Scheme == "rafters" && !r.PurlinsOver ? Math.Clamp((int)(r.Roof.NumOrNull("purlins") ?? 1), 0, 3) : 0;
+        var over = r.PurlinsOver ? (Spacing: Math.Clamp(r.Roof.NumOrNull("purlinSpacing") ?? Roof.PurlinSpacing, 0.2, 10), Offset: Math.Clamp(r.Roof.NumOrNull("purlinOffset") ?? Roof.PurlinOffset, 0, 10)) : default;
         var plate = PlateSpec.Of(r);
         // On a plate bevelled to the pitch the rafters lie flat: no bird's mouth (decision 1099).
         var cut = new Cut(rw, rd, r.Roof.Str("rafterTail") ?? "plumb", r.Roof.Str("rafterSeat") != "none" && !plate.Bevel, r.BaseZ, wpw, plate.Offset);
@@ -323,6 +341,7 @@ public static class RoofParts
                     }
                 }
             }
+            if (r.PurlinsOver) PurlinsOver(f, a, holes, rd, pw, pd, over.Spacing, over.Offset, o);
             // Purlins: level, under the rafters, spread up the slope.
             var top = chain >= 0 ? chainTop[chain] : f.Plane.Points.Max(q => q.Z);
             var eaveZ = f.Z(a);
@@ -425,6 +444,33 @@ public static class RoofParts
             o.Add(Level("plate", [.. pts.Select(q => q.At(plateZ))], wpw, wpd));
         }
         return o.Where(m => m.Length > 0.05).ToList();
+    }
+
+    /// <summary>
+    /// Purlins over the rafters of a plane (forum topic 481): level rows across it, their underside on the rafters' tops, their
+    /// section square to the slope; the first <paramref name="offset"/> up the slope from its eave, then every
+    /// <paramref name="spacing"/>, and one under its top when the last falls short of it by more than a purlin's width; each from
+    /// side to side of the plane, cut by its openings. Measured along the slope.
+    /// </summary>
+    static void PurlinsOver(Frame f, Vec2 a, List<List<Vec2>> holes, double rd, double pw, double pd, double spacing, double offset, List<Member> o)
+    {
+        if (f.Tan < 1e-6) return;
+        var cos = 1 / Math.Sqrt(1 + f.Tan * f.Tan);
+        var s0 = f.Plan.Min(q => Vec2.Dot(q - a, f.N));
+        var length = (f.Plan.Max(q => Vec2.Dot(q - a, f.N)) - s0) / cos;
+        var last = length - pw / 2;
+        var rows = new List<double>();
+        for (var j = 0; offset + j * spacing <= last + 1e-9; j++) rows.Add(offset + j * spacing);
+        if (last > (rows.Count > 0 ? rows[^1] : offset - pw) + pw) rows.Add(last);
+        var lift = f.Normal * (rd + pd / 2);
+        foreach (var u in rows)
+        {
+            var p = a + f.N * (s0 + u * cos);
+            var z = f.Z(p);
+            var cuts = holes.SelectMany(h => Crossings(h, p, f.D)).ToList();
+            foreach (var (t0, t1) in Minus(Crossings(f.Plan, p, f.D), cuts))
+                o.Add(new Member("purlin", (p + f.D * t0).At(z) + lift, (p + f.D * t1).At(z) + lift, pw, pd) { Up = f.Normal });
+        }
     }
 
     /// <summary>

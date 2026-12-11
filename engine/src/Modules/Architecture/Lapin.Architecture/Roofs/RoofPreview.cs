@@ -266,6 +266,8 @@ public static class RoofPreview
             var (cx, cz) = (X(p), p.Z);
             // A plate bevelled to the pitch (decision 1099): its own section, its top in the rafters' plane.
             if (x.Bevelled) { Add(x.Role, x.SectionAt(p).Select(q => (X(q), q.Z))); continue; }
+            // A purlin over the rafters (forum topic 481): its section square to the slope.
+            if (x.Up != default) { Add(x.Role, x.TiltedAt(p).Select(q => (X(q), q.Z))); continue; }
             Add(x.Role,[(cx - x.Width / 2, cz - x.Depth / 2), (cx + x.Width / 2, cz - x.Depth / 2), (cx + x.Width / 2, cz + x.Depth / 2), (cx - x.Width / 2, cz + x.Depth / 2)]);
         }
         var xs = items.SelectMany(i => ((JsonArray)i!["pts"]!).Where((_, k) => k % 2 == 0).Select(v => (double)v!)).DefaultIfEmpty(0).ToList();
