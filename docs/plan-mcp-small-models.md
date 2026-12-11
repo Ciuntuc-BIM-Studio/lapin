@@ -75,7 +75,7 @@ Models to measure: Qwen3-Coder 30B and Qwen3 14B, GPT-OSS 20B, Gemma 12B (the as
 
 1. **S0 – the baseline. Harness and first numbers done (11.12.2026, §7a); the other models and three runs each are left.** The evaluation harness and the task set, run against today's bridge on local models. (No engine change.)
 2. **S1 – the command graph. Done (11.12.2026).** `scripts/lapin-mcp-graph.mjs` (the index made from the catalogue when the bridge connects, nothing stored), `lapin_find`, `lapin_describe`, `lapin_related`, the hint on errors, empty arguments left out, curated examples in `scripts/lapin-mcp-examples.json` (each checked against the engine; a test keeps their names real), copied into the app with the bridge. Tests: `scripts/lapin-mcp-graph.test.mjs` (in `pnpm test:catalogue`).
-3. **S2 – the model graph.** The shared tools module, `lapin_overview`, `lapin_elements`, `lapin_aggregate`, `lapin_neighbors`, `lapin_path`, `lapin_pick`; the assistant panel moves to the same code (its tests stay as they are).
+3. **S2 – the model graph. Done (11.12.2026), the code not yet shared.** `scripts/lapin-mcp-model.mjs`: `lapin_overview`, `lapin_elements`, `lapin_aggregate`, `lapin_neighbors`, `lapin_path`, `lapin_pick`, over `doc.snapshot` and `quantities.many`; the assistant's rules (class in words, storey by name, a field is a quantity, an attribute or a parameter, a measure written "900 mm", sums by code) written again in plain JavaScript because the bridge has no dependencies and `ui/src/assistant/tools.ts` is tied to the interface's model state; `scripts/lapin-mcp-model.test.mjs` has the same cases. Left: one shared pure core for both (the assistant's tests as the check), and a lighter engine query than `doc.snapshot` for a big model (the bridge reads the whole snapshot on each ask).
 4. **S3 – typed tools and the `small` profile.** `scripts/lapin-mcp-tools.json`, generated schemas, `--profile`, the instruction file.
 5. **S4 – dry run.** In the engine (the dispatcher and the protocol; `Opus`, tests first), and `dryRun` through the bridge, the Python package (`lapinbim`) and the catalogue.
 6. **S5 – guides.** OpenCode with Ollama and LM Studio in `docs/mcp.md`, `docs/user/mcp.md` and `docs/user/ro/mcp.md`, and the guide's scene; the Connect-an-AI-agent dialog gets an "OpenCode / local model" snippet using `--profile small`.
@@ -92,6 +92,15 @@ Harness: `scripts/mcp-eval/` (`node scripts/mcp-eval/run.mjs --model <ollama mod
 | S1 + empty arguments dropped, `add` as a verb, verified examples | **11 / 14** | 47 | 171k / 5k |
 
 What the old bridge did: `lapin_info` filled the context (the first call alone read ~9,800 tokens of 16,384), and the model then guessed one call or none. Still failing: *slab* (the points as objects instead of pairs), *total length* and *wall types* (sums and lists the model should not do in its head: S2's `lapin_aggregate` and `lapin_elements`). The numbers are one model and one run: S0 stays open until the same is measured on two more models (Qwen3 14B, GPT-OSS 20B, Gemma 12B) and each task three times.
+
+Three runs of each task (`--repeat 3`, 42 runs), same model and settings:
+
+| Bridge | Solved | Calls | Tokens in / out |
+|---|---|---|---|
+| S1 | 31 / 42 (74 %) | 137 | 481k / 15k |
+| S1 + S2 (the model graph) | **34 / 42 (81 %)** | 162 | 794k / 8k |
+
+S2 fixed what S1 could not: the total length (0 → 3 of 3) and the slab (0 → 3 of 3, with the engine's points read from `{x, y}` objects) and the storey (1 → 3), and the model writes less (8k tokens out against 15k). It cost 65 % more tokens read: the bridge now offers 17 tools, and their definitions are sent with every call (about 5,000 tokens a round against 3,400), which is S3's `small` profile to answer. Still open: *wall types* (0 of 3: the model asks `lapin_elements` for types instead of searching for the command, `types.list`; a fresh project has no type elements) and *move* (0 of 3 in this run: it chose `drafting.transform` over `element.transform`, and the empty `{ids: []}` reply passed as success: now the reply carries a warning). Three runs of one model is a direction, not a proof (S0 stays open for more models).
 
 ## 8. Not in this plan
 

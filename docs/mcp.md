@@ -33,6 +33,10 @@ The engine listens only on 127.0.0.1.
 | `lapin_find` | Search the commands and queries by what you want to do, in words (at most 8, each as `name(arguments) — label`). Use it instead of reading `lapin_info`'s whole list; a small model's context cannot hold that. |
 | `lapin_describe` | One command or query: its arguments with types and notes, what it returns, an example when there is one, and which commands make what its arguments name (`wallId ← architecture.addWall`). |
 | `lapin_related` | The commands that go with one: what makes what it needs, the same thing done another way, its family, the edits every element has. |
+| `lapin_overview` | The project in one short answer: storeys with their ids and element counts, elements by class, types in use, materials. |
+| `lapin_elements` | A page of elements picked by class, storey, type, name or conditions, with the fields asked for (a quantity, an attribute, a parameter). |
+| `lapin_aggregate` | Counts, sums, averages, minima and maxima worked out by the engine, grouped if asked (by storey, class, type or a field): the way to get any number. |
+| `lapin_neighbors`, `lapin_path`, `lapin_pick` | What an element is tied to; how two elements are tied; elements found from words ("the door on the first floor"). |
 | `lapin_info` | The product, its modules, every command with the arguments it reads, the queries, and the classes with their fields. Call it first. The arguments come from the command catalogue (below), so they never drift; keys read further than it looks are not listed, and the command's error names them. |
 | `lapin_model` | The entities (id, class, name, storey, attributes), optionally only some classes. |
 | `lapin_execute` | One command, for example `architecture.addWall {x1, y1, x2, y2}`. Lengths are in metres. |

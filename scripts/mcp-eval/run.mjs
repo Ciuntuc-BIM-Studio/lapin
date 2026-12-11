@@ -4,7 +4,7 @@
  * per task: solved or not, the calls it made, the tokens it read and wrote, the time and the first wrong call.
  *
  *   node scripts/mcp-eval/run.mjs --model qwen3-coder:30b [--hide lapin_find,lapin_describe,lapin_related] [--tasks door,wall]
- *        [--ctx 16384] [--max-calls 12] [--out results.json] [--host-dll …] [--ollama http://127.0.0.1:11434]
+ *        [--repeat 3] [--trace] [--ctx 16384] [--max-calls 12] [--out results.json] [--host-dll …] [--ollama http://127.0.0.1:11434]
  *
  * It starts its own engine (port 47830 by default, a fresh user folder), never the user's open Lapin. The loop is ours:
  * Ollama's /api/chat with the bridge's tools (temperature 0.1, no thinking), so a result is repeatable.
@@ -26,6 +26,7 @@ const port = Number(arg('port', 47830));
 const ctx = Number(arg('ctx', 16384));
 const maxCalls = Number(arg('max-calls', 12));
 const hide = new Set((arg('hide', '') || '').split(',').filter(Boolean));
+const repeat = Math.max(1, Number(arg('repeat', 1)));
 const only = (arg('tasks', '') || '').split(',').filter(Boolean);
 const bridge = resolve(arg('bridge', join(root, 'scripts', 'lapin-mcp.mjs')));
 // The engine: a built Lapin.Host (a checkout's, or LAPIN_HOST_DLL / --host-dll), the dev product manifest and modules.
@@ -74,7 +75,7 @@ async function runTask(task, engine, mcp, tools) {
       r.maxPrompt = Math.max(r.maxPrompt ?? 0, res.prompt_eval_count ?? 0);
       const m = res.message;
       messages.push(m);
-      if (!m.tool_calls?.length) { r.answer = m.content ?? ''; break; }
+      if (!m.tool_calls?.length) { r.answer = m.content ?? ''; if (process.argv.includes('--trace')) console.log(`   answer: ${r.answer.slice(0, 200)}`); break; }
       if (r.calls >= maxCalls) { r.note = 'out of calls'; break; }
       for (const tc of m.tool_calls) {
         r.calls++;
@@ -82,6 +83,7 @@ async function runTask(task, engine, mcp, tools) {
         let out;
         try { out = await mcp.call(name, tc.function.arguments ?? {}); } catch (err) { out = { text: String(err), isError: true }; }
         if (out.isError) { r.errors++; r.firstError ??= `${name} ${JSON.stringify(tc.function.arguments).slice(0, 160)} → ${out.text.slice(0, 160)}`; }
+        if (process.argv.includes('--trace')) console.log(`   · ${name} ${JSON.stringify(tc.function.arguments).slice(0, 200)}\n     → ${out.text.replace(/\s+/g, ' ').slice(0, 260)}`);
         messages.push({ role: 'tool', tool_name: name, content: out.text });
       }
     }
@@ -101,13 +103,19 @@ try {
   const shown = all.filter((t) => !hide.has(t.name));
   const tools = shown.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
   console.log(`model ${model}, ${shown.length} tools (${shown.map((t) => t.name).join(', ')}), ctx ${ctx}`);
-  for (const task of TASKS.filter((t) => !only.length || only.includes(t.id))) {
+  const chosen = TASKS.filter((t) => !only.length || only.includes(t.id));
+  for (const task of chosen.flatMap((t) => Array(repeat).fill(t))) {
     const r = await runTask(task, engine, mcp, tools);
     results.push(r);
     console.log(`${r.solved ? 'ok  ' : 'FAIL'} ${r.id.padEnd(14)} calls ${String(r.calls).padStart(2)}  in ${String(r.tokensIn).padStart(6)}  out ${String(r.tokensOut).padStart(5)}  ${(r.ms / 1000).toFixed(0).padStart(3)} s${r.firstError ? `   first error: ${r.firstError}` : ''}${r.note ? `   ${r.note}` : ''}`);
   }
 } finally { mcp.stop(); engine.stop(); }
 const solved = results.filter((r) => r.solved).length;
-console.log(`solved ${solved}/${results.length}; calls ${results.reduce((s, r) => s + r.calls, 0)}; tokens in ${results.reduce((s, r) => s + r.tokensIn, 0)}, out ${results.reduce((s, r) => s + r.tokensOut, 0)}`);
+if (repeat > 1) {
+  const per = new Map();
+  for (const r of results) per.set(r.id, (per.get(r.id) ?? 0) + (r.solved ? 1 : 0));
+  console.log(`per task (of ${repeat}): ${[...per].map(([id, n]) => `${id} ${n}`).join(', ')}`);
+}
+console.log(`solved ${solved}/${results.length}${repeat > 1 ? ` (${(100 * solved / results.length).toFixed(0)} %)` : ''}; calls ${results.reduce((s, r) => s + r.calls, 0)}; tokens in ${results.reduce((s, r) => s + r.tokensIn, 0)}, out ${results.reduce((s, r) => s + r.tokensOut, 0)}`);
 if (arg('out')) writeFileSync(arg('out'), JSON.stringify({ model, hidden: [...hide], ctx, results }, null, 1));
 process.exit(0);

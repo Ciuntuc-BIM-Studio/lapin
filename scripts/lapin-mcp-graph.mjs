@@ -81,7 +81,6 @@ export function find(g, query, { kind, module, limit = 8 } = {}) {
   const scored = [];
   for (const n of g.nodes) {
     if (kind && n.kind !== kind) continue;
-    if (module && n.module !== module && n.prefix !== module) continue;
     let s = 0, hit = 0;
     for (const [w, wt] of q) {
       const k = idf(g, w) * wt;
@@ -90,6 +89,8 @@ export function find(g, query, { kind, module, limit = 8 } = {}) {
       if (m) { s += k * m; if (wt === 1) hit++; }
     }
     if (!s) continue;
+    // A module asked for is a lean, not a wall: storey.create is in core, and a model that guessed architecture still finds it.
+    if (module && (n.module === module || n.prefix === module)) s *= 1.5;
     if (asked.length && hit === asked.length) s *= 1.5; // every word the agent used is there
     if (verbs.size && n.kind === 'command') {
       if (verbs.has(n.verb)) s *= 1.6; else if (!['set', 'update'].includes(n.verb) || !verbs.has('set')) s *= 0.7;

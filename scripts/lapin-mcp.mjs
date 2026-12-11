@@ -20,6 +20,7 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
+import { modelOf, overview, elements, aggregate, neighbors, path as modelPath, pick } from './lapin-mcp-model.mjs';
 import { buildGraph, find, line, signature, describeNode, related, closest } from './lapin-mcp-graph.mjs';
 
 const VERSION = '0.1.0';
@@ -256,6 +257,22 @@ async function exportJg({ path, units, storeys, kinds, allWalls, footings }) {
   return { path: file, bytes: bytes.length, report: r.report };
 }
 
+/** The open project as lookups (docs/plan-mcp-small-models.md, S2): the snapshot read now, so an answer sees the last edit. */
+const modelNow = async () => modelOf(await call('doc.snapshot'));
+/** The quantity sets of the elements asked for, by id, 2,000 at a time. */
+async function quantitiesOf(ids) {
+  const out = {};
+  for (let i = 0; i < ids.length; i += 2000) Object.assign(out, await call('quantities.many', { ids: ids.slice(i, i + 2000) }));
+  return out;
+}
+const FILTER = {
+  class: { type: 'string', description: 'IFC class, in words or plural: "IfcWall", "walls", "doors, windows"' },
+  storey: { type: 'string', description: 'Storey name (or part of it) or id' },
+  type: { type: 'string', description: 'Part of the element type name' },
+  name_contains: { type: 'string' },
+  where: { type: 'array', items: { type: 'object', properties: { field: { type: 'string' }, op: { type: 'string', description: '=, !=, >, >=, <, <=, contains, exists, missing' }, value: {} }, required: ['field', 'op'] }, description: 'Conditions on a field: a quantity (Length, Width, Height, NetVolume…), an attribute or a parameter; metres' },
+};
+
 /** The command graph (docs/plan-mcp-small-models.md): built from the catalogue on the first ask. */
 async function graphOf() {
   await argsOf();
@@ -268,14 +285,21 @@ let examples = null;
 const examplesOf = () => examples ??= (() => { try { return JSON.parse(readFileSync(join(dirname(new URL(import.meta.url).pathname), 'lapin-mcp-examples.json'), 'utf8')); } catch { return {}; } })();
 
 /** An argument a model fills in with nothing ("typeId": "", null) is one it has no value for: left out, the engine's default stands. */
-const withoutEmpty = (a) => (a && typeof a === 'object' && !Array.isArray(a) ? Object.fromEntries(Object.entries(a).filter(([, v]) => v !== '' && v !== null)) : a ?? {});
+const withoutEmpty = (a) => (a && typeof a === 'object' && !Array.isArray(a) ? Object.fromEntries(Object.entries(a).filter(([, v]) => v !== '' && v !== null).map(([k, v]) => [k, POINT_LISTS.has(k) ? pairs(v) : v])) : a ?? {});
+/** Arguments that are lists of points, which the engine reads as [x, y] pairs. */
+const POINT_LISTS = new Set(['points', 'contour', 'polygon', 'vertices']);
+/** A list of {x, y} objects, as a model often writes points, as the [x, y] pairs the engine reads; anything else as it came. */
+const pairs = (v) => (Array.isArray(v) && v.length && v.every((p) => p && typeof p === 'object' && !Array.isArray(p) && Number.isFinite(p.x) && Number.isFinite(p.y)) ? v.map((p) => (Number.isFinite(p.z) ? [p.x, p.y, p.z] : [p.x, p.y])) : v);
 
 /** What an error should carry for a model that guessed: the command's arguments, or the nearest commands when there is no such one. */
 async function hintFor(command, message) {
   try {
     const g = await graphOf();
     const n = g.byName.get(command);
-    if (n) return `${message}\nHint: ${signature(n, 40)}. lapin_describe "${command}" says what each argument is.`;
+    if (n) {
+      const ex = examplesOf()[command];
+      return `${message}\nHint: ${signature(n, 40)}.${ex ? ` A call that works: ${JSON.stringify(ex)}.` : ''} lapin_describe "${command}" says what each argument is.`;
+    }
     const near = closest(g, command);
     return `${message}\nHint: there is no command "${command}"${near.length ? `; nearest: ${near.map((x) => signature(x)).join('; ')}` : ''}. lapin_find "<what you want to do>" searches them.`;
   } catch { return message; }
@@ -316,6 +340,42 @@ const TOOLS = [
     },
   },
   {
+    name: 'lapin_overview',
+    description: 'The project in one short answer: storeys (id, name, elevation, how many elements), the elements by class, the wall, door, window… TYPES and how many elements each has, the materials. Read this first: it holds the storey ids the commands need, and the answer to "which types are there".',
+    inputSchema: { type: 'object', properties: {} },
+    run: async () => overview(await modelNow()),
+  },
+  {
+    name: 'lapin_elements',
+    description: 'A page of elements (id, class, name, storey, type) picked by class, storey, type, name or conditions, with the fields asked for (a quantity such as Length, Width, NetVolume, an attribute or a parameter). Gives the total and next_offset. For counts and sums use lapin_aggregate.',
+    inputSchema: { type: 'object', properties: { ...FILTER, fields: { type: 'array', items: { type: 'string' }, description: 'At most 8, e.g. ["Length", "Width"]' }, sort_by: { type: 'string' }, descending: { type: 'boolean' }, offset: { type: 'integer' }, limit: { type: 'integer', description: '1-50, 20 by default' } } },
+    run: async (a) => elements(await modelNow(), a, quantitiesOf),
+  },
+  {
+    name: 'lapin_aggregate',
+    description: 'Counts, sums, averages, minima and maxima worked out by the engine, never by you, over the elements a filter picks, optionally grouped (group_by: "storey", "class", "type", or a field). Use it for every number: "how many doors per storey", "total wall length".',
+    inputSchema: { type: 'object', properties: { ...FILTER, group_by: { type: 'array', items: { type: 'string' }, description: 'At most 3: storey, class, type, or a field' }, metrics: { type: 'array', items: { type: 'object', properties: { op: { type: 'string', enum: ['count', 'sum', 'avg', 'min', 'max'] }, field: { type: 'string' } }, required: ['op'] }, description: 'e.g. [{"op":"sum","field":"Length"}]; count by default' } } },
+    run: async (a) => aggregate(await modelNow(), a, quantitiesOf),
+  },
+  {
+    name: 'lapin_neighbors',
+    description: "What an element is tied to, by relation: its storey, its type, what hosts or fills it, its materials, its parts. Optionally only the relations whose class contains `relation` (e.g. \"Voids\", \"Fills\", \"Material\").",
+    inputSchema: { type: 'object', properties: { id: { type: 'string' }, relation: { type: 'string' } }, required: ['id'] },
+    run: async ({ id, relation }) => neighbors(await modelNow(), String(id ?? ''), relation),
+  },
+  {
+    name: 'lapin_path',
+    description: 'How two elements are tied: the shortest chain of relations between them (storey, host, type…), at most 6 steps.',
+    inputSchema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, required: ['from', 'to'] },
+    run: async ({ from, to }) => modelPath(await modelNow(), String(from ?? ''), String(to ?? '')),
+  },
+  {
+    name: 'lapin_pick',
+    description: 'Find elements from words: "the door on the first floor", "wall brick": matches class, name, type and storey, best 8 with the reason. Check the match before changing it.',
+    inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
+    run: async ({ text }) => pick(await modelNow(), String(text ?? '')),
+  },
+  {
     name: 'lapin_info',
     description: "What the open Lapin has: its product and modules, every command (name, the arguments it reads, label), the queries, notes on the arguments that hold more than a value (argumentNotes), what some commands and queries return (returns), and every class it builds with the fields each takes. Read this first.",
     inputSchema: { type: 'object', properties: {} },
@@ -347,7 +407,12 @@ const TOOLS = [
     description: 'Run one engine command (one undo step), e.g. command "architecture.addWall" with args {"x1":0,"y1":0,"x2":5,"y2":0} (metres). Commands and their classes come from lapin_info. Returns what the command returns (often the new id).',
     inputSchema: { type: 'object', properties: { command: { type: 'string' }, args: { type: 'object' } }, required: ['command'] },
     run: async ({ command, args }) => {
-      try { return await call('doc.execute', { command, args: withoutEmpty(args) }); }
+      try {
+        const r = await call('doc.execute', { command, args: withoutEmpty(args) });
+        // A command that took no element changed nothing; saying so keeps a model from reporting a move it did not make.
+        if (r && typeof r === 'object' && Array.isArray(r.ids) && r.ids.length === 0) return { ...r, warning: `Nothing was changed: no element matched. The ids must be of what ${command} works on (drafting.* works on drawing objects, element.* on model elements; lapin_elements finds ids).` };
+        return r;
+      }
       catch (e) { throw new Error(await hintFor(command, e instanceof Error ? e.message : String(e))); }
     },
   },

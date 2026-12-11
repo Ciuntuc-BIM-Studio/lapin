@@ -25,6 +25,7 @@ for (const [ask, want] of [
   ['create a slab', 'architecture.addSlab'],
   ['add a room', 'architecture.addRoom'],
   ['create a storey', 'storey.create'],
+  ['list the wall types', 'types.list'],
   ['add a storey', 'storey.create'],
   ['delete a door', 'element.delete'],
   ['rename a wall', 'element.rename'],
@@ -33,7 +34,8 @@ for (const [ask, want] of [
 
 test('find can be limited to queries, or a module', () => {
   assert.ok(find(g, 'quantities', { kind: 'query', limit: 8 }).every((x) => x.kind === 'query'));
-  assert.ok(find(g, 'wall', { module: 'architecture', limit: 8 }).every((x) => x.module === 'architecture'));
+  assert.equal(find(g, 'wall', { module: 'architecture', limit: 3 })[0].module, 'architecture');
+  assert.ok(top('add a storey', 3, { module: 'architecture' }).includes('storey.create')); // a wrong module guessed is not a wall
   assert.deepEqual(find(g, 'the a of'), []);
 });
 
