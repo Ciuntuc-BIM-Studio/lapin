@@ -40,6 +40,7 @@ import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, clearHeightLessThreshold,
 import { DEFAULT_KEY_FORMAT, isKeyFormat, keyFormatArg, writeKey } from './materialKeys';
 import { LANGUAGES, t as tr } from '../../i18n';
 import { ProjectFontsPanel, type KeptFontRow, type LibraryFontRow } from './ProjectFontsPanel';
+import { SheetNumberingTab } from './SheetNumberingTab';
 
 type Entry = Record<string, string | number | boolean | null | undefined> & { id: string; name: string };
 /** The fonts installed here and what becomes of each font the text styles name (engine's standards.fonts, decision 1601). */
@@ -193,6 +194,8 @@ export function StandardsDialog() {
   const [project, setProject] = useState(() => standardsTab() === 'project');
   const [lines, setLines] = useState(() => standardsTab() === 'lines');
   const [tables, setTables] = useState(() => standardsTab() === 'tables');
+  // Sheet numbering by discipline and kind of drawing (in-app report #289).
+  const [sheets, setSheets] = useState(() => standardsTab() === 'sheets');
   const [pack, setPack] = useState<PackRead | null>(null);
   const lineTypes = useLineTypes();
   const systems = useSystems();
@@ -467,17 +470,18 @@ export function StandardsDialog() {
         </header>
         <div className="dialog-body">
           <div className="tabs-inline">
-            {TABS.map((t) => <button key={t.id} type="button" className={`tab-chip${t.id === tab.id && !project && !lines && !tables ? ' on' : ''}`} onClick={() => { setTab(t); setProject(false); setLines(false); setTables(false); setPack(null); }}>{t.label}</button>)}
-            <button type="button" className={`tab-chip${lines ? ' on' : ''}`} data-field="standards-tab-lines" onClick={() => { setLines(true); setProject(false); setTables(false); setPack(null); }}>Line types</button>
+            {TABS.map((t) => <button key={t.id} type="button" className={`tab-chip${t.id === tab.id && !project && !lines && !tables && !sheets ? ' on' : ''}`} onClick={() => { setTab(t); setProject(false); setLines(false); setTables(false); setSheets(false); setPack(null); }}>{t.label}</button>)}
+            <button type="button" className={`tab-chip${lines ? ' on' : ''}`} data-field="standards-tab-lines" onClick={() => { setLines(true); setProject(false); setTables(false); setSheets(false); setPack(null); }}>Line types</button>
             {/* The drafting tables' styles of the user's own (issue #71, stage 3). */}
-            <button type="button" className={`tab-chip${tables ? ' on' : ''}`} data-field="standards-tab-tables" onClick={() => { setTables(true); setLines(false); setProject(false); setPack(null); }}>Tables</button>
-            <button type="button" className={`tab-chip${project ? ' on' : ''}`} onClick={() => { setProject(true); setLines(false); setTables(false); setPack(null); }}>Project</button>
+            <button type="button" className={`tab-chip${tables ? ' on' : ''}`} data-field="standards-tab-tables" onClick={() => { setTables(true); setLines(false); setProject(false); setSheets(false); setPack(null); }}>Tables</button>
+            <button type="button" className={`tab-chip${sheets ? ' on' : ''}`} data-field="standards-tab-sheets" onClick={() => { setSheets(true); setTables(false); setLines(false); setProject(false); setPack(null); }}>Sheet numbering</button>
+            <button type="button" className={`tab-chip${project ? ' on' : ''}`} onClick={() => { setProject(true); setLines(false); setTables(false); setSheets(false); setPack(null); }}>Project</button>
             {/* How materials draw in cuts, plans and facades: the material standards (stage 3 of the material graphics). */}
             <button type="button" className="tab-chip" data-field="standards-tab-materials" title="How materials draw in cuts, plans and facades: Lapin's, ISO, DIN, BS, your own or the store's" onClick={() => openMaterialStandards(undefined, { dialog: 'standards' })}>Materials</button>
             <span className="grow" />
             <StandardsLibraryButtons onRead={setPack} />
           </div>
-          {pack ? <StandardsImportPanel read={pack} onDone={() => setPack(null)} /> : lines ? <LineTypesTab /> : tables ? <TableStylesTab styles={book.tableStyles ?? []} /> : project ? options : tab.id === 'tag' && rows.some((r) => r.id === marker)
+          {pack ? <StandardsImportPanel read={pack} onDone={() => setPack(null)} /> : sheets ? <SheetNumberingTab /> : lines ? <LineTypesTab /> : tables ? <TableStylesTab styles={book.tableStyles ?? []} /> : project ? options : tab.id === 'tag' && rows.some((r) => r.id === marker)
             ? <MarkerEditor entry={rows.find((r) => r.id === marker) as unknown as MarkerEntry} onClose={() => setMarker(null)} />
             : tab.id === 'tag' && rows.some((r) => r.id === editing && r.shape === 'buildup')
             ? <BuildupEditor entry={rows.find((r) => r.id === editing) as unknown as BuildupEntry} onClose={() => setEditing(null)} />
@@ -560,7 +564,7 @@ export function StandardsDialog() {
           {/* The tag rules (issue #72): per class, a condition and the tag type it gives, the first that holds winning. */}
           {tab.id === 'tag' && <TagRulesEditor rules={book.tagRules ?? []} types={rows} />}
           </>}
-          {!pack && !lines && !tables && <StandardsFirmFolders onRead={setPack} />}
+          {!pack && !lines && !tables && !sheets && <StandardsFirmFolders onRead={setPack} />}
           {error && <p className="error-text" role="alert">{error}</p>}
         </div>
       </div>

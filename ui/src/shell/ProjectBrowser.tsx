@@ -13,7 +13,7 @@ import { openProfile } from '../modules/civil/profileStore';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { Box, Camera, Pencil, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListOrdered, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../app/store';
-import { execute, activeStorey, useSession } from '../engine/session';
+import { execute, activeStorey, query, useSession } from '../engine/session';
 import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
 import { ownPlanOf, storeyPlanView } from '../viewport/storeyPlan';
 import { num, storeys } from '../engine/model';
@@ -36,6 +36,8 @@ import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, u
 import { NameEdit, commitRename, useRenameReadOnly } from './NameEdit';
 import { canRenameItem } from './viewRename';
 import { LEVELS_FOLD, levelsShown } from './levelList';
+import { newSheetEntries, numberingOn, type SheetNumberingInfo } from '../modules/core/sheetNumbering';
+import { openStandards } from '../modules/core/standardsTab';
 import { readSegment, SEGMENT_HINT, SEGMENT_LABEL, SEGMENTS, segmentAfterKey, segmentShowsKind, segmentShowsSection, writeSegment, type Segment } from './browserSegments';
 
 const TAB_KEY = 'lapin.browser.tab';
@@ -349,7 +351,24 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
             )}
           </Kind>}
           {segmentShowsKind(segment, 'sheet') && <Kind id={`${id}:sheets`} icon={<FileText size={13} />} label="Sheets" list={of('sheet')}
-            plus={set && <button type="button" className="icon mini" title="New sheet" onClick={() => void execute('sheet.create', { name: 'Sheet', paper: 'A3', discipline }).then((r) => { const n = made(r); if (n) showSheet(n); })}><Plus size={14} /></button>}>
+            plus={set && <>
+              <button type="button" className="icon mini" title="New sheet" onClick={() => void execute('sheet.create', { name: 'Sheet', paper: 'A3', discipline }).then((r) => { const n = made(r); if (n) showSheet(n); })}><Plus size={14} /></button>
+              {/* With sheet numbering on (in-app report #289): a sheet of a kind, each kind with the number it would take. */}
+              {numberingOn(nodes) && <button type="button" className="icon mini" title="New sheet of a kind" data-new-sheet-kind
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  void query<SheetNumberingInfo>('sheetNumbering.get', { discipline }).then((info) => {
+                    if (!info) return;
+                    openContextMenu(r.left, r.bottom, [
+                      ...newSheetEntries(info).map((k) => ({
+                        label: k.label, hint: k.number ?? undefined, icon: <FileText size={13} />,
+                        onSelect: () => void execute('sheet.create', { name: 'Sheet', paper: 'A3', discipline, drawingType: k.id }).then((res) => { const n = made(res); if (n) showSheet(n); }),
+                      })),
+                      { label: 'Sheet numbering…', icon: <ListOrdered size={13} />, onSelect: () => openStandards('sheets') },
+                    ]);
+                  });
+                }}><ChevronDown size={12} /></button>}
+            </>}>
             {(item) => (
               <Row item={item} on={view === 'sheet' && ui.sheetId === item.id} open={() => showSheet(item.id)}>
                 <button type="button" className="icon mini" title="Duplicate the sheet (paper, title block and what is drawn on it, without its views)" onClick={() => duplicateSheet(item.id)}><Copy size={13} /></button>

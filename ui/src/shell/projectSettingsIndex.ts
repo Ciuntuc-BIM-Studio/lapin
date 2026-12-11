@@ -52,6 +52,7 @@ export const PROJECT_INDEX: ProjectEntry[] = [
   { group: 'Drafting standards', tool: null, standards: 'dim', label: 'Dimensions', keywords: 'arrows extension lines style' },
   { group: 'Drafting standards', tool: null, standards: 'axis', label: 'Grid axes', keywords: 'bubble axis styles line' },
   { group: 'Drafting standards', tool: null, standards: 'tag', label: 'Tags', keywords: 'labels markers leader build-up' },
+  { group: 'Drafting standards', tool: null, standards: 'sheets', label: 'Sheet numbering', keywords: 'sheet number discipline prefix series plan elevation section detail renumber' },
   // Lines and markers (T3 step 6): every place that sets how a line is drawn or what a marker looks like, side by side. The dialogs stay where they were.
   { group: 'Drafting standards', section: 'Lines and markers', tool: 'manage.objectStyles', keywords: 'pens line weights cut projection hidden line thickness' },
   { group: 'Drafting standards', section: 'Lines and markers', tool: null, standards: 'layer', label: 'Layers', keywords: 'drafting layers pen colour line type weight' },
