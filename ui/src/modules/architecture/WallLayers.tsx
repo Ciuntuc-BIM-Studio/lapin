@@ -20,6 +20,8 @@ import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, wallEndOf } f
 import { WallLeanFields } from './WallLeanFields';
 import { WallTaperFields } from './WallTaperFields';
 import { WallDataButton } from './JoineryData';
+import { useEngineQuery } from '../../engine/useEngineQuery';
+import { keepsReference, REFERENCE_LENGTH_TIP, referenceLengthField, type ReferenceLength } from './wallReferenceLength';
 
 /** The finished floor field's tip, one phrase for the translations. */
 export const FLOOR_TIP = 'The top of the finished floor over this wall\'s base (0 to 1 m), where a window or door sill measured from the finished floor starts. Empty: its wall type\'s, else 0.';
@@ -47,6 +49,10 @@ export function WallLayers({ node }: { node: NodeDto }) {
   const straight = !node.props.arc && Array.isArray(node.props.start) && Array.isArray(node.props.end);
   // Layers are listed from the face right of the drawn direction; a flipped wall lays them from the left one.
   const shown = usage?.negative ? [...layers].reverse() : layers;
+  // GitHub #207: its length along the reference line it keeps, as its joins leave it (asked again as the model changes: its neighbours' joins).
+  const kept = keepsReference(node);
+  const along = useEngineQuery<ReferenceLength>(kept ? 'architecture.wallReferenceLength' : null, { id: node.id }, [node.id, kept], [nodes]);
+  const alongField = referenceLengthField(node, along);
   return (
     <div className="layers">
       <label className="type-pick">
@@ -84,6 +90,14 @@ export function WallLayers({ node }: { node: NodeDto }) {
         {straight && node.editable
           ? <dd><LengthField metres={wallLength(node)} min={1e-3} testId="wall-length" onCommit={(l) => { if (l != null) void setLength(node, l); }} /></dd>
           : <dd className="num">{lengthText(wallLength(node))}</dd>}
+        {/* GitHub #207: its length along the reference line it keeps, as its joins leave it; typed, its end moves until the line is that long. */}
+        {along && alongField !== 'none' && <>
+          <dt title={REFERENCE_LENGTH_TIP}>Length along reference line</dt>
+          {alongField === 'edit'
+            ? <dd><LengthField metres={along.length} min={1e-3} testId="wall-reference-length" title={REFERENCE_LENGTH_TIP}
+                onCommit={(l) => { if (l != null) void execute('architecture.setWallReferenceLength', { id: node.id, length: l }); }} /></dd>
+            : <dd className="num" data-testid="wall-reference-length" title={REFERENCE_LENGTH_TIP}>{lengthText(along.length)}</dd>}
+        </>}
         {/* Its thickness (report #107): its type's build-up; a new one gives it the type with that thickness, made when the project has none. */}
         <dt title={THICKNESS_TIP}>Thickness</dt>
         {node.editable

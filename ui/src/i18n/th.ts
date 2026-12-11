@@ -64,6 +64,8 @@ export const TH: Record<string, string> = {
   "Back to Door type": "กลับไปที่ประเภทประตู",
   "Back to Window type": "กลับไปที่ประเภทหน้าต่าง",
   "Back to": "กลับไปที่",
+  "Length along reference line": "ความยาวตามเส้นอ้างอิง",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "ความยาวของผนังตามเส้นอ้างอิง ระหว่างปลายทั้งสองตามที่รอยต่อทิ้งไว้ (ถึงมุมที่ผิวของผนังพบกับผิวของผนังถัดไป) ส่วนผนังโค้งวัดตามส่วนโค้งอ้างอิง พิมพ์ค่าใหม่แล้วปลายผนังจะเลื่อนไปตามแนวผนัง ความยาวคือความยาวของแกน ซึ่งอยู่กลางแกนกลาง.",
   "Search line types": "ค้นหาประเภทเส้น",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous คือเส้นทึบธรรมดา: ไม่มีอะไรให้แก้ไข เลือกชนิดเส้นอื่นหรือสร้างใหม่.",
   "Save the type to set where its walls go up to.": "บันทึกประเภทเพื่อเลือกว่าผนังขึ้นไปถึงระดับใด.",

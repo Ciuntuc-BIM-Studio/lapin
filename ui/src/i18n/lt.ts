@@ -74,6 +74,8 @@ export const LT: Record<string, string> = {
   "Back to Door type": "Atgal į durų tipą",
   "Back to Window type": "Atgal į lango tipą",
   "Back to": "Atgal į",
+  "Length along reference line": "Ilgis išilgai atskaitos linijos",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Sienos ilgis išilgai jos atskaitos linijos, tarp jos galų, kaip juos palieka sujungimai (iki kampo, kur jos paviršius susitinka su kitos sienos); lenktos sienos – išilgai jos atskaitos lanko. Įveskite reikšmę, ir jos galas pasislinks išilgai jos. Ilgis yra jos ašies, šerdies vidurio.",
   "Search line types": "Ieškoti linijų tipų",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous yra paprasta ištisinė linija: nėra ką redaguoti. Pasirinkite kitą linijos tipą arba sukurkite naują.",
   "Save the type to set where its walls go up to.": "Įrašykite tipą, kad pasirinktumėte, iki kur kyla jo sienos.",

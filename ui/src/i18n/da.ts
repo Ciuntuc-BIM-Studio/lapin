@@ -66,6 +66,8 @@ export const DA: Record<string, string> = {
   "Back to Door type": "Tilbage til dørtype",
   "Back to Window type": "Tilbage til vinduestype",
   "Back to": "Tilbage til",
+  "Length along reference line": "Længde langs referencelinjen",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Vægens længde langs dens referencelinje, mellem dens ender som samlingerne efterlader dem (til hjørnet, hvor dens flade møder den næste vægs); en buet vægs langs dens referencebue. Skriv en, og dens ende flyttes langs den. Længde er dens akses, kernens midte.",
   "Search line types": "Søg linjetyper",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous er en almindelig fuld linje: der er intet at redigere. Vælg en anden linjetype, eller lav en.",
   "Save the type to set where its walls go up to.": "Gem typen for at vælge, hvor dens vægge går op til.",

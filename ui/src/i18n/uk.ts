@@ -66,6 +66,8 @@ export const UK: Record<string, string> = {
   "Back to Door type": "Назад до типу дверей",
   "Back to Window type": "Назад до типу вікна",
   "Back to": "Назад до",
+  "Length along reference line": "Довжина по опорній лінії",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Довжина стіни по її опорній лінії, між її кінцями, як їх залишають з'єднання (до кута, де її грань зустрічається з гранню наступної стіни); у криволінійної стіни — по її опорній дузі. Введіть значення, і її кінець зміститься вздовж неї. Довжина — це довжина її осі, середини ядра.",
   "Search line types": "Пошук типів ліній",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous — проста суцільна лінія: редагувати нічого. Виберіть інший тип лінії або створіть свій.",
   "Save the type to set where its walls go up to.": "Збережіть тип, щоб вибрати, до якої позначки піднімаються його стіни.",

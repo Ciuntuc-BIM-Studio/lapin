@@ -64,6 +64,8 @@ export const SV: Record<string, string> = {
   "Back to Door type": "Tillbaka till dörrtyp",
   "Back to Window type": "Tillbaka till fönstertyp",
   "Back to": "Tillbaka till",
+  "Length along reference line": "Längd längs referenslinjen",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Väggens längd längs dess referenslinje, mellan dess ändar så som anslutningarna lämnar dem (till hörnet där dess yta möter nästa väggs); för en böjd vägg längs dess referensbåge. Skriv en, så flyttas dess ände längs den. Längd är dess axels, kärnans mitt.",
   "Search line types": "Sök linjetyper",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous är en vanlig heldragen linje: det finns inget att redigera. Välj en annan linjetyp eller skapa en.",
   "Save the type to set where its walls go up to.": "Spara typen för att välja hur högt dess väggar går.",

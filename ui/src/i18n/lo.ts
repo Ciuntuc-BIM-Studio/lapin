@@ -66,6 +66,8 @@ export const LO: Record<string, string> = {
   "Back to Door type": "ກັບຄືນໄປປະເພດປະຕູ",
   "Back to Window type": "ກັບຄືນໄປປະເພດປ່ອງຢ້ຽມ",
   "Back to": "ກັບຄືນໄປ",
+  "Length along reference line": "ຄວາມຍາວຕາມເສັ້ນອ້າງອີງ",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "ຄວາມຍາວຂອງຝາຕາມເສັ້ນອ້າງອີງຂອງມັນ, ລະຫວ່າງປາຍທັງສອງຕາມທີ່ການຕໍ່ປະໄວ້ (ຮອດມຸມທີ່ໜ້າຂອງມັນພົບກັບໜ້າຂອງຝາຖັດໄປ); ຂອງຝາໂຄ້ງແມ່ນຕາມເສັ້ນໂຄ້ງອ້າງອີງຂອງມັນ. ພິມຄ່າໃໝ່ ແລ້ວປາຍຂອງມັນຈະເລື່ອນໄປຕາມມັນ. ຄວາມຍາວແມ່ນຂອງແກນ, ກາງຂອງແກນກາງ.",
   "Search line types": "ຄົ້ນຫາປະເພດເສັ້ນ",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous ແມ່ນເສັ້ນຕໍ່ເນື່ອງທຳມະດາ: ບໍ່ມີຫຍັງໃຫ້ແກ້ໄຂ. ເລືອກປະເພດເສັ້ນອື່ນ ຫຼື ສ້າງໃໝ່.",
   "Save the type to set where its walls go up to.": "ບັນທຶກປະເພດເພື່ອເລືອກວ່າຝາຂຶ້ນໄປເຖິງລະດັບໃດ.",

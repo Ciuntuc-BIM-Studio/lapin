@@ -50,9 +50,12 @@ Unde se întâlnesc doi pereți, Lapin îi îmbină singur. Straturile lor intr�
 - o arată ca linie continuă lângă axa lui punctată când e selectat, iar mânerele capetelor stau pe ea, așa că tragi peretele de linia pe care l-ai desenat;
 - o dă snap-ului **Axa peretelui** (capetele ei și linia însăși), așa că **Mută**, **Copiază**, cotele și pereții următori o pot prinde;
 - crește în jurul ei când i se schimbă **Grosimea** sau tipul: linia rămâne pe loc și peretele se îngroașă dinspre ea (un perete desenat pe fața exterioară își păstrează fața acolo unde era);
-- se întoarce în jurul ei când îl **Întorci**.
+- se întoarce în jurul ei când îl **Întorci**;
+- arată **Lungime pe linia de referință** în proprietăți, sub **Lungime**.
 
 Axa peretelui rămâne pe miez, așa că îmbinările, schimbul IFC și celelalte unelte merg ca înainte.
+
+**Lungime și Lungime pe linia de referință.** **Lungimea** unui perete e lungimea axei lui, mijlocul miezului, iar extrasele și cantitățile o folosesc pe ea. Unde peretele e îmbinat la colț în unghi (mitră), axa se oprește în punctul unde se întâlnesc axele, așa că un perete desenat de 5,000 pe fața exterioară are o Lungime mai mică: cu 225 mm de la fața exterioară la axă, 4,775. **Lungime pe linia de referință** măsoară linia pe care o păstrează peretele, între capetele lui așa cum le lasă îmbinările: la un colț în unghi până unde fața lui o întâlnește pe a peretelui următor (cei 5,000 pe care i-ai desenat), la un colț cap la cap sau în T până unde se oprește corpul peretelui, la un capăt liber tăiat oblic până la tăietură. Un perete curb se măsoară pe arcul lui de referință, mai lung în afara axei și mai scurt înăuntru. Un perete drept cu capete libere drepte are aceeași lungime pe orice linie. Scrie o lungime în câmp și capătul peretelui se mută în lungul lui până când linia are lungimea aceea; pereții îmbinați la capătul acela urmează, ca atunci când scrii **Lungime**. La un perete curb câmpul doar arată valoarea (o schimbă mânerele lui). Fiecare e un singur pas de anulare.
 
 ![Linia uneltei Wall: o distanță față de axul miezului și Ține minte linia de referință](shots/wall-reference-tool.webp)
 

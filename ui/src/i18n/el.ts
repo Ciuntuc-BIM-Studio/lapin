@@ -64,6 +64,8 @@ export const EL: Record<string, string> = {
   "Back to Door type": "Πίσω στον τύπο πόρτας",
   "Back to Window type": "Πίσω στον τύπο παραθύρου",
   "Back to": "Πίσω στο",
+  "Length along reference line": "Μήκος κατά τη γραμμή αναφοράς",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Το μήκος του τοίχου κατά τη γραμμή αναφοράς του, ανάμεσα στα άκρα του όπως τα αφήνουν οι συνδέσεις (ως τη γωνία όπου η όψη του συναντά του επόμενου τοίχου)· ενός καμπύλου τοίχου κατά το τόξο αναφοράς του. Πληκτρολογήστε ένα και το άκρο του μετακινείται κατά μήκος του. Το Μήκος είναι του άξονά του, του κέντρου του πυρήνα.",
   "Search line types": "Αναζήτηση τύπων γραμμής",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "Το continuous είναι μια απλή συνεχής γραμμή: δεν υπάρχει κάτι να επεξεργαστείτε. Επιλέξτε άλλον τύπο γραμμής ή δημιουργήστε έναν.",
   "Save the type to set where its walls go up to.": "Αποθηκεύστε τον τύπο για να επιλέξετε ως πού ανεβαίνουν οι τοίχοι του.",

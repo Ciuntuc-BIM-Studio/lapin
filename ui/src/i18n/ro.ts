@@ -64,6 +64,8 @@ export const RO: Record<string, string> = {
   "Back to Door type": "Înapoi la Tip de ușă",
   "Back to Window type": "Înapoi la Tip de fereastră",
   "Back to": "Înapoi la",
+  "Length along reference line": "Lungime pe linia de referință",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Lungimea peretelui pe linia lui de referință, între capetele lui așa cum le lasă îmbinările (până la colțul unde fața lui o întâlnește pe a peretelui următor); a unui perete curb, pe arcul lui de referință. Scrie una și capătul lui se mută în lungul lui. Lungime e a axei lui, axul miezului.",
   "Search line types": "Caută tipuri de linie",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous e o linie continuă simplă: nu are ce se edita. Alege alt tip de linie sau fă unul.",
   "Save the type to set where its walls go up to.": "Salvează tipul ca să alegi unde urcă pereții lui.",

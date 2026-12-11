@@ -50,9 +50,12 @@ Where two walls meet, Lapin joins them by itself. Their layers run into each oth
 - shows it as a solid line beside its dashed axis when selected, and its end grips sit on it, so you drag the wall by the line you drew;
 - lends it to the **Wall axis** snap (its ends and the line itself), so **Move**, **Copy**, dimensions and the next walls can pick it up;
 - grows round it when its **Thickness** or its type changes: the line stays where it is and the wall thickens away from it (a wall drawn on its exterior face keeps that face where it was);
-- turns round it when you **Flip** it.
+- turns round it when you **Flip** it;
+- shows **Length along reference line** in its properties, under **Length**.
 
 The wall's axis stays on its core, so joins, IFC exchange and the other tools work as before.
+
+**Length and Length along reference line.** A wall's **Length** is the length of its axis, the middle of its core, and schedules and quantities use it. Where the wall is mitred at a corner, its axis stops at the point where the axes meet, so a wall drawn 5.000 long on its exterior face has a shorter Length: with 225 mm from the exterior face to the axis, 4.775. **Length along reference line** measures the line the wall keeps, between its ends as its joins leave them: at a mitred corner up to where its face meets the next wall's (the 5.000 you drew), at a butt or a T corner up to where the wall's own body stops, at a free end cut at an angle up to the cut. A curved wall measures along its reference arc, which is longer outside its axis and shorter inside. A straight wall with free square ends is equally long along every line. Type a length in it and the wall's end moves along it until the line is that long; walls joined at that end follow, as when you type **Length**. On a curved wall it is read only (its grips change it). Both lengths are one step to undo.
 
 ![The Wall tool's line: an offset from the core centre, and Remember reference line](shots/wall-reference-tool.webp)
 

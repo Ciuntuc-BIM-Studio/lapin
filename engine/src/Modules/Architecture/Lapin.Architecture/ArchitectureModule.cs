@@ -371,6 +371,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             return new JsonObject { ["wallId"] = t.Other.Id, ["name"] = t.Other.Name, ["kind"] = t.Kind.ToString(), ["x"] = Math.Round(t.Point.X, 9), ["y"] = Math.Round(t.Point.Y, 9) };
         });
 
+        // A wall's length along the reference line it keeps (GitHub #207): {id} → {length, axis (its Length), kind, arc} or null
+        // when it keeps none. Asked by the Properties panel, so it follows its neighbours' joins as they change.
+        r.Query("wallReferenceLength", (q, a) =>
+        {
+            if (q.Model.Get((string?)a["id"] ?? "") is not { Class: IfcClass.Wall } wall || WallReference.LengthAlong(q.Model, q.Services.Get<IPathElements>(), wall) is not { } along) return null;
+            return new JsonObject { ["length"] = Math.Round(along.Length, 9), ["axis"] = Math.Round(along.Axis, 9), ["kind"] = along.Kind, ["arc"] = along.Arc };
+        });
+
         r.Query("joineryTaxonomy", (q, a) => JoineryTaxonomy.Catalogue());
 
         // Every door and window type's classification, for the type manager's list and its filters (decision 943).
@@ -1703,6 +1711,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 attrs.Remove(WallTops.GoneKey);
                 ctx.Replace(wall.With(attrs: attrs));
             }
+            return null;
+        });
+
+        // A wall's length along the reference line it keeps (GitHub #207): {id, length}; its end moved along its axis, its
+        // joined neighbours' ends with it, until the line is that long as its joins leave it.
+        r.Command("setWallReferenceLength", "Wall length along reference line", (ctx, a) =>
+        {
+            WallReference.SetLength(ctx, Paths(ctx), (string?)a["id"] ?? "", Json.Number(a["length"]) ?? throw new CommandException("Give the length along the reference line."));
             return null;
         });
 

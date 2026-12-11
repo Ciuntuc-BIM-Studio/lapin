@@ -268,6 +268,77 @@ public static class WallReference
         return next;
     }
 
+    /// <summary>A wall's length along its kept reference line (<see cref="LengthAlong"/>): that, its axis's (Length), its line's kind, and whether it is an arc.</summary>
+    public readonly record struct Along(double Length, double Axis, string Kind, bool Arc);
+
+    /// <summary>
+    /// How long the wall is along the reference line it keeps (GitHub #207, as a location line is measured): the line between the
+    /// wall's ends as its joins leave them, so at a mitred corner up to where its face meets the neighbour's, at a butt or a T
+    /// where its body stops, at a free end cut at an angle where the cut crosses it; a curved wall's reference arc (concentric with
+    /// its axis, so longer outside it, shorter inside). A straight wall's parallel lines between square ends are all as long as its
+    /// axis. Derived on every ask; null when the wall keeps no reference line (its axis is the line, and Length says it).
+    /// Its Length (the axis's) and its quantities keep their meaning.
+    /// </summary>
+    public static Along? LengthAlong(IModelView m, IPathElements? paths, Entity wall)
+    {
+        if (Stored(wall) is not { } r) return null;
+        var bands = Walls.Section(m, wall);
+        var y = SafeLeft(bands, r);
+        var c = PathCurve.Of(wall);
+        if (c.IsArc)
+        {
+            try { return new Along(Offset(c, y).Length, c.Length, r.Kind, true); }
+            catch (CommandException) { return null; }
+        }
+        var joined = paths != null ? Joins.EndsOf(m, wall, paths, []) : new (Vec2 Point, EndCut Cut)?[2];
+        var ends = Joins.WithOwnEnds(joined, wall, Walls.Frame(wall, m));
+        var (s, e) = (ends[0]?.Point ?? Walls.Start(wall), ends[1]?.Point ?? Walls.End(wall));
+        var (yMin, yMax) = bands.Count == 0 ? (0d, 0d) : (bands.Min(b => b.From), bands.Max(b => b.To));
+        // A join's cut runs straight across the wall, from its right face (Right) to its left (Left): where it crosses the line.
+        double At(EndCut cut) => yMax - yMin < 1e-12 ? cut.Right : cut.Right + (cut.Left - cut.Right) * (y - yMin) / (yMax - yMin);
+        var length = (e - s).Length + At(ends[0]?.Cut ?? EndCut.Square) + At(ends[1]?.Cut ?? EndCut.Square);
+        return new Along(length, c.Length, r.Kind, false);
+    }
+
+    /// <summary>
+    /// A straight wall's end moved along its axis until its reference line is <paramref name="length"/> long as its joins leave it
+    /// (<see cref="LengthAlong"/>; GitHub #207). Its joined neighbours' ends go with it, as when its Length is typed, so a corner's
+    /// angle, and the reach of its cut past the end, may change as it moves: the end is found by a few secant steps, all in the
+    /// one command (one undo step). Its openings must still fit.
+    /// </summary>
+    public static void SetLength(ICommandContext ctx, IPathElements paths, string id, double length)
+    {
+        var wall = Spatial.Require(ctx.Model, id, IfcClass.Wall);
+        if (!(length >= 1e-3) || !double.IsFinite(length)) throw new CommandException("A wall's length must be positive.");
+        if (PathCurve.Of(wall).IsArc) throw new CommandException("A curved wall's length along its reference line is changed by its grips.");
+        if (LengthAlong(ctx.Model, paths, wall) is not { } first) throw new CommandException("The wall keeps no reference line: its Length is its axis's.");
+        var start = Walls.Start(wall);
+        var dir = (Walls.End(wall) - start).Normalized();
+        double Measure() => LengthAlong(ctx.Model, paths, ctx.Model.Get(id)!)!.Value.Length - length;
+        void Put(double axis)
+        {
+            if (!(axis >= 1e-3)) throw new CommandException("The wall would have no length.");
+            Joins.MoveEnds(ctx, paths, ctx.Model.Get(id)!, start, Round(start + dir * axis), true, false, true);
+        }
+        var (a0, f0) = (first.Axis, first.Length - length);
+        if (Math.Abs(f0) < 1e-9) return;
+        var a1 = a0 - f0;
+        Put(a1);
+        var f1 = Measure();
+        for (var i = 0; i < 12 && Math.Abs(f1) > 1e-9; i++)
+        {
+            var slope = Math.Abs(a1 - a0) > 1e-12 ? (f1 - f0) / (a1 - a0) : 1;
+            if (Math.Abs(slope) < 1e-6) slope = 1;
+            (a0, f0) = (a1, f1);
+            a1 -= f1 / slope;
+            Put(a1);
+            f1 = Measure();
+        }
+        if (Math.Abs(f1) > 1e-6) throw new CommandException("The wall's reference line cannot be made that long with its joins as they are.");
+        var after = ctx.Model.Get(id)!;
+        foreach (var o in Openings.PlacedOn(ctx.Model, id)) Openings.CheckFits(ctx.Model, after, o.Along, o.Sill, o.Width, o.Height, o.Opening.Id);
+    }
+
     /// <summary>
     /// What the interface is told of a wall that keeps a reference line: the line itself (start, end, arc: its rise) and how far
     /// left of the axis it lies, so its snaps, grips and dimensions use it. Derived, never stored.

@@ -66,6 +66,8 @@ export const ZH: Record<string, string> = {
   "Back to Door type": "返回门类型",
   "Back to Window type": "返回窗类型",
   "Back to": "返回",
+  "Length along reference line": "沿参照线的长度",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "墙沿其参照线的长度，在连接处理后的两端之间（直到其墙面与相邻墙面相交的转角）；弧形墙沿其参照弧测量。输入数值后，墙端会沿墙移动。长度是其轴线（核心层中心）的长度。",
   "Search line types": "搜索线型",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous 是一条普通的实线，没有可编辑的内容。请选择其他线型，或新建一个。",
   "Save the type to set where its walls go up to.": "保存类型后即可选择其墙体上到何处。",

@@ -66,6 +66,8 @@ export const PL: Record<string, string> = {
   "Back to Door type": "Wróć do typu drzwi",
   "Back to Window type": "Wróć do typu okna",
   "Back to": "Wróć do",
+  "Length along reference line": "Długość wzdłuż linii odniesienia",
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Długość ściany wzdłuż jej linii odniesienia, między jej końcami takimi, jakie zostawiają połączenia (do narożnika, w którym jej lico spotyka lico następnej ściany); ściany łukowej wzdłuż jej łuku odniesienia. Wpisz wartość, a jej koniec przesunie się wzdłuż niej. Długość to długość jej osi, środka rdzenia.",
   "Search line types": "Szukaj typów linii",
   "continuous is a plain solid line: there is nothing to edit. Choose another line type, or make one.": "continuous to zwykła linia ciągła: nie ma czego edytować. Wybierz inny typ linii albo utwórz własny.",
   "Save the type to set where its walls go up to.": "Zapisz typ, aby wybrać, dokąd sięgają jego ściany.",
