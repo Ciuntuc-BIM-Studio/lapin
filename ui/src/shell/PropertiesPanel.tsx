@@ -43,7 +43,7 @@ import { MaterialPick } from '../modules/architecture/MaterialPick';
 import { hiddenHere, useShownHere } from '../viewport/cad/shown';
 import { ElementMarkField, hasMark, TypeMarkField } from '../modules/core/MarkField';
 import { PartBoundary } from './PartBoundary';
-import { DimensionDiagram, isAdvancedModelSection, PROPS_TABS, propsTabOf, type PropsTab } from './propsTabs';
+import { DimensionDiagram, initialPropsTab, isAdvancedModelSection, PROPS_TABS, propsTabOf, rememberPropsTab, type PropsTab } from './propsTabs';
 import { startCommand } from '../viewport/cad/session';
 import { isolateSelection } from '../viewport/temporary';
 import { selectSimilarHere } from './selectionMenu';
@@ -354,11 +354,11 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
   const selectedCount = useUi((s) => s.selected.length);
   const compact = usePrefs((p) => p.compactProps);
   const [filter, setFilter] = useState('');
-  const defaultTab: PropsTab = node.type === 'LapinView' ? 'view' : 'model';
-  const [tab, setTab] = useState<PropsTab>(defaultTab);
+  const [tab, setTabState] = useState<PropsTab>(() => initialPropsTab(node.type));
+  const setTab = (t: PropsTab) => { rememberPropsTab(node.type, t); setTabState(t); };
   const [matchedTabs, setMatchedTabs] = useState<Set<PropsTab>>(() => new Set());
   const body = useRef<HTMLElement>(null);
-  useEffect(() => { setTab(node.type === 'LapinView' ? 'view' : 'model'); }, [node.id, node.type]);
+  useEffect(() => { setTabState(initialPropsTab(node.type)); }, [node.id, node.type]);
   useFilter(body, filter, [node, nodes, tab]);
   // Track which tabs contain filter matches so non-active tabs highlight when searching (forum topic 296).
   useEffect(() => {

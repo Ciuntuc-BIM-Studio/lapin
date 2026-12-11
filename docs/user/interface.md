@@ -251,6 +251,8 @@ Click an icon on a folded panel's rail to open the panel over the view without u
 
 **Compact Properties.** In **View → Interface… → Compact Properties**, the Properties panel takes the same rows and groups as the configuration dialogs: rows 18 pixels high, groups that fold and, folded, say in one line what is inside (the first dimensions, the level and elevation), and a dot with a reset button on a value that differs from its type's, which brings the type's value back. The element's own groups and the type's (**Type parameters**) stay apart, as before, and the filter finds rows in both. It is off by default, so the panel stays as it is until you choose it.
 
+**The tab stays.** Properties keeps the tab you last used while you click from one element to the next: choose **Data / Info** on a wall and the next wall, a door or a slab opens on **Data / Info** too, so a run of elements can be checked or edited on the same kind of data without clicking the tab each time. A view has a tab of its own to remember (it opens on **2D / View** until you choose another). Lapin forgets the choice when it closes, and starts on **Model (3D)** again.
+
 | Discipline | Light themes | Graphite | Colour-blind safe (light) |
 |---|---|---|---|
 | Architecture | blue `#2a63b0` | `#6fa3e8` | blue `#0060a8` |

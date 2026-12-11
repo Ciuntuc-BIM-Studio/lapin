@@ -249,6 +249,8 @@ Apasă o pictogramă de pe bara unui panou pliat ca să-l deschizi peste vedere 
 
 **Properties compact.** În **View → Interface… → Compact Properties**, panoul Properties ia aceleași rânduri și grupuri ca dialogurile de configurare: rânduri înalte de 18 pixeli, grupuri care se pliază și, pliate, spun într-o linie ce e înăuntru (primele dimensiuni, nivelul și cota) și un punct cu buton de resetare la o valoare care diferă de a tipului, care aduce înapoi valoarea tipului. Grupurile elementului și cele ale tipului (**Type parameters**) rămân separate, ca până acum, iar filtrul găsește rânduri în amândouă. Implicit e oprit, deci panoul rămâne cum e până nu alegi.
 
+**Tab-ul rămâne.** Properties ține minte tab-ul folosit ultima dată cât treci de la un element la altul: alege **Data / Info** pe un perete și următorul perete, o ușă sau o placă se deschide tot pe **Data / Info**, așa că poți verifica sau edita același fel de date pe o serie de elemente fără să dai clic pe tab de fiecare dată. O vedere are propriul tab ținut minte (se deschide pe **2D / View** până alegi altul). Lapin uită alegerea la închidere și pornește iar pe **Model (3D)**.
+
 | Disciplină | Teme deschise | Graphite | Pentru daltonism (deschis) |
 |---|---|---|---|
 | Arhitectură | albastru `#2a63b0` | `#6fa3e8` | albastru `#0060a8` |

@@ -118,3 +118,28 @@ export function DimensionDiagram({ node }: { node: NodeDto }) {
   }
   return null;
 }
+
+/**
+ * The Properties tab last used, kept for the session (forum topic 480): clicking through several walls stays on the tab the
+ * user chose. A view (LapinView) has its own memory, since its default is 2D / View and an element's is Model (3D); until a
+ * tab is chosen the default applies.
+ */
+export type PropsTabMemory = { element?: PropsTab; view?: PropsTab };
+
+const memory: PropsTabMemory = {};
+
+export function tabFamily(nodeType: string): keyof PropsTabMemory {
+  return nodeType === 'LapinView' ? 'view' : 'element';
+}
+
+export function defaultPropsTab(nodeType: string): PropsTab {
+  return nodeType === 'LapinView' ? 'view' : 'model';
+}
+
+export function initialPropsTab(nodeType: string, mem: PropsTabMemory = memory): PropsTab {
+  return mem[tabFamily(nodeType)] ?? defaultPropsTab(nodeType);
+}
+
+export function rememberPropsTab(nodeType: string, tab: PropsTab, mem: PropsTabMemory = memory): void {
+  mem[tabFamily(nodeType)] = tab;
+}
