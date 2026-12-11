@@ -1,4 +1,4 @@
-# The MCP bridge and small local models (decision 2732)
+# The MCP bridge and small local models (decision 2743)
 
 Proposed, 11.12.2026. Asked for by the user: how to make the MCP bridge, and work with small local models (OpenCode, Ollama, LM Studio), better, and whether a graph index like CodeGraph can help. Nothing here is built.
 
