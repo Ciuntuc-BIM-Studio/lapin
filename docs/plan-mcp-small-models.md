@@ -1,0 +1,94 @@
+# The MCP bridge and small local models (decision 2732)
+
+Proposed, 11.12.2026. Asked for by the user: how to make the MCP bridge, and work with small local models (OpenCode, Ollama, LM Studio), better, and whether a graph index like CodeGraph can help. Nothing here is built.
+
+## 1. The problem
+
+`scripts/lapin-mcp.mjs` gives an agent a handful of generic tools (`lapin_info`, `lapin_model`, `lapin_execute`, `lapin_query`, `lapin_quantities`, and a few more; `docs/mcp.md`). That suits a large model with a big context. A model of 7–32B parameters running locally has 8–32k tokens of context and picks arguments less reliably:
+
+- `lapin_info` returns every command with its arguments. The catalogue (`engine/src/Platform/Lapin.Protocol/catalogue.json`) holds **1,155 commands and 475 queries**, about 370 KB of JSON, far more than a small context can take.
+- `lapin_execute {cmd, args}` takes free arguments: a small model guesses a command name, forgets an argument or gets a unit wrong.
+- `lapin_model` returns whole entities; on a real project that is the end of the context.
+- An error says what went wrong, not what to try next.
+
+The in-app assistant (`docs/plan-assistant.md`) already answers this for questions and reports: eight tools, results ≤ 6,000 characters, paging, Ollama. This plan brings the same discipline to the MCP bridge, which is what OpenCode, Claude Code and any other agent use, and shares one layer between the two.
+
+## 2. Principles
+
+- **Ask, don't carry.** The agent never holds the catalogue or the model; it queries a small index and gets back a few lines. The same idea as CodeGraph for code: the index is built once, the questions are structural, the answers are short.
+- **Derived, not stored.** The command graph is generated from the catalogue at build time and the model graph is read from the open project on each ask (the standing rule: what can be worked out is derived).
+- **Extend, never break.** Today's tools and their replies stay as they are (`lapin_info`, `lapin_execute`…). Everything new is added, and a **profile** chooses what an agent sees.
+- **Same engine, same undo.** Every edit is one command through the dispatcher, one undo step, whatever the profile. A guest of a shared session still only runs `EngineDispatcher.AllowedRemote`.
+- **Measured.** No stage is "done" without the evaluation of §6 on at least two local models.
+
+## 3. The command graph (the CodeGraph idea applied to Lapin)
+
+Nodes: commands, queries, element classes, parameters, modules. Edges: *creates* (a command → the class it makes), *reads/needs* (a command → the class or parameter it works on), *requires module* (from `module.json`), *often after* (taken from the command groups and the recorder's sequences, only where there is evidence), *same family* (the prefix, `architecture.add…`).
+
+Built by `scripts/command-catalogue.mjs` beside the catalogue (the same source of truth, `node scripts/command-catalogue.mjs --check` keeps it fresh), as a compact file the bridge loads: names, one-line labels, argument names and types, the `// catalogue` notes, the returns, a short example per frequent command. No second place to edit.
+
+Tools it gives (all read-only, every reply ≤ ~1,500 characters):
+
+| Tool | What it does |
+|---|---|
+| `lapin_find` `{query, kind?, module?, limit ≤ 8}` | The commands and queries that fit a request in words ("add a door to a wall", "wall length"): name, label, one-line signature. A lexical index first (names, labels, argument names, synonyms), embeddings only if the evaluation shows it needed. |
+| `lapin_describe` `{name}` | One command: arguments with types, units, defaults and notes, what it returns, an example call, the modules it needs, and the usual commands before and after it. |
+| `lapin_related` `{name}` | Its neighbours in the graph: what makes the thing it needs, what to run next. |
+| `lapin_classes` `{filter?}` | The element classes and their fields, paged. |
+
+Only the modules of the open product are indexed, so a small edition shows a small catalogue.
+
+## 4. The model graph (the open project)
+
+The IFC model is already a graph (elements, objectified relationships, spatial structure, types, layer sets). The bridge exposes it as short questions instead of dumps. The in-app assistant's tools (`model_overview`, `list_elements`, `get_element`, `aggregate`, `property_names`, schedules) are the pattern; they move to a shared module, `ui/src/assistant/tools.ts` today, so the bridge and the panel call the same code and agree on every number.
+
+| Tool | What it does |
+|---|---|
+| `lapin_overview` | Project, storeys with counts by class, types with use counts, materials, selection size. About 1 KB. |
+| `lapin_elements` `{filter, fields, sort_by, offset, limit ≤ 50}` | A page of elements, with a total and `next_offset`. |
+| `lapin_neighbors` `{id, relation?}` | What an element touches or is built from, hosted in, joined to (`core.dependents` and the spatial structure). |
+| `lapin_aggregate` `{filter, group_by, metrics}` | Counts, sums, min and max computed by code, never by the model. |
+| `lapin_path` `{from, to}` | How two elements are related (storey, room, host, join), when they are. |
+| `lapin_pick` `{text}` | "the wall in the kitchen": a match over names, rooms, types and storeys, returning ids with the reason; the model confirms before acting. |
+
+Results are capped (≤ 6,000 characters, paging, `truncated`) as in the assistant.
+
+## 5. High-level tools and the profiles
+
+**Typed tools generated from the catalogue.** For the 30–40 commands most used (walls, openings, slabs, rooms, dimensions, types, selection) the bridge makes a tool of its own with a strict schema from the catalogue: `lapin_add_wall {from:[x,y], to:[x,y], type?, storey?}`, `lapin_add_door {wall, offset, type?}`… Which commands get one is a list in `scripts/lapin-mcp-tools.json`, not code; adding a command is adding a line. They call the same command as `lapin_execute` would.
+
+**Reply shape.** Every write replies `{ok, ids, summary}` in a line or two, and every failure `{ok:false, error, hint}` where the hint carries the command's signature (the schema of the argument that failed) and the closest other command by name. A small model repairs a call when it is told how.
+
+**Dry run.** `lapin_execute {…, dryRun:true}` runs the command in a transaction and rolls it back, returning what it would make (count and ids' classes, warnings). Plan → check → apply is then possible without changing the project. (Engine side: the session already runs each command in one transaction; dry-run is the rollback with the diff kept.)
+
+**Profiles.** `lapin-mcp.mjs --profile full|small` (or `LAPIN_MCP_PROFILE`), default `full` = today's tools plus the new read-only ones. `small` exposes only: the find/describe/related trio, the model graph's six, the typed tools, `lapin_undo`, `lapin_save`. Fewer than 25 tools and short descriptions, about 3k tokens in all. `lapin_info` is not in `small` (it is the 370 KB problem).
+
+**A short instruction file.** `docs/mcp-agents.md` carries a ready `AGENTS.md`/rules text under 1.5k tokens: metres and m², the plan's axes, find → describe → act → check, always `aggregate` for numbers, dry-run before a big batch.
+
+## 6. Evaluation (before and after every stage)
+
+`scripts/mcp-eval/`: 20–30 tasks on a fixed small project (draw a room of walls, add two doors of given width, rename a type, count windows per storey, total wall length, place a dimension, change a layer, find "the wall in the kitchen"), each with a check run by the engine (counts, lengths, a query), not by reading the model's words. A runner drives a model through the bridge (an OpenAI-compatible endpoint: Ollama, LM Studio; the agent loop is a small script of ours, not OpenCode itself, so the result is repeatable) and records per task: solved or not, number of calls, tokens in and out, wall time, the first wrong call.
+
+Models to measure: Qwen3-Coder 30B and Qwen3 14B, GPT-OSS 20B, Gemma 12B (the assistant's models, `docs/plan-assistant.md`), and one large model as the reference. Reported per profile (`full` today, `small` new). The target: at least 80 % of the tasks solved with a 14B model in `small`, and no task needs more than 8 calls.
+
+## 7. Stages
+
+1. **S0 – the baseline.** The evaluation harness and the task set, run against today's bridge on two local models. Writes the numbers into this plan. (No engine change.)
+2. **S1 – the command graph.** The generated index (`scripts/command-catalogue.mjs`), `lapin_find`, `lapin_describe`, `lapin_related`, the hint on errors. Measured against S0.
+3. **S2 – the model graph.** The shared tools module, `lapin_overview`, `lapin_elements`, `lapin_aggregate`, `lapin_neighbors`, `lapin_path`, `lapin_pick`; the assistant panel moves to the same code (its tests stay as they are).
+4. **S3 – typed tools and the `small` profile.** `scripts/lapin-mcp-tools.json`, generated schemas, `--profile`, the instruction file.
+5. **S4 – dry run.** In the engine (the dispatcher and the protocol; `Opus`, tests first), and `dryRun` through the bridge, the Python package (`lapinbim`) and the catalogue.
+6. **S5 – guides.** OpenCode with Ollama and LM Studio in `docs/mcp.md`, `docs/user/mcp.md` and `docs/user/ro/mcp.md`, and the guide's scene; the Connect-an-AI-agent dialog gets an "OpenCode / local model" snippet using `--profile small`.
+7. **S6 (if the numbers ask for it).** Embeddings for `lapin_find` and `lapin_pick` (a small local model, loopback only), a recorded-sequence graph from the Python recorder, and a CodeGraph-style index of the repository for agents that work on Lapin's own code.
+
+## 8. Not in this plan
+
+- **CodeGraph on Lapin's own repository** for agents that develop Lapin: it works through its own MCP server and is the user's own tool setup. It is not shipped with Lapin. Caution from 02.12.2026: the watcher held worktrees open and filled the vnode table; use worktrees outside the repository, or index once without the watcher.
+- A new protocol or a hosted model: the bridge stays stdio, local, loopback.
+- Letting an agent design: the assistant's rule stays; the bridge's write tools are the user's own commands, run at the user's request.
+
+## 9. Questions for the user
+
+1. Should the typed tools of §5 cover only drawing and editing the model, or also views, sheets and schedules in the first round?
+2. Is a dry-run in the engine (S4) worth its engine change now, or should S1–S3 be measured first?
+3. Which local models do you actually run, so the evaluation uses them?
