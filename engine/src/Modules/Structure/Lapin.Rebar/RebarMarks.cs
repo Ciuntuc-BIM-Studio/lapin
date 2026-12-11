@@ -37,7 +37,7 @@ public static class RebarMarks
 
     /// <summary>A bar's, a distribution's or a set's prefix: its own when it names one, else its shape group's.</summary>
     public static string PrefixOf(RebarSettings st, Entity e) =>
-        e.Str(PrefixKey) is { } own ? own.Trim() : PrefixOf(st, GroupOf(ShapeOf(e)));
+        e.Str(PrefixKey) is { } own ? own.Trim() : st.MarkPrefixes.Count == 0 ? "" : PrefixOf(st, GroupOf(ShapeOf(e)));
 
     static string? ShapeOf(Entity e) => e.Str("shape") ?? (e.Class == RebarSets.Class ? "straight" : FreeBars.Is(e) ? FreeBars.CodeOf(e) : null);
 

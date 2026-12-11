@@ -300,11 +300,17 @@ public static class FreeBars
     }
 
     /// <summary>A bar's shape code by its own attributes (the 2D bars' default radius: the code does not depend on it); "free" when it cannot be worked out.</summary>
-    public static string CodeOf(Entity e)
+    public static string CodeOf(Entity e) => Codes_.GetValue(e, x =>
     {
-        try { var s = SpecOf(e); return Shape(s, RebarShapes.BendRadius(s.Diameter)).Code; }
+        try { var s = SpecOf(x); return Shape(s, RebarShapes.BendRadius(s.Diameter)).Code; }
         catch (CommandException) { return "free"; }
-    }
+    });
+
+    /// <summary>
+    /// Each bar's code once (an entity is never changed, only replaced): the next free mark reads every bar's prefix, so thousands
+    /// of bars added in one batch worked every earlier bar's shape out again for each new one (decision 2786).
+    /// </summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, string> Codes_ = new();
 
     /// <summary>The shape's label as the schedule writes it: the 2D catalogue's for a standard shape, else "Free form".</summary>
     public static string LabelOf(string code) => code == "free" ? "Free form" : RebarShapes.Def(code).Label;
@@ -425,9 +431,12 @@ public static class FreeBars
         var chain = Chain(shape.Centreline);
         var parts = new List<GeometryPart>();
         var offsets = Offsets(e, shape);
-        for (var k = 0; k < offsets.Count; k++)
-            if (Tube([.. chain.Select(p => p + offsets[k])], d / 2) is { } solid)
-                parts.Add(new GeometryPart($"Bar {k + 1}", RebarShapes.ColorOf(d), solid, null, offsets.Count == 1 ? "bar" : $"bar:{k}"));
+        // The set's bars are one body moved (decision 2786): built once, each copy its translation, sharing its faces, so the
+        // session tessellates, simplifies and outlines it once for the set. Every copy stays a part of its own in world
+        // coordinates: the quantities, drawings, picking and exports see each bar as before.
+        if (Tube(chain, d / 2) is { } first)
+            for (var k = 0; k < offsets.Count; k++)
+                parts.Add(new GeometryPart($"Bar {k + 1}", RebarShapes.ColorOf(d), k == 0 ? first : SolidBuilder.Translate(first, offsets[k]), null, offsets.Count == 1 ? "bar" : $"bar:{k}"));
         var plan = new List<PlanItem>();
         foreach (var o in offsets) plan.Add(new PlanItem("line", false, [.. chain.Select(p => (p + o).Xy)]));
         return new ElementGeometry(parts, plan);
@@ -559,7 +568,8 @@ public static class FreeBars
             var attrs = new JsonObject { ["diameter"] = 0.012 };
             Write(ctx, attrs, a, creating: true);
             var shape = Shape(SpecOf(new Entity("", Class, "", attrs)), RebarRuleSection.BendRadius(m, Json.Number(attrs["diameter"]) ?? 0.012));
-            attrs["mark"] ??= Rebars.NextMarkFor(m, (string?)attrs[Rebars.PartitionKey], shape.Code, (string?)attrs[RebarMarks.PrefixKey]);
+            var marks = MarkMemo.For(m);
+            attrs["mark"] ??= marks.Next(m, (string?)attrs[Rebars.PartitionKey], shape.Code, (string?)attrs[RebarMarks.PrefixKey]);
             // A set made without a direction keeps the one it was laid along (the bar's plane's normal now), so moving a point later does not turn it.
             if (Count(new Entity("", Class, "", attrs)) > 1 && attrs["direction"] == null && attrs["path"] == null) attrs["direction"] = J(shape.Normal);
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } given ? given : $"{LabelOf(shape.Code)} bar {Rebars.Mark(new Entity("", Class, "", attrs))}";
@@ -569,7 +579,42 @@ public static class FreeBars
             ctx.Add(e);
             var storey = StoreyFor(m, a, attrs);
             Spatial.Contain(ctx, storey.Id, e.Id);
+            marks.Added(m, e);
         return e;
+    }
+
+    /// <summary>
+    /// The next free marks as the last bar added left them (decision 2786): a batch of thousands of addBar read every bar's mark
+    /// for each new one. Kept per model for as long as nothing else changed it (its revision is the one the last bar left); else
+    /// read again from every bar (<see cref="Rebars.NextMarkFor"/>).
+    /// </summary>
+    sealed class MarkMemo
+    {
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IModelView, MarkMemo> Of = new();
+        readonly Dictionary<(string Partition, string Prefix), int> _next = [];
+        long _revision = -1;
+
+        public static MarkMemo For(IModelView m)
+        {
+            var memo = Of.GetValue(m, _ => new MarkMemo());
+            if (memo._revision != m.Revision) { memo._next.Clear(); memo._revision = m.Revision; }
+            return memo;
+        }
+
+        public int Next(IModelView m, string? partition, string shape, string? ownPrefix)
+        {
+            var key = (partition?.Trim() ?? "", ownPrefix?.Trim() ?? RebarMarks.PrefixOf(RebarSettings.Of(m), RebarMarks.GroupOf(shape)));
+            if (!_next.TryGetValue(key, out var next)) _next[key] = next = Rebars.NextMarkFor(m, partition, shape, ownPrefix);
+            return next;
+        }
+
+        /// <summary>The bar just added: its mark taken in its partition and prefix, the model as it left it.</summary>
+        public void Added(IModelView m, Entity bar)
+        {
+            var key = (Rebars.Partition(bar), RebarMarks.PrefixOf(RebarSettings.Of(m), bar));
+            if (_next.TryGetValue(key, out var next)) _next[key] = Math.Max(next, Rebars.Mark(bar) + 1);
+            _revision = m.Revision;
+        }
     }
 
     /// <summary>The storey a new bar goes on: the one named, else its host's, else the highest whose level is under its lowest point, else the first.</summary>

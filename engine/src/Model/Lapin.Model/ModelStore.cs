@@ -231,14 +231,33 @@ public sealed class ModelStore : IModelView
 
     internal void Put(Relation r, int? order = null)
     {
-        if (_relations.TryGetValue(r.Id, out var old)) Unindex(old);
+        // The same relationship with more elements at its end (an element placed on a storey that holds thousands): only those
+        // are indexed, not every element unindexed and indexed again (decision 2786: thousands of bars added in one batch).
+        var from = 0;
+        if (_relations.TryGetValue(r.Id, out var old))
+        {
+            if (Appended(old, r)) from = old.Related.Count;
+            else Unindex(old);
+        }
         _relations[r.Id] = r;
         Place(r.Id, order);
-        foreach (var id in r.Related.Prepend(r.Relating))
+        if (from == 0) (_touching.TryGetValue(r.Relating, out var rs) ? rs : _touching[r.Relating] = []).Add(r.Id);
+        for (var i = from; i < r.Related.Count; i++)
+        {
+            var id = r.Related[i];
             (_touching.TryGetValue(id, out var set) ? set : _touching[id] = []).Add(r.Id);
-        foreach (var id in r.Related)
-            (_relatedIn.TryGetValue(id, out var set) ? set : _relatedIn[id] = []).Add(r.Id);
+            (_relatedIn.TryGetValue(id, out var inSet) ? inSet : _relatedIn[id] = []).Add(r.Id);
+        }
         Revision++;
+    }
+
+    /// <summary>Whether <paramref name="now"/> is <paramref name="was"/> with elements added at its end (same relating, its related a prefix).</summary>
+    static bool Appended(Relation was, Relation now)
+    {
+        if (was.Related.Count == 0 || was.Relating != now.Relating || was.Related.Count > now.Related.Count) return false;
+        for (var i = 0; i < was.Related.Count; i++)
+            if (!string.Equals(was.Related[i], now.Related[i], StringComparison.Ordinal)) return false;
+        return true;
     }
 
     internal void DeleteRelation(string id)

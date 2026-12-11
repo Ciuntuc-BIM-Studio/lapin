@@ -1622,10 +1622,20 @@ public sealed partial class Session
                 mesh.Parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan2d, [],
                 [.. problems, .. g.Diagnostics ?? []], [], new RenderInstance(inst.Body, [.. inst.Xf.Select(v => (float)v)]));
         }
+        // A part that is another one moved (SolidBuilder.Translate keeps its faces: a free bar set's copies, decision 2786) is drawn
+        // from the first's render moved, not tessellated, simplified and outlined again.
+        Dictionary<Face[], (GeometryPart Of, RenderPart Part)>? moved = null;
         foreach (var p in element.Mesh != null ? [] : g?.Parts ?? [])
         {
+            if (p.Mesh == null && p.HasSolid && moved != null && moved.TryGetValue(p.Solid.Faces, out var src) && src.Of.LodKeepsEdges == p.LodKeepsEdges && Moved(src.Of.Solid, p.Solid) is { } by)
+            {
+                parts.Add(MovedPart(src.Part, by) with { Name = p.Name, Color = p.Color, Material = p.Material, HiddenBy = ViewStyles.HiddenBy(read, e.Id, p, bands), Key = p.Key, Grain = RenderPart.GrainOf(p) });
+                continue;
+            }
             var m = p.Tessellate();
-            parts.Add(new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class)));
+            var part = new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class));
+            parts.Add(part);
+            if (p.Mesh == null && p.HasSolid) (moved ??= new(ReferenceEqualityComparer.Instance))[p.Solid.Faces] = (p, part);
         }
         // The interface's plan lines (picking, snapping, the selection): an entourage's outline symbols, whatever a view draws; a
         // piece's mask (forum topic 294) is no line of its own: the engine's drawings use it.
@@ -1647,6 +1657,42 @@ public sealed partial class Session
             [.. problems, .. g?.Diagnostics ?? []], parts,
             element.Mesh != null ? new RenderInstance(element.Instance!.Body, [.. element.Instance.Xf.Select(v => (float)v)], true) : null,
             lines, lines != null && g?.GhostLines == true ? true : null);
+    }
+
+    /// <summary>How far <paramref name="b"/> stands from <paramref name="a"/> when it is <paramref name="a"/> moved (every vertex by the same step, within 1e-9 m); null otherwise.</summary>
+    public static Vec3? Moved(Solid a, Solid b)
+    {
+        if (a.Vertices.Length != b.Vertices.Length || a.Vertices.Length == 0) return null;
+        var d = b.Vertices[0] - a.Vertices[0];
+        for (var i = 1; i < a.Vertices.Length; i++)
+        {
+            var r = b.Vertices[i] - a.Vertices[i] - d;
+            if (Math.Abs(r.X) > 1e-9 || Math.Abs(r.Y) > 1e-9 || Math.Abs(r.Z) > 1e-9) return null;
+        }
+        return d;
+    }
+
+    /// <summary>A render part moved by <paramref name="d"/>: its positions, edges, coarser copies and soft edges' ends; its normals and triangles shared.</summary>
+    public static RenderPart MovedPart(RenderPart p, Vec3 d)
+    {
+        static float[] Points(float[] xyz, Vec3 d, int stride = 3, int count = 3)
+        {
+            var o = (float[])xyz.Clone();
+            for (var i = 0; i + stride <= o.Length; i += stride)
+                for (var j = 0; j < count; j += 3)
+                {
+                    o[i + j] = (float)(o[i + j] + d.X); o[i + j + 1] = (float)(o[i + j + 1] + d.Y); o[i + j + 2] = (float)(o[i + j + 2] + d.Z);
+                }
+            return o;
+        }
+        return p with
+        {
+            Positions = Points(p.Positions, d),
+            Edges = Points(p.Edges, d),
+            Lods = p.Lods?.Select(l => l with { Positions = Points(l.Positions, d), Edges = Points(l.Edges, d) }).ToList(),
+            // A soft edge is 12 floats: its two ends, then both faces' normals (which a move leaves as they are).
+            Soft = p.Soft is { } s ? Points(s, d, 12, 6) : null,
+        };
     }
 
     /// <summary>The catalog's services and one more, for a single build.</summary>
