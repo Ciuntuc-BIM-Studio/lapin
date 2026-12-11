@@ -27,6 +27,8 @@ public static class ProjectRoofStyles
         "plateOffset", "plateExtend", "plateToVerge", "plateTop",
         // Purlins over the rafters (forum topic 481).
         "purlinPosition", "purlinSpacing", "purlinOffset",
+        // The boards closing the overhangs (forum topic 482).
+        "fascia", "fasciaThickness", "fasciaHeight", "fasciaMaterial", "bargeboards", "soffit", "soffitThickness", "soffitMaterial",
         // A flat roof's falls, with its layers (decision 1153).
         .. RoofFalls.Fields,
     ];

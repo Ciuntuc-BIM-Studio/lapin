@@ -51,7 +51,7 @@ public static class RoofPreview
         }).ToArray());
         var holes = RoofOpenings.Place(roof, shape, m, []);
         var members = RoofParts.Framing(r, shape, holes);
-        o["section"] = Section(r, shape, members);
+        o["section"] = Section(r, shape, members, RoofParts.EavesBoards(r, shape, holes));
 
         var summary = new JsonArray(
             Row(r.HasLayers ? "Roof area" : "Covering", r.HasLayers
@@ -168,7 +168,7 @@ public static class RoofPreview
     /// over the slopes it crosses, the walls under the plates, the members a cut there meets: of the rafters and chords that stand
     /// parallel to it, those nearest on each side with their truss or collar tie; the level members it crosses, cut.
     /// </summary>
-    static JsonObject Section(Roof.Resolved r, RoofShape shape, List<RoofParts.Member> members)
+    static JsonObject Section(Roof.Resolved r, RoofShape shape, List<RoofParts.Member> members, List<RoofParts.Board>? boards = null)
     {
         var ridge = shape.Lines.Where(l => l.Kind == LineKind.Ridge && l.Length > 0.1).MaxBy(l => l.Length);
         var eave = Enumerable.Range(0, r.Outline.Count).Where(i => r.Rules[i].Kind == EdgeKind.Eave)
@@ -270,6 +270,13 @@ public static class RoofPreview
             if (x.Up != default) { Add(x.Role, x.TiltedAt(p).Select(q => (X(q), q.Z))); continue; }
             Add(x.Role,[(cx - x.Width / 2, cz - x.Depth / 2), (cx + x.Width / 2, cz - x.Depth / 2), (cx + x.Width / 2, cz + x.Depth / 2), (cx - x.Width / 2, cz + x.Depth / 2)]);
         }
+        // The fascias, soffits and bargeboards the cut crosses (forum topic 482): their section, as built.
+        foreach (var b in boards ?? [])
+            foreach (var (k0, k1) in RoofParts.Crossings(b.Footprint, c, n))
+            {
+                Vec2 Q(double k) => c + n * k;
+                Add(b.Role, [(k0, b.Bottom(Q(k0))), (k1, b.Bottom(Q(k1))), (k1, b.Top(Q(k1))), (k0, b.Top(Q(k0)))]);
+            }
         var xs = items.SelectMany(i => ((JsonArray)i!["pts"]!).Where((_, k) => k % 2 == 0).Select(v => (double)v!)).DefaultIfEmpty(0).ToList();
         var zs = items.SelectMany(i => ((JsonArray)i!["pts"]!).Where((_, k) => k % 2 == 1).Select(v => (double)v!)).DefaultIfEmpty(0).ToList();
         var walls = RoofParts.Crossings(r.Outline, c, n);

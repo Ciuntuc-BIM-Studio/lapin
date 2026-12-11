@@ -11561,6 +11561,8 @@ export const LO: Record<string, string> = {
   "Element name": "ຊື່ອົງປະກອບ", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "ຊ່ອງຂໍ້ມູນຂອງອົງປະກອບ, ພາລາມິເຕີຂອງມັນເອງ ຫຼື ຂອງປະເພດ, ຄຸນສົມບັດມາດຕະຖານ (ຕື່ມແລ້ວ ຫຼື ບໍ່: ປ້າຍຈະຕາມເມື່ອຕື່ມ). ຊື່ອົງປະກອບ: ຊື່ຂອງອົງປະກອບນີ້; ຊື່ປະເພດ: ຊື່ປະເພດຂອງມັນ",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "ຕຳແໜ່ງຂອງຕົງ", "over": "ຢູ່ເທິງ", "Purlin spacing (along the slope)": "ໄລຍະຫ່າງຂອງຕົງ (ຕາມຄວາມຄ້ອຍ)", "First purlin up from the eave": "ຕົງທຳອິດຂຶ້ນຈາກຊາຍຄາ",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "ແຜ່ນປິດຂອບຊາຍຄາ", "Bargeboards at the verges": "ແຜ່ນປິດຂອບໜ້າຈົ່ວ", "Fascia and bargeboard thickness": "ຄວາມໜາຂອງແຜ່ນປິດຂອບ", "Fascia and bargeboard height": "ຄວາມສູງຂອງແຜ່ນປິດຂອບ", "Fascia and bargeboard material": "ວັດສະດຸຂອງແຜ່ນປິດຂອບ", "Soffit under the overhangs": "ຝ້າໃຕ້ຊາຍຄາ", "Soffit board thickness": "ຄວາມໜາຂອງຝ້າຊາຍຄາ", "Soffit board material": "ວັດສະດຸຂອງຝ້າຊາຍຄາ", "sloped": "ຄ້ອຍ",
 };
 
 /** Phrases with a number or a name in them. */

@@ -11461,6 +11461,8 @@ export const RO: Record<string, string> = {
   "Element name": "Numele elementului", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "Un câmp al elementului, un parametru al lui sau al tipului, o proprietate standard (completată sau nu: eticheta urmează când e completată). Numele elementului: numele acestui element; Numele tipului: numele tipului lui",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "Poziția panelor", "over": "deasupra", "Purlin spacing (along the slope)": "Distanța dintre pane (pe pantă)", "First purlin up from the eave": "Prima pană, de la streașină în sus",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "Scânduri de frontiță la streașină", "Bargeboards at the verges": "Scânduri de bordură la fronton", "Fascia and bargeboard thickness": "Grosimea frontiței și a bordurii", "Fascia and bargeboard height": "Înălțimea frontiței și a bordurii", "Fascia and bargeboard material": "Materialul frontiței și al bordurii", "Soffit under the overhangs": "Tavan sub streașini", "Soffit board thickness": "Grosimea tavanului streașinii", "Soffit board material": "Materialul tavanului streașinii", "sloped": "înclinat",
 };
 
 /** Phrases with a number or a name in them. */

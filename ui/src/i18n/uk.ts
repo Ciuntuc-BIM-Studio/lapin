@@ -17662,6 +17662,8 @@ export const UK: Record<string, string> = {
   "Element name": "Ім'я елемента", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "Поле елемента, власний параметр або параметр типу, стандартна властивість (заповнена чи ні: марка слідує за нею, коли вона заповнена). Ім'я елемента: ім'я цього елемента; Назва типу: ім'я його типу",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "Положення прогонів", "over": "зверху", "Purlin spacing (along the slope)": "Крок прогонів (по схилу)", "First purlin up from the eave": "Перший прогін від карниза",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "Лобові дошки на карнизах", "Bargeboards at the verges": "Вітрові дошки на фронтонах", "Fascia and bargeboard thickness": "Товщина лобової та вітрової дошки", "Fascia and bargeboard height": "Висота лобової та вітрової дошки", "Fascia and bargeboard material": "Матеріал лобової та вітрової дошки", "Soffit under the overhangs": "Підшивка звисів", "Soffit board thickness": "Товщина підшивки", "Soffit board material": "Матеріал підшивки", "sloped": "похила",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

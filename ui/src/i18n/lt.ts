@@ -17652,6 +17652,8 @@ export const LT: Record<string, string> = {
   "Element name": "Elemento pavadinimas", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "Elemento laukas, jo paties ar jo tipo parametras, standartinė savybė (užpildyta ar ne: žymė seka, kai ji užpildoma). Elemento pavadinimas: šio elemento pavadinimas; Tipo pavadinimas: jo tipo pavadinimas",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "Ilginių padėtis", "over": "viršuje", "Purlin spacing (along the slope)": "Ilginių žingsnis (išilgai šlaito)", "First purlin up from the eave": "Pirmasis ilginis nuo karnizo",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "Karnizo lentos", "Bargeboards at the verges": "Vėjalentės prie frontonų", "Fascia and bargeboard thickness": "Karnizo lentos ir vėjalentės storis", "Fascia and bargeboard height": "Karnizo lentos ir vėjalentės aukštis", "Fascia and bargeboard material": "Karnizo lentos ir vėjalentės medžiaga", "Soffit under the overhangs": "Pakalimas po iškyšomis", "Soffit board thickness": "Pakalimo storis", "Soffit board material": "Pakalimo medžiaga", "sloped": "nuožulnus",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

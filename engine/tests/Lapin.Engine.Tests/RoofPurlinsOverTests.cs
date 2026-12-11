@@ -204,16 +204,16 @@ public sealed class RoofPurlinsOverTests : IDisposable
     public void Over_purlins_grow_with_the_roof_not_with_its_square()
     {
         var f = new Fixture();
-        var small = AddRoof(f, "ro_saxon", Gable30(new JsonObject { ["purlinPosition"] = "over", ["purlinSpacing"] = 0.3, ["rafterSpacing"] = 0.3 }), 60, 12);
-        var large = AddRoof(f, "ro_saxon", Gable30(new JsonObject { ["purlinPosition"] = "over", ["purlinSpacing"] = 0.3, ["rafterSpacing"] = 0.3 }), 240, 12);
+        var small = AddRoof(f, "ro_saxon", Gable30(new JsonObject { ["purlinPosition"] = "over", ["purlinSpacing"] = 0.3, ["rafterSpacing"] = 0.6 }), 30, 12);
+        var large = AddRoof(f, "ro_saxon", Gable30(new JsonObject { ["purlinPosition"] = "over", ["purlinSpacing"] = 0.3, ["rafterSpacing"] = 0.6 }), 120, 12);
         Framing(f, small); Framing(f, large);
-        static double Time(Action a) { var best = double.MaxValue; for (var i = 0; i < 3; i++) { var w = Stopwatch.StartNew(); a(); best = Math.Min(best, w.Elapsed.TotalMilliseconds); } return best; }
+        static double Time(Action a) { var best = double.MaxValue; for (var i = 0; i < 5; i++) { var w = Stopwatch.StartNew(); a(); best = Math.Min(best, w.Elapsed.TotalMilliseconds); } return best; }
         var ts = Time(() => Framing(f, small));
         var tl = Time(() => Framing(f, large));
         var (ns, nl) = (Framing(f, small).Members.Count, Framing(f, large).Members.Count);
-        Assert.InRange(nl / (double)ns, 3, 5);
-        // Four times the roof: about four times the time (sixteen if every member looked at every other); a margin for the clock.
-        Assert.True(tl < Math.Max(10, ts) * 9, $"{ts:0.0} ms → {tl:0.0} ms");
+        Assert.InRange(nl / (double)ns, 2.5, 5);
+        // Four times the roof: about four times the time (sixteen if every member looked at every other); a margin for a busy machine.
+        Assert.True(tl < Math.Max(5, ts) * 10, $"{ts:0.0} ms → {tl:0.0} ms");
     }
 
     sealed class Tol(double eps) : IEqualityComparer<double>

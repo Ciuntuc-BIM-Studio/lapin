@@ -17684,6 +17684,8 @@ export const SV: Record<string, string> = {
   "Element name": "Elementnamn", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "Ett fält hos elementet, en parameter hos det självt eller dess typ, en standardegenskap (ifylld eller inte: etiketten följer med när den fylls i). Elementnamn: namnet på detta element; Typnamn: namnet på dess typ",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "Åsarnas läge", "over": "ovanpå", "Purlin spacing (along the slope)": "Åsavstånd (längs lutningen)", "First purlin up from the eave": "Första ås upp från takfoten",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "Vattbräder vid takfoten", "Bargeboards at the verges": "Vindskivor vid gavlarna", "Fascia and bargeboard thickness": "Tjocklek på vattbräda och vindskiva", "Fascia and bargeboard height": "Höjd på vattbräda och vindskiva", "Fascia and bargeboard material": "Material för vattbräda och vindskiva", "Soffit under the overhangs": "Takfotsinklädnad under utsprången", "Soffit board thickness": "Takfotsinklädnadens tjocklek", "Soffit board material": "Takfotsinklädnadens material", "sloped": "lutande",
 };
 
 /** Phrases with a number or a name in them. */

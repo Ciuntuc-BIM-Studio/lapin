@@ -11502,6 +11502,8 @@ export const DA: Record<string, string> = {
   "Element name": "Elementnavn", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "Et felt fra elementet, en egen parameter eller en fra dets type, en standardegenskab (udfyldt eller ej: mærket følger med, når den er). Elementnavn: navnet på dette element; Typenavn: navnet på dets type",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "Åsernes placering", "over": "over", "Purlin spacing (along the slope)": "Afstand mellem åser (langs hældningen)", "First purlin up from the eave": "Første ås op fra tagfoden",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "Sternbrædder ved tagfoden", "Bargeboards at the verges": "Vindskeder ved gavlene", "Fascia and bargeboard thickness": "Tykkelse af sternbræt og vindskede", "Fascia and bargeboard height": "Højde af sternbræt og vindskede", "Fascia and bargeboard material": "Materiale for sternbræt og vindskede", "Soffit under the overhangs": "Underbeklædning under udhængene", "Soffit board thickness": "Underbeklædningens tykkelse", "Soffit board material": "Underbeklædningens materiale", "sloped": "skrå",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

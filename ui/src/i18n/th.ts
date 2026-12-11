@@ -17684,6 +17684,8 @@ export const TH: Record<string, string> = {
   "Element name": "ชื่อองค์ประกอบ", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "ฟิลด์ขององค์ประกอบ พารามิเตอร์ของตัวเองหรือของชนิด หรือคุณสมบัติมาตรฐาน (มีค่าหรือไม่ก็ได้: ป้ายกำกับจะตามเมื่อมีค่า). ชื่อองค์ประกอบ: ชื่อขององค์ประกอบนี้; ชื่อประเภท: ชื่อประเภทของมัน",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "ตำแหน่งแป", "over": "ด้านบน", "Purlin spacing (along the slope)": "ระยะห่างแป (ตามความลาด)", "First purlin up from the eave": "แปตัวแรกนับจากชายคา",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "เชิงชายที่ชายคา", "Bargeboards at the verges": "ปั้นลมที่ขอบหน้าจั่ว", "Fascia and bargeboard thickness": "ความหนาเชิงชายและปั้นลม", "Fascia and bargeboard height": "ความสูงเชิงชายและปั้นลม", "Fascia and bargeboard material": "วัสดุเชิงชายและปั้นลม", "Soffit under the overhangs": "ฝ้าใต้ชายคา", "Soffit board thickness": "ความหนาฝ้าชายคา", "Soffit board material": "วัสดุฝ้าชายคา", "sloped": "ลาดเอียง",
 };
 
 /** Phrases with a number or a name in them. */

@@ -13,7 +13,7 @@ namespace Lapin.Architecture.Roofs;
 /// </list>
 /// The planes are the rafters' underside; the covering lies on the rafters and battens.
 /// </summary>
-public static class RoofParts
+public static partial class RoofParts
 {
     /// <summary>
     /// A member: a centre line with a width × depth section (depth across the slope, or vertical for a level member). A rafter
@@ -145,7 +145,11 @@ public static class RoofParts
             .Select(o => o.Hole.Select(q => q.Xy).ToList()).ToList() ?? [];
 
     /// <summary>How a rafter is cut: its section, its tail profile, the wall plate's width and its offset out from the wall line, and whether it is notched over the wall plate.</summary>
-    sealed record Cut(double W, double D, string Tail, bool Seat, double PlateTop, double PlateW, double PlateOff = 0);
+    sealed record Cut(double W, double D, string Tail, bool Seat, double PlateTop, double PlateW, double PlateOff = 0)
+    {
+        /// <summary>How far an end on an eave line stops short of it: a fascia's thickness (forum topic 482), else nothing.</summary>
+        public double Trim { get; init; }
+    }
 
     /// <summary>The built-in rafter tail cut types.</summary>
     public static readonly string[] TailTypes = ["plumb", "square", "level", "bevel", "stepped", "curved"];
@@ -232,8 +236,10 @@ public static class RoofParts
     /// (the wall line's k) lies on it, a bird's mouth there: a level seat on the plate from the wall line out to the plate's
     /// outer face and a plumb heel, at most a third of the rafter's depth.
     /// </summary>
-    static Member Rafter(string role, Vec2 p, Vec2 u, double k0, double k1, Func<double, double> z, Cut c, double? wall, int truss = -1)
+    static Member Rafter(string role, Vec2 p, Vec2 u, double k0, double k1, Func<double, double> z, Cut c, double? wall, int truss = -1, IReadOnlyList<double>? eaves = null, double scale = 1)
     {
+        // A fascia (forum topic 482): an end on one of the plane's eave lines stops its thickness short, the fascia there.
+        (k0, k1) = Trimmed(k0, k1, z, eaves ?? [], c.Trim, scale);
         var (z0, z1) = (z(k0), z(k1));
         var g = (z1 - z0) / (k1 - k0);
         var (low, dir) = z0 <= z1 ? (k0, 1.0) : (k1, -1.0);
@@ -286,8 +292,15 @@ public static class RoofParts
         var over = r.PurlinsOver ? (Spacing: Math.Clamp(r.Roof.NumOrNull("purlinSpacing") ?? Roof.PurlinSpacing, 0.2, 10), Offset: Math.Clamp(r.Roof.NumOrNull("purlinOffset") ?? Roof.PurlinOffset, 0, 10)) : default;
         var plate = PlateSpec.Of(r);
         // On a plate bevelled to the pitch the rafters lie flat: no bird's mouth (decision 1099).
-        var cut = new Cut(rw, rd, r.Roof.Str("rafterTail") ?? "plumb", r.Roof.Str("rafterSeat") != "none" && !plate.Bevel, r.BaseZ, wpw, plate.Offset);
+        var eavesSpec = EavesSpec.Of(r);
+        var cut = new Cut(rw, rd, r.Roof.Str("rafterTail") ?? "plumb", r.Roof.Str("rafterSeat") != "none" && !plate.Bevel, r.BaseZ, wpw, plate.Offset) { Trim = eavesSpec.Trim };
         var frames = Frames(s);
+        // With a fascia, each plane's eave lines (their heights) where its rafters stop short (forum topic 482).
+        var eaveLines = new Dictionary<RoofPlane, List<double>>(ReferenceEqualityComparer.Instance);
+        if (eavesSpec.Fascia)
+            foreach (var l in EdgeLines(s, LineKind.Eave))
+                (eaveLines.TryGetValue(l.Plane, out var zs) ? zs : eaveLines[l.Plane] = []).Add(l.A.Z);
+        IReadOnlyList<double> EavesOf(Frame f) => eaveLines.TryGetValue(f.Plane, out var zs) ? zs : [];
         var minNz = frames.Count == 0 ? 1 : frames.Min(f => f.Normal.Z);
 
         // The stations' axis: the longest ridge, or a lone slope's eave; the slopes that run with it are the main ones.
@@ -324,7 +337,7 @@ public static class RoofParts
                     var p = a + f.D * t;
                     var cuts = holes.SelectMany(h => Crossings(h, p, f.N)).ToList();
                     foreach (var (t0, t1) in Minus(Crossings(f.Plan, p, f.N), cuts))
-                        o.Add(Rafter("rafter", p, f.N, t0, t1, k => f.Z(p + f.N * k), cut, t0 < 0 && t1 > 0 ? 0 : null));
+                        o.Add(Rafter("rafter", p, f.N, t0, t1, k => f.Z(p + f.N * k), cut, t0 < 0 && t1 > 0 ? 0 : null, eaves: EavesOf(f)));
                 }
             }
             // Trimmers: across each opening, under and over it, carrying the rafters it cut — a spacing past each side.
@@ -399,17 +412,33 @@ public static class RoofParts
                 var (p, f, r0, _) = stations[j];
                 var cuts = holes.SelectMany(h => Crossings(h, p, f.N)).ToList();
                 foreach (var (t0, t1) in Minus([(r0, ends[j])], cuts))
-                    o.Add(Rafter("rafter", p, f.N, t0, t1, q => f.Z(p + f.N * q), cut, t0 < 0 && t1 > 0 ? 0 : null));
+                    o.Add(Rafter("rafter", p, f.N, t0, t1, q => f.Z(p + f.N * q), cut, t0 < 0 && t1 > 0 ? 0 : null, eaves: EavesOf(f)));
             }
         }
 
         if (axis is { } u && frames.Where(Main).ToList() is { Count: > 0 } main)
-            Stations(r, s, frames, main, u, spacing, cut, openings, o);
+            Stations(r, s, frames, main, u, spacing, cut, openings, o, EavesOf);
 
         // Ridge beams under the ridges (rafters on purlins only); hip and valley rafters along hips and valleys, flush with the rafters' tops.
         var curvedHips = new List<(string Role, Vec3 A, Vec3 B)>();
-        foreach (var l in s.Lines)
+        // With a fascia, a hip or valley rafter ending at an eave corner stops where the fascias' inner faces meet (forum topic 482).
+        var corners = eavesSpec.Fascia ? Fascias(r, s, eavesSpec).SelectMany(x => new[] { (x.A, x.InA), (x.B, x.InB) }).ToList() : [];
+        RoofLine Short(RoofLine l)
         {
+            if (corners.Count == 0) return l;
+            foreach (var (end, other, atA) in new[] { (l.A, l.B, true), (l.B, l.A, false) })
+            {
+                var c = corners.FirstOrDefault(x => (x.Item1 - end.Xy).Length < 1e-4);
+                var run = (other - end).Xy.Length;
+                if (c == default || run < 1e-6) continue;
+                var moved = end + (other - end) * Math.Min(0.5, (c.Item2 - c.Item1).Length / run);
+                l = atA ? l with { A = moved } : l with { B = moved };
+            }
+            return l;
+        }
+        foreach (var line in s.Lines)
+        {
+            var l = line.Kind is LineKind.Hip or LineKind.Valley ? Short(line) : line;
             if (l.Kind == LineKind.Ridge && r.Scheme == "rafters")
                 o.Add(new Member("ridge", l.A with { Z = l.A.Z - rgd / 2 }, l.B with { Z = l.B.Z - rgd / 2 }, rgw, rgd));
             else if (l.Kind is LineKind.Hip or LineKind.Valley)
@@ -581,8 +610,9 @@ public static class RoofParts
     /// Couples or trusses at the spacing along the axis, across the main slopes. A station that also crosses a hip slope or an
     /// opening, or whose slopes do not meet at a ridge (two) or stand alone (one), gets the main slopes' rafters instead.
     /// </summary>
-    static void Stations(Roof.Resolved r, RoofShape s, List<Frame> frames, List<Frame> main, Vec2 u, double spacing, Cut cut, IReadOnlyList<RoofOpenings.Placed>? openings, List<Member> o)
+    static void Stations(Roof.Resolved r, RoofShape s, List<Frame> frames, List<Frame> main, Vec2 u, double spacing, Cut cut, IReadOnlyList<RoofOpenings.Placed>? openings, List<Member> o, Func<Frame, IReadOnlyList<double>> eavesOf)
     {
+        double Scale(Frame f) => 1 / Math.Max(0.1, Math.Abs(Vec2.Dot(new Vec2(-u.Y, u.X), f.N)));
         var n = new Vec2(-u.Y, u.X);
         var (rw, rd) = (cut.W, cut.D);
         var along = main.SelectMany(f => f.Plan).Select(q => Vec2.Dot(q, u)).ToList();
@@ -610,7 +640,7 @@ public static class RoofParts
                 {
                     var cuts = holes[x.F].SelectMany(h => Crossings(h, p, n)).ToList();
                     foreach (var (t0, t1) in Minus([(x.K0, x.K1)], cuts))
-                        o.Add(Rafter("rafter", p, n, t0, t1, k => Z(x.F, k), cut, WallOn(walls, t0, t1, k => Z(x.F, k))));
+                        o.Add(Rafter("rafter", p, n, t0, t1, k => Z(x.F, k), cut, WallOn(walls, t0, t1, k => Z(x.F, k)), eaves: eavesOf(x.F), scale: Scale(x.F)));
                 }
                 continue;
             }
@@ -618,8 +648,8 @@ public static class RoofParts
             if (r.Scheme == "collar")
             {
                 var (a, b) = (segs[0], segs[1]);
-                o.Add(Rafter("rafter", p, n, a.K0, a.K1, k => Z(a.F, k), cut, WallOn(walls, a.K0, a.K1, k => Z(a.F, k))));
-                o.Add(Rafter("rafter", p, n, b.K0, b.K1, k => Z(b.F, k), cut, WallOn(walls, b.K0, b.K1, k => Z(b.F, k))));
+                o.Add(Rafter("rafter", p, n, a.K0, a.K1, k => Z(a.F, k), cut, WallOn(walls, a.K0, a.K1, k => Z(a.F, k)), eaves: eavesOf(a.F), scale: Scale(a.F)));
+                o.Add(Rafter("rafter", p, n, b.K0, b.K1, k => Z(b.F, k), cut, WallOn(walls, b.K0, b.K1, k => Z(b.F, k)), eaves: eavesOf(b.F), scale: Scale(b.F)));
                 // The collar tie: level, beside the couple, at its share of the rise, from the one rafter's centre line to the other's.
                 var (cw, cd) = r.CollarSection;
                 var peak = Z(a.F, a.K1);
@@ -638,7 +668,7 @@ public static class RoofParts
             var zb = r.BaseZ + rd / 2;
             var (ww, wd) = r.Web;
             var (bl, bh) = (w0 - cut.PlateW / 2 - cut.PlateOff, w1 + cut.PlateW / 2 + cut.PlateOff);
-            foreach (var x in segs) o.Add(Rafter("topChord", p, n, x.K0, x.K1, k => Z(x.F, k), chord, null, truss));
+            foreach (var x in segs) o.Add(Rafter("topChord", p, n, x.K0, x.K1, k => Z(x.F, k), chord, null, truss, eavesOf(x.F), Scale(x.F)));
             o.Add(new Member("bottomChord", (p + n * bl).At(zb), (p + n * bh).At(zb), rw, rd) { Truss = truss });
             Vec3 Bottom(double k) => (p + n * k).At(zb);
             void Web(Vec3 from, Vec3 to) { if ((to - from).Length > 0.1) o.Add(new Member("web", from, to, ww, wd) { Truss = truss }); }

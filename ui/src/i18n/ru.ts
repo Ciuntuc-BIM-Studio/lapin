@@ -17662,6 +17662,8 @@ export const RU: Record<string, string> = {
   "Element name": "Имя элемента", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "Поле элемента, собственный параметр или параметр типа, стандартное свойство (заполнено или нет: марка следует за ним, когда оно заполнено). Имя элемента: имя этого элемента; Название типа: имя его типа",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "Положение прогонов", "over": "сверху", "Purlin spacing (along the slope)": "Шаг прогонов (по скату)", "First purlin up from the eave": "Первый прогон от карниза",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "Лобовые доски на карнизах", "Bargeboards at the verges": "Ветровые доски на фронтонах", "Fascia and bargeboard thickness": "Толщина лобовой и ветровой доски", "Fascia and bargeboard height": "Высота лобовой и ветровой доски", "Fascia and bargeboard material": "Материал лобовой и ветровой доски", "Soffit under the overhangs": "Подшивка свесов", "Soffit board thickness": "Толщина подшивки", "Soffit board material": "Материал подшивки", "sloped": "наклонная",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

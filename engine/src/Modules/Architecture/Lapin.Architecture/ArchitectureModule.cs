@@ -1003,6 +1003,17 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("plateExtend", "Wall plate past its gable ends", "length", Min: -1, Max: 5, ShowIf: Framed),
             new("plateToVerge", "Wall plate to the verge", "bool", ShowIf: Framed),
             new("plateTop", "Wall plate top", "choice", Choices: ["horizontal", "bevelled"], ShowIf: FramedAs("rafters", "collar")),
+            // The boards closing the overhangs (forum topic 482), off by default: a fascia along every eave (the rafters stop its
+            // thickness short), bargeboards along the verges (as thick and high, of the same material), soffits under the
+            // overhangs, level or sloped under the rafters.
+            new("fascia", "Fascia boards at the eaves", "bool", ShowIf: Framed),
+            new("bargeboards", "Bargeboards at the verges", "bool", ShowIf: Framed),
+            new("fasciaThickness", "Fascia and bargeboard thickness", "length", Min: 0.005, Max: 0.2, ShowIf: Boards),
+            new("fasciaHeight", "Fascia and bargeboard height", "length", Min: 0.02, Max: 1, ShowIf: Boards),
+            new("fasciaMaterial", "Fascia and bargeboard material", "material", ShowIf: Boards),
+            new("soffit", "Soffit under the overhangs", "choice", Choices: RoofParts.EavesSpec.Soffits, ShowIf: Framed),
+            new("soffitThickness", "Soffit board thickness", "length", Min: 0.005, Max: 0.2, ShowIf: Soffit),
+            new("soffitMaterial", "Soffit board material", "material", ShowIf: Soffit),
             new("gutterProfile", "Gutters", "choice", Choices: RoofCatalog.GutterProfiles),
             new("gutterMaterial", "Gutter material", "choice", Choices: RoofCatalog.GutterMaterials),
             new("snowGuards", "Snow guards", "choice", Choices: ["True", "False"]),
@@ -1926,6 +1937,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> Framed = FramedAs();
     static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> Unframed =
         [new Dictionary<string, string[]> { ["shape"] = ["flat", "barrel"] }, new Dictionary<string, string[]> { ["structure"] = ["none"] }];
+
+    /// <summary>A fascia or bargeboards asked for, a soffit asked for (forum topic 482).</summary>
+    static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> Boards =
+    [
+        new Dictionary<string, string[]> { ["shape"] = ["!flat", "!barrel"], ["structure"] = ["!none"], ["fascia"] = ["true"] },
+        new Dictionary<string, string[]> { ["shape"] = ["!flat", "!barrel"], ["structure"] = ["!none"], ["bargeboards"] = ["true"] },
+    ];
+    static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> Soffit =
+        [new Dictionary<string, string[]> { ["shape"] = ["!flat", "!barrel"], ["structure"] = ["!none"], ["soffit"] = ["horizontal", "sloped"] }];
 
     /// <summary>Purlins under the rafters (rafters on purlins only), or over any framing (forum topic 481).</summary>
     static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> PurlinsUnder =

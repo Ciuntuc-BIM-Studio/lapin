@@ -11507,6 +11507,8 @@ export const PL: Record<string, string> = {
   "Element name": "Nazwa elementu", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "Pole elementu, jego własny parametr lub parametr typu, właściwość standardowa (wypełniona czy nie: etykieta podąża, gdy jest). Nazwa elementu: nazwa tego elementu; Nazwa typu: nazwa jego typu",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "Położenie płatwi", "over": "nad", "Purlin spacing (along the slope)": "Rozstaw płatwi (wzdłuż spadku)", "First purlin up from the eave": "Pierwsza płatew od okapu",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "Deski czołowe przy okapie", "Bargeboards at the verges": "Deski wiatrowe przy szczytach", "Fascia and bargeboard thickness": "Grubość deski czołowej i wiatrowej", "Fascia and bargeboard height": "Wysokość deski czołowej i wiatrowej", "Fascia and bargeboard material": "Materiał deski czołowej i wiatrowej", "Soffit under the overhangs": "Podbitka pod okapami", "Soffit board thickness": "Grubość podbitki", "Soffit board material": "Materiał podbitki", "sloped": "pochyła",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

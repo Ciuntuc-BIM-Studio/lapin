@@ -524,6 +524,26 @@ public static class Roof
             });
         }
 
+        // The boards closing the overhangs (forum topic 482): fascias, soffits, bargeboards, each a part of its material.
+        if (RoofParts.EavesBoards(r, shape, openings) is { Count: > 0 } boards)
+        {
+            var es = RoofParts.EavesSpec.Of(r);
+            var bc = new Dictionary<string, int>();
+            foreach (var b in boards)
+            {
+                if (b.Body is not { } body) continue;
+                var k = bc[b.Role] = bc.GetValueOrDefault(b.Role) + 1;
+                var (field, label, color, ifc) = b.Role switch
+                {
+                    "fascia" => ("fasciaMaterial", $"Fascia board {Math.Round(es.T * 1000)}x{Math.Round(es.H * 1000)} mm", "#b98a5a", new PartIfcClass("IfcMember", "USERDEFINED", "Fascia board")),
+                    "barge" => ("fasciaMaterial", $"Bargeboard {Math.Round(es.T * 1000)}x{Math.Round(es.H * 1000)} mm", "#b98a5a", new PartIfcClass("IfcMember", "USERDEFINED", "Bargeboard")),
+                    _ => ("soffitMaterial", $"Soffit {Math.Round(es.SoffitT * 1000)} mm", "#e6e0d4", new PartIfcClass("IfcCovering", "CEILING", "Soffit")),
+                };
+                var mat = roof.Str(field) is { Length: > 0 } name ? Materials.Find(m, name)?.Id : null;
+                parts.Add(new GeometryPart(label, mat != null ? Materials.ColorOf(m, mat) : color, body, mat, $"{b.Role}:{k}") { Ifc = ifc });
+            }
+        }
+
         // Gutters with their parameters, each a part (IfcPipeSegment GUTTER); the automatic downpipes, each a part, until they
         // are made elements of their own (decision 235), which then draw themselves.
         var metal = MetalColor(roof);
@@ -878,6 +898,15 @@ public static class Roof
             }
             if (autos.Count > 0) { q2.Add(new("DownpipeCount", autos.Count, "COUNT", "Downpipes")); q2.Add(new("DownpipeLength", autos.Sum(), "LENGTH", $"Downpipe Ø{Math.Round(Drainage.PipeDiameterOf(roof) * 1000)}")); }
             yield return new QuantitySet("Lapin_RoofDrainageQuantities", q2, "drainage", "Gutters and downpipes");
+        }
+        // The boards closing the overhangs (forum topic 482): the fascias' and bargeboards' lengths, the soffits' area.
+        if (RoofParts.EavesBoards(r, shape, holes) is { Count: > 0 } boards)
+        {
+            var eq = new List<Quantity>();
+            foreach (var (role, name, label, area) in new[] { ("fascia", "FasciaLength", "Fascia boards", false), ("barge", "BargeboardLength", "Bargeboards", false), ("soffit", "SoffitArea", "Soffits", true) })
+                if (boards.Where(b => b.Role == role).ToList() is { Count: > 0 } bs)
+                    eq.Add(new(name, area ? bs.Sum(b => b.Area) : bs.Sum(b => b.Length), area ? "AREA" : "LENGTH", label));
+            yield return new QuantitySet("Lapin_RoofEavesQuantities", eq, "eaves", "Fascias, soffits and bargeboards");
         }
         var rows = RoofParts.SnowGuards(r, shape, holes);
         if (rows.Count > 0) yield return new QuantitySet("Lapin_RoofSnowGuardQuantities", [new("Length", rows.Sum(x => (x.B - x.A).Length), "LENGTH", "Snow guards")], "snow", "Snow guards");

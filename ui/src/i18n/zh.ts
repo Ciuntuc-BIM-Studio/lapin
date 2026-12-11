@@ -11500,6 +11500,8 @@ export const ZH: Record<string, string> = {
   "Element name": "元素名称", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "元素的字段、其自身或其类型的参数、标准属性（已填写与否均可：填写后标记随之更新）。元素名称: 此元素的名称; 类型名称: 其类型的名称",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "檩条位置", "over": "在上", "Purlin spacing (along the slope)": "檩条间距（沿坡）", "First purlin up from the eave": "自檐口起第一根檩条",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "檐口封檐板", "Bargeboards at the verges": "山墙封檐板", "Fascia and bargeboard thickness": "封檐板厚度", "Fascia and bargeboard height": "封檐板高度", "Fascia and bargeboard material": "封檐板材料", "Soffit under the overhangs": "挑檐底板", "Soffit board thickness": "挑檐底板厚度", "Soffit board material": "挑檐底板材料", "sloped": "倾斜",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

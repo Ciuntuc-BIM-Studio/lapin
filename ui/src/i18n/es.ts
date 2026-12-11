@@ -11507,6 +11507,8 @@ export const ES: Record<string, string> = {
   "Element name": "Nombre del elemento", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "Un campo del elemento, un parámetro suyo o de su tipo, una propiedad estándar (rellena o no: la etiqueta la sigue cuando lo esté). Nombre del elemento: el nombre de este elemento; Nombre del tipo: el nombre de su tipo",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "Posición de las correas", "over": "encima", "Purlin spacing (along the slope)": "Separación de las correas (a lo largo de la pendiente)", "First purlin up from the eave": "Primera correa desde el alero",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "Tablas de frente en los aleros", "Bargeboards at the verges": "Tablas de remate en los bordes de hastial", "Fascia and bargeboard thickness": "Espesor de la tabla de frente y de remate", "Fascia and bargeboard height": "Altura de la tabla de frente y de remate", "Fascia and bargeboard material": "Material de la tabla de frente y de remate", "Soffit under the overhangs": "Plafón bajo los voladizos", "Soffit board thickness": "Espesor del plafón", "Soffit board material": "Material del plafón", "sloped": "inclinado",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

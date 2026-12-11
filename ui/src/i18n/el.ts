@@ -17627,6 +17627,8 @@ export const EL: Record<string, string> = {
   "Element name": "Όνομα στοιχείου", "A field of the element, a parameter of its own or of its type, a standard property (filled or not: the tag follows when it is). Element name: the name of this element; Type name: the name of its type": "Ένα πεδίο του στοιχείου, μια παράμετρος του ίδιου ή του τύπου του, μια τυπική ιδιότητα (συμπληρωμένη ή όχι: η ετικέτα την ακολουθεί όταν συμπληρωθεί). Όνομα στοιχείου: το όνομα αυτού του στοιχείου; Όνομα τύπου: το όνομα του τύπου του",
   // Purlins over the rafters (forum topic 481)
   "Purlin position": "Θέση τεγίδων", "over": "από πάνω", "Purlin spacing (along the slope)": "Απόσταση τεγίδων (κατά την κλίση)", "First purlin up from the eave": "Πρώτη τεγίδα από το γείσο",
+  // Fascias, soffits and bargeboards (forum topic 482)
+  "Fascia boards at the eaves": "Σανίδες μετώπου στο γείσο", "Bargeboards at the verges": "Σανίδες αετώματος στις άκρες", "Fascia and bargeboard thickness": "Πάχος σανίδων μετώπου και αετώματος", "Fascia and bargeboard height": "Ύψος σανίδων μετώπου και αετώματος", "Fascia and bargeboard material": "Υλικό σανίδων μετώπου και αετώματος", "Soffit under the overhangs": "Επένδυση κάτω από τους προβόλους", "Soffit board thickness": "Πάχος επένδυσης γείσου", "Soffit board material": "Υλικό επένδυσης γείσου", "sloped": "κεκλιμένο",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

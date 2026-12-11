@@ -76,6 +76,15 @@ export const ROOF_TEMPLATE_FIELDS = [
   'purlinPosition',
   'purlinSpacing',
   'purlinOffset',
+  // The boards closing the overhangs (forum topic 482); a template saved before has none.
+  'fascia',
+  'fasciaThickness',
+  'fasciaHeight',
+  'fasciaMaterial',
+  'bargeboards',
+  'soffit',
+  'soffitThickness',
+  'soffitMaterial',
 ] as const;
 
 /** The fields a template saved before version 2 did not keep: applying such a template leaves them as the roof has them. */
