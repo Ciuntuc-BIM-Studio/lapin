@@ -135,7 +135,7 @@ writeFileSync(manifest, JSON.stringify(product, null, 2));
 // The MCP bridge (scripts/lapin-mcp.mjs, docs/mcp.md) beside the manifest, for every edition: Help → Connect an AI agent shows its
 // path, so an installed app needs no checkout. The script imports Node's own modules and its two neighbours (the command graph and
 // the examples it serves, docs/plan-mcp-small-models.md); its catalogue import is optional.
-for (const f of ['lapin-mcp.mjs', 'lapin-mcp-graph.mjs', 'lapin-mcp-model.mjs', 'lapin-mcp-examples.json']) cpSync(join(root, 'scripts', f), join(res, f));
+for (const f of ['lapin-mcp.mjs', 'lapin-mcp-graph.mjs', 'lapin-mcp-model.mjs', 'lapin-mcp-tools.mjs', 'lapin-mcp-tools.json', 'lapin-mcp-embed.mjs', 'lapin-mcp-examples.json']) cpSync(join(root, 'scripts', f), join(res, f));
 for (const m of product.engine.filter((id) => id !== 'core')) {
   const src = join(root, 'engine/artifacts/modules', m);
   if (!existsSync(src)) { console.error(`Module ${m} was not built (${src}).`); process.exit(1); }

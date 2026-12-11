@@ -317,3 +317,34 @@ export function pick(m, text) {
   scored.sort((a, b) => b[0] - a[0] || compare(a[1].name, b[1].name));
   return { matches: scored.slice(0, 8).map(([, n, why]) => ({ ...brief(n), storey: storeyName(m, n), because: why.join(', ') })), total: scored.length, note: 'Check the match (lapin_neighbors) before changing it.' };
 }
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const SHOWN = 10;
+
+/**
+ * What `doc.preview` said (the engine tried the command on a copy and gave it back: nothing changed) as a short answer for
+ * a model: what would be created (by class, with the first ids), what would change (the properties that differ, from → to),
+ * what would be removed. `m` is the model as it is now; `problem` is the engine's refusal, unchanged.
+ */
+export function previewSummary(preview, m) {
+  if (preview?.problem) return { dryRun: true, ok: false, problem: preview.problem, note: 'Nothing was changed.' };
+  const created = [], changed = [];
+  for (const c of preview?.changed ?? []) {
+    if (c.created) { created.push(c); continue; }
+    const now = m.nodes.get(c.id);
+    const diff = {};
+    for (const [k, v] of Object.entries(c.props ?? {})) if (!same(v, now?.props?.[k])) diff[k] = [now?.props?.[k] ?? null, v];
+    changed.push({ id: c.id, class: c.type, name: now?.name ?? null, ...(Object.keys(diff).length ? { changes: diff } : { changes: 'no property shown differs (a name or a relation, not a property)' }) });
+  }
+  const byClass = {};
+  for (const c of created) byClass[c.type] = (byClass[c.type] ?? 0) + 1;
+  const removed = (preview?.removed ?? []).map((id) => ({ id, class: m.nodes.get(id)?.type ?? null, name: m.nodes.get(id)?.name ?? null }));
+  const cut = (xs) => (xs.length > SHOWN ? [...xs.slice(0, SHOWN), { more: xs.length - SHOWN }] : xs);
+  return {
+    dryRun: true, ok: true,
+    wouldCreate: { total: created.length, byClass, first: created.filter((c) => !/Type$|Material|Layer/.test(c.type)).slice(0, 5).map((c) => ({ id: c.id, class: c.type })) },
+    wouldChange: cut(changed), wouldRemove: cut(removed),
+    note: 'Nothing was changed. Run it again without dryRun to do it.',
+  };
+}
+

@@ -38,6 +38,19 @@ class EngineTests(unittest.TestCase):
     def walls(self):
         return self.lapin.model.walls
 
+    def test_preview_gives_back_what_a_command_would_do_and_changes_nothing(self):
+        wall = self.lapin.execute("architecture.addWall", {"storeyId": self.storey, "x1": 0, "y1": 0, "x2": 5, "y2": 0})["id"]
+        moved = self.lapin.preview("element.transform", {"ids": [wall], "op": "move", "by": [0, 2]})
+        self.assertEqual(moved["changed"][0]["props"]["start"], [0, 2])
+        self.assertEqual([w.id for w in self.walls()], [wall])
+        self.assertEqual(self.lapin.model.walls[0].start, [0, 0])
+        removed = self.lapin.preview("element.delete", {"ids": [wall]})
+        self.assertIn(wall, removed["removed"])
+        self.assertEqual(len(self.walls()), 1)
+        self.assertIn("problem", self.lapin.preview("architecture.addDoor", {"wallId": "nope", "along": 1}))
+        with self.assertRaises(LapinError):
+            self.lapin.preview("architecture.noSuchCommand", {})
+
     def test_connects_by_lapin_port_and_by_the_engines_host_file(self):
         with mock.patch.dict(os.environ, {"LAPIN_PORT": str(self.engine.port)}):
             with Lapin() as l:

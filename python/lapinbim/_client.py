@@ -359,6 +359,16 @@ class Lapin:
         """A question that changes nothing: ``query("schedule.csv", {"id": …})``."""
         return self.call("doc.query", {"name": name, "args": args or {}})
 
+    def preview(self, command: str, args: dict | None = None) -> Any:
+        """A command tried on a copy of the model and given back (``doc.preview``): nothing changes, no undo step.
+
+        Returns ``{"changed": [{"id", "type", "props", "created"?}], "removed": [ids]}`` as the entities would be after
+        it, or ``{"problem": "…"}`` when the command refuses; an unknown command is a LapinError. Not inside a batch.
+        """
+        if self._batch() is not None:
+            raise LapinError("Preview inside a batch: end the batch first.")
+        return self.call("doc.preview", {"command": command, "args": args or {}})
+
     def undo(self) -> None:
         if self._batch() is not None:
             raise LapinError("Undo inside a batch: end the batch first.")

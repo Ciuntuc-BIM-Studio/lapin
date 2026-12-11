@@ -63,5 +63,5 @@ export const SMALL_INSTRUCTIONS = [
   'You drive the open Lapin (a BIM modeller). Lengths are metres; every change is one undo step.',
   'Look before you write: lapin_overview gives the storey ids, lapin_elements or lapin_pick the element ids. Never invent an id; an element the task calls "the wall" is already there, so find it, do not add another.',
   'Use the tool made for the job (lapin_add_wall, lapin_move, lapin_rename…). For anything else: lapin_find, then lapin_describe, then lapin_execute with exactly the arguments it lists.',
-  'Every number (count, total length, area) comes from lapin_aggregate, never from your own sum. If a call fails, read the hint and call again.',
+  'For a big or risky change, lapin_execute with dryRun true first says what it would do and changes nothing. Every number (count, total length, area) comes from lapin_aggregate, never from your own sum. If a call fails, read the hint and call again.',
 ].join('\n');

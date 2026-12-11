@@ -20,7 +20,8 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { modelOf, overview, elements, aggregate, neighbors, path as modelPath, pick } from './lapin-mcp-model.mjs';
+import { modelOf, previewSummary, overview, elements, aggregate, neighbors, path as modelPath, pick } from './lapin-mcp-model.mjs';
+import { embedSettings, ollamaEmbedder, buildIndex, hybridFind } from './lapin-mcp-embed.mjs';
 import { typedTools, profileOf, SMALL_KEEPS, SMALL_INSTRUCTIONS, SHORT, compact } from './lapin-mcp-tools.mjs';
 import { buildGraph, find, line, signature, describeNode, related, closest } from './lapin-mcp-graph.mjs';
 
@@ -109,7 +110,7 @@ function decode(buf) {
  * this script is in a checkout. Keys read by helpers further than the catalogue looks are not listed; the command's
  * error then names what is missing. The same catalogue as the Python package's (docs/python.md).
  */
-let catalogue = null, graph = null;
+let catalogue = null, graph = null, embedIndex = null;
 async function argsOf() {
   if (catalogue) return catalogue;
   let c = null;
@@ -156,7 +157,7 @@ async function connect() {
     // not written) to whoever asked for them; the result alone otherwise.
     else p.resolve(p.full ? { result: msg.result, warnings: msg.warnings ?? [] } : msg.result);
   };
-  ws.onclose = () => { ws = null; catalogue = null; graph = null; for (const p of pending.values()) p.reject(new Error('The engine closed.')); pending.clear(); };
+  ws.onclose = () => { ws = null; catalogue = null; graph = null; embedIndex = null; for (const p of pending.values()) p.reject(new Error('The engine closed.')); pending.clear(); };
   return ws;
 }
 
@@ -281,6 +282,17 @@ async function graphOf() {
   return graph;
 }
 
+/**
+ * Semantic search for lapin_find (docs/plan-mcp-small-models.md, S6), when `--embed` or LAPIN_MCP_EMBED asks for it: a local
+ * Ollama's embedding model, loopback only, built on the first find and cached in a file. Not available: null, and find is lexical.
+ */
+const EMBED = embedSettings();
+if (EMBED?.error) process.stderr.write(`lapin-mcp: ${EMBED.error}\n`);
+function semanticIndex(g) {
+  if (!EMBED || EMBED.error) return Promise.resolve(null);
+  return embedIndex ??= buildIndex(g, ollamaEmbedder(EMBED), { model: EMBED.model }).catch(() => { embedIndex = null; return null; });
+}
+
 /** The curated calls known to work, by command (scripts/lapin-mcp-examples.json); none when the file is not beside the script. */
 let examples = null;
 const examplesOf = () => examples ??= (() => { try { return JSON.parse(readFileSync(join(dirname(new URL(import.meta.url).pathname), 'lapin-mcp-examples.json'), 'utf8')); } catch { return {}; } })();
@@ -315,7 +327,13 @@ async function hintFor(command, message) {
 /** One engine command (one undo step), with what a failed one should carry for a model that guessed. */
 async function runCommand(command, args) {
   try {
-    const r = await call('doc.execute', { command, args: withoutEmpty(args) });
+    // dryRun: the engine tries the command on a copy of the model (doc.preview) and says what it would do; nothing changes, no undo step.
+    if (args?.dryRun === true) {
+      const { dryRun: _, ...rest } = args;
+      return previewSummary(await call('doc.preview', { command, args: withoutEmpty(rest) }), await modelNow());
+    }
+    const { dryRun: _off, ...real } = args ?? {};
+    const r = await call('doc.execute', { command, args: withoutEmpty(real) });
     return r;
   } catch (e) { throw new Error(await hintFor(command, e instanceof Error ? e.message : String(e))); }
 }
@@ -327,7 +345,7 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { query: { type: 'string' }, kind: { type: 'string', enum: ['command', 'query'] }, module: { type: 'string', description: 'Only this module, e.g. architecture' }, limit: { type: 'integer', description: '1-20, 8 by default' } }, required: ['query'] },
     run: async ({ query, kind, module, limit }) => {
       const g = await graphOf();
-      const r = find(g, String(query ?? ''), { kind, module, limit: Number.isInteger(limit) ? limit : 8 });
+      const r = await hybridFind(g, await semanticIndex(g), String(query ?? ''), { kind, module, limit: Number.isInteger(limit) ? limit : 8 });
       return r.length ? r.map(line).join('\n') : `Nothing fits "${query}": try other words, or lapin_info for the whole list.`;
     },
   },
@@ -420,8 +438,8 @@ const TOOLS = [
   {
     name: 'lapin_execute',
     description: 'Run one engine command (one undo step), e.g. command "architecture.addWall" with args {"x1":0,"y1":0,"x2":5,"y2":0} (metres). Commands and their classes come from lapin_info. Returns what the command returns (often the new id).',
-    inputSchema: { type: 'object', properties: { command: { type: 'string' }, args: { type: 'object' } }, required: ['command'] },
-    run: ({ command, args }) => runCommand(command, args),
+    inputSchema: { type: 'object', properties: { command: { type: 'string' }, args: { type: 'object' }, dryRun: { type: 'boolean', description: 'Only say what it would create, change or remove; nothing changes' } }, required: ['command'] },
+    run: ({ command, args, dryRun }) => runCommand(command, dryRun === true ? { ...(args ?? {}), dryRun: true } : args),
   },
   {
     name: 'lapin_query',

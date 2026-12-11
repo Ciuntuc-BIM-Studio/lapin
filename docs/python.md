@@ -54,6 +54,7 @@ so another program listening on 14913 is never taken for Lapin (`project` is nul
 | `lapin.architecture.add_wall(x1=0, y1=0, x2=5, y2=0, height=2.8)` | A command by its namespace and name, typed from the catalogue (below): one undo step. Returns what the command returns (often `{"id": …}`, read as `r.id`). |
 | `lapin.execute("architecture.addWall", {"x1": 0, …})` | The same, by the engine's names. |
 | `lapin.query("schedule.csv", {"id": …})` | A question that changes nothing; typed too: `lapin.schedule.csv(id=…)`. |
+| `lapin.preview("architecture.addWall", {…})` | A command tried on a copy and given back (`doc.preview`): what would be created, changed or removed (`{changed, removed}`) or `{problem}`; nothing changes, no undo step. |
 | `lapin.undo()`, `lapin.redo()` | One step back or forward. |
 | `lapin.save()`, `lapin.save("/abs/path/house.lapin")` | The project saved, to its own file or to the path. |
 | `lapin.info()` | `session.info`: the product, its modules, the commands (name, label), the classes and their fields. |

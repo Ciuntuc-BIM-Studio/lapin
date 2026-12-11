@@ -16,7 +16,7 @@
     "test:store": "node --test deploy/store/server/server.test.mjs deploy/store/server/paid.test.mjs",
     "test:engine": "dotnet test engine/tests/Lapin.Engine.Tests -v q -nologo",
     "test:python": "node scripts/test-python.mjs",
-    "test:catalogue": "node --test scripts/command-catalogue.test.mjs scripts/update-notes.test.mjs scripts/lapin-mcp-graph.test.mjs scripts/lapin-mcp-model.test.mjs scripts/lapin-mcp-tools.test.mjs",
+    "test:catalogue": "node --test scripts/command-catalogue.test.mjs scripts/update-notes.test.mjs scripts/lapin-mcp-graph.test.mjs scripts/lapin-mcp-model.test.mjs scripts/lapin-mcp-tools.test.mjs scripts/lapin-mcp-embed.test.mjs",
     "perf:guard": "node scripts/perf-guard.mjs",
     "products": "node scripts/product.mjs",
     "check:licenses": "node scripts/check-licenses.mjs",

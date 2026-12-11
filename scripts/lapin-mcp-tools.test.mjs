@@ -44,3 +44,18 @@ test('compact keeps the names and shortens long property notes', () => {
   const s = compact({ type: 'object', properties: { a: { type: 'string', description: 'x'.repeat(100) } } });
   assert.equal(s.properties.a.description.length, 40);
 });
+
+test('the installed app carries every file the bridge loads', () => {
+  // The bridge and its neighbours are copied into the app's resources by scripts/build-product.mjs; a file missing there is an import error in the installed app.
+  const dir = new URL('./', import.meta.url);
+  const listed = new Set([...readFileSync(new URL('./build-product.mjs', import.meta.url), 'utf8').matchAll(/for \(const f of \[([^\]]*)\]\) cpSync/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])));
+  assert.ok(listed.size > 0, 'build-product.mjs no longer copies the bridge the way this test reads');
+  const needed = new Set(['lapin-mcp.mjs']);
+  const scan = (name) => {
+    const src = readFileSync(new URL(name, dir), 'utf8');
+    for (const m of src.matchAll(/(?:from|import\()\s*'\.\/(lapin-mcp[\w-]*\.mjs)'/g)) if (!needed.has(m[1])) { needed.add(m[1]); scan(m[1]); }
+    for (const m of src.matchAll(/'(lapin-mcp[\w-]*\.json)'/g)) needed.add(m[1]);
+  };
+  scan('lapin-mcp.mjs');
+  for (const f of needed) assert.ok(listed.has(f), `${f} is loaded by the bridge but build-product.mjs does not copy it`);
+});

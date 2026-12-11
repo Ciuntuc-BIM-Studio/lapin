@@ -29,7 +29,7 @@ from ._ui import UI
 
 __all__ = [
     "__version__", "Lapin", "LapinError", "LapinWarning", "Batch", "Deferred", "Step", "Element", "Model", "Obj",
-    "connect", "engines", "client", "close", "call", "execute", "query", "undo", "redo", "save", "export_mesh", "info", "quantities",
+    "connect", "engines", "client", "close", "call", "execute", "query", "preview", "undo", "redo", "save", "export_mesh", "info", "quantities",
     "snapshot", "state", "batch", "step", "selection", "on", "catalogue", "ns", "command", "ui", "UI",
     "create_body", "set_body", "global_id", "selected", "measure", "measure_value", "remove_measure", "watch", "unwatch",
     "bodies", "from_topologic", "to_topologic", "topologic_adjacency", "room_adjacency",
@@ -82,6 +82,10 @@ def execute(command: str, args: dict | None = None) -> Any:
 
 def query(name: str, args: dict | None = None) -> Any:
     return client().query(name, args)
+
+
+def preview(command: str, args: dict | None = None) -> Any:
+    return client().preview(command, args)
 
 
 def undo() -> None:

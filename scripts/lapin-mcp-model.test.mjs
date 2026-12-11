@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { modelOf, overview, elements, aggregate, neighbors, path, pick, measure, AskError } from './lapin-mcp-model.mjs';
+import { modelOf, previewSummary, overview, elements, aggregate, neighbors, path, pick, measure, AskError } from './lapin-mcp-model.mjs';
 
 // A small model: two storeys, three walls (one with a door), a brick wall type, quantities by id.
 const node = (id, type, name, extra = {}) => ({ id, type, name, props: {}, ...extra });
@@ -87,4 +87,17 @@ test('measure reads what a model writes', () => {
   assert.equal(measure('900 mm'), 0.9);
   assert.equal(measure('1,2'), 1.2);
   assert.equal(measure('wide'), null);
+});
+
+test('a dry run says what would change, create and go, and what the engine refused', () => {
+  const moved = previewSummary({ changed: [{ id: 'W1', type: 'IfcWall', props: { start: [0, 2], end: [5, 2] } }], removed: [] }, m);
+  assert.deepEqual(moved.wouldChange, [{ id: 'W1', class: 'IfcWall', name: 'Wall A', changes: { start: [null, [0, 2]], end: [null, [5, 2]] } }]);
+  assert.equal(moved.dryRun, true);
+  const added = previewSummary({ changed: [{ id: 'N1', type: 'IfcWall', props: {}, created: true }, { id: 'N2', type: 'IfcMaterial', props: {}, created: true }], removed: [] }, m);
+  assert.deepEqual(added.wouldCreate, { total: 2, byClass: { IfcWall: 1, IfcMaterial: 1 }, first: [{ id: 'N1', class: 'IfcWall' }] });
+  const gone = previewSummary({ changed: [], removed: ['W1', 'D1'] }, m);
+  assert.deepEqual(gone.wouldRemove, [{ id: 'W1', class: 'IfcWall', name: 'Wall A' }, { id: 'D1', class: 'IfcDoor', name: 'D1' }]);
+  assert.deepEqual(previewSummary({ problem: 'There is no IfcWall nope.' }, m), { dryRun: true, ok: false, problem: 'There is no IfcWall nope.', note: 'Nothing was changed.' });
+  const same = previewSummary({ changed: [{ id: 'W1', type: 'IfcWall', props: {} }], removed: [] }, m);
+  assert.match(same.wouldChange[0].changes, /no property shown differs/);
 });
