@@ -1,11 +1,89 @@
 {
-  "architecture.addWall": { "storeyId": "<storey id from lapin_model>", "x1": 0, "y1": 0, "x2": 5, "y2": 0 },
-  "architecture.addDoor": { "wallId": "<wall id>", "along": 2 },
-  "architecture.addWindow": { "wallId": "<wall id>", "along": 4, "width": 1.2 },
-  "architecture.addSlab": { "storeyId": "<storey id>", "points": [[0, 0], [5, 0], [5, 4], [0, 4]] },
-  "structure.addColumn": { "storeyId": "<storey id>", "x": 2, "y": 2 },
-  "storey.create": { "name": "Attic", "elevation": 6, "height": 3 },
-  "element.rename": { "id": "<element id>", "name": "North wall" },
-  "element.delete": { "ids": ["<element id>"] },
-  "element.transform": { "ids": ["<element id>"], "op": "move", "by": [0, 2] }
+  "architecture.addWall": {
+    "storeyId": "<storey id from lapin_model>",
+    "x1": 0,
+    "y1": 0,
+    "x2": 5,
+    "y2": 0
+  },
+  "architecture.addDoor": {
+    "wallId": "<wall id>",
+    "along": 2
+  },
+  "architecture.addWindow": {
+    "wallId": "<wall id>",
+    "along": 4,
+    "width": 1.2
+  },
+  "architecture.addSlab": {
+    "storeyId": "<storey id>",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        0,
+        4
+      ]
+    ]
+  },
+  "structure.addColumn": {
+    "storeyId": "<storey id>",
+    "x": 2,
+    "y": 2
+  },
+  "storey.create": {
+    "name": "Attic",
+    "elevation": 6,
+    "height": 3
+  },
+  "element.rename": {
+    "id": "<element id>",
+    "name": "North wall"
+  },
+  "element.delete": {
+    "ids": [
+      "<element id>"
+    ]
+  },
+  "element.transform": [
+    {
+      "ids": [
+        "<element id>"
+      ],
+      "op": "move",
+      "by": [
+        0,
+        2
+      ]
+    },
+    {
+      "ids": [
+        "<element id>"
+      ],
+      "op": "rotate",
+      "angle": 90,
+      "center": [
+        0,
+        0
+      ]
+    }
+  ],
+  "architecture.addStair": {
+    "storeyId": "<storey id>",
+    "topStoreyId": "<storey id above>",
+    "x": 0,
+    "y": 0,
+    "x2": 3,
+    "y2": 0
+  }
 }

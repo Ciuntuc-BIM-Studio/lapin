@@ -21,6 +21,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { modelOf, overview, elements, aggregate, neighbors, path as modelPath, pick } from './lapin-mcp-model.mjs';
+import { typedTools, profileOf, SMALL_KEEPS, SMALL_INSTRUCTIONS, SHORT, compact } from './lapin-mcp-tools.mjs';
 import { buildGraph, find, line, signature, describeNode, related, closest } from './lapin-mcp-graph.mjs';
 
 const VERSION = '0.1.0';
@@ -294,6 +295,12 @@ const pairs = (v) => (Array.isArray(v) && v.length && v.every((p) => p && typeof
 /** What an error should carry for a model that guessed: the command's arguments, or the nearest commands when there is no such one. */
 async function hintFor(command, message) {
   try {
+    // "There is no IfcBuildingStorey G1.": a guessed id; the ones there are, so the next call can be right.
+    const missing = /^There is no (Ifc\w+)\b/.exec(message);
+    if (missing) {
+      const have = ((await call('doc.snapshot')).nodes ?? []).filter((n) => n.type === missing[1]).slice(0, 8).map((n) => `${n.name} (id ${n.id})`);
+      if (have.length) message = `${message}\nThe ${missing[1]} there are: ${have.join('; ')}.`;
+    }
     const g = await graphOf();
     const n = g.byName.get(command);
     if (n) {
@@ -303,6 +310,14 @@ async function hintFor(command, message) {
     const near = closest(g, command);
     return `${message}\nHint: there is no command "${command}"${near.length ? `; nearest: ${near.map((x) => signature(x)).join('; ')}` : ''}. lapin_find "<what you want to do>" searches them.`;
   } catch { return message; }
+}
+
+/** One engine command (one undo step), with what a failed one should carry for a model that guessed. */
+async function runCommand(command, args) {
+  try {
+    const r = await call('doc.execute', { command, args: withoutEmpty(args) });
+    return r;
+  } catch (e) { throw new Error(await hintFor(command, e instanceof Error ? e.message : String(e))); }
 }
 
 const TOOLS = [
@@ -406,15 +421,7 @@ const TOOLS = [
     name: 'lapin_execute',
     description: 'Run one engine command (one undo step), e.g. command "architecture.addWall" with args {"x1":0,"y1":0,"x2":5,"y2":0} (metres). Commands and their classes come from lapin_info. Returns what the command returns (often the new id).',
     inputSchema: { type: 'object', properties: { command: { type: 'string' }, args: { type: 'object' } }, required: ['command'] },
-    run: async ({ command, args }) => {
-      try {
-        const r = await call('doc.execute', { command, args: withoutEmpty(args) });
-        // A command that took no element changed nothing; saying so keeps a model from reporting a move it did not make.
-        if (r && typeof r === 'object' && Array.isArray(r.ids) && r.ids.length === 0) return { ...r, warning: `Nothing was changed: no element matched. The ids must be of what ${command} works on (drafting.* works on drawing objects, element.* on model elements; lapin_elements finds ids).` };
-        return r;
-      }
-      catch (e) { throw new Error(await hintFor(command, e instanceof Error ? e.message : String(e))); }
-    },
+    run: ({ command, args }) => runCommand(command, args),
   },
   {
     name: 'lapin_query',
@@ -484,6 +491,17 @@ const TOOLS = [
   },
 ];
 
+/** The typed tools (scripts/lapin-mcp-tools.json), each one engine command. */
+const typed = (() => {
+  try { return typedTools(JSON.parse(readFileSync(join(dirname(new URL(import.meta.url).pathname), 'lapin-mcp-tools.json'), 'utf8'))).map((t) => ({ ...t, run: (a) => runCommand(t.command, { ...(a ?? {}), ...t.fixed }) })); } catch { return []; }
+})();
+const PROFILE = profileOf();
+/** The tools this run offers: all of them in `full`, in `small` the questions, the typed tools, execute, undo and save, in one line each. */
+const OFFERED = PROFILE === 'small'
+  ? [...TOOLS.filter((t) => SMALL_KEEPS.includes(t.name)).map((t) => ({ ...t, description: SHORT[t.name] ?? t.description, inputSchema: compact(t.inputSchema) })), ...typed]
+  : TOOLS;
+const offered = () => OFFERED;
+
 function reply(id, result) { process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, result })}\n`); }
 function fail(id, code, message) { process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, error: { code, message } })}\n`); }
 
@@ -495,12 +513,12 @@ async function handle(msg) {
         protocolVersion: params?.protocolVersion ?? '2025-06-18',
         capabilities: { tools: {} },
         serverInfo: { name: 'lapin', version: VERSION },
-        instructions: 'Drive the open Lapin (a BIM modeller on IFC). Call lapin_info first; lengths are metres; every lapin_execute is one undo step the user sees at once.',
+        instructions: PROFILE === 'small' ? SMALL_INSTRUCTIONS : 'Drive the open Lapin (a BIM modeller on IFC). Call lapin_info first; lengths are metres; every lapin_execute is one undo step the user sees at once.',
       });
     case 'ping': return reply(id, {});
-    case 'tools/list': return reply(id, { tools: TOOLS.map(({ run: _, ...t }) => t) });
+    case 'tools/list': return reply(id, { tools: offered().map(({ run: _, command: _c, fixed: _f, ...t }) => t) });
     case 'tools/call': {
-      const tool = TOOLS.find((t) => t.name === params?.name);
+      const tool = offered().find((t) => t.name === params?.name);
       if (!tool) return fail(id, -32602, `Unknown tool ${params?.name}`);
       try {
         const result = await tool.run(params.arguments ?? {});

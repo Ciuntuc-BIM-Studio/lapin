@@ -45,6 +45,18 @@ export const TASKS = [
   { id: 'undo', prompt: 'Undo the last change.',
     setup: async (c) => { await wall(c, 0, 0, 5, 0); await wall(c, 0, 3, 5, 3); },
     check: async ({ nodes }) => walls(await nodes()).length === 1 },
-  { id: 'wall-type', prompt: 'List the names of the wall types the project has, then answer with them separated by commas.',
+  // A new project has no wall type until a wall is drawn (the default one is made on first use), so the task draws one first.
+  { id: 'wall-type', prompt: 'List the names of the wall types the project has and answer with them, separated by commas.',
+    setup: async (c) => { await wall(c, 0, 0, 5, 0); },
     check: async (_c, answer) => /brick/i.test(answer) },
+
+  // Held out (--set extra): none of these has a typed tool, so the model must find the command (lapin_find, lapin_describe).
+  { set: 'extra', id: 'wall-height', prompt: 'Change the height of the wall to 2.5 m.',
+    setup: async (c) => { await wall(c, 0, 0, 5, 0); },
+    check: async ({ nodes }) => { const w = walls(await nodes()); return w.length === 1 && near(w[0].props.height, 2.5); } },
+  { set: 'extra', id: 'rotate', prompt: 'Rotate the wall 90 degrees counter-clockwise around its start point (0, 0).',
+    setup: async (c) => { await wall(c, 0, 0, 5, 0); },
+    check: async ({ nodes }) => { const w = walls(await nodes()); return w.length === 1 && near(len(w[0]), 5) && near(w[0].props.start[0], 0) && near(w[0].props.start[1], 0) && near(w[0].props.end[0], 0) && near(w[0].props.end[1], 5); } },
+  { set: 'extra', id: 'stair', prompt: 'On the Ground floor add a straight stair that rises to the First floor.',
+    check: async ({ nodes }) => (await nodes()).filter((n) => /^IfcStair/.test(n.type)).length >= 1 },
 ];

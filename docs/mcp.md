@@ -48,6 +48,10 @@ The engine listens only on 127.0.0.1.
 | `lapin_undo`, `lapin_redo` | One step back or forward. |
 | `lapin_save` | Save the project; the reply lists what the save could not carry over from the file the project was read from (a damaged version part or issued file left out, with a warning), when anything. |
 
+## The small profile (for local models)
+
+A model of 7–32B parameters has a small context and picks arguments less surely. `--profile small` (or `LAPIN_MCP_PROFILE=small` in the bridge's environment) offers 26 tools in one line each: the questions (`lapin_find`, `lapin_describe`, `lapin_related`, `lapin_overview`, `lapin_elements`, `lapin_aggregate`, `lapin_neighbors`, `lapin_path`, `lapin_pick`), a typed tool for the common edits (`lapin_add_wall`, `lapin_add_door`, `lapin_add_window`, `lapin_add_slab`, `lapin_add_column`, `lapin_add_beam`, `lapin_add_room`, `lapin_add_storey`, `lapin_rename`, `lapin_delete`, `lapin_move`, `lapin_copy_to_storeys`, `lapin_set_wall_type`), `lapin_execute` and `lapin_query` for everything else, `lapin_undo` and `lapin_save`. It also tells the model the working order at start (the MCP `instructions`). The typed tools are the entries of `scripts/lapin-mcp-tools.json`; adding a command is adding an entry. With OpenCode: `"lapin": {"type": "local", "command": ["node", "/path/to/lapin-mcp.mjs", "--profile", "small"]}` in `opencode.json`. `node scripts/mcp-eval/run.mjs --model <ollama model>` measures a model (docs/plan-mcp-small-models.md).
+
 ## Replies
 
 Every call is answered `{id, result}` or `{id, error}`; a reply may carry `warnings` beside its result, what went wrong though the call went through: a save (`project.save`, `project.saveBytes`, the version calls) that could not carry something over from the file the project was read from, the recovery journal not written. `lapin_save` lists them. Some results worth knowing in full:

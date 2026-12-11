@@ -4,7 +4,7 @@
  * per task: solved or not, the calls it made, the tokens it read and wrote, the time and the first wrong call.
  *
  *   node scripts/mcp-eval/run.mjs --model qwen3-coder:30b [--hide lapin_find,lapin_describe,lapin_related] [--tasks door,wall]
- *        [--repeat 3] [--trace] [--ctx 16384] [--max-calls 12] [--out results.json] [--host-dll …] [--ollama http://127.0.0.1:11434]
+ *        [--set main|extra] [--repeat 3] [--trace] [--ctx 16384] [--max-calls 12] [--out results.json] [--host-dll …] [--ollama http://127.0.0.1:11434]
  *
  * It starts its own engine (port 47830 by default, a fresh user folder), never the user's open Lapin. The loop is ours:
  * Ollama's /api/chat with the bridge's tools (temperature 0.1, no thinking), so a result is repeatable.
@@ -59,13 +59,13 @@ async function chat(messages, tools) {
   return r.json();
 }
 
-async function runTask(task, engine, mcp, tools) {
+async function runTask(task, engine, mcp, tools, instructions) {
   const e = await connect(port);
   await e.call('project.new');
   const nodes = await e.nodes();
   const c = { e, nodes: () => e.nodes(), ground: nodes.find((n) => n.name === 'Ground floor').id };
   await task.setup?.(c);
-  const messages = [{ role: 'system', content: SYSTEM }, { role: 'user', content: task.prompt }];
+  const messages = [{ role: 'system', content: instructions ? `${SYSTEM}\n\n${instructions}` : SYSTEM }, { role: 'user', content: task.prompt }];
   const t0 = Date.now();
   const r = { id: task.id, calls: 0, tokensIn: 0, tokensOut: 0, errors: 0, firstError: null, answer: '', note: '' };
   try {
@@ -98,14 +98,16 @@ const engine = await startEngine({ hostDll, product, modules: join(engineRoot, '
 const mcp = bridgeClient(port);
 const results = [];
 try {
-  await mcp.init();
+  // A client puts the server's instructions in the model's system prompt; so does this one.
+  const instructions = (await mcp.init()).result?.instructions;
   const all = await mcp.tools();
   const shown = all.filter((t) => !hide.has(t.name));
   const tools = shown.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
   console.log(`model ${model}, ${shown.length} tools (${shown.map((t) => t.name).join(', ')}), ctx ${ctx}`);
-  const chosen = TASKS.filter((t) => !only.length || only.includes(t.id));
+  // The held-out tasks (--set extra) are run apart: the main set is what the typed tools were made for.
+  const chosen = TASKS.filter((t) => (only.length ? only.includes(t.id) : (t.set ?? 'main') === arg('set', 'main')));
   for (const task of chosen.flatMap((t) => Array(repeat).fill(t))) {
-    const r = await runTask(task, engine, mcp, tools);
+    const r = await runTask(task, engine, mcp, tools, instructions);
     results.push(r);
     console.log(`${r.solved ? 'ok  ' : 'FAIL'} ${r.id.padEnd(14)} calls ${String(r.calls).padStart(2)}  in ${String(r.tokensIn).padStart(6)}  out ${String(r.tokensOut).padStart(5)}  ${(r.ms / 1000).toFixed(0).padStart(3)} s${r.firstError ? `   first error: ${r.firstError}` : ''}${r.note ? `   ${r.note}` : ''}`);
   }
