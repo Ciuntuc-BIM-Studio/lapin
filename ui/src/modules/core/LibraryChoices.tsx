@@ -10,6 +10,8 @@ import { engine, execute, useSession } from '../../engine/session';
 import { notify } from '../../app/store';
 import { ChoiceAll, ChoicesNote, ChoiceSelect } from '../../platform/ImportPreview';
 import type { Choice } from '../../platform/libraryFile';
+import { FrameGroup, FrameRow } from '../../shell/DialogFrame';
+import { useDialogFrames } from '../../shell/dialogFrameState';
 
 export interface MaterialConflict { name: string; differs: string[] }
 export interface TypeConflict { key: string; name: string; label?: string; differs: string[] }
@@ -56,7 +58,38 @@ export function LibraryChoices({ materials, types, value, onChange }: {
     onChange({ ...value, [kind]: Object.fromEntries(Object.keys(value[kind]).map((k) => [k, choice])) });
   };
   const pick = (kind: 'materials' | 'types', key: string, choice: string) => onChange({ ...value, [kind]: { ...value[kind], [key]: choice } });
+  const frameOn = useDialogFrames((st) => st.newFrame);
   if (materials.length === 0 && types.length === 0) return null;
+  if (frameOn) {
+    // The new dialog frame (T2): a group for what the project has otherwise, a row for each, what differs beside its name, the same choices.
+    return (
+      <div className="library-choices dframe-choices" data-testid="library-choices">
+        {materials.length > 0 && (
+          <FrameGroup id="library-choices-materials" title="Materials the project already has, defined otherwise" summary={[String(materials.length)]}>
+            <FrameRow label="All the materials"><ChoiceAll choices={M} labels={M_LABELS} title="The same choice for every material" data-choice-all="materials" onChoose={(c) => all('materials', c)} /></FrameRow>
+            {materials.map((m) => (
+              <FrameRow key={m.name} label={<span data-no-i18n>{m.name}</span>} title={m.differs.join(', ')}>
+                <ChoiceSelect choices={M} labels={M_LABELS} value={(value.materials[m.name] ?? 'keep') as Choice} data-choice-material={m.name} onChange={(c) => pick('materials', m.name, c)} />
+                <Differs list={m.differs} />
+              </FrameRow>
+            ))}
+          </FrameGroup>
+        )}
+        {types.length > 0 && (
+          <FrameGroup id="library-choices-types" title="Types the project already has, made otherwise" summary={[String(types.length)]}>
+            <FrameRow label="All the types"><ChoiceAll choices={T} title="The same choice for every type" data-choice-all="types" onChoose={(c) => all('types', c)} /></FrameRow>
+            {types.map((t) => (
+              <FrameRow key={t.key} label={<>{t.label && <span className="muted small">{t.label} · </span>}<span data-no-i18n>{t.name}</span></>} title={t.differs.join(', ')}>
+                <ChoiceSelect choices={T} value={(value.types[t.key] ?? 'both') as Choice} data-choice-type={t.name} onChange={(c) => pick('types', t.key, c)} />
+                <Differs list={t.differs} />
+              </FrameRow>
+            ))}
+          </FrameGroup>
+        )}
+        <ChoicesNote />
+      </div>
+    );
+  }
   return (
     <div className="library-choices" data-testid="library-choices">
       {materials.length > 0 && (

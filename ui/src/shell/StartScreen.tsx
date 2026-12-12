@@ -77,7 +77,7 @@ function LocalStart({ cde }: { cde: boolean }) {
       <section className="start-left">
         <h1 className="start-brand"><BrandName big /></h1>
         <p className="muted">{tagline()}</p>
-        {open && <button type="button" className="btn primary big" data-start="back" onClick={back}><ArrowLeft size={18} /><span data-no-i18n>{t('Back to')} {doc?.path ? projectTitle(doc.path) : t('New project')}</span></button>}
+        {open && <button type="button" className="btn primary big" data-start="back" onClick={back}><ArrowLeft size={18} /><span data-no-i18n>{doc?.path ? t('Back to {name}').replace('{name}', projectTitle(doc.path)) : t('Back to the new project')}</span></button>}
         <button type="button" className={`btn big${open ? '' : ' primary'}`} disabled={!connected} onClick={() => void newProject()}><FilePlus2 size={18} />New project</button>
         <MaterialStandardChoice />
         {fromTemplate && <p className="muted small" data-start="default-template"><span>From the template</span> <span data-no-i18n>{fromTemplate.name}</span></p>}

@@ -21,6 +21,9 @@ describe('the discipline of a tool', () => {
     expect(disciplineOf('mep', tool('mep.run', 'Duct run'))).toBe('mechanical');
     expect(disciplineOf('mep', tool('mep.outlet', 'Outlet'))).toBe('electrical');
     expect(disciplineOf('mep', tool('mep.sink', 'Kitchen sink'))).toBe('plumbing');
+    expect(disciplineOf('mep', tool('mep.smokeDetector', 'Smoke detector'))).toBe('fire');
+    expect(disciplineOf('mep', tool('mep.hydrant', 'Fire hydrant'))).toBe('fire');
+    expect(disciplineOf('mep', tool('mep.dataOutlet', 'Data outlet'))).toBe('telecom');
     expect(disciplineOf('mep', tool('mep.more.newSystem', 'New system'))).toBe('mechanical');
   });
 });

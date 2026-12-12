@@ -66,6 +66,9 @@ export function LiveBox({ toScreen }: { toScreen: ToScreen }) {
         {/* Measuring (Scale image): the distance the two points are apart now, and the true one typed beside it. */}
         <span className="live-cell ro" title={t('Measured')}><span className="live-label">↔</span>{formatLength(m.len)}<span className="live-unit">{unitLabel()}</span></span>
         {cell('len', '=', '?', live.len ? '' : unitLabel())}
+      </> : live.across ? <>
+        {/* The width of a rotated rectangle: across its first side (forum topic 353), the one thing to type. */}
+        {cell('len', 'W', formatLength(m.len), unitLabel())}
       </> : live.mode === 'abs' ? <>
         <span className="live-tag" data-testid="live-coord-mode" title={t('Absolute coordinates (#x,y or x,y); type @ for relative')}>ABS</span>
         {cell('len', 'X', formatLength(xy.x), unitLabel())}

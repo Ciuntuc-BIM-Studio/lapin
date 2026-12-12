@@ -960,6 +960,8 @@ export function PlanView() {
 
   // A tool drawing from a point (or from a reference point before the first point, forum #126): its length/angle or X/Y offsets can be typed.
   const live = useLive();
+  /** A tool drawing the rotated rectangle (the outline shape chosen, or the tool's own). */
+  const rotatedOutlineTool = (t: typeof tool) => { const g = t?.gesture; return g?.kind === 'polygon' && !!g.shapes && (g.shape ?? useOutlineShape.getState().shape) === 'rotated'; };
   const clickRef = useRef(click);
   clickRef.current = click;
   const last = pts[pts.length - 1];
@@ -975,6 +977,8 @@ export function PlanView() {
         refPt && refMode === 'xy' ? { rect: `datum:${tool?.id ?? 'point'}` } : refPt ? { rect: `ref:${tool?.id ?? 'point'}`, delta: true }
           : k === 'rectangle' && last ? { rect: tool?.id ?? 'rectangle' }
           : last && tool?.gesture?.kind === 'twoPoints' && tool.gesture.measure ? { measure: true }
+          // The third step of a rotated rectangle: one field, the width across the first side.
+          : k === 'polygon' && pts.length >= 2 && rotatedOutlineTool(tool) ? { across: [pts[0], pts[1]] as [Vec2, Vec2] }
           : last && (k === 'twoPoints' || k === 'polyline' || k === 'polygon') ? { angles: true, ...(ref ? { ref } : {}) } : {});
     } else liveEnd('tool');
   }, [last, refPt, refMode, tool]);

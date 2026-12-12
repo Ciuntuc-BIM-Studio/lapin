@@ -15,12 +15,16 @@ import { PendingDialog } from '../core/PendingDialog';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { mergeEdge, type Edge } from './roofEdges';
 import { EDGE, OUTLINE, extentsOf, type LayerExtent } from './layerExtents';
-import { ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, Save, Trash2, X, BookMarked, FileDown, FileUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Home, Pencil, Plus, RotateCcw, Save, Trash2, X, BookMarked, FileDown, FileUp } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { pickFile, safeFileName, saveFile } from '../../engine/files';
 import type { FieldDescriptor } from '../../engine/protocol';
 import { t, useLang } from '../../i18n';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs, PreviewPane } from '../../shell/DialogFrame';
+import { FrameBrowser } from '../../shell/FrameBrowser';
+import { useDialogFrames } from '../../shell/dialogFrameState';
+import { roofGroups, roofSummary } from './roofFrameTabs';
 import { openCutout } from './roofCutout';
 import {
   applyRoofTemplateArgs, exportRoofTemplatesJson, forgetRoofTemplate, importRoofTemplates,
@@ -225,6 +229,9 @@ export function RoofDialog() {
   const [tab, setTab] = useState<Tab>(() => initialTab ?? 'shape');
   const [draft, setDraft] = useState<Draft>({ attrs: {} });
   const [preview, setPreview] = useState<Preview | null>(null);
+  const frameOn = useDialogFrames((st) => st.newFrame);
+  const [browse, setBrowse] = useState('');
+  const [view, setView] = useState<string | null>(null);
   const [userTemplates, setUserTemplates] = useState<UserRoofTemplate[]>(() => libraryRoofTemplates());
 
   useEffect(() => subscribeRoofTemplates(() => setUserTemplates(libraryRoofTemplates())), []);
@@ -372,65 +379,7 @@ export function RoofDialog() {
     );
   });
 
-  return (
-    <div className="dialog-backdrop" role="dialog" aria-label="Roof configurator">
-      <div className="dialog wide roof-dialog">
-        <header className="dialog-head">
-          <span className="panel-title">Roof configurator <span className="muted small">· {node.name}</span></span>
-          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction('Close without applying the changes?')) close(); }} title="Close"><X size={15} /></button>
-        </header>
-        <div className="dialog-body split">
-          <div className="type-list roof-styles">
-            <button type="button" className={`tree-item${!current ? ' on' : ''}`} onClick={() => setDraft({ attrs: {} })} title="The roof as it is">{node.props.style ? 'As it is' : 'Shaped by hand'}</button>
-            <p className="eyebrow">Project</p>
-            {own.length === 0 && <p className="muted small">Configure a roof, then Save as style.</p>}
-            {own.map((s) => (
-              <div key={s.id} className="row roof-own">
-                <button type="button" className={`tree-item grow${current === s.id ? ' on' : ''}`} onClick={() => pickStyle(s.id)}>
-                  <span className="grow">{s.label}</span>
-                  <span className="muted small">{t(s.shape)}{s.shape === 'barrel' ? '' : ` ${s.pitch}°`}{s.structure && s.structure !== 'rafters' ? ` · ${s.structure}` : ''}</span>
-                </button>
-                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the roof style'), s.label); if (n?.trim()) void execute('architecture.renameRoofStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
-                <button type="button" className="icon mini" title="Delete the style (its roofs keep how they look)" onClick={async () => { if (await confirmAction(t('Delete this roof style? Its roofs keep how they look.'))) void execute('architecture.deleteRoofStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
-              </div>
-            ))}
-            <div className="row roof-own">
-              <p className="eyebrow grow">User templates</p>
-              <button type="button" className="icon mini" title="Import user templates from JSON…" onClick={() => void importUserTemplates()}><FileUp size={12} /></button>
-              {userTemplates.length > 0 && <button type="button" className="icon mini" title="Export all user templates to JSON…" onClick={() => void exportUserTemplates(userTemplates, 'roof-templates')}><FileDown size={12} /></button>}
-            </div>
-            {userTemplates.length === 0 && <p className="muted small">Save a roof as a template to reuse it in future projects.</p>}
-            {userTemplates.map((tpl) => (
-              <div key={tpl.id} className="row roof-own">
-                <button type="button" className={`tree-item grow${current === tpl.id ? ' on' : ''}`} onClick={() => pickUserTemplate(tpl)}>
-                  <span className="grow">{tpl.label}</span>
-                  <span className="muted small">{t(tpl.shape)}{tpl.shape === 'barrel' ? '' : ` ${tpl.pitch}°`}{tpl.structure && tpl.structure !== 'rafters' ? ` · ${tpl.structure}` : ''}</span>
-                </button>
-                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the roof template'), tpl.label); if (n?.trim()) renameRoofTemplate(tpl.id, n); }}><Pencil size={12} /></button>
-                <button type="button" className="icon mini" title="Export template to JSON…" onClick={() => void exportUserTemplates([tpl], tpl.label)}><FileDown size={12} /></button>
-                <button type="button" className="icon mini" title="Delete user template" onClick={async () => { if (await confirmAction(t('Delete this user roof template?'))) { forgetRoofTemplate(tpl.id); if (draft.templateId === tpl.id) setDraft({ attrs: {} }); } }}><Trash2 size={12} /></button>
-              </div>
-            ))}
-            {families.map((fam) => (
-              <div key={fam}>
-                <p className="eyebrow">{fam}</p>
-                {styles.filter((s) => s.family === fam).map((s) => (
-                  <button key={s.id} type="button" data-style={s.id} className={`tree-item${current === s.id ? ' on' : ''}`} title={s.description || undefined} onClick={() => pickStyle(s.id)}>
-                    <span className="grow">{s.label}</span>
-                    <span className="muted small">{t(s.shape)}{s.shape === 'barrel' || s.shape === 'flat' ? '' : ` ${s.pitch}°`}{s.structure ? ` · ${s.structure}` : ''}</span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-          <div className="roof-edit">
-            <div className="tabs-inline" role="tablist">
-              {TABS.map(([k, l]) => <button key={k} type="button" role="tab" data-tab={k} aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-            </div>
-            <div className="joinery-edit">
-              <div className="joinery-form">
-                {rows}
-                {tab === 'shape' && contour.length > 0 && (
+  const edgesEl = (
                   <table className="roof-edges">
                     <thead><tr><th>Edge</th><th>Kind</th><th>°</th><th>Overhang</th><th title="Gutter">⌣</th></tr></thead>
                     <tbody>
@@ -452,8 +401,8 @@ export function RoofDialog() {
                       })}
                     </tbody>
                   </table>
-                )}
-                {tab === 'covering' && (
+  );
+  const coveringEl = (
                   <>
                     {value('gutterProfile') !== 'none' && (
                       <label className="field-line roof-field"><span className="eyebrow">Gutter colour</span>
@@ -468,8 +417,8 @@ export function RoofDialog() {
                       <p className="muted small"><span className="swatch" style={{ background: covering.color }} /> {covering.id}{Number.isFinite(pitch) && pitch < covering.minPitch ? ` · below its ${covering.minPitch}° the covering does not shed water` : ` · from ${covering.minPitch}°`}</p>
                     )}
                   </>
-                )}
-                {tab === 'layers' && (
+  );
+  const layersEl = (
                   <div className="roof-layers" data-testid="roof-layers-editor">
                     {roofLayers.length === 0 ? (
                       <p className="muted small">Using default covering and structure. Add layers to define a custom multi-layer buildup.</p>
@@ -568,8 +517,8 @@ export function RoofDialog() {
                       </div>
                     )}
                   </div>
-                )}
-                {tab === 'openings' && (
+  );
+  const openingsEl = (
                   openings.length === 0
                     ? <p className="muted small">No roof windows, dormers or cut-outs yet: Architecture → Opening, In a roof, then a click on a slope.</p>
                     : (
@@ -591,7 +540,156 @@ export function RoofDialog() {
                         </tbody>
                       </table>
                     )
-                )}
+  );
+
+  if (frameOn) {
+    // The new dialog frame (T2): the same state, the same handlers and the same blocks, in a rail with a browser of styles, tabs of
+    // groups, the engine's plan and section on the right, the actions below.
+    const AS_IT_IS = '__as-it-is';
+    const item = (id: string, label: string, shape: string, pit: number, structure: string | null | undefined, group?: string, flat = false) =>
+      ({ id, label, group, note: `${t(shape)}${shape === 'barrel' || (flat && shape === 'flat') ? '' : ` ${pit}°`}${structure && structure !== 'rafters' ? ` · ${structure}` : ''}`, keywords: `${shape} ${structure ?? ''}` });
+    const items = [
+      { id: AS_IT_IS, label: node.props.style ? 'As it is' : 'Shaped by hand' },
+      ...own.map((s) => item(s.id, s.label, s.shape, s.pitch, s.structure, 'Project')),
+      ...userTemplates.map((u) => item(u.id, u.label, u.shape, u.pitch, u.structure, 'User templates')),
+      ...styles.map((s) => item(s.id, s.label, s.shape, s.pitch, s.structure, s.family, true)),
+    ];
+    const chosenOwn = own.find((s) => s.id === current);
+    const chosenTemplate = userTemplates.find((u) => u.id === current);
+    const onSelect = (id: string) => {
+      if (id === AS_IT_IS) setDraft({ attrs: {} });
+      else { const tpl = userTemplates.find((u) => u.id === id); if (tpl) pickUserTemplate(tpl); else pickStyle(id); }
+    };
+    const kindOf = (k: string) => fields.get(k)?.kind;
+    const extras = { edges: edgesEl, covering: coveringEl, layers: layersEl, openings: openingsEl } as const;
+    const tabContent = (id: Tab) => {
+      const keys = FIELDS[id].filter(([k, when]) => fields.has(k) && (!when || when(value))).map(([k]) => k);
+      return roofGroups(id, keys).map((g) => (
+        <FrameGroup key={g.id} id={`roof-${g.id}`} title={g.title} defaultCollapsed={g.collapsed} summary={roofSummary(g.keys, kindOf, (k) => (k === 'collarSection' ? value(k) ?? value('rafterSection') : value(k)))}>
+          {g.keys.map((k) => {
+            const f = fields.get(k)!;
+            return <FrameRow key={k} label={f.label}><FieldInput f={f} value={k === 'collarSection' ? (value(k) ?? value('rafterSection')) : value(k)} onChange={(v) => set(k, v)} /></FrameRow>;
+          })}
+          {g.extra && (g.extra !== 'edges' || contour.length > 0) && extras[g.extra]}
+        </FrameGroup>
+      ));
+    };
+    const section = (tab === 'framing' || tab === 'layers') && preview?.section;
+    const shownView = view ?? (section ? 'section' : 'plan');
+    const tabs = TABS.map(([k, l]) => ({ id: k, label: l, content: k === tab ? tabContent(k) : null }));
+    const status = dirty ? (draft.style ? `${styles.find((s) => s.id === draft.style)?.label ?? own.find((s) => s.id === draft.style)?.label ?? draft.style}${Object.keys(draft.attrs).length || draft.edges ? ', changed by hand' : ''}` : activeTemplate ? activeTemplate.label : 'Changed, not applied') : node.name;
+    return (
+      <DialogFrame id="roof" title="Roof configurator" onClose={async () => { if (!dirty || await confirmAction('Close without applying the changes?')) close(); }}
+        rail={[{ id: 'styles', label: 'Styles', icon: <Home size={15} /> }]}
+        browser={() => (
+          <div className="roof-styles">
+            <FrameBrowser id="roof" label="Styles" items={items} selected={current ?? AS_IT_IS} onSelect={onSelect} search={browse} onSearch={setBrowse} searchLabel="Search" empty="Nothing matches." itemIdData="style"
+              footer={(
+                <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+                  {(chosenOwn || chosenTemplate) && <button type="button" className="icon mini" title="Rename" onClick={async () => {
+                    const n = await promptText(t(chosenOwn ? 'Name of the roof style' : 'Name of the roof template'), (chosenOwn ?? chosenTemplate)!.label);
+                    if (!n?.trim()) return;
+                    if (chosenOwn) void execute('architecture.renameRoofStyle', { styleId: chosenOwn.id, name: n }); else renameRoofTemplate(chosenTemplate!.id, n);
+                  }}><Pencil size={12} /></button>}
+                  {chosenOwn && <button type="button" className="icon mini" title="Delete the style (its roofs keep how they look)" onClick={async () => { if (await confirmAction(t('Delete this roof style? Its roofs keep how they look.'))) void execute('architecture.deleteRoofStyle', { styleId: chosenOwn.id }); }}><Trash2 size={12} /></button>}
+                  {chosenTemplate && <button type="button" className="icon mini" title="Export template to JSON…" onClick={() => void exportUserTemplates([chosenTemplate], chosenTemplate.label)}><FileDown size={12} /></button>}
+                  {chosenTemplate && <button type="button" className="icon mini" title="Delete user template" onClick={async () => { if (await confirmAction(t('Delete this user roof template?'))) { forgetRoofTemplate(chosenTemplate.id); setDraft({ attrs: {} }); } }}><Trash2 size={12} /></button>}
+                  <span className="grow" />
+                  <button type="button" className="icon mini" title="Import user templates from JSON…" onClick={() => void importUserTemplates()}><FileUp size={12} /></button>
+                  {userTemplates.length > 0 && <button type="button" className="icon mini" title="Export all user templates to JSON…" onClick={() => void exportUserTemplates(userTemplates, 'roof-templates')}><FileDown size={12} /></button>}
+                </div>
+              )} />
+          </div>
+        )}
+        centre={<FrameTabs id="roof" tabs={tabs} active={tab} onSelect={(k) => setTab(k as Tab)} label="Roof" />}
+        preview={(
+          <PreviewPane id="roof" label="Preview" active={shownView} onSelect={setView}
+            views={[
+              { id: 'plan', label: 'Plan', content: preview ? <><PlanPlot p={preview} edges={edges} onEdge={cycleEdge} /><p className="muted small">Click an edge: auto, eave, gable.</p></> : null },
+              { id: 'section', label: 'Section', content: preview?.section ? <><SectionPlot s={preview.section} /><p className="muted small">{value('shape') === 'flat' ? 'Section through the middle.' : 'Section across the ridge, at the middle.'}</p></> : <p className="muted small">No section.</p> },
+            ]}>
+            {preview?.problem && <p className="error-text">{preview.problem}</p>}
+            {preview?.summary && (
+              <dl className="fields roof-summary">
+                {preview.summary.map(([k, v]) => <div key={k} className="contents"><dt>{k}</dt><dd className="num">{v}</dd></div>)}
+              </dl>
+            )}
+          </PreviewPane>
+        )}
+        footer={(
+          <ActionBar status={error ? <span className="error-text" role="alert">{error}</span> : status}>
+            <button type="button" className="btn" disabled={!dirty} onClick={() => setDraft({ attrs: {} })}><RotateCcw size={14} />Reset</button>
+            {ownStyle && <button type="button" className="btn" disabled={Boolean(preview?.problem)} title={`Save the roof as it is configured into ${ownStyle.label}; every roof of the style follows`} onClick={() => void update()}><Save size={14} />Update style</button>}
+            <button type="button" className="btn" disabled={Boolean(preview?.problem)} title="Save the roof as it is configured as a style of the project" onClick={() => void saveAs()}><Save size={14} />Save as style…</button>
+            <button type="button" className="btn" disabled={Boolean(preview?.problem)} title="Save the roof as it is configured as a reusable template for future projects" onClick={saveAsTemplate}><BookMarked size={14} />Save as template…</button>
+            <button type="button" className="btn primary" disabled={!dirty || Boolean(preview?.problem)} onClick={() => void apply()}>Apply</button>
+          </ActionBar>
+        )} />
+    );
+  }
+
+  return (
+    <div className="dialog-backdrop" role="dialog" aria-label="Roof configurator">
+      <div className="dialog wide roof-dialog">
+        <header className="dialog-head">
+          <span className="panel-title">Roof configurator <span className="muted small">· {node.name}</span></span>
+          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction('Close without applying the changes?')) close(); }} title="Close"><X size={15} /></button>
+        </header>
+        <div className="dialog-body split">
+          <div className="type-list roof-styles">
+            <button type="button" className={`tree-item${!current ? ' on' : ''}`} onClick={() => setDraft({ attrs: {} })} title="The roof as it is">{node.props.style ? 'As it is' : 'Shaped by hand'}</button>
+            <p className="eyebrow">Project</p>
+            {own.length === 0 && <p className="muted small">Configure a roof, then Save as style.</p>}
+            {own.map((s) => (
+              <div key={s.id} className="row roof-own">
+                <button type="button" className={`tree-item grow${current === s.id ? ' on' : ''}`} onClick={() => pickStyle(s.id)}>
+                  <span className="grow">{s.label}</span>
+                  <span className="muted small">{t(s.shape)}{s.shape === 'barrel' ? '' : ` ${s.pitch}°`}{s.structure && s.structure !== 'rafters' ? ` · ${s.structure}` : ''}</span>
+                </button>
+                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the roof style'), s.label); if (n?.trim()) void execute('architecture.renameRoofStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Delete the style (its roofs keep how they look)" onClick={async () => { if (await confirmAction(t('Delete this roof style? Its roofs keep how they look.'))) void execute('architecture.deleteRoofStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
+              </div>
+            ))}
+            <div className="row roof-own">
+              <p className="eyebrow grow">User templates</p>
+              <button type="button" className="icon mini" title="Import user templates from JSON…" onClick={() => void importUserTemplates()}><FileUp size={12} /></button>
+              {userTemplates.length > 0 && <button type="button" className="icon mini" title="Export all user templates to JSON…" onClick={() => void exportUserTemplates(userTemplates, 'roof-templates')}><FileDown size={12} /></button>}
+            </div>
+            {userTemplates.length === 0 && <p className="muted small">Save a roof as a template to reuse it in future projects.</p>}
+            {userTemplates.map((tpl) => (
+              <div key={tpl.id} className="row roof-own">
+                <button type="button" className={`tree-item grow${current === tpl.id ? ' on' : ''}`} onClick={() => pickUserTemplate(tpl)}>
+                  <span className="grow">{tpl.label}</span>
+                  <span className="muted small">{t(tpl.shape)}{tpl.shape === 'barrel' ? '' : ` ${tpl.pitch}°`}{tpl.structure && tpl.structure !== 'rafters' ? ` · ${tpl.structure}` : ''}</span>
+                </button>
+                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the roof template'), tpl.label); if (n?.trim()) renameRoofTemplate(tpl.id, n); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Export template to JSON…" onClick={() => void exportUserTemplates([tpl], tpl.label)}><FileDown size={12} /></button>
+                <button type="button" className="icon mini" title="Delete user template" onClick={async () => { if (await confirmAction(t('Delete this user roof template?'))) { forgetRoofTemplate(tpl.id); if (draft.templateId === tpl.id) setDraft({ attrs: {} }); } }}><Trash2 size={12} /></button>
+              </div>
+            ))}
+            {families.map((fam) => (
+              <div key={fam}>
+                <p className="eyebrow">{fam}</p>
+                {styles.filter((s) => s.family === fam).map((s) => (
+                  <button key={s.id} type="button" data-style={s.id} className={`tree-item${current === s.id ? ' on' : ''}`} title={s.description || undefined} onClick={() => pickStyle(s.id)}>
+                    <span className="grow">{s.label}</span>
+                    <span className="muted small">{t(s.shape)}{s.shape === 'barrel' || s.shape === 'flat' ? '' : ` ${s.pitch}°`}{s.structure ? ` · ${s.structure}` : ''}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="roof-edit">
+            <div className="tabs-inline" role="tablist">
+              {TABS.map(([k, l]) => <button key={k} type="button" role="tab" data-tab={k} aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+            </div>
+            <div className="joinery-edit">
+              <div className="joinery-form">
+                {rows}
+                {tab === 'shape' && contour.length > 0 && edgesEl}
+                {tab === 'covering' && coveringEl}
+                {tab === 'layers' && layersEl}
+                {tab === 'openings' && openingsEl}
               </div>
               <div className="joinery-preview">
                 {preview && ((tab === 'framing' || tab === 'layers') && preview.section ? <SectionPlot s={preview.section} /> : <PlanPlot p={preview} edges={edges} onEdge={cycleEdge} />)}

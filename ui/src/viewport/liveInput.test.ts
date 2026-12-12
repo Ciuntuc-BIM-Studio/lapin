@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { liveBegin, liveClear, liveCoords, liveLock, liveCommit, liveEnd, liveMeasure, livePoint, liveSwitchCoord, liveToggleMode, parseAngle, parseLength, setDynamicInput, useLive } from './liveInput';
+import { liveFields, liveBegin, liveClear, liveCoords, liveLock, liveCommit, liveEnd, liveMeasure, livePoint, liveSwitchCoord, liveToggleMode, parseAngle, parseLength, setDynamicInput, useLive } from './liveInput';
 import { usePrefs } from '../app/prefs';
 
 describe('live input', () => {
+  it('measures the width of a rotated rectangle across its first side, with one field', () => {
+    const a = { x: 0, y: 0 }, b = { x: 4, y: 0 };
+    const across: [typeof a, typeof b] = [a, b];
+    // The cursor is off the side's end: the width is its distance from the side's line, not from b.
+    const m = liveMeasure({ base: b, cursor: { x: 1, y: -1.5 }, len: '', ang: '', across })!;
+    expect(m.len).toBeCloseTo(1.5, 9);
+    expect(m.end.x).toBeCloseTo(4, 9); expect(m.end.y).toBeCloseTo(-1.5, 9);
+    // Typed: its length on the cursor's side.
+    const t = livePoint({ base: b, cursor: { x: 1, y: -1.5 }, len: '2000', ang: '', across })!;
+    expect(t.x).toBeCloseTo(4, 9); expect(t.y).toBeCloseTo(-2, 9);
+    expect(livePoint({ base: b, cursor: { x: 9, y: 3 }, len: '2000', ang: '', across })!.y).toBeCloseTo(2, 9);
+    expect(liveFields({ measure: false, mode: 'polar', ref: null, across })).toEqual(['len']);
+  });
+
   it('reads lengths in mm unless they say, with sums', () => {
     expect(parseLength('2400')).toBeCloseTo(2.4, 12);
     expect(parseLength('240cm')).toBeCloseTo(2.4, 12);

@@ -77,6 +77,11 @@ interface LiveState {
   lock: AlongLine | null;
   /** An end grip is dragged that could be kept on its line (shows the hint "Ctrl/⌘: keep its angle" until it is). */
   lockable: boolean;
+  /**
+   * The width of a rotated rectangle (forum topic 353): the first side's two ends. The box then has one field, the width, measured
+   * across that side from the cursor (not the cursor's distance from the side's end), and what is typed is that width.
+   */
+  across: [Vec2, Vec2] | null;
 }
 
 /** The command line's prompt while an end grip that could keep its angle is dragged: the hint, then the lock's state (decision 865); null otherwise. */
@@ -90,14 +95,14 @@ export interface AlongLine { from: Vec2; dir: Vec2 }
 /** The mode each rectangle tool was last left in (the box by the cursor opens as it was). */
 const modes = new Map<string, LiveMode>();
 
-export const useLive = create<LiveState>(() => ({ owner: null, base: null, cursor: null, len: '', ang: '', rel: '', ref: null, angles: false, focus: 'len', commit: null, delta: false, mode: 'polar', rect: null, measure: false, lock: null, lockable: false }));
+export const useLive = create<LiveState>(() => ({ owner: null, base: null, cursor: null, len: '', ang: '', rel: '', ref: null, angles: false, focus: 'len', commit: null, delta: false, mode: 'polar', rect: null, measure: false, lock: null, lockable: false, across: null }));
 
 /** Whether anything is typed in the box (a length, an angle, an angle to the reference, a width or a height). */
 export const liveTyped = (s: Pick<LiveState, 'len' | 'ang'> & { rel?: string }): boolean => !!(s.len || s.ang || s.rel);
 
 /** The fields Tab goes through: the angle to the reference only when there is one other than the X axis. */
-export function liveFields(s: Pick<LiveState, 'measure' | 'mode' | 'ref'>): LiveField[] {
-  if (s.measure) return ['len'];
+export function liveFields(s: Pick<LiveState, 'measure' | 'mode' | 'ref'> & { across?: LiveState['across'] }): LiveField[] {
+  if (s.measure || s.across) return ['len'];
   return s.mode === 'polar' && s.ref && s.ref.what !== 'x' ? ['len', 'ang', 'rel'] : ['len', 'ang'];
 }
 
@@ -105,14 +110,15 @@ export function liveFields(s: Pick<LiveState, 'measure' | 'mode' | 'ref'>): Live
 const defaultMode = (rect: string): LiveMode => (rect.startsWith('ref:') ? 'polar' : 'rect');
 
 /** A segment starts at `base`: its length and angle can now be typed. */
-export function liveBegin(owner: string, base: Vec2, commit: (p: Vec2, typed?: number, typedAngle?: number) => void, o: { delta?: boolean; rect?: string; measure?: boolean; ref?: AngleRef | null; angles?: boolean } = {}): void {
+export function liveBegin(owner: string, base: Vec2, commit: (p: Vec2, typed?: number, typedAngle?: number) => void, o: { delta?: boolean; rect?: string; measure?: boolean; ref?: AngleRef | null; angles?: boolean; across?: [Vec2, Vec2] | null } = {}): void {
   const s = useLive.getState();
   const delta = !!o.delta;
   const rect = o.rect ?? null;
   const measure = !!o.measure;
   const angles = !!o.angles || !!o.ref;
-  if (s.owner === owner && s.base && Math.hypot(s.base.x - base.x, s.base.y - base.y) < 1e-12) { useLive.setState({ commit, delta, measure, angles, ...(o.ref ? { ref: o.ref } : {}) }); return; }
-  useLive.setState({ owner, base, commit, delta, measure, angles, len: '', ang: '', rel: '', ref: o.ref ?? null, focus: 'len', rect, mode: rect ? modes.get(rect) ?? defaultMode(rect) : 'polar', lock: null, lockable: false });
+  const across = o.across ?? null;
+  if (s.owner === owner && s.base && Math.hypot(s.base.x - base.x, s.base.y - base.y) < 1e-12) { useLive.setState({ commit, delta, measure, angles, across, ...(o.ref ? { ref: o.ref } : {}) }); return; }
+  useLive.setState({ owner, base, commit, delta, measure, angles, len: '', ang: '', rel: '', ref: o.ref ?? null, focus: 'len', rect, mode: rect ? modes.get(rect) ?? defaultMode(rect) : 'polar', lock: null, lockable: false, across });
 }
 
 /** The reference the segment's angle is measured from (an overlay finds the wall or beam the start lies on); left alone when the same. */
@@ -124,7 +130,7 @@ export function liveSetRef(ref: AngleRef | null): void {
 export const liveCursor = (p: Vec2 | null) => useLive.setState({ cursor: p });
 export function liveEnd(owner?: string): void {
   if (owner && useLive.getState().owner !== owner) return;
-  useLive.setState({ owner: null, base: null, commit: null, len: '', ang: '', rel: '', ref: null, angles: false, delta: false, rect: null, mode: 'polar', measure: false, lock: null, lockable: false });
+  useLive.setState({ owner: null, base: null, commit: null, len: '', ang: '', rel: '', ref: null, angles: false, delta: false, rect: null, mode: 'polar', measure: false, lock: null, lockable: false, across: null });
 }
 
 /** Ctrl/⌘ pressed or let go while an end grip is dragged: the lock on the element's own line (what is typed stays). */
@@ -204,7 +210,7 @@ export function liveClear(): void {
 }
 
 /** Where the segment ends: the typed length and angle (or absolute/relative coordinates), else the cursor's. */
-export function livePoint(s: Pick<LiveState, 'base' | 'cursor' | 'len' | 'ang'> & { mode?: LiveMode; measure?: boolean; rel?: string; ref?: AngleRef | null; lock?: AlongLine | null; frame?: Frame | null } = useLive.getState()): Vec2 | null {
+export function livePoint(s: Pick<LiveState, 'base' | 'cursor' | 'len' | 'ang'> & { across?: LiveState['across']; mode?: LiveMode; measure?: boolean; rel?: string; ref?: AngleRef | null; lock?: AlongLine | null; frame?: Frame | null } = useLive.getState()): Vec2 | null {
   if (!s.base) return null;
   const c = s.cursor ?? { x: s.base.x + 1, y: s.base.y };
   if (s.lock) {
@@ -217,6 +223,17 @@ export function livePoint(s: Pick<LiveState, 'base' | 'cursor' | 'len' | 'ang'> 
     if (total) return { x: s.lock.from.x + s.lock.dir.x * typed, y: s.lock.from.y + s.lock.dir.y * typed };
     const d = (t < 0 ? -1 : 1) * typed;
     return { x: s.base.x + s.lock.dir.x * d, y: s.base.y + s.lock.dir.y * d };
+  }
+  // The width of a rotated rectangle: the point is off the side's end by the width, square to the side (typed: its length, on the cursor's side).
+  if (s.across) {
+    const [a, b] = s.across;
+    const l = Math.hypot(b.x - a.x, b.y - a.y);
+    if (!(l > 1e-9)) return c;
+    const nx = -(b.y - a.y) / l, ny = (b.x - a.x) / l;
+    const d = (c.x - a.x) * nx + (c.y - a.y) * ny;
+    const typed = parseLength(s.len);
+    const w = typed != null && typed > 0 ? (d < 0 ? -typed : typed) : d;
+    return { x: b.x + nx * w, y: b.y + ny * w };
   }
   // Measuring: the point is the cursor's; what is typed is the true distance, not where the point goes.
   if (s.measure) return c;
@@ -268,7 +285,7 @@ export function livePoint(s: Pick<LiveState, 'base' | 'cursor' | 'len' | 'ang'> 
 }
 
 /** The segment as shown: its length (m) and angle (degrees from +X). */
-export function liveMeasure(s: Pick<LiveState, 'base' | 'cursor' | 'len' | 'ang'> & { mode?: LiveMode; measure?: boolean; rel?: string; ref?: AngleRef | null; lock?: AlongLine | null } = useLive.getState()): { len: number; ang: number; dx: number; dy: number; end: Vec2 } | null {
+export function liveMeasure(s: Pick<LiveState, 'base' | 'cursor' | 'len' | 'ang'> & { across?: LiveState['across']; mode?: LiveMode; measure?: boolean; rel?: string; ref?: AngleRef | null; lock?: AlongLine | null } = useLive.getState()): { len: number; ang: number; dx: number; dy: number; end: Vec2 } | null {
   const end = livePoint(s);
   if (!s.base || !end) return null;
   const dx = end.x - s.base.x, dy = end.y - s.base.y;

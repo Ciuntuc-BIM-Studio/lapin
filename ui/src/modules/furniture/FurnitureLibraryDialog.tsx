@@ -10,7 +10,7 @@ import { confirmAction, promptText } from '../../shell/prompts';
 import { useEffect, useMemo, useState } from 'react';
 import { Armchair, Copy, Download, FileUp, LayoutTemplate, MousePointerClick, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
-import { ActionBar, DialogFrame } from '../../shell/DialogFrame';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow } from '../../shell/DialogFrame';
 import { FrameBrowser } from '../../shell/FrameBrowser';
 import { useDialogFrames } from '../../shell/dialogFrameState';
 import { engineInBrowser, useSession } from '../../engine/session';
@@ -228,6 +228,7 @@ export function SaveToLibraryDialog() {
   const [price, setPrice] = useState('');
   const [thumb, setThumb] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
+  const frameOn = useDialogFrames((st) => st.newFrame);
   useEffect(() => { let live = true; if (type) void thumbnailOf(specOf(type)).then((t) => { if (live) setThumb(t); }); return () => { live = false; }; }, [type]);
   const back = () => useUi.setState({ dialog: 'furnitureTypes' });
   if (!type || type.type !== TYPE_CLASS) return null;
@@ -241,6 +242,37 @@ export function SaveToLibraryDialog() {
       back();
     } catch (e) { notify(message(e)); setBusy(false); }
   };
+  if (frameOn) {
+    // The new dialog frame (T2): the same fields and the same Save, the type's picture on the right.
+    return (
+      <DialogFrame id="furnitureSaveLibrary" dataDialog="furniture-save-library" title="Save to my library" onClose={back}
+        centre={(
+          <div data-i18n-ctx="furniture">
+            <FrameGroup id="identity" title="Identity" summary={[name.trim(), CATEGORY_LABELS[category]].filter(Boolean)}>
+              <FrameRow label="Name"><input type="text" value={name} autoFocus data-field="library-name" data-no-i18n onChange={(e) => setName(e.target.value)} /></FrameRow>
+              <FrameRow label="Category">
+                <select value={category} data-field="library-save-category" onChange={(e) => setCategory(e.target.value as Category)}>
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>)}
+                </select>
+              </FrameRow>
+              <FrameRow label="Tags"><input type="text" value={tags} placeholder="oak, modern" data-field="library-tags" data-no-i18n onChange={(e) => setTags(e.target.value)} /></FrameRow>
+            </FrameGroup>
+            <FrameGroup id="trade" title="Article and price" summary={[article.trim(), price.trim()].filter(Boolean)}>
+              <FrameRow label="Article code"><input type="text" value={article} data-field="library-article" data-no-i18n onChange={(e) => setArticle(e.target.value)} /></FrameRow>
+              <FrameRow label="Price (indicative)"><input type="text" inputMode="decimal" value={price} data-field="library-price" data-no-i18n onChange={(e) => setPrice(e.target.value)} /></FrameRow>
+            </FrameGroup>
+            <p className="muted small">The type goes with its materials. Inserted into a project, a material the project has by name is used, the others are made; an identical type already there is reused. The price is yours, indicative.</p>
+          </div>
+        )}
+        preview={<div className="furniture-thumb" data-testid="furniture-save-preview" style={{ width: 160 }}>{thumb ? <img src={thumb} alt="" /> : <span className="muted small">…</span>}</div>}
+        footer={(
+          <ActionBar>
+            <button type="button" className="btn" onClick={back}>Cancel</button>
+            <button type="button" className="btn primary" data-action="library-save" disabled={!name.trim() || busy} onClick={() => void save()}>Save</button>
+          </ActionBar>
+        )} />
+    );
+  }
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Save to my library" onMouseDown={(e) => { if (e.target === e.currentTarget) back(); }}>
       <div className="dialog" data-dialog="furniture-save-library" data-i18n-ctx="furniture" style={{ width: 480 }}>

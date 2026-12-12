@@ -1741,6 +1741,9 @@ export const scenes = [
       await t.page.mouse.click(bx, by);
       await t.page.mouse.move(cx, cy, { steps: 8 });
       await t.wait(300);
+      // The third step has one field, the width across the first side (not the cursor's distance and angle from the side's end).
+      const cells = await t.page.locator('.live-box .live-cell').evaluateAll((els) => els.map((e) => e.querySelector('.live-label')?.textContent));
+      t.expect(cells.length === 1 && cells[0] === 'W', `the Dynamic input shows only the width on the third step (${JSON.stringify(cells)})`);
       await t.shot('rotated-rectangle', { of: '.plan-svg', pad: 0 });
       await t.page.mouse.click(cx, cy);
       await t.until(async () => (await t.nodes()).some((n) => n.type === 'IfcSlab' && Array.isArray(n.props.contour) && n.props.contour.length === 4), 'a four-cornered floor');
@@ -3833,7 +3836,7 @@ export const scenes = [
       const answers = t.page.listeners('dialog');
       t.page.removeAllListeners('dialog');
       t.page.once('dialog', (d) => void d.accept('Our truss roof'));
-      await conf.locator('.joinery-actions .btn').nth(1).click();
+      await conf.locator('.joinery-actions .btn, .dframe-actionbar .btn').nth(1).click();
       // The name is asked in Lapin's own box (decision 1820): typed there, OK.
       const ask = t.page.locator('.ask-box');
       await ask.locator('input').first().fill('Our truss roof', { timeout: 5000 }).catch(() => {});
@@ -3842,7 +3845,7 @@ export const scenes = [
       for (const l of answers) t.page.on('dialog', l);
       const project = (await t.nodes()).find((n) => n.type === 'IfcProject');
       t.expect(project?.props?.roofStyles?.[0]?.label === 'Our truss roof', `the roof saved as a project style (${project?.props?.roofStyles?.[0]?.label})`);
-      t.expect(await conf.locator('.roof-own', { hasText: 'Our truss roof' }).count() === 1, 'the configurator lists the project style');
+      t.expect(await conf.locator('.roof-own, .dframe-fb-item', { hasText: 'Our truss roof' }).count() === 1, 'the configurator lists the project style');
       // The downpipes made elements of their own (decision 235), each tied to its gutter.
       await t.cmd('architecture.makeDownpipes', { id: roof.id });
       await t.wait(800);

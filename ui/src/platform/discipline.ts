@@ -10,8 +10,8 @@ import { createElement, forwardRef, type ComponentType } from 'react';
 import type { LapinModule, ToolDef } from './module';
 import type { Icon, IconProps } from '../icons';
 
-export type Discipline = 'architecture' | 'structure' | 'mechanical' | 'electrical' | 'plumbing' | 'civil';
-export const DISCIPLINES: readonly Discipline[] = ['architecture', 'structure', 'mechanical', 'electrical', 'plumbing', 'civil'];
+export type Discipline = 'architecture' | 'structure' | 'mechanical' | 'electrical' | 'plumbing' | 'civil' | 'fire' | 'telecom';
+export const DISCIPLINES: readonly Discipline[] = ['architecture', 'structure', 'mechanical', 'electrical', 'plumbing', 'civil', 'fire', 'telecom'];
 
 /** The discipline of a whole module (null: a general tool, or a module unknown here). */
 const OF_MODULE: Record<string, Discipline> = {
@@ -22,8 +22,10 @@ const OF_MODULE: Record<string, Discipline> = {
 
 /** What a MEP tool speaks of, by the words of its id and name; none of them: the module's generic MEP, drawn as mechanical. */
 const MEP_WORDS: readonly [Discipline, RegExp][] = [
+  ['fire', /fire|detector|smoke|sounder|alarm|sprinkler|hydrant|extinguish|hose ?reel/i],
+  ['telecom', /telecom|data|network|comms?\b|phone|antenna|fib(re|er)|ethernet|\bcat ?[5-8]/i],
   ['plumbing', /pipe|plumb|water|drain|sewer|sanit|waste|stack|sink|basin|\bwc\b|toilet|shower|bath|gas|oil|fill ?point|cleanout|tap/i],
-  ['electrical', /electr|cable|circuit|outlet|socket|switch|light|lamp|panel|consumer|fire ?alarm|detector|smoke|sounder|alarm|conduit|tray|data|telecom/i],
+  ['electrical', /electr|cable|circuit|outlet|socket|switch|light|lamp|panel|consumer|conduit|tray/i],
   ['mechanical', /duct|air|fan|diffuser|grille|vent|hvac|heat|boiler|radiator|manifold|cool|chiller|damper|ahu/i],
 ];
 
