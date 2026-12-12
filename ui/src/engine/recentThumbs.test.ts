@@ -1,15 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { keepThumb, MAX_THUMBS, rememberThumb, thumbOf } from './recentThumbs';
+import { forgetThumb, keepThumb, MAX_THUMBS, rememberThumb, thumbOf } from './recentThumbs';
 
 class Store {
   map = new Map<string, string>();
   getItem(k: string) { return this.map.get(k) ?? null; }
   setItem(k: string, v: string) { this.map.set(k, v); }
+  removeItem(k: string) { this.map.delete(k); }
 }
 let store: Store;
 beforeEach(() => { store = new Store(); vi.stubGlobal('localStorage', store); });
 
 describe('recent thumbnails', () => {
+  it('forgets one picture, or all of them', () => {
+    keepThumb('/a.lapin', 'data:a');
+    keepThumb('/b.lapin', 'data:b');
+    forgetThumb('/a.lapin');
+    expect(thumbOf('/a.lapin')).toBeNull();
+    expect(thumbOf('/b.lapin')).toBe('data:b');
+    forgetThumb();
+    expect(thumbOf('/b.lapin')).toBeNull();
+  });
+
   it('keeps a picture per path and gives it back', () => {
     keepThumb('/a.lapin', 'data:a');
     keepThumb('/b.lapin', 'data:b');

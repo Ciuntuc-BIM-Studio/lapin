@@ -1,6 +1,9 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "ล้างรายการ",
+  "Remove from the list": "นำออกจากรายการ",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "ชุดเลเยอร์",
   "None yet: set the layers below, then save them as a combination.": "ยังไม่มี: ตั้งค่าเลเยอร์ด้านล่าง แล้วบันทึกเป็นชุด.",

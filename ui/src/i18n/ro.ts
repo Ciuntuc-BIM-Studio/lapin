@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Șterge lista",
+  "Remove from the list": "Scoate din listă",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Combinații de layere",
   "None yet: set the layers below, then save them as a combination.": "Niciuna încă: setează layerele de mai jos, apoi salvează-le ca o combinație.",

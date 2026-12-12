@@ -2,7 +2,7 @@
 
 import { confirmAction } from './prompts';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CloudDownload, Feather, FileBox, FilePlus2, FolderOpen, Globe, History, LayoutTemplate, Server, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, CloudDownload, Feather, FileBox, FilePlus2, FolderOpen, Globe, History, LayoutTemplate, Server, Trash2, Users, X } from 'lucide-react';
 import { JoinDialog } from './Sharing';
 import { lazyPart } from '../platform/lazyPart';
 import { OptimizeIfcDialog } from './OptimizeIfcDialog';
@@ -21,7 +21,7 @@ import { FLOW_EXTRAS, turnOffFlowExtras, turnOnFlowExtras, usePrefs } from '../a
 import { applyNewProjectStandard } from '../engine/newProjectStandard';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
 import { engineInBrowser, useSession } from '../engine/session';
-import { discardWork, enter, isDesktop, listRecovery, newProject, openProject, projectTitle, recentProjects, restoreWork, type RecoverableWork } from '../engine/files';
+import { clearRecent, discardWork, enter, forgetRecent, isDesktop, listRecovery, newProject, openProject, projectTitle, recentProjects, restoreWork, type RecoverableWork } from '../engine/files';
 import { notify, useUi } from '../app/store';
 import { openLink } from './support';
 import { LANGUAGES, setLang, t, useLang, type Lang } from '../i18n';
@@ -53,7 +53,7 @@ function LocalStart({ cde }: { cde: boolean }) {
   const connected = useSession((s) => s.connected);
   const doc = useSession((s) => s.doc);
   const [work, setWork] = useState<RecoverableWork[]>([]);
-  const recent = recentProjects();
+  const [recent, setRecent] = useState(recentProjects);
   useEffect(() => { if (connected) { void listRecovery().then(setWork); void refreshTemplates(); } }, [connected]);
   // The user's own project templates (decision 470), and the one File → New starts from.
   const saved = useTemplates((s) => s.list);
@@ -137,16 +137,19 @@ function LocalStart({ cde }: { cde: boolean }) {
             ))}
           </>
         )}
-        <p className="eyebrow">Recent</p>
+        <p className="eyebrow recent-head">Recent{recent.length > 0 && <button type="button" className="link" data-testid="recent-clear" onClick={() => { clearRecent(); setRecent([]); }}>Clear list</button>}</p>
         {recent.length === 0 && <p className="muted small">{engineInBrowser ? 'Open a project from a file on this computer.' : 'Projects you open or save appear here.'}</p>}
         {recent.map((path) => (
-          <button type="button" key={path} className="recent" disabled={!connected} onClick={() => void openProject(path)}>
-            <RecentThumb path={path} />
-            <span className="recent-body">
-              <span className="recent-name">{projectTitle(path)}</span>
-              <span className="muted small">{path}</span>
-            </span>
-          </button>
+          <div key={path} className="recent-row">
+            <button type="button" className="recent" disabled={!connected} onClick={() => void openProject(path)}>
+              <RecentThumb path={path} />
+              <span className="recent-body">
+                <span className="recent-name">{projectTitle(path)}</span>
+                <span className="muted small">{path}</span>
+              </span>
+            </button>
+            <button type="button" className="icon" title="Remove from the list" aria-label="Remove from the list" data-testid="recent-remove" onClick={() => { forgetRecent(path); setRecent(recentProjects()); }}><X size={14} /></button>
+          </div>
         ))}
       </section>
       <footer className="start-foot muted small">

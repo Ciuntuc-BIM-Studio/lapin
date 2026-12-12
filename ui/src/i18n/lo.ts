@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "ລ້າງລາຍການ",
+  "Remove from the list": "ເອົາອອກຈາກລາຍການ",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "ການປະສົມເລເຢີ",
   "None yet: set the layers below, then save them as a combination.": "ຍັງບໍ່ມີ: ຕັ້ງເລເຢີລຸ່ມນີ້, ແລ້ວບັນທຶກເປັນການປະສົມ.",

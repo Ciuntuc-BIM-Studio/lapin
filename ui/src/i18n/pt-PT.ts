@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Limpar a lista",
+  "Remove from the list": "Remover da lista",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Combinações de layers",
   "None yet: set the layers below, then save them as a combination.": "Nenhuma ainda: ajuste os layers abaixo e guarde-os como uma combinação.",

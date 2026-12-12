@@ -11,6 +11,9 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Išvalyti sąrašą",
+  "Remove from the list": "Pašalinti iš sąrašo",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Sluoksnių deriniai",
   "None yet: set the layers below, then save them as a combination.": "Kol kas nėra: nustatykite sluoksnius žemiau ir išsaugokite juos kaip derinį.",

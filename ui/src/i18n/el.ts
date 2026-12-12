@@ -1,6 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Εκκαθάριση λίστας",
+  "Remove from the list": "Αφαίρεση από τη λίστα",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Συνδυασμοί layers",
   "None yet: set the layers below, then save them as a combination.": "Κανένας ακόμη: ρυθμίστε τα layers παρακάτω και αποθηκεύστε τα ως συνδυασμό.",

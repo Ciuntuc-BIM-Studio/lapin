@@ -1,6 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Rensa listan",
+  "Remove from the list": "Ta bort från listan",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Lagerkombinationer",
   "None yet: set the layers below, then save them as a combination.": "Inga än: ställ in lagren nedan och spara dem som en kombination.",
