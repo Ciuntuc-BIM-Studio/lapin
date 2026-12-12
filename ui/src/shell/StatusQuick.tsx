@@ -12,7 +12,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useUi } from '../app/store';
 import { activeStorey, execute, query, useSession } from '../engine/session';
 import { useCad } from '../viewport/cad/session';
-import { useLayers } from '../viewport/cad/layers';
+import { useLayerCombos, useLayers } from '../viewport/cad/layers';
 import { frontView } from '../viewport/frontView';
 import { storeyPlanView } from '../viewport/storeyPlan';
 import { useViewStyles } from '../modules/core/viewStyles';
@@ -62,6 +62,7 @@ function QuickPill({ id, icon, label, value, title, children, onOpen, disabled }
 
 function LayersPill() {
   const layers = useLayers();
+  const combos = useLayerCombos();
   const current = useCad((s) => s.layer);
   const { text } = layersValue(layers);
   const items = layerItems(layers, current);
@@ -81,6 +82,16 @@ function LayersPill() {
               </button>
               <button type="button" role="menuitemradio" aria-checked={l.current} data-qi className={`sq-cur${l.current ? ' on' : ''}`} title={t('The layer new shapes go on')}
                 onClick={() => useCad.setState({ layer: l.name })}>{l.current ? t('Current') : t('Make current')}</button>
+            </div>
+          ))}
+          {/* The layer combinations (decision 3130): one click shows and locks the layers as one says. */}
+          {combos.combos.length > 0 && <div className="status-pop-head">{t('Layer combinations')}</div>}
+          {combos.combos.map((c) => (
+            <div className="status-pop-row" key={`combo:${c.name}`} role="none">
+              <button type="button" role="menuitemradio" aria-checked={combos.current === c.name} data-qi data-combo={c.name} className={`sq-main${combos.current === c.name ? '' : ' off'}`} title={t('Show and lock the layers as this combination says')}
+                onClick={() => void execute('drafting.applyLayerCombo', { name: c.name })}>
+                <span className="sq-tick" aria-hidden="true">{combos.current === c.name ? '●' : ''}</span><span data-no-i18n>{c.name}</span>
+              </button>
             </div>
           ))}
           <div className="status-pop-foot"><button type="button" role="menuitem" data-qi onClick={() => { close(false); useUi.setState({ dialog: 'draftLayers' }); }}>{t('Layers…')}</button></div>

@@ -806,6 +806,36 @@ public static class DraftCommands
             Drafts.WriteLayers(ctx, layers);
             return null;
         });
+
+        // ------------------------------------------------------------ layer combinations (forum topic 488, decision 3130)
+
+        r.Query("drafting.layerCombos", (q, _) => LayerCombos.ToJson(q.Model));
+
+        // A combination made, or updated, from the layers as they are now (each one's On and Lock).
+        r.Command("saveLayerCombo", "Save layer combination", (ctx, a) =>
+        {
+            LayerCombos.Save(ctx, LayerCombos.NameArg((string?)a["name"]));
+            return null;
+        });
+
+        r.Command("renameLayerCombo", "Rename layer combination", (ctx, a) =>
+        {
+            LayerCombos.Rename(ctx, LayerCombos.NameArg((string?)a["name"]), LayerCombos.NameArg((string?)a["newName"]));
+            return null;
+        });
+
+        r.Command("removeLayerCombo", "Remove layer combination", (ctx, a) =>
+        {
+            LayerCombos.Remove(ctx, LayerCombos.NameArg((string?)a["name"]));
+            return null;
+        });
+
+        // The layers shown and locked as a combination says: one undo step, whatever the number of layers.
+        r.Command("applyLayerCombo", "Layer combination", (ctx, a) =>
+        {
+            var changed = LayerCombos.Apply(ctx, LayerCombos.NameArg((string?)a["name"]));
+            return new JsonObject { ["changed"] = changed };
+        });
     }
 
     /// <summary>

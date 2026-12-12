@@ -10,7 +10,12 @@ import { query, useSession } from '../../engine/session';
 
 export interface DraftLayer { name: string; color: string; weight: number; lineType: string; visible: boolean; locked: boolean; group?: string }
 
-const useDraftLayers = create<{ layers: DraftLayer[] }>(() => ({ layers: [] }));
+/** A layer combination (forum topic 488, decision 3130): a named state of the layers' On and Lock. */
+export interface LayerCombo { name: string; layers: Record<string, { visible: boolean; locked: boolean }> }
+/** The project's combinations, and the one the layers match now (worked out by the engine on each ask). */
+export interface LayerCombos { combos: LayerCombo[]; current: string | null }
+
+const useDraftLayers = create<{ layers: DraftLayer[]; combos: LayerCombos }>(() => ({ layers: [], combos: { combos: [], current: null } }));
 
 let users = 0;
 let unsubscribe: (() => void) | null = null;
@@ -21,10 +26,11 @@ function refresh(nodes: unknown): void {
   if (askedFor === nodes) return;
   askedFor = nodes;
   void query<DraftLayer[]>('drafting.layers').then((l) => { if (l && askedFor === nodes) useDraftLayers.setState({ layers: l }); });
+  void query<LayerCombos>('drafting.layerCombos').then((c) => { if (c && askedFor === nodes) useDraftLayers.setState({ combos: { combos: c.combos ?? [], current: c.current ?? null } }); }).catch(() => undefined);
 }
 
-/** The project's drafting layers, kept up to date while any component uses them. */
-export function useLayers(): DraftLayer[] {
+/** Asked again while any component uses the layers or their combinations. */
+function useKeptFresh(): void {
   useEffect(() => {
     if (users++ === 0) {
       refresh(useSession.getState().nodes);
@@ -34,5 +40,16 @@ export function useLayers(): DraftLayer[] {
       if (--users === 0) { unsubscribe?.(); unsubscribe = null; askedFor = null; }
     };
   }, []);
+}
+
+/** The project's drafting layers, kept up to date while any component uses them. */
+export function useLayers(): DraftLayer[] {
+  useKeptFresh();
   return useDraftLayers((s) => s.layers);
+}
+
+/** The project's layer combinations (decision 3130), kept up to date while any component uses them. */
+export function useLayerCombos(): LayerCombos {
+  useKeptFresh();
+  return useDraftLayers((s) => s.combos);
 }
