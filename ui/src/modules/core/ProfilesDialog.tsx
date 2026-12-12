@@ -170,16 +170,16 @@ export function ProfilesDialog() {
   };
 
   if (frameOn) {
-    const useLabel = (u: unknown) => USES.find((x) => x.id === u)?.label;
+    const labelOfUse = (u: unknown) => USES.find((x) => x.id === u)?.label;
     const browser = (rail: string) => {
       if (rail === 'library') {
-        const items = [...catalogue.map((c) => ({ id: c.id, label: c.label, group: useLabel(c.use) })), { id: 'typed', label: 'Typed corners' }];
+        const items = [...catalogue.map((c) => ({ id: c.id, label: c.label, group: labelOfUse(c.use) })), { id: 'typed', label: 'Typed corners' }];
         return <FrameBrowser id="profileLibrary" label="Library" items={items} selected={editing ? null : catalogId} search={search} onSearch={setSearch} searchLabel="Search profiles" empty="No profile matches."
           onSelect={(id) => { setEditing(null); setName(''); setValues({}); setTyped(null); setCatalogId(id); const c = catalogue.find((x) => x.id === id); if (c) setUse(c.use); }}
           preview={(id) => <ProfilePreview shape={catalogue.find((c) => c.id === id)?.shape} size={120} />} />;
       }
       return (
-        <FrameBrowser id="profiles" label="Profiles" items={profiles.map((p) => ({ id: p.id, label: p.name, note: useLabel(p.props.use) }))} selected={editing} search={search} onSearch={setSearch} searchLabel="Search profiles" empty="No profiles yet."
+        <FrameBrowser id="profiles" label="Profiles" items={profiles.map((p) => ({ id: p.id, label: p.name, note: labelOfUse(p.props.use) }))} selected={editing} search={search} onSearch={setSearch} searchLabel="Search profiles" empty="No profiles yet."
           onSelect={setEditing} preview={(id) => <ProfilePreview shape={shapeOf(nodes.get(id))} size={120} />}
           footer={(
             <>

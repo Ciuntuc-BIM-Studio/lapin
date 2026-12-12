@@ -21,7 +21,7 @@ export function titleTurn(t: TitleAt, p: { x: number; y: number }, free = false)
   let deg = (Math.atan2(-(p.y - t.y), p.x - t.x) * 180) / Math.PI;
   deg = free ? Math.round(deg * 10) / 10 : Math.round(deg / 15) * 15;
   if (deg <= -180) deg += 360;
-  return deg === -0 ? 0 : deg;
+  return Object.is(deg, -0) ? 0 : deg;
 }
 
 /** What to send for a title dragged to `to` from where the view has it: its new offset or angle, or null when nothing moved. */

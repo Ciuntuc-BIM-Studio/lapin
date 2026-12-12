@@ -30,9 +30,9 @@ describe('DynamicResolution', () => {
 
   it('sees the gain of a step however slow the frames (no ceiling on a frame\'s time)', () => {
     const d = new DynamicResolution();
-    let t = run(d, 2600, 3, 0);
+    const t = run(d, 2600, 3, 0);
     expect(d.level).toBe(1);
-    t = run(d, 1700, 3, t);
+    run(d, 1700, 3, t);
     expect(d.level).toBe(2);
   });
 
@@ -44,7 +44,7 @@ describe('DynamicResolution', () => {
     for (let k = 0; k < 10; k++) { t = run(d, ms, TUNING.window, t); ms *= 0.85; }
     expect(d.level).toBe(SCALES.length - 1);
     expect(SCALES[d.level]).toBe(0.5);
-    t = run(d, 200, TUNING.window * 5, t);
+    run(d, 200, TUNING.window * 5, t);
     expect(d.level).toBe(SCALES.length - 1);
   });
 
@@ -89,8 +89,8 @@ describe('DynamicResolution', () => {
 
   it('keeps a step down that helped', () => {
     const d = new DynamicResolution();
-    let t = run(d, 40, TUNING.window, 0);
-    t = run(d, 22, TUNING.window, t);
+    const t = run(d, 40, TUNING.window, 0);
+    run(d, 22, TUNING.window, t);
     expect(d.level).toBe(1);
   });
 
