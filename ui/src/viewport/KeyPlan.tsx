@@ -232,6 +232,9 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
         <div className="hud-map-tools">
           <button type="button" className="cad-toggle" title="The plan from above" onClick={() => standard(STANDARD.plan)}>PLAN</button>
           <button type="button" className={`cad-toggle${cam.ortho ? ' on' : ''}`} title={cam.ortho ? 'Orthographic: click for perspective' : 'Perspective: click for orthographic'} onClick={() => api?.setOrtho(!cam.ortho)}>{cam.ortho ? 'ORTHO' : 'PERSP'}</button>
+          {/* Two-point perspective (decision 3132): verticals kept vertical; a perspective's only. */}
+          {!cam.ortho && api?.setTwoPoint && <button type="button" className={`cad-toggle${cam.twoPoint ? ' on' : ''}`} data-testid="two-point" aria-pressed={!!cam.twoPoint}
+            title="Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical" onClick={() => api.setTwoPoint?.(!cam.twoPoint)}>2P</button>}
           <button type="button" className="cad-toggle" title="Frame everything" onClick={() => api?.fit(true)}>FIT</button>
           <button type="button" className={`cad-toggle${linework ? ' on' : ''}`} title="CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework" aria-pressed={linework} onClick={toggleLinework}>LINES</button>
           {sections.length > 0 && (

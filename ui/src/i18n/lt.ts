@@ -11,6 +11,43 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Sluoksnių deriniai",
+  "None yet: set the layers below, then save them as a combination.": "Kol kas nėra: nustatykite sluoksnius žemiau ir išsaugokite juos kaip derinį.",
+  "Show and lock the layers as this combination says": "Rodyti ir užrakinti sluoksnius taip, kaip nurodo šis derinys",
+  "Combination's name": "Derinio pavadinimas",
+  "Update it from the layers as they are now": "Atnaujinti pagal dabartinius sluoksnius",
+  "Remove the combination (the layers stay as they are)": "Pašalinti derinį (sluoksniai lieka kaip yra)",
+  "New combination's name": "Naujo derinio pavadinimas",
+  "Save the layers as a combination": "Išsaugoti sluoksnius kaip derinį",
+  "Takes what lies wholly inside the marquee": "Paima tai, kas visiškai žymėjimo rėmelyje",
+  "Takes what touches the marquee": "Paima tai, kas liečia žymėjimo rėmelį",
+  "Crossing": "Kertantis",
+  "Select what is in the marquee again": "Vėl pažymėti tai, kas žymėjimo rėmelyje",
+  "Move what is in the marquee": "Perkelti tai, kas žymėjimo rėmelyje",
+  "Copy what is in the marquee": "Kopijuoti tai, kas žymėjimo rėmelyje",
+  "Erase what is in the marquee": "Ištrinti tai, kas žymėjimo rėmelyje",
+  "Clear the marquee (the selection stays)": "Išvalyti žymėjimo rėmelį (žymėjimas lieka)",
+  "Nothing in the marquee.": "Žymėjimo rėmelyje nieko nėra.",
+  "Marquee": "Žymėjimo rėmelis",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Nubrėžti stačiakampį ar daugiakampį, kuris lieka plane ir pažymi tai, kas jame",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Žymėjimo rėmelis: pirmasis kampas [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Žymėjimo rėmelis: pirmasis kampas [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Žymėjimo rėmelis: kitas kampas",
+  "Marquee: next corner [Undo], Enter to close": "Žymėjimo rėmelis: kitas kampas [Undo], Enter uždaro",
+  "Marquee: first corner of the polygon": "Žymėjimo rėmelis: pirmasis daugiakampio kampas",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Žymėjimo rėmelis: paima tai, kas jį liečia · P daugiakampis · I viduje · X išvalo jį",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Žymėjimo rėmelis: paima tai, kas visiškai jame · P daugiakampis · C kertantis · X išvalo jį",
+  "A marquee needs an area.": "Žymėjimo rėmeliui reikia ploto.",
+  "Marquee: what touches it.": "Žymėjimo rėmelis: tai, kas jį liečia.",
+  "Marquee: what lies wholly inside it.": "Žymėjimo rėmelis: tai, kas visiškai jame.",
+  "Marquee cleared.": "Žymėjimo rėmelis išvalytas.",
+  "A polygon needs three corners.": "Daugiakampiui reikia trijų kampų.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Dviejų taškų perspektyva: kamera žiūri horizontaliai su paslinktu objektyvu, todėl vertikalios briaunos lieka vertikalios",
+  "Two-point perspective: vertical edges stay vertical": "Dviejų taškų perspektyva: vertikalios briaunos lieka vertikalios",
+  "Two-point perspective (3D)": "Dviejų taškų perspektyva (3D)",
+  "Open the 3D view first.": "Pirmiausia atverkite 3D vaizdą.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "Dviejų taškų perspektyva skirta perspektyviniam vaizdui: pirmiausia įjunkite PERSP.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Pasukti rievę",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Spustelėkite plokštę: jos rievė pasisuka 90°. Spustelėkite vieną iš kelių pažymėtų plokščių, kad pasuktumėte visas. Esc – išeiti",
@@ -18353,4 +18390,7 @@ export const LT_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} sluoksniai po ${m[3]} mm (${m[4]} mm) netelpa į ${m[5]} mm šerdį; paklota ${m[6]}. Pasirinkite siauresnį sąramos skerspjūvį arba mažiau sluoksnių.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: ${m[2]} mm sąrama platesnė už ${m[3]} mm šerdį. Pasirinkite siauresnį sąramos skerspjūvį.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} rodoma`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Žymėjimo rėmelis: pažymėta ${m[1]}.`],
 ];

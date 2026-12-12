@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Combinaisons de calques",
+  "None yet: set the layers below, then save them as a combination.": "Aucune pour l’instant : réglez les calques ci-dessous, puis enregistrez-les comme combinaison.",
+  "Show and lock the layers as this combination says": "Afficher et verrouiller les calques comme le dit cette combinaison",
+  "Combination's name": "Nom de la combinaison",
+  "Update it from the layers as they are now": "La mettre à jour d’après les calques tels qu’ils sont",
+  "Remove the combination (the layers stay as they are)": "Supprimer la combinaison (les calques restent tels quels)",
+  "New combination's name": "Nom de la nouvelle combinaison",
+  "Save the layers as a combination": "Enregistrer les calques comme combinaison",
+  "Takes what lies wholly inside the marquee": "Prend ce qui est entièrement dans le rectangle de sélection",
+  "Takes what touches the marquee": "Prend ce qui touche le rectangle de sélection",
+  "Crossing": "Capture",
+  "Select what is in the marquee again": "Sélectionner à nouveau ce qui est dans le rectangle de sélection",
+  "Move what is in the marquee": "Déplacer ce qui est dans le rectangle de sélection",
+  "Copy what is in the marquee": "Copier ce qui est dans le rectangle de sélection",
+  "Erase what is in the marquee": "Effacer ce qui est dans le rectangle de sélection",
+  "Clear the marquee (the selection stays)": "Effacer le rectangle de sélection (la sélection reste)",
+  "Nothing in the marquee.": "Rien dans le rectangle de sélection.",
+  "Marquee": "Rectangle de sélection",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Dessiner un rectangle ou un polygone qui reste sur le plan et sélectionne ce qu’il contient",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Rectangle de sélection : premier coin [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Rectangle de sélection : premier coin [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Rectangle de sélection : autre coin",
+  "Marquee: next corner [Undo], Enter to close": "Rectangle de sélection : coin suivant [Undo], Entrée pour fermer",
+  "Marquee: first corner of the polygon": "Rectangle de sélection : premier coin du polygone",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Rectangle de sélection : prend ce qui le touche · P polygone · I intérieur · X l’efface",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Rectangle de sélection : prend ce qui est entièrement dedans · P polygone · C capture · X l’efface",
+  "A marquee needs an area.": "Un rectangle de sélection a besoin d’une surface.",
+  "Marquee: what touches it.": "Rectangle de sélection : ce qui le touche.",
+  "Marquee: what lies wholly inside it.": "Rectangle de sélection : ce qui est entièrement dedans.",
+  "Marquee cleared.": "Rectangle de sélection effacé.",
+  "A polygon needs three corners.": "Un polygone a besoin de trois coins.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Perspective à deux points de fuite : la caméra regarde à l’horizontale avec un objectif décentré, les arêtes verticales restent verticales",
+  "Two-point perspective: vertical edges stay vertical": "Perspective à deux points de fuite : les arêtes verticales restent verticales",
+  "Two-point perspective (3D)": "Perspective à deux points de fuite (3D)",
+  "Open the 3D view first.": "Ouvrez d’abord la vue 3D.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "La perspective à deux points de fuite est pour une vue en perspective : activez d’abord PERSP.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Tourner le fil",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Cliquez sur un panneau : son fil tourne de 90°. Cliquez sur l’un de plusieurs panneaux sélectionnés pour les tourner tous. Échap pour quitter",
@@ -12225,4 +12262,7 @@ export const FR_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]} : ${m[2]} plis de ${m[3]} mm (${m[4]} mm) ne tiennent pas dans l’âme de ${m[5]} mm ; posés en ${m[6]}. Choisissez une section de linteau plus étroite ou moins de plis.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]} : le linteau de ${m[2]} mm est plus large que l’âme de ${m[3]} mm. Choisissez une section de linteau plus étroite.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} affichés`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Rectangle de sélection : ${m[1]} sélectionnés.`],
 ];

@@ -69,6 +69,7 @@ import { KeyPlan } from './KeyPlan';
 import { ViewCube3D } from './ViewCube3D';
 import { ndcRect, startZoomArea, stopZoomArea, useZoomArea, zoomToArea, ZOOM_AREA_CLICK } from './zoomArea';
 import { poseOf, positionOf, useCamera, type CameraApi, type CameraPose, type Vec3 } from './camera';
+import { applyTwoPoint, clearTwoPoint } from './twoPoint';
 import { Grips3D } from './Grips3D';
 import { AxisDrag3D } from './AxisDrag3D';
 import { FaceSketch3D } from './FaceSketch3D';
@@ -970,6 +971,12 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
     const controls = new OrbitControls<THREE.PerspectiveCamera | THREE.OrthographicCamera>(persp, renderer.domElement);
     controls.target.set(4, 3, 0);
     controls.update();
+    // Two-point perspective (decision 3132): the perspective camera taken level with a shifted lens after anything aims it
+    // (the orbit's change, every frame drawn), so what it draws and what a click picks are the same picture. Not while walking
+    // (the walk aims the camera itself, the orbit's controls off).
+    let twoPoint = false;
+    const level = () => { if (twoPoint && cam === persp && controls.enabled) applyTwoPoint(persp, controls.target); };
+    controls.addEventListener('change', level);
 
     // The camera as the key plan sees and steers it.
     const pose = (): CameraPose => poseOf(cam.position, controls.target);
@@ -987,7 +994,7 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
     };
     const publish = () => {
       const p = pose();
-      useCamera.setState({ ...p, position: { x: cam.position.x, y: cam.position.y, z: cam.position.z }, fov: (persp.fov * Math.PI) / 180, ortho: cam === orthoCam, zoom: cam === orthoCam ? orthoCam.zoom : 1, aspect: persp.aspect });
+      useCamera.setState({ ...p, position: { x: cam.position.x, y: cam.position.y, z: cam.position.z }, fov: (persp.fov * Math.PI) / 180, ortho: cam === orthoCam, zoom: cam === orthoCam ? orthoCam.zoom : 1, aspect: persp.aspect, twoPoint });
     };
     let flight = 0;
     const flyTo = (goal: CameraPose, animate = true) => {
@@ -1035,6 +1042,13 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
       },
       // The selection framed (ZS, Shift+Z; report 207): what is small is seen close, down to 0.3 m across.
       fitBox: (b, animate = true) => frameBox(new THREE.Box3(new THREE.Vector3(b.min.x, b.min.y, b.min.z), new THREE.Vector3(b.max.x, b.max.y, b.max.z)), animate, 0.15),
+      setTwoPoint: (on) => {
+        if (twoPoint === on) return;
+        twoPoint = on;
+        if (on) level(); else clearTwoPoint(persp, controls.target);
+        publish();
+        invalidate.current();
+      },
       setOrtho: (on) => {
         const p = pose();
         if (cam === orthoCam && !on) { p.distance /= orthoCam.zoom; orthoCam.zoom = 1; }
@@ -1090,9 +1104,9 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
     useCamera.setState({ api });
     // Back from another tab: the camera this 3D view had (forum topic 62); a camera moved is kept as it moves.
     const kept = recall3d(keyRef.current);
-    if (kept?.pose) { api.setOrtho(Boolean(kept.ortho)); api.orbitTo(kept.pose, false); }
+    if (kept?.pose) { api.setOrtho(Boolean(kept.ortho)); api.setTwoPoint?.(Boolean(kept.twoPoint)); api.orbitTo(kept.pose, false); }
     // A walk's eye is not the camera the tab keeps: when the walk ends the camera there was comes back (and is what a returning viewport recalls).
-    const unkeep = useCamera.subscribe((c) => { if (useWalk.getState().start) return; remember3d(keyRef.current, { pose: { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: c.target }, ortho: c.ortho }); });
+    const unkeep = useCamera.subscribe((c) => { if (useWalk.getState().start) return; remember3d(keyRef.current, { pose: { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: c.target }, ortho: c.ortho, twoPoint: Boolean(c.twoPoint) }); });
     s.add(new THREE.HemisphereLight(0xffffff, 0xd6cebf, 2.2));
     const hemi = s.children[s.children.length - 1] as THREE.HemisphereLight;
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -1834,6 +1848,7 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
     const unDynRes = useDynRes.subscribe(() => { dyn.reset(); invalidate.current(); });
     const unMovingFx = useMovingFx.subscribe(() => { fx.reset(); invalidate.current(); });
     const draw = () => {
+      level();
       const t0 = performance.now();
       const camMoving = !useRenderMode.getState().on && !stillBusy && dyn.moving(t0);
       const moving = dynResWanted() && camMoving;
@@ -2907,11 +2922,12 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
     if (!view3dId) return;
     // What this view had in this session (the viewport was away, or another 3D view was in front) comes before the saved camera.
     const mine = recall3d(key3d(view3dId))?.pose;
-    if (mine) { const a = useCamera.getState().api; a?.setOrtho(Boolean(recall3d(key3d(view3dId))?.ortho)); a?.orbitTo(mine, false); return; }
-    const cam = useSession.getState().nodes.get(view3dId)?.props.camera as { azimuth?: number; pitch?: number; distance?: number; target?: number[]; ortho?: boolean } | undefined;
+    if (mine) { const a = useCamera.getState().api; const k = recall3d(key3d(view3dId)); a?.setOrtho(Boolean(k?.ortho)); a?.setTwoPoint?.(Boolean(k?.twoPoint)); a?.orbitTo(mine, false); return; }
+    const cam = useSession.getState().nodes.get(view3dId)?.props.camera as { azimuth?: number; pitch?: number; distance?: number; target?: number[]; ortho?: boolean; twoPoint?: boolean } | undefined;
     const api = useCamera.getState().api;
     if (!cam || !api) return;
     api.setOrtho(Boolean(cam.ortho));
+    api.setTwoPoint?.(Boolean(cam.twoPoint));
     api.orbitTo({ azimuth: cam.azimuth ?? 0, pitch: cam.pitch ?? -0.5, distance: cam.distance ?? 30, target: { x: cam.target?.[0] ?? 0, y: cam.target?.[1] ?? 0, z: cam.target?.[2] ?? 0 } }, false);
   }, [view3dId]);
 

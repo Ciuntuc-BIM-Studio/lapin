@@ -12,6 +12,8 @@ import type { SectionBox } from './sectionBox';
 export interface Kept3d {
   pose?: CameraPose;
   ortho?: boolean;
+  /** Two-point perspective (decision 3132). */
+  twoPoint?: boolean;
   /** The section box; null: switched off (kept as off). */
   box?: SectionBox | null;
 }

@@ -1108,6 +1108,15 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .select-box.window { fill: rgba(46, 109, 180, 0.08); stroke: #2e6db4; }
 .select-box.crossing { fill: rgba(31, 157, 85, 0.08); stroke: #1f9d55; stroke-dasharray: 5 3; }
 .select-box.lasso { stroke-linejoin: round; }
+/* The Marquee (decision 3131): dashed, kept until cleared; its corners dragged; its bar above it. */
+.marquee-outline { fill: rgba(217, 119, 6, 0.06); stroke: #d97706; stroke-width: 1.5; stroke-dasharray: 8 4; }
+.marquee.crossing .marquee-outline { stroke-dasharray: 3 3; }
+.marquee-grip { fill: var(--raised); stroke: #d97706; stroke-width: 1.5; }
+.marquee-grip.on, .marquee-grip:hover { fill: #d97706; }
+.marquee-bar { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--panel, #fff); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+.layer-combos { margin-bottom: 12px; }
+.layer-combos .row { display: flex; gap: 6px; margin-top: 6px; }
+.layer-combos tr.on input { font-weight: 600; }
 /* The cut order: a changed priority shows in the accent. */
 .cut-order td.num input { width: 64px; text-align: right; }
 .cut-order tr.changed td:first-child { color: var(--accent); font-weight: 600; }

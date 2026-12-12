@@ -54,6 +54,8 @@ import { holdRefresh } from './tabHold';
 import { autoholdOn, clickEnds, onAutoholdCancel, releaseEnds } from '../app/autohold';
 import { markOwner } from './planPick';
 import { boxOutcome, dragTo, regionTestOf, SelectRegion, useLassoKey, type SelectDrag } from './selectDrag';
+import { MarqueeShape } from './MarqueeOverlay';
+import type { RegionTest } from './selectBox';
 import { fadesDrawing, inScope, pickable, pickableMarks, useScope } from '../platform/scope';
 import { pairs } from './snap';
 import { formatLength, lengthText } from '../engine/unitsStore';
@@ -503,9 +505,11 @@ export function PlanView() {
     }
     return o;
   }, [items]);
+  /** Everything selectable a region takes in this plan (a window or crossing polygon, a marquee). */
+  const planInRegion = (takes: RegionTest) => regionIds(takes, pickItems, nodes, pickableMarks(drawing?.marks, nodes));
   const { aim, acquire } = useCadCanvas({
     viewId: planViewOf, drawing, extra, scale: view.scale, pickAny: (p) => pick(p)?.id ?? null, pickModel: (p) => pick(p, ['*'])?.id ?? null, outlines,
-    inRegion: (takes) => regionIds(takes, pickItems, nodes, pickableMarks(drawing?.marks, nodes)), axes, turn: rot,
+    inRegion: planInRegion, axes, turn: rot,
     wallAxes: snapWallAxes, gridAxes: snapGridAxes, curves: snapCurves,
     near: xrefs.length ? (p, tol) => xrefShapesNear(xrefs, p, tol) : undefined,
   });
@@ -1803,6 +1807,7 @@ export function PlanView() {
           : (rawHover.current && Math.hypot(toScreen(rawHover.current).x - marker.x, toScreen(rawHover.current).y - marker.y) < 2) ? null : <path d={`M${marker.x - 6},${marker.y}H${marker.x + 6}M${marker.x},${marker.y - 6}V${marker.y + 6}`} className="plan-snap" />)}
         {marker && <CadOverlay aimed={hover} toScreen={toScreen} closeAt={closesAt} />}
         {box && <SelectRegion d={box} />}
+        <MarqueeShape viewId={planViewOf} toScreen={toScreen} toWorld={toWorld} inRegion={planInRegion} />
       </svg>
       {/* A text edited on the drawing (forum topic 409). */}
       <InPlaceText toScreen={toScreen} pxPerMetre={view.scale} marks={drawing?.marks} viewIds={[ownPlan, storey ? `plan:${storey.id}` : null]} />

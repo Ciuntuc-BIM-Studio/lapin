@@ -460,6 +460,8 @@ public static class Views
         // Its vertical field of view (degrees) and the window's width over its height: what a perspective drawn on a sheet takes in.
         if (Json.Number(o["fov"]) is { } fov && fov is > 1 and < 179) camera["fov"] = fov;
         if (Json.Number(o["aspect"]) is { } aspect && aspect is > 0.05 and < 20) camera["aspect"] = aspect;
+        // Two-point perspective (forum topic 488, decision 3132): kept only when on, so a camera saved without it reads as before.
+        if (o["twoPoint"] is JsonValue tv && tv.TryGetValue<bool>(out var twoPoint) && twoPoint) camera["twoPoint"] = true;
         return camera;
     }
 

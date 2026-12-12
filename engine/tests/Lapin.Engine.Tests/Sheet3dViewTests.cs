@@ -102,6 +102,39 @@ public class Sheet3dViewTests
     }
 
     [Fact]
+    public void A_two_point_perspective_keeps_the_verticals_vertical_with_the_target_in_the_middle()
+    {
+        // Forum topic 488, decision 3132: the same wall seen from above (pitch −0.35); the ordinary perspective's verticals lean
+        // toward a third vanishing point below, the two-point one's stay vertical, the picture shifted so the target stays in the middle.
+        // A wall across the look, 8 m long: its ends' vertical edges stand 4 m either side of the middle.
+        var f = F();
+        f.Wall(10, -4, 10, 4);
+        var target = new[] { 10.0, 0, 1.5 };
+        var three = View3d(f, Camera(0, -0.35, 14, target, ortho: false));
+        var twoCam = Camera(0, -0.35, 14, target, ortho: false);
+        twoCam["twoPoint"] = true;
+        var two = View3d(f, twoCam);
+        Assert.True((bool)f.Model.Get(two)!.Attrs["camera"]!["twoPoint"]!);
+        // Not on: not stored, as a camera saved before.
+        Assert.Null(f.Model.Get(three)!.Attrs["camera"]!["twoPoint"]);
+        var p3 = Views.Render(f.Session.Reader, f.Model.Get(three)!, print: true);
+        var p2 = Views.Render(f.Session.Reader, f.Model.Get(two)!, print: true);
+        // The wall's edges that rise (more than 10 cm up the picture): their lean, across over up.
+        static List<double> Leans(Views.Rendered r) => [.. r.Pens.SelectMany(x => x.Segments).Where(s => Math.Abs(s.Item1.Y - s.Item2.Y) > 0.1 && Math.Abs(s.Item1.X - s.Item2.X) < 0.5 * Math.Abs(s.Item1.Y - s.Item2.Y))
+            .Select(s => Math.Abs(s.Item1.X - s.Item2.X) / Math.Abs(s.Item1.Y - s.Item2.Y))];
+        var l3 = Leans(p3);
+        var l2 = Leans(p2);
+        Assert.True(l2.Count >= 2, $"two-point drew {l2.Count} rising edges");
+        Assert.All(l2, l => Assert.True(l < 1e-6, $"two-point: a vertical edge leans {l}"));
+        Assert.Contains(l3, l => l > 1e-3);
+        // The window: the field of view's height on the upright plane through the target (the level distance away), its middle
+        // at the target's height above the eye, which is that distance × tan(pitch).
+        var level = 14 * Math.Cos(0.35);
+        var (halfH, mid) = (level * Math.Tan(Math.PI / 8), level * Math.Tan(-0.35));
+        Assert.All(p2.Pens.SelectMany(x => x.Segments), s => Assert.True(s.Item1.Y >= mid - halfH - 1e-6 && s.Item1.Y <= mid + halfH + 1e-6 && s.Item2.Y >= mid - halfH - 1e-6 && s.Item2.Y <= mid + halfH + 1e-6));
+    }
+
+    [Fact]
     public void A_perspective_from_inside_the_model_is_cut_at_the_eye()
     {
         var f = F();

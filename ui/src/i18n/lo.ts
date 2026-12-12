@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "ການປະສົມເລເຢີ",
+  "None yet: set the layers below, then save them as a combination.": "ຍັງບໍ່ມີ: ຕັ້ງເລເຢີລຸ່ມນີ້, ແລ້ວບັນທຶກເປັນການປະສົມ.",
+  "Show and lock the layers as this combination says": "ສະແດງ ແລະ ລັອກເລເຢີຕາມການປະສົມນີ້",
+  "Combination's name": "ຊື່ການປະສົມ",
+  "Update it from the layers as they are now": "ອັບເດດຈາກເລເຢີຕາມທີ່ເປັນຢູ່ດຽວນີ້",
+  "Remove the combination (the layers stay as they are)": "ລຶບການປະສົມ (ເລເຢີຄົງເດີມ)",
+  "New combination's name": "ຊື່ການປະສົມໃໝ່",
+  "Save the layers as a combination": "ບັນທຶກເລເຢີເປັນການປະສົມ",
+  "Takes what lies wholly inside the marquee": "ເອົາສິ່ງທີ່ຢູ່ໃນກອບເລືອກທັງໝົດ",
+  "Takes what touches the marquee": "ເອົາສິ່ງທີ່ແຕະກອບເລືອກ",
+  "Crossing": "ຕັດຜ່ານ",
+  "Select what is in the marquee again": "ເລືອກສິ່ງທີ່ຢູ່ໃນກອບເລືອກອີກຄັ້ງ",
+  "Move what is in the marquee": "ຍ້າຍສິ່ງທີ່ຢູ່ໃນກອບເລືອກ",
+  "Copy what is in the marquee": "ສຳເນົາສິ່ງທີ່ຢູ່ໃນກອບເລືອກ",
+  "Erase what is in the marquee": "ລຶບສິ່ງທີ່ຢູ່ໃນກອບເລືອກ",
+  "Clear the marquee (the selection stays)": "ລຶບກອບເລືອກ (ການເລືອກຍັງຄົງຢູ່)",
+  "Nothing in the marquee.": "ບໍ່ມີຫຍັງໃນກອບເລືອກ.",
+  "Marquee": "ກອບເລືອກ",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "ແຕ້ມຮູບສີ່ຫຼ່ຽມ ຫຼື ຮູບຫຼາຍຫຼ່ຽມທີ່ຄົງຢູ່ໃນແຜນ ແລະ ເລືອກສິ່ງທີ່ຢູ່ໃນມັນ",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "ກອບເລືອກ: ມຸມທຳອິດ [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "ກອບເລືອກ: ມຸມທຳອິດ [Polygon/Inside/Clear]",
+  "Marquee: other corner": "ກອບເລືອກ: ມຸມອື່ນ",
+  "Marquee: next corner [Undo], Enter to close": "ກອບເລືອກ: ມຸມຕໍ່ໄປ [Undo], Enter ເພື່ອປິດ",
+  "Marquee: first corner of the polygon": "ກອບເລືອກ: ມຸມທຳອິດຂອງຮູບຫຼາຍຫຼ່ຽມ",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "ກອບເລືອກ: ເອົາສິ່ງທີ່ແຕະມັນ · P ຮູບຫຼາຍຫຼ່ຽມ · I ດ້ານໃນ · X ລຶບມັນ",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "ກອບເລືອກ: ເອົາສິ່ງທີ່ຢູ່ໃນມັນທັງໝົດ · P ຮູບຫຼາຍຫຼ່ຽມ · C ຕັດຜ່ານ · X ລຶບມັນ",
+  "A marquee needs an area.": "ກອບເລືອກຕ້ອງມີພື້ນທີ່.",
+  "Marquee: what touches it.": "ກອບເລືອກ: ສິ່ງທີ່ແຕະມັນ.",
+  "Marquee: what lies wholly inside it.": "ກອບເລືອກ: ສິ່ງທີ່ຢູ່ໃນມັນທັງໝົດ.",
+  "Marquee cleared.": "ລຶບກອບເລືອກແລ້ວ.",
+  "A polygon needs three corners.": "ຮູບຫຼາຍຫຼ່ຽມຕ້ອງມີສາມມຸມ.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "ທັດສະນະສອງຈຸດ: ກ້ອງເບິ່ງລະດັບດ້ວຍເລນທີ່ເລື່ອນ, ຂອບຕັ້ງຈຶ່ງຄົງຕັ້ງ",
+  "Two-point perspective: vertical edges stay vertical": "ທັດສະນະສອງຈຸດ: ຂອບຕັ້ງຄົງຕັ້ງ",
+  "Two-point perspective (3D)": "ທັດສະນະສອງຈຸດ (3D)",
+  "Open the 3D view first.": "ເປີດມຸມມອງ 3D ກ່ອນ.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "ທັດສະນະສອງຈຸດແມ່ນສຳລັບມຸມມອງທັດສະນະ: ເປີດ PERSP ກ່ອນ.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "ໝຸນລາຍໄມ້",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "ຄລິກແຜ່ນ: ລາຍໄມ້ຂອງມັນໝຸນ 90° ຄລິກໜຶ່ງໃນຫຼາຍແຜ່ນທີ່ເລືອກເພື່ອໝຸນທັງໝົດ ກົດ Esc ເພື່ອອອກ",
@@ -12315,4 +12352,7 @@ export const LO_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} ຊັ້ນ ຂະໜາດ ${m[3]} ມມ (${m[4]} ມມ) ບໍ່ພໍດີກັບແກນ ${m[5]} ມມ; ວາງເປັນ ${m[6]}. ເລືອກໜ້າຕັດຄານທັບໜ້າປ່ອງທີ່ແຄບກວ່າ ຫຼື ຊັ້ນໜ້ອຍກວ່າ.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: ຄານທັບໜ້າປ່ອງ ${m[2]} ມມ ກວ້າງກວ່າແກນ ${m[3]} ມມ. ເລືອກໜ້າຕັດຄານທັບໜ້າປ່ອງທີ່ແຄບກວ່າ.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} ສະແດງ`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `ກອບເລືອກ: ເລືອກ ${m[1]}.`],
 ];

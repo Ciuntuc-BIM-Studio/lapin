@@ -17,7 +17,7 @@ namespace Lapin.Platform;
 public static class View3dDrawings
 {
     /// <summary>A 3D view's camera: angles in radians, the vertical field of view in degrees, the window's width over its height.</summary>
-    public sealed record Camera3d(double Azimuth, double Pitch, double Distance, Vec3 Target, bool Ortho, double FovDeg = DefaultFov, double Aspect = DefaultAspect)
+    public sealed record Camera3d(double Azimuth, double Pitch, double Distance, Vec3 Target, bool Ortho, double FovDeg = DefaultFov, double Aspect = DefaultAspect, bool TwoPoint = false)
     {
         /// <summary>The direction it looks along (unit).</summary>
         public Vec3 Look => new(Math.Cos(Azimuth) * Math.Cos(Pitch), Math.Sin(Azimuth) * Math.Cos(Pitch), Math.Sin(Pitch));
@@ -40,7 +40,8 @@ public static class View3dDrawings
                 new Vec3(Json.Number(t[0]) ?? 0, Json.Number(t[1]) ?? 0, Json.Number(t[2]) ?? 0),
                 c["ortho"] is JsonValue ov && ov.TryGetValue<bool>(out var o) && o,
                 Json.Number(c["fov"]) is { } fov && fov is > 1 and < 179 ? fov : DefaultFov,
-                Json.Number(c["aspect"]) is { } asp && asp is > 0.05 and < 20 ? asp : DefaultAspect);
+                Json.Number(c["aspect"]) is { } asp && asp is > 0.05 and < 20 ? asp : DefaultAspect,
+                c["twoPoint"] is JsonValue tv && tv.TryGetValue<bool>(out var tp) && tp);
         var (lo, hi) = bounds ?? (new Vec3(-1, -1, 0), new Vec3(1, 1, 1));
         var radius = Math.Max(1, (hi - lo).Length / 2);
         return new Camera3d(Math.PI / 4, -Math.PI / 6, radius / Math.Sin(DefaultFov * Math.PI / 360) * 1.05, (lo + hi) * 0.5, true);
@@ -77,6 +78,10 @@ public static class View3dDrawings
 
         // Perspective: in the eye's axes (x right, y up, d along the look), what lies at or behind the eye's near plane is cut away.
         var eye = camera.Eye;
+        // Two-point (decision 3132, the 3D view's twoPoint.ts): from the same eye, looking level along the look's azimuth, the
+        // picture plane upright through the target, its window shifted so the target stays in its middle; verticals stay vertical.
+        var twoPoint = camera.TwoPoint && Math.Abs(Math.Cos(camera.Pitch)) > 1e-6;
+        if (twoPoint) (look, up) = (new Vec3(Math.Cos(camera.Azimuth), Math.Sin(camera.Azimuth), 0), Vec3.UnitZ);
         Vec3 ToEye(Vec3 p) { var q = p - eye; return new Vec3(Vec3.Dot(q, right), Vec3.Dot(q, up), Vec3.Dot(q, look)); }
         Vec3 FromEye(Vec3 p) => eye + right * p.X + up * p.Y + look * p.Z;
         var reach = parts.Count == 0 ? 10 : parts.SelectMany(p => p.Solid.Vertices).Max(v => (v - eye).Length) * 2 + 10;
@@ -84,14 +89,17 @@ public static class View3dDrawings
         // What is behind the eye cannot be mapped: a part across the near plane is cut there, or left out without the boolean library.
         parts = Keep(parts, ToEye, new Vec3(-reach, -reach, near), new Vec3(reach, reach, reach), FromEye, booleans, mustCut: true);
         // x·D/d, y·D/d: the plane through the target at its true size; depth D − D²/d grows with d, so what is nearer stays in front.
-        var dist = camera.Distance;
+        // Two-point: the plane through the target is the level distance away, and the target stands its height above the eye on it.
+        var dist = twoPoint ? camera.Distance * Math.Cos(camera.Pitch) : camera.Distance;
         Vec3 Map(Vec3 p) { var e = ToEye(p); return new Vec3(e.X * dist / e.Z, e.Y * dist / e.Z, dist - dist * dist / e.Z); }
         var mapped = parts.Select(p => p with { Solid = SolidBuilder.Transform(p.Solid, Map) }).ToList();
         var halfH = dist * Math.Tan(camera.FovDeg * Math.PI / 360);
         var halfW = halfH * camera.Aspect;
+        // The 3D view's lens shifts for 60° at most (TWO_POINT_MAX_PITCH): steeper, the target leaves the middle as it does there.
+        var shift = twoPoint ? dist * Math.Tan(Math.Clamp(camera.Pitch, -Math.PI / 3, Math.PI / 3)) : 0;
         var spec = new ViewSpec("3d", new ViewFrame(new Vec3(0, 0, 0), new Vec3(1, 0, 0), new Vec3(0, 1, 0), Vec3.UnitZ), false, double.PositiveInfinity, Hidden: false)
         {
-            Span = (-halfW, halfW), Rise = (-halfH, halfH),
+            Span = (-halfW, halfW), Rise = (shift - halfH, shift + halfH),
         };
         return (spec, mapped);
     }

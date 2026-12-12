@@ -12695,6 +12695,56 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 488 (decisions 3130–3132): the Marquee kept on a plan, layer combinations in Draft → Layers, two-point perspective.
+    id: 'marquee-combos-2p',
+    touches: ['core', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const { walls } = await house(t, { roof: false });
+      await t.ui({ view: 'plan', planViewId: null, selection: null, selected: [] });
+      await t.fit();
+      const cad = async (f, ...a) => t.page.evaluate(async ([f, a]) => (await import('/src/viewport/cad/session.ts'))[f](...a), [f, a]);
+      // A rectangle round the left room: its three walls and the inner one lie wholly inside it.
+      await cad('startCommand', 'MARQUEE');
+      for (const [x, y] of [[-1, -1], [7.6, 9]]) { const [sx, sy] = await t.planPoint(x, y); await t.page.mouse.move(sx, sy, { steps: 4 }); await t.page.mouse.click(sx, sy); await t.wait(300); }
+      await t.until(async () => (await t.page.locator('[data-testid=marquee]').count()) === 1, 'the marquee stays on the plan');
+      const taken = await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selected);
+      t.expect(taken.includes(walls.inner) && !taken.includes(walls[1]), `the marquee selects what lies wholly inside it (took ${taken.length})`);
+      t.expect(await t.page.locator('[data-testid=marquee-bar]').count() === 1, 'its bar stands above it');
+      await t.page.mouse.move(10, 300);
+      await t.wait(300);
+      await t.shot('marquee', { clip: { x: 250, y: 120, width: 920, height: 730 } });
+      await t.page.locator('[data-testid=marquee-bar] [data-action=clear]').click();
+      await t.until(async () => (await t.page.locator('[data-testid=marquee]').count()) === 0, 'Clear takes the marquee away');
+      // Layer combinations: two saved, the layers switched by one.
+      for (const name of ['A-WALL-NOTES', 'A-FURN', 'A-ANNO']) await t.cmd('drafting.setLayer', { name });
+      await t.cmd('drafting.saveLayerCombo', { name: 'Everything' });
+      await t.cmd('drafting.setLayer', { name: 'A-FURN', visible: false });
+      await t.cmd('drafting.setLayer', { name: 'A-ANNO', locked: true });
+      await t.cmd('drafting.saveLayerCombo', { name: 'Layout, notes locked' });
+      await t.cmd('drafting.applyLayerCombo', { name: 'Everything' });
+      await t.ui({ dialog: 'draftLayers' });
+      await t.page.waitForSelector('[data-field=layer-combos]', { timeout: 10_000 });
+      await t.until(async () => (await t.page.locator('[data-field=layer-combos] tbody tr').count()) === 2, 'the dialog lists the two combinations');
+      t.expect(await t.page.locator('[data-field=layer-combos] tr.on').count() === 1, 'the one the layers match is marked');
+      await t.shot('layer-combos', { of: '.dialog', pad: 8 });
+      await t.page.locator('[data-field=layer-combos] [data-combo="Layout, notes locked"]').click();
+      await t.until(async () => (await t.page.locator('[data-field=layer-combos] tr.on input').inputValue().catch(() => '')) === 'Layout, notes locked', 'Apply switches the layers to the other combination');
+      await t.ui({ dialog: null });
+      // Two-point perspective: the 3D view from below the eaves, looking down, with 2P on.
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -2.3, pitch: -0.3, distance: 20, target: { x: 6, y: 4, z: 1.5 } }, false));
+      await t.wait(800);
+      // The 2P button beside PERSP (the key plan's tools), or the camera's own switch where the key plan is folded away.
+      if (await t.page.locator('[data-testid=two-point]').count()) await t.page.locator('[data-testid=two-point]').click();
+      else await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.setTwoPoint?.(true));
+      await t.until(async () => t.page.evaluate(async () => !!(await import('/src/viewport/camera.ts')).useCamera.getState().twoPoint), '2P turns two-point perspective on');
+      await t.wait(1200);
+      await t.shot('two-point', { of: '[data-testid=view3d]', pad: 0 });
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.setTwoPoint?.(false));
+    },
+  },
+  {
     // A tester's report (decisions 453, 454): Move, Mirror and dragging in a section or an elevation act in its plane. A beam
     // dragged up in the south elevation rises by its top offset, which Properties shows while the drag lasts; Rotate is refused.
     id: 'section-move',

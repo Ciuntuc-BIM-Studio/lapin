@@ -104,7 +104,10 @@ public static class DraftLayers
         return o;
     }
 
-    /// <summary>The drafted shapes on layer <paramref name="from"/> moved to <paramref name="to"/> (a layer renamed, or removed: to "0").</summary>
+    /// <summary>
+    /// The drafted shapes on layer <paramref name="from"/> moved to <paramref name="to"/> (a layer renamed, or removed: to "0"),
+    /// and the layer combinations with them (decision 3130): a renamed layer keeps its state in each under its new name, a removed one leaves them.
+    /// </summary>
     public static void Repoint(ICommandContext ctx, string from, string to)
     {
         foreach (var e in ctx.Model.OfClass(IfcClass.Annotation).Where(e => e.PredefinedType == Predefined && e.Str("layer") == from).ToList())
@@ -113,6 +116,34 @@ public static class DraftLayers
             at["layer"] = to;
             ctx.Replace(e.With(attrs: at));
         }
+        if (from != Zero && Spatial.Project(ctx.Model) is { } project && project.Attrs[CombosKey] is JsonArray)
+        {
+            var attrs = project.CloneAttrs();
+            if (FollowInCombos(attrs, from, to == Zero ? null : to)) ctx.Replace(project.With(attrs: attrs));
+        }
+    }
+
+    /// <summary>
+    /// The project's layer combinations (forum topic 488, decision 3130), as Archicad's: named states of the drafting layers,
+    /// each <c>{ name, layers: { "&lt;layer&gt;": { visible, locked } } }</c>, applied in one click.
+    /// </summary>
+    public const string CombosKey = "draftLayerCombos";
+
+    /// <summary>
+    /// Layer <paramref name="from"/> renamed <paramref name="to"/> (null: removed) in every combination of <paramref name="projectAttrs"/>;
+    /// whether any changed.
+    /// </summary>
+    public static bool FollowInCombos(JsonObject projectAttrs, string from, string? to)
+    {
+        var changed = false;
+        foreach (var combo in (projectAttrs[CombosKey] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            if (combo["layers"] is not JsonObject layers || !layers.TryGetPropertyValue(from, out var state)) continue;
+            layers.Remove(from);
+            if (to != null) layers[to] = state?.DeepClone();
+            changed = true;
+        }
+        return changed;
     }
 
     /// <summary>

@@ -1,6 +1,43 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Συνδυασμοί layers",
+  "None yet: set the layers below, then save them as a combination.": "Κανένας ακόμη: ρυθμίστε τα layers παρακάτω και αποθηκεύστε τα ως συνδυασμό.",
+  "Show and lock the layers as this combination says": "Εμφάνιση και κλείδωμα των layers όπως λέει αυτός ο συνδυασμός",
+  "Combination's name": "Όνομα συνδυασμού",
+  "Update it from the layers as they are now": "Ενημέρωση από τα layers όπως είναι τώρα",
+  "Remove the combination (the layers stay as they are)": "Αφαίρεση του συνδυασμού (τα layers μένουν ως έχουν)",
+  "New combination's name": "Όνομα νέου συνδυασμού",
+  "Save the layers as a combination": "Αποθήκευση των layers ως συνδυασμού",
+  "Takes what lies wholly inside the marquee": "Παίρνει ό,τι βρίσκεται ολόκληρο μέσα στο πλαίσιο επιλογής",
+  "Takes what touches the marquee": "Παίρνει ό,τι αγγίζει το πλαίσιο επιλογής",
+  "Crossing": "Διασταύρωση",
+  "Select what is in the marquee again": "Επιλογή ξανά όσων είναι στο πλαίσιο επιλογής",
+  "Move what is in the marquee": "Μετακίνηση όσων είναι στο πλαίσιο επιλογής",
+  "Copy what is in the marquee": "Αντιγραφή όσων είναι στο πλαίσιο επιλογής",
+  "Erase what is in the marquee": "Διαγραφή όσων είναι στο πλαίσιο επιλογής",
+  "Clear the marquee (the selection stays)": "Καθαρισμός του πλαισίου επιλογής (η επιλογή μένει)",
+  "Nothing in the marquee.": "Τίποτα στο πλαίσιο επιλογής.",
+  "Marquee": "Πλαίσιο επιλογής",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Σχεδίαση ορθογωνίου ή πολυγώνου που μένει στην κάτοψη και επιλέγει ό,τι είναι μέσα του",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Πλαίσιο επιλογής: πρώτη γωνία [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Πλαίσιο επιλογής: πρώτη γωνία [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Πλαίσιο επιλογής: άλλη γωνία",
+  "Marquee: next corner [Undo], Enter to close": "Πλαίσιο επιλογής: επόμενη γωνία [Undo], Enter για κλείσιμο",
+  "Marquee: first corner of the polygon": "Πλαίσιο επιλογής: πρώτη γωνία του πολυγώνου",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Πλαίσιο επιλογής: παίρνει ό,τι το αγγίζει · P πολύγωνο · I μέσα · X το καθαρίζει",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Πλαίσιο επιλογής: παίρνει ό,τι είναι ολόκληρο μέσα του · P πολύγωνο · C διασταύρωση · X το καθαρίζει",
+  "A marquee needs an area.": "Ένα πλαίσιο επιλογής χρειάζεται εμβαδόν.",
+  "Marquee: what touches it.": "Πλαίσιο επιλογής: ό,τι το αγγίζει.",
+  "Marquee: what lies wholly inside it.": "Πλαίσιο επιλογής: ό,τι είναι ολόκληρο μέσα του.",
+  "Marquee cleared.": "Το πλαίσιο επιλογής καθαρίστηκε.",
+  "A polygon needs three corners.": "Ένα πολύγωνο χρειάζεται τρεις γωνίες.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Προοπτική δύο σημείων φυγής: η κάμερα κοιτά οριζόντια με μετατοπισμένο φακό, έτσι οι κατακόρυφες ακμές μένουν κατακόρυφες",
+  "Two-point perspective: vertical edges stay vertical": "Προοπτική δύο σημείων φυγής: οι κατακόρυφες ακμές μένουν κατακόρυφες",
+  "Two-point perspective (3D)": "Προοπτική δύο σημείων φυγής (3D)",
+  "Open the 3D view first.": "Ανοίξτε πρώτα την προβολή 3D.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "Η προοπτική δύο σημείων φυγής είναι για προοπτική προβολή: ενεργοποιήστε πρώτα το PERSP.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Περιστροφή νερών ξύλου",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Κάντε κλικ σε ένα φύλλο: τα νερά του στρέφονται κατά 90°. Κάντε κλικ σε ένα από πολλά επιλεγμένα φύλλα για να τα στρέψετε όλα. Esc για έξοδο",
@@ -18348,4 +18385,7 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} στρώσεις των ${m[3]} mm (${m[4]} mm) δεν χωρούν στον πυρήνα των ${m[5]} mm· τοποθετήθηκαν ${m[6]}. Επιλέξτε στενότερη διατομή πρεκιού ή λιγότερες στρώσεις.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: το πρέκι των ${m[2]} mm είναι φαρδύτερο από τον πυρήνα των ${m[3]} mm. Επιλέξτε στενότερη διατομή πρεκιού.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} εμφανή`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Πλαίσιο επιλογής: ${m[1]} επιλεγμένα.`],
 ];

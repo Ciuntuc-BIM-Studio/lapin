@@ -114,6 +114,10 @@ Click an element to select it; <kbd>Shift</kbd>-click adds to the selection. To 
 
 ![A lasso in the plan: the box dragged to the right, then Space, and the loop round the two walls it takes](shots/select-lasso.webp)
 
+**Marquee.** Archicad's marquee: **View → Select → Marquee** (or type **MARQUEE** or **MQ**) and click two corners for a rectangle, or type **P** first and click the corners of a polygon (<kbd>Enter</kbd>, or a click on the first corner, closes it). It works in plans, sections, elevations and drafting views. The marquee stays on the view, dashed in orange, until you clear it, and selects what is in it: what lies wholly inside it (**Inside**, the default) or everything it touches (**Crossing**; **C** and **I** on the command line choose before you draw it). Drag a corner to change it (a rectangle stays a rectangle) and it selects again. The bar above it offers **Inside**, **Crossing**, **Select** (again, after the model changed), **Move**, **Copy** and **Erase** of what is in it, and **Clear**, which takes the marquee away and leaves the selection. The selection it makes is an ordinary one: the properties panel shows it and every edit takes it. The marquee is the view's, not the project's: it is not saved and makes no undo step.
+
+![The Marquee in a plan: kept dashed until cleared, its corners to drag and its bar above it](shots/marquee.webp)
+
 ## Copying and moving
 
 A drafted line's end dragged with <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) held stays on the line's own angle, as a wall's end does ([Walls](walls.md#keep-its-angle-while-you-stretch)).
@@ -159,6 +163,11 @@ The **Draft** tab draws lines, polylines, splines, rectangles, circles, arcs and
 ![The Draft tab](shots/ribbon-draft.webp)
 
 **Layers.** A project has one list of drafting layers, whichever way you make them: **Draft → Layers**, the `layer` command, a DXF import, or **Manage → Drafting standards → Layers**. Each layer has a colour, a pen (in paper mm), a line type, **On** and **Lock**; a line drawn by layer takes its colour, pen and line type, so change them in either place and the lines follow. In Drafting standards a layer can also go in a **group**, which shows or locks all its layers at once. Renaming a layer moves its lines with it; removing one moves them to layer **0**, which always stays. Projects from older versions that had layers of their own in Drafting standards get them added to the list when they open; a layer both lists had keeps the drafting layer's values.
+
+**Layer combinations.** As in Archicad, a combination is a named state of the layers: which are **On** and which are **Locked**. In **Draft → Layers**, set the layers as you want them, type a name under **Layer combinations** and click **Save the layers as a combination**. **Apply** beside a combination shows and locks the layers as it says, all in one undo step; the one the layers match now is marked. The arrows button updates a combination from the layers as they are now, its name can be changed in place, and ✕ removes it (the layers stay as they are). The status bar's **Layers** pop-up lists the combinations too, for a switch in one click. A layer made after a combination was saved keeps its state when that combination is applied; renaming a layer renames it in every combination, and removing one takes it out of them. The combinations are kept in the project.
+
+![Draft → Layers with two layer combinations, the one the layers match marked](shots/layer-combos.webp)
+
 
 **A line's own line type and pen.** Select a drafted line, polyline, rectangle, circle or arc: **Properties** shows its **Line type** and **Pen** (in paper mm), *by layer* until you choose one of its own, which goes before its layer's; **by layer** beside the pen, or *by layer* in the line type's list, takes it back. Each change is one undo step, and views, sheets, the PDF and the DXF draw it (in the DXF the line keeps its layer, with its own line weight and line type). Among Lapin's line types, **dashdotdot** is the dash dot dot of section lines and phantom lines; **Manage → Drafting standards → Line types** lists each with what it is for.
 
