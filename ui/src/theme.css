@@ -499,6 +499,9 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .menu { position: absolute; top: 100%; left: 0; z-index: 20; min-width: 220px; padding: 6px 0; background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 3px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12); max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; }
 .menu button { display: flex; width: 100%; justify-content: space-between; gap: 16px; padding: 7px 14px; border: 0; background: none; cursor: pointer; text-align: left; }
 .menu button:hover { background: var(--wash); }
+/* The Edit, Project and Tools menus (decision 2890): one line per entry, its keys not wrapped. */
+.menu-host[data-menu-of] .menu { min-width: 300px; }
+.menu-host[data-menu-of] .menu button kbd { white-space: nowrap; align-self: center; }
 /* Submenus (Import, Export, Collaborate, Open recent): placed by the item's box, so the menu's scrolling does not clip them. */
 .menu-sub { position: relative; }
 .menu-sub > button { align-items: center; }

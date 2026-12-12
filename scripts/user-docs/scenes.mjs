@@ -16673,6 +16673,31 @@ export const scenes = [
     },
   },
   {
+    // Decision 2890: the Edit, Project and Tools menus beside File; each is opened, its entries are checked, and one runs by the keyboard.
+    id: 'top-menus',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      for (const [menu, entry, shot] of [['Edit', 'Select all', 'menu-edit'], ['Project', 'Levels…', 'menu-project'], ['Tools', 'Commands…', 'menu-tools']]) {
+        await t.button(menu, { exact: true });
+        await t.page.getByRole('menuitem', { name: entry }).first().waitFor({ timeout: 10_000 });
+        await t.shot(shot, { clip: { x: 0, y: 0, width: 760, height: 520 } });
+        await t.page.keyboard.press('Escape');
+        await t.wait(200);
+      }
+      // The keyboard: the menu's button opens it with the Down key, which lands on its first entry; Escape closes it.
+      await t.page.getByRole('banner').getByRole('button', { name: 'Edit', exact: true }).focus();
+      await t.page.keyboard.press('ArrowDown');
+      await t.until(async () => (await t.page.locator('[data-menu-of=edit] [role=menuitem]:focus').count()) === 1, 'the first entry of Edit takes the focus');
+      await t.page.keyboard.press('Escape');
+      // Project → Levels… opens the dialog the Manage ribbon's button opens.
+      await t.button('Project', { exact: true });
+      await t.page.getByRole('menuitem', { name: 'Levels…' }).click();
+      await t.until(async () => (await t.page.locator('[role=dialog]').count()) > 0, 'Levels opens from the Project menu');
+    },
+  },
+  {
     id: 'export',
     async run(t) {
       await t.fresh();

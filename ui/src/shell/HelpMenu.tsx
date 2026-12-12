@@ -29,6 +29,7 @@ import { MenuSub } from './MenuSub';
 import { resetPreferences, restartInSafeMode, restartNormally, useSafeMode } from '../app/safeMode';
 import { RESET_QUESTION } from './SafeModeBand';
 import { confirmAction } from './prompts';
+import { runCommand } from '../app/commands';
 import { ConnectAgentDialog } from './ConnectAgentDialog';
 
 // Ask Lapin and its answers (help/faq.ts), fetched the first time it is opened.
@@ -151,6 +152,7 @@ export function HelpMenu() {
           <button type="button" role="menuitem" onClick={() => { setOpen(false); setAsking(true); }}>Ask Lapin…<kbd>F1</kbd></button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); openOnboarding('role'); }}>Interactive missions…</button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); openLink('guide'); }}>User guide</button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); runCommand('app.shortcuts'); }}>Keyboard shortcuts…</button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); setReport(true); }}>Report an issue…</button>
           {hasKey && <button type="button" role="menuitem" onClick={() => { setOpen(false); setMessages(true); }}><span>Messages…</span>{unread > 0 && <span className="badge" data-no-i18n>{unread}</span>}</button>}
           <button type="button" role="menuitem" onClick={() => { setOpen(false); openLink('forum'); }}>Forum</button>

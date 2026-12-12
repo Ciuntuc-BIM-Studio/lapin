@@ -10,6 +10,7 @@ import { quickToggleTheme, setPrefs, usePrefs } from '../app/prefs';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, FolderOpen, Moon, Printer, Redo2, Save, Search, Settings, Sun, Undo2 } from 'lucide-react';
 import { HelpMenu } from './HelpMenu';
+import { TopMenu } from './TopMenus';
 import { RichTooltip } from './RichTooltip';
 import { BrandName } from './BrandMark';
 import { useUi } from '../app/store';
@@ -348,6 +349,9 @@ export function Ribbon() {
         <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
         <QuickAccess />
         <FileMenu />
+        <TopMenu menu="edit" />
+        <TopMenu menu="project" />
+        <TopMenu menu="tools" />
         <WorkspaceSwitch />
         {side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && dropped} onPick={pickTab} />}
         <Participants />
