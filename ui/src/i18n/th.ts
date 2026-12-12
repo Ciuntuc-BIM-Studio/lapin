@@ -1,6 +1,43 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "ชุดเลเยอร์",
+  "None yet: set the layers below, then save them as a combination.": "ยังไม่มี: ตั้งค่าเลเยอร์ด้านล่าง แล้วบันทึกเป็นชุด.",
+  "Show and lock the layers as this combination says": "แสดงและล็อกเลเยอร์ตามชุดนี้",
+  "Combination's name": "ชื่อชุด",
+  "Update it from the layers as they are now": "อัปเดตจากเลเยอร์ตามสถานะปัจจุบัน",
+  "Remove the combination (the layers stay as they are)": "ลบชุด (เลเยอร์คงเดิม)",
+  "New combination's name": "ชื่อชุดใหม่",
+  "Save the layers as a combination": "บันทึกเลเยอร์เป็นชุด",
+  "Takes what lies wholly inside the marquee": "เลือกสิ่งที่อยู่ในกรอบเลือกทั้งหมด",
+  "Takes what touches the marquee": "เลือกสิ่งที่แตะกรอบเลือก",
+  "Crossing": "ตัดผ่าน",
+  "Select what is in the marquee again": "เลือกสิ่งที่อยู่ในกรอบเลือกอีกครั้ง",
+  "Move what is in the marquee": "ย้ายสิ่งที่อยู่ในกรอบเลือก",
+  "Copy what is in the marquee": "คัดลอกสิ่งที่อยู่ในกรอบเลือก",
+  "Erase what is in the marquee": "ลบสิ่งที่อยู่ในกรอบเลือก",
+  "Clear the marquee (the selection stays)": "ล้างกรอบเลือก (การเลือกยังอยู่)",
+  "Nothing in the marquee.": "ไม่มีอะไรในกรอบเลือก.",
+  "Marquee": "กรอบเลือก",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "วาดสี่เหลี่ยมหรือรูปหลายเหลี่ยมที่คงอยู่บนแปลนและเลือกสิ่งที่อยู่ภายใน",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "กรอบเลือก: มุมแรก [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "กรอบเลือก: มุมแรก [Polygon/Inside/Clear]",
+  "Marquee: other corner": "กรอบเลือก: มุมตรงข้าม",
+  "Marquee: next corner [Undo], Enter to close": "กรอบเลือก: มุมถัดไป [Undo], Enter เพื่อปิด",
+  "Marquee: first corner of the polygon": "กรอบเลือก: มุมแรกของรูปหลายเหลี่ยม",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "กรอบเลือก: เลือกสิ่งที่แตะ · P รูปหลายเหลี่ยม · I ด้านใน · X ล้าง",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "กรอบเลือก: เลือกสิ่งที่อยู่ภายในทั้งหมด · P รูปหลายเหลี่ยม · C ตัดผ่าน · X ล้าง",
+  "A marquee needs an area.": "กรอบเลือกต้องมีพื้นที่.",
+  "Marquee: what touches it.": "กรอบเลือก: สิ่งที่แตะ.",
+  "Marquee: what lies wholly inside it.": "กรอบเลือก: สิ่งที่อยู่ภายในทั้งหมด.",
+  "Marquee cleared.": "ล้างกรอบเลือกแล้ว.",
+  "A polygon needs three corners.": "รูปหลายเหลี่ยมต้องมีสามมุม.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "ทัศนียภาพสองจุด: กล้องมองระดับด้วยเลนส์เลื่อน ขอบแนวตั้งจึงคงแนวตั้ง",
+  "Two-point perspective: vertical edges stay vertical": "ทัศนียภาพสองจุด: ขอบแนวตั้งคงแนวตั้ง",
+  "Two-point perspective (3D)": "ทัศนียภาพสองจุด (3D)",
+  "Open the 3D view first.": "เปิดมุมมอง 3D ก่อน.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "ทัศนียภาพสองจุดใช้กับมุมมองแบบทัศนียภาพ: เปิด PERSP ก่อน.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "หมุนลายไม้",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "คลิกแผ่น: ลายไม้ของแผ่นหมุน 90° คลิกหนึ่งในหลายแผ่นที่เลือกเพื่อหมุนทั้งหมด กด Esc เพื่อออก",
@@ -18379,4 +18416,7 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} ชั้น ชั้นละ ${m[3]} mm (${m[4]} mm) ใส่ไม่พอดีในแกน ${m[5]} mm; วางเป็น ${m[6]} ชั้น เลือกหน้าตัดคานเหนือช่องเปิดที่แคบกว่า หรือลดจำนวนชั้น`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: คานเหนือช่องเปิด ${m[2]} mm กว้างกว่าแกน ${m[3]} mm เลือกหน้าตัดคานเหนือช่องเปิดที่แคบกว่า`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `แสดง ${m[1]} / ${m[2]}`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `กรอบเลือก: เลือก ${m[1]}.`],
 ];

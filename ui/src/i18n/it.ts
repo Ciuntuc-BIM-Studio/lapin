@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Combinazioni di layer",
+  "None yet: set the layers below, then save them as a combination.": "Nessuna per ora: imposta i layer qui sotto, poi salvali come combinazione.",
+  "Show and lock the layers as this combination says": "Mostra e blocca i layer come dice questa combinazione",
+  "Combination's name": "Nome della combinazione",
+  "Update it from the layers as they are now": "Aggiornala dai layer come sono ora",
+  "Remove the combination (the layers stay as they are)": "Rimuovi la combinazione (i layer restano come sono)",
+  "New combination's name": "Nome della nuova combinazione",
+  "Save the layers as a combination": "Salva i layer come combinazione",
+  "Takes what lies wholly inside the marquee": "Prende ciò che sta tutto dentro il rettangolo di selezione",
+  "Takes what touches the marquee": "Prende ciò che tocca il rettangolo di selezione",
+  "Crossing": "Intersezione",
+  "Select what is in the marquee again": "Seleziona di nuovo ciò che è nel rettangolo di selezione",
+  "Move what is in the marquee": "Sposta ciò che è nel rettangolo di selezione",
+  "Copy what is in the marquee": "Copia ciò che è nel rettangolo di selezione",
+  "Erase what is in the marquee": "Cancella ciò che è nel rettangolo di selezione",
+  "Clear the marquee (the selection stays)": "Togli il rettangolo di selezione (la selezione resta)",
+  "Nothing in the marquee.": "Niente nel rettangolo di selezione.",
+  "Marquee": "Rettangolo di selezione",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Disegna un rettangolo o un poligono che resta sulla pianta e seleziona ciò che contiene",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Rettangolo di selezione: primo angolo [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Rettangolo di selezione: primo angolo [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Rettangolo di selezione: altro angolo",
+  "Marquee: next corner [Undo], Enter to close": "Rettangolo di selezione: angolo successivo [Undo], Invio per chiudere",
+  "Marquee: first corner of the polygon": "Rettangolo di selezione: primo angolo del poligono",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Rettangolo di selezione: prende ciò che lo tocca · P poligono · I interno · X lo toglie",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Rettangolo di selezione: prende ciò che sta tutto dentro · P poligono · C intersezione · X lo toglie",
+  "A marquee needs an area.": "Un rettangolo di selezione ha bisogno di un’area.",
+  "Marquee: what touches it.": "Rettangolo di selezione: ciò che lo tocca.",
+  "Marquee: what lies wholly inside it.": "Rettangolo di selezione: ciò che sta tutto dentro.",
+  "Marquee cleared.": "Rettangolo di selezione tolto.",
+  "A polygon needs three corners.": "Un poligono ha bisogno di tre angoli.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Prospettiva a due punti di fuga: la camera guarda in piano con l’obiettivo decentrato, così gli spigoli verticali restano verticali",
+  "Two-point perspective: vertical edges stay vertical": "Prospettiva a due punti di fuga: gli spigoli verticali restano verticali",
+  "Two-point perspective (3D)": "Prospettiva a due punti di fuga (3D)",
+  "Open the 3D view first.": "Apri prima la vista 3D.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "La prospettiva a due punti di fuga è per una vista prospettica: attiva prima PERSP.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Ruota venatura",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Fai clic su un pannello: la sua venatura ruota di 90°. Fai clic su uno di più pannelli selezionati per ruotarli tutti. Esc per uscire",
@@ -12165,4 +12202,7 @@ export const IT_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} strati da ${m[3]} mm (${m[4]} mm) non entrano nel nucleo da ${m[5]} mm; posati ${m[6]}. Scegli una sezione di architrave più stretta o meno strati.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: l’architrave da ${m[2]} mm è più largo del nucleo da ${m[3]} mm. Scegli una sezione di architrave più stretta.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visibili`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Rettangolo di selezione: ${m[1]} selezionati.`],
 ];

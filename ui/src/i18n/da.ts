@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Lagkombinationer",
+  "None yet: set the layers below, then save them as a combination.": "Ingen endnu: indstil lagene herunder, og gem dem som en kombination.",
+  "Show and lock the layers as this combination says": "Vis og lås lagene, som denne kombination siger",
+  "Combination's name": "Kombinationens navn",
+  "Update it from the layers as they are now": "Opdater den fra lagene, som de er nu",
+  "Remove the combination (the layers stay as they are)": "Fjern kombinationen (lagene forbliver, som de er)",
+  "New combination's name": "Den nye kombinations navn",
+  "Save the layers as a combination": "Gem lagene som en kombination",
+  "Takes what lies wholly inside the marquee": "Tager det, der ligger helt inden for markeringsrammen",
+  "Takes what touches the marquee": "Tager det, der rører markeringsrammen",
+  "Crossing": "Krydsende",
+  "Select what is in the marquee again": "Vælg igen det, der er i markeringsrammen",
+  "Move what is in the marquee": "Flyt det, der er i markeringsrammen",
+  "Copy what is in the marquee": "Kopiér det, der er i markeringsrammen",
+  "Erase what is in the marquee": "Slet det, der er i markeringsrammen",
+  "Clear the marquee (the selection stays)": "Fjern markeringsrammen (markeringen bliver)",
+  "Nothing in the marquee.": "Intet i markeringsrammen.",
+  "Marquee": "Markeringsramme",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Tegn et rektangel eller en polygon, der bliver på planen og vælger det, der er i den",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Markeringsramme: første hjørne [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Markeringsramme: første hjørne [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Markeringsramme: andet hjørne",
+  "Marquee: next corner [Undo], Enter to close": "Markeringsramme: næste hjørne [Undo], Enter lukker",
+  "Marquee: first corner of the polygon": "Markeringsramme: polygonens første hjørne",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Markeringsramme: tager det, der rører den · P polygon · I indenfor · X fjerner den",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Markeringsramme: tager det, der ligger helt inden for den · P polygon · C krydsende · X fjerner den",
+  "A marquee needs an area.": "En markeringsramme skal have et areal.",
+  "Marquee: what touches it.": "Markeringsramme: det, der rører den.",
+  "Marquee: what lies wholly inside it.": "Markeringsramme: det, der ligger helt inden for den.",
+  "Marquee cleared.": "Markeringsrammen er fjernet.",
+  "A polygon needs three corners.": "En polygon skal have tre hjørner.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Topunktsperspektiv: kameraet ser vandret med forskudt objektiv, så lodrette kanter forbliver lodrette",
+  "Two-point perspective: vertical edges stay vertical": "Topunktsperspektiv: lodrette kanter forbliver lodrette",
+  "Two-point perspective (3D)": "Topunktsperspektiv (3D)",
+  "Open the 3D view first.": "Åbn 3D-visningen først.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "Topunktsperspektiv er til en perspektivvisning: slå PERSP til først.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Drej årer",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Klik på en plade: dens årer drejer 90°. Klik på en af flere valgte plader for at dreje dem alle. Esc for at afslutte",
@@ -12200,4 +12237,7 @@ export const DA_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} lag à ${m[3]} mm (${m[4]} mm) kan ikke være i den ${m[5]} mm kerne; lagt som ${m[6]}. Vælg et smallere overliggertværsnit eller færre lag.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: den ${m[2]} mm overligger er bredere end den ${m[3]} mm kerne. Vælg et smallere overliggertværsnit.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} vist`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Markeringsramme: ${m[1]} valgt.`],
 ];

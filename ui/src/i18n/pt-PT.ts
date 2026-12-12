@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Combinações de layers",
+  "None yet: set the layers below, then save them as a combination.": "Nenhuma ainda: ajuste os layers abaixo e guarde-os como uma combinação.",
+  "Show and lock the layers as this combination says": "Mostrar e bloquear os layers como esta combinação diz",
+  "Combination's name": "Nome da combinação",
+  "Update it from the layers as they are now": "Actualizá-la a partir dos layers como estão agora",
+  "Remove the combination (the layers stay as they are)": "Remover a combinação (os layers ficam como estão)",
+  "New combination's name": "Nome da nova combinação",
+  "Save the layers as a combination": "Guardar os layers como uma combinação",
+  "Takes what lies wholly inside the marquee": "Apanha o que está inteiramente dentro da moldura de seleção",
+  "Takes what touches the marquee": "Apanha o que toca a moldura de seleção",
+  "Crossing": "Cruzamento",
+  "Select what is in the marquee again": "Seleccionar de novo o que está na moldura de seleção",
+  "Move what is in the marquee": "Mover o que está na moldura de seleção",
+  "Copy what is in the marquee": "Copiar o que está na moldura de seleção",
+  "Erase what is in the marquee": "Apagar o que está na moldura de seleção",
+  "Clear the marquee (the selection stays)": "Limpar a moldura de seleção (a seleção fica)",
+  "Nothing in the marquee.": "Nada na moldura de seleção.",
+  "Marquee": "Moldura de seleção",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Desenhar um rectângulo ou polígono que fica na planta e selecciona o que está dentro",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Moldura de seleção: primeiro canto [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Moldura de seleção: primeiro canto [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Moldura de seleção: outro canto",
+  "Marquee: next corner [Undo], Enter to close": "Moldura de seleção: canto seguinte [Undo], Enter para fechar",
+  "Marquee: first corner of the polygon": "Moldura de seleção: primeiro canto do polígono",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Moldura de seleção: apanha o que a toca · P polígono · I dentro · X remove-a",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Moldura de seleção: apanha o que está inteiramente dentro · P polígono · C cruzamento · X remove-a",
+  "A marquee needs an area.": "Uma moldura de seleção precisa de uma área.",
+  "Marquee: what touches it.": "Moldura de seleção: o que a toca.",
+  "Marquee: what lies wholly inside it.": "Moldura de seleção: o que está inteiramente dentro.",
+  "Marquee cleared.": "Moldura de seleção removida.",
+  "A polygon needs three corners.": "Um polígono precisa de três cantos.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Perspectiva de dois pontos: a câmara olha nivelada com a objectiva deslocada, assim as arestas verticais ficam verticais",
+  "Two-point perspective: vertical edges stay vertical": "Perspectiva de dois pontos: as arestas verticais ficam verticais",
+  "Two-point perspective (3D)": "Perspectiva de dois pontos (3D)",
+  "Open the 3D view first.": "Abra primeiro a vista 3D.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "A perspectiva de dois pontos é para uma vista em perspectiva: active PERSP primeiro.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Rodar o veio",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Clique numa placa: o veio roda 90°. Clique numa de várias placas selecionadas para as rodar todas. Esc para sair",
@@ -12316,4 +12353,7 @@ export const PT_PT_PATTERNS: Language['patterns'] = [
   [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Posicionado origem a origem: ${m[1] === 'the linked project' ? "o projecto vinculado" : "este projecto"} não tem altitude (Gerir → Localização, a cota do ponto base).`],
   // A free bar's schedule note (decision 1423).
   [/^developed ([\d.]+) m(; 3D, not in BF2D)?$/, (m) => `desenvolvido ${m[1]} m${m[2] ? '; 3D, fora do BF2D' : ''}`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visíveis`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Moldura de seleção: ${m[1]} seleccionados.`],
 ];

@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Комбинации слоёв",
+  "None yet: set the layers below, then save them as a combination.": "Пока нет: настройте слои ниже и сохраните их как комбинацию.",
+  "Show and lock the layers as this combination says": "Показать и заблокировать слои так, как задаёт эта комбинация",
+  "Combination's name": "Имя комбинации",
+  "Update it from the layers as they are now": "Обновить по текущему состоянию слоёв",
+  "Remove the combination (the layers stay as they are)": "Удалить комбинацию (слои остаются как есть)",
+  "New combination's name": "Имя новой комбинации",
+  "Save the layers as a combination": "Сохранить слои как комбинацию",
+  "Takes what lies wholly inside the marquee": "Берёт то, что целиком внутри рамки выделения",
+  "Takes what touches the marquee": "Берёт то, что касается рамки выделения",
+  "Crossing": "Секущая",
+  "Select what is in the marquee again": "Снова выделить то, что в рамке выделения",
+  "Move what is in the marquee": "Переместить то, что в рамке выделения",
+  "Copy what is in the marquee": "Копировать то, что в рамке выделения",
+  "Erase what is in the marquee": "Стереть то, что в рамке выделения",
+  "Clear the marquee (the selection stays)": "Убрать рамку выделения (выделение остаётся)",
+  "Nothing in the marquee.": "В рамке выделения ничего нет.",
+  "Marquee": "Рамка выделения",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Нарисовать прямоугольник или многоугольник, который остаётся на плане и выделяет то, что внутри",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Рамка выделения: первый угол [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Рамка выделения: первый угол [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Рамка выделения: другой угол",
+  "Marquee: next corner [Undo], Enter to close": "Рамка выделения: следующий угол [Undo], Enter замыкает",
+  "Marquee: first corner of the polygon": "Рамка выделения: первый угол многоугольника",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Рамка выделения: берёт то, что её касается · P многоугольник · I внутри · X убирает её",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Рамка выделения: берёт то, что целиком внутри · P многоугольник · C секущая · X убирает её",
+  "A marquee needs an area.": "Рамке выделения нужна площадь.",
+  "Marquee: what touches it.": "Рамка выделения: то, что её касается.",
+  "Marquee: what lies wholly inside it.": "Рамка выделения: то, что целиком внутри.",
+  "Marquee cleared.": "Рамка выделения убрана.",
+  "A polygon needs three corners.": "Многоугольнику нужны три угла.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Двухточечная перспектива: камера смотрит горизонтально со сдвигом объектива, вертикальные рёбра остаются вертикальными",
+  "Two-point perspective: vertical edges stay vertical": "Двухточечная перспектива: вертикальные рёбра остаются вертикальными",
+  "Two-point perspective (3D)": "Двухточечная перспектива (3D)",
+  "Open the 3D view first.": "Сначала откройте 3D-вид.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "Двухточечная перспектива — для перспективного вида: сначала включите PERSP.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Повернуть волокна",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Щёлкните по плите: направление её волокон повернётся на 90°. Щёлкните по одной из нескольких выбранных плит, чтобы повернуть все. Esc — выход",
@@ -18362,4 +18399,7 @@ export const RU_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} слоя по ${m[3]} мм (${m[4]} мм) не помещаются в сердечник ${m[5]} мм; уложено ${m[6]}. Выберите более узкое сечение перемычки или меньше слоёв.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: перемычка ${m[2]} мм шире сердечника ${m[3]} мм. Выберите более узкое сечение перемычки.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} видимы`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Рамка выделения: выделено ${m[1]}.`],
 ];

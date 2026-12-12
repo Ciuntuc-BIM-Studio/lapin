@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Комбінації шарів",
+  "None yet: set the layers below, then save them as a combination.": "Ще немає: налаштуйте шари нижче й збережіть їх як комбінацію.",
+  "Show and lock the layers as this combination says": "Показати й заблокувати шари так, як задає ця комбінація",
+  "Combination's name": "Назва комбінації",
+  "Update it from the layers as they are now": "Оновити за поточним станом шарів",
+  "Remove the combination (the layers stay as they are)": "Видалити комбінацію (шари залишаються як є)",
+  "New combination's name": "Назва нової комбінації",
+  "Save the layers as a combination": "Зберегти шари як комбінацію",
+  "Takes what lies wholly inside the marquee": "Бере те, що цілком усередині рамки виділення",
+  "Takes what touches the marquee": "Бере те, що торкається рамки виділення",
+  "Crossing": "Перетин",
+  "Select what is in the marquee again": "Знову виділити те, що в рамці виділення",
+  "Move what is in the marquee": "Перемістити те, що в рамці виділення",
+  "Copy what is in the marquee": "Копіювати те, що в рамці виділення",
+  "Erase what is in the marquee": "Стерти те, що в рамці виділення",
+  "Clear the marquee (the selection stays)": "Прибрати рамку виділення (виділення залишається)",
+  "Nothing in the marquee.": "У рамці виділення нічого немає.",
+  "Marquee": "Рамка виділення",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Накреслити прямокутник або багатокутник, що лишається на плані й виділяє те, що всередині",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Рамка виділення: перший кут [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Рамка виділення: перший кут [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Рамка виділення: інший кут",
+  "Marquee: next corner [Undo], Enter to close": "Рамка виділення: наступний кут [Undo], Enter замикає",
+  "Marquee: first corner of the polygon": "Рамка виділення: перший кут багатокутника",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Рамка виділення: бере те, що її торкається · P багатокутник · I всередині · X прибирає її",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Рамка виділення: бере те, що цілком усередині · P багатокутник · C перетин · X прибирає її",
+  "A marquee needs an area.": "Рамці виділення потрібна площа.",
+  "Marquee: what touches it.": "Рамка виділення: те, що її торкається.",
+  "Marquee: what lies wholly inside it.": "Рамка виділення: те, що цілком усередині.",
+  "Marquee cleared.": "Рамку виділення прибрано.",
+  "A polygon needs three corners.": "Багатокутнику потрібні три кути.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Двоточкова перспектива: камера дивиться горизонтально зі зсувом об’єктива, вертикальні ребра лишаються вертикальними",
+  "Two-point perspective: vertical edges stay vertical": "Двоточкова перспектива: вертикальні ребра лишаються вертикальними",
+  "Two-point perspective (3D)": "Двоточкова перспектива (3D)",
+  "Open the 3D view first.": "Спершу відкрийте 3D-вигляд.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "Двоточкова перспектива — для перспективного вигляду: спершу ввімкніть PERSP.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Повернути волокна",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Клацніть по плиті: напрямок її волокон повернеться на 90°. Клацніть по одній з кількох вибраних плит, щоб повернути всі. Esc — вихід",
@@ -18364,4 +18401,7 @@ export const UK_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} шари по ${m[3]} мм (${m[4]} мм) не вміщуються в осердя ${m[5]} мм; укладено ${m[6]}. Виберіть вужчий переріз перемички або менше шарів.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: перемичка ${m[2]} мм ширша за осердя ${m[3]} мм. Виберіть вужчий переріз перемички.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} видимі`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Рамка виділення: виділено ${m[1]}.`],
 ];

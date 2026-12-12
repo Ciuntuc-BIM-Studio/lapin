@@ -114,6 +114,10 @@ Dă clic pe un element ca să-l selectezi; <kbd>Shift</kbd>-clic adaugă la sele
 
 ![Un lasou în plan: chenarul tras spre dreapta, apoi Space, și bucla în jurul celor doi pereți pe care îi ia](shots/select-lasso.webp)
 
+**Cadru de selecție.** Marquee-ul din Archicad: **Vizualizare → Selectare → Cadru de selecție** (sau scrie **MARQUEE** ori **MQ**) și dă clic pe două colțuri pentru un dreptunghi, sau scrie întâi **P** și dă clic pe colțurile unui poligon (<kbd>Enter</kbd>, sau un clic pe primul colț, îl închide). Merge în planuri, secțiuni, fațade și vederi de desen. Cadrul rămâne pe vedere, punctat cu portocaliu, până îl ștergi, și selectează ce e în el: ce e cuprins în întregime (**Interior**, implicit) sau tot ce atinge (**Intersectare**; **C** și **I** pe linia de comandă aleg înainte să-l desenezi). Trage de un colț ca să-l schimbi (un dreptunghi rămâne dreptunghi) și selectează din nou. Bara de deasupra lui oferă **Interior**, **Intersectare**, **Selectează** (din nou, după ce modelul s-a schimbat), **Mută**, **Copiază** și **Șterge** pentru ce e în el, și **Golește**, care ia cadrul și lasă selecția. Selecția pe care o face e una obișnuită: panoul de proprietăți o arată și orice editare o ia. Cadrul ține de vedere, nu de proiect: nu se salvează și nu face un pas de anulare.
+
+![Cadrul de selecție într-un plan: rămâne punctat până îl ștergi, cu colțuri de tras și bara deasupra lui](shots/marquee.webp)
+
 ## Copiere și mutare
 
 Capătul unei linii desenate, tras cu <kbd>Ctrl</kbd> (<kbd>⌘</kbd> pe Mac) apăsat, rămâne pe unghiul propriu al liniei, ca la capătul unui perete ([Pereți](walls.md)).
@@ -159,6 +163,11 @@ Tabul **Desen** desenează linii, polilinii, spline-uri, dreptunghiuri, cercuri,
 ![Tabul Desen](shots/ribbon-draft.webp)
 
 **Layere.** Un proiect are o singură listă de layere de desen, oricum le-ai face: **Desen → Layere**, comanda `layer`, un import DXF sau **Gestionare → Standarde de desen → Layere**. Fiecare layer are o culoare, o peniță (în mm pe hârtie), un tip de linie, **Pornit** și **Blocat**; o linie desenată după layer îi ia culoarea, penița și tipul de linie, deci le schimbi în oricare dintre locuri și liniile urmează. În Standarde de desen un layer poate intra și într-un **grup**, care îi arată sau îi blochează toate layerele deodată. Când redenumești un layer, liniile lui merg cu el; când îl elimini, ele trec pe layerul **0**, care rămâne mereu. Proiectele din versiuni mai vechi care aveau layere proprii în Standarde de desen le primesc în listă la deschidere; un layer aflat în ambele liste păstrează valorile layerului de desen.
+
+**Combinații de layere.** Ca în Archicad, o combinație e o stare cu nume a layerelor: care sunt **Pornite** și care sunt **Blocate**. În **Desen → Layere**, setează layerele cum le vrei, scrie un nume sub **Combinații de layere** și dă clic pe **Salvează layerele ca o combinație**. **Aplică** de lângă o combinație arată și blochează layerele cum spune ea, totul într-un singur pas de anulare; cea cu care se potrivesc layerele acum e marcată. Butonul cu săgeți actualizează o combinație din layerele așa cum sunt acum, numele i se poate schimba pe loc, iar ✕ o elimină (layerele rămân cum sunt). Fereastra **Layere** din bara de stare listează și ea combinațiile, ca să treci de la una la alta cu un clic. Un layer făcut după ce a fost salvată o combinație își păstrează starea când combinația e aplicată; când redenumești un layer, el se redenumește în toate combinațiile, iar când îl elimini, iese din ele. Combinațiile se păstrează în proiect.
+
+![Desen → Layere cu două combinații de layere, cea cu care se potrivesc layerele marcată](shots/layer-combos.webp)
+
 
 **Tipul de linie și penița unei linii.** Selectează o linie, o polilinie, un dreptunghi, un cerc sau un arc desenat: **Proprietăți** îi arată **Tipul de linie** și **Penița** (în mm pe hârtie), *după layer* până îi alegi unele proprii, care trec înaintea celor ale layerului; **după layer** de lângă peniță, sau *după layer* din lista tipurilor de linie, le aduce înapoi. Fiecare schimbare e un singur pas de anulare, iar vederile, planșele, PDF-ul și DXF-ul o desenează (în DXF linia își păstrează layerul, cu grosimea și tipul ei de linie). Printre tipurile de linie ale lui Lapin, **dashdotdot** e linia-două puncte a liniilor de secțiune și a pozițiilor alternative; **Gestionare → Standarde de desen → Tipuri de linie** le arată pe fiecare cu rostul lui.
 

@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Layerkombinationen",
+  "None yet: set the layers below, then save them as a combination.": "Noch keine: Stellen Sie die Layer unten ein und speichern Sie sie als Kombination.",
+  "Show and lock the layers as this combination says": "Layer so ein- und ausblenden und sperren, wie diese Kombination es sagt",
+  "Combination's name": "Name der Kombination",
+  "Update it from the layers as they are now": "Aus den Layern aktualisieren, wie sie jetzt sind",
+  "Remove the combination (the layers stay as they are)": "Kombination entfernen (die Layer bleiben, wie sie sind)",
+  "New combination's name": "Name der neuen Kombination",
+  "Save the layers as a combination": "Layer als Kombination speichern",
+  "Takes what lies wholly inside the marquee": "Nimmt, was ganz im Auswahlrechteck liegt",
+  "Takes what touches the marquee": "Nimmt, was das Auswahlrechteck berührt",
+  "Crossing": "Kreuzend",
+  "Select what is in the marquee again": "Erneut auswählen, was im Auswahlrechteck liegt",
+  "Move what is in the marquee": "Verschieben, was im Auswahlrechteck liegt",
+  "Copy what is in the marquee": "Kopieren, was im Auswahlrechteck liegt",
+  "Erase what is in the marquee": "Löschen, was im Auswahlrechteck liegt",
+  "Clear the marquee (the selection stays)": "Auswahlrechteck entfernen (die Auswahl bleibt)",
+  "Nothing in the marquee.": "Nichts im Auswahlrechteck.",
+  "Marquee": "Auswahlrechteck",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Ein Rechteck oder Polygon zeichnen, das im Plan bleibt und auswählt, was darin liegt",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Auswahlrechteck: erste Ecke [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Auswahlrechteck: erste Ecke [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Auswahlrechteck: andere Ecke",
+  "Marquee: next corner [Undo], Enter to close": "Auswahlrechteck: nächste Ecke [Undo], Enter schließt",
+  "Marquee: first corner of the polygon": "Auswahlrechteck: erste Ecke des Polygons",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Auswahlrechteck: nimmt, was es berührt · P Polygon · I innen · X entfernt es",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Auswahlrechteck: nimmt, was ganz darin liegt · P Polygon · C kreuzend · X entfernt es",
+  "A marquee needs an area.": "Ein Auswahlrechteck braucht eine Fläche.",
+  "Marquee: what touches it.": "Auswahlrechteck: was es berührt.",
+  "Marquee: what lies wholly inside it.": "Auswahlrechteck: was ganz darin liegt.",
+  "Marquee cleared.": "Auswahlrechteck entfernt.",
+  "A polygon needs three corners.": "Ein Polygon braucht drei Ecken.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Zweipunktperspektive: Die Kamera blickt waagerecht mit verschobenem Objektiv, so bleiben senkrechte Kanten senkrecht",
+  "Two-point perspective: vertical edges stay vertical": "Zweipunktperspektive: Senkrechte Kanten bleiben senkrecht",
+  "Two-point perspective (3D)": "Zweipunktperspektive (3D)",
+  "Open the 3D view first.": "Öffnen Sie zuerst die 3D-Ansicht.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "Die Zweipunktperspektive gilt für eine perspektivische Ansicht: Schalten Sie zuerst PERSP ein.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Maserung drehen",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Klicken Sie auf eine Platte: ihre Maserung dreht sich um 90°. Klicken Sie auf eine von mehreren ausgewählten Platten, um alle zu drehen. Esc zum Beenden",
@@ -12163,4 +12200,7 @@ export const DE_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} Lagen zu ${m[3]} mm (${m[4]} mm) passen nicht in den ${m[5]} mm Kern; als ${m[6]} verlegt. Wählen Sie einen schmaleren Sturzquerschnitt oder weniger Lagen.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: der ${m[2]} mm Sturz ist breiter als der ${m[3]} mm Kern. Wählen Sie einen schmaleren Sturzquerschnitt.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} sichtbar`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Auswahlrechteck: ${m[1]} ausgewählt.`],
 ];

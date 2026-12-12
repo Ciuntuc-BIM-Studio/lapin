@@ -1,6 +1,43 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Combinații de layere",
+  "None yet: set the layers below, then save them as a combination.": "Niciuna încă: setează layerele de mai jos, apoi salvează-le ca o combinație.",
+  "Show and lock the layers as this combination says": "Afișează și blochează layerele cum spune această combinație",
+  "Combination's name": "Numele combinației",
+  "Update it from the layers as they are now": "Actualizeaz-o din layerele așa cum sunt acum",
+  "Remove the combination (the layers stay as they are)": "Elimină combinația (layerele rămân cum sunt)",
+  "New combination's name": "Numele noii combinații",
+  "Save the layers as a combination": "Salvează layerele ca o combinație",
+  "Takes what lies wholly inside the marquee": "Ia ce se află în întregime în cadrul de selecție",
+  "Takes what touches the marquee": "Ia ce atinge cadrul de selecție",
+  "Crossing": "Intersectare",
+  "Select what is in the marquee again": "Selectează din nou ce e în cadrul de selecție",
+  "Move what is in the marquee": "Mută ce e în cadrul de selecție",
+  "Copy what is in the marquee": "Copiază ce e în cadrul de selecție",
+  "Erase what is in the marquee": "Șterge ce e în cadrul de selecție",
+  "Clear the marquee (the selection stays)": "Șterge cadrul de selecție (selecția rămâne)",
+  "Nothing in the marquee.": "Nimic în cadrul de selecție.",
+  "Marquee": "Cadru de selecție",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Desenează un dreptunghi sau un poligon care rămâne pe plan și selectează ce e în el",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Cadru de selecție: primul colț [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Cadru de selecție: primul colț [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Cadru de selecție: celălalt colț",
+  "Marquee: next corner [Undo], Enter to close": "Cadru de selecție: colțul următor [Undo], Enter pentru a închide",
+  "Marquee: first corner of the polygon": "Cadru de selecție: primul colț al poligonului",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Cadru de selecție: ia ce îl atinge · P poligon · I interior · X îl șterge",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Cadru de selecție: ia ce e în întregime în el · P poligon · C intersectare · X îl șterge",
+  "A marquee needs an area.": "Un cadru de selecție are nevoie de o arie.",
+  "Marquee: what touches it.": "Cadru de selecție: ce îl atinge.",
+  "Marquee: what lies wholly inside it.": "Cadru de selecție: ce e în întregime în el.",
+  "Marquee cleared.": "Cadrul de selecție a fost șters.",
+  "A polygon needs three corners.": "Un poligon are nevoie de trei colțuri.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Perspectivă cu două puncte de fugă: camera privește orizontal cu obiectivul decalat, astfel muchiile verticale rămân verticale",
+  "Two-point perspective: vertical edges stay vertical": "Perspectivă cu două puncte de fugă: muchiile verticale rămân verticale",
+  "Two-point perspective (3D)": "Perspectivă cu două puncte de fugă (3D)",
+  "Open the 3D view first.": "Deschide mai întâi vederea 3D.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "Perspectiva cu două puncte de fugă e pentru o vedere în perspectivă: pornește întâi PERSP.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Rotește fibra",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Dă clic pe o placă: fibra ei se rotește cu 90°. Dă clic pe una dintre mai multe plăci selectate ca să le rotești pe toate. Esc pentru ieșire",
@@ -12157,4 +12194,7 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} straturi de ${m[3]} mm (${m[4]} mm) nu încap în miezul de ${m[5]} mm; s-au pus ${m[6]}. Alege o secțiune de buiandrug mai îngustă sau mai puține straturi.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: buiandrugul de ${m[2]} mm e mai lat decât miezul de ${m[3]} mm. Alege o secțiune de buiandrug mai îngustă.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} afișate`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Cadru de selecție: ${m[1]} selectate.`],
 ];

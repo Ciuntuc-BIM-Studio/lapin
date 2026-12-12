@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Kombinacje warstw",
+  "None yet: set the layers below, then save them as a combination.": "Brak: ustaw warstwy poniżej, a potem zapisz je jako kombinację.",
+  "Show and lock the layers as this combination says": "Pokaż i zablokuj warstwy tak, jak mówi ta kombinacja",
+  "Combination's name": "Nazwa kombinacji",
+  "Update it from the layers as they are now": "Zaktualizuj ją według obecnego stanu warstw",
+  "Remove the combination (the layers stay as they are)": "Usuń kombinację (warstwy pozostają bez zmian)",
+  "New combination's name": "Nazwa nowej kombinacji",
+  "Save the layers as a combination": "Zapisz warstwy jako kombinację",
+  "Takes what lies wholly inside the marquee": "Bierze to, co leży w całości w ramce zaznaczenia",
+  "Takes what touches the marquee": "Bierze to, co dotyka ramki zaznaczenia",
+  "Crossing": "Przecinające",
+  "Select what is in the marquee again": "Zaznacz ponownie to, co jest w ramce zaznaczenia",
+  "Move what is in the marquee": "Przesuń to, co jest w ramce zaznaczenia",
+  "Copy what is in the marquee": "Kopiuj to, co jest w ramce zaznaczenia",
+  "Erase what is in the marquee": "Usuń to, co jest w ramce zaznaczenia",
+  "Clear the marquee (the selection stays)": "Usuń ramkę zaznaczenia (zaznaczenie zostaje)",
+  "Nothing in the marquee.": "Nic w ramce zaznaczenia.",
+  "Marquee": "Ramka zaznaczenia",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Narysuj prostokąt lub wielokąt, który zostaje na rzucie i zaznacza to, co jest w nim",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Ramka zaznaczenia: pierwszy narożnik [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Ramka zaznaczenia: pierwszy narożnik [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Ramka zaznaczenia: drugi narożnik",
+  "Marquee: next corner [Undo], Enter to close": "Ramka zaznaczenia: następny narożnik [Undo], Enter zamyka",
+  "Marquee: first corner of the polygon": "Ramka zaznaczenia: pierwszy narożnik wielokąta",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Ramka zaznaczenia: bierze to, co jej dotyka · P wielokąt · I wewnątrz · X usuwa ją",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Ramka zaznaczenia: bierze to, co leży w niej w całości · P wielokąt · C przecinające · X usuwa ją",
+  "A marquee needs an area.": "Ramka zaznaczenia musi mieć pole.",
+  "Marquee: what touches it.": "Ramka zaznaczenia: to, co jej dotyka.",
+  "Marquee: what lies wholly inside it.": "Ramka zaznaczenia: to, co leży w niej w całości.",
+  "Marquee cleared.": "Ramka zaznaczenia usunięta.",
+  "A polygon needs three corners.": "Wielokąt potrzebuje trzech narożników.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Perspektywa dwuzbieżna: kamera patrzy poziomo z przesuniętym obiektywem, więc pionowe krawędzie pozostają pionowe",
+  "Two-point perspective: vertical edges stay vertical": "Perspektywa dwuzbieżna: pionowe krawędzie pozostają pionowe",
+  "Two-point perspective (3D)": "Perspektywa dwuzbieżna (3D)",
+  "Open the 3D view first.": "Najpierw otwórz widok 3D.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "Perspektywa dwuzbieżna jest dla widoku perspektywicznego: najpierw włącz PERSP.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Obróć usłojenie",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Kliknij płytę: jej usłojenie obraca się o 90°. Kliknij jedną z kilku zaznaczonych płyt, by obrócić wszystkie. Esc, by wyjść",
@@ -12210,4 +12247,7 @@ export const PL_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} warstwy po ${m[3]} mm (${m[4]} mm) nie mieszczą się w rdzeniu ${m[5]} mm; ułożono ${m[6]}. Wybierz węższy przekrój nadproża lub mniej warstw.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: nadproże ${m[2]} mm jest szersze niż rdzeń ${m[3]} mm. Wybierz węższy przekrój nadproża.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} widoczne`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Ramka zaznaczenia: zaznaczono ${m[1]}.`],
 ];

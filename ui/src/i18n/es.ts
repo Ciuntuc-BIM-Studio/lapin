@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "Combinaciones de capas",
+  "None yet: set the layers below, then save them as a combination.": "Ninguna aún: ajusta las capas de abajo y guárdalas como una combinación.",
+  "Show and lock the layers as this combination says": "Muestra y bloquea las capas como indica esta combinación",
+  "Combination's name": "Nombre de la combinación",
+  "Update it from the layers as they are now": "Actualízala con las capas tal como están ahora",
+  "Remove the combination (the layers stay as they are)": "Quitar la combinación (las capas se quedan como están)",
+  "New combination's name": "Nombre de la nueva combinación",
+  "Save the layers as a combination": "Guardar las capas como una combinación",
+  "Takes what lies wholly inside the marquee": "Toma lo que queda por completo dentro de la marquesina",
+  "Takes what touches the marquee": "Toma lo que toca la marquesina",
+  "Crossing": "Captura",
+  "Select what is in the marquee again": "Seleccionar de nuevo lo que hay en la marquesina",
+  "Move what is in the marquee": "Mover lo que hay en la marquesina",
+  "Copy what is in the marquee": "Copiar lo que hay en la marquesina",
+  "Erase what is in the marquee": "Borrar lo que hay en la marquesina",
+  "Clear the marquee (the selection stays)": "Quitar la marquesina (la selección se queda)",
+  "Nothing in the marquee.": "Nada en la marquesina.",
+  "Marquee": "Marquesina",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Dibuja un rectángulo o un polígono que se queda en el plano y selecciona lo que hay dentro",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "Marquesina: primera esquina [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "Marquesina: primera esquina [Polygon/Inside/Clear]",
+  "Marquee: other corner": "Marquesina: otra esquina",
+  "Marquee: next corner [Undo], Enter to close": "Marquesina: esquina siguiente [Undo], Enter para cerrar",
+  "Marquee: first corner of the polygon": "Marquesina: primera esquina del polígono",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "Marquesina: toma lo que la toca · P polígono · I dentro · X la quita",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "Marquesina: toma lo que queda por completo dentro · P polígono · C captura · X la quita",
+  "A marquee needs an area.": "Una marquesina necesita un área.",
+  "Marquee: what touches it.": "Marquesina: lo que la toca.",
+  "Marquee: what lies wholly inside it.": "Marquesina: lo que queda por completo dentro.",
+  "Marquee cleared.": "Marquesina quitada.",
+  "A polygon needs three corners.": "Un polígono necesita tres esquinas.",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "Perspectiva de dos puntos: la cámara mira nivelada con el objetivo desplazado, así las aristas verticales siguen verticales",
+  "Two-point perspective: vertical edges stay vertical": "Perspectiva de dos puntos: las aristas verticales siguen verticales",
+  "Two-point perspective (3D)": "Perspectiva de dos puntos (3D)",
+  "Open the 3D view first.": "Abre primero la vista 3D.",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "La perspectiva de dos puntos es para una vista en perspectiva: activa primero PERSP.",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "Girar la veta",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Haga clic en un tablero: su veta gira 90°. Haga clic en uno de varios tableros seleccionados para girarlos todos. Esc para salir",
@@ -12205,4 +12242,7 @@ export const ES_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: ${m[2]} capas de ${m[3]} mm (${m[4]} mm) no caben en el núcleo de ${m[5]} mm; colocadas ${m[6]}. Elija una sección de dintel más estrecha o menos capas.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: el dintel de ${m[2]} mm es más ancho que el núcleo de ${m[3]} mm. Elija una sección de dintel más estrecha.`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visibles`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `Marquesina: ${m[1]} seleccionados.`],
 ];

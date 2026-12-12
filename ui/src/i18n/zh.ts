@@ -3,6 +3,43 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
+  "Layer combinations": "图层组合",
+  "None yet: set the layers below, then save them as a combination.": "暂无：先设置下面的图层，再保存为一个组合。",
+  "Show and lock the layers as this combination says": "按此组合显示和锁定图层",
+  "Combination's name": "组合名称",
+  "Update it from the layers as they are now": "按图层当前状态更新",
+  "Remove the combination (the layers stay as they are)": "删除组合（图层保持不变）",
+  "New combination's name": "新组合名称",
+  "Save the layers as a combination": "将图层保存为组合",
+  "Takes what lies wholly inside the marquee": "选取完全位于选取框内的对象",
+  "Takes what touches the marquee": "选取与选取框相交的对象",
+  "Crossing": "交叉",
+  "Select what is in the marquee again": "重新选取选取框内的对象",
+  "Move what is in the marquee": "移动选取框内的对象",
+  "Copy what is in the marquee": "复制选取框内的对象",
+  "Erase what is in the marquee": "删除选取框内的对象",
+  "Clear the marquee (the selection stays)": "清除选取框（选择保留）",
+  "Nothing in the marquee.": "选取框内没有对象。",
+  "Marquee": "选取框",
+  "Draw a rectangle or polygon that stays on the plan and selects what is in it": "绘制一个保留在平面图上的矩形或多边形，并选择其中的对象",
+  "Marquee: first corner [Polygon/Crossing/Clear]": "选取框：第一个角点 [Polygon/Crossing/Clear]",
+  "Marquee: first corner [Polygon/Inside/Clear]": "选取框：第一个角点 [Polygon/Inside/Clear]",
+  "Marquee: other corner": "选取框：另一个角点",
+  "Marquee: next corner [Undo], Enter to close": "选取框：下一个角点 [Undo]，Enter 闭合",
+  "Marquee: first corner of the polygon": "选取框：多边形的第一个角点",
+  "Marquee: takes what touches it · P polygon · I inside · X clears it": "选取框：选取与其相交的对象 · P 多边形 · I 内部 · X 清除",
+  "Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it": "选取框：选取完全在其内的对象 · P 多边形 · C 交叉 · X 清除",
+  "A marquee needs an area.": "选取框需要有面积。",
+  "Marquee: what touches it.": "选取框：与其相交的对象。",
+  "Marquee: what lies wholly inside it.": "选取框：完全在其内的对象。",
+  "Marquee cleared.": "选取框已清除。",
+  "A polygon needs three corners.": "多边形需要三个角点。",
+  "Two-point perspective: the camera looks level with a shifted lens, so vertical edges stay vertical": "两点透视：相机水平取景并平移镜头，竖直边保持竖直",
+  "Two-point perspective: vertical edges stay vertical": "两点透视：竖直边保持竖直",
+  "Two-point perspective (3D)": "两点透视（3D）",
+  "Open the 3D view first.": "请先打开 3D 视图。",
+  "Two-point perspective is for a perspective view: switch PERSP on first.": "两点透视用于透视视图：请先打开 PERSP。",
   // Rotate grain and the grain in a material's image (decisions 2880–2881).
   "Rotate grain": "旋转纹理方向",
   "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "点击一块板：它的纹理方向旋转 90°。点击多块已选板中的一块可全部旋转。按 Esc 退出",
@@ -12195,4 +12232,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // A timber-frame header fitted to its core (in-app report #150, decision 2122).
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}：${m[2]} 层 ${m[3]} mm（共 ${m[4]} mm）放不进 ${m[5]} mm 的芯层；已按 ${m[6]} 层布置。请选择更窄的过梁截面或减少层数。`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}：${m[2]} mm 的过梁比 ${m[3]} mm 的芯层更宽。请选择更窄的过梁截面。`],
+  // Layer combinations and the Marquee (decisions 3130–3131).
+  [/^(\d+) \/ (\d+) shown$/, (m) => `显示 ${m[1]} / ${m[2]}`],
+  [/^Marquee: (\d+) selected\.$/, (m) => `选取框：已选择 ${m[1]} 个。`],
 ];
