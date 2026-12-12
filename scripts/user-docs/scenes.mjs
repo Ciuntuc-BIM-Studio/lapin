@@ -22496,7 +22496,7 @@ export const scenes = [
       const table = page.locator('[data-testid=part-params]');
       await table.waitFor({ timeout: 10_000 });
       await t.until(async () => (await table.locator('[data-part-param-row]').count()) === 6, 'Parameters lists the six parameters');
-      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 12, 'the bar has twelve tools');
+      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 16, 'the bar has sixteen tools (the four panel tools last)');
       // The picture shows the part alone, framed: the rest of the model hidden with Show model, then shown again.
       await page.locator('[data-field=part-show-model]').click();
       await t.wait(600);
@@ -22831,6 +22831,67 @@ export const scenes = [
       const out = await t.call('project.exportStep', { where: [{ field: 'Thickness', op: '=', value: '18' }], groupBy: ['Thickness'], boards: true, layout: 'flat' });
       t.expect((out?.files ?? []).length === 1 && out.files[0].solids === 4, 'only the four 18 mm boards of the first carcass go, in one file');
       await dialog.getByRole('button', { name: 'Cancel' }).click();
+    },
+  },
+  {
+    // Panels from a driving body (decisions 3180–3184, forum topics 491 and 493): a carcass part whose box is its driving body (a blue
+    // ghost with the front triangle), dressed in the Parts editor with sides, bottom, top and a back set in; Vertical panel picks the
+    // left face through the ghost and a divider is made 300 in; the bottom's form with the panels it stops at and its insets.
+    id: 'furniture-panels',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.ui({ selection: null, selected: [], keyPlan: false });
+      const storey = (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey').id;
+      const part = await t.cmd('studio.createPart', { name: 'Carcass', constrain: true, def: {
+        params: [{ key: 'W', label: 'Width', kind: 'length', default: 0.8 }, { key: 'D', label: 'Depth', kind: 'length', default: 0.56 }, { key: 'H', label: 'Height', kind: 'length', default: 0.72 }],
+        bodies: [{ name: 'Body', mode: 'driving', plane: 'xy', points: [[0, 0], ['W', 0], ['W', 'D'], [0, 'D']], depth: 'H' }],
+      } });
+      t.expect(part?.id, 'the part with its driving box is made');
+      const placed = await t.cmd('studio.placePart', { typeId: part.id, storeyId: storey, at: [2, 2] });
+      await t.ui({ view: '3d', selection: placed.id, selected: [placed.id] });
+      await t.wait(1500);
+      await t.fit();
+      await t.keys('Tab');
+      const tree = page.locator('[data-testid=part-tree]');
+      await tree.waitFor({ timeout: 10_000 });
+      await t.until(async () => (await tree.locator('[data-part-body-mode=driving]').count()) === 1, 'the box is listed as the driving body');
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -2.2, pitch: -0.35, distance: 3.2, target: { x: 2.4, y: 2.28, z: 0.36 } }, false));
+      await t.wait(1200);
+      await t.shot('studio-panels-driving', { of: '[data-testid=view3d]', pad: 0 });
+      // Sides, bottom and top (they butt into the sides), a back 8 mm thick set in by 10 mm.
+      const faces = (await t.call('studio.drivingFaces', { partId: part.id }))?.faces ?? [];
+      const key = (label) => faces.find((f) => f.label === label)?.key;
+      for (const label of ['Left', 'Right', 'Bottom', 'Top']) await t.cmd('studio.addPartPanel', { partId: placed.id, face: key(label) });
+      await t.cmd('studio.addPartPanel', { partId: placed.id, face: key('Back'), thickness: 0.008, shift: 0.01 });
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 6, 'five panels and the driving body');
+      // Vertical panel: the left face picked through the ghost, the divider 300 in.
+      await page.locator('[data-part-tool=panelVertical]').click();
+      const view = await page.locator('[data-testid=view3d]').boundingBox();
+      const left = ((await t.call('studio.drivingFaces', { partId: placed.id }))?.faces ?? []).find((f) => f.label === 'Left');
+      const at = await page.evaluate(async (c) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.({ x: c[0], y: c[1], z: c[2] }) ?? null, left.centre);
+      const [x, y] = at ? [at.x, at.y] : [view.x + view.width * 0.38, view.y + view.height * 0.5];
+      await page.mouse.move(x, y, { steps: 3 });
+      await page.mouse.click(x, y);
+      await t.wait(800);
+      if (await page.locator('.axis-drag-chip, [data-testid=axis-drag]').count()) {
+        await page.keyboard.type('300');
+        await t.shot('studio-panels-vertical', { of: '[data-testid=view3d]', pad: 0 });
+        await t.keys('Enter');
+        await t.until(async () => (await tree.locator('[data-part-body]').count()) === 7, 'Vertical panel makes the divider');
+      } else {
+        await t.keys('Escape');
+        await t.cmd('studio.addPartPanel', { partId: placed.id, face: key('Left'), shift: 0.3 });
+      }
+      await t.wait(1200);
+      await t.shot('studio-panels-carcass', { of: '[data-testid=view3d]', pad: 0 });
+      // The bottom's form: the panels it stops at (the joint), its insets, Active.
+      await tree.locator('[data-part-body-edit="Bottom panel"]').click();
+      const form = page.locator('[data-testid=part-panel-edit]');
+      await form.waitFor({ timeout: 10_000 });
+      t.expect(await form.locator('[data-panel-limit="Left panel"]').isChecked(), 'the bottom stops at the left side');
+      await t.shot('studio-panels-form', { of: '[data-testid=part-panel-edit]', pad: 8 });
     },
   },
   {

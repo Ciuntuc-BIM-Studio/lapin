@@ -34,6 +34,7 @@ import { EditPartSection, PartPlane3D, PartTreePanel } from './PartTree';
 import { PartFlex3D, PartParamsPanel, PublishedParamsSection } from './PartParams';
 import { PartsEditorBar } from './PartsEditorBar';
 import { addStep, editedPlacedPart, stepRequest } from './partStepCalls';
+import { panelTools } from './panelTools';
 import { pushPullFeature } from './partsEditorModel';
 import { registerPartsCatalog } from './parts/PartsCatalog';
 import { PartSketch3D } from './PartSketchEdit';
@@ -909,7 +910,9 @@ const studio: LapinModule = {
           // Domes and panelled shells (decision 1138): the configurator, its place tool, and the cells picked on a dome.
           pulldownTool('studio.more.domes', 'Domes', domeTool.icon, [domeTool, placeDome, pickDomeCells])],
       },
-      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, addToPart, editPartTool, finishPartTool], small: [partFromSketch, partListTool, rotateGrainTool] },
+      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, addToPart, editPartTool, finishPartTool], small: [partFromSketch, partListTool, rotateGrainTool,
+        // Panels from the edited part's driving body (decisions 3182, 3183; forum topics 491, 493).
+        pulldownTool('studio.more.panels', 'Panels', panelTools[0].icon, panelTools)] },
       // Free solids made BIM (decision 1193; in-app idea #232).
       { label: 'BIM', tools: [bimifyTool], small: [classLayersTool] },
       {

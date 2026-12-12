@@ -15,6 +15,7 @@ import { AddFreeForm } from './PartFreeForm';
 import { AddSketch } from './PartSketchTree';
 import type { SolidOp } from './partsEditorModel';
 import type { PartTree } from './partTreeModel';
+import { panelTools } from './panelTools';
 
 type Pick = 'sketch' | 'free' | SolidOp;
 
@@ -33,6 +34,8 @@ export const PART_TOOLS: ToolButton[][] = [
     { id: 'pushPull', label: 'Push/Pull', icon: ArrowUpDown, kind: 'tool', tool: 'studio.pushPull' }, { id: 'shell', label: 'Shell', icon: PackageOpen, kind: 'tool', tool: 'studio.shell' },
     { id: 'mirror', label: 'Mirror', icon: FlipHorizontal2, kind: 'tool', tool: 'studio.mirror3d' }, { id: 'array', label: 'Array', icon: Grid3x3, kind: 'tool', tool: 'studio.array' },
   ],
+  // Panels from the driving body (decisions 3182, 3183).
+  panelTools.map((t) => ({ id: t.id.replace('studio.', ''), label: t.label, icon: t.icon as LucideIcon, kind: 'tool' as const, tool: t.id })),
 ];
 
 export function PartTools({ tree }: { tree: PartTree }) {

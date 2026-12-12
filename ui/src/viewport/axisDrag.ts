@@ -24,6 +24,8 @@ export interface DragAxis {
 export type DragPreview =
   /** The face swept by the distance: added when positive, taken away when negative. */
   | { kind: 'prism'; outline: Vec3[] }
+  /** A panel on the face, the distance its thickness (into the body when positive), drawn dashed until it is made (decision 3182). */
+  | { kind: 'panel'; outline: Vec3[] }
   /** The face's plane moved by the distance (where a split or a slice cuts). */
   | { kind: 'plane'; outline: Vec3[] }
   /** A box carried by the distance (what a move takes). */

@@ -12,20 +12,22 @@ import { depthInput } from './partTreeModel';
 
 export type SolidOp = 'extrude' | 'revolve' | 'sweep' | 'loft';
 /** `cutter` (decision 1233): a negative body the other parts of its assembly lose where it reaches them, drawn as a ghost. */
-export type BodyMode = 'new' | 'join' | 'cut' | 'cutter';
+export type BodyMode = 'new' | 'join' | 'cut' | 'cutter' | 'driving';
 
 /** The solid tools in Inventor's order, as the Parts editor offers them. */
 export const SOLID_OPS: { op: SolidOp; label: string }[] = [
   { op: 'extrude', label: 'Extrude' }, { op: 'revolve', label: 'Revolve' }, { op: 'sweep', label: 'Sweep' }, { op: 'loft', label: 'Loft' },
 ];
-export const BODY_MODES: { mode: BodyMode; label: string }[] = [{ mode: 'new', label: 'New' }, { mode: 'join', label: 'Join' }, { mode: 'cut', label: 'Cut' }, { mode: 'cutter', label: 'Cutter (cuts the assembly)' }];
+export const BODY_MODES: { mode: BodyMode; label: string }[] = [{ mode: 'new', label: 'New' }, { mode: 'join', label: 'Join' }, { mode: 'cut', label: 'Cut' }, { mode: 'cutter', label: 'Cutter (cuts the assembly)' },
+  // A reference volume the part is built round (decision 3180): its faces make panels, it is no body of the part.
+  { mode: 'driving', label: 'Driving body (reference)' }];
 
 /** Whether a body's mode names a body it works on (a join, a cut); a new body and a cutter name none. */
 export const modeTakesBody = (mode: BodyMode): boolean => mode === 'join' || mode === 'cut';
 
 /** A body as `studio.partTree` lists it on its step (`body`). A depth or an angle is a number or a formula. */
 export interface BodyInfo {
-  name?: string; op?: SolidOp | 'subd'; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string; axis?: string;
+  name?: string; op?: SolidOp | 'subd' | 'panel'; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string; axis?: string;
   path?: PathInfo; profiles?: string[]; holes?: string | null; material?: string; when?: string;
   /** A board's grain (a word, or [x, y, z] drawn) and part type (decision 1573). */
   grain?: string | number[]; partType?: string;
@@ -74,7 +76,7 @@ export function cellOf(v: number | string | undefined, kind: 'length' | 'angle' 
 /** The form of an existing body, to edit it. */
 export function formFromBody(b: BodyInfo, sketchId: string, length: (m: number) => string): BodyForm {
   return {
-    op: b.op === 'subd' ? 'extrude' : b.op ?? 'extrude', sketchId, mode: b.mode ?? 'new', of: b.of ?? '', depth: cellOf(b.depth, 'length', length), symmetric: !!b.symmetric,
+    op: b.op === 'subd' || b.op === 'panel' ? 'extrude' : b.op ?? 'extrude', sketchId, mode: b.mode ?? 'new', of: b.of ?? '', depth: cellOf(b.depth, 'length', length), symmetric: !!b.symmetric,
     angle: b.angle == null ? '360' : cellOf(b.angle, 'angle', length), axis: b.axis ?? 'u', pathSketch: b.path?.sketch ?? '', pathShape: b.path?.shape ?? '',
     profiles: b.profiles ?? [], holes: b.holes === 'auto', material: b.material ?? '', name: b.name ?? '',
     taper: cellOf(b.taper, 'angle', length), twist: cellOf(b.twist, 'angle', length), scaleEnd: cellOf(b.scaleEnd, 'number', length),

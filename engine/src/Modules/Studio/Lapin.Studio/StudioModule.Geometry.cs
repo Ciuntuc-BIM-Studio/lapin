@@ -32,7 +32,10 @@ public sealed partial class StudioModule
     internal static ElementGeometry? Build(Entity e, IModelView m, IServices? services, bool raw)
     {
         var g = Made(e, m, services, raw);
-        if (raw || g == null) return g;
+        if (g == null) return g;
+        // A placed part's driving body (decision 3180) is never a body of it: left out of what others read, a ghost in the views.
+        if (raw) return PartPanels.Drop(g);
+        g = PartPanels.Ghost(e, m, g) ?? g;
         // A board's grain, when one is set, laid on its bodies for the 3D view's textures (decision 1573).
         g = StudioBoards.WithGrain(e, m, g);
         return Cutters.Ghost(e, g) ?? g;
@@ -103,10 +106,12 @@ public sealed partial class StudioModule
         if (parts.Count > 0 && !IsVoid(e) && !raw && !Cutters.IsWhole(e))
         {
             // Its own bodies only: its cutter bodies (decision 1233) are what it takes away, never cut themselves.
-            var own = parts.Where(p => p.Key?.StartsWith(Cutters.KeyPrefix, StringComparison.Ordinal) != true).ToList();
+            // Nor its driving bodies (decision 3180), references only.
+            static bool Apart(GeometryPart p) => p.Key?.StartsWith(Cutters.KeyPrefix, StringComparison.Ordinal) == true || PartPanels.IsDrivingPart(p);
+            var own = parts.Where(p => !Apart(p)).ToList();
             var cut = CutPriorities.Apply(e, m, services, own, problems);
             if (cut.Count != own.Count || cut.Where((p, i) => !ReferenceEquals(p, own[i])).Any()) shared = null;
-            if (shared == null || own.Count != parts.Count) parts = [.. cut, .. parts.Where(p => p.Key?.StartsWith(Cutters.KeyPrefix, StringComparison.Ordinal) == true)];
+            if (shared == null || own.Count != parts.Count) parts = [.. cut, .. parts.Where(Apart)];
         }
         if (IsVoid(e)) shared = null;
         return new ElementGeometry(parts, Diagnostics: problems.Count > 0 ? [.. problems.Distinct()] : null, Instance: shared);

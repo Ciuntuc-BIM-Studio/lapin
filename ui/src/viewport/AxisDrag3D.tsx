@@ -168,7 +168,18 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
     const cap = pathOf(top);
     if (cap) ghost.push(<path key="cap" d={cap} fill={color} fillOpacity={0.32} stroke={color} strokeWidth={2} />);
   }
-  if (pv.kind === 'prism' || pv.kind === 'plane') {
+  if (pv.kind === 'panel' && Math.abs(d) > 1e-6) {
+    // A panel previewed as a dashed outline: its two faces and the edges between them.
+    const top = pv.outline.map((p) => add(p, by));
+    pv.outline.forEach((p, i) => {
+      const q = pv.outline[(i + 1) % pv.outline.length];
+      const side = pathOf([p, q, add(q, by), add(p, by)]);
+      if (side) ghost.push(<path key={`s${i}`} d={side} fill={ADD} fillOpacity={0.08} stroke={ADD} strokeWidth={1.5} strokeDasharray="6 4" />);
+    });
+    const cap = pathOf(top);
+    if (cap) ghost.push(<path key="cap" d={cap} fill="none" stroke={ADD} strokeWidth={2} strokeDasharray="6 4" />);
+  }
+  if (pv.kind === 'prism' || pv.kind === 'plane' || pv.kind === 'panel') {
     const base = pathOf(pv.outline);
     if (base) ghost.push(<path key="base" d={base} fill="none" stroke="var(--accent, #b5532d)" strokeWidth={1.5} strokeDasharray={pv.kind === 'plane' ? '5 4' : undefined} />);
   }

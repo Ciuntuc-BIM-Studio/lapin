@@ -84,11 +84,11 @@ public static class Parts
 
     /// <summary>The bodies of a part for some values, in the part's own frame (metres): each with its name and material role (<see cref="PartBodies"/>).</summary>
     public static List<(string Name, string? Material, Solid Solid)> Bodies(JsonObject def, IReadOnlyDictionary<string, double> values) =>
-        [.. PartBodies.Build(def, values).Items.Where(i => !i.IsCutter).Select(i => (i.Name, i.Material, i.Solid))];
+        [.. PartBodies.Build(def, values).Items.Where(i => !i.IsCutter && !i.IsDriving).Select(i => (i.Name, i.Material, i.Solid))];
 
-    /// <summary>Every body of a part for some values, its cutters (decision 1233) among them, each saying whether it is one.</summary>
-    public static List<(string Name, string? Material, Solid Solid, bool Cutter)> AllBodies(JsonObject def, IReadOnlyDictionary<string, double> values) =>
-        [.. PartBodies.Build(def, values).Items.Select(i => (i.Name, i.Material, i.Solid, i.IsCutter))];
+    /// <summary>Every body of a part for some values, its cutters (decision 1233) and driving bodies (decision 3180) among them, each saying whether it is one.</summary>
+    public static List<(string Name, string? Material, Solid Solid, bool Cutter, bool Driving)> AllBodies(JsonObject def, IReadOnlyDictionary<string, double> values) =>
+        [.. PartBodies.Build(def, values).Items.Select(i => (i.Name, i.Material, i.Solid, i.IsCutter, i.IsDriving))];
 
     // ------------------------------------------------------------ sizes (docs/plan-parts-editor.md §2)
 
@@ -193,6 +193,13 @@ public static class Parts
             {
                 bodies.Add((JsonNode)PartSketches.CheckBody(bo, sketches ?? []));
                 PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
+                continue;
+            }
+            if (PartPanels.Is(bo))
+            {
+                bodies.Add((JsonNode)bo.DeepClone());
+                PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
+                PartPanels.Check(bo, BodyName(bo, bodies.Count), defaults);
                 continue;
             }
             if (PartSubD.Is(bo))
@@ -418,7 +425,7 @@ public static class Parts
                 try
                 {
                     var made = PartBodies.Build(def, frozen);
-                    return ([.. made.Items.Select(i => (i.Name, i.Material, i.Solid, i.IsCutter))], null, made.Problems);
+                    return ([.. made.Items.Select(i => (i.Name, i.Material, i.Solid, i.IsCutter, i.IsDriving))], null, made.Problems);
                 }
                 catch (CommandException ex) { return (null, ex.Message, []); }
             });
@@ -700,7 +707,7 @@ public static class Parts
             place = Placing(x, m).Place;
         }
         else def = DefOf(Require(m, (string?)a["id"]))!;
-        List<(string Name, string? Material, Solid Solid, bool Cutter)> bodies;
+        List<(string Name, string? Material, Solid Solid, bool Cutter, bool Driving)> bodies;
         try { bodies = AllBodies(def, Values(def, own, a["values"] as JsonObject, follow)); }
         catch (CommandException ex) when (!strict)
         {
@@ -717,6 +724,8 @@ public static class Parts
                 ["name"] = b.Name,
                 // A cutter (decision 1233): drawn as one, not counted in the part's volume.
                 ["cutter"] = b.Cutter ? true : null,
+                // A driving body (decision 3180): a reference drawn as a ghost, not counted in the part's volume.
+                ["driving"] = b.Driving ? true : null,
                 ["edges"] = new JsonArray(b.Solid.Faces.SelectMany(f => f.Outer.Select((v, k) => (v, w: f.Outer[(k + 1) % f.Outer.Length])))
                     .Select(e => Edge(to(b.Solid.Vertices[e.v]), to(b.Solid.Vertices[e.w]))).ToArray()),
                 ["volume"] = Math.Round(Measure.Volume(b.Solid), 9),
@@ -804,7 +813,7 @@ public static class Parts
             foreach (var b in (def?["bodies"] as JsonArray ?? []).OfType<JsonObject>())
             {
                 var name = BodyName(b, ++i);
-                if ((string?)b["sketch"] is var bodySketch && (bodySketch != null || PartSubD.Is(b)))
+                if ((string?)b["sketch"] is var bodySketch && (bodySketch != null || PartSubD.Is(b) || PartPanels.Is(b)))
                 {
                     var made = new JsonObject { ["index"] = k++, ["kind"] = (string?)b["op"] ?? "extrude", ["label"] = name, ["sketch"] = bodySketch, ["body"] = BodyJson(b, name) };
                     if (b["when"] is { } bw)
@@ -940,7 +949,7 @@ public static class Parts
     static JsonObject BodyJson(JsonObject b, string name)
     {
         var o = new JsonObject { ["name"] = name, ["op"] = (string?)b["op"] ?? "extrude", ["mode"] = (string?)b["mode"] ?? "new" };
-        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "path", "profiles", "shape", "material", "when", "smooth", "offset", "stretch", "side", "levels", StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
+        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "path", "profiles", "shape", "material", "when", "smooth", "offset", "stretch", "side", "levels", .. PartPanels.Keys, StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
         if (b["sketch"] != null && b["holes"] is { } holes) o["holes"] = holes.DeepClone();
         return o;
     }
@@ -1008,6 +1017,7 @@ public static class Parts
         PartSketches.Register(r);
         PartEditor.Register(r);
         PartSubD.Register(r);
+        PartPanels.Register(r);
         // The parameter table (P1).
         PartParams.Register(r);
     }
@@ -1066,9 +1076,9 @@ public static class Parts
     /// One set of values' bodies in the part's own frame, built once on first ask (a failure kept as its reason), with the
     /// geometry parts made of them (by the materials' colours as they stand) and their mirror image, made when first asked.
     /// </summary>
-    internal sealed class BodySet(string key, Func<(List<(string Name, string? Material, Solid Solid, bool Cutter)>? Bodies, string? Error, List<string> Problems)> build)
+    internal sealed class BodySet(string key, Func<(List<(string Name, string? Material, Solid Solid, bool Cutter, bool Driving)>? Bodies, string? Error, List<string> Problems)> build)
     {
-        readonly Lazy<(List<(string Name, string? Material, Solid Solid, bool Cutter)>? Bodies, string? Error, List<string> Problems)> _built = new(build, LazyThreadSafetyMode.ExecutionAndPublication);
+        readonly Lazy<(List<(string Name, string? Material, Solid Solid, bool Cutter, bool Driving)>? Bodies, string? Error, List<string> Problems)> _built = new(build, LazyThreadSafetyMode.ExecutionAndPublication);
         readonly Dictionary<(bool Mirror, string? Over, string? Fallback), (string Signature, IReadOnlyList<GeometryPart> Parts)> _local = [];
 
         public string Key { get; } = key;
@@ -1099,7 +1109,7 @@ public static class Parts
             {
                 if (_local.TryGetValue((mirror, over, fallback), out var k) && k.Signature == signature) return k.Parts;
                 // A cutter body (decision 1233) keyed apart: the placed part draws it as a ghost and its assembly's other parts take it away.
-                var parts = bodies.Select((b, i) => new GeometryPart(b.Name, mats[i]?.Str("color") ?? "#b9b2a6", mirror ? Mirrored(b.Solid) : b.Solid, mats[i]?.Id, (b.Cutter ? Cutters.KeyPrefix : "part:") + b.Name) { Smooth = SmoothBodies.Is(b.Solid) }).ToList();
+                var parts = bodies.Select((b, i) => new GeometryPart(b.Name, mats[i]?.Str("color") ?? "#b9b2a6", mirror ? Mirrored(b.Solid) : b.Solid, mats[i]?.Id, (b.Cutter ? Cutters.KeyPrefix : b.Driving ? PartPanels.KeyPrefix : "part:") + b.Name) { Smooth = SmoothBodies.Is(b.Solid) }).ToList();
                 _local[(mirror, over, fallback)] = (signature, parts);
                 return parts;
             }

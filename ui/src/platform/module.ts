@@ -79,13 +79,17 @@ export type Gesture =
    * A face of an element (a floor's soffit, a beam's side): in 3D the face under the cursor lights up; in plan, an edge or the outline picked.
    * `query`: the engine query that names the face under the cursor (default core.faceAt, the named faces; Studio's studio.faceAt, any flat face of the body).
    */
-  | { kind: 'face'; /** IFC classes it can be used on; '*': any element. */ types: string[]; query?: string };
+  | { kind: 'face'; /** IFC classes it can be used on; '*': any element. */ types: string[]; query?: string;
+    /** In 3D, completes with the click's ray (`ToolInput.ray`) even where no element is hit: a tool that finds what it picks itself (a part's driving body, drawn as a ghost: decision 3182). */
+    ray?: boolean };
 
 /** Where a face pick landed: the point (model x, y, z; in plan x, y only) and, in 3D, the normal of the triangle hit. */
 export interface FaceHit { point: number[]; normal?: number[] }
 
 export interface ToolInput {
   points: Vec2[]; entity?: NodeDto; face?: FaceHit;
+  /** In 3D, the click's ray in the world (a face tool's, decision 3182): where it starts and the unit direction it runs. */
+  ray?: { origin: number[]; dir: number[] };
   /** The length typed in the live input (m) when the last point came from it, so a tool may measure along its own path rather than the screen. */
   typed?: number;
   /** An outline drawn with curved edges (forum topic 97): each edge's rise off its chord, edge i from point i to the next (the last back to the first), left of it positive. */

@@ -27,7 +27,7 @@ export interface FBody {
   name: string; plane: Plane; points: [Cell, Cell][]; holes?: [Cell, Cell][][]; depth: Cell; offset?: [Cell, Cell, Cell]; when?: string; material?: string;
   /** A body drawn from one of the part's own sketches (studio.constrainPart), its outline that sketch's shape: kept as the engine gives it. */
   sketch?: string; shape?: string;
-  /** `cutter` (decision 1233): a negative body its assembly's other parts lose; else new, join or cut. */
+  /** `cutter` (decision 1233): a negative body its assembly's other parts lose; `driving` (decision 3180): a reference volume; else new, join or cut. */
   mode?: string;
 }
 
@@ -101,7 +101,9 @@ export function blankFamily(): FamilyDef {
       { key: 'D', label: 'Depth', kind: 'length', default: 0.5 },
       { key: 'H', label: 'Height', kind: 'length', default: 0.8 },
     ],
-    bodies: [{ name: 'Body', plane: 'xy', points: [[0, 0], ['W', 0], ['W', 'D'], [0, 'D']], depth: 'H' }],
+    // The box is the part's driving body (decision 3184, forum topic 493): a reference its panels are made from, drawn as a ghost with
+    // a triangle on its front; Operation → New makes it a solid again.
+    bodies: [{ name: 'Body', plane: 'xy', points: [[0, 0], ['W', 0], ['W', 'D'], [0, 'D']], depth: 'H', mode: 'driving' }],
   };
 }
 

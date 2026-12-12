@@ -16,7 +16,7 @@ O **piesă** este un obiect Studio cu o definiție în spate: schițe, corpurile
 
 O placă cu o fantă și o gaură, a cărei lungime de fantă este un parametru.
 
-1. **Pornește.** În browserul proiectului deschide **Bibliotecă**, alege **Piese** și apasă **Piesă nouă**. Se deschide Editorul de piese pe piesa nouă. Piesa pornește ca o cutie cu parametrii **W** (lățime), **D** (adâncime) și **H** (înălțime). Nu se pune nimic în modelul tău: piesa se editează pe un obiect temporar, care dispare când termini.
+1. **Pornește.** În browserul proiectului deschide **Bibliotecă**, alege **Piese** și apasă **Piesă nouă**. Se deschide Editorul de piese pe piesa nouă. Piesa pornește ca o cutie cu parametrii **W** (lățime), **D** (adâncime) și **H** (înălțime); cutia este corpul ei director, o referință albastră din care faci panouri (vezi [Panouri dintr-un corp director](#panouri-dintr-un-corp-director)). Nu se pune nimic în modelul tău: piesa se editează pe un obiect temporar, care dispare când termini.
 
    ![Editorul de piese pe o piesă nouă: navigatorul în stânga, Parametri în dreapta, uneltele deasupra vederii](shots/parts-editor-empty.webp)
 
@@ -131,6 +131,7 @@ Restul modelului se estompează și nu poate fi selectat, dar te poți prinde de
 | **Schiță** | O schiță pe un plan al originii piesei, cu o decalare opțională (o lungime sau `=formulă`). |
 | **Extrudare**, **Revoluție**, **Măturare**, **Loft** | Un corp dintr-o schiță: pe o adâncime (sau în ambele sensuri), în jurul unei axe cu un unghi, de-a lungul unei schițe-traseu sau prin mai multe schițe. Fiecare are **Operație**: **Nou**, **Îmbină** (îl unește cu corpul dinainte sau cu cel ales) sau **Tăiere** (îl scade din ele). **Găuri din contururile interioare** face gaură din orice contur închis din interiorul celui al corpului, și din unul desenat mai târziu. Un corp poate avea **Material** propriu. |
 | **Racordare**, **Teșire**, **Împinge/Trage**, **Coajă**, **Oglindește**, **Repetare** | Uneltele 3D ale Studio. În Editorul de piese ce fac ele e un **pas al piesei**, deci îl are fiecare obiect al piesei și urmează parametrii. |
+| **Panou dintr-o față**, **Panou vertical**, **Panou orizontal**, **Panou frontal** | Panouri făcute din fețele corpului director: vezi [Panouri dintr-un corp director](#panouri-dintr-un-corp-director). |
 
 Adâncimea, unghiul și decalările primesc o valoare în unitatea proiectului sau o formulă a parametrilor.
 
@@ -221,6 +222,40 @@ Pe o piesă plasată cu mai multe plăci (un corp, un kit) se rotește doar plac
 ![Lista de piese: două corpuri, unul cu panouri mai groase, plăcile lor grupate](shots/woodworking-part-list.webp)
 
 Ca să trimiți plăcile la un program CNC, exportă-le ca STEP după proprietăți: vezi [STEP după proprietăți](import-export.md#step-dupa-proprietati).
+
+## Panouri dintr-un corp director
+
+Mobilierul se face mai repede în jurul unui volum decât placă cu placă. Un **corp director** este acel volum: o referință în jurul căreia se construiește piesa, niciodată un corp al piesei. Nu are material, volum, cantități, IFC și nu intră în lista de piese; se desenează ca un contur albastru, cu un **triunghi pe fața din față, cu vârful în sus**, ca să vezi mereu care e fața (−Y al piesei) și unde e sus. Cutia unei piese noi este corpul ei director; ca să faci din orice corp unul, sau ca să faci din nou cutia un solid, schimbă-i **Operația** în **Corp director (referință)** sau înapoi în **Nou**.
+
+![O piesă de corp nouă în Editorul de piese: cutia ei directoare în albastru, triunghiul pe față](shots/studio-panels-driving.webp)
+
+Din fețele lui se fac **panourile**. Uneltele de panouri sunt la capătul uneltelor Editorului de piese (și în **Studio → Piese → Panouri**):
+
+| Unealtă | Ce apeși, apoi ce stabilești |
+|---|---|
+| **Panou dintr-o față** | Orice față a corpului director. Panoul se previzualizează ca un contur punctat pe ea; trage sau scrie **grosimea**: pozitivă merge spre interior, negativă stă în afara feței. **Centrat** din eticheta de lângă cursor îl centrează pe față. |
+| **Panou vertical** | Fața stângă sau dreaptă a corpului director. Planul intră dinspre ea cât tragi; scrie **decalajul** (`300`) și apasă Enter: acolo stă un perete despărțitor. |
+| **Panou orizontal** | Fața de jos sau de sus: un raft, decalajul în sus sau în jos de la ea. |
+| **Panou frontal** | Fața din față sau din spate: un spate sau un front retras. |
+
+Apeși prin conturul albastru: Lapin găsește fața corpului director de sub cursor, chiar și în spatele panourilor deja făcute. Panourile verticale, orizontale și frontale au 18 mm grosime, sau cât parametrul **T** (sau **Thickness**) al piesei, când îl are.
+
+Un panou **se oprește la panourile făcute înaintea lui** pe care le întâlnește: fă întâi lateralele, apoi fundul și capacul intră între ele, iar spatele între toate patru. Asta e îmbinarea de la colț, cap la cap, cu panoul de dinainte trecând mai departe.
+
+![Un corp îmbrăcat cu laterale, fund, capac, un spate retras cu 10 mm și un perete despărțitor](shots/studio-panels-carcass.webp)
+
+Schimbă un panou cu creionul de pe rândul lui din navigator:
+
+- **Grosime** și cum **Stă**: în interiorul feței, centrat pe ea sau în afara ei (o ușă).
+- **Decalaj**: cât de în interior față de fața lui stă (`10 mm` pentru un spate retras; negativ iese în afară).
+- **Se oprește la**: panourile în care se îmbină cap la cap. Ca să întorci o îmbinare, debifează lateralul aici și bifează acest panou în formularul lateralului.
+- **Margini retrase**: stânga, dreapta, față, spate, jos, sus, fiecare o lungime sau `=formulă` (un raft retras `20 mm` de la față).
+- **Activă**: oprit, panoul nu intră în piesă, în listele ei și în IFC; **Făcut când** primește o formulă a parametrilor (`HasShelf`), ca o singură piesă să poată fi corp de dulap sau cutie de sertar.
+- **Material** și numele. Fibra lemnului și tipul piesei se pun ca la orice placă (Rotește fibra, secțiunea **Placă**).
+
+![Formularul unui panou: grosimea, decalajul, panourile la care se oprește și marginile retrase](shots/studio-panels-form.webp)
+
+Orice număr poate fi o formulă și fiecare panou se calculează din nou din corpul director, așa că schimbarea lui **W**, **D** sau **H** (sau a valorilor unei copii puse în model) mută toate panourile odată cu el. Dacă fața din care s-a făcut un panou nu mai există (conturul director a pierdut o latură), restul piesei se construiește și panoul e numit la problemele piesei: alege-i altă față sau șterge-l. Un corp director din care s-au făcut panouri nu se poate șterge; oprește-l sau șterge întâi panourile. Panourile sunt plăci adevărate: au material, IFC, cantități, fibră și intră în lista de piese.
 
 ## Constrânge piesa: schițele proprii ale piesei
 
