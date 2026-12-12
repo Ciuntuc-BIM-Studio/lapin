@@ -37,6 +37,12 @@ namespace Lapin.Analysis.Design;
 /// An upper bound on the bending lever arm z, as a fraction of d (0.95 for the z ≤ 0.95 d a national annex, a code of practice
 /// or an office's rule may keep); null, the default, applies none, so z is the stress block's own (6.1, issue #174).
 /// </param>
+/// <param name="PunchK">
+/// k of 6.4.5(4): the outermost perimeter of punching shear reinforcement is placed kd within uout (1.5 recommended).
+/// </param>
+/// <param name="FtieInt">
+/// The internal tie's design tensile force, 9.10.2.3(3) (20 kN/m recommended), per metre of width at each floor and roof.
+/// </param>
 public sealed record ConcreteNdp(
     string Name, string Label,
     double Crdc = 0.18, double Vmin = 0.035,
@@ -46,7 +52,8 @@ public sealed record ConcreteNdp(
     double XuMax = 0.45,
     double KSimple = 1.0, double KEnd = 1.3, double KInterior = 1.5, double KCantilever = 0.4, double KFlat = 1.2,
     double GammaC = 1.5, double GammaS = 1.15, double AlphaCc = 1.0,
-    double? LeverArmMax = null)
+    double? LeverArmMax = null,
+    double PunchK = 1.5, double FtieInt = 20)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";

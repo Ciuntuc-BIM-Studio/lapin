@@ -932,11 +932,14 @@ public sealed class DesignRun
     /// load it actually passes down. ρl is the top steel in the column's strip: the bars a rebar set lays there (T1 along x, T2 along
     /// y, <see cref="ProvidedSlabSteel"/>), or, where no set reaches the column in a direction, the top bars the flexural design
     /// needs there (at least As,min); the check shows both ratios and its note names the source of each direction. β is the simplified
-    /// 1.15 of an interior column (6.4.3(3), Figure 6.21N): edge and corner columns, openings by
-    /// the column, σcp and the punching reinforcement itself (6.4.5, 6.4.8, uout) are out of this check, and its note says so. A column
-    /// that beams frame into along two plan directions on this slab is left out (a beam-and-slab floor, not a flat slab: the beams
-    /// carry the slab's load to it), named in the surface's notes; beams along one direction only keep the check, with the whole
-    /// reaction, on the safe side.
+    /// 1.15 of an interior column (6.4.3(3), Figure 6.21N). Where vEd at u1 passes vRd,c the check designs the punching shear
+    /// reinforcement of 6.4.5 and lays it out as 9.4.3 asks (<see cref="ConcreteDesign.PunchingReinforcement"/>): the area of one
+    /// perimeter of legs, the radial and tangential spacings, at least two perimeters, and uout, the perimeter beyond which no leg
+    /// is needed, the outermost one kd inside it (6.4.5(4)). It also reads the bottom bars through each column, which 9.4.1(3) asks
+    /// for two of each way and which carry the internal ties of 9.10.2.3, checked once for the slab. Edge and corner columns,
+    /// openings by the column and σcp are out of this check, and its note says so. A column that beams frame into along two plan
+    /// directions on this slab is left out (a beam-and-slab floor, not a flat slab: the beams carry the slab's load to it), named in
+    /// the surface's notes; beams along one direction only keep the check, with the whole reaction, on the safe side.
     /// </summary>
     void Punching(IModelView m, double rebarCover, ConcreteValues c, string sourceId, int[] nodes, double[][] layers,
         List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, double t, List<Check> checks, List<string> notes)
@@ -990,6 +993,8 @@ public sealed class DesignRun
         // Two directions: some pair of the beams more than 30° off parallel.
         static bool TwoWays(List<(double X, double Y)> dirs) => dirs.Any(a => dirs.Any(b => Math.Abs(a.X * b.Y - a.Y * b.X) > 0.5));
         var skipped = new List<string>();
+        // The internal tie of 9.10.2.3 runs in the bottom bars through every column: the least of them governs the slab.
+        var (tieX, tieY, tieAt) = (double.MaxValue, double.MaxValue, "");
         var onBeams = new List<string>();
         // Each check is keyed by the support node and named after the column's own name (what the element list shows), so every
         // interior column of one type keeps its own check and is told apart; two columns that still share a name get the node id.
@@ -1010,6 +1015,10 @@ public sealed class DesignRun
             var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180);
             var (cw, cd) = (Math.Abs(sh.Depth * Math.Cos(turn)) + Math.Abs(sh.Width * Math.Sin(turn)),
                 Math.Abs(sh.Depth * Math.Sin(turn)) + Math.Abs(sh.Width * Math.Cos(turn)));
+            // How far the column's own face is from its centre in the worse direction, and the slab's nearest edge from that
+            // centre: the links' outermost perimeter stands reach + Last from the centre (6.4.5(4)) and has to stay inside.
+            var reach = Math.Max(b, h) / 2;
+            var edge = PlanDistance(outline, centre);
             var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
             // A set at another angle holds at every column, so the surface says it once, whatever this column's check does.
             foreach (var said in laid.Skew) if (!notes.Contains(said)) notes.Add(said);
@@ -1045,6 +1054,12 @@ public sealed class DesignRun
             // Provided steel replaces the design's need in a direction only where a set reaches the column (6.4.4(1) takes the steel
             // that is there); the other direction keeps the top bars the design needs, at least As,min.
             var (asx, asy) = (laid.X ?? requiredX, laid.Y ?? requiredY);
+            // The bottom bars at the column, for 9.4.1(3) and the internal tie of 9.10.2.3: as laid by the bottom sets (B1, B2), or
+            // the bottom bars the flexural design needs where no set reaches the column.
+            var under = ProvidedSlabSteel.BottomAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
+            var (barsX, barsY) = BarsThrough(under, cw, cd, c.Bar);
+            var (tieXHere, tieYHere) = (under.X ?? layers[0][j], under.Y ?? layers[1][j]);
+            if (Math.Min(tieXHere, tieYHere) < Math.Min(tieX, tieY)) (tieX, tieY, tieAt) = (tieXHere, tieYHere, shown);
             var (worstUtil, worstSet, worstVEd) = (-1.0, -1, 0.0);
             for (var si = 0; si < sets.Count && si < forces[0].Count; si++)
             {
@@ -1063,6 +1078,9 @@ public sealed class DesignRun
             if (worstSet < 0) continue;
             var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, asx, asy, c);
             var need = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, requiredX, requiredY, c);
+            // 6.4.5: the links themselves and the layout 9.4.3 details them in, or null when vEd at u1 is under vRd,c (or the slab
+            // crushes at u0, where no reinforcement helps).
+            var links = ConcreteDesign.PunchingReinforcement(b, h, d, worstVEd, Beta, asx, asy, c);
             var source = (laid.X, laid.Y) switch
             {
                 (not null, not null) => "the top bars laid on the slab here (its rebar sets)",
@@ -1074,23 +1092,84 @@ public sealed class DesignRun
             var short_ = new List<string>();
             if (laid.X is { } px && px < requiredX - 1e-12) short_.Add($"x ({px * 1e4:0.00} against {requiredX * 1e4:0.00} cm²/m)");
             if (laid.Y is { } py && py < requiredY - 1e-12) short_.Add($"y ({py * 1e4:0.00} against {requiredY * 1e4:0.00} cm²/m)");
-            var note = (res.VEd1 > res.VRdc ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
-                + (res.VEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
+            var note = (res.VEd0 > res.VRdMax
+                    ? "vEd at u0 is over vRd,max: the slab crushes at the loaded area, where no punching shear reinforcement helps"
+                    : links != null ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
                 + $". β = 1.15, the simplified interior column (Figure 6.21N); ρl from {source}. "
                 + (short_.Count > 0 ? $"The bars laid are below the design's need in {string.Join(" and ", short_)}: ρl takes the bars that are there. " : "")
-                + "Not checked: edge and corner columns, openings by the column, σcp, and the punching reinforcement itself (6.4.5, 6.4.8)."
+                + Links(links)
+                + (barsX is { } bx && bx < 2 - 1e-9 || barsY is { } by && by < 2 - 1e-9
+                    ? $"9.4.1(3) asks two bottom bars each way through an internal column; the bottom sets here give {Under(barsX!.Value, barsY!.Value)} bars of Ø{c.Bar * 1000:0} mm. "
+                    : "")
+                + (barsX is null || barsY is null
+                    ? $"9.4.1(3) asks two bottom bars each way through an internal column; no bottom rebar set reaches the column in {(barsX is null ? "x" : "y")}, so the check reads none. "
+                    : "")
+                + (links != null && t < 0.2 - 1e-9 ? "A slab under 200 mm deep takes no shear reinforcement (9.3.2(1)). " : "")
+                + (links is { } ll && reach + ll.Last > edge - 1e-9
+                    ? $"The outermost perimeter of links stands {reach + ll.Last:0.00} m from the column's centre, past the slab's edge at {edge:0.00} m: the layout does not fit in this slab. "
+                    : "")
+                + "Not checked: edge and corner columns, openings by the column, σcp, the links as laid (this check designs them), bent-up bars and stud rails (6.4.5, 9.4.3, 9.4.1(3))."
                 + (framed != null ? " Beams frame into the column along one direction only: checked as a flat slab with the column's whole reaction, the beams' shear included (on the safe side)." : "");
-            checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{ConcreteDesign.Norm} 6.4", worstUtil,
-                [new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
-                 new("ρl", res.RhoL * 100, "%"), new("ρl (required steel)", need.RhoL * 100, "%"),
-                 new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²")], note)
+            var values = new List<Shown>
+            {
+                new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
+                new("ρl", res.RhoL * 100, "%"), new("ρl (required steel)", need.RhoL * 100, "%"),
+                new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²"),
+            };
+            if (links is { } lk)
+                values.AddRange([
+                    new("uout", lk.Uout, "m"), new("fywd,ef", lk.FywdEf, "MPa"), new("sr", lk.Sr, "m"), new("Asw", lk.Asw * 1e4, "cm²"),
+                    new("Asw,min", lk.AswMin * 1e4, "cm²"), new("perimeters", lk.Perimeters, ""), new("outermost", lk.Last, "m"), new("vRd,cs", lk.VRdcs, "kN/m²"),
+                ]);
+            // The utilisation: vEd at the loaded area over vRd,max, which no reinforcement changes (6.4.5(3)), and, with no links
+            // needed, vEd at u1 over vRd,c (6.4.4(1)). Where the links are designed they carry all that is over the concrete, so the
+            // slab reads as what its concrete takes; a slab that crushes, is too thin, or whose layout does not fit still fails.
+            var limit = links is null ? Math.Max(res.VEd0 / res.VRdMax, res.VEd1 / res.VRdc) : res.VEd0 / res.VRdMax;
+            var fits = links is not { } l2 || (t >= 0.2 - 1e-9 && reach + l2.Last <= edge - 1e-9);
+            checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{ConcreteDesign.Norm} 6.4", limit,
+                values, note, fits)
             { Combination = sets[worstSet].Key, CombinationName = sets[worstSet].Name });
+        }
+        // 9.10.2.3's internal ties at each floor and roof, in two directions at right angles: the bottom bars through the columns
+        // are what carries them (9.10.1(5) counts reinforcement provided for other purposes), at their characteristic strength
+        // (9.10.1(4)). One check for the slab, at the column where they are thinnest.
+        if (tieAt.Length > 0 && Math.Min(tieX, tieY) < double.MaxValue)
+        {
+            // c.Fyk is N/m² and the steel is kN per metre of width (m²/m times kN/m²).
+            var fyk = c.Fyk / 1000;
+            var (fx, fy) = (tieX * fyk, tieY * fyk);
+            var res = Math.Min(fx, fy);
+            checks.Add(new Check("concrete.ties", "Ties at the columns", $"{ConcreteDesign.Norm} 9.10.2.3", res > 1e-9 ? c.Ndp.FtieInt / res : 99,
+                [new("Ftie,int", c.Ndp.FtieInt, "kN/m"), new("asx bottom", tieX * 1e4, "cm²/m"), new("asy bottom", tieY * 1e4, "cm²/m"), new("fyk", fyk / 1000, "MPa")],
+                $"The internal ties at this floor, {c.Ndp.FtieInt:0.#} kN/m in each direction (9.10.2.3(3), the recommended value), in the bottom bars through column {tieAt} at their characteristic strength (9.10.1(4), (5)); the least steel of the checked columns governs. Not checked: the peripheral tie of 9.10.2.2, the horizontal ties of edge and corner columns (9.10.2.4) and the vertical ties of 9.10.2.5, and the ties' continuity and anchorage at the slab's perimeter (9.10.3)."));
         }
         if (skipped.Count > 0)
             notes.Add($"Punching (6.4) is checked at the interior columns only: {skipped.Count} edge or corner {(skipped.Count == 1 ? "column" : "columns")} ({string.Join(", ", skipped.Distinct())}) left out, as the reduced control perimeter is not worked out.");
         if (onBeams.Count > 0)
             notes.Add($"Punching (6.4) is not checked at {onBeams.Count} {(onBeams.Count == 1 ? "column" : "columns")} ({string.Join(", ", onBeams.Distinct())}): beams frame into the column, so the slab is not a flat slab there (EN 1992-1-1 6.4 is for slabs on columns); the beams carry its load to the column and are checked for it.");
     }
+
+    /// <summary>
+    /// The links 6.4.5 designs as a sentence for the check's note: how many perimeters of legs, where they start and end, the area
+    /// of one perimeter, the least area of one leg (9.4.3(2)) and the spacings 9.4.3(1) allows round a perimeter. Empty when the
+    /// slab needs none.
+    /// </summary>
+    static string Links(ConcreteDesign.PunchingLinks? links) => links is not { } l ? "" : $"{l.Perimeters} perimeters of vertical links, the first {l.First:0.000} m from the column's face and one every {l.Sr:0.000} m at most, the outermost {l.Last:0.000} m (kd inside uout, 6.4.5(4)): {l.Asw * 1e4:0.0} cm² of legs a perimeter, no leg under {l.AswMin * 1e4:0.00} cm² (fywd,ef {l.FywdEf:0} MPa), legs no more than {l.StInner:0.000} m apart round a perimeter inside u1 and {l.StOuter:0.000} m outside (9.4.3(1)). ";
+
+    /// <summary>
+    /// How many bottom bars pass through the column in each direction, from the bars per metre a bottom set lays there times the
+    /// column's width or depth over one bar of the project's own diameter: a count from an area, since the reader takes the sets'
+    /// area and not their bar positions. Null in a direction no set reaches, where there are no bars to count — the design's need
+    /// is an area, and 9.4.1(3) is about the bars a detailer lays.
+    /// </summary>
+    static (double? X, double? Y) BarsThrough(ProvidedSlabSteel.Outcome under, double cw, double cd, double bar)
+    {
+        var one = Math.Max(1e-12, Math.PI * bar * bar / 4);
+        return (under.X is { } x ? x * cw / one : null, under.Y is { } y ? y * cd / one : null);
+    }
+
+    /// <summary>The bottom bars through the column as the note says them: how many each way of the project's diameter.</summary>
+    static string Under(double barsX, double barsY) => $"{barsX:0.0} in x and {barsY:0.0} in y";
 
     /// <summary>The simplified moment-transfer factor of an interior column (6.4.3(3), Figure 6.21N): β = 1.15.</summary>
     const double Beta = 1.15;

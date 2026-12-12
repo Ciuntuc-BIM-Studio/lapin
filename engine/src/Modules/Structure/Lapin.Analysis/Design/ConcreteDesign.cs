@@ -211,6 +211,73 @@ public static class ConcreteDesign
     }
 
     /// <summary>
+    /// The punching shear reinforcement 6.4.5 asks for and 9.4.3 details, for an interior column whose vEd at u1 is over vRd,c
+    /// (<see cref="Punching"/> gives that pair). Everything is in the engine's units: m, m², kN/m², with a link leg's area per link.
+    /// </summary>
+    /// <param name="FywdEf">fywd,ef = 250 + 0.25 d ≤ fywd (MPa, d in mm), 6.4.5(1).</param>
+    /// <param name="Uout">
+    /// The control perimeter at which no reinforcement is needed any more, uout = β VEd/(vRd,c d) (m), 6.4.5(4): beyond it vEd is
+    /// back under vRd,c, so no link leg crosses it.
+    /// </param>
+    /// <param name="First">The first perimeter's distance from the column's face (m), d/2 at most, 9.4.3(4).</param>
+    /// <param name="Last">
+    /// The outermost perimeter's distance from the column's face (m): kd within uout, 6.4.5(4) and 9.4.3(1), where
+    /// <see cref="ConcreteNdp.PunchK"/> is k.
+    /// </param>
+    /// <param name="Sr">The radial spacing of the perimeters (m): the even spacing that keeps <see cref="Last"/> at kd within uout, 0.75 d at most (9.4.3(1)).</param>
+    /// <param name="Perimeters">How many perimeters of link legs that takes, at least two (9.4.3(1)).</param>
+    /// <param name="Asw">
+    /// The area of one perimeter of links around the column (m², all its legs), from 6.52 with vRd,cs = vEd at u1: Asw = (vEd − 0.75
+    /// vRd,c) sr u1/(1.5 fywd,ef) (6.4.5(1), eq. 6.52).
+    /// </param>
+    /// <param name="AswMin">
+    /// The least area of one link leg (m²), 9.4.3(2) eq. 9.11 at α = 90°: 0.08 √fck/fyk · sr · st. Its factor is the shear
+    /// reinforcement ratio of 9.5N, 0.08 % at C25/30 and B500.
+    /// </param>
+    /// <param name="StInner">The greatest spacing of the legs round a perimeter within u1 (m), 1.5 d (9.4.3(1)).</param>
+    /// <param name="StOuter">The same outside u1, 2 d, where that part of the perimeter is counted (9.4.3(1), Figure 6.22).</param>
+    /// <param name="VRdcs">The resistance with that reinforcement at u1 (kN/m²), 6.52: vEd, back out of the design.</param>
+    public sealed record PunchingLinks(
+        double FywdEf, double Uout, double First, double Last, double Sr, int Perimeters, double Asw, double AswMin,
+        double StInner, double StOuter, double VRdcs)
+    {
+        /// <summary>The outermost perimeter's own length (m), u0 + 2πx at <see cref="Last"/>: where the links stop.</summary>
+        public double ULast(double u0) => u0 + 2 * Math.PI * Last;
+    }
+
+    /// <summary>
+    /// The punching shear reinforcement of an interior column (6.4.5) and the layout 9.4.3 asks for, or null when the slab needs
+    /// none (vEd at u1 ≤ vRd,c) or none can help (vEd at u0 over vRd,max: the slab crushes at the loaded area, 6.4.5(3)). The links
+    /// are vertical (α = 90°, sin α = 1); bent-up bars (9.4.3(3)) and stud rails with headed anchors are not worked out. The
+    /// perimeters are spread evenly from d/2 around the column to kd within uout, so the radial spacing comes out under 0.75 d and
+    /// the outermost perimeter sits exactly kd inside uout.
+    /// </summary>
+    public static PunchingLinks? PunchingReinforcement(double b, double h, double d, double vEd, double beta, double asx, double asy, ConcreteValues c)
+    {
+        var r = Punching(b, h, d, vEd, beta, asx, asy, c);
+        if (!(r.VEd1 > r.VRdc) || r.VEd0 > r.VRdMax) return null;
+        // fywd,ef's 250 + 0.25 d takes d in mm; the 250 and the 0.25 are the norm's own (6.4.5(1)), not a profile's.
+        var fywdEf = Math.Min(250 + 0.25 * d * 1000, c.Fyd / 1000);
+        var uout = beta * vEd / (r.VRdc * d);
+        // uout is a length, so the perimeter it describes stands (uout − u0)/2π from the column's face (6.4.2(1)'s own u = u0 + 2πx).
+        var last = Math.Max(d / 2, (uout - r.U0) / (2 * Math.PI) - c.Ndp.PunchK * d);
+        var first = d / 2;
+        var srMax = 0.75 * d;
+        // A zone thinner than one spacing (a slab only just over vRd,c at u1) still takes the two perimeters 9.4.3(1) asks for,
+        // spread at the 0.75 d the same clause allows at most: more steel than one ring needs, the safe side. x_uout is always past
+        // 2 d, so the zone is never empty and only this near-equality reaches the guard.
+        var zone = last - first;
+        if (zone < 1e-6) last = first + (zone = srMax);
+        var n = Math.Max(2, (int)Math.Ceiling(zone / srMax - 1e-9) + 1);
+        var sr = zone / (n - 1);
+        var stInner = 1.5 * d;
+        var asw = (r.VEd1 - 0.75 * r.VRdc) * sr * r.U1 / (1.5 * fywdEf * 1000);
+        var aswMin = 0.08 * Math.Sqrt(c.FckMpa) / c.FykMpa * sr * stInner;
+        var vRdcs = 0.75 * r.VRdc + 1.5 * asw * fywdEf * 1000 / (sr * r.U1);
+        return new PunchingLinks(fywdEf, uout, first, last, sr, n, asw, aswMin, stInner, 2 * d, vRdcs);
+    }
+
+    /// <summary>
     /// Wood–Armer's design moments (Wood, Concrete 2, 1968) from mx, my, mxy, the sign the engineer's (positive: the bottom in
     /// tension): the bottom's (≥ 0) and the top's (≥ 0, as magnitudes) in x and y.
     /// </summary>

@@ -113,6 +113,62 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.DoesNotContain("not checked", (string?)shear["note"]);
     }
 
+    [Fact]
+    public void A_loaded_interior_column_gets_its_punching_links_and_the_slabs_ties()
+    {
+        // The same flat slab, loaded until vEd at u1 passes vRd,c: 6.4.5 then designs the links and 9.4.3 places them, which the
+        // check gives as values (uout, fywd,ef, sr, Asw, Asw,min, the perimeters and where the outermost one stands) and as a note.
+        var t = AnalysisRunTests.Frame6x4(rebar: true);
+        var f = t.F;
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.4, ["depth"] = 0.4 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2, ["typeId"] = type });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 15 });
+        var (check, surface) = PunchingOf(f, t.Slab);
+        var note = (string?)check["note"];
+        Assert.Contains("Punching shear reinforcement is required", note);
+        Assert.Contains("perimeters of vertical links", note);
+        Assert.Contains("kd inside uout", note);
+        Assert.True((bool)check["done"]!);
+        Assert.True((bool)check["ok"]!);
+        // The column is 400 × 400 and the slab 200 mm thick with the project's 30 mm cover and Ø16: d = 0.154 m, u0 = 1.6 m and
+        // u1 = 1.6 + 4π·0.154 = 3.535 m, whatever the load.
+        Assert.Equal(0.154, Val(check, "d"), 4);
+        Assert.Equal(1.6, Val(check, "u0"), 6);
+        Assert.Equal(3.535, Val(check, "u1"), 3);
+        // vEd at u1 is over vRd,c, and the design's own resistance comes back as that stress (6.52); the links carry what the
+        // concrete does not, so the utilisation is the concrete's own, vEd at u0 over vRd,max.
+        Assert.True(Val(check, "vEd,u1") > Val(check, "vRd,c"));
+        Assert.Equal(1, Val(check, "vRd,cs") / Val(check, "vEd,u1"), 6);
+        Assert.Equal(Val(check, "vEd,u0") / Val(check, "vRd,max"), (double)check["utilisation"]!, 4);
+        Assert.True((double)check["utilisation"]! < 1);
+        // uout = β VEd/(vRd,c d) (6.4.5(4)); the outermost perimeter stands kd = 1.5 d inside it, the first d/2 from the face, and
+        // the radial spacing is the even one that gets there in whole steps, never over 0.75 d = 0.1155 m (9.4.3(1)).
+        Assert.Equal(Val(check, "β") * Val(check, "VEd") / (Val(check, "vRd,c") * Val(check, "d")), Val(check, "uout"), 2);
+        Assert.Equal((Val(check, "uout") - Val(check, "u0")) / (2 * Math.PI) - 1.5 * Val(check, "d"), Val(check, "outermost"), 2);
+        Assert.InRange(Val(check, "sr"), 1e-6, 0.75 * 0.154);
+        Assert.True(Val(check, "perimeters") >= 2);
+        // The perimeters are spread evenly from d/2 to the outermost one: its spacing times the steps between them is that distance,
+        // and the first stands at d/2 from the column's face (9.4.3(4)).
+        Assert.InRange((Val(check, "perimeters") - 1) * Val(check, "sr") / (Val(check, "outermost") - 0.5 * Val(check, "d")), 0.99, 1.01);
+        // fywd,ef = 250 + 0.25·154 = 288.5 MPa, under fyd = 434.8, and one leg's least area is 9.4.3(2)'s
+        // 0.08 √25/500 · sr · 1.5 d at the spacing the check gives, in cm² as the check shows it.
+        Assert.Equal(288.5, Val(check, "fywd,ef"), 6);
+        Assert.InRange(Val(check, "Asw,min") / (1e4 * 0.0008 * Val(check, "sr") * 1.5 * 0.154), 0.999, 1.001);
+        Assert.Contains("no bottom rebar set reaches the column", note);
+        // The internal tie of 9.10.2.3: 20 kN/m in each direction at each floor, in the bottom steel the design needs here, at its
+        // characteristic strength (9.10.1(4)).
+        var ties = surface["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.ties");
+        Assert.True((bool)ties["ok"]!);
+        Assert.Equal(20, Val(ties, "Ftie,int"), 6);
+        Assert.Equal(500, Val(ties, "fyk"), 6);
+        Assert.Equal(20 / (Math.Min(Val(ties, "asx bottom"), Val(ties, "asy bottom")) * 1e-4 * 500e3), (double)ties["utilisation"]!, 4);
+        Assert.Contains("9.10.2.3", (string?)ties["note"]);
+    }
+
     /// <summary>
     /// The 6 × 4 m floor with a 400 × 400 column in its middle on its own footing (a flat slab's interior column, 6.4), with the
     /// rebar module beside the analysis so a test can lay sets on the slab.

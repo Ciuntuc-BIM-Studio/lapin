@@ -47,21 +47,33 @@ public static class ProvidedSlabSteel
     /// plan), <paramref name="cover"/> the project's rebar cover, and <paramref name="d"/> the slab's effective depth, which sets the strip.
     /// </summary>
     public static Outcome TopAt(IReadOnlyList<Entity> sets, IReadOnlyList<Vec2> outline, Vec2 centre, double width, double depth, double d, double cover)
+        => At(sets, outline, centre, width, depth, d, cover, 'T');
+
+    /// <summary>
+    /// The bottom steel at a column, read as <see cref="TopAt"/> reads the top's: the bars of the sets in the bottom layers (B1,
+    /// B2) that cross the column's strip in x (0°) or y (90°). 9.4.1(3) asks at least two bottom bars each way through an internal
+    /// column and 9.10.2.3's internal ties are bottom bars made continuous there, so the check reads what is laid, not the design's need.
+    /// </summary>
+    public static Outcome BottomAt(IReadOnlyList<Entity> sets, IReadOnlyList<Vec2> outline, Vec2 centre, double width, double depth, double d, double cover)
+        => At(sets, outline, centre, width, depth, d, cover, 'B');
+
+    static Outcome At(IReadOnlyList<Entity> sets, IReadOnlyList<Vec2> outline, Vec2 centre, double width, double depth, double d, double cover, char face)
     {
         var skew = new List<string>();
         var missed = new List<string>();
         double? x = null, y = null;
         if (outline.Count < 3) return new Outcome(null, null, skew, missed);
         var strip = Strip(centre, width, depth, d);
+        var (what, clause) = face == 'T' ? ("top", "6.4.4(1)") : ("bottom", "9.4.1(3)");
         foreach (var e in sets)
         {
             var layer = e.Str("layer") ?? "";
-            if (layer.Length == 0 || layer[0] != 'T') continue;
+            if (layer.Length == 0 || layer[0] != face) continue;
             var angle = ((e.Num("angle") % 180) + 180) % 180;
             var dir = Math.Min(angle, 180 - angle) <= AngleTolerance ? 0 : Math.Abs(90 - angle) <= AngleTolerance ? 1 : -1;
             if (dir < 0)
             {
-                skew.Add($"A top rebar set at {Math.Round(angle, 1).ToString(CultureInfo.InvariantCulture)}° is not read by the punching check (6.4.4(1) counts the bars in x and y): {Name(e)}.");
+                skew.Add($"A {what} rebar set at {Math.Round(angle, 1).ToString(CultureInfo.InvariantCulture)}° is not read by the punching check ({clause} counts the bars in x and y): {Name(e)}.");
                 continue;
             }
             var region = Region(e);
