@@ -145,6 +145,43 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_column_of_another_section_above_the_slab_adds_its_load_but_not_its_perimeter()
+    {
+        // Two pieces at one node: a round column below carries the slab and a steel I column above stands on it. The loaded area is
+        // the supporting column's (the circle), while both pieces' forces make the difference the slab hands down, so the column
+        // above leaves less shear. Neither its section nor its force is passed over.
+        JsonObject Model(bool above)
+        {
+            var t = AnalysisRunTests.Frame6x4(rebar: true);
+            var f = t.F;
+            var below = (string)f.Run("structure.createColumnType", new JsonObject
+            {
+                ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "circle", ["width"] = 0.4 }, ["material"] = AnalysisRunTests.Concrete,
+            })!["id"]!;
+            f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2, ["typeId"] = below });
+            f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2 });
+            if (above)
+            {
+                var up = (string)f.Run("structure.createColumnType", new JsonObject { ["name"] = "HEA 200", ["section"] = "HEA 200", ["material"] = "Steel" })!["id"]!;
+                f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.First, ["x"] = 3, ["y"] = 2, ["typeId"] = up });
+            }
+            f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+            return Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        }
+        JsonObject Only(JsonObject surface) =>
+            surface["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => ((string?)c["key"])?.StartsWith("concrete.punching") == true);
+        var alone = Only(Model(false));
+        var stacked = Only(Model(true));
+        output.WriteLine(stacked.ToJsonString());
+        // The column above brings its own load to the node, so the slab hands the node less: VEd falls while the perimeter stays the
+        // supporting round column's, πD + 4πd and not the two sections' mixed box.
+        Assert.True(Val(stacked, "VEd") < Val(alone, "VEd"), $"stacked {Val(stacked, "VEd")} against {Val(alone, "VEd")}");
+        Assert.Equal(1.2566, Val(stacked, "u0"), 3);
+        Assert.Equal(3.1918, Val(stacked, "u1"), 3);
+        Assert.DoesNotContain(Model(true)["notes"]!.AsArray(), n => ((string?)n)!.Contains("neither a rectangle nor a circle"));
+    }
+
+    [Fact]
     public void An_edge_column_and_a_corner_column_are_named_apart_in_the_slabs_notes()
     {
         var (f, slab) = FlatSlabWithColumn();
@@ -158,7 +195,14 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 3, ["y"] = 0 });
         var s = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!.AsObject();
         output.WriteLine(s["notes"]!.ToJsonString());
-        Assert.Contains(s["notes"]!.AsArray(), n => (string?)n == "Punching (6.4) is checked at the interior columns only: 1 edge column (CE30x30) and 4 corner columns (C30x30) left out, as the reduced control perimeter of 6.4.2(1) and its β (1.4 at an edge column, 1.5 at a corner one, Figure 6.21N) are not worked out.");
+        var note = (string)s["notes"]!.AsArray().Single(n => ((string?)n)!.Contains("edge column"))!;
+        Assert.StartsWith("Punching (6.4) is checked at the interior columns only: 1 edge column (CE30x30) and 4 corner columns (", note);
+        // The four corner columns share one name, so each is named on its own by the node it sits on: four entries, four nodes.
+        const string head = "4 corner columns (";
+        var inside = note[(note.IndexOf(head, StringComparison.Ordinal) + head.Length)..];
+        var corners = inside[..inside.IndexOf(')')].Split(", ");
+        Assert.Equal(4, corners.Length);
+        Assert.All(corners, corner => Assert.Matches(@"^C30x30 · node \S+$", corner));
     }
 
     [Fact]

@@ -955,25 +955,34 @@ public sealed class DesignRun
         var at = nodes.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
         var setsOnSlab = SlabSets(m, sourceId);
         // The column pieces that meet this slab: an end whose solver node is one of the slab's (the mesher makes a bar's node a
-        // hard point of the shells it meets).
+        // hard point of the shells it meets). Every piece counts, whatever its section: the slab hands the node the difference of
+        // their forces, and leaving one out would misstate the shear even where the check itself cannot run.
         var ends = new Dictionary<int, List<(int Member, int End)>>();
-        // A column whose loaded area this check measures: a rectangle or a circle (6.4.2(1)). Any other section is named in the
-        // surface's notes, by its own name and kind, rather than passed over in silence.
-        var otherSections = new Dictionary<int, (string Name, string Kind)>();
         for (var k = 0; k < sp.Members.Count && k < sp.Frames.Count; k++)
         {
             var f = sp.Frames[k];
             if (f.Source.Kind != "column") continue;
-            var kind = f.Source.Section.Shape.Kind;
-            var measured = kind is "rectangle" or "circle";
             for (var e = 0; e < 2; e++)
             {
                 if (!sp.NodeIndex.TryGetValue(e == 0 ? f.I : f.J, out var node) || !onSlab.Contains(node)) continue;
-                if (!measured) { otherSections[node] = (f.Source.Name, kind); continue; }
                 if (!ends.TryGetValue(node, out var list)) ends[node] = list = [];
                 list.Add((k, e));
             }
         }
+        // The piece that carries the slab down from its node: the first one that goes down, else the first. Its section is the
+        // loaded area at the slab (a column above the slab only adds its own load to the difference).
+        int Support(int node, List<(int Member, int End)> list)
+        {
+            for (var i = 0; i < list.Count; i++)
+            {
+                var f = sp.Frames[list[i].Member];
+                if (p.Nodes[node].Z >= (list[i].End == 0 ? f.J : f.I).At.Z) return i;
+            }
+            return 0;
+        }
+        // A section this check can measure: a rectangle or a circle (6.4.2(1)). Any other is named in the surface's notes, with
+        // its kind, rather than passed over in silence.
+        var otherSections = new Dictionary<int, (string Name, string Kind)>();
         // The beam pieces that frame into a column on this slab: an end on the column's node (a beam under a meshed slab sits on the
         // slab's nodes and keeps its own axis below by rigid arms, so its end is still the column's node), with its plan direction
         // away from it. Where beams frame in along two plan directions the slab is not a flat slab there: the beams carry its load to
@@ -1004,28 +1013,36 @@ public sealed class DesignRun
         var onBeams = new List<string>();
         // Each check is keyed by the support node and named after the column's own name (what the element list shows), so every
         // interior column of one type keeps its own check and is told apart; two columns that still share a name get the node id.
-        var nameOf = ends.ToDictionary(x => x.Key, x => sp.Frames[x.Value[0].Member].Source.Name);
+        var nameOf = ends.ToDictionary(x => x.Key, x => sp.Frames[x.Value[Support(x.Key, x.Value)].Member].Source.Name);
         var doubled = nameOf.Values.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         foreach (var n in ends.Keys.Order())
         {
             var list = ends[n];
-            var sides = list.SelectMany(x => { var s = sp.Frames[x.Member].Source.Section.Shape; return new[] { s.Width, s.Depth }; }).ToList();
-            var (b, h) = (sides.Min(), sides.Max());
             var centre = new Vec2(p.Nodes[n].X, p.Nodes[n].Y);
             var name = nameOf[n];
             var shown = doubled.Contains(name) ? $"{name} · node {p.NodeIds[n]}" : name;
+            var frame = sp.Frames[list[Support(n, list)].Member];
+            var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180);
+            // A section whose loaded area this check cannot measure (neither a rectangle nor a circle) leaves the column out here,
+            // named, and adds nothing to the check.
+            if (sh.Kind is not ("rectangle" or "circle"))
+            {
+                otherSections[n] = (shown, sh.Kind);
+                continue;
+            }
             // The column's own extents in plan: its depth lies along the frame's local 2 and its width along local 3, and the frame
             // turns with the element, so a 400 wide x 800 deep column is 800 on x lying with its depth on x (a vertical member's
             // rotation reads 90° at that). They set the strip the rebar sets are counted in.
-            var frame = sp.Frames[list[0].Member];
-            var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180);
             var round = sh.Kind == "circle";
             var (cw, cd) = round ? (sh.Width, sh.Width)
                 : (Math.Abs(sh.Depth * Math.Cos(turn)) + Math.Abs(sh.Width * Math.Sin(turn)),
                    Math.Abs(sh.Depth * Math.Sin(turn)) + Math.Abs(sh.Width * Math.Cos(turn)));
-            // The loaded area's perimeter u0 (6.4.2(1)) and how far it reaches from the column's axis: a rectangle's 2(b + h) half
-            // its longer side out, a circle's πD its radius out.
-            var (u0, reach) = round ? (Math.PI * sh.Width, sh.Width / 2) : (2 * (b + h), h / 2);
+            // The loaded area's perimeter u0 (6.4.2(1)) and how far the control perimeter reaches from the column's axis: a
+            // rectangle's 2(w + d) half its longer side out at a face, or half its diagonal out at a corner where the rounded offset
+            // goes farthest; a circle's πD its radius out. The farther figure is what an opening can cross.
+            var (u0, reach, far) = round
+                ? (Math.PI * sh.Width, sh.Width / 2, sh.Width / 2)
+                : (2 * (sh.Width + sh.Depth), Math.Max(sh.Width, sh.Depth) / 2, Math.Sqrt(sh.Width * sh.Width + sh.Depth * sh.Depth) / 2);
             var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
             // A set at another angle holds at every column, so the surface says it once, whatever this column's check does.
             foreach (var said in laid.Skew) if (!notes.Contains(said)) notes.Add(said);
@@ -1034,30 +1051,26 @@ public sealed class DesignRun
             // β (1.4 and 1.5, Figure 6.21N) are not worked out here.
             if (PlanDistance(outline, centre) < reach + 2 * d)
             {
-                if (FreeSides(outline, centre, reach + 2 * d) >= 2) corners.Add(name); else edges.Add(name);
+                if (FreeSides(outline, centre, reach + 2 * d) >= 2) corners.Add(shown); else edges.Add(shown);
                 continue;
             }
-            // An opening that comes within the control perimeter's reach cuts it (6.4.2(1), Figure 6.19), which is not worked out
+            // An opening that comes within the control perimeter's far reach cuts it (6.4.2(1), Figure 6.19), which is not worked out
             // here: the column is named rather than checked against a perimeter the opening would shorten.
-            if (holes.Any(hole => hole.Count >= 3 && PlanDistance(hole, centre) < reach + 2 * d))
+            if (holes.Any(hole => hole.Count >= 3 && PlanDistance(hole, centre) < far + 2 * d))
             {
-                openings.Add(name);
+                openings.Add(shown);
                 continue;
             }
             var framed = beamDirs.GetValueOrDefault(n);
             if (framed != null && TwoWays(framed))
             {
-                onBeams.Add(sp.Frames[list[0].Member].Source.Name);
+                onBeams.Add(shown);
                 continue;
             }
             var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();
             // The slab hands the column below its load less what the column above already brings, both compressions: the piece that
             // goes down from the node counts +, the one that goes up − (one column below alone gives −N at its top end).
-            var sign = list.Select(x =>
-            {
-                var f = sp.Frames[x.Member];
-                return p.Nodes[n].Z >= (x.End == 0 ? f.J : f.I).At.Z ? 1 : -1;
-            }).ToList();
+            var sign = list.Select(x => p.Nodes[n].Z >= (x.End == 0 ? sp.Frames[x.Member].J : sp.Frames[x.Member].I).At.Z ? 1 : -1).ToList();
             var j = at[n];
             // A region that misses this column's strip is told of here, where the check reaches the column: a top-up set drawn round
             // one interior column says nothing about the edge columns the check leaves out.
