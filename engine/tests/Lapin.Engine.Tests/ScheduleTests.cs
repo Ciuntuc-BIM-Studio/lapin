@@ -238,4 +238,24 @@ public class ScheduleTests
         f.Run("architecture.updateSchedule", new JsonObject { ["id"] = id, ["drawings"] = new JsonArray("interior", "plan", "section") });
         Assert.True(W() > two);
     }
+
+    /// <summary>In-app report #279: a schedule carries a discipline as views and sheets do, so a discipline's browser set lists it.</summary>
+    [Fact]
+    public void A_schedule_carries_a_discipline_set_when_made_changed_or_cleared()
+    {
+        var (f, _, _) = House();
+        var made = (string)f.Run("architecture.createSchedule", new JsonObject { ["kind"] = "door", ["discipline"] = "Electrical" })!["id"]!;
+        Assert.Equal("Electrical", f.Model.Get(made)!.Str("discipline"));
+        var id = Schedule(f, "window");
+        Assert.Null(f.Model.Get(id)!.Str("discipline"));
+        f.Run("architecture.updateSchedule", new JsonObject { ["id"] = id, ["discipline"] = " Mechanical " });
+        Assert.Equal("Mechanical", f.Model.Get(id)!.Str("discipline"));
+        // Properties' picker sets it through element.update, as on a view or a sheet.
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray(id), ["attrs"] = new JsonObject { ["discipline"] = "Plumbing" } });
+        Assert.Equal("Plumbing", f.Model.Get(id)!.Str("discipline"));
+        f.Run("architecture.updateSchedule", new JsonObject { ["id"] = id, ["discipline"] = "" });
+        Assert.Null(f.Model.Get(id)!.Str("discipline"));
+        var fromTemplate = (string)f.Run("architecture.importSchedule", new JsonObject { ["builtin"] = "sunshades", ["discipline"] = "Gas" })!["id"]!;
+        Assert.Equal("Gas", f.Model.Get(fromTemplate)!.Str("discipline"));
+    }
 }

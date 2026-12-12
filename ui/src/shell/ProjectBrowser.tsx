@@ -379,7 +379,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           {/* Schedules are the Architecture module's views (a product without it has none). */}
           {hasModule('architecture') && segmentShowsKind(segment, 'schedule') && <Kind id={`${id}:schedules`} icon={<Table2 size={13} />} label="Schedules" list={of('schedule')}
             plus={set && (
-              <select className="mini-select" value="" title="New schedule" onChange={(e) => { const kind = e.target.value; if (kind === 'fields') { void newSchedule('fields'); return; } if (kind === 'template') { useUi.setState({ dialog: 'fieldTemplates' }); return; } if (kind) void createScheduleOf(kind).then((r) => { const n = made(r); if (n) showSchedule(n); }); }}>
+              <select className="mini-select" value="" title="New schedule" onChange={(e) => { const kind = e.target.value; if (kind === 'fields') { void newSchedule('fields', set ? { discipline } : {}); return; } if (kind === 'template') { useUi.setState({ dialog: 'fieldTemplates' }); return; } if (kind) void createScheduleOf(kind, undefined, set ? discipline : undefined).then((r) => { const n = made(r); if (n) showSchedule(n); }); }}>
                 <option value="">+</option>{scheduleKinds.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}<option value="fields">Field schedule</option><option value="template">From template…</option>
               </select>
             )}>

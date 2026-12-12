@@ -151,11 +151,13 @@ export async function partSources(): Promise<PartSource[]> {
  * A new schedule of a kind the ribbon or the browser offers: a field schedule from the template a module ships for it when
  * there is one (audit S1: the fixed schedule's kind is the template's alias), else the module's own table. One undo step.
  */
-export async function createScheduleOf(kind: string, name?: string): Promise<{ id: string } | null> {
+/** `discipline`: the browser set's it is made in, so the set lists it (in-app report #279). */
+export async function createScheduleOf(kind: string, name?: string, discipline?: string): Promise<{ id: string } | null> {
   const templates = await shippedTemplates();
   const t = templates.find((x) => x.kind === kind);
   const args: Record<string, unknown> = t ? { builtin: t.id } : { kind };
   if (name) args.name = name;
+  if (discipline) args.discipline = discipline;
   const r = await execute(t ? 'architecture.importSchedule' : 'architecture.createSchedule', args) as { id?: string } | null;
   return r?.id ? { id: r.id } : null;
 }

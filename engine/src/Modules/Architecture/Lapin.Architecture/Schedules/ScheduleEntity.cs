@@ -358,6 +358,13 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         return o;
     }
 
+    /// <summary>A `discipline` asked for (in-app report #279): kept trimmed; empty or null takes it off (the browser's first discipline).</summary>
+    static void Discipline(JsonObject attrs, JsonObject a)
+    {
+        if (!a.ContainsKey("discipline")) return;
+        if (((string?)a["discipline"])?.Trim() is { Length: > 0 } d) attrs["discipline"] = d; else attrs.Remove("discipline");
+    }
+
     static Entity Require(IModelView m, string? id) => m.Get(id ?? "") is { Class: Class } s ? s : throw new CommandException("There is no such schedule.");
 
     /// <summary>A column of the schedule's own by its key: where it is kept, its name's field, its id.</summary>
@@ -387,6 +394,8 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             new("kind", "Lists", "choice", Choices: Kinds, ReadOnly: true),
             new("scale", "Drawings 1:", "number", Min: 1, Max: 500),
             new("sort", "Order", "choice", Choices: ["mark", "name", "width", "height", "total"]),
+            // The discipline the project browser files the schedule under, as a view's or a sheet's (in-app report #279, decision 2840).
+            new("discipline", "Discipline", "text"),
         ], "#555555", Kind: "view"));
         r.Service<ISheetContent>(this);
         r.Service<Lapin.Platform.Documents.IDocumentTables>(this);
@@ -407,6 +416,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             if (source is FieldSchedule) attrs[FieldScheduleOptions.Key] = FieldScheduleOptions.Check(a["fields"] as JsonObject).CheckSource(ctx.Services).ToJson();
             // An area schedule's scheme (decision 1192): its areas only; none, every scheme's.
             if (source is AreaSchedule && (string?)a["areaScheme"] is { Length: > 0 } scheme) attrs[AreaPlans.ViewKey] = AreaPlans.Find(ctx.Model, scheme)?.Id ?? throw new CommandException("There is no such area scheme.");
+            Discipline(attrs, a);
             var s = new Entity(ctx.NewId(), Class, name, attrs);
             ctx.Add(s);
             return new JsonObject { ["id"] = s.Id };
@@ -428,6 +438,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
                 attrs[FieldScheduleOptions.Key] = FieldScheduleOptions.Check(a["fields"] as JsonObject).CheckSource(ctx.Services).ToJson();
             }
             if (Json.Number(a["scale"]) is { } sc) attrs["scale"] = sc > 0 ? sc : throw new CommandException("A scale is positive.");
+            Discipline(attrs, a);
             ctx.Replace(s.With(name: ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : null, attrs: attrs));
             return null;
         });
@@ -443,7 +454,9 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
                 : FieldSchedule.ReadTemplate(a["text"] ?? a["template"] ?? throw new CommandException("Which template?"));
             if (a["choices"] is JsonObject || a["all"] is not null) return ImportTemplate(ctx, t, a["choices"] as JsonObject, (string?)a["all"]);
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : TemplateName(t);
-            var s = new Entity(ctx.NewId(), Class, name, TemplateAttrs(t, ctx.Services));
+            var attrs = TemplateAttrs(t, ctx.Services);
+            Discipline(attrs, a);
+            var s = new Entity(ctx.NewId(), Class, name, attrs);
             ctx.Add(s);
             return new JsonObject { ["id"] = s.Id, ["name"] = s.Name };
         });

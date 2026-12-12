@@ -38,6 +38,7 @@ import { openViewWindow } from '../../app/windows';
 import { assistantAvailable } from '../../assistant/available';
 import { setLayout, showPropsTab, toggleFloat } from '../../app/panels';
 import { SheetSection } from './SheetSection';
+import { DisciplinePicker } from './DisciplinePicker';
 import { Visibility3D, VisibilityDialog, openVisibility } from './VisibilityDialog';
 import { LinkedProjectsWatch, LinksDialog, LinksLook } from './LinksDialog';
 import { toggleClashMarks, toggleVoids2d, useClashMode } from './coordination/coordination';
@@ -243,6 +244,11 @@ const joinTool = (label: string, id: string, icon: ToolDef['icon'], args: Record
 /** The class's generic fields less the discipline, which the section shows as a choice of the known disciplines. */
 const butDiscipline = (cls: string) => () => (useSession.getState().info?.nodeTypes.find((t) => t.type === cls)?.fields ?? []).map((f) => f.key).filter((k) => k !== 'discipline');
 const viewFields = (node: NodeDto) => butDiscipline('LapinView')().filter((k) => viewShowsField(node.props.kind, k));
+
+/** A schedule's discipline (in-app report #279): the browser lists it under that discipline's set, as a view or a sheet. */
+function ScheduleDisciplineSection({ node }: { node: NodeDto }) {
+  return <dl className="fields"><dt>Discipline</dt><dd><DisciplinePicker node={node} /></dd></dl>;
+}
 
 /** What the core keeps running while the workspace is open: the 3D's visibility and storeys shown, the links' looks. */
 function CoreBackground() { return <><Visibility3D /><Storeys3DLooks /><LinksLook /><LinkedProjectsWatch /><LibraryImportHost /><ReferenceModelBand /><ImpactReviewHost /></>; }
@@ -589,6 +595,7 @@ const core: LapinModule = {
     { id: 'structural', label: 'Structural', classes: [...STRUCTURAL_CLASSES, ...STRUCTURAL_TYPES], component: StructuralSection },
     { id: 'autoJoin', label: 'Joins', classes: ['IfcWall', 'IfcBeam', 'IfcFooting'], shows: (n) => isPathElement(n.props), component: AutoJoinSection },
     { id: 'titleBlock', label: 'Title block', classes: ['LapinSheet'], component: SheetSection, fieldKeys: butDiscipline('LapinSheet') },
+    { id: 'scheduleDiscipline', label: 'Discipline', classes: ['LapinSchedule'], component: ScheduleDisciplineSection, fieldKeys: butDiscipline('LapinSchedule') },
     { id: 'storeyLevels', label: 'Levels', classes: ['IfcBuildingStorey'], component: StoreySection, replacesFields: () => true },
     { id: 'viewSettings', label: 'View settings', classes: ['LapinView'], component: ViewSettingsSection, fieldKeys: viewFields },
     { id: 'inset', label: 'Inset view', classes: ['LapinInset'], component: InsetSection, replacesFields: () => true },
