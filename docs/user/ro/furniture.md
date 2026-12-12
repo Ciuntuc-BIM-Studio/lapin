@@ -281,6 +281,8 @@ Mânerul din mijlocul piesei o mută; mânerul din fața ei o rotește, cu fața
 
 **Interior → Tipuri de mobilier** arată tipurile proiectului pe grupe (șezut, paturi, depozitare, mese, bucătărie), fiecare cu numărul de piese care îl folosesc. Alegi un fel și **New type** (tip nou), sau **Duplicate** (duplică) un tip ca să modifici o copie. Un tip are:
 
+Un clic pe titlul unei grupe o strânge, iar încă unul o desface, ca o listă lungă să arate doar grupa pe care o cauți; Lapin ține minte ce e strâns până închizi aplicația.
+
 - **numele**, **lățimea**, **adâncimea** și **înălțimea** (la canapea, a spătarului; la pat, a tăbliei; la bucătărie, a blatului);
 - parametrii felului lui:
   - canapelele și fotoliile: locuri, brațe, lățimea brațului, înălțimea șezutului, un șezlong în stânga sau în dreapta cu lungimea lui, picioare;
