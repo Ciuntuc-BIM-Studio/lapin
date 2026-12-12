@@ -111,7 +111,7 @@ export function syncRealistic(force = false): Promise<void> {
       const reset = sent.epoch === 0;
       const body = await payload(reset);
       if (!body) return;
-      let reply: { epoch?: number } | null = null;
+      let reply: { epoch?: number } | null;
       try { reply = await engine.call<{ epoch?: number }>('mesh.realistic', body, { timeoutMs: 120_000 }); } catch { forget(); return; }
       const epoch = typeof reply?.epoch === 'number' ? reply.epoch : 0;
       // Another project opened in the engine since the last send: what it held is gone, so everything goes again.

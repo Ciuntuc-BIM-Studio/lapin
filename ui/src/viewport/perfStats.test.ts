@@ -82,7 +82,12 @@ describe('buildPerfLog', () => {
   const at = new Date(2026, 11, 11, 9, 5);
 
   it('holds the hardware, the view, the model\'s counts and the frame statistics', () => {
-    const log = buildPerfLog({ appVersion: '0.1.3000', at, diagnostics, view: { sampler, context }, hardwareConcurrency: 32 }) as Record<string, any>;
+    const log = buildPerfLog({ appVersion: '0.1.3000', at, diagnostics, view: { sampler, context }, hardwareConcurrency: 32 }) as {
+      schema: string; app: string; graphics: { renderer: string }; hardware: { logicalCores: number | null };
+      view: { camera: string }; model: { elements: number };
+      frames: { sampled: number; continuous: number; frameMs: { p95: number }; gpuMs: null; gpuTimer: string };
+      renderer: { calls: number };
+    };
     expect(log.schema).toBe('lapin-perf-log/1');
     expect(log.app).toBe('0.1.3000');
     expect(log.graphics.renderer).toContain('4070');
@@ -97,7 +102,7 @@ describe('buildPerfLog', () => {
     expect(log.renderer.calls).toBe(900);
   });
   it('is still a log with no 3D view open', () => {
-    const log = buildPerfLog({ appVersion: '1', at, diagnostics, view: null }) as Record<string, any>;
+    const log = buildPerfLog({ appVersion: '1', at, diagnostics, view: null }) as { frames: null; graphics: { renderer: string } };
     expect(log.frames).toBeNull();
     expect(log.graphics.renderer).toBeTruthy();
   });

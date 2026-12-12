@@ -209,6 +209,9 @@ function PaneTabs({ i }: { i: number }) {
   const storeyId = useUi((s) => s.storeyId);
   const nodes = useSession((s) => s.nodes);
   const dragRef = useRef<{ dragged: () => boolean } | null>(null);
+  const readOnly = useRenameReadOnly();
+  // The tab whose view's name is being typed in place (double-click, or Rename in its menu).
+  const [renamingTab, setRenamingTab] = useState<string | null>(null);
   if (!pane) return null;
   const label = (t: ViewTab): string => {
     switch (t.view) {
@@ -222,9 +225,6 @@ function PaneTabs({ i }: { i: number }) {
       default: return (t.view !== 'schedule' ? moduleView(t.view)?.label : null) ?? ((t.scheduleId && nodes.get(t.scheduleId)?.name) || 'Schedule');
     }
   };
-  const readOnly = useRenameReadOnly();
-  // The tab whose view's name is being typed in place (double-click, or Rename in its menu).
-  const [renamingTab, setRenamingTab] = useState<string | null>(null);
   const renamable = (t: ViewTab) => canRenameViewId(viewIdOfTab(t, nodes), nodes, readOnly);
   const mine = tabKey({ ...pane, storeyId: pane.view === 'plan' ? storeyId : null });
   // A tab's own menu (decision 445): a window of its own, the other pane or a split, closing.
