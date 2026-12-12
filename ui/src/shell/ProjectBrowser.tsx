@@ -397,6 +397,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   return (
     <nav ref={navRef} className="panel browser" aria-label="Project browser">
       {/* The project's name is in the window's title (forum topic 257); the head is the tab row, with the sets' settings at its end. */}
+      {/* The tab row and the segments stay on top while the tree scrolls (in-app idea #292). */}
+      <div className="browser-pinned" data-testid="browser-pinned">
       <div className="panel-head browser-head">
         <div className="browser-tabs" role="tablist">
           <button type="button" role="tab" className={`browser-tab${tab === 'project' ? ' on' : ''}`} aria-selected={tab === 'project'} onClick={() => pickTab('project')}>Project</button>
@@ -405,7 +407,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
         </div>
         <button type="button" className="icon mini" title="Organize the browser (sets)" onClick={() => useUi.setState({ dialog: 'browserSets' })}><Settings2 size={14} /></button>
       </div>
-      {tab === 'project' && !levelsOnly && <SegmentBar value={segment} onPick={pickSegment} />}
+        {tab === 'project' && !levelsOnly && <SegmentBar value={segment} onPick={pickSegment} />}
+      </div>
       {tab === 'ifc' && <IfcTree />}
       {tab === 'catalog' && <Catalog />}
       {tab === 'project' && inSeg('levels') && <div className="tree-group" data-testid="browser-levels">

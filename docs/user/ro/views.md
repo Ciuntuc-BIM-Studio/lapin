@@ -10,7 +10,7 @@ Toate vederile sunt în navigatorul proiectului, puse sub disciplina lor: Arhite
 
 ![Navigatorul proiectului cu o secțiune și o fațadă](shots/browser.webp)
 
-Deasupra arborelui, tabul **Project** are un rând de șase butoane: **Toate | Model | Vederi | Planșe | Publică | Altele**. **Toate** e tot navigatorul și e ce vezi până alegi altceva. **Model** arată nivelurile și amplasamentul; **Vederi** planurile, secțiunile, fațadele, detaliile și vederile 3D ale fiecărui set; **Planșe** planșele și tabelele; **Altele** documentele. **Publică** are butoanele **Publish…** și **Issue…** (aceleași ca în Manage). Alegerea doar ascunde ce țin celelalte butoane: nu se mută nimic, iar Lapin ține ultimul buton folosit. Săgețile mută între butoane; ține mouse-ul pe unul ca să vezi ce conține.
+Deasupra arborelui, tabul **Project** are un rând de șase butoane: **Toate | Model | Vederi | Planșe | Publică | Altele**. **Toate** e tot navigatorul și e ce vezi până alegi altceva. **Model** arată nivelurile și amplasamentul; **Vederi** planurile, secțiunile, fațadele, detaliile și vederile 3D ale fiecărui set; **Planșe** planșele și tabelele; **Altele** documentele. **Publică** are butoanele **Publish…** și **Issue…** (aceleași ca în Manage). Alegerea doar ascunde ce țin celelalte butoane: nu se mută nimic, iar Lapin ține ultimul buton folosit. Săgețile mută între butoane; ține mouse-ul pe unul ca să vezi ce conține. Filele și acest rând rămân sus în browser cât timp o listă lungă derulează sub ele.
 
 ## Secțiuni
 

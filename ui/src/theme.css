@@ -247,6 +247,7 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .panel.rail { align-items: center; padding-top: 6px; gap: 10px; overflow: hidden; }
 .panel.rail .icon.mini { margin: 0; }
 .rail-label { writing-mode: vertical-rl; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+.browser-pinned { position: sticky; top: 0; z-index: 3; flex: none; background: var(--panel); }
 .browser-tabs { display: flex; gap: 2px; margin-top: 8px; border-bottom: 1px solid var(--rule); }
 /* The browser's head is its tab row (the project's name is in the window's title); the fold button sits at its end. */
 .panel-head.browser-head { flex-direction: row; align-items: flex-end; gap: 4px; padding: 6px 34px 0 10px; }
