@@ -151,7 +151,7 @@ public sealed partial class Session
     }
 
     static JsonArray Box((Vec3 Min, Vec3 Max) b) =>
-        [new JsonArray(R(b.Min.X), R(b.Min.Y), R(b.Min.Z)), new JsonArray(R(b.Max.X), R(b.Max.Y), R(b.Max.Z))];
+        new JsonArray(new JsonArray(R(b.Min.X), R(b.Min.Y), R(b.Min.Z)), new JsonArray(R(b.Max.X), R(b.Max.Y), R(b.Max.Z)));
 
     static double R(double v) => Math.Round(v, 6);
 
