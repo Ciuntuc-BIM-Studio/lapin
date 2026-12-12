@@ -11585,6 +11585,8 @@ export const EL: Record<string, string> = {
   'Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.': 'Να διαγραφούν τα αρχεία που η έκδοση {number} κρατά στο αρχείο του έργου; Η εγγραφή της, τα ονόματα των αρχείων και οι κατατεμαχισμοί (hashes) τους παραμένουν.',
   'Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.': 'Να ξεχαστεί η έκδοση {number} ({name}); Τα αρχεία που στάλθηκαν μένουν εκεί που πήγαν· όσα κρατούνται μόνο στο αρχείο του έργου φεύγουν μαζί της.',
   'Delete the filter {name}?': 'Να διαγραφεί το φίλτρο {name}?',
+  // Opening a project another Lapin on this computer has open (in-app report #282).
+  "{name} is already open in another Lapin window. Saving in both windows writes over the other window's changes. Open it here anyway?": "Το {name} είναι ήδη ανοιχτό σε άλλο παράθυρο του Lapin. Η αποθήκευση και στα δύο παράθυρα γράφει πάνω από τις αλλαγές του άλλου. Να ανοίξει και εδώ?",
   'Delete the remark “{title}”?': 'Να διαγραφεί η παρατήρηση «{title}»?',
   'The folder (full path):': 'Ο φάκελος (πλήρης διαδρομή):',
   'Delete the view style {name}? Its views take their discipline\'s style.': 'Να διαγραφεί το στυλ προβολής {name}; Οι προβολές του παίρνουν το στυλ της ειδικότητάς τους.',

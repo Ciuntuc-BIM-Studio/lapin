@@ -7115,6 +7115,8 @@ export const ZH: Record<string, string> = {
   "Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.": "要删除问题 {number} 保存在项目文件中的文件吗？其记录、文件名及哈希值会保留。",
   "Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.": "要忽略问题 {number}（{name}）吗？已发送的文件保留在原处；仅保存在项目文件中的文件将随之移除。",
   "Delete the filter {name}?": "要删除过滤器 {name} 吗？",
+  // Opening a project another Lapin on this computer has open (in-app report #282).
+  "{name} is already open in another Lapin window. Saving in both windows writes over the other window's changes. Open it here anyway?": "{name} 已在另一个 Lapin 窗口中打开。在两个窗口中保存会覆盖另一个窗口的更改。仍要在此打开吗？",
   "Delete the remark “{title}”?": "要删除备注“{title}”吗？",
   "The folder (full path):": "文件夹（完整路径）：",
   "Delete the view style {name}? Its views take their discipline's style.": "要删除视图样式 {name} 吗？其视图将采用所属专业的样式。",

@@ -13052,6 +13052,8 @@ export const LT: Record<string, string> = {
   "Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.": "Ištrinti failus, kuriuos išleidimas {number} laiko projekto faile? Jo įrašas, failų pavadinimai ir jų maišos reikšmės lieka.",
   "Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.": "Pamiršti išleidimą {number} ({name})? Išsiųsti failai lieka ten, kur nukeliavo; tik projekto faile laikomi pašalinami kartu su juo.",
   "Delete the filter {name}?": "Ištrinti filtrą {name}?",
+  // Opening a project another Lapin on this computer has open (in-app report #282).
+  "{name} is already open in another Lapin window. Saving in both windows writes over the other window's changes. Open it here anyway?": "{name} jau atidarytas kitame Lapin lange. Įrašant abiejuose languose, vienas perrašo kito pakeitimus. Vis tiek atidaryti čia?",
   "Delete the remark “{title}”?": "Ištrinti pastabą „{title}“?",
   "The folder (full path):": "Aplankas (visas kelias):",
   "Delete the view style {name}? Its views take their discipline's style.": "Ištrinti vaizdo stilių {name}? Jo vaizdai gaus savo disciplinos stilių.",

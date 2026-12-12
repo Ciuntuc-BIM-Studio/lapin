@@ -13049,6 +13049,8 @@ export const SV: Record<string, string> = {
   "Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.": "Ta bort filerna som ärende {number} har i projektfilen? Dess post, filnamnen och deras hashvärden finns kvar.",
   "Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.": "Glömma ärende {number} ({name})? De skickade filerna blir kvar där de hamnade; de som bara finns i projektfilen försvinner med det.",
   "Delete the filter {name}?": "Ta bort filtret {name}?",
+  // Opening a project another Lapin on this computer has open (in-app report #282).
+  "{name} is already open in another Lapin window. Saving in both windows writes over the other window's changes. Open it here anyway?": "{name} är redan öppen i ett annat Lapin-fönster. Sparar du i båda fönstren skriver det ena över det andras ändringar. Öppna här ändå?",
   "Delete the remark “{title}”?": "Ta bort anmärkningen “{title}”?",
   "The folder (full path):": "Mappen (fullständig sökväg):",
   "Delete the view style {name}? Its views take their discipline's style.": "Ta bort vystilen {name}? Dess vyer får sin disciplins stil.",

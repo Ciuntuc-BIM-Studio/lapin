@@ -7122,6 +7122,8 @@ export const PL: Record<string, string> = {
   "Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.": "Usunąć pliki zgłoszenia {number} przechowywane w pliku projektu? Jego wpis, nazwy plików i ich skróty pozostają.",
   "Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.": "Zapomnieć zgłoszenie {number} ({name})? Wysłane pliki pozostają tam, gdzie trafiły; te przechowywane tylko w pliku projektu znikają razem z nim.",
   "Delete the filter {name}?": "Usunąć filtr {name}?",
+  // Opening a project another Lapin on this computer has open (in-app report #282).
+  "{name} is already open in another Lapin window. Saving in both windows writes over the other window's changes. Open it here anyway?": "{name} jest już otwarty w innym oknie Lapin. Zapisywanie w obu oknach nadpisuje zmiany drugiego. Otworzyć mimo to tutaj?",
   "Delete the remark “{title}”?": "Usunąć uwagę “{title}”?",
   "The folder (full path):": "Folder (pełna ścieżka):",
   "Delete the view style {name}? Its views take their discipline's style.": "Usunąć styl widoku {name}? Jego widoki przyjmą styl swojej branży.",

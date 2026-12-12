@@ -13038,6 +13038,8 @@ export const UK: Record<string, string> = {
   "Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.": "Видалити файли, які зауваження {number} зберігає у файлі проєкту? Його запис, назви файлів та їхні хеші залишаться.",
   "Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.": "Забути зауваження {number} ({name})? Надіслані файли залишаться там, куди потрапили; файли, що зберігаються лише у файлі проєкту, зникнуть разом із ним.",
   "Delete the filter {name}?": "Видалити фільтр {name}?",
+  // Opening a project another Lapin on this computer has open (in-app report #282).
+  "{name} is already open in another Lapin window. Saving in both windows writes over the other window's changes. Open it here anyway?": "{name} уже відкрито в іншому вікні Lapin. Збереження в обох вікнах перезапише зміни іншого. Усе одно відкрити тут?",
   "Delete the remark “{title}”?": "Видалити примітку “{title}”?",
   "The folder (full path):": "Тека (повний шлях):",
   "Delete the view style {name}? Its views take their discipline's style.": "Видалити стиль виду {name}? Його види приймуть стиль своєї дисципліни.",

@@ -7176,6 +7176,8 @@ export const LO: Record<string, string> = {
   "Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.": "ລຶບໄຟລ໌ທີ່ບັນຫາ {number} ເກັບໄວ້ໃນໄຟລ໌ໂຄງການບໍ? ບັນທຶກ, ຊື່ໄຟລ໌ ແລະ ຄ່າແຮດຂອງມັນຍັງຄົງຢູ່.",
   "Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.": "ລືມບັນຫາ {number} ({name}) ບໍ? ໄຟລ໌ທີ່ສົ່ງໄປແລ້ວຍັງຢູ່ບ່ອນເດີມ; ໄຟລ໌ທີ່ເກັບໄວ້ໃນໄຟລ໌ໂຄງການເທົ່ານັ້ນຈະຫາຍໄປພ້ອມກັນ.",
   "Delete the filter {name}?": "ລຶບຕົວກັ່ນຕອງ {name} ບໍ?",
+  // Opening a project another Lapin on this computer has open (in-app report #282).
+  "{name} is already open in another Lapin window. Saving in both windows writes over the other window's changes. Open it here anyway?": "{name} ເປີດຢູ່ໃນໜ້າຕ່າງ Lapin ອື່ນແລ້ວ. ການບັນທຶກໃນທັງສອງໜ້າຕ່າງຈະຂຽນທັບການປ່ຽນແປງຂອງອີກໜ້າຕ່າງໜຶ່ງ. ເປີດຢູ່ນີ້ຕໍ່ບໍ?",
   "Delete the remark “{title}”?": "ລຶບໝາຍເຫດ “{title}” ບໍ?",
   "The folder (full path):": "ໂຟນເດີ (ເສັ້ນທາງເຕັມ):",
   "Delete the view style {name}? Its views take their discipline's style.": "ລຶບຮູບແບບມຸມມອງ {name} ບໍ? ມຸມມອງຂອງມັນຈະໃຊ້ຮູບແບບຂອງສາຂາຂອງມັນ.",

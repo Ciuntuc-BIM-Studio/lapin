@@ -13049,6 +13049,8 @@ export const TH: Record<string, string> = {
   "Delete the files issue {number} keeps in the project file? Its record, the file names and their hashes stay.": "ลบไฟล์ที่ประเด็น {number} เก็บไว้ในไฟล์โครงการหรือไม่ บันทึกของประเด็น ชื่อไฟล์ และค่าแฮชจะยังคงอยู่.",
   "Forget issue {number} ({name})? The files sent stay where they went; those kept only in the project file go with it.": "ลืมประเด็น {number} ({name}) หรือไม่ ไฟล์ที่ส่งไปแล้วจะอยู่ที่เดิม ส่วนไฟล์ที่เก็บไว้ในไฟล์โครงการเท่านั้นจะหายไปพร้อมกัน.",
   "Delete the filter {name}?": "ลบตัวกรอง {name} หรือไม่?",
+  // Opening a project another Lapin on this computer has open (in-app report #282).
+  "{name} is already open in another Lapin window. Saving in both windows writes over the other window's changes. Open it here anyway?": "{name} เปิดอยู่ในหน้าต่าง Lapin อื่นแล้ว การบันทึกในทั้งสองหน้าต่างจะเขียนทับการเปลี่ยนแปลงของอีกหน้าต่าง เปิดที่นี่ต่อหรือไม่?",
   "Delete the remark “{title}”?": "ลบข้อสังเกต “{title}” หรือไม่?",
   "The folder (full path):": "โฟลเดอร์ (พาธเต็ม):",
   "Delete the view style {name}? Its views take their discipline's style.": "ลบลักษณะมุมมอง {name} หรือไม่ มุมมองของมันจะใช้ลักษณะของสาขาวิชาแทน.",
