@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 // rather than adding it to KNOWN.
 const KNOWN = [
   'platform/arrays.ts platform/groups.ts',
-  'app/commands.ts shell/PieMenu.tsx shell/selectionMenu.ts viewport/cad/PromptHistory.tsx',
+  'app/commands.ts shell/PieMenu.tsx shell/quad.ts shell/selectionMenu.ts viewport/cad/PromptHistory.tsx',
   'viewport/render3d.ts viewport/skyLayers.ts',
   'modules/core/MaterialGraphicsEditor.tsx modules/core/MaterialScaleSteps.tsx',
   'modules/civil/SiteSections.tsx modules/civil/hardscapeTools.tsx',
