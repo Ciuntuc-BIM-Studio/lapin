@@ -22825,20 +22825,27 @@ export const scenes = [
       t.expect(Math.round((await side(a)).length * 1000) === 720, 'the left side runs along its longest side, 720 high');
       await t.ui({ view: '3d' });
       await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
-      const box = await page.evaluate(async (ids) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.boxOf?.(ids) ?? null, [a]);
-      t.expect(!!box, 'the carcass is drawn in 3D');
-      const mid = { x: (box.min.x + box.max.x) / 2, y: (box.min.y + box.max.y) / 2, z: (box.min.z + box.max.z) / 2 };
-      // From the south-west, the left side's outer face toward the camera.
-      await page.evaluate(async (target) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth: Math.PI / 4, pitch: -0.4, distance: 3.2 }, false), mid);
+      await t.wait(1500);
+      // From the south-west, the carcass placed at (1, 1): its left side's outer face toward the camera.
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 1, y: 1, z: 0.4 }, azimuth: Math.PI / 4, pitch: -0.35, distance: 3 }, false));
       await t.wait(900);
       await t.tool('studio.rotateGrain');
-      const on = await page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, { x: box.min.x, y: mid.y, z: mid.z });
-      await page.mouse.move(on.x - 30, on.y, { steps: 2 });
-      await page.mouse.move(on.x + 2, on.y, { steps: 6 });
-      await t.until(async () => ((await page.locator('.face-label').first().innerText().catch(() => '')) || '').includes('→'), 'the board under the cursor says what a click makes of its grain');
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const label = async () => (await page.locator('.face-label').first().innerText().catch(() => '')) || '';
+      // Along a line through the carcass at mid height, the cursor until it is over the left side.
+      let on = null;
+      for (let x = 0.3; x <= 1.7 && !on; x += 0.05) {
+        const s = await screen({ x, y: 0.9, z: 0.4 });
+        if (!s) continue;
+        await page.mouse.move(s.x, s.y, { steps: 2 });
+        await t.wait(250);
+        if ((await label()).includes('Left side')) on = s;
+      }
+      t.expect(on, 'the cursor finds the left side');
+      await t.until(async () => (await label()).includes('→'), 'the board under the cursor says what a click makes of its grain');
       await t.wait(500);
       await t.shot('rotate-grain-hover', { of: '[data-testid=view3d]', pad: 0 });
-      await page.mouse.click(on.x + 2, on.y);
+      await page.mouse.click(on.x, on.y);
       await t.until(async () => Math.round((await side(a)).length * 1000) === 560, 'a click turns the left side: 560 long now, across it');
       const right = (await query('studio.boards', { id: a })).find((x) => x.board === 'Right side');
       t.expect(Math.round(right.length * 1000) === 720, 'the right side keeps its grain');
