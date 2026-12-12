@@ -366,3 +366,6 @@ export function parsePack(text: string): { name: string; def: SymDef }[] | null 
 
 /** Which symbol the Symbols dialog opens on, and whether in the editor (Properties → Edit symbol). */
 export const symbolsDialog = { open: null as string | null, edit: false };
+
+/** What a double-click on a symbol does (in-app idea #291): the editor for one that is the user's; a built-in one is read only, so a copy is made in the project and opened. */
+export const symbolOpenAction = (origin: 'builtin' | 'project' | 'library'): 'edit' | 'copy-and-edit' => (origin === 'builtin' ? 'copy-and-edit' : 'edit');

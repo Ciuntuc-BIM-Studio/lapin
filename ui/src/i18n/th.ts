@@ -17710,6 +17710,9 @@ export const TH: Record<string, string> = {
   "Purlin position": "ตำแหน่งแป", "over": "ด้านบน", "Purlin spacing (along the slope)": "ระยะห่างแป (ตามความลาด)", "First purlin up from the eave": "แปตัวแรกนับจากชายคา",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "เชิงชายที่ชายคา", "Bargeboards at the verges": "ปั้นลมที่ขอบหน้าจั่ว", "Fascia and bargeboard thickness": "ความหนาเชิงชายและปั้นลม", "Fascia and bargeboard height": "ความสูงเชิงชายและปั้นลม", "Fascia and bargeboard material": "วัสดุเชิงชายและปั้นลม", "Soffit under the overhangs": "ฝ้าใต้ชายคา", "Soffit board thickness": "ความหนาฝ้าชายคา", "Soffit board material": "วัสดุฝ้าชายคา", "sloped": "ลาดเอียง",
+  "Edit a copy…": "แก้ไขสำเนา…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "สัญลักษณ์ของ Lapin เองเป็นแบบอ่านอย่างเดียว: การทำนี้จะสร้างสำเนาในโครงการและเปิดในตัวแก้ไขสัญลักษณ์",
+  "Open it in the symbol editor (double-click does the same)": "เปิดในตัวแก้ไขสัญลักษณ์ (ดับเบิลคลิกก็ได้ผลเหมือนกัน)",
 };
 
 /** Phrases with a number or a name in them. */

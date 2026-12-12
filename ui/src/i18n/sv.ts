@@ -17710,6 +17710,9 @@ export const SV: Record<string, string> = {
   "Purlin position": "Åsarnas läge", "over": "ovanpå", "Purlin spacing (along the slope)": "Åsavstånd (längs lutningen)", "First purlin up from the eave": "Första ås upp från takfoten",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Vattbräder vid takfoten", "Bargeboards at the verges": "Vindskivor vid gavlarna", "Fascia and bargeboard thickness": "Tjocklek på vattbräda och vindskiva", "Fascia and bargeboard height": "Höjd på vattbräda och vindskiva", "Fascia and bargeboard material": "Material för vattbräda och vindskiva", "Soffit under the overhangs": "Takfotsinklädnad under utsprången", "Soffit board thickness": "Takfotsinklädnadens tjocklek", "Soffit board material": "Takfotsinklädnadens material", "sloped": "lutande",
+  "Edit a copy…": "Redigera en kopia…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Lapins egna symboler är skrivskyddade: detta skapar en kopia i projektet och öppnar den i symbolredigeraren",
+  "Open it in the symbol editor (double-click does the same)": "Öppna den i symbolredigeraren (dubbelklick gör detsamma)",
 };
 
 /** Phrases with a number or a name in them. */

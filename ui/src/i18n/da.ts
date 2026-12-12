@@ -11528,6 +11528,9 @@ export const DA: Record<string, string> = {
   "Purlin position": "Åsernes placering", "over": "over", "Purlin spacing (along the slope)": "Afstand mellem åser (langs hældningen)", "First purlin up from the eave": "Første ås op fra tagfoden",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Sternbrædder ved tagfoden", "Bargeboards at the verges": "Vindskeder ved gavlene", "Fascia and bargeboard thickness": "Tykkelse af sternbræt og vindskede", "Fascia and bargeboard height": "Højde af sternbræt og vindskede", "Fascia and bargeboard material": "Materiale for sternbræt og vindskede", "Soffit under the overhangs": "Underbeklædning under udhængene", "Soffit board thickness": "Underbeklædningens tykkelse", "Soffit board material": "Underbeklædningens materiale", "sloped": "skrå",
+  "Edit a copy…": "Rediger en kopi…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Lapins egne symboler er skrivebeskyttede: Dette laver en kopi i projektet og åbner den i symbolredigeringen",
+  "Open it in the symbol editor (double-click does the same)": "Åbn det i symbolredigeringen (dobbeltklik gør det samme)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

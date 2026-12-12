@@ -11652,6 +11652,9 @@ export const PT_PT: Record<string, string> = {
   "Soffit board thickness": "Espessura do forro",
   "Soffit board material": "Material do forro",
   "sloped": "inclinado",
+  "Edit a copy…": "Editar uma cópia…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Os símbolos próprios do Lapin são só de leitura: isto cria uma cópia no projeto e abre-a no editor de símbolos",
+  "Open it in the symbol editor (double-click does the same)": "Abrir no editor de símbolos (o duplo clique faz o mesmo)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

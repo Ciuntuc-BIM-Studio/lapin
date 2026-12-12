@@ -147,3 +147,14 @@ describe('symbol editor camera & layers (forum #120)', () => {
     expect(def.items[0].layer).toBe('l1');
   });
 });
+
+import { symbolOpenAction } from './symbolModel';
+describe('what a double-click on a symbol does', () => {
+  it('opens the user\'s own symbols, the project\'s and this computer\'s, in the editor', () => {
+    expect(symbolOpenAction('project')).toBe('edit');
+    expect(symbolOpenAction('library')).toBe('edit');
+  });
+  it('makes a copy of a built-in one (read only) and opens that', () => {
+    expect(symbolOpenAction('builtin')).toBe('copy-and-edit');
+  });
+});

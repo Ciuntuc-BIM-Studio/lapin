@@ -17688,6 +17688,9 @@ export const RU: Record<string, string> = {
   "Purlin position": "Положение прогонов", "over": "сверху", "Purlin spacing (along the slope)": "Шаг прогонов (по скату)", "First purlin up from the eave": "Первый прогон от карниза",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Лобовые доски на карнизах", "Bargeboards at the verges": "Ветровые доски на фронтонах", "Fascia and bargeboard thickness": "Толщина лобовой и ветровой доски", "Fascia and bargeboard height": "Высота лобовой и ветровой доски", "Fascia and bargeboard material": "Материал лобовой и ветровой доски", "Soffit under the overhangs": "Подшивка свесов", "Soffit board thickness": "Толщина подшивки", "Soffit board material": "Материал подшивки", "sloped": "наклонная",
+  "Edit a copy…": "Изменить копию…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Собственные символы Lapin доступны только для чтения: будет создана копия в проекте и открыта в редакторе символов",
+  "Open it in the symbol editor (double-click does the same)": "Открыть в редакторе символов (двойной щелчок делает то же самое)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

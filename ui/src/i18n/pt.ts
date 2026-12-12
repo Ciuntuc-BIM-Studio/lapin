@@ -11531,6 +11531,9 @@ export const PT: Record<string, string> = {
   "Purlin position": "Posição das terças", "over": "por cima", "Purlin spacing (along the slope)": "Espaçamento das terças (ao longo da inclinação)", "First purlin up from the eave": "Primeira terça a partir do beiral",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Testeiras nos beirais", "Bargeboards at the verges": "Guarda-ventos nas empenas", "Fascia and bargeboard thickness": "Espessura da testeira e do guarda-vento", "Fascia and bargeboard height": "Altura da testeira e do guarda-vento", "Fascia and bargeboard material": "Material da testeira e do guarda-vento", "Soffit under the overhangs": "Forro sob os beirais", "Soffit board thickness": "Espessura do forro", "Soffit board material": "Material do forro", "sloped": "inclinado",
+  "Edit a copy…": "Editar uma cópia…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Os símbolos próprios do Lapin são somente leitura: isto cria uma cópia no projeto e a abre no editor de símbolos",
+  "Open it in the symbol editor (double-click does the same)": "Abrir no editor de símbolos (o clique duplo faz o mesmo)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -17678,6 +17678,9 @@ export const LT: Record<string, string> = {
   "Purlin position": "Ilginių padėtis", "over": "viršuje", "Purlin spacing (along the slope)": "Ilginių žingsnis (išilgai šlaito)", "First purlin up from the eave": "Pirmasis ilginis nuo karnizo",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Karnizo lentos", "Bargeboards at the verges": "Vėjalentės prie frontonų", "Fascia and bargeboard thickness": "Karnizo lentos ir vėjalentės storis", "Fascia and bargeboard height": "Karnizo lentos ir vėjalentės aukštis", "Fascia and bargeboard material": "Karnizo lentos ir vėjalentės medžiaga", "Soffit under the overhangs": "Pakalimas po iškyšomis", "Soffit board thickness": "Pakalimo storis", "Soffit board material": "Pakalimo medžiaga", "sloped": "nuožulnus",
+  "Edit a copy…": "Redaguoti kopiją…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Paties Lapin simboliai tik skaitomi: tai sukuria kopiją projekte ir atidaro ją simbolių redaktoriuje",
+  "Open it in the symbol editor (double-click does the same)": "Atidaryti simbolių redaktoriuje (dukart spustelėjus daroma tas pat)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

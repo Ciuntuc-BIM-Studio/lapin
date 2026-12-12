@@ -11533,6 +11533,9 @@ export const PL: Record<string, string> = {
   "Purlin position": "Położenie płatwi", "over": "nad", "Purlin spacing (along the slope)": "Rozstaw płatwi (wzdłuż spadku)", "First purlin up from the eave": "Pierwsza płatew od okapu",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Deski czołowe przy okapie", "Bargeboards at the verges": "Deski wiatrowe przy szczytach", "Fascia and bargeboard thickness": "Grubość deski czołowej i wiatrowej", "Fascia and bargeboard height": "Wysokość deski czołowej i wiatrowej", "Fascia and bargeboard material": "Materiał deski czołowej i wiatrowej", "Soffit under the overhangs": "Podbitka pod okapami", "Soffit board thickness": "Grubość podbitki", "Soffit board material": "Materiał podbitki", "sloped": "pochyła",
+  "Edit a copy…": "Edytuj kopię…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Własne symbole Lapin są tylko do odczytu: to tworzy kopię w projekcie i otwiera ją w edytorze symboli",
+  "Open it in the symbol editor (double-click does the same)": "Otwórz w edytorze symboli (dwukrotne kliknięcie robi to samo)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -11587,6 +11587,9 @@ export const LO: Record<string, string> = {
   "Purlin position": "ຕຳແໜ່ງຂອງຕົງ", "over": "ຢູ່ເທິງ", "Purlin spacing (along the slope)": "ໄລຍະຫ່າງຂອງຕົງ (ຕາມຄວາມຄ້ອຍ)", "First purlin up from the eave": "ຕົງທຳອິດຂຶ້ນຈາກຊາຍຄາ",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "ແຜ່ນປິດຂອບຊາຍຄາ", "Bargeboards at the verges": "ແຜ່ນປິດຂອບໜ້າຈົ່ວ", "Fascia and bargeboard thickness": "ຄວາມໜາຂອງແຜ່ນປິດຂອບ", "Fascia and bargeboard height": "ຄວາມສູງຂອງແຜ່ນປິດຂອບ", "Fascia and bargeboard material": "ວັດສະດຸຂອງແຜ່ນປິດຂອບ", "Soffit under the overhangs": "ຝ້າໃຕ້ຊາຍຄາ", "Soffit board thickness": "ຄວາມໜາຂອງຝ້າຊາຍຄາ", "Soffit board material": "ວັດສະດຸຂອງຝ້າຊາຍຄາ", "sloped": "ຄ້ອຍ",
+  "Edit a copy…": "ແກ້ໄຂສຳເນົາ…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "ສັນຍາລັກຂອງ Lapin ເອງອ່ານໄດ້ຢ່າງດຽວ: ນີ້ຈະສ້າງສຳເນົາໃນໂຄງການ ແລະ ເປີດໃນຕົວແກ້ໄຂສັນຍາລັກ",
+  "Open it in the symbol editor (double-click does the same)": "ເປີດໃນຕົວແກ້ໄຂສັນຍາລັກ (ກົດສອງຄັ້ງກໍເຮັດຄືກັນ)",
 };
 
 /** Phrases with a number or a name in them. */
