@@ -144,6 +144,9 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .start-flow > span:first-of-type { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
 .start-lang { display: inline-flex; align-items: center; gap: 6px; }
 .start-lang select { padding: 2px 4px; }
+.recent-row { display: flex; align-items: center; gap: 6px; }
+.recent-row .recent { flex: 1; min-width: 0; }
+.recent-head { display: flex; align-items: baseline; justify-content: space-between; }
 .recent-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .recent-name { font-weight: 700; font-size: 14px; }
 /* The templates to start from (decision 261): a picture, a name and a line each. */

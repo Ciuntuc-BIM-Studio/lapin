@@ -18,6 +18,9 @@ export const RU: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Наведите на панель: стрелка показывает ребро, ближайшее к курсору. Щёлкните, чтобы волокна шли вдоль него. Esc для выхода",
   "Pick a panel of a placed part.": "Выберите панель размещённой детали.",
   "Panel joint": "Соединение панелей",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Очистить список",
+  "Remove from the list": "Убрать из списка",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Комбинации слоёв",
   "None yet: set the layers below, then save them as a combination.": "Пока нет: настройте слои ниже и сохраните их как комбинацию.",

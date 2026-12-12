@@ -16,6 +16,9 @@ export const SV: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Håll över en panel: en pil visar kanten närmast markören. Klicka för att låta fibrerna löpa längs den. Esc för att avsluta",
   "Pick a panel of a placed part.": "Välj en panel i en placerad del.",
   "Panel joint": "Panelfog",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Rensa listan",
+  "Remove from the list": "Ta bort från listan",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Lagerkombinationer",
   "None yet: set the layers below, then save them as a combination.": "Inga än: ställ in lagren nedan och spara dem som en kombination.",

@@ -68,8 +68,8 @@ export function defaultSlots(defaults: readonly (string | null)[]): Slots {
   return Array.from({ length: Math.min(MAX_SLOTS, Math.max(SLOTS, defaults.length)) }, (_, i) => defaults[i] ?? null);
 }
 
-/** Tools the left rail lists by default after the quick tools, from slot 10 on so the first nine and their keys stay (decision 2480): the Python editor and the graphs. */
-export const TRAILING_DEFAULTS: readonly string[] = ['scripting.panel', 'graphs.panel'];
+/** Tools the left rail lists by default after the quick tools, from slot 10 on so the first nine and their keys stay (decision 2480): the Python editor and the graphs, then the annotation Text and the Table (forum topic 257: tables as one click; a rail the user saved keeps its tools, and Reset quick tools brings these back). */
+export const TRAILING_DEFAULTS: readonly string[] = ['scripting.panel', 'graphs.panel', 'drafting.text', 'drafting.table'];
 
 /** `defaults` with the trailing tools the edition has added, never inside the first nine slots (empty ones fill them) and never twice. */
 export function withTrailing(defaults: readonly string[], known: (id: string) => boolean): (string | null)[] {

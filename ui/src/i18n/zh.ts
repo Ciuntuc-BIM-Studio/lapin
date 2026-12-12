@@ -18,6 +18,9 @@ export const ZH: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "悬停在板件上：箭头显示离光标最近的边。点击使纹理沿该边方向。Esc 退出",
   "Pick a panel of a placed part.": "选择已放置零件的一块板件。",
   "Panel joint": "板件连接",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "清除列表",
+  "Remove from the list": "从列表中移除",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "图层组合",
   "None yet: set the layers below, then save them as a combination.": "暂无：先设置下面的图层，再保存为一个组合。",

@@ -16,6 +16,9 @@ export const RO: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Treci peste un panou: o săgeată arată muchia cea mai apropiată de cursor. Dă clic ca fibra să meargă de-a lungul ei. Esc pentru ieșire",
   "Pick a panel of a placed part.": "Alege un panou al unei piese așezate.",
   "Panel joint": "Îmbinarea panourilor",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Șterge lista",
+  "Remove from the list": "Scoate din listă",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Combinații de layere",
   "None yet: set the layers below, then save them as a combination.": "Niciuna încă: setează layerele de mai jos, apoi salvează-le ca o combinație.",

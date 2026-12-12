@@ -138,6 +138,16 @@ describe('the trailing defaults of the left rail (decision 2480)', () => {
     expect(withTrailing(['a'], () => false)).toEqual(['a']);
     expect(withTrailing(['a', 'graphs.panel'], all).filter((x) => x === 'graphs.panel')).toHaveLength(1);
   });
+  it('lists the annotation Text and the Table after Script and Graphs, only where the edition has them (forum topic 257)', () => {
+    expect(TRAILING_DEFAULTS.slice(2)).toEqual(['drafting.text', 'drafting.table']);
+    const slots = defaultSlots(withTrailing(['a'], all));
+    expect(slots.slice(9)).toEqual(['scripting.panel', 'graphs.panel', 'drafting.text', 'drafting.table']);
+    expect(withTrailing(['a'], (id) => id !== 'drafting.table').slice(9)).toEqual(['scripting.panel', 'graphs.panel', 'drafting.text']);
+  });
+  it('keeps a saved rail without them, and a user\'s own Text slot where it is', () => {
+    const saved = { architecture: ['a', null, null, null, null, null, null, null, null, 'drafting.text'] };
+    expect(slotsOf(saved, 'architecture', withTrailing(['a'], all), all)).toEqual(saved.architecture);
+  });
   it('never overwrites a rail the user saved', () => {
     const saved = { architecture: ['a', null, null, null, null, null, null, null, null] };
     expect(slotsOf(saved, 'architecture', withTrailing(['a', 'b'], all), all)).toEqual(saved.architecture);

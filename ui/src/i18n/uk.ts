@@ -18,6 +18,9 @@ export const UK: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Наведіть на панель: стрілка показує ребро, найближче до курсора. Клацніть, щоб волокна йшли вздовж нього. Esc для виходу",
   "Pick a panel of a placed part.": "Виберіть панель розміщеної деталі.",
   "Panel joint": "З’єднання панелей",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Очистити список",
+  "Remove from the list": "Прибрати зі списку",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Комбінації шарів",
   "None yet: set the layers below, then save them as a combination.": "Ще немає: налаштуйте шари нижче й збережіть їх як комбінацію.",

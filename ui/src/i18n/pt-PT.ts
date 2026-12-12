@@ -18,6 +18,9 @@ export const PT_PT: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Passe sobre um painel: uma seta mostra a aresta mais próxima do cursor. Clique para o veio seguir ao longo dela. Esc para sair",
   "Pick a panel of a placed part.": "Escolha um painel de uma peça colocada.",
   "Panel joint": "Junta de painéis",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Limpar a lista",
+  "Remove from the list": "Remover da lista",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Combinações de layers",
   "None yet: set the layers below, then save them as a combination.": "Nenhuma ainda: ajuste os layers abaixo e guarde-os como uma combinação.",

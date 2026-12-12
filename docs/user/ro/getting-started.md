@@ -10,7 +10,7 @@ Un Lapin care pornește arată sigla, versiunea și o linie care spune ce face (
 
 ## Ecranul de start
 
-Când pornește, Lapin arată ecranul de start. **Proiect nou** începe o clădire goală. **Deschide un proiect…** deschide un fișier `.lapin`. Proiectele deschise înainte sunt sub **Recente**, fiecare cu o poză mică a vederii 3D așa cum era când l-ai salvat (o pictogramă până când proiectul a fost salvat o dată de pe acest calculator).
+Când pornește, Lapin arată ecranul de start. **Proiect nou** începe o clădire goală. **Deschide un proiect…** deschide un fișier `.lapin`. Proiectele deschise înainte sunt sub **Recente**, fiecare cu o poză mică a vederii 3D așa cum era când l-ai salvat (o pictogramă până când proiectul a fost salvat o dată de pe acest calculator). Crucea de lângă un proiect îl scoate din listă (de pildă un fișier care nu mai există; fișierul în sine nu e atins), iar **Șterge lista** golește lista.
 
 Cu un proiect deschis, apasă **Înapoi la** *(numele lui)*, primul buton, sau <kbd>Esc</kbd>, ca să te întorci la el; **Proiect nou** e atunci un buton obișnuit. **Spațiu de lucru**, sub butoane, alege ce taburi ale panglicii arată fereastra (vezi [Interfața și scurtăturile](interface.md)). Limba se alege din lista de la baza ecranului, fiecare numită în limba ei; toată interfața se schimbă pe loc.
 

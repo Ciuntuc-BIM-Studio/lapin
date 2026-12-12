@@ -10,7 +10,7 @@ A starting Lapin shows its logo, its version and a line saying what it is doing 
 
 ## The start screen
 
-When Lapin opens, it shows the start screen. **New project** starts an empty building. **Open project…** opens a `.lapin` file. The projects you have opened before are listed under **Recent**, each with a small picture of its 3D view as it was when you saved it (an icon until the project has been saved once from this computer).
+When Lapin opens, it shows the start screen. **New project** starts an empty building. **Open project…** opens a `.lapin` file. The projects you have opened before are listed under **Recent**, each with a small picture of its 3D view as it was when you saved it (an icon until the project has been saved once from this computer). The cross beside a project takes it off the list (a file that no longer exists, say; the file itself is not touched), and **Clear list** empties the list.
 
 With a project open, press **Back to** *(its name)*, the first button, or <kbd>Esc</kbd>, to return to it; **New project** is then a plain button. **Workspace**, under the buttons, chooses which ribbon tabs the window shows (see [The interface and shortcuts](interface.md)). The language is chosen from the list at the foot of the screen, each named in itself; the whole interface changes at once.
 

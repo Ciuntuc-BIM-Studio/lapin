@@ -16,6 +16,9 @@ export const TH: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "วางเมาส์บนแผ่น: ลูกศรแสดงขอบที่ใกล้เคอร์เซอร์ที่สุด คลิกเพื่อให้ลายไม้วิ่งตามขอบนั้น Esc เพื่อออก",
   "Pick a panel of a placed part.": "เลือกแผ่นของชิ้นส่วนที่วางแล้ว.",
   "Panel joint": "รอยต่อแผ่น",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "ล้างรายการ",
+  "Remove from the list": "นำออกจากรายการ",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "ชุดเลเยอร์",
   "None yet: set the layers below, then save them as a combination.": "ยังไม่มี: ตั้งค่าเลเยอร์ด้านล่าง แล้วบันทึกเป็นชุด.",

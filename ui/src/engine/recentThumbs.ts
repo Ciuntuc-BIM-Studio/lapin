@@ -26,6 +26,16 @@ export function thumbOf(path: string): string | null {
   return read()[path] ?? null;
 }
 
+/** Forgets the picture of one path, or of every path (no argument). */
+export function forgetThumb(path?: string): void {
+  try {
+    if (path === undefined) { localStorage.removeItem(KEY); return; }
+    const all = read();
+    delete all[path];
+    localStorage.setItem(KEY, JSON.stringify(all));
+  } catch { /* no storage: nothing kept */ }
+}
+
 /** Keeps a picture for a path: it becomes the newest, and only the last MAX_THUMBS stay. */
 export function keepThumb(path: string, dataUrl: string): void {
   try {

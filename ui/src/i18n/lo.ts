@@ -18,6 +18,9 @@ export const LO: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "ວາງເມົາເທິງແຜ່ນ: ລູກສອນສະແດງຂອບທີ່ໃກ້ເຄີເຊີທີ່ສຸດ. ຄລິກເພື່ອໃຫ້ລາຍໄມ້ແລ່ນຕາມຂອບນັ້ນ. Esc ເພື່ອອອກ",
   "Pick a panel of a placed part.": "ເລືອກແຜ່ນຂອງຊິ້ນສ່ວນທີ່ວາງແລ້ວ.",
   "Panel joint": "ຮອຍຕໍ່ແຜ່ນ",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "ລ້າງລາຍການ",
+  "Remove from the list": "ເອົາອອກຈາກລາຍການ",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "ການປະສົມເລເຢີ",
   "None yet: set the layers below, then save them as a combination.": "ຍັງບໍ່ມີ: ຕັ້ງເລເຢີລຸ່ມນີ້, ແລ້ວບັນທຶກເປັນການປະສົມ.",

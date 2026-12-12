@@ -18,6 +18,9 @@ export const DE: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Fahren Sie über eine Platte: ein Pfeil zeigt die Kante, die dem Cursor am nächsten ist. Klicken Sie, damit die Maserung entlang dieser Kante läuft. Esc zum Beenden",
   "Pick a panel of a placed part.": "Wählen Sie eine Platte eines platzierten Bauteils.",
   "Panel joint": "Plattenverbindung",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Liste leeren",
+  "Remove from the list": "Aus der Liste entfernen",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Layerkombinationen",
   "None yet: set the layers below, then save them as a combination.": "Noch keine: Stellen Sie die Layer unten ein und speichern Sie sie als Kombination.",

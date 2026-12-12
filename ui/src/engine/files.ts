@@ -21,7 +21,7 @@ import { emptyPane, notify, notifyProblem, select, useUi } from '../app/store';
 import { usePrefs } from '../app/prefs';
 import { applyNewProjectStandard } from './newProjectStandard';
 import { fitAfterImport, poseKey, useCamera } from '../viewport/camera';
-import { rememberThumb } from './recentThumbs';
+import { forgetThumb, rememberThumb } from './recentThumbs';
 import { flushUserSettings } from '../app/userSettings';
 import { useCde } from './cdeServer';
 import { t } from '../i18n';
@@ -219,6 +219,18 @@ export function recentProjects(): string[] {
   // The engine in the browser opens what the user picks: there are no paths to go back to.
   if (engineInBrowser) return [];
   try { return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as string[]; } catch { return []; }
+}
+
+/** Takes one project off the recent list (forum topic 257: a file that no longer exists), with its small picture; the file itself is untouched. */
+export function forgetRecent(path: string): void {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentProjects().filter((p) => p !== path))); } catch { /* no storage: no list */ }
+  forgetThumb(path);
+}
+
+/** Empties the recent list and the pictures kept for it. */
+export function clearRecent(): void {
+  try { localStorage.removeItem(RECENT_KEY); } catch { /* no storage: no list */ }
+  forgetThumb();
 }
 
 function remember(path: string): void {

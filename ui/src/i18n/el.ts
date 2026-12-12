@@ -16,6 +16,9 @@ export const EL: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Πέρνα πάνω από ένα πάνελ: ένα βέλος δείχνει την ακμή πιο κοντά στον δρομέα. Κάνε κλικ για να τρέχουν τα νερά κατά μήκος της. Esc για έξοδο",
   "Pick a panel of a placed part.": "Διάλεξε ένα πάνελ τοποθετημένου τεμαχίου.",
   "Panel joint": "Σύνδεση πάνελ",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Εκκαθάριση λίστας",
+  "Remove from the list": "Αφαίρεση από τη λίστα",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Συνδυασμοί layers",
   "None yet: set the layers below, then save them as a combination.": "Κανένας ακόμη: ρυθμίστε τα layers παρακάτω και αποθηκεύστε τα ως συνδυασμό.",

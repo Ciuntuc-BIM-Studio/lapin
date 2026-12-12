@@ -18,6 +18,9 @@ export const FR: Record<string, string> = {
   "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Survolez un panneau : une flèche montre l’arête la plus proche du curseur. Cliquez pour que le fil suive cette arête. Échap pour quitter",
   "Pick a panel of a placed part.": "Choisissez un panneau d’une pièce placée.",
   "Panel joint": "Assemblage de panneaux",
+  // The start screen's Recent list can be cleared or trimmed (forum topic 257, decision 3201).
+  "Clear list": "Effacer la liste",
+  "Remove from the list": "Retirer de la liste",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Combinaisons de calques",
   "None yet: set the layers below, then save them as a combination.": "Aucune pour l’instant : réglez les calques ci-dessous, puis enregistrez-les comme combinaison.",
