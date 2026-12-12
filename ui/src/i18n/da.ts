@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "Gering med",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Begge paneler skåret på planet midt imellem dem, i enhver vinkel; sat på begge på én gang",
+  "Grain along": "Årer langs",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "Den kant af panelet, som årerne løber langs; dellisten måler længden langs den",
+  "Its grain setting": "Dens åreindstilling",
+  "Left edge": "Venstre kant",
+  "Right edge": "Højre kant",
+  "Back edge": "Bagkant",
+  "Bottom edge": "Underkant",
+  "Top edge": "Overkant",
+  "Panel grain": "Panelets årer",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Hold over et panel: en pil viser kanten nærmest markøren. Klik for at lade årerne løbe langs den. Esc for at afslutte",
+  "Pick a panel of a placed part.": "Vælg et panel i en placeret del.",
+  "Panel joint": "Panelsamling",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Lagkombinationer",
   "None yet: set the layers below, then save them as a combination.": "Ingen endnu: indstil lagene herunder, og gem dem som en kombination.",

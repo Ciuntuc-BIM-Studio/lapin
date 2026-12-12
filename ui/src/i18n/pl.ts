@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "Na ucios z",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Oba panele cięte na płaszczyźnie w połowie między nimi, pod dowolnym kątem; ustawiane na obu naraz",
+  "Grain along": "Usłojenie wzdłuż",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "Krawędź panelu, wzdłuż której biegnie usłojenie; lista części mierzy jego długość wzdłuż niej",
+  "Its grain setting": "Jego ustawienie usłojenia",
+  "Left edge": "Krawędź lewa",
+  "Right edge": "Krawędź prawa",
+  "Back edge": "Krawędź tylna",
+  "Bottom edge": "Krawędź dolna",
+  "Top edge": "Krawędź górna",
+  "Panel grain": "Usłojenie panelu",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Najedź na panel: strzałka pokazuje krawędź najbliższą kursora. Kliknij, aby usłojenie biegło wzdłuż niej. Esc, aby wyjść",
+  "Pick a panel of a placed part.": "Wybierz panel wstawionej części.",
+  "Panel joint": "Połączenie paneli",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Kombinacje warstw",
   "None yet: set the layers below, then save them as a combination.": "Brak: ustaw warstwy poniżej, a potem zapisz je jako kombinację.",

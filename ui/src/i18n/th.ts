@@ -1,6 +1,21 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "ต่อมุมเฉียงกับ",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "ทั้งสองแผ่นถูกตัดบนระนาบกึ่งกลางระหว่างกัน ที่มุมใดก็ได้; ตั้งพร้อมกันทั้งสองแผ่น",
+  "Grain along": "ลายไม้ตาม",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "ขอบของแผ่นที่ลายไม้วิ่งตาม; รายการชิ้นส่วนวัดความยาวตามขอบนั้น",
+  "Its grain setting": "การตั้งค่าลายไม้ของมัน",
+  "Left edge": "ขอบด้านซ้าย",
+  "Right edge": "ขอบด้านขวา",
+  "Back edge": "ขอบด้านหลัง",
+  "Bottom edge": "ขอบด้านล่าง",
+  "Top edge": "ขอบด้านบน",
+  "Panel grain": "ลายไม้ของแผ่น",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "วางเมาส์บนแผ่น: ลูกศรแสดงขอบที่ใกล้เคอร์เซอร์ที่สุด คลิกเพื่อให้ลายไม้วิ่งตามขอบนั้น Esc เพื่อออก",
+  "Pick a panel of a placed part.": "เลือกแผ่นของชิ้นส่วนที่วางแล้ว.",
+  "Panel joint": "รอยต่อแผ่น",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "ชุดเลเยอร์",
   "None yet: set the layers below, then save them as a combination.": "ยังไม่มี: ตั้งค่าเลเยอร์ด้านล่าง แล้วบันทึกเป็นชุด.",

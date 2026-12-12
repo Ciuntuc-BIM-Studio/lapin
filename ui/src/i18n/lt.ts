@@ -11,6 +11,21 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "Įstrižai su",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Abi plokštės nupjaunamos plokštuma per vidurį tarp jų, bet kokiu kampu; nustatoma abiem iš karto",
+  "Grain along": "Rievė išilgai",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "Plokštės kraštinė, išilgai kurios eina rievė; detalių sąrašas matuoja jos ilgį išilgai jos",
+  "Its grain setting": "Jos rievės nustatymas",
+  "Left edge": "Kairė kraštinė",
+  "Right edge": "Dešinė kraštinė",
+  "Back edge": "Galinė kraštinė",
+  "Bottom edge": "Apatinė kraštinė",
+  "Top edge": "Viršutinė kraštinė",
+  "Panel grain": "Plokštės rievė",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Užveskite ant plokštės: rodyklė rodo kraštinę, artimiausią žymekliui. Spustelėkite, kad rievė eitų išilgai jos. Esc išeiti",
+  "Pick a panel of a placed part.": "Pasirinkite įstatytos detalės plokštę.",
+  "Panel joint": "Plokščių jungtis",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Sluoksnių deriniai",
   "None yet: set the layers below, then save them as a combination.": "Kol kas nėra: nustatykite sluoksnius žemiau ir išsaugokite juos kaip derinį.",

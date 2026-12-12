@@ -1,6 +1,21 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "Pe gerung cu",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Ambele panouri tăiate pe planul de la jumătatea dintre ele, la orice unghi; setat deodată pe amândouă",
+  "Grain along": "Fibra de-a lungul",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "Muchia panoului de-a lungul căreia merge fibra; lista de piese îi măsoară lungimea de-a lungul ei",
+  "Its grain setting": "Setarea fibrei lui",
+  "Left edge": "Latura din stânga",
+  "Right edge": "Latura din dreapta",
+  "Back edge": "Latura din spate",
+  "Bottom edge": "Latura de jos",
+  "Top edge": "Latura de sus",
+  "Panel grain": "Fibra panoului",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Treci peste un panou: o săgeată arată muchia cea mai apropiată de cursor. Dă clic ca fibra să meargă de-a lungul ei. Esc pentru ieșire",
+  "Pick a panel of a placed part.": "Alege un panou al unei piese așezate.",
+  "Panel joint": "Îmbinarea panourilor",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Combinații de layere",
   "None yet: set the layers below, then save them as a combination.": "Niciuna încă: setează layerele de mai jos, apoi salvează-le ca o combinație.",

@@ -1,6 +1,21 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "Φαλτσογωνιά με",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Και τα δύο πάνελ κόβονται στο επίπεδο στη μέση ανάμεσά τους, σε οποιαδήποτε γωνία· ορίζεται και στα δύο μαζί",
+  "Grain along": "Νερά κατά μήκος",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "Η ακμή του πάνελ κατά μήκος της οποίας τρέχουν τα νερά· η λίστα τεμαχίων μετρά το μήκος του κατά μήκος της",
+  "Its grain setting": "Η ρύθμιση νερών του",
+  "Left edge": "Αριστερή πλευρά",
+  "Right edge": "Δεξιά πλευρά",
+  "Back edge": "Πίσω πλευρά",
+  "Bottom edge": "Κάτω πλευρά",
+  "Top edge": "Πάνω πλευρά",
+  "Panel grain": "Νερά του πάνελ",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Πέρνα πάνω από ένα πάνελ: ένα βέλος δείχνει την ακμή πιο κοντά στον δρομέα. Κάνε κλικ για να τρέχουν τα νερά κατά μήκος της. Esc για έξοδο",
+  "Pick a panel of a placed part.": "Διάλεξε ένα πάνελ τοποθετημένου τεμαχίου.",
+  "Panel joint": "Σύνδεση πάνελ",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Συνδυασμοί layers",
   "None yet: set the layers below, then save them as a combination.": "Κανένας ακόμη: ρυθμίστε τα layers παρακάτω και αποθηκεύστε τα ως συνδυασμό.",

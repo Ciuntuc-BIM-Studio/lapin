@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "Em meia-esquadria com",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Ambos os painéis cortados no plano a meio caminho entre eles, em qualquer ângulo; definido nos dois de uma vez",
+  "Grain along": "Veio ao longo do",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "A aresta do painel ao longo da qual corre o veio; a lista de peças mede o comprimento ao longo dela",
+  "Its grain setting": "A sua definição de veio",
+  "Left edge": "Lado esquerdo",
+  "Right edge": "Lado direito",
+  "Back edge": "Lado de trás",
+  "Bottom edge": "Lado de baixo",
+  "Top edge": "Lado de cima",
+  "Panel grain": "Veio do painel",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Passe sobre um painel: uma seta mostra a aresta mais próxima do cursor. Clique para o veio seguir ao longo dela. Esc para sair",
+  "Pick a panel of a placed part.": "Escolha um painel de uma peça colocada.",
+  "Panel joint": "Junta de painéis",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Combinações de layers",
   "None yet: set the layers below, then save them as a combination.": "Nenhuma ainda: ajuste os layers abaixo e guarde-os como uma combinação.",

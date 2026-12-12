@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "D’onglet avec",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Les deux panneaux coupés sur le plan à mi-chemin entre eux, à tout angle ; réglé à la fois sur les deux",
+  "Grain along": "Fil le long du",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "L’arête du panneau le long de laquelle court le fil ; la liste des pièces mesure sa longueur le long de celle-ci",
+  "Its grain setting": "Son réglage de fil",
+  "Left edge": "Côté gauche",
+  "Right edge": "Côté droit",
+  "Back edge": "Côté arrière",
+  "Bottom edge": "Côté bas",
+  "Top edge": "Côté haut",
+  "Panel grain": "Fil du panneau",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Survolez un panneau : une flèche montre l’arête la plus proche du curseur. Cliquez pour que le fil suive cette arête. Échap pour quitter",
+  "Pick a panel of a placed part.": "Choisissez un panneau d’une pièce placée.",
+  "Panel joint": "Assemblage de panneaux",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Combinaisons de calques",
   "None yet: set the layers below, then save them as a combination.": "Aucune pour l’instant : réglez les calques ci-dessous, puis enregistrez-les comme combinaison.",

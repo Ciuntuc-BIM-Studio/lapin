@@ -1,6 +1,21 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "Gering med",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Båda panelerna skärs i planet mitt emellan dem, i vilken vinkel som helst; sätts på båda samtidigt",
+  "Grain along": "Fibrer längs",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "Kanten på panelen som fibrerna löper längs; dellistan mäter längden längs den",
+  "Its grain setting": "Dess fiberinställning",
+  "Left edge": "Vänsterkant",
+  "Right edge": "Högerkant",
+  "Back edge": "Bakkant",
+  "Bottom edge": "Underkant",
+  "Top edge": "Överkant",
+  "Panel grain": "Panelens fiberriktning",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Håll över en panel: en pil visar kanten närmast markören. Klicka för att låta fibrerna löpa längs den. Esc för att avsluta",
+  "Pick a panel of a placed part.": "Välj en panel i en placerad del.",
+  "Panel joint": "Panelfog",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Lagerkombinationer",
   "None yet: set the layers below, then save them as a combination.": "Inga än: ställ in lagren nedan och spara dem som en kombination.",

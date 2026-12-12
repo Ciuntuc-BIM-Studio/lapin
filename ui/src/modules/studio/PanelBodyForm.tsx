@@ -11,7 +11,7 @@ import { execute, useSession } from '../../engine/session';
 import { lengthText, parseLength } from '../../engine/unitsStore';
 import { t as tr } from '../../i18n';
 import type { PartTree } from './partTreeModel';
-import { PANEL_ALIGNS, PANEL_SIDES, SIDE_LABEL, otherPanels, panelForm, panelUpdate, type PanelForm, type PanelInfo } from './panels';
+import { PANEL_ALIGNS, PANEL_SIDES, SIDE_LABEL, mitreRequest, otherPanels, panelForm, panelUpdate, type PanelForm, type PanelInfo } from './panels';
 
 export function EditPanelForm({ tree, body, name, onDone }: { tree: PartTree; body: PanelInfo; name: string; onDone: () => void }) {
   const was = useMemo(() => panelForm({ ...body, name: body.name ?? name }, lengthText), [body, name]);
@@ -24,6 +24,12 @@ export function EditPanelForm({ tree, body, name, onDone }: { tree: PartTree; bo
     if ('problem' in r) { notify(r.problem); return; }
     const done = await execute('studio.updatePartBody', r.args);
     if (done === null) { const e = useSession.getState().error; if (e) notify(e); return; }
+    onDone();
+  };
+  // A mitre is kept on both panels at once (decision 3187): a step of its own, the form closed so the browser shows it.
+  const mitre = async (other: string, on: boolean) => {
+    const done = await execute('studio.partPanelJoint', mitreRequest(tree.id, name, other, on));
+    if (done === null) { const e = useSession.getState().error; if (e) { notify(e); return; } }
     onDone();
   };
   const field = (label: string, key: 'thickness' | 'shift', placeholder: string, hint: string) => (
@@ -49,6 +55,14 @@ export function EditPanelForm({ tree, body, name, onDone }: { tree: PartTree; bo
               onChange={(e) => set({ limits: e.target.checked ? [...form.limits, p] : form.limits.filter((x) => x !== p) })} /><span data-no-i18n>{p}</span></label>
           ))}
         </fieldset>
+        <fieldset className="part-profiles" data-field="panel-mitres" title={tr('Both panels cut on the plane halfway between them, at any angle; set at once on both')}>
+          <legend className="muted small">Mitre with</legend>
+          {!panels.length && <p className="muted small">No other panel yet.</p>}
+          {panels.map((p) => (
+            <label key={p} className="row part-check"><input type="checkbox" checked={(body.mitres ?? []).includes(p)} data-panel-mitre={p}
+              onChange={(e) => void mitre(p, e.target.checked)} /><span data-no-i18n>{p}</span></label>
+          ))}
+        </fieldset>
         <fieldset className="part-profiles" data-field="panel-insets">
           <legend className="muted small">Edges set in</legend>
           {PANEL_SIDES.map((s) => (
@@ -58,6 +72,12 @@ export function EditPanelForm({ tree, body, name, onDone }: { tree: PartTree; bo
             </label>
           ))}
         </fieldset>
+        <label title={tr('The edge of the panel its grain runs along; the part list measures its length along it')}><span className="muted small">Grain along</span>
+          <select value={form.grainEdge} data-field="panel-grain-edge" aria-label={tr('Grain along')} onChange={(e) => set({ grainEdge: e.target.value })}>
+            <option value="">{tr('Its grain setting')}</option>
+            {PANEL_SIDES.map((s) => <option key={s} value={s}>{tr(`${SIDE_LABEL[s]} edge`)}</option>)}
+          </select>
+        </label>
         <label><span className="muted small">Material</span>
           <input value={form.material} list="part-materials" data-field="panel-material" aria-label={tr('Material')} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => set({ material: e.target.value })} />
         </label>

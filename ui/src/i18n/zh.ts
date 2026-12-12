@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "斜接于",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "两块板件都沿它们之间的中分面切割，任意角度；同时设置在两者上",
+  "Grain along": "纹理沿",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "纹理所沿的板件边；零件清单沿此边测量长度",
+  "Its grain setting": "其纹理设置",
+  "Left edge": "左边",
+  "Right edge": "右边",
+  "Back edge": "后边",
+  "Bottom edge": "下边",
+  "Top edge": "上边",
+  "Panel grain": "板件纹理",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "悬停在板件上：箭头显示离光标最近的边。点击使纹理沿该边方向。Esc 退出",
+  "Pick a panel of a placed part.": "选择已放置零件的一块板件。",
+  "Panel joint": "板件连接",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "图层组合",
   "None yet: set the layers below, then save them as a combination.": "暂无：先设置下面的图层，再保存为一个组合。",

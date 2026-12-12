@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "Auf Gehrung mit",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Beide Platten auf der Ebene halbwegs zwischen ihnen geschnitten, in jedem Winkel; auf beiden zugleich gesetzt",
+  "Grain along": "Maserung entlang",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "Die Kante der Platte, entlang der die Maserung läuft; die Teileliste misst ihre Länge entlang dieser Kante",
+  "Its grain setting": "Ihre Maserungseinstellung",
+  "Left edge": "Linke Kante",
+  "Right edge": "Rechte Kante",
+  "Back edge": "Hintere Kante",
+  "Bottom edge": "Untere Kante",
+  "Top edge": "Obere Kante",
+  "Panel grain": "Plattenmaserung",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Fahren Sie über eine Platte: ein Pfeil zeigt die Kante, die dem Cursor am nächsten ist. Klicken Sie, damit die Maserung entlang dieser Kante läuft. Esc zum Beenden",
+  "Pick a panel of a placed part.": "Wählen Sie eine Platte eines platzierten Bauteils.",
+  "Panel joint": "Plattenverbindung",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Layerkombinationen",
   "None yet: set the layers below, then save them as a combination.": "Noch keine: Stellen Sie die Layer unten ein und speichern Sie sie als Kombination.",

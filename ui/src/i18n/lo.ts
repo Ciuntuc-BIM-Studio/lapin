@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "ຕໍ່ມຸມສະຫຼຽງກັບ",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "ທັງສອງແຜ່ນຖືກຕັດເທິງລະນາບກາງລະຫວ່າງກັນ ທີ່ມຸມໃດກໍໄດ້; ຕັ້ງພ້ອມກັນທັງສອງ",
+  "Grain along": "ລາຍໄມ້ຕາມ",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "ຂອບຂອງແຜ່ນທີ່ລາຍໄມ້ແລ່ນຕາມ; ລາຍການຊິ້ນສ່ວນວັດຄວາມຍາວຕາມຂອບນັ້ນ",
+  "Its grain setting": "ການຕັ້ງຄ່າລາຍໄມ້ຂອງມັນ",
+  "Left edge": "ຂອບດ້ານຊ້າຍ",
+  "Right edge": "ຂອບດ້ານຂວາ",
+  "Back edge": "ຂອບດ້ານຫຼັງ",
+  "Bottom edge": "ຂອບດ້ານລຸ່ມ",
+  "Top edge": "ຂອບດ້ານເທິງ",
+  "Panel grain": "ລາຍໄມ້ຂອງແຜ່ນ",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "ວາງເມົາເທິງແຜ່ນ: ລູກສອນສະແດງຂອບທີ່ໃກ້ເຄີເຊີທີ່ສຸດ. ຄລິກເພື່ອໃຫ້ລາຍໄມ້ແລ່ນຕາມຂອບນັ້ນ. Esc ເພື່ອອອກ",
+  "Pick a panel of a placed part.": "ເລືອກແຜ່ນຂອງຊິ້ນສ່ວນທີ່ວາງແລ້ວ.",
+  "Panel joint": "ຮອຍຕໍ່ແຜ່ນ",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "ການປະສົມເລເຢີ",
   "None yet: set the layers below, then save them as a combination.": "ຍັງບໍ່ມີ: ຕັ້ງເລເຢີລຸ່ມນີ້, ແລ້ວບັນທຶກເປັນການປະສົມ.",

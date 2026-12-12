@@ -5,13 +5,13 @@
  * dashed panel) or the shift in from the face (the others, the plane previewed moving in) is dragged or typed, and the panel made.
  */
 
-import { Columns2, Rows2, Square, SquareDashed } from 'lucide-react';
+import { Columns2, MoveRight, Rows2, Square, SquareDashed } from 'lucide-react';
 import { notify } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { ToolDef, ToolInput } from '../../platform/module';
 import { beginAxisDrag, middleOf } from '../../viewport/axisDrag';
 import { editedPlacedPart } from './partStepCalls';
-import { PANEL_FACING, PANEL_THICKNESS, PANEL_TOOLS, faceProblem, inward, outlineOf, panelArgs, type DrivingFace, type PanelTool } from './panels';
+import { PANEL_FACING, PANEL_THICKNESS, PANEL_TOOLS, faceProblem, grainEdgeRequest, inward, outlineOf, panelArgs, type DrivingFace, type PanelTool } from './panels';
 
 const ICONS: Record<PanelTool, ToolDef['icon']> = { face: SquareDashed, vertical: Columns2, horizontal: Rows2, frontal: Square };
 
@@ -44,9 +44,28 @@ async function pick(tool: PanelTool, input: ToolInput): Promise<void> {
   });
 }
 
-/** The four panel tools: each picks a face of the driving body (through its ghost) in 3D. */
-export const panelTools: ToolDef[] = PANEL_TOOLS.map((t) => ({
+/**
+ * Panel grain (decision 3188, stage S3): over a placed part's panel in 3D an arrow runs along the edge nearest the cursor
+ * (`studio.panelGrainAt`); a click makes that edge lead the panel's grain in its part (`grainEdge`, one undo step), so the
+ * texture and the part list follow it whatever the part's size.
+ */
+export const panelGrainTool: ToolDef = {
+  id: 'studio.panelGrain', label: 'Panel grain', icon: MoveRight,
+  tooltip: 'Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave',
+  gesture: { kind: 'face', types: ['*'], query: 'studio.panelGrainAt' },
+  complete: async ({ entity, face }: ToolInput) => {
+    if (!entity || !face?.normal) { notify('Pick a panel of a placed part.'); return; }
+    const hit = await query<{ body: string; side: string } | null>('studio.panelGrainAt', { id: entity.id, point: face.point, normal: face.normal });
+    if (!hit) { notify('Pick a panel of a placed part.'); return; }
+    await execute('studio.updatePartBody', grainEdgeRequest(entity.id, hit));
+    const e = useSession.getState().error;
+    if (e) notify(e);
+  },
+};
+
+/** The four panel tools: each picks a face of the driving body (through its ghost) in 3D; then Panel grain. */
+export const panelTools: ToolDef[] = [...PANEL_TOOLS.map((t): ToolDef => ({
   id: t.id, label: t.label, icon: ICONS[t.tool], tooltip: t.hint,
   gesture: { kind: 'face', types: ['*'], ray: true },
   complete: (input: ToolInput) => pick(t.tool, input),
-}));
+})), panelGrainTool];

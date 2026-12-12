@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "A 45° con",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Entrambi i pannelli tagliati sul piano a metà tra loro, a qualsiasi angolo; impostato su entrambi insieme",
+  "Grain along": "Venatura lungo",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "Lo spigolo del pannello lungo cui corre la venatura; la distinta delle parti ne misura la lunghezza lungo di esso",
+  "Its grain setting": "La sua impostazione di venatura",
+  "Left edge": "Lato sinistro",
+  "Right edge": "Lato destro",
+  "Back edge": "Lato posteriore",
+  "Bottom edge": "Lato inferiore",
+  "Top edge": "Lato superiore",
+  "Panel grain": "Venatura del pannello",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Passa su un pannello: una freccia mostra lo spigolo più vicino al cursore. Fai clic perché la venatura corra lungo di esso. Esc per uscire",
+  "Pick a panel of a placed part.": "Scegli un pannello di una parte posizionata.",
+  "Panel joint": "Giunto tra pannelli",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Combinazioni di layer",
   "None yet: set the layers below, then save them as a combination.": "Nessuna per ora: imposta i layer qui sotto, poi salvali come combinazione.",

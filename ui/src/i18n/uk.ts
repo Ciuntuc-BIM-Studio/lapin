@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Panel joints and grain (decisions 3187, 3188, forum topic 491).
+  "Mitre with": "На вус з",
+  "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Обидві панелі ріжуться по площині посередині між ними, під будь-яким кутом; задається одразу на обох",
+  "Grain along": "Волокна вздовж",
+  "The edge of the panel its grain runs along; the part list measures its length along it": "Ребро панелі, вздовж якого йдуть волокна; список деталей вимірює її довжину вздовж нього",
+  "Its grain setting": "Її налаштування волокон",
+  "Left edge": "Ліва сторона",
+  "Right edge": "Права сторона",
+  "Back edge": "Задня сторона",
+  "Bottom edge": "Нижня сторона",
+  "Top edge": "Верхня сторона",
+  "Panel grain": "Волокна панелі",
+  "Hover a panel: an arrow shows the edge nearest the cursor. Click to run the grain along it. Esc to leave": "Наведіть на панель: стрілка показує ребро, найближче до курсора. Клацніть, щоб волокна йшли вздовж нього. Esc для виходу",
+  "Pick a panel of a placed part.": "Виберіть панель розміщеної деталі.",
+  "Panel joint": "З’єднання панелей",
   // Layer combinations, the Marquee and two-point perspective (forum topic 488, decisions 3130–3132).
   "Layer combinations": "Комбінації шарів",
   "None yet: set the layers below, then save them as a combination.": "Ще немає: налаштуйте шари нижче й збережіть їх як комбінацію.",
