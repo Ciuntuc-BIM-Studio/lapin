@@ -37,7 +37,11 @@ public static class PartPanels
     public static readonly string[] Aligns = ["inside", "outside", "centre"];
     public static readonly string[] Sides = ["left", "right", "front", "back", "bottom", "top"];
     /// <summary>A panel's own fields (its thickness is among the body numbers).</summary>
-    public static readonly string[] Keys = ["face", "from", "align", "shift", "limits", "insets"];
+    public static readonly string[] Keys = ["face", "from", "align", "shift", "limits", "insets", MitresKey, GrainEdgeKey];
+    /// <summary>The panels a panel meets in a mitre (decision 3187): both cut on the plane through the lines their outer and their inner planes meet on.</summary>
+    public const string MitresKey = "mitres";
+    /// <summary>The edge of a panel that leads its grain (decision 3188), by the side it faces in the part's frame (as an inset is): left … top.</summary>
+    public const string GrainEdgeKey = "grainEdge";
 
     public static bool Is(JsonObject b) => (string?)b["op"] == Op;
     public static bool IsDriving(JsonObject b) => (string?)b["mode"] == Driving;
@@ -184,6 +188,14 @@ public static class PartPanels
     /// <summary>The panel's outline on its plane: the section, clipped by its limits, its edges moved in by their insets; and the plane's normal.</summary>
     internal static (List<Vec3> Outline, Face Face) Outline(JsonObject def, JsonObject b, IReadOnlyDictionary<string, double> values, string name)
     {
+        var (loop, f, _) = Cut(def, b, values, name);
+        return (loop, f);
+    }
+
+    /// <summary><see cref="Outline"/> with the planes its limits cut it on (a butt joint's end lies on one through the panel's whole thickness).</summary>
+    static (List<Vec3> Outline, Face Face, List<PanelSlab.Plane> Cuts) Cut(JsonObject def, JsonObject b, IReadOnlyDictionary<string, double> values, string name)
+    {
+        var cuts = new List<PanelSlab.Plane>();
         var f = FaceOf(def, b, values, name);
         var shift = Number(b, "shift", 0, values, name);
         var loop = Section(def, b, values, name, f, shift);
@@ -196,6 +208,7 @@ public static class PartPanels
                 var lf = FacesOf(PrismOf(def, DrivingOf(def, (string?)b["from"], name).Body, values, f.Body)).FirstOrDefault(x => x.Key == limit["face:".Length..]);
                 if (lf == null) continue;
                 loop = Polygon2.ClipHalf(loop, q => -Vec3.Dot(q - lf.Outline[0], lf.Normal), 1e-9);
+                cuts.Add(new PanelSlab.Plane(lf.Outline[0], lf.Normal));
                 continue;
             }
             var other = Named(def).FirstOrDefault(x => string.Equals(x.Name, limit, StringComparison.OrdinalIgnoreCase) && Is(x.Body));
@@ -206,8 +219,8 @@ public static class PartPanels
             // A panel parallel to it is no limit; one it crosses neither (nothing to stop at).
             if (Math.Abs(Vec3.Dot(n, f.Normal)) > 0.99) continue;
             var dc = Vec3.Dot(centre - at, n);
-            if (dc >= t1 - 1e-9) loop = Polygon2.ClipHalf(loop, q => Vec3.Dot(q - at, n) - t1, 1e-9);
-            else if (dc <= t0 + 1e-9) loop = Polygon2.ClipHalf(loop, q => t0 - Vec3.Dot(q - at, n), 1e-9);
+            if (dc >= t1 - 1e-9) { loop = Polygon2.ClipHalf(loop, q => Vec3.Dot(q - at, n) - t1, 1e-9); cuts.Add(new PanelSlab.Plane(at + n * t1, n)); }
+            else if (dc <= t0 + 1e-9) { loop = Polygon2.ClipHalf(loop, q => t0 - Vec3.Dot(q - at, n), 1e-9); cuts.Add(new PanelSlab.Plane(at + n * t0, n)); }
         }
         if (loop.Count < 3) throw new CommandException($"{name}: nothing is left of it between the panels it stops at.");
         if (b["insets"] is JsonObject insets && insets.Count > 0)
@@ -230,7 +243,7 @@ public static class PartPanels
             if (Math.Abs(Polygon2.SignedArea(moved)) < 1e-9 || Polygon2.SignedArea(moved) < 0) throw new CommandException($"{name}: its insets leave nothing of it.");
             loop = [.. moved.Select(q => origin + u * q.X + v * q.Y)];
         }
-        return (loop, f);
+        return (loop, f, cuts);
     }
 
     /// <summary>A direction snapped to the nearest of the six the sides are named by.</summary>
@@ -243,7 +256,7 @@ public static class PartPanels
     /// <summary>A panel's body: its outline given its thickness as its alignment says, with its corners for the steps' anchors.</summary>
     internal static List<PartBodies.Item> Pieces(JsonObject def, JsonObject b, IReadOnlyDictionary<string, double> values, string name, List<PartAnchors.Corner> corners)
     {
-        var (loop, f) = Outline(def, b, values, name);
+        var (loop, f, cuts) = Cut(def, b, values, name);
         var t = Number(b, "thickness", DefaultThickness, values, name);
         if (t <= 1e-9) throw new CommandException($"{name}: a panel's thickness is more than nothing.");
         var (start, dir) = (string?)b["align"] switch
@@ -253,6 +266,24 @@ public static class PartPanels
             _ => (Vec3.Zero, -f.Normal * t),
         };
         var ring = loop.Select(q => q + start).ToList();
+        // Its sides where it meets other panels at an angle (decision 3187): each a plane of its own, else square to its face as before.
+        if (JointSides(def, b, values, name, loop, f, cuts) is { } sides)
+        {
+            var (_, _, t0, t1) = Slab(def, b, values, name);
+            var n = f.Normal.Normalized();
+            var ccw = Vec3.Dot(VecMath.NewellNormal(loop), n) > 0;
+            var (outer, planes) = ccw ? (loop, sides) : (Enumerable.Reverse(loop).ToList(), ReversedSides(sides));
+            var (solid2, why, low, high) = PanelSlab.Make(outer, [], n, t0, t1, planes);
+            if (solid2 == null) throw new CommandException($"{name}: {why}");
+            // As the square panel has them: the corners on its plane first (its face's side as it stands), then the far ones.
+            var (near, far) = (string?)b["align"] == "outside" ? (low, high) : (high, low);
+            for (var k = 0; k < near.Count; k++)
+            {
+                corners.Add(new(name, 0, 0, k, near.Count, 0, near[k]));
+                corners.Add(new(name, 0, 0, k, near.Count, 1, far[k]));
+            }
+            return [new(name, (string?)b["material"], solid2, null)];
+        }
         var solid = Prism.Extrude(ring, null, dir, "part") ?? throw new CommandException($"{name} could not be made.");
         for (var k = 0; k < ring.Count; k++)
         {
@@ -260,6 +291,88 @@ public static class PartPanels
             corners.Add(new(name, 0, 0, k, ring.Count, 1, ring[k] + dir));
         }
         return [new(name, (string?)b["material"], solid, null)];
+    }
+
+    /// <summary>The side planes of a loop turned the other way: side i of the reversed loop is side n − 2 − i of the loop (mod n).</summary>
+    static PanelSlab.Plane?[] ReversedSides(PanelSlab.Plane?[] sides)
+    {
+        var n = sides.Length;
+        var o = new PanelSlab.Plane?[n];
+        for (var i = 0; i < n; i++) o[i] = sides[((n - 2 - i) % n + n) % n];
+        return o;
+    }
+
+    /// <summary>The panels of a definition that name <paramref name="name"/> in a list of theirs (limits, mitres).</summary>
+    static IEnumerable<(string Name, JsonObject Body)> Naming(JsonObject def, string key, string name) =>
+        Named(def).Where(x => Is(x.Body) && (x.Body[key] as JsonArray ?? []).Any(y => string.Equals((string?)y, name, StringComparison.OrdinalIgnoreCase)));
+
+    static bool Off(JsonObject b, IReadOnlyDictionary<string, double> values, string name) =>
+        b["when"] is { } w && Parts.Eval(w, values, $"{name}'s condition") == 0;
+
+    /// <summary>
+    /// A panel's sides where it meets others at an angle, or null when every side stays square to its face (what every panel had
+    /// before, so nothing already drawn changes):
+    /// <list type="bullet">
+    /// <item>an edge its limits cut it on: the end lies on that plane through the panel's whole thickness (a butt joint at any angle);</item>
+    /// <item>an edge on the face of a panel that butts into it (this one runs past): it reaches that panel's outer plane at a convex
+    /// corner (each face behind the other's plane), its inner one at a concave corner, so the corner is closed at any angle and alignment;</item>
+    /// <item>an edge on the face of a panel it meets in a mitre: the plane through the lines their outer planes and their inner planes meet on.</item>
+    /// </list>
+    /// </summary>
+    static PanelSlab.Plane?[]? JointSides(JsonObject def, JsonObject b, IReadOnlyDictionary<string, double> values, string name, List<Vec3> loop, Face f, List<PanelSlab.Plane> cuts)
+    {
+        var count = loop.Count;
+        var sides = new PanelSlab.Plane?[count];
+        var any = false;
+        var n = f.Normal.Normalized();
+        var centre = loop.Aggregate(Vec3.Zero, (x, q) => x + q) * (1.0 / count);
+        bool On(PanelSlab.Plane p, int i) => Math.Abs(p.Distance(loop[i])) < 1e-7 && Math.Abs(p.Distance(loop[(i + 1) % count])) < 1e-7;
+        bool Square(PanelSlab.Plane p) => Math.Abs(Vec3.Dot(p.N, n)) < 1e-9;
+        // A butt joint's end, at an angle.
+        foreach (var c in cuts)
+            for (var i = 0; i < count; i++)
+                if (sides[i] == null && On(c, i) && !Square(c)) { sides[i] = c; any = true; }
+        var (_, _, myT0, myT1) = Slab(def, b, values, name);
+        var myAt = loop[0];
+        // Where another panel's face plane holds an edge of this one: how that panel's slab and this one's meet there.
+        void Meet(string otherName, JsonObject other, bool mitre)
+        {
+            if (other == b || Off(other, values, otherName)) return;
+            var (at, on, t0, t1) = Slab(def, other, values, otherName);
+            on = on.Normalized();
+            if (Math.Abs(Vec3.Dot(on, n)) > 0.9995) return;
+            var face = new PanelSlab.Plane(at, on);
+            for (var i = 0; i < count; i++)
+            {
+                if (sides[i] != null || !On(face, i)) continue;
+                var (a0, a1) = (loop[i], loop[(i + 1) % count]);
+                PanelSlab.Plane? plane;
+                if (mitre)
+                {
+                    var d = (a1 - a0).Normalized();
+                    var across = new PanelSlab.Plane((a0 + a1) * 0.5, d);
+                    var top = PanelSlab.Meet(new(myAt + n * myT1, n), new(at + on * t1, on), across);
+                    var low = PanelSlab.Meet(new(myAt + n * myT0, n), new(at + on * t0, on), across);
+                    var nn = top is { } p && low is { } q ? Vec3.Cross(d, q - p) : Vec3.Zero;
+                    plane = nn.Length < 1e-12 ? null : new PanelSlab.Plane(top!.Value, nn.Normalized());
+                }
+                else
+                {
+                    var convex = Vec3.Dot(on, centre - a0) < 0;
+                    plane = new PanelSlab.Plane(at + on * (convex ? t1 : t0), on);
+                    // Square to its face already (an inside panel at a square convex corner): nothing changes there.
+                    if (Square(plane) && Math.Abs(plane.Distance(a0)) < 1e-9) continue;
+                }
+                if (plane == null) continue;
+                sides[i] = plane;
+                any = true;
+            }
+        }
+        var mitres = (b[MitresKey] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().ToList();
+        foreach (var m in mitres)
+            if (Named(def).FirstOrDefault(x => string.Equals(x.Name, m, StringComparison.OrdinalIgnoreCase) && Is(x.Body)) is { Body: not null } o) Meet(o.Name, o.Body, mitre: true);
+        foreach (var (on2, ob) in Naming(def, "limits", name)) Meet(on2, ob, mitre: false);
+        return any ? sides : null;
     }
 
     // ------------------------------------------------------------ checks and fields
@@ -273,6 +386,10 @@ public static class PartPanels
         foreach (var k in new[] { "thickness", "shift" }) if (b[k] != null) Parts.Eval(b[k], defaults, $"{name}'s {k}");
         if (b["limits"] is { } lim && (lim is not JsonArray la || la.Any(x => x is not JsonValue xv || !xv.TryGetValue<string>(out _))))
             throw new CommandException($"{name}: its limits are the names of the panels it stops at.");
+        if (b[MitresKey] is { } mit && (mit is not JsonArray ma || ma.Any(x => x is not JsonValue xv || !xv.TryGetValue<string>(out _))))
+            throw new CommandException($"{name}: its mitres are the names of the panels it meets in a mitre.");
+        if (b[GrainEdgeKey] is { } ge && (ge is not JsonValue gv || !gv.TryGetValue<string>(out var gs) || !Sides.Contains(gs)))
+            throw new CommandException($"{name}: the edge that leads its grain is one of {string.Join(", ", Sides)}.");
         if (b["insets"] is { } ins)
         {
             if (ins is not JsonObject io) throw new CommandException($"{name}: its insets are {{left, right, front, back, bottom, top}}.");
@@ -287,7 +404,7 @@ public static class PartPanels
     /// <summary>A panel's fields as a command gives them (a null clears).</summary>
     internal static void Fields(JsonObject body, JsonObject a, IReadOnlyDictionary<string, double> defaults, string name)
     {
-        foreach (var key in new[] { "face", "from", "align", "limits", "insets" })
+        foreach (var key in new[] { "face", "from", "align", "limits", "insets", MitresKey, GrainEdgeKey })
             if (a.ContainsKey(key))
             {
                 if (a[key] is { } v && !(v is JsonValue s && s.TryGetValue<string>(out var t) && t.Trim().Length == 0)) body[key] = v.DeepClone(); else body.Remove(key);
@@ -309,8 +426,9 @@ public static class PartPanels
         foreach (var (_, b) in Named(def).Where(x => Is(x.Body)))
         {
             if (string.Equals((string?)b["from"], from, StringComparison.OrdinalIgnoreCase)) b["from"] = to;
-            if (b["limits"] is JsonArray l)
-                for (var i = 0; i < l.Count; i++) if (string.Equals((string?)l[i], from, StringComparison.OrdinalIgnoreCase)) l[i] = to;
+            foreach (var key in new[] { "limits", MitresKey })
+                if (b[key] is JsonArray l)
+                    for (var i = 0; i < l.Count; i++) if (string.Equals((string?)l[i], from, StringComparison.OrdinalIgnoreCase)) l[i] = to;
         }
     }
 
@@ -318,11 +436,12 @@ public static class PartPanels
     internal static void Removed(JsonObject def, string name)
     {
         foreach (var (_, b) in Named(def).Where(x => Is(x.Body)))
-            if (b["limits"] is JsonArray l)
-            {
-                foreach (var x in l.Where(x => string.Equals((string?)x, name, StringComparison.OrdinalIgnoreCase)).ToList()) l.Remove(x);
-                if (l.Count == 0) b.Remove("limits");
-            }
+            foreach (var key in new[] { "limits", MitresKey })
+                if (b[key] is JsonArray l)
+                {
+                    foreach (var x in l.Where(x => string.Equals((string?)x, name, StringComparison.OrdinalIgnoreCase)).ToList()) l.Remove(x);
+                    if (l.Count == 0) b.Remove(key);
+                }
     }
 
     // ------------------------------------------------------------ the commands
@@ -488,11 +607,198 @@ public static class PartPanels
         return [apex, l, r, apex];
     }
 
+    // ------------------------------------------------------------ joints (decision 3187)
+
+    /// <summary>
+    /// {partId, a, b, kind: butt | mitre | none, through?: a | b, flip?}: the joint between two panels of a part, in one undo step. A butt
+    /// is a limit (the one that stops names the one that runs through in its limits, as the form's Stops at does): by default as it was,
+    /// else a stops at b; <c>through</c> says which runs through, <c>flip</c> swaps them. A mitre names each in the other's mitres and
+    /// drops their limits on each other; none drops both. Two parallel panels have no corner to join.
+    /// </summary>
+    public static JsonNode? Joint(ICommandContext ctx, JsonObject a)
+    {
+        var (type, def) = PartSketches.PartOf(ctx.Model, (string?)a["partId"] ?? (string?)a["id"]);
+        var values = Parts.Values(def, null);
+        (string Name, JsonObject Body) Panel(string? n) =>
+            Named(def).FirstOrDefault(x => string.Equals(x.Name, n, StringComparison.OrdinalIgnoreCase) && Is(x.Body)) is { Body: not null } hit ? hit
+            : throw new CommandException($"The part has no panel „{n}”.");
+        var pa = Panel((string?)a["a"]);
+        var pb = Panel((string?)a["b"]);
+        if (pa.Body == pb.Body) throw new CommandException("A joint is between two panels.");
+        var kind = ((string?)a["kind"])?.ToLowerInvariant() switch { null => null, "miter" => "mitre", var k => k };
+        if (kind is not (null or "butt" or "mitre" or "none")) throw new CommandException($"„{kind}” is not a joint: butt, mitre or none.");
+        static bool Names(JsonObject body, string key, string other) => (body[key] as JsonArray ?? []).Any(x => string.Equals((string?)x, other, StringComparison.OrdinalIgnoreCase));
+        static void Put(JsonObject body, string key, string other, bool on)
+        {
+            var l = body[key] as JsonArray ?? [];
+            foreach (var x in l.Where(x => string.Equals((string?)x, other, StringComparison.OrdinalIgnoreCase)).ToList()) l.Remove(x);
+            if (on) l.Add((JsonNode)other);
+            if (l.Count > 0) body[key] = l; else body.Remove(key);
+        }
+        var wasMitre = Names(pa.Body, MitresKey, pb.Name) || Names(pb.Body, MitresKey, pa.Name);
+        var aStops = Names(pa.Body, "limits", pb.Name);
+        var bStops = Names(pb.Body, "limits", pa.Name);
+        kind ??= wasMitre ? "mitre" : aStops || bStops ? "butt" : "butt";
+        if (kind != "none")
+        {
+            var (_, na, _, _) = Slab(def, pa.Body, values, pa.Name);
+            var (_, nb, _, _) = Slab(def, pb.Body, values, pb.Name);
+            if (Math.Abs(Vec3.Dot(na, nb)) > 0.99) throw new CommandException($"„{pa.Name}” and „{pb.Name}” are parallel: there is no corner to join.");
+        }
+        // Which runs through a butt: given, else as it was (a stops at b unless b already stopped at a), flipped when asked.
+        var bThrough = (string?)a["through"] switch
+        {
+            null => !(bStops && !aStops),
+            "a" => false, "b" => true,
+            var x when string.Equals(x, pa.Name, StringComparison.OrdinalIgnoreCase) => false,
+            var x when string.Equals(x, pb.Name, StringComparison.OrdinalIgnoreCase) => true,
+            var x => throw new CommandException($"„{x}” is not one of the two panels."),
+        };
+        if (a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip) bThrough = !bThrough;
+        Put(pa.Body, MitresKey, pb.Name, kind == "mitre");
+        Put(pb.Body, MitresKey, pa.Name, kind == "mitre");
+        Put(pa.Body, "limits", pb.Name, kind == "butt" && bThrough);
+        Put(pb.Body, "limits", pa.Name, kind == "butt" && !bThrough);
+        var done = PartSketches.Commit(ctx, type, def);
+        var made = PartBodies.Build(done, Parts.Values(done, null));
+        foreach (var n in new[] { pa.Name, pb.Name })
+            if (made.Problems.FirstOrDefault(p => p.StartsWith(n + ":", StringComparison.Ordinal)) is { } problem) throw new CommandException(problem);
+        return new JsonObject { ["kind"] = kind, ["through"] = kind == "butt" ? (bThrough ? pb.Name : pa.Name) : null };
+    }
+
+    /// <summary>
+    /// {partId} → [{a, b, kind, through}]: every joint between the part's panels: a butt per limit (the panel it stops at runs through),
+    /// a mitre per pair naming each other. What the panel's form lists, with Flip.
+    /// </summary>
+    public static JsonNode Joints(IQueryContext q, JsonObject a)
+    {
+        var e = q.Model.Get((string?)a["partId"] ?? (string?)a["id"] ?? "") ?? throw new CommandException("There is no such part.");
+        var def = Parts.DefOf(Parts.IsInstance(e) ? Parts.TypeOf(q.Model, e) : Parts.Require(q.Model, e.Id)) ?? throw new CommandException("Its part is gone.");
+        var o = new JsonArray();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, b) in Named(def).Where(x => Is(x.Body)))
+        {
+            foreach (var l in (b["limits"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().Where(l => !l.StartsWith("face:", StringComparison.Ordinal)))
+                o.Add((JsonNode)new JsonObject { ["a"] = name, ["b"] = l, ["kind"] = "butt", ["through"] = l });
+            foreach (var m in (b[MitresKey] as JsonArray ?? []).Select(x => (string?)x).OfType<string>())
+                if (seen.Add(string.Compare(name, m, StringComparison.OrdinalIgnoreCase) < 0 ? $"{name}\n{m}" : $"{m}\n{name}"))
+                    o.Add((JsonNode)new JsonObject { ["a"] = name, ["b"] = m, ["kind"] = "mitre", ["through"] = null });
+        }
+        return o;
+    }
+
+    // ------------------------------------------------------------ grain (decision 3188)
+
+    /// <summary>
+    /// The direction of the edge that leads a panel's grain (its <c>grainEdge</c>, a side as an inset names it), in the part's frame: the
+    /// longest edge of its outline facing that side, found again as the outline changes; null when none is set or none faces it.
+    /// </summary>
+    internal static Vec3? GrainDir(JsonObject def, JsonObject b, IReadOnlyDictionary<string, double> values, string name)
+    {
+        if ((string?)b[GrainEdgeKey] is not { } side) return null;
+        List<Vec3> loop;
+        Face f;
+        try { (loop, f) = Outline(def, b, values, name); } catch (CommandException) { return null; }
+        return EdgeFacing(loop, f.Normal, side) is var (p, q) ? Positive((q - p).Normalized()) : null;
+    }
+
+    /// <summary>A direction turned to point the positive way of its largest component (so a grain reads the same whichever end it starts at).</summary>
+    static Vec3 Positive(Vec3 d)
+    {
+        var (x, y, z) = (Math.Abs(d.X), Math.Abs(d.Y), Math.Abs(d.Z));
+        var c = x >= y && x >= z ? d.X : y >= z ? d.Y : d.Z;
+        return c < 0 ? -d : d;
+    }
+
+    /// <summary>The side an edge of a panel's outline faces in the part's frame (left … top), as the insets name them.</summary>
+    static string? SideOfEdge(Vec3 p, Vec3 q, Vec3 normal, Vec3 centre)
+    {
+        var d = q - p;
+        if (d.Length < 1e-12) return null;
+        var outward = Vec3.Cross(d, normal);
+        if (Vec3.Dot(outward, (p + q) * 0.5 - centre) < 0) outward = -outward;
+        return Facing(SideDir(outward))?.ToLowerInvariant();
+    }
+
+    static (Vec3 P, Vec3 Q)? EdgeFacing(List<Vec3> loop, Vec3 normal, string side)
+    {
+        var centre = loop.Aggregate(Vec3.Zero, (x, q) => x + q) * (1.0 / loop.Count);
+        (Vec3, Vec3)? best = null;
+        var longest = 0.0;
+        for (var i = 0; i < loop.Count; i++)
+        {
+            var (p, q) = (loop[i], loop[(i + 1) % loop.Count]);
+            if (SideOfEdge(p, q, normal, centre) != side || (q - p).Length <= longest) continue;
+            longest = (q - p).Length;
+            best = (p, q);
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// {id: a placed part, point, normal} → {body, side, label, normal, outline, arrow} or null: Panel grain's hover in 3D: the panel
+    /// under the cursor, its face lit, an arrow along the edge of its outline nearest the point (the edge a click makes lead the grain).
+    /// </summary>
+    public static JsonNode? GrainAt(IQueryContext q, JsonObject a)
+    {
+        if (q.Model.Get((string?)a["id"] ?? "") is not { } e || !Parts.IsInstance(e) || Args.TryPoint3(a["point"]) is not { } at || Args.TryPoint3(a["normal"]) is not { } hitN) return null;
+        if (Parts.DefOf(Parts.TypeOf(q.Model, e)) is not { } def) return null;
+        var values = Parts.ValuesIn(q.Model, def, e);
+        var (place, dir, _) = Parts.Placing(e, q.Model);
+        (double D, string Name, List<Vec3> Loop, Vec3 N)? best = null;
+        foreach (var (name, b) in Named(def).Where(x => Is(x.Body) && !Off(x.Body, values, x.Name)))
+        {
+            List<Vec3> loop; Face f;
+            try { (loop, f) = Outline(def, b, values, name); } catch (CommandException) { continue; }
+            var (_, _, t0, t1) = Slab(def, b, values, name);
+            var n = dir(f.Normal).Normalized();
+            var w = loop.Select(place).ToList();
+            // How far the point is from the panel's slab (off its plane band, then outside its outline).
+            var s = Vec3.Dot(at - w[0], n);
+            var off = s < t0 ? t0 - s : s > t1 ? s - t1 : 0;
+            var (u, v) = VecMath.PlaneBasis(n);
+            var flat = w.Select(p => VecMath.Project(p, u, v)).ToList();
+            var pt = VecMath.Project(at, u, v);
+            var outside = Polygon2.Contains(flat, pt, 1e-6) ? 0 : Enumerable.Range(0, flat.Count).Min(i => Polyline2.SegmentDistance(pt, flat[i], flat[(i + 1) % flat.Count]));
+            var d = off + outside;
+            if (best == null || d < best.Value.D) best = (d, name, loop, f.Normal);
+        }
+        if (best is not { } hit || hit.D > 0.05) return null;
+        var lp = hit.Loop;
+        var wl = lp.Select(place).ToList();
+        var k = Enumerable.Range(0, wl.Count).OrderBy(i => BrepPick.SegDistance(wl[i], wl[(i + 1) % wl.Count], at)).First();
+        var side = SideOfEdge(lp[k], lp[(k + 1) % lp.Count], hit.N, lp.Aggregate(Vec3.Zero, (x, y) => x + y) * (1.0 / lp.Count));
+        if (side == null) return null;
+        var (s0, s1) = (wl[k], wl[(k + 1) % wl.Count]);
+        var along = (s1 - s0).Normalized();
+        var wn = dir(hit.N).Normalized();
+        var lit = hitN.Length > 1e-9 && Vec3.Dot(hitN.Normalized(), wn) < 0 ? -wn : wn;
+        var inward = Vec3.Cross(wn, along).Normalized();
+        var centreW = wl.Aggregate(Vec3.Zero, (x, y) => x + y) * (1.0 / wl.Count);
+        if (Vec3.Dot(inward, centreW - s0) < 0) inward = -inward;
+        var length = (s1 - s0).Length;
+        Vec3 OnFace(Vec3 v) => v + lit * Vec3.Dot(at - v, lit);
+        var mid = OnFace((s0 + s1) * 0.5 + inward * Math.Min(0.05, length / 6));
+        var half = Math.Max(0.03, length / 6);
+        var head = Math.Min(half * 0.4, 0.06);
+        var (tail, tip) = (mid - along * half, mid + along * half);
+        return new JsonObject
+        {
+            ["body"] = hit.Name, ["side"] = side, ["label"] = string.Create(CultureInfo.InvariantCulture, $"{hit.Name}: grain along its {side} edge ({length * 1000:0} mm)"),
+            ["normal"] = V(lit), ["outline"] = new JsonArray([.. wl.Select(p => (JsonNode)V(OnFace(p)))]),
+            ["arrow"] = new JsonArray((JsonNode)new JsonArray(V(tail), V(tip)), (JsonNode)new JsonArray(V(tip), V(tip - along * head + inward * head * 0.6)), (JsonNode)new JsonArray(V(tip), V(tip - along * head - inward * head * 0.6))),
+        };
+    }
+
     public static void Register(IModuleRegistry r)
     {
         // Panels made from a driving body's faces (forum topics 491, 493).
         r.Command("addPartPanel", "Panel from face", Add);
         r.Query("drivingFaces", DrivingFaces);
         r.Query("drivingFaceAt", DrivingFaceAt);
+        // Joints between panels (decision 3187) and the edge that leads a panel's grain (decision 3188).
+        r.Command("partPanelJoint", "Panel joint", Joint);
+        r.Query("partPanelJoints", Joints);
+        r.Query("panelGrainAt", GrainAt);
     }
 }
