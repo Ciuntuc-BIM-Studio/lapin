@@ -285,6 +285,14 @@ export function MaterialsDialog() {
               )}
               <label className="small" title="The texture's turn on the faces, degrees">Rotation <input className="num" data-field="material-rotation" key={`${m.id}r${look.textureRotation}`} defaultValue={look.textureRotation}
                 onBlur={(e) => commitDecimalField(e.target, look.textureRotation, { min: -360, max: 360 }, (v) => update({ textureRotation: v }))} />°</label>
+              {/* Which way the grain runs in its own image (decision 2881): a board with a grain lays the image's grain along it. */}
+              {ownImage && (
+                <label className="small" title="Which way the wood's grain runs in this material's own image. A board with a grain set lays the image so that its grain follows the board's">Grain in the image <select data-field="material-image-grain"
+                  value={node?.props.imageGrain === 'vertical' ? 'vertical' : 'horizontal'} onChange={(e) => update({ imageGrain: e.target.value })}>
+                  <option value="horizontal">Horizontal (left to right)</option>
+                  <option value="vertical">Vertical (top to bottom)</option>
+                </select></label>
+              )}
             </div>
             <TextureSets materialId={m.id} />
             <OwnImage materialId={m.id} />

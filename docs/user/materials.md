@@ -134,6 +134,18 @@ The picture shows in the 3D view and is saved inside the project file. It also g
 
 Pictures larger than 2048 pixels are reduced to that size when you import them. The trash button removes the picture from the material.
 
+### Wood decors and the grain
+
+A board's grain (see [Grain, part type and the part list](studio-parts.md#grain-part-type-and-the-part-list)) decides which way a wood picture lies on it. Lapin's rule is simple: **in a material's own image, the grain runs from left to right**, along the picture's width. If your picture has its grain running up and down, say so instead of turning the picture: set **Grain in the image** (beside **Rotation**, shown once the material has its own image) to **Vertical (top to bottom)**.
+
+What this means when you make a material from a maker's decor (an Egger, Kronospan or similar melamine board):
+
+- Decor pictures from the makers are usually scans of the board, with the grain along the picture's long side. Look at yours: if it is wide with the grain left to right, leave **Grain in the image** on **Horizontal**; if it is tall with the grain going up, choose **Vertical**. You do not need to rotate the files in an image editor, and they do not all have to be one way: each material says which way its own picture runs.
+- Set **W** and **H** to the real size the picture shows (the maker's figure for the scan), so the grain's pattern repeats at the right scale.
+- Leave **Rotation** at 0 for decors. Rotation turns the picture everywhere, also on walls and on boards with no grain set; **Grain in the image** only tells Lapin which way the wood runs in the picture.
+- On a board whose grain is set (in its **Board** section, in the Parts editor, or turned with **Rotate grain**), the picture is laid so that its grain follows the board's grain: up a door with a vertical grain, across it with a horizontal one. On a board with no grain set, on the configurator's casework and on any other element, the picture is laid as before, in the model's axes.
+- The picture is for the look only. The part list, the cut sizes (length along the grain × width) and the STEP boards for nesting come from the board's grain, never from the picture, so a CNC program gets the same grain whichever way the picture was scanned.
+
 ## Normal, bump, roughness and occlusion maps
 
 Under the own image, a material can take four maps, each a PNG or JPEG of your own (a texture set gives all of them at once):

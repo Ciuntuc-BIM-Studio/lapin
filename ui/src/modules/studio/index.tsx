@@ -67,6 +67,8 @@ import './familyLibrary';
 import './parts/builtinParts';
 import { CutterSection } from './CutterSection';
 import { BoardSection } from './BoardSection';
+import { rotateGrainTool } from './rotateGrain';
+import { hasModule } from '../../platform/brand';
 import { createScheduleOf } from '../../shell/fieldSchedule';
 import { PartsDialog } from './parts/PartsDialog';
 import { BimifyDialog } from './BimifyDialog';
@@ -869,6 +871,8 @@ const studio: LapinModule = {
   tabs: [
     // Beside Save as symbol: closed drafting made a family.
     { id: 'draft', label: 'Draft', order: 10, groups: [{ label: 'Part', tools: [partFromSketch] }] },
+    // Rotate grain beside the furniture (decision 2880), where the cabinetmaker works: the Interior tab, when the edition has it.
+    ...(hasModule('furniture') ? [{ id: 'interior', label: 'Interior', order: 25, i18nCtx: 'furniture', groups: [{ label: 'Boards', tools: [rotateGrainTool] }] }] : []),
     {
     id: 'studio', label: 'Studio', order: 50, include: ['groups'],
     groups: [
@@ -905,7 +909,7 @@ const studio: LapinModule = {
           // Domes and panelled shells (decision 1138): the configurator, its place tool, and the cells picked on a dome.
           pulldownTool('studio.more.domes', 'Domes', domeTool.icon, [domeTool, placeDome, pickDomeCells])],
       },
-      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, addToPart, editPartTool, finishPartTool], small: [partFromSketch, partListTool] },
+      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, addToPart, editPartTool, finishPartTool], small: [partFromSketch, partListTool, rotateGrainTool] },
       // Free solids made BIM (decision 1193; in-app idea #232).
       { label: 'BIM', tools: [bimifyTool], small: [classLayersTool] },
       {

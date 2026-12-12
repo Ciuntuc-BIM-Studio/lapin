@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Rotate grain and the grain in a material's image (decisions 2880–2881).
+  "Rotate grain": "旋转纹理方向",
+  "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "点击一块板：它的纹理方向旋转 90°。点击多块已选板中的一块可全部旋转。按 Esc 退出",
+  "Pick a board: a Studio solid or a placed part.": "选择一块板：Studio 实体或已放置的零件。",
+  "grain": "纹理",
+  "Grain turned on {n} boards.": "已旋转 {n} 块板的纹理。",
+  "Grain in the image": "图像中的纹理",
+  "Which way the wood's grain runs in this material's own image. A board with a grain set lays the image so that its grain follows the board's": "木纹在此材质自有图像中的走向。设置了纹理方向的板会铺放图像，使图像的纹理顺着板的纹理",
+  "Horizontal (left to right)": "水平（从左到右）",
+  "Vertical (top to bottom)": "竖直（从上到下）",
+  "Rotate grain works on a Studio solid or a placed part.": "旋转纹理适用于 Studio 实体或已放置的零件。",
+  "The grain in a material's image runs horizontal or vertical.": "材质图像中的纹理为水平或竖直。",
   // Sheet numbering by discipline and kind of drawing (in-app report #289).
   "Sheet numbering": "图纸编号", "Sheet numbering…": "图纸编号…", "Digits": "位数", "Next": "下一个", "New number": "新编号", "No sheets yet.": "还没有图纸。", "Kinds of drawing": "图纸类型", "Kind of drawing": "图纸类型", "Renumber sheets…": "重新编号图纸…", "Renumber sheets": "重新编号图纸", "New sheet of a kind": "按类型新建图纸", "Number new sheets by discipline and kind of drawing": "按专业和图纸类型为新图纸编号", "Turn sheet numbering on first": "请先开启图纸编号", "Back to Lapin's": "恢复 Lapin 默认值", "What {type} writes": "{type} 写出的内容", "The series' start: its first sheet is the start plus one step": "系列起点：其第一张图纸为起点加一个步长", "{discipline}: the sheet's discipline code. {type}: the kind's code. {number}: the series plus a step for each sheet (101, 102…), as many digits as Digits says. {seq}: 1, 2, 3… within the series. Formulas work too: {= seq * 10}.": "{discipline}：图纸的专业代码。{type}：类型代码。{number}：系列加上每张图纸一个步长（101、102…），位数按“位数”设置。{seq}：系列内的 1、2、3…。也可使用公式：{= seq * 10}。", "Off: a new sheet takes the number after the last sheet's, as before.": "关闭：新图纸沿用上一张图纸之后的编号，与以前相同。", "Lapin's codes and series are indicative: set them to your office's or your country's standard. Save them in a project template or a standards file to start other projects with them.": "Lapin 的代码和系列仅供参考：请按您事务所或国家的标准设置。将其保存在项目模板或标准文件中，以便其他项目直接使用。", "A sheet made with a view takes the view's kind (plans, elevations, sections, details, 3D views, schedules); one made empty is General until its first view is placed. A number you type stays as you typed it.": "带视图创建的图纸采用该视图的类型（平面、立面、剖面、详图、三维视图、明细表）；空白创建的图纸在放置第一个视图之前为“常规”。您输入的编号保持不变。",
   // Tool tooltips with descriptions, several My tools tabs (decision 2780, forum topic 478).

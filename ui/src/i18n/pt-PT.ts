@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // Rotate grain and the grain in a material's image (decisions 2880–2881).
+  "Rotate grain": "Rodar o veio",
+  "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Clique numa placa: o veio roda 90°. Clique numa de várias placas selecionadas para as rodar todas. Esc para sair",
+  "Pick a board: a Studio solid or a placed part.": "Escolha uma placa: um sólido do Studio ou uma peça colocada.",
+  "grain": "veio",
+  "Grain turned on {n} boards.": "Veio rodado em {n} placas.",
+  "Grain in the image": "Veio na imagem",
+  "Which way the wood's grain runs in this material's own image. A board with a grain set lays the image so that its grain follows the board's": "Para onde corre o veio da madeira na imagem própria deste material. Uma placa com veio definido assenta a imagem para que o seu veio siga o da placa",
+  "Horizontal (left to right)": "Horizontal (da esquerda para a direita)",
+  "Vertical (top to bottom)": "Vertical (de cima para baixo)",
+  "Rotate grain works on a Studio solid or a placed part.": "Rodar o veio funciona num sólido do Studio ou numa peça colocada.",
+  "The grain in a material's image runs horizontal or vertical.": "O veio na imagem de um material é horizontal ou vertical.",
   // Curtain walls: boundary frames, edge roles, the wall's louvre angle, louvre panels, sashes and lights in cells (forum topic 420, U1–U3).
   "Boundary frame of its own": "Quadro de contorno próprio",
   "Boundary frame width": "Largura do quadro de contorno",

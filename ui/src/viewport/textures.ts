@@ -184,7 +184,16 @@ export function textureFor(kind: TextureKind, color: string): THREE.Texture {
  */
 export function boxUv(geometry: THREE.BufferGeometry, kind: TextureKind, size?: [number, number] | null, rotation = 0, grain?: ArrayLike<number> | null): void {
   const [tw, th] = size ?? [TILE[kind], TILE[kind]];
+  // A drawn texture's grain runs across its width: the material's image grain is for its own image only.
   boxUvSized(geometry, tw, th, rotation, grain);
+}
+
+/**
+ * Whether a material's own image has its grain running up the picture (decision 2881, Materials → Grain in the image: vertical),
+ * so a board with a grain lays the image's height along it. The default (nothing stored) is across the width.
+ */
+export function imageGrainUp(material: NodeDto | undefined): boolean {
+  return material?.props.imageGrain === 'vertical';
 }
 
 /** A material's own size for its drawn texture, when it sets one (textureSize). */
@@ -432,9 +441,11 @@ export function imageTexture(img: OwnImage, wrap: THREE.Wrapping = THREE.RepeatW
 /**
  * Box-projected coordinates for an image <paramref name="width"/> × <paramref name="height"/> metres (as the exports lay it). With a
  * board's `grain` (decision 1573), a face along the grain takes u along it and v across it on the face, so the texture's width (a wood
- * texture's grain) runs along the board; a face square to the grain (its end) is boxed as before.
+ * texture's grain) runs along the board; a face square to the grain (its end) is boxed as before. `imageUp` (decision 2881: a
+ * material whose own image has its grain running up the picture, `imageGrain: "vertical"`) lays the image's height along the grain
+ * instead. Faces with no grain set keep the box projection either way.
  */
-export function boxUvSized(geometry: THREE.BufferGeometry, width: number, height: number, rotation = 0, grain?: ArrayLike<number> | null): void {
+export function boxUvSized(geometry: THREE.BufferGeometry, width: number, height: number, rotation = 0, grain?: ArrayLike<number> | null, imageUp = false): void {
   const pos = geometry.getAttribute('position');
   const nrm = geometry.getAttribute('normal');
   if (!pos || !nrm) return;
@@ -446,7 +457,7 @@ export function boxUvSized(geometry: THREE.BufferGeometry, width: number, height
     const [ax, ay, az] = [Math.abs(nx), Math.abs(ny), Math.abs(nz)];
     let u: number, v: number;
     const along = g ? grainUv(g, x, y, z, nx, ny, nz) : null;
-    if (along) [u, v] = along;
+    if (along) [u, v] = imageUp ? [along[1], along[0]] : along;
     else if (az >= ax && az >= ay) { u = x; v = y; } else if (ax >= ay) { u = y; v = z; } else { u = x; v = z; }
     [u, v] = rotateUv(u, v, rotation);
     uv[2 * i] = u / width;

@@ -1,6 +1,18 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Rotate grain and the grain in a material's image (decisions 2880–2881).
+  "Rotate grain": "หมุนลายไม้",
+  "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "คลิกแผ่น: ลายไม้ของแผ่นหมุน 90° คลิกหนึ่งในหลายแผ่นที่เลือกเพื่อหมุนทั้งหมด กด Esc เพื่อออก",
+  "Pick a board: a Studio solid or a placed part.": "เลือกแผ่น: ทรงตัน Studio หรือชิ้นส่วนที่วางแล้ว.",
+  "grain": "ลายไม้",
+  "Grain turned on {n} boards.": "หมุนลายไม้บน {n} แผ่นแล้ว.",
+  "Grain in the image": "ลายไม้ในภาพ",
+  "Which way the wood's grain runs in this material's own image. A board with a grain set lays the image so that its grain follows the board's": "ทิศทางของลายไม้ในภาพของวัสดุนี้ แผ่นที่ตั้งลายไม้ไว้จะวางภาพให้ลายไม้ตามแนวลายของแผ่น",
+  "Horizontal (left to right)": "แนวนอน (ซ้ายไปขวา)",
+  "Vertical (top to bottom)": "แนวตั้ง (บนลงล่าง)",
+  "Rotate grain works on a Studio solid or a placed part.": "หมุนลายไม้ใช้กับทรงตัน Studio หรือชิ้นส่วนที่วางแล้ว.",
+  "The grain in a material's image runs horizontal or vertical.": "ลายไม้ในภาพของวัสดุเป็นแนวนอนหรือแนวตั้ง.",
   // Sheet numbering by discipline and kind of drawing (in-app report #289).
   "Sheet numbering": "การกำหนดเลขแผ่นงาน", "Sheet numbering…": "การกำหนดเลขแผ่นงาน…", "Digits": "จำนวนหลัก", "Next": "ถัดไป", "New number": "เลขใหม่", "No sheets yet.": "ยังไม่มีแผ่นงาน.", "Kinds of drawing": "ประเภทแบบ", "Kind of drawing": "ประเภทแบบ", "Renumber sheets…": "กำหนดเลขแผ่นงานใหม่…", "Renumber sheets": "กำหนดเลขแผ่นงานใหม่", "New sheet of a kind": "แผ่นงานใหม่ตามประเภท", "Number new sheets by discipline and kind of drawing": "กำหนดเลขแผ่นงานใหม่ตามสาขาและประเภทแบบ", "Turn sheet numbering on first": "เปิดการกำหนดเลขแผ่นงานก่อน", "Back to Lapin's": "กลับไปใช้ค่าของ Lapin", "What {type} writes": "สิ่งที่ {type} เขียน", "The series' start: its first sheet is the start plus one step": "จุดเริ่มของชุด: แผ่นแรกคือจุดเริ่มบวกหนึ่งช่วง", "{discipline}: the sheet's discipline code. {type}: the kind's code. {number}: the series plus a step for each sheet (101, 102…), as many digits as Digits says. {seq}: 1, 2, 3… within the series. Formulas work too: {= seq * 10}.": "{discipline}: รหัสสาขาของแผ่นงาน {type}: รหัสของประเภท {number}: ชุดบวกหนึ่งช่วงต่อแผ่น (101, 102…) จำนวนหลักตามที่ตั้งใน จำนวนหลัก {seq}: 1, 2, 3… ภายในชุด ใช้สูตรได้ด้วย: {= seq * 10}.", "Off: a new sheet takes the number after the last sheet's, as before.": "ปิด: แผ่นงานใหม่จะได้เลขถัดจากแผ่นสุดท้าย เหมือนเดิม.", "Lapin's codes and series are indicative: set them to your office's or your country's standard. Save them in a project template or a standards file to start other projects with them.": "รหัสและชุดของ Lapin เป็นเพียงค่าแนะนำ: ปรับให้ตรงกับมาตรฐานของสำนักงานหรือประเทศของคุณ บันทึกไว้ในแม่แบบโครงการหรือไฟล์มาตรฐานเพื่อเริ่มโครงการอื่นด้วยค่าเหล่านี้.", "A sheet made with a view takes the view's kind (plans, elevations, sections, details, 3D views, schedules); one made empty is General until its first view is placed. A number you type stays as you typed it.": "แผ่นงานที่สร้างพร้อมมุมมองจะได้ประเภทของมุมมองนั้น (ผังพื้น รูปด้าน รูปตัด แบบขยาย มุมมอง 3D ตาราง) แผ่นที่สร้างเปล่าจะเป็น ทั่วไป จนกว่าจะวางมุมมองแรก เลขที่คุณพิมพ์จะคงไว้ตามที่พิมพ์.",
   // Tool tooltips with descriptions, several My tools tabs (decision 2780, forum topic 478).

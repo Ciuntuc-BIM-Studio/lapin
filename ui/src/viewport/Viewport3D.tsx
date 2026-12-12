@@ -38,7 +38,7 @@ import { usePaneField } from '../app/pane';
 import { findTool, overlays3d, subSelectionTag } from '../platform/modules';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { completeTool } from './tools';
-import { boxUv, boxUvSized, hasRelief, imageOf, imageTexture, orthophotos, orthoTexture, orthoUv, pictureOf, pictureUv, reliefOf, sizeOf, splitByFace, surfaceMaps, textureFor, textureOf, tileOf, whenImagesLoad, withRelief, type Face, type TextureKind } from './textures';
+import { boxUv, boxUvSized, hasRelief, imageGrainUp, imageOf, imageTexture, orthophotos, orthoTexture, orthoUv, pictureOf, pictureUv, reliefOf, sizeOf, splitByFace, surfaceMaps, textureFor, textureOf, tileOf, whenImagesLoad, withRelief, type Face, type TextureKind } from './textures';
 import { lookOf } from './look';
 import { xrayLooks } from './xray';
 import { glassThrough, reflections, standardMaterial } from './materialLook';
@@ -230,13 +230,14 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
       const relief = reliefOf(mat, nodes);
       const relieved = hasRelief(relief);
       if (own) {
-        const g = geometryFor(`own|${own.width}|${own.height}|${lk.textureRotation}`, () => {
+        const up = imageGrainUp(mat);
+        const g = geometryFor(`own|${own.width}|${own.height}|${lk.textureRotation}|${up ? 'up' : ''}`, () => {
           const g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
           if (normals.length === positions.length) g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
           else g.computeVertexNormals();
           g.setIndex(new THREE.BufferAttribute(new Uint32Array(indices.buffer, indices.byteOffset, indices.length), 1));
-          boxUvSized(g, own.width, own.height, lk.textureRotation, grain);
+          boxUvSized(g, own.width, own.height, lk.textureRotation, grain, up);
           return g;
         });
         const mesh = new THREE.Mesh(g, withRelief(standardMaterial(0xffffff, imageTexture(own), lk), relief, lk.normalStrength, lk.bumpStrength, undefined, lk.aoStrength));
@@ -253,7 +254,8 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
         // The material's texture, tinted by its colour, laid on in metres.
         const kind = kinds[face];
         const tile = kind ? tileOf(mat) : relieved ? sizeOf(mat) : null;
-        const g = geometryFor(`${face}|${kind ?? ''}|${relieved ? 1 : 0}|${tile ? tile.join('x') : ''}|${lk.textureRotation}`, () => {
+        const up = !kind && relieved && imageGrainUp(mat);
+        const g = geometryFor(`${face}|${kind ?? ''}|${relieved ? 1 : 0}|${tile ? tile.join('x') : ''}|${lk.textureRotation}|${up ? 'up' : ''}`, () => {
           const g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
           if (normals.length === positions.length) g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
@@ -261,7 +263,7 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
           g.setIndex(new THREE.BufferAttribute(idx, 1));
           // A board's grain, when set (decision 1573): the texture along it.
           if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation, grain);
-          else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain); }
+          else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain, up); }
           return g;
         });
         const base = standardMaterial(kind ? 0xffffff : new THREE.Color(color), kind ? textureFor(kind, color) : null, lk);
@@ -556,7 +558,8 @@ const gridBase = (nodes: Map<string, NodeDto>) => {
   return base;
 };
 /** A named face as the engine gives it (core.faceAt), or a body's flat face (studio.faceAt: no role, no label). */
-interface FaceDto { role?: string; label?: string; normal: number[]; outline: number[][] }
+/** A face under a face tool: its outline lit, and a tool's arrow on it when it gives one (Rotate grain's grain, decision 2880: segments). */
+interface FaceDto { role?: string; label?: string; normal: number[]; outline: number[][]; arrow?: number[][][] }
 
 /** Whether a face or pick tool takes an element of this class ('*': any). */
 const takesType = (types: string[], type: string) => types.includes('*') || types.includes(type);
@@ -587,6 +590,10 @@ function faceMesh(face: FaceDto): THREE.Object3D {
   const group = new THREE.Group();
   group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: selectionColour(), transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })));
   group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: selectionColour() })));
+  if (face.arrow?.length) {
+    const seg = face.arrow.flatMap((s) => s.slice(0, 2).map((p) => new THREE.Vector3(p[0], p[1], p[2]).addScaledVector(n, 0.006)));
+    group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), new THREE.LineBasicMaterial({ color: 0x111111, depthTest: false })));
+  }
   return group;
 }
 
@@ -2128,7 +2135,7 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
         void engine.call<FaceDto | null>('doc.query', { name: faceQuery.current, args: { id: node.id, point: f.point, normal: f.normal } }).then((face) => {
           if (ask !== faceAsk || faceTypes.current !== types) return;
           // A named face keys by its role; a body's flat face (no role) by its plane and outline.
-          const key = face ? `${node.id}/${face.role ?? `${face.normal.map((v) => v.toFixed(4)).join(',')}:${face.outline.length}:${face.outline[0]?.map((v) => v.toFixed(4)).join(',')}`}` : '';
+          const key = face ? `${node.id}/${face.role ?? `${face.normal.map((v) => v.toFixed(4)).join(',')}:${face.outline.length}:${face.outline[0]?.map((v) => v.toFixed(4)).join(',')}`}${face.arrow ? `|${face.label ?? ''}` : ''}` : '';
           if (key !== hoverKey) { hoverKey = key; showFace(face); }
           setFaceLabel(face ? { text: face.label ? `${node.name} · ${face.label}` : node.name, x: at.x, y: at.y } : null);
         }).catch(() => undefined);

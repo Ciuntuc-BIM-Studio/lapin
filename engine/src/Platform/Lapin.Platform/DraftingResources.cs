@@ -289,12 +289,24 @@ public static class DraftingResources
         }
     }
 
+    /// <summary>The material's attribute saying which way the grain runs in its own image (decision 2881).</summary>
+    public const string ImageGrainKey = "imageGrain";
+
     /// <summary>A material with a command's changes (material.update's fields), checked.</summary>
     static Entity Updated(ICommandContext ctx, Entity mat, JsonObject a)
     {
         var attrs = mat.CloneAttrs();
         if (a["color"] is { } c) attrs["color"] = (string?)c is { } cs && System.Text.RegularExpressions.Regex.IsMatch(cs, "^#[0-9a-fA-F]{6}$") ? cs : throw new CommandException("A colour is #rrggbb.");
         MaterialLook.Apply(attrs, a);
+        // Which way the grain runs in its own image (decision 2881): "horizontal" (along the image's width, the default, nothing
+        // stored) or "vertical" (along its height, as a portrait decor scan has it). A board with a grain lays the image so.
+        if (a.ContainsKey("imageGrain"))
+            switch (((string?)a["imageGrain"])?.Trim().ToLowerInvariant())
+            {
+                case null or "" or "horizontal": attrs.Remove(ImageGrainKey); break;
+                case "vertical": attrs[ImageGrainKey] = "vertical"; break;
+                default: throw new CommandException("The grain in a material's image runs horizontal or vertical.");
+            }
         if (a.ContainsKey("category")) { if ((string?)a["category"] is { Length: > 0 } cat) attrs["category"] = cat; else attrs.Remove("category"); }
         // What it draws as by the project's standard, whatever its name's language (DrawsAs): a kind, or null back to its name.
         if (a.ContainsKey(DrawsAs.Key))

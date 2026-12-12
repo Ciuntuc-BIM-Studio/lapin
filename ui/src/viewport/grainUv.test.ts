@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { boxUvSized, grainAxis, grainUv } from './textures';
+import type { NodeDto } from '../engine/protocol';
+import { boxUvSized, grainAxis, grainUv, imageGrainUp } from './textures';
 
 /** A board's grain in 3D (decision 1573): the texture's width (a wood texture's grain) laid along it; its ends boxed as before. */
 describe('grain texture coordinates', () => {
@@ -34,5 +35,31 @@ describe('grain texture coordinates', () => {
     // The grain along y: u is y.
     expect(uv[0]).toBeCloseTo(0.2);
     expect(uv[2]).toBeCloseTo(0.4);
+  });
+
+  it('lays an image whose grain runs up the picture with its height along the grain (decision 2881)', () => {
+    const geo = () => {
+      const b = new THREE.BufferGeometry();
+      b.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0.2, 0.5, 0, 0.4, 0.9]), 3));
+      b.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([1, 0, 0, 1, 0, 0]), 3));
+      return b;
+    };
+    // A 2 × 1 m image, grain along y. Across (default): u (the width) along y.
+    const across = geo();
+    boxUvSized(across, 2, 1, 0, [0, 1, 0]);
+    expect(across.getAttribute('uv').getX(1) - across.getAttribute('uv').getX(0)).toBeCloseTo(0.1);
+    // Up the picture: v (the height) along y, u across.
+    const up = geo();
+    boxUvSized(up, 2, 1, 0, [0, 1, 0], true);
+    const a = up.getAttribute('uv');
+    expect(a.getY(1) - a.getY(0)).toBeCloseTo(0.2);
+    // No grain set on the board: the box projection, whatever the image says.
+    const plain = geo();
+    boxUvSized(plain, 1, 1, 0, null, true);
+    expect(Array.from(plain.getAttribute('uv').array).map((x) => Math.round(x * 100) / 100)).toEqual([0.2, 0.5, 0.4, 0.9]);
+    const mat = (props: Record<string, unknown>) => ({ id: 'm', name: 'Oak', type: 'IfcMaterial', props } as unknown as NodeDto);
+    expect(imageGrainUp(mat({ imageGrain: 'vertical' }))).toBe(true);
+    expect(imageGrainUp(mat({}))).toBe(false);
+    expect(imageGrainUp(undefined)).toBe(false);
   });
 });

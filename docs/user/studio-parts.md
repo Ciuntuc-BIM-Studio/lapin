@@ -204,6 +204,20 @@ Set them for one board in the Parts editor: the body's form has **Grain** and **
 
 ![The Board section of a cabinet carcass: its grain vertical, its part type, its five boards measured](shots/woodworking-board.webp)
 
+### Rotate grain: turn a board's grain with a click
+
+**Studio → Parts → Rotate grain** (also **Interior → Boards → Rotate grain**, or type **GRAIN** on the command line) turns a board's grain by 90° with one click:
+
+1. Start the tool and move over a board in the 3D view. Its face lights up with an arrow along its grain now, and beside the cursor what a click makes of it (*Left side: Longest side → Horizontal*).
+2. Click. The grain turns a quarter: **Vertical** becomes **Horizontal** and back; **Along the longest side** becomes the direction across it; a drawn direction turns square to itself on the board's face. The texture in 3D follows at once, and the part list measures the board's new length and width the next time it is shown.
+3. Click more boards, or the same one again. Each click is one undo step. **Esc** leaves the tool.
+
+On a placed part with several boards (a carcass, a kit), only the board you click turns: the others keep their grain. To turn many boards at once, select them first and click one of them, or select them and type **GRAIN**: every board of every selected part turns. Choosing a grain in the **Board** section sets it for the whole part again and replaces the turns made board by board.
+
+![Rotate grain over a carcass's side: its grain arrow and what a click makes of it](shots/rotate-grain-hover.webp)
+
+![The Board section after one click: the left side 560 long, its grain across](shots/rotate-grain-board.webp)
+
 **Studio → Parts → Part list** (and **Interior → Part list**) makes a schedule of every board of the placed parts, and of the Studio solids that are furniture or have a grain or part type of their own: its assembly (the group it stands in), part, board, part type, material, length along the grain, width and thickness in millimetres, grain, and how many. Equal boards are one row with their count, as the casework's cut list has them. The sizes are measured on each board as it is built, so a thicker panel or a board cut by a cutter lists its real size. Export it to CSV or XLSX as any schedule.
 
 ![The part list: two carcasses, one with thicker panels, their boards grouped](shots/woodworking-part-list.webp)

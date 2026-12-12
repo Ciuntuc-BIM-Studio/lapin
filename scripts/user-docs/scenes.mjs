@@ -22806,6 +22806,57 @@ export const scenes = [
     },
   },
   {
+    // Rotate grain (decision 2880, a cabinetmaker's request): a cabinet carcass in 3D, the tool on, the left side under the cursor lit
+    // with its grain's arrow and what a click makes of it; a click turns only that board (560 long now, across), the Board section
+    // lists it so; a click on one of two selected carcasses turns every board of both.
+    id: 'rotate-grain',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.ui({ selection: null, selected: [], keyPlan: false });
+      const part = (await t.cmd('studio.addBuiltinPart', { key: 'cabinet-carcass' }))?.ids?.[0];
+      const storey = await t.storey();
+      const a = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [1, 1] }))?.id;
+      const b = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [2, 1] }))?.id;
+      t.expect(a && b, 'two carcasses are placed');
+      const query = (name, args) => page.evaluate(async ([n, q]) => (await import('/src/engine/session.ts')).query(n, q), [name, args]);
+      const side = async (id) => (await query('studio.boards', { id })).find((x) => x.board === 'Left side');
+      t.expect(Math.round((await side(a)).length * 1000) === 720, 'the left side runs along its longest side, 720 high');
+      await t.ui({ view: '3d' });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      const box = await page.evaluate(async (ids) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.boxOf?.(ids) ?? null, [a]);
+      t.expect(!!box, 'the carcass is drawn in 3D');
+      const mid = { x: (box.min.x + box.max.x) / 2, y: (box.min.y + box.max.y) / 2, z: (box.min.z + box.max.z) / 2 };
+      // From the south-west, the left side's outer face toward the camera.
+      await page.evaluate(async (target) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth: Math.PI / 4, pitch: -0.4, distance: 3.2 }, false), mid);
+      await t.wait(900);
+      await t.tool('studio.rotateGrain');
+      const on = await page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, { x: box.min.x, y: mid.y, z: mid.z });
+      await page.mouse.move(on.x - 30, on.y, { steps: 2 });
+      await page.mouse.move(on.x + 2, on.y, { steps: 6 });
+      await t.until(async () => ((await page.locator('.face-label').first().innerText().catch(() => '')) || '').includes('→'), 'the board under the cursor says what a click makes of its grain');
+      await t.wait(500);
+      await t.shot('rotate-grain-hover', { of: '[data-testid=view3d]', pad: 0 });
+      await page.mouse.click(on.x + 2, on.y);
+      await t.until(async () => Math.round((await side(a)).length * 1000) === 560, 'a click turns the left side: 560 long now, across it');
+      const right = (await query('studio.boards', { id: a })).find((x) => x.board === 'Right side');
+      t.expect(Math.round(right.length * 1000) === 720, 'the right side keeps its grain');
+      await page.keyboard.press('Escape');
+      await t.ui({ selection: a, selected: [a] });
+      const section = page.locator('[data-section=board]');
+      await section.waitFor({ timeout: 15_000 });
+      await t.until(async () => (await section.locator('[data-board="Left side"]').innerText()).includes('560'), 'the Board section lists the left side turned');
+      await section.scrollIntoViewIfNeeded();
+      await t.wait(600);
+      await t.shot('rotate-grain-board', { of: '[data-section=board]', pad: 10 });
+      // Both carcasses selected, GRAIN on the command line: every board of both turns, one step.
+      await t.ui({ selection: a, selected: [a, b] });
+      await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).startCommand('GRAIN'));
+      await t.until(async () => Math.round((await side(b)).length * 1000) === 560, 'GRAIN with two carcasses selected turns the boards of both');
+    },
+  },
+  {
     // Special shapes in the Parts editor (decision 1104, docs/plan-part-shapes.md): a closed Spline outline, one of its points dimensioned,
     // extruded; an extrusion with Taper and Twist under More; a sweep that rises (a spiral); the Free form tool, its cage and a formula.
     id: 'parts-shapes',

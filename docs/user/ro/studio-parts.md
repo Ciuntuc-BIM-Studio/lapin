@@ -202,6 +202,20 @@ Le pui pentru o placă în Editorul de piese: formularul corpului are **Fibra le
 
 ![Secțiunea Placă a unui corp de dulap: fibra verticală, tipul piesei, cele cinci plăci măsurate](shots/woodworking-board.webp)
 
+### Rotește fibra: întoarce fibra unei plăci cu un clic
+
+**Studio → Piese → Rotește fibra** (și **Interior → Plăci → Rotește fibra**, sau scrie **GRAIN** în linia de comandă) rotește fibra unei plăci cu 90° dintr-un clic:
+
+1. Pornește unealta și treci peste o placă în vederea 3D. Fața ei se luminează, cu o săgeată de-a lungul fibrei de acum, iar lângă cursor scrie ce face un clic din ea (*Left side: Longest side → Horizontal*, numele plăcii și fibrele așa cum le scrie lista de piese).
+2. Dă clic. Fibra se rotește cu un sfert: **Vertical** devine **Orizontal** și invers; **În lungul laturii celei mai lungi** devine direcția de-a curmezișul ei; o direcție desenată se rotește în unghi drept pe fața plăcii. Textura din 3D urmează imediat, iar lista de piese măsoară noua lungime și lățime a plăcii data viitoare când o vezi.
+3. Dă clic pe alte plăci sau din nou pe aceeași. Fiecare clic este un pas de anulare. **Esc** iese din unealtă.
+
+Pe o piesă plasată cu mai multe plăci (un corp, un kit) se rotește doar placa pe care dai clic: celelalte își păstrează fibra. Ca să rotești multe plăci deodată, selectează-le întâi și dă clic pe una dintre ele, sau selectează-le și scrie **GRAIN**: se rotește fiecare placă a fiecărei piese selectate. O fibră aleasă în secțiunea **Placă** o pune iar pentru toată piesa și înlocuiește rotirile făcute placă cu placă.
+
+![Rotește fibra peste lateralul unui corp: săgeata fibrei și ce face un clic din ea](shots/rotate-grain-hover.webp)
+
+![Secțiunea Placă după un clic: lateralul stâng are 560 lungime, fibra de-a curmezișul](shots/rotate-grain-board.webp)
+
 **Studio → Piese → Listă de piese** (și **Interior → Listă de piese**) face un extras cu fiecare placă a pieselor plasate și a solidelor Studio care sunt mobilier sau au o fibră ori un tip de piesă al lor: ansamblul (grupul în care stă), piesa, placa, tipul piesei, materialul, lungimea în lungul fibrei, lățimea și grosimea în milimetri, fibra și câte sunt. Plăcile egale sunt un singur rând cu numărul lor, ca în lista de debitare a mobilierului. Dimensiunile sunt măsurate pe fiecare placă așa cum e construită, așa că un panou mai gros sau o placă tăiată de un decupaj apare cu dimensiunea ei reală. Îl exporți în CSV sau XLSX ca pe orice extras.
 
 ![Lista de piese: două corpuri, unul cu panouri mai groase, plăcile lor grupate](shots/woodworking-part-list.webp)

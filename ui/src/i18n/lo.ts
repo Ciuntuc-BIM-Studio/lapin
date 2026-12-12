@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Rotate grain and the grain in a material's image (decisions 2880–2881).
+  "Rotate grain": "ໝຸນລາຍໄມ້",
+  "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "ຄລິກແຜ່ນ: ລາຍໄມ້ຂອງມັນໝຸນ 90° ຄລິກໜຶ່ງໃນຫຼາຍແຜ່ນທີ່ເລືອກເພື່ອໝຸນທັງໝົດ ກົດ Esc ເພື່ອອອກ",
+  "Pick a board: a Studio solid or a placed part.": "ເລືອກແຜ່ນ: ຮູບທຣົງຕັນ Studio ຫຼື ຊິ້ນສ່ວນທີ່ວາງແລ້ວ.",
+  "grain": "ລາຍໄມ້",
+  "Grain turned on {n} boards.": "ໝຸນລາຍໄມ້ໃນ {n} ແຜ່ນແລ້ວ.",
+  "Grain in the image": "ລາຍໄມ້ໃນຮູບ",
+  "Which way the wood's grain runs in this material's own image. A board with a grain set lays the image so that its grain follows the board's": "ທິດທາງຂອງລາຍໄມ້ໃນຮູບຂອງວັດສະດຸນີ້ ແຜ່ນທີ່ຕັ້ງລາຍໄມ້ໄວ້ຈະວາງຮູບໃຫ້ລາຍໄມ້ຕາມແນວລາຍຂອງແຜ່ນ",
+  "Horizontal (left to right)": "ແນວນອນ (ຊ້າຍຫາຂວາ)",
+  "Vertical (top to bottom)": "ແນວຕັ້ງ (ເທິງລົງລຸ່ມ)",
+  "Rotate grain works on a Studio solid or a placed part.": "ໝຸນລາຍໄມ້ໃຊ້ກັບຮູບທຣົງຕັນ Studio ຫຼື ຊິ້ນສ່ວນທີ່ວາງແລ້ວ.",
+  "The grain in a material's image runs horizontal or vertical.": "ລາຍໄມ້ໃນຮູບຂອງວັດສະດຸເປັນແນວນອນ ຫຼື ແນວຕັ້ງ.",
   // Sheet numbering by discipline and kind of drawing (in-app report #289).
   "Sheet numbering": "ການໃສ່ເລກແຜ່ນ", "Sheet numbering…": "ການໃສ່ເລກແຜ່ນ…", "Digits": "ຈຳນວນຫຼັກ", "Next": "ຕໍ່ໄປ", "New number": "ເລກໃໝ່", "No sheets yet.": "ຍັງບໍ່ມີແຜ່ນ.", "Kinds of drawing": "ປະເພດແບບ", "Kind of drawing": "ປະເພດແບບ", "Renumber sheets…": "ໃສ່ເລກແຜ່ນໃໝ່…", "Renumber sheets": "ໃສ່ເລກແຜ່ນໃໝ່", "New sheet of a kind": "ແຜ່ນໃໝ່ຕາມປະເພດ", "Number new sheets by discipline and kind of drawing": "ໃສ່ເລກແຜ່ນໃໝ່ຕາມສາຂາ ແລະ ປະເພດແບບ", "Turn sheet numbering on first": "ເປີດການໃສ່ເລກແຜ່ນກ່ອນ", "Back to Lapin's": "ກັບໄປໃຊ້ຄ່າຂອງ Lapin", "What {type} writes": "ສິ່ງທີ່ {type} ຂຽນ", "The series' start: its first sheet is the start plus one step": "ຈຸດເລີ່ມຂອງຊຸດ: ແຜ່ນທຳອິດແມ່ນຈຸດເລີ່ມບວກໜຶ່ງຂັ້ນ", "{discipline}: the sheet's discipline code. {type}: the kind's code. {number}: the series plus a step for each sheet (101, 102…), as many digits as Digits says. {seq}: 1, 2, 3… within the series. Formulas work too: {= seq * 10}.": "{discipline}: ລະຫັດສາຂາຂອງແຜ່ນ. {type}: ລະຫັດຂອງປະເພດ. {number}: ຊຸດບວກໜຶ່ງຂັ້ນຕໍ່ແຜ່ນ (101, 102…), ຈຳນວນຫຼັກຕາມ ຈຳນວນຫຼັກ. {seq}: 1, 2, 3… ພາຍໃນຊຸດ. ໃຊ້ສູດໄດ້ເຊັ່ນກັນ: {= seq * 10}.", "Off: a new sheet takes the number after the last sheet's, as before.": "ປິດ: ແຜ່ນໃໝ່ຈະໄດ້ເລກຕໍ່ຈາກແຜ່ນສຸດທ້າຍ, ຄືເກົ່າ.", "Lapin's codes and series are indicative: set them to your office's or your country's standard. Save them in a project template or a standards file to start other projects with them.": "ລະຫັດ ແລະ ຊຸດຂອງ Lapin ເປັນພຽງຄ່າແນະນຳ: ປັບໃຫ້ກົງກັບມາດຕະຖານຂອງຫ້ອງການ ຫຼື ປະເທດຂອງທ່ານ. ບັນທຶກໄວ້ໃນແມ່ແບບໂຄງການ ຫຼື ໄຟລ໌ມາດຕະຖານ ເພື່ອເລີ່ມໂຄງການອື່ນດ້ວຍຄ່າເຫຼົ່ານີ້.", "A sheet made with a view takes the view's kind (plans, elevations, sections, details, 3D views, schedules); one made empty is General until its first view is placed. A number you type stays as you typed it.": "ແຜ່ນທີ່ສ້າງພ້ອມມຸມມອງຈະໄດ້ປະເພດຂອງມຸມມອງນັ້ນ (ແຜນຜັງ, ດ້ານ, ຮູບຕັດ, ລາຍລະອຽດ, ມຸມມອງ 3D, ຕາຕະລາງ); ແຜ່ນເປົ່າຈະເປັນ ທົ່ວໄປ ຈົນກວ່າຈະວາງມຸມມອງທຳອິດ. ເລກທີ່ທ່ານພິມຈະຄົງໄວ້ຕາມທີ່ພິມ.",
   // Tool tooltips with descriptions, several My tools tabs (decision 2780, forum topic 478).

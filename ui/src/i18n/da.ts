@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Rotate grain and the grain in a material's image (decisions 2880–2881).
+  "Rotate grain": "Drej årer",
+  "Click a board: its grain turns 90°. Click one of several selected boards to turn them all. Esc to leave": "Klik på en plade: dens årer drejer 90°. Klik på en af flere valgte plader for at dreje dem alle. Esc for at afslutte",
+  "Pick a board: a Studio solid or a placed part.": "Vælg en plade: et Studio-legeme eller en placeret del.",
+  "grain": "årer",
+  "Grain turned on {n} boards.": "Årer drejet på {n} plader.",
+  "Grain in the image": "Årer i billedet",
+  "Which way the wood's grain runs in this material's own image. A board with a grain set lays the image so that its grain follows the board's": "Hvilken vej træets årer løber i materialets eget billede. En plade med årer sat lægger billedet, så dets årer følger pladens",
+  "Horizontal (left to right)": "Vandret (fra venstre mod højre)",
+  "Vertical (top to bottom)": "Lodret (fra top mod bund)",
+  "Rotate grain works on a Studio solid or a placed part.": "Drej årer virker på et Studio-legeme eller en placeret del.",
+  "The grain in a material's image runs horizontal or vertical.": "Årerne i et materiales billede løber vandret eller lodret.",
   // Sheet numbering by discipline and kind of drawing (in-app report #289).
   "Sheet numbering": "Tegningsnummerering", "Sheet numbering…": "Tegningsnummerering…", "Digits": "Cifre", "Next": "Næste", "New number": "Nyt nummer", "No sheets yet.": "Ingen tegningsark endnu.", "Kinds of drawing": "Tegningstyper", "Kind of drawing": "Tegningstype", "Renumber sheets…": "Omnummerér tegningsark…", "Renumber sheets": "Omnummerér tegningsark", "New sheet of a kind": "Nyt tegningsark af en type", "Number new sheets by discipline and kind of drawing": "Nummerér nye tegningsark efter fag og tegningstype", "Turn sheet numbering on first": "Slå først tegningsnummereringen til", "Back to Lapin's": "Tilbage til Lapins", "What {type} writes": "Hvad {type} skriver", "The series' start: its first sheet is the start plus one step": "Seriens start: dens første ark er starten plus ét trin", "{discipline}: the sheet's discipline code. {type}: the kind's code. {number}: the series plus a step for each sheet (101, 102…), as many digits as Digits says. {seq}: 1, 2, 3… within the series. Formulas work too: {= seq * 10}.": "{discipline}: arkets fagkode. {type}: typens kode. {number}: serien plus et trin pr. ark (101, 102…), med så mange cifre som Cifre angiver. {seq}: 1, 2, 3… inden for serien. Formler virker også: {= seq * 10}.", "Off: a new sheet takes the number after the last sheet's, as before.": "Fra: et nyt ark får nummeret efter det sidste arks, som før.", "Lapin's codes and series are indicative: set them to your office's or your country's standard. Save them in a project template or a standards file to start other projects with them.": "Lapins koder og serier er vejledende: tilpas dem til din tegnestues eller dit lands standard. Gem dem i en projektskabelon eller en standardfil for at starte andre projekter med dem.", "A sheet made with a view takes the view's kind (plans, elevations, sections, details, 3D views, schedules); one made empty is General until its first view is placed. A number you type stays as you typed it.": "Et ark, der oprettes med en visning, får visningens type (planer, facader, snit, detaljer, 3D-visninger, lister); et tomt ark er Generelt, indtil dets første visning placeres. Et nummer, du skriver, forbliver som du skrev det.",
   // Tool tooltips with descriptions, several My tools tabs (decision 2780, forum topic 478).

@@ -134,6 +134,18 @@ Imaginea se vede în vederea 3D și e salvată în fișierul proiectului. Merge 
 
 Imaginile mai mari de 2048 de pixeli se micșorează la această mărime când le imporți. Butonul cu coș de gunoi scoate imaginea de pe material.
 
+### Decoruri lemnoase și fibra
+
+Fibra unei plăci (vezi [Fibra lemnului, tipul piesei și lista de piese](studio-parts.md#fibra-lemnului-tipul-piesei-si-lista-de-piese)) hotărăște cum se așază pe ea o imagine de lemn. Regula lui Lapin e simplă: **în imaginea proprie a unui material, fibra merge de la stânga la dreapta**, pe lățimea imaginii. Dacă în imaginea ta fibra merge de sus în jos, spune asta în loc să rotești imaginea: pune **Fibra în imagine** (lângă **Rotire**, apare când materialul are o imagine proprie) pe **Verticală (de sus în jos)**.
+
+Ce înseamnă asta când faci un material dintr-un decor de producător (un PAL melaminat Egger, Kronospan sau asemănător):
+
+- Imaginile de decor de la producători sunt de obicei scanări ale plăcii, cu fibra pe latura lungă a imaginii. Uită-te la a ta: dacă e lată, cu fibra de la stânga la dreapta, lasă **Fibra în imagine** pe **Orizontală**; dacă e înaltă, cu fibra în sus, alege **Verticală**. Nu trebuie să rotești fișierele într-un editor de imagini și nici să fie toate la fel: fiecare material spune încotro merge fibra în imaginea lui.
+- Pune **W** și **H** la mărimea reală pe care o arată imaginea (cifra producătorului pentru scanare), ca desenul fibrei să se repete la scara corectă.
+- Lasă **Rotire** la 0 pentru decoruri. Rotirea întoarce imaginea peste tot, și pe pereți, și pe plăcile fără fibră dată; **Fibra în imagine** îi spune doar lui Lapin încotro merge lemnul în imagine.
+- Pe o placă cu fibra dată (în secțiunea ei **Placă**, în Editorul de piese sau rotită cu **Rotește fibra**), imaginea se așază așa încât fibra ei să urmeze fibra plăcii: în sus pe o ușă cu fibra verticală, de-a curmezișul cu una orizontală. Pe o placă fără fibră dată, pe corpurile din configurator și pe orice alt element, imaginea se așază ca înainte, în axele modelului.
+- Imaginea ține doar de aspect. Lista de piese, dimensiunile de debitare (lungimea pe fibră × lățimea) și plăcile STEP pentru nesting vin din fibra plăcii, niciodată din imagine, așa că un program CNC primește aceeași fibră oricum ar fi fost scanată imaginea.
+
 ## Hărți de normale, de relief, de rugozitate și de ocluzie
 
 Sub imaginea proprie, un material poate primi patru hărți, fiecare un PNG sau JPEG al tău (un set de texturi le dă pe toate odată):
