@@ -42,7 +42,7 @@ export const LINKS = { guide: 'https://lapinbim.com/docs/', forum: 'https://foru
 
 /** The languages the user guide is written in (scripts/user-docs/languages.mjs); an interface language not among them (Lao, Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian) opens it in English. */
 const GUIDED: readonly Lang[] = ['en', 'ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt'];
-const guided = (lang: Lang): Lang => (GUIDED.includes(lang) ? lang : 'en');
+const guided = (lang: Lang): Lang => (lang === 'pt-PT' ? 'pt' : GUIDED.includes(lang) ? lang : 'en');
 
 /** The user guide in a language: /docs/ for English, /docs/<lang>/ for the others. */
 export const guideUrl = (lang: Lang): string => (guided(lang) === 'en' ? LINKS.guide : `${LINKS.guide}${guided(lang)}/`);

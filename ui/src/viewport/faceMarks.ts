@@ -8,7 +8,7 @@
 import type { Lang } from '../i18n';
 
 const LETTERS: Partial<Record<Lang, [string, string]>> = {
-  ro: ['D', 'S'], es: ['D', 'I'], fr: ['D', 'G'], it: ['D', 'S'], pt: ['D', 'E'], pl: ['P', 'L'], da: ['H', 'V'],
+  ro: ['D', 'S'], es: ['D', 'I'], fr: ['D', 'G'], it: ['D', 'S'], pt: ['D', 'E'], 'pt-PT': ['D', 'E'], pl: ['P', 'L'], da: ['H', 'V'],
 };
 
 /** The right and the left face's letters in a language (English's R and L where it has none of its own). */

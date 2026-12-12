@@ -82,7 +82,7 @@ export async function send(text: string, deps: { transport?: OllamaTransport; ct
   const { url, model } = useAssistantSettings.getState();
   if (!question || useAssistant.getState().busy || !model) return;
   const s = useAssistant.getState();
-  const language = ({ en: 'English', ro: 'Romanian', es: 'Spanish', de: 'German', fr: 'French', da: 'Danish', it: 'Italian', pl: 'Polish', pt: 'Brazilian Portuguese', lo: 'Lao', zh: 'Simplified Chinese', el: 'Greek', sv: 'Swedish', th: 'Thai', ru: 'Russian', uk: 'Ukrainian', lt: 'Lithuanian' } as const)[useLang.getState().lang];
+  const language = ({ en: 'English', ro: 'Romanian', es: 'Spanish', de: 'German', fr: 'French', da: 'Danish', it: 'Italian', pl: 'Polish', pt: 'Brazilian Portuguese', 'pt-PT': 'European Portuguese', lo: 'Lao', zh: 'Simplified Chinese', el: 'Greek', sv: 'Swedish', th: 'Thai', ru: 'Russian', uk: 'Ukrainian', lt: 'Lithuanian' } as const)[useLang.getState().lang];
   const ctx = deps.ctx ?? sessionContext();
   // The system prompt as the tools are now (a point cloud linked since the last question brings the scan's tools and rules).
   const system: OllamaMessage = { role: 'system', content: systemPrompt(language, (ctx.toolSets ?? []).map((x) => x.prompt)) };
