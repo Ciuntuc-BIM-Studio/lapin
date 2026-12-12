@@ -11646,6 +11646,8 @@ export const ES: Record<string, string> = {
   "The shift is a length or =formula.": "El desplazamiento es una longitud o =fórmula.",
   "An inset is a length or =formula.": "Un retranqueo es una longitud o =fórmula.",
   "A panel is thicker than nothing.": "Un panel es más grueso que nada.",
+  "Wrap text": "Ajustar texto",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "El texto más ancho que su columna pasa a varias líneas y la fila crece para contenerlo. Desactivado: una línea, impresa más pequeña.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

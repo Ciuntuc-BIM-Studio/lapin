@@ -17823,6 +17823,8 @@ export const TH: Record<string, string> = {
   "The shift is a length or =formula.": "ระยะเลื่อนคือความยาวหรือ =สูตร.",
   "An inset is a length or =formula.": "ระยะร่นคือความยาวหรือ =สูตร.",
   "A panel is thicker than nothing.": "แผงหนากว่าศูนย์.",
+  "Wrap text": "ตัดข้อความขึ้นบรรทัดใหม่",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "ข้อความที่กว้างกว่าคอลัมน์จะขึ้นบรรทัดใหม่ และแถวจะสูงขึ้นให้พอดี ปิด: บรรทัดเดียว พิมพ์ตัวเล็กลง",
 };
 
 /** Phrases with a number or a name in them. */

@@ -17791,6 +17791,8 @@ export const LT: Record<string, string> = {
   "The shift is a length or =formula.": "Poslinkis yra ilgis arba =formulė.",
   "An inset is a length or =formula.": "Įtraukimas yra ilgis arba =formulė.",
   "A panel is thicker than nothing.": "Plokštė yra storesnė už nieką.",
+  "Wrap text": "Lūžti tekstą",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "Už stulpelį platesnis tekstas laužiamas į kelias eilutes, o eilutė paaukštėja, kad jį sutalpintų. Išjungta: viena eilutė, spausdinama mažesniu šriftu.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

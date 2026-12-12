@@ -17801,6 +17801,8 @@ export const RU: Record<string, string> = {
   "The shift is a length or =formula.": "Смещение — это длина или =формула.",
   "An inset is a length or =formula.": "Отступ — это длина или =формула.",
   "A panel is thicker than nothing.": "Панель толще, чем ничто.",
+  "Wrap text": "Перенос текста",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "Текст, который шире своего столбца, переносится на несколько строк, а строка таблицы становится выше. Выключено: одна строка, напечатанная мельче.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -11608,6 +11608,8 @@ export const FR: Record<string, string> = {
   "The shift is a length or =formula.": "Le décalage est une longueur ou =formule.",
   "An inset is a length or =formula.": "Un retrait est une longueur ou =formule.",
   "A panel is thicker than nothing.": "Un panneau est plus épais que rien.",
+  "Wrap text": "Renvoi à la ligne",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "Un texte plus large que sa colonne passe sur plusieurs lignes et la ligne du tableau grandit pour le contenir. Désactivé : une seule ligne, imprimée plus petite.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

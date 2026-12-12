@@ -11639,6 +11639,8 @@ export const ZH: Record<string, string> = {
   "The shift is a length or =formula.": "偏移是长度或 =公式。",
   "An inset is a length or =formula.": "退让是长度或 =公式。",
   "A panel is thicker than nothing.": "面板的厚度大于零。",
+  "Wrap text": "文字换行",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "比列宽的文字会换成多行，行高随之增加。关闭：单行，字号缩小打印。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

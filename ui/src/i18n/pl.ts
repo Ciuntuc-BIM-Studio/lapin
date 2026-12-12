@@ -11646,6 +11646,8 @@ export const PL: Record<string, string> = {
   "The shift is a length or =formula.": "Przesunięcie to długość lub =formuła.",
   "An inset is a length or =formula.": "Cofnięcie to długość lub =formuła.",
   "A panel is thicker than nothing.": "Płyta jest grubsza niż nic.",
+  "Wrap text": "Zawijaj tekst",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "Tekst szerszy niż jego kolumna jest zawijany do kolejnych wierszy, a wiersz rośnie, by go pomieścić. Wyłączone: jedna linia, drukowana mniejszą czcionką.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

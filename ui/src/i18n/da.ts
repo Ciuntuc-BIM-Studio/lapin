@@ -11641,6 +11641,8 @@ export const DA: Record<string, string> = {
   "The shift is a length or =formula.": "Forskydningen er en længde eller =formel.",
   "An inset is a length or =formula.": "En indrykning er en længde eller =formel.",
   "A panel is thicker than nothing.": "En plade er tykkere end ingenting.",
+  "Wrap text": "Ombryd tekst",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "Tekst, der er bredere end sin kolonne, brydes over flere linjer, og rækken vokser, så den kan rumme den. Fra: én linje, trykt mindre.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

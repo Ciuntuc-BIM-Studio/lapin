@@ -11600,6 +11600,8 @@ export const RO: Record<string, string> = {
   "The shift is a length or =formula.": "Decalajul este o lungime sau =formulă.",
   "An inset is a length or =formula.": "O retragere este o lungime sau =formulă.",
   "A panel is thicker than nothing.": "Un panou e mai gros decât nimic.",
+  "Wrap text": "Text pe mai multe rânduri",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "Textul mai lat decât coloana lui trece pe mai multe rânduri, iar rândul tabelului crește ca să-l cuprindă. Oprit: un singur rând, tipărit mai mic.",
 };
 
 /** Phrases with a number or a name in them. */

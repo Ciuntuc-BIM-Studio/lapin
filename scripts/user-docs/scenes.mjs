@@ -5171,6 +5171,7 @@ export const scenes = [
       t.expect(await t.page.locator('.schedule-grid input[value="EI2 30"]').count() === 1, 'the fire rating row reads the door type\'s FireRating');
       t.expect(await t.page.locator('[data-testid^=param-Manufacturer]').count() >= 2, 'the types\' Manufacturer is a row');
       t.expect(await toolbarClear(t), 'the schedule\'s toolbar lays out without its controls overlapping (report #65)');
+      t.expect(await t.page.locator('[data-testid=schedule-wrap] input:checked').count() === 1, 'Wrap text is on by default (decision 3210): a long name wraps in its card and the row grows');
       await t.shot('joinery-schedule', { of: '.schedule-pane', pad: 0 });
       // Its rows in the drawing language, one renamed in its settings (forum topic 369, decision 1093).
       await t.cmd('standards.options', { drawingLang: 'ro' });
