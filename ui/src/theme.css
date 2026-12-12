@@ -4350,3 +4350,9 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .my-tabs-row .seg-item { padding: 3px 9px; border: 1px solid var(--rule-strong); border-radius: 3px; background: none; color: var(--ink); cursor: pointer; font-size: 12px; }
 .my-tabs-row .seg-item.on { background: var(--accent-wash); border-color: var(--accent); }
 .vv-alpha { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; align-self: center; }
+
+/* Visibility / Graphics keeps its size and place from tab to tab; the tab's content scrolls inside it (forum topic 488). */
+.dialog.vv-dialog { width: min(1500px, calc(100vw - 32px)); height: calc(100vh - 64px); }
+.vv-dialog > .dialog-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.vv-dialog > .dialog-body > * { flex: none; }
+.vv-dialog > .dialog-body > .vv-content { flex: 1 1 auto; min-height: 0; overflow: auto; }

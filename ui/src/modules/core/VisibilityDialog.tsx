@@ -308,7 +308,7 @@ export function VisibilityDialog() {
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide" role="dialog" aria-label="Visibility / Graphics" data-testid="vv-dialog" onClick={(e) => e.stopPropagation()}>
+      <div className="dialog wide vv-dialog" role="dialog" aria-label="Visibility / Graphics" data-testid="vv-dialog" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Visibility / Graphics · {target === '3d' ? '3D' : view?.name ?? 'View'}</span>
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
@@ -372,6 +372,7 @@ export function VisibilityDialog() {
               <span>Sort A–Z</span>
             </label>
           </div>
+          <div className="vv-content" data-testid="vv-content">
           {tab === 'categories' && categoryTable()}
           {tab === 'classes' && classTable(classes)}
           {tab === 'annotations' && (
@@ -492,6 +493,7 @@ export function VisibilityDialog() {
               </>
             )
           )}
+          </div>
         </div>
         <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
       </div>
