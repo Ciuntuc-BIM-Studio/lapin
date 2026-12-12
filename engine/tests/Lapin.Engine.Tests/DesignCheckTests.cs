@@ -212,6 +212,26 @@ public class DesignCheckTests
     }
 
     [Fact]
+    public void Clause_6_4_3s_general_moment_transfer_factor()
+    {
+        // 6.4.3's general expression where the simplified values of Figure 6.21N may not be used: β = 1 + k (MEd/VEd)(u1/W1).
+        // k by Table 6.1, a function of c1/c2 with c1 the side parallel to the eccentricity: 0.45, 0.60, 0.70 and 0.80 at 0.5, 1,
+        // 2 and 3, linear between and held at the ends.
+        Assert.Equal(0.45, ConcreteDesign.MomentK(0.2, 0.4), 9);
+        Assert.Equal(0.60, ConcreteDesign.MomentK(0.4, 0.4), 9);
+        Assert.Equal(0.70, ConcreteDesign.MomentK(0.8, 0.4), 9);
+        Assert.Equal(0.80, ConcreteDesign.MomentK(1.6, 0.4), 9);
+        Assert.Equal(0.75, ConcreteDesign.MomentK(0.6, 0.24), 9);
+        // W1 of a 400 × 400 column at d = 154 mm: 0.4²/2 + 0.4·0.4 + 4·0.4·0.154 + 16·0.154² + 2π·0.154·0.4
+        //   = 0.08 + 0.16 + 0.2464 + 0.379456 + 0.387044 = 1.252900 m².
+        Assert.Equal(1.252900, ConcreteDesign.W1Rectangle(0.4, 0.4, 0.154), 6);
+        Assert.Equal(3.535221, ConcreteDesign.ControlPerimeter1(0.4, 0.4, 0.154), 6);
+        // β = 1 + 0.6·(100/200)·(3.535221/1.252900) = 1 + 0.3·2.82163 = 1.84649; a column with no unbalanced moment takes 1.
+        Assert.Equal(1.8465, ConcreteDesign.BetaGeneral(0.6, 100, 200, 3.535221, 1.252900), 4);
+        Assert.Equal(1, ConcreteDesign.BetaGeneral(0.6, 0, 200, 3.535221, 1.252900), 9);
+    }
+
+    [Fact]
     public void Clause_7_4_2_span_to_depth_ratio()
     {
         // ρ = 0.0061616 > ρ0 = √25·10⁻³ = 0.005: eq. 7.16b with ρ′ = 0, K = 1: 11 + 1.5·5·0.005/0.0061616 = 17.086.
