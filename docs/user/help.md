@@ -12,6 +12,10 @@ Click **Ask Me**, the rabbit at the top right, or press <kbd>F1</kbd> anywhere. 
 
 If Ask Me has no answer, **Send the question** sends it to us. We answer it, and the answer is added to Ask Me for everyone. **Ask on the forum** asks Lapin's users and fans instead: it opens a new topic on the forum with your question as its title.
 
+## The top bar menus
+
+Beside **File**, the top bar has **Edit** (undo and redo, selecting and finding, delete, Preferences), **Project** (project information and settings, levels, location, standards, materials, profiles, links, versions, phases, check, Save as template…) and **Tools** (Commands…, the Script and Graphs panels, My tools, Quick tools, Extensions…, Interface…, Keyboard shortcuts…). They are made of commands that already exist, and show their keys: [The Edit, Project and Tools menus](interface.md#the-edit-project-and-tools-menus) lists them.
+
 ## The help menu
 
 The **?** button next to Ask Me opens the help menu:
@@ -20,6 +24,7 @@ The **?** button next to Ask Me opens the help menu:
 
 - **Ask Lapin…** opens Ask Me.
 - **User guide** opens this guide, in the interface's language.
+- **Keyboard shortcuts…** opens the list of every command the keyboard can reach, with the keys you have set (see [The interface and shortcuts](interface.md)). It is also under **Tools** in the top bar.
 - **Report an issue…** tells us what went wrong, or sends an idea or a question. Say what happened and what you expected, and add a screenshot if it helps. The app's version, its last error messages and what draws Lapin on your computer (the graphics card and its driver, the screen's scale, and in the desktop app the system and its web view) go with the report.
 - **Messages…** shows the replies to your reports. It appears once you have asked for a reply.
 - **Forum** opens Lapin's forum (forum.lapinbim.com), where users and fans talk, show their work and help each other. The forum is in English, but you can write in your own language.
