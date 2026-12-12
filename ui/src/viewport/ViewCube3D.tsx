@@ -61,6 +61,7 @@ export function ViewCube3D() {
   const azimuth = useCamera((c) => c.azimuth);
   const pitch = useCamera((c) => c.pitch);
   const ortho = useCamera((c) => c.ortho);
+  const twoPoint = useCamera((c) => !!c.twoPoint);
   const api = useCamera((c) => c.api);
   // A Flow extra (Preferences → General): off by default, the 3D view as it was.
   const shown = usePrefs((p) => p.viewCube);
@@ -93,6 +94,8 @@ export function ViewCube3D() {
         <button type="button" className="vc-chip" title="Isometric view" onClick={() => go(STANDARD.SW)}>ISO</button>
         <button type="button" className={`vc-chip${ortho ? ' on' : ''}`} title="Toggle perspective / orthographic"
           onClick={() => { playSound('click'); api?.setOrtho(!ortho); }}>{ortho ? 'ORTHO' : 'PERSP'}</button>
+        {!ortho && api?.setTwoPoint && <button type="button" className={`vc-chip${twoPoint ? ' on' : ''}`} title="Two-point perspective: vertical edges stay vertical"
+          onClick={() => { playSound('click'); api.setTwoPoint?.(!twoPoint); }}>2P</button>}
       </div>
     </div>
   );

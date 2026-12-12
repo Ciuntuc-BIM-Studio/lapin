@@ -38,6 +38,7 @@ import { nudgeSelection } from '../viewport/nudge';
 import { useMove3d } from '../viewport/moveIn3d';
 import { cancel as cancelStep } from '../viewport/cad/session';
 import { notify } from './store';
+import { useCamera } from '../viewport/camera';
 import { canPlace, findInBrowser, placeOnSheet, viewIdOfTab } from '../shell/browserFind';
 import { BOOKMARK_SLOTS, gotoCameraBookmark, saveCameraBookmark } from './cameraBookmarks';
 import { openOnboarding } from './onboarding';
@@ -141,6 +142,13 @@ function appCommands(): CommandDef[] {
     { id: 'app.ortho', label: 'Ortho', category: draw, defaults: ['F8'], run: () => useCad.setState((s) => ({ ortho: !s.ortho })) },
     { id: 'app.grid', label: 'Grid', category: draw, defaults: ['F7'], run: toggleGrid },
     { id: 'app.thinLines', label: 'Thin lines', category: views, defaults: [], same: 'TL', run: toggleThinLines },
+    // Two-point perspective in the 3D view (forum topic 488, decision 3132): verticals kept vertical.
+    { id: 'app.twoPoint', label: 'Two-point perspective (3D)', category: views, defaults: [], run: () => {
+      const c = useCamera.getState();
+      if (!c.api?.setTwoPoint) { notify('Open the 3D view first.'); return; }
+      if (c.ortho) { notify('Two-point perspective is for a perspective view: switch PERSP on first.'); return; }
+      c.api.setTwoPoint(!c.twoPoint);
+    } },
     { id: 'app.anchorNext', label: 'Insertion anchor: next', category: draw, defaults: ['F4'], run: () => stepToolAnchor(1) },
     { id: 'app.anchorPrev', label: 'Insertion anchor: previous', category: draw, defaults: ['Shift+F4'], run: () => stepToolAnchor(-1) },
     { id: 'app.datum', label: 'Temporary reference point at the cursor (again: drop it)', category: draw, defaults: ['F6'], run: () => { if (!datumHere()) notify('Start a drawing or placing tool, point at a spot, then press this key: the next point is measured from it.'); } },

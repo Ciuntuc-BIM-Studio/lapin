@@ -54,7 +54,7 @@ function loadCollapsed(): Set<string> {
 function cameraNow(): Record<string, unknown> {
   const c = useCamera.getState();
   // Its field of view (degrees) and the window's proportion too: what a perspective placed on a sheet takes in (forum topic 91).
-  return { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: [c.target.x, c.target.y, c.target.z], ortho: c.ortho, fov: (c.fov * 180) / Math.PI, aspect: c.aspect };
+  return { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: [c.target.x, c.target.y, c.target.z], ortho: c.ortho, fov: (c.fov * 180) / Math.PI, aspect: c.aspect, ...(c.twoPoint && !c.ortho ? { twoPoint: true } : {}) };
 }
 
 const made = (r: unknown): string | null => (r as { id?: string } | null)?.id ?? null;

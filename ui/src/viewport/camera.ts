@@ -21,6 +21,8 @@ export interface CameraState extends CameraPose {
   zoom: number;
   /** Width over height of the view. */
   aspect: number;
+  /** Two-point perspective (decision 3132, twoPoint.ts): the picture taken level with a shifted lens, so verticals stay vertical. Perspective only. */
+  twoPoint?: boolean;
 }
 
 export interface CameraApi {
@@ -37,6 +39,8 @@ export interface CameraApi {
   /** Frame a box (the selection's), its middle the target. */
   fitBox?(box: { min: Vec3; max: Vec3 }, animate?: boolean): void;
   setOrtho(on: boolean): void;
+  /** Two-point perspective on or off (decision 3132); it shows in perspective, an orthographic view keeps the choice for when it is one again. */
+  setTwoPoint?(on: boolean): void;
   /** The view as drawn now, a PNG data URL at most `maxWidth` wide (a remark's snapshot); null when it cannot be read. */
   snapshot(maxWidth?: number): string | null;
   /** The view drawn now, on its canvas, to be copied at once (the 4D simulation's video frames); null while there is none. */
@@ -48,7 +52,7 @@ export interface CameraApi {
 }
 
 export const useCamera = create<CameraState & { api: CameraApi | null }>(() => ({
-  azimuth: Math.PI / 4, pitch: -0.5, distance: 30, target: { x: 0, y: 0, z: 0 }, position: { x: -20, y: -20, z: 15 }, fov: (45 * Math.PI) / 180, ortho: false, zoom: 1, aspect: 16 / 9, api: null,
+  azimuth: Math.PI / 4, pitch: -0.5, distance: 30, target: { x: 0, y: 0, z: 0 }, position: { x: -20, y: -20, z: 15 }, fov: (45 * Math.PI) / 180, ortho: false, zoom: 1, aspect: 16 / 9, twoPoint: false, api: null,
 }));
 
 /** The look direction of a pose (unit). */
