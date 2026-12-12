@@ -11641,6 +11641,20 @@ export const DA: Record<string, string> = {
   "The shift is a length or =formula.": "Forskydningen er en længde eller =formel.",
   "An inset is a length or =formula.": "En indrykning er en længde eller =formel.",
   "A panel is thicker than nothing.": "En plade er tykkere end ingenting.",
+  "New solid": "Nyt legeme",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Et nyt legeme af fladen: originalen forbliver som den er (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Et nyt selvstændigt legeme: originalen er uændret. Dets afstand, klasse og fase står i dets egenskaber.",
+  "Extrude new solid (DME)": "Ekstrudér nyt legeme (DME)",
+  "Extrude new solid": "Ekstrudér nyt legeme",
+  "A new solid of its own: the original stays as it is": "Et nyt selvstændigt legeme: originalen forbliver som den er",
+  "No phase": "Ingen fase",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Hold Ctrl (⌘ på Mac) nede for at skifte, mens du klikker",
+  "Extrude a new solid": "Ekstrudér et nyt legeme",
+  "Extrude by more than nothing.": "Ekstrudér med mere end ingenting.",
+  "How far: type a distance (negative goes the other way).": "Hvor langt: skriv en afstand (negativ går den anden vej).",
+  "Phases are not part of this edition: leave the phase out.": "Faser er ikke en del af denne udgave: udelad fasen.",
+  "The region needs three corners at least, not in a line.": "Området skal have mindst tre hjørner, ikke på linje.",
+  "The region is not flat: its corners lie off one plane.": "Området er ikke plant: dets hjørner ligger ikke i ét plan.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

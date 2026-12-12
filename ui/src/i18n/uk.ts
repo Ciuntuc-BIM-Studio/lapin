@@ -17801,6 +17801,20 @@ export const UK: Record<string, string> = {
   "The shift is a length or =formula.": "Зсув — це довжина або =формула.",
   "An inset is a length or =formula.": "Відступ — це довжина або =формула.",
   "A panel is thicker than nothing.": "Панель товща за ніщо.",
+  "New solid": "Нове тіло",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Нове тіло з грані: оригінал лишається як є (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Нове самостійне тіло: оригінал не змінився. Його відстань, клас і фаза — у властивостях.",
+  "Extrude new solid (DME)": "Видавити нове тіло (DME)",
+  "Extrude new solid": "Видавити нове тіло",
+  "A new solid of its own: the original stays as it is": "Нове самостійне тіло: оригінал лишається як є",
+  "No phase": "Без фази",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Утримуйте Ctrl (⌘ на Mac), щоб перемкнути під час клацання",
+  "Extrude a new solid": "Видавити нове тіло",
+  "Extrude by more than nothing.": "Видавіть більше ніж на нуль.",
+  "How far: type a distance (negative goes the other way).": "Як далеко: введіть відстань (від’ємна — в інший бік).",
+  "Phases are not part of this edition: leave the phase out.": "Фази не входять до цього видання: не вказуйте фазу.",
+  "The region needs three corners at least, not in a line.": "Області потрібно щонайменше три кути, не на одній прямій.",
+  "The region is not flat: its corners lie off one plane.": "Область не пласка: її кути не лежать в одній площині.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

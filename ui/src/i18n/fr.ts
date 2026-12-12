@@ -11608,6 +11608,20 @@ export const FR: Record<string, string> = {
   "The shift is a length or =formula.": "Le décalage est une longueur ou =formule.",
   "An inset is a length or =formula.": "Un retrait est une longueur ou =formule.",
   "A panel is thicker than nothing.": "Un panneau est plus épais que rien.",
+  "New solid": "Nouveau solide",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Un nouveau solide de la face : l’original reste tel quel (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Un nouveau solide indépendant : l’original est inchangé. Sa distance, sa classe et sa phase sont dans ses propriétés.",
+  "Extrude new solid (DME)": "Extruder un nouveau solide (DME)",
+  "Extrude new solid": "Extruder un nouveau solide",
+  "A new solid of its own: the original stays as it is": "Un nouveau solide indépendant : l’original reste tel quel",
+  "No phase": "Aucune phase",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Maintenez Ctrl (⌘ sur Mac) pour basculer au moment du clic",
+  "Extrude a new solid": "Extruder un nouveau solide",
+  "Extrude by more than nothing.": "Extrudez de plus que rien.",
+  "How far: type a distance (negative goes the other way).": "Jusqu’où : tapez une distance (négative, elle va dans l’autre sens).",
+  "Phases are not part of this edition: leave the phase out.": "Les phases ne font pas partie de cette édition : laissez la phase de côté.",
+  "The region needs three corners at least, not in a line.": "La région a besoin d’au moins trois coins, non alignés.",
+  "The region is not flat: its corners lie off one plane.": "La région n’est pas plane : ses coins ne sont pas dans un même plan.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

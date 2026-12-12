@@ -11700,6 +11700,20 @@ export const LO: Record<string, string> = {
   "The shift is a length or =formula.": "ໄລຍະເລື່ອນແມ່ນຄວາມຍາວ ຫຼື =ສູດ.",
   "An inset is a length or =formula.": "ໄລຍະຮ່ນແມ່ນຄວາມຍາວ ຫຼື =ສູດ.",
   "A panel is thicker than nothing.": "ແຜງໜາກວ່າສູນ.",
+  "New solid": "ທ່ອນແຂງໃໝ່",
+  "A new solid of the face: the original stays as it is (Ctrl)": "ທ່ອນແຂງໃໝ່ຈາກໜ້າ: ຕົ້ນສະບັບຍັງຄືເດີມ (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "ທ່ອນແຂງໃໝ່ແຍກຕ່າງຫາກ: ຕົ້ນສະບັບບໍ່ປ່ຽນ. ໄລຍະ, ປະເພດ ແລະ ໄລຍະການກໍ່ສ້າງຢູ່ໃນຄຸນສົມບັດຂອງມັນ.",
+  "Extrude new solid (DME)": "ອັດອອກທ່ອນແຂງໃໝ່ (DME)",
+  "Extrude new solid": "ອັດອອກທ່ອນແຂງໃໝ່",
+  "A new solid of its own: the original stays as it is": "ທ່ອນແຂງໃໝ່ແຍກຕ່າງຫາກ: ຕົ້ນສະບັບຍັງຄືເດີມ",
+  "No phase": "ບໍ່ມີໄລຍະ",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "ກົດ Ctrl ຄ້າງໄວ້ (⌘ ໃນ Mac) ເພື່ອສະຫຼັບຕອນຄລິກ",
+  "Extrude a new solid": "ອັດອອກທ່ອນແຂງໃໝ່ໜຶ່ງອັນ",
+  "Extrude by more than nothing.": "ອັດອອກໃຫ້ຫຼາຍກວ່າບໍ່ມີຫຍັງ.",
+  "How far: type a distance (negative goes the other way).": "ໄກເທົ່າໃດ: ພິມໄລຍະ (ຄ່າລົບໄປທາງກົງກັນຂ້າມ).",
+  "Phases are not part of this edition: leave the phase out.": "ໄລຍະການກໍ່ສ້າງບໍ່ຢູ່ໃນສະບັບນີ້: ຢ່າໃສ່ໄລຍະ.",
+  "The region needs three corners at least, not in a line.": "ພື້ນທີ່ຕ້ອງມີຢ່າງໜ້ອຍສາມມຸມ, ບໍ່ຢູ່ໃນເສັ້ນດຽວ.",
+  "The region is not flat: its corners lie off one plane.": "ພື້ນທີ່ບໍ່ຮາບພຽງ: ມຸມຂອງມັນບໍ່ຢູ່ໃນລະນາບດຽວ.",
 };
 
 /** Phrases with a number or a name in them. */

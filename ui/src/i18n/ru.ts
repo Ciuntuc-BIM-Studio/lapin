@@ -17801,6 +17801,20 @@ export const RU: Record<string, string> = {
   "The shift is a length or =formula.": "Смещение — это длина или =формула.",
   "An inset is a length or =formula.": "Отступ — это длина или =формула.",
   "A panel is thicker than nothing.": "Панель толще, чем ничто.",
+  "New solid": "Новое тело",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Новое тело из грани: исходное остаётся как есть (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Новое самостоятельное тело: исходное не изменилось. Его расстояние, класс и стадия — в свойствах.",
+  "Extrude new solid (DME)": "Выдавить новое тело (DME)",
+  "Extrude new solid": "Выдавить новое тело",
+  "A new solid of its own: the original stays as it is": "Новое самостоятельное тело: исходное остаётся как есть",
+  "No phase": "Без стадии",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Удерживайте Ctrl (⌘ на Mac), чтобы переключить при щелчке",
+  "Extrude a new solid": "Выдавить новое тело",
+  "Extrude by more than nothing.": "Выдавите больше чем на ноль.",
+  "How far: type a distance (negative goes the other way).": "Как далеко: введите расстояние (отрицательное — в другую сторону).",
+  "Phases are not part of this edition: leave the phase out.": "Стадии не входят в эту редакцию: не указывайте стадию.",
+  "The region needs three corners at least, not in a line.": "Области нужно хотя бы три угла, не на одной прямой.",
+  "The region is not flat: its corners lie off one plane.": "Область не плоская: её углы не лежат в одной плоскости.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

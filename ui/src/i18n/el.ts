@@ -17766,6 +17766,20 @@ export const EL: Record<string, string> = {
   "The shift is a length or =formula.": "Η μετατόπιση είναι μήκος ή =τύπος.",
   "An inset is a length or =formula.": "Η υποχώρηση είναι μήκος ή =τύπος.",
   "A panel is thicker than nothing.": "Ένα πάνελ είναι παχύτερο από το τίποτα.",
+  "New solid": "Νέο στερεό",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Νέο στερεό από την όψη: το αρχικό μένει όπως είναι (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Ένα νέο αυτόνομο στερεό: το αρχικό δεν αλλάζει. Η απόσταση, η κλάση και η φάση του είναι στις ιδιότητές του.",
+  "Extrude new solid (DME)": "Εξώθηση νέου στερεού (DME)",
+  "Extrude new solid": "Εξώθηση νέου στερεού",
+  "A new solid of its own: the original stays as it is": "Ένα νέο αυτόνομο στερεό: το αρχικό μένει όπως είναι",
+  "No phase": "Χωρίς φάση",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Κρατήστε πατημένο το Ctrl (⌘ σε Mac) για εναλλαγή όταν κάνετε κλικ",
+  "Extrude a new solid": "Εξώθηση ενός νέου στερεού",
+  "Extrude by more than nothing.": "Εξώθηση κατά κάτι περισσότερο από το τίποτα.",
+  "How far: type a distance (negative goes the other way).": "Πόσο μακριά: πληκτρολογήστε απόσταση (αρνητική πηγαίνει προς την άλλη πλευρά).",
+  "Phases are not part of this edition: leave the phase out.": "Οι φάσεις δεν περιλαμβάνονται σε αυτή την έκδοση: αφήστε τη φάση έξω.",
+  "The region needs three corners at least, not in a line.": "Η περιοχή χρειάζεται τουλάχιστον τρεις γωνίες, όχι στην ίδια ευθεία.",
+  "The region is not flat: its corners lie off one plane.": "Η περιοχή δεν είναι επίπεδη: οι γωνίες της δεν βρίσκονται σε ένα επίπεδο.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -11726,6 +11726,20 @@ export const PT_PT: Record<string, string> = {
   "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Desligado por predefinição: o clique direito abre o menu de contexto como sempre. O Quad mostra o tipo, o nome, o nível e as propriedades principais da seleção (editáveis), os comandos que a alteram, os usados há pouco e o que fazer com a seleção; a sua própria tecla (Shift+F12 por predefinição, alterada em Atalhos de teclado) abre-o no cursor de qualquer forma.",
   // A polyline's measures written on the drawing (forum topic 490, decisions 3170–3173).
   "Write it on the drawing": "Escrever no desenho", "On the drawing": "No desenho", "Tick a length, the area or a side below to write it on the drawing, live, in the drafting standards' dimension style": "Assinale abaixo um comprimento, a área ou um lado para o escrever no desenho, sempre atualizado, no estilo de cota das normas de desenho", "all sides": "todos os lados", "Measures style": "Estilo das medidas", "The dimension style the measures on the drawing are written in: its text style, unit, precision and gap; default: the standard one": "O estilo de cota em que as medidas são escritas no desenho: estilo de texto, unidade, precisão e afastamento; predefinido: o standard", "Length words": "Texto do comprimento", "The words around the length written on the drawing; {value} is the length. Empty: P = {value} on a closed polyline, L = {value} on an open one": "As palavras à volta do comprimento escrito no desenho; {value} é o comprimento. Vazio: P = {value} numa polilinha fechada, L = {value} numa aberta", "Area words": "Texto da área", "The words around the area written on the drawing; {value} is the area. Empty: A = {value}": "As palavras à volta da área escrita no desenho; {value} é a área. Vazio: A = {value}",
+  "New solid": "Novo sólido",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Um novo sólido a partir da face: o original fica como está (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Um novo sólido independente: o original não muda. A sua distância, classe e fase estão nas propriedades.",
+  "Extrude new solid (DME)": "Extrudir novo sólido (DME)",
+  "Extrude new solid": "Extrudir novo sólido",
+  "A new solid of its own: the original stays as it is": "Um novo sólido independente: o original fica como está",
+  "No phase": "Sem fase",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Mantenha Ctrl (⌘ no Mac) premido para alternar ao clicar",
+  "Extrude a new solid": "Extrudir um novo sólido",
+  "Extrude by more than nothing.": "Extrude mais do que nada.",
+  "How far: type a distance (negative goes the other way).": "Até onde: escreva uma distância (negativa vai para o outro lado).",
+  "Phases are not part of this edition: leave the phase out.": "As fases não fazem parte desta edição: deixe a fase de fora.",
+  "The region needs three corners at least, not in a line.": "A região precisa de pelo menos três cantos, não alinhados.",
+  "The region is not flat: its corners lie off one plane.": "A região não é plana: os seus cantos não estão num plano.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

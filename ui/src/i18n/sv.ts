@@ -17823,6 +17823,20 @@ export const SV: Record<string, string> = {
   "The shift is a length or =formula.": "Förskjutningen är en längd eller =formel.",
   "An inset is a length or =formula.": "En indragning är en längd eller =formel.",
   "A panel is thicker than nothing.": "En skiva är tjockare än ingenting.",
+  "New solid": "Ny solid",
+  "A new solid of the face: the original stays as it is (Ctrl)": "En ny solid av ytan: originalet förblir som det är (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "En ny fristående solid: originalet är oförändrat. Dess avstånd, klass och fas finns i dess egenskaper.",
+  "Extrude new solid (DME)": "Extrudera ny solid (DME)",
+  "Extrude new solid": "Extrudera ny solid",
+  "A new solid of its own: the original stays as it is": "En ny fristående solid: originalet förblir som det är",
+  "No phase": "Ingen fas",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Håll ned Ctrl (⌘ på Mac) för att växla när du klickar",
+  "Extrude a new solid": "Extrudera en ny solid",
+  "Extrude by more than nothing.": "Extrudera med mer än ingenting.",
+  "How far: type a distance (negative goes the other way).": "Hur långt: skriv ett avstånd (negativt går åt andra hållet).",
+  "Phases are not part of this edition: leave the phase out.": "Faser ingår inte i den här utgåvan: utelämna fasen.",
+  "The region needs three corners at least, not in a line.": "Området behöver minst tre hörn, inte på en linje.",
+  "The region is not flat: its corners lie off one plane.": "Området är inte plant: dess hörn ligger inte i ett plan.",
 };
 
 /** Phrases with a number or a name in them. */

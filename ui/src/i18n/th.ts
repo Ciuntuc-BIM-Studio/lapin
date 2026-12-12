@@ -17823,6 +17823,20 @@ export const TH: Record<string, string> = {
   "The shift is a length or =formula.": "ระยะเลื่อนคือความยาวหรือ =สูตร.",
   "An inset is a length or =formula.": "ระยะร่นคือความยาวหรือ =สูตร.",
   "A panel is thicker than nothing.": "แผงหนากว่าศูนย์.",
+  "New solid": "ทรงตันใหม่",
+  "A new solid of the face: the original stays as it is (Ctrl)": "ทรงตันใหม่จากหน้า: ต้นฉบับคงเดิม (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "ทรงตันใหม่ที่แยกเป็นอิสระ: ต้นฉบับไม่เปลี่ยน ระยะ ประเภท และเฟสอยู่ในคุณสมบัติของมัน.",
+  "Extrude new solid (DME)": "อัดรีดทรงตันใหม่ (DME)",
+  "Extrude new solid": "อัดรีดทรงตันใหม่",
+  "A new solid of its own: the original stays as it is": "ทรงตันใหม่ที่แยกเป็นอิสระ: ต้นฉบับคงเดิม",
+  "No phase": "ไม่มีเฟส",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "กด Ctrl ค้างไว้ (⌘ บน Mac) เพื่อสลับขณะคลิก",
+  "Extrude a new solid": "อัดรีดทรงตันใหม่หนึ่งชิ้น",
+  "Extrude by more than nothing.": "อัดรีดให้มากกว่าศูนย์.",
+  "How far: type a distance (negative goes the other way).": "ไกลเท่าใด: พิมพ์ระยะ (ค่าลบไปอีกทาง).",
+  "Phases are not part of this edition: leave the phase out.": "รุ่นนี้ไม่มีเฟส: ไม่ต้องระบุเฟส.",
+  "The region needs three corners at least, not in a line.": "พื้นที่ต้องมีอย่างน้อยสามมุม ไม่อยู่บนเส้นเดียวกัน.",
+  "The region is not flat: its corners lie off one plane.": "พื้นที่ไม่เรียบ: มุมของมันไม่อยู่บนระนาบเดียว.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -11600,6 +11600,20 @@ export const RO: Record<string, string> = {
   "The shift is a length or =formula.": "Decalajul este o lungime sau =formulă.",
   "An inset is a length or =formula.": "O retragere este o lungime sau =formulă.",
   "A panel is thicker than nothing.": "Un panou e mai gros decât nimic.",
+  "New solid": "Solid nou",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Un solid nou din față: originalul rămâne cum e (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Un solid nou de sine stătător: originalul e neschimbat. Distanța, clasa și faza lui sunt în proprietăți.",
+  "Extrude new solid (DME)": "Extrudează solid nou (DME)",
+  "Extrude new solid": "Extrudează solid nou",
+  "A new solid of its own: the original stays as it is": "Un solid nou de sine stătător: originalul rămâne cum e",
+  "No phase": "Fără fază",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Ține apăsat Ctrl (⌘ pe Mac) ca să comuți în timp ce dai clic",
+  "Extrude a new solid": "Extrudează un solid nou",
+  "Extrude by more than nothing.": "Extrudează cu mai mult decât nimic.",
+  "How far: type a distance (negative goes the other way).": "Cât de departe: scrie o distanță (negativ merge în sens opus).",
+  "Phases are not part of this edition: leave the phase out.": "Fazele nu fac parte din această ediție: lasă faza deoparte.",
+  "The region needs three corners at least, not in a line.": "Regiunea are nevoie de cel puțin trei colțuri, nu pe o linie.",
+  "The region is not flat: its corners lie off one plane.": "Regiunea nu e plană: colțurile ei nu stau într-un singur plan.",
 };
 
 /** Phrases with a number or a name in them. */

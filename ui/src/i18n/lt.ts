@@ -17791,6 +17791,20 @@ export const LT: Record<string, string> = {
   "The shift is a length or =formula.": "Poslinkis yra ilgis arba =formulė.",
   "An inset is a length or =formula.": "Įtraukimas yra ilgis arba =formulė.",
   "A panel is thicker than nothing.": "Plokštė yra storesnė už nieką.",
+  "New solid": "Naujas kūnas",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Naujas kūnas iš paviršiaus: originalas lieka koks buvo (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Naujas savarankiškas kūnas: originalas nepakito. Jo atstumas, klasė ir etapas yra savybėse.",
+  "Extrude new solid (DME)": "Išspausti naują kūną (DME)",
+  "Extrude new solid": "Išspausti naują kūną",
+  "A new solid of its own: the original stays as it is": "Naujas savarankiškas kūnas: originalas lieka koks buvo",
+  "No phase": "Be etapo",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Laikykite Ctrl (⌘ „Mac“), kad perjungtumėte spustelėdami",
+  "Extrude a new solid": "Išspausti naują kūną",
+  "Extrude by more than nothing.": "Išspauskite daugiau nei nieko.",
+  "How far: type a distance (negative goes the other way).": "Kaip toli: įveskite atstumą (neigiamas eina į kitą pusę).",
+  "Phases are not part of this edition: leave the phase out.": "Etapai nėra šio leidimo dalis: etapo nenurodykite.",
+  "The region needs three corners at least, not in a line.": "Sričiai reikia bent trijų kampų, ne vienoje linijoje.",
+  "The region is not flat: its corners lie off one plane.": "Sritis nėra plokščia: jos kampai nėra vienoje plokštumoje.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

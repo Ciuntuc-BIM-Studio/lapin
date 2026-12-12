@@ -11646,6 +11646,20 @@ export const PL: Record<string, string> = {
   "The shift is a length or =formula.": "Przesunięcie to długość lub =formuła.",
   "An inset is a length or =formula.": "Cofnięcie to długość lub =formuła.",
   "A panel is thicker than nothing.": "Płyta jest grubsza niż nic.",
+  "New solid": "Nowa bryła",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Nowa bryła z powierzchni: oryginał zostaje bez zmian (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Nowa, samodzielna bryła: oryginał bez zmian. Jej odległość, klasa i faza są we właściwościach.",
+  "Extrude new solid (DME)": "Wyciągnij nową bryłę (DME)",
+  "Extrude new solid": "Wyciągnij nową bryłę",
+  "A new solid of its own: the original stays as it is": "Nowa, samodzielna bryła: oryginał zostaje bez zmian",
+  "No phase": "Bez fazy",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Przytrzymaj Ctrl (⌘ na Macu), aby przełączyć przy kliknięciu",
+  "Extrude a new solid": "Wyciągnij nową bryłę",
+  "Extrude by more than nothing.": "Wyciągnij o więcej niż nic.",
+  "How far: type a distance (negative goes the other way).": "Jak daleko: wpisz odległość (ujemna idzie w drugą stronę).",
+  "Phases are not part of this edition: leave the phase out.": "Fazy nie są częścią tej edycji: pomiń fazę.",
+  "The region needs three corners at least, not in a line.": "Obszar wymaga co najmniej trzech narożników, nie na jednej linii.",
+  "The region is not flat: its corners lie off one plane.": "Obszar nie jest płaski: jego narożniki nie leżą w jednej płaszczyźnie.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

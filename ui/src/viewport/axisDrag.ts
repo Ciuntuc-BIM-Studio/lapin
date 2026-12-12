@@ -50,8 +50,15 @@ export interface AxisDragSpec {
   options?: { label: string; values: { value: string; label: string }[]; value: string };
   /** Dropped (Esc, ×): what is left of it then (a shape drawn on a face stays a sketch); nothing when not given. */
   cancel?(): void;
-  /** Applies it; the drag ends whatever it returns. */
-  commit(distance: number, axis: number, option?: string): void | Promise<unknown>;
+  /**
+   * The other way of applying it, held with Ctrl/⌘ (or switched on in the chip): Push/Pull's new solid, the original left
+   * unchanged (in-app idea #297, decision 3220). Its label in the chip; the preview drawn in its colour while it is on.
+   */
+  alternate?: { label: string; hint: string };
+  /** It always makes a new solid (DME): the preview drawn in the new solid's colour, whatever the distance's sign. */
+  newSolid?: boolean;
+  /** Applies it; the drag ends whatever it returns. `alternate`: applied the other way (Ctrl held, or the chip's toggle on). */
+  commit(distance: number, axis: number, option?: string, alternate?: boolean): void | Promise<unknown>;
 }
 
 interface AxisDragState {
@@ -64,20 +71,28 @@ interface AxisDragState {
   option: string | undefined;
   /** The point of the model the distance was taken from (an endpoint, a midpoint or a crossing near the cursor), if any. */
   snap: { point: Vec3; kind: string } | null;
+  /** The spec's alternate switched on in the chip (kept for the drag). */
+  alternate: boolean;
+  /** Ctrl/⌘ held now: the alternate while it is held (the chip's toggle turned the other way). */
+  held: boolean;
 }
 
-export const useAxisDrag = create<AxisDragState>(() => ({ spec: null, axis: 0, distance: 0, text: '', option: undefined, snap: null }));
+const cleared = { spec: null, axis: 0, distance: 0, text: '', option: undefined, snap: null, alternate: false, held: false };
+export const useAxisDrag = create<AxisDragState>(() => ({ ...cleared }));
+
+/** Whether the drag would be applied the other way now: the chip's toggle, flipped while Ctrl/⌘ is held; never without an alternate. */
+export const alternateOn = (s: Pick<AxisDragState, 'spec' | 'alternate' | 'held'>): boolean => !!s.spec?.alternate && s.alternate !== s.held;
 
 /** The distance last applied by each operation, Enter's value when nothing was dragged or typed (as SketchUp repeats it). */
 const lastBy = new Map<string, number>();
 export const lastDistance = (title: string) => lastBy.get(title);
 
 export function beginAxisDrag(spec: AxisDragSpec): void {
-  useAxisDrag.setState({ spec, axis: spec.axes.length - 1, distance: spec.start ?? 0, text: '', option: spec.options?.value, snap: null });
+  useAxisDrag.setState({ ...cleared, spec, axis: spec.axes.length - 1, distance: spec.start ?? 0, option: spec.options?.value });
 }
 
 export function endAxisDrag(): void {
-  useAxisDrag.setState({ spec: null, axis: 0, distance: 0, text: '', option: undefined, snap: null });
+  useAxisDrag.setState({ ...cleared });
 }
 
 /** Dropped by the user (Esc, ×): the spec's own cancel, then the drag ends. */
@@ -87,16 +102,21 @@ export function cancelAxisDrag(): void {
   spec?.cancel?.();
 }
 
-/** Applied: the distance (the typed one, else the dragged one, else the last applied when nothing moved) along the axis set. */
-export async function commitAxisDrag(typed: number | null): Promise<void> {
-  const { spec, axis, distance, option } = useAxisDrag.getState();
+/**
+ * Applied: the distance (the typed one, else the dragged one, else the last applied when nothing moved) along the axis set;
+ * `ctrl`: whether Ctrl/⌘ was down with the click or the key that applied it (the alternate, when the spec has one).
+ */
+export async function commitAxisDrag(typed: number | null, ctrl?: boolean): Promise<void> {
+  const st = useAxisDrag.getState();
+  const { spec, axis, distance, option } = st;
   if (!spec) return;
+  const alternate = alternateOn(ctrl == null ? st : { ...st, held: ctrl });
   let d = typed ?? distance;
   if (typed == null && Math.abs(d - (spec.start ?? 0)) < 1e-9 && lastBy.has(spec.title)) d = lastBy.get(spec.title)!;
   endAxisDrag();
   if (Math.abs(d) < 1e-9 && !spec.zero) return;
   lastBy.set(spec.title, d);
-  await spec.commit(d, axis, option);
+  await spec.commit(d, axis, option, alternate);
 }
 
 const dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;

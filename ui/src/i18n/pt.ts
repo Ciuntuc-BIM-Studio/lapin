@@ -11644,6 +11644,20 @@ export const PT: Record<string, string> = {
   "The shift is a length or =formula.": "O deslocamento é um comprimento ou =fórmula.",
   "An inset is a length or =formula.": "Um recuo é um comprimento ou =fórmula.",
   "A panel is thicker than nothing.": "Um painel é mais espesso que nada.",
+  "New solid": "Novo sólido",
+  "A new solid of the face: the original stays as it is (Ctrl)": "Um novo sólido a partir da face: o original fica como está (Ctrl)",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "Um novo sólido independente: o original não muda. Sua distância, classe e fase estão nas propriedades.",
+  "Extrude new solid (DME)": "Extrudar novo sólido (DME)",
+  "Extrude new solid": "Extrudar novo sólido",
+  "A new solid of its own: the original stays as it is": "Um novo sólido independente: o original fica como está",
+  "No phase": "Sem fase",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "Segure Ctrl (⌘ no Mac) para alternar ao clicar",
+  "Extrude a new solid": "Extrudar um novo sólido",
+  "Extrude by more than nothing.": "Extrude mais que nada.",
+  "How far: type a distance (negative goes the other way).": "Até onde: digite uma distância (negativa vai para o outro lado).",
+  "Phases are not part of this edition: leave the phase out.": "As fases não fazem parte desta edição: deixe a fase de fora.",
+  "The region needs three corners at least, not in a line.": "A região precisa de pelo menos três cantos, não alinhados.",
+  "The region is not flat: its corners lie off one plane.": "A região não é plana: seus cantos não estão num plano.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

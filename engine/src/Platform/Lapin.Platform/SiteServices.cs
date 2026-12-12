@@ -17,6 +17,9 @@ public interface IPhaseService
 {
     /// <summary>The active phase if it is an execution phase, else the first execution phase; one is added (after the others) when the project has none.</summary>
     string EnsureExecutionPhase(ICommandContext ctx);
+
+    /// <summary>Whether the project has a phase of that id (a phase a new element is created in, decision 3220).</summary>
+    bool HasPhase(IModelView model, string id) => false;
 }
 
 /// <summary>

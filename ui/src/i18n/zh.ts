@@ -11639,6 +11639,20 @@ export const ZH: Record<string, string> = {
   "The shift is a length or =formula.": "偏移是长度或 =公式。",
   "An inset is a length or =formula.": "退让是长度或 =公式。",
   "A panel is thicker than nothing.": "面板的厚度大于零。",
+  "New solid": "新实体",
+  "A new solid of the face: the original stays as it is (Ctrl)": "由该面生成新实体：原对象保持不变（Ctrl）",
+  "A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.": "一个独立的新实体：原对象不变。其距离、类别和阶段见其属性。",
+  "Extrude new solid (DME)": "拉伸新实体（DME）",
+  "Extrude new solid": "拉伸新实体",
+  "A new solid of its own: the original stays as it is": "一个独立的新实体：原对象保持不变",
+  "No phase": "无阶段",
+  "Hold Ctrl (⌘ on a Mac) to switch while you click": "按住 Ctrl（Mac 上为 ⌘）在点击时切换",
+  "Extrude a new solid": "拉伸一个新实体",
+  "Extrude by more than nothing.": "拉伸距离不能为零。",
+  "How far: type a distance (negative goes the other way).": "多远：输入距离（负值朝另一侧）。",
+  "Phases are not part of this edition: leave the phase out.": "此版本不含阶段：请省略阶段。",
+  "The region needs three corners at least, not in a line.": "区域至少需要三个不共线的角点。",
+  "The region is not flat: its corners lie off one plane.": "区域不平：其角点不在同一平面上。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

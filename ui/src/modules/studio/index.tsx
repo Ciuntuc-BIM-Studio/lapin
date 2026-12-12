@@ -36,6 +36,7 @@ import { PartsEditorBar } from './PartsEditorBar';
 import { addStep, editedPlacedPart, stepRequest } from './partStepCalls';
 import { panelTools } from './panelTools';
 import { pushPullFeature } from './partsEditorModel';
+import { extrudeFaceArgs, phaseChoices, rememberPhase, rememberedPhase, type PhaseRow } from './directModel';
 import { registerPartsCatalog } from './parts/PartsCatalog';
 import { PartSketch3D } from './PartSketchEdit';
 import { ConstraintOverlay } from './ConstraintOverlay';
@@ -407,7 +408,10 @@ const pushPull: ToolDef = {
     beginAxisDrag({
       title: 'Push/Pull', at: middleOf(face.outline), axes: [{ dir: face.normal }], preview: { kind: 'prism', outline: face.outline },
       hint: 'Out adds, in takes away',
-      commit: async (d) => {
+      // Ctrl + Push/Pull (in-app idea #297, decision 3220): a new solid of the face, the original left as it was.
+      alternate: NEW_SOLID,
+      commit: async (d, _axis, _option, asNew) => {
+        if (asNew) { await extrudeNew(extrudeFaceArgs(p, d)); return; }
         // In the Parts editor the push is a step of the part, in every object of it.
         if (editedPlacedPart() === p.id) {
           if (Math.abs(d) < 1e-6) return;
@@ -416,6 +420,50 @@ const pushPull: ToolDef = {
         }
         const r = await execute('studio.pushPull', { ...p, distance: d }) as { how?: string } | null;
         if (r) notify(PUSHED[r.how ?? ''] ?? 'Pushed or pulled.');
+      },
+    });
+  },
+};
+
+/** Push/Pull's other way, with Ctrl held (decision 3220). */
+const NEW_SOLID = { label: 'New solid', hint: 'A new solid of the face: the original stays as it is (Ctrl)' };
+
+/** A new solid of a face or a region (studio.extrudeNew), selected once made. */
+async function extrudeNew(args: Record<string, unknown>): Promise<void> {
+  const r = await execute('studio.extrudeNew', args) as { id?: string } | null;
+  if (!r?.id) return;
+  useUi.setState({ selected: [r.id], selection: r.id });
+  notify('A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.');
+}
+
+/** The project's phases, when the edition has them (for the phase a new solid is created in), else none. */
+async function projectPhases(): Promise<PhaseRow[] | null> {
+  if (!hasModule('phases')) return null;
+  const s = await query<{ phases?: PhaseRow[] }>('phases.settings').catch(() => null);
+  return s?.phases?.length ? s.phases : null;
+}
+
+/**
+ * DME, Direct Modeling Extrude (BricsCAD's; in-app idea #297, decision 3220): the face picked (or the region of it round
+ * the pick) taken by the mouse along its normal into a new solid of its own, the element it came from left unchanged; the
+ * chip chooses the phase it is created in (an extension New beside an Existing slab), kept for the next one.
+ */
+const dme: ToolDef = {
+  id: 'studio.dme', label: 'Extrude new solid (DME)', icon: CopyPlus, shortcut: 'DME',
+  gesture: faceGesture(),
+  complete: async (input) => {
+    const p = picked(input);
+    if (!p) return;
+    const face = await flatFace(p);
+    if (!face) return;
+    const phases = await projectPhases();
+    beginAxisDrag({
+      title: 'Extrude new solid', at: middleOf(face.outline), axes: [{ dir: face.normal }], preview: { kind: 'prism', outline: face.outline },
+      hint: 'A new solid of its own: the original stays as it is', newSolid: true,
+      ...(phases ? { options: { label: 'Phase', values: phaseChoices(phases), value: rememberedPhase(phases) } } : {}),
+      commit: async (d, _axis, phase) => {
+        rememberPhase(phase);
+        await extrudeNew(extrudeFaceArgs(p, d, phase || undefined));
       },
     });
   },
@@ -917,7 +965,7 @@ const studio: LapinModule = {
       { label: 'BIM', tools: [bimifyTool], small: [classLayersTool] },
       {
         label: 'Modify',
-        tools: [pushPull, pulldownTool('studio.more.round', 'Fillet', roundTool('fillet').icon, [roundTool('fillet'), roundTool('chamfer')]), shell],
+        tools: [pushPull, dme, pulldownTool('studio.more.round', 'Fillet', roundTool('fillet').icon, [roundTool('fillet'), roundTool('chamfer')]), shell],
         small: [upTo, pulldownTool('studio.more.splitSlice', splitTool('split').label, splitTool('split').icon, [splitTool('split'), splitTool('slice')]), makeSolid,
           pulldownTool('studio.more.arrays', 'Arrays', Grid3x3, [array, polarArray]),
           pulldownTool('studio.more.transform', 'Move, rotate, mirror', Move3d, [move3d, rotate3d, mirror3d])],
