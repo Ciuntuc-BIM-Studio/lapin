@@ -12,7 +12,7 @@ namespace Lapin.Analysis.Design;
 /// module lays on the slab, as <c>DesignRun.ModelledBars</c> reads an ACI beam's bars. A set counts only in a top layer (T1, T2) and
 /// only along x (0°) or y (90°) within <see cref="AngleTolerance"/>: a skew set's bars lie in neither direction the check assumes,
 /// so it is left out and named in the surface's notes, as is a set whose region does not hold the column's strip. A set is measured
-/// as the rebar module lays it: by its step, or by its count spread over the covered extent; its bars' own diameter and its region
+/// as the rebar module lays it: by its step, or by the spacing its count makes over the covered extent; its bars' own diameter and its region
 /// are read, its legs ignored (a leg stands in the slab's depth, not in the ratio).
 /// <para>
 /// Nothing of the rebar module's types is referenced, only the class name and the attributes it writes, so the analysis module keeps
@@ -78,7 +78,8 @@ public static class ProvidedSlabSteel
     }
 
     /// <summary>
-    /// A set's bars per metre across: one bar's area over the step, or the count's area over the extent it is spread over. The cover is
+    /// A set's bars per metre across: one bar's area over the step, or over the spacing its count makes, the extent over count − 1
+    /// (the rebar module puts the first and last bar on the extent's ends, Rebar3D.Spread, so n bars leave n − 1 spaces). The cover is
     /// the set's own before the project's, as the rebar module lays it; the first layer's diameter under a second one is not read,
     /// because it moves only that set's height in the slab (RebarSets.Lay's z), not the extent it is spread over across the bars.
     /// </summary>
@@ -97,7 +98,8 @@ public static class ProvidedSlabSteel
         if (region is { Count: >= 3 })
             (v0, v1) = (Math.Max(v0, region.Min(p => Vec2.Dot(p, v))), Math.Min(v1, region.Max(p => Vec2.Dot(p, v))));
         var count = Math.Clamp(Math.Round(e.Num("count", 10)), 1, MaxCount);
-        return v1 - v0 > 1e-9 ? count * area / (v1 - v0) : null;
+        // A single bar has no spacing: it is taken over the whole extent, on the safe side.
+        return v1 - v0 > 1e-9 ? Math.Max(1, count - 1) * area / (v1 - v0) : null;
     }
 
     /// <summary>The strip 6.4.4(1) counts ρl over, at a column: its width and depth plus 3d either side, along the plan's axes.</summary>

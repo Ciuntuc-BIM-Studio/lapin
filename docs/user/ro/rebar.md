@@ -185,7 +185,7 @@ Proprietățile setului dau lungimile și masa lui:
 
 ![Proprietățile unui set de armare: strat, direcție, distanță, acoperire, picioare, marcă, lungimile și masa](shots/rebar-set-properties.webp)
 
-**Extrasele.** Extrasul de armare primește câte un rând pentru fiecare lungime a unui set; lista de îndoire după standard numerotează fiecare lungime ca submarcă a setului (12a, 12b…). Seturile nu se exportă în IFC din modulul liber.
+**Extrasele.** Extrasul de armare primește câte un rând pentru fiecare lungime a unui set; lista de îndoire după standard numerotează fiecare lungime ca submarcă a setului (12a, 12b…). Seturile nu se exportă în IFC din modulul liber. Seturile de sus sunt armătura întinsă ρl pe care o numără verificarea la punzonare a unei plăci de beton: seturile T1 și T2 la 0° pe x și la 90° pe y, în fâșia stâlpului (vezi [Verificări de calcul](analysis.md#verificari-de-calcul)).
 
 **Setări armare** ține alegerile proiectului: o culoare pentru fiecare diametru, mărimile textului și ale balonului pe hârtie, oțelul, acoperirea, lungimile segmentelor scrise pe bare și stilul etichetelor pentru fiecare fel.
 

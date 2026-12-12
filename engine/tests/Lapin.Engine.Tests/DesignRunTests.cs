@@ -256,20 +256,22 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(1.340413e-3, laid.Y!.Value, 9);
         Assert.Empty(laid.Skew);
         Assert.Empty(laid.Missed);
-        // A count of 20 bars across 4 m less the cover and half a bar at each edge (3.934 m): 20·2.01062·10⁻⁴/3.934 = 1.02218·10⁻³ m²/m.
+        // A count of 20 bars across 4 m less the cover and half a bar at each edge (3.934 m), the first and last on its ends: 19 spaces
+        // of 207.05 mm, so 2.01062·10⁻⁴/0.20705 = 19·2.01062·10⁻⁴/3.934 = 9.71067·10⁻⁴ m²/m.
         var counted = ProvidedSlabSteel.TopAt([Set("T1", 0, "count", null, 20)], outline, column, 0.4, 0.4, 0.154, 0.025);
-        Assert.Equal(1.02218e-3, counted.X!.Value, 8);
+        Assert.Equal(9.71067e-4, counted.X!.Value, 9);
         Assert.Null(counted.Y);
         // A 90° count across x, in a region from 1 m to 5 m that holds the column's strip: the count is spread over the region's
-        // 4 m, 20·2.01062·10⁻⁴/4 = 1.00531·10⁻³ m²/m, and nothing is said against the region.
+        // 4 m, 19·2.01062·10⁻⁴/4 = 9.55044·10⁻⁴ m²/m, and nothing is said against the region.
         var inRegion = ProvidedSlabSteel.TopAt([Set("T2", 90, "count", null, 20, AnalysisRunTests.Rect(1, 0.5, 5, 3.5))], outline, column, 0.4, 0.4, 0.154, 0.025);
         Assert.Null(inRegion.X);
-        Assert.Equal(1.00531e-3, inRegion.Y!.Value, 9);
+        Assert.Equal(9.55044e-4, inRegion.Y!.Value, 9);
         Assert.Empty(inRegion.Missed);
-        // A set's own cover narrows what its count is spread over, as the rebar module lays it: 40 mm a side gives 3.904 m here.
+        // A set's own cover narrows what its count is spread over, as the rebar module lays it: 40 mm a side gives 3.904 m here,
+        // 19·2.01062·10⁻⁴/3.904 = 9.78529·10⁻⁴ m²/m.
         var ownCover = new JsonObject { ["host"] = "slab", ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.016, ["mode"] = "count", ["count"] = 20, ["cover"] = 0.04 };
         var covered = ProvidedSlabSteel.TopAt([new Entity("own", ProvidedSlabSteel.Class, "Rebar set", ownCover)], outline, column, 0.4, 0.4, 0.154, 0.025);
-        Assert.Equal(1.03003e-3, covered.X!.Value, 8);
+        Assert.Equal(9.78529e-4, covered.X!.Value, 9);
         // Only a top layer counts, and a set whose region misses the column's strip is left out and named.
         Assert.Null(ProvidedSlabSteel.TopAt([Set("B1", 0, "spacing", 0.15, 0)], outline, column, 0.4, 0.4, 0.154, 0.025).X);
         var off = ProvidedSlabSteel.TopAt([Set("T1", 0, "spacing", 0.15, 0, AnalysisRunTests.Rect(0.2, 0.2, 1.2, 1.2))], outline, column, 0.4, 0.4, 0.154, 0.025);

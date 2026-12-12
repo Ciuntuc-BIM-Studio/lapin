@@ -185,7 +185,7 @@ The set's properties give its lengths and mass:
 
 ![A rebar set's properties: layer, direction, spacing, cover, legs, mark, and its lengths and mass](shots/rebar-set-properties.webp)
 
-**The schedules.** The bar schedule gets a row for each length of a set; the bending schedule by the standard numbers each length as a sub-mark of the set's (12a, 12b…). Sets are not exported to IFC by the free module. The top sets are what a concrete slab's punching check counts as its tension steel ρl: a T1 set along x and a T2 set along y, at 0° or 90°, in the column's strip (see [Design checks](analysis.md#design-checks)).
+**The schedules.** The bar schedule gets a row for each length of a set; the bending schedule by the standard numbers each length as a sub-mark of the set's (12a, 12b…). Sets are not exported to IFC by the free module. The top sets are what a concrete slab's punching check counts as its tension steel ρl: the top sets (T1, T2) at 0° along x and at 90° along y, in the column's strip (see [Design checks](analysis.md#design-checks)).
 
 **Rebar settings** holds the project's choices: a colour for each diameter, the text and balloon sizes on paper, the steel, the cover, the segment lengths written along the bars, and the labels' style for each kind.
 
