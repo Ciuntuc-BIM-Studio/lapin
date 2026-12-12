@@ -62,6 +62,8 @@ import { markPaths } from './markPaths';
 import { holdRefresh } from './tabHold';
 import { autoholdOn, clickEnds, onAutoholdCancel, releaseEnds } from '../app/autohold';
 import { boxOutcome, dragTo, regionTestOf, SelectRegion, useLassoKey, type SelectDrag } from './selectDrag';
+import { MarqueeShape } from './MarqueeOverlay';
+import type { RegionTest } from './selectBox';
 import { useGripEditor } from './GripLayer';
 import { DrawingOverlays } from './DrawingOverlays';
 import { LiveBar, LiveBox } from './LiveBox';
@@ -213,7 +215,9 @@ export function DrawingView() {
     return 'done';
   };
 
-  const { aim, acquire } = useCadCanvas({ viewId: id, drawing, scale: v.scale, pickAny, inRegion: (takes) => markIds(takes, nodes, drawing?.marks).filter((x) => inScope(x, nodes)) });
+  /** Everything selectable a region takes in this view (a window or crossing polygon, a marquee). */
+  const viewInRegion = (takes: RegionTest) => markIds(takes, nodes, drawing?.marks).filter((x) => inScope(x, nodes));
+  const { aim, acquire } = useCadCanvas({ viewId: id, drawing, scale: v.scale, pickAny, inRegion: viewInRegion });
 
   /** The inset view the points all fall in, with its mapping into its source (host → source: centre + (p − at) / factor); null when none. */
   const insetUnder = useLeanCallback((points: Vec2[]) => insetUnderMarks(drawing?.marks, points), [drawing]);
@@ -696,6 +700,7 @@ export function DrawingView() {
         <DrawingOverlays toScreen={toScreen} toWorld={toWorld} scale={v.scale} view={{ id: id ?? null }}
           drawing={drawing ? { kind: drawing.kind, frame: drawing.frame, developed: (drawing.frames?.length ?? 0) > 0, marks: drawing.marks } : null} />
         {(cadStep || editor.dragging || dragTrace || (tool?.gesture && hover)) && <CadOverlay aimed={hover} toScreen={toScreen} />}
+        <MarqueeShape viewId={id} toScreen={toScreen} toWorld={toWorld} inRegion={viewInRegion} />
       </svg>
       {drawing?.problem && <div className="error-text view-problem">{drawing.problem}</div>}
       {/* A text edited on the drawing (forum topic 409). */}

@@ -535,6 +535,8 @@ const core: LapinModule = {
       // Selecting and clearing up in 3D (docs/groups.md): a region, and hiding for now, with Revit's keys.
       { label: 'Select', tools: [
         { id: 'view.selectRegion', label: 'Select region', icon: BoxSelect, shortcut: 'SR', run: () => { if (useUi.getState().view !== '3d') useUi.setState({ view: '3d' }); toggleRegion3d(); } },
+        // Archicad's Marquee (forum topic 488, decision 3131): a rectangle or polygon kept on a plan or a 2D view, selecting what is in it.
+        { id: 'view.marquee', label: 'Marquee', icon: SquareDashed, shortcut: 'MQ', tooltip: 'Draw a rectangle or polygon that stays on the plan and selects what is in it', run: () => void startCommand('MARQUEE') },
         // In a plan, section or elevation in front, its own temporary hide and isolate (forum topic 73).
         splitTool('view.hideTools', [{ id: 'view.hide', label: 'Hide', icon: EyeOff, shortcut: 'HH', run: hideHere },
         { id: 'view.isolate', label: 'Isolate', icon: Focus, shortcut: 'HI', run: isolateHere },

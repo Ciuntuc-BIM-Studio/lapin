@@ -29,6 +29,7 @@ import { liveBegin, liveEnd } from '../liveInput';
 import { previousRef } from '../angleDims';
 import { traceBegin, traceEnd } from '../moveTrace';
 import { lassoTest, type RegionTest } from '../selectBox';
+import { clearMarquee, hasArea, idsInMarquee, rectPoly, setMarquee, useMarquee, type Marquee } from '../marquee';
 import { pt, xy } from '../../platform/vec';
 import { isPathElement } from '../../modules/core/autoJoin';
 import { usePrefs } from '../../app/prefs';
@@ -745,6 +746,60 @@ function selectPolygon(windowMode: boolean, back: () => Step): Step {
   return { prompt: `${name}: first corner`, want: 'point', point: (p) => { pts.push(p); return next(); } };
 }
 
+/** The marquee's contents selected in the host's view (it replaces the selection); how many. */
+export function selectMarquee(m: Marquee, inRegion?: (takes: RegionTest) => string[]): number {
+  const take = inRegion ?? useCad.getState().host?.inRegion;
+  if (!take) return 0;
+  const ids = idsInMarquee(m, useMarquee.getState().crossing, take);
+  useUi.setState({ selected: ids, selection: ids[ids.length - 1] ?? null });
+  return ids.length;
+}
+
+/**
+ * MARQUEE (forum topic 488, decision 3131): a rectangle by two corners, or a polygon (P) closed with Enter or a click on its first
+ * corner, that stays on the view and selects what is in it: wholly inside (I), or touching it (C); Clear (X) takes it away.
+ */
+function marquee(): Step {
+  const crossing = () => useMarquee.getState().crossing;
+  const done = (poly: Vec2[], rect: boolean): Next => {
+    const h = host();
+    if (!h) return null;
+    if (!hasArea(poly)) { log('A marquee needs an area.'); return null; }
+    const m = { viewId: h.viewId, poly, rect };
+    setMarquee(m);
+    log(`Marquee: ${selectMarquee(m, h.inRegion?.bind(h))} selected.`);
+    return null;
+  };
+  const mode = (on: boolean) => (): Next => { useMarquee.setState({ crossing: on }); log(on ? 'Marquee: what touches it.' : 'Marquee: what lies wholly inside it.'); return marquee(); };
+  const keywords: Record<string, () => Next> = {
+    P: () => polygon(), POLYGON: () => polygon(),
+    C: mode(true), CROSSING: mode(true), I: mode(false), INSIDE: mode(false),
+    X: () => { clearMarquee(); log('Marquee cleared.'); return null; }, CLEAR: () => { clearMarquee(); log('Marquee cleared.'); return null; },
+  };
+  const polygon = (): Step => {
+    const pts: Vec2[] = [];
+    const next = (): Step => ({
+      prompt: 'Marquee: next corner [Undo], Enter to close', want: 'point', base: pts[pts.length - 1],
+      preview: (c) => [{ type: 'polyline', pts: [...pts, c], closed: pts.length >= 2 }],
+      point: (p) => {
+        // A click on the first corner closes it.
+        const px = useCad.getState().host?.pxPerMetre?.() ?? 0;
+        if (pts.length >= 3 && px > 0 && dist(p, pts[0]) * px < 6) return done(pts, false);
+        pts.push(p);
+        return next();
+      },
+      keywords: { U: () => { pts.pop(); return pts.length ? next() : polygon(); }, UNDO: () => { pts.pop(); return pts.length ? next() : polygon(); } },
+      enter: () => (pts.length >= 3 ? done(pts, false) : (log('A polygon needs three corners.'), next())),
+    });
+    return { prompt: 'Marquee: first corner of the polygon', want: 'point', point: (p) => { pts.push(p); return next(); } };
+  };
+  return {
+    prompt: `Marquee: first corner [Polygon/${crossing() ? 'Inside' : 'Crossing'}/Clear]`, want: 'point', keywords,
+    hint: crossing() ? 'Marquee: takes what touches it · P polygon · I inside · X clears it' : 'Marquee: takes what lies wholly inside it · P polygon · C crossing · X clears it',
+    point: (a) => ({ prompt: 'Marquee: other corner', want: 'point', base: a, rect: 'MARQUEE', preview: (c) => [{ type: 'polyline', pts: rectPoly(a, c), closed: true }], point: (b) => done(rectPoly(a, b), true) }),
+  };
+}
+
 /** What the ids look like in the view: every shape of each (an element's outline in plan), else a drafted shape's first. */
 export const shapesOf = (ids: string[]): Shape[] => {
   const h = useCad.getState().host;
@@ -1431,6 +1486,7 @@ export const COMMANDS: CommandDef[] = [
   { names: ['HATCHDRAW', 'HATCHPOINTS'], label: 'Hatch by points', start: () => hatch(true) },
   { names: ['TEXT', 'T', 'DT', 'MTEXT'], label: 'Text', start: text },
   { names: ['LAYER', 'LA'], label: 'Layer', start: layer },
+  { names: ['MARQUEE'], label: 'Marquee', start: marquee },
 ];
 
 /** Words the command line also takes for a tool of the ribbon (MEASURE, DIST: the Measure tool, as CAD users type it). */
