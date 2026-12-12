@@ -10,6 +10,8 @@ summary: Save and open projects, start new ones from your own templates, get bac
 
 **File → Save** (<kbd>Ctrl</kbd> <kbd>S</kbd>) writes a `.lapin` file, and **File → Open…** (<kbd>Ctrl</kbd> <kbd>O</kbd>) opens one.
 
+If another Lapin window on this computer already has the file open, Lapin says so before opening it: saving in both windows writes one window's work over the other's. **Cancel** leaves it closed here; **OK** opens it anyway. A Lapin that has ended (or crashed) does not count.
+
 - **Desktop app.** The file is saved where you choose.
 - **Browser, Chrome and Edge.** Lapin saves to the same file each time.
 - **Browser, Safari and Firefox.** Each save asks for the file's name in a small box, with the project's name filled in, and downloads the file.

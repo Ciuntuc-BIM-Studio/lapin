@@ -10,6 +10,8 @@ summary: Salvezi și deschizi proiecte, pornești proiecte noi din șabloanele t
 
 **Fișier → Salvează** (<kbd>Ctrl</kbd> <kbd>S</kbd>) scrie un fișier `.lapin`, iar **Fișier → Deschide…** (<kbd>Ctrl</kbd> <kbd>O</kbd>) deschide unul.
 
+Dacă fișierul e deja deschis într-o altă fereastră Lapin pe acest calculator, Lapin spune asta înainte să-l deschidă: salvarea în ambele ferestre scrie munca uneia peste a celeilalte. **Cancel** îl lasă nedeschis aici; **OK** îl deschide oricum. Un Lapin care s-a închis (sau s-a oprit brusc) nu contează.
+
 - **Aplicația desktop.** Fișierul se salvează unde alegi.
 - **În browser, Chrome și Edge.** Lapin salvează de fiecare dată în același fișier.
 - **În browser, Safari și Firefox.** Fiecare salvare cere numele fișierului într-o căsuță mică, cu numele proiectului completat, și descarcă fișierul.
