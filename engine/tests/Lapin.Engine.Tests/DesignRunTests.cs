@@ -292,6 +292,27 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void The_punching_depth_stops_on_the_shallowest_of_a_cycle_where_a_sets_region_edge_meets_the_strip()
+    {
+        // 6.4.4(1)'s d and the strip ρl is counted over are found by turns, and a set whose region edge lands on the strip's edge
+        // makes them trade places: at d = 0.154 m (the project's 30 mm cover and Ø16) the strip's half-width is 0.2 + 3·0.154 = 0.662 m
+        // and the set counts, its bars 30 + 8 = 38 mm down, which settles at d = 0.162 m; there the half-width is 0.686 m, past the
+        // region's 0.668 m, so the set drops out and the depth falls back to 0.154 m. The check takes the shallower of the two, which
+        // raises vEd more than vRd,c, and says it did.
+        var (f, slab, _) = FlatSlabWithColumn();
+        f.Run("rebar.addSet", new JsonObject
+        {
+            ["host"] = slab, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.016, ["cover"] = 0.030, ["step"] = 0.15,
+            ["region"] = AnalysisRunTests.Rect(3 - 0.668, 2 - 0.668, 3 + 0.668, 2 + 0.668),
+        });
+        var (check, _) = PunchingOf(f, slab);
+        Assert.Equal(0.154, Val(check, "d"), 4);
+        Assert.Contains("The depth and the strip its bars are counted in alternate", (string?)check["note"]);
+        // The strip that holds at 0.154 m is the one the set counts in, so its bars are the x steel; y keeps the design's need.
+        Assert.Contains("the top bars laid on the slab here in x (a rebar set) and the top bars the design needs in y", (string?)check["note"]);
+    }
+
+    [Fact]
     public void The_rebar_set_reader_measures_a_spacing_per_metre_and_a_count_over_the_covered_extent()
     {
         // GitHub #176: the reader's own numbers on a 6 x 4 m slab with cover 25 mm, typed from the sets it is given.

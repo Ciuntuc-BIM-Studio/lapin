@@ -1013,13 +1013,27 @@ public sealed class DesignRun
             var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180);
             var (cw, cd) = (Math.Abs(sh.Depth * Math.Cos(turn)) + Math.Abs(sh.Width * Math.Sin(turn)),
                 Math.Abs(sh.Depth * Math.Sin(turn)) + Math.Abs(sh.Width * Math.Cos(turn)));
+            // 6.4.4(1)'s d and the strip its ρl is counted over are found by turns: a set's bars count in a strip 3d wide, and
+            // counting them moves d. A set whose region edge meets the strip's edge that way makes the two trade places for ever, so
+            // each pass is remembered; a depth seen twice means no settled pair exists, and the shallowest of them is taken, because
+            // a shallower d raises vEd faster than vRd,c (vEd ∝ 1/d, vRd,c ∝ d^(-1/3) through ρl = As/(b d)) at a fixed load.
             var d = t - projectDepth;
             var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
-            for (var pass = 0; pass < 3; pass++)
+            var seen = new List<double> { d };
+            var unsettled = false;
+            for (var pass = 0; pass < 8; pass++)
             {
                 var settled = t - ((laid.DepthX ?? projectDepth) + (laid.DepthY ?? projectDepth)) / 2;
                 if (settled <= 1e-6 || Math.Abs(settled - d) < 1e-9) break;
+                var repeat = seen.Exists(v => Math.Abs(v - settled) < 1e-9);
+                seen.Add(settled);
                 d = settled;
+                laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
+                if (repeat) { unsettled = true; break; }
+            }
+            if (unsettled && seen.Min() < d)
+            {
+                d = seen.Min();
                 laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
             }
             // A set at another angle holds at every column, so the surface says it once, whatever this column's check does.
@@ -1096,6 +1110,7 @@ public sealed class DesignRun
             var note = (res.VEd1 > res.VRdc ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
                 + (res.VEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
                 + $". β = 1.15, the simplified interior column (Figure 6.21N); ρl from {source}; d = {d:0.###} m from {dFrom}. "
+                + (unsettled ? "The depth and the strip its bars are counted in alternate as a set's region edge meets the strip's edge, so the shallowest depth the passes reached is taken, on the safe side. " : "")
                 + (short_.Count > 0 ? $"The bars laid are below the design's need in {string.Join(" and ", short_)}: ρl takes the bars that are there. " : "")
                 + "Not checked: edge and corner columns, openings by the column, σcp, and the punching reinforcement itself (6.4.5, 6.4.8)."
                 + (framed != null ? " Beams frame into the column along one direction only: checked as a flat slab with the column's whole reaction, the beams' shear included (on the safe side)." : "");
