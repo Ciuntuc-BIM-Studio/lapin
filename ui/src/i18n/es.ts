@@ -11533,6 +11533,18 @@ export const ES: Record<string, string> = {
   "Purlin position": "Posición de las correas", "over": "encima", "Purlin spacing (along the slope)": "Separación de las correas (a lo largo de la pendiente)", "First purlin up from the eave": "Primera correa desde el alero",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Tablas de frente en los aleros", "Bargeboards at the verges": "Tablas de remate en los bordes de hastial", "Fascia and bargeboard thickness": "Espesor de la tabla de frente y de remate", "Fascia and bargeboard height": "Altura de la tabla de frente y de remate", "Fascia and bargeboard material": "Material de la tabla de frente y de remate", "Soffit under the overhangs": "Plafón bajo los voladizos", "Soffit board thickness": "Espesor del plafón", "Soffit board material": "Material del plafón", "sloped": "inclinado",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Varios elementos",
+  "Commands you use here come back in this list.": "Los comandos que uses aquí vuelven en esta lista.",
+  "Nothing more to do with this selection.": "No hay nada más que hacer con esta selección.",
+  "Open or close the Quad with": "Abrir o cerrar el Quad con",
+  "Help: Ask Lapin": "Ayuda: preguntar a Lapin",
+  "Grid only (snap to the grid)": "Solo cuadrícula (ajuste a la cuadrícula)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: propiedades y comandos de la selección en el cursor",
+  "Select something first, then open the Quad.": "Selecciona algo primero y luego abre el Quad.",
+  "A right click on a selection opens the Quad": "Un clic derecho en una selección abre el Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Desactivado por defecto: el clic derecho abre el menú contextual como siempre. El Quad muestra el tipo, el nombre, el nivel y las propiedades clave de la selección (editables), los comandos que la modifican, los usados hace poco y lo que se puede hacer con la selección; su propia tecla (Mayús+F12 por defecto, se cambia en Atajos de teclado) lo abre en el cursor de todos modos.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

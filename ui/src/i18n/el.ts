@@ -17653,6 +17653,18 @@ export const EL: Record<string, string> = {
   "Purlin position": "Θέση τεγίδων", "over": "από πάνω", "Purlin spacing (along the slope)": "Απόσταση τεγίδων (κατά την κλίση)", "First purlin up from the eave": "Πρώτη τεγίδα από το γείσο",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Σανίδες μετώπου στο γείσο", "Bargeboards at the verges": "Σανίδες αετώματος στις άκρες", "Fascia and bargeboard thickness": "Πάχος σανίδων μετώπου και αετώματος", "Fascia and bargeboard height": "Ύψος σανίδων μετώπου και αετώματος", "Fascia and bargeboard material": "Υλικό σανίδων μετώπου και αετώματος", "Soffit under the overhangs": "Επένδυση κάτω από τους προβόλους", "Soffit board thickness": "Πάχος επένδυσης γείσου", "Soffit board material": "Υλικό επένδυσης γείσου", "sloped": "κεκλιμένο",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Πολλά στοιχεία",
+  "Commands you use here come back in this list.": "Οι εντολές που χρησιμοποιείτε εδώ επανέρχονται σε αυτή τη λίστα.",
+  "Nothing more to do with this selection.": "Δεν υπάρχει κάτι άλλο να κάνετε με αυτή την επιλογή.",
+  "Open or close the Quad with": "Ανοίξτε ή κλείστε το Quad με",
+  "Help: Ask Lapin": "Βοήθεια: ρωτήστε τον Lapin",
+  "Grid only (snap to the grid)": "Μόνο πλέγμα (κούμπωμα στο πλέγμα)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: ιδιότητες και εντολές της επιλογής στον δρομέα",
+  "Select something first, then open the Quad.": "Επιλέξτε πρώτα κάτι και μετά ανοίξτε το Quad.",
+  "A right click on a selection opens the Quad": "Δεξί κλικ σε μια επιλογή ανοίγει το Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Απενεργοποιημένο από προεπιλογή: το δεξί κλικ ανοίγει το μενού περιβάλλοντος όπως πάντα. Το Quad δείχνει τον τύπο, το όνομα, το επίπεδο και τις βασικές ιδιότητες της επιλογής (επεξεργάσιμες), τις εντολές που την αλλάζουν, τις πρόσφατες και τι μπορεί να γίνει με την επιλογή· το δικό του πλήκτρο (Shift+F12 από προεπιλογή, αλλάζει στις Συντομεύσεις πληκτρολογίου) το ανοίγει πάντως στον δρομέα.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

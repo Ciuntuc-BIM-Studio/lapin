@@ -11487,6 +11487,18 @@ export const RO: Record<string, string> = {
   "Purlin position": "Poziția panelor", "over": "deasupra", "Purlin spacing (along the slope)": "Distanța dintre pane (pe pantă)", "First purlin up from the eave": "Prima pană, de la streașină în sus",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Scânduri de frontiță la streașină", "Bargeboards at the verges": "Scânduri de bordură la fronton", "Fascia and bargeboard thickness": "Grosimea frontiței și a bordurii", "Fascia and bargeboard height": "Înălțimea frontiței și a bordurii", "Fascia and bargeboard material": "Materialul frontiței și al bordurii", "Soffit under the overhangs": "Tavan sub streașini", "Soffit board thickness": "Grosimea tavanului streașinii", "Soffit board material": "Materialul tavanului streașinii", "sloped": "înclinat",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Mai multe elemente",
+  "Commands you use here come back in this list.": "Comenzile folosite aici revin în această listă.",
+  "Nothing more to do with this selection.": "Nu mai e nimic de făcut cu această selecție.",
+  "Open or close the Quad with": "Deschizi sau închizi Quad cu",
+  "Help: Ask Lapin": "Ajutor: Întreabă Lapin",
+  "Grid only (snap to the grid)": "Doar grila (snap la grilă)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: proprietățile și comenzile selecției la cursor",
+  "Select something first, then open the Quad.": "Selectează mai întâi ceva, apoi deschide Quad.",
+  "A right click on a selection opens the Quad": "Un clic dreapta pe o selecție deschide Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Oprit implicit: clicul dreapta deschide meniul contextual ca întotdeauna. Quad arată tipul, numele, nivelul și proprietățile-cheie ale selecției (editabile), comenzile care o schimbă, cele folosite de curând și ce poți face cu selecția; tasta lui proprie (Shift+F12 implicit, se schimbă în Scurtături de tastatură) îl deschide la cursor oricum.",
 };
 
 /** Phrases with a number or a name in them. */

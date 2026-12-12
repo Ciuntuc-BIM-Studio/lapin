@@ -67,6 +67,7 @@ export const PREFS_INDEX: PrefsEntry[] = [
   { id: 'drill', page: 'mouse', label: 'Clicks drill into assemblies', keywords: 'drill select group assembly' },
   { id: 'sketchup-keys', page: 'mouse', label: 'SketchUp’s one-letter keys in 3D', keywords: 'keys letters sketchup' },
   { id: 'double-click', page: 'mouse', label: 'A double click on an element opens its edit mode', keywords: 'edit sketch configurator' },
+  { id: 'quad', page: 'mouse', label: 'Quad', keywords: 'context panel cursor properties commands right click' },
   { id: 'cursor', page: 'mouse', label: 'Cursor', keywords: 'crosshair pointer hand arrow cross line' },
   { id: 'nudge', page: 'mouse', label: 'Nudge', keywords: 'arrow keys move selection step' },
 

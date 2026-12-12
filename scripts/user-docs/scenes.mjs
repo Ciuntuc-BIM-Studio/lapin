@@ -12516,6 +12516,37 @@ export const scenes = [
     },
   },
   {
+    // In-app ideas #295 and #296: F9 turns the grid snap on and off (the GRID button), and the Quad opens at the cursor for the
+    // selection: its properties (editable), the commands that edit it, the recent ones and what to do with the selection.
+    id: 'quad',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.fit();
+      await t.page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      const grid = t.page.locator('[data-testid=grid-only-toggle]');
+      await t.page.keyboard.press('F9');
+      await t.wait(200);
+      t.expect(await grid.getAttribute('aria-pressed') === 'true', 'F9 turns the grid snap on');
+      await t.page.keyboard.press('F9');
+      await t.wait(200);
+      t.expect(await grid.getAttribute('aria-pressed') === 'false', 'F9 again turns it off');
+      const wall = (await t.nodes()).find((n) => n.type === 'IfcWall');
+      await select(t, wall.id);
+      const [px, py] = await t.planPoint(2, 2);
+      await t.page.mouse.move(px, py, { steps: 3 });
+      await t.page.keyboard.press('Shift+F12');
+      await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
+      const said = await t.page.locator('[data-testid=quad]').innerText();
+      t.expect(/Wall/.test(said) && /Edit/.test(said) && /Recent/.test(said) && /Selection/.test(said), `the Quad shows the wall's four quadrants (it says: ${said.replace(/\s+/g, ' ').slice(0, 160)})`);
+      await t.shot('quad', { of: '[data-testid=quad]', pad: 12 });
+      await t.page.keyboard.press('Escape');
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=quad]').count() === 0, 'Esc closes the Quad');
+    },
+  },
+  {
     id: 'drafting',
     async run(t) {
       await t.fresh();

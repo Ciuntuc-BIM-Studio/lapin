@@ -17,7 +17,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { Aperture, Focus, Lightbulb, Maximize, X } from 'lucide-react';
-import { openContextMenu } from '../shell/ContextMenu';
+import { openContextOrQuad } from '../shell/quad';
 import { selectionItems, temporaryItems } from '../shell/selectionMenu';
 import { viewSheetItems } from '../shell/browserFind';
 import type { CapItem, NodeDto, RenderItem, SharedMesh } from '../engine/protocol';
@@ -2465,7 +2465,7 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
         { label: 'Calibrate scale…', onSelect: () => startCalibrate(cloud) },
         { label: 'Crop point cloud…', onSelect: () => openCrop(cloud) },
       ] : [];
-      openContextMenu(e.clientX, e.clientY, [...cloudItems, ...selectionItems(), ...temporaryItems(), ...viewSheetItems(ui.view === '3d' ? ui.view3dId ?? '3d' : null, useSession.getState().nodes)]);
+      openContextOrQuad(e.clientX, e.clientY, [...cloudItems, ...selectionItems(), ...temporaryItems(), ...viewSheetItems(ui.view === '3d' ? ui.view3dId ?? '3d' : null, useSession.getState().nodes)]);
     };
     renderer.domElement.addEventListener('pointerdown', onRightDown);
     renderer.domElement.addEventListener('contextmenu', onMenu);

@@ -16,6 +16,7 @@ import { Compass, FileDown, Footprints, Layers, Maximize, MousePointer2, PenLine
 import { openContextMenu } from '../shell/ContextMenu';
 import { currentDxfProfile, dxfProfiles, profileArg, profileItems } from './dxfProfiles';
 import { selectionItems } from '../shell/selectionMenu';
+import { openContextOrQuad } from '../shell/quad';
 import { viewHideItems } from '../shell/viewHideMenu';
 import { regionOf, viewSheetItems } from '../shell/browserFind';
 import { dimensionItems } from '../modules/drafting/dimensionMenu';
@@ -1225,7 +1226,7 @@ export function PlanView() {
       { label: 'Walk in 3D', icon: <Footprints size={13} />, onSelect: () => walkIntoRoom(room, item, num(storey ?? undefined, 'elevation')) },
       { label: 'Select', icon: <MousePointer2 size={13} />, onSelect: () => select(room.id) },
     ] : [];
-    openContextMenu(x, y, [...editor.cornerItems({ clientX: x, clientY: y }), ...order, ...symbolMenuItems(selected, nodes), ...rooms, ...dimensionItems(), ...selectionItems(), ...viewHideItems(storey ? ownPlan ?? `plan:${storey.id}` : null), ...viewSheetItems(storey ? ownPlan ?? `plan:${storey.id}` : null, nodes, () => regionOf(screenCorners(toWorld, size.w, size.h)))]);
+    openContextOrQuad(x, y, [...editor.cornerItems({ clientX: x, clientY: y }), ...order, ...symbolMenuItems(selected, nodes), ...rooms, ...dimensionItems(), ...selectionItems(), ...viewHideItems(storey ? ownPlan ?? `plan:${storey.id}` : null), ...viewSheetItems(storey ? ownPlan ?? `plan:${storey.id}` : null, nodes, () => regionOf(screenCorners(toWorld, size.w, size.h)))]);
   };
   /** What a selection box or lasso takes: inside it wholly (a window, dragged to the right) or touching it (crossing, to the left). */
   const selectBox = (b: SelectDrag, e: React.PointerEvent): 'click' | 'done' => {

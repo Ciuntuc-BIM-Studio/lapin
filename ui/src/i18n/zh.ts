@@ -11526,6 +11526,18 @@ export const ZH: Record<string, string> = {
   "Purlin position": "檩条位置", "over": "在上", "Purlin spacing (along the slope)": "檩条间距（沿坡）", "First purlin up from the eave": "自檐口起第一根檩条",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "檐口封檐板", "Bargeboards at the verges": "山墙封檐板", "Fascia and bargeboard thickness": "封檐板厚度", "Fascia and bargeboard height": "封檐板高度", "Fascia and bargeboard material": "封檐板材料", "Soffit under the overhangs": "挑檐底板", "Soffit board thickness": "挑檐底板厚度", "Soffit board material": "挑檐底板材料", "sloped": "倾斜",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "多个元素",
+  "Commands you use here come back in this list.": "你在这里用过的命令会回到这个列表。",
+  "Nothing more to do with this selection.": "这个选择已没有更多可做的了。",
+  "Open or close the Quad with": "打开或关闭 Quad 的按键",
+  "Help: Ask Lapin": "帮助：询问 Lapin",
+  "Grid only (snap to the grid)": "仅网格（捕捉到网格）",
+  "Quad: the selection's properties and commands at the cursor": "Quad：光标处所选对象的属性和命令",
+  "Select something first, then open the Quad.": "请先选择对象，再打开 Quad。",
+  "A right click on a selection opens the Quad": "在所选对象上右键会打开 Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "默认关闭：右键照常打开右键菜单。Quad 显示所选对象的类型、名称、层级和主要属性（可编辑）、修改它的命令、最近用过的命令，以及可对所选对象做的事；它自己的按键（默认 Shift+F12，可在键盘快捷键中更改）总能在光标处打开它。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

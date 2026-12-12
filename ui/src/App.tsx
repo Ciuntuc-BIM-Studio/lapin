@@ -22,6 +22,7 @@ import { PaneContext } from './app/pane';
 import { openViewWindow } from './app/windows';
 import { beginTabDrag, DROP_LABELS, tabToWindow, useTabDrag } from './app/tabDrag';
 import { openContextMenu, type MenuItem } from './shell/ContextMenu';
+import { QuadPanel } from './shell/QuadPanel';
 import { t as tr, useLang } from './i18n';
 import { brand } from './platform/brand';
 import { installTruncationTitles } from './shell/truncTitles';
@@ -692,5 +693,5 @@ export function App() {
   }, [screen, doc, doc?.path, doc?.dirty, lang]);
   if (screen === 'join') return <JoinGate onJoin={() => void connect()} />;
   // The start screen asks in Lapin's own box too (New project over unsaved changes, decision 1820).
-  return <>{screen === 'start' ? <><StartScreen /><AskBox /></> : role === 'view' ? <ViewWindow /> : <Workspace />}<SafeModeBand /><EngineNotice /><BusyOverlay /><ContextMenuHost /></>;
+  return <>{screen === 'start' ? <><StartScreen /><AskBox /></> : role === 'view' ? <ViewWindow /> : <Workspace />}<SafeModeBand /><EngineNotice /><BusyOverlay /><ContextMenuHost /><QuadPanel /></>;
 }

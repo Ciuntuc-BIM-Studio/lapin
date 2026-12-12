@@ -11491,6 +11491,18 @@ export const DE: Record<string, string> = {
   "Purlin position": "Lage der Pfetten", "over": "darüber", "Purlin spacing (along the slope)": "Pfettenabstand (entlang der Neigung)", "First purlin up from the eave": "Erste Pfette von der Traufe aus",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Traufbretter an der Traufe", "Bargeboards at the verges": "Ortgangbretter am Ortgang", "Fascia and bargeboard thickness": "Dicke von Trauf- und Ortgangbrett", "Fascia and bargeboard height": "Höhe von Trauf- und Ortgangbrett", "Fascia and bargeboard material": "Material von Trauf- und Ortgangbrett", "Soffit under the overhangs": "Untersicht unter den Überständen", "Soffit board thickness": "Dicke der Untersicht", "Soffit board material": "Material der Untersicht", "sloped": "geneigt",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Mehrere Elemente",
+  "Commands you use here come back in this list.": "Hier verwendete Befehle erscheinen wieder in dieser Liste.",
+  "Nothing more to do with this selection.": "Mit dieser Auswahl gibt es nichts weiter zu tun.",
+  "Open or close the Quad with": "Das Quad öffnen oder schließen mit",
+  "Help: Ask Lapin": "Hilfe: Lapin fragen",
+  "Grid only (snap to the grid)": "Nur Raster (am Raster fangen)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: Eigenschaften und Befehle der Auswahl am Cursor",
+  "Select something first, then open the Quad.": "Wählen Sie zuerst etwas aus und öffnen Sie dann das Quad.",
+  "A right click on a selection opens the Quad": "Ein Rechtsklick auf eine Auswahl öffnet das Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Standardmäßig aus: Der Rechtsklick öffnet wie immer das Kontextmenü. Das Quad zeigt Typ, Name, Ebene und wichtige Eigenschaften der Auswahl (bearbeitbar), die Befehle zum Ändern, die zuletzt benutzten und was sich mit der Auswahl tun lässt; seine eigene Taste (standardmäßig Shift+F12, änderbar unter Tastenkürzel) öffnet es in jedem Fall am Cursor.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

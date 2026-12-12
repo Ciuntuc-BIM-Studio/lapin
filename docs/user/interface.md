@@ -388,6 +388,21 @@ A right click on a selected element (in a plan, a drawing or the 3D view) offers
 - **Previous selections** lists the last ten selections, the newest first. A selection goes in the list when you clear it or pick something else; one that was taken again moves to the front, and elements that are gone drop out. Click one to select it again. The command **Select the previous selection** (<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Z</kbd>, changeable in **Keyboard shortcuts**) takes the newest one without the menu.
 - In 3D, **Hide**, **Isolate** and **Show all** (HH, HI, HR) work as in Revit, for now.
 
+## The Quad
+
+The **Quad** is a panel at the cursor for what is selected, in four parts:
+
+![The Quad over a selected wall](shots/quad.webp)
+
+- **Properties** (top left): the element's class, its name (type a new one and press <kbd>Enter</kbd>), its level and up to four of its key properties, edited right there as in the Properties panel (a wall's height or thickness, a door's width).
+- **Edit** (top right): the commands that change it: Move, Copy, Rotate, Mirror, Scale and Delete, then what a right click would also offer for it (the context menu's entries; one with a ▸ opens its own list).
+- **Recent**: the commands you ran from the Quad lately, newest first.
+- **Selection**: what to do with the selection as a whole: Create group, Select similar, Hide and Isolate.
+
+Open it with <kbd>Shift</kbd> <kbd>F12</kbd> (changeable in **Keyboard shortcuts**, as **Quad**): it opens at the pointer for the current selection, and the same key closes it. It also closes with <kbd>Esc</kbd>, a click elsewhere or when the window changes size. A command you click runs and closes it.
+
+The right click is not changed: it opens the context menu as always. If you prefer the Quad there, tick **Preferences → Mouse and navigation → Quad → A right click on a selection opens the Quad** (off by default); the menu's entries then sit in the Quad's Edit part. With nothing selected the right click always opens the menu.
+
 ## Double-click to edit
 
 A double click on an element opens what it is edited in, in a plan, a section, an elevation or the 3D view alike:
@@ -545,6 +560,25 @@ While a formula is open, the **{ }** button beside it (**Insert field…**) open
 - **Export…** writes your shortcuts to a file, and **Import…** reads one, for another computer or a colleague.
 
 Tooltips, the menus and the command palette (<kbd>Ctrl</kbd> <kbd>K</kbd>) always show the shortcuts as they are now.
+
+### Function keys
+
+The function keys follow AutoCAD and BricsCAD where Lapin has the same thing; each one is a command like the others, so it can be changed here:
+
+| Key | Command |
+| --- | --- |
+| <kbd>F1</kbd> | Help: Ask Lapin |
+| <kbd>F2</kbd> | Command line: Prompt history |
+| <kbd>F3</kbd> | Object snap on and off |
+| <kbd>F4</kbd> | Insertion anchor: next (<kbd>Shift</kbd> <kbd>F4</kbd>: previous) |
+| <kbd>F6</kbd> | Temporary reference point at the cursor |
+| <kbd>F7</kbd> | Grid |
+| <kbd>F8</kbd> | Ortho |
+| <kbd>F9</kbd> | Grid only: only the grid's axes, crossings and ends snap (the GRID button under the view) |
+| <kbd>F10</kbd> | Polar tracking |
+| <kbd>F12</kbd> | Dynamic input (<kbd>Shift</kbd> <kbd>F12</kbd>: the Quad) |
+
+<kbd>F5</kbd> (isometric plane) and <kbd>F11</kbd> (object snap tracking on and off) are free: Lapin has no isometric drawing planes, and its tracking guides are always on.
 
 ### Letters and the command line
 

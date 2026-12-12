@@ -11533,6 +11533,18 @@ export const PL: Record<string, string> = {
   "Purlin position": "Położenie płatwi", "over": "nad", "Purlin spacing (along the slope)": "Rozstaw płatwi (wzdłuż spadku)", "First purlin up from the eave": "Pierwsza płatew od okapu",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Deski czołowe przy okapie", "Bargeboards at the verges": "Deski wiatrowe przy szczytach", "Fascia and bargeboard thickness": "Grubość deski czołowej i wiatrowej", "Fascia and bargeboard height": "Wysokość deski czołowej i wiatrowej", "Fascia and bargeboard material": "Materiał deski czołowej i wiatrowej", "Soffit under the overhangs": "Podbitka pod okapami", "Soffit board thickness": "Grubość podbitki", "Soffit board material": "Materiał podbitki", "sloped": "pochyła",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Kilka elementów",
+  "Commands you use here come back in this list.": "Polecenia użyte tutaj wracają na tej liście.",
+  "Nothing more to do with this selection.": "Nie ma nic więcej do zrobienia z tym zaznaczeniem.",
+  "Open or close the Quad with": "Otwórz lub zamknij Quad klawiszem",
+  "Help: Ask Lapin": "Pomoc: zapytaj Lapin",
+  "Grid only (snap to the grid)": "Tylko siatka (przyciąganie do siatki)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: właściwości i polecenia zaznaczenia przy kursorze",
+  "Select something first, then open the Quad.": "Najpierw coś zaznacz, potem otwórz Quad.",
+  "A right click on a selection opens the Quad": "Kliknięcie prawym przyciskiem na zaznaczeniu otwiera Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Domyślnie wyłączone: prawy przycisk otwiera menu kontekstowe jak zawsze. Quad pokazuje typ, nazwę, poziom i kluczowe właściwości zaznaczenia (edytowalne), polecenia, które je zmieniają, ostatnio używane i co można zrobić z zaznaczeniem; jego własny klawisz (domyślnie Shift+F12, do zmiany w Skrótach klawiszowych) i tak otwiera go przy kursorze.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
