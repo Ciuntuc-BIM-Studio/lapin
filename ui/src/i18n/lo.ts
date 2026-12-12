@@ -11590,6 +11590,8 @@ export const LO: Record<string, string> = {
   "Edit a copy…": "ແກ້ໄຂສຳເນົາ…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "ສັນຍາລັກຂອງ Lapin ເອງອ່ານໄດ້ຢ່າງດຽວ: ນີ້ຈະສ້າງສຳເນົາໃນໂຄງການ ແລະ ເປີດໃນຕົວແກ້ໄຂສັນຍາລັກ",
   "Open it in the symbol editor (double-click does the same)": "ເປີດໃນຕົວແກ້ໄຂສັນຍາລັກ (ກົດສອງຄັ້ງກໍເຮັດຄືກັນ)",
+  "Sort A–Z": "ຮຽງ A–Z",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "ສະແດງໝວດໝູ່ຕາມລຳດັບຕົວອັກສອນ ໃນພາສາຂອງສ່ວນຕິດຕໍ່ (ໝວດຍ່ອຍຢູ່ພາຍໃຕ້ໝວດຂອງມັນ)",
 };
 
 /** Phrases with a number or a name in them. */

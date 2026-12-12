@@ -17691,6 +17691,8 @@ export const UK: Record<string, string> = {
   "Edit a copy…": "Редагувати копію…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Власні символи Lapin доступні лише для читання: буде створено копію в проєкті й відкрито її в редакторі символів",
   "Open it in the symbol editor (double-click does the same)": "Відкрити в редакторі символів (подвійне клацання робить те саме)",
+  "Sort A–Z": "Сортувати А–Я",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Показує категорії в алфавітному порядку мовою інтерфейсу (підкатегорії залишаються під своєю категорією)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

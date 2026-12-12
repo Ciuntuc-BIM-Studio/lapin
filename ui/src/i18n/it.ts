@@ -11497,6 +11497,8 @@ export const IT: Record<string, string> = {
   "Edit a copy…": "Modifica una copia…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "I simboli propri di Lapin sono di sola lettura: questo crea una copia nel progetto e la apre nell'editor dei simboli",
   "Open it in the symbol editor (double-click does the same)": "Aprilo nell'editor dei simboli (il doppio clic fa lo stesso)",
+  "Sort A–Z": "Ordina A–Z",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Elenca le categorie in ordine alfabetico, nella lingua dell'interfaccia (le sottocategorie restano sotto la loro categoria)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -17656,6 +17656,8 @@ export const EL: Record<string, string> = {
   "Edit a copy…": "Επεξεργασία αντιγράφου…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Τα δικά του σύμβολα του Lapin είναι μόνο για ανάγνωση: αυτό δημιουργεί ένα αντίγραφο στο έργο και το ανοίγει στον επεξεργαστή συμβόλων",
   "Open it in the symbol editor (double-click does the same)": "Άνοιγμα στον επεξεργαστή συμβόλων (το διπλό κλικ κάνει το ίδιο)",
+  "Sort A–Z": "Ταξινόμηση Α–Ω",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Εμφανίζει τις κατηγορίες με αλφαβητική σειρά, στη γλώσσα της διεπαφής (οι υποκατηγορίες μένουν κάτω από την κατηγορία τους)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

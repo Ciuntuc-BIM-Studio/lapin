@@ -11536,6 +11536,8 @@ export const PL: Record<string, string> = {
   "Edit a copy…": "Edytuj kopię…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Własne symbole Lapin są tylko do odczytu: to tworzy kopię w projekcie i otwiera ją w edytorze symboli",
   "Open it in the symbol editor (double-click does the same)": "Otwórz w edytorze symboli (dwukrotne kliknięcie robi to samo)",
+  "Sort A–Z": "Sortuj A–Z",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Wyświetla kategorie w kolejności alfabetycznej, w języku interfejsu (podkategorie pozostają pod swoją kategorią)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

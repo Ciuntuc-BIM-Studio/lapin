@@ -11490,6 +11490,8 @@ export const RO: Record<string, string> = {
   "Edit a copy…": "Editează o copie…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Simbolurile proprii ale Lapin sunt doar pentru citire: aceasta face o copie în proiect și o deschide în editorul de simboluri",
   "Open it in the symbol editor (double-click does the same)": "Deschide-l în editorul de simboluri (dublu clic face la fel)",
+  "Sort A–Z": "Sortare A–Z",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Listează categoriile în ordine alfabetică, în limba interfeței (subcategoriile rămân sub categoria lor)",
 };
 
 /** Phrases with a number or a name in them. */

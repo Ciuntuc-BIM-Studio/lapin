@@ -17691,6 +17691,8 @@ export const RU: Record<string, string> = {
   "Edit a copy…": "Изменить копию…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Собственные символы Lapin доступны только для чтения: будет создана копия в проекте и открыта в редакторе символов",
   "Open it in the symbol editor (double-click does the same)": "Открыть в редакторе символов (двойной щелчок делает то же самое)",
+  "Sort A–Z": "Сортировать А–Я",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Показывает категории в алфавитном порядке на языке интерфейса (подкатегории остаются под своей категорией)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

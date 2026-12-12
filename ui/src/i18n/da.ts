@@ -11531,6 +11531,8 @@ export const DA: Record<string, string> = {
   "Edit a copy…": "Rediger en kopi…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Lapins egne symboler er skrivebeskyttede: Dette laver en kopi i projektet og åbner den i symbolredigeringen",
   "Open it in the symbol editor (double-click does the same)": "Åbn det i symbolredigeringen (dobbeltklik gør det samme)",
+  "Sort A–Z": "Sortér A–Å",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Viser kategorierne i alfabetisk rækkefølge på grænsefladens sprog (underkategorierne bliver under deres kategori)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

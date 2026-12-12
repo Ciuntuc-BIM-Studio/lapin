@@ -17713,6 +17713,8 @@ export const TH: Record<string, string> = {
   "Edit a copy…": "แก้ไขสำเนา…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "สัญลักษณ์ของ Lapin เองเป็นแบบอ่านอย่างเดียว: การทำนี้จะสร้างสำเนาในโครงการและเปิดในตัวแก้ไขสัญลักษณ์",
   "Open it in the symbol editor (double-click does the same)": "เปิดในตัวแก้ไขสัญลักษณ์ (ดับเบิลคลิกก็ได้ผลเหมือนกัน)",
+  "Sort A–Z": "เรียง A–Z",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "แสดงหมวดหมู่ตามลำดับตัวอักษร ในภาษาของอินเทอร์เฟซ (หมวดย่อยยังอยู่ใต้หมวดของมัน)",
 };
 
 /** Phrases with a number or a name in them. */

@@ -25,6 +25,8 @@ import { fromViewFilter, toViewFilter, type ViewRule } from '../../shell/conditi
 import { LOD_HELP, LODS, lodLabel } from './viewStyles';
 import { CLASS_COLORS, CLASS_NAMES } from '../../viewport/pointClouds3d';
 import { PatternOptions, type PatternInfo } from './hatchUnits';
+import { t as tr, useLang } from '../../i18n';
+import { inOrder, readAlphabetical, writeAlphabetical } from './vvOrder';
 import { cellMode, cellValue, fieldAllowed, filtersPayload, withCutLine, type FilterRow } from './viewFilterRows';
 
 export interface LineSpec { pattern?: string; pen?: number; color?: string }
@@ -151,6 +153,10 @@ export function VisibilityDialog() {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [linkOpen, setLinkOpen] = useState<string | null>(null);
+  // Categories A to Z, when asked (idea #294); remembered on this computer.
+  const lang = useLang((st) => st.lang);
+  const [alpha, setAlpha] = useState<boolean>(() => { try { return readAlphabetical(localStorage); } catch { return false; } });
+  const sortCats = (list: readonly string[]) => inOrder(list, (c) => tr(categoryName(c)), lang, alpha);
   // The shared-set notice, answered for this view and set: keep editing the set.
   const [keepShared, setKeepShared] = useState<string | null>(null);
   const close = () => useUi.setState({ dialog: null });
@@ -229,9 +235,9 @@ export function VisibilityDialog() {
     <table className="layer-table vv-categories">
       <thead><tr><th>Shown</th><th>Category</th>{link && v.categories.some((c) => v.subcategories?.[c]?.length) && <><th>Line colour</th><th>Line weight</th><th colSpan={2} /><th>Fill</th><th>Cut hatch</th><th>Halftone</th></>}{!link && <><th>Line colour</th><th>Line weight</th><th>Pattern</th><th title="The lines between a cut element's layers (a wall's, a floor's): pen, line type, colour">Layer lines</th><th>Fill</th><th>Cut hatch</th><th>Halftone</th><th title="In 3D: 0 opaque, 100 clear">Transparency</th></>}</tr></thead>
       <tbody>
-        {v.categories.map((c) => {
+        {sortCats(v.categories).map((c) => {
           const r = rulesOf(link).categories?.[c] ?? {};
-          const subs = v.subcategories?.[c] ?? [];
+          const subs = sortCats(v.subcategories?.[c] ?? []);
           const key = `${link ?? ''}:${c}`;
           const shown = !(r.hidden ?? (v.hiddenByDefault ?? []).includes(c));
           return (
@@ -361,6 +367,10 @@ export function VisibilityDialog() {
             <button type="button" role="tab" data-tab="links" className={tab === 'links' ? 'on' : ''} onClick={() => setTab('links')}>Links</button>
             <button type="button" role="tab" data-tab="pointClouds" className={tab === 'pointClouds' ? 'on' : ''} onClick={() => setTab('pointClouds')}>Point clouds</button>
             <button type="button" role="tab" data-tab="classes" className={tab === 'classes' ? 'on' : ''} onClick={() => setTab('classes')}>IFC classes</button>
+            <label className="check vv-alpha" title="List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)">
+              <input type="checkbox" data-testid="vv-alphabetical" checked={alpha} onChange={(e) => { setAlpha(e.target.checked); try { writeAlphabetical(localStorage, e.target.checked); } catch { /* a convenience only */ } }} />
+              <span>Sort A–Z</span>
+            </label>
           </div>
           {tab === 'categories' && categoryTable()}
           {tab === 'classes' && classTable(classes)}
@@ -374,7 +384,7 @@ export function VisibilityDialog() {
             <table className="layer-table vv-annotations">
               <thead><tr><th>Shown</th><th>Category</th><th>Colour</th><th>Halftone</th></tr></thead>
               <tbody>
-                {(v.annotations ?? []).map((c) => {
+                {sortCats(v.annotations ?? []).map((c) => {
                   const r = v.graphics?.annotations?.[c] ?? {};
                   const put = (patch: { hidden?: boolean; color?: string; halftone?: boolean }) => {
                     const next: Record<string, unknown> = { ...r, ...patch };

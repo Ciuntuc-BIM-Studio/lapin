@@ -4349,3 +4349,4 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .my-tabs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0 0 6px; }
 .my-tabs-row .seg-item { padding: 3px 9px; border: 1px solid var(--rule-strong); border-radius: 3px; background: none; color: var(--ink); cursor: pointer; font-size: 12px; }
 .my-tabs-row .seg-item.on { background: var(--accent-wash); border-color: var(--accent); }
+.vv-alpha { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; align-self: center; }

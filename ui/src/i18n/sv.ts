@@ -17713,6 +17713,8 @@ export const SV: Record<string, string> = {
   "Edit a copy…": "Redigera en kopia…",
   "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Lapins egna symboler är skrivskyddade: detta skapar en kopia i projektet och öppnar den i symbolredigeraren",
   "Open it in the symbol editor (double-click does the same)": "Öppna den i symbolredigeraren (dubbelklick gör detsamma)",
+  "Sort A–Z": "Sortera A–Ö",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Visar kategorierna i alfabetisk ordning, på gränssnittets språk (underkategorierna stannar under sin kategori)",
 };
 
 /** Phrases with a number or a name in them. */
