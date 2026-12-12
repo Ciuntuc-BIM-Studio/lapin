@@ -11616,6 +11616,23 @@ export const scenes = [
       await editor.locator('input[aria-label="Filter name"]').press('Tab');
       await t.wait(800);
       t.expect(await editor.locator('[data-testid=vv-rule-condition]').count() >= 1, 'the filter\'s rules in the one condition editor');
+      // The rule's field opens its list where it can be seen and clicked (in-app report #266), downward and, in a short window
+      // where the field is low, upward (the list was put below the window there), and closes again.
+      for (const height of [900, 560]) {
+        await t.page.setViewportSize({ width: 1440, height });
+        await t.wait(300);
+        await editor.locator('[data-testid=vv-rule-field]').first().scrollIntoViewIfNeeded();
+        await editor.locator('[data-testid=vv-rule-field]').first().click();
+        const fieldMenu = t.page.locator('.field-picker-menu');
+        await fieldMenu.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+        const onTop = await fieldMenu.evaluate((m) => { const r = m.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(40, r.height / 2)); return r.width > 0 && r.height > 40 && r.bottom <= innerHeight + 1 && r.top >= -1 && !!hit && m.contains(hit); }).catch(() => false);
+        t.expect(onTop, `the rule's field opens its list of fields, in sight and on top (a window ${height} px high)`);
+        t.expect(await fieldMenu.locator('[data-field-token="@class"]').count() === 1, 'the list offers the class among the element\'s fields');
+        await editor.locator('[data-testid=vv-rule-field]').first().click();
+        await t.wait(300);
+      }
+      await t.page.setViewportSize({ width: 1440, height: 900 });
+      await t.wait(300);
       let g = (await vis()).graphics;
       t.expect(g?.filters?.length === 1 && g.filters[0].hidden === true, 'the new filter used by the view, hiding what it takes');
       const after = await cut();

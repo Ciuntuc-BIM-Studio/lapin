@@ -65,7 +65,8 @@ export function FieldPicker({ value, onPick, placeholder = 'Pick a field…', te
         <span className={value ? '' : 'muted'} data-no-i18n={value && !value.startsWith('@') ? true : undefined}>{value ? (facets ? fieldLabel(value) : value) : placeholder}</span><ChevronDown size={12} />
       </button>
       {open && (
-        <div className="menu field-picker-menu" role="listbox" style={pos ? { ...pos, maxHeight: pos.maxH } : undefined}>
+        // Both edges said: `.menu` puts its top under its host, which for a list opened upward put it below the window (in-app report #266).
+        <div className="menu field-picker-menu" role="listbox" style={pos ? { top: pos.top ?? 'auto', bottom: pos.bottom ?? 'auto', left: pos.left, maxHeight: pos.maxH } : undefined}>
           <input autoFocus type="search" placeholder="Search the fields…" value={typed} onChange={(e) => setTyped(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && typed.trim()) pick(total === 1 ? groups[0].fields[0].token : typed.trim()); if (e.key === 'Escape') setOpen(false); }} />
           {!model && <p className="muted small">Reading the fields…</p>}
