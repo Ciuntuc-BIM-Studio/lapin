@@ -62,6 +62,8 @@ Lapin.Drawing.Fonts.InstalledFonts.LibraryDirectory ??= Path.Combine(userDir, "f
 // those of Lapins that ended, which no journal starts from, go (before this session's first is taken).
 Lapin.Package.PackageBases.Folder ??= Path.Combine(userDir, "recovery", "bases");
 Lapin.Package.PackageBases.Sweep(new FileJournalStore(Path.Combine(userDir, "recovery")).Starts());
+// The project file this Lapin has open, said to the other Lapins on this computer (in-app report #282).
+OpenProjects.Folder ??= Path.Combine(userDir, "open");
 clock.Mark("user folder");
 // Extension modules (docs/plan-extension-modules.md §2.1): after the product's, each checked whole (the store's signature, every file's
 // hash, its contract and requirements) and loaded into its own context; one that fails, or whose Register throws, is turned off with why,
@@ -167,6 +169,7 @@ var bound = started.Port;
 hub.Port = bound;
 hub.Scripts.Port = bound;
 app.Lifetime.ApplicationStopping.Register(hub.Scripts.Dispose);
+app.Lifetime.ApplicationStopping.Register(OpenProjects.Release);
 // The browser sign-in's answer comes back here, on this engine's own port; the server's page opens in the system's browser.
 Lapin.Protocol.BrowserSignIn.CallbackUrl = $"http://127.0.0.1:{bound}/oauth/callback";
 Lapin.Protocol.BrowserSignIn.OpenBrowser = url =>

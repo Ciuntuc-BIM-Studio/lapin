@@ -318,6 +318,17 @@ export async function openProjectBytes(name: string, bytes: Uint8Array): Promise
   return openBytes(name, bytes, null);
 }
 
+/**
+ * Another Lapin on this computer has the file open (in-app report #282): said before it opens here, since saving in both
+ * windows writes one over the other. True to open it (none has it, or the user chose to); an engine without the question opens.
+ */
+async function openHereToo(path: string): Promise<boolean> {
+  const held = await engine.call<{ since?: string } | null>('project.openElsewhere', { path }).catch(() => null);
+  if (!held) return true;
+  const name = path.split(/[\\/]/).pop() ?? path;
+  return confirmAction('{name} is already open in another Lapin window. Saving in both windows writes over the other window\'s changes. Open it here anyway?', { name });
+}
+
 /** Opens a project (File → Open; `path`: that file, else the user chooses). True when one was opened, false when the user kept the open project, chose nothing or it could not be opened (said as a notice). */
 export async function openProject(path?: string): Promise<boolean> {
   if (!(await confirmDiscard('The project has unsaved changes. Open another anyway?'))) return false;
@@ -328,6 +339,7 @@ export async function openProject(path?: string): Promise<boolean> {
   }
   const target = path ?? (await pickPath('open', undefined, OPEN_FILTERS));
   if (!target) return false;
+  if (!(await openHereToo(target))) return false;
   try {
     const r = await engine.call<{ notes?: string[]; page?: string | null; absent?: string[]; absentExtensions?: unknown } | null>('project.open', { path: target }, { timeoutMs: LONG_TIMEOUT_MS });
     remember(target);
@@ -574,6 +586,7 @@ export async function openStartupFile(): Promise<void> {
     const name = path.split(/[\\/]/).pop() ?? path;
     // A Lapin project (a linked one opened on its own, to edit there): opened as it is.
     if (/\.lapin$/i.test(name)) {
+      if (!(await openHereToo(path))) return;
       const r = await engine.call<{ absent?: string[]; absentExtensions?: unknown } | null>('project.open', { path }, { timeoutMs: LONG_TIMEOUT_MS });
       remember(path);
       enter();

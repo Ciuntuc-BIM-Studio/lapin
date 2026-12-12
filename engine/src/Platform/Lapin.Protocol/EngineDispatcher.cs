@@ -755,6 +755,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             try
             {
                 var (result, diff) = IsRemoteCall(method) ? await RemoteCall(method, p) : Dispatch(method, p);
+                // The file this Lapin has open now, said to the others on this computer (in-app report #282).
+                OpenProjects.Follow(session.Path);
                 if (result is Diff { Reset: true } snapshot)
                 {
                     if (Parts(snapshot) is { Count: > 1 } parts)
@@ -1200,6 +1202,9 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 return (null, null);
             case "templates.rename":
                 return (new JsonObject { ["id"] = Library().Rename((string?)p["id"] ?? throw new CommandException("Which template?"), (string?)p["name"] ?? "") }, null);
+            // Another Lapin on this computer has the file open (in-app report #282): since when, asked before opening it; null when none has.
+            case "project.openElsewhere":
+                return (OpenProjects.Elsewhere(PathParam()) is { } since ? new JsonObject { ["since"] = since.ToString("O") } : null, null);
             case "project.open":
             {
                 var diff = files.Open(session, PathParam());
