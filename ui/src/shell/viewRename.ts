@@ -7,8 +7,14 @@ import type { NodeDto } from '../engine/protocol';
 import type { BrowserItem } from './browserSets';
 
 /** Whether a row can be renamed: it has an entity of its own (the default {3D} and a level's default plan have none), and the session is not read-only. */
-export function canRenameItem(item: Pick<BrowserItem, 'node'>, readOnly: boolean): boolean {
-  return !readOnly && item.node !== null;
+export function canRenameItem(item: Pick<BrowserItem, 'node' | 'kind' | 'storeyId'>, readOnly: boolean): boolean {
+  return !readOnly && renameTargetId(item) !== null;
+}
+
+/** What `element.rename` names for a row: the view itself, or, for a level's own plan (it has no node: its name is the level's), the level. */
+export function renameTargetId(item: Pick<BrowserItem, 'node' | 'kind' | 'storeyId'> & { id?: string }): string | null {
+  if (item.node) return item.node.id;
+  return item.kind === 'plan' && item.storeyId ? item.storeyId : null;
 }
 
 /** Whether a tab's view can be renamed: its id names a node in the model. */

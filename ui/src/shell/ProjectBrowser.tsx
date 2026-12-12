@@ -34,7 +34,7 @@ import { createScheduleOf } from './fieldSchedule';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
 import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind } from './browserFind';
 import { NameEdit, commitRename, useRenameReadOnly } from './NameEdit';
-import { canRenameItem } from './viewRename';
+import { canRenameItem, renameTargetId } from './viewRename';
 import { LEVELS_FOLD, levelsShown } from './levelList';
 import { newSheetEntries, numberingOn, type SheetNumberingInfo } from '../modules/core/sheetNumbering';
 import { openStandards } from '../modules/core/standardsTab';
@@ -231,7 +231,6 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     const rename = canRenameItem(item, readOnly);
     // The built-in 3D has no view of its own: saved as one, it is named at once.
     const saveAs = item.kind === '3d' && !item.node && !readOnly;
-    if (!drawing && !asDrawing && !rename && !saveAs && again.length === 0) return undefined;
     return (e: React.MouseEvent) => {
       e.preventDefault();
       const on = useSection3d.getState().viewId === item.id;
@@ -243,6 +242,9 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
         ...(asDrawing ? [{ label: 'Open as drawing (tag, sheets)', icon: <SquareStack size={13} />, onSelect: () => showDrawing(item.id) }] : []),
         ...(saveAs ? [{ label: 'Save as 3D view…', icon: <Copy size={13} />, onSelect: () => save3d(item.id, true) }] : []),
         ...(rename ? [{ label: 'Rename', icon: <Pencil size={13} />, onSelect: () => setRenaming(item.id) }] : []),
+        // Two ways to copy a view, named here and not as two look-alike icons on its row.
+        { label: 'Duplicate the view (its settings)', icon: <Copy size={13} />, onSelect: () => duplicateView(item, false) },
+        ...(item.kind !== '3d' ? [{ label: 'Duplicate with detailing (dimensions, texts, line edits)', icon: <CopyPlus size={13} />, onSelect: () => duplicateView(item, true) }] : []),
         ...again,
       ]);
     };
@@ -260,9 +262,9 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     // The drag handle is the row, not the button: Firefox does not start a drag from a <button> (forum topic 206).
     <span className={`tree-row${found === item.id ? ' found' : ''}`} data-browser-row={item.id}
       {...(SHEETABLE.has(item.kind) ? { draggable: true, onDragStart: (e: DragEvent) => { e.dataTransfer.setData(VIEW_DRAG, item.id); e.dataTransfer.effectAllowed = 'copy'; }, title: 'Drag onto an open sheet to place it there' } : {})}>
-      {renaming === item.id && item.node
-        // A sheet's number stays: only its name is typed.
-        ? <NameEdit value={item.node.name} label="Name" onDone={(typed) => { setRenaming(null); commitRename(item.id, item.node?.name ?? '', typed); }} />
+      {renaming === item.id && renameTargetId(item)
+        // A sheet's number stays: only its name is typed; a level's own plan is renamed through its level.
+        ? <NameEdit value={item.node?.name ?? item.name} label="Name" onDone={(typed) => { setRenaming(null); commitRename(renameTargetId(item) ?? item.id, item.node?.name ?? item.name, typed); }} />
         : <button type="button" className={`tree-item${on ? ' on' : ''}`} onClick={open} onContextMenu={viewMenu(item)}
             onKeyDown={(e) => { if (e.key === 'F2' && canRenameItem(item, readOnly)) { e.preventDefault(); setRenaming(item.id); } }}>
             {/* On a sheet: Revit's small square before the name, the sheets in its tooltip (forum topic 207). */}
@@ -277,7 +279,6 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const Dup = useStable(({ item }: { item: BrowserItem }) => (
     <>
       <button type="button" className="icon mini" title="Duplicate the view (its settings)" onClick={() => duplicateView(item, false)}><Copy size={13} /></button>
-      {item.kind !== '3d' && <button type="button" className="icon mini" title="Duplicate with detailing (dimensions, texts, line edits)" onClick={() => duplicateView(item, true)}><CopyPlus size={13} /></button>}
     </>
   ));
 

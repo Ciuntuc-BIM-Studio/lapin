@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../engine/protocol';
-import { canRenameItem, canRenameViewId, readOnlyRole, renameCommit } from './viewRename';
+import { canRenameItem, canRenameViewId, readOnlyRole, renameCommit, renameTargetId } from './viewRename';
 
 describe('viewRename', () => {
   it('a row with an entity renames, the default 3D and default plans do not', () => {
-    expect(canRenameItem({ node: {} as NodeDto }, false)).toBe(true);
-    expect(canRenameItem({ node: null }, false)).toBe(false);
-    expect(canRenameItem({ node: {} as NodeDto }, true)).toBe(false);
+    expect(canRenameItem({ node: { id: 'v' } as NodeDto, kind: 'section', storeyId: null }, false)).toBe(true);
+    expect(canRenameItem({ node: null, kind: '3d', storeyId: null }, false)).toBe(false);
+    expect(canRenameItem({ node: { id: 'v' } as NodeDto, kind: 'section', storeyId: null }, true)).toBe(false);
+  });
+  it('a level\'s own plan (no entity) renames its level', () => {
+    expect(canRenameItem({ node: null, kind: 'plan', storeyId: 's1' }, false)).toBe(true);
+    expect(renameTargetId({ node: null, kind: 'plan', storeyId: 's1' })).toBe('s1');
+    expect(renameTargetId({ node: { id: 'v9' } as NodeDto, kind: 'plan', storeyId: 's1' })).toBe('v9');
+    expect(canRenameItem({ node: null, kind: 'plan', storeyId: 's1' }, true)).toBe(false);
   });
   it('a tab renames when its id is a node', () => {
     const nodes = new Map<string, NodeDto>([['v1', {} as NodeDto]]);
