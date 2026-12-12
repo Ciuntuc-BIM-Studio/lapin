@@ -45,6 +45,10 @@ import { togglePieMenu } from '../shell/PieMenu';
 import { openBuildReplay } from '../shell/BuildReplay';
 import { togglePromptHistory } from '../viewport/cad/PromptHistory';
 import { playSound, toggleTactileSounds } from './sounds';
+import { toggleQuad } from '../shell/quad';
+
+/** F1's event: the Help menu's Ask Lapin box listens for it. */
+export const ASK_LAPIN_EVENT = 'lapin:ask';
 
 /**
  * Undo and redo while a gesture is under way (audit U11): a CAD step is cancelled first; a body drag or a 3D move is not
@@ -121,6 +125,10 @@ function appCommands(): CommandDef[] {
     { id: 'app.commandLine', label: 'Command line: take all typing', category: general, defaults: ['Backquote'], run: () => useCad.setState((s) => ({ takeAll: !s.takeAll })) },
     // The command line's whole history in a window of its own, selectable and copyable, as AutoCAD's F2 (in-app report #248).
     { id: 'app.promptHistory', label: 'Command line: Prompt history', category: general, defaults: ['F2'], run: togglePromptHistory },
+    // F1 as AutoCAD's Help: Ask Lapin, and rebindable (it was a fixed key of the Help menu).
+    { id: 'app.askLapin', label: 'Help: Ask Lapin', category: general, defaults: ['F1'], run: () => window.dispatchEvent(new CustomEvent(ASK_LAPIN_EVENT)) },
+    // The Quad (in-app idea #296): the selection's properties and commands at the cursor; F12 is the Dynamic input's, so this is Shift+F12.
+    { id: 'app.quad', label: 'Quad: the selection\'s properties and commands at the cursor', category: general, defaults: ['Shift+F12'], run: () => { if (!toggleQuad()) notify('Select something first, then open the Quad.'); } },
     { id: 'app.shortcuts', label: 'Keyboard shortcuts…', category: general, defaults: [], run: dialog('shortcuts') },
     { id: 'app.interface', label: 'Interface…', category: general, defaults: ['Ctrl+.'], run: dialog('interface') },
     { id: 'app.preferences', label: 'Preferences…', category: general, defaults: ['Ctrl+,'], run: dialog('preferences') },
@@ -140,6 +148,8 @@ function appCommands(): CommandDef[] {
     { id: 'app.osnap', label: 'Object snap', category: draw, defaults: ['F3'], run: () => useCad.setState((s) => ({ osnap: !s.osnap })) },
     { id: 'app.ortho', label: 'Ortho', category: draw, defaults: ['F8'], run: () => useCad.setState((s) => ({ ortho: !s.ortho })) },
     { id: 'app.grid', label: 'Grid', category: draw, defaults: ['F7'], run: toggleGrid },
+    // F9: AutoCAD's Snap, which here is the grid snap: only the grid's axes, their crossings and ends (the GRID button under the view).
+    { id: 'app.gridOnly', label: 'Grid only (snap to the grid)', category: draw, defaults: ['F9'], run: () => useCad.setState((s) => ({ gridOnly: !s.gridOnly })) },
     { id: 'app.thinLines', label: 'Thin lines', category: views, defaults: [], same: 'TL', run: toggleThinLines },
     { id: 'app.anchorNext', label: 'Insertion anchor: next', category: draw, defaults: ['F4'], run: () => stepToolAnchor(1) },
     { id: 'app.anchorPrev', label: 'Insertion anchor: previous', category: draw, defaults: ['Shift+F4'], run: () => stepToolAnchor(-1) },

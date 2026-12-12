@@ -17693,6 +17693,18 @@ export const RU: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "Открыть в редакторе символов (двойной щелчок делает то же самое)",
   "Sort A–Z": "Сортировать А–Я",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Показывает категории в алфавитном порядке на языке интерфейса (подкатегории остаются под своей категорией)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Несколько элементов",
+  "Commands you use here come back in this list.": "Команды, которые вы используете здесь, возвращаются в этот список.",
+  "Nothing more to do with this selection.": "С этим выбором больше нечего делать.",
+  "Open or close the Quad with": "Открыть или закрыть Quad можно клавишей",
+  "Help: Ask Lapin": "Справка: спросить Lapin",
+  "Grid only (snap to the grid)": "Только сетка (привязка к сетке)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: свойства и команды выбранного у курсора",
+  "Select something first, then open the Quad.": "Сначала выберите что-нибудь, затем откройте Quad.",
+  "A right click on a selection opens the Quad": "Правый щелчок по выбранному открывает Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "По умолчанию выключено: правый щелчок открывает контекстное меню, как всегда. Quad показывает тип, имя, уровень и главные свойства выбранного (их можно менять), команды, которые его изменяют, недавно использованные и что можно сделать с выбором; его собственная клавиша (по умолчанию Shift+F12, меняется в Сочетаниях клавиш) в любом случае открывает его у курсора.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

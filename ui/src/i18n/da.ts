@@ -11533,6 +11533,18 @@ export const DA: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "Åbn det i symbolredigeringen (dobbeltklik gør det samme)",
   "Sort A–Z": "Sortér A–Å",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Viser kategorierne i alfabetisk rækkefølge på grænsefladens sprog (underkategorierne bliver under deres kategori)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Flere elementer",
+  "Commands you use here come back in this list.": "Kommandoer, du bruger her, kommer igen i denne liste.",
+  "Nothing more to do with this selection.": "Der er ikke mere at gøre med denne markering.",
+  "Open or close the Quad with": "Åbn eller luk Quad med",
+  "Help: Ask Lapin": "Hjælp: spørg Lapin",
+  "Grid only (snap to the grid)": "Kun gitter (fang til gitter)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: markeringens egenskaber og kommandoer ved markøren",
+  "Select something first, then open the Quad.": "Markér noget først, og åbn så Quad.",
+  "A right click on a selection opens the Quad": "Et højreklik på en markering åbner Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Slået fra som standard: højreklik åbner genvejsmenuen som altid. Quad viser markeringens type, navn, niveau og vigtigste egenskaber (redigerbare), de kommandoer der ændrer den, dem du brugte for nylig og hvad man kan gøre med markeringen; dens egen tast (Skift+F12 som standard, kan ændres under Tastaturgenveje) åbner den under alle omstændigheder ved markøren.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

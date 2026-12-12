@@ -17693,6 +17693,18 @@ export const UK: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "Відкрити в редакторі символів (подвійне клацання робить те саме)",
   "Sort A–Z": "Сортувати А–Я",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Показує категорії в алфавітному порядку мовою інтерфейсу (підкатегорії залишаються під своєю категорією)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Кілька елементів",
+  "Commands you use here come back in this list.": "Команди, які ви використовуєте тут, повертаються в цей список.",
+  "Nothing more to do with this selection.": "З цим виділенням більше нічого робити.",
+  "Open or close the Quad with": "Відкрити або закрити Quad можна клавішею",
+  "Help: Ask Lapin": "Довідка: запитати Lapin",
+  "Grid only (snap to the grid)": "Лише сітка (прив’язка до сітки)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: властивості та команди виділеного біля курсора",
+  "Select something first, then open the Quad.": "Спершу щось виділіть, потім відкрийте Quad.",
+  "A right click on a selection opens the Quad": "Клацання правою кнопкою на виділеному відкриває Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "За замовчуванням вимкнено: права кнопка відкриває контекстне меню, як завжди. Quad показує тип, назву, рівень і головні властивості виділеного (їх можна змінювати), команди, що його змінюють, нещодавно використані та що можна зробити з виділенням; його власна клавіша (за замовчуванням Shift+F12, змінюється в Комбінаціях клавіш) у будь-якому разі відкриває його біля курсора.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

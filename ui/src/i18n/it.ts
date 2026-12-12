@@ -11499,6 +11499,18 @@ export const IT: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "Aprilo nell'editor dei simboli (il doppio clic fa lo stesso)",
   "Sort A–Z": "Ordina A–Z",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Elenca le categorie in ordine alfabetico, nella lingua dell'interfaccia (le sottocategorie restano sotto la loro categoria)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Più elementi",
+  "Commands you use here come back in this list.": "I comandi usati qui tornano in questo elenco.",
+  "Nothing more to do with this selection.": "Non c'è altro da fare con questa selezione.",
+  "Open or close the Quad with": "Apri o chiudi il Quad con",
+  "Help: Ask Lapin": "Aiuto: chiedi a Lapin",
+  "Grid only (snap to the grid)": "Solo griglia (aggancio alla griglia)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: proprietà e comandi della selezione al cursore",
+  "Select something first, then open the Quad.": "Seleziona prima qualcosa, poi apri il Quad.",
+  "A right click on a selection opens the Quad": "Un clic destro su una selezione apre il Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Disattivato di default: il clic destro apre il menu contestuale come sempre. Il Quad mostra tipo, nome, livello e proprietà chiave della selezione (modificabili), i comandi che la modificano, quelli usati di recente e cosa fare con la selezione; il suo tasto (Maiusc+F12 di default, modificabile in Scorciatoie da tastiera) lo apre comunque al cursore.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

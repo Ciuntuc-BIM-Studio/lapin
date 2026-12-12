@@ -29,7 +29,7 @@ import { MenuSub } from './MenuSub';
 import { resetPreferences, restartInSafeMode, restartNormally, useSafeMode } from '../app/safeMode';
 import { RESET_QUESTION } from './SafeModeBand';
 import { confirmAction } from './prompts';
-import { runCommand } from '../app/commands';
+import { ASK_LAPIN_EVENT, bindingText, runCommand } from '../app/commands';
 import { ConnectAgentDialog } from './ConnectAgentDialog';
 
 // Ask Lapin and its answers (help/faq.ts), fetched the first time it is opened.
@@ -129,11 +129,11 @@ export function HelpMenu() {
   // A report asked for elsewhere (a part of the window that stopped): its form, filled in.
   const asked = useReportRequest((s) => s.start);
   useEffect(() => { if (asked) { setReport(asked); useReportRequest.setState({ start: null }); } }, [asked]);
-  // F1: Ask Lapin, from anywhere.
+  // F1 (the command Help: Ask Lapin, rebindable): Ask Lapin, from anywhere.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'F1') { e.preventDefault(); setAsking(true); } };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const onAsk = () => setAsking(true);
+    window.addEventListener(ASK_LAPIN_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_LAPIN_EVENT, onAsk);
   }, []);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -149,7 +149,7 @@ export function HelpMenu() {
        <button type="button" className="icon" title="Help: ask Lapin (F1), report an issue, community" onClick={() => setOpen(!open)}><HelpCircle size={15} />{hasKey && unread > 0 && <span className="badge" data-no-i18n>{unread}</span>}</button>
       {open && (
         <div className="menu-pop" role="menu">
-          <button type="button" role="menuitem" onClick={() => { setOpen(false); setAsking(true); }}>Ask Lapin…<kbd>F1</kbd></button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); setAsking(true); }}>Ask Lapin…<kbd>{bindingText('app.askLapin')}</kbd></button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); openOnboarding('role'); }}>Interactive missions…</button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); openLink('guide'); }}>User guide</button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); runCommand('app.shortcuts'); }}>Keyboard shortcuts…</button>

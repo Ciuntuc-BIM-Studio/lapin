@@ -17683,6 +17683,18 @@ export const LT: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "Atidaryti simbolių redaktoriuje (dukart spustelėjus daroma tas pat)",
   "Sort A–Z": "Rūšiuoti A–Z",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Rodo kategorijas abėcėlės tvarka, sąsajos kalba (subkategorijos lieka po savo kategorija)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Keli elementai",
+  "Commands you use here come back in this list.": "Čia naudotos komandos grįžta į šį sąrašą.",
+  "Nothing more to do with this selection.": "Su šiuo pasirinkimu daugiau nėra ką daryti.",
+  "Open or close the Quad with": "Quad atidaryti ar uždaryti galima klavišu",
+  "Help: Ask Lapin": "Pagalba: paklausti Lapin",
+  "Grid only (snap to the grid)": "Tik tinklelis (prisitraukimas prie tinklelio)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: pasirinkimo savybės ir komandos prie žymeklio",
+  "Select something first, then open the Quad.": "Pirmiausia ką nors pasirinkite, tada atidarykite Quad.",
+  "A right click on a selection opens the Quad": "Dešinysis spustelėjimas ant pasirinkimo atidaro Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Pagal numatymą išjungta: dešinysis spustelėjimas atidaro kontekstinį meniu kaip visada. Quad rodo pasirinkimo tipą, pavadinimą, lygį ir pagrindines savybes (redaguojamas), jį keičiančias komandas, neseniai naudotas ir ką galima daryti su pasirinkimu; jo paties klavišas (pagal numatymą Shift+F12, keičiamas Klaviatūros sparčiuosiuose klavišuose) bet kuriuo atveju atidaro jį prie žymeklio.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

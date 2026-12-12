@@ -390,6 +390,9 @@ export function PreferencesDialog() {
                 <option value="pointer">A pointing hand (as before)</option>
                 <option value="arrow">The arrow only</option>
               </select></label>
+              <h4 data-pref="quad">Quad</h4>
+              <label data-pref="quad-right-click" className="row small"><input type="checkbox" data-field="prefs-quad-right-click" checked={p.quadOnRightClick} onChange={(e) => setPrefs({ quadOnRightClick: e.target.checked })} /> A right click on a selection opens the Quad</label>
+              <p className="muted small">Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.</p>
               <h4 data-pref="nudge">Nudge</h4>
               <label className="row small">Arrow keys move the selection by <select value={p.nudgeStep} data-field="prefs-nudge" onChange={(e) => setPrefs({ nudgeStep: Number(e.target.value) })}>
                 {NUDGE_STEPS.map((m) => <option key={m} value={m} data-no-i18n={m ? true : undefined}>{m ? `${Math.round(m * 1000)} mm` : 'a step that follows the zoom'}</option>)}

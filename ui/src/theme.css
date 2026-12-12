@@ -4356,3 +4356,18 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .vv-dialog > .dialog-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .vv-dialog > .dialog-body > * { flex: none; }
 .vv-dialog > .dialog-body > .vv-content { flex: 1 1 auto; min-height: 0; overflow: auto; }
+
+/* The Quad (in-app idea #296): four quadrants at the cursor for the selection. */
+.quad { position: fixed; z-index: 61; width: 460px; max-width: calc(100vw - 12px); display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule-strong); border: 1px solid var(--rule-strong); border-radius: 6px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); overflow: hidden; }
+.quad-q { background: var(--raised); padding: 6px; min-height: 90px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.quad-q h5 { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.quad-props h5 { text-transform: none; font-size: 13px; letter-spacing: 0; color: var(--ink); }
+.quad-fields { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; margin: 0; align-items: center; font-size: 12px; }
+.quad-fields dt { color: var(--muted); }
+.quad-fields dd { margin: 0; min-width: 0; }
+.quad-fields input, .quad-fields select { width: 100%; min-width: 0; }
+.quad-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; border: 0; border-radius: 3px; background: none; color: var(--ink); text-align: left; cursor: pointer; font: inherit; font-size: 12px; }
+.quad-item:hover:not(:disabled) { background: var(--accent-wash); color: var(--accent); }
+.quad-item:disabled { opacity: 0.45; cursor: default; }
+.quad-keys { color: var(--muted); font-size: 11px; }
+.quad-foot { margin-top: auto; }

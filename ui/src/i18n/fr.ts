@@ -11500,6 +11500,18 @@ export const FR: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "L'ouvrir dans l'éditeur de symboles (un double-clic fait de même)",
   "Sort A–Z": "Trier de A à Z",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Liste les catégories par ordre alphabétique, dans la langue de l'interface (les sous-catégories restent sous leur catégorie)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Plusieurs éléments",
+  "Commands you use here come back in this list.": "Les commandes utilisées ici reviennent dans cette liste.",
+  "Nothing more to do with this selection.": "Rien d'autre à faire avec cette sélection.",
+  "Open or close the Quad with": "Ouvrir ou fermer le Quad avec",
+  "Help: Ask Lapin": "Aide : demander à Lapin",
+  "Grid only (snap to the grid)": "Grille seule (accrochage à la grille)",
+  "Quad: the selection's properties and commands at the cursor": "Quad : propriétés et commandes de la sélection au curseur",
+  "Select something first, then open the Quad.": "Sélectionnez d'abord quelque chose, puis ouvrez le Quad.",
+  "A right click on a selection opens the Quad": "Un clic droit sur une sélection ouvre le Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Désactivé par défaut : le clic droit ouvre le menu contextuel comme toujours. Le Quad montre le type, le nom, le niveau et les propriétés clés de la sélection (modifiables), les commandes qui la modifient, celles utilisées récemment et ce qu'on peut faire de la sélection ; sa propre touche (Maj+F12 par défaut, modifiable dans Raccourcis clavier) l'ouvre de toute façon au curseur.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

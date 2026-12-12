@@ -11531,6 +11531,18 @@ export const ZH: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "在符号编辑器中打开（双击效果相同）",
   "Sort A–Z": "按 A–Z 排序",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "按界面语言的字母顺序列出类别（子类别仍在其类别之下）",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "多个元素",
+  "Commands you use here come back in this list.": "你在这里用过的命令会回到这个列表。",
+  "Nothing more to do with this selection.": "这个选择已没有更多可做的了。",
+  "Open or close the Quad with": "打开或关闭 Quad 的按键",
+  "Help: Ask Lapin": "帮助：询问 Lapin",
+  "Grid only (snap to the grid)": "仅网格（捕捉到网格）",
+  "Quad: the selection's properties and commands at the cursor": "Quad：光标处所选对象的属性和命令",
+  "Select something first, then open the Quad.": "请先选择对象，再打开 Quad。",
+  "A right click on a selection opens the Quad": "在所选对象上右键会打开 Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "默认关闭：右键照常打开右键菜单。Quad 显示所选对象的类型、名称、层级和主要属性（可编辑）、修改它的命令、最近用过的命令，以及可对所选对象做的事；它自己的按键（默认 Shift+F12，可在键盘快捷键中更改）总能在光标处打开它。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

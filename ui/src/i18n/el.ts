@@ -17658,6 +17658,18 @@ export const EL: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "Άνοιγμα στον επεξεργαστή συμβόλων (το διπλό κλικ κάνει το ίδιο)",
   "Sort A–Z": "Ταξινόμηση Α–Ω",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Εμφανίζει τις κατηγορίες με αλφαβητική σειρά, στη γλώσσα της διεπαφής (οι υποκατηγορίες μένουν κάτω από την κατηγορία τους)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Πολλά στοιχεία",
+  "Commands you use here come back in this list.": "Οι εντολές που χρησιμοποιείτε εδώ επανέρχονται σε αυτή τη λίστα.",
+  "Nothing more to do with this selection.": "Δεν υπάρχει κάτι άλλο να κάνετε με αυτή την επιλογή.",
+  "Open or close the Quad with": "Ανοίξτε ή κλείστε το Quad με",
+  "Help: Ask Lapin": "Βοήθεια: ρωτήστε τον Lapin",
+  "Grid only (snap to the grid)": "Μόνο πλέγμα (κούμπωμα στο πλέγμα)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: ιδιότητες και εντολές της επιλογής στον δρομέα",
+  "Select something first, then open the Quad.": "Επιλέξτε πρώτα κάτι και μετά ανοίξτε το Quad.",
+  "A right click on a selection opens the Quad": "Δεξί κλικ σε μια επιλογή ανοίγει το Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Απενεργοποιημένο από προεπιλογή: το δεξί κλικ ανοίγει το μενού περιβάλλοντος όπως πάντα. Το Quad δείχνει τον τύπο, το όνομα, το επίπεδο και τις βασικές ιδιότητες της επιλογής (επεξεργάσιμες), τις εντολές που την αλλάζουν, τις πρόσφατες και τι μπορεί να γίνει με την επιλογή· το δικό του πλήκτρο (Shift+F12 από προεπιλογή, αλλάζει στις Συντομεύσεις πληκτρολογίου) το ανοίγει πάντως στον δρομέα.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

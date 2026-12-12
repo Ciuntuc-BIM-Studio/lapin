@@ -17715,6 +17715,18 @@ export const TH: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "เปิดในตัวแก้ไขสัญลักษณ์ (ดับเบิลคลิกก็ได้ผลเหมือนกัน)",
   "Sort A–Z": "เรียง A–Z",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "แสดงหมวดหมู่ตามลำดับตัวอักษร ในภาษาของอินเทอร์เฟซ (หมวดย่อยยังอยู่ใต้หมวดของมัน)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "หลายองค์ประกอบ",
+  "Commands you use here come back in this list.": "คำสั่งที่คุณใช้ที่นี่จะกลับมาอยู่ในรายการนี้.",
+  "Nothing more to do with this selection.": "ไม่มีอะไรให้ทำกับส่วนที่เลือกนี้อีก.",
+  "Open or close the Quad with": "เปิดหรือปิด Quad ด้วย",
+  "Help: Ask Lapin": "วิธีใช้: ถาม Lapin",
+  "Grid only (snap to the grid)": "เฉพาะกริด (สแนปกับกริด)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: คุณสมบัติและคำสั่งของส่วนที่เลือกตรงเคอร์เซอร์",
+  "Select something first, then open the Quad.": "เลือกบางอย่างก่อน แล้วจึงเปิด Quad.",
+  "A right click on a selection opens the Quad": "คลิกขวาบนส่วนที่เลือกจะเปิด Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "ปิดไว้เป็นค่าเริ่มต้น: คลิกขวาเปิดเมนูบริบทเหมือนเดิม Quad แสดงชนิด ชื่อ ระดับ และคุณสมบัติหลักของส่วนที่เลือก (แก้ไขได้) คำสั่งที่เปลี่ยนมัน คำสั่งที่ใช้ล่าสุด และสิ่งที่ทำกับส่วนที่เลือกได้ ปุ่มของมันเอง (ค่าเริ่มต้น Shift+F12 เปลี่ยนได้ที่ปุ่มลัดแป้นพิมพ์) เปิดมันที่เคอร์เซอร์ได้เสมอ.",
 };
 
 /** Phrases with a number or a name in them. */

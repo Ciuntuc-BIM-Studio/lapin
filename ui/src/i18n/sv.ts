@@ -17715,6 +17715,18 @@ export const SV: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "Öppna den i symbolredigeraren (dubbelklick gör detsamma)",
   "Sort A–Z": "Sortera A–Ö",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Visar kategorierna i alfabetisk ordning, på gränssnittets språk (underkategorierna stannar under sin kategori)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "Flera element",
+  "Commands you use here come back in this list.": "Kommandon du använder här kommer tillbaka i den här listan.",
+  "Nothing more to do with this selection.": "Det finns inget mer att göra med den här markeringen.",
+  "Open or close the Quad with": "Öppna eller stäng Quad med",
+  "Help: Ask Lapin": "Hjälp: fråga Lapin",
+  "Grid only (snap to the grid)": "Endast rutnät (fäst mot rutnätet)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: markeringens egenskaper och kommandon vid markören",
+  "Select something first, then open the Quad.": "Markera något först och öppna sedan Quad.",
+  "A right click on a selection opens the Quad": "Ett högerklick på en markering öppnar Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "Av som standard: högerklicket öppnar snabbmenyn som alltid. Quad visar markeringens typ, namn, nivå och viktigaste egenskaper (redigerbara), kommandona som ändrar den, de du använt nyligen och vad man kan göra med markeringen; dess egen tangent (Skift+F12 som standard, ändras under Tangentbordsgenvägar) öppnar den vid markören i vilket fall.",
 };
 
 /** Phrases with a number or a name in them. */

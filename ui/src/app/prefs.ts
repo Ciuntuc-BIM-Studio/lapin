@@ -113,6 +113,8 @@ export interface Prefs {
   toolCursor: 'crosshair' | 'thin';
   /** Dynamic input box at the cursor while drawing or moving (forum topic 295, F12); off sends typing to the command line. */
   dynamicInput: boolean;
+  /** A right click on a selection opens the Quad (a panel of its properties and commands at the cursor) instead of the context menu (in-app idea #296); off: the context menu. */
+  quadOnRightClick: boolean;
   /** Permanently show circle and arc centerpoints with snapping (forum topic 293); off shows them on hover/selection. */
   showArcCenters: boolean;
   /** How the snap markers and their callouts look (forum topic 403): text size, colour, bold, outline, marker size and line. */
@@ -219,6 +221,7 @@ export const DEFAULT_PREFS: Prefs = {
   objectCursor: 'pointer',
   toolCursor: 'crosshair',
   dynamicInput: true,
+  quadOnRightClick: false,
   showArcCenters: false,
   snapLook: DEFAULT_SNAP_LOOK,
   methodPalette: true,
@@ -296,6 +299,7 @@ export function readPrefs(stored: unknown): Prefs {
     objectCursor: pick(o.objectCursor, ['pointer', 'arrow'] as const, d.objectCursor),
     toolCursor: pick(o.toolCursor, ['crosshair', 'thin'] as const, d.toolCursor),
     dynamicInput: o.dynamicInput !== false,
+    quadOnRightClick: o.quadOnRightClick === true,
     showArcCenters: o.showArcCenters === true,
     snapLook: readSnapLook(o.snapLook),
     methodPalette: o.methodPalette !== false,

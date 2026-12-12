@@ -386,6 +386,21 @@ Un clic dreapta pe un element selectat (într-un plan, un desen sau în 3D) ofer
 - **Selecții anterioare** arată ultimele zece selecții, cea mai nouă prima. O selecție intră în listă când o golești sau alegi altceva; una reluată trece în față, iar elementele șterse dispar din ea. Dai clic pe una ca s-o selectezi din nou. Comanda **Selectează selecția anterioară** (<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Z</kbd>, se schimbă în **Scurtături de tastatură**) o ia pe cea mai nouă, fără meniu.
 - În 3D, **Ascunde**, **Izolează** și **Arată tot** (HH, HI, HR) merg ca în Revit, pe moment.
 
+## Quad
+
+**Quad** e un panou la cursor pentru ce e selectat, în patru părți:
+
+![Quad peste un perete selectat](shots/quad.webp)
+
+- **Proprietăți** (stânga sus): clasa elementului, numele lui (scrie unul nou și apasă <kbd>Enter</kbd>), nivelul și până la patru proprietăți-cheie, editate chiar acolo ca în panoul Proprietăți (înălțimea sau grosimea unui perete, lățimea unei uși).
+- **Editare** (dreapta sus): comenzile care îl schimbă: Mută, Copiază, Rotește, Oglindește, Scalează și Șterge, apoi ce ar mai oferi un clic dreapta pentru el (intrările meniului contextual; una cu ▸ deschide lista ei).
+- **Recente**: comenzile rulate de aici de curând, cea mai nouă prima.
+- **Selecție**: ce poți face cu selecția întreagă: Creează grup, Selectează similare, Ascunde și Izolează.
+
+Îl deschizi cu <kbd>Shift</kbd> <kbd>F12</kbd> (se schimbă în **Scurtături de tastatură**, ca **Quad**): se deschide la cursor pentru selecția curentă, iar aceeași tastă îl închide. Se închide și cu <kbd>Esc</kbd>, cu un clic în altă parte sau când fereastra își schimbă mărimea. O comandă pe care dai clic rulează și îl închide.
+
+Clicul dreapta nu se schimbă: deschide meniul contextual ca întotdeauna. Dacă îl preferi pe Quad acolo, bifează **Preferințe → Mouse și navigare → Quad → Un clic dreapta pe o selecție deschide Quad** (oprit implicit); intrările meniului stau atunci în partea Editare a lui Quad. Fără nimic selectat, clicul dreapta deschide mereu meniul.
+
 ## Dublu clic pentru editare
 
 Un dublu clic pe un element deschide locul în care se editează, la fel într-un plan, o secțiune, o fațadă sau vederea 3D:
@@ -543,6 +558,25 @@ Cât timp o formulă e deschisă, butonul **{ }** de lângă ea (**Inserează c�
 - **Exportă…** îți scrie scurtăturile într-un fișier, iar **Importă…** citește unul, pentru alt calculator sau pentru un coleg.
 
 Indicațiile, meniurile și paleta de comenzi (<kbd>Ctrl</kbd> <kbd>K</kbd>) arată mereu scurtăturile așa cum sunt acum.
+
+### Tastele funcționale
+
+Tastele funcționale urmează AutoCAD și BricsCAD acolo unde Lapin are același lucru; fiecare e o comandă ca celelalte, deci se poate schimba aici:
+
+| Tasta | Comanda |
+| --- | --- |
+| <kbd>F1</kbd> | Ajutor: Întreabă Lapin |
+| <kbd>F2</kbd> | Linia de comandă: Istoricul comenzilor |
+| <kbd>F3</kbd> | Snap la obiecte pornit/oprit |
+| <kbd>F4</kbd> | Punctul de inserare: următorul (<kbd>Shift</kbd> <kbd>F4</kbd>: precedentul) |
+| <kbd>F6</kbd> | Punct de referință temporar la cursor |
+| <kbd>F7</kbd> | Grila |
+| <kbd>F8</kbd> | Ortho |
+| <kbd>F9</kbd> | Doar grila: se prinde numai de axele, încrucișările și capetele grilei (butonul GRID de sub vedere) |
+| <kbd>F10</kbd> | Urmărire polară |
+| <kbd>F12</kbd> | Introducere dinamică (<kbd>Shift</kbd> <kbd>F12</kbd>: Quad) |
+
+<kbd>F5</kbd> (plan izometric) și <kbd>F11</kbd> (urmărirea snapurilor pornită/oprită) sunt libere: Lapin nu are planuri de desen izometrice, iar ghidajele lui de urmărire sunt mereu pornite.
 
 ### Literele și linia de comandă
 

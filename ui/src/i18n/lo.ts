@@ -11592,6 +11592,18 @@ export const LO: Record<string, string> = {
   "Open it in the symbol editor (double-click does the same)": "ເປີດໃນຕົວແກ້ໄຂສັນຍາລັກ (ກົດສອງຄັ້ງກໍເຮັດຄືກັນ)",
   "Sort A–Z": "ຮຽງ A–Z",
   "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "ສະແດງໝວດໝູ່ຕາມລຳດັບຕົວອັກສອນ ໃນພາສາຂອງສ່ວນຕິດຕໍ່ (ໝວດຍ່ອຍຢູ່ພາຍໃຕ້ໝວດຂອງມັນ)",
+  // The Quad and the function keys (in-app ideas #295, #296; decisions 3150-3153).
+  "Quad": "Quad",
+  "Several elements": "ຫຼາຍອົງປະກອບ",
+  "Commands you use here come back in this list.": "ຄຳສັ່ງທີ່ເຈົ້າໃຊ້ທີ່ນີ້ຈະກັບມາໃນລາຍການນີ້.",
+  "Nothing more to do with this selection.": "ບໍ່ມີຫຍັງຕ້ອງເຮັດກັບສິ່ງທີ່ເລືອກນີ້ອີກ.",
+  "Open or close the Quad with": "ເປີດ ຫຼື ປິດ Quad ດ້ວຍ",
+  "Help: Ask Lapin": "ຊ່ວຍເຫຼືອ: ຖາມ Lapin",
+  "Grid only (snap to the grid)": "ສະເພາະຕາຕະລາງ (ຈັບກັບຕາຕະລາງ)",
+  "Quad: the selection's properties and commands at the cursor": "Quad: ຄຸນສົມບັດ ແລະ ຄຳສັ່ງຂອງສິ່ງທີ່ເລືອກຢູ່ເຄີເຊີ",
+  "Select something first, then open the Quad.": "ເລືອກບາງຢ່າງກ່ອນ ແລ້ວຈຶ່ງເປີດ Quad.",
+  "A right click on a selection opens the Quad": "ຄລິກຂວາໃສ່ສິ່ງທີ່ເລືອກຈະເປີດ Quad",
+  "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "ປິດໄວ້ຕາມຄ່າເລີ່ມຕົ້ນ: ຄລິກຂວາເປີດເມນູບໍລິບົດຄືເກົ່າ. Quad ສະແດງປະເພດ, ຊື່, ລະດັບ ແລະ ຄຸນສົມບັດຫຼັກຂອງສິ່ງທີ່ເລືອກ (ແກ້ໄຂໄດ້), ຄຳສັ່ງທີ່ປ່ຽນມັນ, ອັນທີ່ໃຊ້ຫຼ້າສຸດ ແລະ ສິ່ງທີ່ເຮັດກັບສິ່ງທີ່ເລືອກໄດ້; ປຸ່ມຂອງມັນເອງ (ຄ່າເລີ່ມຕົ້ນ Shift+F12, ປ່ຽນໄດ້ໃນປຸ່ມລັດແປ້ນພິມ) ເປີດມັນຢູ່ເຄີເຊີໄດ້ສະເໝີ.",
 };
 
 /** Phrases with a number or a name in them. */
