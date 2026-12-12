@@ -79,6 +79,18 @@ The catalogue also lists **Python scripts**. On the desktop you can install one 
 
 An **extension module** adds tools to Lapin itself (ribbon tabs, views, dialogs, with engine code behind them) and runs on the **desktop app only**, with full access to your computer: its source is reviewed and its package rebuilt and signed by Lapin Extensions, and Lapin checks every file at each start. Installing one shows its licence and its licence agreement to accept; installing, updating, turning it off and uninstalling take effect when Lapin restarts (**Restart now**). How to install one, what **Installed** shows and why Lapin may refuse to load one: [Extension modules](extension-modules.md).
 
+## File formats
+
+Some extensions read or write **other programs' files**: format plugins. Their details list each **file format** they handle, with its file extensions, whether it **imports** the file (opens it or brings it into the project), **exports** it, or links it as an **xref** (an external reference read again when the file changes), and its **known limits** (versions, objects left out), in the author's own words.
+
+![A format plugin's details: its formats, Import, Export, Xref and known limits](shots/extensions-formats-details.webp)
+
+The **Formats** tab lists every format the catalogue's extensions handle, one row per format, with the extensions that do it and what each does; click an extension's name to open its details in Browse. The search box finds a format by its name, its file extension (`skp`, `gsi`) or the extension's name, and Browse's search finds an extension by the formats it handles too.
+
+![The Formats tab: each format and the extensions that import, export or link it](shots/extensions-formats.webp)
+
+Lapin's own formats are not listed there: IFC, DXF, PDF and the 3D exports are in **File → Import** and **File → Export**. A format plugin is code (a script or an extension module), so it is installed in the desktop app.
+
 ## Paid extensions
 
 Some extensions are **sold by their authors**, through their own shop (today Gumroad). They are marked **Paid** in the list, with their price; the price is *indicative*: the one that counts is the seller's, at the checkout. Lapin Extensions takes no commission and is not part of the sale: the seller takes the payment, issues the invoice and handles refunds, under the terms that **Seller's terms** opens.

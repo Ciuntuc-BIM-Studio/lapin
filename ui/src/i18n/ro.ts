@@ -1,6 +1,17 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "Formate de fișier",
+  "Xref": "Xref",
+  "No import": "Fără import",
+  "No export": "Fără export",
+  "No xref": "Fără xref",
+  "Search formats": "Caută formate",
+  "installed": "instalată",
+  "The file formats extensions import, export or link": "Formatele de fișier pe care extensiile le importă, le exportă sau le leagă",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Limitele cunoscute sunt spuse de autor. Formatele proprii ale Lapin (IFC, DXF, PDF și exporturile 3D) sunt în Fișier → Import și Fișier → Exportă.",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Nicio extensie din catalog nu declară încă un format de fișier. Formatele proprii ale Lapin (IFC, DXF, PDF și exporturile 3D) sunt în Fișier → Import și Fișier → Exportă.",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "Pe gerung cu",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Ambele panouri tăiate pe planul de la jumătatea dintre ele, la orice unghi; setat deodată pe amândouă",

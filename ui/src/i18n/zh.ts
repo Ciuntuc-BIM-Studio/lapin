@@ -3,6 +3,17 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "文件格式",
+  "Xref": "Xref",
+  "No import": "不导入",
+  "No export": "不导出",
+  "No xref": "无外部参照",
+  "Search formats": "搜索格式",
+  "installed": "已安装",
+  "The file formats extensions import, export or link": "扩展可导入、导出或链接的文件格式",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "已知限制由作者说明。Lapin 自带的格式（IFC、DXF、PDF 和 3D 导出）位于“文件 → 导入”和“文件 → 导出”。",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "目录中还没有扩展声明文件格式。Lapin 自带的格式（IFC、DXF、PDF 和 3D 导出）位于“文件 → 导入”和“文件 → 导出”。",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "斜接于",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "两块板件都沿它们之间的中分面切割，任意角度；同时设置在两者上",

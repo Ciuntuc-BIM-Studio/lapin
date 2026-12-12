@@ -1,6 +1,17 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "Filformat",
+  "Xref": "Xref",
+  "No import": "Ingen import",
+  "No export": "Ingen export",
+  "No xref": "Ingen xref",
+  "Search formats": "Sök format",
+  "installed": "installerad",
+  "The file formats extensions import, export or link": "De filformat som tillägg importerar, exporterar eller länkar",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "De kända begränsningarna är författarens egna ord. Lapins egna format (IFC, DXF, PDF och 3D-exporterna) finns under Arkiv → Importera och Arkiv → Exportera.",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Inget tillägg i katalogen anger något filformat ännu. Lapins egna format (IFC, DXF, PDF och 3D-exporterna) finns under Arkiv → Importera och Arkiv → Exportera.",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "Gering med",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Båda panelerna skärs i planet mitt emellan dem, i vilken vinkel som helst; sätts på båda samtidigt",

@@ -3,6 +3,17 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "ຮູບແບບໄຟລ໌",
+  "Xref": "Xref",
+  "No import": "ບໍ່ນຳເຂົ້າ",
+  "No export": "ບໍ່ສົ່ງອອກ",
+  "No xref": "ບໍ່ມີ xref",
+  "Search formats": "ຊອກຫາຮູບແບບ",
+  "installed": "ຕິດຕັ້ງແລ້ວ",
+  "The file formats extensions import, export or link": "ຮູບແບບໄຟລ໌ທີ່ສ່ວນຂະຫຍາຍນຳເຂົ້າ, ສົ່ງອອກ ຫຼື ເຊື່ອມໂຍງ",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "ຂໍ້ຈຳກັດທີ່ຮູ້ແມ່ນຄຳຂອງຜູ້ສ້າງເອງ. ຮູບແບບຂອງ Lapin ເອງ (IFC, DXF, PDF ແລະ ການສົ່ງອອກ 3D) ຢູ່ໃນ ໄຟລ໌ → ນຳເຂົ້າ ແລະ ໄຟລ໌ → ສົ່ງອອກ.",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "ຍັງບໍ່ມີສ່ວນຂະຫຍາຍໃນແຄັດຕາລັອກທີ່ປະກາດຮູບແບບໄຟລ໌. ຮູບແບບຂອງ Lapin ເອງ (IFC, DXF, PDF ແລະ ການສົ່ງອອກ 3D) ຢູ່ໃນ ໄຟລ໌ → ນຳເຂົ້າ ແລະ ໄຟລ໌ → ສົ່ງອອກ.",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "ຕໍ່ມຸມສະຫຼຽງກັບ",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "ທັງສອງແຜ່ນຖືກຕັດເທິງລະນາບກາງລະຫວ່າງກັນ ທີ່ມຸມໃດກໍໄດ້; ຕັ້ງພ້ອມກັນທັງສອງ",
