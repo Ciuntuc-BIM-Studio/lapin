@@ -166,7 +166,8 @@ export function rasterize(pos: Float32Array, rgb: Uint8Array, origin: readonly n
     const f = 1 / Math.tan((view.fov / 2) * Math.PI / 180);
     const e = sub(view.eye, [origin[0] ?? 0, origin[1] ?? 0, origin[2] ?? 0]);
     // The points' spacing, from the box they fill: how large a square each one needs to close the surface.
-    let lo: V3 = [Infinity, Infinity, Infinity], hi: V3 = [-Infinity, -Infinity, -Infinity];
+    const lo: V3 = [Infinity, Infinity, Infinity];
+    const hi: V3 = [-Infinity, -Infinity, -Infinity];
     for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const v = pos[3 * i + k]!; if (v < lo[k]!) lo[k] = v; if (v > hi[k]!) hi[k] = v; }
     const ext = sub(hi, lo);
     const area = 2 * (ext[0] * ext[1] + ext[1] * ext[2] + ext[0] * ext[2]) || 1;
