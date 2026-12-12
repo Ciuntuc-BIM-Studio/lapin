@@ -154,7 +154,10 @@ public class SeismicFrameExampleTests(ITestOutputHelper output)
             var s = Q(f, "check", new JsonObject { ["id"] = (string)summary["sourceId"]! })["surfaces"]!.AsArray()[0]!.AsObject();
             var lines = s["checks"]!.AsArray().Select(c => c!.AsObject()).ToList();
             Assert.DoesNotContain(lines, c => ((string?)c["key"])?.StartsWith("concrete.punching") == true);
-            Assert.Contains(s["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is not checked at 2 columns (C45x45): beams frame into the column"));
+            // Two columns of one type, so each is named on its own by its node: the note says which two, and why.
+            var left = (string)s["notes"]!.AsArray().Single(n => ((string?)n)!.StartsWith("Punching (6.4) is not checked at 2 columns ("))!;
+            Assert.StartsWith("Punching (6.4) is not checked at 2 columns (C45x45 · node N", left);
+            Assert.Contains("): beams frame into the column, so the slab is not a flat slab there", left);
             var worst = lines.OrderByDescending(c => D(c["utilisation"])).First();
             output.WriteLine($"slab {(string?)s["name"]}: max {D(s["utilisation"]):0.###}, {(string?)worst["name"]} {D(worst["utilisation"]):0.###} ({(string?)worst["combinationName"]})");
         }
