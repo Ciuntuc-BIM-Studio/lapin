@@ -17653,6 +17653,11 @@ export const EL: Record<string, string> = {
   "Purlin position": "Θέση τεγίδων", "over": "από πάνω", "Purlin spacing (along the slope)": "Απόσταση τεγίδων (κατά την κλίση)", "First purlin up from the eave": "Πρώτη τεγίδα από το γείσο",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Σανίδες μετώπου στο γείσο", "Bargeboards at the verges": "Σανίδες αετώματος στις άκρες", "Fascia and bargeboard thickness": "Πάχος σανίδων μετώπου και αετώματος", "Fascia and bargeboard height": "Ύψος σανίδων μετώπου και αετώματος", "Fascia and bargeboard material": "Υλικό σανίδων μετώπου και αετώματος", "Soffit under the overhangs": "Επένδυση κάτω από τους προβόλους", "Soffit board thickness": "Πάχος επένδυσης γείσου", "Soffit board material": "Υλικό επένδυσης γείσου", "sloped": "κεκλιμένο",
+  "Edit a copy…": "Επεξεργασία αντιγράφου…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Τα δικά του σύμβολα του Lapin είναι μόνο για ανάγνωση: αυτό δημιουργεί ένα αντίγραφο στο έργο και το ανοίγει στον επεξεργαστή συμβόλων",
+  "Open it in the symbol editor (double-click does the same)": "Άνοιγμα στον επεξεργαστή συμβόλων (το διπλό κλικ κάνει το ίδιο)",
+  "Sort A–Z": "Ταξινόμηση Α–Ω",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Εμφανίζει τις κατηγορίες με αλφαβητική σειρά, στη γλώσσα της διεπαφής (οι υποκατηγορίες μένουν κάτω από την κατηγορία τους)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

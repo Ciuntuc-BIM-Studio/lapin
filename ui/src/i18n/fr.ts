@@ -11495,6 +11495,11 @@ export const FR: Record<string, string> = {
   "Purlin position": "Position des pannes", "over": "dessus", "Purlin spacing (along the slope)": "Entraxe des pannes (le long de la pente)", "First purlin up from the eave": "Première panne depuis l'égout",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Planches de rive à l'égout", "Bargeboards at the verges": "Planches de rive aux pignons", "Fascia and bargeboard thickness": "Épaisseur des planches de rive", "Fascia and bargeboard height": "Hauteur des planches de rive", "Fascia and bargeboard material": "Matériau des planches de rive", "Soffit under the overhangs": "Sous-face sous les débords", "Soffit board thickness": "Épaisseur de la sous-face", "Soffit board material": "Matériau de la sous-face", "sloped": "incliné",
+  "Edit a copy…": "Modifier une copie…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Les symboles propres à Lapin sont en lecture seule : cela crée une copie dans le projet et l'ouvre dans l'éditeur de symboles",
+  "Open it in the symbol editor (double-click does the same)": "L'ouvrir dans l'éditeur de symboles (un double-clic fait de même)",
+  "Sort A–Z": "Trier de A à Z",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Liste les catégories par ordre alphabétique, dans la langue de l'interface (les sous-catégories restent sous leur catégorie)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

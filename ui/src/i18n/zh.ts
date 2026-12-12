@@ -11526,6 +11526,11 @@ export const ZH: Record<string, string> = {
   "Purlin position": "檩条位置", "over": "在上", "Purlin spacing (along the slope)": "檩条间距（沿坡）", "First purlin up from the eave": "自檐口起第一根檩条",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "檐口封檐板", "Bargeboards at the verges": "山墙封檐板", "Fascia and bargeboard thickness": "封檐板厚度", "Fascia and bargeboard height": "封檐板高度", "Fascia and bargeboard material": "封檐板材料", "Soffit under the overhangs": "挑檐底板", "Soffit board thickness": "挑檐底板厚度", "Soffit board material": "挑檐底板材料", "sloped": "倾斜",
+  "Edit a copy…": "编辑副本…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Lapin 自带的符号是只读的：此操作会在项目中创建一个副本，并在符号编辑器中打开",
+  "Open it in the symbol editor (double-click does the same)": "在符号编辑器中打开（双击效果相同）",
+  "Sort A–Z": "按 A–Z 排序",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "按界面语言的字母顺序列出类别（子类别仍在其类别之下）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { BookmarkPlus, Copy, FileUp, Library, List, Plus, Trash2, X } from 'lucide-react';
+import { BookmarkPlus, ChevronDown, ChevronRight, Copy, FileUp, Library, List, Plus, Trash2, X } from 'lucide-react';
 import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs } from '../../shell/DialogFrame';
 import { useDialogFrames, useFrameState, withTab } from '../../shell/dialogFrameState';
 import { furnitureSummaries, furnitureTabs } from './furnitureFrameTabs';
@@ -24,6 +24,7 @@ import { SymbolPicker, useSymbolList } from '../core/symbols/SlotPicker';
 import { byGroup } from './models';
 import { ParamField } from './ParamField';
 import { saveTypeToLibrary } from './library';
+import { loadFolded, saveFolded, toggleGroup } from './typeGroupFolds';
 import { cutListRows, type CaseworkCatalog } from './casework';
 import {
   CHOICE_LABELS, PLAN_LEVELS, ROLE_FALLBACK, ROLE_LABELS, SIDES, TYPE_CLASS, appliesTo, chooseType, kindOf, planBox, planPaths, sizeIndex, sizeLabel, sizeOf, slotOf, slotPatch, specOf, useTypesDialog,
@@ -121,6 +122,7 @@ export function FurnitureTypesDialog() {
   useLang((s) => s.lang);
   const model = { nodes, relations };
   const selected = useTypesDialog((s) => s.typeId);
+  const [folded, setFolded] = useState<Set<string>>(loadFolded);
   const [newKind, setNewKind] = useState('sofa');
   const [newLayout, setNewLayout] = useState('one-wall');
   const [newPreset, setNewPreset] = useState('sideboard');
@@ -180,9 +182,12 @@ export function FurnitureTypesDialog() {
       const of = types.filter((t) => kinds.find((k) => k.key === kindOf(t))?.group === g).sort((a, b) => a.name.localeCompare(b.name));
       if (!of.length) return null;
       return (
-        <div key={g}>
-          <p className="eyebrow">{g}</p>
-          <ul className="type-list">
+        <div key={g} data-furniture-group={g}>
+          <button type="button" className="eyebrow type-group-fold" aria-expanded={!folded.has(g)} title={folded.has(g) ? 'Expand' : 'Collapse'}
+            onClick={() => setFolded((f) => { const n = toggleGroup(f, g); saveFolded(n); return n; })}>
+            {folded.has(g) ? <ChevronRight size={11} /> : <ChevronDown size={11} />}{g}<span className="count"> {of.length}</span>
+          </button>
+          {!folded.has(g) && <ul className="type-list">
             {of.map((t) => (
               <li key={t.id} className={`tree-item${t.id === type?.id ? ' on' : ''}`} data-furniture-type={t.name} onClick={() => select(t.id)}>
                 <span data-no-i18n>{t.name}</span>
@@ -190,7 +195,7 @@ export function FurnitureTypesDialog() {
                 <button type="button" className="icon mini" title="Delete the type (refused while pieces use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id); }}><Trash2 size={11} /></button>
               </li>
             ))}
-          </ul>
+          </ul>}
         </div>
       );
     })}

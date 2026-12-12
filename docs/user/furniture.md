@@ -283,6 +283,8 @@ Drag the grip in the middle of a piece to move it; drag the grip in front of it 
 
 **Interior → Furniture types** lists the project's types by group (seating, beds, storage, tables, kitchen), each with how many pieces use it. Choose a kind and **New type**, or **Duplicate** a type to change a copy. A type holds:
 
+Click a group's title to fold it, and again to unfold it, so a long list shows only the group you are looking for; Lapin keeps which are folded until you close the app.
+
 - its **name**, **width**, **depth** and **height** (a sofa's height is its back's, a bed's its headboard's, a kitchen's its worktop's);
 - its kind's own parameters:
   - sofas and armchairs: seats, arms, arm width, seat height, a chaise longue on the left or right and its length, legs;

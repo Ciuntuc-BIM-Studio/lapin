@@ -100,6 +100,9 @@ button:not([class]):active:not(:disabled) { background: var(--wash); }
 button:not([class]):disabled { cursor: not-allowed; color: var(--ink-muted); background: var(--wash); border-color: var(--rule); opacity: 0.7; }
 button:not([class]):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--wash); }
+.type-group-fold { display: flex; align-items: center; gap: 4px; width: 100%; padding: 4px 0; border: 0; background: none; cursor: pointer; text-align: left; font-family: inherit; }
+.type-group-fold:hover { color: var(--ink); }
+.type-group-fold .count { opacity: 0.7; }
 .eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
 .muted { color: var(--ink-muted); }
 .small { font-size: 12px; }
@@ -247,6 +250,7 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .panel.rail { align-items: center; padding-top: 6px; gap: 10px; overflow: hidden; }
 .panel.rail .icon.mini { margin: 0; }
 .rail-label { writing-mode: vertical-rl; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+.browser-pinned { position: sticky; top: 0; z-index: 3; flex: none; background: var(--panel); }
 .browser-tabs { display: flex; gap: 2px; margin-top: 8px; border-bottom: 1px solid var(--rule); }
 /* The browser's head is its tab row (the project's name is in the window's title); the fold button sits at its end. */
 .panel-head.browser-head { flex-direction: row; align-items: flex-end; gap: 4px; padding: 6px 34px 0 10px; }
@@ -4345,3 +4349,10 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .my-tabs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0 0 6px; }
 .my-tabs-row .seg-item { padding: 3px 9px; border: 1px solid var(--rule-strong); border-radius: 3px; background: none; color: var(--ink); cursor: pointer; font-size: 12px; }
 .my-tabs-row .seg-item.on { background: var(--accent-wash); border-color: var(--accent); }
+.vv-alpha { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; align-self: center; }
+
+/* Visibility / Graphics keeps its size and place from tab to tab; the tab's content scrolls inside it (forum topic 488). */
+.dialog.vv-dialog { width: min(1500px, calc(100vw - 32px)); height: calc(100vh - 64px); }
+.vv-dialog > .dialog-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.vv-dialog > .dialog-body > * { flex: none; }
+.vv-dialog > .dialog-body > .vv-content { flex: 1 1 auto; min-height: 0; overflow: auto; }

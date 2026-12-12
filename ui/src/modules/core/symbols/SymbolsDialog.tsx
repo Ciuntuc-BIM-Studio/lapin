@@ -27,7 +27,7 @@ import { FirmFolderFiles } from '../FirmFolderFiles';
 import { Thumb } from './Thumb';
 import { createSymbol, deleteSymbol, exportSymbols, getSymbol, importSymbols, listSymbols, previewSymbol, updateSymbol, type SymList } from './symbols';
 import {
-  byCategory, forgetSymbol, symbolsDialog, keepSymbol, librarySymbols, normaliseDef, packText, parsePack, previewImage, renameSymbol, updateLibrarySymbol,
+  byCategory, symbolOpenAction, forgetSymbol, symbolsDialog, keepSymbol, librarySymbols, normaliseDef, packText, parsePack, previewImage, renameSymbol, updateLibrarySymbol,
   type LibrarySymbol, type SymDef, type SymPreview, type SymSummary,
 } from './symbolModel';
 import { placeTool } from './symbolTools';
@@ -229,7 +229,7 @@ export function SymbolsDialog() {
     const actions = (r: Row) => (
       <div className="row wrap">
         <button type="button" className="btn primary" onClick={() => void place(r)} data-field="sy-place" title="Place it on a plan, section, elevation or drafting view"><MapPin size={13} />Place on a view</button>
-        {r.origin !== 'builtin' && <button type="button" className="btn" onClick={() => void edit(r)} data-field="sy-edit"><Pencil size={13} />Edit…</button>}
+        <button type="button" className="btn" onClick={() => void (symbolOpenAction(r.origin) === 'edit' ? edit(r) : duplicate(r))} data-field="sy-edit" title={r.origin === 'builtin' ? "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor" : 'Open it in the symbol editor (double-click does the same)'}><Pencil size={13} />{r.origin === 'builtin' ? 'Edit a copy…' : 'Edit…'}</button>
         {r.origin !== 'builtin' && <button type="button" className="btn" onClick={() => setRenaming(r.name)} data-field="sy-rename"><Pencil size={13} />Rename</button>}
         <button type="button" className="btn" onClick={() => void duplicate(r)} data-field="sy-duplicate" title={r.origin === 'library' ? "A copy in this computer's library" : 'A copy in this project, to change'}><Copy size={13} />Duplicate</button>
         {r.origin === 'library' && <button type="button" className="btn" onClick={() => void toProject(r)} data-field="sy-to-project"><FolderInput size={13} />Add to the project</button>}
@@ -244,7 +244,7 @@ export function SymbolsDialog() {
         rail={[{ id: 'symbols', label: 'Symbols', icon: <Shapes size={15} /> }]}
         browser={() => (
           <FrameBrowser id="symbols" label="Symbols" items={rows.map((r) => ({ id: keyOf(r), label: label(r), group: GROUPS.find((g) => g.origin === r.origin)?.label, note: r.uses > 0 ? `${r.uses} ${tr('placed')}` : r.category, keywords: r.category }))}
-            selected={selected} onSelect={setSelected} search={search} onSearch={setSearch} searchLabel="Find a symbol" empty="Choose a symbol: place it, edit it, duplicate or export it. Draw your own in the editor, or from drafting with Save as symbol… (right-click)."
+            selected={selected} onSelect={setSelected} onActivate={(k) => { const r = rows.find((x) => keyOf(x) === k); if (r) void (symbolOpenAction(r.origin) === 'edit' ? edit(r) : duplicate(r)); }} search={search} onSearch={setSearch} searchLabel="Find a symbol" empty="Choose a symbol: place it, edit it, duplicate or export it. Draw your own in the editor, or from drafting with Save as symbol… (right-click)."
             preview={(k) => <Thumb p={rows.find((r) => keyOf(r) === k)?.preview} />}
             footer={(
               <>
@@ -317,7 +317,7 @@ export function SymbolsDialog() {
                       <ul className="doc-templates sy-list">
                         {group.map((r) => (
                           <li key={keyOf(r)} className={keyOf(r) === selected ? 'active' : undefined}>
-                            <button type="button" data-field={`sy-item-${r.id}`} data-origin={r.origin} onClick={() => setSelected(keyOf(r))} onDoubleClick={() => r.origin !== 'builtin' && void edit(r)}>
+                            <button type="button" data-field={`sy-item-${r.id}`} data-origin={r.origin} onClick={() => setSelected(keyOf(r))} onDoubleClick={() => void (symbolOpenAction(r.origin) === 'edit' ? edit(r) : duplicate(r))}>
                               <Thumb p={r.preview} />
                               <span className="sy-item-text">
                                 <strong data-no-i18n>{r.origin === 'builtin' ? tr(r.name) : r.name}</strong>
@@ -355,7 +355,7 @@ export function SymbolsDialog() {
                 {current.description && <p className="small" data-no-i18n>{current.origin === 'builtin' ? tr(current.description) : current.description}</p>}
                 <div className="row wrap">
                   <button type="button" className="btn primary" onClick={() => void place(current)} data-field="sy-place" title="Place it on a plan, section, elevation or drafting view"><MapPin size={13} />Place on a view</button>
-                  {current.origin !== 'builtin' && <button type="button" className="btn" onClick={() => void edit(current)} data-field="sy-edit"><Pencil size={13} />Edit…</button>}
+                  <button type="button" className="btn" onClick={() => void (symbolOpenAction(current.origin) === 'edit' ? edit(current) : duplicate(current))} data-field="sy-edit" title={current.origin === 'builtin' ? "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor" : 'Open it in the symbol editor (double-click does the same)'}><Pencil size={13} />{current.origin === 'builtin' ? 'Edit a copy…' : 'Edit…'}</button>
                   {current.origin !== 'builtin' && <button type="button" className="btn" onClick={() => setRenaming(current.name)} data-field="sy-rename"><Pencil size={13} />Rename</button>}
                   <button type="button" className="btn" onClick={() => void duplicate(current)} data-field="sy-duplicate" title={current.origin === 'library' ? "A copy in this computer's library" : 'A copy in this project, to change'}><Copy size={13} />Duplicate</button>
                   {current.origin === 'library' && <button type="button" className="btn" onClick={() => void toProject(current)} data-field="sy-to-project"><FolderInput size={13} />Add to the project</button>}

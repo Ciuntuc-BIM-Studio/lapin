@@ -17688,6 +17688,11 @@ export const UK: Record<string, string> = {
   "Purlin position": "Положення прогонів", "over": "зверху", "Purlin spacing (along the slope)": "Крок прогонів (по схилу)", "First purlin up from the eave": "Перший прогін від карниза",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "Лобові дошки на карнизах", "Bargeboards at the verges": "Вітрові дошки на фронтонах", "Fascia and bargeboard thickness": "Товщина лобової та вітрової дошки", "Fascia and bargeboard height": "Висота лобової та вітрової дошки", "Fascia and bargeboard material": "Матеріал лобової та вітрової дошки", "Soffit under the overhangs": "Підшивка звисів", "Soffit board thickness": "Товщина підшивки", "Soffit board material": "Матеріал підшивки", "sloped": "похила",
+  "Edit a copy…": "Редагувати копію…",
+  "Lapin's own symbols are read only: this makes a copy in the project and opens it in the symbol editor": "Власні символи Lapin доступні лише для читання: буде створено копію в проєкті й відкрито її в редакторі символів",
+  "Open it in the symbol editor (double-click does the same)": "Відкрити в редакторі символів (подвійне клацання робить те саме)",
+  "Sort A–Z": "Сортувати А–Я",
+  "List the categories in alphabetical order, in the interface's language (the subcategories stay under their category)": "Показує категорії в алфавітному порядку мовою інтерфейсу (підкатегорії залишаються під своєю категорією)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
