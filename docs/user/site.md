@@ -337,7 +337,7 @@ Its surface is made from those edges only, so their heights hold exactly: the pa
 
 ![A graded area's properties: its grade, the side it falls from and its height](shots/graded-area-properties.webp)
 
-**Grade road** (<kbd>GR</kbd>) grades a path or road into its terrain on its own: click it, and the ground is laid on its top (the carriageway's crossfall and crown, its kerbs and sidewalks), and a slope runs from each of its edges to the ground, at the bar's **Cut** and **Fill** slopes, as **Slope to ground** makes them. All three are gradings that follow the road: change its profile, its route or its sections, and the ground follows, in the same undo step. A road that follows the ground reads it as it was before its own grading, so it never sinks into it. Its slopes' cut, fill and daylight lines are counted and drawn as other slopes'; delete them to give the road back to the terrain as it was.
+**Grade road** (<kbd>RDG</kbd>) grades a path or road into its terrain on its own: click it, and the ground is laid on its top (the carriageway's crossfall and crown, its kerbs and sidewalks), and a slope runs from each of its edges to the ground, at the bar's **Cut** and **Fill** slopes, as **Slope to ground** makes them. All three are gradings that follow the road: change its profile, its route or its sections, and the ground follows, in the same undo step. A road that follows the ground reads it as it was before its own grading, so it never sinks into it. Its slopes' cut, fill and daylight lines are counted and drawn as other slopes'; delete them to give the road back to the terrain as it was.
 
 ![A road graded into a sloping terrain: its top in the ground, its slopes from its edges, in plan](shots/graded-road-plan.webp)
 

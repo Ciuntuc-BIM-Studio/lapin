@@ -12,6 +12,10 @@ Apasă **Ask Me**, iepurașul din dreapta sus, sau tasta <kbd>F1</kbd> oriunde. 
 
 Dacă Ask Me nu are răspuns, **Trimite întrebarea** ne-o trimite nouă. Îi răspundem, iar răspunsul se adaugă în Ask Me pentru toți. **Întreabă pe forum** întreabă în schimb utilizatorii și fanii Lapin: deschide un subiect nou pe forum, cu întrebarea ta ca titlu.
 
+## Meniurile din bara de sus
+
+Lângă **File**, bara de sus are **Edit** (anulare și refacere, selectare și căutare, ștergere, Preferences), **Project** (informațiile și setările proiectului, niveluri, locație, standarde, materiale, profile, legături, versiuni, faze, verificare, Save as template…) și **Tools** (Commands…, panourile Script și Graphs, My tools, Quick tools, Extensions…, Interface…, Keyboard shortcuts…). Sunt făcute din comenzi care există deja și își arată tastele: [Meniurile Editare, Proiect și Unelte](interface.md#meniurile-editare-proiect-și-unelte) le listează.
+
 ## Meniul de ajutor
 
 Butonul **?** de lângă Ask Me deschide meniul de ajutor:
@@ -20,6 +24,7 @@ Butonul **?** de lângă Ask Me deschide meniul de ajutor:
 
 - **Întreabă Lapin…** deschide Ask Me.
 - **Ghidul utilizatorului** deschide acest ghid, în limba interfeței.
+- **Keyboard shortcuts…** deschide lista tuturor comenzilor la care ajunge tastatura, cu tastele pe care le-ai setat (vezi [Interfața și scurtăturile](interface.md)). E și sub **Tools**, în bara de sus.
 - **Raportează o problemă…** ne spune ce n-a mers, sau ne trimite o idee ori o întrebare. Spune ce s-a întâmplat și ce te așteptai, și adaugă o captură de ecran dacă ajută. Versiunea aplicației, ultimele ei mesaje de eroare și ce desenează Lapin pe calculatorul tău (placa grafică și driverul ei, scara ecranului, iar în aplicația desktop sistemul și vizualizatorul web) pleacă împreună cu raportul.
 - **Mesaje…** arată răspunsurile la rapoartele tale. Apare după ce ai cerut prima dată un răspuns.
 - **Forum** deschide forumul Lapin (forum.lapinbim.com), unde utilizatorii și fanii vorbesc, își arată lucrările și se ajută între ei. Forumul e în engleză, dar poți scrie în limba ta.
