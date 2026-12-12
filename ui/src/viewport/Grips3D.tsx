@@ -21,7 +21,7 @@
  * dragged and, once let go or clicked, keeps them shown with their values to click and type, as a selected wall's.
  */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { NodeDto } from '../engine/protocol';
 import { query, useSession } from '../engine/session';
@@ -35,7 +35,8 @@ import { openContextMenu } from '../shell/ContextMenu';
 import { Marks, type Shown } from './TempDimMarks';
 import { runSteps } from './grips';
 import { lineNearRay, type Ray3 } from './snap3d';
-import { formatLength, liveBegin, liveCursor, liveEnd, livePoint } from './liveInput';
+import { formatLength, liveBegin, liveClear, liveCursor, liveEnd, livePoint, liveTyped } from './liveInput';
+import { dragStillShown, watchDrag3 } from './grip3dDrag';
 import { t } from '../i18n';
 import { useGripEditor } from './GripLayer';
 import { useCamera } from './camera';
@@ -95,7 +96,10 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   const selected = useUi((s) => s.selected);
   // The 3D-only grips (decision 610), the one dragged and how far, the one under the cursor.
   // `along`: how far a grip with a second way (`across`, a wall's top point) went that way.
-  const [drag3, setDrag3] = useState<{ grip: Grip3D; by: number; along: number } | null>(null);
+  const [drag3, setDrag3State] = useState<{ grip: Grip3D; by: number; along: number } | null>(null);
+  // The drag as it is now, for the window's watch (forum topic 487): set with the state, read by handlers called between renders.
+  const dragRef = useRef<{ grip: Grip3D; by: number; along: number } | null>(null);
+  const setDrag3 = (d: { grip: Grip3D; by: number; along: number } | null) => { dragRef.current = d; setDrag3State(d); };
   // The engine's ghost of the element as the drag would make it (Grip3D.preview, forum topic 392): its edges, model points by six.
   const [ghost, setGhost] = useState<{ key: string; edges: number[] } | null>(null);
   const asking = useRef<{ busy: boolean; next: { key: string; q: { query: string; args: Record<string, unknown> } } | null; epoch: number }>({ busy: false, next: null, epoch: 0 });
@@ -259,7 +263,8 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     liveCursor({ x: 0, y: 0 });
     return true;
   };
-  const move3 = (e: React.PointerEvent): boolean => {
+  const move3 = (e: { clientX: number; clientY: number; shiftKey?: boolean }): boolean => {
+    const drag3 = dragRef.current;
     if (!drag3) {
       const g = grips3.length ? hit3(e) : null;
       if ((g ? key3(g) : null) !== hot3) setHot3(g ? key3(g) : null);
@@ -283,6 +288,7 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     return true;
   };
   const up3 = (): boolean => {
+    const drag3 = dragRef.current;
     if (!drag3) return false;
     drop3(drag3.grip, drag3.by, drag3.along);
     setDrag3(null);
@@ -290,6 +296,35 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     liveEnd('grip3d');
     return true;
   };
+  /** Esc, a cancelled pointer, the grip gone (forum topic 487): the drag forgotten, nothing changed. */
+  const cancel3 = () => {
+    if (!dragRef.current) return;
+    unghost();
+    setDrag3(null);
+    setSnap(null);
+    liveEnd('grip3d');
+  };
+  // While a grip is dragged, the window holds it to its end (grip3dDrag.ts): moves and letting go outside the overlay, Esc.
+  const live3 = useRef({ move3, up3, cancel3 });
+  live3.current = { move3, up3, cancel3 };
+  const dragging = !!drag3;
+  useEffect(() => {
+    if (!dragging) return;
+    return watchDrag3(window, {
+      dragging: () => !!dragRef.current,
+      typed: () => liveTyped(useLive.getState()),
+      overlay: () => svg.current,
+      move: (e) => { live3.current.move3(e); },
+      drop: () => { live3.current.up3(); },
+      cancel: () => live3.current.cancel3(),
+      clearTyped: liveClear,
+    });
+  }, [dragging]);
+  // The dragged grip no longer the selection's (its element let go, deleted, undone): the drag is cancelled.
+  const lost3 = !dragStillShown(drag3 ? key3(drag3.grip) : null, grips3.map(key3));
+  useEffect(() => { if (lost3) live3.current.cancel3(); }, [lost3]);
+  // Left with the view (2D and back): nothing held.
+  useEffect(() => () => { if (dragRef.current) { asking.current.epoch++; liveEnd('grip3d'); } }, []);
   /** Where a 3D grip is when moved `by` along its line and `along` across (its second way). */
   const movedTo = (g: Grip3D, by: number, along = 0): Vec3 => {
     const a = g.across ?? { x: 0, y: 0, z: 0 };

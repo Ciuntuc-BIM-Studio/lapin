@@ -71,7 +71,11 @@ describe('what a double click opens on an architecture element', () => {
     // A stair drawn by sketch opens its sketch, where the edition has Studio.
     expect(doubleClickAction(node('s', 'IfcStair', { sketch: {} }), true)).toBe('stairSketch');
     expect(doubleClickAction(node('s', 'IfcStair', { sketch: {} }), false)).toBe('type');
-    expect(doubleClickAction(node('x', 'IfcWall'), true)).toBeNull();
+    // A straight wall opens its profile (forum topic 487, decision 3101); a curved one, a reference or a wall not editable nothing.
+    expect(doubleClickAction(node('x', 'IfcWall'), true)).toBe('wallProfile');
+    expect(doubleClickAction(node('x', 'IfcWall', { arc: { bulge: 0.5 } }), true)).toBeNull();
+    expect(doubleClickAction(node('x', 'IfcWall', { reference: true }), true)).toBeNull();
+    expect(doubleClickAction({ ...node('x', 'IfcWall'), editable: false }, true)).toBeNull();
   });
 });
 

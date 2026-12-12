@@ -1,7 +1,7 @@
 /**
  * A double click on an architecture element opens what it is edited in (forum topic 383, decision 1167; the rule in
  * viewport/doubleClickEdit.ts): a roof's or a balcony's configurator, a stair's sketch (when it is drawn by one) or else its type,
- * a curtain wall's panels and doors, a door's or a window's type. A floor's, a ceiling's, an opening's or a drawn room's outline
+ * a curtain wall's panels and doors, a door's or a window's type, a straight wall's profile (forum topic 487, decision 3101). A floor's, a ceiling's, an opening's or a drawn room's outline
  * is Studio's (its sketch). Preferences → Mouse turns them off.
  */
 
@@ -12,6 +12,7 @@ import { doubleClickEditsOn } from '../../viewport/doubleClickEdit';
 import { editTypeItems } from '../../shell/selectionMenu';
 import { editStairSketch, sketchStairs } from './stairSketchBoard';
 import { doubleClickAction } from './doubleClickAction';
+import { openWallProfile } from './wallProfileBoard';
 
 export function registerDoubleClickEdits(): void {
   doubleClickHandlers.add((id) => {
@@ -24,6 +25,7 @@ export function registerDoubleClickEdits(): void {
       case 'balcony': useUi.setState({ dialog: 'balcony', balconyId: n.id, selected: [n.id], selection: n.id }); return true;
       case 'curtainCells': useUi.setState({ dialog: 'curtainCells', selected: [n.id], selection: n.id }); return true;
       case 'stairSketch': void editStairSketch(n.id); return true;
+      case 'wallProfile': void openWallProfile(n.id); return true;
       case 'type': {
         // Its type's dialog, on its type (Edit type… of the right-click menu).
         useUi.setState({ selected: [n.id], selection: n.id });
