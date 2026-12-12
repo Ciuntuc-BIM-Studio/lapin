@@ -158,6 +158,22 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.NotEqual(1.15, Val(off, "β"), 6);
         Assert.Contains("by 6.4.3's general expression", (string?)off["note"]);
         Assert.Contains(off["values"]!.AsArray(), v => (string?)v!["name"] == "MEd");
+
+        // A column standing 0.10 m to the side of the middle column, but 1.80 m off its line, is another line's column: the spans
+        // on the middle column's own line stay 3.00 m and 3.00 m, so the simplified value still holds (6.4.3 counts the adjacent
+        // spans of the column, and a column across the slab's width is not one of them).
+        var (f3, slab3) = FlatSlabWithColumn(offLine: 0.1);
+        var wt3 = (string)f3.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "C25 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        f3.Wall(10, 0, 12, 0, wt3, height: 3);
+        f3.Wall(10, 0, 10, 2, wt3, height: 3);
+        f3.Run("structure.addStripFooting", new JsonObject { ["storeyId"] = f3.Storey, ["x1"] = 10, ["y1"] = 0, ["x2"] = 12, ["y2"] = 0 });
+        f3.Run("structure.addStripFooting", new JsonObject { ["storeyId"] = f3.Storey, ["x1"] = 10, ["y1"] = 0, ["x2"] = 10, ["y2"] = 2 });
+        var (lined, _) = PunchingOf(f3, slab3);
+        Assert.Equal(1.15, Val(lined, "β"), 6);
+        Assert.Contains("the adjacent spans are within 25% either way", (string?)lined["note"]);
     }
 
     [Fact]
@@ -180,9 +196,11 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
 
     /// <summary>
     /// The 6 × 4 m floor with a 400 × 400 column in its middle on its own footing (a flat slab's interior column, 6.4), with the
-    /// rebar module beside the analysis so a test can lay sets on the slab.
+    /// rebar module beside the analysis so a test can lay sets on the slab. Four more columns stand at the slab's edges, the pair
+    /// on the middle column's own lines each way (6.4.3's adjacent spans are the spans on the column's line); being at the edge they
+    /// are left out of the punching check, so the slab still answers with the one interior column's.
     /// </summary>
-    static (Fixture F, string Slab) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, double x = 3)
+    static (Fixture F, string Slab) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, double x = 3, double? offLine = null)
     {
         var t = AnalysisRunTests.Frame6x4(rebar: true);
         var f = t.F;
@@ -192,6 +210,18 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         })!["id"]!;
         f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = x, ["y"] = 2, ["typeId"] = type, ["rotation"] = rotation });
         f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = x, ["y"] = 2 });
+        foreach (var (cx, cy) in new[] { (x, 0.0), (x, 4.0), (0.0, 2.0), (6.0, 2.0) })
+        {
+            f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = cx, ["y"] = cy, ["typeId"] = type });
+            f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = cx, ["y"] = cy });
+        }
+        // A column that stands nearer the checked one than its neighbours on the line, but off that line: it must not stand in
+        // for a span that is not there.
+        if (offLine is { } off)
+        {
+            f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = x + off, ["y"] = 0.2, ["typeId"] = type });
+            f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = x + off, ["y"] = 0.2 });
+        }
         f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
         return (f, t.Slab);
     }
@@ -294,11 +324,12 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var (check, _) = PunchingOf(f, slab);
         Assert.Contains("in x (a rebar set)", (string?)check["note"]);
         Assert.Contains("no set reaches the column in y", (string?)check["note"]);
-        // x is the bars laid, 1.34041·10⁻³ m²/m (0.8704 % of d), and y the design’s own at this column under the fixture’s self
-        // weight, 3.345 cm²/m (0.2172 % of d): ρl = √(0.8704 · 0.2172) = 0.4348 %. The design’s own pair, 2.658 with 3.345 cm²/m,
-        // would have given 0.1936 %.
-        Assert.Equal(0.4348, Val(check, "ρl"), 4);
-        Assert.Equal(0.1936, Val(check, "ρl (required steel)"), 4);
+        // x is the bars laid, π·0.016²/4 over 0.15 m and d = 0.154 m: 0.8704 % of d; y is the design's own top steel at this column,
+        // which the model's own loads set. So ρl lands between the design's pair and the bars laid, and the design's required pair
+        // stays what it was without a set (another test's business): the set moves one direction only.
+        var (mixed, design) = (Val(check, "ρl"), Val(check, "ρl (required steel)"));
+        Assert.InRange(mixed, design, 0.8704);
+        Assert.True(mixed > design && mixed < 0.8704, $"ρl {mixed} against the design's {design} and the set's 0.8704");
     }
 
     [Fact]

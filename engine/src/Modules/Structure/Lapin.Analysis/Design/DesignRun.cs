@@ -1011,6 +1011,9 @@ public sealed class DesignRun
         var unbraced = Unbraced(sp);
         var columnNodes = ends.Keys.Order().ToList();
         var columnAt = columnNodes.ToDictionary(k => k, k => new Vec2(p.Nodes[k].X, p.Nodes[k].Y));
+        // Each column's plan half-size, so the span test can tell a column on the same grid line from one that merely stands nearer.
+        var halfSize = ends.ToDictionary(x => x.Key, x => x.Value
+            .SelectMany(y => { var s = sp.Frames[y.Member].Source.Section.Shape; return new[] { s.Width, s.Depth }; }).Max() / 2);
         // Each check is keyed by the support node and named after the column's own name (what the element list shows), so every
         // interior column of one type keeps its own check and is told apart; two columns that still share a name get the node id.
         var nameOf = ends.ToDictionary(x => x.Key, x => sp.Frames[x.Value[0].Member].Source.Name);
@@ -1065,7 +1068,7 @@ public sealed class DesignRun
             // Provided steel replaces the design's need in a direction only where a set reaches the column (6.4.4(1) takes the steel
             // that is there); the other direction keeps the top bars the design needs, at least As,min.
             var (asx, asy) = (laid.X ?? requiredX, laid.Y ?? requiredY);
-            var (simplified, because) = Transfer(n, columnAt, columnNodes, unbraced);
+            var (simplified, because) = Transfer(n, columnAt, columnNodes, halfSize, unbraced);
             var u1 = ConcreteDesign.ControlPerimeter1(b, h, d);
             var (worstUtil, worstSet, worstVEd, worstBeta, worstMEd) = (-1.0, -1, 0.0, Beta, 0.0);
             for (var si = 0; si < sets.Count && si < forces[0].Count; si++)
@@ -1081,24 +1084,29 @@ public sealed class DesignRun
                 var moment = 0.0;
                 if (!simplified)
                 {
-                    // The unbalanced moment in this combination: the moment the column's own pieces carry where they meet the slab, each
-                    // piece's section moment taken about its local 2 and 3, which are the horizontal axes of a vertical bar (the axes the
-                    // solver turned by the frame's rotation, so a turned column's moment lands on the global axes too).
-                    double momentX = 0, momentY = 0;
+                    // The unbalanced moment the slab hands the column in this combination: each of the column's pieces where it meets
+                    // the slab carries the same transfer with opposite signs (a section's forces are read on its positive face, the part
+                    // after it acting on the part before, and the pieces stand on either side of the joint), so each is turned into the
+                    // joint's own action by the sign the reaction VEd takes, then summed on the plan axes and onto the column's axes 2
+                    // and 3 — the axes the solver turned by the frame's rotation, so a turned column's moment lands on its own sides too.
+                    double alongX = 0, alongY = 0;
                     for (var i = 0; i < list.Count; i++)
                     {
                         var e = sp.Members[list[i].Member];
                         var sec = list[i].End == 0 ? forces[i][si].Sections[0] : forces[i][si].Sections[^1];
-                        momentX += sec.My * e.Ey.X + sec.Mz * e.Ez.X;
-                        momentY += sec.My * e.Ey.Y + sec.Mz * e.Ez.Y;
+                        alongX += -sign[i] * (sec.My * e.Ey.X + sec.Mz * e.Ez.X);
+                        alongY += -sign[i] * (sec.My * e.Ey.Y + sec.Mz * e.Ez.Y);
                     }
-                    // One β a plan direction, c1 the column's side along the eccentricity that direction's moment is about, and the
-                    // larger of the two governs (a biaxial transfer, each axis on its own).
-                    var (bigX, bigY) = (Math.Abs(momentX), Math.Abs(momentY));
-                    beta = Math.Max(
-                        ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(cd, cw), bigX, vEd, u1, ConcreteDesign.W1Rectangle(cd, cw, d)),
-                        ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(cw, cd), bigY, vEd, u1, ConcreteDesign.W1Rectangle(cw, cd, d)));
-                    moment = Math.Max(bigX, bigY);
+                    var own = sp.Members[list[0].Member];
+                    // 6.4.3's c1 is the column's side parallel to the eccentricity: the moment about its axis 2 bends it along axis 3
+                    // (its width) and the one about axis 3 along axis 2 (its depth), whatever the column's turn — the bounding extents
+                    // cw and cd stay the rebar strip's. One β an axis, and the larger governs a biaxial transfer; each keeps its moment.
+                    var (m2, m3) = (Math.Abs(alongX * own.Ey.X + alongY * own.Ey.Y), Math.Abs(alongX * own.Ez.X + alongY * own.Ez.Y));
+                    var (beta2, beta3) = (
+                        ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(sh.Width, sh.Depth), m2, vEd, u1, ConcreteDesign.W1Rectangle(sh.Width, sh.Depth, d)),
+                        ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(sh.Depth, sh.Width), m3, vEd, u1, ConcreteDesign.W1Rectangle(sh.Depth, sh.Width, d)));
+                    beta = Math.Max(beta2, beta3);
+                    moment = beta2 >= beta3 ? m2 : m3;
                 }
                 var r = ConcreteDesign.Punching(b, h, d, vEd, beta, asx, asy, c);
                 // u0's limit is the other way it fails: the slab crushing at the loaded area.
@@ -1153,10 +1161,11 @@ public sealed class DesignRun
     /// (6.4.3): the lateral stability must not depend on frame action between the slabs and the columns, and the adjacent spans
     /// must not differ by more than 25%. The first is read from the model's bracing (<paramref name="unbraced"/>: the plan
     /// directions with no wall and no diagonal bar in them, as the sway note reads them); the second from the distance along each
-    /// plan axis to the nearest other column of this slab either side, its spans there. A side with no column leaves the spans
-    /// untested, which keeps the general β: the safe side.
+    /// plan axis to the nearest other column of this slab on its own line either side (<paramref name="halfSize"/>: a column whose
+    /// centre stands further off that line than the two columns' halves let them touch is another line's, not this span's), its
+    /// spans there. A side with no column on the line leaves the spans untested, which keeps the general β: the safe side.
     /// </summary>
-    static (bool Simplified, string Because) Transfer(int n, Dictionary<int, Vec2> columnAt, List<int> columnNodes, List<string> unbraced)
+    static (bool Simplified, string Because) Transfer(int n, Dictionary<int, Vec2> columnAt, List<int> columnNodes, Dictionary<int, double> halfSize, List<string> unbraced)
     {
         var reasons = new List<string>();
         if (unbraced.Count > 0)
@@ -1169,13 +1178,15 @@ public sealed class DesignRun
             {
                 if (k == n) continue;
                 var a = columnAt[k];
+                var off = alongX ? Math.Abs(a.Y - centre.Y) : Math.Abs(a.X - centre.X);
+                if (off > halfSize[n] + halfSize[k] + 0.05) continue;
                 var d = alongX ? a.X - centre.X : a.Y - centre.Y;
                 if (d < -1e-6) before = Math.Min(before, -d);
                 else if (d > 1e-6) after = Math.Min(after, d);
             }
             if (before == double.MaxValue || after == double.MaxValue)
             {
-                reasons.Add($"there is no other column of the slab on {(before == double.MaxValue ? "one" : "the other")} side of it along {axis} to compare the adjacent spans with");
+                reasons.Add($"there is no other column of the slab on {(before == double.MaxValue ? "one" : "the other")} side of it along {axis} on the same line to compare the adjacent spans with");
                 continue;
             }
             if (Math.Abs(after - before) > 0.25 * Math.Max(after, before))
