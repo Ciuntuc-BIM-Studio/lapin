@@ -32,6 +32,7 @@ import { EXT_SUPPRESS, EXT_SUPPRESS_LABELS, extSuppressAttr } from '../core/dime
 import { PatternOptions, UNITS_LABEL, effectiveUnits, scaleLabel, type HatchUnits, type PatternInfo } from '../core/hatchUnits';
 import { infillArgs, openFillArea, takesFill, type HatchField } from './draftHatch';
 import { edgeStep, hiddenEdgesOf, toggledEdges } from './draftEdges';
+import { DEFAULT_AREA_WORDS, defaultLengthWords, measuresArgs, measuresOf, toggledSide, writesAny, type Measures } from './draftMeasures';
 import { TEXT_ALIGNS, TEXT_ALIGN_LABELS, TEXT_ANCHORS, TEXT_ANCHOR_LABELS, TEXT_FORMATS, alignAttr, alignOf, anchorAttrs, anchorOf, formatToggle, styleOptions, type StyleEntry } from './textProps';
 
 /**
@@ -80,6 +81,38 @@ function Point({ label, p, onCommit }: { label: string; p: Vec2; onCommit?: (q: 
 
 const Row = ({ label, value }: { label: string; value: string }) => <><dt>{label}</dt><dd><span className="num">{value}</span></dd></>;
 
+/** A measure's box: ticked, the engine writes it on the drawing (forum topic 490). */
+const Written = ({ on, what, onChange }: { on: boolean; what: string; onChange: (v: boolean) => void }) =>
+  <input type="checkbox" data-measure={what} checked={on} title="Write it on the drawing" onChange={(e) => onChange(e.target.checked)} />;
+
+const isPolyline = (n: NodeDto) => n.type === 'IfcAnnotation' && (n.props.shape as { type?: string } | undefined)?.type === 'polyline';
+const polylines = (node: NodeDto) => selectionWith(node, isPolyline);
+const closedPolylines = (node: NodeDto) => selectionWith(node, (n) => isPolyline(n) && (n.props.shape as { closed?: boolean }).closed === true);
+
+/** The style and words the measures written on the drawing take (forum topic 490): empty, the standards'. */
+function MeasureStyleFields({ node, ms, closed }: { node: NodeDto; ms: Measures; closed: boolean }) {
+  const styles = useStyleBook();
+  const write = (patch: Parameters<typeof measuresArgs>[1]) => void execute('drafting.updateDraft', measuresArgs([node.id], patch));
+  return (
+    <>
+      <dt title="The dimension style the measures on the drawing are written in: its text style, unit, precision and gap; default: the standard one">Measures style</dt>
+      <dd className="pair"><StylePick list={styles.dimStyles} value={ms.dimStyle} field="measuresDimStyle" onPick={(id) => write({ dimStyle: id })} /><EditStyleButton tab="dim" styleId={ms.dimStyle} /></dd>
+      {ms.length && <><dt title="The words around the length written on the drawing; {value} is the length. Empty: P = {value} on a closed polyline, L = {value} on an open one">Length words</dt>
+        <dd><Words value={ms.lengthText} placeholder={defaultLengthWords(closed)} field="measures-length-text" onCommit={(t) => write({ lengthText: t })} /></dd></>}
+      {ms.area && <><dt title="The words around the area written on the drawing; {value} is the area. Empty: A = {value}">Area words</dt>
+        <dd><Words value={ms.areaText} placeholder={DEFAULT_AREA_WORDS} field="measures-area-text" onCommit={(t) => write({ areaText: t })} /></dd></>}
+    </>
+  );
+}
+
+/** Words typed in, committed on Enter or blur; empty: the standards'. */
+function Words({ value, placeholder, field, onCommit }: { value: string | null; placeholder: string; field: string; onCommit: (t: string | null) => void }) {
+  const [v, setV] = useState(value ?? '');
+  useEffect(() => setV(value ?? ''), [value]);
+  const commit = () => { const t = v.trim() ? v : null; if (t !== value) onCommit(t); };
+  return <input className="cell" data-field={field} data-no-i18n value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); }} />;
+}
+
 function ShapeFields({ node, shape }: { node: NodeDto; shape: Shape }) {
   const set = (s: Shape) => void execute('drafting.updateDraft', { id: node.id, shape: toJson(s) });
   switch (shape.type) {
@@ -94,24 +127,43 @@ function ShapeFields({ node, shape }: { node: NodeDto; shape: Shape }) {
         </>
       );
     }
-    case 'polyline':
+    case 'polyline': {
+      // Each measure's box writes it on the drawing, live (forum topic 490, decisions 3170–3173); the length and the area go to
+      // every selected polyline (the area to the closed ones), a side to this one.
+      const ms = measuresOf(node.props);
+      const write = (patch: Parameters<typeof measuresArgs>[1], ids = [node.id]) => void execute('drafting.updateDraft', measuresArgs(ids, patch));
+      const sides = shape.pts.length <= 24 && !hasArcs(shape) ? sideLengths(shape.pts, shape.closed) : [];
       return (
         <>
           <Row label="Vertices" value={String(shape.pts.length)} />
           <dt>Closed</dt><dd><input type="checkbox" checked={shape.closed} onChange={(e) => set({ ...shape, closed: e.target.checked })} /></dd>
           {/* Arc sides measured as arcs (forum topic 344, decision 998). */}
           {hasArcs(shape) && <Row label="Arc sides" value={String(shape.bulges!.filter((b, i) => Math.abs(b) > 1e-12 && (shape.closed || i < shape.pts.length - 1)).length)} />}
-          <Row label="Length" value={lengthText(hasArcs(shape) ? polylineLengthOf(shape) : polylineLength(shape.pts, shape.closed))} />
-          {shape.closed && (shape.pts.length > 2 || hasArcs(shape)) && <Row label="Area" value={m2(hasArcs(shape) ? polylineAreaOf(shape) : polygonArea(shape.pts))} />}
+          <dt title="Tick a length, the area or a side below to write it on the drawing, live, in the drafting standards' dimension style">On the drawing</dt>
+          <dd className="row" data-field="draft-measures">
+            {sides.length > 0 && <button type="button" className="link" data-action="draft-measures-sides" onClick={() => write({ sides: sides.map((_, i) => i) })}>all sides</button>}
+            {writesAny(ms) && <button type="button" className="link" data-action="draft-measures-none" onClick={() => void execute('drafting.updateDraft', { ids: [node.id], measures: null })}>none</button>}
+          </dd>
+          <dt>Length</dt>
+          <dd className="pair"><span className="num">{lengthText(hasArcs(shape) ? polylineLengthOf(shape) : polylineLength(shape.pts, shape.closed))}</span>
+            <Written on={ms.length} what="length" onChange={(v) => write({ length: v }, polylines(node))} /></dd>
+          {shape.closed && (shape.pts.length > 2 || hasArcs(shape)) && <>
+            <dt>Area</dt>
+            <dd className="pair"><span className="num">{m2(hasArcs(shape) ? polylineAreaOf(shape) : polygonArea(shape.pts))}</span>
+              <Written on={ms.area} what="area" onChange={(v) => write({ area: v }, closedPolylines(node))} /></dd>
+          </>}
           {/* Each side's length, typed: its end moves along it and the vertices after it follow, up to the next side running the same way (a Studio solid on it follows). Not with arc sides. */}
-          {shape.pts.length <= 24 && !hasArcs(shape) && sideLengths(shape.pts, shape.closed).map((l, i) => (
+          {sides.map((l, i) => (
             <Fragment key={i}>
               <dt title="Type a length: the side's end moves along it, the sides after it follow up to the next one running the same way">Side {i + 1}</dt>
-              <dd><Len value={l} onCommit={(v) => { const next = withSideLength(shape.pts, shape.closed, i, v); if (next) set({ ...shape, pts: next }); }} /></dd>
+              <dd className="pair" style={{ flexWrap: 'nowrap' }}><Len value={l} onCommit={(v) => { const next = withSideLength(shape.pts, shape.closed, i, v); if (next) set({ ...shape, pts: next }); }} />
+                <Written on={ms.sides.includes(i)} what={`side-${i}`} onChange={() => write({ sides: toggledSide(ms.sides, i) })} /></dd>
             </Fragment>
           ))}
+          {writesAny(ms) && <MeasureStyleFields node={node} ms={ms} closed={shape.closed} />}
         </>
       );
+    }
     case 'spline': {
       const chords = splinePoints(shape.pts, shape.closed);
       return (

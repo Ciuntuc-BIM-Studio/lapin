@@ -2773,6 +2773,40 @@ export const scenes = [
     },
   },
   {
+    // A polyline's measures written on the drawing (forum topic 490, decisions 3170–3173): an L-shaped room outline with its
+    // area, perimeter and two sides ticked in Properties, and an open polyline with its length; the boxes beside the rows.
+    id: 'draft-measures',
+    touches: ['drafting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const view = `plan:${storey}`;
+      const frame = await t.cmd('architecture.addSlab', { storeyId: storey, points: [[-1, -1.5], [12, -1.5], [12, 7], [-1, 7]] });
+      await t.ui({ view: 'plan', planViewId: null });
+      await t.fit();
+      await t.cmd('element.delete', { id: frame.id });
+      await t.wait(500);
+      const l = (await t.cmd('drafting.draw', { viewId: view, shape: { type: 'polyline', pts: [[0, 0], [6, 0], [6, 2.5], [3, 2.5], [3, 5.5], [0, 5.5]], closed: true } })).ids[0];
+      const run = (await t.cmd('drafting.draw', { viewId: view, shape: { type: 'polyline', pts: [[8, 0], [11, 0], [11, 3], [9, 5]], closed: false } })).ids[0];
+      await t.cmd('drafting.updateDraft', { ids: [run], measures: { length: true, sides: [0, 1, 2] } });
+      await select(t, l);
+      await t.wait(800);
+      // The boxes beside Length, Area and each side: ticked, the engine writes them on the drawing.
+      for (const m of ['area', 'length', 'side-0', 'side-5']) {
+        await t.page.locator(`aside.props [data-measure="${m}"]`).click();
+        await t.wait(400);
+      }
+      await t.until(async () => (await t.nodes()).some((n) => n.id === l && n.props.measures?.area && n.props.measures?.length && (n.props.measures?.sides ?? []).length === 2), 'the ticked boxes write the measures');
+      t.expect(await t.page.locator('aside.props [data-field=measuresDimStyle]').count() === 1, 'a polyline that writes its measures offers their dimension style');
+      await t.page.locator('aside.props [data-measure="length"]').scrollIntoViewIfNeeded();
+      await t.shot('draft-measures-panel', { of: 'aside.props', pad: 0, maxHeight: 900 });
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(800);
+      await t.shot('draft-measures', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // A hatch that follows its outline, a hatch drawn by its points and an open spline filled on Enter (GitHub issue 91, in-app
     // reports #161 and #226, the forum's chat; decisions 1260–1262): HATCH clicked inside a rectangle with a circle in it, the
     // rectangle then made wider (the hatch fills it as it is now); HATCHDRAW's points; SPLINE with a solid fill, finished open.

@@ -11543,6 +11543,8 @@ export const ZH: Record<string, string> = {
   "Select something first, then open the Quad.": "请先选择对象，再打开 Quad。",
   "A right click on a selection opens the Quad": "在所选对象上右键会打开 Quad",
   "Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.": "默认关闭：右键照常打开右键菜单。Quad 显示所选对象的类型、名称、层级和主要属性（可编辑）、修改它的命令、最近用过的命令，以及可对所选对象做的事；它自己的按键（默认 Shift+F12，可在键盘快捷键中更改）总能在光标处打开它。",
+  // A polyline's measures written on the drawing (forum topic 490, decisions 3170–3173).
+  "Write it on the drawing": "写在图纸上", "On the drawing": "图纸上", "Tick a length, the area or a side below to write it on the drawing, live, in the drafting standards' dimension style": "勾选下方的长度、面积或某条边，即在图纸上实时标注，采用制图标准的标注样式", "all sides": "所有边", "Measures style": "测量样式", "The dimension style the measures on the drawing are written in: its text style, unit, precision and gap; default: the standard one": "图纸上测量值所用的标注样式：文字样式、单位、精度和间距；默认：标准样式", "Length words": "长度文字", "The words around the length written on the drawing; {value} is the length. Empty: P = {value} on a closed polyline, L = {value} on an open one": "图纸上长度周围的文字；{value} 为长度。留空：闭合多段线为 P = {value}，开放多段线为 L = {value}", "Area words": "面积文字", "The words around the area written on the drawing; {value} is the area. Empty: A = {value}": "图纸上面积周围的文字；{value} 为面积。留空：A = {value}",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

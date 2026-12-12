@@ -228,6 +228,8 @@ public static class Drafts
         var attrs = e.CloneAttrs();
         // Its hidden sides kept where they were when a vertex goes in or out (decision 1124).
         DraftEdges.Carry(attrs, ShapeOf(e), shape);
+        // And the sides whose lengths it writes (forum topic 490).
+        DraftMeasures.Carry(attrs, ShapeOf(e), shape);
         attrs["shape"] = shape.ToJson();
         ctx.Replace(e.With(attrs: attrs));
     }
@@ -411,15 +413,16 @@ public static class Drafts
             // The path of a solid swept along it that hides it (forum topic 381, decision 1177): shown only while the solid is selected.
             if (e.Attrs["pathHidden"] is JsonValue ph && ph.TryGetValue<bool>(out var phb) && phb) continue;
             var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? (sketch != null && IsSketchLine(e) ? sketch : null) ?? layer.Color;
+            var toned = false;
             // A link's shapes: out when it is hidden, grey when it is halftone.
             if (e.Str(Links.Key) is { } linkId)
             {
                 var link = c.Model.Get(linkId);
                 if (link is not { Class: Links.Class } || !Links.Visible(link)) continue;
-                if (Links.IsHalftone(link)) color = vg.HalftoneColor;
+                if (Links.IsHalftone(link)) { color = vg.HalftoneColor; toned = true; }
             }
             // Halftone in this view: its link's row, or its DXF import's (Visibility / Graphics, decision 391).
-            if (vg.Halftone(e)) color = vg.HalftoneColor;
+            if (vg.Halftone(e)) { color = vg.HalftoneColor; toned = true; }
             var mk = new ViewMark(e.Id);
             if (e.Attrs["hatch"] is JsonObject h)
             {
@@ -476,6 +479,9 @@ public static class Drafts
                 var own = sp.Closed ? run.SkipLast(1).ToList() : run;
                 mk.Paths.Add(new PenPath(own, [.. own.Select(_ => 0.0)], sp.Closed, run));
             }
+            // Its length, area and sides' lengths written on the drawing when asked (forum topic 490, decisions 3170–3173): live, in
+            // the drafting standards' dimension style; a construction line's never (it is never printed).
+            if (!construction && shape is Polyline measured) DraftMeasures.Write(c, mk, e, measured, color, toned);
             var k = Geo.Keys(shape);
             mk.Snaps.AddRange([.. k.Endpoints, .. k.Midpoints, .. k.Centers, .. k.Quadrants]);
             mk.Shapes.Add(shape.ToJson());
