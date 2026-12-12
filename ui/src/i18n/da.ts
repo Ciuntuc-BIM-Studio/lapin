@@ -11655,6 +11655,8 @@ export const DA: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "Faser er ikke en del af denne udgave: udelad fasen.",
   "The region needs three corners at least, not in a line.": "Området skal have mindst tre hjørner, ikke på linje.",
   "The region is not flat: its corners lie off one plane.": "Området er ikke plant: dets hjørner ligger ikke i ét plan.",
+  "The closed region becomes a new solid": "Det lukkede område bliver et nyt legeme",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Vælg en flade, eller klik inden i en lukket kontur tegnet på niveauet.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

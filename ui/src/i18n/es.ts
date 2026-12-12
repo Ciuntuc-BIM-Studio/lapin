@@ -11660,6 +11660,8 @@ export const ES: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "Las fases no forman parte de esta edición: deja la fase fuera.",
   "The region needs three corners at least, not in a line.": "La región necesita al menos tres esquinas, no en línea.",
   "The region is not flat: its corners lie off one plane.": "La región no es plana: sus esquinas no están en un plano.",
+  "The closed region becomes a new solid": "La región cerrada se convierte en un sólido nuevo",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Elige una cara o haz clic dentro de un contorno cerrado dibujado en el nivel.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -11740,6 +11740,8 @@ export const PT_PT: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "As fases não fazem parte desta edição: deixe a fase de fora.",
   "The region needs three corners at least, not in a line.": "A região precisa de pelo menos três cantos, não alinhados.",
   "The region is not flat: its corners lie off one plane.": "A região não é plana: os seus cantos não estão num plano.",
+  "The closed region becomes a new solid": "A região fechada torna-se um novo sólido",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Escolha uma face ou clique dentro de um contorno fechado desenhado no nível.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -36,7 +36,7 @@ In-app idea #297 (Arcwright, 12.12.2026, lapin-pro 0.1.3053): a direct modelling
 - **DME** (Studio → Modify, **Extrude new solid (DME)**, typed DME): a face tool whose drag always makes a new solid (drawn blue), the chip offering **Phase** (No phase, then the project's phases; the last chosen kept while the app runs) where the edition has phases. The new solid is selected; its distance (Push/pull distance), class and phase are edited in its properties as any element's.
 - Tests: `DirectModellingTests` (a cube's top extruded as new: the cube keeps depth, volume, no step; the new one 0.5 m³ from z 1 to 1.5, no host, no boolean, one undo; into the element it cuts nothing and `setPush` keeps it a solid; a wall's face: its material, written as IfcWall, a class given wins; the phase written, left out, refused unknown or without phases; a face region split by a sketched line), `axisDrag.test.ts` (Ctrl, the toggle, Enter as held, none without an alternate), `directModel.test.ts`.
 
-### Stage 3: closed regions of 2D outlines (decision 3221; proposed)
+### Stage 3: closed regions of 2D outlines (decision 3221; done)
 
 - **Engine:** `studio.regionAt {viewId, point | ray}`: every drafted line, arc and shape on the view (a plan, a reference plane, an elevation; a DXF's 3D linework is left out) is one planar graph (`SketchRegions`, the same as a face's); the answer is the smallest region round the point, with its holes (the outermost loops strictly inside it), in the model, with the plane's normal, its storey and its net area. A big drawing is not walked whole: the segments meeting a window round the point are tried, the window growing four times until the region found lies wholly inside it (then every segment that could cut it was in the window).
 - **3D:** Push/Pull and DME take the click's ray (`gesture.ray`); where no flat face of a body is under the cursor (empty space, or a drafted line), the region of the storey's plan drafts under the cursor is the one extruded, into a new solid (`studio.extrudeNew`'s region form): on a region nothing is modified, so Push/Pull and DME both make a new solid there.
@@ -63,4 +63,5 @@ In-app idea #297 (Arcwright, 12.12.2026, lapin-pro 0.1.3053): a direct modelling
 ## Status
 
 - Stage 1: done (13.12.2026, decision 3220).
-- Stages 3, 2, 4: proposed.
+- Stage 3: done (13.12.2026, decision 3221).
+- Stages 2, 4: proposed.

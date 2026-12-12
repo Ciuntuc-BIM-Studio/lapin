@@ -19521,6 +19521,22 @@ export const scenes = [
       await t.wait(900);
       t.expect((await nodes()).filter((n) => n.props.standalone === true).length === 2, 'DME makes a second new solid');
       await t.keys('Escape');
+
+      // Closed outlines on the level (decision 3221): a 4 × 2 m rectangle and a line across it make two regions; Push/Pull in the
+      // larger one, where no face is under the cursor, makes it a solid of its own.
+      await draw(plan, rect(5, 0, 9, 2));
+      await draw(plan, { type: 'line', a: [6, -0.5], b: [6, 2.5] });
+      await look({ x: 7.5, y: 1, z: 0 }, Math.PI / 3, -0.7, 8);
+      await t.tool('studio.pushPull');
+      await pickMiddle();
+      t.expect(await page.locator('.axis-drag-value input').count() === 1, 'a click inside the region puts the arrow on it');
+      await page.locator('.axis-drag-value input').fill(await length(0.3));
+      await t.shot('direct-region', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(900);
+      const slab = (await nodes()).filter((n) => n.props.standalone === true).find((n) => Array.isArray(n.props.outline) && n.props.outline.every((q) => q[0] >= 6 - 1e-6));
+      t.expect(!!slab, 'the region right of the line is a new solid, the line splitting the rectangle');
+      await t.keys('Escape');
     },
   },
   {

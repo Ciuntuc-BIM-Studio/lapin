@@ -17815,6 +17815,8 @@ export const UK: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "Фази не входять до цього видання: не вказуйте фазу.",
   "The region needs three corners at least, not in a line.": "Області потрібно щонайменше три кути, не на одній прямій.",
   "The region is not flat: its corners lie off one plane.": "Область не пласка: її кути не лежать в одній площині.",
+  "The closed region becomes a new solid": "Замкнена область стає новим тілом",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Виберіть грань або клацніть усередині замкненого контуру, накресленого на рівні.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -17837,6 +17837,8 @@ export const TH: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "รุ่นนี้ไม่มีเฟส: ไม่ต้องระบุเฟส.",
   "The region needs three corners at least, not in a line.": "พื้นที่ต้องมีอย่างน้อยสามมุม ไม่อยู่บนเส้นเดียวกัน.",
   "The region is not flat: its corners lie off one plane.": "พื้นที่ไม่เรียบ: มุมของมันไม่อยู่บนระนาบเดียว.",
+  "The closed region becomes a new solid": "พื้นที่ปิดกลายเป็นทรงตันใหม่",
+  "Pick a face, or click inside a closed outline drawn on the level.": "เลือกหน้า หรือคลิกภายในเส้นขอบปิดที่วาดบนระดับ.",
 };
 
 /** Phrases with a number or a name in them. */

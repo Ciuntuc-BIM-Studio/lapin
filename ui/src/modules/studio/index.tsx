@@ -36,7 +36,7 @@ import { PartsEditorBar } from './PartsEditorBar';
 import { addStep, editedPlacedPart, stepRequest } from './partStepCalls';
 import { panelTools } from './panelTools';
 import { pushPullFeature } from './partsEditorModel';
-import { extrudeFaceArgs, phaseChoices, rememberPhase, rememberedPhase, type PhaseRow } from './directModel';
+import { extrudeFaceArgs, extrudeRegionArgs, phaseChoices, rememberPhase, rememberedPhase, type PhaseRow, type RegionDto } from './directModel';
 import { registerPartsCatalog } from './parts/PartsCatalog';
 import { PartSketch3D } from './PartSketchEdit';
 import { ConstraintOverlay } from './ConstraintOverlay';
@@ -61,7 +61,7 @@ import { XYZ, beginAxisDrag, middleOf } from '../../viewport/axisDrag';
 import { beginFaceSketch, frameOf, roundOnFace, snapPoints, type FaceShape } from '../../viewport/faceSketch';
 import { startDirect, type DirectTool } from '../../viewport/sketch/direct';
 import { finishSketch, lookAtPlane, setWorkPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
-import { frameOfView } from '../../viewport/workPlane';
+import { frameOfView, workPlaneView } from '../../viewport/workPlane';
 import { cancel as cancelCommand } from '../../viewport/cad/session';
 import { toggleSketchupKeys, useDisplay } from '../../app/display';
 import './familyLibrary';
@@ -399,12 +399,13 @@ const PUSHED: Record<string, string> = {
  */
 const pushPull: ToolDef = {
   id: 'studio.pushPull', label: 'Push/Pull', icon: ArrowUpDown, shortcut: 'PU',
-  gesture: faceGesture(),
+  // The click's ray too: where no body's face is under it, a closed region of the outlines drawn on the level (decision 3221).
+  gesture: { kind: 'face', types: ['*'], query: 'studio.faceAt', ray: true },
   complete: async (input) => {
-    const p = picked(input);
-    if (!p) return;
-    const face = await flatFace(p);
-    if (!face) return;
+    const target = await faceOrRegion(input);
+    if (!target) return;
+    if (target.kind === 'region') { regionDrag('Push/Pull', target.region, null); return; }
+    const { pick: p, face } = target;
     beginAxisDrag({
       title: 'Push/Pull', at: middleOf(face.outline), axes: [{ dir: face.normal }], preview: { kind: 'prism', outline: face.outline },
       hint: 'Out adds, in takes away',
@@ -444,19 +445,59 @@ async function projectPhases(): Promise<PhaseRow[] | null> {
 }
 
 /**
+ * What a direct modelling click took: a body's flat face (a pick on an element, not a drafted line), else the closed
+ * region of the outlines drafted on the work plane (the storey's plan, or the sketch's plane) where the click's ray meets
+ * it (studio.regionAt, decision 3221); null with a word why.
+ */
+async function faceOrRegion(input: ToolInput): Promise<{ kind: 'face'; pick: { id: string; point: number[]; normal: number[] }; face: { normal: Vec3; outline: Vec3[] } } | { kind: 'region'; region: RegionDto } | null> {
+  const { entity, face } = input;
+  if (entity && face?.normal && entity.type !== 'IfcAnnotation') {
+    const pick = { id: entity.id, point: face.point, normal: face.normal };
+    const flat = await query<{ normal: number[]; outline: number[][] }>('studio.faceAt', pick).catch(() => null);
+    if (flat && flat.outline.length >= 3) return { kind: 'face', pick, face: { normal: v3(flat.normal), outline: flat.outline.map(v3) } };
+  }
+  if (input.ray) {
+    const ui = useUi.getState();
+    const view = workPlaneView({ selection: null, planViewId: ui.planViewId, storeyId: ui.storeyId ?? activeStorey()?.id ?? null, sketch: useWorkPlane.getState().plane?.planeId }, useSession.getState().nodes);
+    const region = view ? await query<RegionDto | null>('studio.regionAt', { viewId: view.id, ray: input.ray }).catch(() => null) : null;
+    if (region && region.outline.length >= 3) return { kind: 'region', region };
+  }
+  notify(entity && entity.type !== 'IfcAnnotation' ? 'There is no flat face there.' : 'Pick a face, or click inside a closed outline drawn on the level.');
+  return null;
+}
+
+/**
+ * A closed region of 2D outlines taken by the mouse along its plane's normal into a new solid (decision 3221): on a region
+ * nothing is modified, so Push/Pull and DME both make a solid of their own there; DME's chip offers the phase.
+ */
+function regionDrag(title: string, region: RegionDto, phases: PhaseRow[] | null): void {
+  const outline = region.outline.map(v3);
+  beginAxisDrag({
+    title, at: middleOf(outline), axes: [{ dir: v3(region.normal) }], preview: { kind: 'prism', outline },
+    hint: 'The closed region becomes a new solid', newSolid: true,
+    ...(phases ? { options: { label: 'Phase', values: phaseChoices(phases), value: rememberedPhase(phases) } } : {}),
+    commit: async (d, _axis, phase) => {
+      if (phases) rememberPhase(phase);
+      await extrudeNew(extrudeRegionArgs(region, d, phase || undefined));
+    },
+  });
+}
+
+/**
  * DME, Direct Modeling Extrude (BricsCAD's; in-app idea #297, decision 3220): the face picked (or the region of it round
- * the pick) taken by the mouse along its normal into a new solid of its own, the element it came from left unchanged; the
- * chip chooses the phase it is created in (an extension New beside an Existing slab), kept for the next one.
+ * the pick, or a closed region of the outlines drawn on the level) taken by the mouse along its normal into a new solid
+ * of its own, the element it came from left unchanged; the chip chooses the phase it is created in (an extension New
+ * beside an Existing slab), kept for the next one.
  */
 const dme: ToolDef = {
   id: 'studio.dme', label: 'Extrude new solid (DME)', icon: CopyPlus, shortcut: 'DME',
-  gesture: faceGesture(),
+  gesture: { kind: 'face', types: ['*'], query: 'studio.faceAt', ray: true },
   complete: async (input) => {
-    const p = picked(input);
-    if (!p) return;
-    const face = await flatFace(p);
-    if (!face) return;
+    const target = await faceOrRegion(input);
+    if (!target) return;
     const phases = await projectPhases();
+    if (target.kind === 'region') { regionDrag('Extrude new solid', target.region, phases); return; }
+    const { pick: p, face } = target;
     beginAxisDrag({
       title: 'Extrude new solid', at: middleOf(face.outline), axes: [{ dir: face.normal }], preview: { kind: 'prism', outline: face.outline },
       hint: 'A new solid of its own: the original stays as it is', newSolid: true,

@@ -17805,6 +17805,8 @@ export const LT: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "Etapai nėra šio leidimo dalis: etapo nenurodykite.",
   "The region needs three corners at least, not in a line.": "Sričiai reikia bent trijų kampų, ne vienoje linijoje.",
   "The region is not flat: its corners lie off one plane.": "Sritis nėra plokščia: jos kampai nėra vienoje plokštumoje.",
+  "The closed region becomes a new solid": "Uždara sritis tampa nauju kūnu",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Pasirinkite paviršių arba spustelėkite uždaro kontūro, nubrėžto lygyje, viduje.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

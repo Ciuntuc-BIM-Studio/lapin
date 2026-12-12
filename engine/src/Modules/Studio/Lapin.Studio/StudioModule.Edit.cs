@@ -16,6 +16,7 @@ public sealed partial class StudioModule
 
         r.Command("pushPull", "Push/pull", PushPull);
         r.Command("extrudeNew", "Extrude a new solid", ExtrudeNew);
+        r.Query("regionAt", (q, a) => RegionAt(q.Model, a));
         r.Command("setPush", "Push/pull distance", SetPush);
         r.Command("addFeature", "Add a step", AddFeature);
         r.Command("updateFeature", "Change a step", UpdateFeature);

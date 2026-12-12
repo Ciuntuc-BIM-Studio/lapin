@@ -11714,6 +11714,8 @@ export const LO: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "ໄລຍະການກໍ່ສ້າງບໍ່ຢູ່ໃນສະບັບນີ້: ຢ່າໃສ່ໄລຍະ.",
   "The region needs three corners at least, not in a line.": "ພື້ນທີ່ຕ້ອງມີຢ່າງໜ້ອຍສາມມຸມ, ບໍ່ຢູ່ໃນເສັ້ນດຽວ.",
   "The region is not flat: its corners lie off one plane.": "ພື້ນທີ່ບໍ່ຮາບພຽງ: ມຸມຂອງມັນບໍ່ຢູ່ໃນລະນາບດຽວ.",
+  "The closed region becomes a new solid": "ພື້ນທີ່ປິດກາຍເປັນທ່ອນແຂງໃໝ່",
+  "Pick a face, or click inside a closed outline drawn on the level.": "ເລືອກໜ້າ, ຫຼື ຄລິກພາຍໃນເສັ້ນຂອບປິດທີ່ແຕ້ມໄວ້ເທິງຊັ້ນ.",
 };
 
 /** Phrases with a number or a name in them. */

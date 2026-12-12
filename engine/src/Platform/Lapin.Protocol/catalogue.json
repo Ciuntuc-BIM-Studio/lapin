@@ -1601,6 +1601,7 @@
     {"name":"studio.partValues","module":"studio","args":[{"name":"id","type":"str"}]},
     {"name":"studio.parts","module":"studio","args":[]},
     {"name":"studio.profileBoard","module":"studio","args":[{"name":"viewId","type":"str"}]},
+    {"name":"studio.regionAt","module":"studio","args":[{"name":"viewId","type":"str"},{"name":"point"},{"name":"ray","type":"dict"}]},
     {"name":"studio.sketchStatus","module":"studio","args":[{"name":"viewId","type":"str"}]},
     {"name":"studio.stairSketchCheck","module":"studio","args":[{"name":"viewId","type":"str"},{"name":"flip"}]},
     {"name":"studio.subdCage","module":"studio","args":[{"name":"id","type":"str"},{"name":"body","type":"str"}]},

@@ -11660,6 +11660,8 @@ export const PL: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "Fazy nie są częścią tej edycji: pomiń fazę.",
   "The region needs three corners at least, not in a line.": "Obszar wymaga co najmniej trzech narożników, nie na jednej linii.",
   "The region is not flat: its corners lie off one plane.": "Obszar nie jest płaski: jego narożniki nie leżą w jednej płaszczyźnie.",
+  "The closed region becomes a new solid": "Zamknięty obszar staje się nową bryłą",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Wybierz powierzchnię albo kliknij wewnątrz zamkniętego konturu narysowanego na poziomie.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

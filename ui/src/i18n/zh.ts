@@ -11653,6 +11653,8 @@ export const ZH: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "此版本不含阶段：请省略阶段。",
   "The region needs three corners at least, not in a line.": "区域至少需要三个不共线的角点。",
   "The region is not flat: its corners lie off one plane.": "区域不平：其角点不在同一平面上。",
+  "The closed region becomes a new solid": "闭合区域成为新实体",
+  "Pick a face, or click inside a closed outline drawn on the level.": "选择一个面，或在标高上绘制的闭合轮廓内点击。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

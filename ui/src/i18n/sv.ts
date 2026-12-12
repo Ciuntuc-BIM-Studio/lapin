@@ -17837,6 +17837,8 @@ export const SV: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "Faser ingår inte i den här utgåvan: utelämna fasen.",
   "The region needs three corners at least, not in a line.": "Området behöver minst tre hörn, inte på en linje.",
   "The region is not flat: its corners lie off one plane.": "Området är inte plant: dess hörn ligger inte i ett plan.",
+  "The closed region becomes a new solid": "Det slutna området blir en ny solid",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Välj en yta, eller klicka inuti en sluten kontur ritad på nivån.",
 };
 
 /** Phrases with a number or a name in them. */

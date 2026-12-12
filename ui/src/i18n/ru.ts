@@ -17815,6 +17815,8 @@ export const RU: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "Стадии не входят в эту редакцию: не указывайте стадию.",
   "The region needs three corners at least, not in a line.": "Области нужно хотя бы три угла, не на одной прямой.",
   "The region is not flat: its corners lie off one plane.": "Область не плоская: её углы не лежат в одной плоскости.",
+  "The closed region becomes a new solid": "Замкнутая область становится новым телом",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Выберите грань или щёлкните внутри замкнутого контура, начерченного на уровне.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -17780,6 +17780,8 @@ export const EL: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "Οι φάσεις δεν περιλαμβάνονται σε αυτή την έκδοση: αφήστε τη φάση έξω.",
   "The region needs three corners at least, not in a line.": "Η περιοχή χρειάζεται τουλάχιστον τρεις γωνίες, όχι στην ίδια ευθεία.",
   "The region is not flat: its corners lie off one plane.": "Η περιοχή δεν είναι επίπεδη: οι γωνίες της δεν βρίσκονται σε ένα επίπεδο.",
+  "The closed region becomes a new solid": "Η κλειστή περιοχή γίνεται νέο στερεό",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Επιλέξτε μια όψη ή κάντε κλικ μέσα σε ένα κλειστό περίγραμμα σχεδιασμένο στη στάθμη.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

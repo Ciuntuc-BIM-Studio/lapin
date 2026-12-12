@@ -11614,6 +11614,8 @@ export const RO: Record<string, string> = {
   "Phases are not part of this edition: leave the phase out.": "Fazele nu fac parte din această ediție: lasă faza deoparte.",
   "The region needs three corners at least, not in a line.": "Regiunea are nevoie de cel puțin trei colțuri, nu pe o linie.",
   "The region is not flat: its corners lie off one plane.": "Regiunea nu e plană: colțurile ei nu stau într-un singur plan.",
+  "The closed region becomes a new solid": "Regiunea închisă devine un solid nou",
+  "Pick a face, or click inside a closed outline drawn on the level.": "Alege o față sau dă clic într-un contur închis desenat pe nivel.",
 };
 
 /** Phrases with a number or a name in them. */
