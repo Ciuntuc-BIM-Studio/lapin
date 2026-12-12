@@ -14,15 +14,20 @@ namespace Lapin.Studio;
 /// </summary>
 public static class PartBodies
 {
-    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op];
+    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op];
     /// <summary>The numbers of a body that may be formulas (its depth and condition aside).</summary>
     internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "rise", "turns", "thickness"];
     /// <summary>
     /// <c>cutter</c> (decision 1233, docs/plan-cutter-bodies.md): a negative body, never part of the part's own body, taken away from
     /// the other Studio solids and parts of the part's assembly (its group) that it reaches, as a door cuts its wall.
     /// </summary>
-    public static readonly string[] Modes = ["new", "join", "cut", Cutter];
+    public static readonly string[] Modes = ["new", "join", "cut", Cutter, Driving];
     public const string Cutter = "cutter";
+    /// <summary>
+    /// <c>driving</c> (decision 3180, docs/plan-studio-furniture-panels.md): a reference volume the part is built round, never part of
+    /// its body (no quantities, IFC, part list or volume); its faces are what panels are made from (<see cref="PartPanels"/>).
+    /// </summary>
+    public const string Driving = PartPanels.Driving;
     /// <summary>A body's <c>holes</c> when every closed outline inside its own is one.</summary>
     public const string AutoHoles = "auto";
 
@@ -43,6 +48,8 @@ public static class PartBodies
         public string Name { get; } = name;
         /// <summary>A cutter body (<see cref="Cutter"/>): steps may work on it, the part's own bodies never take it in.</summary>
         public bool IsCutter { get; init; }
+        /// <summary>A driving body (<see cref="Driving"/>): a reference, drawn as a ghost in the editor, never a body of the part.</summary>
+        public bool IsDriving { get; init; }
         public string? Material { get; } = material;
         Solid _solid = solid;
         /// <summary>The body; a free form's made into another (cut, joined, a step) stays smooth for the views (decision 1154).</summary>
@@ -56,7 +63,7 @@ public static class PartBodies
         public IEnumerable<Item> Of(string? name) => name == null ? Items : Items.Where(i => i.Name.Equals(Hosts.GetValueOrDefault(name, name), StringComparison.OrdinalIgnoreCase));
 
         /// <summary>The part's own bodies a name stands for (a cut or a join never takes a cutter in).</summary>
-        public IEnumerable<Item> Own(string? name) => Of(name).Where(i => !i.IsCutter);
+        public IEnumerable<Item> Own(string? name) => Of(name).Where(i => !i.IsCutter && !i.IsDriving);
     }
 
     static IEnumerable<JsonObject> Objects(JsonNode? n) => (n as JsonArray ?? []).OfType<JsonObject>();
@@ -71,7 +78,12 @@ public static class PartBodies
         {
             var name = Parts.BodyName(b, ++i);
             if (b["when"] is { } when && Parts.Eval(when, values, $"{name}'s condition") == 0) continue;
-            var pieces = Pieces(def, b, values, name, r.Corners);
+            List<Item> pieces;
+            // A panel whose driving face is gone is passed over and told, the rest of the part still built (the fallback of forum topic 491).
+            if (PartPanels.Is(b))
+                try { pieces = PartPanels.Pieces(def, b, values, name, r.Corners); }
+                catch (CommandException ex) { r.Problems.Add(ex.Message); continue; }
+            else pieces = Pieces(def, b, values, name, r.Corners);
             if (pieces.Count > 0) Combine(r, b, name, pieces);
         }
         var k = 0;
@@ -94,6 +106,12 @@ public static class PartBodies
             r.Items.AddRange(pieces.Select(p => new Item(p.Name, p.Material, p.Solid, p.Inner) { IsCutter = true }));
             return;
         }
+        // A driving body is kept apart too: a reference the panels are made from, never a body of the part.
+        if (mode == Driving)
+        {
+            r.Items.AddRange(pieces.Select(p => new Item(p.Name, p.Material, p.Solid, p.Inner) { IsDriving = true }));
+            return;
+        }
         if (mode != "new" && _booleans == null)
         {
             r.Problems.Add($"{name}: it needs the boolean library (manifold), missing here.");
@@ -110,7 +128,7 @@ public static class PartBodies
             }
             return;
         }
-        if (mode == "join" && (of == null ? r.Items.LastOrDefault(i => !i.IsCutter) : r.Own(of).FirstOrDefault()) is { } host
+        if (mode == "join" && (of == null ? r.Items.LastOrDefault(i => !i.IsCutter && !i.IsDriving) : r.Own(of).FirstOrDefault()) is { } host
             && _booleans!.Union([host.Solid, .. pieces.Select(p => Flush.Sunk(p.Solid, host.Solid))], host.Solid.Tag) is { } one)
         {
             host.Solid = SmoothBodies.Carry(one, [.. pieces.Select(p => p.Solid)]);
@@ -133,23 +151,7 @@ public static class PartBodies
         var own = Parts.Offset(b["offset"], values, name);
         if (PartSubD.Is(b)) return [new(name, material, PartSubD.Build(b, values, name), null)];
         double Number(string key, double none = 0) => b[key] == null ? none : Parts.Eval(b[key], values, $"{name}'s {key}");
-        List<(List<Vec2> Outer, List<List<Vec2>> Holes)> outlines;
-        string plane;
-        JsonObject? sketch = null;
-        var off = own;
-        if (b["sketch"] != null)
-        {
-            sketch = PartSketches.Find(def, (string?)b["sketch"]) ?? throw new CommandException($"{name}'s sketch is gone.");
-            plane = (string?)sketch["plane"] ?? "xy";
-            off += Parts.Offset(sketch["offset"], values, name);
-            outlines = PartSketches.Outlines(PartSketches.Solved(sketch, values), b, name);
-        }
-        else
-        {
-            plane = (string?)b["plane"] ?? "xy";
-            List<Vec2> Ring(JsonNode? pts) => [.. (pts as JsonArray ?? []).OfType<JsonArray>().Select(p => new Vec2(Parts.Eval(p[0], values, $"{name}'s corners"), Parts.Eval(p[1], values, $"{name}'s corners")))];
-            outlines = [(Ring(b["points"]), [.. (b["holes"] as JsonArray ?? []).Select(Ring).Where(h => h.Count >= 3)])];
-        }
+        var (outlines, plane, off, sketch) = Source(def, b, values, name);
         var (u, v, n) = Parts.Frame(plane);
         Vec3 World(Vec2 p) => off + u * p.X + v * p.Y;
         List<Vec3> W(IReadOnlyList<Vec2> ring) => [.. ring.Select(World)];
@@ -294,6 +296,23 @@ public static class PartBodies
             piece++;
         }
         return o;
+    }
+
+    /// <summary>
+    /// What a body is drawn from: its closed outlines (each with its holes) on its plane, and where that plane stands (the body's own
+    /// offset and its sketch's); the sketch, when it has one.
+    /// </summary>
+    internal static (List<(List<Vec2> Outer, List<List<Vec2>> Holes)> Outlines, string Plane, Vec3 Off, JsonObject? Sketch) Source(JsonObject def, JsonObject b, IReadOnlyDictionary<string, double> values, string name)
+    {
+        var off = Parts.Offset(b["offset"], values, name);
+        if (b["sketch"] != null)
+        {
+            var sketch = PartSketches.Find(def, (string?)b["sketch"]) ?? throw new CommandException($"{name}'s sketch is gone.");
+            off += Parts.Offset(sketch["offset"], values, name);
+            return (PartSketches.Outlines(PartSketches.Solved(sketch, values), b, name), (string?)sketch["plane"] ?? "xy", off, sketch);
+        }
+        List<Vec2> Ring(JsonNode? pts) => [.. (pts as JsonArray ?? []).OfType<JsonArray>().Select(p => new Vec2(Parts.Eval(p[0], values, $"{name}'s corners"), Parts.Eval(p[1], values, $"{name}'s corners")))];
+        return ([(Ring(b["points"]), [.. (b["holes"] as JsonArray ?? []).Select(Ring).Where(h => h.Count >= 3)])], (string?)b["plane"] ?? "xy", off, null);
     }
 
     /// <summary>What a revolved body turns about, on its sketch: the sketch's own u or v axis, or a line of it.</summary>

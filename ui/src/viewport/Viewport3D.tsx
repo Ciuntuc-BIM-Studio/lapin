@@ -753,7 +753,7 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
   const toolId = useUi((s) => s.tool);
   const tool = findTool(toolId);
   // What a click does, kept current for the listeners set up once.
-  const clickRef = useRef<(hit: { nodeId: string | null; ground: Vec2 | null; mods: Mods; face?: FaceHit; part?: string }) => void>(() => undefined);
+  const clickRef = useRef<(hit: { nodeId: string | null; ground: Vec2 | null; mods: Mods; face?: FaceHit; part?: string; ray?: { origin: number[]; dir: number[] } }) => void>(() => undefined);
   /** The classes a face tool works on (null: no face tool on), for the hover that lights up the face under the cursor. */
   const faceTypes = useRef<string[] | null>(null);
   /** The query that names the face under the cursor for the face tool on. */
@@ -800,7 +800,7 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
   faceTypes.current = tool?.gesture?.kind === 'face' ? tool.gesture.types : null;
   faceQuery.current = tool?.gesture?.kind === 'face' ? tool.gesture.query ?? 'core.faceAt' : 'core.faceAt';
 
-  clickRef.current = ({ nodeId, ground, mods, face, part }) => {
+  clickRef.current = ({ nodeId, ground, mods, face, part, ray }) => {
     const g = tool?.gesture;
     // A member of a group picks the group (docs/groups.md); drilling, a part its wholes first (platform/assemblies.ts).
     if (!g) {
@@ -814,6 +814,8 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
     // In 3D a pick-then-point tool completes with its pick alone (the tool's default for the second point).
     if (g.kind === 'face' || g.kind === 'pick' || g.kind === 'pickThenPoint') {
       const node = nodeId ? useSession.getState().nodes.get(nodeId) : undefined;
+      // A tool that finds its face from the ray (a driving body's ghost face, decision 3182), whatever is hit.
+      if (g.kind === 'face' && g.ray && ray) { void completeTool(tool!, { points: [], entity: node, face, ray }); return; }
       if (!node || !takesType(g.types, node.type)) { useSession.setState({ error: 'Pick an element this tool works on.' }); return; }
       // The point where the face was clicked (a door at the height clicked on its wall), not where the ray meets the level behind it.
       const at = face?.point?.length && face.point.length >= 2 ? { x: face.point[0], y: face.point[1] } : ground;
@@ -2043,6 +2045,7 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
         mods,
         face: hit ? faceHit(hit) : undefined,
         part: partOfHit(hit),
+        ray: { origin: ray.ray.origin.toArray(), dir: ray.ray.direction.toArray() },
       });
     };
     const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };

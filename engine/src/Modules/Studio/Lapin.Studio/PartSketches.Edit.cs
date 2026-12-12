@@ -161,6 +161,8 @@ public static partial class PartSketches
             if (a.ContainsKey(key)) { if (a[key] == null) body.Remove(key); else body[key] = Formula(a[key], defaults, $"„{name}”'s {key}"); }
         // A board's grain and part type (decision 1573).
         StudioBoards.BodyFields(body, a);
+        // A panel's face, alignment, shift, limits and insets (decision 3181).
+        PartPanels.Fields(body, a, defaults, name);
     }
 
     static void Holes(JsonObject body, JsonNode? given)
@@ -236,6 +238,8 @@ public static partial class PartSketches
                 throw new CommandException($"The part has a body „{newName}” already.");
             // What names it follows: the bodies that act on it, the steps done on it.
             foreach (var (_, b) in Bodies(def)) if (string.Equals((string?)b["of"], name, StringComparison.OrdinalIgnoreCase)) b["of"] = newName;
+            // The panels made from it, or stopping at it (decision 3181).
+            PartPanels.Renamed(def, name, newName);
             foreach (var f in (def["features"] as JsonArray ?? []).OfType<JsonObject>())
             {
                 if (string.Equals((string?)f["on"], name, StringComparison.OrdinalIgnoreCase)) f["on"] = newName;
@@ -280,6 +284,10 @@ public static partial class PartSketches
         // The bodies after it named by their place keep their names.
         var named = Bodies(def);
         foreach (var (n, b) in named) if (b != body && (string?)b["name"] is not { Length: > 0 }) b["name"] = n;
+        if (PartPanels.IsDriving(body) && Bodies(def).FirstOrDefault(b => PartPanels.Is(b.Body) && PartPanels.FromOf(def, b.Body) == name).Name is { } made)
+            throw new CommandException($"„{made}” is made from „{name}”: remove the panels made from it first, or switch it off.");
+        // A panel removed: those stopping at it no longer do.
+        PartPanels.Removed(def, name);
         list.Remove(body);
         Commit(ctx, type, def);
         return null;

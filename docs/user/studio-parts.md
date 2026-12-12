@@ -16,7 +16,7 @@ A **part** is a Studio object with a definition behind it: sketches, the bodies 
 
 A plate with a slot and a hole, whose slot length is a parameter.
 
-1. **Start.** In the project browser open **Library**, choose **Parts** and press **New part**. The Parts editor opens on the new part. The part starts as a box with the parameters **W** (width), **D** (depth) and **H** (height). Nothing is placed in your model: the part is edited on a temporary object that goes when you finish.
+1. **Start.** In the project browser open **Library**, choose **Parts** and press **New part**. The Parts editor opens on the new part. The part starts as a box with the parameters **W** (width), **D** (depth) and **H** (height); the box is its driving body, a blue reference to make panels from (see [Panels from a driving body](#panels-from-a-driving-body)). Nothing is placed in your model: the part is edited on a temporary object that goes when you finish.
 
    ![The Parts editor on a new part: the browser on the left, Parameters on the right, the tools over the view](shots/parts-editor-empty.webp)
 
@@ -30,7 +30,7 @@ A plate with a slot and a hole, whose slot length is a parameter.
 
 4. **Finish the sketch** with **Esc** (or **Finish sketch** on its bar). You are back in the editor.
 
-5. **Extrude.** Press **Extrude**, type a depth (`50 mm`, or a formula such as `=Slot / 8`) and press **Add**. The circle inside the outline becomes a **hole**: leave **Holes from inner outlines** on. The plate is the part now, so remove the starting box with the **×** on its row in the browser (a part keeps at least one body).
+5. **Extrude.** Press **Extrude**, type a depth (`50 mm`, or a formula such as `=Slot / 8`) and press **Add**. The circle inside the outline becomes a **hole**: leave **Holes from inner outlines** on. The plate is the part now, so remove the starting box (the driving body) with the **×** on its row in the browser (a part keeps at least one body).
 
    ![The Extrude form: the sketch, New, the depth](shots/parts-editor-extrude.webp)
 
@@ -131,6 +131,7 @@ The rest of the model fades and cannot be selected, but you can snap to it; **Sh
 | **Sketch** | A sketch on a plane of the part's origin, with an optional offset (a length or `=formula`). |
 | **Extrude**, **Revolve**, **Sweep**, **Loft** | A body from a sketch: along a depth (or both ways), around an axis by an angle, along a path sketch, or through several sketches. Each has **Operation**: **New**, **Join** (unite it with the body before it, or the one you choose) or **Cut** (take it away from them). **Holes from inner outlines** turns every closed outline inside the body's own into a hole, also one drawn later. A body may have its own **Material**. |
 | **Fillet**, **Chamfer**, **Push/Pull**, **Shell**, **Mirror**, **Array** | Studio's 3D tools. In the Parts editor what they make is a **step of the part**, so every object of the part has it and it follows the parameters. |
+| **Panel from face**, **Vertical panel**, **Horizontal panel**, **Frontal panel** | Panels made from the faces of the driving body: see [Panels from a driving body](#panels-from-a-driving-body). |
 
 Depth, angle and offsets accept a value in the project's unit or a formula of the parameters.
 
@@ -223,6 +224,40 @@ On a placed part with several boards (a carcass, a kit), only the board you clic
 ![The part list: two carcasses, one with thicker panels, their boards grouped](shots/woodworking-part-list.webp)
 
 To send the boards to a CNC program, export them as STEP by property: see [STEP by property](import-export.md#step-by-property).
+
+## Panels from a driving body
+
+Furniture is quicker to build around a volume than board by board. A **driving body** is that volume: a reference the part is built round, never a body of the part itself. It has no material, volume, quantities, IFC or place in the part list; it is drawn as a blue outline, with a **triangle on its front face pointing up** so you always see which side is the front (the part's −Y) and which way is up. A new part's box is its driving body; to make any body one, or to make the box a solid again, change its **Operation** to **Driving body (reference)** or back to **New**.
+
+![A new carcass part in the Parts editor: its driving box in blue, the triangle on its front](shots/studio-panels-driving.webp)
+
+Its faces are where **panels** come from. The panel tools are at the end of the Parts editor's tools (and in **Studio → Parts → Panels**):
+
+| Tool | What you click, then what you set |
+|---|---|
+| **Panel from face** | Any face of the driving body. The panel is previewed as a dashed outline on it; drag or type its **thickness**: positive goes in, negative stands outside the face. The chip's **Centred** centres it on the face. |
+| **Vertical panel** | The driving body's left or right face. The plane moves in from it as you drag; type the **shift** (`300`) and press Enter: a divider stands there. |
+| **Horizontal panel** | Its bottom or top face: a shelf, the shift up or down from it. |
+| **Frontal panel** | Its front or back face: a back or a front set in. |
+
+You click through the blue outline: Lapin finds the face of the driving body under the cursor, even behind panels already made. The vertical, horizontal and frontal panels are 18 mm thick, or as thick as the part's **T** (or **Thickness**) parameter when it has one.
+
+A panel **stops at the panels made before it** that it meets: make the sides first, then the bottom and top go between them, and a back between all four. That is the corner joint, a butt joint where the earlier panel runs past.
+
+![A carcass dressed with sides, bottom, top, a back set in 10 mm and a divider](shots/studio-panels-carcass.webp)
+
+Change a panel with the pencil on its row in the browser:
+
+- **Thickness**, and how it **Stands**: inside the face, centred on it, or outside it (a door).
+- **Shift**: how far in from its face it stands (`10 mm` for a back set in; negative goes out).
+- **Stops at**: the panels it butts into. To flip a joint, untick the side here and tick this panel on the side's form.
+- **Edges set in**: left, right, front, back, bottom, top, each a length or `=formula` (a shelf `20 mm` back from the front).
+- **Active**: off, the panel is left out of the part, its lists and IFC; **Made when** takes a formula of the parameters (`HasShelf`), so one part can be a cabinet or a drawer box.
+- **Material** and the name. Grain and part type are set as on any board (Rotate grain, the **Board** section).
+
+![A panel's form: its thickness, shift, the panels it stops at and its edges set in](shots/studio-panels-form.webp)
+
+Every number can be a formula, and every panel is worked out again from the driving body, so changing **W**, **D** or **H** (or a placed copy's values) moves every panel with it. If the face a panel was made from is gone (the driving outline lost a side), the rest of the part is still built and the panel is named under the part's problems: pick another face for it or remove it. A driving body with panels made from it cannot be removed; switch it off or remove its panels first. Panels are real boards: they have material, IFC, quantities, a grain, and they are on the part list.
 
 ## Constrain part: a part's own sketches
 
