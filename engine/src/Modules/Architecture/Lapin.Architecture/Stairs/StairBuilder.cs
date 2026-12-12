@@ -212,22 +212,28 @@ public static class StairBuilder
                 return Prism.ExtrudeFootprint(fp, place.Z0 + fl.Z0 + z0, z1 - z0, tag);
             }
             // Each tread's finish from its nose (the nosing over the riser line, when modelled) back under the next riser's finish to
-            // the concrete; its bed under it, on the concrete; the top tread (report #220) to where the floor above starts.
+            // that finish's back face (in-app report #280: not on to the concrete); its bed under it, on the concrete, to the concrete
+            // riser; the top tread (report #220) to where the floor above starts.
             for (var j = 1; j < k + (r.EndsWithTread(fl) ? 1 : 0); j++)
             {
                 var back = j < k ? j * b + e : k * b;
-                if (t > 0 && Board((j - 1) * b - nose, back, j * h - t, j * h, "finish") is { } s) finish.Add(s);
+                if (t > 0 && Board((j - 1) * b - nose, j < k ? j * b + fin.TreadBack : back, j * h - t, j * h, "finish") is { } s) finish.Add(s);
                 var bedFront = plates ? (j - 1) * b - spec.Finish.Nosing : (j - 1) * b + e;
                 if (bed > 0 && Board(bedFront, back, j * h - t - bed, j * h - t, "bed") is { } bs) beds.Add(bs);
             }
             // Each riser's finish on the finished step below (the floor, a landing or the tread before), up under its tread's finish,
-            // its face on the riser line; its bed behind it, against the concrete riser set back by both.
+            // its face on the riser line; its bed behind it, against the concrete riser set back by both, down through the tread
+            // finish below (which stops at the riser finish's back, report #280) to that tread's bed, or a landing's; on the floor, from it.
             if (fin.Riser > 0 && !plates)
+            {
+                var fromLanding = r.Landings.Any(ld => Math.Abs(ld.Z - fl.Z0) < 1e-6 && Polygon2.Contains(ld.Outline, fl.Start - fl.Dir * 0.01));
                 for (var j = 1; j <= k; j++)
                 {
                     if (Board((j - 1) * b, (j - 1) * b + fin.Riser, (j - 1) * h, j * h - t, "riser") is { } rs) riserFinish.Add(rs);
-                    if (fin.RiserBed > 0 && Board((j - 1) * b + fin.Riser, (j - 1) * b + e, (j - 1) * h, j * h - t, "bed") is { } rb) beds.Add(rb);
+                    var bedFoot = j > 1 || fromLanding ? (j - 1) * h - t : (j - 1) * h;
+                    if (fin.RiserBed > 0 && Board((j - 1) * b + fin.Riser, (j - 1) * b + e, bedFoot, j * h - t, "bed") is { } rb) beds.Add(rb);
                 }
+            }
         }
         // The first flight's foot on a footing of its own: a strip across the flight under its first tread, flush with the first riser.
         if (!cladded && spec.Construction.FootingDepth is { } fd && fd > 0 && r.Flights.Count > 0 && r.Flights[0].Risers >= 2 && !solidKind)
@@ -274,7 +280,7 @@ public static class StairBuilder
             var lt = spec.Construction.LandingThickness;
             if (Prism.ExtrudeFootprint(outline, place.Z0 + ld.Z - f - lt, lt, "landing") is { } s) parts.Add(new GeometryPart($"Landing {i + 1}", concreteColor, s, concrete, $"landing:{i}"));
             if (bed > 0 && Prism.ExtrudeFootprint(World(LandingOutline(r, ld, e, e)), place.Z0 + ld.Z - f, bed, "bed") is { } bs) beds.Add(bs);
-            if (t > 0 && Prism.ExtrudeFootprint(World(LandingOutline(r, ld, -nose, e)), place.Z0 + ld.Z - t, t, "finish") is { } fs) finish.Add(fs);
+            if (t > 0 && Prism.ExtrudeFootprint(World(LandingOutline(r, ld, -nose, fin.TreadBack)), place.Z0 + ld.Z - t, t, "finish") is { } fs) finish.Add(fs);
         }
         if (finish.Count > 0) parts.Add(new GeometryPart("Tread finish", finishColor, Openings.Combine(finish, "finish"), finishMat, "finish"));
         if (riserFinish.Count > 0)
@@ -530,6 +536,9 @@ public static class StairBuilder
     {
         public double Depth => Tread + Bed;
         public double SetBack => Riser > 0 ? Riser + RiserBed : 0;
+        /// <summary>How far a tread's finish runs back past the next riser line: to the riser finish's back face, the bed behind it
+        /// filling down to the concrete (in-app report #280, decision 2841).</summary>
+        public double TreadBack => Riser > 0 ? Riser : 0;
     }
 
     public static FinishLayers FinishOf(Resolved r, StairSpec spec)
@@ -983,7 +992,7 @@ public static class StairBuilder
         var w = r.Width;
         var fin = FinishOf(r, spec);
         // The tread finish's board as made (report #213): the going, the nosing in front, and back under the next riser's finish.
-        var boardDepth = r.Tread + fin.Nosing + fin.SetBack;
+        var boardDepth = r.Tread + fin.Nosing + fin.TreadBack;
         var run = 0.0; var soffit = 0.0; var treads = 0.0; var riserFaces = 0.0;
         var flights = new List<QuantitySet>();
         for (var i = 0; i < r.Flights.Count; i++)

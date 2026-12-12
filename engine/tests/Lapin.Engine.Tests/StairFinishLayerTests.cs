@@ -77,11 +77,13 @@ public class StairFinishLayerTests
         var (k, h, b, w) = (r.Risers, r.RiserHeight, r.Tread, r.Width);
         var e = Rt + Bed;
 
-        // The tread finish: its nose the nosing over the first riser line, its top the finished tread, each board b + nosing + set-back deep.
+        // The tread finish: its nose the nosing over the first riser line, its top the finished tread, each board b + nosing + the
+        // riser finish deep: it stops at the back of the riser finish standing on it, not at the concrete (in-app report #280).
         var finish = Box(g, "finish");
         Assert.Equal(-Nose, finish.Min.X, 9);
+        Assert.Equal((k - 1) * b + Rt, finish.Max.X, 9);
         Assert.Equal((k - 1) * h, finish.Max.Z, 9);
-        Assert.Equal((k - 1) * (b + Nose + e) * w * T, Vol(g, "finish"), 6);
+        Assert.Equal((k - 1) * (b + Nose + Rt) * w * T, Vol(g, "finish"), 6);
         // The first tread's finish on its bed: its top h, the riser height kept.
         Assert.Equal(h - T, finish.Min.Z, 9);
 
@@ -92,10 +94,11 @@ public class StairFinishLayerTests
         Assert.Equal(0, Measure.Bounds(risers.Solid)!.Value.Min.X, 9);
         Assert.Equal(k * Rt * (h - T) * w, Measure.Volume(risers.Solid), 6);
 
-        // The bed, under the treads' finish and behind the risers'.
+        // The bed, under the treads' finish and behind the risers', each riser's bed down through the tread finish below to its bed
+        // (the first on the floor): the gap between the riser finish and the concrete filled (report #280).
         var bed = g.Parts.Single(p => p.Key == "bed");
         Assert.Equal("Adhesive", f.Model.Get(bed.Material!)!.Name);
-        Assert.Equal((k - 1) * (b) * w * Bed + k * Bed * (h - T) * w, Measure.Volume(bed.Solid), 6);
+        Assert.Equal((k - 1) * (b) * w * Bed + Bed * (h - T) * w + (k - 1) * Bed * h * w, Measure.Volume(bed.Solid), 6);
 
         // The concrete: its first riser set back by the riser finish and its bed, its top under the finish and its bed.
         var flight = Box(g, "flight:0");
@@ -106,12 +109,12 @@ public class StairFinishLayerTests
 
         // Quantities: the board to make, the nosing, the riser finish, the bedding.
         var q = f.Session.Quantities(id);
-        Assert.Equal(b + Nose + e, Q(q, "TreadFinishDepth"), 9);
+        Assert.Equal(b + Nose + Rt, Q(q, "TreadFinishDepth"), 9);
         Assert.Equal(Nose, Q(q, "NosingLength"), 9);
         Assert.Equal(h - T, Q(q, "RiserFinishHeight"), 9);
         Assert.Equal(k * (h - T) * w, Q(q, "RiserFinishArea"), 6);
         Assert.Equal(Measure.Volume(bed.Solid), Q(q, "BeddingVolume"), 9);
-        Assert.Equal((k - 1) * (b + Nose + e) * w, Q(q, "FinishArea"), 6);
+        Assert.Equal((k - 1) * (b + Nose + Rt) * w, Q(q, "FinishArea"), 6);
         var q0 = f.Session.Quantities(f.Model.OfClass(IfcClass.Stair).First(s => s.Id != id).Id);
         Assert.False(Has(q0, "TreadFinishDepth") || Has(q0, "BeddingVolume") || Has(q0, "RiserFinishArea") || Has(q0, "NosingLength"));
         Assert.True(Q(q, "ConcreteVolume") < Q(q0, "ConcreteVolume"));

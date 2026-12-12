@@ -46,8 +46,8 @@ public class StairPiecesTests
         var flightRisers = r.Flights.Where(fl => fl.Risers >= 2).Sum(fl => fl.Risers);
         Assert.Equal(r.Flights.Sum(fl => Math.Max(0, fl.Risers - 1)), treads.Count);
         Assert.Equal(flightRisers, risers.Count);
-        // The tread board: the going, the nosing in front, and back under the next riser's finish and its bed; the finish thick.
-        Assert.All(treads, p => Assert.Equal((r.Width, r.Tread + Nose + Rt + Bed, T, "Granite", Nose), (p.Length, p.Depth, p.Thickness, p.Material, p.Nosing)));
+        // The tread board: the going, the nosing in front, and back under the next riser's finish to its back face (report #280); the finish thick.
+        Assert.All(treads, p => Assert.Equal((r.Width, r.Tread + Nose + Rt, T, "Granite", Nose), (p.Length, p.Depth, p.Thickness, p.Material, p.Nosing)));
         // The riser finish: the riser less the tread finish high, its own material.
         Assert.All(risers, p => Assert.Equal((r.RiserHeight - T, Rt, "Marble"), (p.Depth, p.Thickness, p.Material)));
         // The plan's step numbers: riser i of the stair and the tread on it, 1 to n.
@@ -65,7 +65,7 @@ public class StairPiecesTests
         var grid = new FieldSchedule().Grid(f.Session.Reader, schedule);
         Assert.Equal(["Stair", "Piece", "From step", "To step", "Length (mm)", "Depth / height (mm)", "Thickness (mm)", "Nosing (mm)", "Finish", "Count", "Area (m²)"], grid.Columns);
         var tread = grid.Rows.Single(x => x[1] == "Tread");
-        Assert.Equal(("1", (r.Risers - 1).ToString(), Numbers.Mm(r.Width), Numbers.Mm(r.Tread + Nose + Rt + Bed), "30", "20", "Granite", (r.Risers - 1).ToString()), (tread[2], tread[3], tread[4], tread[5], tread[6], tread[7], tread[8], tread[9]));
+        Assert.Equal(("1", (r.Risers - 1).ToString(), Numbers.Mm(r.Width), Numbers.Mm(r.Tread + Nose + Rt), "30", "20", "Granite", (r.Risers - 1).ToString()), (tread[2], tread[3], tread[4], tread[5], tread[6], tread[7], tread[8], tread[9]));
         var riser = grid.Rows.Single(x => x[1] == "Riser");
         Assert.Equal(("1", r.Risers.ToString(), "12", "Marble", r.Risers.ToString()), (riser[2], riser[3], riser[6], riser[8], riser[9]));
         // Its source is offered with its fields; the ribbon's kind finds the template.

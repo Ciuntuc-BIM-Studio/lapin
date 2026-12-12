@@ -34,7 +34,7 @@ public static class StairPieces
         var o = new List<Piece>();
         if (stair.Class != IfcClass.Stair || StairBuilder.Resolve(m, stair) is not var (r, _, spec) || spec.IsRamp) return o;
         var fin = StairBuilder.FinishOf(r, spec);
-        var (nosing, riser, setBack) = (fin.Nosing, fin.Riser, fin.SetBack);
+        var (nosing, riser, setBack) = (fin.Nosing, fin.Riser, fin.TreadBack);
         // Archicad's clad stairs (decision 981) carry their boards themselves.
         if (spec.Finish.Clad is { } clad) (nosing, riser, setBack) = (clad.Nosing, clad.RiserThickness, clad.RiserThickness + clad.RiserBed);
         var tread = fin.Tread;
