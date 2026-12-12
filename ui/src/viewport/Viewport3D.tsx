@@ -5,7 +5,7 @@
  */
 
 import { setMenuPick } from './menuPick';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { partLook, useLooks, type Look } from '../platform/looks';
 import { setSunlight, useSunlight } from '../platform/sunlight';
@@ -132,7 +132,7 @@ import { inWorld, placedPoints, pooled } from '../engine/instances';
 import { copyBox, copyOf, copyShown, isCopy, placeCopy, releaseMesh, sharedGeometry } from './copies3d';
 import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
 import { plantSourceOf } from './plantSources';
-import { contextUsable, createUsableRenderer, mayRebuild, release, RESTORE_WAIT_MS, type GlState } from './glContext';
+import { createUsableRenderer, mayRebuild, release, RESTORE_WAIT_MS, type GlState } from './glContext';
 import { plantsOf, type PlantingPlants } from './vegetation';
 import { clampWheel, middleDouble, useZoomHost, wheelZoom } from './zoom';
 import { orbitAbout, orbitAngles, orbitPivot, orbitSpeedAt, orthoZoomShift, zoomAbout, type Rig } from './navigate3d';
@@ -711,7 +711,7 @@ function textMesh(t: DrawingText, scale: number | undefined, f: ViewFrameDto, co
 
 const gridsOf = (nodes: Map<string, NodeDto>) => [...nodes.values()].filter((n) => n.type === 'IfcGrid');
 
-function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
+function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') => void }) {
   const host = useRef<HTMLDivElement>(null);
   /** The 3D view this viewport shows now (a saved view's id, else "3d"), for the memory that outlives the viewport (viewState3d.ts). */
   const keyRef = useRef('3d');
@@ -830,8 +830,15 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
     const el = host.current!;
     // The faster graphics chip where a laptop has two (forum topic 162): a model seen close fills the screen, and the
     // integrated chip a webview is often given by default could barely turn the view.
-    // Made and checked by Viewport3D (glContext.ts), on a canvas of its own; released there too, after this cleanup.
-    const renderer = made;
+    // Made and checked here (glContext.ts), on a canvas of its own and again by every setup (StrictMode runs a setup twice: each needs a
+    // fresh renderer, the passes and probes it makes hold its state); released in the cleanup. Viewport3D answers a failure or a loss.
+    const madeRenderer = createUsableRenderer(() => new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
+    if (!madeRenderer.ok) { onGl('failed'); return; }
+    const renderer = madeRenderer.renderer;
+    const onLost = (e: Event) => { e.preventDefault(); onGl('lost'); };
+    const onRestored = () => onGl('restored');
+    renderer.domElement.addEventListener('webglcontextlost', onLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onRestored);
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setClearColor(CLEAR[currentViewTheme()]);
     rendererRef.current = renderer;
@@ -2800,7 +2807,10 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
       unPerf();
       setPerfSource(null);
       perfGpu?.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', onLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onRestored);
       el.removeChild(renderer.domElement);
+      release(renderer);
     };
   }, []);
 
@@ -3467,55 +3477,32 @@ function Viewport3DView({ renderer: made }: { renderer: THREE.WebGLRenderer }) {
  * a fresh one, from the model and the remembered camera as when it is first entered.
  */
 export function Viewport3D() {
-  const [renderer, setRenderer] = useState<THREE.WebGLRenderer | null>(null);
-  const [state, setState] = useState<GlState>('starting');
+  const [state, setState] = useState<GlState>('running');
   const [attempt, setAttempt] = useState(0);
   const rebuilds = useRef<number[]>([]);
-  useEffect(() => {
-    const made = createUsableRenderer(() => new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
-    if (!made.ok) { setRenderer(null); setState('failed'); return; }
-    const r = made.renderer;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let ended = false;
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const onGl = useCallback((ev: 'failed' | 'lost' | 'restored') => {
     const rebuild = () => {
-      if (ended) return;
-      ended = true;
-      clearTimeout(timer);
+      clearTimeout(timer.current);
       const now = Date.now();
-      if (!mayRebuild(rebuilds.current, now)) { setRenderer(null); setState('failed'); return; }
+      if (!mayRebuild(rebuilds.current, now)) { setState('failed'); return; }
       rebuilds.current.push(now);
+      setState('running');
       setAttempt((n) => n + 1);
     };
-    const onLost = (e: Event) => {
-      e.preventDefault();
-      if (ended) return;
-      setState('restoring');
-      setRenderer(null);
-      timer = setTimeout(rebuild, RESTORE_WAIT_MS);
-    };
-    const onRestored = () => rebuild();
-    r.domElement.addEventListener('webglcontextlost', onLost);
-    r.domElement.addEventListener('webglcontextrestored', onRestored);
-    setRenderer(r);
-    setState('running');
-    return () => {
-      ended = true;
-      clearTimeout(timer);
-      r.domElement.removeEventListener('webglcontextlost', onLost);
-      r.domElement.removeEventListener('webglcontextrestored', onRestored);
-      setRenderer(null);
-      // After the view's own cleanup (a child's runs first): the canvas is never used again, so its context is freed now.
-      release(r);
-    };
-  }, [attempt]);
-  if (renderer && state === 'running' && contextUsable(renderer.getContext())) return <Viewport3DView key={attempt} renderer={renderer} />;
+    if (ev === 'failed') { clearTimeout(timer.current); setState('failed'); }
+    else if (ev === 'lost') { setState('restoring'); clearTimeout(timer.current); timer.current = setTimeout(rebuild, RESTORE_WAIT_MS); }
+    else rebuild();
+  }, []);
+  if (state === 'running') return <Viewport3DView key={attempt} onGl={onGl} />;
   return (
     <div className="viewport gl-message" data-testid="view3d-gl-message" role="status"
       style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, textAlign: 'center', padding: 24 }}>
       {state === 'failed' ? (
         <>
           <p className="muted">The 3D view could not start: the graphics context is not available. Close other 3D windows and previews, or restart Lapin.</p>
-          <button type="button" onClick={() => { rebuilds.current = []; setState('starting'); setAttempt((n) => n + 1); }}>Try again</button>
+          <button type="button" onClick={() => { rebuilds.current = []; setState('running'); setAttempt((n) => n + 1); }}>Try again</button>
         </>
       ) : (
         <p className="muted">{state === 'restoring' ? 'The graphics context was lost, restoring…' : ''}</p>

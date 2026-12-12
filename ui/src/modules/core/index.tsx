@@ -219,7 +219,7 @@ function createSimilar() {
 registerCommand({ names: ['MATCHPROP', 'MA', 'MATCHTYPE', 'PAINTER'], label: 'Match properties', start: matchProperties, options: MatchOptions });
 // Copy to storeys and Move to storey from the command line: their dialogs, on the selection.
 registerCommand({ names: ['COPYSTOREY', 'COPYTOSTOREYS', 'COPYSTOREYS'], label: 'Copy to storeys', start: () => { useUi.setState({ dialog: 'copyToStoreys' }); } });
-registerCommand({ names: ['LEVELS', 'MANAGELEVELS', 'RENAMELEVELS'], label: 'Levels', start: () => { useUi.setState({ dialog: 'levels' }); } });
+registerCommand({ names: ['LEVELS', 'RENAMELEVELS'], label: 'Levels', start: () => { useUi.setState({ dialog: 'levels' }); } });
 registerCommand({ names: ['MOVESTOREY', 'MOVETOSTOREY'], label: 'Move to storey', start: () => { useUi.setState({ dialog: 'moveToStorey' }); } });
 
 /**

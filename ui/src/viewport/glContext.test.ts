@@ -55,3 +55,15 @@ describe('mayRebuild', () => {
     expect(mayRebuild(many, t0 + REBUILD_WINDOW_MS + 10)).toBe(true);
   });
 });
+
+describe('who makes the renderer', () => {
+  it('each setup of the view makes and releases its own (StrictMode runs a setup twice: a shared renderer kept the first setup\'s state and the live-light guide scene came out white)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const src = readFileSync(join(__dirname, 'Viewport3D.tsx'), 'utf8');
+    const view = src.slice(src.indexOf('function Viewport3DView('), src.indexOf('export function Viewport3D()'));
+    expect(view).toContain('createUsableRenderer(');
+    expect(view).toContain('release(renderer);');
+    expect(src.slice(src.indexOf('export function Viewport3D()'))).not.toContain('createUsableRenderer(');
+  });
+});

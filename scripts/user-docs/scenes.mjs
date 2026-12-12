@@ -2077,6 +2077,8 @@ export const scenes = [
       await t.fresh();
       await t.storey();
       await t.ui({ keyPlan: false });
+      // The methods palette sits at the view's top left, where this scene clicks: off for it.
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ methodPalette: false }));
       await t.wait(500);
       await t.tool('architecture.wall');
       const click = async (x, y) => { const [px, py] = await t.planPoint(x, y); await t.page.mouse.click(px, py); await t.wait(350); };
@@ -8608,6 +8610,12 @@ export const scenes = [
       await t.ui({ planViewId: null });
       // The tick in a type dialog: on the wall type itself, one undo step (half-ticked while the rule decides).
       await t.ui({ dialog: 'wallTypes' });
+      await t.page.waitForSelector('[data-testid=type-structural]', { state: 'attached', timeout: 10_000 });
+      // In the dialog frame (the preference on) the row sits under a tab of its own: its tab is opened first.
+      if (!(await t.page.locator('[data-testid=type-structural]').isVisible())) {
+        const tab = await t.page.locator('[data-testid=type-structural]').evaluate((el) => el.closest('[role=tabpanel]')?.getAttribute('aria-labelledby') ?? null);
+        if (tab) await t.page.locator(`[id="${tab}"]`).click();
+      }
       await t.page.waitForSelector('[data-testid=type-structural]', { timeout: 10_000 });
       await t.page.locator('[data-action=type-structural]').click();
       await t.until(async () => (await t.nodes()).some((n) => n.type === 'IfcWallType' && n.props.loadBearing === true), 'the Wall types tick sets the type structural');
@@ -17886,7 +17894,7 @@ export const scenes = [
       await t.page.locator('[data-testid=ribbon-place] [role=radio]').nth(1).click();
       await t.page.locator('.interface-dialog .btn.primary').click();
       await t.wait(400);
-      t.expect(await t.page.locator('[data-testid=ribbon-rail]').count() === 1 && await t.page.locator('.topbar .tabs-row .tab:not(.workspace-switch)').count() <= 1, 'the ribbon stands as a rail on the left');
+      t.expect(await t.page.locator('[data-testid=ribbon-rail]').count() === 1 && await t.page.locator('.topbar .tabs-row .tab-strip .tab[data-tab]').count() === 0, 'the ribbon stands as a rail on the left');
       await t.page.locator('[data-rail-tab=architecture]').click();
       await t.wait(300);
       t.expect(await t.page.locator('.rail-flyout .tool').count() > 3, 'a rail tab opens its groups as a flyout');
@@ -17937,7 +17945,7 @@ export const scenes = [
       // The workspaces (decision 243): MEP shows its tabs in its order; back to All for the rest of the scene.
       await t.page.locator('.interface-dialog [data-workspace=mep]').click();
       await t.wait(300);
-      t.expect((await t.page.locator('.tabs-row .tab').count()) <= 8, 'the MEP workspace shows only its tabs (and My tools)');
+      t.expect((await t.page.locator('.tabs-row .tab-strip .tab[data-tab]').count()) <= 8, 'the MEP workspace shows only its tabs (and My tools)');
       await t.shot('workspaces', { of: '.interface-dialog [data-field=workspace]', pad: 6 });
       await t.page.locator('.interface-dialog [data-workspace=all]').click();
       await t.wait(300);
@@ -21179,7 +21187,9 @@ export const scenes = [
       await t.fresh();
       await t.cmd('furniture.createType', { kind: 'casework', preset: 'sideboard', name: 'Oak sideboard' });
       const opens = async (tab, label, dialog) => {
-        await t.page.locator(`[data-tab=${tab}]`).click();
+        // The menus (Edit, Project, Tools) take room in the row, so a tab may be under More ▾ at this width.
+        if (await t.page.locator(`[data-tab=${tab}]`).count() > 0) await t.page.locator(`[data-tab=${tab}]`).click();
+        else await t.button(tab[0].toUpperCase() + tab.slice(1), { exact: true });
         await t.wait(300);
         const b = t.page.locator('.band .tool', { hasText: label }).first();
         await b.scrollIntoViewIfNeeded();
