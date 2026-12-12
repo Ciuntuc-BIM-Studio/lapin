@@ -248,10 +248,14 @@ Schimbă un panou cu creionul de pe rândul lui din navigator:
 
 - **Grosime** și cum **Stă**: în interiorul feței, centrat pe ea sau în afara ei (o ușă).
 - **Decalaj**: cât de în interior față de fața lui stă (`10 mm` pentru un spate retras; negativ iese în afară).
-- **Se oprește la**: panourile în care se îmbină cap la cap. Ca să întorci o îmbinare, debifează lateralul aici și bifează acest panou în formularul lateralului.
+- **Se oprește la**: panourile în care se îmbină cap la cap. Ca să întorci o îmbinare, debifează lateralul aici și bifează acest panou în formularul lateralului. La orice unghi capătul stă pe fața celuilalt panou pe toată grosimea, iar panoul care trece mai departe închide colțul, și la un colț înclinat sau interior (concav).
+- **Pe gerung cu**: panourile cu care se îmbină pe gerung: amândouă se taie pe planul de la jumătatea dintre ele, la orice unghi și cu grosimi diferite. Bifa pune gerungul pe ambele panouri odată (un singur pas de anulare) și scoate îmbinarea lor cap la cap.
 - **Margini retrase**: stânga, dreapta, față, spate, jos, sus, fiecare o lungime sau `=formulă` (un raft retras `20 mm` de la față).
 - **Activă**: oprit, panoul nu intră în piesă, în listele ei și în IFC; **Făcut când** primește o formulă a parametrilor (`HasShelf`), ca o singură piesă să poată fi corp de dulap sau cutie de sertar.
-- **Material** și numele. Fibra lemnului și tipul piesei se pun ca la orice placă (Rotește fibra, secțiunea **Placă**).
+- **Fibra de-a lungul**: muchia panoului de-a lungul căreia merge fibra (latura din stânga, din dreapta, din față, din spate, de jos sau de sus). Rămâne pe acea muchie când se schimbă mărimile piesei, textura lemnului o urmează, iar lista de piese măsoară lungimea panoului de-a lungul ei. Gol: fibra cum e setată la orice placă (Rotește fibra, secțiunea **Placă**).
+- **Material** și numele. Tipul piesei se pune ca la orice placă.
+
+**Fibra panoului** (lângă uneltele de panouri) alege muchia fibrei în 3D: treci peste un panou al unei piese așezate, o săgeată merge de-a lungul muchiei celei mai apropiate de cursor; dă clic ca fibra să meargă de-a lungul ei. Fiecare clic e un pas de anulare; **Esc** iese din unealtă.
 
 ![Formularul unui panou: grosimea, decalajul, panourile la care se oprește și marginile retrase](shots/studio-panels-form.webp)
 
