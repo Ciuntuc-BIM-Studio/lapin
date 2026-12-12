@@ -212,6 +212,27 @@ public class DesignCheckTests
     }
 
     [Fact]
+    public void Clause_6_4_punching_reads_CRd_c_vmin_and_the_vRd_max_coefficient_from_the_NDP_profile()
+    {
+        // 6.4.5(1) takes vRd,c from CRd,c and vmin as 6.2.2(1) gives them, and 6.4.5(3) leaves the ν fcd coefficient of its upper
+        // limit to an NDP, so all three are the profile's. At the JRC's section
+        // (column B2, 500 × 500, d = 164 mm, C25/30, ρl = 0.83 % each way, k = 2): CRd,c = 0.36/1.5 = 0.24 and vmin = 0.070·2^1.5·5 =
+        // 0.99 MPa, so vRd,c = 0.24·2·(100·0.0083·25)^(1/3) = 1.32 MPa; and 0.5 ν fcd = 0.5·0.54·16.667 = 4.5 MPa.
+        var asPerMetre = 0.0083 * 0.164;
+        var doubled = C25 with { Ndp = ConcreteNdp.Register(new ConcreteNdp("test-punching-0.36-0.070-0.5", "Test: doubled CRd,c and vmin, 0.5 ν fcd", Crdc: 0.36, Vmin: 0.070, VRdMaxFactor: 0.5)) };
+        var r = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, doubled);
+        Assert.Equal(1319, r.VRdc, 0);
+        Assert.Equal(990, r.Vmin, 0);
+        Assert.Equal(4500, r.VRdMax, 0);
+        // The recommended profile keeps the values the check has always had (the same test as the JRC example above).
+        var rec = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25);
+        Assert.Equal(0.66, rec.VRdc / 1000, 2);
+        Assert.Equal(0.49, rec.Vmin / 1000, 2);
+        Assert.Equal(3600, rec.VRdMax, 0);
+        Assert.Equal("SR EN 1992-1-1", ConcreteNdp.RecommendedProfile.Norm);
+    }
+
+    [Fact]
     public void Clause_7_4_2_span_to_depth_ratio()
     {
         // ρ = 0.0061616 > ρ0 = √25·10⁻³ = 0.005: eq. 7.16b with ρ′ = 0, K = 1: 11 + 1.5·5·0.005/0.0061616 = 17.086.

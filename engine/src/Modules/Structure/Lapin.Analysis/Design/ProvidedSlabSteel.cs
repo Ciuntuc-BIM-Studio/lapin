@@ -8,8 +8,8 @@ namespace Lapin.Analysis.Design;
 
 /// <summary>
 /// The top steel a slab's rebar sets lay where the punching check needs it (GitHub #176): per plan direction, the bars per metre in
-/// the strip 6.4.4(1) counts ρl over — the column's width plus 3d either side — read from the <c>LapinRebarSet</c> elements the rebar
-/// module lays on the slab, as <c>DesignRun.ModelledBars</c> reads an ACI beam's bars. A set counts only in a top layer (T1, T2) and
+/// the strip 6.4.4(1) counts ρl over — the column's width plus 3d either side — and how deep those bars sit, read from the
+/// <c>LapinRebarSet</c> elements the rebar module lays on the slab, as <c>DesignRun.ModelledBars</c> reads an ACI beam's bars. A set counts only in a top layer (T1, T2) and
 /// only along x (0°) or y (90°) within <see cref="AngleTolerance"/>: a skew set's bars lie in neither direction the check assumes,
 /// so it is left out and named in the surface's notes, as is a set whose region does not hold the column's strip. A set is measured
 /// as the rebar module lays it: by its step, or by the spacing its count makes over the covered extent; its bars' own diameter and its region
@@ -34,11 +34,12 @@ public static class ProvidedSlabSteel
     const int MaxCount = 5_000;
 
     /// <summary>
-    /// What the sets lay in a column's strip: the bars per metre in x and in y (null: no set reaches the column); the sets left out
-    /// for their angle, which hold at any column on the slab; and the names of the sets whose region does not hold this column's
-    /// strip, which the caller tells only about the columns it checks.
+    /// What the sets lay in a column's strip: the bars per metre in x and in y (null: no set reaches the column); how deep below the
+    /// slab's top face those bars' axes sit in each direction, which is 6.4.4(1)'s effective depth read the other way (null: no set
+    /// reaches the column that way); the sets left out for their angle, which hold at any column on the slab; and the names of the
+    /// sets whose region does not hold this column's strip, which the caller tells only about the columns it checks.
     /// </summary>
-    public sealed record Outcome(double? X, double? Y, IReadOnlyList<string> Skew, IReadOnlyList<string> Missed);
+    public sealed record Outcome(double? X, double? Y, double? DepthX, double? DepthY, IReadOnlyList<string> Skew, IReadOnlyList<string> Missed);
 
     /// <summary>
     /// The top steel at a column: the sets' bars per metre in the strip the column holds, in x from a set along 0° and in y from one
@@ -50,8 +51,8 @@ public static class ProvidedSlabSteel
     {
         var skew = new List<string>();
         var missed = new List<string>();
-        double? x = null, y = null;
-        if (outline.Count < 3) return new Outcome(null, null, skew, missed);
+        double? x = null, y = null, dx = null, dy = null;
+        if (outline.Count < 3) return new Outcome(null, null, null, null, skew, missed);
         var strip = Strip(centre, width, depth, d);
         foreach (var e in sets)
         {
@@ -71,10 +72,27 @@ public static class ProvidedSlabSteel
                 continue;
             }
             if (Area(e, outline, dir, region, cover) is not { } a || !(a > 0)) continue;
-            if (dir == 0) x = (x ?? 0) + a;
-            else y = (y ?? 0) + a;
+            var at = Depth(e, cover, sets);
+            if (dir == 0) { x = (x ?? 0) + a; dx = dx is { } was ? Math.Max(was, at) : at; }
+            else { y = (y ?? 0) + a; dy = dy is { } way ? Math.Max(way, at) : at; }
         }
-        return new Outcome(x, y, skew, missed);
+        return new Outcome(x, y, dx, dy, skew, missed);
+    }
+
+    /// <summary>
+    /// How deep a set's bars' axes sit below the slab's top face (m), which is what 6.4.4(1)'s effective depth is measured to: the
+    /// set's own cover (else the project's), half its bar, and the first layer's bar under it when it lies in the second (T2 sits on
+    /// T1's bars) — the same inset <c>RebarSets.Lay</c> lays the bars at. A second layer with no first layer beside it sits on its own
+    /// bar, as that code has it.
+    /// </summary>
+    static double Depth(Entity e, double projectCover, IReadOnlyList<Entity> sets)
+    {
+        var layer = e.Str("layer") ?? "";
+        var bar = e.NumOrNull("diameter") ?? 0.012;
+        var first = layer.EndsWith('2')
+            ? sets.Where(o => o.Str("layer") == layer[..1] + "1").Select(o => o.NumOrNull("diameter")).FirstOrDefault(v => v != null) ?? bar
+            : 0;
+        return (e.NumOrNull("cover") ?? projectCover) + first + bar / 2;
     }
 
     /// <summary>
