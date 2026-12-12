@@ -11652,6 +11652,8 @@ export const PT_PT: Record<string, string> = {
   "Soffit board thickness": "Espessura do forro",
   "Soffit board material": "Material do forro",
   "sloped": "inclinado",
+  // A polyline's measures written on the drawing (forum topic 490, decisions 3170–3173).
+  "Write it on the drawing": "Escrever no desenho", "On the drawing": "No desenho", "Tick a length, the area or a side below to write it on the drawing, live, in the drafting standards' dimension style": "Assinale abaixo um comprimento, a área ou um lado para o escrever no desenho, sempre atualizado, no estilo de cota das normas de desenho", "all sides": "todos os lados", "Measures style": "Estilo das medidas", "The dimension style the measures on the drawing are written in: its text style, unit, precision and gap; default: the standard one": "O estilo de cota em que as medidas são escritas no desenho: estilo de texto, unidade, precisão e afastamento; predefinido: o standard", "Length words": "Texto do comprimento", "The words around the length written on the drawing; {value} is the length. Empty: P = {value} on a closed polyline, L = {value} on an open one": "As palavras à volta do comprimento escrito no desenho; {value} é o comprimento. Vazio: P = {value} numa polilinha fechada, L = {value} numa aberta", "Area words": "Texto da área", "The words around the area written on the drawing; {value} is the area. Empty: A = {value}": "As palavras à volta da área escrita no desenho; {value} é a área. Vazio: A = {value}",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

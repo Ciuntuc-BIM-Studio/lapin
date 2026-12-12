@@ -501,6 +501,8 @@ public static class DraftCommands
                     var next = Components.FromView(ctx, e, (string?)a["viewId"]) is { } back ? AnnotationPlacement.Map(ShapeArg(a["shape"]), back) : ShapeArg(a["shape"]);
                     // Its hidden sides kept where they were when a vertex goes in or out (in-app report #226, decision 1124).
                     DraftEdges.Carry(attrs, Drafts.ShapeOf(e), next);
+                    // And the sides whose lengths it writes (forum topic 490).
+                    DraftMeasures.Carry(attrs, Drafts.ShapeOf(e), next);
                     attrs["shape"] = next.ToJson();
                 }
                 // A polyline's sides hidden (in-app report #226, decision 1124): the indices of the sides not drawn; null or [] shows them all.
@@ -515,6 +517,9 @@ public static class DraftCommands
                     }
                     else attrs.Remove(DraftEdges.Key);
                 }
+                // A polyline's measures written on the drawing (forum topic 490, decisions 3170–3173): {length?, area?, sides?,
+                // dimStyle?, lengthText?, areaText?} merged into what it writes; null writes none.
+                if (a.ContainsKey("measures")) DraftMeasures.Merge(attrs, Shape.From(attrs["shape"]) as Polyline, a["measures"]);
                 if ((string?)a["layer"] is { } layer)
                 {
                     if (Drafts.Layers(ctx.Model).All(l => l.Name != layer)) throw new CommandException($"There is no layer „{layer}”.");

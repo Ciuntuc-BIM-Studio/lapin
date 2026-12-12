@@ -11526,6 +11526,8 @@ export const ZH: Record<string, string> = {
   "Purlin position": "檩条位置", "over": "在上", "Purlin spacing (along the slope)": "檩条间距（沿坡）", "First purlin up from the eave": "自檐口起第一根檩条",
   // Fascias, soffits and bargeboards (forum topic 482)
   "Fascia boards at the eaves": "檐口封檐板", "Bargeboards at the verges": "山墙封檐板", "Fascia and bargeboard thickness": "封檐板厚度", "Fascia and bargeboard height": "封檐板高度", "Fascia and bargeboard material": "封檐板材料", "Soffit under the overhangs": "挑檐底板", "Soffit board thickness": "挑檐底板厚度", "Soffit board material": "挑檐底板材料", "sloped": "倾斜",
+  // A polyline's measures written on the drawing (forum topic 490, decisions 3170–3173).
+  "Write it on the drawing": "写在图纸上", "On the drawing": "图纸上", "Tick a length, the area or a side below to write it on the drawing, live, in the drafting standards' dimension style": "勾选下方的长度、面积或某条边，即在图纸上实时标注，采用制图标准的标注样式", "all sides": "所有边", "Measures style": "测量样式", "The dimension style the measures on the drawing are written in: its text style, unit, precision and gap; default: the standard one": "图纸上测量值所用的标注样式：文字样式、单位、精度和间距；默认：标准样式", "Length words": "长度文字", "The words around the length written on the drawing; {value} is the length. Empty: P = {value} on a closed polyline, L = {value} on an open one": "图纸上长度周围的文字；{value} 为长度。留空：闭合多段线为 P = {value}，开放多段线为 L = {value}", "Area words": "面积文字", "The words around the area written on the drawing; {value} is the area. Empty: A = {value}": "图纸上面积周围的文字；{value} 为面积。留空：A = {value}",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
