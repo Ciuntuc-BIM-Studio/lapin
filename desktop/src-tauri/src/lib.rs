@@ -958,9 +958,14 @@ fn spawn_engine(app: &AppHandle) -> Result<Child, String> {
     // The user's own data (the recovery journals) lives in the app's data folder.
     let user = app.path().app_data_dir().map_err(|e| e.to_string())?;
     let mut cmd = Command::new(&host);
+    // Started from the user's folder, never from the folder the app was launched in: a dock or a menu launches it in the home
+    // folder, which may hold slow network or FUSE mounts (in-app report #290). The engine watches no folder itself either.
+    if std::fs::create_dir_all(&user).is_ok() {
+        cmd.current_dir(&user);
+    }
     cmd.arg("--product").arg(res.join("product.json"))
         .arg("--modules-dir").arg(res.join("modules"))
-        .arg("--user-dir").arg(user)
+        .arg("--user-dir").arg(&user)
         // The automatic port: the first free of 14912, 14913, … so programs on this computer find it (docs/python.md).
         .args(["--port", "auto", "--parent-pid", &std::process::id().to_string()])
         .stdout(Stdio::piped())

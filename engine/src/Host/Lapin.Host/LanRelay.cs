@@ -120,7 +120,7 @@ public sealed class LanRelay : IAsyncDisposable
 
     static WebApplication Build(string room, int port, IReadOnlyList<LanAddress> addresses)
     {
-        var builder = WebApplication.CreateSlimBuilder();
+        var builder = WebApplication.CreateSlimBuilder(HostWeb.Options());
         builder.Logging.SetMinimumLevel(LogLevel.Critical);
         builder.WebHost.UseKestrel(o =>
         {

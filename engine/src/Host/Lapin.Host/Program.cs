@@ -109,7 +109,7 @@ clock.Mark("hub");
 // The server on one port; built again for the next when another program took the port first (EnginePort.StartAsync).
 WebApplication Build(int listenPort)
 {
-    var builder = WebApplication.CreateSlimBuilder(args);
+    var builder = WebApplication.CreateSlimBuilder(HostWeb.Options(args));
     builder.Logging.SetMinimumLevel(LogLevel.Warning);
     builder.WebHost.UseKestrel(o => o.Listen(System.Net.IPAddress.Loopback, listenPort));
     var web = builder.Build();
