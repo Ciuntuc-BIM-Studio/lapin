@@ -11,7 +11,7 @@ import { selectionItems } from '../../shell/selectionMenu';
 import { findTool } from '../../platform/modules';
 import { extraToolsRev } from '../../platform/extraTools';
 import { t, useLang } from '../../i18n';
-import { COMMANDS, TOOL_WORDS, findCommand, startCommand, useCad } from './session';
+import { COMMANDS, TOOL_WORDS, findCommand, setLabelFallback, startCommand, useCad } from './session';
 import { emptySuggestions, exactMatch, foldTwins, mergeCandidates, rankSuggestions, type Candidate } from './suggest';
 import { noteCommand, noteOwnText, ownedText, setTypedRecorder, useCmdHistory, useSuggest, walkHistory } from './cmdline';
 
@@ -155,4 +155,15 @@ export function walkInto(dir: 'older' | 'newer'): void {
 setTypedRecorder((text) => {
   const c = exactMatch(text, candidates());
   if (c && !c.key.startsWith('sel:')) noteCommand({ key: c.key, text: text.trim().toUpperCase(), label: c.label });
+});
+
+// A word typed and run with Enter that is a command's name as the list shows it, in the interface's language ("testo" in Italian:
+// in-app report #255, where picking the row worked and Enter said nothing): the first row of that exact name runs, as a click on it does.
+setLabelFallback((text) => {
+  const q = text.trim().toLowerCase();
+  if (!q) return false;
+  const hit = rankSuggestions(text, candidates(), recentKeys()).find((c) => !c.key.startsWith('sel:') && [c.label, ...(c.names ?? [])].some((l) => l.trim().toLowerCase() === q));
+  if (!hit) return false;
+  runSuggestion(hit);
+  return true;
 });

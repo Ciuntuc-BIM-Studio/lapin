@@ -3,7 +3,7 @@ import { buildCandidates, suggestionsFor } from './suggestSources';
 import { exactMatch } from './suggest';
 import { setToolsHidden } from '../../app/hiddenTools';
 import { allTools } from '../../platform/modules';
-import { COMMANDS } from './session';
+import { COMMANDS, useCad } from './session';
 
 describe('the candidates of the command line', () => {
   it('has each command once, with the words that type it', () => {
@@ -42,4 +42,33 @@ describe('the candidates of the command line', () => {
     expect(suggestionsFor('L', false, { prompt: 'Next point' })).toEqual([]);
     expect(suggestionsFor('', false, null)).toEqual([]);
   });
+});
+
+describe('Enter on a command\'s name in the interface\'s language (in-app report #255)', () => {
+  it('runs the command the list shows for "testo" in Italian, as picking its row does; TX still runs the Text tool', async () => {
+    const { setLang } = await import('../../i18n');
+    const { submit, cancel } = await import('./session');
+    const { useUi } = await import('../../app/store');
+    await import('../../app/commands');
+    await setLang('it');
+    try {
+      for (const word of ['testo', 'Testo', 'TX']) {
+        cancel(true);
+        useUi.setState({ tool: null });
+        useCad.setState({ history: [] });
+        await submit(word);
+        const ran = useUi.getState().tool === 'drafting.text' || useCad.getState().command === 'TEXT';
+        expect(ran, word).toBe(true);
+        expect(useCad.getState().history.join('\n'), word).not.toMatch(/Unknown command/);
+      }
+      cancel(true);
+      useCad.setState({ history: [] });
+      await submit('nonsenseword');
+      expect(useCad.getState().history.join('\n')).toMatch(/Unknown command/);
+    } finally {
+      await setLang('en');
+      cancel(true);
+      useUi.setState({ tool: null });
+    }
+  }, 30000);
 });

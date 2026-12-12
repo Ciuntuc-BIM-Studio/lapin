@@ -1441,6 +1441,9 @@ let fallback: (text: string) => boolean = () => false;
 export const setCommandFallback = (f: (text: string) => boolean) => { fallback = f; };
 
 /** The user's own alias for a typed word (decision 473): a command-line command to start, or `done` when a registry command ran. */
+/** Last: a word that is a command's name as the interface shows it, in its language ("testo" in Italian, in-app report #255). */
+let labelFallback: (text: string) => boolean = () => false;
+export const setLabelFallback = (f: typeof labelFallback) => { labelFallback = f; };
 let aliasHook: (text: string) => { cad: string } | { done: true } | null = () => null;
 export const setAliasHook = (f: typeof aliasHook) => { aliasHook = f; };
 
@@ -1615,7 +1618,7 @@ export const submit = serial(async (raw: string): Promise<void> => {
     if (!text) { if (s.last) await runCommand(s.last); return; }
     const alias = aliasHook(text);
     if (alias) { if ('cad' in alias) await runCommand(alias.cad); return; }
-    if (!(await runCommand(text)) && !fallback(text)) log(`Unknown command „${text}”.`);
+    if (!(await runCommand(text)) && !fallback(text) && !labelFallback(text)) log(`Unknown command „${text}”.`);
     return;
   }
   const step = s.step;
