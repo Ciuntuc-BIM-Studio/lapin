@@ -1048,6 +1048,9 @@ public sealed class DesignRun
             // that is there); the other direction keeps the top bars the design needs, at least As,min.
             var (asx, asy) = (laid.X ?? requiredX, laid.Y ?? requiredY);
             var (worstUtil, worstSet, worstVEd, worstSigmaCp) = (-1.0, -1, 0.0, 0.0);
+            // Crushing at u0 (6.4.5(3)) is tracked apart from the worst utilisation: a combination whose resistance floors at
+            // zero reads infinite utilisation, and the strict worst-utilisation pick would hide another combination's crushing.
+            var worstVEd0 = 0.0;
             for (var si = 0; si < sets.Count && si < forces[0].Count && si < nodal.Count; si++)
             {
                 var vEd = 0.0;
@@ -1065,6 +1068,7 @@ public sealed class DesignRun
                 // u0's limit is the other way it fails: the slab crushing at the loaded area.
                 var util = Math.Max(r.VEd1 / r.VRdc, r.VEd0 / r.VRdMax);
                 if (util > worstUtil) (worstUtil, worstSet, worstVEd, worstSigmaCp) = (util, si, vEd, sigmaCp);
+                if (r.VEd0 > worstVEd0) worstVEd0 = r.VEd0;
             }
             if (worstSet < 0) continue;
             var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, asx, asy, c, worstSigmaCp);
@@ -1081,7 +1085,7 @@ public sealed class DesignRun
             if (laid.X is { } px && px < requiredX - 1e-12) short_.Add($"x ({px * 1e4:0.00} against {requiredX * 1e4:0.00} cm²/m)");
             if (laid.Y is { } py && py < requiredY - 1e-12) short_.Add($"y ({py * 1e4:0.00} against {requiredY * 1e4:0.00} cm²/m)");
             var note = (res.VEd1 > res.VRdc ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
-                + (res.VEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
+                + (worstVEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
                 + $". β = 1.15, the simplified interior column (Figure 6.21N); σcp = {worstSigmaCp:0.###} MPa from the slab's membrane forces (6.4.4(1), compression positive); ρl from {source}. "
                 + (short_.Count > 0 ? $"The bars laid are below the design's need in {string.Join(" and ", short_)}: ρl takes the bars that are there. " : "")
                 + "Not checked: edge and corner columns, openings by the column, column capitals and drop panels, and the punching reinforcement itself (6.4.5, 6.4.8)."
@@ -1119,7 +1123,7 @@ public sealed class DesignRun
 
     static JsonObject Gov(Check? c) => c == null ? new JsonObject() : new JsonObject
     {
-        ["key"] = c.Key, ["name"] = c.Name, ["clause"] = c.Clause, ["combination"] = c.Combination, ["combinationName"] = c.CombinationName, ["utilisation"] = Math.Round(c.Utilisation, 4),
+        ["key"] = c.Key, ["name"] = c.Name, ["clause"] = c.Clause, ["combination"] = c.Combination, ["combinationName"] = c.CombinationName, ["utilisation"] = double.IsFinite(c.Utilisation) ? Math.Round(c.Utilisation, 4) : 999,
     };
 
     static JsonArray Strings(IEnumerable<string> xs) => new(xs.Select(x => (JsonNode)x).ToArray());
@@ -1137,7 +1141,7 @@ public sealed class DesignRun
         o["surfaces"] = new JsonArray(Surfaces.Where(x => Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
             ["id"] = x.Group, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind, ["material"] = x.Material, ["storeyId"] = x.StoreyId,
-            ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
+            ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
             ["reinforcement"] = new JsonObject(SurfaceDesign.LayerNames.Select((n, i) => KeyValuePair.Create(n, (JsonNode?)Math.Round((x.Layers[i].Length > 0 ? x.Layers[i].Max() : 0) * 1e4, 3)))),
         }).ToArray());
         o["walls"] = new JsonArray(Walls.Where(x => WallChecked(x.Material) && Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
@@ -1186,7 +1190,7 @@ public sealed class DesignRun
             }).ToArray()),
             ["surfaces"] = new JsonArray(ss.Select(x => (JsonNode)new JsonObject
             {
-                ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["governing"] = Gov(x.Governing),
+                ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["governing"] = Gov(x.Governing),
                 ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
             }).ToArray()),
             ["walls"] = new JsonArray(ws.Select(x => (JsonNode)WallJson(x, true)).ToArray()),

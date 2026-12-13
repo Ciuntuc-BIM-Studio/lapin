@@ -141,6 +141,25 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Contains("column capitals and drop panels", (string?)check["note"]);
     }
 
+    [Fact]
+    public void A_slab_whose_punching_resistance_floors_at_zero_serialises_its_checks_finite()
+    {
+        // A slab in net tension can floor its punching resistance at zero (6.4.4(1)), so its utilisation reads infinite (VEd/0).
+        // The checks JSON writes the surface's utilisation and its governing check through the 999 sentinel (as Check.ToJson
+        // does), never ∞, because the JSON encoder refuses non-finite numbers.
+        var run = new DesignRun { Run = null! };
+        run.Surfaces.Add(new SurfaceDesign("slab", "slab", "Slab", "slab", "concrete", null, [], [[], [], [], []], [
+            new Check("concrete.punching:1", "Punching shear (column C40x40)", "EN 1992-1-1 6.4", double.PositiveInfinity, [new("VEd", 100, "kN")]),
+        ], []));
+        var surface = run.ChecksJson(null, null)["surfaces"]!.AsArray()[0]!.AsObject();
+        Assert.Equal(999, (double)surface["utilisation"]!);
+        Assert.Equal(999, (double)surface["governing"]!["utilisation"]!);
+        Assert.False((bool)surface["ok"]!);
+        var detail = run.CheckJson("slab")["surfaces"]!.AsArray()[0]!.AsObject();
+        Assert.Equal(999, (double)detail["utilisation"]!);
+        Assert.Equal(999, (double)detail["governing"]!["utilisation"]!);
+    }
+
     /// <summary>
     /// The 6 × 4 m floor with a 400 × 400 column in its middle on its own footing (a flat slab's interior column, 6.4), with the
     /// rebar module beside the analysis so a test can lay sets on the slab.
