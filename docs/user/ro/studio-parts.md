@@ -225,7 +225,7 @@ Ca să trimiți plăcile la un program CNC, exportă-le ca STEP după proprietă
 
 ## Panouri dintr-un corp director
 
-Mobilierul se face mai repede în jurul unui volum decât placă cu placă. Un **corp director** este acel volum: o referință în jurul căreia se construiește piesa, niciodată un corp al piesei. Nu are material, volum, cantități, IFC și nu intră în lista de piese; se desenează ca un contur albastru, cu un **triunghi pe fața din față, cu vârful în sus**, ca să vezi mereu care e fața (−Y al piesei) și unde e sus. Cutia unei piese noi este corpul ei director; ca să faci din orice corp unul, sau ca să faci din nou cutia un solid, schimbă-i **Operația** în **Corp director (referință)** sau înapoi în **Nou**.
+Mobilierul se face mai repede în jurul unui volum decât placă cu placă. Un **corp director** este acel volum: o referință în jurul căreia se construiește piesa, niciodată un corp al piesei. Nu are material, volum, cantități, IFC și nu intră în lista de piese; se desenează ca un contur albastru (albastru și cât timp piesa e selectată), cu un **triunghi pe fața din față, cu vârful în sus**, ca să vezi mereu care e fața (−Y al piesei) și unde e sus. Cutia unei piese noi este corpul ei director; ca să faci din orice corp unul, sau ca să faci din nou cutia un solid, schimbă-i **Operația** în **Corp director (referință)** sau înapoi în **Nou**.
 
 ![O piesă de corp nouă în Editorul de piese: cutia ei directoare în albastru, triunghiul pe față](shots/studio-panels-driving.webp)
 
@@ -252,10 +252,10 @@ Schimbă un panou cu creionul de pe rândul lui din navigator:
 - **Pe gerung cu**: panourile cu care se îmbină pe gerung: amândouă se taie pe planul de la jumătatea dintre ele, la orice unghi și cu grosimi diferite. Bifa pune gerungul pe ambele panouri odată (un singur pas de anulare) și scoate îmbinarea lor cap la cap.
 - **Margini retrase**: stânga, dreapta, față, spate, jos, sus, fiecare o lungime sau `=formulă` (un raft retras `20 mm` de la față).
 - **Activă**: oprit, panoul nu intră în piesă, în listele ei și în IFC; **Făcut când** primește o formulă a parametrilor (`HasShelf`), ca o singură piesă să poată fi corp de dulap sau cutie de sertar.
-- **Fibra de-a lungul**: muchia panoului de-a lungul căreia merge fibra (latura din stânga, din dreapta, din față, din spate, de jos sau de sus). Rămâne pe acea muchie când se schimbă mărimile piesei, textura lemnului o urmează, iar lista de piese măsoară lungimea panoului de-a lungul ei. Gol: fibra cum e setată la orice placă (Rotește fibra, secțiunea **Placă**).
+- **Fibra de-a lungul**: muchia panoului de-a lungul căreia merge fibra (latura din stânga, din dreapta, din față, din spate, de jos sau de sus). Rămâne pe acea muchie când se schimbă mărimile piesei, textura lemnului o urmează, iar lista de piese măsoară lungimea panoului de-a lungul ei. În coloana **Fibra lemnului** a listei de piese panoul apare *În lungul laturii de jos* (sau a laturii pe care ai ales-o). Gol: fibra cum e setată la orice placă (Rotește fibra, secțiunea **Placă**).
 - **Material** și numele. Tipul piesei se pune ca la orice placă.
 
-**Fibra panoului** (lângă uneltele de panouri) alege muchia fibrei în 3D: treci peste un panou al unei piese așezate, o săgeată merge de-a lungul muchiei celei mai apropiate de cursor; dă clic ca fibra să meargă de-a lungul ei. Fiecare clic e un pas de anulare; **Esc** iese din unealtă.
+**Fibra panoului** (lângă uneltele de panouri) alege muchia fibrei în 3D: treci peste un panou al unei piese așezate, o săgeată groasă, chihlimbarie, cu margine închisă, merge de-a lungul muchiei celei mai apropiate de cursor, desenată peste tot, ca să se vadă pe orice culoare a panoului; dă clic ca fibra să meargă de-a lungul ei. Fiecare clic e un pas de anulare; **Esc** iese din unealtă.
 
 ![Formularul unui panou: grosimea, decalajul, panourile la care se oprește și marginile retrase](shots/studio-panels-form.webp)
 
