@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Índice de planos",
+  "Issue date": "Fecha de emisión",
+  "Last issue": "Última emisión",
+  "A heading for each discipline, its sheets under it": "Un encabezado por disciplina, con sus planos debajo",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Orden de las disciplinas: sus nombres o códigos, separados por comas (A, P, M, E, G); las demás después",
+  "The columns the index shows": "Las columnas que muestra el índice",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Tipos de dibujo que el índice omite (planos de taller, detalles)",
+  "A sheet needs a number.": "Un plano necesita un número.",
+  "A sheet needs a title.": "Un plano necesita un título.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Cercha desde líneas",
   "Replace frame lines": "Sustituir las líneas del marco",
@@ -154,6 +164,7 @@ export const ES: Record<string, string> = {
   "Erase what is in the marquee": "Borrar lo que hay en la marquesina",
   "Clear the marquee (the selection stays)": "Quitar la marquesina (la selección se queda)",
   "Nothing in the marquee.": "Nada en la marquesina.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "En este estilo de ratón, Mayús quita elementos de la selección; Ctrl los añade (Archivo → Preferencias, o el estilo de ratón en la barra de estado).",
   "Marquee": "Marquesina",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Dibuja un rectángulo o un polígono que se queda en el plano y selecciona lo que hay dentro",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Marquesina: primera esquina [Polygon/Crossing/Clear]",
@@ -8291,6 +8302,11 @@ export const ES: Record<string, string> = {
   'Finished floor above base': 'Suelo acabado sobre la base',
   'Wrap at free ends': 'Envolver en extremos libres',
   'Shape at start': 'Forma al inicio',
+  'Cut angle at start': 'Ángulo de corte al inicio',
+  'Cut angle at end': 'Ángulo de corte al final',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'El extremo cortado en ángulo en planta, en grados respecto a la escuadra (0 o vacío: a escuadra). + lleva la cara izquierda (L) más allá del extremo, − la cara derecha (R); el corte pasa por el extremo del eje y cada capa termina en él. Solo en un extremo libre: un extremo unido lo corta su unión. Su pinzamiento en planta lo arrastra.',
+  'Drag to cut the end at an angle (bevel)': 'Arrastre para cortar el extremo en ángulo (bisel)',
+  'Square this end': 'Poner este extremo a escuadra',
   'Shape at end': 'Forma al final',
   'Opening closures': 'Cierres de huecos',
   'Closure': 'Cierre',
@@ -12469,4 +12485,8 @@ export const ES_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visibles`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Marquesina: ${m[1]} seleccionados.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Columnas (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Omitidos (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Otro plano tiene el número ${m[1]}.`],
 ];
