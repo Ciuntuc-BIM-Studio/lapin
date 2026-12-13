@@ -1145,6 +1145,40 @@ export const scenes = [
     },
   },
   {
+    // A bevelled end (in-app report #307, decision 3340): an ETICS wall's end cut at 30° typed in Properties (Cut angle at end),
+    // every layer ending on the one line, and a 200 mm block wall beside it at −45° with its angle grip in plan.
+    id: 'wall-end-angle',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const etics = (await t.cmd('architecture.createWallType', { name: 'ETICS 375', layers: [
+        { material: 'Render', thickness: 0.01 }, { material: 'Insulation', thickness: 0.1 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.015 }] })).id;
+      const block = (await t.cmd('architecture.createWallType', { name: 'Block 200', layers: [{ material: 'Concrete block', thickness: 0.2, core: true }] })).id;
+      const storeyId = await t.storey();
+      const wall = (await t.cmd('architecture.addWall', { storeyId, typeId: etics, x1: 0, y1: 0, x2: 3, y2: 0 })).id;
+      const other = (await t.cmd('architecture.addWall', { storeyId, typeId: block, x1: 0, y1: -1.5, x2: 3, y2: -1.5 })).id;
+      await t.cmd('architecture.setWallEndAngle', { ids: [other], end: 'end', angle: -45 });
+      const structure = t.page.locator('select:has(option[value=noFinishes])').first();
+      if (await structure.count()) await structure.selectOption('all');
+      await select(t, wall);
+      await t.wait(400);
+      const field = t.page.locator('[data-field=wall-end-angle-end]');
+      t.expect(await field.count() === 1 && await t.page.locator('[data-field=wall-end-angle-start]').count() === 1, 'Properties offers Cut angle at start and Cut angle at end');
+      await field.fill('30');
+      await field.press('Enter');
+      await t.wait(700);
+      const cut = (await t.nodes()).find((n) => n.id === wall);
+      t.expect(Math.abs((cut?.props.endAngle ?? 0) - 30) < 1e-9 && cut?.props.startAngle == null, `the end is cut at 30°, the start square (${cut?.props.startAngle}, ${cut?.props.endAngle})`);
+      await t.shot('wall-end-angle-properties', { of: 'aside.props dl:has([data-field=wall-end-angle-end])', pad: 6 });
+      // The block wall selected: its free ends' angle grips on their cut lines, at its left face.
+      await select(t, other);
+      await t.fit();
+      await t.wait(700);
+      t.expect(await t.page.locator('[data-testid=plan] [data-grip="angle:end"]').count() === 1, 'the end\'s angle grip is drawn in plan');
+      await t.shot('wall-end-angle', { clip: { x: 520, y: 170, width: 620, height: 600 } });
+    },
+  },
+  {
     // Opening closures (forum topic 393, decision 1281): an ETICS wall's window with its frame on the core, Lapin's closure with the
     // insulation over the frame chosen in Properties; the Opening closures dialog with that closure's two sides.
     id: 'opening-closures',
