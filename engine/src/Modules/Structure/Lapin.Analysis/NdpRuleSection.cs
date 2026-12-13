@@ -25,6 +25,7 @@ public sealed class NdpRuleSection : IRuleSection
     const int MaxProfiles = 20;
     const int MaxName = 40;
     const int MaxLabel = 80;
+    const int MaxNorm = 40;
 
     /// <summary>Each value a profile may set (the record's own name), its bounds, and what it is.</summary>
     sealed record Spec(string Key, double Min, double Max, string What);
@@ -33,6 +34,7 @@ public sealed class NdpRuleSection : IRuleSection
     [
         new("crdc", 0.05, 0.5, "CRd,c's coefficient"),
         new("vmin", 0.0, 0.2, "vmin's coefficient"),
+        new("punchingVRdMax", 0.2, 0.8, "the ν fcd coefficient at u0 (6.4.5(3))"),
         new("cotThetaMin", 0.5, 2.5, "the least cot θ"),
         new("cotThetaMax", 1.0, 4.0, "the largest cot θ"),
         new("nu1Factor", 0.3, 1.0, "ν1's coefficient"),
@@ -50,6 +52,8 @@ public sealed class NdpRuleSection : IRuleSection
         new("gammaS", 1.0, 1.5, "γs"),
         new("alphaCc", 0.5, 1.0, "αcc"),
         new("leverArmMax", 0.5, 1.0, "the lever arm's cap z/d"),
+        new("punchK", 0.5, 3.0, "k of 6.4.5(4), the kd within uout"),
+        new("ftieInt", 0.0, 200, "the internal tie's force, kN/m"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -77,6 +81,7 @@ public sealed class NdpRuleSection : IRuleSection
                 throw new CommandException($"„{ConcreteNdp.RecommendedName}” is Lapin's own profile and stays as it is: give the profile another name.");
             if (!seen.Add(name)) throw new CommandException($"The profile „{name}” is listed twice.");
             var label = Text(r["label"], MaxLabel, $"{name}'s label");
+            var norm = Text(r["norm"], MaxNorm, $"{name}'s norm");
             var values = new JsonObject();
             if (r["values"] is not null)
             {
@@ -95,6 +100,7 @@ public sealed class NdpRuleSection : IRuleSection
                 throw new CommandException($"{name}: the least cot θ ({min}) is above the largest ({max}).");
             var item = new JsonObject { ["name"] = name, ["values"] = values };
             if (label != null) item["label"] = label;
+            if (norm != null) item["norm"] = norm;
             profiles.Add((JsonNode)item);
         }
         return new JsonObject { ["profiles"] = profiles };
@@ -128,16 +134,17 @@ public sealed class NdpRuleSection : IRuleSection
     }
 
     static IReadOnlyList<ConcreteNdp> Read(JsonObject section) =>
-        section["profiles"]!.AsArray().Select(n => Profile((string)n!["name"]!, (string?)n["label"], (JsonObject?)n["values"])).ToList();
+        section["profiles"]!.AsArray().Select(n => Profile((string)n!["name"]!, (string?)n["label"], (string?)n["norm"], (JsonObject?)n["values"])).ToList();
 
     /// <summary>The profile a pack lists: the recommended one with the values it gives.</summary>
-    static ConcreteNdp Profile(string name, string? label, JsonObject? values)
+    static ConcreteNdp Profile(string name, string? label, string? norm, JsonObject? values)
     {
-        var p = new ConcreteNdp(name, label ?? name);
+        var p = new ConcreteNdp(name, label ?? name) { Norm = norm ?? ConcreteDesign.Norm };
         if (values is null) return p;
         static double? D(JsonObject v, string key) => Json.Number(v[key]);
         if (D(values, "crdc") is { } crdc) p = p with { Crdc = crdc };
         if (D(values, "vmin") is { } vmin) p = p with { Vmin = vmin };
+        if (D(values, "punchingVRdMax") is { } vmax) p = p with { VRdMaxFactor = vmax };
         if (D(values, "cotThetaMin") is { } tmin) p = p with { CotThetaMin = tmin };
         if (D(values, "cotThetaMax") is { } tmax) p = p with { CotThetaMax = tmax };
         if (D(values, "nu1Factor") is { } nu1) p = p with { Nu1Factor = nu1 };
@@ -155,6 +162,8 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "gammaS") is { } gs) p = p with { GammaS = gs };
         if (D(values, "alphaCc") is { } acc) p = p with { AlphaCc = acc };
         if (values.ContainsKey("leverArmMax")) p = p with { LeverArmMax = D(values, "leverArmMax") };
+        if (D(values, "punchK") is { } pk) p = p with { PunchK = pk };
+        if (D(values, "ftieInt") is { } ft) p = p with { FtieInt = ft };
         return p;
     }
 

@@ -119,7 +119,7 @@ public sealed class StructureAnalytical : IAnalyticalElements
         if (designation == null && s.Name != null && (s.ProfileId != null || s.Standard != null)) designation = s.Name;
         return new SectionShape(s.Kind, s.Width, s.Depth, s.Web, s.Flange, s.Lip, designation)
         {
-            Root = s.Root > 0 ? s.Root : null, Toe = s.Toe > 0 ? s.Toe : null, Slope = s.Slope, Rings = s.Rings, Standard = s.Standard, Family = s.Family,
+            Root = s.Root > 0 ? s.Root : null, Toe = s.Toe > 0 ? s.Toe : null, Slope = s.Slope, Sides = s.Sides, Rings = s.Rings, Standard = s.Standard, Family = s.Family,
         };
     }
 }

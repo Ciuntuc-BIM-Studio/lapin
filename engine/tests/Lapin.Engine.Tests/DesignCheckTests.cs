@@ -212,6 +212,108 @@ public class DesignCheckTests
     }
 
     [Fact]
+    public void Clause_6_4_5_punching_shear_reinforcement_of_the_JRCs_column_B2()
+    {
+        // The same column B2 (500 × 500, d = 164 mm, C25/30, VEd 705 kN, β 1.15, ρl 0.83 % each way): vEd at u1 1217 kN/m² passes
+        // vRd,c 659, so 6.4.5 designs the links and 9.4.3 lays them out.
+        // fywd,ef = 250 + 0.25·164 = 291 MPa, under fyd = 434.8. uout = β VEd/(vRd,c d) = 1.15·705/(659.5·0.164) = 810.75/108.16
+        // = 7.496 m, so (7.496 − 2.0)/2π = 0.875 m from the column's face, less kd = 1.5·0.164 = 0.246: the outermost perimeter
+        // stands 0.629 m out, the first at d/2 = 0.082 m. That is 0.547 m of rings, 4.45 spacings of 0.75 d = 0.123 m, so six
+        // perimeters at 0.1093 m each.
+        // Asw = (1217 − 0.75·659.5)·0.1093·4.061/(1.5·291 000) = 722.8·0.1093·4.061/436 500 = 7.352·10⁻⁴ m² = 735 mm² a perimeter,
+        // and one leg's least is 0.08 √25/500 · 0.1093 · 0.246 / 1.5 = 1.434·10⁻⁵ m² = 14.3 mm² (9.4.3(2), eq. 9.11 at α = 90°, where
+        // (1.5 sin α + cos α) = 1.5).
+        // vRd,cs at that area is 0.75·659.5 + 1.5·7.352·10⁻⁴·291 000/(0.1093·4.061) = 494.6 + 722.7 = 1217 kN/m²: the design's check.
+        var asPerMetre = 0.0083 * 0.164;
+        var links = ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25)!;
+        Assert.Equal(291, links.FywdEf, 6);
+        Assert.Equal(7.50, links.Uout, 2);
+        Assert.Equal(0.082, links.First, 6);
+        Assert.Equal(0.629, links.Last, 3);
+        Assert.Equal(0.1093, links.Sr, 4);
+        Assert.Equal(6, links.Perimeters);
+        Assert.Equal(735, links.Asw * 1e6, 0);
+        Assert.Equal(14.3, links.AswMin * 1e6, 1);
+        Assert.Equal(0.246, links.StInner, 6);
+        Assert.Equal(0.328, links.StOuter, 6);
+        Assert.Equal(1217, links.VRdcs, 0);
+        // The outermost ring is where the links stop: u0 + 2π·0.629 = 2.0 + 3.950 = 5.950 m of perimeter.
+        Assert.Equal(5.950, links.ULast(2.0), 3);
+        // Nothing to design where vRd,c already carries the column (VEd 300 kN is 518 kN/m² at u1), and nothing helps where the
+        // slab crushes at u0 (VEd 1100 kN is 3857 kN/m² against vRd,max's 3600).
+        Assert.Null(ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 300, 1.15, asPerMetre, asPerMetre, C25));
+        Assert.Null(ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 1100, 1.15, asPerMetre, asPerMetre, C25));
+        // A profile whose k of 6.4.5(4) is 1.0 lets the links reach 0.711 m out instead of 0.629, which takes seven perimeters at
+        // a finer 0.1048 m: less steel in each, more of them.
+        var tight = ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre,
+            C25 with { Ndp = ConcreteNdp.RecommendedProfile with { PunchK = 1.0 } })!;
+        Assert.Equal(0.711, tight.Last, 3);
+        Assert.Equal(7, tight.Perimeters);
+        Assert.Equal(0.1048, tight.Sr, 4);
+        Assert.True(tight.Asw < links.Asw);
+    }
+
+    [Fact]
+    public void Clause_6_4_3s_general_moment_transfer_factor()
+    {
+        // 6.4.3's general expression where the simplified values of Figure 6.21N may not be used: β = 1 + k (MEd/VEd)(u1/W1).
+        // k by Table 6.1, a function of c1/c2 with c1 the side parallel to the eccentricity: 0.45, 0.60, 0.70 and 0.80 at 0.5, 1,
+        // 2 and 3, linear between and held at the ends.
+        Assert.Equal(0.45, ConcreteDesign.MomentK(0.2, 0.4), 9);
+        Assert.Equal(0.60, ConcreteDesign.MomentK(0.4, 0.4), 9);
+        Assert.Equal(0.70, ConcreteDesign.MomentK(0.8, 0.4), 9);
+        Assert.Equal(0.80, ConcreteDesign.MomentK(1.6, 0.4), 9);
+        Assert.Equal(0.75, ConcreteDesign.MomentK(0.6, 0.24), 9);
+        // W1 of a 400 × 400 column at d = 154 mm: 0.4²/2 + 0.4·0.4 + 4·0.4·0.154 + 16·0.154² + 2π·0.154·0.4
+        //   = 0.08 + 0.16 + 0.2464 + 0.379456 + 0.387044 = 1.252900 m².
+        Assert.Equal(1.252900, ConcreteDesign.W1Rectangle(0.4, 0.4, 0.154), 6);
+        Assert.Equal(3.535221, ConcreteDesign.ControlPerimeter1(0.4, 0.4, 0.154), 6);
+        // β = 1 + 0.6·(100/200)·(3.535221/1.252900) = 1 + 0.3·2.82163 = 1.84649; a column with no unbalanced moment takes 1.
+        Assert.Equal(1.8465, ConcreteDesign.BetaGeneral(0.6, 100, 200, 3.535221, 1.252900), 4);
+        Assert.Equal(1, ConcreteDesign.BetaGeneral(0.6, 0, 200, 3.535221, 1.252900), 9);
+        // A round column's own expression (eq. 6.42): β = 1 + 0.6π e/(D + 4d), here D = 0.4 m, d = 0.154 m and e = 20/200 = 0.1 m:
+        // 1 + 0.6π·0.1/1.016 = 1 + 0.188496/1.016 = 1.18553; no moment, 1.
+        Assert.Equal(1.18553, ConcreteDesign.BetaCircle(20, 200, 0.4, 0.154), 5);
+        Assert.Equal(1, ConcreteDesign.BetaCircle(0, 200, 0.4, 0.154), 9);
+    }
+
+    [Fact]
+    public void Clause_6_4_punching_reads_CRd_c_vmin_and_the_vRd_max_coefficient_from_the_NDP_profile()
+    {
+        // 6.4.5(1) takes vRd,c from CRd,c and vmin as 6.2.2(1) gives them, and 6.4.5(3) leaves the ν fcd coefficient of its upper
+        // limit to an NDP, so all three are the profile's. At the JRC's section
+        // (column B2, 500 × 500, d = 164 mm, C25/30, ρl = 0.83 % each way, k = 2): CRd,c = 0.36/1.5 = 0.24 and vmin = 0.070·2^1.5·5 =
+        // 0.99 MPa, so vRd,c = 0.24·2·(100·0.0083·25)^(1/3) = 1.32 MPa; and 0.5 ν fcd = 0.5·0.54·16.667 = 4.5 MPa.
+        var asPerMetre = 0.0083 * 0.164;
+        var doubled = C25 with { Ndp = ConcreteNdp.Register(new ConcreteNdp("test-punching-0.36-0.070-0.5", "Test: doubled CRd,c and vmin, 0.5 ν fcd", Crdc: 0.36, Vmin: 0.070, VRdMaxFactor: 0.5)) };
+        var r = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, doubled);
+        Assert.Equal(1319, r.VRdc, 0);
+        Assert.Equal(990, r.Vmin, 0);
+        Assert.Equal(4500, r.VRdMax, 0);
+        // The recommended profile keeps the values the check has always had (the same test as the JRC example above).
+        var rec = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25);
+        Assert.Equal(0.66, rec.VRdc / 1000, 2);
+        Assert.Equal(0.49, rec.Vmin / 1000, 2);
+        Assert.Equal(3600, rec.VRdMax, 0);
+        Assert.Equal("SR EN 1992-1-1", ConcreteNdp.RecommendedProfile.Norm);
+    }
+
+    [Fact]
+    public void Clause_6_4_punching_takes_sigma_cp_into_the_resistance()
+    {
+        // 6.4.4(1): vRd,c = CRd,c k (100 ρl fck)^(1/3) + k1 σcp with k1 = 0.1 and σcp in MPa, compression positive, so on the JRC slab
+        // (vRd,c = 0.659 MPa without it) 1 MPa of compression adds 0.1 MPa = 100 kN/m² and 1 MPa of tension takes the same off.
+        var asPerMetre = 0.0083 * 0.164;
+        var plain = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25);
+        var compressed = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25, 1.0);
+        var tensioned = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25, -1.0);
+        Assert.Equal(100, compressed.VRdc - plain.VRdc, 6);
+        Assert.Equal(-100, tensioned.VRdc - plain.VRdc, 6);
+        // A net tension beyond the base resistance never reads a negative resistance (which would hide the need for reinforcement).
+        Assert.Equal(0, ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25, -100).VRdc, 9);
+    }
+
+    [Fact]
     public void Clause_7_4_2_span_to_depth_ratio()
     {
         // ρ = 0.0061616 > ρ0 = √25·10⁻³ = 0.005: eq. 7.16b with ρ′ = 0, K = 1: 11 + 1.5·5·0.005/0.0061616 = 17.086.

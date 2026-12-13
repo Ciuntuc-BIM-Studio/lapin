@@ -87,10 +87,15 @@ try {
   let seq = 0;
   const pending = new Map();
   const errors = [];
+  // What the page and its worker wrote to the console as errors or warnings, and the requests that failed: said when the engine does not start, since an engine that fails in its worker throws nothing in the page.
+  const logs = [];
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
     if (pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
     if (m.method === 'Runtime.exceptionThrown') errors.push(JSON.stringify(m.params.exceptionDetails).slice(0, 300));
+    if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'assert'].includes(m.params.type)) logs.push(`console.${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description ?? a.type).join(' ')}`.slice(0, 400));
+    if (m.method === 'Log.entryAdded' && ['error', 'warning'].includes(m.params.entry.level)) logs.push(`${m.params.entry.source} ${m.params.entry.level}: ${m.params.entry.text} ${m.params.entry.url ?? ''}`.slice(0, 400));
+    if (m.method === 'Network.loadingFailed') logs.push(`request failed: ${m.params.errorText} (${m.params.type})`);
     // Leaving with unsaved work asks first (the page's beforeunload): the check says leave.
     if (m.method === 'Page.javascriptDialogOpening') ws.send(JSON.stringify({ id: ++seq, method: 'Page.handleJavaScriptDialog', params: { accept: true } }));
   };
@@ -157,6 +162,8 @@ try {
     return true;
   };
   await send('Runtime.enable');
+  await send('Log.enable');
+  await send('Network.enable');
   // Page events from the start: the leave-with-unsaved-work dialog a navigation raises is answered (above) even when no project was opened through a file chooser.
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 950, deviceScaleFactor: 1, mobile: false });
@@ -169,7 +176,7 @@ try {
   let started = false;
   for (let i = 0; i < 240 && !started; i++) { await sleep(250); started = Boolean(await ev(`(() => { const b = ${newButton}; return b && !b.disabled && !document.body.innerText.includes('Starting the engine') && !document.getElementById('splash'); })()`)); }
   const startMs = Date.now() - t0;
-  if (!started) fail(`the engine did not start in 60 s. ${errors.join(' | ')}`);
+  if (!started) fail(`the engine did not start in 60 s. ${errors.join(' | ')}\n  page says: ${JSON.stringify(String(await ev(`document.body?.innerText ?? ''`)).slice(0, 300))}\n  console: ${logs.slice(0, 12).join('\n           ')}`);
   else console.log(`▸ engine started in ${startMs} ms (budget ${budget} ms)`);
   if (started && startMs > budget) fail(`the start took ${startMs} ms, over the ${budget} ms budget.`);
 

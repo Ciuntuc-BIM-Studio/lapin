@@ -21,6 +21,8 @@ public sealed record SectionShape(string Kind, double Width, double Depth, doubl
     /// <summary>An asymmetric I's bottom flange (kind <c>asymI</c>): its width and thickness, the top one being <see cref="Width"/> and <see cref="Flange"/>.</summary>
     public double Width2 { get; init; }
     public double Flange2 { get; init; }
+    /// <summary>A regular polygon's number of sides (kind <c>polygon</c>), its corners on a circle of <see cref="Width"/> (a corner on +x).</summary>
+    public int Sides { get; init; }
     /// <summary>An arbitrary outline's rings (kind <c>outline</c>), about the box's centre: outsides anticlockwise, holes clockwise.</summary>
     public IReadOnlyList<IReadOnlyList<Vec2>>? Rings { get; init; }
     /// <summary>The product standard and family when a profile library says them (else the catalogue's).</summary>

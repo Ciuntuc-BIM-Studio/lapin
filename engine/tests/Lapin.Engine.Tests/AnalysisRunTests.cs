@@ -594,6 +594,38 @@ public class AnalysisRunTests
     }
 
     [Fact]
+    public void A_regular_polygon_column_takes_part_in_the_run_and_bends_symmetrically()
+    {
+        // Before this, an octagonal concrete column was refused with "its section gives no properties", so the whole run stopped.
+        var f = LoadCaseTests.F();
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["section"] = new JsonObject { ["kind"] = "polygon", ["width"] = 0.4, ["sides"] = 8 }, ["material"] = Concrete,
+        })!["id"]!;
+        var col = (string)f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0, ["typeId"] = type })!["id"]!;
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0 });
+        f.Run("analysis.defaultCases", []);
+        var run = AnalysisRun.Of(f.Session.Reader);
+        Assert.True(run.Ok, run.RunJson().ToJsonString());
+        var frame = Assert.Single(run.Problem.Model.Frames);
+        var props = SectionProperties.Of(frame.Source.Section.Shape)!;
+        Assert.Equal(8, frame.Source.Section.Shape.Sides);
+        Assert.Equal(2 * Math.Sqrt(2) * 0.2 * 0.2, props.Area, 9);
+        // A force across either axis bends the symmetrical column the same, once its properties are in the stiffness.
+        var h = frame.J.At.Z - frame.I.At.Z;
+        foreach (var d in new[] { "+x", "+y" })
+            f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0, 0), ["z"] = h, ["value"] = 5, ["direction"] = d, ["caseId"] = LoadCaseTests.IdOf(f, d == "+x" ? "W" : "S") });
+        run = AnalysisRun.Of(f.Session.Reader);
+        Assert.True(run.Ok, run.RunJson().ToJsonString());
+        frame = Assert.Single(run.Problem.Model.Frames);
+        var top = run.Problem.NodeIndex[frame.J];
+        var ux = run.Solution!.Cases.Single(c => c.Id == LoadCaseTests.IdOf(f, "W")).U[top * 6];
+        var uy = run.Solution!.Cases.Single(c => c.Id == LoadCaseTests.IdOf(f, "S")).U[top * 6 + 1];
+        Assert.Equal(ux, uy, 9);
+        Assert.True(ux > 0);
+    }
+
+    [Fact]
     public void The_guides_house_balances_in_every_case()
     {
         // As scripts/user-docs/scenes.mjs builds it: 12 × 8 m, an inner wall, a door and windows, a floor and a gable roof (ro_saxon), its walls load-bearing.

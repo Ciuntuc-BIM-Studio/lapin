@@ -41,6 +41,14 @@ public class NdpRuleSectionTests
         Assert.Equal("Office practice (client)", (string)one["profiles"]![0]!["label"]!);
         Assert.Equal(0.12, (double)one["profiles"]![0]!["values"]!["crdc"]!, 9);
         Assert.True(JsonNode.DeepEquals(one, s.Check(one)));
+        // A profile's own norm and 6.4.5(3)'s coefficient are part of it: kept as given, and the coefficient within bounds.
+        var spain = s.Check(One(new JsonObject
+        {
+            ["name"] = "spain", ["norm"] = "UNE EN 1992-1-1", ["values"] = new JsonObject { ["punchingVRdMax"] = 0.5 },
+        }))["profiles"]![0]!;
+        Assert.Equal("UNE EN 1992-1-1", (string)spain["norm"]!);
+        Assert.Equal(0.5, (double)spain["values"]!["punchingVRdMax"]!, 9);
+        Assert.Contains("between 0.2 and 0.8", Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "spain", ["values"] = new JsonObject { ["punchingVRdMax"] = 0.9 } }))).Message);
 
         // Through the command: refused with why, the pack unchanged.
         var f = LoadCaseTests.F();
