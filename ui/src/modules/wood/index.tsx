@@ -14,6 +14,7 @@ import { OpeningWoodSection, RoofWoodSection, WallWoodSection } from './Sections
 import { lazyPart } from '../../platform/lazyPart';
 import { createScheduleOf } from '../../shell/fieldSchedule';
 import { pulldownTool } from '../../shell/pulldown';
+import { trussFromLines } from '../structure/memberFrames';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const FrameDialog = lazyPart(() => import('./FrameDialog').then((m) => m.FrameDialog), { title: 'Timber frame' });
@@ -85,7 +86,7 @@ export const woodModule: LapinModule = {
   tabs: [{
     id: 'wood', label: 'Wood', order: 33, include: ['groups'],
     groups: [
-      { label: 'Frame', tools: [frame, roofFraming] },
+      { label: 'Frame', tools: [frame, roofFraming, { ...trussFromLines, id: 'wood.trussFromLines' }] },
       { label: 'Schedule', tools: [scheduleTools] },
     ],
   }],
