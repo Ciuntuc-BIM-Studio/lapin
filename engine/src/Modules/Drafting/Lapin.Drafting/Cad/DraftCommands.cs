@@ -324,6 +324,8 @@ public static class DraftCommands
                 attrs["angle"] = (Json.Number(attrs["angle"]) ?? 0) + turn * 180 / Math.PI;
                 // Its leader's arrow and bends go with it (decision 620).
                 if (Texts.Leader(e) is { Count: > 0 } leader) attrs["leader"] = new JsonArray([.. leader.Select(p => (JsonNode)new JsonArray(point(p).X, point(p).Y))]);
+                // Scaled, its height, box and margin go by the factor too, alone or in a group (in-app report #305, decision 3310).
+                if (op == "scale" && Json.Number(a["factor"]) is { } tk) Texts.Scale(attrs, e, DraftingResources.Book(ctx.Model), tk);
             }
             else if (e.PredefinedType is DrawingKeys.Legend or DrawingKeys.ScaleBar && attrs["at"] is JsonArray kat)
             {
