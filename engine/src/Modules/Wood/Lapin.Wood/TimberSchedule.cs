@@ -2,13 +2,14 @@ using System.Globalization;
 using Lapin.Architecture.Roofs;
 using Lapin.Model;
 using Lapin.Platform;
+using Lapin.Structure;
 
 namespace Lapin.Wood;
 
 /// <summary>
 /// Every piece of timber in the project as a cutting list (docs/plan-wood.md): the timber-frame walls' members and the
-/// roofs' (RoofTimberSchedule), grouped by element, member, section, grade and length (to 10 mm), with the pieces, the total
-/// length and the volume; the totals per section and grade after.
+/// roofs' (RoofTimberSchedule), and the timber member frames' (trusses drawn as lines, decision 3264), grouped by element, member,
+/// section, grade and length (to 10 mm), with the pieces, the total length and the volume; the totals per section and grade after.
 /// </summary>
 public sealed class TimberSchedule : IScheduleSource
 {
@@ -45,6 +46,10 @@ public sealed class TimberSchedule : IScheduleSource
                 var clt = CltSpec.OfRoof(e) != null;
                 return RoofTimberSchedule.MemberParts(q.Model, e).Where(p => !clt || p.Fields["memberRole"].Text == "Wall plate");
             }
+            // A timber member frame's members (decision 3264): its type's, built once for every frame of it.
+            if (e.Class == MemberFrames.Class && MemberFrameCommands.TypeOf(q.Model, e) is { } frame && frame.Str("kind") == "timber")
+                return [.. MemberFrames.BuildOf(frame).Where(b => b.Body != null).Select(b => RoofTimberSchedule.Part(Key(), MemberFrames.RoleLabel(b.Member.Role),
+                    Array.IndexOf(MemberFrames.Roles, b.Member.Role), MemberFrames.Label(b.Member.Section), b.Member.Grade ?? frame.Str("grade") ?? "", b.Length, b.Volume, 3))];
             return [];
         }
     }
@@ -70,6 +75,18 @@ public sealed class TimberSchedule : IScheduleSource
         // A CLT roof's rafters and trusses are its panels now (decision 246): only its wall plates stay timber.
         var clt = q.Model.OfClass(IfcClass.Roof).Where(r => CltSpec.OfRoof(r) != null).Select(r => r.Name).ToHashSet();
         o.AddRange(RoofTimberSchedule.Rows(q.Model).Where(r => !clt.Contains(r.Roof) || r.Role == "Wall plate"));
+        // The timber member frames (decision 3264): by frame name, so a truss repeated along a building adds its pieces.
+        var frames = new List<(string Frame, string Role, int Order, string Section, string Grade, double Length, double Volume)>();
+        foreach (var e in q.Model.OfClass(MemberFrames.Class))
+        {
+            if (MemberFrameCommands.TypeOf(q.Model, e) is not { } type || type.Str("kind") != "timber") continue;
+            foreach (var b in MemberFrames.BuildOf(type).Where(b => b.Body != null))
+                frames.Add((e.Name, MemberFrames.RoleLabel(b.Member.Role), Array.IndexOf(MemberFrames.Roles, b.Member.Role), MemberFrames.Label(b.Member.Section),
+                    b.Member.Grade ?? type.Str("grade") ?? "", Math.Round(b.Length, 2), b.Volume));
+        }
+        o.AddRange(frames.GroupBy(x => (x.Frame, x.Role, x.Order, x.Section, x.Grade, x.Length))
+            .OrderBy(g => g.Key.Frame, NaturalOrder.IgnoreCase).ThenBy(g => g.Key.Order).ThenBy(g => g.Key.Section, NaturalOrder.IgnoreCase).ThenByDescending(g => g.Key.Length)
+            .Select(g => new RoofTimberSchedule.Row(g.Key.Frame, g.Key.Role, g.Key.Section, g.Key.Grade, g.Key.Length, g.Count(), g.Sum(x => x.Volume))));
         return o;
     }
 
