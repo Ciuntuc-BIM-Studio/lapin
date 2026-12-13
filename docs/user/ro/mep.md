@@ -153,6 +153,20 @@ Lapin calculează fiecare circuit electric din model, de fiecare dată când te 
 
 ![Primul traseu al unui circuit selectat: sarcinile, curentul, căderea de tensiune față de limită și datele circuitului](shots/mep-circuit-properties.webp)
 
+### Alimentare cu apă și canalizare: debite, dimensiuni, presiune și pante
+
+Lapin calculează fiecare sistem de apă rece, apă caldă și canalizare din model, de fiecare dată când te uiți, fără să păstreze rezultatul. **Instalații → Calcul instalații sanitare…** ține valorile sistemului; ale Lapin sunt proprii, marcate **orientativ**: normele și coeficienții sunt ale tale.
+
+- **Apă**: alimentarea e sursa sistemului, altfel un nod care dă apa în afară (un boiler în apa caldă), altfel un apometru cu intrarea liberă, altfel un traseu care nu pornește din nimic. **Unitățile de încărcare** (LU) ale unui obiect sanitar sunt ale lui, altfel debitul lui împărțit la 0,1 L/s al unei unități (lavoar 1, spălător sau duș 2, cadă 3, WC 1). Fiecare bucată de traseu duce **debitul de calcul** al obiectelor de după ea, citit din curba ΣLU a sistemului (a Lapin: suma debitelor până la 4 unități, apoi 0,2 √ΣLU: 1:0,1, 4:0,4, 10:0,63, 100:2 L/s…), niciodată peste suma debitelor și nici sub cel mai mare. Un boiler ia din apa rece cât iau obiectele lui de apă caldă.
+- Selectează un traseu de apă: LU, debitul, dimensiunea, **viteza** față de limită (2 m/s rece, 1,5 m/s caldă), gradientul de frecare R (Darcy–Weisbach, Colebrook–White, țeavă de plastic 0,007 mm) și pierderile (frecare plus rezistențe locale: ζ 0,5 la fiecare colț, 1,5 la fiecare ramificație) și cea mai mică dimensiune din lista sistemului care se încadrează în viteză. Un obiect sanitar arată presiunea de care are nevoie la alimentare: pierderile pe drum + ρ g Δz + presiunea lui minimă (100 kPa); cel care cere cel mai mult e obiectul critic (★). Dă sistemului **presiunea disponibilă la alimentare** și se verifică.
+- **Canalizare**: **unitățile de descărcare** (DU, L/s) ale unui obiect sunt ale lui, altfel după dimensiunea scurgerii (40 mm 0,5, 50 mm 0,8, 75 mm 1,5, 110 mm 2,5). O conductă duce Q = K √ΣDU din ce se scurge prin ea (K 0,5), niciodată sub al celui mai mare obiect. **Capacitatea** ei la panta ei, pe jumătate plină, e după Manning (n 0,010); panta se verifică față de minima pentru dimensiunea ei (75 mm 2 %, 110 mm 1 %, mai mari 0,5 %), o conductă mai mică decât o scurgere pe care o preia e semnalată și se propune cea mai mică dimensiune care duce debitul. O **coloană** își arată debitul față de capacitate (tabelul Lapin: 75 mm 1,2, 110 mm 3, 125 mm 4,5, 160 mm 7,5, 200 mm 12 L/s) și dimensiunea aerisirii (cea a coloanei).
+- LU, DU și presiunea minimă proprii ale unui obiect se dau în Proprietățile lui (**Unități ale obiectelor sanitare**).
+- **Extrase → Alimentare cu apă** și **Extrase → Conducte și coloane de canalizare** listează fiecare traseu cu unitățile, debitul, dimensiunea și verificarea; IFC poartă seturi proprii ale Lapin (`Lapin_WaterRun`, `Lapin_WaterFixture`, `Lapin_DrainageRun`, `Lapin_DrainageStack`).
+
+![Un traseu de apă selectat: unitățile de încărcare, debitul, viteza, frecarea și dimensiunea care ar ajunge](shots/mep-plumbing-properties.webp)
+
+![Calcul instalații sanitare…: valorile sistemului de apă, cele ale Lapin marcate orientativ](shots/mep-plumbing-settings.webp)
+
 ## Sisteme
 
 **Sisteme…** arată sistemele proiectului și valorile implicite ale celui curent: dimensiunea, planul și cota fiecărui plan, panta (canalizare), dacă traseele se desenează în pereche (încălzire: tur și retur) și la ce distanță, materialul și izolația. Schimbă o valoare implicită și fiecare nod și traseu fără o valoare proprie urmează.

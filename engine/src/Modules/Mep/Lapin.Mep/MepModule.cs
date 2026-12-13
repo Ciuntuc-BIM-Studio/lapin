@@ -51,6 +51,7 @@ public sealed class MepModule : ILapinModule
         Frames.Register(r);
         // The electrical calculation in the open module (decisions 3254, 3258–3260): loads, currents, voltage drop, the check.
         ElectricalModule.Register(r);
+        PlumbingModule.Register(r);
         DeviceTypes.Register(r);
         // Ports of the user's own on a node or its type, placed anywhere on its body (decisions 2325–2326).
         NodePorts.Register(r);

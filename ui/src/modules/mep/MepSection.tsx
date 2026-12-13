@@ -17,6 +17,7 @@ import { isCarrier } from './carriers/carriers';
 import { DeviceRows } from './devices';
 import { FrameRows } from './frames';
 import { ElectricalRows } from './electrical';
+import { PlumbingRows } from './plumbing';
 
 export function MepSection({ node }: { node: NodeDto }) {
   const version = useSession((s) => s.version);
@@ -56,6 +57,7 @@ export function MepSection({ node }: { node: NodeDto }) {
         {!run && <DeviceRows node={node} />}
         {!run && <FrameRows node={node} />}
         {service === 'electrical' && <ElectricalRows node={node} />}
+        {service !== 'electrical' && <PlumbingRows node={node} />}
         {!run && ports.length > 0 && (
           <>
             <dt>Ports</dt>

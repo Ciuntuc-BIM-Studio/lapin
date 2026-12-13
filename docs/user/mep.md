@@ -153,6 +153,20 @@ Lapin works out each electrical circuit from the model, every time you look, nev
 
 ![A circuit's home run selected: its loads, current, voltage drop against its limit, and the circuit's data](shots/mep-circuit-properties.webp)
 
+### Water supply and drainage: flows, sizes, pressure and slopes
+
+Lapin works out each cold water, hot water and drainage system from the model, every time you look, never stored. **MEP → Plumbing calculation…** holds the system's values; Lapin's are its own, marked **indicative**: the norms and factors are yours.
+
+- **Water**: the supply is the system's source, else a node that gives the water out (a water heater in hot water), else a meter whose way in is free, else a run starting on nothing. A fixture's **loading units** (LU) are its own, else its flow over one unit's 0.1 L/s (a basin 1, a sink or a shower 2, a bath 3, a WC 1). Each piece of a run carries the **design flow** of the fixtures beyond it, read from the system's curve of ΣLU (Lapin's: the sum of their flows up to 4 units, then 0.2 √ΣLU: 1:0.1, 4:0.4, 10:0.63, 100:2 L/s…), never over their summed flows nor under the largest. A water heater draws from the cold what its hot fixtures draw.
+- Select a water run: its LU, flow, size, **velocity** against the limit (2 m/s cold, 1.5 m/s hot), the friction gradient R (Darcy–Weisbach, Colebrook–White, plastic pipe 0.007 mm) and its losses (friction plus fittings: ζ 0.5 each corner, 1.5 each branch), and the smallest size of the system's list within the velocity. A fixture shows the pressure it needs at the supply: the losses on its way + ρ g Δz + its least pressure (100 kPa); the one needing most is the critical fixture (★). Give the system the **pressure available at the supply** and it is checked.
+- **Drainage**: a fixture's **discharge units** (DU, L/s) are its own, else by its waste's size (40 mm 0.5, 50 mm 0.8, 75 mm 1.5, 110 mm 2.5). A drain carries Q = K √ΣDU of what drains through it (K 0.5), never under its largest fixture's. Its **capacity** at its slope, half full, is Manning's (n 0.010); its slope is checked against the least for its size (75 mm 2 %, 110 mm 1 %, larger 0.5 %), a drain smaller than a waste it takes is flagged, and the smallest size that carries the flow is suggested. A **stack** shows its flow against its capacity (Lapin's table: 75 mm 1.2, 110 mm 3, 125 mm 4.5, 160 mm 7.5, 200 mm 12 L/s) and its vent's size (the stack's).
+- A fixture's own LU, DU and least pressure are set in its Properties (**Fixture units**).
+- **Schedules → Water supply** and **Schedules → Drains and stacks** list every run with its units, flow, size and check; IFC carries Lapin's own sets (`Lapin_WaterRun`, `Lapin_WaterFixture`, `Lapin_DrainageRun`, `Lapin_DrainageStack`).
+
+![A water run selected: its loading units, flow, velocity, friction and the size that would do](shots/mep-plumbing-properties.webp)
+
+![Plumbing calculation…: the water system's values, Lapin's marked indicative](shots/mep-plumbing-settings.webp)
+
 ## Systems
 
 **Systems…** lists the systems of the project and the defaults of the current one: the size, the plane and the elevations of each plane, the slope (drainage), whether runs are drawn as a pair (heating: supply and return) and how far apart, the material and the insulation. Change a default and every node and run without a value of its own follows.

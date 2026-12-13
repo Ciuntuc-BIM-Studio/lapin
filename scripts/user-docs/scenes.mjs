@@ -8506,6 +8506,44 @@ export const scenes = [
     },
   },
   {
+    // Water supply and drainage (P2, P3, decisions 3374–3378): a meter, a basin and a sink on the cold water, a WC and the basin
+    // draining into a stack; a water run's flow, velocity and losses, the stack against its capacity, Plumbing calculation….
+    id: 'mep-plumbing',
+    touches: ['mep'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      await t.button('MEP', { exact: true });
+      await t.ui({ keyPlan: false });
+      const cold = await t.cmd('mep.createSystem', { service: 'coldWater' });
+      const meter = await t.cmd('mep.placeNode', { systemId: cold.id, role: 'waterMeter', storeyId: storey, x: 1, y: 1 });
+      const basin = await t.cmd('mep.placeNode', { systemId: cold.id, role: 'basin', storeyId: storey, x: 4.05, y: 0.85 });
+      const trunk = await t.cmd('mep.drawRun', { systemId: cold.id, storeyId: storey, points: [[1.1, 1], [4, 1]], start: { nodeId: meter.id }, end: { nodeId: basin.id } });
+      const sink = await t.cmd('mep.placeNode', { systemId: cold.id, role: 'sink', storeyId: storey, x: 2.55, y: 2.8 });
+      await t.cmd('mep.drawRun', { systemId: cold.id, storeyId: storey, points: [[2.5, 1], [2.5, 3]], start: { runId: trunk.id, at: [2.5, 1] }, end: { nodeId: sink.id } });
+      const drain = await t.cmd('mep.createSystem', { service: 'drainage' });
+      const stack = await t.cmd('mep.placeNode', { systemId: drain.id, role: 'stack', storeyId: storey, x: 6, y: 1, elevation: -0.6 });
+      const wc = await t.cmd('mep.placeNode', { systemId: drain.id, role: 'wc', storeyId: storey, x: 6, y: 3.5 });
+      await t.cmd('mep.drawRun', { systemId: drain.id, storeyId: storey, points: [[6, 3.6], [6, 1]], start: { nodeId: wc.id }, end: { nodeId: stack.id } });
+      await t.ui({ selection: null, selected: [] });
+      await t.fit();
+      await t.wait(800);
+      await select(t, trunk.id);
+      await t.wait(1000);
+      t.expect(await t.page.locator('[data-mep-plumbing=water]').count() === 1, 'a water run shows its flow, velocity and losses');
+      await t.shot('mep-plumbing-properties', { of: 'aside.props', pad: 0, maxHeight: 560 });
+      await select(t, stack.id);
+      await t.wait(1000);
+      t.expect(await t.page.locator('[data-mep-plumbing=stack]').count() === 1, 'a stack shows its flow against its capacity');
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('mep.plumbingSettings');
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-mep-plumbing-settings]').count() === 1, 'Plumbing calculation… opens the system\'s values');
+      await t.shot('mep-plumbing-settings', { of: '[data-dialog=mep-plumbing]', pad: 0 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // Cable trays and trunking (report #147): a perforated tray drawn with the Cable tray tool along the house's corridor
     // under the ceiling, turning into the rooms, a branch off it (a tee), trunking along a wall; cables laid in the tray and
     // its fill in Properties; the trays in 3D.
