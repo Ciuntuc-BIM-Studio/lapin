@@ -18366,6 +18366,12 @@ export const JA: Record<string, string> = {
   "Port to port": "ポートからポートへ",
   "Straight from port to port": "ポートからポートへ直線",
   "Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends": "ポートからポートへ直線：ルートは接続するポート間を1本の線で結び、端で平面まで下りません",
+  "Along its left edge": "左の辺に沿って",
+  "Along its right edge": "右の辺に沿って",
+  "Along its front edge": "前の辺に沿って",
+  "Along its back edge": "後ろの辺に沿って",
+  "Along its bottom edge": "下の辺に沿って",
+  "Along its top edge": "上の辺に沿って",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
