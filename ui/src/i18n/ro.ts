@@ -11616,6 +11616,17 @@ export const RO: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "Regiunea nu e plană: colțurile ei nu stau într-un singur plan.",
   "The closed region becomes a new solid": "Regiunea închisă devine un solid nou",
   "Pick a face, or click inside a closed outline drawn on the level.": "Alege o față sau dă clic într-un contur închis desenat pe nivel.",
+  "Select faces and edges": "Selectează fețe și muchii",
+  "Boundaries": "Contururi",
+  "Let go": "Renunță la alegere",
+  "Let go (Esc)": "Renunță la alegere (Esc)",
+  "Pick the face under the cursor instead of the object": "Alege fața de sub cursor în locul obiectului",
+  "Pick the edge under the cursor instead of the object": "Alege muchia de sub cursor în locul obiectului",
+  "Pick a closed region of the outlines drawn on the level": "Alege o regiune închisă a contururilor desenate pe nivel",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Ține Ctrl (⌘ pe Mac) peste model ca să alegi fața sau muchia, cu modurile oprite",
+  "Ctrl picks faces and edges": "Ctrl alege fețe și muchii",
+  "Close: every mode off": "Închide: toate modurile oprite",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Fețe, muchii și contururi: pornește un mod în bara de deasupra vederii 3D, apoi dă clic pe ce se luminează.",
 };
 
 /** Phrases with a number or a name in them. */

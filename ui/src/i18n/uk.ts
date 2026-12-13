@@ -17817,6 +17817,17 @@ export const UK: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "Область не пласка: її кути не лежать в одній площині.",
   "The closed region becomes a new solid": "Замкнена область стає новим тілом",
   "Pick a face, or click inside a closed outline drawn on the level.": "Виберіть грань або клацніть усередині замкненого контуру, накресленого на рівні.",
+  "Select faces and edges": "Вибір граней і ребер",
+  "Boundaries": "Контури",
+  "Let go": "Відпустити",
+  "Let go (Esc)": "Відпустити (Esc)",
+  "Pick the face under the cursor instead of the object": "Вибирати грань під курсором замість об’єкта",
+  "Pick the edge under the cursor instead of the object": "Вибирати ребро під курсором замість об’єкта",
+  "Pick a closed region of the outlines drawn on the level": "Вибирати замкнену область контурів, накреслених на рівні",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Утримуйте Ctrl (⌘ на Mac) над моделлю, щоб вибрати її грань або ребро, коли режими вимкнені",
+  "Ctrl picks faces and edges": "Ctrl вибирає грані й ребра",
+  "Close: every mode off": "Закрити: усі режими вимкнені",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Грані, ребра й контури: увімкніть режим на панелі над 3D-видом, потім клацніть те, що підсвітиться.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -17782,6 +17782,17 @@ export const EL: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "Η περιοχή δεν είναι επίπεδη: οι γωνίες της δεν βρίσκονται σε ένα επίπεδο.",
   "The closed region becomes a new solid": "Η κλειστή περιοχή γίνεται νέο στερεό",
   "Pick a face, or click inside a closed outline drawn on the level.": "Επιλέξτε μια όψη ή κάντε κλικ μέσα σε ένα κλειστό περίγραμμα σχεδιασμένο στη στάθμη.",
+  "Select faces and edges": "Επιλογή όψεων και ακμών",
+  "Boundaries": "Όρια",
+  "Let go": "Αποδέσμευση",
+  "Let go (Esc)": "Αποδέσμευση (Esc)",
+  "Pick the face under the cursor instead of the object": "Επιλογή της όψης κάτω από τον δείκτη αντί για το αντικείμενο",
+  "Pick the edge under the cursor instead of the object": "Επιλογή της ακμής κάτω από τον δείκτη αντί για το αντικείμενο",
+  "Pick a closed region of the outlines drawn on the level": "Επιλογή κλειστής περιοχής των περιγραμμάτων της στάθμης",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Κρατήστε το Ctrl (⌘ σε Mac) πάνω από το μοντέλο για να επιλέξετε όψη ή ακμή, με τις λειτουργίες κλειστές",
+  "Ctrl picks faces and edges": "Το Ctrl επιλέγει όψεις και ακμές",
+  "Close: every mode off": "Κλείσιμο: όλες οι λειτουργίες κλειστές",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Όψεις, ακμές και όρια: ενεργοποιήστε μια λειτουργία στη γραμμή πάνω από την προβολή 3D και κάντε κλικ σε ό,τι φωτίζεται.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

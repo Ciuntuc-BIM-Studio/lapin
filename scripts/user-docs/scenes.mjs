@@ -19537,6 +19537,23 @@ export const scenes = [
       const slab = (await nodes()).filter((n) => n.props.standalone === true).find((n) => Array.isArray(n.props.outline) && n.props.outline.every((q) => q[0] >= 6 - 1e-6));
       t.expect(!!slab, 'the region right of the line is a new solid, the line splitting the rectangle');
       await t.keys('Escape');
+
+      // The selection filter (decision 3222): Faces on, the block's top lit and picked, its chip offering Push/Pull and DME.
+      await t.tool('studio.selectFilter');
+      await t.wait(400);
+      t.expect(await page.locator('[data-subpick=filter]').count() === 1, 'Select faces and edges opens the filter\'s bar');
+      await page.locator('[data-subpick=filter] [data-mode=faces]').click();
+      await t.ui({ selection: null, selected: [] });
+      await look({ x: 1.5, y: 1, z: 1 }, Math.PI / 4, -0.55);
+      const [fx, fy] = await middle();
+      await page.mouse.move(fx - 30, fy - 20); await page.mouse.move(fx, fy, { steps: 6 });
+      await t.wait(900);
+      await page.mouse.click(fx, fy);
+      await t.wait(600);
+      t.expect(await page.locator('[data-subpick=picked]').count() === 1, 'a click with Faces on picks the face, its chip shown');
+      await t.shot('direct-select-faces', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Escape');
+      await page.locator('[data-subpick=close]').click();
     },
   },
   {

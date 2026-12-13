@@ -11716,6 +11716,17 @@ export const LO: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "ພື້ນທີ່ບໍ່ຮາບພຽງ: ມຸມຂອງມັນບໍ່ຢູ່ໃນລະນາບດຽວ.",
   "The closed region becomes a new solid": "ພື້ນທີ່ປິດກາຍເປັນທ່ອນແຂງໃໝ່",
   "Pick a face, or click inside a closed outline drawn on the level.": "ເລືອກໜ້າ, ຫຼື ຄລິກພາຍໃນເສັ້ນຂອບປິດທີ່ແຕ້ມໄວ້ເທິງຊັ້ນ.",
+  "Select faces and edges": "ເລືອກໜ້າ ແລະ ຂອບ",
+  "Boundaries": "ຂອບເຂດ",
+  "Let go": "ປ່ອຍ",
+  "Let go (Esc)": "ປ່ອຍ (Esc)",
+  "Pick the face under the cursor instead of the object": "ເລືອກໜ້າທີ່ຢູ່ກ້ອງເຄີເຊີແທນວັດຖຸ",
+  "Pick the edge under the cursor instead of the object": "ເລືອກຂອບທີ່ຢູ່ກ້ອງເຄີເຊີແທນວັດຖຸ",
+  "Pick a closed region of the outlines drawn on the level": "ເລືອກພື້ນທີ່ປິດຂອງເສັ້ນຂອບທີ່ແຕ້ມເທິງຊັ້ນ",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "ກົດ Ctrl (⌘ ໃນ Mac) ຄ້າງໄວ້ເທິງແບບຈຳລອງເພື່ອເລືອກໜ້າ ຫຼື ຂອບ, ໂໝດປິດຢູ່",
+  "Ctrl picks faces and edges": "Ctrl ເລືອກໜ້າ ແລະ ຂອບ",
+  "Close: every mode off": "ປິດ: ທຸກໂໝດປິດ",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "ໜ້າ, ຂອບ ແລະ ຂອບເຂດ: ເປີດໂໝດໃນແຖບເທິງມຸມມອງ 3D, ແລ້ວຄລິກສິ່ງທີ່ສະຫວ່າງຂຶ້ນ.",
 };
 
 /** Phrases with a number or a name in them. */

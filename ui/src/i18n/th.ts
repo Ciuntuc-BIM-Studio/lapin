@@ -17839,6 +17839,17 @@ export const TH: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "พื้นที่ไม่เรียบ: มุมของมันไม่อยู่บนระนาบเดียว.",
   "The closed region becomes a new solid": "พื้นที่ปิดกลายเป็นทรงตันใหม่",
   "Pick a face, or click inside a closed outline drawn on the level.": "เลือกหน้า หรือคลิกภายในเส้นขอบปิดที่วาดบนระดับ.",
+  "Select faces and edges": "เลือกหน้าและขอบ",
+  "Boundaries": "ขอบเขต",
+  "Let go": "ปล่อย",
+  "Let go (Esc)": "ปล่อย (Esc)",
+  "Pick the face under the cursor instead of the object": "เลือกหน้าใต้เคอร์เซอร์แทนวัตถุ",
+  "Pick the edge under the cursor instead of the object": "เลือกขอบใต้เคอร์เซอร์แทนวัตถุ",
+  "Pick a closed region of the outlines drawn on the level": "เลือกพื้นที่ปิดของเส้นขอบที่วาดบนระดับ",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "กด Ctrl (⌘ บน Mac) ค้างไว้เหนือโมเดลเพื่อเลือกหน้าหรือขอบ เมื่อปิดโหมดอยู่",
+  "Ctrl picks faces and edges": "Ctrl เลือกหน้าและขอบ",
+  "Close: every mode off": "ปิด: ปิดทุกโหมด",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "หน้า ขอบ และขอบเขต: เปิดโหมดในแถบเหนือมุมมอง 3D แล้วคลิกสิ่งที่สว่างขึ้น.",
 };
 
 /** Phrases with a number or a name in them. */

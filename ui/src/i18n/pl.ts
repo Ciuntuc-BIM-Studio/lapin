@@ -11662,6 +11662,17 @@ export const PL: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "Obszar nie jest płaski: jego narożniki nie leżą w jednej płaszczyźnie.",
   "The closed region becomes a new solid": "Zamknięty obszar staje się nową bryłą",
   "Pick a face, or click inside a closed outline drawn on the level.": "Wybierz powierzchnię albo kliknij wewnątrz zamkniętego konturu narysowanego na poziomie.",
+  "Select faces and edges": "Zaznacz powierzchnie i krawędzie",
+  "Boundaries": "Obwiednie",
+  "Let go": "Puść",
+  "Let go (Esc)": "Puść (Esc)",
+  "Pick the face under the cursor instead of the object": "Wybierz powierzchnię pod kursorem zamiast obiektu",
+  "Pick the edge under the cursor instead of the object": "Wybierz krawędź pod kursorem zamiast obiektu",
+  "Pick a closed region of the outlines drawn on the level": "Wybierz zamknięty obszar konturów narysowanych na poziomie",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Przytrzymaj Ctrl (⌘ na Macu) nad modelem, aby wybrać jego powierzchnię lub krawędź, przy wyłączonych trybach",
+  "Ctrl picks faces and edges": "Ctrl wybiera powierzchnie i krawędzie",
+  "Close: every mode off": "Zamknij: wszystkie tryby wyłączone",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Powierzchnie, krawędzie i obwiednie: włącz tryb na pasku nad widokiem 3D, potem kliknij to, co się podświetli.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

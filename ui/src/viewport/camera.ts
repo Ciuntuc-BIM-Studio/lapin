@@ -49,6 +49,12 @@ export interface CameraApi {
   boxOf?(ids: string[]): { min: Vec3; max: Vec3 } | null;
   /** Where a model point is on the screen (client px), as drawn now; null behind the camera (the guide's scenes aim by it). */
   screenOf?(p: Vec3): { x: number; y: number } | null;
+  /**
+   * What a click at a point of the screen (client px) would meet, as the view picks (what is shown, cut and hidden taken
+   * into account): the element, the point hit and the triangle's normal, or null over empty space; and the click's ray
+   * (the selection filter's faces, edges and boundaries, decision 3222).
+   */
+  probe?(x: number, y: number): { hit: { nodeId: string; point: number[]; normal?: number[] } | null; ray: { origin: number[]; dir: number[] } };
 }
 
 export const useCamera = create<CameraState & { api: CameraApi | null }>(() => ({

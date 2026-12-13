@@ -11657,6 +11657,17 @@ export const DA: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "Området er ikke plant: dets hjørner ligger ikke i ét plan.",
   "The closed region becomes a new solid": "Det lukkede område bliver et nyt legeme",
   "Pick a face, or click inside a closed outline drawn on the level.": "Vælg en flade, eller klik inden i en lukket kontur tegnet på niveauet.",
+  "Select faces and edges": "Vælg flader og kanter",
+  "Boundaries": "Afgrænsninger",
+  "Let go": "Slip",
+  "Let go (Esc)": "Slip (Esc)",
+  "Pick the face under the cursor instead of the object": "Vælg fladen under markøren i stedet for objektet",
+  "Pick the edge under the cursor instead of the object": "Vælg kanten under markøren i stedet for objektet",
+  "Pick a closed region of the outlines drawn on the level": "Vælg et lukket område af konturerne tegnet på niveauet",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Hold Ctrl (⌘ på Mac) over modellen for at vælge dens flade eller kant, med tilstandene slået fra",
+  "Ctrl picks faces and edges": "Ctrl vælger flader og kanter",
+  "Close: every mode off": "Luk: alle tilstande fra",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Flader, kanter og afgrænsninger: slå en tilstand til i bjælken over 3D-visningen, og klik så på det, der lyser op.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

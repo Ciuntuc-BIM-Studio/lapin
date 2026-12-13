@@ -17817,6 +17817,17 @@ export const RU: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "Область не плоская: её углы не лежат в одной плоскости.",
   "The closed region becomes a new solid": "Замкнутая область становится новым телом",
   "Pick a face, or click inside a closed outline drawn on the level.": "Выберите грань или щёлкните внутри замкнутого контура, начерченного на уровне.",
+  "Select faces and edges": "Выбор граней и рёбер",
+  "Boundaries": "Контуры",
+  "Let go": "Отпустить",
+  "Let go (Esc)": "Отпустить (Esc)",
+  "Pick the face under the cursor instead of the object": "Выбирать грань под курсором вместо объекта",
+  "Pick the edge under the cursor instead of the object": "Выбирать ребро под курсором вместо объекта",
+  "Pick a closed region of the outlines drawn on the level": "Выбирать замкнутую область контуров, начерченных на уровне",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Удерживайте Ctrl (⌘ на Mac) над моделью, чтобы выбрать её грань или ребро, при выключенных режимах",
+  "Ctrl picks faces and edges": "Ctrl выбирает грани и рёбра",
+  "Close: every mode off": "Закрыть: все режимы выключены",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Грани, рёбра и контуры: включите режим на панели над 3D-видом, затем щёлкните то, что подсветится.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

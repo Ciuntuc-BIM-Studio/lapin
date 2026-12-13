@@ -17807,6 +17807,17 @@ export const LT: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "Sritis nėra plokščia: jos kampai nėra vienoje plokštumoje.",
   "The closed region becomes a new solid": "Uždara sritis tampa nauju kūnu",
   "Pick a face, or click inside a closed outline drawn on the level.": "Pasirinkite paviršių arba spustelėkite uždaro kontūro, nubrėžto lygyje, viduje.",
+  "Select faces and edges": "Pasirinkti paviršius ir briaunas",
+  "Boundaries": "Ribos",
+  "Let go": "Paleisti",
+  "Let go (Esc)": "Paleisti (Esc)",
+  "Pick the face under the cursor instead of the object": "Rinktis paviršių po žymekliu vietoj objekto",
+  "Pick the edge under the cursor instead of the object": "Rinktis briauną po žymekliu vietoj objekto",
+  "Pick a closed region of the outlines drawn on the level": "Rinktis uždarą lygyje nubrėžtų kontūrų sritį",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Laikykite Ctrl (⌘ „Mac“) virš modelio, kad pasirinktumėte jo paviršių ar briauną, kai režimai išjungti",
+  "Ctrl picks faces and edges": "Ctrl renkasi paviršius ir briaunas",
+  "Close: every mode off": "Uždaryti: visi režimai išjungti",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Paviršiai, briaunos ir ribos: įjunkite režimą juostoje virš 3D vaizdo, tada spustelėkite tai, kas paryškėja.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

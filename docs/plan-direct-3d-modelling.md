@@ -42,19 +42,20 @@ In-app idea #297 (Arcwright, 12.12.2026, lapin-pro 0.1.3053): a direct modelling
 - **3D:** Push/Pull and DME take the click's ray (`gesture.ray`); where no flat face of a body is under the cursor (empty space, or a drafted line), the region of the storey's plan drafts under the cursor is the one extruded, into a new solid (`studio.extrudeNew`'s region form): on a region nothing is modified, so Push/Pull and DME both make a new solid there.
 - Tests: `DirectRegionTests` (a rectangle is a region of 8 m²; a line through it splits it in two, 2 and 6 m², also asked by a ray; a loop inside is its hole and a region of its own; three separate lines meeting end to end close a triangle, and a far frame and a big frame round everything do not change it, the frame's region holding both as holes; a region extruded as a slab of 1.8 m³ on its storey, a region off one plane refused).
 
-### Stage 2: faces, edges and boundaries as a selection (decision 3222; proposed)
+### Stage 2: faces, edges and boundaries as a selection (decision 3222; done)
 
-- A **selection filter** in the 3D view (the view's toolbar): **Faces**, **Edges**, **Boundaries**, each on or off independently (kept on this computer), objects always selectable. With one on, the hover lights what it can take under the cursor (a face's outline, an edge as a thick line, a region of drafts on the level), nearest first: an edge within a few pixels, else the face, else a boundary; a click selects it instead of the object.
+- A **selection filter** in the 3D view, a bar over it opened by Studio → Modify → **Select faces and edges** (shown only while open, so the view is as it was until then; its × turns every mode off): **Faces**, **Edges**, **Boundaries**, each on or off independently (kept on this computer), objects always selectable. With one on, the hover lights what it can take under the cursor (a face's outline, an edge as a thick line, a region of drafts on the level), nearest first: an edge within a few pixels, else the face, else a boundary; a click selects it instead of the object.
 - **Ctrl while hovering**: with **Ctrl picks faces and edges** ticked in the filter (off by default, because Ctrl/⌘-click already adds to and takes from the selection in Lapin's navigation style, and that stays as it is unless the user chooses), Ctrl held lights the face or edge under the cursor and a Ctrl-click selects it; let go, and hovering is the object again.
 - **What a selected face, edge or boundary is for:** a chip over the view names it (*Top face of Slab 1*, *Edge of Extrude 2*, *Region, 6 m²*) with what can be done: on a face or a boundary **Push/Pull** and **Extrude new solid (DME)** (the drag starts at once, no pick), on an edge of a Studio solid **Fillet** and **Chamfer**. Esc lets it go.
-- **Engine:** `studio.edgeAt {id, point, normal, reach}` (the edge nearest the point within reach, `BrepPick.EdgeAt` extended with a reach the view gives from its pixel size): `{a, b}` in the model.
-- Tests: the filter's choice (independent modes, Ctrl only when ticked), the hover's order (edge over face over boundary), the chip's actions; `EdgeAtTests` (a cube's top edge found within reach, none beyond it).
+- **Engine:** `studio.subAt {id, point, normal, reach, edges, faces}`: the edge of the face picked nearest the point when within reach (the view gives the reach from 8 px at the point), `{kind: edge, a, b, normal, length}`; else the face or its region, `{kind: face, outline, side, …}`. The view's own pick is lent to overlays as `CameraApi.probe` (what is shown, cut and hidden taken into account, merged batches too). Not yet: a face's card in the properties panel, several faces at once.
+- Tests: `subPick.test.ts` (the filter read back, independent modes, Ctrl only when chosen, closing, the reach, the chip's words), `DirectSubPickTests` (a cube's top edge within reach, the face beyond it or with edges off, nothing with faces off, a wider reach).
 
-### Stage 4: 2D fills and hatches in 3D (decision 3223; proposed)
+### Stage 4: 2D fills and hatches in 3D (decision 3223; described, not built)
 
 - A closed draft with a solid fill or a hatch (a filled region in plan) is drawn in 3D as a flat face on its view's plane in the fill's colour (or the hatch's line colour, lighter), a hair above the plane, beside its outline; a hatch's pattern lines are not drawn in 3D at first (each hatch would add thousands of segments: the face's colour carries it; the lines on demand later, merged).
 - **Cost on large models.** The fill is a few triangles per draft, merged with the drafts' lines (`mergeable` like the lines, one batch per storey), not instanced (each outline is its own); View → Drafts in 3D hides them with the lines; `pnpm perf:guard` must pass.
 - Tests: `Drafts.Geometry3d` gives a closed filled draft a face of its area on the view's plane, an open one none, a hatch its colour; a vitest for the merge.
+- **Why it waits.** `ElementGeometry` carries bodies (`Parts`, solids) and lines, not a flat face without a body. A 1 mm plate per filled draft would be the quick way, and the wrong one: each would be a body to pick, to cut in sections and to write to IFC, and an imported plan with thousands of hatches would add thousands of meshes to the 3D view. The sound way is a face kind of its own (`ElementGeometry.Faces`, triangles in the model) through the mesh pipeline, merged per storey with the drafts' lines and measured with `pnpm perf:guard`: a piece of the platform's geometry contract, left for a round of its own.
 
 ## Order
 
@@ -64,4 +65,5 @@ In-app idea #297 (Arcwright, 12.12.2026, lapin-pro 0.1.3053): a direct modelling
 
 - Stage 1: done (13.12.2026, decision 3220).
 - Stage 3: done (13.12.2026, decision 3221).
-- Stages 2, 4: proposed.
+- Stage 2: done (13.12.2026, decision 3222).
+- Stage 4: described, not built (decision 3223).

@@ -17839,6 +17839,17 @@ export const SV: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "Området är inte plant: dess hörn ligger inte i ett plan.",
   "The closed region becomes a new solid": "Det slutna området blir en ny solid",
   "Pick a face, or click inside a closed outline drawn on the level.": "Välj en yta, eller klicka inuti en sluten kontur ritad på nivån.",
+  "Select faces and edges": "Välj ytor och kanter",
+  "Boundaries": "Gränser",
+  "Let go": "Släpp",
+  "Let go (Esc)": "Släpp (Esc)",
+  "Pick the face under the cursor instead of the object": "Välj ytan under markören i stället för objektet",
+  "Pick the edge under the cursor instead of the object": "Välj kanten under markören i stället för objektet",
+  "Pick a closed region of the outlines drawn on the level": "Välj ett slutet område av konturerna ritade på nivån",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Håll Ctrl (⌘ på Mac) över modellen för att välja dess yta eller kant, med lägena av",
+  "Ctrl picks faces and edges": "Ctrl väljer ytor och kanter",
+  "Close: every mode off": "Stäng: alla lägen av",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Ytor, kanter och gränser: slå på ett läge i fältet över 3D-vyn och klicka sedan på det som lyses upp.",
 };
 
 /** Phrases with a number or a name in them. */

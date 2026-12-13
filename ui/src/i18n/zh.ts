@@ -11655,6 +11655,17 @@ export const ZH: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "区域不平：其角点不在同一平面上。",
   "The closed region becomes a new solid": "闭合区域成为新实体",
   "Pick a face, or click inside a closed outline drawn on the level.": "选择一个面，或在标高上绘制的闭合轮廓内点击。",
+  "Select faces and edges": "选择面和边",
+  "Boundaries": "边界",
+  "Let go": "放开",
+  "Let go (Esc)": "放开（Esc）",
+  "Pick the face under the cursor instead of the object": "选取光标下的面而不是对象",
+  "Pick the edge under the cursor instead of the object": "选取光标下的边而不是对象",
+  "Pick a closed region of the outlines drawn on the level": "选取标高上所绘轮廓的闭合区域",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "在模型上按住 Ctrl（Mac 上为 ⌘）以选取其面或边（模式关闭时）",
+  "Ctrl picks faces and edges": "Ctrl 选取面和边",
+  "Close: every mode off": "关闭：所有模式关闭",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "面、边和边界：在三维视图上方的栏中打开一种模式，然后点击高亮的部分。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

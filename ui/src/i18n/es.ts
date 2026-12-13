@@ -11662,6 +11662,17 @@ export const ES: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "La región no es plana: sus esquinas no están en un plano.",
   "The closed region becomes a new solid": "La región cerrada se convierte en un sólido nuevo",
   "Pick a face, or click inside a closed outline drawn on the level.": "Elige una cara o haz clic dentro de un contorno cerrado dibujado en el nivel.",
+  "Select faces and edges": "Seleccionar caras y aristas",
+  "Boundaries": "Contornos",
+  "Let go": "Soltar",
+  "Let go (Esc)": "Soltar (Esc)",
+  "Pick the face under the cursor instead of the object": "Elegir la cara bajo el cursor en lugar del objeto",
+  "Pick the edge under the cursor instead of the object": "Elegir la arista bajo el cursor en lugar del objeto",
+  "Pick a closed region of the outlines drawn on the level": "Elegir una región cerrada de los contornos dibujados en el nivel",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Mantén Ctrl (⌘ en Mac) sobre el modelo para elegir su cara o arista, con los modos apagados",
+  "Ctrl picks faces and edges": "Ctrl elige caras y aristas",
+  "Close: every mode off": "Cerrar: todos los modos apagados",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Caras, aristas y contornos: activa un modo en la barra sobre la vista 3D y haz clic en lo que se ilumina.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -1604,6 +1604,7 @@
     {"name":"studio.regionAt","module":"studio","args":[{"name":"viewId","type":"str"},{"name":"point"},{"name":"ray","type":"dict"}]},
     {"name":"studio.sketchStatus","module":"studio","args":[{"name":"viewId","type":"str"}]},
     {"name":"studio.stairSketchCheck","module":"studio","args":[{"name":"viewId","type":"str"},{"name":"flip"}]},
+    {"name":"studio.subAt","module":"studio","args":[{"name":"edges"},{"name":"faces"},{"name":"reach","type":"float"},{"name":"id","type":"str"},{"name":"point"},{"name":"normal"}]},
     {"name":"studio.subdCage","module":"studio","args":[{"name":"id","type":"str"},{"name":"body","type":"str"}]},
     {"name":"studio.sweepPath","module":"studio","args":[{"name":"id","type":"str"}]},
     {"name":"sun.at","module":"core","args":[{"name":"date","type":"str"},{"name":"time","type":"float"},{"name":"utcOffset","type":"float"},{"name":"summerTime","type":"bool"}]},

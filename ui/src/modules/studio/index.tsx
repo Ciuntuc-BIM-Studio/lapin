@@ -12,7 +12,7 @@ import { pulldownTool } from '../../shell/pulldown';
 import { confirmAction } from '../../shell/prompts';
 import {
   Boxes, PackagePlus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
-  ClipboardList, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
+  ClipboardList, MousePointer2, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
 } from 'lucide-react';
 import type { Grip, LapinModule, PlaceEntry, RefLine, ToolDef, ToolInput } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
@@ -35,8 +35,9 @@ import { PartFlex3D, PartParamsPanel, PublishedParamsSection } from './PartParam
 import { PartsEditorBar } from './PartsEditorBar';
 import { addStep, editedPlacedPart, stepRequest } from './partStepCalls';
 import { panelTools } from './panelTools';
-import { pushPullFeature } from './partsEditorModel';
-import { extrudeFaceArgs, extrudeRegionArgs, phaseChoices, rememberPhase, rememberedPhase, type PhaseRow, type RegionDto } from './directModel';
+import { faceDrag, faceOrRegion, regionDrag } from './directTools';
+import { SubPick3D } from './SubPick3D';
+import { setFilter } from '../../viewport/subPick';
 import { registerPartsCatalog } from './parts/PartsCatalog';
 import { PartSketch3D } from './PartSketchEdit';
 import { ConstraintOverlay } from './ConstraintOverlay';
@@ -61,7 +62,7 @@ import { XYZ, beginAxisDrag, middleOf } from '../../viewport/axisDrag';
 import { beginFaceSketch, frameOf, roundOnFace, snapPoints, type FaceShape } from '../../viewport/faceSketch';
 import { startDirect, type DirectTool } from '../../viewport/sketch/direct';
 import { finishSketch, lookAtPlane, setWorkPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
-import { frameOfView, workPlaneView } from '../../viewport/workPlane';
+import { frameOfView } from '../../viewport/workPlane';
 import { cancel as cancelCommand } from '../../viewport/cad/session';
 import { toggleSketchupKeys, useDisplay } from '../../app/display';
 import './familyLibrary';
@@ -385,13 +386,6 @@ async function flatFace(p: { id: string; point: number[]; normal: number[] }): P
   return { normal: v3(face.normal), outline: face.outline.map(v3) };
 }
 
-const PUSHED: Record<string, string> = {
-  depth: 'The extrusion is deeper or shallower: its depth changed.',
-  sketch: 'The side moved: the sketch\'s edge under it went with it.',
-  step: 'Done as a step of the solid: it is in its Studio steps, and redone when the sketch changes.',
-  solid: 'A solid stands on the face, in its material: edit its distance in its properties.',
-  cut: 'The face is pushed in: a cut the element is less, kept live.',
-};
 
 /**
  * Push/pull: the face picked is taken by the mouse along its normal, shown as it will come out (green where
@@ -404,84 +398,10 @@ const pushPull: ToolDef = {
   complete: async (input) => {
     const target = await faceOrRegion(input);
     if (!target) return;
-    if (target.kind === 'region') { regionDrag('Push/Pull', target.region, null); return; }
-    const { pick: p, face } = target;
-    beginAxisDrag({
-      title: 'Push/Pull', at: middleOf(face.outline), axes: [{ dir: face.normal }], preview: { kind: 'prism', outline: face.outline },
-      hint: 'Out adds, in takes away',
-      // Ctrl + Push/Pull (in-app idea #297, decision 3220): a new solid of the face, the original left as it was.
-      alternate: NEW_SOLID,
-      commit: async (d, _axis, _option, asNew) => {
-        if (asNew) { await extrudeNew(extrudeFaceArgs(p, d)); return; }
-        // In the Parts editor the push is a step of the part, in every object of it.
-        if (editedPlacedPart() === p.id) {
-          if (Math.abs(d) < 1e-6) return;
-          if (await addStep({ feature: pushPullFeature(p, face.outline[0], d) })) notify('Done as a step of the part: every object of it has it.');
-          return;
-        }
-        const r = await execute('studio.pushPull', { ...p, distance: d }) as { how?: string } | null;
-        if (r) notify(PUSHED[r.how ?? ''] ?? 'Pushed or pulled.');
-      },
-    });
+    if (target.kind === 'region') await regionDrag('pushPull', target.region);
+    else await faceDrag('pushPull', target.pick, target.face);
   },
 };
-
-/** Push/Pull's other way, with Ctrl held (decision 3220). */
-const NEW_SOLID = { label: 'New solid', hint: 'A new solid of the face: the original stays as it is (Ctrl)' };
-
-/** A new solid of a face or a region (studio.extrudeNew), selected once made. */
-async function extrudeNew(args: Record<string, unknown>): Promise<void> {
-  const r = await execute('studio.extrudeNew', args) as { id?: string } | null;
-  if (!r?.id) return;
-  useUi.setState({ selected: [r.id], selection: r.id });
-  notify('A new solid of its own: the original is unchanged. Its distance, class and phase are in its properties.');
-}
-
-/** The project's phases, when the edition has them (for the phase a new solid is created in), else none. */
-async function projectPhases(): Promise<PhaseRow[] | null> {
-  if (!hasModule('phases')) return null;
-  const s = await query<{ phases?: PhaseRow[] }>('phases.settings').catch(() => null);
-  return s?.phases?.length ? s.phases : null;
-}
-
-/**
- * What a direct modelling click took: a body's flat face (a pick on an element, not a drafted line), else the closed
- * region of the outlines drafted on the work plane (the storey's plan, or the sketch's plane) where the click's ray meets
- * it (studio.regionAt, decision 3221); null with a word why.
- */
-async function faceOrRegion(input: ToolInput): Promise<{ kind: 'face'; pick: { id: string; point: number[]; normal: number[] }; face: { normal: Vec3; outline: Vec3[] } } | { kind: 'region'; region: RegionDto } | null> {
-  const { entity, face } = input;
-  if (entity && face?.normal && entity.type !== 'IfcAnnotation') {
-    const pick = { id: entity.id, point: face.point, normal: face.normal };
-    const flat = await query<{ normal: number[]; outline: number[][] }>('studio.faceAt', pick).catch(() => null);
-    if (flat && flat.outline.length >= 3) return { kind: 'face', pick, face: { normal: v3(flat.normal), outline: flat.outline.map(v3) } };
-  }
-  if (input.ray) {
-    const ui = useUi.getState();
-    const view = workPlaneView({ selection: null, planViewId: ui.planViewId, storeyId: ui.storeyId ?? activeStorey()?.id ?? null, sketch: useWorkPlane.getState().plane?.planeId }, useSession.getState().nodes);
-    const region = view ? await query<RegionDto | null>('studio.regionAt', { viewId: view.id, ray: input.ray }).catch(() => null) : null;
-    if (region && region.outline.length >= 3) return { kind: 'region', region };
-  }
-  notify(entity && entity.type !== 'IfcAnnotation' ? 'There is no flat face there.' : 'Pick a face, or click inside a closed outline drawn on the level.');
-  return null;
-}
-
-/**
- * A closed region of 2D outlines taken by the mouse along its plane's normal into a new solid (decision 3221): on a region
- * nothing is modified, so Push/Pull and DME both make a solid of their own there; DME's chip offers the phase.
- */
-function regionDrag(title: string, region: RegionDto, phases: PhaseRow[] | null): void {
-  const outline = region.outline.map(v3);
-  beginAxisDrag({
-    title, at: middleOf(outline), axes: [{ dir: v3(region.normal) }], preview: { kind: 'prism', outline },
-    hint: 'The closed region becomes a new solid', newSolid: true,
-    ...(phases ? { options: { label: 'Phase', values: phaseChoices(phases), value: rememberedPhase(phases) } } : {}),
-    commit: async (d, _axis, phase) => {
-      if (phases) rememberPhase(phase);
-      await extrudeNew(extrudeRegionArgs(region, d, phase || undefined));
-    },
-  });
-}
 
 /**
  * DME, Direct Modeling Extrude (BricsCAD's; in-app idea #297, decision 3220): the face picked (or the region of it round
@@ -495,18 +415,18 @@ const dme: ToolDef = {
   complete: async (input) => {
     const target = await faceOrRegion(input);
     if (!target) return;
-    const phases = await projectPhases();
-    if (target.kind === 'region') { regionDrag('Extrude new solid', target.region, phases); return; }
-    const { pick: p, face } = target;
-    beginAxisDrag({
-      title: 'Extrude new solid', at: middleOf(face.outline), axes: [{ dir: face.normal }], preview: { kind: 'prism', outline: face.outline },
-      hint: 'A new solid of its own: the original stays as it is', newSolid: true,
-      ...(phases ? { options: { label: 'Phase', values: phaseChoices(phases), value: rememberedPhase(phases) } } : {}),
-      commit: async (d, _axis, phase) => {
-        rememberPhase(phase);
-        await extrudeNew(extrudeFaceArgs(p, d, phase || undefined));
-      },
-    });
+    if (target.kind === 'region') await regionDrag('dme', target.region);
+    else await faceDrag('dme', target.pick, target.face);
+  },
+};
+
+/** The 3D view's selection filter (decision 3222): its bar opened over the view, to pick faces, edges and boundaries. */
+const selectFilter: ToolDef = {
+  id: 'studio.selectFilter', label: 'Select faces and edges', icon: MousePointer2,
+  run: () => {
+    useUi.setState({ view: '3d', tool: null });
+    setFilter({ open: true });
+    notify('Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.');
   },
 };
 
@@ -1007,7 +927,7 @@ const studio: LapinModule = {
       {
         label: 'Modify',
         tools: [pushPull, dme, pulldownTool('studio.more.round', 'Fillet', roundTool('fillet').icon, [roundTool('fillet'), roundTool('chamfer')]), shell],
-        small: [upTo, pulldownTool('studio.more.splitSlice', splitTool('split').label, splitTool('split').icon, [splitTool('split'), splitTool('slice')]), makeSolid,
+        small: [upTo, selectFilter, pulldownTool('studio.more.splitSlice', splitTool('split').label, splitTool('split').icon, [splitTool('split'), splitTool('slice')]), makeSolid,
           pulldownTool('studio.more.arrays', 'Arrays', Grid3x3, [array, polarArray]),
           pulldownTool('studio.more.transform', 'Move, rotate, mirror', Move3d, [move3d, rotate3d, mirror3d])],
       },
@@ -1046,7 +966,7 @@ const studio: LapinModule = {
   overlays: [SketchChip, SketchBar2D],
   planOverlays: [ConstraintOverlay],
   drawingOverlays: [ConstraintOverlay],
-  overlays3d: [PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D],
+  overlays3d: [SubPick3D, PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D],
   // Create similar: a placed part's Part tool with its part, values, turn and hand; a primitive's tool of its shape.
   placeSources: [{ id: 'parts', label: 'Parts', order: 40, useEntries: usePartEntries, manage: { label: 'Parts…', run: () => useUi.setState({ dialog: 'parts' }) } }],
   similarFor: (n) => {

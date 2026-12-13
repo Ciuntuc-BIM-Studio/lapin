@@ -107,6 +107,10 @@ Uneltele acestea lucrează pe fețele și muchiile corpului așa cum e construit
 
 ![Împinge/Trage într-o regiune a nivelului: un dreptunghi împărțit de o linie, partea mai mare trasă în sus într-un solid nou](shots/direct-region.webp)
 
+**Fețe, muchii și contururi ca selecție.** **Selectează fețe și muchii** (în **Modifică**) deschide filtrul de selecție, o bară deasupra vederii 3D cu trei moduri, fiecare pornit sau oprit separat: **Fețe**, **Muchii** și **Contururi**. Cu un mod pornit și nicio unealtă activă, sub mouse se luminează ce ia modul, în locul obiectului întreg: o muchie aflată la câțiva pixeli de cursor, altfel fața (sau regiunea ei, unde liniile o împart), altfel o regiune închisă a contururilor desenate pe nivel. Un clic o alege, iar o etichetă o numește cu ce poți face: **Împinge/Trage** și **Extrudează solid nou (DME)** pe o față sau o regiune (săgeata apare pe loc), **Racordează muchia** și **Teșește muchia** pe muchia unui solid Studio. <kbd>Esc</kbd> renunță la alegere. Oprește modurile sau închide bara, și un clic selectează din nou obiecte întregi. **Ctrl alege fețe și muchii** din bară face ca <kbd>Ctrl</kbd> (<kbd>⌘</kbd> pe Mac) să facă asta pentru o clipă: cu modurile oprite, ține-l apăsat peste model ca să luminezi fața sau muchia de sub cursor și dă clic ca s-o alegi; când îl lași, sub mouse e din nou obiectul. E oprit până îl pornești, pentru că altfel <kbd>Ctrl</kbd>-clic adaugă la selecție sau scoate din ea. Bara și alegerile ei rămân pe acest calculator.
+
+![Filtrul de selecție deasupra vederii 3D: Fețe pornit, fața de sus a blocului aleasă, eticheta ei oferind Împinge/Trage și DME](shots/direct-select-faces.webp)
+
 ![Muchia racordată: rotunjirea urmează blocul când i se schimbă adâncimea](shots/studio-fillet.webp)
 
 ## Desen pe o față

@@ -11620,6 +11620,17 @@ export const DE: Record<string, string> = {
   "The region is not flat: its corners lie off one plane.": "Der Bereich ist nicht eben: seine Ecken liegen nicht in einer Ebene.",
   "The closed region becomes a new solid": "Der geschlossene Bereich wird ein neuer Körper",
   "Pick a face, or click inside a closed outline drawn on the level.": "Eine Fläche wählen oder in eine geschlossene, auf der Ebene gezeichnete Kontur klicken.",
+  "Select faces and edges": "Flächen und Kanten wählen",
+  "Boundaries": "Umgrenzungen",
+  "Let go": "Loslassen",
+  "Let go (Esc)": "Loslassen (Esc)",
+  "Pick the face under the cursor instead of the object": "Die Fläche unter dem Cursor statt des Objekts wählen",
+  "Pick the edge under the cursor instead of the object": "Die Kante unter dem Cursor statt des Objekts wählen",
+  "Pick a closed region of the outlines drawn on the level": "Einen geschlossenen Bereich der auf der Ebene gezeichneten Konturen wählen",
+  "Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off": "Strg (⌘ auf dem Mac) über dem Modell halten, um seine Fläche oder Kante zu wählen, die Modi aus",
+  "Ctrl picks faces and edges": "Strg wählt Flächen und Kanten",
+  "Close: every mode off": "Schließen: alle Modi aus",
+  "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Flächen, Kanten und Umgrenzungen: einen Modus in der Leiste über der 3D-Ansicht einschalten, dann auf das Hervorgehobene klicken.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

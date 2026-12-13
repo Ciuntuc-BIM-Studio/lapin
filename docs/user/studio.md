@@ -107,6 +107,10 @@ These tools work on the faces and edges of the body as it is built now. The face
 
 ![Push/Pull inside a region of the level: a rectangle split by a line, the larger part pulled up into a new solid](shots/direct-region.webp)
 
+**Faces, edges and boundaries as a selection.** **Select faces and edges** (in **Modify**) opens the selection filter, a bar over the 3D view with three modes, each on or off by itself: **Faces**, **Edges** and **Boundaries**. With a mode on and no tool running, what it takes lights up under the mouse instead of the whole object: an edge within a few pixels of the cursor, else the face (or the region of it, where lines split it), else a closed region of the outlines drawn on the level. A click picks it, and a chip names it with what you can do: **Push/Pull** and **Extrude new solid (DME)** on a face or a region (the arrow stands on it at once), **Fillet edge** and **Chamfer edge** on a Studio solid's edge. <kbd>Esc</kbd> lets it go. Turn the modes off, or close the bar, and a click selects whole objects again. **Ctrl picks faces and edges** in the bar makes <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) do it for a moment: with the modes off, hold it over the model to light the face or edge under the cursor, and click to pick it; let go, and the hover is the object again. It is off until you switch it on, because <kbd>Ctrl</kbd>-click otherwise adds to the selection or takes from it. The bar and its choices are kept on this computer.
+
+![The selection filter over the 3D view: Faces on, the block's top face picked, its chip offering Push/Pull and DME](shots/direct-select-faces.webp)
+
 ![The edge filleted: the round follows the block when its depth changes](shots/studio-fillet.webp)
 
 ## Drawing on a face
