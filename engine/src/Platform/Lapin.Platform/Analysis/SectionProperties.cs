@@ -151,11 +151,14 @@ public static class SectionProperties
         var method = r > 0 ? $"polygon integrals of the nominal outline with root radius r = {r * 1000:0.#} mm ({standard}); J: {jm}" : $"polygon integrals of the outline (sharp corners); J: {jm}";
         var perimeter = rings.Where(x => Polygon2.SignedArea(x) > 0).Sum(Length);
         var geometric = About(moved, area, jv, new Vec2(cx, cy), method, standard, family, r);
-        if (s.Kind == "outline")
+        if (s.Kind is "outline" or "polygon")
         {
-            // No formula for any outline: Saint-Venant's estimate for a compact solid, A⁴/(40·Ip) (too high for a thin-walled one).
+            // No closed form for any outline, or for a regular polygon: Saint-Venant's estimate for a compact solid, A⁴/(40·Ip)
+            // (too high for a thin-walled one), which is the exact torsion constant's polar moment in the circle's limit.
             jv = Math.Pow(area, 4) / (40 * (geometric.I22 + geometric.I33));
-            method = "polygon integrals of the outline; J: Saint-Venant's estimate A⁴/(40·Ip), for compact solids only";
+            method = s.Kind == "polygon"
+                ? $"a regular {s.Sides}-gon's integrals (exact); J: Saint-Venant's estimate A⁴/(40·Ip), for compact solids only"
+                : "polygon integrals of the outline; J: Saint-Venant's estimate A⁴/(40·Ip), for compact solids only";
             geometric = geometric with { J = jv, Method = method };
         }
         var (iw, iwMethod) = Warping(s, geometric);
@@ -336,6 +339,13 @@ public static class SectionProperties
             }
             case "outline":
                 return s.Rings is { Count: > 0 } given ? [.. given.Where(x => x.Count >= 3).Select(x => x.ToList())] : null;
+            case "polygon":
+            {
+                var sides = s.Sides;
+                if (sides < 3) return null;
+                outline = Enumerable.Range(0, sides).Select(i => new Vec2(w * Math.Cos(2 * Math.PI * i / sides), w * Math.Sin(2 * Math.PI * i / sides))).ToList();
+                break;
+            }
             case "T": outline = [new(-tw / 2, -d), new(tw / 2, -d), new(tw / 2, d - tf), new(w, d - tf), new(w, d), new(-w, d), new(-w, d - tf), new(-tw / 2, d - tf)]; break;
             case "L": outline = [new(-w, -d), new(w, -d), new(w, -d + tf), new(-w + tw, -d + tf), new(-w + tw, d), new(-w, d)]; break;
             case "RHS":

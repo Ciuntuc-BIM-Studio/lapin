@@ -387,6 +387,24 @@ public class FrameSolverTests
     }
 
     [Fact]
+    public void A_regular_polygon_section_gives_its_properties_from_its_outline()
+    {
+        // An octagon 400 mm across its corners (circumradius 0.2 m): its area and second moments are its outline's exact
+        // integrals, equal about every axis; J by Saint-Venant's compact-solid estimate (exact only for the circle around it).
+        var oct = SectionProperties.Of(new SectionShape("polygon", 0.4, 0.4) { Sides = 8 })!;
+        Assert.Equal(2 * Math.Sqrt(2) * 0.2 * 0.2, oct.Area, 12);
+        Assert.Equal(0.0010209138999323, oct.I22, 9);
+        Assert.Equal(oct.I22, oct.I33, 9);
+        Assert.Equal(0.0020060457597215, oct.J, 9);
+        Assert.True(oct.Centroid.Length < 1e-12, $"centroid {oct.Centroid}");
+        // A hexagon's width across its corners is read too, and its section is its own (its flats make S differ, I stay equal).
+        var hex = SectionProperties.Of(new SectionShape("polygon", 0.4, 0.4) { Sides = 6 })!;
+        Assert.Equal(3 * Math.Sqrt(3) / 2 * 0.2 * 0.2, hex.Area, 9);
+        Assert.Equal(hex.I22, hex.I33, 9);
+        Assert.True(hex.J > 0);
+    }
+
+    [Fact]
     public void A_points_weights_on_a_pieces_corners_are_statically_consistent()
     {
         List<Vec2>[] pieces =

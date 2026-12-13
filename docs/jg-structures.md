@@ -74,6 +74,7 @@ Stated in `coordinate_system.frame_local_axes`:
 |---|---|
 | `rectangle` | Closed form; J = a·b³·(1/3 − 0.21·(b/a)·(1 − b⁴/(12a⁴))) (Roark). |
 | `circle`, `pipe` (CHS) | Closed form (exact). |
+| `polygon` (a solid regular polygon) | The outline's exact polygon integrals (Green's theorem); J: Saint-Venant's estimate A⁴/(40·Ip), for compact solids only. |
 | `i_wide_flange`, `channel`, `tee`, `angle` | The outline's exact polygon integrals (Green's theorem), a catalogue profile's root fillets rounded in as arcs (an angle's toes too, r2 = r1/2, EN 10056-1); the plastic axis by halving the area (clipping). J: rolled I formula It = 2/3·(b − 0.63·tf)·tf³ + 1/3·(h − 2tf)·tw³ + 2·α·D⁴ (with its root radius); Σ b·t³/3 for U, T, L. |
 | `box` (RHS) | Polygon integrals with EN 10210-2 corners for a catalogue profile (ro = 1.5t, ri = t); J by EN 10210-2 Annex B. |
 | `cold_formed_c`, `_z`, `_sigma` | The sheet as a polygon (sharp bends); J = L·t³/3 along the centreline. |
