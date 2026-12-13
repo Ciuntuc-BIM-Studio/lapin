@@ -62,7 +62,7 @@ Grinzișoarele înlocuiesc miezul planșeului; straturile de deasupra și de ded
 
 ## Extrasul de lemn
 
-**Wood → Timber schedule** face lista de debitare a întregului lemn din proiect, piesele pereților și ale șarpantelor: piesa, secțiunea, clasa, lungimea, bucățile, lungimea totală și volumul, cu totalurile pe secțiune. În IFC fiecare piesă e un IfcMember (STUD, PLATE, buiandrugul și pervazul cu numele lor) sub peretele ei, iar izolația un IfcCovering INSULATION.
+**Wood → Timber schedule** face lista de debitare a întregului lemn din proiect, piesele pereților, ale șarpantelor și ale fermelor de lemn desenate ca linii ([Ferme și cadre din linii](structure.md#ferme-și-cadre-din-linii), și **Lemn → Fermă din linii**): piesa, secțiunea, clasa, lungimea, bucățile, lungimea totală și volumul, cu totalurile pe secțiune. În IFC fiecare piesă e un IfcMember (STUD, PLATE, buiandrugul și pervazul cu numele lor) sub peretele ei, iar izolația un IfcCovering INSULATION.
 
 ## Șarpanta
 
