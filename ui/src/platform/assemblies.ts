@@ -15,7 +15,7 @@
 import { create } from 'zustand';
 import type { NodeDto, RelationDto } from '../engine/protocol';
 import { useSession } from '../engine/session';
-import { select, useUi } from '../app/store';
+import { notify, select, useUi } from '../app/store';
 import { useDisplay } from '../app/display';
 import { clickMode, picksLeaf, type Mods, type NavStyle } from '../app/navStyle';
 import { addSelectionExpander, expansionChanged, GROUP, groupOf, membersOf, pickTarget } from './groups';
@@ -148,6 +148,9 @@ export function pickClick(id: string | null | undefined, mods: { add?: boolean; 
   select(target);
 }
 
+/** What a Shift + click that takes out says when the element was not in the selection (the styles where Shift removes). */
+export const SHIFT_REMOVES = "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).";
+
 /**
  * A pick as a navigation style reads its keys (app/navStyle.ts): replace, toggle (what Shift always did), or, in the other
  * programs' ways, add only or remove only. Lapin's own keeps pickClick's behaviour to the letter. Empty space with a key
@@ -160,6 +163,8 @@ export function pickByMods(id: string | null | undefined, mods: Mods, style: Nav
   if (style.native || mode === 'replace') { pickClick(id, { add: mode === 'toggle', leaf }); return; }
   if (!id) return;
   const before = useUi.getState().selected;
+  // Shift that takes out, on something not selected: nothing changes, so say what the style's keys are (in-app report #304).
+  if (mode === 'remove' && mods.shift && !before.includes(id)) notify(SHIFT_REMOVES);
   pickClick(id, { add: true, leaf });
   if (mode === 'toggle') return;
   const after = useUi.getState().selected;

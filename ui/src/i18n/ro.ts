@@ -115,6 +115,7 @@ export const RO: Record<string, string> = {
   "Erase what is in the marquee": "Șterge ce e în cadrul de selecție",
   "Clear the marquee (the selection stays)": "Șterge cadrul de selecție (selecția rămâne)",
   "Nothing in the marquee.": "Nimic în cadrul de selecție.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "În acest stil de mouse, Shift scoate elemente din selecție; Ctrl le adaugă (Fișier → Preferințe sau stilul de mouse din bara de stare).",
   "Marquee": "Cadru de selecție",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Desenează un dreptunghi sau un poligon care rămâne pe plan și selectează ce e în el",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Cadru de selecție: primul colț [Polygon/Crossing/Clear]",

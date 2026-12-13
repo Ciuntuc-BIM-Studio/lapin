@@ -117,6 +117,7 @@ export const PL: Record<string, string> = {
   "Erase what is in the marquee": "Usuń to, co jest w ramce zaznaczenia",
   "Clear the marquee (the selection stays)": "Usuń ramkę zaznaczenia (zaznaczenie zostaje)",
   "Nothing in the marquee.": "Nic w ramce zaznaczenia.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "W tym stylu myszy Shift usuwa elementy z zaznaczenia, a Ctrl je dodaje (Plik → Preferencje lub styl myszy na pasku stanu).",
   "Marquee": "Ramka zaznaczenia",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Narysuj prostokąt lub wielokąt, który zostaje na rzucie i zaznacza to, co jest w nim",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Ramka zaznaczenia: pierwszy narożnik [Polygon/Crossing/Clear]",

@@ -115,6 +115,7 @@ export const TH: Record<string, string> = {
   "Erase what is in the marquee": "ลบสิ่งที่อยู่ในกรอบเลือก",
   "Clear the marquee (the selection stays)": "ล้างกรอบเลือก (การเลือกยังอยู่)",
   "Nothing in the marquee.": "ไม่มีอะไรในกรอบเลือก.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "ในรูปแบบเมาส์นี้ Shift จะเอาองค์ประกอบออกจากการเลือก ส่วน Ctrl จะเพิ่มเข้าไป (ไฟล์ → การตั้งค่า หรือรูปแบบเมาส์ในแถบสถานะ).",
   "Marquee": "กรอบเลือก",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "วาดสี่เหลี่ยมหรือรูปหลายเหลี่ยมที่คงอยู่บนแปลนและเลือกสิ่งที่อยู่ภายใน",
   "Marquee: first corner [Polygon/Crossing/Clear]": "กรอบเลือก: มุมแรก [Polygon/Crossing/Clear]",

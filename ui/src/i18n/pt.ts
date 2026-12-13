@@ -117,6 +117,7 @@ export const PT: Record<string, string> = {
   "Erase what is in the marquee": "Apagar o que está na moldura de seleção",
   "Clear the marquee (the selection stays)": "Limpar a moldura de seleção (a seleção fica)",
   "Nothing in the marquee.": "Nada na moldura de seleção.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Neste estilo de mouse, Shift tira elementos da seleção; Ctrl os adiciona (Arquivo → Preferências, ou o estilo de mouse na barra de status).",
   "Marquee": "Moldura de seleção",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Desenhar um retângulo ou polígono que fica na planta e seleciona o que está dentro",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Moldura de seleção: primeiro canto [Polygon/Crossing/Clear]",

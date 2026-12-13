@@ -117,6 +117,7 @@ export const RU: Record<string, string> = {
   "Erase what is in the marquee": "Стереть то, что в рамке выделения",
   "Clear the marquee (the selection stays)": "Убрать рамку выделения (выделение остаётся)",
   "Nothing in the marquee.": "В рамке выделения ничего нет.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "В этом стиле мыши Shift убирает элементы из выделения, а Ctrl добавляет их (Файл → Настройки или стиль мыши в строке состояния).",
   "Marquee": "Рамка выделения",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Нарисовать прямоугольник или многоугольник, который остаётся на плане и выделяет то, что внутри",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Рамка выделения: первый угол [Polygon/Crossing/Clear]",

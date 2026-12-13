@@ -117,6 +117,7 @@ export const DA: Record<string, string> = {
   "Erase what is in the marquee": "Slet det, der er i markeringsrammen",
   "Clear the marquee (the selection stays)": "Fjern markeringsrammen (markeringen bliver)",
   "Nothing in the marquee.": "Intet i markeringsrammen.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Shift fjerner elementer fra markeringen i denne musestil; Ctrl tilføjer dem (Filer → Præferencer eller musestilen i statuslinjen).",
   "Marquee": "Markeringsramme",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Tegn et rektangel eller en polygon, der bliver på planen og vælger det, der er i den",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Markeringsramme: første hjørne [Polygon/Crossing/Clear]",

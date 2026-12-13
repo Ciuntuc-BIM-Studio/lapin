@@ -117,6 +117,7 @@ export const LO: Record<string, string> = {
   "Erase what is in the marquee": "ລຶບສິ່ງທີ່ຢູ່ໃນກອບເລືອກ",
   "Clear the marquee (the selection stays)": "ລຶບກອບເລືອກ (ການເລືອກຍັງຄົງຢູ່)",
   "Nothing in the marquee.": "ບໍ່ມີຫຍັງໃນກອບເລືອກ.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "ໃນຮູບແບບເມົາສ໌ນີ້ Shift ເອົາອົງປະກອບອອກຈາກການເລືອກ; Ctrl ເພີ່ມພວກມັນ (ໄຟລ໌ → ການຕັ້ງຄ່າ ຫຼື ຮູບແບບເມົາສ໌ໃນແຖບສະຖານະ).",
   "Marquee": "ກອບເລືອກ",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "ແຕ້ມຮູບສີ່ຫຼ່ຽມ ຫຼື ຮູບຫຼາຍຫຼ່ຽມທີ່ຄົງຢູ່ໃນແຜນ ແລະ ເລືອກສິ່ງທີ່ຢູ່ໃນມັນ",
   "Marquee: first corner [Polygon/Crossing/Clear]": "ກອບເລືອກ: ມຸມທຳອິດ [Polygon/Crossing/Clear]",

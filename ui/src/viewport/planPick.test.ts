@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { NodeDto, PlanItemDto, RenderItem } from '../engine/protocol';
-import { boxIds, pickAt, type Mark } from './planPick';
+import { boxIds, pickAllAt, pickAt, type Mark } from './planPick';
 
 const node = (id: string, type = 'IfcWall'): NodeDto => ({ id, type, name: id } as unknown as NodeDto);
 const item = (nodeId: string, plan: PlanItemDto[]): RenderItem => ({ nodeId, plan } as unknown as RenderItem);
@@ -167,5 +167,28 @@ describe('a wall opening: a hit area over its gap and no lines (forum topic 72)'
     const d = item('d', [rect('hit', 1, 0, 2, 0.25), { kind: 'symbol', closed: false, points: [1, 0, 2, 0] }]);
     expect(boxIds(P(1.4, -0.1), P(1.6, 0.4), false, [d], nodesOf(node('d', 'IfcDoor')), undefined)).toEqual(['d']);
     expect(boxIds(P(1.4, 0.1), P(1.6, 0.2), false, [d], nodesOf(node('d', 'IfcDoor')), undefined)).toEqual([]);
+  });
+});
+
+// A ceiling 0..4 × 0..3 drawn as an overhead outline, a room and a floor slab under it, a wall on its north edge (in-app idea #303).
+describe('a ceiling in a plan', () => {
+  const ceiling = item('c', [rect('overhead', 0, 0, 4, 3)]);
+  const room = item('r', [rect('room', 0, 0.25, 4, 3)]);
+  const all = nodesOf(node('w'), node('s', 'IfcSlab'), node('r', 'IfcSpace'), node('c', 'LapinCeiling'));
+  const items = [slab, room, ceiling, wall];
+
+  it('in a ceiling plan, the whole area is the ceiling\'s, before the room and the floor under it', () => {
+    expect(pickAt(P(1, 2), 0.05, items, all, undefined, undefined, true)?.id).toBe('c');
+    expect(pickAt(P(1, 2), 0.05, items, all, undefined, undefined, false)?.id).toBe('r');
+  });
+
+  it('a wall on the ceiling\'s edge still wins, and a ceiling alone is taken inside in either plan', () => {
+    expect(pickAt(P(1, 0.1), 0.05, items, all, undefined, undefined, true)?.id).toBe('w');
+    expect(pickAt(P(1, 2), 0.05, [ceiling], all, undefined, undefined, false)?.id).toBe('c');
+  });
+
+  it('Tab reaches the ceiling under the room in a floor plan, and the room under the ceiling in a ceiling plan', () => {
+    expect(pickAllAt(P(1, 2), 0.05, items, all, undefined, false)).toEqual(['r', 's', 'c']);
+    expect(pickAllAt(P(1, 2), 0.05, items, all, undefined, true)).toEqual(['c', 'r', 's']);
   });
 });
