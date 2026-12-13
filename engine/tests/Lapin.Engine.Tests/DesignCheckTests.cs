@@ -212,6 +212,47 @@ public class DesignCheckTests
     }
 
     [Fact]
+    public void Clause_6_4_5_punching_shear_reinforcement_of_the_JRCs_column_B2()
+    {
+        // The same column B2 (500 × 500, d = 164 mm, C25/30, VEd 705 kN, β 1.15, ρl 0.83 % each way): vEd at u1 1217 kN/m² passes
+        // vRd,c 659, so 6.4.5 designs the links and 9.4.3 lays them out.
+        // fywd,ef = 250 + 0.25·164 = 291 MPa, under fyd = 434.8. uout = β VEd/(vRd,c d) = 1.15·705/(659.5·0.164) = 810.75/108.16
+        // = 7.496 m, so (7.496 − 2.0)/2π = 0.875 m from the column's face, less kd = 1.5·0.164 = 0.246: the outermost perimeter
+        // stands 0.629 m out, the first at d/2 = 0.082 m. That is 0.547 m of rings, 4.45 spacings of 0.75 d = 0.123 m, so six
+        // perimeters at 0.1093 m each.
+        // Asw = (1217 − 0.75·659.5)·0.1093·4.061/(1.5·291 000) = 722.8·0.1093·4.061/436 500 = 7.352·10⁻⁴ m² = 735 mm² a perimeter,
+        // and one leg's least is 0.08 √25/500 · 0.1093 · 0.246 = 2.152·10⁻⁵ m² = 21.5 mm² (9.4.3(2), eq. 9.11 at α = 90°).
+        // vRd,cs at that area is 0.75·659.5 + 1.5·7.352·10⁻⁴·291 000/(0.1093·4.061) = 494.6 + 722.7 = 1217 kN/m²: the design's check.
+        var asPerMetre = 0.0083 * 0.164;
+        var links = ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25)!;
+        Assert.Equal(291, links.FywdEf, 6);
+        Assert.Equal(7.50, links.Uout, 2);
+        Assert.Equal(0.082, links.First, 6);
+        Assert.Equal(0.629, links.Last, 3);
+        Assert.Equal(0.1093, links.Sr, 4);
+        Assert.Equal(6, links.Perimeters);
+        Assert.Equal(735, links.Asw * 1e6, 0);
+        Assert.Equal(21.5, links.AswMin * 1e6, 1);
+        Assert.Equal(0.246, links.StInner, 6);
+        Assert.Equal(0.328, links.StOuter, 6);
+        Assert.Equal(1217, links.VRdcs, 0);
+        // The outermost ring is where the links stop: u0 + 2π·0.629 = 2.0 + 3.950 = 5.950 m of perimeter.
+        Assert.Equal(5.950, links.ULast(2.0), 3);
+        // Nothing to design where vRd,c already carries the column (VEd 300 kN is 518 kN/m² at u1), and nothing helps where the
+        // slab crushes at u0 (VEd 1100 kN is 3857 kN/m² against vRd,max's 3600).
+        Assert.Null(ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 300, 1.15, asPerMetre, asPerMetre, C25));
+        Assert.Null(ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 1100, 1.15, asPerMetre, asPerMetre, C25));
+        // A profile whose k of 6.4.5(4) is 1.0 lets the links reach 0.711 m out instead of 0.629, which takes seven perimeters at
+        // a finer 0.1048 m: less steel in each, more of them.
+        var tight = ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre,
+            C25 with { Ndp = ConcreteNdp.RecommendedProfile with { PunchK = 1.0 } })!;
+        Assert.Equal(0.711, tight.Last, 3);
+        Assert.Equal(7, tight.Perimeters);
+        Assert.Equal(0.1048, tight.Sr, 4);
+        Assert.True(tight.Asw < links.Asw);
+    }
+
+    [Fact]
     public void Clause_7_4_2_span_to_depth_ratio()
     {
         // ρ = 0.0061616 > ρ0 = √25·10⁻³ = 0.005: eq. 7.16b with ρ′ = 0, K = 1: 11 + 1.5·5·0.005/0.0061616 = 17.086.

@@ -50,6 +50,8 @@ public sealed class NdpRuleSection : IRuleSection
         new("gammaS", 1.0, 1.5, "γs"),
         new("alphaCc", 0.5, 1.0, "αcc"),
         new("leverArmMax", 0.5, 1.0, "the lever arm's cap z/d"),
+        new("punchK", 0.5, 3.0, "k of 6.4.5(4), the kd within uout"),
+        new("ftieInt", 0.0, 200, "the internal tie's force, kN/m"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -155,6 +157,8 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "gammaS") is { } gs) p = p with { GammaS = gs };
         if (D(values, "alphaCc") is { } acc) p = p with { AlphaCc = acc };
         if (values.ContainsKey("leverArmMax")) p = p with { LeverArmMax = D(values, "leverArmMax") };
+        if (D(values, "punchK") is { } pk) p = p with { PunchK = pk };
+        if (D(values, "ftieInt") is { } ft) p = p with { FtieInt = ft };
         return p;
     }
 
