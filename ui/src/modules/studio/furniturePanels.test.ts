@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PANEL_FACING, faceProblem, inward, otherPanels, panelArgs, panelForm, panelUpdate, type DrivingFace } from './panels';
+import { PANEL_FACING, faceProblem, grainEdgeRequest, inward, mitreRequest, otherPanels, panelArgs, panelForm, panelUpdate, type DrivingFace } from './panels';
 import { blankFamily } from './families/familyModel';
 
 const left: DrivingFace = { body: 'Body', key: 'side:3', label: 'Left', normal: [-1, 0, 0], local: [-1, 0, 0], outline: [[0, 0, 0], [0, 0.56, 0], [0, 0.56, 0.72], [0, 0, 0.72]], centre: [0, 0.28, 0.36] };
@@ -41,5 +41,23 @@ describe('panels from a driving body (decisions 3180–3184)', () => {
 
   it('a panel stops at the part\'s other panels only', () => {
     expect(otherPanels([{ name: 'Body', op: 'extrude' }, { name: 'Left panel', op: 'panel' }, { name: 'Bottom panel', op: 'panel' }], 'Bottom panel')).toEqual(['Left panel']);
+  });
+});
+
+describe('panel joints and grain (decisions 3187, 3188)', () => {
+  it('a mitre is asked of both panels at once, unticked as none', () => {
+    expect(mitreRequest('p1', 'Bottom panel', 'Slope panel', true)).toEqual({ partId: 'p1', a: 'Bottom panel', b: 'Slope panel', kind: 'mitre' });
+    expect(mitreRequest('p1', 'Bottom panel', 'Slope panel', false)).toMatchObject({ kind: 'none' });
+  });
+
+  it('the form sends the edge that leads the grain, clearing a grain set otherwise', () => {
+    const was = panelForm({ name: 'Left panel', face: 'side:3', grainEdge: 'bottom' }, mm);
+    expect(was.grainEdge).toBe('bottom');
+    expect(panelUpdate('p1', 'Left panel', was, { ...was, grainEdge: 'front' }, parse)).toEqual({ args: { partId: 'p1', name: 'Left panel', grainEdge: 'front', grain: null } });
+    expect(panelUpdate('p1', 'Left panel', was, { ...was, grainEdge: '' }, parse)).toEqual({ args: { partId: 'p1', name: 'Left panel', grainEdge: null } });
+  });
+
+  it('Panel grain sets the edge picked on the panel under the cursor', () => {
+    expect(grainEdgeRequest('id1', { body: 'Left panel', side: 'bottom' })).toEqual({ partId: 'id1', name: 'Left panel', grainEdge: 'bottom', grain: null });
   });
 });

@@ -194,6 +194,8 @@ public sealed class PhasesModule : ILapinModule, IViewElementFilter
 /// <summary>The execution phase formwork and scaffolding go in: the active one if it is one, else the first; else one added after the others. It becomes the active phase, so the views that follow the active phase show what is placed in it.</summary>
 sealed class ExecutionPhases : IPhaseService
 {
+    public bool HasPhase(IModelView model, string id) => PhasesModule.Settings(model).IndexOf(id) >= 0;
+
     public string EnsureExecutionPhase(ICommandContext ctx)
     {
         var s = PhasesModule.Settings(ctx.Model);

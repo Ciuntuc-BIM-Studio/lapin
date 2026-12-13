@@ -8,7 +8,7 @@ summary: Comfortable, Compact and Focus modes, folding the side panels, and the 
 
 ## Workspaces
 
-A workspace shows only the ribbon tabs your work needs, in the order that work uses them. Choose it from the button beside **File**, which names the workspace you are in, or on the start screen, at the top of **View → Interface…**, or from **Commands…** (Workspace: …): **All** (every tab of your edition), **Architecture**, **Structure & rebar**, **MEP**, **Site & site works** or **Drafting 2D**. The project stays one: a hidden tab's tools are still in Commands… and the keyboard shortcuts, and a model made in one workspace opens whole in another.
+A workspace shows only the ribbon tabs your work needs, in the order that work uses them. Choose it from the button beside the quick-access icons, which names the workspace you are in, or on the start screen, at the top of **View → Interface…**, or from **Commands…** (Workspace: …): **All** (every tab of your edition), **Architecture**, **Structure & rebar**, **MEP**, **Site & site works** or **Drafting 2D**. The project stays one: a hidden tab's tools are still in Commands… and the keyboard shortcuts, and a model made in one workspace opens whole in another.
 
 ![The workspaces in View → Interface…](shots/workspaces.webp)
 
@@ -99,7 +99,7 @@ While a drawing tool that has several ways of drawing is on, its methods float o
 
 ## Quick tools
 
-The quick tools are a rail of slots at the window's far left edge, left of the project browser (View → Interface… can float the first nine at the bottom of the view instead, or turn them off). The keys <kbd>1</kbd>–<kbd>9</kbd> start the first nine; the rail is not limited to nine: it lists as many slots as you fill, as many as fit the window's height, and a **⋯** button at its foot opens the rest as a menu. The tools after the ninth have no number key. Two more stand after the ninth, for every workspace: **Script** (the Python editor) and **Graphs**, when your edition has them; they have no number key. A rail you set yourself keeps its tools as they are; **Reset quick tools** brings these back. Each workspace has its own: they start as your edition gives them, and you choose them yourself:
+The quick tools are a rail of slots at the window's far left edge, left of the project browser (View → Interface… can float the first nine at the bottom of the view instead, or turn them off). The keys <kbd>1</kbd>–<kbd>9</kbd> start the first nine; the rail is not limited to nine: it lists as many slots as you fill, as many as fit the window's height, and a **⋯** button at its foot opens the rest as a menu. The tools after the ninth have no number key. Four more stand after the ninth, for every workspace: **Script** (the Python editor), **Graphs**, **Text** (the annotation text) and **Table** (a table on the view, like the one on the Draft tab), when your edition has them; they have no number key, and their tooltips give their names and keys (<kbd>TX</kbd>, <kbd>TT</kbd>). A rail you set yourself keeps its tools as they are; **Reset quick tools** brings these back. Each workspace has its own: they start as your edition gives them, and you choose them yourself:
 
 - drag a tool from the ribbon onto a slot. A tool stands in one slot only, so it leaves the one it was in;
 - drag one slot onto another to swap them;
@@ -241,7 +241,7 @@ Click an icon on a folded panel's rail to open the panel over the view without u
 
 ## The ribbon at a side, and the floating toolbar
 
-**The ribbon at the left or right.** **View → Interface… → Ribbon position** puts the ribbon **At the top** (the default), **On the left** or **On the right**, for the workspace you are in (each workspace remembers its own). At a side the tabs become a strip of icons beside the view: hover one for its name, click it and its groups open as a flyout beside the strip; the flyout folds after a tool, on <kbd>Esc</kbd> or a click elsewhere. The top bar keeps the brand, File, the workspace, Commands… and the rest. It works in every mode, Flow and Comfortable included.
+**The ribbon at the left or right.** **View → Interface… → Ribbon position** puts the ribbon **At the top** (the default), **On the left** or **On the right**, for the workspace you are in (each workspace remembers its own). At a side the tabs become a strip of icons beside the view: hover one for its name, click it and its groups open as a flyout beside the strip; the flyout folds after a tool, on <kbd>Esc</kbd> or a click elsewhere. The top bar keeps the brand, the workspace, Commands… and the rest. It works in every mode, Flow and Comfortable included.
 
 **The floating toolbar.** Right-click any ribbon tool → **Add to the floating toolbar** (or drag a tool onto the bar). A small bar appears over the view with the tools you chose: drag it by its grip to move it, press the chevron to collapse it, right-click a tool to take it out, or **×** to remove the whole bar. Lapin keeps it per workspace, on this computer. It is off until you add a tool.
 
@@ -324,7 +324,7 @@ A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Ad
 
 ## The Edit, Project and Tools menus
 
-Beside **File** the top bar has three more menus. They hold what is not a drawing tool and open what the ribbon, **Commands…** and the keyboard already run, so nothing in them is new behaviour and they work the same when you hide a ribbon button with its ⚙.
+**File**, **Edit**, **Project** and **Tools** stand in a thin strip at the very top of the window, above the tabs; their lists open downward over the ribbon. The last three are menus of their own. They hold what is not a drawing tool and open what the ribbon, **Commands…** and the keyboard already run, so nothing in them is new behaviour and they work the same when you hide a ribbon button with its ⚙.
 
 ![The Edit menu](shots/menu-edit.webp)
 

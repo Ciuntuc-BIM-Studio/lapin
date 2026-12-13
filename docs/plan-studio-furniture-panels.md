@@ -1,6 +1,6 @@
 # Furniture in Studio: driving bodies, panels, components and smart insertion
 
-Decisions 3180–3186 (12.12.2026). Asked on the forum by a cabinet maker (NordicDraft), in three ideas:
+Decisions 3180–3186 (12.12.2026); joints at any angle and the grain by edge 3187–3188. Asked on the forum by a cabinet maker (NordicDraft), in three ideas:
 
 - **Topic 491, Idea 01: panels from a driving body.** Sketch any shape, extrude it, mark it a *driving body* (a reference volume, not a real part; its faces become reference faces); *Create panel from face*: click a face, see the panel previewed as a dashed outline, type its thickness (or a parameter), choose inside / outside / centred on the face and an offset. Fully parametric: when the driving body changes, the panels follow; a fallback when a face others depend on disappears (turn static, or pick a new face). Then joints at the corners (butt with which panel runs past and a flip; mitre), and a grain direction per panel picked on an edge.
 - **Topic 492, Idea 02: inserting components with anchor points.** Hardware (hinges, runners, locks, LEDs) modelled on XY with named anchor points and cutting bodies (the lock's hole, the screws' pre-drill); inserted with a preview riding the face under the cursor (any slope), placed roughly then dimensioned from edges or faces (or centred between two parallel ones), the dimensions kept as constraints so the lock follows the door; switch the anchor, rotate, flip; swap one component for another with the same anchors, keeping the dimensions. Ionuț answered on the forum that a starting point would come with Monday's release.
@@ -56,6 +56,19 @@ A panel is a real body: material, grain, part type, IFC (the part's class, its b
 | `studio.drivingFaces` (query) | `{partId}` → `{frame, faces: [{body, key, label, normal, local, outline, centre}]}`; world coordinates for a placed part |
 | `studio.drivingFaceAt` (query) | `{id, origin, dir, facing?: x, y or z}` → the driving face a ray meets first, or null; `facing` keeps the faces square to that axis of the part |
 
+### 2.4 Joints at any angle (3187, part of S2)
+
+A panel's sides stay square to its face, as before, except where it meets another panel:
+
+- **Butt** (a limit, as before): the end lies on the plane its limit cuts it on (the other panel's inner or outer plane) through the panel's whole thickness, so a corner at 26.57° closes as a square one does. The panel that **runs past** (one whose name is in the other's limits) reaches the other's outer plane at a convex corner (each face behind the other's plane) and its inner plane at a concave one: the corner is filled whatever the angle, the alignment (inside, centred, outside) or the thicknesses. At a square convex corner of two inside panels nothing changes.
+- **Mitre**: `mitres: [names]` on both panels; each is cut on the plane through the line their outer planes meet on and the line their inner planes meet on, any angle, any two thicknesses.
+- Each side is a plane of its own and each corner where its two sides' planes and the panel's top or bottom plane meet (`PanelSlab`); a joint that would fold an edge back is refused with why.
+- `studio.partPanelJoint {partId, a, b, kind: butt | mitre | none, through?, flip?}`: one undo step, kept on both panels (a butt as the limit of the one that stops, a mitre in both `mitres`); `studio.partPanelJoints {partId}` lists them. The form's **Mitre with** ticks set a mitre on both at once; **Stops at** stays the butt and its flip.
+
+### 2.5 The grain by edge (3188, S3)
+
+`grainEdge: left | right | front | back | bottom | top` on a panel: the edge of its outline facing that side in the part's frame (the longest such) leads its grain, found again as the outline changes, so the texture and the part list's length along the grain follow the part's sizes. It wins over the panel's word grain (`grain`), and gives way to a placed part's own grain and its per-board turns (Rotate grain). **Panel grain** (with the panel tools) shows an arrow on the edge nearest the cursor over a placed part's panel (`studio.panelGrainAt`) and a click sets it; the form's **Grain along** sets it too.
+
 ## 3. The interface (stage 1)
 
 - **New part**: its box is the driving body, named *Driving body*, drawn as the blue ghost with the front triangle. Any body's *Operation* has **Driving body (reference)**.
@@ -69,8 +82,8 @@ A panel is a real body: material, grain, part type, IFC (the part's class, its b
 | Stage | What | Size |
 |---|---|---|
 | **S1** | Driving body (mode, ghost, front triangle, faces, removal rules); panels from faces with thickness, alignment, shift, limits (butt joints), insets; the fallback; the new part's box as its driving body; Panel from face, Vertical, Horizontal and Frontal tools with previews; the panel's form; tests, guide | built (3180–3184) |
-| S2 | **Joints**: mitre (both panels cut on the bisector plane of their faces), a joint list per corner with *flip* on the canvas (a click on the corner), rebates and grooves at joints from the cutter library (woodworking S2); limits by picked faces of other panels in 3D; **Active** as a tick box on every body and member, `active(<name>)` in formulas | 1 week |
-| S3 | **Grain on the canvas**: hover a panel, an arrow, click the edge that leads the grain; a global Rotate grain by 90° or any angle on panels (the existing Rotate grain grown); the part list already measures along the grain | 3 days |
+| S2 | **Joints**: mitre and butt at any angle, convex and concave, different thicknesses, `partPanelJoint` with flip, the form's Mitre with (**built, 3187**); left: a joint list per corner with *flip* on the canvas (a click on the corner), rebates and grooves at joints from the cutter library (woodworking S2); limits by picked faces of other panels in 3D; **Active** as a tick box on every body and member, `active(<name>)` in formulas | 1 week |
+| S3 | **Grain on the canvas**: hover a panel, an arrow, click the edge that leads the grain (**built, 3188**: Panel grain in 3D, `grainEdge`, Grain along in the form); left: a global Rotate grain by any angle on panels | 3 days |
 | S4 | **Driving bodies of other kinds**: revolved and lofted bodies, tapered extrusions, any Studio solid of the project as a part's driving body; sections of non-convex bodies with several pieces | 1 week |
 | S5 | **Anchor points** (idea 02): named points on a part (on its sketches' planes or any point of a body), its cutting bodies (cutters) carried with it; **insert on a face** with the preview riding the face under the cursor (any slope), simple and dynamic modes (live distances to the face's edges), then dimensions from picked edges or faces (or centred between two parallel ones) kept as constraints of the placement, rotate and flip, switch anchor | 2–3 weeks |
 | S6 | **Swap** (ideas 02, 03): a placed part for another with the same anchors (its constraints kept) or of the same template (parameters mapped by name and group), one or all alike in the project | 1 week |
@@ -89,3 +102,5 @@ A panel is a real body: material, grain, part type, IFC (the part's class, its b
 ## 6. Tests and guide
 
 `PartPanelsTests` (the driving body as a reference; a carcass 600 × 560 × 720 dressed with sides, bottom, top and a back set in by 10 mm, its volume, the part list, 800 wide, the joint flipped; a divider at W/2 centred, set in 20 mm at the front, between bottom and top, and a door outside the front; the fallback, renaming and removing; a sloped driving face and the ray in the world on a turned part); `furniturePanels.test.ts` (the interface's arguments). The guide: `docs/user/studio-parts.md` and its Romanian page, section *Panels from a driving body*, with the scene `furniturePanels`.
+
+`PartPanelJointsTests` (3187, 3188): a mitre on a wedge's 26.57° corner (both panels share the mitre's corners at y = T (√1.25 + 1) / 0.5, neither crosses it, undone in one step) and with 20 and 30 mm panels; a butt there both ways (flush with the slope's face, ending on the bottom's inner face, then flipped), kept as the form's limits, removed, parallel panels refused; an L's inner corner closed by the panel that runs through; the grain led by the left panel's bottom edge (560 along, 720 across, 600 once deeper, cleared, undone) and the hover's arrow. `furniturePanels.test.ts` (the mitre and grain requests).

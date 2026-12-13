@@ -49,6 +49,8 @@ When the plane changes after some legs are drawn, the run rises or drops at the 
 
 A run's legs are kept square to the plan's axes unless its material has laying rules (with MEP Pro: copper at 45° steps, PVC turning 45° at most). Turn off **Ortho** in the bar to draw at any angle. A length or an angle typed in the box is taken as typed, as it is for walls.
 
+A run lies in its plane (floor, ceiling, wall) or at its elevation and goes up or down to a port at each end. Tick **Port to port** in the bar to draw it **straight from port to port** instead: its ends go onto their ports as they are and its height goes evenly from one port to the other, with no drop to its plane, so two boxes in a wall at the same height are joined by one level conduit (turn off **Ortho** too for a slanting one). A run already drawn changes the same way with **Straight from port to port** in its properties.
+
 ### Open ends
 
 **Connect** joins a run's end to a node or to another run; **Disconnect** frees it. On a node, Connect takes its first available port. **Open ports** selects everything still unconnected.
@@ -87,7 +89,7 @@ A **light** placed now lights the Medium and Realistic 3D views, 1000 lm at 3500
 
 A node is not limited to Lapin's roles' boxes. Model its body in the **Parts editor** (a cabinet, a junction box, a manifold of your maker's), then in **MEP → Device types…**, under **From a part**, choose the part and the **role** it plays (a consumer unit, an outlet, a valve, a boiler…: the role gives its IFC class and what it is in its system) and **New node type**. The type takes the part as its body, its size from the part, and its role's ports moved onto the part's box; **Body** changes the part of any device type later.
 
-Ports go **anywhere on the body**: select a node in a 3D view, **Add port** in its properties (or **MEP → Add port**) and click its face where the conduit or pipe comes in; the port faces out of that face, takes the system's service and both ways. On a node of a type it goes on the **type**, placed once for every node of it; on a node without a type, on that node alone. In **Device types…** the **Ports** list edits each one (key, service, in, out or both, its place across, back and up from the bottom, the way it faces, its size, and **⧉**, several runs on it); **Own ports** starts the type's list from its role's, **The role's** goes back to them. A port taken out lets go of the runs on it (their ends stay open); everything is one undo step.
+Ports go **anywhere on the body**: select a node in a 3D view, **Add port** in its properties (or **MEP → Add port**) and click its face where the conduit or pipe comes in; the port faces out of that face, takes the system's service and both ways. On a node of a type it goes on the **type**, placed once for every node of it; on a node without a type, on that node alone. In **Device types…** the **Ports** list edits each one (key, service, in, out or both, its place across, back and up from the bottom, the way it faces, its size, and **⧉**, several runs on it); **Own ports** starts the type's list from its role's, **The role's** goes back to them. A port taken out lets go of the runs on it (their ends stay open); everything is one undo step. A node given a size of its own (**Width**, **Depth**, **Height**) takes its ports with its body: a port on a face stays on that face in proportion (a consumer unit made taller keeps its top port on its top), one beyond the body keeps its distance from it, and the runs on them follow.
 
 Your node types are your **library**: **Manage → Project settings… → Type packs…** exports the chosen types to a `.lapintypes` file, their parts and ports with them, and brings them into any other project.
 
@@ -120,6 +122,34 @@ On the plan a wall device's symbol touches the face and opens into the room, the
 **Layout** has **Devices along a wall** (pick a wall on the side they go: a number spread evenly, or @ and a spacing), **Lights in a room** (click in a room: rows × columns under its ceiling) and **Devices above the cut** (each click: drawn whole, dashed, or hidden on this plan). Visibility / Graphics has MEP subcategories, **Lighting**, **Power**, **Switching** and **Switch legs**, so a power plan can hide the lights and a lighting plan the outlets.
 
 **Schedules → Lights, switches and outlets** lists every device with its room, what it is mounted on, its height ("1.10 FFL") and its switch leg. In IFC a device keeps its class (IfcOutlet, IfcSwitchingDevice, IfcLightFixture…), says what it is mounted on with an IfcRelConnectsElements named "Mounted on", and each switch leg is an IfcDistributionCircuit of type LIGHTING grouping the switch and its lights; a Lapin file read back has its devices hosted again.
+
+### Mounting boxes first, equipment after
+
+An electrician's drawing for the builder shows what goes into the walls: the **mounting boxes** (flush boxes, back boxes, mounting frames) and the conduits between them. What sits in each box is a second drawing or a list. Lapin works the same way:
+
+1. Place the boxes with **Device** (DV), choosing **Mounting box** or one of Lapin's flush boxes (round, 3, 4 or 7 modules; indicative). On a wall a box is sunk into it, its front on the face, its recess as deep as it.
+2. Join the boxes with conduits: **Run** with **Port to port** gives a level conduit between two boxes at their height. A box's **top** and **bottom** ports each take any number of conduits.
+3. Select a box: Properties shows its **Modules** (used / available) and its **Equipment**. **Add device…** puts a socket, a switch, a dimmer or a light (a type of the project, one of Lapin's, or a plain one) into it. Each device takes its slot along the box, turns and moves with it, and goes when the box is deleted; **Take out of the box** (the cross) lets it stand on its own again. A box given more modules than it has says **over**.
+![A mounting box selected: its modules used and the socket and switch fitted into it](shots/mep-frame-properties.webp)
+
+4. **Layout → Equipment plan** makes a plan of the storey that draws each box's devices in a row in front of it; the plans you had still show the boxes and conduits only. **Frames or equipment** switches the plan in front between the two. **Schedules → Frames and their equipment** lists every box with its room, height and modules, and the devices in it.
+
+![An equipment plan: the boxes on the front wall with the conduit between them, the socket and the switch drawn in front of the first box](shots/mep-equipment-plan.webp)
+
+Placing a device on its own works as before; such a device is drawn on every plan and can be fitted into a box later (`mep.fitDevice` with its id moves its runs onto the box). In IFC a box is an IfcJunctionBox (POWER) and its devices are its parts (IfcRelAggregates).
+
+### Electrical calculation: loads, currents and voltage drop
+
+Lapin works out each electrical circuit from the model, every time you look, never stored: change a run, a load or a value and the numbers follow.
+
+- A **board** is a consumer unit (or a node of your own of that role). Each run leaving it starts a **circuit**: everything reached from that run through runs, tees, mounting boxes and switches, up to another board (a sub-board counts as one load, its own demand).
+- A device's **load** is its Duty, else its type's power, else its role's; a box's load is its devices'.
+- Select the circuit's first run (its *home run*) to see the circuit in Properties: connected load, demand (× its **demand factor**), current, its **voltage drop** at the farthest load and the check against its **limit** (shown in red when over). There you set its **name**, **use** (lighting, power, other; Auto: lighting when every load is a light), single or three phase, **cos φ**, demand factor, **cross-section** and conductor (copper, aluminium), and its own limit. Any other run shows its current, length and drop, and may have its own cross-section. A board shows its circuits and its demand with its **diversity** (its own, else by its number of circuits). A box or a device shows its load, its circuit and the drop where it is.
+- The formulas: I = P / (U₀ cos φ), three phase P / (√3 U cos φ); ΔU = b (ρ₁ L / S cos φ + λ L sin φ) I with b = 2 single phase and 1 three phase (IEC 60364-5-52, Annex G), L each run's length as built. Each piece of a run carries the current of what lies beyond it.
+- **MEP → Electrical calculation…** holds the system's values: U₀ 230 V, U 400 V, cos φ 0.9, ρ₁ 0.0225 (copper) and 0.036 (aluminium) Ω mm²/m, λ 0.08 mΩ/m, limits 3 % lighting and 5 % other uses, demand factors, default cross-sections and the board diversity table (1:1, 2:0.9, 4:0.8, 6:0.7, 10:0.6). Lapin's values are marked **indicative**: the norms and factors are yours to check and change for the project.
+- **Schedules → Electrical circuits** lists every circuit under its board with its loads, demand, current, cross-section, length, ΔU and the check, and each board's totals. In IFC each circuit is an IfcDistributionCircuit, and the results go out as Lapin's own property sets (`Lapin_ElectricalCircuit`, `Lapin_ElectricalRun`, `Lapin_ElectricalBoard`, `Lapin_ElectricalFrame`).
+
+![A circuit's home run selected: its loads, current, voltage drop against its limit, and the circuit's data](shots/mep-circuit-properties.webp)
 
 ## Systems
 

@@ -250,10 +250,14 @@ Change a panel with the pencil on its row in the browser:
 
 - **Thickness**, and how it **Stands**: inside the face, centred on it, or outside it (a door).
 - **Shift**: how far in from its face it stands (`10 mm` for a back set in; negative goes out).
-- **Stops at**: the panels it butts into. To flip a joint, untick the side here and tick this panel on the side's form.
+- **Stops at**: the panels it butts into. To flip a joint, untick the side here and tick this panel on the side's form. At any angle the end lies on the other panel's face through the whole thickness, and the panel that runs past closes the corner, at a sloped corner or an inner (concave) one too.
+- **Mitre with**: the panels it meets in a mitre: both are cut on the plane halfway between them, at any angle and with different thicknesses. Ticking it sets the mitre on both panels at once (one undo step) and drops their butt joint.
 - **Edges set in**: left, right, front, back, bottom, top, each a length or `=formula` (a shelf `20 mm` back from the front).
 - **Active**: off, the panel is left out of the part, its lists and IFC; **Made when** takes a formula of the parameters (`HasShelf`), so one part can be a cabinet or a drawer box.
-- **Material** and the name. Grain and part type are set as on any board (Rotate grain, the **Board** section).
+- **Grain along**: the edge of the panel its grain runs along (its left, right, front, back, bottom or top edge). It stays on that edge when the part's sizes change, the wood texture follows it, and the part list measures the panel's length along it. Empty: the grain as set on any board (Rotate grain, the **Board** section).
+- **Material** and the name. The part type is set as on any board.
+
+**Panel grain** (with the panel tools) picks the grain's edge in 3D: move over a panel of a placed part, an arrow runs along the edge nearest the cursor; click to make the grain run along it. Each click is one undo step; **Esc** leaves the tool.
 
 ![A panel's form: its thickness, shift, the panels it stops at and its edges set in](shots/studio-panels-form.webp)
 

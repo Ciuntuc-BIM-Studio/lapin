@@ -53,9 +53,16 @@ public sealed class StudioBoards : IBoardFacts, IIfcElementSets
     static (Grain Grain, bool Set, string? PartType) Own(IModelView m, Entity e, GeometryPart p)
     {
         var body = BodyOf(m, e, p);
-        var grain = BoardOwn(e, BodyKeyName(e, p)) ?? Grain.Read(e.Attrs[GrainKey]) ?? Grain.Read(body?[GrainKey]);
+        var grain = BoardOwn(e, BodyKeyName(e, p)) ?? Grain.Read(e.Attrs[GrainKey]) ?? PanelGrain(m, e, body, BodyKeyName(e, p)) ?? Grain.Read(body?[GrainKey]);
         var type = e.Str(PartTypeKey) is { Length: > 0 } t ? t : (string?)body?[PartTypeKey] is { Length: > 0 } bt ? bt : null;
         return (grain ?? Grain.Default, grain != null, type);
+    }
+
+    /// <summary>A panel's grain from the edge that leads it (decision 3188): that edge's direction in the part's frame, found again on its outline.</summary>
+    static Grain? PanelGrain(IModelView m, Entity e, JsonObject? body, string? name)
+    {
+        if (body == null || name == null || !PartPanels.Is(body) || body[PartPanels.GrainEdgeKey] == null || Parts.DefOf(Parts.TypeOf(m, e)) is not { } def) return null;
+        return PartPanels.GrainDir(def, body, Parts.ValuesIn(m, def, e), name) is { } d ? new Grain(Grain.Drawn, d) : null;
     }
 
     /// <summary>A placed part's own X in the world (turned with it); a solid's is the world's.</summary>

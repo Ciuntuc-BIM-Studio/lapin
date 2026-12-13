@@ -8,7 +8,7 @@ summary: Modurile Confortabil, Compact și Concentrare, plierea panourilor later
 
 ## Spații de lucru
 
-Un spațiu de lucru arată doar taburile panglicii de care ai nevoie, în ordinea în care lucrezi cu ele. Îl alegi din butonul de lângă **Fișier**, care arată spațiul de lucru în care ești, ori pe ecranul de start, sus în **View → Interface…** sau din **Commands…** (Workspace: …): **Toate** (toate taburile ediției tale), **Arhitectură**, **Structură și armare**, **Instalații**, **Teren și organizare de șantier** sau **Desen 2D**. Proiectul rămâne unul singur: uneltele unui tab ascuns sunt tot în Commands… și în scurtăturile de la tastatură, iar un model făcut într-un spațiu de lucru se deschide întreg în altul.
+Un spațiu de lucru arată doar taburile panglicii de care ai nevoie, în ordinea în care lucrezi cu ele. Îl alegi din butonul de lângă pictogramele de acces rapid, care arată spațiul de lucru în care ești, ori pe ecranul de start, sus în **View → Interface…** sau din **Commands…** (Workspace: …): **Toate** (toate taburile ediției tale), **Arhitectură**, **Structură și armare**, **Instalații**, **Teren și organizare de șantier** sau **Desen 2D**. Proiectul rămâne unul singur: uneltele unui tab ascuns sunt tot în Commands… și în scurtăturile de la tastatură, iar un model făcut într-un spațiu de lucru se deschide întreg în altul.
 
 ![Spațiile de lucru în View → Interface…](shots/workspaces.webp)
 
@@ -97,7 +97,7 @@ Cât e pornită o unealtă de desenare care are mai multe feluri de a desena, me
 
 ## Uneltele rapide
 
-Uneltele rapide sunt o bară de locuri la marginea din stânga a ferestrei, la stânga browserului proiectului (View → Interfață… poate plasa primele nouă plutind jos, peste vedere, sau le poate opri). Tastele <kbd>1</kbd>–<kbd>9</kbd> pornesc primele nouă; bara nu se oprește la nouă: arată câte locuri ai completat, atâtea câte încap pe înălțimea ferestrei, iar un buton **⋯** la capătul ei deschide restul într-un meniu. Uneltele de după a noua nu au tastă cu cifră. Încă două stau după a noua, în fiecare spațiu de lucru: **Script** (editorul Python) și **Grafuri**, dacă ediția ta le are. O bară pe care ai ales-o tu își păstrează uneltele; **Resetează uneltele rapide** le aduce înapoi. Fiecare spațiu de lucru are ale lui: pornesc așa cum le dă ediția ta, iar tu le alegi singur:
+Uneltele rapide sunt o bară de locuri la marginea din stânga a ferestrei, la stânga browserului proiectului (View → Interfață… poate plasa primele nouă plutind jos, peste vedere, sau le poate opri). Tastele <kbd>1</kbd>–<kbd>9</kbd> pornesc primele nouă; bara nu se oprește la nouă: arată câte locuri ai completat, atâtea câte încap pe înălțimea ferestrei, iar un buton **⋯** la capătul ei deschide restul într-un meniu. Uneltele de după a noua nu au tastă cu cifră. Încă patru stau după a noua, în fiecare spațiu de lucru: **Script** (editorul Python), **Grafuri**, **Text** (textul de adnotare) și **Tabel** (un tabel în vedere, ca cel din fila Desenare), dacă ediția ta le are; tooltip-urile lor arată numele și tastele (<kbd>TX</kbd>, <kbd>TT</kbd>). O bară pe care ai ales-o tu își păstrează uneltele; **Resetează uneltele rapide** le aduce înapoi. Fiecare spațiu de lucru are ale lui: pornesc așa cum le dă ediția ta, iar tu le alegi singur:
 
 - trage o unealtă din panglică pe un loc. O unealtă stă într-un singur loc, așa că îl lasă pe cel în care era;
 - trage un loc peste altul ca să le schimbi între ele;
@@ -235,7 +235,7 @@ Apasă o pictogramă de pe bara unui panou pliat ca să-l deschizi peste vedere 
 
 ## Ribonul pe o parte și bara plutitoare
 
-**Ribonul în stânga sau în dreapta.** **View → Interface… → Poziția ribonului** pune ribonul **Sus** (implicit), **În stânga** sau **În dreapta**, pentru spațiul de lucru în care ești (fiecare își ține poziția). Pe o parte, taburile devin o bandă de pictograme lângă vedere: ține cursorul peste una pentru nume, dă clic și grupurile ei se deschid ca un meniu lângă bandă, care se închide după o unealtă, la <kbd>Esc</kbd> sau la un clic în altă parte. Bara de sus păstrează sigla, File, spațiul de lucru, Commands… și restul. Merge în toate modurile, inclusiv Flow și Comfortable.
+**Ribonul în stânga sau în dreapta.** **View → Interface… → Poziția ribonului** pune ribonul **Sus** (implicit), **În stânga** sau **În dreapta**, pentru spațiul de lucru în care ești (fiecare își ține poziția). Pe o parte, taburile devin o bandă de pictograme lângă vedere: ține cursorul peste una pentru nume, dă clic și grupurile ei se deschid ca un meniu lângă bandă, care se închide după o unealtă, la <kbd>Esc</kbd> sau la un clic în altă parte. Bara de sus păstrează sigla, spațiul de lucru, Commands… și restul. Merge în toate modurile, inclusiv Flow și Comfortable.
 
 **Bara plutitoare.** Clic dreapta pe orice unealtă din ribon → **Adaugă la bara plutitoare** (sau trage o unealtă pe bară). Peste vedere apare o bară mică cu uneltele alese: o muți trăgând de mâner, o strângi cu săgeata, scoți o unealtă cu clic dreapta, sau toată bara cu **×**. Lapin o ține pentru fiecare spațiu de lucru, pe acest calculator. Nu există până nu adaugi o unealtă.
 
@@ -322,7 +322,7 @@ O paletă poate fi umplută și dintr-un fișier: o carte de culori (`.acb`, a l
 
 ## Meniurile Editare, Proiect și Unelte
 
-Lângă **File**, bara de sus are încă trei meniuri. Ele cuprind ce nu e unealtă de desenat și deschid ce rulează deja panglica, **Commands…** și tastatura, deci nu aduc nimic nou și funcționează la fel când ascunzi un buton din panglică prin ⚙.
+**File**, **Edit**, **Project** și **Tools** stau într-o bandă subțire în vârful ferestrei, deasupra taburilor; listele lor se deschid în jos peste panglică. Ultimele trei sunt meniuri aparte. Ele cuprind ce nu e unealtă de desenat și deschid ce rulează deja panglica, **Commands…** și tastatura, deci nu aduc nimic nou și funcționează la fel când ascunzi un buton din panglică prin ⚙.
 
 ![Meniul Edit](shots/menu-edit.webp)
 

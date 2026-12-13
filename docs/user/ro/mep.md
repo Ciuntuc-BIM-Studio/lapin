@@ -49,6 +49,8 @@ Când planul se schimbă după ce ai desenat câteva tronsoane, traseul urcă sa
 
 Tronsoanele unui traseu rămân în unghi drept față de axele planului, dacă materialul lui nu are reguli de pozare (cu MEP Pro: cupru în pași de 45°, PVC cu cel mult 45° pe colț). Oprește **Ortho** în bară ca să desenezi în orice unghi. O lungime sau un unghi tastate în casetă se iau exact cum le-ai tastat, ca la pereți.
 
+Un traseu stă în planul lui (pardoseală, tavan, perete) sau la cota lui și urcă ori coboară la port la fiecare capăt. Bifează **Port la port** în bară ca să-l desenezi **drept de la port la port**: capetele lui merg pe porturi așa cum sunt, iar cota lui trece uniform de la un port la celălalt, fără să coboare la plan, astfel că două doze dintr-un perete la aceeași înălțime se leagă printr-un singur tub orizontal (oprește și **Ortho** pentru unul oblic). Un traseu deja desenat se schimbă la fel cu **Drept de la port la port** în proprietățile lui.
+
 ### Capete libere
 
 **Conectează** leagă capătul unui traseu la un nod sau la alt traseu; **Deconectează** îl eliberează. Pe un nod, Conectează ia primul lui port disponibil. **Porturi libere** selectează tot ce e încă neconectat.
@@ -87,7 +89,7 @@ Un **corp de iluminat** pus de acum luminează vederile 3D Mediu și Realist, 10
 
 Un nod nu se oprește la cutiile rolurilor Lapin. Modelează-i corpul în **editorul de piese** (un tablou, o doză de derivație, un distribuitor al producătorului tău), apoi în **Instalații → Tipuri de aparate…**, la **Dintr-o piesă**, alege piesa și **rolul** pe care îl are (tablou, priză, robinet, centrală…: rolul îi dă clasa IFC și ce este în sistem) și **Tip nou de nod**. Tipul ia piesa drept corp, dimensiunea din piesă și porturile rolului mutate pe cutia piesei; **Corp** schimbă mai târziu piesa oricărui tip de aparat.
 
-Porturile se pun **oriunde pe corp**: selectează un nod într-o vedere 3D, **Adaugă port** în proprietățile lui (sau **Instalații → Adaugă port**) și dă clic pe fața lui unde intră tubul sau țeava; portul privește în afara feței, ia serviciul sistemului și ambele sensuri. Pe un nod cu tip merge pe **tip**, pus o dată pentru toate nodurile lui; pe un nod fără tip, doar pe acel nod. În **Tipuri de aparate…** lista **Porturi** le editează pe fiecare (cheie, serviciu, intrare, ieșire sau ambele, locul pe lățime, adâncime și înălțime de la bază, direcția, dimensiunea și **⧉**, mai multe trasee pe el); **Porturi proprii** pornește lista tipului de la a rolului, **Ale rolului** se întoarce la ele. Un port scos eliberează traseele de pe el (capetele lor rămân libere); totul e un singur pas de anulare.
+Porturile se pun **oriunde pe corp**: selectează un nod într-o vedere 3D, **Adaugă port** în proprietățile lui (sau **Instalații → Adaugă port**) și dă clic pe fața lui unde intră tubul sau țeava; portul privește în afara feței, ia serviciul sistemului și ambele sensuri. Pe un nod cu tip merge pe **tip**, pus o dată pentru toate nodurile lui; pe un nod fără tip, doar pe acel nod. În **Tipuri de aparate…** lista **Porturi** le editează pe fiecare (cheie, serviciu, intrare, ieșire sau ambele, locul pe lățime, adâncime și înălțime de la bază, direcția, dimensiunea și **⧉**, mai multe trasee pe el); **Porturi proprii** pornește lista tipului de la a rolului, **Ale rolului** se întoarce la ele. Un port scos eliberează traseele de pe el (capetele lor rămân libere); totul e un singur pas de anulare. Un nod cu dimensiuni proprii (**Lățime**, **Adâncime**, **Înălțime**) își ia porturile cu corpul: un port de pe o față rămâne pe fața aceea, proporțional (un tablou făcut mai înalt își păstrează portul de sus pe partea de sus), unul din afara corpului își păstrează distanța față de el, iar traseele de pe ele le urmează.
 
 Tipurile tale de noduri sunt **biblioteca** ta: **Gestionare → Setările proiectului… → Pachete de tipuri…** exportă tipurile alese într-un fișier `.lapintypes`, cu piesele și porturile lor, și le aduce în orice alt proiect.
 
@@ -120,6 +122,34 @@ Pe plan, simbolul unui aparat de perete atinge fața și se deschide spre camer�
 **Dispunere** are **Aparate de-a lungul unui perete** (alegi peretele pe partea unde merg: un număr distribuit egal, sau @ și o distanță), **Corpuri de iluminat într-o cameră** (clic în cameră: rânduri × coloane sub tavanul ei) și **Aparate deasupra tăieturii** (la fiecare clic: desenate întregi, punctate sau ascunse pe acest plan). Vizibilitate / Grafică are subcategoriile MEP **Iluminat**, **Prize**, **Comutație** și **Circuite de comandă**, așa că un plan de prize poate ascunde corpurile de iluminat, iar unul de iluminat prizele.
 
 **Extrase → Corpuri de iluminat, întrerupătoare și prize** dă fiecare aparat cu camera lui, pe ce e montat, înălțimea („1.10 FFL”) și circuitul de comandă. În IFC un aparat își păstrează clasa (IfcOutlet, IfcSwitchingDevice, IfcLightFixture…), spune pe ce e montat printr-un IfcRelConnectsElements numit „Mounted on”, iar fiecare circuit de comandă e un IfcDistributionCircuit de tip LIGHTING care grupează întrerupătorul și corpurile lui; un fișier Lapin citit înapoi își are aparatele din nou pe gazde.
+
+### Întâi dozele, apoi aparatajul
+
+Planul electricianului pentru constructor arată ce intră în pereți: **dozele** (doze îngropate, doze aparente, rame de montaj) și tuburile dintre ele. Ce se montează în fiecare doză e un al doilea desen sau o listă. Lapin lucrează la fel:
+
+1. Așază dozele cu **Aparat** (DV), alegând **Doză de aparataj** sau una din dozele îngropate ale Lapin (rotundă, cu 3, 4 sau 7 module; orientative). Pe un perete doza intră în el, cu fața în planul feței peretelui și cu o nișă cât adâncimea ei.
+2. Leagă dozele cu tuburi: **Traseu** cu **Port la port** dă un tub orizontal între două doze, la înălțimea lor. Porturile **sus** și **jos** ale unei doze iau oricâte tuburi fiecare.
+3. Selectează o doză: Proprietăți arată **Module** (folosite / disponibile) și **Aparataj**. **Adaugă aparat…** pune în ea o priză, un întrerupător, un variator sau un corp de iluminat (un tip al proiectului, unul din Lapin sau unul simplu). Fiecare aparat își ia locul de-a lungul dozei, se rotește și se mută cu ea și dispare când doza e ștearsă; **Scoate din doză** (crucea) îl lasă din nou de sine stătător. O doză cu mai multe module folosite decât are arată **depășit**.
+![O doză selectată: modulele folosite, priza și întrerupătorul montate în ea](shots/mep-frame-properties.webp)
+
+4. **Dispunere → Plan de aparataj** face un plan al etajului care desenează aparatele fiecărei doze pe un rând în fața ei; planurile pe care le aveai arată în continuare doar dozele și tuburile. **Doze sau aparataj** comută planul din față între cele două. **Extrase → Doze și aparatajul lor** listează fiecare doză cu camera, înălțimea și modulele ei și aparatele din ea.
+
+![Un plan de aparataj: dozele de pe peretele din față cu tubul dintre ele, priza și întrerupătorul desenate în fața primei doze](shots/mep-equipment-plan.webp)
+
+Așezarea unui aparat de sine stătător merge ca înainte; un astfel de aparat apare pe toate planurile și poate fi montat mai târziu într-o doză (`mep.fitDevice` cu id-ul lui îi mută traseele pe doză). În IFC doza e un IfcJunctionBox (POWER), iar aparatele sunt părțile ei (IfcRelAggregates).
+
+### Calculul electric: sarcini, curenți și cădere de tensiune
+
+Lapin calculează fiecare circuit electric din model, de fiecare dată când te uiți, fără să-l păstreze: schimbi un traseu, o sarcină sau o valoare și cifrele urmează.
+
+- Un **tablou** e un tablou de apartament (sau un nod al tău cu acest rol). Fiecare traseu care pleacă din el începe un **circuit**: tot ce se atinge din acel traseu prin trasee, ramificații, doze și întrerupătoare, până la alt tablou (un tablou secundar contează ca o sarcină, cererea lui).
+- **Sarcina** unui aparat e Puterea lui, altfel puterea tipului, altfel a rolului; a unei doze e a aparatelor din ea.
+- Selectează primul traseu al circuitului ca să vezi circuitul în Proprietăți: puterea instalată, cea cerută (× **coeficientul de cerere**), curentul, **căderea de tensiune** la cea mai depărtată sarcină și verificarea față de **limită** (cu roșu când e depășită). Tot acolo îi dai **numele**, **utilizarea** (iluminat, prize/forță, altele; Auto: iluminat când toate sarcinile sunt corpuri de iluminat), monofazat sau trifazat, **cos φ**, coeficientul de cerere, **secțiunea** și conductorul (cupru, aluminiu) și limita proprie. Orice alt traseu arată curentul, lungimea și căderea pe el și poate avea secțiunea lui. Un tablou arată circuitele și puterea cerută cu **simultaneitatea** (a lui, altfel după numărul de circuite). O doză sau un aparat arată sarcina, circuitul și căderea în punctul lui.
+- Formulele: I = P / (U₀ cos φ), trifazat P / (√3 U cos φ); ΔU = b (ρ₁ L / S cos φ + λ L sin φ) I cu b = 2 la monofazat și 1 la trifazat (IEC 60364-5-52, anexa G), L lungimea fiecărui traseu așa cum e construit. Fiecare bucată de traseu duce curentul a ceea ce e după ea.
+- **Instalații → Calcul electric…** ține valorile sistemului: U₀ 230 V, U 400 V, cos φ 0,9, ρ₁ 0,0225 (cupru) și 0,036 (aluminiu) Ω mm²/m, λ 0,08 mΩ/m, limite de 3 % la iluminat și 5 % la celelalte, coeficienți de cerere, secțiuni implicite și tabelul de simultaneitate al tablourilor (1:1, 2:0,9, 4:0,8, 6:0,7, 10:0,6). Valorile Lapin sunt marcate **orientativ**: normele și coeficienții sunt ale tale, de verificat și schimbat pentru proiect.
+- **Extrase → Circuite electrice** listează fiecare circuit sub tabloul lui, cu sarcinile, puterea cerută, curentul, secțiunea, lungimea, ΔU și verificarea, plus totalurile fiecărui tablou. În IFC fiecare circuit e un IfcDistributionCircuit, iar rezultatele pleacă în seturi de proprietăți ale Lapin (`Lapin_ElectricalCircuit`, `Lapin_ElectricalRun`, `Lapin_ElectricalBoard`, `Lapin_ElectricalFrame`).
+
+![Primul traseu al unui circuit selectat: sarcinile, curentul, căderea de tensiune față de limită și datele circuitului](shots/mep-circuit-properties.webp)
 
 ## Sisteme
 

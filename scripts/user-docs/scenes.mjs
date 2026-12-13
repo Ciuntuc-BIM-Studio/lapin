@@ -5171,6 +5171,7 @@ export const scenes = [
       t.expect(await t.page.locator('.schedule-grid input[value="EI2 30"]').count() === 1, 'the fire rating row reads the door type\'s FireRating');
       t.expect(await t.page.locator('[data-testid^=param-Manufacturer]').count() >= 2, 'the types\' Manufacturer is a row');
       t.expect(await toolbarClear(t), 'the schedule\'s toolbar lays out without its controls overlapping (report #65)');
+      t.expect(await t.page.locator('[data-testid=schedule-wrap] input:checked').count() === 1, 'Wrap text is on by default (decision 3210): a long name wraps in its card and the row grows');
       await t.shot('joinery-schedule', { of: '.schedule-pane', pad: 0 });
       // Its rows in the drawing language, one renamed in its settings (forum topic 369, decision 1093).
       await t.cmd('standards.options', { drawingLang: 'ro' });
@@ -7897,6 +7898,34 @@ export const scenes = [
       t.expect(mepTags.length >= 4, `Tag system tags the runs and radiators, found ${mepTags.length}`);
       await t.fit();
       await t.shot('mep-plan-tags', { of: '[data-testid=plan]', pad: 0 });
+      // Mounting boxes first (forum topic 451, decisions 3255–3257): two boxes on the front wall joined by a level conduit, a socket
+      // and a switch fitted into the first; Properties lists them, an equipment plan draws them in front of their box.
+      const b1 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 1.5, y: 0.4, host: 'wall' });
+      const b2 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 3, y: 0.4, host: 'wall' });
+      t.expect(!!b1.host && !!b2.host, 'both boxes sit on the wall');
+      await t.cmd('mep.drawRun', { systemId: b1.systemId, points: [[1.5, 0.4], [3, 0.4]], direct: true, start: { nodeId: b1.id }, end: { nodeId: b2.id } });
+      await t.cmd('mep.fitDevice', { frameId: b1.id, kind: 'socket' });
+      await t.cmd('mep.fitDevice', { frameId: b1.id, kind: 'switch' });
+      await select(t, b1.id);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-mep-frame-devices] li').count() === 2, 'the box lists its two devices');
+      await t.shot('mep-frame-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('mep.equipmentPlan');
+      await t.wait(800);
+      const eqView = await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().planViewId);
+      t.expect((await t.nodes()).find((n) => n.id === eqView)?.props.mepEquipment === 'equipment', 'Equipment plan makes a plan that draws the equipment');
+      await t.fit();
+      await t.shot('mep-equipment-plan', { of: '[data-testid=plan]', pad: 0 });
+      // The electrical calculation (decisions 3258–3260): a consumer unit feeding the first box; its home run shows the circuit.
+      const unit = await t.cmd('mep.placeNode', { systemId: b1.systemId, role: 'panel', storeyId: storey, x: 1.5, y: 2.5 });
+      const home = await t.cmd('mep.drawRun', { systemId: b1.systemId, points: [[1.5, 2.5], [1.5, 0.4]], start: { nodeId: unit.id }, end: { nodeId: b1.id } });
+      await t.cmd('mep.setCircuit', { runId: home.id, circuit: 'C1' });
+      await select(t, home.id);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-mep-electrical=circuit]').count() === 1, 'the home run shows its circuit');
+      await t.shot('mep-circuit-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await t.ui({ selection: null, selected: [] });
       await t.ui({ keyPlan: true });
     },
   },
@@ -12581,7 +12610,7 @@ export const scenes = [
       await t.page.keyboard.press('Shift+F12');
       await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
       const said = await t.page.locator('[data-testid=quad]').innerText();
-      t.expect(/Wall/.test(said) && /Edit/.test(said) && /Recent/.test(said) && /Selection/.test(said), `the Quad shows the wall's four quadrants (it says: ${said.replace(/\s+/g, ' ').slice(0, 160)})`);
+      t.expect(/Wall/i.test(said) && /Edit/i.test(said) && /Recent/i.test(said) && /Selection/i.test(said), `the Quad shows the wall's four quadrants (it says: ${said.replace(/\s+/g, ' ').slice(0, 160)})`);
       await t.shot('quad', { of: '[data-testid=quad]', pad: 12 });
       await t.page.keyboard.press('Escape');
       await t.wait(200);
@@ -12711,6 +12740,8 @@ export const scenes = [
       const { walls } = await house(t, { roof: false });
       await t.ui({ view: 'plan', planViewId: null, selection: null, selected: [] });
       await t.fit();
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -3, y: -3 }, { x: 15, y: 12 }));
+      await t.wait(400);
       const cad = async (f, ...a) => t.page.evaluate(async ([f, a]) => (await import('/src/viewport/cad/session.ts'))[f](...a), [f, a]);
       // A rectangle round the left room: its three walls and the inner one lie wholly inside it.
       await cad('startCommand', 'MARQUEE');
@@ -17259,6 +17290,8 @@ export const scenes = [
     // Stage 1: the catalogue is unsigned and not Lapin's own, so the dialog warns above the list.
     // Stage 2a (§12): a paid extension listed too (Paid, its price as indicative, sold by its author through their shop,
     // Buy, the seller's terms, the licence key asked at Install); its details pictured, nothing bought or installed.
+    // Format plugins (decision 3250): a script declaring the file formats it imports, with their known limits; its details
+    // show them, and the Formats tab lists every format with its providers (one opens its details in Browse).
     id: 'extensions',
     touches: ['core', 'furniture'],
     async run(t) {
@@ -17287,6 +17320,8 @@ export const scenes = [
       writeFileSync(join(dir, 'sablon-romania.lapin'), tpl);
       const py = Buffer.from('# lapin: name="Perimeter walls", version="1.0.0", requires="scripting"\nimport lapinbim as lapin\n\nwith lapin.batch("Perimeter walls"):\n    for (x1, y1, x2, y2) in [(0, 0, 8, 0), (8, 0, 8, 6), (8, 6, 0, 6), (0, 6, 0, 0)]:\n        lapin.architecture.add_wall(x1=x1, y1=y1, x2=x2, y2=y2, height=2.8)\n');
       writeFileSync(join(dir, 'perimeter_walls.py'), py);
+      const pts = Buffer.from('# lapin: name="Survey points", version="1.0.0", requires="scripting"\nimport lapinbim as lapin\n');
+      writeFileSync(join(dir, 'survey_points.py'), pts);
       const base = { schema: 1, version: '1.0.0', author, lapin: '*', homepage: 'https://github.com/Ciuntuc-BIM-Studio/lapin-extensions', forum: 'https://forum.lapinbim.com/c/lapin' };
       const index = { format: 'lapin-extensions-index', version: 1, extensions: [
         { ...base, id: 'ro.ciuntucbimstudio.mobilier-living', name: 'Mobilier living', kind: 'furniture', license: 'CC-BY-4.0', languages: ['ro'], tags: ['living', 'example'],
@@ -17295,6 +17330,12 @@ export const scenes = [
           summary: 'A project template with the storeys named the Romanian way.', contents: { file: 'sablon-romania.lapin' }, package: pkg('sablon-romania.lapin', tpl) },
         { ...base, id: 'ro.ciuntucbimstudio.pereti-perimetrali', name: 'Perimeter walls', kind: 'script', license: 'MIT', permissions: ['model.read', 'model.write'], requires: ['scripting'], tags: ['walls', 'python'],
           summary: 'A Python script: four walls round a rectangle, as one undo step.', contents: { file: 'perimeter_walls.py' }, package: pkg('perimeter_walls.py', py) },
+        { ...base, id: 'org.example.survey-points', name: 'Survey points (example)', kind: 'script', license: 'MIT', permissions: ['files.read', 'model.write'], requires: ['scripting'], tags: ['survey', 'points', 'example'],
+          summary: 'An example format plugin: survey points from a CSV or a Leica GSI file, as site points.', contents: { file: 'survey_points.py' }, package: pkg('survey_points.py', pts),
+          formats: [
+            { name: 'Survey points (CSV)', extensions: ['csv', 'txt'], import: true, export: true, limits: ['Points only: no breaklines or surfaces.', 'Coordinates in metres.'] },
+            { name: 'Leica GSI', extensions: ['gsi'], import: true, limits: ['GSI-16 only.'] },
+          ] },
         { ...base, id: 'ro.ciuntucbimstudio.hasuri-caramida', name: 'Hașuri cărămidă', kind: 'hatches', license: 'LicenseRef-Ciuntuc-EULA', tags: ['brick', 'hatch'],
           summary: 'Brick bond hatch patterns for plans and sections: running, Flemish, English and stack bond.', contents: { file: 'hasuri-caramida.pat', items: ['BRICK-RUNNING', 'BRICK-FLEMISH', 'BRICK-ENGLISH', 'BRICK-STACK'] },
           package: { url: 'https://store.lapinbim.com/api/licensed/ro.ciuntucbimstudio.hasuri-caramida/1.0.0', sha256: sha(Buffer.from('example')), size: 2048 },
@@ -17311,8 +17352,8 @@ export const scenes = [
         await dialog.locator('[data-action=extensions-catalogue]').click();
         await dialog.locator('[data-field=extensions-index]').fill(join(dir, 'index.json'));
         await dialog.locator('[data-action=extensions-index-set]').click();
-        await dialog.locator('[data-extension]').nth(3).waitFor({ timeout: 15_000 });
-        t.expect(await dialog.locator('[data-extension]').count() === 4, 'Browse lists the four extensions of the catalogue');
+        await dialog.locator('[data-extension]').nth(4).waitFor({ timeout: 15_000 });
+        t.expect(await dialog.locator('[data-extension]').count() === 5, 'Browse lists the five extensions of the catalogue');
         // Stage 1: a catalogue of one's own, unsigned, is read with a warning above the list.
         t.expect(await dialog.locator('[data-testid=extensions-unsigned]').isVisible(), 'an unsigned catalogue of one\'s own is said so above the list');
         await dialog.locator('[data-extension="ro.ciuntucbimstudio.mobilier-living"]').click();
@@ -17332,6 +17373,22 @@ export const scenes = [
         t.expect(await dialog.locator('[data-action=extension-install]').isDisabled(), 'Install waits for a licence key');
         await t.wait(200);
         await t.shot('extensions-paid', { of: '[data-extension-details="ro.ciuntucbimstudio.hasuri-caramida"]', pad: 8 });
+        // A format plugin (decision 3250): its details list the formats it handles, with Import, Export, Xref and known limits.
+        await dialog.locator('[data-extension="org.example.survey-points"]').click();
+        const formats = dialog.locator('[data-extension-details="org.example.survey-points"] [data-testid=extension-formats]');
+        await formats.waitFor({ timeout: 5000 });
+        t.expect(await formats.locator('[data-format]').count() === 2, 'its details list its two formats');
+        await t.shot('extensions-formats-details', { of: '[data-extension-details="org.example.survey-points"]', pad: 8 });
+        // The Formats tab: every format the catalogue's extensions declare, one row each, its providers beside it.
+        await dialog.locator('[data-tab-extensions=formats]').click();
+        const table = dialog.locator('[data-testid=extensions-formats]');
+        await table.waitFor({ timeout: 5000 });
+        t.expect(await table.locator('[data-format-row]').count() === 2, 'the Formats tab lists the two formats');
+        await t.wait(200);
+        await t.shot('extensions-formats', { of: '[data-dialog=extensions]', pad: 0 });
+        // A provider opens its details in Browse.
+        await table.locator('[data-action=extensions-format-open]').first().click();
+        await dialog.locator('[data-extension-details="org.example.survey-points"]').waitFor({ timeout: 5000 });
         // Install: downloaded, its SHA-256 checked, into My furniture.
         await dialog.locator('[data-extension="ro.ciuntucbimstudio.mobilier-living"]').click();
         await dialog.locator('[data-action=extension-install]').click();
@@ -19458,6 +19515,102 @@ export const scenes = [
       await t.ui({ selection: null, selected: [] });
       await look({ x: 6, y: 3, z: 1.2 }, Math.PI * 0.3, -0.35, 15);
       await t.shot('studio-helix', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
+    // Direct modelling (docs/plan-direct-3d-modelling.md, in-app idea #297, decision 3220): Ctrl + Push/Pull and DME make a new
+    // solid of a face, the original unchanged.
+    id: 'direct-modelling',
+    touches: ['studio', 'phases'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const plan = 'plan:' + storey;
+      const rect = (x0, y0, x1, y1) => ({ type: 'polyline', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], closed: true });
+      const draw = async (viewId, shape) => (await t.cmd('drafting.draw', { viewId, shape })).ids[0];
+      // A 3 × 2 m block, 1 m high.
+      const block = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(0, 0, 3, 2)), depth: 1 })).id;
+      const nodes = async () => t.nodes();
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      const look = async (target, azimuth, pitch, distance = 9) => {
+        await page.evaluate(async ([target, azimuth, pitch, distance]) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth, pitch, distance }, false), [target, azimuth, pitch, distance]);
+        await t.wait(700);
+      };
+      const middle = async () => { const b = await page.locator('[data-testid=view3d]').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+      const pickMiddle = async () => {
+        const [x, y] = await middle();
+        await page.mouse.move(x - 40, y - 30); await page.mouse.move(x, y, { steps: 6 });
+        await t.wait(900);
+        await page.mouse.click(x, y);
+        await t.wait(600);
+      };
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+
+      // Push/Pull on the top with New solid switched on in its bar (as Ctrl held): drawn in blue, half a metre typed, Enter.
+      await look({ x: 1.5, y: 1, z: 1 }, Math.PI / 4, -0.55);
+      await t.tool('studio.pushPull');
+      await pickMiddle();
+      t.expect(await page.locator('[data-axis-drag=alternate]').count() === 1, 'push/pull offers New solid in its bar');
+      await page.locator('[data-axis-drag=alternate]').click();
+      const [mx, my] = await middle();
+      await page.mouse.move(mx, my - 60, { steps: 8 });
+      await page.locator('.axis-drag-value input').fill(await length(0.5));
+      await t.shot('direct-new-solid', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(900);
+      const made = (await nodes()).find((n) => n.props.standalone === true);
+      t.expect(!!made, 'Ctrl + Push/Pull makes a new solid of its own');
+      t.expect(Math.abs(Number((await nodes()).find((n) => n.id === block).props.depth) - 1) < 1e-6, 'the block keeps its depth');
+      await t.keys('Escape');
+
+      // DME on the block's east side: the phase chosen in its bar.
+      await look({ x: 3, y: 1, z: 0.5 }, Math.PI, -0.3, 7);
+      await t.tool('studio.dme');
+      await pickMiddle();
+      const phase = page.locator('.axis-drag-options button', { hasText: 'Existing' });
+      if (await phase.count()) await phase.first().click();
+      await page.locator('.axis-drag-value input').fill(await length(0.4));
+      await t.shot('direct-dme', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(900);
+      t.expect((await nodes()).filter((n) => n.props.standalone === true).length === 2, 'DME makes a second new solid');
+      await t.keys('Escape');
+
+      // Closed outlines on the level (decision 3221): a 4 × 2 m rectangle and a line across it make two regions; Push/Pull in the
+      // larger one, where no face is under the cursor, makes it a solid of its own.
+      await draw(plan, rect(5, 0, 9, 2));
+      await draw(plan, { type: 'line', a: [6, -0.5], b: [6, 2.5] });
+      await look({ x: 7.5, y: 1, z: 0 }, Math.PI / 3, -0.7, 8);
+      await t.tool('studio.pushPull');
+      await pickMiddle();
+      t.expect(await page.locator('.axis-drag-value input').count() === 1, 'a click inside the region puts the arrow on it');
+      await page.locator('.axis-drag-value input').fill(await length(0.3));
+      await t.shot('direct-region', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(900);
+      const slab = (await nodes()).filter((n) => n.props.standalone === true).find((n) => Array.isArray(n.props.outline) && n.props.outline.every((q) => q[0] >= 6 - 1e-6));
+      t.expect(!!slab, 'the region right of the line is a new solid, the line splitting the rectangle');
+      await t.keys('Escape');
+
+      // The selection filter (decision 3222): Faces on, the block's top lit and picked, its chip offering Push/Pull and DME.
+      await t.tool('studio.selectFilter');
+      await t.wait(400);
+      t.expect(await page.locator('[data-subpick=filter]').count() === 1, 'Select faces and edges opens the filter\'s bar');
+      await page.locator('[data-subpick=filter] [data-mode=faces]').click();
+      await t.ui({ selection: null, selected: [] });
+      await look({ x: 1.5, y: 1, z: 1 }, Math.PI / 4, -0.55);
+      const [fx, fy] = await middle();
+      await page.mouse.move(fx - 30, fy - 20); await page.mouse.move(fx, fy, { steps: 6 });
+      await t.wait(900);
+      await page.mouse.click(fx, fy);
+      await t.wait(600);
+      t.expect(await page.locator('[data-subpick=picked]').count() === 1, 'a click with Faces on picks the face, its chip shown');
+      await t.shot('direct-select-faces', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Escape');
+      await page.locator('[data-subpick=close]').click();
     },
   },
   {
@@ -22986,7 +23139,7 @@ export const scenes = [
       await t.wait(1200);
       await t.shot('studio-panels-driving', { of: '[data-testid=view3d]', pad: 0 });
       // Sides, bottom and top (they butt into the sides), a back 8 mm thick set in by 10 mm.
-      const faces = (await t.call('studio.drivingFaces', { partId: part.id }))?.faces ?? [];
+      const faces = (await t.page.evaluate(async (a) => (await import('/src/engine/session.ts')).query('studio.drivingFaces', a), { partId: part.id }))?.faces ?? [];
       const key = (label) => faces.find((f) => f.label === label)?.key;
       for (const label of ['Left', 'Right', 'Bottom', 'Top']) await t.cmd('studio.addPartPanel', { partId: placed.id, face: key(label) });
       await t.cmd('studio.addPartPanel', { partId: placed.id, face: key('Back'), thickness: 0.008, shift: 0.01 });
@@ -22994,7 +23147,7 @@ export const scenes = [
       // Vertical panel: the left face picked through the ghost, the divider 300 in.
       await page.locator('[data-part-tool=panelVertical]').click();
       const view = await page.locator('[data-testid=view3d]').boundingBox();
-      const left = ((await t.call('studio.drivingFaces', { partId: placed.id }))?.faces ?? []).find((f) => f.label === 'Left');
+      const left = ((await t.page.evaluate(async (a) => (await import('/src/engine/session.ts')).query('studio.drivingFaces', a), { partId: placed.id }))?.faces ?? []).find((f) => f.label === 'Left');
       const at = await page.evaluate(async (c) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.({ x: c[0], y: c[1], z: c[2] }) ?? null, left.centre);
       const [x, y] = at ? [at.x, at.y] : [view.x + view.width * 0.38, view.y + view.height * 0.5];
       await page.mouse.move(x, y, { steps: 3 });

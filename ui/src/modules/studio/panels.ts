@@ -70,10 +70,12 @@ export function faceProblem(tool: PanelTool, face: DrivingFace | null): string |
 export interface PanelInfo {
   name?: string; face?: string; from?: string; thickness?: number | string; align?: string; shift?: number | string;
   limits?: string[]; insets?: Partial<Record<PanelSide, number | string>>; material?: string; when?: number | string;
+  /** The panels it meets in a mitre (decision 3187) and the edge that leads its grain (decision 3188). */
+  mitres?: string[]; grainEdge?: string;
 }
 
 /** The panel's form: every number as typed (a value or `=formula`). */
-export interface PanelForm { name: string; thickness: string; align: string; shift: string; limits: string[]; insets: Record<PanelSide, string>; material: string; active: boolean; when: string }
+export interface PanelForm { name: string; thickness: string; align: string; shift: string; limits: string[]; insets: Record<PanelSide, string>; material: string; active: boolean; when: string; grainEdge: string }
 
 const cell = (v: number | string | undefined, length: (m: number) => string): string =>
   v == null ? '' : typeof v === 'number' ? length(v) : `=${v}`;
@@ -84,6 +86,7 @@ export function panelForm(b: PanelInfo, length: (m: number) => string): PanelFor
   return {
     name: b.name ?? '', thickness: cell(b.thickness ?? PANEL_THICKNESS, length), align: b.align ?? 'inside', shift: cell(b.shift, length),
     limits: [...(b.limits ?? [])], insets, material: b.material ?? '', active: when !== '0', when: when === '0' || when === '1' ? '' : when,
+    grainEdge: b.grainEdge ?? '',
   };
 }
 
@@ -122,6 +125,8 @@ export function panelUpdate(partId: string, name: string, was: PanelForm, now: P
     args.insets = Object.keys(insets).length ? insets : null;
   }
   if (was.material !== now.material) args.material = now.material.trim() || null;
+  // The edge that leads its grain (decision 3188): a grain set as a word or a direction gives way to it.
+  if (was.grainEdge !== now.grainEdge) { args.grainEdge = now.grainEdge || null; if (now.grainEdge) args.grain = null; }
   if (was.active !== now.active || was.when !== now.when) args.when = !now.active ? 0 : now.when.trim() || null;
   if (now.name.trim() && now.name.trim() !== name) args.newName = now.name.trim();
   return Object.keys(args).length > 2 ? { args } : null;
@@ -130,3 +135,9 @@ export function panelUpdate(partId: string, name: string, was: PanelForm, now: P
 /** The panels a panel may stop at: the part's other panels. */
 export const otherPanels = (bodies: { name?: string; op?: string }[], own: string): string[] =>
   bodies.filter((b) => b.op === 'panel' && b.name && b.name !== own).map((b) => b.name!);
+
+/** `studio.partPanelJoint` for a mitre ticked or unticked in a panel's form (decision 3187): kept on both panels in one step. */
+export const mitreRequest = (partId: string, own: string, other: string, on: boolean) => ({ partId, a: own, b: other, kind: on ? 'mitre' : 'none' });
+
+/** `updatePartBody` for a grain edge picked with Panel grain in 3D (decision 3188): the panel under the cursor, the side of its edge. */
+export const grainEdgeRequest = (partId: string, hit: { body: string; side: string }) => ({ partId, name: hit.body, grainEdge: hit.side, grain: null });

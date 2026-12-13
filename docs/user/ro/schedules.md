@@ -58,6 +58,8 @@ Parametrii unei uși sau ai unei ferestre intră singuri în extrasul de tâmpl�
 
 **Tipuri nefolosite.** Un tip pe care nu-l folosește nicio ușă sau fereastră din model e lăsat afară din extras. **Tipuri nefolosite** din bara extrasului le arată din nou, cu numărul lor.
 
+**Textul lung trece pe rândul următor.** Un nume, o deschidere sau o observație mai late decât coloana lor, ca *Door 900×2100 (mirrored)*, continuă pe rândul următor în aceeași celulă: rândul crește cât să le cuprindă, textul rămâne sus în celulă, iar toate celulele rândului au înălțimea rândului. La fel pe ecran, pe planșă, în PDF și în DXF, în orice extras și tabel, nu doar la tâmplărie. **Wrap text** din bara extrasului e pornit implicit; oprit, un text lung se tipărește pe un singur rând, mai mic, ca înainte.
+
 ## Rânduri și coloane proprii
 
 Orice extras poate fi completat de mână, ca un tabel de calcul:

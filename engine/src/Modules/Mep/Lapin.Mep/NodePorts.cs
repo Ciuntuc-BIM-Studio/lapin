@@ -59,6 +59,36 @@ public static class NodePorts
 
     static JsonArray V(Vec3 v) => new(Math.Round(v.X, 6), Math.Round(v.Y, 6), Math.Round(v.Z, 6));
 
+    /// <summary>
+    /// A port's place on a node's body when the body changes size (forum topic 451), in its frame (X across and Y back, both from its
+    /// middle; Z up from its bottom): on the body or inside it, it keeps its place in proportion (a port on the top stays on the top);
+    /// beyond a face, it keeps its distance from that face.
+    /// </summary>
+    public static Vec3 Rescale(Vec3 at, Vec3 from, Vec3 to)
+    {
+        static double Mid(double v, double was, double now)
+        {
+            double a = was / 2, b = now / 2;
+            if (a < 1e-9) return v;
+            return Math.Abs(v) <= a + 1e-9 ? v * b / a : v + Math.Sign(v) * (b - a);
+        }
+        static double Up(double v, double was, double now)
+        {
+            if (was < 1e-9 || v < -1e-9) return v;
+            return v <= was + 1e-9 ? v * now / was : v + (now - was);
+        }
+        return new Vec3(Mid(at.X, from.X, to.X), Mid(at.Y, from.Y, to.Y), Up(at.Z, from.Z, to.Z));
+    }
+
+    /// <summary>A node's own ports moved with its body from one size to another (forum topic 451).</summary>
+    internal static void RescaleOwn(ICommandContext ctx, Entity node, Vec3 from, Vec3 to)
+    {
+        if (node.Attrs["ports"] is not JsonArray own || own.Count == 0 || (from - to).Length < 1e-9) return;
+        var attrs = node.CloneAttrs();
+        attrs["ports"] = ToJson(Read(own).Select(p => p with { At = Rescale(p.At, from, to) }));
+        ctx.Replace(node.With(attrs: attrs));
+    }
+
     /// <summary>A port as stored.</summary>
     public static JsonObject ToJson(RolePort p)
     {
@@ -191,7 +221,12 @@ public static class NodePorts
             var port = Parse(new JsonArray(spec), null).Single();
             if (onType)
             {
-                SetTypePorts(ctx, type!, ToJson([.. TypePorts(ctx.Model, type!), port]));
+                // Clicked on a node of its own size: the type's ports, the new one with them, put back on the type's box (forum topic 451).
+                var box = DeviceTypes.TypeBox(ctx.Model, e, role);
+                var size = TerminalMounting.Takes(role) ? box : Nodes.Size(ctx.Model, e, role);
+                var typeKeys = TypePorts(ctx.Model, type!).Select(p => p.Key).ToHashSet();
+                var seen = Nodes.LocalPorts(ctx.Model, e).Where(p => typeKeys.Contains(p.Key));
+                SetTypePorts(ctx, type!, ToJson([.. seen.Append(port).Select(p => p with { At = Rescale(p.At, size, box) })]));
             }
             else
             {

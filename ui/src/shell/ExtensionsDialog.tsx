@@ -12,6 +12,9 @@
  * what the engine found at its start (refused, and why), an On switch, and Restart now when a change waits for the next start.
  * Revocation (§4.3): a version the catalogue withdrew says so in Installed with its reason (a module is turned off at the next
  * start; a content pack stays installed).
+ * Format plugins (docs/plan-format-plugins.md, decision 3250): an extension's details list the file formats it declares, with
+ * Import, Export and Xref and its known limits; the Formats tab lists every format the catalogue's extensions handle, one row
+ * per format, each provider opening its details in Browse.
  */
 
 import { confirmAction } from './prompts';
@@ -20,12 +23,13 @@ import { Check, Download, ExternalLink, KeyRound, RefreshCw, Search, ShieldAlert
 import { notify, useUi } from '../app/store';
 import { engine, engineInBrowser, useSession } from '../engine/session';
 import { CATEGORY_ORDER, countByKind, filterCatalogue, sizeText, updatesOf, type InstalledExtension } from '../platform/extensions/install';
-import { compareVersions, compatibility, isNonCommercial, isPaid, isPermissive, KIND_INFO, PERMISSION_LABELS, PROVIDERS, runnable, type ExtensionKind, type Manifest } from '../platform/extensions/manifest';
+import { compareVersions, compatibility, isNonCommercial, isPaid, isPermissive, KIND_INFO, PERMISSION_LABELS, PROVIDERS, runnable, type ExtensionKind, type FormatCapability, type Manifest } from '../platform/extensions/manifest';
 import { cleanKey, isRevoked, LICENCE_MESSAGES } from '../platform/extensions/licence';
 import { FULL_ACCESS, isModuleKind, moduleStatus, refreshEngineModules, restartNow, setModuleEnabled, useEngineModules } from '../platform/extensions/moduleKind';
 import { takeExtensionsEntry, takeExtensionsTab } from '../platform/extensions/absent';
 import { usePluginReport } from '../platform/extensions/plugins';
 import { revocationOf } from '../platform/extensions/revoked';
+import { formatCount, formatRows } from '../platform/extensions/formats';
 import { saveProject } from '../engine/files';
 import { appFacts, contentInstallers, DEFAULT_INDEX, forgetLicence, install, loadCatalogue, setCatalogueAddress, uninstall, useExtensions } from '../platform/extensions/runtime';
 
@@ -101,6 +105,7 @@ function Details({ m, installed }: { m: Manifest; installed?: InstalledExtension
           <ul className="small" data-no-i18n>{m.contents.items.slice(0, 12).map((i) => <li key={i}>{i}</li>)}{m.contents.items.length > 12 && <li>…</li>}</ul>
         </div>
       )}
+      {!!m.formats?.length && <FormatTable formats={m.formats} />}
       {info.code && (
         <div className="ext-code small">
           {m.kind === 'module'
@@ -150,6 +155,65 @@ function Details({ m, installed }: { m: Manifest; installed?: InstalledExtension
   );
 }
 
+/** A yes or a dash in a format's Import / Export / Xref column. */
+const Mark = ({ on, what }: { on?: boolean; what: string }) => (on ? <Check size={12} aria-label={what} /> : <span className="muted" aria-label={`No ${what.toLowerCase()}`}>–</span>);
+
+/** The formats an extension declares: what it does with each, and what it is known not to do (decision 3250). */
+function FormatTable({ formats }: { formats: FormatCapability[] }) {
+  return (
+    <div className="ext-formats" data-testid="extension-formats"><span className="eyebrow">File formats</span>
+      <table className="ext-format-table small">
+        <thead><tr><th>Format</th><th>Import</th><th>Export</th><th>Xref</th></tr></thead>
+        <tbody>
+          {formats.map((f) => (
+            <tr key={f.name} data-format={f.name.toLowerCase()}>
+              <td><span data-no-i18n>{f.name}</span>{!!f.extensions?.length && <span className="muted" data-no-i18n> .{f.extensions.join(', .')}</span>}
+                {!!f.limits?.length && <ul className="ext-format-limits muted" data-no-i18n>{f.limits.map((l) => <li key={l}>{l}</li>)}</ul>}
+              </td>
+              <td><Mark on={f.import} what="Import" /></td><td><Mark on={f.export} what="Export" /></td><td><Mark on={f.xref} what="Xref" /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted">Known limits are the author&apos;s own words. Lapin&apos;s own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.</p>
+    </div>
+  );
+}
+
+/** Every format the catalogue's extensions handle, one row each, its providers opening their details in Browse (decision 3250). */
+function Formats({ onOpen }: { onOpen: (id: string) => void }) {
+  const { list, installed, loading, error } = useExtensions();
+  const [search, setSearch] = useState('');
+  const ids = useMemo(() => new Set(installed.map((x) => x.id)), [installed]);
+  const rows = useMemo(() => formatRows(list, ids, search), [list, ids, search]);
+  return (
+    <div className="ext-formats-tab">
+      <div className="ext-search"><Search size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search formats" data-field="extensions-formats-search" /></div>
+      {loading && <p className="muted small">Reading the catalogue…</p>}
+      {error && <p className="error-text small" role="alert">The catalogue could not be read: {error}</p>}
+      {!loading && !error && rows.length === 0 && <p className="muted small" data-testid="extensions-no-formats">No extension in the catalogue declares a file format yet. Lapin&apos;s own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.</p>}
+      {rows.length > 0 && (
+        <table className="ext-format-table small" data-testid="extensions-formats">
+          <thead><tr><th>Format</th><th>Extension</th><th>Import</th><th>Export</th><th>Xref</th></tr></thead>
+          <tbody>
+            {rows.flatMap((r) => r.providers.map((p, i) => (
+              <tr key={`${r.name}:${p.id}`} data-format-row={r.name.toLowerCase()}>
+                <td>{i === 0 && <><span data-no-i18n>{r.name}</span>{!!r.extensions.length && <span className="muted" data-no-i18n> .{r.extensions.join(', .')}</span>}</>}</td>
+                <td>
+                  <button type="button" className="link" data-action="extensions-format-open" data-extension={p.id} onClick={() => onOpen(p.id)}><span data-no-i18n>{p.name}</span></button>
+                  {p.installed && <> <span className="chip">installed</span></>}
+                  {!!p.limits.length && <ul className="ext-format-limits muted" data-no-i18n>{p.limits.map((l) => <li key={l}>{l}</li>)}</ul>}
+                </td>
+                <td><Mark on={p.import} what="Import" /></td><td><Mark on={p.export} what="Export" /></td><td><Mark on={p.xref} what="Xref" /></td>
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
 /** How the catalogue is signed (stage 1): by Lapin Extensions' key, or a catalogue of one's own left unsigned. */
 function Trust() {
   const { trust, from, loading, error } = useExtensions();
@@ -159,10 +223,10 @@ function Trust() {
   return <p className="small ext-trust warn" role="note" data-testid="extensions-unsigned"><ShieldAlert size={13} /> This catalogue is not signed by Lapin Extensions: install from it only if you trust who keeps it.</p>;
 }
 
-function Browse() {
+function Browse({ opened }: { opened?: string }) {
   const { list, loading, error, installed } = useExtensions();
-  // Opened on one entry (Send to renderer → D5's FBX extension): searched for, and picked.
-  const [entry] = useState(takeExtensionsEntry);
+  // Opened on one entry (Send to renderer → D5's FBX extension): searched for, and picked; or on a provider picked in Formats.
+  const [entry] = useState(() => (opened ? { id: opened, search: '' } : takeExtensionsEntry()));
   const [search, setSearch] = useState(entry?.search ?? '');
   const [kind, setKind] = useState<ExtensionKind | null>(null);
   const [picked, setPicked] = useState<string | null>(entry?.id ?? null);
@@ -280,7 +344,10 @@ function Installed() {
 }
 
 export function ExtensionsDialog() {
-  const [tab, setTab] = useState<'browse' | 'installed'>(takeExtensionsTab);
+  const [tab, setTab] = useState<'browse' | 'installed' | 'formats'>(takeExtensionsTab);
+  // A provider picked in Formats opens in Browse, a new Browse picking it.
+  const [opened, setOpened] = useState<{ id: string; n: number } | null>(null);
+  const openInBrowse = (id: string) => { setOpened((o) => ({ id, n: (o?.n ?? 0) + 1 })); setTab('browse'); };
   const { installed, list, chosen, from } = useExtensions();
   const connected = useSession((s) => s.connected);
   const [address, setAddress] = useState(chosen ?? '');
@@ -299,8 +366,9 @@ export function ExtensionsDialog() {
           <div className="tabs-inline">
             <button type="button" className={`tab-chip${tab === 'browse' ? ' on' : ''}`} data-tab-extensions="browse" onClick={() => setTab('browse')}>Browse</button>
             <button type="button" className={`tab-chip${tab === 'installed' ? ' on' : ''}`} data-tab-extensions="installed" onClick={() => setTab('installed')}>Installed <span className="muted" data-no-i18n>{installed.length}</span>{updates > 0 && <span className="badge" data-no-i18n>{updates}</span>}</button>
+            <button type="button" className={`tab-chip${tab === 'formats' ? ' on' : ''}`} data-tab-extensions="formats" onClick={() => setTab('formats')} title="The file formats extensions import, export or link">Formats <span className="muted" data-no-i18n>{formatCount(list)}</span></button>
           </div>
-          {tab === 'browse' ? <Browse /> : <Installed />}
+          {tab === 'browse' ? <Browse key={opened?.n ?? 0} opened={opened?.id} /> : tab === 'installed' ? <Installed /> : <Formats onOpen={openInBrowse} />}
         </div>
         <footer className="dialog-foot">
           {editing ? (

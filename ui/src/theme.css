@@ -63,7 +63,7 @@
 /* Classic: the browser and properties on white, the chrome (ribbon, tabs, status, dialogs) grey; compact; square; plain labels. */
 [data-theme="classic"] body { font-size: 12px; }
 [data-theme="classic"] .panel { background: #ffffff; }
-[data-theme="classic"] .topbar, [data-theme="classic"] .tabs-row { background: var(--panel); }
+[data-theme="classic"] .topbar, [data-theme="classic"] .tabs-row, [data-theme="classic"] .menu-strip { background: var(--panel); }
 [data-theme="classic"] .tab.on { background: #ffffff; border-bottom-color: var(--accent); }
 [data-theme="classic"] :is(.eyebrow, .btn, .menu-head, .group-label, .rail-label, .ifc-kind, .tree-set .set-name, .chip, .status .mods, .view-title, .layer-edit th, .scope-bar .scope-what, .loc h4, .schedule-settings h4, .mode-chip > span:first-child, .fold-bar, .studio-steps-title, .profile-picker-list li.profile-group-head, .profile-list li.profile-group-head, .doc-atom-tag, .doc-picker-list h5, .schedule-editor-head, .tb-fields h5, .sy-category, .my-cat-title, .script-palette-heading, .part-tree .part-title, .graphs-inspector .graphs-section-title, .part-params .part-param-group td, .finish-painter .part-title) { text-transform: none; letter-spacing: 0; }
 [data-theme="classic"] :is(button, input, select, textarea, .btn, .dialog, .menu, .menu-pop, .search, .recent, .template, .workspace-switch, .quick-access, .icon, .panel-overlay, .kbd, kbd) { border-radius: 2px; }
@@ -144,6 +144,9 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .start-flow > span:first-of-type { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
 .start-lang { display: inline-flex; align-items: center; gap: 6px; }
 .start-lang select { padding: 2px 4px; }
+.recent-row { display: flex; align-items: center; gap: 6px; }
+.recent-row .recent { flex: 1; min-width: 0; }
+.recent-head { display: flex; align-items: baseline; justify-content: space-between; }
 .recent-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .recent-name { font-weight: 700; font-size: 14px; }
 /* The templates to start from (decision 261): a picture, a name and a line each. */
@@ -187,6 +190,12 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .workspace { display: flex; flex-direction: column; height: 100%; }
 .topbar { background: var(--panel); border-bottom: 1px solid var(--rule); }
 .tabs-row { display: flex; align-items: center; gap: 2px; padding: 4px 8px 0; border-bottom: 1px solid var(--rule); }
+/* The menu strip above the tabs: File, Edit, Project, Tools in a line of minimal height; their dropdowns open downward over the ribbon. */
+.menu-strip { display: flex; align-items: center; gap: 0; height: 22px; padding: 0 6px; box-sizing: border-box; border-bottom: 1px solid var(--rule); font-size: 12px; position: relative; z-index: 21; }
+.menu-strip .menu-host { display: flex; align-items: center; height: 100%; }
+.menu-strip .tab { padding: 0 9px; height: 100%; border-bottom: 0; border-radius: 2px; font-size: 12px; line-height: 20px; }
+.menu-strip .tab:hover, .menu-strip .tab.on { background: var(--wash); }
+.menu-strip .menu { font-size: 13px; }
 .brand { padding: 4px 14px 6px 6px; border: 0; background: none; font-weight: 900; font-size: 15px; letter-spacing: -0.02em; cursor: pointer; }
 .tab { padding: 6px 12px 7px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; color: var(--ink-muted); font-weight: 500; }
 /* The tabs on one line (decision 367): those that do not fit go under More ▾ at the strip's end; the search box narrows first. */
@@ -2835,6 +2844,13 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .ext-sha { font-family: ui-monospace, monospace; }
 .ext-items ul, .ext-code ul { margin: 4px 0 0; padding-left: 18px; }
 .ext-code { border: 1px solid var(--rule-strong); border-radius: 3px; padding: 6px 8px; }
+/* Format plugins (decision 3250): the formats an extension declares, and the Formats tab's table. */
+.ext-format-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.ext-format-table th { text-align: left; font-weight: 500; color: var(--ink-muted); border-bottom: 1px solid var(--rule-strong); padding: 2px 6px 2px 0; }
+.ext-format-table td { vertical-align: top; border-bottom: 1px solid var(--rule); padding: 3px 6px 3px 0; }
+.ext-format-table th:nth-last-child(-n+3), .ext-format-table td:nth-last-child(-n+3) { width: 52px; text-align: center; }
+.ext-format-limits { margin: 2px 0 0; padding-left: 16px; }
+.ext-formats-tab { display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow: auto; }
 .ext-code p { margin: 0 0 4px; display: flex; gap: 6px; align-items: flex-start; }
 .ext-links { margin-top: auto; align-items: center; gap: 6px; }
 .ext-installed { display: flex; flex-direction: column; gap: 6px; }
@@ -4380,3 +4396,13 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .quad-item:disabled { opacity: 0.45; cursor: default; }
 .quad-keys { color: var(--muted); font-size: 11px; }
 .quad-foot { margin-top: auto; }
+
+/* Faces, edges and boundaries picked in 3D (decision 3222): the filter's bar, the picked part's chip, what is lit. */
+.subpick-bar { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100% - 32px); flex-wrap: wrap; }
+.subpick-chip { position: absolute; bottom: 168px; left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100% - 32px); }
+.subpick-chip .mode-hint { overflow: hidden; text-overflow: ellipsis; }
+.subpick-overlay { pointer-events: none; }
+.subpick-face { fill: var(--accent, #b5532d); fill-opacity: 0.22; stroke: var(--accent, #b5532d); stroke-width: 2; }
+.subpick-face.hover { fill-opacity: 0.12; stroke-dasharray: 5 3; }
+.subpick-edge { fill: none; stroke: var(--accent, #b5532d); stroke-width: 4; stroke-linecap: round; }
+.subpick-edge.hover { stroke-width: 3; stroke-opacity: 0.7; }

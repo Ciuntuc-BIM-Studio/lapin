@@ -55,7 +55,7 @@ public class ScheduleTests
         Assert.Equal((3, 2, 5), (w.Counts["Ground floor"], w.Counts["Level 1"], w.Total));
         Assert.Equal("W1.3", Schedules.OccurrenceMark(w, w.Occurrences[2]));
         Assert.Equal("Ground floor", w.Occurrences[2].Level);
-        var bands = ScheduleLayout.Bands(data, ScheduleTable.Of(f.Model.Get(Schedule(f))!));
+        var bands = ScheduleLayout.Bands(data, ScheduleTable.Of(f.Model.Get(Schedule(f))!) with { Wrap = false });
         var texts = Texts(bands.SelectMany(b => b.Pens));
         foreach (var t in new[] { "W1", "D1", "1200", "1500", "900", "2100", "Ground floor", "Level 1", "3", "2", "5", "tilt & turn right + side hung left" })
             Assert.Contains(t, texts);
