@@ -206,6 +206,9 @@ public class DesignCheckTests
         Assert.True(r.VEd1 > r.VRdc);
         // ρl stops at 2 %, the limit of 6.4.4(1); ν falls with the class (0.6(1 − fck/250)), so a C50/30 slab's VRd,max rises with fcd.
         Assert.Equal(0.02, ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, 0.1, 0.1, C25).RhoL, 9);
+        // 6.4.4(1) takes the two directions' ratios' geometric mean, √(ρx ρy): half the bars across one way (0.42 % against 0.83 %)
+        // gives 0.5904 %, which their arithmetic mean (0.625 %) would not.
+        Assert.Equal(0.0059042, ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, 0.0083 * 0.164, 0.0042 * 0.164, C25).RhoL, 6);
         Assert.Equal(0.48, ConcreteDesign.Nu1(C25 with { Fck = 50e6 }), 9);
         // A smaller column: a shorter perimeter and a higher stress for the same load.
         Assert.True(ConcreteDesign.Punching(0.3, 0.3, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25).VEd1 > r.VEd1);

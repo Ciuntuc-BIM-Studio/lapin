@@ -1193,7 +1193,7 @@ public sealed class DesignRun
                 reasons.Add($"the adjacent spans differ by more than 25% along {axis} ({Checks.F(before, "0.00")} m and {Checks.F(after, "0.00")} m)");
         }
         return reasons.Count == 0
-            ? (true, "the adjacent spans are within 25% either way and a wall or bracing works along both plan directions")
+            ? (true, "the adjacent spans are within 25% either way and a wall or bracing works along both plan directions anywhere in the model")
             : (false, string.Join("; ", reasons));
     }
 
