@@ -14,6 +14,9 @@ public sealed record GridRow(string Key, bool Manual, List<string> Cells, HashSe
 public sealed record EditableGrid(string Title, List<GridColumn> Columns, List<GridRow> Rows)
 {
     public ScheduleGrid ToGrid() => new(Title, Columns.Select(c => c.Label).ToList(), Rows.Select(r => (IReadOnlyList<string>)r.Cells).ToList());
+
+    /// <summary>The rows that are a group's heading (<see cref="ScheduleGrid.HeadingKey"/>), by their place.</summary>
+    public HashSet<int> Headings() => [.. Rows.Select((r, i) => (r, i)).Where(x => ScheduleGrids.IsHeading(x.r.Key)).Select(x => x.i)];
 }
 
 /// <summary>
@@ -24,6 +27,9 @@ public sealed record EditableGrid(string Title, List<GridColumn> Columns, List<G
 public static class ScheduleGrids
 {
     public const string ManualRow = "m:";
+
+    /// <summary>Whether a row's key is a group's heading's (<see cref="ScheduleGrid.HeadingKey"/>).</summary>
+    public static bool IsHeading(string rowKey) => rowKey.StartsWith("r:" + ScheduleGrid.HeadingKey, StringComparison.Ordinal);
 
     public static List<(string Id, string Label)> CustomColumns(Entity s) => s.Attrs["customColumns"] is JsonArray a
         ? a.OfType<JsonObject>().Where(o => (string?)o["id"] != null).Select(o => ((string)o["id"]!, (string?)o["label"] ?? "")).ToList() : [];
@@ -69,7 +75,17 @@ public static class ScheduleGrids
                     : Lapin.Model.NaturalOrder.Ordinal.Compare(a, c);
                 return desc ? -r : r;
             }
-            rows = [.. rows.Order(Comparer<GridRow>.Create(Compare))];
+            // Grouped under headings (decision 3320): each group's rows sorted under its heading, the headings where they are.
+            var sorted = new List<GridRow>();
+            var run = new List<GridRow>();
+            void Flush() { sorted.AddRange(run.Order(Comparer<GridRow>.Create(Compare))); run.Clear(); }
+            foreach (var r in rows.Where(r => !r.Manual))
+            {
+                if (IsHeading(r.Key)) { Flush(); sorted.Add(r); } else run.Add(r);
+            }
+            Flush();
+            var manual = rows.Where(r => r.Manual).ToList();
+            rows = sorted.Any(r => IsHeading(r.Key)) ? [.. sorted, .. manual.Order(Comparer<GridRow>.Create(Compare))] : [.. rows.Order(Comparer<GridRow>.Create(Compare))];
         }
         if (total != null) rows.Add(total);
         return new EditableGrid(grid.Title, columns, rows);

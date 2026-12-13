@@ -66,6 +66,8 @@ Văzut de jos în 3D: un tavan cu grilă de 600 × 1200, cu un corp de iluminat 
 
 Într-un plan, tavanul se desenează ca conturul a ce se află deasupra planului de secționare, ca celelalte elemente de deasupra, dacă stilul vederii arată elementele de deasupra (**Vedere → Setările vederii**). Ca să vezi tavanele de jos, pune **Văzut din** al planului pe **jos (plan de plafon)** în **Vedere → Setările vederii**: un plan de tavan reflectat. Vezi [Secțiuni, fațade și 3D](views.md).
 
+**Selectarea unui tavan într-un plan.** Într-un plan de tavan, un clic oriunde în conturul tavanului îl selectează, nu doar pe margine: ce este tăiat sau desenat peste el (un perete, un stâlp, simbolul unui panou de iluminat) se ia primul, iar suprafața unei camere sau planșeul de dedesubt vin după tavan. Într-un plan obișnuit, suprafața tavanului este ultima pe care o ia un clic, deci un clic într-o cameră selectează camera; pentru a lua tavanul acolo, apasă <kbd>Tab</kbd> cu cursorul peste el (aprinde următorul element de sub cursor, <kbd>Shift</kbd> <kbd>Tab</kbd> pe cel dinainte, iar un clic îl selectează pe cel aprins: vezi [Interfața](interface.md)).
+
 ![Tavanele într-un plan de tavan reflectat](shots/ceilings-plan.webp)
 
 ## Cantități și IFC

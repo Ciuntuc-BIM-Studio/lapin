@@ -1,6 +1,16 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "สารบัญแผ่นงาน",
+  "Issue date": "วันที่ออก",
+  "Last issue": "การออกล่าสุด",
+  "A heading for each discipline, its sheets under it": "หัวข้อสำหรับแต่ละสาขา โดยมีแผ่นงานอยู่ด้านล่าง",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "ลำดับของสาขา: ชื่อหรือรหัส คั่นด้วยจุลภาค (A, P, M, E, G) สาขาอื่นตามมา",
+  "The columns the index shows": "คอลัมน์ที่สารบัญแสดง",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "ประเภทแบบที่สารบัญไม่รวม (แบบผลิต รายละเอียด)",
+  "A sheet needs a number.": "แผ่นงานต้องมีหมายเลข.",
+  "A sheet needs a title.": "แผ่นงานต้องมีชื่อ.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "โครงถักจากเส้น",
   "Replace frame lines": "แทนที่เส้นของโครง",
@@ -86,8 +96,26 @@ export const TH: Record<string, string> = {
   "Section (mm²)": "หน้าตัด (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "ขีดจำกัด (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "กระแสพิกัด",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "กระแสพิกัดของตู้ไฟ (สวิตช์หลักหรืออุปกรณ์ขาเข้า) กระแสความต้องการที่เกินจะถูกทำเครื่องหมาย ว่าง: ไม่ตรวจ",
+  "overloaded": "เกินพิกัด",
+  "Cable": "สายไฟ",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "กระแสของวงจรเทียบกับที่ขนาดหน้าตัดรับได้ (ตารางสายไฟของระบบ) และหน้าตัดเล็กที่สุดที่รับได้",
+  "Cable currents, copper": "กระแสสายไฟ ทองแดง",
+  "Cable currents, aluminium": "กระแสสายไฟ อะลูมิเนียม",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "หน้าตัด mm²:กระแส A ที่สายไฟหน้าตัดนั้นรับได้ตามการติดตั้ง หน้าตัดระหว่างแถวใช้แถวที่อยู่ล่าง",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "เขียนแถวเป็น หน้าตัด:กระแส เช่น 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "สายไฟรับกระแสตามแถวของหน้าตัด หน้าตัดที่แนะนำคือเล็กที่สุดที่รับได้ กระแสสายไฟของ Lapin เป็นลำดับค่าอ้างอิงของตัวเอง ไม่ใช่ตารางของมาตรฐาน: ใส่ค่าของการติดตั้งของคุณจากมาตรฐาน (วิธีติดตั้ง การจัดกลุ่ม และอุณหภูมิ).",
+  "Capacity (A)": "กระแสที่รับได้ (A)",
+  "Suggested (mm²)": "แนะนำ (mm²)",
+  "ΔU over": "ΔU เกิน",
+  "Cable over": "สายไฟเกิน",
+  "ΔU and cable over": "ΔU และสายไฟเกิน",
+  "Over rating": "เกินพิกัด",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "กล่องติดตั้งอุปกรณ์",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "วางกล่องฝังผนัง: ท่อร้อยสายเข้ามาในกล่อง และอุปกรณ์ติดตั้งอยู่ในกล่อง เครื่องมืออุปกรณ์ที่ตั้งเป็นกล่อง",
   "Modules": "โมดูล",
   "In box": "ในกล่อง",
   "Take out of the box": "นำออกจากกล่อง",
@@ -152,6 +180,7 @@ export const TH: Record<string, string> = {
   "Erase what is in the marquee": "ลบสิ่งที่อยู่ในกรอบเลือก",
   "Clear the marquee (the selection stays)": "ล้างกรอบเลือก (การเลือกยังอยู่)",
   "Nothing in the marquee.": "ไม่มีอะไรในกรอบเลือก.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "ในรูปแบบเมาส์นี้ Shift จะเอาองค์ประกอบออกจากการเลือก ส่วน Ctrl จะเพิ่มเข้าไป (ไฟล์ → การตั้งค่า หรือรูปแบบเมาส์ในแถบสถานะ).",
   "Marquee": "กรอบเลือก",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "วาดสี่เหลี่ยมหรือรูปหลายเหลี่ยมที่คงอยู่บนแปลนและเลือกสิ่งที่อยู่ภายใน",
   "Marquee: first corner [Polygon/Crossing/Clear]": "กรอบเลือก: มุมแรก [Polygon/Crossing/Clear]",
@@ -15157,6 +15186,11 @@ export const TH: Record<string, string> = {
   "The profile turned upside down": "โปรไฟล์กลับหัว",
   "Wrap at free ends": "หุ้มปลายที่เป็นอิสระ",
   "Shape at start": "รูปร่างที่จุดเริ่ม",
+  "Cut angle at start": "มุมตัดที่จุดเริ่ม",
+  "Cut angle at end": "มุมตัดที่จุดปลาย",
+  "The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.": "ปลายผนังตัดเฉียงในแปลน เป็นองศาจากแนวฉาก (0 หรือว่าง: ฉาก) + ให้ผิวด้านซ้าย (L) ยื่นเลยปลาย − ให้ผิวด้านขวา (R) ยื่น แนวตัดผ่านปลายแกนและทุกชั้นสิ้นสุดที่แนวนี้ ใช้ได้เฉพาะปลายอิสระ: ปลายที่เชื่อมต่อจะถูกตัดตามการเชื่อมต่อ ลากกริปของมันในแปลนได้.",
+  "Drag to cut the end at an angle (bevel)": "ลากเพื่อตัดปลายเฉียง (ลบมุม)",
+  "Square this end": "ทำให้ปลายนี้เป็นฉาก",
   "Shape at end": "รูปร่างที่จุดสิ้นสุด",
   "Opening closures": "การปิดช่องเปิด",
   "Closure": "การปิด",
@@ -18643,4 +18677,8 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `แสดง ${m[1]} / ${m[2]}`],
   [/^Marquee: (\d+) selected\.$/, (m) => `กรอบเลือก: เลือก ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `คอลัมน์ (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `ไม่รวม (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `แผ่นงานอื่นมีหมายเลข ${m[1]} แล้ว.`],
 ];

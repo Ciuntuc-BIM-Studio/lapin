@@ -1,6 +1,16 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Ritningsförteckning",
+  "Issue date": "Utgivningsdatum",
+  "Last issue": "Senaste utgivning",
+  "A heading for each discipline, its sheets under it": "En rubrik för varje disciplin, med dess ritningar under",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Disciplinernas ordning: namn eller koder åtskilda med kommatecken (A, P, M, E, G); övriga följer",
+  "The columns the index shows": "Kolumnerna som förteckningen visar",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Ritningstyper som förteckningen utelämnar (verkstadsritningar, detaljer)",
+  "A sheet needs a number.": "Ett blad behöver ett nummer.",
+  "A sheet needs a title.": "Ett blad behöver en titel.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Fackverksstol från linjer",
   "Replace frame lines": "Ersätt ramens linjer",
@@ -86,8 +96,26 @@ export const SV: Record<string, string> = {
   "Section (mm²)": "Area (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "Gräns (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "Märkström",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "Centralens märkström (huvudbrytare eller inkommande apparat); en belastningsström över den markeras. Tom: kontrolleras inte",
+  "overloaded": "överbelastad",
+  "Cable": "Kabel",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "Gruppens ström mot vad dess area klarar (systemets kabeltabell), och den minsta area som klarar den",
+  "Cable currents, copper": "Kabelströmmar, koppar",
+  "Cable currents, aluminium": "Kabelströmmar, aluminium",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "Area mm²:ström A, vad en kabel med den arean klarar som förlagd; en area mellan rader tar raden under",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "Skriv raderna som area:ström, t.ex. 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "En kabel klarar strömmen i raden för sin area; den föreslagna arean är den minsta som klarar den. Lapins kabelströmmar är en egen vägledande skala, inte standardens tabell: ange din anläggnings enligt normen (förläggningssätt, gruppering och temperatur).",
+  "Capacity (A)": "Strömvärde (A)",
+  "Suggested (mm²)": "Föreslagen (mm²)",
+  "ΔU over": "ΔU över",
+  "Cable over": "Kabel över",
+  "ΔU and cable over": "ΔU och kabel över",
+  "Over rating": "Över märkström",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "Apparatdosa",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "Placerar infällda dosor på väggar: rören går in i dem och apparaterna sitter i dem. Verktyget Enhet, inställt på en dosa",
   "Modules": "Moduler",
   "In box": "I dosan",
   "Take out of the box": "Ta ut ur dosan",
@@ -152,6 +180,7 @@ export const SV: Record<string, string> = {
   "Erase what is in the marquee": "Radera det som är i markeringsramen",
   "Clear the marquee (the selection stays)": "Ta bort markeringsramen (markeringen finns kvar)",
   "Nothing in the marquee.": "Inget i markeringsramen.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "I den här musstilen tar Skift bort element ur markeringen; Ctrl lägger till dem (Arkiv → Inställningar, eller musstilen i statusfältet).",
   "Marquee": "Markeringsram",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Rita en rektangel eller polygon som stannar på planen och väljer det som är i den",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Markeringsram: första hörnet [Polygon/Crossing/Clear]",
@@ -15157,6 +15186,11 @@ export const SV: Record<string, string> = {
   "The profile turned upside down": "Profilen vänd upp och ned",
   "Wrap at free ends": "Avslut vid fria ändar",
   "Shape at start": "Form i början",
+  "Cut angle at start": "Snittvinkel i början",
+  "Cut angle at end": "Snittvinkel i slutet",
+  "The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.": "Änden snedskuren i plan, i grader från vinkelrät (0 eller tom: vinkelrät). + för vänster sida (L) förbi änden, − höger sida (R); snittet går genom axelns ände och varje skikt slutar på det. Bara en fri ände: en ansluten ände skärs av sin anslutning. Dess grepp i plan drar det.",
+  "Drag to cut the end at an angle (bevel)": "Dra för att snedskära änden (fasning)",
+  "Square this end": "Gör denna ände vinkelrät",
   "Shape at end": "Form i slutet",
   "Opening closures": "Öppningsavslut",
   "Closure": "Avslut",
@@ -18643,4 +18677,8 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visas`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Markeringsram: ${m[1]} valda.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Kolumner (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Utelämnade (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Ett annat blad har numret ${m[1]}.`],
 ];

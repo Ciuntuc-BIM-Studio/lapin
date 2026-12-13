@@ -21,6 +21,7 @@ import { saveFile, safeFileName } from '../engine/files';
 import { DrawingLayer } from './DrawingLayer';
 import { TakeoffControls } from './TakeoffControls';
 import { FieldScheduleControls } from '../modules/architecture/FieldScheduleControls';
+import { SheetIndexControls } from '../modules/architecture/SheetIndexControls';
 import { RebarScheduleControls } from '../modules/rebar/partitions';
 import { placeOnSheet, sheetsFor } from '../modules/cost/schedules';
 import type { PenDto } from './drawing';
@@ -179,6 +180,7 @@ export function ScheduleView() {
         {kind === 'rebar' && <RebarScheduleControls id={node.id} partitions={node.props.partitions} />}
         {kind === 'quantities' && <TakeoffControls id={node.id} groupBy={node.props.groupBy} classes={node.props.classes} />}
         {kind === 'fields' && <FieldScheduleControls id={node.id} />}
+        {kind === 'sheets' && <SheetIndexControls id={node.id} props={node.props} />}
         {kind === 'wallSweeps' && (
           <select value={Array.isArray(node.props.groupBy) ? String(node.props.groupBy[0] ?? '') : ''} title="What the wall sweeps are added up by first" data-testid="sweeps-group"
             onChange={(e) => void execute('architecture.updateSchedule', { id: node.id, groupBy: e.target.value ? [e.target.value] : null })}>

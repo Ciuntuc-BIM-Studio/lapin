@@ -1145,6 +1145,40 @@ export const scenes = [
     },
   },
   {
+    // A bevelled end (in-app report #307, decision 3340): an ETICS wall's end cut at 30° typed in Properties (Cut angle at end),
+    // every layer ending on the one line, and a 200 mm block wall beside it at −45° with its angle grip in plan.
+    id: 'wall-end-angle',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const etics = (await t.cmd('architecture.createWallType', { name: 'ETICS 375', layers: [
+        { material: 'Render', thickness: 0.01 }, { material: 'Insulation', thickness: 0.1 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.015 }] })).id;
+      const block = (await t.cmd('architecture.createWallType', { name: 'Block 200', layers: [{ material: 'Concrete block', thickness: 0.2, core: true }] })).id;
+      const storeyId = await t.storey();
+      const wall = (await t.cmd('architecture.addWall', { storeyId, typeId: etics, x1: 0, y1: 0, x2: 3, y2: 0 })).id;
+      const other = (await t.cmd('architecture.addWall', { storeyId, typeId: block, x1: 0, y1: -1.5, x2: 3, y2: -1.5 })).id;
+      await t.cmd('architecture.setWallEndAngle', { ids: [other], end: 'end', angle: -45 });
+      const structure = t.page.locator('select:has(option[value=noFinishes])').first();
+      if (await structure.count()) await structure.selectOption('all');
+      await select(t, wall);
+      await t.wait(400);
+      const field = t.page.locator('[data-field=wall-end-angle-end]');
+      t.expect(await field.count() === 1 && await t.page.locator('[data-field=wall-end-angle-start]').count() === 1, 'Properties offers Cut angle at start and Cut angle at end');
+      await field.fill('30');
+      await field.press('Enter');
+      await t.wait(700);
+      const cut = (await t.nodes()).find((n) => n.id === wall);
+      t.expect(Math.abs((cut?.props.endAngle ?? 0) - 30) < 1e-9 && cut?.props.startAngle == null, `the end is cut at 30°, the start square (${cut?.props.startAngle}, ${cut?.props.endAngle})`);
+      await t.shot('wall-end-angle-properties', { of: 'aside.props dl:has([data-field=wall-end-angle-end])', pad: 6 });
+      // The block wall selected: its free ends' angle grips on their cut lines, at its left face.
+      await select(t, other);
+      await t.fit();
+      await t.wait(700);
+      t.expect(await t.page.locator('[data-testid=plan] [data-grip="angle:end"]').count() === 1, 'the end\'s angle grip is drawn in plan');
+      await t.shot('wall-end-angle', { clip: { x: 520, y: 170, width: 620, height: 600 } });
+    },
+  },
+  {
     // Opening closures (forum topic 393, decision 1281): an ETICS wall's window with its frame on the core, Lapin's closure with the
     // insulation over the frame chosen in Properties; the Opening closures dialog with that closure's two sides.
     id: 'opening-closures',
@@ -5354,6 +5388,46 @@ export const scenes = [
     },
   },
   {
+    id: 'sheet-index',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      // The sheet index (in-app idea #300, decision 3320): a schedule of the sheets, grouped by discipline in the order typed,
+      // placed on the cover sheet, and following the sheets when one is added or retitled.
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const sheet = async (number, name, discipline, drawingType) =>
+        (await t.cmd('sheet.create', { name, paper: 'A3', number, discipline, ...(drawingType ? { drawingType } : {}) })).id;
+      const cover = await sheet('G-001', 'Cover sheet', 'General');
+      await sheet('A-101', 'Ground floor plan', 'Architecture');
+      await sheet('A-102', 'First floor plan', 'Architecture');
+      const elevations = await sheet('A-301', 'Elevations', 'Architecture');
+      await sheet('A-601', 'Window shop drawings', 'Architecture', 'detail');
+      await sheet('S-101', 'Foundation plan', 'Structure');
+      await sheet('S-102', 'Ground floor slab', 'Structure');
+      await sheet('M-101', 'Heating plan', 'MEP');
+      const { id } = await t.cmd('architecture.createSchedule', { kind: 'sheets' });
+      await t.cmd('architecture.updateSchedule', { id, disciplineOrder: ['G', 'A', 'S', 'M'], excludeKinds: ['detail'], sheetColumns: ['number', 'title', 'kind', 'revision', 'date'] });
+      await t.ui({ view: 'schedule', scheduleId: id, selection: id, selected: [id] });
+      await t.wait(1500);
+      t.expect(await t.page.locator('[data-testid=sheet-index-grouped] input').isChecked(), 'the index is grouped by discipline');
+      t.expect(await t.page.locator('[data-testid=sheet-index-order]').inputValue() === 'G, A, S, M', 'the disciplines\' order shows as typed');
+      t.expect(await t.page.locator('[data-testid=sheet-index-kinds]').count() === 1 && await t.page.locator('[data-testid=sheet-index-columns]').count() === 1, 'the columns and kinds pickers are in the toolbar');
+      // Live: a sheet retitled and one added show in it at once.
+      await t.cmd('element.rename', { id: elevations, name: 'Elevations and sections' });
+      await sheet('A-103', 'Roof plan', 'Architecture');
+      await t.cmd('sheet.addViewport', { id: cover, viewId: id, x: 110, y: 85 });
+      await t.ui({ view: 'sheet', sheetId: cover });
+      await t.wait(2000);
+      await t.fit();
+      const texts = await t.page.locator('[data-testid=sheet] text').allTextContents();
+      t.expect(texts.includes('Elevations and sections') && texts.includes('Roof plan'), 'the index on the cover sheet follows the sheets');
+      t.expect(!texts.includes('Window shop drawings'), 'the shop drawings are left out');
+      t.expect(texts.indexOf('General') < texts.indexOf('Architecture') && texts.indexOf('Architecture') < texts.indexOf('Structure'), 'the disciplines go in the order typed');
+      await t.shot('sheet-index', { of: '.view-pane:has([data-testid=sheet])', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // The estimate (docs/plan-4d5d.md, stage 6): a price list imported from a Romanian CSV (its columns guessed from the
     // headings), Map articles suggesting the walls' article by its words and the plaster's by its material, the estimate
     // under the view with a wall line selecting its walls, the F3 form of the same estimate.
@@ -7901,7 +7975,17 @@ export const scenes = [
       // Mounting boxes first (forum topic 451, decisions 3255–3257): two boxes on the front wall joined by a level conduit, a socket
       // and a switch fitted into the first; Properties lists them, an equipment plan draws them in front of their box.
       const b1 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 1.5, y: 0.4, host: 'wall' });
-      const b2 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 3, y: 0.4, host: 'wall' });
+      // The second with the Mounting box button (decision 3268): the Device tool set to a box, one click by the wall.
+      await t.tool('mep.mountingBox');
+      const boxTool = await t.page.evaluate(async () => ({ tool: (await import('/src/app/store.ts')).useUi.getState().tool, role: (await import('/src/modules/mep/devices.tsx')).useDevicePrefs.getState().role }));
+      t.expect(boxTool.tool === 'mep.device' && /^(kind:box|type:)/.test(boxTool.role), `Mounting box starts Device set to a box (${boxTool.tool}, ${boxTool.role})`);
+      const before = new Set((await t.nodes()).map((n) => n.id));
+      { const [px, py] = await t.planPoint(3, 0.4); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); }
+      let b2 = null;
+      for (let i = 0; i < 30 && !b2; i++) { await t.wait(100); b2 = (await t.nodes()).find((n) => !before.has(n.id) && n.type === 'IfcJunctionBox'); }
+      await t.keys('Escape');
+      t.expect(!!b2, 'the click places a mounting box');
+      b2 = { id: b2.id, host: b2.props.host ?? null };
       t.expect(!!b1.host && !!b2.host, 'both boxes sit on the wall');
       await t.cmd('mep.drawRun', { systemId: b1.systemId, points: [[1.5, 0.4], [3, 0.4]], direct: true, start: { nodeId: b1.id }, end: { nodeId: b2.id } });
       await t.cmd('mep.fitDevice', { frameId: b1.id, kind: 'socket' });
@@ -7924,6 +8008,7 @@ export const scenes = [
       await select(t, home.id);
       await t.wait(800);
       t.expect(await t.page.locator('[data-mep-electrical=circuit]').count() === 1, 'the home run shows its circuit');
+      t.expect(await t.page.locator('[data-mep-electrical=cable]').count() === 1, 'the home run shows its cable against its current (decision 3270)');
       await t.shot('mep-circuit-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
       await t.ui({ selection: null, selected: [] });
       await t.ui({ keyPlan: true });
@@ -24897,6 +24982,62 @@ export const scenes = [
         t.expect(await page.locator('[data-field=lt-name]').inputValue() === 'Centre fine', 'the type made opens in its editor');
       }
       await t.ui({ dialog: null });
+    },
+  },
+  {
+    // Shift + click builds a selection of several elements, of any kind (in-app report #304); the mouse style's own keys (Preferences → Mouse), Tab cycles what lies under the cursor (report #303).
+    id: 'select-add-click',
+    touches: ['core', 'architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      const h = await house(t, { roof: false });
+      const view = `plan:${h.storey}`;
+      const txt = (await t.cmd('drafting.addText', { viewId: view, at: [2, 4], text: 'Note' })).id;
+      const line = (await t.cmd('drafting.draw', { viewId: view, shape: { type: 'polyline', pts: [[8.5, 2], [11, 2]], closed: false } })).ids[0];
+      await t.fit();
+      const sel = async () => page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selected);
+      const clickAt = async (x, y, mods = []) => {
+        const [px, py] = await t.planPoint(x, y);
+        await page.mouse.move(px, py, { steps: 3 });
+        for (const m of mods) await page.keyboard.down(m);
+        await page.mouse.click(px, py);
+        for (const m of mods) await page.keyboard.up(m);
+        await t.wait(300);
+      };
+      await page.evaluate(async () => (await import('/src/app/prefs.ts')).usePrefs.setState({ navStyle: 'lapin' }));
+      // Lapin's own mouse: a click replaces, Shift adds (and takes out what is already in).
+      await clickAt(4.5, 0);
+      t.expect((await sel()).length === 1, 'a click selects one element');
+      await clickAt(4.5, 8, ['Shift']);
+      t.expect((await sel()).length === 2, `Shift + click adds a wall (${(await sel()).length} selected)`);
+      await clickAt(2, 4, ['Shift']);
+      t.expect((await sel()).includes(txt) && (await sel()).length === 3, `Shift + click adds a drafting text (${(await sel()).length} selected)`);
+      await clickAt(9.5, 2, ['Shift']);
+      t.expect((await sel()).includes(line) && (await sel()).length === 4, `Shift + click adds a drafting line (${(await sel()).length} selected)`);
+      await clickAt(4.5, 8, ['Shift']);
+      t.expect((await sel()).length === 3, 'Shift + click on one already selected takes it out');
+      await clickAt(9, 6.5);
+      t.expect((await sel()).length === 1, 'a plain click replaces the selection');
+      // AutoCAD-like and Revit-like: Ctrl adds, Shift takes out; a Shift + click on what is not selected says so.
+      await page.evaluate(async () => (await import('/src/app/prefs.ts')).usePrefs.setState({ navStyle: 'autocad' }));
+      await clickAt(4.5, 0);
+      await clickAt(4.5, 8, ['Control']);
+      t.expect((await sel()).length === 2, `Ctrl + click adds in the AutoCAD-like style (${(await sel()).length} selected)`);
+      await clickAt(2, 4, ['Shift']);
+      t.expect((await sel()).length === 2, 'Shift + click on what is not selected adds nothing there');
+      t.expect(/mouse style/.test(await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().notice ?? '')), 'and says what the keys are');
+      await page.evaluate(async () => (await import('/src/app/prefs.ts')).usePrefs.setState({ navStyle: 'lapin' }));
+      // A ceiling plan: a click inside the ceiling selects the ceiling (idea #303), a wall on its edge the wall.
+      await t.cmd('architecture.addRoom', { storeyId: h.storey, x: 3.5, y: 4 });
+      const ceil = (await t.cmd('architecture.addCeiling', { storeyId: h.storey, x: 3.5, y: 4 })).id;
+      const plan = (await t.cmd('view.create', { kind: 'plan', storeyId: h.storey, name: 'Ceiling plan' })).id;
+      await t.cmd('view.setRange', { id: plan, look: 'up', top: { level: 'self', offset: 3 }, bottom: { level: 'self', offset: 0 }, depth: { level: 'self', offset: 0 } });
+      await t.wait(600);
+      await openFromBrowser(t, 'Ceiling plan', 2500);
+      await t.fit();
+      await clickAt(2, 6);
+      t.expect((await sel())[0] === ceil, `a click inside the ceiling selects it (${(await sel())[0]})`);
     },
   },
 ];

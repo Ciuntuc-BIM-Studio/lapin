@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Spis rysunków",
+  "Issue date": "Data wydania",
+  "Last issue": "Ostatnie wydanie",
+  "A heading for each discipline, its sheets under it": "Nagłówek dla każdej branży, jej arkusze pod nim",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Kolejność branż: nazwy lub kody oddzielone przecinkami (A, P, M, E, G); pozostałe po nich",
+  "The columns the index shows": "Kolumny, które pokazuje spis",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Rodzaje rysunków pomijane w spisie (rysunki warsztatowe, detale)",
+  "A sheet needs a number.": "Arkusz musi mieć numer.",
+  "A sheet needs a title.": "Arkusz musi mieć tytuł.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Kratownica z linii",
   "Replace frame lines": "Zastąp linie ramy",
@@ -88,8 +98,26 @@ export const PL: Record<string, string> = {
   "Section (mm²)": "Przekrój (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "Granica (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "Prąd znamionowy",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "Prąd znamionowy rozdzielnicy (wyłącznik główny lub aparat zasilający); prąd obciążenia powyżej jest oznaczany. Puste: bez sprawdzenia",
+  "overloaded": "przeciążona",
+  "Cable": "Kabel",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "Prąd obwodu wobec obciążalności jego przekroju (tabela kabli systemu) i najmniejszy przekrój, który go przenosi",
+  "Cable currents, copper": "Obciążalność kabli, miedź",
+  "Cable currents, aluminium": "Obciążalność kabli, aluminium",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "Przekrój mm²:prąd A, co przenosi kabel tego przekroju tak ułożony; przekrój między wierszami bierze wiersz poniżej",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "Wpisz wiersze jako przekrój:prąd, np. 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "Kabel przenosi prąd z wiersza swojego przekroju; proponowany przekrój to najmniejszy, który go przenosi. Obciążalności kabli Lapin to jego własna skala orientacyjna, nie tablica normy: wpisz wartości swojej instalacji z normy (sposób ułożenia, grupowanie i temperatura).",
+  "Capacity (A)": "Obciążalność (A)",
+  "Suggested (mm²)": "Proponowany (mm²)",
+  "ΔU over": "ΔU przekroczone",
+  "Cable over": "Kabel przekroczony",
+  "ΔU and cable over": "ΔU i kabel przekroczone",
+  "Over rating": "Ponad znamionowy",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "Puszka instalacyjna",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "Umieszcza puszki podtynkowe na ścianach: rurki do nich wchodzą, a osprzęt jest w nich montowany. Narzędzie Urządzenie, ustawione na puszkę",
   "Modules": "Moduły",
   "In box": "W puszce",
   "Take out of the box": "Wyjmij z puszki",
@@ -154,6 +182,7 @@ export const PL: Record<string, string> = {
   "Erase what is in the marquee": "Usuń to, co jest w ramce zaznaczenia",
   "Clear the marquee (the selection stays)": "Usuń ramkę zaznaczenia (zaznaczenie zostaje)",
   "Nothing in the marquee.": "Nic w ramce zaznaczenia.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "W tym stylu myszy Shift usuwa elementy z zaznaczenia, a Ctrl je dodaje (Plik → Preferencje lub styl myszy na pasku stanu).",
   "Marquee": "Ramka zaznaczenia",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Narysuj prostokąt lub wielokąt, który zostaje na rzucie i zaznacza to, co jest w nim",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Ramka zaznaczenia: pierwszy narożnik [Polygon/Crossing/Clear]",
@@ -8291,6 +8320,11 @@ export const PL: Record<string, string> = {
   'Finished floor above base': 'Posadzka wykończona nad podstawą',
   'Wrap at free ends': 'Zawijanie na wolnych końcach',
   'Shape at start': 'Kształt na początku',
+  'Cut angle at start': 'Kąt cięcia na początku',
+  'Cut angle at end': 'Kąt cięcia na końcu',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'Koniec ścięty pod kątem w rzucie, w stopniach od prostego (0 lub puste: prosty). + wysuwa lewą powierzchnię (L) poza koniec, − prawą (R); cięcie przechodzi przez koniec osi i każda warstwa na nim się kończy. Tylko wolny koniec: połączony koniec przycina jego połączenie. Jego uchwyt w rzucie go przeciąga.',
+  'Drag to cut the end at an angle (bevel)': 'Przeciągnij, aby ściąć koniec pod kątem (skos)',
+  'Square this end': 'Wyprostuj ten koniec',
   'Shape at end': 'Kształt na końcu',
   'Opening closures': 'Zamknięcia otworów',
   'Closure': 'Zamknięcie',
@@ -12474,4 +12508,8 @@ export const PL_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} widoczne`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Ramka zaznaczenia: zaznaczono ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Kolumny (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Pominięte (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Inny arkusz ma numer ${m[1]}.`],
 ];

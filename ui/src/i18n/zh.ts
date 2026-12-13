@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "图纸目录",
+  "Issue date": "发布日期",
+  "Last issue": "最近发布",
+  "A heading for each discipline, its sheets under it": "每个专业一个标题，其图纸列在下面",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "专业顺序：名称或代码，用逗号分隔（A, P, M, E, G）；其余的排在后面",
+  "The columns the index shows": "目录显示的列",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "目录不列出的图纸类别（加工图、详图）",
+  "A sheet needs a number.": "图纸需要编号。",
+  "A sheet needs a title.": "图纸需要标题。",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "由线生成桁架",
   "Replace frame lines": "替换框架线",
@@ -88,8 +98,26 @@ export const ZH: Record<string, string> = {
   "Section (mm²)": "截面 (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "限值 (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "额定电流",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "配电箱的额定电流（总开关或进线电器）；需用电流超过时标出。空：不检查",
+  "overloaded": "过载",
+  "Cable": "电缆",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "回路电流与其截面载流量（系统的电缆表）的比较，以及能承载它的最小截面",
+  "Cable currents, copper": "电缆载流量，铜",
+  "Cable currents, aluminium": "电缆载流量，铝",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "截面 mm²:电流 A，该截面电缆按敷设方式的载流量；介于两行之间的截面取下一行",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "按 截面:电流 写各行，例如 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "电缆承载其截面所在行的电流；建议截面是能承载它的最小截面。Lapin 的电缆载流量是它自己的参考阶梯，并非标准的表格：请按规范填入你的安装的数值（敷设方式、成组和温度）。",
+  "Capacity (A)": "载流量 (A)",
+  "Suggested (mm²)": "建议 (mm²)",
+  "ΔU over": "ΔU 超限",
+  "Cable over": "电缆超限",
+  "ΔU and cable over": "ΔU 和电缆超限",
+  "Over rating": "超过额定",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "安装盒",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "在墙上放置暗装底盒：线管接入其中，器件装在其中。设为底盒的“设备”工具",
   "Modules": "模数",
   "In box": "所在盒",
   "Take out of the box": "从盒中取出",
@@ -154,6 +182,7 @@ export const ZH: Record<string, string> = {
   "Erase what is in the marquee": "删除选取框内的对象",
   "Clear the marquee (the selection stays)": "清除选取框（选择保留）",
   "Nothing in the marquee.": "选取框内没有对象。",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "在此鼠标样式中，Shift 从选择中移除对象，Ctrl 添加对象（文件 → 首选项，或状态栏中的鼠标样式）。",
   "Marquee": "选取框",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "绘制一个保留在平面图上的矩形或多边形，并选择其中的对象",
   "Marquee: first corner [Polygon/Crossing/Clear]": "选取框：第一个角点 [Polygon/Crossing/Clear]",
@@ -8284,6 +8313,11 @@ export const ZH: Record<string, string> = {
   'Finished floor above base': '墙基以上的面层地面',
   'Wrap at free ends': '自由端包边',
   'Shape at start': '起点形状',
+  'Cut angle at start': '起点切角',
+  'Cut angle at end': '终点切角',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': '端部在平面中按角度切割，以偏离直角的度数表示（0 或留空：直角）。+ 使左侧面 (L) 伸出端部，− 使右侧面 (R) 伸出；切线经过轴线端点，每一层都止于此线。仅限自由端：已连接的端部由其连接切割。可在平面中拖动其夹点。',
+  'Drag to cut the end at an angle (bevel)': '拖动以斜切端部（斜角）',
+  'Square this end': '将此端改为直角',
   'Shape at end': '终点形状',
   'Opening closures': '洞口收口',
   'Closure': '收口',
@@ -12459,4 +12493,8 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `显示 ${m[1]} / ${m[2]}`],
   [/^Marquee: (\d+) selected\.$/, (m) => `选取框：已选择 ${m[1]} 个。`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `列 (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `已排除 (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `另一张图纸的编号是 ${m[1]}。`],
 ];

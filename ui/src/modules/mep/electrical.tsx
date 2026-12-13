@@ -1,7 +1,8 @@
 /**
  * The electrical calculation in the open module (docs/plan-mep.md E2, decisions 3258–3260): what the engine works out on every ask
  * (mep.electricalOf) shown in Properties for a board, a circuit's home run, any run, a box or a device, the circuit's data edited
- * there, the system's values (every one the user's own, Lapin's indicative) in Electrical calculation…, the circuits' schedule.
+ * there, the system's values (every one the user's own, Lapin's indicative) in Electrical calculation…, the circuits' schedule; the
+ * cables against the current their section carries, the smallest that carries it, a board against its rated current (decision 3270).
  */
 
 import { useEffect, useState } from 'react';
@@ -19,9 +20,13 @@ import { systemsOf } from './network';
 export interface CircuitInfo {
   id: string; name: string; use: string; phases: number; cosPhi: number; demandFactor: number; section: number; conductor: string;
   connected: number; demand: number; current: number; length: number; drop: number; dropPercent: number; limit: number; ok: boolean;
+  capacity: number | null; suggested: number | null; cableOk: boolean;
 }
-export interface BoardInfo { id: string; name: string; phases: number; connected: number; diversity: number; demand: number; current: number; circuits: CircuitInfo[] }
-interface RunInfo { current: number; length: number; section: number; conductor: string; drop: number; dropAtEnd: number }
+export interface BoardInfo {
+  id: string; name: string; phases: number; connected: number; diversity: number; demand: number; current: number; circuits: CircuitInfo[];
+  rating: number | null; overloaded: boolean;
+}
+interface RunInfo { current: number; length: number; section: number; conductor: string; drop: number; dropAtEnd: number; capacity: number | null; suggested: number | null; cableOk: boolean }
 export type ElectricalOf =
   | { kind: 'board'; board: BoardInfo }
   | { kind: 'circuit' | 'run'; circuit: CircuitInfo; run: RunInfo; board: string }
@@ -33,6 +38,16 @@ export const fmt = (v: number, digits = 2): string => (Math.round(v * 10 ** digi
 /** A circuit's check as one line: "ΔU 0.79 % ≤ 5 %" or "ΔU 3.41 % > 3 %". */
 export const checkText = (c: Pick<CircuitInfo, 'dropPercent' | 'limit' | 'ok'>): string => `ΔU ${fmt(c.dropPercent)} % ${c.ok ? '≤' : '>'} ${fmt(c.limit, 1)} %`;
 
+/**
+ * A cable's check as one line: "10 A ≤ 27 A · 1.5 mm² would do" or "30.4 A > 27 A · 4 mm² needed"; without a row for its section,
+ * only what would do.
+ */
+export function cableText(c: Pick<CircuitInfo, 'current' | 'capacity' | 'suggested' | 'cableOk'>): string {
+  const would = c.suggested != null ? `${c.suggested} mm² ${c.cableOk ? 'would do' : 'needed'}` : c.current > 0 ? 'over the table' : '';
+  const against = c.capacity != null ? `${fmt(c.current, 1)} A ${c.cableOk ? '≤' : '>'} ${fmt(c.capacity, 1)} A` : '';
+  return [against, would].filter(Boolean).join(' · ');
+}
+
 /** The system's settings as the dialog lists them: key, label, unit. */
 export const SETTINGS: [string, string, string][] = [
   ['u0', 'Phase voltage U₀', 'V'], ['u', 'Line voltage U', 'V'], ['cosPhi', 'cos φ', ''],
@@ -42,8 +57,29 @@ export const SETTINGS: [string, string, string][] = [
   ['sectionLighting', 'Cross-section, lighting', 'mm²'], ['sectionPower', 'Cross-section, power', 'mm²'],
 ];
 
-/** A diversity table as text ("1:1, 2:0.9, 4:0.8") and back; null when a row is not circuits:factor. */
+/** A table of rows as text ("1:1, 2:0.9, 4:0.8") and back. */
 export const diversityText = (rows: [number, number][]): string => rows.map(([c, f]) => `${c}:${f}`).join(', ');
+export const rowsText = diversityText;
+
+/** A cable table as text ("1.5:19.5, 2.5:27") back to rows; null when a row is not section:current, both over 0. */
+export function parseCapacity(text: string): [number, number][] | null {
+  const rows: [number, number][] = [];
+  for (const part of text.split(',').map((x) => x.trim()).filter(Boolean)) {
+    const m = /^([\d.]+)\s*:\s*([\d.]+)$/.exec(part);
+    if (!m) return null;
+    const sec = Number(m[1]), amps = Number(m[2]);
+    if (!(sec >= 0.5 && amps > 0)) return null;
+    rows.push([sec, amps]);
+  }
+  return rows.length ? rows : null;
+}
+
+/** The dialog's tables: key, label, hint, the example in the message when a row is wrong, the parser. */
+const TABLES: [string, string, string, string, (t: string) => [number, number][] | null][] = [
+  ['diversity', 'Board diversity', 'Circuits:factor, the factor of the largest row at or under a board\'s number of circuits', 'Write the rows as circuits:factor, e.g. 1:1, 2:0.9, 4:0.8.', (t) => parseDiversity(t)],
+  ['capacityCopper', 'Cable currents, copper', 'Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it', 'Write the rows as section:current, e.g. 1.5:16, 2.5:20.', parseCapacity],
+  ['capacityAluminium', 'Cable currents, aluminium', 'Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it', 'Write the rows as section:current, e.g. 1.5:16, 2.5:20.', parseCapacity],
+];
 export function parseDiversity(text: string): [number, number][] | null {
   const rows: [number, number][] = [];
   for (const part of text.split(',').map((x) => x.trim()).filter(Boolean)) {
@@ -78,7 +114,7 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
       <>
         <dt>Board</dt>
         <dd data-mep-electrical="board">
-          <span data-no-i18n>{b.circuits.length} · {fmt(b.connected, 0)} W → {fmt(b.demand, 0)} W · {fmt(b.current, 1)} A</span>
+          <span data-no-i18n className={b.overloaded ? 'warn' : undefined}>{b.circuits.length} · {fmt(b.connected, 0)} W → {fmt(b.demand, 0)} W · {fmt(b.current, 1)} A{b.rating != null ? ` ${b.overloaded ? '>' : '≤'} ${fmt(b.rating, 1)} A` : ''}</span>
           <span className="row small">
             <span className="muted">Diversity</span>
             <NumberField value={typeof node.props.diversity === 'number' ? node.props.diversity : null} placeholder={fmt(b.diversity)} readOnly={ro} min={0.01} max={1}
@@ -88,9 +124,16 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
             </select>
           </span>
         </dd>
+        <dt>Rated current</dt>
+        <dd data-mep-electrical="rating">
+          <NumberField value={typeof node.props.rating === 'number' ? node.props.rating : null} placeholder="—" suffix="A" readOnly={ro} min={0.1} max={5000}
+            title="The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked"
+            onCommit={(v) => void execute('mep.setBoard', { id: node.id, rating: v })} />
+          {b.overloaded && <span className="warn small"> overloaded</span>}
+        </dd>
         {b.circuits.map((c) => (
-          <dd key={c.id} className={c.ok ? 'small' : 'small warn'} data-no-i18n>
-            <button type="button" className="link" onClick={() => useUi.setState({ selected: [c.id], selection: c.id })}>{c.name}</button> · {fmt(c.demand, 0)} W · {fmt(c.current, 1)} A · {checkText(c)}
+          <dd key={c.id} className={c.ok && c.cableOk ? 'small' : 'small warn'} data-no-i18n>
+            <button type="button" className="link" onClick={() => useUi.setState({ selected: [c.id], selection: c.id })}>{c.name}</button> · {fmt(c.demand, 0)} W · {fmt(c.current, 1)} A · {checkText(c)}{c.cableOk ? '' : ' · cable over'}
           </dd>
         ))}
       </>
@@ -115,8 +158,10 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
       <dd data-mep-electrical={info.kind} className={c.ok ? '' : 'warn'}>
         <span data-no-i18n>{info.board} {c.name} · {fmt(c.connected, 0)} W → {fmt(c.demand, 0)} W · {fmt(c.current, 1)} A · {checkText(c)}</span>
       </dd>
+      <dt title="The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it">Cable</dt>
+      <dd data-mep-electrical="cable" className={c.cableOk ? 'small' : 'small warn'} data-no-i18n>{c.section} mm² {c.conductor === 'aluminium' ? 'Al' : 'Cu'} · {cableText(c)}</dd>
       <dt>This run</dt>
-      <dd className="small" data-no-i18n>{fmt(r.current, 1)} A · {fmt(r.length)} m · {r.section} mm² {r.conductor === 'aluminium' ? 'Al' : 'Cu'} · ΔU {fmt(r.drop)} V</dd>
+      <dd className={r.cableOk ? 'small' : 'small warn'} data-no-i18n>{fmt(r.current, 1)} A · {fmt(r.length)} m · {r.section} mm² {r.conductor === 'aluminium' ? 'Al' : 'Cu'} · ΔU {fmt(r.drop)} V{r.capacity != null ? ` · ${r.cableOk ? '≤' : '>'} ${fmt(r.capacity, 1)} A` : ''}</dd>
       {info.kind === 'circuit' && <CircuitFields node={node} c={c} readOnly={ro} />}
       {info.kind === 'run' && (
         <>
@@ -174,11 +219,11 @@ export function ElectricalDialog() {
   const current = useMep((s) => s.systemId);
   const systemId = systems.find((s) => s.id === current)?.id ?? systems[0]?.id ?? null;
   const [info, setInfo] = useState<SettingsInfo | null>(null);
-  const [diversity, setDiversity] = useState('');
+  const [tables, setTables] = useState<Record<string, string>>({});
   useEffect(() => {
     let live = true;
     if (!systemId) { setInfo(null); return; }
-    void query<SettingsInfo>('mep.electricalSettings', { systemId }).then((r) => { if (live) { setInfo(r); if (r) setDiversity(diversityText(r.values.diversity as [number, number][])); } });
+    void query<SettingsInfo>('mep.electricalSettings', { systemId }).then((r) => { if (live) { setInfo(r); if (r) setTables(Object.fromEntries(TABLES.map(([k]) => [k, rowsText((r.values[k] ?? []) as [number, number][])]))); } });
     return () => { live = false; };
   }, [systemId, version]);
   const close = () => useUi.setState({ dialog: null });
@@ -212,21 +257,22 @@ export function ElectricalDialog() {
                     </div>
                   );
                 })}
-                {info && (
-                  <>
-                    <dt title="Circuits:factor, the factor of the largest row at or under a board's number of circuits">Board diversity</dt>
+                {info && TABLES.map(([key, label, hint, example, parse]) => (
+                  <div key={key} style={{ display: 'contents' }}>
+                    <dt title={hint}>{label}</dt>
                     <dd>
                       <span className="row">
-                        <input type="text" value={diversity} data-no-i18n onChange={(e) => setDiversity(e.target.value)}
-                          onBlur={() => { const rows = parseDiversity(diversity); if (rows) save('diversity', rows); else notify('Write the rows as circuits:factor, e.g. 1:1, 2:0.9, 4:0.8.'); }} />
-                        {info.indicative.includes('diversity') ? <span className="muted small">indicative</span>
-                          : <button type="button" className="icon mini" title="Back to Lapin's value" onClick={() => save('diversity', null)}><RotateCcw size={11} /></button>}
+                        <input type="text" value={tables[key] ?? ''} data-no-i18n data-testid={`mep-electrical-${key}`} onChange={(e) => setTables((t) => ({ ...t, [key]: e.target.value }))}
+                          onBlur={() => { const rows = parse(tables[key] ?? ''); if (rows) save(key, rows); else notify(example); }} />
+                        {info.indicative.includes(key) ? <span className="muted small" title="Lapin's value: indicative, yours to check and change">indicative</span>
+                          : <button type="button" className="icon mini" title="Back to Lapin's value" onClick={() => save(key, null)}><RotateCcw size={11} /></button>}
                       </span>
                     </dd>
-                  </>
-                )}
+                  </div>
+                ))}
               </dl>
               <p className="muted small">I = P / (U₀ cos φ), three phase P / (√3 U cos φ); ΔU = b (ρ₁ L / S cos φ + λ L sin φ) I, b = 2 single phase, 1 three phase (IEC 60364-5-52, Annex G). Lapin's values are indicative: the norms and factors are yours.</p>
+              <p className="muted small">A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).</p>
             </>
           )}
         </div>

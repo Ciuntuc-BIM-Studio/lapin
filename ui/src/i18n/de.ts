@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Planverzeichnis",
+  "Issue date": "Ausgabedatum",
+  "Last issue": "Letzte Ausgabe",
+  "A heading for each discipline, its sheets under it": "Eine Überschrift je Disziplin, ihre Pläne darunter",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Reihenfolge der Disziplinen: Namen oder Kürzel, durch Kommas getrennt (A, P, M, E, G); die übrigen folgen",
+  "The columns the index shows": "Die Spalten, die das Verzeichnis zeigt",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Zeichnungsarten, die das Verzeichnis auslässt (Werkstattzeichnungen, Details)",
+  "A sheet needs a number.": "Ein Plan braucht eine Nummer.",
+  "A sheet needs a title.": "Ein Plan braucht einen Titel.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Fachwerkbinder aus Linien",
   "Replace frame lines": "Linien des Stabwerks ersetzen",
@@ -88,8 +98,26 @@ export const DE: Record<string, string> = {
   "Section (mm²)": "Querschnitt (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "Grenze (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "Bemessungsstrom",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "Bemessungsstrom des Verteilers (Hauptschalter oder Einspeisegerät); ein Bedarfsstrom darüber wird markiert. Leer: nicht geprüft",
+  "overloaded": "überlastet",
+  "Cable": "Kabel",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "Strom des Stromkreises gegenüber der Belastbarkeit seines Querschnitts (Kabeltabelle des Systems) und der kleinste Querschnitt, der ihn trägt",
+  "Cable currents, copper": "Kabelbelastbarkeit, Kupfer",
+  "Cable currents, aluminium": "Kabelbelastbarkeit, Aluminium",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "Querschnitt mm²:Strom A, was ein Kabel dieses Querschnitts wie verlegt trägt; ein Querschnitt zwischen Zeilen nimmt die Zeile darunter",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "Schreibe die Zeilen als Querschnitt:Strom, z. B. 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "Ein Kabel trägt den Strom der Zeile seines Querschnitts; der vorgeschlagene Querschnitt ist der kleinste, der ihn trägt. Lapins Kabelbelastbarkeiten sind eine eigene Richtwertreihe, nicht die Tabelle der Norm: trage die deiner Anlage aus der Norm ein (Verlegeart, Häufung und Temperatur).",
+  "Capacity (A)": "Belastbarkeit (A)",
+  "Suggested (mm²)": "Vorschlag (mm²)",
+  "ΔU over": "ΔU über",
+  "Cable over": "Kabel über",
+  "ΔU and cable over": "ΔU und Kabel über",
+  "Over rating": "Über Bemessungsstrom",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "Gerätedose",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "Unterputzdosen an Wänden setzen: die Rohre führen hinein, die Geräte sitzen darin. Das Gerät-Werkzeug, auf eine Dose gestellt",
   "Modules": "Module",
   "In box": "In der Dose",
   "Take out of the box": "Aus der Dose nehmen",
@@ -154,6 +182,7 @@ export const DE: Record<string, string> = {
   "Erase what is in the marquee": "Löschen, was im Auswahlrechteck liegt",
   "Clear the marquee (the selection stays)": "Auswahlrechteck entfernen (die Auswahl bleibt)",
   "Nothing in the marquee.": "Nichts im Auswahlrechteck.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Umschalt entfernt in diesem Mausstil Elemente aus der Auswahl; Strg fügt sie hinzu (Datei → Einstellungen oder der Mausstil in der Statusleiste).",
   "Marquee": "Auswahlrechteck",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Ein Rechteck oder Polygon zeichnen, das im Plan bleibt und auswählt, was darin liegt",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Auswahlrechteck: erste Ecke [Polygon/Crossing/Clear]",
@@ -8249,6 +8278,11 @@ export const DE: Record<string, string> = {
   'Finished floor above base': 'Fertigfußboden über Basis',
   'Wrap at free ends': 'An freien Enden umschlagen',
   'Shape at start': 'Form am Anfang',
+  'Cut angle at start': 'Schnittwinkel am Anfang',
+  'Cut angle at end': 'Schnittwinkel am Ende',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'Das Ende im Grundriss schräg geschnitten, in Grad gegen rechtwinklig (0 oder leer: rechtwinklig). + führt die linke Seite (L) über das Ende hinaus, − die rechte Seite (R); der Schnitt geht durch das Achsende, und jede Schicht endet auf ihm. Nur an einem freien Ende: ein verbundenes Ende schneidet seine Verbindung. Sein Griff im Grundriss zieht ihn.',
+  'Drag to cut the end at an angle (bevel)': 'Ziehen, um das Ende schräg zu schneiden (Fase)',
+  'Square this end': 'Dieses Ende rechtwinklig machen',
   'Shape at end': 'Form am Ende',
   'Opening closures': 'Öffnungsabschlüsse',
   'Closure': 'Abschluss',
@@ -12427,4 +12461,8 @@ export const DE_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} sichtbar`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Auswahlrechteck: ${m[1]} ausgewählt.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Spalten (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Ausgelassen (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Ein anderer Plan hat die Nummer ${m[1]}.`],
 ];

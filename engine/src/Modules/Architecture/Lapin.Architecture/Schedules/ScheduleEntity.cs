@@ -176,7 +176,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
     /// „Walls by stage”), every other kind its module's label.
     /// </summary>
     public static string TitleOf(IScheduleSource source, Entity s) =>
-        source is FieldSchedule ? s.Name?.Trim() is { Length: > 0 } n ? n : FieldSchedule.Title : source.Label;
+        source is FieldSchedule or SheetSchedule ? s.Name?.Trim() is { Length: > 0 } n ? n : source.Label : source.Label;
 
     public IReadOnlyList<(double W, double H, List<Pen> Pens)> Pages(IQueryContext q, Entity e, double maxWidth, double? maxHeight)
     {
@@ -184,7 +184,8 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         {
             // A type assemblies schedule's build-ups (reports #65–#67) after its table, at its scale, when it draws them.
             var buildUps = source is TypeAssemblies && DrawsBuildUps(e) ? TypeBuildUps.Bands(q.Model, Scale(e), maxWidth) : [];
-            return ScheduleLayout.Pages([(TitleOf(source, e), ScheduleLayout.Table(SourceGrid(q, e, source).ToGrid(), maxWidth, ScheduleTable.Wraps(e))),
+            var grid = SourceGrid(q, e, source);
+            return ScheduleLayout.Pages([(TitleOf(source, e), ScheduleLayout.Table(grid.ToGrid(), maxWidth, ScheduleTable.Wraps(e), grid.Headings())),
                 .. buildUps.Count > 0 ? [("Build-ups", buildUps)] : new List<(string, List<ScheduleBand>)>(), .. Charts(q, e, maxWidth)], maxHeight);
         }
         var data = Data(q, e);
@@ -401,6 +402,8 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         r.Service<Lapin.Platform.Documents.IDocumentTables>(this);
         r.Service<IScheduleSource>(new QuantityTakeoff());
         r.Service<IScheduleSource>(new FieldSchedule());
+        // The sheet index (in-app idea #300, decision 3320): the project's sheets, live.
+        r.Service<IScheduleSource>(new SheetSchedule());
 
         r.Command("createSchedule", "New schedule", (ctx, a) =>
         {
@@ -427,7 +430,8 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         {
             var s = Require(ctx.Model, (string?)a["id"]);
             var attrs = s.CloneAttrs();
-            foreach (var key in new[] { "rows", "sort", "drawings", "parts", "reviewed", "unused", "sortBy", "sortDesc", "groupBy", "classes", "partitions", "wrap", AreaPlans.ViewKey })
+            foreach (var key in new[] { "rows", "sort", "drawings", "parts", "reviewed", "unused", "sortBy", "sortDesc", "groupBy", "classes", "partitions", "wrap", AreaPlans.ViewKey,
+                SheetSchedule.ColumnsKey, SheetSchedule.OrderKey, SheetSchedule.ExcludeKey })
             {
                 if (!a.ContainsKey(key)) continue;
                 if (a[key] is null) attrs.Remove(key); else attrs[key] = a[key]!.DeepClone();
@@ -780,6 +784,9 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             ["source"] = g.Key, ["label"] = g.First().Label,
             ["fields"] = new JsonArray([.. g.SelectMany(p => p.Fields).DistinctBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => (JsonNode)new JsonObject { ["key"] = f.Key, ["label"] = f.Label })]),
         })]));
+
+        // What a sheet index's settings choose from (decision 3320): its columns, the kinds of drawing and the disciplines, with counts.
+        r.Query("schedule.sheetOptions", (q, _) => SheetSchedule.Options(q.Model));
 
         // What a quantity takeoff can list: the classes the model measures, with their names and counts.
         r.Query("schedule.takeoffClasses", (q, _) => new JsonArray([.. QuantityTakeoff.Classes(q).Select(c => (JsonNode)new JsonObject { ["class"] = c.Class, ["label"] = c.Label, ["count"] = c.Count })]));

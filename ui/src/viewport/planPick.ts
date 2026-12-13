@@ -52,6 +52,16 @@ export function markOwner(id: string, nodes: Map<string, NodeDto>): { owner: Nod
 export const markSelected = (id: string, selected: string[]): boolean => selected.includes(id) || (id.includes(':') && !id.includes('#') && selected.includes(id.slice(0, id.indexOf(':'))));
 
 const PICK_PRIORITY: Record<string, number> = { hit: 0, symbol: 0, heavy: 0, cut: 1, room: 1.5, outline: 2, overhead: 8, roomIsland: 9 };
+/**
+ * A ceiling's area in a ceiling plan (a plan seen from below, in-app idea #303): the whole area is the ceiling's, after what is cut or
+ * drawn over it (walls, fixtures, columns) but before a room's area or a slab's outline, which lie in the same place seen from below.
+ */
+const CEILING_PRIORITY = 1.4;
+const CEILING_CLASS = 'LapinCeiling';
+
+/** The priority of a plan line when the pick is made: a ceiling's area in a ceiling plan is its own. */
+const priorityOf = (it: { kind: string }, e: NodeDto, ceilingPlan: boolean): number =>
+  ceilingPlan && it.kind === 'overhead' && e.type === CEILING_CLASS ? CEILING_PRIORITY : PICK_PRIORITY[it.kind] ?? 9;
 /** A drawing's pick line, for an element with no plan lines of its own: as a cut, after the plan lines on a tie. */
 const PICK_MARK_PRIORITY = 1;
 
@@ -80,7 +90,7 @@ export function nearestOf(p: Vec2, tol: number, items: readonly RenderItem[], no
   return best;
 }
 
-export function pickAt(p: Vec2, tol: number, items: readonly RenderItem[], nodes: Map<string, NodeDto>, marks: Mark[] | undefined, types?: string[]): NodeDto | null {
+export function pickAt(p: Vec2, tol: number, items: readonly RenderItem[], nodes: Map<string, NodeDto>, marks: Mark[] | undefined, types?: string[], ceilingPlan = false): NodeDto | null {
   const takes = (e: NodeDto) => !types || types.includes('*') || types.includes(e.type);
   let best: { e: NodeDto; prio: number } | null = null;
   for (const r of items) {
@@ -94,7 +104,7 @@ export function pickAt(p: Vec2, tol: number, items: readonly RenderItem[], nodes
       const n = it.closed ? poly.length : poly.length - 1;
       for (let i = 0; i < n && !hit; i++) if (distToSegment(p, poly[i], poly[(i + 1) % poly.length]) < tol) hit = true;
       if (!hit) continue;
-      const prio = PICK_PRIORITY[it.kind] ?? 9;
+      const prio = priorityOf(it, e, ceilingPlan);
       if (!best || prio <= best.prio) best = { e, prio };
     }
   }
@@ -177,7 +187,7 @@ export function markIds(takes: RegionTest, nodes: Map<string, NodeDto>, marks: M
  * then the elements by their lines' kind (a later line before an earlier one on a tie, as the click takes it), then pattern
  * hatches, then the drawing's pick lines of what draws nothing of its own. An element once; a grid's axis as `grid#tag`.
  */
-export function pickAllAt(p: Vec2, tol: number, items: readonly RenderItem[], nodes: Map<string, NodeDto>, marks: Mark[] | undefined): string[] {
+export function pickAllAt(p: Vec2, tol: number, items: readonly RenderItem[], nodes: Map<string, NodeDto>, marks: Mark[] | undefined, ceilingPlan = false): string[] {
   const found = new Map<string, { rank: number; seq: number }>();
   let seq = 0;
   const add = (id: string, rank: number) => {
@@ -196,7 +206,7 @@ export function pickAllAt(p: Vec2, tol: number, items: readonly RenderItem[], no
       const n = it.closed ? poly.length : poly.length - 1;
       for (let i = 0; i < n && !hit; i++) if (distToSegment(p, poly[i], poly[(i + 1) % poly.length]) < tol) hit = true;
       if (!hit) continue;
-      const prio = PICK_PRIORITY[it.kind] ?? 9;
+      const prio = priorityOf(it, e, ceilingPlan);
       best = Math.min(best, prio);
       add(e.id, prio);
     }

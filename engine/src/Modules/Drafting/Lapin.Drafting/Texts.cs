@@ -498,6 +498,35 @@ public static class Texts
         });
     }
 
+    /// <summary>The highest a text's (or a run's) height may be, paper mm (as addText and the rich text's runs refuse above it).</summary>
+    public const double MaxHeight = 500;
+
+    /// <summary>
+    /// A text's sizes grown or shrunk by SCALE (in-app report #305, decisions 3310–3312), its point carried by the caller: its
+    /// height (paper mm on its view, so its size on the view goes by the same factor: written as its own <c>textHeight</c>, its
+    /// style's when it had none), its box's width (view m), its own margin (paper mm) and each rich run's own height, all by
+    /// |<paramref name="k"/>|. A negative factor is a half turn about the centre, as a symbol's is: its angle turns by 180°.
+    /// Its frame's pen stays (a pen is a pen whatever the size, as every shape's). Refused when a height would pass
+    /// <see cref="MaxHeight"/>.
+    /// </summary>
+    public static void Scale(JsonObject attrs, Entity t, StyleBook book, double k)
+    {
+        var f = Math.Abs(k);
+        double Grown(double h)
+        {
+            var n = Math.Round(h * f, 4);
+            if (n > MaxHeight) throw new CommandException($"„{t.Name}” would be {n:0.##} mm high on paper; a text is at most {MaxHeight:0} mm.");
+            return n;
+        }
+        attrs["textHeight"] = Grown(Standards.ResolveText(book, Dimensions.ParamsOf(t)).Height);
+        if (t.NumOrNull("width") is { } w && w > 0) attrs["width"] = Math.Round(w * f, 9);
+        if (t.NumOrNull("margin") is { } m && m >= 0) attrs["margin"] = Math.Round(m * f, 4);
+        if (attrs[RichText.Key] is JsonArray paras)
+            foreach (var run in paras.OfType<JsonObject>().SelectMany(p => p["runs"] as JsonArray ?? []).OfType<JsonObject>())
+                if (Json.Number(run["height"]) is { } rh) run["height"] = Math.Round(Grown(rh), 3);
+        if (k < 0) attrs["angle"] = Math.Round(((Json.Number(attrs["angle"]) ?? 0) + 180) % 360, 9);
+    }
+
     /// <summary>A text's leader: its arrow's point first, then its bends (view coordinates); empty without one.</summary>
     public static List<Vec2> Leader(Entity t) =>
         t.Attrs["leader"] is JsonArray a ? [.. a.Select(Args.TryPoint).OfType<Vec2>()] : [];
