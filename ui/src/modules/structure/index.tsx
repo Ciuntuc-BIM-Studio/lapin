@@ -28,6 +28,8 @@ import { PileCapOption, PileOffsetOption, capArgs, pileArgs, setPilePrefs, usePi
 import { underFootingsArgs, underFootingsIds } from './piles';
 import { ask, numberField } from '../../shell/AskBox';
 import { splitTool } from '../../shell/pulldown';
+import { memberFramesSchedule, replaceFrameLines, trussFromLines } from './memberFrames';
+import { MemberFrameSection } from './MemberFrameSection';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const StructureTypesDialog = lazyPart(() => import('./StructureTypesDialog').then((m) => m.StructureTypesDialog), { title: 'Structure types' });
@@ -167,13 +169,18 @@ const structure: LapinModule = {
     id: 'structure', label: 'Structure', order: 30, include: ['structuralBuild', 'groups', 'joins'],
     groups: [
       { label: 'Frame', tools: [columnTools, beam] },
+      // Members from lines (decision 3266): a truss or a frame drawn as lines, one element.
+      { label: 'Trusses', tools: [splitTool('structure.trussTools', [trussFromLines, replaceFrameLines, memberFramesSchedule])] },
       { label: 'Foundation', tools: [strip, padTools, pileTools] },
       { label: 'Types', tools: [types] },
     ],
   }],
   legacyTools: [curvedBeam, curvedStrip, mitre, butt, swap],
   hotbar: [column, beam],
-  propertySections: [{ id: 'structure', label: 'Structure', classes: ['IfcColumn', 'IfcBeam', 'IfcFooting', 'IfcPile'], component: StructureSection }],
+  propertySections: [
+    { id: 'structure', label: 'Structure', classes: ['IfcColumn', 'IfcBeam', 'IfcFooting', 'IfcPile'], component: StructureSection },
+    { id: 'memberFrame', label: 'Members', classes: ['LapinMemberFrame'], component: MemberFrameSection },
+  ],
   dialogs: { structureTypes: StructureTypesDialog },
   // Edit type… (decision 735): the dialog opened on the element's type.
   editType: Object.fromEntries(['IfcColumnType', 'IfcBeamType', 'IfcFootingType', 'IfcPileType'].map((c) => [c, (id: string) => openTypeDialog('structureTypes', id)])),

@@ -8,6 +8,7 @@ const flat = (tools: readonly ToolDef[]): ToolDef[] => tools.flatMap((t) => [t, 
 const GROUPS: { mod: string; tab: string; group: string; max: number; ids: string[] }[] = [
   { mod: 'structure', tab: 'structure', group: 'Foundation', max: 3, ids: ['structure.strip', 'structure.pad', 'structure.padsUnderColumns', 'structure.pile', 'structure.pileCap', 'structure.pilesUnderFootings'] },
   { mod: 'structure', tab: 'structure', group: 'Frame', max: 2, ids: ['structure.column', 'structure.columnsAtGrid', 'structure.beam'] },
+  { mod: 'structure', tab: 'structure', group: 'Trusses', max: 1, ids: ['structure.trussFromLines', 'structure.replaceFrameLines', 'structure.memberFramesSchedule'] },
   { mod: 'wood', tab: 'wood', group: 'Schedule', max: 1, ids: ['wood.schedule', 'wood.roofTimber', 'wood.boards', 'wood.panels', 'wood.clt'] },
   { mod: 'steel', tab: 'steel', group: 'Members', max: 2, ids: ['steel.member', 'steel.column', 'steel.joist', 'steel.convert'] },
   { mod: 'steel', tab: 'steel', group: 'Ends', max: 1, ids: ['steel.mitre', 'steel.fit'] },

@@ -67,6 +67,8 @@ public sealed class StructureModule : ILapinModule
         r.PathElement(IfcClass.Footing, StripFootings.Frame);
         // Columns and beams in the temporary dimensions in plan (decision 733).
         r.Service<IDimLineProvider>(new MemberDimLines());
+        // Members from lines (docs/plan-members-from-lines.md, decisions 3262–3266): trusses and frames drawn as lines, one assembly.
+        MemberFrameCommands.Register(r);
 
         // ------------------------------------------------------------ columns
         r.Command("createColumnType", "New column type", (ctx, a) =>
