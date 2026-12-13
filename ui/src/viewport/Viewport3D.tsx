@@ -1026,7 +1026,10 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       const distance = (radius / Math.sin((persp.fov * Math.PI) / 360)) * 1.05;
       flyTo({ ...pose(), target: { x: centre.x, y: centre.y, z: centre.z }, distance }, animate);
     };
+    /** The view's own pick at a point of the screen, set once picking is set up below (the camera api's probe). */
+    let probeAt: CameraApi['probe'] | null = null;
     const api: CameraApi = {
+      probe: (x, y) => probeAt?.(x, y) ?? { hit: null, ray: { origin: [0, 0, 0], dir: [0, 0, -1] } },
       orbitTo: (part, animate = true) => flyTo({ ...pose(), ...part }, animate),
       lookAt: (p) => { const at = cam.position; flyTo(poseOf({ x: at.x, y: at.y, z: at.z }, p), false); },
       moveTo: (p) => { const cur = pose(); const dx = p.x - cam.position.x, dy = p.y - cam.position.y; flyTo({ ...cur, target: { x: cur.target.x + dx, y: cur.target.y + dy, z: cur.target.z } }, false); },
@@ -2034,6 +2037,12 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     const rayAt = (x: number, y: number) => {
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), cam);
+    };
+    probeAt = (x, y) => {
+      rayAt(x, y);
+      const h = pickAt();
+      const id = nodeOfHit(h);
+      return { hit: h && id ? { nodeId: id, ...faceHit(h) } : null, ray: { origin: ray.ray.origin.toArray(), dir: ray.ray.direction.toArray() } };
     };
     // Tab over several elements under the pointer (in-app report #223, decision 1086, as in a plan: pickCycle.ts): the next one
     // is lit, a click takes it. Not while a drag is on (Tab is autohold there), nor while a tool waits for a point or a face.

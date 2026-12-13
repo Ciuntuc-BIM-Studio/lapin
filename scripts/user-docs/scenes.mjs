@@ -19488,6 +19488,102 @@ export const scenes = [
     },
   },
   {
+    // Direct modelling (docs/plan-direct-3d-modelling.md, in-app idea #297, decision 3220): Ctrl + Push/Pull and DME make a new
+    // solid of a face, the original unchanged.
+    id: 'direct-modelling',
+    touches: ['studio', 'phases'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const plan = 'plan:' + storey;
+      const rect = (x0, y0, x1, y1) => ({ type: 'polyline', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], closed: true });
+      const draw = async (viewId, shape) => (await t.cmd('drafting.draw', { viewId, shape })).ids[0];
+      // A 3 × 2 m block, 1 m high.
+      const block = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(0, 0, 3, 2)), depth: 1 })).id;
+      const nodes = async () => t.nodes();
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      const look = async (target, azimuth, pitch, distance = 9) => {
+        await page.evaluate(async ([target, azimuth, pitch, distance]) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth, pitch, distance }, false), [target, azimuth, pitch, distance]);
+        await t.wait(700);
+      };
+      const middle = async () => { const b = await page.locator('[data-testid=view3d]').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+      const pickMiddle = async () => {
+        const [x, y] = await middle();
+        await page.mouse.move(x - 40, y - 30); await page.mouse.move(x, y, { steps: 6 });
+        await t.wait(900);
+        await page.mouse.click(x, y);
+        await t.wait(600);
+      };
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+
+      // Push/Pull on the top with New solid switched on in its bar (as Ctrl held): drawn in blue, half a metre typed, Enter.
+      await look({ x: 1.5, y: 1, z: 1 }, Math.PI / 4, -0.55);
+      await t.tool('studio.pushPull');
+      await pickMiddle();
+      t.expect(await page.locator('[data-axis-drag=alternate]').count() === 1, 'push/pull offers New solid in its bar');
+      await page.locator('[data-axis-drag=alternate]').click();
+      const [mx, my] = await middle();
+      await page.mouse.move(mx, my - 60, { steps: 8 });
+      await page.locator('.axis-drag-value input').fill(await length(0.5));
+      await t.shot('direct-new-solid', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(900);
+      const made = (await nodes()).find((n) => n.props.standalone === true);
+      t.expect(!!made, 'Ctrl + Push/Pull makes a new solid of its own');
+      t.expect(Math.abs(Number((await nodes()).find((n) => n.id === block).props.depth) - 1) < 1e-6, 'the block keeps its depth');
+      await t.keys('Escape');
+
+      // DME on the block's east side: the phase chosen in its bar.
+      await look({ x: 3, y: 1, z: 0.5 }, Math.PI, -0.3, 7);
+      await t.tool('studio.dme');
+      await pickMiddle();
+      const phase = page.locator('.axis-drag-options button', { hasText: 'Existing' });
+      if (await phase.count()) await phase.first().click();
+      await page.locator('.axis-drag-value input').fill(await length(0.4));
+      await t.shot('direct-dme', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(900);
+      t.expect((await nodes()).filter((n) => n.props.standalone === true).length === 2, 'DME makes a second new solid');
+      await t.keys('Escape');
+
+      // Closed outlines on the level (decision 3221): a 4 × 2 m rectangle and a line across it make two regions; Push/Pull in the
+      // larger one, where no face is under the cursor, makes it a solid of its own.
+      await draw(plan, rect(5, 0, 9, 2));
+      await draw(plan, { type: 'line', a: [6, -0.5], b: [6, 2.5] });
+      await look({ x: 7.5, y: 1, z: 0 }, Math.PI / 3, -0.7, 8);
+      await t.tool('studio.pushPull');
+      await pickMiddle();
+      t.expect(await page.locator('.axis-drag-value input').count() === 1, 'a click inside the region puts the arrow on it');
+      await page.locator('.axis-drag-value input').fill(await length(0.3));
+      await t.shot('direct-region', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(900);
+      const slab = (await nodes()).filter((n) => n.props.standalone === true).find((n) => Array.isArray(n.props.outline) && n.props.outline.every((q) => q[0] >= 6 - 1e-6));
+      t.expect(!!slab, 'the region right of the line is a new solid, the line splitting the rectangle');
+      await t.keys('Escape');
+
+      // The selection filter (decision 3222): Faces on, the block's top lit and picked, its chip offering Push/Pull and DME.
+      await t.tool('studio.selectFilter');
+      await t.wait(400);
+      t.expect(await page.locator('[data-subpick=filter]').count() === 1, 'Select faces and edges opens the filter\'s bar');
+      await page.locator('[data-subpick=filter] [data-mode=faces]').click();
+      await t.ui({ selection: null, selected: [] });
+      await look({ x: 1.5, y: 1, z: 1 }, Math.PI / 4, -0.55);
+      const [fx, fy] = await middle();
+      await page.mouse.move(fx - 30, fy - 20); await page.mouse.move(fx, fy, { steps: 6 });
+      await t.wait(900);
+      await page.mouse.click(fx, fy);
+      await t.wait(600);
+      t.expect(await page.locator('[data-subpick=picked]').count() === 1, 'a click with Faces on picks the face, its chip shown');
+      await t.shot('direct-select-faces', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Escape');
+      await page.locator('[data-subpick=close]').click();
+    },
+  },
+  {
     // Sketching in 3D (docs/plan-studio-sketch.md, decision 374): SketchUp's way (Line on the face under the cursor, the red axis
     // inferred, a typed length; a rectangle typed and pulled at once) and CAD's (Sketch on face, RECTANGLE on it, Finish sketch).
     id: 'studio-sketch-3d',
