@@ -7975,7 +7975,17 @@ export const scenes = [
       // Mounting boxes first (forum topic 451, decisions 3255–3257): two boxes on the front wall joined by a level conduit, a socket
       // and a switch fitted into the first; Properties lists them, an equipment plan draws them in front of their box.
       const b1 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 1.5, y: 0.4, host: 'wall' });
-      const b2 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 3, y: 0.4, host: 'wall' });
+      // The second with the Mounting box button (decision 3268): the Device tool set to a box, one click by the wall.
+      await t.tool('mep.mountingBox');
+      const boxTool = await t.page.evaluate(async () => ({ tool: (await import('/src/app/store.ts')).useUi.getState().tool, role: (await import('/src/modules/mep/devices.tsx')).useDevicePrefs.getState().role }));
+      t.expect(boxTool.tool === 'mep.device' && /^(kind:box|type:)/.test(boxTool.role), `Mounting box starts Device set to a box (${boxTool.tool}, ${boxTool.role})`);
+      const before = new Set((await t.nodes()).map((n) => n.id));
+      { const [px, py] = await t.planPoint(3, 0.4); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); }
+      let b2 = null;
+      for (let i = 0; i < 30 && !b2; i++) { await t.wait(100); b2 = (await t.nodes()).find((n) => !before.has(n.id) && n.type === 'IfcJunctionBox'); }
+      await t.keys('Escape');
+      t.expect(!!b2, 'the click places a mounting box');
+      b2 = { id: b2.id, host: b2.props.host ?? null };
       t.expect(!!b1.host && !!b2.host, 'both boxes sit on the wall');
       await t.cmd('mep.drawRun', { systemId: b1.systemId, points: [[1.5, 0.4], [3, 0.4]], direct: true, start: { nodeId: b1.id }, end: { nodeId: b2.id } });
       await t.cmd('mep.fitDevice', { frameId: b1.id, kind: 'socket' });
@@ -7998,6 +8008,7 @@ export const scenes = [
       await select(t, home.id);
       await t.wait(800);
       t.expect(await t.page.locator('[data-mep-electrical=circuit]').count() === 1, 'the home run shows its circuit');
+      t.expect(await t.page.locator('[data-mep-electrical=cable]').count() === 1, 'the home run shows its cable against its current (decision 3270)');
       await t.shot('mep-circuit-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
       await t.ui({ selection: null, selected: [] });
       await t.ui({ keyPlan: true });

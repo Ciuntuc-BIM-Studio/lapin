@@ -131,4 +131,20 @@ export const equipmentToggle: ToolDef = {
   },
 };
 
+/**
+ * What the Mounting box button sets the Device tool to (forum topic 451, decision 3268), as `type:<id>`, `kind:<key>` or
+ * `role:<id>`: what it places now when that is already a box; else the project's first box type, Lapin's 3-module flush box
+ * (the first box kind when that is gone), or a box with no type.
+ */
+export function boxChoice(current: string, kinds: { key: string; role: string }[], types: { id: string; kind?: string; role?: string }[]): string {
+  const isBoxKind = (key?: string) => kinds.some((k) => k.key === key && k.role === FRAME_ROLE);
+  const isBoxType = (t: { kind?: string; role?: string }) => t.role === FRAME_ROLE || isBoxKind(t.kind);
+  const [by, id] = current.split(':');
+  if ((by === 'role' && id === FRAME_ROLE) || (by === 'kind' && isBoxKind(id)) || (by === 'type' && types.some((t) => t.id === id && isBoxType(t)))) return current;
+  const own = types.find(isBoxType);
+  if (own) return `type:${own.id}`;
+  const kind = kinds.find((k) => k.key === 'box3' && k.role === FRAME_ROLE) ?? kinds.find((k) => k.role === FRAME_ROLE);
+  return kind ? `kind:${kind.key}` : `role:${FRAME_ROLE}`;
+}
+
 export const frameSchedule = schedule('mep.scheduleFrames', 'Frames and their equipment', 'mep-frames');
