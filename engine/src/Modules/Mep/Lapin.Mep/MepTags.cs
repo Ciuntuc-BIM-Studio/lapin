@@ -389,6 +389,8 @@ public sealed class MepPlanInView : IPlanInView
 
     public IReadOnlyList<PlanItem> PlanIn(IModelView m, Entity view, Entity e, IReadOnlyList<PlanItem> items)
     {
+        // A device in a mounting box (decision 3256): only an equipment plan draws it; a plan of frames shows the boxes and the conduits.
+        if (Frames.IsNested(m, e) && !Frames.ShowsEquipment(view)) return [];
         // Visibility / Graphics' MEP subcategories: a device's kind hidden, or the switch legs' arcs and letters.
         if (VisibilityGraphics.Of(m, view).HiddenSubs(e) is { } subs)
         {

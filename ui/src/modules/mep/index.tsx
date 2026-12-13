@@ -13,7 +13,9 @@ import { pulldownTool } from '../../shell/pulldown';
 import { Box, Container, CookingPot, Cylinder, Filter, Fuel, GitBranchPlus, Heater, ShieldCheck, Waypoints } from 'lucide-react';
 import { AlarmSmoke, BellRing, CloudDrizzle, Cog, Droplet, FireExtinguisher, GitMerge, Hand, PanelTop, RefreshCw, Siren, ThermometerSun } from 'lucide-react';
 import { LayoutGrid, ListOrdered, Shapes } from 'lucide-react';
-import { CirclePlus } from 'lucide-react';
+import { CirclePlus, SquareDashed } from 'lucide-react';
+import { equipmentPlan, equipmentToggle, frameSchedule } from './frames';
+import { circuitSchedule, electricalSettings, ElectricalDialog } from './electrical';
 import { AirVent, ArrowDownToLine, Ban, Bath, CircleDot, Droplets, Fan, Flame, Gauge, GitFork, Lightbulb, Link2, Milestone, PencilLine, Route, SquarePen, Waves, MoveVertical, Plug, ScanSearch, ShowerHead, Spline, Thermometer, ToggleLeft, Toilet, Unlink, Utensils, Wind, Workflow, Wrench, Zap, Map as MapIcon } from 'lucide-react';
 import type { Icon } from '../../icons';
 import type { Grip, LapinModule, PlaceEntry, RefLine, ToolDef, Vec2 } from '../../platform/module';
@@ -24,7 +26,7 @@ import { bypass, onLeg, runNear, squareOff } from './route';
 import { PICKABLE, RUN_CLASSES, endSpec, isNode, isRun, nearerEnd, nearestRun, networkQuery, openPortsQuery, runPoints, systemFor, systemMaterial } from './network';
 import { runSystem, schedule } from './tools';
 import { mepHooks } from './hooks';
-import { setMep, useMep } from './prefs';
+import { runFlags, setMep, useMep } from './prefs';
 import { LevelCells, RunLevelOptions, endLegs, levelInfo, levelLetters, systemDefaults, trackLegs, type LevelSource } from './DrawLevel';
 import { redrawLegs, runHeights, squared, useDrawLevel, type Level } from './levels';
 import { useLive } from '../../viewport/liveInput';
@@ -64,7 +66,7 @@ interface RoleTool { id: string; label: string; icon: Icon; services: string[]; 
 const CATEGORIES: [string, string[]][] = [
   ['Heating', ['boiler', 'radiator', 'manifold']],
   ['Plumbing', ['basin', 'wc', 'sink', 'shower', 'bath', 'waterMeter', 'stack', 'cleanout']],
-  ['Electrical', ['panel', 'outlet', 'light', 'switch']],
+  ['Electrical', ['panel', 'frame', 'outlet', 'light', 'switch']],
   ['Air', ['fan', 'diffuser', 'grille']],
   ['Fittings', ['valve', 'rise', 'cap', 'coupling']],
   ['Gas', ['meterBox', 'regulator', 'gasMeter', 'gasShutoff', 'gasTap', 'flexConnector', 'gasBoiler', 'cooker', 'waterHeater', 'tappingTee']],
@@ -86,6 +88,8 @@ const ROLES: RoleTool[] = [
   { id: 'stack', label: 'Stack', icon: ArrowDownToLine, services: ['drainage'] },
   { id: 'cleanout', label: 'Cleanout', icon: Wrench, services: ['drainage'], inline: true },
   { id: 'panel', label: 'Consumer unit', icon: Zap, services: ['electrical'] },
+  // A mounting box (forum topic 451): conduits come into it, the devices go in it.
+  { id: 'frame', label: 'Mounting box', icon: SquareDashed, services: ['electrical'], inline: true },
   { id: 'outlet', label: 'Outlet', icon: Plug, services: ['electrical'] },
   { id: 'light', label: 'Light fixture', icon: Lightbulb, services: ['electrical'] },
   { id: 'switch', label: 'Switch', icon: ToggleLeft, services: ['electrical'], inline: true },
@@ -212,19 +216,20 @@ const run: ToolDef = {
     if (!systemId || points.length < 2) return;
     const start = await endSpec(systemId, points[0]);
     const end = await endSpec(systemId, points[points.length - 1]);
-    const { pair } = useMep.getState();
     await ctx.execute('mep.drawRun', {
       systemId, storeyId: ctx.storeyId, points: points.map((p) => [p.x, p.y]),
-      ...(start ? { start } : {}), ...(end ? { end } : {}), ...(pair != null ? { pair } : {}), ...runHeights(points.length, legs, systemDefaults(systemId)),
+      ...(start ? { start } : {}), ...(end ? { end } : {}), ...runFlags(useMep.getState()), ...runHeights(points.length, legs, systemDefaults(systemId)),
     });
   },
 };
 
 /** The class fields a run and a node have (one class may hold both: a stack is an IfcPipeSegment). */
-const RUN_FIELDS = ['size', 'height', 'elevation', 'plane', 'pair', 'separation', 'slope', 'material', 'cover', 'warningTape'];
+const RUN_FIELDS = ['size', 'height', 'elevation', 'plane', 'pair', 'separation', 'slope', 'material', 'cover', 'warningTape', 'direct'];
 const NODE_FIELDS = ['role', 'x', 'y', 'rotation', 'elevation', 'width', 'depth', 'height', 'duty', 'toElevation', 'consumption', 'flue', 'placement', 'capacity', 'coverage', 'hoseLength', 'jetLength',
   // A hosted device's place on its host (decision 1500).
-  'hostFace', 'along', 'faceOffset', 'mount', 'mountFrom', 'mountAt', 'recess', 'recessDepth'];
+  'hostFace', 'along', 'faceOffset', 'mount', 'mountFrom', 'mountAt', 'recess', 'recessDepth',
+  // A mounting box's modules, or those a device takes in its box (forum topic 451).
+  'modules'];
 /** An air terminal's fields add its mounting: ceiling, wall (a sidewall register or grille) or floor. */
 const TERMINAL_FIELDS = [...NODE_FIELDS, 'mounting'];
 const isTerminal = (n: NodeDto): boolean => n.props.role === 'diffuser' || n.props.role === 'grille';
@@ -571,8 +576,8 @@ const mep: LapinModule = {
       {
         label: 'System',
         tools: [pulldownTool('mep.more.newSystem', 'New system', Workflow, newSystems), edit],
-        small: [systems, symbolSets, mepPlan, openPorts, tagSystem, mepLegend,
-          pulldownTool('mep.more.schedules', 'Schedules', ListOrdered, [equipmentSchedule, deviceSchedule, runSchedule, gasSchedule, fireSchedule, carrierSchedule, fanSchedule, fanRoomCheck])],
+        small: [systems, symbolSets, electricalSettings, mepPlan, openPorts, tagSystem, mepLegend,
+          pulldownTool('mep.more.schedules', 'Schedules', ListOrdered, [equipmentSchedule, deviceSchedule, frameSchedule, circuitSchedule, runSchedule, gasSchedule, fireSchedule, carrierSchedule, fanSchedule, fanRoomCheck])],
       },
       {
         label: 'Runs',
@@ -586,7 +591,7 @@ const mep: LapinModule = {
         label: 'Devices',
         tools: [device],
         small: [deviceOnFace, switchLights, twoWay, tagDevices, deviceTypes,
-          pulldownTool('mep.more.deviceLayouts', 'Layout', LayoutGrid, [alongWall, lightsInRoom, devicesAbove])],
+          pulldownTool('mep.more.deviceLayouts', 'Layout', LayoutGrid, [alongWall, lightsInRoom, devicesAbove, equipmentPlan, equipmentToggle])],
       },
       // Cable trays, ladders, trunking and conduit (report #147); exhaust fans and ventilators (report #55), configured by type.
       {
@@ -605,7 +610,7 @@ const mep: LapinModule = {
     { id: 'fan', label: 'Exhaust fan', classes: [FAN_CLASS], component: FanSection },
     { id: 'carrier', label: 'Cable carrier', classes: [CARRIER_CLASS], component: CarrierSection },
   ],
-  dialogs: { mepSystems: SystemsDialog, fanTypes: FanTypesDialog, mepSymbols: SymbolSetsDialog, mepDeviceTypes: DeviceTypesDialog },
+  dialogs: { mepSystems: SystemsDialog, fanTypes: FanTypesDialog, mepSymbols: SymbolSetsDialog, mepDeviceTypes: DeviceTypesDialog, mepElectrical: ElectricalDialog },
   background: Background,
   // The selected devices' coverage circles, where the plan or the system draws them on the selected only (the default),
   // and every open end of the system being edited (and in an MEP plan), a red mark on the screen only (openEnds.tsx).

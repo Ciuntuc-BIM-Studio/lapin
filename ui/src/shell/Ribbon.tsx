@@ -21,6 +21,7 @@ import { openProject, projectTitle, recentProjects } from '../engine/files';
 import { isGuest } from '../engine/share';
 import { Participants } from './Sharing';
 import { MenuSub } from './MenuSub';
+import { useMenuOpen } from './openMenu';
 import { TabStrip, WorkspaceSwitch } from './TabStrip';
 import { useInterface, visibleTabIds } from '../app/interface';
 import { hiddenCount, useHiddenTools, useToolsDialogTab, visibleGroups } from '../app/hiddenTools';
@@ -106,12 +107,12 @@ function FileItems({ section, first, run }: { section: FileSection; first: boole
 }
 
 function FileMenu() {
-  const [open, setOpen] = useState(false);
+  const { open, set: setOpen, hover } = useMenuOpen('file');
   const run = (f: () => unknown) => () => { setOpen(false); void f(); };
   const sections = isGuest() ? GUEST_SECTIONS : hostSections();
   return (
     <span className="menu-host">
-      <button type="button" className={`tab${open ? ' on' : ''}`} onClick={() => setOpen(!open)}>File</button>
+      <button type="button" className={`tab${open ? ' on' : ''}`} onClick={() => setOpen(!open)} onMouseEnter={hover}>File</button>
       {open && (
         <div className="menu" role="menu" onMouseLeave={() => setOpen(false)} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
           {sections.map((sec, i) => <FileItems key={i} section={sec} first={i === 0} run={run} />)}
@@ -345,13 +346,16 @@ export function Ribbon() {
   const paletteKeys = bindingText('app.palette');
   return (
     <header className={`topbar ribbon-${mode}${side ? ' ribbon-side' : ''}${keytips ? ' keytips' : ''}${keysAlways ? ' keys-always' : ''}`} ref={host}>
-      <div className="tabs-row">
-        <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
-        <QuickAccess />
+      {/* The menus File, Edit, Project and Tools: a thin strip above the tabs (the Help menu stays at the row's end with Ask Me). */}
+      <div className="menu-strip" role="group" aria-label="Menus">
         <FileMenu />
         <TopMenu menu="edit" />
         <TopMenu menu="project" />
         <TopMenu menu="tools" />
+      </div>
+      <div className="tabs-row">
+        <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
+        <QuickAccess />
         <WorkspaceSwitch />
         {side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && dropped} onPick={pickTab} />}
         <Participants />

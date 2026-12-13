@@ -164,6 +164,56 @@ export interface Manifest {
   eula?: { file: string; version: string };
   /** Programs of its own (decision 1011): native, at tools/<platform>/<name> in the package, run apart by its engine half; needs `process`. */
   tools?: string[];
+  /**
+   * The file formats it reads or writes (docs/plan-format-plugins.md, decision 3250): a format plugin says, per format, whether
+   * it imports, exports and links (xref) it, and what it is known not to do. Shown in the details and in the Formats tab;
+   * code only (a module or a script), since reading a file is code.
+   */
+  formats?: FormatCapability[];
+}
+
+/** One file format an extension handles: its name, its files' extensions, what it does with it, and its known limits. */
+export interface FormatCapability {
+  /** As users call it: `Vectorworks`, `SketchUp`, `DWG`. */
+  name: string;
+  /** Its files' extensions, lowercase without the dot: `vwx`, `skp`. */
+  extensions?: string[];
+  /** Opens or brings the file into a project. */
+  import?: boolean;
+  /** Writes the file. */
+  export?: boolean;
+  /** Links the file as an external reference, read again when it changes. */
+  xref?: boolean;
+  /** What it is known not to do yet (versions, objects left out), one sentence each. */
+  limits?: string[];
+}
+
+/** The kinds that may declare formats: those with code. */
+export const FORMAT_KINDS: readonly ExtensionKind[] = ['module', 'script'];
+export const MAX_FORMATS = 16;
+const FILE_EXT = /^[a-z0-9]{1,10}$/;
+
+/** What is wrong with a manifest's `formats`, pushed onto `e` (decision 3250; lapin-extensions' tools/lib.mjs is to say the same). */
+function validateFormats(o: Record<string, unknown>, e: string[]): void {
+  const f = o.formats;
+  if (f === undefined) return;
+  if (!FORMAT_KINDS.includes(o.kind as ExtensionKind)) e.push('formats are for an extension with code (a module or a script).');
+  if (!Array.isArray(f) || f.length === 0 || f.length > MAX_FORMATS) { e.push(`formats must be a list of 1 to ${MAX_FORMATS} formats.`); return; }
+  const names = new Set<string>();
+  for (const x of f as unknown[]) {
+    const c = x as Record<string, unknown> | null;
+    if (!c || typeof c !== 'object' || Array.isArray(c)) { e.push('Each format is { name, extensions?, import?, export?, xref?, limits? }.'); continue; }
+    const name = typeof c.name === 'string' ? c.name.trim() : '';
+    if (!name || name.length > 60) e.push('A format\'s name is required, at most 60 characters.');
+    else if (names.has(name.toLowerCase())) e.push(`The format „${name}” is listed twice.`);
+    else names.add(name.toLowerCase());
+    for (const k of ['import', 'export', 'xref'] as const) if (c[k] !== undefined && typeof c[k] !== 'boolean') e.push(`A format's ${k} must be true or false.`);
+    if (c.import !== true && c.export !== true && c.xref !== true) e.push(`The format „${name || '?'}” does something: import, export or xref must be true.`);
+    if (c.extensions !== undefined && (!Array.isArray(c.extensions) || c.extensions.length === 0 || c.extensions.length > 8 || c.extensions.some((x) => typeof x !== 'string' || !FILE_EXT.test(x)))) e.push('A format\'s extensions must be 1 to 8 file extensions, lowercase, without the dot (vwx).');
+    if (c.limits !== undefined && (!Array.isArray(c.limits) || c.limits.length > 12 || c.limits.some((x) => !str(x) || x.length > 200))) e.push('A format\'s limits must be at most 12 sentences of at most 200 characters.');
+    const extra = Object.keys(c).filter((k) => !['name', 'extensions', 'import', 'export', 'xref', 'limits'].includes(k));
+    if (extra.length) e.push(`A format has no field ${extra.join(', ')}.`);
+  }
 }
 
 export interface CatalogueIndex {
@@ -301,6 +351,7 @@ export function validateManifest(m: unknown, opts: { local?: boolean } = {}): st
   if (kind === 'priceList' && o.indicative !== true) e.push('A price list says its prices are indicative: indicative must be true.');
   if (kind === 'rules' && o.indicative !== true) e.push('A rule pack says its values are indicative: indicative must be true.');
   if (o.indicative !== undefined && typeof o.indicative !== 'boolean') e.push('indicative must be true or false.');
+  validateFormats(o, e);
   if (o.purchase !== undefined) {
     const b = o.purchase as Record<string, unknown> | null;
     if (!b || typeof b !== 'object' || Array.isArray(b)) e.push('purchase must be { provider, productId, checkoutUrl, terms, price? }.');

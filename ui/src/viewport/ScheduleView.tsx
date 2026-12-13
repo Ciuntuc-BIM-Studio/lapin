@@ -44,6 +44,8 @@ interface Layout {
   /** A module's table, made editable. */
   grid?: GridDto;
   unused?: boolean; unusedCount?: number;
+  /** Whether cells wrap at their column and rows grow to hold the text (on unless switched off; decision 3210). */
+  wrap?: boolean;
   charts?: ChartDto[]; chartColumns?: string[];
 }
 
@@ -145,6 +147,10 @@ export function ScheduleView() {
       <div className="view-toolbar">
         <span className="view-title">{node.name}</span>
         {problems > 0 && <span className="chip warn" title={[...(d?.problems.marks ?? []), d?.problems.twice ? `${d.problems.twice} in two tables` : '', d?.problems.none ? `${d.problems.none} in none` : ''].filter(Boolean).join('\n')}>{problems} to check</span>}
+        <label className="chip" title="Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller" data-testid="schedule-wrap">
+          <input type="checkbox" checked={d?.wrap !== false} onChange={(e) => void execute('architecture.updateSchedule', { id: node.id, wrap: e.target.checked ? null : false })} />
+          Wrap text
+        </label>
         {types && (
           <label className="chip" title="Each type's build-up drawn after the table, cut through its layers: on screen, on sheets and in the PDF" data-testid="schedule-buildups">
             <input type="checkbox" checked={buildUps} onChange={(e) => void execute('architecture.updateSchedule', { id: node.id, drawings: e.target.checked ? ['buildup'] : [] })} />

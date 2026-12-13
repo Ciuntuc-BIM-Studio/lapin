@@ -19,7 +19,7 @@ import { TYPE_CLASS, deviceKinds, useDeviceTypesDialog } from './DeviceTypesDial
 
 /** The roles the Device tool places, by what they are on. */
 export const DEVICE_ROLES: [string, string][] = [
-  ['outlet', 'Outlet'], ['switch', 'Switch'], ['light', 'Light fixture'],
+  ['frame', 'Mounting box'], ['outlet', 'Outlet'], ['switch', 'Switch'], ['light', 'Light fixture'],
   ['diffuser', 'Diffuser'], ['grille', 'Extract grille'], ['sprinkler', 'Sprinkler'],
   ['smokeDetector', 'Smoke detector'], ['heatDetector', 'Heat detector'], ['callPoint', 'Manual call point'], ['sounder', 'Sounder'],
 ];
