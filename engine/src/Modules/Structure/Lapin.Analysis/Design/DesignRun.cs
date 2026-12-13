@@ -932,7 +932,7 @@ public sealed class DesignRun
         if (!slab && worstCAt >= 0)
             checks.Add(new Check("concrete.wallCompression", "Wall compression", $"{c.Ndp.Norm} 6.1", worstC, [new("σc/fcd", worstC, "")], "Elastic stress n/t + 6m/t² against fcd; the wall's slenderness not taken.")
             { Combination = sets[Math.Min(worstCSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstCSet, sets.Count - 1)].Name });
-        if (slab) Punching(m, rebarCover, c, info.SourceId, nodes, layers, sets, t, checks, notes);
+        if (slab) Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
         return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
     }
 
@@ -951,15 +951,17 @@ public sealed class DesignRun
     /// reinforcement of 6.4.5 and lays it out as 9.4.3 asks (<see cref="ConcreteDesign.PunchingReinforcement"/>): the area of one
     /// perimeter of legs, the radial and tangential spacings, at least two perimeters, and uout, the perimeter beyond which no leg
     /// is needed, the outermost one kd inside it (6.4.5(4)). It also reads the bottom bars through each column, which 9.4.1(3) asks
-    /// for two of each way and which carry the internal ties of 9.10.2.3, checked once for the slab. σcp is out of this check, and
-    /// its note says so. Every column left out is named in the surface's notes with the reason: an edge or a corner column
+    /// for two of each way and which carry the internal ties of 9.10.2.3, checked once for the slab. σcp is the slab's mean in-plane
+    /// stress at the column (6.4.4(1): σcp = (σcy + σcz)/2, compression positive, from the shells' membrane forces in each
+    /// combination), which raises vRd,c in compression and lowers it in tension; column capitals and drop panels are not read, and
+    /// the note says so. Every column left out is named in the surface's notes with the reason: an edge or a corner column
     /// (the reduced perimeter and its β are not worked out), a column whose control perimeter an opening shortens, and a section neither
     /// rectangular nor circular (u0 and u1 are worked out for those two). A column that beams frame into along two plan directions on this
     /// slab is left out (a beam-and-slab floor, not a flat slab: the beams carry the slab's load to it), named in the surface's notes;
     /// beams along one direction only keep the check, with the whole reaction, on the safe side.
     /// </summary>
-    void Punching(IModelView m, double rebarCover, ConcreteValues c, string sourceId, int[] nodes, double[][] layers,
-        List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, double t, List<Check> checks, List<string> notes)
+    void Punching(IModelView m, double rebarCover, ConcreteValues c, string sourceId, int[] nodes, int[] idx, double[][] layers,
+        List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, List<ShellForces[]> nodal, double t, List<Check> checks, List<string> notes)
     {
         var sp = Run.Problem;
         var p = sp.Problem;
@@ -1149,8 +1151,11 @@ public sealed class DesignRun
             if (Math.Min(tieXHere, tieYHere) < Math.Min(tieX, tieY)) (tieX, tieY, tieAt) = (tieXHere, tieYHere, shown);
             var (simplified, because) = Transfer(n, columnAt, columnNodes, halfSize, unbraced);
             var u1 = u0 + 4 * Math.PI * d;
-            var (worstUtil, worstSet, worstVEd, worstBeta, worstMEd) = (-1.0, -1, 0.0, Beta, 0.0);
-            for (var si = 0; si < sets.Count && si < forces[0].Count; si++)
+            var (worstUtil, worstSet, worstVEd, worstBeta, worstMEd, worstSigmaCp) = (-1.0, -1, 0.0, Beta, 0.0, 0.0);
+            // Crushing at u0 (6.4.5(3)) is tracked apart from the worst utilisation: a combination whose resistance floors at
+            // zero reads infinite utilisation, and the strict worst-utilisation pick would hide another combination's crushing.
+            var worstVEd0Ratio = 0.0;
+            for (var si = 0; si < sets.Count && si < forces[0].Count && si < nodal.Count; si++)
             {
                 var vEd = 0.0;
                 for (var i = 0; i < list.Count; i++)
@@ -1196,17 +1201,22 @@ public sealed class DesignRun
                         moment = beta2 >= beta3 ? m2 : m3;
                     }
                 }
-                var r = ConcreteDesign.Punching(u0, d, vEd, beta, asx, asy, c);
+                // 6.4.4(1): σcp = (σcy + σcz)/2, the slab's mean in-plane stress (its trace is the same in any plan axes). The shell's
+                // Nx, Ny are tension positive in kN/m, so compression reads negative and σcp comes out in MPa, compression positive.
+                var f = nodal[si][idx[j]];
+                var sigmaCp = -(f.Nx + f.Ny) / (2 * t * 1000);
+                var r = ConcreteDesign.Punching(u0, d, vEd, beta, asx, asy, c, sigmaCp);
                 // u0's limit is the other way it fails: the slab crushing at the loaded area.
                 var util = Math.Max(r.VEd1 / r.VRdc, r.VEd0 / r.VRdMax);
-                if (util > worstUtil) (worstUtil, worstSet, worstVEd, worstBeta, worstMEd) = (util, si, vEd, beta, moment);
+                if (util > worstUtil) (worstUtil, worstSet, worstVEd, worstBeta, worstMEd, worstSigmaCp) = (util, si, vEd, beta, moment, sigmaCp);
+                worstVEd0Ratio = Math.Max(worstVEd0Ratio, r.VEd0 / r.VRdMax);
             }
             if (worstSet < 0) continue;
-            var res = ConcreteDesign.Punching(u0, d, worstVEd, worstBeta, asx, asy, c);
-            var need = ConcreteDesign.Punching(u0, d, worstVEd, worstBeta, requiredX, requiredY, c);
+            var res = ConcreteDesign.Punching(u0, d, worstVEd, worstBeta, asx, asy, c, worstSigmaCp);
+            var need = ConcreteDesign.Punching(u0, d, worstVEd, worstBeta, requiredX, requiredY, c, worstSigmaCp);
             // 6.4.5: the links themselves and the layout 9.4.3 details them in, or null when vEd at u1 is under vRd,c (or the slab
             // crushes at u0, where no reinforcement helps).
-            var links = ConcreteDesign.PunchingReinforcement(u0, d, worstVEd, worstBeta, asx, asy, c);
+            var links = ConcreteDesign.PunchingReinforcement(u0, d, worstVEd, worstBeta, asx, asy, c, worstSigmaCp);
             var source = (laid.X, laid.Y) switch
             {
                 (not null, not null) => "the top bars laid on the slab here (its rebar sets)",
@@ -1226,15 +1236,17 @@ public sealed class DesignRun
                 (null, not null) => "the top bars laid in y, and the project's cover and bar in x (no top set reaches the column that way)",
                 _ => "the project's cover and bar (no top set reaches the column)",
             };
+            var crushes = worstVEd0Ratio > 1 + 1e-9;
             var note = (res.VEd0 > res.VRdMax
                     ? "vEd at u0 is over vRd,max: the slab crushes at the loaded area, where no punching shear reinforcement helps"
-                    : links != null ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
+                    : (links != null ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
+                      + (crushes ? "; in another combination vEd at u0 is over vRd,max: the slab crushes at the loaded area" : ""))
                 + ". " + (simplified
                     ? $"β = 1.15, the simplified interior column (Figure 6.21N), its 6.4.3 conditions met: {because}."
                     : round
                         ? $"β = {Checks.F(worstBeta, "0.00")} by 6.4.3's expression for a round column, 1 + 0.6π e/(D + 4d) with e = MEd/VEd (eq. 6.42; MEd {Checks.F(worstMEd, "0.#")} kN·m, VEd {Checks.F(worstVEd, "0.#")} kN): {because}."
                         : $"β = {Checks.F(worstBeta, "0.00")} by 6.4.3's general expression, 1 + k (MEd/VEd)(u1/W1) from the column's unbalanced moment (MEd {Checks.F(worstMEd, "0.#")} kN·m, VEd {Checks.F(worstVEd, "0.#")} kN): {because}.")
-                + $" ρl from {source}; d = {d:0.###} m from {dFrom}. "
+                + $" σcp = {worstSigmaCp:0.###} MPa from the slab's membrane forces (6.4.4(1), compression positive); ρl from {source}; d = {d:0.###} m from {dFrom}. "
                 + (unsettled ? "The depth and the strip its bars are counted in alternate as a set's region edge meets the strip's edge, so the shallowest depth the passes reached is taken, on the safe side. " : "")
                 + (round ? $"The loaded area is the column's circle of Ø{sh.Width:0.###} m: u0 = πD, u1 = u0 + 4πd. " : "")
                 + (short_.Count > 0 ? $"The bars laid are below the design's need in {string.Join(" and ", short_)}: ρl takes the bars that are there. " : "")
@@ -1249,11 +1261,11 @@ public sealed class DesignRun
                 + (links is { } ll && reach + ll.Last > edge - 1e-9
                     ? $"The outermost perimeter of links stands {reach + ll.Last:0.00} m from the column's centre, past the slab's edge at {edge:0.00} m: the layout does not fit in this slab. "
                     : "")
-                + "Not checked: σcp, the links as laid (this check designs them), bent-up bars and stud rails (6.4.5, 9.4.3, 9.4.1(3))."
+                + "Not checked: column capitals and drop panels, the links as laid (this check designs them), bent-up bars and stud rails (6.4.5, 9.4.3, 9.4.1(3))."
                 + (framed != null ? " Beams frame into the column along one direction only: checked as a flat slab with the column's whole reaction, the beams' shear included (on the safe side)." : "");
             var values = new List<Shown>
             {
-                new("VEd", worstVEd, "kN"), new("β", worstBeta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
+                new("VEd", worstVEd, "kN"), new("β", worstBeta, ""), new("σcp", worstSigmaCp, "MPa"), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
                 new("ρl", res.RhoL * 100, "%"), new("ρl (required steel)", need.RhoL * 100, "%"),
                 new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²"),
             };
@@ -1267,7 +1279,7 @@ public sealed class DesignRun
             // The utilisation: vEd at the loaded area over vRd,max, which no reinforcement changes (6.4.5(3)), and, with no links
             // needed, vEd at u1 over vRd,c (6.4.4(1)). Where the links are designed they carry all that is over the concrete, so the
             // slab reads as what its concrete takes; a slab that crushes, is too thin, or whose layout does not fit still fails.
-            var limit = links is null ? Math.Max(res.VEd0 / res.VRdMax, res.VEd1 / res.VRdc) : res.VEd0 / res.VRdMax;
+            var limit = Math.Max(worstVEd0Ratio, links is null ? Math.Max(res.VEd0 / res.VRdMax, res.VEd1 / res.VRdc) : res.VEd0 / res.VRdMax);
             var fits = links is not { } l2 || (t >= 0.2 - 1e-9 && reach + l2.Last <= edge - 1e-9);
             checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{c.Ndp.Norm} 6.4", limit,
                 values, note, fits)
@@ -1413,7 +1425,7 @@ public sealed class DesignRun
 
     static JsonObject Gov(Check? c) => c == null ? new JsonObject() : new JsonObject
     {
-        ["key"] = c.Key, ["name"] = c.Name, ["clause"] = c.Clause, ["combination"] = c.Combination, ["combinationName"] = c.CombinationName, ["utilisation"] = Math.Round(c.Utilisation, 4),
+        ["key"] = c.Key, ["name"] = c.Name, ["clause"] = c.Clause, ["combination"] = c.Combination, ["combinationName"] = c.CombinationName, ["utilisation"] = double.IsFinite(c.Utilisation) ? Math.Round(c.Utilisation, 4) : 999,
     };
 
     static JsonArray Strings(IEnumerable<string> xs) => new(xs.Select(x => (JsonNode)x).ToArray());
@@ -1431,7 +1443,7 @@ public sealed class DesignRun
         o["surfaces"] = new JsonArray(Surfaces.Where(x => Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
             ["id"] = x.Group, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind, ["material"] = x.Material, ["storeyId"] = x.StoreyId,
-            ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
+            ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
             ["reinforcement"] = new JsonObject(SurfaceDesign.LayerNames.Select((n, i) => KeyValuePair.Create(n, (JsonNode?)Math.Round((x.Layers[i].Length > 0 ? x.Layers[i].Max() : 0) * 1e4, 3)))),
         }).ToArray());
         o["walls"] = new JsonArray(Walls.Where(x => WallChecked(x.Material) && Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
@@ -1480,7 +1492,7 @@ public sealed class DesignRun
             }).ToArray()),
             ["surfaces"] = new JsonArray(ss.Select(x => (JsonNode)new JsonObject
             {
-                ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["governing"] = Gov(x.Governing),
+                ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["governing"] = Gov(x.Governing),
                 ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
             }).ToArray()),
             ["walls"] = new JsonArray(ws.Select(x => (JsonNode)WallJson(x, true)).ToArray()),

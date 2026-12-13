@@ -223,8 +223,8 @@ public static class ConcreteDesign
     /// basic control perimeter and the rest as <see cref="Punching(double, double, double, double, double, double, double, ConcreteValues)"/>.
     /// </summary>
     public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) Punching(
-        double b, double h, double d, double vEd, double beta, double asx, double asy, ConcreteValues c)
-        => Punching(2 * (b + h), d, vEd, beta, asx, asy, c);
+        double b, double h, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+        => Punching(2 * (b + h), d, vEd, beta, asx, asy, c, sigmaCp);
 
     /// <summary>
     /// Punching shear at an interior column (6.4) with a loaded area of any convex plan whose perimeter is <paramref name="u0"/>
@@ -232,14 +232,15 @@ public static class ConcreteDesign
     /// (6.4.2(1), Figure 6.13), which holds for any convex loaded area — offsetting its outline by 2d with rounded corners adds
     /// 4πd to the perimeter; the design shear stresses vEd = β VEd/(u d) at each; the upper limit VRd,max =
     /// <see cref="ConcreteNdp.VRdMaxFactor"/> ν fcd at u0 (6.4.5(3), ν <see cref="Nu1"/>); and the resistance without shear
-    /// reinforcement VRd,c = CRd,c k (100 ρl fck)^(1/3) ≥ vmin (6.4.4(1), eq. 6.47 and 6.3N), with CRd,c = <see cref="ConcreteNdp.Crdc"/>/γc,
-    /// k = 1 + √(200/d) ≤ 2 and ρl = √(ρx ρy) ≤ 0.02. CRd,c, vmin and the ν fcd coefficient are the profile's, as 6.2.2's and
-    /// 6.2.3's are, so a national annex's values reach this check too. Engine units: u0 and d
+    /// reinforcement VRd,c = CRd,c k (100 ρl fck)^(1/3) + k1 σcp ≥ vmin + k1 σcp (6.4.4(1), eq. 6.47 and 6.3N), with CRd,c =
+    /// <see cref="ConcreteNdp.Crdc"/>/γc, k1 = 0.1, k = 1 + √(200/d) ≤ 2 and ρl = √(ρx ρy) ≤ 0.02. CRd,c, vmin and the ν fcd
+    /// coefficient are the profile's, as 6.2.2's and 6.2.3's are, so a national annex's values reach this check too. σcp is in MPa,
+    /// compression positive (a slab in tension lowers the resistance), and the result never drops below zero. Engine units: u0 and d
     /// in m, vEd the column's reaction in kN (β given apart, as 6.4.3 has it), asx and asy the tension bars per metre (m²/m) in the
     /// two directions; the stresses come back in kN/m².
     /// </summary>
     public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) Punching(
-        double u0, double d, double vEd, double beta, double asx, double asy, ConcreteValues c)
+        double u0, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
     {
         var u1 = u0 + 4 * Math.PI * d;
         var fck = c.FckMpa;
@@ -248,7 +249,9 @@ public static class ConcreteDesign
         var crdc = c.Ndp.Crdc / c.GammaC;
         // 6.47 and 6.3N are stresses (MPa) and come back as kN/m²; the ν fcd coefficient is the profile's.
         var vmin = c.Ndp.Vmin * Math.Pow(k, 1.5) * Math.Sqrt(fck);
-        var vRdc = Math.Max(crdc * k * Math.Cbrt(100 * rhoL * fck), vmin);
+        // 6.4.4(1): vRd,c = CRd,c k (100 ρl fck)^(1/3) + k1 σcp ≥ vmin + k1 σcp (k1 = 0.1, σcp in MPa, compression positive). The floor
+        // at zero keeps a slab in net tension from reading a resistance that would hide the need for shear reinforcement.
+        var vRdc = Math.Max(0, Math.Max(crdc * k * Math.Cbrt(100 * rhoL * fck), vmin) + 0.1 * sigmaCp);
         return (u0, u1, beta * vEd / (u0 * d), beta * vEd / (u1 * d), c.Ndp.VRdMaxFactor * Nu1(c) * c.Fcd, vRdc * 1000, k, rhoL, vmin * 1000);
     }
 
@@ -295,14 +298,16 @@ public static class ConcreteDesign
     /// perimeters are spread evenly from d/2 around the column to kd within uout, so the radial spacing comes out under 0.75 d and
     /// the outermost perimeter sits exactly kd inside uout.
     /// </summary>
-    public static PunchingLinks? PunchingReinforcement(double b, double h, double d, double vEd, double beta, double asx, double asy, ConcreteValues c)
-        => PunchingReinforcement(2 * (b + h), d, vEd, beta, asx, asy, c);
+    public static PunchingLinks? PunchingReinforcement(double b, double h, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+        => PunchingReinforcement(2 * (b + h), d, vEd, beta, asx, asy, c, sigmaCp);
 
     /// <summary>The same for a loaded area of any convex plan whose perimeter is <paramref name="u0"/> (a circle's πD).</summary>
-    public static PunchingLinks? PunchingReinforcement(double u0, double d, double vEd, double beta, double asx, double asy, ConcreteValues c)
+    public static PunchingLinks? PunchingReinforcement(double u0, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
     {
-        var r = Punching(u0, d, vEd, beta, asx, asy, c);
-        if (!(r.VEd1 > r.VRdc) || r.VEd0 > r.VRdMax) return null;
+        var r = Punching(u0, d, vEd, beta, asx, asy, c, sigmaCp);
+        // A slab in so much tension that σcp takes vRd,c to nought has no uout (eq. 6.54 divides by it): no layout is designed and
+        // the check fails on vEd over vRd,c.
+        if (!(r.VEd1 > r.VRdc) || r.VEd0 > r.VRdMax || r.VRdc <= 1e-9) return null;
         // fywd,ef's 250 + 0.25 d takes d in mm; the 250 and the 0.25 are the norm's own (6.4.5(1)), not a profile's.
         var fywdEf = Math.Min(250 + 0.25 * d * 1000, c.Fyd / 1000);
         var uout = beta * vEd / (r.VRdc * d);

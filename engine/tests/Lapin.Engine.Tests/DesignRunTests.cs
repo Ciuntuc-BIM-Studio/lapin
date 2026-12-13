@@ -108,7 +108,11 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.InRange(Val("VEd"), 20, 400);
         Assert.Contains("by 6.4.3's general expression", (string?)punching["note"]);
         Assert.Contains("no wall or bracing along x or y", (string?)punching["note"]);
-        Assert.Contains("Not checked: σcp, the links as laid", (string?)punching["note"]);
+        // The slab's mean in-plane stress at the column (6.4.4(1)) is reported, compression positive: a flat slab on its columns
+        // develops a small membrane compression there, read from the shells' recovered membrane forces.
+        Assert.InRange(Val("σcp"), 0.05, 0.3);
+        Assert.Contains("σcp = ", (string?)punching["note"]);
+        Assert.Contains("Not checked: column capitals and drop panels, the links as laid", (string?)punching["note"]);
         // The four corner columns of the slab are not checked: the surface's note names them and says what is left out.
         Assert.Contains(slab["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 corner columns"));
         // The one-way shear's note no longer says that punching is not done.
@@ -357,6 +361,48 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Contains($"(MEd {med:0.#} kN·m, VEd {ved:0.#} kN)", (string?)check["note"]);
     }
 
+    [Fact]
+    public void A_columns_capital_and_drop_panel_are_left_out_of_its_punching_check()
+    {
+        // The check reads the column's shaft section and the slab's thickness only (6.4.2(8)-(10) for heads and drops is a separate
+        // matter), so a column whose type carries a capital and a drop panel still gets the shaft's u1 and d, and its note says so.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.4, ["depth"] = 0.4 }, ["material"] = AnalysisRunTests.Concrete,
+            ["capital"] = new JsonObject { ["shape"] = "stepped", ["length"] = 0.8, ["width"] = 0.8, ["height"] = 0.2 },
+            ["dropPanel"] = new JsonObject { ["length"] = 1.0, ["width"] = 1.0, ["thickness"] = 0.1 },
+        })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2, ["typeId"] = type });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        var (check, _) = PunchingOf(f, t.Slab);
+        // u1 = 2(0.4 + 0.4) + 2π·2·0.154 = 3.535 m and d = 200 − 30 − 16 mm: the shaft's, not the capital's top or the drop's depth.
+        Assert.Equal(0.154, Val(check, "d"), 4);
+        Assert.Equal(3.535, Val(check, "u1"), 3);
+        Assert.Contains("column capitals and drop panels", (string?)check["note"]);
+    }
+
+    [Fact]
+    public void A_slab_whose_punching_resistance_floors_at_zero_serialises_its_checks_finite()
+    {
+        // A slab in net tension can floor its punching resistance at zero (6.4.4(1)), so its utilisation reads infinite (VEd/0).
+        // The checks JSON writes the surface's utilisation and its governing check through the 999 sentinel (as Check.ToJson
+        // does), never ∞, because the JSON encoder refuses non-finite numbers.
+        var run = new DesignRun { Run = null! };
+        run.Surfaces.Add(new SurfaceDesign("slab", "slab", "Slab", "slab", "concrete", null, [], [[], [], [], []], [
+            new Check("concrete.punching:1", "Punching shear (column C40x40)", "EN 1992-1-1 6.4", double.PositiveInfinity, [new("VEd", 100, "kN")]),
+        ], []));
+        var surface = run.ChecksJson(null, null)["surfaces"]!.AsArray()[0]!.AsObject();
+        Assert.Equal(999, (double)surface["utilisation"]!);
+        Assert.Equal(999, (double)surface["governing"]!["utilisation"]!);
+        Assert.False((bool)surface["ok"]!);
+        var detail = run.CheckJson("slab")["surfaces"]!.AsArray()[0]!.AsObject();
+        Assert.Equal(999, (double)detail["utilisation"]!);
+        Assert.Equal(999, (double)detail["governing"]!["utilisation"]!);
+    }
+
     /// <summary>
     /// The 6 × 4 m floor with a 400 × 400 column in its middle on its own footing (a flat slab's interior column, 6.4), with the
     /// rebar module beside the analysis so a test can lay sets on the slab. Four more columns stand at the slab's edges, the pair
@@ -417,10 +463,12 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         // π·0.016²/4 = 2.0106·10⁻⁴ m² a bar, over 150 mm: 1.34041·10⁻³ m²/m each way. The two layers sit at the rebar settings'
         // 25 mm cover: x 25 + 8 = 33 mm below the top face, y on T1's bars 25 + 16 + 8 = 49 mm, so d = 200 − 41 = 159 mm and
         // ρl = 1.34041·10⁻³/0.159 = 0.8430 %; k = 2 (1 + √(200/159) = 2.12, over the limit) and vRd,c =
-        // 0.12·2·(100·0.008430·25)^(1/3) = 0.663 MPa = 663 kN/m², over vmin 495.
+        // 0.12·2·(100·0.008430·25)^(1/3) = 0.663 MPa = 663 kN/m², over vmin 495, plus k1 σcp = 0.1 σcp of the slab's membrane
+        // compression at the column (6.4.4(1)).
         Assert.Equal(0.159, Val(check, "d"), 4);
         Assert.Equal(0.8430, Val(check, "ρl"), 4);
-        Assert.Equal(663, Val(check, "vRd,c"), 0);
+        Assert.True(Val(check, "σcp") > 0, $"σcp {Val(check, "σcp")} MPa");
+        Assert.Equal(663 + 100 * Val(check, "σcp"), Val(check, "vRd,c"), 0);
         Assert.Contains("the top bars laid on the slab here", (string?)check["note"]);
         // The design's own ratio stays beside it, at this d. With the fixture's edge columns on the middle column's lines the
         // hogging there is small and both directions need As,min's 2.054 cm²/m: 2.054·10⁻⁴/0.159 = 0.1292 %.
