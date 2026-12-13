@@ -3,6 +3,17 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "Формати файлів",
+  "Xref": "Xref",
+  "No import": "Без імпорту",
+  "No export": "Без експорту",
+  "No xref": "Без xref",
+  "Search formats": "Шукати формати",
+  "installed": "встановлено",
+  "The file formats extensions import, export or link": "Формати файлів, які розширення імпортують, експортують або зв'язують",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Відомі обмеження вказав автор. Власні формати Lapin (IFC, DXF, PDF і 3D-експорт) є в меню Файл → Імпорт і Файл → Експорт.",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Жодне розширення в каталозі ще не заявляє формат файлу. Власні формати Lapin (IFC, DXF, PDF і 3D-експорт) є в меню Файл → Імпорт і Файл → Експорт.",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "На вус з",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Обидві панелі ріжуться по площині посередині між ними, під будь-яким кутом; задається одразу на обох",

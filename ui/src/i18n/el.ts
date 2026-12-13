@@ -1,6 +1,17 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "Μορφές αρχείων",
+  "Xref": "Xref",
+  "No import": "Χωρίς εισαγωγή",
+  "No export": "Χωρίς εξαγωγή",
+  "No xref": "Χωρίς xref",
+  "Search formats": "Αναζήτηση μορφών",
+  "installed": "εγκατεστημένη",
+  "The file formats extensions import, export or link": "Οι μορφές αρχείων που οι επεκτάσεις εισάγουν, εξάγουν ή συνδέουν",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Οι γνωστοί περιορισμοί είναι όσα δηλώνει ο δημιουργός. Οι μορφές του ίδιου του Lapin (IFC, DXF, PDF και οι εξαγωγές 3D) βρίσκονται στο Αρχείο → Εισαγωγή και Αρχείο → Εξαγωγή.",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Καμία επέκταση του καταλόγου δεν δηλώνει ακόμη μορφή αρχείου. Οι μορφές του ίδιου του Lapin (IFC, DXF, PDF και οι εξαγωγές 3D) βρίσκονται στο Αρχείο → Εισαγωγή και Αρχείο → Εξαγωγή.",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "Φαλτσογωνιά με",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Και τα δύο πάνελ κόβονται στο επίπεδο στη μέση ανάμεσά τους, σε οποιαδήποτε γωνία· ορίζεται και στα δύο μαζί",

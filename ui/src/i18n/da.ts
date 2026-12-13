@@ -3,6 +3,17 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "Filformater",
+  "Xref": "Xref",
+  "No import": "Ingen import",
+  "No export": "Ingen eksport",
+  "No xref": "Ingen xref",
+  "Search formats": "Søg efter formater",
+  "installed": "installeret",
+  "The file formats extensions import, export or link": "De filformater, som udvidelser importerer, eksporterer eller sammenkæder",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "De kendte begrænsninger er forfatterens egne ord. Lapins egne formater (IFC, DXF, PDF og 3D-eksporterne) findes under Filer → Importér og Filer → Eksportér.",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Ingen udvidelse i kataloget angiver et filformat endnu. Lapins egne formater (IFC, DXF, PDF og 3D-eksporterne) findes under Filer → Importér og Filer → Eksportér.",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "Gering med",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Begge paneler skåret på planet midt imellem dem, i enhver vinkel; sat på begge på én gang",

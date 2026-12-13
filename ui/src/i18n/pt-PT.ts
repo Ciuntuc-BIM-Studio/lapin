@@ -3,6 +3,17 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "Formatos de ficheiro",
+  "Xref": "Xref",
+  "No import": "Sem importação",
+  "No export": "Sem exportação",
+  "No xref": "Sem xref",
+  "Search formats": "Procurar formatos",
+  "installed": "instalada",
+  "The file formats extensions import, export or link": "Os formatos de ficheiro que as extensões importam, exportam ou ligam",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Os limites conhecidos são os indicados pelo autor. Os formatos próprios do Lapin (IFC, DXF, PDF e as exportações 3D) estão em Ficheiro → Importar e Ficheiro → Exportar.",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Nenhuma extensão do catálogo declara ainda um formato de ficheiro. Os formatos próprios do Lapin (IFC, DXF, PDF e as exportações 3D) estão em Ficheiro → Importar e Ficheiro → Exportar.",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "Em meia-esquadria com",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Ambos os painéis cortados no plano a meio caminho entre eles, em qualquer ângulo; definido nos dois de uma vez",

@@ -2838,6 +2838,13 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .ext-sha { font-family: ui-monospace, monospace; }
 .ext-items ul, .ext-code ul { margin: 4px 0 0; padding-left: 18px; }
 .ext-code { border: 1px solid var(--rule-strong); border-radius: 3px; padding: 6px 8px; }
+/* Format plugins (decision 3250): the formats an extension declares, and the Formats tab's table. */
+.ext-format-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.ext-format-table th { text-align: left; font-weight: 500; color: var(--ink-muted); border-bottom: 1px solid var(--rule-strong); padding: 2px 6px 2px 0; }
+.ext-format-table td { vertical-align: top; border-bottom: 1px solid var(--rule); padding: 3px 6px 3px 0; }
+.ext-format-table th:nth-last-child(-n+3), .ext-format-table td:nth-last-child(-n+3) { width: 52px; text-align: center; }
+.ext-format-limits { margin: 2px 0 0; padding-left: 16px; }
+.ext-formats-tab { display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow: auto; }
 .ext-code p { margin: 0 0 4px; display: flex; gap: 6px; align-items: flex-start; }
 .ext-links { margin-top: auto; align-items: center; gap: 6px; }
 .ext-installed { display: flex; flex-direction: column; gap: 6px; }

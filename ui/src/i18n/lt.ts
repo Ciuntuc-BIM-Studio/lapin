@@ -11,6 +11,17 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "Failų formatai",
+  "Xref": "Xref",
+  "No import": "Be importo",
+  "No export": "Be eksporto",
+  "No xref": "Be xref",
+  "Search formats": "Ieškoti formatų",
+  "installed": "įdiegta",
+  "The file formats extensions import, export or link": "Failų formatai, kuriuos plėtiniai importuoja, eksportuoja arba susieja",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Žinomus apribojimus nurodo autorius. Paties Lapin formatai (IFC, DXF, PDF ir 3D eksportai) yra meniu Failas → Importas ir Failas → Eksportuoti.",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "Nė vienas katalogo plėtinys dar nenurodo failo formato. Paties Lapin formatai (IFC, DXF, PDF ir 3D eksportai) yra meniu Failas → Importas ir Failas → Eksportuoti.",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "Įstrižai su",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "Abi plokštės nupjaunamos plokštuma per vidurį tarp jų, bet kokiu kampu; nustatoma abiem iš karto",

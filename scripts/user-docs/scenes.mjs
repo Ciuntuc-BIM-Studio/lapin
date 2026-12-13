@@ -17260,6 +17260,8 @@ export const scenes = [
     // Stage 1: the catalogue is unsigned and not Lapin's own, so the dialog warns above the list.
     // Stage 2a (§12): a paid extension listed too (Paid, its price as indicative, sold by its author through their shop,
     // Buy, the seller's terms, the licence key asked at Install); its details pictured, nothing bought or installed.
+    // Format plugins (decision 3250): a script declaring the file formats it imports, with their known limits; its details
+    // show them, and the Formats tab lists every format with its providers (one opens its details in Browse).
     id: 'extensions',
     touches: ['core', 'furniture'],
     async run(t) {
@@ -17288,6 +17290,8 @@ export const scenes = [
       writeFileSync(join(dir, 'sablon-romania.lapin'), tpl);
       const py = Buffer.from('# lapin: name="Perimeter walls", version="1.0.0", requires="scripting"\nimport lapinbim as lapin\n\nwith lapin.batch("Perimeter walls"):\n    for (x1, y1, x2, y2) in [(0, 0, 8, 0), (8, 0, 8, 6), (8, 6, 0, 6), (0, 6, 0, 0)]:\n        lapin.architecture.add_wall(x1=x1, y1=y1, x2=x2, y2=y2, height=2.8)\n');
       writeFileSync(join(dir, 'perimeter_walls.py'), py);
+      const pts = Buffer.from('# lapin: name="Survey points", version="1.0.0", requires="scripting"\nimport lapinbim as lapin\n');
+      writeFileSync(join(dir, 'survey_points.py'), pts);
       const base = { schema: 1, version: '1.0.0', author, lapin: '*', homepage: 'https://github.com/Ciuntuc-BIM-Studio/lapin-extensions', forum: 'https://forum.lapinbim.com/c/lapin' };
       const index = { format: 'lapin-extensions-index', version: 1, extensions: [
         { ...base, id: 'ro.ciuntucbimstudio.mobilier-living', name: 'Mobilier living', kind: 'furniture', license: 'CC-BY-4.0', languages: ['ro'], tags: ['living', 'example'],
@@ -17296,6 +17300,12 @@ export const scenes = [
           summary: 'A project template with the storeys named the Romanian way.', contents: { file: 'sablon-romania.lapin' }, package: pkg('sablon-romania.lapin', tpl) },
         { ...base, id: 'ro.ciuntucbimstudio.pereti-perimetrali', name: 'Perimeter walls', kind: 'script', license: 'MIT', permissions: ['model.read', 'model.write'], requires: ['scripting'], tags: ['walls', 'python'],
           summary: 'A Python script: four walls round a rectangle, as one undo step.', contents: { file: 'perimeter_walls.py' }, package: pkg('perimeter_walls.py', py) },
+        { ...base, id: 'org.example.survey-points', name: 'Survey points (example)', kind: 'script', license: 'MIT', permissions: ['files.read', 'model.write'], requires: ['scripting'], tags: ['survey', 'points', 'example'],
+          summary: 'An example format plugin: survey points from a CSV or a Leica GSI file, as site points.', contents: { file: 'survey_points.py' }, package: pkg('survey_points.py', pts),
+          formats: [
+            { name: 'Survey points (CSV)', extensions: ['csv', 'txt'], import: true, export: true, limits: ['Points only: no breaklines or surfaces.', 'Coordinates in metres.'] },
+            { name: 'Leica GSI', extensions: ['gsi'], import: true, limits: ['GSI-16 only.'] },
+          ] },
         { ...base, id: 'ro.ciuntucbimstudio.hasuri-caramida', name: 'Hașuri cărămidă', kind: 'hatches', license: 'LicenseRef-Ciuntuc-EULA', tags: ['brick', 'hatch'],
           summary: 'Brick bond hatch patterns for plans and sections: running, Flemish, English and stack bond.', contents: { file: 'hasuri-caramida.pat', items: ['BRICK-RUNNING', 'BRICK-FLEMISH', 'BRICK-ENGLISH', 'BRICK-STACK'] },
           package: { url: 'https://store.lapinbim.com/api/licensed/ro.ciuntucbimstudio.hasuri-caramida/1.0.0', sha256: sha(Buffer.from('example')), size: 2048 },
@@ -17312,8 +17322,8 @@ export const scenes = [
         await dialog.locator('[data-action=extensions-catalogue]').click();
         await dialog.locator('[data-field=extensions-index]').fill(join(dir, 'index.json'));
         await dialog.locator('[data-action=extensions-index-set]').click();
-        await dialog.locator('[data-extension]').nth(3).waitFor({ timeout: 15_000 });
-        t.expect(await dialog.locator('[data-extension]').count() === 4, 'Browse lists the four extensions of the catalogue');
+        await dialog.locator('[data-extension]').nth(4).waitFor({ timeout: 15_000 });
+        t.expect(await dialog.locator('[data-extension]').count() === 5, 'Browse lists the five extensions of the catalogue');
         // Stage 1: a catalogue of one's own, unsigned, is read with a warning above the list.
         t.expect(await dialog.locator('[data-testid=extensions-unsigned]').isVisible(), 'an unsigned catalogue of one\'s own is said so above the list');
         await dialog.locator('[data-extension="ro.ciuntucbimstudio.mobilier-living"]').click();
@@ -17333,6 +17343,22 @@ export const scenes = [
         t.expect(await dialog.locator('[data-action=extension-install]').isDisabled(), 'Install waits for a licence key');
         await t.wait(200);
         await t.shot('extensions-paid', { of: '[data-extension-details="ro.ciuntucbimstudio.hasuri-caramida"]', pad: 8 });
+        // A format plugin (decision 3250): its details list the formats it handles, with Import, Export, Xref and known limits.
+        await dialog.locator('[data-extension="org.example.survey-points"]').click();
+        const formats = dialog.locator('[data-extension-details="org.example.survey-points"] [data-testid=extension-formats]');
+        await formats.waitFor({ timeout: 5000 });
+        t.expect(await formats.locator('[data-format]').count() === 2, 'its details list its two formats');
+        await t.shot('extensions-formats-details', { of: '[data-extension-details="org.example.survey-points"]', pad: 8 });
+        // The Formats tab: every format the catalogue's extensions declare, one row each, its providers beside it.
+        await dialog.locator('[data-tab-extensions=formats]').click();
+        const table = dialog.locator('[data-testid=extensions-formats]');
+        await table.waitFor({ timeout: 5000 });
+        t.expect(await table.locator('[data-format-row]').count() === 2, 'the Formats tab lists the two formats');
+        await t.wait(200);
+        await t.shot('extensions-formats', { of: '[data-dialog=extensions]', pad: 0 });
+        // A provider opens its details in Browse.
+        await table.locator('[data-action=extensions-format-open]').first().click();
+        await dialog.locator('[data-extension-details="org.example.survey-points"]').waitFor({ timeout: 5000 });
         // Install: downloaded, its SHA-256 checked, into My furniture.
         await dialog.locator('[data-extension="ro.ciuntucbimstudio.mobilier-living"]').click();
         await dialog.locator('[data-action=extension-install]').click();

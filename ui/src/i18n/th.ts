@@ -1,6 +1,17 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Format plugins in File → Extensions… (in-app question #299, decision 3250).
+  "File formats": "รูปแบบไฟล์",
+  "Xref": "Xref",
+  "No import": "ไม่นำเข้า",
+  "No export": "ไม่ส่งออก",
+  "No xref": "ไม่มี xref",
+  "Search formats": "ค้นหารูปแบบ",
+  "installed": "ติดตั้งแล้ว",
+  "The file formats extensions import, export or link": "รูปแบบไฟล์ที่ส่วนขยายนำเข้า ส่งออก หรือเชื่อมโยง",
+  "Known limits are the author's own words. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "ข้อจำกัดที่ทราบเป็นคำของผู้สร้างเอง รูปแบบของ Lapin เอง (IFC, DXF, PDF และการส่งออก 3D) อยู่ใน ไฟล์ → นำเข้า และ ไฟล์ → ส่งออก.",
+  "No extension in the catalogue declares a file format yet. Lapin's own formats (IFC, DXF, PDF and the 3D exports) are in File → Import and File → Export.": "ยังไม่มีส่วนขยายในแคตตาล็อกที่ประกาศรูปแบบไฟล์ รูปแบบของ Lapin เอง (IFC, DXF, PDF และการส่งออก 3D) อยู่ใน ไฟล์ → นำเข้า และ ไฟล์ → ส่งออก.",
   // Panel joints and grain (decisions 3187, 3188, forum topic 491).
   "Mitre with": "ต่อมุมเฉียงกับ",
   "Both panels cut on the plane halfway between them, at any angle; set at once on both": "ทั้งสองแผ่นถูกตัดบนระนาบกึ่งกลางระหว่างกัน ที่มุมใดก็ได้; ตั้งพร้อมกันทั้งสองแผ่น",
