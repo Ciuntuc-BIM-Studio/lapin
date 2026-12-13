@@ -350,6 +350,9 @@ public static class IfcCarry
                 }
         }
 
+        /// <summary>A port written by Lapin under a GlobalId a file gave it (a converted run's end, decision 3333): carried connections to it are written.</summary>
+        public void Port(string gid, string reference) => ports.TryAdd(gid, reference);
+
         static string? ArgTextOf(JsonObject snap, int i) => snap["a"] is JsonArray a && i < a.Count && (string?)a[i] is { Length: 24 } s ? s[1..^1] : null;
 
         /// <summary>A property set's properties with the user's values over the file's of the same name, then the user's others.</summary>

@@ -25,6 +25,8 @@ public sealed class MepModule : ILapinModule
     {
         Systems.Register(r);
         Runs.Register(r);
+        // Ducts, pipes and cables a file brought as references made native runs (in-app idea #301, decisions 3330–3335).
+        RunConversion.Register(r);
         // Each class once: a class may hold nodes (a stack is an IfcPipeSegment) and runs; the entity's attributes say which.
         foreach (var cls in Nodes.Classes.Union(Runs.Classes))
         {

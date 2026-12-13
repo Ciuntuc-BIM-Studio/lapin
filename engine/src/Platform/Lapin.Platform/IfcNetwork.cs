@@ -9,7 +9,14 @@ namespace Lapin.Platform;
 /// SOURCEANDSINK), what carries it (PIPE, DUCT, CABLE, CABLECARRIER,
 /// WIRELESS) and the system type it belongs to (HEATING, DOMESTICCOLDWATER…).
 /// </summary>
-public sealed record IfcPort(string Key, Vec3 At, Vec3 Dir, string Flow, string Kind, string SystemType);
+public sealed record IfcPort(string Key, Vec3 At, Vec3 Dir, string Flow, string Kind, string SystemType)
+{
+    /// <summary>
+    /// The GlobalId the port keeps (a file's port at the end of a run converted from it, decision 3333); null: one derived from
+    /// its element and key. A connection the file made to it, carried by another element, is written to it again.
+    /// </summary>
+    public string? GlobalId { get; init; }
+}
 
 /// <summary>Two ports joined (IfcRelConnectsPorts): an element's port and another's.</summary>
 public sealed record IfcPortConnection(string ElementA, string PortA, string ElementB, string PortB);
