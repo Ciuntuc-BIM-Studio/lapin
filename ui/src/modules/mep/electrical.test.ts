@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cableText, checkText, diversityText, fmt, parseCapacity, parseDiversity } from './electrical';
+import { cableText, checkText, coordinationText, deviceText, diversityText, fmt, laidText, parseCapacity, parseDiversity, parseMethods, parseRatings, type DeviceInfo } from './electrical';
 
 describe('the electrical calculation in Properties (decisions 3258–3260)', () => {
   it('says a circuit\'s check in one line', () => {
@@ -30,5 +30,38 @@ describe('the cables against their current (decision 3270)', () => {
     expect(parseCapacity('1.5:16, 2.5:20')).toEqual([[1.5, 16], [2.5, 20]]);
     expect(parseCapacity('0.2:5')).toBeNull();
     expect(parseCapacity('1.5:x')).toBeNull();
+  });
+});
+
+describe('protection and installation (E3, decisions 3369–3370)', () => {
+  const device: DeviceInfo = { kind: 'mcb', rated: 16, curve: 'B', breaking: null, residual: null, ib: 10, iz: 20, i2: 23.2, i2Limit: 1.45, faultCurrent: null, ibOk: true, izOk: true, i2Ok: true, breakingOk: null, ok: true };
+
+  it('names a device as the engine does', () => {
+    expect(deviceText(device)).toBe('B16');
+    expect(deviceText({ kind: 'rcbo', rated: 16, curve: 'C', residual: 30 })).toBe('C16 30 mA');
+    expect(deviceText({ kind: 'fuse', rated: 20, curve: 'gG', residual: null })).toBe('gG 20 A');
+    expect(deviceText({ kind: 'mcb', rated: null, curve: null, residual: null })).toBe('MCB');
+  });
+
+  it('says the coordination in one line, with what fails', () => {
+    expect(coordinationText(device)).toBe('Ib 10 A ≤ In 16 A ≤ Iz 20 A');
+    expect(coordinationText({ ...device, kind: 'fuse', rated: 20, i2: 32, i2Ok: false, ok: false })).toBe('Ib 10 A ≤ In 20 A ≤ Iz 20 A · I2 32 A > 1.45 Iz 29 A');
+    expect(coordinationText({ ...device, breaking: 6, faultCurrent: 10, breakingOk: false })).toBe('Ib 10 A ≤ In 16 A ≤ Iz 20 A · 6 kA < 10 kA');
+    expect(coordinationText({ ...device, rated: null })).toBe('Ib 10 A · In not set');
+  });
+
+  it('says how a cable is laid', () => {
+    expect(laidText({ method: 'clipped', methodFactor: 1, grouped: 1, groupingFactor: 1, ambient: 30, ambientFactor: 1, factor: 1 })).toBe('clipped · 1 circuit · 30 °C → × 1');
+    expect(laidText({ method: 'insulated', methodFactor: 0.7, grouped: 3, groupingFactor: 0.65, ambient: 40, ambientFactor: 0.866, factor: 0.394042 })).toBe('insulated · 3 circuits · 40 °C → × 0.394');
+  });
+
+  it('reads the methods as name:factor and the ratings as a list', () => {
+    expect(parseMethods('clipped:1, in conduit:0.85')).toEqual([['clipped', 1], ['in conduit', 0.85]]);
+    expect(parseMethods('a:1, a:0.5')).toBeNull();
+    expect(parseMethods('a:3')).toBeNull();
+    expect(diversityText([['clipped', 1], ['conduit', 0.85]])).toBe('clipped:1, conduit:0.85');
+    expect(diversityText([6, 10, 16])).toBe('6, 10, 16');
+    expect(parseRatings('6, 10, 16')).toEqual([6, 10, 16]);
+    expect(parseRatings('6, x')).toBeNull();
   });
 });

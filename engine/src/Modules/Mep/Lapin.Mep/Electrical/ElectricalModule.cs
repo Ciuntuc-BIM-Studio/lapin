@@ -58,7 +58,9 @@ public static class ElectricalModule
             ctx.Replace(s.With(attrs: attrs));
             return null;
         });
-        // {runId, circuit?, use?, phases?, cosPhi?, demandFactor?, section?, conductor?, dropLimit?}: a circuit's data on its home run (null: the system's again); a run's own section and conductor.
+        // {runId, circuit?, use?, phases?, cosPhi?, demandFactor?, section?, conductor?, dropLimit?, method?, grouped?, ambient?, protection?, rated?, curve?, breaking?, residual?}:
+        // a circuit's data on its home run (null: the system's again; protection: mcb, rcbo or fuse, rated In A, curve B C D K Z gG aM, breaking kA, residual mA);
+        // a run's own section, conductor, method, grouping and ambient.
         r.Command("setCircuit", "Circuit data", (ctx, a) =>
         {
             var run = ctx.Model.Get((string?)a["runId"] ?? "") is { } x && Runs.IsRun(x) ? x : throw new CommandException("Which run? (runId)");
@@ -79,10 +81,21 @@ public static class ElectricalModule
             Set("section", v => Num(v, 0.5, 400, "The cross-section (mm²)"));
             Set("conductor", v => (string?)v is { } c && ElectricalCalc.Conductors.Contains(c) ? c : throw new CommandException("A conductor is copper or aluminium."));
             Set("dropLimit", v => Num(v, 0.1, 20, "The voltage drop limit (%)"));
+            var settings = ElectricalSettings.Of(sys);
+            Set("method", v => (string?)v is { } mt && settings.Methods.Any(x => x.Name == mt) ? mt
+                : throw new CommandException($"An installation method of the system: {string.Join(", ", settings.Methods.Select(x => x.Name))}."));
+            Set("grouped", v => Json.Number(v) is { } g && g >= 1 && g <= 100 && g == Math.Floor(g) ? g : throw new CommandException("The circuits laid together are a whole number from 1 to 100."));
+            Set("ambient", v => Num(v, -40, 90, "The ambient temperature (°C)"));
+            Set("protection", v => (string?)v is { } k && Protection.Kinds.Contains(k) ? k : throw new CommandException("A protective device is mcb, rcbo or fuse."));
+            Set("rated", v => Num(v, 0.1, 5000, "The rated current In (A)"));
+            Set("curve", v => (string?)v is { } c && Protection.Curves.Contains(c) ? c : throw new CommandException($"A curve or class is one of {string.Join(", ", Protection.Curves)}."));
+            Set("breaking", v => Num(v, 0.1, 200, "The breaking capacity (kA)"));
+            Set("residual", v => Num(v, 1, 3000, "The residual current (mA)"));
             ctx.Replace(run.With(attrs: attrs));
             return null;
         });
-        // {id, diversity?, phases?, rating?}: a board's own diversity factor and phases (null: by its circuits' number, single phase), its rated current (A; null: none, no check).
+        // {id, diversity?, phases?, rating?, faultCurrent?}: a board's own diversity factor and phases (null: by its circuits' number, single phase), its rated current
+        // (A; null: none, no check), its prospective fault current (kA; null: none, the devices' breaking capacity not checked).
         r.Command("setBoard", "Board data", (ctx, a) =>
         {
             var board = ctx.Model.Get((string?)a["id"] ?? "") is { } x && ElectricalCalc.IsBoard(x) ? x : throw new CommandException("Which board? (id)");
@@ -102,6 +115,11 @@ public static class ElectricalModule
                 if (a["rating"] == null) attrs.Remove("rating");
                 else attrs["rating"] = Json.Number(a["rating"]) is { } d && d > 0 && d <= 5000 ? d : throw new CommandException("A board's rated current is over 0 and at most 5000 A.");
             }
+            if (a.ContainsKey("faultCurrent"))
+            {
+                if (a["faultCurrent"] == null) attrs.Remove("faultCurrent");
+                else attrs["faultCurrent"] = Json.Number(a["faultCurrent"]) is { } d && d > 0 && d <= 200 ? d : throw new CommandException("A board's prospective fault current is over 0 and at most 200 kA.");
+            }
             ctx.Replace(board.With(attrs: attrs));
             return null;
         });
@@ -112,7 +130,39 @@ public static class ElectricalModule
     /// <summary>Each circuit as an IfcDistributionCircuit (ELECTRICAL, or LIGHTING), its runs and loads its members, its GlobalId from its home run.</summary>
     public static IEnumerable<IfcSystemGroup> Circuits(IModelView m) =>
         ElectricalCalc.All(m).SelectMany(s => s.Boards).SelectMany(b => b.Circuits.Select(c => new IfcSystemGroup(c.Id + "/circuit", $"{b.Name} {c.Name}",
-            c.Use == ElectricalCalc.Lighting ? "LIGHTING" : "ELECTRICAL", [.. c.Runs.Select(x => x.RunId), .. c.Loads], "IFCDISTRIBUTIONCIRCUIT")));
+            c.Use == ElectricalCalc.Lighting ? "LIGHTING" : "ELECTRICAL", [.. c.Runs.Select(x => x.RunId), .. c.Loads, .. c.Device != null ? [DeviceId(c)] : Array.Empty<string>()], "IFCDISTRIBUTIONCIRCUIT")));
+
+    /// <summary>The id a circuit's protective device is written under in IFC (its GlobalId derived from it, so it stays as the home run stays).</summary>
+    public static string DeviceId(CircuitResult c) => c.Id + "/device";
+
+    /// <summary>
+    /// Each circuit's protective device as an IfcProtectiveDevice in its board (E3, decision 3372): CIRCUITBREAKER, RESIDUALCURRENTCIRCUITBREAKER
+    /// or FUSEDISCONNECTOR, the board aggregating it, with its data and its coordination in Lapin's own set.
+    /// </summary>
+    public static IEnumerable<IfcNestedElement> Devices(IModelView m) =>
+        ElectricalCalc.All(m).SelectMany(s => s.Boards).SelectMany(b => b.Circuits.Where(c => c.Device != null).Select(c => new IfcNestedElement(DeviceId(c), b.Id, "IFCPROTECTIVEDEVICE",
+            c.Device!.IfcType, $"{c.Name} {DeviceLabel(c.Device)}".Trim(), [ProtectiveSet(c, c.Device)])));
+
+    /// <summary>A device as the rows name it: "C16", "B10 30 mA", "gG 20 A", "MCB" when no rating is given.</summary>
+    public static string DeviceLabel(Protection d)
+    {
+        var amps = d.Rated is { } r ? r.ToString("0.##", CultureInfo.InvariantCulture) : "";
+        var main = d.Kind == Protection.Fuse ? $"{d.Curve ?? "fuse"} {(amps.Length > 0 ? amps + " A" : "")}".Trim()
+            : d.Curve is { } c && amps.Length > 0 ? c + amps : amps.Length > 0 ? amps + " A" : d.Kind.ToUpperInvariant();
+        return d.Residual is { } mA ? $"{main} {mA.ToString("0.##", CultureInfo.InvariantCulture)} mA" : main;
+    }
+
+    static IfcStandardSet ProtectiveSet(CircuitResult c, Protection d) => new("Lapin_ProtectiveDevice",
+    [
+        new("DeviceKind", "IFCLABEL", d.Kind.ToUpperInvariant()), new("Circuit", "IFCLABEL", c.Name),
+        .. d.Rated is { } r ? new IfcStandardProperty[] { new("RatedCurrent", "IFCELECTRICCURRENTMEASURE", r) } : [],
+        .. d.Curve is { } cv ? new IfcStandardProperty[] { new("Curve", "IFCLABEL", cv) } : [],
+        .. d.Breaking is { } b ? new IfcStandardProperty[] { new("BreakingCapacity", "IFCELECTRICCURRENTMEASURE", b * 1000) } : [],
+        .. d.Residual is { } mA ? new IfcStandardProperty[] { new("ResidualCurrent", "IFCELECTRICCURRENTMEASURE", mA / 1000) } : [],
+        new("DesignCurrent", "IFCELECTRICCURRENTMEASURE", d.Ib),
+        .. d.Iz is { } iz ? new IfcStandardProperty[] { new("CurrentCarryingCapacity", "IFCELECTRICCURRENTMEASURE", iz) } : [],
+        new("Coordinated", "IFCBOOLEAN", d.Ok),
+    ]);
 }
 
 /// <summary>The electrical calculation's results as property sets of Lapin's own on the boards, runs and boxes (never Pset_).</summary>
@@ -131,7 +181,8 @@ sealed class ElectricalSets : IIfcElementSets
             if (b.Id == e.Id)
                 yield return new IfcStandardSet("Lapin_ElectricalBoard", [new("Circuits", "IFCCOUNTMEASURE", (double)b.Circuits.Count), new("ConnectedLoad", "IFCPOWERMEASURE", b.Connected),
                     new("DiversityFactor", "IFCPOSITIVERATIOMEASURE", b.Diversity), new("DemandLoad", "IFCPOWERMEASURE", b.Demand), new("Current", "IFCELECTRICCURRENTMEASURE", b.Current),
-                    new("Phases", "IFCCOUNTMEASURE", (double)b.Phases), .. b.Rating is { } rating ? new IfcStandardProperty[] { new("RatedCurrent", "IFCELECTRICCURRENTMEASURE", rating), new("WithinRating", "IFCBOOLEAN", !b.Overloaded) } : []]);
+                    new("Phases", "IFCCOUNTMEASURE", (double)b.Phases), .. b.Rating is { } rating ? new IfcStandardProperty[] { new("RatedCurrent", "IFCELECTRICCURRENTMEASURE", rating), new("WithinRating", "IFCBOOLEAN", !b.Overloaded) } : [],
+                    .. b.FaultCurrent is { } ik ? new IfcStandardProperty[] { new("ProspectiveFaultCurrent", "IFCELECTRICCURRENTMEASURE", ik * 1000) } : []]);
             foreach (var c in b.Circuits)
             {
                 if (c.Runs.FirstOrDefault(x => x.RunId == e.Id) is { } run)
@@ -144,7 +195,11 @@ sealed class ElectricalSets : IIfcElementSets
                         new("Phases", "IFCCOUNTMEASURE", (double)c.Phases), new("PowerFactor", "IFCPOSITIVERATIOMEASURE", c.CosPhi), new("DemandFactor", "IFCPOSITIVERATIOMEASURE", c.DemandFactor),
                         new("ConnectedLoad", "IFCPOWERMEASURE", c.Connected), new("DemandLoad", "IFCPOWERMEASURE", c.Demand), new("Current", "IFCELECTRICCURRENTMEASURE", c.Current),
                         new("VoltageDropPercent", "IFCPOSITIVERATIOMEASURE", c.DropPercent), new("VoltageDropLimitPercent", "IFCPOSITIVERATIOMEASURE", c.Limit),
-                        new("WithinLimit", "IFCBOOLEAN", c.Ok), new("CableWithinCapacity", "IFCBOOLEAN", c.CableOk)]);
+                        new("WithinLimit", "IFCBOOLEAN", c.Ok), new("CableWithinCapacity", "IFCBOOLEAN", c.CableOk),
+                        .. c.Laid is { } laid ? new IfcStandardProperty[] { new("InstallationMethod", "IFCLABEL", laid.Method), new("GroupedCircuits", "IFCCOUNTMEASURE", (double)laid.Grouped),
+                            new("AmbientTemperatureCelsius", "IFCREAL", laid.Ambient), new("CorrectionFactor", "IFCREAL", laid.Factor) } : [],
+                        .. c.Iz is { } iz ? new IfcStandardProperty[] { new("CurrentCarryingCapacity", "IFCELECTRICCURRENTMEASURE", iz) } : [],
+                        .. c.Device is { } dev ? new IfcStandardProperty[] { new("ProtectiveDevice", "IFCLABEL", ElectricalModule.DeviceLabel(dev)), new("ProtectionCoordinated", "IFCBOOLEAN", dev.Ok) } : []]);
             }
         }
     }
@@ -170,11 +225,20 @@ public sealed class CircuitSchedule : IScheduleSource
                 foreach (var c in b.Circuits)
                     rows.Add([b.Name, c.Name, c.Use, $"{c.Phases}", $"{c.Loads.Count}", N(c.Connected, "0"), N(c.DemandFactor), N(c.Demand, "0"), N(c.Current, "0.0"),
                         $"{N(c.Section)} {(c.Conductor == "aluminium" ? "Al" : "Cu")}", c.Capacity is { } cap ? N(cap, "0.#") : "", c.Suggested is { } sug ? N(sug) : "",
-                        N(c.Length, "0.0"), N(c.DropPercent, "0.00"), N(c.Limit), Check(c.Ok, c.CableOk)]);
+                        N(c.Length, "0.0"), N(c.DropPercent, "0.00"), N(c.Limit), Check(c.Ok, c.CableOk),
+                        c.Laid?.Method ?? "", c.Laid is { } l ? N(l.Factor, "0.###") : "", c.Iz is { } iz ? N(iz, "0.#") : "",
+                        c.Device is { } d ? DeviceLabelOf(d) : "", c.SuggestedRating is { } sr ? N(sr) : "", c.Device is { } dv ? ProtectionCheck(dv) : ""]);
                 rows.Add([b.Name, "Total", "", $"{b.Phases}", $"{b.Circuits.Count}", N(b.Connected, "0"), N(b.Diversity), N(b.Demand, "0"), N(b.Current, "0.0"), "",
-                    b.Rating is { } rating ? N(rating, "0.#") : "", "", "", "", "", b.Rating == null ? "" : b.Overloaded ? "Over rating" : "OK"]);
+                    b.Rating is { } rating ? N(rating, "0.#") : "", "", "", "", "", b.Rating == null ? "" : b.Overloaded ? "Over rating" : "OK",
+                    "", "", "", b.FaultCurrent is { } ik ? $"{N(ik)} kA" : "", "", ""]);
             }
         return new ScheduleGrid(Label, ["Board", "Circuit", "Use", "Phases", "Loads", "Connected (W)", "Demand factor", "Demand (W)", "Current (A)", "Section (mm²)",
-            "Capacity (A)", "Suggested (mm²)", "Length (m)", "ΔU (%)", "Limit (%)", "Check"], rows);
+            "Capacity (A)", "Suggested (mm²)", "Length (m)", "ΔU (%)", "Limit (%)", "Check", "Method", "Correction", "Iz (A)", "Device", "Suggested In (A)", "Ib ≤ In ≤ Iz"], rows);
     }
+
+    static string DeviceLabelOf(Protection d) => ElectricalModule.DeviceLabel(d);
+
+    /// <summary>A device's coordination as the schedule says it: OK, or the first condition it fails; "No In" without a rated current.</summary>
+    public static string ProtectionCheck(Protection d) =>
+        d.Rated == null ? "No In" : !d.IbOk ? "Ib over In" : !d.IzOk ? "In over Iz" : !d.I2Ok ? "I2 over limit" : d.BreakingOk == false ? "Breaking capacity low" : "OK";
 }

@@ -319,4 +319,159 @@ public sealed class MepElectricalTests
         Assert.False(ElectricalCalc.Of(f.Model, f.Model.Get(s)!).Boards.Single().Overloaded);
         Assert.Throws<CommandException>(() => f.Run("mep.setBoard", new JsonObject { ["id"] = board, ["rating"] = -1 }));
     }
+
+    // ─── E3: installation and protection (decisions 3369–3373) ─────────────
+
+    /// <summary>One outlet of 2300 W 10 m away at cos φ 1 and factor 1 on 2.5 mm² copper: Ib = 10 A, the table's 20 A.</summary>
+    static (MepFixture F, string S, string Board, string Run, string Outlet) TenAmps()
+    {
+        var (f, s, board) = Board();
+        var a = Outlet(f, s, 10, 2300);
+        var run = Straight(f, s, 0, 10, board, a);
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["cosPhi"] = 1, ["demandFactor"] = 1, ["section"] = 2.5 });
+        return (f, s, board, run, a);
+    }
+
+    [Fact]
+    public void A_cables_capacity_is_its_tables_current_times_the_method_grouping_and_ambient_factors()
+    {
+        var (f, s, _, run, _) = TenAmps();
+        // Nothing set: the first method (clipped, 1), one circuit (1), 30 °C against the reference 30 °C (1): the table's 20 A as before.
+        var c = Circuit(f, s, run);
+        Assert.Equal(20, c.Capacity);
+        Assert.Equal("clipped", c.Laid!.Method);
+        Assert.Equal(1, c.Laid.Factor);
+        Assert.Null(c.Device);
+        // In an insulated wall (0.7), three circuits together (0.65), 40 °C: √((70 − 40) / (70 − 30)) = √0.75 = 0.866025;
+        // Iz = 20 × 0.7 × 0.65 × 0.866025 = 7.880831 A < Ib 10 A. The factor 0.455 × 0.866025 = 0.394042: 6 mm² (32 × 0.394042 = 12.61 A) is the smallest that carries 10 A (4 mm²: 9.85 A).
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["method"] = "insulated", ["grouped"] = 3, ["ambient"] = 40 });
+        c = Circuit(f, s, run);
+        Assert.Equal(0.866025, c.Laid!.AmbientFactor, 6);
+        Assert.Equal(0.394042, c.Laid.Factor, 6);
+        Assert.Equal(7.880831, c.Capacity!.Value, 5);
+        Assert.Equal(7.880831, c.Iz!.Value, 5);
+        Assert.False(c.CableOk);
+        Assert.Equal(6, c.Suggested);
+        // Four circuits take the row of 4 (0.6); seven the row of 6 (0.5).
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["grouped"] = 7, ["method"] = null, ["ambient"] = null });
+        Assert.Equal(10, Circuit(f, s, run).Capacity!.Value, 6);
+        Assert.Throws<CommandException>(() => f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["method"] = "underwater" }));
+        Assert.Throws<CommandException>(() => f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["grouped"] = 2.5 }));
+    }
+
+    [Fact]
+    public void A_run_laid_otherwise_than_its_circuit_has_its_own_capacity_and_the_weakest_is_the_circuits_iz()
+    {
+        var (f, s, board) = Board();
+        var a = Outlet(f, s, 10, 1000);
+        var b = Outlet(f, s, 20, 1000);
+        var r1 = Straight(f, s, 0, 10, board, a);
+        var r2 = Straight(f, s, 10, 20, a, b);
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = r1, ["cosPhi"] = 1, ["demandFactor"] = 1, ["section"] = 2.5 });
+        // The second run in conduit (0.85) with two circuits (0.75): 20 × 0.6375 = 12.75 A; the first keeps the circuit's 20 A.
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = r2, ["method"] = "conduit", ["grouped"] = 2 });
+        var c = Circuit(f, s, r1);
+        Assert.Equal(20, c.Runs.Single(x => x.RunId == r1).Capacity!.Value, 6);
+        Assert.Equal(12.75, c.Runs.Single(x => x.RunId == r2).Capacity!.Value, 6);
+        Assert.Equal(12.75, c.Iz!.Value, 6);
+    }
+
+    [Fact]
+    public void A_protective_device_is_checked_ib_under_in_under_iz_and_i2_under_one_point_four_five_iz()
+    {
+        var (f, s, board, run, _) = TenAmps();
+        Assert.Equal(10, Circuit(f, s, run).SuggestedRating);  // the smallest of Lapin's ratings at or over 10 A
+        // A B16 breaker: 10 ≤ 16 ≤ 20; I2 = 1.45 × 16 = 23.2 ≤ 1.45 × 20 = 29. The section that carries 16 A: 1.5 mm² (16 A).
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["protection"] = "mcb", ["rated"] = 16, ["curve"] = "B" });
+        var c = Circuit(f, s, run);
+        var d = c.Device!;
+        Assert.Equal(16, d.Rated);
+        Assert.Equal(10, d.Ib, 6);
+        Assert.Equal(20, d.Iz);
+        Assert.Equal(23.2, d.I2!.Value, 6);
+        Assert.True(d.Ok);
+        Assert.True(c.ProtectionOk);
+        Assert.Equal(1.5, c.Suggested);
+        Assert.Equal("OK", CircuitSchedule.ProtectionCheck(d));
+        Assert.Equal("B16", ElectricalModule.DeviceLabel(d));
+        // 25 A over the cable's 20 A: In over Iz; the section that carries 25 A is 4 mm².
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["rated"] = 25 });
+        c = Circuit(f, s, run);
+        Assert.False(c.Device!.IzOk);
+        Assert.Equal("In over Iz", CircuitSchedule.ProtectionCheck(c.Device));
+        Assert.Equal(4, c.Suggested);
+        // 6 A under the current: Ib over In.
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["rated"] = 6 });
+        Assert.Equal("Ib over In", CircuitSchedule.ProtectionCheck(Circuit(f, s, run).Device!));
+        // A gG fuse of 20 A: In = Iz = 20, but I2 = 1.6 × 20 = 32 > 29; the cable must carry 20 × 1.6 / 1.45 = 22.07 A: 4 mm² (25 A), where 32 ≤ 36.25.
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["protection"] = "fuse", ["rated"] = 20, ["curve"] = "gG" });
+        c = Circuit(f, s, run);
+        Assert.True(c.Device!.IzOk);
+        Assert.False(c.Device.I2Ok);
+        Assert.Equal("I2 over limit", CircuitSchedule.ProtectionCheck(c.Device));
+        Assert.Equal(4, c.Suggested);
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["section"] = 4 });
+        Assert.True(Circuit(f, s, run).Device!.Ok);
+        // The board's prospective fault current against the device's breaking capacity.
+        f.Run("mep.setBoard", new JsonObject { ["id"] = board, ["faultCurrent"] = 10 });
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["breaking"] = 6 });
+        c = Circuit(f, s, run);
+        Assert.False(c.Device!.BreakingOk);
+        Assert.Equal("Breaking capacity low", CircuitSchedule.ProtectionCheck(c.Device));
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["breaking"] = 10 });
+        Assert.True(Circuit(f, s, run).Device!.Ok);
+        // Taken off: no device, the suggestion by the current alone again.
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["protection"] = null, ["rated"] = null });
+        Assert.Null(Circuit(f, s, run).Device);
+        Assert.Equal(1.5, Circuit(f, s, run).Suggested);
+        Assert.Throws<CommandException>(() => f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["protection"] = "plug" }));
+        Assert.Throws<CommandException>(() => f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["curve"] = "X" }));
+    }
+
+    [Fact]
+    public void The_users_methods_grouping_ratings_and_temperatures_replace_lapins()
+    {
+        var (f, s, _, run, _) = TenAmps();
+        var set = (JsonObject x) => f.Run("mep.setElectricalSettings", new JsonObject { ["systemId"] = s, ["settings"] = x });
+        // The first method is the system's default: the user's own "wall" at 0.5 halves the 20 A.
+        set(new JsonObject { ["methods"] = new JsonArray(new JsonArray("wall", 0.5), new JsonArray("air", 1.1)) });
+        var c = Circuit(f, s, run);
+        Assert.Equal("wall", c.Laid!.Method);
+        Assert.Equal(10, c.Capacity!.Value, 6);
+        // A rubber cable at 60 °C (θmax 60, reference 30, ambient 45): √(15 / 30) = 0.707107.
+        set(new JsonObject { ["conductorMax"] = 60, ["ambient"] = 45 });
+        Assert.Equal(0.707107, Circuit(f, s, run).Laid!.AmbientFactor, 6);
+        // The user's ratings: 12 A is the smallest at or over 10 A.
+        set(new JsonObject { ["ratings"] = new JsonArray(8, 12, 20) });
+        Assert.Equal(12, Circuit(f, s, run).SuggestedRating);
+        var indicative = ElectricalSettings.Indicative(f.Model.Get(s)!);
+        Assert.Contains("grouping", indicative);
+        Assert.DoesNotContain("methods", indicative);
+        Assert.Throws<CommandException>(() => set(new JsonObject { ["methods"] = new JsonArray(new JsonArray("a:b", 1)) }));
+        Assert.Throws<CommandException>(() => set(new JsonObject { ["grouping"] = new JsonArray(new JsonArray(2, 1.5)) }));
+    }
+
+    [Fact]
+    public void Ifc_writes_each_circuits_protective_device_in_its_board()
+    {
+        var (f, s, board, run, _) = TenAmps();
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["circuit"] = "C1", ["protection"] = "rcbo", ["rated"] = 16, ["curve"] = "C", ["residual"] = 30, ["breaking"] = 6 });
+        var ms = new MemoryStream();
+        IfcExport.Write(f.Session, ms, "protection.ifc");
+        var ifc = StepFile.Read(ms.ToArray());
+        var device = Assert.Single(ifc.OfType("IFCPROTECTIVEDEVICE"));
+        Assert.Contains("C16 30 mA", StepFile.Decode((string)device[2]!));
+        Assert.Equal("RESIDUALCURRENTCIRCUITBREAKER", ((StepEnum)device[8]!).Value);
+        var sets = ifc.OfType("IFCPROPERTYSET").Select(p => StepFile.Decode((string)p[2]!)).ToList();
+        Assert.Contains("Lapin_ProtectiveDevice", sets);
+        Assert.DoesNotContain(sets, x => x.StartsWith("Pset_ProtectiveDevice", StringComparison.Ordinal));
+        // The schedule's new columns: the method, its factor, Iz, the device, the suggested In and the check.
+        var row = new CircuitSchedule().Grid(f.Session.Reader).Rows.First(r => r[1] == "C1");
+        Assert.Equal(["clipped", "1", "20", "C16 30 mA", "10", "OK"], row.Skip(16));
+        // Without a device nothing more is written.
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["protection"] = null, ["rated"] = null });
+        ms = new MemoryStream();
+        IfcExport.Write(f.Session, ms, "protection.ifc");
+        Assert.Empty(StepFile.Read(ms.ToArray()).OfType("IFCPROTECTIVEDEVICE"));
+    }
 }

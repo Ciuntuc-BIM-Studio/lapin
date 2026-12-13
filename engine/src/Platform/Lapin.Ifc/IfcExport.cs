@@ -3371,6 +3371,25 @@ public static partial class IfcExport
                     }
                 if (ports.Count > 0) f.Add("IFCRELNESTS", Gid(id, "ports"), Null, Null, Null, entity, L(ports));
             }
+            // Elements held as data in their host (a circuit's protective device in its board, decision 3372): no body, placed at the host, aggregated by it.
+            foreach (var hosted in nets.SelectMany(n => n.Nested(m)).Where(x => written.ContainsKey(x.HostId) && placeOf.ContainsKey(x.HostId)).GroupBy(x => x.HostId).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                var parts = new List<string>();
+                foreach (var x in hosted)
+                {
+                    if (written.ContainsKey(x.Id)) continue;
+                    var place = f.Add("IFCLOCALPLACEMENT", placeOf[hosted.Key].Place, f.Add("IFCAXIS2PLACEMENT3D", f.Add("IFCCARTESIANPOINT", L(new[] { R(0), R(0), R(0) })), Null, Null));
+                    var el = f.Add(x.Entity, Gid(x.Id), Null, S(x.Name), Null, Null, place, Null, Null, E(x.Predefined.Length > 0 ? x.Predefined : "NOTDEFINED"));
+                    written[x.Id] = el;
+                    foreach (var set in x.Sets)
+                    {
+                        var props = set.Properties.Select(p => Single(p.Name, StandardValue(p), p.Description)).ToList();
+                        if (props.Count > 0) Define(el, f.Add("IFCPROPERTYSET", Gid(x.Id, "pset/" + set.Name), Null, S(set.Name), Null, L(props)), Gid(x.Id, "pset-rel/" + set.Name));
+                    }
+                    parts.Add(el);
+                }
+                if (parts.Count > 0) f.Add("IFCRELAGGREGATES", Gid(hosted.Key, "nested"), Null, Null, Null, written[hosted.Key], L(parts));
+            }
             foreach (var net in nets)
             {
                 foreach (var c in net.Connections(m))

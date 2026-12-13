@@ -10,7 +10,7 @@ namespace Lapin.Mep;
 /// the current its cable carries and the smallest section of the table that carries its current (decision 3270).
 /// </summary>
 public sealed record RunResult(string RunId, double Current, double Length, double Section, string Conductor, double Drop, double DropAtEnd,
-    double Demand = 0, int Loads = 0, double? Capacity = null, double? Suggested = null)
+    double Demand = 0, int Loads = 0, double? Capacity = null, double? Suggested = null, Installation? Laid = null)
 {
     /// <summary>Its cable carries its current (or the table says nothing of its section).</summary>
     public bool CableOk => Capacity is not { } c || Current <= c + 1e-9;
@@ -23,12 +23,49 @@ public sealed record RunResult(string RunId, double Current, double Length, doub
 /// </summary>
 public sealed record CircuitResult(string Id, string BoardId, string Name, string Use, int Phases, double CosPhi, double DemandFactor, double Section, string Conductor,
     double Connected, double Demand, double Current, double Length, double Drop, double DropPercent, double Limit, string? Farthest,
-    IReadOnlyList<RunResult> Runs, IReadOnlyList<string> Loads, IReadOnlyDictionary<string, double> Drops, double? Capacity = null, double? Suggested = null)
+    IReadOnlyList<RunResult> Runs, IReadOnlyList<string> Loads, IReadOnlyDictionary<string, double> Drops, double? Capacity = null, double? Suggested = null,
+    Installation? Laid = null, Protection? Device = null, double? SuggestedRating = null)
 {
     /// <summary>Its voltage drop is within its limit.</summary>
     public bool Ok => DropPercent <= Limit + 1e-9;
     /// <summary>Its cable carries its current, and so does every run's of it (or the table says nothing of a section).</summary>
     public bool CableOk => (Capacity is not { } c || Current <= c + 1e-9) && Runs.All(r => r.CableOk);
+    /// <summary>Iz: the least current any run of it carries as laid (its weakest cable), null when the table says nothing of any.</summary>
+    public double? Iz => Runs.Select(r => r.Capacity).Append(Capacity).Where(x => x != null).Min();
+    /// <summary>Its protective device is coordinated with its current and its cables (no device: nothing to check).</summary>
+    public bool ProtectionOk => Device is not { } d || d.Ok;
+}
+
+/// <summary>
+/// How a cable is laid (E3, decision 3370): its installation method and that method's factor over the cable table, the number of circuits
+/// laid together and their grouping factor, the ambient and its factor; Iz = the table's current × <see cref="Factor"/>.
+/// </summary>
+public sealed record Installation(string Method, double MethodFactor, int Grouped, double GroupingFactor, double Ambient, double AmbientFactor)
+{
+    public double Factor => MethodFactor * GroupingFactor * AmbientFactor;
+}
+
+/// <summary>
+/// A circuit's protective device (E3, decision 3369), data on its home run: its kind (<c>mcb</c>, <c>rcbo</c>, <c>fuse</c>), rated current In,
+/// curve or class, breaking capacity (kA) and residual current (mA, an RCBO's); and its coordination with the circuit (IEC 60364-4-43's
+/// conditions): Ib ≤ In ≤ Iz and I2 = k In ≤ k₂ Iz (k the device's I2/In, k₂ the system's limit, 1.45), its breaking capacity at least
+/// the board's prospective fault current when both are given. Without In nothing is checked but what is known.
+/// </summary>
+public sealed record Protection(string Kind, double? Rated, string? Curve, double? Breaking, double? Residual, double Ib, double? Iz, double I2Ratio, double I2Limit, double? FaultCurrent)
+{
+    public const string Mcb = "mcb", Rcbo = "rcbo", Fuse = "fuse";
+    public static readonly string[] Kinds = [Mcb, Rcbo, Fuse];
+    public static readonly string[] Curves = ["B", "C", "D", "K", "Z", "gG", "aM"];
+
+    public double? I2 => Rated * I2Ratio;
+    public bool IbOk => Rated is not { } i || Ib <= i + 1e-9;
+    public bool IzOk => Rated is not { } i || Iz is not { } z || i <= z + 1e-9;
+    public bool I2Ok => I2 is not { } i2 || Iz is not { } z || i2 <= I2Limit * z + 1e-9;
+    public bool? BreakingOk => Breaking is { } b && FaultCurrent is { } f ? b >= f - 1e-9 : null;
+    public bool Ok => IbOk && IzOk && I2Ok && BreakingOk != false;
+
+    /// <summary>The IFC predefined type of IfcProtectiveDevice for its kind.</summary>
+    public string IfcType => Kind switch { Fuse => "FUSEDISCONNECTOR", Rcbo => "RESIDUALCURRENTCIRCUITBREAKER", _ => "CIRCUITBREAKER" };
 }
 
 /// <summary>
@@ -36,7 +73,7 @@ public sealed record CircuitResult(string Id, string BoardId, string Name, strin
 /// when the user gave one, and whether its current is over it (decision 3270).
 /// </summary>
 public sealed record BoardResult(string Id, string Name, int Phases, double Connected, double Diversity, double Demand, double Current, IReadOnlyList<CircuitResult> Circuits,
-    double? Rating = null)
+    double? Rating = null, double? FaultCurrent = null)
 {
     public bool Overloaded => Rating is { } r && Current > r + 1e-9;
 }
@@ -138,7 +175,7 @@ public static partial class ElectricalCalc
             var demand = circuits.Sum(c => c.Demand) * diversity;
             var phases = Phases(board);
             var rating = board.NumOrNull("rating") is { } rated && rated > 0 ? rated : (double?)null;
-            var result = new BoardResult(board.Id, board.Name, phases, connected, diversity, demand, Current(demand, phases, s.CosPhi, s), circuits, rating);
+            var result = new BoardResult(board.Id, board.Name, phases, connected, diversity, demand, Current(demand, phases, s.CosPhi, s), circuits, rating, FaultCurrent(board));
             busy.Remove(board.Id);
             boards[board.Id] = result;
             return result;
@@ -220,6 +257,33 @@ public static partial class ElectricalCalc
             return v.Total;
         }
 
+        static double? FaultCurrent(Entity board) => board.NumOrNull("faultCurrent") is { } k && k > 0 ? k : null;
+
+        /// <summary>How a run (or a circuit on its home run) is laid: its own method, grouping and ambient, else those given, else the system's.</summary>
+        Installation Laid(Entity e, Installation? over)
+        {
+            var (name, mf) = s.Method(e.Str("method") is { } own && s.Methods.Any(x => x.Name == own) ? own : over?.Method);
+            var grouped = e.NumOrNull("grouped") is { } g && g >= 1 ? (int)g : over?.Grouped ?? 1;
+            var ambient = e.NumOrNull("ambient") is { } a ? a : over?.Ambient ?? s.Ambient;
+            return new Installation(name, mf, grouped, s.GroupingFor(grouped), ambient, s.AmbientFactor(ambient));
+        }
+
+        /// <summary>The current a cable must carry: its own, and with a device of rated current In, In and k In / k₂ (so that I2 ≤ k₂ Iz).</summary>
+        static double Needed(double amps, Protection? device) =>
+            device?.Rated is { } i ? Math.Max(amps, Math.Max(i, i * device.I2Ratio / device.I2Limit)) : amps;
+
+        /// <summary>The circuit's protective device as set on its home run; null when none is (no kind and no rated current).</summary>
+        Protection? DeviceOf(Entity home, Entity board, double ib)
+        {
+            var kind = home.Str("protection") is { } k && Protection.Kinds.Contains(k) ? k : null;
+            var rated = home.NumOrNull("rated") is { } r && r > 0 ? r : (double?)null;
+            if (kind == null && rated == null) return null;
+            kind ??= Protection.Mcb;
+            return new Protection(kind, rated, home.Str("curve") is { } c && Protection.Curves.Contains(c) ? c : null,
+                home.NumOrNull("breaking") is { } b && b > 0 ? b : null, home.NumOrNull("residual") is { } rc && rc > 0 ? rc : null,
+                ib, null, s.I2Ratio(kind), s.I2Limit, FaultCurrent(board));
+        }
+
         double PlanLength(Entity run)
         {
             var pts = Runs.Points(run);
@@ -238,8 +302,11 @@ public static partial class ElectricalCalc
             var section = home.NumOrNull("section") is { } sec && sec > 0 ? sec : s.Section(use);
             var conductor = home.Str("conductor") is { } cd && Conductors.Contains(cd) ? cd : "copper";
             var limit = home.NumOrNull("dropLimit") is { } l && l > 0 ? l : s.Limit(use);
+            var laid = Laid(home, null);
             var connected = tree.Root.Total;
             var demand = connected * factor;
+            var current = Current(demand, phases, cos, s);
+            var device = DeviceOf(home, board, current);
             var runs = new List<RunResult>();
             var drops = new Dictionary<string, double>();
             // Each run's pieces from where it is entered: the current of what lies beyond, the drop accumulated piece by piece.
@@ -275,15 +342,19 @@ public static partial class ElectricalCalc
                     worst = Math.Max(worst, drop);
                 }
                 var amps = Current(v.Total * factor, phases, cos, s);
-                runs.Add(new RunResult(run.Id, amps, length3d, sec, cond, worst, dropIn + worst, v.Total * factor, v.Count, s.Capacity(cond, sec), s.Suggested(cond, amps)));
+                var runLaid = run.Id == home.Id ? laid : Laid(run, laid);
+                var table = s.Capacity(cond, sec);
+                runs.Add(new RunResult(run.Id, amps, length3d, sec, cond, worst, dropIn + worst, v.Total * factor, v.Count, table * runLaid.Factor,
+                    s.Suggested(cond, Needed(amps, device), runLaid.Factor), runLaid));
             }
             Down(tree.Root, 0);
             var farthest = loads.Select(x => (x.Id, Drop: drops.GetValueOrDefault(x.Id))).OrderByDescending(x => x.Drop).FirstOrDefault();
             var dropV = farthest.Id != null ? farthest.Drop : runs.Select(r => r.DropAtEnd).DefaultIfEmpty(0).Max();
-            var current = Current(demand, phases, cos, s);
-            return new CircuitResult(home.Id, board.Id, home.Str("circuit") is { Length: > 0 } name ? name : home.Name, use, phases, cos, factor, section, conductor,
+            var result = new CircuitResult(home.Id, board.Id, home.Str("circuit") is { Length: > 0 } name ? name : home.Name, use, phases, cos, factor, section, conductor,
                 connected, demand, current, runs.Sum(r => r.Length), dropV, 100 * dropV / s.U0, limit, farthest.Id,
-                runs, [.. loads.Select(x => x.Id)], drops, s.Capacity(conductor, section), s.Suggested(conductor, current));
+                runs, [.. loads.Select(x => x.Id)], drops, s.Capacity(conductor, section) * laid.Factor, s.Suggested(conductor, Needed(current, device), laid.Factor),
+                laid, device, s.SuggestedRating(current));
+            return device == null ? result : result with { Device = device with { Iz = result.Iz } };
         }
     }
 
@@ -301,7 +372,7 @@ public static partial class ElectricalCalc
     public static JsonObject Json(BoardResult b) => new()
     {
         ["id"] = b.Id, ["name"] = b.Name, ["phases"] = b.Phases, ["connected"] = R(b.Connected, 1), ["diversity"] = R(b.Diversity), ["demand"] = R(b.Demand, 1),
-        ["current"] = R(b.Current, 2), ["rating"] = b.Rating, ["overloaded"] = b.Overloaded,
+        ["current"] = R(b.Current, 2), ["rating"] = b.Rating, ["overloaded"] = b.Overloaded, ["faultCurrent"] = b.FaultCurrent,
         ["circuits"] = new JsonArray([.. b.Circuits.Select(c => (JsonNode)Json(c))]),
     };
 
@@ -310,7 +381,8 @@ public static partial class ElectricalCalc
         ["id"] = c.Id, ["boardId"] = c.BoardId, ["name"] = c.Name, ["use"] = c.Use, ["phases"] = c.Phases, ["cosPhi"] = c.CosPhi, ["demandFactor"] = c.DemandFactor,
         ["section"] = c.Section, ["conductor"] = c.Conductor, ["connected"] = R(c.Connected, 1), ["demand"] = R(c.Demand, 1), ["current"] = R(c.Current, 2),
         ["length"] = R(c.Length, 2), ["drop"] = R(c.Drop), ["dropPercent"] = R(c.DropPercent), ["limit"] = c.Limit, ["ok"] = c.Ok, ["farthest"] = c.Farthest,
-        ["capacity"] = c.Capacity, ["suggested"] = c.Suggested, ["cableOk"] = c.CableOk,
+        ["capacity"] = Rn(c.Capacity), ["suggested"] = c.Suggested, ["cableOk"] = c.CableOk,
+        ["laid"] = Json(c.Laid), ["iz"] = Rn(c.Iz), ["device"] = Json(c.Device), ["protectionOk"] = c.ProtectionOk, ["suggestedRating"] = c.SuggestedRating,
         ["runs"] = new JsonArray([.. c.Runs.Select(x => (JsonNode)Json(x))]), ["loads"] = new JsonArray([.. c.Loads.Select(x => (JsonNode)x)]),
     };
 
@@ -318,7 +390,22 @@ public static partial class ElectricalCalc
     {
         ["id"] = x.RunId, ["current"] = R(x.Current, 2), ["length"] = R(x.Length, 2), ["section"] = x.Section, ["conductor"] = x.Conductor,
         ["drop"] = R(x.Drop), ["dropAtEnd"] = R(x.DropAtEnd), ["demand"] = R(x.Demand, 1), ["loads"] = x.Loads,
-        ["capacity"] = x.Capacity, ["suggested"] = x.Suggested, ["cableOk"] = x.CableOk,
+        ["capacity"] = Rn(x.Capacity), ["suggested"] = x.Suggested, ["cableOk"] = x.CableOk, ["laid"] = Json(x.Laid),
+    };
+
+    static double? Rn(double? v) => v is { } x ? R(x, 2) : null;
+
+    public static JsonObject? Json(Installation? l) => l == null ? null : new()
+    {
+        ["method"] = l.Method, ["methodFactor"] = l.MethodFactor, ["grouped"] = l.Grouped, ["groupingFactor"] = l.GroupingFactor,
+        ["ambient"] = l.Ambient, ["ambientFactor"] = R(l.AmbientFactor, 4), ["factor"] = R(l.Factor, 4),
+    };
+
+    public static JsonObject? Json(Protection? d) => d == null ? null : new()
+    {
+        ["kind"] = d.Kind, ["rated"] = d.Rated, ["curve"] = d.Curve, ["breaking"] = d.Breaking, ["residual"] = d.Residual,
+        ["ib"] = R(d.Ib, 2), ["iz"] = Rn(d.Iz), ["i2"] = Rn(d.I2), ["i2Limit"] = d.I2Limit, ["faultCurrent"] = d.FaultCurrent,
+        ["ibOk"] = d.IbOk, ["izOk"] = d.IzOk, ["i2Ok"] = d.I2Ok, ["breakingOk"] = d.BreakingOk, ["ok"] = d.Ok,
     };
 
     /// <summary>

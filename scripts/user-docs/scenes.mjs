@@ -8126,11 +8126,13 @@ export const scenes = [
       // The electrical calculation (decisions 3258–3260): a consumer unit feeding the first box; its home run shows the circuit.
       const unit = await t.cmd('mep.placeNode', { systemId: b1.systemId, role: 'panel', storeyId: storey, x: 1.5, y: 2.5 });
       const home = await t.cmd('mep.drawRun', { systemId: b1.systemId, points: [[1.5, 2.5], [1.5, 0.4]], start: { nodeId: unit.id }, end: { nodeId: b1.id } });
-      await t.cmd('mep.setCircuit', { runId: home.id, circuit: 'C1' });
+      // E3 (decisions 3369–3373): the circuit's B16 breaker, checked Ib ≤ In ≤ Iz.
+      await t.cmd('mep.setCircuit', { runId: home.id, circuit: 'C1', protection: 'mcb', rated: 16, curve: 'B' });
       await select(t, home.id);
       await t.wait(800);
       t.expect(await t.page.locator('[data-mep-electrical=circuit]').count() === 1, 'the home run shows its circuit');
       t.expect(await t.page.locator('[data-mep-electrical=cable]').count() === 1, 'the home run shows its cable against its current (decision 3270)');
+      t.expect(await t.page.locator('[data-mep-electrical=protection]').count() === 1 && await t.page.locator('[data-mep-electrical=installation]').count() === 1, 'the home run shows its protective device and how its cable is laid (E3)');
       await t.shot('mep-circuit-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
       await t.ui({ selection: null, selected: [] });
       await t.ui({ keyPlan: true });

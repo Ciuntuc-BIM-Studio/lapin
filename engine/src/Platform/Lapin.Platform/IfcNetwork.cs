@@ -28,6 +28,13 @@ public sealed record IfcPortConnection(string ElementA, string PortA, string Ele
 public sealed record IfcSystemGroup(string Id, string Name, string Predefined, IReadOnlyList<string> Members, string Entity = "IFCDISTRIBUTIONSYSTEM");
 
 /// <summary>
+/// An element the network has as data only, written in the element that holds it (a circuit's protective device in its board, decision 3372):
+/// its id (its GlobalId derived from it), the host's id, the IFC entity (IFCPROTECTIVEDEVICE) and its predefined type, its name and its
+/// sets of Lapin's own. Written with no body, placed at its host, the host aggregating it; a system may name it as a member.
+/// </summary>
+public sealed record IfcNestedElement(string Id, string HostId, string Entity, string Predefined, string Name, IReadOnlyList<IfcStandardSet> Sets);
+
+/// <summary>
 /// What a module adds to the IFC distribution network on export: the ports of
 /// its elements, the connections between ports, the systems. The export
 /// writes IfcDistributionPort nested in the element, IfcRelConnectsPorts and
@@ -38,4 +45,6 @@ public interface IIfcNetwork
     IEnumerable<IfcPort> PortsOf(IModelView model, Entity element);
     IEnumerable<IfcPortConnection> Connections(IModelView model);
     IEnumerable<IfcSystemGroup> Systems(IModelView model);
+    /// <summary>The elements held as data in others (none by default).</summary>
+    IEnumerable<IfcNestedElement> Nested(IModelView model) => [];
 }

@@ -75,6 +75,8 @@ public sealed class MepNetwork : IIfcNetwork
         // Each electrical circuit (decision 3260): an IfcDistributionCircuit of its runs and loads.
         .Concat(ElectricalModule.Circuits(m));
 
+    public IEnumerable<IfcNestedElement> Nested(IModelView m) => ElectricalModule.Devices(m);
+
     /// <summary>The ports of the runs beyond the first on a port that takes several: <c>in/&lt;run id&gt;</c> (a run's start and end on one port: <c>…/start</c>).</summary>
     static Dictionary<(string Run, string End), string> ExtraKeys(IModelView m, Entity node, string key)
     {

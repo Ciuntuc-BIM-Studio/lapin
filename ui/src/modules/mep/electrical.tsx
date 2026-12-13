@@ -17,16 +17,25 @@ import { schedule } from './tools';
 import { setMep, useMep } from './prefs';
 import { systemsOf } from './network';
 
+/** How a cable is laid (E3, decision 3370): its method, the circuits grouped with it, the ambient, and their factors. */
+export interface LaidInfo { method: string; methodFactor: number; grouped: number; groupingFactor: number; ambient: number; ambientFactor: number; factor: number }
+/** A circuit's protective device and its coordination (E3, decision 3369). */
+export interface DeviceInfo {
+  kind: string; rated: number | null; curve: string | null; breaking: number | null; residual: number | null;
+  ib: number; iz: number | null; i2: number | null; i2Limit: number; faultCurrent: number | null;
+  ibOk: boolean; izOk: boolean; i2Ok: boolean; breakingOk: boolean | null; ok: boolean;
+}
 export interface CircuitInfo {
   id: string; name: string; use: string; phases: number; cosPhi: number; demandFactor: number; section: number; conductor: string;
   connected: number; demand: number; current: number; length: number; drop: number; dropPercent: number; limit: number; ok: boolean;
   capacity: number | null; suggested: number | null; cableOk: boolean;
+  laid?: LaidInfo | null; iz?: number | null; device?: DeviceInfo | null; protectionOk?: boolean; suggestedRating?: number | null;
 }
 export interface BoardInfo {
   id: string; name: string; phases: number; connected: number; diversity: number; demand: number; current: number; circuits: CircuitInfo[];
-  rating: number | null; overloaded: boolean;
+  rating: number | null; overloaded: boolean; faultCurrent?: number | null;
 }
-interface RunInfo { current: number; length: number; section: number; conductor: string; drop: number; dropAtEnd: number; capacity: number | null; suggested: number | null; cableOk: boolean }
+interface RunInfo { current: number; length: number; section: number; conductor: string; drop: number; dropAtEnd: number; capacity: number | null; suggested: number | null; cableOk: boolean; laid?: LaidInfo | null }
 export type ElectricalOf =
   | { kind: 'board'; board: BoardInfo }
   | { kind: 'circuit' | 'run'; circuit: CircuitInfo; run: RunInfo; board: string }
@@ -48,6 +57,55 @@ export function cableText(c: Pick<CircuitInfo, 'current' | 'capacity' | 'suggest
   return [against, would].filter(Boolean).join(' · ');
 }
 
+/** A device as the rows name it, as the engine does: "C16", "B10 30 mA", "gG 20 A", "MCB" with no rating. */
+export function deviceText(d: Pick<DeviceInfo, 'kind' | 'rated' | 'curve' | 'residual'>): string {
+  const amps = d.rated != null ? fmt(d.rated) : '';
+  const main = d.kind === 'fuse' ? `${d.curve ?? 'fuse'} ${amps ? `${amps} A` : ''}`.trim()
+    : d.curve && amps ? `${d.curve}${amps}` : amps ? `${amps} A` : d.kind.toUpperCase();
+  return d.residual != null ? `${main} ${fmt(d.residual)} mA` : main;
+}
+
+/**
+ * A device's coordination in one line: "Ib 10 A ≤ In 16 A ≤ Iz 20 A" with "I2 32 A > 1.45 Iz 29 A" when that fails and the breaking
+ * capacity against the board's fault current when both are known; "In not set" without a rated current.
+ */
+export function coordinationText(d: DeviceInfo): string {
+  if (d.rated == null) return `Ib ${fmt(d.ib, 1)} A · In not set`;
+  const parts = [`Ib ${fmt(d.ib, 1)} A ${d.ibOk ? '≤' : '>'} In ${fmt(d.rated, 1)} A${d.iz != null ? ` ${d.izOk ? '≤' : '>'} Iz ${fmt(d.iz, 1)} A` : ''}`];
+  if (!d.i2Ok && d.i2 != null && d.iz != null) parts.push(`I2 ${fmt(d.i2, 1)} A > ${fmt(d.i2Limit)} Iz ${fmt(d.i2Limit * d.iz, 1)} A`);
+  if (d.breakingOk != null && d.breaking != null && d.faultCurrent != null) parts.push(`${fmt(d.breaking)} kA ${d.breakingOk ? '≥' : '<'} ${fmt(d.faultCurrent)} kA`);
+  return parts.join(' · ');
+}
+
+/** How a cable is laid in one line: "clipped · 1 circuit · 30 °C → × 1". */
+export const laidText = (l: LaidInfo): string =>
+  `${l.method} · ${l.grouped} ${l.grouped === 1 ? 'circuit' : 'circuits'} · ${fmt(l.ambient, 1)} °C → × ${fmt(l.factor, 3)}`;
+
+/** Lapin's installation methods by name, as the interface says them; a method of the user's own keeps its name. */
+export const METHOD_LABELS: Record<string, string> = {
+  clipped: 'Clipped direct', conduit: 'In conduit', insulated: 'In an insulated wall', tray: 'On a tray or in free air', buried: 'Buried in a duct',
+};
+
+/** The installation methods as text ("clipped:1, conduit:0.85") back to rows; null when a row is not name:factor (a factor over 0, at most 2) or a name is twice. */
+export function parseMethods(text: string): [string, number][] | null {
+  const rows: [string, number][] = [];
+  for (const part of text.split(',').map((x) => x.trim()).filter(Boolean)) {
+    const m = /^([^:]{1,40}?)\s*:\s*([\d.]+)$/.exec(part);
+    if (!m) return null;
+    const name = m[1].trim(), f = Number(m[2]);
+    if (!name || !(f > 0 && f <= 2) || rows.some(([n]) => n === name)) return null;
+    rows.push([name, f]);
+  }
+  return rows.length ? rows : null;
+}
+
+/** A list of rated currents ("6, 10, 16") back to numbers; null when one is not a number over 0. */
+export function parseRatings(text: string): number[] | null {
+  const parts = text.split(',').map((x) => x.trim()).filter(Boolean);
+  const out = parts.map(Number);
+  return out.length && out.every((x) => x > 0 && Number.isFinite(x)) ? out : null;
+}
+
 /** The system's settings as the dialog lists them: key, label, unit. */
 export const SETTINGS: [string, string, string][] = [
   ['u0', 'Phase voltage U₀', 'V'], ['u', 'Line voltage U', 'V'], ['cosPhi', 'cos φ', ''],
@@ -55,10 +113,12 @@ export const SETTINGS: [string, string, string][] = [
   ['limitLighting', 'Voltage drop limit, lighting', '%'], ['limitOther', 'Voltage drop limit, other uses', '%'],
   ['factorLighting', 'Demand factor, lighting', ''], ['factorPower', 'Demand factor, power', ''], ['factorOther', 'Demand factor, other', ''],
   ['sectionLighting', 'Cross-section, lighting', 'mm²'], ['sectionPower', 'Cross-section, power', 'mm²'],
+  ['ambient', 'Ambient temperature', '°C'], ['referenceAmbient', 'Cable tables\' reference ambient', '°C'], ['conductorMax', 'Conductor\'s highest temperature', '°C'],
+  ['i2Breaker', 'I2 / In, circuit breakers', ''], ['i2Fuse', 'I2 / In, fuses', ''], ['i2Limit', 'I2 at most, × Iz', ''],
 ];
 
-/** A table of rows as text ("1:1, 2:0.9, 4:0.8") and back. */
-export const diversityText = (rows: [number, number][]): string => rows.map(([c, f]) => `${c}:${f}`).join(', ');
+/** A table of rows as text ("1:1, 2:0.9, 4:0.8") and back; a plain list as "6, 10, 16". */
+export const diversityText = (rows: ([number | string, number] | number)[]): string => rows.map((r) => (Array.isArray(r) ? `${r[0]}:${r[1]}` : String(r))).join(', ');
 export const rowsText = diversityText;
 
 /** A cable table as text ("1.5:19.5, 2.5:27") back to rows; null when a row is not section:current, both over 0. */
@@ -75,10 +135,13 @@ export function parseCapacity(text: string): [number, number][] | null {
 }
 
 /** The dialog's tables: key, label, hint, the example in the message when a row is wrong, the parser. */
-const TABLES: [string, string, string, string, (t: string) => [number, number][] | null][] = [
+const TABLES: [string, string, string, string, (t: string) => unknown[] | null][] = [
   ['diversity', 'Board diversity', 'Circuits:factor, the factor of the largest row at or under a board\'s number of circuits', 'Write the rows as circuits:factor, e.g. 1:1, 2:0.9, 4:0.8.', (t) => parseDiversity(t)],
   ['capacityCopper', 'Cable currents, copper', 'Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it', 'Write the rows as section:current, e.g. 1.5:16, 2.5:20.', parseCapacity],
   ['capacityAluminium', 'Cable currents, aluminium', 'Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it', 'Write the rows as section:current, e.g. 1.5:16, 2.5:20.', parseCapacity],
+  ['methods', 'Installation methods', 'Name:factor over the cable tables; the first is the system\'s default method', 'Write the methods as name:factor, e.g. clipped:1, conduit:0.85.', parseMethods],
+  ['grouping', 'Grouping factors', 'Circuits laid together:factor, the factor of the largest row at or under a cable\'s number', 'Write the rows as circuits:factor, e.g. 1:1, 2:0.75, 3:0.65.', (t) => parseDiversity(t)],
+  ['ratings', 'Protective devices\' rated currents', 'The rated currents (A) the suggested In is chosen from', 'Write the rated currents as numbers, e.g. 6, 10, 16, 20.', parseRatings],
 ];
 export function parseDiversity(text: string): [number, number][] | null {
   const rows: [number, number][] = [];
@@ -131,9 +194,15 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
             onCommit={(v) => void execute('mep.setBoard', { id: node.id, rating: v })} />
           {b.overloaded && <span className="warn small"> overloaded</span>}
         </dd>
+        <dt>Fault current</dt>
+        <dd data-mep-electrical="fault">
+          <NumberField value={typeof node.props.faultCurrent === 'number' ? node.props.faultCurrent : null} placeholder="—" suffix="kA" readOnly={ro} min={0.1} max={200}
+            title="The prospective short-circuit current at the board (yours, from the supply); each circuit's device must break it. Empty: not checked"
+            onCommit={(v) => void execute('mep.setBoard', { id: node.id, faultCurrent: v })} />
+        </dd>
         {b.circuits.map((c) => (
           <dd key={c.id} className={c.ok && c.cableOk ? 'small' : 'small warn'} data-no-i18n>
-            <button type="button" className="link" onClick={() => useUi.setState({ selected: [c.id], selection: c.id })}>{c.name}</button> · {fmt(c.demand, 0)} W · {fmt(c.current, 1)} A · {checkText(c)}{c.cableOk ? '' : ' · cable over'}
+            <button type="button" className="link" onClick={() => useUi.setState({ selected: [c.id], selection: c.id })}>{c.name}</button> · {c.device ? `${deviceText(c.device)} · ` : ''}{fmt(c.demand, 0)} W · {fmt(c.current, 1)} A · {checkText(c)}{c.cableOk ? '' : ' · cable over'}{c.protectionOk === false ? ' · protection' : ''}
           </dd>
         ))}
       </>
@@ -160,14 +229,22 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
       </dd>
       <dt title="The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it">Cable</dt>
       <dd data-mep-electrical="cable" className={c.cableOk ? 'small' : 'small warn'} data-no-i18n>{c.section} mm² {c.conductor === 'aluminium' ? 'Al' : 'Cu'} · {cableText(c)}</dd>
+      {c.device && (
+        <>
+          <dt title="The circuit's protective device against its current and its weakest cable: Ib ≤ In ≤ Iz, I2 ≤ 1.45 Iz">Protection</dt>
+          <dd data-mep-electrical="protection" className={c.device.ok ? 'small' : 'small warn'} data-no-i18n>{deviceText(c.device)} · {coordinationText(c.device)}</dd>
+        </>
+      )}
       <dt>This run</dt>
       <dd className={r.cableOk ? 'small' : 'small warn'} data-no-i18n>{fmt(r.current, 1)} A · {fmt(r.length)} m · {r.section} mm² {r.conductor === 'aluminium' ? 'Al' : 'Cu'} · ΔU {fmt(r.drop)} V{r.capacity != null ? ` · ${r.cableOk ? '≤' : '>'} ${fmt(r.capacity, 1)} A` : ''}</dd>
+      {r.laid && <dd className="small muted" data-no-i18n data-mep-electrical="laid">{laidText({ ...r.laid, method: METHOD_LABELS[r.laid.method] ?? r.laid.method })}</dd>}
       {info.kind === 'circuit' && <CircuitFields node={node} c={c} readOnly={ro} />}
       {info.kind === 'run' && (
         <>
           <dt>Own section</dt>
           <dd><NumberField value={typeof node.props.section === 'number' ? node.props.section : null} placeholder={String(r.section)} suffix="mm²" readOnly={ro} min={0.5} max={400}
             title="This run's own cross-section; empty: the circuit's" onCommit={(v) => void execute('mep.setCircuit', { runId: node.id, section: v })} /></dd>
+          <LaidFields node={node} laid={r.laid ?? null} readOnly={ro} />
         </>
       )}
     </>
@@ -205,11 +282,67 @@ function CircuitFields({ node, c, readOnly }: { node: NodeDto; c: CircuitInfo; r
       </dd>
       <dt>Voltage drop limit</dt>
       <dd><NumberField value={own('dropLimit')} placeholder={fmt(c.limit, 1)} suffix="%" readOnly={readOnly} min={0.1} max={20} onCommit={(v) => set('dropLimit', v)} /></dd>
+      <LaidFields node={node} laid={c.laid ?? null} readOnly={readOnly} />
+      <dt title="The circuit's protective device on its board: kind, rated current In, curve or class, breaking capacity, residual current">Device</dt>
+      <dd data-mep-electrical="device">
+        <span className="row">
+          <select value={typeof node.props.protection === 'string' ? node.props.protection : ''} disabled={readOnly} onChange={(e) => set('protection', e.target.value || null)} data-testid="mep-circuit-protection">
+            <option value="">None</option><option value="mcb">Circuit breaker (MCB)</option><option value="rcbo">RCBO</option><option value="fuse">Fuse</option>
+          </select>
+          <NumberField value={own('rated')} placeholder={c.suggestedRating != null ? String(c.suggestedRating) : 'In'} suffix="A" readOnly={readOnly} min={0.1} max={5000}
+            title="Rated current In; the placeholder is the smallest of the system's ratings that carries the circuit's current" onCommit={(v) => set('rated', v)} testId="mep-circuit-rated" />
+          <select value={typeof node.props.curve === 'string' ? node.props.curve : ''} disabled={readOnly} onChange={(e) => set('curve', e.target.value || null)} title="Curve (breakers) or class (fuses)">
+            <option value="">—</option>
+            {CURVES.map((x) => <option key={x} value={x} data-no-i18n>{x}</option>)}
+          </select>
+        </span>
+        <span className="row small">
+          <NumberField value={own('breaking')} placeholder="—" suffix="kA" readOnly={readOnly} min={0.1} max={200} title="Breaking capacity, checked against the board's fault current" onCommit={(v) => set('breaking', v)} />
+          <NumberField value={own('residual')} placeholder="—" suffix="mA" readOnly={readOnly} min={1} max={3000} title="Residual current (an RCBO's, or an RCD's on the circuit)" onCommit={(v) => set('residual', v)} />
+        </span>
+        {c.suggestedRating != null && !c.device && <span className="muted small" data-no-i18n>In {c.suggestedRating} A would do</span>}
+      </dd>
     </>
   );
 }
 
-interface SettingsInfo { values: Record<string, number | [number, number][]>; defaults: Record<string, number | [number, number][]>; indicative: string[] }
+const CURVES = ['B', 'C', 'D', 'K', 'Z', 'gG', 'aM'];
+
+/** How a circuit's cable (on its home run) or a run's own is laid: its method, the circuits grouped with it, the ambient (empty: the circuit's, else the system's). */
+function LaidFields({ node, laid, readOnly }: { node: NodeDto; laid: LaidInfo | null; readOnly: boolean }) {
+  const [methods, setMethods] = useState<string[]>([]);
+  const version = useSession((s) => s.version);
+  const systemId = typeof node.props.systemId === 'string' ? node.props.systemId : null;
+  useEffect(() => {
+    let live = true;
+    if (!systemId) return;
+    void query<SettingsInfo>('mep.electricalSettings', { systemId }).then((r) => { if (live && r) setMethods(((r.values.methods ?? []) as [string, number][]).map(([n]) => n)); });
+    return () => { live = false; };
+  }, [systemId, version]);
+  const set = (k: string, v: unknown) => void execute('mep.setCircuit', { runId: node.id, [k]: v });
+  const own = (k: string) => (typeof node.props[k] === 'number' ? (node.props[k] as number) : null);
+  return (
+    <>
+      <dt title="How the cable is laid: its method's factor × the grouping factor × the ambient factor over the cable table give Iz">Installation method</dt>
+      <dd data-mep-electrical="installation">
+        <span className="row">
+          <select value={typeof node.props.method === 'string' ? node.props.method : ''} disabled={readOnly} onChange={(e) => set('method', e.target.value || null)} data-testid="mep-circuit-method">
+            <option value="">Auto</option>
+            {methods.map((x) => METHOD_LABELS[x] ? <option key={x} value={x}>{METHOD_LABELS[x]}</option> : <option key={x} value={x} data-no-i18n>{x}</option>)}
+          </select>
+        </span>
+        <span className="row small">
+          <NumberField value={own('grouped')} placeholder={String(laid?.grouped ?? 1)} readOnly={readOnly} min={1} max={100} title="Circuits laid together with this one" onCommit={(v) => set('grouped', v)} />
+          <NumberField value={own('ambient')} placeholder={fmt(laid?.ambient ?? 30, 1)} suffix="°C" readOnly={readOnly} min={-40} max={90} title="The ambient temperature where the cable is laid" onCommit={(v) => set('ambient', v)} />
+          {laid && <span className="muted" data-no-i18n>× {fmt(laid.factor, 3)}</span>}
+        </span>
+      </dd>
+    </>
+  );
+}
+
+type SettingValue = number | [number | string, number][] | number[];
+interface SettingsInfo { values: Record<string, SettingValue>; defaults: Record<string, SettingValue>; indicative: string[] }
 
 /** Electrical calculation…: the current electrical system's values, each the user's own or Lapin's (indicative), reset one by one. */
 export function ElectricalDialog() {
@@ -273,6 +406,7 @@ export function ElectricalDialog() {
               </dl>
               <p className="muted small">I = P / (U₀ cos φ), three phase P / (√3 U cos φ); ΔU = b (ρ₁ L / S cos φ + λ L sin φ) I, b = 2 single phase, 1 three phase (IEC 60364-5-52, Annex G). Lapin's values are indicative: the norms and factors are yours.</p>
               <p className="muted small">A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).</p>
+              <p className="muted small">Iz = the table's current × the method's factor × the grouping factor × √((θmax − θa) / (θmax − θref)). A circuit's device is checked Ib ≤ In ≤ Iz and I2 ≤ 1.45 Iz, its breaking capacity against the board's fault current. Lapin's methods and grouping factors are cautious round values of its own, indicative: enter those of your norm.</p>
             </>
           )}
         </div>
