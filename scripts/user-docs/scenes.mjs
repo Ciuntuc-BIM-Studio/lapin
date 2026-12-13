@@ -7952,9 +7952,13 @@ export const scenes = [
       t.expect(await dialog.locator('tr[data-status=review]').count() === 1, 'the transition is listed to review');
       t.expect(await dialog.getByText('tapered: its ends are of two sizes (a transition)').count() === 1, 'and says why');
       await t.shot('mep-convert-runs', { of: '[data-testid=mep-convert-runs]', pad: 0 });
+      // The centrelines over the references: the dialog set aside for the picture (it stays open, so they stay drawn).
+      await t.page.evaluate(() => { for (const el of document.querySelectorAll('.dialog-backdrop')) el.style.visibility = 'hidden'; });
       await t.fit();
-      await t.wait(600);
-      await t.shot('mep-convert-runs-3d', { pad: 0 });
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-testid=view3d][data-convert-lines]').count() > 0, 'the centrelines are drawn in the 3D view');
+      await t.shot('mep-convert-runs-3d', { of: '[data-testid=view3d]', pad: 0 });
+      await t.page.evaluate(() => { for (const el of document.querySelectorAll('.dialog-backdrop')) el.style.visibility = ''; });
       await dialog.locator('[data-testid=convert-runs-apply]').click();
       await t.until(async () => (await t.nodes()).filter((n) => n.type === 'IfcDuctSegment' && n.props.points).length === 3, 'three runs made');
       const main = (await t.nodes()).find((n) => n.name === 'SA main');
