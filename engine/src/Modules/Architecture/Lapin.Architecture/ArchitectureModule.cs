@@ -146,9 +146,10 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("roofTop", "Top under a roof", "choice", Choices: RoofTop.Modes),
             // Its bands' hatch, over its materials' alignment (decision 369): along its axis, or from the view's origin.
             new("hatchAlign", "Hatch alignment", "choice", Choices: Lapin.Drawing.HatchAlign.ElementChoices),
-            // A free end cut at an angle (a wall recognised from a file that cuts it so): shown on a wall that has one.
-            new(Joins.StartAngle, "Start cut angle", "angle", Min: -Joins.MaxEndAngle, Max: Joins.MaxEndAngle, ShowIf: FieldDescriptor.When(Joins.StartAngle, "!")),
-            new(Joins.EndAngle, "End cut angle", "angle", Min: -Joins.MaxEndAngle, Max: Joins.MaxEndAngle, ShowIf: FieldDescriptor.When(Joins.EndAngle, "!")),
+            // A free end cut at an angle in plan (a wall recognised from a file that cuts it so; in-app report #307, decision 3340:
+            // any straight wall's, set in its Wall section beside its end shapes, several walls at once: architecture.setWallEndAngle), never here.
+            new(Joins.StartAngle, "Start cut angle", "angle", Min: -Joins.MaxEndAngle, Max: Joins.MaxEndAngle, ShowIf: FieldDescriptor.When(Joins.StartAngle, "\u0001never")),
+            new(Joins.EndAngle, "End cut angle", "angle", Min: -Joins.MaxEndAngle, Max: Joins.MaxEndAngle, ShowIf: FieldDescriptor.When(Joins.EndAngle, "\u0001never")),
             // Its lean (plan-wall-lean-taper, L1): degrees from vertical, + towards its left face; empty, its type's. Set in its Wall section (several walls at once), never here.
             new(WallLean.Key, "Lean", "angle", Min: -WallLean.Max, Max: WallLean.Max, ShowIf: FieldDescriptor.When(WallLean.Key, "\u0001never")),
             new(WallLean.FromKey, "Lean from", "choice", Choices: WallLean.Froms, ShowIf: FieldDescriptor.When(WallLean.FromKey, "\u0001never")),
@@ -1900,6 +1901,30 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 var wall = Spatial.Require(ctx.Model, id, IfcClass.Wall);
                 var attrs = wall.CloneAttrs();
                 WallEndShapes.SetOnWall(attrs, which, shape);
+                ctx.Replace(wall.With(attrs: attrs));
+            }
+            return null;
+        });
+
+        // A free end cut at an angle in plan (in-app report #307, decision 3340): {ids, end: start | end | both, angle}, degrees
+        // from square (0 or null: square; positive: the left face, +Y of the axis, on past the end), the cut through the end's
+        // point on the axis, every layer's end on that one line. A joined end is the join's: the angle is kept and waits for it to be free.
+        r.Command("setWallEndAngle", "Wall end cut angle", (ctx, a) =>
+        {
+            var which = (string?)a["end"] ?? "both";
+            if (which is not ("both" or WallEndShapes.Start or WallEndShapes.End)) throw new CommandException("The end is start, end or both.");
+            var deg = a["angle"] is null ? 0 : Json.Number(a["angle"]) is { } d && double.IsFinite(d) ? d
+                : throw new CommandException("The angle is a number of degrees from square.");
+            if (Math.Abs(deg) > Joins.MaxEndAngle + 1e-9) throw new CommandException($"An end is cut at most {Joins.MaxEndAngle}° from square.");
+            var ids = Ids(a).ToList();
+            if (ids.Count == 0) throw new CommandException("Which wall?");
+            foreach (var id in ids)
+            {
+                var wall = Spatial.Require(ctx.Model, id, IfcClass.Wall);
+                if (PathCurve.Of(wall).IsArc && Math.Abs(deg) > 1e-9) throw new CommandException($"„{wall.Name}” is curved: its ends stay square.");
+                var attrs = wall.CloneAttrs();
+                foreach (var k in which == "both" ? new[] { Joins.StartAngle, Joins.EndAngle } : [which == WallEndShapes.Start ? Joins.StartAngle : Joins.EndAngle])
+                    if (Math.Abs(deg) < 1e-9) attrs.Remove(k); else attrs[k] = Math.Round(deg, 9);
                 ctx.Replace(wall.With(attrs: attrs));
             }
             return null;
