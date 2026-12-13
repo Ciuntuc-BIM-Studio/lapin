@@ -7917,6 +7917,15 @@ export const scenes = [
       t.expect((await t.nodes()).find((n) => n.id === eqView)?.props.mepEquipment === 'equipment', 'Equipment plan makes a plan that draws the equipment');
       await t.fit();
       await t.shot('mep-equipment-plan', { of: '[data-testid=plan]', pad: 0 });
+      // The electrical calculation (decisions 3258–3260): a consumer unit feeding the first box; its home run shows the circuit.
+      const unit = await t.cmd('mep.placeNode', { systemId: b1.systemId, role: 'panel', storeyId: storey, x: 1.5, y: 2.5 });
+      const home = await t.cmd('mep.drawRun', { systemId: b1.systemId, points: [[1.5, 2.5], [1.5, 0.4]], start: { nodeId: unit.id }, end: { nodeId: b1.id } });
+      await t.cmd('mep.setCircuit', { runId: home.id, circuit: 'C1' });
+      await select(t, home.id);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-mep-electrical=circuit]').count() === 1, 'the home run shows its circuit');
+      await t.shot('mep-circuit-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await t.ui({ selection: null, selected: [] });
       await t.ui({ keyPlan: true });
     },
   },

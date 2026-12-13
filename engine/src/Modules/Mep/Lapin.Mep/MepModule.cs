@@ -47,6 +47,8 @@ public sealed class MepModule : ILapinModule
         // Frames first (forum topic 451, decisions 3255–3257): mounting boxes with the devices in them, kept in them; after the hosted
         // devices' follow-up, so a box settled on its moved wall carries its devices in the same step.
         Frames.Register(r);
+        // The electrical calculation in the open module (decisions 3254, 3258–3260): loads, currents, voltage drop, the check.
+        ElectricalModule.Register(r);
         DeviceTypes.Register(r);
         // Ports of the user's own on a node or its type, placed anywhere on its body (decisions 2325–2326).
         NodePorts.Register(r);

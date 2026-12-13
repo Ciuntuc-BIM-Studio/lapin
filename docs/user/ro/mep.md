@@ -138,6 +138,19 @@ Planul electricianului pentru constructor arată ce intră în pereți: **dozele
 
 Așezarea unui aparat de sine stătător merge ca înainte; un astfel de aparat apare pe toate planurile și poate fi montat mai târziu într-o doză (`mep.fitDevice` cu id-ul lui îi mută traseele pe doză). În IFC doza e un IfcJunctionBox (POWER), iar aparatele sunt părțile ei (IfcRelAggregates).
 
+### Calculul electric: sarcini, curenți și cădere de tensiune
+
+Lapin calculează fiecare circuit electric din model, de fiecare dată când te uiți, fără să-l păstreze: schimbi un traseu, o sarcină sau o valoare și cifrele urmează.
+
+- Un **tablou** e un tablou de apartament (sau un nod al tău cu acest rol). Fiecare traseu care pleacă din el începe un **circuit**: tot ce se atinge din acel traseu prin trasee, ramificații, doze și întrerupătoare, până la alt tablou (un tablou secundar contează ca o sarcină, cererea lui).
+- **Sarcina** unui aparat e Puterea lui, altfel puterea tipului, altfel a rolului; a unei doze e a aparatelor din ea.
+- Selectează primul traseu al circuitului ca să vezi circuitul în Proprietăți: puterea instalată, cea cerută (× **coeficientul de cerere**), curentul, **căderea de tensiune** la cea mai depărtată sarcină și verificarea față de **limită** (cu roșu când e depășită). Tot acolo îi dai **numele**, **utilizarea** (iluminat, prize/forță, altele; Auto: iluminat când toate sarcinile sunt corpuri de iluminat), monofazat sau trifazat, **cos φ**, coeficientul de cerere, **secțiunea** și conductorul (cupru, aluminiu) și limita proprie. Orice alt traseu arată curentul, lungimea și căderea pe el și poate avea secțiunea lui. Un tablou arată circuitele și puterea cerută cu **simultaneitatea** (a lui, altfel după numărul de circuite). O doză sau un aparat arată sarcina, circuitul și căderea în punctul lui.
+- Formulele: I = P / (U₀ cos φ), trifazat P / (√3 U cos φ); ΔU = b (ρ₁ L / S cos φ + λ L sin φ) I cu b = 2 la monofazat și 1 la trifazat (IEC 60364-5-52, anexa G), L lungimea fiecărui traseu așa cum e construit. Fiecare bucată de traseu duce curentul a ceea ce e după ea.
+- **Instalații → Calcul electric…** ține valorile sistemului: U₀ 230 V, U 400 V, cos φ 0,9, ρ₁ 0,0225 (cupru) și 0,036 (aluminiu) Ω mm²/m, λ 0,08 mΩ/m, limite de 3 % la iluminat și 5 % la celelalte, coeficienți de cerere, secțiuni implicite și tabelul de simultaneitate al tablourilor (1:1, 2:0,9, 4:0,8, 6:0,7, 10:0,6). Valorile Lapin sunt marcate **orientativ**: normele și coeficienții sunt ale tale, de verificat și schimbat pentru proiect.
+- **Extrase → Circuite electrice** listează fiecare circuit sub tabloul lui, cu sarcinile, puterea cerută, curentul, secțiunea, lungimea, ΔU și verificarea, plus totalurile fiecărui tablou. În IFC fiecare circuit e un IfcDistributionCircuit, iar rezultatele pleacă în seturi de proprietăți ale Lapin (`Lapin_ElectricalCircuit`, `Lapin_ElectricalRun`, `Lapin_ElectricalBoard`, `Lapin_ElectricalFrame`).
+
+![Primul traseu al unui circuit selectat: sarcinile, curentul, căderea de tensiune față de limită și datele circuitului](shots/mep-circuit-properties.webp)
+
 ## Sisteme
 
 **Sisteme…** arată sistemele proiectului și valorile implicite ale celui curent: dimensiunea, planul și cota fiecărui plan, panta (canalizare), dacă traseele se desenează în pereche (încălzire: tur și retur) și la ce distanță, materialul și izolația. Schimbă o valoare implicită și fiecare nod și traseu fără o valoare proprie urmează.

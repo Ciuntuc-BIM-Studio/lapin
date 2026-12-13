@@ -16,6 +16,7 @@ import { roles, templates } from './network';
 import { isCarrier } from './carriers/carriers';
 import { DeviceRows } from './devices';
 import { FrameRows } from './frames';
+import { ElectricalRows } from './electrical';
 
 export function MepSection({ node }: { node: NodeDto }) {
   const version = useSession((s) => s.version);
@@ -54,6 +55,7 @@ export function MepSection({ node }: { node: NodeDto }) {
         {role && <><dt>Role</dt><dd>{role.label}{role.duty != null && role.dutyUnit ? <span className="muted"> · {Number(node.props.duty ?? role.duty)} {role.dutyUnit}</span> : null}</dd></>}
         {!run && <DeviceRows node={node} />}
         {!run && <FrameRows node={node} />}
+        {service === 'electrical' && <ElectricalRows node={node} />}
         {!run && ports.length > 0 && (
           <>
             <dt>Ports</dt>
