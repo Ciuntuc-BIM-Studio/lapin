@@ -197,6 +197,8 @@ export function PlanView() {
   // The plan view open, else the level's own (its imported DXF and drafting are on it: a tester's report #113), else its default plan.
   const ownPlan = storey ? ownPlanOf(nodes, storey.id, planViewId) : null;
   const drawing = useDrawing(storey ? ownPlan ?? `plan:${storey.id}` : null, planDrawing);
+  // A plan seen from below (a reflected ceiling plan): a ceiling's whole area is picked (planPick.ts).
+  const ceilingPlan = !!ownPlan && nodes.get(ownPlan)?.props.look === 'up';
   // A site plan or a location plan (docs/site-plans.md): the whole model from above, so no reference level or view range of its own.
   const siteView = ownPlan && typeof nodes.get(ownPlan)?.props.site === 'string' ? nodes.get(ownPlan)! : null;
   // The level's linked DXFs (File → Link DXF…, decision 2400): drawn from their tiles under the drawing, snapped to near the cursor.
@@ -463,8 +465,8 @@ export function PlanView() {
       if (hit && (!types || types.includes('*') || types.includes(hit.owner.type))) return hit.pick === hit.owner.id ? hit.owner : { ...hit.owner, id: hit.pick, name: `Axis ${hit.pick.slice(hit.pick.indexOf('#') + 1)}` };
     }
     // In an edit scope, only its own marks (a sketch board's lines, forum topic 430); the rest stays to snap to.
-    return pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(drawing?.marks, nodes), types);
-  }, [pickItems, nodes, view.scale, drawing, scope, cycleKey]);
+    return pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(drawing?.marks, nodes), types, ceilingPlan);
+  }, [pickItems, nodes, view.scale, drawing, scope, cycleKey, ceilingPlan]);
 
   // ─── Gestures ────────────────────────────────────────────────────────────
 
@@ -1008,7 +1010,7 @@ export function PlanView() {
     ids: (at) => {
       if (!cycleOpen(tool?.gesture?.kind, cadStep?.want, !!(drag.current || editor.dragging))) return [];
       const types = tool?.gesture && 'types' in tool.gesture ? tool.gesture.types : undefined;
-      const all = withFirst(pickAt(at, 6 / view.scale, pickItems, nodes, scope ? undefined : drawing?.marks, types)?.id, pickAllAt(at, 6 / view.scale, pickItems, nodes, scope ? undefined : drawing?.marks));
+      const all = withFirst(pickAt(at, 6 / view.scale, pickItems, nodes, scope ? undefined : drawing?.marks, types, ceilingPlan)?.id, pickAllAt(at, 6 / view.scale, pickItems, nodes, scope ? undefined : drawing?.marks, ceilingPlan));
       return types && !types.includes('*') ? all.filter((id) => { const n = nodes.get(id.includes('#') ? id.slice(0, id.indexOf('#')) : id); return !!n && types.includes(n.type); }) : all;
     },
     tol: () => 3 / view.scale,

@@ -1,6 +1,16 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Ritningsförteckning",
+  "Issue date": "Utgivningsdatum",
+  "Last issue": "Senaste utgivning",
+  "A heading for each discipline, its sheets under it": "En rubrik för varje disciplin, med dess ritningar under",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Disciplinernas ordning: namn eller koder åtskilda med kommatecken (A, P, M, E, G); övriga följer",
+  "The columns the index shows": "Kolumnerna som förteckningen visar",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Ritningstyper som förteckningen utelämnar (verkstadsritningar, detaljer)",
+  "A sheet needs a number.": "Ett blad behöver ett nummer.",
+  "A sheet needs a title.": "Ett blad behöver en titel.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Fackverksstol från linjer",
   "Replace frame lines": "Ersätt ramens linjer",
@@ -152,6 +162,7 @@ export const SV: Record<string, string> = {
   "Erase what is in the marquee": "Radera det som är i markeringsramen",
   "Clear the marquee (the selection stays)": "Ta bort markeringsramen (markeringen finns kvar)",
   "Nothing in the marquee.": "Inget i markeringsramen.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "I den här musstilen tar Skift bort element ur markeringen; Ctrl lägger till dem (Arkiv → Inställningar, eller musstilen i statusfältet).",
   "Marquee": "Markeringsram",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Rita en rektangel eller polygon som stannar på planen och väljer det som är i den",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Markeringsram: första hörnet [Polygon/Crossing/Clear]",
@@ -15157,6 +15168,11 @@ export const SV: Record<string, string> = {
   "The profile turned upside down": "Profilen vänd upp och ned",
   "Wrap at free ends": "Avslut vid fria ändar",
   "Shape at start": "Form i början",
+  "Cut angle at start": "Snittvinkel i början",
+  "Cut angle at end": "Snittvinkel i slutet",
+  "The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.": "Änden snedskuren i plan, i grader från vinkelrät (0 eller tom: vinkelrät). + för vänster sida (L) förbi änden, − höger sida (R); snittet går genom axelns ände och varje skikt slutar på det. Bara en fri ände: en ansluten ände skärs av sin anslutning. Dess grepp i plan drar det.",
+  "Drag to cut the end at an angle (bevel)": "Dra för att snedskära änden (fasning)",
+  "Square this end": "Gör denna ände vinkelrät",
   "Shape at end": "Form i slutet",
   "Opening closures": "Öppningsavslut",
   "Closure": "Avslut",
@@ -18643,4 +18659,8 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visas`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Markeringsram: ${m[1]} valda.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Kolumner (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Utelämnade (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Ett annat blad har numret ${m[1]}.`],
 ];

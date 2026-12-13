@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Tegningsliste",
+  "Issue date": "Udgivelsesdato",
+  "Last issue": "Seneste udgivelse",
+  "A heading for each discipline, its sheets under it": "En overskrift for hver fagdisciplin med dens tegninger under",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Fagenes rækkefølge: navne eller koder adskilt af kommaer (A, P, M, E, G); de øvrige følger efter",
+  "The columns the index shows": "Kolonnerne listen viser",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Tegningstyper listen udelader (værkstedstegninger, detaljer)",
+  "A sheet needs a number.": "Et ark skal have et nummer.",
+  "A sheet needs a title.": "Et ark skal have en titel.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Gitterspær fra linjer",
   "Replace frame lines": "Erstat rammens linjer",
@@ -154,6 +164,7 @@ export const DA: Record<string, string> = {
   "Erase what is in the marquee": "Slet det, der er i markeringsrammen",
   "Clear the marquee (the selection stays)": "Fjern markeringsrammen (markeringen bliver)",
   "Nothing in the marquee.": "Intet i markeringsrammen.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Shift fjerner elementer fra markeringen i denne musestil; Ctrl tilføjer dem (Filer → Præferencer eller musestilen i statuslinjen).",
   "Marquee": "Markeringsramme",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Tegn et rektangel eller en polygon, der bliver på planen og vælger det, der er i den",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Markeringsramme: første hjørne [Polygon/Crossing/Clear]",
@@ -8286,6 +8297,11 @@ export const DA: Record<string, string> = {
   'Finished floor above base': 'Færdigt gulv over basen',
   'Wrap at free ends': 'Ombuk ved frie ender',
   'Shape at start': 'Form ved start',
+  'Cut angle at start': 'Skærevinkel ved start',
+  'Cut angle at end': 'Skærevinkel ved slut',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'Enden skåret skråt i plan, i grader fra vinkelret (0 eller tom: vinkelret). + fører venstre side (L) forbi enden, − højre side (R); snittet går gennem aksens ende, og hvert lag ender på det. Kun en fri ende: en samlet ende skæres af sin samling. Dens greb i plan trækker det.',
+  'Drag to cut the end at an angle (bevel)': 'Træk for at skære enden skråt (affasning)',
+  'Square this end': 'Gør denne ende vinkelret',
   'Shape at end': 'Form ved slut',
   'Opening closures': 'Åbningsafslutninger',
   'Closure': 'Afslutning',
@@ -12464,4 +12480,8 @@ export const DA_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} vist`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Markeringsramme: ${m[1]} valgt.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Kolonner (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Udeladt (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Et andet ark har nummeret ${m[1]}.`],
 ];

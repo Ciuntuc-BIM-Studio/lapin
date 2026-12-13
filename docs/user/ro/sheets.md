@@ -41,6 +41,8 @@ Selectează planșa ca să-i completezi **cartușul** în panoul de proprietăț
 
 Cu numerotarea pornită, săgeata mică de lângă **+** de la **Planșe** arată tipurile cu numărul pe care l-ar lua fiecare: alege unul ca să faci o planșă de acel tip. Doar **+** face o planșă General (A-001), care trece în seria primei vederi când pui o vedere pe ea (un plan o face A-101). O planșă făcută dintr-o vedere (**Pune pe planșă… → Planșă nouă…**) ia îndată tipul vederii. Disciplina e a setului din navigator (sau a vederii). Un număr nu se dă niciodată de două ori, iar un număr tastat de tine în proprietățile planșei rămâne cum l-ai tastat. **Renumerotează planșele…** de pe aceeași pagină arată fiecare planșă cu numărul ei de acum și numărul pe care l-ar lua; bifează-le pe cele de schimbat (cele care diferă sunt bifate) și apasă **Renumerotează**: un singur pas de anulare, iar planșele, vederile și legăturile lor rămân aceleași. Doar gazda unei sesiuni comune poate renumerota. Schema se salvează în proiect; ca să începi fiecare proiect cu ea, păstreaz-o într-un șablon de proiect sau într-un fișier de standarde (**Exportă standardele…** în Standarde de desen, cu opțiunile lui). **Înapoi la cele ale lui Lapin** o scoate, iar planșele noi se numerotează ca înainte.
 
+**Lista de desene pe foaia de capăt.** Un extras **Borderou planșe** listează planșele cu numerele, titlurile, scările, reviziile și datele emiterii, pe discipline în ordinea pe care o alegi, și rămâne la zi când adaugi, renumerotezi sau redenumești planșe. Pune-l pe foaia de capăt ca orice extras: vezi [Borderoul planșelor](schedules.md#borderoul-planșelor).
+
 ## Ce arată o vedere
 
 O vedere de pe planșă arată exact ce alegi, fără s-o tragi pe ghicite:

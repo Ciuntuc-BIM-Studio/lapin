@@ -1,6 +1,16 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Κατάλογος σχεδίων",
+  "Issue date": "Ημερομηνία έκδοσης",
+  "Last issue": "Τελευταία έκδοση",
+  "A heading for each discipline, its sheets under it": "Μια επικεφαλίδα για κάθε ειδικότητα, με τα φύλλα της από κάτω",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Η σειρά των ειδικοτήτων: ονόματα ή κωδικοί, χωρισμένα με κόμματα (A, P, M, E, G)· οι υπόλοιπες ακολουθούν",
+  "The columns the index shows": "Οι στήλες που δείχνει ο κατάλογος",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Είδη σχεδίων που ο κατάλογος παραλείπει (κατασκευαστικά, λεπτομέρειες)",
+  "A sheet needs a number.": "Ένα φύλλο χρειάζεται αριθμό.",
+  "A sheet needs a title.": "Ένα φύλλο χρειάζεται τίτλο.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Ζευκτό από γραμμές",
   "Replace frame lines": "Αντικατάσταση γραμμών πλαισίου",
@@ -152,6 +162,7 @@ export const EL: Record<string, string> = {
   "Erase what is in the marquee": "Διαγραφή όσων είναι στο πλαίσιο επιλογής",
   "Clear the marquee (the selection stays)": "Καθαρισμός του πλαισίου επιλογής (η επιλογή μένει)",
   "Nothing in the marquee.": "Τίποτα στο πλαίσιο επιλογής.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Στο στυλ αυτό του ποντικιού το Shift αφαιρεί στοιχεία από την επιλογή· το Ctrl τα προσθέτει (Αρχείο → Προτιμήσεις ή το στυλ ποντικιού στη γραμμή κατάστασης).",
   "Marquee": "Πλαίσιο επιλογής",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Σχεδίαση ορθογωνίου ή πολυγώνου που μένει στην κάτοψη και επιλέγει ό,τι είναι μέσα του",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Πλαίσιο επιλογής: πρώτη γωνία [Polygon/Crossing/Clear]",
@@ -14368,6 +14379,11 @@ export const EL: Record<string, string> = {
   'Finished floor above base': 'Τελική επιφάνεια δαπέδου πάνω από τη βάση',
   'Wrap at free ends': 'Αναδίπλωση στα ελεύθερα άκρα',
   'Shape at start': 'Σχήμα στην αρχή',
+  'Cut angle at start': 'Γωνία κοπής στην αρχή',
+  'Cut angle at end': 'Γωνία κοπής στο τέλος',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'Το άκρο κομμένο υπό γωνία σε κάτοψη, σε μοίρες από την ορθή (0 ή κενό: ορθό). Το + φέρνει την αριστερή όψη (L) πέρα από το άκρο, το − τη δεξιά όψη (R)· η κοπή περνά από το άκρο του άξονα και κάθε στρώση τελειώνει πάνω της. Μόνο ελεύθερο άκρο: ένα συνδεδεμένο άκρο το κόβει η σύνδεσή του. Η λαβή του σε κάτοψη το σέρνει.',
+  'Drag to cut the end at an angle (bevel)': 'Σύρετε για να κόψετε το άκρο υπό γωνία (λοξότμηση)',
+  'Square this end': 'Κάντε αυτό το άκρο ορθό',
   'Shape at end': 'Σχήμα στο τέλος',
   'Opening closures': 'Κλεισίματα ανοιγμάτων',
   'Closure': 'Κλείσιμο',
@@ -18554,4 +18570,8 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} εμφανή`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Πλαίσιο επιλογής: ${m[1]} επιλεγμένα.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Στήλες (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Παραλείπονται (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Άλλο φύλλο έχει τον αριθμό ${m[1]}.`],
 ];

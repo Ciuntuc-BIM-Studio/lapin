@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Elenco tavole",
+  "Issue date": "Data di emissione",
+  "Last issue": "Ultima emissione",
+  "A heading for each discipline, its sheets under it": "Un'intestazione per disciplina, con le sue tavole sotto",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Ordine delle discipline: nomi o codici separati da virgole (A, P, M, E, G); le altre seguono",
+  "The columns the index shows": "Le colonne che l'elenco mostra",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Tipi di disegno che l'elenco esclude (disegni d'officina, dettagli)",
+  "A sheet needs a number.": "Una tavola deve avere un numero.",
+  "A sheet needs a title.": "Una tavola deve avere un titolo.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Capriata da linee",
   "Replace frame lines": "Sostituisci le linee del telaio",
@@ -154,6 +164,7 @@ export const IT: Record<string, string> = {
   "Erase what is in the marquee": "Cancella ciò che è nel rettangolo di selezione",
   "Clear the marquee (the selection stays)": "Togli il rettangolo di selezione (la selezione resta)",
   "Nothing in the marquee.": "Niente nel rettangolo di selezione.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "In questo stile del mouse Maiusc toglie elementi dalla selezione; Ctrl li aggiunge (File → Preferenze, o lo stile del mouse nella barra di stato).",
   "Marquee": "Rettangolo di selezione",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Disegna un rettangolo o un poligono che resta sulla pianta e seleziona ciò che contiene",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Rettangolo di selezione: primo angolo [Polygon/Crossing/Clear]",
@@ -8252,6 +8263,11 @@ export const IT: Record<string, string> = {
   'Finished floor above base': 'Pavimento finito sopra la base',
   'Wrap at free ends': 'Risvolto alle estremità libere',
   'Shape at start': 'Forma all\'inizio',
+  'Cut angle at start': 'Angolo di taglio all\'inizio',
+  'Cut angle at end': 'Angolo di taglio alla fine',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'L\'estremità tagliata obliqua in pianta, in gradi dalla squadra (0 o vuoto: a squadra). + porta la faccia sinistra (L) oltre l\'estremità, − la faccia destra (R); il taglio passa per l\'estremità dell\'asse e ogni strato vi termina. Solo un\'estremità libera: un\'estremità unita la taglia il suo giunto. La sua maniglia in pianta la trascina.',
+  'Drag to cut the end at an angle (bevel)': 'Trascina per tagliare l\'estremità obliqua (smusso)',
+  'Square this end': 'Rendi questa estremità a squadra',
   'Shape at end': 'Forma alla fine',
   'Opening closures': 'Chiusure delle aperture',
   'Closure': 'Chiusura',
@@ -12429,4 +12445,8 @@ export const IT_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visibili`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Rettangolo di selezione: ${m[1]} selezionati.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Colonne (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Esclusi (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Un'altra tavola ha il numero ${m[1]}.`],
 ];

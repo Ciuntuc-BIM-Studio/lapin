@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Planverzeichnis",
+  "Issue date": "Ausgabedatum",
+  "Last issue": "Letzte Ausgabe",
+  "A heading for each discipline, its sheets under it": "Eine Überschrift je Disziplin, ihre Pläne darunter",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Reihenfolge der Disziplinen: Namen oder Kürzel, durch Kommas getrennt (A, P, M, E, G); die übrigen folgen",
+  "The columns the index shows": "Die Spalten, die das Verzeichnis zeigt",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Zeichnungsarten, die das Verzeichnis auslässt (Werkstattzeichnungen, Details)",
+  "A sheet needs a number.": "Ein Plan braucht eine Nummer.",
+  "A sheet needs a title.": "Ein Plan braucht einen Titel.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Fachwerkbinder aus Linien",
   "Replace frame lines": "Linien des Stabwerks ersetzen",
@@ -154,6 +164,7 @@ export const DE: Record<string, string> = {
   "Erase what is in the marquee": "Löschen, was im Auswahlrechteck liegt",
   "Clear the marquee (the selection stays)": "Auswahlrechteck entfernen (die Auswahl bleibt)",
   "Nothing in the marquee.": "Nichts im Auswahlrechteck.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Umschalt entfernt in diesem Mausstil Elemente aus der Auswahl; Strg fügt sie hinzu (Datei → Einstellungen oder der Mausstil in der Statusleiste).",
   "Marquee": "Auswahlrechteck",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Ein Rechteck oder Polygon zeichnen, das im Plan bleibt und auswählt, was darin liegt",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Auswahlrechteck: erste Ecke [Polygon/Crossing/Clear]",
@@ -8249,6 +8260,11 @@ export const DE: Record<string, string> = {
   'Finished floor above base': 'Fertigfußboden über Basis',
   'Wrap at free ends': 'An freien Enden umschlagen',
   'Shape at start': 'Form am Anfang',
+  'Cut angle at start': 'Schnittwinkel am Anfang',
+  'Cut angle at end': 'Schnittwinkel am Ende',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'Das Ende im Grundriss schräg geschnitten, in Grad gegen rechtwinklig (0 oder leer: rechtwinklig). + führt die linke Seite (L) über das Ende hinaus, − die rechte Seite (R); der Schnitt geht durch das Achsende, und jede Schicht endet auf ihm. Nur an einem freien Ende: ein verbundenes Ende schneidet seine Verbindung. Sein Griff im Grundriss zieht ihn.',
+  'Drag to cut the end at an angle (bevel)': 'Ziehen, um das Ende schräg zu schneiden (Fase)',
+  'Square this end': 'Dieses Ende rechtwinklig machen',
   'Shape at end': 'Form am Ende',
   'Opening closures': 'Öffnungsabschlüsse',
   'Closure': 'Abschluss',
@@ -12427,4 +12443,8 @@ export const DE_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} sichtbar`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Auswahlrechteck: ${m[1]} ausgewählt.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Spalten (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Ausgelassen (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Ein anderer Plan hat die Nummer ${m[1]}.`],
 ];

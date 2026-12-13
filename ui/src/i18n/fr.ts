@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Liste des planches",
+  "Issue date": "Date d'émission",
+  "Last issue": "Dernière émission",
+  "A heading for each discipline, its sheets under it": "Un titre par discipline, ses planches dessous",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Ordre des disciplines : leurs noms ou codes, séparés par des virgules (A, P, M, E, G) ; les autres suivent",
+  "The columns the index shows": "Les colonnes que montre la liste",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Types de dessin que la liste omet (plans d'atelier, détails)",
+  "A sheet needs a number.": "Une planche doit avoir un numéro.",
+  "A sheet needs a title.": "Une planche doit avoir un titre.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Ferme depuis des lignes",
   "Replace frame lines": "Remplacer les lignes du treillis",
@@ -154,6 +164,7 @@ export const FR: Record<string, string> = {
   "Erase what is in the marquee": "Effacer ce qui est dans le rectangle de sélection",
   "Clear the marquee (the selection stays)": "Effacer le rectangle de sélection (la sélection reste)",
   "Nothing in the marquee.": "Rien dans le rectangle de sélection.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Dans ce style de souris, Maj retire des éléments de la sélection ; Ctrl les ajoute (Fichier → Préférences, ou le style de souris dans la barre d'état).",
   "Marquee": "Rectangle de sélection",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Dessiner un rectangle ou un polygone qui reste sur le plan et sélectionne ce qu’il contient",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Rectangle de sélection : premier coin [Polygon/Crossing/Clear]",
@@ -8253,6 +8264,11 @@ export const FR: Record<string, string> = {
   'Finished floor above base': 'Sol fini au-dessus de la base',
   'Wrap at free ends': 'Retourner aux extrémités libres',
   'Shape at start': 'Forme au début',
+  'Cut angle at start': 'Angle de coupe au début',
+  'Cut angle at end': 'Angle de coupe à la fin',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'L\'extrémité coupée en biais en plan, en degrés par rapport à l\'équerre (0 ou vide : d\'équerre). + porte la face gauche (L) au-delà de l\'extrémité, − la face droite (R) ; la coupe passe par l\'extrémité de l\'axe et chaque couche s\'y arrête. Extrémité libre seulement : une extrémité jointe est coupée par sa jonction. Sa poignée en plan la fait glisser.',
+  'Drag to cut the end at an angle (bevel)': 'Faire glisser pour couper l\'extrémité en biais (biseau)',
+  'Square this end': 'Mettre cette extrémité d\'équerre',
   'Shape at end': 'Forme à la fin',
   'Opening closures': 'Finitions des baies',
   'Closure': 'Finition',
@@ -12431,4 +12447,8 @@ export const FR_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} affichés`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Rectangle de sélection : ${m[1]} sélectionnés.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Colonnes (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Omis (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Une autre planche porte le numéro ${m[1]}.`],
 ];
