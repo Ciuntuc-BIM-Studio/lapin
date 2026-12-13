@@ -187,6 +187,37 @@ public static class ConcreteDesign
     /// <summary>EN 1992-1-1 5.8.8.2(3) / 5.39's exponent a for a rectangle by NEd/NRd (0.1 → 1.0, 0.7 → 1.5, 1.0 → 2.0).</summary>
     public static double BiaxialA(double ratio) => Interp([(0.1, 1.0), (0.7, 1.5), (1.0, 2.0)], ratio);
 
+    /// <summary>The basic control perimeter u1 = u0 + 4πd, 2d from the column's face (6.4.2(1), Figure 6.13); u0 = 2(b + h) for a rectangle.</summary>
+    public static double ControlPerimeter1(double b, double h, double d) => 2 * (b + h) + 4 * Math.PI * d;
+
+    /// <summary>
+    /// k of 6.4.3's general expression for β, by the column's sides c1/c2, c1 being the side parallel to the eccentricity
+    /// (Table 6.1): 0.45, 0.60, 0.70 and 0.80 at 0.5, 1, 2 and 3, linear between and held below 0.5 and above 3.
+    /// </summary>
+    public static double MomentK(double c1, double c2) => Interp([(0.5, 0.45), (1.0, 0.60), (2.0, 0.70), (3.0, 0.80)], c1 / c2);
+
+    /// <summary>
+    /// The plastic section modulus W1 of a rectangular interior column, about the axis of the eccentricity (6.4.3):
+    /// W1 = c1²/2 + c1 c2 + 4 c2 d + 16 d² + 2π d c1, c1 the side parallel to it and c2 the other.
+    /// </summary>
+    public static double W1Rectangle(double c1, double c2, double d) =>
+        c1 * c1 / 2 + c1 * c2 + 4 * c2 * d + 16 * d * d + 2 * Math.PI * d * c1;
+
+    /// <summary>
+    /// β of 6.4.3's general expression where the simplified values of Figure 6.21N may not be used: 
+    /// β = 1 + k (MEd/VEd)(u1/W1), MEd the unbalanced moment the slab hands the column about the axis of the eccentricity.
+    /// Never below 1: a column whose moment is nought takes the whole reaction evenly round its perimeter.
+    /// </summary>
+    public static double BetaGeneral(double k, double MEd, double VEd, double u1, double W1) =>
+        VEd > 1e-9 && W1 > 1e-9 ? Math.Max(1, 1 + k * MEd / VEd * u1 / W1) : 1;
+
+    /// <summary>
+    /// β of 6.4.3's general expression at an interior round column (eq. 6.42): β = 1 + 0.6π e/(D + 4d), e = MEd/VEd, MEd the
+    /// unbalanced moment (its resultant in plan: a circle has no side to tell the axes apart). Never below 1.
+    /// </summary>
+    public static double BetaCircle(double MEd, double VEd, double D, double d) =>
+        VEd > 1e-9 && D + 4 * d > 1e-9 ? Math.Max(1, 1 + 0.6 * Math.PI * (MEd / VEd) / (D + 4 * d)) : 1;
+
     /// <summary>
     /// Punching shear at an interior column whose loaded area is a rectangle b × h (6.4): its perimeter u0 = 2(b + h), then the
     /// basic control perimeter and the rest as <see cref="Punching(double, double, double, double, double, double, double, ConcreteValues)"/>.
