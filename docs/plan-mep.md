@@ -41,12 +41,70 @@ A node's role has a default representation (the box with ports). Later, an eleme
 3. **Engineering** (from the old branch, as services on the core): open terminals, tight bends, the drainage fall check, water demand and bore, duct velocity, the schedules; the radiator proposals and route suggestions last, as assistants on the schematic.
 4. **Libraries**: mapping nodes to linked elements.
 
+## Roadmap by discipline (13.12.2026, decision 3253)
+
+Asked on the forum, topic 451 (post 2, an electrical designer working to IEC 60617), and accepted by the user on 13.12.2026: MEP is deepened one discipline at a time, in this order: **electrical → plumbing → ventilation and heating → fire**. Each discipline gets its modelling workflow first, then its calculations, in the open `mep` module (decision 3254: calculations are open now, see *Where the module lives*). Norm values and factors are always the user's own, editable per project; what Lapin ships is a default marked indicative. Results are worked out on every ask, never stored.
+
+**Electrical** (first):
+
+- **E1 Frames and conduits first**. Plans show the frames (flush boxes, back boxes, mounting frames) and the conduits between them; the equipment in each frame (sockets, switches, modules) is nested in it and shown in an equipment plan and a list per frame. Placing typed devices on their own keeps working. Details below, *Electrical: frames first*.
+- **E2 Circuits and loads**. Connected and demand loads per circuit and per board, currents, voltage drop along the runs, a check against the user's limit; a query, Properties, a schedule and IFC property sets. Details below, *Electrical: the calculation*.
+- **E3 Protection and cables**: each circuit's protective device (rating, curve, RCD), Ib ≤ In ≤ Iz with the cable's current-carrying capacity by installation method and grouping from the user's own table (the IEC 60364-5-52 method; no protected table values shipped), the boards' module count on their rails.
+- **E4 The single-line diagram**: drawn from the network (board, circuits, protective devices, cables, loads) on a sheet, live; the board's schedule.
+- **E5 Other low-voltage services on the same frames**: data, telephone, TV, intercom, security; frames shared between services, a frame's modules by service.
+
+**Plumbing** (second; stages written, not built):
+
+- **P1 Fixtures and their data**: sanitary fixtures from architecture's furniture (a basin, a WC) recognised as MEP endpoints, each with its loading units for water and discharge units for drainage (the user's values, after EN 806-3 and EN 12056-2 in spirit); manifolds and risers per apartment.
+- **P2 Water supply**: the design flow from the loading units (the user's curve), pipe sizes by velocity, the pressure loss along the critical path (friction plus fittings), the check against the pressure available; hot water circulation.
+- **P3 Drainage**: the waste flow from the discharge units and the frequency factor, pipe capacity by size and slope, the fall check, stack and vent sizes.
+- **P4 Lists and drawings**: the risers' isometric, insulation lengths, a bill of materials by material and size.
+
+**Ventilation and heating** (third; stages written, not built):
+
+- **V1 Air flows by room**: from the room's use, area, people or air changes (the user's table), terminals' flows, the supply and extract balance per room and per apartment.
+- **V2 Ducts**: sizing by velocity or equal friction, the pressure drop along the critical path, the fan's duty.
+- **H1 Heat loss by room**: transmission through the assemblies (the U-values of `docs/plan-assembly-data.md`) and ventilation, at the user's design temperatures (EN 12831 in spirit); radiators or underfloor loops sized to it.
+- **H2 Heating pipes**: flows from the loads and ΔT, pipe sizes, the pressure drop to the farthest emitter, the valves' presettings.
+
+**Fire** (fourth; stages written, not built):
+
+- **F1 Detection**: the detectors' coverage per room and the loop's length and device count against the panel's limits (the user's values).
+- **F2 Hydrants**: the flow and pressure at the most remote hydrants, the reserve's volume.
+- **F3 Sprinklers**: the hazard class, the design area and density (later, a specialist's).
+
+## Electrical: frames first (E1, decisions 3255–3257)
+
+An electrician's drawing for the builder shows what goes into the walls: the frames and the conduits between them. What sits in each frame (a socket, a two-way switch, an emergency light) is a second drawing or a list. Lapin keeps both in one model (`Electrical/Frames.cs`):
+
+- **A mounting box** is a node of role `frame` (IfcJunctionBox POWER): a box with a number of **modules** (`modules`: its own, else its type's, else 3, an Italian 503 box), on a wall face as any hosted device (decision 1500), sunk into the wall (its front on the face, `faceOffset` −depth, a recess 5 mm deeper than it, decision 1503) unless placed with `recess: false`. Its two ports, `top` and `bottom`, take any number of conduits each (`RolePort.Many`), in or out. A box dropped on a run splits it (an inline role). Lapin's kinds: a round box (1 device) and flush boxes of 3, 4 and 7 modules (indicative sizes), as device types.
+- **Conduits** are the electrical runs drawn between boxes, Port to port (decision 2940) for a level conduit in the wall.
+- **Equipment in a box**: `mep.fitDevice {frameId, role | typeId | kind | deviceId}` puts a device into a box; the box aggregates it (`IfcRelAggregates`, the box the whole, as IFC decomposes a distribution element into its devices); it is in the box's system and storey and takes the box's place, written from the box after every command that changes the box or the device (`FrameFollowers`, an `ICommandFollowUp` after the hosted devices'), in a slot along the box by its order and the modules it takes (its own, else its type's, else one per gang), its front 5 mm proud of the box's. A box given more than it holds is flagged (the list, Properties). A device already placed (`deviceId`) lets go of its host and its runs move onto the box. `mep.takeOutDevice` frees a device where it stands. Deleting a box deletes its devices (`IDeletionFollowers`). A device in a box has no run of its own: Open ports does not list its ports, the calculation counts its load through the box. IFC: the devices are written as the box's parts and are not contained in the storey themselves; GlobalIds stay as the elements stay.
+- **The two drawings**: a plan's `mepEquipment` (`mep.setEquipmentView`): `frames` (the default) draws the boxes and conduits, the devices in boxes left out (`MepPlanInView`); `equipment` draws each box's devices in a row in front of it, 0.3 m apart as at 1:50, sized on paper. MEP → Devices → Layout → Equipment plan makes a plan of the storey set to equipment; Frames or equipment switches the plan in front. The schedule **Frames and their equipment** (`mep-frames`) lists each box with its storey, room, height and modules used of its modules, and each device in it with its role, type, modules and load; the query `mep.frame {id}` gives the same for one box.
+- **Typed devices first** (decision 1507) work as before: a device placed on its own is drawn on every plan and may be fitted later.
+- **Not done**: a box's devices edited in 3D or on the equipment plan by dragging (their order is the order they were fitted in), several services in one box (E5), a box's own symbol per module count, an IFC import of Lapin's own file giving the devices back into their boxes (they come back as devices on their own).
+
+## Electrical: the calculation (E2, decisions 3258–3260)
+
+Worked out on every ask from the network (`Electrical/ElectricalCalc.cs`), never stored; the shipped values are indicative and every one of them is the user's to change per system (`mep.setElectricalSettings`, MEP → Electrical calculation…; `ElectricalSettings`, kept on the system as `electrical`).
+
+- **A board** is a node of role `panel` (or a custom node of that role). **A circuit** is each run on a board's port (the circuit's *home run*) with everything reached from it through runs, tees, boxes and switches up to another board; a run that reaches another board and comes into this one (on an incoming port, or by its end) is its feeder, not a circuit (counted once, under the board it leaves); a sub-board fed by a circuit counts as one load, its own demand.
+- **Circuit data**, on the home run (`mep.setCircuit`; each over the system's values): its name (`circuit`, else the run's name), its use (`lighting`, `power`, `other`; by default lighting when every load on it is a light, else power), phases (1 or 3), cos φ, the demand factor, the cross-section (mm²) and conductor (copper, aluminium), the drop limit (%). A run of the circuit may have its own `section` and `conductor`. A board's own `diversity` and `phases` (`mep.setBoard`).
+- **Loads**: a device's connected load is its duty, else its type's power, else its role's duty in watts; a box's is its devices'. A circuit's demand is its connected load × its demand factor (indicative: lighting 1, power 0.5, other 1). A board's demand is the sum of its circuits' demands × its diversity factor (its own, else by its number of circuits from the system's table: indicative, after IEC 61439's rated diversity factors: 1: 1, 2–3: 0.9, 4–5: 0.8, 6–9: 0.7, 10 and more: 0.6).
+- **Current**: single phase I = P / (U₀ cos φ), three phase I = P / (√3 U cos φ); U₀ = 230 V, U = 400 V, cos φ 0.9 by default.
+- **Voltage drop** (IEC 60364-5-52, Annex G): u = b (ρ₁ L / S cos φ + λ L sin φ) I, b = 2 single phase and 1 three phase, ρ₁ = 0.0225 Ω mm²/m for copper and 0.036 for aluminium, λ = 0.08 mΩ/m; Δu % = 100 u / U₀. Each piece of a run, from where it is entered to each thing hanging on it (its far end, a branch's tee), carries the demand current of what lies beyond that piece; a run's plan stations are scaled to its length as built (`MepRunSchedule.Length`, its jogs included). The circuit's drop is the largest at any of its loads, which is named.
+- **The check**: the circuit's drop against its limit (3 % lighting, 5 % other uses by default, after Annex G's table for an installation supplied from the public low-voltage network); a circuit over it is flagged.
+- **Where it shows**: `mep.electrical {systemId?}` (boards, circuits, runs, loads, and the loads no board reaches), `mep.electricalOf {id}` (Properties: a board, a circuit's home run with its data, any run, a box or a device), `mep.electricalSettings {systemId}` (values, Lapin's, the keys left indicative); the schedule **Electrical circuits** (`mep-circuits`, each board's totals after its circuits); IFC property sets of Lapin's own (`Lapin_ElectricalBoard`, `Lapin_ElectricalCircuit` on the home run, `Lapin_ElectricalRun`, `Lapin_ElectricalFrame`) through `IIfcElementSets`, and each circuit an `IfcDistributionCircuit` (ELECTRICAL or LIGHTING) of its runs and loads, its GlobalId from its home run.
+- **Tests** `MepElectricalTests` (9, the numbers worked by hand in their comments).
+- **Not done** (E3 onward): protective devices and Ib ≤ In ≤ Iz, the cables' capacity by installation method, the short-circuit and loop impedance checks, the single-line diagram, loads by phase on a three-phase board (balance), a circuit's drop along a run with many taps beyond the simple pieces, sockets' demand factors by their number.
+
 ## Where the module lives
 
 Split on 28.10.2026 (decision 160), so the public edition shows the workflow and the premium one keeps the engineering:
 
 - **`mep`, open (this repository, `engine/src/Modules/Mep/Lapin.Mep`, `ui/src/modules/mep`, in `products/lapin.json`)**: the network core — systems with their defaults, roles and nodes with ports, runs single or paired, connections that hold, tees, rises and drops, the schematic volumes and plan symbols, the IFC network, the equipment and run lists, the layout workflow (a system placed whole from its template, endpoints that join by a run of their own, the edit mode, handles) and the materials by name. Tests: `Lapin.Engine.Tests/Mep*.cs`.
 - **`mep-pro`, premium (`Ciuntuc-BIM-Studio/lapin-mep` beside this one, `engine/src/Modules/Mep/Lapin.MepPro`, `ui/src/modules/mep-pro`, `requires: mep`)**: the engineering — sizing and checks, Apply sizing, the sized run list, the assistants (radiators under windows, routes round the walls, profile, isometric), the laying rules by material (`Materials`), the resolve at Done. Its commands are `mep-pro.…`; `products/lapin-mep.json` names it with `"external": { "mep-pro": "../lapin-mep" }`.
+- **Calculations in the open module (13.12.2026, decision 3254, changing decision 160)**: the user decided that the calculations go into the open `mep` module too, not only the data they read: first the electrical one (E2 below), then each discipline's in the roadmap's order. They are written in the open module from their specifications, not taken from `mep-pro`. What `mep-pro` already estimates (the network read as a tree, W → A at 230 V and a cable section by current, water and drainage flows and sizes, duct velocity, the checks) overlaps the open calculation as each discipline's stage is built; what becomes of `mep-pro`'s engineering is the user's to decide (its assistants, laying rules and the resolve at Done stay where they are).
 - **How the two meet**: the open module leaves hooks the premium one fills when it registers — in the engine `MepHooks.Laying` (`ILayingRules`: a run laid by its material's rules as it is drawn or moved, the elbow between misaligned ends, the bend radius) and `MepHooks.Router` (`IRouter`: a new endpoint's run routed round the walls; without it, an L); in the interface `mepHooks` (`ui/src/modules/mep/hooks.ts`: the Run tool's `constrain`, the rule named in Systems…, a run's Profile button, what Done does). The premium tab is the same `mep` tab: its groups (Engineering, Assist) are added to it. Nothing in the open module depends on the premium one.
 
 ## Open questions (answered by default)

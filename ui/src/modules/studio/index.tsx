@@ -12,7 +12,7 @@ import { pulldownTool } from '../../shell/pulldown';
 import { confirmAction } from '../../shell/prompts';
 import {
   Boxes, PackagePlus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
-  ClipboardList, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
+  ClipboardList, MousePointer2, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
 } from 'lucide-react';
 import type { Grip, LapinModule, PlaceEntry, RefLine, ToolDef, ToolInput } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
@@ -35,7 +35,9 @@ import { PartFlex3D, PartParamsPanel, PublishedParamsSection } from './PartParam
 import { PartsEditorBar } from './PartsEditorBar';
 import { addStep, editedPlacedPart, stepRequest } from './partStepCalls';
 import { panelTools } from './panelTools';
-import { pushPullFeature } from './partsEditorModel';
+import { faceDrag, faceOrRegion, regionDrag } from './directTools';
+import { SubPick3D } from './SubPick3D';
+import { setFilter } from '../../viewport/subPick';
 import { registerPartsCatalog } from './parts/PartsCatalog';
 import { PartSketch3D } from './PartSketchEdit';
 import { ConstraintOverlay } from './ConstraintOverlay';
@@ -384,13 +386,6 @@ async function flatFace(p: { id: string; point: number[]; normal: number[] }): P
   return { normal: v3(face.normal), outline: face.outline.map(v3) };
 }
 
-const PUSHED: Record<string, string> = {
-  depth: 'The extrusion is deeper or shallower: its depth changed.',
-  sketch: 'The side moved: the sketch\'s edge under it went with it.',
-  step: 'Done as a step of the solid: it is in its Studio steps, and redone when the sketch changes.',
-  solid: 'A solid stands on the face, in its material: edit its distance in its properties.',
-  cut: 'The face is pushed in: a cut the element is less, kept live.',
-};
 
 /**
  * Push/pull: the face picked is taken by the mouse along its normal, shown as it will come out (green where
@@ -398,26 +393,40 @@ const PUSHED: Record<string, string> = {
  */
 const pushPull: ToolDef = {
   id: 'studio.pushPull', label: 'Push/Pull', icon: ArrowUpDown, shortcut: 'PU',
-  gesture: faceGesture(),
+  // The click's ray too: where no body's face is under it, a closed region of the outlines drawn on the level (decision 3221).
+  gesture: { kind: 'face', types: ['*'], query: 'studio.faceAt', ray: true },
   complete: async (input) => {
-    const p = picked(input);
-    if (!p) return;
-    const face = await flatFace(p);
-    if (!face) return;
-    beginAxisDrag({
-      title: 'Push/Pull', at: middleOf(face.outline), axes: [{ dir: face.normal }], preview: { kind: 'prism', outline: face.outline },
-      hint: 'Out adds, in takes away',
-      commit: async (d) => {
-        // In the Parts editor the push is a step of the part, in every object of it.
-        if (editedPlacedPart() === p.id) {
-          if (Math.abs(d) < 1e-6) return;
-          if (await addStep({ feature: pushPullFeature(p, face.outline[0], d) })) notify('Done as a step of the part: every object of it has it.');
-          return;
-        }
-        const r = await execute('studio.pushPull', { ...p, distance: d }) as { how?: string } | null;
-        if (r) notify(PUSHED[r.how ?? ''] ?? 'Pushed or pulled.');
-      },
-    });
+    const target = await faceOrRegion(input);
+    if (!target) return;
+    if (target.kind === 'region') await regionDrag('pushPull', target.region);
+    else await faceDrag('pushPull', target.pick, target.face);
+  },
+};
+
+/**
+ * DME, Direct Modeling Extrude (BricsCAD's; in-app idea #297, decision 3220): the face picked (or the region of it round
+ * the pick, or a closed region of the outlines drawn on the level) taken by the mouse along its normal into a new solid
+ * of its own, the element it came from left unchanged; the chip chooses the phase it is created in (an extension New
+ * beside an Existing slab), kept for the next one.
+ */
+const dme: ToolDef = {
+  id: 'studio.dme', label: 'Extrude new solid (DME)', icon: CopyPlus, shortcut: 'DME',
+  gesture: { kind: 'face', types: ['*'], query: 'studio.faceAt', ray: true },
+  complete: async (input) => {
+    const target = await faceOrRegion(input);
+    if (!target) return;
+    if (target.kind === 'region') await regionDrag('dme', target.region);
+    else await faceDrag('dme', target.pick, target.face);
+  },
+};
+
+/** The 3D view's selection filter (decision 3222): its bar opened over the view, to pick faces, edges and boundaries. */
+const selectFilter: ToolDef = {
+  id: 'studio.selectFilter', label: 'Select faces and edges', icon: MousePointer2,
+  run: () => {
+    useUi.setState({ view: '3d', tool: null });
+    setFilter({ open: true });
+    notify('Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.');
   },
 };
 
@@ -917,8 +926,8 @@ const studio: LapinModule = {
       { label: 'BIM', tools: [bimifyTool], small: [classLayersTool] },
       {
         label: 'Modify',
-        tools: [pushPull, pulldownTool('studio.more.round', 'Fillet', roundTool('fillet').icon, [roundTool('fillet'), roundTool('chamfer')]), shell],
-        small: [upTo, pulldownTool('studio.more.splitSlice', splitTool('split').label, splitTool('split').icon, [splitTool('split'), splitTool('slice')]), makeSolid,
+        tools: [pushPull, dme, pulldownTool('studio.more.round', 'Fillet', roundTool('fillet').icon, [roundTool('fillet'), roundTool('chamfer')]), shell],
+        small: [upTo, selectFilter, pulldownTool('studio.more.splitSlice', splitTool('split').label, splitTool('split').icon, [splitTool('split'), splitTool('slice')]), makeSolid,
           pulldownTool('studio.more.arrays', 'Arrays', Grid3x3, [array, polarArray]),
           pulldownTool('studio.more.transform', 'Move, rotate, mirror', Move3d, [move3d, rotate3d, mirror3d])],
       },
@@ -957,7 +966,7 @@ const studio: LapinModule = {
   overlays: [SketchChip, SketchBar2D],
   planOverlays: [ConstraintOverlay],
   drawingOverlays: [ConstraintOverlay],
-  overlays3d: [PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D],
+  overlays3d: [SubPick3D, PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D],
   // Create similar: a placed part's Part tool with its part, values, turn and hand; a primitive's tool of its shape.
   placeSources: [{ id: 'parts', label: 'Parts', order: 40, useEntries: usePartEntries, manage: { label: 'Parts…', run: () => useUi.setState({ dialog: 'parts' }) } }],
   similarFor: (n) => {

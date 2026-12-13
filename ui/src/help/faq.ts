@@ -611,6 +611,16 @@ export const FAQ: Entry[] = [
     source: 'faq',
   },
   {
+    id: 'direct-new-solid',
+    q: ['How do I make a new solid from a face without changing the original?', 'Is there DME (Direct Modeling Extrude) like in BricsCAD?', 'How do I extend an existing slab as a separate new element?'],
+    qRo: ['Cum fac un solid nou dintr-o față fără să schimb originalul?', 'Există DME (Direct Modeling Extrude) ca în BricsCAD?', 'Cum prelungesc o placă existentă ca element nou separat?'],
+    keywords: ['dme', 'extrude', 'new', 'solid', 'ctrl', 'bricscad', 'independent', 'separate', 'existing', 'phase', 'extension', 'extrudeaza', 'nou', 'separat', 'existent', 'faza', 'prelungire'],
+    a: 'In 3D, on the Studio tab: hold Ctrl (⌘ on a Mac) while you click or press Enter to apply Push/Pull, or switch on New solid in its bar: the face becomes a new solid of its own, drawn blue while you drag, and the original stays as it is. Extrude new solid (DME, in Modify) does the same as a command of its own and lets you choose the phase the new solid is created in, such as New construction beside an Existing slab. Its distance, class and phase are then in its properties.',
+    aRo: 'În 3D, în fila Studio: ține apăsat Ctrl (⌘ pe Mac) când dai clic sau apeși Enter ca să aplici Împinge/Trage, sau pornește Solid nou în bara lui: fața devine un solid nou de sine stătător, desenat cu albastru cât tragi, iar originalul rămâne cum e. Extrudează solid nou (DME, în Modifică) face același lucru ca o comandă separată și te lasă să alegi faza în care e creat solidul nou, de pildă Construcție nouă lângă o placă Existentă. Distanța, clasa și faza lui sunt apoi în proprietăți.',
+    action: { label: 'Extrude new solid (DME)', labelRo: 'Extrudează solid nou (DME)', run: { kind: 'tool', id: 'studio.dme' } },
+    source: 'report #297',
+  },
+  {
     id: 'panel-sides',
     q: ['How do I move the interface to the other side?', 'Can I put the project browser on the right and the properties on the left?', 'Can the browser and the properties be one under the other?'],
     qRo: ['Cum mut interfața pe cealaltă parte?', 'Pot pune browserul de proiect în dreapta și proprietățile în stânga?', 'Pot avea browserul și proprietățile unul sub altul?'],

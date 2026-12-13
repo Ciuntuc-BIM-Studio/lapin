@@ -15,6 +15,8 @@ public sealed partial class StudioModule
             Pick(q, a) is var (_, solids, p, n) && BrepPick.Face(solids, p, n) is { } f ? FaceJson(q.Model, f, p) : null);
 
         r.Command("pushPull", "Push/pull", PushPull);
+        r.Command("extrudeNew", "Extrude a new solid", ExtrudeNew);
+        r.Query("regionAt", (q, a) => RegionAt(q.Model, a));
         r.Command("setPush", "Push/pull distance", SetPush);
         r.Command("addFeature", "Add a step", AddFeature);
         r.Command("updateFeature", "Change a step", UpdateFeature);
@@ -189,6 +191,8 @@ public sealed partial class StudioModule
         if (Math.Abs(d) < 1e-6) throw new CommandException("That would leave nothing: remove it instead.");
         var attrs = e.CloneAttrs();
         attrs["depth"] = d;
+        // A solid of its own (Ctrl + Push/Pull, DME; decision 3220) goes either way and stays a solid: it cuts nothing.
+        if (Standalone(e)) { attrs.Remove("void"); ctx.Replace(e.With(attrs: attrs)); return; }
         var host = e.Str("host");
         var cutting = ctx.Model.Relations.Where(x => x.Class == IfcClass.RelInterferesElements && x.Related.Contains(e.Id)).ToList();
         if (d < 0)

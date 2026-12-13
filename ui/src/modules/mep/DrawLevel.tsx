@@ -137,7 +137,7 @@ export const levelInfo = (src: LevelSource) => function LevelInfo() {
 
 /** The Run tool's bar: the plane (or elevation) new runs start at, the keys that change it while drawing, and square legs. */
 export function RunLevelOptions() {
-  const { plane, elevation, square } = useMep();
+  const { plane, elevation, square, direct } = useMep();
   return (
     <span className="row" data-mep-run-options>
       <span className="muted small">Plane</span>
@@ -148,6 +148,9 @@ export function RunLevelOptions() {
       {elevation != null && <LengthField metres={elevation} onCommit={(v) => { if (v != null) setMep({ elevation: v }); }} />}
       <label className="row" title="Legs at right angles to the plan's axes, unless the material's laying rules say otherwise; off: at any angle">
         <input type="checkbox" checked={square} onChange={(e) => setMep({ square: e.target.checked })} /><span>Ortho</span>
+      </label>
+      <label className="row" title="Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends">
+        <input type="checkbox" checked={direct} data-testid="mep-run-direct" onChange={(e) => setMep({ direct: e.target.checked })} /><span>Port to port</span>
       </label>
       <span className="muted small">While drawing: F floor, C ceiling, W wall, E a typed elevation</span>
     </span>

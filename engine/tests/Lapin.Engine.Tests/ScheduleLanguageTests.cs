@@ -26,6 +26,8 @@ public class ScheduleLanguageTests
         var d1 = Type(f, JoinerySpec.DefaultDoor("D") with { Mark = "D1" });
         Place(f, wall, w1, 2); Place(f, wall, w1, 5); Place(f, wall, w1, 8); Place(f, wall, d1, 10.5, door: true);
         var id = (string)f.Run("architecture.createSchedule", new JsonObject { ["kind"] = "all" })!["id"]!;
+        // These tests read what the schedule says, each text whole; how a long one wraps is ScheduleWrapTests'.
+        f.Run("architecture.updateSchedule", new JsonObject { ["id"] = id, ["wrap"] = false });
         return (f, id);
     }
 

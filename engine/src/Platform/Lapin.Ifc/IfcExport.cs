@@ -1028,14 +1028,15 @@ public static partial class IfcExport
         /// </summary>
         void CurtainWallParts()
         {
-            foreach (var cw in m.OfClass("IfcCurtainWall").Concat(m.OfClass(IfcClass.BuildingElementProxy).Where(e => e.Str("operation") == "part" && e.Attrs["memberIds"] is JsonObject)))
+            // A mounting box's devices (decision 3255) are its parts as well, as IFC decomposes a distribution element into its devices.
+            foreach (var cw in m.OfClass("IfcCurtainWall").Concat(m.OfClass("IfcJunctionBox")).Concat(m.OfClass(IfcClass.BuildingElementProxy).Where(e => e.Str("operation") == "part" && e.Attrs["memberIds"] is JsonObject)))
             {
                 var parts = m.RelatedOf(cw.Id, IfcClass.RelAggregates).Select(p => written.GetValueOrDefault(p.Id)).OfType<string>().ToList();
                 if (parts.Count == 0) continue;
                 if (!written.TryGetValue(cw.Id, out var whole))
                 {
                     // A part of members only has no body of its own: an IfcElementAssembly over them, as a Studio box's.
-                    if (cw.Class == "IfcCurtainWall" || !InPhase(cw)) continue;
+                    if (cw.Class is "IfcCurtainWall" or "IfcJunctionBox" || !InPhase(cw)) continue;
                     var storey = Spatial.StoreyOf(m, cw.Id);
                     var (spatial, relTo) = storey != null && storeyRef.TryGetValue(storey.Id, out var sr) ? (sr, storeyPlace[storey.Id]) : (siteRef, sitePlace);
                     var kind = new Kind("IfcElementAssembly", "USERDEFINED", m.RelatingOf(cw.Id, IfcClass.RelDefinesByType)?.Name ?? cw.Name);

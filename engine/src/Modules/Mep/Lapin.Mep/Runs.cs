@@ -33,6 +33,9 @@ public static partial class Runs
 
     /// <summary>The run's points as drawn; one whose coordinates are not numbers is left out (as every module reads stored points).</summary>
     public static List<Vec2> Points(Entity e) => Args.StoredPoints(e.Attrs["points"]);
+
+    /// <summary>A run straight from port to port (forum topic 451): its ends on their ports, its height going evenly from one to the other.</summary>
+    public static bool IsDirect(Entity run) => run.Attrs["direct"] is JsonValue v && v.TryGetValue<bool>(out var d) && d;
     public static JsonArray J(IEnumerable<Vec2> pts) => new(pts.Select(p => (JsonNode)new JsonArray(p.X, p.Y)).ToArray());
 
     public static Entity? SystemOf(IModelView m, Entity run) => m.Get(run.Str("systemId") ?? "") is { Class: Systems.Class } s ? s : null;
@@ -270,6 +273,7 @@ public static partial class Runs
         visiting.Add(run.Id);
         var pts = Points(run);
         var levels = PointLevelsOf(run);
+        var direct = IsDirect(run);
         var src = Enumerable.Range(0, pts.Count).Select(i => (int?)i).ToList();
         Vec3? startAt = null, endAt = null;
         if (pts.Count < 2) return (pts, src, levels, null, null);
@@ -292,6 +296,8 @@ public static partial class Runs
                 at = new Vec3(p2.X, p2.Y, line.Count > 0 ? ZAt(line, p2) : zRun);
             }
             if (at is not { } a) continue;
+            // Straight from port to port (forum topic 451): the end goes onto its port as it is, no leg kept square.
+            if (direct) { pts[i] = a.Xy; if (i == 0) startAt = a; else endAt = a; continue; }
             var next = i == 0 ? 1 : pts.Count - 2;
             var after = i == 0 ? 2 : pts.Count - 3;
             if (next != i)
@@ -306,7 +312,7 @@ public static partial class Runs
             if (i == 0) startAt = a; else endAt = a;
         }
         // A rigid material between two ends that no longer line up on its directions: an elbow between them (the rules come with mep-pro).
-        if (pts.Count == 2 && MepHooks.Laying is { } laying && laying.Breaks(s.Service, s.Material, pts))
+        if (!direct && pts.Count == 2 && MepHooks.Laying is { } laying && laying.Breaks(s.Service, s.Material, pts))
         {
             var d = pts[1] - pts[0];
             pts.Insert(1, Math.Abs(d.X) >= Math.Abs(d.Y) ? new Vec2(pts[1].X, pts[0].Y) : new Vec2(pts[0].X, pts[1].Y));
@@ -341,6 +347,18 @@ public static partial class Runs
         if (Points(run).Count < 2) return [];
         var (pts, src, levels, startAt, endAt) = Follow(m, run, s, zRun, visiting);
         var o = new List<Vec3>(pts.Count + 2);
+        // Straight from port to port (forum topic 451): from its start's port to its end's in one even line, no drop to its plane.
+        if (IsDirect(run) && (startAt != null || endAt != null))
+        {
+            double zA = startAt?.Z ?? zRun, zB = endAt?.Z ?? zRun, total = Pipes.Length(pts), station = 0;
+            for (var i = 0; i < pts.Count; i++)
+            {
+                if (i > 0) station += (pts[i] - pts[i - 1]).Length;
+                o.Add(new Vec3(pts[i].X, pts[i].Y, total > 1e-9 ? zA + (zB - zA) * station / total : zA));
+                vertexOf.Add(src[i]);
+            }
+            return o;
+        }
         // The run's own elevations, set in its profile: each point at its own, the ends jogging to their ports.
         if (levels != null)
         {
@@ -547,6 +565,7 @@ public static partial class Runs
         var attrs = new JsonObject { ["systemId"] = system.Id, ["points"] = J(laid) };
         foreach (var k in new[] { "elevation", "size", "separation", "slope", "height", "cover", "offset" }) if (Json.Number(a[k]) is { } v) attrs[k] = v;
         if (a["warningTape"] is JsonValue wt && wt.TryGetValue<bool>(out var tape)) attrs["warningTape"] = tape;
+        if (a["direct"] is JsonValue dv && dv.TryGetValue<bool>(out var direct) && direct) attrs["direct"] = true;
         if ((string?)a["along"] is { Length: > 0 } along) attrs["along"] = along;
         if (levels != null) attrs["levels"] = levels;
         if ((string?)a["plane"] is "floor" or "ceiling" or "wall") attrs["plane"] = (string)a["plane"]!;
@@ -614,13 +633,15 @@ public static partial class Runs
         new("pair", "Pair (supply and return)", "bool"), new("separation", "Separation", "length", Min: 0), new("slope", "Slope", "number", Min: 0, Max: 0.5),
         new("material", "Material", "choice", Choices: [.. RunMaterials.All.Select(x => x.Id)]),
         new("cover", "Depth (cover)", "length", Min: 0), new("warningTape", "Warning tape", "bool"),
+        // Straight from port to port (forum topic 451): no drops to its plane at its ends.
+        new("direct", "Straight from port to port", "bool"),
     ];
 
     public static string Label(string cls) => cls switch { "IfcDuctSegment" => "Duct run", "IfcCableSegment" => "Cable run", _ => "Pipe run" };
 
     public static void Register(IModuleRegistry r)
     {
-        // A run drawn in plan: points, its own settings, and what its ends are on ({nodeId, port?} or {runId, station? | at}).
+        // A run drawn in plan: points, its own settings (direct: straight from port to port), and what its ends are on ({nodeId, port?} or {runId, station? | at}).
         r.Command("drawRun", "Draw run", (ctx, a) =>
         {
             var system = Systems.Require(ctx.Model, (string?)a["systemId"]);
