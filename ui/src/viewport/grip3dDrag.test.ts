@@ -63,7 +63,7 @@ describe('a 3D grip drag held to its end (forum topic 487)', () => {
     expect(e.defaultPrevented).toBe(true);
     expect(log).toEqual(['clearTyped']);
     expect(state.dragging).toBe(true);
-    e = fire('keydown', canvas, { key: 'Escape' });
+    fire('keydown', canvas, { key: 'Escape' });
     expect(log).toEqual(['clearTyped', 'cancel']);
     expect(state.dragging).toBe(false);
     // Not dragging: Esc is the shortcuts' again.
