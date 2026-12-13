@@ -98,7 +98,7 @@ function PlatformEarthwork({ id }: { id: string }) {
   return <>
     <dt data-i18n-ctx="earthwork">Cut</dt><dd className="num" data-testid="platform-cut">{volumeText(works.cut)}</dd>
     <dt data-i18n-ctx="earthwork">Fill</dt><dd className="num" data-testid="platform-fill">{volumeText(works.fill)}</dd>
-    <dt>Net cut − fill</dt><dd className="num" data-testid="platform-net">{volumeText(works.net)}</dd>
+    <dt>Net cut − fill</dt><dd className="num" data-testid="platform-net">{volumeText(Math.abs(works.net) < 5e-4 ? 0 : works.net)}</dd>
   </>;
 }
 
