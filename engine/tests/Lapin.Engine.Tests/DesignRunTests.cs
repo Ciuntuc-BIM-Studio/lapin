@@ -104,26 +104,131 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.InRange(Val("ρl"), 0.12, 2);
         Assert.InRange(Val("VEd"), 20, 400);
         Assert.Contains("β = 1.15, the simplified interior column", (string?)punching["note"]);
-        Assert.Contains("Not checked: edge and corner columns", (string?)punching["note"]);
+        Assert.Contains("Not checked: σcp, and the punching reinforcement itself", (string?)punching["note"]);
         // The four corner columns of the slab are not checked: the surface's note names them and says what is left out.
-        Assert.Contains(slab["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 edge or corner columns"));
+        Assert.Contains(slab["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 corner columns"));
         // The one-way shear's note no longer says that punching is not done.
         var shear = lines.Single(c => (string?)c["key"] == "concrete.slabShear");
         Assert.Contains("punching", (string?)shear["note"]);
         Assert.DoesNotContain("not checked", (string?)shear["note"]);
     }
 
+    [Fact]
+    public void A_round_column_gets_its_punching_check_with_its_own_loaded_perimeter()
+    {
+        // 6.4.2(1): a round column's loaded area is its circle, so u0 = πD = π·0.4 = 1.257 m and the control perimeter 2d out is
+        // u0 + 4πd = 1.257 + 4π·0.154 = 3.192 m (offsetting a convex loaded area by 2d with rounded corners adds 4πd to its length).
+        var (f, slab) = FlatSlabWithColumn(0.4, 0.4, 0, "circle");
+        var (check, _) = PunchingOf(f, slab);
+        Assert.Equal(1.2566, Val(check, "u0"), 3);
+        Assert.Equal(3.1918, Val(check, "u1"), 3);
+        Assert.Contains("The loaded area is the column's circle of Ø0.4 m: u0 = πD, u1 = u0 + 4πd.", (string?)check["note"]);
+        Assert.InRange(Val(check, "VEd"), 20, 400);
+        output.WriteLine(check.ToJsonString());
+    }
+
+    [Fact]
+    public void A_column_of_another_section_is_named_in_the_slabs_notes_not_passed_over()
+    {
+        // A steel HEA 200 column carrying the floor: an I is neither a rectangle nor a circle, so the check cannot measure its loaded
+        // area and leaves it out, naming the column and its section in the slab's notes rather than passing over it in silence.
+        var (f, slab) = FlatSlabWithColumn();
+        var steel = (string)f.Run("structure.createColumnType", new JsonObject { ["name"] = "HEA 200", ["section"] = "HEA 200", ["material"] = "Steel" })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 1.5, ["y"] = 2, ["typeId"] = steel });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 1.5, ["y"] = 2 });
+        var s = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        output.WriteLine(s["notes"]!.ToJsonString());
+        Assert.Contains(s["notes"]!.AsArray(), n => (string?)n == "Punching (6.4) is not checked at 1 column whose section is neither a rectangle nor a circle (HEA 200 (I)): the loaded area's perimeter u0 and the control perimeter u1 at 2d (6.4.2(1)) are worked out for those two sections only.");
+        // The concrete interior column keeps its own check: the note names only the column it passes over.
+        var check = s["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => ((string?)c["key"])?.StartsWith("concrete.punching") == true);
+        Assert.Equal("Punching shear (column C40x40)", (string?)check["name"]);
+    }
+
+    [Fact]
+    public void A_column_of_another_section_above_the_slab_adds_its_load_but_not_its_perimeter()
+    {
+        // Two pieces at one node: a round column below carries the slab and a steel I column above stands on it. The loaded area is
+        // the supporting column's (the circle), while both pieces' forces make the difference the slab hands down, so the column
+        // above leaves less shear. Neither its section nor its force is passed over.
+        JsonObject Model(bool above)
+        {
+            var t = AnalysisRunTests.Frame6x4(rebar: true);
+            var f = t.F;
+            var below = (string)f.Run("structure.createColumnType", new JsonObject
+            {
+                ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "circle", ["width"] = 0.4 }, ["material"] = AnalysisRunTests.Concrete,
+            })!["id"]!;
+            f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2, ["typeId"] = below });
+            f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2 });
+            if (above)
+            {
+                var up = (string)f.Run("structure.createColumnType", new JsonObject { ["name"] = "HEA 200", ["section"] = "HEA 200", ["material"] = "Steel" })!["id"]!;
+                f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.First, ["x"] = 3, ["y"] = 2, ["typeId"] = up });
+            }
+            f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+            return Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        }
+        JsonObject Only(JsonObject surface) =>
+            surface["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => ((string?)c["key"])?.StartsWith("concrete.punching") == true);
+        var alone = Only(Model(false));
+        var stacked = Only(Model(true));
+        output.WriteLine(stacked.ToJsonString());
+        // The column above brings its own load to the node, so the slab hands the node less: VEd falls while the perimeter stays the
+        // supporting round column's, πD + 4πd and not the two sections' mixed box.
+        Assert.True(Val(stacked, "VEd") < Val(alone, "VEd"), $"stacked {Val(stacked, "VEd")} against {Val(alone, "VEd")}");
+        Assert.Equal(1.2566, Val(stacked, "u0"), 3);
+        Assert.Equal(3.1918, Val(stacked, "u1"), 3);
+        Assert.DoesNotContain(Model(true)["notes"]!.AsArray(), n => ((string?)n)!.Contains("neither a rectangle nor a circle"));
+    }
+
+    [Fact]
+    public void An_edge_column_and_a_corner_column_are_named_apart_in_the_slabs_notes()
+    {
+        var (f, slab) = FlatSlabWithColumn();
+        // A column on the slab's edge halfway along it: its control perimeter leaves the slab across that one side, while the four
+        // columns at the corners leave it across two.
+        var edge = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "CE30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 3, ["y"] = 0, ["typeId"] = edge });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 3, ["y"] = 0 });
+        var s = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        output.WriteLine(s["notes"]!.ToJsonString());
+        var note = (string)s["notes"]!.AsArray().Single(n => ((string?)n)!.Contains("edge column"))!;
+        Assert.StartsWith("Punching (6.4) is checked at the interior columns only: 1 edge column (CE30x30) and 4 corner columns (", note);
+        // The four corner columns share one name, so each is named on its own by the node it sits on: four entries, four nodes.
+        const string head = "4 corner columns (";
+        var inside = note[(note.IndexOf(head, StringComparison.Ordinal) + head.Length)..];
+        var corners = inside[..inside.IndexOf(')')].Split(", ");
+        Assert.Equal(4, corners.Length);
+        Assert.All(corners, corner => Assert.Matches(@"^C30x30 · node \S+$", corner));
+    }
+
+    [Fact]
+    public void A_column_whose_control_perimeter_an_opening_shortens_is_named_in_the_slabs_notes()
+    {
+        var (f, slab) = FlatSlabWithColumn();
+        // A 600 × 400 floor opening 0.3 m from the column's axis: its edge comes inside the control perimeter at 2d (Figure 6.19),
+        // which this check does not work out, so the column is named instead of checked against a perimeter the opening cuts.
+        f.Run("architecture.addSlabOpening", new JsonObject { ["slabId"] = slab, ["points"] = AnalysisRunTests.Rect(3.3, 1.8, 3.9, 2.2) });
+        var s = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        output.WriteLine(s["notes"]!.ToJsonString());
+        Assert.DoesNotContain(s["checks"]!.AsArray(), c => ((string?)c!["key"])?.StartsWith("concrete.punching") == true);
+        Assert.Contains(s["notes"]!.AsArray(), n => (string?)n == "Punching (6.4) is not checked at 1 column (C40x40): an opening in the slab comes within 2d of it, so its control perimeter is shortened (6.4.2(1), Figure 6.19), which this check does not work out.");
+    }
+
     /// <summary>
     /// The 6 × 4 m floor with a 400 × 400 column in its middle on its own footing (a flat slab's interior column, 6.4), with the
     /// rebar module beside the analysis so a test can lay sets on the slab.
     /// </summary>
-    static (Fixture F, string Slab) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0)
+    static (Fixture F, string Slab) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, string kind = "rectangle")
     {
         var t = AnalysisRunTests.Frame6x4(rebar: true);
         var f = t.F;
         var type = (string)f.Run("structure.createColumnType", new JsonObject
         {
-            ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = width, ["depth"] = depth }, ["material"] = AnalysisRunTests.Concrete,
+            ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = kind, ["width"] = width, ["depth"] = depth }, ["material"] = AnalysisRunTests.Concrete,
         })!["id"]!;
         f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2, ["typeId"] = type, ["rotation"] = rotation });
         f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2 });
@@ -312,7 +417,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(2, punching.Select(c => (string?)c["name"]).Distinct().Count());
         Assert.All(punching, c => Assert.Contains("node N", (string?)c["name"]));
         // The four corner columns stay out and the surface's note says how many.
-        Assert.Contains(slab["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 edge or corner columns"));
+        Assert.Contains(slab["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 corner columns"));
 
     }
 
@@ -346,7 +451,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Empty(Punching(both));
         Assert.Contains(both["notes"]!.AsArray(), n => (string?)n == "Punching (6.4) is not checked at 1 column (C40x40): beams frame into the column, so the slab is not a flat slab there (EN 1992-1-1 6.4 is for slabs on columns); the beams carry its load to the column and are checked for it.");
         // The corner columns are still the edge ones' note.
-        Assert.Contains(both["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 edge or corner columns"));
+        Assert.Contains(both["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 corner columns"));
     }
 
     [Fact]

@@ -188,17 +188,26 @@ public static class ConcreteDesign
     public static double BiaxialA(double ratio) => Interp([(0.1, 1.0), (0.7, 1.5), (1.0, 2.0)], ratio);
 
     /// <summary>
-    /// Punching shear at an interior rectangular column (6.4): the loaded area's perimeter u0 = 2(b + h) and the basic control
-    /// perimeter u1 = u0 + 4πd, 2d from the column's face (6.4.2(1), Figure 6.13); the design shear stresses vEd = β VEd/(u d) at
-    /// each; the upper limit VRd,max = 0.4 ν fcd at u0 (6.4.5(3), ν <see cref="Nu1"/>); and the resistance without shear
-    /// reinforcement VRd,c = CRd,c k (100 ρl fck)^(1/3) ≥ vmin (6.4.4(1), eq. 6.47 and 6.3N), with CRd,c = 0.18/γc, k = 1 + √(200/d)
-    /// ≤ 2 and ρl = √(ρx ρy) ≤ 0.02. Engine units: b, h and d in m, vEd the column's reaction in kN (β given apart, as 6.4.3
-    /// has it), asx and asy the tension bars per metre (m²/m) in the two directions; the stresses come back in kN/m².
+    /// Punching shear at an interior column whose loaded area is a rectangle b × h (6.4): its perimeter u0 = 2(b + h), then the
+    /// basic control perimeter and the rest as <see cref="Punching(double, double, double, double, double, double, double, ConcreteValues)"/>.
     /// </summary>
     public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) Punching(
         double b, double h, double d, double vEd, double beta, double asx, double asy, ConcreteValues c)
+        => Punching(2 * (b + h), d, vEd, beta, asx, asy, c);
+
+    /// <summary>
+    /// Punching shear at an interior column (6.4) with a loaded area of any convex plan whose perimeter is <paramref name="u0"/>
+    /// (a rectangle's 2(b + h), a circle's πD): the basic control perimeter u1 = u0 + 4πd, 2d from the loaded area's face
+    /// (6.4.2(1), Figure 6.13), which holds for any convex loaded area — offsetting its outline by 2d with rounded corners adds
+    /// 4πd to the perimeter; the design shear stresses vEd = β VEd/(u d) at each; the upper limit VRd,max = 0.4 ν fcd at u0
+    /// (6.4.5(3), ν <see cref="Nu1"/>); and the resistance without shear reinforcement VRd,c = CRd,c k (100 ρl fck)^(1/3) ≥ vmin
+    /// (6.4.4(1), eq. 6.47 and 6.3N), with CRd,c = 0.18/γc, k = 1 + √(200/d) ≤ 2 and ρl = √(ρx ρy) ≤ 0.02. Engine units: u0 and d
+    /// in m, vEd the column's reaction in kN (β given apart, as 6.4.3 has it), asx and asy the tension bars per metre (m²/m) in the
+    /// two directions; the stresses come back in kN/m².
+    /// </summary>
+    public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) Punching(
+        double u0, double d, double vEd, double beta, double asx, double asy, ConcreteValues c)
     {
-        var u0 = 2 * (b + h);
         var u1 = u0 + 4 * Math.PI * d;
         var fck = c.FckMpa;
         var k = Math.Min(2, 1 + Math.Sqrt(0.2 / d));

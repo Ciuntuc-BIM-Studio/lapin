@@ -926,24 +926,27 @@ public sealed class DesignRun
     }
 
     /// <summary>
-    /// Punching shear (6.4) of a flat slab at its columns: one check an interior column, with the reaction the slab hands that
-    /// column in each ultimate combination, the slab's mean effective depth and the tension steel ratio ρl. The reaction is the
-    /// column below's compression at the slab less the one above's (N tension positive in the solver), so a storey's slab gets the
+    /// Punching shear (6.4) of a flat slab at its columns: one check an interior rectangular or circular column, with the reaction the
+    /// slab hands that column in each ultimate combination, the slab's mean effective depth and the tension steel ratio ρl. The reaction
+    /// is the column below's compression at the slab less the one above's (N tension positive in the solver), so a storey's slab gets the
     /// load it actually passes down. ρl is the top steel in the column's strip: the bars a rebar set lays there (T1 along x, T2 along
     /// y, <see cref="ProvidedSlabSteel"/>), or, where no set reaches the column in a direction, the top bars the flexural design
     /// needs there (at least As,min); the check shows both ratios and its note names the source of each direction. β is the simplified
-    /// 1.15 of an interior column (6.4.3(3), Figure 6.21N): edge and corner columns, openings by
-    /// the column, σcp and the punching reinforcement itself (6.4.5, 6.4.8, uout) are out of this check, and its note says so. A column
-    /// that beams frame into along two plan directions on this slab is left out (a beam-and-slab floor, not a flat slab: the beams
-    /// carry the slab's load to it), named in the surface's notes; beams along one direction only keep the check, with the whole
-    /// reaction, on the safe side.
+    /// 1.15 of an interior column (6.4.3(3), Figure 6.21N); σcp and the punching reinforcement itself (6.4.5, 6.4.8, uout) are out of this
+    /// check, and its note says so. Every column left out is named in the surface's notes with the reason: an edge or a corner column
+    /// (the reduced perimeter and its β are not worked out), a column whose control perimeter an opening shortens, and a section neither
+    /// rectangular nor circular (u0 and u1 are worked out for those two). A column that beams frame into along two plan directions on this
+    /// slab is left out (a beam-and-slab floor, not a flat slab: the beams carry the slab's load to it), named in the surface's notes;
+    /// beams along one direction only keep the check, with the whole reaction, on the safe side.
     /// </summary>
     void Punching(IModelView m, double rebarCover, ConcreteValues c, string sourceId, int[] nodes, double[][] layers,
         List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, double t, List<Check> checks, List<string> notes)
     {
         var sp = Run.Problem;
         var p = sp.Problem;
-        var outline = sp.Model.Shells.FirstOrDefault(x => x.Source.SourceId == sourceId)?.Source.Outline;
+        var shell = sp.Model.Shells.FirstOrDefault(x => x.Source.SourceId == sourceId)?.Source;
+        var outline = shell?.Outline;
+        var holes = shell?.Holes ?? [];
         // The mean effective depth of the two directions: t − cover − bar (the top bars cross, so half a bar one way and one and a
         // half the other average out), 0.164 m for the JRC's 210 mm slab. Not c.Edge, which takes the stirrups out as well.
         var d = t - c.Cover - c.Bar;
@@ -952,12 +955,13 @@ public sealed class DesignRun
         var at = nodes.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
         var setsOnSlab = SlabSets(m, sourceId);
         // The column pieces that meet this slab: an end whose solver node is one of the slab's (the mesher makes a bar's node a
-        // hard point of the shells it meets).
+        // hard point of the shells it meets). Every piece counts, whatever its section: the slab hands the node the difference of
+        // their forces, and leaving one out would misstate the shear even where the check itself cannot run.
         var ends = new Dictionary<int, List<(int Member, int End)>>();
         for (var k = 0; k < sp.Members.Count && k < sp.Frames.Count; k++)
         {
             var f = sp.Frames[k];
-            if (f.Source.Kind != "column" || f.Source.Section.Shape.Kind != "rectangle") continue;
+            if (f.Source.Kind != "column") continue;
             for (var e = 0; e < 2; e++)
             {
                 if (!sp.NodeIndex.TryGetValue(e == 0 ? f.I : f.J, out var node) || !onSlab.Contains(node)) continue;
@@ -965,6 +969,20 @@ public sealed class DesignRun
                 list.Add((k, e));
             }
         }
+        // The piece that carries the slab down from its node: the first one that goes down, else the first. Its section is the
+        // loaded area at the slab (a column above the slab only adds its own load to the difference).
+        int Support(int node, List<(int Member, int End)> list)
+        {
+            for (var i = 0; i < list.Count; i++)
+            {
+                var f = sp.Frames[list[i].Member];
+                if (p.Nodes[node].Z >= (list[i].End == 0 ? f.J : f.I).At.Z) return i;
+            }
+            return 0;
+        }
+        // A section this check can measure: a rectangle or a circle (6.4.2(1)). Any other is named in the surface's notes, with
+        // its kind, rather than passed over in silence.
+        var otherSections = new Dictionary<int, (string Name, string Kind)>();
         // The beam pieces that frame into a column on this slab: an end on the column's node (a beam under a meshed slab sits on the
         // slab's nodes and keeps its own axis below by rigid arms, so its end is still the column's node), with its plan direction
         // away from it. Where beams frame in along two plan directions the slab is not a flat slab there: the beams carry its load to
@@ -989,50 +1007,70 @@ public sealed class DesignRun
         }
         // Two directions: some pair of the beams more than 30° off parallel.
         static bool TwoWays(List<(double X, double Y)> dirs) => dirs.Any(a => dirs.Any(b => Math.Abs(a.X * b.Y - a.Y * b.X) > 0.5));
-        var skipped = new List<string>();
+        var edges = new List<string>();
+        var corners = new List<string>();
+        var openings = new List<string>();
         var onBeams = new List<string>();
         // Each check is keyed by the support node and named after the column's own name (what the element list shows), so every
         // interior column of one type keeps its own check and is told apart; two columns that still share a name get the node id.
-        var nameOf = ends.ToDictionary(x => x.Key, x => sp.Frames[x.Value[0].Member].Source.Name);
+        var nameOf = ends.ToDictionary(x => x.Key, x => sp.Frames[x.Value[Support(x.Key, x.Value)].Member].Source.Name);
         var doubled = nameOf.Values.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         foreach (var n in ends.Keys.Order())
         {
             var list = ends[n];
-            var sides = list.SelectMany(x => { var s = sp.Frames[x.Member].Source.Section.Shape; return new[] { s.Width, s.Depth }; }).ToList();
-            var (b, h) = (sides.Min(), sides.Max());
             var centre = new Vec2(p.Nodes[n].X, p.Nodes[n].Y);
             var name = nameOf[n];
             var shown = doubled.Contains(name) ? $"{name} · node {p.NodeIds[n]}" : name;
+            var frame = sp.Frames[list[Support(n, list)].Member];
+            var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180);
+            // A section whose loaded area this check cannot measure (neither a rectangle nor a circle) leaves the column out here,
+            // named, and adds nothing to the check.
+            if (sh.Kind is not ("rectangle" or "circle"))
+            {
+                otherSections[n] = (shown, sh.Kind);
+                continue;
+            }
             // The column's own extents in plan: its depth lies along the frame's local 2 and its width along local 3, and the frame
             // turns with the element, so a 400 wide x 800 deep column is 800 on x lying with its depth on x (a vertical member's
             // rotation reads 90° at that). They set the strip the rebar sets are counted in.
-            var frame = sp.Frames[list[0].Member];
-            var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180);
-            var (cw, cd) = (Math.Abs(sh.Depth * Math.Cos(turn)) + Math.Abs(sh.Width * Math.Sin(turn)),
-                Math.Abs(sh.Depth * Math.Sin(turn)) + Math.Abs(sh.Width * Math.Cos(turn)));
+            var round = sh.Kind == "circle";
+            var (cw, cd) = round ? (sh.Width, sh.Width)
+                : (Math.Abs(sh.Depth * Math.Cos(turn)) + Math.Abs(sh.Width * Math.Sin(turn)),
+                   Math.Abs(sh.Depth * Math.Sin(turn)) + Math.Abs(sh.Width * Math.Cos(turn)));
+            // The loaded area's perimeter u0 (6.4.2(1)) and how far the control perimeter reaches from the column's axis: a
+            // rectangle's 2(w + d) half its longer side out at a face, or half its diagonal out at a corner where the rounded offset
+            // goes farthest; a circle's πD its radius out. The farther figure is what an opening can cross.
+            var (u0, reach, far) = round
+                ? (Math.PI * sh.Width, sh.Width / 2, sh.Width / 2)
+                : (2 * (sh.Width + sh.Depth), Math.Max(sh.Width, sh.Depth) / 2, Math.Sqrt(sh.Width * sh.Width + sh.Depth * sh.Depth) / 2);
             var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
             // A set at another angle holds at every column, so the surface says it once, whatever this column's check does.
             foreach (var said in laid.Skew) if (!notes.Contains(said)) notes.Add(said);
-            // Interior: the basic control perimeter u1 (2d from the column's face) stays inside the slab's outline.
-            if (PlanDistance(outline, centre) < h / 2 + 2 * d)
+            // Interior: the basic control perimeter u1 (2d from the column's face) stays inside the slab's outline. One edge of the
+            // slab within its reach makes an edge column, two a corner column (6.4.2(1), Figure 6.20), whose reduced perimeter and
+            // β (1.4 and 1.5, Figure 6.21N) are not worked out here.
+            if (PlanDistance(outline, centre) < reach + 2 * d)
             {
-                skipped.Add(sp.Frames[list[0].Member].Source.Name);
+                if (FreeSides(outline, centre, reach + 2 * d) >= 2) corners.Add(shown); else edges.Add(shown);
+                continue;
+            }
+            // An opening that comes within the control perimeter's far reach cuts it (6.4.2(1), Figure 6.19), which is not worked out
+            // here: the column is named rather than checked against a perimeter the opening would shorten.
+            if (holes.Any(hole => hole.Count >= 3 && PlanDistance(hole, centre) < far + 2 * d))
+            {
+                openings.Add(shown);
                 continue;
             }
             var framed = beamDirs.GetValueOrDefault(n);
             if (framed != null && TwoWays(framed))
             {
-                onBeams.Add(sp.Frames[list[0].Member].Source.Name);
+                onBeams.Add(shown);
                 continue;
             }
             var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();
             // The slab hands the column below its load less what the column above already brings, both compressions: the piece that
             // goes down from the node counts +, the one that goes up − (one column below alone gives −N at its top end).
-            var sign = list.Select(x =>
-            {
-                var f = sp.Frames[x.Member];
-                return p.Nodes[n].Z >= (x.End == 0 ? f.J : f.I).At.Z ? 1 : -1;
-            }).ToList();
+            var sign = list.Select(x => p.Nodes[n].Z >= (x.End == 0 ? sp.Frames[x.Member].J : sp.Frames[x.Member].I).At.Z ? 1 : -1).ToList();
             var j = at[n];
             // A region that misses this column's strip is told of here, where the check reaches the column: a top-up set drawn round
             // one interior column says nothing about the edge columns the check leaves out.
@@ -1055,14 +1093,14 @@ public sealed class DesignRun
                     vEd += -sign[i] * (list[i].End == 0 ? sections[0] : sections[^1]).N;
                 }
                 if (vEd <= 0) continue;
-                var r = ConcreteDesign.Punching(b, h, d, vEd, Beta, asx, asy, c);
+                var r = ConcreteDesign.Punching(u0, d, vEd, Beta, asx, asy, c);
                 // u0's limit is the other way it fails: the slab crushing at the loaded area.
                 var util = Math.Max(r.VEd1 / r.VRdc, r.VEd0 / r.VRdMax);
                 if (util > worstUtil) (worstUtil, worstSet, worstVEd) = (util, si, vEd);
             }
             if (worstSet < 0) continue;
-            var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, asx, asy, c);
-            var need = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, requiredX, requiredY, c);
+            var res = ConcreteDesign.Punching(u0, d, worstVEd, Beta, asx, asy, c);
+            var need = ConcreteDesign.Punching(u0, d, worstVEd, Beta, requiredX, requiredY, c);
             var source = (laid.X, laid.Y) switch
             {
                 (not null, not null) => "the top bars laid on the slab here (its rebar sets)",
@@ -1077,8 +1115,9 @@ public sealed class DesignRun
             var note = (res.VEd1 > res.VRdc ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
                 + (res.VEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
                 + $". β = 1.15, the simplified interior column (Figure 6.21N); ρl from {source}. "
+                + (round ? $"The loaded area is the column's circle of Ø{sh.Width:0.###} m: u0 = πD, u1 = u0 + 4πd. " : "")
                 + (short_.Count > 0 ? $"The bars laid are below the design's need in {string.Join(" and ", short_)}: ρl takes the bars that are there. " : "")
-                + "Not checked: edge and corner columns, openings by the column, σcp, and the punching reinforcement itself (6.4.5, 6.4.8)."
+                + "Not checked: σcp, and the punching reinforcement itself (6.4.5, 6.4.8)."
                 + (framed != null ? " Beams frame into the column along one direction only: checked as a flat slab with the column's whole reaction, the beams' shear included (on the safe side)." : "");
             checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{ConcreteDesign.Norm} 6.4", worstUtil,
                 [new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
@@ -1086,14 +1125,51 @@ public sealed class DesignRun
                  new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²")], note)
             { Combination = sets[worstSet].Key, CombinationName = sets[worstSet].Name });
         }
-        if (skipped.Count > 0)
-            notes.Add($"Punching (6.4) is checked at the interior columns only: {skipped.Count} edge or corner {(skipped.Count == 1 ? "column" : "columns")} ({string.Join(", ", skipped.Distinct())}) left out, as the reduced control perimeter is not worked out.");
+        if (edges.Count > 0 || corners.Count > 0)
+        {
+            var left = new List<string>();
+            if (edges.Count > 0) left.Add($"{edges.Count} edge {(edges.Count == 1 ? "column" : "columns")} ({string.Join(", ", edges.Distinct())})");
+            if (corners.Count > 0) left.Add($"{corners.Count} corner {(corners.Count == 1 ? "column" : "columns")} ({string.Join(", ", corners.Distinct())})");
+            notes.Add($"Punching (6.4) is checked at the interior columns only: {string.Join(" and ", left)} left out, as the reduced control perimeter of 6.4.2(1) and its β (1.4 at an edge column, 1.5 at a corner one, Figure 6.21N) are not worked out.");
+        }
+        if (openings.Count > 0)
+            notes.Add($"Punching (6.4) is not checked at {openings.Count} {(openings.Count == 1 ? "column" : "columns")} ({string.Join(", ", openings.Distinct())}): an opening in the slab comes within 2d of it, so its control perimeter is shortened (6.4.2(1), Figure 6.19), which this check does not work out.");
+        if (otherSections.Count > 0)
+            notes.Add($"Punching (6.4) is not checked at {otherSections.Count} {(otherSections.Count == 1 ? "column" : "columns")} whose section is neither a rectangle nor a circle ({string.Join(", ", otherSections.Values.Select(x => $"{x.Name} ({x.Kind})").Distinct())}): the loaded area's perimeter u0 and the control perimeter u1 at 2d (6.4.2(1)) are worked out for those two sections only.");
         if (onBeams.Count > 0)
             notes.Add($"Punching (6.4) is not checked at {onBeams.Count} {(onBeams.Count == 1 ? "column" : "columns")} ({string.Join(", ", onBeams.Distinct())}): beams frame into the column, so the slab is not a flat slab there (EN 1992-1-1 6.4 is for slabs on columns); the beams carry its load to the column and are checked for it.");
     }
 
     /// <summary>The simplified moment-transfer factor of an interior column (6.4.3(3), Figure 6.21N): β = 1.15.</summary>
     const double Beta = 1.15;
+
+    /// <summary>
+    /// How many sides of a slab come within <paramref name="reach"/> (m) of a plan point, told apart by their direction: one edge of the
+    /// slab, an edge column (Figure 6.20); two, a corner column. Edges that run the same way differ by a hair at a shared corner, so a
+    /// group is counted once within 0.35 rad.
+    /// </summary>
+    static int FreeSides(IReadOnlyList<Vec2> ring, Vec2 p, double reach)
+    {
+        const double SameSide = 0.35;
+        var angles = new List<double>();
+        for (var i = 0; i < ring.Count; i++)
+        {
+            var (a, ab) = (ring[i], ring[(i + 1) % ring.Count] - ring[i]);
+            var l2 = Vec2.Dot(ab, ab);
+            if (l2 < 1e-18) continue;
+            var t = Math.Clamp(Vec2.Dot(p - a, ab) / l2, 0, 1);
+            if ((p - (a + ab * t)).Length >= reach) continue;
+            var angle = Math.Atan2(ab.Y, ab.X) % Math.PI;
+            angles.Add(angle < 0 ? angle + Math.PI : angle);
+        }
+        if (angles.Count == 0) return 0;
+        angles.Sort();
+        var sides = 1;
+        for (var i = 1; i < angles.Count; i++) if (angles[i] - angles[i - 1] > SameSide) sides++;
+        // The last and the first are the same side when the gap across 0 is a hair: a slab edge along +x reads 0 and π − ε.
+        if (sides > 1 && angles[0] + Math.PI - angles[^1] <= SameSide) sides--;
+        return sides;
+    }
 
     /// <summary>The distance (m) from a plan point to a ring's edges.</summary>
     static double PlanDistance(IReadOnlyList<Vec2> ring, Vec2 p)
