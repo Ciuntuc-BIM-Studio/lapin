@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Lapin.Drawing;
 using Lapin.Geometry;
 using Lapin.Drawing.Views;
 using Lapin.Model;
@@ -14,8 +15,11 @@ namespace Lapin.Architecture.Schedules;
 /// </summary>
 public sealed record ScheduleTable(IReadOnlyList<string>? Rows, IReadOnlyList<(string Id, string Label)> CustomRows,
     IReadOnlyDictionary<string, Dictionary<string, string>> Cells, string? Sort, bool? Lintel = null, string? Lang = null,
-    IReadOnlyDictionary<string, string>? RowLabels = null)
+    IReadOnlyDictionary<string, string>? RowLabels = null, bool Wrap = true)
 {
+    /// <summary>Whether a schedule wraps the text of its cells and grows its rows to hold it (<c>wrap</c>, on unless it is false: decision 3210).</summary>
+    public static bool Wraps(Entity schedule) => !(schedule.Attrs["wrap"] is JsonValue w && w.TryGetValue<bool>(out var b) && !b);
+
     /// <summary>A schedule's rows renamed by the user: <c>rowLabels</c>, a row's id (name, size, level:P, param:X) → its label.</summary>
     public static Dictionary<string, string> RenamedRows(Entity schedule) => schedule.Attrs["rowLabels"] is JsonObject o
         ? o.Where(x => x.Value is JsonValue && ((string?)x.Value)?.Trim() is { Length: > 0 }).ToDictionary(x => x.Key, x => ((string)x.Value!).Trim()) : [];
@@ -37,7 +41,7 @@ public sealed record ScheduleTable(IReadOnlyList<string>? Rows, IReadOnlyList<(s
         if (schedule.Attrs["cells"] is JsonObject co)
             foreach (var (k, v) in co)
                 if (v is JsonObject row) cells[k] = row.Where(x => x.Value is JsonValue).ToDictionary(x => x.Key, x => (string?)x.Value ?? "");
-        return new ScheduleTable(rows, custom, cells, schedule.Str("sort"), schedule.Str("kind") == "lintel");
+        return new ScheduleTable(rows, custom, cells, schedule.Str("sort"), schedule.Str("kind") == "lintel", Wrap: Wraps(schedule));
     }
 }
 
@@ -360,6 +364,25 @@ public static class ScheduleLayout
 
     const double NoteRow = 4.2;
 
+    /// <summary>The padding of a wrapped cell's text on each side (paper mm).</summary>
+    public const double CellPad = 1.2;
+
+    /// <summary>
+    /// A cell's text wrapped to a column <paramref name="colW"/> wide (decision 3210): its lines by the printed widths
+    /// (<see cref="TextMeasure"/>, the PDF's and DXF's own), the size to print them at (a single word wider than the column is
+    /// scaled down to fit, as an unwrapped text always was), and the row height they need (at least <paramref name="minH"/>).
+    /// </summary>
+    public static (List<string> Lines, double Size, double Height) Wrapped(string text, double colW, bool bold, double minH = Row, double size = Text)
+    {
+        var avail = colW - 2 * CellPad;
+        var lines = TextWrap.Lines(text, l => TextMeasure.Width(l, size, null, bold), avail);
+        var widest = lines.Count == 0 ? 0 : lines.Max(l => TextMeasure.Width(l, size, null, bold));
+        var sz = widest > avail && avail > 0 ? Math.Max(1.6, size * avail / widest) : size;
+        // The first baseline 4.2 below the row's top, the next ones a line pitch (1.4 heights) apart, 1.8 below the last: one line is a 6 mm row.
+        var h = 4.2 + Math.Max(0, lines.Count - 1) * sz * TextMeasure.LinePitch + 1.8;
+        return (lines, sz, Math.Max(minH, h));
+    }
+
     /// <summary>A table's cards in bands no wider than <paramref name="maxWidth"/> (paper mm), each band's pens from its own top; <paramref name="note"/> under the last.</summary>
     public static List<ScheduleBand> Bands(ScheduleData data, ScheduleTable table, double scale = 50, double maxWidth = 380, Func<ScheduleEntry, IReadOnlyList<string>>? drawingsOf = null, string convention = "handle", bool hardware = false, IReadOnlyList<string>? note = null)
     {
@@ -369,7 +392,30 @@ public static class ScheduleLayout
         var blocks = entries.Select(e => Block(e, k, drawingsOf?.Invoke(e) ?? ["interior"], convention, hardware)).ToList();
         double CardW(int i) => Math.Max(30, blocks[i].W + 10);
         var drawingH = Math.Max(30, blocks.Count == 0 ? 0 : blocks.Max(b => b.H) + 7);
-        var bandH = MarkRow + drawingH + rows.Count * Row;
+        // A row as tall as its tallest wrapped cell (its label's too), at least a plain row; each card's cells wrapped once (decision 3210).
+        var wrapped = table.Wrap;
+        var cells = new (List<string> Lines, double Size)[entries.Count][];
+        var rowH = Enumerable.Repeat(Row, rows.Count).ToArray();
+        var labels = rows.Select(r => wrapped ? Wrapped(r.Label, LabelW, r.Strong) : default).ToArray();
+        for (var r = 0; r < rows.Count; r++) if (wrapped) rowH[r] = labels[r].Height;
+        for (var i = 0; i < entries.Count; i++)
+        {
+            cells[i] = new (List<string>, double)[rows.Count];
+            for (var r = 0; r < rows.Count; r++)
+            {
+                var text = rows[r].Value(entries[i]);
+                if (wrapped)
+                {
+                    var (lines, size, h) = Wrapped(text, CardW(i), rows[r].Strong);
+                    cells[i][r] = (lines, size);
+                    rowH[r] = Math.Max(rowH[r], h);
+                }
+                else cells[i][r] = ([text], text.Length > CardW(i) / 1.6 ? Math.Max(1.6, (CardW(i) - 2) / text.Length * 1.7) : Text);
+            }
+        }
+        var rowY = new double[rows.Count + 1];
+        for (var r = 0; r < rows.Count; r++) rowY[r + 1] = rowY[r] + rowH[r];
+        var bandH = MarkRow + drawingH + rowY[^1];
 
         var groups = new List<List<int>> { new() };
         var used = LabelW;
@@ -393,9 +439,10 @@ public static class ScheduleLayout
             var yRows = top + MarkRow + drawingH;
             for (var r = 0; r < rows.Count; r++)
             {
-                var y = yRows + r * Row;
+                var y = yRows + rowY[r];
                 s.Line(new Vec2(0, y), new Vec2(w, y), r == 0 ? FramePen : GridPen);
-                s.Text(new Vec2(2, y + 4.2), rows[r].Label, Text, bold: rows[r].Strong);
+                if (wrapped) for (var l = 0; l < labels[r].Lines.Count; l++) s.Text(new Vec2(CellPad + 0.8, y + 4.2 + l * labels[r].Size * TextMeasure.LinePitch), labels[r].Lines[l], labels[r].Size, bold: rows[r].Strong);
+                else s.Text(new Vec2(2, y + 4.2), rows[r].Label, Text, bold: rows[r].Strong);
             }
             var x = LabelW;
             foreach (var i in g)
@@ -408,9 +455,8 @@ public static class ScheduleLayout
                 draw(s, new Vec2(cx - bw / 2, top + MarkRow + drawingH - bh));
                 for (var r = 0; r < rows.Count; r++)
                 {
-                    var text = rows[r].Value(entries[i]);
-                    var size = text.Length > cw / 1.6 ? Math.Max(1.6, (cw - 2) / text.Length * 1.7) : Text;
-                    s.Text(new Vec2(cx, yRows + r * Row + 4.2), text, size, rows[r].Strong, "middle");
+                    var (lines, size) = cells[i][r];
+                    for (var l = 0; l < lines.Count; l++) s.Text(new Vec2(cx, yRows + rowY[r] + 4.2 + l * size * TextMeasure.LinePitch), lines[l], size, rows[r].Strong, "middle");
                 }
                 x += cw;
             }
@@ -422,40 +468,77 @@ public static class ScheduleLayout
         return bands;
     }
 
-    /// <summary>A plain table (a module's schedule): a header row and the rows, columns as wide as their longest text, within the width.</summary>
-    public static List<ScheduleBand> Table(ScheduleGrid grid, double maxWidth = 380)
+    /// <summary>
+    /// A plain table (a module's schedule): a header row and the rows, columns as wide as their longest text, within the width.
+    /// With <paramref name="wrap"/> (the default, decision 3210) a text wider than its column wraps and its row grows to hold it,
+    /// the text top-aligned and every cell of the row as tall as the row; without it, an overlong text is printed smaller.
+    /// </summary>
+    public static List<ScheduleBand> Table(ScheduleGrid grid, double maxWidth = 380, bool wrap = true)
     {
         const double header = 8, row = 6, pad = 2;
-        var widths = grid.Columns.Select((c, i) => Math.Max(c.Length, grid.Rows.Count == 0 ? 0 : grid.Rows.Max(r => i < r.Count ? r[i].Length : 0)) * 1.9 + 2 * pad).Select(w => Math.Clamp(w, 16, 90)).ToList();
+        bool IsTotal(int r) => r == grid.Rows.Count - 1 && grid.Rows.Count > 1 && grid.Rows[r].Count > 0 && grid.Rows[r][0].StartsWith("Total", StringComparison.Ordinal);
+        string Cell(int r, int i) => i < grid.Rows[r].Count ? grid.Rows[r][i] : "";
+        List<double> widths;
+        if (wrap)
+        {
+            // The printed width of the widest line of the column's texts, as the PDF prints them.
+            widths = grid.Columns.Select((c, i) => Math.Clamp(Math.Max(TextMeasure.Widest(c, Text, bold: true),
+                Enumerable.Range(0, grid.Rows.Count).Select(r => TextMeasure.Widest(Cell(r, i), Text, bold: IsTotal(r))).DefaultIfEmpty(0).Max()) + 2 * pad, 16, 90)).ToList();
+        }
+        else widths = grid.Columns.Select((c, i) => Math.Max(c.Length, grid.Rows.Count == 0 ? 0 : grid.Rows.Max(r => i < r.Count ? r[i].Length : 0)) * 1.9 + 2 * pad).Select(w => Math.Clamp(w, 16, 90)).ToList();
         var total = widths.Sum();
         if (total > maxWidth) { var f = maxWidth / total; widths = widths.Select(w => w * f).ToList(); total = maxWidth; }
+        // Each cell's lines at its column's width (a column's own padding is 2 mm each side here), and each row's height.
+        var head = grid.Columns.Select((c, i) => wrap ? Wrapped(c, widths[i] + 2 * (CellPad - pad), true, header - 0.0, Text) : (new List<string> { c }, Text, header)).ToList();
+        var headH = wrap ? head.Max(x => Math.Max(header, 5.5 + Math.Max(0, x.Item1.Count - 1) * x.Item2 * TextMeasure.LinePitch + 2.5)) : header;
+        var rowH = new double[grid.Rows.Count];
+        var body = new (List<string> Lines, double Size)[grid.Rows.Count][];
+        for (var r = 0; r < grid.Rows.Count; r++)
+        {
+            rowH[r] = row;
+            body[r] = new (List<string>, double)[widths.Count];
+            for (var i = 0; i < widths.Count; i++)
+            {
+                var text = Cell(r, i);
+                if (wrap)
+                {
+                    var (lines, size, h) = Wrapped(text, widths[i] + 2 * (CellPad - pad), IsTotal(r), row);
+                    body[r][i] = (lines, size);
+                    rowH[r] = Math.Max(rowH[r], h);
+                }
+                else body[r][i] = ([text], text.Length * 1.9 > widths[i] - 2 * pad ? Math.Max(1.6, (widths[i] - 2 * pad) / Math.Max(text.Length, 1) / 1.9 * Text) : Text);
+            }
+        }
         var s = new Sink();
-        var h = header + grid.Rows.Count * row;
-        s.Line(new Vec2(0, 0), new Vec2(total, 0), FramePen); s.Line(new Vec2(total, 0), new Vec2(total, h), FramePen);
-        s.Line(new Vec2(total, h), new Vec2(0, h), FramePen); s.Line(new Vec2(0, h), new Vec2(0, 0), FramePen);
-        s.Line(new Vec2(0, header), new Vec2(total, header), FramePen);
+        var h0 = headH + rowH.Sum();
+        s.Line(new Vec2(0, 0), new Vec2(total, 0), FramePen); s.Line(new Vec2(total, 0), new Vec2(total, h0), FramePen);
+        s.Line(new Vec2(total, h0), new Vec2(0, h0), FramePen); s.Line(new Vec2(0, h0), new Vec2(0, 0), FramePen);
+        s.Line(new Vec2(0, headH), new Vec2(total, headH), FramePen);
         var x = 0.0;
         for (var i = 0; i < widths.Count; i++)
         {
-            if (i > 0) s.Line(new Vec2(x, 0), new Vec2(x, h), GridPen);
-            s.Text(new Vec2(x + pad, header - 2.5), grid.Columns[i], Text, bold: true);
+            if (i > 0) s.Line(new Vec2(x, 0), new Vec2(x, h0), GridPen);
+            if (wrap) for (var l = 0; l < head[i].Item1.Count; l++) s.Text(new Vec2(x + pad, 5.5 + l * head[i].Item2 * TextMeasure.LinePitch), head[i].Item1[l], head[i].Item2, bold: true);
+            else s.Text(new Vec2(x + pad, header - 2.5), grid.Columns[i], Text, bold: true);
             x += widths[i];
         }
+        var y = headH;
         for (var r = 0; r < grid.Rows.Count; r++)
         {
-            var y = header + r * row;
             if (r > 0) s.Line(new Vec2(0, y), new Vec2(total, y), GridPen);
             x = 0;
             for (var i = 0; i < widths.Count; i++)
             {
-                var text = i < grid.Rows[r].Count ? grid.Rows[r][i] : "";
-                var size = text.Length * 1.9 > widths[i] - 2 * pad ? Math.Max(1.6, (widths[i] - 2 * pad) / Math.Max(text.Length, 1) / 1.9 * Text) : Text;
-                var numeric = double.TryParse(text.Replace(',', '.'), System.Globalization.NumberStyles.Float, CultureInfo.InvariantCulture, out _);
-                s.Text(new Vec2(numeric ? x + widths[i] - pad : x + pad, y + 4.2), text, size, r == grid.Rows.Count - 1 && grid.Rows.Count > 1 && text.Length > 0 && grid.Rows[r][0].StartsWith("Total", StringComparison.Ordinal), numeric ? "end" : "start");
+                var text = Cell(r, i);
+                var numeric = double.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+                var (lines, size) = body[r][i];
+                for (var l = 0; l < lines.Count; l++)
+                    s.Text(new Vec2(numeric ? x + widths[i] - pad : x + pad, y + 4.2 + l * size * TextMeasure.LinePitch), lines[l], size, IsTotal(r) && text.Length > 0, numeric ? "end" : "start");
                 x += widths[i];
             }
+            y += rowH[r];
         }
-        return [new ScheduleBand(total, h, s.Pens.Values.ToList())];
+        return [new ScheduleBand(total, h0, s.Pens.Values.ToList())];
     }
 
     /// <summary>

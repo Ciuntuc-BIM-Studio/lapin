@@ -17766,6 +17766,8 @@ export const EL: Record<string, string> = {
   "The shift is a length or =formula.": "Η μετατόπιση είναι μήκος ή =τύπος.",
   "An inset is a length or =formula.": "Η υποχώρηση είναι μήκος ή =τύπος.",
   "A panel is thicker than nothing.": "Ένα πάνελ είναι παχύτερο από το τίποτα.",
+  "Wrap text": "Αναδίπλωση κειμένου",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "Το κείμενο που είναι πλατύτερο από τη στήλη του σπάει σε περισσότερες γραμμές και η γραμμή μεγαλώνει για να το χωρέσει. Ανενεργό: μία γραμμή, εκτυπωμένη μικρότερη.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

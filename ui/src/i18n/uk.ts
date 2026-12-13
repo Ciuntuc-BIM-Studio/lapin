@@ -17801,6 +17801,8 @@ export const UK: Record<string, string> = {
   "The shift is a length or =formula.": "Зсув — це довжина або =формула.",
   "An inset is a length or =formula.": "Відступ — це довжина або =формула.",
   "A panel is thicker than nothing.": "Панель товща за ніщо.",
+  "Wrap text": "Перенесення тексту",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "Текст, ширший за свій стовпець, переноситься на кілька рядків, а рядок таблиці стає вищим. Вимкнено: один рядок, надрукований дрібніше.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

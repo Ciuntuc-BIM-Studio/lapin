@@ -17823,6 +17823,8 @@ export const SV: Record<string, string> = {
   "The shift is a length or =formula.": "Förskjutningen är en längd eller =formel.",
   "An inset is a length or =formula.": "En indragning är en längd eller =formel.",
   "A panel is thicker than nothing.": "En skiva är tjockare än ingenting.",
+  "Wrap text": "Radbryt text",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "Text som är bredare än sin kolumn bryts över flera rader och raden växer så att den rymmer den. Av: en rad, tryckt mindre.",
 };
 
 /** Phrases with a number or a name in them. */

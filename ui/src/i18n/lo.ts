@@ -11700,6 +11700,8 @@ export const LO: Record<string, string> = {
   "The shift is a length or =formula.": "ໄລຍະເລື່ອນແມ່ນຄວາມຍາວ ຫຼື =ສູດ.",
   "An inset is a length or =formula.": "ໄລຍະຮ່ນແມ່ນຄວາມຍາວ ຫຼື =ສູດ.",
   "A panel is thicker than nothing.": "ແຜງໜາກວ່າສູນ.",
+  "Wrap text": "ຕັດຂໍ້ຄວາມລົງແຖວ",
+  "Wrap text longer than its column onto more lines and grow the row to hold it; off: one line, printed smaller": "ຂໍ້ຄວາມທີ່ກວ້າງກວ່າຖັນຈະຕັດລົງເປັນຫຼາຍແຖວ ແລະ ແຖວຈະສູງຂຶ້ນເພື່ອໃຫ້ພໍດີ. ປິດ: ແຖວດຽວ, ພິມນ້ອຍລົງ.",
 };
 
 /** Phrases with a number or a name in them. */
