@@ -921,7 +921,7 @@ public sealed class DesignRun
         if (!slab && worstCAt >= 0)
             checks.Add(new Check("concrete.wallCompression", "Wall compression", $"{ConcreteDesign.Norm} 6.1", worstC, [new("σc/fcd", worstC, "")], "Elastic stress n/t + 6m/t² against fcd; the wall's slenderness not taken.")
             { Combination = sets[Math.Min(worstCSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstCSet, sets.Count - 1)].Name });
-        if (slab) Punching(m, rebarCover, c, info.SourceId, nodes, layers, sets, t, checks, notes);
+        if (slab) Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
         return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
     }
 
@@ -932,14 +932,16 @@ public sealed class DesignRun
     /// load it actually passes down. ρl is the top steel in the column's strip: the bars a rebar set lays there (T1 along x, T2 along
     /// y, <see cref="ProvidedSlabSteel"/>), or, where no set reaches the column in a direction, the top bars the flexural design
     /// needs there (at least As,min); the check shows both ratios and its note names the source of each direction. β is the simplified
-    /// 1.15 of an interior column (6.4.3(3), Figure 6.21N): edge and corner columns, openings by
-    /// the column, σcp and the punching reinforcement itself (6.4.5, 6.4.8, uout) are out of this check, and its note says so. A column
+    /// 1.15 of an interior column (6.4.3(3), Figure 6.21N) and σcp the slab's mean in-plane stress at the column
+    /// (6.4.4(1): σcp = (σcy + σcz)/2, compression positive, from the shells' membrane forces in the governing combination), which
+    /// raises vRd,c in compression and lowers it in tension. Edge and corner columns, openings by the column, column capitals and
+    /// drop panels, and the punching reinforcement itself (6.4.5, 6.4.8, uout) are out of this check, and its note says so. A column
     /// that beams frame into along two plan directions on this slab is left out (a beam-and-slab floor, not a flat slab: the beams
     /// carry the slab's load to it), named in the surface's notes; beams along one direction only keep the check, with the whole
     /// reaction, on the safe side.
     /// </summary>
-    void Punching(IModelView m, double rebarCover, ConcreteValues c, string sourceId, int[] nodes, double[][] layers,
-        List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, double t, List<Check> checks, List<string> notes)
+    void Punching(IModelView m, double rebarCover, ConcreteValues c, string sourceId, int[] nodes, int[] idx, double[][] layers,
+        List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, List<ShellForces[]> nodal, double t, List<Check> checks, List<string> notes)
     {
         var sp = Run.Problem;
         var p = sp.Problem;
@@ -1045,8 +1047,8 @@ public sealed class DesignRun
             // Provided steel replaces the design's need in a direction only where a set reaches the column (6.4.4(1) takes the steel
             // that is there); the other direction keeps the top bars the design needs, at least As,min.
             var (asx, asy) = (laid.X ?? requiredX, laid.Y ?? requiredY);
-            var (worstUtil, worstSet, worstVEd) = (-1.0, -1, 0.0);
-            for (var si = 0; si < sets.Count && si < forces[0].Count; si++)
+            var (worstUtil, worstSet, worstVEd, worstSigmaCp) = (-1.0, -1, 0.0, 0.0);
+            for (var si = 0; si < sets.Count && si < forces[0].Count && si < nodal.Count; si++)
             {
                 var vEd = 0.0;
                 for (var i = 0; i < list.Count; i++)
@@ -1055,14 +1057,18 @@ public sealed class DesignRun
                     vEd += -sign[i] * (list[i].End == 0 ? sections[0] : sections[^1]).N;
                 }
                 if (vEd <= 0) continue;
-                var r = ConcreteDesign.Punching(b, h, d, vEd, Beta, asx, asy, c);
+                // 6.4.4(1): σcp = (σcy + σcz)/2, the slab's mean in-plane stress (its trace is the same in any plan axes). The shell's
+                // Nx, Ny are tension positive in kN/m, so compression reads negative and σcp comes out in MPa, compression positive.
+                var f = nodal[si][idx[j]];
+                var sigmaCp = -(f.Nx + f.Ny) / (2 * t * 1000);
+                var r = ConcreteDesign.Punching(b, h, d, vEd, Beta, asx, asy, c, sigmaCp);
                 // u0's limit is the other way it fails: the slab crushing at the loaded area.
                 var util = Math.Max(r.VEd1 / r.VRdc, r.VEd0 / r.VRdMax);
-                if (util > worstUtil) (worstUtil, worstSet, worstVEd) = (util, si, vEd);
+                if (util > worstUtil) (worstUtil, worstSet, worstVEd, worstSigmaCp) = (util, si, vEd, sigmaCp);
             }
             if (worstSet < 0) continue;
-            var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, asx, asy, c);
-            var need = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, requiredX, requiredY, c);
+            var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, asx, asy, c, worstSigmaCp);
+            var need = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, requiredX, requiredY, c, worstSigmaCp);
             var source = (laid.X, laid.Y) switch
             {
                 (not null, not null) => "the top bars laid on the slab here (its rebar sets)",
@@ -1076,12 +1082,12 @@ public sealed class DesignRun
             if (laid.Y is { } py && py < requiredY - 1e-12) short_.Add($"y ({py * 1e4:0.00} against {requiredY * 1e4:0.00} cm²/m)");
             var note = (res.VEd1 > res.VRdc ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
                 + (res.VEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
-                + $". β = 1.15, the simplified interior column (Figure 6.21N); ρl from {source}. "
+                + $". β = 1.15, the simplified interior column (Figure 6.21N); σcp = {worstSigmaCp:0.###} MPa from the slab's membrane forces (6.4.4(1), compression positive); ρl from {source}. "
                 + (short_.Count > 0 ? $"The bars laid are below the design's need in {string.Join(" and ", short_)}: ρl takes the bars that are there. " : "")
-                + "Not checked: edge and corner columns, openings by the column, σcp, and the punching reinforcement itself (6.4.5, 6.4.8)."
+                + "Not checked: edge and corner columns, openings by the column, column capitals and drop panels, and the punching reinforcement itself (6.4.5, 6.4.8)."
                 + (framed != null ? " Beams frame into the column along one direction only: checked as a flat slab with the column's whole reaction, the beams' shear included (on the safe side)." : "");
             checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{ConcreteDesign.Norm} 6.4", worstUtil,
-                [new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
+                [new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("σcp", worstSigmaCp, "MPa"), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
                  new("ρl", res.RhoL * 100, "%"), new("ρl (required steel)", need.RhoL * 100, "%"),
                  new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²")], note)
             { Combination = sets[worstSet].Key, CombinationName = sets[worstSet].Name });

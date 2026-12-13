@@ -191,12 +191,14 @@ public static class ConcreteDesign
     /// Punching shear at an interior rectangular column (6.4): the loaded area's perimeter u0 = 2(b + h) and the basic control
     /// perimeter u1 = u0 + 4πd, 2d from the column's face (6.4.2(1), Figure 6.13); the design shear stresses vEd = β VEd/(u d) at
     /// each; the upper limit VRd,max = 0.4 ν fcd at u0 (6.4.5(3), ν <see cref="Nu1"/>); and the resistance without shear
-    /// reinforcement VRd,c = CRd,c k (100 ρl fck)^(1/3) ≥ vmin (6.4.4(1), eq. 6.47 and 6.3N), with CRd,c = 0.18/γc, k = 1 + √(200/d)
-    /// ≤ 2 and ρl = √(ρx ρy) ≤ 0.02. Engine units: b, h and d in m, vEd the column's reaction in kN (β given apart, as 6.4.3
-    /// has it), asx and asy the tension bars per metre (m²/m) in the two directions; the stresses come back in kN/m².
+    /// reinforcement VRd,c = CRd,c k (100 ρl fck)^(1/3) + k1 σcp ≥ vmin + k1 σcp (6.4.4(1), eq. 6.47 and 6.3N), with
+    /// CRd,c = 0.18/γc, k1 = 0.1, k = 1 + √(200/d) ≤ 2 and ρl = √(ρx ρy) ≤ 0.02. σcp is in MPa, compression positive (a slab in
+    /// tension lowers the resistance), and the result never drops below zero. Engine units: b, h and d in m, vEd the column's
+    /// reaction in kN (β given apart, as 6.4.3 has it), asx and asy the tension bars per metre (m²/m) in the two directions; the
+    /// stresses come back in kN/m².
     /// </summary>
     public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) Punching(
-        double b, double h, double d, double vEd, double beta, double asx, double asy, ConcreteValues c)
+        double b, double h, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
     {
         var u0 = 2 * (b + h);
         var u1 = u0 + 4 * Math.PI * d;
@@ -206,7 +208,9 @@ public static class ConcreteDesign
         var crdc = 0.18 / c.GammaC;
         // 6.47 and 6.3N are stresses (MPa) and come back as kN/m²; 0.4 ν fcd is already a kN/m² with c.Fcd in kN/m² (= kPa).
         var vmin = 0.035 * Math.Pow(k, 1.5) * Math.Sqrt(fck);
-        var vRdc = Math.Max(crdc * k * Math.Cbrt(100 * rhoL * fck), vmin);
+        // 6.4.4(1): vRd,c = CRd,c k (100 ρl fck)^(1/3) + k1 σcp ≥ vmin + k1 σcp (k1 = 0.1, σcp in MPa, compression positive). The floor
+        // at zero keeps a slab in net tension from reading a resistance that would hide the need for shear reinforcement.
+        var vRdc = Math.Max(0, Math.Max(crdc * k * Math.Cbrt(100 * rhoL * fck), vmin) + 0.1 * sigmaCp);
         return (u0, u1, beta * vEd / (u0 * d), beta * vEd / (u1 * d), 0.4 * Nu1(c) * c.Fcd, vRdc * 1000, k, rhoL, vmin * 1000);
     }
 
