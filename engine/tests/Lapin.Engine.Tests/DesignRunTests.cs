@@ -361,6 +361,86 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Contains($"(MEd {med:0.#} kN·m, VEd {ved:0.#} kN)", (string?)check["note"]);
     }
 
+    /// <summary>
+    /// The two column pieces that meet at the plan point (x, y) of <see cref="FlatSlabWithColumn"/> with a column above, as the joint's
+    /// ends in the sign the slab's reaction takes: the piece below hands the slab its compression (at its far end, −1), the one above
+    /// takes it up (at its start, +1).
+    /// </summary>
+    static (int Below, AnalysisRun.JointEnd[] Ends) ColumnJoint(AnalysisRun a, double x, double y)
+    {
+        var sp = a.Problem;
+        var pieces = Enumerable.Range(0, Math.Min(sp.Frames.Count, sp.Members.Count))
+            .Where(k => sp.Frames[k].Source.Kind == "column" && Math.Abs(sp.Frames[k].I.At.X - x) < 1e-6 && Math.Abs(sp.Frames[k].I.At.Y - y) < 1e-6)
+            .OrderBy(k => sp.Frames[k].I.At.Z).ToList();
+        Assert.Equal(2, pieces.Count);
+        return (pieces[0], [new AnalysisRun.JointEnd(pieces[0], 1, -1), new AnalysisRun.JointEnd(pieces[1], 0, 1)]);
+    }
+
+    static void SeismicOfTheFlatSlab(Fixture f) => f.Run("analysis.setSeismic", new JsonObject { ["ag"] = 0.30, ["tc"] = 0.7, ["q"] = 1 });
+
+    [Fact]
+    public void A_seismic_bounds_joint_action_is_summed_mode_by_mode_before_the_modes_are_combined()
+    {
+        // Decision 3370: a section's AEd is a magnitude with no sign, so the column pieces' AEd summed at a joint cancelled what
+        // the modes add, and a transfer carried by the earthquake alone read as nought. The bar's own two ends are the case statics
+        // solves in closed form: with no load between them each mode's end moments differ by the shear times the length
+        // (M(L) − M(0) = V L), so the combined difference is L times the combined shear, whatever the modes' signs.
+        var (f, _, _) = FlatSlabWithColumn(x: 2, above: true);
+        SeismicOfTheFlatSlab(f);
+        var a = AnalysisRun.For(f.Session.Reader);
+        var (below, _) = ColumnJoint(a, 2, 2);
+        var bar = a.Problem.Members[below];
+        // A vertical column's local axis 2 lies along y and its axis 3 along −x: its My is the moment about y and its Mz the one about −x.
+        Assert.Equal(1, bar.Ey.Y, 9);
+        Assert.Equal(-1, bar.Ez.X, 9);
+        var joint = a.JointActions([new AnalysisRun.JointEnd(below, 0, 1), new AnalysisRun.JointEnd(below, 1, -1)]);
+        var forces = a.MemberForces(below);
+        Assert.Equal(forces.Count, joint.Count);
+        var (up, down) = (forces.FindIndex(x => x.Key == "seismic/+"), forces.FindIndex(x => x.Key == "seismic/-"));
+        Assert.InRange(up, 0, forces.Count);
+        Assert.InRange(down, 0, forces.Count);
+        // A bound is the gravity part plus or minus AEd, so half the two bounds' difference is AEd.
+        double Aed(Func<AnalysisRun.JointAction, double> q) => (q(joint[up]) - q(joint[down])) / 2;
+        double Shear(Func<Section, double> q) => (q(forces[up].Sections[0]) - q(forces[down].Sections[0])) / 2;
+        Assert.True(Shear(s => s.Vy) > 1 && Shear(s => s.Vz) > 1, "the column takes the earthquake's shear both ways");
+        Assert.Equal(bar.L * Shear(s => s.Vy), Aed(j => j.MX), 6);
+        Assert.Equal(bar.L * Shear(s => s.Vz), Aed(j => j.MY), 6);
+        // The gravity part is the plain sum of the ends' section forces (MX = −Mz, MY = My): a combination without the earthquake
+        // reads exactly that, and the two bounds' mean does.
+        for (var i = 0; i < forces.Count; i++)
+        {
+            var (s0, s1) = (forces[i].Sections[0], forces[i].Sections[^1]);
+            if (forces[i].Seismic) continue;
+            Assert.Equal(s0.N - s1.N, joint[i].N, 6);
+            Assert.Equal(s1.Mz - s0.Mz, joint[i].MX, 6);
+            Assert.Equal(s0.My - s1.My, joint[i].MY, 6);
+        }
+        var (plus0, plus1, minus0, minus1) = (forces[up].Sections[0], forces[up].Sections[^1], forces[down].Sections[0], forces[down].Sections[^1]);
+        Assert.Equal(((plus0.N - plus1.N) + (minus0.N - minus1.N)) / 2, (joint[up].N + joint[down].N) / 2, 6);
+        Assert.Equal(((plus1.Mz - plus0.Mz) + (minus1.Mz - minus0.Mz)) / 2, (joint[up].MX + joint[down].MX) / 2, 6);
+        Assert.Equal(((plus0.My - plus1.My) + (minus0.My - minus1.My)) / 2, (joint[up].MY + joint[down].MY) / 2, 6);
+    }
+
+    [Fact]
+    public void The_punching_check_reads_the_transfer_a_seismic_bound_hands_the_column()
+    {
+        // Decision 3370: with a column above and a column below the slab, the earthquake's moment at the joint is read whole.
+        // The slab's gravity moment at the off-centre column is small (7 kN·m), so β is the earthquake's.
+        var (f, slab, _) = FlatSlabWithColumn(x: 2, above: true);
+        SeismicOfTheFlatSlab(f);
+        var (check, _) = PunchingOf(f, slab);
+        var combination = (string)check["combination"]!;
+        Assert.StartsWith("seismic/", combination);
+        var a = AnalysisRun.For(f.Session.Reader);
+        var (below, ends) = ColumnJoint(a, 2, 2);
+        var joint = a.JointActions(ends)[a.MemberForces(below).FindIndex(x => x.Key == combination)];
+        // 6.4.3 takes the larger β of the two axes; the column is square, so the larger moment sets it.
+        Assert.Equal(joint.N, Val(check, "VEd"), 3);
+        Assert.Equal(Math.Max(Math.Abs(joint.MX), Math.Abs(joint.MY)), Val(check, "MEd"), 3);
+        Assert.Equal(1 + 0.6 * Val(check, "MEd") / Val(check, "VEd") * Val(check, "u1") / 1.252900, Val(check, "β"), 2);
+        Assert.Contains($"(MEd {Val(check, "MEd"):0.#} kN·m, VEd {Val(check, "VEd"):0.#} kN)", (string?)check["note"]);
+    }
+
     [Fact]
     public void A_columns_capital_and_drop_panel_are_left_out_of_its_punching_check()
     {
@@ -409,7 +489,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     /// on the middle column's own lines each way (6.4.3's adjacent spans are the spans on the column's line); being at the edge they
     /// are left out of the punching check, so the slab still answers with the one interior column's.
     /// </summary>
-    static (Fixture F, string Slab, string Beam) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, string kind = "rectangle", double x = 3, double? offLine = null)
+    static (Fixture F, string Slab, string Beam) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, string kind = "rectangle", double x = 3, double? offLine = null, bool above = false)
     {
         var t = AnalysisRunTests.Frame6x4(rebar: true);
         var f = t.F;
@@ -437,6 +517,10 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
             f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = x + off, ["y"] = 0.2, ["typeId"] = type });
             f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = x + off, ["y"] = 0.2 });
         }
+        // The same columns carried up a storey, so the slab's joints have a piece above as well as one below.
+        if (above)
+            foreach (var (cx, cy, ty) in new[] { (x, 2.0, type), (x, 0.0, lineType), (x, 4.0, lineType), (0.0, 2.0, lineType), (6.0, 2.0, lineType) })
+                f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.First, ["x"] = cx, ["y"] = cy, ["typeId"] = ty, ["rotation"] = ty == type ? rotation : 0 });
         f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
         return (f, t.Slab, t.Beams[0]);
     }

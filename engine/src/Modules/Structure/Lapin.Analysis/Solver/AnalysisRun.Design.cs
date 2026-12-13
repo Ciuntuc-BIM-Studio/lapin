@@ -71,6 +71,51 @@ public sealed partial class AnalysisRun
         return o;
     }
 
+    /// <summary>One bar end at a joint: its member, the end (0 the start, 1 the far end) and the factor that turns the section's forces there into the joint's own action.</summary>
+    public readonly record struct JointEnd(int Member, int End, double Action);
+
+    /// <summary>What the bar ends at a joint hand it: the axial force (kN) and the moments (kN·m) about the plan axes, each end's section moments turned by its member's own axes.</summary>
+    public readonly record struct JointAction(double N, double MX, double MY);
+
+    /// <summary>
+    /// What the bar ends at a joint hand it in each ultimate combination (and seismic bound), in the order of <see cref="MemberForces"/>'s
+    /// sets. A static set sums the ends' section forces, each turned into the joint's action by its <see cref="JointEnd.Action"/>.
+    /// A seismic bound adds ± AEd of the joint's own action, the ends' actions summed mode by mode and then combined: a section's
+    /// AEd is a magnitude without a sign, so summing the ends' AEd would cancel the pieces that act the same way, and add those
+    /// that act against each other, whatever the modes did.
+    /// </summary>
+    public List<JointAction> JointActions(IReadOnlyList<JointEnd> ends)
+    {
+        var u = Uls();
+        double At(JointEnd e) => e.End == 0 ? 0 : Problem.Members[e.Member].L;
+        JointAction Sum(Func<JointEnd, Section> section)
+        {
+            double n = 0, mx = 0, my = 0;
+            foreach (var e in ends)
+            {
+                var (s, m) = (section(e), Problem.Members[e.Member]);
+                n += e.Action * s.N;
+                mx += e.Action * (s.My * m.Ey.X + s.Mz * m.Ez.X);
+                my += e.Action * (s.My * m.Ey.Y + s.Mz * m.Ez.Y);
+            }
+            return new JointAction(n, mx, my);
+        }
+        double[]? aed = null;
+        var o = new List<JointAction>();
+        foreach (var s in u.States)
+        {
+            var gravity = Sum(e => MemberAt(e.Member, s.Elements, At(e)));
+            if (s.Seismic is not { } sp) { o.Add(gravity); continue; }
+            aed ??= sp.Run.Combine(r =>
+            {
+                var a = Sum(e => sp.Run.MemberAt(e.Member, r, At(e)));
+                return [a.N, a.MX, a.MY];
+            });
+            o.Add(new JointAction(gravity.N + s.Sign * aed[0], gravity.MX + s.Sign * aed[1], gravity.MY + s.Sign * aed[2]));
+        }
+        return o;
+    }
+
     /// <summary>
     /// A member's deflection (m, square to its axis from the chord between its ends) at 21 points in each case, by the case's
     /// id: what timber's final deflection combines with kdef (§12.4).

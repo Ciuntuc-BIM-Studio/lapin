@@ -947,7 +947,8 @@ public sealed class DesignRun
     /// simplified 1.15 of an interior column (Figure 6.21N) only where 6.4.3's conditions hold — the lateral stability not from the
     /// slabs and columns' frames, the adjacent spans within 25% — and otherwise 6.4.3's general expression from the unbalanced moment
     /// the slab hands the column (eq. 6.39 with W1 of eq. 6.41 at a rectangular column, one β a column axis; eq. 6.42 at a round
-    /// one); the check's note says which and why, and shows the moment. Where vEd at u1 passes vRd,c the check designs the punching shear
+    /// one), in a seismic bound with the pieces' modes summed before they are combined (<see cref="AnalysisRun.JointActions"/>);
+    /// the check's note says which and why, and shows the moment. Where vEd at u1 passes vRd,c the check designs the punching shear
     /// reinforcement of 6.4.5 and lays it out as 9.4.3 asks (<see cref="ConcreteDesign.PunchingReinforcement"/>): the area of one
     /// perimeter of legs, the radial and tangential spacings, at least two perimeters, and uout, the perimeter beyond which no leg
     /// is needed, the outermost one kd inside it (6.4.5(4)). It also reads the bottom bars through each column, which 9.4.1(3) asks
@@ -1127,10 +1128,14 @@ public sealed class DesignRun
                 onBeams.Add(shown);
                 continue;
             }
-            var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();
             // The slab hands the column below its load less what the column above already brings, both compressions: the piece that
             // goes down from the node counts +, the one that goes up − (one column below alone gives −N at its top end).
             var sign = list.Select(x => p.Nodes[n].Z >= (x.End == 0 ? sp.Frames[x.Member].J : sp.Frames[x.Member].I).At.Z ? 1 : -1).ToList();
+            // What the pieces hand the node in each ultimate set (a section's forces are read on its positive face, the part after
+            // it acting on the part before, and the pieces stand on either side of the joint, so each is turned into the joint's own
+            // action by the sign the reaction VEd takes). A seismic bound's AEd is combined from the pieces' summed modes, never
+            // from each piece's own AEd, a magnitude that would cancel what the modes add (and add what they cancel).
+            var joint = Run.JointActions(list.Select((x, i) => new AnalysisRun.JointEnd(x.Member, x.End, -sign[i])).ToList());
             var j = at[n];
             // A region that misses this column's strip is told of here, where the check reaches the column: a top-up set drawn round
             // one interior column says nothing about the edge columns the check leaves out.
@@ -1155,32 +1160,18 @@ public sealed class DesignRun
             // Crushing at u0 (6.4.5(3)) is tracked apart from the worst utilisation: a combination whose resistance floors at
             // zero reads infinite utilisation, and the strict worst-utilisation pick would hide another combination's crushing.
             var worstVEd0Ratio = 0.0;
-            for (var si = 0; si < sets.Count && si < forces[0].Count && si < nodal.Count; si++)
+            for (var si = 0; si < sets.Count && si < joint.Count && si < nodal.Count; si++)
             {
-                var vEd = 0.0;
-                for (var i = 0; i < list.Count; i++)
-                {
-                    var sections = forces[i][si].Sections;
-                    vEd += -sign[i] * (list[i].End == 0 ? sections[0] : sections[^1]).N;
-                }
+                var vEd = joint[si].N;
                 if (vEd <= 0) continue;
                 var beta = Beta;
                 var moment = 0.0;
                 if (!simplified)
                 {
-                    // The unbalanced moment the slab hands the column in this combination: each of the column's pieces where it meets
-                    // the slab carries the same transfer with opposite signs (a section's forces are read on its positive face, the part
-                    // after it acting on the part before, and the pieces stand on either side of the joint), so each is turned into the
-                    // joint's own action by the sign the reaction VEd takes, then summed on the plan axes and onto the column's axes 2
-                    // and 3 — the axes the solver turned by the frame's rotation, so a turned column's moment lands on its own sides too.
-                    double alongX = 0, alongY = 0;
-                    for (var i = 0; i < list.Count; i++)
-                    {
-                        var e = sp.Members[list[i].Member];
-                        var sec = list[i].End == 0 ? forces[i][si].Sections[0] : forces[i][si].Sections[^1];
-                        alongX += -sign[i] * (sec.My * e.Ey.X + sec.Mz * e.Ez.X);
-                        alongY += -sign[i] * (sec.My * e.Ey.Y + sec.Mz * e.Ez.Y);
-                    }
+                    // The unbalanced moment the slab hands the column in this combination: the pieces' moments at the joint summed on
+                    // the plan axes, then onto the column's axes 2 and 3 — the axes the solver turned by the frame's rotation, so a
+                    // turned column's moment lands on its own sides too.
+                    var (alongX, alongY) = (joint[si].MX, joint[si].MY);
                     var own = sp.Members[list[Support(n, list)].Member];
                     // 6.4.3's c1 is the column's side parallel to the eccentricity: the moment about its axis 2 bends it along axis 3
                     // (its width) and the one about axis 3 along axis 2 (its depth), whatever the column's turn — the bounding extents
