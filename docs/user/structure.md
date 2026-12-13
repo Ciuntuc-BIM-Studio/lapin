@@ -17,6 +17,26 @@ The **Structure** tab holds the frame and the foundations.
 
 **Changing a column's or a beam's type and size.** Select it: **Properties → Model (3D) → Structure** has its **Type** (several selected change together) and its material. Its section's size belongs to its type: **Structure types…** beside the list changes it for every element of the type, or makes a new type for this one.
 
+## Trusses and frames from lines
+
+Draw a truss (or any frame of members: bracing, a lattice girder, a pergola's frame) as lines, give the lines profiles, and Lapin makes it one element.
+
+1. Open a **section**, an **elevation** or a **reference plane** where the truss stands (a plan works too, for a horizontal frame), and draw each member's axis with the **Draft** tools: lines or polylines, meeting at their ends or ending on another member's line. To give lines a profile as you draw, put them on a layer named after it: `45x195 mm`, `45x95 mm`, `IPE 200`, `RHS 100×100×5`.
+2. Select the lines and click **Structure → Truss from lines** (also on the **Wood** tab). **Convert to…** opens on **Member frame (truss)**: choose the chords' and the webs' profile (timber sizes or steel profiles), the grade, whether a layer named as a profile gives its lines that profile, and the kind (truss, braced frame, girder…). The list shows what will be made; **Convert** makes it, one step to undo.
+
+Each line becomes a member. Lines on the outline are **chords** (top and bottom) or end **posts**; lines inside are **webs** (upright ones posts). At each node the members are cut: chords meeting chords are mitred (in line, cut square), a web stops against a chord's face, a post under the apex stops against both top chords. The whole truss is one element; its members are listed in its Properties with their **cutting lengths**.
+
+**Properties → Members** of a truss:
+
+- **Type**: the truss's lines and profiles belong to its type, so every truss of the type follows a change. **Edit the type** opens it (material, grade, kind for IFC).
+- The **members' table**: each member's role, profile and grade (empty: the type's grade). A change is one step and every truss of the type follows.
+- **Repeat**: a spacing and a count make copies along the truss's normal (a run of trusses along the building, at 600 mm say), each its own element of the same type; **Reversed** goes the other way. **Move**, **Copy**, **Rotate** and **Array** work on trusses too, so an array along the ridge's line places them along it.
+- **Edit lines**: with a section or reference plane through the truss in front, its lines are drawn there as drafted lines on layers named after their profiles. Move, add or delete lines with the Draft tools, select the truss and the new lines together and click **Structure → Replace frame lines** (under **Truss from lines**). A line where a member was stays that member (its profile and its IFC id); a new line is a new member.
+
+Timber trusses are listed in **Wood → Timber schedule** (frame, member, section, grade, length, pieces, volume; repeats add their pieces). **Structure → Member frames schedule** lists every frame, timber or steel. In IFC a truss is an IfcElementAssembly (TRUSS, or the kind chosen) of IfcMembers (CHORD, POST, MEMBER…), each with its role, section, grade and length in `Lapin_FrameMember`.
+
+Not yet: lap joints and gusset or nail plates, a single-line symbol in framing plans, trusses that follow a roof's slopes on their own, and parametric templates (span and height as formulas).
+
 ## Temporary dimensions
 
 Select one column in a plan and Lapin draws its **temporary dimensions**, along each of its own axes, to the nearest parallel wall face, column or grid axis on each side; select one straight beam and they run across it to the parallel beams, walls and grid axes either side, and from each free end along it to the beam or wall it runs toward, as a [wall's](walls.md#temporary-dimensions) do.
