@@ -24899,6 +24899,62 @@ export const scenes = [
       await t.ui({ dialog: null });
     },
   },
+  {
+    // Shift + click builds a selection of several elements, of any kind (in-app report #304); the mouse style's own keys (Preferences → Mouse), Tab cycles what lies under the cursor (report #303).
+    id: 'select-add-click',
+    touches: ['core', 'architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      const h = await house(t, { roof: false });
+      const view = `plan:${h.storey}`;
+      const txt = (await t.cmd('drafting.addText', { viewId: view, at: [2, 4], text: 'Note' })).id;
+      const line = (await t.cmd('drafting.draw', { viewId: view, shape: { type: 'polyline', pts: [[8.5, 2], [11, 2]], closed: false } })).ids[0];
+      await t.fit();
+      const sel = async () => page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selected);
+      const clickAt = async (x, y, mods = []) => {
+        const [px, py] = await t.planPoint(x, y);
+        await page.mouse.move(px, py, { steps: 3 });
+        for (const m of mods) await page.keyboard.down(m);
+        await page.mouse.click(px, py);
+        for (const m of mods) await page.keyboard.up(m);
+        await t.wait(300);
+      };
+      await page.evaluate(async () => (await import('/src/app/prefs.ts')).usePrefs.setState({ navStyle: 'lapin' }));
+      // Lapin's own mouse: a click replaces, Shift adds (and takes out what is already in).
+      await clickAt(4.5, 0);
+      t.expect((await sel()).length === 1, 'a click selects one element');
+      await clickAt(4.5, 8, ['Shift']);
+      t.expect((await sel()).length === 2, `Shift + click adds a wall (${(await sel()).length} selected)`);
+      await clickAt(2, 4, ['Shift']);
+      t.expect((await sel()).includes(txt) && (await sel()).length === 3, `Shift + click adds a drafting text (${(await sel()).length} selected)`);
+      await clickAt(9.5, 2, ['Shift']);
+      t.expect((await sel()).includes(line) && (await sel()).length === 4, `Shift + click adds a drafting line (${(await sel()).length} selected)`);
+      await clickAt(4.5, 8, ['Shift']);
+      t.expect((await sel()).length === 3, 'Shift + click on one already selected takes it out');
+      await clickAt(9, 6.5);
+      t.expect((await sel()).length === 1, 'a plain click replaces the selection');
+      // AutoCAD-like and Revit-like: Ctrl adds, Shift takes out; a Shift + click on what is not selected says so.
+      await page.evaluate(async () => (await import('/src/app/prefs.ts')).usePrefs.setState({ navStyle: 'autocad' }));
+      await clickAt(4.5, 0);
+      await clickAt(4.5, 8, ['Control']);
+      t.expect((await sel()).length === 2, `Ctrl + click adds in the AutoCAD-like style (${(await sel()).length} selected)`);
+      await clickAt(2, 4, ['Shift']);
+      t.expect((await sel()).length === 2, 'Shift + click on what is not selected adds nothing there');
+      t.expect(/mouse style/.test(await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().notice ?? '')), 'and says what the keys are');
+      await page.evaluate(async () => (await import('/src/app/prefs.ts')).usePrefs.setState({ navStyle: 'lapin' }));
+      // A ceiling plan: a click inside the ceiling selects the ceiling (idea #303), a wall on its edge the wall.
+      await t.cmd('architecture.addRoom', { storeyId: h.storey, x: 3.5, y: 4 });
+      const ceil = (await t.cmd('architecture.addCeiling', { storeyId: h.storey, x: 3.5, y: 4 })).id;
+      const plan = (await t.cmd('view.create', { kind: 'plan', storeyId: h.storey, name: 'Ceiling plan' })).id;
+      await t.cmd('view.setRange', { id: plan, look: 'up', top: { level: 'self', offset: 3 }, bottom: { level: 'self', offset: 0 }, depth: { level: 'self', offset: 0 } });
+      await t.wait(600);
+      await openFromBrowser(t, 'Ceiling plan', 2500);
+      await t.fit();
+      await clickAt(2, 6);
+      t.expect((await sel())[0] === ceil, `a click inside the ceiling selects it (${(await sel())[0]})`);
+    },
+  },
 ];
 
 /** A one-page PDF whose page shows the lines given, in Helvetica, one under the other (text a reader can extract). */

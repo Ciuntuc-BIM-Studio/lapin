@@ -66,6 +66,8 @@ Seen from below in 3D, a 600 × 1200 grid ceiling with a light panel and a diffu
 
 On a plan, a ceiling is drawn as the outline of what lies above the cut, as other overhead elements are, if the view's style shows overhead (**View → View settings**). To see the ceilings from below, set the plan's **Seen from** to **below (ceiling plan)** in **View → View settings**: a reflected ceiling plan. See [Views](views.md).
 
+**Selecting a ceiling in a plan.** In a ceiling plan, a click anywhere inside a ceiling's outline selects the ceiling, not only its edge: what is cut or drawn over it (a wall, a column, a light panel's symbol) is taken first, and a room's area or the floor slab under it comes after the ceiling. In a floor plan the ceiling's area is the last thing a click takes, so a click in a room selects the room; to take the ceiling there, press <kbd>Tab</kbd> with the pointer over it (it lights the next element under the pointer, <kbd>Shift</kbd> <kbd>Tab</kbd> the one before, and a click selects the lit one: see [Interface](interface.md)).
+
 ![The ceilings in a reflected ceiling plan](shots/ceilings-plan.webp)
 
 ## Quantities and IFC

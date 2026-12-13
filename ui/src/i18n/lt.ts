@@ -125,6 +125,7 @@ export const LT: Record<string, string> = {
   "Erase what is in the marquee": "Ištrinti tai, kas žymėjimo rėmelyje",
   "Clear the marquee (the selection stays)": "Išvalyti žymėjimo rėmelį (žymėjimas lieka)",
   "Nothing in the marquee.": "Žymėjimo rėmelyje nieko nėra.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Šiame pelės stiliuje Shift pašalina elementus iš pasirinkimo, o Ctrl juos prideda (Failas → Nuostatos arba pelės stilius būsenos juostoje).",
   "Marquee": "Žymėjimo rėmelis",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Nubrėžti stačiakampį ar daugiakampį, kuris lieka plane ir pažymi tai, kas jame",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Žymėjimo rėmelis: pirmasis kampas [Polygon/Crossing/Clear]",

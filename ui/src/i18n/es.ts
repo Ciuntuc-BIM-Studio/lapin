@@ -117,6 +117,7 @@ export const ES: Record<string, string> = {
   "Erase what is in the marquee": "Borrar lo que hay en la marquesina",
   "Clear the marquee (the selection stays)": "Quitar la marquesina (la selección se queda)",
   "Nothing in the marquee.": "Nada en la marquesina.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "En este estilo de ratón, Mayús quita elementos de la selección; Ctrl los añade (Archivo → Preferencias, o el estilo de ratón en la barra de estado).",
   "Marquee": "Marquesina",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Dibuja un rectángulo o un polígono que se queda en el plano y selecciona lo que hay dentro",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Marquesina: primera esquina [Polygon/Crossing/Clear]",

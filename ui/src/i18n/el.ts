@@ -115,6 +115,7 @@ export const EL: Record<string, string> = {
   "Erase what is in the marquee": "Διαγραφή όσων είναι στο πλαίσιο επιλογής",
   "Clear the marquee (the selection stays)": "Καθαρισμός του πλαισίου επιλογής (η επιλογή μένει)",
   "Nothing in the marquee.": "Τίποτα στο πλαίσιο επιλογής.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Στο στυλ αυτό του ποντικιού το Shift αφαιρεί στοιχεία από την επιλογή· το Ctrl τα προσθέτει (Αρχείο → Προτιμήσεις ή το στυλ ποντικιού στη γραμμή κατάστασης).",
   "Marquee": "Πλαίσιο επιλογής",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Σχεδίαση ορθογωνίου ή πολυγώνου που μένει στην κάτοψη και επιλέγει ό,τι είναι μέσα του",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Πλαίσιο επιλογής: πρώτη γωνία [Polygon/Crossing/Clear]",

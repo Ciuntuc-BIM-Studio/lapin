@@ -117,6 +117,7 @@ export const FR: Record<string, string> = {
   "Erase what is in the marquee": "Effacer ce qui est dans le rectangle de sélection",
   "Clear the marquee (the selection stays)": "Effacer le rectangle de sélection (la sélection reste)",
   "Nothing in the marquee.": "Rien dans le rectangle de sélection.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Dans ce style de souris, Maj retire des éléments de la sélection ; Ctrl les ajoute (Fichier → Préférences, ou le style de souris dans la barre d'état).",
   "Marquee": "Rectangle de sélection",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Dessiner un rectangle ou un polygone qui reste sur le plan et sélectionne ce qu’il contient",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Rectangle de sélection : premier coin [Polygon/Crossing/Clear]",

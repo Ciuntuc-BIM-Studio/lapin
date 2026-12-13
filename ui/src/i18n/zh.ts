@@ -117,6 +117,7 @@ export const ZH: Record<string, string> = {
   "Erase what is in the marquee": "删除选取框内的对象",
   "Clear the marquee (the selection stays)": "清除选取框（选择保留）",
   "Nothing in the marquee.": "选取框内没有对象。",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "在此鼠标样式中，Shift 从选择中移除对象，Ctrl 添加对象（文件 → 首选项，或状态栏中的鼠标样式）。",
   "Marquee": "选取框",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "绘制一个保留在平面图上的矩形或多边形，并选择其中的对象",
   "Marquee: first corner [Polygon/Crossing/Clear]": "选取框：第一个角点 [Polygon/Crossing/Clear]",

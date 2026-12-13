@@ -115,6 +115,7 @@ export const SV: Record<string, string> = {
   "Erase what is in the marquee": "Radera det som är i markeringsramen",
   "Clear the marquee (the selection stays)": "Ta bort markeringsramen (markeringen finns kvar)",
   "Nothing in the marquee.": "Inget i markeringsramen.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "I den här musstilen tar Skift bort element ur markeringen; Ctrl lägger till dem (Arkiv → Inställningar, eller musstilen i statusfältet).",
   "Marquee": "Markeringsram",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Rita en rektangel eller polygon som stannar på planen och väljer det som är i den",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Markeringsram: första hörnet [Polygon/Crossing/Clear]",

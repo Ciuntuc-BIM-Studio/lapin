@@ -117,6 +117,7 @@ export const DE: Record<string, string> = {
   "Erase what is in the marquee": "Löschen, was im Auswahlrechteck liegt",
   "Clear the marquee (the selection stays)": "Auswahlrechteck entfernen (die Auswahl bleibt)",
   "Nothing in the marquee.": "Nichts im Auswahlrechteck.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Umschalt entfernt in diesem Mausstil Elemente aus der Auswahl; Strg fügt sie hinzu (Datei → Einstellungen oder der Mausstil in der Statusleiste).",
   "Marquee": "Auswahlrechteck",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Ein Rechteck oder Polygon zeichnen, das im Plan bleibt und auswählt, was darin liegt",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Auswahlrechteck: erste Ecke [Polygon/Crossing/Clear]",

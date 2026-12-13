@@ -6,7 +6,7 @@ import { NAV_STYLES } from '../app/navStyle';
 import { setDisplay } from '../app/display';
 import { useScope } from './scope';
 import { openGroup, shownSelection } from './groups';
-import { assemblyPath, drillEscape, drillInside, drillLevel, drillTarget, pickByMods, pickClick, pickRegion, useDrill } from './assemblies';
+import { SHIFT_REMOVES, assemblyPath, drillEscape, drillInside, drillLevel, drillTarget, pickByMods, pickClick, pickRegion, useDrill } from './assemblies';
 
 const node = (id: string, type: string, storeyId: string | null = 's'): NodeDto => ({ id, type, name: id, parentId: storeyId, px: 0, py: 0, props: {}, editable: true, module: null, storeyId });
 const rel = (id: string, cls: string, relating: string, related: string[]): [string, RelationDto] => [id, { id, class: cls, relating, related }];
@@ -170,5 +170,54 @@ describe('Shift on empty space', () => {
     useUi.setState({ selected: ['w'], selection: 'w' });
     pickByMods('c1', shift, NAV_STYLES.lapin);
     expect(sel()).toEqual(['w', 'c1']);
+  });
+});
+
+// In-app report #304: Shift + click builds a selection of elements of any kind in Lapin's style; in the styles where Shift takes out, it says so.
+describe('Shift + click adds, by the mouse style (report #304)', () => {
+  const shift = { shift: true, ctrl: false, alt: false };
+  const ctrl = { shift: false, ctrl: true, alt: false };
+  const unrelated = ['w', 'sp', 'c1', 'p']; // a wall, a room, a column, a steel member: kinds of every sort
+
+  it('Lapin: each Shift + click adds the next, whatever its kind, and one already in comes out', () => {
+    pickByMods('w', { shift: false, ctrl: false, alt: false }, NAV_STYLES.lapin);
+    for (const id of unrelated.slice(1)) pickByMods(id, shift, NAV_STYLES.lapin);
+    expect(sel()).toEqual(unrelated);
+    pickByMods('sp', shift, NAV_STYLES.lapin);
+    expect(sel()).toEqual(['w', 'c1', 'p']);
+  });
+
+  it('the drilling on or off changes nothing for it', () => {
+    for (const drill of [false, true]) {
+      setDisplay({ drillSelect: drill });
+      useUi.setState({ selected: ['sp'], selection: 'sp' });
+      pickByMods('w', shift, NAV_STYLES.lapin);
+      pickByMods('h', shift, NAV_STYLES.lapin);
+      expect(sel()).toEqual(['sp', 'w', 'h']);
+    }
+  });
+
+  it('ArchiCAD-like, SketchUp-like, Blender-like and Rhino-like: Shift adds (or toggles)', () => {
+    for (const style of ['archicad', 'sketchup', 'blender', 'rhino'] as const) {
+      useUi.setState({ selected: ['w'], selection: 'w' });
+      pickByMods('sp', shift, NAV_STYLES[style]);
+      expect(sel()).toEqual(['w', 'sp']);
+    }
+  });
+
+  it('Revit-like and AutoCAD-like: Ctrl adds, and Shift on something not selected changes nothing but says what the keys are', () => {
+    for (const style of ['revit', 'autocad'] as const) {
+      useUi.setState({ selected: ['w'], selection: 'w', notice: null });
+      pickByMods('sp', ctrl, NAV_STYLES[style]);
+      expect(sel()).toEqual(['w', 'sp']);
+      expect(useUi.getState().notice).toBeNull();
+      pickByMods('c1', shift, NAV_STYLES[style]);
+      expect(sel()).toEqual(['w', 'sp']);
+      expect(useUi.getState().notice).toBe(SHIFT_REMOVES);
+      useUi.setState({ notice: null });
+      pickByMods('sp', shift, NAV_STYLES[style]);
+      expect(sel()).toEqual(['w']);
+      expect(useUi.getState().notice).toBeNull();
+    }
   });
 });

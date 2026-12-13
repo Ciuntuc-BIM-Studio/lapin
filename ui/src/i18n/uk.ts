@@ -117,6 +117,7 @@ export const UK: Record<string, string> = {
   "Erase what is in the marquee": "Стерти те, що в рамці виділення",
   "Clear the marquee (the selection stays)": "Прибрати рамку виділення (виділення залишається)",
   "Nothing in the marquee.": "У рамці виділення нічого немає.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "У цьому стилі миші Shift прибирає елементи з виділення, а Ctrl додає їх (Файл → Налаштування або стиль миші в рядку стану).",
   "Marquee": "Рамка виділення",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Накреслити прямокутник або багатокутник, що лишається на плані й виділяє те, що всередині",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Рамка виділення: перший кут [Polygon/Crossing/Clear]",
