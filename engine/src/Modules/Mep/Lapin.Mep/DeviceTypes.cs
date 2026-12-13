@@ -7,7 +7,7 @@ namespace Lapin.Mep;
 
 /// <summary>A device type's kind: the role it is, its body and coded symbol, and its built-in values (indicative).</summary>
 public sealed record DeviceKind(string Key, string Label, string Role, string Body, string Symbol, string Mounting, double Width, double Depth, double Height,
-    double Mount, double Power, int Gangs = 1, bool Recess = false);
+    double Mount, double Power, int Gangs = 1, bool Recess = false, int Modules = 0);
 
 /// <summary>
 /// Device types (forum topic 329, docs/plan-mep-hosted-devices.md S3, decision 1507): an outlet's, switch's or light's type
@@ -30,6 +30,11 @@ public static class DeviceTypes
         new("downlight", "Downlight", "light", "downlight", "downlight", "ceiling", 0.09, 0.09, 0.03, 0, 8),
         new("pendant", "Pendant", "light", "pendant", "light", "ceiling", 0.35, 0.35, 0.8, 0, 40),
         new("linear", "Linear luminaire", "light", "linear", "linear", "ceiling", 1.2, 0.07, 0.06, 0, 36),
+        // Mounting boxes (forum topic 451, decision 3255): flush boxes by their modules; indicative sizes.
+        new("box1", "Round flush box", Frames.Role, "role", "frame", "wall", 0.068, 0.05, 0.068, 0.30, 0, Recess: true, Modules: 1),
+        new("box3", "Flush box, 3 modules", Frames.Role, "role", "frame", "wall", 0.108, 0.05, 0.07, 0.30, 0, Recess: true, Modules: 3),
+        new("box4", "Flush box, 4 modules", Frames.Role, "role", "frame", "wall", 0.13, 0.05, 0.075, 0.30, 0, Recess: true, Modules: 4),
+        new("box7", "Flush box, 7 modules", Frames.Role, "role", "frame", "wall", 0.196, 0.05, 0.075, 0.30, 0, Recess: true, Modules: 7),
         new("wallLight", "Wall light", "light", "wallLight", "wallLight", "wall", 0.2, 0.12, 0.15, 2.0, 15),
         // A node of the user's own (decisions 2324–2326): any role (a cabinet, a junction box, a pump), its body a part of the Parts
         // editor, its ports placed on it once; the role says its IFC class and what it is in its system.
@@ -94,7 +99,8 @@ public static class DeviceTypes
     /// <summary>The type's default mounting height, null when it has no type (the role's then).</summary>
     public static double? Mount(IModelView m, Entity e) => N(SpecOf(m, e), "mount");
     public static string? MountFrom(IModelView m, Entity e) => (string?)SpecOf(m, e)?["mountFrom"];
-    public static bool Recess(IModelView m, Entity e) => e.Attrs[HostedDevices.RecessKey] is JsonValue v && v.TryGetValue<bool>(out var own) ? own : SpecOf(m, e)?["recess"] is JsonValue t && t.TryGetValue<bool>(out var b) && b;
+    public static bool Recess(IModelView m, Entity e) => e.Attrs[HostedDevices.RecessKey] is JsonValue v && v.TryGetValue<bool>(out var own) ? own
+        : SpecOf(m, e)?["recess"] is JsonValue t && t.TryGetValue<bool>(out var b) ? b : e.Str("role") == Frames.Role;
     public static double? Power(IModelView m, Entity e) => e.NumOrNull("duty") ?? N(SpecOf(m, e), "power");
     public static int Gangs(IModelView m, Entity e) => (int)(N(SpecOf(m, e), "gangs") ?? 1);
     public static string? Mounting(IModelView m, Entity e) => (string?)SpecOf(m, e)?["mounting"];
@@ -107,6 +113,7 @@ public static class DeviceTypes
             ["kind"] = k.Key, ["mounting"] = k.Mounting, ["width"] = k.Width, ["depth"] = k.Depth, ["height"] = k.Height,
             ["mount"] = k.Mount, ["power"] = k.Power, ["gangs"] = k.Gangs, ["recess"] = k.Recess,
         };
+        if (k.Modules > 0) s[Frames.ModulesKey] = k.Modules;
         foreach (var (key, v) in given ?? []) if (key != "kind" && v != null) s[key] = v.DeepClone();
         // A custom node is of the role given (a consumer unit's by default), its ports its role's until the user places its own.
         if (k.Key == NodeKind)

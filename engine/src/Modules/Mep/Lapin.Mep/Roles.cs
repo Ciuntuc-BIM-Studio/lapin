@@ -129,6 +129,11 @@ public static class Roles
         new("light", "Light", "IfcLightFixture", "POINTSOURCE", new(0.2, 0.2, 0.1), 2.4, [E("in", Flow.In, new(0, 0, 0.1), Up)], "light", "endpoint", 10, "W"),
         new("switch", "Switch", "IfcSwitchingDevice", "TOGGLESWITCH", new(0.08, 0.04, 0.08), 1.1,
             [E("in", Flow.In, new(-0.02, 0, 0.08), Up), E("out", Flow.Out, new(0.02, 0, 0.08), Up)], "switch", "inline"),
+        // A mounting box (forum topic 451, decision 3255): the flush box, back box or mounting frame the equipment sits in (an
+        // Italian 503 box: 3 modules, 108 × 70 × 50 mm); conduits come into its top and bottom, any number each, in or out. The
+        // devices in it are its parts (Frames). Inline: dropped on a run, it splits it, as a conduit runs through the box.
+        new("frame", "Mounting box", "IfcJunctionBox", "POWER", new(0.108, 0.05, 0.07), 0.3,
+            [E("top", Flow.Both, new(0, 0, 0.07), Up), E("bottom", Flow.Both, new(0, 0, 0), Down)], "frame", "inline"),
         // Ventilation
         new("fan", "Fan", "IfcFan", "TUBEAXIAL", new(0.3, 0.15, 0.15), 2.2,
             [new("in", "supplyAir", Flow.In, new(-0.15, 0, 0.075), Left, 0.125), new("out", "supplyAir", Flow.Out, new(0.15, 0, 0.075), Right, 0.125)], "fan", "source", 120, "L/s"),

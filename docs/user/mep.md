@@ -123,6 +123,34 @@ On the plan a wall device's symbol touches the face and opens into the room, the
 
 **Schedules → Lights, switches and outlets** lists every device with its room, what it is mounted on, its height ("1.10 FFL") and its switch leg. In IFC a device keeps its class (IfcOutlet, IfcSwitchingDevice, IfcLightFixture…), says what it is mounted on with an IfcRelConnectsElements named "Mounted on", and each switch leg is an IfcDistributionCircuit of type LIGHTING grouping the switch and its lights; a Lapin file read back has its devices hosted again.
 
+### Mounting boxes first, equipment after
+
+An electrician's drawing for the builder shows what goes into the walls: the **mounting boxes** (flush boxes, back boxes, mounting frames) and the conduits between them. What sits in each box is a second drawing or a list. Lapin works the same way:
+
+1. Place the boxes with **Device** (DV), choosing **Mounting box** or one of Lapin's flush boxes (round, 3, 4 or 7 modules; indicative). On a wall a box is sunk into it, its front on the face, its recess as deep as it.
+2. Join the boxes with conduits: **Run** with **Port to port** gives a level conduit between two boxes at their height. A box's **top** and **bottom** ports each take any number of conduits.
+3. Select a box: Properties shows its **Modules** (used / available) and its **Equipment**. **Add device…** puts a socket, a switch, a dimmer or a light (a type of the project, one of Lapin's, or a plain one) into it. Each device takes its slot along the box, turns and moves with it, and goes when the box is deleted; **Take out of the box** (the cross) lets it stand on its own again. A box given more modules than it has says **over**.
+![A mounting box selected: its modules used and the socket and switch fitted into it](shots/mep-frame-properties.webp)
+
+4. **Layout → Equipment plan** makes a plan of the storey that draws each box's devices in a row in front of it; the plans you had still show the boxes and conduits only. **Frames or equipment** switches the plan in front between the two. **Schedules → Frames and their equipment** lists every box with its room, height and modules, and the devices in it.
+
+![An equipment plan: the boxes on the front wall with the conduit between them, the socket and the switch drawn in front of the first box](shots/mep-equipment-plan.webp)
+
+Placing a device on its own works as before; such a device is drawn on every plan and can be fitted into a box later (`mep.fitDevice` with its id moves its runs onto the box). In IFC a box is an IfcJunctionBox (POWER) and its devices are its parts (IfcRelAggregates).
+
+### Electrical calculation: loads, currents and voltage drop
+
+Lapin works out each electrical circuit from the model, every time you look, never stored: change a run, a load or a value and the numbers follow.
+
+- A **board** is a consumer unit (or a node of your own of that role). Each run leaving it starts a **circuit**: everything reached from that run through runs, tees, mounting boxes and switches, up to another board (a sub-board counts as one load, its own demand).
+- A device's **load** is its Duty, else its type's power, else its role's; a box's load is its devices'.
+- Select the circuit's first run (its *home run*) to see the circuit in Properties: connected load, demand (× its **demand factor**), current, its **voltage drop** at the farthest load and the check against its **limit** (shown in red when over). There you set its **name**, **use** (lighting, power, other; Auto: lighting when every load is a light), single or three phase, **cos φ**, demand factor, **cross-section** and conductor (copper, aluminium), and its own limit. Any other run shows its current, length and drop, and may have its own cross-section. A board shows its circuits and its demand with its **diversity** (its own, else by its number of circuits). A box or a device shows its load, its circuit and the drop where it is.
+- The formulas: I = P / (U₀ cos φ), three phase P / (√3 U cos φ); ΔU = b (ρ₁ L / S cos φ + λ L sin φ) I with b = 2 single phase and 1 three phase (IEC 60364-5-52, Annex G), L each run's length as built. Each piece of a run carries the current of what lies beyond it.
+- **MEP → Electrical calculation…** holds the system's values: U₀ 230 V, U 400 V, cos φ 0.9, ρ₁ 0.0225 (copper) and 0.036 (aluminium) Ω mm²/m, λ 0.08 mΩ/m, limits 3 % lighting and 5 % other uses, demand factors, default cross-sections and the board diversity table (1:1, 2:0.9, 4:0.8, 6:0.7, 10:0.6). Lapin's values are marked **indicative**: the norms and factors are yours to check and change for the project.
+- **Schedules → Electrical circuits** lists every circuit under its board with its loads, demand, current, cross-section, length, ΔU and the check, and each board's totals. In IFC each circuit is an IfcDistributionCircuit, and the results go out as Lapin's own property sets (`Lapin_ElectricalCircuit`, `Lapin_ElectricalRun`, `Lapin_ElectricalBoard`, `Lapin_ElectricalFrame`).
+
+![A circuit's home run selected: its loads, current, voltage drop against its limit, and the circuit's data](shots/mep-circuit-properties.webp)
+
 ## Systems
 
 **Systems…** lists the systems of the project and the defaults of the current one: the size, the plane and the elevations of each plane, the slope (drainage), whether runs are drawn as a pair (heating: supply and return) and how far apart, the material and the insulation. Change a default and every node and run without a value of its own follows.

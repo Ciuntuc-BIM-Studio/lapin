@@ -409,6 +409,18 @@
       "lo": "ສະວິດ",
       "zh": "开关"
     },
+    "Mounting box": {
+      "ro": "Doză de aparataj",
+      "es": "Caja de mecanismos",
+      "de": "Gerätedose",
+      "fr": "Boîte d'encastrement",
+      "da": "Indbygningsdåse",
+      "it": "Scatola portafrutti",
+      "pl": "Puszka instalacyjna",
+      "pt": "Caixa de embutir",
+      "lo": "ກ່ອງຕິດຕັ້ງ",
+      "zh": "安装盒"
+    },
     "Fan": {
       "ro": "Ventilator",
       "es": "Ventilador",

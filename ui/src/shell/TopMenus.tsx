@@ -1,10 +1,11 @@
 /** The Edit, Project and Tools menus beside File (shell/menus.ts holds what they list). */
 
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef } from 'react';
 import { bindingText, useBindings } from '../app/commands';
 import { useSession } from '../engine/session';
 import { isGuest, useShare } from '../engine/share';
 import { t } from '../i18n';
+import { useMenuOpen } from './openMenu';
 import { MENUS, menuGroups, type MenuId, type MenuItem } from './menus';
 
 /** Arrow keys, Home and End move between a menu's entries; Escape closes it (the same for the mouse and the keyboard). */
@@ -31,7 +32,7 @@ function Entry({ item, step, onRun }: { item: MenuItem; step: string | null; onR
 
 /** One menu of the top bar; hidden when the edition or the participant leaves it nothing. */
 export function TopMenu({ menu }: { menu: MenuId }) {
-  const [open, setOpen] = useState(false);
+  const { open, set: setOpen, hover } = useMenuOpen(menu);
   const ref = useRef<HTMLDivElement>(null);
   useBindings();
   const doc = useSession((s) => s.doc);
@@ -43,7 +44,7 @@ export function TopMenu({ menu }: { menu: MenuId }) {
   const show = (on: boolean, focus = false) => { setOpen(on); if (on && focus) setTimeout(() => ref.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus(), 0); };
   return (
     <span className="menu-host" data-menu-of={menu} onKeyDown={(e) => { if (open && e.key === 'Escape') { setOpen(false); (ref.current?.previousElementSibling as HTMLElement | null)?.focus(); } }}>
-      <button type="button" className={`tab${open ? ' on' : ''}`} aria-haspopup="menu" aria-expanded={open} onClick={() => show(!open)}
+      <button type="button" className={`tab${open ? ' on' : ''}`} aria-haspopup="menu" aria-expanded={open} onClick={() => show(!open)} onMouseEnter={hover}
         onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); show(true, true); } }}>{t(MENUS[menu].label)}</button>
       {open && (
         <div className="menu" role="menu" ref={ref} onMouseLeave={() => setOpen(false)}
