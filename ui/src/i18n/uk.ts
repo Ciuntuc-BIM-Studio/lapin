@@ -17841,6 +17841,10 @@ export const UK: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl вибирає грані й ребра",
   "Close: every mode off": "Закрити: усі режими вимкнені",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Грані, ребра й контури: увімкніть режим на панелі над 3D-видом, потім клацніть те, що підсвітиться.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Від порту до порту',
+  'Straight from port to port': 'Прямо від порту до порту',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Прямо від порту до порту: траса йде однією лінією між портами, які з’єднує, не опускаючись до своєї площини на кінцях',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

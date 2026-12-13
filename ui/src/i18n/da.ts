@@ -11681,6 +11681,10 @@ export const DA: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl vælger flader og kanter",
   "Close: every mode off": "Luk: alle tilstande fra",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Flader, kanter og afgrænsninger: slå en tilstand til i bjælken over 3D-visningen, og klik så på det, der lyser op.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Port til port',
+  'Straight from port to port': 'Lige fra port til port',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Lige fra port til port: føringen går i én linje mellem de porte, den forbinder, uden at falde til sit plan ved enderne',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

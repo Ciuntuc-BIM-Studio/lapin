@@ -11740,6 +11740,10 @@ export const LO: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl ເລືອກໜ້າ ແລະ ຂອບ",
   "Close: every mode off": "ປິດ: ທຸກໂໝດປິດ",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "ໜ້າ, ຂອບ ແລະ ຂອບເຂດ: ເປີດໂໝດໃນແຖບເທິງມຸມມອງ 3D, ແລ້ວຄລິກສິ່ງທີ່ສະຫວ່າງຂຶ້ນ.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'ພອດຫາພອດ',
+  'Straight from port to port': 'ຊື່ຈາກພອດຫາພອດ',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'ຊື່ຈາກພອດຫາພອດ: ເສັ້ນທາງໄປເປັນເສັ້ນດຽວລະຫວ່າງພອດທີ່ມັນເຊື່ອມ ໂດຍບໍ່ລົງໄປຫາລະນາບຂອງມັນຢູ່ປາຍ',
 };
 
 /** Phrases with a number or a name in them. */

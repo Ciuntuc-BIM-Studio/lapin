@@ -17806,6 +17806,10 @@ export const EL: Record<string, string> = {
   "Ctrl picks faces and edges": "Το Ctrl επιλέγει όψεις και ακμές",
   "Close: every mode off": "Κλείσιμο: όλες οι λειτουργίες κλειστές",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Όψεις, ακμές και όρια: ενεργοποιήστε μια λειτουργία στη γραμμή πάνω από την προβολή 3D και κάντε κλικ σε ό,τι φωτίζεται.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Από θύρα σε θύρα',
+  'Straight from port to port': 'Ευθεία από θύρα σε θύρα',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Ευθεία από θύρα σε θύρα: η όδευση πηγαίνει σε μία γραμμή ανάμεσα στις θύρες που ενώνει, χωρίς να κατεβαίνει στο επίπεδό της στα άκρα',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

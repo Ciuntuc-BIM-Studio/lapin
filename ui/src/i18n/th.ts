@@ -17863,6 +17863,10 @@ export const TH: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl เลือกหน้าและขอบ",
   "Close: every mode off": "ปิด: ปิดทุกโหมด",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "หน้า ขอบ และขอบเขต: เปิดโหมดในแถบเหนือมุมมอง 3D แล้วคลิกสิ่งที่สว่างขึ้น.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'พอร์ตถึงพอร์ต',
+  'Straight from port to port': 'ตรงจากพอร์ตถึงพอร์ต',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'ตรงจากพอร์ตถึงพอร์ต: แนวเดินไปเป็นเส้นเดียวระหว่างพอร์ตที่เชื่อม โดยไม่ลดระดับลงสู่ระนาบของมันที่ปลาย',
 };
 
 /** Phrases with a number or a name in them. */

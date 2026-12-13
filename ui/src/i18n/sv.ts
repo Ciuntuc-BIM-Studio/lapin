@@ -17863,6 +17863,10 @@ export const SV: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl väljer ytor och kanter",
   "Close: every mode off": "Stäng: alla lägen av",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Ytor, kanter och gränser: slå på ett läge i fältet över 3D-vyn och klicka sedan på det som lyses upp.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Port till port',
+  'Straight from port to port': 'Rakt från port till port',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Rakt från port till port: dragningen går i en linje mellan portarna den förbinder, utan att gå ner till sitt plan vid ändarna',
 };
 
 /** Phrases with a number or a name in them. */

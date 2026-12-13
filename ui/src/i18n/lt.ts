@@ -17831,6 +17831,10 @@ export const LT: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl renkasi paviršius ir briaunas",
   "Close: every mode off": "Uždaryti: visi režimai išjungti",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Paviršiai, briaunos ir ribos: įjunkite režimą juostoje virš 3D vaizdo, tada spustelėkite tai, kas paryškėja.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Nuo jungties iki jungties',
+  'Straight from port to port': 'Tiesiai nuo jungties iki jungties',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Tiesiai nuo jungties iki jungties: trasa eina viena linija tarp jungiamų jungčių, galuose nenusileisdama į savo plokštumą',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

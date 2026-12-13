@@ -11686,6 +11686,10 @@ export const ES: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl elige caras y aristas",
   "Close: every mode off": "Cerrar: todos los modos apagados",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Caras, aristas y contornos: activa un modo en la barra sobre la vista 3D y haz clic en lo que se ilumina.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Puerto a puerto',
+  'Straight from port to port': 'Recto de puerto a puerto',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Recto de puerto a puerto: el tramo va en una sola línea entre los puertos que une, sin bajar a su plano en los extremos',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -55,12 +55,20 @@ public static class Nodes
 
     /// <summary>
     /// The node's ports in its own frame: its type's when the type has its own (placed once on it, decision 2325), else its role's;
-    /// then the node's own (<c>ports</c>, a connection point anywhere on its body).
+    /// then the node's own (<c>ports</c>, a connection point anywhere on its body). A node of its own size has its type's or role's
+    /// ports moved with its body (forum topic 451: a consumer unit made taller keeps its top port on its top); its own ports are moved
+    /// when it is resized (<see cref="MepPlacement.Updated"/>).
     /// </summary>
     public static IReadOnlyList<RolePort> LocalPorts(IModelView m, Entity e)
     {
         if (RoleOf(e) is not { } role) return [];
-        var basis = DeviceTypes.SpecOf(m, e)?["ports"] is JsonArray typePorts ? NodePorts.Read(typePorts) : role.Ports;
+        IReadOnlyList<RolePort> basis = DeviceTypes.SpecOf(m, e)?["ports"] is JsonArray typePorts ? NodePorts.Read(typePorts) : role.Ports;
+        // An air terminal's ports are placed by its mounting at its size (TerminalMounting.Port).
+        if (!TerminalMounting.Takes(role) && basis.Count > 0)
+        {
+            var (from, to) = (DeviceTypes.PortsBasis(m, e, role), Size(m, e, role));
+            if ((from - to).Length > 1e-9) basis = [.. basis.Select(p => p with { At = NodePorts.Rescale(p.At, from, to) })];
+        }
         return e.Attrs["ports"] is JsonArray own && own.Count > 0 ? [.. basis, .. NodePorts.Read(own).Where(p => !basis.Any(b => b.Key == p.Key))] : basis;
     }
 
@@ -584,6 +592,9 @@ sealed class MepPlacement : IElementPlacement, IElementUpdate
         {
             // An air terminal's mounting changed: turned, and put on a host of that kind where it is (GitHub #194).
             if (TerminalMounting.Of(after) is { } now && now != TerminalMounting.Of(before)) TerminalMounting.Remount(ctx, before, after);
+            // Resized: its own ports move with its body, as its type's and role's do (forum topic 451).
+            else if (Nodes.RoleOf(after) is { } role && !TerminalMounting.Takes(role))
+                NodePorts.RescaleOwn(ctx, after, Nodes.Size(ctx.Model, before, role), Nodes.Size(ctx.Model, after, role));
             Runs.RefollowOn(ctx, after.Id);
         }
         else if (Runs.IsRun(after)) Runs.Refollow(ctx, after.Id);

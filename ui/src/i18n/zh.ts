@@ -11679,6 +11679,10 @@ export const ZH: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl 选取面和边",
   "Close: every mode off": "关闭：所有模式关闭",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "面、边和边界：在三维视图上方的栏中打开一种模式，然后点击高亮的部分。",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': '端口到端口',
+  'Straight from port to port': '端口到端口直连',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': '端口到端口直连：管线在其连接的端口之间走一条直线，两端不再落到其所在平面',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

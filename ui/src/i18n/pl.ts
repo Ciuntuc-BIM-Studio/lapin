@@ -11686,6 +11686,10 @@ export const PL: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl wybiera powierzchnie i krawędzie",
   "Close: every mode off": "Zamknij: wszystkie tryby wyłączone",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Powierzchnie, krawędzie i obwiednie: włącz tryb na pasku nad widokiem 3D, potem kliknij to, co się podświetli.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Od portu do portu',
+  'Straight from port to port': 'Prosto od portu do portu',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Prosto od portu do portu: trasa biegnie jedną linią między łączonymi portami, bez schodzenia na końcach do swojej płaszczyzny',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

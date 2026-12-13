@@ -24,7 +24,7 @@ import { bypass, onLeg, runNear, squareOff } from './route';
 import { PICKABLE, RUN_CLASSES, endSpec, isNode, isRun, nearerEnd, nearestRun, networkQuery, openPortsQuery, runPoints, systemFor, systemMaterial } from './network';
 import { runSystem, schedule } from './tools';
 import { mepHooks } from './hooks';
-import { setMep, useMep } from './prefs';
+import { runFlags, setMep, useMep } from './prefs';
 import { LevelCells, RunLevelOptions, endLegs, levelInfo, levelLetters, systemDefaults, trackLegs, type LevelSource } from './DrawLevel';
 import { redrawLegs, runHeights, squared, useDrawLevel, type Level } from './levels';
 import { useLive } from '../../viewport/liveInput';
@@ -212,16 +212,15 @@ const run: ToolDef = {
     if (!systemId || points.length < 2) return;
     const start = await endSpec(systemId, points[0]);
     const end = await endSpec(systemId, points[points.length - 1]);
-    const { pair } = useMep.getState();
     await ctx.execute('mep.drawRun', {
       systemId, storeyId: ctx.storeyId, points: points.map((p) => [p.x, p.y]),
-      ...(start ? { start } : {}), ...(end ? { end } : {}), ...(pair != null ? { pair } : {}), ...runHeights(points.length, legs, systemDefaults(systemId)),
+      ...(start ? { start } : {}), ...(end ? { end } : {}), ...runFlags(useMep.getState()), ...runHeights(points.length, legs, systemDefaults(systemId)),
     });
   },
 };
 
 /** The class fields a run and a node have (one class may hold both: a stack is an IfcPipeSegment). */
-const RUN_FIELDS = ['size', 'height', 'elevation', 'plane', 'pair', 'separation', 'slope', 'material', 'cover', 'warningTape'];
+const RUN_FIELDS = ['size', 'height', 'elevation', 'plane', 'pair', 'separation', 'slope', 'material', 'cover', 'warningTape', 'direct'];
 const NODE_FIELDS = ['role', 'x', 'y', 'rotation', 'elevation', 'width', 'depth', 'height', 'duty', 'toElevation', 'consumption', 'flue', 'placement', 'capacity', 'coverage', 'hoseLength', 'jetLength',
   // A hosted device's place on its host (decision 1500).
   'hostFace', 'along', 'faceOffset', 'mount', 'mountFrom', 'mountAt', 'recess', 'recessDepth'];

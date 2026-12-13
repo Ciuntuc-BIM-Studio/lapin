@@ -11644,6 +11644,10 @@ export const DE: Record<string, string> = {
   "Ctrl picks faces and edges": "Strg wählt Flächen und Kanten",
   "Close: every mode off": "Schließen: alle Modi aus",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Flächen, Kanten und Umgrenzungen: einen Modus in der Leiste über der 3D-Ansicht einschalten, dann auf das Hervorgehobene klicken.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Anschluss zu Anschluss',
+  'Straight from port to port': 'Gerade von Anschluss zu Anschluss',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Gerade von Anschluss zu Anschluss: die Leitung verläuft in einer Linie zwischen den Anschlüssen, die sie verbindet, ohne an den Enden auf ihre Ebene abzufallen',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

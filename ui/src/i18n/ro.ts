@@ -11640,6 +11640,10 @@ export const RO: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl alege fețe și muchii",
   "Close: every mode off": "Închide: toate modurile oprite",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Fețe, muchii și contururi: pornește un mod în bara de deasupra vederii 3D, apoi dă clic pe ce se luminează.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Port la port',
+  'Straight from port to port': 'Drept de la port la port',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Drept de la port la port: traseul merge într-o singură linie între porturile pe care le leagă, fără să coboare la planul său la capete',
 };
 
 /** Phrases with a number or a name in them. */

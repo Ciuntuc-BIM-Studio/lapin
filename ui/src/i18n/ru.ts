@@ -17841,6 +17841,10 @@ export const RU: Record<string, string> = {
   "Ctrl picks faces and edges": "Ctrl выбирает грани и рёбра",
   "Close: every mode off": "Закрыть: все режимы выключены",
   "Faces, edges and boundaries: switch a mode on in the bar over the 3D view, then click what lights up.": "Грани, рёбра и контуры: включите режим на панели над 3D-видом, затем щёлкните то, что подсветится.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'От порта к порту',
+  'Straight from port to port': 'Прямо от порта к порту',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Прямо от порта к порту: трасса идёт одной линией между соединяемыми портами, не опускаясь к своей плоскости на концах',
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
