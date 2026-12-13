@@ -1,6 +1,33 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Convert to MEP runs (in-app idea #301, decisions 3330–3335).
+  "Convert to MEP runs": "Μετατροπή σε διαδρομές MEP",
+  "Convert to MEP runs…": "Μετατροπή σε διαδρομές MEP…",
+  "Ducts, pipes and cables brought from an IFC file as references, read as runs: the selected ones, or all when none is selected. Each keeps its id, tag, properties and system.": "Αεραγωγοί, σωλήνες και καλώδια που ήρθαν από αρχείο IFC ως αναφορές, διαβασμένα ως διαδρομές: τα επιλεγμένα, ή όλα όταν δεν είναι τίποτα επιλεγμένο. Το καθένα κρατά το id του, την ετικέτα του, τις ιδιότητές του και το σύστημά του.",
+  "Nothing to convert: select ducts, pipes or cables brought from an IFC file.": "Τίποτα για μετατροπή: επιλέξτε αεραγωγούς, σωλήνες ή καλώδια που ήρθαν από αρχείο IFC.",
+  "Converts": "Μετατρέπεται",
+  "To review": "Προς έλεγχο",
+  "Stays a reference": "Μένει αναφορά",
+  "assumed": "υποτιθέμενο",
+  "Left as references": "Έμειναν αναφορές",
+  "differs from the file's body": "διαφέρει από το σώμα του αρχείου",
+  "its file's system is not one its class carries: put in its class's service": "το σύστημα του αρχείου δεν είναι από αυτά που μεταφέρει η κλάση του: μπήκε στην υπηρεσία της κλάσης του",
+  "its file's system does not say what it carries: the service is assumed from its class": "το σύστημα του αρχείου δεν λέει τι μεταφέρει: η υπηρεσία υποτίθεται από την κλάση του",
+  "no system in the file: put in a system of its class's service (from IFC)": "κανένα σύστημα στο αρχείο: μπήκε σε σύστημα της υπηρεσίας της κλάσης του (από IFC)",
+  "tapered: its ends are of two sizes (a transition)": "κωνικό: τα άκρα του έχουν δύο μεγέθη (μια μετάβαση)",
+  "not a straight body of one section (a bend, a fitting's shape)": "δεν είναι ευθύ σώμα μίας διατομής (μια καμπύλη, το σχήμα ενός εξαρτήματος)",
+  "too short to tell which way it runs (connect it to what it joins, or convert it by hand)": "πολύ κοντό για να φανεί προς τα πού πηγαίνει (συνδέστε το με ό,τι ενώνει ή μετατρέψτε το με το χέρι)",
+  "hollow: a duct's walls drawn round an empty inside (a run is drawn solid)": "κοίλο: τα τοιχώματα ενός αεραγωγού σχεδιασμένα γύρω από κενό εσωτερικό (μια διαδρομή σχεδιάζεται συμπαγής)",
+  "rectangular, turned about its axis (a run's box stands level)": "ορθογωνικό, στραμμένο γύρω από τον άξονά του (το κουτί μιας διαδρομής μένει οριζόντιο)",
+  "not a round or rectangular section": "δεν είναι κυκλική ή ορθογωνική διατομή",
+  "hollow: a pipe wall round an empty inside (a run is drawn solid)": "κοίλο: τοίχωμα σωλήνα γύρω από κενό εσωτερικό (μια διαδρομή σχεδιάζεται συμπαγής)",
+  "a port is connected to a port that is not in the project": "μια θύρα συνδέεται με θύρα που δεν είναι στο έργο",
+  "a port does not meet what it is connected to": "μια θύρα δεν φτάνει σε αυτό με το οποίο συνδέεται",
+  "a cable carrier: made native by its own tool (Cable tray), not converted in this stage": "μια σχάρα καλωδίων: γίνεται εγγενής με το δικό της εργαλείο (Σχάρα καλωδίων), δεν μετατρέπεται σε αυτό το στάδιο",
+  "an IFC2X3 flow segment: its class does not say whether it is a duct, a pipe or a cable": "ένα τμήμα ροής IFC2X3: η κλάση του δεν λέει αν είναι αεραγωγός, σωλήνας ή καλώδιο",
+  "more than two ports: a segment with a branch is a fitting": "περισσότερες από δύο θύρες: ένα τμήμα με διακλάδωση είναι εξάρτημα",
+  "a fitting stays a reference in this stage: the runs' ends stay connected to its ports in IFC": "ένα εξάρτημα μένει αναφορά σε αυτό το στάδιο: τα άκρα των διαδρομών μένουν συνδεδεμένα με τις θύρες του στο IFC",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Ταυτοχρονισμός",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Ο δικός του συντελεστής ταυτοχρονισμού του πίνακα· κενό: κατά τον αριθμό κυκλωμάτων (πίνακας του συστήματος)",

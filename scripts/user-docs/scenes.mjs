@@ -826,6 +826,90 @@ END-ISO-10303-21;
 `;
 }
 
+/**
+ * Ductwork as FreeCAD exports it (in-app idea #301): round and rectangular IfcDuctSegments swept along their placements, a
+ * fitting between two of them, their ports nested and connected, a supply air IfcDistributionSystem, and a transition whose ends
+ * differ (it stays a reference): what Convert to MEP runs reads.
+ */
+function ifcDuctwork() {
+  const lines = [];
+  let n = 100;
+  const add = (text) => { lines.push(`#${n}=${text};`); return `#${n++}`; };
+  const gid = (key, i) => `0Guide${key}${String(i).padStart(16 - key.length, '0')}`;
+  const f = (v) => v.toFixed(4);
+  const pt = (p) => add(`IFCCARTESIANPOINT((${p.map(f).join(',')}))`);
+  const dir = (d) => add(`IFCDIRECTION((${d.map(f).join(',')}))`);
+  const contained = [];
+  const byName = {};
+  const element = (cls, name, predefined, place, item, rep, tag) => {
+    const shape = add(`IFCPRODUCTDEFINITIONSHAPE($,$,(${add(`IFCSHAPEREPRESENTATION(#3,'Body','${rep}',(${item}))`)}))`);
+    const e = add(`${cls}('${gid('Duct', contained.length + 1)}',$,'${name}',$,$,${place},${shape},${tag ? `'${tag}'` : '$'},.${predefined}.)`);
+    contained.push(e);
+    byName[name] = e;
+    return e;
+  };
+  const swept = (profile, a, b, axis, ref) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const place = add(`IFCLOCALPLACEMENT($,${add(`IFCAXIS2PLACEMENT3D(${pt(a)},${dir(axis)},${dir(ref)})`)})`);
+    return [place, add(`IFCEXTRUDEDAREASOLID(${profile},#2,#23,${f(len)})`)];
+  };
+  const at2d = () => add(`IFCAXIS2PLACEMENT2D(${add('IFCCARTESIANPOINT((0.,0.))')},$)`);
+  const round = (name, a, b, axis, ref, d, tag) => { const [place, solid] = swept(add(`IFCCIRCLEPROFILEDEF(.AREA.,$,${at2d()},${f(d / 2)})`), a, b, axis, ref); element('IFCDUCTSEGMENT', name, 'RIGIDSEGMENT', place, solid, 'SweptSolid', tag); };
+  const rect = (name, a, b, axis, ref, w, h, tag) => { const [place, solid] = swept(add(`IFCRECTANGLEPROFILEDEF(.AREA.,$,${at2d()},${f(w)},${f(h)})`), a, b, axis, ref); element('IFCDUCTSEGMENT', name, 'RIGIDSEGMENT', place, solid, 'SweptSolid', tag); };
+  const hexa = (cls, name, predefined, c) => {
+    const list = add(`IFCCARTESIANPOINTLIST3D((${c.map((p) => `(${p.map(f).join(',')})`).join(',')}),$)`);
+    const set = add(`IFCTRIANGULATEDFACESET(${list},$,.T.,((1,3,2),(1,4,3),(5,6,7),(5,7,8),(1,2,6),(1,6,5),(2,3,7),(2,7,6),(3,4,8),(3,8,7),(4,1,5),(4,5,8)),$)`);
+    element(cls, name, predefined, add('IFCLOCALPLACEMENT($,#2)'), set, 'Tessellation');
+  };
+  // The supply main along x at 2.6 m, a box fitting at its end, a 250×150 branch on along y after it, a riser up from the main's start.
+  round('SA main', [1, 1, 2.6], [5, 1, 2.6], [1, 0, 0], [0, 1, 0], 0.2, 'D-101');
+  hexa('IFCDUCTFITTING', 'SA tee', 'JUNCTION', [[5, 0.85, 2.45], [5.3, 0.85, 2.45], [5.3, 1.15, 2.45], [5, 1.15, 2.45], [5, 0.85, 2.75], [5.3, 0.85, 2.75], [5.3, 1.15, 2.75], [5, 1.15, 2.75]]);
+  rect('SA branch', [5.15, 1.15, 2.6], [5.15, 5, 2.6], [0, 1, 0], [1, 0, 0], 0.25, 0.15, 'D-102');
+  round('SA riser', [1, 1, 0.3], [1, 1, 2.5], [0, 0, 1], [1, 0, 0], 0.2, 'D-100');
+  hexa('IFCDUCTSEGMENT', 'Transition', 'RIGIDSEGMENT', [[6, 3, 2.5], [6.4, 3, 2.5], [6.4, 3, 2.7], [6, 3, 2.7], [6.05, 4, 2.5], [6.35, 4, 2.5], [6.35, 4, 2.7], [6.05, 4, 2.7]]);
+  let p = 0;
+  const port = (el, name, flow) => {
+    const id = add(`IFCDISTRIBUTIONPORT('${gid('Port', ++p)}',$,'${name}',$,$,$,$,.${flow}.,.DUCT.,.VENTILATION.)`);
+    add(`IFCRELNESTS('${gid('Nest', p)}',$,$,$,${byName[el]},(${id}))`);
+    return id;
+  };
+  const mainOut = port('SA main', 'out', 'SOURCE'); port('SA main', 'in', 'SINK');
+  const teeA = port('SA tee', 'a', 'SINK'); const teeB = port('SA tee', 'b', 'SOURCE');
+  const branchIn = port('SA branch', 'in', 'SINK');
+  add(`IFCRELCONNECTSPORTS('${gid('Conn', 1)}',$,$,$,${mainOut},${teeA},$)`);
+  add(`IFCRELCONNECTSPORTS('${gid('Conn', 2)}',$,$,$,${teeB},${branchIn},$)`);
+  const system = add(`IFCDISTRIBUTIONSYSTEM('${gid('Syst', 1)}',$,'Supply air AHU-1',$,$,$,.VENTILATION.)`);
+  add(`IFCRELASSIGNSTOGROUP('${gid('Asgn', 1)}',$,$,$,(${['SA main', 'SA tee', 'SA branch', 'SA riser'].map((x) => byName[x]).join(',')}),$,${system})`);
+  add(`IFCRELCONTAINEDINSPATIALSTRUCTURE('${gid('Cont', 1)}',$,$,$,(${contained.join(',')}),#14)`);
+  return `ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('ViewDefinition [DesignTransferView]'),'2;1');
+FILE_NAME('ductwork.ifc','2026-12-12T12:00:00',(''),(''),'IfcOpenShell','FreeCAD','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCCARTESIANPOINT((0.,0.,0.));
+#2=IFCAXIS2PLACEMENT3D(#1,$,$);
+#3=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,#2,$);
+#6=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);
+#7=IFCUNITASSIGNMENT((#6));
+#8=IFCPROJECT('0GuideProj000000000301',$,'Ductwork',$,$,$,$,(#3),#7);
+#9=IFCLOCALPLACEMENT($,#2);
+#10=IFCSITE('0GuideSite000000000301',$,'Site',$,$,#9,$,$,.ELEMENT.,$,$,$,$,$);
+#11=IFCLOCALPLACEMENT(#9,#2);
+#12=IFCBUILDING('0GuideBldg000000000301',$,'Building',$,$,#11,$,$,.ELEMENT.,$,$,$);
+#13=IFCLOCALPLACEMENT(#11,#2);
+#14=IFCBUILDINGSTOREY('0GuideStry000000000301',$,'Ground',$,$,#13,$,$,.ELEMENT.,0.);
+#15=IFCRELAGGREGATES('0GuideAgg1000000000301',$,$,$,#8,(#10));
+#16=IFCRELAGGREGATES('0GuideAgg2000000000301',$,$,$,#10,(#12));
+#17=IFCRELAGGREGATES('0GuideAgg3000000000301',$,$,$,#12,(#14));
+#23=IFCDIRECTION((0.,0.,1.));
+${lines.join('\n')}
+ENDSEC;
+END-ISO-10303-21;
+`;
+}
+
 const IFC_2D = `ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');
@@ -7842,6 +7926,40 @@ export const scenes = [
       t.expect(await t.page.getByText('Adjustments').count() > 0, 'the area shows its adjustments');
       await t.shot('area-adjusted', { pad: 0 });
       await t.ui({ dialog: null, keyPlan: true, selected: [], selection: null });
+    },
+  },
+  {
+    // Convert to MEP runs (in-app idea #301, decisions 3330–3335): ductwork an IFC file brought as references, read and made runs.
+    id: 'mep-convert-runs',
+    touches: ['mep'],
+    async run(t) {
+      await t.fresh();
+      const { tmpdir } = await import('node:os');
+      const { join } = await import('node:path');
+      const { writeFileSync } = await import('node:fs');
+      const file = join(tmpdir(), 'lapin-guide-ductwork.ifc');
+      writeFileSync(file, ifcDuctwork());
+      await t.call('project.importIfc', { path: file });
+      await t.wait(800);
+      const before = (await t.nodes()).filter((n) => n.type === 'IfcDuctSegment');
+      t.expect(before.length === 4 && before.every((n) => !n.props.points), 'the four duct segments come in as references');
+      await t.ui({ view: '3d', keyPlan: false, selected: [], selection: null });
+      await t.button('MEP', { exact: true });
+      await t.tool('mep.convertRuns');
+      const dialog = t.page.locator('[data-testid=mep-convert-runs]');
+      await dialog.waitFor({ timeout: 20_000 });
+      await t.until(async () => (await dialog.locator('[data-testid=convert-count]').textContent()) === '3', 'three segments convert, the transition is to review');
+      t.expect(await dialog.locator('tr[data-status=review]').count() === 1, 'the transition is listed to review');
+      t.expect(await dialog.getByText('tapered: its ends are of two sizes (a transition)').count() === 1, 'and says why');
+      await t.shot('mep-convert-runs', { of: '[data-testid=mep-convert-runs]', pad: 0 });
+      await t.fit();
+      await t.wait(600);
+      await t.shot('mep-convert-runs-3d', { pad: 0 });
+      await dialog.locator('[data-testid=convert-runs-apply]').click();
+      await t.until(async () => (await t.nodes()).filter((n) => n.type === 'IfcDuctSegment' && n.props.points).length === 3, 'three runs made');
+      const main = (await t.nodes()).find((n) => n.name === 'SA main');
+      t.expect(main?.props.mark === 'D-101' && main?.props.systemId, 'the main keeps its tag and is in its file\'s system');
+      await t.ui({ dialog: null });
     },
   },
   {

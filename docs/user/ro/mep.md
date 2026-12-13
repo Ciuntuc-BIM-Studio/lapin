@@ -206,6 +206,20 @@ Lapin nu desenează încă simbolurile STAS românești. **Începe un set român
 
 La exportul IFC fiecare sistem e un IfcDistributionSystem, fiecare nod și traseu își are porturile IfcDistributionPort, iar conexiunile se scriu între porturi, așa că rețeaua ajunge în alt program conectată de la sursă la ultimul consumator. Un port cu mai multe trasee se scrie ca un IfcDistributionPort pentru fiecare traseu (primul traseu pe portul însuși, celelalte pe `in/<traseu>`), fiindcă IFC leagă un port de un singur alt port.
 
+### Tubulatură și conducte dintr-un fișier IFC
+
+Tubulatura și conductele scrise de alt program (FreeCAD, modelul unui fabricant) vin ca referințe: arată bine în 3D, dar nu au un traseu de editat. **Convertește în trasee MEP…** (grupul Sistem) le face trasee: pe cele selectate sau, când nu e selectat nimic, fiecare segment de tubulatură, conductă și cablu pe care proiectul îl are ca referință.
+
+Întâi listează ce a citit și desenează axa fiecăruia în vederea 3D (verde: se convertește; portocaliu: de verificat): secțiunea fiecărui segment (diametrul unuia rotund, lățimea și înălțimea unuia dreptunghiular), înălțimea fiecărui capăt peste etajul lui (un traseu orizontal, unul în pantă, o coloană verticală), sistemul în care îl pune fișierul și eticheta lui. Segmentele legate prin porturile lor, direct sau printr-un fiting, au același număr de lanț. Ce nu poate face traseu rămâne referință și spune de ce: o reducție (capete de două mărimi), o curbă sau orice corp care nu e drept, o secțiune goală (o țeavă desenată cu peretele ei), o tubulatură dreptunghiulară rotită în jurul axei, un jgheab de cabluri (se face cu **Jgheab de cabluri**), un fiting. Un port al cărui capăt celălalt nu e în proiect e semnalat; segmentul lui se convertește totuși.
+
+**Convertește** face traseele listate într-un singur pas (o singură anulare). Fiecare rămâne același element: GlobalId-ul, numele, clasa, etajul și grupul, Tag-ul ca marcă, seturile de proprietăți, tipul și materialul așa cum le-a scris fișierul. Sistemul lui e cel din fișier, făcut sistem Lapin cu numele și GlobalId-ul din fișier (ventilarea ca aer introdus, evacuarea ca aer evacuat, apa uzată ca canalizare…; un fișier fără sisteme primește câte unul pe serviciu, numit `… (from IFC)`). Porturile își păstrează GlobalId-urile la capetele lui, așa că exportul IFC scrie din nou legăturile din fișier, și cu fitingurile rămase referințe. Fiecare traseu e măsurat față de corpul din fișier ca la un import: unul care ar diferi cu mai mult de 1 mm sau 0,5 % e pus înapoi referința care era și listat la **Rămase referințe**. Un traseu făcut așa se editează ca oricare altul: trage-i capetele, adaugă mânere, leagă-l de echipamente.
+
+![Convertește în trasee MEP: magistrala, coloana și ramificația se convertesc, reducția e de verificat](shots/mep-convert-runs.webp)
+
+![Axele citite, desenate peste referințe în vederea 3D](shots/mep-convert-runs-3d.webp)
+
+Același lucru e deschis scripturilor și asistentului: `mep.convertPreview` listează ce citește, `mep.convertToRuns` convertește (`ids`, altfel toate; `systemId` ca să le pună pe toate într-un sistem al tău).
+
 ## Gaze și motorină
 
 **Gaz** și **Motorină** sunt servicii separate sub **Sistem nou**. Un sistem de gaz își spune gazul (**Gaz natural** sau **GPL**) și **Treapta de presiune** (joasă în casă, medie pe stradă) în **Sisteme…**; țevile lui sunt implicit din oțel negru, pe pereți, la 2,1 m, și pot fi din cupru, multistrat sau **PE 100** pentru ce se îngroapă. Motorina merge prin cupru.

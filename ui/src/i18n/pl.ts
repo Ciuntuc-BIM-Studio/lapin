@@ -3,6 +3,33 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Convert to MEP runs (in-app idea #301, decisions 3330–3335).
+  "Convert to MEP runs": "Konwertuj na przewody MEP",
+  "Convert to MEP runs…": "Konwertuj na przewody MEP…",
+  "Ducts, pipes and cables brought from an IFC file as references, read as runs: the selected ones, or all when none is selected. Each keeps its id, tag, properties and system.": "Kanały, rury i kable przeniesione z pliku IFC jako odniesienia, odczytane jako przewody: zaznaczone albo wszystkie, gdy nic nie jest zaznaczone. Każdy zachowuje swój id, oznaczenie, właściwości i system.",
+  "Nothing to convert: select ducts, pipes or cables brought from an IFC file.": "Nic do konwersji: zaznacz kanały, rury lub kable przeniesione z pliku IFC.",
+  "Converts": "Konwertowany",
+  "To review": "Do sprawdzenia",
+  "Stays a reference": "Zostaje odniesieniem",
+  "assumed": "przyjęty",
+  "Left as references": "Pozostawione jako odniesienia",
+  "differs from the file's body": "różni się od bryły z pliku",
+  "its file's system is not one its class carries: put in its class's service": "system z pliku nie jest takim, który niesie jego klasa: umieszczony w usłudze jego klasy",
+  "its file's system does not say what it carries: the service is assumed from its class": "system z pliku nie mówi, co niesie: usługa przyjęta według jego klasy",
+  "no system in the file: put in a system of its class's service (from IFC)": "brak systemu w pliku: umieszczony w systemie usługi jego klasy (z IFC)",
+  "tapered: its ends are of two sizes (a transition)": "zwężający się: jego końce mają dwa rozmiary (przejście)",
+  "not a straight body of one section (a bend, a fitting's shape)": "to nie prosta bryła o jednym przekroju (łuk, kształt kształtki)",
+  "too short to tell which way it runs (connect it to what it joins, or convert it by hand)": "za krótki, by ustalić, w którą stronę biegnie (połącz go z tym, co łączy, albo skonwertuj ręcznie)",
+  "hollow: a duct's walls drawn round an empty inside (a run is drawn solid)": "pusty: ścianki kanału narysowane wokół pustego wnętrza (przewód rysuje się jako pełny)",
+  "rectangular, turned about its axis (a run's box stands level)": "prostokątny, obrócony wokół osi (skrzynka przewodu leży poziomo)",
+  "not a round or rectangular section": "to nie przekrój okrągły ani prostokątny",
+  "hollow: a pipe wall round an empty inside (a run is drawn solid)": "pusty: ścianka rury wokół pustego wnętrza (przewód rysuje się jako pełny)",
+  "a port is connected to a port that is not in the project": "przyłącze jest połączone z przyłączem, którego nie ma w projekcie",
+  "a port does not meet what it is connected to": "przyłącze nie sięga tego, z czym jest połączone",
+  "a cable carrier: made native by its own tool (Cable tray), not converted in this stage": "korytko kablowe: staje się natywne własnym narzędziem (Korytko kablowe), nie konwertowane na tym etapie",
+  "an IFC2X3 flow segment: its class does not say whether it is a duct, a pipe or a cable": "segment przepływu IFC2X3: jego klasa nie mówi, czy to kanał, rura czy kabel",
+  "more than two ports: a segment with a branch is a fitting": "więcej niż dwa przyłącza: segment z odgałęzieniem jest kształtką",
+  "a fitting stays a reference in this stage: the runs' ends stay connected to its ports in IFC": "kształtka zostaje na tym etapie odniesieniem: końce przewodów pozostają połączone z jej przyłączami w IFC",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Współczynnik jednoczesności",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Własny współczynnik jednoczesności rozdzielnicy; puste: wg liczby obwodów (tabela systemu)",

@@ -192,16 +192,16 @@ public static class RunConversion
         // A duct carries air, a cable is electrical: a file's system of another service keeps the class's.
         if (e.Class == "IfcDuctSegment" && !Services.IsAir(service) || e.Class == "IfcCableSegment" && !Services.IsCable(service) || e.Class == "IfcPipeSegment" && (Services.IsAir(service) || Services.IsCable(service)))
         {
-            notes.Add($"its system „{file?.Name}” is not one an {e.Class} carries: put in {Services.Label(byClass).ToLowerInvariant()}");
+            notes.Add("its file's system is not one its class carries: put in its class's service");
             service = byClass;
         }
         if (file is { } f)
         {
             var assumed = ServiceOf(f.Predefined) == null && ServiceByName(f.Name) == null;
-            if (assumed) notes.Add($"its system „{f.Name}” does not say what it carries: {Services.Label(service).ToLowerInvariant()} assumed");
+            if (assumed) notes.Add("its file's system does not say what it carries: the service is assumed from its class");
             return new SystemPick(f.Id, f.Name ?? Services.Label(service), service, f.Predefined, assumed);
         }
-        notes.Add($"no system in the file: put in {Services.Label(service).ToLowerInvariant()} (from IFC)");
+        notes.Add("no system in the file: put in a system of its class's service (from IFC)");
         return new SystemPick(null, $"{Services.Label(service)} (from IFC)", service, null, true);
     }
 
@@ -343,7 +343,7 @@ public static class RunConversion
             var inner = radii.Where(x => x <= r - spread && x > Tol).ToList();
             var start = Plane(origin + u * c.X + w * c.Y);
             var end = start + D * (Hi - Lo);
-            if (inner.Count >= 3) return new BodyRead(start, end, null, $"hollow: a pipe wall Ø{Numbers.Mm(2 * r)}×{Numbers.Mm(r - inner.Max())} (a run is drawn solid)");
+            if (inner.Count >= 3) return new BodyRead(start, end, null, "hollow: a pipe wall round an empty inside (a run is drawn solid)");
             if (outer.Max() - outer.Min() > spread) return new BodyRead(default, default, null, twoPlanes ? Tapered : "not a round or rectangular section");
             return new BodyRead(start, end, new Section("round", Mm4(2 * r), Mm4(2 * r), Mm4(2 * r), outer.Count), null);
         }
@@ -450,7 +450,7 @@ public static class RunConversion
             {
                 var other = links.GetValueOrDefault(p.GlobalId)?.FirstOrDefault(o => o != p.GlobalId);
                 var to = other != null && portOwner.TryGetValue(other, out var op) && m.Get(op.ElementId) != null ? op : null;
-                var problem = other == null ? null : to == null ? "connected to a port that is not in the project" : null;
+                var problem = other == null ? null : to == null ? "is connected to a port that is not in the project" : null;
                 return new PortLink(p, null, to?.ElementId, other, problem);
             }).ToList();
             if (!isSegment)
@@ -462,7 +462,7 @@ public static class RunConversion
             if (storey == null) review.Add("on no storey");
             if (e.Class == "IfcCableCarrierSegment") review.Add("a cable carrier: made native by its own tool (Cable tray), not converted in this stage");
             if (e.Class == "IfcFlowSegment") review.Add("an IFC2X3 flow segment: its class does not say whether it is a duct, a pipe or a cable");
-            if (ports.Count > 2) review.Add($"{ports.Count} ports: a segment with a branch is a fitting");
+            if (ports.Count > 2) review.Add("more than two ports: a segment with a branch is a fitting");
             var toward = linked.Where(l => l.ToElement != null).SelectMany(l => PointsOf(l.ToElement!)).ToList();
             var body = Read(Triangles(geometry(e.Id)), toward);
             if (body.Problem != null) review.Add(body.Problem);
@@ -507,7 +507,7 @@ public static class RunConversion
                     linked = [.. linked.Select(l => l with { End = l.End == "start" ? "end" : l.End == "end" ? "start" : null })];
                 }
             }
-            foreach (var l in linked.Where(l => l.Problem != null)) notes.Add($"port {l.Port.Name ?? l.Port.GlobalId}: {l.Problem}");
+            foreach (var l in linked.Where(l => l.Problem != null)) if (!notes.Contains("a port " + l.Problem)) notes.Add("a port " + l.Problem);
             readings.Add(new Reading(e.Id, e.Class, e.Name, "segment", TagOf(e), storey?.Id, sz, start, end, body.Section, system, linked, review, notes));
         }
         // Chains: what is joined through its ports, in the order met.
@@ -566,7 +566,7 @@ public static class RunConversion
         {
             if (!r.Convertible)
             {
-                if (r.Kind == "segment") kept.Add((JsonNode)new JsonObject { ["id"] = r.Id, ["name"] = r.Name, ["reason"] = string.Join("; ", r.Review) });
+                if (r.Kind == "segment") kept.Add((JsonNode)new JsonObject { ["id"] = r.Id, ["name"] = r.Name, ["reason"] = r.Review.FirstOrDefault(), ["review"] = new JsonArray([.. r.Review.Select(x => (JsonNode)x)]) });
                 continue;
             }
             var before = ctx.Model.Get(r.Id)!;
@@ -581,7 +581,7 @@ public static class RunConversion
             if (check.Problem != null)
             {
                 ctx.Replace(before);
-                kept.Add((JsonNode)new JsonObject { ["id"] = r.Id, ["name"] = r.Name, ["reason"] = $"differs from the file's body: {check.Problem}", ["fidelity"] = check.ToJson() });
+                kept.Add((JsonNode)new JsonObject { ["id"] = r.Id, ["name"] = r.Name, ["reason"] = "differs from the file's body", ["detail"] = check.Problem, ["fidelity"] = check.ToJson() });
                 continue;
             }
             converted.Add((JsonNode)new JsonObject { ["id"] = r.Id, ["name"] = r.Name, ["systemId"] = system.Id, ["fidelity"] = check.ToJson(), ["notes"] = new JsonArray([.. r.Notes.Select(n => (JsonNode)n)]) });

@@ -3,6 +3,33 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Convert to MEP runs (in-app idea #301, decisions 3330–3335).
+  "Convert to MEP runs": "Перетворити на траси MEP",
+  "Convert to MEP runs…": "Перетворити на траси MEP…",
+  "Ducts, pipes and cables brought from an IFC file as references, read as runs: the selected ones, or all when none is selected. Each keeps its id, tag, properties and system.": "Повітроводи, труби й кабелі, що прийшли з файлу IFC як посилання, прочитані як траси: вибрані або всі, коли нічого не вибрано. Кожен зберігає свій id, марку, властивості й систему.",
+  "Nothing to convert: select ducts, pipes or cables brought from an IFC file.": "Нічого перетворювати: виберіть повітроводи, труби або кабелі, що прийшли з файлу IFC.",
+  "Converts": "Перетворюється",
+  "To review": "На перевірку",
+  "Stays a reference": "Лишається посиланням",
+  "assumed": "припущено",
+  "Left as references": "Лишилися посиланнями",
+  "differs from the file's body": "відрізняється від тіла у файлі",
+  "its file's system is not one its class carries: put in its class's service": "система з файлу не та, яку несе його клас: поміщено в службу його класу",
+  "its file's system does not say what it carries: the service is assumed from its class": "система з файлу не каже, що вона несе: службу припущено за його класом",
+  "no system in the file: put in a system of its class's service (from IFC)": "у файлі немає системи: поміщено в систему служби його класу (з IFC)",
+  "tapered: its ends are of two sizes (a transition)": "звужений: його кінці двох розмірів (перехід)",
+  "not a straight body of one section (a bend, a fitting's shape)": "не пряме тіло одного перерізу (відвід, форма фітинга)",
+  "too short to tell which way it runs (connect it to what it joins, or convert it by hand)": "надто короткий, щоб зрозуміти, куди він іде (з’єднайте його з тим, що він з’єднує, або перетворіть вручну)",
+  "hollow: a duct's walls drawn round an empty inside (a run is drawn solid)": "порожнистий: стінки повітроводу намальовані навколо порожньої середини (траса малюється суцільною)",
+  "rectangular, turned about its axis (a run's box stands level)": "прямокутний, повернутий навколо своєї осі (короб траси лежить горизонтально)",
+  "not a round or rectangular section": "не круглий і не прямокутний переріз",
+  "hollow: a pipe wall round an empty inside (a run is drawn solid)": "порожнистий: стінка труби навколо порожньої середини (траса малюється суцільною)",
+  "a port is connected to a port that is not in the project": "порт з’єднано з портом, якого немає в проєкті",
+  "a port does not meet what it is connected to": "порт не сягає того, з чим з’єднаний",
+  "a cable carrier: made native by its own tool (Cable tray), not converted in this stage": "кабельний лоток: стає рідним своїм інструментом (Кабельний лоток), на цьому етапі не перетворюється",
+  "an IFC2X3 flow segment: its class does not say whether it is a duct, a pipe or a cable": "сегмент потоку IFC2X3: його клас не каже, повітровід це, труба чи кабель",
+  "more than two ports: a segment with a branch is a fitting": "більше двох портів: сегмент з відгалуженням — це фітинг",
+  "a fitting stays a reference in this stage: the runs' ends stay connected to its ports in IFC": "фітинг на цьому етапі лишається посиланням: кінці трас лишаються з’єднаними з його портами в IFC",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Одночасність",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Власний коефіцієнт одночасності щита; порожньо: за кількістю кіл (таблиця системи)",

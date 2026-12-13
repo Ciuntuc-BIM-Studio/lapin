@@ -3,6 +3,33 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Convert to MEP runs (in-app idea #301, decisions 3330–3335).
+  "Convert to MEP runs": "Converter em trechos MEP",
+  "Convert to MEP runs…": "Converter em trechos MEP…",
+  "Ducts, pipes and cables brought from an IFC file as references, read as runs: the selected ones, or all when none is selected. Each keeps its id, tag, properties and system.": "Dutos, tubulações e cabos trazidos de um arquivo IFC como referências, lidos como trechos: os selecionados, ou todos quando nada está selecionado. Cada um mantém seu id, sua etiqueta, suas propriedades e seu sistema.",
+  "Nothing to convert: select ducts, pipes or cables brought from an IFC file.": "Nada a converter: selecione dutos, tubulações ou cabos trazidos de um arquivo IFC.",
+  "Converts": "Converte",
+  "To review": "A revisar",
+  "Stays a reference": "Continua referência",
+  "assumed": "presumido",
+  "Left as references": "Deixados como referências",
+  "differs from the file's body": "difere do corpo do arquivo",
+  "its file's system is not one its class carries: put in its class's service": "o sistema do arquivo não é um que sua classe transporta: posto no serviço de sua classe",
+  "its file's system does not say what it carries: the service is assumed from its class": "o sistema do arquivo não diz o que transporta: o serviço é presumido pela sua classe",
+  "no system in the file: put in a system of its class's service (from IFC)": "nenhum sistema no arquivo: posto em um sistema do serviço de sua classe (do IFC)",
+  "tapered: its ends are of two sizes (a transition)": "cônico: suas pontas têm dois tamanhos (uma transição)",
+  "not a straight body of one section (a bend, a fitting's shape)": "não é um corpo reto de uma só seção (uma curva, a forma de uma conexão)",
+  "too short to tell which way it runs (connect it to what it joins, or convert it by hand)": "curto demais para saber para onde vai (ligue-o ao que ele une, ou converta-o à mão)",
+  "hollow: a duct's walls drawn round an empty inside (a run is drawn solid)": "oco: as paredes de um duto desenhadas em volta de um interior vazio (um trecho é desenhado maciço)",
+  "rectangular, turned about its axis (a run's box stands level)": "retangular, girado em torno do seu eixo (a caixa de um trecho fica horizontal)",
+  "not a round or rectangular section": "não é uma seção redonda ou retangular",
+  "hollow: a pipe wall round an empty inside (a run is drawn solid)": "oco: a parede de um tubo em volta de um interior vazio (um trecho é desenhado maciço)",
+  "a port is connected to a port that is not in the project": "uma porta está ligada a uma porta que não está no projeto",
+  "a port does not meet what it is connected to": "uma porta não alcança aquilo a que está ligada",
+  "a cable carrier: made native by its own tool (Cable tray), not converted in this stage": "uma eletrocalha: torna-se nativa com sua própria ferramenta (Eletrocalha), não convertida nesta etapa",
+  "an IFC2X3 flow segment: its class does not say whether it is a duct, a pipe or a cable": "um segmento de fluxo IFC2X3: sua classe não diz se é um duto, um tubo ou um cabo",
+  "more than two ports: a segment with a branch is a fitting": "mais de duas portas: um segmento com derivação é uma conexão",
+  "a fitting stays a reference in this stage: the runs' ends stay connected to its ports in IFC": "uma conexão continua referência nesta etapa: as pontas dos trechos continuam ligadas às suas portas no IFC",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Simultaneidade",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Fator de simultaneidade próprio do quadro; vazio: pelo número de circuitos (tabela do sistema)",
