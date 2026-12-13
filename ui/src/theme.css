@@ -63,7 +63,7 @@
 /* Classic: the browser and properties on white, the chrome (ribbon, tabs, status, dialogs) grey; compact; square; plain labels. */
 [data-theme="classic"] body { font-size: 12px; }
 [data-theme="classic"] .panel { background: #ffffff; }
-[data-theme="classic"] .topbar, [data-theme="classic"] .tabs-row { background: var(--panel); }
+[data-theme="classic"] .topbar, [data-theme="classic"] .tabs-row, [data-theme="classic"] .menu-strip { background: var(--panel); }
 [data-theme="classic"] .tab.on { background: #ffffff; border-bottom-color: var(--accent); }
 [data-theme="classic"] :is(.eyebrow, .btn, .menu-head, .group-label, .rail-label, .ifc-kind, .tree-set .set-name, .chip, .status .mods, .view-title, .layer-edit th, .scope-bar .scope-what, .loc h4, .schedule-settings h4, .mode-chip > span:first-child, .fold-bar, .studio-steps-title, .profile-picker-list li.profile-group-head, .profile-list li.profile-group-head, .doc-atom-tag, .doc-picker-list h5, .schedule-editor-head, .tb-fields h5, .sy-category, .my-cat-title, .script-palette-heading, .part-tree .part-title, .graphs-inspector .graphs-section-title, .part-params .part-param-group td, .finish-painter .part-title) { text-transform: none; letter-spacing: 0; }
 [data-theme="classic"] :is(button, input, select, textarea, .btn, .dialog, .menu, .menu-pop, .search, .recent, .template, .workspace-switch, .quick-access, .icon, .panel-overlay, .kbd, kbd) { border-radius: 2px; }
@@ -190,6 +190,12 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .workspace { display: flex; flex-direction: column; height: 100%; }
 .topbar { background: var(--panel); border-bottom: 1px solid var(--rule); }
 .tabs-row { display: flex; align-items: center; gap: 2px; padding: 4px 8px 0; border-bottom: 1px solid var(--rule); }
+/* The menu strip above the tabs: File, Edit, Project, Tools in a line of minimal height; their dropdowns open downward over the ribbon. */
+.menu-strip { display: flex; align-items: center; gap: 0; height: 22px; padding: 0 6px; box-sizing: border-box; border-bottom: 1px solid var(--rule); font-size: 12px; position: relative; z-index: 21; }
+.menu-strip .menu-host { display: flex; align-items: center; height: 100%; }
+.menu-strip .tab { padding: 0 9px; height: 100%; border-bottom: 0; border-radius: 2px; font-size: 12px; line-height: 20px; }
+.menu-strip .tab:hover, .menu-strip .tab.on { background: var(--wash); }
+.menu-strip .menu { font-size: 13px; }
 .brand { padding: 4px 14px 6px 6px; border: 0; background: none; font-weight: 900; font-size: 15px; letter-spacing: -0.02em; cursor: pointer; }
 .tab { padding: 6px 12px 7px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; color: var(--ink-muted); font-weight: 500; }
 /* The tabs on one line (decision 367): those that do not fit go under More ▾ at the strip's end; the search box narrows first. */
