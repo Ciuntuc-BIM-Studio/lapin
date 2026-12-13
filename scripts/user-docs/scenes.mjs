@@ -12582,7 +12582,7 @@ export const scenes = [
       await t.page.keyboard.press('Shift+F12');
       await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
       const said = await t.page.locator('[data-testid=quad]').innerText();
-      t.expect(/Wall/.test(said) && /Edit/.test(said) && /Recent/.test(said) && /Selection/.test(said), `the Quad shows the wall's four quadrants (it says: ${said.replace(/\s+/g, ' ').slice(0, 160)})`);
+      t.expect(/Wall/i.test(said) && /Edit/i.test(said) && /Recent/i.test(said) && /Selection/i.test(said), `the Quad shows the wall's four quadrants (it says: ${said.replace(/\s+/g, ' ').slice(0, 160)})`);
       await t.shot('quad', { of: '[data-testid=quad]', pad: 12 });
       await t.page.keyboard.press('Escape');
       await t.wait(200);
@@ -12712,6 +12712,8 @@ export const scenes = [
       const { walls } = await house(t, { roof: false });
       await t.ui({ view: 'plan', planViewId: null, selection: null, selected: [] });
       await t.fit();
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -3, y: -3 }, { x: 15, y: 12 }));
+      await t.wait(400);
       const cad = async (f, ...a) => t.page.evaluate(async ([f, a]) => (await import('/src/viewport/cad/session.ts'))[f](...a), [f, a]);
       // A rectangle round the left room: its three walls and the inner one lie wholly inside it.
       await cad('startCommand', 'MARQUEE');
@@ -23109,7 +23111,7 @@ export const scenes = [
       await t.wait(1200);
       await t.shot('studio-panels-driving', { of: '[data-testid=view3d]', pad: 0 });
       // Sides, bottom and top (they butt into the sides), a back 8 mm thick set in by 10 mm.
-      const faces = (await t.call('studio.drivingFaces', { partId: part.id }))?.faces ?? [];
+      const faces = (await t.page.evaluate(async (a) => (await import('/src/engine/session.ts')).query('studio.drivingFaces', a), { partId: part.id }))?.faces ?? [];
       const key = (label) => faces.find((f) => f.label === label)?.key;
       for (const label of ['Left', 'Right', 'Bottom', 'Top']) await t.cmd('studio.addPartPanel', { partId: placed.id, face: key(label) });
       await t.cmd('studio.addPartPanel', { partId: placed.id, face: key('Back'), thickness: 0.008, shift: 0.01 });
@@ -23117,7 +23119,7 @@ export const scenes = [
       // Vertical panel: the left face picked through the ghost, the divider 300 in.
       await page.locator('[data-part-tool=panelVertical]').click();
       const view = await page.locator('[data-testid=view3d]').boundingBox();
-      const left = ((await t.call('studio.drivingFaces', { partId: placed.id }))?.faces ?? []).find((f) => f.label === 'Left');
+      const left = ((await t.page.evaluate(async (a) => (await import('/src/engine/session.ts')).query('studio.drivingFaces', a), { partId: placed.id }))?.faces ?? []).find((f) => f.label === 'Left');
       const at = await page.evaluate(async (c) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.({ x: c[0], y: c[1], z: c[2] }) ?? null, left.centre);
       const [x, y] = at ? [at.x, at.y] : [view.x + view.width * 0.38, view.y + view.height * 0.5];
       await page.mouse.move(x, y, { steps: 3 });
