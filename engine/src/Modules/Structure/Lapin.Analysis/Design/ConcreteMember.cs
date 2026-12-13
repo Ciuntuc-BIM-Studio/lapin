@@ -39,11 +39,14 @@ public sealed record Required(double Bottom, double Top, double Total, double St
 /// <summary>The checks of a reinforced concrete beam or column (§12.3) and the reinforcement it needs.</summary>
 public static class ConcreteMembers
 {
-    const string N = ConcreteDesign.Norm;
     static double Cm2(double m2) => m2 * 1e4;
+
+    /// <summary>The norm and edition the member's clauses are cited against: the project's NDP profile's own (<see cref="ConcreteNdp.Norm"/>).</summary>
+    static string NormOf(ConcreteMember m) => m.C.Ndp.Norm;
 
     public static (List<Check> Checks, Required Need) Check(ConcreteMember m, IReadOnlyList<ForceSet> sets)
     {
+        var N = NormOf(m);
         var need = new double[5]; // bottom, top, total, stirrups, side
         var checks = Worst(sets, f => m.Column ? Column(m, f, need) : Beam(m, f, need));
         var c = m.C;
@@ -105,6 +108,7 @@ public static class ConcreteMembers
     /// </summary>
     static Check StirrupsProvided(ConcreteMember m, IReadOnlyList<ForceSet> sets, IReadOnlyList<StirrupZone> zones)
     {
+        var N = NormOf(m);
         var req = new double[zones.Count];
         var gov = new ForceSet?[zones.Count];
         foreach (var f in sets)
@@ -155,6 +159,7 @@ public static class ConcreteMembers
 
     static IEnumerable<Check> Beam(ConcreteMember m, ForceSet f, double[] need)
     {
+        var N = NormOf(m);
         var c = m.C;
         var d = m.H - c.Edge;
         var asMin = ConcreteDesign.MinAs(m.B, d, c);
@@ -239,6 +244,7 @@ public static class ConcreteMembers
 
     static IEnumerable<Check> Column(ConcreteMember m, ForceSet f, double[] need)
     {
+        var N = NormOf(m);
         var c = m.C;
         var nEd = f.Sections.Max(s => -s.N); // compression positive (may be negative: tension)
         var (a0, a1) = (f.Sections[0], f.Sections[^1]);

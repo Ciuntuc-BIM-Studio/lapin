@@ -230,9 +230,11 @@ public static class ConcreteDesign
     /// Punching shear at an interior column (6.4) with a loaded area of any convex plan whose perimeter is <paramref name="u0"/>
     /// (a rectangle's 2(b + h), a circle's πD): the basic control perimeter u1 = u0 + 4πd, 2d from the loaded area's face
     /// (6.4.2(1), Figure 6.13), which holds for any convex loaded area — offsetting its outline by 2d with rounded corners adds
-    /// 4πd to the perimeter; the design shear stresses vEd = β VEd/(u d) at each; the upper limit VRd,max = 0.4 ν fcd at u0
-    /// (6.4.5(3), ν <see cref="Nu1"/>); and the resistance without shear reinforcement VRd,c = CRd,c k (100 ρl fck)^(1/3) ≥ vmin
-    /// (6.4.4(1), eq. 6.47 and 6.3N), with CRd,c = 0.18/γc, k = 1 + √(200/d) ≤ 2 and ρl = √(ρx ρy) ≤ 0.02. Engine units: u0 and d
+    /// 4πd to the perimeter; the design shear stresses vEd = β VEd/(u d) at each; the upper limit VRd,max =
+    /// <see cref="ConcreteNdp.VRdMaxFactor"/> ν fcd at u0 (6.4.5(3), ν <see cref="Nu1"/>); and the resistance without shear
+    /// reinforcement VRd,c = CRd,c k (100 ρl fck)^(1/3) ≥ vmin (6.4.4(1), eq. 6.47 and 6.3N), with CRd,c = <see cref="ConcreteNdp.Crdc"/>/γc,
+    /// k = 1 + √(200/d) ≤ 2 and ρl = √(ρx ρy) ≤ 0.02. CRd,c, vmin and the ν fcd coefficient are the profile's, as 6.2.2's and
+    /// 6.2.3's are, so a national annex's values reach this check too. Engine units: u0 and d
     /// in m, vEd the column's reaction in kN (β given apart, as 6.4.3 has it), asx and asy the tension bars per metre (m²/m) in the
     /// two directions; the stresses come back in kN/m².
     /// </summary>
@@ -243,11 +245,11 @@ public static class ConcreteDesign
         var fck = c.FckMpa;
         var k = Math.Min(2, 1 + Math.Sqrt(0.2 / d));
         var rhoL = Math.Min(0.02, Math.Sqrt(asx / d * (asy / d)));
-        var crdc = 0.18 / c.GammaC;
-        // 6.47 and 6.3N are stresses (MPa) and come back as kN/m²; 0.4 ν fcd is already a kN/m² with c.Fcd in kN/m² (= kPa).
-        var vmin = 0.035 * Math.Pow(k, 1.5) * Math.Sqrt(fck);
+        var crdc = c.Ndp.Crdc / c.GammaC;
+        // 6.47 and 6.3N are stresses (MPa) and come back as kN/m²; the ν fcd coefficient is the profile's.
+        var vmin = c.Ndp.Vmin * Math.Pow(k, 1.5) * Math.Sqrt(fck);
         var vRdc = Math.Max(crdc * k * Math.Cbrt(100 * rhoL * fck), vmin);
-        return (u0, u1, beta * vEd / (u0 * d), beta * vEd / (u1 * d), 0.4 * Nu1(c) * c.Fcd, vRdc * 1000, k, rhoL, vmin * 1000);
+        return (u0, u1, beta * vEd / (u0 * d), beta * vEd / (u1 * d), c.Ndp.VRdMaxFactor * Nu1(c) * c.Fcd, vRdc * 1000, k, rhoL, vmin * 1000);
     }
 
     /// <summary>

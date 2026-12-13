@@ -122,7 +122,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         // 6.4.2(1): a round column's loaded area is its circle, so u0 = πD = π·0.4 = 1.257 m and the control perimeter 2d out is
         // u0 + 4πd = 1.257 + 4π·0.154 = 3.192 m (offsetting a convex loaded area by 2d with rounded corners adds 4πd to its length).
-        var (f, slab) = FlatSlabWithColumn(0.4, 0.4, 0, "circle");
+        var (f, slab, _) = FlatSlabWithColumn(0.4, 0.4, 0, "circle");
         var (check, _) = PunchingOf(f, slab);
         Assert.Equal(1.2566, Val(check, "u0"), 3);
         Assert.Equal(3.1918, Val(check, "u1"), 3);
@@ -136,7 +136,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         // A steel HEA 200 column carrying the floor: an I is neither a rectangle nor a circle, so the check cannot measure its loaded
         // area and leaves it out, naming the column and its section in the slab's notes rather than passing over it in silence.
-        var (f, slab) = FlatSlabWithColumn();
+        var (f, slab, _) = FlatSlabWithColumn();
         var steel = (string)f.Run("structure.createColumnType", new JsonObject { ["name"] = "HEA 200", ["section"] = "HEA 200", ["material"] = "Steel" })!["id"]!;
         f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 1.5, ["y"] = 2, ["typeId"] = steel });
         f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 1.5, ["y"] = 2 });
@@ -188,7 +188,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void An_edge_column_and_a_corner_column_are_named_apart_in_the_slabs_notes()
     {
-        var (f, slab) = FlatSlabWithColumn();
+        var (f, slab, _) = FlatSlabWithColumn();
         // A column on the slab's edge a quarter along it: its control perimeter leaves the slab across that one side, as do the
         // fixture's four columns at the middle of each edge, while the four columns at the corners leave it across two.
         var edge = (string)f.Run("structure.createColumnType", new JsonObject
@@ -214,7 +214,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void A_column_whose_control_perimeter_an_opening_shortens_is_named_in_the_slabs_notes()
     {
-        var (f, slab) = FlatSlabWithColumn();
+        var (f, slab, _) = FlatSlabWithColumn();
         // A 600 × 400 floor opening 0.3 m from the column's axis: its edge comes inside the control perimeter at 2d (Figure 6.19),
         // which this check does not work out, so the column is named instead of checked against a perimeter the opening cuts.
         f.Run("architecture.addSlabOpening", new JsonObject { ["slabId"] = slab, ["points"] = AnalysisRunTests.Rect(3.3, 1.8, 3.9, 2.2) });
@@ -287,7 +287,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         // frame action between the slabs and the columns, and the adjacent spans do not differ by more than 25%. Here a wall works
         // along x and another along y (clear of the slab, each on its strip footing), and the middle column stands half way between
         // the slab's corner columns (3.00 m and 3.00 m one way, 2.00 m and 2.00 m the other).
-        var (f, slab) = FlatSlabWithColumn();
+        var (f, slab, _) = FlatSlabWithColumn();
         var wt = (string)f.Run("architecture.createWallType", new JsonObject
         {
             ["name"] = "C25 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
@@ -305,7 +305,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
 
         // The same braced model with the column nearer one side of its slab: the spans along x differ by 100%, so the simplified
         // value may not be used and the check says which condition failed and by how much.
-        var (f2, slab2) = FlatSlabWithColumn(x: 2);
+        var (f2, slab2, _) = FlatSlabWithColumn(x: 2);
         var walls = (string)f2.Run("architecture.createWallType", new JsonObject
         {
             ["name"] = "C25 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
@@ -325,7 +325,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         // A column standing 0.10 m to the side of the middle column, but 1.80 m off its line, is another line's column: the spans
         // on the middle column's own line stay 3.00 m and 3.00 m, so the simplified value still holds (6.4.3 counts the adjacent
         // spans of the column, and a column across the slab's width is not one of them).
-        var (f3, slab3) = FlatSlabWithColumn(offLine: 0.1);
+        var (f3, slab3, _) = FlatSlabWithColumn(offLine: 0.1);
         var wt3 = (string)f3.Run("architecture.createWallType", new JsonObject
         {
             ["name"] = "C25 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
@@ -345,7 +345,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         // 6.4.3's general expression, β = 1 + k (MEd/VEd)(u1/W1): with the column off the middle of its slab the spans differ, so
         // the moment is read. k = 0.60 for a square column (c1/c2 = 1, Table 6.1) and W1 = c1²/2 + c1c2 + 4c2d + 16d² + 2πdc1
         // for 0.4 m and d 0.154 m: 0.08 + 0.16 + 0.2464 + 0.379456 + 0.387044 = 1.252900 m², u1 = 3.535221 m.
-        var (f, slab) = FlatSlabWithColumn(x: 2);
+        var (f, slab, _) = FlatSlabWithColumn(x: 2);
         var (check, _) = PunchingOf(f, slab);
         var (med, ved, beta, u1) = (Val(check, "MEd"), Val(check, "VEd"), Val(check, "β"), Val(check, "u1"));
         output.WriteLine((string?)check["note"]);
@@ -363,7 +363,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     /// on the middle column's own lines each way (6.4.3's adjacent spans are the spans on the column's line); being at the edge they
     /// are left out of the punching check, so the slab still answers with the one interior column's.
     /// </summary>
-    static (Fixture F, string Slab) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, string kind = "rectangle", double x = 3, double? offLine = null)
+    static (Fixture F, string Slab, string Beam) FlatSlabWithColumn(double width = 0.4, double depth = 0.4, double rotation = 0, string kind = "rectangle", double x = 3, double? offLine = null)
     {
         var t = AnalysisRunTests.Frame6x4(rebar: true);
         var f = t.F;
@@ -392,7 +392,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
             f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = x + off, ["y"] = 0.2 });
         }
         f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
-        return (f, t.Slab);
+        return (f, t.Slab, t.Beams[0]);
     }
 
     /// <summary>The slab's surface and its one punching check, as analysis.check answers them.</summary>
@@ -409,22 +409,26 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         // GitHub #176: ρl is the top steel the rebar module lays on the slab (T1 at 0° and T2 at 90°), the bars a detailer
         // places, not the top bars the flexural design needs there.
-        var (f, slab) = FlatSlabWithColumn();
+        var (f, slab, _) = FlatSlabWithColumn();
         var (plain, _) = PunchingOf(f, slab);
         f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.016, ["step"] = 0.15 });
         f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T2", ["angle"] = 90, ["diameter"] = 0.016, ["step"] = 0.15 });
         var (check, _) = PunchingOf(f, slab);
-        // π·0.016²/4 = 2.0106·10⁻⁴ m² a bar, over 150 mm: 1.34041·10⁻³ m²/m each way, so ρl = 1.34041·10⁻³/0.154 = 0.8704 %;
-        // k = 2 (1 + √(200/154) = 2.14, over the limit) and vRd,c = 0.12·2·(100·0.008704·25)^(1/3) = 0.670 MPa = 670 kN/m², over vmin 495.
-        Assert.Equal(0.8704, Val(check, "ρl"), 4);
-        Assert.Equal(670, Val(check, "vRd,c"), 0);
+        // π·0.016²/4 = 2.0106·10⁻⁴ m² a bar, over 150 mm: 1.34041·10⁻³ m²/m each way. The two layers sit at the rebar settings'
+        // 25 mm cover: x 25 + 8 = 33 mm below the top face, y on T1's bars 25 + 16 + 8 = 49 mm, so d = 200 − 41 = 159 mm and
+        // ρl = 1.34041·10⁻³/0.159 = 0.8430 %; k = 2 (1 + √(200/159) = 2.12, over the limit) and vRd,c =
+        // 0.12·2·(100·0.008430·25)^(1/3) = 0.663 MPa = 663 kN/m², over vmin 495.
+        Assert.Equal(0.159, Val(check, "d"), 4);
+        Assert.Equal(0.8430, Val(check, "ρl"), 4);
+        Assert.Equal(663, Val(check, "vRd,c"), 0);
         Assert.Contains("the top bars laid on the slab here", (string?)check["note"]);
-        // The design's own ratio stays beside it, unchanged: the sets move ρl only.
-        Assert.Equal(Val(plain, "ρl"), Val(check, "ρl (required steel)"), 4);
+        // The design's own ratio stays beside it, at this d. With the fixture's edge columns on the middle column's lines the
+        // hogging there is small and both directions need As,min's 2.054 cm²/m: 2.054·10⁻⁴/0.159 = 0.1292 %.
+        Assert.Equal(0.1292, Val(check, "ρl (required steel)"), 4);
         Assert.True(Val(check, "ρl") > Val(check, "ρl (required steel)"));
 
         // A set whose region does not hold the column's strip (the column plus 3d each side) is not counted there, and the surface says so.
-        var (f2, slab2) = FlatSlabWithColumn();
+        var (f2, slab2, _) = FlatSlabWithColumn();
         var (before, _) = PunchingOf(f2, slab2);
         f2.Run("rebar.addSet", new JsonObject
         {
@@ -435,7 +439,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Contains(surface["notes"]!.AsArray(), n => ((string?)n)!.Contains("does not cover the column's strip") && ((string?)n)!.Contains("at column C40x40"));
 
         // A set at an angle other than 0° or 90° is not read, and the surface's notes name it.
-        var (f3, slab3) = FlatSlabWithColumn();
+        var (f3, slab3, _) = FlatSlabWithColumn();
         f3.Run("rebar.addSet", new JsonObject { ["host"] = slab3, ["layer"] = "T1", ["angle"] = 30, ["diameter"] = 0.016, ["step"] = 0.15 });
         var (skew, surface3) = PunchingOf(f3, slab3);
         Assert.Equal(Val(before, "ρl"), Val(skew, "ρl"), 4);
@@ -444,7 +448,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Contains("no rebar set reaches the column", (string?)skew["note"]);
 
         // A detail sparser than the design needs is warned of: Ø8/300 is π·0.008²/4/0.3 = 1.676·10⁻⁴ m²/m, under the top bars the design needs.
-        var (f4, slab4) = FlatSlabWithColumn();
+        var (f4, slab4, _) = FlatSlabWithColumn();
         f4.Run("rebar.addSet", new JsonObject { ["host"] = slab4, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.008, ["step"] = 0.3 });
         var (sparse, _) = PunchingOf(f4, slab4);
         // The warning names x and the bars laid; the area it is compared with is the design's own at that node.
@@ -453,14 +457,14 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
 
         // The other half of the region rule: a region that holds the column's strip is counted, the sets reach the column and
         // nothing is said against them.
-        var (f5, slab5) = FlatSlabWithColumn();
+        var (f5, slab5, _) = FlatSlabWithColumn();
         foreach (var (layer, angle) in new[] { ("T1", 0.0), ("T2", 90.0) })
             f5.Run("rebar.addSet", new JsonObject
             {
                 ["host"] = slab5, ["layer"] = layer, ["angle"] = angle, ["diameter"] = 0.016, ["step"] = 0.15, ["region"] = AnalysisRunTests.Rect(2, 1, 4, 3),
             });
         var (held, surface5) = PunchingOf(f5, slab5);
-        Assert.Equal(0.8704, Val(held, "ρl"), 4);
+        Assert.Equal(0.8430, Val(held, "ρl"), 4);
         Assert.DoesNotContain(surface5["notes"]!.AsArray(), n => ((string?)n)!.Contains("does not cover the column's strip"));
 
         // The strip follows the column's own place in plan: the section's width lies along the frame's local 3 and its depth along
@@ -468,7 +472,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         // 90 degrees. A region that holds the first is too narrow for the second.
         (JsonObject Check, JsonObject Surface) Held(double rotation)
         {
-            var (fi, slabi) = FlatSlabWithColumn(0.4, 0.8, rotation);
+            var (fi, slabi, _) = FlatSlabWithColumn(0.4, 0.8, rotation);
             fi.Run("rebar.addSet", new JsonObject
             {
                 ["host"] = slabi, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.016, ["step"] = 0.15, ["region"] = AnalysisRunTests.Rect(2.3, 1.1, 3.7, 2.9),
@@ -488,17 +492,90 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     public void A_slab_with_a_top_set_one_way_takes_that_direction_from_the_bars_and_the_other_from_the_design()
     {
         // GitHub #176: a set that reaches the column supplies its own direction only; the other direction keeps the design's need.
-        var (f, slab) = FlatSlabWithColumn();
+        var (f, slab, _) = FlatSlabWithColumn();
         f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.016, ["step"] = 0.15 });
         var (check, _) = PunchingOf(f, slab);
         Assert.Contains("in x (a rebar set)", (string?)check["note"]);
         Assert.Contains("no set reaches the column in y", (string?)check["note"]);
-        // x is the bars laid, π·0.016²/4 over 0.15 m and d = 0.154 m: 0.8704 % of d; y is the design's own top steel at this column,
-        // which the model's own loads set. So ρl lands between the design's pair and the bars laid, and the design's required pair
-        // stays what it was without a set (another test's business): the set moves one direction only.
-        var (mixed, design) = (Val(check, "ρl"), Val(check, "ρl (required steel)"));
-        Assert.InRange(mixed, design, 0.8704);
-        Assert.True(mixed > design && mixed < 0.8704, $"ρl {mixed} against the design's {design} and the set's 0.8704");
+        // x is the bars laid, 1.34041·10⁻³ m²/m, and y the design’s own at this column under the fixture’s load, As,min's
+        // 2.054 cm²/m (the fixture's edge columns on the middle column's lines keep the hogging there small).
+        // d is the mean of the two: the laid x bars sit 33 mm below the top face (the rebar settings' 25 mm cover, Ø16), y has no
+        // set and keeps the design's cover and bar, 46 mm, so d = 200 − 39.5 = 160.5 mm. ρl = √(0.8352 · 0.1280) = 0.3269 %, and
+        // the design’s own pair, 2.054 cm²/m both ways, would have given 0.1280 %.
+        Assert.Equal(0.1605, Val(check, "d"), 4);
+        Assert.Equal(0.3269, Val(check, "ρl"), 4);
+        Assert.Equal(0.1280, Val(check, "ρl (required steel)"), 4);
+        Assert.Contains("the top bars laid in x, and the project's cover and bar in y", (string?)check["note"]);
+    }
+
+    [Fact]
+    public void The_punching_check_takes_d_from_the_top_bars_layers_and_its_constants_from_the_NDP_profile()
+    {
+        // d is 6.4.4(1)'s mean effective depth of the top bars the slab lays, at their own cover, bar and layer; CRd,c, vmin and
+        // 6.4.5(3)'s ν fcd coefficient are the NDP profile's; and the clauses are cited against the profile's own norm, not the
+        // recommended edition's.
+        var (f, slab, beam) = FlatSlabWithColumn();
+        var (plain, _) = PunchingOf(f, slab);
+        // No set reaches the column: the project's 30 mm cover and Ø16, 200 − 46 = 154 mm as before.
+        Assert.Equal(0.154, Val(plain, "d"), 4);
+        Assert.Contains("d = 0.154 m from the project's cover and bar (no top set reaches the column)", (string?)plain["note"]);
+        Assert.Equal("SR EN 1992-1-1 6.4", (string?)plain["clause"]);
+
+        // T1 at its own 40 mm cover with Ø20, T2 on T1's bars at its own 30 mm cover with Ø12: the axes sit 40 + 10 = 50 mm and
+        // 30 + 20 + 6 = 56 mm below the top face, so d = 200 − (50 + 56)/2 = 147 mm and u1 = 2(0.4 + 0.4) + 4π·0.147 = 3.447 m.
+        f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.020, ["cover"] = 0.040, ["step"] = 0.15 });
+        f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T2", ["angle"] = 90, ["diameter"] = 0.012, ["cover"] = 0.030, ["step"] = 0.15 });
+        var (laid, _) = PunchingOf(f, slab);
+        Assert.Equal(0.147, Val(laid, "d"), 4);
+        Assert.Equal(3.447, Val(laid, "u1"), 3);
+        Assert.Contains("d = 0.147 m from the top bars laid on the slab in both directions", (string?)laid["note"]);
+
+        // A profile a project's rule pack gives reaches the check: 6.4.5(3)'s coefficient 0.5 (as Spain's national annex has it)
+        // gives vRd,max = 0.5·0.54·16 667 = 4500 kN/m² against the recommended 3600, and every concrete clause takes the norm it
+        // names instead of the recommended profile's.
+        var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Spain", ["activate"] = true })!["id"]!;
+        f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = NdpRuleSection.SectionKey,
+            ["values"] = new JsonObject
+            {
+                ["profiles"] = new JsonArray(new JsonObject
+                {
+                    ["name"] = "spain", ["label"] = "España", ["norm"] = "UNE EN 1992-1-1",
+                    ["values"] = new JsonObject { ["punchingVRdMax"] = 0.5 },
+                }),
+            },
+        });
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "spain" });
+        var (annex, surface) = PunchingOf(f, slab);
+        Assert.Equal(4500, Val(annex, "vRd,max"), 0);
+        Assert.Equal("UNE EN 1992-1-1 6.4", (string?)annex["clause"]);
+        var shearClause = (string?)surface["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.slabShear")["clause"];
+        Assert.Equal("UNE EN 1992-1-1 6.2.2", shearClause);
+        var beamClause = (string?)Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray()[0]!["checks"]!.AsArray()
+            .Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.bending")["clause"];
+        Assert.Equal("UNE EN 1992-1-1 6.1, 9.2.1.1", beamClause);
+    }
+
+    [Fact]
+    public void The_punching_depth_stops_on_the_shallowest_of_a_cycle_where_a_sets_region_edge_meets_the_strip()
+    {
+        // 6.4.4(1)'s d and the strip ρl is counted over are found by turns, and a set whose region edge lands on the strip's edge
+        // makes them trade places: at d = 0.154 m (the project's 30 mm cover and Ø16) the strip's half-width is 0.2 + 3·0.154 = 0.662 m
+        // and the set counts, its bars 30 + 8 = 38 mm down, which settles at d = 0.162 m; there the half-width is 0.686 m, past the
+        // region's 0.668 m, so the set drops out and the depth falls back to 0.154 m. The check takes the shallower of the two, which
+        // raises vEd more than vRd,c, and says it did.
+        var (f, slab, _) = FlatSlabWithColumn();
+        f.Run("rebar.addSet", new JsonObject
+        {
+            ["host"] = slab, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.016, ["cover"] = 0.030, ["step"] = 0.15,
+            ["region"] = AnalysisRunTests.Rect(3 - 0.668, 2 - 0.668, 3 + 0.668, 2 + 0.668),
+        });
+        var (check, _) = PunchingOf(f, slab);
+        Assert.Equal(0.154, Val(check, "d"), 4);
+        Assert.Contains("The depth and the strip its bars are counted in alternate", (string?)check["note"]);
+        // The strip that holds at 0.154 m is the one the set counts in, so its bars are the x steel; y keeps the design's need.
+        Assert.Contains("the top bars laid on the slab here in x (a rebar set) and the top bars the design needs in y", (string?)check["note"]);
     }
 
     [Fact]
