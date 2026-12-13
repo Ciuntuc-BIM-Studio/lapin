@@ -17,6 +17,26 @@ Tabul **Structură** are cadrele și fundațiile.
 
 **Schimbarea tipului și a mărimii unui stâlp sau a unei grinzi.** Selectează-l: **Proprietăți → Model (3D) → Structură** are **Tipul** lui (mai multe selectate se schimbă împreună) și materialul. Mărimea secțiunii ține de tip: **Tipuri de structură…** de lângă listă o schimbă pentru toate elementele tipului sau face un tip nou pentru acesta.
 
+## Ferme și cadre din linii
+
+Desenează o fermă (sau orice cadru din bare: contravântuiri, o grindă cu zăbrele, cadrul unei pergole) ca linii, dă liniilor profile, iar Lapin face din ea un singur element.
+
+1. Deschide o **secțiune**, o **fațadă** sau un **plan de referință** unde stă ferma (merge și un plan, pentru un cadru orizontal) și desenează axa fiecărei bare cu uneltele **Desen**: linii sau polilinii, care se întâlnesc la capete sau se opresc pe linia altei bare. Ca să dai liniilor un profil chiar când desenezi, pune-le pe un strat numit după el: `45x195 mm`, `45x95 mm`, `IPE 200`, `RHS 100×100×5`.
+2. Selectează liniile și apasă **Structură → Fermă din linii** (e și în tabul **Lemn**). **Convertește în…** se deschide pe **Cadru din bare (fermă)**: alegi profilul tălpilor și al zăbrelelor (secțiuni de lemn sau profile metalice), clasa, dacă un strat numit ca un profil dă liniilor lui acel profil, și felul (fermă, cadru contravântuit, grindă cu zăbrele…). Lista arată ce se va face; **Convertește** o face, un singur pas de anulare.
+
+Fiecare linie devine o bară. Liniile de pe contur sunt **tălpi** (superioare și inferioare) sau **montanți** de capăt; liniile din interior sunt **diagonale** (cele verticale, montanți). La fiecare nod barele se taie: tălpile care se întâlnesc se taie în unghi (în prelungire, drept), o diagonală se oprește pe fața unei tălpi, montantul de sub coamă se oprește pe fețele ambelor tălpi superioare. Toată ferma e un singur element; barele ei apar în Proprietăți cu **lungimile de debitare**.
+
+**Proprietăți → Bare** ale unei ferme:
+
+- **Tip**: liniile și profilele fermei țin de tipul ei, deci toate fermele tipului urmează o schimbare. **Editează tipul** îl deschide (material, clasă, felul pentru IFC).
+- **Tabelul barelor**: rolul, profilul și clasa fiecărei bare (gol: clasa tipului). O schimbare e un pas și toate fermele tipului o urmează.
+- **Repetare**: o distanță și un număr fac copii de-a lungul normalei fermei (un șir de ferme pe lungimea clădirii, la 600 mm de pildă), fiecare un element al ei, de același tip; **Invers** merge în partea cealaltă. **Mută**, **Copiază**, **Rotește** și **Repetare** (Array) merg și pe ferme, deci o repetare pe linia coamei le așază de-a lungul ei.
+- **Editează liniile**: cu o secțiune sau un plan de referință prin fermă în față, liniile ei se desenează acolo ca linii de desen, pe straturi numite după profilele lor. Mută, adaugă sau șterge linii cu uneltele Desen, selectează ferma împreună cu liniile noi și apasă **Structură → Înlocuiește liniile cadrului** (sub **Fermă din linii**). O linie unde era o bară rămâne bara aceea (profilul și id-ul ei IFC); o linie nouă e o bară nouă.
+
+Fermele de lemn apar în **Lemn → Extras de lemn** (cadru, bară, secțiune, clasă, lungime, bucăți, volum; repetările își adună bucățile). **Structură → Extras cadre din bare** listează toate cadrele, de lemn sau de oțel. În IFC o fermă e un IfcElementAssembly (TRUSS, sau felul ales) din IfcMember (CHORD, POST, MEMBER…), fiecare cu rolul, secțiunea, clasa și lungimea în `Lapin_FrameMember`.
+
+Încă nu: îmbinările prin suprapunere și plăcile de îmbinare sau cu cuie, un simbol dintr-o linie în planurile de șarpantă, ferme care urmează singure pantele unui acoperiș și șabloanele parametrice (deschiderea și înălțimea ca formule).
+
 ## Cote temporare
 
 Selectează un stâlp într-un plan și Lapin îi desenează **cotele temporare**, pe fiecare din axele lui, la cea mai apropiată față de perete, stâlp sau ax de caroiaj paralel de fiecare parte; selectează o grindă dreaptă și ele merg de-a curmezișul ei la grinzile, pereții și axele paralele de o parte și de alta, și de la fiecare capăt liber în lungul ei la grinda sau peretele spre care merge, ca la [pereți](walls.md#cote-temporare).

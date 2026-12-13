@@ -134,7 +134,7 @@ moved keeps its key and its GlobalId; a new line gets a new key.
 |---|---|
 | `structure.createFrame {viewId, lines: [{a, b, layer?}], chordProfile?, webProfile?, grade?, assembly?, profilesFromLayers?, name?}` | A frame type of the lines (view 2D) and a frame where they were drawn. What the converter `memberFrame` runs. |
 | `structure.placeFrame {typeId, storeyId?, origin, xAxis?, yAxis?}` | Another frame of a type (a template), its origin storey-relative, upright along x by default. |
-| `structure.repeatFrame {id, spacing, count, reverse?}` | count − 1 copies at the spacing along the frame's normal (reversed on request), each its own element. |
+| `structure.repeatFrame {id, spacing, count, reverse?}` | count − 1 copies at the spacing along the frame's normal (reversed on request), each its own element. Move, Copy, Rotate, Mirror and Array (`element.transform`, `element.array`, along a ridge's line too) carry frames through `IElementPlacement`. |
 | `structure.updateFrameMember {id \| typeId, keys, role?, section?, grade?, offset?, rank?, startJoint?, endJoint?, a?, b?}` | A member's profile, grade, role, offset, rank, joints or ends, on the type (every frame follows). |
 | `structure.replaceFrameLines {id, viewId, ids, keep?}` | The type's lines replaced by the drafted lines chosen (in the frame's place), members matched by their ends. |
 | `structure.frameLinesToDrafting {id, viewId}` | The type's lines drawn as drafted lines on the view, at the frame (layers by role). |
@@ -165,6 +165,10 @@ lengths to 0.1 mm, the apex mitre (a plumb cut), the web butting a chord's face 
 lines; repeat at 600 mm (positions, ids, one undo step); a profile change rebuilds with the same keys and GlobalIds; replacing
 lines keeps the moved member's key; the timber schedule's rows; IFC (one IfcElementAssembly TRUSS, IfcMember CHORD and
 MEMBER, GlobalIds stable across exports); undo of the conversion is one step (lines back, no frame).
+
+## 7a. What was built (M1) and what was not run
+
+Built and tested (`MemberFrameTests`, 8 tests; with the wood, roof framing, linework conversion, steel and catalogue tests: 132 passing): §3–§7 as written. Not done in M1: the user guide's scene in `scripts/user-docs/scenes.mjs` (the pages' text is written, en and ro; the picture waits for a scene), and the app was not run by hand (the interface is typechecked and unit-tested only).
 
 ## 8. Stages
 
