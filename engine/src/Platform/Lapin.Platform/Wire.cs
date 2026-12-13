@@ -102,7 +102,9 @@ public sealed record RenderItem(
     /// <summary>Lines in space with no body (CAD linework with heights): x y z pairs, a segment each six numbers, drawn in <see cref="Color"/>.</summary>
     float[]? Lines = null,
     /// <summary>True when <see cref="Lines"/> are a ghost (<see cref="ElementGeometry.GhostLines"/>: a cutter's edges); null otherwise.</summary>
-    bool? GhostLines = null);
+    bool? GhostLines = null,
+    /// <summary>True when the ghost <see cref="Lines"/> keep their colour when the element is lit (<see cref="ElementGeometry.GhostReference"/>: a driving body); null otherwise.</summary>
+    bool? GhostReference = null);
 
 /// <summary>
 /// An element drawn as an instance of a shared mesh (<see cref="SharedMesh"/>, docs/plan-instancing.md):

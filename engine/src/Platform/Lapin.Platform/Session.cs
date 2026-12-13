@@ -1656,7 +1656,7 @@ public sealed partial class Session
             g?.LineColor ?? element.Mesh?.Parts.FirstOrDefault()?.Color ?? parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan, snaps,
             [.. problems, .. g?.Diagnostics ?? []], parts,
             element.Mesh != null ? new RenderInstance(element.Instance!.Body, [.. element.Instance.Xf.Select(v => (float)v)], true) : null,
-            lines, lines != null && g?.GhostLines == true ? true : null);
+            lines, lines != null && g?.GhostLines == true ? true : null, lines != null && g?.GhostLines == true && g.GhostReference ? true : null);
     }
 
     /// <summary>How far <paramref name="b"/> stands from <paramref name="a"/> when it is <paramref name="a"/> moved (every vertex by the same step, within 1e-9 m); null otherwise.</summary>

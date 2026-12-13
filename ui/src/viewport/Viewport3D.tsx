@@ -93,7 +93,7 @@ import { coreBounds, type Bounds } from './zoom';
 import { usePrefs } from '../app/prefs';
 import { ucsOf, useLocation } from '../app/location';
 import { planePoint, refPlanesGroup, refPlanesKey, refPlanesOf } from './refPlanes';
-import { GHOST_RENDER_ORDER, ghostLineMaterial } from './ghostLines';
+import { GHOST_RENDER_ORDER, ghostLineMaterial, litLineColour } from './ghostLines';
 import { REBAR_GROUP, useRebar3d } from './rebar3d';
 import { useVoids3d, VOIDS_GROUP } from './voids3d';
 import { boxPlanes, modelBounds, planesKey, toggleSectionBoxHidden, useSectionBox, type SectionBox } from './sectionBox';
@@ -388,7 +388,7 @@ function meshOf(item: RenderItem): THREE.Group {
         group.add(hit);
       }
     }
-    if (item.ghostLines) { lines.userData.ghost = true; lines.renderOrder = GHOST_RENDER_ORDER; }
+    if (item.ghostLines) { lines.userData.ghost = true; lines.userData.ghostReference = !!item.ghostReference; lines.renderOrder = GHOST_RENDER_ORDER; }
     group.add(lines);
     if (opening && item.lines.length >= 18) {
       const q = item.lines;
@@ -489,7 +489,8 @@ function highlight(group: THREE.Object3D, on: boolean, hex: string = selectionCo
     // Linework has no faces to glow: its lines take the selection's colour.
     if (typeof c.userData.linework === 'string') {
       const own = c.userData.ghost ? ghostLineMaterial : lineworkMaterial;
-      (c as THREE.LineSegments).material = on ? own(hex) : c.userData.linework ? own(c.userData.linework) : UNSEEN_LINE;
+      const colour = litLineColour(c.userData.linework, on, hex, !!c.userData.ghostReference);
+      (c as THREE.LineSegments).material = colour ? own(colour) : UNSEEN_LINE;
       return;
     }
     const m = (c as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;

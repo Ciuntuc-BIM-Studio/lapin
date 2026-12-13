@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GHOST_RENDER_ORDER, ghostLineMaterial } from './ghostLines';
+import { GHOST_RENDER_ORDER, ghostLineMaterial, litLineColour } from './ghostLines';
 import { useUi } from '../app/store';
 import { modules } from '../platform/modules';
 import type { ToolDef } from '../platform/module';
@@ -26,5 +26,24 @@ describe('a cutter\'s ghost in 3D', () => {
     expect(useUi.getState().cutters).toBe(false);
     tool.run();
     expect(useUi.getState().cutters).toBe(true);
+  });
+});
+
+/** A driving body's ghost (decision 3180; the film findings of 13.12.2026): blue while its part is selected, not the selection's colour. */
+describe('a body-less element\'s lines when lit', () => {
+  const BLUE = '#2f7ad1', SELECTED = '#b5532d', CUTTER = '#e8590c';
+  it('keeps a reference ghost (a driving body) in its own blue, selected, under the cursor or neither', () => {
+    expect(litLineColour(BLUE, true, SELECTED, true)).toBe(BLUE);
+    expect(litLineColour(BLUE, true, '#ff00ff', true)).toBe(BLUE);
+    expect(litLineColour(BLUE, false, SELECTED, true)).toBe(BLUE);
+  });
+  it('gives a cutter\'s ghost and plain linework the selection\'s colour when lit, their own back after', () => {
+    expect(litLineColour(CUTTER, true, SELECTED)).toBe(SELECTED);
+    expect(litLineColour(CUTTER, false, SELECTED)).toBe(CUTTER);
+    expect(litLineColour('#333333', true, SELECTED)).toBe(SELECTED);
+  });
+  it('draws an opening\'s outline (no colour of its own) only while lit', () => {
+    expect(litLineColour('', true, SELECTED)).toBe(SELECTED);
+    expect(litLineColour('', false, SELECTED)).toBeNull();
   });
 });

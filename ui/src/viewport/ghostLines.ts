@@ -18,3 +18,13 @@ export function ghostLineMaterial(color: string): THREE.LineBasicMaterial {
 }
 /** Drawn after everything else, so the bodies' faces never cover it. */
 export const GHOST_RENDER_ORDER = 10;
+
+/**
+ * The colour a body-less element's lines are drawn in (its linework, a ghost): lit (selected, under the cursor) the highlight's,
+ * else their own; a reference ghost (a part's driving body, decision 3180: `ghostReference`) keeps its own either way, so it reads
+ * as the blue reference from the first frame the part is selected. Null: not drawn (an opening's or a platform's outline at rest).
+ */
+export function litLineColour(own: string, lit: boolean, highlight: string, reference = false): string | null {
+  if (reference && own) return own;
+  return lit ? highlight : own || null;
+}
