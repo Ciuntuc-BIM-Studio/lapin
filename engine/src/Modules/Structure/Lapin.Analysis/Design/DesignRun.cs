@@ -951,9 +951,9 @@ public sealed class DesignRun
     /// reinforcement of 6.4.5 and lays it out as 9.4.3 asks (<see cref="ConcreteDesign.PunchingReinforcement"/>): the area of one
     /// perimeter of legs, the radial and tangential spacings, at least two perimeters, and uout, the perimeter beyond which no leg
     /// is needed, the outermost one kd inside it (6.4.5(4)). It also reads the bottom bars through each column, which 9.4.1(3) asks
-    /// for two of each way and which carry the internal ties of 9.10.2.3, checked once for the slab. σcp is the slab's mean in-plane
-    /// stress at the column (6.4.4(1): σcp = (σcy + σcz)/2, compression positive, from the shells' membrane forces in each
-    /// combination), which raises vRd,c in compression and lowers it in tension; column capitals and drop panels are not read, and
+    /// for two of each way and which carry the internal ties of 9.10.2.3, checked once for the slab. σcp is the slab's in-plane stress
+    /// at the column's node (6.4.4(1): σcp = (σcy + σcz)/2, compression positive, from the shells' nodal membrane forces in each
+    /// combination — the node's value, not the full-bay mean the clause defines, exact for a uniform field), which raises vRd,c in compression and lowers it in tension; column capitals and drop panels are not read, and
     /// the note says so. Every column left out is named in the surface's notes with the reason: an edge or a corner column
     /// (the reduced perimeter and its β are not worked out), a column whose control perimeter an opening shortens, and a section neither
     /// rectangular nor circular (u0 and u1 are worked out for those two). A column that beams frame into along two plan directions on this
@@ -1201,7 +1201,8 @@ public sealed class DesignRun
                         moment = beta2 >= beta3 ? m2 : m3;
                     }
                 }
-                // 6.4.4(1): σcp = (σcy + σcz)/2, the slab's mean in-plane stress (its trace is the same in any plan axes). The shell's
+                // 6.4.4(1): σcp = (σcy + σcz)/2, the slab's in-plane stress at the column's node, not the clause's full-bay mean (equal for a
+                // uniform field; its trace is the same in any plan axes). The shell's
                 // Nx, Ny are tension positive in kN/m, so compression reads negative and σcp comes out in MPa, compression positive.
                 var f = nodal[si][idx[j]];
                 var sigmaCp = -(f.Nx + f.Ny) / (2 * t * 1000);
@@ -1403,7 +1404,7 @@ public sealed class DesignRun
                 reasons.Add($"the adjacent spans differ by more than 25% along {axis} ({Checks.F(before, "0.00")} m and {Checks.F(after, "0.00")} m)");
         }
         return reasons.Count == 0
-            ? (true, "the adjacent spans are within 25% either way and a wall or bracing works along both plan directions")
+            ? (true, "the adjacent spans are within 25% either way and a wall or bracing works along both plan directions anywhere in the model")
             : (false, string.Join("; ", reasons));
     }
 
