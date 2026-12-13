@@ -35,8 +35,9 @@ public sealed class MepNetwork : IIfcNetwork
         if (line.Count >= 2)
         {
             // Upstream is the start: it takes what comes; the end gives.
-            yield return new IfcPort("start", line[0], (line[0] - line[1]).Normalized(), "SINK", KindOf(run), SystemTypeOf(run));
-            yield return new IfcPort("end", line[^1], (line[^1] - line[^2]).Normalized(), "SOURCE", KindOf(run), SystemTypeOf(run));
+            // A run converted from a file's segment keeps its file's ports' GlobalIds at its ends (decision 3333).
+            yield return new IfcPort("start", line[0], (line[0] - line[1]).Normalized(), "SINK", KindOf(run), SystemTypeOf(run)) { GlobalId = RunConversion.PortAt(e, "start") };
+            yield return new IfcPort("end", line[^1], (line[^1] - line[^2]).Normalized(), "SOURCE", KindOf(run), SystemTypeOf(run)) { GlobalId = RunConversion.PortAt(e, "end") };
         }
         var z = line.Count > 0 ? line[0].Z : Nodes.StoreyZ(m, e) + Runs.SettingOf(m, e).Elevation;
         foreach (var (branch, station) in Runs.BranchesOf(m, e.Id))

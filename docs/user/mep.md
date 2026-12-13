@@ -206,6 +206,20 @@ Lapin does not draw the Romanian STAS symbols yet. **Start a Romanian (STAS) set
 
 In an IFC export each system is an IfcDistributionSystem, every node and run has its IfcDistributionPorts, and the connections are written between the ports, so the network arrives in another program connected from the source to the last endpoint. A port with several runs is written as one IfcDistributionPort per run (the first run on the port's own, the others on `in/<run>`), since IFC connects a port to one other port.
 
+### Ducts and pipes from an IFC file
+
+Ductwork and pipework another program wrote (FreeCAD, a fabricator's model) come in as references: they look right in 3D but have no route to edit. **Convert to MEP runs…** (the System group) makes them runs: the selected ones, or every duct, pipe and cable segment the project holds as a reference when nothing is selected.
+
+It first lists what it read, and draws each centreline in the 3D view (green: converts; orange: to review): each segment's section (a round one's diameter, a rectangular one's width and height), the height of each end over its storey (a level run, a sloped one, a vertical riser), the system the file puts it in, and its tag. Segments joined through their ports, directly or through a fitting, share a chain number. What it cannot make a run of stays a reference and says why: a transition (its ends of two sizes), a bend or any body that is not straight, a hollow section (a pipe drawn with its wall), a rectangular duct turned about its axis, a cable carrier (made with **Cable tray**), a fitting. A port whose other side is not in the project is flagged; its segment still converts.
+
+**Convert** makes the listed ones runs in one step (one undo). Each stays the same element: its GlobalId, name, class, storey and group, its Tag as its mark, its property sets, type and material as the file wrote them. Its system is the file's, made a Lapin system with the file's name and GlobalId (ventilation as supply air, exhaust as extract air, waste water as drainage…; a file without systems gets one per service, named `… (from IFC)`). Its ports keep their GlobalIds at its ends, so the IFC export writes the file's connections again, to the fittings left as references too. Each run is measured against the file's body as an import is: one that would differ by more than 1 mm or 0.5 % is put back as the reference it was and listed under **Left as references**. A run made so is edited as any other: drag its ends, add handles, connect it to equipment.
+
+![Convert to MEP runs: the main, the riser and the branch convert, the transition is to review](shots/mep-convert-runs.webp)
+
+![The centrelines read, drawn over the references in the 3D view](shots/mep-convert-runs-3d.webp)
+
+The same is open to scripts and to the assistant: `mep.convertPreview` lists what it reads, `mep.convertToRuns` converts (`ids`, else all; `systemId` to put them all in one system of yours).
+
 ## Gas and fuel oil
 
 **Gas** and **Fuel oil** are services of their own under **New system**. A gas system says its gas (**Natural gas** or **LPG**) and its **Pressure class** (low inside the house, medium in the street) in **Systems…**; its pipes default to black steel on the walls at 2.1 m, and may be copper, multilayer or **PE 100** for what is buried. Fuel oil runs in copper.

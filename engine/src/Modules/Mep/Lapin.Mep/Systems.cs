@@ -214,14 +214,17 @@ public static class Systems
 
     public static IEnumerable<Entity> All(IModelView m) => m.OfClass(Class);
 
-    /// <summary>A system of one service with its defaults (and what <paramref name="defaults"/> sets over them), serving the building.</summary>
-    public static Entity Create(ICommandContext ctx, string service, string? name = null, JsonObject? defaults = null)
+    /// <summary>
+    /// A system of one service with its defaults (and what <paramref name="defaults"/> sets over them), serving the building;
+    /// <paramref name="id"/>: its id when it is to keep one (a file's system's GlobalId, decision 3332), else a new one.
+    /// </summary>
+    public static Entity Create(ICommandContext ctx, string service, string? name = null, JsonObject? defaults = null, string? id = null)
     {
         if (!Services.All.Contains(service)) throw new CommandException($"A system carries one of: {string.Join(", ", Services.All)}.");
         var count = All(ctx.Model).Count(s => Service(s) == service);
         var attrs = new JsonObject { ["service"] = service };
         if (defaults != null) attrs["defaults"] = SystemDefaults.For(service).With(defaults).ToJson();
-        var system = new Entity(ctx.NewId(), Class, name is { Length: > 0 } ? name : count == 0 ? Services.Label(service) : $"{Services.Label(service)} {count + 1}", attrs);
+        var system = new Entity(id ?? ctx.NewId(), Class, name is { Length: > 0 } ? name : count == 0 ? Services.Label(service) : $"{Services.Label(service)} {count + 1}", attrs);
         ctx.Add(system);
         ctx.Relate(Serves, system.Id, Spatial.EnsureBuilding(ctx).Id);
         return system;

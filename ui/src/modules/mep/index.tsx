@@ -12,7 +12,7 @@
 import { pulldownTool } from '../../shell/pulldown';
 import { Box, Container, CookingPot, Cylinder, Filter, Fuel, GitBranchPlus, Heater, ShieldCheck, Waypoints } from 'lucide-react';
 import { AlarmSmoke, BellRing, CloudDrizzle, Cog, Droplet, FireExtinguisher, GitMerge, Hand, PanelTop, RefreshCw, Siren, ThermometerSun } from 'lucide-react';
-import { LayoutGrid, ListOrdered, Shapes } from 'lucide-react';
+import { LayoutGrid, ListOrdered, Replace, Shapes } from 'lucide-react';
 import { CirclePlus, SquareDashed } from 'lucide-react';
 import { equipmentPlan, equipmentToggle, frameSchedule } from './frames';
 import { circuitSchedule, electricalSettings, ElectricalDialog } from './electrical';
@@ -52,12 +52,14 @@ import { CLASS as CARRIER_CLASS, carrierPoints } from './carriers/carriers';
 import { CoverageOverlay, devicesAbove, mepLegend, tagDevices, tagSystem } from './planGraphics';
 import { alongWall, device, deviceGrips3d, deviceOnFace, deviceTypes, editDeviceType, lightsInRoom, switchLights, twoWay } from './devices';
 import { TYPE_CLASS as DEVICE_TYPE } from './DeviceTypesDialog';
+import { ConvertRuns3D } from './convertLines';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const SystemsDialog = lazyPart(() => import('./SystemsDialog').then((m) => m.SystemsDialog), { title: 'Systems' });
 const FanTypesDialog = lazyPart(() => import('./fans/FanTypesDialog').then((m) => m.FanTypesDialog), { title: 'Exhaust fan types' });
 const DeviceTypesDialog = lazyPart(() => import('./DeviceTypesDialog').then((m) => m.DeviceTypesDialog), { title: 'Device types' });
 const SymbolSetsDialog = lazyPart(() => import('./SymbolSetsDialog').then((m) => m.SymbolSetsDialog), { title: 'MEP symbols' });
+const ConvertRunsDialog = lazyPart(() => import('./ConvertRunsDialog').then((m) => m.ConvertRunsDialog), { title: 'Convert to MEP runs' });
 
 /** A role as its tool places it: its id in the engine's catalogue, the services it takes ("*": any), whether it sits on a run. */
 interface RoleTool { id: string; label: string; icon: Icon; services: string[]; inline?: boolean; shortcut?: string }
@@ -402,6 +404,8 @@ const redraw: ToolDef = {
 const systems: ToolDef = { id: 'mep.systems', label: 'Systems…', icon: Workflow, run: () => useUi.setState({ dialog: 'mepSystems' }) };
 /** The symbol set the plans draw with, and the symbol each role draws: Lapin's, or one drawn with Drafting. */
 const symbolSets: ToolDef = { id: 'mep.symbolSets', label: 'MEP symbols…', icon: Shapes, run: () => useUi.setState({ dialog: 'mepSymbols' }) };
+/** Ducts, pipes and cables an IFC file brought as references made runs (in-app idea #301): the selected ones, else all; previewed first. */
+const convertRuns: ToolDef = { id: 'mep.convertRuns', label: 'Convert to MEP runs…', icon: Replace, run: () => useUi.setState({ dialog: 'mepConvertRuns' }) };
 
 /** What is left open in every system: selected, and counted. */
 const openPorts: ToolDef = {
@@ -576,7 +580,7 @@ const mep: LapinModule = {
       {
         label: 'System',
         tools: [pulldownTool('mep.more.newSystem', 'New system', Workflow, newSystems), edit],
-        small: [systems, symbolSets, electricalSettings, mepPlan, openPorts, tagSystem, mepLegend,
+        small: [systems, symbolSets, electricalSettings, mepPlan, openPorts, convertRuns, tagSystem, mepLegend,
           pulldownTool('mep.more.schedules', 'Schedules', ListOrdered, [equipmentSchedule, deviceSchedule, frameSchedule, circuitSchedule, runSchedule, gasSchedule, fireSchedule, carrierSchedule, fanSchedule, fanRoomCheck])],
       },
       {
@@ -610,7 +614,9 @@ const mep: LapinModule = {
     { id: 'fan', label: 'Exhaust fan', classes: [FAN_CLASS], component: FanSection },
     { id: 'carrier', label: 'Cable carrier', classes: [CARRIER_CLASS], component: CarrierSection },
   ],
-  dialogs: { mepSystems: SystemsDialog, fanTypes: FanTypesDialog, mepSymbols: SymbolSetsDialog, mepDeviceTypes: DeviceTypesDialog, mepElectrical: ElectricalDialog },
+  dialogs: { mepSystems: SystemsDialog, fanTypes: FanTypesDialog, mepSymbols: SymbolSetsDialog, mepDeviceTypes: DeviceTypesDialog, mepElectrical: ElectricalDialog, mepConvertRuns: ConvertRunsDialog },
+  // The centrelines Convert to MEP runs reads, while its dialog is open.
+  overlays3d: [ConvertRuns3D],
   background: Background,
   // The selected devices' coverage circles, where the plan or the system draws them on the selected only (the default),
   // and every open end of the system being edited (and in an MEP plan), a red mark on the screen only (openEnds.tsx).
