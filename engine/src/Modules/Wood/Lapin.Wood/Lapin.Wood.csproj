@@ -13,5 +13,6 @@
     <ProjectReference Include="../../../Platform/Lapin.Platform/Lapin.Platform.csproj" Private="false" />
     <ProjectReference Include="../../../Platform/Lapin.Drawing/Lapin.Drawing.csproj" Private="false" />
     <ProjectReference Include="../../Architecture/Lapin.Architecture/Lapin.Architecture.csproj" Private="false" />
+    <ProjectReference Include="../../Structure/Lapin.Structure/Lapin.Structure.csproj" Private="false" />
   </ItemGroup>
 </Project>
