@@ -685,7 +685,7 @@
     {"name":"mep.redrawRun","module":"mep","label":"Redraw run","args":[{"name":"points"},{"name":"legs","type":"list"},{"name":"levels","type":"list"},{"name":"id","type":"str"},{"name":"runId","type":"str"}]},
     {"name":"mep.removePort","module":"mep","label":"Remove port","args":[{"name":"id","type":"str"},{"name":"key","type":"str"}]},
     {"name":"mep.serviceConnection","module":"mep","label":"Service connection","args":[{"name":"mainId","type":"str"},{"name":"toNodeId","type":"str"},{"name":"port","type":"str"},{"name":"at","type":"list"},{"name":"points","type":"list"},{"name":"depth","type":"float"},{"name":"size","type":"float"},{"name":"material","type":"str"},{"name":"name","type":"str"}]},
-    {"name":"mep.setBoard","module":"mep","label":"Board data","args":[{"name":"id","type":"str"},{"name":"diversity","type":"float"},{"name":"phases","type":"float"}]},
+    {"name":"mep.setBoard","module":"mep","label":"Board data","args":[{"name":"id","type":"str"},{"name":"diversity","type":"float"},{"name":"phases","type":"float"},{"name":"rating","type":"float"}]},
     {"name":"mep.setCableCarrier","module":"mep","label":"Lay in carrier","args":[{"name":"carrierId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"mep.setCarrierLevels","module":"mep","label":"Carrier levels","args":[{"name":"id","type":"str"},{"name":"levels"}]},
     {"name":"mep.setCarrierPoints","module":"mep","label":"Move cable carrier","args":[{"name":"id","type":"str"},{"name":"points"},{"name":"levels"}]},
