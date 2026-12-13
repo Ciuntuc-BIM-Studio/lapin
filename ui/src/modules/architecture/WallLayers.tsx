@@ -11,7 +11,8 @@ import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, wall
 import type { NodeDto } from '../../engine/protocol';
 import { lengthText } from '../../engine/unitsStore';
 import { sameKind } from '../../shell/params';
-import { LengthField } from '../../shell/cells';
+import { LengthField, NumberField } from '../../shell/cells';
+import { END_ANGLE_MAX, END_ANGLE_TIP, endAngleOf } from './wallEndAngle';
 import { WallTopFields } from './WallTop';
 import { openWallProfile } from './wallProfileBoard';
 import { WallReferenceField } from './WallReferenceField';
@@ -115,6 +116,11 @@ export function WallLayers({ node }: { node: NodeDto }) {
             <dt title={END_TIP}>{end === 'start' ? 'Shape at start' : 'Shape at end'}</dt>
             <dd><EndShapeField inherit testId={`wall-end-${end}`} value={wallEndOf(node.props, end)} disabled={!node.editable}
               onChange={(v) => void execute('architecture.setWallEndShape', { ids: sameKind(node), end, shape: v })} /></dd>
+            {/* In-app report #307 (decision 3340): the end bevelled in plan, degrees from square; its grip in plan drags it. */}
+            <dt title={END_ANGLE_TIP}>{end === 'start' ? 'Cut angle at start' : 'Cut angle at end'}</dt>
+            <dd><NumberField value={endAngleOf(node.props, end) || null} suffix="°" min={-END_ANGLE_MAX} max={END_ANGLE_MAX} blank placeholder="0" readOnly={!node.editable}
+              testId={`wall-end-angle-${end}`} title={END_ANGLE_TIP}
+              onCommit={(n) => void execute('architecture.setWallEndAngle', { ids: sameKind(node), end, angle: n ?? 0 })} /></dd>
           </Fragment>
         ))}
         {/* Forum topic 426 (decision 1831): the finish capping its free top; empty: its type's. A straight wall's only. */}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitArgs, fitOptions, nextEquipmentMode } from './frames';
+import { boxChoice, fitArgs, fitOptions, nextEquipmentMode } from './frames';
 
 const kinds = [
   { key: 'socket', role: 'outlet', label: 'Socket outlet' },
@@ -24,5 +24,18 @@ describe('a mounting box in Properties (forum topic 451)', () => {
   it('turns a plan between frames and equipment', () => {
     expect(nextEquipmentMode(undefined)).toBe('equipment');
     expect(nextEquipmentMode('equipment')).toBe('frames');
+  });
+});
+
+describe('the Mounting box button (forum topic 451, decision 3268)', () => {
+  it('keeps a box the Device tool already places', () => {
+    expect(boxChoice('kind:box3', kinds, [])).toBe('kind:box3');
+    expect(boxChoice('role:frame', kinds, [])).toBe('role:frame');
+    expect(boxChoice('type:t2', kinds, [{ id: 't2', kind: 'box3' }])).toBe('type:t2');
+  });
+  it('else takes the project\'s box type, then Lapin\'s 3-module box, then a box with no type', () => {
+    expect(boxChoice('kind:socket', kinds, [{ id: 't1', kind: 'socket' }, { id: 't2', kind: 'box3' }])).toBe('type:t2');
+    expect(boxChoice('type:t1', kinds, [{ id: 't1', kind: 'socket' }])).toBe('kind:box3');
+    expect(boxChoice('kind:socket', kinds.filter((k) => k.role !== 'frame'), [])).toBe('role:frame');
   });
 });

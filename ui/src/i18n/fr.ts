@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Liste des planches",
+  "Issue date": "Date d'émission",
+  "Last issue": "Dernière émission",
+  "A heading for each discipline, its sheets under it": "Un titre par discipline, ses planches dessous",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Ordre des disciplines : leurs noms ou codes, séparés par des virgules (A, P, M, E, G) ; les autres suivent",
+  "The columns the index shows": "Les colonnes que montre la liste",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Types de dessin que la liste omet (plans d'atelier, détails)",
+  "A sheet needs a number.": "Une planche doit avoir un numéro.",
+  "A sheet needs a title.": "Une planche doit avoir un titre.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Ferme depuis des lignes",
   "Replace frame lines": "Remplacer les lignes du treillis",
@@ -88,8 +98,26 @@ export const FR: Record<string, string> = {
   "Section (mm²)": "Section (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "Limite (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "Courant assigné",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "Le courant assigné du tableau (son interrupteur général ou appareil d'arrivée) ; un courant d'emploi au-dessus est signalé. Vide : non vérifié",
+  "overloaded": "surchargé",
+  "Cable": "Câble",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "Le courant du circuit face à ce que porte sa section (le tableau des câbles du système), et la plus petite section qui le porte",
+  "Cable currents, copper": "Courants des câbles, cuivre",
+  "Cable currents, aluminium": "Courants des câbles, aluminium",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "Section mm²:courant A, ce que porte un câble de cette section tel que posé ; une section entre deux lignes prend la ligne en dessous",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "Écris les lignes comme section:courant, p. ex. 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "Un câble porte le courant de la ligne de sa section ; la section proposée est la plus petite qui le porte. Les courants des câbles de Lapin sont une échelle indicative qui lui est propre, pas le tableau de la norme : saisis ceux de ton installation d'après la norme (mode de pose, groupement et température).",
+  "Capacity (A)": "Courant admissible (A)",
+  "Suggested (mm²)": "Proposée (mm²)",
+  "ΔU over": "ΔU dépassée",
+  "Cable over": "Câble dépassé",
+  "ΔU and cable over": "ΔU et câble dépassés",
+  "Over rating": "Au-delà de l'assigné",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "Boîte d'encastrement",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "Pose des boîtes d'encastrement sur les murs : les conduits y arrivent et les appareils s'y logent. L'outil Appareil, réglé sur une boîte",
   "Modules": "Modules",
   "In box": "Dans la boîte",
   "Take out of the box": "Sortir de la boîte",
@@ -154,6 +182,7 @@ export const FR: Record<string, string> = {
   "Erase what is in the marquee": "Effacer ce qui est dans le rectangle de sélection",
   "Clear the marquee (the selection stays)": "Effacer le rectangle de sélection (la sélection reste)",
   "Nothing in the marquee.": "Rien dans le rectangle de sélection.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Dans ce style de souris, Maj retire des éléments de la sélection ; Ctrl les ajoute (Fichier → Préférences, ou le style de souris dans la barre d'état).",
   "Marquee": "Rectangle de sélection",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Dessiner un rectangle ou un polygone qui reste sur le plan et sélectionne ce qu’il contient",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Rectangle de sélection : premier coin [Polygon/Crossing/Clear]",
@@ -8253,6 +8282,11 @@ export const FR: Record<string, string> = {
   'Finished floor above base': 'Sol fini au-dessus de la base',
   'Wrap at free ends': 'Retourner aux extrémités libres',
   'Shape at start': 'Forme au début',
+  'Cut angle at start': 'Angle de coupe au début',
+  'Cut angle at end': 'Angle de coupe à la fin',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'L\'extrémité coupée en biais en plan, en degrés par rapport à l\'équerre (0 ou vide : d\'équerre). + porte la face gauche (L) au-delà de l\'extrémité, − la face droite (R) ; la coupe passe par l\'extrémité de l\'axe et chaque couche s\'y arrête. Extrémité libre seulement : une extrémité jointe est coupée par sa jonction. Sa poignée en plan la fait glisser.',
+  'Drag to cut the end at an angle (bevel)': 'Faire glisser pour couper l\'extrémité en biais (biseau)',
+  'Square this end': 'Mettre cette extrémité d\'équerre',
   'Shape at end': 'Forme à la fin',
   'Opening closures': 'Finitions des baies',
   'Closure': 'Finition',
@@ -12431,4 +12465,8 @@ export const FR_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} affichés`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Rectangle de sélection : ${m[1]} sélectionnés.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Colonnes (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Omis (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Une autre planche porte le numéro ${m[1]}.`],
 ];

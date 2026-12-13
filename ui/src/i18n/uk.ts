@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Відомість аркушів",
+  "Issue date": "Дата випуску",
+  "Last issue": "Останній випуск",
+  "A heading for each discipline, its sheets under it": "Заголовок для кожної дисципліни, її аркуші під ним",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Порядок дисциплін: назви або коди через кому (A, P, M, E, G); решта йдуть далі",
+  "The columns the index shows": "Стовпці, які показує відомість",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Види креслень, які відомість не включає (креслення виготовлення, вузли)",
+  "A sheet needs a number.": "Аркушу потрібен номер.",
+  "A sheet needs a title.": "Аркушу потрібна назва.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Ферма з ліній",
   "Replace frame lines": "Замінити лінії рами",
@@ -88,8 +98,26 @@ export const UK: Record<string, string> = {
   "Section (mm²)": "Переріз (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "Межа (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "Номінальний струм",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "Номінальний струм щита (вступний вимикач або вступний апарат); розрахунковий струм понад нього позначається. Порожньо: не перевіряється",
+  "overloaded": "перевантажений",
+  "Cable": "Кабель",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "Струм кола проти допустимого для його перерізу (таблиця кабелів системи) і найменший переріз, що його витримує",
+  "Cable currents, copper": "Допустимі струми, мідь",
+  "Cable currents, aluminium": "Допустимі струми, алюміній",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "Переріз мм²:струм А, що витримує кабель цього перерізу при прокладанні; переріз між рядками бере рядок нижче",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "Пишіть рядки як переріз:струм, напр. 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "Кабель витримує струм рядка свого перерізу; запропонований переріз — найменший, що його витримує. Допустимі струми Lapin — його власна орієнтовна шкала, не таблиця стандарту: введіть значення вашої установки за нормою (спосіб прокладання, групування і температура).",
+  "Capacity (A)": "Допустимий струм (А)",
+  "Suggested (mm²)": "Запропонований (мм²)",
+  "ΔU over": "ΔU перевищено",
+  "Cable over": "Кабель перевищено",
+  "ΔU and cable over": "ΔU і кабель перевищено",
+  "Over rating": "Понад номінальний",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "Монтажна коробка",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "Ставить монтажні коробки на стіни: труби входять у них, а пристрої встановлюються в них. Інструмент «Пристрій», налаштований на коробку",
   "Modules": "Модулі",
   "In box": "У коробці",
   "Take out of the box": "Вийняти з коробки",
@@ -154,6 +182,7 @@ export const UK: Record<string, string> = {
   "Erase what is in the marquee": "Стерти те, що в рамці виділення",
   "Clear the marquee (the selection stays)": "Прибрати рамку виділення (виділення залишається)",
   "Nothing in the marquee.": "У рамці виділення нічого немає.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "У цьому стилі миші Shift прибирає елементи з виділення, а Ctrl додає їх (Файл → Налаштування або стиль миші в рядку стану).",
   "Marquee": "Рамка виділення",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Накреслити прямокутник або багатокутник, що лишається на плані й виділяє те, що всередині",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Рамка виділення: перший кут [Polygon/Crossing/Clear]",
@@ -14402,6 +14431,11 @@ export const UK: Record<string, string> = {
   "Finished floor above base": "Чиста підлога над основою",
   "Wrap at free ends": "Загин на вільних кінцях",
   "Shape at start": "Форма на початку",
+  "Cut angle at start": "Кут зрізу на початку",
+  "Cut angle at end": "Кут зрізу в кінці",
+  "The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.": "Кінець, зрізаний під кутом у плані, у градусах від прямого (0 або порожньо: прямий). + виводить ліву грань (L) за кінець, − праву грань (R); зріз проходить через кінець осі, і кожен шар закінчується на ньому. Лише вільний кінець: з’єднаний кінець обрізає його з’єднання. Його ручка в плані перетягує його.",
+  "Drag to cut the end at an angle (bevel)": "Перетягніть, щоб зрізати кінець під кутом (скіс)",
+  "Square this end": "Зробити цей кінець прямим",
   "Shape at end": "Форма в кінці",
   "Opening closures": "Примикання отворів",
   "Closure": "Примикання",
@@ -18628,4 +18662,8 @@ export const UK_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} видимі`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Рамка виділення: виділено ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Стовпці (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Виключено (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Інший аркуш уже має номер ${m[1]}.`],
 ];

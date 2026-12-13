@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Ведомость листов",
+  "Issue date": "Дата выпуска",
+  "Last issue": "Последний выпуск",
+  "A heading for each discipline, its sheets under it": "Заголовок для каждой дисциплины, её листы под ним",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Порядок дисциплин: названия или коды через запятую (A, P, M, E, G); остальные следуют за ними",
+  "The columns the index shows": "Столбцы, которые показывает ведомость",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Виды чертежей, которые ведомость не включает (чертежи изготовления, узлы)",
+  "A sheet needs a number.": "Листу нужен номер.",
+  "A sheet needs a title.": "Листу нужно название.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Ферма из линий",
   "Replace frame lines": "Заменить линии рамы",
@@ -88,8 +98,26 @@ export const RU: Record<string, string> = {
   "Section (mm²)": "Сечение (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "Предел (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "Номинальный ток",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "Номинальный ток щита (вводной выключатель или вводной аппарат); расчётный ток выше него отмечается. Пусто: не проверяется",
+  "overloaded": "перегружен",
+  "Cable": "Кабель",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "Ток цепи против допустимого для её сечения (таблица кабелей системы) и наименьшее сечение, которое его выдерживает",
+  "Cable currents, copper": "Допустимые токи, медь",
+  "Cable currents, aluminium": "Допустимые токи, алюминий",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "Сечение мм²:ток А, что выдерживает кабель этого сечения при прокладке; сечение между строками берёт строку ниже",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "Пишите строки как сечение:ток, напр. 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "Кабель выдерживает ток строки своего сечения; предлагаемое сечение — наименьшее, которое его выдерживает. Допустимые токи Lapin — его собственная ориентировочная шкала, не таблица стандарта: введите значения вашей установки по норме (способ прокладки, группирование и температура).",
+  "Capacity (A)": "Допустимый ток (А)",
+  "Suggested (mm²)": "Предлагаемое (мм²)",
+  "ΔU over": "ΔU превышено",
+  "Cable over": "Кабель превышен",
+  "ΔU and cable over": "ΔU и кабель превышены",
+  "Over rating": "Выше номинального",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "Монтажная коробка",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "Ставит монтажные коробки на стены: трубы входят в них, а устройства устанавливаются в них. Инструмент «Устройство», настроенный на коробку",
   "Modules": "Модули",
   "In box": "В коробке",
   "Take out of the box": "Вынуть из коробки",
@@ -154,6 +182,7 @@ export const RU: Record<string, string> = {
   "Erase what is in the marquee": "Стереть то, что в рамке выделения",
   "Clear the marquee (the selection stays)": "Убрать рамку выделения (выделение остаётся)",
   "Nothing in the marquee.": "В рамке выделения ничего нет.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "В этом стиле мыши Shift убирает элементы из выделения, а Ctrl добавляет их (Файл → Настройки или стиль мыши в строке состояния).",
   "Marquee": "Рамка выделения",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Нарисовать прямоугольник или многоугольник, который остаётся на плане и выделяет то, что внутри",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Рамка выделения: первый угол [Polygon/Crossing/Clear]",
@@ -14402,6 +14431,11 @@ export const RU: Record<string, string> = {
   "Finished floor above base": "Чистый пол над основанием",
   "Wrap at free ends": "Заворот на свободных концах",
   "Shape at start": "Форма в начале",
+  "Cut angle at start": "Угол среза в начале",
+  "Cut angle at end": "Угол среза в конце",
+  "The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.": "Конец, срезанный под углом в плане, в градусах от прямого (0 или пусто: прямой). + выводит левую грань (L) за конец, − правую грань (R); срез проходит через конец оси, и каждый слой заканчивается на нём. Только свободный конец: соединённый конец обрезает его соединение. Его ручка в плане перетаскивает его.",
+  "Drag to cut the end at an angle (bevel)": "Перетащите, чтобы срезать конец под углом (скос)",
+  "Square this end": "Сделать этот конец прямым",
   "Shape at end": "Форма в конце",
   "Opening closures": "Примыкания проёмов",
   "Closure": "Примыкание",
@@ -18626,4 +18660,8 @@ export const RU_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} видимы`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Рамка выделения: выделено ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Столбцы (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Исключено (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Другой лист уже имеет номер ${m[1]}.`],
 ];

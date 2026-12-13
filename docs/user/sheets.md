@@ -41,6 +41,8 @@ Select the sheet to fill in its **title block** in the properties panel: the pro
 
 With numbering on, the small arrow beside **+** next to **Sheets** lists the kinds with the number each would take: pick one to make a sheet of that kind. **+** alone makes a General sheet (A-001), which moves into its first view's series when you place a view on it (a plan makes it A-101). A sheet made from a view (**Place on sheet… → New sheet…**) takes the view's kind at once. The discipline is the browser set's (or the view's). A number is never given twice, and a number you type in the sheet's properties stays as you typed it. **Renumber sheets…** on the same page lists every sheet with its number now and the number it would take; tick the ones to change (those that differ are ticked) and click **Renumber**: one undo step, and the sheets, their views and their links stay the same sheets. Only the host of a shared session can renumber. The scheme is saved in the project; to start every project with it, keep it in a project template or a standards file (**Export standards…** in Drafting standards, with its options). **Back to Lapin's** removes it, and new sheets are numbered as before.
 
+**A drawing list on the cover sheet.** A **Sheet index** schedule lists the sheets with their numbers, titles, scales, revisions and issue dates, grouped by discipline in the order you choose, and stays up to date as sheets are added, renumbered or retitled. Place it on the cover sheet like any schedule: see [Sheet index](schedules.md#sheet-index).
+
 ## What a view shows
 
 A view on a sheet shows what you choose, without dragging it blind:

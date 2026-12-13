@@ -82,7 +82,7 @@ public static class ElectricalModule
             ctx.Replace(run.With(attrs: attrs));
             return null;
         });
-        // {id, diversity?, phases?}: a board's own diversity factor and phases (null: by its circuits' number, single phase).
+        // {id, diversity?, phases?, rating?}: a board's own diversity factor and phases (null: by its circuits' number, single phase), its rated current (A; null: none, no check).
         r.Command("setBoard", "Board data", (ctx, a) =>
         {
             var board = ctx.Model.Get((string?)a["id"] ?? "") is { } x && ElectricalCalc.IsBoard(x) ? x : throw new CommandException("Which board? (id)");
@@ -96,6 +96,11 @@ public static class ElectricalModule
             {
                 if (a["phases"] == null) attrs.Remove("phases");
                 else attrs["phases"] = Json.Number(a["phases"]) is 1 or 3 ? Json.Number(a["phases"]) : throw new CommandException("A board is single phase (1) or three phase (3).");
+            }
+            if (a.ContainsKey("rating"))
+            {
+                if (a["rating"] == null) attrs.Remove("rating");
+                else attrs["rating"] = Json.Number(a["rating"]) is { } d && d > 0 && d <= 5000 ? d : throw new CommandException("A board's rated current is over 0 and at most 5000 A.");
             }
             ctx.Replace(board.With(attrs: attrs));
             return null;
@@ -126,19 +131,20 @@ sealed class ElectricalSets : IIfcElementSets
             if (b.Id == e.Id)
                 yield return new IfcStandardSet("Lapin_ElectricalBoard", [new("Circuits", "IFCCOUNTMEASURE", (double)b.Circuits.Count), new("ConnectedLoad", "IFCPOWERMEASURE", b.Connected),
                     new("DiversityFactor", "IFCPOSITIVERATIOMEASURE", b.Diversity), new("DemandLoad", "IFCPOWERMEASURE", b.Demand), new("Current", "IFCELECTRICCURRENTMEASURE", b.Current),
-                    new("Phases", "IFCCOUNTMEASURE", (double)b.Phases)]);
+                    new("Phases", "IFCCOUNTMEASURE", (double)b.Phases), .. b.Rating is { } rating ? new IfcStandardProperty[] { new("RatedCurrent", "IFCELECTRICCURRENTMEASURE", rating), new("WithinRating", "IFCBOOLEAN", !b.Overloaded) } : []]);
             foreach (var c in b.Circuits)
             {
                 if (c.Runs.FirstOrDefault(x => x.RunId == e.Id) is { } run)
                     yield return new IfcStandardSet("Lapin_ElectricalRun", [new("Circuit", "IFCLABEL", c.Name), new("Current", "IFCELECTRICCURRENTMEASURE", run.Current),
                         new("CrossSection", "IFCAREAMEASURE", run.Section / 1e6, "Conductor cross-section"), new("Conductor", "IFCLABEL", run.Conductor),
-                        new("Length", "IFCLENGTHMEASURE", run.Length), new("VoltageDrop", "IFCELECTRICVOLTAGEMEASURE", run.Drop), new("VoltageDropAtEnd", "IFCELECTRICVOLTAGEMEASURE", run.DropAtEnd)]);
+                        new("Length", "IFCLENGTHMEASURE", run.Length), new("VoltageDrop", "IFCELECTRICVOLTAGEMEASURE", run.Drop), new("VoltageDropAtEnd", "IFCELECTRICVOLTAGEMEASURE", run.DropAtEnd),
+                        .. run.Capacity is { } cap ? new IfcStandardProperty[] { new("CurrentCapacity", "IFCELECTRICCURRENTMEASURE", cap), new("WithinCapacity", "IFCBOOLEAN", run.CableOk) } : []]);
                 if (c.Id == e.Id)
                     yield return new IfcStandardSet("Lapin_ElectricalCircuit", [new("Name", "IFCLABEL", c.Name), new("Board", "IFCLABEL", b.Name), new("Use", "IFCLABEL", c.Use),
                         new("Phases", "IFCCOUNTMEASURE", (double)c.Phases), new("PowerFactor", "IFCPOSITIVERATIOMEASURE", c.CosPhi), new("DemandFactor", "IFCPOSITIVERATIOMEASURE", c.DemandFactor),
                         new("ConnectedLoad", "IFCPOWERMEASURE", c.Connected), new("DemandLoad", "IFCPOWERMEASURE", c.Demand), new("Current", "IFCELECTRICCURRENTMEASURE", c.Current),
                         new("VoltageDropPercent", "IFCPOSITIVERATIOMEASURE", c.DropPercent), new("VoltageDropLimitPercent", "IFCPOSITIVERATIOMEASURE", c.Limit),
-                        new("WithinLimit", "IFCBOOLEAN", c.Ok)]);
+                        new("WithinLimit", "IFCBOOLEAN", c.Ok), new("CableWithinCapacity", "IFCBOOLEAN", c.CableOk)]);
             }
         }
     }
@@ -147,6 +153,9 @@ sealed class ElectricalSets : IIfcElementSets
 /// <summary>Electrical circuits (<c>mep-circuits</c>, decision 3260): a row per circuit under its board, the board's totals after them.</summary>
 public sealed class CircuitSchedule : IScheduleSource
 {
+    /// <summary>A circuit's check: OK, its drop over its limit, its cable over its current, or both.</summary>
+    public static string Check(bool dropOk, bool cableOk) => (dropOk, cableOk) switch { (true, true) => "OK", (false, true) => "ΔU over", (true, false) => "Cable over", _ => "ΔU and cable over" };
+
     public string Kind => "mep-circuits";
     public string Label => "Electrical circuits";
 
@@ -160,9 +169,12 @@ public sealed class CircuitSchedule : IScheduleSource
             {
                 foreach (var c in b.Circuits)
                     rows.Add([b.Name, c.Name, c.Use, $"{c.Phases}", $"{c.Loads.Count}", N(c.Connected, "0"), N(c.DemandFactor), N(c.Demand, "0"), N(c.Current, "0.0"),
-                        $"{N(c.Section)} {(c.Conductor == "aluminium" ? "Al" : "Cu")}", N(c.Length, "0.0"), N(c.DropPercent, "0.00"), N(c.Limit), c.Ok ? "OK" : "Over"]);
-                rows.Add([b.Name, "Total", "", $"{b.Phases}", $"{b.Circuits.Count}", N(b.Connected, "0"), N(b.Diversity), N(b.Demand, "0"), N(b.Current, "0.0"), "", "", "", "", ""]);
+                        $"{N(c.Section)} {(c.Conductor == "aluminium" ? "Al" : "Cu")}", c.Capacity is { } cap ? N(cap, "0.#") : "", c.Suggested is { } sug ? N(sug) : "",
+                        N(c.Length, "0.0"), N(c.DropPercent, "0.00"), N(c.Limit), Check(c.Ok, c.CableOk)]);
+                rows.Add([b.Name, "Total", "", $"{b.Phases}", $"{b.Circuits.Count}", N(b.Connected, "0"), N(b.Diversity), N(b.Demand, "0"), N(b.Current, "0.0"), "",
+                    b.Rating is { } rating ? N(rating, "0.#") : "", "", "", "", "", b.Rating == null ? "" : b.Overloaded ? "Over rating" : "OK"]);
             }
-        return new ScheduleGrid(Label, ["Board", "Circuit", "Use", "Phases", "Loads", "Connected (W)", "Demand factor", "Demand (W)", "Current (A)", "Section (mm²)", "Length (m)", "ΔU (%)", "Limit (%)", "Check"], rows);
+        return new ScheduleGrid(Label, ["Board", "Circuit", "Use", "Phases", "Loads", "Connected (W)", "Demand factor", "Demand (W)", "Current (A)", "Section (mm²)",
+            "Capacity (A)", "Suggested (mm²)", "Length (m)", "ΔU (%)", "Limit (%)", "Check"], rows);
     }
 }
