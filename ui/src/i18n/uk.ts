@@ -17801,6 +17801,10 @@ export const UK: Record<string, string> = {
   "The shift is a length or =formula.": "Зсув — це довжина або =формула.",
   "An inset is a length or =formula.": "Відступ — це довжина або =формула.",
   "A panel is thicker than nothing.": "Панель товща за ніщо.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Від порту до порту',
+  'Straight from port to port': 'Прямо від порту до порту',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Прямо від порту до порту: траса йде однією лінією між портами, які з’єднує, не опускаючись до своєї площини на кінцях',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

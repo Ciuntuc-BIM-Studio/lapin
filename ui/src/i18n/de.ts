@@ -11604,6 +11604,10 @@ export const DE: Record<string, string> = {
   "The shift is a length or =formula.": "Der Versatz ist eine Länge oder =Formel.",
   "An inset is a length or =formula.": "Eine Einrückung ist eine Länge oder =Formel.",
   "A panel is thicker than nothing.": "Eine Platte ist dicker als nichts.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Anschluss zu Anschluss',
+  'Straight from port to port': 'Gerade von Anschluss zu Anschluss',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Gerade von Anschluss zu Anschluss: die Leitung verläuft in einer Linie zwischen den Anschlüssen, die sie verbindet, ohne an den Enden auf ihre Ebene abzufallen',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

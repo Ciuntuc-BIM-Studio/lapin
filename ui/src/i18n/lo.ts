@@ -11700,6 +11700,10 @@ export const LO: Record<string, string> = {
   "The shift is a length or =formula.": "ໄລຍະເລື່ອນແມ່ນຄວາມຍາວ ຫຼື =ສູດ.",
   "An inset is a length or =formula.": "ໄລຍະຮ່ນແມ່ນຄວາມຍາວ ຫຼື =ສູດ.",
   "A panel is thicker than nothing.": "ແຜງໜາກວ່າສູນ.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'ພອດຫາພອດ',
+  'Straight from port to port': 'ຊື່ຈາກພອດຫາພອດ',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'ຊື່ຈາກພອດຫາພອດ: ເສັ້ນທາງໄປເປັນເສັ້ນດຽວລະຫວ່າງພອດທີ່ມັນເຊື່ອມ ໂດຍບໍ່ລົງໄປຫາລະນາບຂອງມັນຢູ່ປາຍ',
 };
 
 /** Phrases with a number or a name in them. */

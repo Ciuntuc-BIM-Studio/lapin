@@ -11641,6 +11641,10 @@ export const DA: Record<string, string> = {
   "The shift is a length or =formula.": "Forskydningen er en længde eller =formel.",
   "An inset is a length or =formula.": "En indrykning er en længde eller =formel.",
   "A panel is thicker than nothing.": "En plade er tykkere end ingenting.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Port til port',
+  'Straight from port to port': 'Lige fra port til port',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Lige fra port til port: føringen går i én linje mellem de porte, den forbinder, uden at falde til sit plan ved enderne',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

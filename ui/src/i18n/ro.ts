@@ -11600,6 +11600,10 @@ export const RO: Record<string, string> = {
   "The shift is a length or =formula.": "Decalajul este o lungime sau =formulă.",
   "An inset is a length or =formula.": "O retragere este o lungime sau =formulă.",
   "A panel is thicker than nothing.": "Un panou e mai gros decât nimic.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Port la port',
+  'Straight from port to port': 'Drept de la port la port',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Drept de la port la port: traseul merge într-o singură linie între porturile pe care le leagă, fără să coboare la planul său la capete',
 };
 
 /** Phrases with a number or a name in them. */

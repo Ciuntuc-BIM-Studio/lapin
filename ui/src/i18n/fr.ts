@@ -11608,6 +11608,10 @@ export const FR: Record<string, string> = {
   "The shift is a length or =formula.": "Le décalage est une longueur ou =formule.",
   "An inset is a length or =formula.": "Un retrait est une longueur ou =formule.",
   "A panel is thicker than nothing.": "Un panneau est plus épais que rien.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Port à port',
+  'Straight from port to port': 'Droit de port à port',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Droit de port à port : le tracé va en une seule ligne entre les ports qu\'il relie, sans redescendre à son plan aux extrémités',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

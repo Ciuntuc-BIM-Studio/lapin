@@ -74,6 +74,23 @@ public static class DeviceTypes
         return new(e.NumOrNull("width") ?? N(s, "width") ?? d.X, e.NumOrNull("depth") ?? N(s, "depth") ?? d.Y, e.NumOrNull("height") ?? N(s, "height") ?? d.Z);
     }
 
+    /// <summary>
+    /// The box a node's type or role ports are placed against (forum topic 451): its type's when the type places its own ports (its
+    /// part's box, else the type's width, depth, height), else its role's as it is mounted. A node of another size has them moved with
+    /// its body (<see cref="NodePorts.Rescale"/>).
+    /// </summary>
+    public static Vec3 PortsBasis(IModelView m, Entity e, Role role) =>
+        SpecOf(m, e)?["ports"] is JsonArray ? TypeBox(m, e, role) : TerminalMounting.DefaultSize(e, role);
+
+    /// <summary>The box of a node's type: its part's, else the type's width, depth, height over its role's.</summary>
+    public static Vec3 TypeBox(IModelView m, Entity e, Role role)
+    {
+        var s = SpecOf(m, e);
+        var d = TerminalMounting.DefaultSize(e, role);
+        if (PartOf(m, s) is { } part) return part.Max - part.Min;
+        return new(N(s, "width") ?? d.X, N(s, "depth") ?? d.Y, N(s, "height") ?? d.Z);
+    }
+
     /// <summary>The type's default mounting height, null when it has no type (the role's then).</summary>
     public static double? Mount(IModelView m, Entity e) => N(SpecOf(m, e), "mount");
     public static string? MountFrom(IModelView m, Entity e) => (string?)SpecOf(m, e)?["mountFrom"];
@@ -267,6 +284,14 @@ public static class DeviceTypes
                 if (k == "kind") continue;
                 if (k == "role" && (string?)v != (string?)spec["role"] && Uses(ctx.Model, t) > 0) throw new CommandException($"„{t.Name}” has devices placed: its role stays (a new type takes another).");
                 if (v == null) spec.Remove(k); else spec[k] = v.DeepClone();
+            }
+            // Its box changed and its own ports not given: they move with its body (forum topic 451).
+            if (spec["ports"] is JsonArray placed && (a["spec"] as JsonObject)?["ports"] == null && RoleOfSpec(spec) is { } sr && PartOf(ctx.Model, spec) == null)
+            {
+                var old = t.Attrs["spec"] as JsonObject;
+                Vec3 Box(JsonObject? s) => new(N(s, "width") ?? sr.Size.X, N(s, "depth") ?? sr.Size.Y, N(s, "height") ?? sr.Size.Z);
+                var (was, now) = (Box(old), Box(spec));
+                if ((was - now).Length > 1e-9) spec["ports"] = NodePorts.ToJson(NodePorts.Read(placed).Select(p => p with { At = NodePorts.Rescale(p.At, was, now) }));
             }
             attrs["spec"] = Check(spec);
             var name = (string?)a["name"] is { Length: > 0 } nm ? nm.Trim() : t.Name;

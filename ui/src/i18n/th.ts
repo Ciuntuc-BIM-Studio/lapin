@@ -17823,6 +17823,10 @@ export const TH: Record<string, string> = {
   "The shift is a length or =formula.": "ระยะเลื่อนคือความยาวหรือ =สูตร.",
   "An inset is a length or =formula.": "ระยะร่นคือความยาวหรือ =สูตร.",
   "A panel is thicker than nothing.": "แผงหนากว่าศูนย์.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'พอร์ตถึงพอร์ต',
+  'Straight from port to port': 'ตรงจากพอร์ตถึงพอร์ต',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'ตรงจากพอร์ตถึงพอร์ต: แนวเดินไปเป็นเส้นเดียวระหว่างพอร์ตที่เชื่อม โดยไม่ลดระดับลงสู่ระนาบของมันที่ปลาย',
 };
 
 /** Phrases with a number or a name in them. */

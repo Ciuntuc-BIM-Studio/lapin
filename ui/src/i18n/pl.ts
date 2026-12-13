@@ -11646,6 +11646,10 @@ export const PL: Record<string, string> = {
   "The shift is a length or =formula.": "Przesunięcie to długość lub =formuła.",
   "An inset is a length or =formula.": "Cofnięcie to długość lub =formuła.",
   "A panel is thicker than nothing.": "Płyta jest grubsza niż nic.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Od portu do portu',
+  'Straight from port to port': 'Prosto od portu do portu',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Prosto od portu do portu: trasa biegnie jedną linią między łączonymi portami, bez schodzenia na końcach do swojej płaszczyzny',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

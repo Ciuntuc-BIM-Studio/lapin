@@ -17801,6 +17801,10 @@ export const RU: Record<string, string> = {
   "The shift is a length or =formula.": "Смещение — это длина или =формула.",
   "An inset is a length or =formula.": "Отступ — это длина или =формула.",
   "A panel is thicker than nothing.": "Панель толще, чем ничто.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'От порта к порту',
+  'Straight from port to port': 'Прямо от порта к порту',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Прямо от порта к порту: трасса идёт одной линией между соединяемыми портами, не опускаясь к своей плоскости на концах',
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

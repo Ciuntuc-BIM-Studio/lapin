@@ -17823,6 +17823,10 @@ export const SV: Record<string, string> = {
   "The shift is a length or =formula.": "Förskjutningen är en längd eller =formel.",
   "An inset is a length or =formula.": "En indragning är en längd eller =formel.",
   "A panel is thicker than nothing.": "En skiva är tjockare än ingenting.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Port till port',
+  'Straight from port to port': 'Rakt från port till port',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Rakt från port till port: dragningen går i en linje mellan portarna den förbinder, utan att gå ner till sitt plan vid ändarna',
 };
 
 /** Phrases with a number or a name in them. */

@@ -11639,6 +11639,10 @@ export const ZH: Record<string, string> = {
   "The shift is a length or =formula.": "偏移是长度或 =公式。",
   "An inset is a length or =formula.": "退让是长度或 =公式。",
   "A panel is thicker than nothing.": "面板的厚度大于零。",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': '端口到端口',
+  'Straight from port to port': '端口到端口直连',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': '端口到端口直连：管线在其连接的端口之间走一条直线，两端不再落到其所在平面',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

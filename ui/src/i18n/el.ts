@@ -17766,6 +17766,10 @@ export const EL: Record<string, string> = {
   "The shift is a length or =formula.": "Η μετατόπιση είναι μήκος ή =τύπος.",
   "An inset is a length or =formula.": "Η υποχώρηση είναι μήκος ή =τύπος.",
   "A panel is thicker than nothing.": "Ένα πάνελ είναι παχύτερο από το τίποτα.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Από θύρα σε θύρα',
+  'Straight from port to port': 'Ευθεία από θύρα σε θύρα',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Ευθεία από θύρα σε θύρα: η όδευση πηγαίνει σε μία γραμμή ανάμεσα στις θύρες που ενώνει, χωρίς να κατεβαίνει στο επίπεδό της στα άκρα',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

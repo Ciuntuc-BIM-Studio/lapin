@@ -17791,6 +17791,10 @@ export const LT: Record<string, string> = {
   "The shift is a length or =formula.": "Poslinkis yra ilgis arba =formulė.",
   "An inset is a length or =formula.": "Įtraukimas yra ilgis arba =formulė.",
   "A panel is thicker than nothing.": "Plokštė yra storesnė už nieką.",
+  // A run straight from port to port (forum topic 451).
+  'Port to port': 'Nuo jungties iki jungties',
+  'Straight from port to port': 'Tiesiai nuo jungties iki jungties',
+  'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Tiesiai nuo jungties iki jungties: trasa eina viena linija tarp jungiamų jungčių, galuose nenusileisdama į savo plokštumą',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
