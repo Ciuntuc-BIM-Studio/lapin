@@ -755,6 +755,13 @@ export const FR: Record<string, string> = {
   "Part type": "Type de pièce",
   "Grain": "Fil du bois",
   "Longest side": "Côté le plus long",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "Le long de son bord gauche",
+  "Along its right edge": "Le long de son bord droit",
+  "Along its front edge": "Le long de son bord avant",
+  "Along its back edge": "Le long de son bord arrière",
+  "Along its bottom edge": "Le long de son bord inférieur",
+  "Along its top edge": "Le long de son bord supérieur",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "Le sens du fil du bois sur ses panneaux : la liste des pièces mesure leur longueur le long du fil, et une texture de bois est posée le long du fil en 3D",
   "Its part's (along the longest side unless set)": "Celui de sa pièce (le long du côté le plus long s'il n'est pas défini)",
   "Along the longest side": "Le long du côté le plus long",

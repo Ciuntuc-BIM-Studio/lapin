@@ -38,6 +38,14 @@ describe('the start screen\'s Back button', () => {
   });
 });
 
+describe('the part list\'s grain led by a panel edge (decision 3188)', () => {
+  it('names the edge in every language, as the engine writes it', () => {
+    expect(translate('Along its left edge', 'ro')).toBe('În lungul laturii din stânga');
+    for (const side of ['left', 'right', 'front', 'back', 'bottom', 'top'])
+      for (const l of ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) expect(translate(`Along its ${side} edge`, l), `${l} ${side}`).not.toBeNull();
+  });
+});
+
 describe('the Lao interface', () => {
   it('puts known phrases into Lao, keeping their spaces, and leaves the others', () => {
     expect(translate('Wall', 'lo')).toBe('ຝາ');

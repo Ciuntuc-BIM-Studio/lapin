@@ -765,6 +765,13 @@ export const LT: Record<string, string> = {
   "Part type": "Detalės tipas",
   "Grain": "Medienos plaušai",
   "Longest side": "Ilgiausia kraštinė",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "Išilgai kairiosios briaunos",
+  "Along its right edge": "Išilgai dešiniosios briaunos",
+  "Along its front edge": "Išilgai priekinės briaunos",
+  "Along its back edge": "Išilgai galinės briaunos",
+  "Along its bottom edge": "Išilgai apatinės briaunos",
+  "Along its top edge": "Išilgai viršutinės briaunos",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "Kuria kryptimi eina medienos plaušai jo plokštėse: detalių sąrašas matuoja jų ilgį išilgai plaušų, o medienos tekstūra 3D vaizde klojama išilgai jų",
   "Its part's (along the longest side unless set)": "Kaip jo detalės (išilgai ilgiausios kraštinės, jei nenustatyta)",
   "Along the longest side": "Išilgai ilgiausios kraštinės",

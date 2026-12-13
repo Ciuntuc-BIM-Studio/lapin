@@ -755,6 +755,13 @@ export const ZH: Record<string, string> = {
   "Part type": "零件类型",
   "Grain": "木纹方向",
   "Longest side": "最长边",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "沿左边缘",
+  "Along its right edge": "沿右边缘",
+  "Along its front edge": "沿前边缘",
+  "Along its back edge": "沿后边缘",
+  "Along its bottom edge": "沿下边缘",
+  "Along its top edge": "沿上边缘",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "木纹在其板件上的走向：零件清单沿木纹测量长度，3D 中木材纹理沿木纹铺设",
   "Its part's (along the longest side unless set)": "随其零件（未设置时沿最长边）",
   "Along the longest side": "沿最长边",

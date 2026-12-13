@@ -753,6 +753,13 @@ export const RO: Record<string, string> = {
   "Part type": "Tipul piesei",
   "Grain": "Fibra lemnului",
   "Longest side": "Latura cea mai lungă",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "În lungul laturii din stânga",
+  "Along its right edge": "În lungul laturii din dreapta",
+  "Along its front edge": "În lungul laturii din față",
+  "Along its back edge": "În lungul laturii din spate",
+  "Along its bottom edge": "În lungul laturii de jos",
+  "Along its top edge": "În lungul laturii de sus",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "Încotro merge fibra lemnului pe plăcile lui: lista de piese le măsoară lungimea în lungul ei, iar o textură de lemn e așezată în lungul ei în 3D",
   "Its part's (along the longest side unless set)": "A piesei lui (în lungul laturii celei mai lungi, dacă nu e dată)",
   "Along the longest side": "În lungul laturii celei mai lungi",

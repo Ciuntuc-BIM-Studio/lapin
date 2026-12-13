@@ -755,6 +755,13 @@ export const TH: Record<string, string> = {
   "Part type": "ประเภทชิ้นส่วน",
   "Grain": "ลายไม้",
   "Longest side": "ด้านที่ยาวที่สุด",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "ตามขอบซ้าย",
+  "Along its right edge": "ตามขอบขวา",
+  "Along its front edge": "ตามขอบหน้า",
+  "Along its back edge": "ตามขอบหลัง",
+  "Along its bottom edge": "ตามขอบล่าง",
+  "Along its top edge": "ตามขอบบน",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "ทิศทางของลายไม้บนแผ่นของมัน: รายการชิ้นส่วนวัดความยาวตามลายไม้ และพื้นผิวไม้ถูกวางตามลายไม้ใน 3D",
   "Its part's (along the longest side unless set)": "ตามชิ้นส่วนของมัน (ตามด้านที่ยาวที่สุดหากไม่ได้กำหนด)",
   "Along the longest side": "ตามด้านที่ยาวที่สุด",

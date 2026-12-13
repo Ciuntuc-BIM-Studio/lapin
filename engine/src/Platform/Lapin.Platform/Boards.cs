@@ -8,8 +8,10 @@ namespace Lapin.Platform;
 /// <summary>
 /// A board's grain (docs/plan-woodworking.md §3.1, decision 1573): along the longest side of its face (the default, what nothing set
 /// means), vertical, horizontal, or a drawn direction in the part's own axes. Stored as <c>grain</c>: a word, or <c>[x, y, z]</c>.
+/// A furniture panel's grain led by one of its edges (decision 3188) is a drawn direction that also names that <see cref="Edge"/>
+/// (left … top), so the lists say which edge rather than the vector.
 /// </summary>
-public sealed record Grain(string Mode, Vec3? Direction = null)
+public sealed record Grain(string Mode, Vec3? Direction = null, string? Edge = null)
 {
     public const string Longest = "longest", Vertical = "vertical", Horizontal = "horizontal", Drawn = "direction";
     public static readonly string[] Modes = [Longest, Vertical, Horizontal, Drawn];
@@ -37,6 +39,7 @@ public sealed record Grain(string Mode, Vec3? Direction = null)
     public string Label => Mode switch
     {
         Vertical => "Vertical", Horizontal => "Horizontal",
+        Drawn when Edge is { Length: > 0 } e => $"Along its {e.ToLowerInvariant()} edge",
         Drawn when Direction is { } d => FormattableString.Invariant($"Drawn ({d.X:0.##}, {d.Y:0.##}, {d.Z:0.##})"),
         _ => "Longest side",
     };

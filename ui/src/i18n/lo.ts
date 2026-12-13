@@ -755,6 +755,13 @@ export const LO: Record<string, string> = {
   "Part type": "ປະເພດຊິ້ນສ່ວນ",
   "Grain": "ລາຍໄມ້",
   "Longest side": "ດ້ານທີ່ຍາວທີ່ສຸດ",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "ຕາມຂອບຊ້າຍ",
+  "Along its right edge": "ຕາມຂອບຂວາ",
+  "Along its front edge": "ຕາມຂອບໜ້າ",
+  "Along its back edge": "ຕາມຂອບຫຼັງ",
+  "Along its bottom edge": "ຕາມຂອບລຸ່ມ",
+  "Along its top edge": "ຕາມຂອບເທິງ",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "ທິດທາງຂອງລາຍໄມ້ເທິງແຜ່ນຂອງມັນ: ລາຍການຊິ້ນສ່ວນວັດແທກຄວາມຍາວຕາມລາຍໄມ້, ແລະ ພື້ນຜິວໄມ້ຖືກວາງຕາມລາຍໄມ້ໃນ 3D",
   "Its part's (along the longest side unless set)": "ຂອງຊິ້ນສ່ວນມັນ (ຕາມດ້ານທີ່ຍາວທີ່ສຸດ ຖ້າບໍ່ໄດ້ກຳນົດ)",
   "Along the longest side": "ຕາມດ້ານທີ່ຍາວທີ່ສຸດ",
