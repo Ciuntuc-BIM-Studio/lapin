@@ -260,9 +260,9 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         // and the first stands at d/2 from the column's face (9.4.3(4)).
         Assert.InRange((Val(check, "perimeters") - 1) * Val(check, "sr") / (Val(check, "outermost") - 0.5 * Val(check, "d")), 0.99, 1.01);
         // fywd,ef = 250 + 0.25·154 = 288.5 MPa, under fyd = 434.8, and one leg's least area is 9.4.3(2)'s
-        // 0.08 √25/500 · sr · 1.5 d at the spacing the check gives, in cm² as the check shows it.
+        // 0.08 √25/500 · sr · 1.5 d / 1.5 (eq. 9.11 for vertical legs) at the spacing the check gives, in cm² as the check shows it.
         Assert.Equal(288.5, Val(check, "fywd,ef"), 6);
-        Assert.InRange(Val(check, "Asw,min") / (1e4 * 0.0008 * Val(check, "sr") * 1.5 * 0.154), 0.999, 1.001);
+        Assert.InRange(Val(check, "Asw,min") / (1e4 * 0.0008 * Val(check, "sr") * 1.5 * 0.154 / 1.5), 0.999, 1.001);
         Assert.Contains("no bottom rebar set reaches the column", note);
         // The internal tie of 9.10.2.3: 20 kN/m in each direction at each floor, in the bottom steel the design needs here, at its
         // characteristic strength (9.10.1(4)).

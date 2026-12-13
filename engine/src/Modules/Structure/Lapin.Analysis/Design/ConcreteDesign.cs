@@ -240,8 +240,9 @@ public static class ConcreteDesign
     /// vRd,c) sr u1/(1.5 fywd,ef) (6.4.5(1), eq. 6.52).
     /// </param>
     /// <param name="AswMin">
-    /// The least area of one link leg (m²), 9.4.3(2) eq. 9.11 at α = 90°: 0.08 √fck/fyk · sr · st. Its factor is the shear
-    /// reinforcement ratio of 9.5N, 0.08 % at C25/30 and B500.
+    /// The least area of one link leg (m²), 9.4.3(2) eq. 9.11 at α = 90°: Asw,min (1.5 sin α + cos α)/(sr st) ≥ 0.08 √fck/fyk, so
+    /// 0.08 √fck/fyk · sr · st / 1.5. Its 0.08 is the profile's ρw,min coefficient of 9.5N (<see cref="ConcreteNdp.RhoWMin"/>),
+    /// 0.08 % at C25/30 and B500.
     /// </param>
     /// <param name="StInner">The greatest spacing of the legs round a perimeter within u1 (m), 1.5 d (9.4.3(1)).</param>
     /// <param name="StOuter">The same outside u1, 2 d, where that part of the perimeter is counted (9.4.3(1), Figure 6.22).</param>
@@ -285,7 +286,8 @@ public static class ConcreteDesign
         var sr = zone / (n - 1);
         var stInner = 1.5 * d;
         var asw = (r.VEd1 - 0.75 * r.VRdc) * sr * r.U1 / (1.5 * fywdEf * 1000);
-        var aswMin = 0.08 * Math.Sqrt(c.FckMpa) / c.FykMpa * sr * stInner;
+        // Eq. 9.11's (1.5 sin α + cos α) is 1.5 for vertical legs.
+        var aswMin = c.Ndp.RhoWMin * Math.Sqrt(c.FckMpa) / c.FykMpa * sr * stInner / 1.5;
         var vRdcs = 0.75 * r.VRdc + 1.5 * asw * fywdEf * 1000 / (sr * r.U1);
         return new PunchingLinks(fywdEf, uout, first, last, sr, n, asw, aswMin, stInner, 2 * d, vRdcs);
     }

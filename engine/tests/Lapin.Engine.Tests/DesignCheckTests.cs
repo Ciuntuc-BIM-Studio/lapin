@@ -221,7 +221,8 @@ public class DesignCheckTests
         // stands 0.629 m out, the first at d/2 = 0.082 m. That is 0.547 m of rings, 4.45 spacings of 0.75 d = 0.123 m, so six
         // perimeters at 0.1093 m each.
         // Asw = (1217 − 0.75·659.5)·0.1093·4.061/(1.5·291 000) = 722.8·0.1093·4.061/436 500 = 7.352·10⁻⁴ m² = 735 mm² a perimeter,
-        // and one leg's least is 0.08 √25/500 · 0.1093 · 0.246 = 2.152·10⁻⁵ m² = 21.5 mm² (9.4.3(2), eq. 9.11 at α = 90°).
+        // and one leg's least is 0.08 √25/500 · 0.1093 · 0.246 / 1.5 = 1.434·10⁻⁵ m² = 14.3 mm² (9.4.3(2), eq. 9.11 at α = 90°, where
+        // (1.5 sin α + cos α) = 1.5).
         // vRd,cs at that area is 0.75·659.5 + 1.5·7.352·10⁻⁴·291 000/(0.1093·4.061) = 494.6 + 722.7 = 1217 kN/m²: the design's check.
         var asPerMetre = 0.0083 * 0.164;
         var links = ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25)!;
@@ -232,7 +233,7 @@ public class DesignCheckTests
         Assert.Equal(0.1093, links.Sr, 4);
         Assert.Equal(6, links.Perimeters);
         Assert.Equal(735, links.Asw * 1e6, 0);
-        Assert.Equal(21.5, links.AswMin * 1e6, 1);
+        Assert.Equal(14.3, links.AswMin * 1e6, 1);
         Assert.Equal(0.246, links.StInner, 6);
         Assert.Equal(0.328, links.StOuter, 6);
         Assert.Equal(1217, links.VRdcs, 0);
