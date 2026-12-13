@@ -62,7 +62,7 @@ The joists replace the floor's core; the layers above and below stay. Their memb
 
 ## The Timber schedule
 
-**Wood → Timber schedule** makes a cutting list of every piece of timber in the project, the walls' members and the roofs' framing: member, section, grade, length, pieces, total length and volume, with the totals by section. In IFC each member is an IfcMember (STUD, PLATE, a header or sill by name) under its wall, and the insulation an IfcCovering INSULATION.
+**Wood → Timber schedule** makes a cutting list of every piece of timber in the project, the walls' members, the roofs' framing and the timber trusses drawn as lines ([Trusses and frames from lines](structure.md#trusses-and-frames-from-lines), also **Wood → Truss from lines**): member, section, grade, length, pieces, total length and volume, with the totals by section. In IFC each member is an IfcMember (STUD, PLATE, a header or sill by name) under its wall, and the insulation an IfcCovering INSULATION.
 
 ## Roof framing
 
