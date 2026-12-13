@@ -23,6 +23,7 @@ import type { Vec2 } from '../platform/module';
 import { STANDARD, lookOf, useCamera, type CameraPose } from './camera';
 import { wheelPixels } from './zoom';
 import { sectionPoints } from '../modules/core/sections';
+import { isPickArea } from './planPick';
 
 const W = 136, H = 104, STRIP = 150;
 
@@ -60,7 +61,7 @@ function useFootprint(storeyId: string | null) {
     for (const r of render.values()) {
       if (r.storeyId !== storeyId) continue;
       for (const it of r.plan) {
-        if (it.kind === 'label' || it.kind === 'hit' || it.kind === 'grid' || it.kind === 'reach' || it.kind.startsWith('room') || it.points.length < 4) continue;
+        if (it.kind === 'label' || isPickArea(it.kind) || it.kind === 'grid' || it.kind === 'reach' || it.kind.startsWith('room') || it.points.length < 4) continue;
         polys.push(it.points as number[]);
         for (let i = 0; i + 1 < it.points.length; i += 2) {
           const x = it.points[i], y = it.points[i + 1];

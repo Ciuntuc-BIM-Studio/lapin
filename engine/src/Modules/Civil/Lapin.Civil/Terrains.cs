@@ -639,29 +639,27 @@ public static class Terrains
             yield return $"A cut/fill grid every {grid:0.###} m would write more than {MaxGridPoints} values: it is written every {g:0.###} m.";
     }
 
-    public static ElementGeometry? Geometry(Entity e, IModelView m, IServices? services)
+    /// <summary>
+    /// The ground as its platforms level it: the terrain's body with each platform's cut taken out and its fill added, in order,
+    /// what each took away and brought (<see cref="Earthwork"/>, m³), and why one could not level it. The terrain's body
+    /// (<see cref="Geometry"/>) and each platform's own quantities (<see cref="PlatformGeometry"/>, issue #306) read the same
+    /// numbers: worked out once per model revision (<see cref="RevisionCache{T}"/>), never stored.
+    /// </summary>
+    public sealed record Levelled(Solid Body, IReadOnlyList<Earthwork> Works, IReadOnlyList<string> Problems, List<PadShape> Pads);
+
+    static readonly RevisionCache<Levelled?> LevelledCache = new();
+
+    /// <summary>The terrain's ground levelled by its platforms (<see cref="Levelled"/>); null when its surface cannot be closed into a solid.</summary>
+    public static Levelled? LevelledOf(Entity e, IModelView m, IServices? services) => LevelledCache.Get(e, m, v => Level(e, v, services));
+
+    static Levelled? Level(Entity e, IModelView m, IServices? services)
     {
         var t = Of(e);
-        if (t.Tin.Triangles.Count == 0) return new ElementGeometry([], Diagnostics: ["The terrain needs at least three points that are not in a line."]);
-        var existing = Existing(e);
+        if (t.Tin.Triangles.Count == 0) return null;
         var baseZ = BaseZ(e);
-        if (Body(t, baseZ) is not { } body) return new ElementGeometry([], Diagnostics: ["The terrain's surface could not be closed into a solid."]);
-        var (sculptCut, sculptFill) = existing.Tin.Triangles.Count > 0 ? ComputeSculptEarthwork(e, existing, t, baseZ, services) : (0.0, 0.0);
-        var problems = new List<string>(DrawnNotes(e, t));
-        // What its feature lines did to its survey (T2): the points they dropped, the crossings where two disagreed.
-        if (e.Attrs[FeatureLines.Derived] != null)
-        {
-            if (FeatureLines.Covered(e) is var covered and > 0)
-                problems.Add($"{covered} survey point(s) lie under a hardscape: they are left out of the triangulation, the ground there is its top.");
-            if (FeatureLines.Graded(e) is var graded and > 0)
-                problems.Add($"{graded} survey point(s) lie inside a grading: they are left out of the triangulation, the ground there is the grading's.");
-            if (FeatureLines.Dropped(e) is var dropped and > 0)
-                problems.Add($"{dropped} survey point(s) lie within a feature line's tolerance of it: they are left out of the triangulation, the line holds there.");
-            // Î7: the line drawn first holds; each crossing is marked in plan too, with its two heights.
-            foreach (var (c, held, other) in FeatureLines.Clashes(e).Take(10))
-                problems.Add($"Feature lines cross at ({c.At.X:0.00}, {c.At.Y:0.00}) at different heights: {m.Get(held)?.Name ?? "one"} holds {c.Held:0.000}, {m.Get(other)?.Name ?? "the other"} would be {c.Other:0.000} and bends to it.");
-        }
+        if (Body(t, baseZ) is not { } body) return null;
         var works = new List<Earthwork>();
+        var problems = new List<string>();
         var pads = PadShapes(m, e, t, baseZ);
         if (pads.Count > 0)
         {
@@ -696,6 +694,36 @@ public static class Terrains
             }
             else problems.Add("Platforms need the boolean library (manifold), missing here.");
         }
+        return new Levelled(body, works, problems, pads);
+    }
+
+    public static ElementGeometry? Geometry(Entity e, IModelView m, IServices? services)
+    {
+        var t = Of(e);
+        if (t.Tin.Triangles.Count == 0) return new ElementGeometry([], Diagnostics: ["The terrain needs at least three points that are not in a line."]);
+        var existing = Existing(e);
+        var baseZ = BaseZ(e);
+        // The ground levelled by its platforms, worked out once per model revision and shared with the platforms' own quantities.
+        if (LevelledOf(e, m, services) is not { } levelled) return new ElementGeometry([], Diagnostics: ["The terrain's surface could not be closed into a solid."]);
+        var body = levelled.Body;
+        var (sculptCut, sculptFill) = existing.Tin.Triangles.Count > 0 ? ComputeSculptEarthwork(e, existing, t, baseZ, services) : (0.0, 0.0);
+        var problems = new List<string>(DrawnNotes(e, t));
+        // What its feature lines did to its survey (T2): the points they dropped, the crossings where two disagreed.
+        if (e.Attrs[FeatureLines.Derived] != null)
+        {
+            if (FeatureLines.Covered(e) is var covered and > 0)
+                problems.Add($"{covered} survey point(s) lie under a hardscape: they are left out of the triangulation, the ground there is its top.");
+            if (FeatureLines.Graded(e) is var graded and > 0)
+                problems.Add($"{graded} survey point(s) lie inside a grading: they are left out of the triangulation, the ground there is the grading's.");
+            if (FeatureLines.Dropped(e) is var dropped and > 0)
+                problems.Add($"{dropped} survey point(s) lie within a feature line's tolerance of it: they are left out of the triangulation, the line holds there.");
+            // Î7: the line drawn first holds; each crossing is marked in plan too, with its two heights.
+            foreach (var (c, held, other) in FeatureLines.Clashes(e).Take(10))
+                problems.Add($"Feature lines cross at ({c.At.X:0.00}, {c.At.Y:0.00}) at different heights: {m.Get(held)?.Name ?? "one"} holds {c.Held:0.000}, {m.Get(other)?.Name ?? "the other"} would be {c.Other:0.000} and bends to it.");
+        }
+        var works = new List<Earthwork>(levelled.Works);
+        var pads = levelled.Pads;
+        problems.AddRange(levelled.Problems);
         // Ditches and paths take their volume out of the ground: the ditch's channel, the path's courses.
         var cutters = DitchesOf(m, e.Id).Select(d => (Element: d, Solids: Ditches.Cutters(d, t, m)))
             .Concat(PathsOf(m, e.Id).Select(pth => (Element: pth, Solids: Paths.GroundCutters(m, pth))))
@@ -734,6 +762,50 @@ public static class Terrains
         Works.AddOrUpdate(g, works);
         SculptWorks.AddOrUpdate(g, new SculptVolume(sculptCut, sculptFill));
         return g;
+    }
+
+    /// <summary>What a platform's own geometry carries of its earthwork (<see cref="PlatformGeometry"/>), read by its quantities.</summary>
+    static readonly ConditionalWeakTable<ElementGeometry, Earthwork> PadWorks = new();
+
+    /// <summary>The plan item kind of an area a click takes before the element under it (a platform over its terrain): never drawn.</summary>
+    public const string OverKind = "over";
+
+    /// <summary>
+    /// A platform's own geometry (issue #306): no body (the terrain is levelled by it, <see cref="Levelled"/>), but its outline at
+    /// its elevation as lines in space and, in plan, an area of kind <see cref="OverKind"/>, so a click on it in 3D or in plan
+    /// takes the platform, which lies over its terrain, and Tab the terrain under it. Its cut and fill are the terrain's
+    /// numbers for it, the same boolean volumes, worked out once per revision. A ditch keeps none: it is drawn by its terrain.
+    /// </summary>
+    public static ElementGeometry? PlatformGeometry(Entity pad, IModelView m, IServices? services)
+    {
+        if (Ditches.Is(pad)) return null;
+        var outline = ArcOutline.BuiltOf(pad);
+        if (outline.Count < 3) return null;
+        var z = pad.Num("elevation");
+        // Each loop closed (its first point again), the outline first, then its own holes.
+        static IReadOnlyList<Vec3> Loop(IReadOnlyList<Vec2> ring, double z) => [.. ring.Select(p => new Vec3(p.X, p.Y, z)), new Vec3(ring[0].X, ring[0].Y, z)];
+        var lines = new List<IReadOnlyList<Vec3>> { Loop(outline, z) };
+        lines.AddRange(OutlineHoles.Built(pad).Where(h => h.Count >= 3).Select(h => Loop(h, z)));
+        var g = new ElementGeometry([], [new PlanItem(OverKind, true, outline)], Lines: lines, LineColor: "#b39b72");
+        if (TerrainOf(m, pad.Id) is { } terrain && IsTerrain(terrain) && LevelledOf(terrain, m, services) is { } levelled
+            && levelled.Works.FirstOrDefault(w => w.Pad == pad.Id) is { } work)
+            PadWorks.AddOrUpdate(g, work);
+        return g;
+    }
+
+    /// <summary>
+    /// A platform's earthwork (issue #306): the ground it cuts away and the fill it brings, inside its outline and over its batters,
+    /// and the net (cut − fill), m³. The same numbers as its terrain's set for it (<c>pad:</c>); none when it does not level the ground.
+    /// </summary>
+    public static IEnumerable<QuantitySet> PlatformQuantities(Entity pad, ElementGeometry? g, IModelView m)
+    {
+        if (g == null || !PadWorks.TryGetValue(g, out var w)) yield break;
+        yield return new QuantitySet("Lapin_EarthworkQuantities",
+        [
+            new("CutVolume", w.Cut, "VOLUME", "Cut"),
+            new("FillVolume", w.Fill, "VOLUME", "Fill"),
+            new("NetVolume", w.Cut - w.Fill, "VOLUME", "Net cut − fill"),
+        ]);
     }
 
     /// <summary>

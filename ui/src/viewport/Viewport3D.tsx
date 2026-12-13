@@ -28,6 +28,7 @@ import { showAllStoreys3d } from './storeys3dActions';
 import { everyLayerPatch, layers3dOf, layersChip, shownIn } from './layers3d';
 import { setTool, useUi } from '../app/store';
 import { clearCycle, cycledId, cycleOpen, setCycleSource, usePickCycle, type CycleSource } from './pickCycle';
+import { isPlatformItem, platformFace, PLATFORM_LINE_LIFT } from './platformPick';
 import { holdRefresh } from './tabHold';
 import { isDragOwner } from '../app/autohold';
 import { useLive } from './liveInput';
@@ -370,10 +371,23 @@ function meshOf(item: RenderItem): THREE.Group {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(item.lines, 3));
     // A bare wall opening's outline (decision 312): drawn only while selected, its face (unseen) taking the click in the hole.
+    // A platform's outline (issue #306) the same: its face lies over its terrain and takes the click there (platformPick.ts).
     const opening = item.type === 'IfcOpeningElement';
-    const lines = new THREE.LineSegments(g, opening ? UNSEEN_LINE : item.ghostLines ? ghostLineMaterial(item.color) : lineworkMaterial(item.color));
+    const platform = isPlatformItem(item);
+    const lines = new THREE.LineSegments(g, opening || platform ? UNSEEN_LINE : item.ghostLines ? ghostLineMaterial(item.color) : lineworkMaterial(item.color));
     lines.userData.nodeId = item.nodeId;
-    lines.userData.linework = opening ? '' : item.color;
+    lines.userData.linework = opening || platform ? '' : item.color;
+    if (platform) {
+      lines.position.z = PLATFORM_LINE_LIFT;
+      const face = platformFace(item.lines);
+      if (face) {
+        const hit = new THREE.Mesh(face, UNSEEN_FACE);
+        hit.userData.nodeId = item.nodeId;
+        hit.userData.pickOnly = true;
+        hit.userData.over = true;
+        group.add(hit);
+      }
+    }
     if (item.ghostLines) { lines.userData.ghost = true; lines.renderOrder = GHOST_RENDER_ORDER; }
     group.add(lines);
     if (opening && item.lines.length >= 18) {
@@ -870,7 +884,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     // The lamps without shadows kept to their rooms, and the light bounced in the rooms (roomLight.ts, roomLight3d.ts).
     const roomLight = new RoomLight(renderer, s);
     // Room volumes, openings, drafted shapes and grids: aids of the screen, neither reflected nor reflecting.
-    const PROBE_SKIP = new Set(['IfcSpace', 'IfcOpeningElement', 'IfcAnnotation', 'IfcGrid']);
+    const PROBE_SKIP = new Set(['IfcSpace', 'IfcOpeningElement', 'IfcAnnotation', 'IfcGrid', 'IfcEarthworksCut']);
     let probeTimer = 0;
     const placeProbesNow = () => {
       const p = useRenderProfile.getState().profile;
@@ -1503,7 +1517,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     let stillBusy = false;
     let stillCancel = false;
     // Room volumes, openings, drafted shapes and grids are the screen's aids, not what a photograph shows.
-    const UNTRACED = new Set(['IfcSpace', 'IfcOpeningElement', 'IfcAnnotation', 'IfcGrid']);
+    const UNTRACED = new Set(['IfcSpace', 'IfcOpeningElement', 'IfcAnnotation', 'IfcGrid', 'IfcEarthworksCut']);
     const plainGround = new THREE.MeshStandardMaterial({ color: CLEAR[currentViewTheme()], roughness: 1, metalness: 0 });
     const traceInput = (): TraceInput => {
       const roots: THREE.Object3D[] = [];
@@ -1996,7 +2010,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     const ray = new THREE.Raycaster();
     // What the ray meets first among the elements shown (decision 498: not those hidden, nor their hidden layers, nor what a
     // section box, a section or the storeys' cut takes away).
-    const pickAt = () => {
+    const pickAt = (keep: (h: THREE.Intersection) => boolean = () => true) => {
       const meshes: THREE.Object3D[] = [];
       for (const { object } of live.values()) if (object.visible) meshes.push(object);
       meshes.push(...layer.pickables());
@@ -2009,7 +2023,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       const planes = renderer.clippingPlanes ?? [];
       // Lines are met within a few pixels of the cursor, as far off as the camera looks.
       ray.params.Line = { threshold: lineThreshold(cam, ray) };
-      return ray.intersectObjects(meshes, true).find((h) => nodeOfHit(h) && seenHit(h, planes));
+      return ray.intersectObjects(meshes, true).find((h) => nodeOfHit(h) && seenHit(h, planes) && keep(h));
     };
     /** The element a hit is on: its own mesh's, or the instance's. */
     const nodeOfHit = (h: THREE.Intersection | undefined) => (h ? (h.object.userData.nodeId as string | undefined) ?? layer.nodeOf(h) : undefined);
@@ -2040,7 +2054,8 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     };
     probeAt = (x, y) => {
       rayAt(x, y);
-      const h = pickAt();
+      // What a placement stands on: the ground, not a platform's unseen face laid over it (issue #306).
+      const h = pickAt((hit) => !hit.object.userData.over);
       const id = nodeOfHit(h);
       return { hit: h && id ? { nodeId: id, ...faceHit(h) } : null, ray: { origin: ray.ray.origin.toArray(), dir: ray.ray.direction.toArray() } };
     };
@@ -2068,6 +2083,12 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       let hit = pickAt();
       const lit = cycledId(usePickCycle.getState().cycle, CYCLE_3D, { x, y }, CYCLE_3D_TOL);
       if (lit) hit = hitsAt().find((h) => nodeOfHit(h) === lit) ?? hit;
+      // A tool that does not take a platform (one for the terrain) gets what lies under the platform's unseen face (issue #306).
+      else if (hit?.object.userData.over) {
+        const g = findTool(useUi.getState().tool)?.gesture;
+        const n = useSession.getState().nodes.get(nodeOfHit(hit) ?? '');
+        if (g && 'types' in g && g.types && (!n || !takesType(g.types, n.type))) hit = pickAt((h) => !h.object.userData.over) ?? hit;
+      }
       const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -elevationRef.current);
       const g = ray.ray.intersectPlane(plane, new THREE.Vector3());
       clickRef.current({

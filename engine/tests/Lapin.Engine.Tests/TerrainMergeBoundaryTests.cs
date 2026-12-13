@@ -173,14 +173,17 @@ public class TerrainMergeBoundaryTests
         Assert.Equal(125, second.Quantities.Single(x => x.Name == "FillVolume").Value, 4);
         Assert.Equal(9 - 49 - 125, TerrainQ(f, t, "NetVolume"), 4);
 
-        // In the IFC file: the terrain's Qto with cut, fill and net, and one per platform.
+        // In the IFC file: the terrain's Qto with cut, fill and net, and one per platform on the terrain; and each platform's own
+        // on the platform (issue #306): 1 + 2 + 2 of each.
         using var ms = new MemoryStream();
         IfcExport.Write(f.Session, ms, "x.ifc", new IfcExportOptions());
         var text = Encoding.UTF8.GetString(ms.ToArray());
         Assert.Contains("'Lapin_TerrainQuantities'", text);
-        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(text, "IFCQUANTITYVOLUME\\('CutVolume'").Count);
-        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(text, "IFCQUANTITYVOLUME\\('FillVolume'").Count);
-        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(text, "'Lapin_EarthworkQuantities'").Count);
+        Assert.Equal(5, System.Text.RegularExpressions.Regex.Matches(text, "IFCQUANTITYVOLUME\\('CutVolume'").Count);
+        Assert.Equal(5, System.Text.RegularExpressions.Regex.Matches(text, "IFCQUANTITYVOLUME\\('FillVolume'").Count);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(text, "'Lapin_EarthworkQuantities'").Count);
+        // The platform's own set: the same numbers as the terrain's for it.
+        Assert.Equal(9, f.Session.Quantities(pad).Single(q => q.Name == "Lapin_EarthworkQuantities").Quantities.Single(x => x.Name == "CutVolume").Value, 4);
     }
 
     [Theory]

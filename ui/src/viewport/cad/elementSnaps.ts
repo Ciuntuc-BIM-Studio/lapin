@@ -13,6 +13,7 @@ import { referenceArc } from '../wallReference';
 import { arcsOf, edgeArc, fromPairs } from '../contour';
 import { axesOf } from '../../shell/gridAxes';
 import { normAngle, type Shape } from './shapes';
+import { isPickArea } from '../planPick';
 
 /** The classes whose axis is a wall's. */
 export const WALL_CLASSES: ReadonlySet<string> = new Set(['IfcWall', 'IfcCurtainWall']);
@@ -104,7 +105,7 @@ function facesAround(axis: Extract<Shape, { type: 'arc' }>, plan: PlanLike['plan
   const byRadius = new Map<number, { r: number; offs: number[] }>();
   const sweep = normAngle(axis.end - axis.start) || Math.PI * 2;
   for (const it of plan) {
-    if (it.kind === 'label' || it.kind === 'hit') continue;
+    if (it.kind === 'label' || isPickArea(it.kind)) continue;
     for (let k = 0; k + 1 < it.points.length; k += 2) {
       const x = it.points[k] - axis.c.x, y = it.points[k + 1] - axis.c.y;
       const r = Math.hypot(x, y);

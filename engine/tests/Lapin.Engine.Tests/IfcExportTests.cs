@@ -184,6 +184,8 @@ public class IfcExportTests : IDisposable
         Assert.Equal("IFC4X3_ADD2", ifc43.Schema);
         Assert.Single(ifc43.OfType("IFCEARTHWORKSCUT"));
         Assert.Empty(ifc43.OfType("IFCBUILDINGELEMENTPROXY"));
+        // Issue #306: the platform's own cut and fill go with it, beside the terrain's set for it.
+        Assert.Equal(2, ifc43.OfType("IFCELEMENTQUANTITY").Count(x => (string?)x[2] == "Lapin_EarthworkQuantities"));
     }
 
     [Fact]

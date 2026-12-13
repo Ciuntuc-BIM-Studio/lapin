@@ -969,7 +969,9 @@ public static class Spatial
     /// the storey of the element it voids, so a plan shows and picks a wall's bare opening on the wall's storey only (decision
     /// 312), and a door or window the file left off every storey on its wall's.
     /// </summary>
-    public static Entity? ShownOn(IModelView m, Entity e) => StoreyOf(m, e, followHost: true);
+    public static Entity? ShownOn(IModelView m, Entity e) => StoreyOf(m, e, followHost: true)
+        // An earthwork voiding a terrain (a platform, never contained itself) is drawn, and picked, on its terrain's storey (issue #306).
+        ?? (e.Class == IfcClass.EarthworksCut && m.RelatingOf(e.Id, IfcClass.RelVoidsElement) is { } host ? StoreyOf(m, host, followHost: true) : null);
 
     /// <summary>The spatial parent: an element's storey, a storey's building, a building's site.</summary>
     public static Entity? ParentOf(IModelView m, string id) =>

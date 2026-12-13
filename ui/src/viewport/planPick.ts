@@ -51,7 +51,14 @@ export function markOwner(id: string, nodes: Map<string, NodeDto>): { owner: Nod
 /** Whether a mark is drawn as selected: its own id is, or its owner's (a part's). */
 export const markSelected = (id: string, selected: string[]): boolean => selected.includes(id) || (id.includes(':') && !id.includes('#') && selected.includes(id.slice(0, id.indexOf(':'))));
 
-const PICK_PRIORITY: Record<string, number> = { hit: 0, symbol: 0, heavy: 0, cut: 1, room: 1.5, outline: 2, overhead: 8, roomIsland: 9 };
+/**
+ * over: an area an element lays over another (a platform over its terrain, issue #306): a click inside takes it before anything
+ * of what lies under it, whose lines (the platform's outline the terrain draws) would otherwise tie with it; Tab goes on to the other.
+ */
+const PICK_PRIORITY: Record<string, number> = { over: -1, hit: 0, symbol: 0, heavy: 0, cut: 1, room: 1.5, outline: 2, overhead: 8, roomIsland: 9 };
+
+/** Whether a plan item is an area a click takes but no plan draws ('hit', 'over'), drawn only round the selection. */
+export const isPickArea = (kind: string): boolean => kind === 'hit' || kind === 'over';
 /** A drawing's pick line, for an element with no plan lines of its own: as a cut, after the plan lines on a tie. */
 const PICK_MARK_PRIORITY = 1;
 
@@ -153,7 +160,7 @@ export function regionIds(takes: RegionTest, items: readonly RenderItem[], nodes
     for (const it of r.plan) {
       if (it.kind === 'label' || it.kind === 'grid' || it.kind === 'reach') continue;
       const ps = pairs(it.points);
-      const into = it.kind === 'hit' ? hits : segs;
+      const into = isPickArea(it.kind) ? hits : segs;
       for (let i = 0; i + 1 < ps.length + (it.closed ? 1 : 0); i++) into.push([ps[i], ps[(i + 1) % ps.length]]);
     }
     // An element with nothing but its hit area (a wall's bare opening: its gap) is taken by that area's outline; one with lines of its own, by those.
