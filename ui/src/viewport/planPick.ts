@@ -51,7 +51,11 @@ export function markOwner(id: string, nodes: Map<string, NodeDto>): { owner: Nod
 /** Whether a mark is drawn as selected: its own id is, or its owner's (a part's). */
 export const markSelected = (id: string, selected: string[]): boolean => selected.includes(id) || (id.includes(':') && !id.includes('#') && selected.includes(id.slice(0, id.indexOf(':'))));
 
-const PICK_PRIORITY: Record<string, number> = { hit: 0, symbol: 0, heavy: 0, cut: 1, room: 1.5, outline: 2, overhead: 8, roomIsland: 9 };
+/**
+ * over: an area an element lays over another (a platform over its terrain, issue #306): a click inside takes it before anything
+ * of what lies under it, whose lines (the platform's outline the terrain draws) would otherwise tie with it; Tab goes on to the other.
+ */
+const PICK_PRIORITY: Record<string, number> = { over: -1, hit: 0, symbol: 0, heavy: 0, cut: 1, room: 1.5, outline: 2, overhead: 8, roomIsland: 9 };
 /**
  * A ceiling's area in a ceiling plan (a plan seen from below, in-app idea #303): the whole area is the ceiling's, after what is cut or
  * drawn over it (walls, fixtures, columns) but before a room's area or a slab's outline, which lie in the same place seen from below.
@@ -62,11 +66,6 @@ const CEILING_CLASS = 'LapinCeiling';
 /** The priority of a plan line when the pick is made: a ceiling's area in a ceiling plan is its own. */
 const priorityOf = (it: { kind: string }, e: NodeDto, ceilingPlan: boolean): number =>
   ceilingPlan && it.kind === 'overhead' && e.type === CEILING_CLASS ? CEILING_PRIORITY : PICK_PRIORITY[it.kind] ?? 9;
-/**
- * over: an area an element lays over another (a platform over its terrain, issue #306): a click inside takes it before anything
- * of what lies under it, whose lines (the platform's outline the terrain draws) would otherwise tie with it; Tab goes on to the other.
- */
-const PICK_PRIORITY: Record<string, number> = { over: -1, hit: 0, symbol: 0, heavy: 0, cut: 1, room: 1.5, outline: 2, overhead: 8, roomIsland: 9 };
 
 /** Whether a plan item is an area a click takes but no plan draws ('hit', 'over'), drawn only round the selection. */
 export const isPickArea = (kind: string): boolean => kind === 'hit' || kind === 'over';
