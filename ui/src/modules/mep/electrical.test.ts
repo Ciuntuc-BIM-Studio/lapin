@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkText, diversityText, fmt, parseDiversity } from './electrical';
+import { cableText, checkText, diversityText, fmt, parseCapacity, parseDiversity } from './electrical';
 
 describe('the electrical calculation in Properties (decisions 3258–3260)', () => {
   it('says a circuit\'s check in one line', () => {
@@ -15,5 +15,20 @@ describe('the electrical calculation in Properties (decisions 3258–3260)', () 
     expect(parseDiversity('1:1, 2:1.2')).toBeNull();
     expect(parseDiversity('two:0.9')).toBeNull();
     expect(parseDiversity('')).toBeNull();
+  });
+});
+
+describe('the cables against their current (decision 3270)', () => {
+  it('says a cable\'s check and what would do in one line', () => {
+    expect(cableText({ current: 10, capacity: 20, suggested: 1.5, cableOk: true })).toBe('10 A ≤ 20 A · 1.5 mm² would do');
+    expect(cableText({ current: 30.434783, capacity: 20, suggested: 6, cableOk: false })).toBe('30.4 A > 20 A · 6 mm² needed');
+    expect(cableText({ current: 39.1, capacity: 32, suggested: null, cableOk: false })).toBe('39.1 A > 32 A · over the table');
+    expect(cableText({ current: 0, capacity: null, suggested: null, cableOk: true })).toBe('');
+  });
+
+  it('reads a cable table as section:current', () => {
+    expect(parseCapacity('1.5:16, 2.5:20')).toEqual([[1.5, 16], [2.5, 20]]);
+    expect(parseCapacity('0.2:5')).toBeNull();
+    expect(parseCapacity('1.5:x')).toBeNull();
   });
 });

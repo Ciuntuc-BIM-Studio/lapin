@@ -1,6 +1,16 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Κατάλογος σχεδίων",
+  "Issue date": "Ημερομηνία έκδοσης",
+  "Last issue": "Τελευταία έκδοση",
+  "A heading for each discipline, its sheets under it": "Μια επικεφαλίδα για κάθε ειδικότητα, με τα φύλλα της από κάτω",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Η σειρά των ειδικοτήτων: ονόματα ή κωδικοί, χωρισμένα με κόμματα (A, P, M, E, G)· οι υπόλοιπες ακολουθούν",
+  "The columns the index shows": "Οι στήλες που δείχνει ο κατάλογος",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Είδη σχεδίων που ο κατάλογος παραλείπει (κατασκευαστικά, λεπτομέρειες)",
+  "A sheet needs a number.": "Ένα φύλλο χρειάζεται αριθμό.",
+  "A sheet needs a title.": "Ένα φύλλο χρειάζεται τίτλο.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Ζευκτό από γραμμές",
   "Replace frame lines": "Αντικατάσταση γραμμών πλαισίου",
@@ -86,8 +96,26 @@ export const EL: Record<string, string> = {
   "Section (mm²)": "Διατομή (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "Όριο (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "Ονομαστικό ρεύμα",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "Το ονομαστικό ρεύμα του πίνακα (γενικός διακόπτης ή διάταξη εισόδου)· ρεύμα ζήτησης πάνω από αυτό επισημαίνεται. Κενό: χωρίς έλεγχο",
+  "overloaded": "υπερφορτωμένος",
+  "Cable": "Καλώδιο",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "Το ρεύμα του κυκλώματος έναντι αυτού που αντέχει η διατομή του (πίνακας καλωδίων του συστήματος), και η μικρότερη διατομή που το αντέχει",
+  "Cable currents, copper": "Ρεύματα καλωδίων, χαλκός",
+  "Cable currents, aluminium": "Ρεύματα καλωδίων, αλουμίνιο",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "Διατομή mm²:ρεύμα A, όσο αντέχει καλώδιο αυτής της διατομής όπως εγκαθίσταται· διατομή ανάμεσα σε γραμμές παίρνει τη γραμμή κάτω από αυτήν",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "Γράψε τις γραμμές ως διατομή:ρεύμα, π.χ. 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "Ένα καλώδιο αντέχει το ρεύμα της γραμμής της διατομής του· η προτεινόμενη διατομή είναι η μικρότερη που το αντέχει. Τα ρεύματα καλωδίων του Lapin είναι μια δική του ενδεικτική κλίμακα, όχι ο πίνακας του προτύπου: βάλε αυτά της εγκατάστασής σου από τον κανονισμό (τρόπος εγκατάστασης, ομαδοποίηση και θερμοκρασία).",
+  "Capacity (A)": "Ικανότητα (A)",
+  "Suggested (mm²)": "Προτεινόμενη (mm²)",
+  "ΔU over": "ΔU εκτός ορίου",
+  "Cable over": "Καλώδιο εκτός ορίου",
+  "ΔU and cable over": "ΔU και καλώδιο εκτός ορίου",
+  "Over rating": "Πάνω από το ονομαστικό",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "Κουτί συσκευών",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "Τοποθετεί χωνευτά κουτιά στους τοίχους: οι σωλήνες μπαίνουν σε αυτά και οι συσκευές τοποθετούνται μέσα. Το εργαλείο Συσκευή, ρυθμισμένο σε κουτί",
   "Modules": "Μονάδες",
   "In box": "Στο κουτί",
   "Take out of the box": "Αφαίρεση από το κουτί",
@@ -152,6 +180,7 @@ export const EL: Record<string, string> = {
   "Erase what is in the marquee": "Διαγραφή όσων είναι στο πλαίσιο επιλογής",
   "Clear the marquee (the selection stays)": "Καθαρισμός του πλαισίου επιλογής (η επιλογή μένει)",
   "Nothing in the marquee.": "Τίποτα στο πλαίσιο επιλογής.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Στο στυλ αυτό του ποντικιού το Shift αφαιρεί στοιχεία από την επιλογή· το Ctrl τα προσθέτει (Αρχείο → Προτιμήσεις ή το στυλ ποντικιού στη γραμμή κατάστασης).",
   "Marquee": "Πλαίσιο επιλογής",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Σχεδίαση ορθογωνίου ή πολυγώνου που μένει στην κάτοψη και επιλέγει ό,τι είναι μέσα του",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Πλαίσιο επιλογής: πρώτη γωνία [Polygon/Crossing/Clear]",
@@ -14368,6 +14397,11 @@ export const EL: Record<string, string> = {
   'Finished floor above base': 'Τελική επιφάνεια δαπέδου πάνω από τη βάση',
   'Wrap at free ends': 'Αναδίπλωση στα ελεύθερα άκρα',
   'Shape at start': 'Σχήμα στην αρχή',
+  'Cut angle at start': 'Γωνία κοπής στην αρχή',
+  'Cut angle at end': 'Γωνία κοπής στο τέλος',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'Το άκρο κομμένο υπό γωνία σε κάτοψη, σε μοίρες από την ορθή (0 ή κενό: ορθό). Το + φέρνει την αριστερή όψη (L) πέρα από το άκρο, το − τη δεξιά όψη (R)· η κοπή περνά από το άκρο του άξονα και κάθε στρώση τελειώνει πάνω της. Μόνο ελεύθερο άκρο: ένα συνδεδεμένο άκρο το κόβει η σύνδεσή του. Η λαβή του σε κάτοψη το σέρνει.',
+  'Drag to cut the end at an angle (bevel)': 'Σύρετε για να κόψετε το άκρο υπό γωνία (λοξότμηση)',
+  'Square this end': 'Κάντε αυτό το άκρο ορθό',
   'Shape at end': 'Σχήμα στο τέλος',
   'Opening closures': 'Κλεισίματα ανοιγμάτων',
   'Closure': 'Κλείσιμο',
@@ -18554,4 +18588,8 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} εμφανή`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Πλαίσιο επιλογής: ${m[1]} επιλεγμένα.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Στήλες (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Παραλείπονται (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Άλλο φύλλο έχει τον αριθμό ${m[1]}.`],
 ];

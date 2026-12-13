@@ -156,6 +156,21 @@ Birourile numesc diferit același lucru: *Faza* poate fi `Pset_Firma.Etapa` înt
 
 **Aplică** înlocuiește tabelul dintr-un singur pas. **Importă…** și **Exportă…** citesc și scriu un fișier `.lapinaliases`; **Păstrează în biblioteca acestui calculator** păstrează setul pentru alte proiecte, iar dialogul citește și scrie și folderele firmei.
 
+## Borderoul planșelor
+
+Un **Borderou planșe** listează planșele proiectului: lista de desene de pe foaia de capăt. Îl faci cu **+** de lângă **Extrase** în browserul proiectului (**Borderou planșe**) sau din **Construcție → Extrase…**, și îl pui pe o planșă ca orice extras (**Pune pe planșă…**). Se calculează din planșe de fiecare dată când e desenat: adaugi o planșă, renumerotezi planșele sau schimbi un titlu, și borderoul de pe foaia de capăt, PDF-ul și CSV-ul lui se schimbă odată cu ele. Planșa pe care stă e listată și ea.
+
+Implicit arată coloanele **Number** (numărul), **Title** (titlul), **Scale** (scara), **Revision** (revizia) și **Issue date** (data emiterii), planșele în ordinea numerelor (A-2 înainte de A-10), sub câte un titlu pentru fiecare disciplină. Bara lui de unelte stabilește restul:
+
+- **După disciplină**: un rând de titlu îngroșat, pe toată lățimea tabelului, pentru fiecare disciplină, cu planșele ei dedesubt; debifează-l pentru o singură listă. O planșă fără disciplină intră la prima disciplină a proiectului (Arhitectură), ca în browserul proiectului.
+- **Ordinea disciplinelor**: scrie numele lor sau codurile din **Numerotarea planșelor**, separate prin virgulă: `A, P, M, E, G`. Disciplinele pe care nu le numești urmează, în ordinea proiectului.
+- **Coloane**: bifează coloanele de arătat (se tipăresc cu aceste nume în engleză, ca tabelul oricărui modul), dintre Number (numărul), Title (titlul), Discipline (disciplina), Kind (tipul de desen din Numerotarea planșelor), Scale (fiecare scară a vederilor de pe planșă, `1:50, 1:100`), Revision și Status (revizia și starea din cartuș, pe care o emitere le scrie), Issue date și Last issue (data și numele ultimei emiteri în care a plecat planșa, din **Emite…**) și Paper (formatul). O coloană bifată se adaugă la sfârșit.
+- **Toate felurile**: debifează tipurile de desen pe care borderoul le lasă deoparte, de pildă desenele de execuție sau detaliile. Tipurile sunt cele din Numerotarea planșelor (al planșei, altfel al primei ei vederi).
+
+Scrie în **Editorul tabelului** ca să schimbi o planșă: numărul, titlul și disciplina pe care le scrii intră în planșa însăși (un singur pas de anulare; un număr pe care îl are altă planșă e refuzat). Orice altă celulă scrisă rămâne pe borderou, peste valoarea planșei. O sortare după o coloană păstrează planșele fiecărei discipline sub titlul ei. Un text mai lung decât coloana trece pe rândul următor și rândul crește (**Text pe mai multe rânduri**), ca în orice extras. Un **tabel de desen** face la fel: textul se încadrează la lățimea coloanei, iar un rând crește ca să-l cuprindă când înălțimea lui e **potrivit textului** (implicit pentru un tabel nou); un rând cu înălțime fixă își păstrează înălțimea, așa că bifează **potrivit textului** la un tabel făcut de un script cu rânduri fixe.
+
+![Borderoul planșelor pe foaia de capăt, pe discipline](shots/sheet-index.webp)
+
 ## Exportul
 
 **CSV** și **XLSX** din bară exportă extrasul ca tabel de calcul (un XLSX are câte o foaie pentru fiecare tabel). În aplicația desktop, Lapin te întreabă unde să salveze fișierul și propune numele extrasului; în browser fișierul se descarcă. Tipurile de pereți și de plăci exportate se salvează la fel.

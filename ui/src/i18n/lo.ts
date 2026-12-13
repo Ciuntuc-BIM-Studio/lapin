@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "ສາລະບານແຜ່ນແບບ",
+  "Issue date": "ວັນທີອອກ",
+  "Last issue": "ການອອກຫຼ້າສຸດ",
+  "A heading for each discipline, its sheets under it": "ຫົວຂໍ້ສຳລັບແຕ່ລະສາຂາ, ແຜ່ນແບບຂອງມັນຢູ່ລຸ່ມ",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "ລຳດັບຂອງສາຂາ: ຊື່ ຫຼື ລະຫັດ, ຂັ້ນດ້ວຍຈຸດ (A, P, M, E, G); ສາຂາອື່ນຕາມມາ",
+  "The columns the index shows": "ຖັນທີ່ສາລະບານສະແດງ",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "ປະເພດແບບທີ່ສາລະບານບໍ່ລວມ (ແບບການຜະລິດ, ລາຍລະອຽດ)",
+  "A sheet needs a number.": "ແຜ່ນແບບຕ້ອງມີເລກ.",
+  "A sheet needs a title.": "ແຜ່ນແບບຕ້ອງມີຊື່.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "ໂຄງຖັກຈາກເສັ້ນ",
   "Replace frame lines": "ແທນເສັ້ນຂອງໂຄງ",
@@ -88,8 +98,26 @@ export const LO: Record<string, string> = {
   "Section (mm²)": "ໜ້າຕັດ (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "ຂີດຈຳກັດ (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "ກະແສພິກັດ",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "ກະແສພິກັດຂອງຕູ້ໄຟ (ສະວິດຫຼັກ ຫຼື ອຸປະກອນຂາເຂົ້າ); ກະແສຄວາມຕ້ອງການທີ່ເກີນຈະຖືກໝາຍໄວ້. ວ່າງ: ບໍ່ກວດ",
+  "overloaded": "ເກີນພິກັດ",
+  "Cable": "ສາຍໄຟ",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "ກະແສຂອງວົງຈອນທຽບກັບທີ່ໜ້າຕັດຂອງມັນຮັບໄດ້ (ຕາຕະລາງສາຍໄຟຂອງລະບົບ), ແລະ ໜ້າຕັດນ້ອຍສຸດທີ່ຮັບໄດ້",
+  "Cable currents, copper": "ກະແສສາຍໄຟ, ທອງແດງ",
+  "Cable currents, aluminium": "ກະແສສາຍໄຟ, ອາລູມິນຽມ",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "ໜ້າຕັດ mm²:ກະແສ A, ທີ່ສາຍໄຟໜ້າຕັດນັ້ນຮັບໄດ້ຕາມການຕິດຕັ້ງ; ໜ້າຕັດລະຫວ່າງແຖວໃຊ້ແຖວທີ່ຢູ່ລຸ່ມ",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "ຂຽນແຖວເປັນ ໜ້າຕັດ:ກະແສ, ເຊັ່ນ 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "ສາຍໄຟຮັບກະແສຕາມແຖວຂອງໜ້າຕັດຂອງມັນ; ໜ້າຕັດທີ່ແນະນຳແມ່ນນ້ອຍສຸດທີ່ຮັບໄດ້. ກະແສສາຍໄຟຂອງ Lapin ເປັນລຳດັບອ້າງອີງຂອງຕົນເອງ, ບໍ່ແມ່ນຕາຕະລາງຂອງມາດຕະຖານ: ໃສ່ຄ່າຂອງການຕິດຕັ້ງຂອງທ່ານຈາກມາດຕະຖານ (ວິທີຕິດຕັ້ງ, ການຈັດກຸ່ມ ແລະ ອຸນຫະພູມ).",
+  "Capacity (A)": "ກະແສທີ່ຮັບໄດ້ (A)",
+  "Suggested (mm²)": "ແນະນຳ (mm²)",
+  "ΔU over": "ΔU ເກີນ",
+  "Cable over": "ສາຍໄຟເກີນ",
+  "ΔU and cable over": "ΔU ແລະ ສາຍໄຟເກີນ",
+  "Over rating": "ເກີນພິກັດ",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "ກ່ອງຕິດຕັ້ງ",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "ວາງກ່ອງຝັງໃນຝາ: ທໍ່ເຂົ້າໄປໃນກ່ອງ ແລະ ອຸປະກອນຕິດຢູ່ໃນກ່ອງ. ເຄື່ອງມືອຸປະກອນ, ຕັ້ງເປັນກ່ອງ",
   "Modules": "ໂມດູນ",
   "In box": "ໃນກ່ອງ",
   "Take out of the box": "ເອົາອອກຈາກກ່ອງ",
@@ -154,6 +182,7 @@ export const LO: Record<string, string> = {
   "Erase what is in the marquee": "ລຶບສິ່ງທີ່ຢູ່ໃນກອບເລືອກ",
   "Clear the marquee (the selection stays)": "ລຶບກອບເລືອກ (ການເລືອກຍັງຄົງຢູ່)",
   "Nothing in the marquee.": "ບໍ່ມີຫຍັງໃນກອບເລືອກ.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "ໃນຮູບແບບເມົາສ໌ນີ້ Shift ເອົາອົງປະກອບອອກຈາກການເລືອກ; Ctrl ເພີ່ມພວກມັນ (ໄຟລ໌ → ການຕັ້ງຄ່າ ຫຼື ຮູບແບບເມົາສ໌ໃນແຖບສະຖານະ).",
   "Marquee": "ກອບເລືອກ",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "ແຕ້ມຮູບສີ່ຫຼ່ຽມ ຫຼື ຮູບຫຼາຍຫຼ່ຽມທີ່ຄົງຢູ່ໃນແຜນ ແລະ ເລືອກສິ່ງທີ່ຢູ່ໃນມັນ",
   "Marquee: first corner [Polygon/Crossing/Clear]": "ກອບເລືອກ: ມຸມທຳອິດ [Polygon/Crossing/Clear]",
@@ -8345,6 +8374,11 @@ export const LO: Record<string, string> = {
   'Finished floor above base': 'ພື້ນສຳເລັດຢູ່ເໜືອຖານ',
   'Wrap at free ends': 'ຫໍ່ຊັ້ນສຳເລັດທີ່ປາຍອິດສະຫຼະ',
   'Shape at start': 'ຮູບຮ່າງທີ່ຈຸດເລີ່ມ',
+  'Cut angle at start': 'ມຸມຕັດທີ່ຈຸດເລີ່ມ',
+  'Cut angle at end': 'ມຸມຕັດທີ່ຈຸດປາຍ',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'ປາຍຝາຕັດອຽງໃນແຜນຜັງ ເປັນອົງສາຈາກແນວສາກ (0 ຫຼື ຫວ່າງ: ສາກ). + ໃຫ້ໜ້າຊ້າຍ (L) ຍື່ນເກີນປາຍ, − ໃຫ້ໜ້າຂວາ (R) ຍື່ນ; ແນວຕັດຜ່ານປາຍແກນ ແລະ ທຸກຊັ້ນສິ້ນສຸດຢູ່ແນວນີ້. ສະເພາະປາຍອິດສະຫຼະ: ປາຍທີ່ເຊື່ອມຕໍ່ຖືກຕັດຕາມການເຊື່ອມຕໍ່. ລາກກຣິບຂອງມັນໃນແຜນຜັງໄດ້.',
+  'Drag to cut the end at an angle (bevel)': 'ລາກເພື່ອຕັດປາຍອຽງ (ລົບມຸມ)',
+  'Square this end': 'ເຮັດໃຫ້ປາຍນີ້ເປັນສາກ',
   'Shape at end': 'ຮູບຮ່າງທີ່ຈຸດສິ້ນສຸດ',
   'Opening closures': 'ການປິດຊ່ອງເປີດ',
   'Closure': 'ການປິດ',
@@ -12521,4 +12555,8 @@ export const LO_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} ສະແດງ`],
   [/^Marquee: (\d+) selected\.$/, (m) => `ກອບເລືອກ: ເລືອກ ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `ຖັນ (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `ບໍ່ລວມ (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `ແຜ່ນແບບອື່ນມີເລກ ${m[1]} ແລ້ວ.`],
 ];

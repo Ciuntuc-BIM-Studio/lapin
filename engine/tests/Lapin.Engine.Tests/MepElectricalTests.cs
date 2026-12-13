@@ -95,6 +95,28 @@ public sealed class MepElectricalTests
     }
 
     [Fact]
+    public void Each_run_tells_its_demand_and_loads_beyond_it_for_modules_built_over_this_one()
+    {
+        // Decision 3269: RunsOf is the entry point a module over this one reads a run's demand and current from.
+        var (f, s, board) = Board();
+        var a = Outlet(f, s, 10, 1000);
+        var b = Outlet(f, s, 20, 1000);
+        var r1 = Straight(f, s, 0, 10, board, a);
+        var r2 = Straight(f, s, 10, 20, a, b);
+        var loose = f.Draw(s, MepFixture.Pts((0, 5), (4, 5)));
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = r1, ["cosPhi"] = 1 });
+        var runs = ElectricalCalc.RunsOf(ElectricalCalc.Of(f.Model, f.Model.Get(s)!));
+        // The power circuit's demand factor 0.5 (indicative): 1000 W and 500 W demanded, at 230 V and cos φ 1.
+        Assert.Equal(1000, runs[r1].Run.Demand, 6);
+        Assert.Equal(2, runs[r1].Run.Loads);
+        Assert.Equal(1000 / 230.0, runs[r1].Run.Current, 6);
+        Assert.Equal(500, runs[r2].Run.Demand, 6);
+        Assert.Equal(1, runs[r2].Run.Loads);
+        Assert.Equal(r1, runs[r2].Circuit.Id);
+        Assert.False(runs.ContainsKey(loose));
+    }
+
+    [Fact]
     public void A_three_phase_circuit_takes_root_three_and_the_line_voltage()
     {
         var (f, s, board) = Board();
@@ -231,7 +253,70 @@ public sealed class MepElectricalTests
         var grid = new CircuitSchedule().Grid(f.Session.Reader);
         var row = grid.Rows.First(r => r[1] == "C1");
         Assert.Equal("10.0", row[8]);
-        Assert.Equal("0.78", row[11]);
-        Assert.Equal("OK", row[13]);
+        Assert.Equal("20", row[10]);
+        Assert.Equal("1.5", row[11]);
+        Assert.Equal("0.78", row[13]);
+        Assert.Equal("OK", row[15]);
+    }
+
+    [Fact]
+    public void A_cable_is_checked_against_the_current_its_section_carries_and_the_smallest_that_carries_it_is_suggested()
+    {
+        // Decision 3270: the cables' currents are the system's table (Lapin's own indicative ladder: copper 1.5:16, 2.5:20, 4:25, 6:32…).
+        var (f, s, board) = Board();
+        var a = Outlet(f, s, 10, 2300);
+        var run = Straight(f, s, 0, 10, board, a);
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["cosPhi"] = 1, ["demandFactor"] = 1, ["section"] = 2.5 });
+        // 2300 W at 230 V: 10 A; 2.5 mm² copper carries 20 A; the smallest that carries 10 A is 1.5 mm² (16 A).
+        var c = Circuit(f, s, run);
+        Assert.Equal(20, c.Capacity);
+        Assert.Equal(1.5, c.Suggested);
+        Assert.True(c.CableOk);
+        // 7000 W: 30.4348 A, over 2.5 mm²'s 20 A; 6 mm² (32 A) carries it. The run says the same of its own piece.
+        f.Run("element.update", new JsonObject { ["id"] = a, ["attrs"] = new JsonObject { ["duty"] = 7000 } });
+        c = Circuit(f, s, run);
+        Assert.Equal(30.434783, c.Current, 5);
+        Assert.False(c.CableOk);
+        Assert.Equal(6, c.Suggested);
+        Assert.False(c.Runs.Single().CableOk);
+        Assert.Equal("Cable over", CircuitSchedule.Check(c.Ok, c.CableOk));
+        // A section between rows takes the row under it (3 mm²: 2.5 mm²'s 20 A); aluminium its own table (16 mm²: 50 A; 30.4 A needs 10 mm², 40 A).
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["section"] = 3 });
+        Assert.Equal(20, Circuit(f, s, run).Capacity);
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["section"] = 16, ["conductor"] = "aluminium" });
+        c = Circuit(f, s, run);
+        Assert.Equal(50, c.Capacity);
+        Assert.Equal(10, c.Suggested);
+        // The user's own table: 2.5 mm² carrying 32 A takes 30.4 A.
+        f.Run("mep.setElectricalSettings", new JsonObject { ["systemId"] = s, ["settings"] = new JsonObject { ["capacityCopper"] = new JsonArray(new JsonArray(1.5, 20), new JsonArray(2.5, 32)) } });
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["section"] = 2.5, ["conductor"] = "copper" });
+        c = Circuit(f, s, run);
+        Assert.Equal(32, c.Capacity);
+        Assert.True(c.CableOk);
+        Assert.Contains("capacityAluminium", ElectricalSettings.Indicative(f.Model.Get(s)!));
+        Assert.DoesNotContain("capacityCopper", ElectricalSettings.Indicative(f.Model.Get(s)!));
+        // Over the table's largest section: no suggestion.
+        f.Run("element.update", new JsonObject { ["id"] = a, ["attrs"] = new JsonObject { ["duty"] = 9000 } });
+        Assert.Null(Circuit(f, s, run).Suggested);
+    }
+
+    [Fact]
+    public void A_board_over_its_rated_current_is_overloaded()
+    {
+        // Decision 3270: 7000 W at cos φ 1, demand factor 1, one circuit: 30.4348 A against a rating of 25 A.
+        var (f, s, board) = Board();
+        var run = Straight(f, s, 0, 10, board, Outlet(f, s, 10, 7000));
+        f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["cosPhi"] = 1, ["demandFactor"] = 1 });
+        f.Run("mep.setElectricalSettings", new JsonObject { ["systemId"] = s, ["settings"] = new JsonObject { ["cosPhi"] = 1 } });
+        var b = ElectricalCalc.Of(f.Model, f.Model.Get(s)!).Boards.Single();
+        Assert.Null(b.Rating);
+        Assert.False(b.Overloaded);
+        f.Run("mep.setBoard", new JsonObject { ["id"] = board, ["rating"] = 25 });
+        b = ElectricalCalc.Of(f.Model, f.Model.Get(s)!).Boards.Single();
+        Assert.Equal(30.434783, b.Current, 5);
+        Assert.True(b.Overloaded);
+        f.Run("mep.setBoard", new JsonObject { ["id"] = board, ["rating"] = 32 });
+        Assert.False(ElectricalCalc.Of(f.Model, f.Model.Get(s)!).Boards.Single().Overloaded);
+        Assert.Throws<CommandException>(() => f.Run("mep.setBoard", new JsonObject { ["id"] = board, ["rating"] = -1 }));
     }
 }

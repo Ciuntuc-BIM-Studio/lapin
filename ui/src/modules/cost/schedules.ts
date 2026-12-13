@@ -16,6 +16,7 @@ export const BROWSER_SCHEDULE_KINDS: ScheduleKind[] = [
   { kind: 'quantities', label: 'Quantity takeoff' }, { kind: 'all', label: 'Joinery' }, { kind: 'parcel', label: 'Parcel coordinates' },
   { kind: 'door', label: 'Doors' }, { kind: 'window', label: 'Windows' }, { kind: 'lintel', label: 'Lintels' }, { kind: 'rooms', label: 'Rooms' },
   { kind: 'skirtings', label: 'Skirtings' }, { kind: 'types', label: 'Type assemblies' }, { kind: 'planting', label: 'Planting' },
+  { kind: 'sheets', label: 'Sheet index' },
 ];
 
 /**
