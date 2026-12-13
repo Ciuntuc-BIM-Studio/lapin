@@ -1922,6 +1922,7 @@ button.mode-chip:hover { color: var(--accent); }
 .plain-list { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
 .sheet-svg.drop-target { outline: 2px dashed var(--accent); outline-offset: -4px; }
 .takeoff-kinds { position: relative; display: inline-flex; }
+.sheet-index-order { width: 9em; }
 .takeoff-kinds-menu { position: absolute; top: 100%; left: 0; z-index: 20; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; display: grid; gap: 2px; min-width: 200px; max-height: 320px; overflow: auto; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
 /* Materials (report #76): the list's search, the library's swatches, the appearance's preview and sliders. */
 .materials-dialog .dialog-body.split { grid-template-columns: 250px minmax(0, 1fr); }

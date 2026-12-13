@@ -5354,6 +5354,46 @@ export const scenes = [
     },
   },
   {
+    id: 'sheet-index',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      // The sheet index (in-app idea #300, decision 3320): a schedule of the sheets, grouped by discipline in the order typed,
+      // placed on the cover sheet, and following the sheets when one is added or retitled.
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const sheet = async (number, name, discipline, drawingType) =>
+        (await t.cmd('sheet.create', { name, paper: 'A3', number, discipline, ...(drawingType ? { drawingType } : {}) })).id;
+      const cover = await sheet('G-001', 'Cover sheet', 'General');
+      await sheet('A-101', 'Ground floor plan', 'Architecture');
+      await sheet('A-102', 'First floor plan', 'Architecture');
+      const elevations = await sheet('A-301', 'Elevations', 'Architecture');
+      await sheet('A-601', 'Window shop drawings', 'Architecture', 'detail');
+      await sheet('S-101', 'Foundation plan', 'Structure');
+      await sheet('S-102', 'Ground floor slab', 'Structure');
+      await sheet('M-101', 'Heating plan', 'MEP');
+      const { id } = await t.cmd('architecture.createSchedule', { kind: 'sheets' });
+      await t.cmd('architecture.updateSchedule', { id, disciplineOrder: ['G', 'A', 'S', 'M'], excludeKinds: ['detail'], sheetColumns: ['number', 'title', 'kind', 'revision', 'date'] });
+      await t.ui({ view: 'schedule', scheduleId: id, selection: id, selected: [id] });
+      await t.wait(1500);
+      t.expect(await t.page.locator('[data-testid=sheet-index-grouped] input').isChecked(), 'the index is grouped by discipline');
+      t.expect(await t.page.locator('[data-testid=sheet-index-order]').inputValue() === 'G, A, S, M', 'the disciplines\' order shows as typed');
+      t.expect(await t.page.locator('[data-testid=sheet-index-kinds]').count() === 1 && await t.page.locator('[data-testid=sheet-index-columns]').count() === 1, 'the columns and kinds pickers are in the toolbar');
+      // Live: a sheet retitled and one added show in it at once.
+      await t.cmd('element.rename', { id: elevations, name: 'Elevations and sections' });
+      await sheet('A-103', 'Roof plan', 'Architecture');
+      await t.cmd('sheet.addViewport', { id: cover, viewId: id, x: 110, y: 85 });
+      await t.ui({ view: 'sheet', sheetId: cover });
+      await t.wait(2000);
+      await t.fit();
+      const texts = await t.page.locator('[data-testid=sheet] text').allTextContents();
+      t.expect(texts.includes('Elevations and sections') && texts.includes('Roof plan'), 'the index on the cover sheet follows the sheets');
+      t.expect(!texts.includes('Window shop drawings'), 'the shop drawings are left out');
+      t.expect(texts.indexOf('General') < texts.indexOf('Architecture') && texts.indexOf('Architecture') < texts.indexOf('Structure'), 'the disciplines go in the order typed');
+      await t.shot('sheet-index', { of: '.view-pane:has([data-testid=sheet])', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // The estimate (docs/plan-4d5d.md, stage 6): a price list imported from a Romanian CSV (its columns guessed from the
     // headings), Map articles suggesting the walls' article by its words and the plaster's by its material, the estimate
     // under the view with a wall line selecting its walls, the F3 form of the same estimate.

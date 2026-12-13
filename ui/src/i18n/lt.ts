@@ -11,6 +11,16 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Brėžinių sąrašas",
+  "Issue date": "Išleidimo data",
+  "Last issue": "Paskutinis išleidimas",
+  "A heading for each discipline, its sheets under it": "Antraštė kiekvienai disciplinai, jos lapai po ja",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Disciplinų tvarka: pavadinimai arba kodai, atskirti kableliais (A, P, M, E, G); kitos eina po jų",
+  "The columns the index shows": "Stulpeliai, kuriuos rodo sąrašas",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Brėžinių rūšys, kurių sąrašas neįtraukia (gamybiniai brėžiniai, detalės)",
+  "A sheet needs a number.": "Lapui reikia numerio.",
+  "A sheet needs a title.": "Lapui reikia pavadinimo.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Vienalaikiškumas",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Skydo vienalaikiškumo koeficientas; tuščia: pagal grandinių skaičių (sistemos lentelė)",
@@ -18522,4 +18532,8 @@ export const LT_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} rodoma`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Žymėjimo rėmelis: pažymėta ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Stulpeliai (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Neįtraukta (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Kitas lapas jau turi numerį ${m[1]}.`],
 ];

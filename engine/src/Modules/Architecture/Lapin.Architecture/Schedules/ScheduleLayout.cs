@@ -472,9 +472,12 @@ public static class ScheduleLayout
     /// A plain table (a module's schedule): a header row and the rows, columns as wide as their longest text, within the width.
     /// With <paramref name="wrap"/> (the default, decision 3210) a text wider than its column wraps and its row grows to hold it,
     /// the text top-aligned and every cell of the row as tall as the row; without it, an overlong text is printed smaller.
+    /// The rows in <paramref name="headings"/> are a group's heading (decision 3320): their first cell bold across the whole
+    /// table, no column lines through them, and they do not widen the first column.
     /// </summary>
-    public static List<ScheduleBand> Table(ScheduleGrid grid, double maxWidth = 380, bool wrap = true)
+    public static List<ScheduleBand> Table(ScheduleGrid grid, double maxWidth = 380, bool wrap = true, IReadOnlySet<int>? headings = null)
     {
+        bool Heading(int r) => headings?.Contains(r) == true;
         const double header = 8, row = 6, pad = 2;
         bool IsTotal(int r) => r == grid.Rows.Count - 1 && grid.Rows.Count > 1 && grid.Rows[r].Count > 0 && grid.Rows[r][0].StartsWith("Total", StringComparison.Ordinal);
         string Cell(int r, int i) => i < grid.Rows[r].Count ? grid.Rows[r][i] : "";
@@ -483,9 +486,9 @@ public static class ScheduleLayout
         {
             // The printed width of the widest line of the column's texts, as the PDF prints them.
             widths = grid.Columns.Select((c, i) => Math.Clamp(Math.Max(TextMeasure.Widest(c, Text, bold: true),
-                Enumerable.Range(0, grid.Rows.Count).Select(r => TextMeasure.Widest(Cell(r, i), Text, bold: IsTotal(r))).DefaultIfEmpty(0).Max()) + 2 * pad, 16, 90)).ToList();
+                Enumerable.Range(0, grid.Rows.Count).Where(r => !Heading(r)).Select(r => TextMeasure.Widest(Cell(r, i), Text, bold: IsTotal(r))).DefaultIfEmpty(0).Max()) + 2 * pad, 16, 90)).ToList();
         }
-        else widths = grid.Columns.Select((c, i) => Math.Max(c.Length, grid.Rows.Count == 0 ? 0 : grid.Rows.Max(r => i < r.Count ? r[i].Length : 0)) * 1.9 + 2 * pad).Select(w => Math.Clamp(w, 16, 90)).ToList();
+        else widths = grid.Columns.Select((c, i) => Math.Max(c.Length, grid.Rows.Where((_, r) => !Heading(r)).Select(r => i < r.Count ? r[i].Length : 0).DefaultIfEmpty(0).Max()) * 1.9 + 2 * pad).Select(w => Math.Clamp(w, 16, 90)).ToList();
         var total = widths.Sum();
         if (total > maxWidth) { var f = maxWidth / total; widths = widths.Select(w => w * f).ToList(); total = maxWidth; }
         // Each cell's lines at its column's width (a column's own padding is 2 mm each side here), and each row's height.
@@ -497,6 +500,15 @@ public static class ScheduleLayout
         {
             rowH[r] = row;
             body[r] = new (List<string>, double)[widths.Count];
+            if (Heading(r))
+            {
+                // A heading: its text over the whole width, bold.
+                var (hl, hs, hh) = wrap ? Wrapped(Cell(r, 0), total + 2 * (CellPad - pad), true, row) : ([Cell(r, 0)], Text, row);
+                body[r][0] = (hl, hs);
+                for (var i = 1; i < widths.Count; i++) body[r][i] = ([], Text);
+                rowH[r] = Math.Max(row, hh);
+                continue;
+            }
             for (var i = 0; i < widths.Count; i++)
             {
                 var text = Cell(r, i);
@@ -515,9 +527,17 @@ public static class ScheduleLayout
         s.Line(new Vec2(total, h0), new Vec2(0, h0), FramePen); s.Line(new Vec2(0, h0), new Vec2(0, 0), FramePen);
         s.Line(new Vec2(0, headH), new Vec2(total, headH), FramePen);
         var x = 0.0;
+        // The column lines down the header and each run of rows between headings.
+        var runs = new List<(double Y0, double Y1)> { (0, headH) };
+        var yr = headH;
+        for (var r = 0; r < grid.Rows.Count; r++)
+        {
+            if (!Heading(r)) { if (runs[^1].Y1 == yr) runs[^1] = (runs[^1].Y0, yr + rowH[r]); else runs.Add((yr, yr + rowH[r])); }
+            yr += rowH[r];
+        }
         for (var i = 0; i < widths.Count; i++)
         {
-            if (i > 0) s.Line(new Vec2(x, 0), new Vec2(x, h0), GridPen);
+            if (i > 0) foreach (var (ya, yb) in runs) s.Line(new Vec2(x, ya), new Vec2(x, yb), GridPen);
             if (wrap) for (var l = 0; l < head[i].Item1.Count; l++) s.Text(new Vec2(x + pad, 5.5 + l * head[i].Item2 * TextMeasure.LinePitch), head[i].Item1[l], head[i].Item2, bold: true);
             else s.Text(new Vec2(x + pad, header - 2.5), grid.Columns[i], Text, bold: true);
             x += widths[i];
@@ -532,6 +552,12 @@ public static class ScheduleLayout
                 var text = Cell(r, i);
                 var numeric = double.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out _);
                 var (lines, size) = body[r][i];
+                if (Heading(r))
+                {
+                    for (var l = 0; l < lines.Count; l++) s.Text(new Vec2(x + pad, y + 4.2 + l * size * TextMeasure.LinePitch), lines[l], size, true, "start");
+                    x += widths[i];
+                    continue;
+                }
                 for (var l = 0; l < lines.Count; l++)
                     s.Text(new Vec2(numeric ? x + widths[i] - pad : x + pad, y + 4.2 + l * size * TextMeasure.LinePitch), lines[l], size, IsTotal(r) && text.Length > 0, numeric ? "end" : "start");
                 x += widths[i];

@@ -913,9 +913,17 @@ public interface IVoidShapes
 
 /// <summary>
 /// A table a module offers as a schedule: its title, its columns and its rows (text); optionally what each row lists (an
-/// element's id, null for a totals line), so what the user types in a row stays with it while the model changes (decision 251).
+/// element's id, null for a totals line, <see cref="HeadingKey"/> and its group for a group's heading), so what the user types
+/// in a row stays with it while the model changes (decision 251).
 /// </summary>
-public sealed record ScheduleGrid(string Title, IReadOnlyList<string> Columns, IReadOnlyList<IReadOnlyList<string>> Rows, IReadOnlyList<string?>? Keys = null);
+public sealed record ScheduleGrid(string Title, IReadOnlyList<string> Columns, IReadOnlyList<IReadOnlyList<string>> Rows, IReadOnlyList<string?>? Keys = null)
+{
+    /// <summary>
+    /// A row whose key starts with this is a group's heading (decision 3320: a discipline's in the sheet index): its first cell's
+    /// text drawn bold across the table, no column lines through it; a sort by a column keeps each group's rows under it.
+    /// </summary>
+    public const string HeadingKey = "heading:";
+}
 
 /// <summary>A schedule another module fills (a planting schedule): the kind a schedule entity names, its label, and the table as the model is now.</summary>
 public interface IScheduleSource

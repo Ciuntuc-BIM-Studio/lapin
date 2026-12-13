@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Índice de folhas",
+  "Issue date": "Data de emissão",
+  "Last issue": "Última emissão",
+  "A heading for each discipline, its sheets under it": "Um cabeçalho para cada disciplina, com suas folhas abaixo",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Ordem das disciplinas: nomes ou códigos separados por vírgulas (A, P, M, E, G); as demais vêm depois",
+  "The columns the index shows": "As colunas que o índice mostra",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Tipos de desenho que o índice deixa de fora (desenhos de fabricação, detalhes)",
+  "A sheet needs a number.": "Uma folha precisa de um número.",
+  "A sheet needs a title.": "Uma folha precisa de um título.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Simultaneidade",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Fator de simultaneidade próprio do quadro; vazio: pelo número de circuitos (tabela do sistema)",
@@ -12429,4 +12439,8 @@ export const PT_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visíveis`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Moldura de seleção: ${m[1]} selecionados.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Colunas (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Deixados de fora (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Outra folha tem o número ${m[1]}.`],
 ];

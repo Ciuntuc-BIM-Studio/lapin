@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Elenco tavole",
+  "Issue date": "Data di emissione",
+  "Last issue": "Ultima emissione",
+  "A heading for each discipline, its sheets under it": "Un'intestazione per disciplina, con le sue tavole sotto",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Ordine delle discipline: nomi o codici separati da virgole (A, P, M, E, G); le altre seguono",
+  "The columns the index shows": "Le colonne che l'elenco mostra",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Tipi di disegno che l'elenco esclude (disegni d'officina, dettagli)",
+  "A sheet needs a number.": "Una tavola deve avere un numero.",
+  "A sheet needs a title.": "Una tavola deve avere un titolo.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Contemporaneità",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Fattore di contemporaneità proprio del quadro; vuoto: secondo il numero di circuiti (tabella del sistema)",
@@ -12392,4 +12402,8 @@ export const IT_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visibili`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Rettangolo di selezione: ${m[1]} selezionati.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Colonne (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Esclusi (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Un'altra tavola ha il numero ${m[1]}.`],
 ];

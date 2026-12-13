@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Tegningsliste",
+  "Issue date": "Udgivelsesdato",
+  "Last issue": "Seneste udgivelse",
+  "A heading for each discipline, its sheets under it": "En overskrift for hver fagdisciplin med dens tegninger under",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Fagenes rækkefølge: navne eller koder adskilt af kommaer (A, P, M, E, G); de øvrige følger efter",
+  "The columns the index shows": "Kolonnerne listen viser",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Tegningstyper listen udelader (værkstedstegninger, detaljer)",
+  "A sheet needs a number.": "Et ark skal have et nummer.",
+  "A sheet needs a title.": "Et ark skal have en titel.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Samtidighed",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Tavlens egen samtidighedsfaktor; tom: efter antallet af kredse (systemets tabel)",
@@ -12427,4 +12437,8 @@ export const DA_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} vist`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Markeringsramme: ${m[1]} valgt.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Kolonner (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Udeladt (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Et andet ark har nummeret ${m[1]}.`],
 ];

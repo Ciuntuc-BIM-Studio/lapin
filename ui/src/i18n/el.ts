@@ -1,6 +1,16 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Κατάλογος σχεδίων",
+  "Issue date": "Ημερομηνία έκδοσης",
+  "Last issue": "Τελευταία έκδοση",
+  "A heading for each discipline, its sheets under it": "Μια επικεφαλίδα για κάθε ειδικότητα, με τα φύλλα της από κάτω",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Η σειρά των ειδικοτήτων: ονόματα ή κωδικοί, χωρισμένα με κόμματα (A, P, M, E, G)· οι υπόλοιπες ακολουθούν",
+  "The columns the index shows": "Οι στήλες που δείχνει ο κατάλογος",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Είδη σχεδίων που ο κατάλογος παραλείπει (κατασκευαστικά, λεπτομέρειες)",
+  "A sheet needs a number.": "Ένα φύλλο χρειάζεται αριθμό.",
+  "A sheet needs a title.": "Ένα φύλλο χρειάζεται τίτλο.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Ταυτοχρονισμός",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Ο δικός του συντελεστής ταυτοχρονισμού του πίνακα· κενό: κατά τον αριθμό κυκλωμάτων (πίνακας του συστήματος)",
@@ -18517,4 +18527,8 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} εμφανή`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Πλαίσιο επιλογής: ${m[1]} επιλεγμένα.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Στήλες (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Παραλείπονται (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Άλλο φύλλο έχει τον αριθμό ${m[1]}.`],
 ];

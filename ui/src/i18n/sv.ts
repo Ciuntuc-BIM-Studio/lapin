@@ -1,6 +1,16 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Ritningsförteckning",
+  "Issue date": "Utgivningsdatum",
+  "Last issue": "Senaste utgivning",
+  "A heading for each discipline, its sheets under it": "En rubrik för varje disciplin, med dess ritningar under",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Disciplinernas ordning: namn eller koder åtskilda med kommatecken (A, P, M, E, G); övriga följer",
+  "The columns the index shows": "Kolumnerna som förteckningen visar",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Ritningstyper som förteckningen utelämnar (verkstadsritningar, detaljer)",
+  "A sheet needs a number.": "Ett blad behöver ett nummer.",
+  "A sheet needs a title.": "Ett blad behöver en titel.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Sammanlagring",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Centralens egen sammanlagringsfaktor; tom: efter antalet grupper (systemets tabell)",
@@ -18606,4 +18616,8 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} visas`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Markeringsram: ${m[1]} valda.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Kolumner (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Utelämnade (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Ett annat blad har numret ${m[1]}.`],
 ];

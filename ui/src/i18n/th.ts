@@ -1,6 +1,16 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "สารบัญแผ่นงาน",
+  "Issue date": "วันที่ออก",
+  "Last issue": "การออกล่าสุด",
+  "A heading for each discipline, its sheets under it": "หัวข้อสำหรับแต่ละสาขา โดยมีแผ่นงานอยู่ด้านล่าง",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "ลำดับของสาขา: ชื่อหรือรหัส คั่นด้วยจุลภาค (A, P, M, E, G) สาขาอื่นตามมา",
+  "The columns the index shows": "คอลัมน์ที่สารบัญแสดง",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "ประเภทแบบที่สารบัญไม่รวม (แบบผลิต รายละเอียด)",
+  "A sheet needs a number.": "แผ่นงานต้องมีหมายเลข.",
+  "A sheet needs a title.": "แผ่นงานต้องมีชื่อ.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "ความพร้อมกัน",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "ค่าความพร้อมกันของตู้เอง; ว่าง: ตามจำนวนวงจร (ตารางของระบบ)",
@@ -18606,4 +18616,8 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `แสดง ${m[1]} / ${m[2]}`],
   [/^Marquee: (\d+) selected\.$/, (m) => `กรอบเลือก: เลือก ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `คอลัมน์ (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `ไม่รวม (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `แผ่นงานอื่นมีหมายเลข ${m[1]} แล้ว.`],
 ];

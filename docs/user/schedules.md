@@ -156,6 +156,21 @@ Offices name the same thing differently: *Phase* may be `Pset_Firma.Etapa` in on
 
 **Apply** replaces the table in one step. **Import…** and **Export…** read and write a `.lapinaliases` file; **Keep in this computer's library** keeps the set for other projects, and the dialog also reads and writes the firm's folders.
 
+## Sheet index
+
+A **Sheet index** lists the project's sheets: the drawing list of a cover sheet. Make it with **+** beside **Schedules** in the project browser (**Sheet index**) or **Construction → Schedules…**, and place it on a sheet like any schedule (**Place on sheet…**). It is worked out from the sheets every time it is drawn: add a sheet, renumber the sheets or retitle one, and the index on the cover sheet, its PDF and its CSV change with them. The sheet it sits on is listed too.
+
+By default it shows **Number**, **Title**, **Scale**, **Revision** and **Issue date**, the sheets by number (A-2 before A-10), under a heading for each discipline. Its toolbar sets the rest:
+
+- **By discipline**: a bold heading row across the table for each discipline, its sheets under it; clear it for one list. A sheet with no discipline goes under the project's first (Architecture), as in the project browser.
+- **The disciplines' order**: type their names or their codes from **Sheet numbering**, separated by commas: `A, P, M, E, G`. The disciplines you do not name follow, in the project's order.
+- **Columns**: tick the columns to show (they print under these English names, as every module's table does), from Number, Title, Discipline, Kind (the kind of drawing from Sheet numbering), Scale (each scale of the views on the sheet, `1:50, 1:100`), Revision and Status (the title block's, which an issue writes), Issue date and Last issue (the date and the name of the last issue the sheet went out in, from **Issue…**), and Paper. A column ticked goes at the end.
+- **Every kind**: untick the kinds of drawing the index leaves out, shop drawings or details, say. The kinds are Sheet numbering's (a sheet's own, else its first view's).
+
+Type in the table editor to change a sheet: the **Number**, **Title** and **Discipline** you type go into the sheet itself (one undo step; a number another sheet has is refused). Any other cell you type stays on the index, over the sheet's value. A sort by a column keeps each discipline's sheets under their heading. Text longer than its column wraps and the row grows (**Wrap text**), as in every schedule. A **drafting table** wraps too: its text wraps at its column's width, and a row grows to hold it when its height is set to **fit to text** (the default for a new table); a row of a fixed height keeps its height, so tick **fit to text** for a table a script made with fixed rows.
+
+![The sheet index on a cover sheet, grouped by discipline](shots/sheet-index.webp)
+
 ## Exporting
 
 **CSV** and **XLSX** in the toolbar export the schedule as a spreadsheet (an XLSX has one sheet for each table). In the desktop app Lapin asks where to save the file and offers the schedule's name; in a browser the file is downloaded. Exported wall and floor types are saved the same way.
