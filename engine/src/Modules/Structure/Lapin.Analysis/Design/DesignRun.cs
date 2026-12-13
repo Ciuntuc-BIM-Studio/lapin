@@ -932,8 +932,8 @@ public sealed class DesignRun
     /// load it actually passes down. ρl is the top steel in the column's strip: the bars a rebar set lays there (T1 along x, T2 along
     /// y, <see cref="ProvidedSlabSteel"/>), or, where no set reaches the column in a direction, the top bars the flexural design
     /// needs there (at least As,min); the check shows both ratios and its note names the source of each direction. β is the simplified
-    /// 1.15 of an interior column (6.4.3(3), Figure 6.21N) and σcp the slab's mean in-plane stress at the column
-    /// (6.4.4(1): σcp = (σcy + σcz)/2, compression positive, from the shells' membrane forces in the governing combination), which
+    /// 1.15 of an interior column (6.4.3(3), Figure 6.21N) and σcp the slab's in-plane stress at the column's node
+    /// (6.4.4(1): σcp = (σcy + σcz)/2, compression positive, from the shells' nodal membrane forces in the governing combination — the node's value, not the full-bay mean the clause defines, exact for a uniform field), which
     /// raises vRd,c in compression and lowers it in tension. Edge and corner columns, openings by the column, column capitals and
     /// drop panels, and the punching reinforcement itself (6.4.5, 6.4.8, uout) are out of this check, and its note says so. A column
     /// that beams frame into along two plan directions on this slab is left out (a beam-and-slab floor, not a flat slab: the beams
@@ -1060,7 +1060,7 @@ public sealed class DesignRun
                     vEd += -sign[i] * (list[i].End == 0 ? sections[0] : sections[^1]).N;
                 }
                 if (vEd <= 0) continue;
-                // 6.4.4(1): σcp = (σcy + σcz)/2, the slab's mean in-plane stress (its trace is the same in any plan axes). The shell's
+                // 6.4.4(1): σcp = (σcy + σcz)/2, the slab's in-plane stress at the column's node, not the clause's full-bay mean (equal for a uniform field; its trace is the same in any plan axes). The shell's
                 // Nx, Ny are tension positive in kN/m, so compression reads negative and σcp comes out in MPa, compression positive.
                 var f = nodal[si][idx[j]];
                 var sigmaCp = -(f.Nx + f.Ny) / (2 * t * 1000);
