@@ -93,7 +93,8 @@ import { coreBounds, type Bounds } from './zoom';
 import { usePrefs } from '../app/prefs';
 import { ucsOf, useLocation } from '../app/location';
 import { planePoint, refPlanesGroup, refPlanesKey, refPlanesOf } from './refPlanes';
-import { GHOST_RENDER_ORDER, ghostLineMaterial } from './ghostLines';
+import { GHOST_RENDER_ORDER, ghostLineMaterial, litLineColour } from './ghostLines';
+import { faceArrow } from './faceArrow';
 import { REBAR_GROUP, useRebar3d } from './rebar3d';
 import { useVoids3d, VOIDS_GROUP } from './voids3d';
 import { boxPlanes, modelBounds, planesKey, toggleSectionBoxHidden, useSectionBox, type SectionBox } from './sectionBox';
@@ -388,7 +389,7 @@ function meshOf(item: RenderItem): THREE.Group {
         group.add(hit);
       }
     }
-    if (item.ghostLines) { lines.userData.ghost = true; lines.renderOrder = GHOST_RENDER_ORDER; }
+    if (item.ghostLines) { lines.userData.ghost = true; lines.userData.ghostReference = !!item.ghostReference; lines.renderOrder = GHOST_RENDER_ORDER; }
     group.add(lines);
     if (opening && item.lines.length >= 18) {
       const q = item.lines;
@@ -489,7 +490,8 @@ function highlight(group: THREE.Object3D, on: boolean, hex: string = selectionCo
     // Linework has no faces to glow: its lines take the selection's colour.
     if (typeof c.userData.linework === 'string') {
       const own = c.userData.ghost ? ghostLineMaterial : lineworkMaterial;
-      (c as THREE.LineSegments).material = on ? own(hex) : c.userData.linework ? own(c.userData.linework) : UNSEEN_LINE;
+      const colour = litLineColour(c.userData.linework, on, hex, !!c.userData.ghostReference);
+      (c as THREE.LineSegments).material = colour ? own(colour) : UNSEEN_LINE;
       return;
     }
     const m = (c as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
@@ -605,10 +607,9 @@ function faceMesh(face: FaceDto): THREE.Object3D {
   const group = new THREE.Group();
   group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: selectionColour(), transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })));
   group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: selectionColour() })));
-  if (face.arrow?.length) {
-    const seg = face.arrow.flatMap((s) => s.slice(0, 2).map((p) => new THREE.Vector3(p[0], p[1], p[2]).addScaledVector(n, 0.006)));
-    group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), new THREE.LineBasicMaterial({ color: 0x111111, depthTest: false })));
-  }
+  // The tool's arrow (Panel grain's edge, Rotate grain's grain): thick, a bright core on a dark halo, on top of everything (faceArrow.ts).
+  const arrow = face.arrow?.length ? faceArrow(face.arrow, n) : null;
+  if (arrow) group.add(arrow);
   return group;
 }
 

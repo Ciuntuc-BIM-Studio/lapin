@@ -755,6 +755,13 @@ export const SV: Record<string, string> = {
   "Part type": "Detaljtyp",
   "Grain": "Fiberriktning",
   "Longest side": "Längsta sidan",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "Längs vänster kant",
+  "Along its right edge": "Längs höger kant",
+  "Along its front edge": "Längs framkanten",
+  "Along its back edge": "Längs bakkanten",
+  "Along its bottom edge": "Längs underkanten",
+  "Along its top edge": "Längs överkanten",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "Åt vilket håll träets fibrer går på dess skivor: detaljlistan mäter deras längd längs fibrerna, och en trätextur läggs längs dem i 3D",
   "Its part's (along the longest side unless set)": "Detaljens (längs den längsta sidan om inget anges)",
   "Along the longest side": "Längs den längsta sidan",

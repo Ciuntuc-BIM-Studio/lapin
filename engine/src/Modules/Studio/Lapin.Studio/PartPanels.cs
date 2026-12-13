@@ -582,7 +582,7 @@ public static class PartPanels
                 lines.Add([new Vec3(edges[i], edges[i + 1], edges[i + 2]), new Vec3(edges[i + 3], edges[i + 4], edges[i + 5])]);
             if (FrontTriangle(p.Solid, front) is { } tri) lines.Add(tri);
         }
-        return g with { Parts = [.. g.Parts.Where(p => !IsDrivingPart(p))], Instance = null, Lines = [.. g.Lines ?? [], .. lines], LineColor = g.LineColor ?? Color, GhostLines = true };
+        return g with { Parts = [.. g.Parts.Where(p => !IsDrivingPart(p))], Instance = null, Lines = [.. g.Lines ?? [], .. lines], LineColor = g.LineColor ?? Color, GhostLines = true, GhostReference = true };
     }
 
     /// <summary>The orientation mark: a triangle on the face facing <paramref name="front"/>, pointing up, a third of the face's smaller size.</summary>

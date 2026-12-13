@@ -757,6 +757,13 @@ export const RU: Record<string, string> = {
   "Part type": "Тип детали",
   "Grain": "Волокна",
   "Longest side": "Длинная сторона",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "Вдоль левой кромки",
+  "Along its right edge": "Вдоль правой кромки",
+  "Along its front edge": "Вдоль передней кромки",
+  "Along its back edge": "Вдоль задней кромки",
+  "Along its bottom edge": "Вдоль нижней кромки",
+  "Along its top edge": "Вдоль верхней кромки",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "Как идут волокна древесины на его плитах: список деталей измеряет их длину вдоль волокон, а текстура дерева в 3D укладывается вдоль них",
   "Its part's (along the longest side unless set)": "Как у его детали (вдоль длинной стороны, если не задано)",
   "Along the longest side": "Вдоль длинной стороны",

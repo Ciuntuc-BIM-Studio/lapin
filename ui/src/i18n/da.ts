@@ -755,6 +755,13 @@ export const DA: Record<string, string> = {
   "Part type": "Deltype",
   "Grain": "Årretning",
   "Longest side": "Længste side",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "Langs venstre kant",
+  "Along its right edge": "Langs højre kant",
+  "Along its front edge": "Langs forkanten",
+  "Along its back edge": "Langs bagkanten",
+  "Along its bottom edge": "Langs underkanten",
+  "Along its top edge": "Langs overkanten",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "Hvilken vej træets årer løber på pladerne: styklisten måler deres længde langs dem, og en træstruktur lægges langs dem i 3D",
   "Its part's (along the longest side unless set)": "Delens (langs den længste side, hvis ikke angivet)",
   "Along the longest side": "Langs den længste side",

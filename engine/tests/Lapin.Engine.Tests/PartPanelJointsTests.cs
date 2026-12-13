@@ -155,6 +155,7 @@ public sealed class PartPanelJointsTests
         }
         // Along the longest side at first: 720 high.
         Assert.Equal(("720", "560", "18"), (Row()["Length (mm)"], Row()["Width (mm)"], Row()["Thickness (mm)"]));
+        Assert.Equal("Longest side", Row()["Grain"]);
         // The hover names the edge nearest the cursor: the bottom one.
         var hover = f.Session.Query("studio.panelGrainAt", O(("id", id), ("point", J(0.0, 0.3, 0.01)), ("normal", J(-1, 0, 0))))!;
         Assert.Equal(left, (string)hover["body"]!);
@@ -163,13 +164,17 @@ public sealed class PartPanelJointsTests
         // Along its bottom edge: 560 along the grain, 720 across; the 3D texture runs along y.
         f.Run("studio.updatePartBody", O(("partId", part), ("name", left), ("grainEdge", "bottom")));
         Assert.Equal(("560", "720"), (Row()["Length (mm)"], Row()["Width (mm)"]));
+        // The Grain column names the edge as the panel's form does, not the vector it leads to.
+        Assert.Equal("Along its bottom edge", Row()["Grain"]);
         Assert.Equal(1, Math.Abs(f.Session.Geometry(id)!.Parts.Single(p => p.Key == "part:" + left).Grain!.Value.Y), 9);
         // The carcass made deeper: the grain stays on that edge.
         f.Run("studio.setPartValues", O(("ids", J(id)), ("values", O(("D", 0.6)))));
         Assert.Equal(("600", "720"), (Row()["Length (mm)"], Row()["Width (mm)"]));
+        Assert.Equal("Along its bottom edge", Row()["Grain"]);
         // Cleared (one undo step each): the longest side again.
         f.Run("studio.updatePartBody", O(("partId", part), ("name", left), ("grainEdge", null)));
         Assert.Equal("720", Row()["Length (mm)"]);
+        Assert.Equal("Longest side", Row()["Grain"]);
         f.Session.Undo();
         Assert.Equal("600", Row()["Length (mm)"]);
         Assert.Throws<CommandException>(() => f.Run("studio.updatePartBody", O(("partId", part), ("name", left), ("grainEdge", "diagonal"))));

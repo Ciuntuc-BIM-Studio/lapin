@@ -52,6 +52,9 @@ public sealed class PartPanelsTests
         Assert.Empty(g.Parts);
         Assert.True(g.GhostLines);
         Assert.Equal(PartPanels.Color, g.LineColor);
+        // A reference: its ghost keeps its blue when the part is selected or under the cursor.
+        Assert.True(g.GhostReference);
+        Assert.True(f.Session.Snapshot().Render.Single(r => r.NodeId == id).GhostReference);
         Assert.Contains(g.Lines!, l => l.Count == 4 && l.All(p => Math.Abs(p.Y + 0.001) < 1e-9) && l[0].Z > 0.36);
         Assert.Equal(0, Volume(f, id) ?? 0, 9);
         Assert.Empty(new PartListSchedule().Grid(f.Session.Reader).Rows);

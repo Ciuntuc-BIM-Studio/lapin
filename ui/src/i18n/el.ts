@@ -753,6 +753,13 @@ export const EL: Record<string, string> = {
   "Part type": "Τύπος τεμαχίου",
   "Grain": "Νερά του ξύλου",
   "Longest side": "Μεγαλύτερη πλευρά",
+  // A furniture panel's grain led by an edge, as the part list names it (decision 3188).
+  "Along its left edge": "Κατά μήκος της αριστερής ακμής",
+  "Along its right edge": "Κατά μήκος της δεξιάς ακμής",
+  "Along its front edge": "Κατά μήκος της μπροστινής ακμής",
+  "Along its back edge": "Κατά μήκος της πίσω ακμής",
+  "Along its bottom edge": "Κατά μήκος της κάτω ακμής",
+  "Along its top edge": "Κατά μήκος της πάνω ακμής",
   "Which way the wood's grain runs on its boards: the part list measures their length along it, and a wood texture is laid along it in 3D": "Προς τα πού τρέχουν τα νερά του ξύλου στις πλάκες του: η λίστα τεμαχίων μετρά το μήκος τους κατά μήκος τους, και μια υφή ξύλου τοποθετείται κατά μήκος τους στο 3D",
   "Its part's (along the longest side unless set)": "Του τεμαχίου του (κατά μήκος της μεγαλύτερης πλευράς, αν δεν οριστεί)",
   "Along the longest side": "Κατά μήκος της μεγαλύτερης πλευράς",

@@ -819,6 +819,12 @@ public sealed record ElementGeometry(IReadOnlyList<GeometryPart> Parts, IReadOnl
     public bool GhostLines { get; init; }
 
     /// <summary>
+    /// Its ghost <see cref="Lines"/> are a reference (a part's driving body, decision 3180): drawn in their own colour whether the
+    /// element is selected, under the cursor or neither; a cutter's ghost takes the selection's colour as other lines do.
+    /// </summary>
+    public bool GhostReference { get; init; }
+
+    /// <summary>
     /// Its producer builds another body for a view whose vegetation style is the maquette (<see cref="GeometryOptions.Maquette"/>,
     /// decision 818): a planting's neutral faceted trees, which only such a view draws; everything else, the quantities, the IFC
     /// export and every coloured view, keep this one.

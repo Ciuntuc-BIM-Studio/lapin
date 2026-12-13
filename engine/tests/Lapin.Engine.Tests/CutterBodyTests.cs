@@ -74,6 +74,8 @@ public sealed class CutterBodyTests
         Assert.True(g.GhostLines);
         var render = f.Session.Snapshot().Render;
         Assert.True(render.Single(r => r.NodeId == holes).GhostLines);
+        // A cutter's ghost is no reference: lit, it takes the selection's colour as other lines do.
+        Assert.Null(render.Single(r => r.NodeId == holes).GhostReference);
         Assert.Null(render.Single(r => r.NodeId == carcass).GhostLines);
         Assert.Empty(f.Session.Quantities(holes));
         var cutters = f.Session.Query("studio.cutters", O(("id", holes)))!.AsObject();

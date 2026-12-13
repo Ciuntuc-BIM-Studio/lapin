@@ -227,7 +227,7 @@ To send the boards to a CNC program, export them as STEP by property: see [STEP 
 
 ## Panels from a driving body
 
-Furniture is quicker to build around a volume than board by board. A **driving body** is that volume: a reference the part is built round, never a body of the part itself. It has no material, volume, quantities, IFC or place in the part list; it is drawn as a blue outline, with a **triangle on its front face pointing up** so you always see which side is the front (the part's −Y) and which way is up. A new part's box is its driving body; to make any body one, or to make the box a solid again, change its **Operation** to **Driving body (reference)** or back to **New**.
+Furniture is quicker to build around a volume than board by board. A **driving body** is that volume: a reference the part is built round, never a body of the part itself. It has no material, volume, quantities, IFC or place in the part list; it is drawn as a blue outline (blue also while its part is selected), with a **triangle on its front face pointing up** so you always see which side is the front (the part's −Y) and which way is up. A new part's box is its driving body; to make any body one, or to make the box a solid again, change its **Operation** to **Driving body (reference)** or back to **New**.
 
 ![A new carcass part in the Parts editor: its driving box in blue, the triangle on its front](shots/studio-panels-driving.webp)
 
@@ -254,10 +254,10 @@ Change a panel with the pencil on its row in the browser:
 - **Mitre with**: the panels it meets in a mitre: both are cut on the plane halfway between them, at any angle and with different thicknesses. Ticking it sets the mitre on both panels at once (one undo step) and drops their butt joint.
 - **Edges set in**: left, right, front, back, bottom, top, each a length or `=formula` (a shelf `20 mm` back from the front).
 - **Active**: off, the panel is left out of the part, its lists and IFC; **Made when** takes a formula of the parameters (`HasShelf`), so one part can be a cabinet or a drawer box.
-- **Grain along**: the edge of the panel its grain runs along (its left, right, front, back, bottom or top edge). It stays on that edge when the part's sizes change, the wood texture follows it, and the part list measures the panel's length along it. Empty: the grain as set on any board (Rotate grain, the **Board** section).
+- **Grain along**: the edge of the panel its grain runs along (its left, right, front, back, bottom or top edge). It stays on that edge when the part's sizes change, the wood texture follows it, and the part list measures the panel's length along it. In the part list's **Grain** column the panel reads *Along its bottom edge* (or whichever edge you chose). Empty: the grain as set on any board (Rotate grain, the **Board** section).
 - **Material** and the name. The part type is set as on any board.
 
-**Panel grain** (with the panel tools) picks the grain's edge in 3D: move over a panel of a placed part, an arrow runs along the edge nearest the cursor; click to make the grain run along it. Each click is one undo step; **Esc** leaves the tool.
+**Panel grain** (with the panel tools) picks the grain's edge in 3D: move over a panel of a placed part, a thick amber arrow on a dark rim runs along the edge nearest the cursor, drawn over everything so it shows on any panel colour; click to make the grain run along it. Each click is one undo step; **Esc** leaves the tool.
 
 ![A panel's form: its thickness, shift, the panels it stops at and its edges set in](shots/studio-panels-form.webp)
 
