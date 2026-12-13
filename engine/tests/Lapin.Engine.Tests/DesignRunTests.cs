@@ -101,16 +101,44 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0.154, Val("d"), 4);
         Assert.Equal(3.535, Val("u1"), 3);
         Assert.Equal(1.15, Val("β"), 6);
+        // The slab's mean in-plane stress at the column (6.4.4(1)) is reported, compression positive: a flat slab on its columns
+        // develops a small membrane compression there, read from the shells' recovered membrane forces.
+        Assert.InRange(Val("σcp"), 0.05, 0.3);
         Assert.InRange(Val("ρl"), 0.12, 2);
         Assert.InRange(Val("VEd"), 20, 400);
         Assert.Contains("β = 1.15, the simplified interior column", (string?)punching["note"]);
+        Assert.Contains("σcp = ", (string?)punching["note"]);
         Assert.Contains("Not checked: edge and corner columns", (string?)punching["note"]);
+        Assert.Contains("column capitals and drop panels", (string?)punching["note"]);
         // The four corner columns of the slab are not checked: the surface's note names them and says what is left out.
         Assert.Contains(slab["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 edge or corner columns"));
         // The one-way shear's note no longer says that punching is not done.
         var shear = lines.Single(c => (string?)c["key"] == "concrete.slabShear");
         Assert.Contains("punching", (string?)shear["note"]);
         Assert.DoesNotContain("not checked", (string?)shear["note"]);
+    }
+
+    [Fact]
+    public void A_columns_capital_and_drop_panel_are_left_out_of_its_punching_check()
+    {
+        // The check reads the column's shaft section and the slab's thickness only (6.4.2(8)-(10) for heads and drops is a separate
+        // matter), so a column whose type carries a capital and a drop panel still gets the shaft's u1 and d, and its note says so.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.4, ["depth"] = 0.4 }, ["material"] = AnalysisRunTests.Concrete,
+            ["capital"] = new JsonObject { ["shape"] = "stepped", ["length"] = 0.8, ["width"] = 0.8, ["height"] = 0.2 },
+            ["dropPanel"] = new JsonObject { ["length"] = 1.0, ["width"] = 1.0, ["thickness"] = 0.1 },
+        })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2, ["typeId"] = type });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        var (check, _) = PunchingOf(f, t.Slab);
+        // u1 = 2(0.4 + 0.4) + 2π·2·0.154 = 3.535 m and d = 200 − 30 − 16 mm: the shaft's, not the capital's top or the drop's depth.
+        Assert.Equal(0.154, Val(check, "d"), 4);
+        Assert.Equal(3.535, Val(check, "u1"), 3);
+        Assert.Contains("column capitals and drop panels", (string?)check["note"]);
     }
 
     /// <summary>
@@ -151,9 +179,10 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         f.Run("rebar.addSet", new JsonObject { ["host"] = slab, ["layer"] = "T2", ["angle"] = 90, ["diameter"] = 0.016, ["step"] = 0.15 });
         var (check, _) = PunchingOf(f, slab);
         // π·0.016²/4 = 2.0106·10⁻⁴ m² a bar, over 150 mm: 1.34041·10⁻³ m²/m each way, so ρl = 1.34041·10⁻³/0.154 = 0.8704 %;
-        // k = 2 (1 + √(200/154) = 2.14, over the limit) and vRd,c = 0.12·2·(100·0.008704·25)^(1/3) = 0.670 MPa = 670 kN/m², over vmin 495.
+        // k = 2 (1 + √(200/154) = 2.14, over the limit) and vRd,c = 0.12·2·(100·0.008704·25)^(1/3) = 0.670 MPa = 670 kN/m², over vmin 495,
+        // plus 0.1·σcp of the slab's membrane compression at the column (6.4.4(1)): 682 kN/m².
         Assert.Equal(0.8704, Val(check, "ρl"), 4);
-        Assert.Equal(670, Val(check, "vRd,c"), 0);
+        Assert.Equal(682, Val(check, "vRd,c"), 0);
         Assert.Contains("the top bars laid on the slab here", (string?)check["note"]);
         // The design's own ratio stays beside it, unchanged: the sets move ρl only.
         Assert.Equal(Val(plain, "ρl"), Val(check, "ρl (required steel)"), 4);

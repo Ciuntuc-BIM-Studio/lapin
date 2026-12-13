@@ -212,6 +212,21 @@ public class DesignCheckTests
     }
 
     [Fact]
+    public void Clause_6_4_punching_takes_sigma_cp_into_the_resistance()
+    {
+        // 6.4.4(1): vRd,c = CRd,c k (100 ρl fck)^(1/3) + k1 σcp with k1 = 0.1 and σcp in MPa, compression positive, so on the JRC slab
+        // (vRd,c = 0.659 MPa without it) 1 MPa of compression adds 0.1 MPa = 100 kN/m² and 1 MPa of tension takes the same off.
+        var asPerMetre = 0.0083 * 0.164;
+        var plain = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25);
+        var compressed = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25, 1.0);
+        var tensioned = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25, -1.0);
+        Assert.Equal(100, compressed.VRdc - plain.VRdc, 6);
+        Assert.Equal(-100, tensioned.VRdc - plain.VRdc, 6);
+        // A net tension beyond the base resistance never reads a negative resistance (which would hide the need for reinforcement).
+        Assert.Equal(0, ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25, -100).VRdc, 9);
+    }
+
+    [Fact]
     public void Clause_7_4_2_span_to_depth_ratio()
     {
         // ρ = 0.0061616 > ρ0 = √25·10⁻³ = 0.005: eq. 7.16b with ρ′ = 0, K = 1: 11 + 1.5·5·0.005/0.0061616 = 17.086.
