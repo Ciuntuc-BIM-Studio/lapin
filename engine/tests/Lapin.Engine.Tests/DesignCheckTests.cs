@@ -180,6 +180,135 @@ public class DesignCheckTests
     }
 
     [Fact]
+    public void Clause_6_2_2_the_axial_term_of_VRd_c_raises_a_compressed_beam_and_column()
+    {
+        // 6.2.2(1): VRd,c = [CRd,c k (100 ρl fck)^(1/3) + k1 σcp] bw d ≥ (vmin + k1 σcp) bw d, k1 = 0.15 recommended, σcp = NEd/Ac
+        // in MPa, compression positive, under 0.2 fcd. The 300 × 500 beam of the test above (d = 454 mm, Asl = 8.392 cm²,
+        // VRd,c = 67.658 kN): NEd = 200 kN is σcp = 200/(0.3·0.5) = 1333.3 kN/m² = 1.3333 MPa, under 0.2 fcd = 3333.3, so VRd,c
+        // rises by k1 σcp bw d = 0.15·1.3333·0.3·0.454·1000 = 27.24 kN to 94.90.
+        var d = 0.5 - C25.Edge;
+        var (plain, _, _) = ConcreteDesign.VRdc(0.3, d, 8.3921e-4, C25);
+        var (pressed, _, _) = ConcreteDesign.VRdc(0.3, d, 8.3921e-4, C25, 200 / 0.15 / 1000);
+        Assert.Equal(67.658, plain, 2);
+        Assert.Equal(94.898, pressed, 2);
+        // The clause's own bound: σcp above 0.2 fcd = 3.3333 MPa reads as 3.3333, so the term is at most 68.1 kN.
+        var atCap = 0.2 * C25.Fcd / 1000;
+        var (capped, _, _) = ConcreteDesign.VRdc(0.3, d, 8.3921e-4, C25, atCap);
+        Assert.Equal(capped, ConcreteDesign.VRdc(0.3, d, 8.3921e-4, C25, 50).VRdc, 6);
+        Assert.Equal(135.757, capped, 2);
+        // A section in net tension loses what compression gains: σcp = −1 MPa takes 20.43 kN away.
+        Assert.Equal(47.228, ConcreteDesign.VRdc(0.3, d, 8.3921e-4, C25, -1).VRdc, 2);
+        // Through the checks: a compressed beam's shear check reads σcp at its own section, ...
+        var q = 8 * 150 / 36.0;
+        var beam = new ConcreteMember(0.3, 0.5, 6, false, C25, 6, 6);
+        var (loose, _) = ConcreteMembers.Check(beam, [Set(6, _ => 0, x => q * x * (6 - x) / 2, x => q * (3 - x))]);
+        var (held, _) = ConcreteMembers.Check(beam, [Set(6, _ => -200, x => q * x * (6 - x) / 2, x => q * (3 - x))]);
+        Assert.Equal(0, V(Get(loose, "concrete.shear"), "σcp"), 9);
+        Assert.Equal(1.3333, V(Get(held, "concrete.shear"), "σcp"), 4);
+        Assert.Equal(27.24, V(Get(held, "concrete.shear"), "VRd,c") - V(Get(loose, "concrete.shear"), "VRd,c"), 2);
+        // ... and a column's, where 500 kN on 300 × 300 is 5.556 MPa and the clause's cap reads 3.3333.
+        var column = new ConcreteMember(0.3, 0.3, 3, true, C25, 3, 3);
+        var (cs, _) = ConcreteMembers.Check(column, [Set(3, _ => -500, _ => 0, x => 20 * (1 - x / 3))]);
+        var sh = Get(cs, "concrete.shear");
+        Assert.Equal(3.3333, V(sh, "σcp"), 4);
+        Assert.Contains("σcp = NEd/Ac (6.2.2(1))", sh.Note);
+        Assert.DoesNotContain("not taken", sh.Note);
+    }
+
+    [Fact]
+    public void Clause_6_2_2_the_stirrups_are_the_largest_a_beams_sections_need()
+    {
+        // σcp falls along a member, so the section with the largest shear is not the one needing the most links: with 2000 kN of
+        // compression at one end falling to none at the other over 6 m, a 300 × 500 C25 beam carrying 112 kN of shear everywhere
+        // has VRd,c = 119.25 kN at the compressed end (σcp at the clause's 0.2 fcd), where the minimum links (2.4 cm²/m) do, and
+        // 51.15 kN at the free end, where 6.2.3's design gives Asw/s = VEd/(0.9 d fywd cot θ) = 112/(0.9·0.454·434.78·2.5) =
+        // 2.52 cm²/m at cot θ = 2.5. The check reads the largest of them, not the largest section's.
+        var beam = new ConcreteMember(0.3, 0.5, 6, false, C25, 6, 6);
+        var (cs, _) = ConcreteMembers.Check(beam, [Set(6, x => -2000 * (1 - x / 6), _ => 60, _ => 112)]);
+        var sh = Get(cs, "concrete.shear");
+        Assert.Equal(2.4, V(sh, "Asw/s,min"), 1);
+        Assert.Equal(2.52, V(sh, "Asw/s"), 2);
+        Assert.Contains("less compression", sh.Note);
+        // Held in compression all along, every section needs the minimum and the note says nothing of another section.
+        var (held, _) = ConcreteMembers.Check(beam, [Set(6, _ => -2000, _ => 60, _ => 112)]);
+        var hs = Get(held, "concrete.shear");
+        Assert.Equal(V(hs, "Asw/s,min"), V(hs, "Asw/s"), 6);
+        Assert.DoesNotContain("less compression", hs.Note);
+    }
+
+    [Fact]
+    public void Clause_6_2_4_a_junction_stress_at_the_struts_capacity_still_gets_its_bars()
+    {
+        // Eq. 6.22 at cot θf = 1 gives the strut ν1 fcd/2 = 0.54·16.667/2 = 4.5 MPa; a junction stress exactly there is carried at
+        // that angle, so the bars of eq. 6.21 are designed: Asf/sf = vEd hf/(cot θf fywd) = 4500·0.2/(0.795·434.78) = 2.60 cm²/m at
+        // d = 0.454 and fywd 434.78 MPa (the angle taken, 1.037, is the one eq. 6.22 solves at that stress). Only a stress past the
+        // capacity, within the check's own rounding, loses them.
+        var d = 0.5 - C25.Edge;
+        var v = 4500 * (1.0 * 0.9 * d * 0.2) / 0.35;
+        var at = ConcreteDesign.WebFlange(0.3, 1.0, 0.35, 0.2, d, v, C25);
+        Assert.Equal(4500, at.VEd, 6);
+        Assert.Equal(1, at.Utilisation, 6);
+        Assert.True(at.AsfS > 0);
+        Assert.InRange(at.CotThetaF, 1.0, 1.05);
+        // A per cent more shear is past what the strut carries at any angle: no bars, and the check fails.
+        var over = ConcreteDesign.WebFlange(0.3, 1.0, 0.35, 0.2, d, 1.01 * v, C25);
+        Assert.True(over.Utilisation > 1);
+        Assert.Equal(0, over.AsfS, 9);
+    }
+
+    [Fact]
+    public void Clause_6_2_4_both_overhangs_keep_their_own_transverse_bars()
+    {
+        // The two junctions carry their own share, so the worse stress and the more bars can come from different sides: a
+        // 300 × 500 C25 beam with b_eff 1.2 m carrying 200 kN has, on an overhang of 0.3 m and a 0.12 m slab, vEd = 200·0.3/
+        // (1.2·0.9·0.454·0.12) = 1019.5 kN/m² (utilisation 1019.5/4500 = 0.227) and 1.41 cm²/m of bars; on 0.6 m and 0.30 m,
+        // vEd = 200·0.6/(1.2·0.9·0.454·0.30) = 815.6 kN/m² (0.181) and 2.81 cm²/m. The check shows the worse stress and the more
+        // bars, and its note names the side the bars come from.
+        var beam = new ConcreteMember(0.3, 0.5, 6, false, C25, 6, 6)
+        {
+            Beff = 1.2, Flange1 = 0.3, FlangeH1 = 0.12, Flange2 = 0.6, FlangeH2 = 0.30,
+        };
+        var (cs, _) = ConcreteMembers.Check(beam, [Set(6, _ => 0, _ => 40, _ => 200)]);
+        var ws = Get(cs, "concrete.flangeShear");
+        Assert.Equal(0.3, V(ws, "b_i"), 9);
+        Assert.Equal(0.12, V(ws, "h_f"), 9);
+        Assert.Equal(1019.5, V(ws, "vEd"), 0);
+        Assert.Equal(0.2266, ws.Utilisation, 4);
+        Assert.Equal(2.81, V(ws, "Asf/sf"), 2);
+        Assert.Contains("The other overhang", ws.Note);
+    }
+
+    [Fact]
+    public void Clause_6_2_4_each_overhang_is_checked_with_its_own_slabs_depth()
+    {
+        // A beam may carry a thick slab on one side and a thin one on the other: b_eff = 0.3 + 0.3 + 0.3 = 0.9 m over a 300 × 500
+        // C25 beam, with 0.30 m on the first side and 0.12 m on the second. The junction's stress is V b_i/(b_eff z h_f), so the
+        // thin side carries 0.30/0.12 = 2.5 times what the thick one does for the same shear: vEd = 100·0.3/(0.9·0.9·0.454·0.12) =
+        // 680.6 kN/m² over k fctd 478.8, so transverse bars are needed, where the thick side (272.2) needs none.
+        var beam = new ConcreteMember(0.3, 0.5, 6, false, C25, 6, 6)
+        {
+            Beff = 0.9, Flange1 = 0.3, Flange2 = 0.3, FlangeH1 = 0.30, FlangeH2 = 0.12,
+        };
+        var (cs, _) = ConcreteMembers.Check(beam, [Set(6, _ => 0, _ => 40, _ => 100)]);
+        var ws = Get(cs, "concrete.flangeShear");
+        Assert.Equal(0.12, V(ws, "h_f"), 9);
+        Assert.Equal(0.3, V(ws, "b_i"), 9);
+        Assert.Equal(679.8, V(ws, "vEd"), 1);
+        Assert.True(V(ws, "Asf/sf") > 0);
+        Assert.Contains("its own slab's depth", ws.Note);
+        // Both sides thick: the same reading as before, and no word of two depths.
+        var even = new ConcreteMember(0.3, 0.5, 6, false, C25, 6, 6)
+        {
+            Beff = 0.9, Flange1 = 0.3, Flange2 = 0.3, FlangeH1 = 0.30, FlangeH2 = 0.30,
+        };
+        var (ec, _) = ConcreteMembers.Check(even, [Set(6, _ => 0, _ => 40, _ => 100)]);
+        var es = Get(ec, "concrete.flangeShear");
+        Assert.Equal(0.30, V(es, "h_f"), 9);
+        Assert.Equal(271.9, V(es, "vEd"), 1);
+        Assert.DoesNotContain("own slab's depth", es.Note);
+    }
+
+    [Fact]
     public void Clause_6_4_punching_of_the_JRCs_flat_slab_at_its_column_B2()
     {
         // JRC "Eurocode 2: Design of concrete buildings - Worked examples" (Walraven, Gmainer) 3.2.2.3, printed pages 70-74: column B2

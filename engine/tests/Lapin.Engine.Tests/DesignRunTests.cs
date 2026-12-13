@@ -19,6 +19,33 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     static JsonObject Q(Fixture f, string q, JsonObject? a = null) => f.Session.Query($"analysis.{q}", a ?? [])!.AsObject();
 
     [Fact]
+    public void A_beams_slab_gives_its_web_flange_shear_check_with_the_slabs_own_thickness()
+    {
+        // The frame's beams carry the first floor's 200 mm slab as their compression flange; 6.2.4 then checks the junction of web
+        // and flange with hf the slab's own thickness, one overhang at a time, and a column (no flange above it) gets none.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        JsonObject Member(string id) => Q(f, "check", new JsonObject { ["id"] = id })["members"]!.AsArray()[0]!.AsObject();
+        JsonObject? Flange(string id) => Member(id)["checks"]!.AsArray().Select(c => c!.AsObject()).SingleOrDefault(c => (string?)c["key"] == "concrete.flangeShear");
+        var join = Flange(t.Beams[0])!;
+        Assert.NotNull(join);
+        double V(string name) => (double)join["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+        Assert.Equal(0.2, V("h_f"), 9);
+        Assert.Equal(1.19698 * 1000, V("fctd"), 1);
+        Assert.Equal(0.4 * 1.19698 * 1000, V("k fctd"), 1);
+        Assert.Equal(2.0, V("cot θf"), 9);
+        Assert.InRange(V("vEd"), 1, 4500);
+        Assert.InRange((double)join["utilisation"]!, 0.001, 1.0);
+        // Past k fctd the check works out the transverse bars; under it none are needed. Either way it reads a stress off the slab.
+        Assert.Equal(V("vEd") > V("k fctd"), V("Asf/sf") > 0);
+        // The slab reaches only 150 mm past the beam's axis on its outer side, so the flange's sides are 1.0 m and 0.15 m: b_eff
+        // 0.3 + 1.0 + 0.15 = 1.45 m, and the larger overhang (1.0 m) is the one the junction is checked against.
+        Assert.Equal(1.0, V("b_i"), 6);
+        Assert.Null(Flange(t.Columns[0]));
+    }
+
+    [Fact]
     public void The_concrete_frame_is_checked_bar_by_bar_and_its_slab_gets_its_reinforcement()
     {
         var t = AnalysisRunTests.Frame6x4();

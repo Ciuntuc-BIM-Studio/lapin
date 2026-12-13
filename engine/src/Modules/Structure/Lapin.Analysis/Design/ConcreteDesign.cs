@@ -19,6 +19,8 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
     public double FykMpa => Fyk / 1e6;
     /// <summary>fctm (MPa), EN 1992-1-1 Table 3.1: 0.30 fck^(2/3) up to C50/60.</summary>
     public double Fctm => FckMpa <= 50 ? 0.30 * Math.Pow(FckMpa, 2.0 / 3) : 2.12 * Math.Log(1 + (FckMpa + 8) / 10);
+    /// <summary>fctd (MPa), 3.1.6(2)P: αct fctk,0.05/γc, with fctk,0.05 = 0.7 fctm (Table 3.1).</summary>
+    public double Fctd => Ndp.AlphaCt * 0.7 * Fctm / GammaC;
     /// <summary>The distance from a face to the bars' axis (m): cover + stirrup + half a bar.</summary>
     public double Edge => Cover + Stirrup + Bar / 2;
     /// <summary>εyd = fyd/Es, Es = 200 GPa (3.2.7(4)).</summary>
@@ -69,11 +71,11 @@ public static class ConcreteDesign
     /// the beam's axis to the next web (or the slab's edge) and l0 the length between points of zero moment (Figure 5.2). A side
     /// at 0 makes it an L-beam; both at 0 give the web back.
     /// </summary>
-    public static double EffectiveFlange(double b1, double b2, double bw, double l0)
-    {
-        double Side(double b) => b <= 0 || l0 <= 0 ? 0 : Math.Min(b, Math.Min(0.2 * b + 0.1 * l0, 0.2 * l0));
-        return bw + Side(b1) + Side(b2);
-    }
+    public static double EffectiveFlange(double b1, double b2, double bw, double l0) =>
+        bw + FlangeSide(b1, l0) + FlangeSide(b2, l0);
+
+    /// <summary>One side's b_eff,i of 5.3.2.1, eq. 5.7a/5.7b: 0.2 b_i + 0.1 l0, at most 0.2 l0 and b_i (0 for a side of none).</summary>
+    public static double FlangeSide(double b, double l0) => b <= 0 || l0 <= 0 ? 0 : Math.Min(b, Math.Min(0.2 * b + 0.1 * l0, 0.2 * l0));
 
     /// <summary>Bending reinforcement of a rectangle b × (d) for M ≥ 0 (kN·m): As in tension, As2 in compression (m²), K, z (m).</summary>
     public static (double As, double As2, double K, double Z) Bending(double m, double b, double d, double d2, ConcreteValues c)
@@ -96,16 +98,22 @@ public static class ConcreteDesign
     /// <summary>EN 1992-1-1 9.2.1.1(1), eq. 9.1N: As,min = 0.26 fctm/fyk bt d ≥ 0.0013 bt d (the profile's <see cref="ConcreteNdp.AsMinRatio"/> and <see cref="ConcreteNdp.AsMinFloor"/>).</summary>
     public static double MinAs(double b, double d, ConcreteValues c) => Math.Max(c.Ndp.AsMinRatio * c.Fctm / c.FykMpa, c.Ndp.AsMinFloor) * b * d;
 
-    /// <summary>VRd,c (kN), 6.2.2(1) eq. 6.2a/b, without axial force: [CRd,c k (100 ρl fck)^(1/3)] bw d ≥ vmin bw d.</summary>
-    public static (double VRdc, double K, double Vmin) VRdc(double bw, double d, double asl, ConcreteValues c)
+    /// <summary>
+    /// VRd,c (kN), 6.2.2(1) eq. 6.2a/b: [CRd,c k (100 ρl fck)^(1/3) + k1 σcp] bw d ≥ (vmin + k1 σcp) bw d, with k1 the profile's
+    /// 0.15 and σcp (MPa, compression positive, at most 0.2 fcd) the section's axial stress. σcp is nought for a section with no
+    /// axial force, and a member in net tension loses resistance with it; the result never drops below zero.
+    /// </summary>
+    public static (double VRdc, double K, double Vmin) VRdc(double bw, double d, double asl, ConcreteValues c, double sigmaCp = 0)
     {
         var k = Math.Min(2, 1 + Math.Sqrt(0.2 / d));
         var rho = Math.Min(0.02, asl / (bw * d));
         var fck = c.FckMpa;
         var crdc = c.Ndp.Crdc / c.GammaC;
         var vmin = c.Ndp.Vmin * Math.Pow(k, 1.5) * Math.Sqrt(fck);
-        var v = Math.Max(crdc * k * Math.Pow(100 * rho * fck, 1.0 / 3), vmin);
-        return (v * bw * d * 1000, k, vmin);
+        // fcd is kN/m² and σcp MPa, as 6.2.2(1)'s k1 σcp is: 0.2 fcd in MPa is the clause's cap on σcp.
+        var sc = Math.Min(sigmaCp, 0.2 * c.Fcd / 1000);
+        var v = Math.Max(crdc * k * Math.Pow(100 * rho * fck, 1.0 / 3), vmin) + c.Ndp.SigmaCpK1 * sc;
+        return (Math.Max(0, v) * bw * d * 1000, k, vmin);
     }
 
     /// <summary>
@@ -134,8 +142,52 @@ public static class ConcreteDesign
     /// <summary>ν1 = 0.6 (1 − fck/250), the strength reduction of concrete cracked in shear (6.2.3(3), eq. 6.6N; the profile's 0.6 and 250).</summary>
     public static double Nu1(ConcreteValues c) => c.Ndp.Nu1Factor * (1 - c.FckMpa / c.Ndp.Nu1Fck);
 
+    /// <summary>
+    /// A T-beam's web–flange junction (<see cref="WebFlange(double, double, double, double, double, double, ConcreteValues)"/>):
+    /// the shear stress at the junction vEd, fctd, the k fctd under which no transverse reinforcement is needed, and the angle and
+    /// area the clauses take past it, all in kN/m² and m²/m.
+    /// </summary>
+    /// <param name="VEd">The longitudinal shear stress at the junction (kN/m²), 6.2.4(3).</param>
+    /// <param name="Fctd">fctd (kN/m²), 3.1.6(2)P.</param>
+    /// <param name="Limit">k fctd (kN/m²), the stress 6.2.4(6) needs no transverse reinforcement above flexure's below.</param>
+    /// <param name="CotThetaF">The strap angle taken (cot θf), 6.2.4(4).</param>
+    /// <param name="VRdMax">The strut's capacity at that angle (kN/m²), 6.2.4(4) eq. 6.22.</param>
+    /// <param name="AsfS">The transverse reinforcement per metre (m²/m), eq. 6.21; nought where the junction needs none.</param>
+    /// <param name="Utilisation">vEd over the strut's capacity at cot θf = 1: over 1 the flange cannot carry the shear at all.</param>
+    public sealed record FlangeShearReading(double VEd, double Fctd, double Limit, double CotThetaF, double VRdMax, double AsfS, double Utilisation);
+
     /// <summary>VRd,max (kN), 6.2.3(3) eq. 6.9 with αcw = 1 and z = 0.9 d: bw z ν1 fcd / (cot θ + tan θ).</summary>
     public static double VRdMax(double bw, double d, double cotTheta, ConcreteValues c) => bw * 0.9 * d * Nu1(c) * c.Fcd / (cotTheta + 1 / cotTheta);
+
+    /// <summary>
+    /// The web–flange shear of a T-beam (6.2.4): the longitudinal shear stress vEd at the junction between one side of the flange
+    /// and the web, the transverse reinforcement 6.2.4(4) asks where 6.2.4(6) does not excuse it, and the strut's capacity. The
+    /// flange force grows with the bending moment as M/z, its share of one overhang b_i/beff, so over the length — dM/dx being
+    /// the shear force V — it grows by V b_i/(beff z) a metre, against a junction hf deep (6.2.4(3), eq. 6.20):
+    /// vEd = V b_i/(beff z hf), the reading the JRC's worked example takes. Up to k fctd no transverse reinforcement above
+    /// flexure's is needed (6.2.4(6)); past it Asf/sf = vEd hf/(cot θf fywd) (eq. 6.21) at the largest cot θf in [1, the profile's
+    /// compression-flange limit] whose strut carries vEd (eq. 6.22, ν1 fcd sin θf cos θf), which is the least steel. z is 0.9 d,
+    /// the arm the shear design takes. An utilisation over 1 says no angle's strut carries vEd: the flange is too thin or the web
+    /// too narrow, and no transverse steel helps (the reading then keeps cot θf = 1 and asks for no bars). Engine units: m, kN,
+    /// kN/m²; v is the shear force the flange force grows with.
+    /// </summary>
+    public static FlangeShearReading WebFlange(double bw, double beff, double side, double hf, double d, double v, ConcreteValues c)
+    {
+        var stress = Math.Abs(v) * side / (beff * 0.9 * d * hf);
+        var fctd = c.Fctd * 1000;
+        var nu = Nu1(c) * c.Fcd;
+        // The strut's share of its own capacity at cot θf: ν1 fcd sin θf cos θf = ν1 fcd cot θf/(1 + cot² θf), highest at 1.
+        static double Cap(double nu, double cot) => nu * cot / (1 + cot * cot);
+        var cotMax = c.Ndp.CotThetaFCompression;
+        var strut = Cap(nu, 1);
+        var carries = stress <= strut * (1 + 1e-9);
+        var cot = !carries ? 1
+            : stress <= Cap(nu, cotMax) ? cotMax
+            : Math.Min(cotMax, (nu + Math.Sqrt(Math.Max(0, nu * nu - 4 * stress * stress))) / (2 * stress));
+        var limit = c.Ndp.FlangeShearK * fctd;
+        var bars = carries && stress > limit ? stress * hf / (cot * c.Fyd) : 0;
+        return new FlangeShearReading(stress, fctd, limit, cot, Cap(nu, cot), bars, stress / strut);
+    }
 
     /// <summary>The limiting span/effective depth (7.4.2, eq. 7.16a/b) for ρ, ρ′ (ratios) and the structural system's K (Table 7.4N).</summary>
     public static double SpanDepth(double rho, double rho2, double fckMpa, double k)
