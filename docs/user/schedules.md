@@ -58,6 +58,8 @@ A door's or a window's parameters go into the joinery schedule by themselves:
 
 **Unused types.** A type no door or window in the model uses is left out of the schedule. **Unused types** in the schedule's toolbar shows them again, with how many there are.
 
+**Long text wraps.** A name, an opening or a note wider than its column, such as *Door 900×2100 (mirrored)*, goes on to the next line inside its cell: the row grows to hold it, the text stays at the top of the cell, and every cell of that row is as tall as the row. It is the same on screen, on a sheet, in the PDF and in the DXF, and in every schedule and table, not only joinery. **Wrap text** in the schedule's toolbar is on by default; switch it off and a long text is printed on one line, smaller, as before.
+
 ## Rows and columns of your own
 
 Every schedule can be filled by hand, as a spreadsheet would be:

@@ -22,7 +22,7 @@ import { Check, X } from 'lucide-react';
 import { useUi } from '../app/store';
 import { useCamera, type Vec3 } from './camera';
 import { claimValue } from '../app/valueOwner';
-import { add, alongLine, boxEdges3, cancelAxisDrag, commitAxisDrag, distanceTo, endAxisDrag, snapDistance, useAxisDrag } from './axisDrag';
+import { add, alongLine, alternateOn, boxEdges3, cancelAxisDrag, commitAxisDrag, distanceTo, endAxisDrag, snapDistance, useAxisDrag } from './axisDrag';
 import { snapAt } from './scene3d';
 import { activeStorey } from '../engine/session';
 import { num } from '../engine/model';
@@ -30,7 +30,7 @@ import { formatLength, parseLength } from './liveInput';
 import { PrecisionPill } from './PrecisionPill';
 
 type Pt = { x: number; y: number };
-const ADD = '#2f9e6a', CUT = '#d33f2f', PLANE = '#d99a1e';
+const ADD = '#2f9e6a', CUT = '#d33f2f', PLANE = '#d99a1e', NEW = '#3a6fd8';
 
 /** What the model's points give a drag: those a distance is taken from. */
 const POINT_SNAPS = new Set(['Endpoint', 'Midpoint', 'Intersection']);
@@ -38,6 +38,7 @@ const POINT_SNAPS = new Set(['Endpoint', 'Midpoint', 'Intersection']);
 export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null>; scene?: React.RefObject<THREE.Scene | null> }) {
   useCamera();
   const { spec, axis, distance, text, option, snap } = useAxisDrag();
+  const alt = useAxisDrag(alternateOn);
   const input = useRef<HTMLInputElement>(null);
   const grab = useRef(false);
   const swallowUp = useRef(false);
@@ -88,7 +89,10 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
       if (t != null) useAxisDrag.setState({ distance: snapDistance(t, e.shiftKey, st.spec.min), snap: null });
     };
     const single = spec.axes.length === 1;
+    // Ctrl/⌘ held: the spec's alternate while it is down (Push/Pull's new solid, decision 3220).
+    const hold = (on: boolean) => { if (useAxisDrag.getState().held !== on) useAxisDrag.setState({ held: on }); };
     const onMove = (e: PointerEvent) => {
+      hold(e.ctrlKey || e.metaKey);
       if (single ? e.buttons !== 0 : !grab.current) return;
       follow(e);
       // The view's own hover (the face under the cursor) waits: the face picked stays lit.
@@ -102,7 +106,7 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
       if (single) {
         e.stopPropagation(); e.preventDefault();
         swallowUp.current = true;
-        void commitAxisDrag(typed());
+        void commitAxisDrag(typed(), e.ctrlKey || e.metaKey);
         return;
       }
       if (handle) {
@@ -116,22 +120,29 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
       if (!grab.current) return;
       grab.current = false;
       e.stopPropagation();
-      void commitAxisDrag(typed());
+      void commitAxisDrag(typed(), e.ctrlKey || e.metaKey);
     };
     // Keys typed while the value is not focused (after a click on the chip): a value's characters go to it, Enter applies, Esc drops.
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Control' || e.key === 'Meta') hold(true);
       const el = e.target as HTMLElement | null;
       if (el === input.current || keyIsForField(e, '.axis-drag-chip')) return;
-      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); void commitAxisDrag(typed()); }
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); void commitAxisDrag(typed(), e.ctrlKey || e.metaKey); }
       else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelAxisDrag(); }
       // A value's characters go to the value this overlay owns, through keys.ts (decision 378).
     };
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
+    const onKeyUp = (e: KeyboardEvent) => { if (e.key === 'Control' || e.key === 'Meta') hold(false); };
+    const onBlur = () => hold(false);
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+      window.removeEventListener('blur', onBlur);
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
@@ -158,7 +169,7 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
   const ghost: React.ReactNode[] = [];
   const pv = spec.preview;
   if (pv.kind === 'prism' && Math.abs(d) > 1e-6) {
-    const color = d > 0 ? ADD : CUT;
+    const color = alt || spec.newSolid ? NEW : d > 0 ? ADD : CUT;
     const top = pv.outline.map((p) => add(p, by));
     pv.outline.forEach((p, i) => {
       const q = pv.outline[(i + 1) % pv.outline.length];
@@ -260,7 +271,7 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
       )}
       <div className="axis-drag-chip mode-chip">
         <span>{spec.title}</span>
-        {spec.hint && <span className="mode-hint">{spec.hint}</span>}
+        {spec.hint && <span className="mode-hint">{alt && spec.alternate ? spec.alternate.hint : spec.hint}</span>}
         <span className="mode-hint">{spec.axes.length === 1 ? 'Move the mouse or type a distance · click or Enter applies · Esc cancels' : 'Drag an arrow or type a distance · Tab: next axis · Enter applies · Esc cancels'}</span>
         {spec.options && (
           <span className="axis-drag-options" title={spec.options.label}>
@@ -268,6 +279,10 @@ export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<
               <button key={v.value} type="button" className="mode-toggle" aria-pressed={option === v.value} onClick={() => { useAxisDrag.setState({ option: v.value }); input.current?.focus(); }}>{v.label}</button>
             ))}
           </span>
+        )}
+        {spec.alternate && (
+          <button type="button" className="mode-toggle" data-axis-drag="alternate" aria-pressed={alt} title="Hold Ctrl (⌘ on a Mac) to switch while you click"
+            onClick={() => { useAxisDrag.setState((s) => ({ alternate: !s.alternate })); input.current?.focus(); }}>{spec.alternate.label}</button>
         )}
         <button type="button" onClick={commitTyped} title="Apply (Enter)"><Check size={12} />Apply</button>
         <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={cancelAxisDrag}><X size={12} /></button>

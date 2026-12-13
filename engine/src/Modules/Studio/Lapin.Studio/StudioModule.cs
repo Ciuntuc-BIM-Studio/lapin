@@ -193,6 +193,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Service<IIfcExportFilter>(subdIfc);
         RegisterEdits(r);
         RegisterOnFace(r);
+        RegisterSubPick(r);
         RegisterFollowMe(r);
         RegisterPaths3D(r);
         // 3D to BIM (decision 1193): free solids classed by their shape and made native where they fit.

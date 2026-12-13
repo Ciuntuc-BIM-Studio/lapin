@@ -155,13 +155,13 @@ export function updatesOf(installed: InstalledExtension[], catalogue: Manifest[]
 /** Browse's categories: the kinds, in the order the list shows them. */
 export const CATEGORY_ORDER: ExtensionKind[] = ['furniture', 'template', 'types', 'profiles', 'hatches', 'titleBlock', 'priceList', 'symbols', 'lineTypes', 'standards', 'rules', 'barShapes', 'parameters', 'mapping', 'families', 'script'];
 
-/** The extensions matching the search (name, summary, author, tags, items) and the kind chosen, by name. */
+/** The extensions matching the search (name, summary, author, tags, items, the formats they handle) and the kind chosen, by name. */
 export function filterCatalogue(list: Manifest[], f: { search?: string; kind?: ExtensionKind | null }): Manifest[] {
   const words = (f.search ?? '').toLowerCase().split(/\s+/).filter(Boolean);
   return list
     .filter((m) => !f.kind || m.kind === f.kind)
     .filter((m) => {
-      const text = [m.name, m.summary, m.description ?? '', m.author.name, ...(m.tags ?? []), ...(m.contents.items ?? []), m.id].join(' ').toLowerCase();
+      const text = [m.name, m.summary, m.description ?? '', m.author.name, ...(m.tags ?? []), ...(m.contents.items ?? []), ...(m.formats ?? []).flatMap((f) => [f.name, ...(f.extensions ?? [])]), m.id].join(' ').toLowerCase();
       return words.every((w) => text.includes(w));
     })
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));

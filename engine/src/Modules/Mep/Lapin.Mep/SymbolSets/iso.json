@@ -68,6 +68,10 @@
       "coded": "switch",
       "size": "paper"
     },
+    "frame": {
+      "coded": "frame",
+      "size": "paper"
+    },
     "fan": {
       "coded": "fan",
       "size": "paper"

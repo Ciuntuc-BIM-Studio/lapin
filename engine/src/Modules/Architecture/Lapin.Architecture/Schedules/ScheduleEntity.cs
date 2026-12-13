@@ -184,7 +184,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         {
             // A type assemblies schedule's build-ups (reports #65–#67) after its table, at its scale, when it draws them.
             var buildUps = source is TypeAssemblies && DrawsBuildUps(e) ? TypeBuildUps.Bands(q.Model, Scale(e), maxWidth) : [];
-            return ScheduleLayout.Pages([(TitleOf(source, e), ScheduleLayout.Table(SourceGrid(q, e, source).ToGrid(), maxWidth)),
+            return ScheduleLayout.Pages([(TitleOf(source, e), ScheduleLayout.Table(SourceGrid(q, e, source).ToGrid(), maxWidth, ScheduleTable.Wraps(e))),
                 .. buildUps.Count > 0 ? [("Build-ups", buildUps)] : new List<(string, List<ScheduleBand>)>(), .. Charts(q, e, maxWidth)], maxHeight);
         }
         var data = Data(q, e);
@@ -427,7 +427,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         {
             var s = Require(ctx.Model, (string?)a["id"]);
             var attrs = s.CloneAttrs();
-            foreach (var key in new[] { "rows", "sort", "drawings", "parts", "reviewed", "unused", "sortBy", "sortDesc", "groupBy", "classes", "partitions", AreaPlans.ViewKey })
+            foreach (var key in new[] { "rows", "sort", "drawings", "parts", "reviewed", "unused", "sortBy", "sortDesc", "groupBy", "classes", "partitions", "wrap", AreaPlans.ViewKey })
             {
                 if (!a.ContainsKey(key)) continue;
                 if (a[key] is null) attrs.Remove(key); else attrs[key] = a[key]!.DeepClone();
@@ -699,7 +699,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
                     ["w"] = gw, ["h"] = gh, ["pens"] = new JsonArray(gpens.Select(p => (JsonNode)p.ToJson()).ToArray()),
                     ["entries"] = new JsonArray(), ["rows"] = new JsonArray(), ["problems"] = new JsonObject { ["twice"] = 0, ["none"] = 0, ["marks"] = new JsonArray() },
                     ["available"] = new JsonArray(), ["order"] = new JsonArray(), ["drawings"] = s.Attrs["drawings"]?.DeepClone() ?? new JsonArray(), ["parts"] = new JsonArray(), ["reviewed"] = new JsonArray(), ["check"] = new JsonArray(), ["overridden"] = new JsonObject(),
-                    ["table"] = new JsonObject { ["columns"] = new JsonArray(plain.Columns.Select(c => (JsonNode)c).ToArray()), ["rows"] = new JsonArray(plain.Rows.Select(r => (JsonNode)new JsonArray(r.Select(c => (JsonNode)c).ToArray())).ToArray()) },
+                    ["wrap"] = ScheduleTable.Wraps(s), ["table"] = new JsonObject { ["columns"] = new JsonArray(plain.Columns.Select(c => (JsonNode)c).ToArray()), ["rows"] = new JsonArray(plain.Rows.Select(r => (JsonNode)new JsonArray(r.Select(c => (JsonNode)c).ToArray())).ToArray()) },
                     ["grid"] = ScheduleGrids.ToJson(grid),
                     ["charts"] = ChartsJson(s), ["chartColumns"] = new JsonArray(plain.Columns.Select(c => (JsonNode)c).ToArray()),
                 };
@@ -733,6 +733,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
                 ["available"] = new JsonArray(Available(s, data).Select(r => (JsonNode)new JsonObject { ["id"] = r.Id, ["label"] = r.Label }).ToArray()),
                 ["order"] = new JsonArray((ScheduleTable.Of(s).Rows ?? Available(s, data).Select(r => r.Id).ToList()).Select(x => (JsonNode)x).ToArray()),
                 ["drawings"] = new JsonArray(Drawings(s).Select(x => (JsonNode)x).ToArray()),
+                ["wrap"] = ScheduleTable.Wraps(s),
                 ["parts"] = s.Attrs["parts"]?.DeepClone() ?? new JsonArray(),
                 ["reviewed"] = s.Attrs["reviewed"]?.DeepClone() ?? new JsonArray(),
                 // The elements to check, by name: listed twice (and where), listed nowhere.
