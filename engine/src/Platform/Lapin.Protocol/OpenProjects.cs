@@ -23,8 +23,11 @@ public static class OpenProjects
 
     static readonly object Gate = new();
     static string? _claimed;
-    static readonly int OwnPid = Environment.ProcessId;
-    static readonly long OwnStart = StartOf(Process.GetCurrentProcess()) ?? 0;
+
+    /// <summary>This process's id and start time, read when a claim is first read or written, never when the type loads: every call
+    /// reaches <see cref="Follow"/>, and in the browser (no folder) System.Diagnostics.Process throws PlatformNotSupportedException,
+    /// which a static initializer would turn into a failed engine start.</summary>
+    static readonly Lazy<(int Pid, long Start)> Own = new(() => (Environment.ProcessId, StartOfOwn() ?? 0));
 
     /// <summary>Another running Lapin that has <paramref name="path"/> open: since when; null when none does.</summary>
     public static DateTimeOffset? Elsewhere(string path)
@@ -37,7 +40,7 @@ public static class OpenProjects
             var claim = JsonNode.Parse(File.ReadAllText(file)) as JsonObject;
             if (claim is null || (int?)claim["pid"] is not { } pid) return null;
             var started = (long?)claim["started"] ?? 0;
-            if (pid == OwnPid && started == OwnStart) return null;
+            if (pid == Own.Value.Pid && started == Own.Value.Start) return null;
             if (!Alive(pid, started)) return null;
             return DateTimeOffset.TryParse((string?)claim["since"], out var since) ? since : DateTimeOffset.MinValue;
         }
@@ -56,7 +59,7 @@ public static class OpenProjects
             try
             {
                 Directory.CreateDirectory(folder);
-                var claim = new JsonObject { ["path"] = Path.GetFullPath(path), ["pid"] = OwnPid, ["started"] = OwnStart, ["since"] = DateTimeOffset.UtcNow.ToString("O") };
+                var claim = new JsonObject { ["path"] = Path.GetFullPath(path), ["pid"] = Own.Value.Pid, ["started"] = Own.Value.Start, ["since"] = DateTimeOffset.UtcNow.ToString("O") };
                 File.WriteAllText(FileOf(folder, path), claim.ToJsonString());
                 _claimed = path;
             }
@@ -79,7 +82,7 @@ public static class OpenProjects
         {
             var file = FileOf(folder, held);
             // Only our own claim: a Lapin that opened the file after us (warned) holds it now.
-            if (File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonObject c && (int?)c["pid"] == OwnPid && (long?)c["started"] == OwnStart) File.Delete(file);
+            if (File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonObject c && (int?)c["pid"] == Own.Value.Pid && (long?)c["started"] == Own.Value.Start) File.Delete(file);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException or NotSupportedException) { }
     }
@@ -90,6 +93,12 @@ public static class OpenProjects
         var full = Path.GetFullPath(path);
         if (!OperatingSystem.IsLinux()) full = full.ToUpperInvariant();
         return Path.Combine(folder, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(full)))[..32] + ".json");
+    }
+
+    static long? StartOfOwn()
+    {
+        try { using var p = Process.GetCurrentProcess(); return StartOf(p); }
+        catch (NotSupportedException) { return null; }
     }
 
     static long? StartOf(Process p)
