@@ -41,12 +41,45 @@ A node's role has a default representation (the box with ports). Later, an eleme
 3. **Engineering** (from the old branch, as services on the core): open terminals, tight bends, the drainage fall check, water demand and bore, duct velocity, the schedules; the radiator proposals and route suggestions last, as assistants on the schematic.
 4. **Libraries**: mapping nodes to linked elements.
 
+## Roadmap by discipline (13.12.2026, decision 3253)
+
+Asked on the forum, topic 451 (post 2, an electrical designer working to IEC 60617), and accepted by the user on 13.12.2026: MEP is deepened one discipline at a time, in this order: **electrical → plumbing → ventilation and heating → fire**. Each discipline gets its modelling workflow first, then its calculations, in the open `mep` module (decision 3254: calculations are open now, see *Where the module lives*). Norm values and factors are always the user's own, editable per project; what Lapin ships is a default marked indicative. Results are worked out on every ask, never stored.
+
+**Electrical** (first):
+
+- **E1 Frames and conduits first**. Plans show the frames (flush boxes, back boxes, mounting frames) and the conduits between them; the equipment in each frame (sockets, switches, modules) is nested in it and shown in an equipment plan and a list per frame. Placing typed devices on their own keeps working. Details below, *Electrical: frames first*.
+- **E2 Circuits and loads**. Connected and demand loads per circuit and per board, currents, voltage drop along the runs, a check against the user's limit; a query, Properties, a schedule and IFC property sets. Details below, *Electrical: the calculation*.
+- **E3 Protection and cables**: each circuit's protective device (rating, curve, RCD), Ib ≤ In ≤ Iz with the cable's current-carrying capacity by installation method and grouping from the user's own table (the IEC 60364-5-52 method; no protected table values shipped), the boards' module count on their rails.
+- **E4 The single-line diagram**: drawn from the network (board, circuits, protective devices, cables, loads) on a sheet, live; the board's schedule.
+- **E5 Other low-voltage services on the same frames**: data, telephone, TV, intercom, security; frames shared between services, a frame's modules by service.
+
+**Plumbing** (second; stages written, not built):
+
+- **P1 Fixtures and their data**: sanitary fixtures from architecture's furniture (a basin, a WC) recognised as MEP endpoints, each with its loading units for water and discharge units for drainage (the user's values, after EN 806-3 and EN 12056-2 in spirit); manifolds and risers per apartment.
+- **P2 Water supply**: the design flow from the loading units (the user's curve), pipe sizes by velocity, the pressure loss along the critical path (friction plus fittings), the check against the pressure available; hot water circulation.
+- **P3 Drainage**: the waste flow from the discharge units and the frequency factor, pipe capacity by size and slope, the fall check, stack and vent sizes.
+- **P4 Lists and drawings**: the risers' isometric, insulation lengths, a bill of materials by material and size.
+
+**Ventilation and heating** (third; stages written, not built):
+
+- **V1 Air flows by room**: from the room's use, area, people or air changes (the user's table), terminals' flows, the supply and extract balance per room and per apartment.
+- **V2 Ducts**: sizing by velocity or equal friction, the pressure drop along the critical path, the fan's duty.
+- **H1 Heat loss by room**: transmission through the assemblies (the U-values of `docs/plan-assembly-data.md`) and ventilation, at the user's design temperatures (EN 12831 in spirit); radiators or underfloor loops sized to it.
+- **H2 Heating pipes**: flows from the loads and ΔT, pipe sizes, the pressure drop to the farthest emitter, the valves' presettings.
+
+**Fire** (fourth; stages written, not built):
+
+- **F1 Detection**: the detectors' coverage per room and the loop's length and device count against the panel's limits (the user's values).
+- **F2 Hydrants**: the flow and pressure at the most remote hydrants, the reserve's volume.
+- **F3 Sprinklers**: the hazard class, the design area and density (later, a specialist's).
+
 ## Where the module lives
 
 Split on 28.10.2026 (decision 160), so the public edition shows the workflow and the premium one keeps the engineering:
 
 - **`mep`, open (this repository, `engine/src/Modules/Mep/Lapin.Mep`, `ui/src/modules/mep`, in `products/lapin.json`)**: the network core — systems with their defaults, roles and nodes with ports, runs single or paired, connections that hold, tees, rises and drops, the schematic volumes and plan symbols, the IFC network, the equipment and run lists, the layout workflow (a system placed whole from its template, endpoints that join by a run of their own, the edit mode, handles) and the materials by name. Tests: `Lapin.Engine.Tests/Mep*.cs`.
 - **`mep-pro`, premium (`Ciuntuc-BIM-Studio/lapin-mep` beside this one, `engine/src/Modules/Mep/Lapin.MepPro`, `ui/src/modules/mep-pro`, `requires: mep`)**: the engineering — sizing and checks, Apply sizing, the sized run list, the assistants (radiators under windows, routes round the walls, profile, isometric), the laying rules by material (`Materials`), the resolve at Done. Its commands are `mep-pro.…`; `products/lapin-mep.json` names it with `"external": { "mep-pro": "../lapin-mep" }`.
+- **Calculations in the open module (13.12.2026, decision 3254, changing decision 160)**: the user decided that the calculations go into the open `mep` module too, not only the data they read: first the electrical one (E2 below), then each discipline's in the roadmap's order. They are written in the open module from their specifications, not taken from `mep-pro`. What `mep-pro` already estimates (the network read as a tree, W → A at 230 V and a cable section by current, water and drainage flows and sizes, duct velocity, the checks) overlaps the open calculation as each discipline's stage is built; what becomes of `mep-pro`'s engineering is the user's to decide (its assistants, laying rules and the resolve at Done stay where they are).
 - **How the two meet**: the open module leaves hooks the premium one fills when it registers — in the engine `MepHooks.Laying` (`ILayingRules`: a run laid by its material's rules as it is drawn or moved, the elbow between misaligned ends, the bend radius) and `MepHooks.Router` (`IRouter`: a new endpoint's run routed round the walls; without it, an L); in the interface `mepHooks` (`ui/src/modules/mep/hooks.ts`: the Run tool's `constrain`, the rule named in Systems…, a run's Profile button, what Done does). The premium tab is the same `mep` tab: its groups (Engineering, Assist) are added to it. Nothing in the open module depends on the premium one.
 
 ## Open questions (answered by default)
