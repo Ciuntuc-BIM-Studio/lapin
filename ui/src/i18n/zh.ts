@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "安装盒",
+  "Modules": "模数",
+  "In box": "所在盒",
+  "Take out of the box": "从盒中取出",
+  "Add device…": "添加器件…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "放入此盒的器件：项目类型、Lapin 类型或无类型的某角色器件",
+  "Equipment plan": "器件平面图",
+  "Frames or equipment": "盒或器件",
+  "This plan draws the equipment in the boxes.": "此平面图绘制盒内器件。",
+  "This plan draws the boxes and conduits only.": "此平面图只绘制盒和线管。",
+  "Frames and their equipment": "盒及其器件",
+  "Round flush box": "圆形暗装盒",
+  "Flush box, 3 modules": "暗装盒，3 模",
+  "Flush box, 4 modules": "暗装盒，4 模",
+  "Flush box, 7 modules": "暗装盒，7 模",
+  "Modules · load": "模数 · 负荷",
+  "Fit device": "装入器件",
+  "Equipment in plan": "平面中的器件",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "文件格式",
   "Xref": "Xref",

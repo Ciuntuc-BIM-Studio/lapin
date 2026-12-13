@@ -48,6 +48,16 @@ public static class Bodies
         string color = Nodes.Color(role), detailColor = Dark;
         switch (role.Symbol)
         {
+            case "frame":
+            {
+                // A mounting box (decision 3255): open at its front (−Y), its back and four sides 3 mm thick.
+                const double t = 0.003;
+                Block(body, -w, w, d - t, d, 0, h);
+                Block(body, -w, -w + t, -d, d - t, 0, h); Block(body, w - t, w, -d, d - t, 0, h);
+                Block(body, -w + t, w - t, -d, d - t, 0, t); Block(body, -w + t, w - t, -d, d - t, h - t, h);
+                color = "#6c8ebf";
+                break;
+            }
             case "boiler":
                 // The casing, its display at the front, the flue out of the top.
                 Block(body, -w, w, -d, d, 0, h);

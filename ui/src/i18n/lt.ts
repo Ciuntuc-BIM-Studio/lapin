@@ -11,6 +11,25 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "Montažinė dėžutė",
+  "Modules": "Moduliai",
+  "In box": "Dėžutėje",
+  "Take out of the box": "Išimti iš dėžutės",
+  "Add device…": "Pridėti prietaisą…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "Prietaisas į šią dėžutę: projekto tipas, vienas iš Lapin arba vaidmens prietaisas be tipo",
+  "Equipment plan": "Įrangos planas",
+  "Frames or equipment": "Dėžutės ar įranga",
+  "This plan draws the equipment in the boxes.": "Šis planas rodo įrangą dėžutėse.",
+  "This plan draws the boxes and conduits only.": "Šis planas rodo tik dėžutes ir vamzdžius.",
+  "Frames and their equipment": "Dėžutės ir jų įranga",
+  "Round flush box": "Apvali potinkinė dėžutė",
+  "Flush box, 3 modules": "Potinkinė dėžutė, 3 moduliai",
+  "Flush box, 4 modules": "Potinkinė dėžutė, 4 moduliai",
+  "Flush box, 7 modules": "Potinkinė dėžutė, 7 moduliai",
+  "Modules · load": "Moduliai · apkrova",
+  "Fit device": "Įstatyti prietaisą",
+  "Equipment in plan": "Įranga plane",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "Failų formatai",
   "Xref": "Xref",

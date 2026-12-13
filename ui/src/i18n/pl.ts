@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "Puszka instalacyjna",
+  "Modules": "Moduły",
+  "In box": "W puszce",
+  "Take out of the box": "Wyjmij z puszki",
+  "Add device…": "Dodaj osprzęt…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "Osprzęt do tej puszki: typ z projektu, jeden z Lapin albo element roli bez typu",
+  "Equipment plan": "Rzut osprzętu",
+  "Frames or equipment": "Puszki lub osprzęt",
+  "This plan draws the equipment in the boxes.": "Ten rzut pokazuje osprzęt w puszkach.",
+  "This plan draws the boxes and conduits only.": "Ten rzut pokazuje tylko puszki i rurki.",
+  "Frames and their equipment": "Puszki i ich osprzęt",
+  "Round flush box": "Puszka podtynkowa okrągła",
+  "Flush box, 3 modules": "Puszka podtynkowa, 3 moduły",
+  "Flush box, 4 modules": "Puszka podtynkowa, 4 moduły",
+  "Flush box, 7 modules": "Puszka podtynkowa, 7 modułów",
+  "Modules · load": "Moduły · obciążenie",
+  "Fit device": "Osadź osprzęt",
+  "Equipment in plan": "Osprzęt na rzucie",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "Formaty plików",
   "Xref": "Xref",

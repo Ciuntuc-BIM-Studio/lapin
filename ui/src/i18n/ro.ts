@@ -1,6 +1,25 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "Doză de aparataj",
+  "Modules": "Module",
+  "In box": "În doză",
+  "Take out of the box": "Scoate din doză",
+  "Add device…": "Adaugă aparat…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "Un aparat în această doză: un tip al proiectului, unul din Lapin sau un aparat de un rol fără tip",
+  "Equipment plan": "Plan de aparataj",
+  "Frames or equipment": "Doze sau aparataj",
+  "This plan draws the equipment in the boxes.": "Acest plan desenează aparatajul din doze.",
+  "This plan draws the boxes and conduits only.": "Acest plan desenează doar dozele și tuburile.",
+  "Frames and their equipment": "Doze și aparatajul lor",
+  "Round flush box": "Doză îngropată rotundă",
+  "Flush box, 3 modules": "Doză îngropată, 3 module",
+  "Flush box, 4 modules": "Doză îngropată, 4 module",
+  "Flush box, 7 modules": "Doză îngropată, 7 module",
+  "Modules · load": "Module · sarcină",
+  "Fit device": "Montează aparat",
+  "Equipment in plan": "Aparataj în plan",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "Formate de fișier",
   "Xref": "Xref",

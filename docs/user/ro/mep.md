@@ -123,6 +123,21 @@ Pe plan, simbolul unui aparat de perete atinge fața și se deschide spre camer�
 
 **Extrase → Corpuri de iluminat, întrerupătoare și prize** dă fiecare aparat cu camera lui, pe ce e montat, înălțimea („1.10 FFL”) și circuitul de comandă. În IFC un aparat își păstrează clasa (IfcOutlet, IfcSwitchingDevice, IfcLightFixture…), spune pe ce e montat printr-un IfcRelConnectsElements numit „Mounted on”, iar fiecare circuit de comandă e un IfcDistributionCircuit de tip LIGHTING care grupează întrerupătorul și corpurile lui; un fișier Lapin citit înapoi își are aparatele din nou pe gazde.
 
+### Întâi dozele, apoi aparatajul
+
+Planul electricianului pentru constructor arată ce intră în pereți: **dozele** (doze îngropate, doze aparente, rame de montaj) și tuburile dintre ele. Ce se montează în fiecare doză e un al doilea desen sau o listă. Lapin lucrează la fel:
+
+1. Așază dozele cu **Aparat** (DV), alegând **Doză de aparataj** sau una din dozele îngropate ale Lapin (rotundă, cu 3, 4 sau 7 module; orientative). Pe un perete doza intră în el, cu fața în planul feței peretelui și cu o nișă cât adâncimea ei.
+2. Leagă dozele cu tuburi: **Traseu** cu **Port la port** dă un tub orizontal între două doze, la înălțimea lor. Porturile **sus** și **jos** ale unei doze iau oricâte tuburi fiecare.
+3. Selectează o doză: Proprietăți arată **Module** (folosite / disponibile) și **Aparataj**. **Adaugă aparat…** pune în ea o priză, un întrerupător, un variator sau un corp de iluminat (un tip al proiectului, unul din Lapin sau unul simplu). Fiecare aparat își ia locul de-a lungul dozei, se rotește și se mută cu ea și dispare când doza e ștearsă; **Scoate din doză** (crucea) îl lasă din nou de sine stătător. O doză cu mai multe module folosite decât are arată **depășit**.
+![O doză selectată: modulele folosite, priza și întrerupătorul montate în ea](shots/mep-frame-properties.webp)
+
+4. **Dispunere → Plan de aparataj** face un plan al etajului care desenează aparatele fiecărei doze pe un rând în fața ei; planurile pe care le aveai arată în continuare doar dozele și tuburile. **Doze sau aparataj** comută planul din față între cele două. **Extrase → Doze și aparatajul lor** listează fiecare doză cu camera, înălțimea și modulele ei și aparatele din ea.
+
+![Un plan de aparataj: dozele de pe peretele din față cu tubul dintre ele, priza și întrerupătorul desenate în fața primei doze](shots/mep-equipment-plan.webp)
+
+Așezarea unui aparat de sine stătător merge ca înainte; un astfel de aparat apare pe toate planurile și poate fi montat mai târziu într-o doză (`mep.fitDevice` cu id-ul lui îi mută traseele pe doză). În IFC doza e un IfcJunctionBox (POWER), iar aparatele sunt părțile ei (IfcRelAggregates).
+
 ## Sisteme
 
 **Sisteme…** arată sistemele proiectului și valorile implicite ale celui curent: dimensiunea, planul și cota fiecărui plan, panta (canalizare), dacă traseele se desenează în pereche (încălzire: tur și retur) și la ce distanță, materialul și izolația. Schimbă o valoare implicită și fiecare nod și traseu fără o valoare proprie urmează.

@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "Indbygningsdåse",
+  "Modules": "Moduler",
+  "In box": "I dåsen",
+  "Take out of the box": "Tag ud af dåsen",
+  "Add device…": "Tilføj enhed…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "En enhed i denne dåse: en type fra projektet, en af Lapins eller en enhed af en rolle uden type",
+  "Equipment plan": "Udstyrsplan",
+  "Frames or equipment": "Dåser eller udstyr",
+  "This plan draws the equipment in the boxes.": "Denne plan viser udstyret i dåserne.",
+  "This plan draws the boxes and conduits only.": "Denne plan viser kun dåser og rør.",
+  "Frames and their equipment": "Dåser og deres udstyr",
+  "Round flush box": "Rund indbygningsdåse",
+  "Flush box, 3 modules": "Indbygningsdåse, 3 moduler",
+  "Flush box, 4 modules": "Indbygningsdåse, 4 moduler",
+  "Flush box, 7 modules": "Indbygningsdåse, 7 moduler",
+  "Modules · load": "Moduler · belastning",
+  "Fit device": "Sæt enhed i",
+  "Equipment in plan": "Udstyr i plan",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "Filformater",
   "Xref": "Xref",

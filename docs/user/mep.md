@@ -123,6 +123,21 @@ On the plan a wall device's symbol touches the face and opens into the room, the
 
 **Schedules → Lights, switches and outlets** lists every device with its room, what it is mounted on, its height ("1.10 FFL") and its switch leg. In IFC a device keeps its class (IfcOutlet, IfcSwitchingDevice, IfcLightFixture…), says what it is mounted on with an IfcRelConnectsElements named "Mounted on", and each switch leg is an IfcDistributionCircuit of type LIGHTING grouping the switch and its lights; a Lapin file read back has its devices hosted again.
 
+### Mounting boxes first, equipment after
+
+An electrician's drawing for the builder shows what goes into the walls: the **mounting boxes** (flush boxes, back boxes, mounting frames) and the conduits between them. What sits in each box is a second drawing or a list. Lapin works the same way:
+
+1. Place the boxes with **Device** (DV), choosing **Mounting box** or one of Lapin's flush boxes (round, 3, 4 or 7 modules; indicative). On a wall a box is sunk into it, its front on the face, its recess as deep as it.
+2. Join the boxes with conduits: **Run** with **Port to port** gives a level conduit between two boxes at their height. A box's **top** and **bottom** ports each take any number of conduits.
+3. Select a box: Properties shows its **Modules** (used / available) and its **Equipment**. **Add device…** puts a socket, a switch, a dimmer or a light (a type of the project, one of Lapin's, or a plain one) into it. Each device takes its slot along the box, turns and moves with it, and goes when the box is deleted; **Take out of the box** (the cross) lets it stand on its own again. A box given more modules than it has says **over**.
+![A mounting box selected: its modules used and the socket and switch fitted into it](shots/mep-frame-properties.webp)
+
+4. **Layout → Equipment plan** makes a plan of the storey that draws each box's devices in a row in front of it; the plans you had still show the boxes and conduits only. **Frames or equipment** switches the plan in front between the two. **Schedules → Frames and their equipment** lists every box with its room, height and modules, and the devices in it.
+
+![An equipment plan: the boxes on the front wall with the conduit between them, the socket and the switch drawn in front of the first box](shots/mep-equipment-plan.webp)
+
+Placing a device on its own works as before; such a device is drawn on every plan and can be fitted into a box later (`mep.fitDevice` with its id moves its runs onto the box). In IFC a box is an IfcJunctionBox (POWER) and its devices are its parts (IfcRelAggregates).
+
 ## Systems
 
 **Systems…** lists the systems of the project and the defaults of the current one: the size, the plane and the elevations of each plane, the slope (drainage), whether runs are drawn as a pair (heating: supply and return) and how far apart, the material and the insulation. Change a default and every node and run without a value of its own follows.

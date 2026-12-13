@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "Монтажна коробка",
+  "Modules": "Модулі",
+  "In box": "У коробці",
+  "Take out of the box": "Вийняти з коробки",
+  "Add device…": "Додати пристрій…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "Пристрій у цю коробку: тип проєкту, тип Lapin або пристрій ролі без типу",
+  "Equipment plan": "План обладнання",
+  "Frames or equipment": "Коробки або обладнання",
+  "This plan draws the equipment in the boxes.": "Цей план показує обладнання в коробках.",
+  "This plan draws the boxes and conduits only.": "Цей план показує лише коробки й труби.",
+  "Frames and their equipment": "Коробки та їх обладнання",
+  "Round flush box": "Кругла підрозетна коробка",
+  "Flush box, 3 modules": "Підрозетна коробка, 3 модулі",
+  "Flush box, 4 modules": "Підрозетна коробка, 4 модулі",
+  "Flush box, 7 modules": "Підрозетна коробка, 7 модулів",
+  "Modules · load": "Модулі · навантаження",
+  "Fit device": "Встановити пристрій",
+  "Equipment in plan": "Обладнання на плані",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "Формати файлів",
   "Xref": "Xref",

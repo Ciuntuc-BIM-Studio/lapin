@@ -1,6 +1,25 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "กล่องติดตั้งอุปกรณ์",
+  "Modules": "โมดูล",
+  "In box": "ในกล่อง",
+  "Take out of the box": "นำออกจากกล่อง",
+  "Add device…": "เพิ่มอุปกรณ์…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "อุปกรณ์ในกล่องนี้: ชนิดของโครงการ ชนิดของ Lapin หรืออุปกรณ์ตามบทบาทที่ไม่มีชนิด",
+  "Equipment plan": "แปลนอุปกรณ์",
+  "Frames or equipment": "กล่องหรืออุปกรณ์",
+  "This plan draws the equipment in the boxes.": "แปลนนี้แสดงอุปกรณ์ในกล่อง.",
+  "This plan draws the boxes and conduits only.": "แปลนนี้แสดงเฉพาะกล่องและท่อร้อยสาย.",
+  "Frames and their equipment": "กล่องและอุปกรณ์ในกล่อง",
+  "Round flush box": "กล่องฝังกลม",
+  "Flush box, 3 modules": "กล่องฝัง 3 โมดูล",
+  "Flush box, 4 modules": "กล่องฝัง 4 โมดูล",
+  "Flush box, 7 modules": "กล่องฝัง 7 โมดูล",
+  "Modules · load": "โมดูล · โหลด",
+  "Fit device": "ใส่อุปกรณ์",
+  "Equipment in plan": "อุปกรณ์ในแปลน",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "รูปแบบไฟล์",
   "Xref": "Xref",

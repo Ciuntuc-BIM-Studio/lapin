@@ -1,6 +1,25 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "Apparatdosa",
+  "Modules": "Moduler",
+  "In box": "I dosan",
+  "Take out of the box": "Ta ut ur dosan",
+  "Add device…": "Lägg till apparat…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "En apparat i den här dosan: en typ i projektet, en av Lapins eller en apparat av en roll utan typ",
+  "Equipment plan": "Apparatplan",
+  "Frames or equipment": "Dosor eller apparater",
+  "This plan draws the equipment in the boxes.": "Den här planen ritar apparaterna i dosorna.",
+  "This plan draws the boxes and conduits only.": "Den här planen ritar bara dosor och rör.",
+  "Frames and their equipment": "Dosor och deras apparater",
+  "Round flush box": "Rund infälld dosa",
+  "Flush box, 3 modules": "Infälld dosa, 3 moduler",
+  "Flush box, 4 modules": "Infälld dosa, 4 moduler",
+  "Flush box, 7 modules": "Infälld dosa, 7 moduler",
+  "Modules · load": "Moduler · last",
+  "Fit device": "Montera apparat",
+  "Equipment in plan": "Apparater i plan",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "Filformat",
   "Xref": "Xref",

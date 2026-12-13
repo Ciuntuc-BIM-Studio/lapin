@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "Boîte d'encastrement",
+  "Modules": "Modules",
+  "In box": "Dans la boîte",
+  "Take out of the box": "Sortir de la boîte",
+  "Add device…": "Ajouter un appareil…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "Un appareil dans cette boîte : un type du projet, un de Lapin, ou un appareil d'un rôle sans type",
+  "Equipment plan": "Plan d'appareillage",
+  "Frames or equipment": "Boîtes ou appareillage",
+  "This plan draws the equipment in the boxes.": "Ce plan dessine l'appareillage des boîtes.",
+  "This plan draws the boxes and conduits only.": "Ce plan dessine seulement les boîtes et les conduits.",
+  "Frames and their equipment": "Boîtes et leur appareillage",
+  "Round flush box": "Boîte d'encastrement ronde",
+  "Flush box, 3 modules": "Boîte d'encastrement, 3 modules",
+  "Flush box, 4 modules": "Boîte d'encastrement, 4 modules",
+  "Flush box, 7 modules": "Boîte d'encastrement, 7 modules",
+  "Modules · load": "Modules · charge",
+  "Fit device": "Poser un appareil",
+  "Equipment in plan": "Appareillage en plan",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "Formats de fichier",
   "Xref": "Xref",

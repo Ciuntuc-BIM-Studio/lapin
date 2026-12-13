@@ -157,7 +157,14 @@ public static class Nodes
         // has its insertion point on the face and its +y into the room.
         var symbolAt = P;
         var anchor = Position(e);
-        if (HostedDevices.IsHosted(e) && HostedDevices.OnWall(e))
+        // A device in a mounting box (decision 3256): drawn in a row in front of its box, round the box's point (an equipment plan draws it).
+        if (Frames.FrameOf(m, e.Id) is { } frame && RoleOf(frame) is { } frameRole)
+        {
+            var off = Frames.SymbolOffset(m, frame, e);
+            symbolAt = (x, y) => ToWorld(m, frame, frameRole, new Vec3(x + off.X, y + off.Y, 0)).Xy;
+            anchor = Position(frame);
+        }
+        else if (HostedDevices.IsHosted(e) && HostedDevices.OnWall(e))
         {
             var off = size.Y / 2 + e.Num(HostedDevices.FaceOffsetKey);
             if (choice.Def != null) symbolAt = (x, y) => P(x, off - y);
@@ -248,6 +255,14 @@ public static class Nodes
                 o.Add(new PlanItem("symbol", false, [P(-0.042, -0.042), P(0.042, 0.042)]));
                 o.Add(new PlanItem("symbol", false, [P(-0.042, 0.042), P(0.042, -0.042)]));
                 break;
+            case "frame":
+            {
+                // A mounting box (decision 3255): its outline as at 1:50 on paper, and its front's line inside it.
+                double fw = 0.12, fd = 0.05;
+                o.Add(new PlanItem("heavy", true, [P(-fw, -fd), P(fw, -fd), P(fw, fd), P(-fw, fd)]));
+                o.Add(new PlanItem("symbol", false, [P(-fw * 0.75, -fd * 0.4), P(fw * 0.75, -fd * 0.4)]));
+                break;
+            }
             case "switch":
                 o.Add(new PlanItem("symbol", true, Circle(0.04)));
                 o.Add(new PlanItem("symbol", false, [P(0.028, 0.028), P(0.1, 0.1)]));
@@ -516,7 +531,7 @@ public static class Nodes
             ["x"] = Json.Number(a["x"]) ?? throw new CommandException("Where? (x, y)"), ["y"] = Json.Number(a["y"]) ?? throw new CommandException("Where? (x, y)"),
             ["rotation"] = Json.Number(a["rotation"]) ?? 0,
         };
-        foreach (var k in new[] { "elevation", "width", "depth", "height", "duty", "toElevation", "consumption", "capacity", "coverage", "hoseLength", "jetLength" }) if (Json.Number(a[k]) is { } v) attrs[k] = v;
+        foreach (var k in new[] { "elevation", "width", "depth", "height", "duty", "toElevation", "consumption", "capacity", "coverage", "hoseLength", "jetLength", Frames.ModulesKey }) if (Json.Number(a[k]) is { } v) attrs[k] = v;
         if ((string?)a["flue"] is "A" or "B" or "C") attrs["flue"] = (string)a["flue"]!;
         if ((string?)a["placement"] is "indoor" or "outdoor" or "buried") attrs["placement"] = (string)a["placement"]!;
         // An air terminal on a wall or a floor (GitHub #194): its body, ports, symbol and predefined type follow; on a floor, unhosted, its top flush with the storey.
@@ -549,6 +564,8 @@ public static class Nodes
         new("coverage", "Coverage radius", "length", Min: 0), new("hoseLength", "Hose length", "length", Min: 0), new("jetLength", "Compact jet", "length", Min: 0),
         // An air terminal's mounting (GitHub #194): ceiling, wall (a sidewall register or grille) or floor.
         new(TerminalMounting.Key, "Mounted on", "choice", Choices: TerminalMounting.Values),
+        // A mounting box's modules, or the modules a device takes in its box (decision 3255).
+        new(Frames.ModulesKey, "Modules", "number", Min: 1, Max: 48),
         // A hosted device's host and where it is on it (decision 1500).
         .. HostedDevices.Fields,
     ];

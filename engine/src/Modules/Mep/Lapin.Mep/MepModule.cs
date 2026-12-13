@@ -44,6 +44,9 @@ public sealed class MepModule : ILapinModule
         r.Service<IElementRise>(hosted);
         r.Service<Lapin.Platform.Coordination.IProvisionOpenings>(new DeviceRecesses());
         SwitchLegs.Register(r);
+        // Frames first (forum topic 451, decisions 3255–3257): mounting boxes with the devices in them, kept in them; after the hosted
+        // devices' follow-up, so a box settled on its moved wall carries its devices in the same step.
+        Frames.Register(r);
         DeviceTypes.Register(r);
         // Ports of the user's own on a node or its type, placed anywhere on its body (decisions 2325–2326).
         NodePorts.Register(r);
@@ -165,6 +168,8 @@ public sealed class MepModule : ILapinModule
                 var service = Systems.Service(s);
                 foreach (var n in Nodes.Of(m, s.Id))
                 {
+                    // A device in a mounting box is reached through the box: its own ports are not open ends.
+                    if (Frames.IsNested(m, n)) continue;
                     var seen = new HashSet<string>();
                     foreach (var p in Nodes.Ports(m, n))
                     {
@@ -305,6 +310,14 @@ public sealed class MepModule : ILapinModule
             if (Json.Number(a["faceOffset"]) is { } off) attrs[HostedDevices.FaceOffsetKey] = off;
             if (a["recess"] is JsonValue rv && rv.TryGetValue<bool>(out var recess) && recess) attrs[HostedDevices.RecessKey] = true;
             if (Json.Number(a["recessDepth"]) is { } rd) attrs[HostedDevices.RecessDepthKey] = rd;
+            // A mounting box on a wall (decision 3255) is sunk into it, its front on the face, its recess as deep as it, unless said otherwise.
+            if (role.Id == Frames.Role && face is "left" or "right" && !(a["recess"] is JsonValue fr && fr.TryGetValue<bool>(out var flush) && !flush))
+            {
+                var depth = Nodes.Size(m, ctx.Model.Get(node.Id)!, role).Y;
+                attrs[HostedDevices.RecessKey] = true;
+                if (Json.Number(a["faceOffset"]) == null) attrs[HostedDevices.FaceOffsetKey] = -depth;
+                if (Json.Number(a["recessDepth"]) == null) attrs[HostedDevices.RecessDepthKey] = Math.Round(depth + 0.005, 6);
+            }
         }
         var placed = ctx.Model.Get(node.Id)!.With(attrs: attrs);
         ctx.Replace(placed);

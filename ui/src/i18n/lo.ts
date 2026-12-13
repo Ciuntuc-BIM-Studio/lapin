@@ -3,6 +3,25 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "ກ່ອງຕິດຕັ້ງ",
+  "Modules": "ໂມດູນ",
+  "In box": "ໃນກ່ອງ",
+  "Take out of the box": "ເອົາອອກຈາກກ່ອງ",
+  "Add device…": "ເພີ່ມອຸປະກອນ…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "ອຸປະກອນເຂົ້າໃນກ່ອງນີ້: ປະເພດຂອງໂຄງການ, ຂອງ Lapin, ຫຼື ອຸປະກອນຂອງບົດບາດທີ່ບໍ່ມີປະເພດ",
+  "Equipment plan": "ແຜນຜັງອຸປະກອນ",
+  "Frames or equipment": "ກ່ອງ ຫຼື ອຸປະກອນ",
+  "This plan draws the equipment in the boxes.": "ແຜນຜັງນີ້ແຕ້ມອຸປະກອນໃນກ່ອງ.",
+  "This plan draws the boxes and conduits only.": "ແຜນຜັງນີ້ແຕ້ມສະເພາະກ່ອງ ແລະ ທໍ່.",
+  "Frames and their equipment": "ກ່ອງ ແລະ ອຸປະກອນຂອງມັນ",
+  "Round flush box": "ກ່ອງຝັງກົມ",
+  "Flush box, 3 modules": "ກ່ອງຝັງ, 3 ໂມດູນ",
+  "Flush box, 4 modules": "ກ່ອງຝັງ, 4 ໂມດູນ",
+  "Flush box, 7 modules": "ກ່ອງຝັງ, 7 ໂມດູນ",
+  "Modules · load": "ໂມດູນ · ພາລະ",
+  "Fit device": "ໃສ່ອຸປະກອນ",
+  "Equipment in plan": "ອຸປະກອນໃນແຜນຜັງ",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "ຮູບແບບໄຟລ໌",
   "Xref": "Xref",

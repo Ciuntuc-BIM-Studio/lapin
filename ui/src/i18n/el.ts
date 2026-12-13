@@ -1,6 +1,25 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
+  "Mounting box": "Κουτί συσκευών",
+  "Modules": "Μονάδες",
+  "In box": "Στο κουτί",
+  "Take out of the box": "Αφαίρεση από το κουτί",
+  "Add device…": "Προσθήκη συσκευής…",
+  "A device into this box: a type of the project, one of Lapin's, or a device of a role with no type": "Μια συσκευή σε αυτό το κουτί: ένας τύπος του έργου, ένας του Lapin ή μια συσκευή ενός ρόλου χωρίς τύπο",
+  "Equipment plan": "Κάτοψη εξοπλισμού",
+  "Frames or equipment": "Κουτιά ή εξοπλισμός",
+  "This plan draws the equipment in the boxes.": "Αυτή η κάτοψη δείχνει τον εξοπλισμό στα κουτιά.",
+  "This plan draws the boxes and conduits only.": "Αυτή η κάτοψη δείχνει μόνο κουτιά και σωλήνες.",
+  "Frames and their equipment": "Κουτιά και ο εξοπλισμός τους",
+  "Round flush box": "Στρογγυλό χωνευτό κουτί",
+  "Flush box, 3 modules": "Χωνευτό κουτί, 3 μονάδες",
+  "Flush box, 4 modules": "Χωνευτό κουτί, 4 μονάδες",
+  "Flush box, 7 modules": "Χωνευτό κουτί, 7 μονάδες",
+  "Modules · load": "Μονάδες · φορτίο",
+  "Fit device": "Τοποθέτηση συσκευής",
+  "Equipment in plan": "Εξοπλισμός στην κάτοψη",
   // Format plugins in File → Extensions… (in-app question #299, decision 3250).
   "File formats": "Μορφές αρχείων",
   "Xref": "Xref",

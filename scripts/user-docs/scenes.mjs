@@ -7898,6 +7898,25 @@ export const scenes = [
       t.expect(mepTags.length >= 4, `Tag system tags the runs and radiators, found ${mepTags.length}`);
       await t.fit();
       await t.shot('mep-plan-tags', { of: '[data-testid=plan]', pad: 0 });
+      // Mounting boxes first (forum topic 451, decisions 3255–3257): two boxes on the front wall joined by a level conduit, a socket
+      // and a switch fitted into the first; Properties lists them, an equipment plan draws them in front of their box.
+      const b1 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 1.5, y: 0.4, host: 'wall' });
+      const b2 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 3, y: 0.4, host: 'wall' });
+      t.expect(!!b1.host && !!b2.host, 'both boxes sit on the wall');
+      await t.cmd('mep.drawRun', { systemId: b1.systemId, points: [[1.5, 0.4], [3, 0.4]], direct: true, start: { nodeId: b1.id }, end: { nodeId: b2.id } });
+      await t.cmd('mep.fitDevice', { frameId: b1.id, kind: 'socket' });
+      await t.cmd('mep.fitDevice', { frameId: b1.id, kind: 'switch' });
+      await select(t, b1.id);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-mep-frame-devices] li').count() === 2, 'the box lists its two devices');
+      await t.shot('mep-frame-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('mep.equipmentPlan');
+      await t.wait(800);
+      const eqView = await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().planViewId);
+      t.expect((await t.nodes()).find((n) => n.id === eqView)?.props.mepEquipment === 'equipment', 'Equipment plan makes a plan that draws the equipment');
+      await t.fit();
+      await t.shot('mep-equipment-plan', { of: '[data-testid=plan]', pad: 0 });
       await t.ui({ keyPlan: true });
     },
   },
