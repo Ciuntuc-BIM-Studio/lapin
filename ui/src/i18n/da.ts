@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Tegningsliste",
+  "Issue date": "Udgivelsesdato",
+  "Last issue": "Seneste udgivelse",
+  "A heading for each discipline, its sheets under it": "En overskrift for hver fagdisciplin med dens tegninger under",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Fagenes rækkefølge: navne eller koder adskilt af kommaer (A, P, M, E, G); de øvrige følger efter",
+  "The columns the index shows": "Kolonnerne listen viser",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Tegningstyper listen udelader (værkstedstegninger, detaljer)",
+  "A sheet needs a number.": "Et ark skal have et nummer.",
+  "A sheet needs a title.": "Et ark skal have en titel.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Gitterspær fra linjer",
   "Replace frame lines": "Erstat rammens linjer",
@@ -88,8 +98,26 @@ export const DA: Record<string, string> = {
   "Section (mm²)": "Tværsnit (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "Grænse (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "Mærkestrøm",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "Tavlens mærkestrøm (hovedafbryder eller indgangsenhed); en belastningsstrøm over den markeres. Tom: kontrolleres ikke",
+  "overloaded": "overbelastet",
+  "Cable": "Kabel",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "Kredsens strøm mod hvad dens tværsnit kan bære (systemets kabeltabel), og det mindste tværsnit der bærer den",
+  "Cable currents, copper": "Kabelstrømme, kobber",
+  "Cable currents, aluminium": "Kabelstrømme, aluminium",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "Tværsnit mm²:strøm A, hvad et kabel med det tværsnit bærer som installeret; et tværsnit mellem rækker tager rækken under det",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "Skriv rækkerne som tværsnit:strøm, f.eks. 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "Et kabel bærer strømmen i rækken for dets tværsnit; det foreslåede tværsnit er det mindste der bærer den. Lapins kabelstrømme er en vejledende skala af egen art, ikke standardens tabel: indtast din installations fra normen (installationsmetode, gruppering og temperatur).",
+  "Capacity (A)": "Strømværdi (A)",
+  "Suggested (mm²)": "Foreslået (mm²)",
+  "ΔU over": "ΔU over",
+  "Cable over": "Kabel over",
+  "ΔU and cable over": "ΔU og kabel over",
+  "Over rating": "Over mærkestrøm",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "Indbygningsdåse",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "Placer indbygningsdåser på vægge: rørene føres ind i dem, og enhederne sidder i dem. Enhedsværktøjet, sat til en dåse",
   "Modules": "Moduler",
   "In box": "I dåsen",
   "Take out of the box": "Tag ud af dåsen",
@@ -154,6 +182,7 @@ export const DA: Record<string, string> = {
   "Erase what is in the marquee": "Slet det, der er i markeringsrammen",
   "Clear the marquee (the selection stays)": "Fjern markeringsrammen (markeringen bliver)",
   "Nothing in the marquee.": "Intet i markeringsrammen.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Shift fjerner elementer fra markeringen i denne musestil; Ctrl tilføjer dem (Filer → Præferencer eller musestilen i statuslinjen).",
   "Marquee": "Markeringsramme",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Tegn et rektangel eller en polygon, der bliver på planen og vælger det, der er i den",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Markeringsramme: første hjørne [Polygon/Crossing/Clear]",
@@ -8286,6 +8315,11 @@ export const DA: Record<string, string> = {
   'Finished floor above base': 'Færdigt gulv over basen',
   'Wrap at free ends': 'Ombuk ved frie ender',
   'Shape at start': 'Form ved start',
+  'Cut angle at start': 'Skærevinkel ved start',
+  'Cut angle at end': 'Skærevinkel ved slut',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'Enden skåret skråt i plan, i grader fra vinkelret (0 eller tom: vinkelret). + fører venstre side (L) forbi enden, − højre side (R); snittet går gennem aksens ende, og hvert lag ender på det. Kun en fri ende: en samlet ende skæres af sin samling. Dens greb i plan trækker det.',
+  'Drag to cut the end at an angle (bevel)': 'Træk for at skære enden skråt (affasning)',
+  'Square this end': 'Gør denne ende vinkelret',
   'Shape at end': 'Form ved slut',
   'Opening closures': 'Åbningsafslutninger',
   'Closure': 'Afslutning',
@@ -12464,4 +12498,8 @@ export const DA_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} vist`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Markeringsramme: ${m[1]} valgt.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Kolonner (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Udeladt (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Et andet ark har nummeret ${m[1]}.`],
 ];

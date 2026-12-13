@@ -1,6 +1,16 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Borderou planșe",
+  "Issue date": "Data emiterii",
+  "Last issue": "Ultima emitere",
+  "A heading for each discipline, its sheets under it": "Un titlu pentru fiecare disciplină, cu planșele ei dedesubt",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Ordinea disciplinelor: numele sau codurile lor, separate prin virgulă (A, P, M, E, G); celelalte urmează",
+  "The columns the index shows": "Coloanele pe care le arată borderoul",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Tipurile de desen pe care borderoul le lasă deoparte (desene de execuție, detalii)",
+  "A sheet needs a number.": "O planșă are nevoie de un număr.",
+  "A sheet needs a title.": "O planșă are nevoie de un titlu.",
   // Members from lines: trusses and frames drawn as lines (decisions 3262–3266).
   "Truss from lines": "Fermă din linii",
   "Replace frame lines": "Înlocuiește liniile cadrului",
@@ -86,8 +96,26 @@ export const RO: Record<string, string> = {
   "Section (mm²)": "Secțiune (mm²)",
   "ΔU (%)": "ΔU (%)",
   "Limit (%)": "Limită (%)",
+  // Cables against their current, boards against their rating (decision 3270).
+  "Rated current": "Curent nominal",
+  "The board's rated current (its main switch or incoming device); its demand current over it is flagged. Empty: not checked": "Curentul nominal al tabloului (întrerupătorul general sau aparatul de intrare); curentul cerut peste el e semnalat. Gol: neverificat",
+  "overloaded": "supraîncărcat",
+  "Cable": "Cablu",
+  "The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it": "Curentul circuitului față de cel suportat de secțiunea lui (tabelul de cabluri al sistemului) și cea mai mică secțiune care îl suportă",
+  "Cable currents, copper": "Curenți admisibili, cupru",
+  "Cable currents, aluminium": "Curenți admisibili, aluminiu",
+  "Section mm²:current A, what a cable of that section carries as installed; a section between rows takes the row under it": "Secțiune mm²:curent A, cât suportă un cablu de acea secțiune așa cum e pozat; o secțiune între rânduri ia rândul de sub ea",
+  "Write the rows as section:current, e.g. 1.5:16, 2.5:20.": "Scrie rândurile ca secțiune:curent, de ex. 1.5:16, 2.5:20.",
+  "A cable carries the current of its section's row; the suggested section is the smallest that carries it. Lapin's cable currents are an indicative ladder of its own, not the standard's table: enter your installation's from the norm (its method, grouping and temperature).": "Un cablu suportă curentul din rândul secțiunii lui; secțiunea propusă e cea mai mică ce îl suportă. Curenții admisibili ai Lapin sunt o scară orientativă proprie, nu tabelul normei: introdu-i pe cei ai instalației tale din normativ (modul de pozare, gruparea și temperatura).",
+  "Capacity (A)": "Curent admisibil (A)",
+  "Suggested (mm²)": "Propusă (mm²)",
+  "ΔU over": "ΔU depășit",
+  "Cable over": "Cablu depășit",
+  "ΔU and cable over": "ΔU și cablu depășite",
+  "Over rating": "Peste curentul nominal",
   // Mounting boxes and the equipment in them (forum topic 451, decisions 3255–3257).
   "Mounting box": "Doză de aparataj",
+  "Place flush boxes on walls: conduits come into them and the devices go in them. The Device tool, set to a box": "Pune doze îngropate pe pereți: tuburile intră în ele, iar aparatele se montează în ele. Unealta Aparat, setată pe o doză",
   "Modules": "Module",
   "In box": "În doză",
   "Take out of the box": "Scoate din doză",
@@ -152,6 +180,7 @@ export const RO: Record<string, string> = {
   "Erase what is in the marquee": "Șterge ce e în cadrul de selecție",
   "Clear the marquee (the selection stays)": "Șterge cadrul de selecție (selecția rămâne)",
   "Nothing in the marquee.": "Nimic în cadrul de selecție.",
+  "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "În acest stil de mouse, Shift scoate elemente din selecție; Ctrl le adaugă (Fișier → Preferințe sau stilul de mouse din bara de stare).",
   "Marquee": "Cadru de selecție",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Desenează un dreptunghi sau un poligon care rămâne pe plan și selectează ce e în el",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Cadru de selecție: primul colț [Polygon/Crossing/Clear]",
@@ -8245,6 +8274,11 @@ export const RO: Record<string, string> = {
   'Finished floor above base': 'Pardoseala finită deasupra bazei',
   'Wrap at free ends': 'Întoarce finisajul la capetele libere',
   'Shape at start': 'Forma la început',
+  'Cut angle at start': 'Unghi de tăiere la început',
+  'Cut angle at end': 'Unghi de tăiere la sfârșit',
+  'The end cut at an angle in plan, in degrees from square (0 or empty: square). + takes the left face (L) on past the end, − the right face (R); the cut goes through the end of the axis and every layer ends on it. A free end only: a joined end is cut by its join. Its grip in plan drags it.': 'Capătul tăiat oblic în plan, în grade față de capătul drept (0 sau gol: drept). + duce fața stângă (L) dincolo de capăt, − fața dreaptă (R); tăietura trece prin capătul axei și fiecare strat se termină pe ea. Doar la un capăt liber: un capăt îmbinat e tăiat de îmbinarea lui. Mânerul lui din plan îl trage.',
+  'Drag to cut the end at an angle (bevel)': 'Trage ca să tai capătul oblic (teșit)',
+  'Square this end': 'Fă capătul drept',
   'Shape at end': 'Forma la sfârșit',
   'Opening closures': 'Închideri de goluri',
   'Closure': 'Închidere',
@@ -12421,4 +12455,8 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} afișate`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Cadru de selecție: ${m[1]} selectate.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Coloane (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Lăsate deoparte (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Altă planșă are numărul ${m[1]}.`],
 ];

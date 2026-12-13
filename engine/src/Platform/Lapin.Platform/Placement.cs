@@ -257,6 +257,10 @@ public static class Placement
         if (a["ridgeDirection"] is JsonArray { Count: >= 2 } rd) a["ridgeDirection"] = J(t.Dir(Args.PointOf(rd)));
         // A mirrored arc bulges to the other side of its chord.
         if (t.Mirrored && Json.Number(a[PathCurve.Key]) is { } rise && e.Class != IfcClass.Annotation) a[PathCurve.Key] = -rise;
+        // A free end's own cut (in-app report #307, decision 3341): mirrored, it turns the other way from square.
+        if (t.Mirrored && e.Class != IfcClass.Annotation)
+            foreach (var k in new[] { Joins.StartAngle, Joins.EndAngle })
+                if (Json.Number(a[k]) is { } deg) a[k] = -deg;
         return a;
     }
 

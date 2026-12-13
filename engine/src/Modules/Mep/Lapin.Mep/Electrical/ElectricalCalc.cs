@@ -4,22 +4,42 @@ using Lapin.Platform;
 
 namespace Lapin.Mep;
 
-/// <summary>A run of a circuit as worked out: the current it carries at its entry, its length as built, the drop along it and at its far end.</summary>
-public sealed record RunResult(string RunId, double Current, double Length, double Section, string Conductor, double Drop, double DropAtEnd);
+/// <summary>
+/// A run of a circuit as worked out: the current it carries at its entry, its length as built, the drop along it and at its far end;
+/// the demand (W, after the circuit's demand factor) and the number of loads beyond its entry, whose current it is (decision 3269);
+/// the current its cable carries and the smallest section of the table that carries its current (decision 3270).
+/// </summary>
+public sealed record RunResult(string RunId, double Current, double Length, double Section, string Conductor, double Drop, double DropAtEnd,
+    double Demand = 0, int Loads = 0, double? Capacity = null, double? Suggested = null)
+{
+    /// <summary>Its cable carries its current (or the table says nothing of its section).</summary>
+    public bool CableOk => Capacity is not { } c || Current <= c + 1e-9;
+}
 
 /// <summary>
 /// A circuit (a run leaving a board, its home run, and everything reached from it): its data as set (over the system's settings), its
-/// connected and demand loads, its current, its voltage drop at the farthest load (V and % of U₀) against its limit.
+/// connected and demand loads, its current, its voltage drop at the farthest load (V and % of U₀) against its limit; the current its
+/// cable carries and the smallest section that carries its current (decision 3270).
 /// </summary>
 public sealed record CircuitResult(string Id, string BoardId, string Name, string Use, int Phases, double CosPhi, double DemandFactor, double Section, string Conductor,
     double Connected, double Demand, double Current, double Length, double Drop, double DropPercent, double Limit, string? Farthest,
-    IReadOnlyList<RunResult> Runs, IReadOnlyList<string> Loads, IReadOnlyDictionary<string, double> Drops)
+    IReadOnlyList<RunResult> Runs, IReadOnlyList<string> Loads, IReadOnlyDictionary<string, double> Drops, double? Capacity = null, double? Suggested = null)
 {
+    /// <summary>Its voltage drop is within its limit.</summary>
     public bool Ok => DropPercent <= Limit + 1e-9;
+    /// <summary>Its cable carries its current, and so does every run's of it (or the table says nothing of a section).</summary>
+    public bool CableOk => (Capacity is not { } c || Current <= c + 1e-9) && Runs.All(r => r.CableOk);
 }
 
-/// <summary>A board: its circuits, their connected and demand loads summed, its diversity factor, its demand and current.</summary>
-public sealed record BoardResult(string Id, string Name, int Phases, double Connected, double Diversity, double Demand, double Current, IReadOnlyList<CircuitResult> Circuits);
+/// <summary>
+/// A board: its circuits, their connected and demand loads summed, its diversity factor, its demand and current; its rated current
+/// when the user gave one, and whether its current is over it (decision 3270).
+/// </summary>
+public sealed record BoardResult(string Id, string Name, int Phases, double Connected, double Diversity, double Demand, double Current, IReadOnlyList<CircuitResult> Circuits,
+    double? Rating = null)
+{
+    public bool Overloaded => Rating is { } r && Current > r + 1e-9;
+}
 
 public sealed record SystemResult(string Id, string Name, ElectricalSettings Settings, IReadOnlyList<BoardResult> Boards, IReadOnlyList<string> Unreached);
 
@@ -66,6 +86,18 @@ public static partial class ElectricalCalc
 
     static int Phases(Entity e) => e.NumOrNull("phases") is 3 ? 3 : 1;
 
+    /// <summary>
+    /// Every run on a board's circuit, by its id, with its circuit (decision 3269): the one entry point for what a module built over
+    /// this one reads of a run's demand and current, so there is one electrical calculation. A run no board reaches is not in it.
+    /// </summary>
+    public static IReadOnlyDictionary<string, (RunResult Run, CircuitResult Circuit)> RunsOf(SystemResult r)
+    {
+        var o = new Dictionary<string, (RunResult, CircuitResult)>();
+        foreach (var c in r.Boards.SelectMany(b => b.Circuits))
+            foreach (var x in c.Runs) o.TryAdd(x.RunId, (x, c));
+        return o;
+    }
+
     public static IEnumerable<SystemResult> All(IModelView m) =>
         Systems.All(m).Where(s => Systems.Service(s) == Services.Electrical).Select(s => Of(m, s));
 
@@ -105,7 +137,8 @@ public static partial class ElectricalCalc
             var diversity = board.NumOrNull("diversity") is { } own && own > 0 && own <= 1 ? own : s.DiversityFor(circuits.Count);
             var demand = circuits.Sum(c => c.Demand) * diversity;
             var phases = Phases(board);
-            var result = new BoardResult(board.Id, board.Name, phases, connected, diversity, demand, Current(demand, phases, s.CosPhi, s), circuits);
+            var rating = board.NumOrNull("rating") is { } rated && rated > 0 ? rated : (double?)null;
+            var result = new BoardResult(board.Id, board.Name, phases, connected, diversity, demand, Current(demand, phases, s.CosPhi, s), circuits, rating);
             busy.Remove(board.Id);
             boards[board.Id] = result;
             return result;
@@ -119,6 +152,7 @@ public static partial class ElectricalCalc
             public double Entry;
             public double Own;
             public double Total;
+            public int Count;
             public readonly List<(Vertex Child, double Station)> Children = [];
         }
 
@@ -179,7 +213,12 @@ public static partial class ElectricalCalc
             return new TreeOf(root, subBoards, loads, runs);
         }
 
-        static double Sum(Vertex v) => v.Total = v.Own + v.Children.Sum(c => Sum(c.Child));
+        static double Sum(Vertex v)
+        {
+            v.Total = v.Own + v.Children.Sum(c => Sum(c.Child));
+            v.Count = (v.Own > 0 ? 1 : 0) + v.Children.Sum(c => c.Child.Count);
+            return v.Total;
+        }
 
         double PlanLength(Entity run)
         {
@@ -235,14 +274,16 @@ public static partial class ElectricalCalc
                     }
                     worst = Math.Max(worst, drop);
                 }
-                runs.Add(new RunResult(run.Id, Current(v.Total * factor, phases, cos, s), length3d, sec, cond, worst, dropIn + worst));
+                var amps = Current(v.Total * factor, phases, cos, s);
+                runs.Add(new RunResult(run.Id, amps, length3d, sec, cond, worst, dropIn + worst, v.Total * factor, v.Count, s.Capacity(cond, sec), s.Suggested(cond, amps)));
             }
             Down(tree.Root, 0);
             var farthest = loads.Select(x => (x.Id, Drop: drops.GetValueOrDefault(x.Id))).OrderByDescending(x => x.Drop).FirstOrDefault();
             var dropV = farthest.Id != null ? farthest.Drop : runs.Select(r => r.DropAtEnd).DefaultIfEmpty(0).Max();
+            var current = Current(demand, phases, cos, s);
             return new CircuitResult(home.Id, board.Id, home.Str("circuit") is { Length: > 0 } name ? name : home.Name, use, phases, cos, factor, section, conductor,
-                connected, demand, Current(demand, phases, cos, s), runs.Sum(r => r.Length), dropV, 100 * dropV / s.U0, limit, farthest.Id,
-                runs, [.. loads.Select(x => x.Id)], drops);
+                connected, demand, current, runs.Sum(r => r.Length), dropV, 100 * dropV / s.U0, limit, farthest.Id,
+                runs, [.. loads.Select(x => x.Id)], drops, s.Capacity(conductor, section), s.Suggested(conductor, current));
         }
     }
 
@@ -260,7 +301,8 @@ public static partial class ElectricalCalc
     public static JsonObject Json(BoardResult b) => new()
     {
         ["id"] = b.Id, ["name"] = b.Name, ["phases"] = b.Phases, ["connected"] = R(b.Connected, 1), ["diversity"] = R(b.Diversity), ["demand"] = R(b.Demand, 1),
-        ["current"] = R(b.Current, 2), ["circuits"] = new JsonArray([.. b.Circuits.Select(c => (JsonNode)Json(c))]),
+        ["current"] = R(b.Current, 2), ["rating"] = b.Rating, ["overloaded"] = b.Overloaded,
+        ["circuits"] = new JsonArray([.. b.Circuits.Select(c => (JsonNode)Json(c))]),
     };
 
     public static JsonObject Json(CircuitResult c) => new()
@@ -268,13 +310,15 @@ public static partial class ElectricalCalc
         ["id"] = c.Id, ["boardId"] = c.BoardId, ["name"] = c.Name, ["use"] = c.Use, ["phases"] = c.Phases, ["cosPhi"] = c.CosPhi, ["demandFactor"] = c.DemandFactor,
         ["section"] = c.Section, ["conductor"] = c.Conductor, ["connected"] = R(c.Connected, 1), ["demand"] = R(c.Demand, 1), ["current"] = R(c.Current, 2),
         ["length"] = R(c.Length, 2), ["drop"] = R(c.Drop), ["dropPercent"] = R(c.DropPercent), ["limit"] = c.Limit, ["ok"] = c.Ok, ["farthest"] = c.Farthest,
+        ["capacity"] = c.Capacity, ["suggested"] = c.Suggested, ["cableOk"] = c.CableOk,
         ["runs"] = new JsonArray([.. c.Runs.Select(x => (JsonNode)Json(x))]), ["loads"] = new JsonArray([.. c.Loads.Select(x => (JsonNode)x)]),
     };
 
     public static JsonObject Json(RunResult x) => new()
     {
         ["id"] = x.RunId, ["current"] = R(x.Current, 2), ["length"] = R(x.Length, 2), ["section"] = x.Section, ["conductor"] = x.Conductor,
-        ["drop"] = R(x.Drop), ["dropAtEnd"] = R(x.DropAtEnd),
+        ["drop"] = R(x.Drop), ["dropAtEnd"] = R(x.DropAtEnd), ["demand"] = R(x.Demand, 1), ["loads"] = x.Loads,
+        ["capacity"] = x.Capacity, ["suggested"] = x.Suggested, ["cableOk"] = x.CableOk,
     };
 
     /// <summary>

@@ -32,6 +32,7 @@ import { LengthField } from '../../shell/cells';
 import { axisFromReference, referenceArc } from '../../viewport/wallReference';
 import { withJoinTargets } from './joinTarget';
 import { cornerStep, wallCorners } from '../../viewport/wallCorners';
+import { endAngleGrips, endJoined } from './wallEndAngle';
 import { askLength } from '../../shell/AskBox';
 import { WallLayers } from './WallLayers';
 import { asStructural } from './structuralTools';
@@ -475,6 +476,9 @@ function wallGrips(node: NodeDto, view?: GripView): Grip[] {
     // Insert new node on the edge palette splits the wall there (forum topic 375).
     ...withSplit(withWallCorners(node, line, withAutoJoinMenus(node.id, node.props, ends)), node.id),
     flipAcross(c, flipped ? 1 : -1, 'Flip: swap the wall\'s faces (its exterior goes to the other side)', () => ({ command: 'architecture.flipWall', args: { ids: sameKind(node) } })),
+    // In-app report #307 (decision 3340): each free end's cut line, dragged round the end to bevel it.
+    ...endAngleGrips(node.id, c, node.props, wallFaces(node), (end) => !endJoined(node.id, c, end, s.nodes, s.relations.values(),
+      (n) => { const f = wallFaces(n); return f.left - f.right; }, (n) => (n.type === 'IfcWall' ? arcOf(n.props) : null))),
   ];
 }
 /**
