@@ -2619,14 +2619,16 @@ public static partial class IfcExport
                     if (op.Class != IfcClass.OpeningElement)
                     {
                         // A void that is an element of its own (a platform in the terrain): its host's body already shows it, so it has no
-                        // producer of its own; it is written without a body, with its intent, where its host is.
-                        if (!written.ContainsKey(oid) && s.Catalog.Geometry(op.Class) == null && IsElementClass(op))
+                        // body of its own (no producer, or one that gives it only its outline to be picked by, issue #306); it is written
+                        // without a body, with its intent and its quantities (a platform's cut and fill), where its host is.
+                        if (!written.ContainsKey(oid) && IsElementClass(op) && (s.Catalog.Geometry(op.Class) == null || s.Geometry(oid) is not { Parts.Count: > 0 }))
                         {
                             var k = KindOf(op);
                             var r = Product(k, Gid(op.Id), op.Name, k.ObjectType, Place(place, 0), Null, op.Id);
                             written[oid] = r;
                             Contain(contained.First(c => c.Value.Contains(entity)).Key, r);
                             Properties(op, k, r, null, [("LapinHost", e.Id)]);
+                            Quantities(op, r, false);
                             Elements++;
                         }
                         pendingVoids.Add((rel, e.Id, oid));

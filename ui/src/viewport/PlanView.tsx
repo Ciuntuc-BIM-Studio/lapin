@@ -44,7 +44,7 @@ import { LiveBar, LiveBox } from './LiveBox';
 import { InPlaceText } from './inPlaceText/InPlaceText';
 import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, parseLength, useLive } from './liveInput';
 import { useHighlight } from '../app/highlight';
-import { markSelected, nearestOf, pickAllAt, pickAt, regionIds } from './planPick';
+import { isPickArea, markSelected, nearestOf, pickAllAt, pickAt, regionIds } from './planPick';
 import { dismissHeldMeasure, useMeasureHeld } from '../modules/core/measure';
 import { MeasureMarks } from '../modules/core/MeasureMarks';
 import { baseMoved, clearRefDirection, pickRefEdge, REF_COMMANDS, shapeSegments, takesRefDirection, useRefDirection } from './refDirection';
@@ -482,7 +482,7 @@ export function PlanView() {
   const extra = useMemo(() => {
     const o: Shape[] = [];
     for (const r of snapItems) for (const it of r.plan) {
-      if (it.kind === 'label' || it.kind === 'hit' || it.kind === 'grid' || it.kind === 'reach') continue;
+      if (it.kind === 'label' || isPickArea(it.kind) || it.kind === 'grid' || it.kind === 'reach') continue;
       const ps = pairs(it.points);
       for (let i = 0; i + 1 < ps.length + (it.closed ? 1 : 0); i++) o.push({ type: 'line', a: ps[i], b: ps[(i + 1) % ps.length] });
     }
@@ -501,7 +501,7 @@ export function PlanView() {
     if (!r) return [];
     const o: Shape[] = [];
     for (const it of r.plan) {
-      if (it.kind === 'label' || it.kind === 'hit' || it.kind === 'grid') continue;
+      if (it.kind === 'label' || isPickArea(it.kind) || it.kind === 'grid') continue;
       const ps = pairs(it.points);
       if (ps.length >= 2) o.push({ type: 'polyline', pts: ps, closed: it.closed });
     }
@@ -1698,7 +1698,7 @@ export function PlanView() {
           {underStyle.color && <defs><filter id="plan-underlay-tint" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={tintMatrix(underStyle.color)} /></filter></defs>}<DrawingLayer drawing={underDrawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
         {drawing && (planDrawing || siteView) && <g className={fadesDrawing(scope, ownPlan) ? 'scoped-out' : inside ? 'drill-out' : undefined}><DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
         <g className={`plan-items${drawing && (planDrawing || siteView) ? ' ghost' : ''}${scope ? ' scoped' : ''}${inside ? ' drilled' : ''}`}>
-          {drawn.map(({ key, r, kind, d, closed, text, at, pattern }) => kind === 'hit' && !shown.has(r.nodeId) ? null : kind === 'label' ? (
+          {drawn.map(({ key, r, kind, d, closed, text, at, pattern }) => isPickArea(kind) && !shown.has(r.nodeId) ? null : kind === 'label' ? (
             <text key={key} x={at.x} y={at.y} className="plan-label">{text}</text>
           ) : (
             <path key={key} d={d} strokeDasharray={pattern && DASHES[pattern] ? DASHES[pattern].map((mm) => mm * (drawing?.scale ?? 100) / 1000 * view.scale).join(' ') : undefined}

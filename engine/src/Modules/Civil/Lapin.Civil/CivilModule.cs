@@ -72,6 +72,9 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         ], "#9aa3ad", Kind: "type"));
         r.Geometry(IfcClass.GeographicElement, Terrains.Geometry);
         r.Quantities(IfcClass.GeographicElement, Terrains.Quantities);
+        // A platform: its outline, picked over its terrain, and its cut and fill (issue #306); a ditch none of its own.
+        r.Geometry(IfcClass.EarthworksCut, Terrains.PlatformGeometry);
+        r.Quantities(IfcClass.EarthworksCut, Terrains.PlatformQuantities);
         r.Geometry(IfcClass.Pavement, (e, m, _) => Paths.Geometry(e, m));
         r.Quantities(IfcClass.Pavement, Paths.Quantities);
         // A wall with batters, segments of its own, a toe, a heel or a key is built by BatteredWalls (docs/plan-wing-walls.md); one whose

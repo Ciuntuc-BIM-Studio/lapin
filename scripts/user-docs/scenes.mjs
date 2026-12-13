@@ -9694,6 +9694,51 @@ export const scenes = [
     },
   },
   {
+    // In-app idea #306: a click on a platform selects the platform, not the terrain under it (in plan and in 3D; Tab goes on to the
+    // terrain), and its properties show its own cut, fill and net against the ground, the terrain's numbers for it.
+    id: 'site-platform-pick',
+    touches: ['civil', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      // Ground rising 0.2 m a metre (0 → 2 m under the platform), a 10 × 10 m platform at +1.00 with 1:2 slopes.
+      const rows = [];
+      for (let x = -20; x <= 30; x += 5) for (let y = -20; y <= 30; y += 5) rows.push(`${x} ${y} ${100 + 0.2 * x}`);
+      const terrain = (await t.cmd('civil.addTerrain', { text: rows.join('\n'), datum: 100, storeyId: s, interval: 0.5, majorEvery: 2, name: 'Survey' })).id;
+      const pad = (await t.cmd('civil.addPlatform', { terrainId: terrain, x1: 0, y1: 0, x2: 10, y2: 10, elevation: 1.0, name: 'Pad' })).id;
+      await t.cmd('civil.updatePlatform', { id: pad, cutSlope: 2, fillSlope: 2 });
+      const selection = () => t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selection);
+      // In plan: a click inside the platform's outline takes the platform.
+      await t.ui({ storeyId: s, selection: null, selected: [] });
+      await t.wait(1200);
+      await t.fit();
+      await t.wait(600);
+      const [px, py] = await t.planPoint(3, 6);
+      await t.page.mouse.click(px, py);
+      await t.wait(800);
+      t.expect(await selection() === pad, `a click inside the platform in plan selects it (${await selection()})`);
+      // In 3D: the same, the platform's outline drawn while selected.
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -0.55, distance: 38, target: { x: 5, y: 5, z: 1 } }, false));
+      await t.wait(1500);
+      const at = await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.({ x: 4, y: 6, z: 1 }) ?? null);
+      t.expect(at, 'the platform is in the 3D view');
+      await t.page.mouse.move(at.x, at.y, { steps: 3 });
+      await t.page.mouse.click(at.x, at.y);
+      await t.wait(1200);
+      t.expect(await selection() === pad, `a click on the platform in 3D selects it, not the terrain (${await selection()})`);
+      await t.page.mouse.move(5, 5);
+      await t.wait(600);
+      await t.shot('site-platform-3d', { of: 'canvas', pad: 0 });
+      // Its properties: the elevation, the slopes, and its own cut, fill and net (≈ 50.926 m³ each, net 0).
+      t.expect(await t.page.locator('[data-testid=platform-cut]').count() === 1, 'the platform shows its cut and fill');
+      await t.page.locator('[data-testid=platform-net]').scrollIntoViewIfNeeded();
+      await t.shot('site-platform-earthwork', { of: 'aside.props', pad: 0, maxHeight: 520 });
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
     // A view's annotations (issue #111): a site plan's north arrow, selected, its properties; moved by hand it stays where it is put.
     id: 'view-north-arrow',
     touches: ['core'],

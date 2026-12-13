@@ -8,13 +8,13 @@
 import { ProfileButton } from './ProfileButton';
 import { useEffect, useMemo, useState } from 'react';
 import type { NodeDto } from '../../engine/protocol';
-import { execute, query, useSession } from '../../engine/session';
+import { engine, execute, query, useSession } from '../../engine/session';
 import { notify, useUi } from '../../app/store';
 import { isDitch } from './prefs';
 import { t, useLang } from '../../i18n';
 import { groupedSpecies, speciesName, type Species } from './species';
 import { VEGETATION_MODES } from '../core/viewStyles';
-import { formatLength, lengthText } from '../../engine/unitsStore';
+import { formatLength, lengthText, useStandards, volumeText } from '../../engine/unitsStore';
 import { LengthField, NumberField } from '../../shell/cells';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { segmentRows } from './retainingWall';
@@ -68,8 +68,38 @@ export function EarthworkSection({ node }: { node: NodeDto }) {
           const made = r as { id?: string; notes?: string[] } | null;
           if (made?.id) { useUi.setState({ selected: [made.id] }); if (made.notes?.length) notify(made.notes[0]); }
         })}>Convert slopes to grading</button></dd></>}
+      <PlatformEarthwork id={node.id} />
     </dl>
   );
+}
+
+/** A platform's set of its earthwork (CutVolume, FillVolume, NetVolume, m³), as the engine measures it; null when it levels nothing. */
+export function earthworkOf(sets: { name: string; part?: string | null; quantities: { name: string; value: number }[] }[] | null | undefined): { cut: number; fill: number; net: number } | null {
+  const set = sets?.find((s) => s.name === 'Lapin_EarthworkQuantities' && !s.part);
+  const v = (n: string) => set?.quantities.find((q) => q.name === n)?.value;
+  const cut = v('CutVolume'), fill = v('FillVolume');
+  return cut == null || fill == null ? null : { cut, fill, net: v('NetVolume') ?? cut - fill };
+}
+
+/**
+ * The ground a platform takes away and brings (in-app idea #306): between its level and the terrain, inside its outline and over
+ * its slopes, worked out by the engine on every change (the same numbers as the terrain's, in schedules and IFC).
+ */
+function PlatformEarthwork({ id }: { id: string }) {
+  const version = useSession((s) => s.version);
+  useStandards((s) => s.volumeUnit);
+  const [works, setWorks] = useState<{ cut: number; fill: number; net: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    engine.call<Parameters<typeof earthworkOf>[0]>('quantities.of', { id }).then((r) => { if (live) setWorks(earthworkOf(r)); }).catch(() => live && setWorks(null));
+    return () => { live = false; };
+  }, [id, version]);
+  if (!works) return null;
+  return <>
+    <dt data-i18n-ctx="earthwork">Cut</dt><dd className="num" data-testid="platform-cut">{volumeText(works.cut)}</dd>
+    <dt data-i18n-ctx="earthwork">Fill</dt><dd className="num" data-testid="platform-fill">{volumeText(works.fill)}</dd>
+    <dt>Net cut − fill</dt><dd className="num" data-testid="platform-net">{volumeText(Math.abs(works.net) < 5e-4 ? 0 : works.net)}</dd>
+  </>;
 }
 
 export function PathSection({ node }: { node: NodeDto }) {

@@ -79,6 +79,14 @@ In 3D, **Visibility / Graphics** hides a view's paths, roads, kerbs and pavement
 
 **Modify → Split element** cuts a platform in two along a line of two points (each part levelled at the same height, its holes on the part they lie in, a hole the line crosses refuses), and **Modify → Trim/Extend elements** trims a platform or the parcel by a straight boundary, keeping the side you click. A terrain keeps one parcel: it is trimmed, not split.
 
+**Selecting a platform.** A platform lies over its terrain: a click inside its outline, in a plan, a site plan or the 3D view, selects the platform, and a click on the ground anywhere else the terrain. To take the terrain under a platform, press <kbd>Tab</kbd> with the pointer over it (the status line says *2 of 2: Survey*) and click, or pick the terrain in the project browser. Selected, the platform's outline is drawn in the selection's colour, in 3D too. A tool that works on the terrain still takes the terrain under a platform, and what is placed on the ground stands on the ground there.
+
+**A platform's cut and fill.** A platform's properties show its own **Cut**, **Fill** and **Net cut − fill**: the ground it takes away above its level and the fill it brings below it, inside its outline and over its slopes, between its level and the terrain as it was before it. They are worked out again at every change (a new elevation, slope or outline) and are the same numbers as the terrain's set for it; they are its quantities too (*Lapin_EarthworkQuantities*: *CutVolume*, *FillVolume*, *NetVolume*), so a schedule of platforms lists them and the IFC file writes them on the platform.
+
+![A platform selected over its terrain in 3D, its outline lit](shots/site-platform-3d.webp)
+
+![The platform's properties: its elevation, its slopes, and its own cut, fill and net](shots/site-platform-earthwork.webp)
+
 ### Property lines and setbacks
 
 The parcel is the **property line**, and it is drawn in **every plan**: the plans of every storey, not only the terrain's, and the site plans. Its **setback lines** are drawn from it: select the terrain, and under **Parcel** in its properties type a distance for the **Front**, the **Side** and the **Rear**, then give each edge of the parcel its role (or pick the front edge and **assign roles**: the edge opposite it becomes the rear, the others the sides). An edge can have a distance of its **own** over its role's (0: none, and its neighbours' setback lines run on to the parcel's edge) and a **label** of its own in place of the role's name. Each setback line is the parcel's edge moved inwards by its distance, the lines meeting where they cross (an arc edge's runs along a concentric arc); it is worked out again whenever the parcel or a distance changes, so it always follows. **Distance labels** writes each line's name and distance along it ("Front setback 5.00 m"); properties also say the area left inside the setbacks. Each change is one undo step.
