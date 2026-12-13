@@ -1537,6 +1537,7 @@
     {"name":"schedule.kinds","module":"architecture","args":[]},
     {"name":"schedule.layout","module":"architecture","args":[{"name":"id","type":"str"},{"name":"maxWidth","type":"float"}]},
     {"name":"schedule.partSources","module":"architecture","args":[]},
+    {"name":"schedule.sheetOptions","module":"architecture","args":[]},
     {"name":"schedule.shippedTemplates","module":"architecture","args":[]},
     {"name":"schedule.takeoffClasses","module":"architecture","args":[]},
     {"name":"schedule.templatePreview","module":"architecture","args":[{"name":"builtin","type":"str"},{"name":"text","type":"str"}]},

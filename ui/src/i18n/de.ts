@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Planverzeichnis",
+  "Issue date": "Ausgabedatum",
+  "Last issue": "Letzte Ausgabe",
+  "A heading for each discipline, its sheets under it": "Eine Überschrift je Disziplin, ihre Pläne darunter",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Reihenfolge der Disziplinen: Namen oder Kürzel, durch Kommas getrennt (A, P, M, E, G); die übrigen folgen",
+  "The columns the index shows": "Die Spalten, die das Verzeichnis zeigt",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Zeichnungsarten, die das Verzeichnis auslässt (Werkstattzeichnungen, Details)",
+  "A sheet needs a number.": "Ein Plan braucht eine Nummer.",
+  "A sheet needs a title.": "Ein Plan braucht einen Titel.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Gleichzeitigkeit",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Eigener Gleichzeitigkeitsfaktor des Verteilers; leer: nach Anzahl der Stromkreise (Tabelle des Systems)",
@@ -12391,4 +12401,8 @@ export const DE_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} sichtbar`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Auswahlrechteck: ${m[1]} ausgewählt.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Spalten (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Ausgelassen (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Ein anderer Plan hat die Nummer ${m[1]}.`],
 ];

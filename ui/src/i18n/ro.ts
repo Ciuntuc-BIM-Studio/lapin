@@ -1,6 +1,16 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Borderou planșe",
+  "Issue date": "Data emiterii",
+  "Last issue": "Ultima emitere",
+  "A heading for each discipline, its sheets under it": "Un titlu pentru fiecare disciplină, cu planșele ei dedesubt",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Ordinea disciplinelor: numele sau codurile lor, separate prin virgulă (A, P, M, E, G); celelalte urmează",
+  "The columns the index shows": "Coloanele pe care le arată borderoul",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Tipurile de desen pe care borderoul le lasă deoparte (desene de execuție, detalii)",
+  "A sheet needs a number.": "O planșă are nevoie de un număr.",
+  "A sheet needs a title.": "O planșă are nevoie de un titlu.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Simultaneitate",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Coeficientul de simultaneitate propriu al tabloului; gol: după numărul de circuite (tabelul sistemului)",
@@ -12385,4 +12395,8 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} afișate`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Cadru de selecție: ${m[1]} selectate.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Coloane (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Lăsate deoparte (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Altă planșă are numărul ${m[1]}.`],
 ];

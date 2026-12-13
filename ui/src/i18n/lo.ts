@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "ສາລະບານແຜ່ນແບບ",
+  "Issue date": "ວັນທີອອກ",
+  "Last issue": "ການອອກຫຼ້າສຸດ",
+  "A heading for each discipline, its sheets under it": "ຫົວຂໍ້ສຳລັບແຕ່ລະສາຂາ, ແຜ່ນແບບຂອງມັນຢູ່ລຸ່ມ",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "ລຳດັບຂອງສາຂາ: ຊື່ ຫຼື ລະຫັດ, ຂັ້ນດ້ວຍຈຸດ (A, P, M, E, G); ສາຂາອື່ນຕາມມາ",
+  "The columns the index shows": "ຖັນທີ່ສາລະບານສະແດງ",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "ປະເພດແບບທີ່ສາລະບານບໍ່ລວມ (ແບບການຜະລິດ, ລາຍລະອຽດ)",
+  "A sheet needs a number.": "ແຜ່ນແບບຕ້ອງມີເລກ.",
+  "A sheet needs a title.": "ແຜ່ນແບບຕ້ອງມີຊື່.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "ຄວາມພ້ອມກັນ",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "ຄ່າຄວາມພ້ອມກັນຂອງຕູ້ເອງ; ວ່າງ: ຕາມຈຳນວນວົງຈອນ (ຕາຕະລາງຂອງລະບົບ)",
@@ -12485,4 +12495,8 @@ export const LO_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} ສະແດງ`],
   [/^Marquee: (\d+) selected\.$/, (m) => `ກອບເລືອກ: ເລືອກ ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `ຖັນ (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `ບໍ່ລວມ (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `ແຜ່ນແບບອື່ນມີເລກ ${m[1]} ແລ້ວ.`],
 ];

@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Ведомость листов",
+  "Issue date": "Дата выпуска",
+  "Last issue": "Последний выпуск",
+  "A heading for each discipline, its sheets under it": "Заголовок для каждой дисциплины, её листы под ним",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Порядок дисциплин: названия или коды через запятую (A, P, M, E, G); остальные следуют за ними",
+  "The columns the index shows": "Столбцы, которые показывает ведомость",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Виды чертежей, которые ведомость не включает (чертежи изготовления, узлы)",
+  "A sheet needs a number.": "Листу нужен номер.",
+  "A sheet needs a title.": "Листу нужно название.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Одновременность",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Собственный коэффициент одновременности щита; пусто: по числу цепей (таблица системы)",
@@ -18590,4 +18600,8 @@ export const RU_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} видимы`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Рамка выделения: выделено ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Столбцы (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Исключено (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Другой лист уже имеет номер ${m[1]}.`],
 ];

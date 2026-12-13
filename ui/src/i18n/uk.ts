@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "Відомість аркушів",
+  "Issue date": "Дата випуску",
+  "Last issue": "Останній випуск",
+  "A heading for each discipline, its sheets under it": "Заголовок для кожної дисципліни, її аркуші під ним",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "Порядок дисциплін: назви або коди через кому (A, P, M, E, G); решта йдуть далі",
+  "The columns the index shows": "Стовпці, які показує відомість",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "Види креслень, які відомість не включає (креслення виготовлення, вузли)",
+  "A sheet needs a number.": "Аркушу потрібен номер.",
+  "A sheet needs a title.": "Аркушу потрібна назва.",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "Одночасність",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "Власний коефіцієнт одночасності щита; порожньо: за кількістю кіл (таблиця системи)",
@@ -18592,4 +18602,8 @@ export const UK_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `${m[1]} / ${m[2]} видимі`],
   [/^Marquee: (\d+) selected\.$/, (m) => `Рамка виділення: виділено ${m[1]}.`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `Стовпці (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `Виключено (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `Інший аркуш уже має номер ${m[1]}.`],
 ];

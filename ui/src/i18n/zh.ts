@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The sheet index (in-app idea #300, decision 3320).
+  "Sheet index": "图纸目录",
+  "Issue date": "发布日期",
+  "Last issue": "最近发布",
+  "A heading for each discipline, its sheets under it": "每个专业一个标题，其图纸列在下面",
+  "The disciplines' order: their names or codes, separated by commas (A, P, M, E, G); the others follow": "专业顺序：名称或代码，用逗号分隔（A, P, M, E, G）；其余的排在后面",
+  "The columns the index shows": "目录显示的列",
+  "Kinds of drawing the index leaves out (shop drawings, details)": "目录不列出的图纸类别（加工图、详图）",
+  "A sheet needs a number.": "图纸需要编号。",
+  "A sheet needs a title.": "图纸需要标题。",
   // The electrical calculation (decisions 3258–3260).
   "Diversity": "同时系数",
   "The board's own diversity factor; empty: by its number of circuits (the system's table)": "配电箱自身的同时系数；留空：按回路数（系统的表）",
@@ -12423,4 +12433,8 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // Layer combinations and the Marquee (decisions 3130–3131).
   [/^(\d+) \/ (\d+) shown$/, (m) => `显示 ${m[1]} / ${m[2]}`],
   [/^Marquee: (\d+) selected\.$/, (m) => `选取框：已选择 ${m[1]} 个。`],
+  // The sheet index (in-app idea #300, decision 3320).
+  [/^Columns \((\d+)\)$/, (m) => `列 (${m[1]})`],
+  [/^Left out \((\d+)\)$/, (m) => `已排除 (${m[1]})`],
+  [/^Another sheet is numbered (.+)\.$/, (m) => `另一张图纸的编号是 ${m[1]}。`],
 ];
