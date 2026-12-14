@@ -36,6 +36,10 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
         // Forum topic 412 (decisions 1880–1882): a timber-frame wall's U-value takes its core as bridged by the frame's studs, their
         // width and spacing from the type's frame, live; the studs' material is the one the core's own bridge names, else the project's timber.
         Thermal.AddFraming(Id, StudBridge);
+        // Forum topic 512 (decision 3460): a timber-frame wall's boards are its layer's pieces and the insulation between its studs is
+        // its core's, so its quantities (a takeoff by material, the estimate) count them under their layers' materials; the members stay
+        // the Timber schedule's.
+        Walls.AddLayerPieces(Id, LayerPiece);
 
         // A joisted floor type (decision 244): {id (a floor type), spec (null: built of its layers)}.
         r.Command("setFloorJoists", "Floor joists", (ctx, a) =>
@@ -421,6 +425,15 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
         var o = layers.ToList();
         o[core] = l with { Bridge = new ThermalBridgeInput(material, name, spec.Stud.W, spec.Spacing, null, "framing") };
         return o;
+    }
+
+    /// <summary>The layer a framed wall's part stands for: a board's (<c>wood-board:{layer}:{n}</c>), the insulation's core; null for a member or anything else.</summary>
+    public static int? LayerPiece(GeometryPart p, IReadOnlyList<Walls.Band> bands)
+    {
+        if (p.Key == "wood-insulation") return bands.Where(b => b.Core).Select(b => (int?)b.Index).FirstOrDefault();
+        if (p.Key is { } k && k.StartsWith("wood-board:", StringComparison.Ordinal) && k.Split(':') is [_, var l, ..]
+            && int.TryParse(l, NumberStyles.Integer, CultureInfo.InvariantCulture, out var layer)) return layer;
+        return null;
     }
 
     /// <summary>Each framed body the filter returns, with the frame it was built from (read back by the queries and the schedule).</summary>

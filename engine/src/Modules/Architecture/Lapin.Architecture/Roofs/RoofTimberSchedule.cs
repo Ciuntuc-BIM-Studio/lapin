@@ -13,7 +13,20 @@ public sealed class RoofTimberSchedule : IScheduleSource
     public string Kind => "roofTimber";
     public string Label => "Roof timber";
 
-    public sealed record Row(string Roof, string Role, string Section, string Grade, double Length, int Count, double Volume);
+    /// <summary>
+    /// A line of the cutting list: its pieces' length to 10 mm (<see cref="Length"/>, what groups them) and, when known, their exact
+    /// lengths added up (<see cref="TotalLength"/>; forum topic 512): the total length is that sum, not the rounded length times the pieces.
+    /// </summary>
+    public sealed record Row(string Roof, string Role, string Section, string Grade, double Length, int Count, double Volume, double? TotalLength = null)
+    {
+        public double Total => TotalLength ?? Length * Count;
+    }
+
+    /// <summary>
+    /// A length to 10 mm as Lapin's tables write it (a half up, as the number reads: 2.065 m is 2.07), what the cutting list groups
+    /// its pieces by, so a line's length is the one its column shows.
+    /// </summary>
+    public static double To10mm(double length) => double.Parse(length.ToString("0.00", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
 
     public static List<Row> Rows(IModelView m)
     {
@@ -22,9 +35,9 @@ public sealed class RoofTimberSchedule : IScheduleSource
         {
             if (Roof.Resolve(roof, m) is not { Framed: true } r || Roof.Solve(r).Shape is not { } shape) continue;
             var members = RoofParts.Framing(r, shape, RoofOpenings.Place(roof, shape, m, []));
-            o.AddRange(members.GroupBy(x => (x.Role, Section: Roof.TimberSection(x), Length: Math.Round(x.Length, 2)))
+            o.AddRange(members.GroupBy(x => (x.Role, Section: Roof.TimberSection(x), Length: To10mm(x.Length)))
                 .OrderBy(g => Order(g.Key.Role)).ThenBy(g => g.Key.Section, NaturalOrder.IgnoreCase).ThenByDescending(g => g.Key.Length)
-                .Select(g => new Row(roof.Name, RoofParts.RoleLabel(g.Key.Role), g.Key.Section, r.Grade, g.Key.Length, g.Count(), g.Sum(x => x.Volume))));
+                .Select(g => new Row(roof.Name, RoofParts.RoleLabel(g.Key.Role), g.Key.Section, r.Grade, g.Key.Length, g.Count(), g.Sum(x => x.Volume), g.Sum(x => x.Length))));
         }
         return o;
     }
@@ -36,7 +49,8 @@ public sealed class RoofTimberSchedule : IScheduleSource
     /// </summary>
     public static ElementPart Part(string key, string role, object roleOrder, string section, string grade, double length, double volume, int elementOrder) =>
         ElementPart.Of(key, ("memberRole", role), ("memberRoleOrder", roleOrder), ("timberSection", section), ("timberGrade", grade),
-            ("timberLength", new FieldValue(Math.Round(length, 2), Math.Round(length, 2).ToString("0.00", CultureInfo.InvariantCulture))),
+            // Its exact length, shown (and grouped) to 10 mm: a column adding lengths up adds the exact ones (forum topic 512).
+            ("timberLength", new FieldValue(length, To10mm(length).ToString("0.00", CultureInfo.InvariantCulture))),
             ("timberVolume", volume), ("timberElementOrder", elementOrder));
 
     public static readonly (string Key, string Label)[] PartFields =
@@ -100,9 +114,9 @@ public sealed class RoofTimberSchedule : IScheduleSource
     {
         string N(double v, string f = "0.00") => v.ToString(f, CultureInfo.InvariantCulture);
         var rows = Rows(q.Model);
-        var grid = rows.Select(x => (IReadOnlyList<string>)[x.Roof, x.Role, x.Section, x.Grade, N(x.Length), x.Count.ToString(CultureInfo.InvariantCulture), N(x.Length * x.Count), N(x.Volume, "0.000")]).ToList();
+        var grid = rows.Select(x => (IReadOnlyList<string>)[x.Roof, x.Role, x.Section, x.Grade, N(x.Length), x.Count.ToString(CultureInfo.InvariantCulture), N(x.Total), N(x.Volume, "0.000")]).ToList();
         foreach (var t in rows.GroupBy(x => (x.Section, x.Grade)).OrderBy(g => g.Key.Section, NaturalOrder.IgnoreCase))
-            grid.Add(["Total", "", t.Key.Section, t.Key.Grade, "", t.Sum(x => x.Count).ToString(CultureInfo.InvariantCulture), N(t.Sum(x => x.Length * x.Count)), N(t.Sum(x => x.Volume), "0.000")]);
+            grid.Add(["Total", "", t.Key.Section, t.Key.Grade, "", t.Sum(x => x.Count).ToString(CultureInfo.InvariantCulture), N(t.Sum(x => x.Total)), N(t.Sum(x => x.Volume), "0.000")]);
         return new ScheduleGrid(Label, ["Roof", "Member", "Section", "Grade", "Length (m)", "Pieces", "Total length (m)", "Volume (m³)"], grid);
     }
 }
