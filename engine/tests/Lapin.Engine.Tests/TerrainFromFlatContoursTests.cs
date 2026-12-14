@@ -5,6 +5,7 @@ using Lapin.Drafting;
 using Lapin.Drafting.Cad;
 using Lapin.Geometry;
 using Lapin.Model;
+using Lapin.Package;
 using Lapin.Platform;
 
 namespace Lapin.Engine.Tests;
@@ -273,5 +274,85 @@ public sealed class TerrainFromFlatContoursTests
         var t = TheTerrain(f);
         Near(10, Ground(t, 100, 60 + 1.2 * Math.Sin(100.0 / 12 + 2)), 0.05);
         Assert.True(clock.Elapsed.TotalSeconds < 30, $"{clock.Elapsed.TotalSeconds:0.0} s");
+    }
+
+    // ---- Moved, turned, copied (GitHub #208: moving the terrain stretched a border) ----
+
+    /// <summary>A terrain of contours with a boundary: the ramp, the line across it, a closed boundary inside the contours.</summary>
+    static Entity Bounded(Fixture f)
+    {
+        var plan = Plan(f);
+        var contours = Ramp(f, plan);
+        var across = Draw(f, plan, "0", Line(30, -3, 30, 45));
+        var boundary = Draw(f, plan, "LIMIT", Poly(true, (5, -2), (45, -2), (45, 42), (5, 42)));
+        f.Run("drafting.convert", Convert(plan, contours.Concat(across).Concat(boundary), new JsonObject { ["heights"] = "line", ["start"] = 100, ["interval"] = 1, ["boundary"] = "largest" }));
+        return TheTerrain(f);
+    }
+
+    static void SameXyz(IEnumerable<Vec3> expected, IEnumerable<Vec3> actual)
+    {
+        static List<(long, long, long)> Keys(IEnumerable<Vec3> v) => [.. v.Select(p => ((long)Math.Round(p.X * 1e6), (long)Math.Round(p.Y * 1e6), (long)Math.Round(p.Z * 1e6))).Order()];
+        Assert.Equal(Keys(expected), Keys(actual));
+    }
+
+    [Fact]
+    public void Moved_a_terrain_of_contours_takes_its_contours_and_its_boundary_with_it_and_no_border_stretches()
+    {
+        var f = F();
+        var before = Bounded(f);
+        var d = new Vec3(-12.5, 3, 0);
+        var tin0 = Terrains.Of(before).Tin;
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(before.Id), ["op"] = "move", ["by"] = J(d.X, d.Y) });
+        var after = TheTerrain(f);
+        // The same element (its GlobalId kept).
+        Assert.Equal(before.Id, after.Id);
+        // Its points, its breaklines (the contours) and its boundary all moved by the same displacement.
+        SameXyz(Terrains.Points(before).Select(p => p + d), Terrains.Points(after));
+        var lines0 = Terrains.Breaklines(before);
+        var lines1 = Terrains.Breaklines(after);
+        Assert.Equal(lines0.Count, lines1.Count);
+        for (var k = 0; k < lines0.Count; k++) SameXyz(lines0[k].Select(p => p + d), lines1[k]);
+        Assert.Equal(Terrains.BoundaryOutline(before).Select(p => p + d.Xy), Terrains.BoundaryOutline(after));
+        // The surface: every vertex where it was plus the move, none left behind (a stretched border), the same triangles' count.
+        var tin1 = Terrains.Of(after).Tin;
+        SameXyz(tin0.Points.Select(p => p + d), tin1.Points);
+        Assert.Equal(tin0.Triangles.Count, tin1.Triangles.Count);
+        foreach (var (x, y) in new[] { (10.0, 0.0), (10.0, 15.0), (40.0, 32.5), (44.0, 40.0), (6.0, -1.0) })
+            Assert.Equal(Ground(before, x, y), Ground(after, x + d.X, y + d.Y), 6);
+        Assert.Null(Terrains.Of(after).ElevationAt(2 + d.X, 20 + d.Y));
+        // One undo step back.
+        f.Session.Undo();
+        SameXyz(tin0.Points, Terrains.Of(TheTerrain(f)).Tin.Points);
+    }
+
+    [Fact]
+    public void Turned_or_copied_a_terrain_of_contours_keeps_its_ground_and_its_copy_is_not_tied_to_the_contours()
+    {
+        var f = F();
+        var before = Bounded(f);
+        // A quarter turn about (0, 0): the ground at (x, y) is now at (-y, x).
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(before.Id), ["op"] = "rotate", ["center"] = J(0, 0), ["angle"] = 90 });
+        var turned = TheTerrain(f);
+        foreach (var (x, y) in new[] { (10.0, 0.0), (10.0, 15.0), (40.0, 32.5), (6.0, -1.0) })
+            Assert.Equal(Ground(before, x, y), Ground(turned, -y, x), 6);
+        Assert.All(Terrains.Breaklines(turned).SelectMany(l => l), p => Assert.InRange(p.X, -50.001, 3.001));
+        f.Session.Undo();
+        // Mirrored across x = 60: the ground at (x, y) is now at (120 - x, y).
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(before.Id), ["op"] = "mirror", ["a"] = J(60, 0), ["b"] = J(60, 10) });
+        var mirrored = TheTerrain(f);
+        foreach (var (x, y) in new[] { (10.0, 0.0), (10.0, 15.0), (40.0, 32.5), (6.0, -1.0) })
+            Assert.Equal(Ground(before, x, y), Ground(mirrored, 120 - x, y), 6);
+        f.Session.Undo();
+        // Copied 100 m east: the copy's contours and boundary are there, the original stays, and only the original is
+        // the contours' terrain (converting them again rebuilds that one).
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(before.Id), ["op"] = "copy", ["by"] = J(100, 0) });
+        var terrains = f.Model.OfClass(IfcClass.GeographicElement).Where(Terrains.IsTerrain).ToList();
+        Assert.Equal(2, terrains.Count);
+        var copy = terrains.Single(t => t.Id != before.Id);
+        Assert.True(ModelCompare.Same(before, f.Model.Get(before.Id)!));
+        Assert.All(Terrains.Breaklines(copy).SelectMany(l => l), p => Assert.InRange(p.X, 100 - 1e-9, 150 + 1e-9));
+        Assert.Equal(Terrains.BoundaryOutline(before).Select(p => p + new Vec2(100, 0)), Terrains.BoundaryOutline(copy));
+        Assert.Equal(Ground(before, 40, 32.5), Ground(copy, 140, 32.5), 6);
+        Assert.Null(copy.Attrs[TerrainFromContours.FromKey]);
     }
 }
