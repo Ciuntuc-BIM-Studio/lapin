@@ -134,6 +134,7 @@ import { copyArrays, displayQualityOf, levelFor, pixelsPerMetre, type DisplayQua
 import { inWorld, placedPoints, pooled } from '../engine/instances';
 import { copyBox, copyOf, copyShown, isCopy, placeCopy, releaseMesh, sharedGeometry } from './copies3d';
 import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
+import { attachPlantRenderer } from './plantProviders';
 import { plantSourceOf } from './plantSources';
 import { createUsableRenderer, mayRebuild, release, RESTORE_WAIT_MS, type GlState } from './glContext';
 import { plantsOf, type PlantingPlants } from './vegetation';
@@ -1420,6 +1421,10 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     vegetation.current = veg;
     // A plant provider's prototype swapped in, or a provider gone (plantProviders.ts): drawn again where the camera is.
     veg.onChange = () => { if (veg.group.visible) invalidate.current(); };
+    // Its pictures uploaded by this renderer (their copies in memory let go of): another one asks for them again.
+    attachPlantRenderer(renderer);
+    // The layer for the measuring scripts (a synthetic site of plants, the perf guard); never in a build.
+    if (import.meta.env.DEV) (window as unknown as { __lapinVegetation?: VegetationLayer }).__lapinVegetation = veg;
     // A development-only provider to see the swap (localStorage lapin.dev.plantProvider = 1); never in a build.
     if (import.meta.env.DEV) void import('./plantProviderDemo').then((m) => m.installDemoPlantProvider()).catch(() => undefined);
     // The point clouds linked (docs/point-clouds.md): their tiles streamed by the camera every frame.

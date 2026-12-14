@@ -1,6 +1,6 @@
 # Plan: plant providers (realistic plants from a store extension)
 
-Status: **S1 built** (14.12.2026, decisions 3451–3452): the open hook, SDK 1.5. S2–S6 proposed. Asked for by Ionuț after the TreeGen spike; his answers of 14.12.2026 are in §3.
+Status: **S1 built** (14.12.2026, decisions 3451–3452): the open hook, SDK 1.5. **S2 built** (decision 3454): generation off the main thread, the cache, the memory cap. S3–S6 proposed. Asked for by Ionuț after the TreeGen spike; his answers of 14.12.2026 are in §3, his answers to the open questions in §6 (decision 3453).
 
 ## 1. The goal
 
@@ -100,7 +100,16 @@ const remove = addPlantProvider({
 ## 5. Stages
 
 - **S1, the open hook. Built (decision 3452).** It covers `addPlantProvider`, `plantProfile`, `setPlantProfile` (SDK 1.5), the asynchronous swap, instancing per species and seed, the lighting adoption with its guard, the tracer stand-ins, disposal, `latin` and `type` in `civil.plantInstances`, the vitest suite (`plantProviders.test.ts`), the demo provider, and the SDK typings (`ui/extension-kit/sdk.d.ts`).
-- **S2, a worker and a cache.** TreeGen runs in a Web Worker owned by the extension: it posts geometry buffers and picture pixels back as transferables, and the extension rebuilds the three.js objects on the main thread, so nothing generates there. An IndexedDB cache keyed by TreeGen version, species, seed and profile lets a project opened again skip generation. Lapin's cards are drawn first and then swapped, as S1 already does. To measure: the time to the first swap on garden-farm-test and a 500-tree site, cold and from the cache.
+- **S2, a worker and a cache. Built (decision 3454).** A provider may answer with `generate` and `build` instead of `prototype`:
+  - `generate(request)` returns the prototype as **plain data** (`ui/src/viewport/plantData.ts`, `PlantData`): levels of parts (a role, a geometry's attributes by three's names and its index, a material's name), materials with their pictures as RGBA8 pixels (albedo, normal, ORM in glTF's channels, with their own smaller copies if they have them) and plain parameters, and an `extra` for the provider. It is checked (`plantDataProblem`) before it is cached or drawn.
+  - `plantWorker(make, size)` runs it in the provider's **own Web Worker** (a pool of `size`): the request goes without its signal, the answer comes back with its buffers transferred (the protocol is in `plantWorker.ts`), an aborted request tells the worker, and a failing worker is replaced and its requests rejected. Nothing generates on the main thread. Lapin asks a worker provider for up to `parallel` prototypes at once (2 by default, at most 8), a main-thread provider for one.
+  - Lapin keeps the data in an **IndexedDB cache** (`plantCache.ts`, database `lapin-plants`, 768 MB, least recently used out first) keyed by provider id, `version`, species, seed and profile. Another version of the provider generates again; a project opened again reads its plants from the cache. `clearPlantCache(provider?)` empties it (an extension's settings).
+  - `build(hydrated, request)` makes the provider's materials on the main thread from the data turned into three.js geometries and `DataTexture`s (`hydratePlantData`: cheap, no generation); without `build`, Lapin makes plain PBR materials (`standardPrototype`).
+  - The pictures' copies in memory are let go of once the GPU has them (`freeAfterUpload`); their size is kept for the path tracer. When another renderer comes (the 3D view opened again: `attachPlantRenderer`), the prototypes whose pictures were let go of are asked for again, from the cache.
+  - Every provider's prototypes together are held to a **memory cap** (`PLANT_MEMORY_CAP`: 256 MB in Mobile, 512 MB in Game, geometry and pictures counted). Past it, a species' further prototypes stay Lapin's, with one note in the console.
+  - `plantProviderStats()` says what was generated, read from the cache, the bytes held and the time to the first swap.
+  - The development demo runs in a worker with `localStorage['lapin.dev.plantProvider'] = 'worker'`.
+  - **Measured** (the demo's worker, 700 ms a prototype, a synthetic 500-tree site, Chrome on an M1 Max): 16 prototypes generated in the worker in 11.2 s in total, the first swapped in 0.71 s after the view opened, the main thread at 1.1 ms a frame (CPU p50) throughout. Opened again from the cache, nothing was generated: the first swap came at 0.19 s, and the plants settled (the layer unchanged for 4 s) at 4.5 s against 15.8 s cold. Frame times stayed those of Lapin's own plants (GPU p50 10.8–11.1 ms, against 12.1 ms with Lapin's own). TreeGen's own numbers are in S4.
 - **S3, far levels.** Either fix the impostors' lighting (their normals and albedo under Lapin's lights and tone mapping) or keep Lapin's level-2 cards, which S1 already does by default, and measure which reads better at 50–200 m. Add a triangle budget per profile, so that a Game site of 5000 trees stays inside the live budget (`LIVE_TRIANGLES`), for example by moving the near/middle level thresholds per profile.
 - **S4, the extension package** in `../lapin-extensions` (a new extension module):
   - a vendored, pinned TreeGen `src/` (pinned when packaging, decision (f));
@@ -113,8 +122,8 @@ const remove = addPlantProvider({
 - **S5, TreeGen's catalogue in the planting library** (decision (g)). The planting dialog searches the extension's catalogue (683 trees, 181 shrubs, and more) by name, Latin name, region and type. A chosen species is copied into the project as a `Plantings.Species` (name, Latin name, type, height, crown, colour, and a reference to the provider's species), so plans, sections, schedules and quantities never need the extension. In 3D, a project without the extension falls back to Lapin's kind for that species (its `Family`). Engine work: a species' provider reference stored with it, and the catalogue served by the extension's interface half (no engine dependency on the extension).
 - **S6 (optional), the render bridge's GLB.** Today the realistic GLB (`docs/plan-render-bridge.md`, `mesh.realistic` and `GltfWriter`) writes Lapin's own prototypes. This stage lets the interface send per-prototype geometry and materials (base colour, alpha-cut leaves, bark pictures) to `mesh.realistic`, and lets `GltfWriter` write them, so Twinmotion and D5 receive the provider's trees. It comes after decision (e) ("view first").
 
-## 6. Open questions
+## 6. The open questions, answered (Ionuț, 14.12.2026, decision 3453)
 
-- In S3: should the far level keep Lapin's cards for good (cheap and consistent), or is a lit impostor worth its GPU memory?
-- In S4: should the extension also take over the garden's crops (46 exact matches), or only the plantings' trees and shrubs at first?
-- In S5: when a project carries a TreeGen species and is opened without the extension, should Lapin show a notice, as it does for an absent extension module (`absentExtensions`)?
+- In S3, the far level: **Lapin's own cards are kept** now. A lit impostor comes later, and only if the difference shows.
+- In S4, the garden's crops: **the extension also takes the garden's crops that have an exact TreeGen match** (by botanical name). The others stay on Lapin's generator (the garden's own kinds).
+- In S5, a project that uses TreeGen species, opened without the extension: **Lapin shows a short notice that links to the store.**

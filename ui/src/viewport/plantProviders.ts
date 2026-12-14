@@ -17,11 +17,19 @@
  * - Ownership. What a provider returns is Lapin's from then on: when the provider is taken out (the function addPlantProvider
  *   returned) or the profile changes, every geometry, material and picture it gave is disposed, the plants drawn by Lapin's
  *   own again, and the provider's own `dispose` called.
+ * - Off the main thread (S2). A provider may give `generate` (its prototype as plain data, plantData.ts, grown in its own Web
+ *   Worker and handed over as transferables: plantWorker.ts) and `build` (its materials made of that data, cheap); Lapin then
+ *   keeps the data in its IndexedDB cache (plantCache.ts) by provider, version, species, seed and profile, so a project opened
+ *   again skips the generation, and lets go of the pictures' copies in memory once the GPU has them.
+ * - Memory. The prototypes of every provider together are held to a cap by profile (`PLANT_MEMORY_CAP`): past it, a species'
+ *   further prototypes stay Lapin's own (one note in the console).
  */
 
 import * as THREE from 'three';
 import { mixSeed, type PlantSpecies } from './vegetation';
 import { adoptLighting } from './roomLight3d';
+import { hydratePlantData, plantDataProblem, standardPrototype, wasFreed, type HydratedPlant, type PlantData } from './plantData';
+import { plantCache, plantCacheKey } from './plantCache';
 
 /** How detailed a provider's plants are: Mobile (the default: light meshes, 256 px pictures) or Game. */
 export type PlantProfile = 'mobile' | 'game';
@@ -74,16 +82,27 @@ export interface PlantPrototype {
   ownColour?: boolean;
 }
 
-/** A source of plants for the species it accepts (an extension's, SDK 1.5). */
+/**
+ * A source of plants for the species it accepts (an extension's, SDK 1.5). It answers with `prototype` (three.js objects made
+ * where it likes), or with `generate` and `build` (S2: plain data, made in its worker, cached by Lapin).
+ */
 export interface PlantProvider {
   /** Its name, unique among providers (the extension's id). */
   id: string;
   /** Whether it draws this species (asked once per species while it is registered). */
   accepts(species: Readonly<PlantSpecies>): boolean;
   /** One prototype, or null when it has none after all (Lapin's stays). Rejections are taken as null. */
-  prototype(request: PlantRequest): Promise<PlantPrototype | null>;
+  prototype?(request: PlantRequest): Promise<PlantPrototype | null>;
+  /** One prototype as plain data (plantData.ts), grown off the main thread (plantWorker); null when it has none. */
+  generate?(request: PlantRequest): Promise<PlantData | null>;
+  /** Its materials made of the data (generated now or read from the cache), on the main thread; Lapin's plain PBR ones without it. */
+  build?(plant: HydratedPlant, request: PlantRequest): PlantPrototype | null;
+  /** The version of what `generate` makes (the library's and its own): the cache's key, so another version generates again. */
+  version?: string;
   /** Prototypes per species (1 … 16, default 4). */
   seeds?: number;
+  /** How many prototypes its `generate` may be asked for at once (its workers; 1 … 8, default 2). */
+  parallel?: number;
   /** Called once it is taken out, after Lapin has let go of everything it gave. */
   dispose?(): void;
 }
@@ -117,11 +136,12 @@ export interface PlantSlot {
   index: number;
 }
 
-type Entry = { state: 'pending' | 'ready' | 'failed'; ready?: ReadyPrototype };
+type Entry = { state: 'pending' | 'ready' | 'failed' | 'capped'; ready?: ReadyPrototype; bytes?: number };
 
 interface Registered {
   provider: PlantProvider;
   seeds: number;
+  parallel: number;
   entries: Map<string, Entry>;
   controller: AbortController;
 }
@@ -134,6 +154,33 @@ const LISTENERS = new Set<(e: PlantProviderEvent) => void>();
 /** A species' provider (or none), by speciesKey, asked once while the providers stay the same. */
 const ACCEPTS = new Map<string, Registered | null>();
 let profile: PlantProfile = 'mobile';
+
+/** The memory every provider's prototypes may take together, by profile (bytes: their geometry and pictures). */
+export const PLANT_MEMORY_CAP: Record<PlantProfile, number> = { mobile: 256 * 1024 * 1024, game: 512 * 1024 * 1024 };
+let memoryCap: number | null = null;
+/** Another cap (tests, a computer with little memory); null goes back to the profile's. */
+export function setPlantMemoryCap(bytes: number | null): void { memoryCap = bytes; }
+const capOf = () => memoryCap ?? PLANT_MEMORY_CAP[profile];
+
+/** What the providers did (for the guide's and the performance scripts, and the console). */
+export interface PlantProviderStats { ready: number; pending: number; failed: number; capped: number; bytes: number; generated: number; cached: number; generateMs: number; buildMs: number; firstReadyMs: number | null }
+const STATS = { generated: 0, cached: 0, generateMs: 0, buildMs: 0, since: 0, firstReadyMs: null as number | null };
+let cappedNoted = false;
+
+export function plantProviderStats(): PlantProviderStats {
+  let ready = 0, pending = 0, failed = 0, capped = 0, bytes = 0;
+  for (const r of PROVIDERS) for (const e of r.entries.values()) {
+    if (e.state === 'ready') { ready++; bytes += e.bytes ?? 0; } else if (e.state === 'pending') pending++; else if (e.state === 'failed') failed++; else capped++;
+  }
+  return { ready, pending, failed, capped, bytes, generated: STATS.generated, cached: STATS.cached, generateMs: Math.round(STATS.generateMs), buildMs: Math.round(STATS.buildMs), firstReadyMs: STATS.firstReadyMs };
+}
+
+/** The statistics started again (the time to the first swap measured from now). */
+export function resetPlantProviderStats(): void {
+  Object.assign(STATS, { generated: 0, cached: 0, generateMs: 0, buildMs: 0, since: performance.now(), firstReadyMs: null });
+}
+
+const usedBytes = () => { let n = 0; for (const r of PROVIDERS) for (const e of r.entries.values()) if (e.state === 'ready') n += e.bytes ?? 0; return n; };
 
 const emit = (e: PlantProviderEvent) => { for (const l of [...LISTENERS]) { try { l(e); } catch (err) { console.warn('Lapin: a plant provider listener failed', err); } } };
 
@@ -195,11 +242,15 @@ export function slotPrototype(slot: PlantSlot, species: Readonly<PlantSpecies>):
   return null;
 }
 
-// ─── The queue: one prototype at a time, a frame between ─────────────────
+// ─── The queue: one prototype at a time (a few for a worker's), a frame between ─────
 
 const QUEUE: { r: Registered; key: string; request: PlantRequest }[] = [];
-let running = false;
+/** Prototypes being asked for now: one made on the main thread (`prototype`) at a time, a worker's (`generate`) a few. */
+let running = 0;
 let idleWaiters: (() => void)[] = [];
+
+/** How many of a provider's prototypes may be asked for at once: `parallel` for a worker's (2 by default), else one. */
+const limitOf = (r: Registered) => (r.provider.generate ? r.parallel : 1);
 
 function settleIdle() {
   if (running || QUEUE.length) return;
@@ -209,18 +260,27 @@ function settleIdle() {
 }
 
 function pump(): void {
-  if (running) return;
-  const job = QUEUE.shift();
-  if (!job) { settleIdle(); return; }
-  running = true;
+  while (QUEUE.length && running < limitOf(QUEUE[0].r)) start(QUEUE.shift()!);
+  if (!QUEUE.length) settleIdle();
+}
+
+function start(job: { r: Registered; key: string; request: PlantRequest }): void {
+  running++;
   // A frame (a task) before each: a generator on the main thread never holds more than one prototype's time.
   setTimeout(() => {
     const { r, key, request } = job;
     const live = () => PROVIDERS.includes(r) && !request.signal.aborted && r.entries.get(key)?.state === 'pending';
-    const done = () => { running = false; pump(); };
+    const done = () => { running--; pump(); settleIdle(); };
     if (!live()) { r.entries.delete(key); done(); return; }
+    // Past the memory cap: this prototype stays Lapin's (said once).
+    if (usedBytes() >= capOf()) {
+      r.entries.set(key, { state: 'capped' });
+      if (!cappedNoted) { cappedNoted = true; console.info(`Lapin: the plant providers' prototypes reached ${Math.round(capOf() / 1048576)} MB; further ones stay Lapin's own.`); }
+      done();
+      return;
+    }
     let answer: Promise<PlantPrototype | null>;
-    try { answer = Promise.resolve(r.provider.prototype(request)); } catch (err) { answer = Promise.reject(err); }
+    try { answer = Promise.resolve(r.provider.generate ? fromData(r, request) : r.provider.prototype!(request)); } catch (err) { answer = Promise.reject(err); }
     answer.then((proto) => {
       if (!live()) { if (proto) disposePrototype(proto); return; }
       const ready = proto ? readyOf(proto, request.species) : null;
@@ -229,13 +289,53 @@ function pump(): void {
         r.entries.set(key, { state: 'failed' });
         return;
       }
-      r.entries.set(key, { state: 'ready', ready });
+      r.entries.set(key, { state: 'ready', ready, bytes: prototypeBytes(ready) });
+      if (STATS.firstReadyMs === null) STATS.firstReadyMs = Math.round(performance.now() - STATS.since);
       emit({ type: 'ready', key });
     }, (err) => {
       if (!request.signal.aborted) console.warn(`Lapin: the plant provider "${r.provider.id}" failed on ${request.species.name} (${request.index})`, err);
       if (PROVIDERS.includes(r) && r.entries.get(key)?.state === 'pending') r.entries.set(key, { state: 'failed' });
     }).finally(done);
   }, 0);
+}
+
+/**
+ * A prototype from data: read from the cache, else generated (in the provider's worker) and cached; then made into three.js
+ * objects and given the provider's materials (`build`) or Lapin's plain ones.
+ */
+async function fromData(r: Registered, request: PlantRequest): Promise<PlantPrototype | null> {
+  const p = r.provider;
+  const cache = plantCache();
+  const key = plantCacheKey(p.id, p.version ?? '0', speciesKey(request.species), request.seed, request.profile);
+  let data: PlantData | null = null;
+  if (cache) {
+    try { data = await cache.get(key); } catch (err) { console.warn('Lapin: the plant cache could not be read', err); }
+    if (data && plantDataProblem(data)) data = null;
+    if (data) STATS.cached++;
+  }
+  if (!data) {
+    const t0 = performance.now();
+    data = await p.generate!(request);
+    STATS.generateMs += performance.now() - t0;
+    if (!data || request.signal.aborted) return null;
+    const why = plantDataProblem(data);
+    if (why) throw new Error(`its data is not a plant's: ${why}`);
+    STATS.generated++;
+    if (cache) cache.put(key, data).catch((err) => console.warn('Lapin: the plant cache could not be written', err));
+  }
+  if (request.signal.aborted) return null;
+  const t1 = performance.now();
+  const hydrated = hydratePlantData(data);
+  let proto: PlantPrototype | null;
+  try { proto = p.build ? p.build(hydrated, request) : standardPrototype(hydrated); } catch (err) { disposeHydrated(hydrated); throw err; }
+  STATS.buildMs += performance.now() - t1;
+  if (!proto) disposeHydrated(hydrated);
+  return proto;
+}
+
+function disposeHydrated(h: HydratedPlant) {
+  for (const l of h.levels) for (const p of l?.parts ?? []) p.geometry.dispose();
+  for (const m of Object.values(h.textures)) for (const t of Object.values(m)) t.dispose();
 }
 
 /** Resolves once no prototype is being asked for (tests, the guide's and the performance scripts). */
@@ -315,6 +415,27 @@ export function readyOf(proto: PlantPrototype, species: Readonly<Pick<PlantSpeci
   return { levels: [near, middle, far], fix, ownColour: !!proto.ownColour };
 }
 
+/** A prototype's memory: its geometries' arrays and its pictures (4 bytes a pixel, a third more for the smaller copies). */
+export function prototypeBytes(p: ReadyPrototype): number {
+  const geos = new Set<THREE.BufferGeometry>(), texs = new Set<THREE.Texture>();
+  for (const l of p.levels) for (const part of l?.parts ?? []) {
+    geos.add(part.geometry);
+    const t = new Set<{ dispose(): void }>();
+    texturesOf(part.material, t);
+    for (const x of t) texs.add(x as THREE.Texture);
+  }
+  let n = 0;
+  for (const g of geos) {
+    for (const a of Object.values(g.attributes)) n += (a as THREE.BufferAttribute).array?.byteLength ?? 0;
+    n += g.index?.array.byteLength ?? 0;
+  }
+  for (const t of texs) {
+    const img = t.image as { width?: number; height?: number } | undefined;
+    if (img?.width && img?.height) n += Math.round(img.width * img.height * 4 * (t.generateMipmaps || (t.mipmaps?.length ?? 0) > 1 ? 4 / 3 : 1));
+  }
+  return n;
+}
+
 function texturesOf(m: THREE.Material, into: Set<{ dispose(): void }>) {
   for (const v of Object.values(m as unknown as Record<string, unknown>)) if (v && (v as THREE.Texture).isTexture) into.add(v as THREE.Texture);
   const u = (m as THREE.ShaderMaterial).uniforms;
@@ -355,11 +476,15 @@ function release(r: Registered) {
  */
 export function addPlantProvider(provider: PlantProvider): () => void {
   if (!provider || typeof provider.id !== 'string' || !/^[\w.-]{1,80}$/.test(provider.id)) throw new Error('A plant provider has an id (letters, digits, dots, dashes).');
-  if (typeof provider.accepts !== 'function' || typeof provider.prototype !== 'function') throw new Error(`The plant provider "${provider.id}" needs accepts() and prototype().`);
+  if (typeof provider.accepts !== 'function' || (typeof provider.prototype !== 'function' && typeof provider.generate !== 'function')) throw new Error(`The plant provider "${provider.id}" needs accepts() and prototype() or generate().`);
+  if (provider.build !== undefined && typeof provider.build !== 'function') throw new Error(`The plant provider "${provider.id}" has a build that is not a function.`);
+  if (provider.version !== undefined && (typeof provider.version !== 'string' || !/^[\w.+-]{1,64}$/.test(provider.version))) throw new Error(`The plant provider "${provider.id}" has a version of letters, digits, dots, dashes and plus signs.`);
   if (PROVIDERS.some((p) => p.provider.id === provider.id)) throw new Error(`There is a plant provider "${provider.id}" already.`);
   const seeds = provider.seeds === undefined ? DEFAULT_SEEDS : Math.round(provider.seeds);
   if (!(seeds >= 1 && seeds <= MAX_SEEDS)) throw new Error(`The plant provider "${provider.id}" asks for 1 to ${MAX_SEEDS} prototypes per species.`);
-  const r: Registered = { provider, seeds, entries: new Map(), controller: new AbortController() };
+  const parallel = provider.parallel === undefined ? 2 : Math.round(provider.parallel);
+  if (!(parallel >= 1 && parallel <= 8)) throw new Error(`The plant provider "${provider.id}" asks for 1 to 8 prototypes at once.`);
+  const r: Registered = { provider, seeds, parallel, entries: new Map(), controller: new AbortController() };
   PROVIDERS.push(r);
   ACCEPTS.clear();
   emit({ type: 'added', provider: provider.id });
@@ -385,11 +510,9 @@ export const plantProviders = (): string[] => PROVIDERS.map((p) => p.provider.id
 /** SDK 1.5: the profile providers are asked for (Mobile by default). */
 export const plantProfile = (): PlantProfile => profile;
 
-/** SDK 1.5: another profile: every provider's prototypes let go of and asked for again, Lapin's own drawn meanwhile. */
-export function setPlantProfile(p: PlantProfile): void {
-  if (!PLANT_PROFILES.includes(p)) throw new Error(`"${p}" is not a plant profile (${PLANT_PROFILES.join(', ')}).`);
-  if (p === profile) return;
-  profile = p;
+/** Every provider's prototypes let go of (asked for again as the plants are drawn), Lapin's own drawn meanwhile. */
+function restart(): void {
+  cappedNoted = false;
   for (const r of PROVIDERS) {
     r.controller.abort();
     r.controller = new AbortController();
@@ -397,4 +520,37 @@ export function setPlantProfile(p: PlantProfile): void {
     release(r);
   }
   settleIdle();
+}
+
+/** SDK 1.5: another profile: every provider's prototypes let go of and asked for again, Lapin's own drawn meanwhile. */
+export function setPlantProfile(p: PlantProfile): void {
+  if (!PLANT_PROFILES.includes(p)) throw new Error(`"${p}" is not a plant profile (${PLANT_PROFILES.join(', ')}).`);
+  if (p === profile) return;
+  profile = p;
+  restart();
+}
+
+let renderer: object | null = null;
+
+/**
+ * The renderer that draws the providers' prototypes (the 3D view's). Their pictures' copies in memory are let go of once
+ * uploaded (plantData.ts), so another renderer (the 3D view opened again) could not upload them: when one comes and a
+ * prototype's pictures were let go of, the prototypes are asked for again (from the cache: quickly). Returns what detaches it.
+ */
+export function attachPlantRenderer(r: object): () => void {
+  if (renderer !== r) {
+    const had = renderer !== null;
+    renderer = r;
+    if (had && PROVIDERS.some((p) => [...p.entries.values()].some((e) => e.ready && readyFreed(e.ready)))) restart();
+  }
+  return () => { /* kept: the next renderer is compared with it */ };
+}
+
+function readyFreed(p: ReadyPrototype): boolean {
+  for (const l of p.levels) for (const part of l?.parts ?? []) {
+    const t = new Set<{ dispose(): void }>();
+    texturesOf(part.material, t);
+    for (const x of t) if (wasFreed(x as THREE.Texture)) return true;
+  }
+  return false;
 }
