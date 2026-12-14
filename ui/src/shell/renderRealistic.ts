@@ -14,7 +14,9 @@ import { plantSourceOf } from '../viewport/plantSources';
 import { imageLook, plantingLook, plantingSignature, prototypeLook, type PlantingLook, type ProtoLook } from '../viewport/realisticLook';
 import { drawnPixels, imageOf, textureOf, TILE, tileOf } from '../viewport/textures';
 import { atlasPixels, barkPixels } from '../viewport/vegetationTextures';
-import type { PlantingPlants } from '../viewport/vegetation';
+import { plantsOf, type PlantingPlants } from '../viewport/vegetation';
+import { plantSlot, readyPrototype } from '../viewport/plantProviders';
+import { providerLook } from '../viewport/providerLook';
 import { useRenderLinks } from './renderLinks';
 
 interface Sent { epoch: number; plantings: Map<string, string>; materials: Map<string, string>; prototypes: Set<string>; images: boolean }
@@ -58,9 +60,19 @@ async function payload(reset: boolean): Promise<Record<string, unknown> | null> 
       const keepParts = plantSourceOf(owner?.type)?.keepParts;
       const keep = keepParts ? [...new Set((render.get(item.id)?.parts ?? []).map((p) => p.key).filter((k): k is string => typeof k === 'string' && keepParts(k)))] : [];
       seen.add(item.id);
-      const sig = plantingSignature(item, keep);
+      // A plant provider's prototypes (docs/plan-plant-providers.md S6): those ready in the view and whose data the cache still has go
+      // with their own geometry and pictures; the others as Lapin's own.
+      const ownKeys = new Map<string, string>();
+      for (const p of plantsOf(item)) {
+        const slot = plantSlot(p.species, p.seed);
+        if (!slot || !readyPrototype(slot) || ownKeys.has(slot.key)) continue;
+        if (sent.prototypes.has(slot.key) || prototypes.some((x) => x.key === slot.key)) { ownKeys.set(slot.key, slot.key); continue; }
+        const look = await providerLook(slot, p.species);
+        if (look) { prototypes.push(look); ownKeys.set(slot.key, slot.key); }
+      }
+      const sig = `${plantingSignature(item, keep)}|${[...ownKeys.keys()].sort().join(',')}`;
       if (!reset && sent.plantings.get(item.id) === sig) continue;
-      const { planting, needs } = plantingLook(item, source, keep);
+      const { planting, needs } = plantingLook(item, source, keep, (p) => { const slot = plantSlot(p.species, p.seed); return slot && ownKeys.has(slot.key) ? slot.key : null; });
       plantings.push(planting);
       for (const need of needs) if (!sent.prototypes.has(need.key) && !prototypes.some((p) => p.key === need.key)) prototypes.push(prototypeLook(need));
       sent.plantings.set(item.id, sig);

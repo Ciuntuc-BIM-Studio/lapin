@@ -83,6 +83,29 @@ public static class GltfWriter
             return Accessors.Count - 1;
         }
 
+        /// <summary>
+        /// Tangents (xyz Z up, w the handedness ±1) as glTF's TANGENT, VEC4 floats turned Y up (a turn keeps the handedness); xyz made
+        /// unit, w ±1, as the specification asks.
+        /// </summary>
+        public int Tangents(float[] zUp)
+        {
+            var n = zUp.Length / 4;
+            var bytes = new byte[n * 16];
+            for (var i = 0; i < n; i++)
+            {
+                var (x, y, z) = MeshMath.ToYUp(zUp[i * 4], zUp[i * 4 + 1], zUp[i * 4 + 2]);
+                var l = Math.Sqrt(x * x + y * y + z * z);
+                if (!(l > 1e-12) || !double.IsFinite(l)) (x, y, z, l) = (1, 0, 0, 1);
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(i * 16), (float)(x / l));
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(i * 16 + 4), (float)(y / l));
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(i * 16 + 8), (float)(z / l));
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(i * 16 + 12), zUp[i * 4 + 3] < 0 ? -1f : 1f);
+            }
+            var view = View(bytes, ArrayBuffer);
+            Accessors.Add(w => { w.WriteNumber("bufferView", view); w.WriteNumber("componentType", Float); w.WriteNumber("count", n); w.WriteString("type", "VEC4"); });
+            return Accessors.Count - 1;
+        }
+
         /// <summary>VEC2 floats as they are (texture coordinates; glTF's v runs down, so it is turned).</summary>
         public int Vec2Flip(float[] uv)
         {
@@ -166,23 +189,28 @@ public static class GltfWriter
         // The realistic plants (docs/plan-render-bridge.md R5): each prototype's geometry once; a COLOR_0 per prototype and tint (the
         // view's per-plant tint times the prototype's shading), beside the same positions and triangles; a mesh per prototype, tint
         // and materials, which every plant of that kind is a node of (glTF's own instancing: a reader makes one mesh of it).
-        var plantMeshes = new List<(string Name, List<(int Position, int Normal, int? Uv, int Color, int Indices, int Material)> Prims)>();
+        var plantMeshes = new List<(string Name, List<(int Position, int Normal, int? Uv, int Color, int Indices, int Material, int? Tangent)> Prims)>();
         var plantMeshOf = new Dictionary<MeshPlant, int>(ReferenceEqualityComparer.Instance);
         {
             var shared = new Dictionary<(int, bool), (int Position, int Normal, int Indices)>();
             var uvs = new Dictionary<(int, bool), int>();
+            var tangents = new Dictionary<(int, bool), int>();
             var colours = new Dictionary<(int, bool, string), int>();
             var byKey = new Dictionary<string, int>(StringComparer.Ordinal);
             // The normals made unit as glTF asks (the view's generator leaves some a little long; a light is shaded the same).
-            (int, int, int?, int) Shared(int proto, bool wood, MeshPlantMesh m, int material)
+            (int, int, int?, int, int?) Shared(int proto, bool wood, MeshPlantMesh m, int material)
             {
                 if (!shared.TryGetValue((proto, wood), out var s))
                     shared[(proto, wood)] = s = (buffers.Vec3(m.Positions, true), buffers.Vec3(UnitNormals(m.Normals), false), buffers.Indices(m.Indices));
                 // Texture coordinates only for a material with an image (plain leaves, grass, have none).
                 int? uv = null;
-                if (scene.Materials[material].Texture != null)
+                if (scene.Materials[material].Mapped)
                     uv = uvs.TryGetValue((proto, wood), out var u) ? u : uvs[(proto, wood)] = buffers.Vec2Top(m.Uvs);
-                return (s.Position, s.Normal, uv, s.Indices);
+                // A plant provider's tangents where its material has a normal map (docs/plan-plant-providers.md S6), so a reader need not make its own.
+                int? tangent = null;
+                if (scene.Materials[material].NormalMap != null && m.Tangents is { } tg)
+                    tangent = tangents.TryGetValue((proto, wood), out var t) ? t : tangents[(proto, wood)] = buffers.Tangents(tg);
+                return (s.Position, s.Normal, uv, s.Indices, tangent);
             }
             foreach (var g in scene.Groups)
                 foreach (var e in g.Elements.SelectMany(x => x.Flatten()))
@@ -193,20 +221,20 @@ public static class GltfWriter
                         var key = $"{p.Prototype}|{tint}|{p.Leaves}|{p.Bark}";
                         if (!byKey.TryGetValue(key, out var mesh))
                         {
-                            var prims = new List<(int, int, int?, int, int, int)>();
+                            var prims = new List<(int, int, int?, int, int, int, int?)>();
                             if (proto.Wood is { } wood && p.Bark >= 0)
                             {
-                                var (pos, nor, uv, idx) = Shared(p.Prototype, true, wood, p.Bark);
+                                var (pos, nor, uv, idx, tan) = Shared(p.Prototype, true, wood, p.Bark);
                                 // The bark takes the tint's green, as the view's.
                                 var ck = (p.Prototype, true, tint);
                                 if (!colours.TryGetValue(ck, out var col)) colours[ck] = col = buffers.Color4(wood.Colors, p.Tint[1], p.Tint[1], p.Tint[1]);
-                                prims.Add((pos, nor, uv, col, idx, p.Bark));
+                                prims.Add((pos, nor, uv, col, idx, p.Bark, tan));
                             }
                             {
-                                var (pos, nor, uv, idx) = Shared(p.Prototype, false, proto.Leaves, p.Leaves);
+                                var (pos, nor, uv, idx, tan) = Shared(p.Prototype, false, proto.Leaves, p.Leaves);
                                 var ck = (p.Prototype, false, tint);
                                 if (!colours.TryGetValue(ck, out var col)) colours[ck] = col = buffers.Color4(proto.Leaves.Colors, p.Tint[0], p.Tint[1], p.Tint[2]);
-                                prims.Add((pos, nor, uv, col, idx, p.Leaves));
+                                prims.Add((pos, nor, uv, col, idx, p.Leaves, tan));
                             }
                             plantMeshes.Add(($"Plant {proto.Key} {tint}", prims));
                             byKey[key] = mesh = plantMeshes.Count - 1;
@@ -459,10 +487,10 @@ public static class GltfWriter
             {
                 w.WriteStartObject(); w.WriteString("name", name);
                 w.WriteStartArray("primitives");
-                foreach (var (pos, nor, uv, col, idx, mat) in prims)
+                foreach (var (pos, nor, uv, col, idx, mat, tan) in prims)
                 {
                     w.WriteStartObject();
-                    w.WriteStartObject("attributes"); w.WriteNumber("POSITION", pos); w.WriteNumber("NORMAL", nor); if (uv is { } u) w.WriteNumber("TEXCOORD_0", u); w.WriteNumber("COLOR_0", col); w.WriteEndObject();
+                    w.WriteStartObject("attributes"); w.WriteNumber("POSITION", pos); w.WriteNumber("NORMAL", nor); if (tan is { } tg) w.WriteNumber("TANGENT", tg); if (uv is { } u) w.WriteNumber("TEXCOORD_0", u); w.WriteNumber("COLOR_0", col); w.WriteEndObject();
                     w.WriteNumber("indices", idx); w.WriteNumber("material", mat); w.WriteNumber("mode", Triangles);
                     w.WriteEndObject();
                 }

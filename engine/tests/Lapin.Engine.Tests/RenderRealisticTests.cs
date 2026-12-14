@@ -290,6 +290,111 @@ public sealed class RenderRealisticTests
         Assert.Contains("not whole", (string?)Call(p.D, "mesh.realistic", new JsonObject { ["prototypes"] = new JsonArray(new JsonObject { ["key"] = "x", ["leaves"] = mesh }) })["error"]);
     }
 
+    /// <summary>
+    /// The tree's prototype as a plant provider's (docs/plan-plant-providers.md S6, decision 3477): its own pictures for its leaves and
+    /// its bark (albedo, normal, ORM), its leaves cut at its own value, in its own colours (no tint).
+    /// </summary>
+    static JsonObject WithOwnTree(Project p, JsonObject payload)
+    {
+        var tree = payload["plantings"]!.AsArray().OfType<JsonObject>().Single(x => (string?)x["id"] == p.Tree);
+        var key = "pp|ro.example.trees|Lime|0|mobile";
+        tree["prototypes"] = new JsonArray(key);
+        var plants = tree["plants"]!.AsArray();
+        // Prototype 0; a tint the own colours must ignore.
+        plants[7] = 0.5; plants[8] = 0.7; plants[9] = 0.9;
+        payload["prototypes"]!.AsArray().Add((JsonNode)new JsonObject
+        {
+            ["key"] = key, ["look"] = "own", ["ownColour"] = true, ["wood"] = Tangented(Mesh(0.5f, 0.8f)), ["leaves"] = Tangented(Mesh(1.5f, 0.6f)),
+            ["skins"] = new JsonObject
+            {
+                ["leaves"] = new JsonObject { ["albedo"] = Image(8, 8, 90, 140, 60), ["normal"] = Image(8, 8, 128, 128, 255), ["orm"] = Image(8, 8, 255, 230, 0), ["cutoff"] = 0.43 },
+                ["wood"] = new JsonObject { ["albedo"] = Image(4, 4, 120, 100, 80), ["normal"] = Image(4, 4, 128, 128, 255), ["orm"] = Image(4, 4, 255, 240, 0) },
+            },
+        });
+        return payload;
+    }
+
+    /// <summary>A mesh with its tangents (along x, a left-handed basis for the last two), as a provider's prototype sends them for its normal map.</summary>
+    static JsonObject Tangented(JsonObject mesh) { mesh["tangents"] = B64([1, 0, 0, 1, 1, 0, 0, 1, 2, 0, 0, -1, 1, 0, 0, -0.5f]); return mesh; }
+
+    [Fact]
+    public void A_plant_providers_prototype_goes_with_its_own_pictures_as_materials_of_its_own_instanced_by_nodes()
+    {
+        var p = Make();
+        Realistic(p.D, WithOwnTree(p, Payload(p, p.Zone, p.Tree)));
+        var path = Path.Combine(p.Dir, "site.glb");
+        Link(p.D, path);
+        var root = Root(path);
+        var tree = Assert.Single(PlantsUnder(root, p.Tree));
+        var mesh = Arr(root, "meshes")[tree.GetProperty("mesh").GetInt32()];
+        var prims = mesh.GetProperty("primitives").EnumerateArray().ToList();
+        Assert.Equal(2, prims.Count);
+        var materials = Arr(root, "materials");
+        var bark = materials[prims[0].GetProperty("material").GetInt32()];
+        var leaves = materials[prims[1].GetProperty("material").GetInt32()];
+        // Named by its species and its number among the species' own prototypes, apart from the species' shared ones.
+        Assert.Equal("Leaves (Lime (Tilia), 1)", leaves.GetProperty("name").GetString());
+        Assert.Equal("Bark (Lime (Tilia), 1)", bark.GetProperty("name").GetString());
+        // Its pictures, glTF's own way: the albedo as the base colour (white factor: the picture is the colour), the normal map, the ORM
+        // picture as both the metallic-roughness texture (green, blue) and the occlusion texture (red); never metal; cut at its own value.
+        foreach (var m in new[] { leaves, bark })
+        {
+            var pbr = m.GetProperty("pbrMetallicRoughness");
+            Assert.Equal([1.0, 1.0, 1.0, 1.0], pbr.GetProperty("baseColorFactor").EnumerateArray().Select(v => v.GetDouble()).ToArray());
+            Assert.Equal(0, pbr.GetProperty("metallicFactor").GetDouble());
+            Assert.True(m.TryGetProperty("normalTexture", out _));
+            Assert.Equal(pbr.GetProperty("metallicRoughnessTexture").GetProperty("index").GetInt32(), m.GetProperty("occlusionTexture").GetProperty("index").GetInt32());
+        }
+        Assert.Equal("MASK", leaves.GetProperty("alphaMode").GetString());
+        Assert.Equal(0.43, leaves.GetProperty("alphaCutoff").GetDouble(), 4);
+        Assert.False(bark.TryGetProperty("alphaMode", out _));
+        // Six images of its own beside the atlas, the bark and the brick; each a PNG.
+        var images = Arr(root, "images");
+        Assert.Equal(9, images.Count);
+        Assert.All(images, i => Assert.Equal("image/png", i.GetProperty("mimeType").GetString()));
+        // Its own colours: the plant's tint is not applied (the leaves' first vertex 0.6 of white, as sent).
+        var (_, bin) = GltfWriter.ReadGlb(File.ReadAllBytes(path));
+        var colour = Arr(root, "accessors")[prims[1].GetProperty("attributes").GetProperty("COLOR_0").GetInt32()];
+        var view = Arr(root, "bufferViews")[colour.GetProperty("bufferView").GetInt32()];
+        var at = view.GetProperty("byteOffset").GetInt32();
+        Assert.Equal([153, 153, 153, 255], bin[at..(at + 4)].Select(b => (int)b).ToArray());
+        // Its tangents for its normal map (a reader need not make its own): unit, the handedness ±1; Lapin's own plants have none.
+        var tangent = Arr(root, "accessors")[prims[1].GetProperty("attributes").GetProperty("TANGENT").GetInt32()];
+        Assert.Equal("VEC4", tangent.GetProperty("type").GetString());
+        Assert.Equal(Count(root, prims[1].GetProperty("attributes").GetProperty("POSITION").GetInt32()), tangent.GetProperty("count").GetInt32());
+        var tv = Arr(root, "bufferViews")[tangent.GetProperty("bufferView").GetInt32()].GetProperty("byteOffset").GetInt32();
+        var ws = Enumerable.Range(0, 4).Select(i => BinaryPrimitives.ReadSingleLittleEndian(bin.AsSpan(tv + i * 16 + 12))).ToArray();
+        Assert.Equal([1f, 1f, -1f, -1f], ws);
+        Assert.Equal(1, BinaryPrimitives.ReadSingleLittleEndian(bin.AsSpan(tv + 32)), 5);
+        var zoneMesh = Arr(root, "meshes")[PlantsUnder(root, p.Zone)[0].GetProperty("mesh").GetInt32()];
+        Assert.All(zoneMesh.GetProperty("primitives").EnumerateArray(), x => Assert.False(x.GetProperty("attributes").TryGetProperty("TANGENT", out _)));
+        // glTF's core instancing: the zone's plants still nodes of their meshes, nothing of EXT_mesh_gpu_instancing.
+        Assert.False(root.TryGetProperty("extensionsUsed", out var used) && used.EnumerateArray().Any(x => x.GetString() == "EXT_mesh_gpu_instancing"));
+        Assert.True(PlantsUnder(root, p.Zone).Count > 1);
+    }
+
+    [Fact]
+    public void An_own_prototype_without_its_pictures_or_with_wrong_ones_is_refused_or_goes_plain()
+    {
+        var p = Make();
+        var payload = WithOwnTree(p, Payload(p, p.Zone, p.Tree));
+        var proto = payload["prototypes"]!.AsArray().OfType<JsonObject>().Single(x => (string?)x["look"] == "own");
+        proto["skins"]!["leaves"]!["albedo"] = new JsonObject { ["width"] = 4, ["height"] = 4, ["rgba"] = Convert.ToBase64String(new byte[10]) };
+        Assert.Contains("do not match", (string?)Call(p.D, "mesh.realistic", payload)["error"]);
+        // No skins at all: its materials are its own still, plain white (a provider whose pictures could not be read).
+        var q = Make();
+        var bare = WithOwnTree(q, Payload(q, q.Zone, q.Tree));
+        bare["prototypes"]!.AsArray().OfType<JsonObject>().Single(x => (string?)x["look"] == "own").Remove("skins");
+        Realistic(q.D, bare);
+        var path = Path.Combine(q.Dir, "bare.glb");
+        Link(q.D, path);
+        var root = Root(path);
+        var tree = Assert.Single(PlantsUnder(root, q.Tree));
+        var leaves = Arr(root, "materials")[Arr(root, "meshes")[tree.GetProperty("mesh").GetInt32()].GetProperty("primitives").EnumerateArray().Last().GetProperty("material").GetInt32()];
+        Assert.Equal("Leaves (Lime (Tilia), 1)", leaves.GetProperty("name").GetString());
+        Assert.False(leaves.GetProperty("pbrMetallicRoughness").TryGetProperty("baseColorTexture", out _));
+    }
+
     [Fact]
     public void The_png_is_a_valid_rgba_image()
     {

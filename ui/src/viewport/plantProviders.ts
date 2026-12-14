@@ -242,6 +242,27 @@ export function slotPrototype(slot: PlantSlot, species: Readonly<PlantSpecies>):
   return null;
 }
 
+/** The slot's prototype when it is ready, without asking for it (the render bridge's file, S6). */
+export function readyPrototype(slot: PlantSlot): ReadyPrototype | null {
+  return PROVIDERS.find((p) => p.provider.id === slot.provider)?.entries.get(slot.key)?.ready ?? null;
+}
+
+/**
+ * The plain data a provider's prototype was made of (S2's `generate`), read back from the cache, for the render bridge's file
+ * (docs/plan-plant-providers.md S6: its geometry and pictures, which the view's textures no longer hold once uploaded); null for a
+ * provider without `generate`, without a cache, or a prototype the cache no longer has.
+ */
+export async function slotData(slot: PlantSlot, species: Readonly<PlantSpecies>): Promise<PlantData | null> {
+  const r = PROVIDERS.find((p) => p.provider.id === slot.provider);
+  const cache = plantCache();
+  if (!r?.provider.generate || !cache) return null;
+  const profileOf = slot.key.slice(slot.key.lastIndexOf('|') + 1);
+  try {
+    const data = await cache.get(plantCacheKey(r.provider.id, r.provider.version ?? '0', speciesKey(species), slot.seed, profileOf));
+    return data && !plantDataProblem(data) ? data : null;
+  } catch { return null; }
+}
+
 // ─── The queue: one prototype at a time (a few for a worker's), a frame between ─────
 
 const QUEUE: { r: Registered; key: string; request: PlantRequest }[] = [];

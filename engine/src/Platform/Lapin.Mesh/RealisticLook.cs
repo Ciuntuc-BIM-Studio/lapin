@@ -8,14 +8,34 @@ using Lapin.Platform;
 
 namespace Lapin.Mesh;
 
-/// <summary>One mesh of a plant prototype (its bark or its foliage): Z up, metres, its foot at the origin; colours rgb 0–1 (linear, as the view takes them).</summary>
-public sealed record MeshPlantMesh(float[] Positions, float[] Normals, float[] Uvs, float[] Colors, int[] Indices);
+/// <summary>
+/// One mesh of a plant prototype (its bark or its foliage): Z up, metres, its foot at the origin; colours rgb 0–1 (linear, as the view
+/// takes them); a plant provider's its tangents too (xyz and the handedness w, four a vertex) for its normal map.
+/// </summary>
+public sealed record MeshPlantMesh(float[] Positions, float[] Normals, float[] Uvs, float[] Colors, int[] Indices)
+{
+    public float[]? Tangents { get; init; }
+}
+
+/// <summary>
+/// A plant provider's pictures for one part of its prototype (docs/plan-plant-providers.md S6): its albedo (the colour, and the
+/// leaves' alpha), its normal map and its ORM picture (glTF's packing: occlusion red, roughness green, metalness blue), as PNG; the
+/// alpha its leaves are cut at.
+/// </summary>
+public sealed record MeshPlantSkin(MeshTexture? Albedo, MeshTexture? Normal, MeshTexture? Orm, float? Cutoff);
 
 /// <summary>
 /// A plant prototype as the realistic view grows it (ui/src/viewport/vegetation.ts, its level 0): its key (<c>prototypeKey</c>),
-/// its bark (none for grass) and its foliage, drawn with the foliage atlas (<c>foliage</c>) or in its colours alone (<c>plain</c>).
+/// its bark (none for grass) and its foliage, drawn with the foliage atlas (<c>foliage</c>) or in its colours alone (<c>plain</c>);
+/// or a plant provider's (<c>own</c>, SDK 1.5, docs/plan-plant-providers.md S6): its geometry in the plant's frame as the view
+/// draws it, its own pictures (<see cref="LeafSkin"/>, <see cref="WoodSkin"/>) and, with <see cref="OwnColour"/>, no tint.
 /// </summary>
-public sealed record MeshPlantPrototype(string Key, MeshPlantMesh? Wood, MeshPlantMesh Leaves, string Look);
+public sealed record MeshPlantPrototype(string Key, MeshPlantMesh? Wood, MeshPlantMesh Leaves, string Look)
+{
+    public MeshPlantSkin? LeafSkin { get; init; }
+    public MeshPlantSkin? WoodSkin { get; init; }
+    public bool OwnColour { get; init; }
+}
 
 /// <summary>
 /// One plant of a planting in a scene: its node's name, its prototype (an index in <see cref="MeshScene.Prototypes"/>), where its foot
@@ -105,7 +125,14 @@ public sealed class RealisticLook
             {
                 var key = (string?)x["key"] ?? throw new CommandException("A plant prototype needs its key.");
                 var leaves = MeshOf(x["leaves"] as JsonObject) ?? throw new CommandException($"The plant prototype {key} has no foliage.");
-                _prototypes[key] = new MeshPlantPrototype(key, MeshOf(x["wood"] as JsonObject), leaves, (string?)x["look"] == "plain" ? "plain" : "foliage");
+                var look = (string?)x["look"] switch { "plain" => "plain", "own" => "own", _ => "foliage" };
+                var skins = x["skins"] as JsonObject;
+                _prototypes[key] = new MeshPlantPrototype(key, MeshOf(x["wood"] as JsonObject), leaves, look)
+                {
+                    LeafSkin = look == "own" ? SkinOf(skins?["leaves"] as JsonObject, key, "leaves") : null,
+                    WoodSkin = look == "own" ? SkinOf(skins?["wood"] as JsonObject, key, "bark") : null,
+                    OwnColour = look == "own" && x["ownColour"] is JsonValue oc && oc.TryGetValue<bool>(out var own) && own,
+                };
             }
             foreach (var x in (p["plantings"] as JsonArray ?? []).OfType<JsonObject>())
             {
@@ -230,12 +257,25 @@ public sealed class RealisticLook
         var b = Bytes(m["indices"], "indices");
         var indices = new int[b.Length / 4];
         for (var i = 0; i < indices.Length; i++) indices[i] = (int)BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(i * 4));
-        var mesh = new MeshPlantMesh(Floats(m["positions"], "positions"), Floats(m["normals"], "normals"), Floats(m["uvs"], "uvs"), Floats(m["colors"], "colours"), indices);
+        var mesh = new MeshPlantMesh(Floats(m["positions"], "positions"), Floats(m["normals"], "normals"), Floats(m["uvs"], "uvs"), Floats(m["colors"], "colours"), indices)
+        {
+            Tangents = m["tangents"] != null ? Floats(m["tangents"], "tangents") : null,
+        };
         var n = mesh.Positions.Length / 3;
         if (indices.Length == 0) return null;
-        if (mesh.Normals.Length != n * 3 || mesh.Uvs.Length != n * 2 || mesh.Colors.Length != n * 3 || indices.Any(i => i < 0 || i >= n) || indices.Length % 3 != 0)
-            throw new CommandException("A plant's mesh is not whole (its positions, normals, uvs, colours and triangles disagree).");
+        if (mesh.Normals.Length != n * 3 || mesh.Uvs.Length != n * 2 || mesh.Colors.Length != n * 3 || indices.Any(i => i < 0 || i >= n) || indices.Length % 3 != 0
+            || mesh.Tangents is { } tg && tg.Length != n * 4)
+            throw new CommandException("A plant's mesh is not whole (its positions, normals, uvs, colours, tangents and triangles disagree).");
         return mesh;
+    }
+
+    /// <summary>A provider's pictures for a part (<c>{albedo?, normal?, orm?, cutoff?}</c>, each image as <see cref="Png"/> reads it); null for none.</summary>
+    static MeshPlantSkin? SkinOf(JsonObject? o, string key, string part)
+    {
+        if (o == null) return null;
+        MeshTexture? Tex(string name) => o[name] is JsonObject img ? new MeshTexture($"{key} {part} {name}", "image/png", Png(img), 1, 1) : null;
+        var cut = Json.Number(o["cutoff"]);
+        return new MeshPlantSkin(Tex("albedo"), Tex("normal"), Tex("orm"), cut is > 0 and < 1 ? (float)cut : null);
     }
 
     /// <summary>An image given as its pixels (<c>{width, height, rgba}</c>, rows top first) made PNG.</summary>

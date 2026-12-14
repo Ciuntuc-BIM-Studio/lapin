@@ -430,6 +430,9 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
     /// The realistic plants of a scene (R5): the prototypes used, each once, and the plants' materials, few so a renderer swaps them
     /// by name: the leaves by look and colour ("Leaves (Lime)": the foliage atlas cut out at 0.45, both sides; "Grass (…)": their colours
     /// alone), the bark by colour ("Bark (broadleaf)"). Their keys (plant:…) keep their names in a render link as any material's.
+    /// A plant provider's prototype (docs/plan-plant-providers.md S6) has materials of its own, its pictures on them, named by its species
+    /// and its number among that species' own prototypes ("Leaves (Lime, 2)", "Bark (Lime, 2)"); its plants are not tinted when it
+    /// keeps its own colours.
     /// </summary>
     sealed class Plantings(List<MeshMaterial> materials, Dictionary<string, int> materialIndex, RealisticLook.Frame? frame)
     {
@@ -446,6 +449,24 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
             return materialIndex[key] = materials.Count - 1;
         }
 
+        /// <summary>The number of each species' own prototypes, as they are met (1, 2…), for their materials' names.</summary>
+        readonly Dictionary<(string Species, string Prototype), int> _ownNumber = new();
+
+        /// <summary>A provider's prototype's material for a part: white (its pictures carry the colour), its albedo, normal and ORM maps, never metal.</summary>
+        int OwnMaterial(MeshPlantPrototype proto, string species, bool wood)
+        {
+            var key = $"plant:own:{proto.Key}:{(wood ? "bark" : "leaves")}";
+            if (materialIndex.TryGetValue(key, out var i)) return i;
+            if (!_ownNumber.TryGetValue((species, proto.Key), out var n)) _ownNumber[(species, proto.Key)] = n = _ownNumber.Keys.Count(k => k.Species == species) + 1;
+            var skin = wood ? proto.WoodSkin : proto.LeafSkin;
+            materials.Add(new MeshMaterial($"{(wood ? "Bark" : "Leaves")} ({species}, {n})", 1, 1, 1, 1, null, skin?.Albedo, MaterialLook.Plain with { Roughness = 1, Metalness = 0 })
+            {
+                Key = key, NormalMap = skin?.Normal, RoughnessMap = skin?.Orm, OcclusionMap = skin?.Orm,
+                AlphaCutoff = wood ? null : skin?.Albedo != null ? skin.Cutoff ?? 0.5f : null,
+            });
+            return materialIndex[key] = materials.Count - 1;
+        }
+
         public List<MeshPlant> Of(RealisticLook.Planting p, RealisticLook.Frame f, double ox, double oy, double oz)
         {
             var look = frame!.Look;
@@ -455,9 +476,17 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
                 Prototypes.Add(f.Prototype(k));
                 return _prototypeIndex[k] = Prototypes.Count - 1;
             }).ToList();
-            var leaves = p.Species.Select(s => s.Look == "plain"
-                ? Material($"plant:plain:{s.Leaf}", $"Grass ({s.Name})", s.Leaf, null, null, 0.85)
-                : Material($"plant:foliage:{s.Leaf}", $"Leaves ({s.Name})", s.Leaf, look.Foliage, 0.45f, 0.92)).ToList();
+            // The leaves' materials only where a species has a plant of Lapin's (a provider's have their own), so none goes out unused.
+            var leaves = new int[p.Species.Count];
+            int LeavesOf(int sp)
+            {
+                if (leaves[sp] > 0) return leaves[sp] - 1;
+                var s = p.Species[sp];
+                var m = s.Look == "plain"
+                    ? Material($"plant:plain:{s.Leaf}", $"Grass ({s.Name})", s.Leaf, null, null, 0.85)
+                    : Material($"plant:foliage:{s.Leaf}", $"Leaves ({s.Name})", s.Leaf, look.Foliage, 0.45f, 0.92);
+                return (leaves[sp] = m + 1) - 1;
+            }
             // The bark only where a plant has wood (grass has none), so no material goes out unused.
             var bark = new int[p.Species.Count];
             int BarkOf(int sp) => bark[sp] > 0 ? bark[sp] - 1 : (bark[sp] = Material($"plant:bark:{p.Species[sp].Bark}", $"Bark ({p.Species[sp].Kind})", p.Species[sp].Bark, look.Bark, null, 0.95) + 1) - 1;
@@ -470,8 +499,17 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
                 if (proto < 0 || proto >= protos.Count || sp < 0 || sp >= p.Species.Count) continue;
                 count[sp] = count.GetValueOrDefault(sp) + 1;
                 var species = p.Species[sp];
+                var pr = Prototypes[protos[proto]];
+                if (pr.Look == "own")
+                {
+                    // A provider's: its own materials, and no tint when its pictures carry its colours.
+                    float[] tint = pr.OwnColour ? [1, 1, 1] : [(float)v[7], (float)v[8], (float)v[9]];
+                    o.Add(new MeshPlant($"{species.Name} {count[sp]}", protos[proto], v[2] - ox, v[3] - oy, v[4] - oz, v[5], v[6], tint,
+                        OwnMaterial(pr, species.Name, false), pr.Wood != null ? OwnMaterial(pr, species.Name, true) : -1, species.Name, (int)v[10]));
+                    continue;
+                }
                 o.Add(new MeshPlant($"{species.Name} {count[sp]}", protos[proto], v[2] - ox, v[3] - oy, v[4] - oz, v[5], v[6], [(float)v[7], (float)v[8], (float)v[9]],
-                    leaves[sp], Prototypes[protos[proto]].Wood != null ? BarkOf(sp) : -1, species.Name, (int)v[10]));
+                    LeavesOf(sp), pr.Wood != null ? BarkOf(sp) : -1, species.Name, (int)v[10]));
             }
             return o;
         }

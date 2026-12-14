@@ -7,7 +7,7 @@
  * Pure (no three.js scene, no DOM), so it is tested in vitest.
  */
 
-import { placementOf, plantsOf, prototype, prototypeKey, type MeshData, type PlantingPlants, type PlantKind } from './vegetation';
+import { placementOf, plantsOf, prototype, prototypeKey, type MeshData, type PlantingPlants, type PlantInstance, type PlantKind } from './vegetation';
 import { barkOf, leafColour, plainLeaves } from './vegetation3d';
 
 /** Bytes as base64 (in pieces: one call of a big array would overflow). */
@@ -21,14 +21,20 @@ export function base64(bytes: Uint8Array): string {
 const b64 = (a: Float32Array | Uint32Array): string => base64(new Uint8Array(a.buffer, a.byteOffset, a.byteLength));
 
 /** A mesh as the engine reads it: each array's bytes in base64. */
-export interface EncodedMesh { positions: string; normals: string; uvs: string; colors: string; indices: string }
+export interface EncodedMesh { positions: string; normals: string; uvs: string; colors: string; indices: string; /** A plant provider's (xyz, w), four a vertex. */ tangents?: string }
 export const encodeMesh = (m: MeshData): EncodedMesh => ({ positions: b64(m.positions), normals: b64(m.normals), uvs: b64(m.uvs), colors: b64(m.colors), indices: b64(m.indices) });
 
 /** What grows a prototype: its kind, nominal height and crown, variant and (for a coloured kind) its colour. */
 export interface ProtoRequest { key: string; kind: PlantKind; height: number; crown: number; variant: number; colour: string }
 
-/** A prototype as `mesh.realistic` reads it: its key, how its leaves are drawn, its bark (none for grass) and its foliage, level 0. */
-export interface ProtoLook { key: string; look: 'foliage' | 'plain'; wood: EncodedMesh | null; leaves: EncodedMesh }
+/**
+ * A prototype as `mesh.realistic` reads it: its key, how its leaves are drawn, its bark (none for grass) and its foliage, level 0; a
+ * plant provider's (`own`, providerLook.ts) with its own pictures per part and whether it keeps its own colours.
+ */
+export interface ProtoLook {
+  key: string; look: 'foliage' | 'plain' | 'own'; wood: EncodedMesh | null; leaves: EncodedMesh;
+  skins?: { leaves?: Record<string, unknown>; wood?: Record<string, unknown> }; ownColour?: boolean;
+}
 
 export function prototypeLook(r: ProtoRequest): ProtoLook {
   const level = prototype(r.kind, r.height, r.crown, r.variant, r.colour).levels[0];
@@ -51,8 +57,11 @@ export interface PlantingLook {
   plants: number[];
 }
 
-/** A planting's plants as the file takes them, and the prototypes they need (by key). */
-export function plantingLook(reply: PlantingPlants, source: string, keep: string[]): { planting: PlantingLook; needs: ProtoRequest[] } {
+/**
+ * A planting's plants as the file takes them, and the prototypes they need (by key). `own` gives a plant's provider prototype's key
+ * when the file can carry it (its look is sent by the caller, providerLook.ts), else null: Lapin's own prototype.
+ */
+export function plantingLook(reply: PlantingPlants, source: string, keep: string[], own?: (p: PlantInstance) => string | null): { planting: PlantingLook; needs: ProtoRequest[] } {
   const plants = plantsOf(reply);
   const species: SpeciesLook[] = [];
   const speciesIndex = new Map<string, number>();
@@ -68,13 +77,14 @@ export function plantingLook(reply: PlantingPlants, source: string, keep: string
       species.push({ name: p.species.name, kind: p.species.kind, leaf: leafColour(p).toLowerCase(), bark: barkOf(p.species.kind).toLowerCase(), look: plainLeaves(p.species.kind) ? 'plain' : 'foliage' });
     }
     const place = placementOf(p);
-    const key = prototypeKey(p.species.kind, p.species.height, p.species.crown, place.variant, p.species.color);
+    const provided = own?.(p) ?? null;
+    const key = provided ?? prototypeKey(p.species.kind, p.species.height, p.species.crown, place.variant, p.species.color);
     let k = protoIndex.get(key);
     if (k === undefined) {
       k = protos.length;
       protoIndex.set(key, k);
       protos.push(key);
-      needs.push({ key, kind: p.species.kind, height: p.species.height, crown: p.species.crown, variant: place.variant, colour: p.species.color });
+      if (!provided) needs.push({ key, kind: p.species.kind, height: p.species.height, crown: p.species.crown, variant: place.variant, colour: p.species.color });
     }
     flat.push(k, s, p.x, p.y, p.z, place.turn, place.scale, place.tint[0], place.tint[1], place.tint[2], p.seed);
   }
