@@ -1418,6 +1418,10 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     veg.group.visible = false;
     s.add(veg.group);
     vegetation.current = veg;
+    // A plant provider's prototype swapped in, or a provider gone (plantProviders.ts): drawn again where the camera is.
+    veg.onChange = () => { if (veg.group.visible) invalidate.current(); };
+    // A development-only provider to see the swap (localStorage lapin.dev.plantProvider = 1); never in a build.
+    if (import.meta.env.DEV) void import('./plantProviderDemo').then((m) => m.installDemoPlantProvider()).catch(() => undefined);
     // The point clouds linked (docs/point-clouds.md): their tiles streamed by the camera every frame.
     const clouds = new PointCloudLayer({
       status: (id) => query('pointcloud.status', { id }),

@@ -200,7 +200,9 @@ describe('the shader’s additions', () => {
     expect(C.lights_fragment_begin.split('lapinInBox( lapinWorld, lapinRectLo[ i ]').length).toBe(2);
     expect(C.lights_fragment_begin).toContain('lapinRoomIrradiance');
     expect(C.lights_fragment_begin).not.toContain('getLightProbeGridIrradiance');
-    expect(C.lights_fragment_end.startsWith('#if defined( RE_IndirectDiffuse )\n\tiblIrradiance *= lapinSkyKeep;')).toBe(true);
+    expect(C.lights_fragment_end.startsWith('#if defined( RE_IndirectDiffuse ) && defined( LAPIN_LIGHTS )\n\tiblIrradiance *= lapinSkyKeep;')).toBe(true);
+    // The mark that the end chunk's read of lapinSkyKeep waits for, defined where it is declared.
+    expect(C.lights_fragment_begin).toContain('#define LAPIN_LIGHTS\nvec3 lapinWorld');
     expect(C.lights_pars_begin).toContain('float lapinInBox(');
     // A material's uniforms are a clone of its kind's: the boxes must stay the same arrays (shared), not copies.
     for (const id of ['standard', 'physical', 'lambert', 'phong']) {

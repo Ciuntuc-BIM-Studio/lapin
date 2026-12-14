@@ -373,6 +373,10 @@ public sealed class PlantingMaquetteTests(ITestOutputHelper output)
             Near(p.Species.Height * p.Scale, flat[7 * i + 4]);
             Near(p.Species.Crown / 2 * p.Scale, flat[7 * i + 5]);
             Assert.Equal(p.Seed, (int)flat[7 * i + 6]);
+            // Its Latin name and type with it, for a plant provider (docs/plan-plant-providers.md).
+            var sp = species[(int)flat[7 * i]]!;
+            Assert.Equal(p.Species.Latin, (string?)sp["latin"]);
+            Assert.Equal(p.Species.Type, (string?)sp["type"]);
         }
         // Each species with the body's kind the maquette names (a fir, a hedge plant, the lawn's ground).
         var kinds = all.Select(it => (string?)it!["species"]![0]!["kind"]).ToList();
