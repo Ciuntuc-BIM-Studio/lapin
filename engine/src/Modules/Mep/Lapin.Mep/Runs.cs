@@ -639,14 +639,26 @@ public static partial class Runs
 
     public static string Label(string cls) => cls switch { "IfcDuctSegment" => "Duct run", "IfcCableSegment" => "Cable run", _ => "Pipe run" };
 
+    /// <summary>
+    /// The storey a run drawn by <c>mep.drawRun</c> goes on: the one it names; with none, the storey of the node or run its start
+    /// (else its end) is on, so a run between two boxes on the ground floor is drawn on the ground floor's plan; else the lowest.
+    /// </summary>
+    public static Entity StoreyFor(IModelView m, JsonObject a)
+    {
+        if ((string?)a["storeyId"] is { } sid) return Spatial.Require(m, sid, IfcClass.BuildingStorey);
+        foreach (var end in new[] { "start", "end" })
+            if (a[end] is JsonObject on && ((string?)on["nodeId"] ?? (string?)on["runId"]) is { } id && m.Get(id) is { } at
+                && Spatial.StoreyOf(m, at, followHost: true) is { } s && s.Class == IfcClass.BuildingStorey) return s;
+        return Spatial.Storeys(m).FirstOrDefault() ?? throw new CommandException("The project has no storey.");
+    }
+
     public static void Register(IModuleRegistry r)
     {
         // A run drawn in plan: points, its own settings (direct: straight from port to port), and what its ends are on ({nodeId, port?} or {runId, station? | at}).
         r.Command("drawRun", "Draw run", (ctx, a) =>
         {
             var system = Systems.Require(ctx.Model, (string?)a["systemId"]);
-            var storey = (string?)a["storeyId"] is { } sid ? Spatial.Require(ctx.Model, sid, IfcClass.BuildingStorey) : Spatial.Storeys(ctx.Model).FirstOrDefault() ?? throw new CommandException("The project has no storey.");
-            var run = Draw(ctx, system, storey.Id, a);
+            var run = Draw(ctx, system, StoreyFor(ctx.Model, a).Id, a);
             return new JsonObject { ["id"] = run.Id };
         });
 

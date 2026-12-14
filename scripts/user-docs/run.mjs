@@ -10,7 +10,7 @@
 // rendered from English, with English pictures, and the run says which.
 //
 //   pnpm docs:user                 the engine and the UI started for the run, every scene, then the pages → build/user-docs
-//   pnpm docs:user --only walls    the scenes whose id starts with "walls" (or one of several: --only walls,roofs; the other pictures stay as they were), those whose inputs changed (with --full: whatever changed)
+//   pnpm docs:user --only walls    the scenes whose id starts with "walls" ("walls$": that one alone; or one of several: --only walls,roofs; the other pictures stay as they were), those whose inputs changed (with --full: whatever changed)
 //   pnpm docs:user --lang ro       one language's pictures (or several: --lang ro,de; the others' stay as they were)
 //   pnpm docs:user --pages         the pages alone, from the pictures already taken
 //   pnpm docs:user --theme graphite the pictures in the dark theme, for a look only (build/user-docs/shots-graphite; no pages)
@@ -123,7 +123,7 @@ function mergedDocs(extra) {
 async function takePictures() {
   const product = resolveProduct(root, productId);
   // What runs: every scene × language, or (incremental) those whose inputs changed, each with its reason.
-  const chosen = scenes.filter((s) => !only || only.some((o) => s.id.startsWith(o)));
+  const chosen = scenes.filter((s) => !only || only.some((o) => (o.endsWith('$') ? s.id === o.slice(0, -1) : s.id.startsWith(o))));
   const productFile = productId.endsWith('.json') ? resolvePath(root, productId) : join(root, 'products', `${productId}.json`);
   const deps = store && dependencies(root, product, productFile,
     [...(alone ? [] : [{ file: join(root, 'scripts/user-docs/scenes.mjs'), scenes: ownScenes }]), ...(extraFile ? [{ file: extraFile, scenes: extra }] : [])],

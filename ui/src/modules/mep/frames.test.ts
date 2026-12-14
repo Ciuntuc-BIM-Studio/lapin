@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { boxChoice, fitArgs, fitOptions, nextEquipmentMode } from './frames';
+import { PICKABLE } from './network';
 
 const kinds = [
   { key: 'socket', role: 'outlet', label: 'Socket outlet' },
@@ -9,6 +11,13 @@ const kinds = [
 ];
 
 describe('a mounting box in Properties (forum topic 451)', () => {
+  it('shows the MEP section for every class an engine role is made as, the box\'s IfcJunctionBox among them', () => {
+    const roles = readFileSync(new URL('../../../../engine/src/Modules/Mep/Lapin.Mep/Roles.cs', import.meta.url), 'utf8');
+    const classes = [...new Set([...roles.matchAll(/"(Ifc[A-Za-z]+)"/g)].map((m) => m[1]))];
+    expect(classes).toContain('IfcJunctionBox');
+    expect(classes.filter((c) => !PICKABLE.includes(c))).toEqual([]);
+  });
+
   it('offers the project types, then the kinds it has no type of, then the plain roles; never a box or a board', () => {
     const o = fitOptions(kinds, [{ id: 't1', name: 'Bticino socket', kind: 'socket' }, { id: 't2', name: 'Box 503', kind: 'box3' }, { id: 't3', name: 'Board', kind: 'node', role: 'panel' }]);
     expect(o.map((x) => x.value)).toEqual(['type:t1', 'kind:switch', 'role:outlet', 'role:switch', 'role:light']);

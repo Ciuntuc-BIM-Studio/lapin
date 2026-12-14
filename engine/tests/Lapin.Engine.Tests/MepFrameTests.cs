@@ -93,6 +93,28 @@ public sealed class MepFrameTests
     }
 
     [Fact]
+    public void A_conduit_drawn_with_no_storey_goes_on_the_storey_of_the_box_it_starts_from()
+    {
+        var f = F();
+        // A storey below the boxes' one: the lowest, where a run named by nothing used to go (and no plan of the boxes drew it).
+        var below = (string)f.Run("storey.create", new JsonObject { ["name"] = "Foundations", ["elevation"] = -1.5, ["height"] = 1.5 })!["id"]!;
+        Assert.Equal(below, Spatial.Storeys(f.Model).First().Id);
+        f.Wall(0, 0, 8, 0);
+        var a = Box(f, 1, 0.4);
+        var b = Box(f, 4, 0.4);
+        var system = E(f, a).Str("systemId")!;
+        var c = (string)f.Run("mep.drawRun", new JsonObject { ["systemId"] = system, ["points"] = new JsonArray(new JsonArray(1.0, 0.4), new JsonArray(4.0, 0.4)), ["direct"] = true,
+            ["start"] = new JsonObject { ["nodeId"] = a }, ["end"] = new JsonObject { ["nodeId"] = b } })!["id"]!;
+        Assert.Equal(f.Storey, Spatial.StoreyOf(f.Model, c)!.Id);
+        // Its end alone names it too; nothing at either end: the lowest storey, as before.
+        var d = (string)f.Run("mep.drawRun", new JsonObject { ["systemId"] = system, ["points"] = new JsonArray(new JsonArray(4.0, 2.0), new JsonArray(4.0, 0.4)),
+            ["end"] = new JsonObject { ["nodeId"] = b } })!["id"]!;
+        Assert.Equal(f.Storey, Spatial.StoreyOf(f.Model, d)!.Id);
+        var free = (string)f.Run("mep.drawRun", new JsonObject { ["systemId"] = system, ["points"] = new JsonArray(new JsonArray(6.0, 2.0), new JsonArray(7.0, 2.0)) })!["id"]!;
+        Assert.Equal(below, Spatial.StoreyOf(f.Model, free)!.Id);
+    }
+
+    [Fact]
     public void Conduits_join_boxes_port_to_port_and_a_placed_device_fitted_later_brings_its_runs_to_the_box()
     {
         var f = F();

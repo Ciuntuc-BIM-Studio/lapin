@@ -201,7 +201,7 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
             onCommit={(v) => void execute('mep.setBoard', { id: node.id, faultCurrent: v })} />
         </dd>
         {b.circuits.map((c) => (
-          <dd key={c.id} className={c.ok && c.cableOk ? 'small' : 'small warn'} data-no-i18n>
+          <dd key={c.id} className={c.ok && c.cableOk ? 'small wide' : 'small wide warn'} data-no-i18n>
             <button type="button" className="link" onClick={() => useUi.setState({ selected: [c.id], selection: c.id })}>{c.name}</button> · {c.device ? `${deviceText(c.device)} · ` : ''}{fmt(c.demand, 0)} W · {fmt(c.current, 1)} A · {checkText(c)}{c.cableOk ? '' : ' · cable over'}{c.protectionOk === false ? ' · protection' : ''}
           </dd>
         ))}
@@ -237,7 +237,7 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
       )}
       <dt>This run</dt>
       <dd className={r.cableOk ? 'small' : 'small warn'} data-no-i18n>{fmt(r.current, 1)} A · {fmt(r.length)} m · {r.section} mm² {r.conductor === 'aluminium' ? 'Al' : 'Cu'} · ΔU {fmt(r.drop)} V{r.capacity != null ? ` · ${r.cableOk ? '≤' : '>'} ${fmt(r.capacity, 1)} A` : ''}</dd>
-      {r.laid && <dd className="small muted" data-no-i18n data-mep-electrical="laid">{laidText({ ...r.laid, method: METHOD_LABELS[r.laid.method] ?? r.laid.method })}</dd>}
+      {r.laid && <dd className="small muted wide" data-no-i18n data-mep-electrical="laid">{laidText({ ...r.laid, method: METHOD_LABELS[r.laid.method] ?? r.laid.method })}</dd>}
       {info.kind === 'circuit' && <CircuitFields node={node} c={c} readOnly={ro} />}
       {info.kind === 'run' && (
         <>

@@ -87,7 +87,7 @@ export function PlumbingRows({ node }: { node: NodeDto }) {
   return (
     <>
       {info.water?.map((f) => (
-        <dd key={f.service} data-mep-plumbing="fixture" className="small" data-no-i18n>
+        <dd key={f.service} data-mep-plumbing="fixture" className="small wide" data-no-i18n>
           {f.system}: {fmt(f.units, 1)} LU · {fmt(f.flow)} L/s · {fmt(f.needed, 0)} kPa {f.critical ? '★' : ''}
         </dd>
       ))}

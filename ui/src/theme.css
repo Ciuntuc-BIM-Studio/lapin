@@ -1176,6 +1176,8 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .along-field .num { flex: 1 1 70px; }
 /* A heading across both columns (a member's haunch, with its × at the end), never cut short; rows grouped in a div. */
 .props .fields dt.wide { grid-column: 1 / -1; justify-content: space-between; overflow: visible; white-space: normal; border-right: 0; }
+/* A line of its own under a row (a run's cable as laid, a board's circuits): across both columns, so the rows after it keep theirs. */
+.props .fields dd.wide { grid-column: 1 / -1; padding: 2px 8px; }
 .fields .contents { display: contents; }
 .props .fields dd.ro, .props .fields dd.num { justify-content: flex-end; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .props .fields > dt:nth-last-of-type(1), .props .fields > dd:last-child, .props .fields .qrow:last-child > * { border-bottom: 0; }

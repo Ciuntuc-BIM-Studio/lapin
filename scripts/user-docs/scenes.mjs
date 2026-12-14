@@ -179,6 +179,24 @@ async function tallShot(t, name, selector, { height = 2600, pad = 6 } = {}) {
   }
 }
 
+/**
+ * A picture of one section of Properties (its group, e.g. `mep`), scrolled to the top of the panel: the rows a page speaks of,
+ * which lie below the element's dimensions and would be cut from a picture of the panel's top.
+ */
+async function propsGroupShot(t, name, group, { maxHeight = 640 } = {}) {
+  const selector = `aside.props [data-group="${group}"]`;
+  // The section's tab (Model, 2D / View, Data / Info, 4D / 5D) in front for the picture, the Model tab back after it.
+  const tab = await t.page.locator(selector).first().evaluate((e) => e.closest('[data-props-tab]')?.getAttribute('data-props-tab') ?? 'model');
+  await t.page.locator(`[data-testid=props-tab-${tab}]`).click();
+  try {
+    await t.page.locator(selector).first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
+    await t.wait(300);
+    await t.shot(name, { of: selector, pad: 0, maxHeight });
+  } finally {
+    if (tab !== 'model') await t.page.locator('[data-testid=props-tab-model]').click();
+  }
+}
+
 /** A wall's top as the engine works it out (architecture.wallTop). */
 const wallTopOf = (t, id) => t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.wallTop', { id }), id);
 
@@ -8077,7 +8095,7 @@ export const scenes = [
       await t.shot('mep-detour', { of: '[data-testid=plan]', pad: 0 });
       await select(t, r.endpointId);
       await t.wait(500);
-      await t.shot('mep-radiator-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await propsGroupShot(t, 'mep-radiator-properties', 'mep');
       await t.tool('mep.systems');
       t.expect(await t.page.locator('[aria-label="Systems"]').count() > 0, 'the Systems dialog opens');
       await t.shot('mep-systems', { of: '.dialog', pad: 0 });
@@ -8115,7 +8133,7 @@ export const scenes = [
       await select(t, b1.id);
       await t.wait(800);
       t.expect(await t.page.locator('[data-mep-frame-devices] li').count() === 2, 'the box lists its two devices');
-      await t.shot('mep-frame-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await propsGroupShot(t, 'mep-frame-properties', 'mep');
       await t.ui({ selection: null, selected: [] });
       await t.tool('mep.equipmentPlan');
       await t.wait(800);
@@ -8133,7 +8151,7 @@ export const scenes = [
       t.expect(await t.page.locator('[data-mep-electrical=circuit]').count() === 1, 'the home run shows its circuit');
       t.expect(await t.page.locator('[data-mep-electrical=cable]').count() === 1, 'the home run shows its cable against its current (decision 3270)');
       t.expect(await t.page.locator('[data-mep-electrical=protection]').count() === 1 && await t.page.locator('[data-mep-electrical=installation]').count() === 1, 'the home run shows its protective device and how its cable is laid (E3)');
-      await t.shot('mep-circuit-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await propsGroupShot(t, 'mep-circuit-properties', 'mep');
       await t.ui({ selection: null, selected: [] });
       await t.ui({ keyPlan: true });
     },
@@ -8531,7 +8549,7 @@ export const scenes = [
       await select(t, trunk.id);
       await t.wait(1000);
       t.expect(await t.page.locator('[data-mep-plumbing=water]').count() === 1, 'a water run shows its flow, velocity and losses');
-      await t.shot('mep-plumbing-properties', { of: 'aside.props', pad: 0, maxHeight: 560 });
+      await propsGroupShot(t, 'mep-plumbing-properties', 'mep', { maxHeight: 560 });
       await select(t, stack.id);
       await t.wait(1000);
       t.expect(await t.page.locator('[data-mep-plumbing=stack]').count() === 1, 'a stack shows its flow against its capacity');
