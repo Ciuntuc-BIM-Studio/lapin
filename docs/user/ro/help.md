@@ -14,7 +14,7 @@ Dacă Ask Me nu are răspuns, **Trimite întrebarea** ne-o trimite nouă. Îi r�
 
 ## Meniurile din bara de sus
 
-Banda de meniuri, o linie subțire în vârful ferestrei, deasupra taburilor, are **File**, **Edit** (anulare și refacere, selectare și căutare, ștergere, Preferences), **Project** (informațiile și setările proiectului, niveluri, locație, standarde, materiale, profile, legături, versiuni, faze, verificare, Save as template…) și **Tools** (Commands…, panourile Script și Graphs, My tools, Quick tools, Extensions…, Interface…, Keyboard shortcuts…). Sunt făcute din comenzi care există deja și își arată tastele: [Meniurile Editare, Proiect și Unelte](interface.md#meniurile-editare-proiect-și-unelte) le listează.
+Meniurile de la începutul rândului cu taburi au **File**, **Edit** (anulare și refacere, selectare și căutare, ștergere, Preferences), **Project** (informațiile și setările proiectului, niveluri, locație, standarde, materiale, profile, legături, versiuni, faze, verificare, Save as template…) și **Tools** (Commands…, panourile Script și Graphs, My tools, Quick tools, Extensions…, Interface…, Keyboard shortcuts…). Sunt făcute din comenzi care există deja și își arată tastele: [Meniurile Editare, Proiect și Unelte](interface.md#meniurile-editare-proiect-și-unelte) le listează.
 
 ## Meniul de ajutor
 

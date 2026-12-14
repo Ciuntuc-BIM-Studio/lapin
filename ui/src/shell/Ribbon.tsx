@@ -346,16 +346,14 @@ export function Ribbon() {
   const paletteKeys = bindingText('app.palette');
   return (
     <header className={`topbar ribbon-${mode}${side ? ' ribbon-side' : ''}${keytips ? ' keytips' : ''}${keysAlways ? ' keys-always' : ''}`} ref={host}>
-      {/* The menus File, Edit, Project and Tools: a thin strip above the tabs (the Help menu stays at the row's end with Ask Me). */}
-      <div className="menu-strip" role="group" aria-label="Menus">
+      <div className="tabs-row">
+        <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
+        <QuickAccess />
+        {/* The menus File, Edit, Project and Tools stand in the tabs' row, before the tabs (the Help menu stays at its end with Ask Me). */}
         <FileMenu />
         <TopMenu menu="edit" />
         <TopMenu menu="project" />
         <TopMenu menu="tools" />
-      </div>
-      <div className="tabs-row">
-        <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
-        <QuickAccess />
         <WorkspaceSwitch />
         {side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && dropped} onPick={pickTab} />}
         <Participants />

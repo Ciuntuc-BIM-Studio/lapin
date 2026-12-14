@@ -324,7 +324,7 @@ A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Ad
 
 ## The Edit, Project and Tools menus
 
-**File**, **Edit**, **Project** and **Tools** stand in a thin strip at the very top of the window, above the tabs; their lists open downward over the ribbon. The last three are menus of their own. They hold what is not a drawing tool and open what the ribbon, **Commands…** and the keyboard already run, so nothing in them is new behaviour and they work the same when you hide a ribbon button with its ⚙.
+**File**, **Edit**, **Project** and **Tools** stand in the same row as the tabs, before them; their lists open downward over the ribbon. The last three are menus of their own. They hold what is not a drawing tool and open what the ribbon, **Commands…** and the keyboard already run, so nothing in them is new behaviour and they work the same when you hide a ribbon button with its ⚙.
 
 ![The Edit menu](shots/menu-edit.webp)
 

@@ -322,7 +322,7 @@ O paletă poate fi umplută și dintr-un fișier: o carte de culori (`.acb`, a l
 
 ## Meniurile Editare, Proiect și Unelte
 
-**File**, **Edit**, **Project** și **Tools** stau într-o bandă subțire în vârful ferestrei, deasupra taburilor; listele lor se deschid în jos peste panglică. Ultimele trei sunt meniuri aparte. Ele cuprind ce nu e unealtă de desenat și deschid ce rulează deja panglica, **Commands…** și tastatura, deci nu aduc nimic nou și funcționează la fel când ascunzi un buton din panglică prin ⚙.
+**File**, **Edit**, **Project** și **Tools** stau pe același rând cu taburile, înaintea lor; listele lor se deschid în jos peste panglică. Ultimele trei sunt meniuri aparte. Ele cuprind ce nu e unealtă de desenat și deschid ce rulează deja panglica, **Commands…** și tastatura, deci nu aduc nimic nou și funcționează la fel când ascunzi un buton din panglică prin ⚙.
 
 ![Meniul Edit](shots/menu-edit.webp)
 

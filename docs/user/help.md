@@ -14,7 +14,7 @@ If Ask Me has no answer, **Send the question** sends it to us. We answer it, and
 
 ## The top bar menus
 
-The menu strip, a thin line at the very top of the window above the tabs, holds **File**, **Edit** (undo and redo, selecting and finding, delete, Preferences), **Project** (project information and settings, levels, location, standards, materials, profiles, links, versions, phases, check, Save as template…) and **Tools** (Commands…, the Script and Graphs panels, My tools, Quick tools, Extensions…, Interface…, Keyboard shortcuts…). They are made of commands that already exist, and show their keys: [The Edit, Project and Tools menus](interface.md#the-edit-project-and-tools-menus) lists them.
+The menus at the start of the tabs' row hold **File**, **Edit** (undo and redo, selecting and finding, delete, Preferences), **Project** (project information and settings, levels, location, standards, materials, profiles, links, versions, phases, check, Save as template…) and **Tools** (Commands…, the Script and Graphs panels, My tools, Quick tools, Extensions…, Interface…, Keyboard shortcuts…). They are made of commands that already exist, and show their keys: [The Edit, Project and Tools menus](interface.md#the-edit-project-and-tools-menus) lists them.
 
 ## The help menu
 
