@@ -147,3 +147,12 @@ const remove = addPlantProvider({
 - In S3, the far level: **Lapin's own cards are kept** now. A lit impostor comes later, and only if the difference shows.
 - In S4, the garden's crops: **the extension also takes the garden's crops that have an exact TreeGen match** (by botanical name). The others stay on Lapin's generator (the garden's own kinds).
 - In S5, a project that uses TreeGen species, opened without the extension: **Lapin shows a short notice that links to the store.**
+
+More answers (Ionuț, 14.12.2026, decision 3478):
+
+- **Quince stays Lapin's** (TreeGen has no match for it).
+- **Game's default is 2 trees per species** (Mobile stays 4): a Game prototype costs about 12 MB, a Mobile one about 3 MB. The extension keeps the user's own number when one was set; until then the number follows the profile.
+- The store's notice falling back to the extension's short id until the catalogue lists it is **accepted**.
+- **The documentation credits the original repository clearly:** the extension's README (a Credits section), its settings dialog, LICENSE.txt and manifest, and the user guide's page for the Site tab.
+
+Credit: the trees are grown by TreeGen Studio (`threejs-tree-gen`), by SamG-Coder and contributors, https://github.com/SamG-Coder/ProcThreeTree, MIT, version 2.13.0, commit `33bc436d0e555c9f73a86585f663b07fb98b8978`. The extension is not made or endorsed by TreeGen's author.
