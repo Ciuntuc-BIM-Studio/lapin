@@ -1182,9 +1182,10 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .props .fields dd.ro, .props .fields dd.num { justify-content: flex-end; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .props .fields > dt:nth-last-of-type(1), .props .fields > dd:last-child, .props .fields .qrow:last-child > * { border-bottom: 0; }
 /* Controls in a field cell: one look for the dropdowns and the inputs, a hairline box a pixel or two in from the cell's border, so they read as editable (forum topic 257). */
-.props .fields input:not([type=checkbox]):not([type=color]):not([type=radio]), .props .fields select { width: 100%; min-width: 0; height: 22px; margin: 2px 0; padding: 0 4px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); color: var(--ink); text-overflow: ellipsis; }
+.props .fields input:not([type=checkbox]):not([type=color]):not([type=radio]), .props .fields select { width: 100%; min-width: 0; height: auto; min-height: 22px; box-sizing: border-box; line-height: normal; margin: 2px 0; padding: 0 4px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); color: var(--ink); text-overflow: ellipsis; }
 .props .fields input:not([type=checkbox]):not([type=color]):not([type=radio]):hover:not(:focus), .props .fields select:hover:not(:focus) { border-color: var(--rule-strong); }
 .props .fields input.num, .props .fields .cell.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* A dropdown is never a fixed height: a WebView's own select (WebKitGTK on Linux, 100 % text scaling) pads its text inside the box, and a 22 px or 18 px box showed only the top of it (report #309); it grows to its text and the cell centres it. The cell's own title carries a truncated label. */
 .props .fields input:focus, .props .fields select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; background: var(--accent-wash); }
 .props .fields input[type=checkbox] { width: auto; margin: 0 4px; }
 .props .fields input[type=checkbox]:focus { outline-offset: 1px; background: none; }
@@ -4353,7 +4354,7 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .props-compact .dframe-actions { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 18px; }
 .props-compact .fields { border: 0; background: none; }
 .props-compact .fields dt, .props-compact .fields dd { min-height: 20px; line-height: 20px; font-size: 11.5px; }
-.props-compact .fields input:not([type=checkbox]):not([type=color]):not([type=radio]), .props-compact .fields select { height: 18px; margin: 1px 0; font-size: 11.5px; }
+.props-compact .fields input:not([type=checkbox]):not([type=color]):not([type=radio]), .props-compact .fields select { height: auto; min-height: 18px; margin: 1px 0; font-size: 11.5px; }
 .props-compact .sect-body { padding: 0 8px 6px; }
 .dframe-row.filtered { display: none; }
 
