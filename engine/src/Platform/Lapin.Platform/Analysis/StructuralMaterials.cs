@@ -16,12 +16,12 @@ public sealed record StructuralMaterial(string Id, string Name, string Kind, Mat
     MaterialValue? Density, string? Grade, string? Standard, IReadOnlyList<string> Sources)
 {
     /// <summary>
-    /// An indicative E (and ν) a bar takes when the material gives no E of its own (Lapin's default „Reinforced concrete”); its
-    /// slabs and walls do not (they stay out of the shells, as without an E). Null for every other material.
+    /// An indicative E (and ν) a bar, a slab or a wall takes when the material gives no E of its own (Lapin's default
+    /// „Reinforced concrete”, issues #121 and #115). Null for every other material.
     /// </summary>
     public (MaterialValue E, MaterialValue Poisson)? BarDefault { get; init; }
 
-    /// <summary>The material as a bar (a column, a beam, a member) takes it: its own E, else <see cref="BarDefault"/>'s.</summary>
+    /// <summary>The material as a bar (a column, a beam, a member) or a shell (a slab, a wall) takes it: its own E, else <see cref="BarDefault"/>'s.</summary>
     public StructuralMaterial ForBars() => E == null && BarDefault is { } d ? this with { E = d.E, Poisson = Poisson ?? d.Poisson } : this;
 }
 
@@ -228,13 +228,13 @@ public static partial class StructuralMaterials
             e = new(ecm * 1e9, $"EN 1992-1-1:2004 Table 3.1: Ecm = 22 (fcm/10)^0.3 = {ecm.ToString("0.#", CultureInfo.InvariantCulture)} GPa, fcm = fck + 8 MPa, from fck = {mpa.ToString("0.#", CultureInfo.InvariantCulture)} MPa");
             nu ??= new(0.2, "EN 1992-1-1:2004 §3.1.3(4): ν = 0.2 for uncracked concrete");
         }
-        // Lapin's own default material names no class (issue #121): its bars take an indicative Ecm, C25/30's, so they are
-        // analysed; its slabs and walls do not (they stay out of the shells, as before). No fck is assumed, so the checks still ask
-        // for it. Any other concrete naming no class keeps no E until it is given one.
+        // Lapin's own default material names no class (issues #121 and #115): its bars, slabs and walls take an indicative Ecm,
+        // C25/30's, so they are analysed (the slabs and walls as shells). No fck is assumed, so the checks still ask for it. Any
+        // other concrete naming no class keeps no E until it is given one.
         (MaterialValue, MaterialValue)? barDefault = null;
         if (kind == "concrete" && e == null && string.Equals(name.Trim(), DefaultConcrete, StringComparison.OrdinalIgnoreCase))
             barDefault = (new(Concrete["C25/30"].Ecm * 1e9, $"indicative: „{DefaultConcrete}”, Lapin's default, names no class: Ecm of C25/30 = {Concrete["C25/30"].Ecm} GPa " +
-                    "(EN 1992-1-1:2004 Table 3.1) for its bars; name its class or give its fck in Manage → Materials → Data for its own"),
+                    "(EN 1992-1-1:2004 Table 3.1) for its bars, slabs and walls; name its class or give its fck in Manage → Materials → Data for its own"),
                 nu ?? new(0.2, "EN 1992-1-1:2004 §3.1.3(4): ν = 0.2 for uncracked concrete"));
         if (density == null && kind == "steel")
             density = new(7850, "EN 1993-1-1:2005 §3.2.6: ρ = 7850 kg/m³");

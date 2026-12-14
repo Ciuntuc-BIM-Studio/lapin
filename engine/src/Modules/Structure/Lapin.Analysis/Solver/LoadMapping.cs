@@ -251,6 +251,7 @@ public sealed partial class StructuralProblem
         for (var k = 0; k < p.Elements.Count; k++) sp.PieceMap.Add([new MemberPiece(k, 0, double.NaN)]);
         if (refused.Count > 0) return sp;
         sp.MeshShells(shellOf, MaterialOf);
+        sp.HoldFloatingFeet(id => SupportSettings.Of(m.Get(id)) is { Winkler: not null });
         sp.MapLoads(m, rep, densities, selfWeight);
         sp.SplitBars();
         sp.SupportSprings(m);
