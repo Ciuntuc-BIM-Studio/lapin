@@ -205,4 +205,98 @@ public class RebarSymbolicTests
         f.Run("rebar.updateBar", new JsonObject { ["id"] = set, ["label"] = new JsonObject { ["style"] = new JsonObject { ["parts"] = "count diameter length", ["line"] = "none" } } });
         Assert.Contains("10Ø12 L=4000", Texts(Drawing(f, plan)));
     }
+
+    // ─── The string's ends ─────────────────────────────────────────────────
+
+    /// <summary>A distribution of eleven stirrups on a section, and its mark there.</summary>
+    static (Fixture F, string View, string Run) Run()
+    {
+        var f = F();
+        var view = Id(f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, 0), ["end"] = new JsonArray(6, 0), ["scale"] = 50 }));
+        var run = Id(f.Run("rebar.addRun", new JsonObject { ["viewId"] = view, ["start"] = new JsonArray(0, 0), ["end"] = new JsonArray(1, 0), ["step"] = 0.1 }));
+        return (f, view, run);
+    }
+
+    static ViewMark RunMark(Fixture f, string view, string run) => Views.Render(new Q(f), Views.Find(f.Model, view)!).Marks.First(m => m.Owner == run);
+
+    static List<string> Annotation(ViewMark mk) =>
+        [.. mk.Lines.Where(l => l.Layer == RebarShapes.AnnotationLayer).Select(l => FormattableString.Invariant($"{Math.Round(l.A.X, 6)},{Math.Round(l.A.Y, 6)};{Math.Round(l.B.X, 6)},{Math.Round(l.B.Y, 6)};{l.Width};{l.Color}")).Order()];
+
+    static void Style(Fixture f, string run, JsonObject style) => f.Run("rebar.updateRun", new JsonObject { ["id"] = run, ["label"] = new JsonObject { ["style"] = style } });
+
+    [Fact]
+    public void Ticks_at_the_ends_given_by_name_draw_the_same_lines_as_the_default()
+    {
+        var (f, view, run) = Run();
+        var plain = Annotation(RunMark(f, view, run));
+        // The ends named with their own size, which takes the symbols' own path: the very same lines.
+        Style(f, run, new JsonObject { ["startSymbol"] = "tick", ["endSymbol"] = "tick", ["symbolSize"] = 2 });
+        Assert.Equal(plain, Annotation(RunMark(f, view, run)));
+    }
+
+    [Fact]
+    public void The_ends_take_arrows_dots_slashes_or_nothing_sized_weighted_and_coloured_by_the_style()
+    {
+        var (f, view, run) = Run();
+        var plain = RunMark(f, view, run);
+        var lines = plain.Lines.Count(l => l.Layer == RebarShapes.AnnotationLayer);
+        // Closed arrowheads: a filled triangle at each end, no tick there.
+        Style(f, run, new JsonObject { ["startSymbol"] = "closedArrow", ["endSymbol"] = "closedArrow", ["symbolColor"] = "#FF0000", ["symbolWeight"] = 0.5 });
+        var arrows = RunMark(f, view, run);
+        Assert.Equal(plain.Fills.Count + 2, arrows.Fills.Count);
+        Assert.Equal(2, arrows.Fills.Count(x => x.Color == "#ff0000" && x.Loops[0].Count == 3));
+        Assert.Equal(6, arrows.Lines.Count(l => l.Color == "#ff0000" && l.Width == 0.5));
+        // Its point on the end: the string's line runs on to it (the line's ends where the ticks were).
+        var tips = arrows.Fills.Where(x => x.Color == "#ff0000").Select(x => x.Loops[0][0]).OrderBy(p => p.X).ToList();
+        Assert.True(tips[0].X < tips[1].X);
+        // Nothing at the ends: two lines fewer than the ticks drew.
+        Style(f, run, new JsonObject { ["startSymbol"] = "none", ["endSymbol"] = "none" });
+        Assert.Equal(lines - 2, RunMark(f, view, run).Lines.Count(l => l.Layer == RebarShapes.AnnotationLayer));
+        // A slash 3 mm long on paper at 1:50, at 45° to the line.
+        Style(f, run, new JsonObject { ["startSymbol"] = "slash", ["endSymbol"] = "dot", ["symbolSize"] = null, ["symbolWeight"] = null, ["symbolColor"] = null });
+        var mk = RunMark(f, view, run);
+        var slash = mk.Lines.Where(l => l.Layer == RebarShapes.AnnotationLayer).Select(l => l.B - l.A).Where(d => Math.Abs(Math.Abs(d.X) - Math.Abs(d.Y)) < 1e-9 && d.Length > 1e-6).ToList();
+        Assert.Single(slash);
+        Assert.Equal(3 * 0.05, slash[0].Length, 6);
+        Assert.Equal(plain.Fills.Count + 1, mk.Fills.Count);
+        // A name that is not one refused.
+        Assert.ThrowsAny<Exception>(() => Style(f, run, new JsonObject { ["endSymbol"] = "star" }));
+        Assert.ThrowsAny<Exception>(() => Style(f, run, new JsonObject { ["symbolSize"] = 50 }));
+    }
+
+    [Fact]
+    public void A_symbol_of_the_user_s_marks_the_ends_turned_along_the_string_and_one_gone_falls_back_to_the_tick()
+    {
+        var (f, view, run) = Run();
+        // An arrowhead drawn pointing up (its +y), 3 mm long.
+        var symbol = (string)f.Run("symbols.create", new JsonObject
+        {
+            ["name"] = "Rebar end", ["def"] = new JsonObject
+            {
+                ["scale"] = "annotation", ["category"] = "other", ["items"] = new JsonArray(
+                    new JsonObject { ["type"] = "line", ["a"] = new JsonArray(-1, -3), ["b"] = new JsonArray(0, 0), ["w"] = 0.25 },
+                    new JsonObject { ["type"] = "line", ["a"] = new JsonArray(1, -3), ["b"] = new JsonArray(0, 0), ["w"] = 0.25 }),
+            },
+        })!["id"]!;
+        Style(f, run, new JsonObject { ["startSymbol"] = "symbol:" + symbol, ["endSymbol"] = "symbol:" + symbol });
+        var mk = RunMark(f, view, run);
+        // At the end (x = 1), the strokes run back from the end along the line (their +y the way the string leaves it): x from 1 − 0.15 to 1.
+        var atEnd = mk.Lines.Where(l => Math.Abs(Math.Max(l.A.X, l.B.X) - 1) < 1e-6 && Math.Abs(Math.Min(l.A.X, l.B.X) - (1 - 3 * 0.05)) < 1e-6).ToList();
+        Assert.Equal(2, atEnd.Count);
+        var atStart = mk.Lines.Where(l => Math.Abs(Math.Min(l.A.X, l.B.X)) < 1e-6 && Math.Abs(Math.Max(l.A.X, l.B.X) - 3 * 0.05) < 1e-6).ToList();
+        Assert.Equal(2, atStart.Count);
+        // The symbol deleted: the ends are ticks again.
+        f.Run("symbols.delete", new JsonObject { ["id"] = symbol });
+        Assert.Equal(Annotation(Plain(f, view, run)), Annotation(RunMark(f, view, run)));
+    }
+
+    /// <summary>The run's mark drawn with Lapin's own ends, its style put back after.</summary>
+    static ViewMark Plain(Fixture f, string view, string run)
+    {
+        var kept = f.Model.Get(run)!.Attrs["label"]?.DeepClone();
+        f.Run("rebar.updateRun", new JsonObject { ["id"] = run, ["label"] = new JsonObject { ["style"] = null } });
+        var mk = RunMark(f, view, run);
+        f.Run("rebar.updateRun", new JsonObject { ["id"] = run, ["label"] = kept is JsonObject k ? new JsonObject { ["style"] = k["style"]?.DeepClone() } : null });
+        return mk;
+    }
 }
