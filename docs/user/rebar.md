@@ -93,7 +93,7 @@ The cage is drawn like a column's bars: dots and the spiral's ring in a plan's c
 
 ## Stirrups along a beam
 
-**Stirrups along** takes the two ends of a path; the stirrups are spread so one stands at each end, at the step you set (150 mm by default). **Zones** change the step along the way: **Thirds** puts a step half as close at each end, as a seismic beam asks; the label says `25Ø8/100-200`. Show all of them, only the ends and the middle with a dashed line between, or one.
+**Stirrups along** takes the two ends of a path; the stirrups are spread so one stands at each end, at the step you set (150 mm by default). **Zones** change the step along the way: **Thirds** puts a step half as close at each end, as a seismic beam asks; the label says `25Ø8/100-200`. Show all of them, only the ends and the middle with a dashed line between, one, some in the middle or the ones you choose (see [Shown bars](#shown-bars-and-the-strings-ends)).
 
 ## The schedule
 
@@ -175,7 +175,7 @@ The tool's bar chooses the **Layer**, the **Direction**, the **Diameter** and th
 
 **Lapped at the stock length.** A bar over the stock length of Rebar settings is cut with a lap (the settings' lap); untick it to keep one long bar. The set may have a **Lap** of its own, as a length or in diameters (40 for 40Ø), before the settings'; **Staggered splices** moves every other bar's splices along by 1.3 laps (EC2 counts laps closer than that as one section), so neighbouring laps do not stand side by side: those bars start with a piece shorter by that much. In Rebar settings the lap is a length or **In diameters** (50Ø unless you type another number). A script's `rebar.add` lays a drawn bar across its drawing at an `offset` too (`across: {count, mode, step, offset}`, metres off the drawing's plane).
 
-**What plans and sections show.** **Shown** chooses how many bars a plan draws: **One bar** with the tag, **The ends**, or **All bars**. In a section across the host, the bars are the dots they are.
+**What plans and sections show.** **Shown** chooses which bars a plan draws: **One bar** with the tag (the middle one unless you choose another), **The ends**, **All bars**, **Bars in the middle** or **Chosen bars** (see [Shown bars](#shown-bars-and-the-strings-ends)). In a section across the host, the bars are the dots they are.
 
 **The tag.** A set is tagged with its count, diameter, spacing and layer: `28Ø12/150 B1`, with its mark in a balloon and a string along the bars. Place and drag them with their grips; the string's grip slides it along the bars. The tag's style is the **Rebar sets** kind of the labels in Rebar settings (and the set's own).
 
@@ -188,6 +188,22 @@ The set's properties give its lengths and mass:
 **The schedules.** The bar schedule gets a row for each length of a set; the bending schedule by the standard numbers each length as a sub-mark of the set's (12a, 12b…). Sets are not exported to IFC by the free module. The top sets are what a concrete slab's punching check counts as its tension steel ρl: the top sets (T1, T2) at 0° along x and at 90° along y, in the column's strip (see [Design checks](analysis.md#design-checks)).
 
 **Rebar settings** holds the project's choices: a colour for each diameter, the text and balloon sizes on paper, the steel, the cover, the segment lengths written along the bars, and the labels' style for each kind.
+
+## Shown bars and the string's ends
+
+A plan or a section of a slab with hundreds of bars reads better, and draws faster, when a distribution shows only a few of its bars, as a detailer draws it by hand: one bar or three in the middle, a string from the first bar to the last with a mark at each end, the tag and the balloon. Every distribution has its **Shown** in its properties: a distribution of stirrups along a path, a rebar set, and a set of free bars.
+
+- **All bars**, **The ends** (the first, the middle and the last), **One bar** (the middle one, or the one you type in **Which**, counted from 1 at the start), **Bars in the middle** (as many as you type, about the middle) or **Chosen bars** (their numbers typed, `1 5 9`).
+- **Pick in the view**, then click a bar of the distribution in a plan or a section: that bar is the one shown. **Add in the view** adds the bar you click to those shown (a second click on it takes it away).
+- **Back to the project's** goes back to the project's choice, set for each kind in **Rebar settings → Shown by default** (distributions show all their bars, rebar sets one, free bar sets all, until you choose otherwise).
+
+Only a view that sees the distribution face on draws fewer bars: a plan of a slab, a section along a wall. A section across the bars still cuts every one of them into its dot. The schedule, the quantities, the IFC export and 3D always count every bar. A set of free bars that shows only some of its bars leaves the others out of the drawing altogether, which makes a plan of thousands of bars quick to draw. A script may set a view of its own apart (`rebar.display {id, viewId, display}`).
+
+**The string's ends.** A distribution's or a set's string is marked at its ends by a short tick, as a dimension is. In the label style (**Marked by: A dimension string**), **Ends** chooses the mark at the start and at the end: **Tick**, **Slash**, **Open arrow**, **Closed arrow**, **Dot**, **Nothing**, or one of **This project's symbols** (a symbol you drew and saved, laid pointing out of the string, at its own size when the size is left empty or 2 mm); then their size in mm on paper, their pen and their colour. Set it for the project in Rebar settings (each kind of label), or for one distribution in its properties.
+
+![A set of twelve free bars in a structural plan showing its three middle bars, its string with closed arrowheads at its ends, the tag 12Ø12/200 and the mark's balloon](shots/rebar-symbolic.webp)
+
+![The Shown block of a set's properties: the mode, Pick in the view and Add in the view](shots/rebar-shown-properties.webp)
 
 ## Free bars in the model
 
@@ -214,9 +230,9 @@ The bar is bent at each point with the mandrel's radius of the project's rules (
 
 **Drawn bars to the model.** **Bar to the model** makes the bars selected in a drawing bars of the model: each keeps its mark, diameter, steel, hooks and host, its copies across its host or its array become its set, and the drawn bar (with its copies shown in other views) is replaced, in one undo step. The schedule keeps the same rows. Stirrups and ties stay drawn (their model bars come from the beam's or column's type).
 
-**Drawings.** Free bars are model elements in the Rebar category: plans, sections and elevations cut and see them like any body from LOD 300 (a linked model's bars from LOD 400), labelled like the drawn bars (`3Ø16 L=5400`, its mark in a balloon; drag the label with its grips), and the 3D view shows them when it shows the Rebar category (placing one in 3D switches it on).
+**Drawings.** Free bars are model elements in the Rebar category: plans, sections and elevations cut and see them like any body from LOD 300 (a linked model's bars from LOD 400), labelled like the drawn bars (`1Ø16 L=5400`, its mark in a balloon; drag the label with its grips), and the 3D view shows them when it shows the Rebar category (placing one in 3D switches it on). A set of free bars is tagged as a rebar set is, by the **Free bar sets** kind of the labels: its count, diameter and spacing (`3Ø16/80`), and, seen face on, a string from its first bar to its last; it may show only some of its bars (see [Shown bars](#shown-bars-and-the-strings-ends)). The bar's own label style is in its properties.
 
-![A beam's cross-section at LOD 300 cutting three model bars made from a drawn bar, labelled 3Ø16](shots/free-bars-section.webp)
+![A beam's cross-section at LOD 300 cutting three model bars made from a drawn bar, labelled 3Ø16/80](shots/free-bars-section.webp)
 
 **Schedules and fabrication.** The bar schedule lists free bars by their mark with their nominal length, the developed one in its note (written by the project's notation: Rebar settings → Notation); the bending schedule by the standard gives a bar lying in a plane its legs, and a bar bent in 3D the code **free** with no dimensions. The BVBS export writes a planar bar as a BF2D record; a bar bent in 3D cannot be written as BF2D and is left out, said so.
 

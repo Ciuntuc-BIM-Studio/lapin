@@ -11,7 +11,7 @@ export const RO: Record<string, string> = {
   "How many bars about the middle": "Câte bare în jurul mijlocului",
   "Click a bar of this distribution in a view: it becomes the one shown": "Dă clic pe o bară a acestei distribuții într-o vedere: devine cea arătată",
   "Click a bar of this distribution in a view: it is shown too (or no longer, clicked again)": "Dă clic pe o bară a acestei distribuții într-o vedere: se arată și ea (sau nu mai, la încă un clic)",
-  "Add in the view": "Adaugă din vedere",
+  "Add in the view": "Adaugă în vedere",
   "Back to the project's": "Înapoi la cel al proiectului",
   "Seen face on, a view draws only these bars, with the string from the first bar to the last; seen across, every bar. The schedule, the quantities and 3D always count them all.": "Văzută din față, o vedere desenează doar aceste bare, cu șirul de la prima bară la ultima; văzută transversal, toate barele. Extrasul, cantitățile și 3D-ul le numără mereu pe toate.",
   "Slash": "Bară oblică",
