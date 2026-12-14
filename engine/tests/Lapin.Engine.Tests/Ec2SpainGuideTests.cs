@@ -93,16 +93,16 @@ public class Ec2SpainGuideTests
     {
         // §6.3.3, printed pages 88-90: the general β = 1 + k MEd u1/(VEd W1) (6.29) with k from Table 6.3.3.a and W1 =
         // c1²/2 + c1 c2 + 4 c2 d + 16 d² + 2π d c1 (6.32); the circular column's β = 1 + 0.6π e/(D + 4d) (6.35). A 400 × 300
-        // column with d = 200 mm, u1 = 4113 mm: W1 = 0.08 + 0.12 + 0.24 + 0.64 + 0.503 = 1.583 m²; c1/c2 = 1.333 gives
-        // k = 0.633; MEd = 60 kN·m on VEd = 500 kN: β = 1 + 0.633 × 0.12 × 4113/1583 = 1.198. A 400 mm round column:
-        // e = 60/500 = 0.12 m, β = 1 + 0.6π × 0.12/(0.4 + 0.8) = 1.188. β never falls under 1, and the guide's simplified
-        // 1.15/1.40/1.50 (6.28) is the caller's to give, as the checks take β as an argument.
+        // column with d = 200 mm, u1 = 2(0.4 + 0.3) + 4π × 0.2 = 3913 mm: W1 = 0.08 + 0.12 + 0.24 + 0.64 + 0.503 = 1.583 m²;
+        // c1/c2 = 1.333 gives k = 0.633; MEd = 60 kN·m on VEd = 500 kN: β = 1 + 0.633 × 0.12 × 3913/1583 = 1.188. A 400 mm
+        // round column: e = 60/500 = 0.12 m, β = 1 + 0.6π × 0.12/(0.4 + 0.8) = 1.188. β never falls under 1, and the guide's
+        // simplified 1.15/1.40/1.50 (6.28) is the caller's to give, as the checks take β as an argument.
         Assert.Equal(1.582655, ConcreteDesign.W1Rectangle(0.4, 0.3, 0.2), 6);
         Assert.Equal(0.633333, ConcreteDesign.MomentK(0.4, 0.3), 6);
-        var beta = ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(0.4, 0.3), 60, 500, 4.113274, 1.582655);
-        Assert.Equal(1.19752, beta, 5);
+        var beta = ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(0.4, 0.3), 60, 500, 3.913274, 1.582655);
+        Assert.Equal(1.187918, beta, 5);
         Assert.Equal(1.188496, ConcreteDesign.BetaCircle(60, 500, 0.4, 0.2), 6);
-        Assert.Equal(1.0, ConcreteDesign.BetaGeneral(0.633, 0, 500, 4.113274, 1.582655), 9);
+        Assert.Equal(1.0, ConcreteDesign.BetaGeneral(0.633, 0, 500, 3.913274, 1.582655), 9);
         Assert.Equal(1.0, ConcreteDesign.BetaCircle(0, 500, 0.4, 0.2), 9);
     }
 
