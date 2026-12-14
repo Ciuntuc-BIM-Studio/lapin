@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "按宽度换行",
+  "Most lines": "最多行数",
+  "Rows grow": "行的增长方向",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "文本超出时缩小到此宽度 (mm)；0：从不",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "文本超出时按此宽度 (mm) 分成多行；0：单行",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "最多这么多行：超出时缩小文本直到放得下；0：不限",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "向下：第一行留在该点，其余行在其下方。向上：最后一行留在该点，其余行在其上方（标签下的标题）。",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "房间用途",
   // Heating (H1, H2, decisions 3415–3419).

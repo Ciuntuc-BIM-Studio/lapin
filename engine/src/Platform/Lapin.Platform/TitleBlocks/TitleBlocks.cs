@@ -389,21 +389,43 @@ public static partial class TitleBlocks
                     var bold = item["bold"] is JsonValue b ? b.TryGetValue<bool>(out var bb) && bb : style?.Bold ?? false;
                     var italic = item["italic"] is JsonValue it ? it.TryGetValue<bool>(out var ii) && ii : style?.Italic ?? false;
                     var font = (string?)item["font"] ?? style?.Font ?? "sans";
+                    // Each line of a text one under the other.
+                    var rows = value.Split('\n');
+                    // Wrapped at its box's width (decision 3450, forum topic 499): broken between words by the rows' printed widths, as a
+                    // drafting table's cell; more rows than its maxLines, or a word wider than the box, shrink it until it wraps into them.
+                    var wrapped = Json.Number(item["wrap"]) is > 0 && value.Length > 0;
+                    if (wrapped)
+                    {
+                        var box = Json.Number(item["wrap"])!.Value;
+                        var most = Json.Number(item["maxLines"]) is >= 1 and var ml ? Math.Max((int)ml, rows.Length) : int.MaxValue;
+                        List<string> Wrap(double h) => TextWrap.Lines(value, s => TextMeasure.Width(s, h, font, bold, italic), box);
+                        bool Fits(List<string> l, double h) => l.Count <= most && TextMeasure.Widest(l, h, font, bold, italic) <= box + 1e-9;
+                        var broken = Wrap(height);
+                        if (!Fits(broken, height))
+                        {
+                            // The tallest that fits (rows and widths only grow with the height).
+                            double lo = 0, hi = height;
+                            for (var i = 0; i < 48; i++) { var mid = (lo + hi) / 2; if (Fits(Wrap(mid), mid)) lo = mid; else hi = mid; }
+                            height = lo;
+                            broken = Wrap(height);
+                        }
+                        rows = [.. broken];
+                    }
                     // Shrunk to its width when it would run over it (a long project name in its cell).
                     // Its widest row decides, in the row's own font (the rows are drawn one under the other).
                     if (Json.Number(item["fit"]) is > 0 and var fit && value.Length > 0)
                     {
-                        var width = TextMeasure.Widest(value, height, font, bold, italic);
+                        var width = wrapped ? TextMeasure.Widest(rows, height, font, bold, italic) : TextMeasure.Widest(value, height, font, bold, italic);
                         if (width > fit) height *= fit / width;
                     }
                     var anchor = (string?)item["align"] is "middle" or "end" ? (string)item["align"]! : "start";
                     var baseline = (string?)item["valign"] == "middle" ? "middle" : "bottom";
                     var pen = TextPen((string?)item["color"] ?? style?.Color);
-                    // Each line of a text one under the other.
-                    var rows = value.Split('\n');
+                    // Growing up, the rows above the point: its last row at it (a title over its cell's bottom), else its first.
+                    var first = item["grow"] is JsonValue gv && gv.TryGetValue<string>(out var grow) && grow == "up" ? rows.Length - 1 : 0;
                     for (var r = 0; r < rows.Length; r++)
                     {
-                        var at = Pt(item["at"]) + new Vec2(0, r * height * TextMeasure.LinePitch);
+                        var at = Pt(item["at"]) + new Vec2(0, (r - first) * height * TextMeasure.LinePitch);
                         pen.Texts.Add(new PenText(at, rows[r], height, Json.Number(item["angle"]) ?? 0, anchor, baseline, bold, font, italic)
                         {
                             Tag = tokens.Count > 0 ? ((string?)item["tag"] is { Length: > 0 } tag ? tag : tokens[0].Replace('.', '_')) + (rows.Length > 1 ? $"_{r + 1}" : "") : null,

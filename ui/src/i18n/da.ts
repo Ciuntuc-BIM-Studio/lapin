@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "Ombryd ved bredde",
+  "Most lines": "Højst linjer",
+  "Rows grow": "Rækker vokser",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "Gør teksten mindre til denne bredde (mm), når den ville gå ud over den; 0: aldrig",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "Del teksten i rækker ved denne bredde (mm), når den ville gå ud over den; 0: én række",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "Højst så mange rækker: flere gør teksten mindre, til den passer; 0: ingen grænse",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "Nedad: første række bliver i punktet, de andre går under den. Opad: sidste række bliver i punktet, de andre går over den (en titel under sin etiket).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "Rumanvendelse",
   // Heating (H1, H2, decisions 3415–3419).

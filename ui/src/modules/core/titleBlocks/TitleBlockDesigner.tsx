@@ -39,9 +39,9 @@ const GRIDS = [0, 0.5, 1, 2.5, 5];
 const PAD = 8;
 
 /** A number field committed on Enter or when left, only when it changed. */
-export function Num({ label, value, onCommit, step = 0.5, min }: { label: string; value: number | undefined; onCommit: (v: number) => void; step?: number; min?: number }) {
+export function Num({ label, value, onCommit, step = 0.5, min, title }: { label: string; value: number | undefined; onCommit: (v: number) => void; step?: number; min?: number; title?: string }) {
   return (
-    <label className="tb-num">
+    <label className="tb-num" title={title}>
       <span className="muted small">{label}</span>
       <input type="number" step={step} min={min} key={String(value)} defaultValue={value ?? ''} data-field={`tb-prop-${label.toLowerCase().replace(/\W+/g, '-')}`}
         onBlur={(e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v) && v !== value) onCommit(round(v)); }}
@@ -484,7 +484,18 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
                         </select>
                       </label>
                       <Num label="Angle" value={textItem.angle ?? 0} step={90} onCommit={(v) => patch({ angle: v })} />
-                      <Num label="Fit to width" value={textItem.fit ?? 0} step={1} min={0} onCommit={(v) => patch({ fit: v > 0 ? v : undefined })} />
+                      <Num label="Fit to width" value={textItem.fit ?? 0} step={1} min={0} title="Shrink the text to this width (mm) when it would run over it; 0: never" onCommit={(v) => patch({ fit: v > 0 ? v : undefined })} />
+                      {/* Wrapped in its box (decision 3450, forum topic 499): rows at a width, at most so many, growing down or up. */}
+                      <Num label="Wrap at width" value={textItem.wrap ?? 0} step={1} min={0} title="Break the text into rows at this width (mm) when it would run over it; 0: one row" onCommit={(v) => patch({ wrap: v > 0 ? v : undefined, ...(v > 0 ? {} : { maxLines: undefined, grow: undefined }) })} />
+                      {!!textItem.wrap && <Num label="Most lines" value={textItem.maxLines ?? 0} step={1} min={0} title="At most this many rows: more shrink the text until it fits; 0: no limit" onCommit={(v) => patch({ maxLines: v >= 1 ? Math.round(v) : undefined })} />}
+                      {!!textItem.wrap && (
+                        <label className="tb-num" title="Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).">
+                          <span className="muted small">Rows grow</span>
+                          <select value={textItem.grow ?? 'down'} onChange={(e) => patch({ grow: e.target.value === 'up' ? 'up' : undefined })} data-field="tb-text-grow">
+                            <option value="down">Downward</option><option value="up">Upward</option>
+                          </select>
+                        </label>
+                      )}
                       <Colour label="Colour" value={textItem.color ?? '#000000'} onChange={(c) => patch({ color: c ?? undefined })} />
                     </div>
                     <span className="row">

@@ -1,6 +1,14 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "Αναδίπλωση στο πλάτος",
+  "Most lines": "Το πολύ γραμμές",
+  "Rows grow": "Οι γραμμές μεγαλώνουν",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "Σμικρύνει το κείμενο σε αυτό το πλάτος (mm) όταν θα το ξεπερνούσε· 0: ποτέ",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "Σπάει το κείμενο σε γραμμές σε αυτό το πλάτος (mm) όταν θα το ξεπερνούσε· 0: μία γραμμή",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "Το πολύ τόσες γραμμές: περισσότερες σμικρύνουν το κείμενο μέχρι να χωρέσει· 0: χωρίς όριο",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "Προς τα κάτω: η πρώτη γραμμή μένει στο σημείο, οι άλλες πάνε από κάτω. Προς τα πάνω: η τελευταία γραμμή μένει στο σημείο, οι άλλες πάνε από πάνω (ένας τίτλος κάτω από την ετικέτα του).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "Χρήση χώρου",
   // Heating (H1, H2, decisions 3415–3419).

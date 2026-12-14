@@ -11,7 +11,7 @@ export type TbItem =
   | { type: 'line'; a: [number, number]; b: [number, number]; w?: number; color?: string; dash?: number[] }
   | { type: 'rect'; x: number; y: number; w: number; h: number; stroke?: number; color?: string; fill?: string | null; hatch?: { pattern: string; scale?: number; angle?: number; color?: string } | null }
   | { type: 'polyline'; pts: [number, number][]; closed?: boolean; stroke?: number; color?: string; fill?: string | null; hatch?: { pattern: string; scale?: number; angle?: number; color?: string } | null }
-  | { type: 'text'; at: [number, number]; text: string; h?: number; style?: string; bold?: boolean; italic?: boolean; align?: 'start' | 'middle' | 'end'; valign?: 'bottom' | 'middle'; angle?: number; color?: string; fit?: number; tag?: string; font?: string }
+  | { type: 'text'; at: [number, number]; text: string; h?: number; style?: string; bold?: boolean; italic?: boolean; align?: 'start' | 'middle' | 'end'; valign?: 'bottom' | 'middle'; angle?: number; color?: string; fit?: number; wrap?: number; maxLines?: number; grow?: 'down' | 'up'; tag?: string; font?: string }
   | { type: 'image'; x: number; y: number; w: number; h: number; imageId?: string; data?: string; mime?: string; name?: string }
   | { type: 'revisions'; x: number; y: number; w: number; h: number; rowH?: number; stroke?: number; labels?: Record<string, string> };
 

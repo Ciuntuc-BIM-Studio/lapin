@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "Перенесення за шириною",
+  "Most lines": "Не більше рядків",
+  "Rows grow": "Рядки ростуть",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "Зменшує текст до цієї ширини (мм), якщо він би її перевищив; 0: ніколи",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "Розбиває текст на рядки за цією шириною (мм), якщо він би її перевищив; 0: один рядок",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "Не більше стількох рядків: якщо більше, текст зменшується, доки не вміститься; 0: без обмеження",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "Вниз: перший рядок лишається в точці, інші йдуть під ним. Вгору: останній рядок лишається в точці, інші йдуть над ним (заголовок під своїм підписом).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "Призначення приміщення",
   // Heating (H1, H2, decisions 3415–3419).

@@ -1,6 +1,14 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "ตัดบรรทัดที่ความกว้าง",
+  "Most lines": "จำนวนบรรทัดสูงสุด",
+  "Rows grow": "บรรทัดเพิ่มไปทาง",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "ย่อข้อความให้เท่าความกว้างนี้ (มม.) เมื่อจะล้น; 0: ไม่ย่อ",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "แบ่งข้อความเป็นบรรทัดที่ความกว้างนี้ (มม.) เมื่อจะล้น; 0: บรรทัดเดียว",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "ไม่เกินจำนวนบรรทัดนี้: ถ้ามากกว่า ข้อความจะถูกย่อจนพอดี; 0: ไม่จำกัด",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "ลง: บรรทัดแรกอยู่ที่จุด บรรทัดอื่นอยู่ด้านล่าง ขึ้น: บรรทัดสุดท้ายอยู่ที่จุด บรรทัดอื่นอยู่ด้านบน (ชื่อเรื่องใต้ป้ายกำกับ).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "การใช้งานห้อง",
   // Heating (H1, H2, decisions 3415–3419).

@@ -418,18 +418,23 @@ public static class Sheets
         var tb = sheet.Attrs["titleBlock"] as JsonObject;
         string Field(string k, string fallback = "") => (string?)tb?[k] is { Length: > 0 } v ? v : fallback;
         var projectName = Field("project", ProjectName(q));
+        // A value shrunk to its cell (3 mm in, 1.5 mm from its right) when it would run over it (decision 3450, forum topic 499);
+        // one that fits draws as it always did.
+        static double Fit(string s, double h, bool bold, double width) => TextMeasure.Width(s, h, bold: bold) is var w && w > width ? h * width / w : h;
         text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 4.5), "PROJECT", 1.8, Anchor: "start"));
-        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 15), projectName, 5, Anchor: "start", Bold: true));
+        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 15), projectName, Fit(projectName, 5, true, bw - 4.5), Anchor: "start", Bold: true));
         text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 24.5), "SHEET", 1.8, Anchor: "start"));
-        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 32), sheet.Name, 4, Anchor: "start", Bold: true));
+        text.Texts.Add(new PenText(new Vec2(bx0 + 3, by0 + 32), sheet.Name, Fit(sheet.Name, 4, true, bw - 54 - 4.5), Anchor: "start", Bold: true));
         // The revision and the status (ISO 19650: P01…, S2…) at the right of the sheet's row, as the last issue set them.
         double rx = bx0 + bw - 54, sx = bx0 + bw - 27;
         rules.Segments.Add((new(rx, by0 + 20), new(rx, by0 + 35)));
         rules.Segments.Add((new(sx, by0 + 20), new(sx, by0 + 35)));
         text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 24.5), "REV", 1.8, Anchor: "start"));
-        text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 32), Field("revision", "—"), 4, Anchor: "start", Bold: true));
+        var revision = Field("revision", "—");
+        var status = Field("status", "—");
+        text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 32), revision, Fit(revision, 4, true, 27 - 4.5), Anchor: "start", Bold: true));
         text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 24.5), "STATUS", 1.8, Anchor: "start"));
-        text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 32), Field("status", "—"), 4, Anchor: "start", Bold: true));
+        text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 32), status, Fit(status, 4, true, 27 - 4.5), Anchor: "start", Bold: true));
         var scales = placements.Where(p => !p.Content).Select(p => p.Drawing.Scale).Distinct().OrderBy(x => x).Select(s => Standards.ScaleText(DraftingResources.Book(q.Model), s)).ToList();
         var cells = new[]
         {
@@ -444,7 +449,7 @@ public static class Sheets
         {
             var x = bx0 + i * bw / cellCount + 3;
             text.Texts.Add(new PenText(new Vec2(x, by0 + 39.5), cells[i].Item1, 1.8, Anchor: "start"));
-            text.Texts.Add(new PenText(new Vec2(x, by0 + 46.5), cells[i].Item2, i == 0 ? 4 : 3, Anchor: "start", Bold: i == 0));
+            text.Texts.Add(new PenText(new Vec2(x, by0 + 46.5), cells[i].Item2, Fit(cells[i].Item2, i == 0 ? 4 : 3, i == 0, bw / cellCount - 4.5), Anchor: "start", Bold: i == 0));
         }
         RevisionTable(RevisionRows(q.Model, sheet, issuing), frame, rules, text, bx0, by0, bw);
         pens.AddRange([frame, rules, text]);

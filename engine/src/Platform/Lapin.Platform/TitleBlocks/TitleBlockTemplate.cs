@@ -95,6 +95,9 @@ public sealed record TitleBlockTemplate(double W, double H, string Anchor, Title
                 Pt("at");
                 if (item["text"] is not JsonValue) throw new CommandException($"Item {index} (text) needs its text.");
                 if (item["h"] is { } th && Json.Number(th) is not (> 0 and <= 100)) throw new CommandException($"Item {index} (text): a height is above 0 and at most 100 mm.");
+                if (item["wrap"] is { } tw && Json.Number(tw) is not (> 0 and <= 1000)) throw new CommandException($"Item {index} (text): it wraps at a width above 0 and at most 1000 mm.");
+                if (item["maxLines"] is { } tl && Json.Number(tl) is not (>= 1 and <= 100)) throw new CommandException($"Item {index} (text): its most lines are 1 to 100.");
+                if (item["grow"] is { } tg && (tg is not JsonValue gv || !gv.TryGetValue<string>(out var g) || g is not ("down" or "up"))) throw new CommandException($"Item {index} (text): its rows grow down or up.");
                 break;
         }
         return (JsonObject)item.DeepClone();
@@ -113,8 +116,22 @@ public sealed record TitleBlockTemplate(double W, double H, string Anchor, Title
         return o;
     }
 
-    internal static JsonNode Text(double x, double y, string text, double h, bool bold = false, string align = "start") =>
-        new JsonObject { ["type"] = "text", ["at"] = new JsonArray(N(x), N(y)), ["text"] = text, ["h"] = h, ["bold"] = bold, ["align"] = align };
+    internal static JsonNode Text(double x, double y, string text, double h, bool bold = false, string align = "start", double? fit = null)
+    {
+        var o = new JsonObject { ["type"] = "text", ["at"] = new JsonArray(N(x), N(y)), ["text"] = text, ["h"] = h, ["bold"] = bold, ["align"] = align };
+        if (fit != null) o["fit"] = N(fit.Value);
+        return o;
+    }
+
+    /// <summary>A text wrapped at <paramref name="width"/> into at most <paramref name="maxLines"/> rows, growing up from its last row (a title in its cell).</summary>
+    internal static JsonNode WrappedText(double x, double y, string text, double h, bool bold, double width, int maxLines)
+    {
+        var o = (JsonObject)Text(x, y, text, h, bold);
+        o["wrap"] = N(width);
+        o["maxLines"] = maxLines;
+        o["grow"] = "up";
+        return o;
+    }
 
     internal static string F(double v) => v.ToString(CultureInfo.InvariantCulture);
 }
