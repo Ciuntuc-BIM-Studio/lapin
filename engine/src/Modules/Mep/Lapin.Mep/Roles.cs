@@ -28,6 +28,12 @@ public sealed record RolePort(string Key, string Service, Flow Flow, Vec3 At, Ve
     /// duct's port is one socket for one pipe (a branch is a tee), and a fire alarm loop goes in and out of each device: one run each.
     /// </summary>
     public bool Many { get; init; }
+
+    /// <summary>
+    /// Whether the port takes either air service (decision 3410): a fan's, which moves the supply air in a supply system and the
+    /// extract air in an extract system, as its system says.
+    /// </summary>
+    public bool Air { get; init; }
 }
 
 /// <summary>What a role is in the model: its IFC class, how it opens, its box, its ports, its symbol, its duty.</summary>
@@ -136,7 +142,7 @@ public static class Roles
             [E("top", Flow.Both, new(0, 0, 0.07), Up), E("bottom", Flow.Both, new(0, 0, 0), Down)], "frame", "inline"),
         // Ventilation
         new("fan", "Fan", "IfcFan", "TUBEAXIAL", new(0.3, 0.15, 0.15), 2.2,
-            [new("in", "supplyAir", Flow.In, new(-0.15, 0, 0.075), Left, 0.125), new("out", "supplyAir", Flow.Out, new(0.15, 0, 0.075), Right, 0.125)], "fan", "source", 120, "L/s"),
+            [new("in", "supplyAir", Flow.In, new(-0.15, 0, 0.075), Left, 0.125) { Air = true }, new("out", "supplyAir", Flow.Out, new(0.15, 0, 0.075), Right, 0.125) { Air = true }], "fan", "source", 120, "L/s"),
         new("diffuser", "Diffuser", "IfcAirTerminal", "DIFFUSER", new(0.3, 0.3, 0.05), 2.4, [new("in", "supplyAir", Flow.In, new(0, 0, 0.05), Up, 0.125)], "diffuser", "endpoint", 30, "L/s"),
         new("grille", "Extract grille", "IfcAirTerminal", "GRILLE", new(0.3, 0.15, 0.05), 2.4, [new("out", "extractAir", Flow.Out, new(0, 0, 0.05), Up, 0.125)], "grille", "endpoint", 30, "L/s"),
         // Gas (a residence's installation, decision 285): the meter box where the service enters, the regulator, the meter, the main shut-off and
@@ -227,5 +233,5 @@ public static class Roles
     public static Role Require(string? id) => Get(id) ?? throw new Platform.CommandException($"„{id}” is not a role: {string.Join(", ", All.Select(r => r.Id))}.");
 
     /// <summary>Whether a port takes a service: its own, or any ("*").</summary>
-    public static bool Takes(RolePort p, string service) => p.Service == "*" || p.Service == service;
+    public static bool Takes(RolePort p, string service) => p.Service == "*" || p.Service == service || p.Air && Services.IsAir(service);
 }

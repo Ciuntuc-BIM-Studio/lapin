@@ -8562,6 +8562,51 @@ export const scenes = [
     },
   },
   {
+    // Ventilation (V1, V2, decisions 3410–3414): a living room and a kitchen of one apartment, a supply fan feeding two diffusers
+    // in the living room, an extract fan drawing from a grille in the kitchen; a duct's flow, velocity and friction, the living
+    // room's air needed and given, Ventilation calculation….
+    id: 'mep-ventilation',
+    touches: ['mep'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const living = await t.cmd('architecture.addRoom', { storeyId: storey, x: 3.5, y: 4, name: 'Living', function: 'Living', department: 'Ap 1' });
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 9.5, y: 4, name: 'Kitchen', function: 'Kitchen', department: 'Ap 1' });
+      await t.button('MEP', { exact: true });
+      await t.ui({ keyPlan: false });
+      const extract = await t.cmd('mep.createSystem', { service: 'extractAir' });
+      const grille = await t.cmd('mep.placeNode', { systemId: extract.id, role: 'grille', storeyId: storey, x: 9.5, y: 4 });
+      const efan = await t.cmd('mep.placeNode', { systemId: extract.id, role: 'fan', storeyId: storey, x: 11.15, y: 6 });
+      await t.cmd('mep.drawRun', { systemId: extract.id, storeyId: storey, points: [[9.5, 4], [9.5, 6], [11, 6]], start: { nodeId: grille.id }, end: { nodeId: efan.id } });
+      const supply = await t.cmd('mep.createSystem', { service: 'supplyAir' });
+      const fan = await t.cmd('mep.placeNode', { systemId: supply.id, role: 'fan', storeyId: storey, x: 0.65, y: 7 });
+      const a = await t.cmd('mep.placeNode', { systemId: supply.id, role: 'diffuser', storeyId: storey, x: 3.5, y: 2 });
+      const trunk = await t.cmd('mep.drawRun', { systemId: supply.id, storeyId: storey, points: [[0.8, 7], [3.5, 7], [3.5, 2]], start: { nodeId: fan.id }, end: { nodeId: a.id } });
+      const b = await t.cmd('mep.placeNode', { systemId: supply.id, role: 'diffuser', storeyId: storey, x: 5.5, y: 4.5 });
+      await t.cmd('mep.drawRun', { systemId: supply.id, storeyId: storey, points: [[3.5, 4.5], [5.5, 4.5]], start: { runId: trunk.id, at: [3.5, 4.5] }, end: { nodeId: b.id } });
+      await t.ui({ selection: null, selected: [] });
+      await t.fit();
+      await t.wait(800);
+      await select(t, trunk.id);
+      await t.wait(1000);
+      t.expect(await t.page.locator('[data-mep-air=duct]').count() === 1, 'a duct shows its flow, velocity and friction');
+      await propsGroupShot(t, 'mep-ventilation-properties', 'mep', { maxHeight: 560 });
+      await select(t, living.id);
+      await t.wait(1200);
+      t.expect(await t.page.locator('[data-mep-room=air]').count() === 1, 'a room shows the air it needs and gets');
+      await propsGroupShot(t, 'mep-ventilation-room', 'mepRoom', { maxHeight: 420 });
+      await t.ui({ selection: null, selected: [] });
+      // The dialog opens on the current system: the supply.
+      await t.page.evaluate(async (id) => (await import('/src/modules/mep/prefs.ts')).setMep({ systemId: id }), supply.id);
+      await t.tool('mep.ventilationSettings');
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-mep-ventilation-settings]').count() === 1, 'Ventilation calculation… opens the system\'s values');
+      t.expect(await t.page.locator('[data-mep-room-table]').count() === 1, 'and the rooms\' table');
+      await t.shot('mep-ventilation-settings', { of: '[data-dialog=mep-ventilation]', pad: 0 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // Cable trays and trunking (report #147): a perforated tray drawn with the Cable tray tool along the house's corridor
     // under the ceiling, turning into the rooms, a branch off it (a tee), trunking along a wall; cables laid in the tray and
     // its fill in Properties; the trays in 3D.

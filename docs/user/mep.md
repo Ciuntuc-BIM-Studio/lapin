@@ -167,6 +167,22 @@ Lapin works out each cold water, hot water and drainage system from the model, e
 
 ![Plumbing calculation…: the water system's values, Lapin's marked indicative](shots/mep-plumbing-settings.webp)
 
+### Ventilation: room air, ducts and the fan
+
+Lapin works out the rooms' air and each supply and extract air system from the model, every time you look, never stored. **MEP → Ventilation calculation…** holds the current air system's duct values and the project's table of what each room use needs; Lapin's values are its own, cautious and marked **indicative**: the norms are yours.
+
+- **Rooms**: a room takes the row of the table of its function, else of its name, else *Any other use*. It needs as supply the largest of its people × the supply a person, its floor × the supply a m² and its volume × the air changes, and as extract the larger of its use's extract and its volume × the extract air changes (Lapin's: living and dining rooms 7 L/s a person at 10 m² each, bedrooms 7 L/s a person at 6 m² each, offices 10 L/s a person at 10 m² each, at least 0.5 air changes; a kitchen's extract 30 L/s or 6 air changes, a bath's 15 L/s or 8, a WC's 7 L/s or 6). Add a use of your own (a classroom) and give any row your values. What its diffusers, grilles and exhaust fans give is set against it; the rooms of one **department** (an apartment) are checked for supply and extract in balance (within 10 %).
+- Select a room: its use, people and volume, the supply and extract it needs and gets, its department's balance. Its own people, supply and extract are set there (**Room's own**).
+- **Ducts**: the terminals' flows add along the ducts from the fan (else from the free duct end that reaches the most terminals). Select a duct: its flow, size, **velocity** against the limit (3 m/s a branch, 5 m/s a trunk feeding several terminals), the friction gradient R (Darcy–Weisbach, Colebrook–White on the hydraulic diameter, galvanised steel 0.15 mm) against the **friction rate** (1 Pa/m; 0 sizes by velocity alone), its losses (friction plus fittings: ζ 0.3 each corner, 0.7 each branch) and the smallest size of the list within both (a rectangular duct keeps its height, its width is chosen). A terminal shows the pressure it needs at the fan (the losses to it plus its own 30 Pa); the one needing most is the critical terminal (★).
+- **The fan** shows its duty: the system's flow against its own, the critical terminal's pressure with a 10 % reserve, and the power it takes (Q Δp / η, η 0.5). A fan placed in an extract system draws the extract air.
+- **Schedules → Ducts** and **Schedules → Room air flows** list every duct and room with their checks and each department's balance; IFC carries Lapin's own sets (`Lapin_DuctRun`, `Lapin_AirTerminal`, `Lapin_Fan`, `Lapin_SpaceVentilation`).
+
+![A supply duct selected: its flow, size, velocity, friction and the size that would do](shots/mep-ventilation-properties.webp)
+
+![A room selected: its use and people, the supply and extract it needs and gets, its apartment's balance](shots/mep-ventilation-room.webp)
+
+![Ventilation calculation…: the duct values and the rooms' table, Lapin's marked indicative](shots/mep-ventilation-settings.webp)
+
 ## Systems
 
 **Systems…** lists the systems of the project and the defaults of the current one: the size, the plane and the elevations of each plane, the slope (drainage), whether runs are drawn as a pair (heating: supply and return) and how far apart, the material and the insulation. Change a default and every node and run without a value of its own follows.

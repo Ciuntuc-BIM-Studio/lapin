@@ -18,6 +18,7 @@ import { DeviceRows } from './devices';
 import { FrameRows } from './frames';
 import { ElectricalRows } from './electrical';
 import { PlumbingRows } from './plumbing';
+import { AirRows } from './ventilation';
 
 export function MepSection({ node }: { node: NodeDto }) {
   const version = useSession((s) => s.version);
@@ -58,6 +59,7 @@ export function MepSection({ node }: { node: NodeDto }) {
         {!run && <FrameRows node={node} />}
         {service === 'electrical' && <ElectricalRows node={node} />}
         {service !== 'electrical' && <PlumbingRows node={node} />}
+        {(service === 'supplyAir' || service === 'extractAir') && <AirRows node={node} />}
         {!run && ports.length > 0 && (
           <>
             <dt>Ports</dt>

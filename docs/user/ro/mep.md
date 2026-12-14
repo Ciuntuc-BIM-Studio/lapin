@@ -167,6 +167,22 @@ Lapin calculează fiecare sistem de apă rece, apă caldă și canalizare din mo
 
 ![Calcul instalații sanitare…: valorile sistemului de apă, cele ale Lapin marcate orientativ](shots/mep-plumbing-settings.webp)
 
+### Ventilație: aerul camerelor, tubulaturile și ventilatorul
+
+Lapin calculează aerul camerelor și fiecare sistem de refulare și de aspirație din model, de fiecare dată când te uiți, fără să păstreze rezultatul. **Instalații → Calcul ventilație…** ține valorile tubulaturilor sistemului de aer curent și tabelul proiectului cu ce cere fiecare destinație de cameră; valorile Lapin sunt proprii, prudente, marcate **orientativ**: normele sunt ale tale.
+
+- **Camere**: o cameră preia rândul din tabel al funcției ei, altfel al numelui ei, altfel *Orice altă destinație*. Are nevoie la refulare de cea mai mare dintre persoanele ei × refularea pe persoană, suprafața ei × refularea pe m² și volumul ei × schimburile de aer, iar la aspirație de cea mai mare dintre aspirația destinației ei și volumul ei × schimburile de aer la aspirație (ale Lapin: camera de zi și sufrageria 7 L/s pe persoană la câte 10 m², dormitoarele 7 L/s pe persoană la câte 6 m², birourile 10 L/s pe persoană la câte 10 m², cel puțin 0,5 schimburi de aer; aspirația unei bucătării 30 L/s sau 6 schimburi, a unei băi 15 L/s sau 8, a unui WC 7 L/s sau 6). Adaugă o destinație proprie (o sală de clasă) și dă oricărui rând valorile tale. Ce dau gurile de refulare, grilele și ventilatoarele de evacuare din ea se compară cu ce cere; camerele unui **departament** (un apartament) se verifică pentru echilibrul dintre refulare și aspirație (în 10 %).
+- Selectează o cameră: destinația, persoanele și volumul, refularea și aspirația de care are nevoie și cele pe care le primește, echilibrul departamentului ei. Persoanele, refularea și aspirația ei proprii se dau acolo (**Valori proprii ale camerei**).
+- **Tubulaturi**: debitele gurilor se adună de-a lungul tubulaturilor de la ventilator (altfel de la capătul liber de tubulatură din care se ajunge la cele mai multe guri). Selectează o tubulatură: debitul, dimensiunea, **viteza** față de limită (3 m/s o ramificație, 5 m/s o magistrală care alimentează mai multe guri), gradientul de frecare R (Darcy–Weisbach, Colebrook–White pe diametrul hidraulic, tablă zincată 0,15 mm) față de **rata de frecare** (1 Pa/m; cu 0 se dimensionează doar după viteză), pierderile (frecare plus rezistențe locale: ζ 0,3 la fiecare colț, 0,7 la fiecare ramificație) și cea mai mică dimensiune din listă care le respectă pe amândouă (o tubulatură dreptunghiulară își păstrează înălțimea, i se alege lățimea). O gură arată presiunea de care are nevoie la ventilator (pierderile până la ea plus cei 30 Pa ai ei); cea care cere cel mai mult e gura critică (★).
+- **Ventilatorul** își arată regimul: debitul sistemului față de al lui, presiunea gurii critice cu o rezervă de 10 % și puterea pe care o consumă (Q Δp / η, η 0,5). Un ventilator pus într-un sistem de aspirație trage aerul aspirat.
+- **Extrase → Tubulaturi** și **Extrase → Debitele de aer ale camerelor** listează fiecare tubulatură și cameră cu verificările lor și echilibrul fiecărui departament; IFC poartă seturi proprii ale Lapin (`Lapin_DuctRun`, `Lapin_AirTerminal`, `Lapin_Fan`, `Lapin_SpaceVentilation`).
+
+![O tubulatură de refulare selectată: debitul, dimensiunea, viteza, frecarea și dimensiunea care ar ajunge](shots/mep-ventilation-properties.webp)
+
+![O cameră selectată: destinația și persoanele, refularea și aspirația de care are nevoie și pe care le primește, echilibrul apartamentului ei](shots/mep-ventilation-room.webp)
+
+![Calcul ventilație…: valorile tubulaturilor și tabelul camerelor, cele ale Lapin marcate orientativ](shots/mep-ventilation-settings.webp)
+
 ## Sisteme
 
 **Sisteme…** arată sistemele proiectului și valorile implicite ale celui curent: dimensiunea, planul și cota fiecărui plan, panta (canalizare), dacă traseele se desenează în pereche (încălzire: tur și retur) și la ce distanță, materialul și izolația. Schimbă o valoare implicită și fiecare nod și traseu fără o valoare proprie urmează.

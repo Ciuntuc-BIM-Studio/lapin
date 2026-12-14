@@ -139,7 +139,7 @@ public static class PlumbingCalc
     }
 
     /// <summary>A vertex of the tree: a run entered at a station of its plan line, or a node; its children with where they hang on it, and what is beyond it.</summary>
-    sealed class Vertex
+    internal sealed class Vertex
     {
         public required string Id;
         public Entity? Run;
@@ -151,7 +151,7 @@ public static class PlumbingCalc
         public readonly List<(Vertex Child, double Station)> Children = [];
     }
 
-    static double PlanLength(Entity run)
+    internal static double PlanLength(Entity run)
     {
         var pts = Runs.Points(run);
         double l = 0;
@@ -160,7 +160,7 @@ public static class PlumbingCalc
     }
 
     /// <summary>The tree of what the system reaches from a node or a run's end, through its own runs (no vertex twice).</summary>
-    sealed class Tree(IModelView m, Entity system, Func<Entity, Own> own)
+    internal sealed class Tree(IModelView m, Entity system, Func<Entity, Own> own)
     {
         public readonly HashSet<string> Seen = [];
 
@@ -207,7 +207,7 @@ public static class PlumbingCalc
     }
 
     /// <summary>The z of a node's port of a service (its first), else the node's own.</summary>
-    static double PortZ(IModelView m, Entity node, string service, Flow? flow = null)
+    internal static double PortZ(IModelView m, Entity node, string service, Flow? flow = null)
     {
         var ports = Nodes.Ports(m, node).Where(p => Roles.Takes(p.Port, service) && (flow == null || p.Port.Flow == flow)).ToList();
         return ports.Count > 0 ? ports[0].At.Z : Nodes.Ports(m, node).Select(p => p.At.Z).DefaultIfEmpty(0).First();

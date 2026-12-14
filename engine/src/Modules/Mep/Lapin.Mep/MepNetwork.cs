@@ -19,7 +19,7 @@ public sealed class MepNetwork : IIfcNetwork
             var service = system != null ? Lapin.Mep.Systems.Service(system) : null;
             foreach (var p in Nodes.Ports(m, e))
             {
-                var svc = p.Port.Service == "*" ? service ?? Services.Heating : p.Port.Service;
+                var svc = p.Port.Service == "*" || p.Port.Air && service != null && Services.IsAir(service) ? service ?? Services.Heating : p.Port.Service;
                 yield return new IfcPort(p.Port.Key, p.At, p.Dir, FlowOf(p.Port.Flow), KindOf(svc), SystemTypeOf(svc));
                 // A port that takes several runs: an IfcDistributionPort connects to one other port, so each run beyond the first
                 // has its own at the same place, named after the run (its GlobalId stays while the run stays on it).
