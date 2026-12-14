@@ -7,12 +7,17 @@
  *
  * The plantings' own bodies stay in the scene, unseen but picked (Viewport3D hides them while this draws), so a click
  * selects the planting as before; a selected planting's plants are tinted with the selection's colour.
+ *
+ * A species a plant provider takes (SDK 1.5, plantProviders.ts) is drawn by Lapin's own prototypes until the provider's are
+ * ready, then by them (instanced the same way, one batch per prototype, level and part); its far level stays Lapin's cards
+ * unless the provider gave one. Taking the provider out draws Lapin's own again.
  */
 
 import * as THREE from 'three';
 import { pixelsPerMetre, type LodCamera } from './lod';
-import { addedKind, chooseLevels, LEVELS, placementOf, prototype, prototypeKey, screenSize, triangles, type BuiltinPlantKind, type MeshData, type PlantInstance, type PlantKind, type Placement, type Prototype } from './vegetation';
+import { addedKind, chooseLevels, LEVELS, placementOf, prototype, prototypeKey, screenSize, triangles, type BuiltinPlantKind, type MeshData, type PlantInstance, type PlantKind, type Placement } from './vegetation';
 import { plantSourceOf } from './plantSources';
+import { onPlantProviders, plantSlot, slotPrototype, type PlantSlot, type ReadyLevel } from './plantProviders';
 import { barkTexture, foliageAtlas } from './vegetationTextures';
 import type { TraceInstance } from './pathTrace';
 
@@ -76,15 +81,23 @@ function geometryOf(m: MeshData): THREE.BufferGeometry {
   return g;
 }
 
-/** A prototype's meshes at each level, made once. */
-interface ProtoMeshes { proto: Prototype; levels: { wood: THREE.BufferGeometry | null; leaves: THREE.BufferGeometry; tris: number }[] }
+/** One mesh of a level: Lapin's foliage or bark, or a provider's part. */
+interface Part { geometry: THREE.BufferGeometry; material: THREE.Material; role: 'leaves' | 'wood'; depth?: THREE.Material; distance?: THREE.Material; tracer: THREE.Material; castShadow: boolean }
 
-/** One prototype at one level: its bark and its foliage, instanced. */
-interface Batch { wood: THREE.InstancedMesh | null; leaves: THREE.InstancedMesh; capacity: number }
+/** A level's meshes, its triangles, the matrix from its frame to the plant's (a provider's) and whether it keeps its own colour. */
+interface LevelMeshes { parts: Part[]; tris: number; fix: THREE.Matrix4 | null; ownColour: boolean }
 
-interface Placed { plant: PlantInstance; place: Placement; matrix: THREE.Matrix4; key: string }
+/** A prototype's meshes at each level, made once; `provider` when they are a plant provider's (plantProviders.ts, not disposed here). */
+interface ProtoMeshes { levels: LevelMeshes[]; provider?: string }
 
-export interface VegetationStats { plants: number; triangles: number; batches: number; levels: [number, number, number] }
+/** One prototype at one level: its parts, instanced. */
+interface Batch { meshes: { mesh: THREE.InstancedMesh; role: 'leaves' | 'wood' }[]; capacity: number; provider?: string }
+
+interface Placed { plant: PlantInstance; place: Placement; matrix: THREE.Matrix4; key: string; slot: PlantSlot | null }
+
+export interface VegetationStats { plants: number; triangles: number; batches: number; levels: [number, number, number]; provided: number }
+
+const TMP = new THREE.Matrix4();
 
 export class VegetationLayer {
   readonly group = new THREE.Group();
@@ -97,10 +110,20 @@ export class VegetationLayer {
   private levels: Uint8Array = new Uint8Array(0);
   private placed: Placed[] = [];
   private dirty = true;
-  last: VegetationStats = { plants: 0, triangles: 0, batches: 0, levels: [0, 0, 0] };
+  private readonly unlisten: () => void;
+  last: VegetationStats = { plants: 0, triangles: 0, batches: 0, levels: [0, 0, 0], provided: 0 };
+  /** Told when the plants are to be drawn again without a camera move (a provider's prototype swapped in, a provider gone). */
+  onChange: (() => void) | null = null;
 
   constructor() {
     this.group.name = 'vegetation';
+    this.unlisten = onPlantProviders((e) => {
+      if (e.type === 'removed') this.dropProvider(e.provider);
+      // A provider added: its slots chosen again (plants placed before it came take its prototypes too).
+      if (e.type !== 'ready') for (const list of this.byNode.values()) for (const p of list) p.slot = plantSlot(p.plant.species, p.plant.seed);
+      this.dirty = true;
+      this.onChange?.();
+    });
   }
 
   /** A planting's plants (its reply read by plantsOf), in place of what it had; none takes it out. */
@@ -110,7 +133,7 @@ export class VegetationLayer {
       const place = placementOf(plant);
       const s = place.scale;
       const matrix = new THREE.Matrix4().compose(new THREE.Vector3(plant.x, plant.y, plant.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), place.turn), new THREE.Vector3(s, s, s));
-      return { plant, place, matrix, key: prototypeKey(plant.species.kind, plant.species.height, plant.species.crown, place.variant, plant.species.color) };
+      return { plant, place, matrix, key: prototypeKey(plant.species.kind, plant.species.height, plant.species.crown, place.variant, plant.species.color), slot: plantSlot(plant.species, plant.seed) };
     }));
     this.dirty = true;
   }
@@ -130,19 +153,59 @@ export class VegetationLayer {
     this.dirty = true;
   }
 
-  private meshesOf(key: string, plant: PlantInstance, variant: number): ProtoMeshes {
-    let pm = this.protos.get(key);
+  /** Lapin's own prototype of a plant, made once. */
+  private ownMeshes(p: Placed): ProtoMeshes {
+    let pm = this.protos.get(p.key);
     if (!pm) {
-      const proto = prototype(plant.species.kind, plant.species.height, plant.species.crown, variant, plant.species.color);
-      pm = { proto, levels: proto.levels.map((l) => ({ wood: l.wood && l.wood.indices.length ? geometryOf(l.wood) : null, leaves: geometryOf(l.leaves), tris: triangles(l.wood) + triangles(l.leaves) })) };
-      this.protos.set(key, pm);
+      const { plant } = p;
+      const kind = plant.species.kind;
+      const proto = prototype(kind, plant.species.height, plant.species.crown, p.place.variant, plant.species.color);
+      const leafMat = plainLeaves(kind) ? grassMaterial() : foliageMaterial();
+      pm = {
+        levels: proto.levels.map((l) => {
+          const parts: Part[] = [{ geometry: geometryOf(l.leaves), material: leafMat, role: 'leaves', tracer: leafMat, castShadow: kind !== 'ground' }];
+          if (l.wood && l.wood.indices.length) parts.push({ geometry: geometryOf(l.wood), material: woodMaterial(), role: 'wood', tracer: woodMaterial(), castShadow: true });
+          return { parts, tris: triangles(l.wood) + triangles(l.leaves), fix: null, ownColour: false };
+        }),
+      };
+      this.protos.set(p.key, pm);
     }
     return pm;
   }
 
-  /** The triangles a plant costs at a level (its prototype made when first asked). */
-  private cost(p: Placed, level: number): number {
-    return this.meshesOf(p.key, p.plant, p.place.variant).levels[level].tris;
+  /** A plant's provider's prototype when it is ready (asked for when not: Lapin's own drawn meanwhile), else null. */
+  private providedMeshes(p: Placed): ProtoMeshes | null {
+    if (!p.slot) return null;
+    let pm = this.protos.get(p.slot.key);
+    if (pm) return pm;
+    const ready = slotPrototype(p.slot, p.plant.species);
+    if (!ready) return null;
+    const own = this.ownMeshes(p);
+    const level = (l: ReadyLevel): LevelMeshes => ({
+      parts: l.parts.map((x) => ({ geometry: x.geometry, material: x.material, role: x.role, depth: x.depthMaterial, distance: x.distanceMaterial, tracer: x.tracer, castShadow: x.castShadow })),
+      tris: l.tris, fix: ready.fix, ownColour: ready.ownColour,
+    });
+    // Its far level Lapin's own cards unless it gave one.
+    pm = { provider: p.slot.provider, levels: [level(ready.levels[0]), level(ready.levels[1]), ready.levels[2] ? level(ready.levels[2]) : own.levels[2]] };
+    this.protos.set(p.slot.key, pm);
+    return pm;
+  }
+
+  /** The key a plant's batch has at a level: its provider's prototype's when ready (and not Lapin's own far cards), else Lapin's. */
+  private keyAt(p: Placed, level: number): string {
+    const pm = this.providedMeshes(p);
+    return pm && pm.levels[level] !== this.ownMeshes(p).levels[level] ? p.slot!.key : p.key;
+  }
+
+  /** A plant's meshes at a level (its provider's or Lapin's own). */
+  private levelAt(p: Placed, level: number): LevelMeshes {
+    return (this.providedMeshes(p) ?? this.ownMeshes(p)).levels[level];
+  }
+
+  /** A provider gone: its batches and prototypes let go of now (the registry disposes them next). */
+  private dropProvider(id: string): void {
+    for (const [k, b] of this.batches) if (b.provider === id) { for (const { mesh } of b.meshes) { this.group.remove(mesh); mesh.dispose(); } this.batches.delete(k); }
+    for (const [k, pm] of this.protos) if (pm.provider === id) this.protos.delete(k);
   }
 
   /**
@@ -163,7 +226,7 @@ export class VegetationLayer {
       px[i] = size * pixelsPerMetre(cam, [plant.x, plant.y, plant.z + plant.h / 2], size / 2);
       kinds[i] = plant.species.kind;
     }
-    const levels = chooseLevels(px, kinds, (i, l) => this.cost(this.placed[i], l));
+    const levels = chooseLevels(px, kinds, (i, l) => this.levelAt(this.placed[i], l).tris);
     let changed = this.dirty || levels.length !== this.levels.length;
     for (let i = 0; !changed && i < n; i++) if (levels[i] !== this.levels[i]) changed = true;
     if (!changed) return false;
@@ -177,73 +240,73 @@ export class VegetationLayer {
   private write(): void {
     const groups = new Map<string, number[]>();
     for (let i = 0; i < this.placed.length; i++) {
-      const k = `${this.placed[i].key}#${this.levels[i]}`;
+      const k = `${this.keyAt(this.placed[i], this.levels[i])}#${this.levels[i]}`;
       let g = groups.get(k);
       if (!g) groups.set(k, (g = []));
       g.push(i);
     }
     const colour = new THREE.Color(), bark = new THREE.Color();
-    let tris = 0;
+    let tris = 0, provided = 0;
     const counts: [number, number, number] = [0, 0, 0];
-    for (const [k, b] of this.batches) if (!groups.has(k)) { b.leaves.count = 0; if (b.wood) b.wood.count = 0; }
+    for (const [k, b] of this.batches) if (!groups.has(k)) for (const { mesh } of b.meshes) mesh.count = 0;
     for (const [k, idx] of groups) {
       const level = Number(k.slice(k.lastIndexOf('#') + 1));
       const first = this.placed[idx[0]];
-      const pm = this.meshesOf(first.key, first.plant, first.place.variant);
-      const b = this.batch(k, pm, level, idx.length, first.plant.species.kind);
+      const lv = this.levelAt(first, level);
+      const b = this.batch(k, lv, idx.length, lv.fix ? first.slot?.provider : undefined);
       idx.forEach((i, j) => {
         const p = this.placed[i];
-        b.leaves.setMatrixAt(j, p.matrix);
-        colour.set(leafColour(p.plant));
-        colour.r *= p.place.tint[0]; colour.g *= p.place.tint[1]; colour.b *= p.place.tint[2];
-        bark.set(barkOf(p.plant.species.kind)).multiplyScalar(p.place.tint[1]);
+        const m = lv.fix ? TMP.multiplyMatrices(p.matrix, lv.fix) : p.matrix;
+        if (lv.ownColour) { colour.setRGB(1, 1, 1); bark.setRGB(1, 1, 1); } else {
+          colour.set(leafColour(p.plant));
+          colour.r *= p.place.tint[0]; colour.g *= p.place.tint[1]; colour.b *= p.place.tint[2];
+          bark.set(barkOf(p.plant.species.kind)).multiplyScalar(p.place.tint[1]);
+        }
         if (this.selected.has(p.plant.node)) { colour.lerp(this.selColour, 0.65); bark.lerp(this.selColour, 0.65); }
-        b.leaves.setColorAt(j, colour);
-        if (b.wood) { b.wood.setMatrixAt(j, p.matrix); b.wood.setColorAt(j, bark); }
-        tris += pm.levels[level].tris;
+        for (const { mesh, role } of b.meshes) { mesh.setMatrixAt(j, m); mesh.setColorAt(j, role === 'wood' ? bark : colour); }
+        tris += lv.tris;
         counts[level]++;
+        if (lv.fix) provided++;
       });
-      for (const m of [b.leaves, b.wood]) {
-        if (!m) continue;
-        m.count = idx.length;
-        m.instanceMatrix.needsUpdate = true;
-        if (m.instanceColor) m.instanceColor.needsUpdate = true;
-        m.computeBoundingSphere();
+      for (const { mesh } of b.meshes) {
+        mesh.count = idx.length;
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        mesh.computeBoundingSphere();
       }
     }
-    this.last = { plants: this.placed.length, triangles: tris, batches: [...groups.keys()].length, levels: counts };
+    this.last = { plants: this.placed.length, triangles: tris, batches: [...groups.keys()].length, levels: counts, provided };
   }
 
-  private batch(key: string, pm: ProtoMeshes, level: number, need: number, kind: PlantKind): Batch {
+  private batch(key: string, lv: LevelMeshes, need: number, provider: string | undefined): Batch {
     let b = this.batches.get(key);
     if (b && b.capacity >= need) return b;
-    if (b) { this.group.remove(b.leaves); b.leaves.dispose(); if (b.wood) { this.group.remove(b.wood); b.wood.dispose(); } }
+    if (b) for (const { mesh } of b.meshes) { this.group.remove(mesh); mesh.dispose(); }
     const capacity = Math.max(8, 1 << Math.ceil(Math.log2(need)));
-    const lv = pm.levels[level];
-    const plain = plainLeaves(kind);
-    const leaves = new THREE.InstancedMesh(lv.leaves, plain ? grassMaterial() : foliageMaterial(), capacity);
-    leaves.castShadow = kind !== 'ground';
-    leaves.receiveShadow = true;
-    // The occlusion pass draws faces whole (its own material): the cards would be squares in it.
-    leaves.userData.noAo = true;
-    const wood = lv.wood ? new THREE.InstancedMesh(lv.wood, woodMaterial(), capacity) : null;
-    if (wood) { wood.castShadow = wood.receiveShadow = true; }
-    for (const m of [leaves, wood]) {
-      if (!m) continue;
-      m.raycast = () => undefined;
-      m.userData.vegetation = true;
-      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      m.setColorAt(0, new THREE.Color(1, 1, 1));
-      this.group.add(m);
-    }
-    b = { leaves, wood, capacity };
+    const meshes = lv.parts.map((part) => {
+      const mesh = new THREE.InstancedMesh(part.geometry, part.material, capacity);
+      if (part.depth) mesh.customDepthMaterial = part.depth;
+      if (part.distance) mesh.customDistanceMaterial = part.distance;
+      mesh.castShadow = part.castShadow;
+      mesh.receiveShadow = true;
+      // The occlusion pass draws faces whole (its own material): the leaves' cards would be squares in it.
+      if (part.role === 'leaves') mesh.userData.noAo = true;
+      mesh.raycast = () => undefined;
+      mesh.userData.vegetation = true;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.setColorAt(0, new THREE.Color(1, 1, 1));
+      this.group.add(mesh);
+      return { mesh, role: part.role };
+    });
+    b = { meshes, capacity, provider };
     this.batches.set(key, b);
     return b;
   }
 
   /**
    * Every plant for the path tracer (docs/plan-render.md, S4): one step finer than the live view draws it (the plant
-   * itself wherever the view draws its lighter copy), each with its own colour.
+   * itself wherever the view draws its lighter copy), each with its own colour; a provider's parts with their tracer's
+   * stand-ins (plantProviders.ts, tracerMaterialOf), in their own colour when they keep it.
    */
   traceInstances(): TraceInstance[] {
     const out: TraceInstance[] = [];
@@ -251,14 +314,12 @@ export class VegetationLayer {
     const colour = new THREE.Color(), bark = new THREE.Color();
     for (let i = 0; i < this.placed.length; i++) {
       const p = this.placed[i];
-      const level = Math.max(0, (this.levels[i] ?? 1) - 1);
-      const pm = this.meshesOf(p.key, p.plant, p.place.variant);
-      const lv = pm.levels[level];
+      const lv = this.levelAt(p, Math.max(0, (this.levels[i] ?? 1) - 1));
       colour.set(leafColour(p.plant));
       colour.r *= p.place.tint[0]; colour.g *= p.place.tint[1]; colour.b *= p.place.tint[2];
       bark.set(barkOf(p.plant.species.kind)).multiplyScalar(p.place.tint[1]);
-      out.push({ geometry: lv.leaves, material: plainLeaves(p.plant.species.kind) ? grassMaterial() : foliageMaterial(), matrix: p.matrix, colour: colour.clone() });
-      if (lv.wood) out.push({ geometry: lv.wood, material: woodMaterial(), matrix: p.matrix, colour: bark.clone() });
+      const matrix = lv.fix ? new THREE.Matrix4().multiplyMatrices(p.matrix, lv.fix) : p.matrix;
+      for (const part of lv.parts) out.push({ geometry: part.geometry, material: part.tracer, matrix, colour: lv.ownColour ? null : (part.role === 'wood' ? bark : colour).clone() });
     }
     return out;
   }
@@ -267,9 +328,12 @@ export class VegetationLayer {
   get size(): number { let n = 0; for (const l of this.byNode.values()) n += l.length; return n; }
 
   dispose(): void {
-    for (const b of this.batches.values()) { b.leaves.dispose(); b.wood?.dispose(); }
+    this.unlisten();
+    this.onChange = null;
+    for (const b of this.batches.values()) for (const { mesh } of b.meshes) mesh.dispose();
     this.batches.clear();
-    for (const pm of this.protos.values()) for (const l of pm.levels) { l.leaves.dispose(); l.wood?.dispose(); }
+    // Lapin's own geometries; a provider's are the registry's (plantProviders.ts), shared by every view.
+    for (const pm of this.protos.values()) if (!pm.provider) for (const l of pm.levels) for (const part of l.parts) part.geometry.dispose();
     this.protos.clear();
     this.group.clear();
   }

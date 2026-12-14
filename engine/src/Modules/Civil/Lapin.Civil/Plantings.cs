@@ -280,12 +280,21 @@ public static class Plantings
         return new JsonObject
         {
             ["id"] = e.Id,
-            ["species"] = new JsonArray([.. species.Select(s => (JsonNode)new JsonObject
-            {
-                ["name"] = s.Name, ["kind"] = PlantMaquette.Kind(s), ["color"] = s.Color, ["height"] = s.Height, ["crown"] = s.Crown,
-            })]),
+            ["species"] = new JsonArray([.. species.Select(s => (JsonNode)SpeciesInstance(s))]),
             ["plants"] = flat,
         };
+    }
+
+    /// <summary>
+    /// A species as <see cref="Instances"/> sends it: its name, kind, colour and size, and its Latin name and type (tree, bush,
+    /// grass) when it has them, which a plant provider of the interface chooses its own plant by (docs/plan-plant-providers.md).
+    /// </summary>
+    static JsonObject SpeciesInstance(Species s)
+    {
+        var o = new JsonObject { ["name"] = s.Name, ["kind"] = PlantMaquette.Kind(s), ["color"] = s.Color, ["height"] = s.Height, ["crown"] = s.Crown };
+        if (!string.IsNullOrWhiteSpace(s.Latin)) o["latin"] = s.Latin;
+        if (!string.IsNullOrWhiteSpace(s.Type)) o["type"] = s.Type;
+        return o;
     }
 
     public static IEnumerable<QuantitySet> Quantities(Entity e, ElementGeometry? g, IModelView m)

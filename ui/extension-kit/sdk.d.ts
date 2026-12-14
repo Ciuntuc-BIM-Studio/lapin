@@ -1,4 +1,4 @@
-/** The types of `@lapin/sdk` v1 (1.4) for a plug-in's TypeScript (the object is ui/src/platform/sdk.ts's `sdk`). */
+/** The types of `@lapin/sdk` v1 (1.5) for a plug-in's TypeScript (the object is ui/src/platform/sdk.ts's `sdk`). */
 declare module '@lapin/sdk' {
   type Sdk = import('../src/platform/sdk').LapinSdk;
   export type ModuleExports = import('../src/platform/sdk').ModuleExports;
@@ -42,6 +42,29 @@ declare module '@lapin/sdk' {
   export const TypePreview: Sdk['TypePreview'];
   // 1.4
   export const openProject: Sdk['openProject'];
+  // 1.5
+  export const addPlantProvider: Sdk['addPlantProvider'];
+  export const plantProfile: Sdk['plantProfile'];
+  export const setPlantProfile: Sdk['setPlantProfile'];
+  export type PlantProvider = import('../src/viewport/plantProviders').PlantProvider;
+  export type PlantRequest = import('../src/viewport/plantProviders').PlantRequest;
+  export type PlantPrototype = import('../src/viewport/plantProviders').PlantPrototype;
+  export type PlantLevel = import('../src/viewport/plantProviders').PlantLevel;
+  export type PlantPart = import('../src/viewport/plantProviders').PlantPart;
+  export type PlantProfile = import('../src/viewport/plantProviders').PlantProfile;
+  export type PlantSpecies = import('../src/viewport/vegetation').PlantSpecies;
+  export const plantWorker: Sdk['plantWorker'];
+  export const clearPlantCache: Sdk['clearPlantCache'];
+  export const plantProviderStats: Sdk['plantProviderStats'];
+  export type PlantData = import('../src/viewport/plantData').PlantData;
+  export type PlantLevelData = import('../src/viewport/plantData').PlantLevelData;
+  export type PlantPartData = import('../src/viewport/plantData').PlantPartData;
+  export type PlantGeometryData = import('../src/viewport/plantData').PlantGeometryData;
+  export type PlantMaterialData = import('../src/viewport/plantData').PlantMaterialData;
+  export type PlantTextureData = import('../src/viewport/plantData').PlantTextureData;
+  export type HydratedPlant = import('../src/viewport/plantData').HydratedPlant;
+  export type PlantWorkerRequest = import('../src/viewport/plantWorker').PlantWorkerRequest;
+  export type PlantWorkerPool = import('../src/viewport/plantWorker').PlantWorkerPool;
   const sdk: Sdk;
   export default sdk;
 }

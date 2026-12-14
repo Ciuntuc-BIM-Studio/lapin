@@ -25,6 +25,14 @@
  * 1.4 adds `openProject` (a project file on this computer opened in the window the plug-in runs in, as File → Open does it: unsaved
  * work asked about first, the panes and views reset, the file among the recent ones), for an extension that fetches a project from
  * somewhere (the Converge IFC extension's original Lapin file).
+ *
+ * 1.5 (plant providers, docs/plan-plant-providers.md) adds `addPlantProvider` (viewport/plantProviders.ts): a library that draws
+ * the realistic view's plants of the species it accepts with its own geometry and materials, asked in the background while
+ * Lapin's own are drawn, instanced by species and seed, its materials compiled with Lapin's lighting and given plain stand-ins
+ * for the path tracer; and `plantProfile` / `setPlantProfile` (Mobile, the default, or Game). Taking it out draws Lapin's own again.
+ * Before its release it gained (S2) a provider's `generate` / `build` (its prototype as plain data grown in its own Web Worker,
+ * viewport/plantData.ts, cached in IndexedDB) with `plantWorker` (the worker's requests and answers), `clearPlantCache` and
+ * `plantProviderStats`.
  */
 
 import { builtInModules } from './builtInModules';
@@ -44,6 +52,9 @@ import { SDK_VERSION, SDK_VERSION_TEXT } from './sdkVersion';
 import { secretKeyOf } from './sdkSecrets';
 import { addPlantKind } from '../viewport/vegetation';
 import { addPlantSource } from '../viewport/plantSources';
+import { addPlantProvider, plantProfile, plantProviderStats, setPlantProfile } from '../viewport/plantProviders';
+import { plantWorker } from '../viewport/plantWorker';
+import { clearPlantCache } from '../viewport/plantCache';
 import { TypePreview } from '../modules/core/TypePreview';
 
 /** What an open module offers extensions: its `exports` and their `api` number (null: the module is not in this edition). */
@@ -148,6 +159,9 @@ export const sdk = {
   TypePreview,
   // 1.4
   openProject,
+  // 1.5
+  addPlantProvider, plantProfile, setPlantProfile,
+  plantWorker, clearPlantCache, plantProviderStats,
 };
 
 export type LapinSdk = typeof sdk;

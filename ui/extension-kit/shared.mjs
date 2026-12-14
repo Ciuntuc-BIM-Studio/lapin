@@ -28,6 +28,9 @@ export const SDK_EXPORTS = [
   'TypePreview',
   // 1.4
   'openProject',
+  // 1.5
+  'addPlantProvider', 'plantProfile', 'setPlantProfile',
+  'plantWorker', 'clearPlantCache', 'plantProviderStats',
 ];
 
 const PREFIX = '\0lapin-shared:';

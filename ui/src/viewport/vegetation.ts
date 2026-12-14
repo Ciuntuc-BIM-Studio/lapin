@@ -67,21 +67,27 @@ export function addPlantKind(kind: string, def: PlantKindDef): () => void {
 /** An added kind's definition; undefined for the app's own and unknown ones. */
 export const addedKind = (kind: string): PlantKindDef | undefined => ADDED.get(kind);
 
-/** A species as civil.plantInstances sends it. */
-export interface PlantSpecies { name: string; kind: PlantKind; color: string; height: number; crown: number }
+/**
+ * A species as civil.plantInstances sends it; its Latin name and its type (tree, bush, grass…, Plantings.Species.Type) when the
+ * project has them, for a plant provider (plantProviders.ts) to choose its own plant by.
+ */
+export interface PlantSpecies { name: string; kind: PlantKind; color: string; height: number; crown: number; latin?: string; type?: string }
 
 /** One plant: its planting (node), its species, where it stands, its height, its crown's radius and its seed. */
 export interface PlantInstance { node: string; species: PlantSpecies; x: number; y: number; z: number; h: number; r: number; seed: number }
 
 /** The reply of civil.plantInstances for one planting. */
-export interface PlantingPlants { id: string; species: { name: string; kind: string; color: string; height: number; crown: number }[]; plants: number[] }
+export interface PlantingPlants { id: string; species: { name: string; kind: string; color: string; height: number; crown: number; latin?: string | null; type?: string | null }[]; plants: number[] }
 
 /** A kind as sent, or the nearest the interface knows (an unknown one a broadleaf's, as the engine draws it). */
 export function kindOf(k: string): PlantKind { return (KINDS as readonly string[]).includes(k) || ADDED.has(k) ? k : 'broadleaf'; }
 
 /** A planting's reply as plants: seven numbers each (species, x, y, z, height, crown radius, seed). */
 export function plantsOf(reply: PlantingPlants): PlantInstance[] {
-  const species: PlantSpecies[] = reply.species.map((s) => ({ name: s.name, kind: kindOf(s.kind), color: s.color, height: Math.max(0.05, s.height), crown: Math.max(0.1, s.crown) }));
+  const species: PlantSpecies[] = reply.species.map((s) => ({
+    name: s.name, kind: kindOf(s.kind), color: s.color, height: Math.max(0.05, s.height), crown: Math.max(0.1, s.crown),
+    ...(s.latin ? { latin: s.latin } : {}), ...(s.type ? { type: s.type } : {}),
+  }));
   const out: PlantInstance[] = [];
   const f = reply.plants;
   for (let i = 0; i + 6 < f.length; i += 7) {
