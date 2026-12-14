@@ -15,9 +15,9 @@
 
 import * as THREE from 'three';
 import { pixelsPerMetre, type LodCamera } from './lod';
-import { addedKind, chooseLevels, LEVELS, placementOf, prototype, prototypeKey, screenSize, triangles, type BuiltinPlantKind, type MeshData, type PlantInstance, type PlantKind, type Placement } from './vegetation';
+import { addedKind, chooseLevels, LEVELS, LIVE_TRIANGLES, placementOf, PROFILE_TRIANGLES, PROVIDER_PX, prototype, prototypeKey, screenSize, triangles, type BuiltinPlantKind, type MeshData, type PlantInstance, type PlantKind, type Placement } from './vegetation';
 import { plantSourceOf } from './plantSources';
-import { onPlantProviders, plantSlot, slotPrototype, type PlantSlot, type ReadyLevel } from './plantProviders';
+import { onPlantProviders, plantProfile, plantSlot, slotPrototype, type PlantSlot, type ReadyLevel } from './plantProviders';
 import { barkTexture, foliageAtlas } from './vegetationTextures';
 import type { TraceInstance } from './pathTrace';
 
@@ -226,7 +226,18 @@ export class VegetationLayer {
       px[i] = size * pixelsPerMetre(cam, [plant.x, plant.y, plant.z + plant.h / 2], size / 2);
       kinds[i] = plant.species.kind;
     }
-    const levels = chooseLevels(px, kinds, (i, l) => this.levelAt(this.placed[i], l).tris);
+    // A provider's plants (once swapped in) by their profile's sizes on screen, and the whole view to the profile's budget
+    // while any is drawn (docs/plan-plant-providers.md S3); Lapin's own alone keep Lapin's.
+    const profile = plantProfile();
+    let provided = false;
+    const thresholds = (i: number) => {
+      const p = this.placed[i];
+      if (!p.slot || !this.providedMeshes(p)) return null;
+      provided = true;
+      return PROVIDER_PX[profile];
+    };
+    for (let i = 0; i < n && !provided; i++) thresholds(i);
+    const levels = chooseLevels(px, kinds, (i, l) => this.levelAt(this.placed[i], l).tris, provided ? PROFILE_TRIANGLES[profile] : LIVE_TRIANGLES, thresholds);
     let changed = this.dirty || levels.length !== this.levels.length;
     for (let i = 0; !changed && i < n; i++) if (levels[i] !== this.levels[i]) changed = true;
     if (!changed) return false;

@@ -1,6 +1,6 @@
 # Plan: plant providers (realistic plants from a store extension)
 
-Status: **S1 built** (14.12.2026, decisions 3451–3452): the open hook, SDK 1.5. **S2 built** (decision 3454): generation off the main thread, the cache, the memory cap. S3–S6 proposed. Asked for by Ionuț after the TreeGen spike; his answers of 14.12.2026 are in §3, his answers to the open questions in §6 (decision 3453).
+Status: **S1 built** (14.12.2026, decisions 3451–3452): the open hook, SDK 1.5. **S2 built** (decision 3454): generation off the main thread, the cache, the memory cap. **S3 built** (decision 3455): budgets by profile. S4–S6 proposed. Asked for by Ionuț after the TreeGen spike; his answers of 14.12.2026 are in §3, his answers to the open questions in §6 (decision 3453).
 
 ## 1. The goal
 
@@ -110,7 +110,19 @@ const remove = addPlantProvider({
   - `plantProviderStats()` says what was generated, read from the cache, the bytes held and the time to the first swap.
   - The development demo runs in a worker with `localStorage['lapin.dev.plantProvider'] = 'worker'`.
   - **Measured** (the demo's worker, 700 ms a prototype, a synthetic 500-tree site, Chrome on an M1 Max): 16 prototypes generated in the worker in 11.2 s in total, the first swapped in 0.71 s after the view opened, the main thread at 1.1 ms a frame (CPU p50) throughout. Opened again from the cache, nothing was generated: the first swap came at 0.19 s, and the plants settled (the layer unchanged for 4 s) at 4.5 s against 15.8 s cold. Frame times stayed those of Lapin's own plants (GPU p50 10.8–11.1 ms, against 12.1 ms with Lapin's own). TreeGen's own numbers are in S4.
-- **S3, far levels.** Either fix the impostors' lighting (their normals and albedo under Lapin's lights and tone mapping) or keep Lapin's level-2 cards, which S1 already does by default, and measure which reads better at 50–200 m. Add a triangle budget per profile, so that a Game site of 5000 trees stays inside the live budget (`LIVE_TRIANGLES`), for example by moving the near/middle level thresholds per profile.
+- **S3, far levels and budgets. Built (decision 3455).**
+  - The far level stays **Lapin's own cards** (decision 3453); a provider may still give its own far level.
+  - While a provider's prototypes are drawn, the live view's vegetation is held to a **budget by profile** (`PROFILE_TRIANGLES`, `vegetation.ts`): 1.6 million triangles in Mobile, Lapin's 2.4 million in Game. Lapin's own plants alone keep `LIVE_TRIANGLES`.
+  - A provider's plant steps down at **its profile's sizes on screen** (`PROVIDER_PX`): Mobile as Lapin's own (110 and 26 px), Game later (180 and 34 px), since Game's near level is heavier.
+  - `chooseLevels` takes those thresholds per plant and counts each plant's triangles at its provider's levels; a step that saves nothing (a provider's middle level that is its near one) is passed over to the far cards.
+  - **Measured** with TreeGen (S4) on the spike's synthetic grids (Chrome, M1 Max, the view as the spike's script sets it):
+
+    | Scene | Lapin's own | TreeGen Mobile, spike → S3 | TreeGen Game, spike → S3 |
+    |---|---|---|---|
+    | 500 trees | 573k, 12.1 ms | 2.09M, 13.3 ms → 1.63M, 13.9 ms | 3.72M, 18.2 ms → 2.46M, 14.7 ms |
+    | 5000 trees | 1.44M, 14.5 ms | 14.7M, 27.9 ms → 2.36M, 15.0 ms | 19.3M, 28.7 ms → 3.18M, 14.5 ms |
+
+    (the vegetation's triangles; GPU frame p50). The main thread stayed at 1.5–1.7 ms a frame (CPU p50). The far cards beyond the budget are what a large site shows from afar, as with Lapin's own plants.
 - **S4, the extension package** in `../lapin-extensions` (a new extension module):
   - a vendored, pinned TreeGen `src/` (pinned when packaging, decision (f));
   - the shader patch made unnecessary by S1, kept only if a TreeGen chunk still clashes;

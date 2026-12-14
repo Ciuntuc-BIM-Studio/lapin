@@ -325,3 +325,49 @@ describe('a provider’s materials with Lapin’s lighting', () => {
     expect(a.customProgramCacheKey()).not.toBe(b.customProgramCacheKey());
   });
 });
+
+describe('levels and budgets with a provider (S3)', () => {
+  it('chooseLevels takes a provider’s plant’s own sizes on screen, and passes over a step that saves nothing', async () => {
+    const { chooseLevels, levelOf } = await import('./vegetation');
+    const px = [150, 150, 60];
+    const kinds = ['broadleaf', 'broadleaf', 'broadleaf'];
+    // Plant 1 a provider’s in Game (near from 180 px): its middle level at 150 px; plant 0 Lapin’s, near.
+    const t = (i: number) => (i === 1 ? [180, 34] : null);
+    expect([...chooseLevels(px, kinds, () => 10, 1e9, t)]).toEqual([0, 1, levelOf('broadleaf', 60)]);
+    // A middle level as heavy as the near one (the provider gave none): over the budget, it goes to the far cards.
+    const cost = (_: number, l: number) => (l < 2 ? 1000 : 10);
+    expect([...chooseLevels([500, 400], kinds, cost, 1500)]).toEqual([0, 2]);
+  });
+
+  it('holds a site of a provider’s heavy plants to the profile’s budget, Lapin’s far cards beyond', async () => {
+    const { PROFILE_TRIANGLES, prototype, triangles } = await import('./vegetation');
+    // Lapin's far cards are always drawn (the last level): the most a far plant costs.
+    const farMost = Math.max(...[0, 1, 2, 3].map((v) => { const l = prototype('broadleaf', 9, 6, v, LIME.color).levels[2]; return triangles(l.wood) + triangles(l.leaves); }));
+    // A heavy prototype: a sphere of ~20k triangles.
+    const heavy = (): PlantPrototype => ({ up: 'y', levels: [{ parts: [{ geometry: new THREE.SphereGeometry(2, 100, 100).translate(0, 3, 0), material: new THREE.MeshStandardMaterial(), role: 'leaves' }] }] });
+    const provider: PlantProvider = { id: 'test.heavy', accepts: (s) => s.kind === 'broadleaf', prototype: async () => heavy() };
+    undo.push(addPlantProvider(provider));
+    const layer = new VegetationLayer();
+    undo.push(() => layer.dispose());
+    // 400 trees in a 20 × 20 grid 8 m apart, seen from near one corner.
+    const many: PlantInstance[] = Array.from({ length: 400 }, (_, i) => ({ node: 'p1', species: LIME, x: (i % 20) * 8, y: Math.floor(i / 20) * 8, z: 0, h: 9, r: 3, seed: i }));
+    layer.set('p1', many);
+    const cam = { kind: 'perspective' as const, eye: [-10, -10, 6] as const, fovDeg: 50, heightPx: 900 };
+    layer.relevel(cam);
+    await whenPlantProvidersIdle();
+    layer.relevel(cam);
+    expect(layer.last.provided).toBeGreaterThan(0);
+    const per = 19_800;
+    expect(layer.last.triangles).toBeLessThanOrEqual(PROFILE_TRIANGLES.mobile + per + layer.last.levels[2] * farMost);
+    expect(layer.last.triangles).toBeGreaterThan(PROFILE_TRIANGLES.mobile / 2);
+    expect(layer.last.levels[2]).toBeGreaterThan(0);
+    // Game: a larger budget, so at least as many plants in detail.
+    const mobileNear = layer.last.levels[0] + layer.last.levels[1];
+    setPlantProfile('game');
+    layer.relevel(cam);
+    await whenPlantProvidersIdle();
+    layer.relevel(cam);
+    expect(layer.last.triangles).toBeLessThanOrEqual(PROFILE_TRIANGLES.game + per + layer.last.levels[2] * farMost);
+    expect(layer.last.levels[0] + layer.last.levels[1]).toBeGreaterThanOrEqual(mobileNear);
+  });
+});
