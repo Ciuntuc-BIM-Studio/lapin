@@ -1533,13 +1533,12 @@ public sealed class DesignRun
     /// <summary>
     /// The slab's sides within <paramref name="reach"/> (m) of a plan point, one entry a side: its distance from the point across
     /// it (m), its unit direction and its outward normal — the normal no edge direction can tell (two edges of one corner point
-    /// different ways), so it is taken away from the outline's centre, the slab lying on the other side. Edges that run the same way
-    /// differ by a hair at a shared corner, so a side is kept once within 0.35 rad.
+    /// different ways), so it is the side the point is not on. Pieces of one side differ by a hair at a shared corner and are kept
+    /// once within 0.35 rad; two parallel sides on opposite sides of the point are two sides, not one.
     /// </summary>
     static List<(double Distance, Vec2 Along, Vec2 Out)> NearEdges(IReadOnlyList<Vec2> ring, Vec2 p, double reach)
     {
         const double SameSide = 0.35;
-        var centre = new Vec2(ring.Average(q => q.X), ring.Average(q => q.Y));
         var found = new List<(double Distance, Vec2 Along, Vec2 Out)>();
         for (var i = 0; i < ring.Count; i++)
         {
@@ -1550,8 +1549,10 @@ public sealed class DesignRun
             if ((p - (a + ab * t)).Length >= reach) continue;
             var along = ab.Normalized();
             if (along.Y < -1e-12 || (Math.Abs(along.Y) <= 1e-12 && along.X < 0)) along = -along;
+            // Which way is out is the side the column is not on: at an edge through the column's own centre neither reads, and such
+            // a column is left out before its perimeters are read.
             var n = along.Perp;
-            if (Vec2.Dot(n, p - centre) > 0) n = -n;
+            if (Vec2.Dot(n, p - a) > 0) n = -n;
             var distance = Math.Abs(Vec2.Dot(p - a, n));
             var at = found.FindIndex(e => Math.Abs(Vec2.Cross(e.Along, along)) < Math.Sin(SameSide)
                 && Vec2.Dot(e.Along, along) > 0 && Vec2.Dot(e.Out, n) > 0);
