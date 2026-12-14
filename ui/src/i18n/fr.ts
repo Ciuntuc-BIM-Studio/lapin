@@ -12141,6 +12141,16 @@ export const FR: Record<string, string> = {
   "cable over": "câble dépassé",
   "protection": "protection",
   "· over": "· dépassé",
+  // Free bars anchored into neighbouring members (decision 3485).
+  "Anchored less than its anchorage at point": "Ancrée moins que sa longueur d’ancrage au point",
+  "Pick a member to anchor into": "Choisir un élément où ancrer",
+  "That is the bar's host: pick a member its ends continue into.": "C’est l’hôte de la barre : choisissez un élément dans lequel ses extrémités se prolongent.",
+  "Anchored into": "Ancrée dans",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Les éléments dans lesquels se prolongent les extrémités de la barre, en plus de son hôte : un point hors de l’hôte est vérifié par rapport à l’élément où il se trouve, avec son enrobage ; la barre ne suit que son hôte",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Cliquez sur un élément dans une vue : la barre y est ancrée (ou ne l’est plus, au second clic)",
+  "No longer anchored into this member": "N’est plus ancrée dans cet élément",
+  "Anchorage": "Longueur d’ancrage",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "La longueur que la barre doit avoir dans chaque élément où elle est ancrée ; une plus courte est signalée. Vide : non vérifiée, seulement affichée",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

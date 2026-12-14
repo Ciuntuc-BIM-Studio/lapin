@@ -12222,6 +12222,16 @@ export const PT_PT: Record<string, string> = {
   "cable over": "cabo excedido",
   "protection": "proteção",
   "· over": "· excedido",
+  // Free bars anchored into neighbouring members (decision 3485).
+  "Anchored less than its anchorage at point": "Ancorado menos do que o seu comprimento de amarração no ponto",
+  "Pick a member to anchor into": "Escolher um elemento para ancorar",
+  "That is the bar's host: pick a member its ends continue into.": "Esse é o elemento anfitrião do varão: escolha um elemento em que as suas pontas continuam.",
+  "Anchored into": "Ancorado em",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Os elementos em que as pontas do varão continuam, além do anfitrião: um ponto fora dele é verificado face ao elemento em que está, com o recobrimento desse elemento; o varão segue apenas o anfitrião",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Clique num elemento numa vista: o varão é ancorado nele (ou deixa de o ser, com outro clique)",
+  "No longer anchored into this member": "Deixa de estar ancorado neste elemento",
+  "Anchorage": "Comprimento de amarração",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "O comprimento que o varão deve ter em cada elemento em que está ancorado; um menor é assinalado. Vazio: não verificado, apenas mostrado",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

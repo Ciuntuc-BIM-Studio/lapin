@@ -2,7 +2,7 @@
 
 Găsit la filmarea podului (`python/examples/bridge_rebar.py`, 14.12.2026): o bară liberă (`IfcReinforcingBar`, `FreeBars.cs`, `FreeBarHosts.cs`, docs/plan-rebar-free.md, decizia 1424 pentru gazdă, 3403 pentru corpurile scripturilor) are **o singură gazdă** (`host`). Acoperirea se verifică față de fețele ei, iar cu `followHost` bara se mută odată cu ea. Armătura reală însă **continuă în elementele vecine**: barele stâlpului stau pe plasa fundației și urcă în rigla pilei, barele verticale ale zidului de culee stau în fundație, barele de jos ale tablierului coboară în zidul culeei. Azi o astfel de bară e semnalată „în afara gazdei”, așa că scriptul podului oprea urmărirea (`followHost: False`). Rezultatul era că verificarea nu verifica nimic, barele nu urmau elementul mutat, iar utilizatorul nu putea spune „bara e a stâlpului, ancorată în fundație și în riglă”.
 
-**Starea (14.12.2026): propus; se construiește pe ramura `bar-two-hosts`.**
+**Starea (14.12.2026, deciziile 3485–3490): construit pe ramura `bar-two-hosts`: datele, verificarea, lungimile, urmărirea, comenzile, Proprietățile, IFC, scriptul podului și ghidul.**
 
 ## Ce există (citit pe origin/main 72a5933ad)
 

@@ -12137,6 +12137,16 @@ export const DE: Record<string, string> = {
   "cable over": "Kabel überschritten",
   "protection": "Schutz",
   "· over": "· überschritten",
+  // Free bars anchored into neighbouring members (decision 3485).
+  "Anchored less than its anchorage at point": "Weniger verankert als seine Verankerungslänge an Punkt",
+  "Pick a member to anchor into": "Bauteil zum Verankern wählen",
+  "That is the bar's host: pick a member its ends continue into.": "Das ist das Bauteil des Stabs: Wählen Sie ein Bauteil, in das seine Enden weiterlaufen.",
+  "Anchored into": "Verankert in",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Die Bauteile, in die die Enden des Stabs weiterlaufen, neben seinem Bauteil: Ein Punkt außerhalb wird gegen das Bauteil geprüft, in dem er liegt, mit dessen Betondeckung; der Stab folgt nur seinem Bauteil",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Klicken Sie in einer Ansicht auf ein Bauteil: Der Stab wird darin verankert (oder nicht mehr, bei erneutem Klick)",
+  "No longer anchored into this member": "Nicht mehr in diesem Bauteil verankert",
+  "Anchorage": "Verankerungslänge",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Die Länge, die der Stab in jedem Bauteil haben soll, in dem er verankert ist; eine kürzere wird gemeldet. Leer: nicht geprüft, nur angezeigt",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

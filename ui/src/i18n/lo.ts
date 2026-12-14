@@ -12233,6 +12233,16 @@ export const LO: Record<string, string> = {
   "cable over": "ສາຍໄຟເກີນ",
   "protection": "ການປ້ອງກັນ",
   "· over": "· ເກີນ",
+  // Free bars anchored into neighbouring members (decision 3485).
+  "Anchored less than its anchorage at point": "ຍຶດໜ້ອຍກວ່າຄວາມຍາວຍຶດຂອງມັນ ທີ່ຈຸດ",
+  "Pick a member to anchor into": "ເລືອກອົງປະກອບເພື່ອຍຶດເຂົ້າ",
+  "That is the bar's host: pick a member its ends continue into.": "ນັ້ນແມ່ນອົງປະກອບຫຼັກຂອງເຫຼັກ: ເລືອກອົງປະກອບທີ່ປາຍຂອງມັນສືບຕໍ່ເຂົ້າໄປ.",
+  "Anchored into": "ຍຶດເຂົ້າໃນ",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "ອົງປະກອບທີ່ປາຍເຫຼັກສືບຕໍ່ເຂົ້າໄປ ນອກຈາກອົງປະກອບຫຼັກ: ຈຸດທີ່ຢູ່ນອກອົງປະກອບຫຼັກຖືກກວດກັບອົງປະກອບທີ່ມັນຢູ່ ດ້ວຍຊັ້ນປົກຄຸມຂອງອົງປະກອບນັ້ນ; ເຫຼັກຕິດຕາມພຽງອົງປະກອບຫຼັກ",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "ຄລິກອົງປະກອບໃນມຸມມອງ: ເຫຼັກຖືກຍຶດເຂົ້າໃນມັນ (ຫຼື ບໍ່ອີກຕໍ່ໄປ ເມື່ອຄລິກອີກຄັ້ງ)",
+  "No longer anchored into this member": "ບໍ່ຍຶດເຂົ້າໃນອົງປະກອບນີ້ອີກຕໍ່ໄປ",
+  "Anchorage": "ຄວາມຍາວຍຶດ",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "ຄວາມຍາວທີ່ເຫຼັກຄວນມີໃນແຕ່ລະອົງປະກອບທີ່ມັນຍຶດເຂົ້າ; ອັນທີ່ສັ້ນກວ່າຈະຖືກລາຍງານ. ຫວ່າງ: ບໍ່ກວດ, ພຽງແຕ່ສະແດງ",
 };
 
 /** Phrases with a number or a name in them. */
