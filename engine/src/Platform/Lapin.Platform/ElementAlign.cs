@@ -12,7 +12,8 @@ namespace Lapin.Platform;
 /// plan's, or a section's or an elevation's with its <c>frame</c> (the move then goes up or down in the model). With
 /// <c>lock</c> and a reference that is a grid axis or a reference plane, the element is linked to it (<see cref="Pins.LockTo"/>)
 /// and follows it from then on, as Revit's padlock keeps an alignment. With <c>rotate</c> (forum topic 234), a line not parallel
-/// to the reference is turned onto its direction first, about the point picked on it, in the same undo step.
+/// to the reference is turned onto its direction first, about the point picked on it, in the same undo step. A move farther than
+/// <see cref="EndReach.MaxCarry"/> is refused (forum topic 516).
 /// </summary>
 public static class ElementAlign
 {
@@ -69,6 +70,8 @@ public static class ElementAlign
         }
         var by = Offset(ra, rb, la, lb)
             ?? throw new CommandException("The lines are not parallel: Align moves an element square to the reference, so pick a line parallel to it (Rotate it first).");
+        // Align works out where the element goes: at most EndReach.MaxCarry from where it was (forum topic 516).
+        EndReach.CheckMove(by.Length, ids.Count == 1 && ctx.Model.Get(ids[0]) is { } one ? one.Name : $"{ids.Count} elements");
         o["by"] = new JsonArray(by.X, by.Y);
         if (by.Length > 1e-9)
         {

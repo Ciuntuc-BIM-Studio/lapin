@@ -443,7 +443,7 @@ public static class Joins
     /// its own, and a new corner is mitred (decision 175; a T is butt whatever is asked).
     /// </summary>
     /// <param name="stop"><paramref name="b"/> stops in <paramref name="a"/>, which is left as it is (<see cref="StopsOn"/>); a join made so stays so.</param>
-    /// <param name="extend">Ends short of the joint, any distance, are carried on to it (<see cref="JoinOptions.Extend"/>; Join walls, forum topic 249).</param>
+    /// <param name="extend">Ends short of the joint are carried on to it (<see cref="JoinOptions.Extend"/>; Join walls, forum topic 249), at most <see cref="EndReach.MaxCarry"/> (forum topic 516).</param>
     /// <param name="asBodies">Every layer ends where the join cuts the whole body (<see cref="AsBodiesKey"/>; a join found in a file).</param>
     public static WallJoin Join(IEdit edit, IPathElements paths, Entity a, Entity b, JoinStyle? style = null, char? priority = null, bool stop = false, bool extend = false, bool asBodies = false)
     {
@@ -472,6 +472,10 @@ public static class Joins
         // A crossing is worked out on straight axes: an arc's frame is only a tangent, which says nothing of where it crosses.
         if (join.Kind == JoinKind.X && (PathCurve.Of(a).IsArc || PathCurve.Of(b).IsArc))
             throw new CommandException("A curved element is not joined where it crosses another: split it there.");
+        // Carried on to the joint (Join walls): at most EndReach.MaxCarry, as every tool that works out where an end goes (forum topic 516).
+        if (extend)
+            foreach (var (e, side) in new[] { (a, join.A), (b, join.B) })
+                EndReach.Check((side.Wall.End - side.Wall.Start).Length - (End(e) - Start(e)).Length, e.Name);
         MoveAxis(edit, a, join.A);
         MoveAxis(edit, b, join.B);
         var (relating, related, relatingSide, relatedSide) = join.Relating == 'a' ? (a, b, join.A, join.B) : (b, a, join.B, join.A);
