@@ -30,8 +30,9 @@ case "${1:-}" in
   --init)
     remote '
 set -euo pipefail
-umask 077
 mkdir -p "$(dirname "$ENV_FILE")/devtasks" "$(dirname "$ENV_FILE")/devtasks-data"
+chmod 755 "$(dirname "$ENV_FILE")/devtasks"
+umask 077
 chown 1000:1000 "$(dirname "$ENV_FILE")/devtasks-data" 2>/dev/null || true
 if [ -f "$ENV_FILE" ]; then echo "$ENV_FILE exists: left as it is"; exit 0; fi
 {
@@ -95,7 +96,7 @@ if [[ $DRY == 1 ]]; then
   printf 'would copy %s to %s:%s/devtasks/\n' "${FILES[*]}" "$SERVER" "$REMOTE_DIR"
   exit 0
 fi
-(cd "$HERE" && tar -cf - "${FILES[@]}") | ssh "$SERVER" "mkdir -p '$REMOTE_DIR/devtasks' && tar -xf - -C '$REMOTE_DIR/devtasks'"
+(cd "$HERE" && COPYFILE_DISABLE=1 tar -cf - "${FILES[@]}") | ssh "$SERVER" "mkdir -p '$REMOTE_DIR/devtasks' && tar -xf - --no-same-owner -C '$REMOTE_DIR/devtasks' && find '$REMOTE_DIR/devtasks' -name '._*' -delete && chmod 755 '$REMOTE_DIR/devtasks' && chmod 644 '$REMOTE_DIR/devtasks'/*"
 ssh "$SERVER" "cd '$REMOTE_DIR' && docker compose up -d devtasks && docker compose restart devtasks && sleep 2 && docker logs --tail 5 lapin-devtasks && curl -fsS http://127.0.0.1:3003/api/health"
 echo
 echo "✓ The devtasks service is deployed."
