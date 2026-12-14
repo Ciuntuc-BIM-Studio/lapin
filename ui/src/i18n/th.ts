@@ -18163,6 +18163,22 @@ export const TH: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "ระยะทาบของชุดเอง: ความยาว หรือจำนวนเท่าของเส้นผ่านศูนย์กลาง ว่าง: ตามการตั้งค่า",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "จุดต่อของเหล็กทุกเส้นที่สองเลื่อนไป 1.3 เท่าของระยะทาบ เพื่อไม่ให้ระยะทาบที่อยู่ติดกันอยู่เคียงกัน",
   "Staggered splices": "จุดต่อสลับ",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "เส้นท่อ",
+  "Cable run": "เส้นสายไฟ",
+  "Duct run": "เส้นท่อลม",
+  "would do": "ก็เพียงพอ",
+  "needed": "ต้องใช้",
+  "over the table": "เกินตาราง",
+  "over the list": "เกินรายการ",
+  "not set": "ยังไม่ได้ตั้ง",
+  "circuit": "วงจร",
+  "circuits": "วงจร",
+  "vent": "ท่อระบายอากาศ",
+  "fuse": "ฟิวส์",
+  "cable over": "สายไฟเกิน",
+  "protection": "การป้องกัน",
+  "· over": "· เกิน",
 };
 
 /** Phrases with a number or a name in them. */

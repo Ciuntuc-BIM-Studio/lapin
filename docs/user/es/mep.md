@@ -42,7 +42,7 @@ Seleccione un tramo: sus pinzamientos están sobre la línea tal como está dibu
 
 Cada nodo tiene una **función**: una caldera, un radiador, un colector, un contador de agua, un lavabo, un fregadero, un inodoro, una ducha, una bañera, una bajante, un registro, un cuadro eléctrico, un enchufe, una luminaria, un interruptor, un ventilador, un difusor, una rejilla de extracción, una válvula, una subida/bajada, un tapón. La función le da su clase IFC, sus puertos, su tamaño y su símbolo en la planta. Una válvula, un contador o un interruptor colocados sobre un tramo lo dividen y quedan en medio. Una **rise/drop** (subida/bajada) lleva un tramo a otra cota o a la planta superior.
 
-![Las propiedades de un radiador: su sistema, su función y sus puertos, su tamaño y su potencia](shots/mep-radiator-properties.webp)
+![Las propiedades de un radiador: su sistema, su función y su potencia, sus puertos y sus conexiones](shots/mep-radiator-properties.webp)
 
 En el panel de propiedades, un nodo muestra su sistema, su función y sus puertos (libres o conectados); un tramo muestra sus dos extremos. Ambos toman los valores por defecto del sistema, salvo que usted les asigne un valor propio: tamaño, cota, el plano por el que discurren (suelo, techo, muro), doble o simple, material, pendiente.
 
@@ -80,7 +80,7 @@ En **Tramos → Calle**, **Red de gas a lo largo de…** (<kbd>GM</kbd>) tiende 
 
 ![La red y la acometida bajo tierra, la instalación en la fachada](shots/mep-gas-3d.webp)
 
-![Las propiedades de una acometida: de la toma en carga al armario, su recubrimiento y su diámetro](shots/mep-gas-service-properties.webp)
+![Las propiedades de una acometida: su sistema, de la toma en carga al armario](shots/mep-gas-service-properties.webp)
 
 ![Los valores por defecto de un sistema de gas: su gas y su clase de presión](shots/mep-gas-systems.webp)
 

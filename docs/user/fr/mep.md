@@ -42,7 +42,7 @@ Sélectionnez un tronçon : ses poignées sont posées sur la ligne telle qu�
 
 Chaque nœud a un **rôle** : une chaudière, un radiateur, un collecteur, un compteur d’eau, un lavabo, un évier, un WC, une douche, une baignoire, une colonne de chute, un tampon de dégorgement, un tableau électrique, une prise, un luminaire, un interrupteur, un ventilateur, un diffuseur, une grille d’extraction, une vanne, une montée / descente, un bouchon. Le rôle lui donne sa classe IFC, ses ports, sa taille et son symbole sur le plan. Une vanne, un compteur ou un interrupteur déposé sur un tronçon le scinde et se place au milieu. Une **montée / descente** mène un tronçon à une autre altitude ou au niveau supérieur.
 
-![Les propriétés d’un radiateur : son système, son rôle et ses ports, sa taille et sa puissance](shots/mep-radiator-properties.webp)
+![Les propriétés d’un radiateur : son système, son rôle et sa puissance, ses ports et leurs raccordements](shots/mep-radiator-properties.webp)
 
 Dans le panneau des propriétés, un nœud montre son système, son rôle et ses ports (libres ou connectés) ; un tronçon montre ses deux extrémités. Les deux prennent les valeurs par défaut du système, sauf si vous leur donnez une valeur : la taille, l’altitude, le plan dans lequel ils passent (sol, plafond, mur), en paire ou simple, le matériau, la pente.
 
@@ -80,7 +80,7 @@ Sous **Tronçons → Rue**, **Conduite de gaz le long de…** (<kbd>GM</kbd>) po
 
 ![La conduite et le branchement sous terre, l’installation sur la façade](shots/mep-gas-3d.webp)
 
-![Les propriétés d’un branchement : de la prise de branchement au coffret, sa couverture et son diamètre](shots/mep-gas-service-properties.webp)
+![Les propriétés d’un branchement : son système, de la prise de branchement au coffret](shots/mep-gas-service-properties.webp)
 
 ![Les valeurs par défaut d’un système de gaz : son gaz et sa classe de pression](shots/mep-gas-systems.webp)
 

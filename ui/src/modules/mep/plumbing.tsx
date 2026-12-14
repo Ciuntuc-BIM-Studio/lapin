@@ -16,6 +16,7 @@ import { schedule } from './tools';
 import { setMep, useMep } from './prefs';
 import { systemsOf } from './network';
 import { fmt } from './electrical';
+import { t, useLang } from '../../i18n';
 
 interface WaterRunInfo { units: number; fixtures: number; flow: number; size: number; velocity: number; gradient: number; length: number; friction: number; fittings: number; suggested: number | null; ok: boolean }
 interface DrainRunInfo {
@@ -41,7 +42,7 @@ export const drainText = (r: DrainRunInfo): string =>
 
 /** What would do, in one line: "16 mm would do" (or "needed" when the run is over), "over the list" when none of its sizes does. */
 export const sizeText = (suggested: number | null, ok: boolean, flow: number): string =>
-  suggested != null ? `${mm(suggested)} mm ${ok ? 'would do' : 'needed'}` : flow > 0 ? 'over the list' : '';
+  suggested != null ? `${mm(suggested)} mm ${t(ok ? 'would do' : 'needed')}` : flow > 0 ? t('over the list') : '';
 
 function usePlumbingOf(id: string): PlumbingOf | null {
   const version = useSession((s) => s.version);
@@ -56,6 +57,8 @@ function usePlumbingOf(id: string): PlumbingOf | null {
 
 /** The calculation's rows in Properties (a water or drain run, a fixture, a stack). */
 export function PlumbingRows({ node }: { node: NodeDto }) {
+  // The lines built with numbers in them say their words in the interface's language (t), drawn again when it changes.
+  useLang((s) => s.lang);
   const info = usePlumbingOf(node.id);
   if (!info) return null;
   const ro = !node.editable;
@@ -95,8 +98,8 @@ export function PlumbingRows({ node }: { node: NodeDto }) {
         <>
           <dt title="The waste flow it takes against what a stack of its size carries (the system's table); the vent's size">Stack</dt>
           <dd data-mep-plumbing="stack" className={info.stack.ok ? 'small' : 'small warn'} data-no-i18n>
-            {fmt(info.stack.units, 1)} DU · {fmt(info.stack.flow)} L/s {info.stack.ok ? '≤' : '>'} {fmt(info.stack.capacity)} L/s · {mm(info.stack.size)} mm · vent {mm(info.stack.vent)} mm
-            {info.stack.suggested != null && !info.stack.ok ? ` · ${mm(info.stack.suggested)} mm needed` : ''}
+            {fmt(info.stack.units, 1)} DU · {fmt(info.stack.flow)} L/s {info.stack.ok ? '≤' : '>'} {fmt(info.stack.capacity)} L/s · {mm(info.stack.size)} mm · {t('vent')} {mm(info.stack.vent)} mm
+            {info.stack.suggested != null && !info.stack.ok ? ` · ${mm(info.stack.suggested)} mm ${t('needed')}` : ''}
           </dd>
         </>
       )}

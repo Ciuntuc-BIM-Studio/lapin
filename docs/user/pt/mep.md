@@ -42,7 +42,7 @@ Selecione um trecho: as alças dele ficam sobre a linha como ela está desenhada
 
 Cada nó tem uma **função**: caldeira, radiador, coletor, hidrômetro, lavatório, pia, bacia sanitária, chuveiro, banheira, tubo de queda, peça de inspeção, quadro de distribuição, tomada, luminária, interruptor, ventilador, difusor, grelha de exaustão, válvula, subida/descida, tampão. A função dá ao nó a classe IFC, as portas, a dimensão e o símbolo na planta. Uma válvula, um medidor ou um interruptor solto sobre um trecho o divide e fica no meio. Uma **subida/descida** leva um trecho para outra cota ou para o pavimento de cima.
 
-![As propriedades de um radiador: o sistema, a função e as portas, a dimensão e a potência](shots/mep-radiator-properties.webp)
+![As propriedades de um radiador: o sistema, a função e a potência, as portas e suas conexões](shots/mep-radiator-properties.webp)
 
 No painel Propriedades, um nó mostra o sistema, a função e as portas (abertas ou conectadas); um trecho mostra as duas pontas. Os dois usam os padrões do sistema, a menos que você defina um valor neles: dimensão, cota, o plano em que correm (piso, teto, parede), em par ou simples, material, declividade.
 
@@ -80,7 +80,7 @@ Em **Trechos → Rua**, **Rede de gás ao longo de…** (<kbd>GM</kbd>) assenta 
 
 ![A rede e o ramal debaixo da terra, a instalação na fachada](shots/mep-gas-3d.webp)
 
-![As propriedades de um ramal: do tê de derivação à caixa, seu recobrimento e diâmetro](shots/mep-gas-service-properties.webp)
+![As propriedades de um ramal: o sistema, do tê de derivação à caixa](shots/mep-gas-service-properties.webp)
 
 ![Os padrões de um sistema de gás: seu gás e sua classe de pressão](shots/mep-gas-systems.webp)
 

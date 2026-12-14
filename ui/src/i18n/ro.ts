@@ -11940,6 +11940,22 @@ export const RO: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Suprapunerea proprie a setului: o lungime sau un număr de diametre. Gol: cea din setări",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Înnădirile fiecărei a doua bare mutate cu 1,3 suprapuneri, ca suprapunerile vecine să nu stea una lângă alta",
   "Staggered splices": "Înnădiri decalate",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Traseu de conductă",
+  "Cable run": "Traseu de cablu",
+  "Duct run": "Traseu de tubulatură",
+  "would do": "ar ajunge",
+  "needed": "necesar",
+  "over the table": "peste tabel",
+  "over the list": "peste listă",
+  "not set": "nestabilit",
+  "circuit": "circuit",
+  "circuits": "circuite",
+  "vent": "aerisire",
+  "fuse": "siguranță fuzibilă",
+  "cable over": "cablu depășit",
+  "protection": "protecție",
+  "· over": "· depășit",
 };
 
 /** Phrases with a number or a name in them. */

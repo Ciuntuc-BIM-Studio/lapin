@@ -18141,6 +18141,22 @@ export const RU: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Собственный нахлёст набора: длина или число диаметров. Пусто: из настроек",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Стыки каждого второго стержня сдвинуты на 1,3 нахлёста, чтобы соседние нахлёсты не стояли рядом",
   "Staggered splices": "Стыки вразбежку",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Участок трубы",
+  "Cable run": "Участок кабеля",
+  "Duct run": "Участок воздуховода",
+  "would do": "хватило бы",
+  "needed": "нужно",
+  "over the table": "вне таблицы",
+  "over the list": "вне списка",
+  "not set": "не задан",
+  "circuit": "цепь",
+  "circuits": "цепи",
+  "vent": "вентиляция",
+  "fuse": "плавкий предохранитель",
+  "cable over": "превышение по кабелю",
+  "protection": "защита",
+  "· over": "· превышено",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

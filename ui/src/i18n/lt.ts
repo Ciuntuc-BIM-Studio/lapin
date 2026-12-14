@@ -18131,6 +18131,22 @@ export const LT: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Paties rinkinio užlaida: ilgis arba skersmenų skaičius. Tuščia: nustatymų",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Kas antro strypo sandūros pastumtos 1,3 užlaidos, kad gretimos užlaidos nebūtų greta",
   "Staggered splices": "Išdėstytos sandūros",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Vamzdžio trasa",
+  "Cable run": "Kabelio trasa",
+  "Duct run": "Ortakio trasa",
+  "would do": "pakaktų",
+  "needed": "reikia",
+  "over the table": "viršija lentelę",
+  "over the list": "viršija sąrašą",
+  "not set": "nenustatyta",
+  "circuit": "grandinė",
+  "circuits": "grandinės",
+  "vent": "vėdinimas",
+  "fuse": "saugiklis",
+  "cable over": "kabelis viršytas",
+  "protection": "apsauga",
+  "· over": "· viršyta",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

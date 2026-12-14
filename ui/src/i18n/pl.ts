@@ -11986,6 +11986,22 @@ export const PL: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Własny zakład zestawu: długość lub liczba średnic. Puste: z ustawień",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Styki co drugiego pręta przesunięte o 1,3 zakładu, aby sąsiednie zakłady nie leżały obok siebie",
   "Staggered splices": "Styki przesunięte",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Odcinek rury",
+  "Cable run": "Odcinek kabla",
+  "Duct run": "Odcinek kanału",
+  "would do": "wystarczy",
+  "needed": "potrzebne",
+  "over the table": "poza tabelą",
+  "over the list": "poza listą",
+  "not set": "nie ustawiono",
+  "circuit": "obwód",
+  "circuits": "obwody",
+  "vent": "wentylacja",
+  "fuse": "bezpiecznik topikowy",
+  "cable over": "kabel przekroczony",
+  "protection": "zabezpieczenie",
+  "· over": "· przekroczono",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

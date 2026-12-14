@@ -18106,6 +18106,22 @@ export const EL: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Η δική του υπερκάλυψη του συνόλου: ένα μήκος ή πολλαπλάσιο διαμέτρων. Κενό: των ρυθμίσεων",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Οι ματίσεις κάθε δεύτερης ράβδου μετατοπίζονται κατά 1,3 υπερκαλύψεις, ώστε οι γειτονικές να μη βρίσκονται δίπλα-δίπλα",
   "Staggered splices": "Κλιμακωτές ματίσεις",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Διαδρομή σωλήνα",
+  "Cable run": "Διαδρομή καλωδίου",
+  "Duct run": "Διαδρομή αεραγωγού",
+  "would do": "θα αρκούσε",
+  "needed": "απαιτείται",
+  "over the table": "πέρα από τον πίνακα",
+  "over the list": "πέρα από τη λίστα",
+  "not set": "δεν ορίστηκε",
+  "circuit": "κύκλωμα",
+  "circuits": "κυκλώματα",
+  "vent": "αερισμός",
+  "fuse": "ασφάλεια τήξης",
+  "cable over": "υπέρβαση καλωδίου",
+  "protection": "προστασία",
+  "· over": "· υπέρβαση",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -11986,6 +11986,22 @@ export const ES: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "El solape propio del conjunto: una longitud o un número de diámetros. Vacío: el de los ajustes",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Los empalmes de cada dos barras se desplazan 1,3 solapes, para que los solapes vecinos no queden lado a lado",
   "Staggered splices": "Empalmes escalonados",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Tramo de tubería",
+  "Cable run": "Tramo de cable",
+  "Duct run": "Tramo de conducto",
+  "would do": "bastaría",
+  "needed": "necesario",
+  "over the table": "fuera de la tabla",
+  "over the list": "fuera de la lista",
+  "not set": "sin definir",
+  "circuit": "circuito",
+  "circuits": "circuitos",
+  "vent": "ventilación",
+  "fuse": "fusible",
+  "cable over": "cable excedido",
+  "protection": "protección",
+  "· over": "· excedido",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

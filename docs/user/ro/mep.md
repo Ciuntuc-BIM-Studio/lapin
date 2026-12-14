@@ -79,7 +79,7 @@ Selectează un traseu: punctele lui stau pe linie așa cum e desenată, chiar ș
 
 Fiecare nod are un **rol**: centrală, radiator, distribuitor, apometru, lavoar, chiuvetă, WC, duș, cadă, coloană, piesă de curățire, tablou electric, priză, corp de iluminat, întrerupător, ventilator, difuzor, grilă de evacuare, robinet, urcare/coborâre, capac. Rolul îi dă clasa IFC, porturile, dimensiunea și simbolul pe plan. Un robinet, un apometru sau un întrerupător lăsat pe un traseu îl taie în două și stă la mijloc. O **urcare/coborâre** duce un traseu la altă cotă sau la nivelul de deasupra.
 
-![Proprietățile unui radiator: sistemul, rolul și porturile, dimensiunea și puterea](shots/mep-radiator-properties.webp)
+![Proprietățile unui radiator: sistemul, rolul și puterea, porturile și legăturile lor](shots/mep-radiator-properties.webp)
 
 În panoul de proprietăți un nod arată sistemul, rolul și porturile lui (libere sau conectate, și câte trasee are un port care primește mai multe); un traseu arată cele două capete, cu portul pe care e fiecare. Amândouă iau valorile implicite ale sistemului dacă nu le dai o valoare proprie: dimensiune, cotă, planul în care merg (pardoseală, tavan, perete), pereche sau simplu, material, pantă.
 
@@ -258,7 +258,7 @@ Din **Trasee → Stradă**, **Conductă de gaz de-a lungul…** (<kbd>GM</kbd>) 
 
 ![Conducta și branșamentul sub pământ, instalația pe fațadă](shots/mep-gas-3d.webp)
 
-![Proprietățile unui branșament: de la teul de branșament la firidă, acoperirea și diametrul](shots/mep-gas-service-properties.webp)
+![Proprietățile unui branșament: sistemul, de la teul de branșament la firidă](shots/mep-gas-service-properties.webp)
 
 ![Valorile implicite ale unui sistem de gaz: gazul și treapta de presiune](shots/mep-gas-systems.webp)
 

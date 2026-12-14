@@ -42,7 +42,7 @@ Zaznacz przewód: jego uchwyty leżą na linii tak, jak jest narysowana, nawet p
 
 Każdy węzeł ma **rolę**: kocioł, grzejnik, rozdzielacz, wodomierz, umywalka, zlew, WC, prysznic, wanna, pion, rewizja, rozdzielnica, gniazdo, oprawa oświetleniowa, łącznik, wentylator, nawiewnik, kratka wywiewna, zawór, przejście w górę/w dół, zaślepka. Rola nadaje mu klasę IFC, porty, rozmiar i symbol na rzucie. Zawór, licznik lub łącznik upuszczony na przewód dzieli go i staje pośrodku. **Przejście w górę/w dół** prowadzi przewód na inną wysokość lub na kondygnację wyżej.
 
-![Właściwości grzejnika: jego system, rola i porty, rozmiar i moc](shots/mep-radiator-properties.webp)
+![Właściwości grzejnika: jego system, rola i moc, porty i ich połączenia](shots/mep-radiator-properties.webp)
 
 W panelu Właściwości węzeł pokazuje swój system, rolę i porty (otwarte lub połączone); przewód pokazuje swoje dwa końce. Oba przyjmują wartości domyślne systemu, chyba że nadasz im własną wartość: rozmiar, wysokość, płaszczyznę, w której biegną (podłoga, sufit, ściana), parę lub pojedynczo, materiał, spadek.
 
@@ -80,7 +80,7 @@ W **Odcinki → Ulica** narzędzie **Gazociąg wzdłuż…** (<kbd>GM</kbd>) uk�
 
 ![Gazociąg i przyłącze pod ziemią, instalacja na elewacji](shots/mep-gas-3d.webp)
 
-![Właściwości przyłącza: od trójnika siodłowego do szafki, przykrycie i średnica](shots/mep-gas-service-properties.webp)
+![Właściwości przyłącza: jego system, od trójnika siodłowego do szafki](shots/mep-gas-service-properties.webp)
 
 ![Wartości domyślne systemu gazowego: jego gaz i klasa ciśnienia](shots/mep-gas-systems.webp)
 

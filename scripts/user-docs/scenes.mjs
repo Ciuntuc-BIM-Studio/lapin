@@ -8287,7 +8287,7 @@ export const scenes = [
       await t.wait(1000);
       await t.fit();
       await t.shot('mep-gas-street', { of: '[data-testid=plan]', pad: 0 });
-      await t.shot('mep-gas-service-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await propsGroupShot(t, 'mep-gas-service-properties', 'mep');
       await t.ui({ selection: null, selected: [] });
       await open3d(t);
       await t.page.evaluate(async ([target, azimuth, pitch, distance]) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth, pitch, distance }, false), [{ x: 8, y: -2.5, z: -0.3 }, Math.PI * 0.35, -0.3, 11]);

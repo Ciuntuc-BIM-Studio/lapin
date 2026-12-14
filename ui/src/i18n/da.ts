@@ -11981,6 +11981,22 @@ export const DA: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Sættets eget overlap: en længde eller et antal diametre. Tom: indstillingernes",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Hver anden stangs stød flyttes 1,3 overlap, så nabooverlap ikke står side om side",
   "Staggered splices": "Forskudte stød",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Rørtræk",
+  "Cable run": "Kabeltræk",
+  "Duct run": "Kanaltræk",
+  "would do": "ville række",
+  "needed": "nødvendig",
+  "over the table": "over tabellen",
+  "over the list": "over listen",
+  "not set": "ikke angivet",
+  "circuit": "kreds",
+  "circuits": "kredse",
+  "vent": "udluftning",
+  "fuse": "smeltesikring",
+  "cable over": "kabel overskredet",
+  "protection": "beskyttelse",
+  "· over": "· overskredet",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

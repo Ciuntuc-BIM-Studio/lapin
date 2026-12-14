@@ -18163,6 +18163,22 @@ export const SV: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Satsens egen skarv: en längd eller ett antal diametrar. Tom: inställningarnas",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Varannan stångs skarvar flyttas 1,3 skarvlängder, så att närliggande skarvar inte står sida vid sida",
   "Staggered splices": "Förskjutna skarvar",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Rörsträcka",
+  "Cable run": "Kabelsträcka",
+  "Duct run": "Kanalsträcka",
+  "would do": "skulle räcka",
+  "needed": "behövs",
+  "over the table": "över tabellen",
+  "over the list": "över listan",
+  "not set": "inte angiven",
+  "circuit": "krets",
+  "circuits": "kretsar",
+  "vent": "luftning",
+  "fuse": "smältsäkring",
+  "cable over": "kabel överskriden",
+  "protection": "skydd",
+  "· over": "· överskriden",
 };
 
 /** Phrases with a number or a name in them. */

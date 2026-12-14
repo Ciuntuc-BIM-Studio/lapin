@@ -11948,6 +11948,22 @@ export const FR: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Le recouvrement propre du lot : une longueur, ou un nombre de diamètres. Vide : celui des réglages",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Les recouvrements d'une barre sur deux décalés de 1,3 recouvrement, pour que les recouvrements voisins ne soient pas côte à côte",
   "Staggered splices": "Recouvrements décalés",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Tronçon de tuyau",
+  "Cable run": "Tronçon de câble",
+  "Duct run": "Tronçon de gaine",
+  "would do": "suffirait",
+  "needed": "nécessaire",
+  "over the table": "au-delà de la table",
+  "over the list": "au-delà de la liste",
+  "not set": "non défini",
+  "circuit": "circuit",
+  "circuits": "circuits",
+  "vent": "ventilation",
+  "fuse": "fusible",
+  "cable over": "câble dépassé",
+  "protection": "protection",
+  "· over": "· dépassé",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

@@ -18141,6 +18141,22 @@ export const UK: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Власний напуск набору: довжина або кількість діаметрів. Порожньо: з налаштувань",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Стики кожного другого стрижня зсунуті на 1,3 напуску, щоб сусідні напуски не стояли поруч",
   "Staggered splices": "Стики врозбіг",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Ділянка труби",
+  "Cable run": "Ділянка кабелю",
+  "Duct run": "Ділянка повітропроводу",
+  "would do": "вистачило б",
+  "needed": "потрібно",
+  "over the table": "поза таблицею",
+  "over the list": "поза списком",
+  "not set": "не задано",
+  "circuit": "коло",
+  "circuits": "кола",
+  "vent": "вентиляція",
+  "fuse": "плавкий запобіжник",
+  "cable over": "перевищення по кабелю",
+  "protection": "захист",
+  "· over": "· перевищено",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

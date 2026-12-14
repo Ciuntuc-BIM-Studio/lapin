@@ -11947,6 +11947,22 @@ export const IT: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "La sovrapposizione propria del gruppo: una lunghezza o un numero di diametri. Vuoto: quella delle impostazioni",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Le giunzioni di una barra su due spostate di 1,3 sovrapposizioni, perché quelle vicine non stiano affiancate",
   "Staggered splices": "Giunzioni sfalsate",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Tratto di tubo",
+  "Cable run": "Tratto di cavo",
+  "Duct run": "Tratto di canale",
+  "would do": "basterebbe",
+  "needed": "necessario",
+  "over the table": "oltre la tabella",
+  "over the list": "oltre l'elenco",
+  "not set": "non impostato",
+  "circuit": "circuito",
+  "circuits": "circuiti",
+  "vent": "ventilazione",
+  "fuse": "fusibile",
+  "cable over": "cavo superato",
+  "protection": "protezione",
+  "· over": "· superato",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

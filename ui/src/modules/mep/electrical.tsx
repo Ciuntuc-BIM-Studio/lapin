@@ -16,6 +16,7 @@ import { backdropClose } from '../../shell/Dialog';
 import { schedule } from './tools';
 import { setMep, useMep } from './prefs';
 import { systemsOf } from './network';
+import { t, useLang } from '../../i18n';
 
 /** How a cable is laid (E3, decision 3370): its method, the circuits grouped with it, the ambient, and their factors. */
 export interface LaidInfo { method: string; methodFactor: number; grouped: number; groupingFactor: number; ambient: number; ambientFactor: number; factor: number }
@@ -52,7 +53,7 @@ export const checkText = (c: Pick<CircuitInfo, 'dropPercent' | 'limit' | 'ok'>):
  * only what would do.
  */
 export function cableText(c: Pick<CircuitInfo, 'current' | 'capacity' | 'suggested' | 'cableOk'>): string {
-  const would = c.suggested != null ? `${c.suggested} mm² ${c.cableOk ? 'would do' : 'needed'}` : c.current > 0 ? 'over the table' : '';
+  const would = c.suggested != null ? `${c.suggested} mm² ${t(c.cableOk ? 'would do' : 'needed')}` : c.current > 0 ? t('over the table') : '';
   const against = c.capacity != null ? `${fmt(c.current, 1)} A ${c.cableOk ? '≤' : '>'} ${fmt(c.capacity, 1)} A` : '';
   return [against, would].filter(Boolean).join(' · ');
 }
@@ -60,7 +61,7 @@ export function cableText(c: Pick<CircuitInfo, 'current' | 'capacity' | 'suggest
 /** A device as the rows name it, as the engine does: "C16", "B10 30 mA", "gG 20 A", "MCB" with no rating. */
 export function deviceText(d: Pick<DeviceInfo, 'kind' | 'rated' | 'curve' | 'residual'>): string {
   const amps = d.rated != null ? fmt(d.rated) : '';
-  const main = d.kind === 'fuse' ? `${d.curve ?? 'fuse'} ${amps ? `${amps} A` : ''}`.trim()
+  const main = d.kind === 'fuse' ? `${d.curve ?? t('fuse')} ${amps ? `${amps} A` : ''}`.trim()
     : d.curve && amps ? `${d.curve}${amps}` : amps ? `${amps} A` : d.kind.toUpperCase();
   return d.residual != null ? `${main} ${fmt(d.residual)} mA` : main;
 }
@@ -70,7 +71,7 @@ export function deviceText(d: Pick<DeviceInfo, 'kind' | 'rated' | 'curve' | 'res
  * capacity against the board's fault current when both are known; "In not set" without a rated current.
  */
 export function coordinationText(d: DeviceInfo): string {
-  if (d.rated == null) return `Ib ${fmt(d.ib, 1)} A · In not set`;
+  if (d.rated == null) return `Ib ${fmt(d.ib, 1)} A · In ${t('not set')}`;
   const parts = [`Ib ${fmt(d.ib, 1)} A ${d.ibOk ? '≤' : '>'} In ${fmt(d.rated, 1)} A${d.iz != null ? ` ${d.izOk ? '≤' : '>'} Iz ${fmt(d.iz, 1)} A` : ''}`];
   if (!d.i2Ok && d.i2 != null && d.iz != null) parts.push(`I2 ${fmt(d.i2, 1)} A > ${fmt(d.i2Limit)} Iz ${fmt(d.i2Limit * d.iz, 1)} A`);
   if (d.breakingOk != null && d.breaking != null && d.faultCurrent != null) parts.push(`${fmt(d.breaking)} kA ${d.breakingOk ? '≥' : '<'} ${fmt(d.faultCurrent)} kA`);
@@ -79,7 +80,7 @@ export function coordinationText(d: DeviceInfo): string {
 
 /** How a cable is laid in one line: "clipped · 1 circuit · 30 °C → × 1". */
 export const laidText = (l: LaidInfo): string =>
-  `${l.method} · ${l.grouped} ${l.grouped === 1 ? 'circuit' : 'circuits'} · ${fmt(l.ambient, 1)} °C → × ${fmt(l.factor, 3)}`;
+  `${t(l.method)} · ${l.grouped} ${t(l.grouped === 1 ? 'circuit' : 'circuits')} · ${fmt(l.ambient, 1)} °C → × ${fmt(l.factor, 3)}`;
 
 /** Lapin's installation methods by name, as the interface says them; a method of the user's own keeps its name. */
 export const METHOD_LABELS: Record<string, string> = {
@@ -168,6 +169,8 @@ function useElectricalOf(id: string): ElectricalOf | null {
 
 /** The calculation's rows in Properties (an electrical node or run). */
 export function ElectricalRows({ node }: { node: NodeDto }) {
+  // The lines built with numbers in them say their words in the interface's language (t), drawn again when it changes.
+  useLang((s) => s.lang);
   const info = useElectricalOf(node.id);
   if (!info) return null;
   const ro = !node.editable;
@@ -202,7 +205,7 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
         </dd>
         {b.circuits.map((c) => (
           <dd key={c.id} className={c.ok && c.cableOk ? 'small wide' : 'small wide warn'} data-no-i18n>
-            <button type="button" className="link" onClick={() => useUi.setState({ selected: [c.id], selection: c.id })}>{c.name}</button> · {c.device ? `${deviceText(c.device)} · ` : ''}{fmt(c.demand, 0)} W · {fmt(c.current, 1)} A · {checkText(c)}{c.cableOk ? '' : ' · cable over'}{c.protectionOk === false ? ' · protection' : ''}
+            <button type="button" className="link" onClick={() => useUi.setState({ selected: [c.id], selection: c.id })}>{c.name}</button> · {c.device ? `${deviceText(c.device)} · ` : ''}{fmt(c.demand, 0)} W · {fmt(c.current, 1)} A · {checkText(c)}{c.cableOk ? '' : ` · ${t('cable over')}`}{c.protectionOk === false ? ` · ${t('protection')}` : ''}
           </dd>
         ))}
       </>
@@ -300,7 +303,7 @@ function CircuitFields({ node, c, readOnly }: { node: NodeDto; c: CircuitInfo; r
           <NumberField value={own('breaking')} placeholder="—" suffix="kA" readOnly={readOnly} min={0.1} max={200} title="Breaking capacity, checked against the board's fault current" onCommit={(v) => set('breaking', v)} />
           <NumberField value={own('residual')} placeholder="—" suffix="mA" readOnly={readOnly} min={1} max={3000} title="Residual current (an RCBO's, or an RCD's on the circuit)" onCommit={(v) => set('residual', v)} />
         </span>
-        {c.suggestedRating != null && !c.device && <span className="muted small" data-no-i18n>In {c.suggestedRating} A would do</span>}
+        {c.suggestedRating != null && !c.device && <span className="muted small" data-no-i18n>In {c.suggestedRating} A {t('would do')}</span>}
       </dd>
     </>
   );

@@ -79,7 +79,7 @@ Select a run: its handles sit on the line as it is drawn, even after you move th
 
 Each node has a **role**: a boiler, a radiator, a manifold, a water meter, a basin, a sink, a WC, a shower, a bath, a stack, a cleanout, a consumer unit, an outlet, a light, a switch, a fan, a diffuser, an extract grille, a valve, a rise/drop, a cap. The role gives it its IFC class, its ports, its size and its symbol on the plan. A valve, a meter or a switch dropped on a run splits it and sits in the middle. A **rise/drop** takes a run to another elevation or to the storey above.
 
-![A radiator's properties: its system, its role and ports, its size and duty](shots/mep-radiator-properties.webp)
+![A radiator's properties: its system, its role and duty, its ports and their connections](shots/mep-radiator-properties.webp)
 
 In the properties panel a node shows its system, its role and its ports (open or connected, and how many runs where a port takes several); a run shows its two ends, with the port each is on. Both take the system's defaults unless you set a value on them: size, elevation, the plane they run in (floor, ceiling, wall), paired or single, material, slope.
 
@@ -258,7 +258,7 @@ Under **Runs → Street**, **Gas main along…** (<kbd>GM</kbd>) lays a gas main
 
 ![The main and the service connection under the ground, the installation on the facade](shots/mep-gas-3d.webp)
 
-![A service connection's properties: from the tapping tee to the meter box, its cover and size](shots/mep-gas-service-properties.webp)
+![A service connection's properties: its system, from the tapping tee to the meter box](shots/mep-gas-service-properties.webp)
 
 ![A gas system's defaults: its gas and its pressure class](shots/mep-gas-systems.webp)
 

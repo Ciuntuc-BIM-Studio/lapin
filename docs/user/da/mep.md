@@ -42,7 +42,7 @@ Markér en strækning: dens greb sidder på linjen, som den er tegnet, også eft
 
 Hver knude har en **Rolle**: en kedel, en radiator, en fordeler, en vandmåler, en håndvask, en køkkenvask, et toilet, et brusebad, et badekar, en faldstamme, en renseåbning, en eltavle, en stikkontakt, en lampe, en kontakt, en ventilator, en indblæsningsventil, en udsugningsrist, en ventil, en stigning/fald, en prop. Rollen giver den dens IFC-klasse, dens porte, dens størrelse og dens symbol på planen. En ventil, en måler eller en kontakt, der slippes på en strækning, deler den og sidder i midten. En **Stigning / fald** fører en strækning til en anden kote eller til etagen ovenover.
 
-![En radiators egenskaber: dens system, dens rolle og porte, dens størrelse og effekt](shots/mep-radiator-properties.webp)
+![En radiators egenskaber: dens system, dens rolle og effekt, dens porte og deres forbindelser](shots/mep-radiator-properties.webp)
 
 I egenskabspanelet viser en knude sit system, sin rolle og sine porte (åbne eller forbundne); en strækning viser sine to ender. Begge tager systemets standardværdier, medmindre du giver dem en værdi: størrelse, kote, det plan de føres i (gulv, loft, væg), parvis eller enkelt, materiale, fald.
 
@@ -80,7 +80,7 @@ Under **Strækninger → Gade** lægger **Gasledning langs…** (<kbd>GM</kbd>) 
 
 ![Ledningen og stikledningen under jorden, installationen på facaden](shots/mep-gas-3d.webp)
 
-![En stiklednings egenskaber: fra anboringsbøjlen til målerskabet, jorddække og diameter](shots/mep-gas-service-properties.webp)
+![En stiklednings egenskaber: dens system, fra anboringsbøjlen til målerskabet](shots/mep-gas-service-properties.webp)
 
 ![Et gassystems standarder: dets gas og dets trykklasse](shots/mep-gas-systems.webp)
 

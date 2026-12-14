@@ -12040,6 +12040,22 @@ export const LO: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "ການຊ້ອນຂອງຊຸດເອງ: ຄວາມຍາວ ຫຼື ຈຳນວນເທົ່າຂອງເສັ້ນຜ່າສູນກາງ. ວ່າງ: ຕາມການຕັ້ງຄ່າ",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "ຈຸດຕໍ່ຂອງເຫຼັກທຸກເສັ້ນທີສອງເລື່ອນໄປ 1,3 ເທົ່າຂອງການຊ້ອນ, ເພື່ອບໍ່ໃຫ້ການຊ້ອນທີ່ຢູ່ໃກ້ກັນຢູ່ຂ້າງກັນ",
   "Staggered splices": "ຈຸດຕໍ່ແບບສະຫຼັບ",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "ເສັ້ນທໍ່",
+  "Cable run": "ເສັ້ນສາຍໄຟ",
+  "Duct run": "ເສັ້ນທໍ່ລົມ",
+  "would do": "ພຽງພໍ",
+  "needed": "ຕ້ອງການ",
+  "over the table": "ເກີນຕາຕະລາງ",
+  "over the list": "ເກີນລາຍການ",
+  "not set": "ບໍ່ໄດ້ຕັ້ງ",
+  "circuit": "ວົງຈອນ",
+  "circuits": "ວົງຈອນ",
+  "vent": "ຊ່ອງລະບາຍອາກາດ",
+  "fuse": "ຟິວ",
+  "cable over": "ສາຍໄຟເກີນ",
+  "protection": "ການປ້ອງກັນ",
+  "· over": "· ເກີນ",
 };
 
 /** Phrases with a number or a name in them. */

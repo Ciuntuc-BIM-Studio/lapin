@@ -18496,6 +18496,22 @@ export const JA: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "セット独自の重ね継手: 長さまたは直径の倍数。空欄: 設定の値",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "1本おきの鉄筋の継手を重ね継手長さの1.3倍ずらし、隣り合う継手が並ばないようにします",
   "Staggered splices": "継手のずらし",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "配管ラン",
+  "Cable run": "ケーブルラン",
+  "Duct run": "ダクトラン",
+  "would do": "で足ります",
+  "needed": "必要",
+  "over the table": "表の範囲外",
+  "over the list": "リストの範囲外",
+  "not set": "未設定",
+  "circuit": "回路",
+  "circuits": "回路",
+  "vent": "通気管",
+  "fuse": "ヒューズ",
+  "cable over": "ケーブル超過",
+  "protection": "保護",
+  "· over": "· 超過",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -42,7 +42,7 @@ Seleziona un tratto: le sue maniglie stanno sulla linea così come è disegnata,
 
 Ogni nodo ha un **ruolo**: una caldaia, un radiatore, un collettore, un contatore dell’acqua, un lavabo, un lavello, un WC, una doccia, una vasca, una colonna di scarico, un tappo d’ispezione, un quadro elettrico, una presa, un punto luce, un interruttore, un ventilatore, un diffusore, una griglia di ripresa, una valvola, una salita / discesa, un tappo. Il ruolo gli dà la sua classe IFC, i suoi attacchi, la sua dimensione e il suo simbolo sulla pianta. Una valvola, un contatore o un interruttore posato su un tratto lo divide e si mette nel mezzo. Una **salita / discesa** porta un tratto a un’altra quota o al piano superiore.
 
-![Le proprietà di un radiatore: il suo sistema, il suo ruolo e i suoi attacchi, la sua dimensione e la sua potenza](shots/mep-radiator-properties.webp)
+![Le proprietà di un radiatore: il suo sistema, il suo ruolo e la sua potenza, i suoi attacchi e i loro collegamenti](shots/mep-radiator-properties.webp)
 
 Nel pannello Proprietà un nodo mostra il suo sistema, il suo ruolo e i suoi attacchi (liberi o collegati); un tratto mostra le sue due estremità. Entrambi prendono i valori predefiniti del sistema, a meno che tu non imposti un valore su di essi: dimensione, quota, il piano su cui corrono (pavimento, soffitto, parete), doppio o singolo, materiale, pendenza.
 
@@ -80,7 +80,7 @@ Sotto **Tratti → Strada**, **Condotta del gas lungo…** (<kbd>GM</kbd>) posa 
 
 ![La condotta e l’allacciamento sottoterra, l’impianto sulla facciata](shots/mep-gas-3d.webp)
 
-![Le proprietà di un allacciamento: dalla presa in carico all’armadietto, ricoprimento e diametro](shots/mep-gas-service-properties.webp)
+![Le proprietà di un allacciamento: il suo sistema, dalla presa in carico all’armadietto](shots/mep-gas-service-properties.webp)
 
 ![I valori di default di un sistema del gas: il suo gas e la sua classe di pressione](shots/mep-gas-systems.webp)
 

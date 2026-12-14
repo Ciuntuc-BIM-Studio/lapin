@@ -11979,6 +11979,22 @@ export const ZH: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "该组自己的搭接：一个长度或直径倍数。留空：采用设置中的",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "每隔一根钢筋的接头错开 1.3 倍搭接长度，使相邻搭接不在同一截面",
   "Staggered splices": "错开接头",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "管道段",
+  "Cable run": "电缆段",
+  "Duct run": "风管段",
+  "would do": "即可",
+  "needed": "需要",
+  "over the table": "超出表格",
+  "over the list": "超出列表",
+  "not set": "未设置",
+  "circuit": "回路",
+  "circuits": "回路",
+  "vent": "通气管",
+  "fuse": "熔断器",
+  "cable over": "电缆超限",
+  "protection": "保护",
+  "· over": "· 超出",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

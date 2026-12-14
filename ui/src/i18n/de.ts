@@ -11944,6 +11944,22 @@ export const DE: Record<string, string> = {
   "The set's own lap: a length, or so many diameters. Empty: the settings'": "Der eigene Stoß des Satzes: eine Länge oder ein Vielfaches des Durchmessers. Leer: der der Einstellungen",
   "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Die Stöße jedes zweiten Stabs um 1,3 Stoßlängen versetzt, damit benachbarte Stöße nicht nebeneinander liegen",
   "Staggered splices": "Versetzte Stöße",
+  // The MEP calculations' words inside their lines, and the run classes' names (forum topic 451, decision 3409).
+  "Pipe run": "Rohrstrang",
+  "Cable run": "Kabelstrang",
+  "Duct run": "Kanalstrang",
+  "would do": "würde reichen",
+  "needed": "nötig",
+  "over the table": "über der Tabelle",
+  "over the list": "über der Liste",
+  "not set": "nicht gesetzt",
+  "circuit": "Stromkreis",
+  "circuits": "Stromkreise",
+  "vent": "Entlüftung",
+  "fuse": "Sicherung",
+  "cable over": "Kabel überschritten",
+  "protection": "Schutz",
+  "· over": "· überschritten",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

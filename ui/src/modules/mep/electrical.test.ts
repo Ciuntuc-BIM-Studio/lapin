@@ -65,3 +65,30 @@ describe('protection and installation (E3, decisions 3369–3370)', () => {
     expect(parseRatings('6, x')).toBeNull();
   });
 });
+
+describe('the calculation lines in the interface\'s language (forum topic 451, decision 3409)', () => {
+  it('say their words in Romanian, their numbers kept, and in English again after', async () => {
+    const { loadLanguage, useLang } = await import('../../i18n');
+    const { sizeText } = await import('./plumbing');
+    await loadLanguage('ro');
+    useLang.setState({ lang: 'ro' });
+    try {
+      expect(cableText({ current: 0.2, capacity: 20, suggested: 1.5, cableOk: true })).toBe('0.2 A ≤ 20 A · 1.5 mm² ar ajunge');
+      expect(laidText({ method: 'Clipped direct', methodFactor: 1, grouped: 1, groupingFactor: 1, ambient: 30, ambientFactor: 1, factor: 1 })).toBe('Fixat direct · 1 circuit · 30 °C → × 1');
+      expect(coordinationText({ kind: 'mcb', rated: null, curve: null, residual: null, ib: 0.2 } as unknown as DeviceInfo)).toBe('Ib 0.2 A · In nestabilit');
+      expect(sizeText(0.016, true, 0.3)).toBe('16 mm ar ajunge');
+    } finally {
+      useLang.setState({ lang: 'en' });
+    }
+    expect(sizeText(0.016, false, 0.3)).toBe('16 mm needed');
+  });
+
+  it('name a run\'s class in Properties\' heading in every language (Pipe run, Cable run, Duct run)', async () => {
+    const { loadLanguage, translate, LANGUAGES } = await import('../../i18n');
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      await loadLanguage(id);
+      for (const k of ['Pipe run', 'Cable run', 'Duct run']) expect(translate(k, id, 'class'), `${k} (${id})`).not.toBeNull();
+    }
+    expect(translate('Pipe run', 'pl', 'class')).toBe('Odcinek rury');
+  }, 60_000);
+});
