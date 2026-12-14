@@ -78,7 +78,7 @@ public static class ProvidedSlabSteel
                 continue;
             }
             var region = Region(e);
-            if (region is { Count: >= 3 } && !Holds(region, strip))
+            if (region is { Count: >= 3 } && !Holds(region, strip, outline))
             {
                 missed.Add(Name(e));
                 continue;
@@ -146,15 +146,23 @@ public static class ProvidedSlabSteel
     /// Whether a region holds the whole strip: its four corners, its edges' middles and its centre inside. A region whose edge cuts
     /// between those points is not caught, which a region drawn round a column (the case this reads) never does.
     /// </summary>
-    static bool Holds(IReadOnlyList<Vec2> region, IReadOnlyList<Vec2> strip)
+    /// <summary>
+    /// Whether a set's region holds the column's strip: 6.4.4(1) counts the bars over the column plus 3d either side, and at an edge
+    /// or a corner column that strip runs past the slab's edge, where no bars are laid and none are asked for — the part the slab
+    /// holds is what the region must cover, so a set over the whole slab counts at the columns on its perimeter too.
+    /// </summary>
+    static bool Holds(IReadOnlyList<Vec2> region, IReadOnlyList<Vec2> strip, IReadOnlyList<Vec2> slab)
     {
+        var held = new List<Vec2>();
         for (var i = 0; i < strip.Count; i++)
         {
             var a = strip[i];
             var b = strip[(i + 1) % strip.Count];
-            if (!Polygon2.Contains(region, a) || !Polygon2.Contains(region, new Vec2((a.X + b.X) / 2, (a.Y + b.Y) / 2))) return false;
+            foreach (var p in new[] { a, new Vec2((a.X + b.X) / 2, (a.Y + b.Y) / 2) }) if (Polygon2.Contains(slab, p)) held.Add(p);
         }
-        return Polygon2.Contains(region, new Vec2(strip.Average(p => p.X), strip.Average(p => p.Y)));
+        var middle = new Vec2(strip.Average(p => p.X), strip.Average(p => p.Y));
+        if (Polygon2.Contains(slab, middle)) held.Add(middle);
+        return held.Count > 0 && held.All(p => Polygon2.Contains(region, p));
     }
 
     /// <summary>A set's own region in plan, as the rebar module writes it; null when it has none (the whole host).</summary>

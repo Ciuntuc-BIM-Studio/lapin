@@ -473,6 +473,8 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         {
             ["name"] = "CE30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
         })!["id"]!;
+        // The column's face stands flush with the slab's edge, which the fixture draws half a side outside the column's line, so
+        // the whole loaded area is in the slab; a column whose centre stands on the edge is the "across the edge" case below.
         f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 1.5, ["y"] = 0, ["typeId"] = type });
         f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 1.5, ["y"] = 0 });
         var (check, s) = PunchingOf(f, slab, "CE30x30");
@@ -490,9 +492,11 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(Val(check, "vEd,u0") < Val(check, "vRd,max"));
         Assert.Contains("Figure 6.21N's simplified value for an edge column", (string?)check["note"]);
         Assert.Contains("u1* = c2 + 2c1 + 2πd", (string?)check["note"]);
-        // The corner columns are the beams' case, not a position this check could not reach: named, with that reason.
-        Assert.Contains(s["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is not checked at 4 columns ("));
-        Assert.DoesNotContain(s["notes"]!.AsArray(), n => ((string?)n)!.Contains("edge or a corner column does not reach"));
+        // The fixture's own columns at the middle of each edge have their centres on the edge, so half of each stands outside the
+        // slab: they are named with that reason rather than checked on a loaded area the slab does not hold.
+        var across = (string)s["notes"]!.AsArray().Single(n => ((string?)n)!.StartsWith("Punching (6.4) is not checked at 4 columns the reduced control perimeter"))!;
+        Assert.Contains("stands across the slab's edge, so its loaded area is not wholly in the slab", across);
+        Assert.DoesNotContain("CE30x30", across);
     }
 
     [Fact]
@@ -534,8 +538,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var s = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!.AsObject();
         output.WriteLine(s["notes"]!.ToJsonString());
         var note = (string)s["notes"]!.AsArray().Single(n => ((string?)n)!.Contains("does not reach"))!;
-        Assert.StartsWith("Punching (6.4) is not checked at 1 column the reduced control perimeter of an edge or a corner column does not reach: CS30x30", note);
-        Assert.Contains("its sides do not run along the slab's edge, so the face perimeters of 6.4.2(1) (Figure 6.20) are not worked out", note);
+        Assert.Contains("CS30x30 (its sides do not run along the slab's edge, so the face perimeters of 6.4.2(1) (Figure 6.20) are not worked out)", note);
     }
 
     [Fact]

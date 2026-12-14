@@ -1290,8 +1290,8 @@ public sealed class DesignRun
                         ? "its two nearest slab edges are not at a right angle, so the corner perimeter of Figure 6.20 does not apply"
                     : cut.Any(e => !Along(e.Along, eDepth) && !Along(e.Along, eWidth))
                         ? "its sides do not run along the slab's edge, so the face perimeters of 6.4.2(1) (Figure 6.20) are not worked out"
-                    : cut.Any(e => e.Distance <= 1e-9)
-                        ? "its centre stands on or outside the slab's edge, so the loaded area is not in the slab"
+                    : cut.Any(e => e.Distance < HalfExtent(e.Out) - 1e-3)
+                        ? "the column stands across the slab's edge, so its loaded area is not wholly in the slab"
                         : null;
                 if (why != null)
                 {
@@ -1469,7 +1469,15 @@ public sealed class DesignRun
             // needed, vEd at u1 over vRd,c (6.4.4(1)). Where the links are designed they carry all that is over the concrete, so the
             // slab reads as what its concrete takes; a slab that crushes, is too thin, or whose layout does not fit still fails.
             var limit = Math.Max(worstVEd0Ratio, links is null ? Math.Max(res.VEd0 / res.VRdMax, res.VEd1 / res.VRdc) : res.VEd0 / res.VRdMax);
-            var fits = links is not { } l2 || (t >= 0.2 - 1e-9 && reach + l2.Last <= edge - 1e-9);
+            // The outermost ring has to stand in the slab. At an edge or a corner column the free edge is where the layout is cut,
+            // so the room is the nearest side the column does not open onto — a ring 0.94 m out needs that much slab inward, not
+            // that much past the facade.
+            var room = position == "interior"
+                ? edge
+                : NearEdges(outline, centre, double.MaxValue)
+                    .Where(e => !cut.Any(c => Vec2.Dot(c.Along, e.Along) > 0 && Vec2.Dot(c.Out, e.Out) > 0))
+                    .Select(e => e.Distance).DefaultIfEmpty(edge).Min();
+            var fits = links is not { } l2 || (t >= 0.2 - 1e-9 && reach + l2.Last <= room - 1e-9);
             checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{c.Ndp.Norm} 6.4", limit,
                 values, note, fits)
             { Combination = sets[worstSet].Key, CombinationName = sets[worstSet].Name });
@@ -1545,7 +1553,8 @@ public sealed class DesignRun
             var n = along.Perp;
             if (Vec2.Dot(n, p - centre) > 0) n = -n;
             var distance = Math.Abs(Vec2.Dot(p - a, n));
-            var at = found.FindIndex(e => Math.Abs(Vec2.Cross(e.Along, along)) < Math.Sin(SameSide) && Vec2.Dot(e.Along, along) > 0);
+            var at = found.FindIndex(e => Math.Abs(Vec2.Cross(e.Along, along)) < Math.Sin(SameSide)
+                && Vec2.Dot(e.Along, along) > 0 && Vec2.Dot(e.Out, n) > 0);
             if (at < 0) found.Add((distance, along, n));
             else if (distance < found[at].Distance) found[at] = (distance, along, n);
         }
