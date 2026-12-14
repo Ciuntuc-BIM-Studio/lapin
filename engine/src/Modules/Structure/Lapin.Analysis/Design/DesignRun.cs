@@ -1300,6 +1300,7 @@ public sealed class DesignRun
             var position = cut.Count == 0 ? "interior" : cut.Count == 1 ? "edge" : "corner";
             var (u1full, u0Here, u1Here) = (u0 + 4 * Math.PI * d, u0, u0 + 4 * Math.PI * d);
             var (c1Here, c2Here) = (0.0, 0.0);
+            var (c1Loaded, c2Loaded) = (0.0, 0.0);
             if (position != "interior")
             {
                 // The reduced perimeters are the rectangle's own (Figure 6.20), so a round column keeps out, as does one standing
@@ -1324,7 +1325,12 @@ public sealed class DesignRun
                 // the column's far face, Distance + HalfExtent — the full side, 2 HalfExtent, when it is flush.
                 (c1Here, c2Here) = (cut[0].Distance + HalfExtent(cut[0].Out),
                     position == "corner" ? cut[1].Distance + HalfExtent(cut[1].Out) : 2 * HalfExtent(cut[0].Along));
-                var (face, control) = position == "corner" ? ConcreteDesign.CornerPerimeters(c1Here, c2Here, d) : ConcreteDesign.EdgePerimeters(c1Here, c2Here, d);
+                // u0 is the loaded area's own perimeter: a column set back from the edge is wholly in the slab, so its loaded area
+                // is the whole section, not the setback-inclusive face c1Here/c2Here the control perimeter is measured from.
+                (c1Loaded, c2Loaded) = (2 * HalfExtent(cut[0].Out), position == "corner" ? 2 * HalfExtent(cut[1].Out) : 2 * HalfExtent(cut[0].Along));
+                var (face, control) = position == "corner"
+                    ? ConcreteDesign.CornerPerimeters(c1Here, c2Here, d, c1Loaded, c2Loaded)
+                    : ConcreteDesign.EdgePerimeters(c1Here, c2Here, d, c1Loaded, c2Loaded);
                 (u0Here, u1Here) = (face, control);
             }
             var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();
@@ -1413,8 +1419,8 @@ public sealed class DesignRun
             // they stand where its reduced perimeter reaches uout.
             var links = position switch
             {
-                "edge" => ConcreteDesign.PunchingReinforcementEdge(c1Here, c2Here, d, worstVEd, worstBeta, asx, asy, c, worstSigmaCp),
-                "corner" => ConcreteDesign.PunchingReinforcementCorner(c1Here, c2Here, d, worstVEd, worstBeta, asx, asy, c, worstSigmaCp),
+                "edge" => ConcreteDesign.PunchingReinforcementEdge(c1Here, c2Here, d, worstVEd, worstBeta, asx, asy, c, worstSigmaCp, c1Loaded, c2Loaded),
+                "corner" => ConcreteDesign.PunchingReinforcementCorner(c1Here, c2Here, d, worstVEd, worstBeta, asx, asy, c, worstSigmaCp, c1Loaded, c2Loaded),
                 _ => ConcreteDesign.PunchingReinforcement(u0Here, d, worstVEd, worstBeta, asx, asy, c, worstSigmaCp),
             };
             var source = (laid.X, laid.Y) switch
@@ -1461,7 +1467,7 @@ public sealed class DesignRun
                     ? $"β = {(position == "corner" ? 1.5 : 1.4):0.00}, Figure 6.21N's simplified value for {(position == "corner" ? "a corner" : "an edge")} column"
                       + (simplified
                           ? $", its 6.4.3 conditions met: {because}."
-                          : $" (6.4.3(3)'s conditions for the simplified values do not hold — {because} — and 6.4.3(4)-(5)'s general expressions for an edge or a corner column are not worked out).")
+                          : $" (6.4.3(3)'s conditions for the simplified values do not hold — {because} — and 6.4.3(4)-(5)'s general expressions for an edge or a corner column are not worked out, so the check is not verified here).")
                     : simplified
                     ? $"β = 1.15, the simplified interior column (Figure 6.21N), its 6.4.3 conditions met: {because}."
                     : round
@@ -1507,7 +1513,11 @@ public sealed class DesignRun
             // needed, vEd at u1 over vRd,c (6.4.4(1)). Where the links are designed they carry all that is over the concrete, so the
             // slab reads as what its concrete takes; a slab that crushes, is too thin, or whose layout does not fit still fails.
             var limit = Math.Max(worstVEd0Ratio, links is null ? Math.Max(res.VEd0 / res.VRdMax, res.VEd1 / res.VRdc) : res.VEd0 / res.VRdMax);
-            var fits = links is not { } l2 || (t >= 0.2 - 1e-9 && over == null);
+            // An edge or a corner column keeps Figure 6.21N's simplified β only where 6.4.3(3) holds; where it does not, the check
+            // is not verified: 6.4.3(4)-(5)'s general expressions for those positions are not worked out here, so nothing shows
+            // the fixed β is the right one.
+            var located = position == "interior" || simplified;
+            var fits = located && (links is not { } l2 || (t >= 0.2 - 1e-9 && over == null));
             checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{c.Ndp.Norm} 6.4", limit,
                 values, note, fits)
             { Combination = sets[worstSet].Key, CombinationName = sets[worstSet].Name });
@@ -1563,12 +1573,13 @@ public sealed class DesignRun
     /// <summary>
     /// The slab's sides within <paramref name="reach"/> (m) of a plan point, one entry a side: its distance from the point across
     /// it (m), its unit direction and its outward normal — the normal no edge direction can tell (two edges of one corner point
-    /// different ways), so it is the side the point is not on. Pieces of one side differ by a hair at a shared corner and are kept
-    /// once within 0.35 rad; two parallel sides on opposite sides of the point are two sides, not one.
+    /// different ways), so it is the side the point is not on. Pieces of one straight side differ by a hair at a shared corner and
+    /// are kept once; two parallel sides on opposite sides of the point are two sides, not one, and so is a chamfer.
     /// </summary>
     static List<(double Distance, Vec2 Along, Vec2 Out)> NearEdges(IReadOnlyList<Vec2> ring, Vec2 p, double reach)
     {
-        const double SameSide = 0.35;
+        // Pieces of one straight side are collinear to within a hair at a shared corner; a chamfer is another side and stays its own.
+        const double Collinear = 1e-3;
         var found = new List<(double Distance, Vec2 Along, Vec2 Out)>();
         for (var i = 0; i < ring.Count; i++)
         {
@@ -1584,7 +1595,7 @@ public sealed class DesignRun
             var n = along.Perp;
             if (Vec2.Dot(n, p - a) > 0) n = -n;
             var distance = (p - (a + ab * t)).Length;
-            var at = found.FindIndex(e => Math.Abs(Vec2.Cross(e.Along, along)) < Math.Sin(SameSide)
+            var at = found.FindIndex(e => Math.Abs(Vec2.Cross(e.Along, along)) < Math.Sin(Collinear)
                 && Vec2.Dot(e.Along, along) > 0 && Vec2.Dot(e.Out, n) > 0);
             if (at < 0) found.Add((distance, along, n));
             else if (distance < found[at].Distance) found[at] = (distance, along, n);

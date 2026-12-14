@@ -553,8 +553,12 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var note = (string?)check["note"];
         Assert.Contains("Punching shear reinforcement is required", note);
         Assert.True(Val(check, "outermost") > 0, $"outermost {Val(check, "outermost")} m");
+        // The ring stands past the free edge it opens onto and no warning says it does not fit: the sides asked are the ones it
+        // does not open onto. The check is not verified because 6.4.3(3)'s conditions for the simplified β fail here (the spans
+        // either side differ), and 6.4.3(4)-(5)'s general expressions for an edge column are not worked out.
         Assert.DoesNotContain("does not fit", note);
-        Assert.True((bool)check["done"]!, $"done false: {note}");
+        Assert.Contains("so the check is not verified here", note);
+        Assert.False((bool)check["done"]!);
     }
 
     [Fact]

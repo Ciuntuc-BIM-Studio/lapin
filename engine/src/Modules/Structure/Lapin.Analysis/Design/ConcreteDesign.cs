@@ -251,15 +251,18 @@ public static class ConcreteDesign
     /// face perimeter there, c2 + 2 × 1.5d at most, since beyond 1.5d from the face the stress has spread, so
     /// u0 = min(c2 + 2 c1, c2 + 3d) (6.4.5(3)); c1 is the column's side perpendicular to the free edge and c2 the side along it.
     /// </summary>
-    public static (double U0, double U1) EdgePerimeters(double c1, double c2, double d) =>
-        (Math.Min(c2 + 2 * c1, c2 + 3 * d), c2 + 2 * c1 + 2 * Math.PI * d);
+    /// <param name="loaded1">The column's own side across the edge when it stands back from it; c1 when flush. u0 takes the loaded
+    /// area's own sides, the control perimeter the setback ones.</param>
+    /// <param name="loaded2">The column's own side along the edge when it stands back from it; c2 when flush.</param>
+    public static (double U0, double U1) EdgePerimeters(double c1, double c2, double d, double? loaded1 = null, double? loaded2 = null) =>
+        (Math.Min((loaded2 ?? c2) + 2 * (loaded1 ?? c1), (loaded2 ?? c2) + 3 * d), c2 + 2 * c1 + 2 * Math.PI * d);
 
     /// <summary>
     /// The same for a corner column (6.4.2(1) and Figure 6.20): two sides of the loaded area's face, c1 and c2, and one quarter arc
     /// of radius 2d, u1* = c1 + c2 + πd; and u0 = min(c1 + c2, 3d) (6.4.5(3)), the two faces 1.5d each at most.
     /// </summary>
-    public static (double U0, double U1) CornerPerimeters(double c1, double c2, double d) =>
-        (Math.Min(c1 + c2, 3 * d), c1 + c2 + Math.PI * d);
+    public static (double U0, double U1) CornerPerimeters(double c1, double c2, double d, double? loaded1 = null, double? loaded2 = null) =>
+        (Math.Min((loaded1 ?? c1) + (loaded2 ?? c2), 3 * d), c1 + c2 + Math.PI * d);
 
     /// <summary>
     /// k of 6.4.3's general expression for β, by the column's sides c1/c2, c1 being the side parallel to the eccentricity
@@ -320,17 +323,17 @@ public static class ConcreteDesign
     /// <see cref="PunchingAt(double, double, double, double, double, double, double, ConcreteValues, double)"/>.
     /// </summary>
     public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) PunchingEdge(
-        double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+        double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
     {
-        var (u0, u1) = EdgePerimeters(c1, c2, d);
+        var (u0, u1) = EdgePerimeters(c1, c2, d, loaded1, loaded2);
         return PunchingAt(u0, u1, d, vEd, beta, asx, asy, c, sigmaCp);
     }
 
     /// <summary>The same at a corner column (6.4.2(1), Figure 6.20), its two free sides c1 and c2.</summary>
     public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) PunchingCorner(
-        double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+        double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
     {
-        var (u0, u1) = CornerPerimeters(c1, c2, d);
+        var (u0, u1) = CornerPerimeters(c1, c2, d, loaded1, loaded2);
         return PunchingAt(u0, u1, d, vEd, beta, asx, asy, c, sigmaCp);
     }
 
@@ -408,16 +411,16 @@ public static class ConcreteDesign
     /// The same at an edge column, c1 × c2 with c1 its side perpendicular to the slab's free edge (6.4.2(1), Figure 6.20): its
     /// reduced perimeter and the rest as <see cref="PunchingReinforcementAt"/>.
     /// </summary>
-    public static PunchingLinks? PunchingReinforcementEdge(double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+    public static PunchingLinks? PunchingReinforcementEdge(double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
     {
-        var (u0, u1) = EdgePerimeters(c1, c2, d);
+        var (u0, u1) = EdgePerimeters(c1, c2, d, loaded1, loaded2);
         return PunchingReinforcementAt(u0, u1, x => c2 + 2 * c1 + Math.PI * x, d, vEd, beta, asx, asy, c, sigmaCp);
     }
 
     /// <summary>The same at a corner column (6.4.2(1), Figure 6.20), its two free sides c1 and c2.</summary>
-    public static PunchingLinks? PunchingReinforcementCorner(double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+    public static PunchingLinks? PunchingReinforcementCorner(double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
     {
-        var (u0, u1) = CornerPerimeters(c1, c2, d);
+        var (u0, u1) = CornerPerimeters(c1, c2, d, loaded1, loaded2);
         return PunchingReinforcementAt(u0, u1, x => c1 + c2 + Math.PI * x / 2, d, vEd, beta, asx, asy, c, sigmaCp);
     }
 
