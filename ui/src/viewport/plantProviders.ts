@@ -191,7 +191,7 @@ export function onPlantProviders(listener: (e: PlantProviderEvent) => void): () 
 }
 
 /** A species' identity for the providers: its name, Latin name, Lapin kind and type. */
-export const speciesKey = (s: Readonly<PlantSpecies>): string => `${s.name}|${s.latin ?? ''}|${s.kind}|${s.type ?? ''}`;
+export const speciesKey = (s: Readonly<PlantSpecies>): string => `${s.name}|${s.latin ?? ''}|${s.kind}|${s.type ?? ''}${s.provider ? `|${s.provider}:${s.ref ?? ''}` : ''}`;
 
 /** A string's hash (FNV-1a), for a species' seeds. */
 function hashOf(text: string): number {

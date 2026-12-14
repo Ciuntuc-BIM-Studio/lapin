@@ -13,6 +13,8 @@ import { notify, useUi } from '../../app/store';
 import { isDitch } from './prefs';
 import { t, useLang } from '../../i18n';
 import { groupedSpecies, speciesName, type Species } from './species';
+import { useCatalogues } from '../../viewport/plantCatalogues';
+import { openPlantCatalogue } from './plantPicker';
 import { VEGETATION_MODES } from '../core/viewStyles';
 import { formatLength, lengthText, useStandards, volumeText } from '../../engine/unitsStore';
 import { LengthField, NumberField } from '../../shell/cells';
@@ -289,6 +291,9 @@ export function PlantingSection({ node }: { node: NodeDto }) {
   // An old project's species has no Latin or Romanian name of its own: the library's, by its name.
   const named = (s: Species): Species => ({ ...catalog.find((c) => c.name === s.name), ...s });
   const add = (name: string) => { const c = catalog.find((s) => s.name === name); if (c) setSpecies([...species, { ...c, share: 1 }]); };
+  // Extensions' catalogues (TreeGen): More species… searches them; a species from one shows its catalogue's name.
+  const catalogues = useCatalogues((s) => s.list);
+  const from = (s: Species) => (s.provider ? catalogues.find((c) => c.id === s.provider)?.name ?? s.provider : null);
   return (
     <div className="layers">
       <dl className="fields">
@@ -303,7 +308,7 @@ export function PlantingSection({ node }: { node: NodeDto }) {
         <tbody>
           {species.map((s, i) => (
             <tr key={i}>
-              <td><span className="swatch" style={{ background: s.color }} /> <span data-no-i18n>{speciesName(named(s), lang)}</span> {named(s).latin && <i className="muted small" data-no-i18n>{named(s).latin}</i>} <span className="muted small" data-no-i18n>{Math.round(s.height * 10) / 10} m · ⌀ {Math.round(s.crown * 10) / 10} m</span></td>
+              <td><span className="swatch" style={{ background: s.color }} /> <span data-no-i18n>{speciesName(named(s), lang)}</span> {named(s).latin && <i className="muted small" data-no-i18n>{named(s).latin}</i>} <span className="muted small" data-no-i18n>{Math.round(s.height * 10) / 10} m · ⌀ {Math.round(s.crown * 10) / 10} m</span>{from(s) && <span className="muted small" data-no-i18n> · {from(s)}</span>}</td>
               {zone && <td><NumberField value={s.share} min={0} style={{ width: 56 }} onCommit={(v) => { if (v != null) setSpecies(species.map((x, k) => (k === i ? { ...x, share: v } : x))); }} /></td>}
               <td><button type="button" className="icon" title="Remove" disabled={species.length <= 1} onClick={() => setSpecies(species.filter((_, k) => k !== i))}>×</button></td>
             </tr>
@@ -318,6 +323,7 @@ export function PlantingSection({ node }: { node: NodeDto }) {
           </optgroup>
         ))}
       </select>
+      {catalogues.length > 0 && <button type="button" className="link small" data-action="plant-catalogue" title="Species from the catalogues extensions add, searched by name, region and kind, copied into this project" onClick={() => openPlantCatalogue(node.id)}>More species…</button>}
     </div>
   );
 }

@@ -12,6 +12,19 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // More species from extensions' catalogues and the notice of their plants without the extension (docs/plan-plant-providers.md S5, decision 3471).
+  "More species…": "その他の種…",
+  "More species": "その他の種",
+  "Species from the catalogues extensions add, searched by name, region and kind, copied into this project": "拡張機能が追加するカタログの種。名前、地域、種類で検索し、このプロジェクトにコピーします",
+  "No extension adds species to the planting library.": "植栽ライブラリに種を追加する拡張機能はありません。",
+  "Name or Latin name": "名前または学名",
+  "Any region": "すべての地域",
+  "Any kind": "すべての種類",
+  "No species found.": "種が見つかりません。",
+  "A species added is copied into this project: plans, sections and quantities keep it without the extension, and the 3D view draws it with Lapin's own plants when the extension is not there.": "追加した種はこのプロジェクトにコピーされます。拡張機能がなくても平面図、断面図、数量に残り、拡張機能がないときは 3D ビューで Lapin 自身の植物として描かれます。",
+  "{name} added to the planting.": "{name} を植栽に追加しました。",
+  "This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.": "このプロジェクトには、インストールされていない {name} の植物があります。Lapin は自身の植物で描きます。平面図、断面図、数量は変わりません。",
+  "Get it from the store": "ストアで入手",
   // Title block text items wrapped in their box (forum topic 499, decision 3450).
   "Wrap at width": "折り返し幅",
   "Most lines": "最大行数",

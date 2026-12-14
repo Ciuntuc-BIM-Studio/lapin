@@ -4,7 +4,8 @@
  * name when the interface is Romanian), its Latin name beside it.
  */
 
-export interface Species { name: string; type: string; height: number; crown: number; color: string; share: number; latin?: string; ro?: string; family?: string }
+/** `provider` and `ref`: the extension catalogue it was chosen from and its name there (docs/plan-plant-providers.md S5). */
+export interface Species { name: string; type: string; height: number; crown: number; color: string; share: number; latin?: string; ro?: string; family?: string; provider?: string; ref?: string }
 
 /** The picker's groups, in their order. */
 const SPECIES_GROUPS = ['Fruit trees', 'Conifers', 'Deciduous trees', 'Shrubs', 'Ground cover'] as const;

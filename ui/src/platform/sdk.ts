@@ -32,7 +32,8 @@
  * for the path tracer; and `plantProfile` / `setPlantProfile` (Mobile, the default, or Game). Taking it out draws Lapin's own again.
  * Before its release it gained (S2) a provider's `generate` / `build` (its prototype as plain data grown in its own Web Worker,
  * viewport/plantData.ts, cached in IndexedDB) with `plantWorker` (the worker's requests and answers), `clearPlantCache` and
- * `plantProviderStats`.
+ * `plantProviderStats`; and (S5) `addPlantCatalogue` (viewport/plantCatalogues.ts): an extension's species in the planting library's
+ * picker, a species chosen copied into the project with the catalogue's tag.
  */
 
 import { builtInModules } from './builtInModules';
@@ -55,6 +56,7 @@ import { addPlantSource } from '../viewport/plantSources';
 import { addPlantProvider, plantProfile, plantProviderStats, setPlantProfile } from '../viewport/plantProviders';
 import { plantWorker } from '../viewport/plantWorker';
 import { clearPlantCache } from '../viewport/plantCache';
+import { addPlantCatalogue } from '../viewport/plantCatalogues';
 import { TypePreview } from '../modules/core/TypePreview';
 
 /** What an open module offers extensions: its `exports` and their `api` number (null: the module is not in this edition). */
@@ -161,7 +163,7 @@ export const sdk = {
   openProject,
   // 1.5
   addPlantProvider, plantProfile, setPlantProfile,
-  plantWorker, clearPlantCache, plantProviderStats,
+  plantWorker, clearPlantCache, plantProviderStats, addPlantCatalogue,
 };
 
 export type LapinSdk = typeof sdk;

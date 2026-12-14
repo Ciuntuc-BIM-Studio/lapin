@@ -29,6 +29,7 @@ import { installTruncationTitles } from './shell/truncTitles';
 import { resolveTheme, setPrefs, usePrefs } from './app/prefs';
 import { SafeModeBand } from './shell/SafeModeBand';
 import { AbsentExtensionsNotice } from './shell/AbsentExtensionsNotice';
+import { MissingPlantsNotice } from './shell/MissingPlantsNotice';
 import { CursorCoords } from './shell/CursorCoords';
 import { NavStyleMenu } from './shell/NavStyleMenu';
 import { CdeServerStatus } from './shell/CdeStart';
@@ -376,6 +377,7 @@ function PaneBody({ i }: { i: number }) {
           {active && error && <div className="error" role="alert" onClick={() => useSession.setState({ error: null })}>{error}</div>}
           {active && <Notice />}
           {active && <AbsentExtensionsNotice />}
+          {active && <MissingPlantsNotice />}
         </div>
       </div>
     </PaneContext.Provider>

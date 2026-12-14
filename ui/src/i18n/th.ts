@@ -1,6 +1,19 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // More species from extensions' catalogues and the notice of their plants without the extension (docs/plan-plant-providers.md S5, decision 3471).
+  "More species…": "ชนิดเพิ่มเติม…",
+  "More species": "ชนิดเพิ่มเติม",
+  "Species from the catalogues extensions add, searched by name, region and kind, copied into this project": "ชนิดจากแคตตาล็อกที่ส่วนขยายเพิ่ม ค้นหาตามชื่อ ภูมิภาค และประเภท แล้วคัดลอกลงในโครงการนี้",
+  "No extension adds species to the planting library.": "ไม่มีส่วนขยายใดเพิ่มชนิดลงในคลังการปลูก.",
+  "Name or Latin name": "ชื่อหรือชื่อละติน",
+  "Any region": "ทุกภูมิภาค",
+  "Any kind": "ทุกประเภท",
+  "No species found.": "ไม่พบชนิด.",
+  "A species added is copied into this project: plans, sections and quantities keep it without the extension, and the 3D view draws it with Lapin's own plants when the extension is not there.": "ชนิดที่เพิ่มจะถูกคัดลอกลงในโครงการนี้: แปลน รูปตัด และปริมาณยังเก็บไว้ได้โดยไม่ต้องมีส่วนขยาย และมุมมอง 3D จะวาดด้วยพืชของ Lapin เองเมื่อไม่มีส่วนขยาย.",
+  "{name} added to the planting.": "เพิ่ม {name} ลงในการปลูกแล้ว.",
+  "This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.": "โครงการนี้มีพืชจาก {name} ซึ่งไม่ได้ติดตั้ง: Lapin วาดด้วยพืชของตนเอง แปลน รูปตัด และปริมาณไม่เปลี่ยนแปลง.",
+  "Get it from the store": "รับจากร้านค้า",
   // Title block text items wrapped in their box (forum topic 499, decision 3450).
   "Wrap at width": "ตัดบรรทัดที่ความกว้าง",
   "Most lines": "จำนวนบรรทัดสูงสุด",

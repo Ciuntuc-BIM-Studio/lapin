@@ -1,6 +1,19 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // More species from extensions' catalogues and the notice of their plants without the extension (docs/plan-plant-providers.md S5, decision 3471).
+  "More species…": "Περισσότερα είδη…",
+  "More species": "Περισσότερα είδη",
+  "Species from the catalogues extensions add, searched by name, region and kind, copied into this project": "Είδη από τους καταλόγους που προσθέτουν οι επεκτάσεις, με αναζήτηση κατά όνομα, περιοχή και κατηγορία, αντιγραμμένα σε αυτό το έργο",
+  "No extension adds species to the planting library.": "Καμία επέκταση δεν προσθέτει είδη στη βιβλιοθήκη φύτευσης.",
+  "Name or Latin name": "Όνομα ή λατινικό όνομα",
+  "Any region": "Οποιαδήποτε περιοχή",
+  "Any kind": "Οποιαδήποτε κατηγορία",
+  "No species found.": "Δεν βρέθηκαν είδη.",
+  "A species added is copied into this project: plans, sections and quantities keep it without the extension, and the 3D view draws it with Lapin's own plants when the extension is not there.": "Ένα είδος που προστίθεται αντιγράφεται σε αυτό το έργο: οι κατόψεις, οι τομές και οι ποσότητες το κρατούν χωρίς την επέκταση, και η προβολή 3D το σχεδιάζει με τα φυτά του Lapin όταν η επέκταση λείπει.",
+  "{name} added to the planting.": "Το {name} προστέθηκε στη φύτευση.",
+  "This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.": "Αυτό το έργο έχει φυτά από το {name}, που δεν είναι εγκατεστημένο: το Lapin τα σχεδιάζει με τα δικά του. Οι κατόψεις, οι τομές και οι ποσότητες δεν αλλάζουν.",
+  "Get it from the store": "Αποκτήστε το από το κατάστημα",
   // Title block text items wrapped in their box (forum topic 499, decision 3450).
   "Wrap at width": "Αναδίπλωση στο πλάτος",
   "Most lines": "Το πολύ γραμμές",

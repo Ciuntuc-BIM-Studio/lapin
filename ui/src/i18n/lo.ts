@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // More species from extensions' catalogues and the notice of their plants without the extension (docs/plan-plant-providers.md S5, decision 3471).
+  "More species…": "ຊະນິດເພີ່ມເຕີມ…",
+  "More species": "ຊະນິດເພີ່ມເຕີມ",
+  "Species from the catalogues extensions add, searched by name, region and kind, copied into this project": "ຊະນິດຈາກແຄັດຕາລັອກທີ່ສ່ວນຂະຫຍາຍເພີ່ມ, ຊອກຫາຕາມຊື່, ພາກພື້ນ ແລະ ປະເພດ, ສຳເນົາເຂົ້າໃນໂຄງການນີ້",
+  "No extension adds species to the planting library.": "ບໍ່ມີສ່ວນຂະຫຍາຍໃດເພີ່ມຊະນິດໃສ່ຫ້ອງສະໝຸດການປູກ.",
+  "Name or Latin name": "ຊື່ ຫຼື ຊື່ລາຕິນ",
+  "Any region": "ທຸກພາກພື້ນ",
+  "Any kind": "ທຸກປະເພດ",
+  "No species found.": "ບໍ່ພົບຊະນິດ.",
+  "A species added is copied into this project: plans, sections and quantities keep it without the extension, and the 3D view draws it with Lapin's own plants when the extension is not there.": "ຊະນິດທີ່ເພີ່ມຈະຖືກສຳເນົາເຂົ້າໃນໂຄງການນີ້: ແຜນຜັງ, ພາກຕັດ ແລະ ປະລິມານຍັງເກັບມັນໄວ້ໂດຍບໍ່ຕ້ອງມີສ່ວນຂະຫຍາຍ, ແລະ ມຸມມອງ 3D ແຕ້ມມັນດ້ວຍພືດຂອງ Lapin ເມື່ອບໍ່ມີສ່ວນຂະຫຍາຍ.",
+  "{name} added to the planting.": "ເພີ່ມ {name} ໃສ່ການປູກແລ້ວ.",
+  "This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.": "ໂຄງການນີ້ມີພືດຈາກ {name} ເຊິ່ງບໍ່ໄດ້ຕິດຕັ້ງ: Lapin ແຕ້ມພວກມັນດ້ວຍຂອງຕົນເອງ. ແຜນຜັງ, ພາກຕັດ ແລະ ປະລິມານບໍ່ປ່ຽນແປງ.",
+  "Get it from the store": "ເອົາຈາກຮ້ານ",
   // Title block text items wrapped in their box (forum topic 499, decision 3450).
   "Wrap at width": "ຕັດແຖວທີ່ຄວາມກວ້າງ",
   "Most lines": "ຈຳນວນແຖວສູງສຸດ",

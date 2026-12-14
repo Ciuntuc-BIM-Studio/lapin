@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // More species from extensions' catalogues and the notice of their plants without the extension (docs/plan-plant-providers.md S5, decision 3471).
+  "More species…": "Altre specie…",
+  "More species": "Altre specie",
+  "Species from the catalogues extensions add, searched by name, region and kind, copied into this project": "Specie dai cataloghi aggiunti dalle estensioni, cercate per nome, regione e tipo, copiate in questo progetto",
+  "No extension adds species to the planting library.": "Nessuna estensione aggiunge specie alla libreria di piantumazione.",
+  "Name or Latin name": "Nome o nome latino",
+  "Any region": "Qualsiasi regione",
+  "Any kind": "Qualsiasi tipo",
+  "No species found.": "Nessuna specie trovata.",
+  "A species added is copied into this project: plans, sections and quantities keep it without the extension, and the 3D view draws it with Lapin's own plants when the extension is not there.": "Una specie aggiunta viene copiata in questo progetto: piante, sezioni e quantità la mantengono senza l'estensione, e la vista 3D la disegna con le piante di Lapin quando l'estensione non c'è.",
+  "{name} added to the planting.": "{name} aggiunta alla piantumazione.",
+  "This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.": "Questo progetto ha piante da {name}, che non è installata: Lapin le disegna con le proprie. Piante, sezioni e quantità sono invariate.",
+  "Get it from the store": "Ottienila dallo store",
   // Title block text items wrapped in their box (forum topic 499, decision 3450).
   "Wrap at width": "A capo alla larghezza",
   "Most lines": "Righe al massimo",

@@ -30,7 +30,7 @@ export const SDK_EXPORTS = [
   'openProject',
   // 1.5
   'addPlantProvider', 'plantProfile', 'setPlantProfile',
-  'plantWorker', 'clearPlantCache', 'plantProviderStats',
+  'plantWorker', 'clearPlantCache', 'plantProviderStats', 'addPlantCatalogue',
 ];
 
 const PREFIX = '\0lapin-shared:';

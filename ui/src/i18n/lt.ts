@@ -11,6 +11,19 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // More species from extensions' catalogues and the notice of their plants without the extension (docs/plan-plant-providers.md S5, decision 3471).
+  "More species…": "Daugiau rūšių…",
+  "More species": "Daugiau rūšių",
+  "Species from the catalogues extensions add, searched by name, region and kind, copied into this project": "Rūšys iš katalogų, kuriuos prideda plėtiniai, ieškomos pagal pavadinimą, regioną ir tipą, nukopijuojamos į šį projektą",
+  "No extension adds species to the planting library.": "Joks plėtinys neprideda rūšių į sodinimo biblioteką.",
+  "Name or Latin name": "Pavadinimas arba lotyniškas pavadinimas",
+  "Any region": "Bet kuris regionas",
+  "Any kind": "Bet kuris tipas",
+  "No species found.": "Rūšių nerasta.",
+  "A species added is copied into this project: plans, sections and quantities keep it without the extension, and the 3D view draws it with Lapin's own plants when the extension is not there.": "Pridėta rūšis nukopijuojama į šį projektą: planai, pjūviai ir kiekiai ją išlaiko be plėtinio, o 3D vaizdas ją piešia paties Lapin augalais, kai plėtinio nėra.",
+  "{name} added to the planting.": "{name} pridėta prie sodinimo.",
+  "This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.": "Šiame projekte yra augalų iš {name}, kuris neįdiegtas: Lapin juos piešia savais. Planai, pjūviai ir kiekiai nepasikeitė.",
+  "Get it from the store": "Gauti parduotuvėje",
   // Title block text items wrapped in their box (forum topic 499, decision 3450).
   "Wrap at width": "Laužyti ties pločiu",
   "Most lines": "Daugiausia eilučių",

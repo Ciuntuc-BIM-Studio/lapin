@@ -1,6 +1,19 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // More species from extensions' catalogues and the notice of their plants without the extension (docs/plan-plant-providers.md S5, decision 3471).
+  "More species…": "Fler arter…",
+  "More species": "Fler arter",
+  "Species from the catalogues extensions add, searched by name, region and kind, copied into this project": "Arter från de kataloger som tillägg lägger till, sökta efter namn, region och slag, kopierade till detta projekt",
+  "No extension adds species to the planting library.": "Inget tillägg lägger till arter i planteringsbiblioteket.",
+  "Name or Latin name": "Namn eller latinskt namn",
+  "Any region": "Alla regioner",
+  "Any kind": "Alla slag",
+  "No species found.": "Inga arter hittades.",
+  "A species added is copied into this project: plans, sections and quantities keep it without the extension, and the 3D view draws it with Lapin's own plants when the extension is not there.": "En tillagd art kopieras till detta projekt: planer, sektioner och mängder behåller den utan tillägget, och 3D-vyn ritar den med Lapins egna växter när tillägget saknas.",
+  "{name} added to the planting.": "{name} har lagts till i planteringen.",
+  "This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.": "Detta projekt har växter från {name}, som inte är installerat: Lapin ritar dem med sina egna. Planer, sektioner och mängder är oförändrade.",
+  "Get it from the store": "Hämta det i butiken",
   // Title block text items wrapped in their box (forum topic 499, decision 3450).
   "Wrap at width": "Radbryt vid bredd",
   "Most lines": "Högst rader",

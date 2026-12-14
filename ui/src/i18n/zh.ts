@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // More species from extensions' catalogues and the notice of their plants without the extension (docs/plan-plant-providers.md S5, decision 3471).
+  "More species…": "更多物种…",
+  "More species": "更多物种",
+  "Species from the catalogues extensions add, searched by name, region and kind, copied into this project": "来自扩展添加的目录中的物种，可按名称、地区和类别搜索，并复制到本项目",
+  "No extension adds species to the planting library.": "没有扩展向种植库添加物种。",
+  "Name or Latin name": "名称或拉丁名",
+  "Any region": "任意地区",
+  "Any kind": "任意类别",
+  "No species found.": "未找到物种。",
+  "A species added is copied into this project: plans, sections and quantities keep it without the extension, and the 3D view draws it with Lapin's own plants when the extension is not there.": "添加的物种会复制到本项目：没有该扩展时，平面图、剖面图和工程量仍保留它，3D 视图则用 Lapin 自带的植物绘制它。",
+  "{name} added to the planting.": "已将 {name} 添加到种植。",
+  "This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.": "本项目包含来自 {name} 的植物，但该扩展未安装：Lapin 用自带的植物绘制它们。平面图、剖面图和工程量不变。",
+  "Get it from the store": "从商店获取",
   // Title block text items wrapped in their box (forum topic 499, decision 3450).
   "Wrap at width": "按宽度换行",
   "Most lines": "最多行数",

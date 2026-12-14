@@ -3,6 +3,19 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // More species from extensions' catalogues and the notice of their plants without the extension (docs/plan-plant-providers.md S5, decision 3471).
+  "More species…": "Flere arter…",
+  "More species": "Flere arter",
+  "Species from the catalogues extensions add, searched by name, region and kind, copied into this project": "Arter fra de kataloger, som udvidelser tilføjer, søgt efter navn, område og slags, kopieret ind i dette projekt",
+  "No extension adds species to the planting library.": "Ingen udvidelse tilføjer arter til plantebiblioteket.",
+  "Name or Latin name": "Navn eller latinsk navn",
+  "Any region": "Alle områder",
+  "Any kind": "Alle slags",
+  "No species found.": "Ingen arter fundet.",
+  "A species added is copied into this project: plans, sections and quantities keep it without the extension, and the 3D view draws it with Lapin's own plants when the extension is not there.": "En tilføjet art kopieres ind i dette projekt: planer, snit og mængder beholder den uden udvidelsen, og 3D-visningen tegner den med Lapins egne planter, når udvidelsen ikke er der.",
+  "{name} added to the planting.": "{name} tilføjet til beplantningen.",
+  "This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.": "Dette projekt har planter fra {name}, som ikke er installeret: Lapin tegner dem med sine egne. Planer, snit og mængder er uændrede.",
+  "Get it from the store": "Hent den i butikken",
   // Title block text items wrapped in their box (forum topic 499, decision 3450).
   "Wrap at width": "Ombryd ved bredde",
   "Most lines": "Højst linjer",

@@ -9,8 +9,11 @@ namespace Lapin.Civil;
 /// <summary>
 /// A species as the planting draws and counts it: a tree (trunk and crown), a bush (a low crown) or grass (ground cover);
 /// its Latin and Romanian names, and the family its plan symbol and body are drawn by (<see cref="PlantSymbols"/>).
+/// A species chosen from an extension's catalogue (docs/plan-plant-providers.md S5) is the project's own copy all the same, with
+/// the catalogue's tag: <see cref="Provider"/> (the extension's id) and <see cref="Ref"/> (its name there), which only the
+/// realistic view's plant provider reads; without the extension it is drawn and counted as any other species.
 /// </summary>
-public sealed record Species(string Name, string Type, double Height, double Crown, string Color, double Share = 1, string? Latin = null, string? Ro = null, string? Family = null)
+public sealed record Species(string Name, string Type, double Height, double Crown, string Color, double Share = 1, string? Latin = null, string? Ro = null, string? Family = null, string? Provider = null, string? Ref = null)
 {
     /// <summary>The family it draws by: its own, else its type's.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -79,10 +82,10 @@ public static class Plantings
         // Its own type, else the library's by name (a species named alone: a hazel is a bush), else a tree.
         var type = (string?)o["type"] is "tree" or "bush" or "grass" ? (string)o["type"]! : known?.Type ?? "tree";
         // The names and the family from the planting's own copy, else from the library by name (an old project's species).
-        string? Own(string key) => ((string?)o[key])?.Trim() is { Length: > 0 } v ? v : null;
+        string? Own(string key) => o[key] is JsonValue jv && jv.TryGetValue<string>(out var t) && t.Trim() is { Length: > 0 } v ? v : null;
         return new Species(name, type, Math.Max(0.05, Json.Number(o["height"]) ?? known?.Height ?? 5), Math.Max(0.1, Json.Number(o["crown"]) ?? known?.Crown ?? 3),
             (string?)o["color"] ?? known?.Color ?? "#5a9440", Math.Max(0, Json.Number(o["share"]) ?? 1),
-            Own("latin") ?? known?.Latin, Own("ro") ?? known?.Ro, Own("family") ?? known?.Family);
+            Own("latin") ?? known?.Latin, Own("ro") ?? known?.Ro, Own("family") ?? known?.Family, Own("provider"), Own("ref"));
     }
 
     public static JsonArray SpeciesJson(IEnumerable<Species> species) =>
@@ -287,13 +290,16 @@ public static class Plantings
 
     /// <summary>
     /// A species as <see cref="Instances"/> sends it: its name, kind, colour and size, and its Latin name and type (tree, bush,
-    /// grass) when it has them, which a plant provider of the interface chooses its own plant by (docs/plan-plant-providers.md).
+    /// grass) when it has them, which a plant provider of the interface chooses its own plant by (docs/plan-plant-providers.md),
+    /// and the catalogue's tag of a species chosen from an extension's catalogue (S5).
     /// </summary>
     static JsonObject SpeciesInstance(Species s)
     {
         var o = new JsonObject { ["name"] = s.Name, ["kind"] = PlantMaquette.Kind(s), ["color"] = s.Color, ["height"] = s.Height, ["crown"] = s.Crown };
         if (!string.IsNullOrWhiteSpace(s.Latin)) o["latin"] = s.Latin;
         if (!string.IsNullOrWhiteSpace(s.Type)) o["type"] = s.Type;
+        if (!string.IsNullOrWhiteSpace(s.Provider)) o["provider"] = s.Provider;
+        if (!string.IsNullOrWhiteSpace(s.Ref)) o["ref"] = s.Ref;
         return o;
     }
 

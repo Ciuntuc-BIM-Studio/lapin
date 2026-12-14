@@ -65,6 +65,10 @@ declare module '@lapin/sdk' {
   export type HydratedPlant = import('../src/viewport/plantData').HydratedPlant;
   export type PlantWorkerRequest = import('../src/viewport/plantWorker').PlantWorkerRequest;
   export type PlantWorkerPool = import('../src/viewport/plantWorker').PlantWorkerPool;
+  export const addPlantCatalogue: Sdk['addPlantCatalogue'];
+  export type PlantCatalogue = import('../src/viewport/plantCatalogues').PlantCatalogue;
+  export type CatalogueSpecies = import('../src/viewport/plantCatalogues').CatalogueSpecies;
+  export type CatalogueQuery = import('../src/viewport/plantCatalogues').CatalogueQuery;
   const sdk: Sdk;
   export default sdk;
 }
