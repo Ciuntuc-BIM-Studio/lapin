@@ -378,22 +378,28 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
 
     static void SeismicOfTheFlatSlab(Fixture f) => f.Run("analysis.setSeismic", new JsonObject { ["ag"] = 0.30, ["tc"] = 0.7, ["q"] = 1 });
 
-    [Fact]
-    public void A_seismic_bounds_joint_action_is_summed_mode_by_mode_before_the_modes_are_combined()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(45)]
+    public void A_seismic_bounds_joint_action_is_summed_mode_by_mode_before_the_modes_are_combined(double rotation)
     {
-        // Decision 3370: a section's AEd is a magnitude with no sign, so the column pieces' AEd summed at a joint cancelled what
+        // A section's AEd is a magnitude with no sign, so the column pieces' AEd summed at a joint cancelled what
         // the modes add, and a transfer carried by the earthquake alone read as nought. The bar's own two ends are the case statics
         // solves in closed form: with no load between them each mode's end moments differ by the shear times the length
-        // (M(L) − M(0) = V L), so the combined difference is L times the combined shear, whatever the modes' signs.
-        var (f, _, _) = FlatSlabWithColumn(x: 2, above: true);
+        // (M(L) − M(0) = V L), so the combined difference is L times the combined shear, whatever the modes' signs. A column turned
+        // 45° has its axes 2 and 3 between the plan axes, where a moment combined on the plan axes first, its sign gone, would be
+        // projected back wrong.
+        var (f, _, _) = FlatSlabWithColumn(x: 2, rotation: rotation, above: true);
         SeismicOfTheFlatSlab(f);
         var a = AnalysisRun.For(f.Session.Reader);
         var (below, _) = ColumnJoint(a, 2, 2);
         var bar = a.Problem.Members[below];
-        // A vertical column's local axis 2 lies along y and its axis 3 along −x: its My is the moment about y and its Mz the one about −x.
-        Assert.Equal(1, bar.Ey.Y, 9);
-        Assert.Equal(-1, bar.Ez.X, 9);
-        var joint = a.JointActions([new AnalysisRun.JointEnd(below, 0, 1), new AnalysisRun.JointEnd(below, 1, -1)]);
+        // A vertical column's axes 2 and 3 lie in plan, turned by the column's rotation (at 0° axis 2 along y, axis 3 along −x): its
+        // My is the moment about axis 2 and its Mz the one about axis 3.
+        var turn = rotation * Math.PI / 180;
+        Assert.Equal(Math.Cos(turn), bar.Ey.Y, 9);
+        Assert.Equal(-Math.Cos(turn), bar.Ez.X, 9);
+        var joint = a.JointActions([new AnalysisRun.JointEnd(below, 0, 1), new AnalysisRun.JointEnd(below, 1, -1)], below);
         var forces = a.MemberForces(below);
         Assert.Equal(forces.Count, joint.Count);
         var (up, down) = (forces.FindIndex(x => x.Key == "seismic/+"), forces.FindIndex(x => x.Key == "seismic/-"));
@@ -403,40 +409,42 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         double Aed(Func<AnalysisRun.JointAction, double> q) => (q(joint[up]) - q(joint[down])) / 2;
         double Shear(Func<Section, double> q) => (q(forces[up].Sections[0]) - q(forces[down].Sections[0])) / 2;
         Assert.True(Shear(s => s.Vy) > 1 && Shear(s => s.Vz) > 1, "the column takes the earthquake's shear both ways");
-        Assert.Equal(bar.L * Shear(s => s.Vy), Aed(j => j.MX), 6);
-        Assert.Equal(bar.L * Shear(s => s.Vz), Aed(j => j.MY), 6);
-        // The gravity part is the plain sum of the ends' section forces (MX = −Mz, MY = My): a combination without the earthquake
+        Assert.Equal(bar.L * Shear(s => s.Vz), Aed(j => j.M2), 6);
+        Assert.Equal(bar.L * Shear(s => s.Vy), Aed(j => j.M3), 6);
+        // The gravity part is the plain sum of the ends' section forces on the bar's own axes: a combination without the earthquake
         // reads exactly that, and the two bounds' mean does.
         for (var i = 0; i < forces.Count; i++)
         {
             var (s0, s1) = (forces[i].Sections[0], forces[i].Sections[^1]);
             if (forces[i].Seismic) continue;
             Assert.Equal(s0.N - s1.N, joint[i].N, 6);
-            Assert.Equal(s1.Mz - s0.Mz, joint[i].MX, 6);
-            Assert.Equal(s0.My - s1.My, joint[i].MY, 6);
+            Assert.Equal(s0.My - s1.My, joint[i].M2, 6);
+            Assert.Equal(s0.Mz - s1.Mz, joint[i].M3, 6);
         }
         var (plus0, plus1, minus0, minus1) = (forces[up].Sections[0], forces[up].Sections[^1], forces[down].Sections[0], forces[down].Sections[^1]);
         Assert.Equal(((plus0.N - plus1.N) + (minus0.N - minus1.N)) / 2, (joint[up].N + joint[down].N) / 2, 6);
-        Assert.Equal(((plus1.Mz - plus0.Mz) + (minus1.Mz - minus0.Mz)) / 2, (joint[up].MX + joint[down].MX) / 2, 6);
-        Assert.Equal(((plus0.My - plus1.My) + (minus0.My - minus1.My)) / 2, (joint[up].MY + joint[down].MY) / 2, 6);
+        Assert.Equal(((plus0.My - plus1.My) + (minus0.My - minus1.My)) / 2, (joint[up].M2 + joint[down].M2) / 2, 6);
+        Assert.Equal(((plus0.Mz - plus1.Mz) + (minus0.Mz - minus1.Mz)) / 2, (joint[up].M3 + joint[down].M3) / 2, 6);
     }
 
-    [Fact]
-    public void The_punching_check_reads_the_transfer_a_seismic_bound_hands_the_column()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(45)]
+    public void The_punching_check_reads_the_transfer_a_seismic_bound_hands_the_column(double rotation)
     {
-        // Decision 3370: with a column above and a column below the slab, the earthquake's moment at the joint is read whole.
+        // With a column above and a column below the slab, the earthquake's moment at the joint is read whole.
         // The slab's gravity moment at the off-centre column is small (7 kN·m), so β is the earthquake's.
-        var (f, slab, _) = FlatSlabWithColumn(x: 2, above: true);
+        var (f, slab, _) = FlatSlabWithColumn(x: 2, rotation: rotation, above: true);
         SeismicOfTheFlatSlab(f);
         var (check, _) = PunchingOf(f, slab);
         var combination = (string)check["combination"]!;
         Assert.StartsWith("seismic/", combination);
         var a = AnalysisRun.For(f.Session.Reader);
         var (below, ends) = ColumnJoint(a, 2, 2);
-        var joint = a.JointActions(ends)[a.MemberForces(below).FindIndex(x => x.Key == combination)];
+        var joint = a.JointActions(ends, below)[a.MemberForces(below).FindIndex(x => x.Key == combination)];
         // 6.4.3 takes the larger β of the two axes; the column is square, so the larger moment sets it.
         Assert.Equal(joint.N, Val(check, "VEd"), 3);
-        Assert.Equal(Math.Max(Math.Abs(joint.MX), Math.Abs(joint.MY)), Val(check, "MEd"), 3);
+        Assert.Equal(Math.Max(Math.Abs(joint.M2), Math.Abs(joint.M3)), Val(check, "MEd"), 3);
         Assert.Equal(1 + 0.6 * Val(check, "MEd") / Val(check, "VEd") * Val(check, "u1") / 1.252900, Val(check, "β"), 2);
         Assert.Contains($"(MEd {Val(check, "MEd"):0.#} kN·m, VEd {Val(check, "VEd"):0.#} kN)", (string?)check["note"]);
     }

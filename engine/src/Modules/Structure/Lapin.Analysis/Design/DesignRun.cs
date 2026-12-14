@@ -1135,7 +1135,9 @@ public sealed class DesignRun
             // it acting on the part before, and the pieces stand on either side of the joint, so each is turned into the joint's own
             // action by the sign the reaction VEd takes). A seismic bound's AEd is combined from the pieces' summed modes, never
             // from each piece's own AEd, a magnitude that would cancel what the modes add (and add what they cancel).
-            var joint = Run.JointActions(list.Select((x, i) => new AnalysisRun.JointEnd(x.Member, x.End, -sign[i])).ToList());
+            // The moment is given on the column's own axes 2 and 3 — the axes the solver turned by the frame's rotation, so a turned
+            // column's moment lands on its own sides too — and a seismic bound's modes are combined there, where they keep their signs.
+            var joint = Run.JointActions(list.Select((x, i) => new AnalysisRun.JointEnd(x.Member, x.End, -sign[i])).ToList(), list[Support(n, list)].Member);
             var j = at[n];
             // A region that misses this column's strip is told of here, where the check reaches the column: a top-up set drawn round
             // one interior column says nothing about the edge columns the check leaves out.
@@ -1168,23 +1170,19 @@ public sealed class DesignRun
                 var moment = 0.0;
                 if (!simplified)
                 {
-                    // The unbalanced moment the slab hands the column in this combination: the pieces' moments at the joint summed on
-                    // the plan axes, then onto the column's axes 2 and 3 — the axes the solver turned by the frame's rotation, so a
-                    // turned column's moment lands on its own sides too.
-                    var (alongX, alongY) = (joint[si].MX, joint[si].MY);
-                    var own = sp.Members[list[Support(n, list)].Member];
+                    // The unbalanced moment the slab hands the column in this combination, on the column's axes 2 and 3.
+                    var (m2, m3) = (Math.Abs(joint[si].M2), Math.Abs(joint[si].M3));
                     // 6.4.3's c1 is the column's side parallel to the eccentricity: the moment about its axis 2 bends it along axis 3
                     // (its width) and the one about axis 3 along axis 2 (its depth), whatever the column's turn — the bounding extents
                     // cw and cd stay the rebar strip's. One β an axis, and the larger governs a biaxial transfer; each keeps its moment.
                     if (round)
                     {
                         // A round column has no sides to tell the axes apart: eq. 6.42 takes the moment's resultant in plan.
-                        moment = Math.Sqrt(alongX * alongX + alongY * alongY);
+                        moment = Math.Sqrt(m2 * m2 + m3 * m3);
                         beta = ConcreteDesign.BetaCircle(moment, vEd, sh.Width, d);
                     }
                     else
                     {
-                        var (m2, m3) = (Math.Abs(alongX * own.Ey.X + alongY * own.Ey.Y), Math.Abs(alongX * own.Ez.X + alongY * own.Ez.Y));
                         var (beta2, beta3) = (
                             ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(sh.Width, sh.Depth), m2, vEd, u1, ConcreteDesign.W1Rectangle(sh.Width, sh.Depth, d)),
                             ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(sh.Depth, sh.Width), m3, vEd, u1, ConcreteDesign.W1Rectangle(sh.Depth, sh.Width, d)));
