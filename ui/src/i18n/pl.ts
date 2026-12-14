@@ -12179,6 +12179,16 @@ export const PL: Record<string, string> = {
   "cable over": "kabel przekroczony",
   "protection": "zabezpieczenie",
   "· over": "· przekroczono",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "Zakotwiony na mniej niż jego długość zakotwienia w punkcie",
+  "Pick a member to anchor into": "Wybierz element do zakotwienia",
+  "That is the bar's host: pick a member its ends continue into.": "To element nośny pręta: wybierz element, w który przechodzą jego końce.",
+  "Anchored into": "Zakotwiony w",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Elementy, w które przechodzą końce pręta, poza jego elementem: punkt poza nim jest sprawdzany względem elementu, w którym leży, z jego otuliną; pręt podąża tylko za swoim elementem",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Kliknij element w widoku: pręt zostaje w nim zakotwiony (lub już nie, po ponownym kliknięciu)",
+  "No longer anchored into this member": "Już nie zakotwiony w tym elemencie",
+  "Anchorage": "Długość zakotwienia",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Długość, jaką pręt powinien mieć w każdym elemencie, w którym jest zakotwiony; krótsza jest zgłaszana. Puste: nie sprawdzane, tylko pokazywane",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

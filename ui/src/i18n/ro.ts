@@ -12133,6 +12133,16 @@ export const RO: Record<string, string> = {
   "cable over": "cablu depășit",
   "protection": "protecție",
   "· over": "· depășit",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "Ancorată sub lungimea de ancorare la punctul",
+  "Pick a member to anchor into": "Alege un element în care să fie ancorată",
+  "That is the bar's host: pick a member its ends continue into.": "Aceasta este gazda barei: alege un element în care continuă capetele ei.",
+  "Anchored into": "Ancorată în",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Elementele în care continuă capetele barei, pe lângă gazdă: un punct din afara gazdei se verifică față de elementul în care se află, cu acoperirea acestuia; bara urmează doar gazda",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Fă clic pe un element într-o vedere: bara este ancorată în el (sau nu mai este, la al doilea clic)",
+  "No longer anchored into this member": "Nu mai este ancorată în acest element",
+  "Anchorage": "Lungime de ancorare",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Lungimea pe care bara trebuie să o aibă în fiecare element în care este ancorată; una mai scurtă este semnalată. Gol: nu se verifică, doar se arată",
 };
 
 /** Phrases with a number or a name in them. */

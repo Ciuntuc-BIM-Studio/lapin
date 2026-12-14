@@ -111,8 +111,8 @@ public static class FreeBars
     {
         var s = SpecOf(e);
         var shape = Shape(s, RebarRuleSection.BendRadius(m, s.Diameter));
-        // In its host: the cover check against the box it follows (decision 1424).
-        var cover = FreeBarHosts.Check(m, e, s.Points).ToList();
+        // In its host: the cover check against the box it follows (decision 1424), and in the members it is anchored into (decision 3491).
+        var cover = FreeBarHosts.Check(m, e, s.Points, shape).ToList();
         return cover.Count == 0 ? shape : shape with { Issues = [.. shape.Issues, .. cover] };
     }
 
@@ -619,7 +619,7 @@ public static class FreeBars
         var shape = ShapeOf(m, e);
         var (count, length, developed, mass) = Totals(m, e, shape);
         var st = RebarSettings.Of(m);
-        return new JsonObject
+        var o = new JsonObject
         {
             ["shape"] = shape.Code, ["shapeLabel"] = LabelOf(shape.Code), ["planar"] = shape.Planar, ["mark"] = RebarMarks.TextOf(st, e),
             ["count"] = count, ["nominalLength"] = Math.Round(length, 4), ["developedLength"] = Math.Round(developed, 4), ["mass"] = Math.Round(mass, 3),
@@ -629,11 +629,14 @@ public static class FreeBars
             ["issues"] = new JsonArray([.. shape.Issues.Select(x => (JsonNode)x.ToJson())]),
             ["display"] = RebarDisplay.Of(e, RebarDisplay.FreeKind(e), st).ToJson(),
         };
+        // The members it is anchored into, with the length it has in each (decision 3493).
+        if (FreeBarHosts.Anchors(e).Count > 0) o["anchored"] = FreeBarHosts.AnchoredLengths(m, e, shape);
+        return o;
     }
 
     // ------------------------------------------------------------ registration
 
-    static readonly HashSet<string> Keys = [FreeBarHosts.CoverKey, FreeBarHosts.FollowKey, "points", "diameter", "steel", "bendRadius", "hooks", "mark", RebarMarks.PrefixKey, Rebars.PartitionKey, "host", "count", "spacing", "direction", "path", AlignKey, AreaKey, MassKey, "excludeSchedule", "name", RebarDisplay.Key, LabelStyle.Key];
+    static readonly HashSet<string> Keys = [FreeBarHosts.CoverKey, FreeBarHosts.FollowKey, FreeBarHosts.AnchorsKey, FreeBarHosts.AnchorageKey, "points", "diameter", "steel", "bendRadius", "hooks", "mark", RebarMarks.PrefixKey, Rebars.PartitionKey, "host", "count", "spacing", "direction", "path", AlignKey, AreaKey, MassKey, "excludeSchedule", "name", RebarDisplay.Key, LabelStyle.Key];
 
     public static void Register(IModuleRegistry r)
     {
@@ -654,13 +657,13 @@ public static class FreeBars
         r.Service<ICommandFollowUp>(new FreeBarFollowUp());
 
         // A free bar: {points: [[x, y, z]…] (model m), diameter?, steel?, bendRadius?, hooks?: {start?, end?: {angle, length?, toward?}},
-        // mark?, markPrefix?, partition?, host?, storeyId?, count?, spacing?, direction?: [x, y, z], path?: [[x, y, z]…], alignToPath?,
+        // mark?, markPrefix?, partition?, host?, anchorHosts?: [id…], anchorage? (m), cover? (m), followHost?, storeyId?, count?, spacing?, direction?: [x, y, z], path?: [[x, y, z]…], alignToPath?,
         // area? (mm²), massPerMetre? (kg/m), name?};
         // fromCurve: a drafted line's id instead of points (its points copied).
         r.Command("addBar", "Free bar", (ctx, a) => new JsonObject { ["id"] = Add(ctx, a).Id });
         // A bar drawn on a view made a bar of the model (decision 1425): {id}.
         r.Command("toModel", "Bar to the model", (ctx, a) => FreeBarConvert.ToModel(ctx, a));
-        // A free bar changed: any of addBar's keys (null removes an optional one: bendRadius, hooks, host, direction, path, markPrefix, partition).
+        // A free bar changed: any of addBar's keys (null removes an optional one: bendRadius, hooks, host, anchorHosts, anchorage, direction, path, markPrefix, partition).
         r.Command("updateBar", "Change free bar", (ctx, a) =>
         {
             var e = ctx.Model.Get((string?)a["id"] ?? "") is { } found && Is(found) ? found : throw new CommandException("There is no such free bar.");
@@ -821,6 +824,32 @@ public static class FreeBars
             }
             else attrs.Remove("host");
         }
+        // The members its ends continue into (decision 3491): elements, the host and repeats left out; null or [] removes them.
+        if (a.ContainsKey("anchorHosts"))
+        {
+            var ids = new List<string>();
+            if (a["anchorHosts"] is JsonArray anchors)
+                foreach (var x in anchors)
+                {
+                    var anchorId = x is JsonValue av0 && av0.TryGetValue<string>(out var sid) ? sid : throw new CommandException("A member a bar is anchored into is given by its id.");
+                    var anchor = m.Get(anchorId) ?? throw new CommandException("There is no such member to anchor the bar into.");
+                    if (anchor.Class.EndsWith("Type", StringComparison.Ordinal) || Is(anchor) || anchor.Class == Class)
+                        throw new CommandException("A bar is anchored into an element: a beam, a column, a slab, a wall, a footing.");
+                    if (!ids.Contains(anchorId)) ids.Add(anchorId);
+                }
+            if (ids.Count > 0) attrs[FreeBarHosts.AnchorsKey] = new JsonArray([.. ids.Select(x => (JsonNode)x)]); else attrs.Remove(FreeBarHosts.AnchorsKey);
+        }
+        // Its host is never one of them.
+        if (attrs[FreeBarHosts.AnchorsKey] is JsonArray listed && (string?)attrs["host"] is { } own && listed.Any(x => (string?)x == own))
+        {
+            var left = listed.Select(x => (string?)x).Where(x => x != own).Select(x => (JsonNode?)x).ToArray();
+            if (left.Length > 0) attrs[FreeBarHosts.AnchorsKey] = new JsonArray(left); else attrs.Remove(FreeBarHosts.AnchorsKey);
+        }
+        if (a.ContainsKey("anchorage"))
+        {
+            if (Json.Number(a["anchorage"]) is { } an) attrs[FreeBarHosts.AnchorageKey] = an >= 0.05 && an <= 5 ? an : throw new CommandException("A bar's anchorage is 50 mm to 5 m.");
+            else attrs.Remove(FreeBarHosts.AnchorageKey);
+        }
         if (Json.Number(a["count"]) is { } count)
             attrs["count"] = count >= 1 && count <= MaxCopies ? Math.Round(count) : throw new CommandException($"A set has 1 to {MaxCopies} bars.");
         if (Json.Number(a["spacing"]) is { } spacing)
@@ -855,10 +884,10 @@ public static class FreeBars
         if (a.ContainsKey(AlignKey)) { if (a["alignToPath"] is JsonValue av && av.TryGetValue<bool>(out var align) && align) attrs[AlignKey] = true; else attrs.Remove(AlignKey); }
         if (a.ContainsKey(FreeBarHosts.CoverKey))
         {
-            if (Json.Number(a[FreeBarHosts.CoverKey]) is { } cv) attrs[FreeBarHosts.CoverKey] = cv >= 0 && cv <= 0.2 ? cv : throw new CommandException("The cover is 0 to 200 mm.");
+            if (Json.Number(a["cover"]) is { } cv) attrs[FreeBarHosts.CoverKey] = cv >= 0 && cv <= 0.2 ? cv : throw new CommandException("The cover is 0 to 200 mm.");
             else attrs.Remove(FreeBarHosts.CoverKey);
         }
-        if (a.ContainsKey(FreeBarHosts.FollowKey)) { if (a[FreeBarHosts.FollowKey] is JsonValue fv && fv.TryGetValue<bool>(out var follow) && !follow) attrs[FreeBarHosts.FollowKey] = false; else attrs.Remove(FreeBarHosts.FollowKey); }
+        if (a.ContainsKey(FreeBarHosts.FollowKey)) { if (a["followHost"] is JsonValue fv && fv.TryGetValue<bool>(out var follow) && !follow) attrs[FreeBarHosts.FollowKey] = false; else attrs.Remove(FreeBarHosts.FollowKey); }
         if (a.ContainsKey("excludeSchedule")) { if (a["excludeSchedule"] is JsonValue ev && ev.TryGetValue<bool>(out var ex) && ex) attrs["excludeSchedule"] = true; else attrs.Remove("excludeSchedule"); }
         // Which of a set's bars the views draw (decision 3480) and its label's own style (decision 3482), as a set's.
         if (a.ContainsKey(RebarDisplay.Key)) { if (BarDisplay.Checked(a[RebarDisplay.Key]) is { } dv) attrs[RebarDisplay.Key] = dv; else attrs.Remove(RebarDisplay.Key); }

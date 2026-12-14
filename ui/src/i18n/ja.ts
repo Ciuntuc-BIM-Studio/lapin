@@ -18689,6 +18689,16 @@ export const JA: Record<string, string> = {
   "cable over": "ケーブル超過",
   "protection": "保護",
   "· over": "· 超過",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "定着長さ未満の定着（点",
+  "Pick a member to anchor into": "定着先の部材を選択",
+  "That is the bar's host: pick a member its ends continue into.": "それは鉄筋のホストです：端部が続く部材を選択してください。",
+  "Anchored into": "定着先",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "鉄筋の端部が続く部材（ホスト以外）：ホスト外の点は、その点がある部材に対してその部材のかぶりで確認されます。鉄筋はホストのみに追従します",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "ビューで部材をクリック：鉄筋がその部材に定着されます（もう一度クリックで解除）",
+  "No longer anchored into this member": "この部材への定着を解除",
+  "Anchorage": "定着長さ",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "鉄筋が定着される各部材内に必要な長さ。短いものは表示されます。空欄：確認せず、表示のみ",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

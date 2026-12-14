@@ -18356,6 +18356,16 @@ export const SV: Record<string, string> = {
   "cable over": "kabel överskriden",
   "protection": "skydd",
   "· over": "· överskriden",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "Förankrad mindre än sin förankringslängd vid punkt",
+  "Pick a member to anchor into": "Välj ett element att förankra i",
+  "That is the bar's host: pick a member its ends continue into.": "Det är stångens värdelement: välj ett element som dess ändar fortsätter in i.",
+  "Anchored into": "Förankrad i",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Elementen som stångens ändar fortsätter in i, utöver värden: en punkt utanför värden kontrolleras mot elementet den ligger i, med dess täckskikt; stången följer bara sin värd",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Klicka på ett element i en vy: stången förankras i det (eller inte längre, vid ett nytt klick)",
+  "No longer anchored into this member": "Inte längre förankrad i detta element",
+  "Anchorage": "Förankringslängd",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Längden stången ska ha i varje element den är förankrad i; en kortare visas. Tomt: kontrolleras inte, visas bara",
 };
 
 /** Phrases with a number or a name in them. */

@@ -12172,6 +12172,16 @@ export const ZH: Record<string, string> = {
   "cable over": "电缆超限",
   "protection": "保护",
   "· over": "· 超出",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "锚固长度不足，位于点",
+  "Pick a member to anchor into": "选择锚入的构件",
+  "That is the bar's host: pick a member its ends continue into.": "那是钢筋的宿主构件：请选择其端部伸入的构件。",
+  "Anchored into": "锚入",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "钢筋端部伸入的构件（宿主构件之外）：宿主之外的点按其所在构件检查，使用该构件的保护层；钢筋只跟随其宿主构件",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "在视图中单击构件：钢筋锚入该构件（再次单击则取消）",
+  "No longer anchored into this member": "不再锚入此构件",
+  "Anchorage": "锚固长度",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "钢筋在其锚入的每个构件中应有的长度；较短者会被列出。留空：不检查，仅显示",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

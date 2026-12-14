@@ -18299,6 +18299,16 @@ export const EL: Record<string, string> = {
   "cable over": "υπέρβαση καλωδίου",
   "protection": "προστασία",
   "· over": "· υπέρβαση",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "Αγκυρωμένη λιγότερο από το μήκος αγκύρωσης στο σημείο",
+  "Pick a member to anchor into": "Επιλέξτε στοιχείο για αγκύρωση",
+  "That is the bar's host: pick a member its ends continue into.": "Αυτό είναι ο φορέας της ράβδου: επιλέξτε στοιχείο στο οποίο συνεχίζουν τα άκρα της.",
+  "Anchored into": "Αγκυρωμένη σε",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Τα στοιχεία στα οποία συνεχίζουν τα άκρα της ράβδου, πέρα από τον φορέα της: ένα σημείο έξω από τον φορέα ελέγχεται ως προς το στοιχείο όπου βρίσκεται, με την επικάλυψή του· η ράβδος ακολουθεί μόνο τον φορέα της",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Κάντε κλικ σε ένα στοιχείο σε μια όψη: η ράβδος αγκυρώνεται σε αυτό (ή όχι πια, με δεύτερο κλικ)",
+  "No longer anchored into this member": "Δεν είναι πια αγκυρωμένη σε αυτό το στοιχείο",
+  "Anchorage": "Μήκος αγκύρωσης",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Το μήκος που πρέπει να έχει η ράβδος σε κάθε στοιχείο όπου αγκυρώνεται· ένα μικρότερο επισημαίνεται. Κενό: δεν ελέγχεται, μόνο εμφανίζεται",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

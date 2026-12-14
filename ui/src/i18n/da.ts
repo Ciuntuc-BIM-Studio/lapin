@@ -12174,6 +12174,16 @@ export const DA: Record<string, string> = {
   "cable over": "kabel overskredet",
   "protection": "beskyttelse",
   "· over": "· overskredet",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "Forankret mindre end sin forankringslængde ved punkt",
+  "Pick a member to anchor into": "Vælg et element at forankre i",
+  "That is the bar's host: pick a member its ends continue into.": "Det er stangens værtselement: vælg et element, som dens ender fortsætter ind i.",
+  "Anchored into": "Forankret i",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "De elementer, stangens ender fortsætter ind i, ud over værtselementet: et punkt uden for værten kontrolleres mod det element, det ligger i, med dets dæklag; stangen følger kun sin vært",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Klik på et element i en visning: stangen forankres i det (eller ikke længere, ved endnu et klik)",
+  "No longer anchored into this member": "Ikke længere forankret i dette element",
+  "Anchorage": "Forankringslængde",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Den længde, stangen skal have i hvert element, den er forankret i; en kortere vises. Tom: kontrolleres ikke, vises kun",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

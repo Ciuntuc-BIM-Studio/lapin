@@ -122,21 +122,34 @@ public sealed record HostBox(double Angle, Vec3 Min, Vec3 Max)
 /// Free bars that follow their host (decision 1424): after every command, a bar whose host's box changed is carried onto the new
 /// box (<see cref="HostBox.Carry"/>) in the same undo step; one moved itself in that command (moved together with its host) only
 /// takes the new box. And the cover check: a point closer to the host's faces than the cover (the bar's own, else the settings'),
-/// or outside the host.
+/// or outside the host. A bar may also be anchored into other members (<see cref="AnchorsKey"/>, docs/plan-rebar-anchored.md,
+/// decisions 3491–3496): a point outside its host is then checked against the member it lies in, and the length it has in each
+/// is reported; the bar follows its host only.
 /// </summary>
 public static class FreeBarHosts
 {
     public const string FrameKey = "hostFrame", FollowKey = "followHost", CoverKey = "cover";
+    /// <summary>The members the bar's ends continue into (ids), beside its host; the box each had when last seen; the length asked in each (m).</summary>
+    public const string AnchorsKey = "anchorHosts", AnchorFramesKey = "anchorFrames", AnchorageKey = "anchorage";
 
     /// <summary>Whether the bar follows its host: it has one and was not told not to.</summary>
     public static bool Follows(Entity bar) => bar.Str("host") != null && !(bar.Attrs[FollowKey] is JsonValue v && v.TryGetValue<bool>(out var f) && !f);
 
-    /// <summary>The bar's attributes with the box its host has now (or none, when it follows none).</summary>
+    /// <summary>The members the bar is anchored into, as it lists them (none: an empty list).</summary>
+    public static IReadOnlyList<string> Anchors(Entity bar) => AnchorsOf(bar.Attrs);
+
+    static List<string> AnchorsOf(JsonObject attrs) => attrs[AnchorsKey] is JsonArray a ? [.. a.Select(x => x is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>()] : [];
+
+    /// <summary>The bar's attributes with the box its host has now and each anchor's (or none, when it follows none).</summary>
     public static void Sync(IModelView m, IServices services, JsonObject attrs)
     {
         var bar = new Entity("", FreeBars.Class, "", attrs);
-        if (!Follows(bar) || m.Get(bar.Str("host")!) is not { } host || HostBox.Of(m, services, host) is not { } box) { attrs.Remove(FrameKey); return; }
+        if (!Follows(bar) || m.Get(bar.Str("host")!) is not { } host || HostBox.Of(m, services, host) is not { } box) { attrs.Remove(FrameKey); attrs.Remove(AnchorFramesKey); return; }
         attrs[FrameKey] = box.ToJson();
+        var frames = new JsonObject();
+        foreach (var id in AnchorsOf(attrs))
+            if (m.Get(id) is { } anchor && HostBox.Of(m, services, anchor) is { } ab) frames[id] = ab.ToJson();
+        if (frames.Count > 0) attrs[AnchorFramesKey] = frames; else attrs.Remove(AnchorFramesKey);
     }
 
     /// <summary>The bar's attributes carried from its kept box onto <paramref name="now"/>: its points, its path, its set's direction, its hooks' sides.</summary>
@@ -178,41 +191,150 @@ public static class FreeBarHosts
     public static double CoverOf(IModelView m, Entity bar) => bar.NumOrNull(CoverKey) ?? RebarSettings.Of(m).Cover;
 
     /// <summary>
+    /// A member a bar is measured in: a stored body's faces themselves (<see cref="HostMesh"/>), else the box kept with the bar.
+    /// </summary>
+    sealed record Member(Entity? Host, HostBox? Box, HostMesh? Mesh)
+    {
+        public bool Inside(Vec3 p) => Mesh?.Inside(p) ?? Nearest(p) >= -1e-6;
+
+        /// <summary>How far the point is from the member's nearest face (m; negative outside a box).</summary>
+        public double Nearest(Vec3 p)
+        {
+            if (Mesh != null) return Mesh.Distance(p);
+            var l = Box!.Local(p);
+            return Math.Min(Math.Min(Math.Min(l.X - Box.Min.X, l.Y - Box.Min.Y), l.Z - Box.Min.Z), Math.Min(Math.Min(Box.Max.X - l.X, Box.Max.Y - l.Y), Box.Max.Z - l.Z));
+        }
+
+        /// <summary>How much of the segment from <paramref name="a"/> to <paramref name="b"/> lies inside (m).</summary>
+        public double InsideLength(Vec3 a, Vec3 b)
+        {
+            if (Mesh != null) return Mesh.InsideLength(a, b);
+            var (la, lb) = (Box!.Local(a), Box.Local(b));
+            var d = lb - la;
+            double t0 = 0, t1 = 1;
+            foreach (var (p, dd, lo, hi) in new[] { (la.X, d.X, Box.Min.X, Box.Max.X), (la.Y, d.Y, Box.Min.Y, Box.Max.Y), (la.Z, d.Z, Box.Min.Z, Box.Max.Z) })
+            {
+                if (Math.Abs(dd) < 1e-15) { if (p < lo - 1e-9 || p > hi + 1e-9) return 0; continue; }
+                var (u, v) = ((lo - p) / dd, (hi - p) / dd);
+                if (u > v) (u, v) = (v, u);
+                t0 = Math.Max(t0, u);
+                t1 = Math.Min(t1, v);
+                if (t1 <= t0) return 0;
+            }
+            return (t1 - t0) * d.Length;
+        }
+    }
+
+    /// <summary>The host as the bar is measured in it: its stored body's faces, else the box kept with the bar.</summary>
+    static Member? HostMember(IModelView m, Entity bar)
+    {
+        if (!Follows(bar) || HostBox.From(bar.Attrs[FrameKey]) is not { } box) return null;
+        var host = m.Get(bar.Str("host")!);
+        return new Member(host, box, host != null && StoredBodies.Has(host) ? HostMesh.Of(m, host) : null);
+    }
+
+    /// <summary>The members the bar is anchored into as it is measured in them (those that are gone, or have no box kept, left out).</summary>
+    static List<Member> AnchorMembers(IModelView m, Entity bar)
+    {
+        var o = new List<Member>();
+        var anchors = Anchors(bar);
+        if (anchors.Count == 0) return o;
+        var frames = bar.Attrs[AnchorFramesKey] as JsonObject;
+        foreach (var id in anchors)
+        {
+            if (m.Get(id) is not { } host) continue;
+            var mesh = StoredBodies.Has(host) ? HostMesh.Of(m, host) : null;
+            var box = HostBox.From(frames?[id]);
+            if (mesh == null && box == null) continue;
+            o.Add(new Member(host, box, mesh));
+        }
+        return o;
+    }
+
+    /// <summary>
     /// The cover check: each point inside the host with its surface at least the cover from every face. Against the kept box; a
     /// stored body's (a script's girder, decision DEC_S3) against its faces themselves (<see cref="HostMesh"/>), so a box
-    /// girder's void, a round pier and a varying depth are what the bar is measured to.
+    /// girder's void, a round pier and a varying depth are what the bar is measured to. A point outside the host may lie in a
+    /// member the bar is anchored into, measured to that member's faces; with its own <see cref="AnchorageKey"/>, a member it
+    /// has less of its length in than that is listed (<paramref name="shape"/>: the bar worked out, for its centreline).
     /// </summary>
-    public static IEnumerable<FreeBarIssue> Check(IModelView m, Entity bar, IReadOnlyList<Vec3> points)
+    public static IEnumerable<FreeBarIssue> Check(IModelView m, Entity bar, IReadOnlyList<Vec3> points, FreeBarShape? shape = null)
     {
-        if (!Follows(bar) || HostBox.From(bar.Attrs[FrameKey]) is not { } box) yield break;
+        if (HostMember(m, bar) is not { } host) yield break;
         var cover = CoverOf(m, bar);
         var r = (bar.NumOrNull("diameter") ?? 0.012) / 2;
-        if (m.Get(bar.Str("host")!) is { } host && StoredBodies.Has(host) && HostMesh.Of(m, host) is { } mesh)
-        {
-            for (var i = 0; i < points.Count; i++)
-            {
-                if (!mesh.Inside(points[i])) { yield return new FreeBarIssue("outside", i, FormattableString.Invariant($"Point {i + 1} of the bar is outside its host.")); continue; }
-                var have = mesh.Distance(points[i]) - r;
-                if (have < cover - 0.001) yield return CoverIssue(i, have, cover);
-            }
-            yield break;
-        }
+        var anchors = AnchorMembers(m, bar);
+        var anchored = Anchors(bar).Count > 0;
         for (var i = 0; i < points.Count; i++)
         {
-            var l = box.Local(points[i]);
-            double[] lo = [l.X - box.Min.X, l.Y - box.Min.Y, l.Z - box.Min.Z], hi = [box.Max.X - l.X, box.Max.Y - l.Y, box.Max.Z - l.Z];
-            var nearest = Math.Min(lo.Min(), hi.Min());
-            if (nearest < -1e-6) { yield return new FreeBarIssue("outside", i, FormattableString.Invariant($"Point {i + 1} of the bar is outside its host.")); continue; }
-            var have = nearest - r;
-            if (have < cover - 0.001) yield return CoverIssue(i, have, cover);
+            // The host first, then each member it is anchored into: the first that gives the point its cover, else the best of those it lies in.
+            double? best = null;
+            foreach (var member in anchors.Count == 0 ? [host] : (IEnumerable<Member>)[host, .. anchors])
+            {
+                if (!member.Inside(points[i])) continue;
+                var have = member.Nearest(points[i]) - r;
+                if (best == null || have > best) best = have;
+                if (have >= cover - 0.001) break;
+            }
+            if (best is not { } got)
+            {
+                yield return new FreeBarIssue("outside", i, anchored
+                    ? FormattableString.Invariant($"Point {i + 1} of the bar is outside its host and the members it is anchored into.")
+                    : FormattableString.Invariant($"Point {i + 1} of the bar is outside its host."));
+                continue;
+            }
+            if (got < cover - 0.001) yield return CoverIssue(i, got, cover);
         }
+        if (bar.NumOrNull(AnchorageKey) is not { } need || anchors.Count == 0 || shape == null) yield break;
+        var chain = FreeBars.Chain(shape.Centreline);
+        foreach (var member in anchors)
+        {
+            var length = Embedded(member, chain);
+            if (length >= need - 0.001) continue;
+            var at = Math.Max(0, Enumerable.Range(0, points.Count).FirstOrDefault(i => member.Inside(points[i]), 0));
+            yield return new FreeBarIssue("anchorage", at, FormattableString.Invariant(
+                $"The bar is anchored {Mm(length)} mm into {member.Host!.Name}, under the {Mm(need)} mm asked."));
+        }
+    }
+
+    static string Mm(double m) => Math.Round(m * 1000, 1).ToString("0.#", CultureInfo.InvariantCulture);
+
+    static double Embedded(Member member, IReadOnlyList<Vec3> chain)
+    {
+        var sum = 0.0;
+        for (var k = 0; k + 1 < chain.Count; k++) sum += member.InsideLength(chain[k], chain[k + 1]);
+        return sum;
+    }
+
+    /// <summary>
+    /// The length of the bar's centreline (its bends and hooks' tails too) in each member it is anchored into, in the order it lists
+    /// them: {host, name, length (m)}; a member whose box is not kept (the bar follows no host) has no length.
+    /// </summary>
+    public static JsonArray AnchoredLengths(IModelView m, Entity bar, FreeBarShape shape)
+    {
+        var o = new JsonArray();
+        var members = AnchorMembers(m, bar).ToDictionary(x => x.Host!.Id);
+        var chain = FreeBars.Chain(shape.Centreline);
+        foreach (var id in Anchors(bar))
+        {
+            if (m.Get(id) is not { } host) continue;
+            o.Add((JsonNode)new JsonObject
+            {
+                ["host"] = id, ["name"] = host.Name,
+                ["length"] = members.TryGetValue(id, out var member) ? Math.Round(Embedded(member, chain), 4) : null,
+            });
+        }
+        return o;
     }
 
     static FreeBarIssue CoverIssue(int i, double have, double cover) =>
         new("cover", i, FormattableString.Invariant($"At point {i + 1} the bar has {Math.Round(have * 1000, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm of cover, under the {Math.Round(cover * 1000, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm asked."));
 }
 
-/// <summary>The bars carried after every command that changed their host (<see cref="FreeBarHosts"/>).</summary>
+/// <summary>
+/// The bars carried after every command that changed their host (<see cref="FreeBarHosts"/>); a bar whose anchor member changed
+/// takes that member's box as it is now, not moved (docs/plan-rebar-anchored.md): its check then says whether it still lies in it.
+/// </summary>
 sealed class FreeBarFollowUp : ICommandFollowUp
 {
     public JsonNode? After(ICommandContext ctx, IEdit edit, string command, JsonObject args, JsonNode? result)
@@ -226,23 +348,41 @@ sealed class FreeBarFollowUp : ICommandFollowUp
         if (bars.Count == 0) return result;
         var moved = changes.Select(ch => ch.Id).ToHashSet();
         var boxes = new Dictionary<string, HostBox?>();
+        HostBox? BoxOf(Entity host)
+        {
+            if (!boxes.TryGetValue(host.Id, out var box)) boxes[host.Id] = box = HostBox.Of(m, ctx.Services, host);
+            return box;
+        }
         foreach (var bar in bars)
         {
-            var hostId = bar.Str("host")!;
-            if (m.Get(hostId) is not { } host) continue;
-            if (!boxes.TryGetValue(hostId, out var now)) boxes[hostId] = now = HostBox.Of(m, ctx.Services, host);
-            if (now == null) continue;
-            var was = HostBox.From(bar.Attrs[FreeBarHosts.FrameKey]);
-            if (was != null && was.Same(now)) continue;
-            // Moved with its host in this command, or never laid against it: it only takes the box as it is now.
-            if (was == null || moved.Contains(bar.Id))
+            if (m.Get(bar.Str("host")!) is not { } host) continue;
+            JsonObject? attrs = null;
+            if (BoxOf(host) is { } now)
             {
-                var attrs = bar.CloneAttrs();
-                attrs[FreeBarHosts.FrameKey] = now.ToJson();
-                ctx.Replace(bar.With(attrs: attrs));
-                continue;
+                var was = HostBox.From(bar.Attrs[FreeBarHosts.FrameKey]);
+                if (was == null || !was.Same(now))
+                {
+                    // Moved with its host in this command, or never laid against it: it only takes the box as it is now.
+                    if (was == null || moved.Contains(bar.Id)) { attrs = bar.CloneAttrs(); attrs[FreeBarHosts.FrameKey] = now.ToJson(); }
+                    else attrs = FreeBarHosts.Carried(bar, was, now);
+                }
             }
-            ctx.Replace(bar.With(attrs: FreeBarHosts.Carried(bar, was, now)));
+            // The members it is anchored into: their boxes as they are now, the bar left where it is.
+            var anchors = FreeBarHosts.Anchors(bar);
+            if (anchors.Count > 0)
+            {
+                var kept = bar.Attrs[FreeBarHosts.AnchorFramesKey] as JsonObject;
+                JsonObject? frames = null;
+                foreach (var id in anchors)
+                {
+                    if (m.Get(id) is not { } anchor || BoxOf(anchor) is not { } box) continue;
+                    if (HostBox.From(kept?[id]) is { } had && had.Same(box)) continue;
+                    frames ??= kept != null ? (JsonObject)kept.DeepClone() : new JsonObject();
+                    frames[id] = box.ToJson();
+                }
+                if (frames != null) { attrs ??= bar.CloneAttrs(); attrs[FreeBarHosts.AnchorFramesKey] = frames; }
+            }
+            if (attrs != null) ctx.Replace(bar.With(attrs: attrs));
         }
         return result;
     }
@@ -306,6 +446,46 @@ public sealed class HostMesh
             if (hits % 2 == 1) odd++;
         }
         return odd >= 2;
+    }
+
+    /// <summary>
+    /// How much of the segment from <paramref name="a"/> to <paramref name="b"/> lies inside (m): cut where it crosses the faces,
+    /// each piece inside when its middle is (<see cref="Inside"/>).
+    /// </summary>
+    public double InsideLength(Vec3 a, Vec3 b)
+    {
+        var d = b - a;
+        var len = d.Length;
+        if (len < 1e-12) return 0;
+        var ts = new List<double> { 0, 1 };
+        for (var i = 0; i < _a.Length; i++)
+            if (Along(a, d, _a[i], _b[i], _c[i]) is { } t && t > 0 && t < 1) ts.Add(t);
+        ts.Sort();
+        var sum = 0.0;
+        for (var k = 0; k + 1 < ts.Count; k++)
+        {
+            var (t0, t1) = (ts[k], ts[k + 1]);
+            if (t1 - t0 < 1e-9) continue;
+            if (Inside(a + d * ((t0 + t1) / 2))) sum += (t1 - t0) * len;
+        }
+        return sum;
+    }
+
+    /// <summary>Where along <paramref name="d"/> from <paramref name="o"/> (in its lengths) the line crosses the triangle, or null.</summary>
+    static double? Along(Vec3 o, Vec3 d, Vec3 a, Vec3 b, Vec3 c)
+    {
+        var (e1, e2) = (b - a, c - a);
+        var h = Vec3.Cross(d, e2);
+        var det = Vec3.Dot(e1, h);
+        if (Math.Abs(det) < 1e-15) return null;
+        var f = 1 / det;
+        var s = o - a;
+        var u = f * Vec3.Dot(s, h);
+        if (u < -1e-9 || u > 1 + 1e-9) return null;
+        var q = Vec3.Cross(s, e1);
+        var w = f * Vec3.Dot(d, q);
+        if (w < -1e-9 || u + w > 1 + 1e-9) return null;
+        return f * Vec3.Dot(e2, q);
     }
 
     /// <summary>Möller–Trumbore: whether the ray from <paramref name="o"/> along <paramref name="d"/> crosses the triangle ahead of it.</summary>

@@ -18356,6 +18356,16 @@ export const TH: Record<string, string> = {
   "cable over": "สายไฟเกิน",
   "protection": "การป้องกัน",
   "· over": "· เกิน",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "ยึดน้อยกว่าระยะฝังยึดที่จุด",
+  "Pick a member to anchor into": "เลือกชิ้นส่วนที่จะยึดเข้าไป",
+  "That is the bar's host: pick a member its ends continue into.": "นั่นคือชิ้นส่วนหลักของเหล็ก: เลือกชิ้นส่วนที่ปลายของเหล็กต่อเข้าไป.",
+  "Anchored into": "ยึดเข้าใน",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "ชิ้นส่วนที่ปลายเหล็กต่อเข้าไป นอกเหนือจากชิ้นส่วนหลัก: จุดที่อยู่นอกชิ้นส่วนหลักจะถูกตรวจกับชิ้นส่วนที่จุดนั้นอยู่ ด้วยระยะหุ้มของชิ้นส่วนนั้น; เหล็กตามเฉพาะชิ้นส่วนหลัก",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "คลิกชิ้นส่วนในมุมมอง: เหล็กจะถูกยึดเข้าไปในชิ้นส่วนนั้น (หรือเลิกยึด เมื่อคลิกอีกครั้ง)",
+  "No longer anchored into this member": "ไม่ได้ยึดเข้าในชิ้นส่วนนี้แล้ว",
+  "Anchorage": "ระยะฝังยึด",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "ความยาวที่เหล็กควรมีในแต่ละชิ้นส่วนที่ยึดเข้าไป; ที่สั้นกว่าจะถูกแสดง ว่าง: ไม่ตรวจ แสดงเท่านั้น",
 };
 
 /** Phrases with a number or a name in them. */

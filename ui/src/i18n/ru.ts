@@ -18334,6 +18334,16 @@ export const RU: Record<string, string> = {
   "cable over": "превышение по кабелю",
   "protection": "защита",
   "· over": "· превышено",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "Заанкерен меньше длины анкеровки в точке",
+  "Pick a member to anchor into": "Выберите элемент для анкеровки",
+  "That is the bar's host: pick a member its ends continue into.": "Это основа стержня: выберите элемент, в который продолжаются его концы.",
+  "Anchored into": "Заанкерен в",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Элементы, в которые продолжаются концы стержня, помимо основы: точка вне основы проверяется по элементу, в котором она лежит, с его защитным слоем; стержень следует только за основой",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Щёлкните элемент на виде: стержень заанкеривается в нём (или больше нет, при повторном щелчке)",
+  "No longer anchored into this member": "Больше не заанкерен в этом элементе",
+  "Anchorage": "Длина анкеровки",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Длина, которую стержень должен иметь в каждом элементе, где он заанкерен; более короткая отмечается. Пусто: не проверяется, только показывается",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

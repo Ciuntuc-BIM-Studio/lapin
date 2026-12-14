@@ -18324,6 +18324,16 @@ export const LT: Record<string, string> = {
   "cable over": "kabelis viršytas",
   "protection": "apsauga",
   "· over": "· viršyta",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "Įinkaruotas trumpiau nei jo inkaravimo ilgis taške",
+  "Pick a member to anchor into": "Pasirinkite elementą įinkaravimui",
+  "That is the bar's host: pick a member its ends continue into.": "Tai strypo elementas: pasirinkite elementą, į kurį tęsiasi jo galai.",
+  "Anchored into": "Įinkaruotas į",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Elementai, į kuriuos tęsiasi strypo galai, be jo elemento: taškas už elemento tikrinamas pagal elementą, kuriame jis yra, su to elemento apsauginiu sluoksniu; strypas seka tik savo elementą",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Spustelėkite elementą rodinyje: strypas į jį įinkaruojamas (arba nebe, spustelėjus dar kartą)",
+  "No longer anchored into this member": "Nebeįinkaruotas į šį elementą",
+  "Anchorage": "Inkaravimo ilgis",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Ilgis, kurį strypas turi turėti kiekviename elemente, į kurį įinkaruotas; trumpesnis pažymimas. Tuščia: netikrinama, tik rodoma",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

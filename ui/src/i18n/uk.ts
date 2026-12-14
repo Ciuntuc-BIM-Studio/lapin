@@ -18334,6 +18334,16 @@ export const UK: Record<string, string> = {
   "cable over": "перевищення по кабелю",
   "protection": "захист",
   "· over": "· перевищено",
+  // Free bars anchored into neighbouring members (decision 3491).
+  "Anchored less than its anchorage at point": "Заанкерований менше за довжину анкерування в точці",
+  "Pick a member to anchor into": "Виберіть елемент для анкерування",
+  "That is the bar's host: pick a member its ends continue into.": "Це основа стрижня: виберіть елемент, у який продовжуються його кінці.",
+  "Anchored into": "Заанкерований у",
+  "The members its ends continue into, beside its host: a point outside the host is checked against the member it lies in, with that member's cover; the bar follows its host only": "Елементи, у які продовжуються кінці стрижня, крім основи: точка поза основою перевіряється за елементом, у якому вона лежить, з його захисним шаром; стрижень слідує лише за основою",
+  "Click a member in a view: the bar is anchored into it (or no longer, clicked again)": "Клацніть елемент на виді: стрижень заанкерується в ньому (або більше ні, при повторному клацанні)",
+  "No longer anchored into this member": "Більше не заанкерований у цьому елементі",
+  "Anchorage": "Довжина анкерування",
+  "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Довжина, яку стрижень повинен мати в кожному елементі, де він заанкерований; коротша позначається. Порожньо: не перевіряється, лише показується",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

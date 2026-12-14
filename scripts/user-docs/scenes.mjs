@@ -19412,6 +19412,50 @@ export const scenes = [
     },
   },
   {
+    // Free bars anchored into neighbouring members (decisions 3491-3496, docs/plan-rebar-anchored.md): a pier made of three
+    // bodies, a column's bars hosted by the column and anchored into the footing and the cap; the properties list both with the
+    // length the bar has in each; the footing moved alone flags them, the column moved takes them along.
+    id: 'free-bars-anchored',
+    touches: ['rebar', 'structure'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const s = await t.storey();
+      const box = (x0, y0, z0, a, b, c) => ({
+        positions: [x0, y0, z0, x0 + a, y0, z0, x0 + a, y0 + b, z0, x0, y0 + b, z0, x0, y0, z0 + c, x0 + a, y0, z0 + c, x0 + a, y0 + b, z0 + c, x0, y0 + b, z0 + c],
+        indices: [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7],
+      });
+      const body = async (cls, name, b) => (await t.cmd('element.createBody', { ifcClass: cls, storey: s, body: b, name, owner: 'script:guide' })).id;
+      const footing = await body('IfcFooting', 'Pier footing', box(-1.5, -1.5, -1.2, 3, 3, 1.2));
+      const column = await body('IfcColumn', 'Pier column', box(-0.6, -0.6, 0, 1.2, 1.2, 4));
+      const cap = await body('IfcBeam', 'Pier cap', box(-1, -2, 4, 2, 4, 1));
+      const id = (await t.cmd('rebar.addBar', {
+        points: [[-0.518, -0.518, -1.05], [-0.518, -0.518, 4.85]], diameter: 0.032, host: column, cover: 0.05, count: 5, spacing: 0.259, direction: [1, 0, 0],
+        hooks: { start: { angle: 90, toward: [0, 1, 0] }, end: { angle: 135, toward: [0, 1, 0] } }, anchorHosts: [footing, cap],
+      })).id;
+      const described = () => t.call('doc.query', { name: 'rebar.describeBar', args: { id } });
+      const d = await described();
+      t.expect(d?.issues?.length === 0 && d?.anchored?.length === 2, 'anchored into the footing and the cap, the column bars are not flagged');
+      await t.cmd('view.graphics', { id: '3d', category: 'rebar', value: { hidden: false } });
+      await t.ui({ view: '3d', selection: id, selected: [id], keyPlan: false });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await t.until(async () => (await page.locator('aside.props [data-field=free-bar-anchors]').count()) === 1, 'the bar\'s properties list the members it is anchored into');
+      await propsTab(t, 'data');
+      await t.until(async () => (await page.locator('aside.props [data-field=free-bar-anchor]').count()) === 2, 'both members listed');
+      await t.wait(600);
+      await t.shot('free-bar-anchored', { of: 'aside.props [data-field=free-bar]', pad: 6 });
+      // The footing moved alone: the bars stay where they are and are flagged; undone, the column moved takes them along.
+      await t.cmd('element.transform', { ids: [footing], op: 'move', by: [2, 0] });
+      t.expect((await described())?.issues?.some((x) => x.code === 'outside'), 'the footing moved alone: the bars stay and are flagged');
+      await page.evaluate(async () => (await import('/src/engine/session.ts')).undo());
+      await t.until(async () => (await described())?.issues?.length === 0, 'the footing back: not flagged');
+      await t.cmd('element.transform', { ids: [column], op: 'move', by: [0.2, 0] });
+      t.expect((await described())?.issues?.length === 0, 'the column moved: its bars with it, still in the footing and the cap');
+      await t.ui({ selection: null, selected: [], keyPlan: true });
+    },
+  },
+  {
     // A drawn bar made a model bar (decision 1425) and the model bars labelled in a cross-section (decision 1426): a beam with
     // three bottom bars drawn in its section along and laid across by the cover; selected, Bar to the model replaces them with
     // a set of three model bars hosted in the beam; the cross-section at LOD 300 cuts them and labels them 3Ø16.
