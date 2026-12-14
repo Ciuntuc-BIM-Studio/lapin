@@ -143,26 +143,75 @@ public static class ProvidedSlabSteel
     }
 
     /// <summary>
-    /// Whether a region holds the whole strip: its four corners, its edges' middles and its centre inside. A region whose edge cuts
-    /// between those points is not caught, which a region drawn round a column (the case this reads) never does.
-    /// </summary>
-    /// <summary>
     /// Whether a set's region holds the column's strip: 6.4.4(1) counts the bars over the column plus 3d either side, and at an edge
     /// or a corner column that strip runs past the slab's edge, where no bars are laid and none are asked for — the part the slab
-    /// holds is what the region must cover, so a set over the whole slab counts at the columns on its perimeter too.
+    /// holds is what the region must cover, so a set over the whole slab counts at the columns on its perimeter too. Corners alone
+    /// miss a region edge that runs through the held strip, so every corner of the held part is tested and no edge of the region
+    /// may pass through its inside.
     /// </summary>
     static bool Holds(IReadOnlyList<Vec2> region, IReadOnlyList<Vec2> strip, IReadOnlyList<Vec2> slab)
     {
+        const double Tol = 1e-9;
+        // The corners of the part of the strip the slab holds: the strip's own corners in the slab, the slab's corners in the
+        // strip, and where the two outlines cross.
         var held = new List<Vec2>();
+        foreach (var p in strip) if (Polygon2.Contains(slab, p)) held.Add(p);
+        foreach (var p in slab) if (Polygon2.Contains(strip, p)) held.Add(p);
         for (var i = 0; i < strip.Count; i++)
         {
-            var a = strip[i];
-            var b = strip[(i + 1) % strip.Count];
-            foreach (var p in new[] { a, new Vec2((a.X + b.X) / 2, (a.Y + b.Y) / 2) }) if (Polygon2.Contains(slab, p)) held.Add(p);
+            var (a, ab) = (strip[i], strip[(i + 1) % strip.Count] - strip[i]);
+            for (var j = 0; j < slab.Count; j++)
+            {
+                var (c, cd) = (slab[j], slab[(j + 1) % slab.Count] - slab[j]);
+                var den = Vec2.Cross(ab, cd);
+                if (Math.Abs(den) < 1e-18) continue;
+                var (t, u) = (Vec2.Cross(c - a, cd) / den, Vec2.Cross(c - a, ab) / den);
+                if (t < -Tol || t > 1 + Tol || u < -Tol || u > 1 + Tol) continue;
+                held.Add(a + ab * t);
+            }
         }
-        var middle = new Vec2(strip.Average(p => p.X), strip.Average(p => p.Y));
-        if (Polygon2.Contains(slab, middle)) held.Add(middle);
-        return held.Count > 0 && held.All(p => Polygon2.Contains(region, p));
+        if (held.Count == 0) return false;
+        // On the region's edge counts as inside: a set drawn along the slab's outline has its corners on the held strip's edge.
+        if (held.Any(p => !Polygon2.Contains(region, p, 1e-6))) return false;
+        // A region edge crossing the held strip leaves a band of it with no bars, which no corner shows.
+        for (var i = 0; i < region.Count; i++)
+        {
+            var (a, ab) = (region[i], region[(i + 1) % region.Count] - region[i]);
+            var ts = new List<double> { 0, 1 };
+            foreach (var ring in new[] { strip, slab })
+                for (var j = 0; j < ring.Count; j++)
+                {
+                    var (c, cd) = (ring[j], ring[(j + 1) % ring.Count] - ring[j]);
+                    var den = Vec2.Cross(ab, cd);
+                    if (Math.Abs(den) < 1e-18) continue;
+                    var t = Vec2.Cross(c - a, cd) / den;
+                    if (t > 0 && t < 1) ts.Add(t);
+                }
+            ts.Sort();
+            for (var k = 0; k + 1 < ts.Count; k++)
+            {
+                if (ts[k + 1] - ts[k] < 1e-12) continue;
+                var m = a + ab * ((ts[k] + ts[k + 1]) / 2);
+                if (Inside(strip, m) && Inside(slab, m)) return false;
+            }
+        }
+        return true;
+
+        // Strictly inside a ring: not on its boundary, which a region drawn along the slab's edge runs on.
+        static bool Inside(IReadOnlyList<Vec2> ring, Vec2 p) => Polygon2.Contains(ring, p) && Away(ring, p) > 1e-7;
+    }
+
+    static double Away(IReadOnlyList<Vec2> ring, Vec2 p)
+    {
+        var best = double.MaxValue;
+        for (var i = 0; i < ring.Count; i++)
+        {
+            var (a, ab) = (ring[i], ring[(i + 1) % ring.Count] - ring[i]);
+            var l2 = Vec2.Dot(ab, ab);
+            var t = l2 < 1e-18 ? 0 : Math.Clamp(Vec2.Dot(p - a, ab) / l2, 0, 1);
+            best = Math.Min(best, (p - (a + ab * t)).Length);
+        }
+        return best;
     }
 
     /// <summary>A set's own region in plan, as the rebar module writes it; null when it has none (the whole host).</summary>

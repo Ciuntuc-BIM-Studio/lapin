@@ -500,6 +500,64 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_region_that_omits_a_band_of_the_strips_slab_held_part_is_named()
+    {
+        // 6.4.4(1)'s strip at an edge column runs past the slab's edge; only the part the slab holds is asked of the set's region.
+        // A region whose edge leaves a band of that held part with no bars is named, as one missing a corner is, and a region over
+        // the whole slab counts.
+        (Fixture F, string Slab, JsonObject Check, JsonObject Surface) Run(JsonArray? region)
+        {
+            var (f, slab, _) = FlatSlabWithColumn();
+            var type = (string)f.Run("structure.createColumnType", new JsonObject
+            {
+                ["name"] = "CE30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
+            })!["id"]!;
+            f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 1.5, ["y"] = 0, ["typeId"] = type });
+            f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 1.5, ["y"] = 0 });
+            var a = new JsonObject { ["host"] = slab, ["layer"] = "T1", ["angle"] = 0, ["diameter"] = 0.016, ["step"] = 0.15 };
+            if (region != null) a["region"] = region;
+            f.Run("rebar.addSet", a);
+            var (check, surface) = PunchingOf(f, slab, "CE30x30");
+            return (f, slab, check, surface);
+        }
+        var (_, _, plain, _) = Run(null);
+        // The strip reaches 3d = 0.462 m past the 0.3 m column: y from -0.612 m to 0.612 m, of which the slab holds -0.15 m up.
+        // The region's bottom at -0.05 m leaves the band between -0.15 m and -0.05 m empty, though it holds every corner the
+        // strip has inside the slab.
+        var (_, _, band, surfaceBand) = Run(AnalysisRunTests.Rect(0.5, -0.05, 2.5, 1.0));
+        Assert.Contains(surfaceBand["notes"]!.AsArray(), n => ((string?)n)!.Contains("does not cover the column's strip") && ((string?)n)!.Contains("CE30x30"));
+        Assert.Equal(Val(band, "ρl (required steel)"), Val(band, "ρl"), 4);
+        Assert.True(Val(plain, "ρl") > Val(band, "ρl"));
+        Assert.Contains("no rebar set reaches the column", (string?)band["note"]);
+        // A region over the whole slab holds all the strip the slab holds and is counted, as a set with no region is.
+        var (_, _, whole, surfaceWhole) = Run(AnalysisRunTests.Rect(-0.15, -0.15, 6.15, 4.15));
+        Assert.DoesNotContain(surfaceWhole["notes"]!.AsArray(), n => ((string?)n)!.Contains("does not cover the column's strip") && ((string?)n)!.Contains("CE30x30"));
+        Assert.Equal(Val(plain, "ρl"), Val(whole, "ρl"), 4);
+    }
+
+    [Fact]
+    public void An_edge_columns_link_layout_is_checked_against_the_sides_it_does_not_open_onto()
+    {
+        // The outermost ring stands its Last beyond the column's face and must fit in the slab — but the free edge the column
+        // opens onto is where the layout is drawn to stop, so a flush edge column whose links fit inward is verified, not warned of.
+        var t = AnalysisRunTests.Frame6x4(rebar: true);
+        var f = t.F;
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "CE30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 1.5, ["y"] = 0, ["typeId"] = type });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 1.5, ["y"] = 0 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 15 });
+        var (check, _) = PunchingOf(f, t.Slab, "CE30x30");
+        var note = (string?)check["note"];
+        Assert.Contains("Punching shear reinforcement is required", note);
+        Assert.True(Val(check, "outermost") > 0, $"outermost {Val(check, "outermost")} m");
+        Assert.DoesNotContain("does not fit", note);
+        Assert.True((bool)check["done"]!, $"done false: {note}");
+    }
+
+    [Fact]
     public void A_corner_column_gets_its_punching_check_on_the_quarter_perimeter()
     {
         var t = AnalysisRunTests.Frame6x4(rebar: true);

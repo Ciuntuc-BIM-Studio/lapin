@@ -1224,12 +1224,9 @@ public sealed class DesignRun
             // The loaded area's perimeter u0 (6.4.2(1)) and how far the control perimeter reaches from the column's axis: a
             // rectangle's 2(w + d) half its longer side out at a face, or half its diagonal out at a corner where the rounded offset
             // goes farthest; a circle's πD its radius out. The farther figure is what an opening can cross.
-            var (u0, reach, far) = round
-                ? (Math.PI * sh.Width, sh.Width / 2, sh.Width / 2)
-                : (2 * (sh.Width + sh.Depth), Math.Max(sh.Width, sh.Depth) / 2, Math.Sqrt(sh.Width * sh.Width + sh.Depth * sh.Depth) / 2);
-            // The slab's nearest edge from the column's centre: the links' outermost perimeter stands reach + Last from the centre
-            // (6.4.5(4)) and has to stay inside.
-            var edge = PlanDistance(outline, centre);
+            var (u0, far) = round
+                ? (Math.PI * sh.Width, sh.Width / 2)
+                : (2 * (sh.Width + sh.Depth), Math.Sqrt(sh.Width * sh.Width + sh.Depth * sh.Depth) / 2);
             // 6.4.4(1)'s d and the strip its ρl is counted over are found by turns: a set's bars count in a strip 3d wide, and
             // counting them moves d. A set whose region edge meets the strip's edge that way makes the two trade places for ever, so
             // each pass is remembered; a depth seen twice means no settled pair exists, and the shallowest of them is taken, because
@@ -1297,7 +1294,9 @@ public sealed class DesignRun
             // sides of its face and two quarter arcs of radius 2d, u1* = c2 + 2c1 + 2πd, at two edges (a corner column) two sides and
             // one arc, u1* = c1 + c2 + πd, and u0 is the face perimeter there, 1.5d up each side at most (6.4.5(3)). β is Figure
             // 6.21N's simplified value for the position, 1.4 at an edge column and 1.5 at a corner one (6.4.3(3)).
-            var cut = NearEdges(outline, centre, far + 2 * d).Where(e => e.Distance < HalfExtent(e.Out) + 2 * d - 1e-9).ToList();
+            var sides = NearEdges(outline, centre, double.MaxValue);
+            var cutAt = Enumerable.Range(0, sides.Count).Where(i => sides[i].Distance < HalfExtent(sides[i].Out) + 2 * d - 1e-9).ToList();
+            var cut = cutAt.Select(i => sides[i]).ToList();
             var position = cut.Count == 0 ? "interior" : cut.Count == 1 ? "edge" : "corner";
             var (u1full, u0Here, u1Here) = (u0 + 4 * Math.PI * d, u0, u0 + 4 * Math.PI * d);
             var (c1Here, c2Here) = (0.0, 0.0);
@@ -1437,6 +1436,22 @@ public sealed class DesignRun
                 (null, not null) => "the top bars laid in y, and the project's cover and bar in x (no top set reaches the column that way)",
                 _ => "the project's cover and bar (no top set reaches the column)",
             };
+            // The outermost ring stands its Last out beyond the column's face and has to stay in the slab. Toward a side it reaches
+            // the column's half extent in that direction plus Last, a side oblique to the column's faces taking the ring's corner;
+            // at an edge or a corner column the sides it opens onto (the cut) are where the layout is drawn to stop, so only the
+            // other sides are asked. A chamfer or any other side is asked like the rest.
+            double RingToward(Vec2 u, double last) => round
+                ? sh.Width / 2 + last
+                : HalfExtent(u) + last * (Math.Abs(Vec2.Dot(u, eDepth)) + Math.Abs(Vec2.Dot(u, eWidth)));
+            (double Distance, double Need)? over = null;
+            if (links is { } l0)
+                for (var i = 0; i < sides.Count; i++)
+                {
+                    if (cutAt.Contains(i)) continue;
+                    var reaches = RingToward(sides[i].Out, l0.Last);
+                    if (reaches > sides[i].Distance - 1e-9 && (over is not { } was || reaches - sides[i].Distance > was.Need - was.Distance))
+                        over = (sides[i].Distance, reaches);
+                }
             var crushes = worstVEd0Ratio > 1 + 1e-9;
             var note = (res.VEd0 > res.VRdMax
                     ? "vEd at u0 is over vRd,max: the slab crushes at the loaded area, where no punching shear reinforcement helps"
@@ -1469,8 +1484,8 @@ public sealed class DesignRun
                     ? $"9.4.1(3) asks two bottom bars each way through an internal column; no bottom rebar set reaches the column in {(barsX is null ? "x" : "y")}, so the check reads none. "
                     : "")
                 + (links != null && t < 0.2 - 1e-9 ? "A slab under 200 mm deep takes no shear reinforcement (9.3.2(1)). " : "")
-                + (links is { } ll && reach + ll.Last > edge - 1e-9
-                    ? $"The outermost perimeter of links stands {reach + ll.Last:0.00} m from the column's centre, past the slab's edge at {edge:0.00} m: the layout does not fit in this slab. "
+                + (over is { } ov
+                    ? $"The outermost perimeter of links reaches {ov.Need:0.00} m from the column's centre toward a slab side, past that side at {ov.Distance:0.00} m: the layout does not fit in this slab. "
                     : "")
                 + "Not checked: column capitals and drop panels, the links as laid (this check designs them), bent-up bars and stud rails (6.4.5, 9.4.3, 9.4.1(3))."
                 + (framed != null ? " Beams frame into the column along one direction only: checked as a flat slab with the column's whole reaction, the beams' shear included (on the safe side)." : "");
@@ -1492,15 +1507,7 @@ public sealed class DesignRun
             // needed, vEd at u1 over vRd,c (6.4.4(1)). Where the links are designed they carry all that is over the concrete, so the
             // slab reads as what its concrete takes; a slab that crushes, is too thin, or whose layout does not fit still fails.
             var limit = Math.Max(worstVEd0Ratio, links is null ? Math.Max(res.VEd0 / res.VRdMax, res.VEd1 / res.VRdc) : res.VEd0 / res.VRdMax);
-            // The outermost ring has to stand in the slab. At an edge or a corner column the free edge is where the layout is cut,
-            // so the room is the nearest side the column does not open onto — a ring 0.94 m out needs that much slab inward, not
-            // that much past the facade.
-            var room = position == "interior"
-                ? edge
-                : NearEdges(outline, centre, double.MaxValue)
-                    .Where(e => !cut.Any(c => Vec2.Dot(c.Along, e.Along) > 0 && Vec2.Dot(c.Out, e.Out) > 0))
-                    .Select(e => e.Distance).DefaultIfEmpty(edge).Min();
-            var fits = links is not { } l2 || (t >= 0.2 - 1e-9 && reach + l2.Last <= room - 1e-9);
+            var fits = links is not { } l2 || (t >= 0.2 - 1e-9 && over == null);
             checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{c.Ndp.Norm} 6.4", limit,
                 values, note, fits)
             { Combination = sets[worstSet].Key, CombinationName = sets[worstSet].Name });
@@ -1576,7 +1583,7 @@ public sealed class DesignRun
             // a column is left out before its perimeters are read.
             var n = along.Perp;
             if (Vec2.Dot(n, p - a) > 0) n = -n;
-            var distance = Math.Abs(Vec2.Dot(p - a, n));
+            var distance = (p - (a + ab * t)).Length;
             var at = found.FindIndex(e => Math.Abs(Vec2.Cross(e.Along, along)) < Math.Sin(SameSide)
                 && Vec2.Dot(e.Along, along) > 0 && Vec2.Dot(e.Out, n) > 0);
             if (at < 0) found.Add((distance, along, n));
