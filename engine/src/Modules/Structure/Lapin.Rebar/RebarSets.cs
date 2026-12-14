@@ -337,12 +337,8 @@ public static class RebarSets
             if (faceOn)
             {
                 var places = laid.Pieces.Select(p => p.Position).Distinct().Order().ToList();
-                var keep = s.Show switch
-                {
-                    "all" => places,
-                    "ends" => places.Count > 3 ? [places[0], places[places.Count / 2], places[^1]] : places,
-                    _ => [places[places.Count / 2]],
-                };
+                // The view's display for it, its own (or its old show), the project's, the middle one (decision 3480).
+                var keep = RebarDisplay.Of(e, "sets", st, c.View).Pick(places.Count).Select(i => places[i]).ToList();
                 shown = laid.Pieces.Where(p => keep.Contains(p.Position));
             }
             var (dots, lines) = Rebar3D.Project(c, shown.Select(p => faceOn ? new[] { p.A, p.B } : p.Chain), limit, plan);
@@ -509,12 +505,7 @@ public static class RebarSets
                 default: throw new CommandException("A stagger is true, false or a distance in metres.");
             }
         }
-        if (a.ContainsKey("show"))
-        {
-            var sh = (string?)a["show"] ?? "one";
-            if (!Rebars.Shows.Contains(sh)) throw new CommandException("A set shows all its bars, its ends, or one.");
-            if (sh == "one") attrs.Remove("show"); else attrs["show"] = sh;
-        }
+        RebarDisplay.Write(attrs, a, "one", "A set");
         if (a.ContainsKey("mark"))
         {
             var n = Json.Number(a["mark"]) ?? throw new CommandException("mark is a number.");
@@ -544,14 +535,14 @@ public static class RebarSets
             new("diameter", "Diameter", "length", Min: 0.004, Max: 0.05), new("mode", "Laid by", "choice", Choices: Modes),
             new("step", "Spacing", "length", Min: 0.03), new("count", "Bars", "number", Min: 1), new("cover", "Cover", "length", Min: 0),
             new("legs", "Legs", "length", Min: 0), new("splice", "Lapped at the stock length", "bool"), new("lap", "Lap", "length", Min: 0),
-            new("lapDiameters", "Lap (diameters)", "number", Min: 10, Max: 200), new("stagger", "Staggered splices", "bool"), new("show", "Shown", "choice", Choices: Rebars.Shows),
+            new("lapDiameters", "Lap (diameters)", "number", Min: 10, Max: 200), new("stagger", "Staggered splices", "bool"),
             new("mark", "Mark", "number", Min: 1), new(RebarMarks.PrefixKey, "Mark prefix", "text"), new("steel", "Steel", "choice", Choices: RebarShapes.Steels),
             new("excludeSchedule", "Not in the schedule", "bool"), new(Rebars.PartitionKey, "Partition", "text"),
         ], "#0e7490", Kind: "annotation"));
 
         // A set in a slab, a footing or a straight wall: {host | viewId + at | viewId + region, layer?, direction? (x, y, horizontal, vertical) | angle?,
         // diameter?, mode? (spacing, count), step?, count?, cover?, region?: [[x, y]…] (a slab's, in plan), legs?, splice?, lap?: m, lapDiameters?, stagger?: true | m,
-        // show?, mark?, markPrefix?, partition?, steel?}.
+        // show?, display?: {mode, index?, count?, indices?} (decision 3480), mark?, markPrefix?, partition?, steel?}.
         r.Command("addSet", "Rebar set", (ctx, a) =>
         {
             var host = HostOf(ctx, a);
@@ -596,6 +587,7 @@ public static class RebarSets
             o["lengths"] = new JsonArray(specs.Select(x => (JsonNode)new JsonObject { ["shape"] = x.Spec.Shape, ["length"] = Math.Round(RebarShapes.Length(x.Spec), 3), ["count"] = x.Count }).ToArray());
             o["total"] = Math.Round(total, 3);
             o["mass"] = Math.Round(total * RebarShapes.MassPerMetre(laid.Spec.Diameter), 2);
+            o["display"] = RebarDisplay.Of(e, "sets", st).ToJson();
             o["label"] = LabelStyle.Resolve("sets", st, element: RebarLabels.StyleOf(e)).Text(new LabelFacts(laid.Lines.ToString(CultureInfo.InvariantCulture), laid.Spec.Diameter, laid.StepText, null, RebarMarks.TextOf(st, e), e.Str("steel") ?? st.Steel, laid.Spec.Layer, st.SymbolOf(e.Str("steel") ?? st.Steel)), st.Notation);
             return o;
         });

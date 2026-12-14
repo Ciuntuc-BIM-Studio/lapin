@@ -8,9 +8,27 @@ import { useRebarCatalog } from './RebarSection';
 import { steelChoices, useRebarRules } from './rebarRules';
 import { LengthField, NumberField } from '../../shell/cells';
 import { NotationFields } from '../../shell/NotationFields';
+import { ShownFields } from './ShownFields';
+import { DEFAULT_DISPLAY, readDisplay, type DisplayKind } from './display';
 import { LabelStyleFields, MARK_GROUPS, useRebarSettings, type LabelKind, type MarkGroup, type LabelStylePatch, type RebarSettings as Settings } from './LabelStyleFields';
 
-const KINDS: { id: LabelKind; label: string }[] = [{ id: 'bars', label: 'Bars' }, { id: 'stirrups', label: 'Stirrups on the type' }, { id: 'columnBars', label: 'Column bars' }, { id: 'runs', label: 'Distributions' }, { id: 'sets', label: 'Rebar sets' }];
+const KINDS: { id: LabelKind; label: string }[] = [{ id: 'bars', label: 'Bars' }, { id: 'stirrups', label: 'Stirrups on the type' }, { id: 'columnBars', label: 'Column bars' }, { id: 'runs', label: 'Distributions' }, { id: 'sets', label: 'Rebar sets' }, { id: 'freeSets', label: 'Free bar sets' }];
+const SHOWN_KINDS: { id: DisplayKind; label: string }[] = [{ id: 'runs', label: 'Distributions' }, { id: 'sets', label: 'Rebar sets' }, { id: 'freeSets', label: 'Free bar sets' }];
+
+/** Which bars each kind of distribution shows where it says nothing itself (decision 3480). */
+function ShownDefaults({ s }: { s: Settings }) {
+  return (
+    <div data-field="rebar-shown-defaults">
+      <p className="eyebrow">Shown by default</p>
+      {SHOWN_KINDS.map((k) => (
+        <label key={k.id} className="field-line"><span className="eyebrow">{k.label}</span>
+          <ShownFields value={readDisplay(s.display?.[k.id]) ?? DEFAULT_DISPLAY[k.id]} testId={`rebar-shown-default-${k.id}`} onChange={(d) => void execute('rebar.setSettings', { display: { [k.id]: d } })} />
+        </label>
+      ))}
+      <p className="muted small">A distribution, a set or a view may show other bars; seen across, a view draws every bar.</p>
+    </div>
+  );
+}
 
 /** The stock length bars come in (6 m, 12 m, or any) and the lap a split bar overlaps by (50Ø, or a value), decision 227. */
 function StockAndLapFields({ s, set }: { s: Settings; set: (patch: Partial<Settings>) => void }) {
@@ -107,12 +125,13 @@ export function RebarSettingsDialog() {
           <StockAndLapFields s={s} set={set} />
           <p className="muted small">A bar longer than the stock length is cut in two with Split bar, the lap where you put it (from one station to another along the bar); this lap length is taken when only one point is given. Each piece has its own mark in the schedule.</p>
           <MarksBlock s={s} />
+          <ShownDefaults s={s} />
           <NotationFields domain="rebar" />
           <p className="eyebrow">Labels</p>
           <label className="field-line"><span className="eyebrow">For</span>
             <select value={kind} onChange={(e) => setKind(e.target.value as LabelKind)}>{KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select>
           </label>
-          <LabelStyleFields key={kind} style={s.labels[kind]} onChange={setLabel} testId="rebar-settings-label" withLine={kind === 'stirrups' || kind === 'runs'} />
+          <LabelStyleFields key={kind} style={s.labels[kind]} onChange={setLabel} testId="rebar-settings-label" withLine={kind === 'stirrups' || kind === 'runs' || kind === 'sets' || kind === 'freeSets'} />
           <p className="muted small">A type and a bar may change any field of theirs; a mark's balloon is never drawn empty. Drag a label by its grip; a dragged one keeps its place on that view. Drag the leader's middle to bend it, a string's middle to move it off the bars.</p>
         </div>
       </div>

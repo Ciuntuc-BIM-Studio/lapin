@@ -10,7 +10,8 @@ import { execute, query, useSession } from '../../engine/session';
 import { LengthField, NumberField } from '../../shell/cells';
 import { lengthText } from '../../engine/unitsStore';
 import { PartitionInput } from './partitions';
-import { MarkPrefixField, useRebarCatalog } from './RebarSection';
+import { LabelBlock, MarkPrefixField, useRebarCatalog } from './RebarSection';
+import { ShownBlock } from './ShownFields';
 import { diameterChoices, useRebarRules } from './rebarRules';
 import { insertPoint, isFreeBar, pointsOf, removePoint, type P3 } from './freeBar';
 
@@ -132,6 +133,8 @@ export function FreeBarSection({ node }: { node: NodeDto }) {
         <PartitionInput value={typeof p.partition === 'string' ? p.partition : ''} onCommit={(v) => set({ partition: v })} />
       </label>
       <label className="check small"><input type="checkbox" checked={p.excludeSchedule === true} onChange={(e) => set({ excludeSchedule: e.target.checked })} /> Not in the schedule</label>
+      {count > 1 && <ShownBlock node={node} kind="freeSets" />}
+      <LabelBlock node={node} kind={count > 1 ? 'freeSets' : 'bars'} command="rebar.updateBar" />
       <div className="eyebrow">Points</div>
       <table className="small" data-field="free-bar-points">
         <tbody>

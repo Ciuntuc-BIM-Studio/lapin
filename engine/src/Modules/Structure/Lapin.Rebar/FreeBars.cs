@@ -627,12 +627,13 @@ public static class FreeBars
             ["area"] = Math.Round(AreaOf(e) * 1e6, 3), ["massPerMetre"] = Math.Round(MassPerMetre(e), 5), ["ownMass"] = OwnMassPerMetre(e) != null,
             ["bvbs"] = shape.Planar ? "BF2D" : "BF3D only",
             ["issues"] = new JsonArray([.. shape.Issues.Select(x => (JsonNode)x.ToJson())]),
+            ["display"] = RebarDisplay.Of(e, RebarDisplay.FreeKind(e), st).ToJson(),
         };
     }
 
     // ------------------------------------------------------------ registration
 
-    static readonly HashSet<string> Keys = [FreeBarHosts.CoverKey, FreeBarHosts.FollowKey, "points", "diameter", "steel", "bendRadius", "hooks", "mark", RebarMarks.PrefixKey, Rebars.PartitionKey, "host", "count", "spacing", "direction", "path", AlignKey, AreaKey, MassKey, "excludeSchedule", "name"];
+    static readonly HashSet<string> Keys = [FreeBarHosts.CoverKey, FreeBarHosts.FollowKey, "points", "diameter", "steel", "bendRadius", "hooks", "mark", RebarMarks.PrefixKey, Rebars.PartitionKey, "host", "count", "spacing", "direction", "path", AlignKey, AreaKey, MassKey, "excludeSchedule", "name", RebarDisplay.Key, LabelStyle.Key];
 
     public static void Register(IModuleRegistry r)
     {
@@ -859,6 +860,18 @@ public static class FreeBars
         }
         if (a.ContainsKey(FreeBarHosts.FollowKey)) { if (a[FreeBarHosts.FollowKey] is JsonValue fv && fv.TryGetValue<bool>(out var follow) && !follow) attrs[FreeBarHosts.FollowKey] = false; else attrs.Remove(FreeBarHosts.FollowKey); }
         if (a.ContainsKey("excludeSchedule")) { if (a["excludeSchedule"] is JsonValue ev && ev.TryGetValue<bool>(out var ex) && ex) attrs["excludeSchedule"] = true; else attrs.Remove("excludeSchedule"); }
+        // Which of a set's bars the views draw (decision 3480) and its label's own style (decision 3482), as a set's.
+        if (a.ContainsKey(RebarDisplay.Key)) { if (BarDisplay.Checked(a[RebarDisplay.Key]) is { } dv) attrs[RebarDisplay.Key] = dv; else attrs.Remove(RebarDisplay.Key); }
+        if (a.ContainsKey(LabelStyle.Key))
+        {
+            if (a[LabelStyle.Key] is JsonObject lo && lo.ContainsKey("style"))
+            {
+                if (attrs[LabelStyle.Key] is not JsonObject label) attrs[LabelStyle.Key] = label = new JsonObject();
+                if (LabelStyle.Patch(label["style"] as JsonObject, lo["style"]) is { } stl) label["style"] = stl; else label.Remove("style");
+                if (label.Count == 0) attrs.Remove(LabelStyle.Key);
+            }
+            else if (a[LabelStyle.Key] == null) attrs.Remove(LabelStyle.Key);
+        }
         foreach (var k in a.Select(kv => kv.Key))
             if (k != "id" && k != "storeyId" && k != "fromCurve" && !Keys.Contains(k)) throw new CommandException($"A free bar has no „{k}”.");
     }

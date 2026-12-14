@@ -93,7 +93,7 @@ Carcasa se desenează ca barele unui stâlp: puncte și inelul spiralei în tăi
 
 ## Etrieri pe o grindă
 
-**Etrieri pe traseu** ia cele două capete ale unui traseu; etrierii se întind așa încât unul să stea la fiecare capăt, la pasul ales (150 mm implicit). **Zonele** schimbă pasul pe parcurs: **Treimi** pune la fiecare capăt un pas de două ori mai des, cum cere o grindă seismică; eticheta spune `25Ø8/100-200`. Îi arăți pe toți, doar capetele și mijlocul cu o linie întreruptă între ele, sau unul.
+**Etrieri pe traseu** ia cele două capete ale unui traseu; etrierii se întind așa încât unul să stea la fiecare capăt, la pasul ales (150 mm implicit). **Zonele** schimbă pasul pe parcurs: **Treimi** pune la fiecare capăt un pas de două ori mai des, cum cere o grindă seismică; eticheta spune `25Ø8/100-200`. Îi arăți pe toți, doar capetele și mijlocul cu o linie întreruptă între ele, unul, câțiva din mijloc sau pe cei aleși de tine (vezi [Barele arătate](#barele-aratate-si-capetele-sirului)).
 
 ## Extrasul
 
@@ -175,7 +175,7 @@ Bara uneltei alege **Stratul**, **Direcția**, **Diametrul** și **Distanța** c
 
 **Suprapus la lungimea de livrare.** O bară mai lungă decât lungimea de livrare din Setări armare e tăiată cu suprapunere (cea din setări); debifează ca să păstrezi o singură bară lungă. Setul poate avea o **Suprapunere** proprie, ca lungime sau în diametre (40 pentru 40Ø), înaintea celei din setări; **Înnădiri decalate** mută înnădirile fiecărei a doua bare cu 1,3 suprapuneri (EC2 socotește suprapunerile mai apropiate de atât ca fiind în aceeași secțiune), ca suprapunerile vecine să nu stea una lângă alta: acele bare încep cu o bucată mai scurtă cu atât. În Setări armare suprapunerea e o lungime sau **În diametre** (50Ø dacă nu scrii alt număr). `rebar.add` dintr-un script așază o bară desenată de-a curmezișul desenului și la un `offset` (`across: {count, mode, step, offset}`, metri față de planul desenului).
 
-**Ce arată planurile și secțiunile.** **Vizibil** alege câte bare desenează un plan: **O bară** cu eticheta, **Capetele** sau **Toate barele**. Într-o secțiune prin gazdă, barele sunt punctele care sunt.
+**Ce arată planurile și secțiunile.** **Vizibil** alege ce bare desenează un plan: **O bară** cu eticheta (cea din mijloc, dacă nu alegi alta), **Capetele**, **Toate barele**, **Bare din mijloc** sau **Bare alese** (vezi [Barele arătate](#barele-aratate-si-capetele-sirului)). Într-o secțiune prin gazdă, barele sunt punctele care sunt.
 
 **Eticheta.** Un set e etichetat cu numărul, diametrul, distanța și stratul: `28Ø12/150 B1`, cu marca într-un balon și un șir de cotă de-a lungul barelor. Le plasezi și le tragi cu mânerele lor; mânerul șirului îl alunecă de-a lungul barelor. Stilul etichetei e felul **Seturi de armare** al etichetelor din Setări armare (și al setului însuși).
 
@@ -188,6 +188,22 @@ Proprietățile setului dau lungimile și masa lui:
 **Extrasele.** Extrasul de armare primește câte un rând pentru fiecare lungime a unui set; lista de îndoire după standard numerotează fiecare lungime ca submarcă a setului (12a, 12b…). Seturile nu se exportă în IFC din modulul liber. Seturile de sus sunt armătura întinsă ρl pe care o numără verificarea la punzonare a unei plăci de beton: seturile T1 și T2 la 0° pe x și la 90° pe y, în fâșia stâlpului (vezi [Verificări de calcul](analysis.md#verificari-de-calcul)).
 
 **Setări armare** ține alegerile proiectului: o culoare pentru fiecare diametru, mărimile textului și ale balonului pe hârtie, oțelul, acoperirea, lungimile segmentelor scrise pe bare și stilul etichetelor pentru fiecare fel.
+
+## Barele arătate și capetele șirului
+
+Un plan sau o secțiune a unei plăci cu sute de bare se citește mai bine, și se desenează mai repede, când o distribuție arată doar câteva dintre bare, cum le desenează de mână un proiectant: o bară sau trei din mijloc, un șir de la prima bară la ultima cu un semn la fiecare capăt, eticheta și balonul. Fiecare distribuție are **Vizibil** în proprietățile ei: o distribuție de etrieri pe un traseu, un set de armare și un set de bare libere.
+
+- **Toate barele**, **Capetele** (prima, cea din mijloc și ultima), **O bară** (cea din mijloc sau cea pe care o scrii la **Care**, numărată de la 1 de la început), **Bare din mijloc** (câte scrii, în jurul mijlocului) sau **Bare alese** (numerele lor, `1 5 9`).
+- **Alege în vedere**, apoi dai clic pe o bară a distribuției într-un plan sau o secțiune: bara aceea e cea arătată. **Adaugă în vedere** adaugă bara pe care dai clic la cele arătate (al doilea clic pe ea o scoate).
+- **Înapoi la cel al proiectului** revine la alegerea proiectului, pusă pentru fiecare fel în **Setări armare → Arătate implicit** (distribuțiile își arată toate barele, seturile de armare una, seturile de bare libere toate, până alegi altfel).
+
+Doar o vedere care vede distribuția din față desenează mai puține bare: planul unei plăci, o secțiune de-a lungul unui perete. O secțiune transversală pe bare le taie în continuare pe toate, fiecare în punctul ei. Extrasul, cantitățile, exportul IFC și 3D-ul numără mereu toate barele. Un set de bare libere care arată doar câteva lasă celelalte cu totul în afara desenului, așa că un plan cu mii de bare se desenează repede. Un script poate pune deoparte o vedere a lui (`rebar.display {id, viewId, display}`).
+
+**Capetele șirului.** Șirul unei distribuții sau al unui set e marcat la capete de o liniuță scurtă, ca o cotă. În stilul etichetei (**Marcată prin: Un șir de cotă**), **Capete** alege semnul de la început și de la sfârșit: **Liniuță**, **Bară oblică**, **Săgeată deschisă**, **Săgeată plină**, **Punct**, **Nimic** sau unul dintre **Simbolurile acestui proiect** (un simbol desenat și salvat de tine, pus cu vârful în afara șirului, la mărimea lui când mărimea e goală sau 2 mm); apoi mărimea lor în mm pe hârtie, grosimea și culoarea. Le pui pentru proiect în Setări armare (fiecare fel de etichetă) sau pentru o distribuție în proprietățile ei.
+
+![Un set de douăsprezece bare libere într-un plan de structură arătând cele trei bare din mijloc, șirul lui cu săgeți pline la capete, eticheta 12Ø12/200 și balonul mărcii](shots/rebar-symbolic.webp)
+
+![Blocul Vizibil din proprietățile unui set: felul, Alege în vedere și Adaugă în vedere](shots/rebar-shown-properties.webp)
 
 ## Bare libere în model
 
@@ -214,9 +230,9 @@ Bara se îndoaie în fiecare punct cu raza dornului din regulile proiectului (4�
 
 **Bare desenate în model.** **Bară în model** face din barele selectate într-un desen bare ale modelului: fiecare își păstrează marca, diametrul, oțelul, ciocurile și gazda, copiile ei de-a curmezișul gazdei sau multiplicarea devin setul ei, iar bara desenată (cu copiile ei arătate în alte vederi) e înlocuită, într-un singur pas de undo. Extrasul păstrează aceleași rânduri. Etrierii și agrafele rămân desenați (barele lor din model vin din tipul grinzii sau al stâlpului).
 
-**Desenele.** Barele libere sunt elemente ale modelului în categoria Armături: planurile, secțiunile și fațadele le taie și le văd ca pe orice corp de la LOD 300 (barele unui model legat de la LOD 400), etichetate ca barele desenate (`3Ø16 L=5400`, cu marca într-un balon; eticheta se trage de gripurile ei), iar vederea 3D le arată când arată categoria Armături (așezarea uneia în 3D o pornește).
+**Desenele.** Barele libere sunt elemente ale modelului în categoria Armături: planurile, secțiunile și fațadele le taie și le văd ca pe orice corp de la LOD 300 (barele unui model legat de la LOD 400), etichetate ca barele desenate (`1Ø16 L=5400`, cu marca într-un balon; eticheta se trage de gripurile ei), iar vederea 3D le arată când arată categoria Armături (așezarea uneia în 3D o pornește). Un set de bare libere e etichetat ca un set de armare, după felul **Seturi de bare libere** al etichetelor: numărul, diametrul și distanța (`3Ø16/80`) și, văzut din față, un șir de la prima bară la ultima; poate arăta doar câteva dintre bare (vezi [Barele arătate](#barele-aratate-si-capetele-sirului)). Stilul etichetei barei e în proprietățile ei.
 
-![Secțiunea transversală a unei grinzi la LOD 300 tăind trei bare din model făcute dintr-o bară desenată, etichetate 3Ø16](shots/free-bars-section.webp)
+![Secțiunea transversală a unei grinzi la LOD 300 tăind trei bare din model făcute dintr-o bară desenată, etichetate 3Ø16/80](shots/free-bars-section.webp)
 
 **Extrase și fasonare.** Extrasul de armare listează barele libere după marcă, cu lungimea nominală și cea desfășurată în notă (scrisă după notația proiectului: Setări armare → Notația); lista de îndoire după standard dă unei bare dintr-un plan laturile ei, iar uneia îndoite în 3D codul **free**, fără dimensiuni. Exportul BVBS scrie o bară plană ca înregistrare BF2D; o bară îndoită în 3D nu se poate scrie ca BF2D și rămâne pe dinafară, cu mențiune.
 

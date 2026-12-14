@@ -19335,6 +19335,37 @@ export const scenes = [
     },
   },
   {
+    // Reinforcement shown symbolically (docs/plan-rebar-symbolic.md, decisions 3480-3484): a mat's bars as one set of twelve
+    // free bars, its three middle bars shown in the structural plan at LOD 300, its string ended by closed arrowheads, tagged
+    // 12Ø12/200 with its balloon; then its properties' Shown block.
+    id: 'rebar-symbolic',
+    touches: ['rebar', 'structure', 'architecture'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const s = await t.storey();
+      const plan = (await t.cmd('view.create', { kind: 'plan', storeyId: s, discipline: 'Structure', name: 'Slab bars, shown symbolically', scale: 50 })).id;
+      await t.cmd('view.setStyle', { id: plan, detail: 300 });
+      const set = (await t.cmd('rebar.addBar', { points: [[0.2, 0.2, 0.3], [4.8, 0.2, 0.3]], diameter: 0.012, count: 12, spacing: 0.2, direction: [0, 1, 0], storeyId: s })).id;
+      await t.cmd('rebar.setSettings', { labels: { freeSets: { startSymbol: 'closedArrow', endSymbol: 'closedArrow' } } });
+      await t.cmd('rebar.display', { id: set, display: { mode: 'middle', count: 3 } });
+      const d = await t.call('doc.query', { name: 'rebar.describeBar', args: { id: set } });
+      t.expect(d?.count === 12 && d?.display?.mode === 'middle', 'the set keeps its twelve bars and shows three');
+      await t.ui({ view: 'drawing', drawingViewId: plan, selection: null, selected: [], keyPlan: false });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(800);
+      await t.shot('rebar-symbolic', { of: '[data-testid=drawing]', pad: 0 });
+      await t.ui({ selection: set, selected: [set] });
+      await t.until(async () => (await page.locator('aside.props [data-field=rebar-shown-block]').count()) === 1, 'a free bar set has its Shown block');
+      await propsTab(t, 'data');
+      await page.locator('aside.props [data-field=rebar-shown-block]').scrollIntoViewIfNeeded();
+      await t.wait(600);
+      await t.shot('rebar-shown-properties', { of: 'aside.props [data-field=rebar-shown-block]', pad: 6 });
+      await t.ui({ selection: null, selected: [], keyPlan: true });
+    },
+  },
+  {
     // Free bars in the model (GitHub #169, decisions 1420-1421): the issue's example, four Ø16 bars 120 mm apart on an arch with a
     // 4.50 m chord and a 0.50 m rise, nine points; the middle point's 3D grip dragged out of the arch's plane makes it a free-form
     // bar (one undo step); then set at 0.15 m for the picture, selected in 3D with its grips, and its properties.

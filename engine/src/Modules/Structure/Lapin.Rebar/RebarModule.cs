@@ -26,6 +26,9 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
 
     public IReadOnlyDictionary<string, JsonObject> Labels { get; init; } = Labels ?? new Dictionary<string, JsonObject>();
 
+    /// <summary>Which bars a distribution, a rebar set and a free bar set show by default (decision 3480, <see cref="RebarDisplay.Kinds"/>): a display by kind.</summary>
+    public IReadOnlyDictionary<string, JsonObject> Display { get; init; } = new Dictionary<string, JsonObject>();
+
     /// <summary>How the project writes the diameter, the step, the length and the schedule's headings (decision 864; kept in the project's <c>notations</c>, not here).</summary>
     public Notation Notation { get; init; } = RebarNotation.Default;
 
@@ -50,6 +53,9 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
         var labels = new Dictionary<string, JsonObject>();
         if (o["labels"] is JsonObject lo)
             foreach (var (k, v) in lo) if (v is JsonObject so && LabelStyle.Kinds.Contains(k)) labels[k] = so;
+        var display = new Dictionary<string, JsonObject>();
+        if (o["display"] is JsonObject dob)
+            foreach (var (k, v) in dob) if (RebarDisplay.Kinds.Contains(k) && BarDisplay.From(v) is { } dv) display[k] = dv.ToJson();
         var prefixes = new Dictionary<string, string>();
         if (o["marks"]?["prefixes"] is JsonObject po)
             foreach (var (k, v) in po) if (RebarMarks.Groups.Contains(k) && ((string?)v)?.Trim() is { Length: > 0 } pv) prefixes[k] = pv;
@@ -59,10 +65,18 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
             o["segmentLengths"] is JsonValue sv && sv.TryGetValue<bool>(out var sl) && sl, Json.Number(o["cover"]) ?? 0.025, labels,
             Json.Number(o["stockLength"]) is { } stock && stock > 0 ? stock : DefaultStock, Json.Number(o["lapLength"]) is { } lap && lap > 0 ? lap : null,
             ((string?)o["marks"]?["pattern"])?.Trim() is { Length: > 0 } pattern ? pattern : RebarMarks.DefaultPattern, prefixes)
-        { Notation = notation, SteelSymbols = symbols, LapFactor = Json.Number(o["lapDiameters"]) is { } ld && ld > 0 ? ld : null };
+        { Notation = notation, SteelSymbols = symbols, LapFactor = Json.Number(o["lapDiameters"]) is { } ld && ld > 0 ? ld : null, Display = display };
     }
 
-    public JsonObject ToJson() => new()
+    public JsonObject ToJson()
+    {
+        var o = Fields();
+        // Kept only when the project sets one (decision 3480), so the settings of a project that never did are as they were.
+        if (Display.Count > 0) o["display"] = new JsonObject(Display.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value.DeepClone())));
+        return o;
+    }
+
+    JsonObject Fields() => new()
     {
         ["colorByDiameter"] = ColorByDiameter, ["textHeight"] = TextHeight, ["balloon"] = Balloon, ["steel"] = Steel, ["segmentLengths"] = SegmentLengths, ["cover"] = Cover,
         ["labels"] = new JsonObject(Labels.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value.DeepClone()))),
@@ -75,6 +89,7 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
     {
         var o = ToJson();
         o["labels"] = new JsonObject(LabelStyle.Kinds.Select(k => KeyValuePair.Create(k, (JsonNode?)LabelStyle.Resolve(k, this).ToJson())));
+        o["display"] = new JsonObject(RebarDisplay.Kinds.Select(k => KeyValuePair.Create(k, (JsonNode?)(Display.TryGetValue(k, out var d) ? BarDisplay.From(d)! : RebarDisplay.Default(k)).ToJson())));
         return o;
     }
 }
@@ -398,7 +413,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         ], "#0f766e", Kind: "annotation"));
         r.Class(new(Rebars.RunClass, "Bar distribution", [
             new("mark", "Mark", "number", Min: 1), new("count", "Bars at each position", "number", Min: 1), new("diameter", "Diameter", "length", Min: 0.004, Max: 0.05),
-            new("step", "Step", "length", Min: 0.01), new("size", "Drawn length", "length", Min: 0.01), new("show", "Shown", "choice", Choices: Rebars.Shows),
+            new("step", "Step", "length", Min: 0.01), new("size", "Drawn length", "length", Min: 0.01),
             new("steel", "Steel", "choice", Choices: RebarShapes.Steels), new("excludeSchedule", "Not in the schedule", "bool"), new(Rebars.PartitionKey, "Partition", "text"),
         ], "#1d4ed8", Kind: "annotation"));
 
@@ -454,6 +469,8 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         RebarSchedule.RegisterTemplate(r);
         // Free-form bars in the model, IfcReinforcingBar with an editable 3D centreline (decision 928, GitHub #169).
         FreeBars.Register(r);
+        // A symbolic display leaves the set's other copies out of plans, sections and elevations (decision 3480).
+        r.Service<IViewPartFilter>(new RebarDisplay.PartFilter());
 
         // A bar on a view: {viewId, shape, at: [x, y], params?: {key: m}, vertices?, diameter?, mark?, count?, rotation?, mirrorX?, mirrorY?, hooks?: {start?: {angle, length, flip}, end?}, view?, steel?, layer?, array?, excludeSchedule?}.
         r.Command("add", "Bar", (ctx, a) =>
@@ -534,7 +551,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
             ctx.Add(copy);
             return new JsonObject { ["id"] = copy.Id };
         });
-        // Bars distributed along a path: {viewId, start, end, rise?, shape?, params?, diameter?, step?, zones?: [{length, step}], count?, mark?, size?, side?, show?, offset?, hooks?}.
+        // Bars distributed along a path: {viewId, start, end, rise?, shape?, params?, diameter?, step?, zones?: [{length, step}], count?, mark?, size?, side?, show?, display?, offset?, hooks?}.
         r.Command("addRun", "Bar distribution", (ctx, a) =>
         {
             a = UserShape(ctx.Model, a);
@@ -578,6 +595,14 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
                     if (!LabelStyle.Kinds.Contains(k)) throw new CommandException($"Labels are styled for bars, stirrups, columnBars, runs and sets, not „{k}”.");
                     if (LabelStyle.Patch(labels.GetValueOrDefault(k), v) is { } patched) labels[k] = patched; else labels.Remove(k);
                 }
+            // Which bars each kind of distribution shows by default (decision 3480): {runs?, sets?, freeSets?: a display | null}.
+            var display = new Dictionary<string, JsonObject>(now.Display);
+            if (a["display"] is JsonObject dpo)
+                foreach (var (k, v) in dpo)
+                {
+                    if (!RebarDisplay.Kinds.Contains(k)) throw new CommandException($"Displays are set for runs, sets and freeSets, not „{k}”.");
+                    if (BarDisplay.Checked(v) is { } dv) display[k] = dv; else display.Remove(k);
+                }
             var lap = now.LapLength;
             if (a.ContainsKey("lapLength"))
             {
@@ -595,7 +620,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
             // How marks are written (decision 729): {pattern?, prefixes?: {group: text | null}}.
             var marks = RebarMarks.Patch(now, a["marks"]);
             var next = new RebarSettings(B("colorByDiameter", now.ColorByDiameter), Nn("textHeight", now.TextHeight, 1, 10), Nn("balloon", now.Balloon, 3, 20), steel.Trim().Length > 0 ? steel.Trim() : now.Steel, B("segmentLengths", now.SegmentLengths), Nn("cover", now.Cover, 0, 0.2), labels,
-                Nn("stockLength", now.StockLength, 1, 24), lap, marks.Pattern, marks.Prefixes) { LapFactor = factor };
+                Nn("stockLength", now.StockLength, 1, 24), lap, marks.Pattern, marks.Prefixes) { LapFactor = factor, Display = display };
             var attrs = project.CloneAttrs();
             attrs[RebarSettings.Key] = next.ToJson();
             ctx.Replace(project.With(attrs: attrs));
@@ -604,6 +629,32 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         // A generated group's label (a type's stirrups, a column's bars, a bar seen in another view) put where the user dragged it, on the view:
         // {viewId, owner, key, at?: [x, y] | null, elbow?: [x, y] | null, offset?: mm | null} (a bar's or a distribution's own label goes through update/updateRun).
         r.Command("placeLabel", "Place label", (ctx, a) => { RebarLabels.Place(ctx, a); return null; });
+        // Which bars a distribution, a rebar set or a free bar set shows (decision 3480): {id, viewId?, display: a mode or {mode, index?, count?, indices?} | null};
+        // with a view, on that view alone (its rebarDisplay), else on the element.
+        r.Command("display", "Shown bars", (ctx, a) =>
+        {
+            var (e, _) = Displayed(ctx.Model, a);
+            var view = (string?)a["viewId"] is { Length: > 0 } vid ? Views.Find(ctx.Model, vid) ?? throw new CommandException("There is no such view.") : null;
+            RebarDisplay.Set(ctx, e, view, a["display"]);
+            return null;
+        });
+        // The bar of a distribution nearest to a point clicked in a view made the one shown (decision 3480): {id, viewId, at: [x, y], add?: the
+        // bar put in (or taken out of) the list shown, thisView?: on the view alone}. Returns {index, display}.
+        r.Command("showBar", "Shown bar", (ctx, a) =>
+        {
+            var (e, kind) = Displayed(ctx.Model, a);
+            var view = Views.Find(ctx.Model, (string?)a["viewId"] ?? "") ?? throw new CommandException("Pick the bar in a view.");
+            var at = Args.Point(a["at"], "the point picked");
+            var chains = DisplayedChains(ctx.Query, view, e);
+            if (chains.Count == 0) throw new CommandException("The view does not show this distribution.");
+            var k = RebarDisplay.Nearest(chains, at);
+            var st = RebarSettings.Of(ctx.Model);
+            var add = a["add"] is JsonValue av && av.TryGetValue<bool>(out var ab) && ab;
+            var onView = a["thisView"] is JsonValue tv && tv.TryGetValue<bool>(out var tb) && tb;
+            var next = RebarDisplay.Chosen(RebarDisplay.Of(e, kind, st, view), chains.Count, k, add).ToJson();
+            RebarDisplay.Set(ctx, e, onView ? view : null, next);
+            return new JsonObject { ["index"] = k, ["display"] = next.DeepClone() };
+        });
         // The marks numbered again from 1 in each partition and prefix, in their order ({partition?}: that one alone), decision 729;
         // the types' stirrups and column bars keep theirs. Returns {changed}.
         r.Command("renumber", "Renumber marks", (ctx, a) => new JsonObject { ["changed"] = RebarMarks.Renumber(ctx, a.ContainsKey(Rebars.PartitionKey) ? (string?)a[Rebars.PartitionKey] ?? "" : null) });
@@ -902,13 +953,39 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
             }
             foreach (var k in new[] { "size", "side" })
                 if (a.ContainsKey(k)) { if (Json.Number(a[k]) is { } v && (k != "size" || v > 0)) attrs[k] = Math.Round(v, 6); else attrs.Remove(k); }
-            if (a.ContainsKey("show"))
-            {
-                var sh = (string?)a["show"] ?? "all";
-                if (!Rebars.Shows.Contains(sh)) throw new CommandException("A distribution shows all its bars, its ends, or one.");
-                if (sh == "all") attrs.Remove("show"); else attrs["show"] = sh;
-            }
+            RebarDisplay.Write(attrs, a, "all", "A distribution");
         }
+    }
+
+    /// <summary>The distribution a display command names, and its kind: a distribution, a rebar set or a set of free bars.</summary>
+    static (Entity E, string Kind) Displayed(IModelView m, JsonObject a)
+    {
+        var e = m.Get((string?)a["id"] ?? "") ?? throw new CommandException("There is no such distribution.");
+        if (e.Class == Rebars.RunClass) return (e, "runs");
+        if (e.Class == RebarSets.Class) return (e, "sets");
+        if (FreeBars.Is(e) && FreeBars.Count(e) > 1) return (e, "freeSets");
+        throw new CommandException("Only a distribution, a rebar set or a set of free bars shows some of its bars.");
+    }
+
+    /// <summary>Each bar of a distribution as <paramref name="view"/> sees it (its points in the view), in the distribution's order; empty when the view does not show it.</summary>
+    static List<IReadOnlyList<Vec2>> DisplayedChains(IQueryContext q, Entity view, Entity e)
+    {
+        var m = q.Model;
+        if (e.Class == Rebars.RunClass)
+        {
+            if (e.Str("viewId") != view.Id) return [];
+            var (path, positions, _, _) = Rebars.RunOf(e, Rebars.SpecOf(e));
+            return [.. positions.Select(p => (IReadOnlyList<Vec2>)[path.PointAt(p)])];
+        }
+        if (Views.Render(q, view, withMarks: false).Frame is not { } frame) return [];
+        if (e.Class == RebarSets.Class)
+        {
+            if (RebarSets.Lay(m, q.Geometry, e, RebarSettings.Of(m)) is not { } laid) return [];
+            return [.. laid.Pieces.GroupBy(p => p.Position).OrderBy(g => g.Key).Select(g => (IReadOnlyList<Vec2>)[.. g.SelectMany(p => new[] { frame.Map(p.A), frame.Map(p.B) })])];
+        }
+        var shape = FreeBars.ShapeOf(m, e);
+        var chain = FreeBars.Chain(shape.Centreline);
+        return [.. FreeBars.Copies(e, shape).Select(o => (IReadOnlyList<Vec2>)[.. chain.Select(p => frame.Map(o.Apply(p)))])];
     }
 
     // ─── Drawing ───────────────────────────────────────────────────────────
@@ -1045,10 +1122,8 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         // Each bar seen across the path: a stirrup in a beam's section is a line as tall as it is (b), in plan as wide (a).
         var size = e.NumOrNull("size") ?? (s.Shape == "stirrup" ? s["b"] : Math.Max(ext.Max.Y - ext.Min.Y, ext.Max.X - ext.Min.X));
         var side = e.Num("side");
-        var show = e.Str("show") ?? "all";
-        List<double> drawn = positions;
-        if (show == "one") drawn = [positions[positions.Count / 2]];
-        else if (show == "ends" && positions.Count > 3) drawn = [positions[0], positions[positions.Count / 2], positions[^1]];
+        // The bars it shows (decision 3480): the view's display for it, its own, the project's, all.
+        List<double> drawn = [.. RebarDisplay.Of(e, "runs", st, c.View).Pick(positions.Count).Select(i => positions[i])];
         foreach (var st0 in drawn)
         {
             var (p, n) = (path.PointAt(st0), path.TangentAt(st0).Perp);

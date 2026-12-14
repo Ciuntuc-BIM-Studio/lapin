@@ -35,6 +35,7 @@ import { mapper, viaOf } from '../../viewport/insetMap';
 import { barToModel, freeBar, freeBarFromLine } from './FreeBarTool';
 import { FreeBarSection } from './FreeBarSection';
 import { freeBarGrips, freeBarGrips3d, isFreeBar } from './freeBar';
+import { pickShownTool } from './ShownFields';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const BarShapesDialog = lazyPart(() => import('./BarShapesDialog').then((m) => m.BarShapesDialog), { title: 'Bar shapes' });
@@ -268,6 +269,8 @@ export const rebarModule: LapinModule = {
     ],
   }],
   hotbar: [straight, stirrup, run, sectionHere],
+  // Off the ribbon: started from a distribution's properties (Pick in the view), decision 3480.
+  legacyTools: [pickShownTool],
   // Create similar: a bar's shape tool (a bar of a project shape: that shape), a run's tool.
   similar: {
     LapinRebar: (n) => {

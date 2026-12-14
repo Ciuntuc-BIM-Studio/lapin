@@ -9,6 +9,7 @@ import { PartitionInput } from './partitions';
 import { LabelBlock, MarkPrefixField, useRebarCatalog } from './RebarSection';
 import { diameterChoices, useRebarRules } from './rebarRules';
 import { directionChoice } from './setOptions';
+import { ShownBlock } from './ShownFields';
 
 interface SetDescribed {
   layers: string[]; wall: boolean; mark: string; cover: number; bars: number; pieces: number; step: string;
@@ -87,11 +88,7 @@ export function RebarSetSection({ node }: { node: NodeDto }) {
           </label>
         </>
       )}
-      <label className="field-line"><span className="eyebrow">Shown</span>
-        <select value={String(p.show ?? 'one')} title="How many bars a plan draws" onChange={(e) => set({ show: e.target.value })}>
-          <option value="all">All bars</option><option value="ends">The ends</option><option value="one">One bar</option>
-        </select>
-      </label>
+      <ShownBlock node={node} kind="sets" />
       <label className="field-line"><span className="eyebrow">Mark</span>
         <input className="cell" type="text" value={mark} data-no-i18n style={{ width: 80 }} placeholder={d?.mark ?? ''} onChange={(e) => setMark(e.target.value)}
           onBlur={() => { if (mark.trim() !== (typeof p.mark === 'string' ? p.mark : '')) set({ mark: mark.trim() }); }}
