@@ -31,13 +31,13 @@ mandrel, 135-degree hooks on the stirrups, links and U bars with the rules' tail
 
 Bars of a layer come as sets of three (``count`` 3 at the layer's spacing, the benchmark's), so the bridge is about 4,700
 ``rebar.addBar`` entities and about 14,000 bars once the sets' copies are counted. Bars of one shape share one body. They go in
-``edit.batch`` calls with progress (one undo step each, at most ``--max-batch`` bars: the engine sends a batch's bodies to every
-window as one message, about 0.2 MB a bar, and a message holds 2 GB at most, so 8,500 bars in one batch fail). The script prints
-the time of each stage and a summary from the bending schedule (bars, developed length, mass) and checks one set of every family
-(cover and bend issues).
+``edit.batch`` calls with progress, one per stage (one undo step each; ``--max-batch`` splits a stage into batches of at most
+that many bars). The engine sends a set's copies to the windows as one render and a placement each, in messages of at most 64 MB
+(decisions 3460-3461), so the whole bridge (about 30 MB) opens in a window, and its plan draws in seconds (decision 3463). The
+script prints the time of each stage and a summary from the bending schedule (one row a mark: bars, developed length, mass) and
+checks one set of every family (cover and bend issues).
 
-``--density`` thins the bars (1: all; 0.05: about 1,200 bars) for a window to open the model: today the window cannot take the
-full bridge, whose first picture would be a message of about 3 GB.
+``--density`` thins the bars (1: all; 0.05: about 1,200 bars) for a lighter model.
 
 MIT, Lapin's own example (Ciuntuc BIM Studio).
 """
@@ -145,8 +145,7 @@ class Bars:
 
     def send(self, label: str, max_copies: int) -> tuple[float, list]:
         """The steps as ``edit.batch`` calls (one undo step each) of at most ``max_copies`` bars with progress: the seconds they
-        took and each step's result. The engine pushes a batch's bodies to every window in one message, about 0.2 MB a bar, and a
-        message has a limit of 2 GB: so a very large model goes in several batches."""
+        took and each step's result. A batch is one undo step; the engine sends its bars to the windows in parts of at most 64 MB."""
         chunks: list[list[dict]] = [[]]
         size = 0
         for s in self.steps:
@@ -338,7 +337,7 @@ def main() -> None:
     p.add_argument("--port", type=int, help="the engine's port (else LAPIN_PORT, or the open Lapin's)")
     p.add_argument("--dry-run", action="store_true", help="count the bars it would send; nothing is sent (no engine needed)")
     p.add_argument("--density", type=float, default=1.0, help="the bars' pitches divided by this: 1 is about 4,800 sets, 0.5 about a third of them")
-    p.add_argument("--max-batch", type=int, default=2500, help="most bars (with the sets' copies) in one batch; more go in several")
+    p.add_argument("--max-batch", type=int, default=100000, help="most bars (with the sets' copies) in one batch; more go in several")
     p.add_argument("--no-bars", action="store_true", help="the concrete alone")
     a = p.parse_args()
     set_density(a.density)
