@@ -86,7 +86,7 @@ public static class ExternalBodies
         var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : cls[3..];
         // What it is in IFC beyond its class: its predefined type, object type and bridge part, checked as the export writes them.
         var identity = new JsonObject();
-        foreach (var (k, v) in new (string Key, JsonNode? Value)[] { ("predefinedType", a["predefinedType"]), ("objectType", a["objectType"]), ("ifcBridgePart", a["ifcBridgePart"]), ("ifcBridgePartName", a["ifcBridgePartName"]) })
+        foreach (var (k, v) in new (string Key, JsonNode? Value)[] { ("predefinedType", a["predefinedType"]), ("objectType", a["objectType"]), ("ifcBridgePart", a["ifcBridgePart"]), ("ifcBridgePartName", a["ifcBridgePartName"]), ("ifcBridge", a["ifcBridge"]), ("ifcBridgeType", a["ifcBridgeType"]) })
             if (a.ContainsKey(k)) identity[k] = v?.DeepClone();
         var predefined = IfcIdentity(cls, null, attrs, identity, notes);
         var e = new Entity(id, cls, name, attrs, predefined);
@@ -165,6 +165,9 @@ public static class ExternalBodies
         var materials = body.Parts.Select(p => p.Material is { } spec ? Resolve(ctx, spec, notes) : null).ToList();
         var stored = StoredBodies.Write(body.Parts.Select(p => (p.Name, p.Color, (IReadOnlyList<Vec3>)p.Vertices, (IReadOnlyList<(int, int, int)>)p.Triangles)),
             materials.Any(x => x != null) ? materials : null);
+        // A smooth part says so in the stored body (part of its content: the same triangles drawn otherwise are another body).
+        for (var i = 0; i < body.Parts.Count; i++)
+            if (body.Parts[i].Smooth && stored["parts"]?[i] is JsonObject sp) sp[StoredBodies.SmoothKey] = true;
         var hash = Lapin.Model.Hashes.Sha256Hex(stored.ToJsonString());
         if (ctx.Model.OfClass(StoredBodies.SharedClass).FirstOrDefault(x => x.Str(HashKey) == hash) is { } found) return (found.Id, hash);
         var shared = new Entity(ctx.NewId(), StoredBodies.SharedClass, "Script body (shared)", new JsonObject { [StoredBodies.Key] = stored, [HashKey] = hash, ["source"] = "script" });
@@ -179,7 +182,7 @@ public static class ExternalBodies
     /// (these keys alone): its PredefinedType, its ObjectType, and the IFC 4.3 bridge part it stands in (IfcBridgePartTypeEnum)
     /// with the name that puts several elements in one part (a pier's stem and its cap).
     /// </summary>
-    public static readonly string[] IdentityKeys = ["predefinedType", "objectType", "ifcBridgePart", "ifcBridgePartName"];
+    public static readonly string[] IdentityKeys = ["predefinedType", "objectType", "ifcBridgePart", "ifcBridgePartName", "ifcBridge", "ifcBridgeType"];
 
     /// <summary>
     /// <paramref name="given"/>'s identity keys checked and laid on <paramref name="attrs"/> (a null takes one off); the predefined
@@ -197,8 +200,20 @@ public static class ExternalBodies
             JsonValue v when v.TryGetValue<string>(out var t) => t.Trim() is { Length: > 0 } s ? (s.Length <= max ? s : throw new CommandException($"{key} is {max} characters at most.")) : null,
             _ => throw new CommandException($"{key} is a text."),
         };
-        foreach (var key in new[] { "objectType", "ifcBridgePartName" })
+        // The bridge it stands in, by its name (decision 3406: a project with two bridges writes one IfcBridge each), and what that bridge is.
+        foreach (var key in new[] { "objectType", "ifcBridgePartName", "ifcBridge" })
             if (given.ContainsKey(key)) { if (Text(given[key], key, 255) is { } t) attrs[key] = t; else attrs.Remove(key); }
+        if (given.ContainsKey("ifcBridgeType"))
+        {
+            if (Text(given["ifcBridgeType"], "ifcBridgeType", 64) is { } bt)
+            {
+                bt = bt.ToUpperInvariant();
+                if (!IfcPredefinedTypes.BridgeTypes.Contains(bt))
+                    notes.Add($"„{bt}” is not one of IFC 4.3's bridge types ({string.Join(", ", IfcPredefinedTypes.BridgeTypes.Order())}): the bridge is written USERDEFINED, named „{bt}”.");
+                attrs["ifcBridgeType"] = bt;
+            }
+            else attrs.Remove("ifcBridgeType");
+        }
         if (given.ContainsKey("ifcBridgePart"))
         {
             if (Text(given["ifcBridgePart"], "ifcBridgePart", 255) is { } part)
@@ -298,6 +313,8 @@ public static class ExternalBodies
     {
         /// <summary>The material it is made of, as given; null: none (it draws in its element's material).</summary>
         public MaterialSpec? Material { get; init; }
+        /// <summary>Its flats stand for a smooth surface: drawn by its outline and real edges, not the folds between them (<see cref="GeometryPart.Smooth"/>).</summary>
+        public bool Smooth { get; init; }
     }
 
     /// <summary>
@@ -379,7 +396,15 @@ public static class ExternalBodies
             total += t.Count;
             if (total > MaxTriangles) throw new CommandException($"A body has at most {MaxTriangles:N0} triangles.");
             if (t.Count == 0) throw new CommandException($"{name} has no triangle with an area.");
-            parts.Add(Weld(name, color, v, t) with { Material = MaterialOf(p["material"], name) });
+            // Its flats stand for a smooth surface (decision 3406: a varying-depth girder's webs, folding 1–2° between triangles):
+            // drawings draw its outline and real edges, not the folds; per part, so piles and round piers keep their lines.
+            var smooth = p["smooth"] switch
+            {
+                null => false,
+                JsonValue sv when sv.TryGetValue<bool>(out var sb) => sb,
+                _ => throw new CommandException($"{name}: smooth is true or false."),
+            };
+            parts.Add(Weld(name, color, v, t) with { Material = MaterialOf(p["material"], name), Smooth = smooth });
         }
         var closed = parts.All(IsClosed);
         var notes = new List<string>();

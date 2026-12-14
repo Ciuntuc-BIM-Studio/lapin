@@ -11972,6 +11972,20 @@ export const PL: Record<string, string> = {
   'Port to port': 'Od portu do portu',
   'Straight from port to port': 'Prosto od portu do portu',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Prosto od portu do portu: trasa biegnie jedną linią między łączonymi portami, bez schodzenia na końcach do swojej płaszczyzny',
+  "A script is editing the model": "Skrypt edytuje model",
+  "Running the batch": "Wykonywanie partii",
+  "Turned along the path": "Obrócone wzdłuż ścieżki",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Każdy pręt zestawu obraca się zgodnie z kierunkiem ścieżki w swoim miejscu, a nie tylko przesuwa się wzdłuż niej",
+  "Own area": "Własne pole przekroju",
+  "Own mass": "Własna masa",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "Własny przekrój splotu lub pręta specjalnego, liczony w masie i zestawieniach; nadal rysowany ze swoją średnicą. Puste: koło średnicy",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Własna masa na metr, przed własnym polem przekroju. Puste: według pola, inaczej według średnicy",
+  "Bridge": "Most",
+  "In diameters": "W średnicach",
+  "The lap as so many diameters of the bar (50Ø by default)": "Zakład jako wielokrotność średnicy pręta (domyślnie 50Ø)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "Własny zakład zestawu: długość lub liczba średnic. Puste: z ustawień",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Styki co drugiego pręta przesunięte o 1,3 zakładu, aby sąsiednie zakłady nie leżały obok siebie",
+  "Staggered splices": "Styki przesunięte",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

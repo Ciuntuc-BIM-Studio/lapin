@@ -7,16 +7,23 @@
  */
 
 import { useEffect, useState } from 'react';
-import { cancellable, useIfcImport } from '../engine/ifcImport';
+import { t } from '../i18n';
+import { cancellable, end, listenProgress, OTHERS_SILENCE_MS, useIfcImport } from '../engine/ifcImport';
 
 const seconds = (ms: number) => (ms < 60_000 ? `${Math.floor(ms / 1000)} s` : `${Math.floor(ms / 60_000)} min ${Math.floor((ms % 60_000) / 1000)} s`);
 
 export function BusyOverlay() {
   const busy = useIfcImport((s) => s.busy);
   const [now, setNow] = useState(Date.now());
+  // Another connection's batch shows here too (a script's, decision 3402): listened to from the start.
+  useEffect(() => listenProgress(), []);
   useEffect(() => {
     if (!busy) return;
-    const t = setInterval(() => setNow(Date.now()), 250);
+    const t = setInterval(() => {
+      setNow(Date.now());
+      const b = useIfcImport.getState().busy;
+      if (b?.others && Date.now() - (b.heard ?? 0) > OTHERS_SILENCE_MS) end();
+    }, 250);
     return () => clearInterval(t);
   }, [busy]);
   // Esc cancels as the button does (report #148, decision 1301: a key to break a long read), while it can be cancelled.
@@ -38,7 +45,7 @@ export function BusyOverlay() {
   return (
     <div className="busy-backdrop" role="alertdialog" aria-live="polite" aria-label="Working">
       <div className="busy-card" data-testid="busy">
-        <div className="busy-title" data-no-i18n>{busy.title}</div>
+        <div className="busy-title" data-no-i18n>{busy.others ? t(busy.title) : busy.title}</div>
         <div className="busy-stage">
           <span>{busy.stage}</span>
           {known && <span className="num muted" data-no-i18n> {busy.done.toLocaleString()} / {busy.total.toLocaleString()}</span>}

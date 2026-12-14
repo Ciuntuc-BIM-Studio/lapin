@@ -35,8 +35,11 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
     /// <summary>A steel's own symbol, when the rules give it one.</summary>
     public string? SymbolOf(string? steel) => steel != null && SteelSymbols.TryGetValue(steel, out var s) ? s : null;
 
-    /// <summary>The lap (m) for a bar of this diameter: the project's, or 50Ø.</summary>
-    public double LapOf(double diameter) => LapLength ?? LapDiameters * diameter;
+    /// <summary>The lap in diameters the project names (decision 3407: 40 for 40Ø), used when it names no lap length; null: 50Ø.</summary>
+    public double? LapFactor { get; init; }
+
+    /// <summary>The lap (m) for a bar of this diameter: the project's length, else its diameters (40Ø), else 50Ø.</summary>
+    public double LapOf(double diameter) => LapLength ?? (LapFactor ?? LapDiameters) * diameter;
 
     public static RebarSettings Of(IModelView m)
     {
@@ -55,14 +58,15 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
             Json.Number(o["textHeight"]) ?? 2.5, Json.Number(o["balloon"]) ?? 7.5, (string?)o["steel"] ?? RebarShapes.DefaultSteel,
             o["segmentLengths"] is JsonValue sv && sv.TryGetValue<bool>(out var sl) && sl, Json.Number(o["cover"]) ?? 0.025, labels,
             Json.Number(o["stockLength"]) is { } stock && stock > 0 ? stock : DefaultStock, Json.Number(o["lapLength"]) is { } lap && lap > 0 ? lap : null,
-            ((string?)o["marks"]?["pattern"])?.Trim() is { Length: > 0 } pattern ? pattern : RebarMarks.DefaultPattern, prefixes) { Notation = notation, SteelSymbols = symbols };
+            ((string?)o["marks"]?["pattern"])?.Trim() is { Length: > 0 } pattern ? pattern : RebarMarks.DefaultPattern, prefixes)
+        { Notation = notation, SteelSymbols = symbols, LapFactor = Json.Number(o["lapDiameters"]) is { } ld && ld > 0 ? ld : null };
     }
 
     public JsonObject ToJson() => new()
     {
         ["colorByDiameter"] = ColorByDiameter, ["textHeight"] = TextHeight, ["balloon"] = Balloon, ["steel"] = Steel, ["segmentLengths"] = SegmentLengths, ["cover"] = Cover,
         ["labels"] = new JsonObject(Labels.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value.DeepClone()))),
-        ["stockLength"] = StockLength, ["lapLength"] = LapLength,
+        ["stockLength"] = StockLength, ["lapLength"] = LapLength, ["lapDiameters"] = LapFactor,
         ["marks"] = new JsonObject { ["pattern"] = MarkPattern, ["prefixes"] = new JsonObject(MarkPrefixes.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))) },
     };
 
@@ -195,6 +199,10 @@ public sealed class RebarSchedule : IScheduleSource
     {
         /// <summary>The mark as written (decision 729: R12, U3); "" when only its number is known (written as the number).</summary>
         public string MarkText { get; init; } = "";
+        /// <summary>The bars' own mass per metre (kg/m: a strand's by its area, decision 3405); null: the diameter's.</summary>
+        public double? OwnMassPerMetre { get; init; }
+        /// <summary>The mass per metre the schedule counts them at.</summary>
+        public double MassPerMetre => OwnMassPerMetre ?? RebarShapes.MassPerMetre(Diameter);
         /// <summary>What the schedule writes and groups by.</summary>
         public string Written => MarkText.Length > 0 ? MarkText : Mark.ToString(CultureInfo.InvariantCulture);
         /// <summary>What the schedule's note says of these bars when nothing conflicts (a free bar's developed length, decision 928); "" none.</summary>
@@ -234,7 +242,7 @@ public sealed class RebarSchedule : IScheduleSource
             try { shape = FreeBars.ShapeOf(m, e); } catch (CommandException) { continue; }
             var (count, length, developed, _) = FreeBars.Totals(m, e, shape);
             o.Add((e, new Entry(Rebars.Mark(e), e.NumOrNull("diameter") ?? 0.012, FreeBars.LabelOf(shape.Code), count, length, Partition: Rebars.Partition(e))
-                { MarkText = RebarMarks.TextOf(st, e), Note = FreeBars.NoteOf(shape, developed, RebarSettings.Of(m).Notation) }));
+                { MarkText = RebarMarks.TextOf(st, e), Note = FreeBars.NoteOf(shape, developed, RebarSettings.Of(m).Notation), OwnMassPerMetre = FreeBars.OwnMassPerMetre(e) }));
         }
         // The sets (decision 730): one entry per length their bars come in, under the set's mark.
         o.AddRange(RebarSets.Owned(m, st, geometry));
@@ -273,7 +281,7 @@ public sealed class RebarSchedule : IScheduleSource
                 var variant = x.Derived ? FormattableString.Invariant($"{x.Shape}|{Math.Round(x.Diameter * 1000, 1)}|{Math.Round(x.Length, 3)}") : "";
                 yield return (owner, ElementPart.Of((n - 1).ToString(CultureInfo.InvariantCulture), ("rebarMark", x.Written), ("rebarMarkNumber", (double)x.Mark), ("rebarMarkLetters", x.Letters), ("rebarDiameter", Math.Round(x.Diameter * 1000, 3)),
                     ("rebarShape", x.Shape), ("rebarCount", (double)x.Count), ("rebarLength", x.Length), ("rebarTotal", x.Count * x.Length),
-                    ("rebarMass", x.Count * x.Length * RebarShapes.MassPerMetre(x.Diameter)), ("rebarPartition", x.Partition), ("rebarVariant", variant)));
+                    ("rebarMass", x.Count * x.Length * x.MassPerMetre), ("rebarPartition", x.Partition), ("rebarVariant", variant)));
             }
         }
     }
@@ -333,9 +341,9 @@ public sealed class RebarSchedule : IScheduleSource
         {
             var first = g.First();
             var count = g.Sum(x => x.Count);
-            var conflict = g.Any(x => Math.Abs(x.Diameter - first.Diameter) > 1e-9 || Math.Abs(x.Length - first.Length) > 0.0005);
+            var conflict = g.Any(x => Math.Abs(x.Diameter - first.Diameter) > 1e-9 || Math.Abs(x.Length - first.Length) > 0.0005 || Math.Abs(x.MassPerMetre - first.MassPerMetre) > 1e-9);
             var total = g.Sum(x => x.Count * x.Length);
-            var mass = g.Sum(x => x.Count * x.Length * RebarShapes.MassPerMetre(x.Diameter));
+            var mass = g.Sum(x => x.Count * x.Length * x.MassPerMetre);
             rows.Add(Row(part, g.Key.Written, N(first.Diameter * 1000, 3), first.Shape, count.ToString(CultureInfo.InvariantCulture), N(first.Length), N(total), N(mass), conflict ? differs : first.Note));
             var d = (int)Math.Round(first.Diameter * 1000);
             byDia[d] = byDia.TryGetValue(d, out var acc) ? (acc.Length + total, acc.Mass + mass) : (total, mass);
@@ -555,7 +563,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
             return null;
         });
         // The project's rebar drawing settings: {colorByDiameter?, textHeight?, balloon?, steel?, segmentLengths?, cover?, labels?: {bars?, stirrups?, columnBars?, runs?: a style patch | null},
-        // stockLength?: m (1..24), lapLength?: m | null (null: 50Ø), marks?: {pattern?: live text with {n}, prefixes?: {straight|L|U|stirrup|tie|polyline|other: text | null}}}.
+        // stockLength?: m (1..24), lapLength?: m | null (null: by diameters), lapDiameters?: 10..200 | null (null: 50; decision 3407), marks?: {pattern?: live text with {n}, prefixes?: {straight|L|U|stirrup|tie|polyline|other: text | null}}}.
         r.Command("setSettings", "Rebar settings", (ctx, a) =>
         {
             var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
@@ -577,10 +585,17 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
                 if (lap is { } l && l <= 0) lap = null;
                 if (lap is { } l2 && l2 > 5) throw new CommandException("The lap length is 5 m at most.");
             }
+            // The lap in diameters (decision 3407: 40Ø), used where no lap length is named.
+            var factor = now.LapFactor;
+            if (a.ContainsKey("lapDiameters"))
+            {
+                factor = Json.Number(a["lapDiameters"]);
+                if (factor is { } fv && !(fv >= 10 && fv <= 200)) throw new CommandException("A lap is 10 to 200 diameters.");
+            }
             // How marks are written (decision 729): {pattern?, prefixes?: {group: text | null}}.
             var marks = RebarMarks.Patch(now, a["marks"]);
             var next = new RebarSettings(B("colorByDiameter", now.ColorByDiameter), Nn("textHeight", now.TextHeight, 1, 10), Nn("balloon", now.Balloon, 3, 20), steel.Trim().Length > 0 ? steel.Trim() : now.Steel, B("segmentLengths", now.SegmentLengths), Nn("cover", now.Cover, 0, 0.2), labels,
-                Nn("stockLength", now.StockLength, 1, 24), lap, marks.Pattern, marks.Prefixes);
+                Nn("stockLength", now.StockLength, 1, 24), lap, marks.Pattern, marks.Prefixes) { LapFactor = factor };
             var attrs = project.CloneAttrs();
             attrs[RebarSettings.Key] = next.ToJson();
             ctx.Replace(project.With(attrs: attrs));
@@ -858,7 +873,10 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
                     if (mode is not ("cover" or "step")) throw new CommandException("Bars across the drawing are laid by the cover or at a step.");
                     var step = Json.Number(ao["step"]) ?? 0.05;
                     if (!(step >= 0.005)) throw new CommandException("The step across is 5 mm at least.");
-                    attrs["across"] = new Rebar3D.Across(n, mode, step).ToJson();
+                    // Off the drawing's plane (decision 3407, signed, m): the bars laid at a step centred there, or the cover's spread moved by it.
+                    var offset = Json.Number(ao["offset"]) ?? 0;
+                    if (!(Math.Abs(offset) <= 5)) throw new CommandException("The offset across is at most 5 m either way.");
+                    attrs["across"] = new Rebar3D.Across(n, mode, step, offset).ToJson();
                 }
                 else attrs.Remove("across");
             }

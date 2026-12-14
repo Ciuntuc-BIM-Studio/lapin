@@ -18092,6 +18092,20 @@ export const EL: Record<string, string> = {
   'Port to port': 'Από θύρα σε θύρα',
   'Straight from port to port': 'Ευθεία από θύρα σε θύρα',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Ευθεία από θύρα σε θύρα: η όδευση πηγαίνει σε μία γραμμή ανάμεσα στις θύρες που ενώνει, χωρίς να κατεβαίνει στο επίπεδό της στα άκρα',
+  "A script is editing the model": "Ένα σενάριο επεξεργάζεται το μοντέλο",
+  "Running the batch": "Εκτέλεση της δέσμης",
+  "Turned along the path": "Περιστραμμένες κατά μήκος της διαδρομής",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Κάθε ράβδος του συνόλου περιστρέφεται με τη διεύθυνση της διαδρομής εκεί που βρίσκεται, όχι μόνο μετακινείται κατά μήκος της",
+  "Own area": "Δική της διατομή",
+  "Own mass": "Δική της μάζα",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "Η δική της διατομή ενός τένοντα ή μιας ειδικής ράβδου, που μετράει στη μάζα και στους πίνακες· σχεδιάζεται ακόμη με τη διάμετρό της. Κενό: ο κύκλος της διαμέτρου",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Η δική της μάζα ανά μέτρο, πριν από τη δική της διατομή. Κενό: από τη διατομή, αλλιώς από τη διάμετρο",
+  "Bridge": "Γέφυρα",
+  "In diameters": "Σε διαμέτρους",
+  "The lap as so many diameters of the bar (50Ø by default)": "Η υπερκάλυψη ως πολλαπλάσιο της διαμέτρου της ράβδου (50Ø εξ ορισμού)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "Η δική του υπερκάλυψη του συνόλου: ένα μήκος ή πολλαπλάσιο διαμέτρων. Κενό: των ρυθμίσεων",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Οι ματίσεις κάθε δεύτερης ράβδου μετατοπίζονται κατά 1,3 υπερκαλύψεις, ώστε οι γειτονικές να μη βρίσκονται δίπλα-δίπλα",
+  "Staggered splices": "Κλιμακωτές ματίσεις",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -120,7 +120,8 @@ public static class RebarSplit
         var other = a["point2"] != null ? StationOf(pts, RebarShapes.Local(s, at, Args.Point(a["point2"], "the lap's other end"))) : (double?)null;
         var lap = Json.Number(a["lap"]);
         if (other != null && lap == null) return (Math.Min(station, other.Value), Math.Max(station, other.Value));
-        var l = lap ?? st.LapOf(s.Diameter);
+        // A lap given in diameters (decision 3407: lapDiameters 40 for 40Ø), else the settings'.
+        var l = lap ?? (Json.Number(a["lapDiameters"]) is { } ld && ld > 0 ? ld * s.Diameter : st.LapOf(s.Diameter));
         var after = other != null ? other.Value > station : (string?)a["side"] == "after";
         return after ? (station, station + l) : (station - l, station);
     }

@@ -294,3 +294,5 @@ with lapin.batch("From the notebook"):
 ```
 
 The walls show at once in the window and the batch is one undo step. It works in a Jupyter kernel as in any program (tested with ipykernel). It works with the desktop app only, not Lapin in the browser, and the notebook's Python has your rights, as the safety note above says.
+
+A long batch (thousands of bars, say) shows in the window as it runs: an overlay, "A script is editing the model", with its steps done of all, gone when it ends. In the script, `lapin.batch("Bars", progress=True)` prints the same count, and `idle=60` stops waiting only if Lapin says nothing for a minute (a batch that runs sends a sign of life every few seconds).

@@ -86,3 +86,5 @@ Asked by Lite-STEP's author on 13.11.2026: a user cannot be sure of a port the s
 - Host: `engine/src/Host/Lapin.Host/LiveLinks.cs` (selection event, measures, watches, regeneration).
 - Python: `python/lapinbim` (`create_body`, `set_body`, `measure`, `watch`), `python/examples/truss_over_room.py`.
 - UI: the Properties hint (`ui/src/shell`), the selection always told (`ui/src/modules/scripting`).
+
+**13.12.2026 (decision 3406, a bridge script's mail):** per-part `smooth` in a body; IfcTendon and IFC 4.3's discrete accessory types; one IfcBridge per `ifcBridge` name with its `ifcBridgeType`. Left out, low priority: `IfcLinearPlacement` (an element placed along an alignment by its distance), which the export does not write; elements keep their local placements.

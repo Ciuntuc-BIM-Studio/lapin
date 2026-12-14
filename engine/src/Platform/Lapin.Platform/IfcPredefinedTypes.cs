@@ -44,6 +44,8 @@ public static class IfcPredefinedTypes
         ["IfcBuildingElementPart"] = ["INSULATION", "PRECASTPANEL"],
         ["IfcPipeSegment"] = ["CULVERT", "FLEXIBLESEGMENT", "RIGIDSEGMENT", "GUTTER", "SPOOL"],
         ["IfcDiscreteAccessory"] = ["ANCHORPLATE", "BRACKET", "SHOE"],
+        // Prestressing tendons (decision 3406): IfcTendonTypeEnum, the same in IFC 4.3; written as IfcTendon, not a proxy.
+        ["IfcTendon"] = ["BAR", "COATED", "STRAND", "WIRE"],
         // A steel connection's fasteners (decision 273): bolts and anchors, welds.
         ["IfcMechanicalFastener"] = ["ANCHORBOLT", "BOLT", "DOWEL", "NAIL", "NAILPLATE", "RIVET", "SCREW", "SHEARCONNECTOR", "STAPLE", "STUDSHEARCONNECTOR"],
         ["IfcFastener"] = ["GLUE", "MORTAR", "WELD"],
@@ -110,10 +112,18 @@ public static class IfcPredefinedTypes
         [IfcClass.Wall] = ["ELEMENTEDWALL", "MOVABLE", "PARAPET", "PARTITIONING", "PLUMBINGWALL", "POLYGONAL", "RETAININGWALL", "SHEAR", "SOLIDWALL", "STANDARD", "WAVEWALL"],
         ["IfcRailing"] = ["BALUSTRADE", "FENCE", "GUARDRAIL", "HANDRAIL"],
         ["IfcBearing"] = ["CYLINDRICAL", "DISK", "ELASTOMERIC", "GUIDE", "POT", "ROCKER", "ROLLER", "SPHERICAL"],
+        // A bridge's and a railway's accessories (decision 3406): IFC 4.3 ADD2's IfcDiscreteAccessoryTypeEnum (an expansion joint's device,
+        // a rail pad), IFC4's three among them; IFC4 writes the others USERDEFINED, named by the element's object type.
+        ["IfcDiscreteAccessory"] = ["ANCHORPLATE", "BIRDPROTECTION", "BRACKET", "CABLEARRANGER", "ELASTIC_CUSHION", "EXPANSION_JOINT_DEVICE", "FILLER", "FLASHING",
+            "INSULATOR", "LOCK", "PANEL_STRENGTHENING", "POINTMACHINEMOUNTINGDEVICE", "POINT_MACHINE_LOCKING_DEVICE", "RAILBRACE", "RAILPAD", "RAIL_LUBRICATION",
+            "RAIL_MECHANICAL_EQUIPMENT", "SHOE", "SLIDINGCHAIR", "SOUNDABSORPTION", "TENSIONINGEQUIPMENT"],
     };
 
     /// <summary>The element assembly in IFC4: its own enumeration, without the railway's panels.</summary>
     public static readonly string[] Assembly4 = ["ACCESSORY_ASSEMBLY", "ARCH", "BEAM_GRID", "BRACED_FRAME", "GIRDER", "REINFORCEMENT_UNIT", "RIGID_FRAME", "SLAB_FIELD", "TRUSS"];
+
+    /// <summary>IFC 4.3's IfcBridgeTypeEnum (without USERDEFINED and NOTDEFINED): what a bridge is (decision 3406).</summary>
+    public static readonly IReadOnlySet<string> BridgeTypes = new HashSet<string>(["ARCHED", "CABLE_STAYED", "CANTILEVER", "CULVERT", "FRAMEWORK", "GIRDER", "SUSPENSION", "TRUSS"]);
 
     /// <summary>IFC 4.3's IfcBridgePartTypeEnum (without USERDEFINED and NOTDEFINED).</summary>
     public static readonly IReadOnlySet<string> BridgeParts = new HashSet<string>(["ABUTMENT", "DECK", "DECK_SEGMENT", "FOUNDATION", "PIER", "PIER_SEGMENT", "PYLON", "SUBSTRUCTURE", "SUPERSTRUCTURE", "SURFACESTRUCTURE"]);

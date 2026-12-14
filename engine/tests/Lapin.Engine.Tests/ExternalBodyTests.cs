@@ -403,6 +403,97 @@ public class ExternalBodyTests : IDisposable
         Assert.DoesNotContain("IFCBRIDGEPART(", text4);
     }
 
+    /// <summary>The attributes of the first <paramref name="entity"/> in a STEP text, split at its top-level commas.</summary>
+    static List<string> StepArgs(string text, string entity)
+    {
+        var at = text.IndexOf(entity + "(", StringComparison.Ordinal);
+        Assert.True(at >= 0, $"no {entity}");
+        var o = new List<string>();
+        var (depth, start, quoted) = (0, at + entity.Length + 1, false);
+        for (var i = start; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '\'') quoted = !quoted;
+            if (quoted) continue;
+            if (c == '(') depth++;
+            else if (c == ')' && depth-- == 0) { o.Add(text[start..i]); break; }
+            else if (c == ',' && depth == 0) { o.Add(text[start..i]); start = i + 1; }
+        }
+        return o;
+    }
+
+    [Fact]
+    public void A_part_said_smooth_is_drawn_without_its_folds_and_is_another_body()
+    {
+        var f = Make();
+        var web = Box(10, 0.4, 2);
+        web["smooth"] = true;
+        var body = new JsonObject { ["parts"] = new JsonArray(web, Box(1, 1, 1, 0, 0, -1)) };
+        var r = Create(f, body)!;
+        var g = f.Session.Geometry((string)r["id"]!)!;
+        Assert.Equal([true, false], g.Parts.Select(p => p.Smooth));
+        // The same triangles not said smooth: another shared body.
+        var plain = Create(f, new JsonObject { ["parts"] = new JsonArray(Box(10, 0.4, 2), Box(1, 1, 1, 0, 0, -1)) })!;
+        Assert.NotEqual((string)r["shared"]!, (string)plain["shared"]!);
+        Assert.Equal([false, false], f.Session.Geometry((string)plain["id"]!)!.Parts.Select(p => p.Smooth));
+        var bad = Box(1, 1, 1);
+        bad["smooth"] = "yes";
+        Assert.Throws<CommandException>(() => Create(f, bad));
+    }
+
+    [Fact]
+    public void A_tendon_is_an_IfcTendon_and_an_expansion_joint_an_accessory_of_its_type()
+    {
+        var f = Make();
+        var tendon = Bridge(f, "IfcTendon", Box(30, 0.02, 0.02), ("predefinedType", "strand"));
+        Assert.Empty(tendon["notes"]!.AsArray());
+        Assert.Equal("STRAND", f.Model.Get((string)tendon["id"]!)!.PredefinedType);
+        var joint = Bridge(f, "IfcDiscreteAccessory", Box(0.5, 12, 0.1, 30, 0, 0), ("predefinedType", "EXPANSION_JOINT_DEVICE"));
+        Assert.Empty(joint["notes"]!.AsArray());
+        var path4 = Path.Combine(_dir, "tendon-4.ifc");
+        IfcExport.Write(f.Session, path4, new IfcExportOptions(Schema: "IFC4"));
+        var text4 = File.ReadAllText(path4);
+        // IfcTendon: the element's eight, SteelGrade, PredefinedType and its seven values.
+        var args = StepArgs(text4, "IFCTENDON");
+        Assert.Equal(17, args.Count);
+        Assert.Equal(".STRAND.", args[9]);
+        Assert.DoesNotContain("'IfcTendon'", text4);
+        // IFC4 has no expansion joint device: user-defined, named by it.
+        var acc4 = StepArgs(text4, "IFCDISCRETEACCESSORY");
+        Assert.Equal((".USERDEFINED.", "'EXPANSION_JOINT_DEVICE'"), (acc4[8], acc4[4]));
+        var path43 = Path.Combine(_dir, "tendon-43.ifc");
+        IfcExport.Write(f.Session, path43, new IfcExportOptions(Schema: "IFC4X3"));
+        var text43 = File.ReadAllText(path43);
+        Assert.Equal(".STRAND.", StepArgs(text43, "IFCTENDON")[9]);
+        var acc43 = StepArgs(text43, "IFCDISCRETEACCESSORY");
+        Assert.Equal((".EXPANSION_JOINT_DEVICE.", "$"), (acc43[8], acc43[4]));
+    }
+
+    [Fact]
+    public void Two_bridges_are_two_IfcBridges_with_their_names_and_types()
+    {
+        var f = Make();
+        Bridge(f, "IfcColumn", Box(1, 1, 6), ("predefinedType", "PIERSTEM"), ("ifcBridgePart", "PIER"), ("ifcBridgePartName", "Pier 1"), ("ifcBridge", "Bridge over the Prut"), ("ifcBridgeType", "girder"));
+        Bridge(f, "IfcSlab", Box(20, 4, 0.3, -10, -1.5, 6), ("ifcBridgePart", "DECK"), ("ifcBridge", "Bridge over the Prut"));
+        Bridge(f, "IfcColumn", Box(1, 1, 6, 100), ("predefinedType", "PIERSTEM"), ("ifcBridgePart", "PIER"), ("ifcBridgePartName", "Pier 1"), ("ifcBridge", "Footbridge"), ("ifcBridgeType", "ARCHED"));
+        var odd = Bridge(f, "IfcBeam", Box(1, 1, 1, 200), ("ifcBridgePart", "DECK"), ("ifcBridge", "Culvert 3"), ("ifcBridgeType", "VIADUCT"));
+        Assert.Contains(odd["notes"]!.AsArray(), n => n!.ToString().Contains("not one of IFC 4.3's bridge types"));
+        // One without a bridge of its own: the project's „Bridge”, as before.
+        Bridge(f, "IfcBeam", Box(1, 1, 1, 300), ("ifcBridgePart", "DECK"));
+        var path = Path.Combine(_dir, "two-bridges.ifc");
+        IfcExport.Write(f.Session, path, new IfcExportOptions(Schema: "IFC4X3"));
+        var text = File.ReadAllText(path);
+        var bridges = System.Text.RegularExpressions.Regex.Matches(text, @"IFCBRIDGE\('([^']*)',\$,'([^']*)',\$,([^,]*),.*?,\.ELEMENT\.,\.([A-Z_]+)\.\)").Select(x => (x.Groups[2].Value, x.Groups[3].Value, x.Groups[4].Value)).OrderBy(x => x.Item1).ToList();
+        Assert.Equal([("Bridge", "$", "NOTDEFINED"), ("Bridge over the Prut", "$", "GIRDER"), ("Culvert 3", "'VIADUCT'", "USERDEFINED"), ("Footbridge", "$", "ARCHED")], bridges);
+        // Each bridge its own „Pier 1”.
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(text, @"IFCBRIDGEPART\('[^']*',\$,'Pier 1'").Count);
+        // The same GlobalIds at the next export.
+        var gids = System.Text.RegularExpressions.Regex.Matches(text, @"IFCBRIDGE(?:PART)?\('([^']*)'").Select(x => x.Groups[1].Value).Order().ToList();
+        IfcExport.Write(f.Session, path, new IfcExportOptions(Schema: "IFC4X3"));
+        Assert.Equal(gids, System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(path), @"IFCBRIDGE(?:PART)?\('([^']*)'").Select(x => x.Groups[1].Value).Order().ToList());
+        Assert.Equal(4 + 5, gids.Count);
+    }
+
     [Fact]
     public void Element_update_changes_what_it_is_in_IFC_and_nothing_of_its_shape()
     {

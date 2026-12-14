@@ -11930,6 +11930,20 @@ export const DE: Record<string, string> = {
   'Port to port': 'Anschluss zu Anschluss',
   'Straight from port to port': 'Gerade von Anschluss zu Anschluss',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Gerade von Anschluss zu Anschluss: die Leitung verläuft in einer Linie zwischen den Anschlüssen, die sie verbindet, ohne an den Enden auf ihre Ebene abzufallen',
+  "A script is editing the model": "Ein Skript bearbeitet das Modell",
+  "Running the batch": "Stapel wird ausgeführt",
+  "Turned along the path": "Entlang des Pfads gedreht",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Jeder Stab des Satzes dreht sich mit der Richtung des Pfads an seiner Stelle, statt nur entlang verschoben zu werden",
+  "Own area": "Eigene Fläche",
+  "Own mass": "Eigene Masse",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "Der eigene Querschnitt einer Litze oder eines Sonderstabs, in Masse und Listen gezählt; gezeichnet wird weiter mit dem Durchmesser. Leer: der Kreis des Durchmessers",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Ihre eigene Masse je Meter, vor der eigenen Fläche. Leer: nach der Fläche, sonst nach dem Durchmesser",
+  "Bridge": "Brücke",
+  "In diameters": "In Durchmessern",
+  "The lap as so many diameters of the bar (50Ø by default)": "Der Übergreifungsstoß als Vielfaches des Stabdurchmessers (standardmäßig 50Ø)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "Der eigene Stoß des Satzes: eine Länge oder ein Vielfaches des Durchmessers. Leer: der der Einstellungen",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Die Stöße jedes zweiten Stabs um 1,3 Stoßlängen versetzt, damit benachbarte Stöße nicht nebeneinander liegen",
+  "Staggered splices": "Versetzte Stöße",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

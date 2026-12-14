@@ -18149,6 +18149,20 @@ export const TH: Record<string, string> = {
   'Port to port': 'พอร์ตถึงพอร์ต',
   'Straight from port to port': 'ตรงจากพอร์ตถึงพอร์ต',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'ตรงจากพอร์ตถึงพอร์ต: แนวเดินไปเป็นเส้นเดียวระหว่างพอร์ตที่เชื่อม โดยไม่ลดระดับลงสู่ระนาบของมันที่ปลาย',
+  "A script is editing the model": "สคริปต์กำลังแก้ไขแบบจำลอง",
+  "Running the batch": "กำลังเรียกใช้ชุดคำสั่ง",
+  "Turned along the path": "หมุนตามเส้นทาง",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "เหล็กแต่ละเส้นในชุดหมุนตามทิศทางของเส้นทางตรงที่มันอยู่ ไม่ใช่แค่เลื่อนไปตามเส้นทาง",
+  "Own area": "พื้นที่หน้าตัดของตัวเอง",
+  "Own mass": "มวลของตัวเอง",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "หน้าตัดของลวดตีเกลียวหรือเหล็กพิเศษ นับในมวลและตาราง ยังคงวาดตามเส้นผ่านศูนย์กลาง ว่าง: วงกลมของเส้นผ่านศูนย์กลาง",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "มวลต่อเมตรของตัวเอง ก่อนพื้นที่หน้าตัดของตัวเอง ว่าง: ตามพื้นที่ มิฉะนั้นตามเส้นผ่านศูนย์กลาง",
+  "Bridge": "สะพาน",
+  "In diameters": "เป็นจำนวนเท่าของเส้นผ่านศูนย์กลาง",
+  "The lap as so many diameters of the bar (50Ø by default)": "ระยะทาบเป็นจำนวนเท่าของเส้นผ่านศูนย์กลางเหล็ก (ค่าเริ่มต้น 50Ø)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "ระยะทาบของชุดเอง: ความยาว หรือจำนวนเท่าของเส้นผ่านศูนย์กลาง ว่าง: ตามการตั้งค่า",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "จุดต่อของเหล็กทุกเส้นที่สองเลื่อนไป 1.3 เท่าของระยะทาบ เพื่อไม่ให้ระยะทาบที่อยู่ติดกันอยู่เคียงกัน",
+  "Staggered splices": "จุดต่อสลับ",
 };
 
 /** Phrases with a number or a name in them. */

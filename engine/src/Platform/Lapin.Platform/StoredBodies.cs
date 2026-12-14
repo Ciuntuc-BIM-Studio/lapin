@@ -253,6 +253,11 @@ public static class StoredBodies
         return new Solid(vertices, [.. faces]);
     }
 
+    /// <summary>A stored part's flag: its flats stand for a smooth surface (decision 3406), drawn without the folds between them.</summary>
+    public const string SmoothKey = "smooth";
+
+    static bool SmoothOf(JsonObject p) => p[SmoothKey] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+
     /// <summary>A part's material, when it names one (a Fragments part that lets light through: decision 323); else its colour alone.</summary>
     static string? MaterialOf(JsonObject p) => (string?)p["material"] is { Length: > 0 } m ? m : null;
 
@@ -266,7 +271,7 @@ public static class StoredBodies
             if (t.Length / 3 > MeshFrom)
             {
                 var (name, color) = ((string?)p["name"] ?? "Body", (string?)p["color"] ?? "#c9ced6");
-                list.Add(new GeometryPart(name, color, (v, t), () => FaceSolid(v, t), MaterialOf(p), $"part:{list.Count}"));
+                list.Add(new GeometryPart(name, color, (v, t), () => FaceSolid(v, t), MaterialOf(p), $"part:{list.Count}") { Smooth = SmoothOf(p) });
                 continue;
             }
             var vertices = new Vec3[v.Length / 3];
@@ -280,7 +285,7 @@ public static class StoredBodies
             try { merged = SolidFromMesh.Build(vertices, tris); } catch (InvalidOperationException) { merged = null; }
             if (merged != null && merged.Faces.Length > 0)
             {
-                list.Add(new GeometryPart((string?)p["name"] ?? "Body", (string?)p["color"] ?? "#c9ced6", merged, MaterialOf(p), $"part:{list.Count}"));
+                list.Add(new GeometryPart((string?)p["name"] ?? "Body", (string?)p["color"] ?? "#c9ced6", merged, MaterialOf(p), $"part:{list.Count}") { Smooth = SmoothOf(p) });
                 continue;
             }
             var faces = new List<Face>();
@@ -293,7 +298,7 @@ public static class StoredBodies
                 faces.Add(new Face([a, b, c], [], n.Normalized()));
             }
             if (faces.Count == 0) continue;
-            list.Add(new GeometryPart((string?)p["name"] ?? "Body", (string?)p["color"] ?? "#c9ced6", new Solid(vertices, [.. faces]), MaterialOf(p), $"part:{list.Count}"));
+            list.Add(new GeometryPart((string?)p["name"] ?? "Body", (string?)p["color"] ?? "#c9ced6", new Solid(vertices, [.. faces]), MaterialOf(p), $"part:{list.Count}") { Smooth = SmoothOf(p) });
         }
         return list;
     }

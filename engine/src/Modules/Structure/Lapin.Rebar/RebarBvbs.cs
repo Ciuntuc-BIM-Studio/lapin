@@ -124,15 +124,15 @@ public static class RebarBvbs
     }
 
     /// <summary>The free bars bent in 3D (decision 928): what BF2D cannot hold, scheduled with their nominal length and no dimensions.</summary>
-    static List<(string Mark, double Diameter, int Count, double Length)> FreeIn3d(IModelView m)
+    static List<(string Mark, double Diameter, int Count, double Length, double Kg)> FreeIn3d(IModelView m)
     {
         var st = RebarSettings.Of(m);
-        var o = new List<(string, double, int, double)>();
+        var o = new List<(string, double, int, double, double)>();
         foreach (var e in FreeBars.Of(m).Where(e => !e.Bool("excludeSchedule")))
         {
             FreeBarShape shape;
             try { shape = FreeBars.ShapeOf(m, e); } catch (CommandException) { continue; }
-            if (!shape.Planar) o.Add((RebarMarks.TextOf(st, e), e.NumOrNull("diameter") ?? 0.012, FreeBars.Offsets(e, shape).Count, shape.NominalLength));
+            if (!shape.Planar) o.Add((RebarMarks.TextOf(st, e), e.NumOrNull("diameter") ?? 0.012, FreeBars.Offsets(e, shape).Count, shape.NominalLength, FreeBars.MassPerMetre(e)));
         }
         return o;
     }
@@ -157,14 +157,15 @@ public static class RebarBvbs
                 var len = RebarShapes.Length(s);
                 var row = new JsonArray((JsonNode)mark, (JsonNode)Math.Round(s.Diameter * 1000), (JsonNode)CodeOf(s, first));
                 for (var i = 0; i < dims.Count; i++) row.Add((JsonNode?)(i < d.Count ? d[i].Mm : null));
-                row.Add((JsonNode)count); row.Add((JsonNode)Math.Round(len, 3)); row.Add((JsonNode)Math.Round(len * count, 3)); row.Add((JsonNode)Math.Round(len * count * RebarShapes.MassPerMetre(s.Diameter), 2));
+                var kg = FreeBars.Is(first) ? FreeBars.MassPerMetre(first) : RebarShapes.MassPerMetre(s.Diameter);
+                row.Add((JsonNode)count); row.Add((JsonNode)Math.Round(len, 3)); row.Add((JsonNode)Math.Round(len * count, 3)); row.Add((JsonNode)Math.Round(len * count * kg, 2));
                 rows.Add((JsonNode)row);
             }
-            foreach (var (mark, dia, count, len) in FreeIn3d(q.Model))
+            foreach (var (mark, dia, count, len, kg) in FreeIn3d(q.Model))
             {
                 var row = new JsonArray((JsonNode)mark, (JsonNode)Math.Round(dia * 1000), (JsonNode)"free");
                 for (var i = 0; i < dims.Count; i++) row.Add((JsonNode?)null);
-                row.Add((JsonNode)count); row.Add((JsonNode)Math.Round(len, 3)); row.Add((JsonNode)Math.Round(len * count, 3)); row.Add((JsonNode)Math.Round(len * count * RebarShapes.MassPerMetre(dia), 2));
+                row.Add((JsonNode)count); row.Add((JsonNode)Math.Round(len, 3)); row.Add((JsonNode)Math.Round(len * count, 3)); row.Add((JsonNode)Math.Round(len * count * kg, 2));
                 rows.Add((JsonNode)row);
             }
             return new JsonObject

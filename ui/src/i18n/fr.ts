@@ -11934,6 +11934,20 @@ export const FR: Record<string, string> = {
   'Port to port': 'Port à port',
   'Straight from port to port': 'Droit de port à port',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Droit de port à port : le tracé va en une seule ligne entre les ports qu\'il relie, sans redescendre à son plan aux extrémités',
+  "A script is editing the model": "Un script modifie le modèle",
+  "Running the batch": "Exécution du lot",
+  "Turned along the path": "Tournés le long du chemin",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Chaque barre du lot tourne avec la direction du chemin là où elle se trouve, au lieu d'être seulement déplacée le long de celui-ci",
+  "Own area": "Section propre",
+  "Own mass": "Masse propre",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "La section propre d'un toron ou d'une barre spéciale, comptée dans la masse et les nomenclatures ; elle reste dessinée à son diamètre. Vide : le cercle du diamètre",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Sa masse propre au mètre, avant sa section propre. Vide : par sa section, sinon par son diamètre",
+  "Bridge": "Pont",
+  "In diameters": "En diamètres",
+  "The lap as so many diameters of the bar (50Ø by default)": "Le recouvrement en nombre de diamètres de la barre (50Ø par défaut)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "Le recouvrement propre du lot : une longueur, ou un nombre de diamètres. Vide : celui des réglages",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Les recouvrements d'une barre sur deux décalés de 1,3 recouvrement, pour que les recouvrements voisins ne soient pas côte à côte",
+  "Staggered splices": "Recouvrements décalés",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

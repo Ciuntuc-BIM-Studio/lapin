@@ -292,3 +292,5 @@ with lapin.batch("Din notebook"):
 ```
 
 Pereții apar imediat în fereastră, iar lotul e un singur pas de undo. Merge într-un kernel Jupyter ca în orice program (testat cu ipykernel). Merge doar cu aplicația desktop, nu cu Lapin în browser, iar Python-ul notebook-ului are drepturile tale, ca în nota de siguranță de mai sus.
+
+Un lot lung (mii de bare, de exemplu) se vede în fereastră cât rulează: un panou, „Un script modifică modelul”, cu pașii făcuți din total, care dispare la sfârșit. În script, `lapin.batch("Bare", progress=True)` scrie același număr, iar `idle=60` renunță doar dacă Lapin nu spune nimic un minut (un lot care rulează trimite un semn de viață la câteva secunde).

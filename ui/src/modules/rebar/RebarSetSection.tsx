@@ -75,6 +75,18 @@ export function RebarSetSection({ node }: { node: NodeDto }) {
         <LengthField style={{ width: 64 }} metres={typeof p.legs === 'number' ? p.legs : 0} min={0} max={2} title="Bent ends turned into the host, making a U bar; 0: straight bars" onCommit={(m) => { if (m != null) set({ legs: m }); }} />
       </label>
       <label className="check small"><input type="checkbox" checked={p.splice !== false} onChange={(e) => set({ splice: e.target.checked })} /> Lapped at the stock length</label>
+      {p.splice !== false && (
+        <>
+          <div className="row small" data-field="rebar-set-lap" title="The set's own lap: a length, or so many diameters. Empty: the settings'">
+            <span className="eyebrow">Lap</span>
+            <LengthField style={{ width: 64 }} metres={typeof p.lap === 'number' ? p.lap : null} min={0.01} max={5} blank placeholder="" onCommit={(m) => set({ lap: m })} />
+            <NumberField style={{ width: 56 }} value={typeof p.lapDiameters === 'number' ? p.lapDiameters : null} min={10} max={200} suffix="Ø" placeholder="" onCommit={(n) => set({ lapDiameters: n })} />
+          </div>
+          <label className="check small" title="Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side">
+            <input type="checkbox" data-field="rebar-set-stagger" checked={p.stagger === true || typeof p.stagger === 'number'} onChange={(e) => set({ stagger: e.target.checked })} /> Staggered splices
+          </label>
+        </>
+      )}
       <label className="field-line"><span className="eyebrow">Shown</span>
         <select value={String(p.show ?? 'one')} title="How many bars a plan draws" onChange={(e) => set({ show: e.target.value })}>
           <option value="all">All bars</option><option value="ends">The ends</option><option value="one">One bar</option>

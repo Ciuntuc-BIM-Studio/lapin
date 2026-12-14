@@ -12015,6 +12015,20 @@ export const PT_PT: Record<string, string> = {
   'Port to port': 'Porta a porta',
   'Straight from port to port': 'Recto de porta a porta',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Recto de porta a porta: o troço segue numa única linha entre as portas que une, sem descer ao seu plano nas pontas',
+  "A script is editing the model": "Um script está a editar o modelo",
+  "Running the batch": "A executar o lote",
+  "Turned along the path": "Rodados ao longo do percurso",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Cada varão do conjunto roda com a direção do percurso onde está, e não é apenas deslocado ao longo dele",
+  "Own area": "Área própria",
+  "Own mass": "Massa própria",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "A secção própria de um cordão ou de um varão especial, contada na massa e nas listagens; continua desenhado com o seu diâmetro. Vazio: o círculo do diâmetro",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "A sua massa própria por metro, antes da área própria. Vazio: pela área, senão pelo diâmetro",
+  "Bridge": "Ponte",
+  "In diameters": "Em diâmetros",
+  "The lap as so many diameters of the bar (50Ø by default)": "A sobreposição como um número de diâmetros do varão (50Ø por omissão)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "A sobreposição própria do conjunto: um comprimento, ou um número de diâmetros. Vazio: a das definições",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "As emendas de um varão em cada dois deslocadas 1,3 sobreposições, para que as vizinhas não fiquem lado a lado",
+  "Staggered splices": "Emendas desfasadas",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

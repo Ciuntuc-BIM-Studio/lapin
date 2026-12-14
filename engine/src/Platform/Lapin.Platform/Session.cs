@@ -1426,7 +1426,14 @@ public sealed partial class Session
     /// </summary>
     static float[]? SoftOf(GeometryPart p, string cls) => p.Mesh != null || Unseamed.Contains(cls) ? null : Silhouettes.Soft(p.Solid);
 
-    static bool Seamed(Entity? e) => e != null && !StoredBodies.Has(e) && !Unseamed.Contains(e.Class);
+    static bool Seamed(Entity? e) => e != null && !StoredBodies.Has(e) && !Unseamed.Contains(e.Class) && !Unjoined.Contains(e.Class);
+
+    /// <summary>
+    /// Elements that never run on into one another, so no neighbour's faces take their edges away: bars (decision 3404). A curved
+    /// deck's bars turned along their path have boxes that overlap their neighbours' far and wide, and each bar's edges were tried
+    /// against every neighbour's faces (seconds per set); two bars touching are two bars. Their soft edges stay (<see cref="Unseamed"/>'s do not).
+    /// </summary>
+    static readonly HashSet<string> Unjoined = ["IfcReinforcingBar", "IfcTendon"];
 
     /// <summary>
     /// A site's long bodies: no facade to carry on across, and every element placed on them lies within their box, so each
@@ -1622,20 +1629,28 @@ public sealed partial class Session
                 mesh.Parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan2d, [],
                 [.. problems, .. g.Diagnostics ?? []], [], new RenderInstance(inst.Body, [.. inst.Xf.Select(v => (float)v)]));
         }
-        // A part that is another one moved (SolidBuilder.Translate keeps its faces: a free bar set's copies, decision 2786) is drawn
-        // from the first's render moved, not tessellated, simplified and outlined again.
-        Dictionary<Face[], (GeometryPart Of, RenderPart Part)>? moved = null;
+        // A part that is another one moved (SolidBuilder.Translate keeps its faces: a free bar set's copies, decision 2786; and bars of
+        // the same shape in other sets, which share one body, decision 3402) is drawn from the first's render moved, not tessellated,
+        // simplified and outlined again.
         foreach (var p in element.Mesh != null ? [] : g?.Parts ?? [])
         {
-            if (p.Mesh == null && p.HasSolid && moved != null && moved.TryGetValue(p.Solid.Faces, out var src) && src.Of.LodKeepsEdges == p.LodKeepsEdges && Moved(src.Of.Solid, p.Solid) is { } by)
+            var unseamed = Unseamed.Contains(e.Class);
+            if (p.Mesh == null && p.HasSolid && MovedRenders.TryGetValue(p.Solid.Faces, out var src) && src.Unseamed == unseamed && src.Of.LodKeepsEdges == p.LodKeepsEdges && Moved(src.Of.Solid, p.Solid) is { } by)
             {
                 parts.Add(MovedPart(src.Part, by) with { Name = p.Name, Color = p.Color, Material = p.Material, HiddenBy = ViewStyles.HiddenBy(read, e.Id, p, bands), Key = p.Key, Grain = RenderPart.GrainOf(p) });
+                continue;
+            }
+            // A part that is another one turned (SolidBuilder.Turned: a free bar set's copies turned along its path, decision 3404):
+            // the render of the body it was turned from, turned the same way.
+            if (p.Mesh == null && p.HasSolid && TurnedFromDrawn(p, unseamed) is { } turned)
+            {
+                parts.Add(turned with { Name = p.Name, Color = p.Color, Material = p.Material, HiddenBy = ViewStyles.HiddenBy(read, e.Id, p, bands), Key = p.Key, Grain = RenderPart.GrainOf(p) });
                 continue;
             }
             var m = p.Tessellate();
             var part = new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class));
             parts.Add(part);
-            if (p.Mesh == null && p.HasSolid) (moved ??= new(ReferenceEqualityComparer.Instance))[p.Solid.Faces] = (p, part);
+            if (p.Mesh == null && p.HasSolid) MovedRenders.AddOrUpdate(p.Solid.Faces, new MovedSource(p, part, unseamed));
         }
         // The interface's plan lines (picking, snapping, the selection): an entourage's outline symbols, whatever a view draws; a
         // piece's mask (forum topic 294) is no line of its own: the engine's drawings use it.
@@ -1659,6 +1674,15 @@ public sealed partial class Session
             lines, lines != null && g?.GhostLines == true ? true : null, lines != null && g?.GhostLines == true && g.GhostReference ? true : null);
     }
 
+    /// <summary>A body's render as first drawn, for the parts that are it moved (<see cref="MovedPart"/>).</summary>
+    sealed record MovedSource(GeometryPart Of, RenderPart Part, bool Unseamed);
+
+    /// <summary>
+    /// The renders of bodies others are moved copies of, by their faces (shared by <see cref="SolidBuilder.Translate"/>): across
+    /// elements (decision 3402), held for as long as the faces are, so for as long as a body built of them is.
+    /// </summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Face[], MovedSource> MovedRenders = new();
+
     /// <summary>How far <paramref name="b"/> stands from <paramref name="a"/> when it is <paramref name="a"/> moved (every vertex by the same step, within 1e-9 m); null otherwise.</summary>
     public static Vec3? Moved(Solid a, Solid b)
     {
@@ -1670,6 +1694,56 @@ public sealed partial class Session
             if (Math.Abs(r.X) > 1e-9 || Math.Abs(r.Y) > 1e-9 || Math.Abs(r.Z) > 1e-9) return null;
         }
         return d;
+    }
+
+    /// <summary>
+    /// The render of a part turned from a body already drawn (<see cref="SolidBuilder.TurnedFrom"/>): that body's render (its own,
+    /// or one of its moved copies') turned and moved onto it, when every vertex lands within 1e-9 m; null otherwise.
+    /// </summary>
+    static RenderPart? TurnedFromDrawn(GeometryPart p, bool unseamed)
+    {
+        if (SolidBuilder.TurnedFrom(p.Solid) is not var (of, xf) || !MovedRenders.TryGetValue(of.Faces, out var src) || src.Unseamed != unseamed || src.Of.LodKeepsEdges != p.LodKeepsEdges) return null;
+        if (Moved(of, src.Of.Solid) is not { } d) return null;
+        Vec3 x = new(xf[0], xf[1], xf[2]), y = new(xf[3], xf[4], xf[5]), z = new(xf[6], xf[7], xf[8]);
+        // From the drawn body (of moved by d) onto the part: p = t + R (q − d) = R q + (t − R d).
+        var t = new Vec3(xf[9], xf[10], xf[11]) - (x * d.X + y * d.Y + z * d.Z);
+        var a = src.Of.Solid.Vertices;
+        var b = p.Solid.Vertices;
+        if (a.Length != b.Length) return null;
+        for (var i = 0; i < a.Length; i++)
+        {
+            var q = t + x * a[i].X + y * a[i].Y + z * a[i].Z - b[i];
+            if (Math.Abs(q.X) > 1e-9 || Math.Abs(q.Y) > 1e-9 || Math.Abs(q.Z) > 1e-9) return null;
+        }
+        return TurnedPart(src.Part, x, y, z, t);
+    }
+
+    /// <summary>A render part turned (x, y, z: the images of the axes) and moved by <paramref name="t"/>: its points, normals, edges, coarser copies and soft edges; its triangles shared.</summary>
+    public static RenderPart TurnedPart(RenderPart p, Vec3 x, Vec3 y, Vec3 z, Vec3 t)
+    {
+        static float[] Map(float[] xyz, Vec3 x, Vec3 y, Vec3 z, Vec3 t, int stride = 3, int points = 3, int dirs = 0)
+        {
+            var o = new float[xyz.Length];
+            for (var i = 0; i + stride <= o.Length; i += stride)
+                for (var j = 0; j < points + dirs; j += 3)
+                {
+                    double px = xyz[i + j], py = xyz[i + j + 1], pz = xyz[i + j + 2];
+                    var by = j < points ? t : Vec3.Zero;
+                    o[i + j] = (float)(by.X + x.X * px + y.X * py + z.X * pz);
+                    o[i + j + 1] = (float)(by.Y + x.Y * px + y.Y * py + z.Y * pz);
+                    o[i + j + 2] = (float)(by.Z + x.Z * px + y.Z * py + z.Z * pz);
+                }
+            return o;
+        }
+        return p with
+        {
+            Positions = Map(p.Positions, x, y, z, t),
+            Normals = Map(p.Normals, x, y, z, t, points: 0, dirs: 3),
+            Edges = Map(p.Edges, x, y, z, t),
+            Lods = p.Lods?.Select(l => l with { Positions = Map(l.Positions, x, y, z, t), Normals = Map(l.Normals, x, y, z, t, points: 0, dirs: 3), Edges = Map(l.Edges, x, y, z, t) }).ToList(),
+            // A soft edge is 12 floats: its two ends, then both faces' normals.
+            Soft = p.Soft is { } s ? Map(s, x, y, z, t, 12, 6, 6) : null,
+        };
     }
 
     /// <summary>A render part moved by <paramref name="d"/>: its positions, edges, coarser copies and soft edges' ends; its normals and triangles shared.</summary>

@@ -11972,6 +11972,20 @@ export const ES: Record<string, string> = {
   'Port to port': 'Puerto a puerto',
   'Straight from port to port': 'Recto de puerto a puerto',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Recto de puerto a puerto: el tramo va en una sola línea entre los puertos que une, sin bajar a su plano en los extremos',
+  "A script is editing the model": "Un script está editando el modelo",
+  "Running the batch": "Ejecutando el lote",
+  "Turned along the path": "Girados a lo largo del recorrido",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Cada barra del conjunto gira con la dirección del recorrido donde está, no solo se desplaza a lo largo de él",
+  "Own area": "Área propia",
+  "Own mass": "Masa propia",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "La sección propia de un cordón o de una barra especial, contada en la masa y las planillas; se sigue dibujando con su diámetro. Vacío: el círculo del diámetro",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Su masa propia por metro, antes que su área propia. Vacío: por su área, si no por su diámetro",
+  "Bridge": "Puente",
+  "In diameters": "En diámetros",
+  "The lap as so many diameters of the bar (50Ø by default)": "El solape como un número de diámetros de la barra (50Ø por defecto)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "El solape propio del conjunto: una longitud o un número de diámetros. Vacío: el de los ajustes",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Los empalmes de cada dos barras se desplazan 1,3 solapes, para que los solapes vecinos no queden lado a lado",
+  "Staggered splices": "Empalmes escalonados",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

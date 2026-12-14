@@ -11967,6 +11967,20 @@ export const DA: Record<string, string> = {
   'Port to port': 'Port til port',
   'Straight from port to port': 'Lige fra port til port',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Lige fra port til port: føringen går i én linje mellem de porte, den forbinder, uden at falde til sit plan ved enderne',
+  "A script is editing the model": "Et script redigerer modellen",
+  "Running the batch": "Kører batchen",
+  "Turned along the path": "Drejet langs stien",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Hver stang i sættet drejer med stiens retning, hvor den står, og flyttes ikke kun langs den",
+  "Own area": "Eget areal",
+  "Own mass": "Egen masse",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "En lines eller en specialstangs eget tværsnit, talt med i massen og listerne; den tegnes stadig med sin diameter. Tom: diameterens cirkel",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Dens egen masse pr. meter, før dens eget areal. Tom: efter arealet, ellers diameteren",
+  "Bridge": "Bro",
+  "In diameters": "I diametre",
+  "The lap as so many diameters of the bar (50Ø by default)": "Overlappet som et antal af stangens diametre (50Ø som standard)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "Sættets eget overlap: en længde eller et antal diametre. Tom: indstillingernes",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Hver anden stangs stød flyttes 1,3 overlap, så nabooverlap ikke står side om side",
+  "Staggered splices": "Forskudte stød",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

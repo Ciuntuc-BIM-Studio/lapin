@@ -196,8 +196,8 @@ def state() -> Obj:
     return client().state()
 
 
-def batch(label: str | None = None) -> Batch:
-    return client().batch(label)
+def batch(label: str | None = None, *, progress: Any = None, idle: float | None = None, timeout: float | None = None) -> Batch:
+    return client().batch(label, progress=progress, idle=idle, timeout=timeout)
 
 
 def step(label: str | None = None) -> Step:

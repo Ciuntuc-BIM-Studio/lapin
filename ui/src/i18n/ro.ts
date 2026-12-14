@@ -11926,6 +11926,20 @@ export const RO: Record<string, string> = {
   'Port to port': 'Port la port',
   'Straight from port to port': 'Drept de la port la port',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Drept de la port la port: traseul merge într-o singură linie între porturile pe care le leagă, fără să coboare la planul său la capete',
+  "A script is editing the model": "Un script modifică modelul",
+  "Running the batch": "Se rulează lotul",
+  "Turned along the path": "Rotite după traseu",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Fiecare bară a setului se rotește după direcția traseului acolo unde stă, nu doar se mută de-a lungul lui",
+  "Own area": "Arie proprie",
+  "Own mass": "Masă proprie",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "Secțiunea proprie a unei toroane sau a unei bare speciale, numărată în masă și în extrase; se desenează tot la diametrul ei. Gol: cercul diametrului",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Masa ei proprie pe metru, înaintea ariei proprii. Gol: după arie, altfel după diametru",
+  "Bridge": "Pod",
+  "In diameters": "În diametre",
+  "The lap as so many diameters of the bar (50Ø by default)": "Suprapunerea ca număr de diametre ale barei (50Ø implicit)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "Suprapunerea proprie a setului: o lungime sau un număr de diametre. Gol: cea din setări",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Înnădirile fiecărei a doua bare mutate cu 1,3 suprapuneri, ca suprapunerile vecine să nu stea una lângă alta",
+  "Staggered splices": "Înnădiri decalate",
 };
 
 /** Phrases with a number or a name in them. */

@@ -11,6 +11,9 @@ namespace Lapin.Platform;
 /// </summary>
 public sealed class CoreModule : ILapinModule
 {
+    /// <summary>The stage a long <c>edit.batch</c> reports (its steps done of all, decision 3402): a script's progress, the window's overlay.</summary>
+    public const string BatchStage = "Running the batch";
+
     /// <summary>A storey's height from its base and top levels: the top must be above the base.</summary>
     static double TopToHeight(double @base, double top) =>
         top - @base > 1e-6 ? CheckHeight(Math.Round((top - @base) * 1e6) / 1e6) : throw new CommandException($"The top level ({top:0.00}) must be above the base level ({@base:0.00}).");
@@ -438,12 +441,18 @@ public sealed class CoreModule : ILapinModule
             if (a["steps"] is not JsonArray steps || steps.Count == 0) throw new CommandException("A batch needs its steps.");
             if (a["label"] is { } label && (label is not JsonValue lv || !lv.TryGetValue<string>(out _))) throw new CommandException("A batch's label is a text.");
             var results = new JsonArray();
-            foreach (var step in steps)
+            // How far it is (decision 3402): a script's batch of thousands of bars ran for minutes with nothing to show; the
+            // steps done of all, for the caller (a script's progress, the window's overlay), and stopped by cancel.long between steps.
+            var (progress, stop) = (ctx.Query.Progress, ctx.Query.Cancellation);
+            for (var i = 0; i < steps.Count; i++)
             {
+                if (stop.IsCancellationRequested) throw new CommandException($"Cancelled after {i} of {steps.Count} steps: nothing was changed.");
+                var step = steps[i];
                 var name = (string?)step?["command"] ?? throw new CommandException("A step needs its command.");
                 if (name == "edit.batch") throw new CommandException("A batch cannot hold another batch.");
                 var entry = catalog.Command(name) ?? throw new CommandException($"Unknown command „{name}”.");
                 results.Add(entry.Handler(ctx, step!["args"] as JsonObject ?? [])?.DeepClone());
+                progress?.Invoke(BatchStage, i + 1, steps.Count);
             }
             return results;
         });

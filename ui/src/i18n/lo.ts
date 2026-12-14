@@ -12026,6 +12026,20 @@ export const LO: Record<string, string> = {
   'Port to port': 'ພອດຫາພອດ',
   'Straight from port to port': 'ຊື່ຈາກພອດຫາພອດ',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'ຊື່ຈາກພອດຫາພອດ: ເສັ້ນທາງໄປເປັນເສັ້ນດຽວລະຫວ່າງພອດທີ່ມັນເຊື່ອມ ໂດຍບໍ່ລົງໄປຫາລະນາບຂອງມັນຢູ່ປາຍ',
+  "A script is editing the model": "ສະຄຣິບກຳລັງແກ້ໄຂແບບຈຳລອງ",
+  "Running the batch": "ກຳລັງດຳເນີນຊຸດຄຳສັ່ງ",
+  "Turned along the path": "ໝູນຕາມເສັ້ນທາງ",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "ແຕ່ລະເຫຼັກຂອງຊຸດໝູນຕາມທິດທາງຂອງເສັ້ນທາງບ່ອນທີ່ມັນຢູ່, ບໍ່ພຽງແຕ່ຍ້າຍໄປຕາມມັນ",
+  "Own area": "ພື້ນທີ່ຂອງມັນເອງ",
+  "Own mass": "ມວນຂອງມັນເອງ",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "ໜ້າຕັດຂອງສາຍລວດ ຫຼື ເຫຼັກພິເສດ, ນັບໃນມວນ ແລະ ຕາຕະລາງ; ຍັງແຕ້ມຕາມເສັ້ນຜ່າສູນກາງ. ວ່າງ: ວົງມົນຂອງເສັ້ນຜ່າສູນກາງ",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "ມວນຕໍ່ແມັດຂອງມັນເອງ, ກ່ອນພື້ນທີ່ຂອງມັນ. ວ່າງ: ຕາມພື້ນທີ່, ຖ້າບໍ່ດັ່ງນັ້ນຕາມເສັ້ນຜ່າສູນກາງ",
+  "Bridge": "ຂົວ",
+  "In diameters": "ເປັນເສັ້ນຜ່າສູນກາງ",
+  "The lap as so many diameters of the bar (50Ø by default)": "ການຊ້ອນເປັນຈຳນວນເທົ່າຂອງເສັ້ນຜ່າສູນກາງເຫຼັກ (50Ø ຕາມຄ່າເລີ່ມຕົ້ນ)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "ການຊ້ອນຂອງຊຸດເອງ: ຄວາມຍາວ ຫຼື ຈຳນວນເທົ່າຂອງເສັ້ນຜ່າສູນກາງ. ວ່າງ: ຕາມການຕັ້ງຄ່າ",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "ຈຸດຕໍ່ຂອງເຫຼັກທຸກເສັ້ນທີສອງເລື່ອນໄປ 1,3 ເທົ່າຂອງການຊ້ອນ, ເພື່ອບໍ່ໃຫ້ການຊ້ອນທີ່ຢູ່ໃກ້ກັນຢູ່ຂ້າງກັນ",
+  "Staggered splices": "ຈຸດຕໍ່ແບບສະຫຼັບ",
 };
 
 /** Phrases with a number or a name in them. */

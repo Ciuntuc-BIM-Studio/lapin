@@ -22,6 +22,8 @@ export interface RebarSettings {
   stockLength: number;
   /** The lap a split bar overlaps by (m); null: 50Ø. */
   lapLength: number | null;
+  /** The lap in diameters where no length is named (decision 3407); null: 50. */
+  lapDiameters?: number | null;
   /** How marks are written: a pattern over the prefix of the bar's shape group (decision 729). */
   marks?: MarkSettings;
 }

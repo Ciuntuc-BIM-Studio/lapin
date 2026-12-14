@@ -1901,6 +1901,9 @@ public static partial class IfcExport
                 IfcClass.Pile => f.Add(up, [.. common, E(k.Predefined), construction is { Length: > 0 } c ? E(c) : Null]),
                 // NominalDiameter and NominalLength, left to the part's properties.
                 "IfcMechanicalFastener" => f.Add(up, [.. common, Null, Null, E(k.Predefined)]),
+                // A tendon (decision 3406): its SteelGrade (deprecated), PredefinedType, then NominalDiameter, CrossSectionArea, TensionForce,
+                // PreStress, FrictionCoefficient, AnchorageSlip and MinCurvatureRadius, all optional, left to its properties.
+                "IfcTendon" => f.Add(up, [.. common, Null, E(k.Predefined), Null, Null, Null, Null, Null, Null, Null]),
                 IfcClass.StairFlight => f.Add(up, [.. common, flight?.Risers is { } nr ? nr.ToString(System.Globalization.CultureInfo.InvariantCulture) : Null, flight?.Treads is { } nt ? nt.ToString(System.Globalization.CultureInfo.InvariantCulture) : Null, Opt(flight?.RiserHeight), Opt(flight?.TreadLength), E(k.Predefined)]),
                 _ when k.Predefined.Length == 0 => f.Add(up, common),
                 _ => f.Add(up, [.. common, E(k.Predefined)]),
@@ -2019,6 +2022,8 @@ public static partial class IfcExport
                     IfcClass.Window => f.Add(up, [.. common, pre, operation, False, userDefined]),
                     // IfcFurnitureType: its AssemblyPlace before its PredefinedType.
                     "IfcFurniture" => f.Add(up, [.. common, E("NOTDEFINED"), pre]),
+                    // IfcTendonType: its PredefinedType, then NominalDiameter, CrossSectionArea and SheathDiameter (decision 3406).
+                    "IfcTendon" => f.Add(up, [.. common, pre, Null, Null, Null]),
                     // A class without predefined types (IfcFurnishingElementType ends at its ElementType).
                     _ when Classes.TryGetValue(kind.Class, out var allowed) && allowed == null => f.Add(up, common),
                     _ => f.Add(up, [.. common, pre]),
@@ -3127,9 +3132,27 @@ public static partial class IfcExport
             return r;
         }
 
-        string bridgeRef = "";
+        /// <summary>The bridges written, by their name (<c>ifcBridge</c>; "" the project's one, „Bridge”).</summary>
+        readonly Dictionary<string, string> bridgeRefs = [];
         /// <summary>The bridge parts written for a name (<c>ifcBridgePartName</c>): the elements naming one part stand in it together.</summary>
-        readonly Dictionary<(string Kind, string Name), string> namedBridgeParts = [];
+        readonly Dictionary<(string Bridge, string Kind, string Name), string> namedBridgeParts = [];
+
+        /// <summary>
+        /// The IfcBridge an element stands in (decision 3406): one per name its elements give (<c>ifcBridge</c>), else the project's one
+        /// named „Bridge” as before; its PredefinedType the first of its elements' <c>ifcBridgeType</c> (IfcBridgeTypeEnum: GIRDER, ARCHED…;
+        /// another USERDEFINED, named by it), else NOTDEFINED. Under the site, made once.
+        /// </summary>
+        string BridgeRef(string name)
+        {
+            if (bridgeRefs.TryGetValue(name, out var known)) return known;
+            var type = m.Entities.Where(x => x.Str("ifcBridgePart") != null && (x.Str("ifcBridge") ?? "") == name).Select(x => x.Str("ifcBridgeType")).FirstOrDefault(t => t is { Length: > 0 })?.ToUpperInvariant();
+            var predefined = type == null ? "NOTDEFINED" : IfcPredefinedTypes.BridgeTypes.Contains(type) ? type : "USERDEFINED";
+            var key = name.Length == 0 ? "bridge" : "bridge/" + name;
+            var r = f.Add("IFCBRIDGE", Gid(project.Id, key), Null, S(name.Length == 0 ? "Bridge" : name), Null, predefined == "USERDEFINED" ? S(type) : Null, Place(sitePlace, 0), Null, Null, E("ELEMENT"), E(predefined));
+            refIdOf[r] = name.Length == 0 ? project.Id : project.Id + "/" + key;
+            f.Add("IFCRELAGGREGATES", Gid(project.Id, name.Length == 0 ? "aggregates/bridge" : "aggregates/" + key), Null, Null, Null, siteRef, L(new[] { r }));
+            return bridgeRefs[name] = r;
+        }
 
         /// <summary>
         /// IFC 4.3: the bridge part an element stands in (<c>ifcBridgePart</c>, its IfcBridgePartTypeEnum: an abutment written as an
@@ -3141,20 +3164,17 @@ public static partial class IfcExport
         {
             if (e.Str("ifcBridgePart") is not { Length: > 0 } kind) return null;
             var partName = e.Str("ifcBridgePartName") is { Length: > 0 } pn ? pn : null;
-            if (partName != null && namedBridgeParts.TryGetValue((kind.ToUpperInvariant(), partName), out var known)) return known;
-            if (bridgeRef.Length == 0)
-            {
-                bridgeRef = f.Add("IFCBRIDGE", Gid(project.Id, "bridge"), Null, S("Bridge"), Null, Null, Place(sitePlace, 0), Null, Null, E("ELEMENT"), E("NOTDEFINED"));
-                refIdOf[bridgeRef] = project.Id;
-                f.Add("IFCRELAGGREGATES", Gid(project.Id, "aggregates/bridge"), Null, Null, Null, siteRef, L(new[] { bridgeRef }));
-            }
+            var bridge = e.Str("ifcBridge") is { Length: > 0 } bn ? bn : "";
+            if (partName != null && namedBridgeParts.TryGetValue((bridge, kind.ToUpperInvariant(), partName), out var known)) return known;
+            var bridgeRef = BridgeRef(bridge);
             var predefined = kind.ToUpperInvariant() is var k && IfcPredefinedTypes.BridgeParts.Contains(k) ? k : "USERDEFINED";
-            // A named part's GlobalId by its kind and name, the same at every export (the first element's would change with the order).
-            var gid = partName != null ? Gid(project.Id, $"bridge-part/{kind.ToUpperInvariant()}/{partName}") : Gid(e.Id, "bridge-part");
+            // A named part's GlobalId by its bridge, kind and name, the same at every export (the first element's would change with the order).
+            var scope = bridge.Length == 0 ? "" : bridge + "/";
+            var gid = partName != null ? Gid(project.Id, $"bridge-part/{scope}{kind.ToUpperInvariant()}/{partName}") : Gid(e.Id, "bridge-part");
             var r = f.Add("IFCBRIDGEPART", gid, Null, S(partName ?? e.Name), Null, predefined == "USERDEFINED" ? S(kind) : Null, Place(sitePlace, 0), Null, Null, E("ELEMENT"), E("NOTDEFINED"), E(predefined));
-            refIdOf[r] = partName != null ? project.Id + "/bridge-part/" + partName : e.Id + "/bridge-part";
-            f.Add("IFCRELAGGREGATES", partName != null ? Gid(project.Id, $"bridge-part/{kind.ToUpperInvariant()}/{partName}/aggregates") : Gid(e.Id, "bridge-part/aggregates"), Null, Null, Null, bridgeRef, L(new[] { r }));
-            if (partName != null) namedBridgeParts[(kind.ToUpperInvariant(), partName)] = r;
+            refIdOf[r] = partName != null ? project.Id + "/bridge-part/" + scope + partName : e.Id + "/bridge-part";
+            f.Add("IFCRELAGGREGATES", partName != null ? Gid(project.Id, $"bridge-part/{scope}{kind.ToUpperInvariant()}/{partName}/aggregates") : Gid(e.Id, "bridge-part/aggregates"), Null, Null, Null, bridgeRef, L(new[] { r }));
+            if (partName != null) namedBridgeParts[(bridge, kind.ToUpperInvariant(), partName)] = r;
             return r;
         }
 

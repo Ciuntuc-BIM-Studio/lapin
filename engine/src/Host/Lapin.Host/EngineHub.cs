@@ -441,8 +441,13 @@ public sealed class EngineHub
         await _gate.WaitAsync();
         try
         {
-            // A long call's progress (an import's stages) goes to the local interface that asked, as text events, while the call runs.
-            _dispatcher.Progress = client is SocketClient asking ? o => asking.Post(new JsonObject { ["event"] = "progress", ["data"] = o }.ToJsonString()) : null;
+            // A long call's progress (an import's stages) goes to the local interface that asked, as text events, while the call runs;
+            // a batch's (a script's thousands of bars, decision 3402) to this computer's other windows too, marked as another's, so
+            // the window shows what the script is doing.
+            _dispatcher.Progress = client is SocketClient asking ? o => { asking.Post(new JsonObject { ["event"] = "progress", ["data"] = o }.ToJsonString()); ToOthers(asking, o); } : null;
+            // And while it runs, a sign of life every few seconds (decision 3402): a script that waits for its answer can tell a long
+            // call from an engine that stopped answering.
+            using var alive = client is SocketClient waiting ? Heartbeat(waiting) : null;
             // Awaited inside the gate: a remote call (a push, a pull) holds the queue while it waits for the server, so nothing
             // changes the session under it; every other call ends at once.
             var clock = TimingsOn ? System.Diagnostics.Stopwatch.StartNew() : null;
@@ -464,6 +469,27 @@ public sealed class EngineHub
             // What waited for a script's step to end (a module's background result) goes now.
             if (!_session.StepOpen && _session.DeliveriesWaiting) _ = Deliveries();
         }
+    }
+
+    /// <summary>How often a call that runs tells its caller it still runs (the <c>heartbeat</c> event, decision 3402).</summary>
+    public static TimeSpan HeartbeatEvery { get; set; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>A timer that posts <c>{"event": "heartbeat", "data": {"seconds": n}}</c> to <paramref name="c"/> until disposed.</summary>
+    static Timer Heartbeat(Client c)
+    {
+        var started = Environment.TickCount64;
+        return new Timer(_ => c.Post(new JsonObject { ["event"] = "heartbeat", ["data"] = new JsonObject { ["seconds"] = (Environment.TickCount64 - started) / 1000 } }.ToJsonString()),
+            null, HeartbeatEvery, HeartbeatEvery);
+    }
+
+    /// <summary>A batch's progress to this computer's other windows (not a site's, not a guest's), marked <c>others</c>.</summary>
+    void ToOthers(Client asking, JsonObject o)
+    {
+        if ((string?)o["stage"] != CoreModule.BatchStage) return;
+        string? text = null;
+        foreach (var c in Clients())
+            if (!ReferenceEquals(c, asking) && c is SocketClient && c.Web == null && !c.Caller.Remote)
+                c.Post(text ??= new JsonObject { ["event"] = "progress", ["data"] = new JsonObject { ["stage"] = o["stage"]?.DeepClone(), ["done"] = o["done"]?.DeepClone(), ["total"] = o["total"]?.DeepClone(), ["others"] = true } }.ToJsonString());
     }
 
     /// <summary>The refusal of a call a site not let in may not make (null: it may: hello, or asking to connect).</summary>

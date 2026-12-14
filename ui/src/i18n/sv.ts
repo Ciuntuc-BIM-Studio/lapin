@@ -18149,6 +18149,20 @@ export const SV: Record<string, string> = {
   'Port to port': 'Port till port',
   'Straight from port to port': 'Rakt från port till port',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Rakt från port till port: dragningen går i en linje mellan portarna den förbinder, utan att gå ner till sitt plan vid ändarna',
+  "A script is editing the model": "Ett skript redigerar modellen",
+  "Running the batch": "Kör batchen",
+  "Turned along the path": "Vridna längs banan",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Varje stång i satsen vrids med banans riktning där den står, inte bara flyttas längs den",
+  "Own area": "Egen area",
+  "Own mass": "Egen massa",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "En linas eller specialstångs egen tvärsnittsarea, räknad i massan och förteckningarna; den ritas fortfarande med sin diameter. Tom: diameterns cirkel",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Dess egen massa per meter, före den egna arean. Tom: efter arean, annars diametern",
+  "Bridge": "Bro",
+  "In diameters": "I diametrar",
+  "The lap as so many diameters of the bar (50Ø by default)": "Skarven som ett antal av stångens diametrar (50Ø som standard)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "Satsens egen skarv: en längd eller ett antal diametrar. Tom: inställningarnas",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Varannan stångs skarvar flyttas 1,3 skarvlängder, så att närliggande skarvar inte står sida vid sida",
+  "Staggered splices": "Förskjutna skarvar",
 };
 
 /** Phrases with a number or a name in them. */

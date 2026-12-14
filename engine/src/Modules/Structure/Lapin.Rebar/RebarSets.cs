@@ -34,6 +34,19 @@ public static class RebarSets
     public sealed record Spec(string Host, string Layer, double Angle, double Diameter, string Mode, double Step, int Count, double? Cover,
         IReadOnlyList<Vec2>? Region, double Legs, bool Splice, string Show)
     {
+        /// <summary>The set's own lap (m), before its diameters' and the settings' (decision 3407).</summary>
+        public double? Lap { get; init; }
+        /// <summary>The set's own lap in diameters (40 for 40Ø).</summary>
+        public double? LapDiameters { get; init; }
+        /// <summary>
+        /// How far every other bar's splices are moved along the bars (m): its first piece that much shorter, so neighbouring laps do not
+        /// stand side by side; <see cref="double.NaN"/> for 1.3 laps (EC2 8.7.2(3): laps closer than 1.3 l₀ are in one section); null: not staggered.
+        /// </summary>
+        public double? Stagger { get; init; }
+
+        /// <summary>The lap this set's bars overlap by: its own, its diameters', else the settings'.</summary>
+        public double LapOf(RebarSettings st) => Lap ?? (LapDiameters is { } n ? n * Diameter : st.LapOf(Diameter));
+
         public bool Top => Layer[0] is 'T' or 'I';
         public bool Second => Layer.EndsWith('2');
     }
@@ -43,7 +56,17 @@ public static class RebarSets
         var region = e.Attrs["region"] is JsonArray ra && ra.Count >= 3 ? ra.Select(Rebars.P).ToList() : null;
         return new Spec(e.Str("host") ?? "", e.Str("layer") ?? "B1", e.Num("angle"), e.NumOrNull("diameter") ?? 0.012, e.Str("mode") ?? "spacing",
             e.NumOrNull("step") ?? 0.15, (int)Math.Clamp(Math.Round(e.Num("count", 10)), 1, MaxPositions), e.NumOrNull("cover"), region, e.Num("legs"),
-            !(e.Attrs["splice"] is JsonValue sv && sv.TryGetValue<bool>(out var sp) && !sp), e.Str("show") ?? "one");
+            !(e.Attrs["splice"] is JsonValue sv && sv.TryGetValue<bool>(out var sp) && !sp), e.Str("show") ?? "one")
+        {
+            Lap = e.NumOrNull("lap") is { } l && l > 0 ? l : null,
+            LapDiameters = e.NumOrNull("lapDiameters") is { } ld && ld > 0 ? ld : null,
+            Stagger = e.Attrs["stagger"] switch
+            {
+                JsonValue v when v.TryGetValue<bool>(out var b) => b ? double.NaN : null,
+                JsonValue v when Json.Number(v) is { } x && x > 0 => x,
+                _ => null,
+            },
+        };
     }
 
     /// <summary>
@@ -161,7 +184,8 @@ public static class RebarSets
             stepText = RebarShapes.Mm(s.Step);
         }
         var stock = st.StockLength;
-        var lap = st.LapOf(d);
+        var lap = s.LapOf(st);
+        var stagger = s.Stagger is { } sg ? (double.IsNaN(sg) ? 1.3 * lap : sg) : 0;
         // A leg turns into the host: up from the bottom, down from the top, towards the other face of a wall.
         var legDir = new Vec3(0, 0, s.Top ? -1 : 1);
         if (IsWall(host))
@@ -193,7 +217,7 @@ public static class RebarSets
                 uMin = Math.Min(uMin, ra);
                 uMax = Math.Max(uMax, rb);
                 var legs = Math.Max(0, s.Legs);
-                foreach (var (pa, pb, la, lb) in Splits(ra, rb, legs, s.Splice ? stock : double.PositiveInfinity, lap))
+                foreach (var (pa, pb, la, lb) in Splits(ra, rb, legs, s.Splice ? stock : double.PositiveInfinity, lap, k % 2 == 1 ? stagger : 0))
                 {
                     Vec3 P(double uu) => Map(origin, x, y, u * uu + v * t0);
                     var (A, B) = (P(pa), P(pb));
@@ -229,9 +253,11 @@ public static class RebarSets
     /// <summary>
     /// A run from <paramref name="a"/> to <paramref name="b"/> cut in pieces no longer than the stock length (its legs counted),
     /// each next one starting the lap back from where the last ended; the legs on the first piece's start and the last one's end.
-    /// One piece when it fits, or when the lap leaves less than half a metre to gain.
+    /// One piece when it fits, or when the lap leaves less than half a metre to gain. A staggered bar (<paramref name="shift"/>, decision 3407)
+    /// has its first piece that much shorter, so its laps stand that far from its neighbours'; a shift that would leave the first piece no
+    /// longer than its lap and half a metre is not made.
     /// </summary>
-    public static List<(double A, double B, bool LegA, bool LegB)> Splits(double a, double b, double legs, double stock, double lap)
+    public static List<(double A, double B, bool LegA, bool LegB)> Splits(double a, double b, double legs, double stock, double lap, double shift = 0)
     {
         var o = new List<(double, double, bool, bool)>();
         if (double.IsInfinity(stock) || stock - lap < 0.5 || b - a + 2 * legs <= stock + 1e-9) { o.Add((a, b, legs > 0, legs > 0)); return o; }
@@ -241,7 +267,7 @@ public static class RebarSets
             var first = o.Count == 0;
             var own = first && legs > 0 ? legs : 0;
             if (b - at + own + (legs > 0 ? legs : 0) <= stock + 1e-9) { o.Add((at, b, first && legs > 0, legs > 0)); break; }
-            var end = at + stock - own;
+            var end = at + stock - own - (first && shift > 0 && stock - own - shift > lap + 0.5 ? shift : 0);
             o.Add((at, end, first && legs > 0, false));
             at = end - lap;
         }
@@ -461,6 +487,28 @@ public static class RebarSets
             if (legs > 0) attrs["legs"] = Math.Round(legs, 6); else attrs.Remove("legs");
         }
         if (a.ContainsKey("splice")) { if (a["splice"] is JsonValue sv && sv.TryGetValue<bool>(out var sp) && !sp) attrs["splice"] = false; else attrs.Remove("splice"); }
+        // The set's own lap (decision 3407): a length (m) or in diameters; null takes it off (the settings' then).
+        if (a.ContainsKey("lap"))
+        {
+            if (Json.Number(a["lap"]) is { } lap) attrs["lap"] = lap > 0 && lap <= 5 ? Math.Round(lap, 6) : throw new CommandException("A lap is above 0 and at most 5 m.");
+            else attrs.Remove("lap");
+        }
+        if (a.ContainsKey("lapDiameters"))
+        {
+            if (Json.Number(a["lapDiameters"]) is { } ld) attrs["lapDiameters"] = ld >= 10 && ld <= 200 ? ld : throw new CommandException("A lap is 10 to 200 diameters.");
+            else attrs.Remove("lapDiameters");
+        }
+        // Staggered splices: true (every other bar's laps 1.3 laps along), a distance (m), or false/null (side by side, the default).
+        if (a.ContainsKey("stagger"))
+        {
+            switch (a["stagger"])
+            {
+                case JsonValue v when v.TryGetValue<bool>(out var b): if (b) attrs["stagger"] = true; else attrs.Remove("stagger"); break;
+                case JsonValue v when Json.Number(v) is { } x: if (x > 0 && x <= 12) attrs["stagger"] = Math.Round(x, 6); else if (x == 0) attrs.Remove("stagger"); else throw new CommandException("A stagger is 0 to 12 m."); break;
+                case null: attrs.Remove("stagger"); break;
+                default: throw new CommandException("A stagger is true, false or a distance in metres.");
+            }
+        }
         if (a.ContainsKey("show"))
         {
             var sh = (string?)a["show"] ?? "one";
@@ -495,13 +543,15 @@ public static class RebarSets
             new("layer", "Layer", "choice", Choices: [.. SlabLayers, .. WallLayers]), new("angle", "Direction (°)", "angle"),
             new("diameter", "Diameter", "length", Min: 0.004, Max: 0.05), new("mode", "Laid by", "choice", Choices: Modes),
             new("step", "Spacing", "length", Min: 0.03), new("count", "Bars", "number", Min: 1), new("cover", "Cover", "length", Min: 0),
-            new("legs", "Legs", "length", Min: 0), new("splice", "Lapped at the stock length", "bool"), new("show", "Shown", "choice", Choices: Rebars.Shows),
+            new("legs", "Legs", "length", Min: 0), new("splice", "Lapped at the stock length", "bool"), new("lap", "Lap", "length", Min: 0),
+            new("lapDiameters", "Lap (diameters)", "number", Min: 10, Max: 200), new("stagger", "Staggered splices", "bool"), new("show", "Shown", "choice", Choices: Rebars.Shows),
             new("mark", "Mark", "number", Min: 1), new(RebarMarks.PrefixKey, "Mark prefix", "text"), new("steel", "Steel", "choice", Choices: RebarShapes.Steels),
             new("excludeSchedule", "Not in the schedule", "bool"), new(Rebars.PartitionKey, "Partition", "text"),
         ], "#0e7490", Kind: "annotation"));
 
         // A set in a slab, a footing or a straight wall: {host | viewId + at | viewId + region, layer?, direction? (x, y, horizontal, vertical) | angle?,
-        // diameter?, mode? (spacing, count), step?, count?, cover?, region?: [[x, y]…] (a slab's, in plan), legs?, splice?, show?, mark?, markPrefix?, partition?, steel?}.
+        // diameter?, mode? (spacing, count), step?, count?, cover?, region?: [[x, y]…] (a slab's, in plan), legs?, splice?, lap?: m, lapDiameters?, stagger?: true | m,
+        // show?, mark?, markPrefix?, partition?, steel?}.
         r.Command("addSet", "Rebar set", (ctx, a) =>
         {
             var host = HostOf(ctx, a);

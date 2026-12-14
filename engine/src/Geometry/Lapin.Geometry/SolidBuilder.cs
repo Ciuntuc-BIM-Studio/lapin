@@ -140,6 +140,29 @@ public static class SolidBuilder
 
     public static Solid Translate(Solid s, Vec3 d) => s with { Vertices = s.Vertices.Select(p => p + d).ToArray() };
 
+    /// <summary>
+    /// <paramref name="s"/> turned and moved rigidly: each vertex to <c>t + x·p.X + y·p.Y + z·p.Z</c> (x, y, z orthonormal and
+    /// right-handed), its faces' normals turned with it, their corner lists shared. Kept as such (<see cref="TurnedFrom"/>), so
+    /// what draws it may turn the render of <paramref name="s"/> rather than make one of its own (decision 3404: a free bar
+    /// set whose copies turn along its path).
+    /// </summary>
+    public static Solid Turned(Solid s, Vec3 x, Vec3 y, Vec3 z, Vec3 t)
+    {
+        var verts = new Vec3[s.Vertices.Length];
+        for (var i = 0; i < verts.Length; i++) { var p = s.Vertices[i]; verts[i] = t + x * p.X + y * p.Y + z * p.Z; }
+        var faces = new Face[s.Faces.Length];
+        for (var i = 0; i < faces.Length; i++) { var n = s.Faces[i].Normal; faces[i] = s.Faces[i] with { Normal = x * n.X + y * n.Y + z * n.Z }; }
+        var o = s with { Vertices = verts, Faces = faces };
+        TurnedBodies.AddOrUpdate(faces, new TurnOf(s, [x.X, x.Y, x.Z, y.X, y.Y, y.Z, z.X, z.Y, z.Z, t.X, t.Y, t.Z]));
+        return o;
+    }
+
+    /// <summary>The body <paramref name="s"/> was turned from by <see cref="Turned"/> and its 12 numbers (the images of x, y, z, then the move); null otherwise.</summary>
+    public static (Solid Of, double[] Xf)? TurnedFrom(Solid s) => TurnedBodies.TryGetValue(s.Faces, out var t) ? (t.Of, t.Xf) : null;
+
+    sealed record TurnOf(Solid Of, double[] Xf);
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Face[], TurnOf> TurnedBodies = new();
+
     /// <summary>Map every vertex and re-derive normals; a mirroring map is repaired by flipping.</summary>
     public static Solid Transform(Solid s, Func<Vec3, Vec3> fn)
     {

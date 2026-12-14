@@ -12,6 +12,7 @@ import os
 import queue
 import sys
 import threading
+import time
 import traceback
 import warnings
 from typing import TYPE_CHECKING, Any, Callable
@@ -66,12 +67,22 @@ def _jsonable(o: Any) -> Any:
 
 
 class _Slot:
-    __slots__ = ("done", "msg", "error")
+    __slots__ = ("done", "msg", "error", "progress")
 
     def __init__(self) -> None:
         self.done = threading.Event()
         self.msg: Any = None
         self.error: BaseException | None = None
+        #: ``progress(stage, done, total)`` for the engine's progress events while this call runs (on the reader's thread).
+        self.progress: Callable[[str, int, int], Any] | None = None
+
+
+def _printed(label: str) -> Callable[[str, int, int], None]:
+    """A progress shown on stderr, one line rewritten: ``Bars: Running the batch 1200 / 4800``."""
+    def show(stage: str, done: int, total: int) -> None:
+        line = f"{label}: {stage}" + (f" {done} / {total}" if total else "")
+        print("\r" + line, end="\n" if total and done >= total else "", file=sys.stderr, flush=True)
+    return show
 
 
 class Deferred:
@@ -121,9 +132,16 @@ class Batch:
     model before the batch). A batch inside a batch joins the outer one. An exception in the block sends nothing.
     """
 
-    def __init__(self, client: "Lapin", label: str | None = None):
+    def __init__(self, client: "Lapin", label: str | None = None, *, progress: Any = None, idle: float | None = None,
+                 timeout: float | None = None):
         self._client = client
         self.label = label
+        #: How it is shown while it runs: True prints its steps done on stderr, a callable gets ``(stage, done, total)``.
+        self.progress = progress
+        #: Seconds the engine may stay silent (no progress, no heartbeat) before the batch fails; None: wait for it.
+        self.idle = idle
+        #: Seconds the whole batch may take; None: as long as it takes.
+        self.timeout = timeout
         self.steps: list[dict] = []
         self.deferred: list[Deferred] = []
         self.results: list[Any] | None = None
@@ -150,7 +168,8 @@ class Batch:
         args: dict[str, Any] = {"steps": self.steps}
         if self.label:
             args["label"] = self.label
-        results = self._client.execute("edit.batch", args) or []
+        show = _printed(self.label or "Batch") if self.progress is True else self.progress or None
+        results = self._client.call("doc.execute", {"command": "edit.batch", "args": args}, timeout=self.timeout, idle=self.idle, progress=show) or []
         for d, r in zip(self.deferred, results):
             d._set(r)
         self.results = list(results)
@@ -238,6 +257,9 @@ class Lapin:
         self._elements_cache: dict[str, Element] | None = None
         self._catalogue: Catalogue | None = None
         self.closed = False
+        # When the engine last said anything (a reply, an event, the heartbeat a long call sends): what ``idle`` measures.
+        self._heard = time.monotonic()
+        self._current: _Slot | None = None
         self._reader = threading.Thread(target=self._read, name="lapinbim-reader", daemon=True)
         self._reader.start()
         # In the Script panel: one of its Python's connections, so it edits in the run's step (docs/python.md).
@@ -263,6 +285,7 @@ class Lapin:
                     continue
                 if not isinstance(msg, dict):
                     continue
+                self._heard = time.monotonic()
                 if "event" in msg:
                     self._event(msg["event"], msg.get("data"))
                     continue
@@ -286,6 +309,13 @@ class Lapin:
             self._events.put(None)
 
     def _event(self, name: str, data: Any) -> None:
+        # The call running's own progress (another window's batch comes marked "others").
+        current = self._current
+        if name == "progress" and current is not None and current.progress is not None and isinstance(data, dict) and not data.get("others"):
+            try:
+                current.progress(str(data.get("stage") or ""), int(data.get("done") or 0), int(data.get("total") or 0))
+            except Exception:
+                traceback.print_exc()
         if name == "diff":
             self._dirty = True
             if isinstance(data, dict) and data.get("state") is not None:
@@ -308,14 +338,21 @@ class Lapin:
                 except Exception:
                     traceback.print_exc()
 
-    def call(self, method: str, params: dict | None = None, timeout: float | None = None) -> Any:
-        """One protocol call (``doc.execute``, ``doc.query``, ``session.info``…): its result, or LapinError."""
+    def call(self, method: str, params: dict | None = None, timeout: float | None = None, *, idle: float | None = None,
+             progress: Callable[[str, int, int], Any] | None = None) -> Any:
+        """One protocol call (``doc.execute``, ``doc.query``, ``session.info``…): its result, or LapinError.
+
+        ``timeout``: the most seconds to wait for the answer. ``idle``: the most seconds the engine may stay silent (a long
+        call sends its progress, and a heartbeat every 5 s, while it runs): an engine that stopped answering fails the call,
+        a long one does not. ``progress(stage, done, total)``: told how the call goes (a batch's steps done of all).
+        """
         with self._call_lock:
             if self.closed:
                 raise LapinError("The connection to Lapin is closed.", method)
             id = self._next
             self._next += 1
             slot = _Slot()
+            slot.progress = progress
             with self._pending_lock:
                 self._pending[id] = slot
             text = json.dumps({"id": id, "method": method, "params": params or {}}, default=_jsonable, separators=(",", ":"), ensure_ascii=False)
@@ -325,9 +362,16 @@ class Lapin:
                 with self._pending_lock:
                     self._pending.pop(id, None)
                 raise LapinError(f"The engine closed ({e}).", method) from e
-            if not slot.done.wait(timeout):
+            self._current = slot
+            try:
+                answered, silent = self._wait(slot, timeout, idle)
+            finally:
+                self._current = None
+            if not answered:
                 with self._pending_lock:
                     self._pending.pop(id, None)
+                if silent:
+                    raise LapinError(f"{method}: the engine said nothing for {idle} s.", method)
                 raise LapinError(f"{method} had no answer in {timeout} s.", method)
             if slot.error is not None:
                 raise slot.error
@@ -339,6 +383,25 @@ class Lapin:
             for w in msg.get("warnings") or []:
                 warnings.warn(f"{method}: {w}", LapinWarning, stacklevel=3)
             return msg.get("result")
+
+    def _wait(self, slot: _Slot, timeout: float | None, idle: float | None) -> tuple[bool, bool]:
+        """Waits for the answer: (answered, gave up because the engine was silent for ``idle`` s)."""
+        if idle is None:
+            return slot.done.wait(timeout), False
+        start = time.monotonic()
+        self._heard = max(self._heard, start)
+        while True:
+            now = time.monotonic()
+            left = idle - (now - self._heard)
+            if timeout is not None:
+                left = min(left, timeout - (now - start))
+            if slot.done.wait(max(0.0, min(left, 0.5))):
+                return True, False
+            now = time.monotonic()
+            if timeout is not None and now - start >= timeout:
+                return False, False
+            if now - self._heard >= idle:
+                return False, True
 
     # ------------------------------------------------------------------ layer 1: the raw calls
 
@@ -419,7 +482,7 @@ class Lapin:
                     type: str | Element | None = None, material: str | dict | None = None, global_id: str | None = None,
                     owner: str | None = None, placement: Any = None, attrs: dict | None = None, units: str | None = None,
                     predefined_type: str | None = None, object_type: str | None = None, ifc_bridge_part: str | None = None,
-                    ifc_bridge_part_name: str | None = None) -> Any:
+                    ifc_bridge_part_name: str | None = None, ifc_bridge: str | None = None, ifc_bridge_type: str | None = None) -> Any:
         """An element whose body this program computes (``element.createBody``; docs/plan-external-geometry.md): one undo
         step, its id (its GlobalId) in the result as ``r.id``.
 
@@ -435,15 +498,16 @@ class Lapin:
         ``drawsAs`` (``"concrete"``, ``"steel"``, ``"asphalt"``, ``"elastomer"``…) says what it draws as whatever its name's language.
         ``predefined_type`` and ``object_type``: its IFC PredefinedType and ObjectType (a type its class lacks is written
         USERDEFINED, named by the object type). ``ifc_bridge_part``: the IFC 4.3 bridge part it stands in (``"PIER"``,
-        ``"DECK"``…); elements with the same ``ifc_bridge_part_name`` stand in one part. These four alone can be changed
-        later with ``element.update``.
+        ``"DECK"``…); elements with the same ``ifc_bridge_part_name`` stand in one part. ``ifc_bridge``: the bridge it stands in,
+        by name (one IfcBridge each), ``ifc_bridge_type`` what that bridge is (``"GIRDER"``, ``"ARCHED"``…). These six alone can
+        be changed later with ``element.update``. A part ``{"smooth": True}`` is drawn without the folds between its flats.
         ``lapinbim.global_id(name)`` makes a GlobalId that is the same each time for the same name.
         """
         a: dict[str, Any] = {"ifcClass": ifc_class, "body": body}
         for key, value in (("storey", storey), ("name", name), ("type", type), ("material", material), ("globalId", global_id),
                            ("owner", owner), ("placement", placement), ("attrs", attrs), ("units", units),
                            ("predefinedType", predefined_type), ("objectType", object_type), ("ifcBridgePart", ifc_bridge_part),
-                           ("ifcBridgePartName", ifc_bridge_part_name)):
+                           ("ifcBridgePartName", ifc_bridge_part_name), ("ifcBridge", ifc_bridge), ("ifcBridgeType", ifc_bridge_type)):
             if value is not None:
                 a[key] = value
         return self.execute("element.createBody", a)
@@ -518,9 +582,11 @@ class Lapin:
             self._state = self.snapshot().get("state")
         return self._state or Obj()
 
-    def batch(self, label: str | None = None) -> Batch:
-        """``with lapin.batch("Facades"):`` the commands inside as one undo step (see Batch)."""
-        return Batch(self, label)
+    def batch(self, label: str | None = None, *, progress: Any = None, idle: float | None = None, timeout: float | None = None) -> Batch:
+        """``with lapin.batch("Facades"):`` the commands inside as one undo step (see Batch). ``progress=True`` prints its
+        steps done on stderr as it runs (a callable gets ``(stage, done, total)``); ``idle=60`` fails it when the engine says
+        nothing for a minute (a long batch sends its progress and a heartbeat, so it is not cut short); ``timeout`` bounds it."""
+        return Batch(self, label, progress=progress, idle=idle, timeout=timeout)
 
     def step(self, label: str | None = None) -> Step:
         """``with lapin.step("Facades"):`` the commands inside, each answered at once, as one undo step (see Step)."""

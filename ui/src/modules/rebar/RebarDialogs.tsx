@@ -30,9 +30,10 @@ function StockAndLapFields({ s, set }: { s: Settings; set: (patch: Partial<Setti
       </label>
       <label className="field-line"><span className="eyebrow">Lap length</span>
         <select value={s.lapLength == null ? 'dia' : 'value'} onChange={(e) => set({ lapLength: e.target.value === 'dia' ? null : 0.8 })}>
-          <option value="dia">50Ø</option><option value="value">A length</option>
+          <option value="dia">In diameters</option><option value="value">A length</option>
         </select>
         {s.lapLength != null && <LengthField metres={s.lapLength} min={0.01} max={5} onCommit={(m) => { if (m != null) set({ lapLength: m }); }} />}
+        {s.lapLength == null && <NumberField style={{ width: 56 }} value={s.lapDiameters ?? 50} min={10} max={200} suffix="Ø" title="The lap as so many diameters of the bar (50Ø by default)" onCommit={(n) => set({ lapDiameters: n == null || n === 50 ? null : n })} />}
       </label>
     </div>
   );

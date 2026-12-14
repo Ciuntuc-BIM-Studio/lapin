@@ -18127,6 +18127,20 @@ export const RU: Record<string, string> = {
   'Port to port': 'От порта к порту',
   'Straight from port to port': 'Прямо от порта к порту',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Прямо от порта к порту: трасса идёт одной линией между соединяемыми портами, не опускаясь к своей плоскости на концах',
+  "A script is editing the model": "Скрипт редактирует модель",
+  "Running the batch": "Выполнение пакета",
+  "Turned along the path": "Повёрнуты вдоль пути",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Каждый стержень набора поворачивается по направлению пути в своём месте, а не только сдвигается вдоль него",
+  "Own area": "Собственная площадь",
+  "Own mass": "Собственная масса",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "Собственное сечение каната или особого стержня, учитываемое в массе и ведомостях; рисуется по-прежнему по диаметру. Пусто: круг диаметра",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Собственная масса на метр, прежде собственной площади. Пусто: по площади, иначе по диаметру",
+  "Bridge": "Мост",
+  "In diameters": "В диаметрах",
+  "The lap as so many diameters of the bar (50Ø by default)": "Нахлёст как число диаметров стержня (по умолчанию 50Ø)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "Собственный нахлёст набора: длина или число диаметров. Пусто: из настроек",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Стыки каждого второго стержня сдвинуты на 1,3 нахлёста, чтобы соседние нахлёсты не стояли рядом",
+  "Staggered splices": "Стыки вразбежку",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

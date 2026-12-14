@@ -80,7 +80,16 @@ export interface Busy {
   title: string; stage: string; done: number; total: number; started: number; cancel?: () => void;
   /** A word under the bar: how to stop a call that cannot be cancelled (the browser's engine; report #148). */
   note?: string;
+  /** Another connection's batch (a script's, decision 3402): shown while its progress comes, gone at its end or after a silence. */
+  others?: boolean;
+  /** When its last progress came (ms), for an overlay of another's batch to end after a silence. */
+  heard?: number;
 }
+
+/** The stage a long batch reports (the engine's CoreModule.BatchStage). */
+export const BATCH_STAGE = 'Running the batch';
+/** How long another's batch may say nothing before its overlay goes (ms): a script that failed sends no last step. */
+export const OTHERS_SILENCE_MS = 3000;
 
 /** The exchange format: IFC, or That Open's Fragments. */
 export type ExchangeFormat = 'ifc' | 'frag' | 'bos';
@@ -100,14 +109,26 @@ export const useIfcImport = create<ImportState>(() => ({ source: null, survey: n
 /** The engine's progress events, while a call is running: the overlay's stage and bar. Listened to from the first long call on. */
 export function onProgress(d: unknown): void {
   const busy = useIfcImport.getState().busy;
+  const p = d as { stage?: string; done?: number; total?: number; others?: boolean };
+  // Another connection's batch (a script writing thousands of bars, decision 3402): shown with its count, gone at its last step.
+  if (p.others) {
+    if (busy && !busy.others) return;
+    const done = p.done ?? 0, total = p.total ?? 0;
+    if (total > 0 && done >= total) { if (busy) end(); return; }
+    useIfcImport.setState({ busy: { title: 'A script is editing the model', stage: p.stage ?? BATCH_STAGE, done, total, started: busy?.started ?? Date.now(), others: true, heard: Date.now() } });
+    return;
+  }
   if (!busy) return;
-  const p = d as { stage?: string; done?: number; total?: number };
   useIfcImport.setState({ busy: { ...busy, stage: p.stage ?? busy.stage, done: p.done ?? 0, total: p.total ?? 0 } });
 }
 
 let listening = false;
-export const begin = (title: string, stage: string, cancel?: () => void, note?: string) => {
+/** The engine's progress events listened to (once): the overlay's own calls', and another connection's batch. */
+export const listenProgress = () => {
   if (!listening) { engine.onEvent('progress', onProgress); listening = true; }
+};
+export const begin = (title: string, stage: string, cancel?: () => void, note?: string) => {
+  listenProgress();
   useIfcImport.setState({ busy: { title, stage, done: 0, total: 0, started: Date.now(), cancel, note } });
 };
 

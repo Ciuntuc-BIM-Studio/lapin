@@ -17,6 +17,8 @@ import { insertPoint, isFreeBar, pointsOf, removePoint, type P3 } from './freeBa
 interface BarDescribed {
   shape: string; shapeLabel: string; planar: boolean; mark: string; count: number; nominalLength: number; developedLength: number; mass: number;
   bendRadius: number; mandrelRadius: number; bvbs: string; issues: { code: string; point: number; message: string }[];
+  /** The area (mm²) and mass per metre (kg/m) it is counted at: its own, else its diameter's (decision 3405). */
+  area?: number; massPerMetre?: number; ownMass?: boolean;
 }
 
 function useBarDescribed(id: string): BarDescribed | null {
@@ -101,12 +103,25 @@ export function FreeBarSection({ node }: { node: NodeDto }) {
           </div>
         </>
       )}
+      <div className="row small" data-field="free-bar-own-area" title="A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle">
+        <span className="eyebrow">Own area</span>
+        <NumberField style={{ width: 64 }} value={typeof p.area === 'number' ? p.area : null} min={0} max={20000} suffix="mm²" placeholder={d?.area != null ? String(d.area) : ''} onCommit={(n) => set({ area: n != null && n > 0 ? n : null })} />
+      </div>
+      <div className="row small" data-field="free-bar-own-mass" title="Its own mass per metre, before its own area. Empty: by its area, else its diameter">
+        <span className="eyebrow">Own mass</span>
+        <NumberField style={{ width: 64 }} value={typeof p.massPerMetre === 'number' ? p.massPerMetre : null} min={0} max={200} suffix="kg/m" placeholder={d?.massPerMetre != null ? d.massPerMetre.toFixed(3) : ''} onCommit={(n) => set({ massPerMetre: n != null && n > 0 ? n : null })} />
+      </div>
       <label className="field-line"><span className="eyebrow">Bars in the set</span>
         <NumberField style={{ width: 56 }} value={count} min={1} max={1000} integer onCommit={(n) => { if (n != null) set({ count: n }); }} />
       </label>
       {count > 1 && (
         <label className="field-line"><span className="eyebrow">Spacing</span>
           <LengthField style={{ width: 64 }} metres={typeof p.spacing === 'number' ? p.spacing : 0} min={0} max={10} onCommit={(m) => { if (m != null) set({ spacing: m }); }} />
+        </label>
+      )}
+      {count > 1 && Array.isArray(p.path) && (
+        <label className="check small" title="Each bar of the set turns with the path's direction where it stands, not only moved along it">
+          <input type="checkbox" data-field="free-bar-align" checked={p.alignToPath === true} onChange={(e) => set({ alignToPath: e.target.checked })} /> Turned along the path
         </label>
       )}
       <label className="field-line"><span className="eyebrow">Mark</span>

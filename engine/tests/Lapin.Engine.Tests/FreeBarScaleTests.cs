@@ -149,6 +149,80 @@ public class FreeBarScaleTests(ITestOutputHelper output)
         Assert.Equal([1, 7, 8, 9, 20, 21], FreeBars.Of(f.Model).Select(Rebars.Mark).Order());
     }
 
+    [Fact]
+    public void Bars_of_one_shape_in_different_sets_share_one_body_and_its_render()
+    {
+        var f = F();
+        // Three sets of the same U bar at x 3.1, 7.7 and 12.3, and one of Ø20 (another body).
+        var thick = UBar(20.5, 2);
+        thick["diameter"] = 0.020;
+        var diff = f.RunDiff("edit.batch", Batch([UBar(3.1, 2), UBar(7.7, 3), UBar(12.3, 1), thick]));
+        var bars = FreeBars.Of(f.Model).OrderBy(b => FreeBars.SpecOf(b).Points[0].X).ToList();
+        var g = bars.Select(b => f.Session.Geometry(b.Id)!).ToList();
+        Assert.Equal([2, 3, 1, 2], g.Select(x => x.Parts.Count));
+        // One body for the three Ø16 sets: every bar's faces are the first's.
+        Assert.All(g.Take(3).SelectMany(x => x.Parts), p => Assert.Same(g[0].Parts[0].Solid.Faces, p.Solid.Faces));
+        Assert.NotSame(g[0].Parts[0].Solid.Faces, g[3].Parts[0].Solid.Faces);
+        // Each bar as the body built where it stands, within 1e-9 m.
+        for (var b = 0; b < 4; b++)
+        {
+            var e = bars[b];
+            var shape = FreeBars.ShapeOf(f.Model, e);
+            var chain = FreeBars.Chain(shape.Centreline);
+            var offsets = FreeBars.Offsets(e, shape);
+            for (var k = 0; k < offsets.Count; k++)
+            {
+                var own = FreeBars.Tube([.. chain.Select(p => p + offsets[k])], FreeBars.SpecOf(e).Diameter / 2)!;
+                var now = g[b].Parts[k].Solid;
+                Assert.Equal(own.Vertices.Length, now.Vertices.Length);
+                for (var i = 0; i < own.Vertices.Length; i++) Assert.True((own.Vertices[i] - now.Vertices[i]).Length < 1e-9, $"set {b}, copy {k}, vertex {i}");
+            }
+        }
+        // Drawn from one render: the triangles and the coarser copies' triangles shared, the positions moved by 4.6 m in x.
+        var items = bars.Select(b => diff.Render.Single(r => r.NodeId == b.Id)).ToList();
+        var first = items[0].Parts![0];
+        Assert.All(items.Take(3).SelectMany(i => i.Parts!), p => Assert.Same(first.Indices, p.Indices));
+        Assert.NotSame(first.Indices, items[3].Parts![0].Indices);
+        Assert.Equal(first.Positions[0] + 4.6f, items[1].Parts![0].Positions[0], 4);
+        Assert.Equal(first.Positions.Length, items[1].Parts![0].Positions.Length);
+        if (first.Lods is { Count: > 0 } lods) Assert.Same(lods[0].Indices, items[2].Parts![0].Lods![0].Indices);
+    }
+
+    [Fact]
+    public void A_shared_body_is_the_bar_built_in_place_and_a_shape_that_differs_by_a_millimetre_is_not_shared()
+    {
+        List<Vec3> L(double x, double leg) => [new(x, 0, 0), new(x + 1, 0, 0), new(x + 1, leg, 0)];
+        var a = FreeBars.SharedTube(L(0, 0.5), 0.006)!;
+        var b = FreeBars.SharedTube(L(250.25, 0.5), 0.006)!;
+        var c = FreeBars.SharedTube(L(0, 0.501), 0.006)!;
+        var d = FreeBars.SharedTube(L(0, 0.5), 0.008)!;
+        Assert.Same(a.Faces, b.Faces);
+        Assert.NotSame(a.Faces, c.Faces);
+        Assert.NotSame(a.Faces, d.Faces);
+        Assert.Equal(new Vec3(250.25, 0, 0), Session.Moved(a, b));
+        var own = FreeBars.Tube(L(250.25, 0.5), 0.006)!;
+        for (var i = 0; i < own.Vertices.Length; i++) Assert.True((own.Vertices[i] - b.Vertices[i]).Length < 1e-9);
+    }
+
+    [Fact]
+    public void A_batch_tells_its_steps_done_and_a_cancelled_one_changes_nothing()
+    {
+        var f = F();
+        var seen = new List<(string Stage, int Done, int Total)>();
+        f.Session.Progress = (s, d, t) => { lock (seen) seen.Add((s, d, t)); };
+        f.Run("edit.batch", Batch(Enumerable.Range(0, 4).Select(k => Straight(k * 0.1, 1))));
+        Assert.Equal([(CoreModule.BatchStage, 1, 4), (CoreModule.BatchStage, 2, 4), (CoreModule.BatchStage, 3, 4), (CoreModule.BatchStage, 4, 4)], seen.Where(x => x.Stage == CoreModule.BatchStage));
+        Assert.Equal("Running the batch", CoreModule.BatchStage);
+        // Stopped (cancel.long): nothing of it stays, and the reason says how far it was.
+        using var stop = new CancellationTokenSource();
+        stop.Cancel();
+        f.Session.Cancellation = stop.Token;
+        var ex = Assert.Throws<CommandException>(() => f.Run("edit.batch", Batch(Enumerable.Range(0, 3).Select(k => Straight(1 + k * 0.1, 1)))));
+        Assert.Equal("Cancelled after 0 of 3 steps: nothing was changed.", ex.Message);
+        f.Session.Cancellation = default;
+        Assert.Equal(4, FreeBars.Of(f.Model).Count());
+    }
+
     /// <summary>The user's case, timed (LAPIN_FREEBARS_BENCH=4800): U bars with hooks, three to a set (LAPIN_FREEBARS_STRAIGHT: straight bars).</summary>
     [Fact]
     public void Bench_free_bars()

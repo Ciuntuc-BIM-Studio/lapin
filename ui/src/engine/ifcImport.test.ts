@@ -41,6 +41,19 @@ describe('the IFC import', () => {
     expect(useIfcImport.getState().busy).toMatchObject({ title: 'Importing plant.ifc', stage: 'Building the model', done: 5, total: 10 });
   });
 
+  it('shows another connection’s batch with its count, and ends it at its last step', () => {
+    useIfcImport.setState({ busy: null });
+    onProgress({ stage: 'Running the batch', done: 1200, total: 4800, others: true });
+    expect(useIfcImport.getState().busy).toMatchObject({ title: 'A script is editing the model', stage: 'Running the batch', done: 1200, total: 4800, others: true });
+    onProgress({ stage: 'Running the batch', done: 4800, total: 4800, others: true });
+    expect(useIfcImport.getState().busy).toBeNull();
+    // The window's own long call is not taken over by another's batch.
+    useIfcImport.setState({ busy: { title: 'Importing plant.ifc', stage: 'Reading the file', done: 0, total: 0, started: 0 } });
+    onProgress({ stage: 'Running the batch', done: 3, total: 9, others: true });
+    expect(useIfcImport.getState().busy).toMatchObject({ title: 'Importing plant.ifc', stage: 'Reading the file' });
+    useIfcImport.setState({ busy: null });
+  });
+
   it('says what came in', () => {
     expect(outcome('plant.ifc', 'auto', { elements: 0, updated: 0, references: 3, recognized: 2, recognizedByClass: { IfcBeam: 2 }, notes: [] }))
       .toBe('Imported plant.ifc: 2 recognised (2 beams), 3 as reference.');

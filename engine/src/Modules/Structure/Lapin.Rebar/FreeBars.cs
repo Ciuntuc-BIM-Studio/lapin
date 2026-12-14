@@ -322,13 +322,31 @@ public static class FreeBars
     /// <summary>
     /// Where each bar of the set stands, as an offset from the first: <c>count</c> bars <c>spacing</c> apart, along <c>path</c> when it
     /// has one (each bar moved to the point that far along it; spacing 0 spreads them over the path), else along <c>direction</c>
-    /// (none: the bar's plane's normal).
+    /// (none: the bar's plane's normal). A set turned along its path (<see cref="AlignKey"/>) turns its copies too: <see cref="Copies"/>.
     /// </summary>
-    public static List<Vec3> Offsets(Entity e, FreeBarShape shape)
+    public static List<Vec3> Offsets(Entity e, FreeBarShape shape) => [.. Copies(e, shape).Select(c => c.By)];
+
+    /// <summary>The set's own key: its copies turned with its path's direction, not only moved along it (decision 3404).</summary>
+    public const string AlignKey = "alignToPath";
+
+    /// <summary>Whether the set's copies turn with its path (<see cref="AlignKey"/>; a set without a path has none).</summary>
+    public static bool Aligned(Entity e) => e.Attrs[AlignKey] is JsonValue v && v.TryGetValue<bool>(out var b) && b && e.Attrs["path"] is JsonArray;
+
+    /// <summary>A path's direction at a vertex is the mean of its two pieces' when they turn by this much at most (a curve given by points); else, at a corner, each piece keeps its own.</summary>
+    public const double SmoothTurn = 15 * Math.PI / 180;
+
+    /// <summary>
+    /// Each bar of the set as the first one moved (<see cref="BarCopy.By"/>) and, along a path with <see cref="AlignKey"/>, turned about
+    /// the path's first point by the change of the path's direction (its heading in plan and its grade; no roll) from its start to
+    /// where the copy stands (decision 3404). Along a path given by points on a curve, the direction between two points runs from one
+    /// point's to the next's (each the mean of its two pieces', the ends' carried on as the curve goes), so the copies turn with the
+    /// curve itself and not by the chords; at a corner (a turn of more than 15°) each piece keeps its own direction.
+    /// </summary>
+    public static List<BarCopy> Copies(Entity e, FreeBarShape shape)
     {
         var count = Count(e);
         var spacing = Math.Max(0, e.Num("spacing", 0));
-        var o = new List<Vec3> { Vec3.Zero };
+        var o = new List<BarCopy> { BarCopy.Moved(Vec3.Zero) };
         if (count == 1) return o;
         if (Points(e.Attrs["path"]) is { Count: >= 2 } path)
         {
@@ -337,23 +355,62 @@ public static class FreeBars
             var total = cum[^1];
             if (total < 1e-9) return o;
             var step = spacing > 1e-9 ? spacing : total / (count - 1);
-            Vec3 At(double sAt)
-            {
-                var i = Math.Clamp(Array.FindLastIndex(cum, c => c <= sAt + 1e-12), 0, path.Count - 2);
-                var seg = cum[i + 1] - cum[i];
-                return path[i] + (path[i + 1] - path[i]) * (seg < 1e-12 ? 0 : (sAt - cum[i]) / seg);
-            }
+            var frames = Aligned(e) ? PathFrames(path) : null;
+            var start = frames != null ? Frame(frames[0].Start) : default;
             for (var k = 1; k < count; k++)
             {
                 var sAt = k * step;
                 if (sAt > total + 1e-9) break;
-                o.Add(At(sAt) - path[0]);
+                var i = Math.Clamp(Array.FindLastIndex(cum, c => c <= sAt + 1e-12), 0, path.Count - 2);
+                var seg = cum[i + 1] - cum[i];
+                var f = seg < 1e-12 ? 0 : Math.Clamp((sAt - cum[i]) / seg, 0, 1);
+                var by = path[i] + (path[i + 1] - path[i]) * f - path[0];
+                if (frames == null) { o.Add(BarCopy.Moved(by)); continue; }
+                var (a, b) = frames[i];
+                var now = Frame((a.H + (b.H - a.H) * f, a.G + (b.G - a.G) * f));
+                o.Add(BarCopy.Turn(by, path[0], start, now));
             }
             return o;
         }
         if (spacing <= 1e-9) return o;
         var dir = V(e.Attrs["direction"]) is { } d && d.Length > 1e-9 ? d * (1 / d.Length) : shape.Normal;
-        for (var k = 1; k < count; k++) o.Add(dir * (k * spacing));
+        for (var k = 1; k < count; k++) o.Add(BarCopy.Moved(dir * (k * spacing)));
+        return o;
+    }
+
+    static (double H, double G) HeadingOf(Vec3 t) => (Math.Atan2(t.Y, t.X), Math.Atan2(t.Z, Math.Sqrt(t.X * t.X + t.Y * t.Y)));
+
+    static double Wrap(double a) => Math.IEEERemainder(a, 2 * Math.PI);
+
+    /// <summary>The frame at a heading and grade: along the path, across it level (to its left), and its up.</summary>
+    static (Vec3 T, Vec3 L, Vec3 U) Frame((double H, double G) a)
+    {
+        var t = new Vec3(Math.Cos(a.G) * Math.Cos(a.H), Math.Cos(a.G) * Math.Sin(a.H), Math.Sin(a.G));
+        var l = new Vec3(-Math.Sin(a.H), Math.Cos(a.H), 0);
+        return (t, l, Vec3.Cross(t, l));
+    }
+
+    /// <summary>Each piece of the path's direction (heading, grade) at its start and at its end, the headings unwrapped from the piece's own.</summary>
+    static ((double H, double G) Start, (double H, double G) End)[] PathFrames(IReadOnlyList<Vec3> path)
+    {
+        var n = path.Count - 1;
+        var d = new Vec3[n];
+        for (var i = 0; i < n; i++) d[i] = (path[i + 1] - path[i]).Length > 1e-12 ? (path[i + 1] - path[i]).Normalized() : (i > 0 ? d[i - 1] : new Vec3(1, 0, 0));
+        bool Smooth(int v) => v >= 1 && v < n && Math.Acos(Math.Clamp(Vec3.Dot(d[v - 1], d[v]), -1, 1)) <= SmoothTurn;
+        (double H, double G) Mean(int v) => HeadingOf(d[v - 1] + d[v]);
+        (double H, double G) Near((double H, double G) a, double h) => (h + Wrap(a.H - h), a.G);
+        var o = new ((double H, double G), (double H, double G))[n];
+        for (var i = 0; i < n; i++)
+        {
+            var own = HeadingOf(d[i]);
+            var a = own;
+            var b = own;
+            if (Smooth(i)) a = Near(Mean(i), own.H);
+            else if (i == 0 && Smooth(1)) { var m = Near(Mean(1), own.H); a = (2 * own.H - m.H, 2 * own.G - m.G); }
+            if (Smooth(i + 1)) b = Near(Mean(i + 1), own.H);
+            else if (i == n - 1 && Smooth(n - 1)) { var m = Near(Mean(n - 1), own.H); b = (2 * own.H - m.H, 2 * own.G - m.G); }
+            o[i] = (a, b);
+        }
         return o;
     }
 
@@ -421,6 +478,40 @@ public static class FreeBars
         return SolidBuilder.Make(verts, faces, tag);
     }
 
+    /// <summary>
+    /// <see cref="Tube"/> along <paramref name="chain"/>, the same body moved for every chain of the same shape (decision 3402): a
+    /// bridge's thousands of bars of a few shapes in different sets share one body, so the session tessellates, simplifies and
+    /// outlines each shape once (<c>Session.MovedPart</c>). Kept by the chain's points from its first (to 1e-10 m) and the radius;
+    /// the bodies are a translation of one built at the origin, the same as one built in place within 1e-9 m.
+    /// </summary>
+    public static Solid? SharedTube(IReadOnlyList<Vec3> chain, double radius)
+    {
+        if (chain.Count < 2 || radius <= 1e-9) return null;
+        var o = chain[0];
+        // Whole units of 1e-10 m (a long: no „-0” for a coordinate a rounding left just under zero).
+        static long U(double v) => (long)Math.Round(v * 1e10);
+        var key = new System.Text.StringBuilder(chain.Count * 30);
+        key.Append(U(radius));
+        foreach (var p in chain)
+        {
+            var r = p - o;
+            key.Append('|').Append(U(r.X)).Append(',').Append(U(r.Y)).Append(',').Append(U(r.Z));
+        }
+        var k = key.ToString();
+        if (!Tubes.TryGetValue(k, out var body))
+        {
+            body = Tube([.. chain.Select(p => p - o)], radius);
+            if (body == null) return null;
+            if (Tubes.Count >= MaxTubes) Tubes.Clear();
+            Tubes[k] = body;
+        }
+        return SolidBuilder.Translate(body, o);
+    }
+
+    /// <summary>The bodies kept by shape (<see cref="SharedTube"/>); emptied when it holds <see cref="MaxTubes"/>.</summary>
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Solid> Tubes = new();
+    const int MaxTubes = 4096;
+
     public static ElementGeometry? Geometry(Entity e, IModelView m, IServices services)
     {
         if (!Is(e)) return null;
@@ -430,26 +521,47 @@ public static class FreeBars
         var d = e.NumOrNull("diameter") ?? 0.012;
         var chain = Chain(shape.Centreline);
         var parts = new List<GeometryPart>();
-        var offsets = Offsets(e, shape);
+        var copies = Copies(e, shape);
         // The set's bars are one body moved (decision 2786): built once, each copy its translation, sharing its faces, so the
-        // session tessellates, simplifies and outlines it once for the set. Every copy stays a part of its own in world
-        // coordinates: the quantities, drawings, picking and exports see each bar as before.
-        if (Tube(chain, d / 2) is { } first)
-            for (var k = 0; k < offsets.Count; k++)
-                parts.Add(new GeometryPart($"Bar {k + 1}", RebarShapes.ColorOf(d), k == 0 ? first : SolidBuilder.Translate(first, offsets[k]), null, offsets.Count == 1 ? "bar" : $"bar:{k}"));
+        // session tessellates, simplifies and outlines it once for the set; a copy turned along the path (decision 3404) is that
+        // body turned, drawn from its render turned. Every copy stays a part of its own in world coordinates: the quantities,
+        // drawings, picking and exports see each bar as before.
+        if (SharedTube(chain, d / 2) is { } first)
+            for (var k = 0; k < copies.Count; k++)
+                parts.Add(new GeometryPart($"Bar {k + 1}", RebarShapes.ColorOf(d), k == 0 ? first : copies[k].Place(first), null, copies.Count == 1 ? "bar" : $"bar:{k}"));
         var plan = new List<PlanItem>();
-        foreach (var o in offsets) plan.Add(new PlanItem("line", false, [.. chain.Select(p => (p + o).Xy)]));
+        foreach (var c in copies) plan.Add(new PlanItem("line", false, [.. chain.Select(p => c.Apply(p).Xy)]));
         return new ElementGeometry(parts, plan);
     }
 
     // ------------------------------------------------------------ what it comes to
 
-    /// <summary>The nominal length one bar is scheduled at, with its count; its mass.</summary>
+    /// <summary>The nominal length one bar is scheduled at, with its count; its mass (by <see cref="MassPerMetre"/>).</summary>
     public static (int Count, double Length, double Developed, double Mass) Totals(IModelView m, Entity e, FreeBarShape shape)
     {
         var count = Offsets(e, shape).Count;
+        return (count, shape.NominalLength, shape.DevelopedLength, count * shape.NominalLength * MassPerMetre(e));
+    }
+
+    /// <summary>A bar's own cross-section area (mm², decision 3405: a 15.7 mm strand is 150 mm², not the 194 of its diameter), or null.</summary>
+    public const string AreaKey = "area";
+    /// <summary>A bar's own mass per metre (kg/m), or null: before <see cref="AreaKey"/> when both are given.</summary>
+    public const string MassKey = "massPerMetre";
+
+    /// <summary>The mass per metre the bar's own area or mass says (its mass first), or null when it has neither.</summary>
+    public static double? OwnMassPerMetre(Entity e) =>
+        e.NumOrNull(MassKey) is { } kg && kg > 0 ? kg : e.NumOrNull(AreaKey) is { } mm2 && mm2 > 0 ? mm2 * 1e-6 * RebarShapes.SteelDensity : null;
+
+    /// <summary>The mass per metre a bar is counted at in the quantities, the schedules and its mass: its own, else its diameter's (decision 3405).</summary>
+    public static double MassPerMetre(Entity e) => OwnMassPerMetre(e) ?? RebarShapes.MassPerMetre(e.NumOrNull("diameter") ?? 0.012);
+
+    /// <summary>The cross-section area (m²) a bar is written with: its own, else its own mass's at the steel's density, else its diameter's circle. Its body stays the nominal diameter's.</summary>
+    public static double AreaOf(Entity e)
+    {
+        if (e.NumOrNull(AreaKey) is { } mm2 && mm2 > 0) return mm2 * 1e-6;
+        if (e.NumOrNull(MassKey) is { } kg && kg > 0) return kg / RebarShapes.SteelDensity;
         var d = e.NumOrNull("diameter") ?? 0.012;
-        return (count, shape.NominalLength, shape.DevelopedLength, count * shape.NominalLength * RebarShapes.MassPerMetre(d));
+        return Math.PI * d * d / 4;
     }
 
     static IEnumerable<QuantitySet> Quantities(Entity e, ElementGeometry? g, IModelView m)
@@ -512,6 +624,7 @@ public static class FreeBars
             ["shape"] = shape.Code, ["shapeLabel"] = LabelOf(shape.Code), ["planar"] = shape.Planar, ["mark"] = RebarMarks.TextOf(st, e),
             ["count"] = count, ["nominalLength"] = Math.Round(length, 4), ["developedLength"] = Math.Round(developed, 4), ["mass"] = Math.Round(mass, 3),
             ["bendRadius"] = Math.Round(shape.Radius, 5), ["mandrelRadius"] = Math.Round(shape.Mandrel, 5), ["normal"] = J(shape.Normal),
+            ["area"] = Math.Round(AreaOf(e) * 1e6, 3), ["massPerMetre"] = Math.Round(MassPerMetre(e), 5), ["ownMass"] = OwnMassPerMetre(e) != null,
             ["bvbs"] = shape.Planar ? "BF2D" : "BF3D only",
             ["issues"] = new JsonArray([.. shape.Issues.Select(x => (JsonNode)x.ToJson())]),
         };
@@ -519,14 +632,15 @@ public static class FreeBars
 
     // ------------------------------------------------------------ registration
 
-    static readonly HashSet<string> Keys = [FreeBarHosts.CoverKey, FreeBarHosts.FollowKey, "points", "diameter", "steel", "bendRadius", "hooks", "mark", RebarMarks.PrefixKey, Rebars.PartitionKey, "host", "count", "spacing", "direction", "path", "excludeSchedule", "name"];
+    static readonly HashSet<string> Keys = [FreeBarHosts.CoverKey, FreeBarHosts.FollowKey, "points", "diameter", "steel", "bendRadius", "hooks", "mark", RebarMarks.PrefixKey, Rebars.PartitionKey, "host", "count", "spacing", "direction", "path", AlignKey, AreaKey, MassKey, "excludeSchedule", "name"];
 
     public static void Register(IModuleRegistry r)
     {
         r.Class(new(Class, "Free bar", [
             new("mark", "Mark", "number", Min: 1), new("diameter", "Diameter", "length", Min: 0.004, Max: 0.05),
             new("steel", "Steel", "choice", Choices: RebarShapes.Steels), new("bendRadius", "Bend radius", "length", Min: 0),
-            new("count", "Bars in the set", "number", Min: 1), new("spacing", "Spacing", "length", Min: 0),
+            new("count", "Bars in the set", "number", Min: 1), new("spacing", "Spacing", "length", Min: 0), new(AlignKey, "Turned along the path", "bool"),
+            new(AreaKey, "Own area (mm²)", "number", Min: 0), new(MassKey, "Own mass per metre (kg/m)", "number", Min: 0),
             new("excludeSchedule", "Not in the schedule", "bool"), new(Rebars.PartitionKey, "Partition", "text"),
         ], "#0f766e"));
         r.Geometry(Class, Geometry);
@@ -539,7 +653,8 @@ public static class FreeBars
         r.Service<ICommandFollowUp>(new FreeBarFollowUp());
 
         // A free bar: {points: [[x, y, z]…] (model m), diameter?, steel?, bendRadius?, hooks?: {start?, end?: {angle, length?, toward?}},
-        // mark?, markPrefix?, partition?, host?, storeyId?, count?, spacing?, direction?: [x, y, z], path?: [[x, y, z]…], name?};
+        // mark?, markPrefix?, partition?, host?, storeyId?, count?, spacing?, direction?: [x, y, z], path?: [[x, y, z]…], alignToPath?,
+        // area? (mm²), massPerMetre? (kg/m), name?};
         // fromCurve: a drafted line's id instead of points (its points copied).
         r.Command("addBar", "Free bar", (ctx, a) => new JsonObject { ["id"] = Add(ctx, a).Id });
         // A bar drawn on a view made a bar of the model (decision 1425): {id}.
@@ -724,6 +839,19 @@ public static class FreeBars
             }
             else attrs.Remove("path");
         }
+        // Its own area (mm²) or mass per metre (kg/m), decision 3405: what it is counted at, its body still the diameter's; null takes one off.
+        if (a.ContainsKey(AreaKey))
+        {
+            if (Json.Number(a["area"]) is { } area) attrs[AreaKey] = area > 0 && area <= 20_000 ? area : throw new CommandException("A bar's own area is above 0 and at most 20,000 mm².");
+            else attrs.Remove(AreaKey);
+        }
+        if (a.ContainsKey(MassKey))
+        {
+            if (Json.Number(a["massPerMetre"]) is { } kg) attrs[MassKey] = kg > 0 && kg <= 200 ? kg : throw new CommandException("A bar's own mass is above 0 and at most 200 kg/m.");
+            else attrs.Remove(MassKey);
+        }
+        // Turned along its path (decision 3404): true turns each copy with the path's direction; false or null, moved only (the default).
+        if (a.ContainsKey(AlignKey)) { if (a["alignToPath"] is JsonValue av && av.TryGetValue<bool>(out var align) && align) attrs[AlignKey] = true; else attrs.Remove(AlignKey); }
         if (a.ContainsKey(FreeBarHosts.CoverKey))
         {
             if (Json.Number(a[FreeBarHosts.CoverKey]) is { } cv) attrs[FreeBarHosts.CoverKey] = cv >= 0 && cv <= 0.2 ? cv : throw new CommandException("The cover is 0 to 200 mm.");
@@ -736,6 +864,36 @@ public static class FreeBars
     }
 }
 
+/// <summary>
+/// One bar of a free bar set: the first bar moved by <see cref="By"/> and, when <see cref="Turned"/>, turned about <see cref="Pivot"/>
+/// (the path's first point) by the rotation whose columns are <see cref="X"/>, <see cref="Y"/>, <see cref="Z"/> (decision 3404).
+/// </summary>
+public readonly record struct BarCopy(Vec3 By, Vec3 Pivot, Vec3 X, Vec3 Y, Vec3 Z, bool Turned)
+{
+    public static BarCopy Moved(Vec3 by) => new(by, Vec3.Zero, new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1), false);
+
+    /// <summary>Turned from the frame <paramref name="from"/> to <paramref name="to"/> (R = F_to · F_fromᵀ) about <paramref name="pivot"/>, then moved by <paramref name="by"/>.</summary>
+    public static BarCopy Turn(Vec3 by, Vec3 pivot, (Vec3 T, Vec3 L, Vec3 U) from, (Vec3 T, Vec3 L, Vec3 U) to)
+    {
+        Vec3 Col(double tx, double lx, double ux) => to.T * tx + to.L * lx + to.U * ux;
+        return new(by, pivot, Col(from.T.X, from.L.X, from.U.X), Col(from.T.Y, from.L.Y, from.U.Y), Col(from.T.Z, from.L.Z, from.U.Z), true);
+    }
+
+    /// <summary>A point of the first bar where this copy has it.</summary>
+    public Vec3 Apply(Vec3 p)
+    {
+        if (!Turned) return p + By;
+        var q = p - Pivot;
+        return Pivot + By + X * q.X + Y * q.Y + Z * q.Z;
+    }
+
+    /// <summary>How far the copy turns from the first bar (radians).</summary>
+    public double Angle => Turned ? Math.Acos(Math.Clamp((X.X + Y.Y + Z.Z - 1) / 2, -1, 1)) : 0;
+
+    /// <summary>The first bar's body where this copy has it: moved (its faces shared), or turned (<see cref="SolidBuilder.Turned"/>).</summary>
+    public Solid Place(Solid first) => Turned ? SolidBuilder.Turned(first, X, Y, Z, Pivot + By - (X * Pivot.X + Y * Pivot.Y + Z * Pivot.Z)) : SolidBuilder.Translate(first, By);
+}
+
 /// <summary>Free bars in IFC: IfcReinforcingBar with swept disks along their centrelines, their type by mark, and Lapin's own set of what they are.</summary>
 sealed class FreeBarIfc : IIfcReinforcingBars, IIfcElementSets
 {
@@ -746,10 +904,10 @@ sealed class FreeBarIfc : IIfcReinforcingBars, IIfcElementSets
         try { shape = FreeBars.ShapeOf(model, element); } catch (CommandException) { return null; }
         var d = element.NumOrNull("diameter") ?? 0.012;
         var pieces = shape.Centreline.Select(Piece).ToList();
-        var directrices = FreeBars.Offsets(element, shape).Select(o => (IReadOnlyList<IfcCurvePiece>)[.. pieces.Select(p => new IfcCurvePiece(p.Start + o, p.End + o, p.Mid + o))]).ToList();
+        var directrices = FreeBars.Copies(element, shape).Select(c => (IReadOnlyList<IfcCurvePiece>)[.. pieces.Select(p => new IfcCurvePiece(c.Apply(p.Start), c.Apply(p.End), p.Mid is { } mid ? c.Apply(mid) : null))]).ToList();
         var mark = RebarMarks.TextOf(RebarSettings.Of(model), element);
         var key = FormattableString.Invariant($"{Rebars.Partition(element)}|{mark}|{Math.Round(d * 1000, 1)}");
-        return new IfcReinforcingBarShape(directrices, d / 2, shape.Nominal, d, Math.PI * d * d / 4, shape.DevelopedLength, element.Str("steel") ?? RebarShapes.DefaultSteel,
+        return new IfcReinforcingBarShape(directrices, d / 2, shape.Nominal, d, FreeBars.AreaOf(element), shape.DevelopedLength, element.Str("steel") ?? RebarShapes.DefaultSteel,
             "MAIN", "TEXTURED", key, mark, shape.Code, RebarShapes.ColorOf(d));
     }
 

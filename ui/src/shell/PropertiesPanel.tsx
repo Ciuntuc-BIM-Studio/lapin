@@ -560,6 +560,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
                   {type && <><dt>Type</dt><dd>{type.type} · {type.name}</dd></>}
                   {typeof node.props.objectType === 'string' && node.props.objectType && <><dt>Object type</dt><dd data-no-i18n>{node.props.objectType}</dd></>}
                   {typeof node.props.ifcBridgePart === 'string' && node.props.ifcBridgePart && <><dt>Bridge part</dt><dd data-no-i18n>{node.props.ifcBridgePart}{typeof node.props.ifcBridgePartName === 'string' && node.props.ifcBridgePartName ? ` · ${node.props.ifcBridgePartName}` : ''}</dd></>}
+                  {typeof node.props.ifcBridge === 'string' && node.props.ifcBridge && <><dt>Bridge</dt><dd data-no-i18n>{node.props.ifcBridge}{typeof node.props.ifcBridgeType === 'string' && node.props.ifcBridgeType ? ` · ${node.props.ifcBridgeType}` : ''}</dd></>}
                   {storey && <><dt>Storey</dt><dd>{storey.name}</dd></>}
                   <dt>Module</dt><dd>{node.module ?? '—'}</dd>
                 </dl>

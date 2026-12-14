@@ -18127,6 +18127,20 @@ export const UK: Record<string, string> = {
   'Port to port': 'Від порту до порту',
   'Straight from port to port': 'Прямо від порту до порту',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': 'Прямо від порту до порту: траса йде однією лінією між портами, які з’єднує, не опускаючись до своєї площини на кінцях',
+  "A script is editing the model": "Скрипт редагує модель",
+  "Running the batch": "Виконання пакета",
+  "Turned along the path": "Повернуті вздовж шляху",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "Кожен стрижень набору повертається за напрямком шляху у своєму місці, а не лише зсувається вздовж нього",
+  "Own area": "Власна площа",
+  "Own mass": "Власна маса",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "Власний переріз каната чи особливого стрижня, що враховується в масі та відомостях; малюється й далі за діаметром. Порожньо: коло діаметра",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "Власна маса на метр, перед власною площею. Порожньо: за площею, інакше за діаметром",
+  "Bridge": "Міст",
+  "In diameters": "У діаметрах",
+  "The lap as so many diameters of the bar (50Ø by default)": "Напуск як кількість діаметрів стрижня (типово 50Ø)",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "Власний напуск набору: довжина або кількість діаметрів. Порожньо: з налаштувань",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "Стики кожного другого стрижня зсунуті на 1,3 напуску, щоб сусідні напуски не стояли поруч",
+  "Staggered splices": "Стики врозбіг",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

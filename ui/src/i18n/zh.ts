@@ -11965,6 +11965,20 @@ export const ZH: Record<string, string> = {
   'Port to port': '端口到端口',
   'Straight from port to port': '端口到端口直连',
   'Straight from port to port: the run goes in one line between the ports it joins, without dropping to its plane at the ends': '端口到端口直连：管线在其连接的端口之间走一条直线，两端不再落到其所在平面',
+  "A script is editing the model": "脚本正在编辑模型",
+  "Running the batch": "正在运行批处理",
+  "Turned along the path": "沿路径旋转",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "集合中的每根钢筋随其所在处的路径方向旋转，而不仅沿路径移动",
+  "Own area": "自定截面积",
+  "Own mass": "自定质量",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "钢绞线或特殊钢筋的自定截面，计入质量和明细表；仍按直径绘制。留空：按直径的圆",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "自定的每米质量，优先于自定截面积。留空：按截面积，否则按直径",
+  "Bridge": "桥梁",
+  "In diameters": "按直径倍数",
+  "The lap as so many diameters of the bar (50Ø by default)": "搭接长度按钢筋直径倍数（默认 50Ø）",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "该组自己的搭接：一个长度或直径倍数。留空：采用设置中的",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "每隔一根钢筋的接头错开 1.3 倍搭接长度，使相邻搭接不在同一截面",
+  "Staggered splices": "错开接头",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -37,6 +37,52 @@ public sealed record HostBox(double Angle, Vec3 Min, Vec3 Max)
         return now.World(m);
     }
 
+    /// <summary>
+    /// A stored body's box (decision DEC_S3: a scripted girder or pier made by <c>element.createBody</c>): in the frame its placement
+    /// turns it to in plan, along the body's own longest plan direction there (its vertices' principal axis; 0 for a round or
+    /// square plan, which has none), so a girder set in world coordinates without a placement still has its axis.
+    /// </summary>
+    static HostBox? OfStored(IModelView m, IServices services, Entity host)
+    {
+        double turn = 0;
+        List<Vec3> pts;
+        if (StoredBodies.InstanceOf(host) is var (bodyId, xf))
+        {
+            if (m.Get(bodyId) is not { } shared) return null;
+            var local = StoredBodies.SharedParts(shared).SelectMany(p => p.Solid.Vertices).ToList();
+            if (local.Count == 0) return null;
+            turn = Math.Atan2(xf[1], xf[0]) + Principal(local);
+            pts = [.. local.Select(p => StoredBodies.Apply(xf, p))];
+        }
+        else
+        {
+            pts = StoredBodies.Geometry(host, m, services)?.Parts.Where(p => p.HasSolid).SelectMany(p => p.Solid.Vertices).ToList() ?? [];
+            if (pts.Count == 0) return null;
+            turn = Principal(pts);
+        }
+        var frame = new HostBox(Math.Round(turn, 12), default, default);
+        var l = pts.Select(frame.Local).ToList();
+        return frame with
+        {
+            Min = new Vec3(l.Min(p => p.X), l.Min(p => p.Y), l.Min(p => p.Z)),
+            Max = new Vec3(l.Max(p => p.X), l.Max(p => p.Y), l.Max(p => p.Z)),
+        };
+    }
+
+    /// <summary>The points' principal plan direction (radians, in (−π/2, π/2]); 0 when they spread alike every way (within 1 %).</summary>
+    public static double Principal(IReadOnlyList<Vec3> pts)
+    {
+        double cx = 0, cy = 0;
+        foreach (var p in pts) { cx += p.X; cy += p.Y; }
+        cx /= pts.Count; cy /= pts.Count;
+        double sxx = 0, syy = 0, sxy = 0;
+        foreach (var p in pts) { var (dx, dy) = (p.X - cx, p.Y - cy); sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+        var spread = Math.Sqrt((sxx - syy) * (sxx - syy) + 4 * sxy * sxy);
+        if (spread <= 0.01 * (sxx + syy) || sxx + syy < 1e-18) return 0;
+        var a = 0.5 * Math.Atan2(2 * sxy, sxx - syy);
+        return Math.Abs(a) < 1e-12 ? 0 : a;
+    }
+
     /// <summary>A direction turned as the box turned.</summary>
     public Vec3 Turn(Vec3 d, HostBox now) => now.World(Local(d));
 
@@ -46,9 +92,10 @@ public sealed record HostBox(double Angle, Vec3 Min, Vec3 Max)
 
     public static HostBox? From(JsonNode? n) => n is JsonObject o && Json.Number(o["angle"]) is { } a && FreeBars.V(o["min"]) is { } lo && FreeBars.V(o["max"]) is { } hi ? new HostBox(a, lo, hi) : null;
 
-    /// <summary>The host's box now, from its body as its module builds it; null when it has none.</summary>
+    /// <summary>The host's box now, from its body as its module builds it (a script's or a reference's stored body: <see cref="OfStored"/>); null when it has none.</summary>
     public static HostBox? Of(IModelView m, IServices services, Entity host)
     {
+        if (StoredBodies.Has(host)) return OfStored(m, services, host);
         ElementGeometry? g;
         try { g = services.Get<IGeometryProducers>()?.Geometry(host.Class)?.Invoke(host, m, services); }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or CommandException) { return null; }
@@ -114,9 +161,10 @@ public static class FreeBarHosts
     {
         Entity? best = null;
         var least = double.MaxValue;
-        foreach (var e in HostClasses.SelectMany(m.OfClass))
+        // A script's element too (decision DEC_S3: a scripted girder, pier or deck), and a reference's; a script's proxy as well.
+        foreach (var e in HostClasses.SelectMany(m.OfClass).Concat(m.OfClass(IfcClass.BuildingElementProxy).Where(ExternalBodies.IsOwned)))
         {
-            if (StoredBodies.Has(e) || HostBox.Of(m, services, e) is not { } box) continue;
+            if (HostBox.Of(m, services, e) is not { } box) continue;
             var l = box.Local(p);
             if (l.X < box.Min.X - 1e-6 || l.Y < box.Min.Y - 1e-6 || l.Z < box.Min.Z - 1e-6 || l.X > box.Max.X + 1e-6 || l.Y > box.Max.Y + 1e-6 || l.Z > box.Max.Z + 1e-6) continue;
             var d = box.Max - box.Min;
@@ -129,12 +177,26 @@ public static class FreeBarHosts
     /// <summary>The cover the bar keeps in its host: its own, else the settings'.</summary>
     public static double CoverOf(IModelView m, Entity bar) => bar.NumOrNull(CoverKey) ?? RebarSettings.Of(m).Cover;
 
-    /// <summary>The cover check against the kept box: each point inside the host with its surface at least the cover from every face.</summary>
+    /// <summary>
+    /// The cover check: each point inside the host with its surface at least the cover from every face. Against the kept box; a
+    /// stored body's (a script's girder, decision DEC_S3) against its faces themselves (<see cref="HostMesh"/>), so a box
+    /// girder's void, a round pier and a varying depth are what the bar is measured to.
+    /// </summary>
     public static IEnumerable<FreeBarIssue> Check(IModelView m, Entity bar, IReadOnlyList<Vec3> points)
     {
         if (!Follows(bar) || HostBox.From(bar.Attrs[FrameKey]) is not { } box) yield break;
         var cover = CoverOf(m, bar);
         var r = (bar.NumOrNull("diameter") ?? 0.012) / 2;
+        if (m.Get(bar.Str("host")!) is { } host && StoredBodies.Has(host) && HostMesh.Of(m, host) is { } mesh)
+        {
+            for (var i = 0; i < points.Count; i++)
+            {
+                if (!mesh.Inside(points[i])) { yield return new FreeBarIssue("outside", i, FormattableString.Invariant($"Point {i + 1} of the bar is outside its host.")); continue; }
+                var have = mesh.Distance(points[i]) - r;
+                if (have < cover - 0.001) yield return CoverIssue(i, have, cover);
+            }
+            yield break;
+        }
         for (var i = 0; i < points.Count; i++)
         {
             var l = box.Local(points[i]);
@@ -142,10 +204,12 @@ public static class FreeBarHosts
             var nearest = Math.Min(lo.Min(), hi.Min());
             if (nearest < -1e-6) { yield return new FreeBarIssue("outside", i, FormattableString.Invariant($"Point {i + 1} of the bar is outside its host.")); continue; }
             var have = nearest - r;
-            if (have < cover - 0.001)
-                yield return new FreeBarIssue("cover", i, FormattableString.Invariant($"At point {i + 1} the bar has {Math.Round(have * 1000, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm of cover, under the {Math.Round(cover * 1000, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm asked."));
+            if (have < cover - 0.001) yield return CoverIssue(i, have, cover);
         }
     }
+
+    static FreeBarIssue CoverIssue(int i, double have, double cover) =>
+        new("cover", i, FormattableString.Invariant($"At point {i + 1} the bar has {Math.Round(have * 1000, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm of cover, under the {Math.Round(cover * 1000, 1).ToString("0.#", CultureInfo.InvariantCulture)} mm asked."));
 }
 
 /// <summary>The bars carried after every command that changed their host (<see cref="FreeBarHosts"/>).</summary>
@@ -181,5 +245,113 @@ sealed class FreeBarFollowUp : ICommandFollowUp
             ctx.Replace(bar.With(attrs: FreeBarHosts.Carried(bar, was, now)));
         }
         return result;
+    }
+}
+
+/// <summary>
+/// A stored body's triangles in world coordinates (decision DEC_S3), read from its parts as kept (to 0.1 mm, as written), once per
+/// version of the element: whether a point is inside it (a ray's crossings, the majority of three rays) and how far it is from its
+/// nearest face. A body of more than <see cref="MaxTriangles"/> triangles has none (the box check stands).
+/// </summary>
+public sealed class HostMesh
+{
+    public const int MaxTriangles = 50_000;
+    readonly Vec3[] _a, _b, _c;
+
+    HostMesh(List<(Vec3, Vec3, Vec3)> tris)
+    {
+        _a = [.. tris.Select(t => t.Item1)];
+        _b = [.. tris.Select(t => t.Item2)];
+        _c = [.. tris.Select(t => t.Item3)];
+    }
+
+    public int Count => _a.Length;
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, HostMesh?[]> Meshes = new();
+
+    public static HostMesh? Of(IModelView m, Entity host) => Meshes.GetValue(host, h => [Build(m, h)])[0];
+
+    static HostMesh? Build(IModelView m, Entity host)
+    {
+        JsonObject? body;
+        double[]? xf = null;
+        if (StoredBodies.InstanceOf(host) is var (bodyId, placed)) { body = m.Get(bodyId)?.Attrs[StoredBodies.Key] as JsonObject; xf = placed; }
+        else body = host.Attrs[StoredBodies.Key] as JsonObject;
+        if (body?["parts"] is not JsonArray parts) return null;
+        var tris = new List<(Vec3, Vec3, Vec3)>();
+        foreach (var part in parts.OfType<JsonObject>())
+        {
+            var (v, t) = StoredBodies.ReadPart(part);
+            var n = v.Length / 3;
+            Vec3 P(int i) { var p = new Vec3(v[3 * i], v[3 * i + 1], v[3 * i + 2]); return xf != null ? StoredBodies.Apply(xf, p) : p; }
+            for (var k = 0; k + 2 < t.Length; k += 3)
+            {
+                if (t[k] < 0 || t[k + 1] < 0 || t[k + 2] < 0 || t[k] >= n || t[k + 1] >= n || t[k + 2] >= n) continue;
+                tris.Add((P(t[k]), P(t[k + 1]), P(t[k + 2])));
+                if (tris.Count > MaxTriangles) return null;
+            }
+        }
+        return tris.Count > 0 ? new HostMesh(tris) : null;
+    }
+
+    /// <summary>Whether the point is inside: two of three slanted rays cross the faces an odd number of times.</summary>
+    public bool Inside(Vec3 p)
+    {
+        Vec3[] rays = [new(0.8017, 0.4561, 0.3863), new(-0.3517, 0.8213, -0.4491), new(0.1931, -0.5279, 0.8271)];
+        var odd = 0;
+        foreach (var d in rays)
+        {
+            var hits = 0;
+            for (var i = 0; i < _a.Length; i++) if (Crosses(p, d, _a[i], _b[i], _c[i])) hits++;
+            if (hits % 2 == 1) odd++;
+        }
+        return odd >= 2;
+    }
+
+    /// <summary>Möller–Trumbore: whether the ray from <paramref name="o"/> along <paramref name="d"/> crosses the triangle ahead of it.</summary>
+    static bool Crosses(Vec3 o, Vec3 d, Vec3 a, Vec3 b, Vec3 c)
+    {
+        var (e1, e2) = (b - a, c - a);
+        var h = Vec3.Cross(d, e2);
+        var det = Vec3.Dot(e1, h);
+        if (Math.Abs(det) < 1e-15) return false;
+        var f = 1 / det;
+        var s = o - a;
+        var u = f * Vec3.Dot(s, h);
+        if (u < 0 || u > 1) return false;
+        var q = Vec3.Cross(s, e1);
+        var w = f * Vec3.Dot(d, q);
+        if (w < 0 || u + w > 1) return false;
+        return f * Vec3.Dot(e2, q) > 1e-12;
+    }
+
+    /// <summary>How far the point is from the nearest face (m).</summary>
+    public double Distance(Vec3 p)
+    {
+        var best = double.MaxValue;
+        for (var i = 0; i < _a.Length; i++) best = Math.Min(best, (Closest(p, _a[i], _b[i], _c[i]) - p).Length);
+        return best;
+    }
+
+    /// <summary>The triangle's point nearest <paramref name="p"/> (Ericson, Real-Time Collision Detection, 5.1.5).</summary>
+    public static Vec3 Closest(Vec3 p, Vec3 a, Vec3 b, Vec3 c)
+    {
+        Vec3 ab = b - a, ac = c - a, ap = p - a;
+        double d1 = Vec3.Dot(ab, ap), d2 = Vec3.Dot(ac, ap);
+        if (d1 <= 0 && d2 <= 0) return a;
+        var bp = p - b;
+        double d3 = Vec3.Dot(ab, bp), d4 = Vec3.Dot(ac, bp);
+        if (d3 >= 0 && d4 <= d3) return b;
+        var vc = d1 * d4 - d3 * d2;
+        if (vc <= 0 && d1 >= 0 && d3 <= 0) return a + ab * (d1 / (d1 - d3));
+        var cp = p - c;
+        double d5 = Vec3.Dot(ab, cp), d6 = Vec3.Dot(ac, cp);
+        if (d6 >= 0 && d5 <= d6) return c;
+        var vb = d5 * d2 - d1 * d6;
+        if (vb <= 0 && d2 >= 0 && d6 <= 0) return a + ac * (d2 / (d2 - d6));
+        var va = d3 * d6 - d5 * d4;
+        if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) return b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)));
+        var denom = 1 / (va + vb + vc);
+        return a + ab * (vb * denom) + ac * (vc * denom);
     }
 }

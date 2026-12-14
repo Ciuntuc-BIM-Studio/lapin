@@ -18482,6 +18482,20 @@ export const JA: Record<string, string> = {
   "Along its back edge": "後ろの辺に沿って",
   "Along its bottom edge": "下の辺に沿って",
   "Along its top edge": "上の辺に沿って",
+  "A script is editing the model": "スクリプトがモデルを編集しています",
+  "Running the batch": "バッチを実行中",
+  "Turned along the path": "パスに沿って回転",
+  "Each bar of the set turns with the path's direction where it stands, not only moved along it": "セットの各鉄筋は、パスに沿って移動するだけでなく、その位置でのパスの向きに合わせて回転します",
+  "Own area": "独自の断面積",
+  "Own mass": "独自の質量",
+  "A strand's or a special bar's own cross-section, counted in the mass and the schedules; it is still drawn at its diameter. Empty: the diameter's circle": "より線や特殊鉄筋の独自の断面積。質量と集計表に使われ、描画は直径のままです。空欄: 直径の円",
+  "Its own mass per metre, before its own area. Empty: by its area, else its diameter": "独自の単位長さ質量（断面積より優先）。空欄: 断面積から、なければ直径から",
+  "Bridge": "橋梁",
+  "In diameters": "直径の倍数で",
+  "The lap as so many diameters of the bar (50Ø by default)": "重ね継手長さを鉄筋径の倍数で（既定 50Ø）",
+  "The set's own lap: a length, or so many diameters. Empty: the settings'": "セット独自の重ね継手: 長さまたは直径の倍数。空欄: 設定の値",
+  "Every other bar's splices moved along by 1.3 laps, so neighbouring laps do not stand side by side": "1本おきの鉄筋の継手を重ね継手長さの1.3倍ずらし、隣り合う継手が並ばないようにします",
+  "Staggered splices": "継手のずらし",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

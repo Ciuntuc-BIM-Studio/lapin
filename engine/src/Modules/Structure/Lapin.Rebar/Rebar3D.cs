@@ -91,7 +91,7 @@ public static class Rebar3D
             var d = e.NumOrNull("diameter") ?? 0.012;
             var inset = (stirrups?.Cover ?? st.Cover) + (stirrups is { Enabled: true } s ? s.Diameter : 0) + d / 2;
             var (lo, hi) = depths.Count == 0 ? (0.0, -1.0) : (depths.Min() + inset, depths.Max() - inset);
-            if (hi >= lo) return Spread(across.Count, lo, hi);
+            if (hi >= lo) return [.. Spread(across.Count, lo, hi).Select(x => x + across.Offset)];
         }
         // At a step, centred on the plane (or its offset off it).
         return Enumerable.Range(0, across.Count).Select(k => across.Offset + (k - (across.Count - 1) / 2.0) * across.Step).ToList();
