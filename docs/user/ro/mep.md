@@ -183,6 +183,23 @@ Lapin calculează aerul camerelor și fiecare sistem de refulare și de aspiraț
 
 ![Calcul ventilație…: valorile tubulaturilor și tabelul camerelor, cele ale Lapin marcate orientativ](shots/mep-ventilation-settings.webp)
 
+### Încălzire: pierderile de căldură ale camerelor, corpurile de încălzire, conductele și pompa
+
+Lapin calculează pierderile de căldură ale fiecărei camere și fiecare sistem de încălzire din model, de fiecare dată când te uiți, fără să păstreze rezultatul. **Instalații → Calcul încălzire…** ține valorile sistemului de încălzire curent, valorile de căldură ale proiectului și temperatura de calcul a fiecărei destinații de cameră; ale Lapin sunt proprii, prudente, marcate **orientativ**: normele sunt ale tale.
+
+- **Pierderile unei camere** (în spiritul SR EN 12831): prin fiecare parte a anvelopei ei, U × A × (θi − temperatura de dincolo), părțile fiind cele ale modelului energetic (aceleași ca la **Fișier → Exportă → Model energetic…**: pereții după ce e dincolo de ei, pardoselile, acoperișurile, ferestrele și ușile, U din straturi sau al ferestrei); spre sol cu **factorul solului** (0,5), ce dă spre exterior sau spre sol cu 0,1 W/m²K în plus pentru punțile termice, nimic spre o cameră mai caldă. Aerul ei: 0,34 × (n × V + debitul gurilor de refulare din ea, mai puțin ce dă înapoi **recuperarea de căldură**) × (θi − θe), n 0,5 schimburi de aer. Camerele sunt la 20 °C (baia 24, circulațiile 18, depozitarea 15, garajul 5; balconul nu e încălzit), exteriorul −15 °C. O parte ale cărei straturi nu au λ e numită și nu se socotește (**U lipsă**).
+- Selectează o cameră: temperatura, pierderile prin transmisie și prin aer și puterea caloriferelor din ea. Temperatura și schimburile de aer proprii se dau acolo (**Valori proprii de încălzire**).
+- **Un corp de încălzire** dă puterea lui nominală (debitul lui, altfel cei 1200 W ai radiatorului, la 75/65/20 °C) înmulțită cu (ΔTlm / ΔTlm,nominal)^1,3 la cei 70/55 °C ai sistemului, în camera lui. Debitul lui duce partea lui din sarcina camerei (altfel puterea lui) la ΔT 15 K.
+- **Conducte**: debitele se adună de la cazan; selectează o conductă: căldura, debitul, dimensiunea, viteza față de 0,7 m/s, R față de 200 Pa/m (Colebrook–White, tur și retur), pierderile și cea mai mică dimensiune care le respectă pe amândouă. Un corp are nevoie de pierderile circuitului lui plus 10 kPa pentru el și robinetul lui; cel care cere cel mai mult e corpul critic (★), iar **pompa** preia circuitul lui cu o rezervă de 10 %. Robinetul fiecărui alt corp preia ce rămâne: căderea lui de presiune și **Kv**-ul la care se prereglează.
+- Cazanul își arată căldura dată față de puterea lui, debitul și înălțimea de pompare.
+- **Extrase → Pierderi de căldură ale camerelor**, **Conducte de încălzire** și **Corpuri de încălzire și robinete** listează camerele, conductele și corpurile cu verificările lor; IFC poartă seturi proprii ale Lapin (`Lapin_SpaceHeatLoss`, `Lapin_HeatingRun`, `Lapin_SpaceHeater`, `Lapin_HeatSource`).
+
+![O conductă de încălzire selectată: căldura, debitul, viteza, frecarea și dimensiunea care ar ajunge](shots/mep-heating-properties.webp)
+
+![O cameră selectată: temperatura, pierderile prin transmisie și prin aer față de calorifer](shots/mep-heating-room.webp)
+
+![Calcul încălzire…: valorile sistemului, ale proiectului și temperaturile camerelor, cele ale Lapin marcate orientativ](shots/mep-heating-settings.webp)
+
 ## Sisteme
 
 **Sisteme…** arată sistemele proiectului și valorile implicite ale celui curent: dimensiunea, planul și cota fiecărui plan, panta (canalizare), dacă traseele se desenează în pereche (încălzire: tur și retur) și la ce distanță, materialul și izolația. Schimbă o valoare implicită și fiecare nod și traseu fără o valoare proprie urmează.

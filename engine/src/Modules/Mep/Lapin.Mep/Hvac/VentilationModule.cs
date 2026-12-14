@@ -109,7 +109,7 @@ public static class VentilationModule
             ctx.Replace(project.With(attrs: attrs));
             return null;
         });
-        // {id, occupants?, supply?, extract?}: a room's own people and the supply and extract it needs (L/s); null: by its use again.
+        // {id, occupants?, supply?, extract?, temperature?, airChanges?}: a room's own people, the supply and extract it needs (L/s), its design temperature and air changes; null: by its use again.
         r.Command("setRoom", "Room air and heat", (ctx, a) =>
         {
             var room = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Lapin.Architecture.Rooms.Class } x ? x : throw new CommandException("Which room? (id)");
@@ -134,9 +134,10 @@ public static class VentilationModule
     internal static readonly List<(string Key, double Max, string What)> RoomKeys =
     [
         ("occupants", 10000, "The occupants"), ("supply", 100000, "The supply it needs (L/s)"), ("extract", 100000, "The extract it needs (L/s)"),
+        ("temperature", 40, "The design temperature (°C)"), ("airChanges", 20, "The air changes (1/h)"),
     ];
 
-    internal static double RoomMin(string key) => 0;
+    internal static double RoomMin(string key) => key == "temperature" ? -30 : 0;
 }
 
 /// <summary>Ventilation's results as property sets of Lapin's own (never Pset_): Lapin_DuctRun, Lapin_AirTerminal, Lapin_Fan, Lapin_SpaceVentilation.</summary>

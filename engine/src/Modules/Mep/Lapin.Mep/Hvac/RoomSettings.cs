@@ -21,12 +21,15 @@ public sealed class RoomSettings
     internal static readonly (string Key, double Min, double Max)[] Numbers =
     [
         ("balanceTolerance", 0, 100),
+        // Heating (H1, decision 3415).
+        ("outdoorTemperature", -60, 30), ("groundFactor", 0, 1), ("bridgeAllowance", 0, 1), ("airChanges", 0, 20), ("heatRecovery", 0, 0.95),
     ];
 
     /// <summary>The fields of a use's row, with their ranges.</summary>
     internal static readonly (string Key, double Min, double Max)[] Fields =
     [
         ("area", 0, 1000), ("perPerson", 0, 100), ("perArea", 0, 20), ("changes", 0, 50), ("extract", 0, 1000), ("extractChanges", 0, 50),
+        ("temperature", -30, 40),
     ];
 
     readonly Dictionary<string, double> numbers;
@@ -45,23 +48,26 @@ public sealed class RoomSettings
     /// 6 m² each, an office 10 L/s a person at 10 m² each, at least half an air change; a kitchen's extract 30 L/s or 6 air changes, a
     /// bath's 15 L/s or 8, a WC's 7 L/s or 6 (the room extract check's own values); circulation, storage, a balcony and a garage nothing;
     /// any other use half an air change. Supply and extract in balance within 10 %.
+    /// Heating (H1, decision 3415): rooms at 20 °C, a bath at 24, circulation 18, storage 15, a garage 5, a balcony none (it is at the
+    /// outdoor temperature); outdoors −15 °C; the ground's loss at half the outdoor difference; 0.1 W/m²K over the U of what faces
+    /// outdoors or the ground for its thermal bridges; half an air change of outdoor air; no heat recovery.
     /// </summary>
     public static RoomSettings Default() => new(
-        new() { ["balanceTolerance"] = 10 },
+        new() { ["balanceTolerance"] = 10, ["outdoorTemperature"] = -15, ["groundFactor"] = 0.5, ["bridgeAllowance"] = 0.1, ["airChanges"] = 0.5, ["heatRecovery"] = 0 },
         new(StringComparer.OrdinalIgnoreCase)
         {
-            ["Living"] = Row(("area", 10), ("perPerson", 7), ("changes", 0.5)),
-            ["Dining"] = Row(("area", 10), ("perPerson", 7), ("changes", 0.5)),
-            ["Bedroom"] = Row(("area", 6), ("perPerson", 7), ("changes", 0.5)),
-            ["Office"] = Row(("area", 10), ("perPerson", 10), ("changes", 0.5)),
-            ["Kitchen"] = Row(("extract", 30), ("extractChanges", 6)),
-            ["Bath"] = Row(("extract", 15), ("extractChanges", 8)),
-            ["WC"] = Row(("extract", 7), ("extractChanges", 6)),
-            ["Circulation"] = Row(),
-            ["Storage"] = Row(),
+            ["Living"] = Row(("area", 10), ("perPerson", 7), ("changes", 0.5), ("temperature", 20)),
+            ["Dining"] = Row(("area", 10), ("perPerson", 7), ("changes", 0.5), ("temperature", 20)),
+            ["Bedroom"] = Row(("area", 6), ("perPerson", 7), ("changes", 0.5), ("temperature", 20)),
+            ["Office"] = Row(("area", 10), ("perPerson", 10), ("changes", 0.5), ("temperature", 20)),
+            ["Kitchen"] = Row(("extract", 30), ("extractChanges", 6), ("temperature", 20)),
+            ["Bath"] = Row(("extract", 15), ("extractChanges", 8), ("temperature", 24)),
+            ["WC"] = Row(("extract", 7), ("extractChanges", 6), ("temperature", 20)),
+            ["Circulation"] = Row(("temperature", 18)),
+            ["Storage"] = Row(("temperature", 15)),
             ["Balcony"] = Row(),
-            ["Garage"] = Row(),
-            [Other] = Row(("changes", 0.5)),
+            ["Garage"] = Row(("temperature", 5)),
+            [Other] = Row(("changes", 0.5), ("temperature", 20)),
         });
 
     public double this[string key] => numbers[key];
@@ -134,6 +140,6 @@ public sealed class RoomSettings
         return [.. Numbers.Select(x => x.Key).Where(k => own?[k] == null), .. Default().Uses.Where(u => ownUses?.Any(x => string.Equals(x.Key, u, StringComparison.OrdinalIgnoreCase) && x.Value is JsonObject { Count: > 0 }) != true)];
     }
 
-    /// <summary>A room's own values (<c>mep.setRoom</c>), kept on the room as <c>mep</c>: occupants, the supply and extract it needs (L/s).</summary>
-    public static double? Own(Entity room, string key) => Json.Number((room.Attrs["mep"] as JsonObject)?[key]) is { } v && v >= 0 ? v : null;
+    /// <summary>A room's own values (<c>mep.setRoom</c>), kept on the room as <c>mep</c>: occupants, the supply and extract it needs (L/s), its design temperature (°C) and air changes (1/h).</summary>
+    public static double? Own(Entity room, string key) => Json.Number((room.Attrs["mep"] as JsonObject)?[key]) is { } v && (v >= 0 || key == "temperature") ? v : null;
 }

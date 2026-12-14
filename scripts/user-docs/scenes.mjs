@@ -8607,6 +8607,43 @@ export const scenes = [
     },
   },
   {
+    // Heating (H1, H2, decisions 3415–3419): the house's two rooms, a boiler, a radiator under a window in each, on paired pipes;
+    // a pipe's heat, flow and losses, the living room's heat loss against its radiator, Heating calculation….
+    id: 'mep-heating',
+    touches: ['mep'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const living = await t.cmd('architecture.addRoom', { storeyId: storey, x: 3.5, y: 4, name: 'Living', function: 'Living' });
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 9.5, y: 4, name: 'Bedroom', function: 'Bedroom' });
+      await t.button('MEP', { exact: true });
+      await t.ui({ keyPlan: false });
+      const heat = await t.cmd('mep.createSystem', { service: 'heating' });
+      const boiler = await t.cmd('mep.placeNode', { systemId: heat.id, role: 'boiler', storeyId: storey, x: 1, y: 1 });
+      const a = await t.cmd('mep.placeNode', { systemId: heat.id, role: 'radiator', storeyId: storey, x: 3.5, y: 7.8, rotation: 180 });
+      const trunk = await t.cmd('mep.drawRun', { systemId: heat.id, storeyId: storey, points: [[1, 0.8], [1, 7.6], [3.5, 7.6]], start: { nodeId: boiler.id }, end: { nodeId: a.id } });
+      const b = await t.cmd('mep.placeNode', { systemId: heat.id, role: 'radiator', storeyId: storey, x: 9.5, y: 0.25 });
+      await t.cmd('mep.drawRun', { systemId: heat.id, storeyId: storey, points: [[1, 3], [9.5, 3], [9.5, 0.4]], start: { runId: trunk.id, at: [1, 3] }, end: { nodeId: b.id } });
+      await t.ui({ selection: null, selected: [] });
+      await t.fit();
+      await t.wait(800);
+      await select(t, trunk.id);
+      await t.wait(1500);
+      t.expect(await t.page.locator('[data-mep-heat=pipe]').count() === 1, 'a heating pipe shows its heat, flow and losses');
+      await propsGroupShot(t, 'mep-heating-properties', 'mep', { maxHeight: 560 });
+      await select(t, living.id);
+      await t.wait(1500);
+      t.expect(await t.page.locator('[data-mep-room=heat]').count() === 1, 'a room shows its heat loss against its radiator');
+      await propsGroupShot(t, 'mep-heating-room', 'mepRoom', { maxHeight: 420 });
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('mep.heatingSettings');
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-mep-heating-settings]').count() === 1, 'Heating calculation… opens the system\'s values');
+      await t.shot('mep-heating-settings', { of: '[data-dialog=mep-heating]', pad: 0 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // Cable trays and trunking (report #147): a perforated tray drawn with the Cable tray tool along the house's corridor
     // under the ceiling, turning into the rooms, a branch off it (a tee), trunking along a wall; cables laid in the tray and
     // its fill in Properties; the trays in 3D.

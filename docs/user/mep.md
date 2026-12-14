@@ -183,6 +183,23 @@ Lapin works out the rooms' air and each supply and extract air system from the m
 
 ![Ventilation calculation…: the duct values and the rooms' table, Lapin's marked indicative](shots/mep-ventilation-settings.webp)
 
+### Heating: room heat loss, emitters, pipes and the pump
+
+Lapin works out each room's heat loss and each heating system from the model, every time you look, never stored. **MEP → Heating calculation…** holds the current heating system's values, the project's heat values and each room use's design temperature; Lapin's are its own, cautious and marked **indicative**: the norms are yours.
+
+- **A room's heat loss** (EN 12831 in spirit): through each part of its envelope, U × A × (θi − the temperature across it), the parts being the energy model's (the same as **File → Export → Energy model…**: walls by what is across them, floors, roofs, windows and doors, the U from their layers or the window's own); the ground's at the **ground factor** (0.5), what faces outdoors or the ground with 0.1 W/m²K more for its thermal bridges, nothing counted to a warmer room. Its air: 0.34 × (n × V + its supply terminals' flow, less what **heat recovery** gives back) × (θi − θe), n 0.5 air changes. Rooms are at 20 °C (a bath 24, circulation 18, storage 15, a garage 5; a balcony is not heated), outdoors −15 °C. A part whose layers have no λ is named and not counted (**U missing**).
+- Select a room: its temperature, transmission plus air loss and the output of the radiators in it. Its own temperature and air changes are set there (**Room's own heat**).
+- **An emitter** gives its rated output (its duty, else the radiator's 1200 W, at 75/65/20 °C) times (ΔTlm / ΔTlm,rated)^1.3 at the system's 70/55 °C in its room. Its flow carries its share of its room's load (else its own output) at ΔT 15 K.
+- **Pipes**: the flows add from the boiler; select a pipe: its heat, flow, size, velocity against 0.7 m/s, R against 200 Pa/m (Colebrook–White, flow and return both), its losses and the smallest size within both. An emitter needs its circuit's losses plus 10 kPa for itself and its valve; the one needing most is the critical emitter (★), and the **pump** takes its circuit with a 10 % reserve. Every other emitter's valve takes what is left over: its pressure drop and the **Kv** to preset it to.
+- The boiler shows the heat it gives against its duty, the flow and the pump's head.
+- **Schedules → Room heat loss**, **Heating pipes** and **Emitters and valves** list the rooms, pipes and emitters with their checks; IFC carries Lapin's own sets (`Lapin_SpaceHeatLoss`, `Lapin_HeatingRun`, `Lapin_SpaceHeater`, `Lapin_HeatSource`).
+
+![A heating pipe selected: its heat, flow, velocity, friction and the size that would do](shots/mep-heating-properties.webp)
+
+![A room selected: its temperature, transmission and air losses against its radiator](shots/mep-heating-room.webp)
+
+![Heating calculation…: the system's values, the project's and the rooms' temperatures, Lapin's marked indicative](shots/mep-heating-settings.webp)
+
 ## Systems
 
 **Systems…** lists the systems of the project and the defaults of the current one: the size, the plane and the elevations of each plane, the slope (drainage), whether runs are drawn as a pair (heating: supply and return) and how far apart, the material and the insulation. Change a default and every node and run without a value of its own follows.
