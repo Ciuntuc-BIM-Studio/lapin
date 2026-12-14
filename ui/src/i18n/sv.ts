@@ -1,6 +1,8 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "Rumsfunktion",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "Värme",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "Värmen från värmeelementen bortom rörets inlopp och vattenflödet vid systemets ΔT; hastigheten och friktionen mot sina gränser, dess förluster (fram och retur)",

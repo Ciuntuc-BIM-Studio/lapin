@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "ການນຳໃຊ້ຫ້ອງ",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "ຄວາມຮ້ອນ",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "ຄວາມຮ້ອນຂອງອຸປະກອນໃຫ້ຄວາມຮ້ອນທີ່ຢູ່ພ້ອມທາງເຂົ້າທໍ່ ແລະ ອັດຕາການໄຫຼຂອງນ້ຳທີ່ ΔT ຂອງລະບົບ; ຄວາມໄວ ແລະ ແຮງຖູທຽບກັບຂີດຈຳກັດຂອງມັນ, ການສູນເສຍຂອງມັນ (ຂາໄປ ແລະ ຂາກັບ)",

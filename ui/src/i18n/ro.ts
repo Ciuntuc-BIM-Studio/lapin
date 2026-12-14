@@ -1,6 +1,8 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "Destinație",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "Căldură",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "Căldura corpurilor de încălzire dincolo de intrarea conductei și debitul apei la ΔT-ul sistemului; viteza și frecarea față de limitele lor, pierderile sale (tur și retur)",

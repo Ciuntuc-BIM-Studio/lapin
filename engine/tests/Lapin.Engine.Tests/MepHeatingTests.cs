@@ -132,4 +132,51 @@ public sealed class MepHeatingTests
         Assert.Equal(2, grid.Rows.Count);
         Assert.Equal("Total", grid.Rows[^1][0]);
     }
+
+    [Fact]
+    public void A_pitched_roof_loses_through_its_sloped_area()
+    {
+        var f = new MepFixture();
+        foreach (var (x1, y1, x2, y2) in new[] { (0.0, 0.0, 5.0, 0.0), (5.0, 0.0, 5.0, 4.0), (5.0, 4.0, 0.0, 4.0), (0.0, 4.0, 0.0, 0.0) })
+            f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = x1, ["y1"] = y1, ["x2"] = x2, ["y2"] = y2 });
+        JsonArray Outline() => new(new JsonArray(0.0, 0.0), new JsonArray(5.0, 0.0), new JsonArray(5.0, 4.0), new JsonArray(0.0, 4.0));
+        // A floor and a roof whose every layer has a λ (Lapin's indicative ones by name), so nothing is left without U.
+        var floor = (string)f.Run("architecture.createSlabType", new JsonObject
+        {
+            ["name"] = "Tiled floor", ["layers"] = new JsonArray(new JsonObject { ["material"] = "Ceramic tiles", ["thickness"] = 0.01 }, new JsonObject { ["material"] = "Screed", ["thickness"] = 0.06 },
+                new JsonObject { ["material"] = "XPS", ["thickness"] = 0.1 }, new JsonObject { ["material"] = "Reinforced concrete", ["thickness"] = 0.15, ["core"] = true }),
+        })!["id"]!;
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Outline(), ["typeId"] = floor });
+        var roof = (string)f.Run("architecture.addRoof", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Outline() })!["id"]!;
+        f.Run("architecture.updateRoof", new JsonObject
+        {
+            ["id"] = roof, ["attrs"] = new JsonObject
+            {
+                ["layers"] = new JsonArray(new JsonObject { ["material"] = "Plasterboard", ["thickness"] = 0.0125 }, new JsonObject { ["material"] = "Mineral wool", ["thickness"] = 0.2 },
+                    new JsonObject { ["material"] = "OSB", ["thickness"] = 0.018 }, new JsonObject { ["material"] = "Clay tile", ["thickness"] = 0.02 }),
+            },
+        });
+        var room = (string)f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 2.5, ["y"] = 2, ["function"] = "Living", ["name"] = "Living" })!["id"]!;
+        var q = new ModelQuery(f.Model);
+        var live = new SessionQuery(f);
+        var r = HeatingCalc.Rooms(live).Single(x => x.RoomId == room);
+        var top = r.Surfaces.Single(x => x.Kind == "Roof");
+        Assert.Equal(roof, top.ElementId);
+        // Every plane of the hip roof at its pitch (its style's 28°): the covering over the room is its plan area / cos 28° = × 1.13257.
+        var pitch = (f.Model.Get(roof)!.NumOrNull("pitch") ?? Lapin.Architecture.Roofs.Roof.DefaultPitch) * Math.PI / 180;
+        Assert.Equal(1 / Math.Cos(pitch), HeatingCalc.RoofSlope(live, roof, [new(0, 0), new(5, 0), new(5, 4), new(0, 4)]), 3);
+        Assert.Equal(top.Area / (1 / Math.Cos(pitch)), r.Area, 1);
+        Assert.Equal(top.U!.Value * top.Area * 35, top.Loss, 6);
+        // Without the roof's body (a model alone, no geometry), the plan area as before.
+        Assert.Equal(1, HeatingCalc.RoofSlope(q, roof, [new(0, 0), new(5, 0), new(5, 4), new(0, 4)]));
+        // Nothing of the room's envelope is left without U: walls, the floor slab and the roof all have their layers.
+        Assert.Equal(0, r.MissingArea, 6);
+    }
+
+    sealed class SessionQuery(MepFixture f) : IQueryContext
+    {
+        public Lapin.Model.IModelView Model => f.Model;
+        public IServices Services => f.Session.Catalog;
+        public ElementGeometry? Geometry(string entityId) => f.Session.Geometry(entityId);
+    }
 }

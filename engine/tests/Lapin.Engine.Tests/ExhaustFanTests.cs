@@ -173,8 +173,15 @@ public sealed class ExhaustFanTests
         Assert.Equal(Math.Round(Math.Max(54, 8 * volume)), double.Parse(row[4], System.Globalization.CultureInfo.InvariantCulture), 0);
         Assert.Equal("95", row[5]);
         Assert.Equal(8 * volume > 95 ? "Too little" : "OK", row[6]);
-        Assert.Equal(54, FanRoomCheck.Required(5, "Bath"));
-        Assert.Equal(160, FanRoomCheck.Required(20, "Bath"));
+        // The project's room table (decision 3431): a bath 15 L/s (54 m³/h) or 8 air changes; a WC 7 L/s (25.2 m³/h) or 6.
+        var table = RoomSettings.Default();
+        Assert.Equal(54, FanRoomCheck.Required(table, 5, "Bath"), 9);
+        Assert.Equal(160, FanRoomCheck.Required(table, 20, "Bath"), 9);
+        Assert.Equal(25.2, FanRoomCheck.Required(table, 2, "WC"), 9);
+        // The user's own: a bath's extract 20 L/s.
+        f.Run("mep.setRoomSettings", new JsonObject { ["settings"] = new JsonObject { ["uses"] = new JsonObject { ["Bath"] = new JsonObject { ["extract"] = 20 } } } });
+        var own = Assert.Single(new FanRoomCheck().Grid(f.Session.Reader).Rows);
+        Assert.Equal(Math.Round(Math.Max(72, 8 * volume)), double.Parse(own[4], System.Globalization.CultureInfo.InvariantCulture), 0);
         Assert.NotNull(f.Model.Get(room));
     }
 

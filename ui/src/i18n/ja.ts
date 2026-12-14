@@ -12,6 +12,8 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "部屋の用途",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "熱",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "管の入口より先の放熱器の熱と、システムのΔTにおける水の流量。速度と摩擦はそれぞれの上限に対して、その損失（往きと戻り）",
