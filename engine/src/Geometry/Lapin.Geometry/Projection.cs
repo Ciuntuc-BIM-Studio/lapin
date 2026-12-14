@@ -164,9 +164,14 @@ public static class HiddenLines
     /// The same for every solid, but only on the seams between the chords of a curve (<see cref="ChordSeams"/>: a curved wall, an
     /// arch, a barrel roof, a round column, a pipe); a gentle fold that was drawn (a low ridge, a slab's fall, a hip) keeps its line.
     /// </param>
+    /// <param name="thin">
+    /// Solids too thin to hide anything worth a line (bars, tendons: decision 3463): their faces are no occluders, so their edges are
+    /// tested against the other solids only and a bar never against every bar crossing it (a bridge's 14,000 bars took more than 13
+    /// minutes in plan); what they cut (their section at the plane) still hides what is behind it. Two bars crossing both draw.
+    /// </param>
     public static (List<Seg2> Lines, List<CutArea> Cuts, List<Seg2> Hidden) Draw(IReadOnlyList<(Solid Solid, int Owner)> solids, ViewFrame view, bool cut = false,
         double maxDepth = double.PositiveInfinity, bool hidden = false, IReadOnlyList<string?>? keys = null, (double Min, double Max)? span = null, (double Min, double Max)? rise = null,
-        IReadOnlyList<bool>? smooth = null, bool chords = false)
+        IReadOnlyList<bool>? smooth = null, bool chords = false, IReadOnlyList<bool>? thin = null)
     {
         var creaseCos = Math.Cos(Tessellator.CreaseDeg * Math.PI / 180);
         bool Joins(int i, int j) => i == j || keys == null || keys[i] != null && keys[i] == keys[j];
@@ -204,7 +209,7 @@ public static class HiddenLines
                     AddOccluder(occluders, loops, 0, 0, 0, si, -1);
                 }
             }
-            for (var fi = 0; fi < s.Faces.Length; fi++)
+            for (var fi = 0; fi < (thin?[si] == true ? 0 : s.Faces.Length); fi++)
             {
                 var f = s.Faces[fi];
                 var nd = Vec3.Dot(f.Normal, view.Dir);
@@ -226,12 +231,13 @@ public static class HiddenLines
                 occ.Normal = n;
             }
 
-            var topo = Topology.Build(s);
             // The chords' seams, found on the one body a part's pieces make when they meet face to face (a barrel roof's strips):
-            // the joint between two strips is then a seam like any other, drawn by neither strip's edge along it.
-            var (whole, map) = chords && smooth?[si] != true ? Welded(s) : (s, null);
-            var wtopo = map == null ? topo : Topology.Build(whole);
-            var seams = chords && smooth?[si] != true ? ChordSeams(whole, wtopo, creaseCos) : null;
+            // the joint between two strips is then a seam like any other, drawn by neither strip's edge along it. Worked out once per
+            // set of faces (decision 3463): a body moved keeps its faces (SolidBuilder.Translate), and its topology, welding and seams
+            // are its source's, so a bridge's 14,000 bars of a few dozen shapes analyse a few dozen bodies.
+            var withSeams = chords && smooth?[si] != true;
+            var (topo, whole, map, wtopo, seams) = withSeams ? Analysed.GetValue(s.Faces, _ => Analyse(s, creaseCos)).Of(s) : (Topology.Build(s), s, null, null, null);
+            wtopo ??= topo;
             // The faces along those seams are a curve's chords: one goes on tangentially into another solid's face (Tangent).
             foreach (var wk in seams ?? [])
                 if (wtopo.ByEdge.TryGetValue(wk, out var along))
@@ -263,30 +269,30 @@ public static class HiddenLines
         }
 
         var grid = new Grid(occluders);
-        var lines = new List<Seg2>();
-        var behind = new List<Seg2>();
-        var covered = new List<(double, double)>();
-        foreach (var e in edges)
+        // Each edge on its own (decision 3463): what it shows and hides depends on it and the occluders alone, so many edges are
+        // worked out on every core, a block each, and joined in their order (the same lines, in the same order, as one after the other).
+        void One(int ei, List<Seg2> lines, List<Seg2> behind, List<(double, double)> covered, HashSet<Occluder> seen)
         {
+            var e = edges[ei];
             double da = view.Depth(e.A), db = view.Depth(e.B);
             // Keep the part between the cut (or the eye) and the far limit.
             var (t0, t1) = (0.0, 1.0);
-            if (cut && !ClipInterval(da, db, 0, ref t0, ref t1)) continue;
-            if (!double.IsPositiveInfinity(maxDepth) && !ClipInterval(-da, -db, -maxDepth, ref t0, ref t1)) continue;
+            if (cut && !ClipInterval(da, db, 0, ref t0, ref t1)) return;
+            if (!double.IsPositiveInfinity(maxDepth) && !ClipInterval(-da, -db, -maxDepth, ref t0, ref t1)) return;
             if (span is { } sr)
             {
                 double xa = X(e.A), xb = X(e.B);
-                if (!ClipInterval(xa, xb, sr.Min, ref t0, ref t1) || !ClipInterval(-xa, -xb, -sr.Max, ref t0, ref t1)) continue;
+                if (!ClipInterval(xa, xb, sr.Min, ref t0, ref t1) || !ClipInterval(-xa, -xb, -sr.Max, ref t0, ref t1)) return;
             }
             if (rise is { } rr)
             {
                 double ya = Y(e.A), yb = Y(e.B);
-                if (!ClipInterval(ya, yb, rr.Min, ref t0, ref t1) || !ClipInterval(-ya, -yb, -rr.Max, ref t0, ref t1)) continue;
+                if (!ClipInterval(ya, yb, rr.Min, ref t0, ref t1) || !ClipInterval(-ya, -yb, -rr.Max, ref t0, ref t1)) return;
             }
             Vec3 A = Lerp(e.A, e.B, t0), B = Lerp(e.A, e.B, t1);
             double dA = view.Depth(A), dB = view.Depth(B);
             Vec2 a = view.Map(A), b = view.Map(B);
-            if ((b - a).Length < 1e-7) continue;
+            if ((b - a).Length < 1e-7) return;
 
             covered.Clear();
             // A seam: a visible face of the edge goes on, in the same plane (or tangentially), as another face of the same material
@@ -312,7 +318,7 @@ public static class HiddenLines
                 }
                 return any;
             }
-            foreach (var o in grid.Near(a, b))
+            foreach (var o in grid.Near(a, b, seen))
             {
                 if (o.Solid == e.Solid && (o.Face == e.FaceA || o.Face == e.FaceB)) continue;
                 if (Seam(o, covered)) continue;
@@ -327,17 +333,61 @@ public static class HiddenLines
             {
                 // What is neither shown nor a seam: the same edge's covered parts, minus where a coplanar face goes on.
                 var seam = new List<(double, double)>();
-                foreach (var o in grid.Near(a, b)) Seam(o, seam);
+                foreach (var o in grid.Near(a, b, seen)) Seam(o, seam);
                 var notShown = Polygon2.Outside([.. shown]);
                 foreach (var (s0, s1) in notShown)
                     foreach (var (h0, h1) in Polygon2.Outside(seam).Select(v => (Math.Max(v.Item1, s0), Math.Min(v.Item2, s1))))
                         if (h1 - h0 > 1e-9) behind.Add(new Seg2(a + (b - a) * h0, a + (b - a) * h1, e.Owner));
             }
         }
+        var lines = new List<Seg2>();
+        var behind = new List<Seg2>();
+        if (edges.Count < ParallelEdges)
+        {
+            var covered = new List<(double, double)>();
+            var seen = new HashSet<Occluder>();
+            for (var i = 0; i < edges.Count; i++) One(i, lines, behind, covered, seen);
+            return (lines, cuts, behind);
+        }
+        var blocks = (edges.Count + EdgeBlock - 1) / EdgeBlock;
+        var shownIn = new List<Seg2>[blocks];
+        var behindIn = new List<Seg2>[blocks];
+        Parallel.For(0, blocks, k =>
+        {
+            List<Seg2> l = [], h = [];
+            var covered = new List<(double, double)>();
+            var seen = new HashSet<Occluder>();
+            for (var i = k * EdgeBlock; i < Math.Min(edges.Count, (k + 1) * EdgeBlock); i++) One(i, l, h, covered, seen);
+            shownIn[k] = l; behindIn[k] = h;
+        });
+        foreach (var l in shownIn) lines.AddRange(l);
+        foreach (var h in behindIn) behind.AddRange(h);
         return (lines, cuts, behind);
     }
 
     static Vec3 Lerp(Vec3 a, Vec3 b, double t) => a + (b - a) * t;
+
+    /// <summary>From this many edges a drawing's edges are worked out on every core, in blocks of <see cref="EdgeBlock"/>.</summary>
+    const int ParallelEdges = 4096;
+    const int EdgeBlock = 1024;
+
+    /// <summary>What a solid's edges are, as its faces make them (<see cref="Analysed"/>): the same for every body built of those faces.</summary>
+    sealed class Analysis(Topology topo, Solid? whole, int[]? map, Topology wtopo, HashSet<(int, int)> seams)
+    {
+        /// <summary>For <paramref name="s"/>: the welded body's faces are the analysed one's (their normals and corners are <paramref name="s"/>'s own).</summary>
+        public (Topology Topo, Solid Whole, int[]? Map, Topology? WTopo, HashSet<(int, int)>? Seams) Of(Solid s) => (topo, whole ?? s, map, wtopo, seams);
+    }
+
+    /// <summary>The analysis of each set of faces in use, held as long as the faces are (by every body moved from the first).</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Face[], Analysis> Analysed = new();
+
+    static Analysis Analyse(Solid s, double creaseCos)
+    {
+        var topo = Topology.Build(s);
+        var (whole, map) = Welded(s);
+        var wtopo = map == null ? topo : Topology.Build(whole);
+        return new Analysis(topo, map == null ? null : whole, map, wtopo, ChordSeams(whole, wtopo, creaseCos));
+    }
 
     /// <summary>Narrows [t0, t1] on a segment to where its value (va → vb) is at least <paramref name="min"/>; false when nothing is left.</summary>
     static bool ClipInterval(double va, double vb, double min, ref double t0, ref double t1)
@@ -503,7 +553,6 @@ public static class HiddenLines
         readonly List<Occluder>[,] _cells;
         readonly double _x0, _y0, _size;
         readonly int _nx, _ny;
-        readonly HashSet<Occluder> _seen = [];
 
         public Grid(List<Occluder> all)
         {
@@ -523,14 +572,15 @@ public static class HiddenLines
         int Cx(double x) => Math.Clamp((int)((x - _x0) / _size), 0, _nx - 1);
         int Cy(double y) => Math.Clamp((int)((y - _y0) / _size), 0, _ny - 1);
 
-        public IEnumerable<Occluder> Near(Vec2 a, Vec2 b)
+        /// <summary>The occluders whose box meets a→b's, each once (<paramref name="seen"/>: the caller's own, so several cores may ask at once).</summary>
+        public IEnumerable<Occluder> Near(Vec2 a, Vec2 b, HashSet<Occluder> seen)
         {
-            _seen.Clear();
+            seen.Clear();
             double minX = Math.Min(a.X, b.X), maxX = Math.Max(a.X, b.X), minY = Math.Min(a.Y, b.Y), maxY = Math.Max(a.Y, b.Y);
             for (var i = Cx(minX); i <= Cx(maxX); i++)
                 for (var j = Cy(minY); j <= Cy(maxY); j++)
                     foreach (var o in _cells[i, j])
-                        if (o.MaxX >= minX && o.MinX <= maxX && o.MaxY >= minY && o.MinY <= maxY && _seen.Add(o)) yield return o;
+                        if (o.MaxX >= minX && o.MinX <= maxX && o.MaxY >= minY && o.MinY <= maxY && seen.Add(o)) yield return o;
         }
     }
 }
