@@ -535,7 +535,7 @@ public static class RebarSets
             new("diameter", "Diameter", "length", Min: 0.004, Max: 0.05), new("mode", "Laid by", "choice", Choices: Modes),
             new("step", "Spacing", "length", Min: 0.03), new("count", "Bars", "number", Min: 1), new("cover", "Cover", "length", Min: 0),
             new("legs", "Legs", "length", Min: 0), new("splice", "Lapped at the stock length", "bool"), new("lap", "Lap", "length", Min: 0),
-            new("lapDiameters", "Lap (diameters)", "number", Min: 10, Max: 200), new("stagger", "Staggered splices", "bool"), new("show", "Shown", "choice", Choices: Rebars.Shows),
+            new("lapDiameters", "Lap (diameters)", "number", Min: 10, Max: 200), new("stagger", "Staggered splices", "bool"),
             new("mark", "Mark", "number", Min: 1), new(RebarMarks.PrefixKey, "Mark prefix", "text"), new("steel", "Steel", "choice", Choices: RebarShapes.Steels),
             new("excludeSchedule", "Not in the schedule", "bool"), new(Rebars.PartitionKey, "Partition", "text"),
         ], "#0e7490", Kind: "annotation"));

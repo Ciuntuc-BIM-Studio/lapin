@@ -10,6 +10,7 @@ import { useUi } from '../../app/store';
 import { LengthField, NumberField } from '../../shell/cells';
 import { lengthText } from '../../engine/unitsStore';
 import { LabelStyleFields, useRebarSettings, type LabelStylePatch } from './LabelStyleFields';
+import { ShownBlock } from './ShownFields';
 import { lapFromTo, overStock, splitRefusal, stockLap } from './split';
 import { diameterChoices, useRebarRules } from './rebarRules';
 import { useShapeLibrary } from './barShapes';
@@ -104,7 +105,7 @@ export function MarkPrefixField({ node, command }: { node: NodeDto; command: str
 }
 
 /** A bar's or a distribution's own label style, over the project's for its kind; its place (the balloon, the elbow, the string) is dragged by its grips. */
-export function LabelBlock({ node, kind, command }: { node: NodeDto; kind: 'bars' | 'runs' | 'sets'; command: string }) {
+export function LabelBlock({ node, kind, command }: { node: NodeDto; kind: 'bars' | 'runs' | 'sets' | 'freeSets'; command: string }) {
   const settings = useRebarSettings();
   const label = node.props.label as { at?: number[]; elbow?: number[]; offset?: number; style?: LabelStylePatch } | undefined;
   const placed = !!(label?.at || label?.elbow || label?.offset != null);
@@ -112,7 +113,7 @@ export function LabelBlock({ node, kind, command }: { node: NodeDto; kind: 'bars
     <>
       <p className="eyebrow">Label</p>
       <LabelStyleFields style={label?.style} base={settings?.labels[kind]} onChange={(style) => void execute(command, { id: node.id, label: { style } })}
-        onReset={() => void execute(command, { id: node.id, label: { style: null } })} testId="rebar-label" withLine={kind === 'runs' || kind === 'sets'} />
+        onReset={() => void execute(command, { id: node.id, label: { style: null } })} testId="rebar-label" withLine={kind === 'runs' || kind === 'sets' || kind === 'freeSets'} />
       {placed && <button type="button" className="link small" onClick={() => void execute(command, { id: node.id, label: { at: null, elbow: null, offset: null } })}>Put the label back</button>}
     </>
   );
@@ -337,6 +338,7 @@ export function RebarRunSection({ node }: { node: NodeDto }) {
           <dt>Mass</dt><dd><span className="num">{d.mass.toFixed(2)}</span> <span className="muted">kg</span></dd>
         </dl>
       )}
+      <ShownBlock node={node} kind="runs" />
       <LabelBlock node={node} kind="runs" command="rebar.updateRun" />
     </div>
   );

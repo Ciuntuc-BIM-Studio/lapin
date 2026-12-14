@@ -413,7 +413,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         ], "#0f766e", Kind: "annotation"));
         r.Class(new(Rebars.RunClass, "Bar distribution", [
             new("mark", "Mark", "number", Min: 1), new("count", "Bars at each position", "number", Min: 1), new("diameter", "Diameter", "length", Min: 0.004, Max: 0.05),
-            new("step", "Step", "length", Min: 0.01), new("size", "Drawn length", "length", Min: 0.01), new("show", "Shown", "choice", Choices: Rebars.Shows),
+            new("step", "Step", "length", Min: 0.01), new("size", "Drawn length", "length", Min: 0.01),
             new("steel", "Steel", "choice", Choices: RebarShapes.Steels), new("excludeSchedule", "Not in the schedule", "bool"), new(Rebars.PartitionKey, "Partition", "text"),
         ], "#1d4ed8", Kind: "annotation"));
 
