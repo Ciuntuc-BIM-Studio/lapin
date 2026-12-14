@@ -24,10 +24,18 @@ The reinforcement, every bar with the project's rules (steel and diameters from 
 mandrel, 135-degree hooks on the stirrups, links and U bars with the rules' tails):
 
 * deck: bottom and top transverse bars (the bottom ones U bars turning up into the edge beams), bottom and top longitudinal
-  bars in three lapped lengths (the laps staggered), closed shear links around each pair of longitudinal bars;
+  bars in three lapped lengths (the laps staggered; the bottom bars of the end lengths turn down into the abutment wall as L bars,
+  ``ANCHOR`` = 40 diameters deep), closed shear links around each pair of longitudinal bars;
 * edge beams: four longitudinal bars and closed stirrups; pier cap: top and bottom bars Ø32, side bars, double stirrups;
-* pier columns: 16 bars Ø32 with hoops and inner ties; pad footings: U-bar mats below, straight bars above;
-* abutments: vertical and horizontal bars on both faces, ties through the wall, footings with U bars below and bars above.
+* pier columns: 16 bars Ø32 that stand on the footing's bottom mat with a 90-degree hook (an L bar) and go up into the pier cap,
+  ending in a 135-degree hook turned inward, with hoops and inner ties; pad footings: U-bar mats below, straight bars above;
+* abutments: vertical bars on both faces that stand on the footing's mat as L bars and are anchored at the top (a 90-degree hook
+  turned into the wall), horizontal bars on both faces, ties through the wall, footings with U bars below and bars above.
+
+A bar that continues into the neighbouring member (the column's bars into the footing and the cap, the wall's bars into its footing,
+the deck's L bars into the wall) is hosted by the member it belongs to with ``followHost: False``: the cover check measures a bar
+against its one host, and a bar whose end lies in another member would be flagged as outside it; such a bar does not follow its host
+when that is moved. The bars that lie inside their host (the cap's, the footings', the deck's other bars) follow it as before.
 
 Bars of a layer come as sets of three (``count`` 3 at the layer's spacing, the benchmark's), so the bridge is about 4,700
 ``rebar.addBar`` entities and about 14,000 bars once the sets' copies are counted. Bars of one shape share one body. They go in
@@ -36,6 +44,9 @@ that many bars). The engine sends a set's copies to the windows as one render an
 (decisions 3472-3473), so the whole bridge (about 30 MB) opens in a window, and its plan draws in seconds (decision 3463). The
 script prints the time of each stage and a summary from the bending schedule (one row a mark: bars, developed length, mass) and
 checks one set of every family (cover and bend issues).
+
+``--group 40`` makes a set of up to 40 copies (a whole layer of a footing's mat, a column's hoops) instead of sets of three: about 430 sets
+for the same bars, and a plan or a section can show a set by a few of its bars (decision 3480, ``rebar.display``).
 
 ``--density`` thins the bars (1: all; 0.05: about 1,200 bars) for a lighter model.
 
@@ -51,6 +62,7 @@ from collections import Counter
 
 import lapinbim as lapin
 
+ANCHOR = 40                    # anchorage and lap length of the bars that continue into a neighbouring member, in diameters
 GROUP = 3                      # copies in one set (one rebar.addBar entity): the benchmark's "sets of three"
 CONCRETE = {"name": "Concrete C35/45", "color": "#b9b7b0", "category": "Structure", "drawsAs": "reinforcedConcrete"}
 ASPHALT = {"name": "Asphalt wearing course", "color": "#3b3b3d", "category": "Finish", "drawsAs": "asphalt"}
@@ -65,6 +77,10 @@ COLUMN_Y = (1.5, 5.0, 8.5)                  # the three columns' axes; each is 1
 COLUMN = 1.2
 PAD = 3.0
 FOOT_T = 1.2                                # every footing is 1.2 m thick, its top at z = 0
+ON_MAT = -FOOT_T + 0.075 + 0.025 + 0.0125 + 0.016          # a vertical bar of a footing stands on the top of its bottom mat (Ø25) here
+COLUMN_TOP = 4.85                           # the column bars end in the pier cap (z = 4 to 5), under its top bars
+WALL_TOP_BAR = 4.90                         # the abutment wall's vertical bars end under its top (z = 5)
+LEG_X = 0.5                                 # the deck's L bars turn down into the abutment wall at this distance from the deck's end
 
 # The reinforcement's pitches (m): what sets how many bars there are.
 DECK_T_PITCH = 0.15                         # transverse bars of the deck
@@ -85,6 +101,17 @@ def set_density(density: float) -> None:
     for name in ("DECK_T_PITCH", "DECK_L_PITCH", "DECK_LINK_PITCH", "EDGE_STIRRUP_PITCH", "CAP_STIRRUP_PITCH", "COLUMN_HOOP_PITCH", "PAD_PITCH",
                  "ABUT_PITCH", "ABUT_TIE"):
         globals()[name] = BASE[name] / density
+
+
+def anchorage_notes() -> dict[str, str]:
+    """What each stage's bars are anchored by, in the script's own numbers (printed by the run)."""
+    return {
+        "deck": f"Deck bottom bars: L bars {ANCHOR}Ø deep, {ANCHOR * 25} mm down into each abutment wall (Ø25).",
+        "pier": f"Pier column bars Ø32: {round((0 - ON_MAT) * 1000)} mm into the footing, ending in an L bar on its mat, "
+                f"{round((COLUMN_TOP - CAP[4]) * 1000)} mm into the cap, ending in a 135-degree hook.",
+        "abutments": f"Abutment wall bars Ø25: L bars standing on the footing's mat, {round((0 - ON_MAT) * 1000)} mm into it, "
+                     f"and a 90-degree hook turned into the wall at the top.",
+    }
 
 
 # --------------------------------------------------------------------------------------------------------- geometry
@@ -124,7 +151,7 @@ class Bars:
         self.family_first: dict[str, int] = {}
 
     def add(self, family: str, host: str, cover: float, d: float, points: list, *, n: int = 1, pitch: float = 0.0,
-            axis: tuple = (0.0, 0.0, 1.0), hooks: dict | None = None) -> None:
+            axis: tuple = (0.0, 0.0, 1.0), hooks: dict | None = None, follows: bool = True) -> None:
         """A bar (``n`` = 1) or ``n`` copies of it ``pitch`` apart along ``axis``, made as sets of ``GROUP`` copies."""
         assert round(d * 1000) in self.diameters, f"Ø{d * 1000:g} is not one of the rules' diameters"
         k0 = 0
@@ -137,6 +164,8 @@ class Bars:
                 a.update(count=k, spacing=pitch, direction=list(axis))
             if hooks:
                 a["hooks"] = hooks
+            if not follows:
+                a["followHost"] = False
             self.family_first.setdefault(family, len(self.steps))
             self.steps.append({"command": "rebar.addBar", "args": a})
             self.entities[family] += 1
@@ -215,8 +244,17 @@ def deck_bars(b: Bars, deck: str) -> None:
     for layer, z, d, name in ((5.0725, 5.0725, 0.025, "bottom Ø25"), (5.836, 5.836, 0.016, "top Ø16")):
         for variant, (y0, cuts) in enumerate(((0.15, [9.4, 18.6]), (0.30, [10.7, 19.9]))):
             lines = count(WIDTH, y0, 0.30) if variant == 0 else count(WIDTH, y0 + 0.12, 0.30)
-            for k, (xa, xb) in enumerate(lapped(0.12, LENGTH - 0.12, cuts, 40 * d)):
-                b.add(f"Deck {name} longitudinal {'AB'[variant]}{k + 1}", deck, c, d, [[xa, y0, z], [xb, y0, z]], n=lines, pitch=0.30, axis=Y)
+            segments = lapped(0.12, LENGTH - 0.12, cuts, 40 * d)
+            for k, (xa, xb) in enumerate(segments):
+                pts = [[xa, y0, z], [xb, y0, z]]
+                leg = ANCHOR * d
+                # The bottom bars of the end lengths turn down into the abutment wall: an L bar ANCHOR diameters deep.
+                if name.startswith("bottom") and k == 0:
+                    pts = [[LEG_X, y0, z - leg], [LEG_X, y0, z], [xb, y0, z]]
+                elif name.startswith("bottom") and k == len(segments) - 1:
+                    pts = [[xa, y0, z], [LENGTH - LEG_X, y0, z], [LENGTH - LEG_X, y0, z - leg]]
+                b.add(f"Deck {name} longitudinal {'AB'[variant]}{k + 1}", deck, c, d, pts, n=lines, pitch=0.30, axis=Y,
+                      follows=len(pts) == 2)
     # Shear links Ø12: closed rectangles in the y-z plane around a pair of longitudinal bars.
     w = 0.30
     n_y = count(WIDTH, 0.10, w) - 1
@@ -254,10 +292,16 @@ def pier_bars(b: Bars, cap: str, columns: list[str], pads: list[str]) -> None:
         cx0, cy0 = PIER_X - COLUMN / 2, y - COLUMN / 2
         inset = c + 0.016 + 0.016
         step = (COLUMN - 2 * inset) / 4
-        for v, name in ((inset, "south"), (COLUMN - inset, "north")):
-            b.add(f"Pier column bars Ø32 {name} face", col, c, 0.032, [[cx0 + inset, cy0 + v, 0.08], [cx0 + inset, cy0 + v, 3.92]], n=5, pitch=step, axis=X)
-        for u, name in ((inset, "west"), (COLUMN - inset, "east")):
-            b.add(f"Pier column bars Ø32 {name} face", col, c, 0.032, [[cx0 + u, cy0 + inset + step, 0.08], [cx0 + u, cy0 + inset + step, 3.92]], n=3, pitch=step, axis=Y)
+        # They stand on the footing's mat (an L bar, the toe turned in) and end in the cap in a 135-degree hook turned in: they belong
+        # to the column but lie in the footing and the cap as well, so they do not follow the column (followHost False).
+        def column_hooks(toward: tuple) -> dict:
+            return {"start": {"angle": 90, "toward": list(toward)}, "end": {"angle": 135, "toward": list(toward)}}
+        for v, name, toward in ((inset, "south", Y), (COLUMN - inset, "north", (0.0, -1.0, 0.0))):
+            b.add(f"Pier column bars Ø32 {name} face", col, c, 0.032, [[cx0 + inset, cy0 + v, ON_MAT], [cx0 + inset, cy0 + v, COLUMN_TOP]], n=5, pitch=step, axis=X,
+                  hooks=column_hooks(toward), follows=False)
+        for u, name, toward in ((inset, "west", X), (COLUMN - inset, "east", (-1.0, 0.0, 0.0))):
+            b.add(f"Pier column bars Ø32 {name} face", col, c, 0.032, [[cx0 + u, cy0 + inset + step, ON_MAT], [cx0 + u, cy0 + inset + step, COLUMN_TOP]], n=3, pitch=step, axis=Y,
+                  hooks=column_hooks(toward), follows=False)
         for name, d, u0, u1 in (("hoop Ø16", 0.016, c + 0.008, COLUMN - c - 0.008), ("tie Ø12", 0.012, inset + step, COLUMN - inset - step)):
             pts, hk = stirrup((cx0, cy0, 0.1), X, Y, u0, u1, u0, u1)
             b.add(f"Pier column {name}", col, c, d, pts, n=count(4.0, 0.1, COLUMN_HOOP_PITCH), pitch=COLUMN_HOOP_PITCH, axis=Z, hooks=hk)
@@ -287,8 +331,10 @@ def abutment_bars(b: Bars, name: str, wall: str, footing: str, wx0: float, wx1: 
     t = wx1 - wx0
     n_y = count(WIDTH, 0.10, ABUT_PITCH)
     n_z = count(5.0, 0.15, ABUT_PITCH)
-    for face, x in (("outer", wx0 + c + 0.012 + 0.0125), ("inner", wx1 - c - 0.012 - 0.0125)):
-        b.add(f"{name} wall vertical Ø25 {face}", wall, c, 0.025, [[x, 0.10, 0.10], [x, 0.10, 4.90]], n=n_y, pitch=ABUT_PITCH, axis=Y)
+    for face, x, out in (("outer", wx0 + c + 0.012 + 0.0125, -1.0), ("inner", wx1 - c - 0.012 - 0.0125, 1.0)):
+        # L bars: they stand on the footing's mat, the toe turned outwards, and end under the wall's top in a 90-degree hook turned in.
+        b.add(f"{name} wall vertical Ø25 {face}", wall, c, 0.025, [[x, 0.10, ON_MAT], [x, 0.10, WALL_TOP_BAR]], n=n_y, pitch=ABUT_PITCH, axis=Y,
+              hooks={"start": {"angle": 90, "toward": [out, 0.0, 0.0]}, "end": {"angle": 90, "toward": [-out, 0.0, 0.0]}}, follows=False)
     for face, x in (("outer", wx0 + c + 0.012 + 0.025 + 0.008), ("inner", wx1 - c - 0.012 - 0.025 - 0.008)):
         b.add(f"{name} wall horizontal Ø16 {face}", wall, c, 0.016, [[x, 0.10, 0.15], [x, WIDTH - 0.10, 0.15]], n=n_z, pitch=ABUT_PITCH, axis=Z)
     # Ties Ø12 through the wall, 135-degree hooks at both ends.
@@ -339,8 +385,10 @@ def main() -> None:
     p.add_argument("--density", type=float, default=1.0, help="the bars' pitches divided by this: 1 is about 4,800 sets, 0.5 about a third of them")
     p.add_argument("--max-batch", type=int, default=100000, help="most bars (with the sets' copies) in one batch; more go in several")
     p.add_argument("--no-bars", action="store_true", help="the concrete alone")
+    p.add_argument("--group", type=int, default=GROUP, help="copies in one set: 3 (the benchmark's sets of three), or more for whole layers as one set (40: a footing's mat is one set)")
     a = p.parse_args()
     set_density(a.density)
+    globals()["GROUP"] = max(1, a.group)
 
     if a.dry_run:
         steel, diameters = "B500C", {6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32}
@@ -384,6 +432,7 @@ def main() -> None:
         total_time += seconds
         made.append((b, results))
         print(f"{label}: {entities} entities, {copies} bars in {seconds:.1f} s")
+        print("  " + anchorage_notes()[("deck", "pier", "abutments")[len(made) - 1]])
     if a.dry_run:
         fam: Counter[str] = Counter()
         for b in all_bars:
