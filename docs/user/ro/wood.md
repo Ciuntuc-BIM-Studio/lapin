@@ -64,6 +64,8 @@ Grinzișoarele înlocuiesc miezul planșeului; straturile de deasupra și de ded
 
 **Wood → Timber schedule** face lista de debitare a întregului lemn din proiect, piesele pereților, ale șarpantelor și ale fermelor de lemn desenate ca linii ([Ferme și cadre din linii](structure.md#ferme-și-cadre-din-linii), și **Lemn → Fermă din linii**): piesa, secțiunea, clasa, lungimea, bucățile, lungimea totală și volumul, cu totalurile pe secțiune. În IFC fiecare piesă e un IfcMember (STUD, PLATE, buiandrugul și pervazul cu numele lor) sub peretele ei, iar izolația un IfcCovering INSULATION.
 
+Lungimile sunt scrise la 10 mm, iar lungimea totală adună lungimile exacte. În antemăsurătoarea pe materiale (**Execuție → Antemăsurătoare**), straturile cu plăci ale unui perete pe structură de lemn se numără la materialul lor, ca la un perete fără structură, iar izolația la materialul miezului, fără piese și fără golurile brute; piesele se numără doar aici, în lista de lemn.
+
 ## Șarpanta
 
 **Lemn → Șarpanta acoperișului** deschide configuratorul de acoperiș pe fila lui **Șarpantă** pentru acoperișul selectat (sau pentru singurul din proiect): structura, secțiunile căpriorilor, panelor, grinzii de coamă, cosoroabelor și cleștilor, capetele și așezarea. **Lemn → Lemnăria acoperișului** face lista de debitare a acoperișurilor ca extras, găsit în browserul proiectului la **Extrase**. Vezi *Șarpanta din lemn* în pagina Plăci și acoperișuri.

@@ -60,33 +60,33 @@ public sealed class TimberSchedule : IScheduleSource
         foreach (var wall in q.Model.OfClass(IfcClass.Wall).OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ThenBy(w => w.Id))
         {
             if (WoodModule.Of(q.Model, wall, q.Geometry(wall.Id), q.Services) is not { } f) continue;
-            o.AddRange(f.Result.Members.GroupBy(m => (m.Role, Section: WoodModule.Section(m.Section), Length: Math.Round(m.Length, 2)))
+            o.AddRange(f.Result.Members.GroupBy(m => (m.Role, Section: WoodModule.Section(m.Section), Length: RoofTimberSchedule.To10mm(m.Length)))
                 .OrderBy(g => Array.IndexOf(Framing.Roles, g.Key.Role)).ThenBy(g => g.Key.Section, NaturalOrder.IgnoreCase).ThenByDescending(g => g.Key.Length)
-                .Select(g => new RoofTimberSchedule.Row(wall.Name, WoodModule.Label(g.Key.Role), g.Key.Section, f.Spec.Grade, g.Key.Length, g.Count(), g.Sum(m => m.Volume))));
+                .Select(g => new RoofTimberSchedule.Row(wall.Name, WoodModule.Label(g.Key.Role), g.Key.Section, f.Spec.Grade, g.Key.Length, g.Count(), g.Sum(m => m.Volume), g.Sum(m => m.Length))));
         }
         // The joisted floors' members (decision 244).
         foreach (var slab in q.Model.OfClass(IfcClass.Slab).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Id))
         {
             if (Joists.Of(q.Model, slab) is not { } f) continue;
-            o.AddRange(f.Result.Members.GroupBy(m => (m.Role, Section: WoodModule.Section(m.Section), Length: Math.Round(m.Length, 2)))
+            o.AddRange(f.Result.Members.GroupBy(m => (m.Role, Section: WoodModule.Section(m.Section), Length: RoofTimberSchedule.To10mm(m.Length)))
                 .OrderBy(g => g.Key.Role).ThenByDescending(g => g.Key.Length)
-                .Select(g => new RoofTimberSchedule.Row(slab.Name, Joists.Label(g.Key.Role), g.Key.Section, f.Spec.Grade, g.Key.Length, g.Count(), g.Sum(m => m.Volume))));
+                .Select(g => new RoofTimberSchedule.Row(slab.Name, Joists.Label(g.Key.Role), g.Key.Section, f.Spec.Grade, g.Key.Length, g.Count(), g.Sum(m => m.Volume), g.Sum(m => m.Length))));
         }
         // A CLT roof's rafters and trusses are its panels now (decision 246): only its wall plates stay timber.
         var clt = q.Model.OfClass(IfcClass.Roof).Where(r => CltSpec.OfRoof(r) != null).Select(r => r.Name).ToHashSet();
         o.AddRange(RoofTimberSchedule.Rows(q.Model).Where(r => !clt.Contains(r.Roof) || r.Role == "Wall plate"));
         // The timber member frames (decision 3264): by frame name, so a truss repeated along a building adds its pieces.
-        var frames = new List<(string Frame, string Role, int Order, string Section, string Grade, double Length, double Volume)>();
+        var frames = new List<(string Frame, string Role, int Order, string Section, string Grade, double Length, double Volume, double Exact)>();
         foreach (var e in q.Model.OfClass(MemberFrames.Class))
         {
             if (MemberFrameCommands.TypeOf(q.Model, e) is not { } type || type.Str("kind") != "timber") continue;
             foreach (var b in MemberFrames.BuildOf(type).Where(b => b.Body != null))
                 frames.Add((e.Name, MemberFrames.RoleLabel(b.Member.Role), Array.IndexOf(MemberFrames.Roles, b.Member.Role), MemberFrames.Label(b.Member.Section),
-                    b.Member.Grade ?? type.Str("grade") ?? "", Math.Round(b.Length, 2), b.Volume));
+                    b.Member.Grade ?? type.Str("grade") ?? "", RoofTimberSchedule.To10mm(b.Length), b.Volume, b.Length));
         }
         o.AddRange(frames.GroupBy(x => (x.Frame, x.Role, x.Order, x.Section, x.Grade, x.Length))
             .OrderBy(g => g.Key.Frame, NaturalOrder.IgnoreCase).ThenBy(g => g.Key.Order).ThenBy(g => g.Key.Section, NaturalOrder.IgnoreCase).ThenByDescending(g => g.Key.Length)
-            .Select(g => new RoofTimberSchedule.Row(g.Key.Frame, g.Key.Role, g.Key.Section, g.Key.Grade, g.Key.Length, g.Count(), g.Sum(x => x.Volume))));
+            .Select(g => new RoofTimberSchedule.Row(g.Key.Frame, g.Key.Role, g.Key.Section, g.Key.Grade, g.Key.Length, g.Count(), g.Sum(x => x.Volume), g.Sum(x => x.Exact))));
         return o;
     }
 
@@ -94,9 +94,9 @@ public sealed class TimberSchedule : IScheduleSource
     {
         string N(double v, string f = "0.00") => v.ToString(f, CultureInfo.InvariantCulture);
         var rows = Rows(q);
-        var grid = rows.Select(x => (IReadOnlyList<string>)[x.Roof, x.Role, x.Section, x.Grade, N(x.Length), x.Count.ToString(CultureInfo.InvariantCulture), N(x.Length * x.Count), N(x.Volume, "0.000")]).ToList();
+        var grid = rows.Select(x => (IReadOnlyList<string>)[x.Roof, x.Role, x.Section, x.Grade, N(x.Length), x.Count.ToString(CultureInfo.InvariantCulture), N(x.Total), N(x.Volume, "0.000")]).ToList();
         foreach (var t in rows.GroupBy(x => (x.Section, x.Grade)).OrderBy(g => g.Key.Section, NaturalOrder.IgnoreCase))
-            grid.Add(["Total", "", t.Key.Section, t.Key.Grade, "", t.Sum(x => x.Count).ToString(CultureInfo.InvariantCulture), N(t.Sum(x => x.Length * x.Count)), N(t.Sum(x => x.Volume), "0.000")]);
+            grid.Add(["Total", "", t.Key.Section, t.Key.Grade, "", t.Sum(x => x.Count).ToString(CultureInfo.InvariantCulture), N(t.Sum(x => x.Total)), N(t.Sum(x => x.Volume), "0.000")]);
         return new ScheduleGrid(Label, ["Element", "Member", "Section", "Grade", "Length (m)", "Pieces", "Total length (m)", "Volume (m³)"], grid);
     }
 }

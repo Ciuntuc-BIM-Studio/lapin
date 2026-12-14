@@ -64,6 +64,8 @@ The joists replace the floor's core; the layers above and below stay. Their memb
 
 **Wood → Timber schedule** makes a cutting list of every piece of timber in the project, the walls' members, the roofs' framing and the timber trusses drawn as lines ([Trusses and frames from lines](structure.md#trusses-and-frames-from-lines), also **Wood → Truss from lines**): member, section, grade, length, pieces, total length and volume, with the totals by section. In IFC each member is an IfcMember (STUD, PLATE, a header or sill by name) under its wall, and the insulation an IfcCovering INSULATION.
 
+The lengths are written to 10 mm, and the total length adds up the exact lengths. In the quantity takeoff by material (**Construction → Quantity takeoff**), a timber-frame wall's boarded layers count under their own material, as on a wall without a frame, and the insulation under the core's material, less the members and the rough openings; the members themselves are counted only here, in the Timber schedule.
+
 ## Roof framing
 
 **Wood → Roof framing** opens the roof configurator on its **Framing** tab for the selected roof (or the project's only roof): the structure, the sections of rafters, purlins, ridge beam, wall plates and collar ties, the tails and the seat. **Wood → Roof timber** makes the roofs' cutting list as a schedule, found in the project browser under **Schedules**. See *Timber framing* in the Floors and roofs page.

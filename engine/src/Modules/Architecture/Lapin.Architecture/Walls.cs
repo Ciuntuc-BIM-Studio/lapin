@@ -1873,6 +1873,16 @@ public static partial class Walls
         return first.Count < 3 ? [] : Polygon2.ClipHalf(first, p => to - Vec2.Dot(p - origin, dir));
     }
 
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Func<GeometryPart, IReadOnlyList<Band>, int?>> LayerPieceRules = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// A module's parts that stand in place of a wall's layer (forum topic 512, decision 3460: a timber frame's boards laid on a
+    /// layer, the insulation between its studs in the core): given a part and the wall's layers, the index of the layer it is a
+    /// piece of, or null. The wall's quantities measure such pieces as their layer (<c>Lapin_WallLayerQuantities</c>), so a takeoff
+    /// by material counts them under the layer's material. Registered once per key.
+    /// </summary>
+    public static void AddLayerPieces(string key, Func<GeometryPart, IReadOnlyList<Band>, int?> rule) => LayerPieceRules[key] = rule;
+
     /// <summary>
     /// What a wall measures: Qto_WallBaseQuantities for the wall; for each
     /// part, its zone's set (blocks, mortar, concrete, steel) or its layer's
@@ -1885,6 +1895,10 @@ public static partial class Walls
         var height = HeightOf(m, wall);
         var bands = Section(m, wall);
         var width = bands.Max(b => b.To) - bands.Min(b => b.From);
+        // The parts a module builds in place of a layer (a timber frame's boards, the insulation between its studs; forum topic
+        // 512) measured as that layer: their key read as the layer's.
+        string? Piece(GeometryPart p) => LayerPieceRules.IsEmpty || p.Key == null ? null : LayerPieceRules.Values.Select(r => r(p, bands)).FirstOrDefault(i => i != null) is { } li ? $"layer:{li}" : null;
+        string KeyOf(GeometryPart p) => Piece(p) ?? p.Key ?? p.Name;
         // A tapered wall's width is its mean thickness (IFC's "nominal or average"), each layer's its normal one, the tapering layer's its mean.
         var taper = WallTaper.Of(m, wall);
         if (taper != null) width = taper.MeanThickness;
@@ -1892,7 +1906,7 @@ public static partial class Walls
         var wedge = taper == null ? WallWedge.Of(m, wall) : null;
         if (wedge != null) width = wedge.MeanThickness;
         // A layer interrupted by a wall crossing it is several parts of one key: measured together.
-        var volumes = geometry.Parts.GroupBy(p => p.Key ?? p.Name).ToDictionary(g => g.Key, g => g.Sum(p => Measure.Volume(p.Solid)));
+        var volumes = geometry.Parts.GroupBy(KeyOf).ToDictionary(g => g.Key, g => g.Sum(p => Measure.Volume(p.Solid)));
         var net = volumes.Values.Sum();
         // Gross as built (audit 22.11.2026): up to the top the roofs give it (a gable included), not the eave height alone.
         var grossSide = length * MeanTop(m, wall, height, width);
@@ -1942,7 +1956,7 @@ public static partial class Walls
             var t = taper != null && bands.ToList().IndexOf(band) is var bi and >= 0 ? taper.Width(bi)
                 : wedge != null && bands.ToList().IndexOf(band) is var wi and >= 0 ? wedge.Width(wi) : band.To - band.From;
             // A layer of several materials in its height (decision 264): a set per material, its own pieces measured.
-            var byMaterial = geometry.Parts.Where(p => p.Key == $"layer:{band.Index}").GroupBy(p => p.Material).ToList();
+            var byMaterial = geometry.Parts.Where(p => KeyOf(p) == $"layer:{band.Index}").GroupBy(p => p.Material).ToList();
             foreach (var g in byMaterial)
             {
                 var gv = byMaterial.Count == 1 ? v : g.Sum(p => Measure.Volume(p.Solid));
