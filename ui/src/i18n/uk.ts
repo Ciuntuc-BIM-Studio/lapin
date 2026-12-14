@@ -467,6 +467,8 @@ export const UK: Record<string, string> = {
   "Clear the marquee (the selection stays)": "Прибрати рамку виділення (виділення залишається)",
   "Nothing in the marquee.": "У рамці виділення нічого немає.",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "У цьому стилі миші Shift прибирає елементи з виділення, а Ctrl додає їх (Файл → Налаштування або стиль миші в рядку стану).",
+  "Click adds to the selection": "Клацання додає до вибору",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "Лише в стилі, схожому на AutoCAD, як PICKADD в AutoCAD: клацання по елементу додає його до вибору, Shift + клацання прибирає його, клацання по порожньому місцю знімає вибір. За замовчуванням вимкнено: клацання замінює вибір.",
   "Marquee": "Рамка виділення",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Накреслити прямокутник або багатокутник, що лишається на плані й виділяє те, що всередині",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Рамка виділення: перший кут [Polygon/Crossing/Clear]",

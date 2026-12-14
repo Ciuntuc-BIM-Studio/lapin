@@ -467,6 +467,8 @@ export const IT: Record<string, string> = {
   "Clear the marquee (the selection stays)": "Togli il rettangolo di selezione (la selezione resta)",
   "Nothing in the marquee.": "Niente nel rettangolo di selezione.",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "In questo stile del mouse Maiusc toglie elementi dalla selezione; Ctrl li aggiunge (File → Preferenze, o lo stile del mouse nella barra di stato).",
+  "Click adds to the selection": "Il clic aggiunge alla selezione",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "Solo nello stile tipo AutoCAD, come il PICKADD di AutoCAD: un clic su un elemento lo aggiunge alla selezione, Maiusc + clic lo toglie, un clic nello spazio vuoto cancella la selezione. Disattivato per impostazione predefinita: un clic sostituisce la selezione.",
   "Marquee": "Rettangolo di selezione",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Disegna un rettangolo o un poligono che resta sulla pianta e seleziona ciò che contiene",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Rettangolo di selezione: primo angolo [Polygon/Crossing/Clear]",

@@ -465,6 +465,8 @@ export const TH: Record<string, string> = {
   "Clear the marquee (the selection stays)": "ล้างกรอบเลือก (การเลือกยังอยู่)",
   "Nothing in the marquee.": "ไม่มีอะไรในกรอบเลือก.",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "ในรูปแบบเมาส์นี้ Shift จะเอาองค์ประกอบออกจากการเลือก ส่วน Ctrl จะเพิ่มเข้าไป (ไฟล์ → การตั้งค่า หรือรูปแบบเมาส์ในแถบสถานะ).",
+  "Click adds to the selection": "คลิกเพื่อเพิ่มในรายการที่เลือก",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "เฉพาะรูปแบบคล้าย AutoCAD เหมือน PICKADD ของ AutoCAD: คลิกที่องค์ประกอบเพื่อเพิ่มในรายการที่เลือก, Shift + คลิกเพื่อเอาออก, คลิกที่ว่างเพื่อล้างรายการที่เลือก ปิดไว้เป็นค่าเริ่มต้น: การคลิกจะแทนที่รายการที่เลือก.",
   "Marquee": "กรอบเลือก",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "วาดสี่เหลี่ยมหรือรูปหลายเหลี่ยมที่คงอยู่บนแปลนและเลือกสิ่งที่อยู่ภายใน",
   "Marquee: first corner [Polygon/Crossing/Clear]": "กรอบเลือก: มุมแรก [Polygon/Crossing/Clear]",

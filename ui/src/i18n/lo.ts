@@ -467,6 +467,8 @@ export const LO: Record<string, string> = {
   "Clear the marquee (the selection stays)": "ລຶບກອບເລືອກ (ການເລືອກຍັງຄົງຢູ່)",
   "Nothing in the marquee.": "ບໍ່ມີຫຍັງໃນກອບເລືອກ.",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "ໃນຮູບແບບເມົາສ໌ນີ້ Shift ເອົາອົງປະກອບອອກຈາກການເລືອກ; Ctrl ເພີ່ມພວກມັນ (ໄຟລ໌ → ການຕັ້ງຄ່າ ຫຼື ຮູບແບບເມົາສ໌ໃນແຖບສະຖານະ).",
+  "Click adds to the selection": "ຄລິກເພື່ອເພີ່ມໃສ່ການເລືອກ",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "ສະເພາະຮູບແບບຄ້າຍ AutoCAD, ຄືກັບ PICKADD ຂອງ AutoCAD: ຄລິກໃສ່ອົງປະກອບເພື່ອເພີ່ມເຂົ້າການເລືອກ, Shift + ຄລິກເພື່ອເອົາອອກ, ຄລິກບ່ອນຫວ່າງເພື່ອລ້າງການເລືອກ. ປິດໄວ້ຕາມຄ່າເລີ່ມຕົ້ນ: ການຄລິກຈະແທນທີ່ການເລືອກ.",
   "Marquee": "ກອບເລືອກ",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "ແຕ້ມຮູບສີ່ຫຼ່ຽມ ຫຼື ຮູບຫຼາຍຫຼ່ຽມທີ່ຄົງຢູ່ໃນແຜນ ແລະ ເລືອກສິ່ງທີ່ຢູ່ໃນມັນ",
   "Marquee: first corner [Polygon/Crossing/Clear]": "ກອບເລືອກ: ມຸມທຳອິດ [Polygon/Crossing/Clear]",

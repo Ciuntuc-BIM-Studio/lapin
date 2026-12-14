@@ -144,10 +144,20 @@ export function pansIn2d(style: NavStyle, button: number, mods: Mods): boolean {
   return !!b && style.pan2d.some((d) => d.button === b && exact(d.mods, mods));
 }
 
-/** What a click with these keys does to the selection. */
-export function clickMode(style: NavStyle, mods: Mods): ClickMode {
-  return style.clicks.find((c) => held(c.mods, mods))?.mode ?? 'replace';
+/**
+ * What a click with these keys does to the selection. `clickAdds` (the preference "Click adds to the selection", in-app report #304)
+ * only counts in the AutoCAD-like style: a plain click adds, as AutoCAD's PICKADD = 2 does (Shift still removes, Ctrl adds).
+ * A region never takes it: a box with no key still replaces (see regionMode).
+ */
+export function clickMode(style: NavStyle, mods: Mods, clickAdds = false): ClickMode {
+  const own = style.clicks.find((c) => held(c.mods, mods))?.mode;
+  if (own) return own;
+  return clickAdds && style.id === 'autocad' && !mods.alt ? 'add' : 'replace';
 }
+
+/** Whether a plain click on empty space lets go of the selection while `clickAdds` makes a click add (it does, as AutoCAD's). */
+export const plainClickAdds = (style: NavStyle, mods: Mods, clickAdds: boolean): boolean =>
+  clickAdds && style.id === 'autocad' && !mods.shift && !mods.ctrl && !mods.alt;
 
 /**
  * What a region (a box, a lasso) does to the selection with these keys. As a click's, except in Lapin's own style, where Ctrl/Cmd

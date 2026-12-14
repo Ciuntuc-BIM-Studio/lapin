@@ -38,7 +38,7 @@ import { symbolMenuItems } from '../modules/core/symbols/symbolTools';
 import { membersOf, pickTarget, shownSelection } from '../platform/groups';
 import { pickByMods, pickRegion, wholeOf } from '../platform/assemblies';
 import { modsOf, pansIn2d, regionMode, regionSelection, wheelFactor } from '../app/navStyle';
-import { currentNavStyle } from '../app/navStyleStore';
+import { clickAddsNow, currentNavStyle } from '../app/navStyleStore';
 import { clearShown, hiddenInDrawing, publishShown } from './cad/shown';
 import { drawOrderItems, isDrafted } from './drawOrder';
 import { CadOverlay } from './cad/canvas';
@@ -439,7 +439,7 @@ export function DrawingView() {
       if (!raw) return;
       const step = useCad.getState().step;
       if (step) { void feedPoint(raw); return; }
-      pickByMods(pickAny(raw), { shift: false, ctrl: false, alt: false }, currentNavStyle());
+      pickByMods(pickAny(raw), { shift: false, ctrl: false, alt: false }, currentNavStyle(), clickAddsNow());
     },
   };
   const cycle = usePickCycle((c) => c.cycle);
@@ -603,7 +603,7 @@ export function DrawingView() {
             const raw = toWorld(d.x - r.left, d.y - r.top);
             const step = useCad.getState().step;
             if (step) { void feedPoint(raw); return; }
-            pickByMods(pickAny(raw), modsOf(e), currentNavStyle());
+            pickByMods(pickAny(raw), modsOf(e), currentNavStyle(), clickAddsNow());
             return;
           }
           if (d?.moved && e.button === 0 && d.carry && d.base) {
@@ -644,7 +644,7 @@ export function DrawingView() {
           // A plain click on a side of what is already selected: its edge palette (forum topic 375), not the pick again.
           const hitId = pickAny(raw);
           if (hitId && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && useUi.getState().selected.includes(hitId) && editor.paletteAt(raw)) return;
-          pickByMods(hitId, modsOf(e), currentNavStyle());
+          pickByMods(hitId, modsOf(e), currentNavStyle(), clickAddsNow());
         }}
         onPointerLeave={() => { setCycleSource(null, cycleKey); setHover(null); setHoverId(null); trackTagHover(null, { pickElement: () => null, pickTag: () => null, anyTags, busy: true }); editor.onPointerLeave(); }}
         onContextMenu={(e) => e.preventDefault()}

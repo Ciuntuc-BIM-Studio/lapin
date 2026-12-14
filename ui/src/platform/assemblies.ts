@@ -17,7 +17,7 @@ import type { NodeDto, RelationDto } from '../engine/protocol';
 import { useSession } from '../engine/session';
 import { notify, select, useUi } from '../app/store';
 import { useDisplay } from '../app/display';
-import { clickMode, picksLeaf, type Mods, type NavStyle } from '../app/navStyle';
+import { clickMode, picksLeaf, plainClickAdds, type Mods, type NavStyle } from '../app/navStyle';
 import { addSelectionExpander, expansionChanged, GROUP, groupOf, membersOf, pickTarget } from './groups';
 import { useScope } from './scope';
 import { ARRAY, arrayItemOf, itemsOf } from './arrays';
@@ -156,8 +156,10 @@ export const SHIFT_REMOVES = "Shift takes elements out of the selection in this 
  * programs' ways, add only or remove only. Lapin's own keeps pickClick's behaviour to the letter. Empty space with a key
  * that adds, removes or toggles leaves the selection as it is (outside Lapin's style).
  */
-export function pickByMods(id: string | null | undefined, mods: Mods, style: NavStyle): void {
-  const mode = clickMode(style, mods), leaf = picksLeaf(style, mods);
+export function pickByMods(id: string | null | undefined, mods: Mods, style: NavStyle, clickAdds = false): void {
+  // "Click adds to the selection" (AutoCAD-like): a plain click on nothing still lets go of the selection.
+  if (!id && plainClickAdds(style, mods, clickAdds)) { pickClick(null, { add: false, leaf: false }); return; }
+  const mode = clickMode(style, mods, clickAdds), leaf = picksLeaf(style, mods);
   // Shift on empty space leaves the selection as it is, in every style (only a plain click on nothing lets go).
   if (!id && mode !== 'replace') return;
   if (style.native || mode === 'replace') { pickClick(id, { add: mode === 'toggle', leaf }); return; }

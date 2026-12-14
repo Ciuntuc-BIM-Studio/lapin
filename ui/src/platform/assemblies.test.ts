@@ -197,6 +197,26 @@ describe('Shift + click adds, by the mouse style (report #304)', () => {
     }
   });
 
+  it('AutoCAD-like with "Click adds to the selection": a plain click adds, keeps what was in, Shift removes, empty space clears', () => {
+    const plain = { shift: false, ctrl: false, alt: false };
+    const style = NAV_STYLES.autocad;
+    useUi.setState({ selected: ['w'], selection: 'w', notice: null });
+    pickByMods('sp', plain, style, true);
+    expect(sel()).toEqual(['w', 'sp']);
+    pickByMods('sp', plain, style, true);
+    expect(sel()).toEqual(['w', 'sp']);
+    pickByMods('sp', shift, style, true);
+    expect(sel()).toEqual(['w']);
+    pickByMods(null, shift, style, true);
+    expect(sel()).toEqual(['w']);
+    pickByMods(null, plain, style, true);
+    expect(sel()).toEqual([]);
+    // Off: a plain click replaces, as before.
+    useUi.setState({ selected: ['w'], selection: 'w' });
+    pickByMods('sp', plain, style, false);
+    expect(sel()).toEqual(['sp']);
+  });
+
   it('ArchiCAD-like, SketchUp-like, Blender-like and Rhino-like: Shift adds (or toggles)', () => {
     for (const style of ['archicad', 'sketchup', 'blender', 'rhino'] as const) {
       useUi.setState({ selected: ['w'], selection: 'w' });
