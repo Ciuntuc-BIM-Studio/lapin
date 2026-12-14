@@ -123,4 +123,39 @@ public class Ec2WorkedExamplesJrcTests
         Assert.Equal(d, c.LeverArm(0, d), 12);
         Assert.Equal(d * 0.82, c.LeverArm(c.KPrime, d), 3);
     }
+
+
+    [Fact]
+    public void Clause_7_3_4_crack_width_of_the_JRC_slab_with_embedded_elements_at_the_internal_support_and_midspan()
+    {
+        // JRC §3.3.2.1, printed pages 98-99 (PDF pages 108-109): a slab with embedded elements, C25/30, fctm 2.6 MPa,
+        // fct,eff = fctm, kt 0.4, k1 0.8, k3 3.4, k4 0.425, αe = Es/Ecm ≈ 7 in the book's hand calculation.
+        // Internal support: As = 1256 mm² in hc,ef = 50 mm per metre, so ρp,eff = 1256/(1000·50) = 0.02512; φ = 20 mm,
+        // c = 19 mm, k2 = 1.0 (concentric tension): sr,max = 3.4·19 + 0.8·1.0·0.425·20/0.02512 = 64.6 + 270.7 = 335.3 mm
+        // (the JRC prints 335 mm, page 98). σs = 190.2 MPa, so εsm − εcm = (190.2 − 0.4·2.6/0.02512·(1 + 7·0.02512))/200000
+        // = 0.71e-3 (the JRC's number) and wk = 335.3·0.71e-3 = 0.24 mm, under wmax 0.3 mm for XC2/XC3 (Table 7.1N).
+        // Lapin's fctm = 0.30·25^(2/3) = 2.565 MPa, Ecm = 22·((25 + 8)/10)^0.3 = 31.48 GPa, αe = 6.354: the same formulas give
+        // εsm − εcm = 0.7142e-3 and wk = 0.2395 mm; the rounding of fctm and αe is the only difference from the JRC's page.
+        var c = C25;
+        var rho = 1256e-6 / 0.05;
+        Assert.Equal(0.02512, rho, 8);
+        Assert.Equal(0.33530, ConcreteDesign.CrackSpacing(0.019, 0.020, rho, c, k2: 1.0), 5);
+        Assert.Equal(0.71419e-3, ConcreteDesign.CrackStrain(190.2e3, rho, c), 7);
+        Assert.Equal(0.23947, ConcreteDesign.CrackSpacing(0.019, 0.020, rho, c, k2: 1.0) * ConcreteDesign.CrackStrain(190.2e3, rho, c) * 1000, 4);
+        Assert.Equal(0.3, c.Ndp.WmaxOf("XC2"), 12);
+        Assert.Equal(0.4, c.Ndp.WmaxOf("XC1"), 12);
+
+        // Mid-span: As = 226 mm² per 120 mm rib, hc,ef = 82.5 mm, so ρp,eff = 226/(120·82.5) = 0.022828; φ = 12 mm, c = 29 mm,
+        // k2 = 0.5 (bending): sr,max = 3.4·29 + 0.8·0.5·0.425·12/0.022828 = 98.6 + 89.4 = 188.0 mm (the JRC rounds ρ to 2.28 %
+        // and prints 188.1 mm). σs = 270 MPa: εsm − εcm = 1.0927e-3 (the JRC prints 1.09e-3) and wk = 188.0·1.0927e-3 = 0.205 mm
+        // (the JRC prints 0.20 mm), under 0.3 mm.
+        var rho2 = 226e-6 / (0.12 * 0.0825);
+        var sr2 = ConcreteDesign.CrackSpacing(0.029, 0.012, rho2, c);
+        Assert.Equal(0.022828, rho2, 6);
+        Assert.Equal(0.18796, sr2, 5);
+        Assert.Equal(1.09269e-3, ConcreteDesign.CrackStrain(270e3, rho2, c), 7);
+        Assert.Equal(0.20538, sr2 * ConcreteDesign.CrackStrain(270e3, rho2, c) * 1000, 4);
+        // The limit stays above both: 0.3 mm (Table 7.1N, XC2).
+        Assert.True(sr2 * ConcreteDesign.CrackStrain(270e3, rho2, c) < c.Ndp.WmaxOf("XC2") / 1000);
+    }
 }

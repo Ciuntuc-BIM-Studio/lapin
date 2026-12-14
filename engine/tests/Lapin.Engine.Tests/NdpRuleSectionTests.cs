@@ -225,6 +225,14 @@ public class NdpRuleSectionTests
         // The right way round is read as given.
         var ok = s.Check(One(new JsonObject { ["name"] = "office", ["values"] = new JsonObject { ["cotThetaMin"] = 1.0, ["cotThetaMax"] = 2.5 } }));
         Assert.Equal(1.0, (double)ok["profiles"]![0]!["values"]!["cotThetaMin"]!, 9);
+        // The crack-width values of 7.3.4 and Table 7.1N are profile values too, within their bounds.
+        var crack = s.Check(One(new JsonObject
+        {
+            ["name"] = "annex", ["values"] = new JsonObject { ["wmaxXc2"] = 0.3, ["wmaxXs1"] = 0.2, ["k1"] = 0.8, ["k2"] = 0.5, ["k3"] = 3.4, ["k4"] = 0.425, ["kt"] = 0.4 },
+        }));
+        Assert.Equal(0.2, (double)crack["profiles"]![0]!["values"]!["wmaxXs1"]!, 9);
+        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "annex", ["values"] = new JsonObject { ["wmaxXc2"] = 2.0 } })));
+        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "annex", ["values"] = new JsonObject { ["kt"] = 1.0 } })));
     }
 
     [Fact]
