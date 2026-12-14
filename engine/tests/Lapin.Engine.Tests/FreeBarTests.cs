@@ -422,10 +422,10 @@ public class FreeBarTests
             return [.. ((JsonArray)d["pens"]!).SelectMany(p => (p!["texts"] as JsonArray)?.Select(t => (string?)t!["text"]) ?? [])];
         }
         f.Run("view.setStyle", new JsonObject { ["id"] = across, ["detail"] = 300 });
-        var length = Math.Round((box.Max.X - box.Min.X - 0.07) * 1000);
-        Assert.Contains(FormattableString.Invariant($"3Ø16 L={length}"), Texts());
+        // A set is tagged by the free sets' style (decision 3480): its count, diameter and step.
+        Assert.Contains("3Ø16/80", Texts());
         f.Run("view.setStyle", new JsonObject { ["id"] = across, ["detail"] = 200 });
-        Assert.DoesNotContain(FormattableString.Invariant($"3Ø16 L={length}"), Texts());
+        Assert.DoesNotContain("3Ø16/80", Texts());
     }
 
     static int CountOf(string text, string what)

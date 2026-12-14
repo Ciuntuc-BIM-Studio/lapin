@@ -219,8 +219,11 @@ public static class Rebar3D
             yield return mk;
         }
         // The free bars of the model (decision 1426): the view draws their bodies from LOD 300; here their labels, by the bars' style,
-        // beside where the view sees them (a plan its own storey's), placed and dragged as any generated label (key "model").
+        // beside where the view sees them (a plan its own storey's), placed and dragged as any generated label (key "model"). A set
+        // (decision 3478-3480) is labelled by the free sets' style; seen face on, from the copies its display shows (the others are not
+        // drawn: RebarDisplay.PartFilter), marked by a string from its first bar to its last across their middles, „4Ø16/120”.
         if (ViewDetail.Of(m, c.View) < PlanDetail.Lod300) yield break;
+        var axes = (c.Frame.Right, c.Frame.Up);
         foreach (var e in FreeBars.Of(m))
         {
             if (hidden?.Invoke(e) == true) continue;
@@ -230,17 +233,48 @@ public static class Rebar3D
             FreeBarShape shape;
             try { shape = FreeBars.ShapeOf(m, e); } catch (CommandException) { continue; }
             var chain = FreeBars.Chain(shape.Centreline);
-            var offsets = FreeBars.Offsets(e, shape);
-            var (dots, lines) = Project(c, offsets.Select(o => chain.Select(p => p + o).ToArray()), limit, plan);
+            var copies = FreeBars.Copies(e, shape);
+            var kind = RebarDisplay.FreeKind(e);
+            var shown = kind == "freeSets" ? RebarDisplay.ShownCopies(shape, copies, RebarDisplay.Of(e, kind, st, c.View), axes.Right, axes.Up) : null;
+            var faceOn = copies.Count > 1 && RebarDisplay.FaceOn(shape.Nominal, copies, axes.Right, axes.Up);
+            var drawn = shown != null ? shown.Select(k => copies[k]) : copies;
+            var (dots, lines) = Project(c, drawn.Select(o => chain.Select(o.Apply).ToArray()), limit, plan);
             if (dots.Count == 0 && lines.Count == 0) continue;
             var mk = new ViewMark($"{e.Id}:model");
             var d = e.NumOrNull("diameter") ?? 0.012;
             var steel = e.Str("steel") ?? st.Steel;
-            var style = LabelStyle.Resolve("bars", st, element: RebarLabels.StyleOf(e));
-            var text = style.Text(new LabelFacts(offsets.Count.ToString(CultureInfo.InvariantCulture), d, null, shape.NominalLength, RebarMarks.TextOf(st, e), steel, Symbol: st.SymbolOf(steel)), st.Notation);
+            var style = LabelStyle.Resolve(kind, st, element: RebarLabels.StyleOf(e));
+            var step = copies.Count > 1 ? RebarShapes.Mm(e.Num("spacing", 0) > 0 ? e.Num("spacing", 0) : (copies[^1].By - copies[0].By).Length / (copies.Count - 1)) : null;
+            var text = style.Text(new LabelFacts(copies.Count.ToString(CultureInfo.InvariantCulture), d, step, shape.NominalLength, RebarMarks.TextOf(st, e), steel, Symbol: st.SymbolOf(steel)), st.Notation);
             var color = st.ColorByDiameter ? RebarShapes.ColorOf(d) : "#000000";
-            labels.Add(new LabelRequest(mk, e.Id, "model", style, text, Rebars.Mark(e), color, lines, dots, RebarLabels.AlongOf(lines), RebarLabels.PlacedOn(c.View, e.Id, "model")) { MarkText = RebarMarks.TextOf(st, e) });
+            LabelString? path = null;
+            if (faceOn)
+            {
+                // Across the bars at their middle (half their developed length along), from the first copy to the last.
+                var mid = MidOf(chain);
+                var (p0, p1) = (c.Map(copies[0].Apply(mid)), c.Map(copies[^1].Apply(mid)));
+                if ((p1 - p0).Length > 1e-6) path = new LabelString(new PathCurve(p0, p1, 0), [], 0, 0);
+            }
+            labels.Add(new LabelRequest(mk, e.Id, "model", style, text, Rebars.Mark(e), color, lines, path == null ? dots : [], RebarLabels.AlongOf(lines), RebarLabels.PlacedOn(c.View, e.Id, "model"))
+            { MarkText = RebarMarks.TextOf(st, e), String = path });
+            if (shown != null) mk.Data = new JsonObject { ["shown"] = new JsonArray([.. shown.Select(k => (JsonNode)k)]), ["bars"] = copies.Count };
             yield return mk;
         }
+    }
+
+    /// <summary>The point half way along a chain of points (by length).</summary>
+    public static Vec3 MidOf(IReadOnlyList<Vec3> chain)
+    {
+        if (chain.Count == 1) return chain[0];
+        var total = 0.0;
+        for (var i = 0; i + 1 < chain.Count; i++) total += (chain[i + 1] - chain[i]).Length;
+        var half = total / 2;
+        for (var i = 0; i + 1 < chain.Count; i++)
+        {
+            var l = (chain[i + 1] - chain[i]).Length;
+            if (half <= l || i + 2 == chain.Count) return l < 1e-12 ? chain[i] : chain[i] + (chain[i + 1] - chain[i]) * Math.Clamp(half / l, 0, 1);
+            half -= l;
+        }
+        return chain[0];
     }
 }

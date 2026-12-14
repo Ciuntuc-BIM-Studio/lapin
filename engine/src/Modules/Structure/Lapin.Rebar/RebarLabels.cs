@@ -15,7 +15,7 @@ namespace Lapin.Rebar;
 /// </summary>
 public sealed record LabelStyle(IReadOnlyList<string> Parts, bool Balloon, string Direction, string Side, double Offset, string Leader, string Line)
 {
-    public static readonly string[] Kinds = ["bars", "stirrups", "columnBars", "runs", "sets"];
+    public static readonly string[] Kinds = ["bars", "stirrups", "columnBars", "runs", "sets", "freeSets"];
     public static readonly string[] Tokens = ["count", "diameter", "step", "length", "mark", "steel", "layer"];
     public static readonly string[] Directions = ["horizontal", "along"];
     /// <summary>In the view's coordinates; <c>auto</c>: to the right of dots, above lines, under a distribution's string.</summary>
@@ -35,6 +35,8 @@ public sealed record LabelStyle(IReadOnlyList<string> Parts, bool Balloon, strin
         "columnBars" => new LabelStyle(["count", "diameter"], true, "horizontal", "auto", 4, "each", "none") { Kind = kind },
         // A rebar set's tag (decision 730, Revit's multi-rebar annotation): the distribution line on the bars, „12Ø12/150 B1”.
         "sets" => new LabelStyle(["count", "diameter", "step", "layer"], true, "along", "auto", 0, "one", "string") { Kind = kind },
+        // A set of free bars (decision 3480): as a rebar set's, its string across the bars' middle, „4Ø16/120”.
+        "freeSets" => new LabelStyle(["count", "diameter", "step"], true, "along", "auto", 0, "one", "string") { Kind = kind },
         _ => new LabelStyle(["count", "diameter", "length"], true, "horizontal", "auto", 4, "each", "none") { Kind = kind },
     };
 
