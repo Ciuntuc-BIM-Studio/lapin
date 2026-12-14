@@ -556,9 +556,11 @@ class Lapin:
         return room_adjacency(self, ids, **options)
 
     def snapshot(self) -> Obj:
-        """The whole model as the engine sends it to a window (``doc.snapshot``): nodes, relations, render, state.
+        """The whole model as the engine sends it to a window (``doc.snapshot``): nodes, relations, render, meshes, state.
 
-        A big model comes in parts (the first as events before the reply): they are joined here.
+        A big model comes in parts (the first as events before the reply): they are joined here. A render part with ``of``
+        is another's render placed (a bar set's copies): the part ``of["part"]`` of the mesh ``of["mesh"]`` in ``meshes``,
+        moved by ``of["matrix"]`` (12 numbers: the images of X, Y, Z and the origin).
         """
         with self._call_lock:
             self._collecting = []
@@ -571,7 +573,7 @@ class Lapin:
         out = Obj(last)
         if last.get("state") is not None:
             self._state = last["state"]
-        for key in ("nodes", "relations", "render"):
+        for key in ("nodes", "relations", "render", "meshes"):
             out[key] = [x for c in chunks for x in (c.get(key) or [])]
         return out
 

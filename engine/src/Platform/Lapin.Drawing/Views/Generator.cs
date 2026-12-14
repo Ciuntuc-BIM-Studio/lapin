@@ -182,6 +182,14 @@ public sealed record ViewSpec(string Kind, ViewFrame Frame, bool Cut, double Bel
 /// </summary>
 public static class Generator
 {
+    /// <summary>
+    /// Classes whose bodies hide nothing in a drawing (decision 3475): a bar's or a tendon's faces are no occluders of the hidden-line
+    /// pass (<see cref="HiddenLines.Draw"/>'s thin), so thousands of bars are drawn against the concrete and their own cut only.
+    /// </summary>
+    public static readonly ClassSet ThinInDrawings = ["IfcReinforcingBar", "IfcTendon"];
+
+    static bool Thin(DrawPart p) => ThinInDrawings.Contains(p.Class);
+
     /// <summary>A line in space whose role the drawing works out (a steel member's axis at LOD 100, decision 405).</summary>
     public const string StickRole = "stick";
 
@@ -225,7 +233,7 @@ public static class Generator
             var (z0, z1) = Z(p.Solid);
             return z0 < cutZ - 1e-9 && z1 > cutZ - v.Below - 1e-9;
         }).ToList();
-        var (seen, areas, behind) = HiddenLines.Draw(primary.Select((p, i) => (p.Solid, i)).ToList(), v.Frame, v.Cut, v.Below, v.Hidden, primary.Select(seamKey).ToList(), v.Span, v.Rise, primary.Select(p => p.Smooth).ToList(), chords: true);
+        var (seen, areas, behind) = HiddenLines.Draw(primary.Select((p, i) => (p.Solid, i)).ToList(), v.Frame, v.Cut, v.Below, v.Hidden, primary.Select(seamKey).ToList(), v.Span, v.Rise, primary.Select(p => p.Smooth).ToList(), chords: true, thin: primary.Select(Thin).ToList());
         var areaOwner = new List<int>();
         foreach (var a in areas)
         {
@@ -269,7 +277,7 @@ public static class Generator
             if (over.Count > 0)
             {
                 var up = new ViewFrame(new Vec3(0, 0, cutZ), new Vec3(1, 0, 0), new Vec3(0, -1, 0), Vec3.UnitZ);
-                var (oLines, _, _) = HiddenLines.Draw(over.Select((p, i) => (p.Solid, i)).ToList(), up, false, v.Above, keys: over.Select(seamKey).ToList(), smooth: over.Select(p => p.Smooth).ToList(), chords: true);
+                var (oLines, _, _) = HiddenLines.Draw(over.Select((p, i) => (p.Solid, i)).ToList(), up, false, v.Above, keys: over.Select(seamKey).ToList(), smooth: over.Select(p => p.Smooth).ToList(), chords: true, thin: over.Select(Thin).ToList());
                 foreach (var s in oLines)
                 {
                     var p = over[s.Owner];
@@ -289,7 +297,7 @@ public static class Generator
             var low = parts.Where(p => HiddenBelowInPlan.Contains(p.Class) && Z(p.Solid).Max <= cutZ - v.Below + 1e-9).ToList();
             if (low.Count > 0)
             {
-                var (edges, _, _) = HiddenLines.Draw(low.Select((p, i) => (p.Solid, i)).ToList(), v.Frame, false, ViewRanges.Unlimited, keys: low.Select(seamKey).ToList(), smooth: low.Select(p => p.Smooth).ToList(), chords: true);
+                var (edges, _, _) = HiddenLines.Draw(low.Select((p, i) => (p.Solid, i)).ToList(), v.Frame, false, ViewRanges.Unlimited, keys: low.Select(seamKey).ToList(), smooth: low.Select(p => p.Smooth).ToList(), chords: true, thin: low.Select(Thin).ToList());
                 foreach (var e in edges) { var p = low[e.Owner]; lines.Add(new DLine(e.A, e.B, LineRole.Hidden, p.Element, p.Class)); }
             }
         }
@@ -524,7 +532,7 @@ public static class Generator
             return hi > cutZ + 1e-9 && lo < cutZ + reach - 1e-9;
         }).ToList();
         var up = new ViewFrame(new Vec3(0, 0, cutZ), new Vec3(1, 0, 0), new Vec3(0, -1, 0), Vec3.UnitZ);
-        var (seen, areas, behind) = HiddenLines.Draw(primary.Select((p, i) => (p.Solid, i)).ToList(), up, true, reach, v.Hidden, primary.Select(seamKey).ToList(), smooth: primary.Select(p => p.Smooth).ToList(), chords: true);
+        var (seen, areas, behind) = HiddenLines.Draw(primary.Select((p, i) => (p.Solid, i)).ToList(), up, true, reach, v.Hidden, primary.Select(seamKey).ToList(), smooth: primary.Select(p => p.Smooth).ToList(), chords: true, thin: primary.Select(Thin).ToList());
         static Vec2 F(Vec2 p) => new(p.X, -p.Y);
         var cuts = new List<DPolygon>();
         var lines = new List<DLine>();

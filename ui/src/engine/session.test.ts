@@ -124,6 +124,17 @@ describe('applyDiff over parts and shared meshes (docs/plan-instancing.md)', () 
     applyDiff(diff({ version: 4, reset: true }));
     expect(useSession.getState().meshes.size).toBe(0);
   });
+  it('a part sent as a reference (decision 3472) reads its mesh, sent in an earlier part of the same snapshot', () => {
+    const f = (...v: number[]) => Float32Array.from(v);
+    const shared = { id: 'part:7', box: f(0, 0, 0, 1, 1, 0), parts: [{ name: 'Bar 1', color: '#c00', positions: f(0, 0, 0, 1, 0, 0, 0, 1, 0), normals: f(0, 0, 1, 0, 0, 1, 0, 0, 1), indices: Int32Array.from([0, 1, 2]), edges: f() }] };
+    const bar = { nodeId: 'b', parts: [{ name: 'Bar 2', color: '#0c0', positions: f(), normals: f(), indices: Int32Array.from([]), edges: f(), of: { mesh: 'part:7', part: 0, matrix: f(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0) } }] } as unknown as RenderItem;
+    applyDiff(diff({ version: 10, reset: true, meshes: [shared] }));
+    applyDiff(diff({ version: 11, nodes: [node('b', 'IfcReinforcingBar')], render: [bar] }));
+    const p = useSession.getState().render.get('b')!.parts![0];
+    expect(Array.from(p.positions)).toEqual([2, 0, 0, 3, 0, 0, 2, 1, 0]);
+    expect(p.indices).toBe(shared.parts[0].indices);
+    expect(p.name).toBe('Bar 2');
+  });
 });
 
 /** A refused edit's banner (the film findings of 06.12.2026): it does not stay on screen through later work. */

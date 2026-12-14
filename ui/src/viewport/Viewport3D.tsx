@@ -132,6 +132,7 @@ import { cloudAt } from './scene3d';
 import { cloudSpecs, isCloudLink, setCloudStatus, setSplatsDrawn, type ViewCloud } from './pointClouds';
 import { copyArrays, displayQualityOf, levelFor, pixelsPerMetre, type DisplayQuality, type LodCamera } from './lod';
 import { inWorld, placedPoints, pooled } from '../engine/instances';
+import { refBox, refSource } from '../engine/partRefs';
 import { copyBox, copyOf, copyShown, isCopy, placeCopy, releaseMesh, sharedGeometry } from './copies3d';
 import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
 import { attachPlantRenderer } from './plantProviders';
@@ -319,11 +320,11 @@ function meshOf(item: RenderItem): THREE.Group {
   // A part's edges drawn by each of its copies (a model solid's: copyArrays) go to the GPU once.
   const edgeGeometries = new Map<Float32Array, THREE.BufferGeometry>();
   const edgesOf = (edges: Float32Array) => { const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.BufferAttribute(edges, 3)); return e; };
-  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, sg?: THREE.BufferGeometry | null) => {
-    addSurface(into, item.nodeId, positions, normals, indices, color, material, grain, !!copy);
+  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, sg?: THREE.BufferGeometry | null, shared = !!copy) => {
+    addSurface(into, item.nodeId, positions, normals, indices, color, material, grain, shared);
     if (edges.length) {
       // A copy's edges are its mesh's, shared; those the seams trimmed (decision 2431) its own, freed with it.
-      let e = copy && !copy.ownEdges.has(edges) ? sharedGeometry(edges, 'edges', () => edgesOf(edges)) : edgeGeometries.get(edges);
+      let e = shared && !copy?.ownEdges.has(edges) ? sharedGeometry(edges, 'edges', () => edgesOf(edges)) : edgeGeometries.get(edges);
       if (!e) { e = edgesOf(edges); edgeGeometries.set(edges, e); }
       const lines = new THREE.LineSegments(e, EDGES);
       // An element's edges pick nothing (no element of their own: pickAt drops what they meet), yet every click and hover tested
@@ -342,29 +343,39 @@ function meshOf(item: RenderItem): THREE.Group {
   };
   add(group, item.positions, item.normals, item.indices, item.edges, item.color);
   const lods: LodSet[] = [];
+  const meshes = useSession.getState().meshes;
   for (const p of copy?.parts ?? item.parts ?? []) {
     // A part with a key (a layer) in a group of its own, so a look can show it apart (the 4D simulation's layers).
     let into = group;
     if (p.key) { into = new THREE.Group(); into.userData.part = p.key; group.add(into); }
-    const soft = p.soft;
-    const sg = copy && soft ? sharedGeometry(soft, 'silhouettes', () => silhouetteGeometry(soft)!) : silhouetteGeometry(p.soft);
-    if (!p.lods?.length) { add(into, p.positions, p.normals, p.indices, p.edges, p.color, p.material, p.grain, sg); continue; }
-    const levels = [p, ...p.lods.map((l) => copyArrays(l, p.edges))].map((m, k) => {
+    // A part sent as another's render placed (decision 3472: a bar set's copies): that render's geometries, shared by every copy, in a
+    // group placed by its matrix (the merged drawing instances them, as a copy's: mergedInstances.ts); its arrays are never read.
+    const src = !copy && p.of ? refSource(p.of, meshes) : null;
+    if (src) { const at = new THREE.Group(); placeCopy(at, p.of!.matrix); into.add(at); into = at; }
+    const d = src ?? p;
+    const shared = !!copy || !!src;
+    const soft = d.soft;
+    const sg = shared && soft ? sharedGeometry(soft, 'silhouettes', () => silhouetteGeometry(soft)!) : silhouetteGeometry(soft);
+    // A reference draws its mesh's finest level alone: its copies are instanced by the merged drawing, which draws the finest only
+    // (a bridge's 14,000 bars made 38,000 levels of objects the window never drew); one drawn as itself (lit, settling) is a few bars.
+    if (!d.lods?.length || src) { add(into, d.positions, d.normals, d.indices, d.edges, p.color, p.material, p.grain, sg, shared); continue; }
+    const levels = [d, ...d.lods.map((l) => copyArrays(l, d.edges))].map((m, k) => {
       const g = new THREE.Group();
       g.visible = k === 0;
       // A level of detail: hidden for a coarser copy, still the one a click meets (seen3d.ts).
       g.userData.lodLevel = true;
       // The silhouettes on every level, as the part's edges (GitHub #201, decision 2150): the copy holds them within its error,
       // and a curve far off kept its outline only while drawn whole.
-      add(g, m.positions, m.normals, m.indices, m.edges, p.color, p.material, p.grain, sg);
+      add(g, m.positions, m.normals, m.indices, m.edges, p.color, p.material, p.grain, sg, shared);
       if (k > 0) g.traverse((c) => { c.raycast = NO_RAYCAST; });
       into.add(g);
       return g;
     });
     // A copy's sphere in the world, as an element built in place has it (its levels are chosen by the camera's distance to it).
-    const sphere = sphereOf(p.positions);
-    if (copy) { const c = placedPoints(Float32Array.from(sphere.centre), copy.matrix); sphere.centre = [c[0], c[1], c[2]]; }
-    lods.push({ levels, errors: p.lods.map((l) => l.error), ...sphere });
+    const sphere = sphereOf(d.positions);
+    const at = copy?.matrix ?? (src ? p.of!.matrix : null);
+    if (at) { const c = placedPoints(Float32Array.from(sphere.centre), at); sphere.centre = [c[0], c[1], c[2]]; }
+    lods.push({ levels, errors: d.lods.map((l) => l.error), ...sphere });
   }
   if (lods.length) group.userData.lods = lods;
   if (copy) { placeCopy(group, copy.matrix); group.userData.copyOf = copy.mesh.id; }
@@ -462,12 +473,12 @@ function itemBox(item: RenderItem): number[] | null {
   if (boxes.has(item)) return boxes.get(item)!;
   // A copy of a shared mesh (decision 2407): its mesh's box placed.
   if (isCopy(item)) { const b = copyBox(item, useSession.getState().meshes); if (b) boxes.set(item, b); return b; }
-  const all = [item.positions, ...(item.parts ?? []).map((p) => p.positions)];
+  const meshes = useSession.getState().meshes;
   let b: number[] | null = null;
-  for (const a of all) {
-    const own = a?.length ? boxOf(a) : null;
-    if (own) b = b ? [Math.min(b[0], own[0]), Math.min(b[1], own[1]), Math.min(b[2], own[2]), Math.max(b[3], own[3]), Math.max(b[4], own[4]), Math.max(b[5], own[5])] : own;
-  }
+  const take = (own: number[] | null) => { if (own) b = b ? [Math.min(b[0], own[0]), Math.min(b[1], own[1]), Math.min(b[2], own[2]), Math.max(b[3], own[3]), Math.max(b[4], own[4]), Math.max(b[5], own[5])] : own; };
+  take(item.positions?.length ? boxOf(item.positions) : null);
+  // A part sent as another's render placed (decision 3472): its mesh part's box placed, its points never made.
+  for (const p of item.parts ?? []) take(p.of ? refBox(p, meshes) : p.positions?.length ? boxOf(p.positions) : null);
   boxes.set(item, b);
   return b;
 }
@@ -3117,7 +3128,12 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     }
     // The meshes gone: the geometries their copies shared let go.
     for (const [mid, m] of copyMeshes.current) if (meshes.get(mid) !== m) { releaseMesh(m); copyMeshes.current.delete(mid); }
-    for (const { item } of live.values()) { const c = isCopy(item) ? copyOf(item) : null; if (c) copyMeshes.current.set(c.mesh.id, c.mesh); }
+    for (const { item } of live.values()) {
+      const c = isCopy(item) ? copyOf(item) : null;
+      if (c) copyMeshes.current.set(c.mesh.id, c.mesh);
+      // The meshes parts sent as references draw (decision 3473): their geometries let go too once the mesh goes.
+      for (const p of item.parts ?? []) { const m = p.of ? meshes.get(p.of.mesh) : undefined; if (m) copyMeshes.current.set(m.id, m); }
+    }
     // What the selection draws highlighted: a group's members with it.
     const shown = shownSelection(selected);
     for (const [id, object] of caps.current) {

@@ -13,6 +13,7 @@ import { invitation, relayTransport, savedName, setPresenceSender, useShare, typ
 import { notify } from '../app/store';
 import { projectOpenedHooks } from './projectOpened';
 import { syncProjectFonts } from './projectFonts';
+import { withPartRefs } from './partRefs';
 import { t } from '../i18n';
 import type { Diff, DocState, NodeDto, RelationDto, RenderItem, SessionInfo, SharedMesh } from './protocol';
 import { storeys } from './model';
@@ -68,14 +69,15 @@ export function applyDiff(d: Diff): void {
   for (const n of d.nodes) nodes.set(n.id, n);
   for (const id of d.removedRelations) relations.delete(id);
   for (const r of d.relations) relations.set(r.id, r);
-  for (const id of d.renderRemoved) render.delete(id);
-  for (const r of d.render) render.set(r.nodeId, r);
   let meshes = s.meshes;
   if (d.reset || d.meshes?.length || d.meshesRemoved?.length) {
     meshes = d.reset ? new Map() : new Map(s.meshes);
     for (const id of d.meshesRemoved ?? []) meshes.delete(id);
     for (const m of d.meshes ?? []) meshes.set(m.id, m);
   }
+  for (const id of d.renderRemoved) render.delete(id);
+  // A part sent as another's render placed (decision 3472) reads as one with arrays of its own, its mesh from this diff or one before.
+  for (const r of d.render) render.set(r.nodeId, withPartRefs(r, meshes));
   useSession.setState({ nodes, relations, render, meshes, doc: d.state, version: d.version });
   // The standards live on the project node: asked again only when the diff brings it (or everything), not on every drag step.
   if (d.reset || d.nodes.some((n) => n.type === 'IfcProject')) void refreshStandards();

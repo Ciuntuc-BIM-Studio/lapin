@@ -123,16 +123,34 @@ public static class RebarBvbs
             .Select(g => (g.Key, g.First().Spec, g.Sum(x => x.Count), g.First().First))];
     }
 
-    /// <summary>The free bars bent in 3D (decision 928): what BF2D cannot hold, scheduled with their nominal length and no dimensions.</summary>
-    static List<(string Mark, double Diameter, int Count, double Length, double Kg)> FreeIn3d(IModelView m)
+    /// <summary>
+    /// The free bars bent in 3D (decision 928): what BF2D cannot hold, scheduled with their nominal length and no dimensions, one row
+    /// a mark as the planar ones (decision 3476: a bridge's 54 marks were 233 rows, a row for each set bent in 3D). A mark whose
+    /// bars come in several diameters or lengths writes a row for each, lettered (12a, 12b…) as a set's lengths are; the count summed.
+    /// </summary>
+    static List<(string Mark, double Diameter, int Count, double Length, double Kg)> FreeIn3d(IModelView m) => FreeIn3d(m, out _);
+
+    static List<(string Mark, double Diameter, int Count, double Length, double Kg)> FreeIn3d(IModelView m, out int bars)
     {
         var st = RebarSettings.Of(m);
-        var o = new List<(string, double, int, double, double)>();
+        var each = new List<(string Mark, int No, double Diameter, int Count, double Length, double Kg)>();
         foreach (var e in FreeBars.Of(m).Where(e => !e.Bool("excludeSchedule")))
         {
             FreeBarShape shape;
             try { shape = FreeBars.ShapeOf(m, e); } catch (CommandException) { continue; }
-            if (!shape.Planar) o.Add((RebarMarks.TextOf(st, e), e.NumOrNull("diameter") ?? 0.012, FreeBars.Offsets(e, shape).Count, shape.NominalLength, FreeBars.MassPerMetre(e)));
+            if (!shape.Planar) each.Add((RebarMarks.TextOf(st, e), Rebars.Mark(e), e.NumOrNull("diameter") ?? 0.012, FreeBars.Offsets(e, shape).Count, shape.NominalLength, FreeBars.MassPerMetre(e)));
+        }
+        bars = each.Count;
+        var o = new List<(string, double, int, double, double)>();
+        foreach (var g in each.GroupBy(x => x.Mark).OrderBy(g => new string([.. g.Key.Where(c => !char.IsDigit(c))]), StringComparer.Ordinal).ThenBy(g => g.First().No).ThenBy(g => g.Key, StringComparer.Ordinal))
+        {
+            // Within a mark, its bars by diameter and length to the millimetre (and mass per metre: a strand's own).
+            var kinds = g.GroupBy(x => (Math.Round(x.Diameter * 1000, 1), Math.Round(x.Length, 3), Math.Round(x.Kg, 4))).OrderBy(k => k.Key.Item2).ThenBy(k => k.Key.Item1).ToList();
+            for (var i = 0; i < kinds.Count; i++)
+            {
+                var k = kinds[i];
+                o.Add((kinds.Count > 1 ? g.Key + (char)('a' + Math.Min(i, 25)) : g.Key, k.First().Diameter, k.Sum(x => x.Count), k.First().Length, k.First().Kg));
+            }
         }
         return o;
     }
@@ -189,7 +207,7 @@ public static class RebarBvbs
                 count++;
             }
             var laid = TypeStirrups.Entries(m).Count() + ColumnBars.Entries(m).Count() + PileBars.Entries(m).Count();
-            var in3d = FreeIn3d(m).Count;
+            FreeIn3d(m, out var in3d);
             if (count == 0) throw new CommandException(laid > 0 ? "Only bars laid by types: they have no drawn shape to write." : in3d > 0 ? "Only bars bent in 3D: BF2D cannot hold them." : "There are no bars to write.");
             var result = new JsonObject { ["text"] = sb.ToString(), ["file"] = (Clean(project) is { Length: > 0 } p ? p : "bars") + ".abs", ["records"] = count, ["leftOut"] = laid };
             // Free bars bent in 3D (decision 928): not in the file, said so.

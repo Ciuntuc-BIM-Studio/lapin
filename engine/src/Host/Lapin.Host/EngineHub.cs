@@ -409,12 +409,12 @@ public sealed class EngineHub
         // Each author's own undo and redo in their frame; one frame per author.
         foreach (var part in _dispatcher.Parts(diff))
         {
-            var frames = new Dictionary<string, byte[]>();
+            var frames = new Dictionary<string, byte[]?>();
             foreach (var c in Clients())
             {
                 var author = c.Caller.Author;
-                if (!frames.TryGetValue(author, out var frame)) frames[author] = frame = _dispatcher.DiffFrame(part, author);
-                c.Post(frame);
+                if (!frames.TryGetValue(author, out var frame)) frames[author] = frame = _dispatcher.TryDiffFrame(part, author);
+                if (frame != null) c.Post(frame);
             }
         }
     }
