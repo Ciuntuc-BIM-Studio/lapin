@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "房间用途",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "热量",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "管道入口之后散热器的热量及系统 ΔT 下的水流量；速度和摩擦与其限值对比，其损失（供水和回水）",

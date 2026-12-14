@@ -8613,7 +8613,16 @@ export const scenes = [
     touches: ['mep'],
     async run(t) {
       await t.fresh();
-      const { storey } = await house(t, { roof: false });
+      const { storey } = await house(t);
+      const { slab, roof } = await t.page.evaluate(async () => {
+        const out = {};
+        for (const n of (await import('/src/engine/session.ts')).useSession.getState().nodes.values()) { if (n.type === 'IfcSlab') out.slab = n.id; if (n.type === 'IfcRoof') out.roof = n.id; }
+        return out;
+      });
+      // A floor and a roof whose layers all have a λ, so every part of the rooms' envelope has its U.
+      const floor = (await t.cmd('architecture.createSlabType', { name: 'Insulated floor', layers: [{ material: 'Ceramic tiles', thickness: 0.01 }, { material: 'Screed', thickness: 0.06 }, { material: 'XPS', thickness: 0.1 }, { material: 'Reinforced concrete', thickness: 0.15, core: true }] }))?.id;
+      await t.cmd('architecture.setSlabType', { ids: [slab], typeId: floor });
+      await t.cmd('architecture.updateRoof', { id: roof, attrs: { layers: [{ material: 'Plasterboard', thickness: 0.0125 }, { material: 'Mineral wool', thickness: 0.2 }, { material: 'OSB', thickness: 0.018 }, { material: 'Clay tile', thickness: 0.02 }] } });
       const living = await t.cmd('architecture.addRoom', { storeyId: storey, x: 3.5, y: 4, name: 'Living', function: 'Living' });
       await t.cmd('architecture.addRoom', { storeyId: storey, x: 9.5, y: 4, name: 'Bedroom', function: 'Bedroom' });
       await t.button('MEP', { exact: true });
@@ -8634,6 +8643,7 @@ export const scenes = [
       await select(t, living.id);
       await t.wait(1500);
       t.expect(await t.page.locator('[data-mep-room=heat]').count() === 1, 'a room shows its heat loss against its radiator');
+      t.expect(!(await t.page.locator('[data-mep-room=heat]').innerText()).includes('m²'), 'every part of the room\'s envelope has its U');
       await propsGroupShot(t, 'mep-heating-room', 'mepRoom', { maxHeight: 420 });
       await t.ui({ selection: null, selected: [] });
       await t.tool('mep.heatingSettings');

@@ -1,6 +1,8 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "Χρήση χώρου",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "Θερμότητα",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "Η θερμότητα των σωμάτων πέρα από την είσοδο του σωλήνα και η παροχή νερού στο ΔT του συστήματος· η ταχύτητα και η τριβή έναντι των ορίων τους, οι απώλειές του (προσαγωγή και επιστροφή)",

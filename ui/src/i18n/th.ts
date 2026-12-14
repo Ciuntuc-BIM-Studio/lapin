@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "การใช้งานห้อง",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "ความร้อน",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "ความร้อนของอุปกรณ์ให้ความร้อนที่อยู่เลยทางเข้าท่อ และอัตราการไหลของน้ำที่ ΔT ของระบบ; ความเร็วและแรงเสียดทานเทียบกับขีดจำกัดของมัน, การสูญเสียของมัน (ขาไปและขากลับ)",

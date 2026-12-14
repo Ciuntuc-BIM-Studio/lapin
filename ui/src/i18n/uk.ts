@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "Призначення приміщення",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "Тепло",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "Тепло приладів за входом труби та витрата води за ΔT системи; швидкість і тертя відносно їхніх меж, її втрати (подача й зворот)",

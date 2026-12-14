@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "Patalpos paskirtis",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "Šiluma",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "Šildytuvų šiluma už vamzdžio įėjimo ir vandens debitas esant sistemos ΔT; greitis ir trintis palyginti su jų ribomis, jo nuostoliai (tiekimas ir grįžtamasis)",

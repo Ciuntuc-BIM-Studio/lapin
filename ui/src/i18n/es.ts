@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // A room's use in the ventilation and heating rows (decision 3431).
+  "Room use": "Uso del local",
   // Heating (H1, H2, decisions 3415–3419).
   "Heat": "Calor",
   "The heat of the emitters beyond the pipe's entry and the water's flow at the system's ΔT; the velocity and friction against their limits, its losses (flow and return)": "El calor de los emisores más allá de la entrada de la tubería y el caudal de agua al ΔT del sistema; la velocidad y la fricción frente a sus límites, sus pérdidas (ida y retorno)",

@@ -113,7 +113,7 @@ export function RoomAirRows({ node }: { node: NodeDto }) {
   const ro = !node.editable;
   return (
     <>
-      <dt title="The row of the project's table the room takes (its function, else its name), its people (its own, else its floor over the area per person)">Use</dt>
+      <dt title="The row of the project's table the room takes (its function, else its name), its people (its own, else its floor over the area per person)">Room use</dt>
       <dd data-mep-room="use" className="small" data-no-i18n>{r.use === '*' ? t('other') : r.use} · {fmt(r.people, 1)} {t('people')} · {fmt(r.volume, 1)} m³</dd>
       <dt title="The supply and extract the room needs against what its terminals give (diffusers, grilles, exhaust fans in it)">Air</dt>
       <dd data-mep-room="air" className={r.ok ? 'small' : 'small warn'} data-no-i18n>{roomAirText(r)}</dd>
@@ -158,7 +158,7 @@ export function RoomTable({ fields, info }: { fields: [string, string, string][]
   return (
     <div style={{ overflowX: "auto" }}>
       <table className="grid small" data-mep-room-table>
-        <thead><tr><th>Use</th>{fields.map(([k, label, unit]) => <th key={k} title={unit}>{label}{unit ? <span className="muted"> ({unit})</span> : null}</th>)}<th /></tr></thead>
+        <thead><tr><th>Room use</th>{fields.map(([k, label, unit]) => <th key={k} title={unit}>{label}{unit ? <span className="muted"> ({unit})</span> : null}</th>)}<th /></tr></thead>
         <tbody>
           {uses.map((use) => (
             <tr key={use} data-use={use}>

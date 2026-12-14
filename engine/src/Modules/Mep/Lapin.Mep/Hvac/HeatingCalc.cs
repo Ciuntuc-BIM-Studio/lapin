@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Lapin.Architecture;
 using Lapin.Architecture.Energy;
+using Lapin.Geometry;
 using Lapin.Model;
 using Lapin.Platform;
 
@@ -66,6 +67,8 @@ public sealed record HeatingSystem(string Id, string Name, HeatingSettings Setti
 /// neighbour room's, the ground at the ground factor), a loss to a warmer neighbour not counted (a cautious estimate); U + the bridges'
 /// allowance where it faces outdoors or the ground. Its ventilation loss 0.34 (n V + 3.6 Vsupply (1 − η)) (θi − θe): the air changes of
 /// outdoor air and the mechanical supply its terminals give, less what heat recovery gives back.</para>
+/// <para>A roof over a room counts at its sloped area: the plan area the energy model gives × the roof's 1 / cos of its pitch over the room
+/// (<see cref="RoofSlope"/>); the energy export itself keeps its flat top.</para>
 /// <para>An emitter's output at the design temperatures Φ = Φn (ΔTlm / ΔTlm,n)^n, ΔTlm = (tf − tr) / ln((tf − θi) / (tr − θi)).</para>
 /// <para>H2: each emitter's flow from its share of its room's load (else its output) and ΔT, q = Φ / (ρ c ΔT); the flows add along the
 /// pipes; R = f ρ v² / 2d (Colebrook–White), twice for a paired run; an emitter needs its circuit's losses and its own; the pump the
@@ -112,6 +115,45 @@ public static class HeatingCalc
 
     /// <summary>An emitter's rated output (W): its duty, else its role's.</summary>
     public static double Rated(IModelView m, Entity n) => IsEmitter(m, n) ? n.NumOrNull("duty") is { } d && d > 0 ? d : Nodes.RoleOf(n)!.Duty : 0;
+
+    // ─── A pitched roof's true area ─────────────────────────────────────────
+
+    /// <summary>The area (m²) two plan polygons share.</summary>
+    static double SharedArea(IReadOnlyList<Vec2> a, IReadOnlyList<Vec2> b)
+    {
+        static IReadOnlyList<Vec2> Ccw(IReadOnlyList<Vec2> p) => Polygon2.SignedArea(p) < 0 ? [.. p.Reverse()] : p;
+        var segs = new List<RegionBooleans.Seg>();
+        foreach (var (loop, operand) in new[] { (Ccw(a), 0), (Ccw(b), 1) })
+            for (var i = 0; i < loop.Count; i++) segs.Add(new RegionBooleans.Seg(loop[i], loop[(i + 1) % loop.Count], 0, operand));
+        return RegionBooleans.Apply(segs, 2, RegionBooleans.Op.Intersect, 1e-7)
+            .Sum(r => Math.Abs(Polygon2.SignedArea(r.Outer.Pts)) - r.Holes.Sum(h => Math.Abs(Polygon2.SignedArea(h.Pts))));
+    }
+
+    /// <summary>
+    /// How much more a roof's covering is over a room than the room's plan (decision 3431): over the part of the room's plan each of its
+    /// upward faces covers (of its covering), that face's true area over its plan area (1 / cos of its pitch), averaged by the plan area; 1 for a slab
+    /// (flat), for a roof whose body is not built, or where no face of it is over the room.
+    /// </summary>
+    public static double RoofSlope(IQueryContext q, string roofId, IReadOnlyList<Vec2> ring)
+    {
+        if (ring.Count < 3 || q.Model.Get(roofId) is not { Class: IfcClass.Roof } || q.Geometry(roofId) is not { } g) return 1;
+        double plan = 0, real = 0;
+        // Its covering or its build-up's layers when it says which parts those are (not its gutters, downpipes, snow guards or timbers), else every part.
+        var parts = g.Parts.Where(x => x.Key is { } k && (k.StartsWith("covering", StringComparison.Ordinal) || k.StartsWith("layer:", StringComparison.Ordinal))).ToList();
+        foreach (var solid in (parts.Count > 0 ? parts : g.Parts).Select(x => x.Solid).OfType<Solid>())
+            foreach (var f in solid.Faces)
+            {
+                var normal = VecMath.NewellNormal(f.Outer.Select(i => solid.Vertices[i]).ToArray());
+                if (normal.Length < 1e-12) continue;
+                var nz = normal.Z / normal.Length;
+                if (nz < 0.05) continue;
+                var shared = SharedArea([.. f.Outer.Select(i => solid.Vertices[i].Xy)], ring);
+                if (shared <= 1e-9) continue;
+                plan += shared;
+                real += shared / nz;
+            }
+        return plan > 1e-9 ? real / plan : 1;
+    }
 
     // ─── H1: the rooms ──────────────────────────────────────────────────────
 
@@ -186,6 +228,8 @@ public static class HeatingCalc
                         openings += o.Area;
                     }
                     var area = Math.Max(0, surf.Area - openings);
+                    // A pitched roof loses through its sloped area, not the room's plan (the energy model writes its top flat).
+                    if (surf.Type == "Roof" && surf.ElementId is { } roofId) area *= RoofSlope(q, roofId, [.. surf.Points.Select(p => p.Xy)]);
                     if (area <= 1e-9) continue;
                     if (constructions.TryGetValue(surf.ConstructionId, out var con) && con.U is { } cu)
                     {

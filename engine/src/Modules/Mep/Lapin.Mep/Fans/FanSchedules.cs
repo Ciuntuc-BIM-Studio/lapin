@@ -66,50 +66,42 @@ public sealed class FanSchedule : IScheduleSource
 }
 
 /// <summary>
-/// The rooms' extract check (report #55, optional): for each bathroom, WC and kitchen, and each room with a fan, its
-/// volume, the extract it needs and what its fans give. Needed: the room's volume times its air changes (a bathroom 8 an
-/// hour, a WC 6, a kitchen 6, another room with a fan 4), at least the usual minimum (a bathroom 54 m³/h, 15 l/s; a WC
-/// 25 m³/h; a kitchen 108 m³/h, 30 l/s). Indicative values, to check against the norm the project follows.
+/// The rooms' extract check (report #55, optional): for each room whose use needs an extract, and each room with a fan, its volume,
+/// the extract it needs and what its fans give. Needed (decision 3431): what the project's room table says of its use, as ventilation
+/// reads it (<see cref="RoomSettings"/>, one source of values): the larger of the use's extract and its volume × the extract air changes,
+/// the room's own extract over them (a bathroom 15 L/s = 54 m³/h or 8 an hour, a WC 7 L/s = 25.2 m³/h or 6, a kitchen 30 L/s =
+/// 108 m³/h or 6, by Lapin's table). Indicative values, to check against the norm the project follows.
 /// </summary>
 public sealed class FanRoomCheck : IScheduleSource
 {
     public string Kind => "fanRooms";
     public string Label => "Room extract check";
 
-    public static (double AirChanges, double Minimum) Rule(string? function) => function switch
-    {
-        "Bath" => (8, 54),
-        "WC" => (6, 25),
-        "Kitchen" => (6, 108),
-        _ => (4, 0),
-    };
+    /// <summary>A use's extract air changes (1/h) and least extract (m³/h), from the project's table.</summary>
+    public static (double AirChanges, double Minimum) Rule(RoomSettings s, string use) => (s.Field(use, "extractChanges"), s.Field(use, "extract") * 3.6);
 
-    /// <summary>A room's needed extract (m³/h) for its volume and function.</summary>
-    public static double Required(double volume, string? function)
+    /// <summary>A room's needed extract (m³/h) for its volume and use.</summary>
+    public static double Required(RoomSettings s, double volume, string use)
     {
-        var (ach, min) = Rule(function);
+        var (ach, min) = Rule(s, use);
         return Math.Max(min, ach * volume);
     }
 
-    static bool Wet(Entity room)
+    /// <summary>The use a room takes in the table: its function's or name's row, else a bathroom, WC or kitchen told by its name (Romanian too).</summary>
+    static string UseOf(RoomSettings s, Entity room)
     {
-        var f = room.Str("function");
-        if (f is "Bath" or "WC" or "Kitchen") return true;
+        var use = s.UseOf(room);
+        if (use != RoomSettings.Other) return use;
         var n = room.Name.ToLowerInvariant();
-        return n.Contains("bath") || n.Contains("baie") || n.Contains("wc") || n.Contains("toilet") || n.Contains("shower") || n.Contains("dus");
-    }
-
-    static string? Function(Entity room)
-    {
-        if (room.Str("function") is { Length: > 0 } f) return f;
-        var n = room.Name.ToLowerInvariant();
-        return n.Contains("bath") || n.Contains("baie") || n.Contains("shower") || n.Contains("dus") ? "Bath" : n.Contains("wc") || n.Contains("toilet") ? "WC" : n.Contains("kitchen") || n.Contains("bucat") ? "Kitchen" : null;
+        var guess = n.Contains("bath") || n.Contains("baie") || n.Contains("shower") || n.Contains("dus") ? "Bath" : n.Contains("wc") || n.Contains("toilet") ? "WC" : n.Contains("kitchen") || n.Contains("bucat") ? "Kitchen" : null;
+        return guess != null && s.Uses.Contains(guess, StringComparer.OrdinalIgnoreCase) ? guess : use;
     }
 
     public ScheduleGrid Grid(IQueryContext q)
     {
         var m = q.Model;
         var rooms = FanRooms.Of(q);
+        var settings = RoomSettings.Of(m);
         var byRoom = new Dictionary<string, double>();
         foreach (var fan in m.OfClass(ExhaustFans.Class))
             if (FanRooms.RoomOf(m, rooms, fan) is { } room) byRoom[room.Id] = byRoom.GetValueOrDefault(room.Id) + ExhaustFans.SpecOf(m, fan).Airflow;
@@ -117,12 +109,12 @@ public sealed class FanRoomCheck : IScheduleSource
         var keys = new List<string?>();
         foreach (var (room, _, outline) in rooms.OrderBy(r => r.Room.Str("number") ?? r.Room.Name, StringComparer.Ordinal))
         {
-            if (!Wet(room) && !byRoom.ContainsKey(room.Id)) continue;
             var volume = Rooms.MeasuresOf(room, outline, m).NetVolume;
-            var function = Function(room);
-            var need = Required(volume, function);
+            var use = UseOf(settings, room);
+            var need = RoomSettings.Own(room, "extract") is { } own ? own * 3.6 : Required(settings, volume, use);
+            if (need <= 0 && !byRoom.ContainsKey(room.Id)) continue;
             var given = byRoom.GetValueOrDefault(room.Id);
-            rows.Add([FanRooms.Label(room), function ?? "", FanRooms.N(volume, "0.0"), FanRooms.N(Rule(function).AirChanges), FanRooms.N(need), FanRooms.N(given), given + 1e-6 >= need ? "OK" : given > 0 ? "Too little" : "No fan"]);
+            rows.Add([FanRooms.Label(room), use == RoomSettings.Other ? "" : use, FanRooms.N(volume, "0.0"), FanRooms.N(Rule(settings, use).AirChanges), FanRooms.N(need), FanRooms.N(given), given + 1e-6 >= need ? "OK" : given > 0 ? "Too little" : "No fan"]);
             keys.Add(room.Id);
         }
         return new ScheduleGrid(Label, ["Room", "Function", "Volume (m³)", "Air changes (1/h)", "Needed (m³/h)", "Fans (m³/h)", "Check"], rows, keys);
