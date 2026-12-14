@@ -220,7 +220,7 @@ public static class Rebar3D
         }
         // The free bars of the model (decision 1426): the view draws their bodies from LOD 300; here their labels, by the bars' style,
         // beside where the view sees them (a plan its own storey's), placed and dragged as any generated label (key "model"). A set
-        // (decision 3478-3480) is labelled by the free sets' style; seen face on, from the copies its display shows (the others are not
+        // (decision 3480-3482) is labelled by the free sets' style; seen face on, from the copies its display shows (the others are not
         // drawn: RebarDisplay.PartFilter), marked by a string from its first bar to its last across their middles, „4Ø16/120”.
         if (ViewDetail.Of(m, c.View) < PlanDetail.Lod300) yield break;
         var axes = (c.Frame.Right, c.Frame.Up);

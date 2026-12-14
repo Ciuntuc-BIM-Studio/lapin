@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
-  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3478-3482).
+  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "ເລືອກເຫຼັກທີ່ສະແດງ",
   "Bars in the middle": "ເຫຼັກກາງ",
   "Chosen bars": "ເຫຼັກທີ່ເລືອກ",

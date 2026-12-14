@@ -1,7 +1,7 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
-  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3478-3482).
+  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "เลือกเหล็กที่แสดง",
   "Bars in the middle": "เหล็กตรงกลาง",
   "Chosen bars": "เหล็กที่เลือก",

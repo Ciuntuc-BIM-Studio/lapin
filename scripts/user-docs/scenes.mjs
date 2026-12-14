@@ -19335,7 +19335,7 @@ export const scenes = [
     },
   },
   {
-    // Reinforcement shown symbolically (docs/plan-rebar-symbolic.md, decisions 3478-3482): a mat's bars as one set of twelve
+    // Reinforcement shown symbolically (docs/plan-rebar-symbolic.md, decisions 3480-3484): a mat's bars as one set of twelve
     // free bars, its three middle bars shown in the structural plan at LOD 300, its string ended by closed arrowheads, tagged
     // 12Ø12/200 with its balloon; then its properties' Shown block.
     id: 'rebar-symbolic',

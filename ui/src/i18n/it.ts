@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
-  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3478-3482).
+  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Scegli la barra mostrata",
   "Bars in the middle": "Barre al centro",
   "Chosen bars": "Barre scelte",

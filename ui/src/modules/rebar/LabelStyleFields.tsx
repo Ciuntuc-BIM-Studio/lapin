@@ -10,7 +10,7 @@ import { query, useSession } from '../../engine/session';
 import { NumberField } from '../../shell/cells';
 import { listSymbols } from '../core/symbols/symbols';
 
-/** The string's built-in ends (decision 3481), and the project's own symbols offered beside them (decision 3482). */
+/** The string's built-in ends (decision 3483), and the project's own symbols offered beside them (decision 3484). */
 const ENDS: { id: string; label: string }[] = [{ id: 'tick', label: 'Tick' }, { id: 'slash', label: 'Slash' }, { id: 'arrow', label: 'Open arrow' }, { id: 'closedArrow', label: 'Closed arrow' }, { id: 'dot', label: 'Dot' }, { id: 'none', label: 'Nothing' }];
 
 function useProjectSymbols(): { id: string; name: string }[] {
@@ -34,7 +34,7 @@ function EndSelect({ value, symbols, onChange, testId }: { value: string; symbol
 
 export interface LabelStyle {
   parts: string[]; balloon: boolean; direction: string; side: string; offset: number; leader: 'none' | 'one' | 'each'; line: 'none' | 'string';
-  /** What marks a string's ends (decision 3481): tick (default), slash, arrow, closedArrow, dot, none, or symbol:<id>; their size (paper mm), pen (mm) and colour (null: each one's own, the leader's, the label's). */
+  /** What marks a string's ends (decision 3483): tick (default), slash, arrow, closedArrow, dot, none, or symbol:<id>; their size (paper mm), pen (mm) and colour (null: each one's own, the leader's, the label's). */
   startSymbol?: string; endSymbol?: string; symbolSize?: number | null; symbolWeight?: number | null; symbolColor?: string | null;
 }
 export type LabelStylePatch = Partial<Record<keyof LabelStyle, LabelStyle[keyof LabelStyle] | null>>;
@@ -53,7 +53,7 @@ export interface RebarSettings {
   lapDiameters?: number | null;
   /** How marks are written: a pattern over the prefix of the bar's shape group (decision 729). */
   marks?: MarkSettings;
-  /** Which bars each kind of distribution shows by default (decision 3478), resolved: runs, sets, freeSets. */
+  /** Which bars each kind of distribution shows by default (decision 3480), resolved: runs, sets, freeSets. */
   display?: Partial<Record<'runs' | 'sets' | 'freeSets', unknown>>;
 }
 

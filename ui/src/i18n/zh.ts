@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
-  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3478-3482).
+  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "选择显示的钢筋",
   "Bars in the middle": "中间的钢筋",
   "Chosen bars": "选定的钢筋",

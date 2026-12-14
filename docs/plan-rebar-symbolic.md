@@ -1,6 +1,8 @@
 # Armarea reprezentată simbolic: ce bare se văd dintr-o distribuție, simbolurile capetelor, etichetele barelor libere
 
-Cerută de utilizator (14.12.2026): armarea trebuie să se poată reprezenta **simbolic**, ca în Revit și în alte programe de detaliere și ca în vechiul său *Configurator Armare*: într-o vedere, o distribuție de bare arată doar câteva bare (de pildă trei din mijloc sau una singură, aleasă de utilizator), cu simboluri ca de cotă la începutul și la sfârșitul distribuției, plus etichetele și baloanele ei; totul configurabil. Deciziile 3478 și următoarele în `decisions-pending.md`.
+Cerută de utilizator (14.12.2026): armarea trebuie să se poată reprezenta **simbolic**, ca în Revit și în alte programe de detaliere și ca în vechiul său *Configurator Armare*: într-o vedere, o distribuție de bare arată doar câteva bare (de pildă trei din mijloc sau una singură, aleasă de utilizator), cu simboluri ca de cotă la începutul și la sfârșitul distribuției, plus etichetele și baloanele ei; totul configurabil. Deciziile 3480–3484 în `decisions-pending.md`.
+
+**Stadiul (14.12.2026): S1–S6 făcute** pe ramura `rebar-symbolic`. Rămase: șirul unui set liber pe traseu curb merge pe coardă; textul șirului stă peste bare (ca la seturile 2D); suprascrierea pe vedere nu are încă o bifă în Proprietăți (comanda `rebar.display {viewId}` și `rebar.showBar {thisView}` o fac).
 
 ## Ce există (verificat pe origin/main e3a6fa12c)
 

@@ -1,5 +1,5 @@
 /**
- * Which bars a distribution, a rebar set or a free bar set draws in views (docs/plan-rebar-symbolic.md, decision 3478): the mode,
+ * Which bars a distribution, a rebar set or a free bar set draws in views (docs/plan-rebar-symbolic.md, decision 3480): the mode,
  * which one, how many in the middle, the list typed from 1, and the bar picked with a click in a view (Pick in the view: that bar
  * alone; Add in the view: into the list). Every change is one `rebar.display` (or `rebar.showBar` for a click); the project's
  * defaults are set in Rebar settings with the same fields.

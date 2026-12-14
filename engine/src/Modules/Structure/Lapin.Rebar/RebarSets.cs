@@ -337,7 +337,7 @@ public static class RebarSets
             if (faceOn)
             {
                 var places = laid.Pieces.Select(p => p.Position).Distinct().Order().ToList();
-                // The view's display for it, its own (or its old show), the project's, the middle one (decision 3478).
+                // The view's display for it, its own (or its old show), the project's, the middle one (decision 3480).
                 var keep = RebarDisplay.Of(e, "sets", st, c.View).Pick(places.Count).Select(i => places[i]).ToList();
                 shown = laid.Pieces.Where(p => keep.Contains(p.Position));
             }
@@ -542,7 +542,7 @@ public static class RebarSets
 
         // A set in a slab, a footing or a straight wall: {host | viewId + at | viewId + region, layer?, direction? (x, y, horizontal, vertical) | angle?,
         // diameter?, mode? (spacing, count), step?, count?, cover?, region?: [[x, y]…] (a slab's, in plan), legs?, splice?, lap?: m, lapDiameters?, stagger?: true | m,
-        // show?, display?: {mode, index?, count?, indices?} (decision 3478), mark?, markPrefix?, partition?, steel?}.
+        // show?, display?: {mode, index?, count?, indices?} (decision 3480), mark?, markPrefix?, partition?, steel?}.
         r.Command("addSet", "Rebar set", (ctx, a) =>
         {
             var host = HostOf(ctx, a);

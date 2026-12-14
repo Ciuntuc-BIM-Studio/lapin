@@ -8,7 +8,7 @@ using Lapin.Platform;
 namespace Lapin.Rebar;
 
 /// <summary>
-/// Which bars of a distribution a view draws (docs/plan-rebar-symbolic.md, decision 3478): all of them, the ends (the first, the
+/// Which bars of a distribution a view draws (docs/plan-rebar-symbolic.md, decision 3480): all of them, the ends (the first, the
 /// middle and the last, as <c>show: "ends"</c> always drew), one (the middle one, or the one at <see cref="Index"/> from the start),
 /// <see cref="Count"/> in the middle, or a list of indices. Kept as <c>display</c> on a distribution, a rebar set or a set of free
 /// bars, on a view over the element (<c>rebarDisplay</c>), and by kind in the project's settings; an old <c>show</c> reads as its mode.
@@ -237,7 +237,7 @@ public static class RebarDisplay
     public static HashSet<int>? ShownIn(IQueryContext q, Entity view, Entity e) => Memos.GetValue(q.Model, _ => new Memo()).Shown(q, view, e);
 
     /// <summary>
-    /// The copies a symbolic display leaves out of a plan, a section or an elevation (decision 3478): never drawn, so the hidden-line
+    /// The copies a symbolic display leaves out of a plan, a section or an elevation (decision 3480): never drawn, so the hidden-line
     /// pass never sees them; a 3D view, the quantities, the schedule and the exports keep every bar.
     /// </summary>
     public sealed class PartFilter : IViewPartFilter

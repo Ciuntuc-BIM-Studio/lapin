@@ -15,7 +15,7 @@ import { LabelStyleFields, MARK_GROUPS, useRebarSettings, type LabelKind, type M
 const KINDS: { id: LabelKind; label: string }[] = [{ id: 'bars', label: 'Bars' }, { id: 'stirrups', label: 'Stirrups on the type' }, { id: 'columnBars', label: 'Column bars' }, { id: 'runs', label: 'Distributions' }, { id: 'sets', label: 'Rebar sets' }, { id: 'freeSets', label: 'Free bar sets' }];
 const SHOWN_KINDS: { id: DisplayKind; label: string }[] = [{ id: 'runs', label: 'Distributions' }, { id: 'sets', label: 'Rebar sets' }, { id: 'freeSets', label: 'Free bar sets' }];
 
-/** Which bars each kind of distribution shows where it says nothing itself (decision 3478). */
+/** Which bars each kind of distribution shows where it says nothing itself (decision 3480). */
 function ShownDefaults({ s }: { s: Settings }) {
   return (
     <div data-field="rebar-shown-defaults">

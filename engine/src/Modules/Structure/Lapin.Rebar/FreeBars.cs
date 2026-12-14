@@ -860,7 +860,7 @@ public static class FreeBars
         }
         if (a.ContainsKey(FreeBarHosts.FollowKey)) { if (a[FreeBarHosts.FollowKey] is JsonValue fv && fv.TryGetValue<bool>(out var follow) && !follow) attrs[FreeBarHosts.FollowKey] = false; else attrs.Remove(FreeBarHosts.FollowKey); }
         if (a.ContainsKey("excludeSchedule")) { if (a["excludeSchedule"] is JsonValue ev && ev.TryGetValue<bool>(out var ex) && ex) attrs["excludeSchedule"] = true; else attrs.Remove("excludeSchedule"); }
-        // Which of a set's bars the views draw (decision 3478) and its label's own style (decision 3480), as a set's.
+        // Which of a set's bars the views draw (decision 3480) and its label's own style (decision 3482), as a set's.
         if (a.ContainsKey(RebarDisplay.Key)) { if (BarDisplay.Checked(a[RebarDisplay.Key]) is { } dv) attrs[RebarDisplay.Key] = dv; else attrs.Remove(RebarDisplay.Key); }
         if (a.ContainsKey(LabelStyle.Key))
         {

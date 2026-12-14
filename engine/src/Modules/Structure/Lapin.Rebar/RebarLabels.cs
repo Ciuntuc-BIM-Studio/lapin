@@ -30,8 +30,8 @@ public sealed record LabelStyle(IReadOnlyList<string> Parts, bool Balloon, strin
     public string Kind { get; init; } = "bars";
 
     /// <summary>
-    /// What marks a string's ends (decision 3481): Lapin's 2 mm tick (the default, drawn as before), an oblique slash, an open or a
-    /// closed arrowhead, a dot, nothing, or a symbol of the user's (<c>symbol:&lt;id&gt;</c>, a <c>LapinSymbol</c>, decision 3482).
+    /// What marks a string's ends (decision 3483): Lapin's 2 mm tick (the default, drawn as before), an oblique slash, an open or a
+    /// closed arrowhead, a dot, nothing, or a symbol of the user's (<c>symbol:&lt;id&gt;</c>, a <c>LapinSymbol</c>, decision 3484).
     /// </summary>
     public static readonly string[] EndSymbols = ["tick", "slash", "arrow", "closedArrow", "dot", "none"];
     public const string SymbolPrefix = "symbol:";
@@ -57,7 +57,7 @@ public sealed record LabelStyle(IReadOnlyList<string> Parts, bool Balloon, strin
         "columnBars" => new LabelStyle(["count", "diameter"], true, "horizontal", "auto", 4, "each", "none") { Kind = kind },
         // A rebar set's tag (decision 730, Revit's multi-rebar annotation): the distribution line on the bars, „12Ø12/150 B1”.
         "sets" => new LabelStyle(["count", "diameter", "step", "layer"], true, "along", "auto", 0, "one", "string") { Kind = kind },
-        // A set of free bars (decision 3480): as a rebar set's, its string across the bars' middle, „4Ø16/120”.
+        // A set of free bars (decision 3482): as a rebar set's, its string across the bars' middle, „4Ø16/120”.
         "freeSets" => new LabelStyle(["count", "diameter", "step"], true, "along", "auto", 0, "one", "string") { Kind = kind },
         _ => new LabelStyle(["count", "diameter", "length"], true, "horizontal", "auto", 4, "each", "none") { Kind = kind },
     };
@@ -422,7 +422,7 @@ public static class RebarLabels
         var line = sp.Path.Line(0, length, y);
         mk.Polyline(line, false, RebarShapes.AnnotationLayer, LeaderWidth, r.Color);
         var ticks = new List<double>();
-        // Its ends Lapin's own ticks: drawn with the bars' ticks, as they always were; else the bars' ticks, then each end's symbol (decision 3481).
+        // Its ends Lapin's own ticks: drawn with the bars' ticks, as they always were; else the bars' ticks, then each end's symbol (decision 3483).
         var plain = r.Style.PlainEnds;
         foreach (var s in (plain ? sp.Stations.Concat([0, length]) : sp.Stations.Where(s => s > 1e-6 && s < length - 1e-6)).OrderBy(s => s))
             if (ticks.Count == 0 || s - ticks[^1] > 1e-6) ticks.Add(s);
@@ -465,9 +465,9 @@ public static class RebarLabels
     }
 
     /// <summary>
-    /// One end of a string marked by its symbol (decision 3481) at <paramref name="p"/>, <paramref name="outward"/> the way the string
+    /// One end of a string marked by its symbol (decision 3483) at <paramref name="p"/>, <paramref name="outward"/> the way the string
     /// leaves it (a unit vector in the view): a tick across the line, a slash at 45°, an arrowhead with its point on the end (open: two
-    /// strokes; closed: filled), a filled dot, nothing; a symbol of the user's laid with its +y outward (decision 3482). Sized, weighted
+    /// strokes; closed: filled), a filled dot, nothing; a symbol of the user's laid with its +y outward (decision 3484). Sized, weighted
     /// and coloured by the style. A tick and a slash lie by the string's own direction (<paramref name="tangent"/>), the same way at both
     /// ends, as the ticks always were drawn.
     /// </summary>

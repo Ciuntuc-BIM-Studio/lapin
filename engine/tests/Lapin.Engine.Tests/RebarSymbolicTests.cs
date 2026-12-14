@@ -10,7 +10,7 @@ using Lapin.Structure;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// Reinforcement shown symbolically (docs/plan-rebar-symbolic.md, decisions 3478-3482): which bars of a distribution a view draws
+/// Reinforcement shown symbolically (docs/plan-rebar-symbolic.md, decisions 3480-3484): which bars of a distribution a view draws
 /// (all, the ends, one, some in the middle, a list), for the drawn distributions, the rebar sets and the free bar sets; the copies
 /// a free set does not show never reach the drawing (nor its hidden lines), while 3D, the schedule and the quantities keep them all.
 /// </summary>

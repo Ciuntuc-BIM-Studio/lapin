@@ -26,7 +26,7 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
 
     public IReadOnlyDictionary<string, JsonObject> Labels { get; init; } = Labels ?? new Dictionary<string, JsonObject>();
 
-    /// <summary>Which bars a distribution, a rebar set and a free bar set show by default (decision 3478, <see cref="RebarDisplay.Kinds"/>): a display by kind.</summary>
+    /// <summary>Which bars a distribution, a rebar set and a free bar set show by default (decision 3480, <see cref="RebarDisplay.Kinds"/>): a display by kind.</summary>
     public IReadOnlyDictionary<string, JsonObject> Display { get; init; } = new Dictionary<string, JsonObject>();
 
     /// <summary>How the project writes the diameter, the step, the length and the schedule's headings (decision 864; kept in the project's <c>notations</c>, not here).</summary>
@@ -71,7 +71,7 @@ public sealed record RebarSettings(bool ColorByDiameter = true, double TextHeigh
     public JsonObject ToJson()
     {
         var o = Fields();
-        // Kept only when the project sets one (decision 3478), so the settings of a project that never did are as they were.
+        // Kept only when the project sets one (decision 3480), so the settings of a project that never did are as they were.
         if (Display.Count > 0) o["display"] = new JsonObject(Display.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value.DeepClone())));
         return o;
     }
@@ -469,7 +469,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         RebarSchedule.RegisterTemplate(r);
         // Free-form bars in the model, IfcReinforcingBar with an editable 3D centreline (decision 928, GitHub #169).
         FreeBars.Register(r);
-        // A symbolic display leaves the set's other copies out of plans, sections and elevations (decision 3478).
+        // A symbolic display leaves the set's other copies out of plans, sections and elevations (decision 3480).
         r.Service<IViewPartFilter>(new RebarDisplay.PartFilter());
 
         // A bar on a view: {viewId, shape, at: [x, y], params?: {key: m}, vertices?, diameter?, mark?, count?, rotation?, mirrorX?, mirrorY?, hooks?: {start?: {angle, length, flip}, end?}, view?, steel?, layer?, array?, excludeSchedule?}.
@@ -595,7 +595,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
                     if (!LabelStyle.Kinds.Contains(k)) throw new CommandException($"Labels are styled for bars, stirrups, columnBars, runs and sets, not „{k}”.");
                     if (LabelStyle.Patch(labels.GetValueOrDefault(k), v) is { } patched) labels[k] = patched; else labels.Remove(k);
                 }
-            // Which bars each kind of distribution shows by default (decision 3478): {runs?, sets?, freeSets?: a display | null}.
+            // Which bars each kind of distribution shows by default (decision 3480): {runs?, sets?, freeSets?: a display | null}.
             var display = new Dictionary<string, JsonObject>(now.Display);
             if (a["display"] is JsonObject dpo)
                 foreach (var (k, v) in dpo)
@@ -629,7 +629,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         // A generated group's label (a type's stirrups, a column's bars, a bar seen in another view) put where the user dragged it, on the view:
         // {viewId, owner, key, at?: [x, y] | null, elbow?: [x, y] | null, offset?: mm | null} (a bar's or a distribution's own label goes through update/updateRun).
         r.Command("placeLabel", "Place label", (ctx, a) => { RebarLabels.Place(ctx, a); return null; });
-        // Which bars a distribution, a rebar set or a free bar set shows (decision 3478): {id, viewId?, display: a mode or {mode, index?, count?, indices?} | null};
+        // Which bars a distribution, a rebar set or a free bar set shows (decision 3480): {id, viewId?, display: a mode or {mode, index?, count?, indices?} | null};
         // with a view, on that view alone (its rebarDisplay), else on the element.
         r.Command("display", "Shown bars", (ctx, a) =>
         {
@@ -638,7 +638,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
             RebarDisplay.Set(ctx, e, view, a["display"]);
             return null;
         });
-        // The bar of a distribution nearest to a point clicked in a view made the one shown (decision 3478): {id, viewId, at: [x, y], add?: the
+        // The bar of a distribution nearest to a point clicked in a view made the one shown (decision 3480): {id, viewId, at: [x, y], add?: the
         // bar put in (or taken out of) the list shown, thisView?: on the view alone}. Returns {index, display}.
         r.Command("showBar", "Shown bar", (ctx, a) =>
         {
@@ -1122,7 +1122,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         // Each bar seen across the path: a stirrup in a beam's section is a line as tall as it is (b), in plan as wide (a).
         var size = e.NumOrNull("size") ?? (s.Shape == "stirrup" ? s["b"] : Math.Max(ext.Max.Y - ext.Min.Y, ext.Max.X - ext.Min.X));
         var side = e.Num("side");
-        // The bars it shows (decision 3478): the view's display for it, its own, the project's, all.
+        // The bars it shows (decision 3480): the view's display for it, its own, the project's, all.
         List<double> drawn = [.. RebarDisplay.Of(e, "runs", st, c.View).Pick(positions.Count).Select(i => positions[i])];
         foreach (var st0 in drawn)
         {

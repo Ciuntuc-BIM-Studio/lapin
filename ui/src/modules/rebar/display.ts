@@ -1,5 +1,5 @@
 /**
- * Which bars of a distribution a view draws (docs/plan-rebar-symbolic.md, decision 3478): all, the ends (the first, the middle and
+ * Which bars of a distribution a view draws (docs/plan-rebar-symbolic.md, decision 3480): all, the ends (the first, the middle and
  * the last), one (the middle one, or the one chosen), some in the middle, or a list. The engine keeps it as `display` on the
  * distribution, the rebar set or the free bar set (an old `show` reads as its mode), on a view over the element, and by kind in
  * the project's settings. Indices are counted from 0 in the engine and from 1 in the interface.

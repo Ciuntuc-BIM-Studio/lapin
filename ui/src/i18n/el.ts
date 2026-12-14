@@ -1,7 +1,7 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
-  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3478-3482).
+  // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Επιλογή της ράβδου που φαίνεται",
   "Bars in the middle": "Ράβδοι στη μέση",
   "Chosen bars": "Επιλεγμένες ράβδοι",
