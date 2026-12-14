@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "lapin-devtasks": {
+      "command": "node",
+      "args": ["/Users/<you>/.config/lapin-devtasks/mcp.mjs"],
+      "env": { "DEVTASKS_URL": "https://tasks.example" }
+    }
+  }
+}
