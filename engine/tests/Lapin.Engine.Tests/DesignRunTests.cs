@@ -562,6 +562,73 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_column_whose_control_perimeter_is_cut_at_a_reentrant_corner_is_named()
+    {
+        // 6.4.2(1) Figure 6.20 gives the reduced perimeters of a column at a slab's own corner, where the control perimeter at 2d
+        // is cut by two sides meeting there. A notch in the slab's outline cuts it at a re-entrant corner instead, where the slab
+        // wraps round the column on three sides: the corner formula's single quarter arc does not describe that cut, so the column
+        // is named in the slab's notes rather than read on the full interior perimeter as if nothing cut it.
+        var t = AnalysisRunTests.Frame6x4(rebar: false);
+        var f = t.F;
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(t.Slab) });
+        var slabType = (string)f.Run("architecture.createSlabType", new JsonObject
+        {
+            ["name"] = "Floor 20 notch", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        // A rectangular notch 1.20 m wide, 2.15 m deep, cut into the top edge between the corner columns.
+        var pts = new JsonArray(
+            new JsonArray(-0.15, -0.15), new JsonArray(6.15, -0.15), new JsonArray(6.15, 4.15), new JsonArray(3.6, 4.15),
+            new JsonArray(3.6, 2.0), new JsonArray(2.4, 2.0), new JsonArray(2.4, 4.15), new JsonArray(-0.15, 4.15));
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = t.First, ["points"] = pts, ["typeId"] = slabType })!["id"]!;
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "CC100x100", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 1.0, ["depth"] = 1.0 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        // A 1 m square column 0.60 m in from each side of the notch, 0.10 m short of its re-entrant corner at (2.40, 2.00): the
+        // distance to the vertex is 0.141 m, inside the 2d = 0.308 m rounded offset, while its whole footprint is in the slab.
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 1.8, ["y"] = 1.4, ["typeId"] = type });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 1.8, ["y"] = 1.4 });
+        var surface = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        var notes = surface["notes"]!.AsArray().Select(n => (string)n!).ToList();
+        Assert.Contains(notes, n => n.Contains("CC100x100") && n.Contains("the control perimeter is cut at a re-entrant corner of the slab, which Figure 6.20 does not cover"));
+        Assert.DoesNotContain(surface["checks"]!.AsArray(), c => ((string?)c!["key"])?.StartsWith("concrete.punching") == true);
+    }
+
+    [Fact]
+    public void A_chamfered_slabs_side_is_asked_against_the_rounded_ring_the_links_make()
+    {
+        // The outermost link ring is the column's rounded offset by Last, so toward a side at 45° it reaches the column's half
+        // extent there plus Last, not a square offset's corner (√2 Last). A 0.3 m square column flush with the bottom edge of a
+        // slab chamfered at 45° near its corner stands 1.011 m from the chamfer: a ring of Last between 0.57 m and 0.80 m clears
+        // it, and the check reports no layout that does not fit.
+        var t = AnalysisRunTests.Frame6x4(rebar: true);
+        var f = t.F;
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(t.Slab) });
+        var slabType = (string)f.Run("architecture.createSlabType", new JsonObject
+        {
+            ["name"] = "Floor 20 chamfer", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        var pts = new JsonArray(
+            new JsonArray(-0.15, 0), new JsonArray(5, 0), new JsonArray(6, 1), new JsonArray(6, 4.15), new JsonArray(-0.15, 4.15));
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = t.First, ["points"] = pts, ["typeId"] = slabType })!["id"]!;
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "CE30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 4, ["y"] = 0.15, ["typeId"] = type });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 4, ["y"] = 0.15 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 8.2 });
+        var (check, _) = PunchingOf(f, slab, "CE30x30");
+        output.WriteLine(check.ToJsonString());
+        var note = (string?)check["note"];
+        Assert.Contains("Punching shear reinforcement is required", note);
+        // Between (1.011 - 0.212)/√2 = 0.565 m and 1.011 - 0.212 = 0.799 m: the square offset's corner reaches past the
+        // chamfer while the rounded ring stops short of it.
+        Assert.InRange(Val(check, "outermost"), 0.565, 0.799);
+        Assert.DoesNotContain("does not fit", note);
+    }
+
+    [Fact]
     public void A_corner_column_gets_its_punching_check_on_the_quarter_perimeter()
     {
         var t = AnalysisRunTests.Frame6x4(rebar: true);

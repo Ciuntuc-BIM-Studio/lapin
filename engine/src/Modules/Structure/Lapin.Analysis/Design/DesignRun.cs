@@ -1295,7 +1295,12 @@ public sealed class DesignRun
             // one arc, u1* = c1 + c2 + πd, and u0 is the face perimeter there, 1.5d up each side at most (6.4.5(3)). β is Figure
             // 6.21N's simplified value for the position, 1.4 at an edge column and 1.5 at a corner one (6.4.3(3)).
             var sides = NearEdges(outline, centre, double.MaxValue);
-            var cutAt = Enumerable.Range(0, sides.Count).Where(i => sides[i].Distance < HalfExtent(sides[i].Out) + 2 * d - 1e-9).ToList();
+            // A side cuts the basic control perimeter where the rounded offset of the column by 2d leaves the slab across it: the
+            // side's segment, its ends included, comes within 2d of the column's section. The side's supporting line sets the
+            // setback the reduced perimeter is measured from; the segment's nearest point sets the ring's clearance.
+            var cutAt = Enumerable.Range(0, sides.Count)
+                .Where(i => SectionDistance(outline[sides[i].At], outline[(sides[i].At + 1) % outline.Count], centre, turn, round, sh.Depth, sh.Width) < 2 * d - 1e-9)
+                .ToList();
             var cut = cutAt.Select(i => sides[i]).ToList();
             var position = cut.Count == 0 ? "interior" : cut.Count == 1 ? "edge" : "corner";
             var (u1full, u0Here, u1Here) = (u0 + 4 * Math.PI * d, u0, u0 + 4 * Math.PI * d);
@@ -1310,9 +1315,11 @@ public sealed class DesignRun
                     : cut.Count > 2 ? "the control perimeter leaves the slab across more than two of its sides, which Figure 6.20 does not cover"
                     : cut.Count >= 2 && Math.Abs(Vec2.Dot(cut[0].Out, cut[1].Out)) > Math.Sin(Math.PI / 180)
                         ? "its two nearest slab edges are not at a right angle, so the corner perimeter of Figure 6.20 does not apply"
+                    : cut.Count == 2 && Reentrant(outline, cut[0].At, cut[1].At)
+                        ? "the control perimeter is cut at a re-entrant corner of the slab, which Figure 6.20 does not cover"
                     : cut.Any(e => !Along(e.Along, eDepth) && !Along(e.Along, eWidth))
                         ? "its sides do not run along the slab's edge, so the face perimeters of 6.4.2(1) (Figure 6.20) are not worked out"
-                    : cut.Any(e => e.Distance < HalfExtent(e.Out) - 1e-3)
+                    : cut.Any(e => e.Line < HalfExtent(e.Out) - 1e-3)
                         ? "the column stands across the slab's edge, so its loaded area is not wholly in the slab"
                         : null;
                 if (why != null)
@@ -1323,8 +1330,8 @@ public sealed class DesignRun
                 // The side the edge cuts is the column's own only where its face stands on the edge: a column set back by e keeps e
                 // more of the slab and one standing a little over the edge less, so the side taken is the distance from the edge to
                 // the column's far face, Distance + HalfExtent — the full side, 2 HalfExtent, when it is flush.
-                (c1Here, c2Here) = (cut[0].Distance + HalfExtent(cut[0].Out),
-                    position == "corner" ? cut[1].Distance + HalfExtent(cut[1].Out) : 2 * HalfExtent(cut[0].Along));
+                (c1Here, c2Here) = (cut[0].Line + HalfExtent(cut[0].Out),
+                    position == "corner" ? cut[1].Line + HalfExtent(cut[1].Out) : 2 * HalfExtent(cut[0].Along));
                 // u0 is the loaded area's own perimeter: a column set back from the edge is wholly in the slab, so its loaded area
                 // is the whole section, not the setback-inclusive face c1Here/c2Here the control perimeter is measured from.
                 (c1Loaded, c2Loaded) = (2 * HalfExtent(cut[0].Out), position == "corner" ? 2 * HalfExtent(cut[1].Out) : 2 * HalfExtent(cut[0].Along));
@@ -1442,13 +1449,11 @@ public sealed class DesignRun
                 (null, not null) => "the top bars laid in y, and the project's cover and bar in x (no top set reaches the column that way)",
                 _ => "the project's cover and bar (no top set reaches the column)",
             };
-            // The outermost ring stands its Last out beyond the column's face and has to stay in the slab. Toward a side it reaches
-            // the column's half extent in that direction plus Last, a side oblique to the column's faces taking the ring's corner;
-            // at an edge or a corner column the sides it opens onto (the cut) are where the layout is drawn to stop, so only the
-            // other sides are asked. A chamfer or any other side is asked like the rest.
-            double RingToward(Vec2 u, double last) => round
-                ? sh.Width / 2 + last
-                : HalfExtent(u) + last * (Math.Abs(Vec2.Dot(u, eDepth)) + Math.Abs(Vec2.Dot(u, eWidth)));
+            // The outermost ring is the rounded offset of the column: every face and every corner stands Last out from the
+            // column's own, so toward any direction u it reaches the column's half extent there plus Last. At an edge or a corner
+            // column the sides it opens onto (the cut) are where the layout is drawn to stop, so only the other sides are asked.
+            // A chamfer or any other side is asked like the rest.
+            double RingToward(Vec2 u, double last) => HalfExtent(u) + last;
             (double Distance, double Need)? over = null;
             if (links is { } l0)
                 for (var i = 0; i < sides.Count; i++)
@@ -1571,36 +1576,81 @@ public sealed class DesignRun
     const double Beta = 1.15;
 
     /// <summary>
-    /// The slab's sides within <paramref name="reach"/> (m) of a plan point, one entry a side: its distance from the point across
-    /// it (m), its unit direction and its outward normal — the normal no edge direction can tell (two edges of one corner point
-    /// different ways), so it is the side the point is not on. Pieces of one straight side differ by a hair at a shared corner and
-    /// are kept once; two parallel sides on opposite sides of the point are two sides, not one, and so is a chamfer.
+    /// The slab's sides within <paramref name="reach"/> (m) of a plan point, one entry a side: its segment's distance from the
+    /// point (m) for the ring's clearance, its supporting line's distance from the point (m) for the setback the reduced
+    /// perimeter is measured from, its unit direction, its outward normal — the normal no edge direction can tell (two edges of
+    /// one corner point different ways), so it is the side the point is not on — and the side's starting vertex in the outline.
+    /// Pieces of one straight side differ by a hair at a shared corner and are kept once; two parallel sides on opposite sides of
+    /// the point are two sides, not one, and so is a chamfer.
     /// </summary>
-    static List<(double Distance, Vec2 Along, Vec2 Out)> NearEdges(IReadOnlyList<Vec2> ring, Vec2 p, double reach)
+    static List<(double Distance, double Line, Vec2 Along, Vec2 Out, int At)> NearEdges(IReadOnlyList<Vec2> ring, Vec2 p, double reach)
     {
         // Pieces of one straight side are collinear to within a hair at a shared corner; a chamfer is another side and stays its own.
         const double Collinear = 1e-3;
-        var found = new List<(double Distance, Vec2 Along, Vec2 Out)>();
+        var found = new List<(double Distance, double Line, Vec2 Along, Vec2 Out, int At)>();
         for (var i = 0; i < ring.Count; i++)
         {
             var (a, ab) = (ring[i], ring[(i + 1) % ring.Count] - ring[i]);
             var l2 = Vec2.Dot(ab, ab);
             if (l2 < 1e-18) continue;
             var t = Math.Clamp(Vec2.Dot(p - a, ab) / l2, 0, 1);
-            if ((p - (a + ab * t)).Length >= reach) continue;
+            var distance = (p - (a + ab * t)).Length;
+            if (distance >= reach) continue;
             var along = ab.Normalized();
             if (along.Y < -1e-12 || (Math.Abs(along.Y) <= 1e-12 && along.X < 0)) along = -along;
             // Which way is out is the side the column is not on: at an edge through the column's own centre neither reads, and such
             // a column is left out before its perimeters are read.
             var n = along.Perp;
             if (Vec2.Dot(n, p - a) > 0) n = -n;
-            var distance = (p - (a + ab * t)).Length;
+            var line = Math.Abs(Vec2.Dot(p - a, n));
             var at = found.FindIndex(e => Math.Abs(Vec2.Cross(e.Along, along)) < Math.Sin(Collinear)
                 && Vec2.Dot(e.Along, along) > 0 && Vec2.Dot(e.Out, n) > 0);
-            if (at < 0) found.Add((distance, along, n));
-            else if (distance < found[at].Distance) found[at] = (distance, along, n);
+            if (at < 0) found.Add((distance, line, along, n, i));
+            else if (distance < found[at].Distance) found[at] = (distance, line, along, n, i);
         }
         return found;
+    }
+
+    /// <summary>
+    /// The plan distance (m) from the slab side a→b to the column's section at <paramref name="centre"/>: its rectangle (the
+    /// depth along the frame's <paramref name="turn"/>, the width across it) or its circle of diameter <paramref name="width"/>.
+    /// The side is a finite segment, so a control perimeter crossing the slab outline at a re-entrant corner shows up in the
+    /// distance to the corner, which a supporting line at the centre's side would miss.
+    /// </summary>
+    static double SectionDistance(Vec2 a, Vec2 b, Vec2 centre, double turn, bool round, double depth, double width)
+    {
+        var (e1, e2) = (new Vec2(Math.Cos(turn), Math.Sin(turn)), new Vec2(-Math.Sin(turn), Math.Cos(turn)));
+        double At(double t)
+        {
+            var q = a + (b - a) * t - centre;
+            if (round) return Math.Max(0, q.Length - width / 2);
+            var (u, v) = (Math.Abs(Vec2.Dot(q, e1)) - depth / 2, Math.Abs(Vec2.Dot(q, e2)) - width / 2);
+            return Math.Sqrt(Math.Max(0, u) * Math.Max(0, u) + Math.Max(0, v) * Math.Max(0, v));
+        }
+        // The distance from a point of the segment to the convex section is convex in t, so narrowing to thirds finds its least.
+        var (lo, hi) = (0.0, 1.0);
+        for (var k = 0; k < 80; k++)
+        {
+            var (m1, m2) = (lo + (hi - lo) / 3, hi - (hi - lo) / 3);
+            if (At(m1) < At(m2)) hi = m2; else lo = m1;
+        }
+        return At((lo + hi) / 2);
+    }
+
+    /// <summary>
+    /// Whether the two slab sides starting at vertices <paramref name="a"/> and <paramref name="b"/> of the outline meet at a
+    /// re-entrant corner of the slab: the turn there goes the other way from the outline's own winding (a counter-clockwise
+    /// outline turns right into a notch). Two sides that do not share a vertex, or meet at a corner of the slab, are false.
+    /// </summary>
+    static bool Reentrant(IReadOnlyList<Vec2> ring, int a, int b)
+    {
+        var n = ring.Count;
+        var v = (a + 1) % n == b ? (a + 1) % n : (b + 1) % n == a ? (b + 1) % n : -1;
+        if (v < 0) return false;
+        var area = 0.0;
+        for (var i = 0; i < n; i++) area += Vec2.Cross(ring[i], ring[(i + 1) % n]);
+        var turn = Vec2.Cross(ring[v] - ring[(v - 1 + n) % n], ring[(v + 1) % n] - ring[v]);
+        return area * turn < 0;
     }
 
     /// <summary>
