@@ -465,6 +465,8 @@ export const RO: Record<string, string> = {
   "Clear the marquee (the selection stays)": "Șterge cadrul de selecție (selecția rămâne)",
   "Nothing in the marquee.": "Nimic în cadrul de selecție.",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "În acest stil de mouse, Shift scoate elemente din selecție; Ctrl le adaugă (Fișier → Preferințe sau stilul de mouse din bara de stare).",
+  "Click adds to the selection": "Clic adaugă la selecție",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "Doar în stilul asemănător AutoCAD, ca PICKADD din AutoCAD: un clic pe un element îl adaugă la selecție, Shift + clic îl scoate, un clic pe spațiu gol golește selecția. Dezactivat implicit: un clic înlocuiește selecția.",
   "Marquee": "Cadru de selecție",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Desenează un dreptunghi sau un poligon care rămâne pe plan și selectează ce e în el",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Cadru de selecție: primul colț [Polygon/Crossing/Clear]",

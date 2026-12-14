@@ -465,6 +465,8 @@ export const EL: Record<string, string> = {
   "Clear the marquee (the selection stays)": "Καθαρισμός του πλαισίου επιλογής (η επιλογή μένει)",
   "Nothing in the marquee.": "Τίποτα στο πλαίσιο επιλογής.",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Στο στυλ αυτό του ποντικιού το Shift αφαιρεί στοιχεία από την επιλογή· το Ctrl τα προσθέτει (Αρχείο → Προτιμήσεις ή το στυλ ποντικιού στη γραμμή κατάστασης).",
+  "Click adds to the selection": "Το κλικ προσθέτει στην επιλογή",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "Μόνο στο στυλ τύπου AutoCAD, όπως το PICKADD του AutoCAD: ένα κλικ σε στοιχείο το προσθέτει στην επιλογή, το Shift + κλικ το αφαιρεί, ένα κλικ σε κενό χώρο καθαρίζει την επιλογή. Απενεργοποιημένο από προεπιλογή: ένα κλικ αντικαθιστά την επιλογή.",
   "Marquee": "Πλαίσιο επιλογής",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Σχεδίαση ορθογωνίου ή πολυγώνου που μένει στην κάτοψη και επιλέγει ό,τι είναι μέσα του",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Πλαίσιο επιλογής: πρώτη γωνία [Polygon/Crossing/Clear]",

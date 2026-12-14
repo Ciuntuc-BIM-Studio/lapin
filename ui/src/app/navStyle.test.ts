@@ -4,7 +4,7 @@ import { boxEdges, projectSegments, takes } from '../viewport/select3d';
 import { dragTo, isWindow, regionTestOf, toggleLasso, type SelectDrag } from '../viewport/selectDrag';
 import { DEFAULT_PREFS, readPrefs } from './prefs';
 import {
-  NAV_STYLES, NAV_STYLE_IDS, clickMode, clickSelection, dragAction, modsOf, navStyleOf, pansIn2d, picksLeaf, regionMode, regionSelection, wheelFactor, zoomsToCursor, type Mods,
+  NAV_STYLES, NAV_STYLE_IDS, clickMode, clickSelection, dragAction, plainClickAdds, modsOf, navStyleOf, pansIn2d, picksLeaf, regionMode, regionSelection, wheelFactor, zoomsToCursor, type Mods,
 } from './navStyle';
 
 const none: Mods = { shift: false, ctrl: false, alt: false };
@@ -196,5 +196,32 @@ describe('the 3D selection region of a style', () => {
     const tall = projectSegments(boxEdges([0, 0, 0, 1, 1, 20]), project);
     expect(takes(boxTest({ x: 0, y: 0 }, { x: 1000, y: 1000 }, true), true, tall)).toBe(false);
     expect(takes(boxTest({ x: 1000, y: 1000 }, { x: 0, y: 0 }, false), false, tall)).toBe(true);
+  });
+});
+
+describe('Click adds to the selection (in-app report #304)', () => {
+  it('is off by default and keeps the AutoCAD-like click as it was', () => {
+    expect(DEFAULT_PREFS.clickAdds).toBe(false);
+    expect(readPrefs({}).clickAdds).toBe(false);
+    expect(readPrefs({ clickAdds: true }).clickAdds).toBe(true);
+    expect(clickMode(NAV_STYLES.autocad, none)).toBe('replace');
+    expect(clickMode(NAV_STYLES.autocad, none, false)).toBe('replace');
+  });
+  it('makes a plain click add in the AutoCAD-like style only; Shift still removes and Ctrl adds', () => {
+    expect(clickMode(NAV_STYLES.autocad, none, true)).toBe('add');
+    expect(clickMode(NAV_STYLES.autocad, m('shift'), true)).toBe('remove');
+    expect(clickMode(NAV_STYLES.autocad, m('ctrl'), true)).toBe('add');
+    for (const id of NAV_STYLE_IDS.filter((x) => x !== 'autocad')) expect(clickMode(NAV_STYLES[id], none, true)).toBe(clickMode(NAV_STYLES[id], none));
+    expect(plainClickAdds(NAV_STYLES.autocad, none, true)).toBe(true);
+    expect(plainClickAdds(NAV_STYLES.autocad, none, false)).toBe(false);
+    expect(plainClickAdds(NAV_STYLES.autocad, m('shift'), true)).toBe(false);
+    expect(plainClickAdds(NAV_STYLES.revit, none, true)).toBe(false);
+  });
+  it('keeps a clicked selected element in, and a region with no key still replaces', () => {
+    const mode = clickMode(NAV_STYLES.autocad, none, true);
+    expect(clickSelection(['a'], 'b', mode)).toEqual(['a', 'b']);
+    expect(clickSelection(['a', 'b'], 'b', mode)).toEqual(['a', 'b']);
+    expect(clickSelection(['a', 'b'], 'b', clickMode(NAV_STYLES.autocad, m('shift'), true))).toEqual(['a']);
+    expect(regionMode(NAV_STYLES.autocad, none)).toBe('replace');
   });
 });

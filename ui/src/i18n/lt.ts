@@ -475,6 +475,8 @@ export const LT: Record<string, string> = {
   "Clear the marquee (the selection stays)": "Išvalyti žymėjimo rėmelį (žymėjimas lieka)",
   "Nothing in the marquee.": "Žymėjimo rėmelyje nieko nėra.",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "Šiame pelės stiliuje Shift pašalina elementus iš pasirinkimo, o Ctrl juos prideda (Failas → Nuostatos arba pelės stilius būsenos juostoje).",
+  "Click adds to the selection": "Spustelėjimas prideda prie pasirinkimo",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "Tik į AutoCAD panašiu stiliumi, kaip AutoCAD PICKADD: spustelėjus elementą jis pridedamas prie pasirinkimo, Shift + spustelėjimas jį pašalina, spustelėjus tuščią vietą pasirinkimas išvalomas. Pagal numatytuosius nustatymus išjungta: spustelėjimas pakeičia pasirinkimą.",
   "Marquee": "Žymėjimo rėmelis",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Nubrėžti stačiakampį ar daugiakampį, kuris lieka plane ir pažymi tai, kas jame",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Žymėjimo rėmelis: pirmasis kampas [Polygon/Crossing/Clear]",

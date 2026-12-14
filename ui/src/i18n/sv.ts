@@ -465,6 +465,8 @@ export const SV: Record<string, string> = {
   "Clear the marquee (the selection stays)": "Ta bort markeringsramen (markeringen finns kvar)",
   "Nothing in the marquee.": "Inget i markeringsramen.",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "I den här musstilen tar Skift bort element ur markeringen; Ctrl lägger till dem (Arkiv → Inställningar, eller musstilen i statusfältet).",
+  "Click adds to the selection": "Klick lägger till i markeringen",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "Endast i AutoCAD-liknande stil, som AutoCADs PICKADD: ett klick på ett element lägger till det i markeringen, Skift + klick tar bort det och ett klick på tom yta rensar markeringen. Av som standard: ett klick ersätter markeringen.",
   "Marquee": "Markeringsram",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Rita en rektangel eller polygon som stannar på planen och väljer det som är i den",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Markeringsram: första hörnet [Polygon/Crossing/Clear]",

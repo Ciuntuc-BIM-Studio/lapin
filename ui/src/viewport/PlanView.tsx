@@ -8,7 +8,7 @@
 import { membersOf, pickTarget, shownSelection, useExpansion } from '../platform/groups';
 import { drillInside, pickByMods, pickClick, pickRegion, useDrill, wholeOf } from '../platform/assemblies';
 import { modsOf, pansIn2d, regionMode, regionSelection, wheelFactor, type Mods } from '../app/navStyle';
-import { currentNavStyle } from '../app/navStyleStore';
+import { clickAddsNow, currentNavStyle } from '../app/navStyleStore';
 import { orthophotos } from './textures';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
@@ -773,7 +773,7 @@ export function PlanView() {
       // A plain click on a side of what is already selected: its edge palette (forum topic 375), not the pick again.
       if (hitId && !add && !leaf && !(mods && (mods.shift || mods.ctrl || mods.alt)) && useUi.getState().selected.includes(hitId) && edgeAlong.current?.(raw)) return;
       noteAxisClick(hitId, raw);
-      if (mods) pickByMods(hitId, mods, currentNavStyle()); else pickClick(hitId, { add, leaf });
+      if (mods) pickByMods(hitId, mods, currentNavStyle(), clickAddsNow()); else pickClick(hitId, { add, leaf });
       return;
     }
     const g = tool.gesture;

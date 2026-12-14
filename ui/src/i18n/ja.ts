@@ -476,6 +476,8 @@ export const JA: Record<string, string> = {
   "Clear the marquee (the selection stays)": "範囲をクリア（選択は維持）",
   "Nothing in the marquee.": "範囲内に何もありません。",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File → Preferences, or the mouse style in the status bar).": "このマウススタイルでは、Shiftで要素を選択から外し、Ctrlで追加する（ファイル → 環境設定、またはステータスバーのマウススタイル）。",
+  "Click adds to the selection": "クリックで選択に追加",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "AutoCAD風スタイルのみ、AutoCADのPICKADDと同じ動作：要素をクリックすると選択に追加され、Shift + クリックで除外され、何もない場所をクリックすると選択が解除されます。既定ではオフ：クリックは選択を置き換えます。",
   "Marquee": "範囲選択",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "平面図上に残り、内部のものを選択する矩形または多角形を描く",
   "Marquee: first corner [Polygon/Crossing/Clear]": "範囲選択：最初の角 [ポリゴン/交差/クリア]",

@@ -467,6 +467,8 @@ export const PL: Record<string, string> = {
   "Clear the marquee (the selection stays)": "Usuń ramkę zaznaczenia (zaznaczenie zostaje)",
   "Nothing in the marquee.": "Nic w ramce zaznaczenia.",
   "Shift takes elements out of the selection in this mouse style; Ctrl adds them (File \u2192 Preferences, or the mouse style in the status bar).": "W tym stylu myszy Shift usuwa elementy z zaznaczenia, a Ctrl je dodaje (Plik → Preferencje lub styl myszy na pasku stanu).",
+  "Click adds to the selection": "Kliknięcie dodaje do zaznaczenia",
+  "Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.": "Tylko w stylu AutoCAD, jak PICKADD w AutoCAD: kliknięcie elementu dodaje go do zaznaczenia, Shift + kliknięcie go usuwa, kliknięcie pustego miejsca czyści zaznaczenie. Domyślnie wyłączone: kliknięcie zastępuje zaznaczenie.",
   "Marquee": "Ramka zaznaczenia",
   "Draw a rectangle or polygon that stays on the plan and selects what is in it": "Narysuj prostokąt lub wielokąt, który zostaje na rzucie i zaznacza to, co jest w nim",
   "Marquee: first corner [Polygon/Crossing/Clear]": "Ramka zaznaczenia: pierwszy narożnik [Polygon/Crossing/Clear]",

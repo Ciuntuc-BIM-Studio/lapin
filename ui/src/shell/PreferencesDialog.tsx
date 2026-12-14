@@ -367,6 +367,8 @@ export function PreferencesDialog() {
                 ))}
               </div>
               <p className="muted small">How the mouse orbits, pans, zooms and selects in the 3D view and in plans, sections, elevations and sheets; the menu in the status bar chooses it too. Lapin's own is the default; the others assume a three-button mouse.</p>
+              <label className="row small" data-pref="click-adds"><input type="checkbox" data-field="prefs-click-adds" checked={p.clickAdds} disabled={p.navStyle !== 'autocad'} onChange={(e) => setPrefs({ clickAdds: e.target.checked })} /> Click adds to the selection</label>
+              <p className="muted small">Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.</p>
               <h4 data-pref="orbit-speed">Orbit speed</h4>
               <label className="row small">A drag across the 3D view's height turns it by <select value={p.orbitSpeed} data-field="prefs-orbit-speed" aria-label="Orbit speed" onChange={(e) => setPrefs({ orbitSpeed: Number(e.target.value) })}>
                 {ORBIT_SPEEDS.map((s) => <option key={s} value={s} data-no-i18n>{`${Math.round(s * 360)}°`}</option>)}
