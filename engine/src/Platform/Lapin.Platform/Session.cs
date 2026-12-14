@@ -968,31 +968,78 @@ public sealed partial class Session
         var render = EmitMany(ids, grid, whole: true);
         _meshesSent.Clear();
         MaintainMemory();
+        var meshes = MeshesFor(render);
+        PartMeshesGone(render, [], reset: true);
         return new Diff(++_version, true,
             _store.Entities.Select(Dto).ToList(), [], [], [],
             render, [], State(),
-            _store.Relations.Select(Dto).ToList(), [], MeshesFor(render), []);
+            _store.Relations.Select(Dto).ToList(), [], meshes, []);
     }
 
+    /// <summary>A diff in parts of at most <paramref name="max"/> nodes, render items and relationships each and <see cref="PartBytes"/> of meshes and render.</summary>
+    public IReadOnlyList<Diff> Parts(Diff d, int max) => Parts(d, max, PartBytes);
+
     /// <summary>
-    /// A diff in parts of at most <paramref name="max"/> nodes, render items and relationships each, so
-    /// no frame outgrows what one message carries (a million references imported at once). The first part
-    /// keeps the reset, the removals and the meshes; each part after it has a version of its own, in order,
-    /// so the interface applies them one after the other as ordinary diffs.
+    /// The most bytes of meshes and render one part of a diff carries (decision 3460): a frame's offsets are 32-bit and the window
+    /// takes each frame whole, so a bridge's 14,000 bars (3 GB of render while every copy was sent whole) failed as one frame.
     /// </summary>
-    public IReadOnlyList<Diff> Parts(Diff d, int max)
+    public const long PartBytes = 64L << 20;
+
+    /// <summary>
+    /// A diff in parts of at most <paramref name="max"/> nodes, render items and relationships each (a million references imported
+    /// at once) and about <paramref name="bytes"/> bytes of meshes and render (<see cref="WireBytes(RenderItem)"/>), so no frame
+    /// outgrows what one message carries. The first part keeps the reset and the removals; the meshes go first, before any render
+    /// item (one may use any of them); each part after the first has a version of its own, in order, so the interface applies them
+    /// one after the other as ordinary diffs. An item or a mesh larger than <paramref name="bytes"/> goes in a part alone.
+    /// </summary>
+    public IReadOnlyList<Diff> Parts(Diff d, int max, long bytes)
     {
+        if (max <= 0) max = int.MaxValue;
+        if (bytes <= 0) bytes = long.MaxValue;
+        var meshes = d.Meshes ?? [];
         var n = Math.Max(d.Nodes.Count, Math.Max(d.Render.Count, d.Relations.Count));
-        if (max <= 0 || n <= max) return [d];
+        if (n <= max && meshes.Sum(WireBytes) + d.Render.Sum(WireBytes) <= bytes) return [d];
         var o = new List<Diff>();
-        for (var k = 0; k * max < n; k++)
+        int ni = 0, ri = 0, li = 0, mi = 0;
+        while (o.Count == 0 || ni < d.Nodes.Count || ri < d.Render.Count || li < d.Relations.Count || mi < meshes.Count)
         {
-            var first = k == 0;
-            List<T> Slice<T>(IReadOnlyList<T> l) => [.. l.Skip(k * max).Take(max)];
-            o.Add(new Diff(first ? d.Version : ++_version, first && d.Reset, Slice(d.Nodes), first ? d.RemovedNodes : [], first ? d.Edges : [], first ? d.RemovedEdges : [],
-                Slice(d.Render), first ? d.RenderRemoved : [], d.State, Slice(d.Relations), first ? d.RemovedRelations : [], first ? d.Meshes : [], first ? d.MeshesRemoved : []));
+            var first = o.Count == 0;
+            long used = 0;
+            var ms = new List<SharedMesh>();
+            while (mi < meshes.Count && (ms.Count == 0 || used + WireBytes(meshes[mi]) <= bytes)) { used += WireBytes(meshes[mi]); ms.Add(meshes[mi++]); }
+            var nodes = d.Nodes.Skip(ni).Take(max).ToList();
+            ni += nodes.Count;
+            // The render once every mesh is out, in the room the meshes left (the first item of a part without meshes whatever its size).
+            var render = new List<RenderItem>();
+            if (mi == meshes.Count)
+                while (ri < d.Render.Count && render.Count < max && ((ms.Count == 0 && render.Count == 0) || used + WireBytes(d.Render[ri]) <= bytes)) { used += WireBytes(d.Render[ri]); render.Add(d.Render[ri++]); }
+            var relations = d.Relations.Skip(li).Take(max).ToList();
+            li += relations.Count;
+            o.Add(new Diff(first ? d.Version : ++_version, first && d.Reset, nodes, first ? d.RemovedNodes : [], first ? d.Edges : [], first ? d.RemovedEdges : [],
+                render, first ? d.RenderRemoved : [], d.State, relations, first ? d.RemovedRelations : [], ms, first ? d.MeshesRemoved : []));
         }
         return o;
+    }
+
+    /// <summary>About how many bytes a render item takes in a frame: its arrays as they are, its plan points and snaps as JSON numbers.</summary>
+    public static long WireBytes(RenderItem r)
+    {
+        long b = 256 + (r.Positions.Length + r.Normals.Length + r.Indices.Length + r.Edges.Length + (r.Lines?.Length ?? 0)) * 4L + r.Snaps.Length * 24L;
+        foreach (var i in r.Plan) b += 96 + i.Points.Length * 24L + (i.Text?.Length ?? 0) * 2L;
+        foreach (var x in r.Diagnostics) b += 16 + x.Length * 2L;
+        if (r.Instance is { } inst) { b += 128; foreach (var e in inst.Edges ?? []) b += (e?.Length ?? 0) * 4L; }
+        foreach (var p in r.Parts ?? []) b += WireBytes(p);
+        return b;
+    }
+
+    /// <summary>About how many bytes a mesh takes in a frame.</summary>
+    public static long WireBytes(SharedMesh m) => 128 + m.Parts.Sum(WireBytes);
+
+    static long WireBytes(RenderPart p)
+    {
+        long b = 256 + (p.Positions.Length + p.Normals.Length + p.Indices.Length + p.Edges.Length + (p.Soft?.Length ?? 0)) * 4L;
+        foreach (var l in p.Lods ?? []) b += 64 + (l.Positions.Length + l.Normals.Length + l.Indices.Length + l.Edges.Length) * 4L;
+        return b;
     }
 
     Diff Empty() => new(++_version, false, [], [], [], [], [], [], State(), [], []);
@@ -1166,7 +1213,10 @@ public sealed partial class Session
         foreach (var c in t.Entities)
             // (Before, or After for an undone add: undoing an import diffs the import, whose bodies were added.)
             if ((c.Before ?? c.After)?.Class == StoredBodies.SharedClass && _store.Get(c.Id) == null && _meshes.TryRemove(c.Id, out _)) { _meshesSent.Remove(c.Id); _meshLocks.TryRemove(c.Id, out _); meshesRemoved.Add(c.Id); }
-        return new Diff(++_version, false, nodes, removedNodes, [], [], render, renderRemoved, State(), relations, removedRelations, MeshesFor(render), meshesRemoved);
+        var meshes = MeshesFor(render);
+        // The parts' meshes no element draws any more (decision 3460), out of the interface too.
+        meshesRemoved.AddRange(PartMeshesGone(render, renderRemoved));
+        return new Diff(++_version, false, nodes, removedNodes, [], [], render, renderRemoved, State(), relations, removedRelations, meshes, meshesRemoved);
     }
 
     DocState State() => new(_history.CanUndo, _history.CanRedo, _history.UndoLabel, _history.RedoLabel, _history.Dirty, Path, _store.EntityCount, _store.RelationCount);
@@ -1581,13 +1631,55 @@ public sealed partial class Session
         return mesh;
     }
 
-    /// <summary>The meshes <paramref name="render"/>'s instances use that the interface does not have yet; marked as sent.</summary>
+    /// <summary>The meshes <paramref name="render"/>'s instances and parts sent as references use that the interface does not have yet; marked as sent.</summary>
     List<SharedMesh> MeshesFor(IEnumerable<RenderItem> render)
     {
         var o = new List<SharedMesh>();
         foreach (var r in render)
+        {
             if (r.Instance is { } i && !_meshesSent.Contains(i.Mesh) && _meshes.TryGetValue(i.Mesh, out var m)) { o.Add(m.Mesh); _meshesSent.Add(i.Mesh); }
+            foreach (var p in r.Parts ?? [])
+                if (p.Of is { Source: { } source } && _meshesSent.Add(source.Id)) o.Add(source);
+        }
         return o;
+    }
+
+    /// <summary>Each element's render's parts sent as references (decision 3460): the meshes they use, and how many elements use each.</summary>
+    readonly Dictionary<string, string[]> _partMeshesOf = [];
+    readonly Dictionary<string, int> _partMeshUsers = [];
+
+    /// <summary>
+    /// The parts' meshes counted again after <paramref name="render"/> went out and <paramref name="removed"/> was taken away (every
+    /// count anew on a <paramref name="reset"/>): those no element's render uses any more, which the interface had, to be taken out of
+    /// it (<see cref="Diff.MeshesRemoved"/>). A mesh taken out and used again later is sent again.
+    /// </summary>
+    List<string> PartMeshesGone(IEnumerable<RenderItem> render, IEnumerable<string> removed, bool reset = false)
+    {
+        if (reset) { _partMeshesOf.Clear(); _partMeshUsers.Clear(); }
+        var touched = new HashSet<string>();
+        void Drop(string node)
+        {
+            if (!_partMeshesOf.Remove(node, out var was)) return;
+            foreach (var m in was) { _partMeshUsers[m] = _partMeshUsers.GetValueOrDefault(m) - 1; touched.Add(m); }
+        }
+        foreach (var id in removed) Drop(id);
+        foreach (var r in render)
+        {
+            Drop(r.NodeId);
+            HashSet<string>? uses = null;
+            foreach (var p in r.Parts ?? []) if (p.Of is { } of) (uses ??= []).Add(of.Mesh);
+            if (uses == null) continue;
+            _partMeshesOf[r.NodeId] = [.. uses];
+            foreach (var m in uses) _partMeshUsers[m] = _partMeshUsers.GetValueOrDefault(m) + 1;
+        }
+        var gone = new List<string>();
+        foreach (var m in touched)
+        {
+            if (_partMeshUsers.GetValueOrDefault(m) > 0) continue;
+            _partMeshUsers.Remove(m);
+            if (_meshesSent.Remove(m)) gone.Add(m);
+        }
+        return gone;
     }
 
     /// <summary>Another project: the shared bodies' meshes of the last one go (the interface is sent a whole snapshot).</summary>
@@ -1631,20 +1723,27 @@ public sealed partial class Session
         }
         // A part that is another one moved (SolidBuilder.Translate keeps its faces: a free bar set's copies, decision 2786; and bars of
         // the same shape in other sets, which share one body, decision 3402) is drawn from the first's render moved, not tessellated,
-        // simplified and outlined again.
+        // simplified and outlined again. An element no neighbour's faces trim (bars, decision 3404) sends such a part as a reference to
+        // that render and a placement (decision 3460): the render travels once, and the window draws every copy from one geometry.
+        var asRefs = !Seamed(e);
         foreach (var p in element.Mesh != null ? [] : g?.Parts ?? [])
         {
             var unseamed = Unseamed.Contains(e.Class);
             if (p.Mesh == null && p.HasSolid && MovedRenders.TryGetValue(p.Solid.Faces, out var src) && src.Unseamed == unseamed && src.Of.LodKeepsEdges == p.LodKeepsEdges && Moved(src.Of.Solid, p.Solid) is { } by)
             {
-                parts.Add(MovedPart(src.Part, by) with { Name = p.Name, Color = p.Color, Material = p.Material, HiddenBy = ViewStyles.HiddenBy(read, e.Id, p, bands), Key = p.Key, Grain = RenderPart.GrainOf(p) });
+                // (The same body where it was drawn, an element built again, keeps arrays of its own: only a copy elsewhere is a reference.)
+                parts.Add(asRefs && by.Length > 1e-9
+                    ? RefPart(src, [1, 0, 0, 0, 1, 0, 0, 0, 1, (float)by.X, (float)by.Y, (float)by.Z], p, ViewStyles.HiddenBy(read, e.Id, p, bands))
+                    : MovedPart(src.Part, by) with { Name = p.Name, Color = p.Color, Material = p.Material, HiddenBy = ViewStyles.HiddenBy(read, e.Id, p, bands), Key = p.Key, Grain = RenderPart.GrainOf(p) });
                 continue;
             }
             // A part that is another one turned (SolidBuilder.Turned: a free bar set's copies turned along its path, decision 3404):
             // the render of the body it was turned from, turned the same way.
-            if (p.Mesh == null && p.HasSolid && TurnedFromDrawn(p, unseamed) is { } turned)
+            if (p.Mesh == null && p.HasSolid && TurnedFromSource(p, unseamed) is var (tsrc, tx, ty, tz, tt))
             {
-                parts.Add(turned with { Name = p.Name, Color = p.Color, Material = p.Material, HiddenBy = ViewStyles.HiddenBy(read, e.Id, p, bands), Key = p.Key, Grain = RenderPart.GrainOf(p) });
+                parts.Add(asRefs
+                    ? RefPart(tsrc, [(float)tx.X, (float)tx.Y, (float)tx.Z, (float)ty.X, (float)ty.Y, (float)ty.Z, (float)tz.X, (float)tz.Y, (float)tz.Z, (float)tt.X, (float)tt.Y, (float)tt.Z], p, ViewStyles.HiddenBy(read, e.Id, p, bands))
+                    : TurnedPart(tsrc.Part, tx, ty, tz, tt) with { Name = p.Name, Color = p.Color, Material = p.Material, HiddenBy = ViewStyles.HiddenBy(read, e.Id, p, bands), Key = p.Key, Grain = RenderPart.GrainOf(p) });
                 continue;
             }
             var m = p.Tessellate();
@@ -1674,8 +1773,49 @@ public sealed partial class Session
             lines, lines != null && g?.GhostLines == true ? true : null, lines != null && g?.GhostLines == true && g.GhostReference ? true : null);
     }
 
-    /// <summary>A body's render as first drawn, for the parts that are it moved (<see cref="MovedPart"/>).</summary>
-    sealed record MovedSource(GeometryPart Of, RenderPart Part, bool Unseamed);
+    /// <summary>
+    /// A body's render as first drawn, for the parts that are it moved (<see cref="MovedPart"/>), and that render as a mesh of one part
+    /// (<see cref="Mesh"/>, made at the first part sent as a reference to it: <see cref="RefPart"/>).
+    /// </summary>
+    sealed class MovedSource(GeometryPart of, RenderPart part, bool unseamed)
+    {
+        public GeometryPart Of { get; } = of;
+        public RenderPart Part { get; } = part;
+        public bool Unseamed { get; } = unseamed;
+        SharedMesh? _mesh;
+
+        /// <summary>The render as a shared mesh, its id unique in this process (the table of sources is the process's: <see cref="MovedRenders"/>).</summary>
+        public SharedMesh Mesh
+        {
+            get
+            {
+                if (Volatile.Read(ref _mesh) is { } known) return known;
+                var made = new SharedMesh($"part:{Interlocked.Increment(ref _nextPartMesh)}", [Part with { HiddenBy = null }], BoxOf(Part.Positions));
+                return Interlocked.CompareExchange(ref _mesh, made, null) ?? made;
+            }
+        }
+
+        static float[] BoxOf(float[] xyz)
+        {
+            if (xyz.Length < 3) return [0, 0, 0, 0, 0, 0];
+            float[] o = [xyz[0], xyz[1], xyz[2], xyz[0], xyz[1], xyz[2]];
+            for (var i = 3; i + 2 < xyz.Length; i += 3)
+                for (var k = 0; k < 3; k++) { o[k] = Math.Min(o[k], xyz[i + k]); o[3 + k] = Math.Max(o[3 + k], xyz[i + k]); }
+            return o;
+        }
+    }
+
+    static long _nextPartMesh;
+
+    /// <summary>
+    /// A part sent as <paramref name="src"/>'s render placed by <paramref name="matrix"/> (decision 3460): no arrays of its own, its name,
+    /// colour, material, layers modes, key and grain its own. The diff that first carries one sends the mesh (<see cref="MeshesFor"/>).
+    /// </summary>
+    static RenderPart RefPart(MovedSource src, float[] matrix, GeometryPart p, string[]? hiddenBy)
+    {
+        var mesh = src.Mesh;
+        return new RenderPart(p.Name, p.Color, [], [], [], [], p.Material, hiddenBy, null, p.Key, RenderPart.GrainOf(p), null, new PartRef(mesh.Id, 0, matrix) { Source = mesh });
+    }
 
     /// <summary>
     /// The renders of bodies others are moved copies of, by their faces (shared by <see cref="SolidBuilder.Translate"/>): across
@@ -1700,7 +1840,7 @@ public sealed partial class Session
     /// The render of a part turned from a body already drawn (<see cref="SolidBuilder.TurnedFrom"/>): that body's render (its own,
     /// or one of its moved copies') turned and moved onto it, when every vertex lands within 1e-9 m; null otherwise.
     /// </summary>
-    static RenderPart? TurnedFromDrawn(GeometryPart p, bool unseamed)
+    static (MovedSource Source, Vec3 X, Vec3 Y, Vec3 Z, Vec3 T)? TurnedFromSource(GeometryPart p, bool unseamed)
     {
         if (SolidBuilder.TurnedFrom(p.Solid) is not var (of, xf) || !MovedRenders.TryGetValue(of.Faces, out var src) || src.Unseamed != unseamed || src.Of.LodKeepsEdges != p.LodKeepsEdges) return null;
         if (Moved(of, src.Of.Solid) is not { } d) return null;
@@ -1715,7 +1855,7 @@ public sealed partial class Session
             var q = t + x * a[i].X + y * a[i].Y + z * a[i].Z - b[i];
             if (Math.Abs(q.X) > 1e-9 || Math.Abs(q.Y) > 1e-9 || Math.Abs(q.Z) > 1e-9) return null;
         }
-        return TurnedPart(src.Part, x, y, z, t);
+        return (src, x, y, z, t);
     }
 
     /// <summary>A render part turned (x, y, z: the images of the axes) and moved by <paramref name="t"/>: its points, normals, edges, coarser copies and soft edges; its triangles shared.</summary>

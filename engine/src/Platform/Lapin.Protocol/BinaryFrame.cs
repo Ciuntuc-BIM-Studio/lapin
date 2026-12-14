@@ -26,6 +26,9 @@ public static class BinaryFrame
 {
     public static ReadOnlySpan<byte> Mark => "LPF1"u8;
 
+    /// <summary>The largest frame: what one .NET array holds (a frame's header length and offsets are 32-bit too).</summary>
+    public static long MaxBytes => Array.MaxLength;
+
     /// <summary>
     /// The buffers of a frame, kept as they are until the frame is written and copied once, into it (report #156: a 150 MB file
     /// went through a growing stream and its copy, where the browser's engine has 2 GB for everything).
@@ -145,7 +148,10 @@ public static class BinaryFrame
     public static byte[] Encode(object message) => Encode(message, contractsOnly: false);
 
     /// <summary>The message as one frame; <paramref name="contractsOnly"/>: written by the generated contracts alone, never by reflection.</summary>
-    public static byte[] Encode(object message, bool contractsOnly)
+    public static byte[] Encode(object message, bool contractsOnly) => Encode(message, contractsOnly, MaxBytes);
+
+    /// <summary>The message as one frame of at most <paramref name="maxBytes"/> (tests use a small one); a larger one is refused (<see cref="InvalidDataException"/>).</summary>
+    public static byte[] Encode(object message, bool contractsOnly, long maxBytes)
     {
         if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("The frame format is little-endian.");
         var buffers = _current = new Buffers();
@@ -163,7 +169,11 @@ public static class BinaryFrame
         finally { _current = null; }
         var header = written.WrittenSpan;
         var padded = (header.Length + 3) & ~3;
-        var o = new byte[8 + padded + buffers.Length];
+        // One frame is one array (decision 3460): a diff is sent in parts of PartBytes (Session.Parts), so only one element or file
+        // larger than this comes here, refused with its size rather than an overflow.
+        var size = 8L + padded + buffers.Length;
+        if (size > maxBytes) throw new InvalidDataException($"A message of {size / 1048576.0:0.#} MB is more than one frame carries ({maxBytes / 1048576.0:0.#} MB): one element's render or one file is too big to send to the window.");
+        var o = new byte[size];
         Mark.CopyTo(o);
         BinaryPrimitives.WriteUInt32LittleEndian(o.AsSpan(4), (uint)padded);
         header.CopyTo(o.AsSpan(8));

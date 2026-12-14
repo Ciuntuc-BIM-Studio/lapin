@@ -73,7 +73,7 @@ static partial class Engine
         {
             (reply, var diff) = d.Handle(message);
             foreach (var f in d.TakeCallerFrames()) Frame(f);
-            if (diff != null) foreach (var part in d.Parts(diff)) Frame(d.DiffFrame(part));
+            if (diff != null) foreach (var part in d.Parts(diff)) if (d.TryDiffFrame(part, Lapin.Model.History.Me) is { } f) Frame(f);
         }
         finally { _inCall = false; }
         if (d.Session.DeliveriesWaiting) Deliveries();
@@ -95,7 +95,7 @@ static partial class Engine
         {
             (reply, var diff) = await d.HandleAsync(message);
             foreach (var f in d.TakeCallerFrames()) Frame(f);
-            if (diff != null) foreach (var part in d.Parts(diff)) Frame(d.DiffFrame(part));
+            if (diff != null) foreach (var part in d.Parts(diff)) if (d.TryDiffFrame(part, Lapin.Model.History.Me) is { } f) Frame(f);
         }
         finally { _inCall = false; }
         Frame(reply);
@@ -107,7 +107,7 @@ static partial class Engine
     {
         if (_dispatcher is not { } d) return;
         foreach (var o in d.Session.TakeDeliveries())
-            if (o.Diff != null) foreach (var part in d.Parts(o.Diff)) Frame(d.DiffFrame(part));
+            if (o.Diff != null) foreach (var part in d.Parts(o.Diff)) if (d.TryDiffFrame(part, Lapin.Model.History.Me) is { } f) Frame(f);
     }
 }
 

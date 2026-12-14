@@ -957,3 +957,15 @@ chip drew up to twice the pixels; the frame's own time is lower.
 - Stairs and railings repeated storey by storey (110 stairs, 421 railings on the tower) could be copies the same way (a body
   keyed by itself), where they are not joined to what is round them.
 - Bodies no longer used stay in the session's and the page's mesh maps until the project is opened again.
+
+## Parts sent as references (decisions 3460–3462)
+
+A free bar set's copies, and bars of one shape in other sets, are one body moved or turned (decisions 2786, 3402, 3404). Their
+render parts now travel as `RenderPart.of` = `{mesh, part, matrix}` with empty arrays; the source render goes once as a
+`SharedMesh` (`part:N`) in `Diff.Meshes`, counted per element and removed (`MeshesRemoved`) when nothing draws it. Only elements
+no neighbour trims (`!Seamed`: bars, tendons) send them. In the page, `engine/partRefs.ts` gives such a part getters that place the
+mesh part's arrays when read (held by a `WeakRef`); the 3D view draws it from the mesh's shared geometries in a placed group, so the
+merged drawing instances it, finest level only. A diff is also cut by bytes (`Session.PartBytes`, 64 MB), meshes first.
+
+The road bridge of `python/examples/bridge_rebar.py` (14,069 bars): 3.1 GB of render in one frame before (it failed), 31 MB after;
+it opens in 5–8 s and turns at 60 fps, JS heap about 330 MB, renderer process about 1.4 GB.

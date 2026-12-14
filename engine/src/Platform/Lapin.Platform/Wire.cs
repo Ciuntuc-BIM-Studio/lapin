@@ -31,11 +31,39 @@ public sealed record PlanItemDto(string Kind, bool Closed, double[] Points, stri
 /// segment (A, B, both faces' normals): the 3D view draws one where its faces turn differently from the camera, the surface's
 /// outline (decision 1773); null when it has none.</para>
 /// <para><see cref="Grain"/>: a board's grain [x, y, z] in the part's coordinates when one is set (decision 1573): its texture is laid along it.</para>
+/// <para><see cref="Of"/>: a part that is another one's render placed (a free bar set's copies, bars of one shape in other sets: decision
+/// 3460), sent as that render's mesh (<see cref="Diff.Meshes"/>, once) and a placement, its own arrays empty; null for a part drawn
+/// from its own arrays. Its name, colour, material, layers modes, key and grain are its own.</para>
 /// </summary>
-public sealed record RenderPart(string Name, string Color, float[] Positions, float[] Normals, int[] Indices, float[] Edges, string? Material = null, string[]? HiddenBy = null, IReadOnlyList<RenderLod>? Lods = null, string? Key = null, double[]? Grain = null, float[]? Soft = null)
+public sealed record RenderPart(string Name, string Color, float[] Positions, float[] Normals, int[] Indices, float[] Edges, string? Material = null, string[]? HiddenBy = null, IReadOnlyList<RenderLod>? Lods = null, string? Key = null, double[]? Grain = null, float[]? Soft = null, PartRef? Of = null)
 {
     /// <summary>A part's grain as it travels: three numbers, or null when none is set.</summary>
     public static double[]? GrainOf(GeometryPart p) => p.Grain is { } g ? [Math.Round(g.X, 6), Math.Round(g.Y, 6), Math.Round(g.Z, 6)] : null;
+
+    /// <summary>
+    /// The part with arrays of its own: a part sent as another's render placed (<see cref="Of"/>) is that render's part placed by its
+    /// matrix (what the interface draws: tests, tools); any other as it is. Null when <paramref name="meshes"/> lacks its mesh.
+    /// </summary>
+    public RenderPart? Placed(Func<string, SharedMesh?> meshes)
+    {
+        if (Of is not { } of) return this;
+        if (meshes(of.Mesh) is not { } mesh || of.Part < 0 || of.Part >= mesh.Parts.Count) return null;
+        var m = of.Matrix;
+        var src = mesh.Parts[of.Part];
+        var placed = Lapin.Platform.Session.TurnedPart(src, new(m[0], m[1], m[2]), new(m[3], m[4], m[5]), new(m[6], m[7], m[8]), new(m[9], m[10], m[11]));
+        return placed with { Name = Name, Color = Color, Material = Material, HiddenBy = HiddenBy, Key = Key, Grain = Grain, Of = null };
+    }
+}
+
+/// <summary>
+/// A part drawn as a part of a shared mesh placed (<see cref="RenderPart.Of"/>, decision 3460): <see cref="Mesh"/> the mesh's id (in
+/// <see cref="Diff.Meshes"/>), <see cref="Part"/> its part, <see cref="Matrix"/> 12 numbers as <see cref="RenderInstance.Matrix"/>'s (the
+/// images of X, Y, Z and the origin): a move, or a turn and a move.
+/// </summary>
+public sealed record PartRef(string Mesh, int Part, float[] Matrix)
+{
+    /// <summary>The mesh itself, for the diff that sends it first (the engine's own: never on the wire).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public SharedMesh? Source { get; init; }
 }
 
 /// <summary>
@@ -115,7 +143,7 @@ public sealed record RenderItem(
 /// </summary>
 public sealed record RenderInstance(string Mesh, float[] Matrix, bool? Element = null, IReadOnlyList<float[]?>? Edges = null);
 
-/// <summary>A mesh many elements are drawn with, in its own coordinates, part by part.</summary>
+/// <summary>A mesh many elements are drawn with, in its own coordinates, part by part (or the render many parts are drawn with: <see cref="PartRef"/>).</summary>
 public sealed record SharedMesh(string Id, IReadOnlyList<RenderPart> Parts, float[] Box);
 
 public sealed record DocState(bool CanUndo, bool CanRedo, string? UndoLabel, string? RedoLabel, bool Dirty, string? Path, int NodeCount, int EdgeCount);

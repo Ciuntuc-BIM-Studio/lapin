@@ -691,8 +691,11 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
 
     readonly List<byte[]> _callerFrames = [];
 
+    /// <summary>The most bytes of meshes and render one frame carries (<see cref="Session.Parts(Diff, int, long)"/>, decision 3460).</summary>
+    public long PartBytes { get; init; } = Session.PartBytes;
+
     /// <summary>A diff as the parts the host pushes, one frame each.</summary>
-    public IReadOnlyList<Diff> Parts(Diff diff) => session.Parts(diff, PartSize);
+    public IReadOnlyList<Diff> Parts(Diff diff) => session.Parts(diff, PartSize, PartBytes);
 
     /// <summary>The frames due to the caller alone before the reply just handled (a big snapshot's parts but its last, which the reply carries); taken once.</summary>
     public IReadOnlyList<byte[]> TakeCallerFrames()
@@ -797,6 +800,17 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
 
     /// <summary>A diff as <paramref name="author"/> gets it: with their own undo and redo.</summary>
     public byte[] DiffFrame(Diff diff, string author) => author == History.Me ? DiffFrame(diff) : DiffFrame(diff with { State = session.StateFor(author) });
+
+    /// <summary>
+    /// A diff's part as <paramref name="author"/> gets it, or null when it is too big for one frame (one element's render over what a
+    /// frame carries: the parts are <see cref="Session.PartBytes"/>, decision 3460), said on stderr rather than thrown, so the call
+    /// that made it is still answered.
+    /// </summary>
+    public byte[]? TryDiffFrame(Diff part, string author)
+    {
+        try { return DiffFrame(part, author); }
+        catch (InvalidDataException ex) { Console.Error.WriteLine($"[engine] a diff's part not sent: {ex.Message}"); return null; }
+    }
 
     /// <summary>
     /// The largest file a reply carries as base64 (report #156): JSON takes a string of at most 166 666 666 characters, the

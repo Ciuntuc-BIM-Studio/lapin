@@ -14,6 +14,7 @@
 import { create } from 'zustand';
 import type { RenderItem, SharedMesh } from '../engine/protocol';
 import { placedBox } from '../engine/instances';
+import { refCorners } from '../engine/partRefs';
 import type { Vec3 } from './camera';
 import type { ClipPlane } from './section3d';
 
@@ -77,7 +78,8 @@ export function modelBounds(items: Iterable<RenderItem>, pad = 0.5, rot = 0, mes
       continue;
     }
     take(item.positions);
-    for (const p of item.parts ?? []) take(p.positions);
+    // A part sent as another's render placed (decision 3460): its mesh part's box placed, its points never made.
+    for (const p of item.parts ?? []) take((p.of && meshes ? refCorners(p, meshes) : null) ?? p.positions);
   }
   if (!(min[0] <= max[0])) return null;
   const box: SectionBox = { min: [min[0] - pad, min[1] - pad, min[2] - pad], max: [max[0] + pad, max[1] + pad, max[2] + pad] };

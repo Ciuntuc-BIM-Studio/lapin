@@ -116,11 +116,13 @@ public class FreeBarPathTurnTests(ITestOutputHelper output)
         for (var k = 1; k < 9; k++)
         {
             var own = g.Parts[k].Tessellate();
-            var drawn = item.Parts![k];
-            Assert.Same(item.Parts[0].Indices, drawn.Indices);
+            // Sent as a reference to the first's render, turned (decision 3460).
+            Assert.NotNull(item.Parts![k].Of);
+            var drawn = item.Parts[k].Placed(x => diff.Meshes?.FirstOrDefault(m => m.Id == x))!;
+            Assert.Same(item.Parts[0].Placed(x => diff.Meshes?.FirstOrDefault(m => m.Id == x))!.Indices, drawn.Indices);
             Assert.Equal(own.Positions.Length, drawn.Positions.Length);
-            for (var i = 0; i < own.Positions.Length; i++) Assert.Equal(own.Positions[i], drawn.Positions[i], 4);
-            for (var i = 0; i < own.Normals.Length; i++) Assert.Equal(own.Normals[i], drawn.Normals[i], 4);
+            for (var i = 0; i < own.Positions.Length; i++) Assert.True(Math.Abs(own.Positions[i] - drawn.Positions[i]) < 1e-4, $"copy {k}, {i}: {own.Positions[i]} drawn at {drawn.Positions[i]}");
+            for (var i = 0; i < own.Normals.Length; i++) Assert.True(Math.Abs(own.Normals[i] - drawn.Normals[i]) < 1e-4);
             Assert.Equal(own.Edges.Length, drawn.Edges.Length);
         }
         // In IFC, each copy's swept disk along its own turned line: copy 8 across the curve's end, from (11, 0) to (9, 0).

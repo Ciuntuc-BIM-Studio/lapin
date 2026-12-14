@@ -49,7 +49,16 @@ export interface RenderPart {
    * view draws one where the faces turn differently from the camera, the surface's outline (silhouettes.ts, decision 1773).
    */
   soft?: Float32Array | null;
+  /**
+   * Sent as another part's render placed (a free bar set's copies, bars of one shape in other sets: decision 3460): the shared
+   * mesh's part and the placement. Its arrays are that part's placed, worked out only when something reads them (partRefs.ts);
+   * the 3D view draws it from the mesh's geometry placed, one geometry for every copy.
+   */
+  of?: PartRef | null;
 }
+
+/** A part drawn as a part of a shared mesh (`SharedMesh`) placed by 12 numbers, as `RenderInstance.matrix`'s (decision 3460). */
+export interface PartRef { mesh: string; part: number; matrix: Float32Array }
 
 /** A coarser copy of a part: flat shaded, with its edges; `error`, the most it strays from the part (m). No edges: it draws the part's own (a model solid's, as the seams left them; GitHub #201, decision 2150). */
 export interface RenderLod { error: number; positions: Float32Array; normals: Float32Array; indices: Int32Array; edges: Float32Array }
