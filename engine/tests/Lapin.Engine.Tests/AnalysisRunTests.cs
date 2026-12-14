@@ -381,9 +381,9 @@ public class AnalysisRunTests
 
     /// <summary>
     /// Issue #121, finding 4: Lapin's own default „Reinforced concrete” names no class, so its bars take an indicative Ecm, C25/30's
-    /// (31 GPa, EN 1992-1-1 Table 3.1), and ν = 0.2: they are analysed. Its slabs and walls do not (the material still has no E of
-    /// its own, so they stay out of the shells as before). No fck is assumed, so the checks still ask for it; a class or an fck of
-    /// its own comes first, and any other concrete naming no class has no indicative E.
+    /// (31 GPa, EN 1992-1-1 Table 3.1), and ν = 0.2: they are analysed (its slabs and walls too since issue #115:
+    /// FramedRoofOnShellFloorTests). No fck is assumed, so the checks still ask for it; a class or an fck of its own comes first,
+    /// and any other concrete naming no class has no indicative E.
     /// </summary>
     [Fact]
     public void The_default_reinforced_concrete_gives_its_bars_an_indicative_Ecm_but_no_fck()

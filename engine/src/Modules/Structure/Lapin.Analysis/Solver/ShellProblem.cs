@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lapin.Geometry;
 using Lapin.Platform.Analysis;
 
@@ -50,6 +51,8 @@ public sealed partial class StructuralProblem
 
     readonly Dictionary<AShell, List<MeshedFace>> _faces = [];
     readonly HashSet<int> _shellNodes = [];
+    /// <summary>The shell walls' foot nodes left free because a bar or a slab is under them, with their wall's name.</summary>
+    readonly List<(int Node, string Wall)> _restingFeet = [];
     readonly List<(int Shell, Vec3[] Pts, Vec3 Normal)> _wallFaces = [];
     List<int>?[] _paths = [];
 
@@ -61,6 +64,7 @@ public sealed partial class StructuralProblem
         var o = new Dictionary<AShell, StructuralMaterial>();
         var (otherSlabs, masonry, otherWalls, noE) = (new HashSet<string>(), new HashSet<string>(), new HashSet<string>(), new HashSet<string>());
         var others = new Dictionary<string, List<string>>();
+        var indicative = new Dictionary<string, (double E, double Nu)>();
         foreach (var s in am.Shells)
         {
             var wall = s.Source.Kind == "wall";
@@ -73,7 +77,9 @@ public sealed partial class StructuralProblem
                 (wall ? otherWalls : otherSlabs).Add(s.Source.Name);
                 continue;
             }
-            if (mat!.E == null) { noE.Add(s.Source.Name); continue; }
+            // Lapin's default „Reinforced concrete” names no class: the bars' indicative Ecm (issue #115), no fck assumed.
+            if (mat!.E == null && mat.ForBars() is { E: { } ie } d) { mat = d; indicative[d.Name] = (ie.Value, d.Poisson?.Value ?? 0.2); }
+            if (mat.E == null) { noE.Add(s.Source.Name); continue; }
             if (mat.Kind == "masonry") masonry.Add($"{s.Source.Name}: {mat.Grade}, E = {mat.E.Value / 1e9:0.##} GPa");
             else if (mat.Kind != "concrete") (others.TryGetValue(mat.Kind, out var l) ? l : others[mat.Kind] = []).Add($"{s.Source.Name}: {mat.Grade ?? mat.Name}, E = {mat.E.Value / 1e9:0.###} GPa");
             o[s] = mat;
@@ -86,7 +92,10 @@ public sealed partial class StructuralProblem
         if (otherSlabs.Count > 0) notes.Add($"Slabs not of concrete ({List(otherSlabs)}): not shells; their loads go to what holds them by the 45° rule.");
         if (masonry.Count > 0) notes.Add($"Masonry walls as shells ({List(masonry)}): linear elastic, isotropic (E = KE·fk, G = 0.4 E: EN 1996-1-1 §3.7, as CR 6-2013 takes it; indicative unless the material gives its own {StructuralMasonry}), no tension cut-off (masonry carries no tension: not modelled in S3).");
         if (otherWalls.Count > 0) notes.Add($"Walls not of concrete ({List(otherWalls)}): line supports.");
-        if (noE.Count > 0) notes.Add($"No E for {List(noE)}: not shells (as in S1).");
+        foreach (var (name, (ie, inu)) in indicative)
+            notes.Add($"Slabs and walls of „{name}” (no class named): shells with the indicative Ecm of C25/30 = {(ie / 1e9).ToString("0.#", CultureInfo.InvariantCulture)} GPa, " +
+                $"ν = {inu.ToString("0.###", CultureInfo.InvariantCulture)}; name its class or give its fck in Manage → Materials → Data.");
+        if (noE.Count > 0) notes.Add($"No E for {List(noE)}: not shells (as in S1); put its class in the material's name (C25/30) or add Compressive strength or Young's modulus E in Manage → Materials → Data (Add a usual one…).");
         return o;
     }
 
@@ -246,7 +255,8 @@ public sealed partial class StructuralProblem
             {
                 if (p.Held[x] != null) continue;
                 if (spec != null) { p.Held[x] = (bool[])spec.Clone(); continue; }
-                if (barNodes.Contains(x) || slabNodes.Contains(x)) continue;
+                // On a bar or a slab: that holds it, if anything holds that (HoldFloatingFeet, once every support is known).
+                if (barNodes.Contains(x) || slabNodes.Contains(x)) { _restingFeet.Add((x, g.First().Source.Name)); continue; }
                 if (Hold(x, null)) standing.Add(g.First().Source.Name);
             }
         }
@@ -262,6 +272,41 @@ public sealed partial class StructuralProblem
             p.Held[x] = spec ?? [true, true, true, false, false, false];
             return true;
         }
+    }
+
+    /// <summary>
+    /// Issue #115: a shell wall standing on a slab (or a bar) is held by it, but a ground floor slab with nothing modelled
+    /// under it (no footing, column or wall below, no Winkler bed) is held by nothing, so the whole house floated (a mechanism
+    /// at the first free degree of freedom: a slab node's or a purlin's ux). Every part of the structure the bars, shells and
+    /// links join is looked at once the supports are known: one that nothing holds has its walls' feet on the slab held as line
+    /// supports (translations), as the S1 model and a wall with nothing under its foot are: the foundations under the walls,
+    /// not modelled. A part with no such wall is left as it is (a real mechanism, reported).
+    /// </summary>
+    void HoldFloatingFeet(Func<string, bool> onGround)
+    {
+        if (_restingFeet.Count == 0) return;
+        var p = Problem;
+        var parent = Enumerable.Range(0, p.Nodes.Count).ToArray();
+        int Find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+        void Join(int a, int b) { (a, b) = (Find(a), Find(b)); if (a != b) parent[a] = b; }
+        foreach (var e in p.Elements) Join(e.I, e.J);
+        foreach (var s in p.Shells) for (var i = 1; i < s.Nodes.Length; i++) Join(s.Nodes[0], s.Nodes[i]);
+        foreach (var l in p.Links) for (var i = 1; i < l.Nodes.Length; i++) Join(l.Nodes[0], l.Nodes[i]);
+        var held = new HashSet<int>();
+        for (var n = 0; n < p.Nodes.Count; n++) if (p.Held[n] != null) held.Add(Find(n));
+        foreach (var l in p.Links.Where(l => l.Ground)) held.Add(Find(l.Nodes[0]));
+        // A slab on Winkler's bed (SupportSprings, after this) holds its part.
+        var bedded = Surfaces.Values.Where(x => x.Kind == "slab" && onGround(x.SourceId)).Select(x => x.SourceId).ToHashSet();
+        foreach (var s in p.Shells) if (s.SourceId is { } id && bedded.Contains(id)) held.Add(Find(s.Nodes[0]));
+        var walls = new HashSet<string>();
+        foreach (var (x, wall) in _restingFeet)
+        {
+            if (p.Held[x] != null || held.Contains(Find(x))) continue;
+            p.Held[x] = [true, true, true, false, false, false];
+            walls.Add(wall);
+        }
+        if (walls.Count > 0)
+            Notes.Add($"Shell walls on a slab that nothing modelled holds ({string.Join(", ", walls.Take(6))}{(walls.Count > 6 ? "…" : "")}): their foot held as a line support (translations), as the foundations under them would (not modelled; a footing or Winkler's bed under the slab replaces it).");
     }
 
     // ------------------------------------------------------------ loads on the shells
