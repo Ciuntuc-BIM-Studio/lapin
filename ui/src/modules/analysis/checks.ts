@@ -65,11 +65,13 @@ export interface DesignOptionsDto {
   project: Record<string, number | string> | null;
   /** The steel the project's bars take, and the fyk the rules give it (Pa; null: none known), for "fyk from the bars' steel". */
   steel?: string; steelFyk?: number | null;
-  defaults: { serviceClass: number; cover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string };
+  defaults: { serviceClass: number; cover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string; exposureClass?: string };
   /** The standards a project may take, each material's Eurocode first (the default). */
   standards?: DesignStandardDto[];
   systems: string[];
   bucklingLengths?: string[];
+  /** The concrete exposure classes a project may name: the crack-width limit wmax is read by them (EN 1992-1-1 Table 7.1N). */
+  exposureClass?: string[];
   /** The concrete NDP profiles a project may name: the recommended one, its rule pack's, then the code's (§12.13). */
   concreteNdp?: string[];
   /** The profile a project takes when it names none (the engine's own values); the list's empty choice says so. */

@@ -313,7 +313,8 @@ public sealed class DesignRun
                     var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys) { LengthsSource = lengths, Beff = beff };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
-                    (checks, need) = ConcreteMembers.Check(cm, sets);
+                    List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
+                    (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
                         _bestPracticeMeasures.Add(new BestPracticeRuleSection.Measure("concrete.leverArm", src.SourceId, src.Name, arm.Ratio, arm.Set.Key, arm.Set.Name,
                             arm.AsMinGoverns ? AsMinGoverns : null));
@@ -872,6 +873,56 @@ public sealed class DesignRun
         return o;
     }
 
+    /// <summary>
+    /// A slab's crack width under the quasi-permanent SLS combinations (EN 1992-1-1 7.3.4): at each node, each face's and
+    /// direction's Wood–Armer moment, the required steel in that layer (at least As,min), the cracked section's steel stress
+    /// and sr,max (eq. 7.11) against Table 7.1N's wmax of the project's exposure class. The worst node, face, direction and
+    /// combination govern.
+    /// </summary>
+    Check SlabCrack(ConcreteValues c, string? exposureClass, int[] idx, double[][] layers, double t, double dx, double dy,
+        List<ShellForces[]> quasi, List<(string Key, string Name)> combos)
+    {
+        var N = c.Ndp.Norm;
+        // x bars lie directly on the link or cover; y bars lie on them, one diameter further in from the face.
+        var coverX = c.Cover + c.Stirrup;
+        (ConcreteDesign.CrackWidthResult R, double Mqp, double As, int Combo, bool XBar, bool Bottom)? best = null;
+        for (var ci = 0; ci < quasi.Count && ci < combos.Count; ci++)
+            for (var j = 0; j < idx.Length; j++)
+            {
+                var f = quasi[ci][idx[j]];
+                var (xb, yb, xt, yt) = ConcreteDesign.WoodArmer(-f.Mx, -f.My, -f.Mxy);
+                void Take(double m, bool xbar, bool bottom)
+                {
+                    if (m <= 1e-9) return;
+                    var (lT, lC, d, cv) = xbar
+                        ? (bottom ? 0 : 2, bottom ? 2 : 0, dx, coverX)
+                        : (bottom ? 1 : 3, bottom ? 3 : 1, dy, coverX + c.Bar);
+                    if (ConcreteDesign.CrackWidth(1.0, t, d, t - d, layers[lT][j], layers[lC][j], m, cv, c.Bar, exposureClass, c) is not { } r) return;
+                    var take = best is not { } b || r.Utilisation > b.R.Utilisation + 1e-12
+                        || (Math.Abs(r.Utilisation - b.R.Utilisation) <= 1e-12 && m > b.Mqp);
+                    if (take) best = (r, m, layers[lT][j], ci, xbar, bottom);
+                }
+                Take(xb, true, true); Take(yb, false, true); Take(xt, true, false); Take(yt, false, false);
+            }
+        var exposure = (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant();
+        if (best is not { } w)
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("wk", 0, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. No node had a quasi-permanent moment to read.");
+        var r = w.R;
+        var face = $"{(w.XBar ? "x" : "y")} {(w.Bottom ? "bottom" : "top")}";
+        return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation,
+            [
+                new("Mqp", w.Mqp, "kN·m/m"), new("wk", r.Wk * 1000, "mm"), new("wmax", r.Wmax * 1000, "mm"),
+                new("σs", r.SigmaS / 1000, "MPa"), new("x", r.X * 1000, "mm"), new("hc,ef", r.HcEff * 1000, "mm"),
+                new("ρp,eff", r.RhoEff * 100, "%"), new("sr,max", r.SrMax * 1000, "mm"), new("εsm−εcm", r.EpsDiff * 1e3, "‰"),
+                new("Mcr", r.Mcr, "kN·m/m"), new("As", w.As * 1e4, "cm²/m"),
+            ],
+            $"Slab, {face} bars on a metre's strip; quasi-permanent combination (slsq); exposure class {exposure} (wmax {Checks.F(r.Wmax * 1000, "0.###")} mm, Table 7.1N); "
+            + (r.Cracked ? "cracked transformed section (7.3.4)." : "Mqp ≤ Mcr: uncracked."))
+            { Combination = combos[w.Combo].Key, CombinationName = combos[w.Combo].Name, X = 0 };
+    }
+
     SurfaceDesign Reinforcement(IModelView m, double rebarCover, string g, (string SourceId, string Name, string Kind, Vec3 Normal) info, ConcreteValues c, string? storey, List<int> shells,
         (string Group, int Node)[] keys, List<ShellForces[]> nodal, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets)
     {
@@ -932,7 +983,12 @@ public sealed class DesignRun
         if (!slab && worstCAt >= 0)
             checks.Add(new Check("concrete.wallCompression", "Wall compression", $"{c.Ndp.Norm} 6.1", worstC, [new("σc/fcd", worstC, "")], "Elastic stress n/t + 6m/t² against fcd; the wall's slenderness not taken.")
             { Combination = sets[Math.Min(worstCSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstCSet, sets.Count - 1)].Name });
-        if (slab) Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
+        if (slab)
+        {
+            if (Run.SlsqShellNodal() is { Count: > 0 } quasi)
+                checks.Add(SlabCrack(c, DesignSettings.Exposure(DesignSettings.Project(m)), idx, layers, t, dx, dy, quasi, Run.SlsqCombinations()));
+            Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
+        }
         return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
     }
 

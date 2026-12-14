@@ -44,7 +44,7 @@ public static class ConcreteMembers
     /// <summary>The norm and edition the member's clauses are cited against: the project's NDP profile's own (<see cref="ConcreteNdp.Norm"/>).</summary>
     static string NormOf(ConcreteMember m) => m.C.Ndp.Norm;
 
-    public static (List<Check> Checks, Required Need) Check(ConcreteMember m, IReadOnlyList<ForceSet> sets)
+    public static (List<Check> Checks, Required Need) Check(ConcreteMember m, IReadOnlyList<ForceSet> sets, IReadOnlyList<ForceSet>? quasiPermanent = null, string? exposureClass = null)
     {
         var N = NormOf(m);
         var need = new double[5]; // bottom, top, total, stirrups, side
@@ -61,11 +61,56 @@ public static class ConcreteMembers
                 [new("L/d", actual, ""), new("limit", limit, ""), new("K", m.SystemK, ""), new("ρ", rho * 100, "%"), new("ρ0", Math.Sqrt(c.FckMpa) * 0.1, "%")],
                 $"{m.System} (Table 7.4N); without the 310/σs and long-span factors (7.17)."));
             if (m.ProvidedStirrups is { Count: > 0 } ps) checks.Add(StirrupsProvided(m, sets, ps));
+            if (quasiPermanent is { Count: > 0 }) checks.Add(CrackControl(m, quasiPermanent, need, exposureClass));
         }
         else if (m.ProvidedBars is { } pb)
             checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", need[2] / pb, [new("As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
                 "From the type's bars (the rebar module's settings)."));
         return (checks, new Required(need[0], need[1], need[2], need[3], need[4]));
+    }
+
+    /// <summary>
+    /// A beam's crack width under the quasi-permanent SLS combinations (EN 1992-1-1 7.3.4): the steel stress on the cracked
+    /// section from each station's Mqp, with the tension bars the bending check needs (at least As,min) at that face, against
+    /// Table 7.1N's wmax of the exposure class. The worst station and combination govern.
+    /// </summary>
+    static Check CrackControl(ConcreteMember m, IReadOnlyList<ForceSet> quasi, double[] need, string? exposureClass)
+    {
+        var N = NormOf(m);
+        var c = m.C;
+        var d = m.H - c.Edge;
+        var cover = c.Cover + c.Stirrup;
+        (ConcreteDesign.CrackWidthResult R, double Mqp, ForceSet Set, double X, bool Bottom)? best = null;
+        foreach (var q in quasi)
+            foreach (var s in q.Sections)
+            {
+                if (Math.Abs(s.Mz) < 1e-9) continue;
+                var bottom = s.Mz > 0;
+                var asT = bottom ? need[0] : need[1];
+                var asC = bottom ? need[1] : need[0];
+                var mqp = Math.Abs(s.Mz);
+                if (ConcreteDesign.CrackWidth(m.B, m.H, d, c.Edge, asT, asC, mqp, cover, c.Bar, exposureClass, c) is not { } cw) continue;
+                var take = best is not { } b || cw.Utilisation > b.R.Utilisation + 1e-12
+                    || (Math.Abs(cw.Utilisation - b.R.Utilisation) <= 1e-12 && mqp > b.Mqp);
+                if (take) best = (cw, mqp, q, s.X, bottom);
+            }
+        var exposure = (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant();
+        if (best is not { } w)
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("wk", 0, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. No station had a quasi-permanent moment to read.");
+        var r = w.R;
+        return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation,
+            [
+                new("Mqp", w.Mqp, "kN·m"), new("wk", r.Wk * 1000, "mm"), new("wmax", r.Wmax * 1000, "mm"),
+                new("σs", r.SigmaS / 1000, "MPa"), new("x", r.X * 1000, "mm"), new("hc,ef", r.HcEff * 1000, "mm"),
+                new("ρp,eff", r.RhoEff * 100, "%"), new("sr,max", r.SrMax * 1000, "mm"), new("εsm−εcm", r.EpsDiff * 1e3, "‰"),
+                new("Mcr", r.Mcr, "kN·m"), new("As", Cm2(w.Bottom ? need[0] : need[1]), "cm²"),
+            ],
+            $"Quasi-permanent combination (slsq); exposure class {exposure} (wmax {Checks.F(r.Wmax * 1000, "0.###")} mm, Table 7.1N). "
+            + $"{(w.Bottom ? "Bottom" : "Top")} tension, {m.B:0.###} × {m.H:0.###} m; As the bars the bending check needs (at least As,min); "
+            + (r.Cracked ? "cracked transformed section (7.3.4)." : "Mqp ≤ Mcr: uncracked."))
+            { Combination = w.Set.Key, CombinationName = w.Set.Name, X = w.X };
     }
 
     /// <summary>

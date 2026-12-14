@@ -75,6 +75,70 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void Crack_width_is_checked_for_the_frames_beams_and_slab_under_the_quasi_permanent_combination()
+    {
+        // EN 1992-1-1 7.3.4 (docs/plan-fem.md §12.3): each concrete beam and slab gets a concrete.crack check under the
+        // quasi-permanent SLS combination (slsq), against Table 7.1N's wmax of the project's exposure class (XC2, 0.3 mm,
+        // by default). Columns do not (their N-M crack width is not in this stage).
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        // 50 kN/m² is heavy enough that the quasi-permanent moments crack both the beams and the slab, so the exposure
+        // class's wmax changes the utilisation (wk stays the same).
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 50 });
+        JsonObject Member(string id) => Q(f, "check", new JsonObject { ["id"] = id })["members"]!.AsArray()[0]!.AsObject();
+        JsonObject Surface(string id) => Q(f, "check", new JsonObject { ["id"] = id })["surfaces"]!.AsArray()[0]!.AsObject();
+        JsonObject CrackOf(JsonObject el) => el["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.crack");
+        JsonObject Crack(string id) => t.Beams.Contains(id)
+            ? CrackOf(Member(id))
+            : t.Columns.Contains(id) ? CrackOf(Member(id)) : CrackOf(Surface(id));
+        double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+        var beam = Crack(t.Beams[0]);
+        Assert.Equal("slsq", (string?)beam["combination"]);
+        Assert.Equal(0.3, Num(beam, "wmax"), 12);
+        Assert.True(Num(beam, "Mqp") > 0);
+        Assert.True(Num(beam, "wk") > 0);
+        Assert.Contains("exposure class XC2", (string?)beam["note"]);
+        Assert.True((double)beam["utilisation"]! >= 0);
+        var slab = Crack(t.Slab);
+        Assert.Equal("slsq", (string?)slab["combination"]);
+        Assert.Equal(0.3, Num(slab, "wmax"), 12);
+        Assert.True(Num(slab, "Mqp") > 0);
+        Assert.True(Num(slab, "wk") > 0);
+        Assert.Contains("exposure class XC2", (string?)slab["note"]);
+        Assert.DoesNotContain(Member(t.Columns[0])["checks"]!.AsArray(), c => (string?)c!["key"] == "concrete.crack");
+
+        // The setting is the project's exposure class: XC1 reads 0.4 mm (Table 7.1N), XC3 0.3 mm, XS2 0.3 mm in the
+        // recommended profile; the utilisation scales with wk/wmax and the bending and shear checks do not move.
+        var options = Q(f, "designOptions");
+        Assert.Equal("XC2", (string?)options["defaults"]!["exposureClass"]);
+        Assert.Contains("XD3", options["exposureClass"]!.AsArray().Select(v => (string)v!));
+        var bendBefore = (double)Member(t.Beams[0])["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.bending")["utilisation"]!;
+        var wkBeam = Num(beam, "wk");
+        var wkSlab = Num(slab, "wk");
+        f.Run("analysis.setDesign", new JsonObject { ["exposureClass"] = "XC1" });
+        var xc1Beam = Crack(t.Beams[0]);
+        var xc1Slab = Crack(t.Slab);
+        Assert.Equal(0.4, Num(xc1Beam, "wmax"), 12);
+        Assert.Equal(0.4, Num(xc1Slab, "wmax"), 12);
+        Assert.Equal(wkBeam, Num(xc1Beam, "wk"), 4);
+        Assert.Equal(wkSlab, Num(xc1Slab, "wk"), 4);
+        // The check JSON rounds its values and utilisation to four decimals; wk/wmax goes from /0.3 to /0.4, so the
+        // utilisation scales by 0.75 within that rounding.
+        Assert.InRange((double)xc1Beam["utilisation"]!, (double)beam["utilisation"]! * 0.75 - 0.001, (double)beam["utilisation"]! * 0.75 + 0.001);
+        Assert.InRange((double)xc1Slab["utilisation"]!, (double)slab["utilisation"]! * 0.75 - 0.001, (double)slab["utilisation"]! * 0.75 + 0.001);
+        Assert.True((double)xc1Beam["utilisation"]! < (double)beam["utilisation"]!);
+        Assert.True((double)xc1Slab["utilisation"]! < (double)slab["utilisation"]!);
+        Assert.Equal(bendBefore, (double)Member(t.Beams[0])["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.bending")["utilisation"]!, 12);
+        Assert.Contains("exposure class XC1", (string?)xc1Beam["note"]);
+        Assert.Equal("XC1", (string?)Q(f, "designOptions")["project"]!["exposureClass"]);
+        // An unknown class is refused as any other bad design value.
+        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["exposureClass"] = "ZZ9" }));
+        // Back to the default: the old projects' 0.3 mm.
+        f.Run("analysis.setDesign", new JsonObject { ["exposureClass"] = null });
+        Assert.Equal(0.3, Num(Crack(t.Beams[0]), "wmax"), 12);
+    }
+
+    [Fact]
     public void A_flat_slabs_interior_column_gets_a_punching_check()
     {
         var t = AnalysisRunTests.Frame6x4();
