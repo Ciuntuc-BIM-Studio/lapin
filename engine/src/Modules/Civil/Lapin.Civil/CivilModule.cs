@@ -116,6 +116,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         // Split, Trim/Extend and Offset on paths, roads, retaining walls and ditches (audit §15).
         r.Service<IPolylinePieces>(new CorridorPieces());
         r.Service<IElementPlacement>(new CorridorPlacement());
+        // A terrain carries its breaklines, boundary, parcel and the rest it holds in plan (GitHub #208).
+        r.Service<IElementPlacement>(new TerrainPlacement());
         r.Service<IOutlinePieces>(new PlatformPieces());
         r.Service<IOutlinePieces>(new ParcelPieces());
         r.Catalog("plants", Plantings.SpeciesJson(Plantings.Catalog));
