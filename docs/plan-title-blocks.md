@@ -41,7 +41,10 @@ An entity of the project (not exported to IFC), named, holding its template:
   the frame out.
 - Items: `line`, `rect`, `polyline` (closed or not), fills (a rect's or a closed polyline's `fill`, or a `hatch` pattern
   of Drafting standards), `text` (height in mm or a text style of Drafting standards, bold, italic, anchor start / middle /
-  end, angle), `image` (a LapinImage of the project: a logo) and `revisions` (the revision table: a box, a row height, its
+  end, angle; `fit`, a width in mm: shrunk to it when wider; `wrap`, a box width in mm: broken into rows between words
+  by their printed widths; `maxLines`: more rows shrink it until it wraps into them, as a word wider than the box does;
+  `grow`: `down`, the default, the first row at `at`, or `up`, the last row at `at` and the others above it; decision 3450),
+  `image` (a LapinImage of the project: a logo) and `revisions` (the revision table: a box, a row height, its
   rows newest first, as many as fit).
 - **Live text**: any text may hold tokens, `Project: {project.name}`. Three sources:
   - `project.*`: the name and every field of Project information, the user's own parameters; `param.<Name>` the

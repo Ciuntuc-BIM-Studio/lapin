@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "A capo alla larghezza",
+  "Most lines": "Righe al massimo",
+  "Rows grow": "Le righe crescono",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "Riduce il testo a questa larghezza (mm) quando la supererebbe; 0: mai",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "Divide il testo in righe a questa larghezza (mm) quando la supererebbe; 0: una riga",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "Al massimo tante righe: di più riducono il testo finché ci sta; 0: nessun limite",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "Verso il basso: la prima riga resta nel punto, le altre sotto. Verso l'alto: l'ultima riga resta nel punto, le altre sopra (un titolo sotto la sua etichetta).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "Destinazione d'uso",
   // Heating (H1, H2, decisions 3415–3419).

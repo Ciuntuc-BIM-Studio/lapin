@@ -1,6 +1,14 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "Rânduri la lățimea",
+  "Most lines": "Cel mult rânduri",
+  "Rows grow": "Rândurile cresc",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "Micșorează textul la această lățime (mm) când ar depăși-o; 0: niciodată",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "Împarte textul în rânduri la această lățime (mm) când ar depăși-o; 0: un singur rând",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "Cel mult atâtea rânduri: mai multe micșorează textul până încape; 0: fără limită",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "În jos: primul rând rămâne în punct, celelalte merg sub el. În sus: ultimul rând rămâne în punct, celelalte merg deasupra (un titlu sub eticheta lui).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "Destinație",
   // Heating (H1, H2, decisions 3415–3419).

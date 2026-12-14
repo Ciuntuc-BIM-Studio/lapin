@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "ຕັດແຖວທີ່ຄວາມກວ້າງ",
+  "Most lines": "ຈຳນວນແຖວສູງສຸດ",
+  "Rows grow": "ແຖວເພີ່ມໄປທາງ",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "ຫຍໍ້ຂໍ້ຄວາມໃຫ້ເທົ່າຄວາມກວ້າງນີ້ (mm) ເມື່ອມັນຈະລົ້ນ; 0: ບໍ່ເຄີຍ",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "ແບ່ງຂໍ້ຄວາມເປັນແຖວທີ່ຄວາມກວ້າງນີ້ (mm) ເມື່ອມັນຈະລົ້ນ; 0: ແຖວດຽວ",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "ບໍ່ເກີນຈຳນວນແຖວນີ້: ຖ້າຫຼາຍກວ່າ ຂໍ້ຄວາມຈະຖືກຫຍໍ້ຈົນພໍດີ; 0: ບໍ່ຈຳກັດ",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "ລົງລຸ່ມ: ແຖວທຳອິດຢູ່ທີ່ຈຸດ, ແຖວອື່ນໄປຢູ່ລຸ່ມ. ຂຶ້ນເທິງ: ແຖວສຸດທ້າຍຢູ່ທີ່ຈຸດ, ແຖວອື່ນໄປຢູ່ເທິງ (ຫົວຂໍ້ຢູ່ລຸ່ມປ້າຍຂອງມັນ).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "ການນຳໃຊ້ຫ້ອງ",
   // Heating (H1, H2, decisions 3415–3419).

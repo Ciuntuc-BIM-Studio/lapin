@@ -12,6 +12,14 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "折り返し幅",
+  "Most lines": "最大行数",
+  "Rows grow": "行の伸びる方向",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "はみ出す場合、テキストをこの幅 (mm) まで縮小します。0: 縮小しない",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "はみ出す場合、この幅 (mm) でテキストを行に分けます。0: 1 行",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "最大でこの行数: 超える場合は収まるまでテキストを縮小します。0: 制限なし",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "下へ: 最初の行が点に留まり、他の行はその下に並びます。上へ: 最後の行が点に留まり、他の行はその上に並びます (ラベルの下のタイトル)。",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "部屋の用途",
   // Heating (H1, H2, decisions 3415–3419).

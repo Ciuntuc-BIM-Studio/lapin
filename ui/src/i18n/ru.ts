@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "Перенос по ширине",
+  "Most lines": "Не более строк",
+  "Rows grow": "Строки растут",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "Уменьшает текст до этой ширины (мм), если он бы её превысил; 0: никогда",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "Разбивает текст на строки по этой ширине (мм), если он бы её превысил; 0: одна строка",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "Не более стольких строк: при большем числе текст уменьшается, пока не поместится; 0: без ограничения",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "Вниз: первая строка остаётся в точке, остальные идут под ней. Вверх: последняя строка остаётся в точке, остальные идут над ней (заголовок под своей подписью).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "Назначение помещения",
   // Heating (H1, H2, decisions 3415–3419).

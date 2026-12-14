@@ -1,6 +1,14 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "Radbryt vid bredd",
+  "Most lines": "Högst rader",
+  "Rows grow": "Raderna växer",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "Krymper texten till denna bredd (mm) när den skulle gå utanför; 0: aldrig",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "Bryter texten i rader vid denna bredd (mm) när den skulle gå utanför; 0: en rad",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "Högst så många rader: fler krymper texten tills den får plats; 0: ingen gräns",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "Nedåt: första raden stannar vid punkten, de andra hamnar under. Uppåt: sista raden stannar vid punkten, de andra hamnar ovanför (en titel under sin etikett).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "Rumsfunktion",
   // Heating (H1, H2, decisions 3415–3419).

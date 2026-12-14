@@ -11,6 +11,14 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Title block text items wrapped in their box (forum topic 499, decision 3450).
+  "Wrap at width": "Laužyti ties pločiu",
+  "Most lines": "Daugiausia eilučių",
+  "Rows grow": "Eilutės auga",
+  "Shrink the text to this width (mm) when it would run over it; 0: never": "Sumažina tekstą iki šio pločio (mm), kai jis jį viršytų; 0: niekada",
+  "Break the text into rows at this width (mm) when it would run over it; 0: one row": "Laužo tekstą į eilutes ties šiuo pločiu (mm), kai jis jį viršytų; 0: viena eilutė",
+  "At most this many rows: more shrink the text until it fits; 0: no limit": "Daugiausia tiek eilučių: daugiau sumažina tekstą, kol jis telpa; 0: be ribos",
+  "Down: the first row stays at the point, the others go under it. Up: the last row stays at the point, the others go above it (a title under its label).": "Žemyn: pirma eilutė lieka taške, kitos eina po ja. Aukštyn: paskutinė eilutė lieka taške, kitos eina virš jos (pavadinimas po savo etikete).",
   // A room's use in the ventilation and heating rows (decision 3431).
   "Room use": "Patalpos paskirtis",
   // Heating (H1, H2, decisions 3415–3419).
