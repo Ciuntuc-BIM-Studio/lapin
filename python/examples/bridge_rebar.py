@@ -33,7 +33,7 @@ Bars of a layer come as sets of three (``count`` 3 at the layer's spacing, the b
 ``rebar.addBar`` entities and about 14,000 bars once the sets' copies are counted. Bars of one shape share one body. They go in
 ``edit.batch`` calls with progress, one per stage (one undo step each; ``--max-batch`` splits a stage into batches of at most
 that many bars). The engine sends a set's copies to the windows as one render and a placement each, in messages of at most 64 MB
-(decisions 3460-3461), so the whole bridge (about 30 MB) opens in a window, and its plan draws in seconds (decision 3463). The
+(decisions 3472-3473), so the whole bridge (about 30 MB) opens in a window, and its plan draws in seconds (decision 3463). The
 script prints the time of each stage and a summary from the bending schedule (one row a mark: bars, developed length, mass) and
 checks one set of every family (cover and bend issues).
 
