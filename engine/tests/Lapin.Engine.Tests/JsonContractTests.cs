@@ -46,7 +46,10 @@ public class JsonContractTests
         Same(RoofCatalog.Styles, Web, ArchitectureCatalogJson.Default.IReadOnlyListStyle);
         Same(RoofCatalog.Coverings, Web, ArchitectureCatalogJson.Default.IReadOnlyListCovering);
         Same(StairRules.Residential, Web, ArchitectureCatalogJson.Default.StairRules);
-        Same(Plantings.Catalog[0], Web, CivilJson.Default.Species);
+        // A species leaves out what it has not (CivilJson writes no nulls): Lapin's own, without a catalogue's tag (decision 3471), as before.
+        Same(Plantings.Catalog[0], WebNoNulls, CivilJson.Default.Species);
+        Same(Plantings.Catalog[0] with { Provider = "ro.example.trees", Ref = "Small-leaved Lime" }, WebNoNulls, CivilJson.Default.Species);
+        Assert.DoesNotContain("provider", JsonSerializer.Serialize(Plantings.Catalog[0], CivilJson.Default.Species));
         Same(Standards.Read(null), WebNoNulls, DrawingJson.Default.StyleBook);
     }
 
