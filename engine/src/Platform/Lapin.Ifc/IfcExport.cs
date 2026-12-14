@@ -3485,8 +3485,15 @@ public static partial class IfcExport
                     var resource = f.Add("IFCCONSTRUCTIONPRODUCTRESOURCE", Gid(e.Id, "resource"), Null, S(e.Name), Null, S(known ? null : res), Null, Null, Null, Null, Null, E(known ? res : "USERDEFINED"));
                     f.Add("IFCRELASSIGNSTOPRODUCT", Gid(e.Id, "resource-rel"), Null, Null, Null, L(new[] { resource }), Null, element);
                 }
+                // A free bar's host is named so (decision 3489); formwork's, as before.
+                var isBar = e.Class == "IfcReinforcingBar";
                 if (e.Str("host") is { } host && written.TryGetValue(host, out var h))
-                    f.Add("IFCRELCONNECTSELEMENTS", Gid(e.Id, "host-rel"), Null, S(e.Str("hostRelation") ?? "Formwork"), Null, Null, h, element);
+                    f.Add("IFCRELCONNECTSELEMENTS", Gid(e.Id, "host-rel"), Null, S(e.Str("hostRelation") ?? (isBar ? "Host" : "Formwork")), Null, Null, h, element);
+                // The members a free bar is anchored into (decision 3489): each connected to it, the member relating.
+                if (isBar && e.Attrs["anchorHosts"] is JsonArray anchors)
+                    foreach (var anchorId in anchors.Select(x => x is JsonValue v && v.TryGetValue<string>(out var aid) ? aid : null).OfType<string>())
+                        if (written.TryGetValue(anchorId, out var anchorRef))
+                            f.Add("IFCRELCONNECTSELEMENTS", Gid(e.Id, "anchor-rel:" + anchorId), Null, S("Anchorage"), Null, Null, anchorRef, element);
                 // An element standing by another it names (a kerb by its hardscape, site grading T4): connected to it, the named one relating.
                 foreach (var c in Connections.Where(c => c.Class == e.Class))
                     if (e.Str(c.Key) is { } other && written.TryGetValue(other, out var by))
