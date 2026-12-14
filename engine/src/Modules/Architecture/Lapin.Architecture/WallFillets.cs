@@ -63,6 +63,8 @@ public static class WallFillets
         var den = Vec2.Cross(ua, ub);
         if (Math.Abs(den) < 1e-6) throw new CommandException("The walls run parallel: they never meet in a corner.");
         var x = sa + ua * (Vec2.Cross(sb - sa, ub) / den);
+        // Nearly parallel walls meet only very far away (forum topic 516).
+        EndReach.CheckAngle(ua, ub, wa.Name, Math.Min((x - sa).Length, (x - ea).Length));
         var (da, movedA, keptA) = Side(sa, ea, ua, x, Args.TryPoint(a["atA"]));
         var (db, movedB, keptB) = Side(sb, eb, ub, x, Args.TryPoint(a["atB"]));
         if (keptA < MinLength || keptB < MinLength) throw new CommandException("Pick each wall on the part to keep: that one lies on the other side of the corner.");
@@ -91,6 +93,9 @@ public static class WallFillets
         if (keptA - back < MinLength || keptB - back < MinLength)
             throw new CommandException($"Too large for these walls: it needs {back:0.###} m along each from the corner, and they run {keptA:0.###} m and {keptB:0.###} m from it.");
         var (ta, tb) = (x + da * back, x + db * back);
+        // No end is carried on farther than EndReach.MaxCarry (forum topic 516).
+        EndReach.Check(keptA - back - (ea - sa).Length, wa.Name);
+        EndReach.Check(keptB - back - (eb - sb).Length, wb.Name);
 
         // The trimmed walls, and their openings where they stand in plan; refused when one would not fit any more.
         var nextA = Trimmed(wa, movedA, ta);
@@ -287,7 +292,11 @@ public static class WallFillets
         return new JsonObject { ["ids"] = new JsonArray(w.Id, second.Id) };
     }
 
-    /// <summary>Extend the end of a straight wall nearer <c>at</c> to the first wall ahead (forum #109); with none, to the nearest wall's line carried on (forum topic 235).</summary>
+    /// <summary>
+    /// Extend the end of a straight wall nearer <c>at</c> to the first wall ahead (forum #109); with none, to the nearest wall's line
+    /// carried on (forum topic 235). A wall within <see cref="EndReach.MinAngle"/> of parallel is no boundary, and the end is carried
+    /// on at most <see cref="EndReach.MaxCarry"/> (forum topic 516).
+    /// </summary>
     public static JsonObject Extend(ICommandContext ctx, JsonObject a, IPathElements paths)
     {
         var m = ctx.Model;
@@ -317,6 +326,8 @@ public static class WallFillets
             var (os, oe) = (Walls.Start(other), Walls.End(other));
             var denom = rayDir.X * (oe.Y - os.Y) - rayDir.Y * (oe.X - os.X);
             if (Math.Abs(denom) < 1e-9) continue;
+            // A wall nearly parallel to it is no boundary: their lines meet only very far away (forum topic 516).
+            if (Math.Abs(denom) < (oe - os).Length * Math.Sin(EndReach.MinAngle * Math.PI / 180)) continue;
             var dx = os.X - origin.X;
             var dy = os.Y - origin.Y;
             var dist = (dx * (oe.Y - os.Y) - dy * (oe.X - os.X)) / denom;
@@ -328,6 +339,7 @@ public static class WallFillets
         }
         best ??= carried;
         if (best == null) throw new CommandException("No wall lies ahead to extend to, nor a wall's line carried on.");
+        EndReach.Check(best.Value, w.Name);
 
         foreach (var r in Joins.Of(m, w.Id).ToList())
         {

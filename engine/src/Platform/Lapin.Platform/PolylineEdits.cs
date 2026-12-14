@@ -230,10 +230,15 @@ public static class PolylineEdits
         var length = line.Length;
         var pick = Args.TryPoint(a["at"]) ?? line.At(length / 2);
         var kept = line.Along(pick);
-        var hits = line.Crossings(PathEdits.BoundaryOf(ctx, a, e, "boundary", pick));
+        var boundary = PathEdits.BoundaryOf(ctx, a, e, "boundary", pick);
+        var hits = line.Crossings(boundary);
         if (hits.Count == 0) throw new CommandException($"„{e.Name}” never meets the boundary, carried on as it runs.");
         double Off(double x) => x < 0 ? -x : x > length ? x - length : 0;
         var sx = hits.OrderBy(Off).ThenBy(x => Math.Abs(x - kept)).First();
+        // As PathEdits.TrimExtend: not to a boundary nearly parallel to the side it meets, nor farther than EndReach.MaxCarry.
+        var side = line.Segs[line.SegmentAt(Math.Clamp(sx, 0, length - 1e-9))];
+        if (!side.IsArc && !boundary.IsCircle) EndReach.CheckAngle(side.End - side.Start, boundary.Dir, e.Name, Off(sx));
+        EndReach.Check(Off(sx), e.Name);
         var (s0, s1) = sx <= 1e-9 ? (sx, length)
             : sx >= length - 1e-9 ? (0, sx)
             : kept <= sx ? (0, sx) : (sx, length);

@@ -154,19 +154,27 @@ public static class MaterialDrawing
     /// A coarse hash of segments: each in every cell it runs through (sampled
     /// at half a cell), looked up through the cells of the query segment and
     /// their neighbours, so a short side finds the long side it lies on
-    /// however far apart their middles are.
+    /// however far apart their middles are. A segment running through more than
+    /// <see cref="MaxCells"/> cells is kept aside and offered to every query (and
+    /// such a query is offered every segment): a wall carried on some 31,000 km
+    /// (forum topic 516) sampled a million points per lookup, and the plan never came.
+    /// What is offered is only a candidate: the callers test it.
     /// </summary>
     sealed class SegIndex<T>(double size = 0.5)
     {
+        const int MaxCells = 4096;
         readonly List<((Vec2 A, Vec2 B) Seg, T Item)> _items = [];
         readonly Dictionary<(long, long), List<int>> _cells = [];
+        readonly List<int> _long = [];
         (long, long) Key(Vec2 p) => ((long)Math.Floor(p.X / size), (long)Math.Floor(p.Y / size));
+
+        int Samples((Vec2 A, Vec2 B) seg) => (int)Math.Min(int.MaxValue, Math.Ceiling(Len(seg) / (size / 2)));
 
         /// <summary>The cells a segment runs through: its points every half cell, and its ends.</summary>
         HashSet<(long, long)> Cells((Vec2 A, Vec2 B) seg)
         {
             var o = new HashSet<(long, long)>();
-            var n = (int)Math.Min(1e6, Math.Ceiling(Len(seg) / (size / 2)));
+            var n = Samples(seg);
             for (var i = 0; i <= n; i++) o.Add(Key(n == 0 ? seg.A : seg.A + (seg.B - seg.A) * ((double)i / n)));
             return o;
         }
@@ -174,6 +182,7 @@ public static class MaterialDrawing
         public void Add((Vec2 A, Vec2 B) seg, T item)
         {
             _items.Add((seg, item));
+            if (Samples(seg) > MaxCells) { _long.Add(_items.Count - 1); return; }
             foreach (var k in Cells(seg))
             {
                 if (!_cells.TryGetValue(k, out var l)) _cells[k] = l = [];
@@ -183,7 +192,13 @@ public static class MaterialDrawing
 
         public IEnumerable<((Vec2 A, Vec2 B) Seg, T Item)> Near((Vec2 A, Vec2 B) seg)
         {
+            if (Samples(seg) > MaxCells)
+            {
+                foreach (var item in _items) yield return item;
+                yield break;
+            }
             var seen = new HashSet<int>();
+            foreach (var i in _long) if (seen.Add(i)) yield return _items[i];
             foreach (var (cx, cy) in Cells(seg))
                 for (var dx = -1; dx <= 1; dx++)
                     for (var dy = -1; dy <= 1; dy++)

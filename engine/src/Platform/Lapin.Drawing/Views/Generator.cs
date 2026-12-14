@@ -582,9 +582,21 @@ public static class Generator
             at.Clear();
             var (lo, hi) = (Key(new Vec2(Math.Min(line.A.X, line.B.X) - tol, Math.Min(line.A.Y, line.B.Y) - tol)), Key(new Vec2(Math.Max(line.A.X, line.B.X) + tol, Math.Max(line.A.Y, line.B.Y) + tol)));
             var len = Math.Sqrt(len2);
+            void Try(Vec2 v)
+            {
+                var w = v - line.A;
+                var t = (w.X * d.X + w.Y * d.Y) / len2;
+                if (t * len <= tol || (1 - t) * len <= tol) return;
+                var off = Math.Abs(w.X * d.Y - w.Y * d.X) / len;
+                if (off <= tol) at.Add(t);
+            }
+            // A line crossing more cells than there are corners in the grid: every corner tried, not every cell walked. A wall
+            // carried on some 31,000 km (forum topic 516) walked 6·10⁷ cells per line, and the plan never came.
+            if ((double)(hi.Item1 - lo.Item1 + 1) + (hi.Item2 - lo.Item2 + 1) > grid.Count)
+                foreach (var pts in grid.Values) foreach (var v in pts) Try(v);
             // Only the cells along the line (within tol of it), column by column: its whole bounding box was some
             // 4·10⁶ cells for a kilometre's diagonal (a terrain's cut line in a site section).
-            for (var x = lo.Item1; x <= hi.Item1; x++)
+            else for (var x = lo.Item1; x <= hi.Item1; x++)
             {
                 double ya, yb;
                 if (Math.Abs(d.X) < 1e-12) (ya, yb) = (Math.Min(line.A.Y, line.B.Y), Math.Max(line.A.Y, line.B.Y));
@@ -598,14 +610,7 @@ public static class Generator
                 for (var y = y0; y <= y1; y++)
                 {
                     if (!grid.TryGetValue((x, y), out var pts)) continue;
-                    foreach (var v in pts)
-                    {
-                        var w = v - line.A;
-                        var t = (w.X * d.X + w.Y * d.Y) / len2;
-                        if (t * len <= tol || (1 - t) * len <= tol) continue;
-                        var off = Math.Abs(w.X * d.Y - w.Y * d.X) / len;
-                        if (off <= tol) at.Add(t);
-                    }
+                    foreach (var v in pts) Try(v);
                 }
             }
             if (at.Count == 0) { result.Add(line); continue; }
