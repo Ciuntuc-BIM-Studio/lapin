@@ -12277,6 +12277,15 @@ export const PL: Record<string, string> = {
   "The calculation note was made again from the notebook.": "Notatka obliczeniowa została utworzona ponownie z notatnika.",
   "Blocks you added, kept:": "Bloki, które dodałeś, zachowane:",
   "Cells whose text you edited in the document, kept as you wrote them:": "Komórki, których tekst edytowałeś w dokumencie, zachowane tak, jak je napisałeś:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "Obliczenie",
+  "+ Calculation": "+ Obliczenie",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Wiersze z jednostkami liczone przez Lapin: L = 6.0 m, M = q·L²/8 (bez Pythona)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Oblicz wiersze (Shift+Enter): przy uruchomionym Pythonie ich nazwy trafiają do Pythona jako liczby w SI",
+  "Double-click to write a calculation…": "Kliknij dwukrotnie, aby napisać obliczenie…",
+  "Double-click to edit": "Kliknij dwukrotnie, aby edytować",
+  "Edited since it was computed: Run to compute it again.": "Zmienione od obliczenia: Uruchom, aby obliczyć ponownie.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Jedno na wiersz: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # notatka",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

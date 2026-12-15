@@ -12235,6 +12235,15 @@ export const DE: Record<string, string> = {
   "The calculation note was made again from the notebook.": "Die Berechnungsnotiz wurde aus dem Notebook neu erstellt.",
   "Blocks you added, kept:": "Von dir hinzugefügte Blöcke, behalten:",
   "Cells whose text you edited in the document, kept as you wrote them:": "Zellen, deren Text du im Dokument bearbeitet hast, so behalten, wie du ihn geschrieben hast:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "Berechnung",
+  "+ Calculation": "+ Berechnung",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Zeilen mit Einheiten, von Lapin berechnet: L = 6.0 m, M = q·L²/8 (ohne Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Die Zeilen berechnen (Shift+Enter): bei gestartetem Python kommen ihre Namen als Zahlen in SI in Python",
+  "Double-click to write a calculation…": "Doppelklicken, um eine Berechnung zu schreiben…",
+  "Double-click to edit": "Doppelklicken zum Bearbeiten",
+  "Edited since it was computed: Run to compute it again.": "Seit der Berechnung geändert: Ausführen, um neu zu berechnen.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Eine pro Zeile: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # eine Notiz",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

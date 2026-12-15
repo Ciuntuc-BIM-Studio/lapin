@@ -18454,6 +18454,15 @@ export const SV: Record<string, string> = {
   "The calculation note was made again from the notebook.": "Beräkningsanteckningen gjordes om från anteckningsboken.",
   "Blocks you added, kept:": "Block du lade till, behållna:",
   "Cells whose text you edited in the document, kept as you wrote them:": "Celler vars text du redigerade i dokumentet, behållna som du skrev dem:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "Beräkning",
+  "+ Calculation": "+ Beräkning",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Rader med enheter som Lapin beräknar: L = 6.0 m, M = q·L²/8 (utan Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Beräkna raderna (Skift+Enter): med Python startat går deras namn in i Python som tal i SI",
+  "Double-click to write a calculation…": "Dubbelklicka för att skriva en beräkning…",
+  "Double-click to edit": "Dubbelklicka för att redigera",
+  "Edited since it was computed: Run to compute it again.": "Ändrad sedan den beräknades: Kör för att beräkna igen.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "En per rad: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # en anteckning",
 };
 
 /** Phrases with a number or a name in them. */

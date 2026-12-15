@@ -87,11 +87,33 @@ lapin.out.view("Parter", scale=100)       # o imagine a vederii, desenată de La
 - **Golește rezultatul** îl ia (un singur pas de anulare); celula rămâne, goală, până la rularea următoare.
 - Rezultatul unui notebook al proiectului poate fi arătat într-un document scris: **Inserează → Rezultat din notebook…** în editorul documentului ([Rezultatele unui notebook într-un document](documents.md#rezultatele-unui-notebook-intr-un-document)). Documentul îl arată cum a fost salvat, îl marchează când e învechit, iar **Actualizează** deschide acest notebook și rulează celula.
 
+### Celule de calcul
+
+**+ Calcul** adaugă o celulă cu rânduri de calcul cu unități, câte unul pe rând, ca pe hârtie:
+
+```
+# Grinda G1
+L = 6.0 m
+q = 12 kN/m        # din placă
+M = q·L²/8 | kNm
+```
+
+Rulează-o (**Run** sau **Shift+Enter**) și fiecare rând apare cu valorile puse în el: `M = q·L²/8 = 12 kN/m · (6.0 m)² / 8 = 54.0 kNm`. Dublu clic pe rânduri ca să le editezi.
+
+- **Unități**: lungimi (m, cm, mm, km), arii și volume (`m²`, `m³`), momente de inerție (`cm⁴`, `mm⁴`), mase (kg, t), forțe (N, kN, MN), eforturi (Pa, kPa, MPa, GPa, `N/mm²`), momente (kNm, `kN·m`), încărcări (`kN/m`, `kN/m²`, `kN/m³`), timpi (s, min, h), unghiuri (°, rad) și `%`. Scrie `²` sau `^2`, `·` sau `*`, `√x` sau `sqrt(x)`.
+- **Verificate**: o lungime adunată cu o forță e o eroare care spune asta; rândul e marcat cu roșu, cu locul, iar rândurile de după merg mai departe.
+- **Arătate într-o unitate potrivită**: un rezultat ia unitatea a ceea ce l-a făcut (`kN/m · m²` dă `kNm`); cere alta după o bară: `σ = F/A | MPa`, sau un număr de zecimale: `| kNm 0.00`.
+- Un rând care începe cu `#` e o notă; `#` după o formulă e comentariul ei; un rând fără `=` e arătat cu valoarea lui.
+- **Fără Python**: Lapin calculează singur rândurile, așa că o celulă de calcul merge și fără Python. O celulă de calcul citește numele celulelor de calcul de deasupra ei.
+- **Cu Python**: la **Run all** (și la Run, odată ce Python e pornit) numele pe care le definește devin numere Python în SI pentru celulele de dedesubt (`M` e `54000.0`, în N·m); `lapin.calc.values["M"]` ține unitatea lui și cum e arătat. Citește numere din celulele Python de deasupra; un număr din Python nu are unitate, așa că dă-i una în rând: `L = deschidere · m`.
+- Formulele sunt cele ale parametrilor și ale textului viu, cu unități adăugate; unitățile merg doar în celulele de calcul.
+- **Vedere notă** arată rândurile cu valorile lor, iar **Fă un document** scrie fiecare rând în document cum e arătat. Un prompt AI de sub o celulă de calcul vede rândurile și valorile ei.
+
 ### O notă de calcul
 
-**Vedere notă**, sus în notebook, îl arată cum îl citește un verificator: celulele de text redate, fiecare celulă de cod pliată la primul ei rând (**Arată codul** o deschide), celulele de referințe ca o listă scurtă cu numele lor, celulele de rezultat întregi, prompturile AI ascunse. **Vedere notă** apăsat din nou aduce celulele înapoi.
+**Vedere notă**, sus în notebook, îl arată cum îl citește un verificator: celulele de text redate, fiecare celulă de cod pliată la primul ei rând (**Arată codul** o deschide), celulele de referințe ca o listă scurtă cu numele lor, celulele de calcul și de rezultat întregi, prompturile AI ascunse. **Vedere notă** apăsat din nou aduce celulele înapoi.
 
-**Fă un document** transformă un notebook salvat în proiect într-un document scris, deschis în editorul de documente (Gestionare → Documente…): celulele de text devin titlurile, paragrafele și listele documentului, celulele de rezultat [blocuri de rezultat](documents.md#rezultatele-unui-notebook-intr-un-document), fiecare cu rândul care spune ce celulă l-a făcut și când. De acolo se tipărește și se exportă în PDF, DOCX și ODT ca orice document. Codul și prompturile rămân în notebook.
+**Fă un document** transformă un notebook salvat în proiect într-un document scris, deschis în editorul de documente (Gestionare → Documente…): celulele de text devin titlurile, paragrafele și listele documentului, celulele de calcul câte un paragraf pe rând cu valorile puse, celulele de rezultat [blocuri de rezultat](documents.md#rezultatele-unui-notebook-intr-un-document), fiecare cu rândul care spune ce celulă l-a făcut și când. De acolo se tipărește și se exportă în PDF, DOCX și ODT ca orice document. Codul și prompturile rămân în notebook.
 
 Apasă din nou **Fă un document** după ce ai schimbat notebook-ul și același document e refăcut: ce i-ai adăugat de mână (un cuprins, un paragraf, o imagine) rămâne după partea pe care o urma, iar o parte pe care ai rescris-o în document își păstrează textul tău (Lapin spune care). O copie a documentului (Duplică) e doar a ta și nu se reface.
 

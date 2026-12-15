@@ -12270,6 +12270,15 @@ export const ZH: Record<string, string> = {
   "The calculation note was made again from the notebook.": "已从笔记本重新生成计算书。",
   "Blocks you added, kept:": "你添加的块，已保留：",
   "Cells whose text you edited in the document, kept as you wrote them:": "你在文档中编辑过文字的单元格，按你写的保留：",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "计算",
+  "+ Calculation": "+ 计算",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "由 Lapin 计算的带单位的行：L = 6.0 m, M = q·L²/8（无需 Python）",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "计算这些行（Shift+Enter）：Python 启动后，其名称以 SI 数值进入 Python",
+  "Double-click to write a calculation…": "双击以编写计算…",
+  "Double-click to edit": "双击以编辑",
+  "Edited since it was computed: Run to compute it again.": "计算后已编辑：运行以重新计算。",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "每行一个：L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # 注释",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

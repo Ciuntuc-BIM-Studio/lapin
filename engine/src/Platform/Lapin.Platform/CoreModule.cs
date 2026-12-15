@@ -74,6 +74,7 @@ public sealed class CoreModule : ILapinModule
         // Classifications, keynotes and shared parameter definitions (docs/plan-user-extensibility.md §7.3).
         Classifications.Register(r);
         ParamFormulas.Register(r);
+        CalcLines.Register(r);
         // Every field a tag or a formula can read on an element, for the Parameters inspector (forum topic 84).
         FieldCatalog.Register(r);
         // Marks the user builds per category: a prefix, a suffix and a pattern of live text, numbers kept on the elements (decision 737).

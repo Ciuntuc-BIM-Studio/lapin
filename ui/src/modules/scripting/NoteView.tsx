@@ -1,7 +1,7 @@
 /**
  * The Note view (docs/plan-python-notebook-2.md §2 and stage 6, decision 3513): the notebook as a reviewer reads it. Markdown
  * rendered, each code cell folded to its first line with Show code, reference cells as a short list, result cells in full,
- * prompt cells hidden. Make a document turns the same notebook into a document that prints (store.ts `makeDocument`).
+ * calc cells' lines with their values (decision 3506), prompt cells hidden. Make a document turns the same notebook into a document that prints (store.ts `makeDocument`).
  */
 
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import { ChevronDown, ChevronRight, Crosshair } from 'lucide-react';
 import { Markdown } from '../../assistant/Markdown';
 import { useLang } from '../../i18n';
 import { ResultCell } from './ResultCell';
+import { CalcLines } from './CalcCell';
 import { noteItems } from './note';
 import { useScripting } from './store';
 
@@ -47,6 +48,10 @@ export function NoteView() {
                 </ul>
               </div>
             );
+          case 'calc': {
+            const cell = cells.find((c) => c.id === it.id);
+            return cell ? <div key={it.id} className="nb-note-calc nb-calc" data-cell-id={it.id}><CalcLines cell={cell} /></div> : null;
+          }
           case 'result': {
             const index = cells.findIndex((c) => c.id === it.id);
             const cell = cells[index];

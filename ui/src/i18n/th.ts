@@ -18454,6 +18454,15 @@ export const TH: Record<string, string> = {
   "The calculation note was made again from the notebook.": "สร้างบันทึกการคำนวณใหม่จากโน้ตบุ๊กแล้ว.",
   "Blocks you added, kept:": "บล็อกที่คุณเพิ่ม เก็บไว้:",
   "Cells whose text you edited in the document, kept as you wrote them:": "เซลล์ที่คุณแก้ไขข้อความในเอกสาร เก็บไว้ตามที่คุณเขียน:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "การคำนวณ",
+  "+ Calculation": "+ การคำนวณ",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "บรรทัดที่มีหน่วยซึ่ง Lapin คำนวณ: L = 6.0 m, M = q·L²/8 (ไม่ต้องใช้ Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "คำนวณบรรทัด (Shift+Enter): เมื่อเริ่ม Python แล้ว ชื่อจะเข้าไปใน Python เป็นตัวเลขในหน่วย SI",
+  "Double-click to write a calculation…": "ดับเบิลคลิกเพื่อเขียนการคำนวณ…",
+  "Double-click to edit": "ดับเบิลคลิกเพื่อแก้ไข",
+  "Edited since it was computed: Run to compute it again.": "แก้ไขหลังจากคำนวณแล้ว: เรียกใช้เพื่อคำนวณใหม่.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "บรรทัดละหนึ่ง: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # หมายเหตุ",
 };
 
 /** Phrases with a number or a name in them. */

@@ -65,6 +65,27 @@ public sealed class NotebookNoteTests
     }
 
     [Fact]
+    public void A_calculation_cell_becomes_its_lines_with_their_values()
+    {
+        // Decision 3506: each line as the notebook shows it; a later calculation cell reads the values of one above it, and the
+        // values the cell read from Python at its last run come with it.
+        var f = New();
+        var cells = new JsonArray
+        {
+            Cell("calc", "loads", "# Beam B1\nL = 6.0 m\nq = 12 kN/m  # from the slab"),
+            new JsonObject { ["kind"] = "calc", ["id"] = "beam", ["source"] = "M = q·L²/8\nk = n * 2\nbad = L + q", ["inputs"] = new JsonObject { ["n"] = 3.0 } },
+        };
+        var id = (string)Make(f, cells)["id"]!;
+        Assert.Equal(
+        [
+            "paragraph:Beam B1", "paragraph:L = 6.0 m", "paragraph:q = 12 kN/m — from the slab",
+            "paragraph:M = q·L²/8 = 12.0 kN/m · (6.0 m)² / 8 = 54.0 kNm", "paragraph:k = n·2 = 3 · 2 = 6",
+            "paragraph:bad = L + q — Adding a length (m) and a force per length (kN/m): the units do not match.",
+        ], Kinds(Blocks(f, id)));
+        Assert.Equal(["loads", "loads", "loads", "beam", "beam", "beam"], Blocks(f, id).Select(b => (string)b!["nb"]!));
+    }
+
+    [Fact]
     public void Made_again_it_keeps_its_id_the_users_blocks_and_hand_edited_cells()
     {
         var f = New();

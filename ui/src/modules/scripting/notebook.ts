@@ -7,6 +7,7 @@
  *   # %% [prompt]                      → AI prompt cell (lines prefixed with `# `), feeds the next code cell
  *   # %% [result] id="loads"           → a result cell (decision 3503): only its marker; what fills it (`lapin.out`) is kept by the engine
  *   # %% [refs]                        → references picked in the model (`lapin.ref.*` lines Lapin writes; Python, runnable: refs.ts)
+ *   # %% [calc] id="beam"              → calculation lines with units (lines prefixed with `# `; decision 3506: calc.ts), evaluated by the engine
  *
  * A marker may carry Jupytext-style metadata (docs/plan-python-notebook-2.md §1.1, decision 3500):
  * `# %% id="k7f2"`, `# %% [prompt] id="p1" wrote="a1,a2"`, and the flags `nocontext`, `replace`, `append`.
@@ -17,8 +18,9 @@
  */
 
 import { describeRefs, parseRefs, type RefLookup } from './refs';
+import { calcNames, calcPython, calcSummary, type CalcInputs, type CalcResult } from './calc';
 
-export type CellKind = 'code' | 'markdown' | 'prompt' | 'result' | 'refs';
+export type CellKind = 'code' | 'markdown' | 'prompt' | 'result' | 'refs' | 'calc';
 
 /** Whether a cell is Python that runs: a code cell, or a reference cell (decision 3504). */
 export const isRunnable = (c: Pick<NotebookCell, 'kind'>): boolean => c.kind === 'code' || c.kind === 'refs';
@@ -58,6 +60,9 @@ export interface NotebookCell {
   marked?: boolean;
   /** A result cell: what a prompt below it sees of it (results.ts `summarize`); never written into the file. */
   summary?: string;
+  /** A calc cell: what its lines gave at its last evaluation (calc.ts), and the values from Python it read; never written into the file. */
+  calc?: CalcResult | null;
+  calcInputs?: CalcInputs;
 }
 
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -81,7 +86,7 @@ export function createCell(kind: CellKind, source = '', taken: Iterable<string> 
 export const isValidCellId = (id: string): boolean => ID_RE.test(id);
 
 /** Matches a percent-format cell delimiter line: `# %%`, `# %% [markdown]`, `# %% [prompt] id="p1"`, `# %% [code]`. */
-const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt|result|refs)\])?(?:\s+(.*))?$/i;
+const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt|result|refs|calc)\])?(?:\s+(.*))?$/i;
 
 interface MarkerMeta {
   id?: string;
@@ -233,11 +238,18 @@ export function serializeNotebook(cells: readonly NotebookCell[]): string {
   return `${parts.join('\n\n')}\n`;
 }
 
-/** Combine all non-empty code cells into a single executable Python script (for Run All in one undo step). */
+/** A cell's Python for a run: its source, or for a calc cell the call that evaluates it in the kernel (decision 3506); null when it runs nothing. */
+export function runCode(c: NotebookCell): string | null {
+  if (!c.source.trim()) return null;
+  if (isRunnable(c)) return c.source;
+  return c.kind === 'calc' ? calcPython(c) : null;
+}
+
+/** Combine all non-empty code cells (and calc cells, as their call) into a single executable Python script (for Run All in one undo step). */
 export function combineCodeCells(cells: readonly NotebookCell[]): string {
   return cells
-    .filter((c) => isRunnable(c) && c.source.trim().length > 0)
-    .map((c) => c.source)
+    .map(runCode)
+    .filter((code): code is string => code != null)
     .join('\n\n');
 }
 
@@ -306,6 +318,13 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
     if (consumed.has(i) || c.noContext || !c.source.trim()) continue;
     if (c.kind === 'markdown') {
       entries.push({ full: `Note:\n${c.source.trim()}`, short: `Note: ${firstLine(c.source)}` });
+    } else if (c.kind === 'calc') {
+      // A calculation (decision 3506): its lines with their values; the names it defines are Python floats in SI below it.
+      const names = calcNames(c.source);
+      entries.push({
+        full: `Calculation (its names are Python floats in SI below it${names.length ? `: ${names.join(', ')}` : ''}):\n${calcSummary(c)}`,
+        short: `Calculation: ${names.join(', ') || firstLine(c.source)}`,
+      });
     } else if (c.kind === 'refs') {
       // A reference cell: what each name holds (decision 3504), so a prompt may name them.
       const about = describeRefs(c.source, lookup);

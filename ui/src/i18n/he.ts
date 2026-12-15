@@ -18554,6 +18554,15 @@ export const HE: Record<string, string> = {
   "The calculation note was made again from the notebook.": "הערת החישוב נוצרה מחדש מהמחברת.",
   "Blocks you added, kept:": "בלוקים שהוספתם, נשמרו:",
   "Cells whose text you edited in the document, kept as you wrote them:": "תאים שאת הטקסט שלהם ערכתם במסמך, נשמרו כפי שכתבתם:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "חישוב",
+  "+ Calculation": "+ חישוב",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "שורות עם יחידות ש-Lapin מחשב: L = 6.0 m, M = q·L²/8 (בלי Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "חשב את השורות (Shift+Enter): כש-Python פועל, השמות שלהן נכנסים ל-Python כמספרים ב-SI",
+  "Double-click to write a calculation…": "לחיצה כפולה לכתיבת חישוב…",
+  "Double-click to edit": "לחיצה כפולה לעריכה",
+  "Edited since it was computed: Run to compute it again.": "נערך מאז החישוב: הפעל כדי לחשב שוב.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "אחד בכל שורה: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # הערה",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

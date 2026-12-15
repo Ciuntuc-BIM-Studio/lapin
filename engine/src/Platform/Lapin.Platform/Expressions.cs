@@ -85,6 +85,13 @@ public static class Expr
         throw new ExprException($"„{formula.Trim()}” gives a text, not a number.");
     }
 
+    /// <summary>
+    /// A formula with units (decision 3506): the calculation cells' language (<see cref="CalcLines"/>), this one with units
+    /// added (<c>12 kN/m * (6 m)^2 / 8</c> is 54 kNm, held in SI). Opt-in: the other readers of formulas (parameters, live text,
+    /// schedules) do not read units, and a formula without units gives here what <see cref="Eval"/> gives.
+    /// </summary>
+    public static UnitValue EvalQuantity(string formula, Func<string, UnitValue?>? name = null) => CalcLines.EvalQuantity(formula, name);
+
     /// <summary>The value, or null with why when the formula does not read or names something unknown.</summary>
     public static (double? Value, string? Error) TryEval(string formula, Func<string, double?> name)
     {

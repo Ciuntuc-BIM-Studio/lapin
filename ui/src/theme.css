@@ -2976,6 +2976,22 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-note-pre { flex-basis: 100%; margin: 2px 0 4px; padding: 6px 8px; background: var(--wash); border: 1px solid var(--rule); border-radius: 4px; font-size: 11.5px; overflow-x: auto; }
 .nb-note-refs { padding: 2px 12px; font-size: 12px; }
 .nb-note-refs ul { margin: 2px 0 0; padding-left: 18px; }
+/* A calculation cell (decision 3506): lines with units, shown with their values put in. */
+.nb-cell-calc { border-left: 3px solid color-mix(in srgb, #7a5cc2 50%, var(--rule)); }
+.nb-calc { padding: 6px 12px 8px; font-size: 13px; line-height: 1.6; cursor: text; }
+.nb-calc-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.nb-calc-math { white-space: pre-wrap; font-family: 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif; font-size: 14px; }
+.nb-calc-math i { font-style: italic; }
+.nb-calc-math sub, .nb-calc-math sup { font-size: 0.72em; line-height: 0; }
+.nb-calc-math .nb-calc-unit { font-style: normal; }
+.nb-calc-math .nb-calc-num, .nb-calc-math .nb-calc-fn { font-style: normal; }
+.nb-calc-comment { color: var(--ink-muted); font-size: 12px; }
+.nb-calc-note { margin: 4px 0 2px; font-weight: 600; font-size: 12.5px; }
+.nb-calc-gap { height: 6px; }
+.nb-calc-line.error code { color: var(--err); }
+.nb-calc-error { color: var(--err); font-size: 12px; }
+.nb-calc-pending { color: var(--ink-muted); white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 0; }
+.nb-calc-input { width: 100%; box-sizing: border-box; resize: vertical; border: 0; outline: none; padding: 8px 10px; background: transparent; color: var(--ink); font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .nb-res-stale { display: inline-flex; align-items: center; gap: 3px; color: var(--warn); font-size: 11px; font-weight: 600; }
 .nb-res-body { padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 8px; }
 .nb-res-empty { margin: 0; }

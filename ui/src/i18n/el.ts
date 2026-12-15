@@ -18397,6 +18397,15 @@ export const EL: Record<string, string> = {
   "The calculation note was made again from the notebook.": "Η σημείωση υπολογισμού ξαναφτιάχτηκε από το σημειωματάριο.",
   "Blocks you added, kept:": "Μπλοκ που προσθέσατε, διατηρήθηκαν:",
   "Cells whose text you edited in the document, kept as you wrote them:": "Κελιά των οποίων το κείμενο επεξεργαστήκατε στο έγγραφο, διατηρήθηκαν όπως τα γράψατε:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "Υπολογισμός",
+  "+ Calculation": "+ Υπολογισμός",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Γραμμές με μονάδες που υπολογίζει το Lapin: L = 6.0 m, M = q·L²/8 (χωρίς Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Υπολογισμός των γραμμών (Shift+Enter): με την Python σε λειτουργία, τα ονόματά τους περνούν στην Python ως αριθμοί σε SI",
+  "Double-click to write a calculation…": "Διπλό κλικ για να γράψετε έναν υπολογισμό…",
+  "Double-click to edit": "Διπλό κλικ για επεξεργασία",
+  "Edited since it was computed: Run to compute it again.": "Άλλαξε μετά τον υπολογισμό: Εκτελέστε για νέο υπολογισμό.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Μία ανά γραμμή: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # μια σημείωση",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
