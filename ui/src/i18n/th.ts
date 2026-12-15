@@ -62,6 +62,9 @@ export const TH: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "แต่ละสายต่อผ่านผนังภายนอกที่ปลาย ไปถึงผิวนอก แกนโครงสร้าง หรือแกนกลาง ตามที่ วัดถึง (เส้นบอกขนาดภายนอก) กำหนด",
   "No duplicate strings": "ไม่มีสายมิติซ้ำ",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "สายที่อีกสายบอกแล้ว (ข้ามผนังร่วม หรือที่ด้านตรงข้ามของห้อง) จะถูกละไว้; สายทางซ้ายหรือด้านล่างยังอยู่ เว้นแต่อีกสายมีจุดมากกว่า",
+  "Exposure class": "ชั้นการสัมผัส",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "ชั้นการสัมผัสของคอนกรีต (EN 1992-1-1 ตาราง 4.1, ตาราง 7.1N): ขีดจำกัดความกว้างรอยแตก wmax ที่การตรวจสอบคอนกรีตอ่าน (XC2, 0.3 mm, ค่าเริ่มต้น)",
+  "Default (XC2)": "ค่าเริ่มต้น (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "เลือกเหล็กที่แสดง",
   "Bars in the middle": "เหล็กตรงกลาง",

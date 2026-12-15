@@ -51,6 +51,31 @@ namespace Lapin.Analysis.Design;
 /// <param name="FtieInt">
 /// The internal tie's design tensile force, 9.10.2.3(3) (20 kN/m recommended), per metre of width at each floor and roof.
 /// </param>
+/// <param name="WmaxX0">Table 7.1N's wmax for exposure class X0 (mm; reinforced members, quasi-permanent).</param>
+/// <param name="WmaxXc1">Table 7.1N's wmax for exposure class XC1 (mm).</param>
+/// <param name="WmaxXc2">Table 7.1N's wmax for exposure class XC2 (mm).</param>
+/// <param name="WmaxXc3">Table 7.1N's wmax for exposure class XC3 (mm).</param>
+/// <param name="WmaxXc4">Table 7.1N's wmax for exposure class XC4 (mm).</param>
+/// <param name="WmaxXd1">Table 7.1N's wmax for exposure class XD1 (mm).</param>
+/// <param name="WmaxXd2">Table 7.1N's wmax for exposure class XD2 (mm).</param>
+/// <param name="WmaxXd3">Table 7.1N's wmax for exposure class XD3 (mm).</param>
+/// <param name="WmaxXs1">Table 7.1N's wmax for exposure class XS1 (mm).</param>
+/// <param name="WmaxXs2">Table 7.1N's wmax for exposure class XS2 (mm).</param>
+/// <param name="WmaxXs3">Table 7.1N's wmax for exposure class XS3 (mm).</param>
+/// <param name="WmaxXa1">wmax for the chemical-attack class XA1 (mm; not in EN 1992-1-1's table, 0.3 mm is Lapin's default and is to be verified for the project).</param>
+/// <param name="WmaxXa2">wmax for the chemical-attack class XA2 (mm).</param>
+/// <param name="WmaxXa3">wmax for the chemical-attack class XA3 (mm).</param>
+/// <param name="K1">7.3.4(3)'s bond factor k1: 0.8 for high bond bars, 1.6 for plain bars.</param>
+/// <param name="K2">7.3.4(3)'s strain distribution coefficient k2: 0.5 for bending, 1.0 for pure tension.</param>
+/// <param name="K3">7.3.4(3)'s recommended k3 = 3.4 in s_r,max = k3 c + k1 k2 k4 φ/ρp,eff.</param>
+/// <param name="K4">7.3.4(3)'s recommended k4 = 0.425.</param>
+/// <param name="Kt">7.3.4(2)'s load-duration factor kt: 0.6 for short-term, 0.4 for long-term (quasi-permanent) loads.</param>
+/// <param name="DeflectionLimit">7.4.1(4)'s total sag limit as the span over this number: 250 recommended (the sag under quasi-permanent loads).</param>
+/// <param name="BetaLong">7.4.3(3)'s β for sustained or repeated loads: 0.5 recommended.</param>
+/// <param name="Creep">
+/// The creep coefficient φ(∞,t0) that 7.4.3(5) eq. 7.20 puts in Ec,eff = Ecm/(1 + φ): 2.0 recommended as an indicative
+/// long-term value (not an EN 1992-1-1 NDP; the user's to give from Annex B or the guide's Table 3.1.14.a).
+/// </param>
 /// <param name="SigmaCpK1">k1 of 6.2.2(1) eq. 6.2a/b, the axial stress's coefficient in VRd,c (0.15 recommended).</param>
 /// <param name="AlphaCt">αct of 3.1.6(2)P, the concrete's design tensile strength's coefficient (1.0 recommended).</param>
 /// <param name="FlangeShearK">
@@ -69,6 +94,11 @@ public sealed record ConcreteNdp(
     double GammaC = 1.5, double GammaS = 1.15, double AlphaCc = 1.0,
     double? LeverArmMax = null,
     double PunchK = 1.5, double FtieInt = 20,
+    double WmaxX0 = 0.4, double WmaxXc1 = 0.4, double WmaxXc2 = 0.3, double WmaxXc3 = 0.3, double WmaxXc4 = 0.3,
+    double WmaxXd1 = 0.3, double WmaxXd2 = 0.3, double WmaxXd3 = 0.3, double WmaxXs1 = 0.3, double WmaxXs2 = 0.3, double WmaxXs3 = 0.3,
+    double WmaxXa1 = 0.3, double WmaxXa2 = 0.3, double WmaxXa3 = 0.3,
+    double K1 = 0.8, double K2 = 0.5, double K3 = 3.4, double K4 = 0.425, double Kt = 0.4,
+    double DeflectionLimit = 250, double BetaLong = 0.5, double Creep = 2.0,
     double SigmaCpK1 = 0.15, double AlphaCt = 1.0,
     double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25)
 {
@@ -110,5 +140,25 @@ public sealed record ConcreteNdp(
     public double KOf(string system) => system switch
     {
         "cantilever" => KCantilever, "end" => KEnd, "interior" => KInterior, "flat" => KFlat, _ => KSimple,
+    };
+
+    /// <summary>Table 7.1N's wmax (mm) for an exposure class (X0, XC1…XA3, case-insensitive); an unknown class takes <see cref="DesignSettings.DefaultExposure"/>'s.</summary>
+    public double WmaxOf(string? exposureClass) => (exposureClass ?? "").Trim().ToUpperInvariant() switch
+    {
+        "X0" => WmaxX0,
+        "XC1" => WmaxXc1,
+        "XC2" => WmaxXc2,
+        "XC3" => WmaxXc3,
+        "XC4" => WmaxXc4,
+        "XD1" => WmaxXd1,
+        "XD2" => WmaxXd2,
+        "XD3" => WmaxXd3,
+        "XS1" => WmaxXs1,
+        "XS2" => WmaxXs2,
+        "XS3" => WmaxXs3,
+        "XA1" => WmaxXa1,
+        "XA2" => WmaxXa2,
+        "XA3" => WmaxXa3,
+        _ => WmaxOf(DesignSettings.DefaultExposure),
     };
 }

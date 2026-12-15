@@ -27,6 +27,8 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
     public double EpsYd => Fyd / Es;
     /// <summary>The reinforcement's modulus Es (kN/m²), 200 GPa (3.2.7(4)).</summary>
     public const double Es = 200e6;
+    /// <summary>Ecm (kN/m²), EN 1992-1-1 Table 3.1: 22 [(fck + 8)/10]^0.3 GPa (22e6 kN/m² × the factor), normal-weight concrete.</summary>
+    public double Ecm => 22e6 * Math.Pow((FckMpa + 8) / 10, 0.3);
     /// <summary>The rectangular stress block's depth factor λ (3.1.7(3), eq. 3.19–3.20): 0.8 up to C50/60.</summary>
     public double Lambda => FckMpa <= 50 ? 0.8 : 0.8 - (FckMpa - 50) / 400;
     /// <summary>The rectangular stress block's strength factor η (3.1.7(3), eq. 3.21–3.22): 1.0 up to C50/60.</summary>
@@ -380,6 +382,160 @@ public static class ConcreteDesign
         var aswMin = c.Ndp.RhoWMin * Math.Sqrt(c.FckMpa) / c.FykMpa * sr * stInner / 1.5;
         var vRdcs = 0.75 * r.VRdc + 1.5 * asw * fywdEf * 1000 / (sr * r.U1);
         return new PunchingLinks(fywdEf, uout, first, last, sr, n, asw, aswMin, stInner, 2 * d, vRdcs);
+    }
+
+    /// <summary>
+    /// The maximum final crack spacing sr,max (m), EN 1992-1-1 7.3.4(3) eq. 7.11: k3 c + k1 k2 k4 φ/ρp,eff, the coefficients from
+    /// the project's NDP profile. c is the cover to the longitudinal reinforcement's surface (m), φ the bar diameter (m), ρp,eff
+    /// the effective reinforcement ratio As/Ac,eff; k2 is the profile's (0.5 for bending) unless a pure-tension case passes 1.0.
+    /// </summary>
+    public static double CrackSpacing(double cover, double bar, double rhoEff, ConcreteValues c, double? k2 = null)
+    {
+        var k2e = k2 ?? c.Ndp.K2;
+        return c.Ndp.K3 * cover + c.Ndp.K1 * k2e * c.Ndp.K4 * bar / rhoEff;
+    }
+
+    /// <summary>
+    /// (εsm − εcm), EN 1992-1-1 7.3.4(2) eq. 7.9: [σs − kt fct,eff/ρp,eff (1 + αe ρp,eff)]/Es ≥ 0.6 σs/Es, with σs the steel stress
+    /// on the cracked section (kN/m²), fct,eff taken as fctm, αe = Es/Ecm and kt the profile's (0.4 for long-term, quasi-permanent loads).
+    /// </summary>
+    public static double CrackStrain(double sigmaS, double rhoEff, ConcreteValues c)
+    {
+        var fctm = c.Fctm * 1000;
+        var alpha = ConcreteValues.Es / c.Ecm;
+        var eps = (sigmaS - c.Ndp.Kt * fctm / rhoEff * (1 + alpha * rhoEff)) / ConcreteValues.Es;
+        return Math.Max(eps, 0.6 * sigmaS / ConcreteValues.Es);
+    }
+
+    /// <summary>
+    /// The transformed cracked section of a rectangle b × h (m), with tension steel asT at d and compression steel as2 at d2 and
+    /// modular ratio alpha = Es/Ec: the neutral axis x from the compression face and the inertia If about it, shared by crack
+    /// width (7.3.4) and deflection (7.4.3). b x²/2 + (αe − 1) as2 (x − d2) = αe asT (d − x);
+    /// If = b x³/3 + αe asT (d − x)² + (αe − 1) as2 (x − d2)².
+    /// </summary>
+    public static (double X, double Inertia) CrackedTransformed(double b, double d, double d2, double asT, double as2, double alpha)
+    {
+        var lin = (alpha - 1) * as2 + alpha * asT;
+        var con = alpha * asT * d + (alpha - 1) * as2 * d2;
+        var x = (-lin + Math.Sqrt(lin * lin + 2 * b * con)) / b;
+        var inertia = b * x * x * x / 3 + alpha * asT * (d - x) * (d - x) + (alpha - 1) * as2 * (x - d2) * (x - d2);
+        return (x, inertia);
+    }
+
+    /// <summary>
+    /// The transformed uncracked section of a rectangle b × h (m) for 7.4.3(3): its centroid y from the compression face and
+    /// its second moment I about that centroid, with the concrete gross area and the steel added as (αe − 1) as at d and d2.
+    /// </summary>
+    public static (double Centroid, double Inertia) UncrackedTransformed(double b, double h, double d, double d2, double asT, double as2, double alpha)
+    {
+        var area = b * h + (alpha - 1) * (asT + as2);
+        var y = (b * h * h / 2 + (alpha - 1) * (asT * d + as2 * d2)) / area;
+        var inertia = b * h * h * h / 12 + b * h * (h / 2 - y) * (h / 2 - y)
+            + (alpha - 1) * asT * (d - y) * (d - y) + (alpha - 1) * as2 * (y - d2) * (y - d2);
+        return (y, inertia);
+    }
+
+    /// <summary>Ec,eff = Ecm/(1 + φ(∞,t0)), EN 1992-1-1 7.4.3(5) eq. 7.20 (kN/m²), with the creep coefficient φ of the profile.</summary>
+    public static double EffectiveModulus(ConcreteValues c, double creep) => c.Ecm / (1 + Math.Max(0, creep));
+
+    /// <summary>
+    /// One section's curvature under a bending moment (EN 1992-1-1 7.4.3, eqs. 7.18, 7.19 and 7.20): lengths in m, curvatures in
+    /// 1/m, moments in kN·m. The uncracked and fully cracked curvatures use Ec,eff = Ecm/(1 + φ); ζ = 1 − β (Mcr/M)² is 0 at or
+    /// below Mcr (uncracked) and the interpolated curvature is ζ κII + (1 − ζ) κI.
+    /// </summary>
+    public sealed record CurvatureResult(double X, double Mcr, double Curvature, double CurvatureUncracked, double CurvatureCracked, double Zeta,
+        double InertiaUncracked, double InertiaCracked, double EcEff, bool Cracked);
+
+    /// <summary>
+    /// The curvature (1/m) of a rectangular section b × h (m) under the bending moment m (kN·m, magnitude), EN 1992-1-1 7.4.3:
+    /// tension steel asT at d from the compression face and compression steel as2 at d2, creep coefficient creep (the profile's
+    /// default), β = beta (the profile's long-term 0.5 by default) and Ec,eff = Ecm/(1 + φ) (eq. 7.20). Mcr = fctm b h²/6; a
+    /// section at or below Mcr is uncracked (ζ = 0). Null when the geometry or the tension steel is unusable.
+    /// </summary>
+    public static CurvatureResult? Curvature(double b, double h, double d, double d2, double asT, double as2, double m, ConcreteValues c, double? creep = null, double? beta = null)
+    {
+        if (b <= 0 || h <= 0 || d <= 0 || d2 < 0 || asT <= 0 || as2 < 0 || !double.IsFinite(asT) || !double.IsFinite(as2)) return null;
+        var phi = creep ?? c.Ndp.Creep;
+        var bta = beta ?? c.Ndp.BetaLong;
+        var ec = EffectiveModulus(c, phi);
+        var alpha = ConcreteValues.Es / ec;
+        var mcr = c.Fctm * 1000 * b * h * h / 6;
+        var (_, iu) = UncrackedTransformed(b, h, d, d2, asT, as2, alpha);
+        var (x, ic) = CrackedTransformed(b, d, d2, asT, as2, alpha);
+        var abs = Math.Abs(m);
+        var kI = abs > 1e-12 ? abs / (ec * iu) : 0;
+        var kII = abs > 1e-12 ? abs / (ec * ic) : 0;
+        var cracked = abs > mcr + 1e-12;
+        var zeta = cracked ? Math.Clamp(1 - bta * (mcr / abs) * (mcr / abs), 0, 1) : 0;
+        var k = zeta * kII + (1 - zeta) * kI;
+        return new CurvatureResult(x, mcr, k, kI, kII, zeta, iu, ic, ec, cracked);
+    }
+
+    /// <summary>
+    /// Integrates a member's curvature κ(x) (1/m) along its length l (m) and returns the largest deflection (m) and where it
+    /// lies (m from the i end), EN 1992-1-1 7.4.3(7): relative to the chord through the ends for a beam or slab span, or from
+    /// the fixed end for a cantilever (fixedAtStart true for the i end). Trapezoidal integration on 400 intervals.
+    /// </summary>
+    public static (double Deflection, double X) DeflectionFromCurvature(Func<double, double> curvature, double l, bool cantilever = false, bool fixedAtStart = true)
+    {
+        if (l <= 1e-9) return (0, 0);
+        const int n = 400;
+        var h = l / n;
+        var reversed = cantilever && !fixedAtStart;
+        double K(double s) => reversed ? curvature(l - s) : curvature(s);
+        var k = new double[n + 1];
+        for (var i = 0; i <= n; i++) k[i] = K(i * h);
+        var slope = new double[n + 1];
+        var defl = new double[n + 1];
+        for (var i = 1; i <= n; i++)
+        {
+            slope[i] = slope[i - 1] + h * (k[i - 1] + k[i]) / 2;
+            defl[i] = defl[i - 1] + h * (slope[i - 1] + slope[i]) / 2;
+        }
+        if (!cantilever)
+            for (var i = 0; i <= n; i++) defl[i] -= (i * h / l) * defl[n];
+        var best = 0;
+        for (var i = 1; i <= n; i++)
+            if (Math.Abs(defl[i]) > Math.Abs(defl[best])) best = i;
+        var sAt = best * h;
+        return (Math.Abs(defl[best]), reversed ? l - sAt : sAt);
+    }
+
+    /// <summary>
+    /// One section's crack-width result (EN 1992-1-1 7.3.4): lengths in m, stresses in kN/m². <see cref="Cracked"/> false means
+    /// the quasi-permanent moment does not reach Mcr and no crack is computed (Wk 0, utilisation 0). <see cref="Utilisation"/> is
+    /// wk over wmax. <see cref="Spacing"/> is the implied bar spacing b πφ²/(4 As), and <see cref="WideSpacing"/> marks spacing
+    /// above 5(c + φ/2), where eq. 7.14 rather than eq. 7.11 gives sr,max.
+    /// </summary>
+    public sealed record CrackWidthResult(double X, double Mcr, double SigmaS, double HcEff, double RhoEff, double Spacing, double SrMax, double EpsDiff, double Wk, double Wmax, bool Cracked, double Utilisation, bool WideSpacing);
+
+    /// <summary>
+    /// The characteristic crack width wk = sr,max (εsm − εcm) of a rectangular section (EN 1992-1-1 7.3.4, eqs. 7.8, 7.9 and 7.11)
+    /// under the quasi-permanent moment mqp (kN·m), against wmax of the exposure class (Table 7.1N, the profile's value in mm).
+    /// The section is b × h (m) with tension steel asT at d from the compression face and compression steel as2 at d2; cover is
+    /// the cover to the tension bars' surface and bar their diameter (m). The cracked transformed section (CCIP Appendix B B2/B3)
+    /// gives x and σs: b x²/2 + (αe − 1) as2 (x − d2) = αe asT (d − x), σs = αe mqp (d − x)/If. hc,ef = min(2.5(h − d), (h − x)/3, h/2)
+    /// (7.3.2(3)); ρp,eff = asT/(b hc,ef); k1, k2, k3, k4 and kt are the profile's. Where the implied bar spacing exceeds
+    /// 5(c + φ/2), 7.3.4(3) eq. 7.14 gives sr,max = 1.3(h − x) instead of eq. 7.11. Null when the section has no tension steel.
+    /// </summary>
+    public static CrackWidthResult? CrackWidth(double b, double h, double d, double d2, double asT, double as2, double mqp, double cover, double bar, string? exposureClass, ConcreteValues c, double? k2 = null)
+    {
+        if (b <= 0 || h <= 0 || d <= 0 || d2 < 0 || asT <= 0 || as2 < 0 || bar <= 0 || !double.IsFinite(asT) || !double.IsFinite(as2)) return null;
+        var fctm = c.Fctm * 1000;
+        var wmax = c.Ndp.WmaxOf(exposureClass) / 1000;
+        var mcr = fctm * b * h * h / 6;
+        var spacing = b * Math.PI * bar * bar / (4 * asT);
+        var wide = spacing > 5 * (cover + bar / 2);
+        if (mqp <= mcr + 1e-12) return new CrackWidthResult(0, mcr, 0, 0, 0, spacing, 0, 0, 0, wmax, false, 0, wide);
+        var alpha = ConcreteValues.Es / c.Ecm;
+        var (x, inertia) = CrackedTransformed(b, d, d2, asT, as2, alpha);
+        var sigmaS = alpha * mqp * (d - x) / inertia;
+        var hc = Math.Min(Math.Min(2.5 * (h - d), (h - x) / 3), h / 2);
+        var rho = asT / (b * hc);
+        var sr = wide ? 1.3 * (h - x) : CrackSpacing(cover, bar, rho, c, k2);
+        var eps = CrackStrain(sigmaS, rho, c);
+        var wk = sr * eps;
+        return new CrackWidthResult(x, mcr, sigmaS, hc, rho, spacing, sr, eps, wk, wmax, true, wk / wmax, wide);
     }
 
     /// <summary>

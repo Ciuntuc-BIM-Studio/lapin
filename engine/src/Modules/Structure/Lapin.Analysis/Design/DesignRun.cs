@@ -17,7 +17,17 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
     public LengthsInfo? Lengths { get; init; }
     /// <summary>The standard it was checked by, as the results name it (docs/plan-aci-aisc.md §2).</summary>
     public string? Standard { get; init; }
-    public Check? Governing => Checks.Where(c => c.Done).MaxBy(c => c.Utilisation) ?? Checks.MaxBy(c => c.Utilisation);
+    public Check? Governing
+    {
+        get
+        {
+            // Where the 7.4.3 calculation is complete it decides deflection; the 7.4.2 span/depth row stays visible
+            // but does not fail the member over it.
+            var calcDone = Checks.Any(c => c.Key == "concrete.deflectionCalc" && c.Done);
+            var done = Checks.Where(c => c.Done && !(calcDone && c.Key == "concrete.deflection")).ToList();
+            return (done.Count > 0 ? done.MaxBy(c => c.Utilisation) : Checks.MaxBy(c => c.Utilisation));
+        }
+    }
     public double Utilisation => Governing?.Utilisation ?? 0;
 }
 
@@ -211,6 +221,7 @@ public sealed class DesignRun
         var steelStd = DesignStandards.SteelOf(project);
         var unchecked_ = new HashSet<string>();
         var alphaMembers = 0;
+        _whole ??= members.Select((x, i) => (x, i)).GroupBy(t => sp.Frames[t.i].Source.SourceId).ToDictionary(g => g.Key, g => g.Sum(t => t.x.L));
         for (var k = 0; k < members.Count && k < sp.Frames.Count; k++)
         {
             var e = members[k];
@@ -255,7 +266,6 @@ public sealed class DesignRun
             if (fromAlpha && kind is "steel" or "timber" or "concrete")
             {
                 if (!_prepared) { Run.PrepareLengths(); _prepared = true; }
-                _whole ??= members.Select((x, i) => (x, i)).GroupBy(t => sp.Frames[t.i].Source.SourceId).ToDictionary(g => g.Key, g => g.Sum(t => t.x.L));
                 bySet = AlphaLengths(k, e, l, _whole.GetValueOrDefault(src.SourceId, l), ky, kz, hy, hz, own, sets);
                 alphaMembers++;
             }
@@ -310,13 +320,26 @@ public sealed class DesignRun
                     }
                     var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
                     var flange = column ? default : Flange(f, e, sys, members, sp.Model);
+                    var endI = EndOf(e.I, e.ReleaseI[5]);
+                    var endJ = EndOf(e.J, e.ReleaseJ[5]);
+                    var fixedAtStart = true;
+                    var rootKnown = true;
+                    if (endI == End.Free && endJ == End.Free) rootKnown = false;
+                    else if (endJ == End.Free) { fixedAtStart = true; rootKnown = endI == End.Fixed; }
+                    else if (endI == End.Free) { fixedAtStart = false; rootKnown = endJ == End.Fixed; }
+                    else if (endI == End.Fixed && endJ != End.Fixed) fixedAtStart = true;
+                    else if (endJ == End.Fixed && endI != End.Fixed) fixedAtStart = false;
+                    else rootKnown = false;
                     var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys)
                     {
                         LengthsSource = lengths, Beff = flange.Beff, FlangeH1 = flange.Hf1, FlangeH2 = flange.Hf2, Flange1 = flange.Side1, Flange2 = flange.Side2,
+                        SourceLength = _whole.GetValueOrDefault(src.SourceId, l),
+                        CantileverFixedAtStart = fixedAtStart, CantileverRootKnown = rootKnown,
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
-                    (checks, need) = ConcreteMembers.Check(cm, sets);
+                    List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
+                    (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
                         _bestPracticeMeasures.Add(new BestPracticeRuleSection.Measure("concrete.leverArm", src.SourceId, src.Name, arm.Ratio, arm.Set.Key, arm.Set.Name,
                             arm.AsMinGoverns ? AsMinGoverns : null));
@@ -889,6 +912,99 @@ public sealed class DesignRun
         return o;
     }
 
+    /// <summary>
+    /// A slab's crack width under the quasi-permanent SLS combinations (EN 1992-1-1 7.3.4): at each node, each face's and
+    /// direction's Wood–Armer moment, the required steel in that layer (at least As,min), the cracked section's steel stress
+    /// and sr,max (eq. 7.11) against Table 7.1N's wmax of the project's exposure class. The worst node, face, direction and
+    /// combination govern.
+    /// </summary>
+    Check SlabCrack(ConcreteValues c, string? exposureClass, int[] idx, double[][] layers, double t, double dx, double dy,
+        List<ShellForces[]> quasi, List<(string Key, string Name)> combos)
+    {
+        var N = c.Ndp.Norm;
+        var exposure = (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant();
+        if (dx <= 0 || dy <= 0)
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("dx", dx * 1000, "mm"), new("dy", dy * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. Effective depth is not positive (dx = {Checks.F(dx * 1000, "0.###")} mm, dy = {Checks.F(dy * 1000, "0.###")} mm); crack width is not verified.", false)
+                { Combination = combos[0].Key, CombinationName = combos[0].Name, X = 0 };
+        // Membrane tension below 0.1% of fctm's force is solver noise; any larger tension invalidates the bending-only row.
+        var tensionLimit = 1e-3 * c.Fctm * 1000 * t;
+        (double N1, int Combo)? tension = null;
+        for (var ci = 0; ci < quasi.Count && ci < combos.Count; ci++)
+            for (var j = 0; j < idx.Length; j++)
+            {
+                var f = quasi[ci][idx[j]];
+                var n1 = (f.Nx + f.Ny) / 2 + Math.Sqrt((f.Nx - f.Ny) * (f.Nx - f.Ny) / 4 + f.Nxy * f.Nxy);
+                if (n1 > tensionLimit && (tension is not { } tn || n1 > tn.N1)) tension = (n1, ci);
+            }
+        // x bars lie directly on the link or cover; y bars lie on them, one diameter further in from the face.
+        var coverX = c.Cover + c.Stirrup;
+        (ConcreteDesign.CrackWidthResult R, double Mqp, double As, int Combo, bool XBar, bool Bottom)? best = null;
+        var anyMoment = false;
+        (int Combo, int Node)? rejected = null;
+        for (var ci = 0; ci < quasi.Count && ci < combos.Count; ci++)
+            for (var j = 0; j < idx.Length; j++)
+            {
+                var f = quasi[ci][idx[j]];
+                var (xb, yb, xt, yt) = ConcreteDesign.WoodArmer(-f.Mx, -f.My, -f.Mxy);
+                void Take(double m, bool xbar, bool bottom)
+                {
+                    if (m <= 1e-9) return;
+                    anyMoment = true;
+                    var (lT, lC, d, cv) = xbar
+                        ? (bottom ? 0 : 2, bottom ? 2 : 0, dx, coverX)
+                        : (bottom ? 1 : 3, bottom ? 3 : 1, dy, coverX + c.Bar);
+                    if (ConcreteDesign.CrackWidth(1.0, t, d, t - d, layers[lT][j], layers[lC][j], m, cv, c.Bar, exposureClass, c) is not { } r) { rejected ??= (ci, idx[j]); return; }
+                    var take = best is not { } b || r.Utilisation > b.R.Utilisation + 1e-12
+                        || (Math.Abs(r.Utilisation - b.R.Utilisation) <= 1e-12 && m > b.Mqp);
+                    if (take) best = (r, m, layers[lT][j], ci, xbar, bottom);
+                }
+                Take(xb, true, true); Take(yb, false, true); Take(xt, true, false); Take(yt, false, false);
+            }
+        if (rejected is { } rj)
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("dx", dx * 1000, "mm"), new("dy", dy * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. A demanded direction has an invalid effective depth or no usable tension steel; crack width is not verified.", false)
+                { Combination = combos[rj.Combo].Key, CombinationName = combos[rj.Combo].Name, X = 0 };
+        if (best is not { } w)
+        {
+            if (!anyMoment)
+            {
+                if (tension is { } tm)
+                    return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                        [new("N1 tension", tm.N1, "kN/m"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                        $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. Membrane tension (N1 = {Checks.F(tm.N1, "0.###")} kN/m) is present and the bending-only crack check does not include membrane forces, so it is not verified.", false)
+                        { Combination = combos[tm.Combo].Key, CombinationName = combos[tm.Combo].Name, X = 0 };
+                return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                    [new("wk", 0, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                    $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. No node had a quasi-permanent moment to read.");
+            }
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("dx", dx * 1000, "mm"), new("dy", dy * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. Effective depth or section geometry is not positive, or no usable tension steel; crack width is not verified.", false)
+                { Combination = combos[0].Key, CombinationName = combos[0].Name, X = 0 };
+        }
+        var r = w.R;
+        var face = $"{(w.XBar ? "x" : "y")} {(w.Bottom ? "bottom" : "top")}";
+        var values = new List<Shown>
+        {
+            new("Mqp", w.Mqp, "kN·m/m"), new("wk", r.Wk * 1000, "mm"), new("wmax", r.Wmax * 1000, "mm"),
+            new("σs", r.SigmaS / 1000, "MPa"), new("x", r.X * 1000, "mm"), new("hc,ef", r.HcEff * 1000, "mm"),
+            new("ρp,eff", r.RhoEff * 100, "%"), new("s", r.Spacing * 1000, "mm"), new("sr,max", r.SrMax * 1000, "mm"), new("εsm−εcm", r.EpsDiff * 1e3, "‰"),
+            new("Mcr", r.Mcr, "kN·m/m"), new("As", w.As * 1e4, "cm²/m"),
+        };
+        var note = $"Slab, {face} bars on a metre's strip; quasi-permanent combination (slsq); exposure class {exposure} (wmax {Checks.F(r.Wmax * 1000, "0.###")} mm, Table 7.1N); "
+            + (r.Cracked ? (r.WideSpacing ? "wide bar spacing: eq. 7.14." : "cracked transformed section (7.3.4).") : "Mqp ≤ Mcr: uncracked.");
+        if (tension is { } tx)
+        {
+            values.Add(new("N1 tension", tx.N1, "kN/m"));
+            note += $" Membrane tension (N1 = {Checks.F(tx.N1, "0.###")} kN/m, combination {combos[tx.Combo].Key} ({combos[tx.Combo].Name})) is present; the bending-only crack check does not include membrane forces, so the row is not verified.";
+        }
+        return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation, values, note, tension is null)
+            { Combination = combos[w.Combo].Key, CombinationName = combos[w.Combo].Name, X = 0 };
+    }
+
     SurfaceDesign Reinforcement(IModelView m, double rebarCover, string g, (string SourceId, string Name, string Kind, Vec3 Normal) info, ConcreteValues c, string? storey, List<int> shells,
         (string Group, int Node)[] keys, List<ShellForces[]> nodal, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets)
     {
@@ -949,7 +1065,12 @@ public sealed class DesignRun
         if (!slab && worstCAt >= 0)
             checks.Add(new Check("concrete.wallCompression", "Wall compression", $"{c.Ndp.Norm} 6.1", worstC, [new("σc/fcd", worstC, "")], "Elastic stress n/t + 6m/t² against fcd; the wall's slenderness not taken.")
             { Combination = sets[Math.Min(worstCSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstCSet, sets.Count - 1)].Name });
-        if (slab) Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
+        if (slab)
+        {
+            if (Run.SlsqShellNodal() is { Count: > 0 } quasi)
+                checks.Add(SlabCrack(c, DesignSettings.Exposure(DesignSettings.Project(m)), idx, layers, t, dx, dy, quasi, Run.SlsqCombinations()));
+            Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
+        }
         return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
     }
 

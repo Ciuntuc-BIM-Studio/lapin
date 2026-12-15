@@ -33,6 +33,31 @@ public class ConcreteNdpTests
         Assert.Equal(1.5, n.KInterior, 12);
         Assert.Equal(0.4, n.KCantilever, 12);
         Assert.Equal(1.2, n.KFlat, 12);
+        Assert.Equal(0.4, n.WmaxX0, 12);             // Table 7.1N: wmax X0 and XC1 0.4 mm, the rest 0.3 mm; XA classes taken as 0.3
+        Assert.Equal(0.4, n.WmaxXc1, 12);
+        Assert.Equal(0.3, n.WmaxXc2, 12);
+        Assert.Equal(0.3, n.WmaxXc3, 12);
+        Assert.Equal(0.3, n.WmaxXc4, 12);
+        Assert.Equal(0.3, n.WmaxXd1, 12);
+        Assert.Equal(0.3, n.WmaxXd2, 12);
+        Assert.Equal(0.3, n.WmaxXd3, 12);
+        Assert.Equal(0.3, n.WmaxXs1, 12);
+        Assert.Equal(0.3, n.WmaxXs2, 12);
+        Assert.Equal(0.3, n.WmaxXs3, 12);
+        Assert.Equal(0.3, n.WmaxXa1, 12);
+        Assert.Equal(0.3, n.WmaxXa2, 12);
+        Assert.Equal(0.3, n.WmaxXa3, 12);
+        Assert.Equal(0.3, n.WmaxOf("XC2"), 12);
+        Assert.Equal(0.4, n.WmaxOf("xc1"), 12);
+        Assert.Equal(0.3, n.WmaxOf(null), 12);       // the project's default exposure class, XC2
+        Assert.Equal(0.8, n.K1, 12);                 // 7.3.4(3): k1 high-bond bars, k2 bending, k3 3.4, k4 0.425
+        Assert.Equal(0.5, n.K2, 12);
+        Assert.Equal(3.4, n.K3, 12);
+        Assert.Equal(0.425, n.K4, 12);
+        Assert.Equal(0.4, n.Kt, 12);                 // 7.3.4(2): kt 0.4 for long-term loads
+        Assert.Equal(250, n.DeflectionLimit, 12);    // 7.4.1(4): L/250; 7.4.3(3): β 0.5 sustained; φ 2.0 indicative
+        Assert.Equal(0.5, n.BetaLong, 12);
+        Assert.Equal(2.0, n.Creep, 12);
         Assert.Equal(1.0, n.KOf("simple"), 12);
         Assert.Equal(1.3, n.KOf("end"), 12);
         Assert.Equal(1.5, n.KOf("interior"), 12);
@@ -47,6 +72,9 @@ public class ConcreteNdpTests
         Assert.Equal(0.16728, (C25 with { AlphaCc = 0.85 }).KPrime, 5);
         Assert.Equal(0.54, ConcreteDesign.Nu1(C25), 12);
         Assert.Equal(1.8166, ConcreteDesign.MinAs(0.3, 0.454, C25) * 1e4, 3);
+        // The deflection values are today's numbers by default: the 6 m beam's calculated deflection under Mqp = 100 kN·m
+        // is L/250's 24 mm against 23.06 mm (Ec,eff from φ = 2.0), unchanged by adding them.
+        Assert.Equal(10.4919, ConcreteDesign.EffectiveModulus(C25, n.Creep) / 1e6, 4);
     }
 
     [Fact]

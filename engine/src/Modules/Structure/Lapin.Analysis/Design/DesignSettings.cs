@@ -62,6 +62,13 @@ public static class DesignSettings
     /// as the rule packs give it (Lapin's own steels: the values Lapin always took).
     /// </summary>
     public static readonly string[] FykFroms = ["setting", "steel"];
+    /// <summary>
+    /// The exposure classes the crack-width limit wmax is read by (EN 1992-1-1 Table 7.1N, Table 4.1): X0, XC1 to XC4, XD1 to XD3,
+    /// XS1 to XS3 and the chemical-attack classes XA1 to XA3 a national code may add.
+    /// </summary>
+    public static readonly string[] ExposureClasses = ["X0", "XC1", "XC2", "XC3", "XC4", "XD1", "XD2", "XD3", "XS1", "XS2", "XS3", "XA1", "XA2", "XA3"];
+    /// <summary>The exposure class a project takes when it names none: XC2, wmax 0.3 mm (Table 7.1N).</summary>
+    public const string DefaultExposure = "XC2";
 
     /// <summary>A project's choice by name, or its default.</summary>
     public static string Choice(JsonObject? project, string key, string[] choices) => (string?)project?[key] is { } v && choices.Contains(v) ? v : choices[0];
@@ -86,6 +93,7 @@ public static class DesignSettings
         new(DesignStandards.ConcreteKey, () => DesignStandards.Concrete, $"The concrete standard is one of {string.Join(", ", DesignStandards.Concrete)}."),
         new(DesignStandards.SteelKey, () => DesignStandards.Steel, $"The steel standard is one of {string.Join(", ", DesignStandards.Steel)}."),
         new(ConcreteNdp.Key, () => ConcreteNdp.Names, $"The concrete NDP profile is one of {string.Join(", ", ConcreteNdp.Names)} (a pack's own are added to these)."),
+        new("exposureClass", () => ExposureClasses, $"The exposure class is one of {string.Join(", ", ExposureClasses)}."),
         new(SteelNdp.Key, () => SteelNdp.Names, $"The steel NDP profile is one of {string.Join(", ", SteelNdp.Names)} (a pack's own are added to these)."),
         new(TimberNdp.Key, () => TimberNdp.Names, $"The timber NDP profile is one of {string.Join(", ", TimberNdp.Names)} (a pack's own are added to these)."),
     ];
@@ -131,6 +139,10 @@ public static class DesignSettings
             return (mpa * 1e6, $"fyk {mpa:0.#} MPa, the bars' steel {steel}'s (the rules', indicative).");
         return (own ?? fallback, $"fyk from the steel: the rules give {steel} no fyk, so the project's {(own ?? fallback) / 1e6:0.#} MPa is taken (Manage → Rules → Reinforcement).");
     }
+
+    /// <summary>The project's concrete exposure class (Table 7.1N's wmax reads by it), XC2 unless it names another.</summary>
+    public static string Exposure(JsonObject? project) =>
+        (string?)project?["exposureClass"] is { } v && ExposureClasses.Contains(v) ? v : DefaultExposure;
 
     public static JsonObject? Project(IModelView m) => Spatial.Project(m)?.Attrs[Key] as JsonObject;
     public static JsonObject? Element(IModelView m, string? id) => id != null ? m.Get(id)?.Attrs[Key] as JsonObject : null;
@@ -199,7 +211,7 @@ public static class DesignSettings
             ["project"] = project?.DeepClone(), ["indicative"] = true,
             ["defaults"] = new JsonObject
             {
-                ["serviceClass"] = 1, ["cover"] = 0.030, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["fykFrom"] = "setting",
+                ["serviceClass"] = 1, ["cover"] = 0.030, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["fykFrom"] = "setting", ["exposureClass"] = DefaultExposure,
                 ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = ndp.GammaC, ["gammaS"] = ndp.GammaS, ["alphaCc"] = ndp.AlphaCc, [ConcreteNdp.Key] = ndp.Name,
                 ["gammaM0"] = steel.GammaM0, ["gammaM1"] = steel.GammaM1, ["gammaM2"] = steel.GammaM2, [SteelNdp.Key] = steel.Name,
                 ["timberInst"] = timber.InstLimit, ["timberFin"] = timber.FinLimit, [TimberNdp.Key] = timber.Name,
@@ -214,6 +226,7 @@ public static class DesignSettings
             ["snowDuration"] = new JsonArray(SnowDurations.Select(s => (JsonNode)s).ToArray()),
             ["bucklingLengths"] = new JsonArray(BucklingLengths.Select(s => (JsonNode)s).ToArray()),
             ["fykFrom"] = new JsonArray(FykFroms.Select(s => (JsonNode)s).ToArray()),
+            ["exposureClass"] = new JsonArray(ExposureClasses.Select(s => (JsonNode)s).ToArray()),
             // The steel the bars take and the fyk the rules give it (null: none known), for "fyk from the steel".
             ["steel"] = ReinforcingSteels.ProjectSteel(m), ["steelFyk"] = ReinforcingSteels.FykOf(m, ReinforcingSteels.ProjectSteel(m)) is { } sf ? sf * 1e6 : null,
             [ConcreteNdp.Key] = new JsonArray(ConcreteNdp.NamesFor(m).Select(s => (JsonNode)s).ToArray()),

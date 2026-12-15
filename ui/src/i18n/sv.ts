@@ -62,6 +62,9 @@ export const SV: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Varje kedja fortsätter genom ytterväggen i sina ändar, till dess utsida, kärna eller axel enligt Mät till (Utvändiga mått)",
   "No duplicate strings": "Inga dubbla kedjor",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "En kedja som en annan redan säger (på andra sidan en gemensam vägg eller på rummets motsatta sida) utelämnas; den till vänster eller nederst blir kvar, om inte den andra har fler punkter",
+  "Exposure class": "Exponeringsklass",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Betongens exponeringsklass (EN 1992-1-1 tabell 4.1, tabell 7.1N): gränsen för sprickvidd wmax som betongkontrollerna läser (XC2, 0.3 mm, som standard)",
+  "Default (XC2)": "Standard (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Välj den visade staven",
   "Bars in the middle": "Stänger i mitten",

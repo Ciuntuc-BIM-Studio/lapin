@@ -72,6 +72,9 @@ export const LT: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Kiekviena grandinė galuose tęsiasi per išorinę sieną iki jos išorinio paviršiaus, šerdies ar ašies, kaip nurodo Matuoti iki (Išoriniai matmenys)",
   "No duplicate strings": "Be pasikartojančių grandinių",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Grandinė, kurią jau pasako kita (už bendros sienos ar priešingoje patalpos pusėje), praleidžiama; lieka kairioji ar apatinė, nebent kita turi daugiau taškų",
+  "Exposure class": "Ekspozicijos klasė",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Betono ekspozicijos klasė (EN 1992-1-1 4.1 lentelė, 7.1N lentelė): įtrūkių pločio riba wmax, kurią skaito betono patikros (XC2, 0.3 mm, numatytoji)",
+  "Default (XC2)": "Numatytoji (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Pasirinkti rodomą strypą",
   "Bars in the middle": "Strypai viduryje",

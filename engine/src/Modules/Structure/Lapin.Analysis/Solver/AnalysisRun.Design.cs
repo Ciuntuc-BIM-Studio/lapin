@@ -55,9 +55,16 @@ public sealed partial class AnalysisRun
     }
 
     /// <summary>A member's internal forces in each ultimate combination (and seismic bound): at 21 points and where the extremes are.</summary>
-    public List<ForceSet> MemberForces(int member)
+    public List<ForceSet> MemberForces(int member) => MemberForces(member, Uls());
+
+    /// <summary>
+    /// A member's internal forces in each quasi-permanent SLS combination (slsq): what EN 1992-1-1 7.3.4's crack width reads.
+    /// Empty when the model has no quasi-permanent combination.
+    /// </summary>
+    public List<ForceSet> MemberQuasiPermanentForces(int member) => MemberForces(member, Slsq());
+
+    List<ForceSet> MemberForces(int member, DesignSets u)
     {
-        var u = Uls();
         var l = Problem.Members[member].L;
         var o = new List<ForceSet>();
         for (var i = 0; i < u.States.Count; i++)
@@ -70,6 +77,40 @@ public sealed partial class AnalysisRun
         }
         return o;
     }
+
+    DesignSets? _slsq;
+
+    /// <summary>The quasi-permanent SLS combinations (slsq, EN 1990 6.5.3) as states: crack control's load combination.</summary>
+    DesignSets Slsq()
+    {
+        lock (_gate)
+        {
+            if (_slsq != null) return _slsq;
+            var sets = QuasiSelection().Sets;
+            var sel = new Selection("envelope", "slsq", "SLS quasi-permanent", sets);
+            var states = States(sel);
+            return _slsq = new DesignSets(sets, states, sets.Select(_ => "long").ToList(), sets.Select(_ => false).ToList());
+        }
+    }
+
+    /// <summary>The quasi-permanent SLS combinations as factors on the cases; empty when the model has none.</summary>
+    Selection QuasiSelection()
+    {
+        var list = Combinations.Where(c => c.Kind == UserCombinations.SlsQuasi && !Failed(c.Key)).ToList();
+        return new Selection("envelope", "slsq", "SLS quasi-permanent", list.SelectMany(SetsOf).ToList());
+    }
+
+    List<ShellForces[]>? _slsqNodal;
+
+    /// <summary>The shells' recovered values at their nodes in each quasi-permanent SLS combination (crack control, 7.3.4).</summary>
+    public List<ShellForces[]> SlsqShellNodal()
+    {
+        lock (_gate)
+            return _slsqNodal ??= SetsNodal(QuasiSelection()).Select(x => x.F).ToList();
+    }
+
+    /// <summary>The quasi-permanent combinations' keys and names (in the order <see cref="SlsqShellNodal"/> returns them).</summary>
+    public List<(string Key, string Name)> SlsqCombinations() => QuasiSelection().Sets.Select(s => (s.Key, s.Name)).ToList();
 
     /// <summary>One bar end at a joint: its member, the end (0 the start, 1 the far end) and the factor that turns the section's forces there into the joint's own action.</summary>
     public readonly record struct JointEnd(int Member, int End, double Action);

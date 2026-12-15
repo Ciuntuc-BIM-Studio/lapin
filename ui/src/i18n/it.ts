@@ -64,6 +64,9 @@ export const IT: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Ogni catena prosegue attraverso il muro esterno alle sue estremità, fino alla sua faccia esterna, al nucleo o all'asse come dice Misura fino a (Quote esterne)",
   "No duplicate strings": "Nessuna catena doppia",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Una catena che un'altra dice già (oltre un muro condiviso o sul lato opposto del locale) viene omessa; resta quella a sinistra o in basso, a meno che l'altra abbia più punti",
+  "Exposure class": "Classe di esposizione",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "La classe di esposizione del calcestruzzo (EN 1992-1-1 tabella 4.1, tabella 7.1N): il limite di larghezza della fessura wmax letto dai controlli del calcestruzzo (XC2, 0.3 mm, predefinito)",
+  "Default (XC2)": "Predefinito (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Scegli la barra mostrata",
   "Bars in the middle": "Barre al centro",
