@@ -24,6 +24,8 @@ public class RoomDimensionTests
         string[] walls = [f.Wall(0, 0, 5, 0, type), f.Wall(5, 0, 5, 4, type), f.Wall(5, 4, 0, 4, type), f.Wall(0, 4, 0, 0, type)];
         f.Run("architecture.addDoor", new JsonObject { ["wallId"] = walls[0], ["along"] = 2 });
         var room = (string)f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 2.5, ["y"] = 2 })!["id"]!;
+        // Every side's string, as a project made before forum topic 415 makes them (a new one leaves out duplicates).
+        f.Run("drafting.setDimensionRules", new JsonObject { ["rooms"] = new JsonObject { ["roomDedupe"] = false } });
         return (f, walls, room);
     }
 

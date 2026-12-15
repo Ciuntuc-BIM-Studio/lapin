@@ -11,6 +11,18 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Visas fasadas; laiptuotoje pusėje – kiekvienos pakopos (pakopos)",
+  "Building side": "Pastato pusė",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Visa pastato pusė, nuo labiausiai išsikišusio kampo viename gale iki labiausiai išsikišusio kitame, už visų kitų grandinių",
+  "Strings on one line per side": "Grandinės vienoje linijoje kiekvienai pusei",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Visos pastato pusės (jos fasadų, atsuktų ta pačia kryptimi) grandinės vienoje linijoje, už labiausiai išsikišusio fasado; įtrauktos dalys gauna ilgesnes iškėlimo linijas",
+  "Chain rooms in a row": "Grandinė per patalpas eilėje",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Patalpų grandinės vienoje linijoje tampa viena grandine per sienas tarp patalpų, sienų storiai – jos atkarpos",
+  "Wall thickness at the ends": "Sienos storis galuose",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Kiekviena grandinė galuose tęsiasi per išorinę sieną iki jos išorinio paviršiaus, šerdies ar ašies, kaip nurodo Matuoti iki (Išoriniai matmenys)",
+  "No duplicate strings": "Be pasikartojančių grandinių",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Grandinė, kurią jau pasako kita (už bendros sienos ar priešingoje patalpos pusėje), praleidžiama; lieka kairioji ar apatinė, nebent kita turi daugiau taškų",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Pasirinkti rodomą strypą",
   "Bars in the middle": "Strypai viduryje",

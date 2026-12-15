@@ -12,6 +12,18 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "ファサード全体。段のある面では各段の（段）",
+  "Building side": "建物の面",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "建物の面全体。一端の最も外側の角から他端の最も外側の角まで、他のすべての寸法列の外側",
+  "Strings on one line per side": "各面の寸法列を一直線に",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "建物の一面（同じ向きのファサード）のすべての寸法列を、最も外側のファサードの外に一直線で。引っ込んだ部分は補助線が長くなります",
+  "Chain rooms in a row": "並んだ部屋を一つの列に",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "同じ線上にある部屋の寸法列を、部屋間の壁をまたぐ一つの列にし、壁厚をその区間にします",
+  "Wall thickness at the ends": "両端の壁厚",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "各寸法列は両端で外壁を通り、その外面・コア・軸まで続きます（外部寸法の「測定位置」に従う）",
+  "No duplicate strings": "重複する寸法列なし",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "他の列がすでに示している列（共有壁の向こう側、または部屋の反対側）は省きます。左または下の列が残ります。ただし他方の点の方が多い場合を除きます",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "表示する鉄筋を選択",
   "Bars in the middle": "中央の鉄筋",

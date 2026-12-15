@@ -17,6 +17,18 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "החזית כולה; בצד מדורג, של כל מדרגה (המדרגות)",
+  "Building side": "צד הבניין",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "כל צד הבניין, מהפינה החיצונית ביותר בקצה אחד עד החיצונית ביותר בקצה השני, מחוץ לכל שרשרת אחרת",
+  "Strings on one line per side": "שרשראות בקו אחד לכל צד",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "כל השרשראות של צד בניין (החזיתות שלו הפונות לאותו כיוון) בקו אחד, מעבר לחזית החיצונית ביותר; החלקים הנסוגים מקבלים קווי עזר ארוכים יותר",
+  "Chain rooms in a row": "שרשרת לחדרים בשורה",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "שרשראות החדרים שעל אותו קו הופכות לשרשרת אחת החוצה את הקירות שבין החדרים, ועוביי הקירות הם מקטעיה",
+  "Wall thickness at the ends": "עובי הקיר בקצוות",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "כל שרשרת ממשיכה דרך הקיר החיצוני בקצותיה, עד פניו החיצוניים, הליבה או הציר, כפי ש„מדוד עד” (מידות חוץ) קובע",
+  "No duplicate strings": "ללא שרשראות כפולות",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "שרשרת שאחרת כבר אומרת (מעבר לקיר משותף או בצד הנגדי של החדר) מושמטת; נשארת השמאלית או התחתונה, אלא אם לאחרת יש יותר נקודות",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "בחר את המוט המוצג",
   "Bars in the middle": "מוטות באמצע",

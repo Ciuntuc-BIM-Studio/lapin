@@ -21633,6 +21633,12 @@ export const scenes = [
       await t.wait(500);
       t.expect(await t.page.locator('[data-dim-auto-text]').isChecked(), 'automatic text placement is on');
       t.expect(await t.page.locator('[data-field=dim-text-leader]').inputValue() === '5', 'a leader past 5 mm on paper');
+      // Forum topic 415: one line per building side (off), and the rooms' chains, ends and no duplicates (on in a new project).
+      t.expect(!(await t.page.locator('[data-dim-align-sides]').isChecked()), 'strings on one line per side are off by default');
+      await t.page.locator('[data-dim-tab=rooms]').click();
+      t.expect(!(await t.page.locator('[data-dim-room-chains]').isChecked()), 'room chains are off by default');
+      t.expect(await t.page.locator('[data-dim-room-chain-ends]').count() === 1, 'the wall thickness at the ends has its tick');
+      t.expect(await t.page.locator('[data-dim-room-dedupe]').isChecked(), 'a new project leaves out duplicate room strings');
       await t.page.locator('[data-dimension-rules] button', { hasText: 'Cancel' }).click();
     },
   },

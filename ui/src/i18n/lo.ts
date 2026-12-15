@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "ດ້ານໜ້າທັງໝົດ; ຢູ່ດ້ານທີ່ເປັນຂັ້ນ, ຂອງແຕ່ລະຂັ້ນ (ຂັ້ນ)",
+  "Building side": "ດ້ານຂອງອາຄານ",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "ດ້ານທັງໝົດຂອງອາຄານ, ຈາກມຸມທີ່ຢູ່ນອກສຸດຢູ່ປາຍໜຶ່ງ ຫາມຸມນອກສຸດຢູ່ອີກປາຍ, ຢູ່ນອກສາຍອື່ນທັງໝົດ",
+  "Strings on one line per side": "ສາຍຢູ່ເທິງເສັ້ນດຽວຕໍ່ດ້ານ",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "ທຸກສາຍຂອງດ້ານອາຄານ (ດ້ານໜ້າທີ່ຫັນໄປທາງດຽວກັນ) ຢູ່ເທິງເສັ້ນດຽວ, ເລີຍດ້ານໜ້າທີ່ຢູ່ນອກສຸດ; ສ່ວນທີ່ຖອຍເຂົ້າໄດ້ເສັ້ນຕໍ່ທີ່ຍາວກວ່າ",
+  "Chain rooms in a row": "ຕໍ່ສາຍຫ້ອງທີ່ຢູ່ແຖວດຽວກັນ",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "ສາຍຂອງຫ້ອງທີ່ຢູ່ເສັ້ນດຽວກັນກາຍເປັນສາຍດຽວຂ້າມຝາລະຫວ່າງຫ້ອງ, ຄວາມໜາຂອງຝາເປັນສ່ວນຂອງມັນ",
+  "Wall thickness at the ends": "ຄວາມໜາຂອງຝາຢູ່ປາຍ",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "ແຕ່ລະສາຍສືບຕໍ່ຜ່ານຝາດ້ານນອກຢູ່ປາຍຂອງມັນ, ຫາໜ້ານອກ, ແກນ ຫຼື ແກນກາງ ຕາມທີ່ ວັດຮອດ (ຂະໜາດພາຍນອກ) ບອກ",
+  "No duplicate strings": "ບໍ່ມີສາຍຊ້ຳ",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "ສາຍທີ່ອີກສາຍໜຶ່ງບອກແລ້ວ (ຂ້າມຝາທີ່ໃຊ້ຮ່ວມກັນ ຫຼື ຢູ່ດ້ານກົງກັນຂ້າມຂອງຫ້ອງ) ຖືກປະໄວ້; ສາຍທາງຊ້າຍ ຫຼື ລຸ່ມຍັງຢູ່, ເວັ້ນແຕ່ອີກສາຍມີຈຸດຫຼາຍກວ່າ",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "ເລືອກເຫຼັກທີ່ສະແດງ",
   "Bars in the middle": "ເຫຼັກກາງ",
