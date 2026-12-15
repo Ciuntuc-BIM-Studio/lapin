@@ -6,9 +6,10 @@
 // is in the run's language (t.lang, one of languages.mjs), from the tables
 // below: a language missing from a table types the English.
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { crc32 } from 'node:zlib';
 import { say } from './languages.mjs';
 
@@ -61,6 +62,38 @@ const ASSISTANT = {
     pt: (s, n, m) => `**${s}** tem **${n} paredes**, **${m} m** no total.`,
   },
 };
+
+/**
+ * The example notebook's P+1E house (python/examples/house_p1e.py's layout cell, its calculation's values written in): the space
+ * layout scene's text.
+ */
+const SPACE_LAYOUT_HOUSE = `x: A=0, B=+4.20, C=+3.60
+y: 1=0, 2=+3.60, 3=+4.20
+
+living  = room Living 16 "Living room"
+kitchen = room Kitchen 13
+hall    = room Circulation 7.5 "Hall"
+wc      = room Bath 7 "Shower room"
+stair   = stair locked
+bed1    = room Bedroom 13 "Bedroom 1"
+bed2    = room Bedroom 9.5 "Bedroom 2"
+bath    = room Bath 7
+terrace = outdoor terrace
+
+need kitchen ~ living: open
+need hall ~ stair: open
+need wc door hall
+need bedroom door hall
+need bath over wc
+need hall width 1.20
+
+P: x@B [ y@2 [kitchen, living], y@2.40,4.80 [wc, hall, stair] ]
+P edge kitchen|living: open
+P edge hall|stair: open
+
+E: x@B [ y@2 [bed1, y@6.40 [bed2, terrace]], y@2.40,4.80 [bath, hall, stair] ]
+E edge hall|stair: open
+`;
 
 /** A small house on the ground floor: 12 × 8 m, two rooms, a door, windows, a floor and a gable roof. */
 /**
@@ -7972,6 +8005,133 @@ export const scenes = [
       await t.fit();
       await t.shot('room-dimensions', { of: '[data-testid=plan]', pad: 0 });
       await t.ui({ keyPlan: true });
+    },
+  },
+  {
+    // The space layout (docs/plan-space-layout.md, stage 6): Architecture → Space layout on a new project. New layout's starter
+    // cut once with Kitchen chosen (the cut snaps to axis C, the smaller part becomes the kitchen); then the example notebook's
+    // P+1E house written as the layout's text (as Text would), drawn on P, on E over P's ghost, a requirement hovered, Adjust's
+    // proposal, Build with a hipped roof (walls, floors, rooms, doors, windows, the stair, the terrace), built again with the
+    // same ids, the plan after Done and the house in 3D.
+    id: 'space-layout',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => { const s = (await import('/src/modules/architecture/spaceLayout/tool.tsx')).useSpaceLayout.getState(); return { id: s.layoutId, message: s.message, spaces: s.read?.storeys[s.storey]?.spaces.map((x) => x.id) ?? [] }; });
+      await t.tool('architecture.spaceLayout');
+      await page.locator('[data-testid=sl-new]').click();
+      await t.until(async () => (await st()).spaces.includes('living'), 'New layout starts with the ground floor as one room');
+      // Cut: Kitchen chosen, a stroke down axis C; the smaller (east) part becomes the kitchen.
+      await page.locator('[data-testid=sl-entry-kitchen]').click();
+      await page.locator('[data-testid=sl-mode-cut]').click();
+      const [a, b] = [await t.planPoint(7.75, -0.6), await t.planPoint(7.75, 9.6)];
+      await page.mouse.move(a[0], a[1]); await page.mouse.down();
+      for (let i = 1; i <= 10; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 10, a[1] + (b[1] - a[1]) * i / 10);
+      await page.mouse.up();
+      await t.until(async () => (await st()).spaces.includes('kitchen'), 'the cut makes the kitchen');
+      // The example's house, as its text.
+      const { id } = await st();
+      await t.cmd('architecture.saveLayout', { id, text: SPACE_LAYOUT_HOUSE });
+      await t.until(async () => await page.locator('[data-testid=sl-storey-E]').count() > 0, 'the house has the storeys P and E');
+      await page.locator('[data-testid=sl-storey-P]').click();
+      await page.locator('[data-testid=sl-mode-arrange]').click();
+      await page.locator('[data-testid=sl-fit]').click();
+      await t.wait(600);
+      t.expect(await page.locator('[data-field=layout-checks] .nb-layout-check.bad').count() === 0, 'every requirement of the example is met');
+      await t.shot('space-layout-tool');
+      await page.locator('[data-testid=sl-storey-E]').click();
+      await t.wait(500);
+      await t.shot('space-layout-storeys', { of: '[data-testid=plan]', pad: 0 });
+      const check = page.locator('[data-field=layout-checks] .nb-layout-check', { hasText: 'bath over wc' });
+      await check.scrollIntoViewIfNeeded();
+      await check.hover();
+      await t.until(async () => await page.locator('[data-lit]').count() > 0, 'hovering a requirement lights its rooms');
+      await t.shot('space-layout-checks');
+      await page.mouse.move(5, 5);
+      await page.locator('[data-testid=sl-storey-P]').click();
+      await page.locator('[data-testid=sl-adjust]').click();
+      await t.until(async () => await page.locator('[data-ghost=moved]').count() > 0, 'Adjust draws its proposal, the lines that move thicker');
+      await t.shot('space-layout-adjust', { of: '[data-testid=plan]', pad: 0 });
+      await page.locator('[data-testid=sl-discard]').click();
+      // Build, with a hipped roof chosen beside it.
+      await page.locator('[data-testid=sl-roof]').selectOption('hipped');
+      await page.locator('[data-testid=sl-build]').click();
+      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'Build says what it made', 120_000);
+      const nodes = await t.nodes();
+      const count = (type) => nodes.filter((n) => n.type === type).length;
+      t.expect(count('IfcStair') === 1 && count('IfcRoof') === 1 && count('IfcDoor') >= 5 && count('IfcWindow') >= 5, `a stair, a roof, doors and windows (${count('IfcStair')}, ${count('IfcRoof')}, ${count('IfcDoor')}, ${count('IfcWindow')})`);
+      t.expect(nodes.some((n) => n.type === 'IfcSpace' && n.props.outdoor), 'the terrace is an outdoor space');
+      const made = (list) => Object.fromEntries(list.filter((n) => n.props?.spaceLayout?.key).map((n) => [n.props.spaceLayout.key, n.id]));
+      const first = made(nodes);
+      // Built again: the same elements, the same ids.
+      await page.locator('[data-testid=sl-build]').click();
+      await t.wait(1500);
+      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'built again', 120_000);
+      const again = made(await t.nodes());
+      t.expect(Object.keys(first).length > 30 && Object.keys(first).every((k) => again[k] === first[k]), 'built again, every element keeps its id');
+      await page.locator('.scope-bar button', { hasText: /^Done$/ }).first().click().catch(() => t.keys('Escape'));
+      await t.wait(800);
+      await t.fit();
+      await t.shot('space-layout-built', { of: '[data-testid=plan]', pad: 0 });
+      await t.ui({ view: '3d' });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 3.9, y: 3.9, z: 3.5 }, azimuth: -2.2, pitch: -0.45, distance: 24 }, false));
+      await t.wait(2000);
+      await t.shot('space-layout-3d', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
+    // The example notebook (docs/plan-space-layout.md, stage 6): python/examples/house_p1e.py opened from Mine and run (Run all):
+    // the layout cell drawn under its text with its requirements met, then the result cell's net areas, glazing and requirements.
+    // Without Python the cells the engine computes alone (the calculation, the layout) are run and the result is left out.
+    id: 'space-layout-notebook',
+    touches: ['scripting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const code = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../python/examples/house_p1e.py'), 'utf8');
+      try {
+        await t.button('View', { exact: true });
+        await page.locator('.band button.tool', { hasText: /^Script$/ }).first().click();
+        const panel = page.locator('[data-panel=script]').first();
+        await panel.waitFor({ timeout: 90_000 });
+        await t.until(async () => (await panel.locator('[data-field=script-status]').count()) > 0, 'the panel says which Python it found', 60_000);
+        await page.evaluate(async (code) => {
+          await (await import('/src/engine/session.ts')).engine.call('script.save', { name: 'house_p1e.py', code });
+          const s = await import('/src/modules/scripting/store.ts');
+          await s.refreshFiles();
+          await s.openScript('house_p1e.py');
+          // The notebook alone in the window, without its list of scripts and its terminal: the cells as wide as they get.
+          s.useScripting.setState({ libraryOpen: false, terminalOpen: false });
+          const ui = (await import('/src/app/store.ts')).useUi;
+          const pane = ui.getState().panes.find((x) => x.view === 'scripting');
+          if (pane) ui.setState({ panes: [pane], pane: 0, view: 'scripting' });
+        }, code);
+        await panel.locator('[data-cell-id=house]').waitFor({ timeout: 10_000 });
+        const status = await t.call('script.status', {});
+        if (status.ok) {
+          await panel.locator('[data-action=script-run]').click();
+          await t.until(async () => await panel.locator('[data-cell-id=house] [data-testid=layout-cell-svg]').count() > 0, 'Run all draws the layout cell', 180_000);
+          await t.until(async () => await panel.locator('[data-cell-id=report-out] table').count() > 0, 'the result cell shows the areas', 180_000);
+        } else {
+          console.log(`  ! space-layout-notebook: ${status.message} The calculation and the layout are run by the engine alone; no result.`);
+          await panel.locator('[data-cell-id=axes] [data-action=nb-run-calc]').click();
+          await panel.locator('[data-cell-id=house] [data-action=nb-run-layout]').click();
+          await t.until(async () => await panel.locator('[data-cell-id=house] [data-testid=layout-cell-svg]').count() > 0, 'the layout cell is drawn', 60_000);
+        }
+        t.expect(await panel.locator('[data-cell-id=house] .nb-layout-check.bad').count() === 0, 'the example\'s requirements are all met');
+        // The cell from its top: its bar, the drawing of P and the panel beside or under it.
+        await panel.locator('[data-cell-id=house]').evaluate((e) => e.scrollIntoView({ block: 'start' }));
+        await t.shot('space-layout-cell', { of: '[data-cell-id=house]', pad: 4, maxHeight: 820 });
+        if (status.ok) {
+          await panel.locator('[data-cell-id=report-out]').evaluate((e) => e.scrollIntoView({ block: 'start' }));
+          await t.shot('space-layout-result', { of: '[data-cell-id=report-out]', pad: 4, maxHeight: 820 });
+        }
+      } finally {
+        await t.call('script.delete', { name: 'house_p1e.py' }).catch(() => undefined);
+      }
     },
   },
   {
