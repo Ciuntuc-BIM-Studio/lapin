@@ -18583,6 +18583,16 @@ export const UK: Record<string, string> = {
   "Edit space layout": "Змінити планування",
   "Delete space layout": "Видалити планування",
   "Undo the last gesture on this cell (Ctrl+Z)": "Скасувати останній жест у цій клітинці (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Критий",
+  "Floor under it": "Плита під ним",
+  "Fall to the drain (%)": "Ухил до трапу (%)",
+  "Open sides": "Відкриті сторони",
+  "Railing or parapet height": "Висота огорожі або парапету",
+  "terrace": "тераса",
+  "balcony": "балкон",
+  "porch": "ґанок",
+  "railing": "огорожа",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

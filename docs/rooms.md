@@ -52,6 +52,7 @@ Cerut de utilizator (09.11.2026), pentru apartamentele-tip (`docs/plan-units.md`
 
 - `roomOpenings: {on, items: [{key, kind, type, at, sill?, fill}]}` pe încăpere (`RoomOpenings.cs`). O intrare face o ușă sau o fereastră obișnuită în peretele de pe acea latură, marcată cu `roomOpening` = id-ul încăperii și regăsită după `key`.
 - O intrare ține **un punct** pe latură, nu numărul ei: un contur găsit din pereți poate începe oriunde, iar o oglindire îl inversează, pe când punctul se mută cu încăperea (`Placement.Carry`).
+- O compartimentare (`docs/plan-space-layout.md`, etapa 5) scrie aceste liste din reguli (`architecture.buildLayout`): ușile și ferestrele ei poartă `spaceLayout`, încăperea ține în `spaceLayoutOpenings` cheile făcute de reguli; refăcută, păstrează id-urile, ce s-a făcut de mână pe uși și intrările adăugate de utilizator.
 - Comenzile: `architecture.setRoomOpenings {id, on?, items?}` (o intrare spune `side` și `offset` față de mijlocul laturii, sau `at`), un singur pas de undo; `architecture.roomOpenings {id}` dă laturile, pereții lor și intrările cum stau acum, inclusiv o ușă mutată de mână.
 - Oprirea scoate ce a făcut încăperea și păstrează lista, cu pozițiile de atunci; repornirea le pune la loc. O ușă pusă pe perete cu unealta obișnuită nu e atinsă.
 - O ușă se deschide spre încăpere la creare (`flipSide` când încăperea e la dreapta peretelui); o întoarcere făcută apoi de mână rămâne.

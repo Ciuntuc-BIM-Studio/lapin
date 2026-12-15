@@ -18605,6 +18605,16 @@ export const SV: Record<string, string> = {
   "Edit space layout": "Redigera rumsplanering",
   "Delete space layout": "Ta bort rumsplanering",
   "Undo the last gesture on this cell (Ctrl+Z)": "Ångra den senaste gesten i den här cellen (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Täckt",
+  "Floor under it": "Bjälklag under",
+  "Fall to the drain (%)": "Fall mot brunn (%)",
+  "Open sides": "Öppna sidor",
+  "Railing or parapet height": "Höjd på räcke eller bröstning",
+  "terrace": "terrass",
+  "balcony": "balkong",
+  "porch": "veranda",
+  "railing": "räcke",
 };
 
 /** Phrases with a number or a name in them. */

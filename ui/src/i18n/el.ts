@@ -18548,6 +18548,16 @@ export const EL: Record<string, string> = {
   "Edit space layout": "Επεξεργασία διάταξης χώρων",
   "Delete space layout": "Διαγραφή διάταξης χώρων",
   "Undo the last gesture on this cell (Ctrl+Z)": "Αναίρεση της τελευταίας κίνησης σε αυτό το κελί (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Στεγασμένος",
+  "Floor under it": "Πλάκα από κάτω",
+  "Fall to the drain (%)": "Κλίση προς την αποχέτευση (%)",
+  "Open sides": "Ανοιχτές πλευρές",
+  "Railing or parapet height": "Ύψος κιγκλιδώματος ή στηθαίου",
+  "terrace": "ταράτσα",
+  "balcony": "μπαλκόνι",
+  "porch": "προστώο",
+  "railing": "κιγκλίδωμα",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

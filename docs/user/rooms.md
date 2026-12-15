@@ -53,11 +53,25 @@ You can choose a room's doors and windows from the room itself. Tick **Doors and
 
 Each row makes an ordinary door or window in the wall on that side: it is selected, flipped, scheduled and exported like any other, and placing doors on walls works as before. A door opens into the room. Untick the option and the room takes its doors and windows away, keeping the list; tick it again and they come back. Only straight walls take them for now.
 
+A [space layout](python.md#space-layout-cells) fills these lists from each room's function and its rules: change them here as for any room; when the house is rebuilt a door you moved or flipped keeps where you put it and a row you added stays.
+
 In an [apartment type](groups.md) these doors and windows go with the room: every instance has its own in the wall on that side, whether that wall belongs to the apartment or to the building. Where no wall can take one, its row says so.
 
 ![A room's doors and windows, by type and side](shots/room-openings.webp)
 
 ![The door and the window in the plan: the door opens into the room](shots/room-openings-plan.webp)
+
+## Outdoor spaces
+
+A terrace, loggia, balcony or porch made by a [space layout](python.md#space-layout-cells) is an **outdoor space**: a room that is exterior in IFC and counted apart from the usable area. Its properties hold its own settings, and changing one remakes what it has, in one undo step:
+
+- **Outdoor space**: terrace, loggia, balcony or porch.
+- **Covered**: under the floor above (a loggia) or open to the sky.
+- **Floor under it**: the building's floor type (*building*, a loggia), a floor of its own (*own*: tiles on a screed to falls over concrete, a porch or a balcony), a roof terrace (*roof*: over a room below, with waterproofing and insulation) or *none*.
+- **Fall to the drain (%)**: its screed falls to a drain by its open side.
+- **Open sides**: a *railing* or a *parapet* wall along the sides that face the outside (not those against the house), or *none*, at **Railing or parapet height**.
+
+The build-ups and heights are indicative: check them against your own norm. Rebuilt, the house keeps what you set here unless the layout's rules say otherwise.
 
 ## Room tag
 

@@ -12421,6 +12421,16 @@ export const ZH: Record<string, string> = {
   "Edit space layout": "编辑空间布局",
   "Delete space layout": "删除空间布局",
   "Undo the last gesture on this cell (Ctrl+Z)": "撤销此单元格中的上一个手势 (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "有顶",
+  "Floor under it": "其下楼板",
+  "Fall to the drain (%)": "向地漏的坡度 (%)",
+  "Open sides": "开敞边",
+  "Railing or parapet height": "栏杆或女儿墙高度",
+  "terrace": "露台",
+  "balcony": "阳台",
+  "porch": "门廊",
+  "railing": "栏杆",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

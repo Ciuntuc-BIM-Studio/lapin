@@ -12423,6 +12423,16 @@ export const DA: Record<string, string> = {
   "Edit space layout": "Rediger rumplan",
   "Delete space layout": "Slet rumplan",
   "Undo the last gesture on this cell (Ctrl+Z)": "Fortryd den sidste bevægelse i denne celle (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Overdækket",
+  "Floor under it": "Dæk under det",
+  "Fall to the drain (%)": "Fald mod afløb (%)",
+  "Open sides": "Åbne sider",
+  "Railing or parapet height": "Højde på rækværk eller brystning",
+  "terrace": "terrasse",
+  "balcony": "altan",
+  "porch": "veranda",
+  "railing": "rækværk",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

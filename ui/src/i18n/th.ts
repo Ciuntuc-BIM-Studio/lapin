@@ -18605,6 +18605,16 @@ export const TH: Record<string, string> = {
   "Edit space layout": "แก้ไขผังพื้นที่",
   "Delete space layout": "ลบผังพื้นที่",
   "Undo the last gesture on this cell (Ctrl+Z)": "เลิกทำท่าทางล่าสุดในเซลล์นี้ (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "มีหลังคา",
+  "Floor under it": "พื้นด้านล่าง",
+  "Fall to the drain (%)": "ความลาดไปยังท่อระบาย (%)",
+  "Open sides": "ด้านเปิด",
+  "Railing or parapet height": "ความสูงราวกันตกหรือผนังกันตก",
+  "terrace": "ระเบียงดาดฟ้า",
+  "balcony": "ระเบียง",
+  "porch": "มุขทางเข้า",
+  "railing": "ราวกันตก",
 };
 
 /** Phrases with a number or a name in them. */

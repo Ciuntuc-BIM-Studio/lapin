@@ -18938,6 +18938,16 @@ export const JA: Record<string, string> = {
   "Edit space layout": "空間レイアウトを編集",
   "Delete space layout": "空間レイアウトを削除",
   "Undo the last gesture on this cell (Ctrl+Z)": "このセルの最後の操作を元に戻す (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "屋根付き",
+  "Floor under it": "下のスラブ",
+  "Fall to the drain (%)": "排水口への勾配 (%)",
+  "Open sides": "開放辺",
+  "Railing or parapet height": "手すりまたはパラペットの高さ",
+  "terrace": "テラス",
+  "balcony": "バルコニー",
+  "porch": "ポーチ",
+  "railing": "手すり",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

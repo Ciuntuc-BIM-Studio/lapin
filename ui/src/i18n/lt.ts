@@ -18573,6 +18573,16 @@ export const LT: Record<string, string> = {
   "Edit space layout": "Redaguoti patalpų išdėstymą",
   "Delete space layout": "Ištrinti patalpų išdėstymą",
   "Undo the last gesture on this cell (Ctrl+Z)": "Atšaukti paskutinį gestą šiame langelyje (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Uždengta",
+  "Floor under it": "Plokštė po ja",
+  "Fall to the drain (%)": "Nuolydis į trapą (%)",
+  "Open sides": "Atviros pusės",
+  "Railing or parapet height": "Turėklų arba parapeto aukštis",
+  "terrace": "terasa",
+  "balcony": "balkonas",
+  "porch": "prieangis",
+  "railing": "turėklai",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -898,6 +898,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("finishHatch", "Show floor finish hatch", "bool"),
             // What the room's ceiling is (issue #145): absent, the slab above (as before); „falseCeiling”, the false ceiling over it when it has one.
             new(RoomFinishes.CeilingFromKey, "Ceiling", "choice", Choices: ["slab", RoomFinishes.FalseCeilingValue]),
+            // An outdoor space's own configurator (docs/plan-space-layout.md §1.11, decision 3591): shown only on one.
+            .. SpaceLayout.OutdoorSpaces.Fields,
         ], Rooms.Color));
         r.Geometry(Rooms.Class, Rooms.Geometry);
         r.Quantities(Rooms.Class, Rooms.Quantities);

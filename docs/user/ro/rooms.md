@@ -53,11 +53,25 @@ Poți alege ușile și ferestrele unei încăperi chiar din încăpere. Bifează
 
 Fiecare rând face o ușă sau o fereastră obișnuită în peretele de pe acea latură: se selectează, se întoarce, intră în extrase și se exportă ca oricare alta, iar așezarea ușilor pe pereți merge ca înainte. Ușa se deschide spre încăpere. Dacă debifezi opțiunea, încăperea își scoate ușile și ferestrele și păstrează lista; dacă o bifezi din nou, revin. Deocamdată merg doar pe pereți drepți.
 
+O [compartimentare](python.md#celule-de-compartimentare) completează aceste liste după funcțiunea fiecărei încăperi și după regulile ei: le schimbi aici ca la orice încăpere; când casa se reface, o ușă mutată sau întoarsă rămâne unde ai pus-o, iar un rând adăugat rămâne.
+
 Într-un [tip de apartament](groups.md), aceste uși și ferestre merg cu camera: fiecare instanță le are pe ale ei în peretele de pe latura aceea, fie că peretele ține de apartament, fie de clădire. Unde niciun perete nu poate primi una, rândul ei îți spune.
 
 ![Ușile și ferestrele unei încăperi, după tip și latură](shots/room-openings.webp)
 
 ![Ușa și fereastra în plan: ușa se deschide spre încăpere](shots/room-openings-plan.webp)
+
+## Spații exterioare
+
+O terasă, logie, balcon sau pridvor făcut de o [compartimentare](python.md#celule-de-compartimentare) e un **spațiu exterior**: o încăpere exterioară în IFC, numărată separat de aria utilă. Proprietățile lui îi țin setările proprii, iar schimbarea uneia reface ce are, într-un singur pas de anulare:
+
+- **Spațiu exterior**: terasă, logie, balcon sau pridvor.
+- **Acoperit**: sub placa etajului de deasupra (o logie) sau deschis spre cer.
+- **Placa de sub el**: tipul de placă al clădirii (*a clădirii*, o logie), o placă proprie (*proprie*: gresie pe șapă în pantă peste beton, un pridvor sau un balcon), o terasă peste o încăpere (*acoperiș*: cu hidroizolație și termoizolație) sau *niciuna*.
+- **Pantă spre sifon (%)**: șapa are pantă spre un sifon lângă latura liberă.
+- **Laturile libere**: o *balustradă* sau un *parapet* pe laturile spre exterior (nu pe cele lipite de casă), sau *niciuna*, la **Înălțimea parapetului sau a balustradei**.
+
+Straturile și înălțimile sunt orientative: verifică-le după normativul tău. Când casa se reface, păstrează ce ai setat aici, dacă regulile compartimentării nu spun altceva.
 
 ## Eticheta încăperii
 

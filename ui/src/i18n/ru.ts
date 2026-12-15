@@ -18583,6 +18583,16 @@ export const RU: Record<string, string> = {
   "Edit space layout": "Изменить планировку",
   "Delete space layout": "Удалить планировку",
   "Undo the last gesture on this cell (Ctrl+Z)": "Отменить последний жест в этой ячейке (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Крытое",
+  "Floor under it": "Плита под ним",
+  "Fall to the drain (%)": "Уклон к трапу (%)",
+  "Open sides": "Открытые стороны",
+  "Railing or parapet height": "Высота ограждения или парапета",
+  "terrace": "терраса",
+  "balcony": "балкон",
+  "porch": "крыльцо",
+  "railing": "ограждение",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

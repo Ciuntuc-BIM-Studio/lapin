@@ -416,8 +416,10 @@ def shell(layout: Any, storey: str | None = None) -> Any:
 
 def build(layout: Any, rules: dict | None = None, name: str | None = None) -> dict:
     """Build a space layout: walls by role (``rules["types"]``: shell, structural, partition, a type's name or a thickness),
-    floors (``rules["slab"]``), rooms and outdoor spaces, doors and windows by ``rules["openings"]``; one undo step, run again
-    the same GlobalIds."""
+    floors (``rules["slab"]``), rooms and outdoor spaces (``rules["outdoor"]``: their floors, falls, railings or parapets),
+    doors and windows by function or by ``rules["openings"]`` (``{"bed1": [{"kind": "door", "toward": "hall"}]}``), the
+    stair (``rules["stair"]``), terraces (``rules["terraces"] = "build"``) and the roof (``rules["roof"] = {"kind": "hipped",
+    "pitch": 30}``); one undo step, run again the same GlobalIds. ``help(lapin.layout.build)`` lists every rule."""
     import lapinbim
 
     return lapinbim.layout.build(layout, rules, name)

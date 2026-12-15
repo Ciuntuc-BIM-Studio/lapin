@@ -12428,6 +12428,16 @@ export const PL: Record<string, string> = {
   "Edit space layout": "Edytuj układ pomieszczeń",
   "Delete space layout": "Usuń układ pomieszczeń",
   "Undo the last gesture on this cell (Ctrl+Z)": "Cofnij ostatni gest w tej komórce (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Zadaszona",
+  "Floor under it": "Płyta pod nią",
+  "Fall to the drain (%)": "Spadek do wpustu (%)",
+  "Open sides": "Otwarte boki",
+  "Railing or parapet height": "Wysokość balustrady lub attyki",
+  "terrace": "taras",
+  "balcony": "balkon",
+  "porch": "ganek",
+  "railing": "balustrada",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

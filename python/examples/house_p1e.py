@@ -32,8 +32,10 @@
 #
 # P: x@B [ y@2 [kitchen, living], y@2.40,4.80 [wc, hall, stair] ]
 # P edge kitchen|living: open
+# P edge hall|stair: open
 #
 # E: x@B [ y@2 [bed1, y@6.00 [bed2, terrace]], y@2.40,4.80 [bath, hall, stair] ]
+# E edge hall|stair: open
 
 # %% id="shell"
 # The shell: each storey's silhouette, and what the floor above leaves uncovered (a terrace over the living room).
@@ -54,20 +56,28 @@ for u in proposal["unmet"]:
     print("  ✗", u["message"])
 
 # %% id="build"
-# Walls by role, floors with the stair's void, rooms in their walls, the terrace as an outdoor space; doors by rules.
+# Walls by role, floors with the stair's void, rooms in their walls, the terrace as an outdoor space with its own floor and
+# parapet, doors and windows by rules (the others by function), the stair in its block, a hipped roof over the upper floor.
 rules = {
     "types": {"shell": t_shell, "structural": t_struct, "partition": t_part},
     "slab": t_slab,
     "openings": {
-        "kitchen": [{"kind": "door", "toward": "wc"}, {"kind": "window", "facade": "W", "sill": 0.9}],
-        "living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "N", "sill": 0.9}],
-        "P/hall": [{"kind": "door", "facade": "E"}],
-        "bed1": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S", "sill": 0.9}],
-        "bed2": [{"kind": "door", "toward": "hall"}],
+        "living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "N", "glazing": True}],
+        "bed1": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S", "glazing": True}],
     },
+    "entrance": "E",
+    "stair": {"shape": "auto"},
+    "outdoor": {"terrace": {"edge": "parapet", "edgeHeight": 1.0, "fall": 1.5}},
+    "roof": {"kind": "hipped", "pitch": 30, "overhang": 0.6},
 }
 built = build(house, rules)
 for a in built["areas"]:
     target = f" (target {a['target']} m²)" if a["target"] else ""
     print(f"{a['storey']} {a['name']}: {a['net']} m² net{target}")
 print(f"Rooms {built['roomArea']} m², outdoor {built['outdoorArea']} m²")
+for g in built["glazing"]:
+    print(f"{g['storey']} {g['space']}: glazed {g['glazed']} m² of {g['needed']} m² needed ({'ok' if g['ok'] else 'short'})")
+for s in built["stairs"]:
+    print(f"Stair on {s['storey']}: {s['type']}, {s['footprint'][0]} × {s['footprint'][1]} m in a block of {s['block'][0]} × {s['block'][1]} m")
+for r in built["roofs"]:
+    print(f"Roof over {r['storey']}: {r['shape']}, {r['pitch']}°, {r['corners']} corners")

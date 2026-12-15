@@ -12389,6 +12389,16 @@ export const IT: Record<string, string> = {
   "Edit space layout": "Modifica la distribuzione",
   "Delete space layout": "Elimina la distribuzione",
   "Undo the last gesture on this cell (Ctrl+Z)": "Annulla l’ultimo gesto in questa cella (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Coperto",
+  "Floor under it": "Solaio sottostante",
+  "Fall to the drain (%)": "Pendenza verso lo scarico (%)",
+  "Open sides": "Lati aperti",
+  "Railing or parapet height": "Altezza del parapetto o della ringhiera",
+  "terrace": "terrazza",
+  "balcony": "balcone",
+  "porch": "portico",
+  "railing": "ringhiera",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

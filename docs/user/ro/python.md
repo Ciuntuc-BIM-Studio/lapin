@@ -146,11 +146,18 @@ for s in shell(house):          # conturul fiecărui etaj, terasele propuse, con
 built = build(house, {
     "types": {"shell": 0.38, "structural": 0.25, "partition": 0.10},   # grosimi, sau nume de tipuri de pereți
     "slab": 0.20,
-    "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S"}]},
+    "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S", "glazing": True}]},
+    "entrance": "E",                                                   # ușa de intrare pe latura de est a holului
+    "outdoor": {"terrace": {"edge": "parapet", "fall": 1.5}},
+    "roof": {"kind": "hipped", "pitch": 30, "overhang": 0.6},
 })
 ```
 
-Face pereții (cu axa pe liniile compartimentării, pereții exteriori cu fața în afară), o placă pe fiecare etaj cu golul scării, încăperile găsite între pereții lor, cu nume și funcțiune, terasa ca **spațiu exterior** (un spațiu exterior în IFC, numărat separat de aria utilă) și ușile și ferestrele cerute de reguli, prin ușile și ferestrele încăperii. Rulează din nou după ce schimbi o axă sau o tăietură: casa se reface, iar elementele își păstrează ID-urile. Exemplul `python/examples/house_p1e.py` construiește așa o casă cu etaj.
+Face pereții (cu axa pe liniile compartimentării, pereții exteriori cu fața în afară), o placă pe fiecare etaj cu golul scării, încăperile găsite între pereții lor, cu nume și funcțiune, terasa ca **spațiu exterior** (un spațiu exterior în IFC, numărat separat de aria utilă) cu placa și parapetul ei, scara, acoperișul și ușile și ferestrele. Rulează din nou după ce schimbi o axă sau o tăietură: casa se reface, iar elementele își păstrează ID-urile. Exemplul `python/examples/house_p1e.py` construiește așa o casă cu etaj.
+
+**Ușile și ferestrele** vin din funcțiunea fiecărei încăperi, dacă regulile nu numesc încăperea (după id, sau `"E/bed1"` pentru un singur etaj) ori funcțiunea ei (`"bedroom"`): un dormitor primește o ușă spre hol și ferestre pe pereții exteriori până când aria lor e cel puțin o optime din pardoseală; o cameră de zi ferestre pe fațadele ei și o ușă spre hol (niciuna unde e deschisă spre bucătărie sau hol); o baie sau un WC o ușă și, doar pe un perete exterior, o ferestruică sus (o baie interioară nu are); holul de la parter ușa de intrare, pe latura numită de `entrance`. Un rând spune `toward` o încăpere (sau o listă, prima pe care o atinge, sau `outside`) ori o `facade` (N, S, E, W, any), tipul (`type`) după nume, `offset` față de mijlocul laturii sau `from` începutul ori sfârșitul ei, un număr (`count`), `glazing: True` pentru câte ferestre cere optimea. Proporția e orientativă: pune-o pe a ta cu `"glazing": 0.10`. `"openingDefaults": False` le lasă doar încăperilor pe care le numești. Sunt [ușile și ferestrele încăperii](rooms.md#uși-și-ferestre-din-încăpere): proprietățile încăperii le arată. O ușă mutată sau întoarsă de mână rămâne unde ai pus-o când casa se reface, o fereastră adăugată acolo rămâne, iar o ușă pusă într-un perete cu unealta obișnuită rămâne cât timp rămâne peretele (`warnings` din rezultat spune când una a trebuit scoasă).
+
+**Blocul scării** devine o scară de la etajul lui la următorul, încadrată între pereții lui: dreaptă într-un bloc lung și îngust, altfel cu două rampe și podest; `"stair": {"shape": "straight", "width": 0.9}` sau numele unui tip de scară, `False` pentru niciuna. **Acoperișul** se pune pe conturul ultimului etaj, cu streașina peste pereți (`hipped` în patru ape, `gable` în două ape, `shed` într-o apă sau `flat` terasă, `pitch` panta în grade, `overhang` streașina în metri); un etaj în L primește dolia de la motorul de acoperișuri, iar timpanele urcă până la el. O parte a etajului de dedesubt rămasă neacoperită apare în `built["terraces"]`; `"terraces": "build"` o face terasă exterioară, cu placa și parapetul ei. Setările unui spațiu exterior sunt în [proprietățile lui](rooms.md#spații-exterioare) sau în `"outdoor"`, după id sau după fel.
 
 ### O notă de calcul
 

@@ -40,9 +40,15 @@ public static class SpaceLayouts
             LayoutAdjust.Run((string?)a["text"] ?? "", Inputs(a["inputs"]), AdjustOptions.From(a["options"] as JsonObject, a["rules"] as JsonObject, q.Model)).ToJson());
 
         // A layout built into the model, one undo step ({text, inputs?, rules?, name?}; LayoutBuild): walls on its runs by role,
-        // floors on each storey's silhouette with the stair's void, rooms found in their walls, outdoor spaces (IfcSpace EXTERNAL),
-        // room separation lines, curtain walls and railings where the roles say; built again, what it made before is replaced and
-        // keeps its GlobalIds (by the spaces each element lies between).
+        // floors on each storey's silhouette with the stair's void, rooms found in their walls, outdoor spaces (IfcSpace EXTERNAL)
+        // with their own floor, fall and railing or parapet, room separation lines, curtain walls and railings where the roles say;
+        // the rooms' doors and windows by function or by rules.openings through the room configurator, the stair block made a stair,
+        // the uncovered roof below built as a terrace (rules.terraces: "build"), the roof on the top storey (rules.roof); built again,
+        // what it made before is replaced and keeps its GlobalIds (by the spaces each element lies between), doors moved by hand stay.
+        // rules: {types, slab, storeys, heights, openings: {room | storey/room | function: [{kind, type, toward | facade, offset,
+        // from, count, glazing, sill, key}]}, openingDefaults, glazing, entrance, doorType, windowType, stair: false | {shape,
+        // width, type}, outdoor: {id | kind: {kind, covered, slab, fall, edge, edgeHeight}}, terraces, roof: {kind, pitch,
+        // overhang, gableOverhang, type, style}}.
         r.Command("buildLayout", "Build space layout", (ctx, a) => LayoutBuild.Build(ctx, a));
 
         // A layout kept in the project for the plan view's Space layout tool (stage 2, decision 3589): a resource holding its
@@ -76,6 +82,8 @@ public static class SpaceLayouts
             ctx.Remove(id);
             return null;
         });
+        // An outdoor space's settings changed in Properties: its floor and railings or parapet made again (OutdoorSpaces).
+        OutdoorSpaces.Register(r);
     }
 
     /// <summary>The class of a layout kept in the project (its text in <c>text</c>).</summary>

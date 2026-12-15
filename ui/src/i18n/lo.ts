@@ -12482,6 +12482,16 @@ export const LO: Record<string, string> = {
   "Edit space layout": "ແກ້ໄຂການຈັດວາງພື້ນທີ່",
   "Delete space layout": "ລຶບການຈັດວາງພື້ນທີ່",
   "Undo the last gesture on this cell (Ctrl+Z)": "ຍົກເລີກທ່າທາງສຸດທ້າຍໃນເຊລນີ້ (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "ມີຫຼັງຄາ",
+  "Floor under it": "ພື້ນລຸ່ມ",
+  "Fall to the drain (%)": "ຄວາມຄ້ອຍໄປຫາທໍ່ລະບາຍ (%)",
+  "Open sides": "ດ້ານເປີດ",
+  "Railing or parapet height": "ຄວາມສູງຂອງລາວກັນຕົກ ຫຼື ຝາກັນ",
+  "terrace": "ລະບຽງ",
+  "balcony": "ລະບຽງຍື່ນ",
+  "porch": "ໂຖງທາງເຂົ້າ",
+  "railing": "ລາວກັນຕົກ",
 };
 
 /** Phrases with a number or a name in them. */

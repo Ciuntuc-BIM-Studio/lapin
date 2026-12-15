@@ -18705,6 +18705,16 @@ export const HE: Record<string, string> = {
   "Edit space layout": "עריכת תכנון חללים",
   "Delete space layout": "מחיקת תכנון חללים",
   "Undo the last gesture on this cell (Ctrl+Z)": "ביטול המחווה האחרונה בתא זה (Ctrl+Z)",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "מקורה",
+  "Floor under it": "תקרה מתחתיו",
+  "Fall to the drain (%)": "שיפוע לנקז (%)",
+  "Open sides": "צדדים פתוחים",
+  "Railing or parapet height": "גובה מעקה או מעקה בנוי",
+  "terrace": "מרפסת גג",
+  "balcony": "מרפסת",
+  "porch": "סככת כניסה",
+  "railing": "מעקה",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
