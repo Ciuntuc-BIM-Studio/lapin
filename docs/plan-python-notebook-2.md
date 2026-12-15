@@ -116,6 +116,8 @@ EngineeringPAD is a calculation document (text, formulas with units, tables, geo
 
 Each stage: tests (vitest, `python/tests`, xUnit), the strings in every language, `docs/user/python.md` and `docs/user/ro/python.md` with their scenes (the AI scenes need Ollama on the machine making the guide), `node scripts/command-catalogue.mjs --check` for the new `script.*` commands.
 
+**Status.** Stage 1 built on 15.12.2026 (branch `feat/notebook-stage1`): ids, `nocontext`, `replace`/`append` and `wrote` on the markers (unknown metadata kept), the transcript context with a per-model budget (`promptContext`, `contextBudgetFor`: models up to 9B get half of ~12,000 characters), multi-cell answers replacing the cells the prompt wrote (`applyAnswer`), the id label and Not in context on the cell bar. Left: result and refs cells in the transcript (stages 3 and 4), Ctrl+Z over a regenerated answer in the notebook.
+
 ## 4. Questions for the user
 
 1. **Replacement when the user changed a generated element by hand**: ask each time (proposed), or always regenerate, or always keep the user's change?

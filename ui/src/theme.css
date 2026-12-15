@@ -2926,6 +2926,9 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-cell-prompt { background: color-mix(in srgb, var(--accent-wash) 60%, var(--panel)); border-style: dashed; }
 .nb-cell-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--rule); background: var(--wash); font-size: 11.5px; }
 .nb-badge { font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-muted); min-width: 28px; }
+.nb-id, .nb-id-input { font: 11px var(--mono, monospace); color: var(--ink-muted); background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 0 4px; cursor: text; }
+.nb-id:hover { border-color: var(--rule); }
+.nb-id-input { border-color: var(--rule); color: var(--ink); }
 .nb-kind-label { font-size: 11px; color: var(--ink-muted); }
 .nb-btn-sm { width: auto !important; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px !important; font-size: 11px !important; }
 .nb-cell-body { min-height: 36px; }

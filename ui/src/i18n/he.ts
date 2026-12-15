@@ -18467,6 +18467,10 @@ export const HE: Record<string, string> = {
   "cable over": "כבל מעל",
   "protection": "הגנה",
   "· over": "· מעל",
+  "Not in context: the AI prompts below leave this cell out": "לא בהקשר: בקשות ה-AI שמתחת מדלגות על התא הזה",
+  "In context: the AI prompts below see this cell (click to leave it out)": "בהקשר: בקשות ה-AI שמתחת רואות את התא הזה (לחצו כדי להוציא אותו)",
+  "Cell id: click to rename (letters, digits, _ and -)": "מזהה התא: לחצו לשינוי שם (אותיות, ספרות, _ ו-)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "המזהה ריק, אינו מורכב מאותיות, ספרות, _ ו-, או שתא אחר משתמש בו",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

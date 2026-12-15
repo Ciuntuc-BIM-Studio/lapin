@@ -12185,6 +12185,10 @@ export const DA: Record<string, string> = {
   "No longer anchored into this member": "Ikke længere forankret i dette element",
   "Anchorage": "Forankringslængde",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Den længde, stangen skal have i hvert element, den er forankret i; en kortere vises. Tom: kontrolleres ikke, vises kun",
+  "Not in context: the AI prompts below leave this cell out": "Ikke i konteksten: AI-forespørgslerne nedenfor udelader denne celle",
+  "In context: the AI prompts below see this cell (click to leave it out)": "I konteksten: AI-forespørgslerne nedenfor ser denne celle (klik for at udelade den)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Celle-id: klik for at omdøbe (bogstaver, cifre, _ og -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id'et er tomt, består ikke kun af bogstaver, cifre, _ og -, eller bruges af en anden celle",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

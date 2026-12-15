@@ -12244,6 +12244,10 @@ export const LO: Record<string, string> = {
   "No longer anchored into this member": "ບໍ່ຍຶດເຂົ້າໃນອົງປະກອບນີ້ອີກຕໍ່ໄປ",
   "Anchorage": "ຄວາມຍາວຍຶດ",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "ຄວາມຍາວທີ່ເຫຼັກຄວນມີໃນແຕ່ລະອົງປະກອບທີ່ມັນຍຶດເຂົ້າ; ອັນທີ່ສັ້ນກວ່າຈະຖືກລາຍງານ. ຫວ່າງ: ບໍ່ກວດ, ພຽງແຕ່ສະແດງ",
+  "Not in context: the AI prompts below leave this cell out": "ບໍ່ຢູ່ໃນບໍລິບົດ: ຄຳຮ້ອງ AI ດ້ານລຸ່ມຂ້າມເຊວນີ້",
+  "In context: the AI prompts below see this cell (click to leave it out)": "ຢູ່ໃນບໍລິບົດ: ຄຳຮ້ອງ AI ດ້ານລຸ່ມເຫັນເຊວນີ້ (ກົດເພື່ອຂ້າມ)",
+  "Cell id: click to rename (letters, digits, _ and -)": "ID ຂອງເຊວ: ກົດເພື່ອປ່ຽນຊື່ (ຕົວອັກສອນ, ຕົວເລກ, _ ແລະ -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "ID ວ່າງ, ບໍ່ແມ່ນຕົວອັກສອນ ຕົວເລກ _ ແລະ - ຫຼືເຊວອື່ນໃຊ້ແລ້ວ",
 };
 
 /** Phrases with a number or a name in them. */

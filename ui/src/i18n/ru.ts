@@ -18345,6 +18345,10 @@ export const RU: Record<string, string> = {
   "No longer anchored into this member": "Больше не заанкерен в этом элементе",
   "Anchorage": "Длина анкеровки",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Длина, которую стержень должен иметь в каждом элементе, где он заанкерен; более короткая отмечается. Пусто: не проверяется, только показывается",
+  "Not in context: the AI prompts below leave this cell out": "Вне контекста: запросы ИИ ниже пропускают эту ячейку",
+  "In context: the AI prompts below see this cell (click to leave it out)": "В контексте: запросы ИИ ниже видят эту ячейку (щёлкните, чтобы исключить)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Id ячейки: щёлкните, чтобы переименовать (буквы, цифры, _ и -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id пуст, состоит не только из букв, цифр, _ и -, либо уже занят другой ячейкой",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

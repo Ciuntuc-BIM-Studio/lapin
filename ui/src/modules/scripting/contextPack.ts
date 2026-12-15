@@ -407,12 +407,12 @@ export function buildContextPack(opts: ContextPackOptions): string {
     sections.push(`Live Python kernel variables in memory:\n${varsBlock}`);
   }
 
-  if (opts.contextAbove?.trim()) {
-    const trimmed = opts.contextAbove.trim();
-    const capped = trimmed.length > 2500 ? trimmed.slice(trimmed.length - 2500) : trimmed;
-    sections.push(`Code in notebook cells above:\n\`\`\`python\n${capped}\n\`\`\``);
-  }
-
   const joined = sections.join('\n\n');
-  return joined.length > maxChars ? joined.slice(0, maxChars) : joined;
+  const capped = joined.length > maxChars ? joined.slice(0, maxChars) : joined;
+  // The notebook transcript (promptContext) is already within its own budget: never cut here.
+  if (opts.contextAbove?.trim()) {
+    const transcript = `The notebook above this prompt, in order (earlier requests with the cells they wrote, notes and code):\n${opts.contextAbove.trim()}`;
+    return capped ? `${capped}\n\n${transcript}` : transcript;
+  }
+  return capped;
 }

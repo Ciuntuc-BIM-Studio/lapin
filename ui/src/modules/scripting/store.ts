@@ -18,15 +18,17 @@ import { prefsStart } from '../core/firmFolders';
 import { Recording, type RecordedCall } from './recorder';
 import { asksTrust, EMPTY_TRUST, remember, sha256, type ScriptSource, type TrustState } from './trust';
 import {
-  codeContextAbove,
+  applyAnswer,
   combineCodeCells,
   createCell,
   insertCellAt,
   moveCell,
+  ownedAnswerIds,
   parseNotebook,
   removeCell,
+  renameCellId,
   serializeNotebook,
-  targetCodeCellIndex,
+  splitAnswer,
   type CellKind,
   type NotebookCell,
 } from './notebook';
@@ -335,11 +337,24 @@ export function updateCell(id: string, source: string): void {
 
 export function addCell(kind: CellKind, afterIndex?: number, source = ''): NotebookCell {
   const s = get();
-  const cell = createCell(kind, source);
+  const cell = createCell(kind, source, s.cells.map((c) => c.id));
   const idx = afterIndex !== undefined ? afterIndex + 1 : s.cells.length;
   const cells = insertCellAt(s.cells, idx, cell);
   syncCells(cells, cell.id);
   return cell;
+}
+
+/** Toggle "Not in context": the cell is left out of what a prompt cell below sends to the model (`# %% nocontext`). */
+export function toggleCellContext(id: string): void {
+  syncCells(get().cells.map((c) => (c.id === id ? { ...c, noContext: c.noContext ? undefined : true, marked: true } : c)));
+}
+
+/** Give a cell another id (`[A-Za-z0-9_-]+`, unique). Returns what was wrong, or null when done. */
+export function renameCell(id: string, to: string): 'invalid' | 'taken' | null {
+  const r = renameCellId(get().cells, id, to.trim());
+  if (r.error) return r.error;
+  syncCells(r.cells, get().activeCellId === id ? to.trim() : undefined);
+  return null;
 }
 
 export function deleteCell(id: string): void {
@@ -530,19 +545,19 @@ export async function runPromptCell(promptCellId: string): Promise<void> {
   const promptCell = s.cells[pIdx];
   if (!promptCell || promptCell.kind !== 'prompt' || !promptCell.source.trim()) return;
 
-  // Ensure a code cell exists immediately below the prompt cell.
-  const targetIdx = targetCodeCellIndex(s.cells, pIdx);
-  let targetId: string;
-  if (targetIdx === null) {
-    const created = addCell('code', pIdx, '');
-    targetId = created.id;
-  } else {
-    targetId = s.cells[targetIdx].id;
-  }
+  // The cells this prompt wrote last time (or the code cell right below) are replaced by the new answer.
+  let owned = ownedAnswerIds(s.cells, pIdx);
+  let targetId = owned[0] ?? '';
+  const writeAnswer = (code: string) => {
+    const r = applyAnswer(get().cells, promptCellId, owned, splitAnswer(code));
+    owned = r.ids;
+    if (!targetId || !owned.includes(targetId)) targetId = owned[0];
+    syncCells(r.cells);
+  };
+  if (!owned.length) writeAnswer('');
 
   const [catalogue, kernelVars] = await Promise.all([readCatalogue(), inspectKernel()]);
   const currentTarget = get().cells.find((c) => c.id === targetId);
-  const contextAbove = codeContextAbove(get().cells, promptCellId);
 
   aiAbort = new AbortController();
   set({ aiBusyCellId: promptCellId, aiStatus: 'Asking Ollama…', activeCellId: targetId });
@@ -550,15 +565,16 @@ export async function runPromptCell(promptCellId: string): Promise<void> {
     const res = await generateCellCode({
       prompt: promptCell.source,
       catalogue,
-      contextAbove,
+      contextCells: get().cells,
+      contextCellId: promptCellId,
       kernelVars,
       supportsTools: get().ollama?.tools,
       currentCode: currentTarget?.source ?? '',
       signal: aiAbort.signal,
-      onCode: (code) => updateCell(targetId, code),
+      onCode: writeAnswer,
       onStatus: (aiStatus) => set({ aiStatus }),
     });
-    if (res.code) updateCell(targetId, res.code);
+    if (res.code) writeAnswer(res.code);
     // Lapin's own lines, each one phrase the interface translates (its patterns): the model and the numbers in them.
     const stats = res.tokens && res.seconds ? ` in ${res.seconds.toFixed(1)} s (${res.tokens} tokens)` : '';
     say('info', `Cell written by ${res.model}${stats}: review it, then Shift+Enter runs it.`);
@@ -579,14 +595,14 @@ export async function fixCellWithAi(codeCellId: string): Promise<void> {
   if (!cell || cell.kind !== 'code' || !cell.lastError) return;
 
   const [catalogue, kernelVars] = await Promise.all([readCatalogue(), inspectKernel()]);
-  const contextAbove = codeContextAbove(s.cells, codeCellId);
   aiAbort = new AbortController();
   set({ aiBusyCellId: codeCellId, aiStatus: 'Asking Ollama for a fix…', activeCellId: codeCellId });
   try {
     const res = await generateCellCode({
       prompt: '',
       catalogue,
-      contextAbove,
+      contextCells: s.cells,
+      contextCellId: codeCellId,
       kernelVars,
       supportsTools: get().ollama?.tools,
       currentCode: cell.source,

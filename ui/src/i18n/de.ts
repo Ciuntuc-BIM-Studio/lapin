@@ -12148,6 +12148,10 @@ export const DE: Record<string, string> = {
   "No longer anchored into this member": "Nicht mehr in diesem Bauteil verankert",
   "Anchorage": "Verankerungslänge",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Die Länge, die der Stab in jedem Bauteil haben soll, in dem er verankert ist; eine kürzere wird gemeldet. Leer: nicht geprüft, nur angezeigt",
+  "Not in context: the AI prompts below leave this cell out": "Nicht im Kontext: die KI-Anfragen darunter lassen diese Zelle aus",
+  "In context: the AI prompts below see this cell (click to leave it out)": "Im Kontext: die KI-Anfragen darunter sehen diese Zelle (Klick, um sie auszulassen)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Zellen-ID: Klick zum Umbenennen (Buchstaben, Ziffern, _ und -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Die ID ist leer, besteht nicht nur aus Buchstaben, Ziffern, _ und -, oder wird von einer anderen Zelle verwendet",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -12183,6 +12183,10 @@ export const ZH: Record<string, string> = {
   "No longer anchored into this member": "不再锚入此构件",
   "Anchorage": "锚固长度",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "钢筋在其锚入的每个构件中应有的长度；较短者会被列出。留空：不检查，仅显示",
+  "Not in context: the AI prompts below leave this cell out": "不在上下文中：下方的 AI 提示会略过此单元格",
+  "In context: the AI prompts below see this cell (click to leave it out)": "在上下文中：下方的 AI 提示能看到此单元格（点击可排除）",
+  "Cell id: click to rename (letters, digits, _ and -)": "单元格 id：点击重命名（字母、数字、_ 和 -）",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "id 为空、不是由字母、数字、_ 和 - 组成，或已被其他单元格使用",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

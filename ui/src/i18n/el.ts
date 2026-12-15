@@ -18310,6 +18310,10 @@ export const EL: Record<string, string> = {
   "No longer anchored into this member": "Δεν είναι πια αγκυρωμένη σε αυτό το στοιχείο",
   "Anchorage": "Μήκος αγκύρωσης",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Το μήκος που πρέπει να έχει η ράβδος σε κάθε στοιχείο όπου αγκυρώνεται· ένα μικρότερο επισημαίνεται. Κενό: δεν ελέγχεται, μόνο εμφανίζεται",
+  "Not in context: the AI prompts below leave this cell out": "Εκτός πλαισίου: τα αιτήματα AI παρακάτω παραλείπουν αυτό το κελί",
+  "In context: the AI prompts below see this cell (click to leave it out)": "Στο πλαίσιο: τα αιτήματα AI παρακάτω βλέπουν αυτό το κελί (κλικ για να το παραλείψετε)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Αναγνωριστικό κελιού: κλικ για μετονομασία (γράμματα, ψηφία, _ και -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Το αναγνωριστικό είναι κενό, δεν αποτελείται από γράμματα, ψηφία, _ και -, ή το χρησιμοποιεί άλλο κελί",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

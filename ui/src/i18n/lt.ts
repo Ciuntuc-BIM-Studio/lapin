@@ -18335,6 +18335,10 @@ export const LT: Record<string, string> = {
   "No longer anchored into this member": "Nebeįinkaruotas į šį elementą",
   "Anchorage": "Inkaravimo ilgis",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Ilgis, kurį strypas turi turėti kiekviename elemente, į kurį įinkaruotas; trumpesnis pažymimas. Tuščia: netikrinama, tik rodoma",
+  "Not in context: the AI prompts below leave this cell out": "Ne kontekste: žemiau esančios DI užklausos praleidžia šį langelį",
+  "In context: the AI prompts below see this cell (click to leave it out)": "Kontekste: žemiau esančios DI užklausos mato šį langelį (spustelėkite, kad praleistumėte)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Langelio id: spustelėkite norėdami pervadinti (raidės, skaitmenys, _ ir -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id tuščias, sudarytas ne vien iš raidžių, skaitmenų, _ ir -, arba jį naudoja kitas langelis",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

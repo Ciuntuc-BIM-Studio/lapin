@@ -13,6 +13,13 @@ const CAT: Catalogue = {
   ],
 };
 
+describe('multi-cell answers', () => {
+  it('keeps the # %% markers and drops the fences around the parts', () => {
+    const raw = '```python\n# %% [markdown]\n# Why\n```\n```python\n# %%\nx = 1\n```';
+    expect(extractPythonCode(raw)).toBe('# %% [markdown]\n# Why\n# %%\nx = 1');
+  });
+});
+
 describe('notebook AI code generator (Ollama)', () => {
   it('searches the command catalogue and returns Python signatures', () => {
     const res = JSON.parse(searchCatalogue(CAT, 'wall')) as { matches: string[] };
