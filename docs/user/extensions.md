@@ -104,6 +104,12 @@ The key is kept **on this computer** (in Lapin's settings), so you type it once:
 
 If the seller refunds the purchase or disables the key, the extension gets **no more updates** and Installed says so; what is installed **stays**. **Forget licence key** in Installed removes the key kept for an extension (the next update asks for it again). A paid extension is installed in the browser too, from the store, with the same key.
 
+## Install from a file
+
+**Install from file…** at the bottom of the dialog (or **File → Install extension from file…**) takes a `.lapinext` or `.zip` package, or **From a folder…** a folder, from this computer; dropping a `.lapinext` or `.zip` on the window does the same. Lapin first **reads** it and shows what it holds (Python tools, an interface part, an engine part), what it asks to do, its SHA-256 and any reason it cannot be installed; nothing is installed until you tick that you have read it and trust where it came from.
+
+A package installed this way is marked **Not verified**: Lapin Extensions did not review or sign it, and its author is only what the package says. Its Python tools go into **My tools** at once; its interface and engine parts load when Lapin restarts. In **Installed**, **Update from file…** replaces it with a newer package of the same id, and the folder icon shows where it is kept. Its Python tools are read from that installed copy only while it is the package you accepted: if a file in it is changed afterwards, Lapin refuses them and says why. Installing from a file works in the desktop app only, and a company's edition of Lapin may leave it out altogether (the buttons are then not shown).
+
 ## Another catalogue
 
 **Catalogue…** at the bottom of the dialog sets the catalogue's address: an https address, or the path of an `index.json` on this computer or a shared folder (a firm's own catalogue). Leave it empty for Lapin's own. The arrow beside it reads the catalogue again. A catalogue of your own need not be signed: Lapin then says above the list that it is **not signed by Lapin Extensions**, so install from it only if you trust who keeps it. A catalogue whose signature does not hold is never read.

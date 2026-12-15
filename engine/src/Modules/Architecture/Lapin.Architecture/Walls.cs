@@ -381,6 +381,8 @@ public static partial class Walls
         if (WallTaper.Problem(m, wall, services) is { } taperProblem) problems.Add(taperProblem);
         // One whose thickness varies along its length (forum topic 336, decision 1480); one it cannot build keeps its thickness and says why.
         if (WallWedge.Problem(m, wall) is { } wedgeProblem) problems.Add(wedgeProblem);
+        // Another wall lying on top of this one (in-app report #314): named, with the length they share.
+        if (WallOverlaps.Problem(m, wall) is { } overlapProblem) problems.Add(overlapProblem);
         if (WallLean.Touches(m, wall) && LeanGeometry(wall, m, services, problems) is { } leaning) return leaning;
         var paths = services?.Get<IPathElements>();
         // Its ends where its joins put them; a free end cut at its own angle (startAngle, endAngle).

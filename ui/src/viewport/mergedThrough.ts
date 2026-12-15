@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { resortWhileMoving, type SortedFor } from './orbitFrame';
 
 /** A member: one see-through object's triangles in the batch. */
 export interface ThroughMember {
@@ -155,8 +156,13 @@ export class ThroughBatch {
   private readonly planes: Float64Array;
   private readonly last = new Float64Array(17).fill(NaN);
   private lastVersion = -1;
+  /** Where the last order was written for (the eye and the way it looked), and the batch's middle: the turn while moving. */
+  private sortedFor: SortedFor | null = null;
+  private middle: [number, number, number] | null = null;
   /** Orders written (the tests and the readout). */
   orders = 0;
+  /** A moving frame kept the last order (decision 3552): the still frame writes it for its camera. */
+  deferred = false;
 
   constructor(
     readonly key: string,
@@ -166,6 +172,8 @@ export class ThroughBatch {
     /** Whether a member is drawn from the batch now (its element merged), and a number that changes when that may have. */
     private readonly active: (m: ThroughMember) => boolean,
     private readonly version: () => number,
+    /** Whether the camera is moving now: the order is then written again only after a large turn (orbitFrame.ts). */
+    private readonly moving: () => boolean = () => false,
   ) {
     this.skip = key.includes('#k#');
     this.renderOrder = object.renderOrder;
@@ -188,6 +196,12 @@ export class ThroughBatch {
     for (let i = 0; i < 16 && same; i++) if (this.last[i] !== e[i]) same = false;
     if (same && this.last[16] !== cw[12] + 1e3 * cw[13] + 1e6 * cw[14]) same = false;
     if (same) return;
+    // Moving, the members the same: the order kept until a large turn, or until the still frame (decision 3552; the only
+    // upload a moving frame made, 153 KB a frame on the stress tower).
+    const now: SortedFor = { eye: [cw[12], cw[13], cw[14]], dir: [-cw[8], -cw[9], -cw[10]] };
+    if (v === this.lastVersion && this.sortedFor && this.moving() && !resortWhileMoving(this.sortedFor, now, this.centre())) { this.deferred = true; return; }
+    this.sortedFor = now;
+    this.deferred = false;
     for (let i = 0; i < 16; i++) this.last[i] = e[i];
     this.last[16] = cw[12] + 1e3 * cw[13] + 1e6 * cw[14];
     this.lastVersion = v;
@@ -197,6 +211,17 @@ export class ThroughBatch {
     index.clearUpdateRanges();
     index.needsUpdate = true;
     this.orders++;
+  }
+
+  /** The batch's middle in world space (its positions are). */
+  private centre(): [number, number, number] {
+    if (!this.middle) {
+      const g = this.object.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const c = g.boundingSphere!.center;
+      this.middle = [c.x, c.y, c.z];
+    }
+    return this.middle;
   }
 
   dispose(): void {

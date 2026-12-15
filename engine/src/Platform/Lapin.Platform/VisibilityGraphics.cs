@@ -19,13 +19,15 @@ public sealed class VisibilityGraphics
     public static readonly string[] RebarSubs = ["longitudinal", "stirrups", "sets"];
     /// <summary>The MEP devices' (decision 1534): lights, outlets, switches, and the switch legs' arcs; the MEP module reads them.</summary>
     public static readonly string[] MepSubs = ["lighting", "power", "switching", "switchLegs"];
-    public static readonly string[] Subcategories = ["core", "finishes", "insulation", "membranes", "otherLayers", "reveals", .. RebarSubs, .. MepSubs];
+    /// <summary>A roof's own parts beside its layers (forum topic 537): its covering and deck, and its framing (the rafters, purlins, trusses…).</summary>
+    public static readonly string[] RoofSubs = ["covering", "framing"];
+    public static readonly string[] Subcategories = ["core", "finishes", "insulation", "membranes", "otherLayers", "reveals", .. RoofSubs, .. RebarSubs, .. MepSubs];
     static readonly string[] LayerSubs = ["core", "finishes", "insulation", "membranes", "otherLayers"];
 
     /// <summary>The subcategories each category offers: the layers where its elements can be layered, the reveals of doors and windows.</summary>
     public static readonly IReadOnlyDictionary<string, string[]> SubcategoriesOf = new Dictionary<string, string[]>
     {
-        ["walls"] = LayerSubs, ["slabs"] = LayerSubs, ["roofs"] = LayerSubs, ["coverings"] = LayerSubs,
+        ["walls"] = LayerSubs, ["slabs"] = LayerSubs, ["roofs"] = [.. LayerSubs, .. RoofSubs], ["coverings"] = LayerSubs,
         ["beams"] = LayerSubs, ["columns"] = LayerSubs, ["other"] = LayerSubs,
         ["doors"] = ["reveals"], ["windows"] = ["reveals"], ["rebar"] = RebarSubs, ["mep"] = MepSubs,
     };
@@ -504,6 +506,8 @@ public sealed class VisibilityGraphics
     {
         if (partKey == null) return null;
         if (partKey.StartsWith("reveal", StringComparison.Ordinal)) return "reveals";
+        // A roof's framing and its covering (forum topic 537), so a view can show, hide or colour the framing without splitting the roof.
+        if (e.Class == IfcClass.Roof && RoofSubOf(partKey) is { } roofSub) return roofSub;
         if (!partKey.StartsWith("layer:", StringComparison.Ordinal)
             || !int.TryParse(partKey.AsSpan(6), System.Globalization.CultureInfo.InvariantCulture, out var index)) return null;
         if (!bands.TryGetValue(e.Id, out var list)) bands[e.Id] = list = LayerSets.DrawnBandsOf(m, e.Id);
@@ -513,6 +517,10 @@ public sealed class VisibilityGraphics
         // By the layer's own category when its type gives one (the forum's topic #30), else its material's.
         return LayerSets.SubOf(m, list[index]);
     }
+
+    /// <summary>A roof's part's own subcategory by its key: <c>framing</c> (timber and trusses), <c>covering</c> (the covering, the deck, the dormers' roofs); null for any other (its layers go by their role).</summary>
+    public static string? RoofSubOf(string partKey) =>
+        PlanRoofs.Framing(partKey) ? "framing" : partKey is "covering" or "deck" or "dormer-roofs" ? "covering" : null;
 
     /// <summary>The entity a mark belongs to: its owner, or the element before the owner's colon (a beam's stirrups) or hash (a grid's axis, grid#A).</summary>
     public static Entity? OwnerOf(IModelView m, string? owner)

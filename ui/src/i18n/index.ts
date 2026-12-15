@@ -1,6 +1,6 @@
 /**
  * The interface's language (English, Romanian, Spanish, German, French,
- * Danish, Italian, Polish, Brazilian Portuguese, Lao, Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian or Japanese). The interface is
+ * Danish, Italian, Polish, Brazilian Portuguese, Lao, Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian, Japanese or Hebrew). The interface is
  * written in English; in another language a translator walks what it shows
  * (texts, titles, placeholders) and puts each phrase it knows into that
  * language, keeping the English to put back. Drawings (SVG) and what the user
@@ -44,6 +44,7 @@ const LOADERS = {
   uk: () => import('./uk').then((m) => ({ dict: m.UK, patterns: m.UK_PATTERNS })),
   lt: () => import('./lt').then((m) => ({ dict: m.LT, patterns: m.LT_PATTERNS })),
   ja: () => import('./ja').then((m) => ({ dict: m.JA, patterns: m.JA_PATTERNS })),
+  he: () => import('./he').then((m) => ({ dict: m.HE, patterns: m.HE_PATTERNS })),
 } satisfies Record<string, () => Promise<Language>>;
 
 export type Lang = 'en' | keyof typeof LOADERS;
@@ -129,6 +130,7 @@ export const LANGUAGES: { id: Lang; name: string }[] = [
   { id: 'uk', name: 'Українська' },
   { id: 'lt', name: 'Lietuvių' },
   { id: 'ja', name: '日本語' },
+  { id: 'he', name: 'עברית' },
 ];
 
 const isLang = (x: unknown): x is Lang => LANGUAGES.some((l) => l.id === x);

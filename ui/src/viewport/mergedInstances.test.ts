@@ -5,6 +5,9 @@ import * as THREE from 'three';
 import { MergedLayer, SETTLE_MS } from './merged3d';
 import { INSTANCE_FROM, setInstanceWanted } from './mergedInstances';
 import { placeCopy, sharedGeometry } from './copies3d';
+import { SILHOUETTES } from './silhouettes';
+import type { LodCamera } from './lod';
+import type { CameraPose, LodOptions } from './mergedLod';
 
 const EDGES = new THREE.LineBasicMaterial({ color: 0x1e2a3a });
 EDGES.userData.shared = true;
@@ -36,15 +39,16 @@ function own(id: string, x: number): THREE.Group {
 let clock = 0;
 const layerOf = () => new MergedLayer(() => undefined, () => clock);
 const live = (...objects: THREE.Group[]) => new Map(objects.map((o) => [o.userData.nodeId as string, { object: o }]));
-/** The instances a batch draws now (visible and active). */
+/** The instances the batches draw now (taken, in, shown), and what their instanced draws hold once a frame packed them. */
 const drawn = (layer: MergedLayer) => {
-  let n = 0;
-  for (const b of layer.inst.batches.values()) {
-    const info = (b.object as unknown as { _instanceInfo: { active: boolean; visible: boolean }[] })._instanceInfo;
-    n += info.filter((i) => i.active && i.visible).length;
-  }
-  return n;
+  layer.inst.frame();
+  let packed = 0;
+  for (const m of layer.inst.objects()) if (m.visible) packed += m.count;
+  expect(packed).toBe(layer.inst.shown());
+  return packed;
 };
+/** The batches' groups (kept while their instances come and go). */
+const groups = (layer: MergedLayer) => [...layer.inst.batches.values()].map((b) => b.object);
 
 beforeEach(() => { vi.useFakeTimers(); clock = 0; setInstanceWanted(null); });
 afterEach(() => { vi.useRealTimers(); setInstanceWanted(null); });
@@ -66,11 +70,16 @@ describe('copies as instances', () => {
     const b = [...layer.inst.batches.values()].find((x) => !x.lines)!;
     const m = new THREE.Matrix4();
     const p = layer.records.get('c3')!.inst.find((x) => x.batch === b)!;
-    b.object.getMatrixAt(p.id, m);
+    layer.inst.matrixAt(p, m);
     // (Kept as 32-bit floats, as the graphics chip reads them.)
     m.elements.forEach((v, i) => expect(v).toBeCloseTo(els[3].children[0].matrixWorld.elements[i], 5));
-    // The batch's geometry once: as many vertices as one box.
-    expect(b.geometries.size).toBe(1);
+    // The batch's geometry once: one shape, one instanced draw of the copies' own geometry (not a copy of it).
+    expect(b.shapes.size).toBe(1);
+    drawn(layer);
+    const mesh = [...b.shapes.values()][0].mesh!;
+    expect(mesh.isInstancedMesh).toBe(true);
+    expect(mesh.geometry).toBe((els[0].children[0] as THREE.Mesh).geometry);
+    expect(mesh.count).toBe(els.length);
   });
 
   it('a copy whose edges the seams trimmed (decision 2431): its faces still instanced, its own edges merged in its chunk', () => {
@@ -114,7 +123,7 @@ describe('copies as instances', () => {
     const els = Array.from({ length: INSTANCE_FROM + 1 }, (_, i) => copy(`c${i}`, i * 2));
     layer.sync(live(...els));
     layer.tick(1e9);
-    const objects = [...layer.inst.objects()];
+    const objects = groups(layer);
     const others = els.slice(1).map((e) => layer.records.get(e.userData.nodeId)!.inst.map((p) => p.id));
     // Lit (the selection): drawn as itself, its instances hidden; unlit, back.
     els[0].children[0].userData.lit = true;
@@ -138,11 +147,11 @@ describe('copies as instances', () => {
     expect(layer.records.get('c0')!.in).toBe(true);
     expect(drawn(layer)).toBe(2 * els.length);
     // The same batches, and the other copies' instances untouched.
-    expect([...layer.inst.objects()]).toEqual(objects);
+    expect(groups(layer)).toEqual(objects);
     expect(els.slice(1).map((e) => layer.records.get(e.userData.nodeId)!.inst.map((p) => p.id))).toEqual(others);
     const b = [...layer.inst.batches.values()].find((x) => !x.lines)!;
     const m = new THREE.Matrix4();
-    b.object.getMatrixAt(layer.records.get('c0')!.inst.find((x) => x.batch === b)!.id, m);
+    layer.inst.matrixAt(layer.records.get('c0')!.inst.find((x) => x.batch === b)!, m);
     expect(new THREE.Vector3().setFromMatrixPosition(m).x).toBeCloseTo(0.5, 6);
   });
 
@@ -167,7 +176,129 @@ describe('copies as instances', () => {
     expect(layer.group.visible).toBe(true);
     layer.after();
     expect(els.every((e) => e.visible)).toBe(true);
-    // Each batch one draw (a multi-draw).
+    // Each batch one instanced draw per shape (one shape each here).
     expect(layer.draws()).toBe(2);
+  });
+});
+
+describe('one instanced draw per shape (decision 3590)', () => {
+  const faceMesh = (layer: MergedLayer) => { drawn(layer); return [...[...layer.inst.batches.values()].find((b) => !b.lines)!.shapes.values()][0].mesh!; };
+  const lineMesh = (layer: MergedLayer) => { drawn(layer); return [...[...layer.inst.batches.values()].find((b) => b.lines)!.shapes.values()][0].mesh!; };
+
+  it('a copy hidden (hide, isolate, a filter) leaves the instanced draw, which holds only the copies shown and is bounded by them', () => {
+    const layer = layerOf();
+    const els = Array.from({ length: INSTANCE_FROM + 2 }, (_, i) => copy(`c${i}`, i * 10));
+    layer.sync(live(...els));
+    layer.tick(1e9);
+    const mesh = faceMesh(layer);
+    expect(mesh.count).toBe(els.length);
+    const far = mesh.boundingSphere!.clone();
+    // The farthest copy hidden: drawn by nobody (its element hidden, its instance out of the draw), the draw's sphere smaller.
+    const last = els[els.length - 1];
+    last.visible = false;
+    layer.before();
+    layer.after();
+    expect(layer.records.get(last.userData.nodeId)!.in).toBe(false);
+    expect(drawn(layer)).toBe(2 * (els.length - 1));
+    expect(mesh.count).toBe(els.length - 1);
+    expect(mesh.boundingSphere!.radius).toBeLessThan(far.radius - 4);
+    // The others' matrices packed one after the other: the first slots still the first copies.
+    const m = new THREE.Matrix4().fromArray(mesh.instanceMatrix.array as Float32Array, 16);
+    expect(new THREE.Vector3().setFromMatrixPosition(m).x).toBeCloseTo(10, 5);
+    // Shown again: back in the draw once settled.
+    last.visible = true;
+    layer.check();
+    clock += SETTLE_MS + 1;
+    layer.check();
+    layer.tick(1e9);
+    expect(drawn(layer)).toBe(2 * els.length);
+    expect(mesh.count).toBe(els.length);
+  });
+
+  it('far away a copy’s lines leave their draw (its faces stay); near again they come back', () => {
+    const layer = layerOf();
+    const els = Array.from({ length: INSTANCE_FROM + 1 }, (_, i) => copy(`c${i}`, i * 2));
+    layer.sync(live(...els));
+    layer.tick(1e9);
+    const ON: LodOptions = { quality: 'balanced', edges: true, faces: true, protectFaces: false };
+    const at = (z: number): [LodCamera, CameraPose] => [
+      { kind: 'perspective', eye: [5, 0, z], fovDeg: 50, heightPx: 900 },
+      { eye: [5, 0, z], dir: [0, 0, -1], reach: z, scale: 50, heightPx: 900 },
+    ];
+    expect(lineMesh(layer).count).toBe(els.length);
+    layer.relevel(...at(2000), ON);
+    expect(layer.stats.linesHidden).toBe(els.length);
+    expect(faceMesh(layer).count).toBe(els.length);
+    expect(lineMesh(layer).visible).toBe(false);
+    layer.relevel(...at(6), ON);
+    expect(layer.stats.linesHidden).toBe(0);
+    expect(lineMesh(layer).visible).toBe(true);
+    expect(lineMesh(layer).count).toBe(els.length);
+  });
+
+  it('never picked: a ray through the scene meets the copy itself, not its instanced draw', () => {
+    const layer = layerOf();
+    const scene = new THREE.Scene();
+    const els = Array.from({ length: INSTANCE_FROM }, (_, i) => copy(`c${i}`, i * 3));
+    for (const e of els) scene.add(e);
+    layer.attach(scene);
+    layer.sync(live(...els));
+    layer.tick(1e9);
+    drawn(layer);
+    scene.updateMatrixWorld(true);
+    const rc = new THREE.Raycaster(new THREE.Vector3(3, 0, 10), new THREE.Vector3(0, 0, -1));
+    // While a frame is drawn (the batches shown, the copies hidden) the instanced draws give nothing.
+    layer.before();
+    expect(rc.intersectObject(layer.group, true)).toHaveLength(0);
+    layer.after();
+    const hit = rc.intersectObjects(els, true)[0];
+    expect(hit.object.parent?.userData.nodeId).toBe('c1');
+    expect(hit.instanceId).toBeUndefined();
+  });
+
+  it('cut by the view’s planes as the copies are: the faces and lines by three’s own instancing, the silhouettes by the instance matrix', () => {
+    const layer = layerOf();
+    const els = Array.from({ length: INSTANCE_FROM }, (_, i) => copy(`c${i}`, i * 3));
+    layer.sync(live(...els));
+    layer.tick(1e9);
+    // The view's planes are the renderer's (Viewport3D: renderer.clippingPlanes), and three cuts each vertex where the model
+    // view placed it, the instance matrix included: an instanced draw (three's own materials) needs nothing of its own.
+    expect(faceMesh(layer).isInstancedMesh).toBe(true);
+    expect((lineMesh(layer) as unknown as { isInstancedMesh: boolean }).isInstancedMesh).toBe(true);
+    // The silhouettes' own shader places its segment's other end and both normals by the instance matrix (no batching left).
+    expect(SILHOUETTES.vertexShader).toContain('#ifdef USE_INSTANCING');
+    expect(SILHOUETTES.vertexShader).toContain('instanceMatrix * vec4(other, 1.0)');
+    expect(SILHOUETTES.vertexShader).not.toContain('getBatchingMatrix');
+    expect(SILHOUETTES.clipping).toBe(true);
+  });
+
+  it('faces cast and take the sun’s shadows as the copies’ do; lines cast none; one group for every draw', () => {
+    const layer = layerOf();
+    const els = Array.from({ length: INSTANCE_FROM }, (_, i) => copy(`c${i}`, i * 3));
+    for (const e of els) { e.children[0].castShadow = true; e.children[0].receiveShadow = true; }
+    layer.sync(live(...els));
+    layer.tick(1e9);
+    expect(faceMesh(layer).castShadow).toBe(true);
+    expect(faceMesh(layer).receiveShadow).toBe(true);
+    expect(lineMesh(layer).castShadow).toBe(false);
+    expect((lineMesh(layer) as unknown as THREE.LineSegments).isLineSegments).toBe(true);
+    for (const m of layer.inst.objects()) expect(m.parent?.parent).toBe(layer.inst.root);
+  });
+
+  it('grows past its first room: the draw made again larger, every copy in it, the old one let go', () => {
+    const layer = layerOf();
+    const els = Array.from({ length: 40 }, (_, i) => copy(`c${i}`, i * 2));
+    layer.sync(live(...els.slice(0, 8)));
+    layer.tick(1e9);
+    const first = faceMesh(layer);
+    let disposed = false;
+    first.addEventListener('dispose', () => { disposed = true; });
+    layer.sync(live(...els));
+    layer.tick(1e9);
+    const grown = faceMesh(layer);
+    expect(grown).not.toBe(first);
+    expect(disposed).toBe(true);
+    expect(grown.count).toBe(40);
+    expect(grown.instanceMatrix.updateRanges).toEqual([{ start: 0, count: 40 * 16 }]);
   });
 });

@@ -7,11 +7,12 @@
 
 import { ident, snake, type Catalogue } from './logic';
 import { formatPythonSignature } from './contextPack';
+import { EASY_CREATORS } from './easyApi.generated';
 
 export interface ValidationIssue {
   line: number;
   call: string;
-  kind: 'unknown_command' | 'unknown_arg';
+  kind: 'unknown_command' | 'unknown_arg' | 'too_many_args';
   message: string;
   suggestion?: string;
 }
@@ -121,13 +122,74 @@ function findCloseParen(text: string, openIdx: number): number {
   return -1;
 }
 
+/** The top-level comma-separated arguments of a call's argument text, trimmed (empty ones left out). */
+function splitArgs(argText: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote: '"' | "'" | null = null;
+  let cur = '';
+  for (let i = 0; i < argText.length; i++) {
+    const ch = argText[i];
+    if (quote) {
+      cur += ch;
+      if (ch === '\\' && i + 1 < argText.length) { cur += argText[++i]; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; cur += ch; continue; }
+    if (ch === '(' || ch === '[' || ch === '{') { depth++; cur += ch; continue; }
+    if (ch === ')' || ch === ']' || ch === '}') { depth = Math.max(0, depth - 1); cur += ch; continue; }
+    if (ch === ',' && depth === 0) { parts.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  parts.push(cur.trim());
+  return parts.filter(Boolean);
+}
+
+/** The short creators' calls (`wall((0, 0), (5, 0), h=3)`, lapinbim.easy): their keywords and number of positional arguments. */
+function validateEasyCalls(cleanText: string, issues: ValidationIssue[]): void {
+  for (const [name, spec] of Object.entries(EASY_CREATORS)) {
+    // A name the code defines itself (`wall = walls()[0]`, `def door(...)`) is not the short creator.
+    if (new RegExp(`(^|\\n)\\s*(def\\s+${name}\\b|${name}\\s*=(?!=))`).test(cleanText)) continue;
+    const re = new RegExp(`(?<![\\w.])${name}\\s*\\(`, 'g');
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(cleanText))) {
+      const openIdx = m.index + m[0].length - 1;
+      const closeIdx = findCloseParen(cleanText, openIdx);
+      if (closeIdx < 0) continue;
+      const line = cleanText.slice(0, m.index).split('\n').length;
+      const args = splitArgs(cleanText.slice(openIdx + 1, closeIdx));
+      const keywords = extractKwargs(cleanText.slice(openIdx + 1, closeIdx));
+      const positional = args.filter((a) => !/^[A-Za-z_]\w*\s*=(?!=)/.test(a) && !a.startsWith('*')).length;
+      const valid = new Set([...spec.positional, ...spec.keywords]);
+      const signature = `${name}(${[...spec.positional, ...spec.keywords.map((k) => `${k}=…`)].join(', ')})`;
+      if (positional > spec.positional.length) {
+        issues.push({
+          line, call: name, kind: 'too_many_args',
+          message: `Line ${line}: \`${name}()\` takes at most ${spec.positional.length} positional arguments (${spec.positional.join(', ')}), ${positional} given.`,
+          suggestion: `Valid signature: ${signature}`,
+        });
+      }
+      for (const kw of keywords) {
+        if (valid.has(kw)) continue;
+        const best = [...valid].map((a) => ({ a, s: similarity(kw, a) })).sort((a, b) => b.s - a.s)[0];
+        issues.push({
+          line, call: name, kind: 'unknown_arg',
+          message: `Line ${line}: \`${name}()\` has no argument \`${kw}\`.`,
+          suggestion: `${best && best.s >= 0.4 ? `Use \`${best.a}\`. ` : ''}Valid signature: ${signature}`,
+        });
+      }
+    }
+  }
+}
+
 /**
  * Validate all `lapin.<ns>.<fn>(...)` calls in `code` against `catalogue`.
  * Returns an empty array when every call and keyword argument matches the catalogue.
  */
 export function validateLapinCode(code: string, catalogue: Catalogue | null): ValidationIssue[] {
-  if (!catalogue || !code.trim()) return [];
-  const index = buildIndex(catalogue);
+  if (!code.trim()) return [];
+  const index = buildIndex(catalogue ?? { commands: [], queries: [] } as unknown as Catalogue);
   const allEntries = [...index.values()];
   const issues: ValidationIssue[] = [];
 
@@ -183,7 +245,8 @@ export function validateLapinCode(code: string, catalogue: Catalogue | null): Va
     }
   }
 
-  return issues;
+  validateEasyCalls(cleanText, issues);
+  return issues.sort((a, b) => a.line - b.line);
 }
 
 /** Format validation issues into a tight, deterministic auto-repair instruction for Ollama. */

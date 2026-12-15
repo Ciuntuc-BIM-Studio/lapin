@@ -59,6 +59,109 @@ The last line of a cell, when it is a value, is shown under the cell, as in Jupy
 - **Stop** stops the run; nothing it did is kept. A script that does not stop within two seconds has its Python ended.
 - **Restart** starts Python again: the names the cells and the terminal kept are forgotten. **Restart and run all** does both, the way to check that the notebook runs from the top on its own.
 
+### Run again replaces what the cell made
+
+A cell run a second time does not add a second copy: in its one undo step it first takes away what its last run made, puts back the values it had changed on other elements, runs, and gives what it makes now the **same ids** as before (the first new wall takes the first old wall's id, and so on), so tags, dimensions, sheets and schedules that pointed at the old elements keep working. **Undo** brings the previous result back whole. **Run all** does the same for every cell, still as one undo step.
+
+- A cell meant to add each time (one more column per run) is marked `# %% append`: its runs add up.
+- If you changed by hand an element the cell made (moved, renamed, edited), the run asks first: **Replace them** (the cell's new result), **Keep mine** (your element stays and is yours from then on), or **Stop the run**.
+- A value the cell changed on one of your elements that someone changed again since is kept as it is, and the terminal says so.
+- On a code cell, **Select what this cell made** selects its elements in the views, and **Delete what this cell made** deletes them (one undo step).
+- What each cell made is kept in the project for its own scripts (saved with the file, never written on the elements or into an IFC export); for a notebook from your folder or a new one, for this session only.
+
+### Result cells
+
+A cell can show what it worked out in a **result cell** under it: values with their units, tables, notes, small charts and pictures of views, written with `lapin.out`:
+
+```python
+lapin.out.value("A_slab", 84.2, "m²", label="Floor area")
+lapin.out.table(rows, columns=["Mark", "Length", "Volume"], total=True)
+lapin.out.md("All 12 beams pass")
+lapin.out.chart(x=spans, y=moments, kind="bar", title="M_max per span")
+lapin.out.view("Ground floor", scale=100)       # a picture of the view, drawn by Lapin as it prints
+```
+
+- The first run makes the result cell under the code cell; each run after clears it and fills it again, in the cell's one undo step, so **Undo** brings back the result before. `lapin.out.to("loads")` writes into another result cell.
+- A length in metres (unit `m`) is shown in the project's units; other units as you write them.
+- Hover the result's bar to see which cell made it, when, with which Lapin and which code. **Stale** marks a result whose cell's code or model changed since it was made: run the cell again.
+- A project's notebook keeps its results with the project (saved in the file, readable without Python, never in an IFC export); a notebook from your folder or a new one keeps them for this session only.
+- An AI prompt below a result cell sees its summary (its first line, its values with units, the size of its tables), never the whole table.
+- **Clear the result** takes it away (one undo step); the cell stays, empty, until the next run.
+- A project's result can be shown in a written document: **Insert → Notebook result…** in the document editor ([Notebook results in a document](documents.md#notebook-results-in-a-document)). The document shows it as saved, marks it when stale, and its **Update** opens this notebook and runs the cell.
+
+### Calculation cells
+
+**+ Calculation** adds a cell of calculation lines with units, one per line, as on paper:
+
+```
+# Beam B1
+L = 6.0 m
+q = 12 kN/m        # from the slab
+M = q·L²/8 | kNm
+```
+
+Run it (**Run** or **Shift+Enter**) and each line is shown with its values put in: `M = q·L²/8 = 12 kN/m · (6.0 m)² / 8 = 54.0 kNm`. Double-click the lines to edit them.
+
+- **Units**: lengths (m, cm, mm, km), areas and volumes (`m²`, `m³`), second moments (`cm⁴`, `mm⁴`), masses (kg, t), forces (N, kN, MN), stresses (Pa, kPa, MPa, GPa, `N/mm²`), moments (kNm, `kN·m`), loads (`kN/m`, `kN/m²`, `kN/m³`), times (s, min, h), angles (°, rad) and `%`. Write `²` or `^2`, `·` or `*`, `√x` or `sqrt(x)`.
+- **Checked**: adding a length to a force is an error that says so; the line is marked in red with where, and the lines after it go on.
+- **Shown in a sensible unit**: a result takes the unit of what made it (`kN/m · m²` gives `kNm`); ask for another after a bar: `σ = F/A | MPa`, or a number of decimals: `| kNm 0.00`.
+- A line starting with `#` is a note; `#` after a formula is its comment; a line without `=` is shown with its value.
+- **No Python needed**: Lapin computes the lines itself, so a calculation cell works without Python too. A calculation cell reads the names of the calculation cells above it.
+- **With Python**: in **Run all** (and Run, once Python is started) the names it defines become Python numbers in SI for the cells below (`M` is `54000.0`, in N·m); `lapin.calc.values["M"]` holds its unit and how it is shown. It reads numbers from the Python cells above it; a Python number has no unit, so give it one in the line: `L = span · m`.
+- The formulas are those of parameters and live text, with units added; units work in calculation cells only.
+- The **Note view** shows the lines with their values, and **Make a document** writes each line into the document as it is shown. An AI prompt below a calculation cell sees its lines and values.
+
+### Space layout cells
+
+**+ Layout** adds a cell that holds a house's plan as a short text: the structure's axes, the rooms you want, and for each storey how its outline is cut into rooms. A small AI model writes such a text well, and you read it at a glance:
+
+```
+x: A=0, B=+4.20, C=+3.60
+y: 1=0, 2=+3.60, 3=+4.20
+
+living  = room Living 16 "Living room"
+kitchen = room Kitchen 13
+hall    = room Circulation 7 "Hall"
+stair   = stair
+terrace = outdoor terrace
+
+P: x@B [ y@2 [kitchen, living], y@2.40,4.80 [wc, hall, stair] ]
+P edge kitchen|living: open
+E: x@B [ y@2 [bed1, terrace], y@2.40,4.80 [bath, hall, stair] ]
+```
+
+- **Axes**: `x:` the vertical axes, `y:` the horizontal ones; `+4.20` is 4.20 m after the axis before. A name from a calculation cell above may be used: `B=+bay`.
+- **The programme**: one line per space, `id = room Function area "Name"`; `stair` for the stair, `outdoor terrace` (or `loggia`, `balcony`, `porch`) for an outdoor space. A space you only name in a storey is guessed from its id (`bed2`, `wc`, `hall`).
+- **A storey's cuts**: `x@B [a, b]` cuts at axis B into a west and an east part; `y@2.40,4.80 [a, b, c]` cuts twice into three parts, south to north. A position is an axis, metres (snapped to 10 cm) or `B+1.20`. `.` leaves a part empty.
+- **Blocks**: `E + terrace: A..B, 1..2` gives a rectangle to a space (an L is two blocks); `E - …` empties one.
+- **Edges**: lines between rooms on an axis become structural walls, others partitions, the outline the exterior walls; `P edge kitchen|living: open` leaves no wall there (a room separation line), `glazed` makes a curtain wall, `railing` a railing.
+
+**Run** draws it under the cell: each storey (tabs **P**, **E**) with its rooms coloured, their names and areas against their targets, the walls by role, the outline of the building, what the floor above leaves uncovered (a terrace) dashed. Errors are shown with their line. With Python started, the cell's id (`house` here) holds the layout for the cells below. Double-click the drawing to edit the text; drawing it with the mouse comes later.
+
+**Adjust** straightens a rough layout: it moves the lines between the rooms toward each room's target area (its **net** area, inside the walls, as the build will make it), keeping which rooms touch which. Walls on the axes stay on their axes, the other lines go onto 10 cm steps; rooms keep a sensible least width and proportion for their function (the defaults are indicative: write `width=2.70` or `ratio=1.8` on a room's programme line to set your own) and a door's width on their wall with the hall; a room marked `locked` on its line does not move, and the stair stays in the same place on every storey. The proposal is drawn dashed over your layout, with each room's area before, after and its target, and what could not be met and why. **Accept** writes it into the cell; **Cancel** leaves your layout as it was. In code, `adjust(house, rules)` gives the same proposal (`["text"]`, `["layout"]`) without changing anything.
+
+A code cell below builds it, one undo step:
+
+```python
+for s in shell(house):          # each storey's outline, terraces proposed, overhangs flagged
+    print(s["storey"], s["area"], s["terraces"])
+built = build(house, {
+    "types": {"shell": 0.38, "structural": 0.25, "partition": 0.10},   # thicknesses, or wall type names
+    "slab": 0.20,
+    "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S"}]},
+})
+```
+
+It makes the walls (their axis on the layout's lines, the exterior walls facing out), a floor on each storey with the stair's opening, the rooms found in their walls with their names and functions, the terrace as an **outdoor space** (an exterior space in IFC, counted apart from the usable area), and the doors and windows the rules ask for through the room's own doors and windows. Run it again after changing an axis or a cut: the house is rebuilt and its elements keep their IDs. The example `python/examples/house_p1e.py` builds a two-storey house this way.
+
+### A calculation note
+
+**Note view**, at the top of the notebook, shows it as a reviewer reads it: the text cells rendered, each code cell folded to its first line (**Show code** opens it), the reference cells as a short list of their names, the calculation and result cells in full, the AI prompts hidden. **Note view** again brings the cells back.
+
+**Make a document** turns a notebook saved in the project into a written document, opened in the document editor (Manage → Documents…): its text cells become the document's headings, paragraphs and lists, its calculation cells a paragraph per line with the values put in, its result cells [result blocks](documents.md#notebook-results-in-a-document) with the line saying which cell made each one and when. From there it prints and exports to PDF, DOCX and ODT as any document. The code and the prompts stay in the notebook.
+
+Press **Make a document** again after changing the notebook and the same document is made again: what you added to it by hand (a table of contents, a paragraph, a picture) stays after the part it followed, and a part you rewrote in the document keeps your text (Lapin says which). A copy of the document (Duplicate) is yours alone and is not made again.
+
 ## AI cells
 
 An **AI prompt** cell asks a model of **Ollama** on this computer for the Python of the cell below it: write what it should do (*six columns 4 m apart along X on the ground floor*), then **Generate** (**Shift+Enter**). The code is written into the cell below as it comes; it is **never run by itself**: read it, then run it. **Stop** stops the model.
@@ -66,6 +169,10 @@ An **AI prompt** cell asks a model of **Ollama** on this computer for the Python
 - The model is given what it needs to write Lapin's calls right: the commands of your edition that fit the request (from the command catalogue), the project's storeys, types and selection, the cells above, and the names Python holds now. What it writes is checked against the catalogue, and a command or an argument that does not exist is sent back once to be corrected.
 - A Python cell that failed has **Fix with AI**: the model is given the code and the error, and writes the corrected cell.
 - The model is chosen in the notebook's header, among those Ollama has; the first time, the first coding model installed is taken. Which models count as coding models, best first, is the **Coding models** field of the assistant's settings (**View → Assistant**, the settings button); empty, it is Lapin's own list (`qwen3-coder:30b`, `qwen2.5-coder`, `deepseek-coder-v2`, `gemma4:12b`). Ollama's address is the assistant's too ([The assistant](assistant.md)).
+
+- **Everything above the prompt is its context**, in order: your notes, each earlier request together with the cells it wrote (the best examples a model can get), and the code cells. Cells below the prompt are never sent. The nearest cells go whole; when the model's budget runs short, older ones shrink to their first line and then drop, and the model is told how many. The eye button on a cell's bar is **Not in context**: the cell is left out of what the prompts below see (`# %% nocontext` in the file).
+- **A request may be answered with several cells** (a note, the code, another step). The prompt remembers the cells it wrote (`wrote="…"` on its marker), and **Generate** again replaces exactly those. Nothing is ever run by itself.
+- **Cell ids.** Each cell has a short id (`k7f2`), shown on its bar and written on its marker (`# %% id="k7f2"`), made once and kept when the cell moves or changes. Click it to give the cell a name of your own (`loads`: letters, digits, `_` and `-`, not used by another cell). A notebook without ids gets them the first time it is saved; a plain script without `# %%` lines is still saved as it was.
 
 Nothing leaves this computer: Ollama runs on it. Without Ollama the AI cells say so, and the rest of the notebook works as before.
 
@@ -106,6 +213,31 @@ A script can be kept **in the project**, so it travels with the file: open or wr
 
 A script you save in the project yourself is trusted as you save it. Your own scripts (Mine) never ask.
 
+## The short way to write
+
+The notebook knows a shorter way to write the usual things, so a cell reads almost like what you want done:
+
+```python
+wall((0, 0), (5, 0), h=3)                        # a wall, 3 m high, on the current storey
+slab([(0, 0), (5, 0), (5, 4), (0, 4)], t=20*cm)  # a 20 cm slab
+column((2, 3), h=2.8)
+beam((0, 0), (5, 0))
+w = walls()[0]                                   # the first wall
+door(w, at=1.2)                                  # a door 1.2 m along it
+window(w, at=3.5, sill=0.9, width=1.2, height=1.2)
+room([(0, 0), (4, 0), (4, 3), (0, 3)], name="Kitchen")
+
+for c in columns(storey="Ground floor"):
+    print(c.name)
+selected(walls)                                  # what is selected, only the walls
+```
+
+- **The storey** is the one you are drawing on, unless you say `storey="First floor"` (its name, or its elevation as a number). **The type** is the default one of its kind unless you say `type="Brick 250"`.
+- **Units are numbers**: `30*cm` is 0.3, `5*m` is 5, `12*kN/m` is 12000. Everything is in metres, newtons and pascals. Available: `m cm mm km m2 m3 deg rad N kN kg t Pa kPa MPa GPa`.
+- `walls() slabs() columns() beams() doors() windows() rooms()` list those elements (the whole model, or one storey with `storey=`); `elements("IfcWall", where=lambda e: e.height > 3)`, `storey("Ground floor")` and `storeys()` help to find more.
+- The AI cells write in this form too. The long calls (`lapin.architecture.add_wall(...)`) still work, and are the way for what has no short name.
+- Outside the notebook, put `from lapinbim.easy import *` at the top of the script.
+
 ## What is selected
 
 `lapin.selection()` gives what is selected in the window, as elements:
@@ -116,6 +248,30 @@ for e in lapin.selection():
 ```
 
 An element's fields read by their names and change by assignment: `wall.height = 3` changes the wall (one undo step, or part of the Run). `with lapin.step("Name"):` makes several commands one undo step while each still answers at once, so a later one can use what an earlier one made.
+
+## References picked in the model
+
+A script can name what you pick with the mouse instead of ids typed by hand. On a code cell, **Pick** (or Ctrl+Shift+R in the cell) starts picking in the plan or the 3D view; the bar over the notebook says what you pick:
+
+- **Elements**: click them (Shift adds), then **Done** or Enter;
+- **Point**: click a point, with the snaps;
+- **Part**: hover an element and its named part under the cursor lights up (a wall's axis or exterior face, a roof's ridge); click it. The dialog that follows lists the element's other parts too.
+
+Esc cancels. Lapin then proposes a name from what you picked (`walls`, `beam_1`, `roof_ridge`, `p1`), which you may change, and writes the line at the cursor:
+
+```python
+north_walls = lapin.ref.elements("2O2Fr$t4X7Zf8NOew3FLOH", "1hOSvn6df7F8_7GcBWlRGQ")
+ridge = lapin.ref.edge("3Bx…", "ridge")
+roof_top = lapin.ref.face("0Kq…", "top")
+p1 = lapin.ref.point(12.400, 3.050, 0.000, storey="Ground floor")
+```
+
+**+ Reference** under the cells, or **Pick** on it, puts the line into the notebook's **references cell** instead (`# %% [refs]`, made at the top the first time): Python like any other cell, which runs from a terminal too, shown with a chip for each reference. **Use selection** turns what is selected now into a reference.
+
+- `north_walls` is a list of the elements, as `lapin.selection()` gives them. `ridge.points`, `ridge.start`, `ridge.length` give an edge; `roof_top.outline`, `.normal`, `.plane`, `.area` a face; a point is `(x, y, z)` in metres, z over its storey.
+- A part is named by what it means: a wall's `axis`, `exterior`, `interior`, `top`, `bottom`, `start`, `end`; a floor's `top`, `bottom`, `outline`, `side[0]`…; a beam's `axis`, `top`, `left`…; a column's `axis`, `top`, `side[0]`…; a pitched roof's `ridge`, `eave`, `top`. So it is still the same part after the element is changed. Where no name fits, the pick takes a raw face (`face:3`), marked fragile: its number changes when the element is rebuilt.
+- Hover a chip and what the reference holds lights up in the views. A reference whose element was deleted shows red, with **Re-pick**; run, its cell says which name and how many are gone (`north_walls: 1 of 2 walls no longer exists`).
+- An AI prompt below the references cell sees what each name holds (class, count, the elements' main fields), so it can say *a lintel over each opening of `north_walls`*.
 
 ## A script as a tool
 

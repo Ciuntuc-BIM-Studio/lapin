@@ -556,7 +556,85 @@ public static class Openings
 
     /// <summary>What an opening takes out of a curved wall: the wall's band between its sides, cut radially, a little past both faces.</summary>
     public static Solid? ArcCutter(PathCurve c, double baseZ, double yMin, double yMax, Placed p) =>
-        Prism.ExtrudeFootprint(c.Band(_ => p.Along - p.Width / 2, _ => p.Along + p.Width / 2, yMin - 0.05, yMax + 0.05), baseZ + p.Sill, p.Height, "opening");
+        ShapedArcCutter(c, baseZ, yMin - 0.05, yMax + 0.05, p)
+        ?? Prism.ExtrudeFootprint(c.Band(_ => p.Along - p.Width / 2, _ => p.Along + p.Width / 2, yMin - 0.05, yMax + 0.05), baseZ + p.Sill, p.Height, "opening");
+
+    /// <summary>
+    /// A shaped opening's hole in a curved wall (forum topic 528): its outline (an arched or round head, a circle, its own outline)
+    /// drawn on the wall's developed face and carried across the wall on the lines across it (radial), as its band is: at each
+    /// station along the arc (the chord rule, and each corner of the outline) the outline's height there, from <paramref name="y0"/>
+    /// to <paramref name="y1"/>. Null for a rectangle, or an outline a line up the face crosses more than once (its band is cut then).
+    /// </summary>
+    static Solid? ShapedArcCutter(PathCurve c, double baseZ, double y0, double y1, Placed p)
+    {
+        var shaped = p.Spec ?? (p.Shape is { } bare ? BareSpec with { Shape = bare } : null);
+        if (shaped is not { } spec || !JoineryShapes.Shaped(spec)) return null;
+        var outline = JoineryShapes.Outline(spec with { Width = p.Width, Height = p.Height }, 0, 0);
+        if (outline.Count < 3) return null;
+        var edges = outline.Select((a, i) => (A: a, B: outline[(i + 1) % outline.Count])).Where(e => (e.B - e.A).Length > 1e-9).ToList();
+        var (xMin, xMax) = (outline.Min(q => q.X), outline.Max(q => q.X));
+        if (!(xMax - xMin > 1e-6)) return null;
+        // Where it is laid across: every corner's X and the arc's stations, so no step is longer than the chord rule allows.
+        var xs = outline.Select(q => q.X).Concat(c.Stations(p.Along + xMin, p.Along + xMax).Select(s => s - p.Along))
+            .Where(x => x >= xMin - 1e-12 && x <= xMax + 1e-12).Order().ToList();
+        var steps = new List<double> { xs[0] };
+        foreach (var x in xs.Skip(1)) if (x - steps[^1] > 1e-7) steps.Add(x);
+        if (Math.Abs(steps[^1] - xMax) > 1e-12) steps[^1] = xMax;
+        // The outline's span up the face at x: one interval, or null when a line up it crosses the outline more than once.
+        (double Lo, double Hi)? Span(double x, bool strict)
+        {
+            var zs = new List<double>();
+            foreach (var (a, b) in edges)
+            {
+                var (lo, hi) = a.X <= b.X ? (a, b) : (b, a);
+                if (x < lo.X - 1e-9 || x > hi.X + 1e-9) continue;
+                if (hi.X - lo.X < 1e-9) { zs.Add(a.Y); zs.Add(b.Y); continue; }
+                zs.Add(lo.Y + (hi.Y - lo.Y) * Math.Clamp((x - lo.X) / (hi.X - lo.X), 0, 1));
+            }
+            if (zs.Count == 0) return null;
+            if (strict)
+            {
+                // Between two corners a line up the face crosses an x-monotone outline exactly twice.
+                var crossings = edges.Count(e => (e.A.X < x) != (e.B.X < x));
+                if (crossings != 2) return null;
+            }
+            return (zs.Min(), zs.Max());
+        }
+        for (var i = 0; i + 1 < steps.Count; i++)
+            if (Span((steps[i] + steps[i + 1]) / 2, true) == null) return null;
+
+        var vertices = new List<Vec3>();
+        var index = new Dictionary<(long, long, long), int>();
+        int V(double x, double y, double z)
+        {
+            var q = c.At(p.Along + x, y).At(baseZ + p.Sill + z);
+            var key = ((long)Math.Round(q.X * 1e7), (long)Math.Round(q.Y * 1e7), (long)Math.Round(q.Z * 1e7));
+            if (index.TryGetValue(key, out var k)) return k;
+            vertices.Add(q);
+            return index[key] = vertices.Count - 1;
+        }
+        // Each station's section across the wall: inner foot, inner head, outer head, outer foot.
+        var sections = steps.Select(x => Span(x, false) is var (lo, hi) ? new[] { V(x, y0, lo), V(x, y0, hi), V(x, y1, hi), V(x, y1, lo) } : null).ToList();
+        if (sections.Any(s => s == null)) return null;
+        var tris = new List<(int A, int B, int C)>();
+        void Quad(int a, int b, int cc, int d)
+        {
+            foreach (var t in new[] { (a, b, cc), (a, cc, d) })
+                if (t.Item1 != t.Item2 && t.Item2 != t.Item3 && t.Item1 != t.Item3) tris.Add(t);
+        }
+        for (var i = 0; i + 1 < sections.Count; i++)
+        {
+            var (s, n) = (sections[i]!, sections[i + 1]!);
+            for (var k = 0; k < 4; k++) Quad(s[k], n[k], n[(k + 1) % 4], s[(k + 1) % 4]);
+        }
+        var (first, last) = (sections[0]!, sections[^1]!);
+        Quad(first[0], first[1], first[2], first[3]);
+        Quad(last[3], last[2], last[1], last[0]);
+        // Faces outwards: flipped when the mesh's volume comes out negative (the arc's sense and the side it is cut from vary).
+        var signed = tris.Sum(t => Vec3.Dot(vertices[t.A], Vec3.Cross(vertices[t.B], vertices[t.C]))) / 6;
+        if (signed < 0) tris = tris.Select(t => (t.A, t.C, t.B)).ToList();
+        return SolidFromMesh.Build(vertices, tris, "opening");
+    }
 
     /// <summary>
     /// What an opening takes out of a curved wall (forum topic 288): its band (<see cref="ArcCutter"/>) and, for a door or window, the

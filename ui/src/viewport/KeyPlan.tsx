@@ -96,7 +96,8 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
   const nodes = useSession((s) => s.nodes);
   const storey = activeStorey();
   const { polys, bounds } = useFootprint(storey?.id ?? null);
-  const cam = useCamera();
+  // The 3D camera followed only by the 3D view's map (decision 3552): a plan's or a drawing's is not drawn again on each move.
+  const cam = useCamera((st) => (mode === '3d' ? st : null)) ?? useCamera.getState();
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<'move' | 'aim' | 'height' | null>(null);
 
@@ -115,11 +116,12 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
   }, [polys, toMap]);
 
   // The storeys for the height strip, the sections for "look from".
-  const levels = storeys(useSession.getState()).map((s) => ({ id: s.id, name: s.name, z: num(s, 'elevation') }));
+  // Found again when the model changes, not on each camera move (decision 3552).
+  const levels = useMemo(() => storeys(useSession.getState()).map((s) => ({ id: s.id, name: s.name, z: num(s, 'elevation') })), [nodes]);
   const zMin = Math.min(0, ...levels.map((l) => l.z)) - 1, zMax = Math.max(6, ...levels.map((l) => l.z)) + 5;
   const zToY = (z: number) => H - ((z - zMin) / (zMax - zMin)) * H;
   const yToZ = (y: number) => zMin + ((H - y) / H) * (zMax - zMin);
-  const sections = [...nodes.values()].filter((n) => n.type === 'LapinView' && n.props.kind === 'section' && sectionPoints(n).length >= 2);
+  const sections = useMemo(() => [...nodes.values()].filter((n) => n.type === 'LapinView' && n.props.kind === 'section' && sectionPoints(n).length >= 2), [nodes]);
 
   if (!on) return null;
   const local = (e: React.PointerEvent | React.MouseEvent | React.WheelEvent) => {

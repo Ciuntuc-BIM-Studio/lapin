@@ -2,7 +2,9 @@
  * Annotate → Dimension rules… (forum #78): the user's settings for Exterior dimensions and Room dimensions: which strings
  * are made and in what order, how far from the wall and from each other (millimetres on paper), the dimension style, what
  * the corners are measured to, and the narrowest opening worth a point. Stored on the project (`drafting.setDimensionRules`,
- * one undo step) and carried in the drafting standards. Below the tabs, the project's automatic placement of dimension
+ * one undo step) and carried in the drafting standards. Forum #415: the building side's whole length, every string of a side
+ * on one line, and room strings chained across the walls, carried through the exterior walls and without duplicates. Forum #413:
+ * the generated dimensions kept up to date (`liveGenerated`). Below the tabs, the project's automatic placement of dimension
  * values that do not fit (forum #78: `standards.options` dimAutoText, dimTextLeader), saved in the same undo step.
  */
 
@@ -13,12 +15,12 @@ import { notify, useUi } from '../../app/store';
 import { query } from '../../engine/session';
 import { runSteps } from '../../viewport/grips';
 
-type ExteriorString = 'details' | 'openings' | 'axes' | 'rooms' | 'overall';
+type ExteriorString = 'details' | 'openings' | 'axes' | 'rooms' | 'overall' | 'building';
 type RoomString = 'details' | 'overall';
 type Measure = 'faces' | 'core' | 'axes';
-interface ExteriorRules { strings: { kind: ExteriorString; on: boolean }[]; offset: number; spacing: number; dimStyle: string | null; measureTo: Measure; minOpening: number }
-interface RoomRules { strings: { kind: RoomString; on: boolean }[]; offset: number; spacing: number; dimStyle: string | null; minOpening: number }
-interface Rules { exterior: ExteriorRules; rooms: RoomRules; defaults: { exterior: ExteriorRules; rooms: RoomRules } }
+interface ExteriorRules { strings: { kind: ExteriorString; on: boolean }[]; offset: number; spacing: number; dimStyle: string | null; measureTo: Measure; minOpening: number; alignSides?: boolean }
+interface RoomRules { strings: { kind: RoomString; on: boolean }[]; offset: number; spacing: number; dimStyle: string | null; minOpening: number; roomChains?: boolean; roomChainEnds?: boolean; roomDedupe?: boolean }
+interface Rules { exterior: ExteriorRules; rooms: RoomRules; liveGenerated?: boolean; defaults: { exterior: ExteriorRules; rooms: RoomRules } }
 type StyleEntry = { id: string; name: string };
 /** The project's automatic text placement (forum #78): on or off, and past how many paper mm a moved value takes a leader. */
 interface Placement { dimAutoText: boolean; dimTextLeader: number }
@@ -29,7 +31,8 @@ const EXTERIOR_LABEL: Record<ExteriorString, [string, string]> = {
   openings: ['Openings', 'From the facade\'s start to each door\'s and window\'s centre, and to its end'],
   axes: ['Axes', 'From the start to each grid axis crossing the facade, and to the end'],
   rooms: ['Rooms', 'The thicknesses of the walls meeting the facade from inside and the distances between them'],
-  overall: ['Overall', 'The whole facade'],
+  overall: ['Overall', 'The whole facade; on a stepped side, each step\'s (the steps)'],
+  building: ['Building side', 'The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string'],
 };
 const ROOM_LABEL: Record<RoomString, [string, string]> = {
   details: ['Details', 'The side with the openings\' jambs'],
@@ -66,13 +69,15 @@ export function DimensionRulesDialog() {
   const [rules, setRules] = useState<Rules | null>(null);
   const [ext, setExt] = useState<ExteriorRules | null>(null);
   const [room, setRoom] = useState<RoomRules | null>(null);
+  // Forum topic 413: the generated groups made again by the commands that change what they measure (off by default).
+  const [keepLive, setKeepLive] = useState(false);
   const [styles, setStyles] = useState<StyleEntry[]>([]);
   const [placement, setPlacement] = useState<Placement | null>(null);
   const [placementWas, setPlacementWas] = useState<Placement | null>(null);
   const close = () => useUi.setState({ dialog: null });
   useEffect(() => {
     let live = true;
-    void query<Rules>('drafting.dimensionRules').then((r) => { if (live && r) { setRules(r); setExt(r.exterior); setRoom(r.rooms); } });
+    void query<Rules>('drafting.dimensionRules').then((r) => { if (live && r) { setRules(r); setExt(r.exterior); setRoom(r.rooms); setKeepLive(!!r.liveGenerated); } });
     void query<{ dimStyles?: StyleEntry[]; dimAutoText?: boolean; dimTextLeader?: number }>('standards.get').then((b) => {
       if (!live || !b) return;
       if (b.dimStyles) setStyles(b.dimStyles);
@@ -86,12 +91,12 @@ export function DimensionRulesDialog() {
     if (!ext || !room) return;
     const changed = placement && placementWas && (placement.dimAutoText !== placementWas.dimAutoText || placement.dimTextLeader !== placementWas.dimTextLeader);
     const r = await runSteps([
-      { command: 'drafting.setDimensionRules', args: { exterior: ext, rooms: room } },
+      { command: 'drafting.setDimensionRules', args: { exterior: ext, rooms: room, liveGenerated: keepLive } },
       changed ? { command: 'standards.options', args: { ...placement } } : null,
     ]);
     if (r !== null) { notify('Dimension rules saved.'); close(); }
   };
-  const reset = () => { if (rules) { setExt(rules.defaults.exterior); setRoom(rules.defaults.rooms); setPlacement(PLACEMENT_DEFAULT); } };
+  const reset = () => { if (rules) { setExt(rules.defaults.exterior); setRoom(rules.defaults.rooms); setPlacement(PLACEMENT_DEFAULT); setKeepLive(false); } };
 
   const common = <T extends ExteriorRules | RoomRules>(v: T, set: (v: T) => void) => (<>
     <dt title="Millimetres on paper, from the wall's face to the first string">Offset (mm on paper)</dt>
@@ -134,6 +139,8 @@ export function DimensionRulesDialog() {
                   <option value="axes">Axes</option>
                 </select></dd>
                 {minOpening(ext, setExt)}
+                <dt title="Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines">Strings on one line per side</dt>
+                <dd><input type="checkbox" data-dim-align-sides checked={!!ext.alignSides} onChange={(e) => setExt({ ...ext, alignSides: e.target.checked })} /></dd>
               </dl>
             </>) : (<>
               <p className="muted small">Strings, from the side inward</p>
@@ -141,8 +148,19 @@ export function DimensionRulesDialog() {
               <dl className="fields">
                 {common(room, setRoom)}
                 {minOpening(room, setRoom)}
+                <dt title="Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments">Chain rooms in a row</dt>
+                <dd><input type="checkbox" data-dim-room-chains checked={!!room.roomChains} onChange={(e) => setRoom({ ...room, roomChains: e.target.checked })} /></dd>
+                <dt title="Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says">Wall thickness at the ends</dt>
+                <dd><input type="checkbox" data-dim-room-chain-ends checked={!!room.roomChainEnds} onChange={(e) => setRoom({ ...room, roomChainEnds: e.target.checked })} /></dd>
+                <dt title="A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points">No duplicate strings</dt>
+                <dd><input type="checkbox" data-dim-room-dedupe checked={!!room.roomDedupe} onChange={(e) => setRoom({ ...room, roomDedupe: e.target.checked })} /></dd>
               </dl>
             </>)}
+            <p className="muted small">Generated dimensions</p>
+            <dl className="fields" data-dim-generated>
+              <dt title="Exterior and room dimensions made again by every change of their walls, openings or rooms, in the same undo step: only the groups that change. What you did to them stays (a value moved, a point or a string taken out, the group moved). Off: they change only when you run them again">Keep generated dimensions up to date</dt>
+              <dd><input type="checkbox" data-dim-live checked={keepLive} onChange={(e) => setKeepLive(e.target.checked)} /></dd>
+            </dl>
             {placement && (<>
               <p className="muted small">Text placement, for every dimension whose style says as the project</p>
               <dl className="fields" data-dim-placement>

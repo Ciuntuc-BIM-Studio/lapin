@@ -8,15 +8,15 @@
 
 import { fixed3 } from '../shell/CursorCoords';
 import * as THREE from 'three';
-import { useCamera, type Vec3 } from './camera';
+import { useCameraWhile, type Vec3 } from './camera';
 import { basePoint, surveyPoint, useLocation } from '../app/location';
 import { formatLevel } from '../engine/unitsStore';
 import { t } from '../i18n';
 
 
 export function Location3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
-  useCamera();
   const loc = useLocation((s) => s.loc);
+  useCameraWhile(!!loc.show);
   if (!loc.show) return null;
   const r = canvas.current?.getBoundingClientRect();
   const c = camera.current;

@@ -104,6 +104,7 @@ export const CATEGORY_NAMES: Record<string, string> = {
   elevations: 'Elevation marks', callouts: 'Callouts', refPlanes: 'Reference planes', viewBoundaries: 'View boundaries', legends: 'Legends', symbols: 'Symbols', keys: 'North arrows and scale bars',
   longitudinal: 'Longitudinal bars', stirrups: 'Stirrups and ties', sets: 'Rebar sets',
   lighting: 'Lighting', power: 'Power', switching: 'Switching', switchLegs: 'Switch legs',
+  covering: 'Roof covering', framing: 'Roof framing',
 };
 
 /** The tab the dialog opens on next (Manage → View filters opens it on Filters). */

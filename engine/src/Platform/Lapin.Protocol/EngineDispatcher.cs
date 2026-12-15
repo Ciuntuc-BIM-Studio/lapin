@@ -1089,7 +1089,16 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             // A step held open by a script's run (docs/plan-python-scripting.md §8): its commands one undo step, the connection's own;
             // the host's alone (a guest is refused by AllowedRemote), rolled back by the host when the connection is lost.
             // A begin inside the connection's own open step joins it ({joined: true}): only the outermost commit or rollback ends it.
+            // A notebook cell's run (docs/plan-python-notebook-2.md §1.3): {label, outputs: {source, cell | cells, mode?, keep?}} also
+            // replaces what the cells' last runs made, inside the step (its diff: what was deleted and put back); doc.cell {cell}
+            // marks where the next cell of a Run all begins.
+            case "doc.begin" when p["outputs"] is JsonObject outputs:
+            {
+                var begun = session.BeginCells((string?)p["label"] ?? "Script", outputs, out var cleared);
+                return (begun, cleared);
+            }
             case "doc.begin": return (new JsonObject { ["joined"] = session.Begin((string?)p["label"] ?? "Script") }, null);
+            case "doc.cell": session.MarkCell((string?)p["cell"]); return (new JsonObject { ["cell"] = (string?)p["cell"] }, null);
             case "doc.commit": return (null, session.Commit());
             case "doc.rollback": return (null, session.Rollback());
             case "doc.undo": return (null, session.Undo(session.Author));
@@ -1842,6 +1851,12 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             // The project's history and its remote (docs/spec-lapin-remote.md, decision 793): EngineDispatcher.Remote.cs.
             // Awaited by HandleAsync before it gets here; a caller of the synchronous Handle (the desktop's tests, a script) waits for it.
             case var _ when IsRemoteCall(method): return RemoteCall(method, p).GetAwaiter().GetResult();
+            // Extensions are the desktop host's own calls (EngineHub), answered before they reach a dispatcher: one that gets here runs
+            // where there are none, the browser's engine (decision 3512: nothing installed from a file there, nor from the store).
+            case var _ when method.StartsWith("extensions.", StringComparison.Ordinal):
+                throw new CommandException(method is "extensions.installLocal" or "extensions.inspectLocal"
+                    ? "Extensions are installed from a file in the desktop app only."
+                    : "Extension modules are installed in the desktop app only.");
             default: throw new CommandException($"Unknown method „{method}”.");
         }
     }

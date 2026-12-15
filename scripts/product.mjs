@@ -118,6 +118,11 @@ export function resolveProduct(root, productId, { target = 'desktop' } = {}) {
     ...(product.disciplines ? { disciplines: product.disciplines } : {}),
     /** What came only because another module needs it. */
     required: added,
+    /**
+     * Whether the edition loads extensions installed from a file (docs/plan-extension-sideload.md §3, decision 3512): the product's
+     * `"sideload"`, true unless it says false (a company's or a classroom's build). The engine reads it from the product file it is given.
+     */
+    sideload: product.sideload !== false,
     /** For the browser: the modules of the product left out as desktop-only (or needing one). */
     ...(left.length ? { desktopOnly: left } : {}),
     engine: order.filter((id) => known[id].engine),

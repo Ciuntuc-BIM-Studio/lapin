@@ -19,7 +19,7 @@ import { select, useUi } from '../app/store';
 import { pickTarget } from '../platform/groups';
 import { hitAt, rayAt as rayAt3 } from './scene3d';
 import { activeStorey, execute, useSession } from '../engine/session';
-import { useCamera } from './camera';
+import { useCameraWhile } from './camera';
 import { useDrawing } from './drawing';
 import { useCadCanvas, snapShapes, type Aimed } from './cad/aim';
 import { CadOverlay } from './cad/canvas';
@@ -35,13 +35,14 @@ import { middleOf, useAxisDrag } from './axisDrag';
 import { boardKey, boardOf } from './sketch/board';
 
 export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null>; scene: React.RefObject<THREE.Scene | null> }) {
-  useCamera();
   const command = useCad((s) => s.command);
+  const sketch = useWorkPlane((s) => s.plane);
+  // Placed on screen from the camera only while drafting or sketching (decision 3552): else just the command line.
+  useCameraWhile(!!command || !!sketch);
   const nodes = useSession((s) => s.nodes);
   const selection = useUi((s) => s.selection);
   const planViewId = useUi((s) => s.planViewId);
   const storeyId = useUi((s) => s.storeyId) ?? activeStorey()?.id ?? null;
-  const sketch = useWorkPlane((s) => s.plane);
   const dragging = useAxisDrag((s) => !!s.spec);
   const work = useMemo(() => workPlaneView({ selection, planViewId, storeyId, sketch: sketch?.planeId }, nodes), [selection, planViewId, storeyId, sketch, nodes]);
   const frame = useMemo(() => (work ? frameOfView(work.id, nodes) : null), [work, nodes]);

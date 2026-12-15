@@ -443,6 +443,90 @@ struct SystemInfo {
     /// The switches Lapin set itself at start (nouveau, NVIDIA; `gpu_switches`), absent when none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     set_by_lapin: Vec<String>,
+    /// Linux: the display cards as the kernel lists them (`display_cards_in`). WebKitGTK hides the chip's name from WebGL
+    /// (it answers "Apple GPU" / "Apple Inc." on every computer, in-app report #325), so this is the only true name there.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    display_cards: Vec<DisplayCard>,
+}
+
+/// A display card as the kernel lists it (`/sys/class/drm/cardN/device`): its PCI ids, its kernel driver, whether the
+/// firmware started the screen on it (`boot_vga`), and its names from the system's pci.ids when there is one.
+#[derive(serde::Serialize, Debug, PartialEq, Default, Clone)]
+#[serde(rename_all = "camelCase")]
+struct DisplayCard {
+    /// The PCI vendor and device ids, four hex digits each ("1002", "7590").
+    vendor_id: String,
+    device_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    driver: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    boot_vga: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    vendor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
+}
+
+/// The vendor's and the device's names in a pci.ids text (hwdata's format: a vendor line `1002  Name`, its devices below it
+/// indented by one tab, `\t7590  Name`; subsystems by two).
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn pci_ids_names(text: &str, vendor_id: &str, device_id: &str) -> (Option<String>, Option<String>) {
+    // `id  Name` → Name, when the id is the one asked (hex, any case).
+    let named = |l: &str, id: &str| -> Option<String> {
+        let b = l.as_bytes();
+        (id.len() == 4 && b.len() > 5 && b[..4].eq_ignore_ascii_case(id.as_bytes()) && b[4] == b' ').then(|| l[4..].trim().to_string())
+    };
+    let mut vendor = None;
+    for line in text.lines() {
+        if line.starts_with('#') || line.is_empty() {
+            continue;
+        }
+        if !line.starts_with('\t') {
+            if vendor.is_some() {
+                break; // past the vendor's devices
+            }
+            vendor = named(line, vendor_id);
+        } else if vendor.is_some() && !line.starts_with("\t\t") {
+            if let Some(d) = named(&line[1..], device_id) {
+                return (vendor, Some(d));
+            }
+        }
+    }
+    (vendor, None)
+}
+
+/// The display cards under a `/sys/class/drm`-like folder (`cardN` only, not its connectors `cardN-DP-1`), by name, named
+/// from a pci.ids text when given. Cheap: a few small files.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn display_cards_in(drm: &std::path::Path, pci_ids: Option<&str>) -> Vec<DisplayCard> {
+    let Ok(dir) = std::fs::read_dir(drm) else { return Vec::new() };
+    let mut names: Vec<String> = dir
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| n.strip_prefix("card").is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit())))
+        .collect();
+    names.sort_by_key(|n| n[4..].parse::<u32>().unwrap_or(u32::MAX));
+    let id = |p: std::path::PathBuf| std::fs::read_to_string(p).ok().map(|s| s.trim().trim_start_matches("0x").to_ascii_lowercase()).filter(|s| !s.is_empty());
+    names
+        .into_iter()
+        .filter_map(|n| {
+            let device = drm.join(&n).join("device");
+            let vendor_id = id(device.join("vendor"))?;
+            let device_id = id(device.join("device")).unwrap_or_default();
+            let driver = std::fs::read_link(device.join("driver")).ok().and_then(|p| p.file_name().map(|f| f.to_string_lossy().into_owned()));
+            let boot_vga = std::fs::read_to_string(device.join("boot_vga")).ok().map(|s| s.trim() == "1");
+            let (vendor, name) = pci_ids.map_or((None, None), |t| pci_ids_names(t, &vendor_id, &device_id));
+            Some(DisplayCard { vendor_id, device_id, driver, boot_vga, vendor, name })
+        })
+        .collect()
+}
+
+/// The system's pci.ids (hwdata's, or pciutils'), read only when About or a report asks.
+#[cfg(target_os = "linux")]
+fn read_pci_ids() -> Option<String> {
+    ["/usr/share/hwdata/pci.ids", "/usr/share/misc/pci.ids", "/usr/share/pci.ids", "/usr/share/pciids/pci.ids"]
+        .iter()
+        .find_map(|p| std::fs::read_to_string(p).ok())
 }
 
 /// The WebKitGTK and NVIDIA switches the shell sets by itself on Linux before the webview starts, from the session, whether
@@ -532,13 +616,19 @@ fn system_info() -> SystemInfo {
     } else {
         None
     };
-    system_info_from(
+    #[allow(unused_mut)]
+    let mut info = system_info_from(
         std::env::consts::OS,
         std::env::consts::ARCH,
         |k| std::env::var(k).ok().filter(|v| !v.is_empty()),
         os_release.as_deref(),
         tauri::webview_version().ok(),
-    )
+    );
+    #[cfg(target_os = "linux")]
+    {
+        info.display_cards = display_cards_in(std::path::Path::new("/sys/class/drm"), read_pci_ids().as_deref());
+    }
+    info
 }
 
 /// Stop the engine for good, before an update is installed (the app restarts after it).
@@ -1266,8 +1356,43 @@ mod tests {
         gpu_switches, secret_key_allowed,
         configured_ollama_port, file_of_kind, merged_settings, ollama_port_allowed, openable, read_lines, read_settings, ready_port,
         os_release_name, safe_requested, system_info_from, write_atomic, Engine, PROJECT_FILES,
-        desktop_log_dirs, engine_env, first_writable, spawn_hint,
+        desktop_log_dirs, engine_env, first_writable, spawn_hint, display_cards_in, pci_ids_names, DisplayCard,
     };
+
+    /// In-app report #325: WebKitGTK named an AMD Radeon RX 9060 XT "Apple GPU"; the kernel's list of display cards is read
+    /// instead, named from pci.ids, the card that started the screen told apart.
+    #[cfg(unix)]
+    #[test]
+    fn lists_the_display_cards_the_kernel_knows_named_from_pci_ids() {
+        let ids = "# pci.ids\n1002  Advanced Micro Devices, Inc. [AMD/ATI]\n\t7480  Navi 33 [Radeon RX 7600]\n\t7590  Navi 44 [Radeon RX 9060 XT]\n\t\t1002 7590  Sub\n8086  Intel Corporation\n\t7590  Not this one\n\ta780  Raptor Lake-S GT1 [UHD Graphics 770]\n";
+        assert_eq!(pci_ids_names(ids, "1002", "7590"), (Some("Advanced Micro Devices, Inc. [AMD/ATI]".into()), Some("Navi 44 [Radeon RX 9060 XT]".into())));
+        assert_eq!(pci_ids_names(ids, "8086", "A780").1, Some("Raptor Lake-S GT1 [UHD Graphics 770]".into()));
+        assert_eq!(pci_ids_names(ids, "8086", "0001"), (Some("Intel Corporation".into()), None));
+        assert_eq!(pci_ids_names(ids, "10de", "2684"), (None, None));
+
+        let root = std::env::temp_dir().join(format!("lapin-drm-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let card = |n: &str, vendor: &str, device: &str, driver: &str, boot: &str| {
+            let d = root.join(n).join("device");
+            std::fs::create_dir_all(&d).unwrap();
+            std::fs::write(d.join("vendor"), format!("{vendor}\n")).unwrap();
+            std::fs::write(d.join("device"), format!("{device}\n")).unwrap();
+            std::fs::write(d.join("boot_vga"), format!("{boot}\n")).unwrap();
+            std::fs::create_dir_all(root.join("drivers").join(driver)).unwrap();
+            std::os::unix::fs::symlink(root.join("drivers").join(driver), d.join("driver")).unwrap();
+        };
+        card("card1", "0x1002", "0x7590", "amdgpu", "1");
+        card("card0", "0x8086", "0xA780", "i915", "0");
+        std::fs::create_dir_all(root.join("card1-DP-1")).unwrap(); // a connector, not a card
+        let cards = display_cards_in(&root, Some(ids));
+        let _ = std::fs::remove_dir_all(&root);
+        assert_eq!(cards, vec![
+            DisplayCard { vendor_id: "8086".into(), device_id: "a780".into(), driver: Some("i915".into()), boot_vga: Some(false), vendor: Some("Intel Corporation".into()), name: Some("Raptor Lake-S GT1 [UHD Graphics 770]".into()) },
+            DisplayCard { vendor_id: "1002".into(), device_id: "7590".into(), driver: Some("amdgpu".into()), boot_vga: Some(true), vendor: Some("Advanced Micro Devices, Inc. [AMD/ATI]".into()), name: Some("Navi 44 [Radeon RX 9060 XT]".into()) },
+        ]);
+        // No pci.ids (a minimal system): the ids alone.
+        assert!(display_cards_in(std::path::Path::new("/nonexistent-drm"), None).is_empty());
+    }
 
     #[test]
     fn sets_the_webkit_and_nvidia_switches_on_nouveau_and_nvidia_and_never_over_the_users() {

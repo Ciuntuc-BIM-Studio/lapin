@@ -25,7 +25,11 @@ from ._client import Batch, Deferred, Lapin, LapinError, LapinWarning, Step
 from ._frame import Obj
 from ._ids import global_id
 from ._model import Element, Model
+from ._out import Out
 from ._ui import UI
+from ._ref import Refs
+from ._calc import Calc, CalcError
+from ._layout import Layout, LayoutError, Layouts
 
 __all__ = [
     "__version__", "Lapin", "LapinError", "LapinWarning", "Batch", "Deferred", "Step", "Element", "Model", "Obj",
@@ -33,12 +37,28 @@ __all__ = [
     "snapshot", "state", "batch", "step", "selection", "on", "catalogue", "ns", "command", "ui", "UI",
     "create_body", "set_body", "global_id", "selected", "measure", "measure_value", "remove_measure", "watch", "unwatch",
     "bodies", "from_topologic", "to_topologic", "topologic_adjacency", "room_adjacency",
+    "out", "Out",
+    "ref", "Refs",
+    "calc", "Calc", "CalcError",
+    "layout", "Layout", "Layouts", "LayoutError",
 ]
 
 _default: Lapin | None = None
 
 #: Questions and tools (docs/python.md, stage 4): ``lapin.ui.ask(...)``, ``@lapin.ui.tool(...)``; on the module's connection.
 ui = UI(lambda: client())
+
+#: A notebook cell's result (docs/plan-python-notebook-2.md §1.4): ``lapin.out.value(...)``, ``.table``, ``.md``, ``.chart``, ``.view``, ``.to``.
+out = Out()
+
+#: References picked in the model (decision 3504): ``lapin.ref.elements(...)``, ``edge``, ``face``, ``point``; see lapinbim._ref.
+ref = Refs(lambda: client())
+
+#: Calculation cells (decision 3506): ``lapin.calc.values`` (each name with its unit), ``lapin.calc.run(...)``; see lapinbim._calc.
+calc = Calc(lambda: client())
+
+#: Space layouts (docs/plan-space-layout.md): ``lapin.layout.from_text(...)``, ``.shell``, ``.build``, the notebook's layout cells.
+layout = Layouts(lambda: client())
 
 
 def connect(port: int | None = None, **options: Any) -> Lapin:
@@ -257,4 +277,8 @@ def __getattr__(name: str) -> Any:
     # lapin.model, lapin.architecture, lapin.element…: the module's connection's.
     if name.startswith("_"):
         raise AttributeError(name)
+    if name == "easy":  # the short API (lapinbim.easy), a module and not a command namespace
+        import importlib
+
+        return importlib.import_module(".easy", __name__)
     return getattr(client(), name)

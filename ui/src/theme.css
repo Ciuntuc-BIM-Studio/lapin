@@ -39,7 +39,7 @@
 .brand-lockup.big { gap: 12px; }
 .brand-lockup.big .brand-mark { width: 46px; height: 46px; border-radius: 8px; font-size: 28px; }
 .brand-lockup.big .brand-edition { font-weight: 300; }
-:root { --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Lao", "Noto Sans Lao UI", "Lao Sangam MN", "Noto Sans Thai", "Thonburi", "Leelawadee UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+:root { --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Lao", "Noto Sans Lao UI", "Lao Sangam MN", "Noto Sans Thai", "Thonburi", "Leelawadee UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Arial Hebrew", "Noto Sans Hebrew", "Segoe UI", Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
 /*
  * Two more looks, both light: classic (a neutral grey desktop look: grey chrome, white panels and canvas, a blue accent,
  * the system's UI font a little smaller, square corners, plain labels) and contrast (high contrast: white and black, text and
@@ -50,7 +50,7 @@
   --ink: #1b1b1b; --ink-muted: #595959; --accent: #0067c0; --accent-ink: #ffffff; --accent-wash: #cce4f7;
   --hud: rgba(240, 240, 240, 0.94); --hud-glass: rgba(240, 240, 240, 0.7); --ok: #0b6a0b; --err: #c42b1c;
   --trace-snap: #0b6a0b; --trace-locked: #0067c0; --trace-tracking: var(--accent); --trace-free: #595959;
-  --font: "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Noto Sans Lao", "Noto Sans Lao UI", "Lao Sangam MN", "Noto Sans Thai", "Thonburi", "Leelawadee UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --font: "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Noto Sans Lao", "Noto Sans Lao UI", "Lao Sangam MN", "Noto Sans Thai", "Thonburi", "Leelawadee UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Arial Hebrew", "Noto Sans Hebrew", "Segoe UI", Arial, sans-serif;
   color-scheme: light;
 }
 [data-theme="contrast"] {
@@ -1411,6 +1411,9 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .remarks-scan tr.unread td { font-weight: 500; }
 .count.remarks { color: var(--remark); font-weight: 600; }
 .view-toolbar .icon.on { color: var(--remark); }
+/* The bar floats over the drawing: its controls have a solid background, so hatching and lines never show through them (forum topic 510). */
+.view-toolbar > select, .view-toolbar > .chip, .view-toolbar > input, .view-toolbar .icon { background: var(--raised); }
+.view-toolbar .icon:hover:not(:disabled) { background: var(--wash); }
 /* The bar's dropdowns (underlay, scale, partial structure) and chips: the height and padding of the buttons beside them, as wide as what they show. */
 .view-toolbar > select.chip, .view-toolbar > .chip.scale, .view-toolbar .icon { height: 28px; box-sizing: border-box; margin: 0; }
 .view-toolbar > select.chip { width: auto; field-sizing: content; padding: 0 4px 0 8px; font-size: 12px; text-transform: none; letter-spacing: 0; }
@@ -2926,6 +2929,24 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-cell-prompt { background: color-mix(in srgb, var(--accent-wash) 60%, var(--panel)); border-style: dashed; }
 .nb-cell-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--rule); background: var(--wash); font-size: 11.5px; }
 .nb-badge { font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-muted); min-width: 28px; }
+.nb-id, .nb-id-input { font: 11px var(--mono, monospace); color: var(--ink-muted); background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 0 4px; cursor: text; }
+.nb-id:hover { border-color: var(--rule); }
+/* References picked in the model (decision 3504): the reference cell, its chips, the pick bar and the name asked. */
+.nb-cell-refs { background: color-mix(in srgb, #00a0b4 6%, var(--panel)); }
+.nb-ref-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 6px; }
+.nb-ref-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border: 1px solid color-mix(in srgb, #00a0b4 55%, var(--rule)); border-radius: 10px; font-size: 11px; cursor: default; }
+.nb-ref-chip:hover { background: color-mix(in srgb, #00a0b4 14%, transparent); }
+.nb-ref-chip.missing { border-color: var(--danger, #c0392b); color: var(--danger, #c0392b); background: color-mix(in srgb, var(--danger, #c0392b) 8%, transparent); }
+.nb-ref-chip .btn { width: auto; padding: 0 5px; font-size: 10.5px; }
+.nb-ref-empty { padding: 4px 8px; margin: 0; }
+.nb-pick-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 5px 8px; border-bottom: 1px solid var(--rule); background: color-mix(in srgb, #00a0b4 10%, var(--panel)); font-size: 12px; }
+.nb-pick-modes { display: inline-flex; gap: 2px; }
+.nb-pick-bar .btn { width: auto; display: inline-flex; align-items: center; gap: 4px; }
+.nb-pick-bar .btn.on { border-color: #00a0b4; background: color-mix(in srgb, #00a0b4 18%, transparent); }
+.nb-ref-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+.nb-ref-row > span { min-width: 3.5em; }
+.nb-ref-row input, .nb-ref-row select { flex: 1; font: 12px var(--mono, monospace); }
+.nb-id-input { border-color: var(--rule); color: var(--ink); }
 .nb-kind-label { font-size: 11px; color: var(--ink-muted); }
 .nb-btn-sm { width: auto !important; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px !important; font-size: 11px !important; }
 .nb-cell-body { min-height: 36px; }
@@ -2945,6 +2966,71 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .md-code { margin: 4px 0; padding: 6px 8px; border-radius: 4px; background: var(--wash); border: 1px solid var(--rule); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto; }
 .nb-cell-outputs { border-top: 1px solid var(--rule); background: var(--wash); padding: 4px 10px 6px; max-height: 220px; overflow-y: auto; }
 .nb-cell-outputs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+/* A result cell (decision 3503): what a cell wrote with lapin.out, kept with the project. */
+.nb-cell-result { border-left: 3px solid color-mix(in srgb, var(--accent) 55%, var(--rule)); }
+.nb-cell-result.stale { border-left-color: var(--warn); }
+.nb-note { display: flex; flex-direction: column; gap: 6px; }
+.nb-note-md { cursor: default; }
+.nb-note-code { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 12px; }
+.nb-note-code code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; }
+.nb-note-pre { flex-basis: 100%; margin: 2px 0 4px; padding: 6px 8px; background: var(--wash); border: 1px solid var(--rule); border-radius: 4px; font-size: 11.5px; overflow-x: auto; }
+.nb-note-refs { padding: 2px 12px; font-size: 12px; }
+.nb-note-refs ul { margin: 2px 0 0; padding-left: 18px; }
+/* A calculation cell (decision 3506): lines with units, shown with their values put in. */
+.nb-cell-calc { border-left: 3px solid color-mix(in srgb, #7a5cc2 50%, var(--rule)); }
+.nb-calc { padding: 6px 12px 8px; font-size: 13px; line-height: 1.6; cursor: text; }
+.nb-calc-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.nb-calc-math { white-space: pre-wrap; font-family: 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif; font-size: 14px; }
+.nb-calc-math i { font-style: italic; }
+.nb-calc-math sub, .nb-calc-math sup { font-size: 0.72em; line-height: 0; }
+.nb-calc-math .nb-calc-unit { font-style: normal; }
+.nb-calc-math .nb-calc-num, .nb-calc-math .nb-calc-fn { font-style: normal; }
+.nb-calc-comment { color: var(--ink-muted); font-size: 12px; }
+.nb-calc-note { margin: 4px 0 2px; font-weight: 600; font-size: 12.5px; }
+.nb-calc-gap { height: 6px; }
+/* Not `.error`: that class is the window's floating error box (position: absolute), which took the line out of the cell. */
+.nb-calc-line.nb-calc-failed code { color: var(--err); }
+.nb-calc-error { color: var(--err); font-size: 12px; }
+.nb-calc-pending { color: var(--ink-muted); white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 0; }
+/* Space layout cells (docs/plan-space-layout.md, stage 1): the plan the engine read, its storeys, its legend. */
+.nb-layout { padding: 4px 6px; }
+.nb-layout-svg { display: block; max-width: 520px; max-height: 420px; background: var(--bg, #fff); }
+.nb-layout-svg text { font-family: inherit; fill: var(--ink, #222); }
+.nb-layout-tabs { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.nb-layout-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; color: var(--ink-muted, #666); }
+.nb-layout-key { display: inline-flex; align-items: center; gap: 4px; }
+.nb-layout-warnings p, .nb-layout-errors p { margin: 2px 0; }
+.nb-layout-proposal { margin-top: 6px; padding: 4px 6px; border-left: 3px solid #e67e22; }
+.nb-layout-proposal p { margin: 2px 0; }
+.nb-layout-report { border-collapse: collapse; margin: 4px 0; }
+.nb-layout-report th, .nb-layout-report td { padding: 1px 8px 1px 0; text-align: right; }
+.nb-layout-report th:first-child, .nb-layout-report td:first-child { text-align: left; }
+
+.nb-calc-input { width: 100%; box-sizing: border-box; resize: vertical; border: 0; outline: none; padding: 8px 10px; background: transparent; color: var(--ink); font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.nb-res-stale { display: inline-flex; align-items: center; gap: 3px; color: var(--warn); font-size: 11px; font-weight: 600; }
+.nb-res-body { padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 8px; }
+.nb-res-empty { margin: 0; }
+.nb-res-value { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; }
+.nb-res-name { color: var(--ink-muted); }
+.nb-res-symbol { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.nb-res-number { font-weight: 600; font-variant-numeric: tabular-nums; margin-left: auto; }
+.nb-res-unit { color: var(--ink-muted); min-width: 36px; }
+.nb-res-table-wrap { max-height: 320px; overflow: auto; }
+.nb-res-table { border-collapse: collapse; font-size: 12px; width: 100%; }
+.nb-res-table th, .nb-res-table td { border-bottom: 1px solid var(--rule); padding: 2px 8px; text-align: left; }
+.nb-res-table th { position: sticky; top: 0; background: var(--panel); font-weight: 600; }
+.nb-res-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.nb-res-table tfoot td { font-weight: 600; border-top: 1px solid var(--rule-strong); }
+.nb-res-md { padding: 0; cursor: default; }
+.nb-res-chart, .nb-res-view { margin: 0; }
+.nb-res-chart figcaption, .nb-res-view figcaption { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 2px; }
+.nb-res-chart svg { max-width: 520px; display: block; }
+.nb-res-axis line { stroke: var(--ink-muted); stroke-width: 1; }
+.nb-res-axis .nb-res-grid { stroke: var(--rule); }
+.nb-res-axis text { fill: var(--ink-muted); font-size: 9px; }
+.nb-res-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--ink-muted); }
+.nb-res-legend i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
+.nb-res-view img { display: block; width: 100%; max-width: 640px; height: auto; background: #fff; border: 1px solid var(--rule); }
 .nb-graph-warn { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-top: 1px solid var(--rule); background: var(--accent-wash); font-size: 11.5px; }
 .nb-graph-warn-actions { display: flex; align-items: center; gap: 6px; }
 .nb-add-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0; }

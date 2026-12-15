@@ -205,6 +205,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IStoreyLevels>(new Levels());
         r.Service<IStoreyCopy>(new StoreyCopies());
         r.Service<IElementFaces>(new ArchitectureFaces());
+        r.Service<IElementParts>(new ArchitectureParts());
         r.Service<IElementPlacement>(new Roofs.RoofPlacement());
         r.Service<IElementPlacement>(new WallPlacement());
         r.Service<IHostedPlacement>(new HostedOpenings());
@@ -903,6 +904,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         ColorSchemes.Register(r);
         // Area plans (forum topic 385, decision 1192): area schemes, areas of their own, area plans, legends and schedules.
         AreaPlans.Register(r);
+        // Space layout (docs/plan-space-layout.md, decisions 3581–3591): a house from cuts and blocks on the axes, read and built.
+        SpaceLayout.SpaceLayouts.Register(r);
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });
@@ -1836,6 +1839,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         {
             WallTop.SetTypeDefaults(ctx, a, Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.WallType));
             return null;
+        });
+
+        // Walls lying on top of each other (in-app report #314), each pair once: {} → {pairs: [{a, b, aName, bName, length, storeyId}]}.
+        r.Query("wallOverlaps", (q, _) => new JsonObject
+        {
+            ["pairs"] = new JsonArray([.. WallOverlaps.Pairs(q.Model).Select(p => (JsonNode)new JsonObject
+            {
+                ["a"] = p.A.Id, ["b"] = p.B.Id, ["aName"] = p.A.Name, ["bName"] = p.B.Name, ["length"] = Math.Round(p.Length, 4), ["storeyId"] = p.StoreyId,
+            })]),
         });
 
         // A wall's top as worked out now: {id} → {top, topOffset, height, base, level, storey (the one it goes to), problem}.

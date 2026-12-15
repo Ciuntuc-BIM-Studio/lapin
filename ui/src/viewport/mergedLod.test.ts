@@ -110,4 +110,23 @@ describe('MergedLod', () => {
     lod.update(persp(300), p, [], ON);
     expect(lod.isShown('win')).toBe(true); // unknown: drawn
   });
+
+  it('after the Fast step of a move, the still frame decides afresh: what the move left out comes back (decision 3552)', () => {
+    // A distance where the window's edges are above the Balanced limit but under its margin, and under the Fast limit.
+    const limit = EDGE_PX[window.sizeClass];
+    let z = 10;
+    while (batchPixels(persp(z), window) >= limit * 1.1) z *= 1.02;
+    const cam = persp(z), p = pose({ eye: [0, 0, z], reach: z });
+    expect(batchPixels(cam, window)).toBeGreaterThanOrEqual(limit);
+    expect(batchPixels(cam, window)).toBeLessThan(limit * HYSTERESIS);
+    const lod = new MergedLod();
+    lod.update(cam, p, [window], ON);
+    expect(lod.isShown('win')).toBe(true);
+    // Moving at the Fast step: left out.
+    lod.update(cam, p, [window], { ...ON, quality: 'fast' });
+    expect(lod.isShown('win')).toBe(false);
+    // Still again: the picture before the move, not the margin's (which would keep it out).
+    expect(lod.update(cam, p, [window], ON)).toBe(true);
+    expect(lod.isShown('win')).toBe(true);
+  });
 });

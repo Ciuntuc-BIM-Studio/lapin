@@ -833,6 +833,12 @@ const in3dModel = () => useUi.getState().view === '3d' && !useWorkPlane.getState
 /** Drafted shapes and annotations only: they lie on their view's plane. */
 const draftsOnly = (ids: readonly string[]) => { const nodes = useSession.getState().nodes; return ids.every((id) => nodes.get(id)?.type === 'IfcAnnotation'); };
 
+/** Whether every id is a linear or aligned dimension string (not an angle, a level…). */
+const onlyDimensionStrings = (ids: readonly string[]) => {
+  const nodes = useSession.getState().nodes;
+  return ids.length > 0 && ids.every((id) => { const n = nodes.get(id); return n?.type === 'IfcAnnotation' && n.props.predefinedType === 'DIMENSION' && !n.props.dimKind; });
+};
+
 /** What the banner says while MOVE or COPY waits: how to switch to the other (forum topic 435: Ctrl+D moves, Ctrl+Shift+D copies). */
 export const moveHint = (copy: boolean): string => copy
   ? 'Copy: click where each copy goes · C, Enter moves instead · Enter or Esc ends'
@@ -842,11 +848,15 @@ function moveOnPlane(copyFirst: boolean, ids: string[]): Step {
   // C switches between moving and copying at either step, as ROTATE's [Copy] does (forum topic 435, decision 2290).
   let copy = copyFirst;
   const flag = () => `[Copy] (Copy: ${copy ? 'yes' : 'no'})`;
+  // Only dimension strings selected (forum topic 415, D3): a distance typed moves their lines off what they measure, square to
+  // them, the measured points staying (a chain of a group with the chains beyond it).
+  const dims = onlyDimensionStrings(ids);
   const first = (): Step => {
     const toggle = () => { copy = !copy; return first(); };
     return {
-      prompt: `Base point ${flag()}`, want: 'point', hint: moveHint(copy),
+      prompt: dims ? `Base point, or a distance off what they measure ${flag()}` : `Base point ${flag()}`, want: 'point', hint: moveHint(copy),
       keywords: { C: toggle, COPY: toggle },
+      ...(dims && !copy ? { value: async (n: number) => { await execute('drafting.offsetDimensions', { ids, distance: n }); return null; } } : {}),
       point: (base) => {
         // What is moved, where it is now: the ghost left at the start, and what the preview carries.
         const ghost = shapesOf(ids);

@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace Lapin.Model;
 
 /// <summary>What a command may do to the model. Every change goes into one transaction: one undo step.</summary>
@@ -240,6 +242,68 @@ sealed class TransactionBuilder(ModelStore store, Func<string> newId) : IEdit
     public IReadOnlyList<Change<Relation>> RelationChanges =>
         _relationOrder.Select(id => _relations[id]).Where(c => !(c.Before == null && c.After == null)).ToList();
 
+    /// <summary>
+    /// The entities this edit created given ids <paramref name="pool"/> holds for their class, in the order they were made
+    /// (a notebook cell run again, docs/plan-python-notebook-2.md §1.3: the n-th new wall gets the n-th wall's id of the run
+    /// before), and every reference to them in what the edit wrote (attributes, relationships) rewritten with them. Only what
+    /// this edit wrote can name an entity it created, so nothing else is looked at. Null when nothing was renamed; else each
+    /// id given and the id it took.
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? Reuse(IdReuse pool)
+    {
+        Dictionary<string, string>? map = null;
+        foreach (var id in _entityOrder)
+        {
+            var c = _entities[id];
+            if (c.Before != null || c.After == null) continue;
+            if (pool.Take(c.After.Class, x => store.Get(x) == null && store.GetRelation(x) == null && (map == null || !map.ContainsValue(x))) is not { } old) continue;
+            (map ??= new(StringComparer.Ordinal))[id] = old.Id;
+        }
+        if (map == null) return null;
+        var orders = pool.Orders;
+        // Relationships first (the store indexes them by the ids they name), then the entities.
+        foreach (var id in _relationOrder)
+        {
+            var c = _relations[id];
+            if (c.After is not { } r) continue;
+            var attrs = r.Attrs is { } ra && IdRewrite.Names(ra, map) ? (JsonObject)IdRewrite.Apply(ra.DeepClone(), map)! : r.Attrs;
+            var related = r.Related.Any(map.ContainsKey) ? r.Related.Select(x => map.GetValueOrDefault(x, x)).ToList() : r.Related;
+            if (!map.ContainsKey(r.Relating) && ReferenceEquals(related, r.Related) && ReferenceEquals(attrs, r.Attrs)) continue;
+            var next = r with { Relating = map.GetValueOrDefault(r.Relating, r.Relating), Related = related, Attrs = attrs };
+            store.Put(next);
+            _relations[id] = c with { After = next };
+        }
+        var order = _entityOrder.ToList();
+        var changes = new Dictionary<string, Change<Entity>>(_entities);
+        _entityOrder.Clear();
+        _entities.Clear();
+        foreach (var id in order)
+        {
+            var c = changes[id];
+            if (c.After is { } e)
+            {
+                var to = map.GetValueOrDefault(id, id);
+                var attrs = IdRewrite.Names(e.Attrs, map) ? (JsonObject)IdRewrite.Apply(e.Attrs.DeepClone(), map)! : e.Attrs;
+                if (to != id)
+                {
+                    var renamed = new Entity(to, e.Class, e.Name, attrs, e.PredefinedType);
+                    store.Delete(id);
+                    store.Put(renamed, orders.TryGetValue(to, out var at) ? at : null);
+                    c = new Change<Entity>(to, null, renamed, store.OrderOf(to)!.Value);
+                }
+                else if (!ReferenceEquals(attrs, e.Attrs))
+                {
+                    var rewritten = new Entity(e.Id, e.Class, e.Name, attrs, e.PredefinedType);
+                    store.Put(rewritten);
+                    c = c with { After = rewritten };
+                }
+            }
+            _entities[c.Id] = c;
+            _entityOrder.Add(c.Id);
+        }
+        return map;
+    }
+
     /// <summary>Put the model back as it was (a command threw half way).</summary>
     public void Rollback() =>
         Replaying.Revert(store, _entityOrder.Select(id => _entities[id]).ToList(), _relationOrder.Select(id => _relations[id]).ToList());
@@ -338,8 +402,14 @@ public sealed class History(ModelStore store)
     public Transaction? Execute(string label, Action<IEdit> edit, string author = Me)
     {
         var b = new TransactionBuilder(store, NewId);
-        try { edit(b); }
-        catch { b.Rollback(); throw; }
+        LastRenamed = null;
+        try
+        {
+            edit(b);
+            // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): what it makes takes the ids its last run's had.
+            if (_open != null && Reuse is { } pool) LastRenamed = b.Reuse(pool);
+        }
+        catch { b.Rollback(); LastRenamed = null; throw; }
         if (b.EntityChanges.Count == 0 && b.RelationChanges.Count == 0) return null;
         if (_open != null)
         {
@@ -388,11 +458,32 @@ public sealed class History(ModelStore store)
             else { map[c.Id] = c; order.Add(c.Id); }
         }
 
+        public int EntityCount => _entityOrder.Count;
+        public IReadOnlyList<string> EntityOrder => _entityOrder;
+
         public IReadOnlyList<Change<Entity>> Entities => _entityOrder.Select(id => _entities[id]).Where(c => !(c.Before == null && c.After == null)).ToList();
         public IReadOnlyList<Change<Relation>> Relations => _relationOrder.Select(id => _relations[id]).Where(c => !(c.Before == null && c.After == null)).ToList();
     }
 
     OpenStep? _open;
+
+    /// <summary>
+    /// While a step is open, the ids the entities its edits create take, by class (<see cref="IdReuse"/>): a notebook cell
+    /// run again gives its new elements the ids of the ones its last run made. Null otherwise; dropped when the step ends.
+    /// </summary>
+    public IdReuse? Reuse { get; set; }
+
+    /// <summary>The ids the last edit's new entities were given from <see cref="Reuse"/> (each id made and the one it took); null when none.</summary>
+    public IReadOnlyDictionary<string, string>? LastRenamed { get; private set; }
+
+    /// <summary>The open step's changes of entities so far, folded (each id's state before the step and now), in the order first touched; none when no step is open.</summary>
+    public IReadOnlyList<Change<Entity>> StepEntities => _open?.Entities ?? [];
+
+    /// <summary>How many entities the open step has touched so far: a mark between two parts of it (a notebook's cells run together).</summary>
+    public int StepEntityCount => _open?.EntityCount ?? 0;
+
+    /// <summary>The ids the open step has touched, in the order first touched (<see cref="StepEntityCount"/> counts them).</summary>
+    public IReadOnlyList<string> StepEntityIds => _open?.EntityOrder ?? [];
 
     /// <summary>Whether a step is open (<see cref="Begin"/>).</summary>
     public bool StepOpen => _open != null;
@@ -415,6 +506,7 @@ public sealed class History(ModelStore store)
     {
         var o = _open ?? throw new ModelException("No step is open.");
         _open = null;
+        Reuse = null;
         var entities = o.Entities;
         var relations = o.Relations;
         if (entities.Count == 0 && relations.Count == 0) return null;
@@ -431,6 +523,7 @@ public sealed class History(ModelStore store)
     {
         var o = _open ?? throw new ModelException("No step is open.");
         _open = null;
+        Reuse = null;
         var entities = o.Entities;
         var relations = o.Relations;
         if (entities.Count == 0 && relations.Count == 0) return null;
@@ -560,6 +653,7 @@ public sealed class History(ModelStore store)
         _replayed.Clear();
         _authors.Clear();
         _open = null;
+        Reuse = null;
         _savedAt = 0;
         _seq = 0;
     }

@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { create } from 'zustand';
 import { execute, useSession } from '../engine/session';
 import { useUi } from '../app/store';
-import { useCamera, type Vec3 } from './camera';
+import { useCameraWhile, type Vec3 } from './camera';
 import { formatLength } from './liveInput';
 import { modelBounds } from './sectionBox';
 import { alongNormal, planeCentre, planeOf } from './refPlanes';
@@ -21,10 +21,10 @@ import { t } from '../i18n';
 export const useRefPlaneDrag = create<{ id: string | null; along: number }>(() => ({ id: null, along: 0 }));
 
 export function RefPlanes3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
-  useCamera();
   const shown = useUi((s) => s.refPlanes);
   const selection = useUi((s) => s.selection);
   const node = useSession((s) => (selection ? s.nodes.get(selection) : undefined));
+  useCameraWhile(!!shown && node?.type === 'LapinView' && node.props.kind === 'plane');
   const drag = useRef<{ start: number } | null>(null);
   const [along, setAlong] = useState<number | null>(null);
   if (!shown || !node || node.type !== 'LapinView' || node.props.kind !== 'plane') return null;

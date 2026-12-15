@@ -10,7 +10,7 @@
 import { create } from 'zustand';
 import { createMessageLog } from '../../platform/messages';
 import { runMessages } from './messages';
-import { engine, engineInBrowser, execute, query, useSession } from '../../engine/session';
+import { activeStorey, engine, engineInBrowser, execute, query, useSession } from '../../engine/session';
 import { usePrefs } from '../../app/prefs';
 import { focusPane, notify, useUi } from '../../app/store';
 import { foldOutput, missingText, own, remember as rememberLine, stepName, type Catalogue, type ConsoleLine, type History, type ScriptEvent } from './logic';
@@ -18,24 +18,34 @@ import { prefsStart } from '../core/firmFolders';
 import { Recording, type RecordedCall } from './recorder';
 import { asksTrust, EMPTY_TRUST, remember, sha256, type ScriptSource, type TrustState } from './trust';
 import {
-  codeContextAbove,
+  applyAnswer,
   combineCodeCells,
   createCell,
   insertCellAt,
+  isRunnable,
   moveCell,
+  ownedAnswerIds,
   parseNotebook,
   removeCell,
+  renameCellId,
+  runCode,
   serializeNotebook,
-  targetCodeCellIndex,
+  splitAnswer,
   type CellKind,
   type NotebookCell,
 } from './notebook';
 import { generateCellCode, probeOllama } from './ai';
 import type { KernelVar } from './contextPack';
+import { codeCells, defaultResultId, insertResultCells, resultsFromNodes, withResultSummaries, type ResultState } from './results';
 import { convertCellToGraphWithAi, pythonToGraph, type UnsupportedLine } from './toGraph';
 import { defaultCodeModel, saveSettings, useAssistantSettings, type OllamaStatus } from '../../assistant/ollama';
 import type { GraphJson } from '../graphs/graph';
 import { openGraph, openPanel as openGraphsPanel, projectGraphs } from '../graphs/store';
+import { openDocuments } from '../core/documents/documents';
+import { t, useLang } from '../../i18n';
+import { noteCells, remadeMessage } from './note';
+import { calcInputsAbove, calcPython, kernelNumbers, type CalcInputs, type CalcResult } from './calc';
+import { layoutPython, type LayoutAdjust, type LayoutRead } from './layout';
 
 export const VIEW_KIND = 'scripting';
 
@@ -87,14 +97,26 @@ export interface ScriptingState {
   recorded: string[];
   recordSelection: boolean;
   trust: TrustState;
-  asking: { code: string; sha: string; name: string; cellId?: string | null; echo?: boolean } | null;
+  asking: { code: string; sha: string; name: string; label?: string; cellId?: string | null; echo?: boolean; outputs?: CellOutputs } | null;
   /** Ollama status and AI prompt cell generation state. */
   ollama: OllamaStatus | null;
   aiBusyCellId: string | null;
   aiStatus: string | null;
   /** Pending partial conversion warning when a cell has lines not natively convertible to a graph. */
   graphWarning: GraphWarning | null;
+  /** A cell's run waiting for the user's answer: elements its last run made were changed by hand since (decision 3502). */
+  conflict: CellConflict | null;
+  /** The notebook's results as the engine judges them now (decision 3503): stale or not, and why, by result id. */
+  resultStates: Record<string, ResultState>;
+  /** The Note view (decision 3513): the notebook as a reviewer reads it, code folded, prompts hidden. */
+  noteView: boolean;
 }
+
+/** What a cell's run replaces in the engine (decision 3502): one cell with its mode, or a Run all's cells. */
+export interface CellOutputs { cell?: string; mode?: 'replace' | 'append'; result?: string; cells?: { id: string; code: string; mode: 'replace' | 'append'; result?: string }[] }
+/** An element a cell made that someone changed since, as the engine lists it. */
+export interface EditedOutput { id: string; class: string; name: string; cell: string }
+export interface CellConflict { items: EditedOutput[]; code: string; name: string; source?: string; cellId: string | null; echo: boolean; outputs: CellOutputs }
 
 export const NEW_SCRIPT = `# %% [markdown]
 # ## Lapin Python Notebook
@@ -145,6 +167,9 @@ export const useScripting = create<ScriptingState>(() => ({
   aiBusyCellId: null,
   aiStatus: null,
   graphWarning: null,
+  conflict: null,
+  resultStates: {},
+  noteView: false,
 }));
 
 /** The panel's messages console (decision 538): kept while the panel is closed, so a tool that failed is there when it opens. */
@@ -185,6 +210,23 @@ export function listen(): void {
         pendingCellId = null;
       }
     }
+    // A cell run again (decision 3502): values someone changed since the cell's last run were kept, not put back.
+    const kept = (e as { type?: string; kept?: unknown[] }).type === 'outputs' ? (e as { kept?: unknown[] }).kept ?? [] : [];
+    if (kept.length) say('info', 'Values the cell changed that were changed again since were kept as they are.');
+    // What the cells wrote with lapin.out (decision 3503): a result cell under each cell whose result the notebook has none for.
+    // A calculation cell run in Python (decision 3506): what its lines gave, and the values it read, shown under it.
+    if ((e as { type?: string }).type === 'calc') {
+      const c = e as unknown as { cell?: string; result?: CalcResult; inputs?: CalcInputs };
+      if (c.cell && c.result) setCalc(c.cell, c.result, c.inputs ?? {});
+      return;
+    }
+    if ((e as { type?: string }).type === 'results') {
+      const madeBy = (e as { cells?: Record<string, string> }).cells ?? {};
+      const withResults = insertResultCells(s.cells, madeBy);
+      if (withResults.length !== s.cells.length) syncCells(withResults);
+      window.setTimeout(() => void refreshResults(), 300);
+      return;
+    }
     const row = runMessages(e, typeof e.id === 'number' ? runs.get(e.id) ?? (e.type === 'done' && !e.console ? e.name ?? 'Script' : null) : null);
     if (row.length) scriptLog.add(...row);
     const cellId = typeof e.id === 'number' ? runCellMap.get(e.id) ?? s.runningCellId : s.runningCellId;
@@ -224,6 +266,8 @@ export function listen(): void {
     if (e.type === 'start') {
       patch.running = e.id ?? null;
       patch.runningName = e.name ?? null;
+      // A run means Python is started: a calculation cell's Run then goes into it (its names readable by the cells below).
+      if (s.status && !s.status.alive) patch.status = { ...s.status, alive: true };
     }
     if (e.type === 'done' && typeof e.id === 'number') {
       runs.delete(e.id);
@@ -236,6 +280,7 @@ export function listen(): void {
       if (!e.console) patch.errorLine = e.ok ? null : e.line ?? null;
     }
     if (e.type === 'exit') {
+      if (s.status?.alive) patch.status = { ...s.status, alive: false };
       patch.running = null;
       patch.runningName = null;
       patch.runningCellId = null;
@@ -328,18 +373,31 @@ export function setActiveCell(id: string | null): void {
 
 export function updateCell(id: string, source: string): void {
   const cells = get().cells.map((c) =>
-    c.id === id ? { ...c, source, stale: c.execCount != null ? true : c.stale } : c,
+    c.id === id ? { ...c, source, stale: c.execCount != null || c.calc || c.layout ? true : c.stale } : c,
   );
   syncCells(cells);
 }
 
 export function addCell(kind: CellKind, afterIndex?: number, source = ''): NotebookCell {
   const s = get();
-  const cell = createCell(kind, source);
+  const cell = createCell(kind, source, s.cells.map((c) => c.id));
   const idx = afterIndex !== undefined ? afterIndex + 1 : s.cells.length;
   const cells = insertCellAt(s.cells, idx, cell);
   syncCells(cells, cell.id);
   return cell;
+}
+
+/** Toggle "Not in context": the cell is left out of what a prompt cell below sends to the model (`# %% nocontext`). */
+export function toggleCellContext(id: string): void {
+  syncCells(get().cells.map((c) => (c.id === id ? { ...c, noContext: c.noContext ? undefined : true, marked: true } : c)));
+}
+
+/** Give a cell another id (`[A-Za-z0-9_-]+`, unique). Returns what was wrong, or null when done. */
+export function renameCell(id: string, to: string): 'invalid' | 'taken' | null {
+  const r = renameCellId(get().cells, id, to.trim());
+  if (r.error) return r.error;
+  syncCells(r.cells, get().activeCellId === id ? to.trim() : undefined);
+  return null;
 }
 
 export function deleteCell(id: string): void {
@@ -373,7 +431,7 @@ export function sourceKeyOf(source: ScriptSource): string | undefined {
 }
 
 /** Run arbitrary code (console REPL or whole script). A project's script asks trust first. */
-export async function run(code: string, console: boolean, opts?: { cellId?: string | null; echo?: boolean; label?: string }): Promise<void> {
+export async function run(code: string, console: boolean, opts?: { cellId?: string | null; echo?: boolean; label?: string; outputs?: CellOutputs }): Promise<void> {
   if (engineInBrowser || get().running != null || !code.trim()) return;
   const s = get();
   const name = opts?.label ?? stepName(s.projectId ? projectScript(s.projectId)?.name ?? null : s.file, console);
@@ -384,12 +442,12 @@ export async function run(code: string, console: boolean, opts?: { cellId?: stri
       const sha = await sha256(s.code);
       if (asksTrust(source, sha, s.trust)) {
         const known = await engine.call<{ trusted: boolean }>('script.trusted', { sha256: sha }).then((r) => r.trusted, () => false);
-        if (!known) { set({ asking: { code, sha, name: source.name, cellId: opts?.cellId ?? null, echo: opts?.echo } }); return; }
+        if (!known) { set({ asking: { code, sha, name: source.name, label: name, cellId: opts?.cellId ?? null, echo: opts?.echo, outputs: opts?.outputs } }); return; }
         set({ trust: remember(get().trust, sha, 'trust') });
       }
     }
   }
-  await start(code, name, console, console ? undefined : sourceKeyOf(sourceOf(s)), opts?.cellId ?? null, opts?.echo ?? false);
+  await start(code, name, console, console ? undefined : sourceKeyOf(sourceOf(s)), opts?.cellId ?? null, opts?.echo ?? false, console ? undefined : opts?.outputs);
 }
 
 /** Run a single notebook code cell (with `echo: true` and its own execution count). */
@@ -398,30 +456,154 @@ export async function runCell(cellId: string): Promise<void> {
   if (engineInBrowser || s.running != null) return;
   const idx = s.cells.findIndex((c) => c.id === cellId);
   const cell = s.cells[idx];
-  if (!cell || cell.kind !== 'code' || !cell.source.trim()) return;
+  if (!cell || !isRunnable(cell) || !cell.source.trim()) return;
 
   const nextSeq = s.execSeq + 1;
   const cells = s.cells.map((c) => (c.id === cellId ? { ...c, execCount: nextSeq, stale: false, outputs: [], errorLine: null, lastError: null } : c));
   set({ cells, execSeq: nextSeq, activeCellId: cellId, graphWarning: null });
 
   const base = stepName(s.projectId ? projectScript(s.projectId)?.name ?? null : s.file, false);
-  await run(cell.source, false, { cellId, echo: true, label: `${base} [#${idx + 1}]` });
+  // Run again, it replaces what its last run made (or adds to it: # %% append), one undo step (decision 3502).
+  await run(cell.source, false, { cellId, echo: true, label: `${base} [#${idx + 1}]`, outputs: { cell: cell.id, mode: cell.runMode ?? 'replace', result: defaultResultId(s.cells, idx) } });
 }
 
-/** Run all code cells in the notebook as a single atomic undo step. */
+/** Run all code cells in the notebook as a single atomic undo step (calc cells in their place, in the kernel: decision 3506). */
 export async function runAllCells(): Promise<void> {
   const s = get();
-  if (engineInBrowser || s.running != null) return;
+  if (s.running != null) return;
+  // Without Python the calc cells are still computed, one after the other, by the engine.
+  if (engineInBrowser || s.status?.ok === false) {
+    await evaluateAllCalc();
+    await readAllLayouts();
+    if (engineInBrowser || !s.cells.some((c) => isRunnable(c) && c.source.trim())) return;
+  }
   const combined = combineCodeCells(s.cells);
   if (!combined.trim()) return;
   let seq = s.execSeq;
   const cells = s.cells.map((c) =>
-    c.kind === 'code' && c.source.trim()
+    isRunnable(c) && c.source.trim()
       ? { ...c, execCount: ++seq, stale: false, outputs: [], errorLine: null, lastError: null }
-      : c,
+      : c.kind === 'calc' ? { ...c, outputs: [], errorLine: null, lastError: null } : c,
   );
   set({ cells, execSeq: seq, graphWarning: null });
-  await run(combined, false, { echo: true });
+  // Each cell run in turn in the one step, so the engine knows what each made and replaces it (decision 3502).
+  const parts = s.cells.flatMap((c, i) => {
+    const code = runCode(c);
+    return code != null ? [{ id: c.id, code, mode: c.runMode ?? 'replace' as const, result: defaultResultId(s.cells, i) }] : [];
+  });
+  await run(combined, false, { echo: true, outputs: { cells: parts } });
+  await readAllLayouts();
+}
+
+// ------------------------------------------------------------ calc cells (decision 3506)
+
+/** What a calc cell's lines gave, and the values from Python it read: kept on the cell (never in the file). */
+function setCalc(cellId: string, result: CalcResult, inputs: CalcInputs): void {
+  set({ cells: get().cells.map((c) => (c.id === cellId ? { ...c, calc: result, calcInputs: inputs, stale: false } : c)) });
+}
+
+/**
+ * Run a calc cell. With Python started and idle, in the kernel (`lapin.calc.run`): it reads the namespace's numbers and its
+ * names go into it as floats in SI. Otherwise the engine alone computes it (`calc.evaluate`), reading the calc cells above.
+ */
+export async function runCalcCell(cellId: string): Promise<void> {
+  const s = get();
+  const idx = s.cells.findIndex((c) => c.id === cellId);
+  const cell = s.cells[idx];
+  if (!cell || cell.kind !== 'calc' || !cell.source.trim()) return;
+  set({ activeCellId: cellId });
+  if (!engineInBrowser && s.status?.alive && s.running == null) {
+    set({ cells: s.cells.map((c) => (c.id === cellId ? { ...c, outputs: [], errorLine: null, lastError: null } : c)) });
+    const base = stepName(s.projectId ? projectScript(s.projectId)?.name ?? null : s.file, false);
+    await run(calcPython(cell), false, { cellId, label: `${base} [#${idx + 1}]` });
+    return;
+  }
+  await evaluateCalc(cellId);
+}
+
+/** A calc cell computed by the engine alone: the values of the calc cells above it (and Python's numbers, when it is idle) as its inputs. */
+export async function evaluateCalc(cellId: string): Promise<CalcResult | null> {
+  const cells = get().cells;
+  const idx = cells.findIndex((c) => c.id === cellId);
+  const cell = cells[idx];
+  if (!cell || cell.kind !== 'calc') return null;
+  const python = kernelNumbers(await inspectKernel());
+  const inputs: CalcInputs = { ...python, ...calcInputsAbove(cells, idx) };
+  try {
+    const r = await query<CalcResult>('calc.evaluate', { source: cell.source, inputs });
+    if (r) setCalc(cellId, r, python);
+    return r ?? null;
+  } catch (e) { say('err', message(e)); return null; }
+}
+
+/** Every calc cell computed by the engine, top to bottom (each reading those above). */
+export async function evaluateAllCalc(): Promise<void> {
+  for (const c of get().cells) if (c.kind === 'calc' && c.source.trim()) await evaluateCalc(c.id);
+}
+
+// ------------------------------------------------------------ layout cells (docs/plan-space-layout.md, stage 1)
+
+/**
+ * A layout cell read by the engine (`architecture.readLayout`) and drawn: the values of the calc cells above (and Python's
+ * numbers, when it is idle) are the names its positions may use. Kept on the cell, never in the file.
+ */
+export async function readLayout(cellId: string): Promise<LayoutRead | null> {
+  const cells = get().cells;
+  const idx = cells.findIndex((c) => c.id === cellId);
+  const cell = cells[idx];
+  if (!cell || cell.kind !== 'layout') return null;
+  const python = kernelNumbers(await inspectKernel());
+  const inputs: CalcInputs = { ...python, ...calcInputsAbove(cells, idx) };
+  try {
+    const r = await query<LayoutRead>('architecture.readLayout', { text: cell.source, inputs });
+    if (r) set({ cells: get().cells.map((c) => (c.id === cellId ? { ...c, layout: r, stale: false } : c)) });
+    return r ?? null;
+  } catch (e) { say('err', message(e)); return null; }
+}
+
+/** Run a layout cell: read and drawn; with Python started and idle, also run in the kernel, its layout bound to the cell's id. */
+export async function runLayoutCell(cellId: string): Promise<void> {
+  const s = get();
+  const idx = s.cells.findIndex((c) => c.id === cellId);
+  const cell = s.cells[idx];
+  if (!cell || cell.kind !== 'layout' || !cell.source.trim()) return;
+  set({ activeCellId: cellId });
+  if (!engineInBrowser && s.status?.alive && s.running == null) {
+    set({ cells: s.cells.map((c) => (c.id === cellId ? { ...c, outputs: [], errorLine: null, lastError: null } : c)) });
+    const base = stepName(s.projectId ? projectScript(s.projectId)?.name ?? null : s.file, false);
+    await run(layoutPython(cell), false, { cellId, label: `${base} [#${idx + 1}]` });
+  }
+  await readLayout(cellId);
+}
+
+/**
+ * Adjust a layout cell (stage 3, decision 3588): the engine's proposal (`architecture.adjustLayout`, the cell's text and the
+ * values it names), read too so the cell can draw it over the drawing; nothing is written until it is accepted.
+ */
+export async function adjustLayout(cellId: string): Promise<{ adjust: LayoutAdjust; read: LayoutRead } | null> {
+  const cells = get().cells;
+  const idx = cells.findIndex((c) => c.id === cellId);
+  const cell = cells[idx];
+  if (!cell || cell.kind !== 'layout' || !cell.source.trim()) return null;
+  const python = kernelNumbers(await inspectKernel());
+  const inputs: CalcInputs = { ...python, ...calcInputsAbove(cells, idx) };
+  try {
+    const adjust = await query<LayoutAdjust>('architecture.adjustLayout', { text: cell.source, inputs });
+    if (!adjust?.ok || adjust.text == null) { if (adjust?.errors?.length) say('err', adjust.errors[0].message); return null; }
+    const read = await query<LayoutRead>('architecture.readLayout', { text: adjust.text, inputs });
+    return read?.ok ? { adjust, read } : null;
+  } catch (e) { say('err', message(e)); return null; }
+}
+
+/** Adjust's proposal taken: its text written into the cell (one edit of the notebook), then the cell run again. */
+export async function acceptLayoutProposal(cellId: string, text: string): Promise<void> {
+  updateCell(cellId, text);
+  await runLayoutCell(cellId);
+}
+
+/** Every layout cell read again (after a Run all: the calc values it names may have changed). */
+export async function readAllLayouts(): Promise<void> {
+  for (const c of get().cells) if (c.kind === 'layout' && c.source.trim()) await readLayout(c.id);
 }
 
 export async function restartAndRunAll(): Promise<void> {
@@ -429,20 +611,27 @@ export async function restartAndRunAll(): Promise<void> {
   await runAllCells();
 }
 
-async function start(code: string, name: string, console: boolean, source?: string, cellId: string | null = null, echo = false): Promise<void> {
+async function start(code: string, name: string, console: boolean, source?: string, cellId: string | null = null, echo = false, outputs?: CellOutputs, confirm?: 'replace' | 'keep'): Promise<void> {
   const s = get();
   pendingCellId = cellId;
   if (console) set({ lines: [...s.lines, { kind: 'in', text: code }], history: rememberLine(s.history, code) });
   else set({ errorLine: null, runningCellId: cellId, lines: [...s.lines, { kind: 'info', text: `▶ ${name}` }] });
   try {
-    await engine.call<{ run: number }>('script.run', {
+    const r = await engine.call<{ run: number | null; conflicts?: EditedOutput[] }>('script.run', {
       code,
       name,
       console,
       echo,
       python: usePrefs.getState().pythonPath,
       ...(source && !console ? { source } : {}),
+      ...(outputs && !console ? outputs : {}),
+      ...(confirm ? { confirm } : {}),
     });
+    // Elements the cell made were changed by hand since: asked once (Replace / Keep mine / Stop), nothing run meanwhile.
+    if (r && r.run == null && r.conflicts?.length && outputs) {
+      pendingCellId = null;
+      set({ runningCellId: null, conflict: { items: r.conflicts, code, name, source, cellId, echo, outputs } });
+    }
   } catch (e) {
     pendingCellId = null;
     set({ runningCellId: null });
@@ -460,7 +649,49 @@ export async function answerTrust(answer: 'trust' | 'once' | 'cancel'): Promise<
     try { await engine.call('script.trust', { sha256: a.sha }); } catch (e) { say('err', message(e)); return; }
     set({ trust: remember(get().trust, a.sha, 'trust') });
   }
-  await start(a.code, stepName(a.name, false), false, source, a.cellId ?? null, a.echo ?? false);
+  await start(a.code, a.label ?? stepName(a.name, false), false, source, a.cellId ?? null, a.echo ?? false, a.outputs);
+}
+
+/** The answer to a cell's run that would replace elements changed by hand (decision 3502): replace them, keep the user's, or stop. */
+export async function answerConflict(answer: 'replace' | 'keep' | 'stop'): Promise<void> {
+  const c = get().conflict;
+  set({ conflict: null });
+  if (!c || answer === 'stop') return;
+  await start(c.code, c.name, false, c.source, c.cellId, c.echo, c.outputs, answer);
+}
+
+/** The notebook's key for what its cells made (the engine's `new:` for one saved nowhere). */
+export const outputsSource = () => sourceKeyOf(sourceOf()) ?? 'new:';
+
+/** Select what this cell made: its last run's elements still in the model. */
+export async function selectCellOutputs(cellId: string): Promise<void> {
+  const r = await query<{ ids?: string[] }>('scripting.cellOutputs', { source: outputsSource(), cell: cellId }).catch((e) => { say('err', message(e)); return null; });
+  const ids = r?.ids ?? [];
+  if (!ids.length) { notify('This cell has made nothing that is still in the model.'); return; }
+  useUi.setState({ selected: ids, selection: ids[ids.length - 1] ?? null });
+}
+
+/** Delete what this cell made: one undo step (Undo brings it back). */
+export async function deleteCellOutputs(cellId: string): Promise<void> {
+  try { await execute('scripting.deleteCellOutputs', { source: outputsSource(), cell: cellId }); }
+  catch (e) { say('err', message(e)); }
+}
+
+/** Ask the engine which of the notebook's results are stale now (their cell's code, or the model, changed since; decision 3503). */
+export async function refreshResults(): Promise<void> {
+  const s = get();
+  const source = outputsSource();
+  const r = await query<{ id: string; stale: boolean; why: ResultState['why'] }[]>('scripting.results', { source, codes: codeCells(s.cells) }).catch(() => null);
+  if (!r || outputsSource() !== source) return;
+  const resultStates: Record<string, ResultState> = {};
+  for (const x of r) resultStates[x.id] = { stale: x.stale, why: x.why ?? [] };
+  set({ resultStates });
+}
+
+/** Clear a result: its content goes from the project (one undo step); its cell stays in the notebook, empty. */
+export async function clearResult(id: string): Promise<void> {
+  try { await execute('scripting.deleteResult', { source: outputsSource(), id }); }
+  catch (e) { say('err', message(e)); }
 }
 
 export async function stop(): Promise<void> {
@@ -530,19 +761,19 @@ export async function runPromptCell(promptCellId: string): Promise<void> {
   const promptCell = s.cells[pIdx];
   if (!promptCell || promptCell.kind !== 'prompt' || !promptCell.source.trim()) return;
 
-  // Ensure a code cell exists immediately below the prompt cell.
-  const targetIdx = targetCodeCellIndex(s.cells, pIdx);
-  let targetId: string;
-  if (targetIdx === null) {
-    const created = addCell('code', pIdx, '');
-    targetId = created.id;
-  } else {
-    targetId = s.cells[targetIdx].id;
-  }
+  // The cells this prompt wrote last time (or the code cell right below) are replaced by the new answer.
+  let owned = ownedAnswerIds(s.cells, pIdx);
+  let targetId = owned[0] ?? '';
+  const writeAnswer = (code: string) => {
+    const r = applyAnswer(get().cells, promptCellId, owned, splitAnswer(code));
+    owned = r.ids;
+    if (!targetId || !owned.includes(targetId)) targetId = owned[0];
+    syncCells(r.cells);
+  };
+  if (!owned.length) writeAnswer('');
 
   const [catalogue, kernelVars] = await Promise.all([readCatalogue(), inspectKernel()]);
   const currentTarget = get().cells.find((c) => c.id === targetId);
-  const contextAbove = codeContextAbove(get().cells, promptCellId);
 
   aiAbort = new AbortController();
   set({ aiBusyCellId: promptCellId, aiStatus: 'Asking Ollama…', activeCellId: targetId });
@@ -550,15 +781,16 @@ export async function runPromptCell(promptCellId: string): Promise<void> {
     const res = await generateCellCode({
       prompt: promptCell.source,
       catalogue,
-      contextAbove,
+      contextCells: withResultSummaries(get().cells, resultsFromNodes(useSession.getState().nodes, outputsSource())),
+      contextCellId: promptCellId,
       kernelVars,
       supportsTools: get().ollama?.tools,
       currentCode: currentTarget?.source ?? '',
       signal: aiAbort.signal,
-      onCode: (code) => updateCell(targetId, code),
+      onCode: writeAnswer,
       onStatus: (aiStatus) => set({ aiStatus }),
     });
-    if (res.code) updateCell(targetId, res.code);
+    if (res.code) writeAnswer(res.code);
     // Lapin's own lines, each one phrase the interface translates (its patterns): the model and the numbers in them.
     const stats = res.tokens && res.seconds ? ` in ${res.seconds.toFixed(1)} s (${res.tokens} tokens)` : '';
     say('info', `Cell written by ${res.model}${stats}: review it, then Shift+Enter runs it.`);
@@ -579,14 +811,14 @@ export async function fixCellWithAi(codeCellId: string): Promise<void> {
   if (!cell || cell.kind !== 'code' || !cell.lastError) return;
 
   const [catalogue, kernelVars] = await Promise.all([readCatalogue(), inspectKernel()]);
-  const contextAbove = codeContextAbove(s.cells, codeCellId);
   aiAbort = new AbortController();
   set({ aiBusyCellId: codeCellId, aiStatus: 'Asking Ollama for a fix…', activeCellId: codeCellId });
   try {
     const res = await generateCellCode({
       prompt: '',
       catalogue,
-      contextAbove,
+      contextCells: s.cells,
+      contextCellId: codeCellId,
       kernelVars,
       supportsTools: get().ollama?.tools,
       currentCode: cell.source,
@@ -688,7 +920,10 @@ function loadDocument(patch: Partial<ScriptingState> & { code: string }): void {
     activeCellId: cells[0]?.id ?? null,
     errorLine: null,
     graphWarning: null,
+    resultStates: {},
   });
+  // Its results, kept by the engine, are judged when it opens (decision 3503).
+  if (!engineInBrowser) void refreshResults();
 }
 
 export function newScript(code = NEW_SCRIPT): void {
@@ -763,6 +998,49 @@ export function openProjectScript(id: string): void {
   const p = projectScript(id);
   if (!p) return;
   loadDocument({ file: null, projectId: p.id, code: p.code, saved: p.code, modified: null });
+}
+
+/**
+ * A document's Update on a result block (decision 3505): the notebook opened on the project's script that wrote it and the
+ * cell run there, with the trust prompt as for any project script; another notebook with unsaved edits is never replaced.
+ */
+export async function openAndRunCell(ref: { source: string; cell: string }): Promise<void> {
+  if (engineInBrowser) { notify('Python runs in the desktop app: a result is made again there.'); return; }
+  const name = ref.source.startsWith('project:') ? ref.source.slice('project:'.length) : null;
+  const script = name != null ? projectScripts().find((p) => p.name === name) : null;
+  if (!script) { notify('The project has no such script any more: its result cannot be made again.'); return; }
+  const s = get();
+  if (s.projectId !== script.id) {
+    const open = s.projectId ? projectScript(s.projectId) : null;
+    if (open ? open.code !== s.code : dirty(s) && s.code !== NEW_SCRIPT) {
+      notify('The notebook has unsaved changes: save it first, then Update again.');
+      await openPanel();
+      return;
+    }
+    openProjectScript(script.id);
+  }
+  await openPanel();
+  if (!get().cells.some((c) => c.id === ref.cell)) { notify('The cell that wrote this result is no longer in the notebook.'); return; }
+  await runCell(ref.cell);
+}
+
+/**
+ * Make a document (decision 3513): the notebook as a calculation note, a `LapinDocument` the engine makes of its Markdown and
+ * result cells (`document.fromNotebook`), opened in the document editor so it prints and exports through the documents' one
+ * path. Made again, the same document is updated: its id, the blocks added by hand and the cells edited by hand are kept.
+ * Only a notebook saved in the project: a loose one keeps its results for the session only.
+ */
+export async function makeDocument(): Promise<void> {
+  const s = get();
+  if (!s.projectId) { notify('Save the notebook in the project first: a document shows the results the project keeps.'); return; }
+  const lang = useLang.getState().lang === 'ro' ? 'ro' : 'en';
+  try {
+    const r = await execute('document.fromNotebook', { source: outputsSource(), cells: noteCells(s.cells), lang }) as { id?: string; created: boolean; added: number; kept: string[] } | null;
+    if (!r?.id) return;
+    openDocuments(r.id, { edit: true });
+    const said = remadeMessage(r, t);
+    if (said) notify(said);
+  } catch (e) { notify(message(e)); }
 }
 
 async function command<T>(name: string, args: Record<string, unknown>): Promise<T | null> {
@@ -868,10 +1146,12 @@ export function tellSelection(): void {
   if (engineInBrowser) return;
   const ui = useUi.getState();
   const ids = ui.selected.length ? ui.selected : ui.selection ? [ui.selection] : [];
-  const text = ids.join('\n');
+  const storey = activeStorey()?.id ?? '';
+  const text = ids.join('\n') + '\u0001' + storey;
   if (text === lastSent) return;
   lastSent = text;
-  engine.notify('script.selected', { ids: ids.slice(0, 100_000) });
+  // The storey new elements go on goes with it: lapinbim.easy builds there by default.
+  engine.notify('script.selected', { ids: ids.slice(0, 100_000), storey });
 }
 
 export const forgetSentSelection = () => { lastSent = '\u0000'; };

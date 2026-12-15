@@ -179,7 +179,7 @@ public class ExteriorDimensionTests
         string[] walls = [f.Wall(0, 0, 5, 0, type), f.Wall(5, 0, 5, 4, type), f.Wall(5, 4, 0, 4, type), f.Wall(0, 4, 0, 0, type)];
         f.Run("architecture.addDoor", new JsonObject { ["wallId"] = walls[0], ["along"] = 2 });
         f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 2.5, ["y"] = 2 });
-        f.Run("drafting.setDimensionRules", new JsonObject { ["rooms"] = new JsonObject { ["strings"] = new JsonArray(new JsonObject { ["kind"] = "details", ["on"] = true }, new JsonObject { ["kind"] = "overall", ["on"] = true }) } });
+        f.Run("drafting.setDimensionRules", new JsonObject { ["rooms"] = new JsonObject { ["strings"] = new JsonArray(new JsonObject { ["kind"] = "details", ["on"] = true }, new JsonObject { ["kind"] = "overall", ["on"] = true }), ["roomDedupe"] = false } });
         var r = f.Run("drafting.dimensionRooms", new JsonObject { ["viewId"] = Plan(f) })!;
         // Four sides' details and the south side's whole length (the others say it once).
         Assert.Equal(5, (int)r["strings"]!);

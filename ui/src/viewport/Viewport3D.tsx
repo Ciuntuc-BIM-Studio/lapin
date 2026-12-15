@@ -106,7 +106,8 @@ import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep
 import { TICK, Walker, worldOf } from './walkPhysics';
 import { MergedLayer, mergeWanted } from './merged3d';
 import { holdMatrices } from './heldMatrices';
-import { DynamicResolution, dynResWanted, EFFECTS_TUNING, MOVING_EFFECTS, movingFxWanted, SCALES, useDynRes, useMovingFx } from './dynamicResolution';
+import { DynamicResolution, dynResWanted, EFFECTS_TUNING, effectsIndex, MOVING_EFFECTS, MOVING_STEPS, movingFxWanted, SCALES, useDynRes, useMovingFx } from './dynamicResolution';
+import { perFrame, StillWork } from './orbitFrame';
 import { lodWanted, type CameraPose as LodPose } from './mergedLod';
 import { InstanceLayer } from './instancing';
 import { shownSelection, useExpansion } from '../platform/groups';
@@ -916,6 +917,23 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       probeTimer = window.setTimeout(() => { placeProbesNow(); invalidate.current(); }, 250);
     };
     probesDirty.current = () => { probes.patchAll(s); placeProbesSoon(); };
+    /**
+     * What the captures go through, found once for a run of bakes (decision 3552): the scene walked once (95,000 objects on the
+     * stress tower took 35 ms a bake), then kept until anything but the camera changes (invalidate) or a bake starts again after
+     * frames without one. Lines, points and sprites (hidden by a capture), the meshes (put out by the bounce's), the grids.
+     */
+    let captureList: { lines: THREE.Object3D[]; meshes: THREE.Object3D[]; aids: THREE.Object3D[] } | null = null;
+    const captureObjects = () => {
+      if (captureList) return captureList;
+      const list: { lines: THREE.Object3D[]; meshes: THREE.Object3D[]; aids: THREE.Object3D[] } = { lines: [], meshes: [], aids: [] };
+      s.traverse((o) => {
+        const x = o as THREE.Object3D & { isLine?: boolean; isPoints?: boolean; isSprite?: boolean; isLineSegments2?: boolean; material?: { isLineMaterial?: boolean } };
+        if (o.name === 'ref-planes' || o.name === 'ground-grid') list.aids.push(o);
+        if (x.isLine || x.isPoints || x.isSprite || x.isLineSegments2 || x.material?.isLineMaterial) list.lines.push(o);
+        else if (x.material) list.meshes.push(o);
+      });
+      return (captureList = list);
+    };
     /** What a probe's capture leaves out (lines, room volumes, the grids) and the realistic sky round the probe: the restore. */
     const prepareCapture = (at: ProbeVec3) => {
       // The merged drawing (decision 1209) leaves out its line batches and the skipped elements' batches the same way.
@@ -923,12 +941,11 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       const hidden: THREE.Object3D[] = [];
       const hide = (o: THREE.Object3D | undefined) => { if (o?.visible) { o.visible = false; hidden.push(o); } };
       for (const { item, object } of items.current.values()) if (PROBE_SKIP.has(item.type)) hide(object);
-      hide(s.getObjectByName('ref-planes'));
-      hide(s.getObjectByName('ground-grid'));
-      s.traverseVisible((o) => {
-        const x = o as THREE.Object3D & { isLine?: boolean; isPoints?: boolean; isSprite?: boolean; isLineSegments2?: boolean; material?: { isLineMaterial?: boolean } };
-        if (x.isLine || x.isPoints || x.isSprite || x.isLineSegments2 || x.material?.isLineMaterial) hide(o);
-      });
+      // Hidden whatever their parents' visibility (what a hidden parent holds is not drawn either way): the same capture as a
+      // walk over what is visible.
+      const list = captureObjects();
+      for (const o of list.aids) hide(o);
+      for (const o of list.lines) hide(o);
       const sky = realism.sky, shown = sky.visible, where = sky.position.clone();
       sky.visible = realism.spec.sky;
       sky.position.set(at[0], at[1], at[2]);
@@ -954,7 +971,8 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined;
         for (const x of Array.isArray(m) ? m : m ? [m] : []) if (x.emissiveIntensity > 0 && x.emissive && (x.emissive.r || x.emissive.g || x.emissive.b)) { glowing.push([x, x.emissiveIntensity]); x.emissiveIntensity = 0; }
       };
-      s.traverseVisible(dim);
+      // Every mesh of the capture's list (a hidden one's material put out too changes nothing drawn; restored after).
+      for (const o of captureObjects().meshes) dim(o);
       // The merged batches (decision 1209) are shown only while the scene is drawn: their copies put out as well.
       for (const o of merged.current?.objects() ?? []) dim(o);
       if (mode === 'lamps') { s.background = BLACK; sun.intensity = 0; hemi.intensity = 0; s.environmentIntensity = 0; }
@@ -1026,10 +1044,14 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       if (cam === orthoCam) orthoFrustum(p.distance);
       controls.update();
     };
-    const publish = () => {
+    const publishPose = () => {
       const p = pose();
       useCamera.setState({ ...p, position: { x: cam.position.x, y: cam.position.y, z: cam.position.z }, fov: (persp.fov * Math.PI) / 180, ortho: cam === orthoCam, zoom: cam === orthoCam ? orthoCam.zoom : 1, aspect: persp.aspect, twoPoint });
     };
+    // The camera's pose reaches the interface once a frame (decision 3552): the orbit's moves ask, the frame drawn publishes
+    // (draw); a fly-to's steps and the api's jumps publish at once.
+    const cameraNews = perFrame(publishPose);
+    const publish = () => cameraNews.now();
     let flight = 0;
     const flyTo = (goal: CameraPose, animate = true) => {
       cancelAnimationFrame(flight);
@@ -1865,9 +1887,14 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     // The render guard forces a step to check the still frame after a move (scripts/render-guard.mjs).
     s.userData.dynRes = dyn;
     // The effects while moving (decision 2347): stepped by the main thread's time a moving frame takes, not by the pixels.
-    const fx = new DynamicResolution(EFFECTS_TUNING, MOVING_EFFECTS.length);
+    const fx = new DynamicResolution(EFFECTS_TUNING, MOVING_STEPS);
     s.userData.movingFx = fx;
     let appliedFx = 0;
+    // What a moving frame left for the still one (orbitFrame.ts, decision 3552): the probes' and the bounce's bakes held, an
+    // effect left out, the glass's order kept. The still frame is drawn once the camera stops, as for the resolution.
+    const bakes = new StillWork();
+    let stillOwed = false;
+    let bakedLast = false;
     let appliedScale = 1;
     const applyScale = (scale: number) => {
       if (scale === appliedScale) return;
@@ -1881,19 +1908,21 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     // Drawn again at the full resolution once still: the timer pushed back by every move and every moving frame drawn.
     const armRestore = () => {
       window.clearTimeout(restoreTimer);
-      restoreTimer = window.setTimeout(() => { restoreTimer = 0; if (appliedScale < 1 || appliedFx > 0) schedule(); }, Math.max(dyn.idleMs(), fx.idleMs()) + 20);
+      restoreTimer = window.setTimeout(() => { restoreTimer = 0; if (appliedScale < 1 || stillOwed) schedule(); }, Math.max(dyn.idleMs(), fx.idleMs()) + 20);
     };
     const onCameraMoved = () => {
       const now = performance.now();
       dyn.moved(now);
       fx.moved(now);
-      if (appliedScale < 1 || dyn.level > 0 || appliedFx > 0 || fx.level > 0) armRestore();
+      if (appliedScale < 1 || dyn.level > 0 || stillOwed || fx.level > 0) armRestore();
     };
     controls.addEventListener('change', onCameraMoved);
     const unDynRes = useDynRes.subscribe(() => { dyn.reset(); invalidate.current(); });
     const unMovingFx = useMovingFx.subscribe(() => { fx.reset(); invalidate.current(); });
     const draw = () => {
       level();
+      // The camera's pose published with the frame that shows it (once a frame however many moves came).
+      cameraNews.flush();
       const t0 = performance.now();
       const camMoving = !useRenderMode.getState().on && !stillBusy && dyn.moving(t0);
       const moving = dynResWanted() && camMoving;
@@ -1901,14 +1930,16 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       dyn.drawn();
       fx.drawn();
       applyScale(moving ? SCALES[dyn.level] : 1);
-      // The effects this frame: all of them when still (the same picture as with the setting off), else the step's.
-      appliedFx = fxMoving ? fx.level : 0;
+      // The effects this frame: all of them when still (the same picture as with the setting off); while moving, no shade in
+      // corners nor glow, and the step's (decision 3552).
+      appliedFx = effectsIndex(fxMoving, fx.level);
       const effects = MOVING_EFFECTS[appliedFx];
-      realism.setMovingEffects(effects);
+      const effectsCut = realism.setMovingEffects(effects) || effects.fastLod;
       relevel();
       // Merged in every display (Drawing and Diagram: decision 1206; Medium and Realistic: decision 1209), not while the path
       // tracer draws (its scene is built from the elements).
       mergedLayer.enabled = mergeWanted() && !useRenderMode.getState().on;
+      mergedLayer.moving = camMoving;
       // Far away, the small elements' edges and the specks left out (mergedLod.ts, decision 1207); never while isolating or cut.
       if (mergedLayer.enabled) {
         const dir = new THREE.Vector3();
@@ -1927,11 +1958,17 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       clouds.update(cam, lodCamera(), qualityRef.current, engineInBrowser); splats.update(cam, renderer, qualityRef.current, engineInBrowser); fitShadow(); placeLights();
       // A few faces of the rooms' probes, before the frame that reads them (not while the path tracer draws).
       const eye = (cam as THREE.PerspectiveCamera).isPerspectiveCamera ? cam.position : controls.target;
-      const baking = probes.on && !useRenderMode.getState().on && probes.step([eye.x, eye.y, eye.z], prepareCapture);
-      // A few of the rooms' irradiance probes (the bounced light), nearest rooms first; on while its mode and the lamps ask for it.
       const tracing = useRenderMode.getState().on;
+      // A few of the rooms' irradiance probes (the bounced light), nearest rooms first; on while its mode and the lamps ask for it.
       const giWanted = !tracing && giActive(useLiveLight.getState().bounce, giBudget(useRenderProfile.getState().profile, weak), rig.last.drawn);
-      const giBaking = !tracing && roomLight.step([eye.x, eye.y, eye.z], giWanted, prepareBounce);
+      // Not while the camera moves (decision 3552): a bake is full renders of the model, and turning moves the nearest probes,
+      // so every orbit baked again on each frame (50 ms of Medium's 89). The pictures baked are kept meanwhile.
+      const bakeNow = bakes.frame(camMoving, (probes.on && !tracing) || giWanted);
+      // A new run of bakes walks the scene once for what the captures hide (captureObjects).
+      if (bakeNow && !bakedLast) captureList = null;
+      const baking = probes.on && !tracing && probes.step([eye.x, eye.y, eye.z], prepareCapture, !bakeNow);
+      const giBaking = !tracing && roomLight.step([eye.x, eye.y, eye.z], giWanted, prepareBounce, !bakeNow);
+      bakedLast = baking || giBaking;
       if (!traceFrame()) {
         const sm = perf;
         if (sm) {
@@ -1970,12 +2007,16 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
         const g = roomLight.stats();
         host.current.dataset.bounce = `${g.on ? 1 : 0}/${g.baked}/${g.rooms}/${g.waiting}`;
       }
-      if (baking || giBaking) invalidate.current();
+      // More to bake: another frame, which is no change of the model (decision 3552: invalidate had the merged drawing compare
+      // every element's state on each baking frame, 30 ms on the stress tower, and the shadows drawn again).
+      if (baking || giBaking) schedule();
       // A moving frame's time, from when it was asked for (or the last frame drawn, if later) to now: what the screen waited.
       const t1 = performance.now();
       frameAvg = frameAvg ? frameAvg * 0.9 + (t1 - t0) * 0.1 : t1 - t0;
       if (moving) { dyn.frame(t1 - Math.max(askedAt, drawnAt), t1); if (appliedScale < 1 || dyn.level > 0) armRestore(); }
-      if (fxMoving) { fx.frame(t1 - t0, t1); if (appliedFx > 0 || fx.level > 0) armRestore(); }
+      if (fxMoving) fx.frame(t1 - t0, t1);
+      stillOwed = camMoving && (effectsCut || bakes.owed || (mergedLayer.enabled && mergedLayer.throughDeferred()));
+      if (stillOwed || (fxMoving && fx.level > 0)) armRestore();
       drawnAt = t1;
       if (host.current) host.current.dataset.dynres = `${appliedScale}/${dyn.level}/${dyn.lastAvg.toFixed(1)}`;
       if (host.current) host.current.dataset.movingFx = `${appliedFx}/${fx.level}/${fx.lastAvg.toFixed(1)}`;
@@ -1987,10 +2028,11 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     invalidate.current = () => {
       shadowsStale = true;
       mergedLayer.stale();
+      captureList = null;
       schedule();
     };
     controls.addEventListener('change', schedule);
-    controls.addEventListener('change', publish);
+    controls.addEventListener('change', cameraNews.ask);
     // A material's image arrives after its mesh: draw again then.
     const unlisten = whenImagesLoad(() => invalidate.current());
     const resize = () => {
@@ -2246,8 +2288,8 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     const setRig = (r: Rig) => {
       cam.position.set(r.position.x, r.position.y, r.position.z);
       controls.target.set(r.target.x, r.target.y, r.target.z);
-      controls.update();
-      controls.dispatchEvent({ type: 'change' });
+      // One change a move (decision 3552): the controls' update tells it when the camera moved, else it is told here.
+      if (!controls.update()) controls.dispatchEvent({ type: 'change' });
     };
     // The point a wheel zooms to: the model under the cursor, else the plane through the target across the view.
     // Kept while the cursor stays put (the point stays under it), so a run of wheel steps asks the model once.
@@ -2795,6 +2837,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       window.clearTimeout(restoreTimer);
       unDynRes();
       unMovingFx();
+      cameraNews.cancel();
       controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);

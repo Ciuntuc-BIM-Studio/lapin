@@ -3,7 +3,7 @@
  * table's source, columns (from its header), title and total; a picture's view, scale or width and caption; key–value rows; the
  * contents' title; a text to complete's label, group, default and lines (the document's input definitions); a repeat's
  * collection and where (a field of its items = a value, often an outer item's field); a condition's field and whether it tests
- * empty; the other branch of either; a formula's text, with its suggestions and value (decision 1064). Each change is a step of the editor's (Ctrl+Z), saved with the document.
+ * empty; the other branch of either; a notebook result's source, what it shows and its Update (decision 3505); a formula's text, with its suggestions and value (decision 1064). Each change is a step of the editor's (Ctrl+Z), saved with the document.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -19,6 +19,8 @@ import type { Block } from './convert';
 import { readReferenceFilter, REFERENCE_LIST, tableBase, withReferenceFilter, type ReferenceFilter } from './referenceTable';
 import { flattenFolders, folderLanguage, folderTree, nameIn, typeList, type RefFolder, type RefType } from '../../references/references';
 import { useLang } from '../../../../i18n';
+import { parseResultSource } from '../docModel';
+import { RESULT_SHOWS, resultChoices, SHOW_LABELS, UpdateResultButton, useProjectResults, whenText } from './notebookResults';
 
 /** A text kept as typed and given on leaving it, on Enter, or a moment after the typing stops. */
 function Text({ value, onCommit, field, multiline = false, placeholder }: { value: string; onCommit: (v: string) => void; field: string; multiline?: boolean; placeholder?: string }) {
@@ -265,7 +267,44 @@ function FormulaSettings({ editor, sel }: { editor: Editor; sel: SelectedPart })
     onDone={(v) => setAttrs(editor, sel, { ...sel.attrs, expr: ` ${v}` })} />;
 }
 
-const TITLES: Record<string, string> = { table: 'Table', image: 'Picture', fields: 'Key–value fields', input: 'Text to complete', toc: 'Contents', pageBreak: 'Page break', docRepeat: 'Repeat', docIf: 'Condition', formula: 'Formula' };
+/** A notebook result's block (decision 3505): which result, what of it it shows, its provenance line, and Update. */
+function ResultSettings({ b, set }: { b: Block; set: (b: Block) => void }) {
+  const results = useProjectResults();
+  const source = String(b.source ?? '');
+  const choices = resultChoices(results ?? []);
+  const now = choices.find((c) => c.source === source);
+  const parsed = parseResultSource(source);
+  const shows = Array.isArray(b.show) && b.show.length ? (b.show as string[]) : [...RESULT_SHOWS];
+  const toggle = (k: string) => {
+    const next = RESULT_SHOWS.filter((x) => (x === k ? !shows.includes(x) : shows.includes(x)));
+    if (next.length === 0) return;
+    set(withKey(b, 'show', next.length === RESULT_SHOWS.length ? null : next) as Block);
+  };
+  return (
+    <>
+      <Row label="Result">
+        <select value={source} data-field="doc-set-result" onChange={(e) => set({ ...b, source: e.target.value })}>
+          {!now && <option value={source}>{source}</option>}
+          {choices.filter((c) => c.available).map((c) => <option key={c.source} value={c.source}>{`${c.script} · ${c.id}`}</option>)}
+        </select>
+      </Row>
+      {now
+        ? <p className="muted small"><span>Made by cell</span> <code data-no-i18n="">{now.cell}</code>{now.at ? <span data-no-i18n=""> · {whenText(now.at)}</span> : null}{now.stale ? <> · <b>Stale</b></> : null}</p>
+        : <p className="muted small">{parsed ? 'The project keeps no such result: run its cell in the notebook.' : 'Not a notebook\'s result.'}</p>}
+      <div className="doc-input">
+        <span className="small">What it shows</span>
+        <div className="doc-columns" data-field="doc-set-show">
+          {RESULT_SHOWS.map((k) => <label key={k} className="doc-check"><input type="checkbox" checked={shows.includes(k)} onChange={() => toggle(k)} /> <span>{SHOW_LABELS[k]}</span></label>)}
+        </div>
+      </div>
+      <label className="doc-check"><input type="checkbox" checked={b.provenance !== false} data-field="doc-set-provenance" onChange={(e) => set(withKey(b, 'provenance', e.target.checked ? null : false) as Block)} /> <span>Provenance line (cell, time, Lapin)</span></label>
+      <p className="muted small">A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.</p>
+      <UpdateResultButton source={source} />
+    </>
+  );
+}
+
+const TITLES: Record<string, string> = { table: 'Table', image: 'Picture', fields: 'Key–value fields', input: 'Text to complete', toc: 'Contents', pageBreak: 'Page break', result: 'Notebook result', docRepeat: 'Repeat', docIf: 'Condition', formula: 'Formula' };
 
 export function BlockSettings() {
   const editor = useDocEditor((s) => s.editor);
@@ -308,6 +347,7 @@ export function BlockSettings() {
       {kind === 'image' && <ImageSettings b={b} set={setBlock} />}
       {kind === 'fields' && <FieldsSettings b={b} set={setBlock} />}
       {kind === 'input' && <InputSettings b={b} />}
+      {kind === 'result' && <ResultSettings b={b} set={setBlock} />}
       {kind === 'toc' && <Row label="Title"><Text value={typeof b.title === 'string' ? b.title : ''} field="doc-set-title" placeholder="Contents" onCommit={(v) => setBlock(withKey(b, 'title', v) as Block)} /></Row>}
       {kind === 'pageBreak' && <p className="muted small">What follows starts on a new page.</p>}
       {kind === 'docRepeat' && <RepeatSettings src={src} set={setSrc} editor={editor} sel={sel} />}

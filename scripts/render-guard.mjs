@@ -302,7 +302,7 @@ const shot = (merge, lod) => ev(async ([merge, lod]) => {
  */
 const moveAndRest = () => ev(async () => {
   const { useCamera } = await import('/src/viewport/camera.ts');
-  const { SCALES, MOVING_EFFECTS, setDynResForced, setMovingFxForced } = await import('/src/viewport/dynamicResolution.ts');
+  const { SCALES, MOVING_STEPS, setDynResForced, setMovingFxForced } = await import('/src/viewport/dynamicResolution.ts');
   setDynResForced(true);
   // The effects while moving (decision 2347) at their last step too: the still frame must have them all back.
   setMovingFxForced(true);
@@ -317,7 +317,7 @@ const moveAndRest = () => ev(async () => {
   let smallest = Infinity;
   for (let i = 1; i <= 8; i++) {
     if (dyn) dyn.level = SCALES.length - 1;
-    if (fx) fx.level = MOVING_EFFECTS.length - 1;
+    if (fx) fx.level = MOVING_STEPS - 1;
     api.orbitTo({ azimuth: start.azimuth + 0.04 * Math.sin(i) }, false);
     await frame();
     await frame();

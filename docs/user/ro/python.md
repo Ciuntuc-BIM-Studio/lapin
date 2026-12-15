@@ -57,6 +57,109 @@ Ultimul rând al unei celule, când e o valoare, se arată sub celulă, ca în J
 - **Oprește** oprește rularea; nu se păstrează nimic din ce a făcut. Unui script care nu se oprește în două secunde i se închide Python-ul.
 - **Repornește** pornește Python din nou: numele păstrate de celule și de terminal se uită. **Repornește și rulează tot** le face pe amândouă: așa verifici că notebook-ul rulează singur, de sus.
 
+### Rulată din nou, celula înlocuiește ce a făcut
+
+O celulă rulată a doua oară nu adaugă o a doua copie: în singurul ei pas de anulare ia mai întâi ce a făcut rularea ei trecută, pune la loc valorile pe care le schimbase altor elemente, rulează și dă ce face acum **aceleași id-uri** ca înainte (primul perete nou ia id-ul primului perete vechi și tot așa), așa că etichetele, cotele, planșele și extrasele care arătau spre elementele vechi merg mai departe. **Anulează** aduce înapoi, întreg, rezultatul de dinainte. **Rulează tot** face la fel pentru fiecare celulă, tot ca un singur pas de anulare.
+
+- O celulă care trebuie să adauge de fiecare dată (încă un stâlp la fiecare rulare) se marchează `# %% append`: rulările ei se adună.
+- Dacă ai schimbat de mână un element făcut de celulă (mutat, redenumit, editat), rularea întreabă întâi: **Înlocuiește-le** (rezultatul nou al celulei), **Le păstrez pe ale mele** (elementul tău rămâne și de acum e al tău) sau **Oprește rularea**.
+- O valoare schimbată de celulă unuia dintre elementele tale și schimbată din nou de altcineva între timp rămâne cum e, iar terminalul spune asta.
+- Pe o celulă de cod, **Selectează ce a făcut celula** îi selectează elementele în vederi, iar **Șterge ce a făcut celula** le șterge (un singur pas de anulare).
+- Ce a făcut fiecare celulă se păstrează în proiect pentru scripturile proiectului (salvat cu fișierul, niciodată scris pe elemente sau într-un export IFC); pentru un notebook din dosarul tău sau unul nou, doar în sesiunea aceasta.
+
+### Celule de rezultat
+
+O celulă poate arăta ce a calculat într-o **celulă de rezultat** sub ea: valori cu unitățile lor, tabele, note, grafice mici și imagini ale vederilor, scrise cu `lapin.out`:
+
+```python
+lapin.out.value("A_slab", 84.2, "m²", label="Arie planșeu")
+lapin.out.table(rows, columns=["Marcaj", "Lungime", "Volum"], total=True)
+lapin.out.md("Toate cele 12 grinzi verifică")
+lapin.out.chart(x=deschideri, y=momente, kind="bar", title="M_max pe deschidere")
+lapin.out.view("Parter", scale=100)       # o imagine a vederii, desenată de Lapin cum se tipărește
+```
+
+- Prima rulare face celula de rezultat sub celula de cod; fiecare rulare de după o golește și o umple din nou, în singurul pas de anulare al celulei, așa că **Anulează** aduce înapoi rezultatul de dinainte. `lapin.out.to("incarcari")` scrie în altă celulă de rezultat.
+- O lungime în metri (unitatea `m`) apare în unitățile proiectului; celelalte unități, cum le scrii.
+- Ține mouse-ul pe bara rezultatului ca să vezi ce celulă l-a făcut, când, cu ce Lapin și cu ce cod. **Învechit** marchează un rezultat al cărui cod de celulă sau model s-a schimbat de când a fost făcut: rulează celula din nou.
+- Notebook-ul unui proiect își păstrează rezultatele cu proiectul (salvate în fișier, citibile fără Python, niciodată într-un export IFC); un notebook din dosarul tău sau unul nou le păstrează doar în sesiunea aceasta.
+- Un prompt AI de sub o celulă de rezultat vede rezumatul ei (primul rând, valorile cu unități, mărimea tabelelor), niciodată tot tabelul.
+- **Golește rezultatul** îl ia (un singur pas de anulare); celula rămâne, goală, până la rularea următoare.
+- Rezultatul unui notebook al proiectului poate fi arătat într-un document scris: **Inserează → Rezultat din notebook…** în editorul documentului ([Rezultatele unui notebook într-un document](documents.md#rezultatele-unui-notebook-intr-un-document)). Documentul îl arată cum a fost salvat, îl marchează când e învechit, iar **Actualizează** deschide acest notebook și rulează celula.
+
+### Celule de calcul
+
+**+ Calcul** adaugă o celulă cu rânduri de calcul cu unități, câte unul pe rând, ca pe hârtie:
+
+```
+# Grinda G1
+L = 6.0 m
+q = 12 kN/m        # din placă
+M = q·L²/8 | kNm
+```
+
+Rulează-o (**Run** sau **Shift+Enter**) și fiecare rând apare cu valorile puse în el: `M = q·L²/8 = 12 kN/m · (6.0 m)² / 8 = 54.0 kNm`. Dublu clic pe rânduri ca să le editezi.
+
+- **Unități**: lungimi (m, cm, mm, km), arii și volume (`m²`, `m³`), momente de inerție (`cm⁴`, `mm⁴`), mase (kg, t), forțe (N, kN, MN), eforturi (Pa, kPa, MPa, GPa, `N/mm²`), momente (kNm, `kN·m`), încărcări (`kN/m`, `kN/m²`, `kN/m³`), timpi (s, min, h), unghiuri (°, rad) și `%`. Scrie `²` sau `^2`, `·` sau `*`, `√x` sau `sqrt(x)`.
+- **Verificate**: o lungime adunată cu o forță e o eroare care spune asta; rândul e marcat cu roșu, cu locul, iar rândurile de după merg mai departe.
+- **Arătate într-o unitate potrivită**: un rezultat ia unitatea a ceea ce l-a făcut (`kN/m · m²` dă `kNm`); cere alta după o bară: `σ = F/A | MPa`, sau un număr de zecimale: `| kNm 0.00`.
+- Un rând care începe cu `#` e o notă; `#` după o formulă e comentariul ei; un rând fără `=` e arătat cu valoarea lui.
+- **Fără Python**: Lapin calculează singur rândurile, așa că o celulă de calcul merge și fără Python. O celulă de calcul citește numele celulelor de calcul de deasupra ei.
+- **Cu Python**: la **Run all** (și la Run, odată ce Python e pornit) numele pe care le definește devin numere Python în SI pentru celulele de dedesubt (`M` e `54000.0`, în N·m); `lapin.calc.values["M"]` ține unitatea lui și cum e arătat. Citește numere din celulele Python de deasupra; un număr din Python nu are unitate, așa că dă-i una în rând: `L = deschidere · m`.
+- Formulele sunt cele ale parametrilor și ale textului viu, cu unități adăugate; unitățile merg doar în celulele de calcul.
+- **Vedere notă** arată rândurile cu valorile lor, iar **Fă un document** scrie fiecare rând în document cum e arătat. Un prompt AI de sub o celulă de calcul vede rândurile și valorile ei.
+
+### Celule de compartimentare
+
+**+ Compartimentare** adaugă o celulă care ține planul unei case ca un text scurt: axele structurii, încăperile pe care le vrei și, pentru fiecare etaj, cum îi este tăiat conturul în încăperi. Un model AI mic scrie bine un asemenea text, iar tu îl citești dintr-o privire:
+
+```
+x: A=0, B=+4.20, C=+3.60
+y: 1=0, 2=+3.60, 3=+4.20
+
+living  = room Living 16 "Living room"
+kitchen = room Kitchen 13
+hall    = room Circulation 7 "Hall"
+stair   = stair
+terrace = outdoor terrace
+
+P: x@B [ y@2 [kitchen, living], y@2.40,4.80 [wc, hall, stair] ]
+P edge kitchen|living: open
+E: x@B [ y@2 [bed1, terrace], y@2.40,4.80 [bath, hall, stair] ]
+```
+
+- **Axe**: `x:` axele verticale, `y:` cele orizontale; `+4.20` înseamnă 4,20 m după axa dinainte. Poți folosi un nume dintr-o celulă de calcul de deasupra: `B=+bay`.
+- **Programul**: câte un rând pe spațiu, `id = room Funcțiune arie "Nume"`; `stair` pentru scară, `outdoor terrace` (sau `loggia`, `balcony`, `porch`) pentru un spațiu exterior. Un spațiu pe care doar îl numești într-un etaj e ghicit după id (`bed2`, `wc`, `hall`).
+- **Tăieturile unui etaj**: `x@B [a, b]` taie pe axa B într-o parte de vest și una de est; `y@2.40,4.80 [a, b, c]` taie de două ori în trei părți, de la sud la nord. O poziție e o axă, metri (rotunjiți la 10 cm) sau `B+1.20`. `.` lasă o parte goală.
+- **Blocuri**: `E + terrace: A..B, 1..2` dă un dreptunghi unui spațiu (un L e din două blocuri); `E - …` golește unul.
+- **Laturi**: liniile dintre încăperi de pe o axă devin pereți structurali, celelalte pereți despărțitori, conturul pereții exteriori; `P edge kitchen|living: open` nu pune perete acolo (o linie de separare a încăperilor), `glazed` pune un perete cortină, `railing` o balustradă.
+
+**Run** o desenează sub celulă: fiecare etaj (filele **P**, **E**) cu încăperile colorate, numele și ariile lor față de cele dorite, pereții după rol, conturul clădirii, ce lasă neacoperit etajul de deasupra (o terasă) punctat. Erorile apar cu rândul lor. Cu Python pornit, id-ul celulei (aici `house`) ține compartimentarea pentru celulele de dedesubt. Dublu clic pe desen ca să editezi textul; desenatul cu mouse-ul vine mai târziu.
+
+**Ajustează** îndreaptă o compartimentare schițată: mută liniile dintre încăperi spre aria dorită a fiecărei încăperi (aria ei **utilă**, între pereți, cum o va face construirea), păstrând care încăperi se învecinează cu care. Pereții de pe axe rămân pe axele lor, celelalte linii merg pe pași de 10 cm; încăperile își păstrează o lățime minimă și o proporție potrivite funcțiunii (valorile implicite sunt orientative: scrie `width=2.70` sau `ratio=1.8` pe rândul încăperii din program ca să le dai pe ale tale) și lățimea unei uși pe peretele spre hol; o încăpere marcată `locked` pe rândul ei nu se mișcă, iar scara rămâne în același loc pe fiecare etaj. Propunerea e desenată punctat peste compartimentarea ta, cu aria fiecărei încăperi înainte, după și cea dorită, și cu ce nu s-a putut respecta și de ce. **Acceptă** o scrie în celulă; **Renunță** lasă compartimentarea cum era. În cod, `adjust(house, rules)` dă aceeași propunere (`["text"]`, `["layout"]`) fără să schimbe nimic.
+
+O celulă de cod de dedesubt o construiește, într-un singur pas de anulare:
+
+```python
+for s in shell(house):          # conturul fiecărui etaj, terasele propuse, consolele semnalate
+    print(s["storey"], s["area"], s["terraces"])
+built = build(house, {
+    "types": {"shell": 0.38, "structural": 0.25, "partition": 0.10},   # grosimi, sau nume de tipuri de pereți
+    "slab": 0.20,
+    "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S"}]},
+})
+```
+
+Face pereții (cu axa pe liniile compartimentării, pereții exteriori cu fața în afară), o placă pe fiecare etaj cu golul scării, încăperile găsite între pereții lor, cu nume și funcțiune, terasa ca **spațiu exterior** (un spațiu exterior în IFC, numărat separat de aria utilă) și ușile și ferestrele cerute de reguli, prin ușile și ferestrele încăperii. Rulează din nou după ce schimbi o axă sau o tăietură: casa se reface, iar elementele își păstrează ID-urile. Exemplul `python/examples/house_p1e.py` construiește așa o casă cu etaj.
+
+### O notă de calcul
+
+**Vedere notă**, sus în notebook, îl arată cum îl citește un verificator: celulele de text redate, fiecare celulă de cod pliată la primul ei rând (**Arată codul** o deschide), celulele de referințe ca o listă scurtă cu numele lor, celulele de calcul și de rezultat întregi, prompturile AI ascunse. **Vedere notă** apăsat din nou aduce celulele înapoi.
+
+**Fă un document** transformă un notebook salvat în proiect într-un document scris, deschis în editorul de documente (Gestionare → Documente…): celulele de text devin titlurile, paragrafele și listele documentului, celulele de calcul câte un paragraf pe rând cu valorile puse, celulele de rezultat [blocuri de rezultat](documents.md#rezultatele-unui-notebook-intr-un-document), fiecare cu rândul care spune ce celulă l-a făcut și când. De acolo se tipărește și se exportă în PDF, DOCX și ODT ca orice document. Codul și prompturile rămân în notebook.
+
+Apasă din nou **Fă un document** după ce ai schimbat notebook-ul și același document e refăcut: ce i-ai adăugat de mână (un cuprins, un paragraf, o imagine) rămâne după partea pe care o urma, iar o parte pe care ai rescris-o în document își păstrează textul tău (Lapin spune care). O copie a documentului (Duplică) e doar a ta și nu se reface.
+
 ## Celulele AI
 
 O celulă **Prompt AI** cere unui model **Ollama** de pe acest calculator Python-ul celulei de sub ea: scrii ce trebuie să facă (*șase stâlpi la 4 m unul de altul, pe X, la parter*), apoi **Generează** (**Shift+Enter**). Codul se scrie în celula de dedesubt pe măsură ce vine; **nu rulează niciodată singur**: citește-l, apoi rulează-l. **Oprește** oprește modelul.
@@ -64,6 +167,10 @@ O celulă **Prompt AI** cere unui model **Ollama** de pe acest calculator Python
 - Modelul primește ce îi trebuie ca să scrie corect apelurile lui Lapin: comenzile ediției tale potrivite cererii (din catalogul de comenzi), nivelurile, tipurile și selecția proiectului, celulele de deasupra și numele pe care le ține Python acum. Ce scrie se verifică după catalog, iar o comandă sau un argument care nu există se trimite înapoi o dată, spre corectare.
 - O celulă Python care a eșuat are **Repară cu AI**: modelul primește codul și eroarea și scrie celula corectată.
 - Modelul se alege în antetul notebook-ului, dintre cele pe care le are Ollama; prima dată se ia primul model de cod instalat. Ce modele contează ca modele de cod, cel mai bun primul, e câmpul **Modele pentru cod** din setările asistentului (**Vedere → Asistent**, butonul de setări); gol, e lista proprie a lui Lapin (`qwen3-coder:30b`, `qwen2.5-coder`, `deepseek-coder-v2`, `gemma4:12b`). Adresa Ollama e tot a asistentului ([Asistentul](assistant.md)).
+
+- **Tot ce e deasupra promptului este contextul lui**, în ordine: notițele tale, fiecare cerere de mai devreme împreună cu celulele scrise de ea (cele mai bune exemple pe care le poate primi un model) și celulele de cod. Celulele de sub prompt nu se trimit niciodată. Cele mai apropiate merg întregi; când bugetul modelului se termină, cele mai vechi se reduc la primul rând și apoi cad, iar modelul află câte. Butonul cu ochi din bara unei celule este **Nu în context**: celula e lăsată deoparte de promptele de dedesubt (`# %% nocontext` în fișier).
+- **O cerere poate primi mai multe celule** (o notiță, codul, un alt pas). Promptul își ține minte celulele scrise (`wrote="…"` pe marcajul lui), iar **Generează** din nou le înlocuiește exact pe acelea. Nimic nu rulează vreodată singur.
+- **Id-urile celulelor.** Fiecare celulă are un id scurt (`k7f2`), arătat în bara ei și scris pe marcaj (`# %% id="k7f2"`), făcut o singură dată și păstrat când celula se mută sau se schimbă. Dă clic pe el ca să-i pui un nume al tău (`sarcini`: litere, cifre, `_` și `-`, nefolosit de altă celulă). Un notebook fără id-uri le primește la prima salvare; un script simplu fără rânduri `# %%` se salvează tot cum era.
 
 Nimic nu pleacă de pe acest calculator: Ollama rulează pe el. Fără Ollama, celulele AI spun asta, iar restul notebook-ului merge ca înainte.
 
@@ -104,6 +211,31 @@ Un script poate fi păstrat **în proiect**, ca să meargă odată cu fișierul:
 
 Un script pe care îl salvezi tu însuți în proiect e de încredere din clipa salvării. Scripturile tale (Ale mele) nu întreabă niciodată.
 
+## Scrierea pe scurt
+
+Notebook-ul știe o scriere mai scurtă pentru lucrurile obișnuite, așa că o celulă se citește aproape ca ce vrei să se facă:
+
+```python
+wall((0, 0), (5, 0), h=3)                        # un perete de 3 m înălțime, pe nivelul curent
+slab([(0, 0), (5, 0), (5, 4), (0, 4)], t=20*cm)  # o placă de 20 cm
+column((2, 3), h=2.8)
+beam((0, 0), (5, 0))
+w = walls()[0]                                   # primul perete
+door(w, at=1.2)                                  # o ușă la 1,2 m pe el
+window(w, at=3.5, sill=0.9, width=1.2, height=1.2)
+room([(0, 0), (4, 0), (4, 3), (0, 3)], name="Bucătărie")
+
+for c in columns(storey="Ground floor"):
+    print(c.name)
+selected(walls)                                  # ce e selectat, doar pereții
+```
+
+- **Nivelul** este cel pe care desenezi, dacă nu spui `storey="First floor"` (numele lui, sau cota ca număr). **Tipul** este cel implicit al felului respectiv, dacă nu spui `type="Brick 250"`.
+- **Unitățile sunt numere**: `30*cm` este 0,3, `5*m` este 5, `12*kN/m` este 12000. Totul este în metri, newtoni și pascali. Disponibile: `m cm mm km m2 m3 deg rad N kN kg t Pa kPa MPa GPa`.
+- `walls() slabs() columns() beams() doors() windows() rooms()` listează acele elemente (tot modelul, sau un nivel cu `storey=`); `elements("IfcWall", where=lambda e: e.height > 3)`, `storey("Ground floor")` și `storeys()` ajută să găsești mai multe.
+- Celulele AI scriu și ele în această formă. Apelurile lungi (`lapin.architecture.add_wall(...)`) merg în continuare și sunt calea pentru ce nu are un nume scurt.
+- În afara notebook-ului, pune `from lapinbim.easy import *` la începutul scriptului.
+
 ## Ce e selectat
 
 `lapin.selection()` dă ce e selectat în fereastră, ca elemente:
@@ -114,6 +246,30 @@ for e in lapin.selection():
 ```
 
 Câmpurile unui element se citesc după nume și se schimbă prin atribuire: `wall.height = 3` schimbă peretele (un singur pas de anulare, sau parte din Rulare). `with lapin.step("Name"):` face din mai multe comenzi un singur pas de anulare, iar fiecare răspunde totuși pe loc, deci una de după poate folosi ce a făcut una de dinainte.
+
+## Referințe alese în model
+
+Un script poate numi ce alegi cu mouse-ul în loc de id-uri scrise de mână. Pe o celulă de cod, **Alege** (sau Ctrl+Shift+R în celulă) pornește alegerea în plan sau în vederea 3D; bara de deasupra notebook-ului spune ce alegi:
+
+- **Elemente**: dă clic pe ele (Shift adaugă), apoi **Gata** sau Enter;
+- **Punct**: dă clic pe un punct, cu agățările;
+- **Piesă**: treci peste un element și partea lui numită de sub cursor se luminează (axul sau fața exterioară a unui perete, coama unui acoperiș); dă clic pe ea. Dialogul care urmează arată și celelalte părți ale elementului.
+
+Esc renunță. Lapin propune apoi un nume după ce ai ales (`walls`, `beam_1`, `roof_ridge`, `p1`), pe care îl poți schimba, și scrie linia la cursor:
+
+```python
+north_walls = lapin.ref.elements("2O2Fr$t4X7Zf8NOew3FLOH", "1hOSvn6df7F8_7GcBWlRGQ")
+ridge = lapin.ref.edge("3Bx…", "ridge")
+roof_top = lapin.ref.face("0Kq…", "top")
+p1 = lapin.ref.point(12.400, 3.050, 0.000, storey="Ground floor")
+```
+
+**+ Referință** de sub celule, sau **Alege** pe ea, pune linia în **celula de referințe** a notebook-ului (`# %% [refs]`, făcută sus prima dată): Python ca orice altă celulă, care rulează și dintr-un terminal, arătată cu câte o etichetă pentru fiecare referință. **Folosește selecția** face din ce e selectat acum o referință.
+
+- `north_walls` e o listă de elemente, cum le dă `lapin.selection()`. `ridge.points`, `ridge.start`, `ridge.length` dau o muchie; `roof_top.outline`, `.normal`, `.plane`, `.area` o față; un punct e `(x, y, z)` în metri, z peste nivelul lui.
+- O parte e numită după ce înseamnă: la un perete `axis`, `exterior`, `interior`, `top`, `bottom`, `start`, `end`; la un planșeu `top`, `bottom`, `outline`, `side[0]`…; la o grindă `axis`, `top`, `left`…; la un stâlp `axis`, `top`, `side[0]`…; la un acoperiș în pante `ridge`, `eave`, `top`. Așa rămâne aceeași parte după ce elementul se schimbă. Unde nu se potrivește niciun nume, alegerea ia o față brută (`face:3`), marcată fragilă: numărul ei se schimbă când elementul se reconstruiește.
+- Treci peste o etichetă și ce ține referința se luminează în vederi. O referință al cărei element a fost șters apare roșie, cu **Alege din nou**; rulată, celula ei spune ce nume și câte lipsesc (`north_walls: 1 of 2 walls no longer exists`).
+- O cerere AI de sub celula de referințe vede ce ține fiecare nume (clasa, numărul, câmpurile principale ale elementelor), așa că poate spune *un buiandrug peste fiecare gol din `north_walls`*.
 
 ## O unealtă dintr-un script
 

@@ -141,15 +141,17 @@ await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, d
   };
   wrap(window.WebGL2RenderingContext?.prototype);
   wrap(window.WebGLRenderingContext?.prototype);
-  // A multi-draw (three's BatchedMesh: the merged instances, decision 2408) is one call that draws many ranges: counted as one
-  // draw, its triangles and lines summed, and the ranges it drew counted apart (`multi`).
+  // A multi-draw (three's BatchedMesh, the merged instances until decision 3590) is one call that draws many ranges: counted as
+  // one draw, its triangles and lines summed, and the ranges it drew counted apart (`multi`), and the calls (`multiCalls`): ANGLE
+  // runs each range as a draw of its own (Metal, Direct3D 11), so the draws the graphics chip makes are `real`.
   stats.multi = 0;
+  stats.multiCalls = 0;
   const getExt = window.WebGL2RenderingContext?.prototype.getExtension;
   if (getExt) window.WebGL2RenderingContext.prototype.getExtension = function (name) {
     const ext = getExt.call(this, name);
     if (name === 'WEBGL_multi_draw' && ext && !ext.__counted) {
       ext.__counted = true;
-      const count = (mode, counts, offset, n) => { stats.draws++; let e = 0; for (let i = 0; i < n; i++) e += counts[offset + i]; stats.multi += n; if (mode === 4) stats.triangles += e / 3; else if (mode === 1) stats.lines += e / 2; };
+      const count = (mode, counts, offset, n) => { stats.draws++; stats.multiCalls++; let e = 0; for (let i = 0; i < n; i++) e += counts[offset + i]; stats.multi += n; if (mode === 4) stats.triangles += e / 3; else if (mode === 1) stats.lines += e / 2; };
       const de = ext.multiDrawElementsWEBGL, da = ext.multiDrawArraysWEBGL;
       ext.multiDrawElementsWEBGL = function (mode, counts, co, type, offsets, oo, n) { count(mode, counts, co, n); return de.call(this, mode, counts, co, type, offsets, oo, n); };
       ext.multiDrawArraysWEBGL = function (mode, firsts, fo, counts, co, n) { count(mode, counts, co, n); return da.call(this, mode, firsts, fo, counts, co, n); };
@@ -307,7 +309,7 @@ const turn = (n) => ev(async ([n, drag, zoom]) => {
   await next();
   for (let i = 0; i < n; i++) {
     const s = window.__draw;
-    s.draws = 0; s.instanced = 0; s.multi = 0; s.triangles = 0; s.lines = 0; s.frameMs = 0;
+    s.draws = 0; s.instanced = 0; s.multi = 0; s.multiCalls = 0; s.triangles = 0; s.lines = 0; s.frameMs = 0;
     const c = useCamera.getState();
     if (zoom) api?.orbitTo({ distance: c.distance * (i % 2 ? 1 / 0.97 : 0.97) }, false);
     else api?.orbitTo({ azimuth: c.azimuth + 0.03 }, false);
@@ -316,13 +318,13 @@ const turn = (n) => ev(async ([n, drag, zoom]) => {
     if (!drag) await next();
     const cv = document.querySelector('[data-testid=pane-0] canvas');
     const fxNow = Number(document.querySelector('[data-moving-fx]')?.getAttribute('data-moving-fx')?.split('/')[0] ?? 0);
-    out.push({ draws: s.draws, instanced: s.instanced, multi: s.multi, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0, scale: cv ? cv.width / Math.max(1, cv.clientWidth * devicePixelRatio) : 1, fx: fxNow });
+    out.push({ draws: s.draws, real: s.draws - s.multiCalls + s.multi, instanced: s.instanced, multi: s.multi, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0, scale: cv ? cv.width / Math.max(1, cv.clientWidth * devicePixelRatio) : 1, fx: fxNow });
   }
   return out;
 }, [n, drag, zoom]);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const summary = (rows) => ({
-  draws: median(rows.map((r) => r.draws)), instanced: median(rows.map((r) => r.instanced)), multi: median(rows.map((r) => r.multi)), triangles: median(rows.map((r) => r.triangles)), lines: median(rows.map((r) => r.lines)),
+  draws: median(rows.map((r) => r.draws)), real: median(rows.map((r) => r.real)), instanced: median(rows.map((r) => r.instanced)), multi: median(rows.map((r) => r.multi)), triangles: median(rows.map((r) => r.triangles)), lines: median(rows.map((r) => r.lines)),
   frameMs: +median(rows.map((r) => r.frameMs)).toFixed(1), fps: +(1000 / median(rows.map((r) => r.wallMs / (drag ? 1 : 2)))).toFixed(1),
   // The last half's frames (after the resolution while moving has found its step): their wall time and scale.
   wallMsLate: +median(rows.slice(Math.floor(rows.length / 2)).map((r) => r.wallMs)).toFixed(1),

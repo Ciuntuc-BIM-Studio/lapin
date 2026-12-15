@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FLOW_EXTRAS, readPrefs, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs } from '../app/prefs';
 import { playSound, toggleTactileSounds } from '../app/sounds';
-import { scanModelHealth } from '../app/modelHealth';
+import { scanModelHealth, withWallOverlaps } from '../app/modelHealth';
 import { buildSequence } from './BuildReplay';
 import { cubeTransform, cubeFaces } from '../viewport/ViewCube3D';
 import type { NodeDto } from '../engine/protocol';
@@ -80,6 +80,25 @@ describe('Phase 3 game-like UX', () => {
     expect(issues.some((i) => i.kind === 'duplicate' && i.nodeId === 'wDup')).toBe(true);
     expect(issues.some((i) => i.kind === 'sliver' && i.nodeId === 'wTiny')).toBe(true);
     expect(issues.some((i) => i.kind === 'orphanStorey' && i.nodeId === 'cOrphan')).toBe(true);
+  });
+
+  it('lists the engine\'s walls on top of each other once per pair, both selected, instead of the exact duplicates (report #314)', () => {
+    const nodes = new Map<string, NodeDto>([
+      ['st1', node('st1', 'IfcBuildingStorey', null, { elevation: 0 }, 'Ground')],
+      ['w1', node('w1', 'IfcWall', 'st1', { start: [0, 0], end: [5, 0] }, 'Wall 1')],
+      ['wDup', node('wDup', 'IfcWall', 'st1', { start: [5, 0], end: [0, 0] }, 'Wall Dup')],
+      ['cOrphan', node('cOrphan', 'IfcColumn', null, { x: 1, y: 1 }, 'Floating Col')],
+    ]);
+    const scanned = scanModelHealth(nodes);
+    // No answer from the engine: as scanned.
+    expect(withWallOverlaps(scanned, null, nodes)).toEqual(scanned);
+    const issues = withWallOverlaps(scanned, [{ a: 'w1', b: 'wDup', aName: 'Wall 1', bName: 'Wall Dup', length: 5 }], nodes);
+    expect(issues.filter((i) => i.kind === 'duplicate')).toEqual([]);
+    const pair = issues.find((i) => i.kind === 'overlap')!;
+    expect(pair.nodeIds).toEqual(['w1', 'wDup']);
+    expect(pair.label).toBe('Wall 1 / Wall Dup');
+    expect(pair.detail).toBe('Walls on top of each other over 5.00 m');
+    expect(issues.some((i) => i.kind === 'orphanStorey')).toBe(true);
   });
 
   it('orders build replay elements by storey elevation then construction stage', () => {

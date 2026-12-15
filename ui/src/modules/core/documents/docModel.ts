@@ -86,7 +86,7 @@ export const isChanged = (i: DocInput) => (i.value ?? '') !== (i.default ?? '');
  * What is left to complete, each with a label and where it is written: an input (`input.<key>`) in the Inputs tab, a project
  * field (`project.<key>`) in Project information, the rest (a document's own, a table or a view the project lacks) in the model.
  */
-export function toComplete(missing: string[], inputs: DocInput[], info: { key: string; label: string }[]): { key: string; label: string; where: 'inputs' | 'info' | 'model'; kind?: 'table' | 'view' | 'formula' }[] {
+export function toComplete(missing: string[], inputs: DocInput[], info: { key: string; label: string }[]): { key: string; label: string; where: 'inputs' | 'info' | 'model'; kind?: 'table' | 'view' | 'formula' | 'result' | 'stale' }[] {
   return missing.map((key) => {
     if (key.startsWith('input.')) {
       const k = key.slice(6);
@@ -100,10 +100,37 @@ export function toComplete(missing: string[], inputs: DocInput[], info: { key: s
     }
     if (key.startsWith('table:')) return { key, label: key.slice(6), where: 'model' as const, kind: 'table' as const };
     if (key.startsWith('view:')) return { key, label: key.slice(5), where: 'model' as const, kind: 'view' as const };
+    // A notebook's result (decision 3505): one the project does not keep, or one stale since its cell ran (its Update runs it again).
+    if (key.startsWith('result:')) return { key, label: resultLabel(key.slice(7)), where: 'model' as const, kind: 'result' as const };
+    if (key.startsWith('stale:')) return { key, label: resultLabel(key.slice(6)), where: 'model' as const, kind: 'stale' as const };
     // A formula that does not read (decision 1064): its text, fixed in the editor.
     if (key.startsWith('= ')) return { key, label: key.slice(2), where: 'model' as const, kind: 'formula' as const };
     return { key, label: key, where: 'model' as const };
   });
+}
+
+/** A result block's source (`script:<notebook>#<id>`) as a person reads it: `calc.py · loads`. */
+export function resultLabel(source: string): string {
+  const s = source.startsWith('script:') ? source.slice(7) : source;
+  const at = s.lastIndexOf('#');
+  return at > 0 ? `${s.slice(0, at)} · ${s.slice(at + 1)}` : s;
+}
+
+/** The notebook (its key, `project:<script>` for a bare name) and the result a result block's source names; null when it names none. */
+export function parseResultSource(source: string): { notebook: string; id: string } | null {
+  if (!source.startsWith('script:')) return null;
+  const s = source.slice(7).trim();
+  const at = s.lastIndexOf('#');
+  if (at <= 0 || at === s.length - 1) return null;
+  const nb = s.slice(0, at).trim();
+  const id = s.slice(at + 1).trim();
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return null;
+  return { notebook: /^(project|mine|new):/.test(nb) ? nb : `project:${nb}`, id };
+}
+
+/** A notebook's result as a result block's source names it (the engine's `DocumentResults.SourceOf`). */
+export function resultSource(notebook: string, id: string): string {
+  return `script:${notebook.startsWith('project:') ? notebook.slice(8) : notebook}#${id}`;
 }
 
 /**

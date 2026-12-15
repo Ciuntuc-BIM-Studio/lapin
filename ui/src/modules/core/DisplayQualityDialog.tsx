@@ -58,7 +58,7 @@ const MOVING: { id: DynResMode; label: string; note: string }[] = [
 ];
 
 const EFFECTS: { id: MovingFxMode; label: string; note: string }[] = [
-  { id: 'auto', label: 'Automatic', note: 'While the camera moves and a large model’s frames take long to make, the shade in corners is left out first, then the glow and, far away, small elements as at Fast; all of it again as soon as the camera stops.' },
+  { id: 'auto', label: 'Automatic', note: 'While the camera moves, the shade in corners and the glow are left out and, when a large model’s frames take long to make, far small elements are drawn as at Fast; all of it again as soon as the camera stops.' },
   { id: 'off', label: 'Off', note: 'Every effect drawn while the camera moves too.' },
 ];
 

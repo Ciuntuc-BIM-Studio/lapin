@@ -54,6 +54,11 @@ public sealed class NdpRuleSection : IRuleSection
         new("leverArmMax", 0.5, 1.0, "the lever arm's cap z/d"),
         new("punchK", 0.5, 3.0, "k of 6.4.5(4), the kd within uout"),
         new("ftieInt", 0.0, 200, "the internal tie's force, kN/m"),
+        new("sigmaCpK1", 0.0, 0.5, "k1 of 6.2.2(1), σcp's coefficient in VRd,c"),
+        new("alphaCt", 0.5, 1.5, "αct of 3.1.6(2)P, fctd's coefficient"),
+        new("flangeShearK", 0.0, 1.0, "k of 6.2.4(6), the web–flange junction's k fctd"),
+        new("cotThetaFCompression", 1.0, 2.5, "the largest cot θf of a compression flange (6.2.4(4))"),
+        new("cotThetaFTension", 1.0, 2.0, "the largest cot θf of a tension flange (6.2.4(4))"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -164,6 +169,11 @@ public sealed class NdpRuleSection : IRuleSection
         if (values.ContainsKey("leverArmMax")) p = p with { LeverArmMax = D(values, "leverArmMax") };
         if (D(values, "punchK") is { } pk) p = p with { PunchK = pk };
         if (D(values, "ftieInt") is { } ft) p = p with { FtieInt = ft };
+        if (D(values, "sigmaCpK1") is { } k1) p = p with { SigmaCpK1 = k1 };
+        if (D(values, "alphaCt") is { } act) p = p with { AlphaCt = act };
+        if (D(values, "flangeShearK") is { } fk) p = p with { FlangeShearK = fk };
+        if (D(values, "cotThetaFCompression") is { } tfc) p = p with { CotThetaFCompression = tfc };
+        if (D(values, "cotThetaFTension") is { } tft) p = p with { CotThetaFTension = tft };
         return p;
     }
 

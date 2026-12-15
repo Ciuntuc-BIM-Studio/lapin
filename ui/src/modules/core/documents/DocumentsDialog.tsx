@@ -114,6 +114,13 @@ export function DocumentsDialog() {
   const [preview, setPreview] = useState<DocPreview | null>(null);
   const [tab, setTab] = useState<'inputs' | 'info' | 'style'>('inputs');
   const [editing, setEditing] = useState(false);
+  // Opened on a document to edit (a notebook's calculation note, decision 3513): the editor, once.
+  const openEdit = useDocumentsDialog((s) => s.edit === true);
+  useEffect(() => {
+    if (!openEdit) return;
+    setEditing(true);
+    useDocumentsDialog.setState({ edit: false });
+  }, [openEdit]);
   const [busy, setBusy] = useState<string | null>(null);
   const [centre, setCentre] = useState<HTMLDivElement | null>(null);
   const info = useProjectInfo();
@@ -247,8 +254,8 @@ export function DocumentsDialog() {
                         {missing.map((m) => (
                           <li key={m.key}>
                             <button type="button" className="link small" data-field={`doc-missing-${m.key}`} onClick={() => goTo(m)}
-                              title={m.kind === 'formula' ? 'A formula that does not read: change it in Edit' : m.where === 'inputs' ? 'Written in Inputs' : m.where === 'info' ? 'Written in Project information' : 'Comes from the model'}>
-                              {m.kind === 'table' ? <span>Table</span> : m.kind === 'view' ? <span>View</span> : m.kind === 'formula' ? <span>Formula</span> : null}
+                              title={m.kind === 'formula' ? 'A formula that does not read: change it in Edit' : m.kind === 'stale' ? 'Its cell\'s code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)' : m.kind === 'result' ? 'The project keeps no such result: run its cell in the notebook, saved in the project' : m.where === 'inputs' ? 'Written in Inputs' : m.where === 'info' ? 'Written in Project information' : 'Comes from the model'}>
+                              {m.kind === 'table' ? <span>Table</span> : m.kind === 'view' ? <span>View</span> : m.kind === 'formula' ? <span>Formula</span> : m.kind === 'result' ? <span>Notebook result</span> : m.kind === 'stale' ? <span>Stale result</span> : null}
                               <span data-no-i18n={m.where === 'inputs' || m.kind ? '' : undefined}>{m.label}</span>
                             </button>
                           </li>

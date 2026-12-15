@@ -4,8 +4,21 @@ using System.Text.Json.Nodes;
 
 namespace Lapin.Platform;
 
-/// <summary>One line of <c>modules.json</c>: an installed extension module, the version to load, and whether it is on.</summary>
-public sealed record ExtensionEntry(string Id, string Version, bool Enabled = true, bool PendingRemoval = false);
+/// <summary>
+/// One line of <c>modules.json</c>: an installed extension module, the version to load, and whether it is on. Where it came from
+/// (docs/plan-extension-sideload.md, decision 3512, E1): <c>source</c> "store" (Lapin Extensions, signed; a line without it, as every
+/// line before E1, is one) or "sideload" (installed from a file by the user, unsigned), which loads only when <see cref="Accepted"/>
+/// (the user's explicit act) and, from a package, only while its zip's SHA-256 is still <see cref="Sha256"/>, pinned at install. A
+/// folder install (<see cref="Folder"/>, the author's developer mode as a button) is read again from <see cref="FolderPath"/> at each
+/// start and has no pinned hash.
+/// </summary>
+public sealed record ExtensionEntry(string Id, string Version, bool Enabled = true, bool PendingRemoval = false,
+    string Source = ExtensionEntry.StoreSource, string? Sha256 = null, bool Accepted = false, bool Folder = false, string? FolderPath = null)
+{
+    public const string StoreSource = "store", SideloadSource = "sideload";
+    /// <summary>Installed from a file (or a folder) by the user, not from the store: never signed, never Verified.</summary>
+    public bool Sideload => Source == SideloadSource;
+}
 
 /// <summary>An installed extension as this start found it: loaded, off, or refused with why.</summary>
 public sealed class ExtensionState(ExtensionEntry entry)
@@ -36,6 +49,9 @@ public sealed class ExtensionState(ExtensionEntry entry)
     /// <summary>Loaded by the developer mode from <see cref="ExtensionLoader.DevVariable"/>'s folder, without the store's signature.</summary>
     public bool Dev { get; internal set; }
 
+    /// <summary>Installed from a file or a folder by the user (<see cref="ExtensionEntry.Sideload"/>): Not verified.</summary>
+    public bool Sideload => Entry.Sideload;
+
     internal void Fail(string why, string? kind = null) { Status = "failed"; Problem = why; ProblemKind = kind; Module = null; Js = null; Css = null; Phrases.Clear(); Assemblies = null; }
 }
 
@@ -44,7 +60,16 @@ public sealed class ExtensionState(ExtensionEntry entry)
 /// <param name="Modules">The edition's module ids (engine and interface halves), "core" among them.</param>
 /// <param name="Apis">Each of the edition's modules' api number (<see cref="ModuleLoader.Apis"/>).</param>
 /// <param name="Reserved">Module ids no extension may take besides the edition's: Lapin's built-in modules (the module folders beside the engine).</param>
-public sealed record ExtensionHostInfo(string Root, IReadOnlyList<StoreKey> Keys, IReadOnlySet<string> Modules, IReadOnlyDictionary<string, int> Apis, IReadOnlySet<string>? Reserved = null);
+public sealed record ExtensionHostInfo(string Root, IReadOnlyList<StoreKey> Keys, IReadOnlySet<string> Modules, IReadOnlyDictionary<string, int> Apis, IReadOnlySet<string>? Reserved = null)
+{
+    /// <summary>
+    /// Safe mode (report 172, decision 1273: the engine started with <c>--safe</c>): no extension loads at this start, each says why,
+    /// and those installed from a file are turned off until the user turns them on (docs/plan-extension-sideload.md §3).
+    /// </summary>
+    public bool SafeMode { get; init; }
+    /// <summary>Whether the edition loads extensions installed from a file: its product's <c>"sideload"</c>, true unless it says false.</summary>
+    public bool SideloadAllowed { get; init; } = true;
+}
 
 /// <summary>
 /// Extension modules (docs/plan-extension-modules.md §1.2, §2.1), installed under <c>&lt;user-dir&gt;/extensions/&lt;id&gt;/&lt;version&gt;/</c>
@@ -74,7 +99,16 @@ public static class ExtensionLoader
                 var version = (string?)n["version"] ?? "";
                 // A line naming no folder Lapin would make is never followed.
                 if (!ExtensionPackage.IsId(id) || !ExtensionPackage.IsVersion(version) || o.Any(x => x.Id == id)) continue;
-                o.Add(new ExtensionEntry(id, version, n["enabled"] is JsonValue e && e.TryGetValue<bool>(out var en) ? en : true, n["pendingRemoval"] is JsonValue r && r.TryGetValue<bool>(out var rm) && rm));
+                static bool Flag(JsonNode? x) => x is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+                // A line without a source (every line before E1) is the store's; any source but "sideload" too, so it must be signed.
+                var sideload = (n["source"] is JsonValue sv && sv.TryGetValue<string>(out var src) ? src : null) == ExtensionEntry.SideloadSource;
+                var sha = n["sha256"] is JsonValue hv && hv.TryGetValue<string>(out var h) ? h : null;
+                var folderPath = n["path"] is JsonValue pv && pv.TryGetValue<string>(out var fp) ? fp : null;
+                var folder = sideload && Flag(n["folder"]);
+                // A folder install names a folder by its full path; a package install, never one.
+                if (folder && (folderPath is null || !Path.IsPathFullyQualified(folderPath))) continue;
+                o.Add(new ExtensionEntry(id, version, n["enabled"] is JsonValue e && e.TryGetValue<bool>(out var en) ? en : true, Flag(n["pendingRemoval"]),
+                    sideload ? ExtensionEntry.SideloadSource : ExtensionEntry.StoreSource, sideload && !folder ? sha : null, sideload && Flag(n["accepted"]), folder, folder ? folderPath : null));
             }
         }
         catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or FormatException) { }
@@ -89,6 +123,13 @@ public static class ExtensionLoader
         {
             var o = new JsonObject { ["id"] = e.Id, ["version"] = e.Version, ["enabled"] = e.Enabled };
             if (e.PendingRemoval) o["pendingRemoval"] = true;
+            o["source"] = e.Source;
+            if (e.Sideload)
+            {
+                o["accepted"] = e.Accepted;
+                if (e.Sha256 != null) o["sha256"] = e.Sha256;
+                if (e.Folder) { o["folder"] = true; o["path"] = e.FolderPath; }
+            }
             a.Add((JsonNode)o);
         }
         AtomicFile.WriteText(Path.Combine(root, ListFile), new JsonObject { ["format"] = "lapin-extension-modules", ["version"] = 1, ["modules"] = a }.ToJsonString(new() { WriteIndented = true }) + "\n");
@@ -126,12 +167,15 @@ public static class ExtensionLoader
     [RequiresUnreferencedCode(Untrimmed)]
     public static List<ExtensionState> Load(ExtensionHostInfo host, string? devFolder = null)
     {
+        if (host.SafeMode) return ExtensionSideload.SafeStates(host);
         var o = new List<ExtensionState>();
         var moduleIds = new HashSet<string>(host.Modules);
         var dev = devFolder != null ? ReadDev(host, devFolder) : [];
         var entries = Sweep(host.Root).Where(e => !dev.Any(d => d.State.Id == e.Id)).ToList();
         // The newest revocation list the engine verified (§4.3), kept from an earlier start: offline, it is the one used.
         var revoked = entries.Count > 0 ? ExtensionRevocations.ReadStored(host.Root, host.Keys) : null;
+        // The store's ids, which no extension installed from a file may take (the catalogue's as last handed over, and the store's installed ones).
+        var storeIds = entries.Any(e => e.Sideload) ? ExtensionSideload.StoreIds(host.Root, entries) : [];
         foreach (var entry in entries)
         {
             var state = new ExtensionState(entry);
@@ -139,19 +183,20 @@ public static class ExtensionLoader
             try
             {
                 // Withdrawn by the catalogue: refused before anything of it is read but its kept manifest (its name and SHA-256).
-                var kept = KeptManifest(host.Root, entry);
-                if (revoked?.Match(entry.Id, entry.Version, kept?.Sha256) is { } withdrawn)
+                var kept = entry.Folder ? null : KeptManifest(host.Root, entry);
+                // By id and version, or by the package's SHA-256: a side-loaded one's pinned at install.
+                if (revoked?.Match(entry.Id, entry.Version, entry.Sha256 ?? kept?.Sha256) is { } withdrawn)
                 {
                     state.Manifest = kept;
                     state.Revocation = withdrawn;
                     state.Fail(ExtensionRevocations.Problem(withdrawn), ExtensionRevocations.Kind);
                     continue;
                 }
-                var c = Verify(host, entry, state);
+                var c = entry.Sideload ? ExtensionSideload.Verify(host, entry, state, storeIds) : Verify(host, entry, state);
                 if (!entry.Enabled) { state.Status = "disabled"; continue; }
                 Admit(host, state, c, moduleIds);
             }
-            catch (ExtensionException e) { state.Fail(e.Message); }
+            catch (ExtensionException e) { state.Fail(e.Message, e.Kind); }
             catch (Exception e) when (Loading(e)) { state.Fail($"It could not be loaded: {e.GetType().Name}: {e.Message}"); }
         }
         foreach (var (state, c) in dev)
@@ -187,7 +232,7 @@ public static class ExtensionLoader
             }
             state.Module = Instantiate(state, m);
             // Its tools for this computer (decision 1011): from its unpacked folder, or in the developer mode from the checked bytes.
-            ExtensionTools.Register(c, state.Dev ? null : Path.Combine(host.Root, state.Id, state.Version));
+            ExtensionTools.Register(c, state.Dev || state.Entry.Folder ? null : Path.Combine(host.Root, state.Id, state.Version));
         }
         state.Status = "loaded";
     }
@@ -262,7 +307,13 @@ public static class ExtensionLoader
         state.Manifest = manifest;
         if (manifest.Id != entry.Id || manifest.Version != entry.Version) throw new ExtensionException("Its folder holds another extension or version.");
         var c = ExtensionPackage.Check(File.ReadAllBytes(zipPath), manifest, host.Keys);
+        Fill(state, Unpacked(dir, c), c);
+        return c;
+    }
 
+    /// <summary>An installed version's unpacked folder against its checked package's files list, file by file, with no file more: the bytes by path.</summary>
+    internal static Dictionary<string, byte[]> Unpacked(string dir, ExtensionPackage.Checked c)
+    {
         var bytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         var root = Path.GetFullPath(dir);
         foreach (var f in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
@@ -276,13 +327,11 @@ public static class ExtensionLoader
         }
         foreach (var rel in c.Files.Keys)
             if (!bytes.ContainsKey(rel)) throw new ExtensionException($"Its file „{rel}” is missing: install it again.");
-
-        Fill(state, bytes, c);
-        return c;
+        return bytes;
     }
 
     /// <summary>A checked package's texts and assemblies on its state, from its checked bytes by path.</summary>
-    static void Fill(ExtensionState state, IReadOnlyDictionary<string, byte[]> bytes, ExtensionPackage.Checked c)
+    internal static void Fill(ExtensionState state, IReadOnlyDictionary<string, byte[]> bytes, ExtensionPackage.Checked c)
     {
         state.Contract = c.Module?.Contract;
         state.ModuleId = c.Module?.Id;

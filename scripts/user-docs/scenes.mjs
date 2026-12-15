@@ -11574,7 +11574,8 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=precision-moved]').count() === 1, 'Precision said to be the project\'s, with a button to it');
       // Resolution while moving (decision 1229): Automatic until it is changed, kept on this computer.
       t.expect(await t.page.locator('[data-testid=dynamic-resolution] input[type=radio]').first().isChecked(), 'the resolution while moving Automatic');
-      // Effects while moving (decision 2347): Automatic too; a still view keeps every effect.
+      // Effects while moving (decisions 2347, 3552): Automatic too, no shade in corners nor glow while the camera moves (its note
+      // says so, in the picture); a still view keeps every effect.
       t.expect(await t.page.locator('[data-testid=moving-effects] input[type=radio]').first().isChecked(), 'the effects while moving Automatic');
       await t.shot('display-quality', { of: '.dialog', pad: 0 });
       await t.tool('manage.displayPrecision');
@@ -18346,7 +18347,7 @@ export const scenes = [
       t.expect(await t.page.getByRole('menuitem', { name: 'Forum', exact: true }).count() === 1 && await t.page.getByRole('menuitem', { name: 'Ask on the forum…' }).count() === 1, 'the help menu opens the forum and a new topic on it');
       await t.page.locator('[data-menu-sub="Language"]').click();
       await t.wait(200);
-      t.expect((await t.page.locator('.menu-langs button').allTextContents()).join(' ') === 'English Română Español Deutsch Français Dansk Italiano Polski Português (Brasil) Português (Portugal) ພາສາລາວ 简体中文 Ελληνικά Svenska ไทย Русский Українська Lietuvių 日本語', 'the help menu offers the interface in English, Romanian, Spanish, German, French, Danish, Italian, Polish, Brazilian Portuguese, European Portuguese, Lao, Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian and Japanese');
+      t.expect((await t.page.locator('.menu-langs button').allTextContents()).join(' ') === 'English Română Español Deutsch Français Dansk Italiano Polski Português (Brasil) Português (Portugal) ພາສາລາວ 简体中文 Ελληνικά Svenska ไทย Русский Українська Lietuvių 日本語 עברית', 'the help menu offers the interface in English, Romanian, Spanish, German, French, Danish, Italian, Polish, Brazilian Portuguese, European Portuguese, Lao, Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian and Japanese');
       await t.page.getByRole('menuitem', { name: 'About Lapin…' }).click();
       await t.wait(200);
       t.expect(await t.page.getByText('Helpware', { exact: true }).count() > 0, 'About Lapin says what helpware means');
@@ -21633,6 +21634,12 @@ export const scenes = [
       await t.wait(500);
       t.expect(await t.page.locator('[data-dim-auto-text]').isChecked(), 'automatic text placement is on');
       t.expect(await t.page.locator('[data-field=dim-text-leader]').inputValue() === '5', 'a leader past 5 mm on paper');
+      // Forum topic 415: one line per building side (off), and the rooms' chains, ends and no duplicates (on in a new project).
+      t.expect(!(await t.page.locator('[data-dim-align-sides]').isChecked()), 'strings on one line per side are off by default');
+      await t.page.locator('[data-dim-tab=rooms]').click();
+      t.expect(!(await t.page.locator('[data-dim-room-chains]').isChecked()), 'room chains are off by default');
+      t.expect(await t.page.locator('[data-dim-room-chain-ends]').count() === 1, 'the wall thickness at the ends has its tick');
+      t.expect(await t.page.locator('[data-dim-room-dedupe]').isChecked(), 'a new project leaves out duplicate room strings');
       await t.page.locator('[data-dimension-rules] button', { hasText: 'Cancel' }).click();
     },
   },
@@ -23251,7 +23258,7 @@ export const scenes = [
       const table = page.locator('[data-testid=part-params]');
       await table.waitFor({ timeout: 10_000 });
       await t.until(async () => (await table.locator('[data-part-param-row]').count()) === 6, 'Parameters lists the six parameters');
-      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 16, 'the bar has sixteen tools (the four panel tools last)');
+      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 17, 'the bar has seventeen tools (the four panel tools and Panel grain last)');
       // The picture shows the part alone, framed: the rest of the model hidden with Show model, then shown again.
       await page.locator('[data-field=part-show-model]').click();
       await t.wait(600);

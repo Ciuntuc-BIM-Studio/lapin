@@ -112,8 +112,9 @@ public sealed partial class DocumentFields : IDocumentFields
         yield return new("areas.built", "Built area", Area(ground == null ? null : Positive(foot[ground.Id])));
         yield return new("areas.gross", "Gross floor area", Area(Positive(foot.Values.Sum())));
         yield return new("areas.basement", "Basement area", Area(Positive(storeys.Where(s => s.Num("elevation") < BasementBelow).Sum(s => foot[s.Id]))));
-        // The rooms as each is shown (decision 471), so the usable area adds up the room table.
-        yield return new("areas.usable", "Usable area", Area(Positive(AreaRounding.Sum(m.OfClass(Rooms.Class).Select(r => Rooms.NetAreaOf(r, m, q.Geometry)), f.AreaStep, f.Units))));
+        // The rooms as each is shown (decision 471), so the usable area adds up the room table; outdoor spaces (terraces, loggias:
+        // IfcSpace EXTERNAL, decision 3591) are counted apart, not in it.
+        yield return new("areas.usable", "Usable area", Area(Positive(AreaRounding.Sum(m.OfClass(Rooms.Class).Where(r => r.PredefinedType != "EXTERNAL").Select(r => Rooms.NetAreaOf(r, m, q.Geometry)), f.AreaStep, f.Units))));
         yield return new("height.max", "Maximum height", MaxHeight(q) is { } h ? DocNumbers.Length(h, f) : null);
         yield return new("levels.text", "Height regime", LevelsText(storeys) is { Length: > 0 } t ? t : null);
         yield return new("counts.doors", "Doors", m.OfClass(IfcClass.Door).Count().ToString(CultureInfo.InvariantCulture));

@@ -1,0 +1,269 @@
+using System.Text.Json.Nodes;
+using Lapin.Model;
+
+namespace Lapin.Platform;
+
+/// <summary>
+/// A notebook cell run again replaces what its last run made, in its one step (docs/plan-python-notebook-2.md §1.3,
+/// decision 3502). <c>doc.begin {label, outputs: {source, cells | cell, mode?, keep?}}</c> opens the step as any begin,
+/// then, inside it: (1) deletes what each replacing cell's last run created and is still in the model; (2) puts back the
+/// values it changed on other elements where nobody changed them since (the others are kept and listed); and gets the
+/// old ids ready (<see cref="History.Reuse"/>) so that (3) what the run creates (4) takes them, the n-th new entity of a
+/// class the n-th old one's id. <c>doc.cell {cell}</c> marks where the next cell of a Run all begins. <c>doc.commit</c>
+/// records, from the step's own changes, what each cell made (<see cref="ScriptOutputs"/>), then keeps the step: one
+/// undo step, so Undo brings back the previous result with its record. A rollback leaves everything as it was.
+/// </summary>
+public sealed partial class Session
+{
+    /// <summary>The cell run going on in the open step, null when the step is not a notebook cell's.</summary>
+    sealed class CellRun(ScriptOutputs.RunSpec spec)
+    {
+        public ScriptOutputs.RunSpec Spec { get; } = spec;
+        /// <summary>What step (1) deleted (with what it took with it).</summary>
+        public HashSet<string> Deleted { get; } = new(StringComparer.Ordinal);
+        /// <summary>What step (2) put back: the cell whose record it came from and the value put back (the element's before any of that cell's runs).</summary>
+        public Dictionary<string, (string Cell, JsonObject Before)> Restored { get; } = new(StringComparer.Ordinal);
+        /// <summary>Elements changed by hand since and kept (Keep mine): left out of the cells' records.</summary>
+        public HashSet<string> KeptEdited { get; } = new(StringComparer.Ordinal);
+        /// <summary>Where each cell of a Run all began, as a count of the entities the step had touched (<see cref="History.StepEntityCount"/>).</summary>
+        public List<(string Cell, int At)> Marks { get; } = [];
+        /// <summary>The cell each old id was taken again in.</summary>
+        public Dictionary<string, string> ReusedIn { get; } = new(StringComparer.Ordinal);
+        public string Current => Marks.Count > 0 ? Marks[^1].Cell : Spec.Cells[0].Id;
+    }
+
+    CellRun? _cellRun;
+
+    /// <summary>Whether the open step is a notebook cell's run (<see cref="BeginCells"/>).</summary>
+    public bool CellRunOpen => _cellRun != null;
+
+    /// <summary>
+    /// <c>doc.begin {label, outputs}</c>: a step opened for a notebook's cells (<see cref="ScriptOutputs.Parse"/>), their last
+    /// runs' outputs replaced as the class says. Returns <c>{joined, deleted, restored, kept, keptEdited}</c> and the diff of
+    /// what was deleted and put back. Begun inside the connection's own open step, it only joins it (nothing is replaced).
+    /// </summary>
+    public JsonObject BeginCells(string label, JsonObject outputs, out Diff diff)
+    {
+        var spec = ScriptOutputs.Parse(outputs);
+        diff = Empty();
+        if (Begin(label)) return new JsonObject { ["joined"] = true };
+        try
+        {
+            var run = new CellRun(spec);
+            var deleting = new List<string>();
+            var restoring = new List<Entity>();
+            var pool = new IdReuse();
+            var kept = new JsonArray();
+            foreach (var cell in spec.Cells.Where(c => !c.Append))
+            {
+                if (ScriptOutputs.Find(_store, spec.Source, cell.Id) is not { } record) continue;
+                var r = ScriptOutputs.Read(record);
+                foreach (var made in r.Created)
+                {
+                    var now = _store.Get(made.Id);
+                    // Changed by hand since, and the user said Keep mine: it stays, theirs now, and its id is not given again.
+                    if (now != null && spec.Keep && ScriptOutputs.Hash(now) != made.Hash) { run.KeptEdited.Add(made.Id); continue; }
+                    if (now != null) deleting.Add(made.Id);
+                    pool.Add(made.Class, made.Id);
+                }
+                foreach (var c in r.Changes)
+                {
+                    if (_store.Get(c.Id) is not { } now || run.Deleted.Contains(c.Id) || deleting.Contains(c.Id)) continue;
+                    // Put back only where nobody changed it since the run; otherwise it is kept and said.
+                    if (ScriptOutputs.Hash(now) == c.Hash)
+                    {
+                        restoring.Add(ScriptOutputs.Restored(now, c.Before));
+                        run.Restored[c.Id] = (cell.Id, c.Before);
+                    }
+                    else kept.Add((JsonNode)c.Id);
+                }
+            }
+            var deletedElements = 0;
+            if (deleting.Count > 0 || restoring.Count > 0)
+            {
+                var t = Commit(label, edit =>
+                {
+                    if (deleting.Count > 0) deletedElements = DeleteOutputs(edit, deleting);
+                    foreach (var e in restoring) if (edit.Model.Get(e.Id) != null) edit.Replace(e);
+                }, Author);
+                if (t != null)
+                {
+                    var orders = new Dictionary<string, int>(StringComparer.Ordinal);
+                    foreach (var c in t.Entities)
+                        if (c.Before != null && c.After == null) { run.Deleted.Add(c.Id); orders[c.Id] = c.Order; }
+                    pool = WithOrders(spec, orders, run);
+                    diff = DiffAfter(t);
+                }
+            }
+            _history.Reuse = pool.Count > 0 ? pool : null;
+            _cellRun = run;
+            return new JsonObject
+            {
+                ["joined"] = false,
+                ["deleted"] = deletedElements,
+                ["restored"] = run.Restored.Count,
+                ["kept"] = kept,
+                ["keptEdited"] = new JsonArray([.. run.KeptEdited.Select(x => (JsonNode)x)]),
+            };
+        }
+        catch
+        {
+            RollbackStep();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// What the cells' last runs made taken out (step 1), as Delete takes elements out (what hangs on them with them): the
+    /// elements first; then the types and resources they made (a default wall type, its materials) only when nothing else
+    /// still uses them, so a wall drawn since with the cell's type keeps it (it stays, the project's from then on).
+    /// </summary>
+    int DeleteOutputs(IEdit edit, IReadOnlyList<string> ids)
+    {
+        bool Shared(string id) => edit.Model.Get(id) is { } e && (_catalog.Class(e.Class)?.Kind ?? "resource") is "type" or "resource";
+        var elements = ids.Where(id => edit.Model.Get(id) != null && !Shared(id)).ToList();
+        if (elements.Count > 0) RunIn(edit, "element.delete", new JsonObject { ["ids"] = new JsonArray([.. elements.Select(x => (JsonNode)x)]) });
+        var rest = ids.Where(id => edit.Model.Get(id) != null).ToHashSet(StringComparer.Ordinal);
+        if (rest.Count == 0) return elements.Count;
+        // Used by anything that stays: in a relationship with it, or named in its attributes.
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var id in rest)
+            foreach (var r in edit.Model.RelationsOf(id))
+                if (r.Related.Prepend(r.Relating).Any(x => x != id && !rest.Contains(x))) { used.Add(id); break; }
+        var lookup = rest.Except(used).ToDictionary(x => x, x => x, StringComparer.Ordinal);
+        if (lookup.Count > 0)
+            foreach (var e in _store.AnyOrder)
+                if (!rest.Contains(e.Id) && IdRewrite.Names(e.Attrs, lookup))
+                    foreach (var id in lookup.Keys.ToList())
+                        if (IdRewrite.Names(e.Attrs, new Dictionary<string, string> { [id] = id })) { used.Add(id); lookup.Remove(id); }
+        var free = rest.Where(id => !used.Contains(id)).ToList();
+        if (free.Count > 0) RunIn(edit, "element.delete", new JsonObject { ["ids"] = new JsonArray([.. free.Select(x => (JsonNode)x)]) });
+        return elements.Count;
+    }
+
+    /// <summary>The ids to give again, with the places they had in the model (known once they are deleted), in the order of the records.</summary>
+    IdReuse WithOrders(ScriptOutputs.RunSpec spec, Dictionary<string, int> orders, CellRun run)
+    {
+        var pool = new IdReuse();
+        foreach (var cell in spec.Cells.Where(c => !c.Append))
+            if (ScriptOutputs.Find(_store, spec.Source, cell.Id) is { } record)
+                foreach (var made in ScriptOutputs.Read(record).Created)
+                    if (!run.KeptEdited.Contains(made.Id)) pool.Add(made.Class, made.Id, orders.TryGetValue(made.Id, out var o) ? o : null);
+        return pool;
+    }
+
+    /// <summary><c>doc.cell {cell}</c>: the next part of the open step is this cell's (a Run all's cells, one after the other).</summary>
+    public void MarkCell(string? cell)
+    {
+        RefuseIfNotOwner();
+        if (_cellRun is not { } run) return;
+        var id = cell?.Trim() ?? "";
+        if (!run.Spec.Cells.Any(c => c.Id == id)) throw new CommandException($"The cell „{id}” is not one of this run's.");
+        run.Marks.Add((id, _history.StepEntityCount));
+    }
+
+    /// <summary>A command run inside an edit as <see cref="Execute(string, JsonObject, string, out JsonNode?)"/> runs it, with what follows from it.</summary>
+    void RunIn(IEdit edit, string command, JsonObject args)
+    {
+        var entry = _catalog.Command(command) ?? throw new CommandException($"Unknown command „{command}”.");
+        var ctx = new CommandContext(edit, _catalog, new QueryContext(this));
+        var r = entry.Handler(ctx, args);
+        Driven.After(ctx, edit, command);
+        foreach (var f in ctx.Services.All<ICommandFollowUp>()) r = f.After(ctx, edit, command, args, r);
+        TypeDefaults.Settle(edit);
+        Components.Settle(ctx, edit);
+    }
+
+    /// <summary>After an edit in a cell's run: the old ids its new entities took, noted for the cell running now; the edit's result with them.</summary>
+    JsonNode? AfterReuse(JsonNode? result)
+    {
+        if (_history.LastRenamed is not { Count: > 0 } renamed) return result;
+        if (_cellRun is { } run) foreach (var old in renamed.Values) run.ReusedIn[old] = run.Current;
+        return result == null ? null : IdRewrite.Apply(result.DeepClone(), renamed);
+    }
+
+    /// <summary>
+    /// The step's own changes as each cell's record (<see cref="ScriptOutputs"/>), written into the step: what it created
+    /// (new, or an id taken again), and the values it changed on elements it did not create with what they were before.
+    /// Null when there is nothing to write.
+    /// </summary>
+    Transaction? WriteCellRecords(CellRun run)
+    {
+        var spec = run.Spec;
+        var at = new Dictionary<string, int>(StringComparer.Ordinal);
+        var order = _history.StepEntityIds;
+        for (var i = 0; i < order.Count; i++) at.TryAdd(order[i], i);
+        string CellOf(string id)
+        {
+            if (run.ReusedIn.TryGetValue(id, out var c)) return c;
+            if (run.Marks.Count == 0 || !at.TryGetValue(id, out var i)) return run.Marks.Count > 0 ? run.Marks[^1].Cell : spec.Cells[0].Id;
+            var cell = spec.Cells[0].Id;
+            foreach (var m in run.Marks) if (m.At <= i) cell = m.Cell; else break;
+            return cell;
+        }
+        var created = spec.Cells.ToDictionary(c => c.Id, _ => new List<ScriptOutputs.Made>(), StringComparer.Ordinal);
+        var changed = spec.Cells.ToDictionary(c => c.Id, _ => new List<ScriptOutputs.Changed>(), StringComparer.Ordinal);
+        foreach (var c in _history.StepEntities)
+        {
+            if ((c.Before ?? c.After)!.Class is ScriptOutputs.Class or NotebookResults.Class) continue;
+            if (c.After is not { } after) continue;
+            if (c.Before == null || run.Deleted.Contains(c.Id))
+            {
+                created[CellOf(c.Id)].Add(new(c.Id, after.Class, ScriptOutputs.Hash(after)));
+                continue;
+            }
+            if (run.Restored.TryGetValue(c.Id, out var restored))
+            {
+                // Put back by step (2): changed again by the run, it keeps the value before any of the cell's runs.
+                if (!ScriptOutputs.Same(after, restored.Before))
+                    changed[restored.Cell].Add(new(c.Id, ScriptOutputs.Hash(after), restored.Before));
+                continue;
+            }
+            if (ScriptOutputs.Hash(c.Before) != ScriptOutputs.Hash(after))
+                changed[CellOf(c.Id)].Add(new(c.Id, ScriptOutputs.Hash(after), ScriptOutputs.BeforeOf(c.Before)));
+        }
+
+        var now = DateTimeOffset.UtcNow.ToString("O");
+        var records = new List<(Entity? Old, ScriptOutputs.Record? New)>();
+        foreach (var cell in spec.Cells)
+        {
+            var old = ScriptOutputs.Find(_store, spec.Source, cell.Id);
+            var made = created[cell.Id];
+            var changes = changed[cell.Id];
+            if (cell.Append && old != null)
+            {
+                // Each run adds: what the runs before made (still in the model) and what this one made; a value changed again keeps its first before.
+                var prev = ScriptOutputs.Read(old);
+                var ids = made.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+                made = [.. prev.Created.Where(m => _store.Get(m.Id) != null && !ids.Contains(m.Id)), .. made];
+                var mine = changes.ToDictionary(x => x.Id, StringComparer.Ordinal);
+                var merged = new List<ScriptOutputs.Changed>();
+                foreach (var p in prev.Changes)
+                {
+                    if (mine.Remove(p.Id, out var again)) merged.Add(p with { Hash = again.Hash });
+                    else if (_store.Get(p.Id) is { } e) merged.Add(p with { Hash = ScriptOutputs.Hash(e) });
+                }
+                merged.AddRange(changes.Where(x => mine.ContainsKey(x.Id)));
+                changes = merged;
+            }
+            if (made.Count == 0 && changes.Count == 0)
+            {
+                if (old != null) records.Add((old, null));
+                continue;
+            }
+            records.Add((old, new ScriptOutputs.Record(spec.Source, cell.Id, cell.Append, cell.Sha256, now, made, changes)));
+        }
+        if (records.Count == 0) return null;
+        _history.Reuse = null;
+        return Commit("Script outputs", edit =>
+        {
+            foreach (var (old, record) in records)
+            {
+                if (record == null) { if (old != null) edit.Remove(old.Id); continue; }
+                var attrs = ScriptOutputs.Attrs(record);
+                if (old == null) edit.Add(new Entity(edit.NewId(), ScriptOutputs.Class, ScriptOutputs.NameOf(record.Source, record.Cell), attrs));
+                else edit.Replace(old.With(attrs: attrs));
+            }
+        }, Author);
+    }
+}

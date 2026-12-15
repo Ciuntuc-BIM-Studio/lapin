@@ -4,7 +4,9 @@
  * value (typed: what follows moves too) and the text written over it, takes
  * points in and out, puts values moved by hand back on the line, and splits
  * into single dimensions; several selected that go on from one another join
- * into one string.
+ * into one string. A string of a group (forum topic 415) shows its place, its
+ * offset from the reference or its gap from the chain before (typed: the chain
+ * and those beyond it move), and is taken out of it; several are grouped.
  */
 
 import { useEffect, useState, type ReactNode } from 'react';
@@ -16,6 +18,8 @@ import type { DimensionInfo } from '../../viewport/dimensionEdit';
 import { LengthField, NumberField } from '../../shell/cells';
 import { VIEW_LEVEL_MODES, viewDatumChoice } from '../../shell/levelDatum';
 import { SpotMarkPicker } from '../core/symbols/SpotMarkPicker';
+import { runSteps } from '../../viewport/grips';
+import { offsetStep } from './dimGroups';
 import { SEG_ARROWS, SEG_ARROW_LABELS, SEG_DRAWN, SEG_DRAWN_LABELS, drawnArgs, drawnOf, segLooks, type SegDrawn } from './dimSegments';
 
 export function DimensionSection({ node }: { node: NodeDto }) {
@@ -101,6 +105,25 @@ export function DimensionSection({ node }: { node: NodeDto }) {
           {others.length > 0 && <button type="button" title="The selected dimensions, going on from one another on one dimension line, as one string"
             onClick={() => void execute('drafting.joinDimensions', { ids: [node.id, ...others] }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) select(id); })}>Join into a string</button>}
         </dd>
+      </>}
+      {!d.kind && d.group && <>
+        <dt title="The strings of a group stand one beyond the other, the first at its offset from what it measures, each other at its gap from the chain before">Group</dt>
+        <dd data-field="dimension-group">{`${d.group.index + 1} / ${d.group.count}`}{d.group.generator ? <span className="muted small"> · {d.group.generator === 'room' ? 'Room dimensions' : 'Exterior dimensions'}</span> : null}</dd>
+        <dt title={d.group.index === 0 ? 'From what the chain measures (the wall face, the room side) to its line: typed, the group moves, the measured points staying' : 'From the chain before to this one: typed, this chain and those beyond it move'}>
+          {d.group.index === 0 ? 'Offset from the reference' : 'Gap from the chain before'}
+        </dt>
+        <dd><LengthField metres={d.group.index === 0 ? d.group.offset ?? null : d.group.gap ?? null} testId="dimension-group-distance" min={1e-6} readOnly={node.editable === false}
+          onCommit={(v) => { const now = d.group!.index === 0 ? d.group!.offset : d.group!.gap; if (v != null && now != null) void runSteps([offsetStep(node.id, now, v)]); }} /></dd>
+        <dt />
+        <dd>
+          <button type="button" data-field="dimension-ungroup" title="This string on its own: a generated one becomes yours, and is never replaced when its group is made again" onClick={() => void execute('drafting.ungroupDimensions', { ids: [node.id] })}>Take out of group</button>
+          {d.group.count > 1 && <button type="button" title="Every string of the group" onClick={() => useUi.setState({ selected: d.group!.ids, selection: d.group!.ids[d.group!.ids.length - 1] })}>Select the group</button>}
+        </dd>
+      </>}
+      {!d.kind && others.length > 0 && others.some((id) => nodes.get(id)?.props.dimGroup !== node.props.dimGroup || !node.props.dimGroup) && <>
+        <dt />
+        <dd><button type="button" data-field="dimension-group-make" title="The selected parallel strings stacked as one group: a distance typed moves a chain and those beyond it"
+          onClick={() => void execute('drafting.groupDimensions', { ids: [node.id, ...others] })}>Group dimensions</button></dd>
       </>}
       {d.orphan && <>
         <dt />

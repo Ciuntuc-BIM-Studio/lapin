@@ -150,6 +150,34 @@ describe('glass merged in drawing order', () => {
     }
   });
 
+  it('keeps its order while the camera moves a little, writes it again after a large turn and when still (decision 3552)', () => {
+    const ws = [window3('a', 0, 0), window3('b', 0, 3), window3('c', 2, 1.5), window3('d', -2, 6)];
+    const { layer } = layerWith(...ws);
+    const tb = [...layer.through.values()][0];
+    const glassMeshes = ws.map((w) => w.children[1] as THREE.Mesh);
+    tb.order(camera([0, -12, 2]));
+    const orders = tb.orders;
+    layer.moving = true;
+    // A small turn while moving: the last order kept (no upload), the still frame owed.
+    tb.order(camera([0.5, -12, 2]));
+    expect(tb.orders).toBe(orders);
+    expect(tb.deferred).toBe(true);
+    // A large turn: written again for it, even while moving.
+    const far = camera([12, 2, 3]);
+    tb.order(far);
+    expect(tb.orders).toBe(orders + 1);
+    expect(drawn(tb.object)).toEqual(oneByOne(glassMeshes, far));
+    // Still again: exact for its camera, whatever the last turn was.
+    tb.order(camera([11.5, 2.5, 3]));
+    expect(tb.orders).toBe(orders + 1);
+    layer.moving = false;
+    const still = camera([11.5, 2.5, 3]);
+    tb.order(still);
+    expect(tb.orders).toBe(orders + 2);
+    expect(tb.deferred).toBe(false);
+    expect(drawn(tb.object)).toEqual(oneByOne(glassMeshes, still));
+  });
+
   it('hides each window whole and draws the batch, while nothing else blended of its render order is drawn', () => {
     const a = window3('a', 0), b = window3('b', 0, 3);
     const { scene, layer } = layerWith(a, b);

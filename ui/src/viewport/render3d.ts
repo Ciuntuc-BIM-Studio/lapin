@@ -302,13 +302,21 @@ export class Realism {
   /** What a moving frame leaves out (dynamicResolution.ts MOVING_EFFECTS, decision 2347): none when still. */
   private moving: { ao: boolean; glow: boolean } = { ao: true, glow: true };
 
-  /** The effects of the frames to come while the camera moves; all of them (`{ ao: true, glow: true }`) when it is still. */
-  setMovingEffects(fx: { ao: boolean; glow: boolean }): void {
-    if (fx.ao === this.moving.ao && fx.glow === this.moving.glow) return;
-    this.moving = { ao: fx.ao, glow: fx.glow };
-    this.applyOcclusion();
-    this.applyGlow();
+  /**
+   * The effects of the frames to come while the camera moves; all of them (`{ ao: true, glow: true }`) when it is still. True
+   * when such a frame is not the still one's picture (an effect this display draws is left out): the still frame is then owed.
+   */
+  setMovingEffects(fx: { ao: boolean; glow: boolean }): boolean {
+    if (fx.ao !== this.moving.ao || fx.glow !== this.moving.glow) {
+      this.moving = { ao: fx.ao, glow: fx.glow };
+      this.applyOcclusion();
+      this.applyGlow();
+    }
+    return (!!this.occlusion && this.spec.ao && !fx.ao) || (this.glowWanted() && !fx.glow);
   }
+
+  /** Whether this display draws the glow when still: the medium and realistic views, when the viewer keeps it. */
+  private glowWanted(): boolean { return !!this.glow && (this.profile === 'medium' || this.profile === 'realistic') && useLiveLight.getState().glow; }
 
   private applyOcclusion(): void {
     if (this.occlusion) this.occlusion.enabled = this.spec.ao && this.moving.ao;
@@ -316,7 +324,7 @@ export class Realism {
 
   /** The glow on or off: the medium and realistic views, when the viewer keeps it (View → Display quality). */
   applyGlow(): void {
-    if (this.glow) this.glow.enabled = (this.profile === 'medium' || this.profile === 'realistic') && useLiveLight.getState().glow && this.moving.glow;
+    if (this.glow) this.glow.enabled = this.glowWanted() && this.moving.glow;
   }
 
   /** How far into the night it is (nightOf): the exposure opens, the sky and its light fade, the stars come out. */

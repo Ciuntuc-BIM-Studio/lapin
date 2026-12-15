@@ -51,6 +51,13 @@ namespace Lapin.Analysis.Design;
 /// <param name="FtieInt">
 /// The internal tie's design tensile force, 9.10.2.3(3) (20 kN/m recommended), per metre of width at each floor and roof.
 /// </param>
+/// <param name="SigmaCpK1">k1 of 6.2.2(1) eq. 6.2a/b, the axial stress's coefficient in VRd,c (0.15 recommended).</param>
+/// <param name="AlphaCt">αct of 3.1.6(2)P, the concrete's design tensile strength's coefficient (1.0 recommended).</param>
+/// <param name="FlangeShearK">
+/// k of 6.2.4(6): up to k fctd the web–flange junction needs no transverse reinforcement above flexure's (0.4 recommended).
+/// </param>
+/// <param name="CotThetaFCompression">The largest cot θf of a compression flange, 6.2.4(4) (2.0 recommended).</param>
+/// <param name="CotThetaFTension">The largest cot θf of a tension flange, 6.2.4(4) (1.25 recommended).</param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -61,7 +68,9 @@ public sealed record ConcreteNdp(
     double KSimple = 1.0, double KEnd = 1.3, double KInterior = 1.5, double KCantilever = 0.4, double KFlat = 1.2,
     double GammaC = 1.5, double GammaS = 1.15, double AlphaCc = 1.0,
     double? LeverArmMax = null,
-    double PunchK = 1.5, double FtieInt = 20)
+    double PunchK = 1.5, double FtieInt = 20,
+    double SigmaCpK1 = 0.15, double AlphaCt = 1.0,
+    double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";
