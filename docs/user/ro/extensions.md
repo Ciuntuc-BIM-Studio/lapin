@@ -104,6 +104,12 @@ Cheia e păstrată **pe acest calculator** (în setările Lapin), deci o scrii o
 
 Dacă vânzătorul rambursează cumpărarea sau dezactivează cheia, extensia **nu mai primește actualizări**, iar Instalate spune asta; ce e instalat **rămâne**. **Uită cheia de licență** din Instalate șterge cheia păstrată pentru o extensie (următoarea actualizare o cere din nou). O extensie plătită se instalează și în browser, din magazin, cu aceeași cheie.
 
+## Instalare din fișier
+
+**Instalează din fișier…** din josul ferestrei (sau **Fișier → Instalează o extensie din fișier…**) primește de pe acest calculator un pachet `.lapinext` sau `.zip`, iar **Dintr-un dosar…** un dosar; tragerea unui `.lapinext` sau `.zip` peste fereastră face același lucru. Lapin îl **citește** mai întâi și arată ce conține (unelte Python, o parte de interfață, o parte de motor), ce cere să facă, SHA-256 și orice motiv pentru care nu poate fi instalat; nu se instalează nimic până nu bifezi că ai citit și ai încredere în sursa lui.
+
+Un pachet instalat așa e marcat **Neverificat**: Lapin Extensions nu l-a verificat și nu l-a semnat, iar autorul este doar ce spune pachetul. Uneltele lui Python intră imediat în **Uneltele mele**; părțile de interfață și de motor se încarcă la repornirea Lapin. În **Instalate**, **Actualizează din fișier…** îl înlocuiește cu un pachet mai nou cu același id. Instalarea din fișier merge doar în aplicația desktop.
+
 ## Alt catalog
 
 **Catalog…**, jos în dialog, setează adresa catalogului: o adresă https sau calea unui `index.json` de pe acest calculator ori dintr-un folder partajat (catalogul propriu al unui birou). Lasă-l gol pentru catalogul Lapin. Săgeata de lângă el citește catalogul din nou. Un catalog propriu nu trebuie să fie semnat: Lapin spune atunci deasupra listei că **nu e semnat de Lapin Extensions**, așa că instalează din el doar dacă ai încredere în cine îl ține. Un catalog a cărui semnătură nu se potrivește nu este citit niciodată.

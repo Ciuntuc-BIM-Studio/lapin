@@ -41,6 +41,13 @@ export interface EngineExtension {
   revoked?: { reason: string; date: string };
   license?: string;
   module?: string;
+  /** Where it came from: the store (Verified) or a file or folder the user installed (decision 3512). */
+  source?: 'store' | 'sideload';
+  verified?: boolean;
+  author?: string;
+  folder?: boolean;
+  path?: string;
+  sha256?: string;
 }
 
 export interface ModulesAnswer { contract: string; restart: boolean; installed: EngineExtension[] }
