@@ -462,11 +462,11 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
-    public void An_edge_column_gets_its_punching_check_on_the_reduced_perimeter()
+    public void An_edge_column_gets_its_punching_check_on_its_edge_control_perimeter()
     {
         var (f, slab, _) = FlatSlabWithColumn();
         // A 300 × 300 column on the slab's edge a quarter along it: its basic control perimeter at 2d leaves the slab across that
-        // one side, so 6.4.2(1) (Figure 6.20) cuts it to the part inside — three faces and two quarter arcs, u1* = c2 + 2c1 + 2πd —
+        // one side, so 6.4.2(4) (Figure 6.15) cuts it to the part inside — three faces and two quarter arcs, u1 = c2 + 2c1 + 2πd —
         // and its β is 1.4, Figure 6.21N's simplified value for an edge column (6.4.3(3)). The fixture's four columns at the middle
         // of each edge are edge columns too; the four at the corners have the frame's beams running into them both ways.
         var type = (string)f.Run("structure.createColumnType", new JsonObject
@@ -482,19 +482,20 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         // d = the slab's 200 mm less the project's 30 mm cover and 16 mm bar where no top set reaches this column: 0.154 m.
         Assert.Equal(0.154, Val(check, "d"), 3);
         var d = Val(check, "d");
-        // u0 = min(c2 + 2c1, c2 + 3d) = min(0.9, 0.762) m (6.4.5(3)) and u1* = c2 + 2c1 + 2πd = 0.9 + 2π·0.154 = 1.868 m
-        // (6.4.2(1), Figure 6.20); the full basic perimeter it was cut from is 2(c1 + c2) + 4πd = 2.535 m.
+        // u0 = min(c2 + 2c1, c2 + 3d) = min(0.9, 0.762) m (6.4.5(3)) and u1 = c2 + 2c1 + 2πd = 0.9 + 2π·0.154 = 1.868 m
+        // (6.4.2(4), Figure 6.15); an interior column's u1 = 2(c1 + c2) + 4πd = 2.535 m is shown beside it.
         Assert.Equal(0.762, Val(check, "u0"), 3);
-        Assert.Equal(0.9 + 2 * Math.PI * d, Val(check, "u1*"), 3);
-        Assert.Equal(1.2 + 4 * Math.PI * d, Val(check, "u1"), 3);
+        Assert.Equal(0.9 + 2 * Math.PI * d, Val(check, "u1"), 3);
+        Assert.Equal(1.2 + 4 * Math.PI * d, Val(check, "u1 (interior)"), 3);
         Assert.Equal(1.4, Val(check, "β"), 3);
-        Assert.True(Val(check, "u1*") < Val(check, "u1"));
+        Assert.True(Val(check, "u1") < Val(check, "u1 (interior)"));
         Assert.True(Val(check, "vEd,u0") < Val(check, "vRd,max"));
         Assert.Contains("Figure 6.21N's simplified value for an edge column", (string?)check["note"]);
-        Assert.Contains("u1* = c2 + 2c1 + 2πd", (string?)check["note"]);
+        Assert.Contains("basic control perimeter u1 = c2 + 2c1 + 2πd", (string?)check["note"]);
+        Assert.Contains("6.4.2(4), Figure 6.15", (string?)check["note"]);
         // The fixture's own columns at the middle of each edge have their centres on the edge, so half of each stands outside the
         // slab: they are named with that reason rather than checked on a loaded area the slab does not hold.
-        var across = (string)s["notes"]!.AsArray().Single(n => ((string?)n)!.StartsWith("Punching (6.4) is not checked at 4 columns the reduced control perimeter"))!;
+        var across = (string)s["notes"]!.AsArray().Single(n => ((string?)n)!.StartsWith("Punching (6.4) is not checked at 4 columns the edge or corner control perimeter"))!;
         Assert.Contains("stands across the slab's edge, so its loaded area is not wholly in the slab", across);
         Assert.DoesNotContain("CE30x30", across);
     }
@@ -564,7 +565,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void A_column_whose_control_perimeter_is_cut_at_a_reentrant_corner_is_named()
     {
-        // 6.4.2(1) Figure 6.20 gives the reduced perimeters of a column at a slab's own corner, where the control perimeter at 2d
+        // 6.4.2(4) Figure 6.15 gives the control perimeter of a column at a slab's own corner, where the perimeter at 2d
         // is cut by two sides meeting there. A notch in the slab's outline cuts it at a re-entrant corner instead, where the slab
         // wraps round the column on three sides: the corner formula's single quarter arc does not describe that cut, so the column
         // is named in the slab's notes rather than read on the full interior perimeter as if nothing cut it.
@@ -590,7 +591,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 1.8, ["y"] = 1.4 });
         var surface = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!.AsObject();
         var notes = surface["notes"]!.AsArray().Select(n => (string)n!).ToList();
-        Assert.Contains(notes, n => n.Contains("CC100x100") && n.Contains("the control perimeter is cut at a re-entrant corner of the slab, which Figure 6.20 does not cover"));
+        Assert.Contains(notes, n => n.Contains("CC100x100") && n.Contains("the control perimeter is cut at a re-entrant corner of the slab, which Figure 6.15 does not cover"));
         Assert.DoesNotContain(surface["checks"]!.AsArray(), c => ((string?)c!["key"])?.StartsWith("concrete.punching") == true);
     }
 
@@ -634,7 +635,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var t = AnalysisRunTests.Frame6x4(rebar: true);
         var f = t.F;
         // The frame's beams are taken away, so the slab bears on its four columns alone: each stands at a corner of the slab with
-        // its two faces on the slab's edges, and 6.4.2(1) (Figure 6.20) cuts the control perimeter to two faces and one quarter arc.
+        // its two faces on the slab's edges, and 6.4.2(4) (Figure 6.15) cuts the control perimeter to two faces and one quarter arc.
         f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(t.Beams.Select(b => (JsonNode)b!).ToArray()) });
         f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
         var s = Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
@@ -643,20 +644,21 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(4, punches.Count);
         var check = punches[0];
         var d = Val(check, "d");
-        // u0 = min(c1 + c2, 3d) = min(0.6, 0.462) m (6.4.5(3)) and u1* = c1 + c2 + πd = 0.6 + π·0.154 = 1.084 m (Figure 6.20).
+        // u0 = min(c1 + c2, 3d) = min(0.6, 0.462) m (6.4.5(3)) and u1 = c1 + c2 + πd = 0.6 + π·0.154 = 1.084 m
+        // (6.4.2(4), Figure 6.15).
         Assert.Equal(0.462, Val(check, "u0"), 3);
-        Assert.Equal(0.6 + Math.PI * d, Val(check, "u1*"), 3);
+        Assert.Equal(0.6 + Math.PI * d, Val(check, "u1"), 3);
         Assert.Equal(1.5, Val(check, "β"), 3);
         Assert.Contains("Figure 6.21N's simplified value for a corner column", (string?)check["note"]);
-        Assert.Contains("u1* = c1 + c2 + πd", (string?)check["note"]);
-        Assert.DoesNotContain(s["notes"]!.AsArray(), n => ((string?)n)!.Contains("edge or a corner column does not reach"));
+        Assert.Contains("basic control perimeter u1 = c1 + c2 + πd", (string?)check["note"]);
+        Assert.DoesNotContain(s["notes"]!.AsArray(), n => ((string?)n)!.Contains("edge or corner control perimeter of 6.4.2(4)"));
     }
 
     [Fact]
     public void A_column_whose_faces_do_not_run_along_the_slabs_edge_is_named_not_guessed()
     {
         var (f, slab, _) = FlatSlabWithColumn();
-        // The same column turned 45° on the slab's edge: the faces of Figure 6.20 are no longer the ones the edge cuts, and u0's
+        // The same column turned 45° on the slab's edge: the faces of Figure 6.15 are no longer the ones the edge cuts, and u0's
         // face lengths of 6.4.5(3) have nothing to be measured along, so the column is named in the surface's notes instead.
         var type = (string)f.Run("structure.createColumnType", new JsonObject
         {
@@ -667,7 +669,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var s = Q(f, "check", new JsonObject { ["id"] = slab })["surfaces"]!.AsArray()[0]!.AsObject();
         output.WriteLine(s["notes"]!.ToJsonString());
         var note = (string)s["notes"]!.AsArray().Single(n => ((string?)n)!.Contains("does not reach"))!;
-        Assert.Contains("CS30x30 (its sides do not run along the slab's edge, so the face perimeters of 6.4.2(1) (Figure 6.20) are not worked out)", note);
+        Assert.Contains("CS30x30 (its sides do not run along the slab's edge, so the face perimeters of 6.4.2(4) (Figure 6.15) are not worked out)", note);
     }
 
     [Fact]
@@ -989,8 +991,9 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     /// <summary>
-    /// The slab's surface and its one punching check at an interior column (the perimeter shown is "u1": an edge or a corner
-    /// column's is "u1*"), as analysis.check answers them, or the one whose name holds <paramref name="column"/>.
+    /// The slab's surface and its one punching check at an interior column (the perimeter shown is "u1"; an edge or a corner
+    /// column also shows an interior column's "u1 (interior)"), as analysis.check answers them, or the one whose name holds
+    /// <paramref name="column"/>.
     /// </summary>
     static (JsonObject Check, JsonObject Surface) PunchingOf(Fixture f, string slab, string? column = null)
     {
@@ -998,7 +1001,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var all = s["checks"]!.AsArray().Select(c => c!.AsObject()).Where(c => ((string?)c["key"])?.StartsWith("concrete.punching") == true).ToList();
         return (column == null
             ? all.Single(c => c["values"]!.AsArray().Any(v => (string?)v!["name"] == "u1")
-                && !c["values"]!.AsArray().Any(v => (string?)v!["name"] == "u1*"))
+                && !c["values"]!.AsArray().Any(v => (string?)v!["name"] == "u1 (interior)"))
             : all.Single(c => ((string?)c["name"])!.Contains(column)), s);
     }
 

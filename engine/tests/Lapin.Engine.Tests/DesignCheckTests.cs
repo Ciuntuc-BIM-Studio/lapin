@@ -386,13 +386,13 @@ public class DesignCheckTests
     }
 
     [Fact]
-    public void Clause_6_4_2s_reduced_control_perimeter_at_an_edge_column()
+    public void Clause_6_4_2s_edge_column_control_perimeter()
     {
         // The Concrete Centre, "Worked Examples to Eurocode 2" (CCIP-041, 2009), 3.4.11 "Punching shear, edge column", pages 85-86: a
         // 400 × 400 column at the edge of a 250 mm slab of C30/30, the edge parallel to c2 = 400 mm and c1 = 400 mm across it, the
         // ULS shear VEd 609.5 kN, β = 1.4 (Figure 6.21N, the recommended value at an edge column).
         // u0 = min(c2 + 2c1, c2 + 3d) = min(1200, 1150) = 1150 mm and vEd there = 1.4 · 609.5/(1.15 · 0.25) = 2.97 MPa (page 85).
-        // u1* = c2 + 2c1 + 2πd = 400 + 800 + 2π · 250 = 2771 mm (Figure 6.20; page 86) and vEd there = 1.4 · 609.5/(2.771 · 0.25) = 1.23 MPa.
+        // u1 = c2 + 2c1 + 2πd = 400 + 800 + 2π · 250 = 2771 mm (6.4.2(4), Figure 6.15; page 86) and vEd there = 1.4 · 609.5/(2.771 · 0.25) = 1.23 MPa.
         // ρl from their bars: 3818 mm² over 1900 mm and 1997 mm² over 1150 mm, each at 250 mm deep, so ρy = 0.8038 % and ρz = 0.6946 %,
         // √(ρy ρz) = 0.7473 %, k = 1 + √(200/250) = 1.894 and vRd,c = 0.12 · 1.894 · (100 · 0.007473 · 30)^(1/3) = 0.64 MPa (page 86) ≥ vmin.
         var c30 = new ConcreteValues(30e6);
@@ -408,7 +408,7 @@ public class DesignCheckTests
         Assert.Equal(640.8, r.VRdc, 0);
         Assert.Equal(499.9, r.Vmin, 0);
         Assert.True(r.VEd1 > r.VRdc);
-        // The perimeters the clause gives, on their own: u1* is the part of the basic perimeter u1 = 2(c1 + c2) + 4πd the slab holds.
+        // The perimeters the clause gives, on their own: the edge column's u1 is the part of an interior column's 2(c1 + c2) + 4πd the slab holds.
         var (edgeU0, edgeU1) = ConcreteDesign.EdgePerimeters(0.4, 0.4, 0.25);
         Assert.Equal(1.150, edgeU0, 6);
         Assert.Equal(2.770796, edgeU1, 6);
@@ -428,19 +428,19 @@ public class DesignCheckTests
         Assert.Equal(722, links.Asw * 1e6, 0);
         Assert.Equal(35.6, links.AswMin * 1e6, 0);
         Assert.Equal(4.147, links.ULast, 3);
-        // A column whose u1* is under vRd,c needs no links, and the same column with the interior perimeter would read a lower stress:
+        // A column whose u1 is under vRd,c needs no links, and the same column with the interior perimeter would read a lower stress:
         // cutting the perimeter to the part in the slab is what makes vEd there 1.23 MPa and not 0.72.
         Assert.Null(ConcreteDesign.PunchingReinforcementEdge(0.4, 0.4, 0.25, 200, 1.4, asx, asy, c30));
         Assert.True(r.VEd1 > ConcreteDesign.Punching(0.4, 0.4, 0.25, 609.5, 1.4, asx, asy, c30).VEd1);
     }
 
     [Fact]
-    public void Clause_6_4_2s_reduced_control_perimeter_at_a_corner_column()
+    public void Clause_6_4_2s_corner_column_control_perimeter()
     {
-        // 6.4.2(1) and Figure 6.20 at a corner column: two of the loaded area's faces and one quarter arc of radius 2d, and
+        // 6.4.2(4) and Figure 6.15 at a corner column: two of the loaded area's faces and one quarter arc of radius 2d, and
         // 6.4.5(3)'s face perimeter u0 = min(c1 + c2, 3d) there. A 400 × 400 column at d = 250 mm, VEd 400 kN, β = 1.5 (Figure
-        // 6.21N, the recommended value at a corner column): u0 = min(800, 750) = 750 mm and u1* = 800 + π · 250 = 1585 mm.
-        // vEd at u0 = 1.5 · 400/(0.75 · 0.25) = 3.2 MPa, under vRd,max 3.6; at u1* = 1.5 · 400/(1.585 · 0.25) = 1.514 MPa.
+        // 6.21N, the recommended value at a corner column): u0 = min(800, 750) = 750 mm and u1 = 800 + π · 250 = 1585 mm.
+        // vEd at u0 = 1.5 · 400/(0.75 · 0.25) = 3.2 MPa, under vRd,max 3.6; at u1 = 1.5 · 400/(1.585 · 0.25) = 1.514 MPa.
         var c30 = new ConcreteValues(30e6);
         var (asx, asy) = (0.008038 * 0.25, 0.006946 * 0.25);
         var (cornerU0, cornerU1) = ConcreteDesign.CornerPerimeters(0.4, 0.4, 0.25);

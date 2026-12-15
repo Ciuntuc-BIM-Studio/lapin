@@ -1075,7 +1075,8 @@ public sealed class DesignRun
     }
 
     /// <summary>
-    /// Punching shear (6.4) of a flat slab at its columns: one check an interior rectangular or circular column, with the reaction the
+    /// Punching shear (6.4) of a flat slab at its columns: one check each rectangular or circular column — interior, edge or
+    /// corner — with the reaction the
     /// slab hands that column in each ultimate combination, the mean effective depth of 6.4.4(1) (from the top bars laid,
     /// <see cref="ProvidedSlabSteel"/>) and the tension steel ratio ρl. The reaction is the column below's compression at the slab
     /// less the one above's (N tension positive in the solver), so a storey's slab gets the load it actually passes down. ρl is the
@@ -1093,9 +1094,11 @@ public sealed class DesignRun
     /// for two of each way and which carry the internal ties of 9.10.2.3, checked once for the slab. σcp is the slab's in-plane stress
     /// at the column's node (6.4.4(1): σcp = (σcy + σcz)/2, compression positive, from the shells' nodal membrane forces in each
     /// combination — the node's value, not the full-bay mean the clause defines, exact for a uniform field), which raises vRd,c in compression and lowers it in tension; column capitals and drop panels are not read, and
-    /// the note says so. Every column left out is named in the surface's notes with the reason: an edge or a corner column
-    /// (the reduced perimeter and its β are not worked out), a column whose control perimeter an opening shortens, and a section neither
-    /// rectangular nor circular (u0 and u1 are worked out for those two). A column that beams frame into along two plan directions on this
+    /// the note says so. Every column left out is named in the surface's notes with the reason: an edge or a corner column whose
+    /// control perimeter of 6.4.2(4) (Figure 6.15) this check cannot take (a round column, one standing across the edge, one whose
+    /// faces do not run along it, one cut at a re-entrant corner, one near more than two sides), a column whose control perimeter an
+    /// opening shortens, and a section neither rectangular nor circular (u0 and u1 are worked out for those two). A column that beams
+    /// frame into along two plan directions on this
     /// slab is left out (a beam-and-slab floor, not a flat slab: the beams carry the slab's load to it), named in the surface's notes;
     /// beams along one direction only keep the check, with the whole reaction, on the safe side.
     /// </summary>
@@ -1170,8 +1173,8 @@ public sealed class DesignRun
         }
         // Two directions: some pair of the beams more than 30° off parallel.
         static bool TwoWays(List<(double X, double Y)> dirs) => dirs.Any(a => dirs.Any(b => Math.Abs(a.X * b.Y - a.Y * b.X) > 0.5));
-        // Edge and corner columns whose reduced perimeter this check cannot take, each with what stops it.
-        var unreduced = new List<(string Name, string Why)>();
+        // Edge and corner columns whose control perimeter of 6.4.2(4) (Figure 6.15) this check cannot take, each with what stops it.
+        var uncovered = new List<(string Name, string Why)>();
         var openings = new List<string>();
         // The internal tie of 9.10.2.3 runs in the bottom bars through every column: the least of them governs the slab.
         var (tieX, tieY, tieAt) = (double.MaxValue, double.MaxValue, "");
@@ -1212,8 +1215,8 @@ public sealed class DesignRun
                 : (Math.Abs(sh.Depth * Math.Cos(turn)) + Math.Abs(sh.Width * Math.Sin(turn)),
                    Math.Abs(sh.Depth * Math.Sin(turn)) + Math.Abs(sh.Width * Math.Cos(turn)));
             // The rectangle's two side directions (depth on local 2, width on local 3) and its half-size along any plan direction:
-            // the edge and corner perimeters of Figure 6.20 are those of the column's sides, so the sides have to run along the
-            // slab's edge and this is the column's width across it.
+            // the edge and corner perimeters of 6.4.2(4) (Figure 6.15) are those of the column's sides, so the sides have to run
+            // along the slab's edge and this is the column's width across it.
             var (eDepth, eWidth) = (new Vec2(Math.Cos(turn), Math.Sin(turn)), new Vec2(-Math.Sin(turn), Math.Cos(turn)));
             double HalfExtent(Vec2 u) => round
                 ? sh.Width / 2
@@ -1289,15 +1292,15 @@ public sealed class DesignRun
             var (barsX, barsY) = BarsThrough(under, cw, cd, c.Bar);
             var (tieXHere, tieYHere) = (under.X ?? layers[0][j], under.Y ?? layers[1][j]);
             if (Math.Min(tieXHere, tieYHere) < Math.Min(tieX, tieY)) (tieX, tieY, tieAt) = (tieXHere, tieYHere, shown);
-            // 6.4.2(1), Figure 6.20: at an interior column the basic control perimeter at 2d (u1 = u0 + 4πd) stays inside the slab's
+            // 6.4.2(4), Figure 6.15: at an interior column the basic control perimeter at 2d (u1 = u0 + 4πd) stays inside the slab's
             // outline. Where an edge of the slab cuts it, only the part inside the slab counts: a column at one edge keeps the three
-            // sides of its face and two quarter arcs of radius 2d, u1* = c2 + 2c1 + 2πd, at two edges (a corner column) two sides and
-            // one arc, u1* = c1 + c2 + πd, and u0 is the face perimeter there, 1.5d up each side at most (6.4.5(3)). β is Figure
+            // sides of its face and two quarter arcs of radius 2d, u1 = c2 + 2c1 + 2πd, at two edges (a corner column) two sides and
+            // one arc, u1 = c1 + c2 + πd, and u0 is the face perimeter there, 1.5d up each side at most (6.4.5(3)). β is Figure
             // 6.21N's simplified value for the position, 1.4 at an edge column and 1.5 at a corner one (6.4.3(3)).
             var sides = NearEdges(outline, centre, double.MaxValue);
             // A side cuts the basic control perimeter where the rounded offset of the column by 2d leaves the slab across it: the
             // side's segment, its ends included, comes within 2d of the column's section. The side's supporting line sets the
-            // setback the reduced perimeter is measured from; the segment's nearest point sets the ring's clearance.
+            // setback the control perimeter is measured from; the segment's nearest point sets the ring's clearance.
             var cutAt = Enumerable.Range(0, sides.Count)
                 .Where(i => SectionDistance(outline[sides[i].At], outline[(sides[i].At + 1) % outline.Count], centre, turn, round, sh.Depth, sh.Width) < 2 * d - 1e-9)
                 .ToList();
@@ -1308,23 +1311,23 @@ public sealed class DesignRun
             var (c1Loaded, c2Loaded) = (0.0, 0.0);
             if (position != "interior")
             {
-                // The reduced perimeters are the rectangle's own (Figure 6.20), so a round column keeps out, as does one standing
-                // across the slab's edge (part of the loaded area is not in the slab) and one whose faces do not run along the edges
-                // it is near. Each is named in the surface's notes with what stops it, rather than passed over in silence.
-                var why = round ? "the reduced perimeter of 6.4.2(1) (Figure 6.20) is worked out for a rectangular column"
-                    : cut.Count > 2 ? "the control perimeter leaves the slab across more than two of its sides, which Figure 6.20 does not cover"
+                // The edge and corner perimeters of 6.4.2(4) (Figure 6.15) are the rectangle's own, so a round column keeps out, as
+                // does one standing across the slab's edge (part of the loaded area is not in the slab) and one whose faces do not
+                // run along the edges it is near. Each is named in the surface's notes with what stops it, rather than passed over.
+                var why = round ? "the edge and corner perimeters of 6.4.2(4) (Figure 6.15) are worked out for a rectangular column"
+                    : cut.Count > 2 ? "the control perimeter leaves the slab across more than two of its sides, which Figure 6.15 does not cover"
                     : cut.Count >= 2 && Math.Abs(Vec2.Dot(cut[0].Out, cut[1].Out)) > Math.Sin(Math.PI / 180)
-                        ? "its two nearest slab edges are not at a right angle, so the corner perimeter of Figure 6.20 does not apply"
+                        ? "its two nearest slab edges are not at a right angle, so the corner perimeter of Figure 6.15 does not apply"
                     : cut.Count == 2 && Reentrant(outline, cut[0].At, cut[1].At)
-                        ? "the control perimeter is cut at a re-entrant corner of the slab, which Figure 6.20 does not cover"
+                        ? "the control perimeter is cut at a re-entrant corner of the slab, which Figure 6.15 does not cover"
                     : cut.Any(e => !Along(e.Along, eDepth) && !Along(e.Along, eWidth))
-                        ? "its sides do not run along the slab's edge, so the face perimeters of 6.4.2(1) (Figure 6.20) are not worked out"
+                        ? "its sides do not run along the slab's edge, so the face perimeters of 6.4.2(4) (Figure 6.15) are not worked out"
                     : cut.Any(e => e.Line < HalfExtent(e.Out) - 1e-3)
                         ? "the column stands across the slab's edge, so its loaded area is not wholly in the slab"
                         : null;
                 if (why != null)
                 {
-                    unreduced.Add((shown, why));
+                    uncovered.Add((shown, why));
                     continue;
                 }
                 // The side the edge cuts is the column's own only where its face stands on the edge: a column set back by e keeps e
@@ -1423,7 +1426,7 @@ public sealed class DesignRun
             var need = ConcreteDesign.PunchingAt(u0Here, u1Here, d, worstVEd, worstBeta, requiredX, requiredY, c, worstSigmaCp);
             // 6.4.5: the links themselves and the layout 9.4.3 details them in, or null when vEd at u1 is under vRd,c (or the slab
             // crushes at u0, where no reinforcement helps). The rings take the column's own shape, so at an edge or a corner column
-            // they stand where its reduced perimeter reaches uout.
+            // they stand where its control perimeter reaches uout.
             var links = position switch
             {
                 "edge" => ConcreteDesign.PunchingReinforcementEdge(c1Here, c2Here, d, worstVEd, worstBeta, asx, asy, c, worstSigmaCp, c1Loaded, c2Loaded),
@@ -1482,9 +1485,9 @@ public sealed class DesignRun
                 + (unsettled ? "The depth and the strip its bars are counted in alternate as a set's region edge meets the strip's edge, so the shallowest depth the passes reached is taken, on the safe side. " : "")
                 + (round ? $"The loaded area is the column's circle of Ø{sh.Width:0.###} m: u0 = πD, u1 = u0 + 4πd. " : "")
                 + (position == "edge"
-                    ? $"The column stands at the slab's edge: u0 = min(2c1 + c2, c2 + 3d) = {u0Here:0.####} m (6.4.5(3)) and the reduced control perimeter u1* = c2 + 2c1 + 2πd = {u1Here:0.####} m against the full u1 = {u1full:0.####} m (6.4.2(1), Figure 6.20), c1 = {c1Here:0.###} m across the edge and c2 = {c2Here:0.###} m along it. "
+                    ? $"The column stands at the slab's edge: u0 = min(2c1 + c2, c2 + 3d) = {u0Here:0.####} m (6.4.5(3)) and the basic control perimeter u1 = c2 + 2c1 + 2πd = {u1Here:0.####} m (6.4.2(4), Figure 6.15), against the interior column's u1 = {u1full:0.####} m, c1 = {c1Here:0.###} m across the edge and c2 = {c2Here:0.###} m along it. "
                     : position == "corner"
-                        ? $"The column stands at a corner of the slab: u0 = min(c1 + c2, 3d) = {u0Here:0.####} m (6.4.5(3)) and the reduced control perimeter u1* = c1 + c2 + πd = {u1Here:0.####} m against the full u1 = {u1full:0.####} m (6.4.2(1), Figure 6.20), c1 = {c1Here:0.###} m and c2 = {c2Here:0.###} m its two sides. "
+                        ? $"The column stands at a corner of the slab: u0 = min(c1 + c2, 3d) = {u0Here:0.####} m (6.4.5(3)) and the basic control perimeter u1 = c1 + c2 + πd = {u1Here:0.####} m (6.4.2(4), Figure 6.15), against the interior column's u1 = {u1full:0.####} m, c1 = {c1Here:0.###} m and c2 = {c2Here:0.###} m its two sides. "
                         : "")
                 + (short_.Count > 0 ? $"The bars laid are below the design's need in {string.Join(" and ", short_)}: ρl takes the bars that are there. " : "")
                 + Links(links)
@@ -1502,13 +1505,13 @@ public sealed class DesignRun
                 + (framed != null ? " Beams frame into the column along one direction only: checked as a flat slab with the column's whole reaction, the beams' shear included (on the safe side)." : "");
             var values = new List<Shown>
             {
-                new("VEd", worstVEd, "kN"), new("β", worstBeta, ""), new("σcp", worstSigmaCp, "MPa"), new("u0", res.U0, "m"), new(position == "interior" ? "u1" : "u1*", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
+                new("VEd", worstVEd, "kN"), new("β", worstBeta, ""), new("σcp", worstSigmaCp, "MPa"), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""),
                 new("ρl", res.RhoL * 100, "%"), new("ρl (required steel)", need.RhoL * 100, "%"),
                 new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²"),
             };
             // The moment that set β, shown only where it did: with the simplified value it is not read.
             if (position == "interior" && !simplified) values.Insert(2, new Shown("MEd", worstMEd, "kN·m"));
-            if (position != "interior") values.Insert(5, new Shown("u1", u1full, "m"));
+            if (position != "interior") values.Insert(5, new Shown("u1 (interior)", u1full, "m"));
             if (links is { } lk)
                 values.AddRange([
                     new("uout", lk.Uout, "m"), new("fywd,ef", lk.FywdEf, "MPa"), new("sr", lk.Sr, "m"), new("Asw", lk.Asw * 1e4, "cm²"),
@@ -1540,8 +1543,8 @@ public sealed class DesignRun
                 [new("Ftie,int", c.Ndp.FtieInt, "kN/m"), new("asx bottom", tieX * 1e4, "cm²/m"), new("asy bottom", tieY * 1e4, "cm²/m"), new("fyk", fyk / 1000, "MPa")],
                 $"The internal ties at this floor, {c.Ndp.FtieInt:0.#} kN/m in each direction (9.10.2.3(3), the recommended value), in the bottom bars through column {tieAt} at their characteristic strength (9.10.1(4), (5)); the least steel of the checked columns governs. Not checked: the peripheral tie of 9.10.2.2, the horizontal ties of edge and corner columns (9.10.2.4) and the vertical ties of 9.10.2.5, and the ties' continuity and anchorage at the slab's perimeter (9.10.3)."));
         }
-        if (unreduced.Count > 0)
-            notes.Add($"Punching (6.4) is not checked at {unreduced.Count} {(unreduced.Count == 1 ? "column" : "columns")} the reduced control perimeter of an edge or a corner column does not reach: {string.Join("; ", unreduced.Distinct().Select(x => $"{x.Name} ({x.Why})"))}.");
+        if (uncovered.Count > 0)
+            notes.Add($"Punching (6.4) is not checked at {uncovered.Count} {(uncovered.Count == 1 ? "column" : "columns")} the edge or corner control perimeter of 6.4.2(4) (Figure 6.15) does not reach: {string.Join("; ", uncovered.Distinct().Select(x => $"{x.Name} ({x.Why})"))}.");
         if (openings.Count > 0)
             notes.Add($"Punching (6.4) is not checked at {openings.Count} {(openings.Count == 1 ? "column" : "columns")} ({string.Join(", ", openings.Distinct())}): an opening in the slab comes within 2d of it, so its control perimeter is shortened (6.4.2(1), Figure 6.19), which this check does not work out.");
         if (otherSections.Count > 0)
@@ -1577,8 +1580,8 @@ public sealed class DesignRun
 
     /// <summary>
     /// The slab's sides within <paramref name="reach"/> (m) of a plan point, one entry a side: its segment's distance from the
-    /// point (m) for the ring's clearance, its supporting line's distance from the point (m) for the setback the reduced
-    /// perimeter is measured from, its unit direction, its outward normal — the normal no edge direction can tell (two edges of
+    /// point (m) for the ring's clearance, its supporting line's distance from the point (m) for the setback the edge or corner
+    /// control perimeter is measured from, its unit direction, its outward normal — the normal no edge direction can tell (two edges of
     /// one corner point different ways), so it is the side the point is not on — and the side's starting vertex in the outline.
     /// Pieces of one straight side differ by a hair at a shared corner and are kept once; two parallel sides on opposite sides of
     /// the point are two sides, not one, and so is a chamfer.
