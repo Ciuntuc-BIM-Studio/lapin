@@ -45,7 +45,7 @@ if (!detached && !isGuest()) startReplies();
 if (!detached && !isGuest()) startAutosave();
 void syncWindows();
 // The interface in the language chosen (English, Romanian, Spanish, German, French, Danish, Italian, Polish, Portuguese, Lao,
-// Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian or Japanese), drawn once that language's file is here.
+// Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian, Japanese or Hebrew), drawn once that language's file is here.
 void languageReady.then(() => {
   // The splash goes once the engine has answered (app/splash.ts); a view window and the guests' join screen need no engine to show.
   if (detached || isGuest()) hideSplash(); else watchStartup(useSession);
