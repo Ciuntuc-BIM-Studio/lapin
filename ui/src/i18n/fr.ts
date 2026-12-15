@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "La façade entière ; sur un côté en redans, celle de chaque redan (les redans)",
+  "Building side": "Côté du bâtiment",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Tout le côté du bâtiment, de son angle le plus extérieur à un bout au plus extérieur à l'autre, à l'extérieur de toutes les autres chaînes",
+  "Strings on one line per side": "Chaînes sur une ligne par côté",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Toutes les chaînes d'un côté du bâtiment (ses façades orientées de même) sur une ligne, au-delà de la façade la plus extérieure ; les parties en retrait ont des lignes d'attache plus longues",
+  "Chain rooms in a row": "Chaîner les pièces en enfilade",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Les chaînes des pièces sur une même ligne deviennent une seule chaîne à travers les murs entre les pièces, les épaisseurs des murs en étant les segments",
+  "Wall thickness at the ends": "Épaisseur du mur aux extrémités",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Chaque chaîne continue à travers le mur extérieur à ses extrémités, jusqu'à sa face extérieure, son noyau ou son axe selon Mesurer jusqu'à (Cotes extérieures)",
+  "No duplicate strings": "Pas de chaînes en double",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Une chaîne qu'une autre dit déjà (de l'autre côté d'un mur commun ou sur le côté opposé de la pièce) est omise ; celle de gauche ou du bas reste, sauf si l'autre a plus de points",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Choisir la barre montrée",
   "Bars in the middle": "Barres du milieu",

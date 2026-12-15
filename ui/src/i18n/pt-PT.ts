@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "A fachada inteira; num lado escalonado, a de cada degrau (os degraus)",
+  "Building side": "Lado do edifício",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "O lado inteiro do edifício, do canto mais exterior numa ponta ao mais exterior na outra, por fora de todas as outras cadeias",
+  "Strings on one line per side": "Cadeias numa linha por lado",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Todas as cadeias de um lado do edifício (as suas fachadas voltadas para o mesmo lado) numa linha, além da fachada mais exterior; as partes recuadas ficam com linhas de chamada mais compridas",
+  "Chain rooms in a row": "Encadear as divisões em fila",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "As cadeias das divisões na mesma linha passam a ser uma só cadeia através das paredes entre as divisões, com as espessuras das paredes como segmentos",
+  "Wall thickness at the ends": "Espessura da parede nas extremidades",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Cada cadeia continua pela parede exterior nas suas extremidades, até à face exterior, ao núcleo ou ao eixo, como diz Medir até (Cotas exteriores)",
+  "No duplicate strings": "Sem cadeias duplicadas",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Uma cadeia que outra já diz (do outro lado de uma parede partilhada ou no lado oposto da divisão) é omitida; fica a da esquerda ou de baixo, a menos que a outra tenha mais pontos",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Escolher a barra mostrada",
   "Bars in the middle": "Barras do meio",

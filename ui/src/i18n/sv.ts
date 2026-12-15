@@ -1,6 +1,18 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Hela fasaden; på en avtrappad sida varje stegs (stegen)",
+  "Building side": "Byggnadssida",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Hela byggnadens sida, från det yttersta hörnet i ena änden till det yttersta i den andra, utanför alla andra kedjor",
+  "Strings on one line per side": "Kedjor på en linje per sida",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Alla kedjor på en byggnadssida (dess fasader vända åt samma håll) på en linje, utanför den yttersta fasaden; indragna delar får längre hjälplinjer",
+  "Chain rooms in a row": "Kedja rum i rad",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Rumskedjor på samma linje blir en kedja över väggarna mellan rummen, med väggtjocklekarna som segment",
+  "Wall thickness at the ends": "Väggtjocklek i ändarna",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Varje kedja fortsätter genom ytterväggen i sina ändar, till dess utsida, kärna eller axel enligt Mät till (Utvändiga mått)",
+  "No duplicate strings": "Inga dubbla kedjor",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "En kedja som en annan redan säger (på andra sidan en gemensam vägg eller på rummets motsatta sida) utelämnas; den till vänster eller nederst blir kvar, om inte den andra har fler punkter",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Välj den visade staven",
   "Bars in the middle": "Stänger i mitten",

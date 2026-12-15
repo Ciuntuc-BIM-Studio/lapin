@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Весь фасад; на ступенчатой стороне — каждого уступа (уступы)",
+  "Building side": "Сторона здания",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Вся сторона здания, от самого внешнего угла на одном конце до самого внешнего на другом, снаружи всех остальных цепочек",
+  "Strings on one line per side": "Цепочки на одной линии для стороны",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Все цепочки стороны здания (её фасадов, обращённых в одну сторону) на одной линии, за самым внешним фасадом; утопленные части получают более длинные выносные линии",
+  "Chain rooms in a row": "Цепочка через помещения в ряд",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Цепочки помещений на одной линии становятся одной цепочкой через стены между помещениями, толщины стен — её сегменты",
+  "Wall thickness at the ends": "Толщина стены на концах",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Каждая цепочка продолжается через наружную стену на концах, до её наружной грани, ядра или оси, как задаёт «Измерять до» (Наружные размеры)",
+  "No duplicate strings": "Без повторяющихся цепочек",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Цепочка, которую уже говорит другая (через общую стену или на противоположной стороне помещения), опускается; остаётся левая или нижняя, если у другой не больше точек",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Выбрать показанный стержень",
   "Bars in the middle": "Стержни в середине",

@@ -1,6 +1,18 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Întreaga fațadă; pe o latură în trepte, a fiecărei trepte (treptele)",
+  "Building side": "Latura clădirii",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Întreaga latură a clădirii, de la colțul cel mai din afară de la un capăt la cel mai din afară de la celălalt, în afara tuturor celorlalte șiruri",
+  "Strings on one line per side": "Șirurile pe o linie pe fiecare latură",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Toate șirurile unei laturi a clădirii (fațadele orientate la fel) pe o singură linie, dincolo de fațada cea mai din afară; părțile retrase primesc linii ajutătoare mai lungi",
+  "Chain rooms in a row": "Lanț peste camerele în șir",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Șirurile camerelor de pe aceeași linie devin un singur lanț peste pereții dintre camere, grosimile pereților fiind segmentele lui",
+  "Wall thickness at the ends": "Grosimea peretelui la capete",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Fiecare șir continuă prin peretele exterior de la capete, până la fața exterioară, miez sau ax, după Măsoară până la (Cote exterioare)",
+  "No duplicate strings": "Fără șiruri duble",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Un șir pe care altul îl spune deja (peste un perete comun sau pe latura opusă a camerei) este lăsat deoparte; rămâne cel din stânga sau de jos, dacă celălalt nu are mai multe puncte",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Alege bara arătată",
   "Bars in the middle": "Bare din mijloc",

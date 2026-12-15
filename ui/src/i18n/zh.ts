@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "整个立面；在阶梯状的一侧，为每一级的（各级）",
+  "Building side": "建筑侧边",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "建筑的整条侧边，从一端最外的角到另一端最外的角，位于其他所有尺寸串之外",
+  "Strings on one line per side": "每侧尺寸串在一条线上",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "建筑一侧（朝向相同的各立面）的所有尺寸串在一条线上，位于最外立面之外；退进的部分得到更长的尺寸界线",
+  "Chain rooms in a row": "连排房间连成一串",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "位于同一线上的房间尺寸串连成一串，穿过房间之间的墙，墙厚成为其分段",
+  "Wall thickness at the ends": "两端的墙厚",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "每个尺寸串在两端穿过外墙，到其外表面、核心层或轴线，按“测量至”（外部尺寸标注）的设置",
+  "No duplicate strings": "无重复尺寸串",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "另一尺寸串已经表达的尺寸串（隔着共用墙，或在房间的对边）被省略；保留左侧或下方的一条，除非另一条有更多的点",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "选择显示的钢筋",
   "Bars in the middle": "中间的钢筋",

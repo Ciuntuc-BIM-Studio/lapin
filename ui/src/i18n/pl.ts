@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Cała elewacja; na stronie uskokowej każdego uskoku (uskoki)",
+  "Building side": "Strona budynku",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Cała strona budynku, od najbardziej zewnętrznego narożnika na jednym końcu do najbardziej zewnętrznego na drugim, na zewnątrz wszystkich innych łańcuchów",
+  "Strings on one line per side": "Łańcuchy w jednej linii na stronę",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Wszystkie łańcuchy strony budynku (jej elewacje zwrócone w tę samą stronę) w jednej linii, za najbardziej zewnętrzną elewacją; cofnięte części dostają dłuższe linie pomocnicze",
+  "Chain rooms in a row": "Łańcuch przez pomieszczenia w rzędzie",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Łańcuchy pomieszczeń w jednej linii stają się jednym łańcuchem przez ściany między pomieszczeniami, z grubościami ścian jako segmentami",
+  "Wall thickness at the ends": "Grubość ściany na końcach",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Każdy łańcuch biegnie dalej przez ścianę zewnętrzną na swoich końcach, do jej lica zewnętrznego, rdzenia lub osi, jak mówi Mierz do (Wymiary zewnętrzne)",
+  "No duplicate strings": "Bez zdublowanych łańcuchów",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Łańcuch, który mówi to samo co inny (po drugiej stronie wspólnej ściany lub na przeciwnej stronie pomieszczenia), jest pomijany; zostaje ten z lewej lub z dołu, chyba że drugi ma więcej punktów",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Wybierz pokazany pręt",
   "Bars in the middle": "Pręty w środku",

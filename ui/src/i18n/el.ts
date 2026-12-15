@@ -1,6 +1,18 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Ολόκληρη η όψη· σε κλιμακωτή πλευρά, κάθε βαθμίδας (οι βαθμίδες)",
+  "Building side": "Πλευρά κτιρίου",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Ολόκληρη η πλευρά του κτιρίου, από την εξωτερικότερη γωνία στο ένα άκρο έως την εξωτερικότερη στο άλλο, έξω από κάθε άλλη αλυσίδα",
+  "Strings on one line per side": "Αλυσίδες σε μία γραμμή ανά πλευρά",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Όλες οι αλυσίδες μιας πλευράς του κτιρίου (οι όψεις της με τον ίδιο προσανατολισμό) σε μία γραμμή, πέρα από την εξωτερικότερη όψη· τα εσοχικά τμήματα παίρνουν μακρύτερες βοηθητικές γραμμές",
+  "Chain rooms in a row": "Αλυσίδα για χώρους στη σειρά",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Οι αλυσίδες των χώρων στην ίδια γραμμή γίνονται μία αλυσίδα που διασχίζει τους τοίχους ανάμεσά τους, με τα πάχη των τοίχων ως τμήματα",
+  "Wall thickness at the ends": "Πάχος τοίχου στα άκρα",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Κάθε αλυσίδα συνεχίζει μέσα από τον εξωτερικό τοίχο στα άκρα της, ως την εξωτερική παρειά, τον πυρήνα ή τον άξονα, όπως λέει το Μέτρηση έως (Εξωτερικές διαστάσεις)",
+  "No duplicate strings": "Χωρίς διπλές αλυσίδες",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Μια αλυσίδα που ήδη λέει μια άλλη (πέρα από κοινό τοίχο ή στην απέναντι πλευρά του χώρου) παραλείπεται· μένει η αριστερή ή η κάτω, εκτός αν η άλλη έχει περισσότερα σημεία",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Επιλογή της ράβδου που φαίνεται",
   "Bars in the middle": "Ράβδοι στη μέση",

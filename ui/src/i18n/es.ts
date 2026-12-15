@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Toda la fachada; en un lado escalonado, la de cada escalón (los escalones)",
+  "Building side": "Lado del edificio",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Todo el lado del edificio, desde su esquina más exterior en un extremo hasta la más exterior en el otro, por fuera de las demás cadenas",
+  "Strings on one line per side": "Cadenas en una línea por lado",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Todas las cadenas de un lado del edificio (sus fachadas orientadas igual) en una línea, más allá de la fachada más exterior; las partes retranqueadas tienen líneas de referencia más largas",
+  "Chain rooms in a row": "Encadenar las estancias en fila",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Las cadenas de las estancias en una misma línea se vuelven una sola cadena a través de los muros entre ellas, con los espesores de los muros como segmentos",
+  "Wall thickness at the ends": "Espesor del muro en los extremos",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Cada cadena sigue a través del muro exterior en sus extremos, hasta su cara exterior, núcleo o eje según Medir hasta (Cotas exteriores)",
+  "No duplicate strings": "Sin cadenas duplicadas",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Se omite una cadena que otra ya dice (al otro lado de un muro compartido o en el lado opuesto de la estancia); queda la de la izquierda o la de abajo, salvo que la otra tenga más puntos",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Elegir la barra mostrada",
   "Bars in the middle": "Barras del centro",

@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "L'intera facciata; su un lato a gradoni, quella di ogni gradone (i gradoni)",
+  "Building side": "Lato dell'edificio",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "L'intero lato dell'edificio, dal suo spigolo più esterno a un'estremità al più esterno all'altra, all'esterno di ogni altra catena",
+  "Strings on one line per side": "Catene su una linea per lato",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Tutte le catene di un lato dell'edificio (le sue facciate rivolte allo stesso modo) su una linea, oltre la facciata più esterna; le parti arretrate hanno linee di richiamo più lunghe",
+  "Chain rooms in a row": "Concatena i locali in fila",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Le catene dei locali sulla stessa linea diventano un'unica catena attraverso i muri tra i locali, con gli spessori dei muri come segmenti",
+  "Wall thickness at the ends": "Spessore del muro alle estremità",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Ogni catena prosegue attraverso il muro esterno alle sue estremità, fino alla sua faccia esterna, al nucleo o all'asse come dice Misura fino a (Quote esterne)",
+  "No duplicate strings": "Nessuna catena doppia",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Una catena che un'altra dice già (oltre un muro condiviso o sul lato opposto del locale) viene omessa; resta quella a sinistra o in basso, a meno che l'altra abbia più punti",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Scegli la barra mostrata",
   "Bars in the middle": "Barre al centro",

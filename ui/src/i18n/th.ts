@@ -1,6 +1,18 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "ด้านหน้าทั้งหมด; ในด้านที่เป็นขั้น ของแต่ละขั้น (ขั้น)",
+  "Building side": "ด้านของอาคาร",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "ทั้งด้านของอาคาร จากมุมนอกสุดที่ปลายหนึ่งถึงมุมนอกสุดที่อีกปลาย อยู่นอกสายมิติอื่นทั้งหมด",
+  "Strings on one line per side": "สายมิติบนเส้นเดียวต่อด้าน",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "สายมิติทั้งหมดของด้านอาคาร (ด้านหน้าที่หันทางเดียวกัน) บนเส้นเดียว เลยด้านหน้าที่อยู่นอกสุด; ส่วนที่ร่นเข้าได้เส้นช่วยที่ยาวขึ้น",
+  "Chain rooms in a row": "ต่อสายห้องที่อยู่เรียงกัน",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "สายมิติของห้องบนเส้นเดียวกันกลายเป็นสายเดียวข้ามผนังระหว่างห้อง โดยความหนาผนังเป็นช่วงของสาย",
+  "Wall thickness at the ends": "ความหนาผนังที่ปลาย",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "แต่ละสายต่อผ่านผนังภายนอกที่ปลาย ไปถึงผิวนอก แกนโครงสร้าง หรือแกนกลาง ตามที่ วัดถึง (เส้นบอกขนาดภายนอก) กำหนด",
+  "No duplicate strings": "ไม่มีสายมิติซ้ำ",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "สายที่อีกสายบอกแล้ว (ข้ามผนังร่วม หรือที่ด้านตรงข้ามของห้อง) จะถูกละไว้; สายทางซ้ายหรือด้านล่างยังอยู่ เว้นแต่อีกสายมีจุดมากกว่า",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "เลือกเหล็กที่แสดง",
   "Bars in the middle": "เหล็กตรงกลาง",

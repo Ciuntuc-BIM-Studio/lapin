@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Die gesamte Fassade; an einer gestuften Seite die jeder Stufe (die Stufen)",
+  "Building side": "Gebäudeseite",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Die ganze Seite des Gebäudes, von der äußersten Ecke an einem Ende bis zur äußersten am anderen, außerhalb aller anderen Ketten",
+  "Strings on one line per side": "Ketten pro Seite auf einer Linie",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Alle Ketten einer Gebäudeseite (ihre gleich ausgerichteten Fassaden) auf einer Linie, jenseits der äußersten Fassade; zurückgesetzte Teile erhalten längere Maßhilfslinien",
+  "Chain rooms in a row": "Räume in einer Reihe verketten",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Raumketten auf einer Linie werden eine Kette über die Wände zwischen den Räumen, die Wanddicken als ihre Segmente",
+  "Wall thickness at the ends": "Wanddicke an den Enden",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Jede Kette läuft an ihren Enden durch die Außenwand weiter, bis zu deren Außenfläche, Kern oder Achse, wie Messen bis (Außenmaße) sagt",
+  "No duplicate strings": "Keine doppelten Ketten",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Eine Kette, die eine andere schon sagt (jenseits einer gemeinsamen Wand oder an der gegenüberliegenden Raumseite), entfällt; die linke oder untere bleibt, außer die andere hat mehr Punkte",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Gezeigten Stab wählen",
   "Bars in the middle": "Stäbe in der Mitte",

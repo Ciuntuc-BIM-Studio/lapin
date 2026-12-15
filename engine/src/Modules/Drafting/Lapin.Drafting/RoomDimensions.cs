@@ -28,6 +28,25 @@ public static class RoomDimensions
     /// <summary>The attribute that says which of a side's strings a dimension is (none: its details).</summary>
     public const string StringKey = "roomString";
 
+    /// <summary>The attribute listing the rooms a chain crosses (forum topic 415), when it is more than one.</summary>
+    public const string ChainKey = "roomChain";
+
+    /// <summary>
+    /// One string of the run as it is gathered: the rooms it measures, its points along <c>U</c> (the way in to its left),
+    /// a point of its side's line, how far in it lies, and whether it crosses rooms (a chain).
+    /// </summary>
+    sealed class Line
+    {
+        public required List<Entity> Rooms;
+        public required List<Vec2> Pts;
+        public required Vec2 U, In, A;
+        public required double Off;
+        public double S(Vec2 p) => Vec2.Dot(p, U);
+        public double Lo => S(Pts[0]);
+        public double Hi => S(Pts[^1]);
+        public double C => Vec2.Dot(A, In);
+    }
+
     /// <summary>The rooms' strings on the plan (<paramref name="ids"/>: those rooms; null: every room of its storey); how many rooms and strings.</summary>
     public static (int Rooms, int Strings) Add(ICommandContext ctx, Entity view, IReadOnlyCollection<string>? ids, double? offset, Func<Vec2, Vec2, DimEndRef?> hold, ViewDrawing? drawing, DimensionRules? rules = null)
     {
@@ -36,50 +55,255 @@ public static class RoomDimensions
         var rooms = ids != null
             ? ids.Select(id => m.Get(id) is { Class: IfcClass.Space } r ? r : throw new CommandException("Only rooms are dimensioned this way: select rooms, or none for every room of the plan.")).ToList()
             : m.OfClass(IfcClass.Space).Where(r => Spatial.StoreyOf(m, r.Id)?.Id == storey).ToList();
-        var corners = Corners(drawing, rooms.Select(r => r.Id).ToHashSet());
         var scale = view.NumOrNull("scale") ?? 100;
         rules ??= DimensionRules.RoomDefault;
         // Openings narrower than the rules' least: their jambs left out of the strings.
         var narrow = rules.MinOpening > 0
             ? ctx.Services.All<IWallOpenings>().SelectMany(s => s.Openings(m)).Where(o => o.Width < rules.MinOpening).Select(o => (L: new Vec2(o.Left.X, o.Left.Y), R: new Vec2(o.Right.X, o.Right.Y))).ToList()
             : [];
-        var (roomCount, strings) = (0, 0);
+        bool Mine(Entity a, string room) => a.Str(RoomKey) == room || (a.Attrs[ChainKey] as JsonArray ?? []).Any(x => (string?)x == room);
+        // A chain made before that crossed a room of the run is made again with all its rooms (forum topic 415).
+        if (ids != null)
+        {
+            var more = true;
+            while (more)
+            {
+                more = false;
+                var known = rooms.Select(r => r.Id).ToHashSet();
+                foreach (var a in m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && a.Attrs[ChainKey] is JsonArray && known.Any(r => Mine(a, r))).ToList())
+                    foreach (var id in (a.Attrs[ChainKey] as JsonArray)!.Select(x => (string?)x).OfType<string>())
+                        if (!known.Contains(id) && m.Get(id) is { Class: IfcClass.Space } r) { rooms.Add(r); known.Add(id); more = true; }
+            }
+        }
+
+        var corners = Corners(drawing, rooms.Select(r => r.Id).ToHashSet());
+        var lines = new List<Line>();
+        var dimensioned = new List<Entity>();
+        // Dimensioned again: the old strings go; what the user set on their segments goes to the segments made again on the
+        // same two things (forum topic 415).
+        var olds = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && rooms.Any(r => Mine(a, r.Id))).ToList();
+        var kept = DimensionSegments.Collect(olds);
+        var outlines = new Dictionary<string, IReadOnlyList<Vec2>>();
+        var removed = new HashSet<string>();
         foreach (var room in rooms)
         {
             if (ctx.Query.Geometry(room.Id)?.Plan?.FirstOrDefault(p => p.Kind == "room") is not { } outline || outline.Points.Count < 3) continue;
-            // Dimensioned again: the old strings go.
-            var olds = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && a.Str(RoomKey) == room.Id).ToList();
-            // What the user set on their segments goes to the segments made again on the same two things (forum topic 415).
-            var kept = DimensionSegments.Collect(olds);
-            foreach (var old in olds) ctx.Remove(old.Id);
+            foreach (var old in olds.Where(a => Mine(a, room.Id))) if (removed.Add(old.Id)) ctx.Remove(old.Id);
+            outlines[room.Id] = outline.Points;
+            dimensioned.Add(room);
             var first = offset ?? rules.Offset * scale / 1000;
-            var made = Strings(outline.Points, corners, first);
-            var n = 0;
-            foreach (var (all, at, inward) in made)
+            foreach (var (all, at, inward) in Strings(outline.Points, corners, first))
             {
                 var u = (all[^1] - all[0]).Normalized();
                 var pts = all.Where((p, i) => i == 0 || i == all.Count - 1 || !narrow.Any(o => Jamb(p, u, o.L) || Jamb(p, u, o.R))).ToList();
-                var k = 0;
-                foreach (var kind in rules.Order)
+                lines.Add(new Line { Rooms = [room], Pts = pts, U = u, In = inward, A = all[0], Off = Vec2.Dot(at - all[0], inward) });
+            }
+        }
+
+        if (rules.RoomChains) lines = Chains(lines, drawing);
+        if (rules.RoomChainEnds && drawing != null) Ends(m, ctx, lines, drawing, storey, outlines, DimensionRules.Exterior(m).MeasureTo, hold);
+
+        // Each line's strings in the rules' order, nearest the side first.
+        var made = new List<(Line L, string Kind, List<Vec2> Pts, int K)>();
+        foreach (var l in lines)
+        {
+            var k = 0;
+            foreach (var kind in rules.Order)
+            {
+                var these = kind == "overall" ? [l.Pts[0], l.Pts[^1]] : l.Pts;
+                // The whole side once: no second string that says only what the first said.
+                if (kind == "overall" && l.Pts.Count == 2 && rules.Has("details")) continue;
+                made.Add((l, kind, these, k++));
+            }
+        }
+        if (rules.RoomDedupe) made = Dedupe(made);
+
+        var strings = 0;
+        var counted = new HashSet<string>();
+        foreach (var (l, kind, pts, k) in made)
+        {
+            var at = l.A + l.U * ((l.Lo + l.Hi) / 2 - l.S(l.A)) + l.In * (l.Off + k * rules.Spacing * scale / 1000);
+            var attrs = new JsonObject { ["viewId"] = view.Id, ["at"] = new JsonArray(at.X, at.Y), [RoomKey] = l.Rooms[0].Id };
+            if (l.Rooms.Count > 1) attrs[ChainKey] = new JsonArray(l.Rooms.Select(r => (JsonNode)JsonValue.Create(r.Id)!).ToArray());
+            if (kind != "details") attrs[StringKey] = kind;
+            if (rules.DimStyle != null) attrs["dimStyle"] = rules.DimStyle;
+            Dimensions.Write(attrs, pts.Select(p => (p, hold(p, l.U))).ToList());
+            DimensionSegments.Carry(kept, attrs);
+            ctx.Add(new Entity(ctx.NewId(), IfcClass.Annotation, $"Dimension {string.Join(", ", l.Rooms.Select(r => r.Name))}".Trim(), attrs, "DIMENSION"));
+            foreach (var r in l.Rooms) counted.Add(r.Id);
+            strings++;
+        }
+        return (dimensioned.Count(r => counted.Contains(r.Id)), strings);
+    }
+
+    /// <summary>
+    /// Room strings on one line (within 2 mm), the same way in, one after another with only a wall (or nothing) between them:
+    /// one chain, the walls' thicknesses its segments (forum topic 415). The others stay as they are.
+    /// </summary>
+    static List<Line> Chains(List<Line> lines, ViewDrawing? drawing)
+    {
+        // Each line read the same way: the way in to its left.
+        foreach (var l in lines)
+        {
+            var u = new Vec2(l.In.Y, -l.In.X);
+            if (Vec2.Dot(u, l.U) < 0) { l.Pts.Reverse(); l.A = l.Pts[0]; }
+            l.U = u;
+        }
+        var o = new List<Line>();
+        var used = new HashSet<Line>();
+        foreach (var l in lines)
+        {
+            if (used.Contains(l)) continue;
+            var row = lines.Where(x => !used.Contains(x) && Vec2.Dot(x.In, l.In) > 0.9999 && Math.Abs(Vec2.Dot(x.A - l.A, l.In)) <= 0.002).OrderBy(x => l.S(x.Pts[0])).ToList();
+            // Runs of the row with a wall between each one and the next.
+            var runs = new List<List<Line>>();
+            foreach (var x in row)
+            {
+                if (runs.Count > 0 && Between(runs[^1][^1], x, drawing)) runs[^1].Add(x);
+                else runs.Add([x]);
+            }
+            foreach (var run in runs)
+            {
+                foreach (var x in run) used.Add(x);
+                if (run.Count == 1) { o.Add(run[0]); continue; }
+                var pts = new List<Vec2>();
+                foreach (var p in run.SelectMany(x => x.Pts).OrderBy(p => l.S(p)))
+                    if (pts.Count == 0 || l.S(p) - l.S(pts[^1]) > 0.005) pts.Add(p);
+                o.Add(new Line { Rooms = run.SelectMany(x => x.Rooms).Distinct().ToList(), Pts = pts, U = l.U, In = l.In, A = pts[0], Off = run.Min(x => x.Off) });
+            }
+        }
+        return o;
+    }
+
+    /// <summary>Whether <paramref name="b"/> follows <paramref name="a"/> along their line across one wall (or touching): the gap less than a metre, and cut.</summary>
+    static bool Between(Line a, Line b, ViewDrawing? d)
+    {
+        var gap = a.S(b.Pts[0]) - a.Hi;
+        if (gap < -0.002 || gap > 1.0) return false;
+        if (gap <= 0.002) return true;
+        if (d == null) return gap <= 0.6;
+        var p = a.Pts[^1] + a.U * (gap / 2) + a.In * 0.01;
+        return d.Cuts.Any(c => c.Class is IfcClass.Wall or IfcClass.Column && Inside(c, p));
+    }
+
+    static bool Inside(DPolygon c, Vec2 p)
+    {
+        var inside = false;
+        foreach (var l in c.Loops)
+            for (int i = 0, j = l.Length - 1; i < l.Length; j = i++)
+                if ((l[i].Y > p.Y) != (l[j].Y > p.Y) && p.X < (l[j].X - l[i].X) * (p.Y - l[i].Y) / (l[j].Y - l[i].Y) + l[i].X) inside = !inside;
+        return inside;
+    }
+
+    static bool InRoom(IReadOnlyList<Vec2> l, Vec2 p)
+    {
+        var inside = false;
+        for (int i = 0, j = l.Count - 1; i < l.Count; j = i++)
+            if ((l[i].Y > p.Y) != (l[j].Y > p.Y) && p.X < (l[j].X - l[i].X) * (p.Y - l[i].Y) / (l[j].Y - l[i].Y) + l[i].X) inside = !inside;
+        return inside;
+    }
+
+    /// <summary>
+    /// Each line carried through the exterior wall at its ends (forum topic 415): to the wall's outside face, its core's or its
+    /// axis, as <paramref name="measureTo"/> says; an end at a wall with a room behind it stays.
+    /// </summary>
+    static void Ends(IModelView m, ICommandContext ctx, List<Line> lines, ViewDrawing d, string? storey, Dictionary<string, IReadOnlyList<Vec2>> outlines, string measureTo, Func<Vec2, Vec2, DimEndRef?> hold)
+    {
+        // Every room of the storey, so a wall with a room behind it is known as a partition.
+        var all = outlines.Values.ToList();
+        foreach (var r in m.OfClass(IfcClass.Space).Where(r => !outlines.ContainsKey(r.Id) && Spatial.StoreyOf(m, r.Id)?.Id == storey))
+            if (ctx.Query.Geometry(r.Id)?.Plan?.FirstOrDefault(p => p.Kind == "room") is { Points.Count: >= 3 } o) all.Add(o.Points);
+        var cores = new Dictionary<string, string?>();
+        foreach (var l in lines)
+        {
+            Vec2? Through(Vec2 end, Vec2 dir)
+            {
+                // A hair inside the room, clear of the corner the side's own wall makes.
+                var from = end + l.In * 0.01;
+                var probe = from + dir * 0.005;
+                var wall = d.Cuts.FirstOrDefault(c => c.Class is IfcClass.Wall or IfcClass.Column && Inside(c, probe));
+                if (wall == null) return null;
+                // How far the ray goes before it leaves the wall's cut (every part of it).
+                double Far(IEnumerable<DPolygon> parts)
                 {
-                    var these = kind == "overall" ? [pts[0], pts[^1]] : pts;
-                    // The whole side once: no second string that says only what the first said.
-                    if (kind == "overall" && pts.Count == 2 && rules.Has("details")) continue;
-                    var place = at + inward * (k * rules.Spacing * scale / 1000);
-                    var attrs = new JsonObject { ["viewId"] = view.Id, ["at"] = new JsonArray(place.X, place.Y), [RoomKey] = room.Id };
-                    if (kind != "details") attrs[StringKey] = kind;
-                    if (rules.DimStyle != null) attrs["dimStyle"] = rules.DimStyle;
-                    Dimensions.Write(attrs, these.Select(p => (p, hold(p, u))).ToList());
-                    DimensionSegments.Carry(kept, attrs);
-                    ctx.Add(new Entity(ctx.NewId(), IfcClass.Annotation, $"Dimension {room.Name}".Trim(), attrs, "DIMENSION"));
-                    k++;
-                    n++;
+                    var t = 0.0;
+                    foreach (var c in parts)
+                        foreach (var loop in c.Loops)
+                            for (var i = 0; i < loop.Length; i++)
+                            {
+                                var (a, b) = (loop[i], loop[(i + 1) % loop.Length]);
+                                var e = b - a;
+                                var den = Vec2.Cross(dir, e);
+                                if (Math.Abs(den) < 1e-12) continue;
+                                var tt = Vec2.Cross(a - from, e) / den;
+                                var ss = Vec2.Cross(a - from, dir) / den;
+                                if (tt > 1e-6 && tt < 2.0 && ss >= -1e-9 && ss <= 1 + 1e-9) t = Math.Max(t, tt);
+                            }
+                    return t;
+                }
+                var parts = d.Cuts.Where(c => c.Element == wall.Element).ToList();
+                var face = Far(parts);
+                if (face < 1e-3) return null;
+                // A room behind the wall: a partition, not an exterior wall.
+                if (all.Any(o => InRoom(o, from + dir * (face + 0.02)))) return null;
+                switch (measureTo)
+                {
+                    case "axes":
+                        if (m.Get(wall.Element) is { } e && Dimensions.Frame(e) is { } fr)
+                        {
+                            var den = Vec2.Cross(dir, fr.U);
+                            if (Math.Abs(den) < 1e-9) return null;
+                            var t = Vec2.Cross(fr.O - end, fr.U) / den;
+                            return t > 0 && t <= face + 1e-6 ? end + dir * t : null;
+                        }
+                        return null;
+                    case "core":
+                        var core = parts.Where(c => ExteriorDimensions.MeasuresCore(m, d, c, cores)).ToList();
+                        var tc = Far(core.Count > 0 ? core : parts);
+                        return tc > 1e-3 ? end + dir * tc : null;
+                    default:
+                        return end + dir * face;
                 }
             }
-            if (n > 0) roomCount++;
-            strings += n;
+            if (Through(l.Pts[0], l.U * -1) is { } a) l.Pts.Insert(0, a);
+            if (Through(l.Pts[^1], l.U) is { } b) l.Pts.Add(b);
+            l.A = l.Pts[0];
         }
-        return (roomCount, strings);
+    }
+
+    /// <summary>
+    /// The strings that say what another already says left out (forum topic 415): a room's string whose points along its line
+    /// are all in a parallel string the other way in, on the room's opposite side or across the wall it shares with another
+    /// room. Which one stays: the one with more points; of two the same, a chain, else the one to the left or below on the
+    /// sheet; a chain gives way only to a chain. Overall strings are weighed among overall strings.
+    /// </summary>
+    static List<(Line L, string Kind, List<Vec2> Pts, int K)> Dedupe(List<(Line L, string Kind, List<Vec2> Pts, int K)> made)
+    {
+        var gone = new HashSet<int>();
+        bool Within(List<Vec2> a, List<Vec2> b, Vec2 u) => a.All(p => b.Any(q => Math.Abs(Vec2.Dot(p - q, u)) < 0.002));
+        // Left or below on the sheet: the lower line of a string across, the one further left of a string up.
+        double Place((Line L, string, List<Vec2>, int) x) => Math.Abs(x.L.U.X) >= Math.Abs(x.L.U.Y) ? x.L.A.Y : x.L.A.X;
+        // Left and below first, so of strings that say the same the first kept is the one that stays, and the next across from
+        // it (the other room's) is weighed against the kept one only.
+        foreach (var i in Enumerable.Range(0, made.Count).OrderBy(i => Place(made[i])))
+        {
+            var x = made[i];
+            var xChain = x.L.Rooms.Count > 1;
+            for (var j = 0; j < made.Count; j++)
+            {
+                if (i == j || gone.Contains(j)) continue;
+                var y = made[j];
+                var yChain = y.L.Rooms.Count > 1;
+                if (y.Kind != x.Kind || Vec2.Dot(x.L.In, y.L.In) > -0.9999 || (xChain && !yChain)) continue;
+                var across = Math.Abs(x.L.C + y.L.C);
+                var sameRoom = y.L.Rooms.Any(x.L.Rooms.Contains);
+                if (!sameRoom && across > 1.0) continue;
+                if (!Within(x.Pts, y.Pts, x.L.U)) continue;
+                var equal = Within(y.Pts, x.Pts, x.L.U);
+                if (!equal || (yChain && !xChain) || Place(y) < Place(x) - 1e-6) { gone.Add(i); break; }
+            }
+        }
+        return made.Where((_, i) => !gone.Contains(i)).ToList();
     }
 
     /// <summary>Whether a string's point (along <paramref name="u"/>) is an opening's jamb: in line with it, within its wall.</summary>

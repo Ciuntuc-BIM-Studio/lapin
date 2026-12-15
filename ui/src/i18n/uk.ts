@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Увесь фасад; на ступінчастій стороні — кожного уступу (уступи)",
+  "Building side": "Сторона будівлі",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Уся сторона будівлі, від найзовнішнішого кута на одному кінці до найзовнішнішого на іншому, зовні всіх інших ланцюжків",
+  "Strings on one line per side": "Ланцюжки на одній лінії для сторони",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Усі ланцюжки сторони будівлі (її фасадів, звернених в один бік) на одній лінії, за найзовнішнішим фасадом; заглиблені частини отримують довші виносні лінії",
+  "Chain rooms in a row": "Ланцюжок через приміщення в ряд",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Ланцюжки приміщень на одній лінії стають одним ланцюжком через стіни між приміщеннями, товщини стін — його сегменти",
+  "Wall thickness at the ends": "Товщина стіни на кінцях",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Кожен ланцюжок продовжується крізь зовнішню стіну на кінцях, до її зовнішньої грані, ядра чи осі, як задає «Вимірювати до» (Зовнішні розміри)",
+  "No duplicate strings": "Без повторних ланцюжків",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Ланцюжок, який уже каже інший (через спільну стіну або на протилежній стороні приміщення), пропускається; лишається лівий або нижній, якщо інший не має більше точок",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Вибрати показаний стрижень",
   "Bars in the middle": "Стрижні в середині",

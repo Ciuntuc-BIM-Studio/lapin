@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
+  "The whole facade; on a stepped side, each step's (the steps)": "Hele facaden; på en trappet side hvert trins (trinene)",
+  "Building side": "Bygningsside",
+  "The whole side of the building, from its outermost corner at one end to the outermost at the other, outside every other string": "Hele bygningens side, fra det yderste hjørne i den ene ende til det yderste i den anden, uden for alle andre kæder",
+  "Strings on one line per side": "Kæder på én linje pr. side",
+  "Every string of a building side (its facades facing the same way) on one line, past the outermost facade; the recessed parts get longer extension lines": "Alle kæder på en bygningsside (dens facader vendt samme vej) på én linje, uden for den yderste facade; de tilbagetrukne dele får længere hjælpelinjer",
+  "Chain rooms in a row": "Kæd rum på række",
+  "Room strings on one line become one chain across the walls between the rooms, the walls' thicknesses as its segments": "Rumkæder på samme linje bliver én kæde hen over væggene mellem rummene, med væggenes tykkelser som segmenter",
+  "Wall thickness at the ends": "Vægtykkelse i enderne",
+  "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Hver kæde fortsætter gennem ydervæggen i sine ender, til dens yderside, kerne eller akse, som Mål til (Udvendige mål) siger",
+  "No duplicate strings": "Ingen dobbelte kæder",
+  "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "En kæde, som en anden allerede siger (på den anden side af en fælles væg eller på rummets modsatte side), udelades; den til venstre eller nederst bliver, medmindre den anden har flere punkter",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Vælg den viste stang",
   "Bars in the middle": "Stænger i midten",

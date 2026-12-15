@@ -21,4 +21,11 @@ public static class ProjectRevs
 {
     public const string CurtainKeysKey = "curtainKeysRev";
     public const int CurtainKeys = 1;
+
+    /// <summary>
+    /// A project made by a build whose room dimensions leave out duplicates by default (forum topic 415): a project without
+    /// the mark (made before) keeps making every string until its rules say otherwise.
+    /// </summary>
+    public const string DimRulesKey = "dimRulesRev";
+    public const int DimRules = 1;
 }
