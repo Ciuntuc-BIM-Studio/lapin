@@ -52,7 +52,7 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
         var withdrawn = new JsonArray();
         foreach (var e in ExtensionLoader.ReadList(host.Root))
         {
-            var sha = started.FirstOrDefault(x => x.Id == e.Id && x.Version == e.Version)?.Manifest?.Sha256 ?? ExtensionLoader.KeptManifest(host.Root, e)?.Sha256;
+            var sha = e.Sha256 ?? started.FirstOrDefault(x => x.Id == e.Id && x.Version == e.Version)?.Manifest?.Sha256 ?? ExtensionLoader.KeptManifest(host.Root, e)?.Sha256;
             if (_revoked?.Match(e.Id, e.Version, sha) is { } r) withdrawn.Add((JsonNode)new JsonObject { ["id"] = e.Id, ["version"] = e.Version, ["reason"] = r.Reason, ["date"] = r.Date });
         }
         o["withdrawn"] = withdrawn;
@@ -77,9 +77,20 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
         if (manifest.EulaVersion is { Length: > 0 } eula && Str(p, "eulaAccepted") != eula)
             throw new ExtensionException($"„{manifest.Name}” is installed only once its licence agreement ({eula}) is accepted.");
 
-        var idDir = Path.Combine(host.Root, manifest.Id);
-        var final = Path.Combine(idDir, manifest.Version);
-        var temp = Path.Combine(idDir, $"{manifest.Version}.tmp-{Guid.NewGuid():N}");
+        Unpack(manifest.Id, manifest.Version, c, zip, manifestJson);
+        var list = ExtensionLoader.ReadList(host.Root).Where(e => e.Id != manifest.Id).ToList();
+        // From the store: a copy of the same id installed from a file is replaced by the store's.
+        list.Add(new ExtensionEntry(manifest.Id, manifest.Version));
+        ExtensionLoader.WriteList(host.Root, list);
+        return new JsonObject { ["id"] = manifest.Id, ["version"] = manifest.Version, ["restart"] = true };
+    }
+
+    /// <summary>A checked package unpacked beside the running version (a temporary folder moved into place), its zip and manifest kept with it.</summary>
+    void Unpack(string id, string version, ExtensionPackage.Checked c, byte[] zip, JsonObject kept)
+    {
+        var idDir = Path.Combine(host.Root, id);
+        var final = Path.Combine(idDir, version);
+        var temp = Path.Combine(idDir, $"{version}.tmp-{Guid.NewGuid():N}");
         Directory.CreateDirectory(temp);
         try
         {
@@ -93,7 +104,7 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
                 File.WriteAllBytes(path, bytes);
             }
             File.WriteAllBytes(Path.Combine(temp, ExtensionPackage.KeptZip), zip);
-            File.WriteAllText(Path.Combine(temp, ExtensionPackage.KeptManifest), manifestJson.ToJsonString() + "\n");
+            File.WriteAllText(Path.Combine(temp, ExtensionPackage.KeptManifest), kept.ToJsonString() + "\n");
             // The same version again (a damaged copy): its folder is replaced. Its assemblies were loaded from memory, so nothing holds it.
             if (Directory.Exists(final)) Directory.Delete(final, recursive: true);
             Directory.Move(temp, final);
@@ -103,10 +114,6 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
             try { if (Directory.Exists(temp)) Directory.Delete(temp, recursive: true); } catch (IOException) { }
             throw;
         }
-        var list = ExtensionLoader.ReadList(host.Root).Where(e => e.Id != manifest.Id).ToList();
-        list.Add(new ExtensionEntry(manifest.Id, manifest.Version));
-        ExtensionLoader.WriteList(host.Root, list);
-        return new JsonObject { ["id"] = manifest.Id, ["version"] = manifest.Version, ["restart"] = true };
     }
 
     /// <summary>
@@ -142,6 +149,159 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
             else if (m.RequiredIds().FirstOrDefault(r => r != CoreModule.ModuleId && !host.Modules.Contains(r)) is { } missing) o["problem"] = $"It needs „{missing}”, which this edition does not have.";
         }
         return o;
+    }
+
+    // ------------------------------------------------------------------ installed from a file (docs/plan-extension-sideload.md, E1)
+
+    /// <summary>A package or folder named by the user: the zip (a folder packed in memory), its SHA-256 (none for a folder).</summary>
+    sealed record Local(string Path, bool Folder, byte[] Zip, string? Sha256);
+
+    static Local ReadLocal(JsonObject p)
+    {
+        var path = Str(p, "path");
+        if (path.Length == 0 || !System.IO.Path.IsPathFullyQualified(path)) throw new ExtensionException("Install from file needs the full path of a .lapinext or .zip file, or of a folder.");
+        path = System.IO.Path.GetFullPath(path);
+        if (Directory.Exists(path)) return new Local(path, true, ExtensionSideload.PackFolder(path), null);
+        if (!File.Exists(path)) throw new ExtensionException($"There is no file or folder at „{path}”.");
+        var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        if (ext is not (".lapinext" or ".zip")) throw new ExtensionException("Lapin installs an extension from a .lapinext or .zip file, or from a folder.");
+        if (new FileInfo(path).Length > ExtensionPackage.MaxPackage) throw new ExtensionException("The file is too large for an extension.");
+        var zip = File.ReadAllBytes(path);
+        return new Local(path, false, zip, ExtensionPackage.Sha256Hex(zip));
+    }
+
+    /// <summary>The store's ids an install from a file may not take: kept, installed, and those the call hands over (<c>catalogueIds</c>, then kept).</summary>
+    HashSet<string> StoreIds(JsonObject p)
+    {
+        if (p["catalogueIds"] is JsonArray given)
+            ExtensionSideload.RememberCatalogueIds(host.Root, given.Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : "").Where(s => s.Length > 0));
+        return ExtensionSideload.StoreIds(host.Root, ExtensionLoader.ReadList(host.Root));
+    }
+
+    /// <summary>What refuses a checked package from a file beyond its own checks, in sentences: none, and it can be installed.</summary>
+    List<string> Refusals(ExtensionPackage.Checked c, Local local, IReadOnlySet<string> storeIds)
+    {
+        var o = new List<string>();
+        var m = c.Manifest;
+        if (!host.SideloadAllowed) o.Add(ExtensionSideload.OffProblem);
+        try { ExtensionSideload.Refuse(c, storeIds); }
+        catch (ExtensionException e) { o.Add(e.Message); }
+        if (_revoked?.Match(m.Id, m.Version, local.Sha256) is { } r) o.Add($"„{m.Name}” {m.Version} is not installed: {ExtensionRevocations.Problem(r)}");
+        if (host.Reserved?.Contains(m.ModuleId) == true || host.Modules.Contains(m.ModuleId)) o.Add($"Its module „{m.ModuleId}” has the id of a module Lapin has already (built in).");
+        if (c.Module is { } module)
+        {
+            if (LapinContract.Problem(module.Contract) is { } contract) o.Add(contract);
+            foreach (var req in module.RequiredIds().Where(x => x != CoreModule.ModuleId))
+            {
+                if (!host.Modules.Contains(req)) { o.Add($"It needs „{req}”, which this edition does not have."); continue; }
+                if (LapinContract.ApiProblem(req, module.RangeOf(req), host.Apis.TryGetValue(req, out var api) ? api : null) is { } apiProblem) o.Add(apiProblem);
+            }
+        }
+        if (local.Folder && (local.Path + System.IO.Path.DirectorySeparatorChar).StartsWith(System.IO.Path.GetFullPath(host.Root) + System.IO.Path.DirectorySeparatorChar, StringComparison.Ordinal)) o.Add("A folder inside Lapin's own extensions folder cannot be installed.");
+        return o;
+    }
+
+    /// <summary>
+    /// <c>{path, catalogueIds?}</c>: what a .lapinext or .zip file, or a folder, holds, read and checked as installLocal would, nothing
+    /// kept (a folder is packed in memory): its id, name, version, author (as claimed), licence and its text, the parts (python tools,
+    /// interface, engine), permissions, requirements, contract, SHA-256, and the problems that would refuse it (none: it can be installed).
+    /// </summary>
+    public JsonObject InspectLocal(JsonObject p)
+    {
+        var local = ReadLocal(p);
+        var storeIds = StoreIds(p);
+        var problems = new List<string>();
+        ExtensionManifest? m = null;
+        ExtensionPackage.Checked? c = null;
+        try { m = ExtensionSideload.ManifestOf(local.Zip).Manifest; }
+        catch (ExtensionException e) { problems.Add(e.Message); }
+        if (m != null)
+        {
+            try { c = ExtensionSideload.Check(local.Zip, host.Keys).Checked; }
+            catch (ExtensionException e) { problems.Add(e.Message); }
+        }
+        if (c != null) problems.AddRange(Refusals(c, local, storeIds));
+        else if (m != null && ExtensionSideload.ReservedProblem(m.Id, storeIds) is { } reserved) problems.Add(reserved);
+        if (m != null && ExtensionLoader.ReadList(host.Root).FirstOrDefault(e => e.Id == m.Id) is { Sideload: false } store)
+            problems.Add($"„{m.Id}” is installed from Lapin Extensions ({store.Version}): uninstall it first.");
+        string? Text(string rel) => c != null && c.Entries.TryGetValue(rel, out var t) ? System.Text.Encoding.UTF8.GetString(t) : null;
+        var python = new JsonArray();
+        foreach (var t in m?.Python ?? []) python.Add((JsonNode)t.ToJson());
+        var hasUi = c != null ? c.Entries.ContainsKey("ui/plugin.js") : m?.Json?["ui"] != null;
+        var hasEngine = c != null ? c.Module != null : m?.EngineAssembly != null;
+        var o = new JsonObject
+        {
+            ["id"] = m?.Id,
+            ["name"] = m?.Name,
+            ["version"] = m?.Version,
+            ["author"] = m?.Author,
+            ["license"] = m?.License,
+            ["licenseText"] = Text("LICENSE.txt"),
+            ["parts"] = new JsonObject { ["python"] = python, ["ui"] = hasUi, ["engine"] = hasEngine },
+            ["permissions"] = new JsonArray([.. (m?.Permissions ?? []).Select(x => (JsonNode)JsonValue.Create(x)!)]),
+            ["source"] = ExtensionEntry.SideloadSource,
+            ["verified"] = false,
+            ["folder"] = local.Folder,
+            ["path"] = local.Path,
+            ["sha256"] = local.Sha256,
+            ["size"] = local.Folder ? null : local.Zip.LongLength,
+            ["restart"] = hasUi || hasEngine,
+        };
+        if (c?.Module is { } module)
+        {
+            o["module"] = module.Id;
+            o["contract"] = module.Contract;
+            var requires = new JsonObject();
+            foreach (var r in module.RequiredIds()) requires[r] = module.RangeOf(r);
+            o["requires"] = requires;
+        }
+        else if (m?.Contract != null) o["contract"] = m.Contract;
+        if (m?.Sdk != null) o["sdk"] = m.Sdk;
+        o["problems"] = new JsonArray([.. problems.Distinct().Select(x => (JsonNode)JsonValue.Create(x)!)]);
+        o["installable"] = problems.Count == 0;
+        return o;
+    }
+
+    /// <summary>
+    /// <c>{path, accepted, catalogueIds?}</c>: a .lapinext or .zip file, or a folder, installed by the user's explicit act. Without
+    /// <c>accepted: true</c> nothing is kept and the answer is <see cref="InspectLocal"/>'s, with <c>installed: false</c>. Checked as an install
+    /// from the store, but for the signature, and refused for any of <see cref="InspectLocal"/>'s problems; then a package is unpacked to
+    /// <c>&lt;user-dir&gt;/extensions/&lt;id&gt;/&lt;version&gt;/</c> with its SHA-256 pinned, a folder recorded as it is (read again at each
+    /// start), and modules.json names it (source "sideload", accepted). Its interface and engine parts take effect at the next start.
+    /// </summary>
+    public JsonObject InstallLocal(JsonObject p)
+    {
+        if (p["accepted"] is not JsonValue av || !av.TryGetValue<bool>(out var accepted) || !accepted)
+        {
+            var summary = InspectLocal(p);
+            summary["installed"] = false;
+            return summary;
+        }
+        var local = ReadLocal(p);
+        var storeIds = StoreIds(p);
+        var (c, kept) = ExtensionSideload.Check(local.Zip, host.Keys);
+        var m = c.Manifest;
+        if (Refusals(c, local, storeIds).FirstOrDefault() is { } refused) throw new ExtensionException(refused);
+        var list = ExtensionLoader.ReadList(host.Root);
+        if (list.FirstOrDefault(e => e.Id == m.Id) is { Sideload: false } store) throw new ExtensionException($"„{m.Id}” is installed from Lapin Extensions ({store.Version}): uninstall it first.");
+        if (started.Any(x => x.Id == m.Id && x.Dev)) throw new ExtensionException($"„{m.Id}” is loaded by the developer mode ({ExtensionLoader.DevVariable}): start Lapin without it to install it.");
+        ExtensionEntry entry;
+        if (local.Folder) entry = new ExtensionEntry(m.Id, m.Version, Source: ExtensionEntry.SideloadSource, Accepted: true, Folder: true, FolderPath: local.Path);
+        else
+        {
+            Unpack(m.Id, m.Version, c, local.Zip, kept);
+            entry = new ExtensionEntry(m.Id, m.Version, Source: ExtensionEntry.SideloadSource, Sha256: local.Sha256, Accepted: true);
+        }
+        list = [.. list.Where(e => e.Id != m.Id), entry];
+        ExtensionLoader.WriteList(host.Root, list);
+        var python = new JsonArray();
+        foreach (var t in m.Python ?? []) python.Add((JsonNode)t.ToJson());
+        var restart = c.Module != null || c.Entries.ContainsKey("ui/plugin.js");
+        return new JsonObject
+        {
+            ["installed"] = true, ["id"] = m.Id, ["version"] = m.Version, ["name"] = m.Name, ["source"] = ExtensionEntry.SideloadSource, ["verified"] = false,
+            ["folder"] = local.Folder, ["sha256"] = local.Sha256, ["python"] = python, ["restart"] = restart,
+        };
     }
 
     JsonObject Change(JsonObject p, Func<ExtensionEntry, ExtensionEntry> change)
@@ -196,14 +356,24 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
                 o["pendingRemoval"] = false;
             }
             // What the next start does differently from this one.
-            var changes = s?.Dev != true && (e == null || e.PendingRemoval || s == null || e.Version != s.Version || e.Enabled != s.Entry.Enabled);
+            // A folder install's version is its folder's at each start: a new one there is no change of the line.
+            var changes = s?.Dev != true && (e == null || e.PendingRemoval || s == null || (e.Version != s.Version && !e.Folder) || e.Enabled != s.Entry.Enabled);
             if (changes) { o["restart"] = true; restart = true; }
-            if (e != null && s != null && e.Version != s.Version) o["nextVersion"] = e.Version;
+            if (e != null && s != null && e.Version != s.Version && !e.Folder) o["nextVersion"] = e.Version;
+            // Where it came from (decision 3512): the store's are Verified; one installed from a file or a folder is not.
+            var entry = e ?? s?.Entry;
+            o["source"] = entry?.Source ?? ExtensionEntry.StoreSource;
+            o["verified"] = entry is { Sideload: false } && s?.Dev != true;
+            if (entry is { Sideload: true })
+            {
+                if (entry.Folder) { o["folder"] = true; o["path"] = entry.FolderPath; }
+                if (entry.Sha256 != null) o["sha256"] = entry.Sha256;
+            }
             if (s?.Problem is { } problem) o["problem"] = problem;
             if (s?.ProblemKind is { } kind) o["problemKind"] = kind;
             // Installed since this start: its name from the manifest it was installed with (checked at the next start).
             var shown = s?.Manifest;
-            if (shown == null && e != null)
+            if (shown == null && e is { Folder: false })
             {
                 try { shown = JsonNode.Parse(File.ReadAllText(Path.Combine(host.Root, e.Id, e.Version, ExtensionPackage.KeptManifest))) is JsonObject j ? ExtensionManifest.Parse(j) : null; }
                 catch (Exception x) when (x is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ExtensionException) { }
@@ -213,11 +383,12 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
                 o["name"] = m.Name;
                 o["license"] = m.License;
                 o["permissions"] = new JsonArray([.. m.Permissions.Select(x => (JsonNode)JsonValue.Create(x)!)]);
+                if (m.Author != null) o["author"] = m.Author;
                 if (m.EulaVersion != null) o["eula"] = new JsonObject { ["file"] = m.EulaFile, ["version"] = m.EulaVersion };
             }
             // Withdrawn by the list in force: refused at this start already, or (a list taken since) at the next.
             var revocation = e != null
-                ? _revoked?.Match(e.Id, e.Version, (s?.Version == e.Version ? s.Manifest?.Sha256 : null) ?? ExtensionLoader.KeptManifest(host.Root, e)?.Sha256)
+                ? _revoked?.Match(e.Id, e.Version, e.Sha256 ?? (s?.Version == e.Version ? s.Manifest?.Sha256 : null) ?? (e.Folder ? null : ExtensionLoader.KeptManifest(host.Root, e)?.Sha256))
                 : s?.Revocation;
             if (revocation != null)
             {

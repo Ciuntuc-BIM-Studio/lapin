@@ -169,7 +169,20 @@ describe('the module kind (docs/plan-extension-modules.md)', () => {
     expect(errs(mod({ author: { name: 'Someone' } }))).toMatch(/authors the maintainer lists/);
     expect(validateManifest(mod({ author: { name: 'C', github: 'ciuntuc-bim-studio' } }))).toEqual([]);
     expect(errs(mod({ contents: { file: 'planning-plus.zip' } }))).toMatch(/A module package is a \.lapinext file/);
-    expect(errs(mod({ engine: undefined, contract: undefined, ui: undefined, sdk: undefined }))).toMatch(/engine or ui is required/);
+    expect(errs(mod({ engine: undefined, contract: undefined, ui: undefined, sdk: undefined }))).toMatch(/engine, ui or python is required/);
+  });
+
+  it('carries Python tools for My tools, each a script under python/ (decision 3512)', () => {
+    const tools = [{ file: 'python/hello.py', label: 'Hello', group: 'Greetings' }, { file: 'python/sub/two.py', label: 'Two', icon: 'star' }];
+    expect(validateManifest(mod({ python: tools }))).toEqual([]);
+    expect(validateManifest(mod({ python: tools, engine: undefined, contract: undefined, ui: undefined, sdk: undefined }))).toEqual([]);
+    expect(errs(mod({ python: [] }))).toMatch(/python must be/);
+    expect(errs(mod({ python: [{ file: 'hello.py', label: 'x' }] }))).toMatch(/python must be/);
+    expect(errs(mod({ python: [{ file: 'python/../x.py', label: 'x' }] }))).toMatch(/python must be/);
+    expect(errs(mod({ python: [{ file: 'python/x.py' }] }))).toMatch(/python must be/);
+    expect(errs(mod({ python: [{ file: 'python/x.py', label: 'x', run: 'y' }] }))).toMatch(/python must be/);
+    expect(errs(mod({ python: [{ file: 'python/x.py', label: 'x' }, { file: 'python/x.py', label: 'y' }] }))).toMatch(/python must be/);
+    expect(errs(furniturePack({ python: tools } as never))).toMatch(/python is for an extension module only/);
   });
 
   it('checks the halves, their versions and the EULA', () => {
