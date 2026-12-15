@@ -1593,8 +1593,10 @@ public sealed class DesignRun
             var r = FootingDesign.Check(f, FootingDesign.Loads(s, sets), cv with { Fck = fc.Value });
             Footings.Add(new FootingChecked(s.SourceId, s.Name, f.Kind, Spatial.StoreyOf(m, s.SourceId)?.Id, f.Length, f.Width, f.Height, r.Checks, r.As, r.Bars));
         }
+        // Footings of one kind repeat under every column: one entry with the count, not the same words four times.
+        var names = left.GroupBy(x => x).Select(g => g.Count() > 1 ? $"{g.Key} ×{g.Count()}" : g.Key).ToList();
         if (left.Count > 0)
-            Notes.Add($"Footings not checked: {string.Join(", ", left.Take(8))}{(left.Count > 8 ? "…" : "")}. A footing is checked when its concrete has a compressive strength (Manage → Materials → Data, or a class in its name) and it stands on the ground without piles or springs, whose pressure is theirs.");
+            Notes.Add($"Footings not checked: {string.Join(", ", names.Take(8))}{(names.Count > 8 ? "…" : "")}. A footing is checked when its concrete has a compressive strength (Manage → Materials → Data, or a class in its name) and it stands on the ground without piles or springs, whose pressure is theirs.");
         if (Footings.Count > 0)
             Notes.Add("Footings: the bottom steel and its anchorage by EN 1992-1-1 9.8.2 (a stepped pad by its lowest step), from the reactions as the soil pressure, indicative; the soil's bearing capacity (EN 1997), the footing's shear and punching (6.2, 6.4) and its top steel are not checked.");
     }
