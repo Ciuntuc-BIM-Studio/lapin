@@ -53,7 +53,11 @@ Side-loading is only worth it if an extension can do things. Decision 3511 (tool
 
 Order E1 → E2 → E3, E4 beside E2, E5 last.
 
-## 6. Open questions for the user
+## 6. The user's answers (15.12.2026: all the recommendations)
+
+1. Unsigned C# allowed, by an explicit act, pinned, labelled Not verified. 2. The author is the package's claim; an author's own key is a later step. 3. The web edition: none for now. 4. `"sideload": false` per edition, on by default in the open editions.
+
+## 6b. The questions, as asked
 
 1. **Unsigned C# at all?** The recommendation above (allowed, by an explicit act, pinned, with a Not verified label) is the Blender and FreeCAD way and the user's wish; it is a change from "never unsigned modules" and the store's promise ("its source is reviewed") must keep saying that only **Verified** ones are.
 2. **Who may read a side-loaded zip's author?** The manifest's author is only text; the dialog shows it as *claimed by the package*. A later step could let authors sign with their own key (shown as "signed by X, not verified by Lapin") so an update from the same key is trusted without asking again.
