@@ -12196,6 +12196,28 @@ export const RO: Record<string, string> = {
   "Pick a point for a reference": "Alege un punct pentru o referință",
   "Pick a part for a reference": "Alege o parte pentru o referință",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id-ul e gol, nu are doar litere, cifre, _ și -, sau îl are altă celulă",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "Rezultat din notebook…",
+  "Notebook result": "Rezultat din notebook",
+  "Stale result": "Rezultat învechit",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "Codul celulei sau modelul s-a schimbat de când a fost făcut: Actualizează rulează din nou celula în notebook (Editează, cu blocul selectat)",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "Proiectul nu păstrează un astfel de rezultat: rulează-i celula în notebook, salvat în proiect",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "Proiectul nu păstrează încă rezultate de notebook: un notebook salvat în proiect păstrează ce scriu celulele lui cu lapin.out.",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "Un notebook nesalvat în proiect își păstrează rezultatele doar în sesiunea aceasta: salvează-l întâi în proiect",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "Un notebook nesalvat în proiect își păstrează rezultatele doar în sesiunea aceasta: salvează-l întâi în proiect.",
+  "The project keeps no such result: run its cell in the notebook.": "Proiectul nu păstrează un astfel de rezultat: rulează-i celula în notebook.",
+  "This edition has no Python notebook to make the result again.": "Această ediție nu are un notebook Python care să refacă rezultatul.",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "Deschide notebook-ul și rulează celula care scrie acest rezultat (un document nu rulează niciodată Python singur)",
+  "Pictures of views": "Imagini ale vederilor",
+  "Markdown text": "Text Markdown",
+  "What it shows": "Ce arată",
+  "Not a notebook's result.": "Nu e rezultatul unui notebook.",
+  "Provenance line (cell, time, Lapin)": "Rândul de proveniență (celula, ora, Lapin)",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "Un document arată rezultatul cum a fost salvat și nu rulează niciodată Python: Actualizează deschide notebook-ul și rulează celula.",
+  "Python runs in the desktop app: a result is made again there.": "Python rulează în aplicația desktop: acolo se reface un rezultat.",
+  "The project has no such script any more: its result cannot be made again.": "Proiectul nu mai are acest script: rezultatul lui nu mai poate fi refăcut.",
+  "The notebook has unsaved changes: save it first, then Update again.": "Notebook-ul are modificări nesalvate: salvează-l întâi, apoi Actualizează din nou.",
+  "The cell that wrote this result is no longer in the notebook.": "Celula care a scris acest rezultat nu mai e în notebook.",
 };
 
 /** Phrases with a number or a name in them. */

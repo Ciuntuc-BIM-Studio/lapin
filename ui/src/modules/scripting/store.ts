@@ -861,6 +861,30 @@ export function openProjectScript(id: string): void {
   loadDocument({ file: null, projectId: p.id, code: p.code, saved: p.code, modified: null });
 }
 
+/**
+ * A document's Update on a result block (decision 3505): the notebook opened on the project's script that wrote it and the
+ * cell run there, with the trust prompt as for any project script; another notebook with unsaved edits is never replaced.
+ */
+export async function openAndRunCell(ref: { source: string; cell: string }): Promise<void> {
+  if (engineInBrowser) { notify('Python runs in the desktop app: a result is made again there.'); return; }
+  const name = ref.source.startsWith('project:') ? ref.source.slice('project:'.length) : null;
+  const script = name != null ? projectScripts().find((p) => p.name === name) : null;
+  if (!script) { notify('The project has no such script any more: its result cannot be made again.'); return; }
+  const s = get();
+  if (s.projectId !== script.id) {
+    const open = s.projectId ? projectScript(s.projectId) : null;
+    if (open ? open.code !== s.code : dirty(s) && s.code !== NEW_SCRIPT) {
+      notify('The notebook has unsaved changes: save it first, then Update again.');
+      await openPanel();
+      return;
+    }
+    openProjectScript(script.id);
+  }
+  await openPanel();
+  if (!get().cells.some((c) => c.id === ref.cell)) { notify('The cell that wrote this result is no longer in the notebook.'); return; }
+  await runCell(ref.cell);
+}
+
 async function command<T>(name: string, args: Record<string, unknown>): Promise<T | null> {
   try { return await engine.call<T>('doc.execute', { command: name, args }); } catch (e) { say('err', message(e)); return null; }
 }

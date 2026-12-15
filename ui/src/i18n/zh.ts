@@ -12235,6 +12235,28 @@ export const ZH: Record<string, string> = {
   "Pick a point for a reference": "为引用选取一个点",
   "Pick a part for a reference": "为引用选取一个部位",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "id 为空、不是由字母、数字、_ 和 - 组成，或已被其他单元格使用",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "笔记本结果…",
+  "Notebook result": "笔记本结果",
+  "Stale result": "过时的结果",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "其单元格的代码或模型自那以后已更改：更新会在笔记本中再次运行该单元格（编辑，选中该块）",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "项目没有保存这样的结果：在保存于项目中的笔记本里运行其单元格",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "项目尚未保存笔记本结果：保存在项目中的笔记本会保留其单元格用 lapin.out 写入的内容。",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "未保存在任何地方的笔记本仅在本次会话中保留其结果：请先将其保存到项目中",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "未保存在任何地方的笔记本仅在本次会话中保留其结果：请先将其保存到项目中。",
+  "The project keeps no such result: run its cell in the notebook.": "项目没有保存这样的结果：在笔记本中运行其单元格。",
+  "This edition has no Python notebook to make the result again.": "此版本没有可重新生成结果的 Python 笔记本。",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "打开笔记本并运行写入此结果的单元格（文档从不自行运行 Python）",
+  "Pictures of views": "视图图片",
+  "Markdown text": "Markdown 文本",
+  "What it shows": "显示内容",
+  "Not a notebook's result.": "不是笔记本结果。",
+  "Provenance line (cell, time, Lapin)": "来源行（单元格、时间、Lapin）",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "文档按保存时的样子显示结果，从不运行 Python：更新会打开笔记本并运行其单元格。",
+  "Python runs in the desktop app: a result is made again there.": "Python 在桌面应用中运行：结果在那里重新生成。",
+  "The project has no such script any more: its result cannot be made again.": "项目中已没有此脚本：其结果无法重新生成。",
+  "The notebook has unsaved changes: save it first, then Update again.": "笔记本有未保存的更改：请先保存，然后再次更新。",
+  "The cell that wrote this result is no longer in the notebook.": "写入此结果的单元格已不在笔记本中。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

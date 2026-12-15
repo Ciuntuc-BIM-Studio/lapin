@@ -18397,6 +18397,28 @@ export const UK: Record<string, string> = {
   "Pick a point for a reference": "Вибрати точку для посилання",
   "Pick a part for a reference": "Вибрати частину для посилання",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id порожній, складається не лише з літер, цифр, _ і -, або вже зайнятий іншою коміркою",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "Результат блокнота…",
+  "Notebook result": "Результат блокнота",
+  "Stale result": "Застарілий результат",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "Код його комірки або модель змінилися відтоді: «Оновити» знову запускає його комірку в блокноті (Редагування, блок вибрано)",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "Проєкт не зберігає такого результату: запустіть його комірку в блокноті, збереженому в проєкті",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "Проєкт ще не зберігає результатів блокнотів: блокнот, збережений у проєкті, зберігає те, що його комірки пишуть через lapin.out.",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "Блокнот, ніде не збережений, зберігає свої результати лише в цьому сеансі: спершу збережіть його в проєкті",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "Блокнот, ніде не збережений, зберігає свої результати лише в цьому сеансі: спершу збережіть його в проєкті.",
+  "The project keeps no such result: run its cell in the notebook.": "Проєкт не зберігає такого результату: запустіть його комірку в блокноті.",
+  "This edition has no Python notebook to make the result again.": "У цій редакції немає блокнота Python, щоб створити результат заново.",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "Відкрити блокнот і запустити комірку, яка пише цей результат (документ ніколи сам не запускає Python)",
+  "Pictures of views": "Зображення видів",
+  "Markdown text": "Текст Markdown",
+  "What it shows": "Що показує",
+  "Not a notebook's result.": "Це не результат блокнота.",
+  "Provenance line (cell, time, Lapin)": "Рядок походження (комірка, час, Lapin)",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "Документ показує результат таким, яким його збережено, і ніколи не запускає Python: «Оновити» відкриває блокнот і запускає його комірку.",
+  "Python runs in the desktop app: a result is made again there.": "Python працює в настільному застосунку: там результат створюється заново.",
+  "The project has no such script any more: its result cannot be made again.": "У проєкті більше немає цього скрипту: його результат не можна створити заново.",
+  "The notebook has unsaved changes: save it first, then Update again.": "У блокноті є незбережені зміни: спершу збережіть його, потім знову «Оновити».",
+  "The cell that wrote this result is no longer in the notebook.": "Комірки, яка написала цей результат, більше немає в блокноті.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

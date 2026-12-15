@@ -18397,6 +18397,28 @@ export const RU: Record<string, string> = {
   "Pick a point for a reference": "Выбрать точку для ссылки",
   "Pick a part for a reference": "Выбрать часть для ссылки",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id пуст, состоит не только из букв, цифр, _ и -, либо уже занят другой ячейкой",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "Результат блокнота…",
+  "Notebook result": "Результат блокнота",
+  "Stale result": "Устаревший результат",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "Код его ячейки или модель изменились с тех пор: «Обновить» снова запускает его ячейку в блокноте (Правка, блок выбран)",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "Проект не хранит такого результата: запустите его ячейку в блокноте, сохранённом в проекте",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "Проект пока не хранит результатов блокнотов: блокнот, сохранённый в проекте, хранит то, что его ячейки пишут через lapin.out.",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "Блокнот, нигде не сохранённый, хранит свои результаты только в этом сеансе: сначала сохраните его в проекте",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "Блокнот, нигде не сохранённый, хранит свои результаты только в этом сеансе: сначала сохраните его в проекте.",
+  "The project keeps no such result: run its cell in the notebook.": "Проект не хранит такого результата: запустите его ячейку в блокноте.",
+  "This edition has no Python notebook to make the result again.": "В этой редакции нет блокнота Python, чтобы пересоздать результат.",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "Открыть блокнот и запустить ячейку, которая пишет этот результат (документ никогда сам не запускает Python)",
+  "Pictures of views": "Изображения видов",
+  "Markdown text": "Текст Markdown",
+  "What it shows": "Что показывает",
+  "Not a notebook's result.": "Это не результат блокнота.",
+  "Provenance line (cell, time, Lapin)": "Строка происхождения (ячейка, время, Lapin)",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "Документ показывает результат таким, каким он был сохранён, и никогда не запускает Python: «Обновить» открывает блокнот и запускает его ячейку.",
+  "Python runs in the desktop app: a result is made again there.": "Python работает в настольном приложении: там результат создаётся заново.",
+  "The project has no such script any more: its result cannot be made again.": "В проекте больше нет этого скрипта: его результат нельзя создать заново.",
+  "The notebook has unsaved changes: save it first, then Update again.": "В блокноте есть несохранённые изменения: сначала сохраните его, затем снова «Обновить».",
+  "The cell that wrote this result is no longer in the notebook.": "Ячейки, которая написала этот результат, больше нет в блокноте.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

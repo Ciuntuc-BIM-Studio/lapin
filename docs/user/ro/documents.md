@@ -70,6 +70,7 @@ Salvarea e automată: la o clipă după ce te oprești din scris și când treci
 - **Formulă…**: o valoare calculată din datele modelului, ca `areas.usable / areas.built | 0.00`: vezi [Formule](#formule) mai jos.
 - **Tabel din proiect…**: un extras sau o listă a proiectului (extrasul de tâmplărie, încăperile, materialele…). În setările lui: **Sursa**, **Titlu**, coloanele afișate și rândul de total.
 - **Imaginea unei vederi…**: un plan, o secțiune, o fațadă sau o vedere 3D. În setările ei: **Scara 1:** sau **Lățimea (mm)** (niciodată mai lată decât textul) și **Legenda**.
+- **Rezultat din notebook…**: ce a calculat o celulă a unui notebook Python al proiectului: vezi [Rezultatele unui notebook într-un document](#rezultatele-unui-notebook-intr-un-document) mai jos.
 - **Câmpuri cheie–valoare**: un tabel pe două coloane, cu etichete și valori; o valoare poate conține câmpuri, ca `{{project.name}}`.
 - **Repetă pentru…**: textul dinăuntru se scrie o dată pentru fiecare element al unei colecții: nivelurile, încăperile, acoperișurile, materialele, planșele, documentele… O bandă deasupra spune **Pentru fiecare** și câte elemente sunt; săgețile ei **‹ ›** schimbă elementul pe care editorul îl arată cât scrii. În setări, **Doar elementele unde** le păstrează doar pe unele, iar **Text când nu există niciunul** adaugă ce se scrie atunci când nu e niciunul.
 - **Condiție…**: textul dinăuntru se scrie doar când un câmp are o valoare (sau, bifat, doar când e gol). **Altfel: text când nu se îndeplinește** adaugă o a doua parte, scrisă în locul lui.
@@ -111,6 +112,16 @@ O formulă care nu se poate calcula — un câmp încă gol, un nume care nu exi
 ## Documentele de referință într-un document
 
 Un document citește documentele primite de proiect (vezi [Documente de referință](reference-documents.md#in-documentele-scrise)): câmpurile `{{ref.cu.number}}`, `{{ref.cu.date}}`, `{{ref.cu.issuer}}` și celelalte, pentru fiecare tip, repetările pe *Documente de referință* și pe *lista certificatului de urbanism*, și două tabele. **Inserează → Tabel din proiect…** oferă **Avize și acorduri** și **Documente de referință**; setările celui de-al doilea au **Tip**, **Folder** (cu subfolderele lui) și **Stare** (implicit documentele care nu sunt nici înlocuite, nici retrase).
+
+## Rezultatele unui notebook într-un document
+
+O [celulă de rezultat](python.md#celule-de-rezultat) a unui notebook salvat în proiect — valori cu unitățile lor, tabele, note, grafice, imagini ale vederilor — poate fi arătată într-un document. **Inserează → Rezultat din notebook…** listează toate rezultatele pe care le păstrează proiectul: notebook-ul și id-ul, celula care l-a scris, când, și un semn de avertizare pe unul învechit. Rezultatul unui notebook nesalvat în proiect (din dosarul tău sau unul nou) e păstrat doar în sesiunea aceasta, așa că apare gri: salvează întâi notebook-ul în proiect.
+
+- Documentul arată rezultatul **cum a fost salvat**: valorile cu unitățile lor (o lungime în metri cum scrie documentul lungimile) și separatorul zecimal al documentului, tabelele ca tabele ale documentului cu rândul de total, notele ca text al documentului, graficele și imaginile vederilor ca imagini, și un rând sub el care spune ce celulă l-a făcut, când și cu ce Lapin.
+- În setările lui: **Rezultatul**, **Ce arată** (valori, tabele, grafice, imagini ale vederilor, text Markdown) și **Rândul de proveniență**.
+- Un rezultat al cărui cod de celulă sau model s-a schimbat de când a fost făcut apare marcat ca **învechit** și în lista **De completat**; unul pe care proiectul nu-l mai păstrează e marcat ca un câmp gol. Niciun semn nu se scrie în DOCX, ODT sau PDF, iar exportul spune câte au rămas.
+- **Actualizează** (pe bloc și în setările lui) deschide notebook-ul și rulează celula care scrie rezultatul, întrebând întâi dacă ai încredere în script, ca la orice script al proiectului. Un document nu rulează niciodată Python singur.
+- Într-un șablon, un bloc de rezultat poate sta într-o repetare sau într-o condiție ca orice alt bloc; arată același rezultat la fiecare element.
 
 ## Șabloanele tale
 

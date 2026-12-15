@@ -18519,6 +18519,28 @@ export const HE: Record<string, string> = {
   "Pick a point for a reference": "בחירת נקודה להפניה",
   "Pick a part for a reference": "בחירת חלק להפניה",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "המזהה ריק, אינו מורכב מאותיות, ספרות, _ ו-, או שתא אחר משתמש בו",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "תוצאת מחברת…",
+  "Notebook result": "תוצאת מחברת",
+  "Stale result": "תוצאה לא עדכנית",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "הקוד של התא או המודל השתנה מאז: עדכון מריץ שוב את התא במחברת (עריכה, כשהבלוק נבחר)",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "הפרויקט אינו שומר תוצאה כזו: הריצו את התא שלה במחברת השמורה בפרויקט",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "הפרויקט אינו שומר עדיין תוצאות מחברת: מחברת השמורה בפרויקט שומרת את מה שהתאים שלה כותבים עם lapin.out.",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "מחברת שאינה שמורה בשום מקום שומרת את תוצאותיה רק בהפעלה זו: שמרו אותה קודם בפרויקט",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "מחברת שאינה שמורה בשום מקום שומרת את תוצאותיה רק בהפעלה זו: שמרו אותה קודם בפרויקט.",
+  "The project keeps no such result: run its cell in the notebook.": "הפרויקט אינו שומר תוצאה כזו: הריצו את התא שלה במחברת.",
+  "This edition has no Python notebook to make the result again.": "במהדורה זו אין מחברת Python שתיצור את התוצאה מחדש.",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "פתיחת המחברת והרצת התא שכותב תוצאה זו (מסמך לעולם אינו מריץ Python בעצמו)",
+  "Pictures of views": "תמונות של תצוגות",
+  "Markdown text": "טקסט Markdown",
+  "What it shows": "מה הוא מציג",
+  "Not a notebook's result.": "אינה תוצאת מחברת.",
+  "Provenance line (cell, time, Lapin)": "שורת מקור (תא, שעה, Lapin)",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "מסמך מציג את התוצאה כפי שנשמרה ולעולם אינו מריץ Python: עדכון פותח את המחברת ומריץ את התא שלה.",
+  "Python runs in the desktop app: a result is made again there.": "Python רץ באפליקציה השולחנית: שם נוצרת תוצאה מחדש.",
+  "The project has no such script any more: its result cannot be made again.": "בפרויקט אין עוד סקריפט זה: לא ניתן ליצור את התוצאה שלו מחדש.",
+  "The notebook has unsaved changes: save it first, then Update again.": "במחברת יש שינויים שלא נשמרו: שמרו אותה קודם ואז עדכון שוב.",
+  "The cell that wrote this result is no longer in the notebook.": "התא שכתב תוצאה זו אינו נמצא עוד במחברת.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

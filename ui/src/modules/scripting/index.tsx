@@ -10,7 +10,8 @@ import type { LapinModule } from '../../platform/module';
 import { lazyPart } from '../../platform/lazyPart';
 import { notify } from '../../app/store';
 import { usePrefs } from '../../app/prefs';
-import { openPanel, VIEW_KIND } from './store';
+import { openAndRunCell, openPanel, VIEW_KIND } from './store';
+import { setNotebookRunner } from '../../platform/notebookBridge';
 import { ScriptDock } from './ScriptDock';
 import { addContentInstaller, contentInstallers } from '../../platform/extensions/runtime';
 import { runExtension } from './scriptTools';
@@ -22,6 +23,9 @@ const ScriptView = lazyPart(() => import('./ScriptPanel').then((m) => m.ScriptPa
 // An installed script runs (its tool, else the whole script) from Extensions → Installed, after trust.
 const scriptInstaller = contentInstallers().get('script');
 if (scriptInstaller) addContentInstaller({ ...scriptInstaller, open: { label: 'Run script', run: (x) => void runExtension(x.id) } });
+
+// A document's result block runs its cell here (Update, decision 3505): the documents know the notebook only through this.
+setNotebookRunner(openAndRunCell);
 
 const extras = () => usePrefs.getState().developerExtras;
 

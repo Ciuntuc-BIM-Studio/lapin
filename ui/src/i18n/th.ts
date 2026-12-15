@@ -18419,6 +18419,28 @@ export const TH: Record<string, string> = {
   "Pick a point for a reference": "เลือกจุดสำหรับการอ้างอิง",
   "Pick a part for a reference": "เลือกส่วนสำหรับการอ้างอิง",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "id ว่างเปล่า ไม่ได้ประกอบด้วยตัวอักษร ตัวเลข _ และ - หรือมีเซลล์อื่นใช้อยู่",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "ผลลัพธ์จากโน้ตบุ๊ก…",
+  "Notebook result": "ผลลัพธ์จากโน้ตบุ๊ก",
+  "Stale result": "ผลลัพธ์ที่ล้าสมัย",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "โค้ดของเซลล์หรือโมเดลเปลี่ยนไปแล้ว: อัปเดตจะรันเซลล์ในโน้ตบุ๊กอีกครั้ง (แก้ไข โดยเลือกบล็อก)",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "โปรเจกต์ไม่ได้เก็บผลลัพธ์นี้: รันเซลล์ของมันในโน้ตบุ๊กที่บันทึกไว้ในโปรเจกต์",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "โปรเจกต์ยังไม่มีผลลัพธ์จากโน้ตบุ๊ก: โน้ตบุ๊กที่บันทึกในโปรเจกต์จะเก็บสิ่งที่เซลล์เขียนด้วย lapin.out.",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "โน้ตบุ๊กที่ไม่ได้บันทึกไว้ที่ใดเก็บผลลัพธ์ไว้เฉพาะเซสชันนี้: บันทึกลงในโปรเจกต์ก่อน",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "โน้ตบุ๊กที่ไม่ได้บันทึกไว้ที่ใดเก็บผลลัพธ์ไว้เฉพาะเซสชันนี้: บันทึกลงในโปรเจกต์ก่อน.",
+  "The project keeps no such result: run its cell in the notebook.": "โปรเจกต์ไม่ได้เก็บผลลัพธ์นี้: รันเซลล์ของมันในโน้ตบุ๊ก.",
+  "This edition has no Python notebook to make the result again.": "รุ่นนี้ไม่มีโน้ตบุ๊ก Python สำหรับสร้างผลลัพธ์ใหม่.",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "เปิดโน้ตบุ๊กและรันเซลล์ที่เขียนผลลัพธ์นี้ (เอกสารไม่เคยรัน Python เอง)",
+  "Pictures of views": "ภาพของมุมมอง",
+  "Markdown text": "ข้อความ Markdown",
+  "What it shows": "สิ่งที่แสดง",
+  "Not a notebook's result.": "ไม่ใช่ผลลัพธ์จากโน้ตบุ๊ก.",
+  "Provenance line (cell, time, Lapin)": "บรรทัดที่มา (เซลล์ เวลา Lapin)",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "เอกสารแสดงผลลัพธ์ตามที่บันทึกไว้และไม่เคยรัน Python: อัปเดตจะเปิดโน้ตบุ๊กและรันเซลล์ของมัน.",
+  "Python runs in the desktop app: a result is made again there.": "Python ทำงานในแอปเดสก์ท็อป: ผลลัพธ์จะถูกสร้างใหม่ที่นั่น.",
+  "The project has no such script any more: its result cannot be made again.": "โปรเจกต์ไม่มีสคริปต์นี้แล้ว: ไม่สามารถสร้างผลลัพธ์ใหม่ได้.",
+  "The notebook has unsaved changes: save it first, then Update again.": "โน้ตบุ๊กมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: บันทึกก่อน แล้วอัปเดตอีกครั้ง.",
+  "The cell that wrote this result is no longer in the notebook.": "เซลล์ที่เขียนผลลัพธ์นี้ไม่อยู่ในโน้ตบุ๊กแล้ว.",
 };
 
 /** Phrases with a number or a name in them. */

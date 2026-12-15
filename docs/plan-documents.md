@@ -48,7 +48,10 @@ Un **șablon** are aceeași formă, plus `id`, `title`, `description`, `inputs` 
 { "kind": "input", "key": "structura" }                               // textul scris de utilizator (paragrafe, ** și * ca mai jos)
 { "kind": "toc" }                                                      // cuprinsul
 { "kind": "pageBreak" }
+{ "kind": "result", "source": "script:calc.py#loads", "show": ["values", "table", "chart", "view", "md"]?, "provenance": false? }  // rezultatul unui notebook (decizia 3505)
 ```
+
+**Rezultatele notebook-urilor (decizia 3505, `docs/plan-python-notebook-2.md` §1.6).** Blocul `result` arată un rezultat pe care proiectul îl păstrează (`LapinNotebookResult`, scris de `lapin.out` într-un script al proiectului), cum a fost salvat: valorile cu unitățile lor (o lungime și o arie cum le scriu documentele, separatorul zecimal al documentului), tabelele ca tabele ale documentului cu rândul de total, Markdown-ul ca titluri, paragrafe și liste (citit ca text, fără câmpuri), graficele ca imagini așezate ca în panoul Script (`ResultCharts`), vederile desenate din nou de engine la scara lor, apoi un rând de proveniență (`provenance: false` îl scoate). Un rezultat învechit (codul celulei sau modelul s-a schimbat) e arătat cu semnul `⟨stale:…⟩`, unul lipsă sau doar al sesiunii cu `⟨result:…⟩`; amândouă intră în lista „de completat” și la export. Un document nu rulează niciodată Python: **Update** pe bloc deschide notebook-ul și rulează celula, cu întrebarea de încredere. Într-un `repeat` sau `if`, un bloc `result` nu cere nimic special (sursa poate conține câmpuri `{{…}}`). Platforma citește rezultatele direct (`NotebookResults` e în `Lapin.Platform`), fără dependență de modulul `scripting`; editarea unui document nu face un rezultat învechit (documentele nu intră în amprenta modelului).
 
 Textul are puțină formatare, aceeași peste tot: `**îngroșat**`, `*cursiv*`, un rând nou ca paragraf nou în `input`. Un câmp necunoscut sau gol rămâne vizibil în previzualizare (`⟨project.client⟩`, marcat), iar la export apare ca text gol, iar exportul îl raportează în lista „de completat”.
 

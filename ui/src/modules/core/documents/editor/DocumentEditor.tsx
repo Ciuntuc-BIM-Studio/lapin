@@ -3,7 +3,8 @@
  * (TipTap over ProseMirror). The toolbar has the text's styles (paragraph, headings 1–3, bold, italic, lists, undo and redo; the
  * usual keys too) and Insert: a field from `document.fields` (with the items' fields of the repeats around the cursor), a table
  * of the project, a picture of a view, key–value fields, a repeat over a collection, a condition on a field, a text to complete
- * (an input the document declares), a formula worked out from the model's data (decision 1064), the contents and a page break. What is typed is saved a moment after the typing stops, and
+ * (an input the document declares), a formula worked out from the model's data (decision 1064), a notebook's result (decision
+ * 3505), the contents and a page break. What is typed is saved a moment after the typing stops, and
  * when the editor is left, as one undo step of the engine's (`document.update {blocks, inputDefs}`).
  */
 
@@ -12,7 +13,7 @@ import type { Editor } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
 import { EditorContent, useEditor } from '@tiptap/react';
 import {
-  Bold, Braces, GitBranch, Heading1, Heading2, Heading3, Image as ImageIcon, Italic, KeyRound, List, ListOrdered, ListTree, Pilcrow, Plus, Redo2, Repeat, SeparatorHorizontal, Sigma, Table2, TextCursorInput, Undo2,
+  Bold, Braces, Calculator, GitBranch, Heading1, Heading2, Heading3, Image as ImageIcon, Italic, KeyRound, List, ListOrdered, ListTree, Pilcrow, Plus, Redo2, Repeat, SeparatorHorizontal, Sigma, Table2, TextCursorInput, Undo2,
 } from 'lucide-react';
 import { execute, query, useSession } from '../../../../engine/session';
 import { blocksToDoc, docToBlocks, inputKey, type Block, type PmNode } from './convert';
@@ -21,6 +22,7 @@ import { docExtensions } from './extensions';
 import { searchFields, type DocFieldsInfo, type ScopeInfo } from './fields';
 import { chainAt, docNodeViews } from './nodeViews';
 import { FormulaForm } from './FormulaForm';
+import { ResultPicker } from './notebookResults';
 
 /** How long the typing rests before the document is saved. */
 const SAVE_MS = 800;
@@ -85,7 +87,7 @@ export function useViews(): { id: string; name: string; kind: string }[] {
     .map((n) => ({ id: n.id, name: n.name, kind: String(n.props.kind ?? '') })).sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)), [nodes]);
 }
 
-type Menu = null | 'root' | 'field' | 'formula' | 'table' | 'image' | 'repeat' | 'if' | 'input';
+type Menu = null | 'root' | 'field' | 'formula' | 'table' | 'image' | 'result' | 'repeat' | 'if' | 'input';
 
 /** Insert → Formula…: typed where the cursor is, with what it reads there. */
 function InsertFormula({ editor, onDone }: { editor: Editor; onDone: (expr: string) => void }) {
@@ -156,6 +158,7 @@ function InsertMenu({ editor }: { editor: Editor }) {
             {item('doc-insert-formula', <Sigma size={13} />, 'Formula…', () => setMenu('formula'), true)}
             {item('doc-insert-table', <Table2 size={13} />, 'Table from project…', () => setMenu('table'), true)}
             {item('doc-insert-image', <ImageIcon size={13} />, 'Picture of a view…', () => setMenu('image'), true)}
+            {item('doc-insert-result', <Calculator size={13} />, 'Notebook result…', () => setMenu('result'), true)}
             {item('doc-insert-fields', <KeyRound size={13} />, 'Key–value fields', () => atom({ kind: 'fields', rows: [['', '']] }))}
             {item('doc-insert-repeat', <Repeat size={13} />, 'Repeat over…', () => setMenu('repeat'), true)}
             {item('doc-insert-if', <GitBranch size={13} />, 'Condition…', () => setMenu('if'), true)}
@@ -179,6 +182,7 @@ function InsertMenu({ editor }: { editor: Editor }) {
               {views.map((v) => <button type="button" key={v.id} className="doc-picker-item" data-field={`doc-view-${v.id}`} onMouseDown={(e) => e.preventDefault()} onClick={() => atom({ kind: 'image', view: v.id })}><span data-no-i18n="">{v.name}</span><span className="doc-picker-value muted" data-no-i18n="">{v.kind}</span></button>)}
             </div>
           )}
+          {menu === 'result' && <ResultPicker onPick={(source) => atom({ kind: 'result', source })} />}
           {menu === 'repeat' && (
             <div className="doc-picker-list">
               {(info?.collections ?? []).map((c) => <button type="button" key={c.key} className="doc-picker-item" data-field={`doc-collection-${c.key}`} onMouseDown={(e) => e.preventDefault()} onClick={() => repeat(c.key)}><span data-no-i18n="">{c.label}</span><span className="doc-picker-value muted">{c.count}</span></button>)}

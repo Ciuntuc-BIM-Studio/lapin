@@ -70,6 +70,7 @@ Saving is automatic: a moment after you stop typing, and when you go back to **P
 - **Formula…**: a value worked out from the model's data, as `areas.usable / areas.built | 0.00`: see [Formulas](#formulas) below.
 - **Table from project…**: a schedule or a list of the project (the joinery schedule, the rooms, the materials…). In its settings: the **Source**, the **Title**, the columns to show and the total row.
 - **Picture of a view…**: a plan, section, elevation or 3D view. In its settings: **Scale 1:** or **Width (mm)** (never wider than the text) and a **Caption**.
+- **Notebook result…**: what a cell of one of the project's Python notebooks worked out: see [Notebook results in a document](#notebook-results-in-a-document) below.
 - **Key–value fields**: a two-column table of labels and values; a value may hold fields, as `{{project.name}}`.
 - **Repeat over…**: the text inside is written once for each item of a collection: the storeys, the rooms, the roofs, the materials, the sheets, the documents… A band over it says **For each** and how many items there are; its **‹ ›** step through the item the editor shows while you write. In its settings, **Only the items where** keeps some of them, and **Text when there are none** adds what is written when there are none.
 - **Condition…**: the text inside is written only when a field has a value (or, ticked, only when it is empty). **Otherwise: text when it does not hold** adds a second part, written in its place.
@@ -111,6 +112,16 @@ A formula that cannot be worked out — a field still empty, a name that does no
 ## Reference documents in a document
 
 A document reads the documents the project received (see [Reference documents](reference-documents.md#in-written-documents)): the fields `{{ref.cu.number}}`, `{{ref.cu.date}}`, `{{ref.cu.issuer}}` and the like for each type, the repeats over *Reference documents* and over the *Urbanism certificate's checklist*, and two tables. **Insert → Table from project…** offers **Permits and agreements** and **Reference documents**; the second's settings have **Type**, **Folder** (with its subfolders) and **Status** (by default the documents neither superseded nor withdrawn).
+
+## Notebook results in a document
+
+A [result cell](python.md#result-cells) of a notebook saved in the project — values with their units, tables, notes, charts, pictures of views — can be shown in a document. **Insert → Notebook result…** lists every result the project keeps: its notebook and id, the cell that wrote it, when, and a warning sign on one that is stale. A result of a notebook saved nowhere (in your folder, or a new one) is kept for the session only, so it is listed greyed: save the notebook in the project first.
+
+- The document shows the result **as it was saved**: its values with their units (a length in metres as the document writes lengths) and the document's decimal mark, its tables as the document's tables with their total row, its notes as the document's text, its charts and pictures of views as pictures, and a line under it saying which cell made it, when and with which Lapin.
+- In its settings: the **Result**, **What it shows** (values, tables, charts, pictures of views, Markdown text) and the **Provenance line**.
+- A result whose cell's code or the model changed since it was made is shown with a **stale** mark and listed in **To complete**; one the project no longer keeps is marked like an empty field. Neither mark is written in DOCX, ODT or PDF, and the export says how many are left.
+- **Update** (on the block, and in its settings) opens the notebook and runs the cell that writes the result, asking first whether you trust the script as any project script does. A document never runs Python by itself.
+- In a template, a result block can stand inside a repeat or a condition like any other block; it shows the same result in each item.
 
 ## Templates
 

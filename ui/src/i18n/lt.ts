@@ -18387,6 +18387,28 @@ export const LT: Record<string, string> = {
   "Pick a point for a reference": "Pasirinkti tašką nuorodai",
   "Pick a part for a reference": "Pasirinkti dalį nuorodai",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id tuščias, sudarytas ne vien iš raidžių, skaitmenų, _ ir -, arba jį naudoja kitas langelis",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "Užrašų knygelės rezultatas…",
+  "Notebook result": "Užrašų knygelės rezultatas",
+  "Stale result": "Pasenęs rezultatas",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "Jo langelio kodas arba modelis nuo to laiko pasikeitė: Atnaujinti iš naujo paleidžia jo langelį užrašų knygelėje (Redaguoti, pasirinkus bloką)",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "Projektas tokio rezultato nesaugo: paleiskite jo langelį užrašų knygelėje, išsaugotoje projekte",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "Projektas dar nesaugo užrašų knygelių rezultatų: projekte išsaugota užrašų knygelė saugo tai, ką jos langeliai rašo su lapin.out.",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "Niekur neišsaugota užrašų knygelė savo rezultatus saugo tik šioje sesijoje: pirmiausia išsaugokite ją projekte",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "Niekur neišsaugota užrašų knygelė savo rezultatus saugo tik šioje sesijoje: pirmiausia išsaugokite ją projekte.",
+  "The project keeps no such result: run its cell in the notebook.": "Projektas tokio rezultato nesaugo: paleiskite jo langelį užrašų knygelėje.",
+  "This edition has no Python notebook to make the result again.": "Šiame leidime nėra Python užrašų knygelės rezultatui perdaryti.",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "Atidaryti užrašų knygelę ir paleisti langelį, kuris rašo šį rezultatą (dokumentas niekada pats nepaleidžia Python)",
+  "Pictures of views": "Vaizdų paveikslai",
+  "Markdown text": "Markdown tekstas",
+  "What it shows": "Ką rodo",
+  "Not a notebook's result.": "Tai ne užrašų knygelės rezultatas.",
+  "Provenance line (cell, time, Lapin)": "Kilmės eilutė (langelis, laikas, Lapin)",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "Dokumentas rodo rezultatą tokį, koks buvo išsaugotas, ir niekada nepaleidžia Python: Atnaujinti atidaro užrašų knygelę ir paleidžia jo langelį.",
+  "Python runs in the desktop app: a result is made again there.": "Python veikia darbalaukio programoje: ten rezultatas perdaromas.",
+  "The project has no such script any more: its result cannot be made again.": "Projekte nebėra šio scenarijaus: jo rezultato perdaryti negalima.",
+  "The notebook has unsaved changes: save it first, then Update again.": "Užrašų knygelėje yra neišsaugotų pakeitimų: pirmiausia ją išsaugokite, tada vėl Atnaujinti.",
+  "The cell that wrote this result is no longer in the notebook.": "Langelio, kuris parašė šį rezultatą, užrašų knygelėje nebėra.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

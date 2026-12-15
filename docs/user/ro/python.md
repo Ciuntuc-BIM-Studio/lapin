@@ -85,6 +85,7 @@ lapin.out.view("Parter", scale=100)       # o imagine a vederii, desenată de La
 - Notebook-ul unui proiect își păstrează rezultatele cu proiectul (salvate în fișier, citibile fără Python, niciodată într-un export IFC); un notebook din dosarul tău sau unul nou le păstrează doar în sesiunea aceasta.
 - Un prompt AI de sub o celulă de rezultat vede rezumatul ei (primul rând, valorile cu unități, mărimea tabelelor), niciodată tot tabelul.
 - **Golește rezultatul** îl ia (un singur pas de anulare); celula rămâne, goală, până la rularea următoare.
+- Rezultatul unui notebook al proiectului poate fi arătat într-un document scris: **Inserează → Rezultat din notebook…** în editorul documentului ([Rezultatele unui notebook într-un document](documents.md#rezultatele-unui-notebook-intr-un-document)). Documentul îl arată cum a fost salvat, îl marchează când e învechit, iar **Actualizează** deschide acest notebook și rulează celula.
 
 ## Celulele AI
 

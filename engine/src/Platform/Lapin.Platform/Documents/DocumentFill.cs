@@ -180,14 +180,14 @@ public static class DocumentFill
             }
             for (var i = 0; i < text.Length; i++)
             {
-                if (text[i] == '{' && i + 1 < text.Length && text[i + 1] == '=' && LiveText.CloseOf(text, i + 2) is var close and > 0 && text[(i + 2)..close].Trim().Length > 0)
+                if (!_literal && text[i] == '{' && i + 1 < text.Length && text[i + 1] == '=' && LiveText.CloseOf(text, i + 2) is var close and > 0 && text[(i + 2)..close].Trim().Length > 0)
                 {
                     Flush();
                     o.Add(Formula(text[(i + 2)..close], bold, italic, record));
                     i = close;
                     continue;
                 }
-                if (text[i] == '{' && i + 1 < text.Length && text[i + 1] == '{' && text.IndexOf("}}", i + 2, StringComparison.Ordinal) is var end and > 0)
+                if (!_literal && text[i] == '{' && i + 1 < text.Length && text[i + 1] == '{' && text.IndexOf("}}", i + 2, StringComparison.Ordinal) is var end and > 0)
                 {
                     Flush();
                     var key = text[(i + 2)..end].Trim();
@@ -309,7 +309,84 @@ public static class DocumentFill
                 case "pageBreak":
                     o.Add(new DocPageBreak());
                     break;
+                case "result":
+                    Result(b, path, o);
+                    break;
             }
+        }
+
+        /// <summary>While a result's Markdown is filled: its text taken as written, no {{field}} or {= formula} read in it.</summary>
+        bool _literal;
+
+        /// <summary>
+        /// A notebook's result (decision 3505, <see cref="DocumentResults"/>): its items the block shows, as saved, then its
+        /// provenance; marked stale when its cell's code or the model changed since, marked missing when the project keeps none.
+        /// </summary>
+        void Result(JsonObject b, string path, List<DocBlock> o)
+        {
+            var source = Plain((string?)b["source"]);
+            var (e, state, why) = DocumentResults.Find(q.Model, source);
+            if (e == null || state == null)
+            {
+                var key = "result:" + source;
+                Miss(key);
+                o.Add(new DocParagraph([new DocRun(key, Missing: true, Note: why)], "note"));
+                return;
+            }
+            if (state["stale"] is JsonValue sv && sv.TryGetValue<bool>(out var stale) && stale)
+            {
+                var key = "stale:" + source;
+                Miss(key);
+                o.Add(new DocParagraph([new DocRun(key, Missing: true, Note: DocumentResults.StaleText(state, f))], "note"));
+            }
+            var show = DocumentResults.Showing(b);
+            var items = (e.Attrs["items"] as JsonArray ?? []).OfType<JsonObject>().Where(i => show.Contains(DocumentResults.ShowOf((string?)i["kind"]))).ToList();
+            var values = new List<JsonObject>();
+            void EndValues()
+            {
+                if (values.Count > 0) o.Add(DocumentResults.Values(values, f));
+                values.Clear();
+            }
+            var id = e.Str("result") ?? "";
+            for (var i = 0; i < items.Count; i++)
+            {
+                var item = items[i];
+                var kind = (string?)item["kind"];
+                if (kind == "value") { values.Add(item); continue; }
+                EndValues();
+                switch (kind)
+                {
+                    case "table":
+                        o.Add(DocumentResults.Table(item, f));
+                        break;
+                    case "md":
+                        _literal = true;
+                        try { o.AddRange(Blocks(DocMarkdown.ToBlocks((string?)item["text"]), $"{path}.r{i}")); }
+                        finally { _literal = false; }
+                        break;
+                    case "chart":
+                        o.Add(ResultCharts.Picture(item, Math.Min(TextWidth, 160), $"res-{path}-{id}-{i}", (string?)item["title"], DocNumbers.FormatOf(f).NumberDecimalSeparator));
+                        break;
+                    case "view":
+                        // Drawn again by the engine at the scale it was pictured at: the saved picture while the result is not stale.
+                        var view = (string?)item["view"] ?? "";
+                        var scale = Json.Number(item["scale"]);
+                        var caption = $"{(string?)item["name"]} · 1:{ResultCharts.FormatNumber(scale ?? 100)}";
+                        DocImage? image;
+                        try { image = DocumentImages.Draw(q, view, scale, null, TextWidth, $"res-{path}-{id}-{i}", caption); }
+                        catch (CommandException) { image = null; }
+                        if (image != null) o.Add(image);
+                        else
+                        {
+                            Miss("view:" + view);
+                            o.Add(new DocParagraph([new DocRun("view:" + view, Missing: true)], "caption"));
+                        }
+                        break;
+                }
+            }
+            EndValues();
+            if (b["provenance"] is not JsonValue pv || !pv.TryGetValue<bool>(out var prov) || prov)
+                o.Add(new DocParagraph([new DocRun(DocumentResults.Provenance(e, f), Italic: true)], "note"));
         }
 
         void Fields(JsonObject b, List<DocBlock> o)

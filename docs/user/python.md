@@ -87,6 +87,7 @@ lapin.out.view("Ground floor", scale=100)       # a picture of the view, drawn b
 - A project's notebook keeps its results with the project (saved in the file, readable without Python, never in an IFC export); a notebook from your folder or a new one keeps them for this session only.
 - An AI prompt below a result cell sees its summary (its first line, its values with units, the size of its tables), never the whole table.
 - **Clear the result** takes it away (one undo step); the cell stays, empty, until the next run.
+- A project's result can be shown in a written document: **Insert → Notebook result…** in the document editor ([Notebook results in a document](documents.md#notebook-results-in-a-document)). The document shows it as saved, marks it when stale, and its **Update** opens this notebook and runs the cell.
 
 ## AI cells
 

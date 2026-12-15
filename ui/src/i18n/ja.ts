@@ -18752,6 +18752,28 @@ export const JA: Record<string, string> = {
   "Pick a point for a reference": "参照用の点を選択",
   "Pick a part for a reference": "参照用の部位を選択",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "ID が空か、英数字・_・- 以外を含むか、他のセルで使われています",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "ノートブックの結果…",
+  "Notebook result": "ノートブックの結果",
+  "Stale result": "古い結果",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "作成後にセルのコードまたはモデルが変わりました: 更新でノートブックのセルを再実行します (編集、ブロックを選択)",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "プロジェクトにそのような結果はありません: プロジェクトに保存したノートブックでセルを実行してください",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "プロジェクトにはまだノートブックの結果がありません: プロジェクトに保存したノートブックは、セルが lapin.out で書いた内容を保持します。",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "どこにも保存されていないノートブックは、このセッションの間だけ結果を保持します: 先にプロジェクトに保存してください",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "どこにも保存されていないノートブックは、このセッションの間だけ結果を保持します: 先にプロジェクトに保存してください。",
+  "The project keeps no such result: run its cell in the notebook.": "プロジェクトにそのような結果はありません: ノートブックでセルを実行してください。",
+  "This edition has no Python notebook to make the result again.": "このエディションには結果を作り直す Python ノートブックがありません。",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "ノートブックを開き、この結果を書くセルを実行します (ドキュメントが自分で Python を実行することはありません)",
+  "Pictures of views": "ビューの画像",
+  "Markdown text": "Markdown テキスト",
+  "What it shows": "表示する内容",
+  "Not a notebook's result.": "ノートブックの結果ではありません。",
+  "Provenance line (cell, time, Lapin)": "出所の行 (セル、時刻、Lapin)",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "ドキュメントは保存されたとおりに結果を表示し、Python を実行することはありません: 更新はノートブックを開いてセルを実行します。",
+  "Python runs in the desktop app: a result is made again there.": "Python はデスクトップアプリで動作します: 結果はそこで作り直されます。",
+  "The project has no such script any more: its result cannot be made again.": "プロジェクトにはもうこのスクリプトがありません: その結果は作り直せません。",
+  "The notebook has unsaved changes: save it first, then Update again.": "ノートブックに未保存の変更があります: 先に保存してから、もう一度更新してください。",
+  "The cell that wrote this result is no longer in the notebook.": "この結果を書いたセルはもうノートブックにありません。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -12240,6 +12240,28 @@ export const PT: Record<string, string> = {
   "Pick a point for a reference": "Escolher um ponto para uma referência",
   "Pick a part for a reference": "Escolher uma parte para uma referência",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "O id está vazio, não é feito de letras, dígitos, _ e -, ou já é usado por outra célula",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "Resultado do notebook…",
+  "Notebook result": "Resultado do notebook",
+  "Stale result": "Resultado desatualizado",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "O código da sua célula ou o modelo mudou desde então: Atualizar executa a sua célula de novo no notebook (Editar, com o bloco selecionado)",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "O projeto não guarda esse resultado: execute a sua célula no notebook, salvo no projeto",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "O projeto ainda não guarda resultados de notebook: um notebook salvo no projeto guarda o que as suas células escrevem com lapin.out.",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "Um notebook não salvo em lugar nenhum guarda os seus resultados só nesta sessão: salve-o primeiro no projeto",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "Um notebook não salvo em lugar nenhum guarda os seus resultados só nesta sessão: salve-o primeiro no projeto.",
+  "The project keeps no such result: run its cell in the notebook.": "O projeto não guarda esse resultado: execute a sua célula no notebook.",
+  "This edition has no Python notebook to make the result again.": "Esta edição não tem um notebook Python para refazer o resultado.",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "Abrir o notebook e executar a célula que escreve este resultado (um documento nunca executa Python sozinho)",
+  "Pictures of views": "Imagens de vistas",
+  "Markdown text": "Texto Markdown",
+  "What it shows": "O que mostra",
+  "Not a notebook's result.": "Não é um resultado de notebook.",
+  "Provenance line (cell, time, Lapin)": "Linha de proveniência (célula, hora, Lapin)",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "Um documento mostra o resultado como foi salvo e nunca executa Python: Atualizar abre o notebook e executa a sua célula.",
+  "Python runs in the desktop app: a result is made again there.": "O Python roda no aplicativo de desktop: é lá que um resultado é refeito.",
+  "The project has no such script any more: its result cannot be made again.": "O projeto não tem mais este script: o seu resultado não pode ser refeito.",
+  "The notebook has unsaved changes: save it first, then Update again.": "O notebook tem alterações não salvas: salve-o primeiro e depois Atualizar de novo.",
+  "The cell that wrote this result is no longer in the notebook.": "A célula que escreveu este resultado não está mais no notebook.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -125,4 +125,16 @@ describe('numbers, tables and charts', () => {
     const [up, down] = bars.bars.filter((b) => b.series === 0);
     expect(up.y + up.h).toBeCloseTo(down.y, 0);
   });
+
+  it('lays a chart out as the engine draws it in a document (DocumentResultsTests, the same numbers)', () => {
+    const line = chartDrawing({ kind: 'chart', chartKind: 'line', x: [0, 2, 4], y: [[0, 10, 5]] });
+    expect(line.box).toEqual({ x0: 44, y0: 10, x1: 350, y1: 156 });
+    expect(line.lines[0]).toBe('M44,156L197,10L350,83');
+    expect(line.yTicks.map((t) => t.y)).toEqual([156, 126.8, 97.6, 68.4, 39.2, 10]);
+    expect(line.xTicks.map((t) => t.label)).toEqual(['0', '2', '4']);
+    const bars = chartDrawing({ kind: 'chart', chartKind: 'bar', x: ['a', 'b'], y: [[3, -1]] });
+    expect(bars.bars).toEqual([{ x: 59.3, y: 10, w: 121.4, h: 109.5, series: 0 }, { x: 212.3, y: 119.5, w: 121.4, h: 36.5, series: 0 }]);
+    expect(bars.yTicks.map((t) => t.label)).toEqual(['-1', '0', '1', '2', '3']);
+    expect(niceTicks(0, 1)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1]);
+  });
 });

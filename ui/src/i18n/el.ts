@@ -18362,6 +18362,28 @@ export const EL: Record<string, string> = {
   "Pick a point for a reference": "Επιλογή σημείου για αναφορά",
   "Pick a part for a reference": "Επιλογή τμήματος για αναφορά",
   "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Το αναγνωριστικό είναι κενό, δεν αποτελείται από γράμματα, ψηφία, _ και -, ή το χρησιμοποιεί άλλο κελί",
+  // Notebook results in documents (docs/plan-python-notebook-2.md §1.6, decision 3505).
+  "Notebook result…": "Αποτέλεσμα σημειωματάριου…",
+  "Notebook result": "Αποτέλεσμα σημειωματάριου",
+  "Stale result": "Παρωχημένο αποτέλεσμα",
+  "Its cell's code or the model changed since it was made: Update runs its cell again in the notebook (Edit, the block selected)": "Ο κώδικας του κελιού ή το μοντέλο άλλαξε από τότε: η Ενημέρωση ξανατρέχει το κελί στο σημειωματάριο (Επεξεργασία, με το μπλοκ επιλεγμένο)",
+  "The project keeps no such result: run its cell in the notebook, saved in the project": "Το έργο δεν κρατά τέτοιο αποτέλεσμα: τρέξτε το κελί του στο σημειωματάριο, αποθηκευμένο στο έργο",
+  "The project keeps no notebook results yet: a notebook saved in the project keeps what its cells write with lapin.out.": "Το έργο δεν κρατά ακόμη αποτελέσματα σημειωματαρίων: ένα σημειωματάριο αποθηκευμένο στο έργο κρατά ό,τι γράφουν τα κελιά του με lapin.out.",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first": "Ένα σημειωματάριο που δεν έχει αποθηκευτεί πουθενά κρατά τα αποτελέσματά του μόνο σε αυτή τη συνεδρία: αποθηκεύστε το πρώτα στο έργο",
+  "A notebook saved nowhere keeps its results for this session only: save it in the project first.": "Ένα σημειωματάριο που δεν έχει αποθηκευτεί πουθενά κρατά τα αποτελέσματά του μόνο σε αυτή τη συνεδρία: αποθηκεύστε το πρώτα στο έργο.",
+  "The project keeps no such result: run its cell in the notebook.": "Το έργο δεν κρατά τέτοιο αποτέλεσμα: τρέξτε το κελί του στο σημειωματάριο.",
+  "This edition has no Python notebook to make the result again.": "Αυτή η έκδοση δεν έχει σημειωματάριο Python για να ξαναφτιάξει το αποτέλεσμα.",
+  "Open the notebook and run the cell that writes this result (a document never runs Python by itself)": "Ανοίξτε το σημειωματάριο και τρέξτε το κελί που γράφει αυτό το αποτέλεσμα (ένα έγγραφο δεν τρέχει ποτέ Python από μόνο του)",
+  "Pictures of views": "Εικόνες όψεων",
+  "Markdown text": "Κείμενο Markdown",
+  "What it shows": "Τι δείχνει",
+  "Not a notebook's result.": "Δεν είναι αποτέλεσμα σημειωματαρίου.",
+  "Provenance line (cell, time, Lapin)": "Γραμμή προέλευσης (κελί, ώρα, Lapin)",
+  "A document shows the result as it was saved and never runs Python: Update opens the notebook and runs its cell.": "Ένα έγγραφο δείχνει το αποτέλεσμα όπως αποθηκεύτηκε και δεν τρέχει ποτέ Python: η Ενημέρωση ανοίγει το σημειωματάριο και τρέχει το κελί του.",
+  "Python runs in the desktop app: a result is made again there.": "Η Python τρέχει στην εφαρμογή επιφάνειας εργασίας: εκεί ξαναφτιάχνεται ένα αποτέλεσμα.",
+  "The project has no such script any more: its result cannot be made again.": "Το έργο δεν έχει πια αυτό το σενάριο: το αποτέλεσμά του δεν μπορεί να ξαναφτιαχτεί.",
+  "The notebook has unsaved changes: save it first, then Update again.": "Το σημειωματάριο έχει μη αποθηκευμένες αλλαγές: αποθηκεύστε το πρώτα και μετά Ενημέρωση ξανά.",
+  "The cell that wrote this result is no longer in the notebook.": "Το κελί που έγραψε αυτό το αποτέλεσμα δεν είναι πια στο σημειωματάριο.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
