@@ -12348,6 +12348,12 @@ export const ZH: Record<string, string> = {
   "Shell wall": "外墙",
   "Open (no wall)": "开敞（无墙）",
   "Outdoor space": "室外空间",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "还没有要求：添加 need 行，例如 need kitchen ~ living。",
+  "Requirements": "要求",
+  "Met": "满足",
+  "Not met": "未满足",
+  "Repairing the layout…": "正在修复空间布局…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "调整",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "将线条移向每个空间的目标净面积，保持相邻关系不变：以虚线显示的提案，可接受或取消",
@@ -13071,6 +13077,8 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${ZH[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `无法生成图：${ZH[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `已从 Python 单元格生成图“${m[1]}”.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `空间布局已写入：${m[2]} 项检查中满足 ${m[1]} 项。`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `空间布局已写入，有 ${m[1]} 个错误：请查看布局单元格。`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `有 ${m[1]} 行没有图节点，第一行在第 ${m[2]} 行:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `打开部分图（${m[1]} 个节点）`],
   [/^Python cell (\d+)$/, (m) => `Python 单元格 ${m[1]}`],

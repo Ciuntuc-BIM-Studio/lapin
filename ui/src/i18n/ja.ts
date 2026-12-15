@@ -18865,6 +18865,12 @@ export const JA: Record<string, string> = {
   "Shell wall": "外壁",
   "Open (no wall)": "開放(壁なし)",
   "Outdoor space": "屋外スペース",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "要件はまだありません: need 行を追加します。例: need kitchen ~ living。",
+  "Requirements": "要件",
+  "Met": "満たしています",
+  "Not met": "満たしていません",
+  "Repairing the layout…": "空間レイアウトを修復中…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "調整",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "各スペースの目標正味面積に向けて線を移動し、どこが隣接するかは保持します：破線の提案を承認またはキャンセル",
@@ -19586,6 +19592,8 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Ollama: (.+)$/, (m) => `Ollama：${JA[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `グラフを作成できませんでした：${JA[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Pythonセルからグラフ「${m[1]}」を作成しました。`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `空間レイアウトを書きました: ${m[2]} 件中 ${m[1]} 件のチェックを満たしています。`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `空間レイアウトを ${m[1]} 件のエラー付きで書きました: レイアウトセルを確認してください。`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]}行にグラフノードがありません。最初は${m[2]}行目：`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `部分的なグラフを開く（${m[1]}ノード）`],
   [/^Python cell (\d+)$/, (m) => `Pythonセル${m[1]}`],

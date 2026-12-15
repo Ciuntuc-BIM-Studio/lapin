@@ -10,6 +10,7 @@
  *   4. Live Python kernel variables (from `script.inspect`) + code cells above
  */
 
+import { layoutGuideBlock } from './layoutPrompt';
 import { useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import { ident, snake, type Catalogue } from './logic';
@@ -424,6 +425,8 @@ export interface ContextPackOptions {
   contextAbove?: string;
   kernelVars?: readonly KernelVar[];
   maxChars?: number;
+  /** A layout's prompt (layoutPrompt.ts `isLayoutPrompt`): the layout grammar and a worked example come first, one recipe only. */
+  layout?: boolean;
 }
 
 /**
@@ -434,13 +437,16 @@ export function buildContextPack(opts: ContextPackOptions): string {
   const sections: string[] = [];
 
   sections.push(shortApiBlock());
+  // A space layout's prompt (docs/plan-space-layout.md, stage 4): the grammar and a worked example before anything else.
+  if (opts.layout) sections.push(layoutGuideBlock());
 
-  const sigs = matchCatalogue(opts.catalogue, opts.prompt, 10);
+  // A layout's answer is the layout and a build call: the catalogue's signatures would only lead it astray ("checks").
+  const sigs = opts.layout ? [] : matchCatalogue(opts.catalogue, opts.prompt, 10);
   if (sigs.length) {
     sections.push(`Relevant lapin commands (exact Python signatures):\n${sigs.map((s) => `- ${s}`).join('\n')}`);
   }
 
-  const recipes = matchRecipes(opts.prompt, 3);
+  const recipes = matchRecipes(opts.prompt, opts.layout ? 1 : 3);
   if (recipes.length) {
     sections.push(
       `Verified lapinbim examples:\n${recipes.map((r) => `# ${r.title}\n${r.code}`).join('\n\n')}`,

@@ -12350,6 +12350,12 @@ export const DA: Record<string, string> = {
   "Shell wall": "Klimavæg",
   "Open (no wall)": "Åben (ingen væg)",
   "Outdoor space": "Udendørs rum",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Ingen krav endnu: tilføj need-linjer, for eksempel need kitchen ~ living.",
+  "Requirements": "Krav",
+  "Met": "Opfyldt",
+  "Not met": "Ikke opfyldt",
+  "Repairing the layout…": "Retter rumfordelingen…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Justér",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Flyt linjerne mod hvert rums mål-nettoareal, og bevar hvem der grænser op til hvem: et stiplet forslag, der kan accepteres eller annulleres",
@@ -13076,6 +13082,8 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${DA[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Grafen kunne ikke laves: ${DA[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Grafen „${m[1]}” lavet af Python-cellen.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Rumfordeling skrevet: ${m[1]} af ${m[2]} kontroller opfyldt.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Rumfordeling skrevet med ${m[1]} fejl: se rumfordelingscellen.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]} linje(r) har ingen grafnode, den første i linje ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Åbn den delvise graf (${m[1]} noder)`],
   [/^Python cell (\d+)$/, (m) => `Python-celle ${m[1]}`],

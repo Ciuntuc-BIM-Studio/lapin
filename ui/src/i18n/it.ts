@@ -12316,6 +12316,12 @@ export const IT: Record<string, string> = {
   "Shell wall": "Muro d'involucro",
   "Open (no wall)": "Aperto (senza muro)",
   "Outdoor space": "Spazio esterno",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Ancora nessun requisito: aggiungi righe need, per esempio need kitchen ~ living.",
+  "Requirements": "Requisiti",
+  "Met": "Soddisfatto",
+  "Not met": "Non soddisfatto",
+  "Repairing the layout…": "Riparazione della distribuzione…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Regola",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Sposta le linee verso la superficie netta obiettivo di ogni spazio, mantenendo chi confina con chi: una proposta tratteggiata, da accettare o annullare",
@@ -13041,6 +13047,8 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${IT[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Impossibile creare il grafo: ${IT[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Grafo «${m[1]}» creato dalla cella Python.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Distribuzione scritta: ${m[1]} di ${m[2]} verifiche soddisfatte.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Distribuzione scritta con ${m[1]} errore/i: vedi la cella di distribuzione.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]} riga/righe non hanno un nodo del grafo, la prima alla riga ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Apri il grafo parziale (${m[1]} nodi)`],
   [/^Python cell (\d+)$/, (m) => `Cella Python ${m[1]}`],

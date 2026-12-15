@@ -18532,6 +18532,12 @@ export const TH: Record<string, string> = {
   "Shell wall": "ผนังภายนอก",
   "Open (no wall)": "เปิด (ไม่มีผนัง)",
   "Outdoor space": "พื้นที่ภายนอก",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "ยังไม่มีข้อกำหนด: เพิ่มบรรทัด need เช่น need kitchen ~ living.",
+  "Requirements": "ข้อกำหนด",
+  "Met": "ผ่าน",
+  "Not met": "ไม่ผ่าน",
+  "Repairing the layout…": "กำลังซ่อมผังพื้นที่…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "ปรับ",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "เลื่อนเส้นไปยังพื้นที่สุทธิเป้าหมายของแต่ละพื้นที่ โดยคงความติดกันไว้: ข้อเสนอแบบเส้นประ เพื่อยอมรับหรือยกเลิก",
@@ -19255,6 +19261,8 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${TH[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `สร้างกราฟไม่ได้: ${TH[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `สร้างกราฟ „${m[1]}” จากเซลล์ Python แล้ว.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `เขียนผังพื้นที่แล้ว: ผ่าน ${m[1]} จาก ${m[2]} การตรวจสอบ`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `เขียนผังพื้นที่แล้วโดยมีข้อผิดพลาด ${m[1]} รายการ: ดูเซลล์ผังพื้นที่`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]} บรรทัดไม่มีโหนดกราฟ บรรทัดแรกคือบรรทัดที่ ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `เปิดกราฟบางส่วน (${m[1]} โหนด)`],
   [/^Python cell (\d+)$/, (m) => `เซลล์ Python ${m[1]}`],

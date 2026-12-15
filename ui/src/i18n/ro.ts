@@ -12309,6 +12309,12 @@ export const RO: Record<string, string> = {
   "Shell wall": "Perete de anvelopă",
   "Open (no wall)": "Deschis (fără perete)",
   "Outdoor space": "Spațiu exterior",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Nicio cerință încă: adaugă rânduri need, de exemplu need kitchen ~ living.",
+  "Requirements": "Cerințe",
+  "Met": "Îndeplinită",
+  "Not met": "Neîndeplinită",
+  "Repairing the layout…": "Se repară compartimentarea…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Ajustează",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Mută liniile spre suprafața utilă țintă a fiecărui spațiu, păstrând cine cu cine se învecinează: o propunere desenată punctat, de acceptat sau anulat",
@@ -13033,6 +13039,8 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${RO[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Graful nu a putut fi făcut: ${RO[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Graful „${m[1]}” a fost făcut din celula Python.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Compartimentare scrisă: ${m[1]} din ${m[2]} verificări îndeplinite.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Compartimentare scrisă cu ${m[1]} eroare(i): vezi celula de compartimentare.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]} linie(i) nu au nod de graf, prima la linia ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Deschide graful parțial (${m[1]} noduri)`],
   [/^Python cell (\d+)$/, (m) => `Celula Python ${m[1]}`],

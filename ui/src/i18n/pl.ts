@@ -12355,6 +12355,12 @@ export const PL: Record<string, string> = {
   "Shell wall": "Ściana zewnętrzna",
   "Open (no wall)": "Otwarte (bez ściany)",
   "Outdoor space": "Przestrzeń zewnętrzna",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Brak wymagań: dodaj wiersze need, na przykład need kitchen ~ living.",
+  "Requirements": "Wymagania",
+  "Met": "Spełnione",
+  "Not met": "Niespełnione",
+  "Repairing the layout…": "Naprawianie układu pomieszczeń…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Dopasuj",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Przesuń linie w stronę docelowej powierzchni netto każdego pomieszczenia, zachowując, kto z kim sąsiaduje: propozycja narysowana przerywaną linią, do przyjęcia lub anulowania",
@@ -13086,6 +13092,8 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${PL[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Nie udało się utworzyć grafu: ${PL[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Graf „${m[1]}” utworzony z komórki Python.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Układ pomieszczeń zapisany: spełniono ${m[1]} z ${m[2]} sprawdzeń.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Układ pomieszczeń zapisany z ${m[1]} błędem(ami): zobacz komórkę układu.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `Linie bez węzła grafu: ${m[1]}, pierwsza w linii ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Otwórz graf częściowy (węzły: ${m[1]})`],
   [/^Python cell (\d+)$/, (m) => `Komórka Python ${m[1]}`],

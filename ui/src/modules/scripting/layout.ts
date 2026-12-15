@@ -7,6 +7,7 @@
  */
 
 import type { NotebookCell } from './notebook';
+import { checksSummary } from '../architecture/spaceLayout/checks';
 import type { LayoutDiagnostic, LayoutRead, XY } from '../architecture/spaceLayout/read';
 
 export * from '../architecture/spaceLayout/read';
@@ -21,14 +22,15 @@ export function layoutName(id: string): string {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(id) ? id : `layout_${id.replace(/\W/g, '_')}`;
 }
 
-/** What a prompt below a layout cell sees of it: its text, the name it binds, and each storey's spaces with their areas when read. */
+/** What a prompt below a layout cell sees of it: its text, the name it binds, each storey's spaces with their areas and its failing checks when read. */
 export function layoutSummary(cell: Pick<NotebookCell, 'id' | 'source'> & { layout?: LayoutRead | null }): string {
   const head = `Space layout (Python name \`${layoutName(cell.id)}\`; build it with build(${layoutName(cell.id)}, rules)):`;
   const read = cell.layout;
   const areas = read?.ok
     ? read.storeys.map((s) => `${s.name}: ${s.spaces.map((x) => `${x.id} ${x.area.toFixed(1)} m²${x.kind === 'outdoor' ? ' (outdoor)' : ''}`).join(', ')}`).join('\n')
     : read && !read.ok ? read.errors.map((e) => `error line ${e.line}: ${e.message}`).join('\n') : '';
-  return [head, cell.source.trim(), areas].filter(Boolean).join('\n');
+  // Its checks (stage 4): the count and every failing one with why, so a prompt can fix them.
+  return [head, cell.source.trim(), areas, checksSummary(read)].filter(Boolean).join('\n');
 }
 
 // ------------------------------------------------------------ Adjust (stage 3, decision 3588)

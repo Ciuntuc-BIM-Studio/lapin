@@ -12409,6 +12409,12 @@ export const LO: Record<string, string> = {
   "Shell wall": "ຝາພາຍນອກ",
   "Open (no wall)": "ເປີດ (ບໍ່ມີຝາ)",
   "Outdoor space": "ພື້ນທີ່ພາຍນອກ",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "ຍັງບໍ່ມີຂໍ້ກຳນົດ: ເພີ່ມແຖວ need, ຕົວຢ່າງ need kitchen ~ living.",
+  "Requirements": "ຂໍ້ກຳນົດ",
+  "Met": "ຕອບສະໜອງ",
+  "Not met": "ບໍ່ຕອບສະໜອງ",
+  "Repairing the layout…": "ກຳລັງແກ້ໄຂການຈັດພື້ນທີ່…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "ປັບ",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "ເລື່ອນເສັ້ນໄປຫາເນື້ອທີ່ສຸດທິເປົ້າໝາຍຂອງແຕ່ລະພື້ນທີ່ ໂດຍຮັກສາການຕິດກັນໄວ້: ຂໍ້ສະເໜີແບບເສັ້ນປະ ເພື່ອຍອມຮັບຫຼືຍົກເລີກ",
@@ -13133,6 +13139,8 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${LO[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `ບໍ່ສາມາດສ້າງກຣາບໄດ້: ${LO[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `ສ້າງກຣາບ „${m[1]}” ຈາກຊ່ອງ Python ແລ້ວ.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `ຂຽນການຈັດພື້ນທີ່ແລ້ວ: ຜ່ານ ${m[1]} ຈາກ ${m[2]} ການກວດສອບ.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `ຂຽນການຈັດພື້ນທີ່ແລ້ວ ມີ ${m[1]} ຂໍ້ຜິດພາດ: ເບິ່ງເຊວການຈັດພື້ນທີ່.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]} ແຖວບໍ່ມີໂນດກຣາບ, ແຖວທຳອິດຢູ່ແຖວທີ ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `ເປີດກຣາບບາງສ່ວນ (${m[1]} ໂນດ)`],
   [/^Python cell (\d+)$/, (m) => `ຊ່ອງ Python ${m[1]}`],

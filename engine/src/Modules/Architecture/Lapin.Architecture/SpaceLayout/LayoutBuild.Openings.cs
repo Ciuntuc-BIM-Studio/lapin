@@ -505,7 +505,30 @@ public static partial class LayoutBuild
             else if (Service.Contains(f)) Door(NarrowDoorTypeName, ["circulation"], null);
             else if (f == "circulation") Entrance(si, s, sp, o);
             else Door(DoorTypeName, ["circulation"]);
+            NeedDoors(s, sp, o);
             return o;
+        }
+
+        /// <summary>
+        /// The layout's <c>need a door b</c> lines (stage 4, decision 3587) honoured by the defaults: a room of <c>a</c> with no door
+        /// toward a space of <c>b</c> yet gets one on the longest wall it shares with one, where the door fits (else the check says why).
+        /// </summary>
+        void NeedDoors(StoreyPlan s, SpacePlan sp, List<Entry> o)
+        {
+            var k = sp.Index;
+            foreach (var n in plan.Layout.Needs.Where(n => n.Kind == NeedKinds.Door && n.B != null))
+            {
+                if (!LayoutChecks.Resolve(plan.Layout, n.A).Contains(k)) continue;
+                var b = LayoutChecks.Resolve(plan.Layout, n.B!).Where(x => x != k).ToList();
+                if (o.Any(e => (string?)e.Item["kind"] == "door" && e.Piece is { } p && b.Contains(p.Low == k ? p.High : p.Low))) continue;
+                var f = Fn(sp.Space);
+                var type = JoineryType(rules["doorType"], "door", Wet.Contains(f) || Service.Contains(f) ? NarrowDoorTypeName : DoorTypeName);
+                var w = SpecOf(type).Width;
+                var hit = s.Pieces.Where(p => (p.Low == k || p.High == k) && SegmentRoles.IsWall(p.Role) && b.Contains(p.Low == k ? p.High : p.Low) && Len(p) >= w + 0.3)
+                    .MaxBy(p => p.To - p.From);
+                if (hit == null) continue;
+                o.Add(new Entry(new JsonObject { ["key"] = $"need-door-{n.B}", ["kind"] = "door", ["at"] = J((Start(hit) + End(hit)) * 0.5) }, hit, type, true));
+            }
         }
 
         /// <summary>

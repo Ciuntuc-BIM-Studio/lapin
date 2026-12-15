@@ -5,6 +5,7 @@
  * that moved), what the last gesture said. Shared by the plan view's tool and the notebook's `[layout]` cell.
  */
 
+import { LayoutChecks } from './LayoutChecks';
 import type { ReactNode } from 'react';
 import { Brush, Eraser, Lock, LockOpen, MousePointer2, Plus, Scissors, Spline, SquareDashedMousePointer } from 'lucide-react';
 import { t } from '../../../i18n';
@@ -114,6 +115,8 @@ export function LayoutPanel({ read, text, state, setState, onEdit, message, acti
           {(s.below?.cantilevers.length ?? 0) > 0 && <div className="sl-warn"><span>Cantilevers over the storey below:</span> <span data-no-i18n>{s.below!.cantilevers.map((x) => `${x.area.toFixed(1)} m²`).join(', ')}</span></div>}
         </div>
       )}
+      {/* The requirements checked (stage 4, decision 3587): hovering one lights its spaces in the drawing. */}
+      <LayoutChecks read={read} storey={s?.name} onHover={(lit) => setState({ lit })} />
       {read.warnings.length > 0 && (
         <details className="sl-warnings small">
           <summary><span>Warnings</span> <span data-no-i18n>({read.warnings.length})</span></summary>

@@ -3000,6 +3000,22 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-layout-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; color: var(--ink-muted, #666); }
 .nb-layout-key { display: inline-flex; align-items: center; gap: 4px; }
 .nb-layout-warnings p, .nb-layout-errors p { margin: 2px 0; }
+.nb-layout-main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.nb-layout-main > .nb-layout-svg { flex: 1 1 320px; min-width: 0; }
+.nb-layout-checks { flex: 0 1 260px; min-width: 200px; max-height: 420px; overflow: auto; }
+.nb-layout-checks ul { list-style: none; margin: 0; padding: 0; }
+.nb-layout-checks-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.nb-layout-check { display: flex; gap: 6px; padding: 2px 4px; border-radius: 3px; cursor: default; }
+.nb-layout-check:hover, .nb-layout-check:focus { background: var(--hover, rgba(230, 126, 34, 0.12)); outline: none; }
+.nb-layout-check.other { opacity: 0.55; }
+.nb-layout-check code { font-size: 0.95em; }
+.nb-check-mark { width: 1em; flex: none; font-weight: 600; }
+.nb-layout-check.ok .nb-check-mark, .nb-check-ok { color: #2e7d32; }
+.nb-layout-check.bad .nb-check-mark, .nb-check-bad { color: #c62828; }
+.nb-layout-check.warn .nb-check-mark { color: #b26a00; }
+.nb-check-body { display: flex; flex-direction: column; min-width: 0; }
+.nb-check-why { font-size: 0.92em; overflow-wrap: anywhere; }
+.nb-check-tag { font-size: 0.85em; color: #b26a00; }
 /* The space layout editor (docs/plan-space-layout.md stage 2): the drawing (plan tool and notebook cell) and its panel. */
 .nb-layout-editor { outline: none; }
 .nb-layout-svg.sl-svg { max-width: 640px; max-height: 560px; touch-action: none; user-select: none; }
@@ -4541,3 +4557,5 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .subpick-face.hover { fill-opacity: 0.12; stroke-dasharray: 5 3; }
 .subpick-edge { fill: none; stroke: var(--accent, #b5532d); stroke-width: 4; stroke-linecap: round; }
 .subpick-edge.hover { stroke-width: 3; stroke-opacity: 0.7; }
+.sl-lit { fill: rgba(230, 126, 34, 0.18); stroke: #e67e22; stroke-width: 3; }
+.sl-panel .nb-layout-checks { max-height: 260px; min-width: 0; }

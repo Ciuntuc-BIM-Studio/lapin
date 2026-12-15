@@ -13,6 +13,11 @@ builds it (``architecture.buildLayout``: walls by role, floors, rooms, outdoor s
 windows by rules, the stair, the roof; one undo step, built again with the same GlobalIds). ``adjust`` (``architecture.adjustLayout``, stage 3) proposes the same layout with its lines moved toward each
 space's target net area, its topology kept; nothing is applied until its text is used. A name in a position (``B=+bay``) is a number of the namespace, as a calculation cell's.
 
+Requirements are ``need`` lines in the text (stage 4): ``need kitchen ~ living: open``, ``need bed1 !~ kitchen``, ``need wc door
+hall``, ``need living facade S``, ``need bath over bath``, ``need hall width 1.20``, ``need living area 25..30``, ``need bed1
+ratio 1.5``; ``lapin.layout.checks(layout)`` gives each one met or not and why, with the programme's target areas, the stair
+through the floors and Lapin's indicative minimums (warnings, never a norm).
+
 In a notebook, a ``# %% [layout] id="house"`` cell runs ``lapin.layout.cell("house", text)``: the layout is bound to the
 name ``house`` (``layout_<id>`` when the id is not a Python name) and kept in ``lapin.layout.cells``.
 """
@@ -77,6 +82,11 @@ class Layout:
         """Each storey's spaces (id, kind, function, name, target, area on the layout's lines, rects, outline), or one storey's."""
         chosen = [self.storey(storey)] if storey is not None else self.storeys
         return [dict(sp, storey=s.get("name")) for s in chosen for sp in s.get("spaces") or []]
+
+    @property
+    def checks(self) -> list[dict]:
+        """Its requirements checked: ``{need, kind, ok, why, spaces, storeys, line, level}`` each (the project's true north, the default walls)."""
+        return list(self.read().get("checks") or [])
 
     def check(self) -> "Layout":
         """The layout itself; ``LayoutError`` with its errors when it does not read."""
@@ -151,6 +161,25 @@ class Layouts:
                     return s
             raise KeyError(f"The layout has no storey {storey!r}.")
         return out
+
+    def checks(self, layout: Layout | str, walls: dict | None = None, north: float | None = None, failing: bool = False) -> list[dict]:
+        """The layout's requirements checked (stage 4): each ``need`` line, the programme's target net areas (within 10 %), the
+        stair in one place, the indicative minimums a space misses (``level == "indicative"``: warnings, not a norm). Each is
+        ``{need, kind, ok, why, spaces, storeys, line, level}``. ``walls``: each role's thickness for the net sizes
+        (``{"shell": 0.38, "partition": 0.10}``, as ``build``'s ``types``); ``north``: true north in degrees (else the
+        project's); ``failing``: only those not met. ``LayoutError`` when the text does not read."""
+        lay = layout if isinstance(layout, Layout) else Layout(layout, client=self._client)
+        lay.check()
+        if walls is None and north is None:
+            out = lay.checks
+        else:
+            args: dict = {"text": lay.text, "inputs": lay.inputs}
+            if walls is not None:
+                args["walls"] = walls
+            if north is not None:
+                args["north"] = float(north)
+            out = list((lay._c().query("architecture.readLayout", args) or {}).get("checks") or [])
+        return [c for c in out if not c.get("ok")] if failing else out
 
     def adjust(self, layout: Layout | str, rules: dict | None = None, **options: Any) -> dict:
         """Adjust (decision 3588): the layout's lines moved, who touches whom kept, toward each space's target net area with

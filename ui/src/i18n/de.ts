@@ -12313,6 +12313,12 @@ export const DE: Record<string, string> = {
   "Shell wall": "Außenwand",
   "Open (no wall)": "Offen (keine Wand)",
   "Outdoor space": "Außenraum",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Noch keine Anforderungen: need-Zeilen hinzufügen, zum Beispiel need kitchen ~ living.",
+  "Requirements": "Anforderungen",
+  "Met": "Erfüllt",
+  "Not met": "Nicht erfüllt",
+  "Repairing the layout…": "Raumaufteilung wird repariert…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Anpassen",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Die Linien zur Ziel-Nettofläche jedes Raums verschieben, wer an wen grenzt bleibt: ein gestrichelter Vorschlag zum Annehmen oder Verwerfen",
@@ -13039,6 +13045,8 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${DE[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Der Graph konnte nicht erstellt werden: ${DE[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Graph „${m[1]}” aus der Python-Zelle erstellt.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Raumaufteilung geschrieben: ${m[1]} von ${m[2]} Prüfungen erfüllt.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Raumaufteilung mit ${m[1]} Fehler(n) geschrieben: siehe die Raumaufteilungszelle.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]} Zeile(n) haben keinen Graph-Knoten, die erste in Zeile ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Teilgraph öffnen (${m[1]} Knoten)`],
   [/^Python cell (\d+)$/, (m) => `Python-Zelle ${m[1]}`],

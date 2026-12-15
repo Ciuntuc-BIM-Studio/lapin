@@ -18475,6 +18475,12 @@ export const EL: Record<string, string> = {
   "Shell wall": "Εξωτερικός τοίχος",
   "Open (no wall)": "Ανοιχτό (χωρίς τοίχο)",
   "Outdoor space": "Εξωτερικός χώρος",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Καμία απαίτηση ακόμη: προσθέστε γραμμές need, για παράδειγμα need kitchen ~ living.",
+  "Requirements": "Απαιτήσεις",
+  "Met": "Ικανοποιείται",
+  "Not met": "Δεν ικανοποιείται",
+  "Repairing the layout…": "Επιδιόρθωση της διάταξης χώρων…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Προσαρμογή",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Μετακίνηση των γραμμών προς το στόχο καθαρού εμβαδού κάθε χώρου, διατηρώντας ποιος γειτονεύει με ποιον: μια διακεκομμένη πρόταση, για αποδοχή ή ακύρωση",
@@ -19166,6 +19172,8 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${EL[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Δεν ήταν δυνατή η δημιουργία του γραφήματος: ${EL[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Το γράφημα «${m[1]}» δημιουργήθηκε από το κελί Python.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Η διάταξη χώρων γράφτηκε: ${m[1]} από ${m[2]} έλεγχοι ικανοποιούνται.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Η διάταξη χώρων γράφτηκε με ${m[1]} σφάλμα(τα): δείτε το κελί διάταξης.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]} γραμμή/γραμμές δεν έχουν κόμβο γραφήματος, η πρώτη στη γραμμή ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Άνοιγμα του μερικού γραφήματος (${m[1]} κόμβοι)`],
   [/^Python cell (\d+)$/, (m) => `Κελί Python ${m[1]}`],

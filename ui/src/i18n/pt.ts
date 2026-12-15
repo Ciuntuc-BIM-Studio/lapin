@@ -12353,6 +12353,12 @@ export const PT: Record<string, string> = {
   "Shell wall": "Parede de fachada",
   "Open (no wall)": "Aberto (sem parede)",
   "Outdoor space": "Espaço exterior",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Ainda não há requisitos: adicione linhas need, por exemplo need kitchen ~ living.",
+  "Requirements": "Requisitos",
+  "Met": "Atendido",
+  "Not met": "Não atendido",
+  "Repairing the layout…": "Reparando a distribuição…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Ajustar",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Mover as linhas em direção à área útil alvo de cada espaço, mantendo quem confina com quem: uma proposta tracejada, para aceitar ou cancelar",
@@ -13078,6 +13084,8 @@ export const PT_PATTERNS: Language['patterns'] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${PT[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Não foi possível criar o grafo: ${PT[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Grafo “${m[1]}” criado a partir da célula Python.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Distribuição escrita: ${m[1]} de ${m[2]} verificações atendidas.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Distribuição escrita com ${m[1]} erro(s): veja a célula de distribuição.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]} linha(s) não têm nó de grafo, a primeira na linha ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Abrir o grafo parcial (${m[1]} nós)`],
   [/^Python cell (\d+)$/, (m) => `Célula Python ${m[1]}`],

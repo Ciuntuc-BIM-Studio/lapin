@@ -18632,6 +18632,12 @@ export const HE: Record<string, string> = {
   "Shell wall": "קיר מעטפת",
   "Open (no wall)": "פתוח (ללא קיר)",
   "Outdoor space": "חלל חוץ",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "אין עדיין דרישות: הוסיפו שורות need, למשל need kitchen ~ living.",
+  "Requirements": "דרישות",
+  "Met": "מתקיימת",
+  "Not met": "לא מתקיימת",
+  "Repairing the layout…": "מתקן את חלוקת החללים…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "התאמה",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "הזזת הקווים לעבר שטח הנטו היעד של כל חלל, תוך שמירה על מי גובל במי: הצעה מקווקוות, לאישור או לביטול",
@@ -19353,6 +19359,8 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${HE[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `לא ניתן היה ליצור את הגרף: ${HE[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `הגרף „${m[1]}” נוצר מתא Python.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `חלוקת החללים נכתבה: ${m[1]} מתוך ${m[2]} בדיקות מתקיימות.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `חלוקת החללים נכתבה עם ${m[1]} שגיאות: ראו את תא החלוקה.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `ל-${m[1]} שורות אין צומת גרף, הראשונה בשורה ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `פתח את הגרף החלקי (${m[1]} צמתים)`],
   [/^Python cell (\d+)$/, (m) => `תא Python ${m[1]}`],

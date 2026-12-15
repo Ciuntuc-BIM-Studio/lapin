@@ -18510,6 +18510,12 @@ export const RU: Record<string, string> = {
   "Shell wall": "Наружная стена",
   "Open (no wall)": "Открыто (без стены)",
   "Outdoor space": "Наружное пространство",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Требований пока нет: добавьте строки need, например need kitchen ~ living.",
+  "Requirements": "Требования",
+  "Met": "Выполнено",
+  "Not met": "Не выполнено",
+  "Repairing the layout…": "Исправление планировки…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Подогнать",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Сдвинуть линии к целевой полезной площади каждого помещения, сохраняя, кто с кем граничит: предложение пунктиром, принять или отменить",
@@ -19238,6 +19244,8 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${RU[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Не удалось создать граф: ${RU[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Граф «${m[1]}» создан из ячейки Python.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Планировка записана: выполнено ${m[1]} из ${m[2]} проверок.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Планировка записана с ошибками (${m[1]}): см. ячейку планировки.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `Строки без узла графа: ${m[1]}, первая — строка ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Открыть частичный граф (узлов: ${m[1]})`],
   [/^Python cell (\d+)$/, (m) => `Ячейка Python ${m[1]}`],

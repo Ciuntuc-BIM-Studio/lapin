@@ -20,6 +20,7 @@ namespace Lapin.Architecture.SpaceLayout;
 /// P - C..D, 2..3                    the rectangle's cells left empty
 /// P edge living|kitchen: open       the pieces between two spaces (or a space and outside) given a role
 /// P edge x=A 1..2: glazed           the pieces on a line between two positions given a role
+/// need kitchen ~ living: open       a requirement, checked against the layout (<see cref="LayoutNeed"/>, stage 4)
 /// </code>
 /// A cut <c>x@B,C [a, b, c]</c> cuts its part with vertical lines at x = B and x = C into three parts, west to east;
 /// <c>y@…</c> with horizontal lines, south to north; <c>.</c> leaves a part empty. A position is an axis's name, metres, a
@@ -42,6 +43,14 @@ public static class LayoutText
     static readonly Regex ClearLine = new(@"^" + StoreyName + @"\s*-\s*:?\s*(.*)$");
     static readonly Regex TreeLine = new(@"^" + StoreyName + @"\s*(?:\(([^)]*)\))?\s*:\s*(.*)$");
     static readonly Regex Ident = new(@"^[\p{L}_][\p{L}\p{N}_-]*$");
+    static readonly Regex NeedLine = new(@"^need\s+(?!=)(.+)$", RegexOptions.IgnoreCase);
+    const string Id = @"[\p{L}_][\p{L}\p{N}_-]*";
+    const string Number = @"(?:\d+(?:\.\d+)?|\.\d+)";
+    static readonly Regex NeedPair = new(@"^(" + Id + @")\s*(!~|~|->)\s*(" + Id + @")\s*(?::\s*(\S+))?$");
+    static readonly Regex NeedWord = new(@"^(" + Id + @")\s+(door|over)\s+(" + Id + @")$", RegexOptions.IgnoreCase);
+    static readonly Regex NeedFacade = new(@"^(" + Id + @")\s+facade\s+(.+)$", RegexOptions.IgnoreCase);
+    static readonly Regex NeedSize = new(@"^(" + Id + @")\s+(width|ratio)\s+(" + Number + @")\s*m?$", RegexOptions.IgnoreCase);
+    static readonly Regex NeedArea = new(@"^(" + Id + @")\s+area\s+(" + Number + @")?\s*(\.\.)?\s*(" + Number + @")?\s*(?:m2|m²)?$", RegexOptions.IgnoreCase);
 
     /// <summary>A number as the text writes it: invariant, no trailing zeros (4.2, 0.1, 28).</summary>
     public static string Num(double v) => v.ToString("0.######", CultureInfo.InvariantCulture);
@@ -57,6 +66,7 @@ public static class LayoutText
         var axesY = new List<LayoutAxis>();
         var module = DefaultModule;
         var programme = new List<LayoutSpace>();
+        var needs = new List<LayoutNeed>();
         var storeys = new List<(string Name, int Line, Range2? Region, CutNode? Tree, List<StoreyOp> Ops)>();
         int StoreyIndex(string name, int line)
         {
@@ -76,6 +86,11 @@ public static class LayoutText
                 if (double.TryParse(StripUnit(m.Groups[1].Value.Trim()), NumberStyles.Float, CultureInfo.InvariantCulture, out var mod) && mod >= 0.001 && mod <= 10)
                     module = Mm.Of(mod);
                 else Err(no, 1, $"The module is a length in metres (0.10 for 10 cm), not „{m.Groups[1].Value.Trim()}”.");
+                continue;
+            }
+            if ((m = NeedLine.Match(line)).Success)
+            {
+                if (ParseNeed(m.Groups[1].Value.Trim(), no, diags) is { } need) needs.Add(need);
                 continue;
             }
             if ((m = AxisLine.Match(line)).Success)
@@ -139,7 +154,7 @@ public static class LayoutText
                 if (ParseRange(m.Groups[2].Value, no, diags) is { } r) storeys[si].Ops.Add(new ClearOp(r, no));
                 continue;
             }
-            Err(no, 1, $"Not understood: „{Short(line)}”. A line is an axis line (x: …, y: …), module: …, a programme entry (id = room …), or a storey's tree, block (P + id: …), clearing (P - …) or edge (P edge a|b: role).");
+            Err(no, 1, $"Not understood: „{Short(line)}”. A line is an axis line (x: …, y: …), module: …, a programme entry (id = room …), a requirement (need a ~ b), or a storey's tree, block (P + id: …), clearing (P - …) or edge (P edge a|b: role).");
         }
 
         // Spaces named only in a storey: taken by their id (living, bed2, terrace), and said.
@@ -153,7 +168,77 @@ public static class LayoutText
                     diags.Add(new(line, 1, $"„{id}” is not in the programme: taken as {(guess.Kind == SpaceKinds.Room ? $"a room{(guess.Function is { Length: > 0 } f ? $" ({f})" : "")}" : guess.Kind == SpaceKinds.Stair ? "the stair" : $"an outdoor space ({guess.Function})")}.", false));
                 }
         return new Layout(title, axesX, axesY, module, programme,
-            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags);
+            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs };
+    }
+
+    const string NeedForms = "need a ~ b, need a ~ b: open, need a !~ b, need a door b, need a facade S, need a over b, need a width 1.20, need a area 25..30, need a ratio 1.5";
+
+    /// <summary>A requirement's line after <c>need</c> (<see cref="LayoutNeed"/>); null, with an error, when it is not one.</summary>
+    public static LayoutNeed? ParseNeed(string text, int line, List<LayoutDiagnostic> diags)
+    {
+        Match m;
+        if ((m = NeedPair.Match(text)).Success)
+        {
+            var apart = m.Groups[2].Value == "!~";
+            string? role = null;
+            if (m.Groups[4].Success)
+            {
+                role = m.Groups[4].Value.ToLowerInvariant();
+                if (apart) { Fail(diags, line, 1, $"need {m.Groups[1].Value} !~ {m.Groups[3].Value} takes no role: they share no side at all."); return null; }
+                if (!SegmentRoles.All.Contains(role)) { Fail(diags, line, 1, $"„{m.Groups[4].Value}” is not a role: {string.Join(", ", SegmentRoles.All)}."); return null; }
+            }
+            return new LayoutNeed(apart ? NeedKinds.Apart : NeedKinds.Adjacent, m.Groups[1].Value, m.Groups[3].Value, line) { Role = role };
+        }
+        if ((m = NeedWord.Match(text)).Success)
+            return new LayoutNeed(m.Groups[2].Value.ToLowerInvariant(), m.Groups[1].Value, m.Groups[3].Value, line);
+        if ((m = NeedFacade.Match(text)).Success)
+        {
+            var points = new List<string>();
+            foreach (var f in m.Groups[2].Value.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries))
+            {
+                var u = f.ToUpperInvariant();
+                if (!NeedKinds.Compass.Any(c => c.Name == u)) { Fail(diags, line, 1, $"„{f}” is not a façade: N, NE, E, SE, S, SW, W or NW."); return null; }
+                if (!points.Contains(u)) points.Add(u);
+            }
+            return new LayoutNeed(NeedKinds.Facade, m.Groups[1].Value, null, line) { Facades = points };
+        }
+        if ((m = NeedSize.Match(text)).Success)
+        {
+            var kind = m.Groups[2].Value.ToLowerInvariant();
+            var v = double.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture);
+            if (!(v > 0) || (kind == NeedKinds.Ratio && v < 1)) { Fail(diags, line, 1, kind == NeedKinds.Ratio ? "A ratio is the long side over the short one: 1 or more (1.5)." : "A width is a length in metres, more than 0 (1.20)."); return null; }
+            return kind == NeedKinds.Width ? new LayoutNeed(kind, m.Groups[1].Value, null, line) { Min = v } : new LayoutNeed(kind, m.Groups[1].Value, null, line) { Max = v };
+        }
+        if ((m = NeedArea.Match(text)).Success && (m.Groups[2].Success || m.Groups[4].Success))
+        {
+            double? lo = m.Groups[2].Success ? double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture) : null;
+            double? hi = m.Groups[4].Success ? double.Parse(m.Groups[4].Value, CultureInfo.InvariantCulture) : null;
+            if (!m.Groups[3].Success && hi != null) { Fail(diags, line, 1, "An area is one number (at least) or a span: 25..30, 25.., ..12."); return null; }
+            if (lo is { } a && hi is { } b && a > b) { Fail(diags, line, 1, $"The area's span {Num(a)}..{Num(b)} runs backwards."); return null; }
+            return new LayoutNeed(NeedKinds.Area, m.Groups[1].Value, null, line) { Min = lo, Max = hi };
+        }
+        Fail(diags, line, 1, $"Not a requirement: „{Short(text)}”. A requirement is one of: {NeedForms}.");
+        return null;
+    }
+
+    /// <summary>A requirement as the text writes it, after <c>need</c>: <c>kitchen ~ living: open</c>.</summary>
+    public static string NeedText(LayoutNeed n) => n.Kind switch
+    {
+        NeedKinds.Adjacent => $"{n.A} ~ {n.B}{(n.Role != null ? $": {n.Role}" : "")}",
+        NeedKinds.Apart => $"{n.A} !~ {n.B}",
+        NeedKinds.Door or NeedKinds.Over => $"{n.A} {n.Kind} {n.B}",
+        NeedKinds.Facade => $"{n.A} facade {string.Join(",", n.Facades)}",
+        NeedKinds.Width => $"{n.A} width {Num(n.Min ?? 0)}",
+        NeedKinds.Ratio => $"{n.A} ratio {Num(n.Max ?? 1)}",
+        NeedKinds.Area => $"{n.A} area {(n.Min is { } a ? Num(a) : "")}{(n.Max is { } b ? $"..{Num(b)}" : "")}",
+        _ => n.Kind,
+    };
+
+    static void WriteNeeds(StringBuilder sb, Layout l)
+    {
+        if (l.Needs.Count == 0) return;
+        if (sb.Length > 0) sb.Append('\n');
+        foreach (var n in l.Needs) sb.Append("need ").Append(NeedText(n)).Append('\n');
     }
 
     static string Short(string s) => s.Length > 60 ? s[..57] + "…" : s;
@@ -478,6 +563,7 @@ public static class LayoutText
             var w = l.Programme.Max(p => p.Id.Length);
             foreach (var p in l.Programme) sb.Append(Entry(p, w)).Append('\n');
         }
+        WriteNeeds(sb, l);
         foreach (var s in l.Storeys)
         {
             if (sb.Length > 0) sb.Append('\n');
@@ -545,6 +631,7 @@ public static class LayoutText
             var w = l.Programme.Max(p => p.Id.Length);
             foreach (var p in l.Programme) sb.Append(Entry(p, w)).Append('\n');
         }
+        WriteNeeds(sb, l);
         foreach (var s in plan.Storeys)
         {
             if (sb.Length > 0) sb.Append('\n');

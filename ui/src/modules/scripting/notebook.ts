@@ -350,7 +350,8 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
         const a = cells[j];
         if (a.kind === 'result' && !a.noContext && a.summary?.trim()) { parts.push(`Result ${a.id}:\n${a.summary.trim()}`); continue; }
         if (a.noContext || !a.source.trim()) continue;
-        parts.push(a.kind === 'markdown' ? `Note:\n${a.source.trim()}` : fence(a.source));
+        // A layout it wrote is told as a layout cell is (its name, areas and failing checks), so a prompt can fix it.
+        parts.push(a.kind === 'markdown' ? `Note:\n${a.source.trim()}` : a.kind === 'layout' ? layoutSummary(a) : fence(a.source));
       }
       const req = `Request: ${c.source.trim()}`;
       const firstCode = answer.map((j) => cells[j]).find((a) => a.kind === 'code' && a.source.trim());
@@ -383,19 +384,29 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
   return kept.join('\n\n');
 }
 
-/** One cell of an answer made of several cells. */
-export interface AnswerPart { kind: 'code' | 'markdown' | 'result'; source: string }
+/** One cell of an answer made of several cells; a layout cell (docs/plan-space-layout.md, stage 4) may name its id. */
+export interface AnswerPart { kind: 'code' | 'markdown' | 'result' | 'layout'; source: string; id?: string }
 
 /** Split a model's answer at its `# %%` markers into cells (a plain answer is one code cell). */
 export function splitAnswer(code: string): AnswerPart[] {
-  const parts: AnswerPart[] = parseNotebook(code).map((c) => ({ kind: c.kind === 'markdown' || c.kind === 'result' ? c.kind : 'code', source: c.source }));
+  const parts: AnswerPart[] = parseNotebook(code).map((c) => (
+    c.kind === 'layout'
+      ? { kind: 'layout' as const, source: c.source, ...(hasMarkerId(code, c.id) ? { id: c.id } : {}) }
+      : { kind: c.kind === 'markdown' || c.kind === 'result' ? c.kind : 'code', source: c.source }));
   while (parts.length > 1 && parts[parts.length - 1].kind !== 'result' && !parts[parts.length - 1].source.trim()) parts.pop();
   return parts.length ? parts : [{ kind: 'code', source: '' }];
+}
+
+/** Whether the answer's text gave a cell this id on its marker (parseNotebook makes one up otherwise). */
+function hasMarkerId(code: string, id: string): boolean {
+  return new RegExp(`^#\\s*%%.*\\bid="${id.replace(/[^A-Za-z0-9_-]/g, '')}"`, 'm').test(code);
 }
 
 /**
  * Put an answer's cells right below the prompt `promptId`, in place of the `owned` cells it wrote before
  * (an owned cell of the same kind at the same position keeps its id). The prompt remembers the new ids.
+ * A layout part naming the id of a layout cell the prompt did not write (one above it: "fix the failing checks")
+ * rewrites that cell in place; naming a free id, the new cell takes it, so the code below finds it by its name.
  */
 export function applyAnswer(
   cells: readonly NotebookCell[],
@@ -406,7 +417,19 @@ export function applyAnswer(
   const pIdx = cells.findIndex((c) => c.id === promptId);
   if (pIdx < 0) return { cells: [...cells], ids: [...owned] };
   const old = new Map(cells.filter((c) => owned.includes(c.id)).map((c) => [c.id, c]));
-  const rest = cells.filter((c) => !old.has(c.id));
+  let rest = cells.filter((c) => !old.has(c.id));
+  // Layout parts that rewrite a layout cell outside the answer, in place.
+  const inPlace = new Map<string, string>();
+  for (const part of parts) {
+    if (part.kind === 'layout' && part.id && !old.has(part.id) && rest.some((c) => c.id === part.id && c.kind === 'layout' && c.id !== promptId)) {
+      inPlace.set(part.id, part.source);
+    }
+  }
+  if (inPlace.size) {
+    rest = rest.map((c) => (inPlace.has(c.id) && c.source !== inPlace.get(c.id)
+      ? { ...c, source: inPlace.get(c.id)!, stale: c.layout || c.execCount != null ? true : c.stale } : c));
+    parts = parts.filter((p) => !(p.kind === 'layout' && p.id && inPlace.has(p.id)));
+  }
   const taken = new Set(rest.map((c) => c.id));
   const made: NotebookCell[] = parts.map((part, i) => {
     const prev = old.get(owned[i] ?? '');
@@ -415,6 +438,8 @@ export function applyAnswer(
       return prev.source === part.source ? prev : { ...prev, source: part.source, stale: prev.execCount != null ? true : prev.stale };
     }
     const cell = createCell(part.kind, part.source, taken);
+    if (part.id && isValidCellId(part.id) && !taken.has(part.id) && !old.has(part.id)) cell.id = part.id;
+    else if (part.id && prev?.id === part.id) cell.id = part.id;
     taken.add(cell.id);
     return cell;
   });

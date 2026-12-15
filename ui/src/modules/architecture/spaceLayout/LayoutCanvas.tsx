@@ -24,6 +24,8 @@ export interface EditorState {
   role: Role | 'default';
   /** Paint's square (m). */
   brush: number;
+  /** The spaces a hovered requirement check lights (stage 4, `LayoutChecks`); null: none. */
+  lit?: string[] | null;
 }
 export const EDITOR_DEFAULTS: EditorState = { mode: 'arrange', storey: 0, active: null, role: 'open', brush: 0.6 };
 
@@ -216,6 +218,7 @@ export function LayoutCanvas({ read, text, state, setState, frame, onEdit, ghost
             {sp.kind === 'outdoor' && <polygon points={rectPts({ x1: r[0], y1: r[1], x2: r[2], y2: r[3] })} fill={`url(#${HATCH})`} />}
           </g>
         )))}
+        {state.lit && s.spaces.filter((sp) => state.lit!.includes(sp.id)).flatMap((sp) => sp.outline.map((l, i) => <polygon key={`lit${sp.id}${i}`} points={pts(l)} className="sl-lit" data-lit={sp.id} />))}
         {s.spaces.filter((sp) => sp.id === state.active).flatMap((sp) => sp.outline.map((l, i) => <polygon key={`act${i}`} points={pts(l)} className="sl-active" data-testid="sl-active" />))}
         {(s.below?.terraces ?? []).map((t, i) => <polygon key={`t${i}`} points={pts(t.points)} className="sl-terrace" />)}
         {(s.below?.cantilevers ?? []).map((t, i) => <polygon key={`k${i}`} points={pts(t.points)} className="sl-cantilever" />)}

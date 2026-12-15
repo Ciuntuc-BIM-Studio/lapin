@@ -18532,6 +18532,12 @@ export const SV: Record<string, string> = {
   "Shell wall": "Ytterväggar",
   "Open (no wall)": "Öppen (ingen vägg)",
   "Outdoor space": "Uterum",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Inga krav ännu: lägg till need-rader, till exempel need kitchen ~ living.",
+  "Requirements": "Krav",
+  "Met": "Uppfyllt",
+  "Not met": "Inte uppfyllt",
+  "Repairing the layout…": "Reparerar rumsindelningen…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Justera",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Flytta linjerna mot varje utrymmes mål för nettoarea och behåll vem som gränsar till vem: ett streckat förslag att godta eller avbryta",
@@ -19255,6 +19261,8 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${SV[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Grafen kunde inte skapas: ${SV[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Grafen ”${m[1]}” skapad från Python-cellen.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Rumsindelning skriven: ${m[1]} av ${m[2]} kontroller uppfyllda.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Rumsindelning skriven med ${m[1]} fel: se rumsindelningscellen.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `${m[1]} rad(er) saknar grafnod, den första på rad ${m[2]}:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Öppna den partiella grafen (${m[1]} noder)`],
   [/^Python cell (\d+)$/, (m) => `Python-cell ${m[1]}`],

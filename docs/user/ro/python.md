@@ -159,6 +159,29 @@ Face pereții (cu axa pe liniile compartimentării, pereții exteriori cu fața 
 
 **Blocul scării** devine o scară de la etajul lui la următorul, încadrată între pereții lui: dreaptă într-un bloc lung și îngust, altfel cu două rampe și podest; `"stair": {"shape": "straight", "width": 0.9}` sau numele unui tip de scară, `False` pentru niciuna. **Acoperișul** se pune pe conturul ultimului etaj, cu streașina peste pereți (`hipped` în patru ape, `gable` în două ape, `shed` într-o apă sau `flat` terasă, `pitch` panta în grade, `overhang` streașina în metri); un etaj în L primește dolia de la motorul de acoperișuri, iar timpanele urcă până la el. O parte a etajului de dedesubt rămasă neacoperită apare în `built["terraces"]`; `"terraces": "build"` o face terasă exterioară, cu placa și parapetul ei. Setările unui spațiu exterior sunt în [proprietățile lui](rooms.md#spații-exterioare) sau în `"outdoor"`, după id sau după fel.
 
+#### Cerințe: ce trebuie să îndeplinească compartimentarea
+
+Rândurile care încep cu `need` spun ce vrei de la plan; Lapin le verifică pe fiecare la fiecare rulare a celulei și le arată lângă desen, ✓ îndeplinită sau ✗ nu, cu motivul:
+
+```
+need kitchen ~ living: open     bucătăria și livingul au o latură comună, fără perete
+need bed1 !~ kitchen            dormitorul nu are nicio latură comună cu bucătăria
+need wc door hall               WC-ul are pe hol o latură în care încape o ușă (0,90 m)
+need living facade S            livingul are o latură exterioară spre sud
+need bath over bath             baia de la etaj e deasupra celei de jos
+need hall width 1.20            cel puțin 1,20 m lățime în punctul cel mai îngust, între pereți
+need living area 25..30         aria utilă (între pereți) între 25 și 30 m²
+need bed1 ratio 1.5             latura lungă cel mult de 1,5 ori cea scurtă
+```
+
+În locul id-ului unei încăperi poți scrie funcțiunea, pentru toate încăperile de acel fel: `need bedroom door hall`, `need bedroom facade S,E` (oricare). Sudul e în jos pe plan, dacă nordul geografic al proiectului (Manage → Location) nu spune altfel. Dimensiunile sunt utile: fiecare perete ia din încăpere jumătate din grosimea lui (exterior 0,30, structural 0,25, despărțitor 0,10 m, dacă nu dai grosimile construcției). Lista mai ține aria dorită a fiecărei încăperi (îndeplinită la 10 %), scara în același loc pe fiecare etaj și, marcate **orientativ**, dimensiunile sub minimele aproximative ale Lapin (un dormitor 2,40 m lățime și 8 m², un living 3,00 m și 16 m², o baie 1,50 m și 3,5 m²…): sunt doar avertismente, niciodată o normă, iar un rând `need` al tău le înlocuiește. Treci cu mouse-ul peste un rând ca să-i aprinzi încăperile în desen.
+
+În Python: `lapin.layout.checks(house)` dă aceeași listă (`failing=True` doar pe cele neîndeplinite; `walls={"shell": 0.38}` socotește cu grosimile tale).
+
+#### Cere o compartimentare
+
+O celulă prompt poate scrie compartimentarea pentru tine. Descrie casa: *o casă P+1E pentru 4, trei dormitoare la etaj, livingul spre sud*. Răspunsul e o celulă de compartimentare (axe, încăperile cu ariile lor, cerințe, o primă tăiere a fiecărui etaj) și o celulă de cod care o construiește; Lapin citește compartimentarea înainte s-o păstreze și, dacă un rând nu se citește, îi cere modelului o dată să-l corecteze. Sub o compartimentare, un prompt ca *repară verificările care nu trec* rescrie pe loc acea celulă, păstrându-i cerințele. Verifică rezultatul: prima tăiere a unui model mic e un început, pe care îl muți apoi de mână.
+
 ### O notă de calcul
 
 **Vedere notă**, sus în notebook, îl arată cum îl citește un verificator: celulele de text redate, fiecare celulă de cod pliată la primul ei rând (**Arată codul** o deschide), celulele de referințe ca o listă scurtă cu numele lor, celulele de calcul și de rezultat întregi, prompturile AI ascunse. **Vedere notă** apăsat din nou aduce celulele înapoi.

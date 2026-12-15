@@ -18500,6 +18500,12 @@ export const LT: Record<string, string> = {
   "Shell wall": "Išorinė siena",
   "Open (no wall)": "Atvira (be sienos)",
   "Outdoor space": "Lauko erdvė",
+  // Space layout checks and prompts (docs/plan-space-layout.md, stage 4).
+  "No requirements yet: add need lines, for example need kitchen ~ living.": "Reikalavimų dar nėra: pridėkite need eilučių, pavyzdžiui need kitchen ~ living.",
+  "Requirements": "Reikalavimai",
+  "Met": "Įvykdytas",
+  "Not met": "Neįvykdytas",
+  "Repairing the layout…": "Taisomas patalpų išdėstymas…",
   // Adjust in the space layout cell (docs/plan-space-layout.md, stage 3, decision 3588).
   "Adjust": "Pritaikyti",
   "Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel": "Perkelti linijas link kiekvienos erdvės tikslinio naudingojo ploto, išlaikant, kas su kuo ribojasi: brūkšniuotas pasiūlymas, kurį galima priimti arba atšaukti",
@@ -19174,6 +19180,8 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Ollama: (.+)$/, (m) => `Ollama: ${LT[m[1]] ?? m[1]}`],
   [/^The graph could not be made: (.+)$/, (m) => `Grafo nepavyko sukurti: ${LT[m[1]] ?? m[1]}`],
   [/^Graph „(.+)” made from the Python cell\.$/, (m) => `Grafas „${m[1]}“ sukurtas iš Python langelio.`],
+  [/^Layout written: (\d+) of (\d+) checks met\.$/, (m) => `Patalpų išdėstymas parašytas: įvykdyta ${m[1]} iš ${m[2]} patikrų.`],
+  [/^Layout written with (\d+) error\(s\): see the layout cell\.$/, (m) => `Patalpų išdėstymas parašytas su ${m[1]} klaida (-omis): žr. išdėstymo langelį.`],
   [/^(\d+) line\(s\) have no graph node, the first at line (\d+):$/, (m) => `Eilučių be grafo mazgo: ${m[1]}, pirmoji – ${m[2]} eilutėje:`],
   [/^Open the partial graph \((\d+) nodes\)$/, (m) => `Atidaryti dalinį grafą (${m[1]} ${pl(m[1], 'mazgas', 'mazgai', 'mazgų')})`],
   [/^Python cell (\d+)$/, (m) => `Python langelis ${m[1]}`],
