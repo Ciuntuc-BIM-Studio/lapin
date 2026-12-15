@@ -2,14 +2,20 @@
  * A space layout cell (docs/plan-space-layout.md, stage 1): its text written as plain lines, and shown, read-only, as a plan
  * the engine read: each storey's cells coloured by space with their names and areas, the boundaries by role (shell thick,
  * structural grey, partitions thin, open dotted, glazed blue, railings dashed), the silhouette, what the storey leaves
- * uncovered below hatched, the axes. Double-click to edit; the interactive editor is stage 2.
+ * uncovered below hatched, the axes. Stage 2: the drawing is the space layout editor (`architecture/spaceLayout`), the same gestures
+ * as the plan view's tool: each one rewrites the cell's text (Undo steps back through the cell's own edits), read again at once.
+ * The text stays the source: Text opens it, Shift+Enter or Run reads it again.
  */
 
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { Type, Undo2 } from 'lucide-react';
 import { t, useLang } from '../../i18n';
 import type { NotebookCell } from './notebook';
 import { layoutPicture, ROLE_STYLE, type LayoutRead } from './layout';
-import { runLayoutCell, updateCell } from './store';
+import { readLayout, runLayoutCell, updateCell } from './store';
+import { EDITOR_DEFAULTS, extentOf, LayoutCanvas, type EditorState, type Frame } from '../architecture/spaceLayout/LayoutCanvas';
+import { LayoutPanel } from '../architecture/spaceLayout/LayoutPanel';
+import type { EditResult } from '../architecture/spaceLayout/edit';
 
 const LEGEND: [string, string][] = [['shell', 'Shell wall'], ['structural', 'Structural'], ['partition', 'Partition'], ['open', 'Open (no wall)'], ['glazed', 'Glazed'], ['railing', 'Railing']];
 
@@ -43,28 +49,64 @@ export function LayoutPlan({ read, storey }: { read: LayoutRead; storey: number 
   );
 }
 
-/** What the engine read: storey tabs, the plan, the areas, the errors and warnings with their lines. */
-function LayoutShown({ cell }: { cell: NotebookCell }) {
-  const [storey, setStorey] = useState(0);
+/** The drawing's width in its own pixels (the SVG scales to the cell). */
+const W = 640;
+
+/** The frame a cell's drawing uses: the layout's extent (every storey, the axes) with a margin, y up. */
+function cellFrame(read: LayoutRead): Frame & { w: number; h: number } {
+  const [x0, y0, x1, y1] = extentOf(read);
+  const pad = Math.max(x1 - x0, y1 - y0) * 0.08 + 1;
+  const scale = W / (x1 - x0 + 2 * pad);
+  const h = Math.min(900, (y1 - y0 + 2 * pad) * scale);
+  return {
+    w: W, h, scale,
+    toScreen: (p) => ({ x: (p.x - x0 + pad) * scale, y: (y1 + pad - p.y) * scale }),
+    toWorld: (x, y) => ({ x: x / scale + x0 - pad, y: y1 + pad - y / scale }),
+  };
+}
+
+/** What the engine read, as the editor: the drawing taking the gestures, the panel (storeys, gestures, programme, readouts). */
+function LayoutShown({ cell, onText }: { cell: NotebookCell; onText: () => void }) {
+  const [state, setStateRaw] = useState<EditorState>(EDITOR_DEFAULTS);
+  const [message, setMessage] = useState<string | null>(null);
+  const history = useRef<string[]>([]);
+  const setState = (s: Partial<EditorState>) => setStateRaw((x) => ({ ...x, ...s }));
   const read = cell.layout!;
-  if (!read.ok) {
-    return (
-      <div className="nb-layout-errors">
-        {read.errors.map((e, i) => <p key={i} className="nb-calc-error"><span data-no-i18n>{e.line}: </span><span data-no-i18n>{e.message}</span></p>)}
-      </div>
-    );
-  }
-  const at = Math.min(storey, Math.max(0, read.storeys.length - 1));
-  const s = read.storeys[at];
+  // The frame follows the layout's extent, kept while a gesture's new text is read (no jump mid-edit when the extent is the same).
+  const frame = useMemo(() => (read.ok ? cellFrame(read) : null), [read]);
+  const edit = (r: EditResult) => {
+    if (r.error !== undefined) { setMessage(r.error); return; }
+    setMessage(r.note ?? null);
+    if (r.text === cell.source) return;
+    history.current.push(cell.source);
+    if (history.current.length > 100) history.current.shift();
+    updateCell(cell.id, r.text);
+    void readLayout(cell.id);
+  };
+  const undo = () => {
+    const prev = history.current.pop();
+    if (prev == null) return;
+    updateCell(cell.id, prev);
+    setMessage(null);
+    void readLayout(cell.id);
+  };
+  const storey = read.ok ? Math.min(state.storey, Math.max(0, read.storeys.length - 1)) : 0;
+  const shown = { ...state, storey };
   return (
-    <>
-      <div className="nb-layout-tabs">
-        {read.storeys.map((x, i) => (
-          <button key={x.name} type="button" className={`btn nb-btn-sm${i === at ? ' primary' : ''}`} onClick={() => setStorey(i)} data-no-i18n>{x.name}</button>
-        ))}
-        {s && <span className="muted small" data-no-i18n>{s.roomArea.toFixed(2)} m²{s.outdoorArea > 0 ? ` + ${s.outdoorArea.toFixed(2)} m²` : ''}</span>}
-      </div>
-      <LayoutPlan read={read} storey={at} />
+    <div className="nb-layout-editor" tabIndex={-1} data-testid="layout-editor"
+      onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); undo(); } }}>
+      {frame && (
+        <svg className="nb-layout-svg sl-svg" viewBox={`0 0 ${frame.w} ${frame.h}`} width="100%" data-testid="layout-cell-svg">
+          <LayoutCanvas read={read} text={cell.source} state={shown} setState={setState} frame={frame} onEdit={edit} bounds={{ x: 0, y: 0, w: frame.w, h: frame.h }} />
+        </svg>
+      )}
+      <LayoutPanel
+        read={read} text={cell.source} state={shown} setState={setState} onEdit={edit} message={message} compact
+        actions={<>
+          <button type="button" className="btn small" title="Undo the last gesture on this cell (Ctrl+Z)" data-testid="layout-undo" disabled={!history.current.length} onClick={undo}><Undo2 size={12} />Undo</button>
+          <button type="button" className="btn small" title="Edit the layout's text" data-testid="layout-text" onClick={onText}><Type size={12} />Text</button>
+        </>}
+      />
       <div className="nb-layout-legend small">
         {LEGEND.map(([role, label]) => (
           <span key={role} className="nb-layout-key">
@@ -74,13 +116,7 @@ function LayoutShown({ cell }: { cell: NotebookCell }) {
         ))}
         <span className="nb-layout-key"><svg width="22" height="8" aria-hidden><rect x="1" y="1" width="20" height="6" fill="#cfe8c4" /></svg><span>Outdoor space</span></span>
       </div>
-      {read.warnings.length > 0 && (
-        <details className="nb-layout-warnings small">
-          <summary>Warnings</summary>
-          {read.warnings.map((w, i) => <p key={i} data-no-i18n>{w.line}: {w.message}</p>)}
-        </details>
-      )}
-    </>
+    </div>
   );
 }
 
@@ -108,13 +144,13 @@ export function LayoutBody({ cell }: { cell: NotebookCell }) {
     );
   }
   return (
-    <div className="nb-layout" data-field="layout-plan" onDoubleClick={() => setEditing(true)} title={t('Double-click to edit')}>
+    <div className="nb-layout" data-field="layout-plan">
       {cell.stale && cell.layout && <p className="muted small">Edited since it was drawn: Run to draw it again.</p>}
       {cell.layout
-        ? <LayoutShown cell={cell} />
+        ? <LayoutShown cell={cell} onText={() => setEditing(true)} />
         : cell.source.trim()
-          ? <pre className="nb-calc-pending" data-no-i18n>{cell.source}</pre>
-          : <p className="muted small">Double-click to write a layout…</p>}
+          ? <pre className="nb-calc-pending" data-no-i18n onDoubleClick={() => setEditing(true)}>{cell.source}</pre>
+          : <p className="muted small" onDoubleClick={() => setEditing(true)}>Double-click to write a layout…</p>}
     </div>
   );
 }

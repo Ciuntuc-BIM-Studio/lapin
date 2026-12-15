@@ -38,6 +38,49 @@ public static class SpaceLayouts
         // room separation lines, curtain walls and railings where the roles say; built again, what it made before is replaced and
         // keeps its GlobalIds (by the spaces each element lies between).
         r.Command("buildLayout", "Build space layout", (ctx, a) => LayoutBuild.Build(ctx, a));
+
+        // A layout kept in the project for the plan view's Space layout tool (stage 2, decision 3589): a resource holding its
+        // text, so each gesture of the editor is one undo step ({id?, name?, text}; a new one without an id). The notebook's
+        // [layout] cells keep their text in the notebook instead.
+        r.Class(new(Class, "Space layout", [new("text", "Text", "text", ReadOnly: true)], "#c9a26b", Kind: "resource", Template: false));
+        r.Command("saveLayout", "Edit space layout", (ctx, a) =>
+        {
+            var text = (string?)a["text"] ?? throw new CommandException("The layout's text is missing.");
+            if (text.Length > MaxText) throw new CommandException($"A layout's text is at most {MaxText / 1024} kB.");
+            var existing = (string?)a["id"] is { Length: > 0 } id
+                ? ctx.Model.Get(id) is { Class: Class } e ? e : throw new CommandException("There is no such space layout.")
+                : null;
+            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : existing?.Name ?? NextName(ctx.Model);
+            var attrs = existing?.CloneAttrs() ?? [];
+            attrs["text"] = text;
+            if (existing == null)
+            {
+                var made = new Entity(ctx.NewId(), Class, name, attrs);
+                ctx.Add(made);
+                return new JsonObject { ["id"] = made.Id, ["name"] = name, ["created"] = true };
+            }
+            if (name != existing.Name || (string?)existing.Attrs["text"] != text) ctx.Replace(existing.With(name: name, attrs: attrs));
+            return new JsonObject { ["id"] = existing.Id, ["name"] = name, ["created"] = false };
+        });
+        // {id}: a project's layout taken away (what it built stays; Undo brings it back).
+        r.Command("deleteLayout", "Delete space layout", (ctx, a) =>
+        {
+            var id = (string?)a["id"];
+            if (id == null || ctx.Model.Get(id) is not { Class: Class }) throw new CommandException("There is no such space layout.");
+            ctx.Remove(id);
+            return null;
+        });
+    }
+
+    /// <summary>The class of a layout kept in the project (its text in <c>text</c>).</summary>
+    public const string Class = "LapinSpaceLayout";
+    /// <summary>The longest layout text a project keeps.</summary>
+    public const int MaxText = 256 * 1024;
+
+    static string NextName(IModelView m)
+    {
+        var taken = m.OfClass(Class).Select(e => e.Name).ToHashSet();
+        for (var i = 1; ; i++) if (!taken.Contains($"Layout {i}")) return $"Layout {i}";
     }
 
     /// <summary>The notebook's values a layout may name: {name: number} (SI), or {name: {si, unit}} as the calc cells give them.</summary>
