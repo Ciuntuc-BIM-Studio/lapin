@@ -23251,7 +23251,7 @@ export const scenes = [
       const table = page.locator('[data-testid=part-params]');
       await table.waitFor({ timeout: 10_000 });
       await t.until(async () => (await table.locator('[data-part-param-row]').count()) === 6, 'Parameters lists the six parameters');
-      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 16, 'the bar has sixteen tools (the four panel tools last)');
+      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 17, 'the bar has seventeen tools (the four panel tools and Panel grain last)');
       // The picture shows the part alone, framed: the rest of the model hidden with Show model, then shown again.
       await page.locator('[data-field=part-show-model]').click();
       await t.wait(600);
