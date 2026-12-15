@@ -26,6 +26,7 @@ from ._frame import Obj
 from ._ids import global_id
 from ._model import Element, Model
 from ._ui import UI
+from ._ref import Refs
 
 __all__ = [
     "__version__", "Lapin", "LapinError", "LapinWarning", "Batch", "Deferred", "Step", "Element", "Model", "Obj",
@@ -33,12 +34,16 @@ __all__ = [
     "snapshot", "state", "batch", "step", "selection", "on", "catalogue", "ns", "command", "ui", "UI",
     "create_body", "set_body", "global_id", "selected", "measure", "measure_value", "remove_measure", "watch", "unwatch",
     "bodies", "from_topologic", "to_topologic", "topologic_adjacency", "room_adjacency",
+    "ref", "Refs",
 ]
 
 _default: Lapin | None = None
 
 #: Questions and tools (docs/python.md, stage 4): ``lapin.ui.ask(...)``, ``@lapin.ui.tool(...)``; on the module's connection.
 ui = UI(lambda: client())
+
+#: References picked in the model (decision 3504): ``lapin.ref.elements(...)``, ``edge``, ``face``, ``point``; see lapinbim._ref.
+ref = Refs(lambda: client())
 
 
 def connect(port: int | None = None, **options: Any) -> Lapin:
