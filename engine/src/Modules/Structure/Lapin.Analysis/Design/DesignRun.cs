@@ -1274,6 +1274,13 @@ public sealed class DesignRun
             // The slab hands the column below its load less what the column above already brings, both compressions: the piece that
             // goes down from the node counts +, the one that goes up − (one column below alone gives −N at its top end).
             var sign = list.Select(x => p.Nodes[n].Z >= (x.End == 0 ? sp.Frames[x.Member].J : sp.Frames[x.Member].I).At.Z ? 1 : -1).ToList();
+            // What the pieces hand the node in each ultimate set (a section's forces are read on its positive face, the part after
+            // it acting on the part before, and the pieces stand on either side of the joint, so each is turned into the joint's own
+            // action by the sign the reaction VEd takes). A seismic bound's AEd is combined from the pieces' summed modes, never
+            // from each piece's own AEd, a magnitude that would cancel what the modes add (and add what they cancel).
+            // The moment is given on the column's own axes 2 and 3 — the axes the solver turned by the frame's rotation, so a turned
+            // column's moment lands on its own sides too — and a seismic bound's modes are combined there, where they keep their signs.
+            var joint = Run.JointActions(list.Select((x, i) => new AnalysisRun.JointEnd(x.Member, x.End, -sign[i])).ToList(), list[Support(n, list)].Member);
             var j = at[n];
             // A region that misses this column's strip is told of here, where the check reaches the column: a top-up set drawn round
             // one interior column says nothing about the edge columns the check leaves out.
@@ -1343,35 +1350,6 @@ public sealed class DesignRun
                     : ConcreteDesign.EdgePerimeters(c1Here, c2Here, d, c1Loaded, c2Loaded);
                 (u0Here, u1Here) = (face, control);
             }
-            var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();
-            // The slab hands the column below its load less what the column above already brings, both compressions: the piece that
-            // goes down from the node counts +, the one that goes up − (one column below alone gives −N at its top end).
-            var sign = list.Select(x => p.Nodes[n].Z >= (x.End == 0 ? sp.Frames[x.Member].J : sp.Frames[x.Member].I).At.Z ? 1 : -1).ToList();
-            // What the pieces hand the node in each ultimate set (a section's forces are read on its positive face, the part after
-            // it acting on the part before, and the pieces stand on either side of the joint, so each is turned into the joint's own
-            // action by the sign the reaction VEd takes). A seismic bound's AEd is combined from the pieces' summed modes, never
-            // from each piece's own AEd, a magnitude that would cancel what the modes add (and add what they cancel).
-            // The moment is given on the column's own axes 2 and 3 — the axes the solver turned by the frame's rotation, so a turned
-            // column's moment lands on its own sides too — and a seismic bound's modes are combined there, where they keep their signs.
-            var joint = Run.JointActions(list.Select((x, i) => new AnalysisRun.JointEnd(x.Member, x.End, -sign[i])).ToList(), list[Support(n, list)].Member);
-            var j = at[n];
-            // A region that misses this column's strip is told of here, where the check reaches the column: a top-up set drawn round
-            // one interior column says nothing about the edge columns the check leaves out.
-            foreach (var missed in laid.Missed)
-            {
-                var said = $"A top rebar set's region does not cover the column's strip (the column plus 3d either side, 6.4.4(1)), so its bars are not counted at column {shown}: {missed}.";
-                if (!notes.Contains(said)) notes.Add(said);
-            }
-            var (requiredX, requiredY) = (layers[2][j], layers[3][j]);
-            // Provided steel replaces the design's need in a direction only where a set reaches the column (6.4.4(1) takes the steel
-            // that is there); the other direction keeps the top bars the design needs, at least As,min.
-            var (asx, asy) = (laid.X ?? requiredX, laid.Y ?? requiredY);
-            // The bottom bars at the column, for 9.4.1(3) and the internal tie of 9.10.2.3: as laid by the bottom sets (B1, B2), or
-            // the bottom bars the flexural design needs where no set reaches the column.
-            var under = ProvidedSlabSteel.BottomAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
-            var (barsX, barsY) = BarsThrough(under, cw, cd, c.Bar);
-            var (tieXHere, tieYHere) = (under.X ?? layers[0][j], under.Y ?? layers[1][j]);
-            if (Math.Min(tieXHere, tieYHere) < Math.Min(tieX, tieY)) (tieX, tieY, tieAt) = (tieXHere, tieYHere, shown);
             var (simplified, because) = Transfer(n, columnAt, columnNodes, halfSize, unbraced);
             var u1 = u1full;
             var (worstUtil, worstSet, worstVEd, worstBeta, worstMEd, worstSigmaCp) = (-1.0, -1, 0.0, Beta, 0.0, 0.0);
