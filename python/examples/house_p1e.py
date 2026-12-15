@@ -158,12 +158,12 @@ for w in built["warnings"]:
 rows = []
 for a in built["areas"]:
     off = f"{100 * (a['net'] - a['target']) / a['target']:+.0f} %" if a["target"] else ""
-    rows.append([a["storey"], a["name"], a["target"] or "", a["net"], off])
+    rows.append([a["storey"], a["name"], a["target"] or "", round(a["net"], 2), off])
 lapin.out.table(rows, columns=["Storey", "Room", "Target m²", "Net m²", "Off"])
-lapin.out.value("A_rooms", built["roomArea"], "m²", label="Rooms, net")
-lapin.out.value("A_outdoor", built["outdoorArea"], "m²", label="Outdoor spaces")
+lapin.out.value("A_rooms", round(built["roomArea"], 2), "m²", label="Rooms, net")
+lapin.out.value("A_outdoor", round(built["outdoorArea"], 2), "m²", label="Outdoor spaces")
 lapin.out.table(
-    [[g["storey"], g["space"], g["needed"], g["glazed"], "ok" if g["ok"] else "short"] for g in built["glazing"]],
+    [[g["storey"], g["space"], round(g["needed"], 2), round(g["glazed"], 2), "ok" if g["ok"] else "short"] for g in built["glazing"]],
     columns=["Storey", "Room", "Glazing needed m²", "Glazed m²", "Daylight"],
 )
 checks = lapin.layout.checks(house, walls=thicknesses)
