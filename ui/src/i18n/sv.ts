@@ -18518,6 +18518,17 @@ export const SV: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "Beräkning",
   "+ Calculation": "+ Beräkning",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "Rumsplanering",
+  "+ Layout": "+ Rumsplanering",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "Rum på axlarna från en kort text (snitt och block), ritade som en plan; kodcellerna nedanför bygger den",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "Läs rumsplaneringen och rita den (Shift+Enter): med Python startat håller dess namn rumsplaneringen",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "Axlar, ett rumsprogram, ett snittträd per våning: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "Redigerad sedan den ritades: Run för att rita den igen.",
+  "Double-click to write a layout…": "Dubbelklicka för att skriva en rumsplanering…",
+  "Shell wall": "Ytterväggar",
+  "Open (no wall)": "Öppen (ingen vägg)",
+  "Outdoor space": "Uterum",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Rader med enheter som Lapin beräknar: L = 6.0 m, M = q·L²/8 (utan Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Beräkna raderna (Skift+Enter): med Python startat går deras namn in i Python som tal i SI",
   "Double-click to write a calculation…": "Dubbelklicka för att skriva en beräkning…",

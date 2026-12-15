@@ -18618,6 +18618,17 @@ export const HE: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "חישוב",
   "+ Calculation": "+ חישוב",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "תכנון חללים",
+  "+ Layout": "+ תכנון חללים",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "חדרים על הצירים מטקסט קצר (חתכים ובלוקים), משורטטים כתוכנית; תאי הקוד שמתחת בונים אותה",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "קרא את תכנון החללים ושרטט אותו (Shift+Enter): כש-Python פועל, שמו מחזיק את התכנון",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "צירים, פרוגרמה, עץ חתכים לכל קומה: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "נערך מאז ששורטט: Run כדי לשרטט שוב.",
+  "Double-click to write a layout…": "לחיצה כפולה לכתיבת תכנון חללים…",
+  "Shell wall": "קיר מעטפת",
+  "Open (no wall)": "פתוח (ללא קיר)",
+  "Outdoor space": "חלל חוץ",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "שורות עם יחידות ש-Lapin מחשב: L = 6.0 m, M = q·L²/8 (בלי Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "חשב את השורות (Shift+Enter): כש-Python פועל, השמות שלהן נכנסים ל-Python כמספרים ב-SI",
   "Double-click to write a calculation…": "לחיצה כפולה לכתיבת חישוב…",

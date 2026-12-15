@@ -12336,6 +12336,17 @@ export const DA: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "Beregning",
   "+ Calculation": "+ Beregning",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "Rumplan",
+  "+ Layout": "+ Rumplan",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "Rum på akserne ud fra en kort tekst (snit og blokke), tegnet som en plan; kodeceller nedenfor bygger den",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "Læs rumplanen og tegn den (Shift+Enter): med Python startet rummer dens navn rumplanen",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "Akser, et program, et snittræ pr. etage: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "Redigeret siden den blev tegnet: Run for at tegne den igen.",
+  "Double-click to write a layout…": "Dobbeltklik for at skrive en rumplan…",
+  "Shell wall": "Klimavæg",
+  "Open (no wall)": "Åben (ingen væg)",
+  "Outdoor space": "Udendørs rum",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Linjer med enheder, beregnet af Lapin: L = 6.0 m, M = q·L²/8 (uden Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Beregn linjerne (Shift+Enter): med Python startet kommer deres navne ind i Python som tal i SI",
   "Double-click to write a calculation…": "Dobbeltklik for at skrive en beregning…",

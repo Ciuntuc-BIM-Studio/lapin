@@ -18486,6 +18486,17 @@ export const LT: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "Skaičiavimas",
   "+ Calculation": "+ Skaičiavimas",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "Patalpų išdėstymas",
+  "+ Layout": "+ Išdėstymas",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "Patalpos ant ašių iš trumpo teksto (pjūviai ir blokai), nubraižytos kaip planas; žemiau esantys kodo langeliai jį pastato",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "Perskaityti išdėstymą ir jį nubraižyti (Shift+Enter): paleidus Python, jo pavadinimas laiko išdėstymą",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "Ašys, programa, pjūvių medis kiekvienam aukštui: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "Pakeista po nubraižymo: Run, kad nubraižytumėte iš naujo.",
+  "Double-click to write a layout…": "Dukart spustelėkite, kad parašytumėte išdėstymą…",
+  "Shell wall": "Išorinė siena",
+  "Open (no wall)": "Atvira (be sienos)",
+  "Outdoor space": "Lauko erdvė",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Eilutės su vienetais, kurias apskaičiuoja Lapin: L = 6.0 m, M = q·L²/8 (be Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Apskaičiuoti eilutes (Shift+Enter): kai Python paleistas, jų pavadinimai patenka į Python kaip skaičiai SI",
   "Double-click to write a calculation…": "Dukart spustelėkite, kad parašytumėte skaičiavimą…",

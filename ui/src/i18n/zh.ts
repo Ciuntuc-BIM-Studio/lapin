@@ -12334,6 +12334,17 @@ export const ZH: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "计算",
   "+ Calculation": "+ 计算",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "空间布局",
+  "+ Layout": "+ 布局",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "由一段短文本（切分与块）在轴网上排布房间，绘制为平面；下方的代码单元建造它",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "读取布局并绘制（Shift+Enter）：Python 启动后，其名称保存该布局",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "轴网、功能清单、每层一棵切分树：P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "绘制后已编辑：Run 重新绘制。",
+  "Double-click to write a layout…": "双击以编写布局…",
+  "Shell wall": "外墙",
+  "Open (no wall)": "开敞（无墙）",
+  "Outdoor space": "室外空间",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "由 Lapin 计算的带单位的行：L = 6.0 m, M = q·L²/8（无需 Python）",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "计算这些行（Shift+Enter）：Python 启动后，其名称以 SI 数值进入 Python",
   "Double-click to write a calculation…": "双击以编写计算…",

@@ -12303,6 +12303,17 @@ export const FR: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "Calcul",
   "+ Calculation": "+ Calcul",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "Distribution",
+  "+ Layout": "+ Distribution",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "Pièces sur les axes à partir d'un texte court (coupes et blocs), dessinées en plan ; les cellules de code en dessous la construisent",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "Lire la distribution et la dessiner (Shift+Entrée) : Python démarré, son nom contient la distribution",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "Axes, un programme, un arbre de coupes par niveau : P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "Modifiée depuis qu'elle a été dessinée : Run pour la redessiner.",
+  "Double-click to write a layout…": "Double-cliquez pour écrire une distribution…",
+  "Shell wall": "Mur de façade",
+  "Open (no wall)": "Ouvert (sans mur)",
+  "Outdoor space": "Espace extérieur",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Lignes avec unités calculées par Lapin : L = 6.0 m, M = q·L²/8 (sans Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Calculer les lignes (Maj+Entrée) : avec Python démarré, leurs noms passent dans Python en nombres SI",
   "Double-click to write a calculation…": "Double-cliquez pour écrire un calcul…",

@@ -18496,6 +18496,17 @@ export const RU: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "Расчёт",
   "+ Calculation": "+ Расчёт",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "Планировка",
+  "+ Layout": "+ Планировка",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "Помещения на осях по короткому тексту (разрезы и блоки), нарисованные как план; ячейки кода ниже её строят",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "Прочитать планировку и нарисовать её (Shift+Enter): при запущенном Python её имя хранит планировку",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "Оси, программа, дерево разрезов на этаж: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "Изменена после отрисовки: Run, чтобы нарисовать заново.",
+  "Double-click to write a layout…": "Дважды щёлкните, чтобы написать планировку…",
+  "Shell wall": "Наружная стена",
+  "Open (no wall)": "Открыто (без стены)",
+  "Outdoor space": "Наружное пространство",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Строки с единицами, вычисляемые Lapin: L = 6.0 m, M = q·L²/8 (без Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Вычислить строки (Shift+Enter): при запущенном Python их имена попадают в Python как числа в СИ",
   "Double-click to write a calculation…": "Дважды щёлкните, чтобы написать расчёт…",
