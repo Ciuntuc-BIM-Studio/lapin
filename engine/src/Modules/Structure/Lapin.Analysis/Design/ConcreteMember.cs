@@ -101,7 +101,7 @@ public static class ConcreteMembers
         (double My, ForceSet Set, double X)? weak = null;
         foreach (var q in quasi)
             foreach (var s in q.Sections)
-                if (Math.Abs(s.Mz) < 1e-9 && Math.Abs(s.My) > 1e-6 && (weak is not { } wm || Math.Abs(s.My) > Math.Abs(wm.My)))
+                if (Math.Abs(s.My) > 1e-6 && (weak is not { } wm || Math.Abs(s.My) > Math.Abs(wm.My)))
                     weak = (s.My, q, s.X);
         if (d <= 0 || m.B <= 0 || m.H <= 0 || c.Bar <= 0 || !double.IsFinite(need[0]) || !double.IsFinite(need[1]))
             return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
@@ -117,6 +117,7 @@ public static class ConcreteMembers
                 { Combination = wkMy.Set.Key, CombinationName = wkMy.Set.Name, X = wkMy.X };
         }
         (ConcreteDesign.CrackWidthResult R, double Mqp, ForceSet Set, double X, bool Bottom)? best = null;
+        (ForceSet Set, double X)? rejected = null;
         var anyMoment = false;
         foreach (var q in quasi)
             foreach (var s in q.Sections)
@@ -127,11 +128,16 @@ public static class ConcreteMembers
                 var asT = bottom ? need[0] : need[1];
                 var asC = bottom ? need[1] : need[0];
                 var mqp = Math.Abs(s.Mz);
-                if (ConcreteDesign.CrackWidth(m.B, m.H, d, c.Edge, asT, asC, mqp, cover, c.Bar, exposureClass, c) is not { } cw) continue;
+                if (ConcreteDesign.CrackWidth(m.B, m.H, d, c.Edge, asT, asC, mqp, cover, c.Bar, exposureClass, c) is not { } cw) { rejected ??= (q, s.X); continue; }
                 var take = best is not { } b || cw.Utilisation > b.R.Utilisation + 1e-12
                     || (Math.Abs(cw.Utilisation - b.R.Utilisation) <= 1e-12 && mqp > b.Mqp);
                 if (take) best = (cw, mqp, q, s.X, bottom);
             }
+        if (rejected is { } rj)
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("d", d * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. A demanded station has an invalid effective depth or no usable tension steel; crack width is not verified.", false)
+                { Combination = rj.Set.Key, CombinationName = rj.Set.Name, X = rj.X };
         if (best is not { } w)
         {
             if (!anyMoment)
@@ -196,7 +202,7 @@ public static class ConcreteMembers
             foreach (var s in q.Sections)
             {
                 if (s.N > tensionLimit && (tension is not { } t || s.N > t.N)) tension = (s.N, q, s.X);
-                if (Math.Abs(s.Mz) < 1e-9 && Math.Abs(s.My) > 1e-6 && (weak is not { } wm || Math.Abs(s.My) > Math.Abs(wm.My))) weak = (s.My, q, s.X);
+                if (Math.Abs(s.My) > 1e-6 && (weak is not { } wm || Math.Abs(s.My) > Math.Abs(wm.My))) weak = (s.My, q, s.X);
             }
         if (d <= 0 || d2 < 0 || m.B <= 0 || m.H <= 0 || need[0] <= 0 || need[1] <= 0 || !double.IsFinite(need[0]) || !double.IsFinite(need[1]))
             return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,

@@ -18,6 +18,35 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     static JsonObject Q(Fixture f, string q, JsonObject? a = null) => f.Session.Query($"analysis.{q}", a ?? [])!.AsObject();
 
+    // A simply supported concrete beam (two pinned ends on columns, a uniform Q-A line load) with strong-axis bending only,
+    // so the bending-only SLS checks complete rather than reporting the slab-coupled floor's weak-axis moment and tension.
+    static (Fixture F, string Beam, string Column) SimplySupportedBeam(double load = 30)
+    {
+        var f = LoadCaseTests.F();
+        var colType = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        var beamType = (string)f.Run("structure.createBeamType", new JsonObject
+        {
+            ["name"] = "B30x50", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        var col = "";
+        foreach (var x in new[] { 0.0, 6.0 })
+        {
+            col = (string)f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = x, ["y"] = 0, ["typeId"] = colType })!["id"]!;
+            f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = x, ["y"] = 0 });
+        }
+        var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = beamType })!["id"]!;
+        f.Run("analysis.defaultCases", []);
+        f.Run("analysis.setReleases", new JsonObject { ["ids"] = new JsonArray(beam), ["i"] = "pinned", ["j"] = "pinned" });
+        f.Run("analysis.addLineLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["a"] = new JsonArray(0, 0), ["b"] = new JsonArray(6, 0), ["z"] = 2.75, ["value"] = load, ["caseId"] = LoadCaseTests.IdOf(f, "Q-A"),
+        });
+        return (f, beam, col);
+    }
+
     [Fact]
     public void The_concrete_frame_is_checked_bar_by_bar_and_its_slab_gets_its_reinforcement()
     {
@@ -82,24 +111,28 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         // by default). Columns do not (their N-M crack width is not in this stage).
         var t = AnalysisRunTests.Frame6x4();
         var f = t.F;
-        // 50 kN/m² is heavy enough that the quasi-permanent moments crack both the beams and the slab, so the exposure
-        // class's wmax changes the utilisation (wk stays the same).
+        // 50 kN/m² is heavy enough that the quasi-permanent moments crack the slab, so the exposure class's wmax changes
+        // the utilisation (wk stays the same). The frame's edge beams carry weak-axis bending from the slab and report a
+        // not-verified row; the bending-only crack width completes on a strong-axis simply supported beam.
         f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 50 });
         JsonObject Member(string id) => Q(f, "check", new JsonObject { ["id"] = id })["members"]!.AsArray()[0]!.AsObject();
         JsonObject Surface(string id) => Q(f, "check", new JsonObject { ["id"] = id })["surfaces"]!.AsArray()[0]!.AsObject();
         JsonObject CrackOf(JsonObject el) => el["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.crack");
-        JsonObject Crack(string id) => t.Beams.Contains(id)
-            ? CrackOf(Member(id))
-            : t.Columns.Contains(id) ? CrackOf(Member(id)) : CrackOf(Surface(id));
         double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
-        var beam = Crack(t.Beams[0]);
+        var b = SimplySupportedBeam();
+        var bf = b.F;
+        JsonObject BeamCrack() => CrackOf(Q(bf, "check", new JsonObject { ["id"] = b.Beam })["members"]!.AsArray()[0]!.AsObject());
+        var beam = BeamCrack();
         Assert.Equal("slsq", (string?)beam["combination"]);
         Assert.Equal(0.3, Num(beam, "wmax"), 12);
         Assert.True(Num(beam, "Mqp") > 0);
         Assert.True(Num(beam, "wk") > 0);
         Assert.Contains("exposure class XC2", (string?)beam["note"]);
         Assert.True((double)beam["utilisation"]! >= 0);
-        var slab = Crack(t.Slab);
+        var frameBeam = CrackOf(Member(t.Beams[0]));
+        Assert.False((bool)frameBeam["done"]!);
+        Assert.Contains("Weak-axis bending", (string?)frameBeam["note"]);
+        var slab = CrackOf(Surface(t.Slab));
         Assert.Equal("slsq", (string?)slab["combination"]);
         Assert.Equal(0.3, Num(slab, "wmax"), 12);
         Assert.True(Num(slab, "Mqp") > 0);
@@ -116,8 +149,9 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var wkBeam = Num(beam, "wk");
         var wkSlab = Num(slab, "wk");
         f.Run("analysis.setDesign", new JsonObject { ["exposureClass"] = "XC1" });
-        var xc1Beam = Crack(t.Beams[0]);
-        var xc1Slab = Crack(t.Slab);
+        bf.Run("analysis.setDesign", new JsonObject { ["exposureClass"] = "XC1" });
+        var xc1Beam = BeamCrack();
+        var xc1Slab = CrackOf(Surface(t.Slab));
         Assert.Equal(0.4, Num(xc1Beam, "wmax"), 12);
         Assert.Equal(0.4, Num(xc1Slab, "wmax"), 12);
         Assert.Equal(wkBeam, Num(xc1Beam, "wk"), 4);
@@ -135,7 +169,8 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["exposureClass"] = "ZZ9" }));
         // Back to the default: the old projects' 0.3 mm.
         f.Run("analysis.setDesign", new JsonObject { ["exposureClass"] = null });
-        Assert.Equal(0.3, Num(Crack(t.Beams[0]), "wmax"), 12);
+        bf.Run("analysis.setDesign", new JsonObject { ["exposureClass"] = null });
+        Assert.Equal(0.3, Num(BeamCrack(), "wmax"), 12);
     }
 
     [Fact]
@@ -156,7 +191,45 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var crack = slab["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.crack");
         Assert.False((bool)crack["done"]!);
         Assert.False((bool)crack["ok"]!);
-        Assert.Contains("A demanded direction", (string?)crack["note"]);
+        Assert.Contains("Effective depth is not positive", (string?)crack["note"]);
+        Assert.Equal(-7, (double)crack["values"]!.AsArray().Single(v => (string?)v!["name"] == "dy")!["value"]!, 1);
+    }
+
+    [Fact]
+    public void A_slab_with_a_negative_effective_depth_is_not_verified_when_no_quasi_permanent_moment_is_read()
+    {
+        // The live load is in ULS only (ψ2 = 0) and self-weight is off; a G1 point load directly on a fixed support keeps G1
+        // non-empty so slsq exists while the slab's quasi-permanent forces are zero. A 55 mm floor still has dy = −7 mm, so
+        // its crack check must not return a completed zero row.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var material = f.Model.OfClass(IfcClass.Material).First(m => m.Name == AnalysisRunTests.Concrete);
+        f.Run("material.setData", new JsonObject
+        {
+            ["id"] = material.Id,
+            ["params"] = new JsonArray(new JsonObject { ["pset"] = "Pset_MaterialCommon", ["name"] = "MassDensity", ["value"] = 0 }),
+        });
+        f.Run("analysis.updateCase", new JsonObject
+        {
+            ["id"] = LoadCaseTests.IdOf(f, "Q-A"),
+            ["psi"] = new JsonObject { ["0"] = 0.7, ["1"] = 0.5, ["2"] = 0 },
+        });
+        var type = f.Model.OfClass(IfcClass.SlabType).Single();
+        f.Run("architecture.updateSlabType", new JsonObject
+        {
+            ["id"] = type.Id,
+            ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.055, ["core"] = true }),
+        });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 50 });
+        f.Run("analysis.addPointLoad", new JsonObject
+        {
+            ["storeyId"] = t.Ground, ["at"] = new JsonArray(0, 0), ["z"] = 0, ["value"] = 10, ["caseId"] = LoadCaseTests.IdOf(f, "G1"),
+        });
+        var slab = Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        var crack = slab["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.crack");
+        Assert.False((bool)crack["done"]!);
+        Assert.False((bool)crack["ok"]!);
+        Assert.Contains("Effective depth is not positive", (string?)crack["note"]);
         Assert.Equal(-7, (double)crack["values"]!.AsArray().Single(v => (string?)v!["name"] == "dy")!["value"]!, 1);
     }
 
@@ -171,19 +244,17 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         JsonObject Member(string id) => Q(f, "check", new JsonObject { ["id"] = id })["members"]!.AsArray()[0]!.AsObject();
         JsonObject Calc(JsonObject el) => el["checks"]!.AsArray().Select(c => c!.AsObject()).SingleOrDefault(c => (string?)c["key"] == "concrete.deflectionCalc")!;
         JsonObject CalcOf(string id) => Calc(Member(id));
-        double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+        double Num(JsonObject c, string name) => (c["values"]!.AsArray().SingleOrDefault(v => (string?)v!["name"] == name) ?? throw new Exception(c.ToJsonString()))!["value"]!.GetValue<double>();
         f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 50 });
         var beam = CalcOf(t.Beams[0]);
+        // The floor's edge beams carry axial tension and weak-axis bending from the slab; the bending-only check reports the
+        // row with the quasi-permanent limit and no utilisation rather than a false pass.
         Assert.Equal("slsq", (string?)beam["combination"]);
         Assert.Equal(24.0, Num(beam, "limit"), 3);
-        Assert.True(Num(beam, "w") > 0);
-        Assert.Equal(2.0, Num(beam, "φ"), 6);
-        Assert.Equal(0.5, Num(beam, "β"), 6);
-        Assert.True(Num(beam, "Ec,eff") > 0);
-        Assert.Equal(6.0, Num(beam, "L"), 3);
-        Assert.Contains("7.4.3", (string?)beam["note"]);
-        Assert.Contains("shrinkage curvature (7.4.3(6)) not included", (string?)beam["note"]);
-        Assert.True((double)beam["utilisation"]! > 0);
+        Assert.False((bool)beam["done"]!);
+        Assert.Contains("7.4.3", (string?)beam["clause"]);
+        Assert.Contains("Weak-axis bending", (string?)beam["note"]);
+        Assert.True(Num(beam, "N tension") > 0);
         // Every beam of the frame carries it; the columns and the slab surface do not.
         Assert.All(t.Beams, id => Assert.Equal("slsq", (string?)CalcOf(id)["combination"]));
         Assert.All(t.Columns, id => Assert.Null(Calc(Member(id))));
@@ -191,6 +262,31 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.DoesNotContain(surface["checks"]!.AsArray(), c => (string?)c!["key"] == "concrete.deflectionCalc");
         // The span/depth row of 7.4.2 remains beside it.
         Assert.Contains(Member(t.Beams[0])["checks"]!.AsArray(), c => (string?)c!["key"] == "concrete.deflection" && ((string?)c!["clause"])!.Contains("7.4.2"));
+    }
+
+    [Fact]
+    public void A_simply_supported_concrete_beam_reports_a_completed_calculated_deflection()
+    {
+        // A single simply supported beam with strong-axis bending only (pinned ends on two columns, a uniform line load in
+        // Q-A): the 7.4.3 row completes and reports w, limit, φ, β, Ec,eff and L under slsq.
+        var (f, beam, col) = SimplySupportedBeam();
+        JsonObject Member(string id) => Q(f, "check", new JsonObject { ["id"] = id })["members"]!.AsArray()[0]!.AsObject();
+        var checks = Member(beam)["checks"]!.AsArray().Select(c => c!.AsObject()).ToList();
+        var calc = checks.SingleOrDefault(c => (string?)c["key"] == "concrete.deflectionCalc") ?? throw new Exception(Member(beam).ToJsonString());
+        double Num(string name) => calc["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!.GetValue<double>();
+        Assert.True((bool)calc["done"]!, calc.ToJsonString());
+        Assert.Equal("slsq", (string?)calc["combination"]);
+        Assert.Equal(24.0, Num("limit"), 3);
+        Assert.True(Num("w") > 0);
+        Assert.Equal(2.0, Num("φ"), 6);
+        Assert.Equal(0.5, Num("β"), 6);
+        Assert.True(Num("Ec,eff") > 0);
+        Assert.Equal(6.0, Num("L"), 3);
+        Assert.Contains("7.4.3", (string?)calc["note"]);
+        Assert.Contains("shrinkage curvature (7.4.3(6)) not included", (string?)calc["note"]);
+        Assert.True((double)calc["utilisation"]! > 0);
+        Assert.Contains(checks, c => (string?)c["key"] == "concrete.deflection" && ((string?)c["clause"])!.Contains("7.4.2"));
+        Assert.DoesNotContain(Member(col)["checks"]!.AsArray(), c => (string?)c!["key"] == "concrete.deflectionCalc");
     }
 
     [Fact]

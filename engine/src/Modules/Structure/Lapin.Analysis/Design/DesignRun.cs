@@ -908,6 +908,11 @@ public sealed class DesignRun
     {
         var N = c.Ndp.Norm;
         var exposure = (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant();
+        if (dx <= 0 || dy <= 0)
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("dx", dx * 1000, "mm"), new("dy", dy * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. Effective depth is not positive (dx = {Checks.F(dx * 1000, "0.###")} mm, dy = {Checks.F(dy * 1000, "0.###")} mm); crack width is not verified.", false)
+                { Combination = combos[0].Key, CombinationName = combos[0].Name, X = 0 };
         // Membrane tension below 0.1% of fctm's force is solver noise; any larger tension invalidates the bending-only row.
         var tensionLimit = 1e-3 * c.Fctm * 1000 * t;
         (double N1, int Combo)? tension = null;
@@ -922,7 +927,7 @@ public sealed class DesignRun
         var coverX = c.Cover + c.Stirrup;
         (ConcreteDesign.CrackWidthResult R, double Mqp, double As, int Combo, bool XBar, bool Bottom)? best = null;
         var anyMoment = false;
-        var rejected = false;
+        (int Combo, int Node)? rejected = null;
         for (var ci = 0; ci < quasi.Count && ci < combos.Count; ci++)
             for (var j = 0; j < idx.Length; j++)
             {
@@ -935,18 +940,18 @@ public sealed class DesignRun
                     var (lT, lC, d, cv) = xbar
                         ? (bottom ? 0 : 2, bottom ? 2 : 0, dx, coverX)
                         : (bottom ? 1 : 3, bottom ? 3 : 1, dy, coverX + c.Bar);
-                    if (ConcreteDesign.CrackWidth(1.0, t, d, t - d, layers[lT][j], layers[lC][j], m, cv, c.Bar, exposureClass, c) is not { } r) { rejected = true; return; }
+                    if (ConcreteDesign.CrackWidth(1.0, t, d, t - d, layers[lT][j], layers[lC][j], m, cv, c.Bar, exposureClass, c) is not { } r) { rejected ??= (ci, idx[j]); return; }
                     var take = best is not { } b || r.Utilisation > b.R.Utilisation + 1e-12
                         || (Math.Abs(r.Utilisation - b.R.Utilisation) <= 1e-12 && m > b.Mqp);
                     if (take) best = (r, m, layers[lT][j], ci, xbar, bottom);
                 }
                 Take(xb, true, true); Take(yb, false, true); Take(xt, true, false); Take(yt, false, false);
             }
-        if (rejected)
+        if (rejected is { } rj)
             return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
                 [new("dx", dx * 1000, "mm"), new("dy", dy * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
                 $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. A demanded direction has an invalid effective depth or no usable tension steel; crack width is not verified.", false)
-                { Combination = combos[0].Key, CombinationName = combos[0].Name, X = 0 };
+                { Combination = combos[rj.Combo].Key, CombinationName = combos[rj.Combo].Name, X = 0 };
         if (best is not { } w)
         {
             if (!anyMoment)

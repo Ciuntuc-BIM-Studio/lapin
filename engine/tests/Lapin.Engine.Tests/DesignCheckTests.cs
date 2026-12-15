@@ -427,10 +427,38 @@ public class DesignCheckTests
         Assert.False(defl.Done);
         Assert.Equal(12, V(defl, "My"), 9);
         Assert.Contains("Weak-axis bending", defl.Note);
+        // With Mz also present, the check still covers only the strong axis, so a significant My cannot pass either row.
+        var biaxial = new ForceSet("slsq", "SLS quasi-permanent",
+            Enumerable.Range(0, 21).Select(i => new Section(6.0 * i / 20, 0, 0, 0, 0, 12, 1)).ToList(), 6);
+        var (both, _) = ConcreteMembers.Check(m, [uls], [biaxial], "XC2");
+        var bothCrack = Get(both, "concrete.crack");
+        Assert.False(bothCrack.Done);
+        Assert.Equal(12, V(bothCrack, "My"), 9);
+        Assert.Contains("Weak-axis bending", bothCrack.Note);
+        var bothDefl = Get(both, "concrete.deflectionCalc");
+        Assert.False(bothDefl.Done);
+        Assert.Equal(12, V(bothDefl, "My"), 9);
+        Assert.Contains("Weak-axis bending", bothDefl.Note);
         // The design helpers reject nonfinite steel instead of propagating it into a passing utilisation.
         Assert.Null(ConcreteDesign.CrackWidth(0.3, 0.5, 0.454, 0.046, double.PositiveInfinity, 1.8e-4, 150, 0.036, 0.016, "XC2", C25));
         Assert.Null(ConcreteDesign.Curvature(0.3, 0.5, 0.454, 0.046, double.PositiveInfinity, 1.8e-4, 150, C25));
         Assert.Null(ConcreteDesign.Curvature(0.3, 0.5, 0.454, 0.046, 8.25e-4, double.NaN, 150, C25));
+    }
+
+    [Fact]
+    public void Crack_control_does_not_verify_after_a_demanded_face_has_no_usable_tension_steel()
+    {
+        // A rule pack with no minimum steel leaves the top face without bars when the ULS only needs sagging steel; the
+        // quasi-permanent set then demands a hogging face, whose CrackWidth evaluation is rejected and must not be skipped.
+        var zeroMin = C25 with { Ndp = new ConcreteNdp("zero-min-test", "test", AsMinRatio: 0, AsMinFloor: 0) };
+        var m = new ConcreteMember(0.3, 0.5, 6, false, zeroMin, 6, 6);
+        var uls = Set(6, _ => 0, x => 150 * 4 * x * (6 - x) / 36, x => 0);
+        var quasi = new ForceSet("slsq", "SLS quasi-permanent",
+            Enumerable.Range(0, 21).Select(i => { var x = 6.0 * i / 20; return new Section(x, 0, 0, 0, 0, 0, 60 * (x / 6) * (1 - x / 6) - 10); }).ToList(), 6);
+        var (checks, _) = ConcreteMembers.Check(m, [uls], [quasi], "XC2");
+        var crack = Get(checks, "concrete.crack");
+        Assert.False(crack.Done);
+        Assert.Contains("demanded station", crack.Note);
     }
 
     [Fact]
