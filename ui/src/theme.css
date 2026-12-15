@@ -2928,6 +2928,21 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-badge { font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-muted); min-width: 28px; }
 .nb-id, .nb-id-input { font: 11px var(--mono, monospace); color: var(--ink-muted); background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 0 4px; cursor: text; }
 .nb-id:hover { border-color: var(--rule); }
+/* References picked in the model (decision 3504): the reference cell, its chips, the pick bar and the name asked. */
+.nb-cell-refs { background: color-mix(in srgb, #00a0b4 6%, var(--panel)); }
+.nb-ref-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 6px; }
+.nb-ref-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border: 1px solid color-mix(in srgb, #00a0b4 55%, var(--rule)); border-radius: 10px; font-size: 11px; cursor: default; }
+.nb-ref-chip:hover { background: color-mix(in srgb, #00a0b4 14%, transparent); }
+.nb-ref-chip.missing { border-color: var(--danger, #c0392b); color: var(--danger, #c0392b); background: color-mix(in srgb, var(--danger, #c0392b) 8%, transparent); }
+.nb-ref-chip .btn { width: auto; padding: 0 5px; font-size: 10.5px; }
+.nb-ref-empty { padding: 4px 8px; margin: 0; }
+.nb-pick-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 5px 8px; border-bottom: 1px solid var(--rule); background: color-mix(in srgb, #00a0b4 10%, var(--panel)); font-size: 12px; }
+.nb-pick-modes { display: inline-flex; gap: 2px; }
+.nb-pick-bar .btn { width: auto; display: inline-flex; align-items: center; gap: 4px; }
+.nb-pick-bar .btn.on { border-color: #00a0b4; background: color-mix(in srgb, #00a0b4 18%, transparent); }
+.nb-ref-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+.nb-ref-row > span { min-width: 3.5em; }
+.nb-ref-row input, .nb-ref-row select { flex: 1; font: 12px var(--mono, monospace); }
 .nb-id-input { border-color: var(--rule); color: var(--ink); }
 .nb-kind-label { font-size: 11px; color: var(--ink-muted); }
 .nb-btn-sm { width: auto !important; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px !important; font-size: 11px !important; }

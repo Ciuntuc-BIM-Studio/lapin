@@ -5,6 +5,7 @@
  *   # %%            (or # %% [code])   → Python code cell
  *   # %% [markdown]                    → Markdown text cell (lines prefixed with `# `)
  *   # %% [prompt]                      → AI prompt cell (lines prefixed with `# `), feeds the next code cell
+ *   # %% [refs]                        → references picked in the model (`lapin.ref.*` lines Lapin writes; Python, runnable: refs.ts)
  *
  * A marker may carry Jupytext-style metadata (docs/plan-python-notebook-2.md §1.1, decision 3500):
  * `# %% id="k7f2"`, `# %% [prompt] id="p1" wrote="a1,a2"`, and the flags `nocontext`, `replace`, `append`.
@@ -14,7 +15,12 @@
  * keeping 100% compatibility with existing scripts, LapinScript, SHA-256 trust, lapin.ui.tool, and external editors.
  */
 
-export type CellKind = 'code' | 'markdown' | 'prompt';
+import { describeRefs, parseRefs, type RefLookup } from './refs';
+
+export type CellKind = 'code' | 'markdown' | 'prompt' | 'refs';
+
+/** Whether a cell is Python that runs: a code cell, or a reference cell (decision 3504). */
+export const isRunnable = (c: Pick<NotebookCell, 'kind'>): boolean => c.kind === 'code' || c.kind === 'refs';
 
 export interface CellOutput {
   kind: 'out' | 'err' | 'ok';
@@ -72,7 +78,7 @@ export function createCell(kind: CellKind, source = '', taken: Iterable<string> 
 export const isValidCellId = (id: string): boolean => ID_RE.test(id);
 
 /** Matches a percent-format cell delimiter line: `# %%`, `# %% [markdown]`, `# %% [prompt] id="p1"`, `# %% [code]`. */
-const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt)\])?(?:\s+(.*))?$/i;
+const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt|refs)\])?(?:\s+(.*))?$/i;
 
 interface MarkerMeta {
   id?: string;
@@ -183,7 +189,7 @@ export function parseNotebook(code: string): NotebookCell[] {
     const end = i + 1 < markers.length ? markers[i + 1].index : lines.length;
     const raw = lines.slice(start, end);
     const kind = markers[i].kind;
-    const source = kind === 'code' ? trimBlankEdges(raw).join('\n') : uncommentBlock(raw);
+    const source = isRunnable({ kind }) ? trimBlankEdges(raw).join('\n') : uncommentBlock(raw);
     const meta = markers[i].meta;
     const cell = createCell(kind, source, taken);
     if (meta.id !== undefined) cell.id = meta.id;
@@ -212,7 +218,7 @@ export function serializeNotebook(cells: readonly NotebookCell[]): string {
   const parts: string[] = [];
   for (const cell of cells) {
     const marker = markerLine(cell);
-    if (cell.kind === 'code') {
+    if (isRunnable(cell)) {
       parts.push(cell.source.length ? `${marker}\n${cell.source}` : marker);
     } else {
       parts.push(`${marker}\n${commentBlock(cell.source)}`);
@@ -224,7 +230,7 @@ export function serializeNotebook(cells: readonly NotebookCell[]): string {
 /** Combine all non-empty code cells into a single executable Python script (for Run All in one undo step). */
 export function combineCodeCells(cells: readonly NotebookCell[]): string {
   return cells
-    .filter((c) => c.kind === 'code' && c.source.trim().length > 0)
+    .filter((c) => isRunnable(c) && c.source.trim().length > 0)
     .map((c) => c.source)
     .join('\n\n');
 }
@@ -274,11 +280,11 @@ const fence = (code: string): string => `\`\`\`python\n${code.trim()}\n\`\`\``;
 
 /**
  * The prompt's context (decision 3501): everything above the cell `cellId`, in order, as one transcript.
- * Markdown as notes; each earlier prompt with the cells it wrote as request → answer; other code as code;
+ * Markdown as notes; a reference cell as what each of its names holds (`lookup`: the model's elements); each earlier prompt with the cells it wrote as request → answer; other code as code;
  * cells marked `nocontext` are skipped; cells below are never sent. Within `budget` characters the nearest
  * cells stay whole, older ones shrink to their first line, then drop, with a line counting what was left out.
  */
-export function promptContext(cells: readonly NotebookCell[], cellId: string, budget = CONTEXT_CHARS): string {
+export function promptContext(cells: readonly NotebookCell[], cellId: string, budget = CONTEXT_CHARS, lookup?: RefLookup): string {
   const idx = cells.findIndex((c) => c.id === cellId);
   const limit = idx >= 0 ? idx : cells.length;
   const consumed = new Set<number>();
@@ -288,6 +294,11 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
     if (consumed.has(i) || c.noContext || !c.source.trim()) continue;
     if (c.kind === 'markdown') {
       entries.push({ full: `Note:\n${c.source.trim()}`, short: `Note: ${firstLine(c.source)}` });
+    } else if (c.kind === 'refs') {
+      // A reference cell: what each name holds (decision 3504), so a prompt may name them.
+      const about = describeRefs(c.source, lookup);
+      const names = parseRefs(c.source).map((r) => r.name);
+      if (names.length) entries.push({ full: `References picked in the model (Python names defined by the cell above):\n${about}`, short: `References: ${names.join(', ')}` });
     } else if (c.kind === 'prompt') {
       // The cells it wrote: by the ids it remembers, else the code cell right below.
       const answer: number[] = [];

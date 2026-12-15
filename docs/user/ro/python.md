@@ -129,6 +129,30 @@ for e in lapin.selection():
 
 Câmpurile unui element se citesc după nume și se schimbă prin atribuire: `wall.height = 3` schimbă peretele (un singur pas de anulare, sau parte din Rulare). `with lapin.step("Name"):` face din mai multe comenzi un singur pas de anulare, iar fiecare răspunde totuși pe loc, deci una de după poate folosi ce a făcut una de dinainte.
 
+## Referințe alese în model
+
+Un script poate numi ce alegi cu mouse-ul în loc de id-uri scrise de mână. Pe o celulă de cod, **Alege** (sau Ctrl+Shift+R în celulă) pornește alegerea în plan sau în vederea 3D; bara de deasupra notebook-ului spune ce alegi:
+
+- **Elemente**: dă clic pe ele (Shift adaugă), apoi **Gata** sau Enter;
+- **Punct**: dă clic pe un punct, cu agățările;
+- **Piesă**: treci peste un element și partea lui numită de sub cursor se luminează (axul sau fața exterioară a unui perete, coama unui acoperiș); dă clic pe ea. Dialogul care urmează arată și celelalte părți ale elementului.
+
+Esc renunță. Lapin propune apoi un nume după ce ai ales (`walls`, `beam_1`, `roof_ridge`, `p1`), pe care îl poți schimba, și scrie linia la cursor:
+
+```python
+north_walls = lapin.ref.elements("2O2Fr$t4X7Zf8NOew3FLOH", "1hOSvn6df7F8_7GcBWlRGQ")
+ridge = lapin.ref.edge("3Bx…", "ridge")
+roof_top = lapin.ref.face("0Kq…", "top")
+p1 = lapin.ref.point(12.400, 3.050, 0.000, storey="Ground floor")
+```
+
+**+ Referință** de sub celule, sau **Alege** pe ea, pune linia în **celula de referințe** a notebook-ului (`# %% [refs]`, făcută sus prima dată): Python ca orice altă celulă, care rulează și dintr-un terminal, arătată cu câte o etichetă pentru fiecare referință. **Folosește selecția** face din ce e selectat acum o referință.
+
+- `north_walls` e o listă de elemente, cum le dă `lapin.selection()`. `ridge.points`, `ridge.start`, `ridge.length` dau o muchie; `roof_top.outline`, `.normal`, `.plane`, `.area` o față; un punct e `(x, y, z)` în metri, z peste nivelul lui.
+- O parte e numită după ce înseamnă: la un perete `axis`, `exterior`, `interior`, `top`, `bottom`, `start`, `end`; la un planșeu `top`, `bottom`, `outline`, `side[0]`…; la o grindă `axis`, `top`, `left`…; la un stâlp `axis`, `top`, `side[0]`…; la un acoperiș în pante `ridge`, `eave`, `top`. Așa rămâne aceeași parte după ce elementul se schimbă. Unde nu se potrivește niciun nume, alegerea ia o față brută (`face:3`), marcată fragilă: numărul ei se schimbă când elementul se reconstruiește.
+- Treci peste o etichetă și ce ține referința se luminează în vederi. O referință al cărei element a fost șters apare roșie, cu **Alege din nou**; rulată, celula ei spune ce nume și câte lipsesc (`north_walls: 1 of 2 walls no longer exists`).
+- O cerere AI de sub celula de referințe vede ce ține fiecare nume (clasa, numărul, câmpurile principale ale elementelor), așa că poate spune *un buiandrug peste fiecare gol din `north_walls`*.
+
 ## O unealtă dintr-un script
 
 Un script poate fi o **unealtă**: un buton din **Uneltele mele** care îl rulează, pentru oricine, cu Extra pentru dezvoltatori pornit sau oprit. Spune asta în primele rânduri ale scriptului, *antetul* lui:

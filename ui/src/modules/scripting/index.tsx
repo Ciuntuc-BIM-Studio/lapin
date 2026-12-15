@@ -14,6 +14,8 @@ import { openPanel, VIEW_KIND } from './store';
 import { ScriptDock } from './ScriptDock';
 import { addContentInstaller, contentInstallers } from '../../platform/extensions/runtime';
 import { runExtension } from './scriptTools';
+import { refTools } from './refPick';
+import { RefHighlight3D, RefHighlightPlan } from './RefHighlight';
 
 const ScriptView = lazyPart(() => import('./ScriptPanel').then((m) => m.ScriptPanel), { title: 'Script', inline: true });
 
@@ -39,6 +41,10 @@ const scripting: LapinModule = {
   }],
   views: { [VIEW_KIND]: { label: 'Script', component: ScriptView } },
   background: ScriptDock,
+  // References picked for the notebook (decision 3504): the pick's tools (off the ribbon) and what a reference holds, lit.
+  legacyTools: refTools,
+  overlays3d: [RefHighlight3D],
+  planOverlays: [RefHighlightPlan],
 };
 
 export default scripting;
