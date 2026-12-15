@@ -102,13 +102,22 @@ public class NdpRuleSectionTests
             ["values"] = Profiles(new JsonObject
             {
                 ["name"] = "office", ["label"] = "Office practice",
-                ["values"] = new JsonObject { ["kSimple"] = 1.3, ["leverArmMax"] = 0.95 },
+                ["values"] = new JsonObject
+                {
+                    ["kSimple"] = 1.3, ["leverArmMax"] = 0.95,
+                    ["deflectionLimit"] = 500, ["betaLong"] = 0.5, ["creep"] = 2.5,
+                },
             }),
         });
         // Listed, so a project may name it, and the checks take its label and its arm.
         var options = f.Session.Query("analysis.designOptions", [])!.AsObject();
         Assert.Contains("office", options["concreteNdp"]!.AsArray().Select(n => (string)n!));
         f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = "office" });
+        // The deflection values of 7.4.1(4) and 7.4.3 reach the profile the checks take as well.
+        var office = ConcreteNdp.Of(f.Session.Reader.Model, "office");
+        Assert.Equal(500, office.DeflectionLimit, 9);
+        Assert.Equal(0.5, office.BetaLong, 9);
+        Assert.Equal(2.5, office.Creep, 9);
         var checks = f.Session.Query("analysis.checks", [])!.AsObject();
         Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).Contains("Office practice"));
         // The profile's K = 1.3 is what the span/depth check takes now: its limit is a third higher.
@@ -233,6 +242,19 @@ public class NdpRuleSectionTests
         Assert.Equal(0.2, (double)crack["profiles"]![0]!["values"]!["wmaxXs1"]!, 9);
         Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "annex", ["values"] = new JsonObject { ["wmaxXc2"] = 2.0 } })));
         Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "annex", ["values"] = new JsonObject { ["kt"] = 1.0 } })));
+        // The deflection values of 7.4.1(4) and 7.4.3 are profile values: L/500, β 0.5 and φ 2.5 read as given, outside their
+        // bounds refused, and once a pack carries them the profile the checks take has them.
+        var defl = s.Check(One(new JsonObject
+        {
+            ["name"] = "annex", ["values"] = new JsonObject { ["deflectionLimit"] = 500, ["betaLong"] = 0.5, ["creep"] = 2.5 },
+        }));
+        var dv = defl["profiles"]![0]!["values"]!;
+        Assert.Equal(500, (double)dv["deflectionLimit"]!, 9);
+        Assert.Equal(0.5, (double)dv["betaLong"]!, 9);
+        Assert.Equal(2.5, (double)dv["creep"]!, 9);
+        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "annex", ["values"] = new JsonObject { ["deflectionLimit"] = 50 } })));
+        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "annex", ["values"] = new JsonObject { ["betaLong"] = 1.5 } })));
+        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "annex", ["values"] = new JsonObject { ["creep"] = -1.0 } })));
     }
 
     [Fact]

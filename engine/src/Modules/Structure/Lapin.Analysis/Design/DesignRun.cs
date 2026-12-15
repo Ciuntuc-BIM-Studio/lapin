@@ -310,7 +310,10 @@ public sealed class DesignRun
                     }
                     var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
                     var beff = column ? 0 : FlangeWidth(f, e, sys, members, sp.Model);
-                    var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys) { LengthsSource = lengths, Beff = beff };
+                    var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys)
+                    {
+                        LengthsSource = lengths, Beff = beff, CantileverFixedAtStart = EndOf(e.I, false) != End.Free,
+                    };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
                     List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);

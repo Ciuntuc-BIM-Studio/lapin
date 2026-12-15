@@ -139,6 +139,39 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void Calculated_deflection_is_checked_for_the_frames_beams_under_the_quasi_permanent_combination()
+    {
+        // EN 1992-1-1 7.4.3 (docs/plan-fem.md §12.3): each concrete beam gets a concrete.deflectionCalc row beside the span/depth
+        // check (7.4.2) under the quasi-permanent SLS combination (slsq), with the default profile's L/250 and φ = 2.0.
+        // Columns and slabs do not yet.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        JsonObject Member(string id) => Q(f, "check", new JsonObject { ["id"] = id })["members"]!.AsArray()[0]!.AsObject();
+        JsonObject Calc(JsonObject el) => el["checks"]!.AsArray().Select(c => c!.AsObject()).SingleOrDefault(c => (string?)c["key"] == "concrete.deflectionCalc")!;
+        JsonObject CalcOf(string id) => Calc(Member(id));
+        double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 50 });
+        var beam = CalcOf(t.Beams[0]);
+        Assert.Equal("slsq", (string?)beam["combination"]);
+        Assert.Equal(24.0, Num(beam, "limit"), 3);
+        Assert.True(Num(beam, "w") > 0);
+        Assert.Equal(2.0, Num(beam, "φ"), 6);
+        Assert.Equal(0.5, Num(beam, "β"), 6);
+        Assert.True(Num(beam, "Ec,eff") > 0);
+        Assert.Equal(6.0, Num(beam, "L"), 3);
+        Assert.Contains("7.4.3", (string?)beam["note"]);
+        Assert.Contains("shrinkage curvature (7.4.3(6)) not included", (string?)beam["note"]);
+        Assert.True((double)beam["utilisation"]! > 0);
+        // Every beam of the frame carries it; the columns and the slab surface do not.
+        Assert.All(t.Beams, id => Assert.Equal("slsq", (string?)CalcOf(id)["combination"]));
+        Assert.All(t.Columns, id => Assert.Null(Calc(Member(id))));
+        var surface = Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        Assert.DoesNotContain(surface["checks"]!.AsArray(), c => (string?)c!["key"] == "concrete.deflectionCalc");
+        // The span/depth row of 7.4.2 remains beside it.
+        Assert.Contains(Member(t.Beams[0])["checks"]!.AsArray(), c => (string?)c!["key"] == "concrete.deflection" && ((string?)c!["clause"])!.Contains("7.4.2"));
+    }
+
+    [Fact]
     public void A_flat_slabs_interior_column_gets_a_punching_check()
     {
         var t = AnalysisRunTests.Frame6x4();

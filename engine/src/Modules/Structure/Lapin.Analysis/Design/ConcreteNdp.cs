@@ -70,6 +70,12 @@ namespace Lapin.Analysis.Design;
 /// <param name="K3">7.3.4(3)'s recommended k3 = 3.4 in s_r,max = k3 c + k1 k2 k4 φ/ρp,eff.</param>
 /// <param name="K4">7.3.4(3)'s recommended k4 = 0.425.</param>
 /// <param name="Kt">7.3.4(2)'s load-duration factor kt: 0.6 for short-term, 0.4 for long-term (quasi-permanent) loads.</param>
+/// <param name="DeflectionLimit">7.4.1(4)'s total sag limit as the span over this number: 250 recommended (the sag under quasi-permanent loads).</param>
+/// <param name="BetaLong">7.4.3(3)'s β for sustained or repeated loads: 0.5 recommended.</param>
+/// <param name="Creep">
+/// The creep coefficient φ(∞,t0) that 7.4.3(5) eq. 7.20 puts in Ec,eff = Ecm/(1 + φ): 2.0 recommended as an indicative
+/// long-term value (not an EN 1992-1-1 NDP; the user's to give from Annex B or the guide's Table 3.1.14.a).
+/// </param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -84,7 +90,8 @@ public sealed record ConcreteNdp(
     double WmaxX0 = 0.4, double WmaxXc1 = 0.4, double WmaxXc2 = 0.3, double WmaxXc3 = 0.3, double WmaxXc4 = 0.3,
     double WmaxXd1 = 0.3, double WmaxXd2 = 0.3, double WmaxXd3 = 0.3, double WmaxXs1 = 0.3, double WmaxXs2 = 0.3, double WmaxXs3 = 0.3,
     double WmaxXa1 = 0.3, double WmaxXa2 = 0.3, double WmaxXa3 = 0.3,
-    double K1 = 0.8, double K2 = 0.5, double K3 = 3.4, double K4 = 0.425, double Kt = 0.4)
+    double K1 = 0.8, double K2 = 0.5, double K3 = 3.4, double K4 = 0.425, double Kt = 0.4,
+    double DeflectionLimit = 250, double BetaLong = 0.5, double Creep = 2.0)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";

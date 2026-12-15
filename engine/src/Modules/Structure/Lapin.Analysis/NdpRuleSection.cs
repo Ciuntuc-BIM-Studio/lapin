@@ -73,6 +73,9 @@ public sealed class NdpRuleSection : IRuleSection
         new("k3", 1.0, 5.0, "7.3.4's k3"),
         new("k4", 0.2, 0.6, "7.3.4's k4"),
         new("kt", 0.2, 0.8, "7.3.4's load-duration factor kt"),
+        new("deflectionLimit", 100, 1000, "7.4.1(4)'s span/deflection limit"),
+        new("betaLong", 0.1, 1.0, "7.4.3(3)'s β for sustained loads"),
+        new("creep", 0.0, 10.0, "the creep coefficient φ(∞,t0) of 7.4.3(5)"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -202,6 +205,9 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "k3") is { } k3) p = p with { K3 = k3 };
         if (D(values, "k4") is { } k4) p = p with { K4 = k4 };
         if (D(values, "kt") is { } kt) p = p with { Kt = kt };
+        if (D(values, "deflectionLimit") is { } dl) p = p with { DeflectionLimit = dl };
+        if (D(values, "betaLong") is { } bl) p = p with { BetaLong = bl };
+        if (D(values, "creep") is { } cr) p = p with { Creep = cr };
         return p;
     }
 
