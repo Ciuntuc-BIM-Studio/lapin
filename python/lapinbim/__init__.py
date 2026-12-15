@@ -267,4 +267,8 @@ def __getattr__(name: str) -> Any:
     # lapin.model, lapin.architecture, lapin.element…: the module's connection's.
     if name.startswith("_"):
         raise AttributeError(name)
+    if name == "easy":  # the short API (lapinbim.easy), a module and not a command namespace
+        import importlib
+
+        return importlib.import_module(".easy", __name__)
     return getattr(client(), name)

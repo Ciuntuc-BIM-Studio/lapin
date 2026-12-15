@@ -148,6 +148,31 @@ A script can be kept **in the project**, so it travels with the file: open or wr
 
 A script you save in the project yourself is trusted as you save it. Your own scripts (Mine) never ask.
 
+## The short way to write
+
+The notebook knows a shorter way to write the usual things, so a cell reads almost like what you want done:
+
+```python
+wall((0, 0), (5, 0), h=3)                        # a wall, 3 m high, on the current storey
+slab([(0, 0), (5, 0), (5, 4), (0, 4)], t=20*cm)  # a 20 cm slab
+column((2, 3), h=2.8)
+beam((0, 0), (5, 0))
+w = walls()[0]                                   # the first wall
+door(w, at=1.2)                                  # a door 1.2 m along it
+window(w, at=3.5, sill=0.9, width=1.2, height=1.2)
+room([(0, 0), (4, 0), (4, 3), (0, 3)], name="Kitchen")
+
+for c in columns(storey="Ground floor"):
+    print(c.name)
+selected(walls)                                  # what is selected, only the walls
+```
+
+- **The storey** is the one you are drawing on, unless you say `storey="First floor"` (its name, or its elevation as a number). **The type** is the default one of its kind unless you say `type="Brick 250"`.
+- **Units are numbers**: `30*cm` is 0.3, `5*m` is 5, `12*kN/m` is 12000. Everything is in metres, newtons and pascals. Available: `m cm mm km m2 m3 deg rad N kN kg t Pa kPa MPa GPa`.
+- `walls() slabs() columns() beams() doors() windows() rooms()` list those elements (the whole model, or one storey with `storey=`); `elements("IfcWall", where=lambda e: e.height > 3)`, `storey("Ground floor")` and `storeys()` help to find more.
+- The AI cells write in this form too. The long calls (`lapin.architecture.add_wall(...)`) still work, and are the way for what has no short name.
+- Outside the notebook, put `from lapinbim.easy import *` at the top of the script.
+
 ## What is selected
 
 `lapin.selection()` gives what is selected in the window, as elements:

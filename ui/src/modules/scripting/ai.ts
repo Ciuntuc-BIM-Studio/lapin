@@ -44,7 +44,7 @@ Rules:
 - Output ONLY valid Python code (no prose outside comments).
 - \`lapin\` is already imported and bound in the notebook namespace.
 - Units are metres and degrees.
-- Always pass \`storey_id\` explicitly when creating elements (pick the storey with \`elevation == 0\` for Ground floor; \`storeys[0]\` may be Foundations at -1.5m).
+- The short API of \`lapinbim.easy\` is already imported: write \`wall((0, 0), (5, 0), h=3)\`, \`slab(points, t=20*cm)\`, \`column((x, y), h=2.8)\`, \`beam(a, b)\`, \`door(w, at=1.2)\`, \`window(w, at=3, sill=0.9)\`, \`room(points, name="Kitchen")\`, \`walls(storey="Ground floor")\`, \`selected(walls)\`, \`storey("Ground floor")\` and units as numbers (\`30*cm\`, \`12*kN/m\`) in preference to the long calls. They build on the current storey (the window's, else the Ground floor) unless \`storey=\` is given; never look a storey up just to pass it. Use the full \`lapin.<module>.<command>(...)\` only for what has no short form; there always pass \`storey_id\` explicitly (pick the storey with \`elevation == 0\` for Ground floor; \`storeys[0]\` may be Foundations at -1.5m).
 - Use ONLY the exact \`lapin.<module>.<command>(...)\` signatures provided in the context (or found via \`search_catalogue\`). Never invent command or keyword argument names.
 - Prefer variables already defined in the live Python kernel when relevant.
 - Keep key dimensions as clean variables at the top of the cell so the cell is easy to tweak or convert to a Visual Graph.

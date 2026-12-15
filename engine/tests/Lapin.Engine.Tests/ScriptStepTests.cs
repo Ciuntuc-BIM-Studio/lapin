@@ -390,6 +390,12 @@ public sealed class ScriptStepTests
         Assert.Null(await hub.Handle(new JsonObject { ["method"] = "script.selected", ["params"] = new JsonObject { ["ids"] = new JsonArray(a, b) } }.ToJsonString(), window));
         var ids = Header(await hub.Handle(Call(1, "script.selection"), script)).GetProperty("result").GetProperty("ids");
         Assert.Equal([a, b], ids.EnumerateArray().Select(x => x.GetString()!).ToArray());
+        // The storey the window draws on goes with it (lapinbim.easy builds there), and is cleared when the window stops saying it.
+        Assert.Null(Header(await hub.Handle(Call(2, "script.selection"), script)).GetProperty("result").GetProperty("storey").GetString());
+        Assert.Null(await hub.Handle(new JsonObject { ["method"] = "script.selected", ["params"] = new JsonObject { ["ids"] = new JsonArray(a), ["storey"] = "L0" } }.ToJsonString(), window));
+        Assert.Equal("L0", Header(await hub.Handle(Call(3, "script.selection"), script)).GetProperty("result").GetProperty("storey").GetString());
+        Assert.Null(await hub.Handle(new JsonObject { ["method"] = "script.selected", ["params"] = new JsonObject { ["ids"] = new JsonArray(a), ["storey"] = "" } }.ToJsonString(), window));
+        Assert.Null(Header(await hub.Handle(Call(4, "script.selection"), script)).GetProperty("result").GetProperty("storey").GetString());
     }
 
     [Fact]

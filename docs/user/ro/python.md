@@ -146,6 +146,31 @@ Un script poate fi păstrat **în proiect**, ca să meargă odată cu fișierul:
 
 Un script pe care îl salvezi tu însuți în proiect e de încredere din clipa salvării. Scripturile tale (Ale mele) nu întreabă niciodată.
 
+## Scrierea pe scurt
+
+Notebook-ul știe o scriere mai scurtă pentru lucrurile obișnuite, așa că o celulă se citește aproape ca ce vrei să se facă:
+
+```python
+wall((0, 0), (5, 0), h=3)                        # un perete de 3 m înălțime, pe nivelul curent
+slab([(0, 0), (5, 0), (5, 4), (0, 4)], t=20*cm)  # o placă de 20 cm
+column((2, 3), h=2.8)
+beam((0, 0), (5, 0))
+w = walls()[0]                                   # primul perete
+door(w, at=1.2)                                  # o ușă la 1,2 m pe el
+window(w, at=3.5, sill=0.9, width=1.2, height=1.2)
+room([(0, 0), (4, 0), (4, 3), (0, 3)], name="Bucătărie")
+
+for c in columns(storey="Ground floor"):
+    print(c.name)
+selected(walls)                                  # ce e selectat, doar pereții
+```
+
+- **Nivelul** este cel pe care desenezi, dacă nu spui `storey="First floor"` (numele lui, sau cota ca număr). **Tipul** este cel implicit al felului respectiv, dacă nu spui `type="Brick 250"`.
+- **Unitățile sunt numere**: `30*cm` este 0,3, `5*m` este 5, `12*kN/m` este 12000. Totul este în metri, newtoni și pascali. Disponibile: `m cm mm km m2 m3 deg rad N kN kg t Pa kPa MPa GPa`.
+- `walls() slabs() columns() beams() doors() windows() rooms()` listează acele elemente (tot modelul, sau un nivel cu `storey=`); `elements("IfcWall", where=lambda e: e.height > 3)`, `storey("Ground floor")` și `storeys()` ajută să găsești mai multe.
+- Celulele AI scriu și ele în această formă. Apelurile lungi (`lapin.architecture.add_wall(...)`) merg în continuare și sunt calea pentru ce nu are un nume scurt.
+- În afara notebook-ului, pune `from lapinbim.easy import *` la începutul scriptului.
+
 ## Ce e selectat
 
 `lapin.selection()` dă ce e selectat în fereastră, ca elemente:

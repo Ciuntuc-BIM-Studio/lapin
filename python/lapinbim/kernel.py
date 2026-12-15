@@ -54,7 +54,10 @@ import traceback
 from typing import Any
 
 import lapinbim
-from lapinbim import _ui
+from lapinbim import _ui, easy as _easy
+
+#: ``from lapinbim.easy import *`` for every namespace the kernel runs code in (docs/python.md, *The short API*).
+_EASY: dict = _easy.exports()
 
 _lock = threading.Lock()
 _out = None
@@ -239,7 +242,7 @@ def _run(job: dict, namespace: dict, step: bool) -> dict:
         shown = compile(echo, filename, "eval") if echo is not None else None
         if tool is not None:
             # A tool's run: the script in a namespace of its own, never the console's.
-            namespace = {"__name__": "__main__" if tool.get("main") else "__lapin_tool__", "__builtins__": builtins, "lapin": lapinbim}
+            namespace = {"__name__": "__main__" if tool.get("main") else "__lapin_tool__", "__builtins__": builtins, "lapin": lapinbim, **_EASY}
         _armed = True
         if _stop_asked:
             raise KeyboardInterrupt
@@ -320,7 +323,7 @@ def _inspect(namespace: dict, max_vars: int = 40) -> list[dict]:
     skip = {"lapin"}
     out: list[dict] = []
     for name, val in namespace.items():
-        if name.startswith("_") or name in skip:
+        if name.startswith("_") or name in skip or (name in _EASY and val is _EASY[name]):
             continue
         tname = type(val).__name__
         if tname == "module":
@@ -357,7 +360,7 @@ def main() -> None:
     except (AttributeError, OSError):
         pass
     signal.signal(signal.SIGINT, _on_sigint)
-    namespace: dict = {"__name__": "__main__", "__builtins__": builtins, "lapin": lapinbim}
+    namespace: dict = {"__name__": "__main__", "__builtins__": builtins, "lapin": lapinbim, **_EASY}
     sys.stdout = _Stream("out")
     sys.stderr = _Stream("err")
     builtins.input = _no_input
