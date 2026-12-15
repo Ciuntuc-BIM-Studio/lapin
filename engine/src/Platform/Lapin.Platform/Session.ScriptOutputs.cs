@@ -205,7 +205,7 @@ public sealed partial class Session
         var changed = spec.Cells.ToDictionary(c => c.Id, _ => new List<ScriptOutputs.Changed>(), StringComparer.Ordinal);
         foreach (var c in _history.StepEntities)
         {
-            if ((c.Before ?? c.After)!.Class == ScriptOutputs.Class) continue;
+            if ((c.Before ?? c.After)!.Class is ScriptOutputs.Class or NotebookResults.Class) continue;
             if (c.After is not { } after) continue;
             if (c.Before == null || run.Deleted.Contains(c.Id))
             {

@@ -45,6 +45,7 @@ import { t, useLang } from '../../i18n';
 import { notify } from '../../app/store';
 import { saveSettings, useAssistantSettings } from '../../assistant/ollama';
 import { CodeEditor } from './CodeEditor';
+import { ResultCell, useResultRefresh } from './ResultCell';
 import { namespaces, scriptName, walk, type Completion } from './logic';
 import { trustQuestion, TRUST_WARNING } from './trust';
 import { parseHeader } from './header';
@@ -542,6 +543,8 @@ export function ScriptPanel() {
   const spaces = useMemo(() => (s.catalogue ? namespaces(s.catalogue) : new Map<string, Completion[]>()), [s.catalogue]);
   const spacesRef = useRef(spaces);
   spacesRef.current = spaces;
+  // Result cells (decision 3503): judged stale or not again as the model and the cells change.
+  useResultRefresh();
 
   const nodes = useSession((x) => x.nodes);
   const project = s.projectId ? projectScripts(nodes).find((p) => p.id === s.projectId) ?? null : null;
@@ -640,7 +643,9 @@ export function ScriptPanel() {
             <Trust />
             <Conflict />
             <div className="nb-cells" data-field="notebook-cells">
-              {s.cells.map((cell, idx) => (
+              {s.cells.map((cell, idx) => (cell.kind === 'result' ? (
+                <ResultCell key={cell.id} cell={cell} index={idx} total={s.cells.length} active={s.activeCellId === cell.id} />
+              ) : (
                 <CellCard
                   key={cell.id}
                   cell={cell}
@@ -649,7 +654,7 @@ export function ScriptPanel() {
                   active={s.activeCellId === cell.id}
                   spaces={() => spacesRef.current}
                 />
-              ))}
+              )))}
               <div className="nb-add-bar">
                 <button type="button" className="btn" data-action="nb-add-code" onClick={() => addCell('code')}><Code2 size={13} /> + Code</button>
                 <button type="button" className="btn" data-action="nb-add-markdown" onClick={() => addCell('markdown')}><FileText size={13} /> + Text</button>

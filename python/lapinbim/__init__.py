@@ -25,6 +25,7 @@ from ._client import Batch, Deferred, Lapin, LapinError, LapinWarning, Step
 from ._frame import Obj
 from ._ids import global_id
 from ._model import Element, Model
+from ._out import Out
 from ._ui import UI
 
 __all__ = [
@@ -33,12 +34,16 @@ __all__ = [
     "snapshot", "state", "batch", "step", "selection", "on", "catalogue", "ns", "command", "ui", "UI",
     "create_body", "set_body", "global_id", "selected", "measure", "measure_value", "remove_measure", "watch", "unwatch",
     "bodies", "from_topologic", "to_topologic", "topologic_adjacency", "room_adjacency",
+    "out", "Out",
 ]
 
 _default: Lapin | None = None
 
 #: Questions and tools (docs/python.md, stage 4): ``lapin.ui.ask(...)``, ``@lapin.ui.tool(...)``; on the module's connection.
 ui = UI(lambda: client())
+
+#: A notebook cell's result (docs/plan-python-notebook-2.md §1.4): ``lapin.out.value(...)``, ``.table``, ``.md``, ``.chart``, ``.view``, ``.to``.
+out = Out()
 
 
 def connect(port: int | None = None, **options: Any) -> Lapin:

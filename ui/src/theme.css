@@ -2951,6 +2951,33 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .md-code { margin: 4px 0; padding: 6px 8px; border-radius: 4px; background: var(--wash); border: 1px solid var(--rule); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto; }
 .nb-cell-outputs { border-top: 1px solid var(--rule); background: var(--wash); padding: 4px 10px 6px; max-height: 220px; overflow-y: auto; }
 .nb-cell-outputs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+/* A result cell (decision 3503): what a cell wrote with lapin.out, kept with the project. */
+.nb-cell-result { border-left: 3px solid color-mix(in srgb, var(--accent) 55%, var(--rule)); }
+.nb-cell-result.stale { border-left-color: var(--warn); }
+.nb-res-stale { display: inline-flex; align-items: center; gap: 3px; color: var(--warn); font-size: 11px; font-weight: 600; }
+.nb-res-body { padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 8px; }
+.nb-res-empty { margin: 0; }
+.nb-res-value { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; }
+.nb-res-name { color: var(--ink-muted); }
+.nb-res-symbol { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.nb-res-number { font-weight: 600; font-variant-numeric: tabular-nums; margin-left: auto; }
+.nb-res-unit { color: var(--ink-muted); min-width: 36px; }
+.nb-res-table-wrap { max-height: 320px; overflow: auto; }
+.nb-res-table { border-collapse: collapse; font-size: 12px; width: 100%; }
+.nb-res-table th, .nb-res-table td { border-bottom: 1px solid var(--rule); padding: 2px 8px; text-align: left; }
+.nb-res-table th { position: sticky; top: 0; background: var(--panel); font-weight: 600; }
+.nb-res-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.nb-res-table tfoot td { font-weight: 600; border-top: 1px solid var(--rule-strong); }
+.nb-res-md { padding: 0; cursor: default; }
+.nb-res-chart, .nb-res-view { margin: 0; }
+.nb-res-chart figcaption, .nb-res-view figcaption { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 2px; }
+.nb-res-chart svg { max-width: 520px; display: block; }
+.nb-res-axis line { stroke: var(--ink-muted); stroke-width: 1; }
+.nb-res-axis .nb-res-grid { stroke: var(--rule); }
+.nb-res-axis text { fill: var(--ink-muted); font-size: 9px; }
+.nb-res-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--ink-muted); }
+.nb-res-legend i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
+.nb-res-view img { display: block; width: 100%; max-width: 640px; height: auto; background: #fff; border: 1px solid var(--rule); }
 .nb-graph-warn { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-top: 1px solid var(--rule); background: var(--accent-wash); font-size: 11.5px; }
 .nb-graph-warn-actions { display: flex; align-items: center; gap: 6px; }
 .nb-add-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0; }

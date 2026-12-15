@@ -5,6 +5,7 @@
  *   # %%            (or # %% [code])   → Python code cell
  *   # %% [markdown]                    → Markdown text cell (lines prefixed with `# `)
  *   # %% [prompt]                      → AI prompt cell (lines prefixed with `# `), feeds the next code cell
+ *   # %% [result] id="loads"           → a result cell (decision 3503): only its marker; what fills it (`lapin.out`) is kept by the engine
  *
  * A marker may carry Jupytext-style metadata (docs/plan-python-notebook-2.md §1.1, decision 3500):
  * `# %% id="k7f2"`, `# %% [prompt] id="p1" wrote="a1,a2"`, and the flags `nocontext`, `replace`, `append`.
@@ -14,7 +15,7 @@
  * keeping 100% compatibility with existing scripts, LapinScript, SHA-256 trust, lapin.ui.tool, and external editors.
  */
 
-export type CellKind = 'code' | 'markdown' | 'prompt';
+export type CellKind = 'code' | 'markdown' | 'prompt' | 'result';
 
 export interface CellOutput {
   kind: 'out' | 'err' | 'ok';
@@ -49,6 +50,8 @@ export interface NotebookCell {
   extraMeta?: string[];
   /** The cell came with a marker (or got metadata), so a lone cell is not written as a plain script. */
   marked?: boolean;
+  /** A result cell: what a prompt below it sees of it (results.ts `summarize`); never written into the file. */
+  summary?: string;
 }
 
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -72,7 +75,7 @@ export function createCell(kind: CellKind, source = '', taken: Iterable<string> 
 export const isValidCellId = (id: string): boolean => ID_RE.test(id);
 
 /** Matches a percent-format cell delimiter line: `# %%`, `# %% [markdown]`, `# %% [prompt] id="p1"`, `# %% [code]`. */
-const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt)\])?(?:\s+(.*))?$/i;
+const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt|result)\])?(?:\s+(.*))?$/i;
 
 interface MarkerMeta {
   id?: string;
@@ -214,6 +217,9 @@ export function serializeNotebook(cells: readonly NotebookCell[]): string {
     const marker = markerLine(cell);
     if (cell.kind === 'code') {
       parts.push(cell.source.length ? `${marker}\n${cell.source}` : marker);
+    } else if (cell.kind === 'result' && !cell.source.trim()) {
+      // A result cell is its marker: what fills it is kept by the engine, in the project.
+      parts.push(marker);
     } else {
       parts.push(`${marker}\n${commentBlock(cell.source)}`);
     }
@@ -285,6 +291,12 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
   const entries: Entry[] = [];
   for (let i = 0; i < limit; i++) {
     const c = cells[i];
+    if (c.kind === 'result' && !consumed.has(i) && !c.noContext) {
+      // A result: its summary (results.ts), never its whole table.
+      const summary = (c.summary ?? '').trim();
+      if (summary) entries.push({ full: `Result ${c.id}:\n${summary}`, short: `Result ${c.id}: ${firstLine(summary)}` });
+      continue;
+    }
     if (consumed.has(i) || c.noContext || !c.source.trim()) continue;
     if (c.kind === 'markdown') {
       entries.push({ full: `Note:\n${c.source.trim()}`, short: `Note: ${firstLine(c.source)}` });
@@ -299,6 +311,7 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
       for (const j of answer) {
         consumed.add(j);
         const a = cells[j];
+        if (a.kind === 'result' && !a.noContext && a.summary?.trim()) { parts.push(`Result ${a.id}:\n${a.summary.trim()}`); continue; }
         if (a.noContext || !a.source.trim()) continue;
         parts.push(a.kind === 'markdown' ? `Note:\n${a.source.trim()}` : fence(a.source));
       }
@@ -334,12 +347,12 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
 }
 
 /** One cell of an answer made of several cells. */
-export interface AnswerPart { kind: 'code' | 'markdown'; source: string }
+export interface AnswerPart { kind: 'code' | 'markdown' | 'result'; source: string }
 
 /** Split a model's answer at its `# %%` markers into cells (a plain answer is one code cell). */
 export function splitAnswer(code: string): AnswerPart[] {
-  const parts: AnswerPart[] = parseNotebook(code).map((c) => ({ kind: c.kind === 'markdown' ? 'markdown' : 'code', source: c.source }));
-  while (parts.length > 1 && !parts[parts.length - 1].source.trim()) parts.pop();
+  const parts: AnswerPart[] = parseNotebook(code).map((c) => ({ kind: c.kind === 'markdown' || c.kind === 'result' ? c.kind : 'code', source: c.source }));
+  while (parts.length > 1 && parts[parts.length - 1].kind !== 'result' && !parts[parts.length - 1].source.trim()) parts.pop();
   return parts.length ? parts : [{ kind: 'code', source: '' }];
 }
 

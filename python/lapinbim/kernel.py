@@ -17,6 +17,11 @@ With an engine to connect to (``LAPIN_PORT``) each run is one step held open on 
 ``doc.commit`` when it ends well (one undo step named after the script, none when it changed nothing),
 ``doc.rollback`` when it raises or is stopped. A console run's last expression is shown as the Python prompt shows it.
 
+A notebook cell's run (``"outputs"``, and ``"result"``: the result cell below it; a Run all's ``"cells"`` each with its
+``"result"``) collects what the cells write with ``lapin.out`` and sends it before the commit, in the step
+(``scripting.writeResults``, docs/plan-python-notebook-2.md §1.4), then says which results it wrote:
+``{"type": "results", "id", "source", "results": [id], "cells": {result: cell}}``.
+
 Stage 4: a run may be a script's tool's (``"tool": {"name", "call", "main"}``): the script runs in a namespace of its
 own, as ``__main__`` when the tool is the whole script (a header's ``tool=`` with no ``run=``), else as a module
 (``__name__ == "__lapin_tool__"``), and then the tool's function is called (``call``, a function of the script by its
@@ -183,6 +188,9 @@ def _run(job: dict, namespace: dict, step: bool) -> dict:
         parts = [(str(c.get("id") or ""), f"{name} [{c.get('id')}]", str(c.get("code") or "")) for c in cells if isinstance(c, dict)] or parts
     for _cell, part_name, part_code in parts:
         linecache.cache[part_name] = (len(part_code), None, part_code.splitlines(True), part_name)
+    # lapin.out (docs/plan-python-notebook-2.md §1.4): each cell's items go to its result cell, sent at the end of the run.
+    results = _results_of(job, outputs, cells)
+    lapinbim.out._reset()
     result: dict = {"ok": True, "interrupted": False, "kept": False, "error": None, "line": None, "traceback": None}
     began = False
     try:
@@ -206,6 +214,8 @@ def _run(job: dict, namespace: dict, step: bool) -> dict:
                 filename = part_name
                 if step:
                     lapinbim.call("doc.cell", {"cell": cell_id})
+                if cell_id in results:
+                    lapinbim.out._begin(cell_id, *results[cell_id])
                 tree = ast.parse(part_code, part_name, "exec")
                 echo = None
                 if echo_last and i == len(parts) - 1 and tree.body and isinstance(tree.body[-1], ast.Expr):
@@ -224,6 +234,8 @@ def _run(job: dict, namespace: dict, step: bool) -> dict:
             if echo_last and tree.body and isinstance(tree.body[-1], ast.Expr):
                 echo = ast.Expression(tree.body.pop().value)
             compiled = compile(tree, filename, "exec")
+            if outputs is not None and results:
+                lapinbim.out._begin(*next(((cid, *rest) for cid, rest in results.items())))
         shown = compile(echo, filename, "eval") if echo is not None else None
         if tool is not None:
             # A tool's run: the script in a namespace of its own, never the console's.
@@ -249,6 +261,14 @@ def _run(job: dict, namespace: dict, step: bool) -> dict:
             if value is not None:
                 namespace["_"] = value
                 print(repr(value))
+        _armed = False
+        if step and outputs is not None and results:
+            # What the cells wrote with lapin.out, in the run's step: their results filled again, the ones they wrote before and not now gone.
+            payload = lapinbim.out._payload()
+            written = lapinbim.execute("scripting.writeResults", {"source": outputs.get("source"), "cells": payload})
+            # Which results were written, and by which cell: the window adds a result cell under it where the notebook has none.
+            made_by = {r["id"]: c["id"] for c in payload for r in c["results"]}
+            _emit({"type": "results", "id": _current, "source": source, "results": (written or {}).get("results") or [], "cells": made_by})
     except KeyboardInterrupt:
         result.update(ok=False, interrupted=True, error="Stopped.")
     except SystemExit as e:
@@ -277,10 +297,22 @@ def _run(job: dict, namespace: dict, step: bool) -> dict:
             except Exception as e:  # noqa: BLE001 - a commit the engine refused, or a lost engine
                 result.update(ok=False, kept=False, error=result["error"] or str(e))
         registered, _ui._registered = _ui._registered, None
+        lapinbim.out._reset()
         # A Run from the panel that ended well says which tools the script has now (none: its tools go).
         if result["ok"] and tool is None and source is not None and registered is not None:
             _emit({"type": "tools", "id": _current, "source": source, "tools": registered})
     return result
+
+
+def _results_of(job: dict, outputs: dict | None, cells: list | None) -> dict:
+    """Per cell of a notebook's run, where its ``lapin.out`` writes by default (the result cell below it, as the window says)
+    and its code's SHA-256 (the engine's, in ``outputs``): ``{cell: (result, sha256)}``; empty for any other run."""
+    if outputs is None:
+        return {}
+    shas = {str(c.get("id")): c.get("sha256") for c in outputs.get("cells") or [] if isinstance(c, dict)}
+    if cells:
+        return {str(c.get("id")): (c.get("result"), shas.get(str(c.get("id")))) for c in cells if isinstance(c, dict) and c.get("id")}
+    return {cid: (job.get("result"), sha) for cid, sha in list(shas.items())[:1]}
 
 
 def _inspect(namespace: dict, max_vars: int = 40) -> list[dict]:

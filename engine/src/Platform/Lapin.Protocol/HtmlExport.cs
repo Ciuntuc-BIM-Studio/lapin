@@ -87,19 +87,12 @@ public static class HtmlExport
 
     // ------------------------------------------------------------ drawings on paper
 
-    const double Margin = 10;
-
-    /// <summary>A view as a page of its own at its scale (paper mm, y down) with a margin round what it shows, and what a click on it takes.</summary>
+    /// <summary>A view as a page of its own at its scale (paper mm, y down) with a margin round what it shows (<see cref="ViewPictures.Page"/>), and what a click on it takes.</summary>
     /// <param name="turn">A turned plan's turn (radians, decision 526): the page shows it as the view does, its texts readable.</param>
     public static (PaperPage Page, List<SvgPick> Picks) ViewOnPaper(Views.Rendered r, string title = "", string lineCap = "round", double turn = 0)
     {
-        var k = 1000 / r.Scale;
-        var (min, max) = (turn == 0 ? r.Bounds : Turning.Bounds(r.Pens, turn)) ?? (new Vec2(0, 0), new Vec2(1, 1));
-        var w = Math.Max(20, (max.X - min.X) * k + 2 * Margin);
-        var h = Math.Max(20, (max.Y - min.Y) * k + 2 * Margin);
-        Vec2 ToPaper(Vec2 p) { p = Turning.Turn(p, turn); return new(Margin + (p.X - min.X) * k, Margin + (max.Y - p.Y) * k); }
-        var pens = r.Pens.Select(p => Sheets.ClipToBox(p, ToPaper, 0, 0, w, h, null, turn * 180 / Math.PI, r.Scale / 1000)).OfType<Pen>().ToList();
-        return (new PaperPage(w, h, pens, title, lineCap), Picks(r.Marks, ToPaper, 0, 0, w, h));
+        var page = ViewPictures.Page(r, out var toPaper, title, lineCap, turn);
+        return (page, Picks(r.Marks, toPaper, 0, 0, page.W, page.H));
     }
 
     /// <summary>What a click on a drawing takes: each element's pick mark (its cut areas, its seen lines), on paper and cut to the box.</summary>

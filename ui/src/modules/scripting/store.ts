@@ -34,6 +34,7 @@ import {
 } from './notebook';
 import { generateCellCode, probeOllama } from './ai';
 import type { KernelVar } from './contextPack';
+import { codeCells, defaultResultId, insertResultCells, resultsFromNodes, withResultSummaries, type ResultState } from './results';
 import { convertCellToGraphWithAi, pythonToGraph, type UnsupportedLine } from './toGraph';
 import { defaultCodeModel, saveSettings, useAssistantSettings, type OllamaStatus } from '../../assistant/ollama';
 import type { GraphJson } from '../graphs/graph';
@@ -98,10 +99,12 @@ export interface ScriptingState {
   graphWarning: GraphWarning | null;
   /** A cell's run waiting for the user's answer: elements its last run made were changed by hand since (decision 3502). */
   conflict: CellConflict | null;
+  /** The notebook's results as the engine judges them now (decision 3503): stale or not, and why, by result id. */
+  resultStates: Record<string, ResultState>;
 }
 
 /** What a cell's run replaces in the engine (decision 3502): one cell with its mode, or a Run all's cells. */
-export interface CellOutputs { cell?: string; mode?: 'replace' | 'append'; cells?: { id: string; code: string; mode: 'replace' | 'append' }[] }
+export interface CellOutputs { cell?: string; mode?: 'replace' | 'append'; result?: string; cells?: { id: string; code: string; mode: 'replace' | 'append'; result?: string }[] }
 /** An element a cell made that someone changed since, as the engine lists it. */
 export interface EditedOutput { id: string; class: string; name: string; cell: string }
 export interface CellConflict { items: EditedOutput[]; code: string; name: string; source?: string; cellId: string | null; echo: boolean; outputs: CellOutputs }
@@ -156,6 +159,7 @@ export const useScripting = create<ScriptingState>(() => ({
   aiStatus: null,
   graphWarning: null,
   conflict: null,
+  resultStates: {},
 }));
 
 /** The panel's messages console (decision 538): kept while the panel is closed, so a tool that failed is there when it opens. */
@@ -199,6 +203,14 @@ export function listen(): void {
     // A cell run again (decision 3502): values someone changed since the cell's last run were kept, not put back.
     const kept = (e as { type?: string; kept?: unknown[] }).type === 'outputs' ? (e as { kept?: unknown[] }).kept ?? [] : [];
     if (kept.length) say('info', 'Values the cell changed that were changed again since were kept as they are.');
+    // What the cells wrote with lapin.out (decision 3503): a result cell under each cell whose result the notebook has none for.
+    if ((e as { type?: string }).type === 'results') {
+      const madeBy = (e as { cells?: Record<string, string> }).cells ?? {};
+      const withResults = insertResultCells(s.cells, madeBy);
+      if (withResults.length !== s.cells.length) syncCells(withResults);
+      window.setTimeout(() => void refreshResults(), 300);
+      return;
+    }
     const row = runMessages(e, typeof e.id === 'number' ? runs.get(e.id) ?? (e.type === 'done' && !e.console ? e.name ?? 'Script' : null) : null);
     if (row.length) scriptLog.add(...row);
     const cellId = typeof e.id === 'number' ? runCellMap.get(e.id) ?? s.runningCellId : s.runningCellId;
@@ -433,7 +445,7 @@ export async function runCell(cellId: string): Promise<void> {
 
   const base = stepName(s.projectId ? projectScript(s.projectId)?.name ?? null : s.file, false);
   // Run again, it replaces what its last run made (or adds to it: # %% append), one undo step (decision 3502).
-  await run(cell.source, false, { cellId, echo: true, label: `${base} [#${idx + 1}]`, outputs: { cell: cell.id, mode: cell.runMode ?? 'replace' } });
+  await run(cell.source, false, { cellId, echo: true, label: `${base} [#${idx + 1}]`, outputs: { cell: cell.id, mode: cell.runMode ?? 'replace', result: defaultResultId(s.cells, idx) } });
 }
 
 /** Run all code cells in the notebook as a single atomic undo step. */
@@ -450,7 +462,7 @@ export async function runAllCells(): Promise<void> {
   );
   set({ cells, execSeq: seq, graphWarning: null });
   // Each cell run in turn in the one step, so the engine knows what each made and replaces it (decision 3502).
-  const parts = s.cells.filter((c) => c.kind === 'code' && c.source.trim()).map((c) => ({ id: c.id, code: c.source, mode: c.runMode ?? 'replace' as const }));
+  const parts = s.cells.flatMap((c, i) => (c.kind === 'code' && c.source.trim() ? [{ id: c.id, code: c.source, mode: c.runMode ?? 'replace' as const, result: defaultResultId(s.cells, i) }] : []));
   await run(combined, false, { echo: true, outputs: { cells: parts } });
 }
 
@@ -509,7 +521,7 @@ export async function answerConflict(answer: 'replace' | 'keep' | 'stop'): Promi
 }
 
 /** The notebook's key for what its cells made (the engine's `new:` for one saved nowhere). */
-const outputsSource = () => sourceKeyOf(sourceOf()) ?? 'new:';
+export const outputsSource = () => sourceKeyOf(sourceOf()) ?? 'new:';
 
 /** Select what this cell made: its last run's elements still in the model. */
 export async function selectCellOutputs(cellId: string): Promise<void> {
@@ -522,6 +534,23 @@ export async function selectCellOutputs(cellId: string): Promise<void> {
 /** Delete what this cell made: one undo step (Undo brings it back). */
 export async function deleteCellOutputs(cellId: string): Promise<void> {
   try { await execute('scripting.deleteCellOutputs', { source: outputsSource(), cell: cellId }); }
+  catch (e) { say('err', message(e)); }
+}
+
+/** Ask the engine which of the notebook's results are stale now (their cell's code, or the model, changed since; decision 3503). */
+export async function refreshResults(): Promise<void> {
+  const s = get();
+  const source = outputsSource();
+  const r = await query<{ id: string; stale: boolean; why: ResultState['why'] }[]>('scripting.results', { source, codes: codeCells(s.cells) }).catch(() => null);
+  if (!r || outputsSource() !== source) return;
+  const resultStates: Record<string, ResultState> = {};
+  for (const x of r) resultStates[x.id] = { stale: x.stale, why: x.why ?? [] };
+  set({ resultStates });
+}
+
+/** Clear a result: its content goes from the project (one undo step); its cell stays in the notebook, empty. */
+export async function clearResult(id: string): Promise<void> {
+  try { await execute('scripting.deleteResult', { source: outputsSource(), id }); }
   catch (e) { say('err', message(e)); }
 }
 
@@ -612,7 +641,7 @@ export async function runPromptCell(promptCellId: string): Promise<void> {
     const res = await generateCellCode({
       prompt: promptCell.source,
       catalogue,
-      contextCells: get().cells,
+      contextCells: withResultSummaries(get().cells, resultsFromNodes(useSession.getState().nodes, outputsSource())),
       contextCellId: promptCellId,
       kernelVars,
       supportsTools: get().ollama?.tools,
@@ -751,7 +780,10 @@ function loadDocument(patch: Partial<ScriptingState> & { code: string }): void {
     activeCellId: cells[0]?.id ?? null,
     errorLine: null,
     graphWarning: null,
+    resultStates: {},
   });
+  // Its results, kept by the engine, are judged when it opens (decision 3503).
+  if (!engineInBrowser) void refreshResults();
 }
 
 export function newScript(code = NEW_SCRIPT): void {
