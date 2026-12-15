@@ -48,9 +48,15 @@ public static class RoomDimensions
     }
 
     /// <summary>The rooms' strings on the plan (<paramref name="ids"/>: those rooms; null: every room of its storey); how many rooms and strings.</summary>
-    public static (int Rooms, int Strings) Add(ICommandContext ctx, Entity view, IReadOnlyCollection<string>? ids, double? offset, Func<Vec2, Vec2, DimEndRef?> hold, ViewDrawing? drawing, DimensionRules? rules = null)
+    /// <remarks>
+    /// Each line's strings are one group (forum topic 415, D3); <paramref name="keepPlace"/>: the groups made again stand where the
+    /// old ones stood from their sides (a live run, D4); <paramref name="settings"/>: the run's own rules, kept on the strings.
+    /// </remarks>
+    public static (int Rooms, int Strings) Add(ICommandContext ctx, Entity view, IReadOnlyCollection<string>? ids, double? offset, Func<Vec2, Vec2, DimEndRef?> hold, ViewDrawing? drawing, DimensionRules? rules = null,
+        bool keepPlace = false, JsonNode? settings = null, IQueryContext? query = null)
     {
         var m = ctx.Model;
+        var q = query ?? ctx.Query;
         var storey = view.Str("storeyId");
         var rooms = ids != null
             ? ids.Select(id => m.Get(id) is { Class: IfcClass.Space } r ? r : throw new CommandException("Only rooms are dimensioned this way: select rooms, or none for every room of the plan.")).ToList()
@@ -83,11 +89,12 @@ public static class RoomDimensions
         // same two things (forum topic 415).
         var olds = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && rooms.Any(r => Mine(a, r.Id))).ToList();
         var kept = DimensionSegments.Collect(olds);
+        var regen = DimensionGroups.Regen.Of(olds, "room", keepPlace, settings);
         var outlines = new Dictionary<string, IReadOnlyList<Vec2>>();
         var removed = new HashSet<string>();
         foreach (var room in rooms)
         {
-            if (ctx.Query.Geometry(room.Id)?.Plan?.FirstOrDefault(p => p.Kind == "room") is not { } outline || outline.Points.Count < 3) continue;
+            if (q.Geometry(room.Id)?.Plan?.FirstOrDefault(p => p.Kind == "room") is not { } outline || outline.Points.Count < 3) continue;
             foreach (var old in olds.Where(a => Mine(a, room.Id))) if (removed.Add(old.Id)) ctx.Remove(old.Id);
             outlines[room.Id] = outline.Points;
             dimensioned.Add(room);
@@ -101,7 +108,7 @@ public static class RoomDimensions
         }
 
         if (rules.RoomChains) lines = Chains(lines, drawing);
-        if (rules.RoomChainEnds && drawing != null) Ends(m, ctx, lines, drawing, storey, outlines, DimensionRules.Exterior(m).MeasureTo, hold);
+        if (rules.RoomChainEnds && drawing != null) Ends(m, q, lines, drawing, storey, outlines, DimensionRules.Exterior(m).MeasureTo, hold);
 
         // Each line's strings in the rules' order, nearest the side first.
         var made = new List<(Line L, string Kind, List<Vec2> Pts, int K)>();
@@ -116,19 +123,24 @@ public static class RoomDimensions
                 made.Add((l, kind, these, k++));
             }
         }
-        if (rules.RoomDedupe) made = Dedupe(made);
+        if (rules.RoomDedupe) made = Dedupe(made, ids != null ? Standing(m, view, olds) : []);
 
         var strings = 0;
         var counted = new HashSet<string>();
+        var groups = new Dictionary<Line, DimensionGroups.Regen.Target>();
         foreach (var (l, kind, pts, k) in made)
         {
+            // Each line's strings one group; a kind the user took out of it is theirs now, the points they took out stay out.
+            if (!groups.TryGetValue(l, out var group)) groups[l] = group = regen.For(ctx, l.In, l.Rooms.Select(r => r.Id));
+            if (group.Skips(kind)) continue;
             var at = l.A + l.U * ((l.Lo + l.Hi) / 2 - l.S(l.A)) + l.In * (l.Off + k * rules.Spacing * scale / 1000);
             var attrs = new JsonObject { ["viewId"] = view.Id, ["at"] = new JsonArray(at.X, at.Y), [RoomKey] = l.Rooms[0].Id };
             if (l.Rooms.Count > 1) attrs[ChainKey] = new JsonArray(l.Rooms.Select(r => (JsonNode)JsonValue.Create(r.Id)!).ToArray());
             if (kind != "details") attrs[StringKey] = kind;
             if (rules.DimStyle != null) attrs["dimStyle"] = rules.DimStyle;
-            Dimensions.Write(attrs, pts.Select(p => (p, hold(p, l.U))).ToList());
+            Dimensions.Write(attrs, group.Filter(kind, pts.Select(p => (p, hold(p, l.U))).ToList()));
             DimensionSegments.Carry(kept, attrs);
+            group.Finish(attrs, kind);
             ctx.Add(new Entity(ctx.NewId(), IfcClass.Annotation, $"Dimension {string.Join(", ", l.Rooms.Select(r => r.Name))}".Trim(), attrs, "DIMENSION"));
             foreach (var r in l.Rooms) counted.Add(r.Id);
             strings++;
@@ -207,12 +219,12 @@ public static class RoomDimensions
     /// Each line carried through the exterior wall at its ends (forum topic 415): to the wall's outside face, its core's or its
     /// axis, as <paramref name="measureTo"/> says; an end at a wall with a room behind it stays.
     /// </summary>
-    static void Ends(IModelView m, ICommandContext ctx, List<Line> lines, ViewDrawing d, string? storey, Dictionary<string, IReadOnlyList<Vec2>> outlines, string measureTo, Func<Vec2, Vec2, DimEndRef?> hold)
+    static void Ends(IModelView m, IQueryContext q, List<Line> lines, ViewDrawing d, string? storey, Dictionary<string, IReadOnlyList<Vec2>> outlines, string measureTo, Func<Vec2, Vec2, DimEndRef?> hold)
     {
         // Every room of the storey, so a wall with a room behind it is known as a partition.
         var all = outlines.Values.ToList();
         foreach (var r in m.OfClass(IfcClass.Space).Where(r => !outlines.ContainsKey(r.Id) && Spatial.StoreyOf(m, r.Id)?.Id == storey))
-            if (ctx.Query.Geometry(r.Id)?.Plan?.FirstOrDefault(p => p.Kind == "room") is { Points.Count: >= 3 } o) all.Add(o.Points);
+            if (q.Geometry(r.Id)?.Plan?.FirstOrDefault(p => p.Kind == "room") is { Points.Count: >= 3 } o) all.Add(o.Points);
         var cores = new Dictionary<string, string?>();
         foreach (var l in lines)
         {
@@ -277,7 +289,7 @@ public static class RoomDimensions
     /// room. Which one stays: the one with more points; of two the same, a chain, else the one to the left or below on the
     /// sheet; a chain gives way only to a chain. Overall strings are weighed among overall strings.
     /// </summary>
-    static List<(Line L, string Kind, List<Vec2> Pts, int K)> Dedupe(List<(Line L, string Kind, List<Vec2> Pts, int K)> made)
+    static List<(Line L, string Kind, List<Vec2> Pts, int K)> Dedupe(List<(Line L, string Kind, List<Vec2> Pts, int K)> made, List<(Line L, string Kind, List<Vec2> Pts, int K)> standing)
     {
         var gone = new HashSet<int>();
         bool Within(List<Vec2> a, List<Vec2> b, Vec2 u) => a.All(p => b.Any(q => Math.Abs(Vec2.Dot(p - q, u)) < 0.002));
@@ -302,8 +314,29 @@ public static class RoomDimensions
                 var equal = Within(y.Pts, x.Pts, x.L.U);
                 if (!equal || (yChain && !xChain) || Place(y) < Place(x) - 1e-6) { gone.Add(i); break; }
             }
+            // A string of a room not made again that says the same stays (rooms dimensioned again one by one, or kept live: D4).
+            if (!gone.Contains(i) && standing.Any(y => y.Kind == x.Kind && Vec2.Dot(x.L.In, y.L.In) <= -0.9999 && !(xChain && y.L.Rooms.Count <= 1)
+                    && (y.L.Rooms.Any(x.L.Rooms.Contains) || Math.Abs(x.L.C + y.L.C) <= 1.0) && Within(x.Pts, y.Pts, x.L.U)))
+                gone.Add(i);
         }
         return made.Where((_, i) => !gone.Contains(i)).ToList();
+    }
+
+    /// <summary>The room strings of the plan a run leaves standing (other rooms'), as lines to weigh the new strings against.</summary>
+    static List<(Line L, string Kind, List<Vec2> Pts, int K)> Standing(IModelView m, Entity view, List<Entity> olds)
+    {
+        var gone = olds.Select(o => o.Id).ToHashSet();
+        var o = new List<(Line, string, List<Vec2>, int)>();
+        foreach (var a in m.OfClass(IfcClass.Annotation))
+        {
+            if (a.PredefinedType != "DIMENSION" || a.Str("viewId") != view.Id || a.Str(RoomKey) is not { } room || gone.Contains(a.Id)) continue;
+            var pts = Dimensions.Stations(a).Select(s => s.P).ToList();
+            if (DimensionGroups.LieOf(a.Attrs, pts) is not { } lie) continue;
+            var rooms = DimensionGroups.Sources(a.Attrs).Distinct().Select(m.Get).OfType<Entity>().ToList();
+            if (rooms.Count == 0) continue;
+            o.Add((new Line { Rooms = rooms, Pts = pts, U = lie.U, In = lie.N, A = pts[0], Off = lie.Offset }, a.Str(StringKey) ?? "details", pts, 0));
+        }
+        return o;
     }
 
     /// <summary>Whether a string's point (along <paramref name="u"/>) is an opening's jamb: in line with it, within its wall.</summary>

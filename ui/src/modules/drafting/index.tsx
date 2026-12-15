@@ -50,6 +50,7 @@ import { DRAW_ORDER, drawOrder } from '../../viewport/drawOrder';
 import { lazyPart } from '../../platform/lazyPart';
 import { AngleLockMark } from './AngleLock';
 import { GridAxisDims } from './GridAxisDims';
+import { DimGroupDims } from './DimGroupDims';
 import '../core/symbols/symbolTools';
 import { convertLayersInFront, convertSelection } from './convert/convert';
 import { SymbolSection } from '../core/symbols/SymbolSection';
@@ -1278,8 +1279,8 @@ const drafting: LapinModule = {
     if (n.props.predefinedType === 'DIMENSION') return () => startDimension(DIM_KINDS.some((k) => k.kind === n.props.dimKind) ? n.props.dimKind as DimKind : 'smart');
     return null;
   },
-  // A selected grid axis's temporary dimensions to its neighbours (forum #78).
-  planOverlays: [GridAxisDims, AngleLockMark],
+  // A selected grid axis's temporary dimensions to its neighbours (forum #78); a selected chain's to its reference or the chain before (forum #415).
+  planOverlays: [GridAxisDims, AngleLockMark, DimGroupDims],
   references: { IfcGrid: gridRefs },
 };
 
