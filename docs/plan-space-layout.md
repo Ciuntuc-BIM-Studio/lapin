@@ -1,6 +1,6 @@
 # Space layout: a house from rough cuts and blocks (proposed)
 
-Asked by the user on 15.12.2026 (in Romanian), after the notebook's second part (`docs/plan-python-notebook-2.md`): a notebook that builds a house, ground floor + one floor + roof (P+1E+Acoperiș), from AI prompts and scripts in several cells, starting from the axis distances, with rooms placed relative to each other, to the hall and to the stair. The user showed the classic space-planning picture: an adjacency graph and its rectangular dual (rooms as rectangles touching exactly where the graph has an edge; an extra node, a hall, added where the graph cannot be drawn). Decisions 3581–3591 (`docs/decisions-pending.md`), approved by the user on 15.12.2026 with the answers of §4.
+Asked by the user on 15.12.2026 (in Romanian), after the notebook's second part (`docs/plan-python-notebook-2.md`): a notebook that builds a house, ground floor + one floor + roof (P+1E+Acoperiș), from AI prompts and scripts in several cells, starting from the axis distances, with rooms placed relative to each other, to the hall and to the stair. The user showed the classic space-planning picture: an adjacency graph and its rectangular dual (rooms as rectangles touching exactly where the graph has an edge; an extra node, a hall, added where the graph cannot be drawn). Decisions 3581–3589, 3591–3592 (3590 was taken) (`docs/decisions-pending.md`), approved by the user on 15.12.2026 with the answers of §4.
 
 ## 0. The debate, in short
 
@@ -85,7 +85,7 @@ A solver that keeps the topology (who touches whom) and moves the lines: onto ax
 
 The same layout data in two places: a **tool in the plan view** (Architecture → Space layout), where drawing is comfortable, and the notebook's **`[layout]` cell**, which shows it, holds its text and feeds the code cells and the prompts.
 
-### 1.10 Roof (3590)
+### 1.10 Roof (3592)
 
 On the top floor's silhouette plus the eaves, through the existing roof engine: a rectangle gives a hipped roof unaided, an L its ridges and valleys.
 

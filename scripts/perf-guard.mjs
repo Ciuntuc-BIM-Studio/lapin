@@ -4,7 +4,8 @@
 // separation lines, gates) opened by the engine and turned in the 3D view, its measures held to the budgets in perf-budgets.json.
 // It fails (exit 1) when one is over:
 //
-//   - per display (Drawing, Diagram, Medium, Realistic; Edges): the draw calls and the main thread's time of a turning frame, the
+//   - per display (Drawing, Diagram, Medium, Realistic; Edges): the draws (a multi-draw's ranges each one, as ANGLE runs them:
+//     decision 3590) and the main thread's time of a turning frame, the
 //     triangles drawn, and the share of the elements with something to draw that draw alone instead of from the merged batches
 //     (MergedLayer.stats.why: a new kind of element that cannot be merged shows here at once, with its reason), and the elements
 //     drawn as instances of a shared mesh (decision 2408: the tower's furniture), at least `instancedMin` of them, and of each class
@@ -102,7 +103,8 @@ const atLeast = (what, value, floor) => { const ok = value !== null && value !==
 for (const r of view?.displays ?? []) {
   const b = budgets.displays[r.display];
   if (!b) continue;
-  check(`${r.display}: draws`, r.turning.draws, b.draws);
+  // The draws the graphics chip makes (decision 3590): a multi-draw's ranges each one, as ANGLE runs them on Metal and Direct3D 11.
+  check(`${r.display}: draws`, r.turning.real ?? r.turning.draws, b.draws);
   check(`${r.display}: triangles`, r.turning.triangles, b.triangles);
   if (!software) check(`${r.display}: frame (ms, main thread)`, r.turning.frameMs, b.frameMs * timeScale);
   const share = r.unmerged?.aloneShare ?? null;
