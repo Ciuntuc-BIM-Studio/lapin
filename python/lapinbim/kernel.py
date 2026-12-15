@@ -57,6 +57,7 @@ from typing import Any
 
 import lapinbim
 from lapinbim import _ui, easy as _easy
+from lapinbim._out import Written as _Written
 
 #: ``from lapinbim.easy import *`` for every namespace the kernel runs code in (docs/python.md, *The short API*).
 _EASY: dict = _easy.exports()
@@ -263,7 +264,8 @@ def _run(job: dict, namespace: dict, step: bool) -> dict:
         if shown is not None:
             value = eval(shown, namespace)
             _armed = False
-            if value is not None:
+            # What lapin.out wrote is shown in its result cell, not echoed again under the cell.
+            if value is not None and not isinstance(value, _Written):
                 namespace["_"] = value
                 print(repr(value))
         _armed = False
