@@ -466,7 +466,8 @@ public sealed partial class Session
             // An instance of a component changed: the others follow, in the same undo step (docs/components.md).
             Components.Settle(ctx, edit);
         }, author);
-        result = r;
+        // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): the ids its new elements took are the ones the script reads back.
+        result = t != null && t.Seq == 0 ? AfterReuse(r) : r;
         if (t == null) return Empty();
         // In an open step the journal gets the step once, when it is committed (Session.Step.cs).
         if (t.Seq != 0) Emit("tx", t);
@@ -490,6 +491,7 @@ public sealed partial class Session
     {
         var t = Commit(label, edit, Author);
         if (t == null) return Empty();
+        if (t.Seq == 0) AfterReuse(null);
         if (t.Seq != 0) Emit("tx", t);
         // Being recovered (an import done again): the snapshot at the end draws everything once.
         return _quiet ? Empty() : DiffAfter(t);

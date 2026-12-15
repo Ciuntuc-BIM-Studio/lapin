@@ -54,6 +54,16 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
             new("description", "Description", "text"),
             new("sha256", "SHA-256", "text", ReadOnly: true),
         ], "#3776ab", Kind: "resource", Template: false));
+        // What a notebook cell's last run made (docs/plan-python-notebook-2.md §1.3, decision 3502): written by the session at the
+        // end of the cell's step (Lapin.Platform/ScriptOutputs.cs), never by hand; the project's own, not exported to IFC.
+        r.Class(new(ScriptOutputs.Class, "Script outputs",
+        [
+            new("source", "Notebook", "text", ReadOnly: true),
+            new("cell", "Cell", "text", ReadOnly: true),
+            new("mode", "Mode", "text", ReadOnly: true),
+            new("sha256", "SHA-256", "text", ReadOnly: true),
+            new("at", "Run at", "text", ReadOnly: true),
+        ], "#3776ab", Kind: "resource", Template: false));
         r.Service<IPackageTexts>(this);
         r.Service<IDrivenElements>(this);
 
@@ -120,6 +130,38 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
             return Json(e.With(attrs: attrs), created: false);
         });
 
+        // {source, cell}: what a notebook cell's last run made, as it is now (Select what this cell made): {ids, gone, edited, changed, sha256, at, mode}.
+        r.Query("cellOutputs", (q, a) => ScriptOutputs.Describe(q.Model, Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource), Text((string?)a["cell"], "cell", ScriptOutputs.MaxCell),
+            cls => q.Describe(cls)?.Kind is { } kind && kind is not ("type" or "resource")));
+
+        // {id}: the notebook and cell whose last run made the element ({source, cell, script}), null when none (its Properties say so).
+        r.Query("madeBy", (q, a) => ScriptOutputs.MadeBy(q.Model, (string?)a["id"] ?? ""));
+
+        // {source, cells: [id]}: what the cells' last runs made that was changed since by another step (the question before a run that replaces it).
+        r.Query("cellConflicts", (q, a) => ScriptOutputs.Edited(q.Model, Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource),
+            (a["cells"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>()));
+
+        // {source, cell}: Delete what this cell made, one undo step (Undo brings it back); the values it changed on other elements stay, and so
+        // do the types and resources it made.
+        r.Command("deleteCellOutputs", "Delete what the cell made", (ctx, a) =>
+        {
+            var source = Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource);
+            var cell = Text((string?)a["cell"], "cell", ScriptOutputs.MaxCell);
+            if (ScriptOutputs.Find(ctx.Model, source, cell) is not { } record) return new JsonObject { ["deleted"] = 0 };
+            var r = ScriptOutputs.Read(record);
+            // Its elements, with what hangs on them; the types and materials it made stay (a wall drawn since may use them).
+            var ids = r.Created.Where(m => ctx.Model.Get(m.Id) != null && ctx.Describe(m.Class)?.Kind is { } kind && kind is not ("type" or "resource"))
+                .Select(m => (JsonNode)m.Id).ToArray();
+            if (ids.Length > 0)
+            {
+                var catalog = ctx.Services as ModuleCatalog ?? throw new CommandException("No commands here.");
+                (catalog.Command("element.delete") ?? throw new CommandException("Unknown command „element.delete”.")).Handler(ctx, new JsonObject { ["ids"] = new JsonArray(ids) });
+            }
+            if (r.Changes.Count == 0) ctx.Remove(record.Id);
+            else ctx.Replace(record.With(attrs: ScriptOutputs.Attrs(r with { Created = [] })));
+            return new JsonObject { ["deleted"] = ids.Length };
+        });
+
         // The project's scripts, by name: their ids, names, descriptions, hashes and sizes (no code).
         r.Query("list", (q, _) => new JsonArray(All(q.Model).Select(e => (JsonNode)Json(e, created: false)).ToArray()));
 
@@ -134,6 +176,9 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
             return o;
         });
     }
+
+    static string Text(string? value, string what, int max) =>
+        value?.Trim() is { Length: > 0 } t && t.Length <= max ? t : throw new CommandException($"Which {what}?");
 
     static IEnumerable<Entity> All(IModelView m) => m.OfClass(Class).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase);
 
@@ -176,7 +221,7 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
 
     // ── a script changes through the commands above only ──
 
-    public bool Drives(IModelView m, Entity e) => e.Class == Class;
+    public bool Drives(IModelView m, Entity e) => e.Class is Class or ScriptOutputs.Class;
 
     /// <summary>What a guest is told when a generic command reaches a project's script (the host's, as the scripting.* commands are).</summary>
     public const string HostOnly = "Only the host can do that.";

@@ -292,6 +292,24 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
         // Stage 4: a script's tool (what its run calls) and where the script is (the window's key for it, said back with the tools it registers).
         var tool = console ? null : ToolOf(p["tool"] as JsonObject);
         var source = ((string?)p["source"])?.Trim() is { Length: > 0 and <= 300 } s ? s : null;
+        // A notebook's cell, or a Run all's cells (docs/plan-python-notebook-2.md §1.3): what their last runs made is replaced in the step.
+        var outputs = console || tool != null ? null : OutputsOf(p, source, code);
+        var cells = outputs != null && p["cells"] is JsonArray ? CellsOf(p) : null;
+        if (outputs != null && OutputsConflicts != null)
+        {
+            switch ((string?)p["confirm"])
+            {
+                case "keep": outputs["keep"] = true; break;
+                case "replace": break;
+                default:
+                {
+                    // Elements the cells made and someone changed since: the window asks (Replace / Keep mine / Stop) and runs again with its answer.
+                    var edited = await OutputsConflicts(outputs);
+                    if (edited.Count > 0) return new JsonObject { ["run"] = null, ["conflicts"] = edited };
+                    break;
+                }
+            }
+        }
         int id;
         await _lock.WaitAsync();
         try
@@ -306,12 +324,55 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
             id = ++_nextRun;
             _running = id;
             _stopping = false;
-            await Send(new JsonObject { ["op"] = "run", ["id"] = id, ["code"] = code, ["name"] = name, ["console"] = console, ["echo"] = echo, ["tool"] = tool?.DeepClone(), ["source"] = source });
+            await Send(new JsonObject
+            {
+                ["op"] = "run", ["id"] = id, ["code"] = code, ["name"] = name, ["console"] = console, ["echo"] = echo, ["tool"] = tool?.DeepClone(), ["source"] = source,
+                ["outputs"] = outputs?.DeepClone(), ["cells"] = cells,
+            });
         }
         finally { _lock.Release(); }
         await output(new JsonObject { ["type"] = "start", ["id"] = id, ["name"] = name, ["console"] = console, ["tool"] = tool, ["source"] = source });
         return new JsonObject { ["run"] = id, ["version"] = _python?.Version.ToString() };
     }
+
+    /// <summary>
+    /// What the window's question before a cell's run asks the session (set by the hub): the elements the cells' last runs
+    /// made that were changed since (<c>scripting.cellConflicts</c>); none when nothing is set (the tests' host).
+    /// </summary>
+    public Func<JsonObject, Task<JsonArray>>? OutputsConflicts { get; set; }
+
+    /// <summary>
+    /// <c>script.run {cell, mode?} | {cells: [{id, code, mode?}]}</c> as <c>doc.begin</c>'s <c>outputs</c>: the notebook's key
+    /// (<c>source</c>; a notebook not saved anywhere is <c>new:</c>, kept for the session only), each cell's id, mode and
+    /// code's SHA-256. Null when the run is not a notebook cell's.
+    /// </summary>
+    public static JsonObject? OutputsOf(JsonObject p, string? source, string code)
+    {
+        var key = source ?? "new:";
+        if (p["cells"] is JsonArray list)
+        {
+            var cells = new JsonArray();
+            foreach (var n in list)
+            {
+                if (n is not JsonObject c || ((string?)c["id"])?.Trim() is not { Length: > 0 and <= ScriptOutputs.MaxCell } cid) throw new CommandException("Each cell of a run has its id.");
+                var cm = (string?)c["mode"] ?? "replace";
+                if (cm is not ("replace" or "append")) throw new CommandException("A cell's run replaces what it made, or appends to it.");
+                cells.Add(new JsonObject { ["id"] = cid, ["mode"] = cm, ["sha256"] = HashOf((string?)c["code"] ?? "") });
+            }
+            if (cells.Count == 0) return null;
+            if (cells.Count > ScriptOutputs.MaxCells) throw new CommandException($"A run has at most {ScriptOutputs.MaxCells} cells.");
+            return new JsonObject { ["source"] = key, ["cells"] = cells };
+        }
+        if (((string?)p["cell"])?.Trim() is not { Length: > 0 } cell) return null;
+        if (cell.Length > ScriptOutputs.MaxCell) throw new CommandException("A notebook cell's id is at most 100 characters.");
+        var mode = (string?)p["mode"] ?? "replace";
+        if (mode is not ("replace" or "append")) throw new CommandException("A cell's run replaces what it made, or appends to it.");
+        return new JsonObject { ["source"] = key, ["cells"] = new JsonArray(new JsonObject { ["id"] = cell, ["mode"] = mode, ["sha256"] = HashOf(code) }) };
+    }
+
+    /// <summary>A Run all's cells for the kernel, each its id and code, run one after the other in the one step (<c>doc.cell</c> before each).</summary>
+    static JsonArray CellsOf(JsonObject p) =>
+        new([.. (p["cells"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (JsonNode)new JsonObject { ["id"] = ((string?)c["id"])?.Trim(), ["code"] = (string?)c["code"] ?? "" })]);
 
     async Task<JsonObject> Inspect()
     {

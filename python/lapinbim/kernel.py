@@ -173,25 +173,58 @@ def _run(job: dict, namespace: dict, step: bool) -> dict:
     echo_last = console or bool(job.get("echo"))
     tool = job.get("tool") if isinstance(job.get("tool"), dict) and not console else None
     source = job.get("source") if isinstance(job.get("source"), str) else None
+    # A notebook's cells (docs/plan-python-notebook-2.md §1.3): what their last runs made is replaced in the step (doc.begin's
+    # outputs); a Run all's cells run one after the other, each marked (doc.cell) so the engine knows which cell made what.
+    outputs = job.get("outputs") if isinstance(job.get("outputs"), dict) and not console and tool is None else None
+    cells = job.get("cells") if isinstance(job.get("cells"), list) and outputs is not None else None
     filename = name if not console else "<console>"
-    linecache.cache[filename] = (len(code), None, code.splitlines(True), filename)
+    parts = [(None, filename, code)]
+    if cells:
+        parts = [(str(c.get("id") or ""), f"{name} [{c.get('id')}]", str(c.get("code") or "")) for c in cells if isinstance(c, dict)] or parts
+    for _cell, part_name, part_code in parts:
+        linecache.cache[part_name] = (len(part_code), None, part_code.splitlines(True), part_name)
     result: dict = {"ok": True, "interrupted": False, "kept": False, "error": None, "line": None, "traceback": None}
     began = False
     try:
         if step:
-            lapinbim.call("doc.begin", {"label": name})
+            begin = {"label": name}
+            if outputs is not None:
+                begin["outputs"] = outputs
+            begun = lapinbim.call("doc.begin", begin)
             began = True
-        tree = ast.parse(code, filename, "exec")
-        echo = None
-        if echo_last and tree.body and isinstance(tree.body[-1], ast.Expr):
-            echo = ast.Expression(tree.body.pop().value)
-        compiled = compile(tree, filename, "exec")
-        shown = compile(echo, filename, "eval") if echo is not None else None
+            if outputs is not None and isinstance(begun, dict) and not begun.get("joined"):
+                _emit({"type": "outputs", "id": _current, "source": source, "deleted": begun.get("deleted", 0),
+                       "restored": begun.get("restored", 0), "kept": begun.get("kept") or [], "keptEdited": begun.get("keptEdited") or []})
         # What lapin.ui.tool registers while the script loads: a Run from the panel says it back; a tool's run finds its function there.
         _ui._functions = {}
         _ui._palettes = {}
         _ui._within = []
         _ui._registered = [] if not console else None
+        if len(parts) > 1 or parts[0][0] is not None:
+            # A Run all's cells: each its own code, in the one namespace and step; the last one's last expression is shown.
+            for i, (cell_id, part_name, part_code) in enumerate(parts):
+                filename = part_name
+                if step:
+                    lapinbim.call("doc.cell", {"cell": cell_id})
+                tree = ast.parse(part_code, part_name, "exec")
+                echo = None
+                if echo_last and i == len(parts) - 1 and tree.body and isinstance(tree.body[-1], ast.Expr):
+                    echo = ast.Expression(tree.body.pop().value)
+                compiled = compile(tree, part_name, "exec")
+                if i < len(parts) - 1:
+                    _armed = True
+                    if _stop_asked:
+                        raise KeyboardInterrupt
+                    exec(compiled, namespace)
+                    _armed = False
+            code = parts[-1][2]
+        else:
+            tree = ast.parse(code, filename, "exec")
+            echo = None
+            if echo_last and tree.body and isinstance(tree.body[-1], ast.Expr):
+                echo = ast.Expression(tree.body.pop().value)
+            compiled = compile(tree, filename, "exec")
+        shown = compile(echo, filename, "eval") if echo is not None else None
         if tool is not None:
             # A tool's run: the script in a namespace of its own, never the console's.
             namespace = {"__name__": "__main__" if tool.get("main") else "__lapin_tool__", "__builtins__": builtins, "lapin": lapinbim}

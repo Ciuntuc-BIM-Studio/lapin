@@ -57,6 +57,16 @@ Ultimul rând al unei celule, când e o valoare, se arată sub celulă, ca în J
 - **Oprește** oprește rularea; nu se păstrează nimic din ce a făcut. Unui script care nu se oprește în două secunde i se închide Python-ul.
 - **Repornește** pornește Python din nou: numele păstrate de celule și de terminal se uită. **Repornește și rulează tot** le face pe amândouă: așa verifici că notebook-ul rulează singur, de sus.
 
+### Rulată din nou, celula înlocuiește ce a făcut
+
+O celulă rulată a doua oară nu adaugă o a doua copie: în singurul ei pas de anulare ia mai întâi ce a făcut rularea ei trecută, pune la loc valorile pe care le schimbase altor elemente, rulează și dă ce face acum **aceleași id-uri** ca înainte (primul perete nou ia id-ul primului perete vechi și tot așa), așa că etichetele, cotele, planșele și extrasele care arătau spre elementele vechi merg mai departe. **Anulează** aduce înapoi, întreg, rezultatul de dinainte. **Rulează tot** face la fel pentru fiecare celulă, tot ca un singur pas de anulare.
+
+- O celulă care trebuie să adauge de fiecare dată (încă un stâlp la fiecare rulare) se marchează `# %% append`: rulările ei se adună.
+- Dacă ai schimbat de mână un element făcut de celulă (mutat, redenumit, editat), rularea întreabă întâi: **Înlocuiește-le** (rezultatul nou al celulei), **Le păstrez pe ale mele** (elementul tău rămâne și de acum e al tău) sau **Oprește rularea**.
+- O valoare schimbată de celulă unuia dintre elementele tale și schimbată din nou de altcineva între timp rămâne cum e, iar terminalul spune asta.
+- Pe o celulă de cod, **Selectează ce a făcut celula** îi selectează elementele în vederi, iar **Șterge ce a făcut celula** le șterge (un singur pas de anulare).
+- Ce a făcut fiecare celulă se păstrează în proiect pentru scripturile proiectului (salvat cu fișierul, niciodată scris pe elemente sau într-un export IFC); pentru un notebook din dosarul tău sau unul nou, doar în sesiunea aceasta.
+
 ## Celulele AI
 
 O celulă **Prompt AI** cere unui model **Ollama** de pe acest calculator Python-ul celulei de sub ea: scrii ce trebuie să facă (*șase stâlpi la 4 m unul de altul, pe X, la parter*), apoi **Generează** (**Shift+Enter**). Codul se scrie în celula de dedesubt pe măsură ce vine; **nu rulează niciodată singur**: citește-l, apoi rulează-l. **Oprește** oprește modelul.

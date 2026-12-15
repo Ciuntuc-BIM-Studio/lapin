@@ -10,6 +10,8 @@ Asked by the user on 15.12.2026 (in Romanian), after EngineeringPAD (`../Eginner
 
 Decisions 3500–3505 (`docs/decisions-pending.md`), approved by the user on 15.12.2026 with every proposal of §4; stages 1 and 2 started the same day. Open, MIT, in the `scripting` module; the contracts of decisions 489 and 897 stay: a notebook is still a `.py` file with `# %%` markers that runs from a terminal, a run is still one undo step, generated code is never run by itself.
 
+**Status of stage 2 (15.12.2026): built** on branch `feat/notebook-stage2`. A cell run again replaces what its last run made in its one step (`doc.begin {outputs}`, `Session.ScriptOutputs.cs`): delete, restore where unchanged since, run, the old GlobalIds given again per class in order (`History.Reuse`); hand-edited outputs asked about (Replace them / Keep mine / Stop the run); `replace`/`append` per cell (`NotebookCell.runMode`); Run all runs its cells one after the other in one step, each element attributed to its cell (`doc.cell`); `LapinScriptOutputs` saved in the package for project scripts, session only for the others, never in IFC; Select / Delete what this cell made. Left: `key=` pairing on create commands; *Made by script X, cell Y* in Properties (the `scripting.madeBy` query exists, the panel line does not); relationship-only edits (an element moved to another storey) are not seen as hand edits; an element of the user's hosted in a generated one goes with it when it is replaced, as with Delete. Details in `docs/python.md` (A notebook cell run again replaces what it made).
+
 ## 0. What exists (15.12.2026)
 
 - `ui/src/modules/scripting/notebook.ts`: cells `code`, `markdown`, `prompt`; ids `c1, c2…` made per session (not saved); outputs per session only.

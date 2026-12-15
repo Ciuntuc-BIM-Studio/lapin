@@ -89,14 +89,22 @@ export interface ScriptingState {
   recorded: string[];
   recordSelection: boolean;
   trust: TrustState;
-  asking: { code: string; sha: string; name: string; cellId?: string | null; echo?: boolean } | null;
+  asking: { code: string; sha: string; name: string; cellId?: string | null; echo?: boolean; outputs?: CellOutputs } | null;
   /** Ollama status and AI prompt cell generation state. */
   ollama: OllamaStatus | null;
   aiBusyCellId: string | null;
   aiStatus: string | null;
   /** Pending partial conversion warning when a cell has lines not natively convertible to a graph. */
   graphWarning: GraphWarning | null;
+  /** A cell's run waiting for the user's answer: elements its last run made were changed by hand since (decision 3502). */
+  conflict: CellConflict | null;
 }
+
+/** What a cell's run replaces in the engine (decision 3502): one cell with its mode, or a Run all's cells. */
+export interface CellOutputs { cell?: string; mode?: 'replace' | 'append'; cells?: { id: string; code: string; mode: 'replace' | 'append' }[] }
+/** An element a cell made that someone changed since, as the engine lists it. */
+export interface EditedOutput { id: string; class: string; name: string; cell: string }
+export interface CellConflict { items: EditedOutput[]; code: string; name: string; source?: string; cellId: string | null; echo: boolean; outputs: CellOutputs }
 
 export const NEW_SCRIPT = `# %% [markdown]
 # ## Lapin Python Notebook
@@ -147,6 +155,7 @@ export const useScripting = create<ScriptingState>(() => ({
   aiBusyCellId: null,
   aiStatus: null,
   graphWarning: null,
+  conflict: null,
 }));
 
 /** The panel's messages console (decision 538): kept while the panel is closed, so a tool that failed is there when it opens. */
@@ -187,6 +196,9 @@ export function listen(): void {
         pendingCellId = null;
       }
     }
+    // A cell run again (decision 3502): values someone changed since the cell's last run were kept, not put back.
+    const kept = (e as { type?: string; kept?: unknown[] }).type === 'outputs' ? (e as { kept?: unknown[] }).kept ?? [] : [];
+    if (kept.length) say('info', 'Values the cell changed that were changed again since were kept as they are.');
     const row = runMessages(e, typeof e.id === 'number' ? runs.get(e.id) ?? (e.type === 'done' && !e.console ? e.name ?? 'Script' : null) : null);
     if (row.length) scriptLog.add(...row);
     const cellId = typeof e.id === 'number' ? runCellMap.get(e.id) ?? s.runningCellId : s.runningCellId;
@@ -388,7 +400,7 @@ export function sourceKeyOf(source: ScriptSource): string | undefined {
 }
 
 /** Run arbitrary code (console REPL or whole script). A project's script asks trust first. */
-export async function run(code: string, console: boolean, opts?: { cellId?: string | null; echo?: boolean; label?: string }): Promise<void> {
+export async function run(code: string, console: boolean, opts?: { cellId?: string | null; echo?: boolean; label?: string; outputs?: CellOutputs }): Promise<void> {
   if (engineInBrowser || get().running != null || !code.trim()) return;
   const s = get();
   const name = opts?.label ?? stepName(s.projectId ? projectScript(s.projectId)?.name ?? null : s.file, console);
@@ -399,12 +411,12 @@ export async function run(code: string, console: boolean, opts?: { cellId?: stri
       const sha = await sha256(s.code);
       if (asksTrust(source, sha, s.trust)) {
         const known = await engine.call<{ trusted: boolean }>('script.trusted', { sha256: sha }).then((r) => r.trusted, () => false);
-        if (!known) { set({ asking: { code, sha, name: source.name, cellId: opts?.cellId ?? null, echo: opts?.echo } }); return; }
+        if (!known) { set({ asking: { code, sha, name: source.name, cellId: opts?.cellId ?? null, echo: opts?.echo, outputs: opts?.outputs } }); return; }
         set({ trust: remember(get().trust, sha, 'trust') });
       }
     }
   }
-  await start(code, name, console, console ? undefined : sourceKeyOf(sourceOf(s)), opts?.cellId ?? null, opts?.echo ?? false);
+  await start(code, name, console, console ? undefined : sourceKeyOf(sourceOf(s)), opts?.cellId ?? null, opts?.echo ?? false, console ? undefined : opts?.outputs);
 }
 
 /** Run a single notebook code cell (with `echo: true` and its own execution count). */
@@ -420,7 +432,8 @@ export async function runCell(cellId: string): Promise<void> {
   set({ cells, execSeq: nextSeq, activeCellId: cellId, graphWarning: null });
 
   const base = stepName(s.projectId ? projectScript(s.projectId)?.name ?? null : s.file, false);
-  await run(cell.source, false, { cellId, echo: true, label: `${base} [#${idx + 1}]` });
+  // Run again, it replaces what its last run made (or adds to it: # %% append), one undo step (decision 3502).
+  await run(cell.source, false, { cellId, echo: true, label: `${base} [#${idx + 1}]`, outputs: { cell: cell.id, mode: cell.runMode ?? 'replace' } });
 }
 
 /** Run all code cells in the notebook as a single atomic undo step. */
@@ -436,7 +449,9 @@ export async function runAllCells(): Promise<void> {
       : c,
   );
   set({ cells, execSeq: seq, graphWarning: null });
-  await run(combined, false, { echo: true });
+  // Each cell run in turn in the one step, so the engine knows what each made and replaces it (decision 3502).
+  const parts = s.cells.filter((c) => c.kind === 'code' && c.source.trim()).map((c) => ({ id: c.id, code: c.source, mode: c.runMode ?? 'replace' as const }));
+  await run(combined, false, { echo: true, outputs: { cells: parts } });
 }
 
 export async function restartAndRunAll(): Promise<void> {
@@ -444,20 +459,27 @@ export async function restartAndRunAll(): Promise<void> {
   await runAllCells();
 }
 
-async function start(code: string, name: string, console: boolean, source?: string, cellId: string | null = null, echo = false): Promise<void> {
+async function start(code: string, name: string, console: boolean, source?: string, cellId: string | null = null, echo = false, outputs?: CellOutputs, confirm?: 'replace' | 'keep'): Promise<void> {
   const s = get();
   pendingCellId = cellId;
   if (console) set({ lines: [...s.lines, { kind: 'in', text: code }], history: rememberLine(s.history, code) });
   else set({ errorLine: null, runningCellId: cellId, lines: [...s.lines, { kind: 'info', text: `▶ ${name}` }] });
   try {
-    await engine.call<{ run: number }>('script.run', {
+    const r = await engine.call<{ run: number | null; conflicts?: EditedOutput[] }>('script.run', {
       code,
       name,
       console,
       echo,
       python: usePrefs.getState().pythonPath,
       ...(source && !console ? { source } : {}),
+      ...(outputs && !console ? outputs : {}),
+      ...(confirm ? { confirm } : {}),
     });
+    // Elements the cell made were changed by hand since: asked once (Replace / Keep mine / Stop), nothing run meanwhile.
+    if (r && r.run == null && r.conflicts?.length && outputs) {
+      pendingCellId = null;
+      set({ runningCellId: null, conflict: { items: r.conflicts, code, name, source, cellId, echo, outputs } });
+    }
   } catch (e) {
     pendingCellId = null;
     set({ runningCellId: null });
@@ -475,7 +497,32 @@ export async function answerTrust(answer: 'trust' | 'once' | 'cancel'): Promise<
     try { await engine.call('script.trust', { sha256: a.sha }); } catch (e) { say('err', message(e)); return; }
     set({ trust: remember(get().trust, a.sha, 'trust') });
   }
-  await start(a.code, stepName(a.name, false), false, source, a.cellId ?? null, a.echo ?? false);
+  await start(a.code, stepName(a.name, false), false, source, a.cellId ?? null, a.echo ?? false, a.outputs);
+}
+
+/** The answer to a cell's run that would replace elements changed by hand (decision 3502): replace them, keep the user's, or stop. */
+export async function answerConflict(answer: 'replace' | 'keep' | 'stop'): Promise<void> {
+  const c = get().conflict;
+  set({ conflict: null });
+  if (!c || answer === 'stop') return;
+  await start(c.code, c.name, false, c.source, c.cellId, c.echo, c.outputs, answer);
+}
+
+/** The notebook's key for what its cells made (the engine's `new:` for one saved nowhere). */
+const outputsSource = () => sourceKeyOf(sourceOf()) ?? 'new:';
+
+/** Select what this cell made: its last run's elements still in the model. */
+export async function selectCellOutputs(cellId: string): Promise<void> {
+  const r = await query<{ ids?: string[] }>('scripting.cellOutputs', { source: outputsSource(), cell: cellId }).catch((e) => { say('err', message(e)); return null; });
+  const ids = r?.ids ?? [];
+  if (!ids.length) { notify('This cell has made nothing that is still in the model.'); return; }
+  useUi.setState({ selected: ids, selection: ids[ids.length - 1] ?? null });
+}
+
+/** Delete what this cell made: one undo step (Undo brings it back). */
+export async function deleteCellOutputs(cellId: string): Promise<void> {
+  try { await execute('scripting.deleteCellOutputs', { source: outputsSource(), cell: cellId }); }
+  catch (e) { say('err', message(e)); }
 }
 
 export async function stop(): Promise<void> {

@@ -60,9 +60,19 @@ public sealed partial class Session
     {
         RefuseIfNotOwner();
         if (_stepDepth > 0) { _stepDepth--; return Empty(); }
+        // A notebook cell's run: what each cell made recorded from the step's own changes, in the step (Session.ScriptOutputs.cs).
+        Transaction? records = null;
+        if (_cellRun is { } run)
+        {
+            _cellRun = null;
+            try { records = WriteCellRecords(run); }
+            catch (ModelException ex) { Console.Error.WriteLine($"[engine] The cell's outputs were not recorded: {ex.Message}"); }
+        }
+        _history.Reuse = null;
         _stepOwner = null;
         if (_history.Commit() is { } t) Emit("tx", t);
-        return Empty();
+        // The record's diff (its entity), made once the step is in the history so its state names the step.
+        return records != null ? DiffAfter(records) : Empty();
     }
 
     /// <summary>
@@ -82,6 +92,8 @@ public sealed partial class Session
 
     Diff RollbackStep()
     {
+        _cellRun = null;
+        _history.Reuse = null;
         _stepOwner = null;
         _stepDepth = 0;
         if (_history.Rollback() is not { } t) return Empty();

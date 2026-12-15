@@ -1089,7 +1089,16 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             // A step held open by a script's run (docs/plan-python-scripting.md §8): its commands one undo step, the connection's own;
             // the host's alone (a guest is refused by AllowedRemote), rolled back by the host when the connection is lost.
             // A begin inside the connection's own open step joins it ({joined: true}): only the outermost commit or rollback ends it.
+            // A notebook cell's run (docs/plan-python-notebook-2.md §1.3): {label, outputs: {source, cell | cells, mode?, keep?}} also
+            // replaces what the cells' last runs made, inside the step (its diff: what was deleted and put back); doc.cell {cell}
+            // marks where the next cell of a Run all begins.
+            case "doc.begin" when p["outputs"] is JsonObject outputs:
+            {
+                var begun = session.BeginCells((string?)p["label"] ?? "Script", outputs, out var cleared);
+                return (begun, cleared);
+            }
             case "doc.begin": return (new JsonObject { ["joined"] = session.Begin((string?)p["label"] ?? "Script") }, null);
+            case "doc.cell": session.MarkCell((string?)p["cell"]); return (new JsonObject { ["cell"] = (string?)p["cell"] }, null);
             case "doc.commit": return (null, session.Commit());
             case "doc.rollback": return (null, session.Rollback());
             case "doc.undo": return (null, session.Undo(session.Author));
