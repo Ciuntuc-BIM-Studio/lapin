@@ -1296,8 +1296,11 @@ export function PlanView() {
     if ((max.x - min.x) / step > 2000 || (max.y - min.y) / step > 2000) return lines;
     const seg = (a: Vec2, b: Vec2) => { const p = toScreen(W(a)), q = toScreen(W(b)); return `M${p.x.toFixed(1)},${p.y.toFixed(1)}L${q.x.toFixed(1)},${q.y.toFixed(1)}`; };
     const isMajor = (v: number) => every > 1 || Math.round(v / step) % major === 0;
-    for (let x = Math.floor(min.x / step) * step; x <= max.x; x += step) lines.push({ d: seg({ x, y: min.y }, { x, y: max.y }), major: isMajor(x) });
-    for (let y = Math.floor(min.y / step) * step; y <= max.y; y += step) lines.push({ d: seg({ x: min.x, y }, { x: max.x, y }), major: isMajor(y) });
+    // By index, not by adding the step: far from the origin (a wall thousands of km long, report #316) x + step can round
+    // back to x, and the loop would never end.
+    const x0 = Math.floor(min.x / step), y0 = Math.floor(min.y / step);
+    for (let i = 0; i <= 2001 && (x0 + i) * step <= max.x; i++) { const x = (x0 + i) * step; lines.push({ d: seg({ x, y: min.y }, { x, y: max.y }), major: isMajor(x) }); }
+    for (let i = 0; i <= 2001 && (y0 + i) * step <= max.y; i++) { const y = (y0 + i) * step; lines.push({ d: seg({ x: min.x, y }, { x: max.x, y }), major: isMajor(y) }); }
     return lines;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, size, measured, toScreen, toWorld, gridPrefs, ucsKey, axes]);
