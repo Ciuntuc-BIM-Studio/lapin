@@ -99,7 +99,19 @@ public sealed record AnalyticalSupport(
 {
     /// <summary>The piles that carry it (decision 1027): each its axis in plan and its axial stiffness; null or none: it rests on the ground.</summary>
     public IReadOnlyList<PileSpring>? Piles { get; init; }
+    /// <summary>The footing's base as EN 1992-1-1 9.8 reads it (a pad or a strip footing, not a pile cap); null: nothing to check.</summary>
+    public AnalyticalFooting? Footing { get; init; }
 }
+
+/// <summary>
+/// A footing's base as the footing checks read it (EN 1992-1-1 9.8.2): <see cref="Kind"/> "pad" or "strip"; the base's
+/// <see cref="Length"/> along its own x axis (a strip's is one metre of its run) and <see cref="Width"/> across, its
+/// <see cref="Height"/>, and what stands on it, <see cref="ColumnLength"/> by <see cref="ColumnWidth"/> along the same axes (a
+/// wall's thickness across a strip). <see cref="Angle"/> turns the x axis from the global X (radians); a strip's x runs along
+/// its axis. <see cref="MaterialId"/> is its concrete. <see cref="Volume"/> is the concrete it holds in m³ (a strip's, per
+/// metre of its run: its footing and its stem), whose weight presses on the soil beside the load the structure gives it.
+/// </summary>
+public sealed record AnalyticalFooting(string Kind, double Length, double Width, double Height, double ColumnLength, double ColumnWidth, double Angle = 0, string? MaterialId = null, double Volume = 0);
 
 /// <summary>
 /// A pile under a support (decision 1027): its axis in plan, its axial stiffness <see cref="Kz"/> (kN/m; the pile's body, E·A/L) and

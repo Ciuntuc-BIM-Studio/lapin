@@ -47,6 +47,138 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         return (f, beam, col);
     }
 
+    static double FootingValue(JsonObject check, string name) => (double)check["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+    static JsonObject FootingCheck(JsonObject footing, string key) => footing["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == key);
+
+    /// <summary>The reactions of a combination (analysis.results) at the nodes on a line at the foot, by the point along x, as [Fx, Fy, Fz, Mx, My, Mz].</summary>
+    static List<(double X, double[] R)> FootReactions(Fixture f, string combination, double y) =>
+        f.Session.Query("analysis.results", new JsonObject { ["combination"] = combination })!["reactions"]!.AsArray().Select(r => r!.AsObject())
+            .Where(r => Math.Abs((double)r["at"]![1]! - y) < 1e-6).Select(r => ((double)r["at"]![0]!, r["f"]!.AsArray().Select(v => (double)v!).ToArray()))
+            .OrderBy(r => r.Item1).ToList();
+
+    [Fact]
+    public void Pad_footings_under_a_concrete_frame_are_checked_to_9_8_2_from_the_reactions_of_the_column_feet()
+    {
+        // Issue 120's footing stage: a 2.00 × 2.00 × 0.80 m pad under each corner column (300 × 300) of the frame, of C25/30. Its soil
+        // pressure is the ULS reaction of the column foot plus the footing's own weight, over the effective area of the moment about the
+        // base (EN 1997-2 Annex 1, the JRC's §4.2.1.1); the critical section is x = b/2 − 0.35 a from the edge with a the column's 0.30 m.
+        var t = AnalysisRunTests.Frame6x4(footings: false);
+        var f = t.F;
+        var type = (string)f.Run("structure.createPadType", new JsonObject
+        {
+            ["steps"] = new JsonArray(new JsonObject { ["length"] = 2.0, ["width"] = 2.0, ["height"] = 0.8 }), ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        (double X, double Y)[] corners = [(0, 0), (6, 0), (6, 4), (0, 4)];
+        var pads = corners.Select(c => (string)f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = c.X, ["y"] = c.Y, ["typeId"] = type })!["id"]!).ToArray();
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 100 });
+        var checks = Q(f, "checks");
+        var listed = checks["footings"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.Equal(pads.Order(), listed.Select(x => (string)x["sourceId"]!).Order());
+        Assert.All(listed, x => { Assert.Equal("pad", (string?)x["kind"]); Assert.True((bool)x["done"]!); Assert.Equal("concrete", (string?)x["material"]); });
+        Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).StartsWith("Footings: the bottom steel and its anchorage by EN 1992-1-1 9.8.2"));
+
+        var one = Q(f, "check", new JsonObject { ["id"] = pads[0] })["footings"]!.AsArray().Single()!.AsObject();
+        Assert.Equal([2.0, 2.0, 0.8], [(double)one["length"]!, (double)one["width"]!, (double)one["height"]!]);
+        Assert.Equal(["footing.bars", "footing.tension", "footing.anchorage", "footing.anchorageFull"], one["checks"]!.AsArray().Select(c => (string)c!["key"]!));
+        var tension = FootingCheck(one, "footing.tension");
+        Assert.Equal(0.895, FootingValue(tension, "x"), 9);     // 1.00 − 0.35 · 0.30: the column's own size reached the check
+
+        // The corner column's foot at (0, 0): its reaction in the combination the check names, and what the pad adds. The moment about
+        // the base is the foot's own plus the horizontal forces' arm, the pad's 0.80 m (the foot sits on its top); the load acts at
+        // eL = My/N along x and eB = Mx/N across, each taking 2e off the 2.00 m.
+        var r = FootReactions(f, (string)tension["combination"]!, 0).Single(x => Math.Abs(x.X) < 1e-6).R;
+        var n = r[2] + 1.35 * 25 * 2.0 * 2.0 * 0.8;
+        var eL = Math.Abs(r[4] + 0.8 * r[0]) / n;
+        var eB = Math.Abs(r[3] - 0.8 * r[1]) / n;
+        var sigma = n / ((2 - 2 * eL) * (2 - 2 * eB));
+        Assert.True(eL > 0.05 && eB > 0.02, $"eL {eL}, eB {eB}: the frame's base moments are part of the load");
+        Assert.Equal(n, FootingValue(tension, "NEd"), 3);
+        Assert.Equal(sigma, FootingValue(tension, "σEd"), 3);
+        Assert.Equal(sigma - 1.35 * 25 * 0.8, FootingValue(tension, "σ'Ed"), 3);
+        // The mirror footing under (6, 0) takes the mirror moments: the same pressure.
+        Assert.Equal((double)listed.Single(x => (string)x["sourceId"]! == pads[0])["utilisation"]!, (double)listed.Single(x => (string)x["sourceId"]! == pads[1])["utilisation"]!, 6);
+    }
+
+    [Fact]
+    public void A_footing_of_a_material_without_a_strength_or_on_springs_is_left_out_with_a_note_saying_why()
+    {
+        // The frame's own footings are of the project's default "Reinforced concrete", which has no class: nothing to check them with.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        var plain = Q(f, "checks");
+        Assert.Empty(plain["footings"]!.AsArray());
+        Assert.Contains(plain["notes"]!.AsArray(), n => ((string)n!).StartsWith("Footings not checked: ") && ((string)n!).Contains("(no fck: Reinforced concrete)"));
+        Assert.DoesNotContain(plain["notes"]!.AsArray(), n => ((string)n!).StartsWith("Footings: the bottom steel"));
+
+        // Pads of C25/30 on springs (the geotechnical engineer's: the soil's pressure is theirs): left out too.
+        var t2 = AnalysisRunTests.Frame6x4(footings: false);
+        var f2 = t2.F;
+        var type = (string)f2.Run("structure.createPadType", new JsonObject
+        {
+            ["steps"] = new JsonArray(new JsonObject { ["length"] = 2.0, ["width"] = 2.0, ["height"] = 0.8 }), ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        var pads = new[] { (0, 0), (6, 0), (6, 4), (0, 4) }.Select(c => (string)f2.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t2.Ground, ["x"] = c.Item1, ["y"] = c.Item2, ["typeId"] = type })!["id"]!).ToArray();
+        f2.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t2.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 100 });
+        Assert.Equal(4, Q(f2, "checks")["footings"]!.AsArray().Count);
+        f2.Run("analysis.setSupport", new JsonObject { ["ids"] = new JsonArray(pads.Select(x => (JsonNode)x).ToArray()), ["springs"] = new JsonArray(null, null, 50000, null, null, null) });
+        var onSprings = Q(f2, "checks");
+        Assert.Empty(onSprings["footings"]!.AsArray());
+        Assert.Contains(onSprings["notes"]!.AsArray(), n => ((string)n!).Contains("(on springs)"));
+        // And under ACI 318-25 the chapter 13 footings are not in this stage: said once, no footing listed.
+        f2.Run("analysis.setSupport", new JsonObject { ["ids"] = new JsonArray(pads.Select(x => (JsonNode)x).ToArray()), ["springs"] = null });
+        f2.Run("analysis.setDesign", new JsonObject { ["concreteStandard"] = "ACI318-25" });
+        var aci = Q(f2, "checks");
+        Assert.Empty(aci["footings"]!.AsArray());
+        Assert.Contains(aci["notes"]!.AsArray(), n => ((string)n!).StartsWith("Footings: ACI 318-25's"));
+    }
+
+    [Fact]
+    public void A_strip_footing_under_a_concrete_wall_is_checked_across_its_width_at_its_most_loaded_station()
+    {
+        // A concrete wall 6 m long, 3 m high, 200 mm (density 2500 kg/m³), on a strip footing of C25/30 1.00 m wide and 0.40 m deep with
+        // a 1.40 m stem. The wall's own weight is the only load, so the footing sits under N per metre and no moment across. The wall's
+        // mesh gives the foot a reaction at every 0.5 m; each takes the strip's length half way to its neighbours (the ends' 0.25 m),
+        // and the check reads the station that presses the soil hardest, plus the footing's and its stem's weight.
+        var f = LoadCaseTests.F();
+        var wt = (string)f.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "C25 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        var st = (string)f.Run("structure.createStripType", new JsonObject
+        {
+            ["name"] = "Strip 1000", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+            ["footingWidth"] = 1.0, ["footingHeight"] = 0.4, ["stemHeight"] = 1.4, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        f.Run("material.setData", new JsonObject
+        {
+            ["id"] = f.Model.OfClass(IfcClass.Material).First(m => m.Name == AnalysisRunTests.Concrete).Id,
+            ["params"] = new JsonArray(new JsonObject { ["pset"] = "Pset_MaterialCommon", ["name"] = "MassDensity", ["value"] = 2500 }),
+        });
+        f.Wall(0, 0, 6, 0, wt, height: 3);
+        var strip = (string)f.Run("structure.addStripFooting", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = st })!["id"]!;
+        f.Run("analysis.defaultCases", []);
+        var checks = Q(f, "checks");
+        var listed = Assert.Single(checks["footings"]!.AsArray())!.AsObject();
+        Assert.Equal("strip", (string?)listed["kind"]);
+        var one = Q(f, "check", new JsonObject { ["id"] = strip })["footings"]!.AsArray().Single()!.AsObject();
+        Assert.Equal([1.0, 1.0, 0.4], [(double)one["length"]!, (double)one["width"]!, (double)one["height"]!]);
+        Assert.Equal(["footing.bars", "footing.tension", "footing.anchorage", "footing.anchorageFull"], one["checks"]!.AsArray().Select(c => (string)c!["key"]!));
+        var tension = FootingCheck(one, "footing.tension");
+        Assert.Contains("Across the strip.", (string?)tension["note"]);
+        Assert.Equal(0.43, FootingValue(tension, "x"), 9);       // b/2 − 0.35 a = 0.50 − 0.35 · 0.20 (the stem's core)
+
+        var feet = FootReactions(f, (string)tension["combination"]!, 0);
+        Assert.Equal(13, feet.Count);
+        double Share(int i) => i == 0 || i == feet.Count - 1 ? (feet[1].X - feet[0].X) / 2 : (feet[i + 1].X - feet[i - 1].X) / 2;
+        // The weight on the soil adds the footing (1.00 × 0.40) and the stem (0.20 × 1.40), 0.68 m² of concrete per metre, at 1.35 · 25.
+        var onSoil = Enumerable.Range(0, feet.Count).Max(i => feet[i].R[2] / Share(i)) + 1.35 * 25 * (1.0 * 0.4 + 0.2 * 1.4);
+        Assert.Equal(onSoil, FootingValue(tension, "NEd"), 3);
+        // Nothing but the wall's weight acts, so the foot has no moment across to speak of: the pressure is N over the full 1.00 m.
+        Assert.Equal(onSoil, FootingValue(tension, "σEd"), 1);
+        Assert.Equal(onSoil - 1.35 * 25 * 0.4, FootingValue(tension, "σ'Ed"), 1);
+    }
+
     [Fact]
     public void A_beams_slab_gives_its_web_flange_shear_check_with_the_slabs_own_thickness()
     {

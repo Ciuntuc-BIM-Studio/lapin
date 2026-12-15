@@ -8,8 +8,8 @@ import { useResults } from './useResults';
 import { useAnalysis } from './hooks';
 import { Field, UtilisationBar } from './ChecksSection';
 import {
-  barReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, SYSTEM_LABEL, valuesText,
-  type BarReinforcementDto, type DesignOptionsDto, type ElementCheckDto, type ElementChecksDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
+  barReinforcementText, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, SYSTEM_LABEL, valuesText,
+  type BarReinforcementDto, type DesignOptionsDto, type ElementCheckDto, type ElementChecksDto, type FootingReinforcementDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
 } from './checks';
 import { BAR_CLASSES } from './results';
 
@@ -32,7 +32,7 @@ export function ChecksProps({ node }: { node: NodeDto }) {
   const run = useResults((s) => s.run);
   const stale = useResults((s) => s.stale);
   const { data, asked } = useElementChecks(node.id);
-  const all: ElementCheckDto[] = data ? [...data.members, ...data.surfaces, ...data.walls] : [];
+  const all: ElementCheckDto[] = data ? [...data.members, ...data.surfaces, ...data.walls, ...(data.footings ?? [])] : [];
   return (
     <>
       <div data-testid="element-checks">
@@ -79,14 +79,15 @@ function Member({ m }: { m: ElementCheckDto }) {
         </table>
       )}
       {(m.notes ?? []).map((n, i) => <p key={i} className="muted small">{n}</p>)}
-      {m.reinforcement && <Reinforcement r={m.reinforcement} />}
+      {m.reinforcement && <Reinforcement r={m.reinforcement} kind={m.kind} />}
     </div>
   );
 }
 
-function Reinforcement({ r }: { r: BarReinforcementDto | ReinforcementLayersDto }) {
-  const layers = 'asxBottom' in r;
-  const rows = layers ? LAYERS.map((l) => ({ label: LAYER_LABEL[l], value: `${formatArea((r as ReinforcementLayersDto)[l])} cm²/m` })) : barReinforcementText(r as BarReinforcementDto);
+function Reinforcement({ r, kind }: { r: BarReinforcementDto | ReinforcementLayersDto | FootingReinforcementDto; kind: string }) {
+  const rows = 'asxBottom' in r
+    ? LAYERS.map((l) => ({ label: LAYER_LABEL[l], value: `${formatArea(r[l])} cm²/m` }))
+    : 'barsL' in r ? footingReinforcementText(r, kind) : barReinforcementText(r);
   if (rows.length === 0) return null;
   return (
     <dl className="fields" data-testid="element-reinforcement">

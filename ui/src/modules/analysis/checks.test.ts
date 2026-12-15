@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
+  barReinforcementText, filterRows, footingReinforcementText, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, PROJECT_FIELDS, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -56,6 +56,31 @@ describe('the members by element', () => {
     expect(by.get('a')).toBe(0.7);
     expect(by.get('s')).toBeNull();
     expect(by.get('w')).toBe(1.4);
+  });
+});
+
+describe('the footings (EN 1992-1-1 9.8.2)', () => {
+  const footing = (id: string, u: number, extra: Partial<CheckedDto> = {}): CheckedDto => member(id, id, u, { material: 'concrete', kind: 'pad', ...extra });
+  it('gives a footing its utilisation for the colours beside the bars and slabs', () => {
+    const c: ChecksDto = { ok: true, indicative: true, members: [member('a#1', 'a', 0.3)], surfaces: [], walls: [], footings: [footing('f', 0.97)], notes: [] };
+    expect(utilisationBySource(c).get('f')).toBe(0.97);
+    // An older engine lists no footings.
+    expect(utilisationBySource({ ...c, footings: undefined }).has('f')).toBe(false);
+  });
+  it('lists a pad\'s whole bars each way and a strip\'s across it, the strip having none along', () => {
+    const r = { asL: 19.633, asB: 21.4, barsL: 10, barsB: 11 };
+    expect(footingReinforcementText(r, 'pad')).toEqual([
+      { label: 'Bottom bars along the length (L)', value: '10 bars · 19.6 cm² required' },
+      { label: 'Bottom bars along the width (B)', value: '11 bars · 21.4 cm² required' },
+    ]);
+    expect(footingReinforcementText({ asL: 0, asB: 4.482, barsL: 0, barsB: 4 }, 'strip')).toEqual([
+      { label: 'Bottom bars across the strip (per metre)', value: '4 bars · 4.48 cm² required' },
+    ]);
+  });
+  it('has its own cover among the project\'s design values, typed in mm and kept in m', () => {
+    const f = PROJECT_FIELDS.find((x) => x.key === 'footingCover')!;
+    expect(projectText(0.07, f.scale)).toBe('70');
+    expect(projectValue('70', f.scale)).toBe(0.07);
   });
 });
 

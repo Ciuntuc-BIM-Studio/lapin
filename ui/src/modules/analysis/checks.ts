@@ -31,6 +31,8 @@ export interface BestPracticeDto {
 export interface BestPracticeScopeDto { key: string; name: string; measured: string; notMeasured: string }
 export interface ChecksDto {
   ok: boolean; indicative: boolean; ms?: number; members: CheckedDto[]; surfaces: SurfaceCheckedDto[]; walls: CheckedDto[]; notes: string[];
+  /** The pad and strip footings (EN 1992-1-1 9.8.2); none from an older engine. */
+  footings?: CheckedDto[];
   /** The standards the run took for concrete and steel. */
   standards?: { concrete: DesignStandardDto; steel: DesignStandardDto };
   /** What a module's walls must carry wherever they are shown (the experimental earth module's notice); none from an older engine. */
@@ -45,10 +47,12 @@ export interface CheckLineDto {
   combination?: string; combinationName?: string; x?: number; values?: CheckValueDto[]; note?: string;
 }
 export interface BarReinforcementDto { bottom?: number; top?: number; total?: number; stirrups?: number; side?: number; unit?: string }
+/** A footing's bottom steel each way (cm², whole bars of the project's diameter): a strip's is across it, per metre of its run. */
+export interface FootingReinforcementDto { asL: number; asB: number; barsL: number; barsB: number; unit?: string }
 export interface ElementCheckDto extends CheckedDto {
-  checks: CheckLineDto[]; notes?: string[]; reinforcement?: BarReinforcementDto | ReinforcementLayersDto | null;
+  checks: CheckLineDto[]; notes?: string[]; reinforcement?: BarReinforcementDto | ReinforcementLayersDto | FootingReinforcementDto | null;
 }
-export interface ElementChecksDto { id: string; indicative: boolean; members: ElementCheckDto[]; surfaces: ElementCheckDto[]; walls: ElementCheckDto[] }
+export interface ElementChecksDto { id: string; indicative: boolean; members: ElementCheckDto[]; surfaces: ElementCheckDto[]; walls: ElementCheckDto[]; footings?: ElementCheckDto[] }
 
 export interface WallForceDto { value: number; combination?: string; combinationName?: string }
 export interface WallDto {
@@ -65,7 +69,7 @@ export interface DesignOptionsDto {
   project: Record<string, number | string> | null;
   /** The steel the project's bars take, and the fyk the rules give it (Pa; null: none known), for "fyk from the bars' steel". */
   steel?: string; steelFyk?: number | null;
-  defaults: { serviceClass: number; cover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string; exposureClass?: string };
+  defaults: { serviceClass: number; cover: number; footingCover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string; exposureClass?: string };
   /** The standards a project may take, each material's Eurocode first (the default). */
   standards?: DesignStandardDto[];
   systems: string[];
@@ -205,10 +209,10 @@ export function summary(rows: readonly { utilisation: number | null }[]): { chec
   return { checked, over, worst };
 }
 
-/** An element's utilisation for colouring (the worst of its pieces), by its id; slabs, walls and bars alike. */
+/** An element's utilisation for colouring (the worst of its pieces), by its id; slabs, walls, footings and bars alike. */
 export function utilisationBySource(c: ChecksDto): Map<string, number | null> {
   const out = new Map<string, number | null>();
-  for (const m of [...c.members, ...c.surfaces, ...c.walls]) {
+  for (const m of [...c.members, ...c.surfaces, ...c.walls, ...(c.footings ?? [])]) {
     const u = isChecked(m) ? m.utilisation : null;
     const had = out.get(m.sourceId);
     if (had === undefined || (u !== null && (had === null || u > had))) out.set(m.sourceId, u);
@@ -223,6 +227,14 @@ export type Layer = typeof LAYERS[number];
 export const LAYER_LABEL: Record<Layer, string> = { asxBottom: 'Bottom x', asyBottom: 'Bottom y', asxTop: 'Top x', asyTop: 'Top y' };
 
 export interface SurfaceRow extends ElementRow { surfaceKind: string; layers: ReinforcementLayersDto | null }
+
+/** A footing's bottom steel as rows: bars and area each way; a strip has the one across it, per metre of its run. */
+export function footingReinforcementText(r: FootingReinforcementDto, kind: string): { label: string; value: string }[] {
+  const way = (label: string, bars: number, area: number) => (bars > 0 ? [{ label, value: `${bars} bars · ${formatArea(area)} cm² required` }] : []);
+  return kind === 'strip'
+    ? way('Bottom bars across the strip (per metre)', r.barsB, r.asB)
+    : [...way('Bottom bars along the length (L)', r.barsL, r.asL), ...way('Bottom bars along the width (B)', r.barsB, r.asB)];
+}
 
 /** The slabs and walls by element: the largest required area of each layer over their pieces (cm²/m). */
 export function surfaceRows(surfaces: readonly SurfaceCheckedDto[]): SurfaceRow[] {
@@ -322,6 +334,7 @@ export const DESIGN_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase'] as c
 /** The project's design values as the fields write them (mm, MPa) and back (m, Pa). */
 export const PROJECT_FIELDS = [
   { key: 'cover', label: 'Cover (mm)', scale: 1000, title: 'The concrete cover to the stirrups' },
+  { key: 'footingCover', label: 'Footing cover (mm)', scale: 1000, title: "The concrete cover to a footing's bottom bars (EN 1992-1-1 4.4.1): 40 mm by default; the Spanish guide takes 70 mm against the ground" },
   { key: 'bar', label: 'Main bars (mm)', scale: 1000, title: 'The main bars\' diameter' },
   { key: 'stirrup', label: 'Stirrups (mm)', scale: 1000, title: 'The stirrups\' diameter' },
   { key: 'fyk', label: 'fyk (MPa)', scale: 1e-6, title: 'The reinforcement\'s characteristic yield strength' },

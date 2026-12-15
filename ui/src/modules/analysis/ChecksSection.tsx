@@ -1,4 +1,4 @@
-/** The results dialog's design checks (docs/plan-fem.md §12.7): the members' utilisation, the slabs' and walls' required reinforcement, the masonry walls per storey, the project's design values. Indicative: the Eurocodes' recommended values and CR 6-2013, the signed design is the engineer's. */
+/** The results dialog's design checks (docs/plan-fem.md §12.7): the members' utilisation, the slabs' and walls' required reinforcement, the footings, the masonry walls per storey, the project's design values. Indicative: the Eurocodes' recommended values and CR 6-2013, the signed design is the engineer's. */
 
 import { useEffect, useMemo, useState } from 'react';
 import { execute, useSession } from '../../engine/session';
@@ -38,13 +38,15 @@ export function ChecksSection() {
 
   const members = useMemo(() => groupBySource(checks?.members ?? []), [checks]);
   const slabs = useMemo(() => surfaceRows(checks?.surfaces ?? []), [checks]);
+  const footings = useMemo(() => groupBySource(checks?.footings ?? []), [checks]);
   const names = useMemo(() => new Map([...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey').map((n) => [n.id, n.name ?? n.id] as const)), [nodes]);
-  const storeys = storeysOf([...members, ...slabs], names);
+  const storeys = storeysOf([...members, ...slabs, ...footings], names);
   const shownMembers = filterRows(members, material, storey);
   const shownSlabs = filterRows(slabs, material, storey);
+  const shownFootings = filterRows(footings, material, storey);
   const sum = summary(shownMembers);
   // The practice table follows the filters above it: a practice of a bar they hide is hidden with it.
-  const shownIds = useMemo(() => new Set([...shownMembers.map((r) => r.sourceId), ...shownSlabs.map((r) => r.sourceId)]), [shownMembers, shownSlabs]);
+  const shownIds = useMemo(() => new Set([...shownMembers.map((r) => r.sourceId), ...shownSlabs.map((r) => r.sourceId), ...shownFootings.map((r) => r.sourceId)]), [shownMembers, shownSlabs, shownFootings]);
   const shownPractices = useMemo(() => practicesFor(checks?.bestPractices ?? [], shownIds), [checks, shownIds]);
 
   if (!run?.ok) return null;
@@ -107,6 +109,7 @@ export function ChecksSection() {
             </div>
           ) : <p className="muted small">No bar is checked here: steel, concrete and timber bars with a section and a material are.</p>}
           {shownSlabs.length > 0 && <Surfaces rows={shownSlabs} />}
+          {shownFootings.length > 0 && <Footings rows={shownFootings} />}
           <MasonryWalls storey={storey} />
           <BestPractices rules={checks.bestPracticeRules ?? 0} rows={shownPractices} total={(checks.bestPractices ?? []).length} scope={checks.bestPracticeScope ?? []} />
           {checks.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
@@ -134,6 +137,31 @@ function Surfaces({ rows }: { rows: SurfaceRow[] }) {
               <tr key={r.sourceId} className="clickable" data-testid="checks-surface-row" onClick={() => select(r.sourceId)}>
                 <td data-no-i18n>{r.name}</td><td><UtilisationBar u={r.utilisation} /></td><td data-no-i18n>{governing(r)}</td>
                 {LAYERS.map((l) => <td key={l} data-no-i18n>{formatArea(r.layers?.[l])}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+/** The pad and strip footings (EN 1992-1-1 9.8.2): the utilisation of each, its governing check and combination; its bars are in its properties. */
+function Footings({ rows }: { rows: ElementRow[] }) {
+  return (
+    <>
+      <span className="eyebrow">Footings</span>
+      <div className="seismic-scroll">
+        <table className="standards-table" data-testid="checks-footings">
+          <thead><tr><th>Element</th><th>Utilisation</th><th>Governing check</th><th>Clause</th><th title="The combination that gives the governing check">Governing combination</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.sourceId} className="clickable" data-testid="checks-footing-row" data-id={r.sourceId} onClick={() => select(r.sourceId)}>
+                <td data-no-i18n>{r.name}{r.pieces > 1 ? ` ×${r.pieces}` : ''}</td>
+                <td><UtilisationBar u={r.utilisation} /></td>
+                <td data-no-i18n>{governing(r)}</td>
+                <td data-no-i18n>{r.governing?.clause ?? ''}</td>
+                <td data-no-i18n>{r.governing?.combinationName ?? ''}</td>
               </tr>
             ))}
           </tbody>

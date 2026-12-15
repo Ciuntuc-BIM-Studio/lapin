@@ -1,7 +1,15 @@
+using Lapin.Geometry;
+using Lapin.Platform.Analysis;
 using Lapin.Analysis.Design;
 using Lapin.Analysis.Seismic;
 
 namespace Lapin.Analysis.Solver;
+
+/// <summary>A node's reaction in a combination: where it is and its force and moment, [Fx, Fy, Fz, Mx, My, Mz].</summary>
+public sealed record NodeReaction(Vec3 At, double[] R);
+
+/// <summary>A combination's reactions at the nodes a support holds.</summary>
+public sealed record SupportReaction(string Key, string Name, bool Seismic, IReadOnlyList<NodeReaction> Nodes);
 
 /// <summary>
 /// What the design checks (S4, docs/plan-fem.md §12) read of an analysis: a member's internal forces along it in every ultimate
@@ -52,6 +60,22 @@ public sealed partial class AnalysisRun
             }
             return _uls = new DesignSets(sel.Sets, states, durations, seismic);
         }
+    }
+
+    /// <summary>
+    /// A support's reactions in each ultimate combination (and seismic bound): at each node it holds, the force and moment the
+    /// support gives the structure (kN, kN·m, global axes; a gravity load gives Fz > 0). The footing checks take the soil's pressure from them.
+    /// </summary>
+    public IReadOnlyList<SupportReaction> UlsReactions(AnalyticalSupport support)
+    {
+        var nodes = Problem.NodesHeldBy(support);
+        if (nodes.Count == 0) return [];
+        var u = Uls();
+        var at = Problem.Problem.Nodes;
+        var o = new List<SupportReaction>();
+        for (var i = 0; i < u.States.Count; i++)
+            o.Add(new SupportReaction(u.Sets[i].Key, u.Sets[i].Name, u.Seismic[i], nodes.Select(n => new NodeReaction(at[n], ReactionOf(u.States[i], n))).ToList()));
+        return o;
     }
 
     /// <summary>A member's internal forces in each ultimate combination (and seismic bound): at 21 points and where the extremes are.</summary>

@@ -83,6 +83,7 @@ namespace Lapin.Analysis.Design;
 /// </param>
 /// <param name="CotThetaFCompression">The largest cot θf of a compression flange, 6.2.4(4) (2.0 recommended).</param>
 /// <param name="CotThetaFTension">The largest cot θf of a tension flange, 6.2.4(4) (1.25 recommended).</param>
+/// <param name="FootingBarMin">The least bar diameter in a footing, in mm, 9.8.2.1(1) (8 mm recommended; the Spanish Código Estructural's reading, 12 mm).</param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -100,7 +101,8 @@ public sealed record ConcreteNdp(
     double K1 = 0.8, double K2 = 0.5, double K3 = 3.4, double K4 = 0.425, double Kt = 0.4,
     double DeflectionLimit = 250, double BetaLong = 0.5, double Creep = 2.0,
     double SigmaCpK1 = 0.15, double AlphaCt = 1.0,
-    double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25)
+    double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25,
+    double FootingBarMin = 8)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";

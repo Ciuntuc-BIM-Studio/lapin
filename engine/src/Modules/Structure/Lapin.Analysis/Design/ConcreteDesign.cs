@@ -12,6 +12,11 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
 {
     /// <summary>The EN 1992-1-1 national parameters these checks take (docs/plan-fem.md §12.3): the recommended ones unless the project names another profile.</summary>
     public ConcreteNdp Ndp { get; init; } = ConcreteNdp.RecommendedProfile;
+    /// <summary>
+    /// The nominal cover of a footing's bottom bars (m): 40 mm, the JRC's worked example (§4.2.1, page 110). A footing cast against the
+    /// ground without blinding takes more (the Spanish guide's 70 mm); the project's own (analysis.setDesign footingCover) wins.
+    /// </summary>
+    public double FootingCover { get; init; } = 0.040;
     /// <summary>In kN/m² (the engine's units with metres and kN).</summary>
     public double Fcd => AlphaCc * Fck / GammaC / 1000;
     public double Fyd => Fyk / GammaS / 1000;

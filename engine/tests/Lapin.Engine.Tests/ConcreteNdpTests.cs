@@ -94,6 +94,16 @@ public class ConcreteNdpTests
     }
 
     [Fact]
+    public void The_recommended_profile_holds_9_8_2_1s_least_footing_bar_and_a_profile_may_raise_it()
+    {
+        // 9.8.2.1(1): φmin 8 mm recommended, where the Spanish guide (§9.6.1, p. 149) keeps 12 mm for a footing.
+        Assert.Equal(8, ConcreteNdp.RecommendedProfile.FootingBarMin, 12);
+        var guide = ConcreteNdp.Register(new ConcreteNdp("test-footing-12", "Test: footing bars of 12 mm", FootingBarMin: 12));
+        Assert.Equal(12, guide.FootingBarMin, 12);
+        Assert.Equal(8, ConcreteNdp.Of("no such annex").FootingBarMin, 12);
+    }
+
+    [Fact]
     public void A_project_that_names_no_profile_or_an_unknown_one_takes_the_recommended_one()
     {
         Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of(null));

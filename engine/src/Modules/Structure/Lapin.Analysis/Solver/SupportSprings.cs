@@ -37,7 +37,7 @@ public sealed partial class StructuralProblem
             for (var n = 0; n < p.Nodes.Count; n++)
             {
                 if (p.Held[n] == null) continue;
-                var sup = anode.TryGetValue(n, out var a) && a.Support is { } own ? own : supports.FirstOrDefault(s => s.ForFrame == null && Under(s, p.Nodes[n]));
+                var sup = HoldingSupport(n, anode, supports);
                 if (sup == null || !supports.Contains(sup)) continue;
                 if (!nodesOf.TryGetValue(sup, out var list)) nodesOf[sup] = list = [];
                 list.Add(n);
@@ -232,6 +232,31 @@ public sealed partial class StructuralProblem
         // About the origin (the first vertex), then moved to the centroid (parallel axes); the signs follow the outline's turn, as the area's.
         var (jxx, jyy, jxy) = (ixx / 12, iyy / 12, ixy / 24);
         return (Math.Abs(a), Math.Abs(jxx - a * yc * yc), Math.Abs(jyy - a * xc * xc), Math.Sign(a) * (jxy - a * xc * yc));
+    }
+
+    /// <summary>The support that holds a node: the one its analytical node carries, else the first of <paramref name="supports"/> under it (a shell wall's foot along a strip).</summary>
+    AnalyticalSupport? HoldingSupport(int n, Dictionary<int, ANode> analyticalNode, IEnumerable<AnalyticalSupport> supports) =>
+        analyticalNode.TryGetValue(n, out var a) && a.Support is { } own ? own : supports.FirstOrDefault(s => s.ForFrame == null && Under(s, Problem.Nodes[n]));
+
+    Dictionary<AnalyticalSupport, List<int>>? _held;
+
+    /// <summary>The solver's nodes a support holds (the footing checks read their reactions): its own under the columns it carries, and a shell wall's foot along it.</summary>
+    public IReadOnlyList<int> NodesHeldBy(AnalyticalSupport support)
+    {
+        if (_held == null)
+        {
+            var held = new Dictionary<AnalyticalSupport, List<int>>();
+            var supports = Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Distinct().ToList();
+            var anode = NodeIndex.ToDictionary(x => x.Value, x => x.Key);
+            for (var n = 0; n < Problem.Nodes.Count; n++)
+            {
+                if (Problem.Held[n] == null || HoldingSupport(n, anode, supports) is not { } sup) continue;
+                if (!held.TryGetValue(sup, out var list)) held[sup] = list = [];
+                list.Add(n);
+            }
+            _held = held;
+        }
+        return _held.TryGetValue(support, out var nodes) ? nodes : [];
     }
 
     /// <summary>Whether a support's footprint or strip is under a point (as the analytical model finds the feet it holds).</summary>
