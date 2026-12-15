@@ -45,12 +45,18 @@ Asked on the forum, topic 415 (Rychlas, 07.12.2026), after Exterior dimensions a
 
 ### D3. Chains and groups (D, E, F)
 
+Built 15.12.2026 (decisions 3565, 3566; `DimensionGroups.cs`). The offset and the gap are read from the lines and points, not stored.
+
+
 - **Chain** = today's string (no new object). **Group** = strings that share a `dimGroup` id, ordered from the reference outward, each with its distance (`groupOffset` for the first, from the reference: the wall face or line the strings measure; `groupGap` for the others, from the chain before). Exterior and room dimensions make a group per side; hand-placed strings can be grouped.
 - **Selected chain:** temporary dimensions show the distance to the reference (the first chain) or to the chain before; typed, the chain moves (and the chains beyond it, as Move the axes beyond does for grids). The group's offset and gap are also fields in Properties.
 - **Move a chain or group off the wall** (E, AutoCAD's dimension stretch): `drafting.offsetDimensions {ids, distance}` moves only the dimension lines (`at`), never the measured points, in one undo step; with a group selected, the whole group; a typed distance in the Move tool when only dimensions are selected does the same, perpendicular to their line.
 - **Link and unlink** (F): **Group dimensions** (`drafting.groupDimensions {ids}`), **Take out of group**; joining strings into one chain is the existing Join. A string taken out of a generated group is no longer replaced when the group is generated again (it becomes the user's).
 
 ### D4. Generated strings that follow the model (topic 413)
+
+Built 15.12.2026 (decisions 3567, 3568). There is no rules id: a string keeps its run's own `settings` (`genRules`), the project's rules are read at each run.
+
 
 - A generated group remembers what made it (`generator: exterior|room`, the walls or the room, the rules' id).
 - **Keep generated dimensions up to date** (`liveGenerated` in Dimension rules, default off; off keeps today's run-again behaviour): an `ICommandFollowUp` regenerates, in the same undo step, the groups whose walls, openings or rooms the command changed.

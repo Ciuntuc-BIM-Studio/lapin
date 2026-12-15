@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Vec2 } from '../platform/module';
 
-const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), query: vi.fn() }));
+const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: { getState: () => ({ nodes: new Map() }) } }));
 vi.mock('../engine/session', () => engine);
 
 import { carryBegin, carryBy, carryEnd, carrying, traceBegin, traceClass, traceEnd, traceOffset, traceReadout, traceState, useTrace } from './moveTrace';

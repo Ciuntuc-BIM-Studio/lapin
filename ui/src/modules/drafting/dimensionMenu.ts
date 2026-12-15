@@ -2,7 +2,7 @@
  * What a right-click offers for the dimension strings selected (forum topic 74): split each into single dimensions, join
  * several that go on from one another, and align several on one dimension line. Split and join are the engine's commands;
  * aligning moves each parallel string's line (`moveDimension`) onto the first one's, as one undo step. An angle held on two
- * elements locks or unlocks (decision 739).
+ * elements locks or unlocks (decision 739). Strings are grouped, taken out of their group, or their group selected (forum topic 415).
  */
 
 import type { NodeDto } from '../../engine/protocol';
@@ -64,6 +64,30 @@ export function angleLockItems(selected: string[], nodes: Map<string, NodeDto>):
   return [{ label: locked ? 'Unlock the angle' : 'Lock the angle', checked: locked, onSelect: () => void execute(...lockCommand(n.id, !locked)) }];
 }
 
+/** A string's group (forum topic 415, D3): the strings sharing its `dimGroup`. */
+export const groupOf = (n: NodeDto | undefined): string | null => (typeof n?.props.dimGroup === 'string' ? n.props.dimGroup : null);
+
+/**
+ * Group selected dimensions, Take out of group, Select the group (forum topic 415, D3): those that apply to the strings
+ * selected. Grouping takes two strings or more; one in a group is taken out, or its group selected whole.
+ */
+export function groupItems(dims: NodeDto[], nodes: Map<string, NodeDto>): MenuItem[] {
+  const items: MenuItem[] = [];
+  const groups = [...new Set(dims.map(groupOf).filter((g): g is string => !!g))];
+  if (dims.length > 1 && !(groups.length === 1 && dims.every((d) => groupOf(d) === groups[0]))) {
+    items.push({ label: 'Group selected dimensions', onSelect: () => void execute('drafting.groupDimensions', { ids: dims.map((d) => d.id) }) });
+  }
+  const grouped = dims.filter((d) => groupOf(d));
+  if (grouped.length) {
+    items.push({ label: 'Take out of group', onSelect: () => void execute('drafting.ungroupDimensions', { ids: grouped.map((d) => d.id) }) });
+    if (groups.length === 1) {
+      const members = [...nodes.values()].filter((n) => isDimensionString(n) && groupOf(n) === groups[0] && n.props.viewId === grouped[0].props.viewId).map((n) => n.id);
+      if (members.length > dims.length) items.push({ label: 'Select the group', onSelect: () => useUi.setState({ selected: members, selection: members[members.length - 1] }) });
+    }
+  }
+  return items;
+}
+
 /** Split into single dimensions, Join selected dimensions, Align selected dimensions: those that apply to the selection. */
 export function dimensionItems(): MenuItem[] {
   const { selected } = useUi.getState();
@@ -97,5 +121,6 @@ export function dimensionItems(): MenuItem[] {
       },
     });
   }
+  items.push(...groupItems(dims, nodes));
   return items;
 }

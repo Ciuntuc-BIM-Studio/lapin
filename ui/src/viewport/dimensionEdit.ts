@@ -28,6 +28,8 @@ export interface DimensionInfo {
   reads?: 'finish' | 'structure';
   mark?: string;
   finishOver?: number;
+  /** A string's group (forum topic 415): its id, the chain's place from the reference, how many, the first's offset or another's gap. */
+  group?: { id: string; index: number; count: number; ids: string[]; offset?: number; gap?: number; generator?: string } | null;
 }
 
 /** `at`: where the double-click was (model coordinates): the segment nearest it is the one edited. */

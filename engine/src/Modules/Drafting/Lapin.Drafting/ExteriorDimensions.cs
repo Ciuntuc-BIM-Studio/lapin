@@ -270,27 +270,39 @@ public static class ExteriorDimensions
         return o;
     }
 
-    /// <summary>The facades' strings on the plan; how many facades and strings. The strings this made before for those walls go first.</summary>
-    public static (int Facades, int Strings) Add(ICommandContext ctx, Entity view, IReadOnlyCollection<string>? wallIds, DimensionRules rules, ViewDrawing? drawing, double tolerance)
+    /// <summary>
+    /// The facades' strings on the plan; how many facades and strings. The strings this made before for those walls go first.
+    /// Each facade's strings (in sides mode, each side's) are one group (forum topic 415, D3); <paramref name="sides"/>: only the
+    /// facades facing those ways (a live run, D4); <paramref name="keepPlace"/>: the groups made again stand where the old ones
+    /// stood from their walls; <paramref name="settings"/>: the run's own rules, kept on the strings.
+    /// </summary>
+    public static (int Facades, int Strings) Add(ICommandContext ctx, Entity view, IReadOnlyCollection<string>? wallIds, DimensionRules rules, ViewDrawing? drawing, double tolerance,
+        IReadOnlyList<Vec2>? sides = null, bool keepPlace = false, JsonNode? settings = null)
     {
         var m = ctx.Model;
+        bool Facing(Vec2 n) => sides == null || sides.Any(s => Vec2.Dot(s, n) >= 0.99985);
         var olds = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && a.Str(Key) != null
-                     && (wallIds == null || (a.Attrs[WallsKey] as JsonArray ?? []).Any(w => wallIds.Contains((string?)w ?? "")))).ToList();
+                     && (wallIds == null || (a.Attrs[WallsKey] as JsonArray ?? []).Any(w => wallIds.Contains((string?)w ?? "")))
+                     && (sides == null || DimensionGroups.LieOf(a.Attrs) is { } lie && Facing(lie.N))).ToList();
         // What the user set on the old strings' segments (hidden, a text, a value moved, arrows: forum topic 415) goes to the
-        // segments made again that hold on the same two things.
+        // segments made again that hold on the same two things; what they did to the groups, to the groups made again.
         var kept = DimensionSegments.Collect(olds);
+        var regen = DimensionGroups.Regen.Of(olds, "exterior", keepPlace, settings);
         foreach (var old in olds) ctx.Remove(old.Id);
         if (drawing == null) return (0, 0);
         var storey = view.Str("storeyId");
         var openings = ctx.Services.All<IWallOpenings>().SelectMany(s => s.Openings(m)).Where(o => storey == null || o.StoreyId == null || o.StoreyId == storey).ToList();
-        var facades = Facades(m, drawing, openings, rules.MeasureTo, wallIds);
+        var facades = Facades(m, drawing, openings, rules.MeasureTo, wallIds).Where(f => Facing(f.N)).ToList();
         var scale = view.NumOrNull("scale") ?? 100;
         var grids = m.OfClass(IfcClass.Grid).SelectMany(g => Grids.Axes(g).Select(ax => (Grid: g.Id, Ax: ax))).ToList();
         var (made, count) = (0, 0);
         var mm = scale / 1000;
 
-        void Write(string kind, Vec2 at, IEnumerable<string> walls, List<(Vec2 P, DimEndRef? Ref)> pts, Vec2? dir)
+        bool Write(string kind, Vec2 at, IEnumerable<string> walls, List<(Vec2 P, DimEndRef? Ref)> pts, Vec2? dir, DimensionGroups.Regen.Target group)
         {
+            // A kind the user took out of the group is theirs now; the points they took out stay out.
+            if (group.Skips(kind)) return false;
+            pts = group.Filter(kind, pts);
             var attrs = new JsonObject
             {
                 ["viewId"] = view.Id, ["at"] = new JsonArray(at.X, at.Y), [Key] = kind,
@@ -300,7 +312,9 @@ public static class ExteriorDimensions
             if (rules.DimStyle != null) attrs["dimStyle"] = rules.DimStyle;
             Dimensions.Write(attrs, pts);
             DimensionSegments.Carry(kept, attrs);
+            group.Finish(attrs, kind);
             ctx.Add(new Entity(ctx.NewId(), IfcClass.Annotation, "Exterior dimension", attrs, "DIMENSION"));
+            return true;
         }
 
         // Today's strings, facade by facade, unless the rules ask for building sides (forum topic 415).
@@ -310,10 +324,12 @@ public static class ExteriorDimensions
             foreach (var f in facades)
             {
                 var strings = FacadeStrings(m, drawing, f, rules, openings, grids, tolerance, all: false);
+                var group = regen.For(ctx, f.N, f.Walls);
+                var wrote = 0;
                 for (var k = 0; k < strings.Count; k++)
-                    Write(strings[k].Kind, f.At((f.S0 + f.S1) / 2) + f.N * ((rules.Offset + k * rules.Spacing) * mm), f.Walls, strings[k].Pts, null);
-                if (strings.Count > 0) made++;
-                count += strings.Count;
+                    if (Write(strings[k].Kind, f.At((f.S0 + f.S1) / 2) + f.N * ((rules.Offset + k * rules.Spacing) * mm), f.Walls, strings[k].Pts, null, group)) wrote++;
+                if (wrote > 0) made++;
+                count += wrote;
             }
             return (made, count);
         }
@@ -373,30 +389,32 @@ public static class ExteriorDimensions
             }
 
             var line = outer + rules.Offset * mm;
+            var wrote = 0;
+            // The side's group (on one line), else each facade's; the building string in the group whose last line it follows.
+            DimensionGroups.Regen.Target? outermost = null;
             if (rules.AlignSides)
             {
+                outermost = regen.For(ctx, n, walls);
                 for (var k = 0; k < strings.Count; k++)
-                    Write(strings[k].Kind, u * mid + n * (outer + (rules.Offset + k * rules.Spacing) * mm), walls, strings[k].Pts, u);
+                    if (Write(strings[k].Kind, u * mid + n * (outer + (rules.Offset + k * rules.Spacing) * mm), walls, strings[k].Pts, u, outermost)) wrote++;
                 if (strings.Count > 0) line = outer + (rules.Offset + strings.Count * rules.Spacing) * mm;
             }
             else
                 foreach (var f in side)
                 {
                     var mine = strings.Where(s => s.Of == f).ToList();
+                    var group = regen.For(ctx, n, f.Walls);
                     for (var k = 0; k < mine.Count; k++)
                     {
                         var c = f.C + (rules.Offset + k * rules.Spacing) * mm;
-                        Write(mine[k].Kind, u * ((f.S0 + f.S1) / 2) + n * c, f.Walls, mine[k].Pts, null);
+                        if (Write(mine[k].Kind, u * ((f.S0 + f.S1) / 2) + n * c, f.Walls, mine[k].Pts, null, group)) wrote++;
+                        if (c + rules.Spacing * mm > line + 1e-9 || outermost == null) outermost = group;
                         line = Math.Max(line, c + rules.Spacing * mm);
                     }
                 }
-            if (building != null)
-            {
-                Write("building", u * mid + n * line, walls, building, u);
-                strings.Add(("building", building, null));
-            }
-            if (strings.Count > 0) made += side.Count;
-            count += strings.Count;
+            if (building != null && Write("building", u * mid + n * line, walls, building, u, outermost ?? regen.For(ctx, n, walls))) wrote++;
+            if (wrote > 0) made += side.Count;
+            count += wrote;
         }
         return (made, count);
     }
