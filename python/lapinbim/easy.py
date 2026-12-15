@@ -397,10 +397,37 @@ def selected(*kinds: Any) -> list[Element]:
     return [e for e in chosen if e.type in classes]
 
 
+# ------------------------------------------------------------------------------------------------------ space layouts
+
+
+def layout_from_text(text: str, name: str | None = None, **values: float) -> Any:
+    """A space layout from its text (docs/plan-space-layout.md); the names its positions use are your numbers (``bay = 4.2``)."""
+    import lapinbim
+
+    return lapinbim.layout.from_text(text, name, namespace=inspect.currentframe().f_back.f_globals, **values)
+
+
+def shell(layout: Any, storey: str | None = None) -> Any:
+    """The layout's silhouette per storey (loops, area, T-junctions, terraces and cantilevers against the storey below)."""
+    import lapinbim
+
+    return lapinbim.layout.shell(layout, storey)
+
+
+def build(layout: Any, rules: dict | None = None, name: str | None = None) -> dict:
+    """Build a space layout: walls by role (``rules["types"]``: shell, structural, partition, a type's name or a thickness),
+    floors (``rules["slab"]``), rooms and outdoor spaces, doors and windows by ``rules["openings"]``; one undo step, run again
+    the same GlobalIds."""
+    import lapinbim
+
+    return lapinbim.layout.build(layout, rules, name)
+
+
 #: What ``from lapinbim.easy import *`` brings: the creators, the queries, the units.
 __all__ = [
     "wall", "slab", "column", "beam", "door", "window", "room",
     "walls", "slabs", "columns", "beams", "doors", "windows", "rooms", "elements", "selected", "storey", "storeys", "use_storey",
+    "layout_from_text", "shell", "build",
     *UNITS,
 ]
 

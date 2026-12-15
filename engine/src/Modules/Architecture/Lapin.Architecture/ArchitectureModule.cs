@@ -904,6 +904,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         ColorSchemes.Register(r);
         // Area plans (forum topic 385, decision 1192): area schemes, areas of their own, area plans, legends and schedules.
         AreaPlans.Register(r);
+        // Space layout (docs/plan-space-layout.md, decisions 3581–3591): a house from cuts and blocks on the axes, read and built.
+        SpaceLayout.SpaceLayouts.Register(r);
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });

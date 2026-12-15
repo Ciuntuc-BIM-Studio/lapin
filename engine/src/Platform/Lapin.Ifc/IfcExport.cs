@@ -1725,12 +1725,14 @@ public static partial class IfcExport
             var place = Place(relTo, e.Num("baseOffset"));
             var number = e.Str("number") is { Length: > 0 } n ? n : null;
             var function = e.Str("function") is { Length: > 0 } fn ? fn : null;
-            var entity = f.Add("IFCSPACE", Gid(e.Id), Null, S(number ?? e.Name), Null, S(function), place, shape, S(e.Name), E("ELEMENT"), E("SPACE"), Null);
+            // An outdoor space (a terrace, a loggia: docs/plan-space-layout.md §1.11, decision 3591) is an EXTERNAL space, IsExternal.
+            var external = e.PredefinedType == "EXTERNAL";
+            var entity = f.Add("IFCSPACE", Gid(e.Id), Null, S(number ?? e.Name), Null, S(function), place, shape, S(e.Name), E("ELEMENT"), E(external ? "EXTERNAL" : "SPACE"), Null);
             written[e.Id] = entity;
             placeOf[e.Id] = (place, z0);
             (spaces.TryGetValue(spatial, out var l) ? l : spaces[spatial] = []).Add(entity);
             Elements++;
-            var common = new List<(string Name, string Value)> { ("IsExternal", Typed("IFCBOOLEAN", False)) };
+            var common = new List<(string Name, string Value)> { ("IsExternal", Typed("IFCBOOLEAN", external ? True : False)) };
             if (number != null) common.Insert(0, ("Reference", Typed("IFCIDENTIFIER", S(number))));
             // The standard sets the modules give a room (its occupants, decision 1874): into the common set, or sets of their own
             // unless the user wrote a set of that name (theirs is written).
