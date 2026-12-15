@@ -42,6 +42,17 @@ for s in shell(house):
     for t in s["terraces"]:
         print(f"  uncovered below: {t['area']:.2f} m², outdoor spaces on it: {', '.join(t['outdoor']) or 'none'}")
 
+# %% id="adjust"
+# Adjust (not applied): the lines moved toward each room's target net area, who touches whom kept, walls on the axes and the
+# 10 cm module. To take it, write proposal["text"] into the layout cell (its Adjust button does it) or build proposal["layout"].
+proposal = adjust(house, {"types": {"shell": t_shell, "structural": t_struct, "partition": t_part}})
+print(f"Adjust would move {len(proposal['moved'])} line(s):")
+for s in proposal["spaces"]:
+    if s["target"]:
+        print(f"  {s['storey']} {s['name']}: {s['before']:.2f} → {s['after']:.2f} m² net (target {s['target']} m²)")
+for u in proposal["unmet"]:
+    print("  ✗", u["message"])
+
 # %% id="build"
 # Walls by role, floors with the stair's void, rooms in their walls, the terrace as an outdoor space; doors by rules.
 rules = {

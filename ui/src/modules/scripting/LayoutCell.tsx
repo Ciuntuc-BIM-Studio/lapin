@@ -2,19 +2,20 @@
  * A space layout cell (docs/plan-space-layout.md, stage 1): its text written as plain lines, and shown, read-only, as a plan
  * the engine read: each storey's cells coloured by space with their names and areas, the boundaries by role (shell thick,
  * structural grey, partitions thin, open dotted, glazed blue, railings dashed), the silhouette, what the storey leaves
- * uncovered below hatched, the axes. Double-click to edit; the interactive editor is stage 2.
+ * uncovered below hatched, the axes. Double-click to edit; the interactive editor is stage 2. Adjust (stage 3, decision 3588)
+ * asks the engine for the lines moved toward the targets and draws them dashed over the drawing, with Accept / Cancel.
  */
 
 import { useState } from 'react';
 import { t, useLang } from '../../i18n';
 import type { NotebookCell } from './notebook';
-import { layoutPicture, ROLE_STYLE, type LayoutRead } from './layout';
-import { runLayoutCell, updateCell } from './store';
+import { adjustRows, ghostLines, layoutPicture, ROLE_STYLE, type GhostLine, type LayoutAdjust, type LayoutRead } from './layout';
+import { acceptLayoutProposal, adjustLayout, runLayoutCell, updateCell } from './store';
 
 const LEGEND: [string, string][] = [['shell', 'Shell wall'], ['structural', 'Structural'], ['partition', 'Partition'], ['open', 'Open (no wall)'], ['glazed', 'Glazed'], ['railing', 'Railing']];
 
 /** One storey of a read layout as an SVG plan. */
-export function LayoutPlan({ read, storey }: { read: LayoutRead; storey: number }) {
+export function LayoutPlan({ read, storey, ghost }: { read: LayoutRead; storey: number; ghost?: GhostLine[] }) {
   const pic = layoutPicture(read, storey);
   if (!pic) return null;
   const px = pic.scale / 360;   // one screen pixel in metres, for a drawing about 360 px wide
@@ -33,6 +34,10 @@ export function LayoutPlan({ read, storey }: { read: LayoutRead; storey: number 
         return <line key={`l${i}`} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke={st.color} strokeWidth={st.width * px} strokeDasharray={st.dash?.split(' ').map((d) => Number(d) * px).join(' ')} data-role={l.role} />;
       })}
       {pic.silhouette.map((d, i) => <path key={`s${i}`} d={d} fill="none" stroke={ROLE_STYLE.shell.color} strokeWidth={ROLE_STYLE.shell.width * px} strokeLinejoin="miter" />)}
+      {ghost?.map((g, i) => (
+        <line key={`g${i}`} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} stroke="#e67e22" strokeWidth={(g.moved ? 2.2 : 1) * px}
+          strokeDasharray={`${5 * px} ${3 * px}`} opacity={g.moved ? 1 : 0.45} data-ghost={g.moved ? 'moved' : 'same'} />
+      ))}
       {pic.labels.map((l, i) => (
         <text key={`n${i}`} x={l.x} y={l.y} fontSize={10 * px} textAnchor="middle">
           <tspan x={l.x} dy={-2 * px}>{l.text}</tspan>
@@ -43,10 +48,52 @@ export function LayoutPlan({ read, storey }: { read: LayoutRead; storey: number 
   );
 }
 
-/** What the engine read: storey tabs, the plan, the areas, the errors and warnings with their lines. */
+/** Adjust's proposal for a storey: the spaces' net areas before and after against their targets, what was not met, Accept / Cancel. */
+function Proposal({ adjust, storey, onAccept, onCancel }: { adjust: LayoutAdjust; storey: string; onAccept: () => void; onCancel: () => void }) {
+  const rows = adjustRows(adjust, storey);
+  return (
+    <div className="nb-layout-proposal small" data-field="layout-proposal">
+      <p><strong>Adjust's proposal, dashed over the drawing</strong></p>
+      {adjust.moved.length === 0
+        ? <p className="muted">Nothing to move: the drawing is as close to its targets as Adjust can bring it.</p>
+        : <p className="muted"><span>Lines moved:</span> <span data-no-i18n>{adjust.moved.map((m) => `${m.storey} ${m.dir} ${m.from.toFixed(2)} → ${m.to.toFixed(2)}`).join(', ')}</span></p>}
+      {rows.length > 0 && (
+        <table className="nb-layout-report">
+          <thead><tr><th /><th>Before (m²)</th><th>After (m²)</th><th>Target (m²)</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} data-space={r.id}>
+                <td data-no-i18n>{r.name}{r.locked ? ' 🔒' : ''}</td>
+                <td data-no-i18n>{r.before.toFixed(2)}</td>
+                <td data-no-i18n>{r.after.toFixed(2)}</td>
+                <td data-no-i18n>{r.target != null ? r.target : '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {adjust.unmet.length > 0 && (
+        <details open={adjust.unmet.length <= 3}>
+          <summary>Could not be met</summary>
+          {adjust.unmet.map((u, i) => <p key={i} data-no-i18n>{u.message}</p>)}
+        </details>
+      )}
+      <div className="nb-layout-tabs">
+        <button type="button" className="btn nb-btn-sm primary" data-action="nb-layout-accept" disabled={adjust.moved.length === 0} onClick={onAccept} title={t('Write the proposal into the cell and draw it again')}>Accept</button>
+        <button type="button" className="btn nb-btn-sm" data-action="nb-layout-cancel" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+/** What the engine read: storey tabs, the plan, the areas, the errors and warnings with their lines; Adjust and its proposal. */
 function LayoutShown({ cell }: { cell: NotebookCell }) {
   const [storey, setStorey] = useState(0);
+  const [proposal, setProposal] = useState<{ source: string; adjust: LayoutAdjust; read: LayoutRead } | null>(null);
+  const [busy, setBusy] = useState(false);
   const read = cell.layout!;
+  // A proposal is for the text it was made from: edited since, it is gone.
+  const shown = proposal && proposal.source === cell.source && !cell.stale ? proposal : null;
   if (!read.ok) {
     return (
       <div className="nb-layout-errors">
@@ -63,8 +110,22 @@ function LayoutShown({ cell }: { cell: NotebookCell }) {
           <button key={x.name} type="button" className={`btn nb-btn-sm${i === at ? ' primary' : ''}`} onClick={() => setStorey(i)} data-no-i18n>{x.name}</button>
         ))}
         {s && <span className="muted small" data-no-i18n>{s.roomArea.toFixed(2)} m²{s.outdoorArea > 0 ? ` + ${s.outdoorArea.toFixed(2)} m²` : ''}</span>}
+        <button type="button" className="btn nb-btn-sm" data-action="nb-layout-adjust" disabled={busy || cell.stale}
+          title={t("Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel")}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              const r = await adjustLayout(cell.id);
+              setProposal(r ? { source: cell.source, ...r } : null);
+            } finally { setBusy(false); }
+          }}>Adjust</button>
       </div>
-      <LayoutPlan read={read} storey={at} />
+      <LayoutPlan read={read} storey={at} ghost={shown ? ghostLines(read, shown.read, at) : undefined} />
+      {shown && s && (
+        <Proposal adjust={shown.adjust} storey={s.name}
+          onAccept={() => { const text = shown.adjust.text; setProposal(null); if (text != null) void acceptLayoutProposal(cell.id, text); }}
+          onCancel={() => setProposal(null)} />
+      )}
       <div className="nb-layout-legend small">
         {LEGEND.map(([role, label]) => (
           <span key={role} className="nb-layout-key">
