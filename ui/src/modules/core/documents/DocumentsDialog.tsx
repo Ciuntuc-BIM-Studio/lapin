@@ -114,6 +114,13 @@ export function DocumentsDialog() {
   const [preview, setPreview] = useState<DocPreview | null>(null);
   const [tab, setTab] = useState<'inputs' | 'info' | 'style'>('inputs');
   const [editing, setEditing] = useState(false);
+  // Opened on a document to edit (a notebook's calculation note, decision 3513): the editor, once.
+  const openEdit = useDocumentsDialog((s) => s.edit === true);
+  useEffect(() => {
+    if (!openEdit) return;
+    setEditing(true);
+    useDocumentsDialog.setState({ edit: false });
+  }, [openEdit]);
   const [busy, setBusy] = useState<string | null>(null);
   const [centre, setCentre] = useState<HTMLDivElement | null>(null);
   const info = useProjectInfo();

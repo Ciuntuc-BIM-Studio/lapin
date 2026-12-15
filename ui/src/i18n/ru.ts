@@ -18419,6 +18419,19 @@ export const RU: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "В проекте больше нет этого скрипта: его результат нельзя создать заново.",
   "The notebook has unsaved changes: save it first, then Update again.": "В блокноте есть несохранённые изменения: сначала сохраните его, затем снова «Обновить».",
   "The cell that wrote this result is no longer in the notebook.": "Ячейки, которая написала этот результат, больше нет в блокноте.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "Вид заметки",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "Блокнот так, как его читает проверяющий: код свёрнут, Markdown и результаты показаны, запросы скрыты",
+  "Make a document": "Создать документ",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "Документ из этого блокнота (его текст и результаты), открытый в редакторе документов; при повторном создании сохраняет то, что вы добавили",
+  "Save the notebook in the project first: a document shows the results the project keeps": "Сначала сохраните блокнот в проекте: документ показывает результаты, которые хранит проект",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "Сначала сохраните блокнот в проекте: документ показывает результаты, которые хранит проект.",
+  "Hide code": "Скрыть код",
+  "Show code": "Показать код",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "Пока нечего читать: пишите заметки в текстовых ячейках, а результаты — через lapin.out.",
+  "The calculation note was made again from the notebook.": "Расчётная записка создана заново из блокнота.",
+  "Blocks you added, kept:": "Добавленные вами блоки сохранены:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "Ячейки, текст которых вы правили в документе, сохранены так, как вы их написали:",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

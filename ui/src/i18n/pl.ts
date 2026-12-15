@@ -12264,6 +12264,19 @@ export const PL: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "Projekt nie ma już tego skryptu: jego wyniku nie można utworzyć ponownie.",
   "The notebook has unsaved changes: save it first, then Update again.": "Notatnik ma niezapisane zmiany: najpierw go zapisz, potem ponownie Aktualizuj.",
   "The cell that wrote this result is no longer in the notebook.": "Komórki, która zapisała ten wynik, nie ma już w notatniku.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "Widok notatki",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "Notatnik tak, jak czyta go sprawdzający: kod zwinięty, Markdown i wyniki widoczne, prompty ukryte",
+  "Make a document": "Utwórz dokument",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "Dokument z tego notatnika (jego tekst i wyniki), otwarty w edytorze dokumentów; utworzony ponownie zachowuje to, co dodałeś",
+  "Save the notebook in the project first: a document shows the results the project keeps": "Najpierw zapisz notatnik w projekcie: dokument pokazuje wyniki, które przechowuje projekt",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "Najpierw zapisz notatnik w projekcie: dokument pokazuje wyniki, które przechowuje projekt.",
+  "Hide code": "Ukryj kod",
+  "Show code": "Pokaż kod",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "Na razie nie ma nic do czytania: pisz notatki w komórkach tekstowych, a wyniki przez lapin.out.",
+  "The calculation note was made again from the notebook.": "Notatka obliczeniowa została utworzona ponownie z notatnika.",
+  "Blocks you added, kept:": "Bloki, które dodałeś, zachowane:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "Komórki, których tekst edytowałeś w dokumencie, zachowane tak, jak je napisałeś:",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

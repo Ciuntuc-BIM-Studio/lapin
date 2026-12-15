@@ -12218,6 +12218,19 @@ export const RO: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "Proiectul nu mai are acest script: rezultatul lui nu mai poate fi refăcut.",
   "The notebook has unsaved changes: save it first, then Update again.": "Notebook-ul are modificări nesalvate: salvează-l întâi, apoi Actualizează din nou.",
   "The cell that wrote this result is no longer in the notebook.": "Celula care a scris acest rezultat nu mai e în notebook.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "Vedere notă",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "Notebook-ul cum îl citește un verificator: codul pliat, Markdown-ul și rezultatele arătate, prompturile ascunse",
+  "Make a document": "Fă un document",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "Un document al acestui notebook (textul și rezultatele lui), deschis în editorul de documente; refăcut, păstrează ce ai adăugat",
+  "Save the notebook in the project first: a document shows the results the project keeps": "Salvează întâi notebook-ul în proiect: un document arată rezultatele pe care le păstrează proiectul",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "Salvează întâi notebook-ul în proiect: un document arată rezultatele pe care le păstrează proiectul.",
+  "Hide code": "Ascunde codul",
+  "Show code": "Arată codul",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "Nimic de citit încă: scrie note în celulele de text și rezultate cu lapin.out.",
+  "The calculation note was made again from the notebook.": "Nota de calcul a fost refăcută din notebook.",
+  "Blocks you added, kept:": "Blocurile adăugate de tine, păstrate:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "Celulele al căror text l-ai editat în document, păstrate cum le-ai scris:",
 };
 
 /** Phrases with a number or a name in them. */

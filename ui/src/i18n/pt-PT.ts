@@ -12307,6 +12307,19 @@ export const PT_PT: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "O projeto já não tem este script: o seu resultado não pode ser refeito.",
   "The notebook has unsaved changes: save it first, then Update again.": "O notebook tem alterações por guardar: guarde-o primeiro e depois Atualizar de novo.",
   "The cell that wrote this result is no longer in the notebook.": "A célula que escreveu este resultado já não está no notebook.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "Vista de nota",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "O notebook como um revisor o lê: código recolhido, Markdown e resultados visíveis, prompts ocultos",
+  "Make a document": "Criar um documento",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "Um documento deste notebook (o seu texto e resultados), aberto no editor de documentos; refeito, mantém o que acrescentou",
+  "Save the notebook in the project first: a document shows the results the project keeps": "Guarde primeiro o notebook no projeto: um documento mostra os resultados que o projeto guarda",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "Guarde primeiro o notebook no projeto: um documento mostra os resultados que o projeto guarda.",
+  "Hide code": "Ocultar código",
+  "Show code": "Mostrar código",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "Ainda não há nada para ler: escreva notas em células de texto e resultados com lapin.out.",
+  "The calculation note was made again from the notebook.": "A nota de cálculo foi refeita a partir do notebook.",
+  "Blocks you added, kept:": "Blocos que acrescentou, mantidos:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "Células cujo texto editou no documento, mantidas como as escreveu:",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

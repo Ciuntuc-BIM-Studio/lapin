@@ -122,6 +122,7 @@ A [result cell](python.md#result-cells) of a notebook saved in the project — v
 - A result whose cell's code or the model changed since it was made is shown with a **stale** mark and listed in **To complete**; one the project no longer keeps is marked like an empty field. Neither mark is written in DOCX, ODT or PDF, and the export says how many are left.
 - **Update** (on the block, and in its settings) opens the notebook and runs the cell that writes the result, asking first whether you trust the script as any project script does. A document never runs Python by itself.
 - In a template, a result block can stand inside a repeat or a condition like any other block; it shows the same result in each item.
+- A whole notebook can become a document: **Make a document** in the notebook ([A calculation note](python.md#a-calculation-note)). Such a document is made again from its notebook there, so **Update from template** does not apply to it.
 
 ## Templates
 

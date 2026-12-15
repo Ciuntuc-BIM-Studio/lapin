@@ -18774,6 +18774,19 @@ export const JA: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "プロジェクトにはもうこのスクリプトがありません: その結果は作り直せません。",
   "The notebook has unsaved changes: save it first, then Update again.": "ノートブックに未保存の変更があります: 先に保存してから、もう一度更新してください。",
   "The cell that wrote this result is no longer in the notebook.": "この結果を書いたセルはもうノートブックにありません。",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "ノート表示",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "レビュー担当者が読むノートブック: コードは折りたたみ、Markdown と結果を表示、プロンプトは非表示",
+  "Make a document": "ドキュメントを作成",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "このノートブックのドキュメント (テキストと結果) をドキュメントエディターで開きます。作り直しても追加した内容は残ります",
+  "Save the notebook in the project first: a document shows the results the project keeps": "先にノートブックをプロジェクトに保存してください: ドキュメントはプロジェクトが保持する結果を表示します",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "先にノートブックをプロジェクトに保存してください: ドキュメントはプロジェクトが保持する結果を表示します。",
+  "Hide code": "コードを隠す",
+  "Show code": "コードを表示",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "まだ読むものがありません: テキストセルにメモを、lapin.out で結果を書いてください。",
+  "The calculation note was made again from the notebook.": "計算書をノートブックから作り直しました。",
+  "Blocks you added, kept:": "追加したブロック (保持)：",
+  "Cells whose text you edited in the document, kept as you wrote them:": "ドキュメントで編集したテキストのセル (書いたとおり保持)：",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

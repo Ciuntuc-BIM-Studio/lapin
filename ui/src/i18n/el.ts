@@ -18384,6 +18384,19 @@ export const EL: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "Το έργο δεν έχει πια αυτό το σενάριο: το αποτέλεσμά του δεν μπορεί να ξαναφτιαχτεί.",
   "The notebook has unsaved changes: save it first, then Update again.": "Το σημειωματάριο έχει μη αποθηκευμένες αλλαγές: αποθηκεύστε το πρώτα και μετά Ενημέρωση ξανά.",
   "The cell that wrote this result is no longer in the notebook.": "Το κελί που έγραψε αυτό το αποτέλεσμα δεν είναι πια στο σημειωματάριο.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "Προβολή σημείωσης",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "Το σημειωματάριο όπως το διαβάζει ένας ελεγκτής: κώδικας διπλωμένος, Markdown και αποτελέσματα εμφανή, προτροπές κρυφές",
+  "Make a document": "Δημιουργία εγγράφου",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "Ένα έγγραφο αυτού του σημειωματαρίου (το κείμενο και τα αποτελέσματά του), ανοιχτό στον επεξεργαστή εγγράφων· όταν ξαναφτιαχτεί, κρατά ό,τι προσθέσατε",
+  "Save the notebook in the project first: a document shows the results the project keeps": "Αποθηκεύστε πρώτα το σημειωματάριο στο έργο: ένα έγγραφο δείχνει τα αποτελέσματα που κρατά το έργο",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "Αποθηκεύστε πρώτα το σημειωματάριο στο έργο: ένα έγγραφο δείχνει τα αποτελέσματα που κρατά το έργο.",
+  "Hide code": "Απόκρυψη κώδικα",
+  "Show code": "Εμφάνιση κώδικα",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "Τίποτα να διαβαστεί ακόμη: γράψτε σημειώσεις σε κελιά κειμένου και αποτελέσματα με lapin.out.",
+  "The calculation note was made again from the notebook.": "Η σημείωση υπολογισμού ξαναφτιάχτηκε από το σημειωματάριο.",
+  "Blocks you added, kept:": "Μπλοκ που προσθέσατε, διατηρήθηκαν:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "Κελιά των οποίων το κείμενο επεξεργαστήκατε στο έγγραφο, διατηρήθηκαν όπως τα γράψατε:",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

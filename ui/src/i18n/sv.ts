@@ -18441,6 +18441,19 @@ export const SV: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "Projektet har inte längre det här skriptet: dess resultat kan inte göras om.",
   "The notebook has unsaved changes: save it first, then Update again.": "Anteckningsboken har osparade ändringar: spara den först och Uppdatera sedan igen.",
   "The cell that wrote this result is no longer in the notebook.": "Cellen som skrev detta resultat finns inte längre i anteckningsboken.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "Anteckningsvy",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "Anteckningsboken som en granskare läser den: kod hopfälld, Markdown och resultat visade, promptar dolda",
+  "Make a document": "Skapa ett dokument",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "Ett dokument av den här anteckningsboken (dess text och resultat), öppnat i dokumentredigeraren; gjort om behåller det det du lagt till",
+  "Save the notebook in the project first: a document shows the results the project keeps": "Spara först anteckningsboken i projektet: ett dokument visar de resultat projektet behåller",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "Spara först anteckningsboken i projektet: ett dokument visar de resultat projektet behåller.",
+  "Hide code": "Dölj kod",
+  "Show code": "Visa kod",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "Inget att läsa ännu: skriv anteckningar i textceller och resultat med lapin.out.",
+  "The calculation note was made again from the notebook.": "Beräkningsanteckningen gjordes om från anteckningsboken.",
+  "Blocks you added, kept:": "Block du lade till, behållna:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "Celler vars text du redigerade i dokumentet, behållna som du skrev dem:",
 };
 
 /** Phrases with a number or a name in them. */

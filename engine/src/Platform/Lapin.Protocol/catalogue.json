@@ -444,6 +444,7 @@
     {"name":"document.delete","module":"core","label":"Delete document","args":[{"name":"id","type":"str"}]},
     {"name":"document.deleteTemplate","module":"core","label":"Delete template","args":[{"name":"templateId","type":"str"}]},
     {"name":"document.duplicate","module":"core","label":"Duplicate document","args":[{"name":"id","type":"str"},{"name":"name","type":"str"}]},
+    {"name":"document.fromNotebook","module":"core","label":"Calculation note","args":[{"name":"source","type":"str"},{"name":"cells"},{"name":"lang","type":"str"},{"name":"name","type":"str"}]},
     {"name":"document.importTemplate","module":"core","label":"Import template","args":[{"name":"template","type":"dict"},{"name":"overwrite","type":"bool"},{"name":"title"}]},
     {"name":"document.refresh","module":"core","label":"Update from template","args":[{"name":"id","type":"str"},{"name":"template","type":"dict"}]},
     {"name":"document.renameTemplate","module":"core","label":"Rename template","args":[{"name":"templateId","type":"str"},{"name":"title"},{"name":"description","type":"str"}]},

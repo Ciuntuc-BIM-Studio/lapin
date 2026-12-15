@@ -18419,6 +18419,19 @@ export const UK: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "У проєкті більше немає цього скрипту: його результат не можна створити заново.",
   "The notebook has unsaved changes: save it first, then Update again.": "У блокноті є незбережені зміни: спершу збережіть його, потім знову «Оновити».",
   "The cell that wrote this result is no longer in the notebook.": "Комірки, яка написала цей результат, більше немає в блокноті.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "Вигляд нотатки",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "Блокнот так, як його читає перевіряльник: код згорнуто, Markdown і результати показано, запити приховано",
+  "Make a document": "Створити документ",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "Документ із цього блокнота (його текст і результати), відкритий у редакторі документів; створений знову, він зберігає те, що ви додали",
+  "Save the notebook in the project first: a document shows the results the project keeps": "Спершу збережіть блокнот у проєкті: документ показує результати, які зберігає проєкт",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "Спершу збережіть блокнот у проєкті: документ показує результати, які зберігає проєкт.",
+  "Hide code": "Сховати код",
+  "Show code": "Показати код",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "Поки нічого читати: пишіть нотатки в текстових комірках, а результати — через lapin.out.",
+  "The calculation note was made again from the notebook.": "Розрахункову записку створено знову з блокнота.",
+  "Blocks you added, kept:": "Додані вами блоки збережено:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "Комірки, текст яких ви редагували в документі, збережено так, як ви їх написали:",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

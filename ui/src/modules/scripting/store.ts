@@ -40,6 +40,9 @@ import { convertCellToGraphWithAi, pythonToGraph, type UnsupportedLine } from '.
 import { defaultCodeModel, saveSettings, useAssistantSettings, type OllamaStatus } from '../../assistant/ollama';
 import type { GraphJson } from '../graphs/graph';
 import { openGraph, openPanel as openGraphsPanel, projectGraphs } from '../graphs/store';
+import { openDocuments } from '../core/documents/documents';
+import { t, useLang } from '../../i18n';
+import { noteCells, remadeMessage } from './note';
 
 export const VIEW_KIND = 'scripting';
 
@@ -102,6 +105,8 @@ export interface ScriptingState {
   conflict: CellConflict | null;
   /** The notebook's results as the engine judges them now (decision 3503): stale or not, and why, by result id. */
   resultStates: Record<string, ResultState>;
+  /** The Note view (decision 3513): the notebook as a reviewer reads it, code folded, prompts hidden. */
+  noteView: boolean;
 }
 
 /** What a cell's run replaces in the engine (decision 3502): one cell with its mode, or a Run all's cells. */
@@ -161,6 +166,7 @@ export const useScripting = create<ScriptingState>(() => ({
   graphWarning: null,
   conflict: null,
   resultStates: {},
+  noteView: false,
 }));
 
 /** The panel's messages console (decision 538): kept while the panel is closed, so a tool that failed is there when it opens. */
@@ -883,6 +889,25 @@ export async function openAndRunCell(ref: { source: string; cell: string }): Pro
   await openPanel();
   if (!get().cells.some((c) => c.id === ref.cell)) { notify('The cell that wrote this result is no longer in the notebook.'); return; }
   await runCell(ref.cell);
+}
+
+/**
+ * Make a document (decision 3513): the notebook as a calculation note, a `LapinDocument` the engine makes of its Markdown and
+ * result cells (`document.fromNotebook`), opened in the document editor so it prints and exports through the documents' one
+ * path. Made again, the same document is updated: its id, the blocks added by hand and the cells edited by hand are kept.
+ * Only a notebook saved in the project: a loose one keeps its results for the session only.
+ */
+export async function makeDocument(): Promise<void> {
+  const s = get();
+  if (!s.projectId) { notify('Save the notebook in the project first: a document shows the results the project keeps.'); return; }
+  const lang = useLang.getState().lang === 'ro' ? 'ro' : 'en';
+  try {
+    const r = await execute('document.fromNotebook', { source: outputsSource(), cells: noteCells(s.cells), lang }) as { id?: string; created: boolean; added: number; kept: string[] } | null;
+    if (!r?.id) return;
+    openDocuments(r.id, { edit: true });
+    const said = remadeMessage(r, t);
+    if (said) notify(said);
+  } catch (e) { notify(message(e)); }
 }
 
 async function command<T>(name: string, args: Record<string, unknown>): Promise<T | null> {

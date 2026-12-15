@@ -122,6 +122,7 @@ O [celulă de rezultat](python.md#celule-de-rezultat) a unui notebook salvat în
 - Un rezultat al cărui cod de celulă sau model s-a schimbat de când a fost făcut apare marcat ca **învechit** și în lista **De completat**; unul pe care proiectul nu-l mai păstrează e marcat ca un câmp gol. Niciun semn nu se scrie în DOCX, ODT sau PDF, iar exportul spune câte au rămas.
 - **Actualizează** (pe bloc și în setările lui) deschide notebook-ul și rulează celula care scrie rezultatul, întrebând întâi dacă ai încredere în script, ca la orice script al proiectului. Un document nu rulează niciodată Python singur.
 - Într-un șablon, un bloc de rezultat poate sta într-o repetare sau într-o condiție ca orice alt bloc; arată același rezultat la fiecare element.
+- Un notebook întreg poate deveni un document: **Fă un document** în notebook ([O notă de calcul](python.md#o-nota-de-calcul)). Un astfel de document se reface din notebook-ul lui, acolo, așa că **Actualizează din șablon** nu se aplică.
 
 ## Șabloanele tale
 

@@ -61,6 +61,7 @@ public static class Documents
         ProjectInfo.Register(r);
         DocumentEditing.Register(r);
         DocumentTemplateStore.Register(r);
+        NotebookNote.Register(r);
 
         // A document from a template: a built-in one by its id, or one given whole (a company's, stage 4).
         r.Command("document.create", "New document", (ctx, a) =>
@@ -109,6 +110,8 @@ public static class Documents
             var attrs = doc.CloneAttrs();
             attrs.Remove("revision");
             attrs.Remove("status");
+            // A copy is the user's own: making the note again from its notebook updates the original only.
+            attrs.Remove(NotebookNote.NotebookKey);
             var copy = new Entity(ctx.NewId(), Class, Unique(ctx.Model, ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : $"{doc.Name} (copy)"), attrs);
             ctx.Add(copy);
             return new JsonObject { ["id"] = copy.Id };
@@ -118,6 +121,8 @@ public static class Documents
         r.Command("document.refresh", "Update from template", (ctx, a) =>
         {
             var doc = Require(ctx.Model, (string?)a["id"]);
+            if (doc.Str(NotebookNote.NotebookKey) is { } notebook && a["template"] is not JsonObject)
+                throw new CommandException($"This document was made from the notebook {NotebookNote.NameOf(notebook)}: make it again there (Make a document).");
             var t = a["template"] is JsonObject given ? DocumentTemplates.From(given)
                 : DocumentTemplateStore.Find(ctx.Model, doc.Str("template")) ?? throw new CommandException($"The template „{doc.Str("template")}” is not in this Lapin.");
             var attrs = doc.CloneAttrs();

@@ -2,6 +2,7 @@
  * The Python Notebook view (`views.scripting`; docs/plan-python-notebook.md):
  * - Left (collapsible): Library (Mine + Project's `.py` scripts)
  * - Center: Jupyter-style notebook with Code (Python), Text (Markdown), and AI Prompt (Ollama) cells,
+ *   or its Note view (decision 3513: code folded, prompts hidden) and Make a document (the notebook as a calculation note),
  *   per-cell execution (`Shift+Enter`), Run All (one undo step), Fix with AI, and Code → Visual Graph.
  * - Bottom (resizable): Persistent Terminal (global Console REPL + chronological output/errors + Recorder with Insert as cell).
  */
@@ -10,6 +11,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  BookOpen,
+  FileOutput,
   Circle,
   Code2,
   Copy,
@@ -47,6 +50,7 @@ import { notify } from '../../app/store';
 import { saveSettings, useAssistantSettings } from '../../assistant/ollama';
 import { CodeEditor } from './CodeEditor';
 import { ResultCell, useResultRefresh } from './ResultCell';
+import { NoteView } from './NoteView';
 import { namespaces, scriptName, walk, type Completion } from './logic';
 import { trustQuestion, TRUST_WARNING } from './trust';
 import { parseHeader } from './header';
@@ -74,6 +78,7 @@ import {
   follow,
   insertRecordingAsCell,
   listen,
+  makeDocument,
   moveCellBy,
   renameCell,
   newScript,
@@ -627,6 +632,20 @@ export function ScriptPanel() {
           </>
         )}
 
+        {!engineInBrowser && (
+          <button type="button" className={`btn${s.noteView ? ' on' : ''}`} data-action="nb-note-view" aria-pressed={s.noteView}
+            title="The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden" onClick={() => useScripting.setState({ noteView: !s.noteView })}>
+            <BookOpen size={13} /> Note view
+          </button>
+        )}
+        {!engineInBrowser && (
+          <button type="button" className="btn" data-action="nb-make-document" disabled={!project}
+            title={project ? 'A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added' : 'Save the notebook in the project first: a document shows the results the project keeps'}
+            onClick={() => void makeDocument()}>
+            <FileOutput size={13} /> Make a document
+          </button>
+        )}
+
         <span className="grow" />
         <OllamaPicker />
         <Status />
@@ -661,7 +680,7 @@ export function ScriptPanel() {
             <Conflict />
             <RefPickBar />
             <RefNameAsk />
-            <div className="nb-cells" data-field="notebook-cells">
+            {s.noteView ? <NoteView /> : <div className="nb-cells" data-field="notebook-cells">
               {s.cells.map((cell, idx) => (cell.kind === 'result' ? (
                 <ResultCell key={cell.id} cell={cell} index={idx} total={s.cells.length} active={s.activeCellId === cell.id} />
               ) : (
@@ -680,7 +699,7 @@ export function ScriptPanel() {
                 <button type="button" className="btn" data-action="nb-add-prompt" onClick={() => addCell('prompt')}><Sparkles size={13} /> + AI prompt</button>
                 <button type="button" className="btn" data-action="nb-add-refs" onClick={() => startPick(null)} title="Pick elements, a point or a part in the plan or the 3D view into the references cell (Ctrl+Shift+R in a cell)"><Crosshair size={13} /> + Reference</button>
               </div>
-            </div>
+            </div>}
             {s.terminalOpen && <TerminalPane />}
             <MessageStrip log={scriptLog} onOpen={(m) => void showScriptAt(m.target as { script?: string; line?: number; prefs?: string } | undefined)} />
           </div>

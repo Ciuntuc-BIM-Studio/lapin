@@ -87,6 +87,14 @@ lapin.out.view("Parter", scale=100)       # o imagine a vederii, desenată de La
 - **Golește rezultatul** îl ia (un singur pas de anulare); celula rămâne, goală, până la rularea următoare.
 - Rezultatul unui notebook al proiectului poate fi arătat într-un document scris: **Inserează → Rezultat din notebook…** în editorul documentului ([Rezultatele unui notebook într-un document](documents.md#rezultatele-unui-notebook-intr-un-document)). Documentul îl arată cum a fost salvat, îl marchează când e învechit, iar **Actualizează** deschide acest notebook și rulează celula.
 
+### O notă de calcul
+
+**Vedere notă**, sus în notebook, îl arată cum îl citește un verificator: celulele de text redate, fiecare celulă de cod pliată la primul ei rând (**Arată codul** o deschide), celulele de referințe ca o listă scurtă cu numele lor, celulele de rezultat întregi, prompturile AI ascunse. **Vedere notă** apăsat din nou aduce celulele înapoi.
+
+**Fă un document** transformă un notebook salvat în proiect într-un document scris, deschis în editorul de documente (Gestionare → Documente…): celulele de text devin titlurile, paragrafele și listele documentului, celulele de rezultat [blocuri de rezultat](documents.md#rezultatele-unui-notebook-intr-un-document), fiecare cu rândul care spune ce celulă l-a făcut și când. De acolo se tipărește și se exportă în PDF, DOCX și ODT ca orice document. Codul și prompturile rămân în notebook.
+
+Apasă din nou **Fă un document** după ce ai schimbat notebook-ul și același document e refăcut: ce i-ai adăugat de mână (un cuprins, un paragraf, o imagine) rămâne după partea pe care o urma, iar o parte pe care ai rescris-o în document își păstrează textul tău (Lapin spune care). O copie a documentului (Duplică) e doar a ta și nu se reface.
+
 ## Celulele AI
 
 O celulă **Prompt AI** cere unui model **Ollama** de pe acest calculator Python-ul celulei de sub ea: scrii ce trebuie să facă (*șase stâlpi la 4 m unul de altul, pe X, la parter*), apoi **Generează** (**Shift+Enter**). Codul se scrie în celula de dedesubt pe măsură ce vine; **nu rulează niciodată singur**: citește-l, apoi rulează-l. **Oprește** oprește modelul.

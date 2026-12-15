@@ -12257,6 +12257,19 @@ export const ZH: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "项目中已没有此脚本：其结果无法重新生成。",
   "The notebook has unsaved changes: save it first, then Update again.": "笔记本有未保存的更改：请先保存，然后再次更新。",
   "The cell that wrote this result is no longer in the notebook.": "写入此结果的单元格已不在笔记本中。",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "笔记视图",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "按审阅者阅读的方式显示笔记本：折叠代码，显示 Markdown 和结果，隐藏提示",
+  "Make a document": "生成文档",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "此笔记本的文档（其文字和结果），在文档编辑器中打开；重新生成时会保留你添加的内容",
+  "Save the notebook in the project first: a document shows the results the project keeps": "请先将笔记本保存到项目中：文档显示项目保留的结果",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "请先将笔记本保存到项目中：文档显示项目保留的结果。",
+  "Hide code": "隐藏代码",
+  "Show code": "显示代码",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "尚无可读内容：在文本单元格中写说明，用 lapin.out 写结果。",
+  "The calculation note was made again from the notebook.": "已从笔记本重新生成计算书。",
+  "Blocks you added, kept:": "你添加的块，已保留：",
+  "Cells whose text you edited in the document, kept as you wrote them:": "你在文档中编辑过文字的单元格，按你写的保留：",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

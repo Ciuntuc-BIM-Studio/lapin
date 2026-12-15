@@ -18441,6 +18441,19 @@ export const TH: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "โปรเจกต์ไม่มีสคริปต์นี้แล้ว: ไม่สามารถสร้างผลลัพธ์ใหม่ได้.",
   "The notebook has unsaved changes: save it first, then Update again.": "โน้ตบุ๊กมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก: บันทึกก่อน แล้วอัปเดตอีกครั้ง.",
   "The cell that wrote this result is no longer in the notebook.": "เซลล์ที่เขียนผลลัพธ์นี้ไม่อยู่ในโน้ตบุ๊กแล้ว.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "มุมมองบันทึก",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "โน้ตบุ๊กตามที่ผู้ตรวจอ่าน: พับโค้ดไว้ แสดง Markdown และผลลัพธ์ ซ่อนพรอมต์",
+  "Make a document": "สร้างเอกสาร",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "เอกสารของโน้ตบุ๊กนี้ (ข้อความและผลลัพธ์) เปิดในตัวแก้ไขเอกสาร เมื่อสร้างใหม่จะเก็บสิ่งที่คุณเพิ่มไว้",
+  "Save the notebook in the project first: a document shows the results the project keeps": "บันทึกโน้ตบุ๊กลงในโปรเจกต์ก่อน: เอกสารแสดงผลลัพธ์ที่โปรเจกต์เก็บไว้",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "บันทึกโน้ตบุ๊กลงในโปรเจกต์ก่อน: เอกสารแสดงผลลัพธ์ที่โปรเจกต์เก็บไว้.",
+  "Hide code": "ซ่อนโค้ด",
+  "Show code": "แสดงโค้ด",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "ยังไม่มีอะไรให้อ่าน: เขียนบันทึกในเซลล์ข้อความและผลลัพธ์ด้วย lapin.out.",
+  "The calculation note was made again from the notebook.": "สร้างบันทึกการคำนวณใหม่จากโน้ตบุ๊กแล้ว.",
+  "Blocks you added, kept:": "บล็อกที่คุณเพิ่ม เก็บไว้:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "เซลล์ที่คุณแก้ไขข้อความในเอกสาร เก็บไว้ตามที่คุณเขียน:",
 };
 
 /** Phrases with a number or a name in them. */

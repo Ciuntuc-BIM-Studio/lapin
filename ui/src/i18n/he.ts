@@ -18541,6 +18541,19 @@ export const HE: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "בפרויקט אין עוד סקריפט זה: לא ניתן ליצור את התוצאה שלו מחדש.",
   "The notebook has unsaved changes: save it first, then Update again.": "במחברת יש שינויים שלא נשמרו: שמרו אותה קודם ואז עדכון שוב.",
   "The cell that wrote this result is no longer in the notebook.": "התא שכתב תוצאה זו אינו נמצא עוד במחברת.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "תצוגת הערה",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "המחברת כפי שבודק קורא אותה: קוד מקופל, Markdown ותוצאות מוצגים, הנחיות מוסתרות",
+  "Make a document": "יצירת מסמך",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "מסמך של מחברת זו (הטקסט והתוצאות שלה), פתוח בעורך המסמכים; כשנוצר מחדש הוא שומר את מה שהוספתם",
+  "Save the notebook in the project first: a document shows the results the project keeps": "שמרו קודם את המחברת בפרויקט: מסמך מציג את התוצאות שהפרויקט שומר",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "שמרו קודם את המחברת בפרויקט: מסמך מציג את התוצאות שהפרויקט שומר.",
+  "Hide code": "הסתרת קוד",
+  "Show code": "הצגת קוד",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "אין עדיין מה לקרוא: כתבו הערות בתאי טקסט ותוצאות עם lapin.out.",
+  "The calculation note was made again from the notebook.": "הערת החישוב נוצרה מחדש מהמחברת.",
+  "Blocks you added, kept:": "בלוקים שהוספתם, נשמרו:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "תאים שאת הטקסט שלהם ערכתם במסמך, נשמרו כפי שכתבתם:",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

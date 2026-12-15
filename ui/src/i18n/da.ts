@@ -12259,6 +12259,19 @@ export const DA: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "Projektet har ikke længere dette script: dets resultat kan ikke laves igen.",
   "The notebook has unsaved changes: save it first, then Update again.": "Notebooken har ændringer, der ikke er gemt: gem den først, og Opdater derefter igen.",
   "The cell that wrote this result is no longer in the notebook.": "Cellen, der skrev dette resultat, er ikke længere i notebooken.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "Notevisning",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "Notebooken, som en kontrollant læser den: kode foldet sammen, Markdown og resultater vist, prompter skjult",
+  "Make a document": "Lav et dokument",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "Et dokument af denne notebook (dens tekst og resultater), åbnet i dokumenteditoren; lavet igen beholder det, hvad du har tilføjet",
+  "Save the notebook in the project first: a document shows the results the project keeps": "Gem først notebooken i projektet: et dokument viser de resultater, projektet beholder",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "Gem først notebooken i projektet: et dokument viser de resultater, projektet beholder.",
+  "Hide code": "Skjul kode",
+  "Show code": "Vis kode",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "Intet at læse endnu: skriv noter i tekstceller og resultater med lapin.out.",
+  "The calculation note was made again from the notebook.": "Beregningsnotatet blev lavet igen fra notebooken.",
+  "Blocks you added, kept:": "Blokke du tilføjede, bevaret:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "Celler, hvis tekst du redigerede i dokumentet, bevaret som du skrev dem:",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

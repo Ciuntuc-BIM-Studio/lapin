@@ -12318,6 +12318,19 @@ export const LO: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "ໂຄງການບໍ່ມີສະຄຣິບນີ້ອີກແລ້ວ: ບໍ່ສາມາດສ້າງຜົນຂອງມັນຄືນໃໝ່ໄດ້.",
   "The notebook has unsaved changes: save it first, then Update again.": "ໂນດບຸກມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ: ບັນທຶກກ່ອນ ແລ້ວອັບເດດອີກຄັ້ງ.",
   "The cell that wrote this result is no longer in the notebook.": "ເຊວທີ່ຂຽນຜົນນີ້ບໍ່ຢູ່ໃນໂນດບຸກອີກແລ້ວ.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "ມຸມມອງບັນທຶກ",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "ໂນດບຸກຕາມທີ່ຜູ້ກວດອ່ານ: ລະຫັດພັບໄວ້, Markdown ແລະ ຜົນສະແດງ, ຄຳສັ່ງເຊື່ອງໄວ້",
+  "Make a document": "ສ້າງເອກະສານ",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "ເອກະສານຂອງໂນດບຸກນີ້ (ຂໍ້ຄວາມ ແລະ ຜົນຂອງມັນ), ເປີດໃນຕົວແກ້ໄຂເອກະສານ; ເມື່ອສ້າງຄືນໃໝ່ ມັນເກັບສິ່ງທີ່ທ່ານເພີ່ມໄວ້",
+  "Save the notebook in the project first: a document shows the results the project keeps": "ບັນທຶກໂນດບຸກໃນໂຄງການກ່ອນ: ເອກະສານສະແດງຜົນທີ່ໂຄງການເກັບໄວ້",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "ບັນທຶກໂນດບຸກໃນໂຄງການກ່ອນ: ເອກະສານສະແດງຜົນທີ່ໂຄງການເກັບໄວ້.",
+  "Hide code": "ເຊື່ອງລະຫັດ",
+  "Show code": "ສະແດງລະຫັດ",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "ຍັງບໍ່ມີຫຍັງໃຫ້ອ່ານ: ຂຽນບັນທຶກໃນເຊວຂໍ້ຄວາມ ແລະ ຜົນດ້ວຍ lapin.out.",
+  "The calculation note was made again from the notebook.": "ບັນທຶກການຄຳນວນຖືກສ້າງຄືນໃໝ່ຈາກໂນດບຸກແລ້ວ.",
+  "Blocks you added, kept:": "ບລັອກທີ່ທ່ານເພີ່ມ, ເກັບໄວ້:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "ເຊວທີ່ທ່ານແກ້ໄຂຂໍ້ຄວາມໃນເອກະສານ, ເກັບໄວ້ຕາມທີ່ທ່ານຂຽນ:",
 };
 
 /** Phrases with a number or a name in them. */

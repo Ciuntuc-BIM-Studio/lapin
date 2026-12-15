@@ -18409,6 +18409,19 @@ export const LT: Record<string, string> = {
   "The project has no such script any more: its result cannot be made again.": "Projekte nebėra šio scenarijaus: jo rezultato perdaryti negalima.",
   "The notebook has unsaved changes: save it first, then Update again.": "Užrašų knygelėje yra neišsaugotų pakeitimų: pirmiausia ją išsaugokite, tada vėl Atnaujinti.",
   "The cell that wrote this result is no longer in the notebook.": "Langelio, kuris parašė šį rezultatą, užrašų knygelėje nebėra.",
+  // The calculation note: Note view and Make a document (docs/plan-python-notebook-2.md stage 6, decision 3513).
+  "Note view": "Pastabos vaizdas",
+  "The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden": "Užrašų knygelė taip, kaip ją skaito tikrintojas: kodas suskleistas, Markdown ir rezultatai rodomi, užklausos paslėptos",
+  "Make a document": "Sukurti dokumentą",
+  "A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added": "Šios užrašų knygelės dokumentas (jos tekstas ir rezultatai), atidarytas dokumentų rengyklėje; sukurtas iš naujo, jis išsaugo tai, ką pridėjote",
+  "Save the notebook in the project first: a document shows the results the project keeps": "Pirmiausia išsaugokite užrašų knygelę projekte: dokumentas rodo rezultatus, kuriuos saugo projektas",
+  "Save the notebook in the project first: a document shows the results the project keeps.": "Pirmiausia išsaugokite užrašų knygelę projekte: dokumentas rodo rezultatus, kuriuos saugo projektas.",
+  "Hide code": "Slėpti kodą",
+  "Show code": "Rodyti kodą",
+  "Nothing to read yet: write notes in text cells and results with lapin.out.": "Kol kas nėra ką skaityti: rašykite pastabas teksto langeliuose ir rezultatus su lapin.out.",
+  "The calculation note was made again from the notebook.": "Skaičiavimo pastaba sukurta iš naujo pagal užrašų knygelę.",
+  "Blocks you added, kept:": "Jūsų pridėti blokai, išsaugoti:",
+  "Cells whose text you edited in the document, kept as you wrote them:": "Langeliai, kurių tekstą redagavote dokumente, išsaugoti taip, kaip parašėte:",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

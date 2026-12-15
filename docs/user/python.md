@@ -89,6 +89,14 @@ lapin.out.view("Ground floor", scale=100)       # a picture of the view, drawn b
 - **Clear the result** takes it away (one undo step); the cell stays, empty, until the next run.
 - A project's result can be shown in a written document: **Insert → Notebook result…** in the document editor ([Notebook results in a document](documents.md#notebook-results-in-a-document)). The document shows it as saved, marks it when stale, and its **Update** opens this notebook and runs the cell.
 
+### A calculation note
+
+**Note view**, at the top of the notebook, shows it as a reviewer reads it: the text cells rendered, each code cell folded to its first line (**Show code** opens it), the reference cells as a short list of their names, the result cells in full, the AI prompts hidden. **Note view** again brings the cells back.
+
+**Make a document** turns a notebook saved in the project into a written document, opened in the document editor (Manage → Documents…): its text cells become the document's headings, paragraphs and lists, its result cells [result blocks](documents.md#notebook-results-in-a-document) with the line saying which cell made each one and when. From there it prints and exports to PDF, DOCX and ODT as any document. The code and the prompts stay in the notebook.
+
+Press **Make a document** again after changing the notebook and the same document is made again: what you added to it by hand (a table of contents, a paragraph, a picture) stays after the part it followed, and a part you rewrote in the document keeps your text (Lapin says which). A copy of the document (Duplicate) is yours alone and is not made again.
+
 ## AI cells
 
 An **AI prompt** cell asks a model of **Ollama** on this computer for the Python of the cell below it: write what it should do (*six columns 4 m apart along X on the ground floor*), then **Generate** (**Shift+Enter**). The code is written into the cell below as it comes; it is **never run by itself**: read it, then run it. **Stop** stops the model.
