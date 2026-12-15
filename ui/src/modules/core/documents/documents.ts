@@ -124,11 +124,11 @@ export async function exportDocument(id: string, format: 'docx' | 'odt' | 'pdf')
   }
 }
 
-/** The document the Documents dialog shows (the browser opens it on one). */
-export const useDocumentsDialog = create<{ id: string | null }>(() => ({ id: null }));
+/** The document the Documents dialog shows (the browser opens it on one), and whether it opens in the editor (a notebook's note). */
+export const useDocumentsDialog = create<{ id: string | null; edit?: boolean }>(() => ({ id: null }));
 
-/** Manage → Documents…, on a document when one is given. */
-export function openDocuments(id?: string | null): void {
-  if (id) useDocumentsDialog.setState({ id });
+/** Manage → Documents…, on a document when one is given (in the editor with `edit`). */
+export function openDocuments(id?: string | null, opts?: { edit?: boolean }): void {
+  if (id) useDocumentsDialog.setState({ id, edit: opts?.edit === true });
   useUi.setState({ dialog: 'documents' });
 }

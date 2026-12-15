@@ -28,8 +28,8 @@ public static class NotebookResults
     /// <summary>The most a result keeps, its items written as JSON (characters).</summary>
     public const int MaxBytes = 8 << 20;
 
-    /// <summary>Classes that are not "the model" for a result's stale mark: the results themselves, what cells made and the scripts.</summary>
-    static readonly HashSet<string> NotModel = new(StringComparer.Ordinal) { Class, ScriptOutputs.Class, "LapinScript" };
+    /// <summary>Classes that are not "the model" for a result's stale mark: the results themselves, what cells made, the scripts, and the written documents that show results (decision 3505).</summary>
+    static readonly HashSet<string> NotModel = new(StringComparer.Ordinal) { Class, ScriptOutputs.Class, "LapinScript", Documents.Documents.Class };
 
     static readonly Regex IdPattern = new("^[A-Za-z0-9_-]+$", RegexOptions.CultureInvariant);
 

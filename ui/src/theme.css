@@ -2969,6 +2969,13 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 /* A result cell (decision 3503): what a cell wrote with lapin.out, kept with the project. */
 .nb-cell-result { border-left: 3px solid color-mix(in srgb, var(--accent) 55%, var(--rule)); }
 .nb-cell-result.stale { border-left-color: var(--warn); }
+.nb-note { display: flex; flex-direction: column; gap: 6px; }
+.nb-note-md { cursor: default; }
+.nb-note-code { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 12px; }
+.nb-note-code code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; }
+.nb-note-pre { flex-basis: 100%; margin: 2px 0 4px; padding: 6px 8px; background: var(--wash); border: 1px solid var(--rule); border-radius: 4px; font-size: 11.5px; overflow-x: auto; }
+.nb-note-refs { padding: 2px 12px; font-size: 12px; }
+.nb-note-refs ul { margin: 2px 0 0; padding-left: 18px; }
 .nb-res-stale { display: inline-flex; align-items: center; gap: 3px; color: var(--warn); font-size: 11px; font-weight: 600; }
 .nb-res-body { padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 8px; }
 .nb-res-empty { margin: 0; }
