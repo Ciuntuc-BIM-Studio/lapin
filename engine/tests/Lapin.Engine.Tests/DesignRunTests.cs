@@ -265,6 +265,35 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_cantilever_whose_root_is_joined_to_a_column_is_not_verified()
+    {
+        // A beam on a column head with its other end free is a cantilever, but its root is joined and rotates: the
+        // zero-slope integration would understate deflection, so the calculated row must not complete.
+        var f = LoadCaseTests.F();
+        var colType = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        var beamType = (string)f.Run("structure.createBeamType", new JsonObject
+        {
+            ["name"] = "B30x50", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0, ["typeId"] = colType });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0 });
+        var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 3, ["y2"] = 0, ["typeId"] = beamType })!["id"]!;
+        f.Run("analysis.defaultCases", []);
+        f.Run("analysis.addLineLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["a"] = new JsonArray(0, 0), ["b"] = new JsonArray(3, 0), ["z"] = 2.75, ["value"] = 30, ["caseId"] = LoadCaseTests.IdOf(f, "Q-A"),
+        });
+        var checks = Q(f, "check", new JsonObject { ["id"] = beam })["members"]!.AsArray()[0]!["checks"]!.AsArray().Select(c => c!.AsObject()).ToList();
+        var calc = checks.SingleOrDefault(c => (string?)c["key"] == "concrete.deflectionCalc") ?? throw new Exception(string.Join(",", checks.Select(c => c["key"])));
+        Assert.False((bool)calc["done"]!);
+        Assert.False((bool)calc["ok"]!);
+        Assert.Contains("restrained end is not identified", (string?)calc["note"]);
+    }
+
+    [Fact]
     public void A_simply_supported_concrete_beam_reports_a_completed_calculated_deflection()
     {
         // A single simply supported beam with strong-axis bending only (pinned ends on two columns, a uniform line load in

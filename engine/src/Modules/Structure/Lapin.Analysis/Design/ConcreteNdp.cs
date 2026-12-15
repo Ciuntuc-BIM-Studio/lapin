@@ -62,7 +62,7 @@ namespace Lapin.Analysis.Design;
 /// <param name="WmaxXs1">Table 7.1N's wmax for exposure class XS1 (mm).</param>
 /// <param name="WmaxXs2">Table 7.1N's wmax for exposure class XS2 (mm).</param>
 /// <param name="WmaxXs3">Table 7.1N's wmax for exposure class XS3 (mm).</param>
-/// <param name="WmaxXa1">wmax for the chemical-attack class XA1 (mm; not in EN 1992-1-1's table, 0.3 mm recommended unless a profile says otherwise).</param>
+/// <param name="WmaxXa1">wmax for the chemical-attack class XA1 (mm; not in EN 1992-1-1's table, 0.3 mm is Lapin's default and is to be verified for the project).</param>
 /// <param name="WmaxXa2">wmax for the chemical-attack class XA2 (mm).</param>
 /// <param name="WmaxXa3">wmax for the chemical-attack class XA3 (mm).</param>
 /// <param name="K1">7.3.4(3)'s bond factor k1: 0.8 for high bond bars, 1.6 for plain bars.</param>

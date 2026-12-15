@@ -325,8 +325,8 @@ public sealed class DesignRun
                     var fixedAtStart = true;
                     var rootKnown = true;
                     if (endI == End.Free && endJ == End.Free) rootKnown = false;
-                    else if (endJ == End.Free) fixedAtStart = true;
-                    else if (endI == End.Free) fixedAtStart = false;
+                    else if (endJ == End.Free) { fixedAtStart = true; rootKnown = endI == End.Fixed; }
+                    else if (endI == End.Free) { fixedAtStart = false; rootKnown = endJ == End.Fixed; }
                     else if (endI == End.Fixed && endJ != End.Fixed) fixedAtStart = true;
                     else if (endJ == End.Fixed && endI != End.Fixed) fixedAtStart = false;
                     else rootKnown = false;
