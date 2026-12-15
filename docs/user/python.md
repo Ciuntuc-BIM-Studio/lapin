@@ -146,11 +146,18 @@ for s in shell(house):          # each storey's outline, terraces proposed, over
 built = build(house, {
     "types": {"shell": 0.38, "structural": 0.25, "partition": 0.10},   # thicknesses, or wall type names
     "slab": 0.20,
-    "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S"}]},
+    "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S", "glazing": True}]},
+    "entrance": "E",                                                   # the entrance door on the hall's east side
+    "outdoor": {"terrace": {"edge": "parapet", "fall": 1.5}},
+    "roof": {"kind": "hipped", "pitch": 30, "overhang": 0.6},
 })
 ```
 
-It makes the walls (their axis on the layout's lines, the exterior walls facing out), a floor on each storey with the stair's opening, the rooms found in their walls with their names and functions, the terrace as an **outdoor space** (an exterior space in IFC, counted apart from the usable area), and the doors and windows the rules ask for through the room's own doors and windows. Run it again after changing an axis or a cut: the house is rebuilt and its elements keep their IDs. The example `python/examples/house_p1e.py` builds a two-storey house this way.
+It makes the walls (their axis on the layout's lines, the exterior walls facing out), a floor on each storey with the stair's opening, the rooms found in their walls with their names and functions, the terrace as an **outdoor space** (an exterior space in IFC, counted apart from the usable area) with its own floor and parapet, the stair, the roof, and the doors and windows. Run it again after changing an axis or a cut: the house is rebuilt and its elements keep their IDs. The example `python/examples/house_p1e.py` builds a two-storey house this way.
+
+**Doors and windows** come from each room's function unless the rules list the room (by its id, or `"E/bed1"` for one storey) or its function (`"bedroom"`): a bedroom gets a door toward the hall and windows on its outside walls until their area is at least an eighth of its floor; a living room windows on its façades and a door to the hall (none where it is open to the kitchen or the hall); a bathroom or a WC a door and, only on an outside wall, a small window high up (an inner bathroom has none); the ground floor's hall the entrance door, on the side `entrance` names. An item says `toward` a room (or a list, the first it touches, or `outside`) or a `facade` (N, S, E, W, any), its `type` by name, `offset` from the middle of the side or `from` its start or end, a `count`, `glazing: True` for as many windows as the eighth asks. The share is indicative: set yours with `"glazing": 0.10`. `"openingDefaults": False` keeps only the rooms you list. They are the room's [own doors and windows](rooms.md#doors-and-windows-from-the-room): the room's properties show them. A door you moved or flipped by hand stays where you put it when the house is rebuilt, a window you added there stays, and a door you placed in a wall with the ordinary tool stays while that wall does (the result's `warnings` say when one had to go).
+
+**The stair** block becomes a stair from its storey to the next, fitted inside its walls: straight in a long, narrow block, a dog-leg (two flights and a landing) otherwise; `"stair": {"shape": "straight", "width": 0.9}` or a stair type's name, `False` for none. **The roof** goes on the top storey's outline, its eaves past the walls (`hipped`, `gable`, `shed` or `flat`, a `pitch` in degrees, an `overhang` in metres); an L-shaped floor gets its valley from the roof engine, and gable walls rise to it. A part of the floor below left uncovered is listed in `built["terraces"]`; `"terraces": "build"` makes it an outdoor terrace with its floor and parapet. An outdoor space's settings are in its [properties](rooms.md#outdoor-spaces), or in `"outdoor"` by its id or its kind.
 
 ### A calculation note
 
