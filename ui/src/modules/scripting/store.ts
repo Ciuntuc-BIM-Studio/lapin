@@ -96,7 +96,7 @@ export interface ScriptingState {
   recorded: string[];
   recordSelection: boolean;
   trust: TrustState;
-  asking: { code: string; sha: string; name: string; cellId?: string | null; echo?: boolean; outputs?: CellOutputs } | null;
+  asking: { code: string; sha: string; name: string; label?: string; cellId?: string | null; echo?: boolean; outputs?: CellOutputs } | null;
   /** Ollama status and AI prompt cell generation state. */
   ollama: OllamaStatus | null;
   aiBusyCellId: string | null;
@@ -438,7 +438,7 @@ export async function run(code: string, console: boolean, opts?: { cellId?: stri
       const sha = await sha256(s.code);
       if (asksTrust(source, sha, s.trust)) {
         const known = await engine.call<{ trusted: boolean }>('script.trusted', { sha256: sha }).then((r) => r.trusted, () => false);
-        if (!known) { set({ asking: { code, sha, name: source.name, cellId: opts?.cellId ?? null, echo: opts?.echo, outputs: opts?.outputs } }); return; }
+        if (!known) { set({ asking: { code, sha, name: source.name, label: name, cellId: opts?.cellId ?? null, echo: opts?.echo, outputs: opts?.outputs } }); return; }
         set({ trust: remember(get().trust, sha, 'trust') });
       }
     }
@@ -578,7 +578,7 @@ export async function answerTrust(answer: 'trust' | 'once' | 'cancel'): Promise<
     try { await engine.call('script.trust', { sha256: a.sha }); } catch (e) { say('err', message(e)); return; }
     set({ trust: remember(get().trust, a.sha, 'trust') });
   }
-  await start(a.code, stepName(a.name, false), false, source, a.cellId ?? null, a.echo ?? false, a.outputs);
+  await start(a.code, a.label ?? stepName(a.name, false), false, source, a.cellId ?? null, a.echo ?? false, a.outputs);
 }
 
 /** The answer to a cell's run that would replace elements changed by hand (decision 3502): replace them, keep the user's, or stop. */
