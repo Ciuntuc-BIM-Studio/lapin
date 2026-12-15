@@ -320,8 +320,8 @@ public sealed class DesignRun
                     }
                     var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
                     var beff = column ? 0 : FlangeWidth(f, e, sys, members, sp.Model);
-                    var endI = EndOf(e.I, false);
-                    var endJ = EndOf(e.J, false);
+                    var endI = EndOf(e.I, e.ReleaseI[5]);
+                    var endJ = EndOf(e.J, e.ReleaseJ[5]);
                     var fixedAtStart = true;
                     var rootKnown = true;
                     if (endI == End.Free && endJ == End.Free) rootKnown = false;
@@ -984,7 +984,7 @@ public sealed class DesignRun
         if (tension is { } tx)
         {
             values.Add(new("N1 tension", tx.N1, "kN/m"));
-            note += $" Membrane tension (N1 = {Checks.F(tx.N1, "0.###")} kN/m) is present; the bending-only crack check does not include membrane forces, so the row is not verified.";
+            note += $" Membrane tension (N1 = {Checks.F(tx.N1, "0.###")} kN/m, combination {combos[tx.Combo].Key}) is present; the bending-only crack check does not include membrane forces, so the row is not verified.";
         }
         return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation, values, note, tension is null)
             { Combination = combos[w.Combo].Key, CombinationName = combos[w.Combo].Name, X = 0 };
