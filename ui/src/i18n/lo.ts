@@ -17,6 +17,7 @@ export const LO: Record<string, string> = {
   "Install from file": "ຕິດຕັ້ງຈາກໄຟລ໌",
   "Install extension from file…": "ຕິດຕັ້ງສ່ວນຂະຫຍາຍຈາກໄຟລ໌…",
   "Extensions are installed from a file in the desktop app only.": "ສ່ວນຂະຫຍາຍຕິດຕັ້ງຈາກໄຟລ໌ໄດ້ສະເພາະໃນແອັບເດັສທັອບ.",
+  "This edition of Lapin does not install extensions from a file.": "ລຸ້ນ Lapin ນີ້ບໍ່ຕິດຕັ້ງສ່ວນຂະຫຍາຍຈາກໄຟລ໌.",
   "A Python tool": "ເຄື່ອງມື Python",
   "Python tools": "ເຄື່ອງມື Python",
   "An interface part": "ສ່ວນຂອງອິນເຕີເຟດ",

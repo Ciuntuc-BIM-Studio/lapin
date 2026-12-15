@@ -17,6 +17,7 @@ export const RU: Record<string, string> = {
   "Install from file": "Установить из файла",
   "Install extension from file…": "Установить расширение из файла…",
   "Extensions are installed from a file in the desktop app only.": "Расширения устанавливаются из файла только в настольном приложении.",
+  "This edition of Lapin does not install extensions from a file.": "Эта редакция Lapin не устанавливает расширения из файла.",
   "A Python tool": "Инструмент Python",
   "Python tools": "Инструменты Python",
   "An interface part": "Часть интерфейса",

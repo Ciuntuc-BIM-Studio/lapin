@@ -13,8 +13,18 @@ import { toBase64 } from '../../engine/files';
 import { notify, useUi } from '../../app/store';
 import { PERMISSION_LABELS, type Manifest, type Permission } from './manifest';
 import { scriptRows, useExtensions, type ScriptRow } from './runtime';
+import { refreshEngineModules, sideloadOff, useEngineModules } from './moduleKind';
 
 export const BROWSER_NOTE = 'Extensions are installed from a file in the desktop app only.';
+/** The edition's product says `"sideload": false` (a company's or a classroom's build; decision 3580). */
+export const OFF_NOTE = 'This edition of Lapin does not install extensions from a file.';
+
+/** Why Install from file… cannot run here; null when it can (the engine's list read first, for the edition's word). */
+async function refusal(): Promise<string | null> {
+  if (engineInBrowser || !isDesktop()) return BROWSER_NOTE;
+  if (!useEngineModules.getState().read) await refreshEngineModules();
+  return sideloadOff() ? OFF_NOTE : null;
+}
 
 /** A Python tool a package declares (manifest `python`). */
 export interface PythonPart { file: string; label: string; icon?: string; group?: string }
@@ -78,9 +88,13 @@ export const useSideload = create<SideloadState>(() => ({ asking: null, busy: fa
 /** Read a package at `path` and open the dialog on what it holds. `update`: it replaces an installed one (the id must match). */
 export async function askAboutPackage(path: string, update?: string): Promise<void> {
   if (engineInBrowser) { notify(BROWSER_NOTE); return; }
+  if (sideloadOff()) { notify(OFF_NOTE); return; }
   try {
     const summary = await inspectLocal(path);
-    if (update && summary.id && summary.id !== update) summary.problems = [...(summary.problems ?? []), `This is „${summary.id}”, not „${update}”.`], summary.installable = false;
+    if (update && summary.id && summary.id !== update) {
+      summary.problems = [...(summary.problems ?? []), `This is „${summary.id}”, not „${update}”.`];
+      summary.installable = false;
+    }
     useSideload.setState({ asking: { path, summary, again: !!update }, busy: false, error: null });
     useUi.setState({ dialog: 'sideload' });
   } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
@@ -88,7 +102,8 @@ export async function askAboutPackage(path: string, update?: string): Promise<vo
 
 /** Install from file…: the user picks a .lapinext/.zip (or a folder), then the dialog. */
 export async function installFromFile(opts: { folder?: boolean; update?: string } = {}): Promise<void> {
-  if (engineInBrowser || !isDesktop()) { notify(BROWSER_NOTE); return; }
+  const no = await refusal();
+  if (no) { notify(no); return; }
   const path = await pickPackage(!!opts.folder);
   if (path) await askAboutPackage(path, opts.update);
 }
@@ -105,7 +120,8 @@ export async function pickPackage(folder: boolean): Promise<string | null> {
 
 /** A package dropped on the window: written to the computer's temporary folder (the webview gives bytes, not a path), then read as any other. */
 export async function dropPackage(file: File): Promise<void> {
-  if (engineInBrowser || !isDesktop()) { notify(BROWSER_NOTE); return; }
+  const no = await refusal();
+  if (no) { notify(no); return; }
   try {
     const { tempDir, join } = await import('@tauri-apps/api/path');
     const path = await join(await tempDir(), `lapin-sideload-${Date.now()}-${file.name.replace(/[\\/:*?"<>|]+/g, '_')}`);
@@ -141,11 +157,12 @@ export const rowsOf = (rows: readonly ScriptRow[], extId: string): ScriptRow[] =
 
 /**
  * A package's Python tools kept for My tools, read from the installed copy by the engine (`extensions.pythonSources {id}`:
- * `{sources: [{file, label, icon?, group?, code}]}`; the engine does not answer it yet, see docs/plan-extension-sideload.md §8, and
- * then nothing is kept). The old rows of the id are replaced; a script's first click asks trust, as for the store's scripts.
+ * `{id, version, sources: [{file, label, icon?, group?, code}]}`, decision 3580: only the files its manifest lists, inside its folder,
+ * while its pinned SHA-256 holds; a refusal keeps nothing and answers -1). The old rows of the id are replaced; a script's first
+ * click asks trust, as for the store's scripts.
  */
 export async function syncPythonTools(id: string, name: string): Promise<number> {
-  let sources: PythonSource[] = [];
+  let sources: PythonSource[];
   try { sources = (await engine.call<{ sources?: PythonSource[] }>('extensions.pythonSources', { id })).sources ?? []; } catch { return -1; }
   for (const r of rowsOf(await scriptRows.all(), id)) await scriptRows.remove(r.id);
   const rows = pythonRows(id, name, sources);
@@ -165,4 +182,14 @@ export async function acceptPackage(path: string): Promise<{ done: LocalInstalle
   const done = await installLocal(path);
   const tools = done.python.length ? await syncPythonTools(done.id, done.name) : 0;
   return { done, tools };
+}
+
+/** Open folder: the engine says where an installed extension lives (`extensions.reveal {id}`), the desktop shell shows it. */
+export async function revealExtension(id: string): Promise<void> {
+  if (engineInBrowser || !isDesktop()) { notify('Opening a folder needs the desktop app.'); return; }
+  try {
+    const { path } = await engine.call<{ path: string }>('extensions.reveal', { id });
+    const { invoke } = await import('@tauri-apps/api/core');
+    await invoke('open_path', { path });
+  } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
 }

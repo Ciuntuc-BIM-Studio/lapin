@@ -15,6 +15,7 @@ export const TH: Record<string, string> = {
   "Install from file": "ติดตั้งจากไฟล์",
   "Install extension from file…": "ติดตั้งส่วนขยายจากไฟล์…",
   "Extensions are installed from a file in the desktop app only.": "ส่วนขยายติดตั้งจากไฟล์ได้เฉพาะในแอปเดสก์ท็อป.",
+  "This edition of Lapin does not install extensions from a file.": "รุ่นนี้ของ Lapin ไม่ติดตั้งส่วนขยายจากไฟล์.",
   "A Python tool": "เครื่องมือ Python",
   "Python tools": "เครื่องมือ Python",
   "An interface part": "ส่วนของอินเทอร์เฟซ",

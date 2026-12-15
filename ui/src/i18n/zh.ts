@@ -17,6 +17,7 @@ export const ZH: Record<string, string> = {
   "Install from file": "从文件安装",
   "Install extension from file…": "从文件安装扩展…",
   "Extensions are installed from a file in the desktop app only.": "扩展只能在桌面应用中从文件安装。",
+  "This edition of Lapin does not install extensions from a file.": "此 Lapin 版本不从文件安装扩展。",
   "A Python tool": "一个 Python 工具",
   "Python tools": "Python 工具",
   "An interface part": "界面部分",

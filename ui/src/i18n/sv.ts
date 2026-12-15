@@ -15,6 +15,7 @@ export const SV: Record<string, string> = {
   "Install from file": "Installera från fil",
   "Install extension from file…": "Installera tillägg från fil…",
   "Extensions are installed from a file in the desktop app only.": "Tillägg installeras från fil endast i skrivbordsappen.",
+  "This edition of Lapin does not install extensions from a file.": "Den här utgåvan av Lapin installerar inte tillägg från fil.",
   "A Python tool": "Ett Python-verktyg",
   "Python tools": "Python-verktyg",
   "An interface part": "En gränssnittsdel",

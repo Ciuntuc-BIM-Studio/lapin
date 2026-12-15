@@ -20,19 +20,19 @@
 import { confirmAction } from './prompts';
 import { t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Download, ExternalLink, FileUp, FolderUp, KeyRound, RefreshCw, Search, ShieldAlert, ShieldCheck, ShoppingCart, Trash2, X } from 'lucide-react';
+import { Check, Download, ExternalLink, FileUp, FolderOpen, FolderUp, KeyRound, RefreshCw, Search, ShieldAlert, ShieldCheck, ShoppingCart, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../app/store';
 import { engine, engineInBrowser, useSession } from '../engine/session';
 import { CATEGORY_ORDER, countByKind, filterCatalogue, sizeText, updatesOf, type InstalledExtension } from '../platform/extensions/install';
 import { compareVersions, compatibility, isNonCommercial, isPaid, isPermissive, KIND_INFO, PERMISSION_LABELS, PROVIDERS, runnable, type ExtensionKind, type FormatCapability, type Manifest } from '../platform/extensions/manifest';
 import { cleanKey, isRevoked, LICENCE_MESSAGES } from '../platform/extensions/licence';
-import { FULL_ACCESS, isModuleKind, type EngineExtension, moduleStatus, refreshEngineModules, restartNow, setModuleEnabled, useEngineModules } from '../platform/extensions/moduleKind';
+import { FULL_ACCESS, isModuleKind, type EngineExtension, moduleStatus, refreshEngineModules, restartNow, setModuleEnabled, sideloadOff, useEngineModules } from '../platform/extensions/moduleKind';
 import { takeExtensionsEntry, takeExtensionsTab } from '../platform/extensions/absent';
 import { usePluginReport } from '../platform/extensions/plugins';
 import { revocationOf } from '../platform/extensions/revoked';
 import { formatCount, formatRows } from '../platform/extensions/formats';
-import { saveProject } from '../engine/files';
-import { installFromFile, removePythonTools } from '../platform/extensions/sideload';
+import { isDesktop, saveProject } from '../engine/files';
+import { installFromFile, removePythonTools, revealExtension } from '../platform/extensions/sideload';
 import { appFacts, contentInstallers, DEFAULT_INDEX, forgetLicence, install, loadCatalogue, setCatalogueAddress, uninstall, useExtensions } from '../platform/extensions/runtime';
 
 const close = () => useUi.setState({ dialog: null });
@@ -293,9 +293,10 @@ function ModuleState({ x }: { x: InstalledExtension }) {
   );
 }
 
-/** An extension installed from a file or a folder: Not verified, with Update from file…, Open folder (a folder install) and its On switch. */
+/** An extension installed from a file or a folder: Not verified, with Update from file… (unless the edition says "sideload": false), Open folder and its On switch. */
 function SideloadedRow({ e }: { e: EngineExtension }) {
   const status = moduleStatus(e, undefined);
+  const off = useEngineModules(sideloadOff);
   const remove = async () => {
     if (!(await confirmAction('Uninstall {name}? What it added to your libraries is taken away; what you made with it in your projects stays.', { name: e.name ?? e.id }))) return;
     try { await engine.call('extensions.uninstall', { id: e.id }); await removePythonTools(e.id); await refreshEngineModules(); notify(`${e.name ?? e.id}: ${t('Uninstalled.')}`); } catch (err) { notify(message(err)); }
@@ -311,7 +312,8 @@ function SideloadedRow({ e }: { e: EngineExtension }) {
         {status && <span className={`small${status.problem ? ' ext-revoked' : ' muted'}`} role="note" data-testid="module-status">{status.text}{status.detail && <span data-no-i18n> {status.detail}</span>}</span>}
         <label className="small ext-module-switch"><input type="checkbox" checked={e.enabled} onChange={(ev) => void toggle(ev.target.checked)} /> On</label>
       </span>
-      <button type="button" className="btn small" data-action="sideload-update" onClick={() => void installFromFile({ folder: e.folder, update: e.id })}><FileUp size={12} />Update from file…</button>
+      {isDesktop() && <button type="button" className="icon" title="Show the folder in the file manager" aria-label="Open folder" data-action="extension-reveal" onClick={() => void revealExtension(e.id)}><FolderOpen size={14} /></button>}
+      {!off && <button type="button" className="btn small" data-action="sideload-update" onClick={() => void installFromFile({ folder: e.folder, update: e.id })}><FileUp size={12} />Update from file…</button>}
       <button type="button" className="icon" title="Uninstall" data-action="extension-uninstall" onClick={() => void remove()}><Trash2 size={14} /></button>
     </div>
   );
@@ -381,6 +383,11 @@ export function ExtensionsDialog() {
   const [address, setAddress] = useState(chosen ?? '');
   const [editing, setEditing] = useState(false);
   useEffect(() => { if (connected) void loadCatalogue(); }, [connected, chosen]);
+  // The edition's "sideload" comes with the engine's list (decision 3580): read it once, so Install from file… shows only where it works.
+  const modulesRead = useEngineModules((s) => s.read);
+  useEffect(() => { if (connected && !engineInBrowser && !modulesRead) void refreshEngineModules(); }, [connected, modulesRead]);
+  const editionOff = useEngineModules(sideloadOff);
+  const canSideload = !engineInBrowser && !editionOff;
   useExtensions((s) => s.licences);
   const updates = updatesHere(installed, list).length;
   return (
@@ -407,8 +414,8 @@ export function ExtensionsDialog() {
           ) : (
             <>
               <button type="button" className="btn" title={from ?? undefined} onClick={() => setEditing(true)} data-action="extensions-catalogue">Catalogue…</button>
-              {!engineInBrowser && <button type="button" className="btn" data-action="extensions-install-file" title="Install a .lapinext or .zip package from this computer" onClick={() => void installFromFile()}><FileUp size={13} />Install from file…</button>}
-              {!engineInBrowser && <button type="button" className="btn" data-action="extensions-install-folder" title="Install an extension from a folder, read again at each start" onClick={() => void installFromFile({ folder: true })}><FolderUp size={13} />From a folder…</button>}
+              {canSideload && <button type="button" className="btn" data-action="extensions-install-file" title="Install a .lapinext or .zip package from this computer" onClick={() => void installFromFile()}><FileUp size={13} />Install from file…</button>}
+              {canSideload && <button type="button" className="btn" data-action="extensions-install-folder" title="Install an extension from a folder, read again at each start" onClick={() => void installFromFile({ folder: true })}><FolderUp size={13} />From a folder…</button>}
               <button type="button" className="icon" title="Read the catalogue again" onClick={() => void loadCatalogue()}><RefreshCw size={14} /></button>
               <span className="muted small grow">Made by their authors and checked by the catalogue&apos;s review; Lapin checks each file&apos;s SHA-256 and installs content only.</span>
             </>

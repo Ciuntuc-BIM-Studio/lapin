@@ -15,6 +15,7 @@ export const RO: Record<string, string> = {
   "Install from file": "Instalează din fișier",
   "Install extension from file…": "Instalează o extensie din fișier…",
   "Extensions are installed from a file in the desktop app only.": "Extensiile se instalează din fișier numai în aplicația desktop.",
+  "This edition of Lapin does not install extensions from a file.": "Această ediție Lapin nu instalează extensii din fișier.",
   "A Python tool": "O unealtă Python",
   "Python tools": "Unelte Python",
   "An interface part": "O parte de interfață",

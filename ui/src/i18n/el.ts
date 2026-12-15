@@ -15,6 +15,7 @@ export const EL: Record<string, string> = {
   "Install from file": "Εγκατάσταση από αρχείο",
   "Install extension from file…": "Εγκατάσταση επέκτασης από αρχείο…",
   "Extensions are installed from a file in the desktop app only.": "Οι επεκτάσεις εγκαθίστανται από αρχείο μόνο στην εφαρμογή επιφάνειας εργασίας.",
+  "This edition of Lapin does not install extensions from a file.": "Αυτή η έκδοση του Lapin δεν εγκαθιστά επεκτάσεις από αρχείο.",
   "A Python tool": "Ένα εργαλείο Python",
   "Python tools": "Εργαλεία Python",
   "An interface part": "Ένα μέρος διεπαφής",
