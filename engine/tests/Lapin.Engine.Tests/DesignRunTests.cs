@@ -483,7 +483,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0.154, Val(check, "d"), 3);
         var d = Val(check, "d");
         // u0 = min(c2 + 2c1, c2 + 3d) = min(0.9, 0.762) m (6.4.5(3)) and u1 = c2 + 2c1 + 2πd = 0.9 + 2π·0.154 = 1.868 m
-        // (6.4.2(4), Figure 6.15); an interior column's u1 = 2(c1 + c2) + 4πd = 2.535 m is shown beside it.
+        // (6.4.2(4), Figure 6.15); an interior column's u1 = 2(c1 + c2) + 4πd = 3.135 m is shown beside it.
         Assert.Equal(0.762, Val(check, "u0"), 3);
         Assert.Equal(0.9 + 2 * Math.PI * d, Val(check, "u1"), 3);
         Assert.Equal(1.2 + 4 * Math.PI * d, Val(check, "u1 (interior)"), 3);
