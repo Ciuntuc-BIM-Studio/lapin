@@ -1411,6 +1411,9 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .remarks-scan tr.unread td { font-weight: 500; }
 .count.remarks { color: var(--remark); font-weight: 600; }
 .view-toolbar .icon.on { color: var(--remark); }
+/* The bar floats over the drawing: its controls have a solid background, so hatching and lines never show through them (forum topic 510). */
+.view-toolbar > select, .view-toolbar > .chip, .view-toolbar > input, .view-toolbar .icon { background: var(--raised); }
+.view-toolbar .icon:hover:not(:disabled) { background: var(--wash); }
 /* The bar's dropdowns (underlay, scale, partial structure) and chips: the height and padding of the buttons beside them, as wide as what they show. */
 .view-toolbar > select.chip, .view-toolbar > .chip.scale, .view-toolbar .icon { height: 28px; box-sizing: border-box; margin: 0; }
 .view-toolbar > select.chip { width: auto; field-sizing: content; padding: 0 4px 0 8px; font-size: 12px; text-transform: none; letter-spacing: 0; }
