@@ -166,11 +166,13 @@ public static class LapinPackage
         // Each row's place as its rank among the entities (and, apart, among the relationships) in creation order, not the model's
         // running counter: the same project written again after it is opened gives the same bytes (the counter starts again at a load),
         // so a commit's tree (docs/spec-lapin-remote.md) and a version's parts stay the same until the project changes.
-        var entityRank = Ranks(model.Entities.Select(e => e.Id), model.Order);
+        // What a session keeps for itself only (a loose notebook's cell outputs, docs/plan-python-notebook-2.md §1.3) is not written.
+        var kept = model.Entities.Where(e => !SessionOnly(e)).ToList();
+        var entityRank = Ranks(kept.Select(e => e.Id), model.Order);
         var relationRank = Ranks(model.Relations.Select(r => r.Id), model.Order);
         // The fonts the project keeps (decision 1860): their files as parts of their own, their rows without the bytes.
         var fonts = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        var chunks = model.Entities.Select(e => PackageFonts.Strip(e, fonts))
+        var chunks = kept.Select(e => PackageFonts.Strip(e, fonts))
             .GroupBy(e => (Module: moduleOf(e.Class), e.Class, Storey: storeyOf(e.Id) ?? "_"))
             .OrderBy(g => g.Key.Module, StringComparer.Ordinal).ThenBy(g => g.Key.Class, StringComparer.Ordinal).ThenBy(g => g.Key.Storey, StringComparer.Ordinal);
         foreach (var chunk in chunks)
@@ -192,6 +194,11 @@ public static class LapinPackage
         var manifest = new PackageManifest(Format, Version, app, product, modules, parts.Select(p => p.Part).ToList(), classes);
         return new PackageBuild(manifest, parts);
     }
+
+    /// <summary>The attribute that keeps an entity out of the package: the session's own (Lapin.Platform's <c>ScriptOutputs.SessionOnlyKey</c>).</summary>
+    public const string SessionOnlyKey = "sessionOnly";
+
+    static bool SessionOnly(Entity e) => e.Attrs[SessionOnlyKey] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
     static Dictionary<string, int> Ranks(IEnumerable<string> ids, Func<string, int> order)
     {

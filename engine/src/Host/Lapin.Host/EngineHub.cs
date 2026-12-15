@@ -41,6 +41,17 @@ public sealed class EngineHub
         Sharing = new Sharing(this);
         // Python in Lapin (docs/plan-python-scripting.md): where the edition has the scripting module.
         Scripts = new ScriptHost(session.Product.Modules.Contains("scripting"), userDir, o => TellLocal("script.output", o));
+        // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): what it made that was changed since, asked of the model in the queue of calls.
+        Scripts.OutputsConflicts = async outputs =>
+        {
+            await _gate.WaitAsync();
+            try
+            {
+                var spec = ScriptOutputs.Parse(outputs);
+                return ScriptOutputs.Edited(_session.Model, spec.Source, spec.Cells.Where(c => !c.Append).Select(c => c.Id));
+            }
+            finally { _gate.Release(); }
+        };
         // External programs' measures and watches, the selection told with what it is (docs/plan-external-geometry.md, L2–L3).
         Live = new LiveLinks(session);
         // Web apps on other sites (docs/plan-web-connect.md): the sites the user let in for good, in the user's folder.

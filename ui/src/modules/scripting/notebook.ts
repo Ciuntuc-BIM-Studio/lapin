@@ -35,6 +35,8 @@ export interface NotebookCell {
   errorLine?: number | null;
   /** Summary of the last error in this cell (used by "Fix with AI"). */
   lastError?: string | null;
+  /** What a run again does with what the cell's last run made (decision 3502): replace it (the default) or add to it. */
+  runMode?: 'replace' | 'append';
 }
 
 let nextCellSeq = 1;

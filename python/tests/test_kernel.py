@@ -56,16 +56,19 @@ class Kernel:
             if kind is None or msg.get("type") == kind:
                 return msg
 
-    def run(self, code: str, name: str = "test.py", console: bool = False, timeout: float = 30, echo: bool = False):
-        """Runs code: (what it printed, its done message)."""
+    def run(self, code: str, name: str = "test.py", console: bool = False, timeout: float = 30, echo: bool = False, **more):
+        """Runs code: (what it printed, its done message); ``more`` goes into the job as it is (outputs, cells)."""
         self.n += 1
-        self.send({"op": "run", "id": self.n, "code": code, "name": name, "console": console, "echo": echo})
+        self.events = []
+        self.send({"op": "run", "id": self.n, "code": code, "name": name, "console": console, "echo": echo, **more})
         out = []
         deadline = time.time() + timeout
         while True:
             msg = self.next(timeout=max(0.01, deadline - time.time()))
             if msg.get("type") in ("out", "err"):
                 out.append(msg["text"])
+            elif msg.get("type") != "done":
+                self.events.append(msg)
             if msg.get("type") == "done":
                 self.assert_id(msg)
                 return "".join(out), msg
@@ -124,6 +127,19 @@ class KernelTests(unittest.TestCase):
         self.assertTrue(done["ok"])
         out, _ = self.k.run("cell = 1", echo=True)
         self.assertEqual(out, "")
+
+    def test_a_run_alls_cells_run_one_after_the_other_and_the_last_one_echoes(self):
+        # Decision 3502: Run all sends the cells apart, each run in turn in the one namespace; only the last value is shown.
+        outputs = {"source": "mine:t.py", "cells": [{"id": "a"}, {"id": "b"}]}
+        cells = [{"id": "a", "code": "first = 2\nfirst"}, {"id": "b", "code": "second = first * 21\nsecond"}]
+        out, done = self.k.run("ignored", echo=True, outputs=outputs, cells=cells)
+        self.assertTrue(done["ok"], done)
+        self.assertEqual(out, "42\n")
+        # An error in a later cell names that cell's own line.
+        cells = [{"id": "a", "code": "x = 1"}, {"id": "b", "code": "y = 2\nraise ValueError('no')"}]
+        _, done = self.k.run("ignored", outputs=outputs, cells=cells)
+        self.assertFalse(done["ok"])
+        self.assertEqual(done["line"], 2)
 
     def test_inspect_lists_the_names_kept_without_running_anything(self):
         # Decision 897: the AI cells' context, the user's names with their type and a short preview (no modules, no _names).
@@ -255,6 +271,26 @@ class KernelEngineTests(unittest.TestCase):
         self.assertEqual(self.walls(), 0)
         self.lapin.execute("architecture.addWall", {"storeyId": self.storey, "x1": 0, "y1": 3, "x2": 5, "y2": 3})
         self.assertEqual(self.walls(), 1)
+
+    def test_a_cell_run_again_replaces_what_it_made_with_the_same_ids(self):
+        # Decision 3502: one step deletes what the cell's last run made and gives the new walls the old GlobalIds.
+        code = (
+            f"for y in range(2):\n"
+            f"    lapin.architecture.add_wall(storey_id={self.storey!r}, x1=0, y1=y, x2=5, y2=y)\n"
+        )
+        outputs = {"source": "mine:walls.py", "cells": [{"id": "walls", "mode": "replace"}]}
+        _, done = self.k.run(code, name="walls", outputs=outputs)
+        self.assertTrue(done["ok"], done)
+        first = sorted(n["id"] for n in self.lapin.snapshot().nodes if n.get("type") == "IfcWall")
+        self.assertEqual(len(first), 2)
+        _, done = self.k.run(code, name="walls", outputs=outputs)
+        self.assertTrue(done["ok"], done)
+        self.assertEqual([e for e in self.k.events if e.get("type") == "outputs"][0]["deleted"], 2)
+        again = sorted(n["id"] for n in self.lapin.snapshot().nodes if n.get("type") == "IfcWall")
+        self.assertEqual(again, first)
+        # Undo brings back the first run's walls (the same ids), not four.
+        self.lapin.undo()
+        self.assertEqual(self.walls(), 2)
 
 
 if __name__ == "__main__":

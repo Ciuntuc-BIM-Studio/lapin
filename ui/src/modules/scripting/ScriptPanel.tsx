@@ -18,6 +18,8 @@ import {
   FilePlus,
   FileText,
   FolderInput,
+  MousePointerClick,
+  PackageX,
   PanelBottom,
   PanelLeft,
   Play,
@@ -47,6 +49,7 @@ import { forgetTrust, isTrusted } from './scriptTools';
 import type { NotebookCell } from './notebook';
 import {
   addCell,
+  answerConflict,
   answerTrust,
   cellToGraph,
   cellToGraphWithOllama,
@@ -55,6 +58,7 @@ import {
   clearRecording,
   copyRecording,
   deleteCell,
+  deleteCellOutputs,
   deleteFromProject,
   deleteScript,
   dirty,
@@ -73,6 +77,7 @@ import {
   refreshFiles,
   refreshOllama,
   refreshStatus,
+  selectCellOutputs,
   restart,
   restartAndRunAll,
   reveal,
@@ -292,6 +297,27 @@ function Trust() {
   );
 }
 
+/** A cell's run would replace elements changed by hand since its last run (decision 3502): asked once. */
+function Conflict() {
+  const conflict = useScripting((s) => s.conflict);
+  if (!conflict) return null;
+  return (
+    <div className="script-trust" role="alertdialog" aria-label="Replace what you changed?" data-field="script-conflict">
+      <p><b>Elements this cell made were changed by hand since its last run.</b></p>
+      <p className="small">Replace them with what the cell makes now, keep your changes (they are yours from then on), or stop.</p>
+      <ul className="small" data-no-i18n>
+        {conflict.items.slice(0, 8).map((x) => <li key={x.id}>{x.name || x.class} <span className="muted">({x.class}, {x.cell})</span></li>)}
+        {conflict.items.length > 8 && <li>… +{conflict.items.length - 8}</li>}
+      </ul>
+      <div className="script-trust-actions">
+        <button type="button" className="btn" data-action="script-conflict-stop" onClick={() => void answerConflict('stop')}>Stop the run</button>
+        <button type="button" className="btn" data-action="script-conflict-keep" onClick={() => void answerConflict('keep')}>Keep mine</button>
+        <button type="button" className="btn primary" data-action="script-conflict-replace" onClick={() => void answerConflict('replace')}>Replace them</button>
+      </div>
+    </div>
+  );
+}
+
 function CellCard({ cell, index, total, active, spaces }: {
   cell: NotebookCell;
   index: number;
@@ -333,6 +359,12 @@ function CellCard({ cell, index, total, active, spaces }: {
             </button>
             <button type="button" className="btn nb-btn-sm" disabled={running || aiBusyCellId != null} onClick={() => void cellToGraph(cell.id)} title="Convert this Python cell into a visual graph">
               <Workflow size={12} /> To graph
+            </button>
+            <button type="button" className="icon" data-action="nb-select-made" onClick={() => void selectCellOutputs(cell.id)} title="Select what this cell made">
+              <MousePointerClick size={13} />
+            </button>
+            <button type="button" className="icon" data-action="nb-delete-made" disabled={running} onClick={() => void deleteCellOutputs(cell.id)} title="Delete what this cell made (one undo step)">
+              <PackageX size={13} />
             </button>
             {cell.lastError && !engineInBrowser && (
               <button type="button" className="btn nb-btn-sm" disabled={aiBusyCellId != null} onClick={() => void fixCellWithAi(cell.id)} title="Ask Ollama to fix this cell's error">
@@ -557,6 +589,7 @@ export function ScriptPanel() {
           {s.libraryOpen && <Library />}
           <div className="nb-main">
             <Trust />
+            <Conflict />
             <div className="nb-cells" data-field="notebook-cells">
               {s.cells.map((cell, idx) => (
                 <CellCard

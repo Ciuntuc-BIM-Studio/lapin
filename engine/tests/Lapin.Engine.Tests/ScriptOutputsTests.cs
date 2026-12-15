@@ -1,0 +1,314 @@
+using System.Text;
+using System.Text.Json.Nodes;
+using Lapin.Architecture;
+using Lapin.Host;
+using Lapin.Ifc;
+using Lapin.Model;
+using Lapin.Package;
+using Lapin.Platform;
+using Lapin.Protocol;
+using Lapin.Scripting;
+
+namespace Lapin.Engine.Tests;
+
+/// <summary>
+/// A notebook cell run again replaces what its last run made, in one undo step (docs/plan-python-notebook-2.md §1.3,
+/// decision 3502): <c>doc.begin {outputs}</c> deletes what the cell made, puts back what it changed where nobody changed it
+/// since, and gives what the run makes the old GlobalIds; <c>doc.commit</c> records it (<see cref="ScriptOutputs"/>), in
+/// the project for its own scripts, for the session for a loose notebook.
+/// </summary>
+public sealed class ScriptOutputsTests : IDisposable
+{
+    readonly string _dir = Directory.CreateTempSubdirectory("lapin-script-outputs-").FullName;
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    static readonly object Kernel = new();
+    const string Project = "project:walls.py";
+
+    static Fixture New()
+    {
+        var f = new Fixture(new ArchitectureModule(), new ScriptingModule());
+        f.Run("storey.create", []);
+        return f;
+    }
+
+    static JsonObject Outputs(string cell, string mode = "replace", bool keep = false, string source = Project) =>
+        new() { ["source"] = source, ["cell"] = cell, ["mode"] = mode, ["keep"] = keep };
+
+    /// <summary>One run of a cell as the kernel makes it: begin with its outputs, its commands, commit. What the begin said.</summary>
+    static JsonObject RunCell(Fixture f, JsonObject outputs, Action body, string label = "walls")
+    {
+        f.Session.Connection = Kernel;
+        try
+        {
+            var begun = f.Session.BeginCells(label, outputs, out _);
+            body();
+            f.Session.Commit();
+            return begun;
+        }
+        finally { f.Session.Connection = null; }
+    }
+
+    static string AddWall(Fixture f, double y, double length = 5) =>
+        (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = y, ["x2"] = length, ["y2"] = y })!["id"]!;
+
+    static List<string> Walls(Fixture f) => f.Model.OfClass(IfcClass.Wall).Select(e => e.Id).ToList();
+
+    [Fact]
+    public void A_cell_run_again_replaces_what_it_made_and_its_new_walls_keep_the_old_GlobalIds()
+    {
+        var f = New();
+        var first = new List<string>();
+        RunCell(f, Outputs("c1"), () => { first.Add(AddWall(f, 0)); first.Add(AddWall(f, 3)); });
+        Assert.Equal(2, Walls(f).Count);
+        Assert.Equal("walls", f.Session.History.UndoLabel);
+
+        var second = new List<string>();
+        var begun = RunCell(f, Outputs("c1"), () => { second.Add(AddWall(f, 0, 6)); second.Add(AddWall(f, 3, 6)); });
+        Assert.Equal(2, (int)begun["deleted"]!);
+        // The script reads back the old ids from its commands, and the model holds only them.
+        Assert.Equal(first, second);
+        Assert.Equal(first.Order(), Walls(f).Order());
+        Assert.All(first, id => Assert.Equal(6, Lapin.Architecture.Walls.End(f.Model.Get(id)!).X, 6));
+
+        // Ctrl+Z undoes the whole re-run: the first run's walls, with the same ids, back as they were.
+        f.Session.Undo();
+        Assert.Equal(first.Order(), Walls(f).Order());
+        Assert.All(first, id => Assert.Equal(5, Lapin.Architecture.Walls.End(f.Model.Get(id)!).X, 6));
+        f.Session.Undo();
+        Assert.Empty(Walls(f));
+        f.Session.Redo();
+        f.Session.Redo();
+        Assert.All(first, id => Assert.Equal(6, Lapin.Architecture.Walls.End(f.Model.Get(id)!).X, 6));
+    }
+
+    [Fact]
+    public void A_run_that_makes_more_gives_the_old_ids_first_and_fresh_ones_after_and_one_that_makes_fewer_leaves_none_behind()
+    {
+        var f = New();
+        var first = new List<string>();
+        RunCell(f, Outputs("c1"), () => { first.Add(AddWall(f, 0)); first.Add(AddWall(f, 3)); });
+        var more = new List<string>();
+        RunCell(f, Outputs("c1"), () => { for (var i = 0; i < 3; i++) more.Add(AddWall(f, i * 3)); });
+        Assert.Equal(first, more.Take(2));
+        Assert.DoesNotContain(more[2], first);
+        Assert.Equal(3, Walls(f).Count);
+        RunCell(f, Outputs("c1"), () => AddWall(f, 0));
+        Assert.Equal([first[0]], Walls(f));
+        Assert.Equal([first[0]], ScriptOutputs.Read(ScriptOutputs.Find(f.Model, Project, "c1")!).Created.Where(m => m.Class == IfcClass.Wall).Select(m => m.Id));
+    }
+
+    [Fact]
+    public void An_append_cell_adds_at_each_run()
+    {
+        var f = New();
+        RunCell(f, Outputs("col", mode: "append"), () => AddWall(f, 0));
+        RunCell(f, Outputs("col", mode: "append"), () => AddWall(f, 3));
+        Assert.Equal(2, Walls(f).Count);
+        var record = ScriptOutputs.Read(ScriptOutputs.Find(f.Model, Project, "col")!);
+        Assert.True(record.Append);
+        Assert.Equal(Walls(f).Order(), record.Created.Where(m => m.Class == IfcClass.Wall).Select(m => m.Id).Order());
+        // Replace from then on takes both away.
+        RunCell(f, Outputs("col"), () => { });
+        Assert.Empty(Walls(f));
+    }
+
+    [Fact]
+    public void Values_the_cell_changed_on_other_elements_are_put_back_unless_someone_changed_them_since()
+    {
+        var f = New();
+        var mine = f.Wall(0, 10, 5, 10);
+        var name = f.Model.Get(mine)!.Name;
+        RunCell(f, Outputs("c1"), () => f.Run("element.rename", new JsonObject { ["id"] = mine, ["name"] = "By the cell" }));
+        Assert.Equal("By the cell", f.Model.Get(mine)!.Name);
+        var record = ScriptOutputs.Read(ScriptOutputs.Find(f.Model, Project, "c1")!);
+        Assert.Equal([mine], record.Changes.Select(c => c.Id));
+
+        // Run again doing nothing to it: put back, and the record holds nothing more.
+        var begun = RunCell(f, Outputs("c1"), () => { });
+        Assert.Equal(1, (int)begun["restored"]!);
+        Assert.Equal(name, f.Model.Get(mine)!.Name);
+        Assert.Null(ScriptOutputs.Find(f.Model, Project, "c1"));
+
+        // Run again changing it again: it keeps the value before any of the cell's runs.
+        RunCell(f, Outputs("c1"), () => f.Run("element.rename", new JsonObject { ["id"] = mine, ["name"] = "Once" }));
+        RunCell(f, Outputs("c1"), () => f.Run("element.rename", new JsonObject { ["id"] = mine, ["name"] = "Twice" }));
+        Assert.Equal(name, (string?)ScriptOutputs.Read(ScriptOutputs.Find(f.Model, Project, "c1")!).Changes.Single().Before["name"]);
+
+        // Changed by the user since: kept, and said.
+        f.Run("element.rename", new JsonObject { ["id"] = mine, ["name"] = "The user's" });
+        begun = RunCell(f, Outputs("c1"), () => { });
+        Assert.Equal("The user's", f.Model.Get(mine)!.Name);
+        Assert.Equal([mine], ((JsonArray)begun["kept"]!).Select(n => (string)n!));
+    }
+
+    [Fact]
+    public void An_element_changed_by_hand_since_is_reported_and_kept_or_replaced_as_the_user_answers()
+    {
+        var f = New();
+        var made = new List<string>();
+        RunCell(f, Outputs("c1"), () => { made.Add(AddWall(f, 0)); made.Add(AddWall(f, 3)); });
+        Assert.Empty(ScriptOutputs.Edited(f.Model, Project, ["c1"]));
+        f.Run("element.rename", new JsonObject { ["id"] = made[1], ["name"] = "Moved by hand" });
+        var edited = ScriptOutputs.Edited(f.Model, Project, ["c1"]);
+        Assert.Equal(made[1], (string)edited.Single()!["id"]!);
+        Assert.Equal(made[1], (string)((JsonArray)f.Session.Query("scripting.cellOutputs", new JsonObject { ["source"] = Project, ["cell"] = "c1" })!["edited"]!).Single()!);
+
+        // Keep mine: it stays as the user left it and is the user's from then on; the other is replaced.
+        var again = new List<string>();
+        var begun = RunCell(f, Outputs("c1", keep: true), () => { again.Add(AddWall(f, 0)); again.Add(AddWall(f, 3)); });
+        Assert.Equal([made[1]], ((JsonArray)begun["keptEdited"]!).Select(n => (string)n!));
+        Assert.Equal("Moved by hand", f.Model.Get(made[1])!.Name);
+        Assert.Equal(made[0], again[0]);
+        Assert.NotEqual(made[1], again[1]);
+        Assert.Equal(3, Walls(f).Count);
+        Assert.DoesNotContain(made[1], ScriptOutputs.Read(ScriptOutputs.Find(f.Model, Project, "c1")!).Created.Select(m => m.Id));
+
+        // Replace: the hand-edited one goes like the rest.
+        f.Run("element.rename", new JsonObject { ["id"] = again[0], ["name"] = "Edited again" });
+        RunCell(f, Outputs("c1"), () => AddWall(f, 0));
+        Assert.Equal("Moved by hand", f.Model.Get(made[1])!.Name);
+        Assert.Equal(2, Walls(f).Count);
+        Assert.NotEqual("Edited again", f.Model.Get(again[0])!.Name);
+    }
+
+    [Fact]
+    public void A_run_all_attributes_each_element_to_the_cell_that_made_it()
+    {
+        var f = New();
+        var a = new List<string>();
+        var b = new List<string>();
+        void RunAll()
+        {
+            f.Session.Connection = Kernel;
+            try
+            {
+                f.Session.BeginCells("notebook", new JsonObject { ["source"] = Project, ["cells"] = new JsonArray("a", "b") }, out _);
+                f.Session.MarkCell("a");
+                a.Add(AddWall(f, 0));
+                f.Session.MarkCell("b");
+                b.Add(AddWall(f, 3));
+                b.Add(AddWall(f, 6));
+                f.Session.Commit();
+            }
+            finally { f.Session.Connection = null; }
+        }
+        RunAll();
+        Assert.Equal(a, Cells(f, "a"));
+        Assert.Equal(b, Cells(f, "b"));
+        var (wasA, wasB) = (a.ToList(), b.ToList());
+        a.Clear(); b.Clear();
+        RunAll();
+        Assert.Equal(wasA, a);
+        Assert.Equal(wasB, b);
+        Assert.Equal(3, Walls(f).Count);
+        Assert.Equal("notebook", f.Session.History.UndoLabel);
+
+        // Then cell b alone, run again, replaces only its own.
+        RunCell(f, Outputs("b"), () => AddWall(f, 9));
+        Assert.Equal(2, Walls(f).Count);
+        Assert.Contains(wasA[0], Walls(f));
+        Assert.Contains(wasB[0], Walls(f));
+
+        static List<string> Cells(Fixture f, string cell) =>
+            ScriptOutputs.Read(ScriptOutputs.Find(f.Model, Project, cell)!).Created.Where(m => m.Class == IfcClass.Wall).Select(m => m.Id).ToList();
+    }
+
+    [Fact]
+    public void A_failed_run_rolls_back_and_leaves_the_last_runs_result_and_record()
+    {
+        var f = New();
+        var made = new List<string>();
+        RunCell(f, Outputs("c1"), () => made.Add(AddWall(f, 0)));
+        f.Session.Connection = Kernel;
+        f.Session.BeginCells("walls", Outputs("c1"), out _);
+        Assert.Empty(Walls(f));
+        AddWall(f, 4);
+        f.Session.Rollback();
+        f.Session.Connection = null;
+        Assert.Equal(made, Walls(f));
+        Assert.Equal(made, ScriptOutputs.Read(ScriptOutputs.Find(f.Model, Project, "c1")!).Created.Where(m => m.Class == IfcClass.Wall).Select(m => m.Id));
+        // And the next run reuses the ids again.
+        var again = "";
+        RunCell(f, Outputs("c1"), () => again = AddWall(f, 4));
+        Assert.Equal(made[0], again);
+    }
+
+    [Fact]
+    public void Select_and_delete_what_a_cell_made_and_the_element_says_who_made_it()
+    {
+        var f = New();
+        var made = new List<string>();
+        RunCell(f, Outputs("c1"), () => { made.Add(AddWall(f, 0)); made.Add(AddWall(f, 3)); });
+        var described = f.Session.Query("scripting.cellOutputs", new JsonObject { ["source"] = Project, ["cell"] = "c1" })!;
+        // Its elements only: not the wall type and materials the first wall brought.
+        Assert.Equal(made.Order(), ((JsonArray)described["ids"]!).Select(n => (string)n!).Order());
+        var by = f.Session.Query("scripting.madeBy", new JsonObject { ["id"] = made[0] })!;
+        Assert.Equal("walls.py", (string?)by["script"]);
+        Assert.Equal("c1", (string?)by["cell"]);
+        Assert.Null(f.Session.Query("scripting.madeBy", new JsonObject { ["id"] = "nothing" }));
+
+        f.Run("scripting.deleteCellOutputs", new JsonObject { ["source"] = Project, ["cell"] = "c1" });
+        Assert.Empty(Walls(f));
+        Assert.Equal("Delete what the cell made", f.Session.History.UndoLabel);
+        Assert.Null(ScriptOutputs.Find(f.Model, Project, "c1"));
+        f.Session.Undo();
+        Assert.Equal(made.Order(), Walls(f).Order());
+        Assert.NotNull(ScriptOutputs.Find(f.Model, Project, "c1"));
+    }
+
+    [Fact]
+    public void A_project_scripts_record_is_saved_and_read_back_a_loose_notebooks_is_not_and_none_reaches_IFC()
+    {
+        var f = New();
+        var made = "";
+        RunCell(f, Outputs("c1"), () => made = AddWall(f, 0));
+        RunCell(f, Outputs("c9", source: "mine:loose.py"), () => AddWall(f, 3));
+        var path = Path.Combine(_dir, "outputs.lapin");
+        PackageFiles.Save(f.Session, path);
+        Assert.Equal("scripting", LapinPackage.Read(path).Classes[ScriptOutputs.Class]);
+
+        var g = New();
+        PackageFiles.Open(g.Session, path);
+        Assert.NotNull(ScriptOutputs.Find(g.Model, Project, "c1"));
+        Assert.Null(ScriptOutputs.Find(g.Model, "mine:loose.py", "c9"));
+        Assert.Equal(2, Walls(g).Count);
+        var again = "";
+        RunCell(g, Outputs("c1"), () => again = AddWall(g, 0, 7));
+        Assert.Equal(made, again);
+
+        using var ms = new MemoryStream();
+        IfcExport.Write(f.Session, ms, "outputs.ifc", new IfcExportOptions());
+        var text = Encoding.UTF8.GetString(ms.ToArray());
+        Assert.DoesNotContain("walls.py", text);
+        Assert.DoesNotContain("loose.py", text);
+        Assert.DoesNotContain("LapinScriptOutputs", text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void A_wall_and_the_relationships_it_is_in_are_renamed_together()
+    {
+        var f = New();
+        var first = "";
+        RunCell(f, Outputs("c1"), () => first = AddWall(f, 0));
+        RunCell(f, Outputs("c1"), () => AddWall(f, 0, 8));
+        // The wall is on its storey and has its layers under its old id: nothing names the id it was made with.
+        Assert.Contains(f.Model.RelationsOf(first), r => r.Class == IfcClass.RelContainedInSpatialStructure);
+        Assert.All(f.Model.Relations, r => Assert.All(r.Related.Prepend(r.Relating), id => Assert.NotNull(f.Model.Get(id))));
+    }
+
+    [Fact]
+    public void The_hosts_script_run_carries_the_cell_and_the_window_is_asked_before_hand_edits_are_lost()
+    {
+        var spec = Lapin.Host.ScriptHost.OutputsOf(new JsonObject { ["cell"] = "k7f2", ["mode"] = "append" }, "project:a.py", "x = 1")!;
+        Assert.Equal("project:a.py", (string?)spec["source"]);
+        var cell = (JsonObject)((JsonArray)spec["cells"]!).Single()!;
+        Assert.Equal("append", (string?)cell["mode"]);
+        Assert.Equal(ScriptingModule.HashOf("x = 1"), (string?)cell["sha256"]);
+        Assert.Null(Lapin.Host.ScriptHost.OutputsOf([], "project:a.py", "x = 1"));
+        Assert.Equal("new:", (string?)Lapin.Host.ScriptHost.OutputsOf(new JsonObject { ["cell"] = "a" }, null, "")!["source"]);
+        var all = Lapin.Host.ScriptHost.OutputsOf(new JsonObject { ["cells"] = new JsonArray(new JsonObject { ["id"] = "a", ["code"] = "1" }, new JsonObject { ["id"] = "b", ["code"] = "2" }) }, "mine:n.py", "")!;
+        Assert.Equal(["a", "b"], ((JsonArray)all["cells"]!).Select(n => (string)n!["id"]!));
+        Assert.Throws<CommandException>(() => ScriptOutputs.Parse(new JsonObject { ["source"] = "s", ["cells"] = new JsonArray("a", "a") }));
+    }
+}

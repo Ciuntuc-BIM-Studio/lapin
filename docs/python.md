@@ -424,6 +424,26 @@ The kernel opens a step on the engine round each run: `doc.begin {label: <the sc
 
 A step begun by the connection that holds one joins it (only the outermost ends it; above).
 
+### A notebook cell run again replaces what it made (decision 3502)
+
+docs/plan-python-notebook-2.md §1.3. The Script panel's `script.run` takes, besides `code`, `name`, `echo` and `source` (the notebook's key: `project:<name>`, `mine:<name>`; a notebook saved nowhere is `new:`):
+
+- `cell` (the cell's id) and `mode` (`replace`, the default, or `append`), or, for **Run all**, `cells: [{id, code, mode?}]`: the kernel then runs the cells one after the other in the one step, calling `doc.cell {cell}` before each;
+- `confirm`: absent, the host first asks the session for the elements the cells' last runs made that were changed since (`scripting.cellConflicts`); if there are any, the call answers `{run: null, conflicts: [{id, class, name, cell}]}` and runs nothing; the window asks and calls again with `confirm: "replace"` or `"keep"`.
+
+The host passes `outputs: {source, cells: [{id, mode, sha256}], keep?}` to the kernel, which opens its step with `doc.begin {label, outputs}` (`Session.BeginCells`, `Session.ScriptOutputs.cs`). Inside the step, before the code runs:
+
+1. what each replacing cell's last run created and is still in the model is deleted, as `element.delete` deletes it; the types and resources it made (a default wall type, its materials) only when nothing else uses them; with `keep`, elements changed since are left alone and leave the record;
+2. the values it changed on elements it did not create are put back where their hash is still the one the run left; the others are kept and listed (`kept` in `doc.begin`'s answer, which the kernel says as an `outputs` event);
+3. the code runs;
+4. each entity the run creates takes an old id of its class, in order (`History.Reuse`, `IdReuse`, `TransactionBuilder.Reuse`): the n-th new wall the n-th old wall's id, its relationships and every attribute that named it rewritten in the same edit, the command's result too, so the script reads the old ids back. There is no `key=` pairing yet.
+
+`doc.commit` then records, from the step's own changes, what each cell created and the values it changed (with what they were before any of the cell's runs and a hash of each as left), as one `LapinScriptOutputs` entity per notebook and cell (`ScriptOutputs`), written in the step: Undo brings back the previous elements and their record together. A record is a project resource of the `scripting` module, saved in the `.lapin` (`model/scripting/LapinScriptOutputs/…`), never exported to IFC and not a property set on the elements; a notebook that is not a project script gets `sessionOnly: true`, which `LapinPackage.Build` leaves out. Older projects simply have none.
+
+In a Run all, each element is the cell's in which it was first touched (after its `doc.cell` mark); an old id taken again is the cell's that took it. A client that sends several cells without marks has everything attributed to the first.
+
+Queries and a command of the `scripting` module, for the panel and for any script: `scripting.cellOutputs {source, cell}` → `{ids, gone, edited, changed, sha256, at, mode}` (Select what this cell made); `scripting.madeBy {id}` → `{source, cell, script}` or null; `scripting.cellConflicts {source, cells}`; `scripting.deleteCellOutputs {source, cell}` (Delete what this cell made, one undo step; host-only like every `scripting.*` command). `doc.cell` is not in `AllowedRemote`.
+
 ### The kernel's own connections (stage 3)
 
 The engine gives each kernel it starts a token of its own (32 random bytes, `LAPIN_SCRIPT_TOKEN` in its environment, new with each Python process). `lapinbim` takes it out of the environment as it loads (a process the script starts does not inherit it) and every connection it opens to that engine shows it: `script.join {token}` (the host's, refused to a guest). The hub then gives that connection the kernel's step key (`EngineHub.Client.StepKey`, `ScriptHost.KernelKey`), the connection the session sees (`Session.Connection`): so the module's own connection (`lapin`) and any a script opens itself (`lapinbim.Lapin()`, `l.joined` is true) edit in the run's step, and every other connection (a terminal script, the MCP bridge, the window) is still refused while it is open. A wrong token, or a kernel's from before a Restart, is refused (*That is not the Script panel's Python…*) and the connection stays its own. The step is rolled back when the last connection of its key goes.

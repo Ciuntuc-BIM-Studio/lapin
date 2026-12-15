@@ -59,6 +59,16 @@ The last line of a cell, when it is a value, is shown under the cell, as in Jupy
 - **Stop** stops the run; nothing it did is kept. A script that does not stop within two seconds has its Python ended.
 - **Restart** starts Python again: the names the cells and the terminal kept are forgotten. **Restart and run all** does both, the way to check that the notebook runs from the top on its own.
 
+### Run again replaces what the cell made
+
+A cell run a second time does not add a second copy: in its one undo step it first takes away what its last run made, puts back the values it had changed on other elements, runs, and gives what it makes now the **same ids** as before (the first new wall takes the first old wall's id, and so on), so tags, dimensions, sheets and schedules that pointed at the old elements keep working. **Undo** brings the previous result back whole. **Run all** does the same for every cell, still as one undo step.
+
+- A cell meant to add each time (one more column per run) is marked `# %% append`: its runs add up.
+- If you changed by hand an element the cell made (moved, renamed, edited), the run asks first: **Replace them** (the cell's new result), **Keep mine** (your element stays and is yours from then on), or **Stop the run**.
+- A value the cell changed on one of your elements that someone changed again since is kept as it is, and the terminal says so.
+- On a code cell, **Select what this cell made** selects its elements in the views, and **Delete what this cell made** deletes them (one undo step).
+- What each cell made is kept in the project for its own scripts (saved with the file, never written on the elements or into an IFC export); for a notebook from your folder or a new one, for this session only.
+
 ## AI cells
 
 An **AI prompt** cell asks a model of **Ollama** on this computer for the Python of the cell below it: write what it should do (*six columns 4 m apart along X on the ground floor*), then **Generate** (**Shift+Enter**). The code is written into the cell below as it comes; it is **never run by itself**: read it, then run it. **Stop** stops the model.
