@@ -21,6 +21,10 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     public double Beff { get; init; }
     /// <summary>For a cantilever, the end it is fixed to: true for its i end (false for j), where 7.4.3's deflection is measured from.</summary>
     public bool CantileverFixedAtStart { get; init; } = true;
+    /// <summary>False when neither end identifies the cantilever's fixed root; calculated deflection is then not verified.</summary>
+    public bool CantileverRootKnown { get; init; } = true;
+    /// <summary>The source bar's physical length, summed over its pieces when the analysis splits it.</summary>
+    public double SourceLength { get; init; }
     /// <summary>The width the sagging bending takes: the flange when the slab gives one, else the web.</summary>
     public double SaggingB => Beff > B ? Beff : B;
     public double Ac => B * H;
@@ -94,6 +98,24 @@ public static class ConcreteMembers
                 if (s.N > tensionLimit && (tension is not { } t || s.N > t.N)) tension = (s.N, q, s.X);
         var d = m.H - c.Edge;
         var cover = c.Cover + c.Stirrup;
+        (double My, ForceSet Set, double X)? weak = null;
+        foreach (var q in quasi)
+            foreach (var s in q.Sections)
+                if (Math.Abs(s.Mz) < 1e-9 && Math.Abs(s.My) > 1e-6 && (weak is not { } wm || Math.Abs(s.My) > Math.Abs(wm.My)))
+                    weak = (s.My, q, s.X);
+        if (d <= 0 || m.B <= 0 || m.H <= 0 || c.Bar <= 0 || !double.IsFinite(need[0]) || !double.IsFinite(need[1]))
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("d", d * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. Effective depth or section geometry is not positive, or no usable tension steel; crack width is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name, X = 0 };
+        if (weak is { } wkMy)
+        {
+            var weakValues = new List<Shown> { new("My", wkMy.My, "kN·m"), new("wmax", c.Ndp.WmaxOf(exposure), "mm") };
+            if (tension is { } tw) weakValues.Add(new("N tension", tw.N, "kN"));
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0, weakValues,
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. Weak-axis bending (My = {Checks.F(wkMy.My, "0.###")} kN·m) is present and the bending-only crack check covers Mz only, so it is not verified.", false)
+                { Combination = wkMy.Set.Key, CombinationName = wkMy.Set.Name, X = wkMy.X };
+        }
         (ConcreteDesign.CrackWidthResult R, double Mqp, ForceSet Set, double X, bool Bottom)? best = null;
         var anyMoment = false;
         foreach (var q in quasi)
@@ -162,19 +184,43 @@ public static class ConcreteMembers
         var d = m.H - c.Edge;
         var d2 = c.Edge;
         var cantilever = m.System == "cantilever";
-        var span = cantilever ? 2 * m.L : m.L;
+        var physicalLength = m.SourceLength > 0 ? m.SourceLength : m.L;
+        var split = m.SourceLength > 0 && m.SourceLength > m.L + 1e-6;
+        var span = cantilever ? 2 * physicalLength : physicalLength;
         var limitOver = c.Ndp.DeflectionLimit;
         var limit = span / limitOver;
         var tensionLimit = 1e-3 * c.Fctm * 1000 * m.B * m.H;
         (double N, ForceSet Set, double X)? tension = null;
+        (double My, ForceSet Set, double X)? weak = null;
         foreach (var q in quasi)
             foreach (var s in q.Sections)
+            {
                 if (s.N > tensionLimit && (tension is not { } t || s.N > t.N)) tension = (s.N, q, s.X);
-        if (d <= 0 || d2 < 0 || m.B <= 0 || m.H <= 0 || need[0] <= 0 || need[1] <= 0)
+                if (Math.Abs(s.Mz) < 1e-9 && Math.Abs(s.My) > 1e-6 && (weak is not { } wm || Math.Abs(s.My) > Math.Abs(wm.My))) weak = (s.My, q, s.X);
+            }
+        if (d <= 0 || d2 < 0 || m.B <= 0 || m.H <= 0 || need[0] <= 0 || need[1] <= 0 || !double.IsFinite(need[0]) || !double.IsFinite(need[1]))
             return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,
                 [new("d", d * 1000, "mm"), new("limit", limit * 1000, "mm")],
                 $"Quasi-permanent combination (slsq); effective depth or section geometry is not positive, or no usable tension steel; deflection is not verified.", false)
                 { Combination = quasi[0].Key, CombinationName = quasi[0].Name };
+        if (cantilever && !m.CantileverRootKnown)
+            return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,
+                [new("limit", limit * 1000, "mm")],
+                $"Quasi-permanent combination (slsq); the cantilever's restrained end is not identified, so calculated deflection is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name };
+        if (split)
+            return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,
+                [new("L", physicalLength, "m"), new("piece", m.L, "m"), new("limit", limit * 1000, "mm")],
+                $"Quasi-permanent combination (slsq); the source beam ({Checks.F(physicalLength, "0.###")} m) is split into pieces, so calculated deflection over the whole span is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name };
+        if (weak is { } wkMy)
+        {
+            var weakValues = new List<Shown> { new("My", wkMy.My, "kN·m"), new("limit", limit * 1000, "mm") };
+            if (tension is { } tw) weakValues.Add(new("N tension", tw.N, "kN"));
+            return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0, weakValues,
+                $"Quasi-permanent combination (slsq). Weak-axis bending (My = {Checks.F(wkMy.My, "0.###")} kN·m) is present and the bending-only deflection check covers Mz only, so it is not verified.", false)
+                { Combination = wkMy.Set.Key, CombinationName = wkMy.Set.Name, X = wkMy.X };
+        }
         (double W, double X, ForceSet Set)? best = null;
         var anyMoment = false;
         var unusable = false;

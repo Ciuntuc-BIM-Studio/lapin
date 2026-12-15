@@ -394,12 +394,76 @@ public class DesignCheckTests
         Assert.False(badCrack.Done);
         Assert.Equal(-6, V(badCrack, "d"), 3);
         Assert.Contains("not verified", badCrack.Note);
+        // The same invalid section with no quasi-permanent moment must not turn into a passing zero row.
+        var (badNone, _) = ConcreteMembers.Check(shallow, [Set(6, _ => 0, _ => 0, _ => 0)],
+            [new ForceSet("slsq", "SLS quasi-permanent",
+                Enumerable.Range(0, 21).Select(i => new Section(6.0 * i / 20, 0, 0, 0, 0, 0, 0)).ToList(), 6)], "XC2");
+        var badNoneCrack = Get(badNone, "concrete.crack");
+        Assert.False(badNoneCrack.Done);
+        Assert.Equal(-6, V(badNoneCrack, "d"), 3);
+        Assert.Contains("not verified", badNoneCrack.Note);
         var (none, _) = ConcreteMembers.Check(m, [uls],
             [new ForceSet("slsq", "SLS quasi-permanent",
                 Enumerable.Range(0, 21).Select(i => new Section(6.0 * i / 20, 0, 0, 0, 0, 0, 0)).ToList(), 6)], "XC2");
         var noneCrack = Get(none, "concrete.crack");
         Assert.True(noneCrack.Done);
         Assert.Contains("No station had a quasi-permanent moment", noneCrack.Note);
+    }
+
+    [Fact]
+    public void Sls_checks_report_weak_axis_bending_and_nonfinite_steel_as_not_verified()
+    {
+        // A horizontal beam with only My has no strong-axis Mz to read; neither SLS check may call it a completed zero.
+        var m = new ConcreteMember(0.3, 0.5, 6, false, C25, 6, 6);
+        var uls = Set(6, _ => 0, x => 150 * 4 * x * (6 - x) / 36, x => 0);
+        var weak = new ForceSet("slsq", "SLS quasi-permanent",
+            Enumerable.Range(0, 21).Select(i => new Section(6.0 * i / 20, 0, 0, 0, 0, 12, 0)).ToList(), 6);
+        var (checks, _) = ConcreteMembers.Check(m, [uls], [weak], "XC2");
+        var crack = Get(checks, "concrete.crack");
+        Assert.False(crack.Done);
+        Assert.Equal(12, V(crack, "My"), 9);
+        Assert.Contains("Weak-axis bending", crack.Note);
+        var defl = Get(checks, "concrete.deflectionCalc");
+        Assert.False(defl.Done);
+        Assert.Equal(12, V(defl, "My"), 9);
+        Assert.Contains("Weak-axis bending", defl.Note);
+        // The design helpers reject nonfinite steel instead of propagating it into a passing utilisation.
+        Assert.Null(ConcreteDesign.CrackWidth(0.3, 0.5, 0.454, 0.046, double.PositiveInfinity, 1.8e-4, 150, 0.036, 0.016, "XC2", C25));
+        Assert.Null(ConcreteDesign.Curvature(0.3, 0.5, 0.454, 0.046, double.PositiveInfinity, 1.8e-4, 150, C25));
+        Assert.Null(ConcreteDesign.Curvature(0.3, 0.5, 0.454, 0.046, 8.25e-4, double.NaN, 150, C25));
+    }
+
+    [Fact]
+    public void Split_beam_and_unidentified_cantilever_deflection_are_not_verified()
+    {
+        var uls = Set(6, _ => 0, x => 33.33 * x * (6 - x) / 2, x => 33.33 * (3 - x));
+        var quasi = Set(6, _ => 0, x => 20 * x * (6 - x) / 2, _ => 0);
+        // A 6 m source beam split into two 3 m pieces: piece length alone would give a 12 mm limit and a false pass.
+        var split = new ConcreteMember(0.3, 0.5, 3, false, C25, 3, 3) { SourceLength = 6 };
+        var (sc, _) = ConcreteMembers.Check(split, [uls], [quasi], "XC2");
+        var splitCalc = Get(sc, "concrete.deflectionCalc");
+        Assert.False(splitCalc.Done);
+        Assert.Equal(24, V(splitCalc, "limit"), 9);
+        Assert.Contains("split into pieces", splitCalc.Note);
+        // A cantilever whose model does not identify which end is restrained must not default to the i end.
+        var cant = new ConcreteMember(0.3, 0.5, 3, false, C25, 3, 3, 2, "cantilever") { CantileverRootKnown = false };
+        var (cc, _) = ConcreteMembers.Check(cant, [uls], [quasi], "XC2");
+        var cantCalc = Get(cc, "concrete.deflectionCalc");
+        Assert.False(cantCalc.Done);
+        Assert.Contains("restrained end is not identified", cantCalc.Note);
+    }
+
+    [Fact]
+    public void A_completed_calculated_deflection_governs_over_the_span_depth_row()
+    {
+        var span = new Check("concrete.deflection", "Deflection (span/depth)", "EN 1992-1-1 7.4.2", 1.2, [], "info");
+        var calc = new Check("concrete.deflectionCalc", "Deflection (by calculation)", "EN 1992-1-1 7.4.3", 0.8, [], "info");
+        var pass = new MemberDesign(0, "m", "s", "B1", "concrete", "C25/30", "beam", null, [span, calc], null, []);
+        Assert.Equal("concrete.deflectionCalc", pass.Governing?.Key);
+        Assert.Equal(0.8, pass.Utilisation, 9);
+        var pending = new MemberDesign(0, "m", "s", "B1", "concrete", "C25/30", "beam", null, [span, calc with { Done = false }], null, []);
+        Assert.Equal("concrete.deflection", pending.Governing?.Key);
+        Assert.Equal(1.2, pending.Utilisation, 9);
     }
 
     [Fact]

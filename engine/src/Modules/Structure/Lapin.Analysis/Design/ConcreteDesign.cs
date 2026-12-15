@@ -402,7 +402,7 @@ public static class ConcreteDesign
     /// </summary>
     public static CurvatureResult? Curvature(double b, double h, double d, double d2, double asT, double as2, double m, ConcreteValues c, double? creep = null, double? beta = null)
     {
-        if (b <= 0 || h <= 0 || d <= 0 || asT <= 0) return null;
+        if (b <= 0 || h <= 0 || d <= 0 || d2 < 0 || asT <= 0 || as2 < 0 || !double.IsFinite(asT) || !double.IsFinite(as2)) return null;
         var phi = creep ?? c.Ndp.Creep;
         var bta = beta ?? c.Ndp.BetaLong;
         var ec = EffectiveModulus(c, phi);
@@ -468,7 +468,7 @@ public static class ConcreteDesign
     /// </summary>
     public static CrackWidthResult? CrackWidth(double b, double h, double d, double d2, double asT, double as2, double mqp, double cover, double bar, string? exposureClass, ConcreteValues c, double? k2 = null)
     {
-        if (b <= 0 || h <= 0 || d <= 0 || asT <= 0 || bar <= 0) return null;
+        if (b <= 0 || h <= 0 || d <= 0 || d2 < 0 || asT <= 0 || as2 < 0 || bar <= 0 || !double.IsFinite(asT) || !double.IsFinite(as2)) return null;
         var fctm = c.Fctm * 1000;
         var wmax = c.Ndp.WmaxOf(exposureClass) / 1000;
         var mcr = fctm * b * h * h / 6;

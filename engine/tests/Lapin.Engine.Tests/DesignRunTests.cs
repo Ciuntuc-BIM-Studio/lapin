@@ -139,6 +139,28 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_slab_with_a_negative_effective_depth_is_not_verified_when_any_direction_is_demanded()
+    {
+        // A 55 mm floor has dx = 55 − (30 + 8 + 8) = 9 mm and dy = 55 − (30 + 8 + 16) = −7 mm; with moments in both
+        // directions an accepted x direction must not produce a passing row while the demanded y direction is rejected.
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var type = f.Model.OfClass(IfcClass.SlabType).Single();
+        f.Run("architecture.updateSlabType", new JsonObject
+        {
+            ["id"] = type.Id,
+            ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.055, ["core"] = true }),
+        });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 50 });
+        var slab = Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        var crack = slab["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.crack");
+        Assert.False((bool)crack["done"]!);
+        Assert.False((bool)crack["ok"]!);
+        Assert.Contains("A demanded direction", (string?)crack["note"]);
+        Assert.Equal(-7, (double)crack["values"]!.AsArray().Single(v => (string?)v!["name"] == "dy")!["value"]!, 1);
+    }
+
+    [Fact]
     public void Calculated_deflection_is_checked_for_the_frames_beams_under_the_quasi_permanent_combination()
     {
         // EN 1992-1-1 7.4.3 (docs/plan-fem.md §12.3): each concrete beam gets a concrete.deflectionCalc row beside the span/depth
