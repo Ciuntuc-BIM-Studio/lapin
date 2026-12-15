@@ -59,7 +59,8 @@ public static class NotebookNote
         var blocks = c.Kind switch
         {
             "markdown" => DocMarkdown.ToBlocks(c.Source),
-            "result" => [new JsonObject { ["kind"] = "result", ["source"] = DocumentResults.SourceOf(notebook, c.Id) }],
+            // new JsonArray(…), not a collection expression: that one calls JsonArray.Add<T>, which trimming refuses (the browser's build).
+            "result" => new JsonArray(new JsonObject { ["kind"] = "result", ["source"] = DocumentResults.SourceOf(notebook, c.Id) }),
             "calc" => CalcBlocks(c, calc ??= []),
             _ => new JsonArray(),
         };
