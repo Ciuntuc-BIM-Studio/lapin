@@ -205,9 +205,11 @@ public sealed record OverrideInfo(string Kind, string Name, string Module);
 /// <summary>
 /// A product: an edition, the modules it is made of (UI and engine alike); what a new project of it starts with
 /// (its storeys; none said: foundations, ground and first floor) and the disciplines its browser groups views by
-/// (none said: architecture, structure, MEP) — a civil edition starts on one site level, its views civil.
+/// (none said: architecture, structure, MEP) — a civil edition starts on one site level, its views civil. <paramref name="Sideload"/>:
+/// whether it loads extensions installed from a file (docs/plan-extension-sideload.md §3; false for a company's or a classroom's
+/// build), true unless it says false.
 /// </summary>
-public sealed record ProductManifest(string Id, string Name, string[] Modules, string[]? Extensions = null, ProductStorey[]? Storeys = null, string[]? Disciplines = null);
+public sealed record ProductManifest(string Id, string Name, string[] Modules, string[]? Extensions = null, ProductStorey[]? Storeys = null, string[]? Disciplines = null, bool? Sideload = null);
 
 /// <summary>A storey a new project of a product starts with: its name, base level and height (m).</summary>
 public sealed record ProductStorey(string Name, double Elevation, double Height);

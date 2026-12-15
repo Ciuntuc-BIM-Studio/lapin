@@ -6,8 +6,11 @@ using System.Text.RegularExpressions;
 
 namespace Lapin.Platform;
 
-/// <summary>Why an extension package or an installed extension is refused: a sentence for Extensions → Installed.</summary>
-public sealed class ExtensionException(string message) : Exception(message);
+/// <summary>Why an extension package or an installed extension is refused: a sentence for Extensions → Installed, and its kind when one is named (<see cref="ExtensionState.ProblemKind"/>).</summary>
+public sealed class ExtensionException(string message, string? kind = null) : Exception(message)
+{
+    public string? Kind { get; } = kind;
+}
 
 /// <summary>
 /// What the engine reads of an extension's catalogue manifest (docs/plan-extension-modules.md §1.1; the interface's manifest.ts and
@@ -24,6 +27,17 @@ public sealed record ExtensionManifest(
 
     /// <summary>The manifest as the catalogue gave it: the package's manifest.json must be the same but for <c>package</c>.</summary>
     public JsonObject? Json { get; init; }
+
+    /// <summary>Its author's name as the manifest claims it (<c>author.name</c>, or <c>author</c> as text): never checked by Lapin.</summary>
+    public string? Author { get; init; }
+
+    /// <summary>
+    /// Its Python part (docs/plan-extension-sideload.md §2, E1): tools for My tools, each a script at <c>python/…/*.py</c> in the
+    /// package with its label, icon and group. Null without the part; a part that is not a list of such tools is <see cref="PythonProblem"/>.
+    /// </summary>
+    public IReadOnlyList<PythonTool>? Python { get; init; }
+    /// <summary>Why the manifest's <c>python</c> is not a list of tools Lapin takes; null when it is (or there is none).</summary>
+    public string? PythonProblem { get; init; }
 
     /// <summary>The engine module's id: the extension id's last part (ro.ciuntucbimstudio.planning-plus → planning-plus).</summary>
     public string ModuleId => Id[(Id.LastIndexOf('.') + 1)..];
@@ -44,7 +58,51 @@ public sealed record ExtensionManifest(
             Str(p["sha256"]), size, sig == null ? null : Str(sig["keyId"]), sig == null ? null : Str(sig["value"]),
             eula == null ? null : Str(eula["file"]), eula == null ? null : Str(eula["version"]),
             o["engine"] is JsonObject engine ? Str(engine["assembly"]) : null, o["contract"] is JsonValue ? Str(o["contract"]) : null,
-            o["sdk"] is JsonValue ? Str(o["sdk"]) : null) { Json = o, Tools = (o["tools"] as JsonArray)?.Select(Str).ToArray() ?? [] };
+            o["sdk"] is JsonValue ? Str(o["sdk"]) : null)
+        {
+            Json = o, Tools = (o["tools"] as JsonArray)?.Select(Str).ToArray() ?? [],
+            Author = o["author"] switch { JsonValue v when v.TryGetValue<string>(out var s) => s, JsonObject a => Str(a["name"]) is { Length: > 0 } an ? an : null, _ => null },
+            Python = PythonTool.Parse(o["python"], out var pythonProblem), PythonProblem = pythonProblem,
+        };
+    }
+}
+
+/// <summary>A Python tool an extension brings for My tools (docs/plan-extension-sideload.md §2): its script in the package, label, icon and group.</summary>
+public sealed record PythonTool(string File, string Label, string? Icon, string? Group)
+{
+    public const int Max = 64;
+
+    /// <summary>A manifest's <c>python</c> read: null without one; the tools, or a problem (and null) when it is not a list of <c>{file, label, icon?, group?}</c>.</summary>
+    public static IReadOnlyList<PythonTool>? Parse(JsonNode? node, out string? problem)
+    {
+        problem = null;
+        if (node == null) return null;
+        const string Shape = "The manifest's python must be a list of tools: { file, label, icon?, group? }, each file a .py under python/.";
+        if (node is not JsonArray a || a.Count == 0 || a.Count > Max) { problem = Shape; return null; }
+        var o = new List<PythonTool>();
+        foreach (var n in a)
+        {
+            if (n is not JsonObject t || t.Any(kv => kv.Key is not ("file" or "label" or "icon" or "group"))) { problem = Shape; return null; }
+            static string? Text(JsonNode? x) => x is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+            var file = Text(t["file"]);
+            var label = Text(t["label"]);
+            var icon = Text(t["icon"]);
+            var group = Text(t["group"]);
+            if (file is null || ExtensionPackage.SafePath(file) is null || !file.StartsWith("python/", StringComparison.Ordinal) || !file.EndsWith(".py", StringComparison.Ordinal)
+                || string.IsNullOrWhiteSpace(label) || label.Length > 80
+                || (t["icon"] != null && (string.IsNullOrWhiteSpace(icon) || icon.Length > 80)) || (t["group"] != null && (string.IsNullOrWhiteSpace(group) || group.Length > 80))
+                || o.Any(x => x.File == file)) { problem = Shape; return null; }
+            o.Add(new PythonTool(file, label.Trim(), icon, group?.Trim()));
+        }
+        return o;
+    }
+
+    public JsonObject ToJson()
+    {
+        var o = new JsonObject { ["file"] = File, ["label"] = Label };
+        if (Icon != null) o["icon"] = Icon;
+        if (Group != null) o["group"] = Group;
+        return o;
     }
 }
 
@@ -190,6 +248,9 @@ public static partial class ExtensionPackage
         }
         else if (entries.Keys.Any(k => k.StartsWith("engine/", StringComparison.Ordinal)) || signed.EngineAssembly != null)
             throw new ExtensionException("The package has an engine half but no module.json.");
+        // Its Python part (docs/plan-extension-sideload.md §2): each tool's script in the package.
+        if (signed.PythonProblem is { } pythonProblem) throw new ExtensionException(pythonProblem);
+        if (signed.Python?.FirstOrDefault(t => !entries.ContainsKey(t.File)) is { } absent) throw new ExtensionException($"The manifest's python names „{absent.File}”, which the package does not hold.");
         if (signed.EulaFile is { } eula && (eula.Contains('/') || eula == "LICENSE.txt" || !(eula.EndsWith(".txt", StringComparison.Ordinal) || eula.EndsWith(".md", StringComparison.Ordinal)) || !entries.ContainsKey(eula)))
             throw new ExtensionException($"The licence agreement „{eula}” is not a .txt or .md file at the package's root.");
         return new Checked(signed, files, module) { Entries = entries };
