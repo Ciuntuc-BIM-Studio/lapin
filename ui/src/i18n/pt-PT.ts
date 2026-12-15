@@ -12233,6 +12233,10 @@ export const PT_PT: Record<string, string> = {
   "No longer anchored into this member": "Deixa de estar ancorado neste elemento",
   "Anchorage": "Comprimento de amarração",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "O comprimento que o varão deve ter em cada elemento em que está ancorado; um menor é assinalado. Vazio: não verificado, apenas mostrado",
+  "Not in context: the AI prompts below leave this cell out": "Fora do contexto: os pedidos de IA abaixo deixam esta célula de fora",
+  "In context: the AI prompts below see this cell (click to leave it out)": "No contexto: os pedidos de IA abaixo veem esta célula (clique para a deixar de fora)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Id da célula: clique para mudar o nome (letras, dígitos, _ e -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "O id está vazio, não é feito de letras, dígitos, _ e -, ou já é usado por outra célula",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

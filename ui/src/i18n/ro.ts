@@ -12144,6 +12144,10 @@ export const RO: Record<string, string> = {
   "No longer anchored into this member": "Nu mai este ancorată în acest element",
   "Anchorage": "Lungime de ancorare",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Lungimea pe care bara trebuie să o aibă în fiecare element în care este ancorată; una mai scurtă este semnalată. Gol: nu se verifică, doar se arată",
+  "Not in context: the AI prompts below leave this cell out": "Nu e în context: cererile AI de mai jos lasă această celulă deoparte",
+  "In context: the AI prompts below see this cell (click to leave it out)": "În context: cererile AI de mai jos văd această celulă (clic ca s-o lași deoparte)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Id-ul celulei: clic pentru a-l redenumi (litere, cifre, _ și -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id-ul e gol, nu are doar litere, cifre, _ și -, sau îl are altă celulă",
 };
 
 /** Phrases with a number or a name in them. */

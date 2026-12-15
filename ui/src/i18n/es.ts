@@ -12190,6 +12190,10 @@ export const ES: Record<string, string> = {
   "No longer anchored into this member": "Ya no anclada en este elemento",
   "Anchorage": "Longitud de anclaje",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "La longitud que la barra debe tener en cada elemento en el que está anclada; una más corta se señala. Vacío: no se comprueba, solo se muestra",
+  "Not in context: the AI prompts below leave this cell out": "Fuera del contexto: las peticiones de IA de abajo no ven esta celda",
+  "In context: the AI prompts below see this cell (click to leave it out)": "En el contexto: las peticiones de IA de abajo ven esta celda (clic para excluirla)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Id de la celda: clic para renombrar (letras, cifras, _ y -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "El id está vacío, no se compone de letras, cifras, _ y -, o lo usa otra celda",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

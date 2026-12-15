@@ -12190,6 +12190,10 @@ export const PL: Record<string, string> = {
   "No longer anchored into this member": "Już nie zakotwiony w tym elemencie",
   "Anchorage": "Długość zakotwienia",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Długość, jaką pręt powinien mieć w każdym elemencie, w którym jest zakotwiony; krótsza jest zgłaszana. Puste: nie sprawdzane, tylko pokazywane",
+  "Not in context: the AI prompts below leave this cell out": "Poza kontekstem: prośby AI poniżej pomijają tę komórkę",
+  "In context: the AI prompts below see this cell (click to leave it out)": "W kontekście: prośby AI poniżej widzą tę komórkę (kliknij, aby ją pominąć)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Id komórki: kliknij, aby zmienić nazwę (litery, cyfry, _ i -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id jest puste, nie składa się z liter, cyfr, _ i -, albo używa go inna komórka",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

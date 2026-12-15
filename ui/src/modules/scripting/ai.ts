@@ -32,6 +32,7 @@ import { isDesktop } from '../../engine/files';
 import { useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import { type Catalogue } from './logic';
+import { contextBudgetFor, promptContext, type NotebookCell } from './notebook';
 import { buildContextPack, matchCatalogue, type KernelVar } from './contextPack';
 import { formatRepairPrompt, validateLapinCode, type ValidationIssue } from './validate';
 
@@ -46,7 +47,9 @@ Rules:
 - Always pass \`storey_id\` explicitly when creating elements (pick the storey with \`elevation == 0\` for Ground floor; \`storeys[0]\` may be Foundations at -1.5m).
 - Use ONLY the exact \`lapin.<module>.<command>(...)\` signatures provided in the context (or found via \`search_catalogue\`). Never invent command or keyword argument names.
 - Prefer variables already defined in the live Python kernel when relevant.
-- Keep key dimensions as clean variables at the top of the cell so the cell is easy to tweak or convert to a Visual Graph.`;
+- Keep key dimensions as clean variables at the top of the cell so the cell is easy to tweak or convert to a Visual Graph.
+- Normally answer with one code cell. Only when the task clearly has separate steps, separate cells with a line \`# %%\`; a text cell starts with \`# %% [markdown]\` and its lines start with \`# \`.
+- The notebook above the prompt is given in order: earlier requests with the code that answered them, notes and code. Follow their style and reuse their variables.`;
 
 const CODE_TOOLS = [
   {
@@ -104,6 +107,10 @@ export function modelOverview(): string {
 /** Strip markdown code fences from an LLM response to extract clean Python code. */
 export function extractPythonCode(raw: string): string {
   const cleaned = cleanText(raw).trim();
+  // An answer of several cells (`# %%` markers): keep the markers, drop the fences around the parts.
+  if (/^#\s*%%/m.test(cleaned)) {
+    return cleaned.split('\n').filter((l) => !/^\s*```/.test(l)).join('\n').replace(/\n+$/, '');
+  }
   const fenced = /```(?:python|py)?\s*\n([\s\S]*?)(?:\n```|$)/i.exec(cleaned);
   if (fenced) return fenced[1].replace(/\n+$/, '');
   return cleaned.replace(/^```(?:python|py)?\s*/i, '').replace(/\s*```$/, '');
@@ -126,6 +133,9 @@ export interface GenerateCodeOptions {
   prompt: string;
   catalogue: Catalogue | null;
   contextAbove?: string;
+  /** The notebook and the cell the context is taken above; turned into the transcript within the model's budget (decision 3501). */
+  contextCells?: readonly NotebookCell[];
+  contextCellId?: string;
   kernelVars?: readonly KernelVar[];
   currentCode?: string;
   errorText?: string;
@@ -175,7 +185,9 @@ export async function generateCellCode(opts: GenerateCodeOptions): Promise<Gener
   const pack = buildContextPack({
     prompt: effectivePrompt,
     catalogue: opts.catalogue,
-    contextAbove: opts.contextAbove,
+    contextAbove: opts.contextCells && opts.contextCellId
+      ? promptContext(opts.contextCells, opts.contextCellId, contextBudgetFor(model))
+      : opts.contextAbove,
     kernelVars: opts.kernelVars,
   });
 

@@ -18367,6 +18367,10 @@ export const TH: Record<string, string> = {
   "No longer anchored into this member": "ไม่ได้ยึดเข้าในชิ้นส่วนนี้แล้ว",
   "Anchorage": "ระยะฝังยึด",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "ความยาวที่เหล็กควรมีในแต่ละชิ้นส่วนที่ยึดเข้าไป; ที่สั้นกว่าจะถูกแสดง ว่าง: ไม่ตรวจ แสดงเท่านั้น",
+  "Not in context: the AI prompts below leave this cell out": "ไม่อยู่ในบริบท: คำขอ AI ด้านล่างจะข้ามเซลล์นี้",
+  "In context: the AI prompts below see this cell (click to leave it out)": "อยู่ในบริบท: คำขอ AI ด้านล่างมองเห็นเซลล์นี้ (คลิกเพื่อไม่ให้เห็น)",
+  "Cell id: click to rename (letters, digits, _ and -)": "id ของเซลล์: คลิกเพื่อเปลี่ยนชื่อ (ตัวอักษร ตัวเลข _ และ -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "id ว่างเปล่า ไม่ได้ประกอบด้วยตัวอักษร ตัวเลข _ และ - หรือมีเซลล์อื่นใช้อยู่",
 };
 
 /** Phrases with a number or a name in them. */

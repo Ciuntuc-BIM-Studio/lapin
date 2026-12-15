@@ -18700,6 +18700,10 @@ export const JA: Record<string, string> = {
   "No longer anchored into this member": "この部材への定着を解除",
   "Anchorage": "定着長さ",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "鉄筋が定着される各部材内に必要な長さ。短いものは表示されます。空欄：確認せず、表示のみ",
+  "Not in context: the AI prompts below leave this cell out": "コンテキスト外：下の AI への依頼はこのセルを除外します",
+  "In context: the AI prompts below see this cell (click to leave it out)": "コンテキスト内：下の AI への依頼はこのセルを参照します（クリックで除外）",
+  "Cell id: click to rename (letters, digits, _ and -)": "セル ID：クリックで名前を変更（英数字、_、-）",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "ID が空か、英数字・_・- 以外を含むか、他のセルで使われています",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

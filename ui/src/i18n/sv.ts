@@ -18367,6 +18367,10 @@ export const SV: Record<string, string> = {
   "No longer anchored into this member": "Inte längre förankrad i detta element",
   "Anchorage": "Förankringslängd",
   "The length the bar should have in each member it is anchored into; a shorter one is listed. Empty: not checked, only shown": "Längden stången ska ha i varje element den är förankrad i; en kortare visas. Tomt: kontrolleras inte, visas bara",
+  "Not in context: the AI prompts below leave this cell out": "Inte i kontexten: AI-förfrågningarna nedan utelämnar den här cellen",
+  "In context: the AI prompts below see this cell (click to leave it out)": "I kontexten: AI-förfrågningarna nedan ser den här cellen (klicka för att utelämna den)",
+  "Cell id: click to rename (letters, digits, _ and -)": "Cell-id: klicka för att byta namn (bokstäver, siffror, _ och -)",
+  "That id is empty, not made of letters, digits, _ and -, or used by another cell": "Id:t är tomt, består inte av bokstäver, siffror, _ och -, eller används av en annan cell",
 };
 
 /** Phrases with a number or a name in them. */

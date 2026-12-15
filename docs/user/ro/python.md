@@ -65,6 +65,10 @@ O celulă **Prompt AI** cere unui model **Ollama** de pe acest calculator Python
 - O celulă Python care a eșuat are **Repară cu AI**: modelul primește codul și eroarea și scrie celula corectată.
 - Modelul se alege în antetul notebook-ului, dintre cele pe care le are Ollama; prima dată se ia primul model de cod instalat. Ce modele contează ca modele de cod, cel mai bun primul, e câmpul **Modele pentru cod** din setările asistentului (**Vedere → Asistent**, butonul de setări); gol, e lista proprie a lui Lapin (`qwen3-coder:30b`, `qwen2.5-coder`, `deepseek-coder-v2`, `gemma4:12b`). Adresa Ollama e tot a asistentului ([Asistentul](assistant.md)).
 
+- **Tot ce e deasupra promptului este contextul lui**, în ordine: notițele tale, fiecare cerere de mai devreme împreună cu celulele scrise de ea (cele mai bune exemple pe care le poate primi un model) și celulele de cod. Celulele de sub prompt nu se trimit niciodată. Cele mai apropiate merg întregi; când bugetul modelului se termină, cele mai vechi se reduc la primul rând și apoi cad, iar modelul află câte. Butonul cu ochi din bara unei celule este **Nu în context**: celula e lăsată deoparte de promptele de dedesubt (`# %% nocontext` în fișier).
+- **O cerere poate primi mai multe celule** (o notiță, codul, un alt pas). Promptul își ține minte celulele scrise (`wrote="…"` pe marcajul lui), iar **Generează** din nou le înlocuiește exact pe acelea. Nimic nu rulează vreodată singur.
+- **Id-urile celulelor.** Fiecare celulă are un id scurt (`k7f2`), arătat în bara ei și scris pe marcaj (`# %% id="k7f2"`), făcut o singură dată și păstrat când celula se mută sau se schimbă. Dă clic pe el ca să-i pui un nume al tău (`sarcini`: litere, cifre, `_` și `-`, nefolosit de altă celulă). Un notebook fără id-uri le primește la prima salvare; un script simplu fără rânduri `# %%` se salvează tot cum era.
+
 Nimic nu pleacă de pe acest calculator: Ollama rulează pe el. Fără Ollama, celulele AI spun asta, iar restul notebook-ului merge ca înainte.
 
 ## O celulă ca graf

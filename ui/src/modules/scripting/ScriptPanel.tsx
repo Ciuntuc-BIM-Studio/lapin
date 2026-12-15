@@ -14,6 +14,8 @@ import {
   Code2,
   Copy,
   Eraser,
+  Eye,
+  EyeOff,
   ExternalLink,
   FilePlus,
   FileText,
@@ -38,6 +40,7 @@ import { engineInBrowser, useSession } from '../../engine/session';
 import { MessageStrip } from '../../shell/MessageStrip';
 import { Markdown } from '../../assistant/Markdown';
 import { t, useLang } from '../../i18n';
+import { notify } from '../../app/store';
 import { saveSettings, useAssistantSettings } from '../../assistant/ollama';
 import { CodeEditor } from './CodeEditor';
 import { namespaces, scriptName, walk, type Completion } from './logic';
@@ -64,6 +67,7 @@ import {
   insertRecordingAsCell,
   listen,
   moveCellBy,
+  renameCell,
   newScript,
   openConvertedGraph,
   openProjectScript,
@@ -85,6 +89,7 @@ import {
   saveToProject,
   scriptLog,
   setActiveCell,
+  toggleCellContext,
   setHeight,
   openPythonPrefs,
   showScriptAt,
@@ -292,6 +297,39 @@ function Trust() {
   );
 }
 
+/** A cell's stable id, written on its marker: click to rename it. */
+function CellIdLabel({ cell }: { cell: NotebookCell }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(cell.id);
+  const open = useRef(false);
+  const done = (save: boolean) => {
+    if (!open.current) return;
+    open.current = false;
+    setEditing(false);
+    if (save && draft.trim() !== cell.id && renameCell(cell.id, draft) !== null) notify(t('That id is empty, not made of letters, digits, _ and -, or used by another cell'));
+  };
+  if (editing) {
+    return (
+      <input
+        className="nb-id-input"
+        data-no-i18n
+        autoFocus
+        size={Math.max(4, draft.length)}
+        value={draft}
+        aria-label="Cell id"
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => done(true)}
+        onKeyDown={(e) => { if (e.key === 'Enter') done(true); else if (e.key === 'Escape') done(false); }}
+      />
+    );
+  }
+  return (
+    <button type="button" className="nb-id" data-no-i18n data-action="nb-cell-id" title={t('Cell id: click to rename (letters, digits, _ and -)')} onClick={() => { setDraft(cell.id); open.current = true; setEditing(true); }}>
+      {cell.id}
+    </button>
+  );
+}
+
 function CellCard({ cell, index, total, active, spaces }: {
   cell: NotebookCell;
   index: number;
@@ -324,6 +362,7 @@ function CellCard({ cell, index, total, active, spaces }: {
       <div className="nb-cell-bar">
         <span className="nb-badge" data-no-i18n>{badge}</span>
         <span className="nb-kind-label">{cell.kind === 'code' ? 'Python' : cell.kind === 'prompt' ? 'AI prompt → Python' : 'Markdown'}</span>
+        <CellIdLabel cell={cell} />
         <span className="grow" />
 
         {cell.kind === 'code' && (
@@ -358,6 +397,16 @@ function CellCard({ cell, index, total, active, spaces }: {
           </button>
         )}
 
+        <button
+          type="button"
+          className="icon"
+          data-action="nb-toggle-context"
+          aria-pressed={!!cell.noContext}
+          title={cell.noContext ? 'Not in context: the AI prompts below leave this cell out' : 'In context: the AI prompts below see this cell (click to leave it out)'}
+          onClick={() => toggleCellContext(cell.id)}
+        >
+          {cell.noContext ? <EyeOff size={13} /> : <Eye size={13} />}
+        </button>
         <button type="button" className="icon" disabled={index === 0} title="Move the cell up" onClick={() => moveCellBy(index, -1)}><ArrowUp size={13} /></button>
         <button type="button" className="icon" disabled={index === total - 1} title="Move the cell down" onClick={() => moveCellBy(index, 1)}><ArrowDown size={13} /></button>
         <button type="button" className="icon" title="Delete the cell" onClick={() => deleteCell(cell.id)}><Trash2 size={13} /></button>

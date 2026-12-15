@@ -67,6 +67,10 @@ An **AI prompt** cell asks a model of **Ollama** on this computer for the Python
 - A Python cell that failed has **Fix with AI**: the model is given the code and the error, and writes the corrected cell.
 - The model is chosen in the notebook's header, among those Ollama has; the first time, the first coding model installed is taken. Which models count as coding models, best first, is the **Coding models** field of the assistant's settings (**View → Assistant**, the settings button); empty, it is Lapin's own list (`qwen3-coder:30b`, `qwen2.5-coder`, `deepseek-coder-v2`, `gemma4:12b`). Ollama's address is the assistant's too ([The assistant](assistant.md)).
 
+- **Everything above the prompt is its context**, in order: your notes, each earlier request together with the cells it wrote (the best examples a model can get), and the code cells. Cells below the prompt are never sent. The nearest cells go whole; when the model's budget runs short, older ones shrink to their first line and then drop, and the model is told how many. The eye button on a cell's bar is **Not in context**: the cell is left out of what the prompts below see (`# %% nocontext` in the file).
+- **A request may be answered with several cells** (a note, the code, another step). The prompt remembers the cells it wrote (`wrote="…"` on its marker), and **Generate** again replaces exactly those. Nothing is ever run by itself.
+- **Cell ids.** Each cell has a short id (`k7f2`), shown on its bar and written on its marker (`# %% id="k7f2"`), made once and kept when the cell moves or changes. Click it to give the cell a name of your own (`loads`: letters, digits, `_` and `-`, not used by another cell). A notebook without ids gets them the first time it is saved; a plain script without `# %%` lines is still saved as it was.
+
 Nothing leaves this computer: Ollama runs on it. Without Ollama the AI cells say so, and the rest of the notebook works as before.
 
 ## A cell as a graph
