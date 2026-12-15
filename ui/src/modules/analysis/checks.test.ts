@@ -70,11 +70,11 @@ describe('the footings (EN 1992-1-1 9.8.2)', () => {
   it('lists a pad\'s whole bars each way and a strip\'s across it, the strip having none along', () => {
     const r = { asL: 19.633, asB: 21.4, barsL: 10, barsB: 11 };
     expect(footingReinforcementText(r, 'pad')).toEqual([
-      { label: 'Bottom bars along the length (L)', value: '10 bars · 19.6 cm² required' },
-      { label: 'Bottom bars along the width (B)', value: '11 bars · 21.4 cm² required' },
+      { label: 'Bottom bars (L)', title: 'Bottom bars along the length (L)', value: '10 bars · 19.6 cm² required' },
+      { label: 'Bottom bars (B)', title: 'Bottom bars along the width (B)', value: '11 bars · 21.4 cm² required' },
     ]);
     expect(footingReinforcementText({ asL: 0, asB: 4.482, barsL: 0, barsB: 4 }, 'strip')).toEqual([
-      { label: 'Bottom bars across the strip (per metre)', value: '4 bars · 4.48 cm² required' },
+      { label: 'Bottom bars', title: 'Bottom bars across the strip (per metre)', value: '4 bars/m · 4.48 cm²/m required' },
     ]);
   });
   it('has its own cover among the project\'s design values, typed in mm and kept in m', () => {

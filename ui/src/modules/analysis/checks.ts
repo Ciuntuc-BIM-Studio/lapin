@@ -228,12 +228,16 @@ export const LAYER_LABEL: Record<Layer, string> = { asxBottom: 'Bottom x', asyBo
 
 export interface SurfaceRow extends ElementRow { surfaceKind: string; layers: ReinforcementLayersDto | null }
 
-/** A footing's bottom steel as rows: bars and area each way; a strip has the one across it, per metre of its run. */
-export function footingReinforcementText(r: FootingReinforcementDto, kind: string): { label: string; value: string }[] {
-  const way = (label: string, bars: number, area: number) => (bars > 0 ? [{ label, value: `${bars} bars · ${formatArea(area)} cm² required` }] : []);
+/**
+ * A footing's bottom steel as rows: bars and area each way, the whole bars and the area they must give; a strip has the one across
+ * it, per metre of its run. The label is short for the narrow panel; the title says the way in full.
+ */
+export function footingReinforcementText(r: FootingReinforcementDto, kind: string): { label: string; value: string; title: string }[] {
+  const way = (label: string, title: string, bars: number, area: number, unit: string) => (
+    bars > 0 ? [{ label, title, value: `${bars} bars${unit} · ${formatArea(area)} cm²${unit} required` }] : []);
   return kind === 'strip'
-    ? way('Bottom bars across the strip (per metre)', r.barsB, r.asB)
-    : [...way('Bottom bars along the length (L)', r.barsL, r.asL), ...way('Bottom bars along the width (B)', r.barsB, r.asB)];
+    ? way('Bottom bars', 'Bottom bars across the strip (per metre)', r.barsB, r.asB, '/m')
+    : [...way('Bottom bars (L)', 'Bottom bars along the length (L)', r.barsL, r.asL, ''), ...way('Bottom bars (B)', 'Bottom bars along the width (B)', r.barsB, r.asB, '')];
 }
 
 /** The slabs and walls by element: the largest required area of each layer over their pieces (cm²/m). */
@@ -329,7 +333,8 @@ export function parseDesignValue(text: string): number | null | undefined {
 export const SYSTEM_LABEL: Record<string, string> = {
   simple: 'Simply supported', end: 'End span', interior: 'Interior span', cantilever: 'Cantilever', flat: 'Flat slab',
 };
-export const DESIGN_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase'] as const;
+/** The classes, beyond the bars, whose properties list their design checks: slabs, walls and footings. */
+export const DESIGN_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase', 'IfcFooting'] as const;
 
 /** The project's design values as the fields write them (mm, MPa) and back (m, Pa). */
 export const PROJECT_FIELDS = [

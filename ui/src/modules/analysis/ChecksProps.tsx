@@ -86,13 +86,13 @@ function Member({ m }: { m: ElementCheckDto }) {
 
 function Reinforcement({ r, kind }: { r: BarReinforcementDto | ReinforcementLayersDto | FootingReinforcementDto; kind: string }) {
   const rows = 'asxBottom' in r
-    ? LAYERS.map((l) => ({ label: LAYER_LABEL[l], value: `${formatArea(r[l])} cm²/m` }))
-    : 'barsL' in r ? footingReinforcementText(r, kind) : barReinforcementText(r);
+    ? LAYERS.map((l) => ({ label: LAYER_LABEL[l], value: `${formatArea(r[l])} cm²/m`, title: undefined }))
+    : 'barsL' in r ? footingReinforcementText(r, kind) : barReinforcementText(r).map((x) => ({ ...x, title: undefined }));
   if (rows.length === 0) return null;
   return (
     <dl className="fields" data-testid="element-reinforcement">
       <dt className="eyebrow">Reinforcement required</dt><dd />
-      {rows.map((x) => <Fragment key={x.label}><dt>{x.label}</dt><dd data-no-i18n>{x.value}</dd></Fragment>)}
+      {rows.map((x) => <Fragment key={x.label}><dt title={x.title}>{x.label}</dt><dd data-no-i18n>{x.value}</dd></Fragment>)}
     </dl>
   );
 }
