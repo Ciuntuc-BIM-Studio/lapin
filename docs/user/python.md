@@ -69,6 +69,56 @@ A cell run a second time does not add a second copy: in its one undo step it fir
 - On a code cell, **Select what this cell made** selects its elements in the views, and **Delete what this cell made** deletes them (one undo step).
 - What each cell made is kept in the project for its own scripts (saved with the file, never written on the elements or into an IFC export); for a notebook from your folder or a new one, for this session only.
 
+### Result cells
+
+A cell can show what it worked out in a **result cell** under it: values with their units, tables, notes, small charts and pictures of views, written with `lapin.out`:
+
+```python
+lapin.out.value("A_slab", 84.2, "m²", label="Floor area")
+lapin.out.table(rows, columns=["Mark", "Length", "Volume"], total=True)
+lapin.out.md("All 12 beams pass")
+lapin.out.chart(x=spans, y=moments, kind="bar", title="M_max per span")
+lapin.out.view("Ground floor", scale=100)       # a picture of the view, drawn by Lapin as it prints
+```
+
+- The first run makes the result cell under the code cell; each run after clears it and fills it again, in the cell's one undo step, so **Undo** brings back the result before. `lapin.out.to("loads")` writes into another result cell.
+- A length in metres (unit `m`) is shown in the project's units; other units as you write them.
+- Hover the result's bar to see which cell made it, when, with which Lapin and which code. **Stale** marks a result whose cell's code or model changed since it was made: run the cell again.
+- A project's notebook keeps its results with the project (saved in the file, readable without Python, never in an IFC export); a notebook from your folder or a new one keeps them for this session only.
+- An AI prompt below a result cell sees its summary (its first line, its values with units, the size of its tables), never the whole table.
+- **Clear the result** takes it away (one undo step); the cell stays, empty, until the next run.
+- A project's result can be shown in a written document: **Insert → Notebook result…** in the document editor ([Notebook results in a document](documents.md#notebook-results-in-a-document)). The document shows it as saved, marks it when stale, and its **Update** opens this notebook and runs the cell.
+
+### Calculation cells
+
+**+ Calculation** adds a cell of calculation lines with units, one per line, as on paper:
+
+```
+# Beam B1
+L = 6.0 m
+q = 12 kN/m        # from the slab
+M = q·L²/8 | kNm
+```
+
+Run it (**Run** or **Shift+Enter**) and each line is shown with its values put in: `M = q·L²/8 = 12 kN/m · (6.0 m)² / 8 = 54.0 kNm`. Double-click the lines to edit them.
+
+- **Units**: lengths (m, cm, mm, km), areas and volumes (`m²`, `m³`), second moments (`cm⁴`, `mm⁴`), masses (kg, t), forces (N, kN, MN), stresses (Pa, kPa, MPa, GPa, `N/mm²`), moments (kNm, `kN·m`), loads (`kN/m`, `kN/m²`, `kN/m³`), times (s, min, h), angles (°, rad) and `%`. Write `²` or `^2`, `·` or `*`, `√x` or `sqrt(x)`.
+- **Checked**: adding a length to a force is an error that says so; the line is marked in red with where, and the lines after it go on.
+- **Shown in a sensible unit**: a result takes the unit of what made it (`kN/m · m²` gives `kNm`); ask for another after a bar: `σ = F/A | MPa`, or a number of decimals: `| kNm 0.00`.
+- A line starting with `#` is a note; `#` after a formula is its comment; a line without `=` is shown with its value.
+- **No Python needed**: Lapin computes the lines itself, so a calculation cell works without Python too. A calculation cell reads the names of the calculation cells above it.
+- **With Python**: in **Run all** (and Run, once Python is started) the names it defines become Python numbers in SI for the cells below (`M` is `54000.0`, in N·m); `lapin.calc.values["M"]` holds its unit and how it is shown. It reads numbers from the Python cells above it; a Python number has no unit, so give it one in the line: `L = span · m`.
+- The formulas are those of parameters and live text, with units added; units work in calculation cells only.
+- The **Note view** shows the lines with their values, and **Make a document** writes each line into the document as it is shown. An AI prompt below a calculation cell sees its lines and values.
+
+### A calculation note
+
+**Note view**, at the top of the notebook, shows it as a reviewer reads it: the text cells rendered, each code cell folded to its first line (**Show code** opens it), the reference cells as a short list of their names, the calculation and result cells in full, the AI prompts hidden. **Note view** again brings the cells back.
+
+**Make a document** turns a notebook saved in the project into a written document, opened in the document editor (Manage → Documents…): its text cells become the document's headings, paragraphs and lists, its calculation cells a paragraph per line with the values put in, its result cells [result blocks](documents.md#notebook-results-in-a-document) with the line saying which cell made each one and when. From there it prints and exports to PDF, DOCX and ODT as any document. The code and the prompts stay in the notebook.
+
+Press **Make a document** again after changing the notebook and the same document is made again: what you added to it by hand (a table of contents, a paragraph, a picture) stays after the part it followed, and a part you rewrote in the document keeps your text (Lapin says which). A copy of the document (Duplicate) is yours alone and is not made again.
+
 ## AI cells
 
 An **AI prompt** cell asks a model of **Ollama** on this computer for the Python of the cell below it: write what it should do (*six columns 4 m apart along X on the ground floor*), then **Generate** (**Shift+Enter**). The code is written into the cell below as it comes; it is **never run by itself**: read it, then run it. **Stop** stops the model.
@@ -120,6 +170,31 @@ A script can be kept **in the project**, so it travels with the file: open or wr
 
 A script you save in the project yourself is trusted as you save it. Your own scripts (Mine) never ask.
 
+## The short way to write
+
+The notebook knows a shorter way to write the usual things, so a cell reads almost like what you want done:
+
+```python
+wall((0, 0), (5, 0), h=3)                        # a wall, 3 m high, on the current storey
+slab([(0, 0), (5, 0), (5, 4), (0, 4)], t=20*cm)  # a 20 cm slab
+column((2, 3), h=2.8)
+beam((0, 0), (5, 0))
+w = walls()[0]                                   # the first wall
+door(w, at=1.2)                                  # a door 1.2 m along it
+window(w, at=3.5, sill=0.9, width=1.2, height=1.2)
+room([(0, 0), (4, 0), (4, 3), (0, 3)], name="Kitchen")
+
+for c in columns(storey="Ground floor"):
+    print(c.name)
+selected(walls)                                  # what is selected, only the walls
+```
+
+- **The storey** is the one you are drawing on, unless you say `storey="First floor"` (its name, or its elevation as a number). **The type** is the default one of its kind unless you say `type="Brick 250"`.
+- **Units are numbers**: `30*cm` is 0.3, `5*m` is 5, `12*kN/m` is 12000. Everything is in metres, newtons and pascals. Available: `m cm mm km m2 m3 deg rad N kN kg t Pa kPa MPa GPa`.
+- `walls() slabs() columns() beams() doors() windows() rooms()` list those elements (the whole model, or one storey with `storey=`); `elements("IfcWall", where=lambda e: e.height > 3)`, `storey("Ground floor")` and `storeys()` help to find more.
+- The AI cells write in this form too. The long calls (`lapin.architecture.add_wall(...)`) still work, and are the way for what has no short name.
+- Outside the notebook, put `from lapinbim.easy import *` at the top of the script.
+
 ## What is selected
 
 `lapin.selection()` gives what is selected in the window, as elements:
@@ -130,6 +205,30 @@ for e in lapin.selection():
 ```
 
 An element's fields read by their names and change by assignment: `wall.height = 3` changes the wall (one undo step, or part of the Run). `with lapin.step("Name"):` makes several commands one undo step while each still answers at once, so a later one can use what an earlier one made.
+
+## References picked in the model
+
+A script can name what you pick with the mouse instead of ids typed by hand. On a code cell, **Pick** (or Ctrl+Shift+R in the cell) starts picking in the plan or the 3D view; the bar over the notebook says what you pick:
+
+- **Elements**: click them (Shift adds), then **Done** or Enter;
+- **Point**: click a point, with the snaps;
+- **Part**: hover an element and its named part under the cursor lights up (a wall's axis or exterior face, a roof's ridge); click it. The dialog that follows lists the element's other parts too.
+
+Esc cancels. Lapin then proposes a name from what you picked (`walls`, `beam_1`, `roof_ridge`, `p1`), which you may change, and writes the line at the cursor:
+
+```python
+north_walls = lapin.ref.elements("2O2Fr$t4X7Zf8NOew3FLOH", "1hOSvn6df7F8_7GcBWlRGQ")
+ridge = lapin.ref.edge("3Bx…", "ridge")
+roof_top = lapin.ref.face("0Kq…", "top")
+p1 = lapin.ref.point(12.400, 3.050, 0.000, storey="Ground floor")
+```
+
+**+ Reference** under the cells, or **Pick** on it, puts the line into the notebook's **references cell** instead (`# %% [refs]`, made at the top the first time): Python like any other cell, which runs from a terminal too, shown with a chip for each reference. **Use selection** turns what is selected now into a reference.
+
+- `north_walls` is a list of the elements, as `lapin.selection()` gives them. `ridge.points`, `ridge.start`, `ridge.length` give an edge; `roof_top.outline`, `.normal`, `.plane`, `.area` a face; a point is `(x, y, z)` in metres, z over its storey.
+- A part is named by what it means: a wall's `axis`, `exterior`, `interior`, `top`, `bottom`, `start`, `end`; a floor's `top`, `bottom`, `outline`, `side[0]`…; a beam's `axis`, `top`, `left`…; a column's `axis`, `top`, `side[0]`…; a pitched roof's `ridge`, `eave`, `top`. So it is still the same part after the element is changed. Where no name fits, the pick takes a raw face (`face:3`), marked fragile: its number changes when the element is rebuilt.
+- Hover a chip and what the reference holds lights up in the views. A reference whose element was deleted shows red, with **Re-pick**; run, its cell says which name and how many are gone (`north_walls: 1 of 2 walls no longer exists`).
+- An AI prompt below the references cell sees what each name holds (class, count, the elements' main fields), so it can say *a lintel over each opening of `north_walls`*.
 
 ## A script as a tool
 

@@ -165,12 +165,20 @@ export interface Manifest {
   /** Programs of its own (decision 1011): native, at tools/<platform>/<name> in the package, run apart by its engine half; needs `process`. */
   tools?: string[];
   /**
+   * An extension module's Python part (docs/plan-extension-sideload.md §2, decision 3512): tools for My tools, each a script of the
+   * package under python/ with its label, icon and group (the engine's PythonTool checks the same).
+   */
+  python?: PythonTool[];
+  /**
    * The file formats it reads or writes (docs/plan-format-plugins.md, decision 3250): a format plugin says, per format, whether
    * it imports, exports and links (xref) it, and what it is known not to do. Shown in the details and in the Formats tab;
    * code only (a module or a script), since reading a file is code.
    */
   formats?: FormatCapability[];
 }
+
+/** A Python tool an extension module brings for My tools: its script (python/….py in the package), its label, icon and group. */
+export interface PythonTool { file: string; label: string; icon?: string; group?: string }
 
 /** One file format an extension handles: its name, its files' extensions, what it does with it, and its known limits. */
 export interface FormatCapability {
@@ -325,7 +333,7 @@ export function validateManifest(m: unknown, opts: { local?: boolean } = {}): st
   if (kind === 'module') validateModule(o, e);
   else {
     if (Array.isArray(perms) && perms.includes('full')) e.push('Only an extension module asks for full access.');
-    for (const k of ['engine', 'contract', 'ui', 'sdk', 'eula', 'tools'] as const) if (o[k] !== undefined) e.push(`${k} is for an extension module only.`);
+    for (const k of ['engine', 'contract', 'ui', 'sdk', 'eula', 'tools', 'python'] as const) if (o[k] !== undefined) e.push(`${k} is for an extension module only.`);
   }
   if (o.requires !== undefined && (!Array.isArray(o.requires) || o.requires.some((r) => !str(r) || !ID.test(r)))) e.push('requires must be module ids.');
   const c = o.contents as Record<string, unknown> | undefined;
@@ -378,7 +386,7 @@ function validateModule(o: Record<string, unknown>, e: string[]): void {
   const a = o.author as Record<string, unknown> | undefined;
   if (!a || typeof a !== 'object' || typeof a.github !== 'string' || !MODULE_AUTHORS.some((x) => x.toLowerCase() === (a.github as string).toLowerCase())) e.push(`An extension module is published by the authors the maintainer lists (author.github one of ${MODULE_AUTHORS.join(', ')}).`);
   if (!Array.isArray(o.permissions) || !o.permissions.includes('full')) e.push('An extension module runs code with full access: permissions must include full.');
-  if (o.engine === undefined && o.ui === undefined) e.push('An extension module has an engine half, an interface half, or both: engine or ui is required.');
+  if (o.engine === undefined && o.ui === undefined && o.python === undefined) e.push('An extension module has an engine half, an interface half, Python tools, or several: engine, ui or python is required.');
   if (o.engine !== undefined) {
     const g = o.engine as Record<string, unknown> | null;
     if (!g || typeof g !== 'object' || Array.isArray(g) || Object.keys(g).some((k) => k !== 'assembly') || typeof g.assembly !== 'string' || !PACKAGE_NAME.test(g.assembly) || !g.assembly.toLowerCase().endsWith('.dll')) e.push("engine must be { assembly }: the engine module's .dll, a file name in the package's engine/ folder.");
@@ -395,6 +403,19 @@ function validateModule(o: Record<string, unknown>, e: string[]): void {
     else if (o.engine === undefined) e.push('tools go with engine: its engine half runs them.');
     if (!Array.isArray(o.permissions) || !o.permissions.includes('process')) e.push('An extension module with tools runs programs: permissions must include process.');
   }
+  if (o.python !== undefined) {
+    const p = o.python as unknown[];
+    const ok = (x: unknown) => {
+      if (!x || typeof x !== 'object' || Array.isArray(x)) return false;
+      const t = x as Record<string, unknown>;
+      return Object.keys(t).every((k) => ['file', 'label', 'icon', 'group'].includes(k))
+        && typeof t.file === 'string' && PYTHON_FILE.test(t.file) && !t.file.split('/').some((s) => s === '..' || s.startsWith('.'))
+        && str(t.label) && t.label.length <= 80
+        && (t.icon === undefined || (str(t.icon) && t.icon.length <= 80)) && (t.group === undefined || (str(t.group) && t.group.length <= 80));
+    };
+    if (!Array.isArray(p) || p.length === 0 || p.length > 64 || !p.every(ok) || new Set(p.map((x) => (x as { file: string }).file)).size !== p.length)
+      e.push('python must be a list of tools: { file, label, icon?, group? }, each file a .py under python/.');
+  }
   if (o.eula !== undefined) {
     const l = o.eula as Record<string, unknown> | null;
     if (!l || typeof l !== 'object' || Array.isArray(l) || typeof l.file !== 'string' || !EULA_FILE.test(l.file) || RESERVED_ROOT.includes(l.file) || !str(l.version) || l.version.length > 40) e.push('eula must be { file, version }: a .txt or .md file at the package\'s root (not LICENSE.txt) and its version.');
@@ -405,6 +426,8 @@ function validateModule(o: Record<string, unknown>, e: string[]): void {
 export const PACKAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 /** A tool's name (decision 1011): the engine's ExtensionTools.IsName. */
 const TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+/** A Python tool's script in a package: python/<name>.py, in subfolders too. */
+const PYTHON_FILE = /^python\/(?:[A-Za-z0-9_][A-Za-z0-9_.+-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.+-]*\.py$/;
 const EULA_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:txt|md)$/;
 /** The fixed files at a .lapinext's root. */
 export const RESERVED_ROOT = ['manifest.json', 'module.json', 'LICENSE.txt', 'FILES.sha256'];

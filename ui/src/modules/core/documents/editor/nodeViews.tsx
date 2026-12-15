@@ -2,7 +2,7 @@
  * The editor's node views (docs/plan-documents.md, Etapa 2): a field as a chip with its label and its value now (an item's field,
  * inside a repeat, with the first item's value); a formula as a chip with its value worked out by the engine where it stands, or
  * marked when it does not read (decision 1064); the project's blocks as atoms drawn with their real content by
- * `document.block` (tables, pictures, key–value fields, the text to complete), the contents from the document's headings, the
+ * `document.block` (tables, pictures, key–value fields, the text to complete, a notebook's result with its Update), the contents from the document's headings, the
  * page break as a line; repeats and conditions as zones with a band over them ("For each Storeys", "Only if … has a value") and
  * the other branch's band ("Otherwise", "When there are none"). The editor's own text is never translated (contenteditable): the
  * bands are, through t().
@@ -20,6 +20,8 @@ import { formulaResult } from './formulas';
 import { useDocEditor, useFilled } from './editorStore';
 import { labelOf, type DocFieldsInfo, type ScopeInfo } from './fields';
 import { tableBase } from './referenceTable';
+import { resultLabel } from '../docModel';
+import { UpdateResultButton } from './notebookResults';
 import type { DocNodeViews } from './extensions';
 
 /** The repeats a position stands in (their main zones), outer first: their scopes, and the prefixes their items are read by. */
@@ -108,7 +110,7 @@ function headings(doc: PMNode): { level: number; text: string }[] {
   return o;
 }
 
-const ATOM_TAGS: Record<string, string> = { table: 'Table', image: 'Picture', fields: 'Key–value fields', input: 'Text to complete', toc: 'Contents', pageBreak: 'Page break' };
+const ATOM_TAGS: Record<string, string> = { table: 'Table', image: 'Picture', fields: 'Key–value fields', input: 'Text to complete', toc: 'Contents', pageBreak: 'Page break', result: 'Notebook result' };
 
 function AtomView({ node, editor, getPos, selected }: NodeViewProps) {
   const block = (node.attrs.block ?? { kind: 'unknown' }) as Block;
@@ -139,13 +141,15 @@ function AtomView({ node, editor, getPos, selected }: NodeViewProps) {
   } else if (!filled) body = <p className="muted small">{t('Reading…')}</p>;
   else body = filled.blocks.map((b, i) => <PreviewBlock key={i} b={b} k={k} width={width} page={1} pages={1} toc={[]} />);
   const def = kind === 'input' ? defs.find((d) => d.key === block.key) : null;
-  const tag = kind === 'table' && info ? info.tables.find((x) => x.source === tableBase(String(block.source ?? '')))?.label : kind === 'input' ? def?.label ?? String(block.key ?? '') : null;
+  const tag = kind === 'table' && info ? info.tables.find((x) => x.source === tableBase(String(block.source ?? '')))?.label
+    : kind === 'input' ? def?.label ?? String(block.key ?? '') : kind === 'result' ? resultLabel(String(block.source ?? '')) : null;
   return (
     <NodeViewWrapper className={`doc-atom doc-atom-${kind}${selected ? ' selected' : ''}`} data-atom={kind} contentEditable={false} onClick={select}>
       {kind !== 'pageBreak' && (
         <div className="doc-atom-tag">
           {kind === 'input' && <TextCursorInput size={11} />}
-          <span>{t(ATOM_TAGS[kind] ?? kind)}</span>{tag ? <> · <span>{tag}</span></> : null}
+          <span>{t(ATOM_TAGS[kind] ?? kind)}</span>{tag ? <> · <span {...(kind === 'result' ? { 'data-no-i18n': '' } : {})}>{tag}</span></> : null}
+          {kind === 'result' && <> <UpdateResultButton source={String(block.source ?? '')} small /></>}
         </div>
       )}
       <div className="doc-atom-body">{body}</div>

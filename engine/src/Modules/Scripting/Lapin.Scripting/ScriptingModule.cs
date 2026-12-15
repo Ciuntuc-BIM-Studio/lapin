@@ -64,6 +64,17 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
             new("sha256", "SHA-256", "text", ReadOnly: true),
             new("at", "Run at", "text", ReadOnly: true),
         ], "#3776ab", Kind: "resource", Template: false));
+        // A notebook's result cell (docs/plan-python-notebook-2.md §1.4, decision 3503): what a cell wrote with lapin.out, with its
+        // provenance; written by scripting.writeResults in the run's step (Lapin.Platform/NotebookResults.cs), never by hand.
+        r.Class(new(NotebookResults.Class, "Notebook result",
+        [
+            new("source", "Notebook", "text", ReadOnly: true),
+            new("result", "Result", "text", ReadOnly: true),
+            new("cell", "Cell", "text", ReadOnly: true),
+            new("at", "Run at", "text", ReadOnly: true),
+            new("sha256", "SHA-256", "text", ReadOnly: true),
+            new("lapin", "Lapin", "text", ReadOnly: true),
+        ], "#3776ab", Kind: "resource", Template: false));
         r.Service<IPackageTexts>(this);
         r.Service<IDrivenElements>(this);
 
@@ -162,6 +173,83 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
             return new JsonObject { ["deleted"] = ids.Length };
         });
 
+        // {source, cells: [{id, sha256?, results: [{id, items}]}]}: what each cell of a run wrote with lapin.out (decision 3503), in the
+        // run's step: each result named is filled again (its provenance: the cell, when, the code's SHA-256, Lapin's version, the model's
+        // fingerprint), and the results these cells made before and did not write now go; a view's picture is drawn here.
+        r.Command("writeResults", "Notebook results", (ctx, a) =>
+        {
+            var source = Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource);
+            var cells = a["cells"] as JsonArray ?? throw new CommandException("Which cells wrote the results?");
+            if (cells.Count > ScriptOutputs.MaxCells) throw new CommandException($"A run has at most {ScriptOutputs.MaxCells} cells.");
+            var at = DateTimeOffset.UtcNow.ToString("O");
+            var written = new Dictionary<string, NotebookResults.Written>(StringComparer.Ordinal);
+            var ran = new HashSet<string>(StringComparer.Ordinal);
+            JsonObject Picture(string view, double? scale) => ViewPictures.Svg(ctx.Query, view, scale);
+            var model = NotebookResults.Fingerprint(ctx.Model);
+            foreach (var n in cells)
+            {
+                if (n is not JsonObject c || !NotebookResults.IsId((string?)c["id"])) throw new CommandException("Each cell of a run has its id.");
+                var cell = (string)c["id"]!;
+                ran.Add(cell);
+                var sha = (string?)c["sha256"] is { Length: 64 } h ? h.ToLowerInvariant() : null;
+                foreach (var rn in c["results"] as JsonArray ?? [])
+                {
+                    if (rn is not JsonObject res || !NotebookResults.IsId((string?)res["id"])) throw new CommandException("A result's id is made of letters, digits, _ and -.");
+                    var id = (string)res["id"]!;
+                    // Written by two cells of a run: the last one's.
+                    written[id] = new(source, id, cell, sha, at, Session.AppVersion, model, NotebookResults.Clean(res["items"], Picture));
+                }
+            }
+            foreach (var old in NotebookResults.Of(ctx.Model, source).ToList())
+                if (old.Str("result") is { } oid && !written.ContainsKey(oid) && ran.Contains(old.Str("cell") ?? "")) ctx.Remove(old.Id);
+            foreach (var w in written.Values)
+            {
+                var attrs = NotebookResults.Attrs(w);
+                if (NotebookResults.Find(ctx.Model, source, w.Id) is { } old) ctx.Replace(old.With(attrs: attrs));
+                else ctx.Add(new Entity(ctx.NewId(), NotebookResults.Class, NotebookResults.NameOf(source, w.Id), attrs));
+            }
+            return new JsonObject { ["results"] = new JsonArray([.. written.Keys.Select(k => (JsonNode)k)]) };
+        });
+
+        // {source, id}: a result cleared (its cell stays in the notebook, empty), one undo step.
+        r.Command("deleteResult", "Clear the result", (ctx, a) =>
+        {
+            var source = Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource);
+            var id = Text((string?)a["id"], "result", NotebookResults.MaxId);
+            if (NotebookResults.Find(ctx.Model, source, id) is not { } e) return new JsonObject { ["deleted"] = false };
+            ctx.Remove(e.Id);
+            return new JsonObject { ["deleted"] = true };
+        });
+
+        // {source?, codes?: {cell: code}, items?}: the results of a notebook (of the project without source), each with its provenance and
+        // whether it is stale now (its cell's code or the model changed since): {id, source, script, cell, at, sha256, lapin, stale, why, count | items}.
+        r.Query("results", (q, a) =>
+        {
+            var source = ((string?)a["source"])?.Trim() is { Length: > 0 } s ? s : null;
+            var items = a["items"] is JsonValue iv && iv.TryGetValue<bool>(out var ib) && ib;
+            var fingerprint = NotebookResults.Fingerprint(q.Model);
+            var sent = NotebookResults.Codes(a["codes"]);
+            var codes = new Dictionary<string, Dictionary<string, string>?>(StringComparer.Ordinal);
+            var o = new JsonArray();
+            foreach (var e in NotebookResults.Of(q.Model, source).OrderBy(x => x.Str("source"), StringComparer.Ordinal).ThenBy(x => x.Str("result"), StringComparer.Ordinal))
+            {
+                var src = e.Str("source") ?? "";
+                if (!codes.TryGetValue(src, out var c)) codes[src] = c = source != null && sent != null ? sent : NotebookResults.CodeCellsOf(q.Model, src);
+                o.Add((JsonNode)NotebookResults.Describe(e, c, fingerprint, items));
+            }
+            return o;
+        });
+
+        // {source, id, codes?}: one result with its items (null when there is none).
+        r.Query("result", (q, a) =>
+        {
+            var source = Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource);
+            var id = Text((string?)a["id"], "result", NotebookResults.MaxId);
+            return NotebookResults.Find(q.Model, source, id) is { } e
+                ? NotebookResults.Describe(e, NotebookResults.Codes(a["codes"]) ?? NotebookResults.CodeCellsOf(q.Model, source), NotebookResults.Fingerprint(q.Model), items: true)
+                : null;
+        });
+
         // The project's scripts, by name: their ids, names, descriptions, hashes and sizes (no code).
         r.Query("list", (q, _) => new JsonArray(All(q.Model).Select(e => (JsonNode)Json(e, created: false)).ToArray()));
 
@@ -217,11 +305,13 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
     // ── the package's copies: scripts/<name> ──
 
     public IEnumerable<(string Path, string Text)> Texts(IModelView model) =>
-        model.OfClass(Class).Where(e => NamePattern.IsMatch(e.Name)).Select(e => ($"scripts/{e.Name}", e.Str("code") ?? ""));
+        model.OfClass(Class).Where(e => NamePattern.IsMatch(e.Name)).Select(e => ($"scripts/{e.Name}", e.Str("code") ?? ""))
+            // A project's notebook results (decision 3503), readable without Lapin: results/<script>#<id>.json.
+            .Concat(NotebookResults.Texts(model));
 
     // ── a script changes through the commands above only ──
 
-    public bool Drives(IModelView m, Entity e) => e.Class is Class or ScriptOutputs.Class;
+    public bool Drives(IModelView m, Entity e) => e.Class is Class or ScriptOutputs.Class or NotebookResults.Class;
 
     /// <summary>What a guest is told when a generic command reaches a project's script (the host's, as the scripting.* commands are).</summary>
     public const string HostOnly = "Only the host can do that.";

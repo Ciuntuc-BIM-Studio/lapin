@@ -83,6 +83,8 @@ export function baseFileActions(): FileAction[] {
     { id: 'file.connectAgent', label: 'Connect an AI agent…', menu: 'connect-agent', shown: () => isDesktop(), run: dialog('connectAgent') },
     // Lapin Extensions (docs/plan-extensions.md): content packs from the catalogue, into Lapin's own libraries.
     { id: 'file.extensions', label: 'Extensions…', menu: 'extensions', run: dialog('extensions') },
+    // A package or folder from the user's own disk, installed after the dialog says what it holds (decision 3512).
+    { id: 'file.installExtension', label: 'Install extension from file…', menu: 'install-extension', shown: () => !engineInBrowser, run: () => { void import('../platform/extensions/sideload').then((m) => m.installFromFile()); } },
     // Server and collaboration (docs/remote.md): the project's history and its remote, a server or a folder.
     // In the browser they reach the CDE server the page is served by (its engine's remote is asynchronous, the same client as the
     // desktop's: Atrium docs/plan-cde-web.md, W2; same origin, so no other server); without one they stay in the desktop app.

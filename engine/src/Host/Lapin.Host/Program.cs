@@ -68,22 +68,25 @@ clock.Mark("user folder");
 // Extension modules (docs/plan-extension-modules.md §2.1): after the product's, each checked whole (the store's signature, every file's
 // hash, its contract and requirements) and loaded into its own context; one that fails, or whose Register throws, is turned off with why,
 // and the engine starts.
+// Safe mode (report 172, decision 1273): the desktop's Restart in safe mode, LAPIN_SAFE=1 or two starts that did not finish
+// start the engine with --safe: no extension module is loaded for this run, each says why, and those installed from a file are
+// turned off until the user turns them on (decision 3512); nothing else of the installed ones changes.
+var safeMode = Array.IndexOf(args, "--safe") >= 0;
 var extensionHost = new ExtensionHostInfo(Path.Combine(userDir, "extensions"), StoreKeys.All,
     product.Modules.Append(CoreModule.ModuleId).ToHashSet(), ModuleLoader.Apis(Arg("--modules-dir"), product.Modules),
-    Directory.Exists(Arg("--modules-dir")) ? Directory.EnumerateDirectories(Arg("--modules-dir")).Select(Path.GetFileName).OfType<string>().ToHashSet() : null);
-// The developer mode (decision 1006): only when LAPIN_DEV_EXTENSIONS names a folder, said loudly; never on by itself.
-var devExtensions = Environment.GetEnvironmentVariable(ExtensionLoader.DevVariable) is { Length: > 0 } devFolder ? Path.GetFullPath(devFolder) : null;
+    Directory.Exists(Arg("--modules-dir")) ? Directory.EnumerateDirectories(Arg("--modules-dir")).Select(Path.GetFileName).OfType<string>().ToHashSet() : null)
+{
+    SafeMode = safeMode,
+    // An edition may switch extensions installed from a file off (its product's "sideload": false; docs/plan-extension-sideload.md §3).
+    SideloadAllowed = product.Sideload != false,
+};
+// The developer mode (decision 1006): only when LAPIN_DEV_EXTENSIONS names a folder, said loudly; never on by itself, nor in safe mode.
+var devExtensions = !safeMode && Environment.GetEnvironmentVariable(ExtensionLoader.DevVariable) is { Length: > 0 } devFolder ? Path.GetFullPath(devFolder) : null;
 if (devExtensions != null)
     Console.Error.WriteLine($"lapin: DEVELOPER MODE: {ExtensionLoader.DevVariable}={devExtensions}: its extension modules load WITHOUT the store's signature check. Never use it for anything but testing your own extension.");
+if (safeMode) Console.Error.WriteLine("lapin: safe mode: extension modules not loaded for this run; those installed from a file are turned off.");
 List<ExtensionState> extensions;
-// Safe mode (report 172, decision 1273): the desktop's Restart in safe mode, LAPIN_SAFE=1 or two starts that did not finish
-// start the engine with --safe: no extension module is loaded for this run, the installed ones are left as they are.
-if (Array.IndexOf(args, "--safe") >= 0)
-{
-    Console.Error.WriteLine("lapin: safe mode: extension modules not loaded for this run.");
-    extensions = [];
-}
-else try { extensions = ExtensionLoader.Load(extensionHost, devExtensions); }
+try { extensions = ExtensionLoader.Load(extensionHost, devExtensions); }
 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
 {
     Console.Error.WriteLine($"lapin: extension modules not loaded: {e.Message}");
@@ -93,7 +96,7 @@ clock.Mark("extensions");
 var catalog = ModuleCatalog.Create(modules, extensions.Where(x => x.Module != null).Select(x => x.Module!), (m, e) => ExtensionLoader.Failed(extensions, m, e));
 // The modules an extension brought are marked, so the projects saved here name their extension (docs/plan-extension-modules.md §4.4).
 foreach (var x in extensions.Where(x => x.Module != null && catalog.Modules.Any(m => m.Id == x.Module.Id))) catalog.MarkExtension(x.Module!.Id, x.Id, x.Version);
-foreach (var x in extensions.Where(x => x.Problem != null)) Console.Error.WriteLine($"lapin: extension {x.Id} {x.Version} not loaded: {x.Problem}");
+foreach (var x in extensions.Where(x => x.Problem != null && x.ProblemKind != ExtensionSideload.SafeKind)) Console.Error.WriteLine($"lapin: extension {x.Id} {x.Version} not loaded: {x.Problem}");
 foreach (var x in extensions.Where(x => x.Dev && x.Problem == null)) Console.Error.WriteLine($"lapin: DEVELOPER MODE: extension {x.Id} {x.Version} {x.Status}, unsigned, from {devExtensions}");
 clock.Mark("catalog");
 var session = new Session(catalog, product);

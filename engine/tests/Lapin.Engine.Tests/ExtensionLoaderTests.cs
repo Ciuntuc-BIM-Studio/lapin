@@ -28,7 +28,7 @@ public static class ExtensionFixture
 /// PersistedAssemblyBuilder, no compiler needed), packed as a .lapinext signed with a throwaway TEST key, installed under a temporary
 /// folder and loaded as the desktop host does at its start. Nothing is written outside the temporary folder, nothing goes to the network.
 /// </summary>
-public sealed class ExtensionLoaderTests : IDisposable
+public sealed partial class ExtensionLoaderTests : IDisposable
 {
     readonly string _root = Path.Combine(Path.GetTempPath(), "lapin-ext-tests", Guid.NewGuid().ToString("N"));
     static readonly byte[] Seed = Enumerable.Range(1, 32).Select(i => (byte)(i * 7)).ToArray();

@@ -5,6 +5,9 @@
  *   # %%            (or # %% [code])   → Python code cell
  *   # %% [markdown]                    → Markdown text cell (lines prefixed with `# `)
  *   # %% [prompt]                      → AI prompt cell (lines prefixed with `# `), feeds the next code cell
+ *   # %% [result] id="loads"           → a result cell (decision 3503): only its marker; what fills it (`lapin.out`) is kept by the engine
+ *   # %% [refs]                        → references picked in the model (`lapin.ref.*` lines Lapin writes; Python, runnable: refs.ts)
+ *   # %% [calc] id="beam"              → calculation lines with units (lines prefixed with `# `; decision 3506: calc.ts), evaluated by the engine
  *
  * A marker may carry Jupytext-style metadata (docs/plan-python-notebook-2.md §1.1, decision 3500):
  * `# %% id="k7f2"`, `# %% [prompt] id="p1" wrote="a1,a2"`, and the flags `nocontext`, `replace`, `append`.
@@ -14,7 +17,13 @@
  * keeping 100% compatibility with existing scripts, LapinScript, SHA-256 trust, lapin.ui.tool, and external editors.
  */
 
-export type CellKind = 'code' | 'markdown' | 'prompt';
+import { describeRefs, parseRefs, type RefLookup } from './refs';
+import { calcNames, calcPython, calcSummary, type CalcInputs, type CalcResult } from './calc';
+
+export type CellKind = 'code' | 'markdown' | 'prompt' | 'result' | 'refs' | 'calc';
+
+/** Whether a cell is Python that runs: a code cell, or a reference cell (decision 3504). */
+export const isRunnable = (c: Pick<NotebookCell, 'kind'>): boolean => c.kind === 'code' || c.kind === 'refs';
 
 export interface CellOutput {
   kind: 'out' | 'err' | 'ok';
@@ -49,6 +58,11 @@ export interface NotebookCell {
   extraMeta?: string[];
   /** The cell came with a marker (or got metadata), so a lone cell is not written as a plain script. */
   marked?: boolean;
+  /** A result cell: what a prompt below it sees of it (results.ts `summarize`); never written into the file. */
+  summary?: string;
+  /** A calc cell: what its lines gave at its last evaluation (calc.ts), and the values from Python it read; never written into the file. */
+  calc?: CalcResult | null;
+  calcInputs?: CalcInputs;
 }
 
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -72,7 +86,7 @@ export function createCell(kind: CellKind, source = '', taken: Iterable<string> 
 export const isValidCellId = (id: string): boolean => ID_RE.test(id);
 
 /** Matches a percent-format cell delimiter line: `# %%`, `# %% [markdown]`, `# %% [prompt] id="p1"`, `# %% [code]`. */
-const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt)\])?(?:\s+(.*))?$/i;
+const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt|result|refs|calc)\])?(?:\s+(.*))?$/i;
 
 interface MarkerMeta {
   id?: string;
@@ -183,7 +197,7 @@ export function parseNotebook(code: string): NotebookCell[] {
     const end = i + 1 < markers.length ? markers[i + 1].index : lines.length;
     const raw = lines.slice(start, end);
     const kind = markers[i].kind;
-    const source = kind === 'code' ? trimBlankEdges(raw).join('\n') : uncommentBlock(raw);
+    const source = isRunnable({ kind }) ? trimBlankEdges(raw).join('\n') : uncommentBlock(raw);
     const meta = markers[i].meta;
     const cell = createCell(kind, source, taken);
     if (meta.id !== undefined) cell.id = meta.id;
@@ -212,8 +226,11 @@ export function serializeNotebook(cells: readonly NotebookCell[]): string {
   const parts: string[] = [];
   for (const cell of cells) {
     const marker = markerLine(cell);
-    if (cell.kind === 'code') {
+    if (isRunnable(cell)) {
       parts.push(cell.source.length ? `${marker}\n${cell.source}` : marker);
+    } else if (cell.kind === 'result' && !cell.source.trim()) {
+      // A result cell is its marker: what fills it is kept by the engine, in the project.
+      parts.push(marker);
     } else {
       parts.push(`${marker}\n${commentBlock(cell.source)}`);
     }
@@ -221,11 +238,18 @@ export function serializeNotebook(cells: readonly NotebookCell[]): string {
   return `${parts.join('\n\n')}\n`;
 }
 
-/** Combine all non-empty code cells into a single executable Python script (for Run All in one undo step). */
+/** A cell's Python for a run: its source, or for a calc cell the call that evaluates it in the kernel (decision 3506); null when it runs nothing. */
+export function runCode(c: NotebookCell): string | null {
+  if (!c.source.trim()) return null;
+  if (isRunnable(c)) return c.source;
+  return c.kind === 'calc' ? calcPython(c) : null;
+}
+
+/** Combine all non-empty code cells (and calc cells, as their call) into a single executable Python script (for Run All in one undo step). */
 export function combineCodeCells(cells: readonly NotebookCell[]): string {
   return cells
-    .filter((c) => c.kind === 'code' && c.source.trim().length > 0)
-    .map((c) => c.source)
+    .map(runCode)
+    .filter((code): code is string => code != null)
     .join('\n\n');
 }
 
@@ -274,20 +298,38 @@ const fence = (code: string): string => `\`\`\`python\n${code.trim()}\n\`\`\``;
 
 /**
  * The prompt's context (decision 3501): everything above the cell `cellId`, in order, as one transcript.
- * Markdown as notes; each earlier prompt with the cells it wrote as request → answer; other code as code;
+ * Markdown as notes; a reference cell as what each of its names holds (`lookup`: the model's elements); each earlier prompt with the cells it wrote as request → answer; other code as code;
  * cells marked `nocontext` are skipped; cells below are never sent. Within `budget` characters the nearest
  * cells stay whole, older ones shrink to their first line, then drop, with a line counting what was left out.
  */
-export function promptContext(cells: readonly NotebookCell[], cellId: string, budget = CONTEXT_CHARS): string {
+export function promptContext(cells: readonly NotebookCell[], cellId: string, budget = CONTEXT_CHARS, lookup?: RefLookup): string {
   const idx = cells.findIndex((c) => c.id === cellId);
   const limit = idx >= 0 ? idx : cells.length;
   const consumed = new Set<number>();
   const entries: Entry[] = [];
   for (let i = 0; i < limit; i++) {
     const c = cells[i];
+    if (c.kind === 'result' && !consumed.has(i) && !c.noContext) {
+      // A result: its summary (results.ts), never its whole table.
+      const summary = (c.summary ?? '').trim();
+      if (summary) entries.push({ full: `Result ${c.id}:\n${summary}`, short: `Result ${c.id}: ${firstLine(summary)}` });
+      continue;
+    }
     if (consumed.has(i) || c.noContext || !c.source.trim()) continue;
     if (c.kind === 'markdown') {
       entries.push({ full: `Note:\n${c.source.trim()}`, short: `Note: ${firstLine(c.source)}` });
+    } else if (c.kind === 'calc') {
+      // A calculation (decision 3506): its lines with their values; the names it defines are Python floats in SI below it.
+      const names = calcNames(c.source);
+      entries.push({
+        full: `Calculation (its names are Python floats in SI below it${names.length ? `: ${names.join(', ')}` : ''}):\n${calcSummary(c)}`,
+        short: `Calculation: ${names.join(', ') || firstLine(c.source)}`,
+      });
+    } else if (c.kind === 'refs') {
+      // A reference cell: what each name holds (decision 3504), so a prompt may name them.
+      const about = describeRefs(c.source, lookup);
+      const names = parseRefs(c.source).map((r) => r.name);
+      if (names.length) entries.push({ full: `References picked in the model (Python names defined by the cell above):\n${about}`, short: `References: ${names.join(', ')}` });
     } else if (c.kind === 'prompt') {
       // The cells it wrote: by the ids it remembers, else the code cell right below.
       const answer: number[] = [];
@@ -299,6 +341,7 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
       for (const j of answer) {
         consumed.add(j);
         const a = cells[j];
+        if (a.kind === 'result' && !a.noContext && a.summary?.trim()) { parts.push(`Result ${a.id}:\n${a.summary.trim()}`); continue; }
         if (a.noContext || !a.source.trim()) continue;
         parts.push(a.kind === 'markdown' ? `Note:\n${a.source.trim()}` : fence(a.source));
       }
@@ -334,12 +377,12 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
 }
 
 /** One cell of an answer made of several cells. */
-export interface AnswerPart { kind: 'code' | 'markdown'; source: string }
+export interface AnswerPart { kind: 'code' | 'markdown' | 'result'; source: string }
 
 /** Split a model's answer at its `# %%` markers into cells (a plain answer is one code cell). */
 export function splitAnswer(code: string): AnswerPart[] {
-  const parts: AnswerPart[] = parseNotebook(code).map((c) => ({ kind: c.kind === 'markdown' ? 'markdown' : 'code', source: c.source }));
-  while (parts.length > 1 && !parts[parts.length - 1].source.trim()) parts.pop();
+  const parts: AnswerPart[] = parseNotebook(code).map((c) => ({ kind: c.kind === 'markdown' || c.kind === 'result' ? c.kind : 'code', source: c.source }));
+  while (parts.length > 1 && parts[parts.length - 1].kind !== 'result' && !parts[parts.length - 1].source.trim()) parts.pop();
   return parts.length ? parts : [{ kind: 'code', source: '' }];
 }
 

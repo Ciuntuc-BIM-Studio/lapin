@@ -5,7 +5,7 @@
  * Instead of dumping the 197 KB command catalogue or relying solely on multi-round tool calls,
  * this module proactively builds a tight, high-signal context pack (~2,000–3,000 tokens):
  *   1. Bilingual RO + EN BIM term expansion → pre-retrieves top 10 exact `lapin.*` signatures
- *   2. Curated mini-cookbook (16 verified `lapinbim` recipes) → injects top 2–3 few-shot examples
+ *   2. Curated mini-cookbook (17 verified `lapinbim` recipes) → injects top 2–3 few-shot examples
  *   3. Live BIM model summary (storeys, classes, types, and exact `props` of selected elements)
  *   4. Live Python kernel variables (from `script.inspect`) + code cells above
  */
@@ -13,6 +13,7 @@
 import { useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import { ident, snake, type Catalogue } from './logic';
+import { EASY_CREATORS } from './easyApi.generated';
 
 export interface KernelVar {
   name: string;
@@ -141,87 +142,78 @@ export const RECIPES: readonly Recipe[] = [
     id: 'ground-storey',
     title: 'Find a storey by elevation or name',
     tags: ['storey', 'level', 'ground', 'model'],
-    code: `storey = next((s for s in lapin.model.storeys if s.elevation == 0), lapin.model.storeys[0])
-storey_id = storey.id`,
+    code: `ground = storey("Ground floor")   # a name; storey(3.0) an elevation; storey() the current one
+print(ground.id, ground.elevation, [s.name for s in storeys()])`,
   },
   {
     id: 'perimeter-walls',
     title: 'Create perimeter walls around a rectangle',
     tags: ['wall', 'architecture', 'rectangle', 'perimeter', 'batch'],
-    code: `storey_id = next((s.id for s in lapin.model.storeys if s.elevation == 0), lapin.model.storeys[0].id)
-w, d, h = 10.0, 6.0, 2.8
+    code: `w, d, h = 10.0, 6.0, 2.8
 pts = [(0, 0), (w, 0), (w, d), (0, d)]
 with lapin.batch("Perimeter walls"):
-    for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
-        lapin.architecture.add_wall(storey_id=storey_id, x1=x1, y1=y1, x2=x2, y2=y2, height=h)`,
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        wall(a, b, h=h)`,
   },
   {
     id: 'column-grid',
     title: 'Place structural columns on an X/Y grid',
     tags: ['column', 'structure', 'grid', 'range', 'batch'],
-    code: `storey_id = next((s.id for s in lapin.model.storeys if s.elevation == 0), lapin.model.storeys[0].id)
-nx, ny, dx, dy = 4, 3, 5.0, 4.0
+    code: `nx, ny, dx, dy = 4, 3, 5.0, 4.0
 with lapin.batch("Column grid"):
     for i in range(nx):
         for j in range(ny):
-            lapin.structure.add_column(storey_id=storey_id, x=i * dx, y=j * dy)`,
+            column((i * dx, j * dy), h=2.8)`,
   },
   {
     id: 'slab-outline',
     title: 'Create a floor slab from a polygon',
     tags: ['slab', 'floor', 'architecture', 'points'],
-    code: `storey_id = next((s.id for s in lapin.model.storeys if s.elevation == 0), lapin.model.storeys[0].id)
-pts = [[0, 0], [10, 0], [10, 6], [0, 6]]
-lapin.architecture.add_slab(storey_id=storey_id, points=pts)`,
+    code: `slab([(0, 0), (10, 0), (10, 6), (0, 6)], t=20*cm)`,
   },
   {
     id: 'door-on-wall',
     title: 'Add a door or window on an existing wall',
     tags: ['door', 'window', 'wall', 'architecture'],
-    code: `wall = lapin.model.walls[0]
-lapin.architecture.add_door(wall_id=wall.id, along=2.0, width=0.9, height=2.1)
-lapin.architecture.add_window(wall_id=wall.id, along=4.5, width=1.4, height=1.2, sill=0.9)`,
+    code: `w = walls()[0]
+door(w, at=2.0, width=0.9, height=2.1)
+window(w, at=4.5, width=1.4, height=1.2, sill=0.9)`,
   },
   {
     id: 'beam-between-columns',
     title: 'Connect columns with structural beams',
     tags: ['beam', 'column', 'structure'],
-    code: `storey_id = next((s.id for s in lapin.model.storeys if s.elevation == 0), lapin.model.storeys[0].id)
-lapin.structure.add_beam(storey_id=storey_id, x1=0, y1=0, x2=5, y2=0, z=3.0)`,
+    code: `beam((0, 0), (5, 0))`,
   },
   {
     id: 'read-quantities',
     title: 'Compute total length, area or volume of elements',
     tags: ['quantities', 'volume', 'area', 'length', 'wall', 'slab', 'report'],
-    code: `walls = lapin.model.walls
-total_vol = sum(w.quantity("NetVolume", 0.0) for w in walls)
-total_area = sum(w.quantity("NetSideArea", 0.0) for w in walls)
-print(f"{len(walls)} walls: area={total_area:.2f} m2, volume={total_vol:.2f} m3")`,
+    code: `found = walls()
+total_vol = sum(w.quantity("NetVolume", 0.0) for w in found)
+total_area = sum(w.quantity("NetSideArea", 0.0) for w in found)
+print(f"{len(found)} walls: area={total_area:.2f} m2, volume={total_vol:.2f} m3")`,
   },
   {
     id: 'filter-and-update',
     title: 'Filter elements and update attributes or parameters',
     tags: ['update', 'param', 'pset', 'filter', 'wall', 'door'],
     code: `with lapin.batch("Update fire rating"):
-    for wall in lapin.model.walls:
-        if (wall.attrs.get("height") or 0) >= 2.8:
-            wall.set_param("FireRating", "EI60", kind="text", pset="Pset_WallCommon")`,
+    for w in walls(where=lambda w: (w.attrs.get("height") or 0) >= 2.8):
+        w.set_param("FireRating", "EI60", kind="text", pset="Pset_WallCommon")`,
   },
   {
     id: 'work-on-selection',
     title: 'Operate on the currently selected elements',
     tags: ['selection', 'selected', 'update', 'delete', 'param'],
-    code: `ids = lapin.selection()
-selected_elems = [lapin.model[i] for i in ids]
-for e in selected_elems:
+    code: `for e in selected():             # selected(walls) keeps only the walls
     print(e.id, e.type, e.name, e.attrs)`,
   },
   {
     id: 'rooms-spaces',
     title: 'Inspect rooms (IfcSpace) and their bounding boxes',
     tags: ['room', 'space', 'bbox', 'measure'],
-    code: `rooms = lapin.model.of("IfcSpace")
-for r in rooms:
+    code: `for r in rooms():
     box = lapin.measure_value(f"element.{r.id}.bbox")
     print(r.name, box)`,
   },
@@ -229,9 +221,9 @@ for r in rooms:
     id: 'roof-contour',
     title: 'Create a roof over a rectangular contour',
     tags: ['roof', 'architecture', 'contour', 'points'],
-    code: `storey_id = lapin.model.storeys[-1].id
+    code: `top = storeys()[-1]
 pts = [[0, 0], [10, 0], [10, 6], [0, 6]]
-lapin.architecture.add_roof(storey_id=storey_id, points=pts)`,
+lapin.architecture.add_roof(storey_id=top.id, points=pts)   # no short form for roofs: the full call`,
   },
   {
     id: 'custom-body-mesh',
@@ -246,7 +238,7 @@ lapin.create_body("IfcMember", mesh, storey=lapin.model.storeys[0].id, name="Cus
     id: 'delete-filtered',
     title: 'Delete elements matching a condition in one batch',
     tags: ['delete', 'remove', 'filter', 'batch'],
-    code: `to_remove = [e.id for e in lapin.model.of("IfcColumn") if e.storey == lapin.model.storeys[0].id]
+    code: `to_remove = [e.id for e in columns(storey="Ground floor")]
 if to_remove:
     lapin.execute("element.delete", {"ids": to_remove})`,
   },
@@ -265,7 +257,36 @@ if to_remove:
 if vals:
     print(vals["height"], vals["count"])`,
   },
+  {
+    // Decision 3503: a cell's results go into the result cell below it, kept with the project.
+    id: 'write-results',
+    title: 'Show results (values with units, a table, a chart, a view) in the result cell below',
+    tags: ['result', 'results', 'report', 'table', 'chart', 'value', 'out', 'show', 'summary', 'calculation', 'check'],
+    code: `walls = lapin.model.walls
+rows = [[w.name, w.quantity("Length", 0.0), w.quantity("NetVolume", 0.0)] for w in walls]
+lapin.out.value("V_walls", sum(r[2] for r in rows), "m³", label="Wall volume")
+lapin.out.table(rows, columns=["Wall", "Length (m)", "Volume (m³)"], total=True)
+lapin.out.chart(x=[r[0] for r in rows], y=[r[2] for r in rows], kind="bar", title="Volume per wall")
+lapin.out.md(f"{len(walls)} walls checked")`,
+  },
 ];
+
+/** The short API the notebook has ready (lapinbim.easy; docs/python.md): what the assistant writes first. */
+export function shortApiBlock(): string {
+  const sig = (name: string) => {
+    const c = EASY_CREATORS[name];
+    const args = c.positional.map((p, i) => (i < c.required ? p : `${p}=…`));
+    return `${name}(${args.join(', ')}${c.keywords.length ? ', …' : ''})`;
+  };
+  return [
+    'Short API, already imported in the notebook (write these first; the full lapin.<module>.<command> calls are for what has no short form):',
+    ...Object.keys(EASY_CREATORS).map((n) => `- ${sig(n)} (keywords: ${EASY_CREATORS[n].keywords.join(', ')})`),
+    '- walls() slabs() columns() beams() doors() windows() rooms(): the elements, each with storey="Ground floor" (a name, an elevation or storey()) and where=function',
+    '- elements("IfcWall", storey=…, where=…), selected() / selected(walls), storey(name) / storey() the current one, storeys()',
+    '- creators build on the current storey unless storey= is given, with the default type unless type= (a name) is given; each returns the new element',
+    '- units are plain numbers in SI: 30*cm, 5*m, 12*kN/m, 25*MPa, 90*deg (m cm mm km m2 m3 deg rad N kN kg t Pa kPa MPa)',
+  ].join('\n');
+}
 
 /** Format a single engine command/query as a Python call signature. */
 export function formatPythonSignature(name: string, args?: { name: string; type?: string }[]): string {
@@ -384,6 +405,8 @@ export interface ContextPackOptions {
 export function buildContextPack(opts: ContextPackOptions): string {
   const maxChars = opts.maxChars ?? 10_000;
   const sections: string[] = [];
+
+  sections.push(shortApiBlock());
 
   const sigs = matchCatalogue(opts.catalogue, opts.prompt, 10);
   if (sigs.length) {

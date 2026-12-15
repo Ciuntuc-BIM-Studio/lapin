@@ -94,7 +94,7 @@ public static class DocumentTemplates
 /// <summary>The blocks of a document as kept (docs/plan-documents.md, Blocurile): what kinds there are, and a check of their shape.</summary>
 public static class DocumentBlocks
 {
-    public static readonly string[] Kinds = ["heading", "paragraph", "list", "fields", "table", "image", "repeat", "if", "input", "toc", "pageBreak"];
+    public static readonly string[] Kinds = ["heading", "paragraph", "list", "fields", "table", "image", "repeat", "if", "input", "toc", "pageBreak", "result"];
 
     /// <summary>Refuses blocks a document cannot fill: an unknown kind, a repeat without its collection, an if without its field, nested blocks not a list.</summary>
     public static void Check(JsonArray blocks, int depth = 0)
@@ -112,6 +112,10 @@ public static class DocumentBlocks
                 case "input" when (string?)b["key"] is not { Length: > 0 }: throw new CommandException("An input block says which input it shows.");
                 case "table" when (string?)b["source"] is not { Length: > 0 }: throw new CommandException("A table block says which table it shows.");
                 case "image" when (string?)b["view"] is not { Length: > 0 }: throw new CommandException("An image block says which view it shows.");
+                case "result" when (string?)b["source"] is not { } rs || (DocumentResults.Parse(rs) == null && !rs.Contains("{{")):
+                    throw new CommandException("A result block names a notebook's result: script:<notebook>#<result id>.");
+                case "result" when b["show"] is { } show && (show is not JsonArray sa || sa.Any(x => (string?)x is not { } k || !DocumentResults.Shows.Contains(k))):
+                    throw new CommandException($"A result block shows some of {string.Join(", ", DocumentResults.Shows)}.");
             }
             foreach (var key in new[] { "blocks", "else" })
                 if (b[key] is { } inner)

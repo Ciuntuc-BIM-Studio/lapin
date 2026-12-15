@@ -1851,6 +1851,12 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             // The project's history and its remote (docs/spec-lapin-remote.md, decision 793): EngineDispatcher.Remote.cs.
             // Awaited by HandleAsync before it gets here; a caller of the synchronous Handle (the desktop's tests, a script) waits for it.
             case var _ when IsRemoteCall(method): return RemoteCall(method, p).GetAwaiter().GetResult();
+            // Extensions are the desktop host's own calls (EngineHub), answered before they reach a dispatcher: one that gets here runs
+            // where there are none, the browser's engine (decision 3512: nothing installed from a file there, nor from the store).
+            case var _ when method.StartsWith("extensions.", StringComparison.Ordinal):
+                throw new CommandException(method is "extensions.installLocal" or "extensions.inspectLocal"
+                    ? "Extensions are installed from a file in the desktop app only."
+                    : "Extension modules are installed in the desktop app only.");
             default: throw new CommandException($"Unknown method „{method}”.");
         }
     }

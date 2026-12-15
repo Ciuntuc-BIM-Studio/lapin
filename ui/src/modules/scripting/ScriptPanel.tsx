@@ -2,6 +2,7 @@
  * The Python Notebook view (`views.scripting`; docs/plan-python-notebook.md):
  * - Left (collapsible): Library (Mine + Project's `.py` scripts)
  * - Center: Jupyter-style notebook with Code (Python), Text (Markdown), and AI Prompt (Ollama) cells,
+ *   or its Note view (decision 3513: code folded, prompts hidden) and Make a document (the notebook as a calculation note),
  *   per-cell execution (`Shift+Enter`), Run All (one undo step), Fix with AI, and Code → Visual Graph.
  * - Bottom (resizable): Persistent Terminal (global Console REPL + chronological output/errors + Recorder with Insert as cell).
  */
@@ -10,9 +11,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  BookOpen,
+  Calculator,
+  FileOutput,
   Circle,
   Code2,
   Copy,
+  Crosshair,
   Eraser,
   Eye,
   EyeOff,
@@ -45,11 +50,16 @@ import { t, useLang } from '../../i18n';
 import { notify } from '../../app/store';
 import { saveSettings, useAssistantSettings } from '../../assistant/ollama';
 import { CodeEditor } from './CodeEditor';
+import { ResultCell, useResultRefresh } from './ResultCell';
+import { NoteView } from './NoteView';
+import { CalcBody } from './CalcCell';
 import { namespaces, scriptName, walk, type Completion } from './logic';
 import { trustQuestion, TRUST_WARNING } from './trust';
 import { parseHeader } from './header';
 import { forgetTrust, isTrusted } from './scriptTools';
-import type { NotebookCell } from './notebook';
+import { isRunnable, type NotebookCell } from './notebook';
+import { PickButtons, RefChips, RefNameAsk, RefPickBar } from './RefsCell';
+import { rememberCursor, startPick } from './refPick';
 import {
   addCell,
   answerConflict,
@@ -70,6 +80,7 @@ import {
   follow,
   insertRecordingAsCell,
   listen,
+  makeDocument,
   moveCellBy,
   renameCell,
   newScript,
@@ -87,6 +98,7 @@ import {
   reveal,
   run,
   runAllCells,
+  runCalcCell,
   runCell,
   runPromptCell,
   saveRecording,
@@ -376,7 +388,8 @@ function CellCard({ cell, index, total, active, spaces }: {
 
   const badge = cell.kind === 'code'
     ? (isRunningThis ? '[*]' : cell.execCount != null ? `[${cell.execCount}]${cell.stale ? '•' : ''}` : '[ ]')
-    : cell.kind === 'prompt' ? 'AI' : 'MD';
+    : cell.kind === 'refs' ? (cell.execCount != null ? `[${cell.execCount}]${cell.stale ? '•' : ''}` : 'REF')
+    : cell.kind === 'prompt' ? 'AI' : cell.kind === 'calc' ? (cell.calc ? `=${cell.stale ? '•' : ''}` : '=') : 'MD';
 
   return (
     <div
@@ -387,7 +400,7 @@ function CellCard({ cell, index, total, active, spaces }: {
     >
       <div className="nb-cell-bar">
         <span className="nb-badge" data-no-i18n>{badge}</span>
-        <span className="nb-kind-label">{cell.kind === 'code' ? 'Python' : cell.kind === 'prompt' ? 'AI prompt → Python' : 'Markdown'}</span>
+        <span className="nb-kind-label">{cell.kind === 'code' ? 'Python' : cell.kind === 'refs' ? 'References' : cell.kind === 'prompt' ? 'AI prompt → Python' : cell.kind === 'calc' ? 'Calculation' : 'Markdown'}</span>
         <CellIdLabel cell={cell} />
         <span className="grow" />
 
@@ -396,6 +409,7 @@ function CellCard({ cell, index, total, active, spaces }: {
             <button type="button" className="btn nb-btn-sm primary" disabled={running} onClick={() => void runCell(cell.id)} title="Run the cell (Shift+Enter): one undo step">
               <Play size={12} /> Run
             </button>
+            <PickButtons cell={cell} />
             <button type="button" className="btn nb-btn-sm" disabled={running || aiBusyCellId != null} onClick={() => void cellToGraph(cell.id)} title="Convert this Python cell into a visual graph">
               <Workflow size={12} /> To graph
             </button>
@@ -411,6 +425,22 @@ function CellCard({ cell, index, total, active, spaces }: {
               </button>
             )}
           </>
+        )}
+
+        {cell.kind === 'refs' && (
+          <>
+            <button type="button" className="btn nb-btn-sm primary" disabled={running} onClick={() => void runCell(cell.id)} title="Run the cell (Shift+Enter): its references are read, a gone element said">
+              <Play size={12} /> Run
+            </button>
+            <PickButtons cell={cell} />
+          </>
+        )}
+
+        {cell.kind === 'calc' && (
+          <button type="button" className="btn nb-btn-sm primary" data-action="nb-run-calc" disabled={running || !cell.source.trim()} onClick={() => void runCalcCell(cell.id)}
+            title="Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI">
+            <Play size={12} /> Run
+          </button>
         )}
 
         {cell.kind === 'prompt' && (
@@ -445,7 +475,8 @@ function CellCard({ cell, index, total, active, spaces }: {
       </div>
 
       <div className="nb-cell-body">
-        {cell.kind === 'code' && (
+        {cell.kind === 'refs' && <RefChips cell={cell} />}
+        {isRunnable(cell) && (
           active ? (
             <CodeEditor
               value={cell.source}
@@ -454,6 +485,8 @@ function CellCard({ cell, index, total, active, spaces }: {
               line={cell.errorLine ?? null}
               spaces={spaces}
               label={`Python cell ${index + 1}`}
+              onCursor={(pos) => rememberCursor(cell.id, pos)}
+              onPick={() => startPick(cell.id)}
             />
           ) : (
             <pre className="nb-code-static" {...(cell.source ? { 'data-no-i18n': '' } : {})} onClick={() => setActiveCell(cell.id)}>
@@ -461,6 +494,8 @@ function CellCard({ cell, index, total, active, spaces }: {
             </pre>
           )
         )}
+
+        {cell.kind === 'calc' && <CalcBody cell={cell} />}
 
         {cell.kind === 'markdown' && (
           editingMd ? (
@@ -521,7 +556,7 @@ function CellCard({ cell, index, total, active, spaces }: {
         </div>
       )}
 
-      {cell.kind === 'code' && cell.outputs && cell.outputs.length > 0 && (
+      {(isRunnable(cell) || (cell.kind === 'calc' && !cell.calc)) && cell.outputs && cell.outputs.length > 0 && (
         <div className="nb-cell-outputs">
           <div className="nb-cell-outputs-head">
             <span className="muted small">Output</span>
@@ -542,6 +577,8 @@ export function ScriptPanel() {
   const spaces = useMemo(() => (s.catalogue ? namespaces(s.catalogue) : new Map<string, Completion[]>()), [s.catalogue]);
   const spacesRef = useRef(spaces);
   spacesRef.current = spaces;
+  // Result cells (decision 3503): judged stale or not again as the model and the cells change.
+  useResultRefresh();
 
   const nodes = useSession((x) => x.nodes);
   const project = s.projectId ? projectScripts(nodes).find((p) => p.id === s.projectId) ?? null : null;
@@ -607,6 +644,20 @@ export function ScriptPanel() {
           </>
         )}
 
+        {!engineInBrowser && (
+          <button type="button" className={`btn${s.noteView ? ' on' : ''}`} data-action="nb-note-view" aria-pressed={s.noteView}
+            title="The notebook as a reviewer reads it: code folded, Markdown and results shown, prompts hidden" onClick={() => useScripting.setState({ noteView: !s.noteView })}>
+            <BookOpen size={13} /> Note view
+          </button>
+        )}
+        {!engineInBrowser && (
+          <button type="button" className="btn" data-action="nb-make-document" disabled={!project}
+            title={project ? 'A document of this notebook (its text and results), opened in the document editor; made again, it keeps what you added' : 'Save the notebook in the project first: a document shows the results the project keeps'}
+            onClick={() => void makeDocument()}>
+            <FileOutput size={13} /> Make a document
+          </button>
+        )}
+
         <span className="grow" />
         <OllamaPicker />
         <Status />
@@ -639,8 +690,12 @@ export function ScriptPanel() {
           <div className="nb-main">
             <Trust />
             <Conflict />
-            <div className="nb-cells" data-field="notebook-cells">
-              {s.cells.map((cell, idx) => (
+            <RefPickBar />
+            <RefNameAsk />
+            {s.noteView ? <NoteView /> : <div className="nb-cells" data-field="notebook-cells">
+              {s.cells.map((cell, idx) => (cell.kind === 'result' ? (
+                <ResultCell key={cell.id} cell={cell} index={idx} total={s.cells.length} active={s.activeCellId === cell.id} />
+              ) : (
                 <CellCard
                   key={cell.id}
                   cell={cell}
@@ -649,13 +704,15 @@ export function ScriptPanel() {
                   active={s.activeCellId === cell.id}
                   spaces={() => spacesRef.current}
                 />
-              ))}
+              )))}
               <div className="nb-add-bar">
                 <button type="button" className="btn" data-action="nb-add-code" onClick={() => addCell('code')}><Code2 size={13} /> + Code</button>
                 <button type="button" className="btn" data-action="nb-add-markdown" onClick={() => addCell('markdown')}><FileText size={13} /> + Text</button>
                 <button type="button" className="btn" data-action="nb-add-prompt" onClick={() => addCell('prompt')}><Sparkles size={13} /> + AI prompt</button>
+                <button type="button" className="btn" data-action="nb-add-calc" onClick={() => addCell('calc')} title="Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)"><Calculator size={13} /> + Calculation</button>
+                <button type="button" className="btn" data-action="nb-add-refs" onClick={() => startPick(null)} title="Pick elements, a point or a part in the plan or the 3D view into the references cell (Ctrl+Shift+R in a cell)"><Crosshair size={13} /> + Reference</button>
               </div>
-            </div>
+            </div>}
             {s.terminalOpen && <TerminalPane />}
             <MessageStrip log={scriptLog} onOpen={(m) => void showScriptAt(m.target as { script?: string; line?: number; prefs?: string } | undefined)} />
           </div>

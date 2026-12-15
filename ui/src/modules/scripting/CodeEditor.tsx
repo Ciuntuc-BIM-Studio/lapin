@@ -39,14 +39,18 @@ function lapinCompletions(spaces: () => Map<string, Completion[]>) {
   };
 }
 
-export function CodeEditor({ value, onChange, onRun, line, spaces, label }: {
+export function CodeEditor({ value, onChange, onRun, line, spaces, label, onCursor, onPick }: {
   value: string; onChange: (v: string) => void; onRun: () => void; line: number | null; spaces: () => Map<string, Completion[]>; label: string;
+  /** The cursor moved (a character offset): where a picked reference goes in. */
+  onCursor?: (pos: number) => void;
+  /** Ctrl+Shift+R: pick a reference in the model (decision 3504). */
+  onPick?: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   // The latest callbacks, without making the editor again.
-  const calls = useRef({ onChange, onRun });
-  calls.current = { onChange, onRun };
+  const calls = useRef({ onChange, onRun, onCursor, onPick });
+  calls.current = { onChange, onRun, onCursor, onPick };
 
   useEffect(() => {
     const extensions: Extension[] = [
@@ -56,9 +60,13 @@ export function CodeEditor({ value, onChange, onRun, line, spaces, label }: {
       keymap.of([
         { key: 'Mod-Enter', preventDefault: true, run: () => { calls.current.onRun(); return true; } },
         { key: 'Shift-Enter', preventDefault: true, run: () => { calls.current.onRun(); return true; } },
+        { key: 'Ctrl-Shift-r', preventDefault: true, run: () => { calls.current.onPick?.(); return !!calls.current.onPick; } },
         ...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab,
       ]),
-      EditorView.updateListener.of((u) => { if (u.docChanged) calls.current.onChange(u.state.doc.toString()); }),
+      EditorView.updateListener.of((u) => {
+        if (u.docChanged) calls.current.onChange(u.state.doc.toString());
+        if (u.docChanged || u.selectionSet) calls.current.onCursor?.(u.state.selection.main.head);
+      }),
       EditorView.contentAttributes.of({ 'aria-label': label, 'data-field': 'script-editor', spellcheck: 'false' }),
       errorLine,
     ];

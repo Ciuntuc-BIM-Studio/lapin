@@ -111,6 +111,9 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
     /// <summary>What the computer's window has selected, as it last said (<c>script.selected {ids}</c>): <c>lapin.selection()</c> reads it.</summary>
     public IReadOnlyList<string> Selection => _selection;
 
+    /// <summary>The storey the window draws on now (its GlobalId, as <c>script.selected {storey}</c> says it): <c>lapinbim.easy</c> builds on it by default.</summary>
+    string? _storey;
+
     // ------------------------------------------------------------ the package and Python
 
     /// <summary>The folder holding <c>lapinbim/kernel.py</c>: beside the modules (an installed app's resources), else up from the engine (a checkout's python/).</summary>
@@ -234,8 +237,9 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
             case "script.reveal": return Reveal(PathOf(p), (string?)p["editor"]);
             case "script.selected":
                 _selection = (p["ids"] as JsonArray ?? []).Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().Take(100_000).ToArray();
+                _storey = p["storey"] is JsonValue sv && sv.TryGetValue<string>(out var st) && st.Length > 0 ? st : null;
                 return new JsonObject { ["count"] = _selection.Length };
-            case "script.selection": return new JsonObject { ["ids"] = new JsonArray(_selection.Select(i => (JsonNode)i).ToArray()) };
+            case "script.selection": return new JsonObject { ["ids"] = new JsonArray(_selection.Select(i => (JsonNode)i).ToArray()), ["storey"] = _storey };
             case "script.trusted": return new JsonObject { ["trusted"] = Trusted().Contains(Sha(p)) };
             case "script.trust":
             {
@@ -328,6 +332,8 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
             {
                 ["op"] = "run", ["id"] = id, ["code"] = code, ["name"] = name, ["console"] = console, ["echo"] = echo, ["tool"] = tool?.DeepClone(), ["source"] = source,
                 ["outputs"] = outputs?.DeepClone(), ["cells"] = cells,
+                // Where lapin.out writes by default (docs/plan-python-notebook-2.md §1.4): the result cell below the cell, or the one the window makes for it.
+                ["result"] = outputs != null && cells == null ? ResultOf(p["result"]) : null,
             });
         }
         finally { _lock.Release(); }
@@ -372,7 +378,10 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
 
     /// <summary>A Run all's cells for the kernel, each its id and code, run one after the other in the one step (<c>doc.cell</c> before each).</summary>
     static JsonArray CellsOf(JsonObject p) =>
-        new([.. (p["cells"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (JsonNode)new JsonObject { ["id"] = ((string?)c["id"])?.Trim(), ["code"] = (string?)c["code"] ?? "" })]);
+        new([.. (p["cells"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (JsonNode)new JsonObject { ["id"] = ((string?)c["id"])?.Trim(), ["code"] = (string?)c["code"] ?? "", ["result"] = ResultOf(c["result"]) })]);
+
+    /// <summary>A cell's default result id (<c>lapin.out</c>'s target, decision 3503) when it is one: <c>[A-Za-z0-9_-]</c>, at most 100 characters.</summary>
+    static string? ResultOf(JsonNode? n) => (string?)n is { } id && NotebookResults.IsId(id) ? id : null;
 
     async Task<JsonObject> Inspect()
     {
