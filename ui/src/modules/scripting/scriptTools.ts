@@ -19,6 +19,7 @@ import { changeMyTab, myTab, removeTool } from '../../app/myTools';
 import { replaceExtraTools } from '../../platform/extraTools';
 import { hasModule } from '../../platform/brand';
 import { scriptRows, useExtensions, type ScriptRow } from '../../platform/extensions/runtime';
+import { useSideload } from '../../platform/extensions/sideload';
 import type { ToolDef } from '../../platform/module';
 import { readQuestion, type AskQuestion } from '../../shell/askFields';
 import { scriptIcon } from '../../shell/toolIcons';
@@ -285,6 +286,11 @@ export function startScriptTools(): void {
     if (s.installed === was.installed) return;
     const now = new Set(s.installed.filter((x) => x.kind === 'script').map((x) => x.id));
     for (const x of was.installed) if (x.kind === 'script' && !now.has(x.id)) forgetSource(`extension:${x.id}`);
+    void scriptRows.all().catch(() => []).then((rows) => { extensions = rows; void refreshTools(); });
+  });
+  // A side-loaded package's Python tools kept or taken away (decision 3512).
+  useSideload.subscribe((s, was) => {
+    if (s.scripts === was.scripts) return;
     void scriptRows.all().catch(() => []).then((rows) => { extensions = rows; void refreshTools(); });
   });
   onScriptDeleted((name) => forgetSource(`mine:${name}`));

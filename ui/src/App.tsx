@@ -76,6 +76,7 @@ import { ScheduleView } from './viewport/ScheduleView';
 import { GuestBar, JoinDialog, JoinGate, PresenceReporter, ShareDialog } from './shell/Sharing';
 import { isGuest } from './engine/share';
 import { connect } from './engine/session';
+import { dropPackage, packageOf } from './platform/extensions/sideload';
 import { AskBox } from './shell/AskBox';
 import { setBrowserFindHooks, useBrowserFind, viewIdOfTab, viewSheetItems } from './shell/browserFind';
 import { NameEdit, commitRename, useRenameReadOnly } from './shell/NameEdit';
@@ -182,6 +183,23 @@ function StatusBar() {
 }
 
 /** The engine has been unreachable for a while, or could not be restarted: said until it is back. */
+/** A .lapinext or .zip dropped on the window opens Install from file… (decision 3512); anything else is left to the view under it. */
+function useSideloadDrop() {
+  useEffect(() => {
+    const has = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files');
+    const over = (e: DragEvent) => { if (has(e)) e.preventDefault(); };
+    const drop = (e: DragEvent) => {
+      const f = packageOf(e.dataTransfer?.files);
+      if (!f) return;
+      e.preventDefault();
+      void dropPackage(f);
+    };
+    window.addEventListener('dragover', over);
+    window.addEventListener('drop', drop);
+    return () => { window.removeEventListener('dragover', over); window.removeEventListener('drop', drop); };
+  }, []);
+}
+
 function EngineNotice() {
   const problem = useSession((s) => s.engineProblem);
   return problem ? <div className="notice" role="alert" style={{ position: 'fixed', zIndex: 500 }}>{problem}</div> : null;
@@ -206,6 +224,7 @@ function PaneTabs({ i }: { i: number }) {
   const pane = useUi((s) => s.panes[i]);
   const count = useUi((s) => s.panes.length);
   const split = useUi((s) => s.split);
+  useSideloadDrop();
   const role = useUi((s) => s.windowRole);
   const tabs = useUi((s) => s.viewTabs);
   const storeyId = useUi((s) => s.storeyId);
@@ -561,9 +580,10 @@ const ProjectTemplatesDialog = lazyPart(() => import('./shell/ProjectTemplatesDi
 const SaveTemplateDialog = lazyPart(() => import('./shell/ProjectTemplatesDialog').then((m) => m.SaveTemplateDialog), { title: 'Save as template' });
 
 // Lapin Extensions (docs/plan-extensions.md): File → Extensions….
+const SideloadDialog = lazyPart(() => import('./shell/SideloadDialog').then((m) => m.SideloadDialog), { title: 'Install from file' });
 const ExtensionsDialog = lazyPart(() => import('./shell/ExtensionsDialog').then((m) => m.ExtensionsDialog), { title: 'Extensions' });
 const MyToolsDialog = lazyPart(() => import('./shell/MyToolsDialog').then((m) => m.MyToolsDialog), { title: 'Customize My tools' });
-const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, interfaceStyle: InterfaceStyleDialog, preferences: PreferencesDialog, projectSettings: ProjectSettingsDialog, quickTools: QuickToolsDialog, ribbonTools: RibbonToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, placeOnSheet: PlaceOnSheetDialog };
+const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, interfaceStyle: InterfaceStyleDialog, preferences: PreferencesDialog, projectSettings: ProjectSettingsDialog, quickTools: QuickToolsDialog, ribbonTools: RibbonToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, sideload: SideloadDialog, placeOnSheet: PlaceOnSheetDialog };
 
 /** Properties unfolded on a selection or a tool started, as Preferences says (report 185, decision 1272). */
 function useOpenPropsOnSelect(): void {
