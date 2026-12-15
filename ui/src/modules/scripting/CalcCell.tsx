@@ -28,7 +28,7 @@ function Line({ l }: { l: CalcLine }) {
     case 'text': return <p className="nb-calc-note" data-no-i18n>{l.text}</p>;
     case 'error':
       return (
-        <div className="nb-calc-line error" data-calc-line={l.line}>
+        <div className="nb-calc-line nb-calc-failed" data-calc-line={l.line}>
           <code data-no-i18n>{l.text}</code>
           <span className="nb-calc-error"><span>{l.error?.message}</span> <span data-no-i18n>({l.line}:{l.error?.column})</span></span>
         </div>
