@@ -1,6 +1,9 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  "Exposure class": "ชั้นการสัมผัส",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "ชั้นการสัมผัสของคอนกรีต (EN 1992-1-1 ตาราง 4.1, ตาราง 7.1N): ขีดจำกัดความกว้างรอยแตก wmax ที่การตรวจสอบคอนกรีตอ่าน (XC2, 0.3 mm, ค่าเริ่มต้น)",
+  "Default (XC2)": "ค่าเริ่มต้น (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "เลือกเหล็กที่แสดง",
   "Bars in the middle": "เหล็กตรงกลาง",

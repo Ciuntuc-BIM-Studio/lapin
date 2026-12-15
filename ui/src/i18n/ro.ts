@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  "Exposure class": "Clasă de expunere",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Clasa de expunere a betonului (EN 1992-1-1 tabelul 4.1, tabelul 7.1N): limita lățimii fisurii wmax citită de verificările de beton (XC2, 0.3 mm, implicit)",
+  "Default (XC2)": "Implicit (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Alege bara arătată",
   "Bars in the middle": "Bare din mijloc",

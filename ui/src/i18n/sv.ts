@@ -1,6 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  "Exposure class": "Exponeringsklass",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Betongens exponeringsklass (EN 1992-1-1 tabell 4.1, tabell 7.1N): gränsen för sprickvidd wmax som betongkontrollerna läser (XC2, 0.3 mm, som standard)",
+  "Default (XC2)": "Standard (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Välj den visade staven",
   "Bars in the middle": "Stänger i mitten",

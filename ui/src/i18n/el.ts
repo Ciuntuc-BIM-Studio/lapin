@@ -1,6 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  "Exposure class": "Κατηγορία έκθεσης",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Η κατηγορία έκθεσης του σκυροδέματος (EN 1992-1-1 πίνακας 4.1, πίνακας 7.1N): το όριο πλάτους ρωγμής wmax που διαβάζουν οι έλεγχοι σκυροδέματος (XC2, 0.3 mm, προεπιλογή)",
+  "Default (XC2)": "Προεπιλογή (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Επιλογή της ράβδου που φαίνεται",
   "Bars in the middle": "Ράβδοι στη μέση",

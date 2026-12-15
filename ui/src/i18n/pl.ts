@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  "Exposure class": "Klasa ekspozycji",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Klasa ekspozycji betonu (EN 1992-1-1 tabela 4.1, tabela 7.1N): granica szerokości rysy wmax odczytywana przez kontrole betonu (XC2, 0.3 mm, domyślnie)",
+  "Default (XC2)": "Domyślna (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Wybierz pokazany pręt",
   "Bars in the middle": "Pręty w środku",

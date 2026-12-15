@@ -72,19 +72,29 @@ public static class ConcreteMembers
     /// <summary>
     /// A beam's crack width under the quasi-permanent SLS combinations (EN 1992-1-1 7.3.4): the steel stress on the cracked
     /// section from each station's Mqp, with the tension bars the bending check needs (at least As,min) at that face, against
-    /// Table 7.1N's wmax of the exposure class. The worst station and combination govern.
+    /// Table 7.1N's wmax of the exposure class. The worst station and combination govern. Axial tension is not in the bending-only
+    /// section, and invalid geometry is not a pass: either leaves the row not verified.
     /// </summary>
     static Check CrackControl(ConcreteMember m, IReadOnlyList<ForceSet> quasi, double[] need, string? exposureClass)
     {
         var N = NormOf(m);
         var c = m.C;
+        var exposure = (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant();
+        // Axial tension below 0.1% of fctm's gross force is solver noise; any larger tension invalidates the bending-only row.
+        var tensionLimit = 1e-3 * c.Fctm * 1000 * m.B * m.H;
+        (double N, ForceSet Set, double X)? tension = null;
+        foreach (var q in quasi)
+            foreach (var s in q.Sections)
+                if (s.N > tensionLimit && (tension is not { } t || s.N > t.N)) tension = (s.N, q, s.X);
         var d = m.H - c.Edge;
         var cover = c.Cover + c.Stirrup;
         (ConcreteDesign.CrackWidthResult R, double Mqp, ForceSet Set, double X, bool Bottom)? best = null;
+        var anyMoment = false;
         foreach (var q in quasi)
             foreach (var s in q.Sections)
             {
                 if (Math.Abs(s.Mz) < 1e-9) continue;
+                anyMoment = true;
                 var bottom = s.Mz > 0;
                 var asT = bottom ? need[0] : need[1];
                 var asC = bottom ? need[1] : need[0];
@@ -94,22 +104,41 @@ public static class ConcreteMembers
                     || (Math.Abs(cw.Utilisation - b.R.Utilisation) <= 1e-12 && mqp > b.Mqp);
                 if (take) best = (cw, mqp, q, s.X, bottom);
             }
-        var exposure = (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant();
         if (best is not { } w)
+        {
+            if (!anyMoment)
+            {
+                if (tension is { } tn)
+                    return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                        [new("N tension", tn.N, "kN"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                        $"Quasi-permanent combination (slsq); exposure class {exposure}. Axial tension (N = {Checks.F(tn.N, "0.###")} kN) is present and the bending-only crack check does not include it, so it is not verified.", false)
+                        { Combination = tn.Set.Key, CombinationName = tn.Set.Name, X = tn.X };
+                return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                    [new("wk", 0, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                    $"Quasi-permanent combination (slsq); exposure class {exposure}. No station had a quasi-permanent moment to read.");
+            }
             return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
-                [new("wk", 0, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
-                $"Quasi-permanent combination (slsq); exposure class {exposure}. No station had a quasi-permanent moment to read.");
+                [new("d", d * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. Effective depth or section geometry is not positive, or no usable tension steel; crack width is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name, X = 0 };
+        }
         var r = w.R;
-        return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation,
-            [
-                new("Mqp", w.Mqp, "kN·m"), new("wk", r.Wk * 1000, "mm"), new("wmax", r.Wmax * 1000, "mm"),
-                new("σs", r.SigmaS / 1000, "MPa"), new("x", r.X * 1000, "mm"), new("hc,ef", r.HcEff * 1000, "mm"),
-                new("ρp,eff", r.RhoEff * 100, "%"), new("sr,max", r.SrMax * 1000, "mm"), new("εsm−εcm", r.EpsDiff * 1e3, "‰"),
-                new("Mcr", r.Mcr, "kN·m"), new("As", Cm2(w.Bottom ? need[0] : need[1]), "cm²"),
-            ],
-            $"Quasi-permanent combination (slsq); exposure class {exposure} (wmax {Checks.F(r.Wmax * 1000, "0.###")} mm, Table 7.1N). "
+        var values = new List<Shown>
+        {
+            new("Mqp", w.Mqp, "kN·m"), new("wk", r.Wk * 1000, "mm"), new("wmax", r.Wmax * 1000, "mm"),
+            new("σs", r.SigmaS / 1000, "MPa"), new("x", r.X * 1000, "mm"), new("hc,ef", r.HcEff * 1000, "mm"),
+            new("ρp,eff", r.RhoEff * 100, "%"), new("s", r.Spacing * 1000, "mm"), new("sr,max", r.SrMax * 1000, "mm"), new("εsm−εcm", r.EpsDiff * 1e3, "‰"),
+            new("Mcr", r.Mcr, "kN·m"), new("As", Cm2(w.Bottom ? need[0] : need[1]), "cm²"),
+        };
+        var note = $"Quasi-permanent combination (slsq); exposure class {exposure} (wmax {Checks.F(r.Wmax * 1000, "0.###")} mm, Table 7.1N). "
             + $"{(w.Bottom ? "Bottom" : "Top")} tension, {m.B:0.###} × {m.H:0.###} m; As the bars the bending check needs (at least As,min); "
-            + (r.Cracked ? "cracked transformed section (7.3.4)." : "Mqp ≤ Mcr: uncracked."))
+            + (r.Cracked ? (r.WideSpacing ? "wide bar spacing: eq. 7.14." : "cracked transformed section (7.3.4).") : "Mqp ≤ Mcr: uncracked.");
+        if (tension is { } tx)
+        {
+            values.Add(new("N tension", tx.N, "kN"));
+            note += $" Axial tension (N = {Checks.F(tx.N, "0.###")} kN) is present; the bending-only crack check does not include it, so the row is not verified.";
+        }
+        return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation, values, note, tension is null)
             { Combination = w.Set.Key, CombinationName = w.Set.Name, X = w.X };
     }
 

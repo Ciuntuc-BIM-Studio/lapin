@@ -33,8 +33,8 @@ public class Ec2CrackControlSpainGuideTests
         // 0.1 mm. The recommended EN profile has 0.3 mm for them, so they are data of a Spanish annex profile.
         Assert.Equal(0.3, ConcreteNdp.RecommendedProfile.WmaxOf("XS1"), 12);
         // The guide profile itself, with its published numbers:
-        var guide = ConcreteNdp.Register(new ConcreteNdp("test-guia-ce-7.1.1", "Test: Guía 7.1.1",
-            WmaxXs1: 0.2, WmaxXs2: 0.2, WmaxXs3: 0.1, WmaxXd1: 0.2, WmaxXd2: 0.2, WmaxXd3: 0.2, WmaxXa1: 0.2, WmaxXa2: 0.1));
+        var guide = new ConcreteNdp("test-guia-ce-7.1.1", "Test: Guía 7.1.1",
+            WmaxXs1: 0.2, WmaxXs2: 0.2, WmaxXs3: 0.1, WmaxXd1: 0.2, WmaxXd2: 0.2, WmaxXd3: 0.2, WmaxXa1: 0.2, WmaxXa2: 0.1);
         Assert.Equal(0.2, guide.WmaxOf("XS1"), 12);
         Assert.Equal(0.2, guide.WmaxOf("XS2"), 12);
         Assert.Equal(0.1, guide.WmaxOf("XS3"), 12);
@@ -122,7 +122,7 @@ public class Ec2CrackControlSpainGuideTests
         var (xc1, _) = ConcreteMembers.Check(beam, [uls], [Moments(6.0, 100, "slsq")], "XC1");
         Assert.Equal(0.4, V(Get(xc1, "concrete.crack"), "wmax"), 12);
         Assert.Equal(0.73116, Get(xc1, "concrete.crack").Utilisation, 5);
-        var guide = ConcreteNdp.Register(new ConcreteNdp("test-guia-ce-xs1", "Test: Guía XS1", WmaxXs1: 0.2));
+        var guide = new ConcreteNdp("test-guia-ce-xs1", "Test: Guía XS1", WmaxXs1: 0.2);
         var (xs1, _) = ConcreteMembers.Check(beam with { C = C25 with { Ndp = guide } }, [uls], [Moments(6.0, 100, "slsq")], "XS1");
         Assert.Equal(0.2, V(Get(xs1, "concrete.crack"), "wmax"), 12);
         Assert.Equal(1.46231, Get(xs1, "concrete.crack").Utilisation, 5);
@@ -130,5 +130,25 @@ public class Ec2CrackControlSpainGuideTests
         // Without a quasi-permanent combination there is no crack check to report.
         var (noSlqs, _) = ConcreteMembers.Check(beam, [uls], [], "XC2");
         Assert.DoesNotContain(noSlqs, c => c.Key == "concrete.crack");
+    }
+
+    [Fact]
+    public void Clause_7_1_4_wide_bar_spacing_uses_equation_7_14_not_7_11()
+    {
+        // EN 1992-1-1 7.3.4(3) / guide eq. 7.15 (p. 110): when the implied bar spacing exceeds 5(c + φ/2),
+        // sr,max = 1.3(h − x). A 250 mm C25 slab strip (b = 1 m), 20 mm cover, 8 mm links, 20 mm bars,
+        // As = 1560.11 mm²/m and Mqp = 91 kN·m/m imply s = 1.0·π·0.02²/(4·1560.11e-6) = 201.37 mm > 5(28 + 10) = 190 mm.
+        var c = new ConcreteValues(25e6, Cover: 0.02, Bar: 0.02, Stirrup: 0.008);
+        var r = ConcreteDesign.CrackWidth(1.0, 0.25, 0.212, 0.038, 1560.11e-6, 0, 91, 0.028, 0.02, "XC2", c)!;
+        Assert.True(r.Cracked);
+        Assert.Equal(201.37, r.Spacing * 1000, 2);
+        Assert.True(r.WideSpacing);
+        // The cracked transformed section gives x = 55.672 mm, so sr,max = 1.3(250 − 55.672) = 252.626 mm;
+        // eq. 7.11 would give 236.368 mm. εsm − εcm = 1.26207e-3 gives wk = 0.31883 mm, above XC2's 0.3 mm;
+        // eq. 7.11's 0.29831 mm would wrongly pass.
+        Assert.Equal(252.626, r.SrMax * 1000, 3);
+        Assert.Equal(0.31883, r.Wk * 1000, 5);
+        Assert.Equal(0.31883 / 0.3, r.Utilisation, 4);
+        Assert.True(r.Utilisation > 1);
     }
 }

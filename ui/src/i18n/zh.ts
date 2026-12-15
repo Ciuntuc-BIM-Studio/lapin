@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  "Exposure class": "暴露等级",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "混凝土的暴露等级（EN 1992-1-1 表 4.1、表 7.1N）：混凝土验算所采用的裂缝宽度限值 wmax（XC2，0.3 mm，默认）",
+  "Default (XC2)": "默认 (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "选择显示的钢筋",
   "Bars in the middle": "中间的钢筋",

@@ -883,9 +883,21 @@ public sealed class DesignRun
         List<ShellForces[]> quasi, List<(string Key, string Name)> combos)
     {
         var N = c.Ndp.Norm;
+        var exposure = (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant();
+        // Membrane tension below 0.1% of fctm's force is solver noise; any larger tension invalidates the bending-only row.
+        var tensionLimit = 1e-3 * c.Fctm * 1000 * t;
+        (double N1, int Combo)? tension = null;
+        for (var ci = 0; ci < quasi.Count && ci < combos.Count; ci++)
+            for (var j = 0; j < idx.Length; j++)
+            {
+                var f = quasi[ci][idx[j]];
+                var n1 = (f.Nx + f.Ny) / 2 + Math.Sqrt((f.Nx - f.Ny) * (f.Nx - f.Ny) / 4 + f.Nxy * f.Nxy);
+                if (n1 > tensionLimit && (tension is not { } tn || n1 > tn.N1)) tension = (n1, ci);
+            }
         // x bars lie directly on the link or cover; y bars lie on them, one diameter further in from the face.
         var coverX = c.Cover + c.Stirrup;
         (ConcreteDesign.CrackWidthResult R, double Mqp, double As, int Combo, bool XBar, bool Bottom)? best = null;
+        var anyMoment = false;
         for (var ci = 0; ci < quasi.Count && ci < combos.Count; ci++)
             for (var j = 0; j < idx.Length; j++)
             {
@@ -894,6 +906,7 @@ public sealed class DesignRun
                 void Take(double m, bool xbar, bool bottom)
                 {
                     if (m <= 1e-9) return;
+                    anyMoment = true;
                     var (lT, lC, d, cv) = xbar
                         ? (bottom ? 0 : 2, bottom ? 2 : 0, dx, coverX)
                         : (bottom ? 1 : 3, bottom ? 3 : 1, dy, coverX + c.Bar);
@@ -904,22 +917,41 @@ public sealed class DesignRun
                 }
                 Take(xb, true, true); Take(yb, false, true); Take(xt, true, false); Take(yt, false, false);
             }
-        var exposure = (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant();
         if (best is not { } w)
+        {
+            if (!anyMoment)
+            {
+                if (tension is { } tm)
+                    return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                        [new("N1 tension", tm.N1, "kN/m"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                        $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. Membrane tension (N1 = {Checks.F(tm.N1, "0.###")} kN/m) is present and the bending-only crack check does not include membrane forces, so it is not verified.", false)
+                        { Combination = combos[tm.Combo].Key, CombinationName = combos[tm.Combo].Name, X = 0 };
+                return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                    [new("wk", 0, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                    $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. No node had a quasi-permanent moment to read.");
+            }
             return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
-                [new("wk", 0, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
-                $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. No node had a quasi-permanent moment to read.");
+                [new("dx", dx * 1000, "mm"), new("dy", dy * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Slab; quasi-permanent combination (slsq); exposure class {exposure}. Effective depth or section geometry is not positive, or no usable tension steel; crack width is not verified.", false)
+                { Combination = combos[0].Key, CombinationName = combos[0].Name, X = 0 };
+        }
         var r = w.R;
         var face = $"{(w.XBar ? "x" : "y")} {(w.Bottom ? "bottom" : "top")}";
-        return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation,
-            [
-                new("Mqp", w.Mqp, "kN·m/m"), new("wk", r.Wk * 1000, "mm"), new("wmax", r.Wmax * 1000, "mm"),
-                new("σs", r.SigmaS / 1000, "MPa"), new("x", r.X * 1000, "mm"), new("hc,ef", r.HcEff * 1000, "mm"),
-                new("ρp,eff", r.RhoEff * 100, "%"), new("sr,max", r.SrMax * 1000, "mm"), new("εsm−εcm", r.EpsDiff * 1e3, "‰"),
-                new("Mcr", r.Mcr, "kN·m/m"), new("As", w.As * 1e4, "cm²/m"),
-            ],
-            $"Slab, {face} bars on a metre's strip; quasi-permanent combination (slsq); exposure class {exposure} (wmax {Checks.F(r.Wmax * 1000, "0.###")} mm, Table 7.1N); "
-            + (r.Cracked ? "cracked transformed section (7.3.4)." : "Mqp ≤ Mcr: uncracked."))
+        var values = new List<Shown>
+        {
+            new("Mqp", w.Mqp, "kN·m/m"), new("wk", r.Wk * 1000, "mm"), new("wmax", r.Wmax * 1000, "mm"),
+            new("σs", r.SigmaS / 1000, "MPa"), new("x", r.X * 1000, "mm"), new("hc,ef", r.HcEff * 1000, "mm"),
+            new("ρp,eff", r.RhoEff * 100, "%"), new("s", r.Spacing * 1000, "mm"), new("sr,max", r.SrMax * 1000, "mm"), new("εsm−εcm", r.EpsDiff * 1e3, "‰"),
+            new("Mcr", r.Mcr, "kN·m/m"), new("As", w.As * 1e4, "cm²/m"),
+        };
+        var note = $"Slab, {face} bars on a metre's strip; quasi-permanent combination (slsq); exposure class {exposure} (wmax {Checks.F(r.Wmax * 1000, "0.###")} mm, Table 7.1N); "
+            + (r.Cracked ? (r.WideSpacing ? "wide bar spacing: eq. 7.14." : "cracked transformed section (7.3.4).") : "Mqp ≤ Mcr: uncracked.");
+        if (tension is { } tx)
+        {
+            values.Add(new("N1 tension", tx.N1, "kN/m"));
+            note += $" Membrane tension (N1 = {Checks.F(tx.N1, "0.###")} kN/m) is present; the bending-only crack check does not include membrane forces, so the row is not verified.";
+        }
+        return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation, values, note, tension is null)
             { Combination = combos[w.Combo].Key, CombinationName = combos[w.Combo].Name, X = 0 };
     }
 

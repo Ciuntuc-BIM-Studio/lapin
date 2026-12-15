@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  "Exposure class": "ຊັ້ນການສຳຜັດ",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "ຊັ້ນການສຳຜັດຂອງຄອນກຣີດ (EN 1992-1-1 ຕາຕະລາງ 4.1, ຕາຕະລາງ 7.1N): ຂີດຈຳກັດຄວາມກວ້າງຮອຍແຕກ wmax ທີ່ການກວດສອບຄອນກຣີດອ່ານ (XC2, 0.3 mm, ຄ່າເລີ່ມຕົ້ນ)",
+  "Default (XC2)": "ຄ່າເລີ່ມຕົ້ນ (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "ເລືອກເຫຼັກທີ່ສະແດງ",
   "Bars in the middle": "ເຫຼັກກາງ",
