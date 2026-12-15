@@ -420,6 +420,15 @@ public class SpaceLayoutTests
     // ─── Stage 2: locks and the project's layouts ───────────────────────
 
     [Fact]
+    public void ReadLayout_lists_the_locked_spaces_for_the_editor()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var r = f.Session.Query("architecture.readLayout", new JsonObject { ["text"] = Ground.Replace("stair   = stair", "stair   = stair locked") })!.AsObject();
+        Assert.Equal("stair", (string?)r["locked"]!.AsArray().Single());
+        Assert.True((bool)r["programme"]!.AsArray().Single(p => (string?)p!["id"] == "stair")!["locked"]!);
+    }
+
+    [Fact]
     public void A_project_layout_is_a_resource_each_edit_one_undo_step()
     {
         var f = new Fixture(new ArchitectureModule());

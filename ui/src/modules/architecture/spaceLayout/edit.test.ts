@@ -168,14 +168,18 @@ describe('the gestures', () => {
     expect(swap(doc(TEXT, [small]), 0, 'kitchen', 'hall').error).toMatch(/too different/);
   });
 
-  it('Lock: one lock line, written after the axes, kept by later gestures', () => {
+  it('Lock: the word locked on the space\'s programme line (as Adjust reads it), kept by later gestures', () => {
     const r = lock(doc(), 'stair', true);
     expect(lockedOf(r.text!)).toEqual(['stair']);
-    expect(r.text).toContain('y: 1=0, 2=+3.60, 3=+4.20\nlock: stair\n');
+    expect(r.text).toContain('stair   = stair locked\n');
     const both = lock(doc(r.text!), 'hall', true).text!;
-    expect(both).toContain('lock: stair, hall');
+    expect(both).toContain('hall    = room Circulation 6 locked\n');
     expect(lockedOf(lock(doc(both), 'stair', false).text!)).toEqual(['hall']);
+    expect(lock(doc(both), 'stair', false).text).toContain('stair   = stair\n');
     expect(swap(doc(both, [P], { locked: ['stair', 'hall'] }), 0, 'kitchen', 'hall').error).toMatch(/is locked/);
+    // A name in quotes keeps its word; a space with no programme line gets one.
+    expect(lockedOf('a = room "Locked room"')).toEqual([]);
+    expect(lock(doc(), 'wc', true).text).toContain('wc = room locked');
   });
 
   it('The segment brush: a piece by its line, a whole boundary by its spaces, back to the default', () => {

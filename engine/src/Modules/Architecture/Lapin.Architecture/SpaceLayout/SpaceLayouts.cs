@@ -121,6 +121,8 @@ public static class SpaceLayouts
             ["warnings"] = Diagnostics(plan.Diagnostics.Where(d => !d.Error)),
             ["title"] = l.Title,
             ["module"] = Mm.M(l.Module),
+            // The spaces locked (`locked` on their programme line): Adjust and the editor's gestures leave them (stage 2).
+            ["locked"] = new JsonArray([.. l.Programme.Where(p => p.Locked).Select(p => (JsonNode)p.Id)]),
             ["axes"] = new JsonObject
             {
                 ["x"] = new JsonArray([.. plan.AxesX.Select(x => (JsonNode)new JsonObject { ["name"] = x.Name, ["at"] = Mm.M(x.At) })]),
@@ -128,7 +130,7 @@ public static class SpaceLayouts
             },
             ["programme"] = new JsonArray([.. l.Programme.Select(p => (JsonNode)new JsonObject
             {
-                ["id"] = p.Id, ["kind"] = p.Kind, ["function"] = p.RoomFunction, ["name"] = p.DisplayName, ["target"] = p.Target, ["declared"] = p.Declared,
+                ["id"] = p.Id, ["kind"] = p.Kind, ["function"] = p.RoomFunction, ["name"] = p.DisplayName, ["target"] = p.Target, ["declared"] = p.Declared, ["locked"] = p.Locked,
             })]),
         };
         if (!plan.Ok) { o["storeys"] = new JsonArray(); return o; }

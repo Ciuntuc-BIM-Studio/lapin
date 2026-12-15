@@ -32,7 +32,7 @@ export interface LayoutRead {
   storeys: LayoutStorey[];
   /** The module positions snap to (m), the programme, the spaces locked (stage 2), the text written back the one way. */
   module?: number;
-  programme?: { id: string; kind: 'room' | 'stair' | 'outdoor'; function: string; name: string; target?: number | null; declared: boolean }[];
+  programme?: { id: string; kind: 'room' | 'stair' | 'outdoor'; function: string; name: string; target?: number | null; declared: boolean; locked?: boolean }[];
   locked?: string[];
   title?: string | null;
 }

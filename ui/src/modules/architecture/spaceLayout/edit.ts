@@ -10,7 +10,7 @@
  * - **Drop**: a programme entry's block, sized to its target area, put on the free cells around a point.
  * - **Paint**: module squares brushed into a room (or out of every room): L and T shapes.
  * - **Swap**: two rooms of similar size exchange their cells.
- * - **Lock**: `lock: stair, hall`; locked spaces are left alone by every gesture.
+ * - **Lock**: `locked` on a programme line (`stair = stair locked`, as Adjust reads it); locked spaces are left alone by every gesture.
  * - **Roles**: a piece of a boundary (or the whole boundary between two spaces) given a role: `P edge …: role`.
  * - **Floors**: the stair is one block through every floor: moved on one, moved on all.
  *
@@ -277,29 +277,40 @@ export function addProgramme(text: string, entry: string): string {
   return [entry, ...lines].join('\n');
 }
 
-/** The ids locked by the text's `lock:` lines. */
+/** The words of a programme line outside its quoted name and its comment. */
+function bareWords(line: string): string[] {
+  return stripComment(line).replace(/"[^"]*"/g, ' ').split(/\s+/).filter(Boolean);
+}
+
+/** The ids locked by the text: `locked` on their programme line (`stair = stair locked`; decision 3588's flag). */
 export function lockedOf(text: string): string[] {
   const o: string[] = [];
-  for (const s of statements(text)) if (s.kind === 'lock') for (const w of (s.text.match(RE.lock)?.[1] ?? '').split(/[\s,]+/)) if (w && !o.includes(w)) o.push(w);
+  for (const s of statements(text)) if (s.kind === 'programme' && s.id && bareWords(s.text.slice(s.text.indexOf('=') + 1)).some((w) => w.toLowerCase() === 'locked')) o.push(s.id);
   return o;
 }
 
-/** A space locked or unlocked: the `lock:` lines become one (where the first was, else after the axes, module and programme), or none. */
-export function setLock(text: string, id: string, on: boolean): string {
-  const now = lockedOf(text);
-  const next = on ? (now.includes(id) ? now : [...now, id]) : now.filter((x) => x !== id);
-  let lines = text.replace(/\r\n/g, '\n').split('\n');
-  const st = statements(text);
-  const locks = st.filter((s) => s.kind === 'lock');
-  const line = next.length ? [`lock: ${next.join(', ')}`] : [];
-  if (locks.length) {
-    for (const s of [...locks].reverse()) lines = splice(lines, s.from, s.to, s === locks[0] ? line : []);
-    return lines.join('\n');
+/**
+ * A space locked or unlocked: `locked` added to or taken off its programme line (kept as written otherwise, a comment after it
+ * kept); a space with no programme line gets one (`hall = room locked`, its kind given).
+ */
+export function setLock(text: string, id: string, on: boolean, kind = 'room'): string {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const entry = statements(text).find((s) => s.kind === 'programme' && s.id === id);
+  if (!entry) return on ? addProgramme(text, `${id} = ${kind} locked`) : text;
+  const line = lines[entry.from];
+  const code = stripComment(line);
+  const comment = line.slice(code.length);
+  const isLocked = bareWords(code.slice(code.indexOf('=') + 1)).some((w) => w.toLowerCase() === 'locked');
+  if (isLocked === on) return text;
+  let next: string;
+  if (on) next = `${code.trimEnd()} locked${comment ? ` ${comment.trimStart()}` : ''}`;
+  else {
+    // The word taken away outside the quoted name.
+    const parts = code.split(/("[^"]*")/);
+    next = parts.map((p, i) => (i % 2 ? p : p.replace(/\s+locked\b/gi, '').replace(/\blocked\s*/gi, ''))).join('').trimEnd() + (comment ? ` ${comment.trimStart()}` : '');
   }
-  if (!line.length) return text;
-  const head = st.filter((s) => s.kind === 'axis' || s.kind === 'module' || s.kind === 'title');
-  const at = head.length ? head[head.length - 1].to + 1 : 0;
-  return splice(lines, at, at - 1, line).join('\n');
+  lines[entry.from] = next;
+  return lines.join('\n');
 }
 
 /** An edge statement set: one with the same target replaced (or taken away when `role` is null), else added after the storey's last line. */
@@ -330,7 +341,7 @@ export interface Opts {
 
 const LOCKED = 'That space is locked: unlock it in the programme first.';
 const moduleOf = (read: LayoutRead) => mm(read.module ?? 0.1);
-const lockedIn = (d: Doc) => new Set(d.read.locked ?? lockedOf(d.text));
+const lockedIn = (d: Doc) => new Set(d.read.locked ?? d.read.programme?.filter((p) => p.locked).map((p) => p.id) ?? lockedOf(d.text));
 const kindOf = (d: Doc, id: string) => d.read.programme?.find((p) => p.id === id)?.kind
   ?? d.read.storeys.flatMap((s) => s.spaces).find((s) => s.id === id)?.kind ?? 'room';
 const orderOf = (d: Doc) => (storey: string) => d.read.storeys.find((s) => s.name === storey)?.spaces.map((s) => s.id) ?? [];
@@ -583,7 +594,7 @@ export function swap(d: Doc, si: number, a: string, b: string): EditResult {
 
 /** Lock or unlock a space. */
 export function lock(d: Doc, id: string, on: boolean): EditResult {
-  return { text: setLock(d.text, id, on) };
+  return { text: setLock(d.text, id, on, kindOf(d, id)) };
 }
 
 /**
