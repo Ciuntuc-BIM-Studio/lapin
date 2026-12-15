@@ -12312,6 +12312,16 @@ export const RO: Record<string, string> = {
   "Double-click to edit": "Dublu clic pentru a edita",
   "Edited since it was computed: Run to compute it again.": "Modificat după ce a fost calculat: Rulează pentru a-l calcula din nou.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Câte unul pe rând: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # o notă",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Acoperit",
+  "Floor under it": "Placa de sub el",
+  "Fall to the drain (%)": "Pantă spre sifon (%)",
+  "Open sides": "Laturile libere",
+  "Railing or parapet height": "Înălțimea parapetului sau a balustradei",
+  "terrace": "terasă",
+  "balcony": "balcon",
+  "porch": "pridvor",
+  "railing": "balustradă",
 };
 
 /** Phrases with a number or a name in them. */

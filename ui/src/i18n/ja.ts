@@ -18868,6 +18868,16 @@ export const JA: Record<string, string> = {
   "Double-click to edit": "ダブルクリックして編集",
   "Edited since it was computed: Run to compute it again.": "計算後に編集されました: 実行して再計算します。",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "1 行に 1 つ: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # メモ",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "屋根付き",
+  "Floor under it": "下のスラブ",
+  "Fall to the drain (%)": "排水口への勾配 (%)",
+  "Open sides": "開放辺",
+  "Railing or parapet height": "手すりまたはパラペットの高さ",
+  "terrace": "テラス",
+  "balcony": "バルコニー",
+  "porch": "ポーチ",
+  "railing": "手すり",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

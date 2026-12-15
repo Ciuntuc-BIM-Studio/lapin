@@ -164,6 +164,20 @@ class LiveLayoutTests(unittest.TestCase):
         self.assertEqual(sorted(built["storeys"]), ["E", "P"])
         self.assertGreater(built["counts"]["walls"], 10)
         self.assertGreater(len([e for e in self.lapin.model.of("IfcDoor")]), 4)
+        # Stage 5: the rules' and the defaults' doors and windows, the glazing said, the stair, the terrace's floor and parapet, the roof.
+        self.assertTrue(built["glazing"])
+        self.assertTrue(all(g["ok"] for g in built["glazing"]), built["glazing"])
+        self.assertEqual(built["counts"]["stairs"], 1)
+        self.assertEqual(len(list(self.lapin.model.of("IfcStair"))), 1)
+        self.assertEqual(built["counts"]["roofs"], 1)
+        self.assertEqual(built["roofs"][0]["shape"], "hip")
+        self.assertEqual(built["counts"]["parapets"], 2)
+        self.assertEqual(built["counts"]["outdoorFloors"], 1)
+        self.assertTrue(any(isinstance(e.attrs.get("spaceLayout"), dict) and "|opening|entrance" in e.attrs["spaceLayout"]["key"]
+                            for e in self.lapin.model.of("IfcDoor")))
+        self.assertIn("Stair on P", out.getvalue())
+        self.assertIn("Roof over E: hip", out.getvalue())
+        parts = sorted(e.id for e in self.lapin.model.all() if e.attrs.get("outdoorOf"))
         self.assertIn("uncovered below", out.getvalue())
         self.assertIn("Living room", out.getvalue())
         # Run all again: the same elements, the same GlobalIds.
@@ -171,6 +185,7 @@ class LiveLayoutTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             exec(compile(next(s for k, c, s in notebook_cells(EXAMPLE) if c == "build"), "build", "exec"), ns)  # noqa: S102
         self.assertEqual(self.made(), first)
+        self.assertEqual(sorted(e.id for e in self.lapin.model.all() if e.attrs.get("outdoorOf")), parts)
 
 
 if __name__ == "__main__":

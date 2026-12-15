@@ -18503,6 +18503,16 @@ export const LT: Record<string, string> = {
   "Double-click to edit": "Dukart spustelėkite, kad redaguotumėte",
   "Edited since it was computed: Run to compute it again.": "Pakeista po skaičiavimo: Vykdykite, kad apskaičiuotumėte iš naujo.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Po vieną eilutėje: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # pastaba",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Uždengta",
+  "Floor under it": "Plokštė po ja",
+  "Fall to the drain (%)": "Nuolydis į trapą (%)",
+  "Open sides": "Atviros pusės",
+  "Railing or parapet height": "Turėklų arba parapeto aukštis",
+  "terrace": "terasa",
+  "balcony": "balkonas",
+  "porch": "prieangis",
+  "railing": "turėklai",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -12358,6 +12358,16 @@ export const PL: Record<string, string> = {
   "Double-click to edit": "Kliknij dwukrotnie, aby edytować",
   "Edited since it was computed: Run to compute it again.": "Zmienione od obliczenia: Uruchom, aby obliczyć ponownie.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Jedno na wiersz: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # notatka",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Zadaszona",
+  "Floor under it": "Płyta pod nią",
+  "Fall to the drain (%)": "Spadek do wpustu (%)",
+  "Open sides": "Otwarte boki",
+  "Railing or parapet height": "Wysokość balustrady lub attyki",
+  "terrace": "taras",
+  "balcony": "balkon",
+  "porch": "ganek",
+  "railing": "balustrada",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

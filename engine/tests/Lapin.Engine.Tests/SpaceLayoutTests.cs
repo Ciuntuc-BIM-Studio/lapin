@@ -270,7 +270,12 @@ public class SpaceLayoutTests
     {
         var f = new Fixture(new ArchitectureModule());
         var before = f.Model.Entities.Count();
-        var r = Build(f, House, new JsonObject { ["types"] = new JsonObject { ["shell"] = 0.38, ["structural"] = 0.25, ["partition"] = 0.10 }, ["slab"] = 0.18 });
+        // Stage 1's elements alone: no doors and windows by default, no stair element, the terrace without its own floor and edges.
+        var r = Build(f, House, new JsonObject
+        {
+            ["types"] = new JsonObject { ["shell"] = 0.38, ["structural"] = 0.25, ["partition"] = 0.10 }, ["slab"] = 0.18,
+            ["openingDefaults"] = false, ["stair"] = false, ["outdoor"] = new JsonObject { ["terrace"] = new JsonObject { ["slab"] = "none", ["edge"] = "none" } },
+        });
         var plan = Plan(House);
         var walls = f.Model.OfClass(IfcClass.Wall).ToList();
         Assert.Equal(plan.Storeys.Sum(s => s.Runs.Count(x => SegmentRoles.IsWall(x.Role))), walls.Count);
@@ -316,7 +321,7 @@ public class SpaceLayoutTests
         var c = Slabs.Contour(ground);
         Assert.Equal(-0.2, c.Min(p => p.X), 6);
         Assert.Equal(7.8 + 0.2, c.Max(p => p.Y), 6);
-        var opening = f.Model.OfClass(IfcClass.OpeningElement).Single();
+        var opening = f.Model.OfClass(IfcClass.OpeningElement).Single(x => x.Attrs[LayoutBuild.Key] != null);
         var o = Slabs.Contour(opening);
         // The stair upstairs: x from B (the shell toward the terrace, 0.40) to C (the shell), y from 4.80 (a partition, 0.10) to axis 3 (the shell).
         Assert.Equal(4.2 + 0.2, o.Min(p => p.X), 6);
@@ -356,6 +361,7 @@ public class SpaceLayoutTests
         var r = Build(f, Ground, new JsonObject
         {
             ["types"] = new JsonObject { ["shell"] = "Brick 300 + EPS" },
+            ["openingDefaults"] = false,
             ["openings"] = new JsonObject
             {
                 ["living"] = new JsonArray(new JsonObject { ["kind"] = "door", ["toward"] = "hall" }, new JsonObject { ["kind"] = "window", ["facade"] = "N", ["sill"] = 0.9 }),

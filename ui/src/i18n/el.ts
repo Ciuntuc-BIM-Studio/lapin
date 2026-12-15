@@ -18478,6 +18478,16 @@ export const EL: Record<string, string> = {
   "Double-click to edit": "Διπλό κλικ για επεξεργασία",
   "Edited since it was computed: Run to compute it again.": "Άλλαξε μετά τον υπολογισμό: Εκτελέστε για νέο υπολογισμό.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Μία ανά γραμμή: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # μια σημείωση",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Στεγασμένος",
+  "Floor under it": "Πλάκα από κάτω",
+  "Fall to the drain (%)": "Κλίση προς την αποχέτευση (%)",
+  "Open sides": "Ανοιχτές πλευρές",
+  "Railing or parapet height": "Ύψος κιγκλιδώματος ή στηθαίου",
+  "terrace": "ταράτσα",
+  "balcony": "μπαλκόνι",
+  "porch": "προστώο",
+  "railing": "κιγκλίδωμα",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

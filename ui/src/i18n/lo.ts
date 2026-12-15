@@ -12412,6 +12412,16 @@ export const LO: Record<string, string> = {
   "Double-click to edit": "ກົດສອງເທື່ອເພື່ອແກ້ໄຂ",
   "Edited since it was computed: Run to compute it again.": "ແກ້ໄຂຫຼັງຈາກຄຳນວນແລ້ວ: ແລ່ນເພື່ອຄຳນວນໃໝ່.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "ແຖວລະອັນ: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # ໝາຍເຫດ",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "ມີຫຼັງຄາ",
+  "Floor under it": "ພື້ນລຸ່ມ",
+  "Fall to the drain (%)": "ຄວາມຄ້ອຍໄປຫາທໍ່ລະບາຍ (%)",
+  "Open sides": "ດ້ານເປີດ",
+  "Railing or parapet height": "ຄວາມສູງຂອງລາວກັນຕົກ ຫຼື ຝາກັນ",
+  "terrace": "ລະບຽງ",
+  "balcony": "ລະບຽງຍື່ນ",
+  "porch": "ໂຖງທາງເຂົ້າ",
+  "railing": "ລາວກັນຕົກ",
 };
 
 /** Phrases with a number or a name in them. */

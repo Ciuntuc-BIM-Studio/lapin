@@ -18513,6 +18513,16 @@ export const RU: Record<string, string> = {
   "Double-click to edit": "Дважды щёлкните, чтобы изменить",
   "Edited since it was computed: Run to compute it again.": "Изменено после расчёта: выполните, чтобы пересчитать.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "По одной в строке: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # заметка",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Крытое",
+  "Floor under it": "Плита под ним",
+  "Fall to the drain (%)": "Уклон к трапу (%)",
+  "Open sides": "Открытые стороны",
+  "Railing or parapet height": "Высота ограждения или парапета",
+  "terrace": "терраса",
+  "balcony": "балкон",
+  "porch": "крыльцо",
+  "railing": "ограждение",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

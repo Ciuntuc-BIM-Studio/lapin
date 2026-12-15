@@ -18635,6 +18635,16 @@ export const HE: Record<string, string> = {
   "Double-click to edit": "לחיצה כפולה לעריכה",
   "Edited since it was computed: Run to compute it again.": "נערך מאז החישוב: הפעל כדי לחשב שוב.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "אחד בכל שורה: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # הערה",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "מקורה",
+  "Floor under it": "תקרה מתחתיו",
+  "Fall to the drain (%)": "שיפוע לנקז (%)",
+  "Open sides": "צדדים פתוחים",
+  "Railing or parapet height": "גובה מעקה או מעקה בנוי",
+  "terrace": "מרפסת גג",
+  "balcony": "מרפסת",
+  "porch": "סככת כניסה",
+  "railing": "מעקה",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

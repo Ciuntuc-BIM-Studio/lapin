@@ -18535,6 +18535,16 @@ export const SV: Record<string, string> = {
   "Double-click to edit": "Dubbelklicka för att redigera",
   "Edited since it was computed: Run to compute it again.": "Ändrad sedan den beräknades: Kör för att beräkna igen.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "En per rad: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # en anteckning",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Täckt",
+  "Floor under it": "Bjälklag under",
+  "Fall to the drain (%)": "Fall mot brunn (%)",
+  "Open sides": "Öppna sidor",
+  "Railing or parapet height": "Höjd på räcke eller bröstning",
+  "terrace": "terrass",
+  "balcony": "balkong",
+  "porch": "veranda",
+  "railing": "räcke",
 };
 
 /** Phrases with a number or a name in them. */

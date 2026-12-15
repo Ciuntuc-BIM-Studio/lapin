@@ -12351,6 +12351,16 @@ export const ZH: Record<string, string> = {
   "Double-click to edit": "双击以编辑",
   "Edited since it was computed: Run to compute it again.": "计算后已编辑：运行以重新计算。",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "每行一个：L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # 注释",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "有顶",
+  "Floor under it": "其下楼板",
+  "Fall to the drain (%)": "向地漏的坡度 (%)",
+  "Open sides": "开敞边",
+  "Railing or parapet height": "栏杆或女儿墙高度",
+  "terrace": "露台",
+  "balcony": "阳台",
+  "porch": "门廊",
+  "railing": "栏杆",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

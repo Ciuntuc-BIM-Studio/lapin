@@ -18535,6 +18535,16 @@ export const TH: Record<string, string> = {
   "Double-click to edit": "ดับเบิลคลิกเพื่อแก้ไข",
   "Edited since it was computed: Run to compute it again.": "แก้ไขหลังจากคำนวณแล้ว: เรียกใช้เพื่อคำนวณใหม่.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "บรรทัดละหนึ่ง: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # หมายเหตุ",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "มีหลังคา",
+  "Floor under it": "พื้นด้านล่าง",
+  "Fall to the drain (%)": "ความลาดไปยังท่อระบาย (%)",
+  "Open sides": "ด้านเปิด",
+  "Railing or parapet height": "ความสูงราวกันตกหรือผนังกันตก",
+  "terrace": "ระเบียงดาดฟ้า",
+  "balcony": "ระเบียง",
+  "porch": "มุขทางเข้า",
+  "railing": "ราวกันตก",
 };
 
 /** Phrases with a number or a name in them. */

@@ -18513,6 +18513,16 @@ export const UK: Record<string, string> = {
   "Double-click to edit": "Двічі клацніть, щоб редагувати",
   "Edited since it was computed: Run to compute it again.": "Змінено після розрахунку: виконайте, щоб перерахувати.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "По одному в рядку: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # примітка",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Критий",
+  "Floor under it": "Плита під ним",
+  "Fall to the drain (%)": "Ухил до трапу (%)",
+  "Open sides": "Відкриті сторони",
+  "Railing or parapet height": "Висота огорожі або парапету",
+  "terrace": "тераса",
+  "balcony": "балкон",
+  "porch": "ґанок",
+  "railing": "огорожа",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

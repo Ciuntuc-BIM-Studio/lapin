@@ -12316,6 +12316,16 @@ export const DE: Record<string, string> = {
   "Double-click to edit": "Doppelklicken zum Bearbeiten",
   "Edited since it was computed: Run to compute it again.": "Seit der Berechnung geändert: Ausführen, um neu zu berechnen.",
   "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Eine pro Zeile: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # eine Notiz",
+  // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
+  "Covered": "Überdacht",
+  "Floor under it": "Decke darunter",
+  "Fall to the drain (%)": "Gefälle zum Ablauf (%)",
+  "Open sides": "Offene Seiten",
+  "Railing or parapet height": "Höhe von Geländer oder Brüstung",
+  "terrace": "Terrasse",
+  "balcony": "Balkon",
+  "porch": "Vordach",
+  "railing": "Geländer",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
