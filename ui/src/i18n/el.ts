@@ -62,6 +62,9 @@ export const EL: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Κάθε αλυσίδα συνεχίζει μέσα από τον εξωτερικό τοίχο στα άκρα της, ως την εξωτερική παρειά, τον πυρήνα ή τον άξονα, όπως λέει το Μέτρηση έως (Εξωτερικές διαστάσεις)",
   "No duplicate strings": "Χωρίς διπλές αλυσίδες",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Μια αλυσίδα που ήδη λέει μια άλλη (πέρα από κοινό τοίχο ή στην απέναντι πλευρά του χώρου) παραλείπεται· μένει η αριστερή ή η κάτω, εκτός αν η άλλη έχει περισσότερα σημεία",
+  "Exposure class": "Κατηγορία έκθεσης",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Η κατηγορία έκθεσης του σκυροδέματος (EN 1992-1-1 πίνακας 4.1, πίνακας 7.1N): το όριο πλάτους ρωγμής wmax που διαβάζουν οι έλεγχοι σκυροδέματος (XC2, 0.3 mm, προεπιλογή)",
+  "Default (XC2)": "Προεπιλογή (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Επιλογή της ράβδου που φαίνεται",
   "Bars in the middle": "Ράβδοι στη μέση",

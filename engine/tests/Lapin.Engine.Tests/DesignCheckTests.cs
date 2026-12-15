@@ -370,6 +370,39 @@ public class DesignCheckTests
     }
 
     [Fact]
+    public void Crack_control_is_not_verified_with_quasi_permanent_axial_tension_or_invalid_depth()
+    {
+        // EN 1992-1-1 7.3.4: the cracked section is bending-only. Axial tension (N = 500 kN, Mz = 1 kN·m) can crack a
+        // 300 × 500 C25 beam whose gross tensile stress is 500/0.15 + 6·1/(0.3·0.25) = 3.41 MPa > fctm 2.56 MPa;
+        // the bending-only row must not pass it.
+        var m = new ConcreteMember(0.3, 0.5, 6, false, C25, 6, 6);
+        var uls = Set(6, _ => 0, x => 150 * 4 * x * (6 - x) / 36, x => 0);
+        var tension = new ForceSet("slsq", "SLS quasi-permanent",
+            Enumerable.Range(0, 21).Select(i => new Section(6.0 * i / 20, 500, 0, 0, 0, 0, 1)).ToList(), 6);
+        var (checks, _) = ConcreteMembers.Check(m, [uls], [tension], "XC2");
+        var crack = Get(checks, "concrete.crack");
+        Assert.False(crack.Done);
+        Assert.Equal(500, V(crack, "N tension"), 9);
+        Assert.Contains("not verified", crack.Note);
+        // An invalid effective depth (H = 40 mm < cover + stirrup + half a bar = 46 mm) with a real quasi-permanent
+        // moment is not verified either; only a genuine zero-moment case keeps the passing zero row.
+        var shallow = new ConcreteMember(0.3, 0.04, 6, false, C25, 6, 6);
+        var (bad, _) = ConcreteMembers.Check(shallow, [Set(6, _ => 0, _ => 0, _ => 0)],
+            [new ForceSet("slsq", "SLS quasi-permanent",
+                Enumerable.Range(0, 21).Select(i => new Section(6.0 * i / 20, 0, 0, 0, 0, 0, 100)).ToList(), 6)], "XC2");
+        var badCrack = Get(bad, "concrete.crack");
+        Assert.False(badCrack.Done);
+        Assert.Equal(-6, V(badCrack, "d"), 3);
+        Assert.Contains("not verified", badCrack.Note);
+        var (none, _) = ConcreteMembers.Check(m, [uls],
+            [new ForceSet("slsq", "SLS quasi-permanent",
+                Enumerable.Range(0, 21).Select(i => new Section(6.0 * i / 20, 0, 0, 0, 0, 0, 0)).ToList(), 6)], "XC2");
+        var noneCrack = Get(none, "concrete.crack");
+        Assert.True(noneCrack.Done);
+        Assert.Contains("No station had a quasi-permanent moment", noneCrack.Note);
+    }
+
+    [Fact]
     public void Stirrups_in_zones_are_checked_where_each_zone_lies()
     {
         // The 300 × 500 C25 beam over 6 m with q = 90 kN/m: V = 270 kN at the ends, 90 kN at 2 m and 4 m.

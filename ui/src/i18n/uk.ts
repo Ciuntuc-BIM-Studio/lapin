@@ -64,6 +64,9 @@ export const UK: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Кожен ланцюжок продовжується крізь зовнішню стіну на кінцях, до її зовнішньої грані, ядра чи осі, як задає «Вимірювати до» (Зовнішні розміри)",
   "No duplicate strings": "Без повторних ланцюжків",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Ланцюжок, який уже каже інший (через спільну стіну або на протилежній стороні приміщення), пропускається; лишається лівий або нижній, якщо інший не має більше точок",
+  "Exposure class": "Клас експозиції",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Клас експозиції бетону (EN 1992-1-1 таблиця 4.1, таблиця 7.1N): межа ширини розкриття тріщин wmax, яку читають перевірки бетону (XC2, 0.3 mm, типово)",
+  "Default (XC2)": "Типово (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Вибрати показаний стрижень",
   "Bars in the middle": "Стрижні в середині",

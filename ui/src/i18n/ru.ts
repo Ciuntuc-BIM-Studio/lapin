@@ -64,6 +64,9 @@ export const RU: Record<string, string> = {
   "Each string goes on through the exterior wall at its ends, to its outside face, core or axis as Measure to (Exterior dimensions) says": "Каждая цепочка продолжается через наружную стену на концах, до её наружной грани, ядра или оси, как задаёт «Измерять до» (Наружные размеры)",
   "No duplicate strings": "Без повторяющихся цепочек",
   "A string another already says (across a shared wall, or on the room's opposite side) is left out; the one to the left or below stays, unless the other has more points": "Цепочка, которую уже говорит другая (через общую стену или на противоположной стороне помещения), опускается; остаётся левая или нижняя, если у другой не больше точек",
+  "Exposure class": "Класс экспозиции",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "Класс экспозиции бетона (EN 1992-1-1 таблица 4.1, таблица 7.1N): предел ширины раскрытия трещин wmax, который читают проверки бетона (XC2, 0.3 mm, по умолчанию)",
+  "Default (XC2)": "По умолчанию (XC2)",
   // Rebar shown symbolically: which bars a distribution shows, its string's ends (docs/plan-rebar-symbolic.md, decisions 3480-3484).
   "Pick the shown bar": "Выбрать показанный стержень",
   "Bars in the middle": "Стержни в середине",

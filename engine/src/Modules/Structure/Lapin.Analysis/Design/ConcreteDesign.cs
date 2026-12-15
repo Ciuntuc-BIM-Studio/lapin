@@ -358,9 +358,10 @@ public static class ConcreteDesign
     /// <summary>
     /// One section's crack-width result (EN 1992-1-1 7.3.4): lengths in m, stresses in kN/m². <see cref="Cracked"/> false means
     /// the quasi-permanent moment does not reach Mcr and no crack is computed (Wk 0, utilisation 0). <see cref="Utilisation"/> is
-    /// wk over wmax.
+    /// wk over wmax. <see cref="Spacing"/> is the implied bar spacing b πφ²/(4 As), and <see cref="WideSpacing"/> marks spacing
+    /// above 5(c + φ/2), where eq. 7.14 rather than eq. 7.11 gives sr,max.
     /// </summary>
-    public sealed record CrackWidthResult(double X, double Mcr, double SigmaS, double HcEff, double RhoEff, double SrMax, double EpsDiff, double Wk, double Wmax, bool Cracked, double Utilisation);
+    public sealed record CrackWidthResult(double X, double Mcr, double SigmaS, double HcEff, double RhoEff, double Spacing, double SrMax, double EpsDiff, double Wk, double Wmax, bool Cracked, double Utilisation, bool WideSpacing);
 
     /// <summary>
     /// The characteristic crack width wk = sr,max (εsm − εcm) of a rectangular section (EN 1992-1-1 7.3.4, eqs. 7.8, 7.9 and 7.11)
@@ -368,15 +369,18 @@ public static class ConcreteDesign
     /// The section is b × h (m) with tension steel asT at d from the compression face and compression steel as2 at d2; cover is
     /// the cover to the tension bars' surface and bar their diameter (m). The cracked transformed section (CCIP Appendix B B2/B3)
     /// gives x and σs: b x²/2 + (αe − 1) as2 (x − d2) = αe asT (d − x), σs = αe mqp (d − x)/If. hc,ef = min(2.5(h − d), (h − x)/3, h/2)
-    /// (7.3.2(3)); ρp,eff = asT/(b hc,ef); k1, k2, k3, k4 and kt are the profile's. Null when the section has no tension steel.
+    /// (7.3.2(3)); ρp,eff = asT/(b hc,ef); k1, k2, k3, k4 and kt are the profile's. Where the implied bar spacing exceeds
+    /// 5(c + φ/2), 7.3.4(3) eq. 7.14 gives sr,max = 1.3(h − x) instead of eq. 7.11. Null when the section has no tension steel.
     /// </summary>
     public static CrackWidthResult? CrackWidth(double b, double h, double d, double d2, double asT, double as2, double mqp, double cover, double bar, string? exposureClass, ConcreteValues c, double? k2 = null)
     {
-        if (b <= 0 || h <= 0 || d <= 0 || asT <= 0) return null;
+        if (b <= 0 || h <= 0 || d <= 0 || asT <= 0 || bar <= 0) return null;
         var fctm = c.Fctm * 1000;
         var wmax = c.Ndp.WmaxOf(exposureClass) / 1000;
         var mcr = fctm * b * h * h / 6;
-        if (mqp <= mcr + 1e-12) return new CrackWidthResult(0, mcr, 0, 0, 0, 0, 0, 0, wmax, false, 0);
+        var spacing = b * Math.PI * bar * bar / (4 * asT);
+        var wide = spacing > 5 * (cover + bar / 2);
+        if (mqp <= mcr + 1e-12) return new CrackWidthResult(0, mcr, 0, 0, 0, spacing, 0, 0, 0, wmax, false, 0, wide);
         var alpha = ConcreteValues.Es / c.Ecm;
         var lin = (alpha - 1) * as2 + alpha * asT;
         var con = alpha * asT * d + (alpha - 1) * as2 * d2;
@@ -385,10 +389,10 @@ public static class ConcreteDesign
         var sigmaS = alpha * mqp * (d - x) / inertia;
         var hc = Math.Min(Math.Min(2.5 * (h - d), (h - x) / 3), h / 2);
         var rho = asT / (b * hc);
-        var sr = CrackSpacing(cover, bar, rho, c, k2);
+        var sr = wide ? 1.3 * (h - x) : CrackSpacing(cover, bar, rho, c, k2);
         var eps = CrackStrain(sigmaS, rho, c);
         var wk = sr * eps;
-        return new CrackWidthResult(x, mcr, sigmaS, hc, rho, sr, eps, wk, wmax, true, wk / wmax);
+        return new CrackWidthResult(x, mcr, sigmaS, hc, rho, spacing, sr, eps, wk, wmax, true, wk / wmax, wide);
     }
 
     /// <summary>
