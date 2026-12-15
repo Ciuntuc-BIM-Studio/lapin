@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectDiagnostics, diagnosticsText, readGl, softwareRenderer, type GlLike } from './diagnostics';
+import { collectDiagnostics, diagnosticsText, displayCardText, maskedGlNames, readGl, softwareRenderer, type GlLike } from './diagnostics';
 
 /** A WebGL context as the collector reads it: its names, the unmasked ones if the debug extension is there. */
 function mockGl(names: { renderer: string; vendor: string; unmasked?: [string, string] }, maxTextureSize = 16384): GlLike {
@@ -67,6 +67,31 @@ describe('the graphics diagnostics', () => {
       'Runs in: desktop',
       'User agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15',
     ]);
+  });
+
+  it('say when WebKit hides the chip behind "Apple GPU", and name the card from the system instead (in-app report #325)', () => {
+    // WebKitGTK 2.54 on TUXEDO OS with an AMD Radeon RX 9060 XT: WebGL's debug extension answers WebKit's fixed names.
+    const gl = readGl(mockGl({ renderer: 'WebKit WebGL', vendor: 'WebKit', unmasked: ['Apple GPU', 'Apple Inc.'] }), true);
+    expect([gl.renderer, gl.vendor, gl.masked]).toEqual(['Apple GPU', 'Apple Inc.', true]);
+    expect(maskedGlNames('WebKit WebGL', 'WebKit')).toBe(true);
+    // The real names are not stand-ins.
+    for (const r of ['ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)', 'AMD Radeon RX 9060 XT (radeonsi, gfx1200, LLVM 19.1.7, DRM 3.61)', 'Apple M2']) {
+      expect(maskedGlNames(r, 'Apple Inc.')).toBe(false);
+    }
+    const text = diagnosticsText({
+      where: 'desktop', userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15', devicePixelRatio: 1, screen: '2560×1368', gl,
+      system: {
+        os: 'linux', arch: 'x86_64', webview: 'WebKitGTK', webviewVersion: '2.54.4', sessionType: 'wayland', desktop: 'KDE',
+        displayCards: [
+          { vendorId: '1002', deviceId: '7590', driver: 'amdgpu', bootVga: true, vendor: 'Advanced Micro Devices, Inc. [AMD/ATI]', name: 'Navi 44 [Radeon RX 9060 XT]' },
+          { vendorId: '8086', deviceId: 'a780', driver: 'i915', bootVga: false },
+        ],
+      },
+    }).split('\n');
+    expect(text[0]).toBe("Renderer: Apple GPU (the webview's stand-in name, not the chip: WebKit hides the real one from WebGL)");
+    expect(text).toContain('Display card (system): AMD Navi 44 [Radeon RX 9060 XT] (1002:7590, driver amdgpu, started the screen)');
+    expect(text).toContain('Display card (system): Intel unknown model (8086:a780, driver i915)');
+    expect(displayCardText({ vendorId: 'abcd', deviceId: '0001', vendor: 'Some Maker' })).toBe('Some Maker unknown model (abcd:0001)');
   });
 
   it('are collected where there is no window nor WebGL (the browser build without a GPU, the tests)', async () => {

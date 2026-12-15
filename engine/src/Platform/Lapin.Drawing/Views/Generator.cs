@@ -548,7 +548,7 @@ public static class Generator
         }
         lines = SplitAtCorners(lines, cuts);
         foreach (var s in seen) { var p = primary[s.Owner]; lines.Add(new DLine(F(s.A), F(s.B), LineRole.Projection, p.Element, p.Class)); }
-        foreach (var s in behind) { var p = primary[s.Owner]; lines.Add(new DLine(F(s.A), F(s.B), LineRole.Hidden, p.Element, p.Class)); }
+        foreach (var s in behind) { var p = primary[s.Owner]; if (!p.NoHidden) lines.Add(new DLine(F(s.A), F(s.B), LineRole.Hidden, p.Element, p.Class)); }
         return new ViewDrawing(cuts, lines);
     }
 

@@ -213,7 +213,9 @@ public static class LinePatterns
                 break;
             }
             case "batting":
-                // The BATT hatch's loops, between faces a apart either side of the line, whole loops from end to end.
+                // The BATT hatch's loops, between faces a apart either side of the line, whole loops from end to end; more of
+                // them than MaxRepeats (a line thousands of km long, in-app report #316) and the line is drawn plain.
+                if (a > 0 && BattHatch.Fit(T, a).Count > MaxRepeats) { o.Strokes.Add(f.Stroke([(0, y0), (T, y0)])); break; }
                 foreach (var stroke in BattHatch.Strokes(0, T, a))
                     o.Strokes.Add(f.Stroke([.. stroke.Select(p => (p.X, y0 + p.Y))]));
                 break;

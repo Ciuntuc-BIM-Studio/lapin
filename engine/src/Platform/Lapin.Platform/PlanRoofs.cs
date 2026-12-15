@@ -16,6 +16,10 @@ public static class PlanRoofs
     public static bool Framing(string? key) =>
         key != null && (key.StartsWith("timber:", StringComparison.Ordinal) || key.StartsWith("truss:", StringComparison.Ordinal));
 
+    /// <summary>What lies over a roof's framing (forum topic 537): its covering, its deck, its layers; hidden all, a plan looking down sees the framing.</summary>
+    public static bool Covers(string? key) =>
+        key != null && (key is "covering" or "deck" || key.StartsWith("layer:", StringComparison.Ordinal));
+
     /// <summary>
     /// A plan looking down (not a reflected ceiling plan, nor a site plan) of a storey: its cut and its range's bottom (absolute
     /// heights); null for any other view.
