@@ -29,7 +29,7 @@ A Python-only package needs no restart and no C#; a C#-only one has no UI. Autho
 Code in a side-loaded extension runs with everything the user can do, as a store module does; the difference is only that nobody at Lapin has read it. So:
 
 - **Unsigned is allowed only by the user's explicit act**, per extension, with the warning above, on the desktop. The package's **SHA-256 is pinned** at install; the engine checks it at every start (`modules.json` gains `source: "store" | "sideload"`, `sha256`, `accepted`), so a file replaced on disk later is not loaded.
-- **Never** loaded: in the browser edition (Python and interface parts only, if at all: the browser has no C# loading, and decision 2807 on the web's Python stays as it is); in a guest's session (a shared session never runs an extension of the host's for the guest, as it never runs scripts); in **safe mode** (decision 172, Reset preferences): side-loaded extensions are all off until the user turns them on.
+- **Never** loaded: in the browser edition (Python and interface parts only, if at all: the browser has no C# loading); in a guest's session (a shared session never runs an extension of the host's for the guest, as it never runs scripts); in **safe mode** (in-app report 172): side-loaded extensions are all off until the user turns them on.
 - The checks that exist stay and apply to every package: safe paths, `FILES.sha256`, **no native code** (the PE check; `tools/` programs only the store may carry), the contract version, `requires`, the module id (an id of a store extension is reserved: a side-loaded zip cannot take the id of one in the catalogue, nor an id that starts with `lapin.`).
 - The **revocation list** (`revoked.json`) applies to side-loaded ones too, by id and by SHA-256: a package known to be harmful is turned off at the next start with the reason.
 - An edition may switch side-loading off (`overrides.md`: a company's build, a classroom): the product file says `"sideload": false`; the default is on for the open editions.
@@ -57,5 +57,5 @@ Order E1 → E2 → E3, E4 beside E2, E5 last.
 
 1. **Unsigned C# at all?** The recommendation above (allowed, by an explicit act, pinned, with a Not verified label) is the Blender and FreeCAD way and the user's wish; it is a change from "never unsigned modules" and the store's promise ("its source is reviewed") must keep saying that only **Verified** ones are.
 2. **Who may read a side-loaded zip's author?** The manifest's author is only text; the dialog shows it as *claimed by the package*. A later step could let authors sign with their own key (shown as "signed by X, not verified by Lapin") so an update from the same key is trusted without asking again.
-3. **The web edition**: Python and interface parts, or nothing? Recommended: nothing, until the browser's Python (`plan-browser-engine.md`) is settled.
+3. **The web edition**: Python and interface parts, or nothing? Recommended: nothing, until the browser's Python (its engine runs in a Web Worker, `plan-browser-engine.md`) is settled.
 4. **A company switch** (`"sideload": false`): recommended default on for the open editions, off for any edition that asks.
