@@ -36,7 +36,7 @@ import { contextBudgetFor, promptContext, type NotebookCell } from './notebook';
 import { buildContextPack, matchCatalogue, type KernelVar } from './contextPack';
 import { formatRepairPrompt, validateLapinCode, type ValidationIssue } from './validate';
 import { checkLayoutParts, formatLayoutRepairPrompt, isLayoutPrompt, LAYOUT_SYSTEM_RULES, layoutParts, layoutTaskHint, type LayoutVerdict } from './layoutPrompt';
-import type { LayoutReadChecked } from './layoutNeeds';
+import type { LayoutReadChecked } from '../architecture/spaceLayout/checks';
 
 const MAX_TOOL_ROUNDS = 2;
 

@@ -24,7 +24,7 @@ namespace Lapin.Architecture.SpaceLayout;
 /// Everything it makes carries <c>spaceLayout {layout, key}</c>; built again, the last build's elements are taken away and each new
 /// one takes the GlobalId of the old one of the same key (the spaces it lies between), else of a leftover old one of its class.
 /// </summary>
-public static class LayoutBuild
+public static partial class LayoutBuild
 {
     /// <summary>The attribute a built element carries: {layout, key}.</summary>
     public const string Key = "spaceLayout";
@@ -78,7 +78,7 @@ public static class LayoutBuild
         public Lapin.Platform.Cde.References.IReferenceFiles? ReferenceFiles => inner.ReferenceFiles;
     }
 
-    sealed class Builder(ICommandContext ctx, ModuleCatalog catalog, LayoutPlan plan, JsonObject rules, string layoutName)
+    sealed partial class Builder(ICommandContext ctx, ModuleCatalog catalog, LayoutPlan plan, JsonObject rules, string layoutName)
     {
         readonly KeyedContext kc = new(ctx);
         readonly Dictionary<string, (string Id, string Class)> _old = new(StringComparer.Ordinal);
@@ -130,6 +130,11 @@ public static class LayoutBuild
                 _old[key] = (e.Id, e.Class);
                 (_leftover.TryGetValue(e.Class, out var q) ? q : _leftover[e.Class] = new()).Enqueue(e.Id);
             }
+            // Before they go: the rooms' doors and windows as they stand (moved, turned or retyped by hand), and the openings placed
+            // by hand in the walls and floors it made, taken off their hosts to be put back in the same hosts rebuilt.
+            CaptureOpenings(olds);
+            CaptureOutdoor(olds);
+            DetachHandPlaced(olds);
             foreach (var e in olds.OrderBy(e => e.Class == IfcClass.Wall ? 2 : e.Class == IfcClass.Slab ? 1 : 0))
                 if (ctx.Model.Get(e.Id) != null) ctx.Remove(e.Id);
             foreach (var s in plan.Storeys)
@@ -140,12 +145,15 @@ public static class LayoutBuild
 
             var types = Types();
             var slabType = SlabType();
+            _floorType = slabType;
             var storeys = Storeys();
+            _storeys = storeys;
             var rooms = new JsonObject();
             var areas = new JsonArray();
             StoreyPlan? below = null;
-            foreach (var s in plan.Storeys)
+            for (var si = 0; si < plan.Storeys.Count; si++)
             {
+                var s = plan.Storeys[si];
                 var storey = ctx.Model.Get(storeys[s.Name])!;
                 var height = storey.Num("height", 3);
                 var built = new List<(Run Run, string Id)>();
@@ -161,7 +169,9 @@ public static class LayoutBuild
                                 ["storeyId"] = storey.Id, ["typeId"] = types[run.Role], ["x1"] = p1.X, ["y1"] = p1.Y, ["x2"] = p2.X, ["y2"] = p2.Y, ["height"] = height,
                             };
                             if (run.Role != SegmentRoles.Partition) args[StructuralUsage.Key] = true;
-                            built.Add((run, Make(run.Key, IfcClass.Wall, () => Cmd("architecture.addWall", args))));
+                            var wall = Make(run.Key, IfcClass.Wall, () => Cmd("architecture.addWall", args));
+                            built.Add((run, wall));
+                            Reattach(run.Key, wall);
                             Count("walls");
                             break;
                         }
@@ -202,7 +212,9 @@ public static class LayoutBuild
                     if (holes.Count > 0) args[OutlineHoles.Key] = new JsonArray([.. holes.Select(h => (JsonNode)Points(Shift(h, built, slabOut: true)))]);
                     var key = k++ == 0 ? $"{s.Name}|slab" : $"{s.Name}|slab#{k}";
                     Wanted.Add(key);
-                    slabs.Add(Make(key, IfcClass.Slab, () => Cmd("architecture.addSlab", args)));
+                    var slab = Make(key, IfcClass.Slab, () => Cmd("architecture.addSlab", args));
+                    slabs.Add(slab);
+                    Reattach(key, slab);
                     Count("slabs");
                 }
                 if (below != null && slabs.Count > 0)
@@ -219,7 +231,7 @@ public static class LayoutBuild
                             Count("voids");
                         }
 
-                // The rooms, found in their walls; the outdoor spaces, drawn.
+                // The rooms, found in their walls; the outdoor spaces, drawn, with their own floors and edges (stage 5).
                 foreach (var sp in s.Spaces)
                 {
                     var key = $"{s.Name}|space|{sp.Space.Id}";
@@ -233,10 +245,7 @@ public static class LayoutBuild
                             ["storeyId"] = storey.Id, ["points"] = Points(Shift(outline, built, slabOut: false)),
                             ["name"] = sp.Space.DisplayName, ["function"] = sp.Space.RoomFunction,
                         }));
-                        var e = ctx.Model.Get(id)!;
-                        var attrs = e.CloneAttrs();
-                        attrs["outdoor"] = sp.Space.Function ?? "terrace";
-                        ctx.Replace(e.With(attrs: attrs, predefinedType: "EXTERNAL"));
+                        Outdoor(si, s, sp.Space.Id, sp.Space.Function ?? "terrace", outline, id, key, storey, built);
                         Count("outdoor");
                     }
                     rooms[$"{s.Name}/{sp.Space.Id}"] = id;
@@ -247,9 +256,16 @@ public static class LayoutBuild
                         ["target"] = sp.Space.Target, ["axes"] = Math.Round(sp.Area, 3), ["net"] = measured == null ? null : Math.Round(measured.NetArea, 3),
                     });
                 }
-                Openings(s, storey.Id, rooms, built);
+                // The storey below's roof this one leaves uncovered: proposed, built as terraces when the rules accept them.
+                Terraces(si, s, storey, built, rooms, areas);
+                RoomOpeningRules(si, s, rooms, built);
+                Stair(si, s, storey, built);
                 below = s;
+                _built[s.Name] = built;
             }
+            Roof();
+            DropDetached();
+            DropOrphanOutdoorParts();
 
             double Sum(string kind) => areas.Where(x => (string?)x!["kind"] is { } k2 && (kind == SpaceKinds.Outdoor ? k2 == kind : k2 != SpaceKinds.Outdoor)).Sum(x => Json.Number(x!["net"]) ?? 0);
             var warnings = new JsonArray([.. plan.Diagnostics.Where(d => !d.Error).Select(d => (JsonNode)d.ToString()), .. _warnings.Select(w => (JsonNode)w)]);
@@ -263,8 +279,13 @@ public static class LayoutBuild
                 ["areas"] = areas,
                 ["roomArea"] = Math.Round(Sum(SpaceKinds.Room), 3),
                 ["outdoorArea"] = Math.Round(Sum(SpaceKinds.Outdoor), 3),
+                ["glazing"] = _glazing,
+                ["stairs"] = _stairs,
+                ["roofs"] = _roofs,
+                ["terraces"] = _terraces,
                 ["replaced"] = olds.Count,
                 ["keptIds"] = _kept,
+                ["keptOpenings"] = _keptOpenings,
                 ["warnings"] = warnings,
             };
         }
@@ -299,9 +320,10 @@ public static class LayoutBuild
         /// <summary>
         /// A loop (its region on its left) with each edge moved off its line by the element built on it: out to the wall's core
         /// exterior face (<paramref name="slabOut"/>, a floor under the shell), or in to the face toward the region (a room drawn,
-        /// an outdoor space, a void); an edge with no wall stays on the line.
+        /// an outdoor space, a void; with <paramref name="core"/>, to its core's face: an outdoor space's floor against the shell);
+        /// an edge with no wall stays on the line.
         /// </summary>
-        List<Vec2> Shift(Loop loop, List<(Run Run, string Id)> built, bool slabOut)
+        List<Vec2> Shift(Loop loop, List<(Run Run, string Id)> built, bool slabOut, bool core = false)
         {
             var pts = loop.Points;
             var n = pts.Count;
@@ -318,7 +340,7 @@ public static class LayoutBuild
                     // The wall's own way: its left and right faces (from its layers), as the loop's right or left side.
                     var (ws, we) = (Walls.Start(wall), Walls.End(wall));
                     var same = Vec2.Dot(we - ws, vb - va) > 0;
-                    var (left, rightFace) = Faces(wall, slabOut);
+                    var (left, rightFace) = Faces(wall, slabOut || core);
                     // slabOut: outward, the loop's right; else inward, its left (negative along `right`).
                     d = slabOut ? (same ? rightFace : left) : -(same ? left : rightFace);
                 }
@@ -457,63 +479,6 @@ public static class LayoutBuild
                 if ((Json.Number((rules["heights"] as JsonObject)?[s.Name]) ?? Json.Number(rules["height"])) is { } h && ctx.Model.Get(o[s.Name]) is { } st && Math.Abs(st.Num("height", 3) - h) > 1e-9)
                     Cmd("storey.update", new JsonObject { ["id"] = st.Id, ["height"] = h });
             return o;
-        }
-
-        // ─── Doors and windows by the rules ──────────────────────────────
-
-        /// <summary>
-        /// The rules' doors and windows of each room (<c>openings: {"living": [...], "E/bed1": [...]}</c>), each item as the room
-        /// configurator takes it (kind, type, sill, key, offset) and placed by <c>toward</c> (a space it shares a side with, or
-        /// <c>outside</c>) or <c>facade</c> (N, S, E or W): at the middle of the longest such piece, moved <c>offset</c> along it.
-        /// </summary>
-        void Openings(StoreyPlan s, string storeyId, JsonObject rooms, List<(Run Run, string Id)> built)
-        {
-            if (rules["openings"] is not JsonObject all) return;
-            foreach (var sp in s.Spaces.Where(x => SpaceKinds.Inside(x.Space.Kind)))
-            {
-                var items = all[$"{s.Name}/{sp.Space.Id}"] as JsonArray ?? all[sp.Space.Id] as JsonArray;
-                if (items == null || items.Count == 0) continue;
-                var roomId = (string)rooms[$"{s.Name}/{sp.Space.Id}"]!;
-                var list = new JsonArray();
-                var n = 0;
-                foreach (var node in items)
-                {
-                    if (node is not JsonObject item) continue;
-                    var piece = PieceFor(s, sp, item) ?? throw new CommandException($"„{sp.Space.Id}” on {s.Name}: no side {((string?)item["toward"] is { } t ? $"toward {t}" : $"on the {(string?)item["facade"]} façade")} for its {(string?)item["kind"] ?? "door"}.");
-                    var (a, b) = (V(piece.Vertical ? new Pt(piece.C, piece.From) : new Pt(piece.From, piece.C)), V(piece.Vertical ? new Pt(piece.C, piece.To) : new Pt(piece.To, piece.C)));
-                    var at = (a + b) * 0.5 + (b - a).Normalized() * (Json.Number(item["offset"]) ?? 0);
-                    var entry = new JsonObject
-                    {
-                        ["key"] = (string?)item["key"] ?? $"{(string?)item["kind"] ?? "door"}{++n}",
-                        ["kind"] = (string?)item["kind"] ?? "door",
-                        ["at"] = new JsonArray(at.X, at.Y),
-                    };
-                    foreach (var k in new[] { "type", "typeId", "sill" }) if (item[k] is { } v) entry[k] = v.DeepClone();
-                    list.Add((JsonNode)entry);
-                }
-                Cmd("architecture.setRoomOpenings", new JsonObject { ["id"] = roomId, ["on"] = true, ["items"] = list });
-                Count("openingRules");
-            }
-        }
-
-        Piece? PieceFor(StoreyPlan s, SpacePlan sp, JsonObject item)
-        {
-            var k = sp.Index;
-            var mine = s.Pieces.Where(p => p.Low == k || p.High == k).ToList();
-            if ((string?)item["toward"] is { } toward)
-            {
-                var other = toward == LayoutText.Outside ? -1 : plan.Layout.Programme.Select((p, i) => (p.Id, i)).Where(x => x.Id == toward).Select(x => x.i).DefaultIfEmpty(-2).First();
-                return mine.Where(p => (p.Low == k ? p.High : p.Low) == other).MaxBy(p => p.To - p.From);
-            }
-            if (((string?)item["facade"])?.ToUpperInvariant() is { } f && Facades.Contains(f))
-                return mine.Where(p => p.Role == SegmentRoles.Shell && (f switch
-                {
-                    "N" => !p.Vertical && p.Low == k,
-                    "S" => !p.Vertical && p.High == k,
-                    "E" => p.Vertical && p.Low == k,
-                    _ => p.Vertical && p.High == k,
-                })).MaxBy(p => p.To - p.From);
-            throw new CommandException($"„{sp.Space.Id}”'s {(string?)item["kind"] ?? "door"}: say toward which space it goes (toward) or on which façade (facade: N, S, E or W).");
         }
     }
 }

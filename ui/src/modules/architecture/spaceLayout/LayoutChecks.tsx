@@ -4,8 +4,8 @@
  * are listed only when missed, marked as Lapin's indicative values, never a norm.
  */
 
-import { t } from '../../i18n';
-import { checkCounts, checkMark, layoutChecks, litSpaces, onStorey, type LayoutReadChecked } from './layoutNeeds';
+import { t } from '../../../i18n';
+import { checkCounts, checkMark, layoutChecks, litSpaces, onStorey, type LayoutReadChecked } from './checks';
 
 export function LayoutChecks({ read, storey, onHover }: {
   read: LayoutReadChecked;

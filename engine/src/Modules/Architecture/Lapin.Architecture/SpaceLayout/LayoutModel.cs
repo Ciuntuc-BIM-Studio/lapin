@@ -44,8 +44,11 @@ public static class SpaceKinds
 /// <summary>
 /// A programme entry: its id (what the layout names it by), kind, function (a room's, or an outdoor space's kind), target net
 /// area (m²) and name. <paramref name="Declared"/> false: named in a storey only, its kind and function guessed from its id.
+/// What Adjust (<see cref="LayoutAdjust"/>, decision 3588) holds it to beyond the defaults by function: <paramref name="MinWidth"/>
+/// (<c>width=2.70</c>), <paramref name="MaxRatio"/> (<c>ratio=1.8</c>) and <paramref name="Locked"/> (<c>locked</c>: its lines stay).
 /// </summary>
-public sealed record LayoutSpace(string Id, string Kind, string? Function, double? Target, string? Name, int Line, bool Declared = true)
+public sealed record LayoutSpace(string Id, string Kind, string? Function, double? Target, string? Name, int Line, bool Declared = true,
+    double? MinWidth = null, double? MaxRatio = null, bool Locked = false)
 {
     /// <summary>The name the room is given: its own, else its function, else its id.</summary>
     public string DisplayName => Name ?? (Kind == SpaceKinds.Outdoor ? Cap(Function ?? "terrace") : Function is { Length: > 0 } f ? f : Kind == SpaceKinds.Stair ? "Stair" : Id);

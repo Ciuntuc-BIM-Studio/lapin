@@ -61,6 +61,23 @@ public static class LayoutChecks
         return o;
     }
 
+    /// <summary>The spaces a requirement's name stands for (programme indices): an id, <c>outside</c> (-1), else every space of that function (bedroom, bath, wc).</summary>
+    public static List<int> Resolve(Layout l, string name)
+    {
+        if (name == LayoutText.Outside) return [-1];
+        for (var k = 0; k < l.Programme.Count; k++) if (l.Programme[k].Id == name) return [k];
+        var function = LayoutText.Guess(name, 0) is { Kind: SpaceKinds.Room, Function: { } f } ? f : name;
+        var o = new List<int>();
+        for (var k = 0; k < l.Programme.Count; k++)
+        {
+            var p = l.Programme[k];
+            if (string.Equals(p.Function, name, StringComparison.OrdinalIgnoreCase) || string.Equals(p.Function, function, StringComparison.OrdinalIgnoreCase)
+                || (p.Kind == SpaceKinds.Stair && name.Equals("stair", StringComparison.OrdinalIgnoreCase)))
+                o.Add(k);
+        }
+        return o;
+    }
+
     static string M(double v) => v.ToString("0.00", CultureInfo.InvariantCulture);
 
     /// <summary>The compass point nearest a bearing (degrees clockwise from north).</summary>
@@ -98,24 +115,7 @@ public static class LayoutChecks
 
         string Id(int k) => k < 0 ? LayoutText.Outside : L.Programme[k].Id;
 
-        /// <summary>The spaces a name stands for: an id, <c>outside</c>, else every space of that function (bedroom, bath, wc).</summary>
-        List<int> Resolve(string name)
-        {
-            if (name == LayoutText.Outside) return [-1];
-            var exact = Index(name);
-            if (exact >= 0) return [exact];
-            var function = LayoutText.Guess(name, 0) is { Kind: SpaceKinds.Room, Function: { } f } ? f : name;
-            var o = new List<int>();
-            for (var k = 0; k < L.Programme.Count; k++)
-            {
-                var p = L.Programme[k];
-                if (string.Equals(p.Function, name, StringComparison.OrdinalIgnoreCase) || string.Equals(p.Function, function, StringComparison.OrdinalIgnoreCase)
-                    || (p.Kind == SpaceKinds.Stair && name.Equals("stair", StringComparison.OrdinalIgnoreCase))
-                    || (p.Kind == SpaceKinds.Outdoor && string.Equals(p.Function, name, StringComparison.OrdinalIgnoreCase)))
-                    o.Add(k);
-            }
-            return o;
-        }
+        List<int> Resolve(string name) => LayoutChecks.Resolve(L, name);
 
         static IEnumerable<Piece> Between(StoreyPlan s, int a, int b) => s.Pieces.Where(p => (p.Low == a && p.High == b) || (p.Low == b && p.High == a));
         static double Len(Piece p) => Mm.M(p.To - p.From);

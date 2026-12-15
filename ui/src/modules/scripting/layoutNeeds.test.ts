@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkCounts, checkMark, checksSummary, layoutChecks, litSpaces, onStorey, type LayoutCheck, type LayoutReadChecked } from './layoutNeeds';
+import { checkCounts, checkMark, checksSummary, layoutChecks, litSpaces, onStorey, type LayoutCheck, type LayoutReadChecked } from '../architecture/spaceLayout/checks';
 import { layoutSummary } from './layout';
 import { promptContext, parseNotebook } from './notebook';
 

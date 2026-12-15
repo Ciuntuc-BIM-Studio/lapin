@@ -18,6 +18,23 @@ export interface GlInfo {
   software: boolean;
   /** A weak chip (an integrated or software one, or a small texture limit): the view lowers its reflections (probes.ts). */
   weak: boolean;
+  /**
+   * The names are the webview's stand-ins, not the chip's (`maskedGlNames`): WebKit (WebKitGTK on Linux, WKWebView, Safari)
+   * answers "Apple GPU" / "Apple Inc." on every computer (in-app report #325: an AMD Radeon RX 9060 XT), and a context
+   * without the debug extension says only "WebKit WebGL". Then the system's list of display cards is the true name.
+   */
+  masked?: boolean;
+}
+
+/** A display card as the Linux kernel lists it (desktop/src-tauri's display_cards_in): PCI ids, driver, names from pci.ids. */
+export interface DisplayCard {
+  vendorId: string;
+  deviceId: string;
+  driver?: string;
+  /** The firmware started the screen on it (sysfs boot_vga). */
+  bootVga?: boolean;
+  vendor?: string;
+  name?: string;
 }
 
 /** What only the desktop shell knows (system_info in desktop/src-tauri/src/lib.rs). */
@@ -42,6 +59,8 @@ export interface SystemInfo {
   nvDisableExplicitSync?: string;
   /** Linux: the switches Lapin set itself at start (NVIDIA under Wayland, issue #183), as NAME=value. */
   setByLapin?: string[];
+  /** Linux: the display cards the kernel knows (/sys/class/drm), whatever WebGL says (in-app report #325). */
+  displayCards?: DisplayCard[];
 }
 
 /**
@@ -107,6 +126,28 @@ const SOFTWARE = /llvmpipe|lavapipe|softpipe|swiftshader|software rasterizer|sof
 /** Whether a renderer's name is a software one (the CPU draws, no GPU). */
 export const softwareRenderer = (renderer: string): boolean => SOFTWARE.test(renderer);
 
+/**
+ * Whether WebGL's names are a webview's stand-ins rather than the chip's: WebKit's fixed "Apple GPU" (vendor "Apple Inc.",
+ * given by WebKitGTK and WKWebView whatever the hardware) or its masked "WebKit WebGL". Other browsers name the chip (ANGLE's
+ * "ANGLE (AMD, …)", Mesa's "AMD Radeon RX … (radeonsi, …)").
+ */
+export const maskedGlNames = (renderer: string, vendor: string): boolean =>
+  /^\s*(apple gpu|webkit webgl)\s*$/i.test(renderer) || (renderer.trim() === '' && /^\s*(apple inc\.?|webkit)\s*$/i.test(vendor));
+
+/** The short maker's name for the PCI vendor ids met on display cards (pci.ids' names are long: "Advanced Micro Devices, Inc. [AMD/ATI]"). */
+const PCI_VENDORS: Record<string, string> = {
+  '1002': 'AMD', '1022': 'AMD', '10de': 'NVIDIA', '8086': 'Intel', '1a03': 'ASPEED', '15ad': 'VMware', '1af4': 'Virtio', '1234': 'QEMU',
+  '1414': 'Microsoft', '80ee': 'VirtualBox', '1b36': 'Red Hat', '5143': 'Qualcomm', '106b': 'Apple',
+};
+
+/** A display card as one line: maker and model, PCI ids, driver, whether it started the screen. */
+export function displayCardText(c: DisplayCard): string {
+  const maker = PCI_VENDORS[c.vendorId.toLowerCase()] ?? c.vendor ?? `vendor ${c.vendorId}`;
+  const model = c.name ?? 'unknown model';
+  const notes = [`${c.vendorId}:${c.deviceId}`, c.driver ? `driver ${c.driver}` : null, c.bootVga ? 'started the screen' : null].filter(Boolean).join(', ');
+  return `${maker} ${model} (${notes})`;
+}
+
 /** The part of a WebGL context read here (a mock in the tests). */
 export interface GlLike {
   RENDERER: number; VENDOR: number; MAX_TEXTURE_SIZE: number;
@@ -121,7 +162,9 @@ export function readGl(gl: GlLike, webgl2: boolean): GlInfo {
   const renderer = str(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null) || str(gl.getParameter(gl.RENDERER));
   const vendor = str(dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : null) || str(gl.getParameter(gl.VENDOR));
   const maxTextureSize = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 0;
-  return { renderer, vendor, version: webgl2 ? 'WebGL 2' : 'WebGL 1', maxTextureSize, software: softwareRenderer(renderer), weak: weakGpu(renderer, maxTextureSize) };
+  const info: GlInfo = { renderer, vendor, version: webgl2 ? 'WebGL 2' : 'WebGL 1', maxTextureSize, software: softwareRenderer(renderer), weak: weakGpu(renderer, maxTextureSize) };
+  if (maskedGlNames(renderer, vendor)) info.masked = true;
+  return info;
 }
 
 /** The 3D view's context while it is open (Viewport3D): read instead of making a second one. */
@@ -186,8 +229,10 @@ export function diagnosticsText(d: Diagnostics): string {
     lines.push(`${label}: ${typeof value === 'boolean' ? (value ? 'yes' : 'no') : value}`);
   };
   if (d.gl) {
-    add('Renderer', d.gl.renderer);
-    add('Vendor', d.gl.vendor);
+    // A webview's stand-in names are said to be so (report #325: "Apple GPU" on an AMD card under Linux), never passed off as the chip.
+    const masked = d.gl.masked ? ' (the webview\'s stand-in name, not the chip: WebKit hides the real one from WebGL)' : '';
+    add('Renderer', d.gl.renderer ? `${d.gl.renderer}${masked}` : '');
+    add('Vendor', d.gl.vendor ? `${d.gl.vendor}${masked}` : '');
     add('WebGL', `${d.gl.version}, max texture ${d.gl.maxTextureSize}`);
     add('Software rendering', d.gl.software);
     add('Weak GPU', d.gl.weak);
@@ -211,6 +256,7 @@ export function diagnosticsText(d: Diagnostics): string {
     add('LIBGL_ALWAYS_SOFTWARE', s.libglAlwaysSoftware);
     add('__NV_DISABLE_EXPLICIT_SYNC', s.nvDisableExplicitSync);
     if (s.setByLapin?.length) add('Set by Lapin (nouveau, NVIDIA)', s.setByLapin.join(', '));
+    for (const c of s.displayCards ?? []) add('Display card (system)', displayCardText(c));
   }
   const e = d.engine;
   if (e) {

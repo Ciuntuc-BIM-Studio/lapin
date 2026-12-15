@@ -311,7 +311,7 @@ export function shortApiBlock(): string {
     '- walls() slabs() columns() beams() doors() windows() rooms(): the elements, each with storey="Ground floor" (a name, an elevation or storey()) and where=function',
     '- elements("IfcWall", storey=…, where=…), selected() / selected(walls), storey(name) / storey() the current one, storeys()',
     '- creators build on the current storey unless storey= is given, with the default type unless type= (a name) is given; each returns the new element',
-    '- layout_from_text(text) shell(layout) build(layout, rules): a house from a space layout\'s text (axes, programme, cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]); a [layout] cell binds its id to the layout',
+    '- layout_from_text(text) shell(layout) build(layout, rules): a house from a space layout\'s text (axes, programme, cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]); a [layout] cell binds its id to the layout; adjust(layout, rules) proposes its lines moved toward the targets (result["text"], result["layout"], not applied)',
     '- units are plain numbers in SI: 30*cm, 5*m, 12*kN/m, 25*MPa, 90*deg (m cm mm km m2 m3 deg rad N kN kg t Pa kPa MPa)',
   ].join('\n');
 }

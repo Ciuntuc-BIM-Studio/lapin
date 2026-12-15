@@ -5,7 +5,7 @@
  * lights in the drawing, and what a prompt below the cell is told of them ("fix the failing checks").
  */
 
-import type { LayoutRead } from './layout';
+import type { LayoutRead } from './read';
 
 /** One check as `architecture.readLayout` answers it. */
 export interface LayoutCheck {

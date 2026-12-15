@@ -5,7 +5,7 @@ import {
 import { buildContextPack } from './contextPack';
 import { generateCellCode } from './ai';
 import { applyAnswer, parseNotebook, splitAnswer } from './notebook';
-import type { LayoutReadChecked } from './layoutNeeds';
+import type { LayoutReadChecked } from '../architecture/spaceLayout/checks';
 import type { OllamaTransport } from '../../assistant/ollama';
 
 /** Prompts that write a space layout (docs/plan-space-layout.md §1.7, decision 3587, stage 4). */

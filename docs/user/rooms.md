@@ -53,11 +53,25 @@ You can choose a room's doors and windows from the room itself. Tick **Doors and
 
 Each row makes an ordinary door or window in the wall on that side: it is selected, flipped, scheduled and exported like any other, and placing doors on walls works as before. A door opens into the room. Untick the option and the room takes its doors and windows away, keeping the list; tick it again and they come back. Only straight walls take them for now.
 
+A [space layout](python.md#space-layout-cells) fills these lists from each room's function and its rules: change them here as for any room; when the house is rebuilt a door you moved or flipped keeps where you put it and a row you added stays.
+
 In an [apartment type](groups.md) these doors and windows go with the room: every instance has its own in the wall on that side, whether that wall belongs to the apartment or to the building. Where no wall can take one, its row says so.
 
 ![A room's doors and windows, by type and side](shots/room-openings.webp)
 
 ![The door and the window in the plan: the door opens into the room](shots/room-openings-plan.webp)
+
+## Outdoor spaces
+
+A terrace, loggia, balcony or porch made by a [space layout](python.md#space-layout-cells) is an **outdoor space**: a room that is exterior in IFC and counted apart from the usable area. Its properties hold its own settings, and changing one remakes what it has, in one undo step:
+
+- **Outdoor space**: terrace, loggia, balcony or porch.
+- **Covered**: under the floor above (a loggia) or open to the sky.
+- **Floor under it**: the building's floor type (*building*, a loggia), a floor of its own (*own*: tiles on a screed to falls over concrete, a porch or a balcony), a roof terrace (*roof*: over a room below, with waterproofing and insulation) or *none*.
+- **Fall to the drain (%)**: its screed falls to a drain by its open side.
+- **Open sides**: a *railing* or a *parapet* wall along the sides that face the outside (not those against the house), or *none*, at **Railing or parapet height**.
+
+The build-ups and heights are indicative: check them against your own norm. Rebuilt, the house keeps what you set here unless the layout's rules say otherwise.
 
 ## Room tag
 
@@ -163,6 +177,21 @@ The **area schedule** gives the site area, the footprint, the coefficients, the 
 **Adjustments.** For the special cases, keep the automatic outline and adjust it: select the area, then **Add to area** (a cantilever that counts) or **Subtract from area** (a void, a shaft) and draw the region over or against its outline. The area's final outline is the automatic one with the regions added and without those taken out, and it still follows the walls. The area's properties show automatic + adjustment = final, with **Reset to automatic**. The tag adds a line *adjusted: …* (or use `{areaAuto}`, `{areaAdjust}` and `{adjusted}` in the scheme's tag), the schedule adds the **Automatic** and **Adjustment** columns, and totals, checks and targets use the final area. If the walls move so that a region no longer touches the outline, the area's tag turns red until you check it.
 
 ![An area adjusted by hand: a shaft taken out, its tag says so](shots/area-adjusted.webp)
+
+## Space layout: rooms on the axes
+
+**Architecture → Space layout** (SY) sketches a house's rooms before any wall exists, then builds them. The plan fades, the layout is drawn over it and its controls take the place of Properties; **Done** (or Esc) leaves it. **New layout** starts from three bays by two (axes A–D, 1–3) with a small house's programme and the ground floor as one room to cut. The layout is kept in the project as a short text (the same text as a notebook's layout cell, see Python): every gesture is one step that **Undo** takes back.
+
+- **Arrange**: drag a line between two rooms to move it (one grows, the other shrinks; it stops where a third room begins); drag a room onto another of similar size to swap them; click a room to select it.
+- **Cut**: draw a line across a room. It snaps to the nearest axis (a structural wall) or to the 10 cm module, and splits the room; the smaller part becomes the room chosen in the programme (choose *Kitchen*, then cut it off the living room) or a new room.
+- **Paint** and **Erase**: brush squares (0.30 to 1.20 m) into the selected room or out of every room, for L and T shapes.
+- **Lines**: click a line to give it a role (shell wall, structural, partition, open, glazed, railing); with Shift, the whole boundary between its two rooms; *From code* takes it back to the role the layout gives it (the outline a shell wall, a line on an axis structural, the others partitions).
+- **The programme**: each room with its area between the lines against its target (red when more than 15 % off). The square button **places** its block: sized to its target area, it goes on the free cells where you click (a terrace beside the house). The padlock **locks** a room: no gesture moves it, nor does Adjust (the word `locked` on its line in the text).
+- **Storeys**: a tab per storey; **+ Storey** adds one on top with the stair where it is and the rest one room to cut. The storey below shows as a dashed ghost, to stack bathrooms and walls. The stair is one block through all floors: moved on one, it moves on all.
+
+Under the programme: the storey's room and outdoor areas, the silhouette (the building's outline), terraces the floor above leaves and cantilevers over the floor below, and the layout's warnings. **Build** makes the walls, floors, rooms and outdoor spaces; built again after a change, they keep their IDs. **Adjust** proposes the lines moved toward each room's target area, keeping who touches whom: the proposal is drawn dashed until you **Accept** or **Discard** it.
+
+In a notebook, a layout cell shows the same drawing and the same tools: each gesture rewrites the cell's text, **Undo** under it steps back, **Text** opens the text.
 
 ## Room dimensions
 

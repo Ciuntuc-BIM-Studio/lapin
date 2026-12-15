@@ -8,7 +8,7 @@
 
 import { splitAnswer } from './notebook';
 import type { LayoutDiagnostic } from './layout';
-import { checkCounts, layoutChecks, type LayoutReadChecked } from './layoutNeeds';
+import { checkCounts, layoutChecks, type LayoutReadChecked } from '../architecture/spaceLayout/checks';
 
 /** Words that make a prompt a layout's (EN and RO): a house, a floor plan, bedrooms, a P+1E, a layout (never a storey alone: columns on the ground floor are code). */
 const LAYOUT_WORDS = /(?<!\p{L})(house|home|villa|cottage|bungalow|apartment|floor ?plan|layout|bedrooms?|cas[aă]|vil[aă]|locuin[țt][aă]|apartament\p{L}*|compartiment\p{L}*|dormito\p{L}*)(?!\p{L})|\bP\s*\+\s*\d*\s*E\b/iu;

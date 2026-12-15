@@ -252,7 +252,7 @@ function MasonryWalls({ storey }: { storey: string }) {
   );
 }
 
-/** The project's design values: the concrete cover and bars, fyk, the masonry's fvk0 and γM, the timber's service class. Empty is the default again. */
+/** The project's design values: the concrete cover, bars, exposure class and fyk, the masonry's fvk0 and γM, the timber's service class. Empty is the default again. */
 function DesignValues() {
   const o = useAnalysis<DesignOptionsDto>('analysis.designOptions');
   if (!o) return null;
@@ -310,6 +310,13 @@ function DesignValues() {
             <option value="">Default (k from the user)</option>
             <option value="k">k from the user</option>
             <option value="alpha">From αcr</option>
+          </select>
+        </label>
+        <label className="row small" title="The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)">
+          <span>Exposure class</span>
+          <select aria-label="Exposure class" data-testid="design-exposureClass" value={(own.exposureClass as string | undefined) ?? ''} onChange={(e) => set('exposureClass', e.target.value === '' ? null : e.target.value)}>
+            <option value="">{`Default (${o.defaults.exposureClass ?? 'XC2'})`}</option>
+            {(o.exposureClass ?? []).map((x) => <option key={x} value={x} data-no-i18n>{x}</option>)}
           </select>
         </label>
         <label className="row small" title="EN 1992-1-1's nationally determined parameters the concrete checks take: the recommended profile, or one the project's rule pack lists (Manage → Rules → Concrete NDPs)">

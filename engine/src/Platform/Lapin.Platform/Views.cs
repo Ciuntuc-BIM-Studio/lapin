@@ -636,6 +636,8 @@ public static class Views
         // A plan looking down on a roof (forum topic 367, decision 1100): its cut and its range's bottom, for a roof wholly under the
         // cut to draw by its body seen from above (its covering, gutters, roof windows) rather than its overhead symbols.
         var lookingDown = plan && !site && planStorey != null ? PlanRoofs.LookingDown(m, view) : null;
+        // A reflected ceiling plan (forum topic 537): the roofs over its cut drawn by their bodies seen from below.
+        var lookingUp = plan && !site && view.Str("look") == "up";
         // A plan whose range reaches under its own level (forum topic 367, decision 1186): the other storeys' elements lying in it,
         // drawn seen from above as a section draws what its range holds, whatever storey they stand on.
         var rangeBelow = plan && !site && planStorey != null ? PlanReach.Below(m, view) : null;
@@ -709,12 +711,17 @@ public static class Views
                 continue;
             }
             var wholeFinish = structureCut != null && style.FinishElements && ViewStyles.FinishElementSub(m, e) != null;
+            // A roof a reflected ceiling plan sees (forum topic 537): it has no symbol seen from below, so it draws by its body as
+            // seen from below (its framing, its deck's or soffits' underside), only where seen.
+            var fromBelow = lookingUp && e.Class == IfcClass.Roof && !stored;
+            // A roof seen from above whose covering the view hides (Visibility / Graphics, the roofs' subcategories): its framing seen.
+            var framingSeen = fromAbove && g.Parts.Where(p => PlanRoofs.Framing(p.Key)).Any() && !g.Parts.Any(p => PlanRoofs.Covers(p.Key) && PartShown(e, p.Key, cut: false));
             foreach (var p in g.Parts)
             {
                 // A roof seen from above: what lies on top (the covering, gutters, roof windows), drawn where seen; its framing
-                // under the covering is the roof framing plan's (docs/plan-roof-drawings.md, stage 2).
-                if (fromAbove && PlanRoofs.Framing(p.Key)) continue;
-                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan && (!p.CutInPlanWithLayers || style.Layers == "all") || fromAbove || inRange && !heldSymbol) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || inRange && !heldSymbol) && !stored || plan && p.CutInPlanWithLayers, Covers = p.CoversInPlan && building >= PlanDetail.Lod300 });
+                // under the covering is drawn only where the view hides the covering (a roof framing plan, docs/plan-roof-drawings.md, stage 2).
+                if (fromAbove && PlanRoofs.Framing(p.Key) && !framingSeen) continue;
+                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan && (!p.CutInPlanWithLayers || style.Layers == "all") || fromAbove || fromBelow || inRange && !heldSymbol) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || fromBelow || inRange && !heldSymbol) && !stored || plan && p.CutInPlanWithLayers, Covers = p.CoversInPlan && building >= PlanDetail.Lod300 });
             }
             if (bySilhouette && silhouettes != null)
                 foreach (var sh in g.Silhouettes!)

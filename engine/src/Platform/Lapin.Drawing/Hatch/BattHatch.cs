@@ -72,11 +72,11 @@ public static class BattHatch
     public static (int Count, double Width, double Radius) Fit(double length, double h, double scale = 1)
     {
         var w = Head * 2 * h * Math.Clamp(double.IsFinite(scale) && scale > 0 ? scale : 1, 0.5, MaxScale);
-        var n = Math.Max(1, (int)Math.Round(2 * length / w - 1));
+        var n = (int)Math.Clamp(Math.Round(2 * length / w - 1), 1, int.MaxValue / 2);
         w = 2 * length / (n + 1);
         // No head larger than the largest scale gives: one loop more (the fit still whole), or a lone loop held to that size.
         var most = 2 * Head * MaxScale * h;
-        if (w > most) { n = Math.Max(1, (int)Math.Ceiling(2 * length / most - 1)); w = 2 * length / (n + 1); }
+        if (w > most) { n = (int)Math.Clamp(Math.Ceiling(2 * length / most - 1), 1, int.MaxValue / 2); w = 2 * length / (n + 1); }
         if (w > most) w = most;
         return (n, w, w / 2);
     }
@@ -287,7 +287,12 @@ public static class BattHatch
             var b = End(side, w / 2, a);
             if (double.IsNaN(b) || b - a <= 0) continue;
             var len = b - a;
-            for (var k = 1; k <= Math.Max(1, (int)Math.Ceiling(4 * len / w0)) + 1; k++)
+            // The counts tried: all of them in a band of a few thousand loops; in a longer one only those about the nominal
+            // count (2·len/w0 − 1), which hold the nearest ones of either parity: a wall thousands of km long (in-app report
+            // #316) tried every count up to 4·len/w0, hundreds of millions, or none when that overflowed an int.
+            var x = 2 * len / w0 - 1;
+            var (kFrom, kTo) = 4 * len / w0 <= 4096 ? (1, Math.Max(1, (int)Math.Ceiling(4 * len / w0)) + 1) : ((int)Math.Max(1, Math.Min(int.MaxValue / 2, Math.Floor(x) - 2)), (int)Math.Min(int.MaxValue / 2, Math.Ceiling(x) + 2));
+            for (var k = kFrom; k <= kTo; k++)
             {
                 if (Side(k - 1, first) != side) continue;
                 var wk = 2 * len / (k + 1);

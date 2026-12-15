@@ -315,6 +315,22 @@ public class SpaceLayoutChecksTests
 
     static string RepoRoot([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "..", "..", ".."));
 
+    /// <summary>A door need is honoured by the build's default openings (stage 5): a door toward that space where none goes yet.</summary>
+    [Fact]
+    public void A_door_need_adds_a_door_to_the_build()
+    {
+        static int Doors(string text)
+        {
+            var f = new Fixture(new ArchitectureModule());
+            f.Run("architecture.buildLayout", new JsonObject { ["text"] = text, ["rules"] = new JsonObject() });
+            return f.Model.OfClass(Lapin.Model.IfcClass.Door).Count();
+        }
+        var plain = Doors(Ground);
+        Assert.Equal(plain + 1, Doors(Ground + "\nneed living door kitchen\n"));
+        // A door the defaults already make (the WC toward the hall) is not doubled.
+        Assert.Equal(plain, Doors(Ground + "\nneed wc door hall\n"));
+    }
+
     [Fact]
     public void ReadLayout_answers_the_checks_with_the_projects_true_north()
     {
