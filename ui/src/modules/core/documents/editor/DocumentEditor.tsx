@@ -282,7 +282,7 @@ export function DocumentEditor({ id, k, page }: { id: string; k: number; page: {
   useEffect(() => {
     let live = true;
     setSource(null);
-    useDocEditor.setState({ docId: id, filled: {}, info: null });
+    useDocEditor.setState({ docId: id, filled: {}, filledAt: {}, info: null });
     void Promise.all([query<DocSource>('document.source', { id }), query<DocFieldsInfo>('document.fields', { id })]).then(([src, info]) => {
       if (!live || !src) return;
       useDocEditor.setState({ info, inputDefs: src.inputDefs ?? [] });
