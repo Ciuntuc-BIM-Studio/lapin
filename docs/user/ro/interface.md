@@ -65,7 +65,7 @@ Flow este și al patrulea mod din **View → Interfață…**: alegerea lui porn
 
 - **ViewCube în vederea 3D**: un cub mic în dreapta sus a vederii 3D; clic pe o față pentru Sus, Jos, cele patru laturi, **ISO**, iar **PERSP**/**ORTHO** schimbă proiecția. Stă la stânga planului-cheie sau a butonului lui, ca amândouă să rămână la îndemână.
 - **Bară de selecție deasupra vederii**: când e ceva selectat și nicio unealtă pornită, un rând în dreapta jos cu Mută, Copiază, Rotește, Preia și creează similar, Izolează, Ascunde și Șterge. Indicațiile arată tastele tale (Scurtături de tastatură…). Șterge face ce face tasta <kbd>Delete</kbd>.
-- **Starea modelului în linia de stare**: o etichetă care numără pereții foarte scurți, pereții sau stâlpii suprapuși și elementele fără nivel; clic pe ea pentru listă, iar ținta de lângă un rând îl selectează și face zoom la el.
+- **Starea modelului în linia de stare**: o etichetă care numără pereții foarte scurți, pereții suprapuși (fiecare pereche o dată, găsite de motor: [Pereți suprapuși](walls.md#desenarea-peretilor)), stâlpii în același punct și elementele fără nivel; clic pe ea pentru listă, iar ținta de lângă un rând îl selectează și face zoom la el.
 - **Un sfat de scurtătură după ce aceeași unealtă din panglică a fost apăsată de trei ori**: o singură dată pe unealtă, un mesaj cu tastele ei.
 - **Butoanele Plimbare și Plan + 3D înaintea filelor de vedere**: Plimbare pornește plimbarea în 3D (în prima încăpere a nivelului activ, altfel unde privește vederea 3D); Plan + 3D împarte vederea în plan și 3D, iar al doilea clic închide împărțirea. O împărțire făcută de tine rămâne neatinsă.
 - **Taste afișate ca butoane de tastatură în indiciul uneltei**: Shift, Space, Enter, Esc… desenate ca taste, aprinse cât le ții apăsate.

@@ -67,7 +67,7 @@ Flow is also the fourth mode of **View → Interface…**: picking it turns the 
 
 - **ViewCube in the 3D view**: a small cube at the top right of the 3D view; click a face for Top, Bottom, the four sides, **ISO**, and **PERSP**/**ORTHO** to switch the projection. It stands left of the key plan, or of its button, so both stay within reach.
 - **Selection toolbar over the view**: with something selected and no tool on, a row at the bottom right with Move, Copy, Rotate, Pick & create similar, Isolate, Hide and Delete. Its tooltips show your own keys (Keyboard shortcuts…). Delete does what the <kbd>Delete</kbd> key does.
-- **Model health in the status line**: a pill that counts very short walls, walls or columns on top of one another and elements on no level; click it for the list, and the crosshair beside an entry selects it and zooms to it.
+- **Model health in the status line**: a pill that counts very short walls, walls lying on top of each other (each pair once, worked out by the engine: [Walls on top of each other](walls.md#drawing-walls)), columns at the same point and elements on no level; click it for the list, and the crosshair beside an entry selects it and zooms to it.
 - **A shortcut tip after the same ribbon tool is clicked three times**: once per tool, a notice with its keys.
 - **Walk and Plan + 3D buttons before the view tabs**: Walk starts walking in 3D (in the active level's first room, else where the 3D view looks); Plan + 3D splits the view into the plan and the 3D view, and a second click closes that split. A split you made yourself is left alone.
 - **Keys shown as keycaps in the tool hint**: Shift, Space, Enter, Esc… drawn as keys, lit while held.

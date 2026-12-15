@@ -1277,6 +1277,7 @@
     {"name":"architecture.wallAreaRole","module":"architecture","args":[{"name":"id","type":"str"}]},
     {"name":"architecture.wallFromSolids","module":"architecture","args":[{"name":"ids","type":"list"},{"name":"gaps","type":"str"},{"name":"frame","type":"bool"},{"name":"walls","type":"list"}]},
     {"name":"architecture.wallLines","module":"architecture","args":[{"name":"id","type":"str"},{"name":"storeyId","type":"str"}]},
+    {"name":"architecture.wallOverlaps","module":"architecture","args":[]},
     {"name":"architecture.wallReferenceLength","module":"architecture","args":[{"name":"id","type":"str"}]},
     {"name":"architecture.wallTop","module":"architecture","args":[{"name":"id","type":"str"}]},
     {"name":"array.of","module":"core","args":[{"name":"id","type":"str"}]},

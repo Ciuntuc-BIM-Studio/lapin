@@ -3,6 +3,9 @@
  * fast, pure client-side BIM integrity scanner flagging common modelling
  * hygiene issues (sliver walls < 50 mm, duplicate overlapping walls/columns,
  * elements missing a storey when storeys exist) with 1-click focus & select.
+ * Walls lying on top of each other (in-app report #314) come from the engine
+ * (`architecture.wallOverlaps`, each pair once): they replace the exact-duplicate
+ * wall check here, which only caught two walls with the very same ends.
  */
 
 import type { NodeDto } from '../engine/protocol';
@@ -10,9 +13,30 @@ import type { NodeDto } from '../engine/protocol';
 export interface HealthIssue {
   id: string;
   nodeId: string;
-  kind: 'sliver' | 'duplicate' | 'orphanStorey';
+  kind: 'sliver' | 'duplicate' | 'orphanStorey' | 'overlap';
   label: string;
   detail: string;
+  /** Every element the issue is about, selected together (a pair of walls on top of each other); absent: `nodeId` alone. */
+  nodeIds?: string[];
+}
+
+/** A pair of walls lying on top of each other, as the engine lists them (`architecture.wallOverlaps`). */
+export interface WallOverlapPair { a: string; b: string; aName?: string | null; bName?: string | null; length: number; storeyId?: string | null }
+
+/**
+ * The issues with the engine's pairs of walls on top of each other: one issue per pair, naming both walls and the length they
+ * share, selecting both. With the engine's answer the client's exact-duplicate wall check is dropped (the pairs hold those too);
+ * without one (no architecture module, no engine) the issues stay as they are.
+ */
+export function withWallOverlaps(issues: HealthIssue[], pairs: WallOverlapPair[] | null, nodes: Map<string, NodeDto>): HealthIssue[] {
+  if (!pairs) return issues;
+  const name = (id: string, given?: string | null) => given || nodes.get(id)?.name || 'Wall';
+  const kept = issues.filter((i) => !(i.kind === 'duplicate' && nodes.get(i.nodeId)?.type === 'IfcWall'));
+  const overlaps = pairs.map((p): HealthIssue => ({
+    id: `overlap:${p.a}:${p.b}`, nodeId: p.a, nodeIds: [p.a, p.b], kind: 'overlap',
+    label: `${name(p.a, p.aName)} / ${name(p.b, p.bName)}`, detail: `Walls on top of each other over ${p.length.toFixed(2)} m`,
+  }));
+  return [...overlaps, ...kept];
 }
 
 const PHYSICAL = new Set(['IfcWall', 'IfcSlab', 'IfcColumn', 'IfcBeam', 'IfcFooting', 'IfcRoof', 'IfcStair', 'IfcRamp', 'IfcDoor', 'IfcWindow', 'IfcCurtainWall']);
