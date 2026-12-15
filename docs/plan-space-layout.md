@@ -1,6 +1,6 @@
 # Space layout: a house from rough cuts and blocks (proposed)
 
-Asked by the user on 15.12.2026 (in Romanian), after the notebook's second part (`docs/plan-python-notebook-2.md`): a notebook that builds a house, ground floor + one floor + roof (P+1E+Acoperiș), from AI prompts and scripts in several cells, starting from the axis distances, with rooms placed relative to each other, to the hall and to the stair. The user showed the classic space-planning picture: an adjacency graph and its rectangular dual (rooms as rectangles touching exactly where the graph has an edge; an extra node, a hall, added where the graph cannot be drawn). Decisions 3581–3590 (`docs/decisions-pending.md`), proposed.
+Asked by the user on 15.12.2026 (in Romanian), after the notebook's second part (`docs/plan-python-notebook-2.md`): a notebook that builds a house, ground floor + one floor + roof (P+1E+Acoperiș), from AI prompts and scripts in several cells, starting from the axis distances, with rooms placed relative to each other, to the hall and to the stair. The user showed the classic space-planning picture: an adjacency graph and its rectangular dual (rooms as rectangles touching exactly where the graph has an edge; an extra node, a hall, added where the graph cannot be drawn). Decisions 3581–3591 (`docs/decisions-pending.md`), approved by the user on 15.12.2026 with the answers of §4.
 
 ## 0. The debate, in short
 
@@ -13,7 +13,7 @@ Asked by the user on 15.12.2026 (in Romanian), after the notebook's second part 
 
 ### 1.1 One model: rooms made of module cells (3581)
 
-The axis grid (the interaxes typed in a `[calc]` cell or a grid) is divided into a **module** (30 cm by default; 10 cm for partitions, to decide). A room is a set of module cells: a rectangle, an L or a T, never overlapping another. Cuts and blocks are two ways of editing the same cells, so the user moves freely between them.
+The axis grid (the interaxes typed in a `[calc]` cell or a grid) carries the structure, and a **10 cm module** carries everything else (the user's answer): structural and shell lines lie on axes, partitions on the 10 cm module. A room is a set of module cells: a rectangle, an L or a T, never overlapping another. Cuts and blocks are two ways of editing the same cells, so the user moves freely between them.
 
 | Gesture | What it does |
 |---|---|
@@ -53,7 +53,7 @@ The user's answer: the shell is **the silhouette: the lines that are not interio
 - the floor's slab on the structure's outer outline, the stair's void from the stair's block;
 - optional ring beams on the shell and structural segments.
 
-Between floors, comparing the silhouettes of P and E: a part of P not covered by E is proposed as a **terrace** or flat roof (with its parapet); a part of E beyond P is a **cantilever**, flagged for the structure. A room of kind *outside* (a loggia, a terrace drawn as a room) is left out of the union, so the shell goes round it; by default every room is inside.
+Between floors, comparing the silhouettes of P and E: a part of P not covered by E is proposed as a **terrace** or flat roof (with its parapet); a part of E beyond P is a **cantilever**, flagged for the structure. An **outdoor space** (§1.11, a dedicated object) is left out of the union, so the shell goes round it; every room is inside.
 
 ### 1.5 Rooms configured from code through Lapin's own configurator (3585)
 
@@ -89,6 +89,15 @@ The same layout data in two places: a **tool in the plan view** (Architecture �
 
 On the top floor's silhouette plus the eaves, through the existing roof engine: a rectangle gives a hipped roof unaided, an L its ridges and valleys.
 
+### 1.11 The outdoor space, a dedicated object (3591)
+
+The user's answer: wanted now, as **a dedicated object**, not a flag on a room. An *outdoor space* (terrace, loggia, balcony, porch) is drawn in the layout like a room (its own block colour and hatch) but is its own element:
+
+- in IFC an `IfcSpace` with `PredefinedType = EXTERNAL`, its kind in `Lapin_Intent`, so a BubbleBIM or other reader sees an exterior space;
+- left out of the silhouette: the shell walls go round it, its sides toward rooms become shell segments;
+- its own configurator (stage 5): kind, covered or open (a loggia under the floor above, a terrace on top), its floor build-up with a slope to a drain, railing or parapet on its open sides (from the segment roles), and whether the slab under it is the building's (a loggia) or its own (a porch on the ground);
+- counted apart in areas (not in the heated floor area), as norms ask.
+
 ## 2. The notebook
 
 ```
@@ -113,8 +122,8 @@ Every code cell replaces what it made last time (decision 3502), so a cut moved 
 | **5. Rooms' rules, stair, terraces, roof** | openings by rules through `roomOpenings`, the stair block, terraces and cantilevers, the roof | Opus |
 | **6. The example and the guide** | the P+1E+roof notebook, the user guide pages in both languages, a scene | Sonnet |
 
-## 4. Left to decide
+## 4. The user's answers (15.12.2026)
 
-1. The module: 30 cm everywhere, or the axes for structure and 10 cm for partitions?
-2. Open (MIT) or premium with a hook in the open code?
-3. An *outside* room kind (loggia, terrace) left out of the silhouette: wanted now, or later?
+1. **Module:** the axes for the structure, 10 cm for partitions.
+2. **Licence:** open, MIT.
+3. **Outdoor spaces:** now, as a dedicated object (§1.11).
