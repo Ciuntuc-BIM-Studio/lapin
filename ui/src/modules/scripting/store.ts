@@ -265,6 +265,8 @@ export function listen(): void {
     if (e.type === 'start') {
       patch.running = e.id ?? null;
       patch.runningName = e.name ?? null;
+      // A run means Python is started: a calculation cell's Run then goes into it (its names readable by the cells below).
+      if (s.status && !s.status.alive) patch.status = { ...s.status, alive: true };
     }
     if (e.type === 'done' && typeof e.id === 'number') {
       runs.delete(e.id);
@@ -277,6 +279,7 @@ export function listen(): void {
       if (!e.console) patch.errorLine = e.ok ? null : e.line ?? null;
     }
     if (e.type === 'exit') {
+      if (s.status?.alive) patch.status = { ...s.status, alive: false };
       patch.running = null;
       patch.runningName = null;
       patch.runningCellId = null;
