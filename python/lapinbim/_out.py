@@ -30,6 +30,10 @@ MAX_COLUMNS = 50
 MAX_POINTS = 5000
 
 
+class Written(dict):
+    """An item ``lapin.out`` wrote, as a dict; a cell ending with one does not echo it (it is shown in the result cell)."""
+
+
 def _number(v: Any, what: str) -> float:
     if isinstance(v, (bool, str, bytes)):
         raise TypeError(f"{what} is a number, not {v!r}.")
@@ -132,6 +136,7 @@ class Out:
         return self
 
     def _add(self, item: dict) -> dict:
+        item = Written(item)
         if self._cell is None:
             target = self._target or "_"
             self._loose.setdefault(target, []).append(item)

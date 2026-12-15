@@ -104,6 +104,14 @@ class KernelOutTests(unittest.TestCase):
         self.assertEqual(out, "1\n")
         self.assertFalse([e for e in self.k.events if e.get("type") == "results"])
 
+    def test_a_cell_ending_with_what_it_writes_does_not_echo_it(self):
+        outputs = {"source": "mine:t.py", "cells": [{"id": "a", "mode": "replace"}]}
+        out, done = self.k.run("x = 2\nlapin.out.view('Ground floor', scale=100)", outputs=outputs, result="ra", echo=True)
+        self.assertTrue(done["ok"], done)
+        self.assertEqual(out, "")
+        out, done = self.k.run("x * 3", echo=True)
+        self.assertEqual(out, "6\n")
+
 
 class KernelOutEngineTests(unittest.TestCase):
     """Against a real engine: the results go into the run's one undo step, Undo brings back the previous ones."""
