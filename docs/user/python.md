@@ -152,6 +152,29 @@ built = build(house, {
 
 It makes the walls (their axis on the layout's lines, the exterior walls facing out), a floor on each storey with the stair's opening, the rooms found in their walls with their names and functions, the terrace as an **outdoor space** (an exterior space in IFC, counted apart from the usable area), and the doors and windows the rules ask for through the room's own doors and windows. Run it again after changing an axis or a cut: the house is rebuilt and its elements keep their IDs. The example `python/examples/house_p1e.py` builds a two-storey house this way.
 
+#### Requirements: what the layout must meet
+
+Lines starting with `need` say what you want of the plan; Lapin checks each one every time the cell runs and lists them beside the drawing, ✓ met or ✗ not, with why:
+
+```
+need kitchen ~ living: open     the kitchen and the living share a side, with no wall
+need bed1 !~ kitchen            the bedroom shares no side with the kitchen
+need wc door hall               the WC has a side on the hall a door fits in (0.90 m)
+need living facade S            the living has an outside side facing south
+need bath over bath             the bathroom upstairs is over the one below
+need hall width 1.20            at least 1.20 m wide at its narrowest, inside the walls
+need living area 25..30         its net area (inside the walls) between 25 and 30 m²
+need bed1 ratio 1.5             its long side at most 1.5 times its short one
+```
+
+Instead of a room's id you may write its function, for all such rooms: `need bedroom door hall`, `need bedroom facade S,E` (either). South is down the plan unless the project's true north (Manage → Location) says otherwise. Sizes are net: each wall takes half its thickness from the room (exterior 0.30, structural 0.25, partitions 0.10 m unless the build's thicknesses are given). The list also holds each room's target area (met within 10 %), the stair in the same place on every storey, and, marked **indicative**, the sizes a room falls short of by Lapin's own rough minimums (a bedroom 2.40 m wide and 8 m², a living 3.00 m and 16 m², a bathroom 1.50 m and 3.5 m²…): these are only warnings, never a norm, and a `need` line of yours replaces them. Hover a line to light its rooms in the drawing.
+
+In Python: `lapin.layout.checks(house)` gives the same list (`failing=True` only those not met; `walls={"shell": 0.38}` counts with your thicknesses).
+
+#### Asking for a layout
+
+A prompt cell can write the layout for you. Describe the house: *a P+1E house for 4, three bedrooms upstairs, living to the south*. The answer is a layout cell (axes, the rooms with their areas, requirements, a first cut of each storey) and a code cell that builds it; Lapin reads the layout before keeping it and, if a line does not read, asks the model once to correct it. Below a layout, a prompt such as *fix the failing checks* rewrites that layout cell in place, keeping its requirements. Check the result: a small model's first cut is a start, which you then move by hand.
+
 ### A calculation note
 
 **Note view**, at the top of the notebook, shows it as a reviewer reads it: the text cells rendered, each code cell folded to its first line (**Show code** opens it), the reference cells as a short list of their names, the calculation and result cells in full, the AI prompts hidden. **Note view** again brings the cells back.
