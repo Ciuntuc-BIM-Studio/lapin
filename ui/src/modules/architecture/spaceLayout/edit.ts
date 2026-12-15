@@ -543,16 +543,33 @@ export function dropRect(d: Doc, id: string, at: P): Rect {
 }
 
 /**
- * Drop a block: a programme entry put at `at` (model metres), sized to its target area (12 m² without one), on the free cells of
- * that rectangle only. A space already on the storey is moved there (its old cells emptied).
+ * A dropped block's sides on the lines close by (mm): each side moved onto the nearest axis or line of the storey's grid (a room's
+ * side, the outline) within `reach`, so a block put against the house lines up with it instead of leaving a sliver or standing
+ * out by a module (docs/plan-space-layout.md, stage 6). A side is never moved past the opposite one.
  */
-export function drop(d: Doc, si: number, id: string, at: P): EditResult {
+export function snapRect(r: Rect, g: Grid, axes: Axes, reach: number): Rect {
+  const near = (v: number, lines: number[]) => {
+    let best = v, gap = reach + 1;
+    for (const l of lines) if (Math.abs(l - v) < gap) { best = l; gap = Math.abs(l - v); }
+    return best;
+  };
+  const xs = [...g.xs, ...axes.x.map((a) => mm(a.at))], ys = [...g.ys, ...axes.y.map((a) => mm(a.at))];
+  const o = { x1: near(r.x1, xs), y1: near(r.y1, ys), x2: near(r.x2, xs), y2: near(r.y2, ys) };
+  return o.x2 > o.x1 && o.y2 > o.y1 ? o : r;
+}
+
+/**
+ * Drop a block: a programme entry put at `at` (model metres), sized to its target area (12 m² without one), its sides snapped to
+ * the axes and lines close by (`snapRect`), on the free cells of that rectangle only. A space already on the storey is moved
+ * there (its old cells emptied).
+ */
+export function drop(d: Doc, si: number, id: string, at: P, opts: { reach?: number } = {}): EditResult {
   const s = storeyOf(d, si);
   if (typeof s === 'string') return { error: s };
   if (lockedIn(d).has(id)) return { error: LOCKED };
   const g = gridOf(s);
   for (const col of g.own) for (let j = 0; j < col.length; j++) if (col[j] === id) col[j] = null;
-  const n = fill(g, dropRect(d, id, at), id, (o) => o !== null);
+  const n = fill(g, snapRect(dropRect(d, id, at), g, d.read.axes, opts.reach ?? 300), id, (o) => o !== null);
   if (!n) return { error: 'No free cells there: drop the block on an empty part of the plan.' };
   return commit(d, si, g, knownIds(d).has(id) ? undefined : (t) => addProgramme(t, `${id} = room`));
 }
