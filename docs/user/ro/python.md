@@ -109,6 +109,49 @@ Rulează-o (**Run** sau **Shift+Enter**) și fiecare rând apare cu valorile pus
 - Formulele sunt cele ale parametrilor și ale textului viu, cu unități adăugate; unitățile merg doar în celulele de calcul.
 - **Vedere notă** arată rândurile cu valorile lor, iar **Fă un document** scrie fiecare rând în document cum e arătat. Un prompt AI de sub o celulă de calcul vede rândurile și valorile ei.
 
+### Celule de compartimentare
+
+**+ Compartimentare** adaugă o celulă care ține planul unei case ca un text scurt: axele structurii, încăperile pe care le vrei și, pentru fiecare etaj, cum îi este tăiat conturul în încăperi. Un model AI mic scrie bine un asemenea text, iar tu îl citești dintr-o privire:
+
+```
+x: A=0, B=+4.20, C=+3.60
+y: 1=0, 2=+3.60, 3=+4.20
+
+living  = room Living 16 "Living room"
+kitchen = room Kitchen 13
+hall    = room Circulation 7 "Hall"
+stair   = stair
+terrace = outdoor terrace
+
+P: x@B [ y@2 [kitchen, living], y@2.40,4.80 [wc, hall, stair] ]
+P edge kitchen|living: open
+E: x@B [ y@2 [bed1, terrace], y@2.40,4.80 [bath, hall, stair] ]
+```
+
+- **Axe**: `x:` axele verticale, `y:` cele orizontale; `+4.20` înseamnă 4,20 m după axa dinainte. Poți folosi un nume dintr-o celulă de calcul de deasupra: `B=+bay`.
+- **Programul**: câte un rând pe spațiu, `id = room Funcțiune arie "Nume"`; `stair` pentru scară, `outdoor terrace` (sau `loggia`, `balcony`, `porch`) pentru un spațiu exterior. Un spațiu pe care doar îl numești într-un etaj e ghicit după id (`bed2`, `wc`, `hall`).
+- **Tăieturile unui etaj**: `x@B [a, b]` taie pe axa B într-o parte de vest și una de est; `y@2.40,4.80 [a, b, c]` taie de două ori în trei părți, de la sud la nord. O poziție e o axă, metri (rotunjiți la 10 cm) sau `B+1.20`. `.` lasă o parte goală.
+- **Blocuri**: `E + terrace: A..B, 1..2` dă un dreptunghi unui spațiu (un L e din două blocuri); `E - …` golește unul.
+- **Laturi**: liniile dintre încăperi de pe o axă devin pereți structurali, celelalte pereți despărțitori, conturul pereții exteriori; `P edge kitchen|living: open` nu pune perete acolo (o linie de separare a încăperilor), `glazed` pune un perete cortină, `railing` o balustradă.
+
+**Run** o desenează sub celulă: fiecare etaj (filele **P**, **E**) cu încăperile colorate, numele și ariile lor față de cele dorite, pereții după rol, conturul clădirii, ce lasă neacoperit etajul de deasupra (o terasă) punctat. Erorile apar cu rândul lor. Cu Python pornit, id-ul celulei (aici `house`) ține compartimentarea pentru celulele de dedesubt. Dublu clic pe desen ca să editezi textul; desenatul cu mouse-ul vine mai târziu.
+
+**Ajustează** îndreaptă o compartimentare schițată: mută liniile dintre încăperi spre aria dorită a fiecărei încăperi (aria ei **utilă**, între pereți, cum o va face construirea), păstrând care încăperi se învecinează cu care. Pereții de pe axe rămân pe axele lor, celelalte linii merg pe pași de 10 cm; încăperile își păstrează o lățime minimă și o proporție potrivite funcțiunii (valorile implicite sunt orientative: scrie `width=2.70` sau `ratio=1.8` pe rândul încăperii din program ca să le dai pe ale tale) și lățimea unei uși pe peretele spre hol; o încăpere marcată `locked` pe rândul ei nu se mișcă, iar scara rămâne în același loc pe fiecare etaj. Propunerea e desenată punctat peste compartimentarea ta, cu aria fiecărei încăperi înainte, după și cea dorită, și cu ce nu s-a putut respecta și de ce. **Acceptă** o scrie în celulă; **Renunță** lasă compartimentarea cum era. În cod, `adjust(house, rules)` dă aceeași propunere (`["text"]`, `["layout"]`) fără să schimbe nimic.
+
+O celulă de cod de dedesubt o construiește, într-un singur pas de anulare:
+
+```python
+for s in shell(house):          # conturul fiecărui etaj, terasele propuse, consolele semnalate
+    print(s["storey"], s["area"], s["terraces"])
+built = build(house, {
+    "types": {"shell": 0.38, "structural": 0.25, "partition": 0.10},   # grosimi, sau nume de tipuri de pereți
+    "slab": 0.20,
+    "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S"}]},
+})
+```
+
+Face pereții (cu axa pe liniile compartimentării, pereții exteriori cu fața în afară), o placă pe fiecare etaj cu golul scării, încăperile găsite între pereții lor, cu nume și funcțiune, terasa ca **spațiu exterior** (un spațiu exterior în IFC, numărat separat de aria utilă) și ușile și ferestrele cerute de reguli, prin ușile și ferestrele încăperii. Rulează din nou după ce schimbi o axă sau o tăietură: casa se reface, iar elementele își păstrează ID-urile. Exemplul `python/examples/house_p1e.py` construiește așa o casă cu etaj.
+
 ### O notă de calcul
 
 **Vedere notă**, sus în notebook, îl arată cum îl citește un verificator: celulele de text redate, fiecare celulă de cod pliată la primul ei rând (**Arată codul** o deschide), celulele de referințe ca o listă scurtă cu numele lor, celulele de calcul și de rezultat întregi, prompturile AI ascunse. **Vedere notă** apăsat din nou aduce celulele înapoi.

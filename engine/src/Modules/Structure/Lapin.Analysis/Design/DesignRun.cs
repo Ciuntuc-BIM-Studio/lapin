@@ -319,7 +319,7 @@ public sealed class DesignRun
                         break;
                     }
                     var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
-                    var beff = column ? 0 : FlangeWidth(f, e, sys, members, sp.Model);
+                    var flange = column ? default : Flange(f, e, sys, members, sp.Model);
                     var endI = EndOf(e.I, e.ReleaseI[5]);
                     var endJ = EndOf(e.J, e.ReleaseJ[5]);
                     var fixedAtStart = true;
@@ -332,7 +332,8 @@ public sealed class DesignRun
                     else rootKnown = false;
                     var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys)
                     {
-                        LengthsSource = lengths, Beff = beff, SourceLength = _whole.GetValueOrDefault(src.SourceId, l),
+                        LengthsSource = lengths, Beff = flange.Beff, FlangeH1 = flange.Hf1, FlangeH2 = flange.Hf2, Flange1 = flange.Side1, Flange2 = flange.Side2,
+                        SourceLength = _whole.GetValueOrDefault(src.SourceId, l),
                         CantileverFixedAtStart = fixedAtStart, CantileverRootKnown = rootKnown,
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
@@ -508,17 +509,18 @@ public sealed class DesignRun
     /// </summary>
     /// <param name="f">The bar's frame: where the slab it was laid in is, and the section's width.</param>
     /// <param name="e">Its element: the whole span l0 is drawn from (a bar may be cut into pieces at the shells), and its ends' level.</param>
-    static double FlangeWidth(AFrame f, FrameElement e, string system, List<FrameElement> members, AnalyticalModel model)
+    static (double Beff, double Hf1, double Hf2, double Side1, double Side2) Flange(AFrame f, FrameElement e, string system, List<FrameElement> members, AnalyticalModel model)
     {
         // A slab below the axis is not a compression flange, and a member with no plan direction has no sides.
+        var none = (0.0, 0.0, 0.0, 0.0, 0.0);
         var d = e.Pj.Xy - e.Pi.Xy;
         var span = d.Length;
-        if (f.OffsetZ > 1e-6 || span < 1e-9) return 0;
+        if (f.OffsetZ > 1e-6 || span < 1e-9) return none;
         var dir = new Vec2(d.X / span, d.Y / span);
         var n = new Vec2(-dir.Y, dir.X);
         var mid = (e.Pi.Xy + e.Pj.Xy) * 0.5;
-        var rings = LevelSlab(model, mid, f.I.At.Z);
-        if (rings == null) return 0;
+        if (LevelSlab(model, mid, f.I.At.Z) is not { } slabs) return none;
+        var rings = slabs.SelectMany(s => s.Rings).ToList();
         var l0 = system switch
         {
             "cantilever" => 2 * e.L,
@@ -530,12 +532,12 @@ public sealed class DesignRun
         var reach = Math.Min(0.5 * l0, 200);
         var neighbours = members.Where(x => x.SourceId != e.SourceId && Math.Abs(x.Pj.Z - x.Pi.Z) < 1e-6 && Math.Abs(x.Pi.Z - e.Pi.Z) < 0.1)
             .Select(x => (Mid: (x.Pi.Xy + x.Pj.Xy) * 0.5, Dir: x.Pj.Xy - x.Pi.Xy)).ToList();
-        double Side(Vec2 side)
+        double Side(List<Vec2[]> of, Vec2 side)
         {
             // From the axis outwards: the slab's first stretch on that side ends at its edge, or runs past the search's reach,
             // where eq. 5.7a's 0.2 l0 cap governs and a b_i of 0.5 l0 already yields it; a side the slab does not reach is 0.
             var into = new List<(double, double)>();
-            Polygon2.InsideIntervals(rings, mid, mid + side * reach, 0, 1, into);
+            Polygon2.InsideIntervals(of, mid, mid + side * reach, 0, 1, into);
             double edge = double.NaN;
             foreach (var (from, to) in into)
             {
@@ -554,17 +556,28 @@ public sealed class DesignRun
             }
             return Math.Min(edge, web);
         }
-        var beff = ConcreteDesign.EffectiveFlange(Side(n), Side(-n), f.Source.Section.Shape.Width, l0);
-        return beff > f.Source.Section.Shape.Width ? beff : 0;
+        // Each side's own b_eff,i, kept apart: 6.2.4's web–flange shear takes the larger overhang's force, not the two summed.
+        var bw = f.Source.Section.Shape.Width;
+        var side1 = ConcreteDesign.FlangeSide(Side(rings, n), l0);
+        var side2 = ConcreteDesign.FlangeSide(Side(rings, -n), l0);
+        // 6.2.4's hf is the depth of the slab at the junction, taken per overhang: two slabs of different depths may meet one beam,
+        // and the thinner divides the stress the higher.
+        double Hf(Vec2 side)
+        {
+            var depths = slabs.Where(s => Side(s.Rings, side) > 0).Select(s => s.Hf).ToList();
+            return depths.Count == 0 ? 0 : depths.Min();
+        }
+        var (hf1, hf2) = (Hf(n), Hf(-n));
+        return side1 + side2 > 0 ? (bw + side1 + side2, side1 > 0 ? hf1 : 0, side2 > 0 ? hf2 : 0, side1, side2) : none;
     }
 
     /// <summary>
     /// The plan rings (outsides anticlockwise, holes clockwise) of the slabs at the level of a point, whose plan reaches it; null
     /// when no slab is there.
     /// </summary>
-    static List<Vec2[]>? LevelSlab(AnalyticalModel model, Vec2 at, double z)
+    static List<(List<Vec2[]> Rings, double Hf)>? LevelSlab(AnalyticalModel model, Vec2 at, double z)
     {
-        var rings = new List<Vec2[]>();
+        var found = new List<(List<Vec2[]>, double)>();
         foreach (var s in model.Shells.GroupBy(s => s.Source.SourceId).Select(g => g.First().Source))
         {
             if (s.Kind != "slab" || s.Outline is not { Count: >= 3 } outline || Math.Abs(s.Z + Vec2.Dot(s.Gradient, at) - z) > 0.02) continue;
@@ -573,9 +586,11 @@ public sealed class DesignRun
             // The beam's axis may lie on the slab's edge; a point just inside each side tells whether the slab reaches it.
             if (Polygon2.Inside(slab, at) || Polygon2.Inside(slab, at + new Vec2(0.03, 0)) || Polygon2.Inside(slab, at - new Vec2(0.03, 0))
                 || Polygon2.Inside(slab, at + new Vec2(0, 0.03)) || Polygon2.Inside(slab, at - new Vec2(0, 0.03)))
-                rings.AddRange(slab);
+            {
+                found.Add((slab, s.Thickness));
+            }
         }
-        return rings.Count > 0 ? rings : null;
+        return found.Count > 0 ? found : null;
     }
 
     /// <summary>The span/depth system (Table 7.4N): given, or from its ends (a free end a cantilever; an end continuing into another beam in line).</summary>
@@ -1070,7 +1085,8 @@ public sealed class DesignRun
     /// simplified 1.15 of an interior column (Figure 6.21N) only where 6.4.3's conditions hold — the lateral stability not from the
     /// slabs and columns' frames, the adjacent spans within 25% — and otherwise 6.4.3's general expression from the unbalanced moment
     /// the slab hands the column (eq. 6.39 with W1 of eq. 6.41 at a rectangular column, one β a column axis; eq. 6.42 at a round
-    /// one); the check's note says which and why, and shows the moment. Where vEd at u1 passes vRd,c the check designs the punching shear
+    /// one), in a seismic bound with the pieces' modes summed before they are combined (<see cref="AnalysisRun.JointActions"/>);
+    /// the check's note says which and why, and shows the moment. Where vEd at u1 passes vRd,c the check designs the punching shear
     /// reinforcement of 6.4.5 and lays it out as 9.4.3 asks (<see cref="ConcreteDesign.PunchingReinforcement"/>): the area of one
     /// perimeter of legs, the radial and tangential spacings, at least two perimeters, and uout, the perimeter beyond which no leg
     /// is needed, the outermost one kd inside it (6.4.5(4)). It also reads the bottom bars through each column, which 9.4.1(3) asks
@@ -1250,10 +1266,16 @@ public sealed class DesignRun
                 onBeams.Add(shown);
                 continue;
             }
-            var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();
             // The slab hands the column below its load less what the column above already brings, both compressions: the piece that
             // goes down from the node counts +, the one that goes up − (one column below alone gives −N at its top end).
             var sign = list.Select(x => p.Nodes[n].Z >= (x.End == 0 ? sp.Frames[x.Member].J : sp.Frames[x.Member].I).At.Z ? 1 : -1).ToList();
+            // What the pieces hand the node in each ultimate set (a section's forces are read on its positive face, the part after
+            // it acting on the part before, and the pieces stand on either side of the joint, so each is turned into the joint's own
+            // action by the sign the reaction VEd takes). A seismic bound's AEd is combined from the pieces' summed modes, never
+            // from each piece's own AEd, a magnitude that would cancel what the modes add (and add what they cancel).
+            // The moment is given on the column's own axes 2 and 3 — the axes the solver turned by the frame's rotation, so a turned
+            // column's moment lands on its own sides too — and a seismic bound's modes are combined there, where they keep their signs.
+            var joint = Run.JointActions(list.Select((x, i) => new AnalysisRun.JointEnd(x.Member, x.End, -sign[i])).ToList(), list[Support(n, list)].Member);
             var j = at[n];
             // A region that misses this column's strip is told of here, where the check reaches the column: a top-up set drawn round
             // one interior column says nothing about the edge columns the check leaves out.
@@ -1278,45 +1300,27 @@ public sealed class DesignRun
             // Crushing at u0 (6.4.5(3)) is tracked apart from the worst utilisation: a combination whose resistance floors at
             // zero reads infinite utilisation, and the strict worst-utilisation pick would hide another combination's crushing.
             var worstVEd0Ratio = 0.0;
-            for (var si = 0; si < sets.Count && si < forces[0].Count && si < nodal.Count; si++)
+            for (var si = 0; si < sets.Count && si < joint.Count && si < nodal.Count; si++)
             {
-                var vEd = 0.0;
-                for (var i = 0; i < list.Count; i++)
-                {
-                    var sections = forces[i][si].Sections;
-                    vEd += -sign[i] * (list[i].End == 0 ? sections[0] : sections[^1]).N;
-                }
+                var vEd = joint[si].N;
                 if (vEd <= 0) continue;
                 var beta = Beta;
                 var moment = 0.0;
                 if (!simplified)
                 {
-                    // The unbalanced moment the slab hands the column in this combination: each of the column's pieces where it meets
-                    // the slab carries the same transfer with opposite signs (a section's forces are read on its positive face, the part
-                    // after it acting on the part before, and the pieces stand on either side of the joint), so each is turned into the
-                    // joint's own action by the sign the reaction VEd takes, then summed on the plan axes and onto the column's axes 2
-                    // and 3 — the axes the solver turned by the frame's rotation, so a turned column's moment lands on its own sides too.
-                    double alongX = 0, alongY = 0;
-                    for (var i = 0; i < list.Count; i++)
-                    {
-                        var e = sp.Members[list[i].Member];
-                        var sec = list[i].End == 0 ? forces[i][si].Sections[0] : forces[i][si].Sections[^1];
-                        alongX += -sign[i] * (sec.My * e.Ey.X + sec.Mz * e.Ez.X);
-                        alongY += -sign[i] * (sec.My * e.Ey.Y + sec.Mz * e.Ez.Y);
-                    }
-                    var own = sp.Members[list[Support(n, list)].Member];
+                    // The unbalanced moment the slab hands the column in this combination, on the column's axes 2 and 3.
+                    var (m2, m3) = (Math.Abs(joint[si].M2), Math.Abs(joint[si].M3));
                     // 6.4.3's c1 is the column's side parallel to the eccentricity: the moment about its axis 2 bends it along axis 3
                     // (its width) and the one about axis 3 along axis 2 (its depth), whatever the column's turn — the bounding extents
                     // cw and cd stay the rebar strip's. One β an axis, and the larger governs a biaxial transfer; each keeps its moment.
                     if (round)
                     {
                         // A round column has no sides to tell the axes apart: eq. 6.42 takes the moment's resultant in plan.
-                        moment = Math.Sqrt(alongX * alongX + alongY * alongY);
+                        moment = Math.Sqrt(m2 * m2 + m3 * m3);
                         beta = ConcreteDesign.BetaCircle(moment, vEd, sh.Width, d);
                     }
                     else
                     {
-                        var (m2, m3) = (Math.Abs(alongX * own.Ey.X + alongY * own.Ey.Y), Math.Abs(alongX * own.Ez.X + alongY * own.Ez.Y));
                         var (beta2, beta3) = (
                             ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(sh.Width, sh.Depth), m2, vEd, u1, ConcreteDesign.W1Rectangle(sh.Width, sh.Depth, d)),
                             ConcreteDesign.BetaGeneral(ConcreteDesign.MomentK(sh.Depth, sh.Width), m3, vEd, u1, ConcreteDesign.W1Rectangle(sh.Depth, sh.Width, d)));

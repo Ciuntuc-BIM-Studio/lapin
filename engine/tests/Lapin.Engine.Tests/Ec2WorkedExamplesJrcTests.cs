@@ -22,12 +22,17 @@ public class Ec2WorkedExamplesJrcTests
     static Check Get(List<Check> cs, string key) => cs.Single(c => c.Key == key);
     static double V(Check c, string name) => c.Values.Single(v => v.Name == name).Value;
 
-    // The JRC's beam: b_w = 250 mm, h = 500 mm, l = 7125 mm, b_1 = b_2 = 2875 mm.
-    const double L = 7.125, B1 = 2.875, B2 = 2.875, Bw = 0.25;
+    // The JRC's beam: b_w = 250 mm, h = 500 mm, l = 7125 mm, b_1 = b_2 = 2875 mm, the flange 180 mm thick.
+    const double L = 7.125, B1 = 2.875, B2 = 2.875, Bw = 0.25, Hf = 0.18;
     const double SlabL = 6.0;
 
-    static ConcreteMember Beam(double beff = 0) => new(Bw, 0.5, L, false, C25, L, L) { Beff = beff };
+    static ConcreteMember Beam(double beff = 0, double hf = 0) =>
+        new(Bw, 0.5, L, false, C25, L, L) { Beff = beff, FlangeH1 = hf, FlangeH2 = hf, Flange1 = hf > 0 ? beff / 2 - Bw / 2 : 0, Flange2 = hf > 0 ? beff / 2 - Bw / 2 : 0 };
     static double MidSpan => ConcreteDesign.EffectiveFlange(B1, B2, Bw, 0.85 * L);
+
+    /// <summary>The JRC's shear at the section just past a support (their VEd,red at distance d) with a sagging moment there.</summary>
+    static ForceSet Shear(double v) =>
+        new("uls/test", "test", [new Section(0, 0, v, 0, 0, 0, 0), new Section(0.372, 0, v, 0, 0, 0, 43), new Section(L, 0, 0, 0, 0, 0, 89.3)], L);
 
     [Fact]
     public void Clause_5_3_2_1_effective_flange_width_of_the_JRC_T_beam()
@@ -87,6 +92,42 @@ public class Ec2WorkedExamplesJrcTests
         var c = C25 with { Ndp = capped };
         Assert.Equal(0.95 * 0.372, c.LeverArm(0, 0.372), 12);
         Assert.Equal(C25.LeverArm(C25.KPrime, 0.372), c.LeverArm(c.KPrime, 0.372), 12);
+    }
+
+    [Fact]
+    public void Clause_6_2_4_web_flange_shear_of_the_JRC_T_beam_at_support_A()
+    {
+        // JRC "Eurocode 2: design of concrete buildings - Worked examples" §3.2.1.4, printed pages 61-63: the T-beam of axis 2 at
+        // support A, b_w 250 mm, h 500, d 372, b_eff 2611.2 mm (5.3.2.1, the test above), hf 180 mm, C25/30, VEd,red 115.52 kN.
+        // vEd = ½(b_eff − b_w)/b_eff · VEd/(z hf) = (1180.6/2611.2)·115.52/(0.9·0.372·0.180) = 0.45213·1916.94 = 866.7 kN/m² (0.87,
+        // page 62). c.Cover 112 mm gives d = 372 and z = 0.9 d = 334.8 mm.
+        var (checks, _) = ConcreteMembers.Check(Beam(MidSpan, Hf), [Shear(115.52)]);
+        var ws = Get(checks, "concrete.flangeShear");
+        Assert.Equal(866.7, V(ws, "vEd"), 0);
+        Assert.Equal(1.180625, V(ws, "b_i"), 6);
+        Assert.Equal(0.18, V(ws, "h_f"), 9);
+        // k fctd (6.2.4(6)): fctd = αct fctk,0.05/γc = 1.0·0.7·2.56496/1.5 = 1.19698 MPa (page 62: 1.8/1.5 = 1.2), k = 0.4: 0.47879 MPa
+        // = 478.8 kN/m², under the 866.7: the junction needs transverse reinforcement (the JRC's conclusion at 0.87 > 0.48).
+        Assert.Equal(1196.98, V(ws, "fctd"), 1);
+        Assert.Equal(478.79, V(ws, "k fctd"), 1);
+        // Past k fctd, 6.2.4(4): cot θf = 2.0 (the compression flange's limit, 6.2.4(4)'s recommended value, the strut carrying
+        // 0.54·16 666.7·0.4 = 3600 kN/m²) and Asf/sf = vEd hf/(cot θf fywd) = 866.7·0.18/(2.0·434 782.6) = 1.794 cm²/m (0.18 mm²/mm,
+        // page 63: ϕ8/250 = 0.20). The strut at cot θf = 1 carries 0.5 ν1 fcd = 4500 kN/m²: utilisation 866.7/4500 = 0.1926.
+        Assert.Equal(2.0, V(ws, "cot θf"), 9);
+        Assert.Equal(3600, V(ws, "vRd,max"), 0);
+        Assert.Equal(1.7941, V(ws, "Asf/sf"), 3);
+        Assert.Equal(0.1926, ws.Utilisation, 4);
+        Assert.Contains("transverse bars", ws.Note);
+        // A shear the strut cannot carry even at cot θf = 1 (over 4500 kN/m², some 600 kN here) fails the check, and no bar is
+        // designed: the flange is too thin or the web too narrow (6.2.4(4), eq. 6.22).
+        var (over, _) = ConcreteMembers.Check(Beam(MidSpan, Hf), [Shear(640)]);
+        var fail = Get(over, "concrete.flangeShear");
+        Assert.True(fail.Utilisation > 1);
+        Assert.Equal(0, V(fail, "Asf/sf"), 9);
+        Assert.Equal(1.0, V(fail, "cot θf"), 9);
+        Assert.Contains("strut's capacity", fail.Note);
+        // A beam with no slab has no flange, and so no junction to check.
+        Assert.DoesNotContain(ConcreteMembers.Check(Beam(MidSpan), [Shear(115.52)]).Checks, c => c.Key == "concrete.flangeShear");
     }
 
     [Fact]

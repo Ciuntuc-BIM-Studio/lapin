@@ -76,6 +76,11 @@ public sealed class NdpRuleSection : IRuleSection
         new("deflectionLimit", 100, 1000, "7.4.1(4)'s span/deflection limit"),
         new("betaLong", 0.1, 1.0, "7.4.3(3)'s β for sustained loads"),
         new("creep", 0.0, 10.0, "the creep coefficient φ(∞,t0) of 7.4.3(5)"),
+        new("sigmaCpK1", 0.0, 0.5, "k1 of 6.2.2(1), σcp's coefficient in VRd,c"),
+        new("alphaCt", 0.5, 1.5, "αct of 3.1.6(2)P, fctd's coefficient"),
+        new("flangeShearK", 0.0, 1.0, "k of 6.2.4(6), the web–flange junction's k fctd"),
+        new("cotThetaFCompression", 1.0, 2.5, "the largest cot θf of a compression flange (6.2.4(4))"),
+        new("cotThetaFTension", 1.0, 2.0, "the largest cot θf of a tension flange (6.2.4(4))"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -208,6 +213,11 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "deflectionLimit") is { } dl) p = p with { DeflectionLimit = dl };
         if (D(values, "betaLong") is { } bl) p = p with { BetaLong = bl };
         if (D(values, "creep") is { } cr) p = p with { Creep = cr };
+        if (D(values, "sigmaCpK1") is { } sk1) p = p with { SigmaCpK1 = sk1 };
+        if (D(values, "alphaCt") is { } act) p = p with { AlphaCt = act };
+        if (D(values, "flangeShearK") is { } fk) p = p with { FlangeShearK = fk };
+        if (D(values, "cotThetaFCompression") is { } tfc) p = p with { CotThetaFCompression = tfc };
+        if (D(values, "cotThetaFTension") is { } tft) p = p with { CotThetaFTension = tft };
         return p;
     }
 

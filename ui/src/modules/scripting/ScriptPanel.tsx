@@ -13,6 +13,7 @@ import {
   ArrowUp,
   BookOpen,
   Calculator,
+  LayoutGrid,
   FileOutput,
   Circle,
   Code2,
@@ -53,6 +54,7 @@ import { CodeEditor } from './CodeEditor';
 import { ResultCell, useResultRefresh } from './ResultCell';
 import { NoteView } from './NoteView';
 import { CalcBody } from './CalcCell';
+import { LayoutBody } from './LayoutCell';
 import { namespaces, scriptName, walk, type Completion } from './logic';
 import { trustQuestion, TRUST_WARNING } from './trust';
 import { parseHeader } from './header';
@@ -99,6 +101,7 @@ import {
   run,
   runAllCells,
   runCalcCell,
+  runLayoutCell,
   runCell,
   runPromptCell,
   saveRecording,
@@ -389,7 +392,8 @@ function CellCard({ cell, index, total, active, spaces }: {
   const badge = cell.kind === 'code'
     ? (isRunningThis ? '[*]' : cell.execCount != null ? `[${cell.execCount}]${cell.stale ? '•' : ''}` : '[ ]')
     : cell.kind === 'refs' ? (cell.execCount != null ? `[${cell.execCount}]${cell.stale ? '•' : ''}` : 'REF')
-    : cell.kind === 'prompt' ? 'AI' : cell.kind === 'calc' ? (cell.calc ? `=${cell.stale ? '•' : ''}` : '=') : 'MD';
+    : cell.kind === 'prompt' ? 'AI' : cell.kind === 'calc' ? (cell.calc ? `=${cell.stale ? '•' : ''}` : '=')
+    : cell.kind === 'layout' ? `▦${cell.layout && cell.stale ? '•' : ''}` : 'MD';
 
   return (
     <div
@@ -400,7 +404,7 @@ function CellCard({ cell, index, total, active, spaces }: {
     >
       <div className="nb-cell-bar">
         <span className="nb-badge" data-no-i18n>{badge}</span>
-        <span className="nb-kind-label">{cell.kind === 'code' ? 'Python' : cell.kind === 'refs' ? 'References' : cell.kind === 'prompt' ? 'AI prompt → Python' : cell.kind === 'calc' ? 'Calculation' : 'Markdown'}</span>
+        <span className="nb-kind-label">{cell.kind === 'code' ? 'Python' : cell.kind === 'refs' ? 'References' : cell.kind === 'prompt' ? 'AI prompt → Python' : cell.kind === 'calc' ? 'Calculation' : cell.kind === 'layout' ? 'Space layout' : 'Markdown'}</span>
         <CellIdLabel cell={cell} />
         <span className="grow" />
 
@@ -439,6 +443,13 @@ function CellCard({ cell, index, total, active, spaces }: {
         {cell.kind === 'calc' && (
           <button type="button" className="btn nb-btn-sm primary" data-action="nb-run-calc" disabled={running || !cell.source.trim()} onClick={() => void runCalcCell(cell.id)}
             title="Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI">
+            <Play size={12} /> Run
+          </button>
+        )}
+
+        {cell.kind === 'layout' && (
+          <button type="button" className="btn nb-btn-sm primary" data-action="nb-run-layout" disabled={running || !cell.source.trim()} onClick={() => void runLayoutCell(cell.id)}
+            title="Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout">
             <Play size={12} /> Run
           </button>
         )}
@@ -496,6 +507,7 @@ function CellCard({ cell, index, total, active, spaces }: {
         )}
 
         {cell.kind === 'calc' && <CalcBody cell={cell} />}
+        {cell.kind === 'layout' && <LayoutBody cell={cell} />}
 
         {cell.kind === 'markdown' && (
           editingMd ? (
@@ -556,7 +568,7 @@ function CellCard({ cell, index, total, active, spaces }: {
         </div>
       )}
 
-      {(isRunnable(cell) || (cell.kind === 'calc' && !cell.calc)) && cell.outputs && cell.outputs.length > 0 && (
+      {(isRunnable(cell) || (cell.kind === 'calc' && !cell.calc) || cell.kind === 'layout') && cell.outputs && cell.outputs.length > 0 && (
         <div className="nb-cell-outputs">
           <div className="nb-cell-outputs-head">
             <span className="muted small">Output</span>
@@ -710,6 +722,7 @@ export function ScriptPanel() {
                 <button type="button" className="btn" data-action="nb-add-markdown" onClick={() => addCell('markdown')}><FileText size={13} /> + Text</button>
                 <button type="button" className="btn" data-action="nb-add-prompt" onClick={() => addCell('prompt')}><Sparkles size={13} /> + AI prompt</button>
                 <button type="button" className="btn" data-action="nb-add-calc" onClick={() => addCell('calc')} title="Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)"><Calculator size={13} /> + Calculation</button>
+                <button type="button" className="btn" data-action="nb-add-layout" onClick={() => addCell('layout')} title="Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it"><LayoutGrid size={13} /> + Layout</button>
                 <button type="button" className="btn" data-action="nb-add-refs" onClick={() => startPick(null)} title="Pick elements, a point or a part in the plan or the 3D view into the references cell (Ctrl+Shift+R in a cell)"><Crosshair size={13} /> + Reference</button>
               </div>
             </div>}

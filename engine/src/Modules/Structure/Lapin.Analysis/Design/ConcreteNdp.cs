@@ -76,6 +76,13 @@ namespace Lapin.Analysis.Design;
 /// The creep coefficient φ(∞,t0) that 7.4.3(5) eq. 7.20 puts in Ec,eff = Ecm/(1 + φ): 2.0 recommended as an indicative
 /// long-term value (not an EN 1992-1-1 NDP; the user's to give from Annex B or the guide's Table 3.1.14.a).
 /// </param>
+/// <param name="SigmaCpK1">k1 of 6.2.2(1) eq. 6.2a/b, the axial stress's coefficient in VRd,c (0.15 recommended).</param>
+/// <param name="AlphaCt">αct of 3.1.6(2)P, the concrete's design tensile strength's coefficient (1.0 recommended).</param>
+/// <param name="FlangeShearK">
+/// k of 6.2.4(6): up to k fctd the web–flange junction needs no transverse reinforcement above flexure's (0.4 recommended).
+/// </param>
+/// <param name="CotThetaFCompression">The largest cot θf of a compression flange, 6.2.4(4) (2.0 recommended).</param>
+/// <param name="CotThetaFTension">The largest cot θf of a tension flange, 6.2.4(4) (1.25 recommended).</param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -91,7 +98,9 @@ public sealed record ConcreteNdp(
     double WmaxXd1 = 0.3, double WmaxXd2 = 0.3, double WmaxXd3 = 0.3, double WmaxXs1 = 0.3, double WmaxXs2 = 0.3, double WmaxXs3 = 0.3,
     double WmaxXa1 = 0.3, double WmaxXa2 = 0.3, double WmaxXa3 = 0.3,
     double K1 = 0.8, double K2 = 0.5, double K3 = 3.4, double K4 = 0.425, double Kt = 0.4,
-    double DeflectionLimit = 250, double BetaLong = 0.5, double Creep = 2.0)
+    double DeflectionLimit = 250, double BetaLong = 0.5, double Creep = 2.0,
+    double SigmaCpK1 = 0.15, double AlphaCt = 1.0,
+    double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";

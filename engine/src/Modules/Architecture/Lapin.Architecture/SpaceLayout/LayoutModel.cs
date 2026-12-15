@@ -1,0 +1,142 @@
+using System.Globalization;
+using System.Text;
+
+namespace Lapin.Architecture.SpaceLayout;
+
+/// <summary>
+/// A space layout (docs/plan-space-layout.md, decisions 3581–3591, stage 1): the structure's axes, a module for everything
+/// else (10 cm by default), a programme of spaces (rooms, the stair, outdoor spaces) and, per storey, the cells each space
+/// takes, written as a cut tree and/or blocks. Lapin's own code (MIT); the text is read by <see cref="LayoutText"/>, the
+/// cells, segments, roles and the silhouette are worked out by <see cref="LayoutPlan"/>.
+/// </summary>
+public sealed record Layout(
+    string? Title,
+    IReadOnlyList<LayoutAxis> AxesX,
+    IReadOnlyList<LayoutAxis> AxesY,
+    long Module,
+    IReadOnlyList<LayoutSpace> Programme,
+    IReadOnlyList<StoreyLayout> Storeys,
+    IReadOnlyList<LayoutDiagnostic> Diagnostics)
+{
+    public bool Ok => !Diagnostics.Any(d => d.Error);
+    public IEnumerable<LayoutDiagnostic> Errors => Diagnostics.Where(d => d.Error);
+    public IEnumerable<LayoutDiagnostic> Warnings => Diagnostics.Where(d => !d.Error);
+    public LayoutSpace? Space(string id) => Programme.FirstOrDefault(s => s.Id == id);
+    public IReadOnlyList<LayoutAxis> Axes(char dir) => dir == 'x' ? AxesX : AxesY;
+}
+
+/// <summary>An axis of the structure: its name ("B", "2") and where it lies, as written (worked out by <see cref="LayoutPlan"/>, with the notebook's values).</summary>
+public sealed record LayoutAxis(string Name, Pos Expr, int Line);
+
+/// <summary>The kinds of space: a room, the stair (a block through the floors) and an outdoor space (decision 3591).</summary>
+public static class SpaceKinds
+{
+    public const string Room = "room", Stair = "stair", Outdoor = "outdoor";
+    public static readonly string[] All = [Room, Stair, Outdoor];
+    /// <summary>The kinds of outdoor space (decision 3591).</summary>
+    public static readonly string[] OutdoorKinds = ["terrace", "loggia", "balcony", "porch"];
+    /// <summary>Whether a space of this kind is inside the building (in the silhouette).</summary>
+    public static bool Inside(string kind) => kind != Outdoor;
+}
+
+/// <summary>
+/// A programme entry: its id (what the layout names it by), kind, function (a room's, or an outdoor space's kind), target net
+/// area (m²) and name. <paramref name="Declared"/> false: named in a storey only, its kind and function guessed from its id.
+/// What Adjust (<see cref="LayoutAdjust"/>, decision 3588) holds it to beyond the defaults by function: <paramref name="MinWidth"/>
+/// (<c>width=2.70</c>), <paramref name="MaxRatio"/> (<c>ratio=1.8</c>) and <paramref name="Locked"/> (<c>locked</c>: its lines stay).
+/// </summary>
+public sealed record LayoutSpace(string Id, string Kind, string? Function, double? Target, string? Name, int Line, bool Declared = true,
+    double? MinWidth = null, double? MaxRatio = null, bool Locked = false)
+{
+    /// <summary>The name the room is given: its own, else its function, else its id.</summary>
+    public string DisplayName => Name ?? (Kind == SpaceKinds.Outdoor ? Cap(Function ?? "terrace") : Function is { Length: > 0 } f ? f : Kind == SpaceKinds.Stair ? "Stair" : Id);
+    /// <summary>The function written on the room (IfcSpace ObjectType).</summary>
+    public string RoomFunction => Kind switch
+    {
+        SpaceKinds.Stair => Function ?? "Circulation",
+        SpaceKinds.Outdoor => Cap(Function ?? "terrace"),
+        _ => Function ?? "",
+    };
+    static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}
+
+/// <summary>One storey's layout: its name ("P", "E"), its region (the axes' extent unless given), its cut tree and its other statements in order.</summary>
+public sealed record StoreyLayout(string Name, Range2? Region, CutNode? Tree, IReadOnlyList<StoreyOp> Ops, int Line);
+
+/// <summary>A cut tree's node: a space (or nothing), or a region cut in parts.</summary>
+public abstract record CutNode(int Line, int Col);
+/// <summary>A part given to a space; <paramref name="Space"/> null: left empty (outside the building).</summary>
+public sealed record CutLeaf(string? Space, int Line, int Col) : CutNode(Line, Col);
+/// <summary>A region cut by lines across <paramref name="Dir"/> ('x': vertical lines at these x, parts west to east; 'y': horizontal lines, parts south to north).</summary>
+public sealed record CutSplit(char Dir, IReadOnlyList<Pos> At, IReadOnlyList<CutNode> Parts, int Line, int Col) : CutNode(Line, Col);
+
+/// <summary>A rectangle in layout coordinates: x from <paramref name="X1"/> to <paramref name="X2"/>, y from <paramref name="Y1"/> to <paramref name="Y2"/>.</summary>
+public sealed record Range2(Pos X1, Pos X2, Pos Y1, Pos Y2);
+
+/// <summary>What a storey says after its tree, in order.</summary>
+public abstract record StoreyOp(int Line);
+/// <summary><c>P + hall: B..C, 1..2</c>: the rectangle's cells given to a space (taken from whoever had them): blocks, L and T shapes.</summary>
+public sealed record BlockOp(string Space, Range2 Range, int Line) : StoreyOp(Line);
+/// <summary><c>P - C..D, 2..3</c>: the rectangle's cells left empty.</summary>
+public sealed record ClearOp(Range2 Range, int Line) : StoreyOp(Line);
+/// <summary><c>P edge living|kitchen: open</c>: every piece between two spaces (or a space and <c>outside</c>) given a role.</summary>
+public sealed record EdgeBetweenOp(string A, string B, string Role, int Line) : StoreyOp(Line);
+/// <summary><c>P edge x=A 1..2: glazed</c>: the pieces on a line, between two positions along it, given a role.</summary>
+public sealed record EdgeLineOp(char Dir, Pos At, Pos From, Pos To, string Role, int Line) : StoreyOp(Line);
+
+/// <summary>A problem found in the text: an error stops the layout, a warning says what was guessed or looks wrong.</summary>
+public sealed record LayoutDiagnostic(int Line, int Col, string Message, bool Error)
+{
+    public override string ToString() => Line > 0 ? $"{(Error ? "Error" : "Warning")} at line {Line}: {Message}" : $"{(Error ? "Error" : "Warning")}: {Message}";
+}
+
+/// <summary>The roles a segment has (decision 3582).</summary>
+public static class SegmentRoles
+{
+    public const string Shell = "shell", Structural = "structural", Partition = "partition", Open = "open", Glazed = "glazed", Railing = "railing", None = "none";
+    public static readonly string[] All = [Shell, Structural, Partition, Open, Glazed, Railing, None];
+    /// <summary>The roles that become a wall (of the role's type).</summary>
+    public static bool IsWall(string role) => role is Shell or Structural or Partition;
+}
+
+/// <summary>
+/// A position along x or y: a sum of terms, each a number (metres), an axis's name or a value given by the notebook (a name),
+/// times numbers; a leading <c>+</c> or <c>-</c> measures from the start or the end of the part being cut (in an axis line,
+/// from the axis before). Numbers are snapped to the layout's module, axes are kept exact.
+/// </summary>
+public sealed record Pos(PosRelative Relative, IReadOnlyList<PosTerm> Terms)
+{
+    public override string ToString()
+    {
+        var sb = new StringBuilder();
+        if (Relative == PosRelative.FromStart) sb.Append('+');
+        else if (Relative == PosRelative.FromEnd) sb.Append('-');
+        for (var i = 0; i < Terms.Count; i++)
+        {
+            var t = Terms[i];
+            if (i > 0) sb.Append(t.Negative ? '-' : '+');
+            else if (t.Negative && Relative == PosRelative.None) sb.Append('-');
+            sb.Append(string.Join("*", t.Factors.Select(f => f.ToString())));
+        }
+        return sb.ToString();
+    }
+}
+
+public enum PosRelative { None, FromStart, FromEnd }
+
+/// <summary>A product of factors, added or taken away.</summary>
+public sealed record PosTerm(bool Negative, IReadOnlyList<PosFactor> Factors);
+
+/// <summary>A number (as written) or a name (an axis, or a notebook's value).</summary>
+public sealed record PosFactor(double? Number, string? Name, string Text)
+{
+    public override string ToString() => Text;
+}
+
+/// <summary>Millimetres, the unit layout coordinates are held in (whole numbers: cells compare exactly).</summary>
+public static class Mm
+{
+    public static long Of(double metres) => (long)Math.Round(metres * 1000.0, MidpointRounding.AwayFromZero);
+    public static double M(long mm) => mm / 1000.0;
+    public static string Text(long mm) => (mm / 1000.0).ToString("0.###", CultureInfo.InvariantCulture);
+}

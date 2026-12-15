@@ -168,7 +168,7 @@ describe('a provider that generates data', () => {
     setPlantCache(cache);
     const a = dataProvider();
     const ra = addPlantProvider(a.provider);
-    if (plantSlot(LIME, 1)) slotPrototype(plantSlot(LIME, 1)!, LIME);
+    slotPrototype(plantSlot(LIME, 1)!, LIME);
     await whenPlantProvidersIdle();
     ra();
     const b = dataProvider({ version: '2.14.0' });

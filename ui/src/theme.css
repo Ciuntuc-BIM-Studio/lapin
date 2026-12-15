@@ -2992,6 +2992,20 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-calc-line.nb-calc-failed code { color: var(--err); }
 .nb-calc-error { color: var(--err); font-size: 12px; }
 .nb-calc-pending { color: var(--ink-muted); white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 0; }
+/* Space layout cells (docs/plan-space-layout.md, stage 1): the plan the engine read, its storeys, its legend. */
+.nb-layout { padding: 4px 6px; }
+.nb-layout-svg { display: block; max-width: 520px; max-height: 420px; background: var(--bg, #fff); }
+.nb-layout-svg text { font-family: inherit; fill: var(--ink, #222); }
+.nb-layout-tabs { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.nb-layout-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; color: var(--ink-muted, #666); }
+.nb-layout-key { display: inline-flex; align-items: center; gap: 4px; }
+.nb-layout-warnings p, .nb-layout-errors p { margin: 2px 0; }
+.nb-layout-proposal { margin-top: 6px; padding: 4px 6px; border-left: 3px solid #e67e22; }
+.nb-layout-proposal p { margin: 2px 0; }
+.nb-layout-report { border-collapse: collapse; margin: 4px 0; }
+.nb-layout-report th, .nb-layout-report td { padding: 1px 8px 1px 0; text-align: right; }
+.nb-layout-report th:first-child, .nb-layout-report td:first-child { text-align: left; }
+
 .nb-calc-input { width: 100%; box-sizing: border-box; resize: vertical; border: 0; outline: none; padding: 8px 10px; background: transparent; color: var(--ink); font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .nb-res-stale { display: inline-flex; align-items: center; gap: 3px; color: var(--warn); font-size: 11px; font-weight: 600; }
 .nb-res-body { padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 8px; }

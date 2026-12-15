@@ -111,6 +111,49 @@ Run it (**Run** or **Shift+Enter**) and each line is shown with its values put i
 - The formulas are those of parameters and live text, with units added; units work in calculation cells only.
 - The **Note view** shows the lines with their values, and **Make a document** writes each line into the document as it is shown. An AI prompt below a calculation cell sees its lines and values.
 
+### Space layout cells
+
+**+ Layout** adds a cell that holds a house's plan as a short text: the structure's axes, the rooms you want, and for each storey how its outline is cut into rooms. A small AI model writes such a text well, and you read it at a glance:
+
+```
+x: A=0, B=+4.20, C=+3.60
+y: 1=0, 2=+3.60, 3=+4.20
+
+living  = room Living 16 "Living room"
+kitchen = room Kitchen 13
+hall    = room Circulation 7 "Hall"
+stair   = stair
+terrace = outdoor terrace
+
+P: x@B [ y@2 [kitchen, living], y@2.40,4.80 [wc, hall, stair] ]
+P edge kitchen|living: open
+E: x@B [ y@2 [bed1, terrace], y@2.40,4.80 [bath, hall, stair] ]
+```
+
+- **Axes**: `x:` the vertical axes, `y:` the horizontal ones; `+4.20` is 4.20 m after the axis before. A name from a calculation cell above may be used: `B=+bay`.
+- **The programme**: one line per space, `id = room Function area "Name"`; `stair` for the stair, `outdoor terrace` (or `loggia`, `balcony`, `porch`) for an outdoor space. A space you only name in a storey is guessed from its id (`bed2`, `wc`, `hall`).
+- **A storey's cuts**: `x@B [a, b]` cuts at axis B into a west and an east part; `y@2.40,4.80 [a, b, c]` cuts twice into three parts, south to north. A position is an axis, metres (snapped to 10 cm) or `B+1.20`. `.` leaves a part empty.
+- **Blocks**: `E + terrace: A..B, 1..2` gives a rectangle to a space (an L is two blocks); `E - …` empties one.
+- **Edges**: lines between rooms on an axis become structural walls, others partitions, the outline the exterior walls; `P edge kitchen|living: open` leaves no wall there (a room separation line), `glazed` makes a curtain wall, `railing` a railing.
+
+**Run** draws it under the cell: each storey (tabs **P**, **E**) with its rooms coloured, their names and areas against their targets, the walls by role, the outline of the building, what the floor above leaves uncovered (a terrace) dashed. Errors are shown with their line. With Python started, the cell's id (`house` here) holds the layout for the cells below. Double-click the drawing to edit the text; drawing it with the mouse comes later.
+
+**Adjust** straightens a rough layout: it moves the lines between the rooms toward each room's target area (its **net** area, inside the walls, as the build will make it), keeping which rooms touch which. Walls on the axes stay on their axes, the other lines go onto 10 cm steps; rooms keep a sensible least width and proportion for their function (the defaults are indicative: write `width=2.70` or `ratio=1.8` on a room's programme line to set your own) and a door's width on their wall with the hall; a room marked `locked` on its line does not move, and the stair stays in the same place on every storey. The proposal is drawn dashed over your layout, with each room's area before, after and its target, and what could not be met and why. **Accept** writes it into the cell; **Cancel** leaves your layout as it was. In code, `adjust(house, rules)` gives the same proposal (`["text"]`, `["layout"]`) without changing anything.
+
+A code cell below builds it, one undo step:
+
+```python
+for s in shell(house):          # each storey's outline, terraces proposed, overhangs flagged
+    print(s["storey"], s["area"], s["terraces"])
+built = build(house, {
+    "types": {"shell": 0.38, "structural": 0.25, "partition": 0.10},   # thicknesses, or wall type names
+    "slab": 0.20,
+    "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S"}]},
+})
+```
+
+It makes the walls (their axis on the layout's lines, the exterior walls facing out), a floor on each storey with the stair's opening, the rooms found in their walls with their names and functions, the terrace as an **outdoor space** (an exterior space in IFC, counted apart from the usable area), and the doors and windows the rules ask for through the room's own doors and windows. Run it again after changing an axis or a cut: the house is rebuilt and its elements keep their IDs. The example `python/examples/house_p1e.py` builds a two-storey house this way.
+
 ### A calculation note
 
 **Note view**, at the top of the notebook, shows it as a reviewer reads it: the text cells rendered, each code cell folded to its first line (**Show code** opens it), the reference cells as a short list of their names, the calculation and result cells in full, the AI prompts hidden. **Note view** again brings the cells back.
