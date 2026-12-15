@@ -35,6 +35,8 @@ import { type Catalogue } from './logic';
 import { contextBudgetFor, promptContext, type NotebookCell } from './notebook';
 import { buildContextPack, matchCatalogue, type KernelVar } from './contextPack';
 import { formatRepairPrompt, validateLapinCode, type ValidationIssue } from './validate';
+import { checkLayoutParts, formatLayoutRepairPrompt, isLayoutPrompt, LAYOUT_SYSTEM_RULES, layoutParts, layoutTaskHint, type LayoutVerdict } from './layoutPrompt';
+import type { LayoutReadChecked } from './layoutNeeds';
 
 const MAX_TOOL_ROUNDS = 2;
 
@@ -148,6 +150,11 @@ export interface GenerateCodeOptions {
   signal?: AbortSignal;
   onCode: (code: string) => void;
   onStatus?: (status: string) => void;
+  /**
+   * The engine's reading of a layout's text (`architecture.readLayout`, docs/plan-space-layout.md stage 4): an answer's
+   * layout cells are read with it before they stay, and repaired once when they do not read.
+   */
+  checkLayout?: (text: string) => Promise<LayoutReadChecked | null>;
 }
 
 export interface GenerateCodeResult {
@@ -157,6 +164,10 @@ export interface GenerateCodeResult {
   seconds?: number;
   repaired?: number;
   remainingIssues?: ValidationIssue[];
+  /** The answer's layout cells as the engine read them (after the repair round, when there was one). */
+  layouts?: LayoutVerdict[];
+  /** Whether the layout cells were repaired once. */
+  layoutRepaired?: boolean;
 }
 
 /**
@@ -183,13 +194,19 @@ export async function generateCellCode(opts: GenerateCodeOptions): Promise<Gener
     ? `${opts.prompt} ${opts.currentCode ?? ''} ${opts.errorText}`
     : opts.prompt;
 
+  const contextAbove = opts.contextCells && opts.contextCellId
+    ? promptContext(opts.contextCells, opts.contextCellId, contextBudgetFor(model), (id) => useSession.getState().nodes.get(id))
+    : opts.contextAbove;
+  // A layout's prompt (a brief, a plan, the checks of a layout above): the grammar, an example, and the rules for its cell.
+  const layoutMode = !opts.errorText?.trim() && isLayoutPrompt(opts.prompt, contextAbove ?? '');
+  const system = layoutMode ? `${NOTEBOOK_SYSTEM_PROMPT}\n${LAYOUT_SYSTEM_RULES}` : NOTEBOOK_SYSTEM_PROMPT;
+
   const pack = buildContextPack({
     prompt: effectivePrompt,
     catalogue: opts.catalogue,
-    contextAbove: opts.contextCells && opts.contextCellId
-      ? promptContext(opts.contextCells, opts.contextCellId, contextBudgetFor(model), (id) => useSession.getState().nodes.get(id))
-      : opts.contextAbove,
+    contextAbove,
     kernelVars: opts.kernelVars,
+    layout: layoutMode,
   });
 
   const userParts: string[] = [];
@@ -202,11 +219,11 @@ export async function generateCellCode(opts: GenerateCodeOptions): Promise<Gener
     if (opts.currentCode?.trim()) {
       userParts.push(`Existing code in target cell (update or replace as needed):\n\`\`\`python\n${opts.currentCode.trim()}\n\`\`\``);
     }
-    userParts.push(`Task: ${opts.prompt.trim()}`);
+    userParts.push(`Task: ${opts.prompt.trim()}${layoutMode ? `\n${layoutTaskHint(opts.prompt, contextAbove ?? '')}` : ''}`);
   }
 
   const messages: OllamaMessage[] = [
-    { role: 'system', content: NOTEBOOK_SYSTEM_PROMPT },
+    { role: 'system', content: system },
     { role: 'user', content: userParts.join('\n\n') },
   ];
 
@@ -304,7 +321,7 @@ export async function generateCellCode(opts: GenerateCodeOptions): Promise<Gener
       opts.onStatus?.(`Repairing ${issues.length} call(s) to Lapin…`);
       let repairedContent = '';
       const repairMessages: OllamaMessage[] = [
-        { role: 'system', content: NOTEBOOK_SYSTEM_PROMPT },
+        { role: 'system', content: system },
         { role: 'user', content: formatRepairPrompt(finalCode, issues) },
       ];
       await transport.stream(
@@ -329,5 +346,36 @@ export async function generateCellCode(opts: GenerateCodeOptions): Promise<Gener
     }
   }
 
-  return { code: finalCode, model, tokens, seconds, repaired, remainingIssues };
+  // Layer 5: the answer's layout cells read by the engine's parser; one repair round when they do not read.
+  let layouts: LayoutVerdict[] | undefined;
+  let layoutRepaired = false;
+  if (!opts.signal?.aborted && finalCode && opts.checkLayout && layoutParts(finalCode).length) {
+    opts.onStatus?.('Reading the layout…');
+    layouts = await checkLayoutParts(finalCode, opts.checkLayout);
+    if (layouts.some((v) => v.errors.length) && !opts.signal?.aborted) {
+      opts.onStatus?.('Repairing the layout…');
+      let repairedContent = '';
+      await transport.stream(
+        url,
+        '/api/chat',
+        { model, messages: [{ role: 'system', content: system }, { role: 'user', content: formatLayoutRepairPrompt(finalCode, layouts) }], stream: true, think: false, options: { temperature: 0.1, num_ctx: 16384 } },
+        (c: OllamaChunk) => { if (c.message?.content) repairedContent += c.message.content; },
+        opts.signal,
+      );
+      const candidate = extractPythonCode(repairedContent);
+      if (candidate.trim() && layoutParts(candidate).length) {
+        const again = await checkLayoutParts(candidate, opts.checkLayout);
+        // The repair stays when it reads better (fewer errors) than the first answer.
+        const errs = (v: LayoutVerdict[]) => v.reduce((n, x) => n + x.errors.length, 0);
+        if (errs(again) < errs(layouts)) {
+          finalCode = candidate;
+          layouts = again;
+          opts.onCode(finalCode);
+        }
+        layoutRepaired = true;
+      }
+    }
+  }
+
+  return { code: finalCode, model, tokens, seconds, repaired, remainingIssues, layouts, layoutRepaired };
 }

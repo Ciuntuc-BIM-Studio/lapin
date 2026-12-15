@@ -46,6 +46,7 @@ import { t, useLang } from '../../i18n';
 import { noteCells, remadeMessage } from './note';
 import { calcInputsAbove, calcPython, kernelNumbers, type CalcInputs, type CalcResult } from './calc';
 import { layoutPython, type LayoutRead } from './layout';
+import { layoutVerdictLine } from './layoutPrompt';
 
 export const VIEW_KIND = 'scripting';
 
@@ -764,8 +765,19 @@ export async function runPromptCell(promptCellId: string): Promise<void> {
       signal: aiAbort.signal,
       onCode: writeAnswer,
       onStatus: (aiStatus) => set({ aiStatus }),
+      // A layout the answer writes is read by the engine before it stays (docs/plan-space-layout.md, stage 4).
+      checkLayout: (text) => query<LayoutRead>('architecture.readLayout', {
+        text, inputs: { ...kernelNumbers(kernelVars), ...calcInputsAbove(get().cells, get().cells.findIndex((c) => c.id === promptCellId)) },
+      }),
     });
     if (res.code) writeAnswer(res.code);
+    // The layout cells it wrote (or rewrote above) drawn with their checks.
+    if (res.layouts?.length) {
+      const ids = new Set([...owned, ...res.layouts.map((v) => v.id).filter((x): x is string => !!x)]);
+      for (const c of get().cells) if (c.kind === 'layout' && ids.has(c.id) && c.source.trim()) await readLayout(c.id);
+      const line = layoutVerdictLine(res.layouts);
+      if (line) say('info', line);
+    }
     // Lapin's own lines, each one phrase the interface translates (its patterns): the model and the numbers in them.
     const stats = res.tokens && res.seconds ? ` in ${res.seconds.toFixed(1)} s (${res.tokens} tokens)` : '';
     say('info', `Cell written by ${res.model}${stats}: review it, then Shift+Enter runs it.`);

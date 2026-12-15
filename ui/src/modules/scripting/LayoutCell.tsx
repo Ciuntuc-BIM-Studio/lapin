@@ -10,17 +10,18 @@ import { t, useLang } from '../../i18n';
 import type { NotebookCell } from './notebook';
 import { layoutPicture, ROLE_STYLE, type LayoutRead } from './layout';
 import { runLayoutCell, updateCell } from './store';
+import { LayoutChecks } from './LayoutChecks';
 
 const LEGEND: [string, string][] = [['shell', 'Shell wall'], ['structural', 'Structural'], ['partition', 'Partition'], ['open', 'Open (no wall)'], ['glazed', 'Glazed'], ['railing', 'Railing']];
 
 /** One storey of a read layout as an SVG plan. */
-export function LayoutPlan({ read, storey }: { read: LayoutRead; storey: number }) {
+export function LayoutPlan({ read, storey, highlight }: { read: LayoutRead; storey: number; highlight?: string[] | null }) {
   const pic = layoutPicture(read, storey);
   if (!pic) return null;
   const px = pic.scale / 360;   // one screen pixel in metres, for a drawing about 360 px wide
   return (
     <svg className="nb-layout-svg" viewBox={pic.viewBox} width="100%" role="img" data-no-i18n>
-      {pic.cells.map((c, i) => <rect key={i} x={c.x} y={c.y} width={c.w} height={c.h} fill={c.fill} data-space={c.id} />)}
+      {pic.cells.map((c, i) => <rect key={i} x={c.x} y={c.y} width={c.w} height={c.h} fill={c.fill} data-space={c.id} opacity={highlight && !highlight.includes(c.id) ? 0.35 : 1} />)}
       {pic.terraces.map((d, i) => <path key={`t${i}`} d={d} fill="none" stroke="#6aa84f" strokeWidth={px} strokeDasharray={`${4 * px} ${3 * px}`} />)}
       {pic.axes.map((a, i) => (
         <g key={`a${i}`}>
@@ -33,6 +34,9 @@ export function LayoutPlan({ read, storey }: { read: LayoutRead; storey: number 
         return <line key={`l${i}`} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke={st.color} strokeWidth={st.width * px} strokeDasharray={st.dash?.split(' ').map((d) => Number(d) * px).join(' ')} data-role={l.role} />;
       })}
       {pic.silhouette.map((d, i) => <path key={`s${i}`} d={d} fill="none" stroke={ROLE_STYLE.shell.color} strokeWidth={ROLE_STYLE.shell.width * px} strokeLinejoin="miter" />)}
+      {highlight && pic.cells.filter((c) => highlight.includes(c.id)).map((c, i) => (
+        <rect key={`h${i}`} x={c.x} y={c.y} width={c.w} height={c.h} fill="none" stroke="#e67e22" strokeWidth={3 * px} data-lit={c.id} />
+      ))}
       {pic.labels.map((l, i) => (
         <text key={`n${i}`} x={l.x} y={l.y} fontSize={10 * px} textAnchor="middle">
           <tspan x={l.x} dy={-2 * px}>{l.text}</tspan>
@@ -46,6 +50,7 @@ export function LayoutPlan({ read, storey }: { read: LayoutRead; storey: number 
 /** What the engine read: storey tabs, the plan, the areas, the errors and warnings with their lines. */
 function LayoutShown({ cell }: { cell: NotebookCell }) {
   const [storey, setStorey] = useState(0);
+  const [lit, setLit] = useState<string[] | null>(null);
   const read = cell.layout!;
   if (!read.ok) {
     return (
@@ -64,7 +69,10 @@ function LayoutShown({ cell }: { cell: NotebookCell }) {
         ))}
         {s && <span className="muted small" data-no-i18n>{s.roomArea.toFixed(2)} m²{s.outdoorArea > 0 ? ` + ${s.outdoorArea.toFixed(2)} m²` : ''}</span>}
       </div>
-      <LayoutPlan read={read} storey={at} />
+      <div className="nb-layout-main">
+        <LayoutPlan read={read} storey={at} highlight={lit} />
+        <LayoutChecks read={read} storey={s?.name} onHover={setLit} />
+      </div>
       <div className="nb-layout-legend small">
         {LEGEND.map(([role, label]) => (
           <span key={role} className="nb-layout-key">

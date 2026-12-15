@@ -174,7 +174,7 @@ public static class LayoutChecks
                 {
                     var t0 = touch.GroupBy(t => (t.s.Name, t.m)).First();
                     storeys.Add(t0.Key.Name);
-                    whys.Add($"{Id(k)} and {Id(t0.Key.m)} share {M(t0.Sum(t => Len(t.p)))} m on {t0.Key.Name}, but {string.Join(", ", t0.Select(t => t.p.Role).Distinct())}, not {n.Role}");
+                    whys.Add($"{Id(k)} and {Id(t0.Key.m)} share {M(t0.Sum(t => Len(t.p)))} m on {t0.Key.Name}, but {string.Join(", ", t0.Select(t => t.p.Role).Distinct())}, not {n.Role} (the line {t0.Key.Name} edge {Id(k)}|{Id(t0.Key.m)}: {n.Role} makes it so)");
                 }
                 else whys.Add($"{Id(k)} touches no {n.B}{(plan.Storeys.Any(s => On(s, k) != null && b.Any(m => m < 0 || On(s, m) != null)) ? "" : " (never on the same storey)")}");
             }

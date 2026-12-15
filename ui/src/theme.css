@@ -3000,6 +3000,22 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-layout-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; color: var(--ink-muted, #666); }
 .nb-layout-key { display: inline-flex; align-items: center; gap: 4px; }
 .nb-layout-warnings p, .nb-layout-errors p { margin: 2px 0; }
+.nb-layout-main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.nb-layout-main > .nb-layout-svg { flex: 1 1 320px; min-width: 0; }
+.nb-layout-checks { flex: 0 1 260px; min-width: 200px; max-height: 420px; overflow: auto; }
+.nb-layout-checks ul { list-style: none; margin: 0; padding: 0; }
+.nb-layout-checks-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.nb-layout-check { display: flex; gap: 6px; padding: 2px 4px; border-radius: 3px; cursor: default; }
+.nb-layout-check:hover, .nb-layout-check:focus { background: var(--hover, rgba(230, 126, 34, 0.12)); outline: none; }
+.nb-layout-check.other { opacity: 0.55; }
+.nb-layout-check code { font-size: 0.95em; }
+.nb-check-mark { width: 1em; flex: none; font-weight: 600; }
+.nb-layout-check.ok .nb-check-mark, .nb-check-ok { color: #2e7d32; }
+.nb-layout-check.bad .nb-check-mark, .nb-check-bad { color: #c62828; }
+.nb-layout-check.warn .nb-check-mark { color: #b26a00; }
+.nb-check-body { display: flex; flex-direction: column; min-width: 0; }
+.nb-check-why { font-size: 0.92em; overflow-wrap: anywhere; }
+.nb-check-tag { font-size: 0.85em; color: #b26a00; }
 
 .nb-calc-input { width: 100%; box-sizing: border-box; resize: vertical; border: 0; outline: none; padding: 8px 10px; background: transparent; color: var(--ink); font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .nb-res-stale { display: inline-flex; align-items: center; gap: 3px; color: var(--warn); font-size: 11px; font-weight: 600; }
