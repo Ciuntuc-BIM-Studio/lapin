@@ -4,7 +4,7 @@ import {
 } from './layoutPrompt';
 import { buildContextPack } from './contextPack';
 import { generateCellCode } from './ai';
-import { applyAnswer, parseNotebook, splitAnswer } from './notebook';
+import { applyAnswer, ownedAnswerIds, parseNotebook, splitAnswer } from './notebook';
 import type { LayoutReadChecked } from '../architecture/spaceLayout/checks';
 import type { OllamaTransport } from '../../assistant/ollama';
 
@@ -137,5 +137,17 @@ describe('an answer\'s layout cell', () => {
     expect(r2.cells[0].source).toBe('x = 1');
     expect(r2.cells.map((c) => c.kind)).toEqual(['code', 'prompt', 'layout', 'code']);
     expect(r2.cells[2].id).not.toBe('house');
+  });
+
+  it('rewrites a layout cell right below the prompt in place and puts the build cell after it; asked again, the same cells', () => {
+    const cells = parseNotebook('# %% [prompt] id="p1"\n# a house\n\n# %% [layout] id="house"\n# P: x@B [a, b]\n\n# %% id="later"\nx = 1\n');
+    const r = applyAnswer(cells, 'p1', [], splitAnswer(ANSWER));
+    expect(r.cells.map((c) => [c.kind, c.id === 'house'])).toEqual([['prompt', false], ['layout', true], ['code', false], ['code', false]]);
+    expect(r.cells[1].source).toContain('need kitchen ~ living');
+    expect(r.ids).toEqual([r.cells[2].id]);
+    const owned = ownedAnswerIds(r.cells, 0);
+    expect(owned).toEqual(r.ids);
+    const again = applyAnswer(r.cells, 'p1', owned, splitAnswer(ANSWER));
+    expect(again.cells.map((c) => c.id)).toEqual(r.cells.map((c) => c.id));
   });
 });
