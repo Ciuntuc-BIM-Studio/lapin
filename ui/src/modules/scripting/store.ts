@@ -289,6 +289,9 @@ export function listen(): void {
       pendingCellId = null;
     }
     set(patch);
+    // A run over: the layout cells read again, since the values they name (the calc cells' and Python's) are known only now; a
+    // Run all's own read comes while the kernel is still busy (docs/plan-space-layout.md, stage 6).
+    if (e.type === 'done' && !e.console && get().running == null && get().cells.some((c) => c.kind === 'layout' && c.source.trim())) void readAllLayouts();
   });
 }
 
