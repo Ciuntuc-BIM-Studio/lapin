@@ -16,7 +16,15 @@ public static class SpaceLayouts
         // A layout's text read and worked out, with the notebook's values ({text, inputs?: {name: number}}): its axes, programme,
         // each storey's spaces (cells, outline, area), boundary pieces with their roles, runs (what becomes a wall), silhouette
         // and comparison with the storey below; its errors and warnings with their lines. Never fails on a bad text: it says so.
-        r.Query("readLayout", (q, a) => ToJson(LayoutPlan.Of((string?)a["text"] ?? "", Inputs(a["inputs"]))));
+        // Its checks (stage 4): each need line, target area, the stair and the indicative minimums a space misses, as
+        // checks: [{need, kind, ok, why, spaces, storeys, line, level}]; north?: true north in degrees (else the project's),
+        // walls?: {shell: 0.38, structural: 0.25, partition: 0.10} the thicknesses net sizes are counted with.
+        r.Query("readLayout", (q, a) =>
+        {
+            var plan = LayoutPlan.Of((string?)a["text"] ?? "", Inputs(a["inputs"]));
+            var north = Json.Number(a["north"]) ?? Location.Base(q.Model).NorthAngle ?? 0;
+            return ToJson(plan, LayoutChecks.Of(plan, north, Walls(a["walls"])));
+        });
 
         // The text written back the one way ({text, inputs?, form?: "tree" | "blocks"}): as given (a cut tree), or each storey's
         // cells as blocks, what an editor writes (stage 2). {text, ok, errors}.
@@ -53,6 +61,16 @@ public static class SpaceLayouts
         return o;
     }
 
+    /// <summary>Each role's wall thickness (m): {role: 0.30} or {role: {thickness: 0.30}}, as the build's rules.types give them; null when none.</summary>
+    public static Dictionary<string, double>? Walls(JsonNode? n)
+    {
+        if (n is not JsonObject obj) return null;
+        var o = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var (k, v) in obj)
+            if ((Json.Number(v) ?? (v is JsonObject vo ? Json.Number(vo["thickness"]) : null)) is { } t && t >= 0 && t < 3) o[k] = t;
+        return o;
+    }
+
     static JsonArray P(Pt p) => new(Mm.M(p.X), Mm.M(p.Y));
     static JsonArray Loop(Loop l) => new([.. l.Points.Select(p => (JsonNode)P(p))]);
 
@@ -62,7 +80,7 @@ public static class SpaceLayouts
     static string NameOf(LayoutPlan plan, int owner) => owner < 0 ? LayoutText.Outside : plan.Layout.Programme[owner].Id;
 
     /// <summary>What <c>architecture.readLayout</c> answers.</summary>
-    public static JsonObject ToJson(LayoutPlan plan)
+    public static JsonObject ToJson(LayoutPlan plan, IReadOnlyList<LayoutCheck>? checks = null)
     {
         var l = plan.Layout;
         var o = new JsonObject
@@ -82,7 +100,7 @@ public static class SpaceLayouts
                 ["id"] = p.Id, ["kind"] = p.Kind, ["function"] = p.RoomFunction, ["name"] = p.DisplayName, ["target"] = p.Target, ["declared"] = p.Declared,
             })]),
         };
-        if (!plan.Ok) { o["storeys"] = new JsonArray(); return o; }
+        if (!plan.Ok) { o["storeys"] = new JsonArray(); o["checks"] = new JsonArray(); return o; }
         o["text"] = LayoutText.Write(l);
         var storeys = new JsonArray();
         foreach (var s in plan.Storeys)
@@ -131,6 +149,14 @@ public static class SpaceLayouts
             storeys.Add((JsonNode)so);
         }
         o["storeys"] = storeys;
+        o["needs"] = new JsonArray([.. l.Needs.Select(n => (JsonNode)new JsonObject { ["need"] = LayoutText.NeedText(n), ["kind"] = n.Kind, ["line"] = n.Line })]);
+        if (checks != null)
+            o["checks"] = new JsonArray([.. checks.Select(c => (JsonNode)new JsonObject
+            {
+                ["need"] = c.Need, ["kind"] = c.Kind, ["ok"] = c.Ok, ["why"] = c.Why, ["level"] = c.Level, ["line"] = c.Line,
+                ["spaces"] = new JsonArray([.. c.Spaces.Select(x => (JsonNode)x)]),
+                ["storeys"] = new JsonArray([.. c.Storeys.Select(x => (JsonNode)x)]),
+            })]);
         return o;
     }
 }

@@ -22,6 +22,8 @@ public sealed record Layout(
     public IEnumerable<LayoutDiagnostic> Errors => Diagnostics.Where(d => d.Error);
     public IEnumerable<LayoutDiagnostic> Warnings => Diagnostics.Where(d => !d.Error);
     public LayoutSpace? Space(string id) => Programme.FirstOrDefault(s => s.Id == id);
+    /// <summary>The requirements (<c>need …</c> lines, stage 4): checked against the layout by <see cref="LayoutChecks"/>, in the text's order.</summary>
+    public IReadOnlyList<LayoutNeed> Needs { get; init; } = [];
     public IReadOnlyList<LayoutAxis> Axes(char dir) => dir == 'x' ? AxesX : AxesY;
 }
 
@@ -80,6 +82,41 @@ public sealed record ClearOp(Range2 Range, int Line) : StoreyOp(Line);
 public sealed record EdgeBetweenOp(string A, string B, string Role, int Line) : StoreyOp(Line);
 /// <summary><c>P edge x=A 1..2: glazed</c>: the pieces on a line, between two positions along it, given a role.</summary>
 public sealed record EdgeLineOp(char Dir, Pos At, Pos From, Pos To, string Role, int Line) : StoreyOp(Line);
+
+/// <summary>
+/// A requirement (docs/plan-space-layout.md §1.7, decision 3587, stage 4): a <c>need …</c> line, checked (✓/✗) against the layout,
+/// never an input to draw. <see cref="A"/> and <see cref="B"/> name a space by its id, or every space of a function (bedroom,
+/// bath, wc), or <c>outside</c>:
+/// <code>
+/// need kitchen ~ living          they share a side (on some storey)
+/// need kitchen ~ living: open    … a side with that role (open, partition, structural, glazed, railing, shell)
+/// need bed1 !~ kitchen           they share no side
+/// need wc door hall              a side a door fits in (a wall, open or glazed piece at least 0.90 m long, indicative)
+/// need living facade S           on the south façade (N, NE, E, SE, S, SW, W, NW; S,W: either), true north counted
+/// need bath over bath            on each storey it is on above another, over it on the storey below (stacked)
+/// need hall width 1.20           its narrowest part at least so wide (net, inside the walls)
+/// need living area 25..30        its net area within (area 25: at least; area ..12: at most)
+/// need bed1 ratio 1.5            its long side at most so many times its short side
+/// </code>
+/// </summary>
+public sealed record LayoutNeed(string Kind, string A, string? B, int Line)
+{
+    public string? Role { get; init; }
+    public double? Min { get; init; }
+    public double? Max { get; init; }
+    public IReadOnlyList<string> Facades { get; init; } = [];
+    /// <summary>The line as the text writes it, without <c>need</c>.</summary>
+    public override string ToString() => LayoutText.NeedText(this);
+}
+
+/// <summary>The kinds of requirement.</summary>
+public static class NeedKinds
+{
+    public const string Adjacent = "adjacent", Apart = "apart", Door = "door", Facade = "facade", Over = "over", Width = "width", Area = "area", Ratio = "ratio";
+    public static readonly string[] All = [Adjacent, Apart, Door, Facade, Over, Width, Area, Ratio];
+    /// <summary>The compass points a façade is named by, clockwise from north (degrees).</summary>
+    public static readonly (string Name, double Bearing)[] Compass = [("N", 0), ("NE", 45), ("E", 90), ("SE", 135), ("S", 180), ("SW", 225), ("W", 270), ("NW", 315)];
+}
 
 /// <summary>A problem found in the text: an error stops the layout, a warning says what was guessed or looks wrong.</summary>
 public sealed record LayoutDiagnostic(int Line, int Col, string Message, bool Error)
