@@ -50,6 +50,22 @@ public class ConcreteNdpTests
     }
 
     [Fact]
+    public void The_recommended_profile_holds_6_2_2s_and_6_2_4s_values()
+    {
+        var n = ConcreteNdp.RecommendedProfile;
+        Assert.Equal(0.15, n.SigmaCpK1, 12);            // k1 of 6.2.2(1) eq. 6.2a/b, σcp's coefficient in VRd,c
+        Assert.Equal(1.0, n.AlphaCt, 12);               // αct of 3.1.6(2)P, fctd's coefficient
+        Assert.Equal(0.4, n.FlangeShearK, 12);          // k of 6.2.4(6), the web–flange junction's k fctd
+        Assert.Equal(2.0, n.CotThetaFCompression, 12);  // cot θf of a compression flange, 6.2.4(4)
+        Assert.Equal(1.25, n.CotThetaFTension, 12);     // cot θf of a tension flange, 6.2.4(4)
+        // fctd at C25/30 (3.1.6(2)P with fctk,0.05 = 0.7 fctm, Table 3.1): 1.0·1.79547/1.5 = 1.19698 MPa.
+        Assert.Equal(1.19698, C25.Fctd, 5);
+        // A profile that raises k moves the junction's limit with it: 0.5 fctd = 0.59849 MPa.
+        var raised = C25 with { Ndp = ConcreteNdp.Register(new ConcreteNdp("test-flange-k-0.5", "Test: flange k 0.5", FlangeShearK: 0.5)) };
+        Assert.Equal(0.59849, raised.Ndp.FlangeShearK * raised.Fctd, 5);
+    }
+
+    [Fact]
     public void A_project_that_names_no_profile_or_an_unknown_one_takes_the_recommended_one()
     {
         Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of(null));

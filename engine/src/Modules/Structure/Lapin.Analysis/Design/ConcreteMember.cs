@@ -19,6 +19,16 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     /// the beam's own l0, or 0 when it is a plain rectangle. Hogging, shear, VRd,c, As,min and the depth ratio stay on <see cref="B"/>.
     /// </summary>
     public double Beff { get; init; }
+    /// <summary>
+    /// The slab's thickness over each overhang (m), the flange's hf that 6.2.4 takes, 0 where the beam carries no slab on that
+    /// side (or the slab's thickness is not known), and then that junction is not checked. Kept per side: two slabs of different
+    /// depths may meet one beam.
+    /// </summary>
+    public double FlangeH1 { get; init; }
+    public double FlangeH2 { get; init; }
+    /// <summary>The flange's two overhangs (m) either side of the web, b_eff,i of 5.3.2.1; with <see cref="B"/> they make <see cref="Beff"/>.</summary>
+    public double Flange1 { get; init; }
+    public double Flange2 { get; init; }
     /// <summary>The width the sagging bending takes: the flange when the slab gives one, else the web.</summary>
     public double SaggingB => Beff > B ? Beff : B;
     public double Ac => B * H;
@@ -136,6 +146,16 @@ public static class ConcreteMembers
             { Combination = gov[w]?.Key, CombinationName = gov[w]?.Name, X = (zones[w].From + zones[w].To) / 2 };
     }
 
+    /// <summary>
+    /// A section's axial stress σcp (MPa, compression positive) of 6.2.2(1): NEd/Ac, at most 0.2 fcd; a section in net tension
+    /// has it negative, lowering VRd,c. The engine's forces are kN and m, so σcp is the kN/m² of N/Ac over a thousand.
+    /// </summary>
+    static double SigmaCp(ConcreteMember m, Section s)
+    {
+        var c = m.C;
+        return Math.Min(-s.N / m.Ac / 1000, 0.2 * c.Fcd / 1000);
+    }
+
     /// <summary>A beam's bottom and top bars in one combination: the bending's, at least As,min.</summary>
     static (double Bottom, double Top) BeamBars(ConcreteMember m, ForceSet f)
     {
@@ -153,7 +173,7 @@ public static class ConcreteMembers
         var c = m.C;
         var d = m.H - c.Edge;
         var vEd = Math.Abs(s.Vy);
-        var (vrdc, _, _) = ConcreteDesign.VRdc(m.B, d, s.Mz >= 0 ? bottom : top, c);
+        var (vrdc, _, _) = ConcreteDesign.VRdc(m.B, d, s.Mz >= 0 ? bottom : top, c, SigmaCp(m, s));
         return ConcreteDesign.Stirrups(vEd, m.B, d, c) is { } st ? (vEd <= vrdc ? st.AswSMin : st.AswS) : double.PositiveInfinity;
     }
 
@@ -200,20 +220,79 @@ public static class ConcreteMembers
         var vs = f.Sections.MaxBy(s => Math.Abs(s.Vy));
         var vEd = Math.Abs(vs.Vy);
         var asl = vs.Mz >= 0 ? bottom : top;
-        var (vrdc, k, vmin) = ConcreteDesign.VRdc(m.B, d, asl, c);
+        var sigmaCp = SigmaCp(m, vs);
+        var (vrdc, k, vmin) = ConcreteDesign.VRdc(m.B, d, asl, c, sigmaCp);
         var st = ConcreteDesign.Stirrups(vEd, m.B, d, c);
         var vMax1 = ConcreteDesign.VRdMax(m.B, d, c.Ndp.CotThetaMin, c);
         if (st is { } s1)
         {
+            // The stirrups of every section, not only the one with the largest shear: σcp falls along a member, so a section with
+            // less shear and less compression can need the fuller links.
             var asws = vEd <= vrdc ? s1.AswSMin : s1.AswS;
-            need[3] = Math.Max(need[3], asws);
+            var required = asws;
+            foreach (var sec in f.Sections) required = Math.Max(required, StirrupNeed(m, sec, bottom, top));
+            need[3] = Math.Max(need[3], required);
             yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.2, 6.2.3, 9.2.2", vEd / vMax1,
-                [new("VEd", vEd, "kN"), new("VRd,c", vrdc, "kN"), new("k", k, ""), new("cot θ", s1.CotTheta, ""), new("VRd,max", s1.VRdMax, "kN"), new("Asw/s", Cm2(asws), "cm²/m"), new("Asw/s,min", Cm2(s1.AswSMin), "cm²/m")],
-                (vEd <= vrdc ? "VEd ≤ VRd,c: the minimum stirrups. " : "") + "Utilisation: VEd over VRd,max. Torsion not checked.") { X = vs.X };
+                [new("VEd", vEd, "kN"), new("VRd,c", vrdc, "kN"), new("k", k, ""), new("σcp", sigmaCp, "N/mm²"), new("cot θ", s1.CotTheta, ""), new("VRd,max", s1.VRdMax, "kN"), new("Asw/s", Cm2(required), "cm²/m"), new("Asw/s,min", Cm2(s1.AswSMin), "cm²/m")],
+                (vEd <= vrdc ? "VEd ≤ VRd,c: the minimum stirrups. " : "")
+                + (required > asws + 1e-12 ? "A section with less shear and less compression asks for the links above. " : "")
+                + "Utilisation: VEd over VRd,max. VRd,c takes σcp = NEd/Ac (6.2.2(1)); VRd,max is at αcw = 1. Torsion not checked.") { X = vs.X };
         }
         else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max", vMax1, "kN")], "VEd over VRd,max: the section is too small.") { X = vs.X };
+        // The web–flange junction of 6.2.4, where the beam carries a slab as its compression flange: the flange force grows with the
+        // shear at the section where the moment is sagging (the slab in compression); a hogging section has the slab in tension and
+        // the clause's tension-flange limits (cot θf ≤ 1.25), not taken here.
+        // A depth no cover leaves is no section to divide by: the junction would read a negative stress and pass.
+        if (m.SaggingB > m.B && Math.Max(m.Flange1, m.Flange2) > 0 && Math.Max(m.FlangeH1, m.FlangeH2) > 0 && d > 0)
+        {
+            var sagging = f.Sections.Where(s => s.Mz > 0).ToList();
+            if (sagging.Count > 0) yield return FlangeShear(m, sagging.MaxBy(s => Math.Abs(s.Vy)));
+        }
         if (Math.Abs(f.Tension) > 0.1 * m.Ac * c.Fcd || f.Compression > 0.1 * m.Ac * c.Fcd)
             yield return new Check("concrete.axial", "Axial force in a beam", N, 0, [new("N", Math.Max(f.Tension, f.Compression), "kN")], "The beam carries an axial force over 0.1 Ac fcd: check it as a column.", false);
+    }
+
+    /// <summary>
+    /// The web–flange shear of 6.2.4 at the section of the flange's largest growth (its sagging moment's largest shear), each
+    /// overhang against the web with its own slab's depth, the worse junction shown. The check shows the stress, what 6.2.4(6)
+    /// excuses and, past it, the transverse bars 6.2.4(4) asks for; its utilisation is vEd over the strut's capacity, so it fails
+    /// only where the concrete cannot carry the shear (the bars, once laid, do the rest), and its note says what is left out.
+    /// </summary>
+    static Check FlangeShear(ConcreteMember m, Section at)
+    {
+        var N = NormOf(m);
+        var c = m.C;
+        var d = m.H - c.Edge;
+        // One junction per side, with that side's overhang and slab; the one that asks more of the flange governs.
+        var sides = new[] { (Side: m.Flange1, Hf: m.FlangeH1), (Side: m.Flange2, Hf: m.FlangeH2) }
+            .Where(x => x.Side > 0 && x.Hf > 0)
+            .Select(x => (x.Side, x.Hf, W: ConcreteDesign.WebFlange(m.B, m.SaggingB, x.Side, x.Hf, d, at.Vy, c)))
+            .ToList();
+        // Two overhangs, two junctions, and each carries its share: the utilisation is the higher of the two stresses over the
+        // struts, the bars are the more the two ask for (the values shown are the higher-stressed side's), and the note names the
+        // side the bars come from when it is the other one.
+        var (side, hf, ws) = (sides[0].Side, sides[0].Hf, sides[0].W);
+        foreach (var s in sides) if (s.W.Utilisation > ws.Utilisation) (side, hf, ws) = (s.Side, s.Hf, s.W);
+        var (barsSide, barsHf, bars) = (side, hf, ws.AsfS);
+        foreach (var s in sides) if (s.W.AsfS > bars) (barsSide, barsHf, bars) = (s.Side, s.Hf, s.W.AsfS);
+        var values = new List<Shown>
+        {
+            new("VEd", Math.Abs(at.Vy), "kN"), new("vEd", ws.VEd, "kN/m²"), new("b_i", side, "m"), new("h_f", hf, "m"),
+            new("fctd", ws.Fctd, "kN/m²"), new("k fctd", ws.Limit, "kN/m²"), new("cot θf", ws.CotThetaF, ""),
+            new("vRd,max", ws.VRdMax, "kN/m²"), new("Asf/sf", Cm2(bars), "cm²/m"),
+        };
+        return new Check("concrete.flangeShear", "Shear between web and flange (T-beam)", $"{N} 6.2.4", ws.Utilisation, values,
+            (ws.Utilisation > 1
+                ? "vEd is over the compression strut's capacity even at cot θf = 1: the flange is too thin or the web too narrow (6.2.4(4), eq. 6.22). Even the bars do not help. "
+                : ws.VEd <= ws.Limit
+                    ? "vEd ≤ k fctd: no transverse bars above flexure's (6.2.4(6)). "
+                    : $"vEd over k fctd: transverse bars of Asf/sf = {F(Cm2(bars), "0.##")} cm²/m are needed over the flange's length (6.2.4(4)). ")
+            + "Utilisation: vEd over the strut's capacity; the bars are designed, not read from the model. "
+            + (sides.Select(x => x.Hf).Distinct().Count() > 1 ? "Each overhang is checked with its own slab's depth, the worse stress shown. " : "")
+            + (sides.Count > 1 && bars > ws.AsfS + 1e-12
+                ? $"The other overhang, b_i {F(barsSide, "0.###")} m and h_f {F(barsHf, "0.###")} m, needs the links above, where this side needs {F(Cm2(ws.AsfS), "0.##")} cm²/m. "
+                : "")
+            + "The flange force grows as V/z of the sagging moment's largest shear, z = 0.9 d; combined transverse bending (6.2.4(5)), a tension flange and 6.2.4(7)'s anchorage are not taken.") { X = at.X };
     }
 
     /// <summary>The design moment about one axis (5.8.8): end moments M01, M02, the largest along, e0, the imperfection l0/400 and the second order M2.</summary>
@@ -279,16 +358,33 @@ public static class ConcreteMembers
              new("As required", Cm2(need2), "cm²"), new("As,min", Cm2(asMin), "cm²"), new("As,max", Cm2(asMax), "cm²")],
             (found == null ? "Over 4 %: the section is too small. " : "") + (last.SY || last.SZ ? "Slender: second order by nominal curvature, Kφ = 1 (creep not taken). " : "First order only: λ ≤ λlim. ") +
             "e0 = max(h/30, 20 mm), imperfection l0/400; bars symmetric, half on each face; utilisation: the bars needed over As,max. " + m.LengthsSource);
-        // Shear in a column: the larger of the two directions with the minimum stirrups.
+        // Shear in a column: the larger of the two directions, at the section where it is largest, VRd,c with that section's axial
+        // stress deciding whether the shear asks for more than 9.5.3's minimum links; ρl is the bars on the tension side, half the
+        // symmetric pair the check designs.
+        var vs = f.Sections.MaxBy(s => Math.Max(Math.Abs(s.Vy), Math.Abs(s.Vz)));
         var vEd = Math.Max(f.MaxAbs(1), f.MaxAbs(2));
         var d = m.H - c.Edge;
+        var sigmaCp = SigmaCp(m, vs);
+        var (vrdc, _, _) = ConcreteDesign.VRdc(Math.Min(m.B, m.H), d, need2 / 2, c, sigmaCp);
         var vMax1 = ConcreteDesign.VRdMax(Math.Min(m.B, m.H), d, c.Ndp.CotThetaMin, c);
         if (ConcreteDesign.Stirrups(vEd, Math.Min(m.B, m.H), d, c) is { } st)
         {
-            need[3] = Math.Max(need[3], st.AswS);
-            yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("cot θ", st.CotTheta, ""), new("Asw/s", Cm2(st.AswS), "cm²/m")],
-                "Axial compression's benefit (σcp) not taken.");
+            // As in a beam: σcp varies along the column, so every section's shear is checked for its links, not only the worst one's.
+            var asws = vEd <= vrdc ? st.AswSMin : st.AswS;
+            var required = asws;
+            foreach (var sec in f.Sections)
+            {
+                var v = Math.Max(Math.Abs(sec.Vy), Math.Abs(sec.Vz));
+                var (rc, _, _) = ConcreteDesign.VRdc(Math.Min(m.B, m.H), d, need2 / 2, c, SigmaCp(m, sec));
+                if (ConcreteDesign.Stirrups(v, Math.Min(m.B, m.H), d, c) is { } s2) required = Math.Max(required, v <= rc ? s2.AswSMin : s2.AswS);
+            }
+            need[3] = Math.Max(need[3], required);
+            yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.2, 6.2.3, 9.5.3", vEd / vMax1,
+                [new("VEd", vEd, "kN"), new("VRd,c", vrdc, "kN"), new("σcp", sigmaCp, "N/mm²"), new("cot θ", st.CotTheta, ""), new("Asw/s", Cm2(required), "cm²/m"), new("Asw/s,min", Cm2(st.AswSMin), "cm²/m")],
+                (vEd <= vrdc ? "VEd ≤ VRd,c: 9.5.3's minimum links. " : "")
+                + (required > asws + 1e-12 ? "A section with less shear and less compression asks for the links above. " : "")
+                + "VRd,c takes σcp = NEd/Ac (6.2.2(1)) with half the bars as ρl; VRd,max is at αcw = 1.") { X = vs.X };
         }
-        else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max", vMax1, "kN")], "VEd over VRd,max: the section is too small.");
+        else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max", vMax1, "kN")], "VEd over VRd,max: the section is too small.") { X = vs.X };
     }
 }
