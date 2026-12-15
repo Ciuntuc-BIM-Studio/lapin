@@ -66,6 +66,9 @@ export const HE: Record<string, string> = {
   "Group selected dimensions": "קבץ מידות נבחרות",
   "Click to type the distance from what the chain measures: the chain moves, with the chains beyond it": "לחץ כדי להקליד את המרחק ממה שהשרשרת מודדת: השרשרת זזה, עם השרשראות שאחריה",
   "Click to type the distance from the chain before: the chain moves, with the chains beyond it": "לחץ כדי להקליד את המרחק מהשרשרת שלפניה: השרשרת זזה, עם השרשראות שאחריה",
+  "Exposure class": "דרגת חשיפה",
+  "The concrete's exposure class (EN 1992-1-1 Table 4.1, Table 7.1N): the crack-width limit wmax the concrete checks read (XC2, 0.3 mm, by default)": "דרגת החשיפה של הבטון (EN 1992-1-1 טבלה 4.1, טבלה 7.1N): מגבלת רוחב הסדק wmax שבדיקות הבטון קוראות (XC2, 0.3 מ\"מ, לפי ברירת מחדל)",
+  "Default (XC2)": "ברירת מחדל (XC2)",
   // Automatic dimensions on one line per building side, room chains, no duplicates (forum topic 415).
   "The whole facade; on a stepped side, each step's (the steps)": "החזית כולה; בצד מדורג, של כל מדרגה (המדרגות)",
   "Building side": "צד הבניין",
