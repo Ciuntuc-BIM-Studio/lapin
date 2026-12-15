@@ -16,6 +16,7 @@ import type { PlanOverlayProps, ToolDef } from '../../../platform/module';
 import { enterScope, exitScope, useScope } from '../../../platform/scope';
 import { t } from '../../../i18n';
 import type { LayoutRead } from './read';
+import { ghostLines, type LayoutAdjust } from '../../scripting/layout';
 import { STARTER, type EditResult } from './edit';
 import { EDITOR_DEFAULTS, extentOf, LayoutCanvas, type EditorState } from './LayoutCanvas';
 import { zoomHost } from '../../../viewport/zoom';
@@ -24,10 +25,7 @@ import { LayoutPanel } from './LayoutPanel';
 /** The resource class a project's layouts are kept in (the engine's `SpaceLayouts.Class`). */
 export const LAYOUT_CLASS = 'LapinSpaceLayout';
 const SCOPE = 'Space layout';
-/**
- * Adjust (stage 3, decision 3588): the engine query that straightens a layout, `{text, inputs?, storey?}` → `{ok, text,
- * warnings?}`, the proposal a text of the same layout. Until the engine has it the button says so.
- */
+/** Adjust (stage 3, decision 3588): the engine query that proposes the lines moved toward the targets, topology kept. */
 export const ADJUST_QUERY = 'architecture.adjustLayout';
 
 interface ToolState extends EditorState {
@@ -36,7 +34,7 @@ interface ToolState extends EditorState {
   /** The text `read` was read from. */
   readOf: string;
   message: string | null;
-  proposal: { text: string; read: LayoutRead } | null;
+  proposal: { text: string; read: LayoutRead; adjust: LayoutAdjust } | null;
 }
 
 export const useSpaceLayout = create<ToolState>(() => ({ ...EDITOR_DEFAULTS, layoutId: null, read: null, readOf: '', message: null, proposal: null }));
@@ -128,14 +126,16 @@ export async function buildLayout(): Promise<void> {
   useSpaceLayout.setState({ message: `${t('Built')}${made ? `: ${made}` : ''}.${warnings.length ? ` ${warnings.slice(0, 3).join(' ')}` : ''}` });
 }
 
-/** Adjust (stage 3): the engine's straightened proposal, shown as a ghost until accepted or discarded. */
+/** Adjust (stage 3): the engine's proposal (lines moved toward the targets, topology kept), dashed until accepted or discarded. */
 export async function adjustLayout(): Promise<void> {
-  const { layoutId, read, storey } = useSpaceLayout.getState();
+  const { layoutId, read } = useSpaceLayout.getState();
   if (!layoutId || !read?.ok) return;
-  const r = await query<{ ok?: boolean; text?: string }>(ADJUST_QUERY, { text: textOf(layoutId), storey: read.storeys[storey]?.name });
-  if (!r?.text) { useSpaceLayout.setState({ message: 'Adjust is not in this build yet: it comes with the next stage of the space layout.' }); return; }
-  const proposed = await query<LayoutRead>('architecture.readLayout', { text: r.text });
-  if (proposed?.ok) useSpaceLayout.setState({ proposal: { text: r.text, read: proposed }, message: 'The proposal is shown dashed: accept it or discard it.' });
+  const adjust = await query<LayoutAdjust>(ADJUST_QUERY, { text: textOf(layoutId) });
+  if (!adjust?.ok || adjust.text == null) { useSpaceLayout.setState({ message: adjust?.errors?.[0]?.message ?? 'Adjust could not make a proposal.' }); return; }
+  if (!adjust.moved.length) { useSpaceLayout.setState({ proposal: null, message: 'Nothing to move: the drawing is as close to its targets as Adjust can bring it.' }); return; }
+  const proposed = await query<LayoutRead>('architecture.readLayout', { text: adjust.text });
+  const unmet = adjust.unmet.map((u) => u.message).slice(0, 2).join(' ');
+  if (proposed?.ok) useSpaceLayout.setState({ proposal: { text: adjust.text, read: proposed, adjust }, message: `${t('The proposal is shown dashed: accept it or discard it.')}${unmet ? ` ${unmet}` : ''}` });
 }
 
 export const spaceLayoutTool: ToolDef = {
@@ -203,7 +203,7 @@ export function SpaceLayoutPlan({ toScreen, toWorld, scale, view }: PlanOverlayP
   return (
     <LayoutCanvas
       read={st.read} text={text} state={st} setState={setEditor} onEdit={(r) => void applyEdit(r)}
-      frame={{ toScreen, toWorld, scale }} proposal={st.proposal?.read}
+      frame={{ toScreen, toWorld, scale }} ghost={st.proposal ? ghostLines(st.read, st.proposal.read, st.storey) : undefined}
       bounds={{ x: -20000, y: -20000, w: 40000, h: 40000 }}
     />
   );

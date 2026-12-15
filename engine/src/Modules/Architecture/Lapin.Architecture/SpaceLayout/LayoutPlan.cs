@@ -195,6 +195,20 @@ public sealed class LayoutPlan
         };
     }
 
+    /// <summary>A position worked out as a storey's statements are (snapped to the module, relative to the part from <paramref name="start"/> to <paramref name="end"/>): what Adjust maps to its moved lines.</summary>
+    internal long? EvalAt(Pos p, char dir, long start, long end) => Eval(p, dir, start, end, true, 0);
+
+    /// <summary>A storey's region as its statements see it (its own, else the axes' extent); null when it has none.</summary>
+    internal (long X1, long X2, long Y1, long Y2)? RegionOf(StoreyLayout s)
+    {
+        if (s.Region is { } r)
+        {
+            var box = (AxesX.Count > 0 ? AxesX[0].At : 0, AxesX.Count > 0 ? AxesX[^1].At : 0, AxesY.Count > 0 ? AxesY[0].At : 0, AxesY.Count > 0 ? AxesY[^1].At : 0);
+            return Rect(r, box, s.Line);
+        }
+        return AxesX.Count >= 2 && AxesY.Count >= 2 ? (AxesX[0].At, AxesX[^1].At, AxesY[0].At, AxesY[^1].At) : null;
+    }
+
     /// <summary>A coordinate as the text writes it: an axis's name where one lies there, else metres (never a text that reads as an axis).</summary>
     public Pos PosOf(char dir, long mm)
     {

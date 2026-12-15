@@ -136,6 +136,8 @@ E: x@B [ y@2 [bed1, terrace], y@2.40,4.80 [bath, hall, stair] ]
 
 **Run** o desenează sub celulă: fiecare etaj (filele **P**, **E**) cu încăperile colorate, numele și ariile lor față de cele dorite, pereții după rol, conturul clădirii, ce lasă neacoperit etajul de deasupra (o terasă) punctat. Erorile apar cu rândul lor. Cu Python pornit, id-ul celulei (aici `house`) ține compartimentarea pentru celulele de dedesubt. Dublu clic pe desen ca să editezi textul; desenatul cu mouse-ul vine mai târziu.
 
+**Ajustează** îndreaptă o compartimentare schițată: mută liniile dintre încăperi spre aria dorită a fiecărei încăperi (aria ei **utilă**, între pereți, cum o va face construirea), păstrând care încăperi se învecinează cu care. Pereții de pe axe rămân pe axele lor, celelalte linii merg pe pași de 10 cm; încăperile își păstrează o lățime minimă și o proporție potrivite funcțiunii (valorile implicite sunt orientative: scrie `width=2.70` sau `ratio=1.8` pe rândul încăperii din program ca să le dai pe ale tale) și lățimea unei uși pe peretele spre hol; o încăpere marcată `locked` pe rândul ei nu se mișcă, iar scara rămâne în același loc pe fiecare etaj. Propunerea e desenată punctat peste compartimentarea ta, cu aria fiecărei încăperi înainte, după și cea dorită, și cu ce nu s-a putut respecta și de ce. **Acceptă** o scrie în celulă; **Renunță** lasă compartimentarea cum era. În cod, `adjust(house, rules)` dă aceeași propunere (`["text"]`, `["layout"]`) fără să schimbe nimic.
+
 O celulă de cod de dedesubt o construiește, într-un singur pas de anulare:
 
 ```python

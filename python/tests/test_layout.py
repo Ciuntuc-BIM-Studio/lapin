@@ -34,6 +34,9 @@ class _Fake:
         self.asked.append(("query", name, args))
         if not self.ok:
             return {"ok": False, "errors": [{"line": 3, "col": 1, "message": "x@1 cuts in 2 parts, but 3 are given"}], "storeys": []}
+        if name == "architecture.adjustLayout":
+            return {"ok": True, "text": args["text"].replace("2.40", "2.20"), "spaces": [{"id": "wc", "before": 7.1, "after": 6.4}], "unmet": [],
+                    "moved": [{"storey": "P", "dir": "y", "from": 2.4, "to": 2.2}], "sameTopology": True}
         return {"ok": True, "errors": [], "warnings": [], "storeys": [
             {"name": "P", "roomArea": 60.0, "outdoorArea": 0.0, "spaces": [{"id": "kitchen", "area": 15.12}],
              "silhouette": {"loops": [], "area": 60.84, "tees": [[4.2, 0]]}},
@@ -84,6 +87,22 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(r, {"counts": {"walls": 9}})
         self.assertEqual(fake.asked[-1], ("execute", "architecture.buildLayout", {"text": TEXT, "inputs": {"bay": 4.2}, "rules": {"types": {"shell": 0.38}}, "name": "house"}))
 
+    def test_adjust_asks_the_engine_and_gives_the_proposal_as_a_layout(self):
+        fake = _Fake()
+        layouts = Layouts(lambda: fake)
+        lay = Layout(TEXT, {"bay": 4.2}, "house", lambda: fake)
+        r = layouts.adjust(lay, {"types": {"shell": 0.38}}, max_move=2, allow_axis_change=True, locked=("stair",), access=[("bed", "hall")], door=None)
+        self.assertEqual(fake.asked[-1], ("query", "architecture.adjustLayout", {
+            "text": TEXT, "inputs": {"bay": 4.2}, "rules": {"types": {"shell": 0.38}},
+            "options": {"maxMove": 2, "allowAxisChange": True, "locked": ["stair"], "access": [["bed", "hall"]]}}))
+        self.assertIsInstance(r["layout"], Layout)
+        self.assertIn("2.20", r["layout"].text)
+        self.assertEqual(r["layout"].inputs, {"bay": 4.2})
+        self.assertEqual(r["layout"].name, "house")
+        self.assertEqual(r["moved"][0]["to"], 2.2)
+        with self.assertRaises(LayoutError):
+            Layouts(lambda: _Fake(ok=False)).adjust("P: x@1 [a, b, c]")
+
     def test_the_short_api_has_them(self):
         fake = _Fake()
         with mock.patch.object(lapinbim, "layout", Layouts(lambda: fake)):
@@ -94,7 +113,8 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(lay.inputs["bay"], 4.2)
             self.assertEqual(len(easy.shell(lay)), 2)
             easy.build(lay)
-        for n in ("layout_from_text", "shell", "build"):
+            self.assertTrue(easy.adjust(lay)["ok"])
+        for n in ("layout_from_text", "shell", "build", "adjust"):
             self.assertIn(n, easy.exports())
 
 
@@ -147,6 +167,20 @@ class LiveLayoutTests(unittest.TestCase):
         lapinbim.layout.build(lay)
         self.assertEqual(self.made(), first)
 
+    def test_adjust_moves_lines_toward_the_targets_and_keeps_who_touches_whom(self):
+        lay = lapinbim.layout.from_text(TEXT.replace("P:", "wc = room WC 4\nhall = room Circulation 11\nP:"), namespace={"bay": 4.2})
+        r = lapinbim.layout.adjust(lay, {"types": {"shell": 0.38, "structural": 0.25, "partition": 0.10}})
+        self.assertTrue(r["ok"])
+        self.assertTrue(r["sameTopology"])
+        self.assertTrue(r["moved"])
+        spaces = {s["id"]: s for s in r["spaces"]}
+        for sid in ("wc", "hall"):
+            s = spaces[sid]
+            self.assertLess(abs(s["after"] - s["target"]), abs(s["before"] - s["target"]), sid)
+        self.assertTrue(r["layout"].ok, r["layout"].errors)
+        self.assertEqual([x["id"] for x in r["layout"].spaces("P")], [x["id"] for x in lay.spaces("P")])
+        self.assertLess(r["ms"], 1000)
+
     def test_the_example_notebook_builds_the_house(self):
         ns: dict = dict(easy.exports())
         ns["lapin"] = lapinbim
@@ -166,6 +200,7 @@ class LiveLayoutTests(unittest.TestCase):
         self.assertGreater(len([e for e in self.lapin.model.of("IfcDoor")]), 4)
         self.assertIn("uncovered below", out.getvalue())
         self.assertIn("Living room", out.getvalue())
+        self.assertIn("Adjust would move", out.getvalue())
         # Run all again: the same elements, the same GlobalIds.
         first = self.made()
         with redirect_stdout(io.StringIO()):

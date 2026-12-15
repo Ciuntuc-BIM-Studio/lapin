@@ -3023,7 +3023,8 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .sl-brush { fill-opacity: 0.7; stroke: var(--accent, #2f6fdf); stroke-width: 0.5; }
 .sl-swap-target { fill: rgba(47, 111, 223, 0.18); stroke: var(--accent, #2f6fdf); stroke-width: 2; stroke-dasharray: 5 3; }
 .sl-drop { fill-opacity: 0.6; stroke: var(--accent, #2f6fdf); stroke-width: 1.5; stroke-dasharray: 5 3; }
-.sl-proposal { fill: none; stroke: #8e44ad; stroke-width: 2; stroke-dasharray: 7 4; }
+.sl-proposal { stroke: #e67e22; stroke-width: 1; stroke-dasharray: 5 3; opacity: 0.45; }
+.sl-proposal.moved { stroke-width: 2.4; opacity: 1; }
 .sl-tool { min-width: 0; max-width: 100%; overflow-x: hidden; box-sizing: border-box; }
 .sl-tool > .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .sl-tool select { max-width: 100%; }
@@ -3047,6 +3048,11 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .sl-warn { color: #c0392b; }
 .sl-message { color: var(--accent, #2f6fdf); margin: 0; }
 .sl-warnings p { margin: 2px 0; }
+.nb-layout-proposal { margin-top: 6px; padding: 4px 6px; border-left: 3px solid #e67e22; }
+.nb-layout-proposal p { margin: 2px 0; }
+.nb-layout-report { border-collapse: collapse; margin: 4px 0; }
+.nb-layout-report th, .nb-layout-report td { padding: 1px 8px 1px 0; text-align: right; }
+.nb-layout-report th:first-child, .nb-layout-report td:first-child { text-align: left; }
 
 .nb-calc-input { width: 100%; box-sizing: border-box; resize: vertical; border: 0; outline: none; padding: 8px 10px; background: transparent; color: var(--ink); font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .nb-res-stale { display: inline-flex; align-items: center; gap: 3px; color: var(--warn); font-size: 11px; font-weight: 600; }

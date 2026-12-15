@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { combineCodeCells, parseNotebook, promptContext, runCode, serializeNotebook } from './notebook';
-import { layoutName, layoutPicture, layoutPython, layoutSummary, spaceColor, type LayoutRead } from './layout';
+import { adjustRows, ghostLines, layoutName, layoutPicture, layoutPython, layoutSummary, spaceColor, type LayoutAdjust, type LayoutRead } from './layout';
 
 /** Space layout cells (docs/plan-space-layout.md, stage 1): kept as comments in the `.py`, run as `lapin.layout.cell`, drawn read-only. */
 
@@ -73,5 +73,47 @@ describe('a layout cell', () => {
     expect(pic.axes.map((a) => a.name)).toEqual(['A', 'B', '1', '2']);
     expect(layoutPicture(READ, 3)).toBeNull();
     expect(spaceColor({ id: 'terrace', kind: 'outdoor' })).toBe('#cfe8c4');
+  });
+});
+
+/** Adjust's proposal (stage 3, decision 3588) drawn over the drawing: its lines dashed, those that moved marked. */
+describe('the Adjust ghost', () => {
+  const proposal: LayoutRead = {
+    ...READ,
+    storeys: [{
+      ...READ.storeys[0],
+      segments: [
+        { a: [0, 0], b: [4.2, 0], low: 'outside', high: 'kitchen', role: 'shell', override: false },
+        { a: [4.2, 0], b: [4.2, 3.2], low: 'kitchen', high: 'hall', role: 'structural', override: false },
+        { a: [0, 3.2], b: [4.2, 3.2], low: 'kitchen', high: 'living', role: 'open', override: true },
+        { a: [0, 3.2], b: [0, 9], low: 'outside', high: 'living', role: 'none', override: false },
+      ],
+    }],
+  };
+
+  it('draws every line of the proposal with a role, y turned down, marking those not in the drawing', () => {
+    const g = ghostLines(READ, proposal, 0);
+    expect(g).toHaveLength(3);
+    expect(g[0]).toEqual({ x1: 0, y1: -0, x2: 4.2, y2: -0, role: 'shell', moved: false });
+    expect(g.filter((x) => x.moved).map((x) => x.role)).toEqual(['structural', 'open']);
+    expect(g[2].y1).toBe(-3.2);
+  });
+
+  it('matches the storey by its name and draws nothing for a storey the proposal lacks', () => {
+    expect(ghostLines(READ, { ...proposal, storeys: [{ ...proposal.storeys[0], name: 'E' }] }, 0)).toEqual([]);
+    expect(ghostLines(READ, proposal, 3)).toEqual([]);
+  });
+
+  it('reports the spaces with a target or a change, per storey', () => {
+    const space = (id: string, storey: string, target: number | null, before: number, after: number) => ({
+      storey, id, name: id, kind: 'room', function: '', target, before, after, locked: false,
+      width: { before: 3, after: 3, min: 2 }, ratio: { before: 1, after: 1, max: 2 },
+    });
+    const adjust: LayoutAdjust = {
+      ok: true, errors: [], text: 'P: kitchen', unmet: [], moved: [], score: { before: 2, after: 1 }, sameTopology: true, ms: 3,
+      spaces: [space('kitchen', 'P', 13, 15.1, 13.2), space('stair', 'P', null, 7, 7), space('hall', 'P', null, 6, 6.4), space('bed', 'E', 12, 10, 11.9)],
+    };
+    expect(adjustRows(adjust, 'P').map((r) => [r.id, r.target, r.after])).toEqual([['kitchen', 13, 13.2], ['hall', null, 6.4]]);
+    expect(adjustRows(adjust, 'E').map((r) => r.id)).toEqual(['bed']);
   });
 });

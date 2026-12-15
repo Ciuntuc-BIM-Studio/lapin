@@ -20,17 +20,15 @@ attribute vec3 other;
 attribute vec3 nA;
 attribute vec3 nB;
 #include <common>
-#include <batching_pars_vertex>
 #include <clipping_planes_pars_vertex>
 void main() {
   vec3 p = position, q = other, fa = nA, fb = nB;
-  #ifdef USE_BATCHING
-  // A copy in the merged instances (decision 2407): its segment and both faces' normals placed by its matrix.
-  mat4 batchingMatrix = getBatchingMatrix( getIndirectIndex( gl_DrawID ) );
-  p = (batchingMatrix * vec4(position, 1.0)).xyz;
-  q = (batchingMatrix * vec4(other, 1.0)).xyz;
-  fa = mat3(batchingMatrix) * nA;
-  fb = mat3(batchingMatrix) * nB;
+  #ifdef USE_INSTANCING
+  // A copy in the merged instances (decisions 2407, 3590): its segment and both faces' normals placed by its instance matrix.
+  p = (instanceMatrix * vec4(position, 1.0)).xyz;
+  q = (instanceMatrix * vec4(other, 1.0)).xyz;
+  fa = mat3(instanceMatrix) * nA;
+  fb = mat3(instanceMatrix) * nB;
   #endif
   vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
   vec3 mid = (modelViewMatrix * vec4((p + q) * 0.5, 1.0)).xyz;

@@ -138,6 +138,8 @@ E: x@B [ y@2 [bed1, terrace], y@2.40,4.80 [bath, hall, stair] ]
 
 **Run** draws it under the cell: each storey (tabs **P**, **E**) with its rooms coloured, their names and areas against their targets, the walls by role, the outline of the building, what the floor above leaves uncovered (a terrace) dashed. Errors are shown with their line. With Python started, the cell's id (`house` here) holds the layout for the cells below. Double-click the drawing to edit the text; drawing it with the mouse comes later.
 
+**Adjust** straightens a rough layout: it moves the lines between the rooms toward each room's target area (its **net** area, inside the walls, as the build will make it), keeping which rooms touch which. Walls on the axes stay on their axes, the other lines go onto 10 cm steps; rooms keep a sensible least width and proportion for their function (the defaults are indicative: write `width=2.70` or `ratio=1.8` on a room's programme line to set your own) and a door's width on their wall with the hall; a room marked `locked` on its line does not move, and the stair stays in the same place on every storey. The proposal is drawn dashed over your layout, with each room's area before, after and its target, and what could not be met and why. **Accept** writes it into the cell; **Cancel** leaves your layout as it was. In code, `adjust(house, rules)` gives the same proposal (`["text"]`, `["layout"]`) without changing anything.
+
 A code cell below builds it, one undo step:
 
 ```python

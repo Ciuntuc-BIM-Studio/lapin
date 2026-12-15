@@ -6,8 +6,8 @@ namespace Lapin.Architecture.SpaceLayout;
 
 /// <summary>
 /// The space layout in the architecture module (docs/plan-space-layout.md, decisions 3581–3591, stage 1): read a layout's text
-/// and say what it makes (<c>architecture.readLayout</c>), write it back (<c>architecture.layoutText</c>), and build it
-/// (<c>architecture.buildLayout</c>, <see cref="LayoutBuild"/>).
+/// and say what it makes (<c>architecture.readLayout</c>), write it back (<c>architecture.layoutText</c>), adjust it (<c>architecture.adjustLayout</c>,
+/// <see cref="LayoutAdjust"/>, stage 3) and build it (<c>architecture.buildLayout</c>, <see cref="LayoutBuild"/>).
 /// </summary>
 public static class SpaceLayouts
 {
@@ -32,6 +32,12 @@ public static class SpaceLayouts
                 ["errors"] = Diagnostics(plan.Diagnostics.Where(d => d.Error)),
             };
         });
+
+        // Adjust (decision 3588, LayoutAdjust): the layout's lines moved, its topology kept, toward each space's target net area
+        // with its widths, proportions and doors ({text, inputs?, rules?, options?}). Not applied: {ok, text, spaces, unmet, moved,
+        // score, sameTopology, ms}; applying is writing that text (the layout cell, the plan tool).
+        r.Query("adjustLayout", (q, a) =>
+            LayoutAdjust.Run((string?)a["text"] ?? "", Inputs(a["inputs"]), AdjustOptions.From(a["options"] as JsonObject, a["rules"] as JsonObject, q.Model)).ToJson());
 
         // A layout built into the model, one undo step ({text, inputs?, rules?, name?}; LayoutBuild): walls on its runs by role,
         // floors on each storey's silhouette with the stair's void, rooms found in their walls, outdoor spaces (IfcSpace EXTERNAL),

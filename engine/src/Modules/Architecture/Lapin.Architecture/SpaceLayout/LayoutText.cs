@@ -12,6 +12,7 @@ namespace Lapin.Architecture.SpaceLayout;
 /// y: 1=0, 2=+3.60, 3=+4.20          the axes across y (horizontal lines)
 /// module: 0.10                       what positions in metres snap to (10 cm by default)
 /// living  = room Living 28 "Living room"   the programme: id = kind (room, stair, outdoor) function, target net m², name
+/// bed1    = room Bedroom 13 width=2.70 ratio=1.8 locked   what Adjust holds a space to (decision 3588)
 /// stair   = stair
 /// terrace = outdoor terrace
 /// P: x@B [ y@2 [living, kitchen], y@1.50,3.00 [hall, stair, wc] ]   a storey's cut tree
@@ -233,8 +234,20 @@ public static class LayoutText
         else if (words.Count > 0 && SpaceKinds.OutdoorKinds.Contains(words[0].ToLowerInvariant())) kind = SpaceKinds.Outdoor;
         string? function = null;
         double? target = null;
+        double? width = null, ratio = null;
+        var locked = false;
         foreach (var w in words)
         {
+            // What Adjust holds the space to (decision 3588): width=2.70 (its least net width), ratio=1.8 (long side over short), locked.
+            var kv = Regex.Match(w, @"^(width|ratio)=(.*)$", RegexOptions.IgnoreCase);
+            if (kv.Success)
+            {
+                if (!double.TryParse(StripUnit(kv.Groups[2].Value), NumberStyles.Float, CultureInfo.InvariantCulture, out var x) || !(x > 0))
+                { diags.Add(new(line, 1, $"„{id}”: {kv.Groups[1].Value.ToLowerInvariant()}= takes a positive number, not „{kv.Groups[2].Value}”.", true)); return null; }
+                if (kv.Groups[1].Value.Equals("width", StringComparison.OrdinalIgnoreCase)) width = x; else ratio = x;
+                continue;
+            }
+            if (w.Equals("locked", StringComparison.OrdinalIgnoreCase)) { locked = true; continue; }
             var num = Regex.Replace(w, @"(m2|m²|sqm)$", "", RegexOptions.IgnoreCase);
             if (double.TryParse(num, NumberStyles.Float, CultureInfo.InvariantCulture, out var a))
             {
@@ -251,7 +264,7 @@ public static class LayoutText
             function = function?.ToLowerInvariant() ?? "terrace";
             if (!SpaceKinds.OutdoorKinds.Contains(function)) { diags.Add(new(line, 1, $"An outdoor space is a {string.Join(", ", SpaceKinds.OutdoorKinds)}, not „{function}”.", true)); return null; }
         }
-        return new LayoutSpace(id, kind, function, target, name, line);
+        return new LayoutSpace(id, kind, function, target, name, line, MinWidth: width, MaxRatio: ratio, Locked: locked);
     }
 
     /// <summary>A space named only by its id: its kind and function from the usual words (living, bed2, wc, hall, terrace).</summary>
@@ -499,6 +512,9 @@ public static class LayoutText
         var parts = new List<string> { p.Id.PadRight(pad), "=", p.Kind };
         if (p.Function is { Length: > 0 } f) parts.Add(f);
         if (p.Target is { } t) parts.Add(Num(t));
+        if (p.MinWidth is { } mw) parts.Add($"width={Num(mw)}");
+        if (p.MaxRatio is { } mr) parts.Add($"ratio={Num(mr)}");
+        if (p.Locked) parts.Add("locked");
         if (p.Name is { } n) parts.Add($"\"{n}\"");
         return string.Join(" ", parts);
     }

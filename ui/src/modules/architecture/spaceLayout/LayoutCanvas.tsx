@@ -45,15 +45,15 @@ type Live =
 const HATCH = 'sl-outdoor-hatch';
 
 /** The interactive drawing of one storey. `onEdit` gets each gesture's result (a new text, or why not). */
-export function LayoutCanvas({ read, text, state, setState, frame, onEdit, proposal, readOnly, bounds }: {
+export function LayoutCanvas({ read, text, state, setState, frame, onEdit, ghost, readOnly, bounds }: {
   read: LayoutRead;
   text: string;
   state: EditorState;
   setState: (s: Partial<EditorState>) => void;
   frame: Frame;
   onEdit: (r: EditResult) => void;
-  /** Adjust's proposal (stage 3), drawn as a ghost over the layout. */
-  proposal?: LayoutRead | null;
+  /** Adjust's proposal (stage 3): its lines (`ghostLines`, y turned down), dashed over the layout, the moved ones strong. */
+  ghost?: { x1: number; y1: number; x2: number; y2: number; moved: boolean }[];
   readOnly?: boolean;
   /** The area that takes the pointer, in screen pixels (the whole plan, or the cell's drawing). */
   bounds: { x: number; y: number; w: number; h: number };
@@ -244,9 +244,10 @@ export function LayoutCanvas({ read, text, state, setState, frame, onEdit, propo
             </g>
           );
         })}
-        {proposal?.storeys[state.storey]?.spaces.flatMap((sp) => sp.rects.map((r, i) => (
-          <polygon key={`p${sp.id}${i}`} points={rectPts({ x1: r[0], y1: r[1], x2: r[2], y2: r[3] })} className="sl-proposal" />
-        )))}
+        {ghost?.map((g, i) => {
+          const [a, b] = [frame.toScreen({ x: g.x1, y: -g.y1 }), frame.toScreen({ x: g.x2, y: -g.y2 })];
+          return <line key={`gh${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`sl-proposal${g.moved ? ' moved' : ''}`} data-ghost={g.moved ? 'moved' : 'same'} />;
+        })}
         {preview}
       </g>
     </g>
