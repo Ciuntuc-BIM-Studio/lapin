@@ -423,11 +423,21 @@ def build(layout: Any, rules: dict | None = None, name: str | None = None) -> di
     return lapinbim.layout.build(layout, rules, name)
 
 
+def adjust(layout: Any, rules: dict | None = None, **options: Any) -> dict:
+    """Adjust a space layout (decision 3588): its lines moved toward each space's target net area, who touches whom kept,
+    shell and structural lines on their axes, partitions on the 10 cm module. Not applied: ``text``, ``layout`` (the
+    proposal), ``spaces`` (target, before, after), ``unmet`` (what could not be met, and why), ``moved``. Options:
+    ``allow_axis_change``, ``max_move``, ``door``, ``locked``, ``spaces``, ``access``, ``thickness``."""
+    import lapinbim
+
+    return lapinbim.layout.adjust(layout, rules, **options)
+
+
 #: What ``from lapinbim.easy import *`` brings: the creators, the queries, the units.
 __all__ = [
     "wall", "slab", "column", "beam", "door", "window", "room",
     "walls", "slabs", "columns", "beams", "doors", "windows", "rooms", "elements", "selected", "storey", "storeys", "use_storey",
-    "layout_from_text", "shell", "build",
+    "layout_from_text", "shell", "build", "adjust",
     *UNITS,
 ]
 

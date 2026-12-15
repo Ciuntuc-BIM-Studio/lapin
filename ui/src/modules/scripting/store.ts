@@ -45,7 +45,7 @@ import { openDocuments } from '../core/documents/documents';
 import { t, useLang } from '../../i18n';
 import { noteCells, remadeMessage } from './note';
 import { calcInputsAbove, calcPython, kernelNumbers, type CalcInputs, type CalcResult } from './calc';
-import { layoutPython, type LayoutRead } from './layout';
+import { layoutPython, type LayoutAdjust, type LayoutRead } from './layout';
 
 export const VIEW_KIND = 'scripting';
 
@@ -574,6 +574,31 @@ export async function runLayoutCell(cellId: string): Promise<void> {
     await run(layoutPython(cell), false, { cellId, label: `${base} [#${idx + 1}]` });
   }
   await readLayout(cellId);
+}
+
+/**
+ * Adjust a layout cell (stage 3, decision 3588): the engine's proposal (`architecture.adjustLayout`, the cell's text and the
+ * values it names), read too so the cell can draw it over the drawing; nothing is written until it is accepted.
+ */
+export async function adjustLayout(cellId: string): Promise<{ adjust: LayoutAdjust; read: LayoutRead } | null> {
+  const cells = get().cells;
+  const idx = cells.findIndex((c) => c.id === cellId);
+  const cell = cells[idx];
+  if (!cell || cell.kind !== 'layout' || !cell.source.trim()) return null;
+  const python = kernelNumbers(await inspectKernel());
+  const inputs: CalcInputs = { ...python, ...calcInputsAbove(cells, idx) };
+  try {
+    const adjust = await query<LayoutAdjust>('architecture.adjustLayout', { text: cell.source, inputs });
+    if (!adjust?.ok || adjust.text == null) { if (adjust?.errors?.length) say('err', adjust.errors[0].message); return null; }
+    const read = await query<LayoutRead>('architecture.readLayout', { text: adjust.text, inputs });
+    return read?.ok ? { adjust, read } : null;
+  } catch (e) { say('err', message(e)); return null; }
+}
+
+/** Adjust's proposal taken: its text written into the cell (one edit of the notebook), then the cell run again. */
+export async function acceptLayoutProposal(cellId: string, text: string): Promise<void> {
+  updateCell(cellId, text);
+  await runLayoutCell(cellId);
 }
 
 /** Every layout cell read again (after a Run all: the calc values it names may have changed). */

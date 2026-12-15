@@ -10,7 +10,9 @@ blocks (the text's rules are in docs/python.md, *Space layouts*)::
 
 The engine reads it (``architecture.readLayout``: spaces, segments with their roles, the silhouette, storeys compared) and
 builds it (``architecture.buildLayout``: walls by role, floors, rooms, outdoor spaces; one undo step, built again with the
-same GlobalIds). A name in a position (``B=+bay``) is a number of the namespace, as a calculation cell's.
+same GlobalIds). ``adjust`` (``architecture.adjustLayout``, stage 3) proposes the same layout with its lines moved toward each
+space's target net area, its topology kept; nothing is applied until its text is used. A name in a position (``B=+bay``) is a
+number of the namespace, as a calculation cell's.
 
 In a notebook, a ``# %% [layout] id="house"`` cell runs ``lapin.layout.cell("house", text)``: the layout is bound to the
 name ``house`` (``layout_<id>`` when the id is not a Python name) and kept in ``lapin.layout.cells``.
@@ -93,7 +95,7 @@ def _identifier(cell: str) -> str:
 
 
 class Layouts:
-    """``lapin.layout``: layouts from text, a notebook's layout cells, their shell, and building them."""
+    """``lapin.layout``: layouts from text, a notebook's layout cells, their shell, adjusting and building them."""
 
     def __init__(self, client: Callable[[], Any]):
         self._client = client
@@ -149,6 +151,34 @@ class Layouts:
                 if s["storey"] == storey:
                     return s
             raise KeyError(f"The layout has no storey {storey!r}.")
+        return out
+
+    def adjust(self, layout: Layout | str, rules: dict | None = None, **options: Any) -> dict:
+        """Adjust (decision 3588): the layout's lines moved, who touches whom kept, toward each space's target net area with
+        its widths, proportions and doors; shell and structural lines on their axes, partitions on the module. Not applied:
+        ``{ok, text, layout, spaces, unmet, moved, score, sameTopology, ms}``, ``layout`` the proposal as a ``Layout`` (build
+        it, or write its ``text`` into the layout cell). ``rules`` as for ``build`` (its ``types`` give the thicknesses);
+        options: ``allow_axis_change``, ``max_move`` (m, 1.5), ``door`` (m, 0.90), ``locked`` (ids), ``spaces``
+        (``{id: {target, width, ratio, locked}}``), ``access`` (pairs needing a door), ``thickness`` (``{role: m}``)."""
+        lay = layout if isinstance(layout, Layout) else Layout(layout, client=self._client)
+        camel = {"allow_axis_change": "allowAxisChange", "max_move": "maxMove"}
+        opts: dict = {}
+        for k, v in options.items():
+            if v is None:
+                continue
+            if k == "locked":
+                v = list(v)
+            elif k == "access":
+                v = [p if isinstance(p, str) else list(p) for p in v]
+            opts[camel.get(k, k)] = v
+        args: dict = {"text": lay.text, "inputs": lay.inputs, "options": opts}
+        if rules:
+            args["rules"] = rules
+        out = dict(self._client().query("architecture.adjustLayout", args) or {})
+        if out.get("ok") and out.get("text") is not None:
+            out["layout"] = Layout(out["text"], lay.inputs, lay.name, self._client)
+        elif not out.get("ok"):
+            raise LayoutError("The layout has errors:\n" + "\n".join(f"line {e.get('line')}: {e.get('message')}" for e in out.get("errors") or []))
         return out
 
     def build(self, layout: Layout | str, rules: dict | None = None, name: str | None = None) -> dict:
