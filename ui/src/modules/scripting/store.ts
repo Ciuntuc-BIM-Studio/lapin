@@ -10,7 +10,7 @@
 import { create } from 'zustand';
 import { createMessageLog } from '../../platform/messages';
 import { runMessages } from './messages';
-import { engine, engineInBrowser, execute, query, useSession } from '../../engine/session';
+import { activeStorey, engine, engineInBrowser, execute, query, useSession } from '../../engine/session';
 import { usePrefs } from '../../app/prefs';
 import { focusPane, notify, useUi } from '../../app/store';
 import { foldOutput, missingText, own, remember as rememberLine, stepName, type Catalogue, type ConsoleLine, type History, type ScriptEvent } from './logic';
@@ -1013,10 +1013,12 @@ export function tellSelection(): void {
   if (engineInBrowser) return;
   const ui = useUi.getState();
   const ids = ui.selected.length ? ui.selected : ui.selection ? [ui.selection] : [];
-  const text = ids.join('\n');
+  const storey = activeStorey()?.id ?? '';
+  const text = ids.join('\n') + '\u0001' + storey;
   if (text === lastSent) return;
   lastSent = text;
-  engine.notify('script.selected', { ids: ids.slice(0, 100_000) });
+  // The storey new elements go on goes with it: lapinbim.easy builds there by default.
+  engine.notify('script.selected', { ids: ids.slice(0, 100_000), storey });
 }
 
 export const forgetSentSelection = () => { lastSent = '\u0000'; };

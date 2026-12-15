@@ -19,7 +19,7 @@ export function ScriptDock() {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const soon = () => { if (!timer) timer = setTimeout(() => { timer = null; tellSelection(); }, 100); };
     soon();
-    const off = useUi.subscribe((s, was) => { if (s.selected !== was.selected || s.selection !== was.selection) soon(); });
+    const off = useUi.subscribe((s, was) => { if (s.selected !== was.selected || s.selection !== was.selection || s.storeyId !== was.storeyId) soon(); });
     const back = engine.onStatus((connected) => { if (connected) { forgetSentSelection(); soon(); } });
     return () => { off(); back(); if (timer) clearTimeout(timer); };
   }, []);

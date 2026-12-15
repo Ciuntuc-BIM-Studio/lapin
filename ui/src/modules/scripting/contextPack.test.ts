@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildContextPack, expandQueryTokens, matchCatalogue, matchRecipes } from './contextPack';
+import { buildContextPack, expandQueryTokens, matchCatalogue, matchRecipes, RECIPES } from './contextPack';
 import type { Catalogue } from './logic';
 
 const CAT: Catalogue = {
@@ -37,5 +37,19 @@ describe('Smart Context Pack (RO+EN pre-retrieval + cookbook + kernel vars)', ()
     expect(pack).toContain('lapin.structure.add_column');
     expect(pack).toContain("storey_id: str = 's1'");
     expect(pack).toContain('dx = 5.0');
+  });
+
+  it('teaches the short API: a block first, and recipes written with the short names', () => {
+    const pack = buildContextPack({ prompt: 'perete de 5 m', catalogue: CAT });
+    expect(pack.indexOf('Short API')).toBe(0);
+    expect(pack).toContain('wall(start, end, h=…');
+    expect(pack).toContain('30*cm');
+    const recipes = matchRecipes('Pune 4 stâlpi pe o grilă');
+    expect(recipes.find((r) => r.id === 'column-grid')?.code).toContain('column((i * dx, j * dy), h=2.8)');
+    // No recipe makes a creator's element by the long call any more (their short form exists), nor looks a storey up to pass it.
+    for (const r of RECIPES) {
+      expect(r.code).not.toMatch(/add_(wall|slab|column|beam|door|window)\(/);
+      expect(r.code).not.toMatch(/storey_id = next\(/);
+    }
   });
 });

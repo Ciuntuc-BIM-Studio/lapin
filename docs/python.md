@@ -488,6 +488,41 @@ A module names its classes' parts with an `IElementParts` service (`Architecture
 
 In the notebook, `# %% [refs]` is a cell kind of its own (`notebook.ts`, runnable like code); `refs.ts` reads and writes its lines (`parseRefs`, `refLine`, `upsertRef`, `insertAtCursor`, `proposeName`, `describeRefs`) and `refPick.ts` runs the pick: elements through the window's selection, a point through a point tool (`scripting.refPoint`), a part through a face tool asking `elements.partAt` (`scripting.refPart`), both off the ribbon (`legacyTools`). A chip hovered lights the reference's parts (or its elements' bodies, `element.bodies`) through the module's plan and 3D overlays (`RefHighlight.tsx`). `promptContext` takes a lookup of the model's elements and describes each reference (`describeRefs`).
 
+### The short API: `lapinbim.easy` (decision 3507)
+
+docs/plan-python-notebook-2.md §5.2. A thin layer over the unchanged `lapinbim`: every call is one `lapin.<module>.<command>` call or a read of `lapin.model`, so the full calls and every script written so far stay valid. The notebook has the short names ready (the kernel binds `lapinbim.easy.exports()` in its namespaces beside `lapin`, and leaves them out of the variables the assistant is told about); anywhere else, `from lapinbim.easy import *` (a plain `import lapinbim` brings none of them; `lapinbim.easy` is also what `from lapinbim import easy` finds).
+
+```python
+wall((0, 0), (5, 0), h=3)                       # architecture.addWall on the current storey
+slab([(0, 0), (5, 0), (5, 4), (0, 4)], t=20*cm) # a slab type of that thickness is found ("Floor 200") or made
+column((2, 3), h=2.8)                           # structure.addColumn, then its own height
+beam((0, 0), (5, 0))
+w = walls()[0]
+door(w, at=1.2, width=0.9)                      # at: metres along the wall
+window(w, at=3.5, sill=0.9, width=1.2, height=1.2)
+room([(0, 0), (4, 0), (4, 3), (0, 3)], name="Kitchen")
+for c in columns(storey="Ground floor"): ...
+selected(walls)                                 # the selection, only the walls
+q = 12*kN/m                                     # 12000.0
+```
+
+| Creator | Runs | Positional | Keyword arguments |
+|---|---|---|---|
+| `wall` | `architecture.addWall` | `start, end, h` | `storey`, `type`, `base`, `top`, `join`, `flip`… (every other argument the command reads, in snake_case; `height`, `base_offset`, `top_offset` are accepted too) |
+| `slab` | `architecture.addSlab` | `points, t` | `storey`, `type`, `offset`, `arcs` |
+| `column` | `structure.addColumn` | `at, h` | `storey`, `type`, `rotation`, `section`, `base` |
+| `beam` | `structure.addBeam` | `start, end` | `storey`, `type`, `top`… |
+| `door`, `window` | `architecture.addDoor`, `addWindow` | `wall, at` | `type`, `sill`, `width`, `height`, `flip_hand`, `flip_side`… |
+| `room` | `architecture.addRoom` | `points` | `storey`, `name`, `number`, `height`, `function`… |
+
+- **The storey** is the current one unless `storey=` names another: its name, its elevation (a number) or the storey. The current storey is the one the window draws on (the window tells the engine with `script.selected {ids, storey}`, read back by `script.selection` as `storey`), else, as the assistant's old rule said, the ground floor: the lowest at or above ±0.00, never the foundations. `use_storey("First floor")` sets it for the run, `use_storey()` clears it. A door or window goes where its wall is.
+- **The type** is the class's default unless `type=` is given: a type's name (the class's types are searched, a near name is suggested) or the type itself.
+- **They return** the new `Element` (read from the model), or, inside `with lapin.batch():`, a `Deferred` (a later command of the same batch cannot use its id: a door on a wall made in the same batch needs `lapin.step()` instead). A wrong keyword, a missing argument or too many positional ones raise `TypeError` naming the creator and the nearest right name; `slab` with `t` and `type` both is refused.
+- **Queries**: `walls() slabs() columns() beams() doors() windows() rooms()` (`IfcWall`, `IfcSlab`, `IfcColumn`, `IfcBeam`, `IfcDoor`, `IfcWindow`, `IfcSpace`), each with `storey=` and `where=` (a function of the element, or a dict `{"name": "W1"}`); `elements(cls, storey=, where=)` (a class name, one of these queries or a list; without a class every element); `selected()` and `selected(walls)` (elements of the window's selection, filtered by class); `storey(name)` (a name, an elevation, an element; no argument: the current one) and `storeys()` (lowest first). The queries read the whole model by default, not the current storey.
+- **Units** are plain floats in SI, no library: `m cm mm km inch ft m2 cm2 mm2 ha m3 cm3 mm3 litre deg rad N kN MN kg t Pa kPa MPa GPa Nm kNm s`. `30*cm == 0.3`, `12*kN/m == 12000.0`, `length/cm` reads in centimetres. The names are those the notebook's calculation cells use (stage 7).
+
+The creators' table is written from the command catalogue by `scripts/python-easy.mjs` (`node scripts/python-easy.mjs`; `--check` fails when `python/lapinbim/_easy_gen.py`, `python/lapinbim/easy.pyi` or `ui/src/modules/scripting/easyApi.generated.ts` is not what the catalogue makes, and the script fails when a command or an argument its table names is gone): which command each short name runs and how its usual arguments are placed (a segment, a polygon, a point, a host wall) are the table in the script, every other argument the command reads becomes a keyword. The queries, the storey and type lookups and the units are `python/lapinbim/easy.py`. The assistant writes the short form: the system prompt (`ai.ts`) and the context pack's recipes and Short API block (`contextPack.ts`) use it, and the validator (`validate.ts`) checks a short call's keywords and positional count against `easyApi.generated.ts`. Tests: `python/tests/test_easy.py` (26, the last four against a real engine), `validate.test.ts`, `contextPack.test.ts`.
+
 ### The kernel's own connections (stage 3)
 
 The engine gives each kernel it starts a token of its own (32 random bytes, `LAPIN_SCRIPT_TOKEN` in its environment, new with each Python process). `lapinbim` takes it out of the environment as it loads (a process the script starts does not inherit it) and every connection it opens to that engine shows it: `script.join {token}` (the host's, refused to a guest). The hub then gives that connection the kernel's step key (`EngineHub.Client.StepKey`, `ScriptHost.KernelKey`), the connection the session sees (`Session.Connection`): so the module's own connection (`lapin`) and any a script opens itself (`lapinbim.Lapin()`, `l.joined` is true) edit in the run's step, and every other connection (a terminal script, the MCP bridge, the window) is still refused while it is open. A wrong token, or a kernel's from before a Restart, is refused (*That is not the Script panel's Python…*) and the connection stays its own. The step is rolled back when the last connection of its key goes.
